@@ -56,3 +56,120 @@ ALTER TABLE [CapsPay].[Tc_Timecard_Billing_Deduction] WITH NOCHECK ADD CONSTRAIN
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Billing_Deduction] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Billing_Deduction_Timecard_Header_Id_Tc_Timecard_Header] FOREIGN KEY ([Timecard_Header_Id]) REFERENCES [CapsPay].[Tc_Timecard_Header] ([Timecard_Header_Id])
 GO
+
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Tc_Timecard_Billing_Deduction
+ON CapsPay.Tc_Timecard_Billing_Deduction
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Tc_Timecard_Billing_Deduction (Timecard_Billing_Deduction_Id,
+                                                                             Timecard_Header_Id,
+                                                                             Deduction_Type_Id,
+                                                                             Schedule_Occupation_Id,
+                                                                             Work_Date,
+                                                                             Work_State,
+                                                                             Is_Flat,
+                                                                             Amount_Billed_On,
+                                                                             Taxable_Amount,
+                                                                             Tax_Rate,
+                                                                             Calc_By,
+                                                                             Amount,
+                                                                             Description,
+                                                                             Country,
+                                                                             State,
+                                                                             Client_Prod_Job_Num_Id,
+                                                                             Tk1_Val_Fringe,
+                                                                             Tk1_Val,
+                                                                             Tk2_Val,
+                                                                             Tk3_Val,
+                                                                             Tk4_Val,
+                                                                             Tk5_Val,
+                                                                             Tk6_Val,
+                                                                             Tk7_Val,
+                                                                             Tk8_Val,
+                                                                             Tk9_Val,
+                                                                             Tk10_Val,
+                                                                             Tk_Work_State,
+                                                                             Is_Deleted,
+                                                                             Update_Count,
+                                                                             Created_On,
+                                                                             Updated_On,
+                                                                             Updated_By,
+                                                                             Temp_Id)
+    SELECT      dd.Timecard_Billing_Deduction_Id,
+                dd.Timecard_Header_Id,
+                dd.Deduction_Type_Id,
+                dd.Schedule_Occupation_Id,
+                dd.Work_Date,
+                dd.Work_State,
+                dd.Is_Flat,
+                dd.Amount_Billed_On,
+                dd.Taxable_Amount,
+                dd.Tax_Rate,
+                dd.Calc_By,
+                dd.Amount,
+                dd.Description,
+                dd.Country,
+                dd.State,
+                dd.Client_Prod_Job_Num_Id,
+                dd.Tk1_Val_Fringe,
+                dd.Tk1_Val,
+                dd.Tk2_Val,
+                dd.Tk3_Val,
+                dd.Tk4_Val,
+                dd.Tk5_Val,
+                dd.Tk6_Val,
+                dd.Tk7_Val,
+                dd.Tk8_Val,
+                dd.Tk9_Val,
+                dd.Tk10_Val,
+                dd.Tk_Work_State,
+                dd.Is_Deleted,
+                dd.Update_Count,
+                dd.Created_On,
+                dd.Updated_On,
+                dd.Updated_By,
+                dd.Temp_Id
+      FROM      Inserted id
+     INNER JOIN Deleted dd
+        ON id.Timecard_Billing_Deduction_Id = dd.Timecard_Billing_Deduction_Id
+     WHERE      (   ISNULL(id.Timecard_Header_Id, 0) != ISNULL(dd.Timecard_Header_Id, 0)
+               OR   ISNULL(id.Deduction_Type_Id, 0) != ISNULL(dd.Deduction_Type_Id, 0)
+               OR   ISNULL(id.Schedule_Occupation_Id, 0) != ISNULL(dd.Schedule_Occupation_Id, 0)
+               OR   ISNULL(id.Work_Date, '') != ISNULL(dd.Work_Date, '')
+               OR   ISNULL(id.Work_State, '') != ISNULL(dd.Work_State, '')
+               OR   ISNULL(id.Is_Flat, 0) != ISNULL(dd.Is_Flat, 0)
+               OR   ISNULL(id.Amount_Billed_On, 0) != ISNULL(dd.Amount_Billed_On, 0)
+               OR   ISNULL(id.Taxable_Amount, 0) != ISNULL(dd.Taxable_Amount, 0)
+               OR   ISNULL(id.Tax_Rate, 0) != ISNULL(dd.Tax_Rate, 0)
+               OR   ISNULL(id.Calc_By, '') != ISNULL(dd.Calc_By, '')
+               OR   ISNULL(id.Amount, 0) != ISNULL(dd.Amount, 0)
+               OR   ISNULL(id.Description, '') != ISNULL(dd.Description, '')
+               OR   ISNULL(id.Country, '') != ISNULL(dd.Country, '')
+               OR   ISNULL(id.State, '') != ISNULL(dd.State, '')
+               OR   ISNULL(id.Client_Prod_Job_Num_Id, 0) != ISNULL(dd.Client_Prod_Job_Num_Id, 0)
+               OR   ISNULL(id.Tk1_Val_Fringe, '') != ISNULL(dd.Tk1_Val_Fringe, '')
+               OR   ISNULL(id.Tk1_Val, '') != ISNULL(dd.Tk1_Val, '')
+               OR   ISNULL(id.Tk2_Val, '') != ISNULL(dd.Tk2_Val, '')
+               OR   ISNULL(id.Tk3_Val, '') != ISNULL(dd.Tk3_Val, '')
+               OR   ISNULL(id.Tk4_Val, '') != ISNULL(dd.Tk4_Val, '')
+               OR   ISNULL(id.Tk5_Val, '') != ISNULL(dd.Tk5_Val, '')
+               OR   ISNULL(id.Tk6_Val, '') != ISNULL(dd.Tk6_Val, '')
+               OR   ISNULL(id.Tk7_Val, '') != ISNULL(dd.Tk7_Val, '')
+               OR   ISNULL(id.Tk8_Val, '') != ISNULL(dd.Tk8_Val, '')
+               OR   ISNULL(id.Tk9_Val, '') != ISNULL(dd.Tk9_Val, '')
+               OR   ISNULL(id.Tk10_Val, '') != ISNULL(dd.Tk10_Val, '')
+               OR   ISNULL(id.Tk_Work_State, '') != ISNULL(dd.Tk_Work_State, '')
+               OR   ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+               OR   ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+               OR   ISNULL(id.Created_On, '') != ISNULL(dd.Created_On, '')
+               OR   ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+               OR   ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+               OR   ISNULL(id.Temp_Id, 0) != ISNULL(dd.Temp_Id, 0));
+END;
+
+GO

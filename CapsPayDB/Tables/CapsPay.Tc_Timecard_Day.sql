@@ -143,6 +143,438 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Day]
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Day] ADD CONSTRAINT [PK_Tc_Timecard_Day] PRIMARY KEY CLUSTERED  ([Timecard_Day_Id]) ON [PRIMARY]
 GO
+
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Tc_Timecard_Day
+ON CapsPay.Tc_Timecard_Day
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Tc_Timecard_Day (Timecard_Day_Id,
+                                                               Timecard_Header_Id,
+                                                               G_Grid_Index,
+                                                               Tk1_Val,
+                                                               Tk2_Val,
+                                                               Tk3_Val,
+                                                               Tk4_Val,
+                                                               Tk5_Val,
+                                                               Tk6_Val,
+                                                               Tk7_Val,
+                                                               Tk8_Val,
+                                                               Tk9_Val,
+                                                               Tk10_Val,
+                                                               Location_Id,
+                                                               Project_Location_Id,
+                                                               Client_Prod_Job_Num_Id,
+                                                               Occupation_Id,
+                                                               Schedule_Occupation_Id,
+                                                               G_Date,
+                                                               G_Day_Of_Week,
+                                                               G_Work_Day_Num,
+                                                               Work_Status,
+                                                               Pay_Rate,
+                                                               Hourly_Pay_Rate,
+                                                               Ot_Premium_Based_On,
+                                                               Hourly_Ot_Rate,
+                                                               G_Guarantee_Hours,
+                                                               G_Is_Waive_Mp1,
+                                                               G_Is_Waive_Mp2,
+                                                               G_Is_Apply_Grace_Period_1,
+                                                               G_Is_Apply_Grace_Period_2,
+                                                               G_Is_Apply_Wrap_Period,
+                                                               G_Is_Work,
+                                                               G_Is_On_Prod,
+                                                               G_Is_Idle,
+                                                               G_Is_Holiday,
+                                                               G_Is_Travel,
+                                                               G_Work_Zone,
+                                                               Travel_To_Leave,
+                                                               Travel_To_Arrive,
+                                                               G_Unpaid_Travel_Hours_To,
+                                                               Sag_Makeup_Ward_To_In,
+                                                               Sag_Makeup_Ward_To_Out,
+                                                               G_Time_In,
+                                                               G_Is_Ndb,
+                                                               G_Is_Half_Day,
+                                                               G_Time_Ndb_In,
+                                                               G_Time_Ndb_Out,
+                                                               G_Time_M1_Out,
+                                                               G_Time_M1_In,
+                                                               G_Is_Walking_M1,
+                                                               G_Time_M2_Out,
+                                                               G_Time_M2_In,
+                                                               G_Is_Walking_M2,
+                                                               G_Time_Set_Dismissal,
+                                                               G_Time_Out,
+                                                               G_Travel_Hours,
+                                                               G_Unpaid_Travel_Hours_From,
+                                                               Sag_Makeup_Ward_From_In,
+                                                               Sag_Makeup_Ward_From_Out,
+                                                               Travel_From_Leave,
+                                                               Travel_From_Arrive,
+                                                               Sag_Wardrobe,
+                                                               Sag_Stunt_Adj,
+                                                               Sag_Smoke_Pay,
+                                                               Sag_Wet_Pay,
+                                                               Sag_Nude_Pay,
+                                                               OT_rule_name,
+                                                               MP_rule_name,
+                                                               CD_rule_name,
+                                                               RV_rule_name,
+                                                               COD_rule_name,
+                                                               Rv_Hours,
+                                                               Rv_Hours_Override,
+                                                               NP_rule_name,
+                                                               G_Is_Wet,
+                                                               G_Is_Smoke,
+                                                               G_Is_Dust,
+                                                               G_Is_Snow,
+                                                               G_Is_Wig,
+                                                               G_Is_Makeup,
+                                                               G_Is_Additional_Spot,
+                                                               G_Is_Photodouble,
+                                                               G_Is_Integration,
+                                                               G_Is_Foreign_Use,
+                                                               G_Bump,
+                                                               G_Allowance,
+                                                               G_Other_Adjustment,
+                                                               G_Stunt_Adjustment,
+                                                               Is_Day_Ended_In_Gold,
+                                                               G_Pension_Hours,
+                                                               Actual_Unpaid_Travel_Hours,
+                                                               G_Is_Calc_Prod_Fee,
+                                                               Unworked_Paid_Hrs,
+                                                               Is_Wk_Tot_Include_Travel,
+                                                               Venue_High_Hours,
+                                                               Venue_High_Maint,
+                                                               Venue_Construct_Hours,
+                                                               Venue_Construct_Maint,
+                                                               Venue_Rigging_Hours,
+                                                               Venue_Rigging_Maint,
+                                                               Venue_Loading_100,
+                                                               Venue_Loading_150,
+                                                               Venue_Loading_200,
+                                                               Is_Truck_Loading_Bump,
+                                                               Job_100,
+                                                               Job_150,
+                                                               Job_200,
+                                                               G_Punch_Time_In,
+                                                               G_Punch_Time_M1_Out,
+                                                               G_Punch_Time_M1_In,
+                                                               G_Punch_Time_Out,
+                                                               Is_Venue_Meal_Paid,
+                                                               Venue_Base_Maint_100,
+                                                               Venue_Base_Maint_150,
+                                                               Venue_Base_Maint_200,
+                                                               Worked_1X_Hours,
+                                                               Worked_All_Hours,
+                                                               Paid_1X_Hours,
+                                                               Paid_All_Hours,
+                                                               Is_Hourcard_Day,
+                                                               Is_Deleted,
+                                                               Update_Count,
+                                                               Updated_On,
+                                                               Updated_By,
+                                                               Temp_Id,
+                                                               Sick_Or_Vacation,
+                                                               Sick_Or_Vacation_Hrs,
+                                                               Ot_Rule_Id,
+                                                               Meal_Penalty_Id,
+                                                               Hg_Consec_Day_Rule_Id,
+                                                               Hg_Change_Of_Day_Rule_Id,
+                                                               Hg_Rest_Violation_Rule_Id,
+                                                               Night_Premium_Id,
+                                                               G_Pension_Gross,
+                                                               G_Pension_Units,
+                                                               Is_Disallow_InOut_Times,
+                                                               Spread_Of_Hours_Rule_Id,
+                                                               SOH_Rule_Name)
+    SELECT      dd.Timecard_Day_Id,
+                dd.Timecard_Header_Id,
+                dd.G_Grid_Index,
+                dd.Tk1_Val,
+                dd.Tk2_Val,
+                dd.Tk3_Val,
+                dd.Tk4_Val,
+                dd.Tk5_Val,
+                dd.Tk6_Val,
+                dd.Tk7_Val,
+                dd.Tk8_Val,
+                dd.Tk9_Val,
+                dd.Tk10_Val,
+                dd.Location_Id,
+                dd.Project_Location_Id,
+                dd.Client_Prod_Job_Num_Id,
+                dd.Occupation_Id,
+                dd.Schedule_Occupation_Id,
+                dd.G_Date,
+                dd.G_Day_Of_Week,
+                dd.G_Work_Day_Num,
+                dd.Work_Status,
+                dd.Pay_Rate,
+                dd.Hourly_Pay_Rate,
+                dd.Ot_Premium_Based_On,
+                dd.Hourly_Ot_Rate,
+                dd.G_Guarantee_Hours,
+                dd.G_Is_Waive_Mp1,
+                dd.G_Is_Waive_Mp2,
+                dd.G_Is_Apply_Grace_Period_1,
+                dd.G_Is_Apply_Grace_Period_2,
+                dd.G_Is_Apply_Wrap_Period,
+                dd.G_Is_Work,
+                dd.G_Is_On_Prod,
+                dd.G_Is_Idle,
+                dd.G_Is_Holiday,
+                dd.G_Is_Travel,
+                dd.G_Work_Zone,
+                dd.Travel_To_Leave,
+                dd.Travel_To_Arrive,
+                dd.G_Unpaid_Travel_Hours_To,
+                dd.Sag_Makeup_Ward_To_In,
+                dd.Sag_Makeup_Ward_To_Out,
+                dd.G_Time_In,
+                dd.G_Is_Ndb,
+                dd.G_Is_Half_Day,
+                dd.G_Time_Ndb_In,
+                dd.G_Time_Ndb_Out,
+                dd.G_Time_M1_Out,
+                dd.G_Time_M1_In,
+                dd.G_Is_Walking_M1,
+                dd.G_Time_M2_Out,
+                dd.G_Time_M2_In,
+                dd.G_Is_Walking_M2,
+                dd.G_Time_Set_Dismissal,
+                dd.G_Time_Out,
+                dd.G_Travel_Hours,
+                dd.G_Unpaid_Travel_Hours_From,
+                dd.Sag_Makeup_Ward_From_In,
+                dd.Sag_Makeup_Ward_From_Out,
+                dd.Travel_From_Leave,
+                dd.Travel_From_Arrive,
+                dd.Sag_Wardrobe,
+                dd.Sag_Stunt_Adj,
+                dd.Sag_Smoke_Pay,
+                dd.Sag_Wet_Pay,
+                dd.Sag_Nude_Pay,
+                dd.OT_rule_name,
+                dd.MP_rule_name,
+                dd.CD_rule_name,
+                dd.RV_rule_name,
+                dd.COD_rule_name,
+                dd.Rv_Hours,
+                dd.Rv_Hours_Override,
+                dd.NP_rule_name,
+                dd.G_Is_Wet,
+                dd.G_Is_Smoke,
+                dd.G_Is_Dust,
+                dd.G_Is_Snow,
+                dd.G_Is_Wig,
+                dd.G_Is_Makeup,
+                dd.G_Is_Additional_Spot,
+                dd.G_Is_Photodouble,
+                dd.G_Is_Integration,
+                dd.G_Is_Foreign_Use,
+                dd.G_Bump,
+                dd.G_Allowance,
+                dd.G_Other_Adjustment,
+                dd.G_Stunt_Adjustment,
+                dd.Is_Day_Ended_In_Gold,
+                dd.G_Pension_Hours,
+                dd.Actual_Unpaid_Travel_Hours,
+                dd.G_Is_Calc_Prod_Fee,
+                dd.Unworked_Paid_Hrs,
+                dd.Is_Wk_Tot_Include_Travel,
+                dd.Venue_High_Hours,
+                dd.Venue_High_Maint,
+                dd.Venue_Construct_Hours,
+                dd.Venue_Construct_Maint,
+                dd.Venue_Rigging_Hours,
+                dd.Venue_Rigging_Maint,
+                dd.Venue_Loading_100,
+                dd.Venue_Loading_150,
+                dd.Venue_Loading_200,
+                dd.Is_Truck_Loading_Bump,
+                dd.Job_100,
+                dd.Job_150,
+                dd.Job_200,
+                dd.G_Punch_Time_In,
+                dd.G_Punch_Time_M1_Out,
+                dd.G_Punch_Time_M1_In,
+                dd.G_Punch_Time_Out,
+                dd.Is_Venue_Meal_Paid,
+                dd.Venue_Base_Maint_100,
+                dd.Venue_Base_Maint_150,
+                dd.Venue_Base_Maint_200,
+                dd.Worked_1X_Hours,
+                dd.Worked_All_Hours,
+                dd.Paid_1X_Hours,
+                dd.Paid_All_Hours,
+                dd.Is_Hourcard_Day,
+                dd.Is_Deleted,
+                dd.Update_Count,
+                dd.Updated_On,
+                dd.Updated_By,
+                dd.Temp_Id,
+                dd.Sick_Or_Vacation,
+                dd.Sick_Or_Vacation_Hrs,
+                dd.Ot_Rule_Id,
+                dd.Meal_Penalty_Id,
+                dd.Hg_Consec_Day_Rule_Id,
+                dd.Hg_Change_Of_Day_Rule_Id,
+                dd.Hg_Rest_Violation_Rule_Id,
+                dd.Night_Premium_Id,
+                dd.G_Pension_Gross,
+                dd.G_Pension_Units,
+                dd.Is_Disallow_InOut_Times,
+                dd.Spread_Of_Hours_Rule_Id,
+                dd.SOH_Rule_Name
+      FROM      Inserted id
+     INNER JOIN Deleted dd
+        ON id.Timecard_Day_Id = dd.Timecard_Day_Id
+     WHERE      (   ISNULL(id.Timecard_Header_Id, 0) != ISNULL(dd.Timecard_Header_Id, 0)
+               OR   ISNULL(id.G_Grid_Index, 0) != ISNULL(dd.G_Grid_Index, 0)
+               OR   ISNULL(id.Tk1_Val, '') != ISNULL(dd.Tk1_Val, '')
+               OR   ISNULL(id.Tk2_Val, '') != ISNULL(dd.Tk2_Val, '')
+               OR   ISNULL(id.Tk3_Val, '') != ISNULL(dd.Tk3_Val, '')
+               OR   ISNULL(id.Tk4_Val, '') != ISNULL(dd.Tk4_Val, '')
+               OR   ISNULL(id.Tk5_Val, '') != ISNULL(dd.Tk5_Val, '')
+               OR   ISNULL(id.Tk6_Val, '') != ISNULL(dd.Tk6_Val, '')
+               OR   ISNULL(id.Tk7_Val, '') != ISNULL(dd.Tk7_Val, '')
+               OR   ISNULL(id.Tk8_Val, '') != ISNULL(dd.Tk8_Val, '')
+               OR   ISNULL(id.Tk9_Val, '') != ISNULL(dd.Tk9_Val, '')
+               OR   ISNULL(id.Tk10_Val, '') != ISNULL(dd.Tk10_Val, '')
+               OR   ISNULL(id.Location_Id, 0) != ISNULL(dd.Location_Id, 0)
+               OR   ISNULL(id.Project_Location_Id, 0) != ISNULL(dd.Project_Location_Id, 0)
+               OR   ISNULL(id.Client_Prod_Job_Num_Id, 0) != ISNULL(dd.Client_Prod_Job_Num_Id, 0)
+               OR   ISNULL(id.Occupation_Id, 0) != ISNULL(dd.Occupation_Id, 0)
+               OR   ISNULL(id.Schedule_Occupation_Id, 0) != ISNULL(dd.Schedule_Occupation_Id, 0)
+               OR   ISNULL(id.G_Date, '') != ISNULL(dd.G_Date, '')
+               OR   ISNULL(id.G_Day_Of_Week, 0) != ISNULL(dd.G_Day_Of_Week, 0)
+               OR   ISNULL(id.G_Work_Day_Num, 0) != ISNULL(dd.G_Work_Day_Num, 0)
+               OR   ISNULL(id.Work_Status, '') != ISNULL(dd.Work_Status, '')
+               OR   ISNULL(id.Pay_Rate, 0) != ISNULL(dd.Pay_Rate, 0)
+               OR   ISNULL(id.Hourly_Pay_Rate, 0) != ISNULL(dd.Hourly_Pay_Rate, 0)
+               OR   ISNULL(id.Ot_Premium_Based_On, 0) != ISNULL(dd.Ot_Premium_Based_On, 0)
+               OR   ISNULL(id.Hourly_Ot_Rate, 0) != ISNULL(dd.Hourly_Ot_Rate, 0)
+               OR   ISNULL(id.G_Guarantee_Hours, 0) != ISNULL(dd.G_Guarantee_Hours, 0)
+               OR   ISNULL(id.G_Is_Waive_Mp1, 0) != ISNULL(dd.G_Is_Waive_Mp1, 0)
+               OR   ISNULL(id.G_Is_Waive_Mp2, 0) != ISNULL(dd.G_Is_Waive_Mp2, 0)
+               OR   ISNULL(id.G_Is_Apply_Grace_Period_1, 0) != ISNULL(dd.G_Is_Apply_Grace_Period_1, 0)
+               OR   ISNULL(id.G_Is_Apply_Grace_Period_2, 0) != ISNULL(dd.G_Is_Apply_Grace_Period_2, 0)
+               OR   ISNULL(id.G_Is_Apply_Wrap_Period, 0) != ISNULL(dd.G_Is_Apply_Wrap_Period, 0)
+               OR   ISNULL(id.G_Is_Work, 0) != ISNULL(dd.G_Is_Work, 0)
+               OR   ISNULL(id.G_Is_On_Prod, 0) != ISNULL(dd.G_Is_On_Prod, 0)
+               OR   ISNULL(id.G_Is_Idle, 0) != ISNULL(dd.G_Is_Idle, 0)
+               OR   ISNULL(id.G_Is_Holiday, 0) != ISNULL(dd.G_Is_Holiday, 0)
+               OR   ISNULL(id.G_Is_Travel, 0) != ISNULL(dd.G_Is_Travel, 0)
+               OR   ISNULL(id.G_Work_Zone, '') != ISNULL(dd.G_Work_Zone, '')
+               OR   ISNULL(id.Travel_To_Leave, 0) != ISNULL(dd.Travel_To_Leave, 0)
+               OR   ISNULL(id.Travel_To_Arrive, 0) != ISNULL(dd.Travel_To_Arrive, 0)
+               OR   ISNULL(id.G_Unpaid_Travel_Hours_To, 0) != ISNULL(dd.G_Unpaid_Travel_Hours_To, 0)
+               OR   ISNULL(id.Sag_Makeup_Ward_To_In, 0) != ISNULL(dd.Sag_Makeup_Ward_To_In, 0)
+               OR   ISNULL(id.Sag_Makeup_Ward_To_Out, 0) != ISNULL(dd.Sag_Makeup_Ward_To_Out, 0)
+               OR   ISNULL(id.G_Time_In, 0) != ISNULL(dd.G_Time_In, 0)
+               OR   ISNULL(id.G_Is_Ndb, 0) != ISNULL(dd.G_Is_Ndb, 0)
+               OR   ISNULL(id.G_Is_Half_Day, 0) != ISNULL(dd.G_Is_Half_Day, 0)
+               OR   ISNULL(id.G_Time_Ndb_In, 0) != ISNULL(dd.G_Time_Ndb_In, 0)
+               OR   ISNULL(id.G_Time_Ndb_Out, 0) != ISNULL(dd.G_Time_Ndb_Out, 0)
+               OR   ISNULL(id.G_Time_M1_Out, 0) != ISNULL(dd.G_Time_M1_Out, 0)
+               OR   ISNULL(id.G_Time_M1_In, 0) != ISNULL(dd.G_Time_M1_In, 0)
+               OR   ISNULL(id.G_Is_Walking_M1, 0) != ISNULL(dd.G_Is_Walking_M1, 0)
+               OR   ISNULL(id.G_Time_M2_Out, 0) != ISNULL(dd.G_Time_M2_Out, 0)
+               OR   ISNULL(id.G_Time_M2_In, 0) != ISNULL(dd.G_Time_M2_In, 0)
+               OR   ISNULL(id.G_Is_Walking_M2, 0) != ISNULL(dd.G_Is_Walking_M2, 0)
+               OR   ISNULL(id.G_Time_Set_Dismissal, 0) != ISNULL(dd.G_Time_Set_Dismissal, 0)
+               OR   ISNULL(id.G_Time_Out, 0) != ISNULL(dd.G_Time_Out, 0)
+               OR   ISNULL(id.G_Travel_Hours, 0) != ISNULL(dd.G_Travel_Hours, 0)
+               OR   ISNULL(id.G_Unpaid_Travel_Hours_From, 0) != ISNULL(dd.G_Unpaid_Travel_Hours_From, 0)
+               OR   ISNULL(id.Sag_Makeup_Ward_From_In, 0) != ISNULL(dd.Sag_Makeup_Ward_From_In, 0)
+               OR   ISNULL(id.Sag_Makeup_Ward_From_Out, 0) != ISNULL(dd.Sag_Makeup_Ward_From_Out, 0)
+               OR   ISNULL(id.Travel_From_Leave, 0) != ISNULL(dd.Travel_From_Leave, 0)
+               OR   ISNULL(id.Travel_From_Arrive, 0) != ISNULL(dd.Travel_From_Arrive, 0)
+               OR   ISNULL(id.Sag_Wardrobe, 0) != ISNULL(dd.Sag_Wardrobe, 0)
+               OR   ISNULL(id.Sag_Stunt_Adj, 0) != ISNULL(dd.Sag_Stunt_Adj, 0)
+               OR   ISNULL(id.Sag_Smoke_Pay, 0) != ISNULL(dd.Sag_Smoke_Pay, 0)
+               OR   ISNULL(id.Sag_Wet_Pay, 0) != ISNULL(dd.Sag_Wet_Pay, 0)
+               OR   ISNULL(id.Sag_Nude_Pay, 0) != ISNULL(dd.Sag_Nude_Pay, 0)
+               OR   ISNULL(id.OT_rule_name, '') != ISNULL(dd.OT_rule_name, '')
+               OR   ISNULL(id.MP_rule_name, '') != ISNULL(dd.MP_rule_name, '')
+               OR   ISNULL(id.CD_rule_name, '') != ISNULL(dd.CD_rule_name, '')
+               OR   ISNULL(id.RV_rule_name, '') != ISNULL(dd.RV_rule_name, '')
+               OR   ISNULL(id.COD_rule_name, '') != ISNULL(dd.COD_rule_name, '')
+               OR   ISNULL(id.Rv_Hours, 0) != ISNULL(dd.Rv_Hours, 0)
+               OR   ISNULL(id.Rv_Hours_Override, 0) != ISNULL(dd.Rv_Hours_Override, 0)
+               OR   ISNULL(id.NP_rule_name, '') != ISNULL(dd.NP_rule_name, '')
+               OR   ISNULL(id.G_Is_Wet, 0) != ISNULL(dd.G_Is_Wet, 0)
+               OR   ISNULL(id.G_Is_Smoke, 0) != ISNULL(dd.G_Is_Smoke, 0)
+               OR   ISNULL(id.G_Is_Dust, 0) != ISNULL(dd.G_Is_Dust, 0)
+               OR   ISNULL(id.G_Is_Snow, 0) != ISNULL(dd.G_Is_Snow, 0)
+               OR   ISNULL(id.G_Is_Wig, 0) != ISNULL(dd.G_Is_Wig, 0)
+               OR   ISNULL(id.G_Is_Makeup, 0) != ISNULL(dd.G_Is_Makeup, 0)
+               OR   ISNULL(id.G_Is_Additional_Spot, 0) != ISNULL(dd.G_Is_Additional_Spot, 0)
+               OR   ISNULL(id.G_Is_Photodouble, 0) != ISNULL(dd.G_Is_Photodouble, 0)
+               OR   ISNULL(id.G_Is_Integration, 0) != ISNULL(dd.G_Is_Integration, 0)
+               OR   ISNULL(id.G_Is_Foreign_Use, 0) != ISNULL(dd.G_Is_Foreign_Use, 0)
+               OR   ISNULL(id.G_Bump, 0) != ISNULL(dd.G_Bump, 0)
+               OR   ISNULL(id.G_Allowance, 0) != ISNULL(dd.G_Allowance, 0)
+               OR   ISNULL(id.G_Other_Adjustment, 0) != ISNULL(dd.G_Other_Adjustment, 0)
+               OR   ISNULL(id.G_Stunt_Adjustment, 0) != ISNULL(dd.G_Stunt_Adjustment, 0)
+               OR   ISNULL(id.Is_Day_Ended_In_Gold, 0) != ISNULL(dd.Is_Day_Ended_In_Gold, 0)
+               OR   ISNULL(id.G_Pension_Hours, 0) != ISNULL(dd.G_Pension_Hours, 0)
+               OR   ISNULL(id.Actual_Unpaid_Travel_Hours, 0) != ISNULL(dd.Actual_Unpaid_Travel_Hours, 0)
+               OR   ISNULL(id.G_Is_Calc_Prod_Fee, 0) != ISNULL(dd.G_Is_Calc_Prod_Fee, 0)
+               OR   ISNULL(id.Unworked_Paid_Hrs, 0) != ISNULL(dd.Unworked_Paid_Hrs, 0)
+               OR   ISNULL(id.Is_Wk_Tot_Include_Travel, 0) != ISNULL(dd.Is_Wk_Tot_Include_Travel, 0)
+               OR   ISNULL(id.Venue_High_Hours, 0) != ISNULL(dd.Venue_High_Hours, 0)
+               OR   ISNULL(id.Venue_High_Maint, 0) != ISNULL(dd.Venue_High_Maint, 0)
+               OR   ISNULL(id.Venue_Construct_Hours, 0) != ISNULL(dd.Venue_Construct_Hours, 0)
+               OR   ISNULL(id.Venue_Construct_Maint, 0) != ISNULL(dd.Venue_Construct_Maint, 0)
+               OR   ISNULL(id.Venue_Rigging_Hours, 0) != ISNULL(dd.Venue_Rigging_Hours, 0)
+               OR   ISNULL(id.Venue_Rigging_Maint, 0) != ISNULL(dd.Venue_Rigging_Maint, 0)
+               OR   ISNULL(id.Venue_Loading_100, 0) != ISNULL(dd.Venue_Loading_100, 0)
+               OR   ISNULL(id.Venue_Loading_150, 0) != ISNULL(dd.Venue_Loading_150, 0)
+               OR   ISNULL(id.Venue_Loading_200, 0) != ISNULL(dd.Venue_Loading_200, 0)
+               OR   ISNULL(id.Is_Truck_Loading_Bump, 0) != ISNULL(dd.Is_Truck_Loading_Bump, 0)
+               OR   ISNULL(id.Job_100, 0) != ISNULL(dd.Job_100, 0)
+               OR   ISNULL(id.Job_150, 0) != ISNULL(dd.Job_150, 0)
+               OR   ISNULL(id.Job_200, 0) != ISNULL(dd.Job_200, 0)
+               OR   ISNULL(id.G_Punch_Time_In, 0) != ISNULL(dd.G_Punch_Time_In, 0)
+               OR   ISNULL(id.G_Punch_Time_M1_Out, 0) != ISNULL(dd.G_Punch_Time_M1_Out, 0)
+               OR   ISNULL(id.G_Punch_Time_M1_In, 0) != ISNULL(dd.G_Punch_Time_M1_In, 0)
+               OR   ISNULL(id.G_Punch_Time_Out, 0) != ISNULL(dd.G_Punch_Time_Out, 0)
+               OR   ISNULL(id.Is_Venue_Meal_Paid, 0) != ISNULL(dd.Is_Venue_Meal_Paid, 0)
+               OR   ISNULL(id.Venue_Base_Maint_100, 0) != ISNULL(dd.Venue_Base_Maint_100, 0)
+               OR   ISNULL(id.Venue_Base_Maint_150, 0) != ISNULL(dd.Venue_Base_Maint_150, 0)
+               OR   ISNULL(id.Venue_Base_Maint_200, 0) != ISNULL(dd.Venue_Base_Maint_200, 0)
+               OR   ISNULL(id.Worked_1X_Hours, 0) != ISNULL(dd.Worked_1X_Hours, 0)
+               OR   ISNULL(id.Worked_All_Hours, 0) != ISNULL(dd.Worked_All_Hours, 0)
+               OR   ISNULL(id.Paid_1X_Hours, 0) != ISNULL(dd.Paid_1X_Hours, 0)
+               OR   ISNULL(id.Paid_All_Hours, 0) != ISNULL(dd.Paid_All_Hours, 0)
+               OR   ISNULL(id.Is_Hourcard_Day, 0) != ISNULL(dd.Is_Hourcard_Day, 0)
+               OR   ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+               OR   ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+               OR   ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+               OR   ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+               OR   ISNULL(id.Temp_Id, 0) != ISNULL(dd.Temp_Id, 0)
+               OR   ISNULL(id.Sick_Or_Vacation, '') != ISNULL(dd.Sick_Or_Vacation, '')
+               OR   ISNULL(id.Sick_Or_Vacation_Hrs, 0) != ISNULL(dd.Sick_Or_Vacation_Hrs, 0)
+               OR   ISNULL(id.Ot_Rule_Id, 0) != ISNULL(dd.Ot_Rule_Id, 0)
+               OR   ISNULL(id.Meal_Penalty_Id, 0) != ISNULL(dd.Meal_Penalty_Id, 0)
+               OR   ISNULL(id.Hg_Consec_Day_Rule_Id, 0) != ISNULL(dd.Hg_Consec_Day_Rule_Id, 0)
+               OR   ISNULL(id.Hg_Change_Of_Day_Rule_Id, 0) != ISNULL(dd.Hg_Change_Of_Day_Rule_Id, 0)
+               OR   ISNULL(id.Hg_Rest_Violation_Rule_Id, 0) != ISNULL(dd.Hg_Rest_Violation_Rule_Id, 0)
+               OR   ISNULL(id.Night_Premium_Id, 0) != ISNULL(dd.Night_Premium_Id, 0)
+               OR   ISNULL(id.G_Pension_Gross, 0) != ISNULL(dd.G_Pension_Gross, 0)
+               OR   ISNULL(id.G_Pension_Units, 0) != ISNULL(dd.G_Pension_Units, 0)
+               OR   ISNULL(id.Is_Disallow_InOut_Times, 0) != ISNULL(dd.Is_Disallow_InOut_Times, 0)
+               OR   ISNULL(id.Spread_Of_Hours_Rule_Id, 0) != ISNULL(dd.Spread_Of_Hours_Rule_Id, 0)
+               OR   ISNULL(id.SOH_Rule_Name, '') != ISNULL(dd.SOH_Rule_Name, ''));
+END;
+
+GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Day_Is_Deleted] ON [CapsPay].[Tc_Timecard_Day] ([Is_Deleted]) INCLUDE ([Client_Prod_Job_Num_Id], [G_Date], [Hourly_Ot_Rate], [Hourly_Pay_Rate], [Location_Id], [Occupation_Id], [Pay_Rate], [Project_Location_Id], [Schedule_Occupation_Id], [Temp_Id], [Timecard_Day_Id], [Timecard_Header_Id], [Tk1_Val], [Tk10_Val], [Tk2_Val], [Tk3_Val], [Tk4_Val], [Tk5_Val], [Tk6_Val], [Tk7_Val], [Tk8_Val], [Tk9_Val], [Updated_On]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Day_Is_Deleted_Temp_Id] ON [CapsPay].[Tc_Timecard_Day] ([Is_Deleted], [Temp_Id]) INCLUDE ([Timecard_Day_Id]) ON [PRIMARY]

@@ -51,3 +51,99 @@ CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Header_Adjustment_Void_Type_Is_Deleted
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Header_Adjustment] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Header_Adjustment_Timecard_Header_Id_Tc_Timecard_Header] FOREIGN KEY ([Timecard_Header_Id]) REFERENCES [CapsPay].[Tc_Timecard_Header] ([Timecard_Header_Id])
 GO
+
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Tc_Timecard_Header_Adjustment
+ON CapsPay.Tc_Timecard_Header_Adjustment
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Tc_Timecard_Header_Adjustment (Timecard_Header_Adjustment_Id,
+                                                                             Timecard_Header_Id,
+                                                                             Is_Negative_Adjustment,
+                                                                             Is_Adjust_Billing,
+                                                                             Is_Adjust_EOR,
+                                                                             Is_Void_Check,
+                                                                             Is_Net_Returned,
+                                                                             Is_Adjust_Orig_Geocode,
+                                                                             Is_Adjust_Orig_Fed_State_W4,
+                                                                             Is_Adjust_Pending_EOR_Tax,
+                                                                             Is_Check_Reissue,
+                                                                             Is_Force_Mtf_Refund,
+                                                                             Is_Force_Garnishments_Refund,
+                                                                             Adjustment_Type,
+                                                                             Void_Type,
+                                                                             Is_Deleted,
+                                                                             Update_Count,
+                                                                             Created_By,
+                                                                             Created_On,
+                                                                             Updated_By,
+                                                                             Updated_On,
+                                                                             Is_Pension_Adjustment,
+                                                                             Is_Do_Not_ReCalculate_Employer_Taxes,
+                                                                             Is_Do_Not_ReCalculate_Employee_Taxes,
+                                                                             Is_Do_Not_ReCalculate_Workers_Comp,
+                                                                             Is_Do_Not_ReCalculate_Handling_Fees,
+                                                                             Adjustment_Reason)
+    SELECT      dd.Timecard_Header_Adjustment_Id,
+                dd.Timecard_Header_Id,
+                dd.Is_Negative_Adjustment,
+                dd.Is_Adjust_Billing,
+                dd.Is_Adjust_EOR,
+                dd.Is_Void_Check,
+                dd.Is_Net_Returned,
+                dd.Is_Adjust_Orig_Geocode,
+                dd.Is_Adjust_Orig_Fed_State_W4,
+                dd.Is_Adjust_Pending_EOR_Tax,
+                dd.Is_Check_Reissue,
+                dd.Is_Force_Mtf_Refund,
+                dd.Is_Force_Garnishments_Refund,
+                dd.Adjustment_Type,
+                dd.Void_Type,
+                dd.Is_Deleted,
+                dd.Update_Count,
+                dd.Created_By,
+                dd.Created_On,
+                dd.Updated_By,
+                dd.Updated_On,
+                dd.Is_Pension_Adjustment,
+                dd.Is_Do_Not_ReCalculate_Employer_Taxes,
+                dd.Is_Do_Not_ReCalculate_Employee_Taxes,
+                dd.Is_Do_Not_ReCalculate_Workers_Comp,
+                dd.Is_Do_Not_ReCalculate_Handling_Fees,
+                dd.Adjustment_Reason
+      FROM      Inserted id
+     INNER JOIN Deleted dd
+        ON id.Timecard_Header_Adjustment_Id = dd.Timecard_Header_Adjustment_Id
+     WHERE      (   ISNULL(id.Timecard_Header_Id, 0) != ISNULL(dd.Timecard_Header_Id, 0)
+               OR   ISNULL(id.Is_Negative_Adjustment, 0) != ISNULL(dd.Is_Negative_Adjustment, 0)
+               OR   ISNULL(id.Is_Adjust_Billing, 0) != ISNULL(dd.Is_Adjust_Billing, 0)
+               OR   ISNULL(id.Is_Adjust_EOR, 0) != ISNULL(dd.Is_Adjust_EOR, 0)
+               OR   ISNULL(id.Is_Void_Check, 0) != ISNULL(dd.Is_Void_Check, 0)
+               OR   ISNULL(id.Is_Net_Returned, 0) != ISNULL(dd.Is_Net_Returned, 0)
+               OR   ISNULL(id.Is_Adjust_Orig_Geocode, 0) != ISNULL(dd.Is_Adjust_Orig_Geocode, 0)
+               OR   ISNULL(id.Is_Adjust_Orig_Fed_State_W4, 0) != ISNULL(dd.Is_Adjust_Orig_Fed_State_W4, 0)
+               OR   ISNULL(id.Is_Adjust_Pending_EOR_Tax, 0) != ISNULL(dd.Is_Adjust_Pending_EOR_Tax, 0)
+               OR   ISNULL(id.Is_Check_Reissue, 0) != ISNULL(dd.Is_Check_Reissue, 0)
+               OR   ISNULL(id.Is_Force_Mtf_Refund, 0) != ISNULL(dd.Is_Force_Mtf_Refund, 0)
+               OR   ISNULL(id.Is_Force_Garnishments_Refund, 0) != ISNULL(dd.Is_Force_Garnishments_Refund, 0)
+               OR   ISNULL(id.Adjustment_Type, '') != ISNULL(dd.Adjustment_Type, '')
+               OR   ISNULL(id.Void_Type, '') != ISNULL(dd.Void_Type, '')
+               OR   ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+               OR   ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+               OR   ISNULL(id.Created_By, 0) != ISNULL(dd.Created_By, 0)
+               OR   ISNULL(id.Created_On, '') != ISNULL(dd.Created_On, '')
+               OR   ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+               OR   ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+               OR   ISNULL(id.Is_Pension_Adjustment, 0) != ISNULL(dd.Is_Pension_Adjustment, 0)
+               OR   ISNULL(id.Is_Do_Not_ReCalculate_Employer_Taxes, 0) != ISNULL(dd.Is_Do_Not_ReCalculate_Employer_Taxes, 0)
+               OR   ISNULL(id.Is_Do_Not_ReCalculate_Employee_Taxes, 0) != ISNULL(dd.Is_Do_Not_ReCalculate_Employee_Taxes, 0)
+               OR   ISNULL(id.Is_Do_Not_ReCalculate_Workers_Comp, 0) != ISNULL(dd.Is_Do_Not_ReCalculate_Workers_Comp, 0)
+               OR   ISNULL(id.Is_Do_Not_ReCalculate_Handling_Fees, 0) != ISNULL(dd.Is_Do_Not_ReCalculate_Handling_Fees, 0)
+               OR   ISNULL(id.Adjustment_Reason, '') != ISNULL(dd.Adjustment_Reason, ''));
+END;
+
+GO
