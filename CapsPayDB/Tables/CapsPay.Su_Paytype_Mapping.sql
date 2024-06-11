@@ -45,3 +45,87 @@ ALTER TABLE [CapsPay].[Su_Paytype_Mapping] WITH NOCHECK ADD CONSTRAINT [FK_Su_Pa
 GO
 ALTER TABLE [CapsPay].[Su_Paytype_Mapping] WITH NOCHECK ADD CONSTRAINT [FK_Su_Paytype_Mapping_Union_Contract_Id_Hg_Union_Contract] FOREIGN KEY ([Union_Contract_Id]) REFERENCES [CapsPay].[Hg_Union_Contract] ([Union_Contract_Id])
 GO
+
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Su_Paytype_Mapping
+ON CapsPay.Su_Paytype_Mapping
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Su_Paytype_Mapping (Gross_Mapping_Id,
+                                                                  Contract_Id,
+                                                                  Union_Contract_Id,
+                                                                  Schedule_Id,
+                                                                  Schedule_Occupation_Id,
+                                                                  Htg_Pay_Code,
+                                                                  Pay_Type_Code,
+                                                                  Sort_Order,
+                                                                  Meal_Penalty,
+                                                                  G_Mult,
+                                                                  Work_Status_Desc,
+                                                                  Is_Compable,
+                                                                  Is_Billable,
+                                                                  Is_Holidayable,
+                                                                  Is_Vacationable,
+                                                                  Is_Taxable,
+                                                                  Day_Number,
+                                                                  Incl_Gold_Hrs_In_Weekly_Gty,
+                                                                  Not_Null_Count,
+                                                                  Is_Deleted,
+                                                                  Update_Count,
+                                                                  Updated_On,
+                                                                  Updated_By)
+    SELECT      dd.Gross_Mapping_Id,
+                dd.Contract_Id,
+                dd.Union_Contract_Id,
+                dd.Schedule_Id,
+                dd.Schedule_Occupation_Id,
+                dd.Htg_Pay_Code,
+                dd.Pay_Type_Code,
+                dd.Sort_Order,
+                dd.Meal_Penalty,
+                dd.G_Mult,
+                dd.Work_Status_Desc,
+                dd.Is_Compable,
+                dd.Is_Billable,
+                dd.Is_Holidayable,
+                dd.Is_Vacationable,
+                dd.Is_Taxable,
+                dd.Day_Number,
+                dd.Incl_Gold_Hrs_In_Weekly_Gty,
+                dd.Not_Null_Count,
+                dd.Is_Deleted,
+                dd.Update_Count,
+                dd.Updated_On,
+                dd.Updated_By
+      FROM      Inserted id
+     INNER JOIN Deleted dd
+        ON id.Gross_Mapping_Id = dd.Gross_Mapping_Id
+     WHERE      (   ISNULL(id.Contract_Id, 0) != ISNULL(dd.Contract_Id, 0)
+               OR   ISNULL(id.Union_Contract_Id, 0) != ISNULL(dd.Union_Contract_Id, 0)
+               OR   ISNULL(id.Schedule_Id, 0) != ISNULL(dd.Schedule_Id, 0)
+               OR   ISNULL(id.Schedule_Occupation_Id, 0) != ISNULL(dd.Schedule_Occupation_Id, 0)
+               OR   ISNULL(id.Htg_Pay_Code, '') != ISNULL(dd.Htg_Pay_Code, '')
+               OR   ISNULL(id.Pay_Type_Code, '') != ISNULL(dd.Pay_Type_Code, '')
+               OR   ISNULL(id.Sort_Order, 0) != ISNULL(dd.Sort_Order, 0)
+               OR   ISNULL(id.Meal_Penalty, 0) != ISNULL(dd.Meal_Penalty, 0)
+               OR   ISNULL(id.G_Mult, 0) != ISNULL(dd.G_Mult, 0)
+               OR   ISNULL(id.Work_Status_Desc, '') != ISNULL(dd.Work_Status_Desc, '')
+               OR   ISNULL(id.Is_Compable, 0) != ISNULL(dd.Is_Compable, 0)
+               OR   ISNULL(id.Is_Billable, 0) != ISNULL(dd.Is_Billable, 0)
+               OR   ISNULL(id.Is_Holidayable, 0) != ISNULL(dd.Is_Holidayable, 0)
+               OR   ISNULL(id.Is_Vacationable, 0) != ISNULL(dd.Is_Vacationable, 0)
+               OR   ISNULL(id.Is_Taxable, 0) != ISNULL(dd.Is_Taxable, 0)
+               OR   ISNULL(id.Day_Number, '') != ISNULL(dd.Day_Number, '')
+               OR   ISNULL(id.Incl_Gold_Hrs_In_Weekly_Gty, '') != ISNULL(dd.Incl_Gold_Hrs_In_Weekly_Gty, '')
+               OR   ISNULL(id.Not_Null_Count, 0) != ISNULL(dd.Not_Null_Count, 0)
+               OR   ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+               OR   ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+               OR   ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+               OR   ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0));
+END;
+
+GO

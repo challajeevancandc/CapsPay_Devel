@@ -33,3 +33,75 @@ WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW
 --SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Su_Location])
 --)
 --GO
+
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Su_Location
+ON CapsPay.Su_Location
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Su_Location (Location_Id,
+                                                           Loc_Code,
+                                                           Loc_Name,
+                                                           Loc_State,
+                                                           Loc_Local_Tax_Code,
+                                                           Addr_Line_1,
+                                                           City,
+                                                           State,
+                                                           Zip,
+                                                           Country,
+                                                           Geocode,
+                                                           Municipality_Code,
+                                                           School_District_Code,
+                                                           Transit_District_Code,
+                                                           Is_Hide_On_External,
+                                                           Is_Deleted,
+                                                           Update_Count,
+                                                           Updated_On,
+                                                           Updated_By)
+    SELECT      dd.Location_Id,
+                dd.Loc_Code,
+                dd.Loc_Name,
+                dd.Loc_State,
+                dd.Loc_Local_Tax_Code,
+                dd.Addr_Line_1,
+                dd.City,
+                dd.State,
+                dd.Zip,
+                dd.Country,
+                dd.Geocode,
+                dd.Municipality_Code,
+                dd.School_District_Code,
+                dd.Transit_District_Code,
+                dd.Is_Hide_On_External,
+                dd.Is_Deleted,
+                dd.Update_Count,
+                dd.Updated_On,
+                dd.Updated_By
+      FROM      Inserted id
+     INNER JOIN Deleted dd
+        ON id.Location_Id = dd.Location_Id
+     WHERE      (   ISNULL(id.Loc_Code, '') != ISNULL(dd.Loc_Code, '')
+               OR   ISNULL(id.Loc_Name, '') != ISNULL(dd.Loc_Name, '')
+               OR   ISNULL(id.Loc_State, '') != ISNULL(dd.Loc_State, '')
+               OR   ISNULL(id.Loc_Local_Tax_Code, '') != ISNULL(dd.Loc_Local_Tax_Code, '')
+               OR   ISNULL(id.Addr_Line_1, '') != ISNULL(dd.Addr_Line_1, '')
+               OR   ISNULL(id.City, '') != ISNULL(dd.City, '')
+               OR   ISNULL(id.State, '') != ISNULL(dd.State, '')
+               OR   ISNULL(id.Zip, '') != ISNULL(dd.Zip, '')
+               OR   ISNULL(id.Country, '') != ISNULL(dd.Country, '')
+               OR   ISNULL(id.Geocode, '') != ISNULL(dd.Geocode, '')
+               OR   ISNULL(id.Municipality_Code, '') != ISNULL(dd.Municipality_Code, '')
+               OR   ISNULL(id.School_District_Code, '') != ISNULL(dd.School_District_Code, '')
+               OR   ISNULL(id.Transit_District_Code, '') != ISNULL(dd.Transit_District_Code, '')
+               OR   ISNULL(id.Is_Hide_On_External, 0) != ISNULL(dd.Is_Hide_On_External, 0)
+               OR   ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+               OR   ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+               OR   ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+               OR   ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0));
+END;
+
+GO

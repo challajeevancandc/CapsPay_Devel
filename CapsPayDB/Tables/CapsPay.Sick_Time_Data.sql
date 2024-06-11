@@ -30,6 +30,77 @@ ADD
     PRIMARY KEY CLUSTERED ([Sick_Time_Data_Id]) ON [PRIMARY];
 GO
 
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Sick_Time_Data
+ON CapsPay.Sick_Time_Data
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Sick_Time_Data (Sick_Time_Data_Id,
+                                                              Client_Id,
+                                                              Eor_Employee_Id,
+                                                              Timecard_Gross_Id,
+                                                              Work_Start_Date,
+                                                              Work_End_Date,
+                                                              Total_Worked_Hours,
+                                                              Sick_Taken_Hours,
+                                                              Is_Negative_Adjustment,
+                                                              Days_Gap,
+                                                              Day_Work_Start,
+                                                              Is_Expired,
+                                                              Pay_Date,
+                                                              Pay_Year,
+                                                              Last_Run_Date,
+                                                              Is_Deleted,
+                                                              Is_Processed,
+                                                              Client_Sick_Time_Pool_Id,
+                                                              Created_On)
+    SELECT      dd.Sick_Time_Data_Id,
+                dd.Client_Id,
+                dd.Eor_Employee_Id,
+                dd.Timecard_Gross_Id,
+                dd.Work_Start_Date,
+                dd.Work_End_Date,
+                dd.Total_Worked_Hours,
+                dd.Sick_Taken_Hours,
+                dd.Is_Negative_Adjustment,
+                dd.Days_Gap,
+                dd.Day_Work_Start,
+                dd.Is_Expired,
+                dd.Pay_Date,
+                dd.Pay_Year,
+                dd.Last_Run_Date,
+                dd.Is_Deleted,
+                dd.Is_Processed,
+                dd.Client_Sick_Time_Pool_Id,
+                dd.Created_On
+      FROM      Inserted id
+     INNER JOIN Deleted dd
+        ON id.Sick_Time_Data_Id = dd.Sick_Time_Data_Id
+     WHERE      (   ISNULL(id.Client_Id, 0) != ISNULL(dd.Client_Id, 0)
+               OR   ISNULL(id.Eor_Employee_Id, 0) != ISNULL(dd.Eor_Employee_Id, 0)
+               OR   ISNULL(id.Timecard_Gross_Id, 0) != ISNULL(dd.Timecard_Gross_Id, 0)
+               OR   ISNULL(id.Work_Start_Date, '') != ISNULL(dd.Work_Start_Date, '')
+               OR   ISNULL(id.Work_End_Date, '') != ISNULL(dd.Work_End_Date, '')
+               OR   ISNULL(id.Total_Worked_Hours, 0) != ISNULL(dd.Total_Worked_Hours, 0)
+               OR   ISNULL(id.Sick_Taken_Hours, 0) != ISNULL(dd.Sick_Taken_Hours, 0)
+               OR   ISNULL(id.Is_Negative_Adjustment, 0) != ISNULL(dd.Is_Negative_Adjustment, 0)
+               OR   ISNULL(id.Days_Gap, 0) != ISNULL(dd.Days_Gap, 0)
+               OR   ISNULL(id.Day_Work_Start, '') != ISNULL(dd.Day_Work_Start, '')
+               OR   ISNULL(id.Is_Expired, 0) != ISNULL(dd.Is_Expired, 0)
+               OR   ISNULL(id.Pay_Date, '') != ISNULL(dd.Pay_Date, '')
+               OR   ISNULL(id.Pay_Year, 0) != ISNULL(dd.Pay_Year, 0)
+               OR   ISNULL(id.Last_Run_Date, '') != ISNULL(dd.Last_Run_Date, '')
+               OR   ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+               OR   ISNULL(id.Is_Processed, 0) != ISNULL(dd.Is_Processed, 0)
+               OR   ISNULL(id.Client_Sick_Time_Pool_Id, 0) != ISNULL(dd.Client_Sick_Time_Pool_Id, 0)
+               OR   ISNULL(id.Created_On, '') != ISNULL(dd.Created_On, ''));
+END;
+
+GO
 CREATE INDEX [IX_Sick_Time_Data_Client_Id_Eor_Employee_Id] ON [CapsPay].[Sick_Time_Data] ([Client_Id], [Eor_Employee_Id]) INCLUDE ([Timecard_Gross_Id], [Work_Start_Date], [Work_End_Date])
 GO
 CREATE INDEX [IX_Sick_Time_Data_Client_Id_Eor_Employee_Id_Days_Gap_Is_Expired] ON [CapsPay].[Sick_Time_Data] ([Client_Id], [Eor_Employee_Id], [Days_Gap], [Is_Expired]) INCLUDE ([Timecard_Gross_Id], [Work_Start_Date], [Work_End_Date])

@@ -21,3 +21,39 @@ WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW
 --SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Schedule_Jobs])
 --)
 --GO
+
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Schedule_Jobs
+ON CapsPay.Schedule_Jobs
+AFTER UPDATE
+AS
+BEGIN
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Schedule_Jobs (Schedule_Job_Id,
+                                                             Schedule_Job,
+                                                             Created_On,
+                                                             Created_By,
+                                                             Updated_On,
+                                                             Updated_By,
+                                                             Is_Deleted)
+    SELECT      dd.Schedule_Job_Id,
+                dd.Schedule_Job,
+                dd.Created_On,
+                dd.Created_By,
+                dd.Updated_On,
+                dd.Updated_By,
+                dd.Is_Deleted
+      FROM      Inserted id
+     INNER JOIN Deleted dd
+        ON id.Schedule_Job_Id = dd.Schedule_Job_Id
+     WHERE      (   ISNULL(id.Schedule_Job, '') != ISNULL(dd.Schedule_Job, '')
+               OR   ISNULL(id.Created_On, '') != ISNULL(dd.Created_On, '')
+               OR   ISNULL(id.Created_By, 0) != ISNULL(dd.Created_By, 0)
+               OR   ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+               OR   ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+               OR   ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0));
+END;
+
+GO
