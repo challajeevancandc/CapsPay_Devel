@@ -37,7 +37,9 @@ CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_W4_Fed_Created_On] ON [CapsPay].[E
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_W4_Fed_Effective_Date] ON [CapsPay].[Eo_Eor_Employee_W4_Fed] ([Effective_Date]) INCLUDE ([Eor_Employee_Id], [Is_Deleted]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_W4_Fed_Eor_Employee_Id_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_W4_Fed] ([Eor_Employee_Id], [Is_Deleted]) INCLUDE ([Additional_Wh], [Effective_Date], [Exempt_Expiry], [Filing_Status], [Is_Fwt_Exempt], [Is_Irs_Status_Lock], [Is_Latest], [Is_Specify_Sui_State], [Is_Sui_Res_State], [Num_Allowances], [Res_State], [Sui_State], [Update_Count], [Updated_By], [Updated_On]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_W4_Fed_Eor_Employee_Id_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_W4_Fed] ([Eor_Employee_Id], [Is_Deleted]) INCLUDE ([Additional_Wh], [Effective_Date], [Exempt_Expiry], [Filing_Status], [Is_Fwt_Exempt], [Is_Irs_Status_Lock], [Is_Latest], [Is_Specify_Sui_State], [Is_Sui_Res_State], [Num_Allowances], [Res_State], [Sui_State], [Update_Count], [Updated_By], [Updated_On], Is_Current_W4_Federal)  ON [PRIMARY]
+GO
+CREATE INDEX IX_Eo_Eor_Employee_W4_Fed_Eor_Employee_Id_Effective_Date_Is_Deleted ON CapsPay.Eo_Eor_Employee_W4_Fed(Eor_Employee_Id,Effective_Date,Is_Deleted) INCLUDE(Eor_Employee_W4_Fed_Id) ON [PRIMARY] 
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_W4_Fed_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_W4_Fed] ([Is_Deleted]) INCLUDE ([Additional_Wh], [Effective_Date], [Eor_Employee_Id], [Filing_Status], [Is_Latest], [Num_Allowances], [Res_State],[Is_Specify_Sui_State], [Sui_State],[Is_Current_W4_Federal]) ON [PRIMARY]
 GO
