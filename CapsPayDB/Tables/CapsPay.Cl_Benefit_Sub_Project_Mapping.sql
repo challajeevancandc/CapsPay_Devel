@@ -40,9 +40,7 @@ BEGIN
         Is_Deleted,
         Update_Count,
         Updated_On,
-        Updated_By,
-        Valid_From,
-        Valid_To
+        Updated_By
     )
     SELECT dd.Benefit_Sub_Project_Id,
            dd.Benefit_Sub_Project,
@@ -51,9 +49,7 @@ BEGIN
            dd.Is_Deleted,
            dd.Update_Count,
            dd.Updated_On,
-           dd.Updated_By,
-           dd.Valid_From,
-           dd.Valid_To
+           dd.Updated_By
     FROM Inserted id
         INNER JOIN Deleted dd
             ON id.Benefit_Sub_Project_Id = dd.Benefit_Sub_Project_Id
@@ -65,8 +61,6 @@ BEGIN
               OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
               OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
               OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
-              OR ISNULL(id.Valid_From, '') != ISNULL(dd.Valid_From, '')
-              OR ISNULL(id.Valid_To, '') != ISNULL(dd.Valid_To, '')
           );
 END;
 GO

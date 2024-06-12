@@ -236,9 +236,7 @@ BEGIN
         Ach_File_Control_Reserved,
         Ach_Include_Debit_Entry_Record,
         Ach_Include_Blocking_Factor_Record,
-        Dd_Batch_Num,
-        Valid_From,
-        Valid_To
+        Dd_Batch_Num
     )
     SELECT dd.Bank_Id,
            dd.Eor_Id,
@@ -344,9 +342,7 @@ BEGIN
            dd.Ach_File_Control_Reserved,
            dd.Ach_Include_Debit_Entry_Record,
            dd.Ach_Include_Blocking_Factor_Record,
-           dd.Dd_Batch_Num,
-           dd.Valid_From,
-           dd.Valid_To
+           dd.Dd_Batch_Num
     FROM Inserted id
         INNER JOIN Deleted dd
             ON id.Bank_Id = dd.Bank_Id
@@ -524,8 +520,6 @@ BEGIN
               OR ISNULL(id.Ach_Include_Debit_Entry_Record, 0) != ISNULL(dd.Ach_Include_Debit_Entry_Record, 0)
               OR ISNULL(id.Ach_Include_Blocking_Factor_Record, 0) != ISNULL(dd.Ach_Include_Blocking_Factor_Record, 0)
               OR ISNULL(id.Dd_Batch_Num, 0) != ISNULL(dd.Dd_Batch_Num, 0)
-              OR ISNULL(id.Valid_From, '') != ISNULL(dd.Valid_From, '')
-              OR ISNULL(id.Valid_To, '') != ISNULL(dd.Valid_To, '')
           );
 END;
 GO

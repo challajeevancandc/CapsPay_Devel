@@ -47,8 +47,6 @@ BEGIN
         Created_On,
         Updated_On,
         Updated_By
-        --Valid_From,
-        --Valid_To
     )
     SELECT dd.Client_Benefit_Grp_Id,
            dd.Client_Id,
@@ -59,8 +57,6 @@ BEGIN
            dd.Created_On,
            dd.Updated_On,
            dd.Updated_By
-           --dd.Valid_From,
-           --dd.Valid_To
     FROM Inserted id
         INNER JOIN Deleted dd
             ON id.Client_Benefit_Grp_Id = dd.Client_Benefit_Grp_Id
@@ -73,7 +69,6 @@ BEGIN
               OR ISNULL(id.Created_On, '') != ISNULL(dd.Created_On, '')
               OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
               OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
-             
           );
 END;
 GO

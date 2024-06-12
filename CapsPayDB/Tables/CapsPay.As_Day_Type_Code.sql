@@ -44,9 +44,7 @@ BEGIN
         Created_On,
         Created_By,
         Updated_On,
-        Updated_By,
-        Valid_From,
-        Valid_To
+        Updated_By
     )
     SELECT dd.Day_Type_Code_Id,
            dd.Day_Type_Code,
@@ -57,9 +55,7 @@ BEGIN
            dd.Created_On,
            dd.Created_By,
            dd.Updated_On,
-           dd.Updated_By,
-           dd.Valid_From,
-           dd.Valid_To
+           dd.Updated_By
     FROM Inserted id
         INNER JOIN Deleted dd
             ON id.Day_Type_Code_Id = dd.Day_Type_Code_Id
@@ -73,8 +69,6 @@ BEGIN
               OR ISNULL(id.Created_By, 0) != ISNULL(dd.Created_By, 0)
               OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
               OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
-              OR ISNULL(id.Valid_From, '') != ISNULL(dd.Valid_From, '')
-              OR ISNULL(id.Valid_To, '') != ISNULL(dd.Valid_To, '')
           );
 END;
 GO

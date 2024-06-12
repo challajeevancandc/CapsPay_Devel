@@ -63,9 +63,7 @@ BEGIN
         Update_Count,
         Created_On,
         Updated_On,
-        Updated_By,
-        Valid_From,
-        Valid_To
+        Updated_By
     )
     SELECT dd.Employee_Type_Id,
            dd.Employee_Type,
@@ -85,9 +83,7 @@ BEGIN
            dd.Update_Count,
            dd.Created_On,
            dd.Updated_On,
-           dd.Updated_By,
-           dd.Valid_From,
-           dd.Valid_To
+           dd.Updated_By
     FROM Inserted id
         INNER JOIN Deleted dd
             ON id.Employee_Type_Id = dd.Employee_Type_Id
@@ -110,8 +106,6 @@ BEGIN
               OR ISNULL(id.Created_On, '') != ISNULL(dd.Created_On, '')
               OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
               OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
-              OR ISNULL(id.Valid_From, '') != ISNULL(dd.Valid_From, '')
-              OR ISNULL(id.Valid_To, '') != ISNULL(dd.Valid_To, '')
           );
 END;
 GO
