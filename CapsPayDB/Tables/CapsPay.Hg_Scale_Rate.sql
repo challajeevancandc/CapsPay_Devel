@@ -34,6 +34,100 @@ CONSTRAINT [PK_Hg_Scale_Rate] PRIMARY KEY CLUSTERED
 WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
 	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Hg_Scale_Rate
+ON CapsPay.Hg_Scale_Rate
+AFTER UPDATE
+AS
+BEGIN
+SET NOCOUNT ON
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Hg_Scale_Rate
+    (
+        Scale_Rate_Id,
+        Schedule_Occupation_Id,
+        Work_Zone,
+        Is_Prod,
+        Scale_Rate,
+        Distant_Scale_Rate,
+        Rate_Units,
+        Hourly_Scale_Rate,
+        Distant_Hourly_Scale_Rate,
+        Benefit_Hourly_Scale_Rate,
+        Hourly_Scale_Ot_Rate,
+        Distant_Hourly_Scale_Ot_Rate,
+        Scale_Prod_Fee,
+        Distant_Scale_Prod_Fee,
+        Scale_Prod_Fee_Units,
+        Effective_Date,
+        Import_Datetime,
+        Import_File_Name,
+        Is_Deleted,
+        Update_Count,
+        Updated_On,
+        Updated_By,
+        Contract_Type_Id,
+        Is_Presumed_Salary,
+        Presumed_Salary
+    )
+    SELECT dd.Scale_Rate_Id,
+           dd.Schedule_Occupation_Id,
+           dd.Work_Zone,
+           dd.Is_Prod,
+           dd.Scale_Rate,
+           dd.Distant_Scale_Rate,
+           dd.Rate_Units,
+           dd.Hourly_Scale_Rate,
+           dd.Distant_Hourly_Scale_Rate,
+           dd.Benefit_Hourly_Scale_Rate,
+           dd.Hourly_Scale_Ot_Rate,
+           dd.Distant_Hourly_Scale_Ot_Rate,
+           dd.Scale_Prod_Fee,
+           dd.Distant_Scale_Prod_Fee,
+           dd.Scale_Prod_Fee_Units,
+           dd.Effective_Date,
+           dd.Import_Datetime,
+           dd.Import_File_Name,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Updated_On,
+           dd.Updated_By,
+           dd.Contract_Type_Id,
+           dd.Is_Presumed_Salary,
+           dd.Presumed_Salary
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Scale_Rate_Id = dd.Scale_Rate_Id
+    WHERE (
+              ISNULL(id.Schedule_Occupation_Id, 0) != ISNULL(dd.Schedule_Occupation_Id, 0)
+              OR ISNULL(id.Work_Zone, '') != ISNULL(dd.Work_Zone, '')
+              OR ISNULL(id.Is_Prod, '') != ISNULL(dd.Is_Prod, '')
+              OR ISNULL(id.Scale_Rate, 0) != ISNULL(dd.Scale_Rate, 0)
+              OR ISNULL(id.Distant_Scale_Rate, 0) != ISNULL(dd.Distant_Scale_Rate, 0)
+              OR ISNULL(id.Rate_Units, '') != ISNULL(dd.Rate_Units, '')
+              OR ISNULL(id.Hourly_Scale_Rate, 0) != ISNULL(dd.Hourly_Scale_Rate, 0)
+              OR ISNULL(id.Distant_Hourly_Scale_Rate, 0) != ISNULL(dd.Distant_Hourly_Scale_Rate, 0)
+              OR ISNULL(id.Benefit_Hourly_Scale_Rate, 0) != ISNULL(dd.Benefit_Hourly_Scale_Rate, 0)
+              OR ISNULL(id.Hourly_Scale_Ot_Rate, 0) != ISNULL(dd.Hourly_Scale_Ot_Rate, 0)
+              OR ISNULL(id.Distant_Hourly_Scale_Ot_Rate, 0) != ISNULL(dd.Distant_Hourly_Scale_Ot_Rate, 0)
+              OR ISNULL(id.Scale_Prod_Fee, 0) != ISNULL(dd.Scale_Prod_Fee, 0)
+              OR ISNULL(id.Distant_Scale_Prod_Fee, 0) != ISNULL(dd.Distant_Scale_Prod_Fee, 0)
+              OR ISNULL(id.Scale_Prod_Fee_Units, '') != ISNULL(dd.Scale_Prod_Fee_Units, '')
+              OR ISNULL(id.Effective_Date, '') != ISNULL(dd.Effective_Date, '')
+              OR ISNULL(id.Import_Datetime, '') != ISNULL(dd.Import_Datetime, '')
+              OR ISNULL(id.Import_File_Name, '') != ISNULL(dd.Import_File_Name, '')
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+              OR ISNULL(id.Contract_Type_Id, 0) != ISNULL(dd.Contract_Type_Id, 0)
+              OR ISNULL(id.Is_Presumed_Salary, 0) != ISNULL(dd.Is_Presumed_Salary, 0)
+              OR ISNULL(id.Presumed_Salary, 0) != ISNULL(dd.Presumed_Salary, 0)
+          );
+END;
+GO
 --WITH
 --(
 --SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Hg_Scale_Rate] )

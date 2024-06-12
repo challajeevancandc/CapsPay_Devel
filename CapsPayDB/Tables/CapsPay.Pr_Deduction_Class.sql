@@ -22,3 +22,47 @@ WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW
 --SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Pr_Deduction_Class] )
 --)
 --GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Pr_Deduction_Class
+ON CapsPay.Pr_Deduction_Class
+AFTER UPDATE
+AS
+BEGIN
+SET NOCOUNT ON
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Pr_Deduction_Class
+    (
+        Deduction_Class_Id,
+        Symmetry_Tax_Id,
+        Description,
+        Is_Deleted,
+        Update_Count,
+        Created_On,
+        Updated_On,
+        Updated_By
+    )
+    SELECT dd.Deduction_Class_Id,
+           dd.Symmetry_Tax_Id,
+           dd.Description,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Created_On,
+           dd.Updated_On,
+           dd.Updated_By
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Deduction_Class_Id = dd.Deduction_Class_Id
+    WHERE (
+              ISNULL(id.Symmetry_Tax_Id, 0) != ISNULL(dd.Symmetry_Tax_Id, 0)
+              OR ISNULL(id.Description, '') != ISNULL(dd.Description, '')
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Created_On, '') != ISNULL(dd.Created_On, '')
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+          );
+END;
+
+GO

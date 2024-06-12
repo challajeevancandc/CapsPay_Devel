@@ -28,3 +28,56 @@ ALTER TABLE [CapsPay].[Pr_Gl_Acct] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Gl_Acct_Eo
 GO
 ALTER TABLE [CapsPay].[Pr_Gl_Acct] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Gl_Acct_Overhead_Type_Id_Cc_Overhead_Type] FOREIGN KEY ([Overhead_Type_Id]) REFERENCES [CapsPay].[Cc_Overhead_Type] ([Overhead_Type_Id])
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Pr_Gl_Acct
+ON CapsPay.Pr_Gl_Acct
+AFTER UPDATE
+AS
+BEGIN
+SET NOCOUNT ON
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Pr_Gl_Acct
+    (
+        Glacct_Id,
+        Eor_Id,
+        Gl_Acct,
+        Description,
+        Overhead_Type_Id,
+        Is_Deleted,
+        Update_Count,
+        Updated_On,
+        Updated_By,
+        Oracle_Gl_Acct,
+        Oracle_Extras_Gl_Acct
+    )
+    SELECT dd.Glacct_Id,
+           dd.Eor_Id,
+           dd.Gl_Acct,
+           dd.Description,
+           dd.Overhead_Type_Id,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Updated_On,
+           dd.Updated_By,
+           dd.Oracle_Gl_Acct,
+           dd.Oracle_Extras_Gl_Acct
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Glacct_Id = dd.Glacct_Id
+    WHERE (
+              ISNULL(id.Eor_Id, 0) != ISNULL(dd.Eor_Id, 0)
+              OR ISNULL(id.Gl_Acct, '') != ISNULL(dd.Gl_Acct, '')
+              OR ISNULL(id.Description, '') != ISNULL(dd.Description, '')
+              OR ISNULL(id.Overhead_Type_Id, 0) != ISNULL(dd.Overhead_Type_Id, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+              OR ISNULL(id.Oracle_Gl_Acct, '') != ISNULL(dd.Oracle_Gl_Acct, '')
+              OR ISNULL(id.Oracle_Extras_Gl_Acct, '') != ISNULL(dd.Oracle_Extras_Gl_Acct, '')
+          );
+END;
+
+GO

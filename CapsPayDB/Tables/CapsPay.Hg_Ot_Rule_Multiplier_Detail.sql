@@ -33,3 +33,49 @@ ALTER TABLE [CapsPay].[Hg_Ot_Rule_Multiplier_Detail] WITH NOCHECK ADD CONSTRAINT
 GO
 ALTER TABLE [CapsPay].[Hg_Ot_Rule_Multiplier_Detail] WITH NOCHECK ADD CONSTRAINT [FK_Hg_Ot_Rule_Multiplier_Detail_Ot_Rule_Multiplier_Id_Hg_Ot_Rule_Multiplier] FOREIGN KEY ([Ot_Rule_Multiplier_Id]) REFERENCES [CapsPay].[Hg_Ot_Rule_Multiplier] ([Ot_Rule_Multiplier_Id])
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Hg_Ot_Rule_Multiplier_Detail
+ON CapsPay.Hg_Ot_Rule_Multiplier_Detail
+AFTER UPDATE
+AS
+BEGIN
+SET NOCOUNT ON
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Hg_Ot_Rule_Multiplier_Detail
+    (
+        Ot_Rule_Multiplier_Detail_Id,
+        Rule_Multiplier,
+        Rule_Hours,
+        Ot_Rule_Detail_Id,
+        Ot_Rule_Multiplier_Id,
+        Is_Deleted,
+        Created_On,
+        Updated_On,
+        Updated_By
+    )
+    SELECT dd.Ot_Rule_Multiplier_Detail_Id,
+           dd.Rule_Multiplier,
+           dd.Rule_Hours,
+           dd.Ot_Rule_Detail_Id,
+           dd.Ot_Rule_Multiplier_Id,
+           dd.Is_Deleted,
+           dd.Created_On,
+           dd.Updated_On,
+           dd.Updated_By
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Ot_Rule_Multiplier_Detail_Id = dd.Ot_Rule_Multiplier_Detail_Id
+    WHERE (
+              ISNULL(id.Rule_Multiplier, 0) != ISNULL(dd.Rule_Multiplier, 0)
+              OR ISNULL(id.Rule_Hours, 0) != ISNULL(dd.Rule_Hours, 0)
+              OR ISNULL(id.Ot_Rule_Detail_Id, 0) != ISNULL(dd.Ot_Rule_Detail_Id, 0)
+              OR ISNULL(id.Ot_Rule_Multiplier_Id, 0) != ISNULL(dd.Ot_Rule_Multiplier_Id, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Created_On, '') != ISNULL(dd.Created_On, '')
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+          );
+END;
+GO

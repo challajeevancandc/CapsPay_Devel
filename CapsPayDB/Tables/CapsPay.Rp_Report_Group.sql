@@ -26,3 +26,52 @@ WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW
 --GO
 --ALTER TABLE [CapsPay].[Rp_Report_Group] ADD CONSTRAINT [PK_Rp_Report_Group] PRIMARY KEY CLUSTERED  ([Report_Group_Id]) ON [PRIMARY]
 --GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Rp_Report_Group
+ON CapsPay.Rp_Report_Group
+AFTER UPDATE
+AS
+BEGIN
+SET NOCOUNT ON 
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Rp_Report_Group
+    (
+        Report_Group_Id,
+        Report_Group_Code,
+        Description,
+        Is_Edit_Copies,
+        Invoice_Copies,
+        Is_Break_On_Cpjn,
+        Is_Deleted,
+        Update_Count,
+        Updated_On,
+        Updated_By
+    )
+    SELECT dd.Report_Group_Id,
+           dd.Report_Group_Code,
+           dd.Description,
+           dd.Is_Edit_Copies,
+           dd.Invoice_Copies,
+           dd.Is_Break_On_Cpjn,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Updated_On,
+           dd.Updated_By
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Report_Group_Id = dd.Report_Group_Id
+    WHERE (
+              ISNULL(id.Report_Group_Code, '') != ISNULL(dd.Report_Group_Code, '')
+              OR ISNULL(id.Description, '') != ISNULL(dd.Description, '')
+              OR ISNULL(id.Is_Edit_Copies, 0) != ISNULL(dd.Is_Edit_Copies, 0)
+              OR ISNULL(id.Invoice_Copies, 0) != ISNULL(dd.Invoice_Copies, 0)
+              OR ISNULL(id.Is_Break_On_Cpjn, 0) != ISNULL(dd.Is_Break_On_Cpjn, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+          );
+END;
+GO

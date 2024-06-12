@@ -22,6 +22,64 @@ CONSTRAINT [PK_Hg_Union_Contract_Benefit_Group] PRIMARY KEY CLUSTERED
 WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
 	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Hg_Union_Contract_Benefit_Group
+ON CapsPay.Hg_Union_Contract_Benefit_Group
+AFTER UPDATE
+AS
+BEGIN
+SET NOCOUNT ON
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Hg_Union_Contract_Benefit_Group
+    (
+        Union_Contract_Benefit_Group_Id,
+        Union_Contract_Id,
+        Benefit_Group_Id,
+        Effective_Date,
+        Union_Code,
+        Rate_Group,
+        Production_Code,
+        Created_On,
+        Is_Deleted,
+        Update_Count,
+        Updated_On,
+        Updated_By,
+        Sag_Xml_Contract_Type_Id
+    )
+    SELECT dd.Union_Contract_Benefit_Group_Id,
+           dd.Union_Contract_Id,
+           dd.Benefit_Group_Id,
+           dd.Effective_Date,
+           dd.Union_Code,
+           dd.Rate_Group,
+           dd.Production_Code,
+           dd.Created_On,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Updated_On,
+           dd.Updated_By,
+           dd.Sag_Xml_Contract_Type_Id
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Union_Contract_Benefit_Group_Id = dd.Union_Contract_Benefit_Group_Id
+    WHERE (
+              ISNULL(id.Union_Contract_Id, 0) != ISNULL(dd.Union_Contract_Id, 0)
+              OR ISNULL(id.Benefit_Group_Id, 0) != ISNULL(dd.Benefit_Group_Id, 0)
+              OR ISNULL(id.Effective_Date, '') != ISNULL(dd.Effective_Date, '')
+              OR ISNULL(id.Union_Code, '') != ISNULL(dd.Union_Code, '')
+              OR ISNULL(id.Rate_Group, '') != ISNULL(dd.Rate_Group, '')
+              OR ISNULL(id.Production_Code, '') != ISNULL(dd.Production_Code, '')
+              OR ISNULL(id.Created_On, '') != ISNULL(dd.Created_On, '')
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+              OR ISNULL(id.Sag_Xml_Contract_Type_Id, 0) != ISNULL(dd.Sag_Xml_Contract_Type_Id, 0)
+          );
+END;
+GO
 --WITH
 --(
 --SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Hg_Union_Contract_Benefit_Group] )

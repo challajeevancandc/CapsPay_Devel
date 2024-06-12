@@ -29,3 +29,61 @@ WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW
 --GO
 ALTER TABLE [CapsPay].[Rp_Report_Column] WITH NOCHECK ADD CONSTRAINT [FK_Rp_Report_Column_Report_Id_Rp_Report] FOREIGN KEY ([Report_Id]) REFERENCES [CapsPay].[Rp_Report] ([Report_Id])
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Rp_Report_Column
+ON CapsPay.Rp_Report_Column
+AFTER UPDATE
+AS
+BEGIN
+SET NOCOUNT ON 
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Rp_Report_Column
+    (
+        Report_Column_Id,
+        Report_Id,
+        Report_Code,
+        Column_Id,
+        Column_Name,
+        Is_Payment,
+        Is_Fee,
+        Is_Deduct,
+        Is_Perf,
+        Is_Deleted,
+        Update_Count,
+        Updated_On,
+        Updated_By
+    )
+    SELECT dd.Report_Column_Id,
+           dd.Report_Id,
+           dd.Report_Code,
+           dd.Column_Id,
+           dd.Column_Name,
+           dd.Is_Payment,
+           dd.Is_Fee,
+           dd.Is_Deduct,
+           dd.Is_Perf,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Updated_On,
+           dd.Updated_By
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Report_Column_Id = dd.Report_Column_Id
+    WHERE (
+              ISNULL(id.Report_Id, 0) != ISNULL(dd.Report_Id, 0)
+              OR ISNULL(id.Report_Code, '') != ISNULL(dd.Report_Code, '')
+              OR ISNULL(id.Column_Id, '') != ISNULL(dd.Column_Id, '')
+              OR ISNULL(id.Column_Name, '') != ISNULL(dd.Column_Name, '')
+              OR ISNULL(id.Is_Payment, 0) != ISNULL(dd.Is_Payment, 0)
+              OR ISNULL(id.Is_Fee, 0) != ISNULL(dd.Is_Fee, 0)
+              OR ISNULL(id.Is_Deduct, 0) != ISNULL(dd.Is_Deduct, 0)
+              OR ISNULL(id.Is_Perf, 0) != ISNULL(dd.Is_Perf, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+          );
+END;
+GO

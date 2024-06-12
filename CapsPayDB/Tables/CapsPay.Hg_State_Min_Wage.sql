@@ -20,6 +20,58 @@ CONSTRAINT [PK_Hg_State_Min_Wage] PRIMARY KEY CLUSTERED
 WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
 	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Hg_State_Min_Wage
+ON CapsPay.Hg_State_Min_Wage
+AFTER UPDATE
+AS
+BEGIN
+SET NOCOUNT ON
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Hg_State_Min_Wage
+    (
+        State_Min_Wage_Id,
+        State_Code,
+        Location_Id,
+        Effective_Date,
+        Min_Wage,
+        Is_Deleted,
+        Update_Count,
+        Updated_On,
+        Updated_By,
+        Daily_Min_Wage_Exempt,
+        Weekly_Min_Wage_Exempt
+    )
+    SELECT dd.State_Min_Wage_Id,
+           dd.State_Code,
+           dd.Location_Id,
+           dd.Effective_Date,
+           dd.Min_Wage,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Updated_On,
+           dd.Updated_By,
+           dd.Daily_Min_Wage_Exempt,
+           dd.Weekly_Min_Wage_Exempt
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.State_Min_Wage_Id = dd.State_Min_Wage_Id
+    WHERE (
+              ISNULL(id.State_Code, '') != ISNULL(dd.State_Code, '')
+              OR ISNULL(id.Location_Id, 0) != ISNULL(dd.Location_Id, 0)
+              OR ISNULL(id.Effective_Date, '') != ISNULL(dd.Effective_Date, '')
+              OR ISNULL(id.Min_Wage, 0) != ISNULL(dd.Min_Wage, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+              OR ISNULL(id.Daily_Min_Wage_Exempt, 0) != ISNULL(dd.Daily_Min_Wage_Exempt, 0)
+              OR ISNULL(id.Weekly_Min_Wage_Exempt, 0) != ISNULL(dd.Weekly_Min_Wage_Exempt, 0)
+          );
+END;
+GO
 --WITH
 --(
 --SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Hg_State_Min_Wage] )

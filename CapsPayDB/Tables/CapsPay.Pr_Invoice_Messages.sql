@@ -14,6 +14,55 @@ CREATE TABLE [CapsPay].[Pr_Invoice_Messages]
 GO
 ALTER TABLE [CapsPay].[Pr_Invoice_Messages] ADD CONSTRAINT [PK_Pr_Invoice_Messages] PRIMARY KEY CLUSTERED  ([Invoice_Messages_Id]) ON [PRIMARY]
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Pr_Invoice_Messages
+ON CapsPay.Pr_Invoice_Messages
+AFTER UPDATE
+AS
+BEGIN
+SET NOCOUNT ON
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Pr_Invoice_Messages
+    (
+        Invoice_Messages_Id,
+        Invoice_Id,
+        Invoice_Sheet_Id,
+        Message_Type,
+        Message,
+        Is_Deleted,
+        Created_On,
+        Created_By,
+        Invoice_Group_Id,
+        Severity
+    )
+    SELECT dd.Invoice_Messages_Id,
+           dd.Invoice_Id,
+           dd.Invoice_Sheet_Id,
+           dd.Message_Type,
+           dd.Message,
+           dd.Is_Deleted,
+           dd.Created_On,
+           dd.Created_By,
+           dd.Invoice_Group_Id,
+           dd.Severity
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Invoice_Messages_Id = dd.Invoice_Messages_Id
+    WHERE (
+              ISNULL(id.Invoice_Id, 0) != ISNULL(dd.Invoice_Id, 0)
+              OR ISNULL(id.Invoice_Sheet_Id, 0) != ISNULL(dd.Invoice_Sheet_Id, 0)
+              OR ISNULL(id.Message_Type, '') != ISNULL(dd.Message_Type, '')
+              OR ISNULL(id.Message, '') != ISNULL(dd.Message, '')
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Created_On, '') != ISNULL(dd.Created_On, '')
+              OR ISNULL(id.Created_By, 0) != ISNULL(dd.Created_By, 0)
+              OR ISNULL(id.Invoice_Group_Id, 0) != ISNULL(dd.Invoice_Group_Id, 0)
+              OR ISNULL(id.Severity, '') != ISNULL(dd.Severity, '')
+          );
+END;
+GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Messages_Invoice_Group_Id] ON [CapsPay].[Pr_Invoice_Messages] ([Invoice_Group_Id]) INCLUDE ([Invoice_Id], [Invoice_Sheet_Id], [Message_Type], [Message], [Is_Deleted], [Created_On], [Created_By], [Severity]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Messages_Is_Deleted] ON [CapsPay].[Pr_Invoice_Messages] ([Is_Deleted]) INCLUDE ([Invoice_Messages_Id],[Created_On],Invoice_Id,Invoice_Sheet_Id) with drop_existing

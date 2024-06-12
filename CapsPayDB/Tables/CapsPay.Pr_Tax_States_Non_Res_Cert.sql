@@ -20,3 +20,40 @@ WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW
 --SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Pr_Tax_States_Non_Res_Cert])
 --)
 --GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Pr_Tax_States_Non_Res_Cert
+ON CapsPay.Pr_Tax_States_Non_Res_Cert
+AFTER UPDATE
+AS
+BEGIN
+SET NOCOUNT ON
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Pr_Tax_States_Non_Res_Cert
+    (
+        Tax_State_Non_Res_Cert_Id,
+        Work_State,
+        Res_State,
+        Is_Deleted,
+        Updated_On,
+        Updated_By
+    )
+    SELECT dd.Tax_State_Non_Res_Cert_Id,
+           dd.Work_State,
+           dd.Res_State,
+           dd.Is_Deleted,
+           dd.Updated_On,
+           dd.Updated_By
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Tax_State_Non_Res_Cert_Id = dd.Tax_State_Non_Res_Cert_Id
+    WHERE (
+              ISNULL(id.Work_State, '') != ISNULL(dd.Work_State, '')
+              OR ISNULL(id.Res_State, '') != ISNULL(dd.Res_State, '')
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+          );
+END;
+GO

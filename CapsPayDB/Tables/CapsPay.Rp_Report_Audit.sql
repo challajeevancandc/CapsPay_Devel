@@ -29,6 +29,97 @@ GO
 
 ALTER TABLE [CapsPay].[Rp_Report_Audit] ADD CONSTRAINT [PK_Rp_Report_Audit] PRIMARY KEY NONCLUSTERED  ([Report_Audit_Id], [Created_On]) ON [PRIMARY]
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Rp_Report_Audit
+ON CapsPay.Rp_Report_Audit
+AFTER UPDATE
+AS
+BEGIN
+SET NOCOUNT ON 
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Rp_Report_Audit
+    (
+        Report_Audit_Id,
+        File_Name,
+        File_Ext,
+        Report_Id,
+        Report_Name_Id,
+        Security_User_Id,
+        Eor_Id,
+        Invoice_Group_Id,
+        Report_Params,
+        Created_On,
+        Report_Complete_Datetime,
+        Build_Elap_Time,
+        Report_Submit_Type,
+        Is_Crystal,
+        Is_Pdf_Only,
+        Is_User_Viewable,
+        Viewed_Datetime,
+        Viewer_Id,
+        Viewed_Count,
+        Remove_Datetime,
+        Report_Group_Id,
+        Project_Id,
+        Batch_Id,
+        Is_Error
+    )
+    SELECT dd.Report_Audit_Id,
+           dd.File_Name,
+           dd.File_Ext,
+           dd.Report_Id,
+           dd.Report_Name_Id,
+           dd.Security_User_Id,
+           dd.Eor_Id,
+           dd.Invoice_Group_Id,
+           dd.Report_Params,
+           dd.Created_On,
+           dd.Report_Complete_Datetime,
+           dd.Build_Elap_Time,
+           dd.Report_Submit_Type,
+           dd.Is_Crystal,
+           dd.Is_Pdf_Only,
+           dd.Is_User_Viewable,
+           dd.Viewed_Datetime,
+           dd.Viewer_Id,
+           dd.Viewed_Count,
+           dd.Remove_Datetime,
+           dd.Report_Group_Id,
+           dd.Project_Id,
+           dd.Batch_Id,
+           dd.Is_Error
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Report_Audit_Id = dd.Report_Audit_Id
+    WHERE (
+              ISNULL(id.File_Name, '') != ISNULL(dd.File_Name, '')
+              OR ISNULL(id.File_Ext, '') != ISNULL(dd.File_Ext, '')
+              OR ISNULL(id.Report_Id, 0) != ISNULL(dd.Report_Id, 0)
+              OR ISNULL(id.Report_Name_Id, '') != ISNULL(dd.Report_Name_Id, '')
+              OR ISNULL(id.Security_User_Id, 0) != ISNULL(dd.Security_User_Id, 0)
+              OR ISNULL(id.Eor_Id, 0) != ISNULL(dd.Eor_Id, 0)
+              OR ISNULL(id.Invoice_Group_Id, 0) != ISNULL(dd.Invoice_Group_Id, 0)
+              OR ISNULL(id.Report_Params, '') != ISNULL(dd.Report_Params, '')
+              OR ISNULL(id.Created_On, '') != ISNULL(dd.Created_On, '')
+              OR ISNULL(id.Report_Complete_Datetime, '') != ISNULL(dd.Report_Complete_Datetime, '')
+              OR ISNULL(id.Build_Elap_Time, '') != ISNULL(dd.Build_Elap_Time, '')
+              OR ISNULL(id.Report_Submit_Type, '') != ISNULL(dd.Report_Submit_Type, '')
+              OR ISNULL(id.Is_Crystal, 0) != ISNULL(dd.Is_Crystal, 0)
+              OR ISNULL(id.Is_Pdf_Only, 0) != ISNULL(dd.Is_Pdf_Only, 0)
+              OR ISNULL(id.Is_User_Viewable, 0) != ISNULL(dd.Is_User_Viewable, 0)
+              OR ISNULL(id.Viewed_Datetime, '') != ISNULL(dd.Viewed_Datetime, '')
+              OR ISNULL(id.Viewer_Id, 0) != ISNULL(dd.Viewer_Id, 0)
+              OR ISNULL(id.Viewed_Count, 0) != ISNULL(dd.Viewed_Count, 0)
+              OR ISNULL(id.Remove_Datetime, '') != ISNULL(dd.Remove_Datetime, '')
+              OR ISNULL(id.Report_Group_Id, 0) != ISNULL(dd.Report_Group_Id, 0)
+              OR ISNULL(id.Project_Id, 0) != ISNULL(dd.Project_Id, 0)
+              OR ISNULL(id.Batch_Id, 0) != ISNULL(dd.Batch_Id, 0)
+              OR ISNULL(id.Is_Error, 0) != ISNULL(dd.Is_Error, 0)
+          );
+END;
+GO
 CREATE NONCLUSTERED INDEX [IX_Rp_Report_Audit_Batch_Id_Is_Error] ON [CapsPay].[Rp_Report_Audit] ([Batch_Id], [Is_Error]) INCLUDE ([File_Name], [Report_Audit_Id], [Report_Complete_Datetime], [Report_Name_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Rp_Report_Audit_Created_On] ON [CapsPay].[Rp_Report_Audit] ([Created_On]) INCLUDE ([Report_Id]) ON [PRIMARY]

@@ -50,4 +50,112 @@ ALTER TABLE [CapsPay].[Pool_Sick_Time_Accrual_Rule] WITH NOCHECK ADD CONSTRAINT 
 GO
 ALTER TABLE [CapsPay].[Pool_Sick_Time_Accrual_Rule] WITH NOCHECK ADD CONSTRAINT [FK_Pool_Sick_Time_Accrual_Rule_Eor_Id_Aa_Eor] FOREIGN KEY ([Eor_Id]) REFERENCES [CapsPay].[Aa_Eor] ([Eor_Id])
 GO
-
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Pool_Sick_Time_Accrual_Rule
+ON CapsPay.Pool_Sick_Time_Accrual_Rule
+AFTER UPDATE
+AS
+BEGIN
+SET NOCOUNT ON
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Pool_Sick_Time_Accrual_Rule
+    (
+        Pool_Sick_Time_Accrual_Rule_Id,
+        Client_Sick_Time_Pool_Id,
+        Sick_Time_Rule_Id,
+        Max_Accrual_Per_Year,
+        Effective_Date,
+        Employee_Min_Work_Hours,
+        Employee_Min_Work_Days,
+        Employee_Min_Weekly_Work_Hours,
+        Min_Employees_Count,
+        Max_Employee_Count,
+        Accrual_Min_Hours,
+        Accrual_Rate,
+        Is_Balance_Carry_Over,
+        Is_Payout,
+        Is_Carry_On_Rehire,
+        Rehired_Days,
+        Wait_Period_Days,
+        Is_Active,
+        Is_Show_On_Check_Stub,
+        Balance_Carry_Over_Cap,
+        Available_Balance_Cap,
+        Front_Load_All_Employees,
+        Is_Force_Eligibility,
+        Updated_On,
+        Updated_By,
+        Update_Count,
+        Is_Deleted,
+        Eor_Id,
+        Is_Show_Last_Pay_Period_Balance,
+        Is_Display_YTD_Sick_Time_Used
+    )
+    SELECT dd.Pool_Sick_Time_Accrual_Rule_Id,
+           dd.Client_Sick_Time_Pool_Id,
+           dd.Sick_Time_Rule_Id,
+           dd.Max_Accrual_Per_Year,
+           dd.Effective_Date,
+           dd.Employee_Min_Work_Hours,
+           dd.Employee_Min_Work_Days,
+           dd.Employee_Min_Weekly_Work_Hours,
+           dd.Min_Employees_Count,
+           dd.Max_Employee_Count,
+           dd.Accrual_Min_Hours,
+           dd.Accrual_Rate,
+           dd.Is_Balance_Carry_Over,
+           dd.Is_Payout,
+           dd.Is_Carry_On_Rehire,
+           dd.Rehired_Days,
+           dd.Wait_Period_Days,
+           dd.Is_Active,
+           dd.Is_Show_On_Check_Stub,
+           dd.Balance_Carry_Over_Cap,
+           dd.Available_Balance_Cap,
+           dd.Front_Load_All_Employees,
+           dd.Is_Force_Eligibility,
+           dd.Updated_On,
+           dd.Updated_By,
+           dd.Update_Count,
+           dd.Is_Deleted,
+           dd.Eor_Id,
+           dd.Is_Show_Last_Pay_Period_Balance,
+           dd.Is_Display_YTD_Sick_Time_Used
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Pool_Sick_Time_Accrual_Rule_Id = dd.Pool_Sick_Time_Accrual_Rule_Id
+    WHERE (
+              ISNULL(id.Client_Sick_Time_Pool_Id, 0) != ISNULL(dd.Client_Sick_Time_Pool_Id, 0)
+              OR ISNULL(id.Sick_Time_Rule_Id, 0) != ISNULL(dd.Sick_Time_Rule_Id, 0)
+              OR ISNULL(id.Max_Accrual_Per_Year, 0) != ISNULL(dd.Max_Accrual_Per_Year, 0)
+              OR ISNULL(id.Effective_Date, '') != ISNULL(dd.Effective_Date, '')
+              OR ISNULL(id.Employee_Min_Work_Hours, 0) != ISNULL(dd.Employee_Min_Work_Hours, 0)
+              OR ISNULL(id.Employee_Min_Work_Days, 0) != ISNULL(dd.Employee_Min_Work_Days, 0)
+              OR ISNULL(id.Employee_Min_Weekly_Work_Hours, 0) != ISNULL(dd.Employee_Min_Weekly_Work_Hours, 0)
+              OR ISNULL(id.Min_Employees_Count, 0) != ISNULL(dd.Min_Employees_Count, 0)
+              OR ISNULL(id.Max_Employee_Count, 0) != ISNULL(dd.Max_Employee_Count, 0)
+              OR ISNULL(id.Accrual_Min_Hours, 0) != ISNULL(dd.Accrual_Min_Hours, 0)
+              OR ISNULL(id.Accrual_Rate, 0) != ISNULL(dd.Accrual_Rate, 0)
+              OR ISNULL(id.Is_Balance_Carry_Over, 0) != ISNULL(dd.Is_Balance_Carry_Over, 0)
+              OR ISNULL(id.Is_Payout, 0) != ISNULL(dd.Is_Payout, 0)
+              OR ISNULL(id.Is_Carry_On_Rehire, 0) != ISNULL(dd.Is_Carry_On_Rehire, 0)
+              OR ISNULL(id.Rehired_Days, 0) != ISNULL(dd.Rehired_Days, 0)
+              OR ISNULL(id.Wait_Period_Days, 0) != ISNULL(dd.Wait_Period_Days, 0)
+              OR ISNULL(id.Is_Active, 0) != ISNULL(dd.Is_Active, 0)
+              OR ISNULL(id.Is_Show_On_Check_Stub, 0) != ISNULL(dd.Is_Show_On_Check_Stub, 0)
+              OR ISNULL(id.Balance_Carry_Over_Cap, 0) != ISNULL(dd.Balance_Carry_Over_Cap, 0)
+              OR ISNULL(id.Available_Balance_Cap, 0) != ISNULL(dd.Available_Balance_Cap, 0)
+              OR ISNULL(id.Front_Load_All_Employees, 0) != ISNULL(dd.Front_Load_All_Employees, 0)
+              OR ISNULL(id.Is_Force_Eligibility, 0) != ISNULL(dd.Is_Force_Eligibility, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Eor_Id, 0) != ISNULL(dd.Eor_Id, 0)
+              OR ISNULL(id.Is_Show_Last_Pay_Period_Balance, 0) != ISNULL(dd.Is_Show_Last_Pay_Period_Balance, 0)
+              OR ISNULL(id.Is_Display_YTD_Sick_Time_Used, 0) != ISNULL(dd.Is_Display_YTD_Sick_Time_Used, 0)
+          );
+END;
+GO

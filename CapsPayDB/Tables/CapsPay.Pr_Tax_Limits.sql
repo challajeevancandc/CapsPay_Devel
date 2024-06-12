@@ -31,3 +31,55 @@ ALTER TABLE [CapsPay].[Pr_Tax_Limits] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Tax_Lim
 GO
 ALTER TABLE [CapsPay].[Pr_Tax_Limits] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Tax_Limits_Tax_Type_Id_Pr_Tax_Type] FOREIGN KEY ([Tax_Type_Id]) REFERENCES [CapsPay].[Pr_Tax_Type] ([Tax_Type_Id])
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Pr_Tax_Limits
+ON CapsPay.Pr_Tax_Limits
+AFTER UPDATE
+AS
+BEGIN
+SET NOCOUNT ON
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Pr_Tax_Limits
+    (
+        Tax_Limit_Id,
+        Tax_Type_Id,
+        Tax_Limit_Amount,
+        Tax_Limit_Frequency,
+        Location_Id,
+        City_Tax_Type_Id,
+        City_Tax_Rates,
+        Is_Deleted,
+        Created_On,
+        Updated_On,
+        Updated_By
+    )
+    SELECT dd.Tax_Limit_Id,
+           dd.Tax_Type_Id,
+           dd.Tax_Limit_Amount,
+           dd.Tax_Limit_Frequency,
+           dd.Location_Id,
+           dd.City_Tax_Type_Id,
+           dd.City_Tax_Rates,
+           dd.Is_Deleted,
+           dd.Created_On,
+           dd.Updated_On,
+           dd.Updated_By
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Tax_Limit_Id = dd.Tax_Limit_Id
+    WHERE (
+              ISNULL(id.Tax_Type_Id, 0) != ISNULL(dd.Tax_Type_Id, 0)
+              OR ISNULL(id.Tax_Limit_Amount, 0) != ISNULL(dd.Tax_Limit_Amount, 0)
+              OR ISNULL(id.Tax_Limit_Frequency, '') != ISNULL(dd.Tax_Limit_Frequency, '')
+              OR ISNULL(id.Location_Id, 0) != ISNULL(dd.Location_Id, 0)
+              OR ISNULL(id.City_Tax_Type_Id, 0) != ISNULL(dd.City_Tax_Type_Id, 0)
+              OR ISNULL(id.City_Tax_Rates, 0) != ISNULL(dd.City_Tax_Rates, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Created_On, '') != ISNULL(dd.Created_On, '')
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+          );
+END;
+GO

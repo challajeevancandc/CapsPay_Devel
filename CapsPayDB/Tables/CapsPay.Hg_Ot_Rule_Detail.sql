@@ -35,3 +35,67 @@ CREATE NONCLUSTERED INDEX [IX_Hg_Ot_Rule_Detail_Ot_Rule_Header_Id] ON [CapsPay].
 GO
 ALTER TABLE [CapsPay].[Hg_Ot_Rule_Detail] WITH NOCHECK ADD CONSTRAINT [FK_Hg_Ot_Rule_Detail_Ot_Rule_Header_Id_Hg_Ot_Rule_Header] FOREIGN KEY ([Ot_Rule_Header_Id]) REFERENCES [CapsPay].[Hg_Ot_Rule_Header] ([Ot_Rule_Header_Id])
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Hg_Ot_Rule_Detail
+ON CapsPay.Hg_Ot_Rule_Detail
+AFTER UPDATE
+AS
+BEGIN
+SET NOCOUNT ON
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Hg_Ot_Rule_Detail
+    (
+        Ot_Rule_Detail_Id,
+        Ot_Rule_Header_Id,
+        Day_Code,
+        Gold_Time_After,
+        Is_Gold_Time_Round_1St_Hour,
+        Is_Apply_Ot_Ceiling,
+        Past_Midnight_Percent,
+        Travel_Min_Mult,
+        Travel_Max_Mult,
+        Is_Travel_In_Min_Call,
+        Ot_Premium,
+        Is_Travel_Outside_Mc_Counts_To_Gold,
+        Short_Week_Proration_Percent,
+        Is_Deleted,
+        Is_Multi_Gold_Time_Rule
+    )
+    SELECT dd.Ot_Rule_Detail_Id,
+           dd.Ot_Rule_Header_Id,
+           dd.Day_Code,
+           dd.Gold_Time_After,
+           dd.Is_Gold_Time_Round_1St_Hour,
+           dd.Is_Apply_Ot_Ceiling,
+           dd.Past_Midnight_Percent,
+           dd.Travel_Min_Mult,
+           dd.Travel_Max_Mult,
+           dd.Is_Travel_In_Min_Call,
+           dd.Ot_Premium,
+           dd.Is_Travel_Outside_Mc_Counts_To_Gold,
+           dd.Short_Week_Proration_Percent,
+           dd.Is_Deleted,
+           dd.Is_Multi_Gold_Time_Rule
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Ot_Rule_Detail_Id = dd.Ot_Rule_Detail_Id
+    WHERE (
+              ISNULL(id.Ot_Rule_Header_Id, 0) != ISNULL(dd.Ot_Rule_Header_Id, 0)
+              OR ISNULL(id.Day_Code, '') != ISNULL(dd.Day_Code, '')
+              OR ISNULL(id.Gold_Time_After, 0) != ISNULL(dd.Gold_Time_After, 0)
+              OR ISNULL(id.Is_Gold_Time_Round_1St_Hour, 0) != ISNULL(dd.Is_Gold_Time_Round_1St_Hour, 0)
+              OR ISNULL(id.Is_Apply_Ot_Ceiling, 0) != ISNULL(dd.Is_Apply_Ot_Ceiling, 0)
+              OR ISNULL(id.Past_Midnight_Percent, 0) != ISNULL(dd.Past_Midnight_Percent, 0)
+              OR ISNULL(id.Travel_Min_Mult, 0) != ISNULL(dd.Travel_Min_Mult, 0)
+              OR ISNULL(id.Travel_Max_Mult, 0) != ISNULL(dd.Travel_Max_Mult, 0)
+              OR ISNULL(id.Is_Travel_In_Min_Call, 0) != ISNULL(dd.Is_Travel_In_Min_Call, 0)
+              OR ISNULL(id.Ot_Premium, 0) != ISNULL(dd.Ot_Premium, 0)
+              OR ISNULL(id.Is_Travel_Outside_Mc_Counts_To_Gold, 0) != ISNULL(dd.Is_Travel_Outside_Mc_Counts_To_Gold, 0)
+              OR ISNULL(id.Short_Week_Proration_Percent, 0) != ISNULL(dd.Short_Week_Proration_Percent, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Is_Multi_Gold_Time_Rule, 0) != ISNULL(dd.Is_Multi_Gold_Time_Rule, 0)
+          );
+END;
+GO

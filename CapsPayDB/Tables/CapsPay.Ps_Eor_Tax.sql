@@ -64,3 +64,97 @@ ALTER TABLE [CapsPay].[Ps_Eor_Tax] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Eor_Tax_Ti
 GO
 ALTER TABLE [CapsPay].[Ps_Eor_Tax] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Eor_Tax_Timecard_Header_Void_Id_Tc_Timecard_Header] FOREIGN KEY ([Timecard_Header_Void_Id]) REFERENCES [CapsPay].[Tc_Timecard_Header] ([Timecard_Header_Id])
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Ps_Eor_Tax
+ON CapsPay.Ps_Eor_Tax
+AFTER UPDATE
+AS
+BEGIN
+SET NOCOUNT ON 
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Ps_Eor_Tax
+    (
+        Ps_Eor_Tax_Id,
+        Timecard_Header_Id,
+        Tax_Type_Id,
+        State_W4_Effective_Date,
+        Is_Employee_Tax,
+        Is_Supplemental_Pay,
+        Is_Pending,
+        Country,
+        State,
+        Amount,
+        Amount_Calculated_On,
+        Taxable_Amount,
+        Tax_Rate,
+        Geocode,
+        Pay_Year_Month,
+        Orig_Pay_Year_Month,
+        Tax_Type,
+        Is_Deleted,
+        Update_Count,
+        Created_On,
+        Updated_On,
+        Updated_By,
+        Timecard_Header_Void_Id,
+        Is_Courtesy_Tax,
+        Is_Tax_Relief
+    )
+    SELECT dd.Ps_Eor_Tax_Id,
+           dd.Timecard_Header_Id,
+           dd.Tax_Type_Id,
+           dd.State_W4_Effective_Date,
+           dd.Is_Employee_Tax,
+           dd.Is_Supplemental_Pay,
+           dd.Is_Pending,
+           dd.Country,
+           dd.State,
+           dd.Amount,
+           dd.Amount_Calculated_On,
+           dd.Taxable_Amount,
+           dd.Tax_Rate,
+           dd.Geocode,
+           dd.Pay_Year_Month,
+           dd.Orig_Pay_Year_Month,
+           dd.Tax_Type,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Created_On,
+           dd.Updated_On,
+           dd.Updated_By,
+           dd.Timecard_Header_Void_Id,
+           dd.Is_Courtesy_Tax,
+           dd.Is_Tax_Relief
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Ps_Eor_Tax_Id = dd.Ps_Eor_Tax_Id
+    WHERE (
+              ISNULL(id.Timecard_Header_Id, 0) != ISNULL(dd.Timecard_Header_Id, 0)
+              OR ISNULL(id.Tax_Type_Id, 0) != ISNULL(dd.Tax_Type_Id, 0)
+              OR ISNULL(id.State_W4_Effective_Date, '') != ISNULL(dd.State_W4_Effective_Date, '')
+              OR ISNULL(id.Is_Employee_Tax, 0) != ISNULL(dd.Is_Employee_Tax, 0)
+              OR ISNULL(id.Is_Supplemental_Pay, 0) != ISNULL(dd.Is_Supplemental_Pay, 0)
+              OR ISNULL(id.Is_Pending, 0) != ISNULL(dd.Is_Pending, 0)
+              OR ISNULL(id.Country, '') != ISNULL(dd.Country, '')
+              OR ISNULL(id.State, '') != ISNULL(dd.State, '')
+              OR ISNULL(id.Amount, 0) != ISNULL(dd.Amount, 0)
+              OR ISNULL(id.Amount_Calculated_On, 0) != ISNULL(dd.Amount_Calculated_On, 0)
+              OR ISNULL(id.Taxable_Amount, 0) != ISNULL(dd.Taxable_Amount, 0)
+              OR ISNULL(id.Tax_Rate, 0) != ISNULL(dd.Tax_Rate, 0)
+              OR ISNULL(id.Geocode, '') != ISNULL(dd.Geocode, '')
+              OR ISNULL(id.Pay_Year_Month, 0) != ISNULL(dd.Pay_Year_Month, 0)
+              OR ISNULL(id.Orig_Pay_Year_Month, 0) != ISNULL(dd.Orig_Pay_Year_Month, 0)
+              OR ISNULL(id.Tax_Type, '') != ISNULL(dd.Tax_Type, '')
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Created_On, '') != ISNULL(dd.Created_On, '')
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+              OR ISNULL(id.Timecard_Header_Void_Id, 0) != ISNULL(dd.Timecard_Header_Void_Id, 0)
+              OR ISNULL(id.Is_Courtesy_Tax, 0) != ISNULL(dd.Is_Courtesy_Tax, 0)
+              OR ISNULL(id.Is_Tax_Relief, 0) != ISNULL(dd.Is_Tax_Relief, 0)
+          );
+END;
+GO

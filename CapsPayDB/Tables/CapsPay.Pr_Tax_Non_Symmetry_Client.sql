@@ -25,3 +25,43 @@ ALTER TABLE [CapsPay].[Pr_Tax_Non_Symmetry_Client] WITH NOCHECK ADD CONSTRAINT [
 GO
 ALTER TABLE [CapsPay].[Pr_Tax_Non_Symmetry_Client] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Tax_Non_Symmetry_Client_Tax_Non_Symmetry_Id_Pr_Tax_Non_Symmetry] FOREIGN KEY ([Tax_Non_Symmetry_Id]) REFERENCES [CapsPay].[Pr_Tax_Non_Symmetry] ([Tax_Non_Symmetry_Id])
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Pr_Tax_Non_Symmetry_Client
+ON CapsPay.Pr_Tax_Non_Symmetry_Client
+AFTER UPDATE
+AS
+BEGIN
+SET NOCOUNT ON
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Pr_Tax_Non_Symmetry_Client
+    (
+        Tax_Non_Symmetry_Client_Id,
+        Tax_Non_Symmetry_Id,
+        Client_Id,
+        Is_Deleted,
+        Update_Count,
+        Updated_On,
+        Updated_By
+    )
+    SELECT dd.Tax_Non_Symmetry_Client_Id,
+           dd.Tax_Non_Symmetry_Id,
+           dd.Client_Id,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Updated_On,
+           dd.Updated_By
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Tax_Non_Symmetry_Client_Id = dd.Tax_Non_Symmetry_Client_Id
+    WHERE (
+              ISNULL(id.Tax_Non_Symmetry_Id, 0) != ISNULL(dd.Tax_Non_Symmetry_Id, 0)
+              OR ISNULL(id.Client_Id, 0) != ISNULL(dd.Client_Id, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+          );
+END;
+GO

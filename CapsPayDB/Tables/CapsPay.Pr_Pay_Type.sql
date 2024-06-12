@@ -56,5 +56,149 @@ WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW
 --SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Pr_Pay_Type])
 --)
 --GO
-
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Pr_Pay_Type
+ON CapsPay.Pr_Pay_Type
+AFTER UPDATE
+AS
+BEGIN
+SET NOCOUNT ON
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Pr_Pay_Type
+    (
+        Pay_Type_Id,
+        Pay_Type,
+        Description,
+        Sort_Order,
+        Is_Multiple,
+        Is_Usage,
+        Is_Other_Pay,
+        Scale,
+        Is_Vacation,
+        Is_Holiday,
+        Is_Misc,
+        Is_Expense,
+        Is_Taxable,
+        Is_Compable,
+        Is_Fringeable,
+        Is_Commissionable,
+        Is_Feesable,
+        Is_Regular_Pay,
+        Is_Overtime_Pay,
+        Is_Supplemental_Pay,
+        Rev_Mask,
+        Exp_Mask,
+        Rev_Mask_Corp,
+        Exp_Mask_Corp,
+        Status,
+        Is_Deleted,
+        Update_Count,
+        Created_On,
+        Updated_On,
+        Updated_By,
+        Is_Artist,
+        Is_Show_Hours,
+        Is_Show_Location,
+        Is_Sicktime_Accrual,
+        is_worked_hours,
+        Is_Pt_Worked_Hours,
+        Is_Pt_Non_Worked_Hours,
+        Is_Fica_And_Med_Exempt,
+        Is_SDI_Exempt,
+        Is_Sick_Pay,
+        Is_Meal_Penalty,
+        Is_Nondiscretionary
+    )
+    SELECT dd.Pay_Type_Id,
+           dd.Pay_Type,
+           dd.Description,
+           dd.Sort_Order,
+           dd.Is_Multiple,
+           dd.Is_Usage,
+           dd.Is_Other_Pay,
+           dd.Scale,
+           dd.Is_Vacation,
+           dd.Is_Holiday,
+           dd.Is_Misc,
+           dd.Is_Expense,
+           dd.Is_Taxable,
+           dd.Is_Compable,
+           dd.Is_Fringeable,
+           dd.Is_Commissionable,
+           dd.Is_Feesable,
+           dd.Is_Regular_Pay,
+           dd.Is_Overtime_Pay,
+           dd.Is_Supplemental_Pay,
+           dd.Rev_Mask,
+           dd.Exp_Mask,
+           dd.Rev_Mask_Corp,
+           dd.Exp_Mask_Corp,
+           dd.Status,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Created_On,
+           dd.Updated_On,
+           dd.Updated_By,
+           dd.Is_Artist,
+           dd.Is_Show_Hours,
+           dd.Is_Show_Location,
+           dd.Is_Sicktime_Accrual,
+           dd.is_worked_hours,
+           dd.Is_Pt_Worked_Hours,
+           dd.Is_Pt_Non_Worked_Hours,
+           dd.Is_Fica_And_Med_Exempt,
+           dd.Is_SDI_Exempt,
+           dd.Is_Sick_Pay,
+           dd.Is_Meal_Penalty,
+           dd.Is_Nondiscretionary
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Pay_Type_Id = dd.Pay_Type_Id
+    WHERE (
+              ISNULL(id.Pay_Type, '') != ISNULL(dd.Pay_Type, '')
+              OR ISNULL(id.Description, '') != ISNULL(dd.Description, '')
+              OR ISNULL(id.Sort_Order, 0) != ISNULL(dd.Sort_Order, 0)
+              OR ISNULL(id.Is_Multiple, 0) != ISNULL(dd.Is_Multiple, 0)
+              OR ISNULL(id.Is_Usage, 0) != ISNULL(dd.Is_Usage, 0)
+              OR ISNULL(id.Is_Other_Pay, 0) != ISNULL(dd.Is_Other_Pay, 0)
+              OR ISNULL(id.Scale, 0) != ISNULL(dd.Scale, 0)
+              OR ISNULL(id.Is_Vacation, 0) != ISNULL(dd.Is_Vacation, 0)
+              OR ISNULL(id.Is_Holiday, 0) != ISNULL(dd.Is_Holiday, 0)
+              OR ISNULL(id.Is_Misc, 0) != ISNULL(dd.Is_Misc, 0)
+              OR ISNULL(id.Is_Expense, 0) != ISNULL(dd.Is_Expense, 0)
+              OR ISNULL(id.Is_Taxable, 0) != ISNULL(dd.Is_Taxable, 0)
+              OR ISNULL(id.Is_Compable, 0) != ISNULL(dd.Is_Compable, 0)
+              OR ISNULL(id.Is_Fringeable, 0) != ISNULL(dd.Is_Fringeable, 0)
+              OR ISNULL(id.Is_Commissionable, 0) != ISNULL(dd.Is_Commissionable, 0)
+              OR ISNULL(id.Is_Feesable, 0) != ISNULL(dd.Is_Feesable, 0)
+              OR ISNULL(id.Is_Regular_Pay, 0) != ISNULL(dd.Is_Regular_Pay, 0)
+              OR ISNULL(id.Is_Overtime_Pay, 0) != ISNULL(dd.Is_Overtime_Pay, 0)
+              OR ISNULL(id.Is_Supplemental_Pay, 0) != ISNULL(dd.Is_Supplemental_Pay, 0)
+              OR ISNULL(id.Rev_Mask, '') != ISNULL(dd.Rev_Mask, '')
+              OR ISNULL(id.Exp_Mask, '') != ISNULL(dd.Exp_Mask, '')
+              OR ISNULL(id.Rev_Mask_Corp, '') != ISNULL(dd.Rev_Mask_Corp, '')
+              OR ISNULL(id.Exp_Mask_Corp, '') != ISNULL(dd.Exp_Mask_Corp, '')
+              OR ISNULL(id.Status, '') != ISNULL(dd.Status, '')
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Created_On, '') != ISNULL(dd.Created_On, '')
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+              OR ISNULL(id.Is_Artist, 0) != ISNULL(dd.Is_Artist, 0)
+              OR ISNULL(id.Is_Show_Hours, 0) != ISNULL(dd.Is_Show_Hours, 0)
+              OR ISNULL(id.Is_Show_Location, 0) != ISNULL(dd.Is_Show_Location, 0)
+              OR ISNULL(id.Is_Sicktime_Accrual, 0) != ISNULL(dd.Is_Sicktime_Accrual, 0)
+              OR ISNULL(id.is_worked_hours, 0) != ISNULL(dd.is_worked_hours, 0)
+              OR ISNULL(id.Is_Pt_Worked_Hours, 0) != ISNULL(dd.Is_Pt_Worked_Hours, 0)
+              OR ISNULL(id.Is_Pt_Non_Worked_Hours, 0) != ISNULL(dd.Is_Pt_Non_Worked_Hours, 0)
+              OR ISNULL(id.Is_Fica_And_Med_Exempt, 0) != ISNULL(dd.Is_Fica_And_Med_Exempt, 0)
+              OR ISNULL(id.Is_SDI_Exempt, 0) != ISNULL(dd.Is_SDI_Exempt, 0)
+              OR ISNULL(id.Is_Sick_Pay, 0) != ISNULL(dd.Is_Sick_Pay, 0)
+              OR ISNULL(id.Is_Meal_Penalty, 0) != ISNULL(dd.Is_Meal_Penalty, 0)
+              OR ISNULL(id.Is_Nondiscretionary, 0) != ISNULL(dd.Is_Nondiscretionary, 0)
+          );
+END;
+GO
 

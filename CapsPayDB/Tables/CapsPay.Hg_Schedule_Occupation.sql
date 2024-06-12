@@ -34,6 +34,101 @@ CONSTRAINT [PK_Hg_Schedule_Occupation] PRIMARY KEY CLUSTERED
 WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
 	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Hg_Schedule_Occupation
+ON CapsPay.Hg_Schedule_Occupation
+AFTER UPDATE
+AS
+BEGIN
+SET NOCOUNT ON
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Hg_Schedule_Occupation
+    (
+        Schedule_Occupation_Id,
+        Schedule_Id,
+        Occ_Code,
+        Description,
+        Am_Occ_Code,
+        Guarantee_Hours,
+        Distant_Guarantee_Hours,
+        Guarantee_Days,
+        Distant_Guarantee_Days,
+        Is_Calc_Prod_Fee,
+        Wcomp_Type_Code,
+        Wcomp_Fee_Override,
+        Union_Occ_Code,
+        Is_Talent,
+        Is_Allowed_For_Corp,
+        Is_Active,
+        Is_Deleted,
+        Update_Count,
+        Updated_On,
+        Updated_By,
+        Is_Executive,
+        Is_Nymtf,
+        EEO1_Code,
+        MDR_Rate,
+        Expiry_Date
+    )
+    SELECT dd.Schedule_Occupation_Id,
+           dd.Schedule_Id,
+           dd.Occ_Code,
+           dd.Description,
+           dd.Am_Occ_Code,
+           dd.Guarantee_Hours,
+           dd.Distant_Guarantee_Hours,
+           dd.Guarantee_Days,
+           dd.Distant_Guarantee_Days,
+           dd.Is_Calc_Prod_Fee,
+           dd.Wcomp_Type_Code,
+           dd.Wcomp_Fee_Override,
+           dd.Union_Occ_Code,
+           dd.Is_Talent,
+           dd.Is_Allowed_For_Corp,
+           dd.Is_Active,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Updated_On,
+           dd.Updated_By,
+           dd.Is_Executive,
+           dd.Is_Nymtf,
+           dd.EEO1_Code,
+           dd.MDR_Rate,
+           dd.Expiry_Date
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Schedule_Occupation_Id = dd.Schedule_Occupation_Id
+    WHERE (
+              ISNULL(id.Schedule_Id, 0) != ISNULL(dd.Schedule_Id, 0)
+              OR ISNULL(id.Occ_Code, '') != ISNULL(dd.Occ_Code, '')
+              OR ISNULL(id.Description, '') != ISNULL(dd.Description, '')
+              OR ISNULL(id.Am_Occ_Code, '') != ISNULL(dd.Am_Occ_Code, '')
+              OR ISNULL(id.Guarantee_Hours, 0) != ISNULL(dd.Guarantee_Hours, 0)
+              OR ISNULL(id.Distant_Guarantee_Hours, 0) != ISNULL(dd.Distant_Guarantee_Hours, 0)
+              OR ISNULL(id.Guarantee_Days, 0) != ISNULL(dd.Guarantee_Days, 0)
+              OR ISNULL(id.Distant_Guarantee_Days, 0) != ISNULL(dd.Distant_Guarantee_Days, 0)
+              OR ISNULL(id.Is_Calc_Prod_Fee, 0) != ISNULL(dd.Is_Calc_Prod_Fee, 0)
+              OR ISNULL(id.Wcomp_Type_Code, '') != ISNULL(dd.Wcomp_Type_Code, '')
+              OR ISNULL(id.Wcomp_Fee_Override, '') != ISNULL(dd.Wcomp_Fee_Override, '')
+              OR ISNULL(id.Union_Occ_Code, '') != ISNULL(dd.Union_Occ_Code, '')
+              OR ISNULL(id.Is_Talent, 0) != ISNULL(dd.Is_Talent, 0)
+              OR ISNULL(id.Is_Allowed_For_Corp, 0) != ISNULL(dd.Is_Allowed_For_Corp, 0)
+              OR ISNULL(id.Is_Active, 0) != ISNULL(dd.Is_Active, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+              OR ISNULL(id.Is_Executive, 0) != ISNULL(dd.Is_Executive, 0)
+              OR ISNULL(id.Is_Nymtf, 0) != ISNULL(dd.Is_Nymtf, 0)
+              OR ISNULL(id.EEO1_Code, '') != ISNULL(dd.EEO1_Code, '')
+              OR ISNULL(id.MDR_Rate, 0) != ISNULL(dd.MDR_Rate, 0)
+              OR ISNULL(id.Expiry_Date, '') != ISNULL(dd.Expiry_Date, '')
+          );
+END;
+
+GO
 --WITH
 --(
 --SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Hg_Schedule_Occupation] )

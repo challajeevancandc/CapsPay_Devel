@@ -25,3 +25,44 @@ ALTER TABLE [CapsPay].[Rp_Report_Securable] WITH NOCHECK ADD CONSTRAINT [FK_Rp_R
 GO
 ALTER TABLE [CapsPay].[Rp_Report_Securable] WITH NOCHECK ADD CONSTRAINT [FK_Rp_Report_Securable_Security_Securable_Id_Sys_Security_Securable] FOREIGN KEY ([Security_Securable_Id]) REFERENCES [CapsPay].[Sys_Security_Securable] ([Security_Securable_Id])
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Rp_Report_Securable
+ON CapsPay.Rp_Report_Securable
+AFTER UPDATE
+AS
+BEGIN
+SET NOCOUNT ON 
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Rp_Report_Securable
+    (
+        Report_Securable_Id,
+        Report_Id,
+        Security_Securable_Id,
+        Is_Deleted,
+        Update_Count,
+        Updated_On,
+        Updated_By
+    )
+    SELECT dd.Report_Securable_Id,
+           dd.Report_Id,
+           dd.Security_Securable_Id,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Updated_On,
+           dd.Updated_By
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Report_Securable_Id = dd.Report_Securable_Id
+    WHERE (
+              ISNULL(id.Report_Id, 0) != ISNULL(dd.Report_Id, 0)
+              OR ISNULL(id.Security_Securable_Id, 0) != ISNULL(dd.Security_Securable_Id, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+          );
+END;
+
+GO

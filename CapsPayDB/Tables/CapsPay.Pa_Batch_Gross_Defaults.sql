@@ -32,3 +32,61 @@ ALTER TABLE [CapsPay].[Pa_Batch_Gross_Defaults] WITH NOCHECK ADD CONSTRAINT [FK_
 GO
 ALTER TABLE [CapsPay].[Pa_Batch_Gross_Defaults] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Gross_Defaults_Project_Location_Id] FOREIGN KEY ([Project_Location_Id]) REFERENCES [CapsPay].[Cl_Project_Location] ([Project_Location_Id])
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Pa_Batch_Gross_Defaults
+ON CapsPay.Pa_Batch_Gross_Defaults
+AFTER UPDATE
+AS
+BEGIN
+SET NOCOUNT ON
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Pa_Batch_Gross_Defaults
+    (
+        Batch_Gross_Defaults_Id,
+        Batch_Id,
+        Work_Start_Date,
+        Work_End_Date,
+        Project_Location_Id,
+        Payment_Type_Id,
+        Units,
+        Amount,
+        Is_Deleted,
+        Updated_By,
+        Updated_On,
+        Is_Home_State,
+        Row_Identifier
+    )
+    SELECT dd.Batch_Gross_Defaults_Id,
+           dd.Batch_Id,
+           dd.Work_Start_Date,
+           dd.Work_End_Date,
+           dd.Project_Location_Id,
+           dd.Payment_Type_Id,
+           dd.Units,
+           dd.Amount,
+           dd.Is_Deleted,
+           dd.Updated_By,
+           dd.Updated_On,
+           dd.Is_Home_State,
+           dd.Row_Identifier
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Batch_Gross_Defaults_Id = dd.Batch_Gross_Defaults_Id
+    WHERE (
+              ISNULL(id.Batch_Id, 0) != ISNULL(dd.Batch_Id, 0)
+              OR ISNULL(id.Work_Start_Date, '') != ISNULL(dd.Work_Start_Date, '')
+              OR ISNULL(id.Work_End_Date, '') != ISNULL(dd.Work_End_Date, '')
+              OR ISNULL(id.Project_Location_Id, 0) != ISNULL(dd.Project_Location_Id, 0)
+              OR ISNULL(id.Payment_Type_Id, 0) != ISNULL(dd.Payment_Type_Id, 0)
+              OR ISNULL(id.Units, 0) != ISNULL(dd.Units, 0)
+              OR ISNULL(id.Amount, 0) != ISNULL(dd.Amount, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Is_Home_State, 0) != ISNULL(dd.Is_Home_State, 0)
+              OR ISNULL(id.Row_Identifier, 0) != ISNULL(dd.Row_Identifier, 0)
+          );
+END;
+GO

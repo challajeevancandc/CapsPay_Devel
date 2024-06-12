@@ -30,6 +30,91 @@ CREATE TABLE [CapsPay].[Rp_Report]
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
 	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Rp_Report
+ON CapsPay.Rp_Report
+AFTER UPDATE
+AS
+BEGIN
+SET NOCOUNT ON 
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Rp_Report
+    (
+        Report_Id,
+        Report_Code,
+        Report_Name,
+        Is_Usercol,
+        Is_Kodak_Report,
+        Export_Dir,
+        Child_Report_Code,
+        Is_Exportpdf,
+        Is_Check,
+        Is_Run_By_Invoice,
+        Is_Run_By_Cpjn,
+        Is_Generic_Disk_Export,
+        Is_Deleted,
+        Update_Count,
+        Updated_On,
+        Updated_By,
+        Is_Crystal,
+        File_Name,
+        Output_File_Name_Style,
+        Is_Database_Connection,
+        Report_Formats,
+        Sproc
+    )
+    SELECT dd.Report_Id,
+           dd.Report_Code,
+           dd.Report_Name,
+           dd.Is_Usercol,
+           dd.Is_Kodak_Report,
+           dd.Export_Dir,
+           dd.Child_Report_Code,
+           dd.Is_Exportpdf,
+           dd.Is_Check,
+           dd.Is_Run_By_Invoice,
+           dd.Is_Run_By_Cpjn,
+           dd.Is_Generic_Disk_Export,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Updated_On,
+           dd.Updated_By,
+           dd.Is_Crystal,
+           dd.File_Name,
+           dd.Output_File_Name_Style,
+           dd.Is_Database_Connection,
+           dd.Report_Formats,
+           dd.Sproc
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Report_Id = dd.Report_Id
+    WHERE (
+              ISNULL(id.Report_Code, '') != ISNULL(dd.Report_Code, '')
+              OR ISNULL(id.Report_Name, '') != ISNULL(dd.Report_Name, '')
+              OR ISNULL(id.Is_Usercol, 0) != ISNULL(dd.Is_Usercol, 0)
+              OR ISNULL(id.Is_Kodak_Report, 0) != ISNULL(dd.Is_Kodak_Report, 0)
+              OR ISNULL(id.Export_Dir, '') != ISNULL(dd.Export_Dir, '')
+              OR ISNULL(id.Child_Report_Code, '') != ISNULL(dd.Child_Report_Code, '')
+              OR ISNULL(id.Is_Exportpdf, 0) != ISNULL(dd.Is_Exportpdf, 0)
+              OR ISNULL(id.Is_Check, 0) != ISNULL(dd.Is_Check, 0)
+              OR ISNULL(id.Is_Run_By_Invoice, 0) != ISNULL(dd.Is_Run_By_Invoice, 0)
+              OR ISNULL(id.Is_Run_By_Cpjn, 0) != ISNULL(dd.Is_Run_By_Cpjn, 0)
+              OR ISNULL(id.Is_Generic_Disk_Export, 0) != ISNULL(dd.Is_Generic_Disk_Export, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+              OR ISNULL(id.Is_Crystal, 0) != ISNULL(dd.Is_Crystal, 0)
+              OR ISNULL(id.File_Name, '') != ISNULL(dd.File_Name, '')
+              OR ISNULL(id.Output_File_Name_Style, 0) != ISNULL(dd.Output_File_Name_Style, 0)
+              OR ISNULL(id.Is_Database_Connection, 0) != ISNULL(dd.Is_Database_Connection, 0)
+              OR ISNULL(id.Report_Formats, '') != ISNULL(dd.Report_Formats, '')
+              OR ISNULL(id.Sproc, '') != ISNULL(dd.Sproc, '')
+          );
+END;
+GO
 --WITH
 --(
 --SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Rp_Report] )

@@ -32,6 +32,79 @@ WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW
 --SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Pr_Vendor])
 --)
 --GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Pr_Vendor
+ON CapsPay.Pr_Vendor
+AFTER UPDATE
+AS
+BEGIN
+SET NOCOUNT ON
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Pr_Vendor
+    (
+        Pr_Vendor_Id,
+        Eor_Id,
+        Am_Vendor_No,
+        Vendor_Name,
+        Addr_Line_1,
+        Addr_Line_2,
+        City,
+        State,
+        Zip,
+        Country,
+        Is_Active,
+        Created_On,
+        Is_Deleted,
+        Update_Count,
+        Updated_On,
+        Updated_By,
+        Type,
+        Paygroup
+    )
+    SELECT dd.Pr_Vendor_Id,
+           dd.Eor_Id,
+           dd.Am_Vendor_No,
+           dd.Vendor_Name,
+           dd.Addr_Line_1,
+           dd.Addr_Line_2,
+           dd.City,
+           dd.State,
+           dd.Zip,
+           dd.Country,
+           dd.Is_Active,
+           dd.Created_On,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Updated_On,
+           dd.Updated_By,
+           dd.Type,
+           dd.Paygroup
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Pr_Vendor_Id = dd.Pr_Vendor_Id
+    WHERE (
+              ISNULL(id.Eor_Id, 0) != ISNULL(dd.Eor_Id, 0)
+              OR ISNULL(id.Am_Vendor_No, '') != ISNULL(dd.Am_Vendor_No, '')
+              OR ISNULL(id.Vendor_Name, '') != ISNULL(dd.Vendor_Name, '')
+              OR ISNULL(id.Addr_Line_1, '') != ISNULL(dd.Addr_Line_1, '')
+              OR ISNULL(id.Addr_Line_2, '') != ISNULL(dd.Addr_Line_2, '')
+              OR ISNULL(id.City, '') != ISNULL(dd.City, '')
+              OR ISNULL(id.State, '') != ISNULL(dd.State, '')
+              OR ISNULL(id.Zip, '') != ISNULL(dd.Zip, '')
+              OR ISNULL(id.Country, '') != ISNULL(dd.Country, '')
+              OR ISNULL(id.Is_Active, 0) != ISNULL(dd.Is_Active, 0)
+              OR ISNULL(id.Created_On, '') != ISNULL(dd.Created_On, '')
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+              OR ISNULL(id.Type, '') != ISNULL(dd.Type, '')
+              OR ISNULL(id.Paygroup, '') != ISNULL(dd.Paygroup, '')
+          );
+END;
+GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Vendor_Created_On] ON [CapsPay].[Pr_Vendor] ([Created_On]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Vendor_Eor_Id_Am_Vendor_No] ON [CapsPay].[Pr_Vendor] ([Eor_Id], [Am_Vendor_No]) INCLUDE ([Addr_Line_1], [Addr_Line_2], [City], [Country], [Is_Active], [Is_Deleted], [State], [Update_Count], [Updated_By], [Updated_On], [Vendor_Name], [Zip]) ON [PRIMARY]

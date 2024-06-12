@@ -41,3 +41,64 @@ ALTER TABLE [CapsPay].[Rp_Report_Param] WITH NOCHECK ADD CONSTRAINT [FK_Rp_Repor
 GO
 ALTER TABLE [CapsPay].[Rp_Report_Param] WITH NOCHECK ADD CONSTRAINT [FK_Rp_Report_Param_Report_Id_Rp_Report] FOREIGN KEY ([Report_Id]) REFERENCES [CapsPay].[Rp_Report] ([Report_Id])
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Rp_Report_Param
+ON CapsPay.Rp_Report_Param
+AFTER UPDATE
+AS
+BEGIN
+SET NOCOUNT ON 
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Rp_Report_Param
+    (
+        Report_Param_Id,
+        Report_Id,
+        Param_Id,
+        Display_Order,
+        Param_Code,
+        Param_Prompt,
+        Source_Sql,
+        Default_Sql,
+        Is_Required,
+        Is_Ignore_If_Empty,
+        Is_Deleted,
+        Update_Count,
+        Updated_On,
+        Updated_By
+    )
+    SELECT dd.Report_Param_Id,
+           dd.Report_Id,
+           dd.Param_Id,
+           dd.Display_Order,
+           dd.Param_Code,
+           dd.Param_Prompt,
+           dd.Source_Sql,
+           dd.Default_Sql,
+           dd.Is_Required,
+           dd.Is_Ignore_If_Empty,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Updated_On,
+           dd.Updated_By
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Report_Param_Id = dd.Report_Param_Id
+    WHERE (
+              ISNULL(id.Report_Id, 0) != ISNULL(dd.Report_Id, 0)
+              OR ISNULL(id.Param_Id, 0) != ISNULL(dd.Param_Id, 0)
+              OR ISNULL(id.Display_Order, 0) != ISNULL(dd.Display_Order, 0)
+              OR ISNULL(id.Param_Code, '') != ISNULL(dd.Param_Code, '')
+              OR ISNULL(id.Param_Prompt, '') != ISNULL(dd.Param_Prompt, '')
+              OR ISNULL(id.Source_Sql, '') != ISNULL(dd.Source_Sql, '')
+              OR ISNULL(id.Default_Sql, '') != ISNULL(dd.Default_Sql, '')
+              OR ISNULL(id.Is_Required, 0) != ISNULL(dd.Is_Required, 0)
+              OR ISNULL(id.Is_Ignore_If_Empty, 0) != ISNULL(dd.Is_Ignore_If_Empty, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+          );
+END;
+GO

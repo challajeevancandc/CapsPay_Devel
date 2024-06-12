@@ -35,3 +35,76 @@ WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW
 --GO
 --ALTER TABLE [CapsPay].[Rp_Param] ADD CONSTRAINT [PK_Rp_Param] PRIMARY KEY CLUSTERED  ([Param_Id]) ON [PRIMARY]
 --GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Rp_Param
+ON CapsPay.Rp_Param
+AFTER UPDATE
+AS
+BEGIN
+SET NOCOUNT ON 
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Rp_Param
+    (
+        Param_Id,
+        Param_Name,
+        Param_Prompt,
+        Param_Type,
+        Param_Java_Type,
+        Filter,
+        Source_Sql,
+        Source_Table,
+        Source_Display_Value,
+        Source_Report_Value,
+        Default_Sql,
+        Param_Dependent,
+        Is_Fixed_Dependent,
+        Is_Ignore_If_Empty,
+        Is_Deleted,
+        Update_Count,
+        Updated_On,
+        Updated_By
+    )
+    SELECT dd.Param_Id,
+           dd.Param_Name,
+           dd.Param_Prompt,
+           dd.Param_Type,
+           dd.Param_Java_Type,
+           dd.Filter,
+           dd.Source_Sql,
+           dd.Source_Table,
+           dd.Source_Display_Value,
+           dd.Source_Report_Value,
+           dd.Default_Sql,
+           dd.Param_Dependent,
+           dd.Is_Fixed_Dependent,
+           dd.Is_Ignore_If_Empty,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Updated_On,
+           dd.Updated_By
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Param_Id = dd.Param_Id
+    WHERE (
+              ISNULL(id.Param_Name, '') != ISNULL(dd.Param_Name, '')
+              OR ISNULL(id.Param_Prompt, '') != ISNULL(dd.Param_Prompt, '')
+              OR ISNULL(id.Param_Type, '') != ISNULL(dd.Param_Type, '')
+              OR ISNULL(id.Param_Java_Type, '') != ISNULL(dd.Param_Java_Type, '')
+              OR ISNULL(id.Filter, '') != ISNULL(dd.Filter, '')
+              OR ISNULL(id.Source_Sql, '') != ISNULL(dd.Source_Sql, '')
+              OR ISNULL(id.Source_Table, '') != ISNULL(dd.Source_Table, '')
+              OR ISNULL(id.Source_Display_Value, '') != ISNULL(dd.Source_Display_Value, '')
+              OR ISNULL(id.Source_Report_Value, '') != ISNULL(dd.Source_Report_Value, '')
+              OR ISNULL(id.Default_Sql, '') != ISNULL(dd.Default_Sql, '')
+              OR ISNULL(id.Param_Dependent, '') != ISNULL(dd.Param_Dependent, '')
+              OR ISNULL(id.Is_Fixed_Dependent, 0) != ISNULL(dd.Is_Fixed_Dependent, 0)
+              OR ISNULL(id.Is_Ignore_If_Empty, 0) != ISNULL(dd.Is_Ignore_If_Empty, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+          );
+END;
+GO

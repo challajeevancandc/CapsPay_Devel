@@ -32,3 +32,68 @@ ALTER TABLE [CapsPay].[Ps_Stop_Payment_Detail]  WITH NOCHECK ADD  CONSTRAINT [FK
 GO
 ALTER TABLE [CapsPay].[Ps_Stop_Payment_Detail]  WITH NOCHECK ADD  CONSTRAINT [FK_Ps_Payment_Id] FOREIGN KEY([Ps_Payment_Id]) REFERENCES [CapsPay].[Ps_Payment] ([Ps_Payment_Id]);
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Ps_Stop_Payment_Detail
+ON CapsPay.Ps_Stop_Payment_Detail
+AFTER UPDATE
+AS
+BEGIN
+SET NOCOUNT ON 
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Ps_Stop_Payment_Detail
+    (
+        Stop_Payment_Detail_Id,
+        Stop_Payment_Header_Id,
+        Ps_Payment_Id,
+        Check_Number,
+        Request_Date,
+        Stop_Payment_Action_Type,
+        Expire_Date,
+        Status_Out,
+        Status_Description,
+        Created_On,
+        Created_By,
+        Updated_On,
+        Updated_By,
+        Update_Count,
+        Is_Deleted
+    )
+    SELECT dd.Stop_Payment_Detail_Id,
+           dd.Stop_Payment_Header_Id,
+           dd.Ps_Payment_Id,
+           dd.Check_Number,
+           dd.Request_Date,
+           dd.Stop_Payment_Action_Type,
+           dd.Expire_Date,
+           dd.Status_Out,
+           dd.Status_Description,
+           dd.Created_On,
+           dd.Created_By,
+           dd.Updated_On,
+           dd.Updated_By,
+           dd.Update_Count,
+           dd.Is_Deleted
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Stop_Payment_Detail_Id = dd.Stop_Payment_Detail_Id
+    WHERE (
+              ISNULL(id.Stop_Payment_Header_Id, 0) != ISNULL(dd.Stop_Payment_Header_Id, 0)
+              OR ISNULL(id.Ps_Payment_Id, 0) != ISNULL(dd.Ps_Payment_Id, 0)
+              OR ISNULL(id.Check_Number, 0) != ISNULL(dd.Check_Number, 0)
+              OR ISNULL(id.Request_Date, '') != ISNULL(dd.Request_Date, '')
+              OR ISNULL(id.Stop_Payment_Action_Type, '') != ISNULL(dd.Stop_Payment_Action_Type, '')
+              OR ISNULL(id.Expire_Date, '') != ISNULL(dd.Expire_Date, '')
+              OR ISNULL(id.Status_Out, 0) != ISNULL(dd.Status_Out, 0)
+              OR ISNULL(id.Status_Description, '') != ISNULL(dd.Status_Description, '')
+              OR ISNULL(id.Created_On, '') != ISNULL(dd.Created_On, '')
+              OR ISNULL(id.Created_By, 0) != ISNULL(dd.Created_By, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+          );
+END;
+
+GO

@@ -17,6 +17,64 @@ CREATE TABLE [CapsPay].[Pr_Invoice_Sheet]
 GO
 ALTER TABLE [CapsPay].[Pr_Invoice_Sheet] ADD CONSTRAINT [PK_Pr_Invoice_Sheet] PRIMARY KEY CLUSTERED  ([Invoice_Sheet_Id]) ON [PRIMARY]
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Pr_Invoice_Sheet
+ON CapsPay.Pr_Invoice_Sheet
+AFTER UPDATE
+AS
+BEGIN
+SET NOCOUNT ON
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Pr_Invoice_Sheet
+    (
+        Invoice_Sheet_Id,
+        Invoice_Id,
+        Pay_Date,
+        Pay_Year,
+        Pay_Year_Month,
+        Project_Employee_Id,
+        Eor_Employee_Id,
+        Is_Error,
+        Is_Deleted,
+        Update_Count,
+        Created_On,
+        Updated_On,
+        Updated_By
+    )
+    SELECT dd.Invoice_Sheet_Id,
+           dd.Invoice_Id,
+           dd.Pay_Date,
+           dd.Pay_Year,
+           dd.Pay_Year_Month,
+           dd.Project_Employee_Id,
+           dd.Eor_Employee_Id,
+           dd.Is_Error,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Created_On,
+           dd.Updated_On,
+           dd.Updated_By
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Invoice_Sheet_Id = dd.Invoice_Sheet_Id
+    WHERE (
+              ISNULL(id.Invoice_Id, 0) != ISNULL(dd.Invoice_Id, 0)
+              OR ISNULL(id.Pay_Date, '') != ISNULL(dd.Pay_Date, '')
+              OR ISNULL(id.Pay_Year, 0) != ISNULL(dd.Pay_Year, 0)
+              OR ISNULL(id.Pay_Year_Month, 0) != ISNULL(dd.Pay_Year_Month, 0)
+              OR ISNULL(id.Project_Employee_Id, 0) != ISNULL(dd.Project_Employee_Id, 0)
+              OR ISNULL(id.Eor_Employee_Id, 0) != ISNULL(dd.Eor_Employee_Id, 0)
+              OR ISNULL(id.Is_Error, 0) != ISNULL(dd.Is_Error, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Created_On, '') != ISNULL(dd.Created_On, '')
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+          );
+END;
+GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Sheet_Eor_Employee_Id_Is_Deleted] ON [CapsPay].[Pr_Invoice_Sheet] ([Eor_Employee_Id], [Is_Deleted]) INCLUDE ([Invoice_Id], [Invoice_Sheet_Id], [Project_Employee_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Sheet_Eor_Employee_Id_Is_Deleted_Pay_Date] ON [CapsPay].[Pr_Invoice_Sheet] ([Eor_Employee_Id], [Is_Deleted], [Pay_Date]) ON [PRIMARY]

@@ -41,6 +41,106 @@ WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW
 --SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Pr_Tax_Type])
 --)
 --GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Pr_Tax_Type
+ON CapsPay.Pr_Tax_Type
+AFTER UPDATE
+AS
+BEGIN
+SET NOCOUNT ON
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Pr_Tax_Type
+    (
+        Tax_Type_Id,
+        Tax_Type,
+        DESCRIPTION,
+        Symmetry_Id,
+        Overhead_Type,
+        Overhead_Type_Cc,
+        Overhead_Type_Uf,
+        STATE,
+        Is_Employer,
+        Is_Fed,
+        Is_State,
+        Is_Local,
+        Is_Symmetry,
+        Is_Rate_Available,
+        Is_Exclude_Billing,
+        Is_Exclude_Eor,
+        Sort_Order,
+        Rev_Gl_Acct,
+        Exp_Gl_Acct,
+        Lia_Gl_Acct,
+        Mastertax_Code,
+        Wage_Base_Type,
+        Is_Deleted,
+        Update_Count,
+        Created_On,
+        Updated_On,
+        Updated_By
+    )
+    SELECT dd.Tax_Type_Id,
+           dd.Tax_Type,
+           dd.Description,
+           dd.Symmetry_Id,
+           dd.Overhead_Type,
+           dd.Overhead_Type_Cc,
+           dd.Overhead_Type_Uf,
+           dd.State,
+           dd.Is_Employer,
+           dd.Is_Fed,
+           dd.Is_State,
+           dd.Is_Local,
+           dd.Is_Symmetry,
+           dd.Is_Rate_Available,
+           dd.Is_Exclude_Billing,
+           dd.Is_Exclude_Eor,
+           dd.Sort_Order,
+           dd.Rev_Gl_Acct,
+           dd.Exp_Gl_Acct,
+           dd.Lia_Gl_Acct,
+           dd.Mastertax_Code,
+           dd.Wage_Base_Type,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Created_On,
+           dd.Updated_On,
+           dd.Updated_By
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Tax_Type_Id = dd.Tax_Type_Id
+    WHERE (
+              ISNULL(id.Tax_Type, '') != ISNULL(dd.Tax_Type, '')
+              OR ISNULL(id.Description, '') != ISNULL(dd.Description, '')
+              OR ISNULL(id.Symmetry_Id, 0) != ISNULL(dd.Symmetry_Id, 0)
+              OR ISNULL(id.Overhead_Type, '') != ISNULL(dd.Overhead_Type, '')
+              OR ISNULL(id.Overhead_Type_Cc, '') != ISNULL(dd.Overhead_Type_Cc, '')
+              OR ISNULL(id.Overhead_Type_Uf, '') != ISNULL(dd.Overhead_Type_Uf, '')
+              OR ISNULL(id.State, '') != ISNULL(dd.State, '')
+              OR ISNULL(id.Is_Employer, 0) != ISNULL(dd.Is_Employer, 0)
+              OR ISNULL(id.Is_Fed, 0) != ISNULL(dd.Is_Fed, 0)
+              OR ISNULL(id.Is_State, 0) != ISNULL(dd.Is_State, 0)
+              OR ISNULL(id.Is_Local, 0) != ISNULL(dd.Is_Local, 0)
+              OR ISNULL(id.Is_Symmetry, 0) != ISNULL(dd.Is_Symmetry, 0)
+              OR ISNULL(id.Is_Rate_Available, 0) != ISNULL(dd.Is_Rate_Available, 0)
+              OR ISNULL(id.Is_Exclude_Billing, 0) != ISNULL(dd.Is_Exclude_Billing, 0)
+              OR ISNULL(id.Is_Exclude_Eor, 0) != ISNULL(dd.Is_Exclude_Eor, 0)
+              OR ISNULL(id.Sort_Order, 0) != ISNULL(dd.Sort_Order, 0)
+              OR ISNULL(id.Rev_Gl_Acct, '') != ISNULL(dd.Rev_Gl_Acct, '')
+              OR ISNULL(id.Exp_Gl_Acct, '') != ISNULL(dd.Exp_Gl_Acct, '')
+              OR ISNULL(id.Lia_Gl_Acct, '') != ISNULL(dd.Lia_Gl_Acct, '')
+              OR ISNULL(id.Mastertax_Code, '') != ISNULL(dd.Mastertax_Code, '')
+              OR ISNULL(id.Wage_Base_Type, '') != ISNULL(dd.Wage_Base_Type, '')
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Created_On, '') != ISNULL(dd.Created_On, '')
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+          );
+END;
+GO
 CREATE NONCLUSTERED INDEX IX_Pr_Tax_Type_Is_Deleted ON CapsPay.Pr_Tax_Type ( Is_Deleted ) INCLUDE ( Description , Is_Employer , Is_Local , Sort_Order , State , Tax_Type , Tax_Type_Id) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Tax_Type_Is_Employer] ON [CapsPay].[Pr_Tax_Type] (  Is_Employer ASC  )   INCLUDE ( Description , Sort_Order )  WITH (  PAD_INDEX = OFF ,FILLFACTOR = 90   ,SORT_IN_TEMPDB = ON , IGNORE_DUP_KEY = OFF , STATISTICS_NORECOMPUTE = OFF , ONLINE = OFF , ALLOW_ROW_LOCKS = ON , ALLOW_PAGE_LOCKS = ON  ) ON [PRIMARY]
