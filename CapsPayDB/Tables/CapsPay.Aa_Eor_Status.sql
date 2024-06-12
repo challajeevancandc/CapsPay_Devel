@@ -24,3 +24,46 @@ WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW
 --GO
 ALTER TABLE [CapsPay].[Aa_Eor_Status] WITH NOCHECK ADD CONSTRAINT [FK_Aa_Eor_Status_Eor_Id_Aa_Eor] FOREIGN KEY ([Eor_Id]) REFERENCES [CapsPay].[Aa_Eor] ([Eor_Id])
 GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Aa_Eor_Status
+ON CapsPay.Aa_Eor_Status
+AFTER UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Aa_Eor_Status
+    (
+        W2_Eor_Status_Id,
+        Eor_Id,
+        Eor_Year,
+        Eor_Status,
+        Update_Count,
+        Updated_On,
+        Updated_By,
+        W2_Period_Last_Work_Date
+    )
+    SELECT dd.W2_Eor_Status_Id,
+           dd.Eor_Id,
+           dd.Eor_Year,
+           dd.Eor_Status,
+           dd.Update_Count,
+           dd.Updated_On,
+           dd.Updated_By,
+           dd.W2_Period_Last_Work_Date
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.W2_Eor_Status_Id = dd.W2_Eor_Status_Id
+    WHERE (
+              ISNULL(id.Eor_Id, 0) != ISNULL(dd.Eor_Id, 0)
+              OR ISNULL(id.Eor_Year, '') != ISNULL(dd.Eor_Year, '')
+              OR ISNULL(id.Eor_Status, '') != ISNULL(dd.Eor_Status, '')
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+              OR ISNULL(id.W2_Period_Last_Work_Date, '') != ISNULL(dd.W2_Period_Last_Work_Date, '')
+          );
+END;
+GO

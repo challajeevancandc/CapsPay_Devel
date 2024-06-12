@@ -47,7 +47,7 @@ ON CapsPay.Aa_Signatory
 AFTER UPDATE
 AS
 BEGIN
-SET NOCOUNT ON
+    SET NOCOUNT ON;
     INSERT INTO Caps_Pay_Payroll_History.HIST.Aa_Signatory
     (
         Signatory_Id,

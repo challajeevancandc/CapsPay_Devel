@@ -43,72 +43,105 @@ WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW
 --GO
 SET QUOTED_IDENTIFIER ON
 GO
-SET ANSI_NULLS ON
+SET ANSI_NULLS ON;
 GO
-CREATE TRIGGER [CapsPay].[utrig_em_project_employee]
-ON [CapsPay].[Em_Project_Employee]
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Em_Project_Employee
+ON CapsPay.Em_Project_Employee
 AFTER UPDATE
 AS
-  BEGIN
-      INSERT INTO CapsPay.Em_Project_Employee_History
-                  (project_employee_id,
-                   project_id,
-                   employee_id,
-                   contract_id,
-                   union_contract_id,
-                   schedule_id,
-                   hire_location_id,
-                   wcomp_type_code,
-                   is_on_producer_week,
-                   is_overtime_exempt,
-                   is_restrict_to_8_per_day,
-                   is_allow_pay_below_scale,
-                   accrual_paid_unworked_hol,
-                   card_number,
-                   is_active,
-                   is_pay_expense_sep_check,
-                   is_deleted,
-                   update_count,
-                   updated_on,
-                   updated_by,
-                   department_id,
-                   source,
-				   Notes,
-				   Is_Pay_To_Agent,
-				   Agent_Id, 
-				   Agent_Num,
-				   Is_Draft
-				   )
-      SELECT     dd.project_employee_id,
-                 dd.project_id,
-                 dd.employee_id,
-                 dd.contract_id,
-                 dd.union_contract_id,
-                 dd.schedule_id,
-                 dd.hire_location_id,
-                 dd.wcomp_type_code,
-                 dd.is_on_producer_week,
-                 dd.is_overtime_exempt,
-                 dd.is_restrict_to_8_per_day,
-                 dd.is_allow_pay_below_scale,
-                 dd.accrual_paid_unworked_hol,
-                 dd.card_number,
-                 dd.is_active,
-                 dd.is_pay_expense_sep_check,
-                 dd.is_deleted,
-                 dd.update_count,
-                 dd.updated_on,
-                 dd.updated_by,
-                 dd.department_id,
-                 dd.source,
-				 dd.Notes,
-				 dd.Is_Pay_To_Agent,
-				 dd.Agent_Id, 
-				 dd.Agent_Num,
-				 dd.Is_Draft
-      FROM       Inserted id
-      INNER JOIN Deleted dd ON id.project_employee_id = dd.project_employee_id
-  END 
+BEGIN
+    SET NOCOUNT ON;
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Em_Project_Employee
+    (
+        Project_Employee_Id,
+        Project_Id,
+        Employee_Id,
+        Contract_Id,
+        Union_Contract_Id,
+        Schedule_Id,
+        Hire_Location_Id,
+        Wcomp_Type_Code,
+        Is_On_Producer_Week,
+        Is_Overtime_Exempt,
+        Is_Restrict_To_8_Per_Day,
+        Is_Allow_Pay_Below_Scale,
+        Accrual_Paid_Unworked_Hol,
+        Card_Number,
+        Is_Active,
+        Is_Pay_Expense_Sep_Check,
+        Is_Deleted,
+        Update_Count,
+        Updated_On,
+        Updated_By,
+        Department_Id,
+        Source,
+        Notes,
+        Is_Pay_To_Agent,
+        Agent_Id,
+        Agent_Num,
+        Is_Draft
+    )
+    SELECT dd.Project_Employee_Id,
+           dd.Project_Id,
+           dd.Employee_Id,
+           dd.Contract_Id,
+           dd.Union_Contract_Id,
+           dd.Schedule_Id,
+           dd.Hire_Location_Id,
+           dd.Wcomp_Type_Code,
+           dd.Is_On_Producer_Week,
+           dd.Is_Overtime_Exempt,
+           dd.Is_Restrict_To_8_Per_Day,
+           dd.Is_Allow_Pay_Below_Scale,
+           dd.Accrual_Paid_Unworked_Hol,
+           dd.Card_Number,
+           dd.Is_Active,
+           dd.Is_Pay_Expense_Sep_Check,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Updated_On,
+           dd.Updated_By,
+           dd.Department_Id,
+           dd.Source,
+           dd.Notes,
+           dd.Is_Pay_To_Agent,
+           dd.Agent_Id,
+           dd.Agent_Num,
+           dd.Is_Draft
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Project_Employee_Id = dd.Project_Employee_Id
+    WHERE (
+              ISNULL(id.Project_Id, 0) != ISNULL(dd.Project_Id, 0)
+              OR ISNULL(id.Employee_Id, 0) != ISNULL(dd.Employee_Id, 0)
+              OR ISNULL(id.Contract_Id, 0) != ISNULL(dd.Contract_Id, 0)
+              OR ISNULL(id.Union_Contract_Id, 0) != ISNULL(dd.Union_Contract_Id, 0)
+              OR ISNULL(id.Schedule_Id, 0) != ISNULL(dd.Schedule_Id, 0)
+              OR ISNULL(id.Hire_Location_Id, 0) != ISNULL(dd.Hire_Location_Id, 0)
+              OR ISNULL(id.Wcomp_Type_Code, '') != ISNULL(dd.Wcomp_Type_Code, '')
+              OR ISNULL(id.Is_On_Producer_Week, 0) != ISNULL(dd.Is_On_Producer_Week, 0)
+              OR ISNULL(id.Is_Overtime_Exempt, 0) != ISNULL(dd.Is_Overtime_Exempt, 0)
+              OR ISNULL(id.Is_Restrict_To_8_Per_Day, 0) != ISNULL(dd.Is_Restrict_To_8_Per_Day, 0)
+              OR ISNULL(id.Is_Allow_Pay_Below_Scale, 0) != ISNULL(dd.Is_Allow_Pay_Below_Scale, 0)
+              OR ISNULL(id.Accrual_Paid_Unworked_Hol, 0) != ISNULL(dd.Accrual_Paid_Unworked_Hol, 0)
+              OR ISNULL(id.Card_Number, '') != ISNULL(dd.Card_Number, '')
+              OR ISNULL(id.Is_Active, 0) != ISNULL(dd.Is_Active, 0)
+              OR ISNULL(id.Is_Pay_Expense_Sep_Check, 0) != ISNULL(dd.Is_Pay_Expense_Sep_Check, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+              OR ISNULL(id.Department_Id, 0) != ISNULL(dd.Department_Id, 0)
+              OR ISNULL(id.Source, '') != ISNULL(dd.Source, '')
+              OR ISNULL(id.Notes, '') != ISNULL(dd.Notes, '')
+              OR ISNULL(id.Is_Pay_To_Agent, 0) != ISNULL(dd.Is_Pay_To_Agent, 0)
+              OR ISNULL(id.Agent_Id, 0) != ISNULL(dd.Agent_Id, 0)
+              OR ISNULL(id.Agent_Num, '') != ISNULL(dd.Agent_Num, '')
+              OR ISNULL(id.Is_Draft, 0) != ISNULL(dd.Is_Draft, 0)
+          );
+END;
 GO
 CREATE NONCLUSTERED INDEX [IX_Em_Project_Employee_Contract_Id] ON [CapsPay].[Em_Project_Employee] ([Contract_Id]) ON [PRIMARY]
 GO

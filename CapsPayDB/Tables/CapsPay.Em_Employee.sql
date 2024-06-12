@@ -33,51 +33,75 @@ WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW
 --GO
 SET QUOTED_IDENTIFIER ON
 GO
-SET ANSI_NULLS ON
+SET ANSI_NULLS ON;
 GO
-CREATE TRIGGER [CapsPay].[utrig_em_employee]
-ON [CapsPay].[Em_Employee]
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Em_Employee
+ON CapsPay.Em_Employee
 AFTER UPDATE
 AS
-  BEGIN
-      INSERT INTO CapsPay.Em_Employee_History
-                  (employee_id,
-                   client_id,
-                   last_name,
-                   first_name,
-                   ssn,
-                   wcomp_type_code,
-                   am_employee_num,
-                   email,
-                   suta_state,
-                   is_corp_ind,
-                   is_deleted,
-                   update_count,
-                   updated_on,
-                   updated_by,
-                   eor_employee_id,
-                   source,
-				   Is_Draft)
-      SELECT     dd.employee_id,
-                 dd.client_id,
-                 dd.last_name,
-                 dd.first_name,
-                 dd.ssn,
-                 dd.wcomp_type_code,
-                 dd.am_employee_num,
-                 dd.email,
-                 dd.suta_state,
-                 dd.is_corp_ind,
-                 dd.is_deleted,
-                 dd.update_count,
-                 dd.updated_on,
-                 dd.updated_by,
-                 dd.eor_employee_id,
-                 dd.source,
-				 dd.Is_Draft
-      FROM       Inserted id
-      INNER JOIN Deleted dd ON id.Employee_Id = dd.Employee_Id
-  END 
+BEGIN
+    SET NOCOUNT ON;
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Em_Employee
+    (
+        Employee_Id,
+        Client_Id,
+        Last_Name,
+        First_Name,
+        Ssn,
+        Wcomp_Type_Code,
+        Am_Employee_Num,
+        Email,
+        Suta_State,
+        Is_Corp_Ind,
+        Is_Deleted,
+        Update_Count,
+        Updated_On,
+        Updated_By,
+        Eor_Employee_Id,
+        Source,
+        Is_Draft
+    )
+    SELECT dd.Employee_Id,
+           dd.Client_Id,
+           dd.Last_Name,
+           dd.First_Name,
+           dd.Ssn,
+           dd.Wcomp_Type_Code,
+           dd.Am_Employee_Num,
+           dd.Email,
+           dd.Suta_State,
+           dd.Is_Corp_Ind,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Updated_On,
+           dd.Updated_By,
+           dd.Eor_Employee_Id,
+           dd.Source,
+           dd.Is_Draft
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Employee_Id = dd.Employee_Id
+    WHERE (
+              ISNULL(id.Client_Id, 0) != ISNULL(dd.Client_Id, 0)
+              OR ISNULL(id.Last_Name, '') != ISNULL(dd.Last_Name, '')
+              OR ISNULL(id.First_Name, '') != ISNULL(dd.First_Name, '')
+              OR ISNULL(id.Ssn, '') != ISNULL(dd.Ssn, '')
+              OR ISNULL(id.Wcomp_Type_Code, '') != ISNULL(dd.Wcomp_Type_Code, '')
+              OR ISNULL(id.Am_Employee_Num, '') != ISNULL(dd.Am_Employee_Num, '')
+              OR ISNULL(id.Email, '') != ISNULL(dd.Email, '')
+              OR ISNULL(id.Suta_State, '') != ISNULL(dd.Suta_State, '')
+              OR ISNULL(id.Is_Corp_Ind, 0) != ISNULL(dd.Is_Corp_Ind, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+              OR ISNULL(id.Eor_Employee_Id, 0) != ISNULL(dd.Eor_Employee_Id, 0)
+              OR ISNULL(id.Source, '') != ISNULL(dd.Source, '')
+              OR ISNULL(id.Is_Draft, 0) != ISNULL(dd.Is_Draft, 0)
+          );
+END;
 GO
 CREATE NONCLUSTERED INDEX [IX_Em_Employee_Client_Id_Eor_Employee_Id] ON [CapsPay].[Em_Employee] ([Client_Id], [Eor_Employee_Id]) INCLUDE ([Employee_Id]) ON [PRIMARY]
 GO

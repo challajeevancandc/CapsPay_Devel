@@ -37,7 +37,7 @@ ON CapsPay.Ax_Work_Comp_Mapping
 AFTER UPDATE
 AS
 BEGIN
-SET NOCOUNT ON
+    SET NOCOUNT ON;
     INSERT INTO Caps_Pay_Payroll_History.HIST.Ax_Work_Comp_Mapping
     (
         Ax_Work_Comp_Mapping_Id,
@@ -68,7 +68,6 @@ SET NOCOUNT ON
               OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
               OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
               OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
-             
           );
 END;
 GO

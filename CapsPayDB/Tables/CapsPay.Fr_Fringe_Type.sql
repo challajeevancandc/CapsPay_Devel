@@ -51,7 +51,7 @@ ON CapsPay.Fr_Fringe_Type
 AFTER UPDATE
 AS
 BEGIN
-SET NOCOUNT ON
+    SET NOCOUNT ON;
     INSERT INTO Caps_Pay_Payroll_History.HIST.Fr_Fringe_Type
     (
         Fr_Fringe_Type_Id,
@@ -144,5 +144,4 @@ SET NOCOUNT ON
               OR ISNULL(id.Is_Send_To_AP, 0) != ISNULL(dd.Is_Send_To_AP, 0)
           );
 END;
-
 GO

@@ -70,7 +70,7 @@ ON CapsPay.Eo_Eor_Employee_Master
 AFTER UPDATE
 AS
 BEGIN
-SET NOCOUNT ON
+    SET NOCOUNT ON;
     INSERT INTO Caps_Pay_Payroll_History.HIST.Eo_Eor_Employee_Master
     (
         Eor_Employee_Master_Id,
@@ -157,5 +157,4 @@ SET NOCOUNT ON
               OR ISNULL(id.Is_Non_Binary, 0) != ISNULL(dd.Is_Non_Binary, 0)
           );
 END;
-
 GO

@@ -16,3 +16,26 @@ WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW
 --SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Aa_Sequence] )
 --)
 --GO
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER CapsPay.utrig_Aa_Sequence
+ON CapsPay.Aa_Sequence
+AFTER UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Aa_Sequence
+    (
+        Sequence,
+        Word
+    )
+    SELECT dd.Sequence,
+           dd.Word
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Sequence = dd.Sequence
+    WHERE (ISNULL(id.Word, '') != ISNULL(dd.Word, ''));
+END;
+GO
