@@ -35,6 +35,7 @@ ON CapsPay.User_Preference_Page_View
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.User_Preference_Page_View (User_Preference_Page_View_Id,
                                                                          Eor_Id,
                                                                          Updated_By,

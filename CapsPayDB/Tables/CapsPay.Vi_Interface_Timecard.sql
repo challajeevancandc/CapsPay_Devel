@@ -90,6 +90,7 @@ ON CapsPay.Vi_Interface_Timecard
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Vi_Interface_Timecard (Interface_Timecard_Id,
                                                                      Interface_Batch_Id,
                                                                      Work_Address_1,

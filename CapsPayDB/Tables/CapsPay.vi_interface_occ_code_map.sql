@@ -16,6 +16,7 @@ ON CapsPay.vi_interface_occ_code_map
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.vi_interface_occ_code_map (Contract_Id,
                                                                          occ_code_in,
                                                                          occ_code_out)

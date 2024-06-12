@@ -10,8 +10,8 @@ CREATE TABLE [CapsPay].[Vi_Interface_Batch]
 [Msg] [varchar] (255) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Is_Deleted] [smallint] NOT NULL CONSTRAINT [DF__vi_interf__Delet__78DED853] DEFAULT ((0)),
 [Update_Count] [int] NOT NULL CONSTRAINT [DF__vi_interf__updat__79D2FC8C] DEFAULT ((0)),
-[Created_On] [datetime] NULL CONSTRAINT [DF_Vi_Interface_Batch_Created_On] DEFAULT (getdate()),
-[Updated_On] [datetime] NULL CONSTRAINT [DF_Vi_Interface_Batch_Updated_On] DEFAULT (getdate()),
+[Created_On] [datetime] NULL CONSTRAINT [DF_Vi_Interface_Batch_Created_On] DEFAULT (GETDATE()),
+[Updated_On] [datetime] NULL CONSTRAINT [DF_Vi_Interface_Batch_Updated_On] DEFAULT (GETDATE()),
 [Updated_By] [int] NOT NULL
 ) ON [PRIMARY]
 GO
@@ -26,6 +26,7 @@ ON CapsPay.Vi_Interface_Batch
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Vi_Interface_Batch (Interface_Batch_Id,
                                                                   File_Name,
                                                                   Description,

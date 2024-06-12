@@ -64,6 +64,7 @@ ON CapsPay.Vi_Interface_Employee
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Vi_Interface_Employee (Interface_Employee_Id,
                                                                      Interface_Batch_Id,
                                                                      Ssn,

@@ -28,6 +28,7 @@ ON CapsPay.Upload_Reports_File_Reference
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Upload_Reports_File_Reference (Upload_Reports_File_Reference_Id,
                                                                              Invoice_Group_Id,
                                                                              Report_Id,
