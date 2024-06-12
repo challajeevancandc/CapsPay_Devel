@@ -1630,7 +1630,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			if(fringeDetails.getErMatchMaxPercent().compareTo(BigDecimal.ZERO) > 0 && calcRate.compareTo(BigDecimal.ZERO) > 0){
 				matchMaxValue =  quantity.multiply(calcRate).compareTo(quantity.multiply(fringeDetails.getErMatchMaxPercent())) == 1 ? (quantity.multiply(fringeDetails.getErMatchMaxPercent())).multiply(fringeDetails.getMultiplierAmount()) : (quantity.multiply(calcRate)).multiply(fringeDetails.getMultiplierAmount());
 				frAmount = matchMaxValue;
-			}else {
+			}else if(fringeDetails.getErMatchMaxPercent().compareTo(BigDecimal.ZERO) == 0 && calcRate.compareTo(BigDecimal.ZERO) == 0){
 				frAmount = quantity.multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP);
 			}
 			fringeDetails.setFringeQuantity(quantity);
