@@ -316,6 +316,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 							okToUpdate = false;
 							return batchDto;
 						}
+						else if("FeeOnly".equalsIgnoreCase(batchDto.getBatchType()) && "Open".equalsIgnoreCase(batchDto.getBatchStatus())){
+						 	batchDao.deleteBatchFee(batchDto.getBatchId(),batchDto.getUpdateUser());
+						}
 						String inUse = (String) this.batchDao.checkRowInUse(batchDto.getBatchId());
 						if ((inUse == null) || (inUse.length() == 0)) {
 							okToUpdate = true;

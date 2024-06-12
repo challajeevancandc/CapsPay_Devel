@@ -593,4 +593,8 @@
 		  AND proj.Source = 'CapsPayOne'
 		  AND proj.Tenant_ID IS NOT NULL
 	</select>
+	<select id="getBatchFeeDetails" parameterType="java.lang.Long" resultType="java.lang.Integer">
+		select Batch_Fee_Id from capspay.pa_batch_fee
+		where batch_id=#{batchId}
+	</select>
 </mapper>
