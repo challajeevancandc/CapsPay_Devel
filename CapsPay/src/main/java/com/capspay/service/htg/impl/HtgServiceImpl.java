@@ -1913,6 +1913,9 @@ public class HtgServiceImpl implements HtgService
 				}
 				hoursSincePriorMeal = BigDecimal.ZERO;
 				mealNumber++;
+				if(isSecondHalfMP==0){
+					runningTotal=runningTotal.add(temp);
+				}
 			} else {
 				// Calculate hours before meal
 				// TODO: Check the functionality of meal cancelled;
