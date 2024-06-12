@@ -18,6 +18,7 @@ ON CapsPay.Checkstub_Interval
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Checkstub_Interval
     (
         Interval_Id,

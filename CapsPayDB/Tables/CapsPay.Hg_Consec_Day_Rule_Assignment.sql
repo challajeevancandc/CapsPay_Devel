@@ -70,6 +70,7 @@ ON CapsPay.Hg_Consec_Day_Rule_Assignment
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Hg_Consec_Day_Rule_Assignment
     (
         Hg_Consec_Day_Rule_Assignment_Id,

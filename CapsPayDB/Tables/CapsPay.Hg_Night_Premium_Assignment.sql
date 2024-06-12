@@ -64,6 +64,7 @@ ON CapsPay.Hg_Night_Premium_Assignment
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Hg_Night_Premium_Assignment
     (
         Night_Premium_Assignment_Id,

@@ -26,6 +26,7 @@ ON CapsPay.Sys_Security_Question
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Sys_Security_Question (Security_Question_Id,
                                                                      Security_Question_Text)
     SELECT      dd.Security_Question_Id,

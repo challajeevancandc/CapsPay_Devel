@@ -33,6 +33,7 @@ ON CapsPay.Su_Holiday_Def
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Su_Holiday_Def (Holiday_Def_Id,
                                                               Holiday_Code,
                                                               Holiday_Name,

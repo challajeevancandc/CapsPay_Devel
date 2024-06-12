@@ -30,6 +30,7 @@ ON CapsPay.Cf_Wc_Code
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Cf_Wc_Code
     (
         Wc_Code_Id,

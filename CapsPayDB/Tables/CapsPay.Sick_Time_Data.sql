@@ -39,6 +39,7 @@ ON CapsPay.Sick_Time_Data
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Sick_Time_Data (Sick_Time_Data_Id,
                                                               Client_Id,
                                                               Eor_Employee_Id,

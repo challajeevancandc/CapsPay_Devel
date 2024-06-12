@@ -66,6 +66,7 @@ ON CapsPay.Cc_Cost_Group_Overhead
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Cc_Cost_Group_Overhead
     (
         Cost_Overhead_Id,

@@ -78,6 +78,7 @@ ON CapsPay.Cl_Client_Billing_Contact
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Cl_Client_Billing_Contact
     (
         Client_Billing_Contact_Id,

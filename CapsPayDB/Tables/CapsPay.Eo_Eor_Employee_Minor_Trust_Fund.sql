@@ -62,6 +62,7 @@ ON CapsPay.Eo_Eor_Employee_Minor_Trust_Fund
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Eo_Eor_Employee_Minor_Trust_Fund
     (
         Eor_Employee_Minor_Trust_Fund_Id,

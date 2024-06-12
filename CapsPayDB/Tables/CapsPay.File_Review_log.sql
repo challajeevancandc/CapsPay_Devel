@@ -26,6 +26,7 @@ ON CapsPay.File_Review_Log
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.File_Review_Log
     (
         File_Review_Log_Id,

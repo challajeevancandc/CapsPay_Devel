@@ -47,6 +47,7 @@ ON CapsPay.Symmetry_Minimum_Wage_Industry_Type
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Symmetry_Minimum_Wage_Industry_Type (Minimum_Wage_Industry_Type_Id,
                                                                                    mwUid,
                                                                                    State,

@@ -90,6 +90,7 @@ ON CapsPay.Cl_Client_History
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Cl_Client_History
     (
         Client_History_Id,

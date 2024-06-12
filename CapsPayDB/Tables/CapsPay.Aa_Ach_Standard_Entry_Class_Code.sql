@@ -16,6 +16,7 @@ ON CapsPay.Aa_Ach_Standard_Entry_Class_Code
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Aa_Ach_Standard_Entry_Class_Code
     (
         Ach_Standard_Entry_Class_Code_Id,

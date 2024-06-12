@@ -38,6 +38,7 @@ ON CapsPay.Tc_Tax_Override
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Tc_Tax_Override (Tc_Tax_Override_Id,
                                                                Timecard_Header_Id,
                                                                Tax_Type_Id,

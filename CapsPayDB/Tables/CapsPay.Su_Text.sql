@@ -29,6 +29,7 @@ ON CapsPay.Su_Text
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Su_Text (Text_Id,
                                                        Parent_Table,
                                                        Parent_Key,

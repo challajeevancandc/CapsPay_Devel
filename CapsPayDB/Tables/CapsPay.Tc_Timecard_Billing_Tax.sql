@@ -58,6 +58,7 @@ ON CapsPay.Tc_Timecard_Billing_Tax
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Tc_Timecard_Billing_Tax (Timecard_Billing_Tax_Id,
                                                                        Timecard_Header_Id,
                                                                        Tax_Type_Id,

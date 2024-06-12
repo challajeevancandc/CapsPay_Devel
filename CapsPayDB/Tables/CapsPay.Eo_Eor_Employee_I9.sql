@@ -38,6 +38,7 @@ ON CapsPay.Eo_Eor_Employee_I9
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Eo_Eor_Employee_I9
     (
         Eor_Employee_I9_Id,

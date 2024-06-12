@@ -60,6 +60,7 @@ ON CapsPay.Tc_Other_Pay
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Tc_Other_Pay (Timecard_Other_Pay_Id,
                                                             Other_Pay_Definition_Id,
                                                             Timecard_Header_Id,

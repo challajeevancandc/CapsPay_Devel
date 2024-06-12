@@ -44,6 +44,7 @@ ON CapsPay.Eo_Eor_Employee_Garnishment_Credit
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Eo_Eor_Employee_Garnishment_Credit
     (
         Eor_Employee_Garnishment_Credit_Id,

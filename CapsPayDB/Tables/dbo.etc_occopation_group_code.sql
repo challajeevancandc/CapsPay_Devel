@@ -19,6 +19,7 @@ ON dbo.etc_occopation_group_code
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.etc_occopation_group_code
     (
         Id,

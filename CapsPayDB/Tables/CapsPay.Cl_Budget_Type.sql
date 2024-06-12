@@ -31,6 +31,7 @@ ON CapsPay.Cl_Budget_Type
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Cl_Budget_Type
     (
         Budget_Type_Id,

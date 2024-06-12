@@ -41,6 +41,7 @@ ON CapsPay.As_Expense_Scale_Rate
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.As_Expense_Scale_Rate
     (
         Expense_Scale_Rate_Id,

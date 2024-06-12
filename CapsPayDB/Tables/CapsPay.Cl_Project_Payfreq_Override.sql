@@ -35,6 +35,7 @@ ON CapsPay.Cl_Project_Payfreq_Override
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Cl_Project_Payfreq_Override
     (
         Project_Payfreq_Override_Id,

@@ -56,6 +56,7 @@ ON CapsPay.Cl_Project_Location
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Cl_Project_Location
     (
         Project_Location_Id,

@@ -39,6 +39,7 @@ ON CapsPay.Tc_Timecard_Gross_Alloc
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Tc_Timecard_Gross_Alloc (Timecard_Gross_Alloc_Id,
                                                                        Timecard_Gross_Id,
                                                                        Tk1_Val,

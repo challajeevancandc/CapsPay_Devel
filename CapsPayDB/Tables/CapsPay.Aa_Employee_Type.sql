@@ -43,6 +43,7 @@ ON CapsPay.Aa_Employee_Type
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Aa_Employee_Type
     (
         Employee_Type_Id,

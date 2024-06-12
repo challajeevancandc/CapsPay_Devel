@@ -130,6 +130,7 @@ ON CapsPay.Aa_Bank
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Aa_Bank
     (
         Bank_Id,

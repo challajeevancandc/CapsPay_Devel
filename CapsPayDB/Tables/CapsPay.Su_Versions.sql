@@ -20,6 +20,7 @@ ON CapsPay.Su_Versions
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Su_Versions (Version_Id,
                                                            Main_War,
                                                            Admin_War,

@@ -42,6 +42,7 @@ ON CapsPay.Ax_Agent
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Ax_Agent
     (
         Agent_Id,

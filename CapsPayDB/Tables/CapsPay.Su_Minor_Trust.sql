@@ -31,6 +31,7 @@ ON CapsPay.Su_Minor_Trust
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Su_Minor_Trust (Minor_Trust_Id,
                                                               State,
                                                               Percentage,

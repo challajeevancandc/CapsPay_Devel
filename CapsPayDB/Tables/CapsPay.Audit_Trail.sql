@@ -25,6 +25,7 @@ ON CapsPay.Audit_Trail
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Audit_Trail
     (
         Audit_ID,

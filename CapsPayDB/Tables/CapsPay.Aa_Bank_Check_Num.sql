@@ -21,6 +21,7 @@ ON CapsPay.Aa_Bank_Check_Num
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Aa_Bank_Check_Num
     (
         Bank_Check_Num_Id,

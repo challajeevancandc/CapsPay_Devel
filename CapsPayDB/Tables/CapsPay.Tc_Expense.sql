@@ -64,6 +64,7 @@ ON CapsPay.Tc_Expense
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Tc_Expense (Timecard_Expense_Id,
                                                           Expense_Definition_Id,
                                                           Timecard_Header_Id,

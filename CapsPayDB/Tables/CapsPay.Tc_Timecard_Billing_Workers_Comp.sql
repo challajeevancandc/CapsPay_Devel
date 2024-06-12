@@ -49,6 +49,7 @@ ON CapsPay.Tc_Timecard_Billing_Workers_Comp
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Tc_Timecard_Billing_Workers_Comp (Timecard_Billing_Workers_Comp_Id,
                                                                                 Timecard_Header_Id,
                                                                                 Wc_Code_Id,

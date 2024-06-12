@@ -54,6 +54,7 @@ ON CapsPay.Sick_Time_Accrual_Rule
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Sick_Time_Accrual_Rule (Rule_Id,
                                                                       Rule_Name,
                                                                       State,

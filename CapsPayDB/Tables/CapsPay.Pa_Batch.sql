@@ -114,6 +114,7 @@ ON [CapsPay].[Pa_Batch]
 AFTER UPDATE
 AS
   BEGIN
+  SET NOCOUNT ON
       INSERT INTO CapsPay.Work_List_History
                   (batch_Id,
                    Is_Master_Filed,

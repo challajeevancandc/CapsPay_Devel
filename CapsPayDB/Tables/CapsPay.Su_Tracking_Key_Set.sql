@@ -60,6 +60,7 @@ ON CapsPay.Su_Tracking_Key_Set
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Su_Tracking_Key_Set (Tracking_Key_Set_Id,
                                                                    Set_Name,
                                                                    Tk1_Name,

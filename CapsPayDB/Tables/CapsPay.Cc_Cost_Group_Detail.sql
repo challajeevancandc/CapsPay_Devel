@@ -48,6 +48,7 @@ ON CapsPay.Cc_Cost_Group_Detail
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Cc_Cost_Group_Detail
     (
         Cost_Group_Detail_Id,

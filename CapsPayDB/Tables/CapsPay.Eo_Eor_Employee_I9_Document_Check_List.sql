@@ -21,6 +21,7 @@ ON CapsPay.Eo_Eor_Employee_I9_Document_Check_List
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Eo_Eor_Employee_I9_Document_Check_List
     (
         Eor_Employee_I9_Document_Check_List_Id,

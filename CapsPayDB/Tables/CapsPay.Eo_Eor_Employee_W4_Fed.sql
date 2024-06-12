@@ -54,6 +54,7 @@ ON CapsPay.Eo_Eor_Employee_W4_Fed
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Eo_Eor_Employee_W4_Fed
     (
         Eor_Employee_W4_Fed_Id,

@@ -37,6 +37,7 @@ ON CapsPay.As_Expense_Definition
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.As_Expense_Definition
     (
         Expense_Definition_Id,

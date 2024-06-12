@@ -35,6 +35,7 @@ ON CapsPay.Sys_Security_Role_Securable
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Sys_Security_Role_Securable (Sys_Security_Role_Securable_Id,
                                                                            Security_Role_Id,
                                                                            Security_Securable_Id,

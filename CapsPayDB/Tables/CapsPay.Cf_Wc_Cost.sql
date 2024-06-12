@@ -45,6 +45,7 @@ ON CapsPay.Cf_Wc_Cost
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Cf_Wc_Cost
     (
         Wc_Cost_Id,

@@ -74,6 +74,7 @@ ON CapsPay.Eo_Eor_Employee_Address
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Eo_Eor_Employee_Address
     (
         Eor_Employee_Address_Id,

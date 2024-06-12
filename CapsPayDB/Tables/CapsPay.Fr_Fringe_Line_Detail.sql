@@ -63,6 +63,7 @@ ON CapsPay.Fr_Fringe_Line_Detail
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Fr_Fringe_Line_Detail
     (
         Fr_Fringe_Line_Detail_Id,

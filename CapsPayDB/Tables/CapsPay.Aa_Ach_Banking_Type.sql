@@ -18,6 +18,7 @@ ON CapsPay.Aa_Ach_Banking_Type
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Aa_Ach_Banking_Type
     (
         Ach_Bank_Type_Id,

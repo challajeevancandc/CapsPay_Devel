@@ -52,6 +52,7 @@ ON CapsPay.Em_Project_Employee_History
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Em_Project_Employee_History
     (
         Project_Employee_History_Id,

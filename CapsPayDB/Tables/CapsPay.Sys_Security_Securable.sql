@@ -31,6 +31,7 @@ ON CapsPay.Sys_Security_Securable
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Sys_Security_Securable (Security_Securable_Id,
                                                                       Securable_Name,
                                                                       Description,

@@ -21,6 +21,7 @@ ON CapsPay.Aa_Eor_Invoice_Num
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Aa_Eor_Invoice_Num
     (
         Eor_Invoice_Num_Id,

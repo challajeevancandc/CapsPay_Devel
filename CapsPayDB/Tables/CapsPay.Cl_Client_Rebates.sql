@@ -4,7 +4,7 @@ CREATE TABLE [CapsPay].[Cl_Client_Rebates]
 [client_id] [int] NULL,
 [rate] [decimal] (4, 2) NULL,
 [effective_date] [date] NULL,
-[updated_on] [datetime] NULL CONSTRAINT [DF__Cl_Client__updat__3913300B] DEFAULT (getdate()),
+[updated_on] [datetime] NULL CONSTRAINT [DF__Cl_Client__updat__3913300B] DEFAULT (GETDATE()),
 [updated_by] [int] NULL,
 [update_count] [int] NOT NULL CONSTRAINT [DF__Cl_Client__updat__3A075444] DEFAULT ((0)),
 [is_deleted] [bit] NOT NULL CONSTRAINT [DF__Cl_Client__is_de__3AFB787D] DEFAULT ((0)),
@@ -38,6 +38,7 @@ ON CapsPay.Cl_Client_Rebates
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Cl_Client_Rebates
     (
         client_rebates_id,

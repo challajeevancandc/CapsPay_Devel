@@ -75,6 +75,7 @@ ON CapsPay.Fr_Fringe_Mapping
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Fr_Fringe_Mapping
     (
         Fr_Fringe_Mapping_Id,

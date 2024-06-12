@@ -38,6 +38,7 @@ ON CapsPay.Schedule_Interval_Mapping
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Schedule_Interval_Mapping (Schedule_Interval_Mapping_Id,
                                                                          Schedule_Job_Id,
                                                                          ScheduleDay_Id,

@@ -46,6 +46,7 @@ ON CapsPay.Eo_Eor_Employee_Emergency_Contact
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON 
     INSERT INTO Caps_Pay_Payroll_History.HIST.Eo_Eor_Employee_Emergency_Contact
     (
         Eor_Employee_Emergency_Contact_Id,

@@ -41,6 +41,7 @@ ON CapsPay.Su_Work_Status
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Su_Work_Status (Work_Status_Id,
                                                               Union_Local_Id,
                                                               Work_Status,

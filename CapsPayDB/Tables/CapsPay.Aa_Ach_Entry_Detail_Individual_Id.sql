@@ -16,6 +16,7 @@ ON CapsPay.Aa_Ach_Entry_Detail_Individual_Id
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Aa_Ach_Entry_Detail_Individual_Id
     (
         Ach_Entry_Detail_Individual_Id,

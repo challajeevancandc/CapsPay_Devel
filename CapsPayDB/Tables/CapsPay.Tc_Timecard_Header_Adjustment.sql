@@ -61,6 +61,7 @@ ON CapsPay.Tc_Timecard_Header_Adjustment
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Tc_Timecard_Header_Adjustment (Timecard_Header_Adjustment_Id,
                                                                              Timecard_Header_Id,
                                                                              Is_Negative_Adjustment,

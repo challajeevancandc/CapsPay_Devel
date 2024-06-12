@@ -51,6 +51,7 @@ ON CapsPay.Fr_Fringe_Type
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Fr_Fringe_Type
     (
         Fr_Fringe_Type_Id,

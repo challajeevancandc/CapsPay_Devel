@@ -33,6 +33,7 @@ ON CapsPay.Ax_Product_Line
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Ax_Product_Line
     (
         Product_Line_Id,

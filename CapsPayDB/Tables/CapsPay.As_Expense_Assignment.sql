@@ -67,6 +67,7 @@ ON CapsPay.As_Expense_Assignment
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.As_Expense_Assignment
     (
         Expense_Assignment_Id,

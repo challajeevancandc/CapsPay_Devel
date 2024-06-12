@@ -39,6 +39,7 @@ ON CapsPay.Cf_Fee_Wcomp
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Cf_Fee_Wcomp
     (
         Fee_Wcomp_Id,

@@ -34,6 +34,7 @@ ON CapsPay.Aa_Tca_Hierarchy
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Aa_Tca_Hierarchy
     (
         tca_hierarchy_id,

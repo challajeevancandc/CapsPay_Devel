@@ -47,6 +47,7 @@ ON CapsPay.Ax_Union_Holiday
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Ax_Union_Holiday
     (
         Union_Holiday_Id,

@@ -21,6 +21,7 @@ ON CapsPay.Sys_Security_User_History
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Sys_Security_User_History (Security_User_History_Id,
                                                                          Security_User_Id,
                                                                          Salt,

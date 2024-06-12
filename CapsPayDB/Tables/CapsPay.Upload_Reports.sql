@@ -47,6 +47,7 @@ ON CapsPay.Upload_Reports
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Upload_Reports (Upload_Reports_Id,
                                                               Report_Id,
                                                               Is_Upload_To_FMS,

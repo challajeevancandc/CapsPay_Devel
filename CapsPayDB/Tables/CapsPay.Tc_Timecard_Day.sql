@@ -153,6 +153,7 @@ ON CapsPay.Tc_Timecard_Day
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Tc_Timecard_Day (Timecard_Day_Id,
                                                                Timecard_Header_Id,
                                                                G_Grid_Index,

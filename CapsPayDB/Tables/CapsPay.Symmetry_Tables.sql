@@ -21,6 +21,7 @@ ON CapsPay.Symmetry_Tables
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Symmetry_Tables (Symmetry_Tables_Id,
                                                                Table_Name,
                                                                Release_Num,

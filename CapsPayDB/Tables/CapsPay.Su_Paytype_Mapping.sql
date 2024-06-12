@@ -55,6 +55,7 @@ ON CapsPay.Su_Paytype_Mapping
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Su_Paytype_Mapping (Gross_Mapping_Id,
                                                                   Contract_Id,
                                                                   Union_Contract_Id,

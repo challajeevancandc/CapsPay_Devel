@@ -33,6 +33,7 @@ ON CapsPay.As_Day_Type_Code
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.As_Day_Type_Code
     (
         Day_Type_Code_Id,

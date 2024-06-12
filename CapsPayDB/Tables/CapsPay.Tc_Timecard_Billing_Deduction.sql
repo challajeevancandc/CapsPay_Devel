@@ -66,6 +66,7 @@ ON CapsPay.Tc_Timecard_Billing_Deduction
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Tc_Timecard_Billing_Deduction (Timecard_Billing_Deduction_Id,
                                                                              Timecard_Header_Id,
                                                                              Deduction_Type_Id,

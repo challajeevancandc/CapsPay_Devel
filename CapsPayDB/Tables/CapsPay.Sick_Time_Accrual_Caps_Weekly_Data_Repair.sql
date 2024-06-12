@@ -38,6 +38,7 @@ ON CapsPay.Sick_Time_Accrual_Caps_Weekly_Data_Repair
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Sick_Time_Accrual_Caps_Weekly_Data_Repair (Accrual_Data_Id,
                                                                                          Client_Id,
                                                                                          Eor_Employee_Id,

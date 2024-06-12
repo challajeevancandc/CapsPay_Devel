@@ -37,6 +37,7 @@ ON CapsPay.Cf_Wc_Group
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Cf_Wc_Group
     (
         Wc_Group_Id,

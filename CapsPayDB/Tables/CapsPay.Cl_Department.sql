@@ -33,6 +33,7 @@ ON CapsPay.Cl_Department
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Cl_Department
     (
         Department_Id,

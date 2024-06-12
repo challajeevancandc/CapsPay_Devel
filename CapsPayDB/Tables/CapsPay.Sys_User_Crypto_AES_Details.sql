@@ -19,6 +19,7 @@ ON CapsPay.Sys_User_Crypto_AES_Details
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Sys_User_Crypto_AES_Details (Sys_User_Crypto_AES_Details_Id,
                                                                            Key_Value,
                                                                            Key_Salt,

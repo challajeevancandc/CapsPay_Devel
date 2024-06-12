@@ -32,6 +32,7 @@ ON CapsPay.Cf_Wc_Department_Type
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Cf_Wc_Department_Type
     (
         Wc_Department_Type_Id,

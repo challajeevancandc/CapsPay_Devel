@@ -35,6 +35,7 @@ ON CapsPay.Cl_Client_Not_Allowed_Title
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Cl_Client_Not_Allowed_Title
     (
         Client_Not_Allowed_Title_Id,

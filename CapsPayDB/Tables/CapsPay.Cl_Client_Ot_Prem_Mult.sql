@@ -35,6 +35,7 @@ ON CapsPay.Cl_Client_Ot_Prem_Mult
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Cl_Client_Ot_Prem_Mult
     (
         Client_Ot_Prem_Mult_Id,

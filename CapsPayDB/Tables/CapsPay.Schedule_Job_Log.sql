@@ -30,6 +30,7 @@ ON CapsPay.Schedule_Job_Log
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Schedule_Job_Log (Schedule_Job_Log_Id,
                                                                 Job_Type,
                                                                 Params,

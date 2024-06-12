@@ -57,6 +57,7 @@ ON CapsPay.Cc_Cost_Code
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Cc_Cost_Code
     (
         Cost_Code_Id,

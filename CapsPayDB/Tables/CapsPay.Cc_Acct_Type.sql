@@ -30,6 +30,7 @@ ON CapsPay.Cc_Acct_Type
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Cc_Acct_Type
     (
         Acct_Type_Id,

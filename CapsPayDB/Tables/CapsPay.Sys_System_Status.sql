@@ -32,6 +32,7 @@ ON CapsPay.Sys_System_Status
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Sys_System_Status (System_Status_Id,
                                                                  Is_System_Down,
                                                                  System_Message,

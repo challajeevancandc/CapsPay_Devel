@@ -36,6 +36,7 @@ ON CapsPay.As_Other_Pay_Definition
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.As_Other_Pay_Definition
     (
         Other_Pay_Definition_Id,

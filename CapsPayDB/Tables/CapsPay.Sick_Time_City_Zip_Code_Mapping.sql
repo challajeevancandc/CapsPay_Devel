@@ -39,6 +39,7 @@ ON CapsPay.Sick_Time_City_Zip_Code_Mapping
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Sick_Time_City_Zip_Code_Mapping (Sick_Time_City_Zip_Code_Mapping_Id,
                                                                                State,
                                                                                City,

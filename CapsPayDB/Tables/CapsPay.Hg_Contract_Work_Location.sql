@@ -42,6 +42,7 @@ ON CapsPay.Hg_Contract_Work_Location
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Hg_Contract_Work_Location
     (
         Contract_Work_Location_Id,

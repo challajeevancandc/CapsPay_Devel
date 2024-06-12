@@ -38,6 +38,7 @@ ON CapsPay.Su_Tax_Rate
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Su_Tax_Rate (Tax_Rate_Id,
                                                            Location_Id,
                                                            Print_Order,

@@ -59,6 +59,7 @@ ON CapsPay.Sys_Security_User
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Sys_Security_User (Security_User_Id,
                                                                  Office_Id,
                                                                  Client_Id,

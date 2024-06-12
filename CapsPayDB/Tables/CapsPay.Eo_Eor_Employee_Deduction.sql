@@ -97,6 +97,7 @@ ON CapsPay.Eo_Eor_Employee_Deduction
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Eo_Eor_Employee_Deduction
     (
         Eor_Employee_Deduction_Id,

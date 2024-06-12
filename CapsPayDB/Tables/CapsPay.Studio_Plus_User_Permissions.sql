@@ -26,6 +26,7 @@ ON CapsPay.Studio_Plus_User_Permissions
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Studio_Plus_User_Permissions (Studio_Plus_User_Permission_Id,
                                                                             Client_Id,
                                                                             Project_Id,

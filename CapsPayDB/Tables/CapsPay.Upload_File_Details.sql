@@ -27,6 +27,7 @@ ON CapsPay.Upload_File_Details
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Upload_File_Details (Upload_File_Id,
                                                                    Invoice_Group_Id,
                                                                    Upload_File_Name,

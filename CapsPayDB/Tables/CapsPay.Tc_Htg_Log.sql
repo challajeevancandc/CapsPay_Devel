@@ -26,6 +26,7 @@ ON CapsPay.Tc_Htg_Log
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Tc_Htg_Log (Tc_Htg_Log_Id,
                                                           Batch_Id,
                                                           Timecard_Header_Id,

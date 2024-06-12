@@ -36,6 +36,7 @@ ON CapsPay.Sys_Printer
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Sys_Printer (Printer_Id,
                                                            Printer_Name,
                                                            Office_Id,

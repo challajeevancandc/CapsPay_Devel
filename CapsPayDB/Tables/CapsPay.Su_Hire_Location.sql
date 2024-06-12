@@ -31,6 +31,7 @@ ON CapsPay.Su_Hire_Location
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Su_Hire_Location (Hire_Location_Id,
                                                                 Hire_Location_Code,
                                                                 Hire_Location_Name,

@@ -40,6 +40,7 @@ ON CapsPay.Eo_Eor_Employee_Head_Tax_Opt_Out
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Eo_Eor_Employee_Head_Tax_Opt_Out
     (
         Eor_Employee_Head_Tax_Opt_Out_Id,

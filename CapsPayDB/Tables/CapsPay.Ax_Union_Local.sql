@@ -46,6 +46,7 @@ ON CapsPay.Ax_Union_Local
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Ax_Union_Local
     (
         Union_Local_Id,

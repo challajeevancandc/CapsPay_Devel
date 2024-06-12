@@ -33,6 +33,7 @@ ON CapsPay.Ax_Work_Comp_Def
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Ax_Work_Comp_Def
     (
         Ax_Work_Comp_Def_Id,

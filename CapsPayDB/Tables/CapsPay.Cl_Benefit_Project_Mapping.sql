@@ -31,6 +31,7 @@ ON CapsPay.Cl_Benefit_Project_Mapping
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Cl_Benefit_Project_Mapping
     (
         Benefit_Project_Id,

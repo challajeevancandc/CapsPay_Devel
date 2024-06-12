@@ -42,6 +42,7 @@ ON CapsPay.Tc_Timecard_Punch
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Tc_Timecard_Punch (Timecard_Punch_Id,
                                                                  Client_Id,
                                                                  Project_Employee_Id,

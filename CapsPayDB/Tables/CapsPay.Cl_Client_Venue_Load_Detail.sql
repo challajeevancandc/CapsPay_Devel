@@ -34,6 +34,7 @@ ON CapsPay.Cl_Client_Venue_Load_Detail
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Cl_Client_Venue_Load_Detail
     (
         Client_Venue_Load_Date_Id,

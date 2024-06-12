@@ -39,6 +39,7 @@ ON CapsPay.Cl_Client_Sick_Time_Pool
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Cl_Client_Sick_Time_Pool
     (
         Client_Sick_Time_Pool_Id,

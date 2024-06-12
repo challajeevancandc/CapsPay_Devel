@@ -50,6 +50,7 @@ ON CapsPay.Sick_Time_Accrual_Processed_History_Data
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Sick_Time_Accrual_Processed_History_Data (Processeed_History_Id,
                                                                                         Client_Id,
                                                                                         Eor_Employee_Id,

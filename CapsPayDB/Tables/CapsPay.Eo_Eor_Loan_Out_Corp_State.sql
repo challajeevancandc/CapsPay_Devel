@@ -39,6 +39,7 @@ ON CapsPay.Eo_Eor_Loan_Out_Corp_State
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Eo_Eor_Loan_Out_Corp_State
     (
         Eor_Loan_Out_Corp_State_Id,

@@ -39,6 +39,7 @@ ON CapsPay.Hg_Consec_Day_Pay_Band_Detail
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Hg_Consec_Day_Pay_Band_Detail
     (
         Consec_Day_Pay_Band_Detail_Id,

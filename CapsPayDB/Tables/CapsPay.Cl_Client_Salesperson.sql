@@ -45,6 +45,7 @@ ON CapsPay.Cl_Client_Salesperson
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Cl_Client_Salesperson
     (
         Client_Sales_Person_Id,

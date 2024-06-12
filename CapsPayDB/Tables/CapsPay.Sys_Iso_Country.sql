@@ -29,6 +29,7 @@ ON CapsPay.Sys_Iso_Country
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Sys_Iso_Country (Iso_Country_Id,
                                                                Display_Order,
                                                                Iso,

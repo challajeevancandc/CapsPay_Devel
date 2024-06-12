@@ -62,6 +62,7 @@ ON CapsPay.Cf_Wc_State
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Cf_Wc_State
     (
         Wc_State_Id,

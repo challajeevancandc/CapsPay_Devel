@@ -36,6 +36,7 @@ ON CapsPay.Tc_Timecard_Header_Tk
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Tc_Timecard_Header_Tk (Timecard_Header_Tk_Id,
                                                                      Timecard_Header_Id,
                                                                      Tk1_Val,

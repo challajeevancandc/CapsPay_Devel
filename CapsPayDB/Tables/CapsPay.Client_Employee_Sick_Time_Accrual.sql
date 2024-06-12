@@ -37,6 +37,7 @@ ON CapsPay.Client_Employee_Sick_Time_Accrual
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Client_Employee_Sick_Time_Accrual
     (
         Client_Employee_Sick_Time_Accrual_Id,

@@ -95,6 +95,7 @@ ON CapsPay.Tc_Timecard_Header
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Tc_Timecard_Header (Timecard_Header_Id,
                                                                   Location_Id,
                                                                   Project_Location_Id,

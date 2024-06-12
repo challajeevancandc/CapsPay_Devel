@@ -38,6 +38,7 @@ ON CapsPay.Cc_Benefit_Group
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Cc_Benefit_Group
     (
         Benefit_Group_Id,

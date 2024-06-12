@@ -56,6 +56,7 @@ ON CapsPay.Hg_Meal_Penalty_Meal
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Hg_Meal_Penalty_Meal
     (
         Meal_Penalty_Meal_Id,

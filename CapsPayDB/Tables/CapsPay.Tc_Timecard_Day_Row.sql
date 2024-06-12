@@ -16,6 +16,7 @@ ON CapsPay.Tc_Timecard_Day_Row
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Tc_Timecard_Day_Row (Timecard_Day_Row_Id,
                                                                    Grid_Row)
     SELECT      dd.Timecard_Day_Row_Id,

@@ -33,6 +33,7 @@ ON CapsPay.Su_Lookup
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Su_Lookup (Lookup_Id,
                                                          Lookup_Name,
                                                          Value,

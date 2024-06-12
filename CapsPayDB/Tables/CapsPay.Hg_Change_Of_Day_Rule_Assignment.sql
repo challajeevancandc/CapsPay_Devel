@@ -61,6 +61,7 @@ ON CapsPay.Hg_Change_Of_Day_Rule_Assignment
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Hg_Change_Of_Day_Rule_Assignment
     (
         Hg_Change_Of_Day_Rule_Assignment_Id,

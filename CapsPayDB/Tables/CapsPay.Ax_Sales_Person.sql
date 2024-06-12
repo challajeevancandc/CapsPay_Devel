@@ -32,6 +32,7 @@ ON CapsPay.Ax_Sales_Person
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Ax_Sales_Person
     (
         Sales_Person_Id,

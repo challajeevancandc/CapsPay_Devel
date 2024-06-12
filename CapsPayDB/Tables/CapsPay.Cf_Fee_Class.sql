@@ -36,6 +36,7 @@ ON CapsPay.Cf_Fee_Class
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Cf_Fee_Class
     (
         Fee_Class_Id,

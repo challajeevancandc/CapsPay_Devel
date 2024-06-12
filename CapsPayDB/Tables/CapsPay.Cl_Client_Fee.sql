@@ -75,6 +75,7 @@ ON CapsPay.Cl_Client_Fee
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Cl_Client_Fee
     (
         Client_Fee_Id,

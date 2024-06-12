@@ -16,6 +16,7 @@ ON CapsPay.API_Error_Log
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.API_Error_Log
     (
         API_Error_Log_Id,

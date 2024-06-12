@@ -37,6 +37,7 @@ ON CapsPay.Su_Work_Zone
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON 
     INSERT INTO Caps_Pay_Payroll_History.HIST.Su_Work_Zone (Work_Zone_Id,
                                                             Union_Local_Id,
                                                             Work_Zone,

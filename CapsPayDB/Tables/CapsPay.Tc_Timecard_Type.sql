@@ -33,6 +33,7 @@ ON CapsPay.Tc_Timecard_Type
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Tc_Timecard_Type (Timecard_Type_Id,
                                                                 Timecard_Type,
                                                                 Is_Deleted,

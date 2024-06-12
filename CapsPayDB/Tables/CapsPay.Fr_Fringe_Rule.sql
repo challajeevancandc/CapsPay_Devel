@@ -30,6 +30,7 @@ ON CapsPay.Fr_Fringe_Rule
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Fr_Fringe_Rule
     (
         Fr_Fringe_Rule_Id,

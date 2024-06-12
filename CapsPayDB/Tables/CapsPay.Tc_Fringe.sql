@@ -43,6 +43,7 @@ ON CapsPay.Tc_Fringe
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Tc_Fringe (Tc_Fringe_Id,
                                                          Fr_Fringe_Line_Id,
                                                          Timecard_Header_Id,

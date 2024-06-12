@@ -37,6 +37,7 @@ ON CapsPay.Cl_Project_Contract
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Cl_Project_Contract
     (
         Project_Contract_Id,

@@ -37,6 +37,7 @@ ON CapsPay.Sys_Security_Department
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Sys_Security_Department (Security_Department_Id,
                                                                        Security_User_Id,
                                                                        Department_Name,
