@@ -92,7 +92,7 @@
 	     AS (SELECT 1 AS inuse
 	         WHERE  EXISTS (SELECT 1
 	                        FROM   proj_locations projloc
-	                        JOIN   CapsPay.vw_tc_timecard_gross tcg ON tcg.project_location_id = projloc.project_location_id
+	                        JOIN   CapsPay.tc_timecard_gross tcg ON tcg.project_location_id = projloc.project_location_id
 	                                                                AND tcg.is_deleted = 0
 	                        JOIN   CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
 	                                                                 AND tch.is_deleted = 0
