@@ -195,7 +195,7 @@ AS
               OR ISNULL(dd.Client_Approved_Updated_On, '') != ISNULL(id.Client_Approved_Updated_On, '')
               OR ISNULL(dd.Audit_Sent_Time, '') != ISNULL(id.Audit_Sent_Time, '')
           );
-		   INSERT INTO HIST.Pa_Batch
+		   INSERT INTO CAps_Pay_Payroll_History.HIST.Pa_Batch
     (
         Batch_Id,
         Project_Id,
