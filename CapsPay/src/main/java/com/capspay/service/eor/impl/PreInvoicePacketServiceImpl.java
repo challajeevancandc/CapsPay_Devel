@@ -416,7 +416,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 				//building weekending date, in desired format mm-dd-yyyy
 				weekEnding = month +"-"+ day +"-"+  cal.get(cal.YEAR);
 				map.put(obj.get("Weekending").toString(), weekEnding);
-				studioPlusMap.put("WeekEnding", month+day);
+				studioPlusMap.put("WeekEnding", weekEnding);
 			}
 		}
 		fileDataVO.setInvoiceAuditMetadataMap(map);
