@@ -15,19 +15,26 @@
 		                fl.is_pay_to_employee AS isPayToEmployee,
 		                fl.is_bill_to_client AS isBillToClient,
 		                concat(format(tcd.g_date, 'MM/dd'), ' ', fr.fringe_code) AS fringeDescription,
-		                concat(ft.fringe_type, CASE
-		                                         WHEN ft.fringe_sub_type > '' THEN
-		                                           concat(' - ', ft.fringe_sub_type)
-		                                         ELSE
-		                                           ''
-		                                       END, CASE
-		                                              WHEN fl.is_pay_to_employee = 1 THEN
-		                                                ' (Employee)'
-		                                              WHEN fl.is_bill_to_client = 1 THEN
-		                                                ' (Employer)'
-		                                              ELSE
-		                                                ' (Accrue)'
-		                                            END, tcf.multiplier_code, ' @ ', tcf.fringe_quantity, ' X ', tcf.fringe_rate) AS fringeDescription2,
+						CONCAT(ft.fringe_type, CASE
+												   WHEN ft.fringe_sub_type > '' THEN
+													   CONCAT(' - ', ft.fringe_sub_type)
+												   ELSE
+													   ''
+							END,
+							   CASE
+								   WHEN fl.is_pay_to_employee = 1 THEN
+									   ' (Employee)'
+								   WHEN fl.is_bill_to_client = 1 THEN
+									   ' (Employer)'
+								   ELSE
+									   ' (Accrue)'
+								   END,
+							   CASE
+								   WHEN tcf.Er_Match_Max_Percent >0 THEN
+									   CONCAT(tcf.multiplier_code, ' @ ', tcf.fringe_quantity, ' X ', tcf.fringe_rate,' X ', tcf.Er_Match_Max_Percent)
+								   ELSE
+									   CONCAT(tcf.multiplier_code, ' @ ', tcf.fringe_quantity, ' X ', tcf.fringe_rate)
+								   END) AS fringeDescription2,
 		                tcf.fringe_rate AS fringeRate,
 		                tcf.calc_by AS calculatedBy,
 		                tcf.fringe_quantity AS fringeQuantity,
@@ -71,11 +78,13 @@
      
     SELECT  fr.fringe_code AS fringeDescription,
     	 <![CDATA[
-            CONCAT(ft.fringe_type,
-                   IIF(ft.fringe_sub_type > '', CONCAT(' - ',
-                                                       MAX(ft.fringe_sub_type)), ''),
-                   IIF(fl.is_pay_to_employee = 1, ' (Employee)', IIF(fl.is_bill_to_client = 1, ' (Employer)', ' (Accrue)')),
-                   tcf.multiplier_code, ' @ ', SUM(tcf.fringe_quantity), ' X ', tcf.fringe_rate) AS fringeDescription2,
+			CONCAT(ft.fringe_type,
+				   IIF(ft.fringe_sub_type > '', CONCAT(' - ',
+													   MAX(ft.fringe_sub_type)), ''),
+				   IIF(fl.is_pay_to_employee = 1, ' (Employee)', IIF(fl.is_bill_to_client = 1, ' (Employer)', ' (Accrue)')),
+				   IIF(tcf.Er_Match_Max_Percent>0,
+					   CONCAT(tcf.multiplier_code, ' @ ', SUM(tcf.fringe_quantity), ' X ', tcf.fringe_rate, ' X ', tcf.Er_Match_Max_Percent),
+					   CONCAT(tcf.multiplier_code, ' @ ', SUM(tcf.fringe_quantity), ' X ', tcf.fringe_rate))) AS fringeDescription2,
          ]]> 
             SUM(tcf.fringe_amount) AS fringeAmount
     FROM    CapsPay.Tc_Fringe tcf WITH ( NOLOCK )

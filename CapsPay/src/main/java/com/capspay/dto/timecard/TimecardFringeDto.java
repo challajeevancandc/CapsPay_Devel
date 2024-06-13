@@ -50,7 +50,8 @@ public class TimecardFringeDto implements Serializable {
 	private String tk1ValueFringe;
 	private Integer payoutPending;
 	private Date updateDatetime;
-	
+	private BigDecimal erMatchMaxPercentRate;
+
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
@@ -274,5 +275,13 @@ public class TimecardFringeDto implements Serializable {
 	}
 	public void setUpdateDatetime(Date updateDatetime) {
 		this.updateDatetime = updateDatetime;
+	}
+
+	public BigDecimal getErMatchMaxPercentRate() {
+		return erMatchMaxPercentRate;
+	}
+
+	public void setErMatchMaxPercentRate(BigDecimal erMatchMaxPercentRate) {
+		this.erMatchMaxPercentRate = erMatchMaxPercentRate;
 	}
 }
