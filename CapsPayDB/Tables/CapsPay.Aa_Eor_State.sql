@@ -26,8 +26,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Aa_Eor_State
-ON CapsPay.Aa_Eor_State
+CREATE TRIGGER [CapsPay].[utrig_Aa_Eor_State]
+ON [CapsPay].[Aa_Eor_State]
 AFTER UPDATE
 AS
 BEGIN

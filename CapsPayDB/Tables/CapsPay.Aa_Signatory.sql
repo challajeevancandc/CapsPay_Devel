@@ -42,8 +42,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Aa_Signatory
-ON CapsPay.Aa_Signatory
+CREATE TRIGGER [CapsPay].[utrig_Aa_Signatory]
+ON [CapsPay].[Aa_Signatory]
 AFTER UPDATE
 AS
 BEGIN
