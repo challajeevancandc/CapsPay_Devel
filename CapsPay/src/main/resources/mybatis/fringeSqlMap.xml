@@ -110,7 +110,8 @@
             fl.is_pay_to_employee,
             fl.is_bill_to_client,
             tcf.multiplier_code,
-            tcf.fringe_rate
+            tcf.fringe_rate,
+			tcf.Er_Match_Max_Percent
     ORDER BY description,
             tcf.fr_fringe_line_id;
   
