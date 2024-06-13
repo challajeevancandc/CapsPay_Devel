@@ -73,8 +73,10 @@ public class AutomateUploadFileSagaIntacctService {
                     String orgnlPrntChkPath = "";
                     if (invcDtls.getEorId() == 1 && "".equals(originalPathForCaps)) {
                         originalPathForCaps = eorDao.getExportDirectoryForEor(invcDtls.getEorId());
+                        originalPathForPAI = "";
                     } else if (invcDtls.getEorId() == 3 && "".equals(originalPathForPAI)) {
                         originalPathForPAI = eorDao.getExportDirectoryForEor(invcDtls.getEorId());
+                        originalPathForCaps = "";
                     }
                     if(!"".equals(originalPathForCaps)) {
                         orgnlPrntChkPath = originalPathForCaps;
