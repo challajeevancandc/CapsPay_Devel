@@ -605,6 +605,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	        tcf.setUpdateCount(0);
 	        tcf.setUpdateUser(fringeDetails.getUpdateUser());
 	        tcf.setUpdateDatetime(new Date());
+			tcf.setErMatchMaxPercentRate(fringeDetails.getErMatchMaxPercentRate());
 	        TimecardFringe fringe = new TimecardFringe();
 	    	//Insert/Update Fringe Data
 	        BeanUtils.copyProperties(tcf, fringe);
@@ -1086,7 +1087,8 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				{ "DAY",         "Flat Daily amount" },
 				{ "WEEK",        "Flat Weekly amount" } 
 		 */
-		
+		BigDecimal calculatedRate = BigDecimal.ZERO;
+		fringeDetails.setErMatchMaxPercentRate(calculatedRate);
 		if ((!fringeDetails.getMultiplierCode().equalsIgnoreCase("NONE")) 
 		  && (!fringeDetails.getMultiplierCode().equalsIgnoreCase("GGROSS"))
 		  && (!fringeDetails.getMultiplierCode().equalsIgnoreCase("1/5GGROSS"))
@@ -1625,17 +1627,18 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			}
 
 			//Er Match Max Check
-			BigDecimal matchMaxValue = BigDecimal.ZERO;
 			BigDecimal frAmount = BigDecimal.ZERO;
+
 			if(fringeDetails.getErMatchMaxPercent().compareTo(BigDecimal.ZERO) > 0 && calcRate.compareTo(BigDecimal.ZERO) > 0){
-				matchMaxValue =  quantity.multiply(calcRate).compareTo(quantity.multiply(fringeDetails.getErMatchMaxPercent())) == 1 ? (quantity.multiply(fringeDetails.getErMatchMaxPercent())).multiply(fringeDetails.getMultiplierAmount()) : (quantity.multiply(calcRate)).multiply(fringeDetails.getMultiplierAmount());
-				frAmount = matchMaxValue;
+				calculatedRate = calcRate.compareTo(fringeDetails.getErMatchMaxPercent()) == 1 ? fringeDetails.getErMatchMaxPercent() : calcRate;
+				frAmount =  (quantity.multiply(calculatedRate)).multiply(fringeDetails.getMultiplierAmount());
 			}else if(fringeDetails.getErMatchMaxPercent().compareTo(BigDecimal.ZERO) == 0 && calcRate.compareTo(BigDecimal.ZERO) == 0){
 				frAmount = quantity.multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP);
 			}
 			fringeDetails.setFringeQuantity(quantity);
 			fringeDetails.setFringeAmount(frAmount);
 			fringeDetails.setFringeRate(fringeDetails.getMultiplierAmount().setScale(6, RoundingMode.HALF_UP));
+			fringeDetails.setErMatchMaxPercentRate(calculatedRate);
 			fringeDetails.setCalculatedBy("%");
 			return;
 		}
