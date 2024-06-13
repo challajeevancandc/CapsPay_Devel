@@ -105,7 +105,39 @@ SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON;
 GO
-SET QUOTED_IDENTIFIER ON;
+CREATE TRIGGER [CapsPay].[utrig_cc_project]
+ON [CapsPay].[Cl_Project]
+After INSERT, UPDATE
+AS
+  BEGIN
+      SET NOCOUNT ON;
+      DECLARE @V_Cc_Project BIGINT
+
+      SELECT     @V_Cc_Project = MAX(isnull(cp.cc_project, 0)) + 1
+      FROM       CapsPay.Cl_Project cp WITH (NOLOCK)
+      INNER JOIN CapsPay.Cl_Client cl WITH (NOLOCK) ON cl.client_id = cp.client_id
+                                                       AND cp.is_deleted = 0
+                                                       AND cl.is_deleted = 0
+      WHERE      cl.cc_prodco = (SELECT     TOP(1) cl.cc_prodco
+                                 FROM       Capspay.Cl_Client cl WITH (NOLOCK)
+                                 INNER JOIN Inserted p ON cl.client_id = p.client_id
+                                                          AND p.is_deleted = 0
+                                 INNER JOIN Capspay.Cl_Project proj WITH (NOLOCK) ON proj.client_id = cl.client_id
+                                                                                     AND proj.is_deleted = 0
+                                 WHERE      cl.is_deleted = 0)
+
+      UPDATE proj
+      SET    Proj.CC_Project = @V_Cc_Project
+      FROM   Capspay.Cl_Project proj
+             JOIN Inserted i ON i.project_id = proj.project_id
+      WHERE  proj.is_deleted = 0
+             AND isnull(proj.cc_project, 0) = 0
+  END 
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON;
 GO
 CREATE TRIGGER [CapsPay].[utrig_Cl_Project]
 ON [CapsPay].[Cl_Project]
