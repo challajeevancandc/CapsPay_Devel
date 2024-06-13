@@ -29,6 +29,7 @@ CREATE TABLE [CapsPay].[Tc_Fringe]
 [Updated_On] [datetime] NOT NULL CONSTRAINT [DF_Tc_Fringe_Updated_On] DEFAULT (((1990)-(1))-(1)),
 [Updated_By] [int] NULL,
 [Temp_Id] [bigint] NULL,
+[Er_Match_Max_Percent] [decimal] (11, 6)  NULL CONSTRAINT [DF_Tc_Fringe_Er_Match_Max_Percent] DEFAULT ((0.0000)),
  CONSTRAINT [PK_Tc_Fringe] PRIMARY KEY NONCLUSTERED
 ( [Tc_Fringe_Id] ASC,[Updated_On] ASC )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [Partition_By_Year_PS]([Updated_On])
@@ -72,7 +73,8 @@ SET NOCOUNT ON
                                                          Update_Count,
                                                          Updated_On,
                                                          Updated_By,
-                                                         Temp_Id)
+                                                         Temp_Id,
+														 Er_Match_Max_Percent)
     SELECT      dd.Tc_Fringe_Id,
                 dd.Fr_Fringe_Line_Id,
                 dd.Timecard_Header_Id,
@@ -101,7 +103,8 @@ SET NOCOUNT ON
                 dd.Update_Count,
                 dd.Updated_On,
                 dd.Updated_By,
-                dd.Temp_Id
+                dd.Temp_Id,
+				dd.Er_Match_Max_Percent
       FROM      Inserted id
      INNER JOIN Deleted dd
         ON id.Tc_Fringe_Id = dd.Tc_Fringe_Id
@@ -132,7 +135,8 @@ SET NOCOUNT ON
                OR   ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
                OR   ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
                OR   ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
-               OR   ISNULL(id.Temp_Id, 0) != ISNULL(dd.Temp_Id, 0));
+               OR   ISNULL(id.Temp_Id, 0) != ISNULL(dd.Temp_Id, 0)
+			   OR   ISNULL(id.Er_Match_Max_Percent, 0.00) != ISNULL(dd.Er_Match_Max_Percent, 0.00));
 END;
 
 GO
