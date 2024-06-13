@@ -103,6 +103,8 @@ public class TimecardFringe implements Serializable {
 	@Column(name = "Updated_By")
 	private Integer updateUser;
 
+	@Column(name = "Er_Match_Max_Percent")
+	private BigDecimal erMatchMaxPercentRate;
 
 
 	public Long getAccruedFringeId() {
@@ -329,4 +331,11 @@ public class TimecardFringe implements Serializable {
 		this.updateUser = updateUser;
 	}
 
+	public BigDecimal getErMatchMaxPercentRate() {
+		return erMatchMaxPercentRate;
+	}
+
+	public void setErMatchMaxPercentRate(BigDecimal erMatchMaxPercentRate) {
+		this.erMatchMaxPercentRate = erMatchMaxPercentRate;
+	}
 }
