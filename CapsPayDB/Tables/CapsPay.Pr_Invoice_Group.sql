@@ -82,7 +82,8 @@ CREATE TABLE [CapsPay].[Pr_Invoice_Group]
 [Is_Invoice_Total_Mismatch] BIT NULL,
 [Is_Approved] BIT NULL DEFAULT((0)),
 [Approved_By] INT ,
-[Approved_on] DATETIME  NULL DEFAULT((GETDATE()))
+[Approved_on] DATETIME  NULL DEFAULT((GETDATE())),
+[Sage_Exported_On] DATETIME NULL
 ) ON [PRIMARY]
 GO
 SET QUOTED_IDENTIFIER ON

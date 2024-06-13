@@ -86,7 +86,8 @@ CREATE TABLE [CapsPay].[Cl_Client](
 	[Is_AICP_401K] [BIT] NOT NULL CONSTRAINT [DF_Cl_Client_Is_AICP_401K] DEFAULT((0)),
 	[Is_Use_Nondiscretionary_Paycodes] [BIT] NOT NULL CONSTRAINT [DF_Cl_Client_Is_Use_Nondiscretionary_Paycodes] DEFAULT((1)),
     [Is_Allow_Project_Creation_On_Ext_Portal] [BIT] NOT NULL CONSTRAINT [DF_Cl_Client_Is_Allow_Project_Creation_On_Ext_Portal] DEFAULT ((1)),
-    [Is_Show_Excitement_Banner] BIT NULL
+    [Is_Show_Excitement_Banner] BIT NULL,
+	[Is_Sage_Export] BIT NOT NULL CONSTRAINT [DF_Cl_Client_Is_Sage_Export] DEFAULT((0))
  CONSTRAINT [PK_Cl_Client] PRIMARY KEY CLUSTERED 
 (
 	[Client_Id] ASC
