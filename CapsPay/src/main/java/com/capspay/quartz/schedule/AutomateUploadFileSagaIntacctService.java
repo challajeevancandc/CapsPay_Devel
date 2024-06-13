@@ -83,6 +83,7 @@ public class AutomateUploadFileSagaIntacctService {
                     } else if(!"".equals(originalPathForPAI)) {
                         orgnlPrntChkPath = originalPathForPAI;
                     }
+                    commonDao.saveScheduleJobLog(invcDtls.getInvoiceNum() + "", "SAGEINVUP", "Job EOR  - "+ invcDtls.getEorId());
                     //orgnlPrntChkPath = eorDao.getExportDirectoryForEor(invcDtls.getEorId());
                     String destinationPath = environment.getProperty("MOUNT_PATH") + "sageExportFiles/";
                     String destinationFileName = StringEscapeUtils.escapeHtml(invcDtls.getInvoiceNum() + "");
@@ -94,9 +95,11 @@ public class AutomateUploadFileSagaIntacctService {
                                 if (file.isFile()) {
                                     // Get the file name along with its extension
                                     String sourceFileName = file.getName();
+                                    commonDao.saveScheduleJobLog("SourceFile Name is "+ sourceFileName, "SAGEINVUP", "Job EOR  - "+ invcDtls.getInvoiceNum() + invcDtls.getEorId());
                                     int dotIndex = sourceFileName.lastIndexOf('.');
                                     String destFileName = (dotIndex == -1) ? sourceFileName : sourceFileName.substring(0, dotIndex);
                                     if(destinationFileName.equals(destFileName)){
+                                        commonDao.saveScheduleJobLog("File Found for Copy "+ destFileName, "SAGEINVUP", "Job EOR  - "+ invcDtls.getInvoiceNum() + invcDtls.getEorId());
                                         destinationFileName = sourceFileName;
                                         File destFile = new File(destinationPath, destinationFileName);
                                         if (destFile.exists()) {
