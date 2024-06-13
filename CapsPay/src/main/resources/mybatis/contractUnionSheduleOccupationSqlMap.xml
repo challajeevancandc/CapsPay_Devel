@@ -249,5 +249,57 @@
 		AND ( tc_type.Timecard_Type != 'HRC' OR #{isHRCSchedules} = 1 )
 		ORDER BY so.Description;
 	</select>
-    
+	<select id="isContractUnionScheduleOccupationInUse" parameterType="java.lang.Integer" resultType="java.lang.Integer" >
+		SELECT 1 AS inUse
+			WHERE EXISTS
+(
+    SELECT 1
+    WHERE EXISTS
+    (
+        SELECT *
+        FROM CapsPay.tc_timecard_header tch WITH (NOLOCK)
+            JOIN CapsPay.tc_timecard_gross tcg WITH (NOLOCK)
+                ON tcg.timecard_header_id = tch.timecard_header_id
+                   AND tcg.is_deleted = 0
+        WHERE tch.is_deleted = 0
+              AND tcg.schedule_occupation_id = #{scheduleOccId}
+				)
+				UNION ALL
+				SELECT 1
+				WHERE EXISTS
+				(
+				SELECT *
+				FROM CapsPay.tc_timecard_header tch WITH (NOLOCK)
+				JOIN CapsPay.tc_timecard_day tcg WITH (NOLOCK)
+				ON tcg.timecard_header_id = tch.timecard_header_id
+				AND tcg.is_deleted = 0
+				WHERE tch.is_deleted = 0
+				AND tcg.schedule_occupation_id = #{scheduleOccId}
+				)
+				UNION ALL
+				SELECT 1
+				WHERE EXISTS
+				(
+				SELECT *
+				FROM CapsPay.tc_timecard_header tch WITH (NOLOCK)
+				JOIN CapsPay.tc_expense tcg WITH (NOLOCK)
+				ON tcg.timecard_header_id = tch.timecard_header_id
+				AND tcg.is_deleted = 0
+				WHERE tch.is_deleted = 0
+				AND tcg.schedule_occupation_id = #{scheduleOccId}
+				)
+				UNION ALL
+				SELECT 1
+				WHERE EXISTS
+				(
+				SELECT *
+				FROM CapsPay.tc_timecard_header tch WITH (NOLOCK)
+				JOIN CapsPay.tc_other_pay tcg WITH (NOLOCK)
+				ON tcg.timecard_header_id = tch.timecard_header_id
+				AND tcg.is_deleted = 0
+				WHERE tch.is_deleted = 0
+				AND tcg.schedule_occupation_id = #{scheduleOccId}
+				)
+				);
+	</select>
     </mapper>

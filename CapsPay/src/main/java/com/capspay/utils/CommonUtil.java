@@ -386,4 +386,10 @@ public class CommonUtil {
 	public static <T> T assignDefaultValue(T value, T defaultValue) {
 		return (value != null) ? value : defaultValue;
 	}
+
+	public static void checkConcurrencyControl(Integer dtoUpdateCount, Integer dbUpdateCount) throws Exception {
+		if (!nullCheck(dtoUpdateCount).equals(nullCheck(dbUpdateCount))) {
+			throw new Exception(ApplicationConstants.CONCURRENCY_ERROR);
+		}
+	}
 }
