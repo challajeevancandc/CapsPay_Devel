@@ -285,5 +285,8 @@ Ext.define('CapsPay.model.client.Clients', {
 	},{
 		name : 'isShowExcitementBanner',
 		type : 'int'
+	},{
+		name : 'isSageExport',
+		type : 'int'
 	}]
 });

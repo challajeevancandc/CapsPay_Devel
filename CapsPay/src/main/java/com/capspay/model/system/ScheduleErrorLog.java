@@ -43,6 +43,8 @@ public class ScheduleErrorLog implements Serializable {
 	public static final String AUTO_POSITIVE_PAY_JOB = "Automate_Positive_Pay";
 
 	public static final String CREATE_OR_UPDATE_CLIENT_PROJECT_MISSING_FMS_ORG = "Create_Or_Update_FMS_Org";
+
+	public static final String SAGE_INVOICE_UPLOAD_JOB = "SAGE_Invoice_Upload";
 	/**
 	 * 
 	 */

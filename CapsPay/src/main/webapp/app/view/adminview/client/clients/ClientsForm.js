@@ -600,6 +600,15 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 				},
 				maxWidth : 250,
 				format : 'm/d/Y'
+			},{
+				xtype : 'checkbox',
+				fieldLabel : 'Sage Intacct Export',
+				inputValue : 1,
+				uncheckedValue : 0,
+				flex : 1,
+				margin : '0 0 0 20',
+				name : 'isSageExport',
+				reference : 'isSageExport'
 			}, {
 				xtype : 'form',
 				border : false,

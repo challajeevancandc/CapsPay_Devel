@@ -396,6 +396,10 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			text : 'Allow Project Creation On Ext Portal',
 			hidden : true,
 			dataIndex : 'isAllowProjectCreationOnExtPortal'
+		},{
+			text : 'Allow Sage Export',
+			hidden : true,
+			dataIndex : 'isSageExport'
 		}],
 		bind : {
 			store : '{clientList}'

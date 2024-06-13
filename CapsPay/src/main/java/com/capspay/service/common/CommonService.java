@@ -7,6 +7,7 @@ import com.capspay.dto.combo.EmployeeTypeComboDto;
 import com.capspay.dto.common.CountryDto;
 import com.capspay.dto.common.FileFormatTypeDto;
 import com.capspay.dto.common.StateDto;
+import com.capspay.dto.eor.InvoiceNumberSageExportDto;
 import com.capspay.dto.eor.OriginalCheckFMSDto;
 import com.capspay.dto.eor.UploadBatchFMSDto;
 
@@ -25,5 +26,9 @@ public interface CommonService {
 	public UploadBatchFMSDto getBatchFileMetaData(Long batch);
 	
 	List<String> getFileFormatTypeList(String category) throws Exception;
+
+    List<InvoiceNumberSageExportDto> getInvoiceNumbersForSageExport();
+
+	void updateInvoiceNumberTImestamp(Integer invoiceNumber);
 }
 

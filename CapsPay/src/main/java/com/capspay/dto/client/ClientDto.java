@@ -111,6 +111,8 @@ public class ClientDto implements Serializable {
 	private Integer isAllowProjectCreationOnExtPortal;
 	private boolean isUpdateFMSOrg;
 
+	private Integer isSageExport;
+
 	public Integer getClientId() {
 		return clientId;
 	}
@@ -910,5 +912,13 @@ public class ClientDto implements Serializable {
 
 	public void setIsUpdateFMSOrg(boolean isUpdateFMSOrg) {
 		this.isUpdateFMSOrg = isUpdateFMSOrg;
+	}
+
+	public Integer getIsSageExport() {
+		return isSageExport;
+	}
+
+	public void setIsSageExport(Integer isSageExport) {
+		this.isSageExport = isSageExport;
 	}
 }

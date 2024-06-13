@@ -439,7 +439,7 @@
 		WHERE Invoice_Group_Id = #{invoiceGrpId} ; 	
 	</update>
 
-	
+
 	<update id="updateFmsFlagForInterruptedInvoice">
 	<![CDATA[
 			;WITH pendingInvoices 
@@ -488,4 +488,16 @@
 	EXEC CapsPay.usp_invoice_packet_metadata_fms #{limit};
 	</select>
 
+	<select id="getInvoiceNumbersForSageExport" parameterType="java.util.Map"  resultType="com.capspay.dto.eor.InvoiceNumberSageExportDto">
+		EXEC CapsPay.get_invoice_numbers_for_sage_export #{limit};
+	</select>
+	<update id="updateInvoiceNumberTimestamp" parameterType="java.util.Map">
+		UPDATE ing
+		SET ing.Sage_Exported_On=GETDATE()
+		FROM CapsPay.Pr_Invoice_Group ing
+		JOIN CapsPay.Pr_Invoice inv
+		ON inv.Invoice_Group_Id = ing.Invoice_Group_Id
+		AND inv.Is_Deleted=0
+		WHERE ing.Is_Deleted=0 AND inv.Invoice_Num=#{invoiceNumber};
+	</update>
 </mapper>

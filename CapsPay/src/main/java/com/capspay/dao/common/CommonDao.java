@@ -2,6 +2,7 @@ package com.capspay.dao.common;
 
 import com.capspay.dto.combo.EmployeeTypeComboDto;
 import com.capspay.dto.common.StateDto;
+import com.capspay.dto.eor.InvoiceNumberSageExportDto;
 import com.capspay.dto.eor.OriginalCheckFMSDto;
 import com.capspay.dto.eor.UploadBatchFMSDto;
 import com.capspay.model.batch.FileInput;
@@ -53,4 +54,8 @@ public interface CommonDao {
 	FileReviewLog saveFileReviewLog(FileReviewLog fileReviewLog);
 
 	FileInput saveFileInputData(FileInput fileInput);
+
+	List<InvoiceNumberSageExportDto> getInvoiceNumbersForSageExport();
+
+	void updateInvoiceNumberTImestamp(Integer invoiceNumber);
 }

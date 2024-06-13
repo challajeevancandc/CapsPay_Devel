@@ -1,8 +1,10 @@
 package com.capspay.service.common.impl;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
+import com.capspay.dto.eor.InvoiceNumberSageExportDto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -112,4 +114,13 @@ public class CommonServiceImpl implements CommonService {
 		}
 	}
 
+	@Override
+	public List<InvoiceNumberSageExportDto> getInvoiceNumbersForSageExport() {
+		return commonDao.getInvoiceNumbersForSageExport();
+	}
+
+	@Override
+	public void updateInvoiceNumberTImestamp(Integer invoiceNumber) {
+		commonDao.updateInvoiceNumberTImestamp(invoiceNumber);
+	}
 }

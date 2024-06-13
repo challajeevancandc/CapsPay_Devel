@@ -278,6 +278,9 @@ public class Client implements Serializable {
 	@Column(name = "Is_Allow_Project_Creation_On_Ext_Portal")
 	private Integer isAllowProjectCreationOnExtPortal;
 
+	@Column(name = "Is_Sage_Export")
+	private Integer isSageExport;
+
 	public Integer getClientId() {
 		return clientId;
 	}
@@ -956,5 +959,13 @@ public class Client implements Serializable {
 
 	public void setIsAllowProjectCreationOnExtPortal(Integer isAllowProjectCreationOnExtPortal) {
 		this.isAllowProjectCreationOnExtPortal = isAllowProjectCreationOnExtPortal;
+	}
+
+	public Integer getIsSageExport() {
+		return isSageExport;
+	}
+
+	public void setIsSageExport(Integer isSageExport) {
+		this.isSageExport = isSageExport;
 	}
 }

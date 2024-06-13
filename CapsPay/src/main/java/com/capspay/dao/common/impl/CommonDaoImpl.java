@@ -3,6 +3,7 @@ package com.capspay.dao.common.impl;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dto.combo.EmployeeTypeComboDto;
 import com.capspay.dto.common.StateDto;
+import com.capspay.dto.eor.InvoiceNumberSageExportDto;
 import com.capspay.dto.eor.OriginalCheckFMSDto;
 import com.capspay.dto.eor.UploadBatchFMSDto;
 import com.capspay.model.batch.FileInput;
@@ -243,5 +244,20 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public FileInput saveFileInputData(FileInput fileInput) {
 		return entityManager.merge(fileInput);
+	}
+
+	@Override
+	public List<InvoiceNumberSageExportDto> getInvoiceNumbersForSageExport() {
+		Map<String, Object> parameters = new HashMap<String, Object>();
+		parameters.put("limit", 100);
+		List<InvoiceNumberSageExportDto> invoiceNumberSageExportDtos = sessionTemplate.selectList("invoiceSqlMap.getInvoiceNumbersForSageExport", parameters);
+		return invoiceNumberSageExportDtos;
+	}
+
+	@Override
+	public void updateInvoiceNumberTImestamp(Integer invoiceNumber) {
+		Map<String,Object> params=new HashMap<String,Object>();
+		params.put("invoiceNumber", invoiceNumber);
+		sessionTemplate.update("invoiceSqlMap.updateInvoiceNumberTimestamp", params);
 	}
 }
