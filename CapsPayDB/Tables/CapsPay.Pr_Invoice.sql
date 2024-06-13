@@ -28,54 +28,58 @@ CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Is_Deleted ON CapsPay.Pr_Invoice (Is_Del
 GO
 ALTER TABLE [CapsPay].[Pr_Invoice] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Invoice_Invoice_Group_Id_Pr_Invoice_Group] FOREIGN KEY ([Invoice_Group_Id]) REFERENCES [CapsPay].[Pr_Invoice_Group] ([Invoice_Group_Id])
 GO
-
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
 CREATE TRIGGER [CapsPay].[utrig_pr_invoice]
 ON [CapsPay].[Pr_Invoice]
 AFTER UPDATE
 AS
-  BEGIN
-  INSERT INTO HIST.Pr_Invoice
-(
-    Invoice_Id,
-    Invoice_Num,
-    Invoice_Group_Id,
-    Is_Deleted,
-    Update_Count,
-    Created_On,
-    Updated_On,
-    Updated_By,
-    Payment_Due_On,
-    Is_Payment_On_Hold,
-    Credit_Terms,
-    Invoice_Balance
-)
-SELECT dd.Invoice_Id,
-    dd.Invoice_Num,
-    dd.Invoice_Group_Id,
-    dd.Is_Deleted,
-    dd.Update_Count,
-    dd.Created_On,
-    dd.Updated_On,
-    dd.Updated_By,
-    dd.Payment_Due_On,
-    dd.Is_Payment_On_Hold,
-    dd.Credit_Terms,
-    dd.Invoice_Balance
-	FROM Inserted id
+BEGIN
+    SET NOCOUNT ON;
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Pr_Invoice
+    (
+        Invoice_Id,
+        Invoice_Num,
+        Invoice_Group_Id,
+        Is_Deleted,
+        Update_Count,
+        Created_On,
+        Updated_On,
+        Updated_By,
+        Payment_Due_On,
+        Is_Payment_On_Hold,
+        Credit_Terms,
+        Invoice_Balance
+    )
+    SELECT dd.Invoice_Id,
+           dd.Invoice_Num,
+           dd.Invoice_Group_Id,
+           dd.Is_Deleted,
+           dd.Update_Count,
+           dd.Created_On,
+           dd.Updated_On,
+           dd.Updated_By,
+           dd.Payment_Due_On,
+           dd.Is_Payment_On_Hold,
+           dd.Credit_Terms,
+           dd.Invoice_Balance
+    FROM Inserted id
         INNER JOIN Deleted dd
             ON id.Invoice_Id = dd.Invoice_Id
     WHERE (
-	isnull(id.Invoice_Id,0)				!= isnull(dd.Invoice_Id,0)
-    OR isnull(id.Invoice_Num,0)			!= isnull(dd.Invoice_Num,0)
-    OR isnull(id.Invoice_Group_Id,0)	!= isnull(dd.Invoice_Group_Id,0)
-    OR isnull(id.Is_Deleted,0)			!= isnull(dd.Is_Deleted,0)
-    OR isnull(id.Update_Count,0)		!= isnull(dd.Update_Count,0)
-    OR isnull(id.Created_On,'')			!= isnull(dd.Created_On,'')
-    OR isnull(id.Updated_On,'')			!= isnull(dd.Updated_On,'')
-    OR isnull(id.Updated_By,0)			!= isnull(dd.Updated_By,0)
-    OR isnull(id.Payment_Due_On,'') 	!= isnull(dd.Payment_Due_On,'')
-    OR isnull(id.Is_Payment_On_Hold,0)  != isnull(dd.Is_Payment_On_Hold,0)
-    OR isnull(id.Credit_Terms,'')		!= isnull(dd.Credit_Terms,'')
-    OR isnull(id.Invoice_Balance,0)		!= isnull(dd.Invoice_Balance,0)
-	)
-	END;
+              ISNULL(id.Invoice_Num, 0) != ISNULL(dd.Invoice_Num, 0)
+              OR ISNULL(id.Invoice_Group_Id, 0) != ISNULL(dd.Invoice_Group_Id, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Created_On, '') != ISNULL(dd.Created_On, '')
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+              OR ISNULL(id.Payment_Due_On, '') != ISNULL(dd.Payment_Due_On, '')
+              OR ISNULL(id.Is_Payment_On_Hold, 0) != ISNULL(dd.Is_Payment_On_Hold, 0)
+              OR ISNULL(id.Credit_Terms, '') != ISNULL(dd.Credit_Terms, '')
+              OR ISNULL(id.Invoice_Balance, 0) != ISNULL(dd.Invoice_Balance, 0)
+          );
+END;
+GO
