@@ -1521,7 +1521,8 @@ AS
                        update_count,
                        updated_on,
                        updated_by,
-                       temp_id)
+                       temp_id,
+					   Er_Match_Max_Percent)
           SELECT     DISTINCT
                      Tcf.fr_fringe_line_id,
                      Tch_new.timecard_header_id,
@@ -1550,7 +1551,8 @@ AS
                      0 AS Update_count,
                      0 AS Updated_on,
                      @P_User_Id AS Updated_by,
-                     Tcf.tc_fringe_id AS Temp_id
+                     Tcf.tc_fringe_id AS Temp_id,
+					 tcf.Er_Match_Max_Percent
           FROM       Capspay.Tc_Fringe tcf
           INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Tcf.timecard_header_id
                                                        AND Tch.is_deleted = 0
@@ -2643,7 +2645,8 @@ AS
                        update_count,
                        updated_on,
                        updated_by,
-                       temp_id)
+                       temp_id,
+					   Er_Match_Max_Percent)
           SELECT     DISTINCT
                      Tcf.fr_fringe_line_id,
                      Tch_new.timecard_header_id,
@@ -2672,7 +2675,8 @@ AS
                      0 AS Update_count,
                      0 AS Updated_on,
                      @P_User_Id AS Updated_by,
-                     Tcf.tc_fringe_id AS Temp_id
+                     Tcf.tc_fringe_id AS Temp_id,
+					 tcf.Er_Match_Max_Percent
           FROM       Capspay.Tc_Fringe tcf
           INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Tcf.timecard_header_id
                                                        AND Tch.is_deleted = 0

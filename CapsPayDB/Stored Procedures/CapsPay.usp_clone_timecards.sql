@@ -1201,7 +1201,8 @@ AS
                                               Update_Count ,
                                               Updated_On ,
                                               Updated_By ,
-                                              Temp_Id
+                                              Temp_Id,
+											  Er_Match_Max_Percent
                                           )
                         SELECT DISTINCT clone_tcf.Fr_Fringe_Line_Id ,
                                tch.Timecard_Header_Id ,
@@ -1230,7 +1231,8 @@ AS
                                0 AS Update_count ,
                                0 AS Updated_on ,
                                @P_User_Id AS Updated_by ,
-                               clone_tcf.Tc_Fringe_Id AS Temp_id
+                               clone_tcf.Tc_Fringe_Id AS Temp_id,
+							   clone_tcf.Er_Match_Max_Percent
                         FROM   CapsPay.Tc_Timecard_Header tch
                                INNER JOIN CapsPay.Tc_Timecard_Header clone_tch ON tch.Temp_Id = clone_tch.Timecard_Header_Id
                                                                                   AND clone_tch.Is_Deleted = 0
