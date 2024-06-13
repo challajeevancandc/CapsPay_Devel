@@ -5,7 +5,6 @@ import java.util.*;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
-import com.capspay.dao.common.CommonDao;
 import com.capspay.utils.CommonUtil;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -33,9 +32,6 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
-
-	@Autowired
-	CommonDao commonDao;
 
 	@Override
 	public List<TimecardOccupationComboDto> getOccupationComboListForTimecard(Integer clientId, Integer projectId, String unionId, Integer locationId, String contractType, Integer isHRCSchedules) {
@@ -103,21 +99,30 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 	@Override
 	public void deleteContractUnionScheduleOccupation(List<ContractUnionScheduleOccupationDto> contractUnionScheduleOccupationDto)throws Exception {
 		logger.info("ContractUnionScheduleOccupationDaoImpl -> deleteContractUnionScheduleOccupation");
-		Integer inUse=null,scheduleOccId=contractUnionScheduleOccupationDto.get(0).getContractUnionScheduleOccupationId();
-		ContractUnionScheduleOccupation csu	= commonDao.getEntityById(ContractUnionScheduleOccupation.class,scheduleOccId);
-		CommonUtil.checkConcurrencyControl(contractUnionScheduleOccupationDto.get(0).getUpdateCount(),csu.getUpdateCount());
-		inUse=sessionTemplate.selectOne("contractUnionSheduleOccupationSqlMap.isContractUnionScheduleOccupationInUse",scheduleOccId );
-		if(CommonUtil.nullCheck(inUse)==0){
-			csu.setDeleted(1);
-			csu.setUpdateCount(contractUnionScheduleOccupationDto.get(0).getUpdateCount()+1);
-			csu.setUpdateUser(contractUnionScheduleOccupationDto.get(0).getUpdateUser());
-			csu.setUpdateDatetime(new Date());
-			entityManager.merge(csu);
-			//sessionTemplate.update("contractUnionSheduleOccupationSqlMap.deleteContractUnionScheduleOccupation", contractUnionScheduleOccupationDto);
+		String msg="";
+		for(ContractUnionScheduleOccupationDto cusoList: contractUnionScheduleOccupationDto){
+			Integer scheduleOccId = cusoList.getContractUnionScheduleOccupationId();
+			ContractUnionScheduleOccupation csu = entityManager.find(ContractUnionScheduleOccupation.class, scheduleOccId);
+			CommonUtil.checkConcurrencyControl(cusoList.getUpdateCount(), csu.getUpdateCount());
 		}
-		else
-		{
-			throw new Exception("Occupation cannot be deleted when it is in use");
+		for(ContractUnionScheduleOccupationDto cusoList:contractUnionScheduleOccupationDto) {
+			Integer inUse = null, scheduleOccId = cusoList.getContractUnionScheduleOccupationId();
+			ContractUnionScheduleOccupation csu = entityManager.find(ContractUnionScheduleOccupation.class, scheduleOccId);
+			CommonUtil.checkConcurrencyControl(cusoList.getUpdateCount(), csu.getUpdateCount());
+			inUse = sessionTemplate.selectOne("contractUnionSheduleOccupationSqlMap.isContractUnionScheduleOccupationInUse", scheduleOccId);
+			if (CommonUtil.nullCheck(inUse) == 0) {
+				csu.setDeleted(1);
+				csu.setUpdateCount(cusoList.getUpdateCount() + 1);
+				csu.setUpdateUser(cusoList.getUpdateUser());
+				csu.setUpdateDatetime(new Date());
+				entityManager.merge(csu);
+				//sessionTemplate.update("contractUnionSheduleOccupationSqlMap.deleteContractUnionScheduleOccupation", contractUnionScheduleOccupationDto);
+			} else {
+				msg+="'"+csu.getDescription()+"' ";
+			}
+				}
+		if(!"".equals(msg)){
+			throw new Exception("Occupations "+msg+" cannot be deleted when they are in use");
 		}
 	}
 

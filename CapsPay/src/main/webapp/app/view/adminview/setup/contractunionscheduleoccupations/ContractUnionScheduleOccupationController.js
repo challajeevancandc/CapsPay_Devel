@@ -278,7 +278,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 		for (var i = 0; i < formFieldValues.length; i++ ) {
 			var dltList = {};
 			dltList.contractUnionScheduleOccupationId=formFieldValues[i].get('contractUnionScheduleOccupationId');
-			dltList.updateUser=formFieldValues[i].get('updateUser');
+			dltList.updateUser=Helper._loginUserId;
 			dltList.updateCount=formFieldValues[i].get('updateCount');
 			dltList.deleted=1;
 			deleteList.push(dltList);
