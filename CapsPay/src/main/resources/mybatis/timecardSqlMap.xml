@@ -739,21 +739,21 @@
 		        SELECT
 		                1
 		        FROM
-		                CapsPay.Ps_Pay_Sheet       ps
+		                CapsPay.Ps_Pay_Sheet       ps WITH (NOLOCK)
 		            JOIN
-		                CapsPay.Pr_Invoice_Group   ig
+		                CapsPay.Pr_Invoice_Group   ig WITH (NOLOCK)
 		                    ON ig.Invoice_Group_Id    = ps.Invoice_Group_Id
 		                       AND  ig.Is_Deleted     = 0
 		            JOIN
-		                CapsPay.Tc_Timecard_Header tch
+		                CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
 		                    ON tch.Pay_Sheet_Id       = ps.Pay_Sheet_Id
 		                       AND  tch.Is_Deleted    = 0
 		            JOIN
-		                CapsPay.vw_tc_timecard_gross  tcg
+		                CapsPay.tc_timecard_gross  tcg WITH (NOLOCK)
 		                    ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
 		                       AND  tcg.Is_Deleted    = 0
 		            JOIN
-		                CapsPay.Hg_Contract        cont
+		                CapsPay.Hg_Contract        cont WITH (NOLOCK)
 		                    ON cont.Contract_Id       = tcg.Contract_Id
 		                       AND  cont.Is_Deleted   = 0
 		        WHERE

@@ -109,11 +109,11 @@
 			  iif(pp.payment_status ='V', 'true', 'false') AS isVoided,
 			   tch.eor_employee_id AS employeeId,
 			   ps.pay_sheet_id AS paySheetId
-    FROM       CapsPay.Pr_Invoice_Group ig
-    INNER JOIN CapsPay.Ps_Pay_Sheet AS ps ON ps.invoice_group_id = ig.invoice_group_id
-	INNER JOIN CapsPay.Tc_Timecard_Header AS tch ON tch.pay_sheet_id = ps.pay_sheet_id
-	INNER JOIN CapsPay.vw_tc_timecard_gross AS tcg ON tcg.timecard_header_id = tch.timecard_header_id
-	INNER JOIN CapsPay.Ps_Payment pp ON ps.pay_sheet_id = pp.pay_sheet_id
+    FROM       CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
+    INNER JOIN CapsPay.Ps_Pay_Sheet AS ps WITH (NOLOCK) ON ps.invoice_group_id = ig.invoice_group_id
+	INNER JOIN CapsPay.Tc_Timecard_Header AS tch WITH (NOLOCK) ON tch.pay_sheet_id = ps.pay_sheet_id
+	INNER JOIN CapsPay.tc_timecard_gross AS tcg WITH (NOLOCK) ON tcg.timecard_header_id = tch.timecard_header_id
+	INNER JOIN CapsPay.Ps_Payment pp WITH (NOLOCK) ON ps.pay_sheet_id = pp.pay_sheet_id
     WHERE      ps.file_reference_id IS NULL
                -- DATEDIFF(hh, ps.pay_date, GETDATE()) BETWEEN 0 AND 24
                AND ig.is_checks_printed = 1

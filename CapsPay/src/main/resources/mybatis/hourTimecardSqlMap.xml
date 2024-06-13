@@ -590,7 +590,7 @@
 			        tcg.work_start_date AS workStartDate,
 			        tcg.work_end_date AS workEndDate
 			FROM    CapsPay.tc_timecard_day tcd WITH (NOLOCK) 
-			INNER JOIN CapsPay.vw_tc_timecard_gross tcg  WITH (NOLOCK) ON tcd.timecard_day_id = tcg.timecard_day_id and tcg.is_deleted=0
+			INNER JOIN CapsPay.tc_timecard_gross tcg  WITH (NOLOCK) ON tcd.timecard_day_id = tcg.timecard_day_id and tcg.is_deleted=0
 			WHERE   tcd.timecard_header_id = #{timecardHeaderId}
 			        AND tcd.is_deleted = 0
 			        AND ( tcd.g_date = #{workStartDate}
@@ -621,7 +621,7 @@
 			UPDATE  CapsPay.tc_timecard_day
 			SET     is_deleted = 1
 			FROM    CapsPay.tc_timecard_day tcd
-			        LEFT OUTER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
+			        LEFT OUTER JOIN CapsPay.tc_timecard_gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
 			                                                         AND tcg.is_deleted = 0
 			WHERE   tcg.timecard_day_id IS NULL
 			        AND tcd.is_deleted = 0
@@ -703,7 +703,7 @@
 		UPDATE tcd
 		SET    tcd.Occupation_Id = tcg.Occupation_Id
 		FROM   CapsPay.Tc_Timecard_Day tcd
-		       JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
+		       JOIN CapsPay.tc_timecard_gross tcg ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
 		                                             AND tcg.Is_Deleted = 0
 		WHERE  tcd.Is_Deleted = 0
 		       AND tcd.Timecard_Header_Id = #{timecardHeaderId};
