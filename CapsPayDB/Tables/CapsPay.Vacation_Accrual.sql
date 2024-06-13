@@ -22,20 +22,20 @@ CREATE TABLE [CapsPay].[Vacation_Accrual]
 [Is_Active] BIT  NOT NULL CONSTRAINT [DF_Vacation_Accrual_Is_Active] DEFAULT ((0)),
 [Is_Deleted] [BIT] NOT NULL CONSTRAINT [DF_Vacation_Accrual_Is_Deleted] DEFAULT ((0)),
 [Updated_By] [INT] NULL CONSTRAINT [DF_Vacation_Accrual_Updated_By] DEFAULT ((0)),
-[Update_Count] [INT] NULL,
-[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+[Update_Count] [INT] NULL
+--[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+--[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
  CONSTRAINT [PK_Vacation_Accrual] PRIMARY KEY CLUSTERED 
 (
 	[Vacation_Accrual_Id] ASC
 )
-WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+	--PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Vacation_Accrual] )
-)
+--WITH
+--(
+--SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Vacation_Accrual] )
+--)
 GO
 
 ALTER TABLE [CapsPay].[Vacation_Accrual] WITH NOCHECK ADD CONSTRAINT FK_Vacation_Accrual_Updated_By FOREIGN KEY (Updated_By) REFERENCES CapsPay.Sys_Security_User(Security_User_Id)
@@ -49,6 +49,7 @@ ON [CapsPay].[Vacation_Accrual]
 AFTER UPDATE
 AS
 BEGIN
+SET NOCOUNT ON
     INSERT INTO Caps_Pay_Payroll_History.HIST.Vacation_Accrual (Vacation_Accrual_Id,
                                                                 Client_Id,
                                                                 Wait_Period,

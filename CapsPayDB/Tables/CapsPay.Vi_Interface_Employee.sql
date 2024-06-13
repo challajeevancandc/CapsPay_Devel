@@ -73,3 +73,177 @@ ALTER TABLE [CapsPay].[Vi_Interface_Employee] WITH NOCHECK ADD CONSTRAINT [Fk_Vi
 GO
 ALTER TABLE [CapsPay].[Vi_Interface_Employee] WITH NOCHECK ADD CONSTRAINT [FK_Vi_Interface_Employee_Project_Employee_Id_Em_Project_Employee] FOREIGN KEY ([Project_Employee_Id]) REFERENCES [CapsPay].[Em_Project_Employee] ([Project_Employee_Id])
 GO
+
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER [CapsPay].[utrig_Vi_Interface_Employee]
+ON [CapsPay].[Vi_Interface_Employee]
+AFTER UPDATE
+AS
+BEGIN
+SET NOCOUNT ON
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Vi_Interface_Employee
+    (
+        Interface_Employee_Id,
+        Interface_Batch_Id,
+        Ssn,
+        First_Name,
+        Last_Name,
+        Middle_Initial,
+        Employee_Type,
+        Fed_Id,
+        Corp_Name,
+        Birth_Date,
+        Addr_Line_1,
+        Addr_Line_2,
+        City,
+        State,
+        Zip,
+        Phone,
+        Gender,
+        Ethnicity,
+        EEO1_Class,
+        Hire_Date,
+        Rehire_Date,
+        Service_Date,
+        Term_Date,
+        Union_Id,
+        Tax_State,
+        Eligible_For_Rehire,
+        Marital_Status,
+        Num_Allowances,
+        Employee_Id,
+        Project_Employee_Id,
+        Eor_Employee_Id,
+        Eor_Loan_Out_Corp_Id,
+        Is_Deleted,
+        Status,
+        Msg,
+        Misc_1_Info,
+        Misc_2_Info,
+        Misc_3_Info,
+        Misc_4_Info,
+        Department,
+        Team_Area,
+        Wt_Gl_Pr_Code,
+        Pay_Rate,
+        Performance_Type,
+        Pay_Frequency,
+        Email,
+        Citizen_Status,
+        Update_Count,
+        Created_On,
+        Updated_On,
+        Updated_By
+    )
+    SELECT dd.Interface_Employee_Id,
+           dd.Interface_Batch_Id,
+           dd.Ssn,
+           dd.First_Name,
+           dd.Last_Name,
+           dd.Middle_Initial,
+           dd.Employee_Type,
+           dd.Fed_Id,
+           dd.Corp_Name,
+           dd.Birth_Date,
+           dd.Addr_Line_1,
+           dd.Addr_Line_2,
+           dd.City,
+           dd.State,
+           dd.Zip,
+           dd.Phone,
+           dd.Gender,
+           dd.Ethnicity,
+           dd.EEO1_Class,
+           dd.Hire_Date,
+           dd.Rehire_Date,
+           dd.Service_Date,
+           dd.Term_Date,
+           dd.Union_Id,
+           dd.Tax_State,
+           dd.Eligible_For_Rehire,
+           dd.Marital_Status,
+           dd.Num_Allowances,
+           dd.Employee_Id,
+           dd.Project_Employee_Id,
+           dd.Eor_Employee_Id,
+           dd.Eor_Loan_Out_Corp_Id,
+           dd.Is_Deleted,
+           dd.Status,
+           dd.Msg,
+           dd.Misc_1_Info,
+           dd.Misc_2_Info,
+           dd.Misc_3_Info,
+           dd.Misc_4_Info,
+           dd.Department,
+           dd.Team_Area,
+           dd.Wt_Gl_Pr_Code,
+           dd.Pay_Rate,
+           dd.Performance_Type,
+           dd.Pay_Frequency,
+           dd.Email,
+           dd.Citizen_Status,
+           dd.Update_Count,
+           dd.Created_On,
+           dd.Updated_On,
+           dd.Updated_By
+    FROM Inserted id
+        INNER JOIN Deleted dd
+            ON id.Interface_Employee_Id = dd.Interface_Employee_Id
+    WHERE (
+              ISNULL(id.Interface_Batch_Id, 0) != ISNULL(dd.Interface_Batch_Id, 0)
+              OR ISNULL(id.Ssn, '') != ISNULL(dd.Ssn, '')
+              OR ISNULL(id.First_Name, '') != ISNULL(dd.First_Name, '')
+              OR ISNULL(id.Last_Name, '') != ISNULL(dd.Last_Name, '')
+              OR ISNULL(id.Middle_Initial, '') != ISNULL(dd.Middle_Initial, '')
+              OR ISNULL(id.Employee_Type, '') != ISNULL(dd.Employee_Type, '')
+              OR ISNULL(id.Fed_Id, '') != ISNULL(dd.Fed_Id, '')
+              OR ISNULL(id.Corp_Name, '') != ISNULL(dd.Corp_Name, '')
+              OR ISNULL(id.Birth_Date, '') != ISNULL(dd.Birth_Date, '')
+              OR ISNULL(id.Addr_Line_1, '') != ISNULL(dd.Addr_Line_1, '')
+              OR ISNULL(id.Addr_Line_2, '') != ISNULL(dd.Addr_Line_2, '')
+              OR ISNULL(id.City, '') != ISNULL(dd.City, '')
+              OR ISNULL(id.State, '') != ISNULL(dd.State, '')
+              OR ISNULL(id.Zip, '') != ISNULL(dd.Zip, '')
+              OR ISNULL(id.Phone, '') != ISNULL(dd.Phone, '')
+              OR ISNULL(id.Gender, '') != ISNULL(dd.Gender, '')
+              OR ISNULL(id.Ethnicity, '') != ISNULL(dd.Ethnicity, '')
+              OR ISNULL(id.EEO1_Class, '') != ISNULL(dd.EEO1_Class, '')
+              OR ISNULL(id.Hire_Date, '') != ISNULL(dd.Hire_Date, '')
+              OR ISNULL(id.Rehire_Date, '') != ISNULL(dd.Rehire_Date, '')
+              OR ISNULL(id.Service_Date, '') != ISNULL(dd.Service_Date, '')
+              OR ISNULL(id.Term_Date, '') != ISNULL(dd.Term_Date, '')
+              OR ISNULL(id.Union_Id, '') != ISNULL(dd.Union_Id, '')
+              OR ISNULL(id.Tax_State, '') != ISNULL(dd.Tax_State, '')
+              OR ISNULL(id.Eligible_For_Rehire, '') != ISNULL(dd.Eligible_For_Rehire, '')
+              OR ISNULL(id.Marital_Status, '') != ISNULL(dd.Marital_Status, '')
+              OR ISNULL(id.Num_Allowances, 0) != ISNULL(dd.Num_Allowances, 0)
+              OR ISNULL(id.Employee_Id, 0) != ISNULL(dd.Employee_Id, 0)
+              OR ISNULL(id.Project_Employee_Id, 0) != ISNULL(dd.Project_Employee_Id, 0)
+              OR ISNULL(id.Eor_Employee_Id, 0) != ISNULL(dd.Eor_Employee_Id, 0)
+              OR ISNULL(id.Eor_Loan_Out_Corp_Id, 0) != ISNULL(dd.Eor_Loan_Out_Corp_Id, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Status, '') != ISNULL(dd.Status, '')
+              OR ISNULL(id.Msg, '') != ISNULL(dd.Msg, '')
+              OR ISNULL(id.Misc_1_Info, '') != ISNULL(dd.Misc_1_Info, '')
+              OR ISNULL(id.Misc_2_Info, '') != ISNULL(dd.Misc_2_Info, '')
+              OR ISNULL(id.Misc_3_Info, '') != ISNULL(dd.Misc_3_Info, '')
+              OR ISNULL(id.Misc_4_Info, '') != ISNULL(dd.Misc_4_Info, '')
+              OR ISNULL(id.Department, '') != ISNULL(dd.Department, '')
+              OR ISNULL(id.Team_Area, '') != ISNULL(dd.Team_Area, '')
+              OR ISNULL(id.Wt_Gl_Pr_Code, '') != ISNULL(dd.Wt_Gl_Pr_Code, '')
+              OR ISNULL(id.Pay_Rate, 0) != ISNULL(dd.Pay_Rate, 0)
+              OR ISNULL(id.Performance_Type, '') != ISNULL(dd.Performance_Type, '')
+              OR ISNULL(id.Pay_Frequency, '') != ISNULL(dd.Pay_Frequency, '')
+              OR ISNULL(id.Email, '') != ISNULL(dd.Email, '')
+              OR ISNULL(id.Citizen_Status, '') != ISNULL(dd.Citizen_Status, '')
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Created_On, '') != ISNULL(dd.Created_On, '')
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+          );
+END;
+
+GO
