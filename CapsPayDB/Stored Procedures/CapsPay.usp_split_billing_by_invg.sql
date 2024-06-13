@@ -3168,7 +3168,8 @@ AS
                deleted                SMALLINT NOT NULL,
                update_count           INT NOT NULL,
                update_datetime        DATETIME NOT NULL,
-               update_user            BIGINT NOT NULL
+               update_user            BIGINT NOT NULL,
+			   Er_Match_Max_Percent DECIMAL(11,6)
             )
 
           CREATE INDEX Swi_zz_fringe
@@ -3251,7 +3252,8 @@ AS
                        deleted,
                        update_count,
                        update_datetime,
-                       update_user)
+                       update_user,
+					   Er_Match_Max_Percent)
           SELECT     DISTINCT
                      tcb.timecard_header_id,
                      tcb.fr_fringe_line_id,
@@ -3285,7 +3287,8 @@ AS
                      0 AS Deleted,
                      0 AS update_count,
                      GETDATE() AS update_datetime,
-                     @P_User_Id AS update_user
+                     @P_User_Id AS update_user,
+					 tcb.Er_Match_Max_Percent
           FROM       Capspay.Tc_Fringe tcb
           INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcb.timecard_day_id = tcd.timecard_day_id
                                                     AND tcd.is_deleted = 0
@@ -3410,7 +3413,8 @@ AS
                        is_deleted,
                        update_count,
                        updated_on,
-                       updated_by)
+                       updated_by,
+					   Er_Match_Max_Percent)
           SELECT timecard_header_id,
                  fr_fringe_line_id,
                  timecard_day_id,
@@ -3438,7 +3442,8 @@ AS
                  deleted,
                  update_count,
                  update_datetime,
-                 update_user
+                 update_user,
+				 Er_Match_Max_Percent
           FROM   #tmp_fringe
 
           --round up split fringe rows to match original totals
