@@ -26,7 +26,7 @@
 			   acc.Band3_Accrual_Rate as band3AccrualRate,
 			   acc.Band4_Accrual_Rate as band4AccrualRate,
 			   acc.is_Active as isActive,
-			   DATEADD(MINUTE, DATEDIFF(MINUTE, GETUTCDATE(), GETDATE()), acc.Updated_on) as updateDatetime,
+			   acc.Updated_on as updateDatetime,
 			   t2.User_Id  AS updateUser,
 			   acc.Update_Count as updateCount
 		from CapsPay.Vacation_Accrual acc  WITH ( NOLOCK )
