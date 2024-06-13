@@ -217,15 +217,8 @@
 		        ${whereClause}
 		ORDER BY t1.description;
   	</select>
-  	 <update id="deleteContractUnionScheduleOccupation" parameterType="java.util.List">
-        <foreach collection="list" item="cuso" separator=";">
-            UPDATE capspay.hg_schedule_occupation
-            set Is_Deleted=#{cuso.deleted}
-            WHERE Schedule_Occupation_Id = #{cuso.contractUnionScheduleOccupationId}
-        </foreach>
-    </update>
 
-	<select id="getJobTitlesByParams" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.TimecardOccupationComboDto">
+  	<select id="getJobTitlesByParams" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.TimecardOccupationComboDto">
 		SELECT  DISTINCT
 		so.Occ_Code AS occupationCode ,
 		so.Description AS description
