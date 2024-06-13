@@ -249,7 +249,7 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 	@Override
 	public List<InvoiceNumberSageExportDto> getInvoiceNumbersForSageExport() {
 		Map<String, Object> parameters = new HashMap<String, Object>();
-		parameters.put("limit", 100);
+		parameters.put("limit", 1000);
 		List<InvoiceNumberSageExportDto> invoiceNumberSageExportDtos = sessionTemplate.selectList("invoiceSqlMap.getInvoiceNumbersForSageExport", parameters);
 		return invoiceNumberSageExportDtos;
 	}
