@@ -52,8 +52,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER [CapsPay].[utrig_Client_Sick_Time_Accrual_Rule
-ON [CapsPay].[Client_Sick_Time_Accrual_Rule
+CREATE TRIGGER [CapsPay].[utrig_Client_Sick_Time_Accrual_Rule]
+ON [CapsPay].[Client_Sick_Time_Accrual_Rule]
 AFTER UPDATE
 AS
 BEGIN
