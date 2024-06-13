@@ -3248,7 +3248,10 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							invadedGross = BigDecimal.ZERO;
 						}
 					}
-
+					if(tcd.getRvCalculatedGross().compareTo(BigDecimal.ZERO)==0) {
+						tcd.setRvCalculatedGross(invadedGross);
+						tcd.setRvCalculatedHours(invadedHours);
+					}
 					// Loop through following days until a qualifying "break" in
 					// work is found
 					for (int j = i + 1; j < 7; j++) {
@@ -3473,7 +3476,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				tcd.setRvCalculatedHours(invadedHours);
 			}
 			if (rvRule.getRvTotalCap().compareTo(BigDecimal.ZERO) == 0 || rvRule.getRvTotalCap().compareTo(invadedGross) >= 0) {
-				tcd.setRvCalculatedGross(invadedGross);
+				if(tcd.getRvCalculatedGross().compareTo(BigDecimal.ZERO)==0){
+					tcd.setRvCalculatedGross(invadedGross);
+				}
 			} else {
 				tcd.setRvCalculatedGross(rvRule.getRvTotalCap());
 				tch.getMessageList().add(new MessageDto(0, "Rest Violation occurred, but penalty capped on " + tcd.getGridDate()));
