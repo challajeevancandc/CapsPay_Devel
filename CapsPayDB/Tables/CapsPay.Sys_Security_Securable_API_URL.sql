@@ -33,8 +33,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Sys_Security_Securable_API_URL
-ON CapsPay.Sys_Security_Securable_API_URL
+CREATE TRIGGER [CapsPay].[utrig_Sys_Security_Securable_API_URL]
+ON [CapsPay].[Sys_Security_Securable_API_URL]
 AFTER UPDATE
 AS
 BEGIN

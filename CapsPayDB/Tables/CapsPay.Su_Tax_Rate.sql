@@ -33,8 +33,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Su_Tax_Rate
-ON CapsPay.Su_Tax_Rate
+CREATE TRIGGER [CapsPay].[utrig_Su_Tax_Rate]
+ON [CapsPay].[Su_Tax_Rate]
 AFTER UPDATE
 AS
 BEGIN

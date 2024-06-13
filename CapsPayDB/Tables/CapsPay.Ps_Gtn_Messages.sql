@@ -20,8 +20,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Ps_Gtn_Messages
-ON CapsPay.Ps_Gtn_Messages
+CREATE TRIGGER [CapsPay].[utrig_Ps_Gtn_Messages]
+ON [CapsPay].[Ps_Gtn_Messages]
 AFTER UPDATE
 AS
 BEGIN

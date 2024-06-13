@@ -95,8 +95,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Pr_Invoice_Group
-ON CapsPay.Pr_Invoice_Group
+CREATE TRIGGER [CapsPay].[utrig_Pr_Invoice_Group]
+ON [CapsPay].[Pr_Invoice_Group]
 AFTER UPDATE
 AS
 BEGIN

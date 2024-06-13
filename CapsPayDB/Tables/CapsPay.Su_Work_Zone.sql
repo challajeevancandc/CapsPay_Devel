@@ -32,8 +32,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Su_Work_Zone
-ON CapsPay.Su_Work_Zone
+CREATE TRIGGER [CapsPay].[utrig_Su_Work_Zone]
+ON [CapsPay].[Su_Work_Zone]
 AFTER UPDATE
 AS
 BEGIN

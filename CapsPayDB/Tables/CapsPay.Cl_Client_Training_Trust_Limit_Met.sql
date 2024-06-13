@@ -31,8 +31,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Cl_Client_Training_Trust_Limit_Met
-ON CapsPay.Cl_Client_Training_Trust_Limit_Met
+CREATE TRIGGER [CapsPay].[utrig_Cl_Client_Training_Trust_Limit_Met]
+ON [CapsPay].[Cl_Client_Training_Trust_Limit_Met]
 AFTER UPDATE
 AS
 BEGIN

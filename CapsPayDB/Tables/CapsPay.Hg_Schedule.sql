@@ -75,8 +75,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Hg_Schedule
-ON CapsPay.Hg_Schedule
+CREATE TRIGGER [CapsPay].[utrig_Hg_Schedule]
+ON [CapsPay].[Hg_Schedule]
 AFTER UPDATE
 AS
 BEGIN

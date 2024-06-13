@@ -51,8 +51,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Hg_Meal_Penalty_Meal
-ON CapsPay.Hg_Meal_Penalty_Meal
+CREATE TRIGGER [CapsPay].[utrig_Hg_Meal_Penalty_Meal]
+ON [CapsPay].[Hg_Meal_Penalty_Meal]
 AFTER UPDATE
 AS
 BEGIN

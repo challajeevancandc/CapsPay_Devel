@@ -25,8 +25,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Ax_Disk_Format
-ON CapsPay.Ax_Disk_Format
+CREATE TRIGGER [CapsPay].[utrig_Ax_Disk_Format]
+ON [CapsPay].[Ax_Disk_Format]
 AFTER UPDATE
 AS
 BEGIN

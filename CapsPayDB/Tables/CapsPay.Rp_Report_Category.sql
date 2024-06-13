@@ -30,8 +30,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Rp_Report_Category
-ON CapsPay.Rp_Report_Category
+CREATE TRIGGER [CapsPay].[utrig_Rp_Report_Category]
+ON [CapsPay].[Rp_Report_Category]
 AFTER UPDATE
 AS
 BEGIN

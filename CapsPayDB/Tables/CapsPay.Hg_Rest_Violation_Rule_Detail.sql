@@ -72,8 +72,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Hg_Rest_Violation_Rule_Detail
-ON CapsPay.Hg_Rest_Violation_Rule_Detail
+CREATE TRIGGER [CapsPay].[utrig_Hg_Rest_Violation_Rule_Detail]
+ON [CapsPay].[Hg_Rest_Violation_Rule_Detail]
 AFTER UPDATE
 AS
 BEGIN

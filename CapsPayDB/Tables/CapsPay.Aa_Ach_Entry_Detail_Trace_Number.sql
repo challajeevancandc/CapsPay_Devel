@@ -11,8 +11,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Aa_Ach_Entry_Detail_Trace_Number
-ON CapsPay.Aa_Ach_Entry_Detail_Trace_Number
+CREATE TRIGGER [CapsPay].[utrig_Aa_Ach_Entry_Detail_Trace_Number]
+ON [CapsPay].[Aa_Ach_Entry_Detail_Trace_Number]
 AFTER UPDATE
 AS
 BEGIN

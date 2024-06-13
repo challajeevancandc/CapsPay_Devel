@@ -39,8 +39,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Pa_Batch_Expense_Costcode_Mapping
-ON CapsPay.Pa_Batch_Expense_Costcode_Mapping
+CREATE TRIGGER [CapsPay].[utrig_Pa_Batch_Expense_Costcode_Mapping]
+ON [CapsPay].[Pa_Batch_Expense_Costcode_Mapping]
 AFTER UPDATE
 AS
 BEGIN

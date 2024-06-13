@@ -60,8 +60,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_As_Other_Pay_Assignment
-ON CapsPay.As_Other_Pay_Assignment
+CREATE TRIGGER [CapsPay].[utrig_As_Other_Pay_Assignment]
+ON [CapsPay].[As_Other_Pay_Assignment]
 AFTER UPDATE
 AS
 BEGIN

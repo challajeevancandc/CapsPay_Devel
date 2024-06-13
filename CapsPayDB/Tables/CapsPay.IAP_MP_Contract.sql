@@ -21,8 +21,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_IAP_MP_Contract
-ON CapsPay.IAP_MP_Contract
+CREATE TRIGGER [CapsPay].[utrig_IAP_MP_Contract]
+ON [CapsPay].[IAP_MP_Contract]
 AFTER UPDATE
 AS
 BEGIN

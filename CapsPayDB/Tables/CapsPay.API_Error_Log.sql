@@ -11,8 +11,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_API_Error_Log
-ON CapsPay.API_Error_Log
+CREATE TRIGGER [CapsPay].[utrig_API_Error_Log]
+ON [CapsPay].[API_Error_Log]
 AFTER UPDATE
 AS
 BEGIN

@@ -64,8 +64,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Fr_Fringe_Rule_Assignment
-ON CapsPay.Fr_Fringe_Rule_Assignment
+CREATE TRIGGER [CapsPay].[utrig_Fr_Fringe_Rule_Assignment]
+ON [CapsPay].[Fr_Fringe_Rule_Assignment]
 AFTER UPDATE
 AS
 BEGIN

@@ -32,8 +32,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Sys_Security_Department
-ON CapsPay.Sys_Security_Department
+CREATE TRIGGER [CapsPay].[utrig_Sys_Security_Department]
+ON [CapsPay].[Sys_Security_Department]
 AFTER UPDATE
 AS
 BEGIN

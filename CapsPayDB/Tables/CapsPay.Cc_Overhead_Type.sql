@@ -28,8 +28,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Cc_Overhead_Type
-ON CapsPay.Cc_Overhead_Type
+CREATE TRIGGER [CapsPay].[utrig_Cc_Overhead_Type]
+ON [CapsPay].[Cc_Overhead_Type]
 AFTER UPDATE
 AS
 BEGIN

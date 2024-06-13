@@ -24,8 +24,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Su_Text
-ON CapsPay.Su_Text
+CREATE TRIGGER [CapsPay].[utrig_Su_Text]
+ON [CapsPay].[Su_Text]
 AFTER UPDATE
 AS
 BEGIN

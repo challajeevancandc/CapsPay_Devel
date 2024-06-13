@@ -21,8 +21,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Studio_Plus_User_Permissions
-ON CapsPay.Studio_Plus_User_Permissions
+CREATE TRIGGER [CapsPay].[utrig_Studio_Plus_User_Permissions]
+ON [CapsPay].[Studio_Plus_User_Permissions]
 AFTER UPDATE
 AS
 BEGIN

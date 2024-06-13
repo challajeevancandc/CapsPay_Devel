@@ -16,8 +16,8 @@ GO
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Symmetry_Tables
-ON CapsPay.Symmetry_Tables
+CREATE TRIGGER [CapsPay].[utrig_Symmetry_Tables]
+ON [CapsPay].[Symmetry_Tables]
 AFTER UPDATE
 AS
 BEGIN

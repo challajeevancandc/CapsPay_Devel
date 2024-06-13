@@ -16,8 +16,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Eo_Eor_Employee_I9_Document_Check_List
-ON CapsPay.Eo_Eor_Employee_I9_Document_Check_List
+CREATE TRIGGER [CapsPay].[utrig_Eo_Eor_Employee_I9_Document_Check_List]
+ON [CapsPay].[Eo_Eor_Employee_I9_Document_Check_List]
 AFTER UPDATE
 AS
 BEGIN

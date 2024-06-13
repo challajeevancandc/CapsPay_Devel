@@ -65,8 +65,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Hg_Consec_Day_Rule_Assignment
-ON CapsPay.Hg_Consec_Day_Rule_Assignment
+CREATE TRIGGER [CapsPay].[utrig_Hg_Consec_Day_Rule_Assignment]
+ON [CapsPay].[Hg_Consec_Day_Rule_Assignment]
 AFTER UPDATE
 AS
 BEGIN

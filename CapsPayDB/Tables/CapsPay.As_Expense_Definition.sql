@@ -32,8 +32,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_As_Expense_Definition
-ON CapsPay.As_Expense_Definition
+CREATE TRIGGER [CapsPay].[utrig_As_Expense_Definition]
+ON [CapsPay].[As_Expense_Definition]
 AFTER UPDATE
 AS
 BEGIN

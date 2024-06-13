@@ -29,8 +29,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Pool_Sick_Time_Accrual_Processed_History_Data
-ON CapsPay.Pool_Sick_Time_Accrual_Processed_History_Data
+CREATE TRIGGER [CapsPay].[utrig_Pool_Sick_Time_Accrual_Processed_History_Data]
+ON [CapsPay].[Pool_Sick_Time_Accrual_Processed_History_Data]
 AFTER UPDATE
 AS
 BEGIN

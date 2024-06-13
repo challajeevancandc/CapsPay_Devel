@@ -26,8 +26,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Hg_Consec_Day_Pay_Band
-ON CapsPay.Hg_Consec_Day_Pay_Band
+CREATE TRIGGER [CapsPay].[utrig_Hg_Consec_Day_Pay_Band]
+ON [CapsPay].[Hg_Consec_Day_Pay_Band]
 AFTER UPDATE
 AS
 BEGIN

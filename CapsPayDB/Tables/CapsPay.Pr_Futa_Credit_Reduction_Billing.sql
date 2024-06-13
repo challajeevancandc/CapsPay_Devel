@@ -28,8 +28,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Pr_Futa_Credit_Reduction_Billing
-ON CapsPay.Pr_Futa_Credit_Reduction_Billing
+CREATE TRIGGER [CapsPay].[utrig_Pr_Futa_Credit_Reduction_Billing]
+ON [CapsPay].[Pr_Futa_Credit_Reduction_Billing]
 AFTER UPDATE
 AS
 BEGIN

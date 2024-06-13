@@ -33,8 +33,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Tc_Tax_Override
-ON CapsPay.Tc_Tax_Override
+CREATE TRIGGER [CapsPay].[utrig_Tc_Tax_Override]
+ON [CapsPay].[Tc_Tax_Override]
 AFTER UPDATE
 AS
 BEGIN

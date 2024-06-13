@@ -21,8 +21,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_File_Review_Log
-ON CapsPay.File_Review_Log
+CREATE TRIGGER [CapsPay].[utrig_File_Review_Log]
+ON [CapsPay].[File_Review_Log]
 AFTER UPDATE
 AS
 BEGIN

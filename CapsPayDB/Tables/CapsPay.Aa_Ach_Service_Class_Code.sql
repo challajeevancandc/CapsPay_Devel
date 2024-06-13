@@ -11,8 +11,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Aa_Ach_Service_Class_Code
-ON CapsPay.Aa_Ach_Service_Class_Code
+CREATE TRIGGER [CapsPay].[utrig_Aa_Ach_Service_Class_Code]
+ON [CapsPay].[Aa_Ach_Service_Class_Code]
 AFTER UPDATE
 AS
 BEGIN

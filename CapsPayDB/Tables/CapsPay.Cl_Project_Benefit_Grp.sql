@@ -43,8 +43,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Cl_Project_Benefit_Grp
-ON CapsPay.Cl_Project_Benefit_Grp
+CREATE TRIGGER [CapsPay].[utrig_Cl_Project_Benefit_Grp]
+ON [CapsPay].[Cl_Project_Benefit_Grp]
 AFTER UPDATE
 AS
 BEGIN

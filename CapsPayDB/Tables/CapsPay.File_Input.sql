@@ -32,8 +32,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_File_Input
-ON CapsPay.File_Input
+CREATE TRIGGER [CapsPay].[utrig_File_Input]
+ON [CapsPay].[File_Input]
 AFTER UPDATE
 AS
 BEGIN

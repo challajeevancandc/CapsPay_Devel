@@ -47,8 +47,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Em_Project_Employee_History
-ON CapsPay.Em_Project_Employee_History
+CREATE TRIGGER [CapsPay].[utrig_Em_Project_Employee_History]
+ON [CapsPay].[Em_Project_Employee_History]
 AFTER UPDATE
 AS
 BEGIN

@@ -17,8 +17,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Vi_Interface_Audit
-ON CapsPay.Vi_Interface_Audit
+CREATE TRIGGER [CapsPay].[utrig_Vi_Interface_Audit]
+ON [CapsPay].[Vi_Interface_Audit]
 AFTER UPDATE
 AS
 BEGIN

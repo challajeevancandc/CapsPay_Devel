@@ -15,8 +15,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Su_Versions
-ON CapsPay.Su_Versions
+CREATE TRIGGER [CapsPay].[utrig_Su_Versions]
+ON [CapsPay].[Su_Versions]
 AFTER UPDATE
 AS
 BEGIN

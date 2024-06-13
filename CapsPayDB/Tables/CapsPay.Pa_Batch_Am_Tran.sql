@@ -11,8 +11,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Pa_Batch_Am_Tran
-ON CapsPay.Pa_Batch_Am_Tran
+CREATE TRIGGER [CapsPay].[utrig_Pa_Batch_Am_Tran]
+ON [CapsPay].[Pa_Batch_Am_Tran]
 AFTER UPDATE
 AS
 BEGIN

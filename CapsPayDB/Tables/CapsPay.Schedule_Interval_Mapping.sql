@@ -33,8 +33,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Schedule_Interval_Mapping
-ON CapsPay.Schedule_Interval_Mapping
+CREATE TRIGGER [CapsPay].[utrig_Schedule_Interval_Mapping]
+ON [CapsPay].[Schedule_Interval_Mapping]
 AFTER UPDATE
 AS
 BEGIN

@@ -29,8 +29,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Cl_Client_Venue_Load_Detail
-ON CapsPay.Cl_Client_Venue_Load_Detail
+CREATE TRIGGER [CapsPay].[utrig_Cl_Client_Venue_Load_Detail]
+ON [CapsPay].[Cl_Client_Venue_Load_Detail]
 AFTER UPDATE
 AS
 BEGIN

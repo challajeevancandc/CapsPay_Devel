@@ -61,8 +61,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Cc_Cost_Group_Overhead
-ON CapsPay.Cc_Cost_Group_Overhead
+CREATE TRIGGER [CapsPay].[utrig_Cc_Cost_Group_Overhead]
+ON [CapsPay].[Cc_Cost_Group_Overhead]
 AFTER UPDATE
 AS
 BEGIN

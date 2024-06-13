@@ -18,8 +18,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Pr_Invoice_Messages
-ON CapsPay.Pr_Invoice_Messages
+CREATE TRIGGER [CapsPay].[utrig_Pr_Invoice_Messages]
+ON [CapsPay].[Pr_Invoice_Messages]
 AFTER UPDATE
 AS
 BEGIN

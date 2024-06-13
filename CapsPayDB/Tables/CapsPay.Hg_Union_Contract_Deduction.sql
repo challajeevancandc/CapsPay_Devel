@@ -45,8 +45,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Hg_Union_Contract_Deduction
-ON CapsPay.Hg_Union_Contract_Deduction
+CREATE TRIGGER [CapsPay].[utrig_Hg_Union_Contract_Deduction]
+ON [CapsPay].[Hg_Union_Contract_Deduction]
 AFTER UPDATE
 AS
 BEGIN

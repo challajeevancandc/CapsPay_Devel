@@ -26,8 +26,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Mpiphp_Qualifying_Period
-ON CapsPay.Mpiphp_Qualifying_Period
+CREATE TRIGGER [CapsPay].[utrig_Mpiphp_Qualifying_Period]
+ON [CapsPay].[Mpiphp_Qualifying_Period]
 AFTER UPDATE
 AS
 BEGIN

@@ -30,8 +30,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Pr_Tax_Non_Symmetry_Location
-ON CapsPay.Pr_Tax_Non_Symmetry_Location
+CREATE TRIGGER [CapsPay].[utrig_Pr_Tax_Non_Symmetry_Location]
+ON [CapsPay].[Pr_Tax_Non_Symmetry_Location]
 AFTER UPDATE
 AS
 BEGIN

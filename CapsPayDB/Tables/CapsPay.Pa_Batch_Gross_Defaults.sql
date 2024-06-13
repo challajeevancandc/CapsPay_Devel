@@ -36,8 +36,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Pa_Batch_Gross_Defaults
-ON CapsPay.Pa_Batch_Gross_Defaults
+CREATE TRIGGER [CapsPay].[utrig_Pa_Batch_Gross_Defaults]
+ON [CapsPay].[Pa_Batch_Gross_Defaults]
 AFTER UPDATE
 AS
 BEGIN

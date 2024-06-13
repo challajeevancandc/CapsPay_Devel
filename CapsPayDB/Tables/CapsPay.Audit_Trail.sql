@@ -20,8 +20,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Audit_Trail
-ON CapsPay.Audit_Trail
+CREATE TRIGGER [CapsPay].[utrig_Audit_Trail]
+ON [CapsPay].[Audit_Trail]
 AFTER UPDATE
 AS
 BEGIN

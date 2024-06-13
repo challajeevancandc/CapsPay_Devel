@@ -33,8 +33,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Sick_Time_Accrual_Caps_Weekly_Data_Repair
-ON CapsPay.Sick_Time_Accrual_Caps_Weekly_Data_Repair
+CREATE TRIGGER [CapsPay].[utrig_Sick_Time_Accrual_Caps_Weekly_Data_Repair]
+ON [CapsPay].[Sick_Time_Accrual_Caps_Weekly_Data_Repair]
 AFTER UPDATE
 AS
 BEGIN

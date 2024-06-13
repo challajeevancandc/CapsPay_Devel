@@ -16,8 +16,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Sys_Security_User_History
-ON CapsPay.Sys_Security_User_History
+CREATE TRIGGER [CapsPay].[utrig_Sys_Security_User_History]
+ON [CapsPay].[Sys_Security_User_History]
 AFTER UPDATE
 AS
 BEGIN

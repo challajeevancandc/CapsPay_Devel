@@ -36,8 +36,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Eo_Eor_Employee_Minor_Trust_Fund_Credit
-ON CapsPay.Eo_Eor_Employee_Minor_Trust_Fund_Credit
+CREATE TRIGGER [CapsPay].[utrig_Eo_Eor_Employee_Minor_Trust_Fund_Credit]
+ON [CapsPay].[Eo_Eor_Employee_Minor_Trust_Fund_Credit]
 AFTER UPDATE
 AS
 BEGIN

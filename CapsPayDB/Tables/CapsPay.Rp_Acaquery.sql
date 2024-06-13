@@ -26,8 +26,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Rp_Acaquery
-ON CapsPay.Rp_Acaquery
+CREATE TRIGGER [CapsPay].[utrig_Rp_Acaquery]
+ON [CapsPay].[Rp_Acaquery]
 AFTER UPDATE
 AS
 BEGIN

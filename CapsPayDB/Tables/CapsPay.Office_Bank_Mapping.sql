@@ -27,8 +27,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Office_Bank_Mapping
-ON CapsPay.Office_Bank_Mapping
+CREATE TRIGGER [CapsPay].[utrig_Office_Bank_Mapping]
+ON [CapsPay].[Office_Bank_Mapping]
 AFTER UPDATE
 AS
 BEGIN

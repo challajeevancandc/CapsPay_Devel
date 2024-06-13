@@ -14,8 +14,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Sys_User_Crypto_AES_Details
-ON CapsPay.Sys_User_Crypto_AES_Details
+CREATE TRIGGER [CapsPay].[utrig_Sys_User_Crypto_AES_Details]
+ON [CapsPay].[Sys_User_Crypto_AES_Details]
 AFTER UPDATE
 AS
 BEGIN

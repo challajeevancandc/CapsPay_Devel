@@ -85,8 +85,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Cl_Client_History
-ON CapsPay.Cl_Client_History
+CREATE TRIGGER [CapsPay].[utrig_Cl_Client_History]
+ON [CapsPay].[Cl_Client_History]
 AFTER UPDATE
 AS
 BEGIN

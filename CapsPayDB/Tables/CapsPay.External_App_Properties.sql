@@ -29,8 +29,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_External_App_Properties
-ON CapsPay.External_App_Properties
+CREATE TRIGGER [CapsPay].[utrig_External_App_Properties]
+ON [CapsPay].[External_App_Properties]
 AFTER UPDATE
 AS
 BEGIN

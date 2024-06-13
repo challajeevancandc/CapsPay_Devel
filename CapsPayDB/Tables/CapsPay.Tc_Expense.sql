@@ -59,8 +59,8 @@ GO
 
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Tc_Expense
-ON CapsPay.Tc_Expense
+CREATE TRIGGER [CapsPay].[utrig_Tc_Expense]
+ON [CapsPay].[Tc_Expense]
 AFTER UPDATE
 AS
 BEGIN

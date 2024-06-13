@@ -61,8 +61,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Tc_Timecard_Billing_Deduction
-ON CapsPay.Tc_Timecard_Billing_Deduction
+CREATE TRIGGER [CapsPay].[utrig_Tc_Timecard_Billing_Deduction]
+ON [CapsPay].[Tc_Timecard_Billing_Deduction]
 AFTER UPDATE
 AS
 BEGIN

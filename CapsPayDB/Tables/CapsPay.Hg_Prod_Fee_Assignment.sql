@@ -38,8 +38,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Hg_Prod_Fee_Assignment
-ON CapsPay.Hg_Prod_Fee_Assignment
+CREATE TRIGGER [CapsPay].[utrig_Hg_Prod_Fee_Assignment]
+ON [CapsPay].[Hg_Prod_Fee_Assignment]
 AFTER UPDATE
 AS
 BEGIN

@@ -24,8 +24,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_File_Formats
-ON CapsPay.File_Formats
+CREATE TRIGGER [CapsPay].[utrig_File_Formats]
+ON [CapsPay].[File_Formats]
 AFTER UPDATE
 AS
 BEGIN

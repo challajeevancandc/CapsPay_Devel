@@ -25,8 +25,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Cc_Acct_Type
-ON CapsPay.Cc_Acct_Type
+CREATE TRIGGER [CapsPay].[utrig_Cc_Acct_Type]
+ON [CapsPay].[Cc_Acct_Type]
 AFTER UPDATE
 AS
 BEGIN

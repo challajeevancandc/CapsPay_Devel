@@ -28,8 +28,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Su_Holiday_Def
-ON CapsPay.Su_Holiday_Def
+CREATE TRIGGER [CapsPay].[utrig_Su_Holiday_Def]
+ON [CapsPay].[Su_Holiday_Def]
 AFTER UPDATE
 AS
 BEGIN

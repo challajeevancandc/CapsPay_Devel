@@ -18,8 +18,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Schedule_Checkstub_Log
-ON CapsPay.Schedule_Checkstub_Log
+CREATE TRIGGER [CapsPay].[utrig_Schedule_Checkstub_Log]
+ON [CapsPay].[Schedule_Checkstub_Log]
 AFTER UPDATE
 AS
 BEGIN

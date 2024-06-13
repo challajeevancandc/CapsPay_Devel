@@ -11,8 +11,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Rp_Report_Audit_Error
-ON CapsPay.Rp_Report_Audit_Error
+CREATE TRIGGER [CapsPay].[utrig_Rp_Report_Audit_Error]
+ON [CapsPay].[Rp_Report_Audit_Error]
 AFTER UPDATE
 AS
 BEGIN

@@ -30,8 +30,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Cl_Client_Ot_Prem_Mult
-ON CapsPay.Cl_Client_Ot_Prem_Mult
+CREATE TRIGGER [CapsPay].[utrig_Cl_Client_Ot_Prem_Mult]
+ON [CapsPay].[Cl_Client_Ot_Prem_Mult]
 AFTER UPDATE
 AS
 BEGIN

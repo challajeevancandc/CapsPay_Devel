@@ -68,8 +68,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Ps_Eor_Tax
-ON CapsPay.Ps_Eor_Tax
+CREATE TRIGGER [CapsPay].[utrig_Ps_Eor_Tax]
+ON [CapsPay].[Ps_Eor_Tax]
 AFTER UPDATE
 AS
 BEGIN

@@ -27,8 +27,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Cf_Wc_Occ_Code_Department_Mapping
-ON CapsPay.Cf_Wc_Occ_Code_Department_Mapping
+CREATE TRIGGER [CapsPay].[utrig_Cf_Wc_Occ_Code_Department_Mapping]
+ON [CapsPay].[Cf_Wc_Occ_Code_Department_Mapping]
 AFTER UPDATE
 AS
 BEGIN

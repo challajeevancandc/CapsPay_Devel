@@ -13,8 +13,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Aa_Ach_Banking_Type
-ON CapsPay.Aa_Ach_Banking_Type
+CREATE TRIGGER [CapsPay].[utrig_Aa_Ach_Banking_Type]
+ON [CapsPay].[Aa_Ach_Banking_Type]
 AFTER UPDATE
 AS
 BEGIN

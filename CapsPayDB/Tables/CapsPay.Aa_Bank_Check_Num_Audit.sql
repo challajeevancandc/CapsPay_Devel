@@ -24,8 +24,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Aa_Bank_Check_Num_Audit
-ON CapsPay.Aa_Bank_Check_Num_Audit
+CREATE TRIGGER [CapsPay].[utrig_Aa_Bank_Check_Num_Audit]
+ON [CapsPay].[Aa_Bank_Check_Num_Audit]
 AFTER UPDATE
 AS
 BEGIN

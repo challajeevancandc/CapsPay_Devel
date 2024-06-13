@@ -29,8 +29,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Hg_State_Min_Call
-ON CapsPay.Hg_State_Min_Call
+CREATE TRIGGER [CapsPay].[utrig_Hg_State_Min_Call]
+ON [CapsPay].[Hg_State_Min_Call]
 AFTER UPDATE
 AS
 BEGIN

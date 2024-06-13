@@ -57,8 +57,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Cf_Wc_State
-ON CapsPay.Cf_Wc_State
+CREATE TRIGGER [CapsPay].[utrig_Cf_Wc_State]
+ON [CapsPay].[Cf_Wc_State]
 AFTER UPDATE
 AS
 BEGIN

@@ -23,8 +23,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Upload_Reports_File_Reference
-ON CapsPay.Upload_Reports_File_Reference
+CREATE TRIGGER [CapsPay].[utrig_Upload_Reports_File_Reference]
+ON [CapsPay].[Upload_Reports_File_Reference]
 AFTER UPDATE
 AS
 BEGIN

@@ -44,8 +44,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Vacation_Accrual
-ON CapsPay.Vacation_Accrual
+CREATE TRIGGER [CapsPay].[utrig_Vacation_Accrual]
+ON [CapsPay].[Vacation_Accrual]
 AFTER UPDATE
 AS
 BEGIN

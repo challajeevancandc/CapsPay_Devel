@@ -11,8 +11,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_vi_interface_occ_code_map
-ON CapsPay.vi_interface_occ_code_map
+CREATE TRIGGER [CapsPay].[utrig_vi_interface_occ_code_map]
+ON [CapsPay].[vi_interface_occ_code_map]
 AFTER UPDATE
 AS
 BEGIN

@@ -55,8 +55,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Tc_Other_Pay
-ON CapsPay.Tc_Other_Pay
+CREATE TRIGGER [CapsPay].[utrig_Tc_Other_Pay]
+ON [CapsPay].[Tc_Other_Pay]
 AFTER UPDATE
 AS
 BEGIN

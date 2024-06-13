@@ -21,8 +21,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Vi_Interface_Batch
-ON CapsPay.Vi_Interface_Batch
+CREATE TRIGGER [CapsPay].[utrig_Vi_Interface_Batch]
+ON [CapsPay].[Vi_Interface_Batch]
 AFTER UPDATE
 AS
 BEGIN

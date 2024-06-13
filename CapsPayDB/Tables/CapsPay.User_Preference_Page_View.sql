@@ -30,8 +30,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_User_Preference_Page_View
-ON CapsPay.User_Preference_Page_View
+CREATE TRIGGER [CapsPay].[utrig_User_Preference_Page_View]
+ON [CapsPay].[User_Preference_Page_View]
 AFTER UPDATE
 AS
 BEGIN

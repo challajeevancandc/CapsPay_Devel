@@ -22,8 +22,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Ps_Deduction
-ON CapsPay.Ps_Deduction
+CREATE TRIGGER [CapsPay].[utrig_Ps_Deduction]
+ON [CapsPay].[Ps_Deduction]
 AFTER UPDATE
 AS
 BEGIN

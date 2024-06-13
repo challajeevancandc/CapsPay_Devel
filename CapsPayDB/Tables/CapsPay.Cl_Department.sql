@@ -28,8 +28,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Cl_Department
-ON CapsPay.Cl_Department
+CREATE TRIGGER [CapsPay].[utrig_Cl_Department]
+ON [CapsPay].[Cl_Department]
 AFTER UPDATE
 AS
 BEGIN

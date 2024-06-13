@@ -29,8 +29,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Pr_Deduction_Limit
-ON CapsPay.Pr_Deduction_Limit
+CREATE TRIGGER [CapsPay].[utrig_Pr_Deduction_Limit]
+ON [CapsPay].[Pr_Deduction_Limit]
 AFTER UPDATE
 AS
 BEGIN

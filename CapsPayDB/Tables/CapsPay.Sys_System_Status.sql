@@ -27,8 +27,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Sys_System_Status
-ON CapsPay.Sys_System_Status
+CREATE TRIGGER [CapsPay].[utrig_Sys_System_Status]
+ON [CapsPay].[Sys_System_Status]
 AFTER UPDATE
 AS
 BEGIN

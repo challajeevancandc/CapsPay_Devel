@@ -45,8 +45,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Rp_Report_Param
-ON CapsPay.Rp_Report_Param
+CREATE TRIGGER [CapsPay].[utrig_Rp_Report_Param]
+ON [CapsPay].[Rp_Report_Param]
 AFTER UPDATE
 AS
 BEGIN

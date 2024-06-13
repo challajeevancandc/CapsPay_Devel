@@ -36,8 +36,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Sick_Time_Accrual_Processed_History_Data_Revised
-ON CapsPay.Sick_Time_Accrual_Processed_History_Data_Revised
+CREATE TRIGGER [CapsPay].[utrig_Sick_Time_Accrual_Processed_History_Data_Revised]
+ON [CapsPay].[Sick_Time_Accrual_Processed_History_Data_Revised]
 AFTER UPDATE
 AS
 BEGIN

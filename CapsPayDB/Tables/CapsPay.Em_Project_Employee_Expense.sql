@@ -45,8 +45,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Em_Project_Employee_Expense
-ON CapsPay.Em_Project_Employee_Expense
+CREATE TRIGGER [CapsPay].[utrig_Em_Project_Employee_Expense]
+ON [CapsPay].[Em_Project_Employee_Expense]
 AFTER UPDATE
 AS
 BEGIN

@@ -42,8 +42,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Ax_Union_Holiday
-ON CapsPay.Ax_Union_Holiday
+CREATE TRIGGER [CapsPay].[utrig_Ax_Union_Holiday]
+ON [CapsPay].[Ax_Union_Holiday]
 AFTER UPDATE
 AS
 BEGIN

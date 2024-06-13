@@ -39,8 +39,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Eo_Eor_Employee_Garnishment_Credit
-ON CapsPay.Eo_Eor_Employee_Garnishment_Credit
+CREATE TRIGGER [CapsPay].[utrig_Eo_Eor_Employee_Garnishment_Credit]
+ON [CapsPay].[Eo_Eor_Employee_Garnishment_Credit]
 AFTER UPDATE
 AS
 BEGIN

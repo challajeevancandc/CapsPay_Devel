@@ -22,8 +22,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Payroll_Input
-ON CapsPay.Payroll_Input
+CREATE TRIGGER [CapsPay].[utrig_Payroll_Input]
+ON [CapsPay].[Payroll_Input]
 AFTER UPDATE
 AS
 BEGIN

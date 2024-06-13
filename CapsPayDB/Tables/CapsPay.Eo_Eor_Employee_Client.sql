@@ -41,8 +41,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Eo_Eor_Employee_Client
-ON CapsPay.Eo_Eor_Employee_Client
+CREATE TRIGGER [CapsPay].[utrig_Eo_Eor_Employee_Client]
+ON [CapsPay].[Eo_Eor_Employee_Client]
 AFTER UPDATE
 AS
 BEGIN

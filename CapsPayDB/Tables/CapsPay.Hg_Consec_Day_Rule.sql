@@ -33,8 +33,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Hg_Consec_Day_Rule
-ON CapsPay.Hg_Consec_Day_Rule
+CREATE TRIGGER [CapsPay].[utrig_Hg_Consec_Day_Rule]
+ON [CapsPay].[Hg_Consec_Day_Rule]
 AFTER UPDATE
 AS
 BEGIN

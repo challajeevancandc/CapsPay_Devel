@@ -25,8 +25,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Pr_Invoice_Payment_Batch
-ON CapsPay.Pr_Invoice_Payment_Batch
+CREATE TRIGGER [CapsPay].[utrig_Pr_Invoice_Payment_Batch]
+ON [CapsPay].[Pr_Invoice_Payment_Batch]
 AFTER UPDATE
 AS
 BEGIN

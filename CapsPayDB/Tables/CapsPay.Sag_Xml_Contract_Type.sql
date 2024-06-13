@@ -24,8 +24,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Sag_Xml_Contract_Type
-ON CapsPay.Sag_Xml_Contract_Type
+CREATE TRIGGER [CapsPay].[utrig_Sag_Xml_Contract_Type]
+ON [CapsPay].[Sag_Xml_Contract_Type]
 AFTER UPDATE
 AS
 BEGIN

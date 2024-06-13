@@ -34,8 +34,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Cl_Client_Sick_Time_Pool
-ON CapsPay.Cl_Client_Sick_Time_Pool
+CREATE TRIGGER [CapsPay].[utrig_Cl_Client_Sick_Time_Pool]
+ON [CapsPay].[Cl_Client_Sick_Time_Pool]
 AFTER UPDATE
 AS
 BEGIN

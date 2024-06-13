@@ -70,8 +70,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Fr_Fringe_Mapping
-ON CapsPay.Fr_Fringe_Mapping
+CREATE TRIGGER [CapsPay].[utrig_Fr_Fringe_Mapping]
+ON [CapsPay].[Fr_Fringe_Mapping]
 AFTER UPDATE
 AS
 BEGIN

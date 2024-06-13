@@ -31,8 +31,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Hg_Rule_Long_Day
-ON CapsPay.Hg_Rule_Long_Day
+CREATE TRIGGER [CapsPay].[utrig_Hg_Rule_Long_Day]
+ON [CapsPay].[Hg_Rule_Long_Day]
 AFTER UPDATE
 AS
 BEGIN

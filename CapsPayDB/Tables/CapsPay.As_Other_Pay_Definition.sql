@@ -31,8 +31,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_As_Other_Pay_Definition
-ON CapsPay.As_Other_Pay_Definition
+CREATE TRIGGER [CapsPay].[utrig_As_Other_Pay_Definition]
+ON [CapsPay].[As_Other_Pay_Definition]
 AFTER UPDATE
 AS
 BEGIN

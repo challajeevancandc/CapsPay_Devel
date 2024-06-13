@@ -29,8 +29,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Pr_Tax_Non_Symmetry_Employee_Type
-ON CapsPay.Pr_Tax_Non_Symmetry_Employee_Type
+CREATE TRIGGER [CapsPay].[utrig_Pr_Tax_Non_Symmetry_Employee_Type]
+ON [CapsPay].[Pr_Tax_Non_Symmetry_Employee_Type]
 AFTER UPDATE
 AS
 BEGIN

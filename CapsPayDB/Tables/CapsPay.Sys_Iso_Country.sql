@@ -24,8 +24,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Sys_Iso_Country
-ON CapsPay.Sys_Iso_Country
+CREATE TRIGGER [CapsPay].[utrig_Sys_Iso_Country]
+ON [CapsPay].[Sys_Iso_Country]
 AFTER UPDATE
 AS
 BEGIN

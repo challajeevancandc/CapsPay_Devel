@@ -29,8 +29,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Pr_Garnishment_Type
-ON CapsPay.Pr_Garnishment_Type
+CREATE TRIGGER [CapsPay].[utrig_Pr_Garnishment_Type]
+ON [CapsPay].[Pr_Garnishment_Type]
 AFTER UPDATE
 AS
 BEGIN

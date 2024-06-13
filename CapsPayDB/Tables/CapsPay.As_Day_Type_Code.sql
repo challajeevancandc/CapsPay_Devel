@@ -28,8 +28,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_As_Day_Type_Code
-ON CapsPay.As_Day_Type_Code
+CREATE TRIGGER [CapsPay].[utrig_As_Day_Type_Code]
+ON [CapsPay].[As_Day_Type_Code]
 AFTER UPDATE
 AS
 BEGIN

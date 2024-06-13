@@ -85,8 +85,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Vi_Interface_Timecard
-ON CapsPay.Vi_Interface_Timecard
+CREATE TRIGGER [CapsPay].[utrig_Vi_Interface_Timecard]
+ON [CapsPay].[Vi_Interface_Timecard]
 AFTER UPDATE
 AS
 BEGIN

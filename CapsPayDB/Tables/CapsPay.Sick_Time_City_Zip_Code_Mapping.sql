@@ -34,8 +34,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Sick_Time_City_Zip_Code_Mapping
-ON CapsPay.Sick_Time_City_Zip_Code_Mapping
+CREATE TRIGGER [CapsPay].[utrig_Sick_Time_City_Zip_Code_Mapping]
+ON [CapsPay].[Sick_Time_City_Zip_Code_Mapping]
 AFTER UPDATE
 AS
 BEGIN

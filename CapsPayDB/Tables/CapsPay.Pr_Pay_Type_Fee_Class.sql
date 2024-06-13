@@ -32,8 +32,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Pr_Pay_Type_Fee_Class
-ON CapsPay.Pr_Pay_Type_Fee_Class
+CREATE TRIGGER [CapsPay].[utrig_Pr_Pay_Type_Fee_Class]
+ON [CapsPay].[Pr_Pay_Type_Fee_Class]
 AFTER UPDATE
 AS
 BEGIN

@@ -27,8 +27,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Hg_Ot_Rule
-ON CapsPay.Hg_Ot_Rule
+CREATE TRIGGER [CapsPay].[utrig_Hg_Ot_Rule]
+ON [CapsPay].[Hg_Ot_Rule]
 AFTER UPDATE
 AS
 BEGIN

@@ -29,8 +29,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Aa_Tca_Hierarchy
-ON CapsPay.Aa_Tca_Hierarchy
+CREATE TRIGGER [CapsPay].[utrig_Aa_Tca_Hierarchy]
+ON [CapsPay].[Aa_Tca_Hierarchy]
 AFTER UPDATE
 AS
 BEGIN

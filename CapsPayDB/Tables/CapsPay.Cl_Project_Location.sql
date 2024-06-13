@@ -51,8 +51,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Cl_Project_Location
-ON CapsPay.Cl_Project_Location
+CREATE TRIGGER [CapsPay].[utrig_Cl_Project_Location]
+ON [CapsPay].[Cl_Project_Location]
 AFTER UPDATE
 AS
 BEGIN

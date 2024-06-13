@@ -24,8 +24,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Pr_Tax_States_Non_Res_Cert
-ON CapsPay.Pr_Tax_States_Non_Res_Cert
+CREATE TRIGGER [CapsPay].[utrig_Pr_Tax_States_Non_Res_Cert]
+ON [CapsPay].[Pr_Tax_States_Non_Res_Cert]
 AFTER UPDATE
 AS
 BEGIN

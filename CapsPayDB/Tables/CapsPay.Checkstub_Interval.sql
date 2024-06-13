@@ -13,8 +13,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Checkstub_Interval
-ON CapsPay.Checkstub_Interval
+CREATE TRIGGER [CapsPay].[utrig_Checkstub_Interval]
+ON [CapsPay].[Checkstub_Interval]
 AFTER UPDATE
 AS
 BEGIN

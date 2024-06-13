@@ -18,8 +18,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Invoice_Group_Totals
-ON CapsPay.Invoice_Group_Totals
+CREATE TRIGGER [CapsPay].[utrig_Invoice_Group_Totals]
+ON [CapsPay].[Invoice_Group_Totals]
 AFTER UPDATE
 AS
 BEGIN

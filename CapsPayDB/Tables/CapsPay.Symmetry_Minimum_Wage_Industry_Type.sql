@@ -42,8 +42,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Symmetry_Minimum_Wage_Industry_Type
-ON CapsPay.Symmetry_Minimum_Wage_Industry_Type
+CREATE TRIGGER [CapsPay].[utrig_Symmetry_Minimum_Wage_Industry_Type]
+ON [CapsPay].[Symmetry_Minimum_Wage_Industry_Type]
 AFTER UPDATE
 AS
 BEGIN

@@ -38,8 +38,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Aa_Employee_Type
-ON CapsPay.Aa_Employee_Type
+CREATE TRIGGER [CapsPay].[utrig_Aa_Employee_Type]
+ON [CapsPay].[Aa_Employee_Type]
 AFTER UPDATE
 AS
 BEGIN

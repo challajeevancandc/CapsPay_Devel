@@ -26,8 +26,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Hg_Change_Of_Day_Rule
-ON CapsPay.Hg_Change_Of_Day_Rule
+CREATE TRIGGER [CapsPay].[utrig_Hg_Change_Of_Day_Rule]
+ON [CapsPay].[Hg_Change_Of_Day_Rule]
 AFTER UPDATE
 AS
 BEGIN

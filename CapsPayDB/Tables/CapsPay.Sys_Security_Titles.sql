@@ -21,8 +21,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Sys_Security_Titles
-ON CapsPay.Sys_Security_Titles
+CREATE TRIGGER [CapsPay].[utrig_Sys_Security_Titles]
+ON [CapsPay].[Sys_Security_Titles]
 AFTER UPDATE
 AS
 BEGIN

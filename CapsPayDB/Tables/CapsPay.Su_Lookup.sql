@@ -28,8 +28,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Su_Lookup
-ON CapsPay.Su_Lookup
+CREATE TRIGGER [CapsPay].[utrig_Su_Lookup]
+ON [CapsPay].[Su_Lookup]
 AFTER UPDATE
 AS
 BEGIN

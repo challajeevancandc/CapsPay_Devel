@@ -22,8 +22,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Upload_File_Details
-ON CapsPay.Upload_File_Details
+CREATE TRIGGER [CapsPay].[utrig_Upload_File_Details]
+ON [CapsPay].[Upload_File_Details]
 AFTER UPDATE
 AS
 BEGIN

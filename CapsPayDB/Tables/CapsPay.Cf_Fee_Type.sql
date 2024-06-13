@@ -83,8 +83,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Cf_Fee_Type
-ON CapsPay.Cf_Fee_Type
+CREATE TRIGGER [CapsPay].[utrig_Cf_Fee_Type]
+ON [CapsPay].[Cf_Fee_Type]
 AFTER UPDATE
 AS
 BEGIN

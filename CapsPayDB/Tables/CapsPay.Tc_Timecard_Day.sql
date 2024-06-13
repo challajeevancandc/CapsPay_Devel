@@ -148,8 +148,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Tc_Timecard_Day
-ON CapsPay.Tc_Timecard_Day
+CREATE TRIGGER [CapsPay].[utrig_Tc_Timecard_Day]
+ON [CapsPay].[Tc_Timecard_Day]
 AFTER UPDATE
 AS
 BEGIN

@@ -26,8 +26,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Ps_Stop_Payment_Header
-ON CapsPay.Ps_Stop_Payment_Header
+CREATE TRIGGER [CapsPay].[utrig_Ps_Stop_Payment_Header]
+ON [CapsPay].[Ps_Stop_Payment_Header]
 AFTER UPDATE
 AS
 BEGIN

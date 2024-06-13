@@ -31,8 +31,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Hg_Spread_Of_Hours_Rule_Header
-ON CapsPay.Hg_Spread_Of_Hours_Rule_Header
+CREATE TRIGGER [CapsPay].[utrig_Hg_Spread_Of_Hours_Rule_Header]
+ON [CapsPay].[Hg_Spread_Of_Hours_Rule_Header]
 AFTER UPDATE
 AS
 BEGIN

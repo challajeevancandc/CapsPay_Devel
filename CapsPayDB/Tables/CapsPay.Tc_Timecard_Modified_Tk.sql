@@ -29,8 +29,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Tc_Timecard_Modified_Tk
-ON CapsPay.Tc_Timecard_Modified_Tk
+CREATE TRIGGER [CapsPay].[utrig_Tc_Timecard_Modified_Tk]
+ON [CapsPay].[Tc_Timecard_Modified_Tk]
 AFTER UPDATE
 AS
 BEGIN

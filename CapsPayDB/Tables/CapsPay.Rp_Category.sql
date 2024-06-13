@@ -15,8 +15,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Rp_Category
-ON CapsPay.Rp_Category
+CREATE TRIGGER [CapsPay].[utrig_Rp_Category]
+ON [CapsPay].[Rp_Category]
 AFTER UPDATE
 AS
 BEGIN

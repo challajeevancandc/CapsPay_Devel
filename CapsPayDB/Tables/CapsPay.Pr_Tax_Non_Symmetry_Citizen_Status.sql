@@ -25,8 +25,8 @@ ALTER TABLE [CapsPay].[Pr_Tax_Non_Symmetry_Citizen_Status] WITH NOCHECK ADD CONS
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Pr_Tax_Non_Symmetry_Citizen_Status
-ON CapsPay.Pr_Tax_Non_Symmetry_Citizen_Status
+CREATE TRIGGER [CapsPay].[utrig_Pr_Tax_Non_Symmetry_Citizen_Status]
+ON [CapsPay].[Pr_Tax_Non_Symmetry_Citizen_Status]
 AFTER UPDATE
 AS
 BEGIN

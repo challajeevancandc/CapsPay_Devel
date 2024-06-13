@@ -34,8 +34,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Eo_Eor_Loan_Out_Corp_State
-ON CapsPay.Eo_Eor_Loan_Out_Corp_State
+CREATE TRIGGER [CapsPay].[utrig_Eo_Eor_Loan_Out_Corp_State]
+ON [CapsPay].[Eo_Eor_Loan_Out_Corp_State]
 AFTER UPDATE
 AS
 BEGIN

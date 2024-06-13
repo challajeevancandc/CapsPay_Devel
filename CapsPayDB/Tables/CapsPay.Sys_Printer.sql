@@ -31,8 +31,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Sys_Printer
-ON CapsPay.Sys_Printer
+CREATE TRIGGER [CapsPay].[utrig_Sys_Printer]
+ON [CapsPay].[Sys_Printer]
 AFTER UPDATE
 AS
 BEGIN

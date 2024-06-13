@@ -25,8 +25,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Fr_Fringe_Rule
-ON CapsPay.Fr_Fringe_Rule
+CREATE TRIGGER [CapsPay].[utrig_Fr_Fringe_Rule]
+ON [CapsPay].[Fr_Fringe_Rule]
 AFTER UPDATE
 AS
 BEGIN

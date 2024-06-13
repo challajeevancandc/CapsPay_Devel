@@ -26,8 +26,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Hg_Union_Contract_Benefit_Group
-ON CapsPay.Hg_Union_Contract_Benefit_Group
+CREATE TRIGGER [CapsPay].[utrig_Hg_Union_Contract_Benefit_Group]
+ON [CapsPay].[Hg_Union_Contract_Benefit_Group]
 AFTER UPDATE
 AS
 BEGIN

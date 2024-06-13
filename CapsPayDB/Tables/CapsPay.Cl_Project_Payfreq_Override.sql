@@ -30,8 +30,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Cl_Project_Payfreq_Override
-ON CapsPay.Cl_Project_Payfreq_Override
+CREATE TRIGGER [CapsPay].[utrig_Cl_Project_Payfreq_Override]
+ON [CapsPay].[Cl_Project_Payfreq_Override]
 AFTER UPDATE
 AS
 BEGIN

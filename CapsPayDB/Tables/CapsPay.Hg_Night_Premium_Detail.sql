@@ -41,8 +41,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Hg_Night_Premium_Detail
-ON CapsPay.Hg_Night_Premium_Detail
+CREATE TRIGGER [CapsPay].[utrig_Hg_Night_Premium_Detail]
+ON [CapsPay].[Hg_Night_Premium_Detail]
 AFTER UPDATE
 AS
 BEGIN

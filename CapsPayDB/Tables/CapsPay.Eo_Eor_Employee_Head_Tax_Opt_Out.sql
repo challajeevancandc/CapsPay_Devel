@@ -35,8 +35,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Eo_Eor_Employee_Head_Tax_Opt_Out
-ON CapsPay.Eo_Eor_Employee_Head_Tax_Opt_Out
+CREATE TRIGGER [CapsPay].[utrig_Eo_Eor_Employee_Head_Tax_Opt_Out]
+ON [CapsPay].[Eo_Eor_Employee_Head_Tax_Opt_Out]
 AFTER UPDATE
 AS
 BEGIN

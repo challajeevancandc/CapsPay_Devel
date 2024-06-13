@@ -25,8 +25,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Schedule_Job_Log
-ON CapsPay.Schedule_Job_Log
+CREATE TRIGGER [CapsPay].[utrig_Schedule_Job_Log]
+ON [CapsPay].[Schedule_Job_Log]
 AFTER UPDATE
 AS
 BEGIN

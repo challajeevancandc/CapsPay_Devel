@@ -36,8 +36,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_As_Expense_Scale_Rate
-ON CapsPay.As_Expense_Scale_Rate
+CREATE TRIGGER [CapsPay].[utrig_As_Expense_Scale_Rate]
+ON [CapsPay].[As_Expense_Scale_Rate]
 AFTER UPDATE
 AS
 BEGIN

@@ -55,8 +55,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Ps_Pay_Sheet
-ON CapsPay.Ps_Pay_Sheet
+CREATE TRIGGER [CapsPay].[utrig_Ps_Pay_Sheet]
+ON [CapsPay].[Ps_Pay_Sheet]
 AFTER UPDATE
 AS
 BEGIN

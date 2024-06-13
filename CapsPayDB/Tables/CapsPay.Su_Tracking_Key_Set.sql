@@ -55,8 +55,8 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TRIGGER CapsPay.utrig_Su_Tracking_Key_Set
-ON CapsPay.Su_Tracking_Key_Set
+CREATE TRIGGER [CapsPay].[utrig_Su_Tracking_Key_Set]
+ON [CapsPay].[Su_Tracking_Key_Set]
 AFTER UPDATE
 AS
 BEGIN
