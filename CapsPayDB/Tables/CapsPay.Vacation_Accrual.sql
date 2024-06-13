@@ -22,7 +22,8 @@ CREATE TABLE [CapsPay].[Vacation_Accrual]
 [Is_Active] BIT  NOT NULL CONSTRAINT [DF_Vacation_Accrual_Is_Active] DEFAULT ((0)),
 [Is_Deleted] [BIT] NOT NULL CONSTRAINT [DF_Vacation_Accrual_Is_Deleted] DEFAULT ((0)),
 [Updated_By] [INT] NULL CONSTRAINT [DF_Vacation_Accrual_Updated_By] DEFAULT ((0)),
-[Update_Count] [INT] NULL
+[Update_Count] [INT] NULL,
+[Updated_on] DATETIME
 --[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 --[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
  CONSTRAINT [PK_Vacation_Accrual] PRIMARY KEY CLUSTERED 
@@ -72,7 +73,8 @@ SET NOCOUNT ON
                                                                 Is_Active,
                                                                 Is_Deleted,
                                                                 Updated_By,
-                                                                Update_Count)
+                                                                Update_Count,
+															    Updated_On)
     SELECT      dd.Vacation_Accrual_Id,
                 dd.Client_Id,
                 dd.Wait_Period,
@@ -95,7 +97,8 @@ SET NOCOUNT ON
                 dd.Is_Active,
                 dd.Is_Deleted,
                 dd.Updated_By,
-                dd.Update_Count
+                dd.Update_Count,
+				dd.Updated_On
       FROM      Inserted id
      INNER JOIN Deleted dd
         ON id.Vacation_Accrual_Id = dd.Vacation_Accrual_Id
@@ -120,6 +123,9 @@ SET NOCOUNT ON
                OR   ISNULL(id.Is_Active, 0) != ISNULL(dd.Is_Active, 0)
                OR   ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
                OR   ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
-               OR   ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0));
+               OR   ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+			   OR   ISNULL(id.Updated_On, 0) != ISNULL(dd.Updated_On, 0));
 END;
 GO
+
+
