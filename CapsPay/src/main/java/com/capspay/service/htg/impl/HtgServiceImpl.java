@@ -2307,6 +2307,8 @@ public class HtgServiceImpl implements HtgService
 							if (currentMultiplier.compareTo(htgOtPremiumMultiplierDto.getMultiplier()) == 0) {
 								if(tch.getGuaranteeHours().compareTo(currentTime)==-1 || tch.getGuaranteeHours().compareTo(currentTime)==0) {
 									currentMultiplier = htgOtPremiumMultiplierDto.getOtPremiumMultiplier();
+								}else if((tch.getGuaranteeHours().compareTo(currentTime)==1) && (tcd.getGridConsecutiveDay()==6 || tcd.getGridConsecutiveDay()==7)){
+									currentMultiplier = htgOtPremiumMultiplierDto.getOtPremiumMultiplier();
 								}
 							}
 						}
