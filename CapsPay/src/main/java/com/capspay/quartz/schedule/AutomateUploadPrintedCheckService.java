@@ -2,12 +2,10 @@ package com.capspay.quartz.schedule;
 
 import java.io.File;
 import java.io.FilenameFilter;
-import java.net.URLEncoder;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.apache.commons.lang.StringEscapeUtils;
 import org.apache.http.HttpResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,6 +29,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Calendar;
 import java.util.Date;
 import com.capspay.model.system.ScheduleErrorLog;
@@ -58,11 +58,15 @@ public class AutomateUploadPrintedCheckService {
 
 	public void uploadOriginalChecksToFMS() {
 
-		logger.info("AutomatePrintedCheckService -> uploadPrintedChecks");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		LocalDateTime date = LocalDateTime.now();
+		DateTimeFormatter format1 =
+				DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
 		try {
 			int isCheckIntervalEnabled = 0;
 			String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
 			String scheduleJob = ScheduleErrorLog.FMS_PRINTED_CHECKS_UPLOAD;
+
 
 			AuthResponse ar = commonController.fmsAuthentication("PCHK");
 			isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval, scheduleJob);
@@ -76,16 +80,16 @@ public class AutomateUploadPrintedCheckService {
 				//logger.info("invoice list size "+invoiceDetails.size());
 
 				for (OriginalCheckFMSDto invcDtls : invoiceDetails) {
-					String params = StringEscapeUtils.escapeHtml(invcDtls.getInvoiceGroupId() + "");
+					String params = invcDtls.getInvoiceGroupId() + "";
 					commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId() + "", "PCHK", "Job triggered for - " + invcDtls.getInvoiceGroupId());
 					String orgnlPrntChkPath = environment.getProperty("FILESERVER_PRNTDCHK_OUTPATH");
-					String fileName = StringEscapeUtils.escapeHtml(invcDtls.getInvoiceGroupId() + "_Checks.pdf");
+					String fileName = invcDtls.getInvoiceGroupId() + "_Checks.pdf";
 					File checkFile = new File(orgnlPrntChkPath, fileName);
 
 					commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId() + "", "PCHK", "File - " + checkFile.getAbsolutePath() + " exists? : " + checkFile.exists());
 
 					if (checkFile.exists()) {
-						String token = URLEncoder.encode(ar.getAccessToken());
+						String token = ar.getAccessToken();
 						FileDataVO fileDataVO = new FileDataVO();
 						MetadataResponseVO getTenantMetadata = null;
 						getTenantMetadata = commonController.getTenantMetadata(token, environment.getProperty("PCHK_TEMPLATE_ID"), "PCHK", params);
@@ -110,19 +114,17 @@ public class AutomateUploadPrintedCheckService {
 						fileDataVO.setClientParentId(invcDtls.getParentClientId());
 						fileDataVO.setClientParentOrgId(invcDtls.getParentClientOrgId());
 						fileDataVO.setClientParentName(invcDtls.getParentClientName());
-
 						fileDataVO.setToken(token);
 
 						//Create Org structure on FMS for project
-						//fileDataVO=createOrgServiceV2.createOrg(fileDataVO,ar);
+						fileDataVO = createOrgServiceV2.createOrg(fileDataVO, ar);
 						fileDataVO.setDefaultOrganizationId(fileDataVO.getProjectOrganizationId() + "");
 
-						GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = commonController.uploadStep1API(token, StringEscapeUtils.escapeHtml("printedCheckUpload"), StringEscapeUtils.escapeHtml("PCHK"), params);
-
+						GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = commonController.uploadStep1API(token, "printedCheckUpload", "PCHK", params);
 						fileDataVO.setFileRefId(getPreSignedURLResponseVO.getFileKey());
 						ObjectMapper objectMapper = new ObjectMapper();
 						objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-						boolean status = commonController.uploadFileToS3(getPreSignedURLResponseVO, checkFile, fileDataVO, StringEscapeUtils.escapeHtml("PCHK"), params);
+						boolean status = commonController.uploadFileToS3(getPreSignedURLResponseVO, checkFile, fileDataVO, "PCHK", params);
 						if (!status) {
 							commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId() + "", "PCHK", "Job running - " + "error in uploading " + invcDtls.getInvoiceGroupId() + " file to S3");
 						} else if (status) {
@@ -138,6 +140,7 @@ public class AutomateUploadPrintedCheckService {
 								//	logger.info(invcDtls.getInvoiceGroupId()+" check uploaded to S3 and details updated to FMS successfully with the reference Id: " + refId);
 								if (checkFile.delete()) {
 									commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId() + "", "PCHK", invcDtls.getInvoiceGroupId() + " file has been deleted successfully-");
+									//	logger.info(fileName+" file has been deleted successfully");
 								}
 								try {
 									File fxsPrintedCheck = new File(environment.getProperty("MOUNT_PATH") + "printedChecks/", fileName);
