@@ -92,6 +92,9 @@ public class Eor implements Serializable {
 	@Column(name = "Updated_By")
 	private Integer updateUser;
 
+	@Column(name = "Is_Copy_Check_File_In_Export_Path")
+	private Integer isCopyCheckFileInExportPath;
+
 	public Integer getEorId() {
 		return eorId;
 	}
@@ -284,4 +287,11 @@ public class Eor implements Serializable {
 		this.updateUser = updateUser;
 	}
 
+	public Integer getIsCopyCheckFileInExportPath() {
+		return isCopyCheckFileInExportPath;
+	}
+
+	public void setIsCopyCheckFileInExportPath(Integer isCopyCheckFileInExportPath) {
+		this.isCopyCheckFileInExportPath = isCopyCheckFileInExportPath;
+	}
 }

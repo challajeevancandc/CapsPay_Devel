@@ -178,12 +178,32 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 			xtype : 'displayfield',
 			fieldLabel : 'Last Invoice No.',
 			name : 'lastInvoiceNum'
-		}, {
-			xtype : 'checkboxfield',
-			fieldLabel : 'Force SUI on Res',
-			inputValue : 1,
-			uncheckedValue : 0,
-			name : 'isForceSuiOnRes'
+		},{
+			xtype : 'container',
+			layout : {
+				type : 'hbox',
+				align : 'stretch'
+			},
+			maxWidth : 550,
+			anchor : '100%',
+			items : [{
+				xtype : 'checkboxfield',
+				fieldLabel : 'Force SUI on Res',
+				labelWidth : 130,
+				inputValue : 1,
+				uncheckedValue : 0,
+				name : 'isForceSuiOnRes'
+			}, {
+				xtype: 'checkboxfield',
+				fieldLabel: 'Copy Check File In Export Path',
+				checked: true,
+				labelWidth : 219,
+				margin : '0 0 0 100',
+				inputValue: 1,
+				uncheckedValue: 0,
+				name: 'isCopyCheckFileInExportPath',
+				reference: 'isCopyCheckFileInExportPath'
+			}]
 		}, {
 			xtype : 'checkboxfield',
 			fieldLabel : 'Is Active',

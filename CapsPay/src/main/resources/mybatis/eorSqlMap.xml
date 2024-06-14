@@ -29,7 +29,8 @@
 		        t2.user_id AS userId ,
 		        t1.updated_on AS updateDatetime ,
 		        t4.system_message AS systemMessage,
-		        t1.updated_by AS updateUser
+		        t1.updated_by AS updateUser,
+		        t1.Is_Copy_Check_File_In_Export_Path AS isCopyCheckFileInExportPath
 		FROM    capspay.aa_eor t1 WITH (NOLOCK) 
 		        LEFT JOIN capspay.sys_security_user t2  WITH (NOLOCK) ON t1.updated_by = t2.security_user_id
 		        LEFT JOIN capspay.aa_eor_invoice_num t3  WITH (NOLOCK) ON t1.eor_id = t3.eor_id

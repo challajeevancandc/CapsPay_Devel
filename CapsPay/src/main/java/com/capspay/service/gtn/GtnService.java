@@ -137,4 +137,6 @@ public interface GtnService {
 	
 	void calculateHandlingFeeByTimecard(Long invoiceGroupId) throws Exception;
 
+	Integer isCopyCheckFileInExportPath(Integer eorId) throws Exception;
+
 }

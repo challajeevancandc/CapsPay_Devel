@@ -22,6 +22,7 @@ import javax.naming.Context;
 import javax.naming.InitialContext;
 import javax.sql.DataSource;
 
+import com.capspay.utils.*;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang.StringUtils;
@@ -49,13 +50,6 @@ import com.capspay.service.gtn.GtnCheckPrintService;
 import com.capspay.service.gtn.GtnService;
 import com.capspay.service.printer.PrinterService;
 import com.capspay.service.reports.SubmitReportService;
-import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.DateUtil;
-import com.capspay.utils.EmailService;
-import com.capspay.utils.GtnConstants;
-import com.capspay.utils.PrintStatus;
-import com.capspay.utils.PrintType;
-import com.capspay.utils.ProcessTypeEnum;
 import com.capspay.utils.reports.InvalidPrinterException;
 import com.capspay.utils.reports.ReportUtil;
 
@@ -782,22 +776,20 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				JasperExportManager.exportReportToPdfFile(fillFile.getAbsolutePath(), OrginalPrntChk.getAbsolutePath());
 				commonDao.saveAPILog(methodName,"PCHK","invoiceGrpId : "+invoiceGrpId+" , file exist ? : "+OrginalPrntChk.exists()+" & size of the file : "+FileUtils.sizeOf(OrginalPrntChk),null);			
 			}
-			//logger.info(outputFile.getName()+" created on path "+outputFile.getAbsolutePath());
+			//logger.info(outputFile.getName()+" created on path "+outputFile.getAbsolutePath());peor
 
-			
-			
-			/*below code to generate check file into mount path for troubleshooting checks print issues(code not meant for prod)*/
-			String fileServerMountPath = environment.getProperty("MOUNT_PATH")+"printedChecks/";
-			File outputMountFile = new File(fileServerMountPath, outputFilename + ".pdf");
-			
-			//Insert PDF To ochk Pat/
-			
-			File fillFileMountPath = new File(fileServerTmpPath, outputFilename + ".jprint");
-			JasperFillManager.fillReportToFile(sourceFile.getAbsolutePath(), fillFileMountPath.getAbsolutePath(), fillParameters, connection);
-			JasperExportManager.exportReportToPdfFile(fillFileMountPath.getAbsolutePath(), outputMountFile.getAbsolutePath());
+			if ("".equalsIgnoreCase(CommonUtil.nullCheck(checkPrintParams.get("peor")))
+					&& gtnService.isCopyCheckFileInExportPath(Integer.valueOf(checkPrintParams.get("peor"))) != 0) {
+				String fileServerMountPath = environment.getProperty("MOUNT_PATH") + "printedChecks/";
+				File outputMountFile = new File(fileServerMountPath, outputFilename + ".pdf");
 
-						/*  ******************************************************************************************************************* */
-						
+				//Insert PDF To ochk Pat/
+
+				File fillFileMountPath = new File(fileServerTmpPath, outputFilename + ".jprint");
+				JasperFillManager.fillReportToFile(sourceFile.getAbsolutePath(), fillFileMountPath.getAbsolutePath(), fillParameters, connection);
+				JasperExportManager.exportReportToPdfFile(fillFileMountPath.getAbsolutePath(), outputMountFile.getAbsolutePath());
+			}
+
 		} catch (Exception e) {
 			throw new RuntimeException(e);
 		} finally {
