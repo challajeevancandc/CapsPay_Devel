@@ -18,30 +18,30 @@ BEGIN
         SELECT DISTINCT
                tch.Batch_Id AS batchId,
                CASE
-				    WHEN pb.Batch_Status LIKE '%-ING' THEN
-					    'Submitted'
-				    WHEN ig.is_finalized IS NULL THEN
-					    pb.batch_status
-				    WHEN ig.is_finalized = 0 THEN
-					    'Pre-Invoiced'
-				    WHEN ig.is_sent_to_accounting = 1 THEN
-					    'Sent to GL'
-				    WHEN ig.is_ready_to_print =1 THEN
-					    'READY TO PRINT'
-				    WHEN ig.is_checks_printed = 1 THEN
-					    'Invoiced-cp'
-				    WHEN ig.is_finalized = 1 THEN
-					    'Invoiced'
-				    ELSE
-					    ig.status
-			    END                 AS batchStatus,
+                   WHEN pb.Batch_Status LIKE '%-ING' THEN
+                       'Submitted'
+                   WHEN ig.Is_Finalized IS NULL THEN
+                       pb.Batch_Status
+                   WHEN ig.Is_Finalized = 0 THEN
+                       'Pre-Invoiced'
+                   WHEN ig.Is_Sent_To_Accounting = 1 THEN
+                       'Sent to GL'
+                   WHEN ig.Is_Ready_To_Print = 1 THEN
+                       'READY TO PRINT'
+                   WHEN ig.Is_Checks_Printed = 1 THEN
+                       'Invoiced-cp'
+                   WHEN ig.Is_Finalized = 1 THEN
+                       'Invoiced'
+                   ELSE
+                       ig.Status
+               END AS batchStatus,
                tch.Guarantee_Hours AS guaranteeHours,
                tch.Guarantee_Days AS guaranteeDays,
                tch.Tc_Automation_Tracking_Id AS headerItemId,
                hire_loc.Hire_Location_Id AS hireLocationId,
                hire_loc.Hire_Location_Name AS hireLocationName,
                CONVERT(DECIMAL(16, 2), tch.Pay_Rate) AS negotiationRate,
-			   CONVERT(DECIMAL(16, 2), tcd.Pay_Rate) AS dayNegotiationRate,
+               CONVERT(DECIMAL(16, 2), tcd.Pay_Rate) AS dayNegotiationRate,
                tch.Is_Pay_Premium_Ot AS isPayPremiumOt,
                proj.Project_Id AS projectId,
                tch.Timecard_Header_Id AS timecardHeaderId,
@@ -49,8 +49,10 @@ BEGIN
                tch.Start_Of_Week AS startOfWeek,
                tch.Eor_Employee_Id AS eorEmployeeId,
                emp_type.Employee_Type_Id AS employeeTypeId,
-               sched_occ.Description AS occDesc,
-               sched_occ.Occ_Code AS occCode,
+			   sched_occ_header.Description AS occDesc,
+               sched_occ_header.Occ_Code AS occCode,
+               sched_occ.Description AS dayOccDesc,
+               sched_occ.Occ_Code AS dayOccCode,
                stxt.Comment AS notes,
                tch.Rate_Units AS rateUnit,
                tcg.Union_Local_Id AS unionLocalId,
@@ -62,10 +64,10 @@ BEGIN
                tcd.G_Is_Apply_Wrap_Period AS isApplyWrapPeriod,
                tcd.G_Is_Half_Day AS isHalfDay,
                tcd.G_Is_Ndb AS isNdb,
-			   tcd.G_Time_Ndb_In AS ndbIn,
-			   tcd.G_Time_Ndb_Out AS ndbOut,
+               tcd.G_Time_Ndb_In AS ndbIn,
+               tcd.G_Time_Ndb_Out AS ndbOut,
                G_Is_Walking_M1 AS isWalkingMeal1,
-			   G_Is_Walking_M2 AS isWalkingMeal2,
+               G_Is_Walking_M2 AS isWalkingMeal2,
                tcd.Tk1_Val AS tk1Value,
                tcd.Tk2_Val AS tk2Value,
                tcd.Tk3_Val AS tk3Value,
@@ -100,12 +102,12 @@ BEGIN
             INNER JOIN CapsPay.Pa_Batch pb
                 ON pb.Batch_Id = tch.Batch_Id
                    AND pb.Is_Deleted = 0
-            LEFT OUTER JOIN Capspay.Pr_Invoice inv 
-                ON Pb.invoice_id = inv.invoice_id 
-                    AND Inv.is_deleted = 0
-		    LEFT OUTER JOIN Capspay.Pr_Invoice_Group ig 
-                ON ig.invoice_group_id = inv.invoice_group_id 
-                    AND ig.Is_Deleted = 0
+            LEFT OUTER JOIN CapsPay.Pr_Invoice inv
+                ON pb.Invoice_Id = inv.Invoice_Id
+                   AND inv.Is_Deleted = 0
+            LEFT OUTER JOIN CapsPay.Pr_Invoice_Group ig
+                ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
+                   AND ig.Is_Deleted = 0
             INNER JOIN CapsPay.Tc_Timecard_Day tcd
                 ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
                    AND tcd.Is_Deleted = 0
@@ -134,19 +136,30 @@ BEGIN
             INNER JOIN CapsPay.Em_Occupation occ
                 ON tcg.Occupation_Id = occ.Occupation_Id
                    AND occ.Is_Deleted = 0
+            INNER JOIN CapsPay.Em_Occupation occ_header
+                ON tch.Occupation_Id = occ_header.Occupation_Id
+                   AND occ_header.Is_Deleted = 0
             INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ
                 ON occ.Schedule_Occupation_Id = sched_occ.Schedule_Occupation_Id
                    AND sched_occ.Is_Deleted = 0
+            INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ_header
+                ON occ_header.Schedule_Occupation_Id = sched_occ_header.Schedule_Occupation_Id
+                   AND sched_occ_header.Is_Deleted = 0
             INNER JOIN CapsPay.Ax_Union_Local un
                 ON un.Union_Local_Id = tcg.Union_Local_Id
                    AND un.Is_Deleted = 0
             LEFT JOIN CapsPay.Su_Hire_Location hire_loc
                 ON hire_loc.Hire_Location_Id = tch.Hire_Location_Id
                    AND hire_loc.Is_Deleted = 0
-            LEFT JOIN CapsPay.su_text stxt ON stxt.parent_key = tch.Timecard_Header_Id
-            AND stxt.Is_Deleted = 0
+            LEFT JOIN CapsPay.Su_Text stxt
+                ON stxt.Parent_Key = tch.Timecard_Header_Id
+                   AND stxt.Is_Deleted = 0
         WHERE tch.Is_Deleted = 0
-              AND (pb.Batch_Id = @P_Batch_Id OR @P_Batch_Id IS NULL)
+              AND
+              (
+                  pb.Batch_Id = @P_Batch_Id
+                  OR @P_Batch_Id IS NULL
+              )
               AND tch.Timecard_Header_Id = @P_Timecard_Header_Id;
     END;
     IF @P_Output_Id = 2
@@ -177,7 +190,11 @@ BEGIN
                 ON loc.Location_Id = proj_loc.Location_Id
                    AND loc.Is_Deleted = 0
         WHERE tch.Is_Deleted = 0
-              AND  (tch.Batch_Id = @P_Batch_Id OR @P_Batch_Id IS NULL)
+              AND
+              (
+                  tch.Batch_Id = @P_Batch_Id
+                  OR @P_Batch_Id IS NULL
+              )
               AND tch.Timecard_Header_Id = @P_Timecard_Header_Id;
     END;
 END;
