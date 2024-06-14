@@ -138,6 +138,9 @@ public class PayrollInputCrewTimecardDto {
         String occCode;
         String occDesc;
 
+        String dayOccDesc;
+        String dayOccCode;
+
         public OccupationDto() {
         }
 
@@ -157,6 +160,21 @@ public class PayrollInputCrewTimecardDto {
             this.occDesc = occDesc;
         }
 
+        public String getDayOccDesc() {
+            return dayOccDesc;
+        }
+
+        public void setDayOccDesc(String dayOccDesc) {
+            this.dayOccDesc = dayOccDesc;
+        }
+
+        public String getDayOccCode() {
+            return dayOccCode;
+        }
+
+        public void setDayOccCode(String dayOccCode) {
+            this.dayOccCode = dayOccCode;
+        }
     }
 
 
