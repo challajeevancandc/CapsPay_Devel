@@ -234,6 +234,8 @@ public interface GtnCalculationDao {
 	int setIsReadyToPrint(Long invoiceGroupId, Integer bankId);
 	
 	List<TaxOverrideAmountDto> getTaxOverrideAmountList(Long invoiceGroupId);
+
+	Integer isCopyCheckFileInExportPath(Integer eorId) throws Exception;
 	
 	void calculateHandlingFeeByTimecard(Long invoiceGroupId);
 }

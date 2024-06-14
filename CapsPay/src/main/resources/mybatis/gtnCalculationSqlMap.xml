@@ -861,4 +861,5 @@
 	<select id="calculateHandlingFeeByTimecard" parameterType="java.lang.Long">
 		EXEC CapsPay.usp_Insert_HandlingFee_ByTimecard #{invoiceGroupId};
 	</select>	
+
 </mapper>
