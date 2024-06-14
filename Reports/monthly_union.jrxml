@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="monthly_union" pageWidth="612" pageHeight="792" columnWidth="540" leftMargin="36" rightMargin="36" topMargin="36" bottomMargin="36" uuid="bc5f5804-0d7b-4e15-97a5-38b1a8777f66">
 	<property name="ireport.zoom" value="1.771561000000002"/>
-	<property name="ireport.x" value="110"/>
+	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="pOffice" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
@@ -152,7 +152,7 @@
 	<field name="is_dga_vacation" class="java.lang.Integer"/>
 	<field name="fringe_sub_type" class="java.lang.String"/>
 	<field name="fringe_description" class="java.lang.String"/>
-	<field name="display_rate" class="java.math.BigDecimal"/>
+	<field name="display_rate" class="java.lang.String"/>
 	<field name="display_rate_type" class="java.lang.String"/>
 	<field name="emp_days" class="java.lang.Integer"/>
 	<field name="pension_days" class="java.math.BigDecimal"/>
@@ -782,7 +782,7 @@
 					<pen lineWidth="0.5" lineColor="#808080"/>
 				</graphicElement>
 			</line>
-			<textField pattern="#,##0.0000;-#,##0.0000" isBlankWhenNull="true">
+			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
 				<reportElement uuid="80b15500-9e29-4eba-bb72-3a1e05a08644" x="180" y="13" width="142" height="12"/>
 				<textElement markup="none">
 					<font fontName="Times New Roman" size="8" isBold="false"/>
@@ -791,15 +791,15 @@
     " = "
 :
     ($F{display_rate_type}.equals("%") ?
-       $F{display_rate}.setScale(4,RoundingMode.DOWN) +" Percent = "
+       $F{display_rate} +" Percent = "
     :
         ($F{display_rate_type}.equals("Per Hour") ?
-            $F{display_rate}.setScale(4,RoundingMode.DOWN) +" Per Hour = "
+            $F{display_rate} +" Per Hour = "
         :
             ($F{display_rate_type}.equals("Per Day") ?
-                $F{display_rate}.setScale(4,RoundingMode.DOWN) +" Per Day  = "
+                $F{display_rate} +" Per Day  = "
             :
-                $F{display_rate}.setScale(4,RoundingMode.DOWN) +" Per Check = ")))]]></textFieldExpression>
+                $F{display_rate} +" Per Check = ")))]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
 				<reportElement uuid="0c0ab19e-85f3-4c9b-8e93-3757639e33f6" x="323" y="13" width="34" height="12"/>

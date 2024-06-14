@@ -3153,7 +3153,7 @@ SELECT     '02-feedtot' AS record_type,
                       AND frl.is_incl_gross = 0), 1, 0) AS is_dga,
                  fr_type.fringe_sub_type,
                  fr_type.description AS fringe_type_desc,
-                 iif(tcf.calc_by = '%', tcf.fringe_rate * 100, tcf.fringe_rate) AS display_rate,
+                 CONVERT(DECIMAL(16,2),iif(tcf.calc_by = '%',tcf.fringe_rate * 100,tcf.fringe_rate)) AS display_rate,
                  isnull(lkp.description, tcf.calc_by) AS display_rate_type,
                  0 AS emp_days,
                  iif(isnull(lkp.description, tcf.calc_by) = 'Per Day', tcf.fringe_quantity, 0) AS pension_days,
@@ -3176,8 +3176,9 @@ SELECT     '02-feedtot' AS record_type,
 				 inv.Invoice_Id,
 				 tcf.Timecard_Header_Id,
 				 tcf.Timecard_Day_Id,
-				 pb.Batch_Id AS batchid
-				 INTO #tmp_fringe_results_details_sub1				 
+				 pb.Batch_Id AS batchid,
+				 CONVERT(DECIMAL(16,2),IIF(tcf.calc_by = '%',tcf.Er_Match_Max_Percent * 100, tcf.Er_Match_Max_Percent)) AS Er_Match_Max_Percent
+				INTO  #tmp_fringe_results_details_sub1
 FROM       #tmp_tch_keys tchk
       INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (INDEX (PK_Tc_Timecard_Header)) ON tch.timecard_header_id = tchk.timecard_header_id
                                                    AND tch.is_deleted = 0
@@ -3241,7 +3242,7 @@ DROP TABLE IF EXISTS #tmp_fringe_results_details;
                  tchtk.is_dga,
                  tchtk.fringe_sub_type,
                  tchtk.fringe_type_desc,
-                 tchtk.display_rate,
+                 CONVERT(VARCHAR(255),tchtk.display_rate) AS display_rate,
                  tchtk.display_rate_type,
                  0 AS emp_days,
                  tchtk.pension_days,
@@ -3256,7 +3257,8 @@ DROP TABLE IF EXISTS #tmp_fringe_results_details;
                  tchtk.dues,
                  tchtk.deductions_401k,
                  tchtk.IAP,
-                 max_fringe_effective_date.fringe_effective_date AS fringe_effective_date
+                 max_fringe_effective_date.fringe_effective_date AS fringe_effective_date,
+				 CONVERT(VARCHAR(255),tchtk.Er_Match_Max_Percent) AS Er_Match_Max_Percent
 				 INTO #tmp_fringe_results_details
       FROM       #tmp_fringe_results_details_sub1 tchtk
       INNER JOIN CapsPay.Em_Occupation occ ON occ.occupation_id = tchtk.occupation_id
@@ -3296,6 +3298,13 @@ DROP TABLE IF EXISTS #tmp_fringe_results_details;
                                                                            AND max_fringe_effective_date.timecard_day_id = tchtk.timecard_day_id
                                                                            AND max_fringe_effective_date.contract_id = cont.contract_id
                                                                            AND max_fringe_effective_date.union_local_id = un.union_local_id
+
+
+UPDATE t_result
+SET t_result.display_rate=CONCAT('( ',t_result.display_rate ,' * ', t_result.Er_Match_Max_Percent,' )')
+ FROM #tmp_fringe_results_details t_result
+ JOIN #tmp_fringe_results_details_sub1 tsub ON tsub.batch_id = t_result.batch_id
+ WHERE tsub.Er_Match_Max_Percent>0
 
       SELECT     record_type,
                  invoice_num,
