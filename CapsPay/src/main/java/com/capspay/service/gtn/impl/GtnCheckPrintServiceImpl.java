@@ -778,8 +778,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			}
 			//logger.info(outputFile.getName()+" created on path "+outputFile.getAbsolutePath());peor
 
-			if (!EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(checkPrintParams.get("peor")))
-					&& gtnService.isCopyCheckFileInExportPath(Integer.valueOf(checkPrintParams.get("peor"))) != 0) {
+
 				String fileServerMountPath = environment.getProperty("MOUNT_PATH") + "printedChecks/";
 				File outputMountFile = new File(fileServerMountPath, outputFilename + ".pdf");
 
@@ -788,7 +787,6 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				File fillFileMountPath = new File(fileServerTmpPath, outputFilename + ".jprint");
 				JasperFillManager.fillReportToFile(sourceFile.getAbsolutePath(), fillFileMountPath.getAbsolutePath(), fillParameters, connection);
 				JasperExportManager.exportReportToPdfFile(fillFileMountPath.getAbsolutePath(), outputMountFile.getAbsolutePath());
-			}
 
 		} catch (Exception e) {
 			throw new RuntimeException(e);

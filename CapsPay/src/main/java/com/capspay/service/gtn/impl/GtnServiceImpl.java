@@ -1209,10 +1209,4 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		
 		return results;
 	}
-
-	@Override
-	public Integer isCopyCheckFileInExportPath(Integer eorId) throws Exception{
-		Integer eor = gtnCalculationDao.isCopyCheckFileInExportPath(eorId);
-		return CommonUtil.nullCheck(eor);
-	}
 }

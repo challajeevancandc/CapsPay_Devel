@@ -37,7 +37,6 @@ public class EorDto implements Serializable {
 	private Integer eorStatusId;
 	private String eorYear;
 	private String w2PeriodLastWorkDate;
-	private Integer isCopyCheckFileInExportPath;
 
 	public Integer getEorId() {
 		return eorId;
@@ -271,11 +270,4 @@ public class EorDto implements Serializable {
 		this.w2PeriodLastWorkDate = w2PeriodLastWorkDate;
 	}
 
-	public Integer getIsCopyCheckFileInExportPath() {
-		return isCopyCheckFileInExportPath;
-	}
-
-	public void setIsCopyCheckFileInExportPath(Integer isCopyCheckFileInExportPath) {
-		this.isCopyCheckFileInExportPath = isCopyCheckFileInExportPath;
-	}
 }

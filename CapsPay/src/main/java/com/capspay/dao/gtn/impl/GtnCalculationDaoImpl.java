@@ -974,5 +974,6 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	public void calculateHandlingFeeByTimecard(Long invoiceGroupId) {
 		sessionTemplate.selectOne("gtnCalculationSqlMap.calculateHandlingFeeByTimecard", invoiceGroupId);		
 	}
+
 }
 
