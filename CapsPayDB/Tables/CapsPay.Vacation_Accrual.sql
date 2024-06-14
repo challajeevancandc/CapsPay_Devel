@@ -23,7 +23,7 @@ CREATE TABLE [CapsPay].[Vacation_Accrual]
 [Is_Deleted] [BIT] NOT NULL CONSTRAINT [DF_Vacation_Accrual_Is_Deleted] DEFAULT ((0)),
 [Updated_By] [INT] NULL CONSTRAINT [DF_Vacation_Accrual_Updated_By] DEFAULT ((0)),
 [Update_Count] [INT] NULL,
-[Updated_on] DATETIME
+[Updated_On] DATETIME CONSTRAINT [DF_Vacation_Accrual_Updated_On] DEFAULT ((GETDATE()))
 --[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 --[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
  CONSTRAINT [PK_Vacation_Accrual] PRIMARY KEY CLUSTERED 
