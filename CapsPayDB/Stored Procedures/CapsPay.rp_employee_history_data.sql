@@ -147,9 +147,9 @@ BEGIN
             JOIN CapsPay.Eo_Eor_Employee_Master empm
                 ON empm.Eor_Employee_Master_Id = tmpmas.Eor_Employee_Master_Id
                    AND empm.Is_Deleted = 0
-            JOIN HIST.Eo_Eor_Employee_Master hmast
+            JOIN  Caps_Pay_Payroll_History.HIST.Eo_Eor_Employee_Master hmast
                 ON hmast.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id
-            LEFT JOIN HIST.Eo_Eor_Employee heor
+            LEFT JOIN  Caps_Pay_Payroll_History.HIST.Eo_Eor_Employee heor
                 ON hmast.Eor_Employee_Master_Id = heor.Eor_Employee_Master_Id
                    AND heor.Is_Deleted = 0
             LEFT JOIN CapsPay.Sys_Security_User usr
