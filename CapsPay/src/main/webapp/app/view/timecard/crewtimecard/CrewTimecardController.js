@@ -5170,7 +5170,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					return;
 				}				
 			}
-			}
+
 			var isForcePremOtBased10 = me.lookupReference('jobTitleCombo').selection.data.isForcePremOtBased10;
 			var isClientIgnorePremiumOt = me.lookupReference('jobTitleCombo').selection.data.ignorePremiumOt;
 			var isProjectIgnorePremium = me.lookupReference('jobTitleCombo').selection.data.isIgnorePremium;
