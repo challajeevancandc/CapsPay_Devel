@@ -973,9 +973,5 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	@Override
 	public void calculateHandlingFeeByTimecard(Long invoiceGroupId) {
 		sessionTemplate.selectOne("gtnCalculationSqlMap.calculateHandlingFeeByTimecard", invoiceGroupId);		
-
-	@Override
-	public Integer isCopyCheckFileInExportPath(Integer eorId) throws Exception{
-		return sessionTemplate.selectOne("gtnCalculationSqlMap.isCopyCheckFileInExportPath", eorId);
 	}
 }

@@ -861,11 +861,4 @@
 	<select id="calculateHandlingFeeByTimecard" parameterType="java.lang.Long">
 		EXEC CapsPay.usp_Insert_HandlingFee_ByTimecard #{invoiceGroupId};
 	</select>	
-
-	<select id="isCopyCheckFileInExportPath" parameterType="java.lang.Integer" resultType="java.lang.Integer">
-		SELECT ISNULL(Is_Copy_Check_File_In_Export_Path, 0)
-		FROM CapsPay.Aa_Eor
-		WHERE Eor_Id = #{eorId}
-		AND Is_Deleted = 0
-	</select>
 </mapper>
