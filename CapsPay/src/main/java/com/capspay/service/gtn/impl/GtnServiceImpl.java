@@ -1209,4 +1209,16 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		
 		return results;
 	}
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public void calculateHandlingFeeByTimecard(Long invoiceGroupId) throws Exception {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "GTN", "taxReliefInsert",  null);
+		try {
+			gtnCalculationDao.calculateHandlingFeeByTimecard(invoiceGroupId);
+		} catch(Exception e) {
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message"+e.getStackTrace(),  null);
+			throw e;
+		}
+	}
 }
