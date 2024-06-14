@@ -54,7 +54,7 @@ ELSE
         FROM
                 CapsPay.Ps_Pay_Sheet           ps
             JOIN
-                HIST.Vacation_Accrual_Employee vacemp
+                Caps_Pay_Payroll_History.HIST.Vacation_Accrual_Employee vacemp
                     ON vacemp.Last_Paysheet_Id = ps.Pay_Sheet_Id
                        AND  vacemp.Is_Deleted  = 0
         WHERE
@@ -71,7 +71,7 @@ ELSE
         FROM
                 #maxVacation_Accrual_Employee  ps
             JOIN
-                HIST.Vacation_Accrual_Employee vacemp
+                Caps_Pay_Payroll_History.HIST.Vacation_Accrual_Employee vacemp
                     ON vacemp.Last_Paysheet_Id                  = ps.Pay_Sheet_Id
                        AND  vacemp.Record_Inserted_Date         = ps.Record_Inserted_Date
                        AND  vacemp.Vacation_Accrual_Employee_Id = ps.Vacation_Accrual_Employee_Id
