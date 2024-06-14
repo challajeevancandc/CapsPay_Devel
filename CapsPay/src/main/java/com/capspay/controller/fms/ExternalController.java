@@ -47,6 +47,7 @@ import com.capspay.dto.htgmediaweb.BankDTO;
 import com.capspay.dto.projects.*;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.setup.UnionOccupationDetailsComboDto;
+import com.capspay.dto.symmetry.PayCalcRequestWrapper;
 import com.capspay.dto.system.WorkZoneDto;
 import com.capspay.dto.timecard.*;
 import com.capspay.model.client.Project;
@@ -87,6 +88,7 @@ import com.capspay.utils.ResponseList;
 import com.capspay.utils.ParamsEnum.*;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
 import com.google.gson.Gson;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang.StringUtils;
@@ -6959,4 +6961,36 @@ public class ExternalController extends ErrorHandlingController {
         }
         return projectCoordinatorResponse;
     }
+
+    @RequestMapping(value = "/externalController/payCalc", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody String generatePayCalc(@RequestBody PayCalcRequestWrapper payCalcRequestWrapper) {
+        ResponseEntity<String> response = null;
+        String jsonString = "";
+        try {
+            String apiUrl = environment.getProperty("STE_ENDPOINT_URL");
+            String apiKey = environment.getProperty("STE_API_KEY");
+            if (apiUrl == null || apiUrl.isEmpty() || apiKey == null || apiKey.isEmpty()) {
+                throw new Exception("STE_ENDPOINT_URL or STE_API_KEY is not set in login.properties");
+            }
+            apiUrl = apiUrl + "payCalc";
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            headers.set("Authorization", apiKey);
+
+            ObjectMapper objectMapper = new ObjectMapper();
+            objectMapper.configure(SerializationFeature.WRAP_ROOT_VALUE, true);
+
+            jsonString = objectMapper.writeValueAsString(payCalcRequestWrapper);
+            System.out.println("JSOn Request String == " + jsonString);
+
+            HttpEntity<PayCalcRequestWrapper> payCalcrequest = new HttpEntity<>(payCalcRequestWrapper, headers);
+            RestTemplate restTemplate = new RestTemplate();
+            response = restTemplate.exchange(apiUrl, org.springframework.http.HttpMethod.POST, payCalcrequest, String.class);
+            logger.info("STE PayCalc Response : " + response.getBody());
+        } catch (Exception e) {
+            logger.info("Exception in getPayCalc : " + e.getMessage());
+        }
+        return response.getBody();
+    }
+
 }
