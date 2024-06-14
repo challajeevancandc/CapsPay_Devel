@@ -2542,8 +2542,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				txtEmployeeSSN.focus();
 				return false;
 			}
-			if ((txtEmployeeSSN.getValue().substring(0, 1) == '9') && (eorEmployeeType.getRawValue() == 'W2 Employee')) {
-				Helper.showMessage('Employee Data Error', "W2 Employee cannot be saved with SSN starts with 9.", null, Ext.MessageBox.INFO);
+			if ((txtEmployeeSSN.getValue().substring(0, 1) == '9')) {
+				Helper.showMessage('Employee Data Error', "Employee cannot be saved with SSN starts with 9.", null, Ext.MessageBox.INFO);
 				txtEmployeeSSN.focus();
 				return false;
 			}

@@ -4454,8 +4454,6 @@ public class ExternalController extends ErrorHandlingController {
         }
         if (StringUtils.isBlank(employeeType)) {
             errMsg += errMsg.length() > 0 ? " | 'employeeType' is a required field" : "'employeeType' is a required field";
-        } else if (employeeType.equalsIgnoreCase("W2") && ssnCheck.substring(0, 1).equals("9")) {
-            errMsg += errMsg.length() > 0 ? " | W2 Employee cannot be saved with SSN starts with 9." : "W2 Employee cannot be saved with SSN starts with 9.";
         }
         if (CommonUtil.nullCheck(employeeTypeId) == 0) {
             errMsg += errMsg.length() > 0 ? " | 'employeeTypeId' is a required field" : "'employeeTypeId' is a required field";
