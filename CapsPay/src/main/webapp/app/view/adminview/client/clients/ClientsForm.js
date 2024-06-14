@@ -606,7 +606,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 				inputValue : 1,
 				uncheckedValue : 0,
 				flex : 1,
-				margin : '0 0 0 20',
+				margin : '0 0 0 0',
 				name : 'isSageExport',
 				reference : 'isSageExport'
 			}, {

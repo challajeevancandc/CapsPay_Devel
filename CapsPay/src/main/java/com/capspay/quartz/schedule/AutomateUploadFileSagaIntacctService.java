@@ -17,9 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
+import java.io.*;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
@@ -53,81 +51,88 @@ public class AutomateUploadFileSagaIntacctService {
     CommonService commonService;
 
     public void uploadFileSagaIntacct() {
-        commonDao.saveScheduleJobLog(EMPTY_STRING, "SAGEINVUP", "Sage File Copying process STARTED");
+        String methodName = new Throwable().getStackTrace()[0].getMethodName();
+        String scheduledJob = "SAGEINVUP";
+        commonDao.saveAPILog(methodName, scheduledJob, "Sage File Copying process STARTED - " + 1, "");
         try {
             int isCheckIntervalEnabled = 0;
-            String scheduleJob = ScheduleErrorLog.SAGE_INVOICE_UPLOAD_JOB;
             String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
             isCheckIntervalEnabled = 1;
             if (CommonUtil.nullCheck(isCheckIntervalEnabled) == 0) {
-                commonDao.saveScheduleJobLog("", "SAGEINVUP", "Job not triggered for the interval- " + interval);
-            }
-            if (CommonUtil.nullCheck(isCheckIntervalEnabled) == 1) {
-                commonDao.saveScheduleJobLog("", "SAGEINVUP", "Job triggered for the interval- " + interval);
-                List<InvoiceNumberSageExportDto> invoiceDetails = commonService.getInvoiceNumbersForSageExport();
-                String originalPathForCaps = "";
-                String originalPathForPAI = "";
+                commonDao.saveAPILog(methodName, scheduledJob, "Job not triggered for the interval  - " + 1, "");
+                if (CommonUtil.nullCheck(isCheckIntervalEnabled) == 1) {
+                    commonDao.saveAPILog(methodName, scheduledJob, "Job triggered for the interval- " + 1, "");
+                    List<InvoiceNumberSageExportDto> invoiceDetails = commonService.getInvoiceNumbersForSageExport();
+                    String originalPathForCaps = "";
+                    String originalPathForPAI = "";
 
-                for (InvoiceNumberSageExportDto invcDtls : invoiceDetails) {
-                    commonDao.saveScheduleJobLog(invcDtls.getInvoiceNum() + "", "SAGEINVUP", "Job triggered for - " + invcDtls.getInvoiceNum());
-                    String orgnlPrntChkPath = "";
-                    if (invcDtls.getEorId() == 1 && "".equals(originalPathForCaps)) {
-                        originalPathForCaps = eorDao.getExportDirectoryForEor(invcDtls.getEorId());
-                        originalPathForPAI = "";
-                    } else if (invcDtls.getEorId() == 3 && "".equals(originalPathForPAI)) {
-                        originalPathForPAI = eorDao.getExportDirectoryForEor(invcDtls.getEorId());
-                        originalPathForCaps = "";
-                    }
-                    if(!"".equals(originalPathForCaps)) {
-                        orgnlPrntChkPath = originalPathForCaps;
-                    } else if(!"".equals(originalPathForPAI)) {
-                        orgnlPrntChkPath = originalPathForPAI;
-                    }
-                    commonDao.saveScheduleJobLog(invcDtls.getInvoiceNum() + "", "SAGEINVUP", "Job EOR  - "+ invcDtls.getEorId());
-                    //orgnlPrntChkPath = eorDao.getExportDirectoryForEor(invcDtls.getEorId());
-                    String destinationPath = environment.getProperty("MOUNT_PATH") + "sageExportFiles/";
-                    String destinationFileName = StringEscapeUtils.escapeHtml(invcDtls.getInvoiceNum() + "");
-                    File sourceFolder = new File(orgnlPrntChkPath + "CLIENTDISK/");
-                    if (sourceFolder.isDirectory()) {
-                        File[] files = sourceFolder.listFiles();
-                        if (files != null) {
-                            for (File file : files) {
-                                if (file.isFile()) {
-                                    // Get the file name along with its extension
-                                    String sourceFileName = file.getName();
-                                    commonDao.saveScheduleJobLog("SourceFile Name is "+ sourceFileName, "SAGEINVUP", "Job EOR  - "+ invcDtls.getInvoiceNum() + invcDtls.getEorId());
-                                    int dotIndex = sourceFileName.lastIndexOf('.');
-                                    String destFileName = (dotIndex == -1) ? sourceFileName : sourceFileName.substring(0, dotIndex);
-                                    if(destinationFileName.equals(destFileName)){
-                                        commonDao.saveScheduleJobLog("File Found for Copy "+ destFileName, "SAGEINVUP", "Job EOR  - "+ invcDtls.getInvoiceNum() + invcDtls.getEorId());
-                                        destinationFileName = sourceFileName;
-                                        File destFile = new File(destinationPath, destinationFileName);
-                                        if (destFile.exists()) {
-                                            destFile.delete();
+                    for (InvoiceNumberSageExportDto invcDtls : invoiceDetails) {
+                        commonDao.saveAPILog(methodName, scheduledJob, "Job triggered for Invoice Number - " + invcDtls.getInvoiceNum(), "");
+                        String orgnlPrntChkPath = "";
+                        if (invcDtls.getEorId() == 1 && "".equals(originalPathForCaps)) {
+                            originalPathForCaps = eorDao.getExportDirectoryForEor(invcDtls.getEorId());
+                            originalPathForPAI = "";
+                        } else if (invcDtls.getEorId() == 3 && "".equals(originalPathForPAI)) {
+                            originalPathForPAI = eorDao.getExportDirectoryForEor(invcDtls.getEorId());
+                            originalPathForCaps = "";
+                        }
+                        if (!"".equals(originalPathForCaps)) {
+                            orgnlPrntChkPath = originalPathForCaps;
+                        } else if (!"".equals(originalPathForPAI)) {
+                            orgnlPrntChkPath = originalPathForPAI;
+                        }
+                        commonDao.saveAPILog(methodName, scheduledJob, "Job triggered for Invoice Number - " + invcDtls.getInvoiceNum() + "with EOR  " + invcDtls.getEorId(), "");
+                        //orgnlPrntChkPath = eorDao.getExportDirectoryForEor(invcDtls.getEorId());
+                        String destinationPath = environment.getProperty("MOUNT_PATH") + "sageExportFiles/";
+                        String destinationFileName = StringEscapeUtils.escapeHtml(invcDtls.getInvoiceNum() + "");
+                        File sourceFolder = new File(orgnlPrntChkPath + "CLIENTDISK/");
+                        if (sourceFolder.isDirectory()) {
+                            File[] files = sourceFolder.listFiles();
+                            if (files != null) {
+                                for (File file : files) {
+                                    if (file.isFile()) {
+                                        // Get the file name along with its extension
+                                        String sourceFileName = file.getName();
+                                        commonDao.saveAPILog(methodName, scheduledJob, "SourceFile Name is " + sourceFileName + "with Invoice Num" + invcDtls.getInvoiceNum(), "");
+                                        int dotIndex = sourceFileName.lastIndexOf('.');
+                                        String destFileName = (dotIndex == -1) ? sourceFileName : sourceFileName.substring(0, dotIndex);
+                                        if (destinationFileName.equals(destFileName)) {
+                                            commonDao.saveAPILog(methodName, scheduledJob, "File Found for Copy " + destFileName + "with Invoice Num" + invcDtls.getInvoiceNum(), "");
+                                            destinationFileName = sourceFileName;
+                                            File destFile = new File(destinationPath, destinationFileName);
+                                            if (destFile.exists()) {
+                                                destFile.delete();
+                                            }
+                                            FileInputStream fis = new FileInputStream(file);
+                                            FileOutputStream fos = new FileOutputStream(destinationPath + destinationFileName);
+                                            byte[] buffer = new byte[1024];
+                                            int length;
+                                            while ((length = fis.read(buffer)) > 0) {
+                                                fos.write(buffer, 0, length);
+                                            }
+                                            commonService.updateInvoiceNumberTImestamp(invcDtls.getInvoiceNum());
+                                            fos.close();
                                         }
-                                        FileInputStream fis = new FileInputStream(file);
-                                        FileOutputStream fos = new FileOutputStream(destinationPath + destinationFileName);
-                                        byte[] buffer = new byte[1024];
-                                        int length;
-                                        while ((length = fis.read(buffer)) > 0) {
-                                            fos.write(buffer, 0, length);
-                                        }
-                                        commonService.updateInvoiceNumberTImestamp(invcDtls.getInvoiceNum());
-                                        fos.close();
                                     }
                                 }
+                            } else {
+                                System.out.println("The folder is empty or an I/O error occurred.");
                             }
-                        } else {
-                            System.out.println("The folder is empty or an I/O error occurred.");
                         }
                     }
                 }
             }
-        } catch (Exception e) {
-            logger.error("Error in AutomateUploadFileSagaIntacctService -> uploadFileSagaIntacct", e);
-            commonDao.saveScheduleJobLog("", "SAGEINVUP", "Error in AutomateUploadFileSagaIntacctService -> uploadFileSagaIntacct - " + e.getMessage());
-        }
 
+        } catch (FileNotFoundException e) {
+            logger.error("Error in AutomateUploadFileSagaIntacctService -> uploadFileSagaIntacct", e);
+            commonDao.saveAPILog(methodName, scheduledJob, "Error in AutomateUploadFileSagaIntacctService -> uploadFileSagaIntacct - " + e.getMessage(), "");
+             throw new RuntimeException(e);
+
+        } catch (IOException e) {
+            logger.error("Error in AutomateUploadFileSagaIntacctService -> uploadFileSagaIntacct", e);
+            commonDao.saveAPILog(methodName, scheduledJob, "Error in AutomateUploadFileSagaIntacctService -> uploadFileSagaIntacct - " + e.getMessage(), "");
+            throw new RuntimeException(e);
+        }
     }
 }
 
