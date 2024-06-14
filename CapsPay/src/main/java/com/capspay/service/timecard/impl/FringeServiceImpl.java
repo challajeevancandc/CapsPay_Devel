@@ -483,7 +483,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 						
 						if (previousFringeRuleAssignmentId == fringeDetails.getFringeRuleAssignmentId() && (previousFringeRuleId == fringeDetails.getFringeRuleId())) {
 							// duplicate Rules from different assignments 
-							saveFringes(previousFringeRuleDetails, fringeDetails);
+							saveFringes(previousFringeRuleDetails, fringeDetails, calcRate);
 						}
 						if (listIterator.hasNext()) {
 							fringeDetails = (FringeRuleDetailDto)listIterator.next();
@@ -964,7 +964,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	/**
 	 * Save Row.
 	 */
-	public void saveFringes(FringeRuleDetailDto previousFringeDetails, FringeRuleDetailDto fringeDetails) {  
+	public void saveFringes(FringeRuleDetailDto previousFringeDetails, FringeRuleDetailDto fringeDetails, BigDecimal calcRate) {
 
 		previousFringeDetails.setFringeCode(fringeDetails.getFringeCode());
 		previousFringeDetails.setClientId(fringeDetails.getClientId());
@@ -1110,6 +1110,11 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			previousFringeDetails.setTotalGross(previousFringeDetails.getFringeableAmount().add(previousFringeDetails.getNonFringeableAmount()));
 		}
 		previousFringeDetails.setPensionHours(previousFringeDetails.getPensionHours().add(fringeDetails.getPensionHours()));
+		if(previousFringeDetails.getErMatchMaxPercent().compareTo(BigDecimal.ZERO) > 0 && calcRate.compareTo(BigDecimal.ZERO) > 0){
+			previousFringeDetails.setErMatchMaxPercentRate(calcRate.compareTo(previousFringeDetails.getErMatchMaxPercent()) == 1 ? previousFringeDetails.getErMatchMaxPercent() : calcRate);
+		}else {
+			previousFringeDetails.setErMatchMaxPercentRate(BigDecimal.ZERO);
+		}
 	}
 
 	
@@ -1132,8 +1137,6 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				{ "DAY",         "Flat Daily amount" },
 				{ "WEEK",        "Flat Weekly amount" } 
 		 */
-		BigDecimal calculatedRate = BigDecimal.ZERO;
-		fringeDetails.setErMatchMaxPercentRate(calculatedRate);
 		if ((!fringeDetails.getMultiplierCode().equalsIgnoreCase("NONE")) 
 		  && (!fringeDetails.getMultiplierCode().equalsIgnoreCase("GGROSS"))
 		  && (!fringeDetails.getMultiplierCode().equalsIgnoreCase("1/5GGROSS"))
@@ -1671,19 +1674,18 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				quantity = BigDecimal.ZERO;
 			}
 
-			//Er Match Max Check
+			//Er Match Max Calculation
 			BigDecimal frAmount = BigDecimal.ZERO;
-
-			if(fringeDetails.getErMatchMaxPercent().compareTo(BigDecimal.ZERO) > 0 && calcRate.compareTo(BigDecimal.ZERO) > 0){
-				calculatedRate = calcRate.compareTo(fringeDetails.getErMatchMaxPercent()) == 1 ? fringeDetails.getErMatchMaxPercent() : calcRate;
-				frAmount =  (quantity.multiply(calculatedRate)).multiply(fringeDetails.getMultiplierAmount());
-			}else if(fringeDetails.getErMatchMaxPercent().compareTo(BigDecimal.ZERO) == 0 && calcRate.compareTo(BigDecimal.ZERO) == 0){
+			if(fringeDetails.getErMatchMaxPercentRate().compareTo(BigDecimal.ZERO) > 0){
+				frAmount =  (quantity.multiply(fringeDetails.getErMatchMaxPercentRate())).multiply(fringeDetails.getMultiplierAmount());
+			}else if(fringeDetails.getErMatchMaxPercent().compareTo(BigDecimal.ZERO) == 0 && (calcRate.compareTo(BigDecimal.ZERO) == 0 || calcRate.compareTo(BigDecimal.ZERO) > 0)){
 				frAmount = quantity.multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP);
+			}else if(fringeDetails.getErMatchMaxPercent().compareTo(BigDecimal.ZERO) > 0 && calcRate.compareTo(BigDecimal.ZERO) == 0){
+				frAmount = BigDecimal.ZERO;
 			}
 			fringeDetails.setFringeQuantity(quantity);
 			fringeDetails.setFringeAmount(frAmount);
 			fringeDetails.setFringeRate(fringeDetails.getMultiplierAmount().setScale(6, RoundingMode.HALF_UP));
-			fringeDetails.setErMatchMaxPercentRate(calculatedRate);
 			fringeDetails.setCalculatedBy("%");
 			return;
 		}
@@ -1783,14 +1785,14 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		}
 		
 		if (fringeDetails.getMultiplierCode().equalsIgnoreCase("TTGROSS") && fringeDetails.getTotalGross().compareTo(BigDecimal.ZERO) > 0) {
-			BigDecimal matchMaxValue = BigDecimal.ZERO;
 			BigDecimal frAmount = BigDecimal.ZERO;
 			fringeDetails.setFringeQuantity(fringeDetails.getTotalGross().add(npAmount));
-			if(fringeDetails.getErMatchMaxPercent().compareTo(BigDecimal.ZERO) > 0 && calcRate.compareTo(BigDecimal.ZERO) > 0){
-				matchMaxValue =  fringeDetails.getFringeQuantity().multiply(calcRate).compareTo(fringeDetails.getFringeQuantity().multiply(fringeDetails.getErMatchMaxPercent())) == 1 ? (fringeDetails.getFringeQuantity().multiply(fringeDetails.getErMatchMaxPercent())).multiply(fringeDetails.getMultiplierAmount()) : (fringeDetails.getFringeQuantity().multiply(calcRate)).multiply(fringeDetails.getMultiplierAmount());
-				frAmount = matchMaxValue;
-			}else {
+			if(fringeDetails.getErMatchMaxPercentRate().compareTo(BigDecimal.ZERO) > 0){
+				frAmount = (fringeDetails.getFringeQuantity().multiply(fringeDetails.getErMatchMaxPercentRate())).multiply(fringeDetails.getMultiplierAmount());
+			}else if(fringeDetails.getErMatchMaxPercent().compareTo(BigDecimal.ZERO) == 0 && (calcRate.compareTo(BigDecimal.ZERO) == 0 || calcRate.compareTo(BigDecimal.ZERO) > 0)){
 				frAmount = fringeDetails.getFringeQuantity().multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP);
+			}else if(fringeDetails.getErMatchMaxPercent().compareTo(BigDecimal.ZERO) > 0 && calcRate.compareTo(BigDecimal.ZERO) == 0){
+				frAmount = BigDecimal.ZERO;
 			}
 			fringeDetails.setFringeAmount(frAmount);
 			fringeDetails.setFringeRate(fringeDetails.getMultiplierAmount().setScale(6, RoundingMode.HALF_UP));
