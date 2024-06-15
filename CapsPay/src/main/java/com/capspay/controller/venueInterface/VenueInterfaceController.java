@@ -84,13 +84,16 @@ public class VenueInterfaceController extends ErrorHandlingController {
 
 			try {
 				venueInterfaceBatchDto = VenueInterfaceBatchService.getVenueInterfaceBatch(interfaceBatchId);
+				if(CommonUtil.nullCheck(venueInterfaceBatchDto.getUpdateUser())==0){
+					throw new Exception("UserId is null or zero");
+				}
 				commonDao.saveAPILog("venueInterfaceProcess", "getVenueInterfaceBatch", "getVenueInterfaceBatch : " + venueInterfaceBatchDto.getClientId() + " Batch Id : " + venueInterfaceBatchDto.getBatchId(), venueInterfaceBatchDto.getUserId());
 			} catch (Exception e) {
 				venueInterfaceAuditDto = new VenueInterfaceAuditDto();
 				venueInterfaceAuditDto.setStatus(ReturnStatus.FAIL_SUBMISSION.name());
 				venueInterfaceAuditDto.setMessage("Venue Batch -" + interfaceBatchId + "- cannot be processed. Please check to make sure all parameters are correct.");
-				commonDao.saveAPILog("venueInterfaceProcess", "getVenueInterfaceBatch in Exception Block ", "Venue Batch -" + interfaceBatchId + "- cannot be processed. Please check to make sure all parameters are correct.", venueInterfaceBatchDto.getUserId());
-				return "Venue Batch -" + interfaceBatchId + "- cannot be processed. Please check to make sure all parameters are correct.";
+				commonDao.saveAPILog("venueInterfaceProcess", "getVenueInterfaceBatch in Exception Block ", "Venue Batch -" + interfaceBatchId + "- cannot be processed. Please check to make sure all parameters are correct.", venueInterfaceBatchDto.getUserId()+" Reason :"+e.getMessage());
+				return "Venue Batch -" + interfaceBatchId + "- cannot be processed. Please check to make sure all parameters are correct. Reason : "+ e.getMessage();
 			}
 
 			if (venueInterfaceBatchDto == null) {
