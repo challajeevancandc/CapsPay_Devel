@@ -176,7 +176,10 @@ public class VenueInterfaceEmployeeUtilServiceImpl implements VenueInterfaceEmpl
 				newEmployee.setEorEmployeeId(interfaceEmployee.getEorEmployeeId());
 				newEmployee.setLastName(interfaceEmployee.getLastName());
 				newEmployee.setSutaState(interfaceEmployee.getTaxState());
-				
+				commonDao.saveAPILog("VenueInterfaceEmployeeUtilServiceImpl", "processNewEmployees", "newEmployee.getEorEmployeeId() : "+newEmployee.getEorEmployeeId(), null);
+				commonDao.saveAPILog("VenueInterfaceEmployeeUtilServiceImpl", "processNewEmployees", "job.getClientRow().getClientId() : "+job.getClientRow().getClientId(), null);
+				commonDao.saveAPILog("VenueInterfaceEmployeeUtilServiceImpl", "processNewEmployees", "interfaceEmployee.getFirstName() : "+interfaceEmployee.getFirstName(), null);
+				commonDao.saveAPILog("VenueInterfaceEmployeeUtilServiceImpl", "processNewEmployees", "interfaceEmployee.getLastName() : "+interfaceEmployee.getLastName(), null);
 				if (interfaceEmployee.getCorpName() == null || interfaceEmployee.getCorpName().isEmpty() || interfaceEmployee.getFedId() == null || interfaceEmployee.getFedId().isEmpty()) {
 					newEmployee.setIsCorpInd(0);
 				} else {
