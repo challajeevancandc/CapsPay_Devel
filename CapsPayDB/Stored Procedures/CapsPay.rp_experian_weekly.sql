@@ -1,29 +1,31 @@
 SET QUOTED_IDENTIFIER ON
 GO
---CREATE PROCEDURE [CapsPay].[rp_experian_weekly] (
-DECLARE
+CREATE PROCEDURE [CapsPay].[rp_experian_weekly] (
 										   @P_Invoice_Group_From BIGINT,
                                            @P_Invoice_Group_To   BIGINT,
                                            @P_Invoice_Date_From  DATE,
                                            @P_Invoice_Date_To    DATE,
                                            @P_Rpt_Fmt            VARCHAR(50),
                                            @P_User_Id            BIGINT,
-                                           @P_Eor_Id             BIGINT
---)
---AS
+                                           @P_Eor_Id             BIGINT,
+										   @P_File_Type			 INT = 1	--1 = EE Payroll, 2 = Location, 3 = Paycode
+)
+AS
    BEGIN
 
 
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-	--TESTING
+	/*
+	--TESTING  
 	SET @P_Invoice_Date_From = '05/09/2024'
 	SET	@P_Invoice_Date_To = '05/09/2024'
-	--SET @P_Rpt_Fmt = 'TXT'
-	SET @P_Eor_Id = 3  --1 = CAPS, 3 = PAI
+	SET @P_Rpt_Fmt = 'TXT'
+	SET @P_Eor_Id = 1  --1 = CAPS, 3 = PAI
 	SET @P_User_Id = 47069
-
+	SET @P_File_Type = 1
+	*/
 
 	IF OBJECT_ID('tempdb..#pe_pay_rate') IS NOT NULL
     DROP TABLE #pe_pay_rate;
@@ -116,9 +118,16 @@ DECLARE
       DECLARE @start_date DATE
       DECLARE @end_date DATE
       DECLARE @start_date_ytd DATE
-      DECLARE @header_out VARCHAR(MAX);
+      DECLARE @header_out VARCHAR(MAX)
       DECLARE @footer_out VARCHAR(MAX)
 	  DECLARE @separator CHAR = '|'
+	  DECLARE @payroll_file_name VARCHAR(MAX)
+	  DECLARE @location_file_name VARCHAR(MAX)
+	  DECLARE @paycode_file_name VARCHAR(MAX)
+
+	  SET @payroll_file_name = 'CastandCrew_' + CASE WHEN @P_Eor_Id = 1 THEN 'CAPS_00037128_17679_' ELSE 'PAI_00037128_17697_' END + CONVERT(VARCHAR, GETDATE(), 112) + '_' + REPLACE(CONVERT(VARCHAR, GETDATE(), 108), ':', '') + '_EMPLOYEEPAYROLL_EESV1.txt'
+	  SET @location_file_name = 'CastandCrew_' + CASE WHEN @P_Eor_Id = 1 THEN 'CAPS_00037128_17679_' ELSE 'PAI_00037128_17697_' END + CONVERT(VARCHAR, GETDATE(), 112) + '_' + REPLACE(CONVERT(VARCHAR, GETDATE(), 108), ':', '') + '_LOCATION_EESV1.txt'
+	  SET @paycode_file_name = 'CastandCrew_' + CASE WHEN @P_Eor_Id = 1 THEN 'CAPS_00037128_17679_' ELSE 'PAI_00037128_17697_' END + CONVERT(VARCHAR, GETDATE(), 112) + '_' + REPLACE(CONVERT(VARCHAR, GETDATE(), 108), ':', '') + '_PAYCODE_EESV1.txt'
 
       IF @P_Invoice_Date_From IS NULL
         BEGIN
@@ -1065,23 +1074,23 @@ DECLARE
                END AS empstatus,
                CASE
                  WHEN isnull(proj.pay_frequency, emp.pay_frequency) = 'A' THEN
-                   'Annual'			--'01'
+                   '01'
                  WHEN isnull(proj.pay_frequency, emp.pay_frequency) = 'BW' THEN
-                   'Bi-weekly'		--'06'
+                   '06'
                  WHEN isnull(proj.pay_frequency, emp.pay_frequency) = 'D' THEN
-                   'Daily'			--'08'
+                   '08'
                  WHEN isnull(proj.pay_frequency, emp.pay_frequency) = 'M' THEN
-                   'Monthly'		--'04'
+                   '04'
                  WHEN isnull(proj.pay_frequency, emp.pay_frequency) = 'Q' THEN
-                   'Quarterly'		--'09'
+                   '09'
                  --WHEN isnull(proj.pay_frequency, emp.pay_frequency) = 'SA' THEN
                  --  '02'
                  WHEN isnull(proj.pay_frequency, emp.pay_frequency) = 'SM' THEN
-                   'Semi-monthly'	--'05'
+                   '05'
                  WHEN isnull(proj.pay_frequency, emp.pay_frequency) = 'W' THEN
-                   'Weekly'			--'07'
+                   '07'
                  ELSE
-                   'Other'			--'02'
+                   '02'
                END AS payfreq,
                --CASE
                --  WHEN emp.employee_type_id = 2 THEN
@@ -1758,12 +1767,12 @@ DECLARE
         AND igrp.eor_id = @P_Eor_Id
 		AND (tcha.adjustment_type is null or tcha.adjustment_type NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
 
-	-- get max pay rate for the period by occupation and paydate
+	-- get max pay rate for the period by employee
     SELECT		hed.Eor_Employee_Id, 
-				socc.description as occ_description,            
+				--socc.description as occ_description,            
 				--MAX(paysht.pay_sheet_id) AS pay_sheet_id,
 				--CONVERT(VARCHAR, MAX(igrp.pay_date), 112) AS pasofdate
-				CONVERT(VARCHAR, igrp.pay_date, 112) AS pasofdate,
+				--CONVERT(VARCHAR, igrp.pay_date, 112) AS pasofdate,
 				MAX(occ.Pay_Rate) as rate, 
 				MAX(occ.Rate_Units) AS rate_units
 	INTO #pe_pay_rate
@@ -1788,7 +1797,7 @@ DECLARE
             OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
         AND igrp.eor_id = @P_Eor_Id
 		AND (tcha.adjustment_type is null or tcha.adjustment_type NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
-	GROUP BY hed.Eor_Employee_Id, socc.description, igrp.pay_date;
+	GROUP BY hed.Eor_Employee_Id--, socc.description, igrp.pay_date;
 
 /* not used                       
     -- RATE : TC_TIMECARD_GROSS
@@ -1997,7 +2006,7 @@ DECLARE
 
     -- CALC RATE
     SELECT	eor_employee_id,
-			pasofdate pasofdate,
+			--pasofdate pasofdate,
 			CAST(ROUND(rate, 2) AS DECIMAL(22, 2)) payrate,
 			Rate_Units,
 			CASE 
@@ -2038,7 +2047,7 @@ DECLARE
     SELECT     #emppayinfo.eor_employee_id,
                #emppayinfo.ssn AS ssn,
                --#emppayinfo.verdiv,
-               #calcrate.pasofdate AS pasofdate,
+               --#calcrate.pasofdate AS pasofdate,
                #calcrate.payrate,
 			   #ytdgross_breakout.pay_type,
                #ytdgross_breakout.regpay AS base_1,
@@ -4664,23 +4673,23 @@ DECLARE
 			   
                CASE
                  WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'A' THEN
-                   'Annual'		--'01'
+                   '01'
                  WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'BW' THEN
-                  'Bi-weekly'	--'06'
+                   '06'
                  WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'D' THEN
-                   'Daily'		--'08'
+                   '08'
                  WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'M' THEN
-                   'Monthly'	--'04'
+                   '04'
                  WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'Q' THEN
-                   'Quarterly'	--'02'
+                   '09'
                  --WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'SA' THEN
                  --  '02'
                  WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'SM' THEN
-                   'Semi-monthly'	--'05'
+                   '05'
                  WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'W' THEN
-                   'Weekly'		--'07'
+                   '07'
                  ELSE
-                   'Other' --'02'
+                   '02'
                END AS payfreq, 
 			   
                isnull(zzsui.account_number, '') AS suinum,
@@ -4890,23 +4899,23 @@ DECLARE
       --#gross.verdiv,
       CASE
 		WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'A' THEN
-            'Annual'		--'01'
+            '01'
         WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'BW' THEN
-            'Bi-weekly'	--'06'
+            '06'
         WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'D' THEN
-            'Daily'		--'08'
+            '08'
         WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'M' THEN
-            'Monthly'	--'04'
+            '04'
         WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'Q' THEN
-            'Quarterly'	--'02'
+            '09'
         --WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'SA' THEN
             --  '02'
         WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'SM' THEN
-            'Semi-monthly'	--'05'
+            '05'
         WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'W' THEN
-            'Weekly'		--'07'
+            '07'
         ELSE
-            'Other' --'02'
+            '02'
       END,
       isnull(zzsui.account_number, ''),
       #gross.work_state,
@@ -5040,16 +5049,22 @@ DECLARE
                  WHEN isnull(B.payfreq, '') = '07' THEN
                    'Weekly'
                  ELSE
-                   'Lumpsum' 
+                   'Other' 
 			END as payfrequency,
 			CONVERT(VARCHAR, ISNULL(A.hours_A, 0)) as hours,
 			CONVERT(VARCHAR, O.ytdhoursworked) as ytdhours,
 			CONVERT(VARCHAR, ISNULL(A.gross_A, 0)) as gross,
 			CONVERT(VARCHAR, C.ytdgross) as ytdgross,
 			CONVERT(VARCHAR, F.rate) as rate,
-			CONVERT(VARCHAR, CASE WHEN F.rate_units = 'D' THEN 'Daily'
+			CONVERT(VARCHAR, CASE WHEN F.rate_units = 'H' THEN 'Hourly'
+								  WHEN F.rate_units = 'D' THEN 'Daily'
 								  WHEN F.rate_units = 'W' THEN 'Weekly'
-								  ELSE 'Hourly'
+								  WHEN F.rate_units = 'BW' THEN 'Bi-weekly'
+								  WHEN F.rate_units = 'SM' THEN 'Semi-monthly'
+								  WHEN F.rate_units = 'M' THEN 'Monthly'
+								  WHEN F.rate_units = 'Q' THEN 'Quarterly'
+								  WHEN F.rate_units = 'A' THEN 'Annual'
+								  ELSE 'Lump-sum'
 			END) as ratetype,
 			ISNULL(A.pay_type, '') as pay_type,
 			ISNULL(B.empstatus, '') as empstatus,
@@ -5057,7 +5072,7 @@ DECLARE
 	INTO   #final_agg
 	FROM   #final_breakout A
 	JOIN #backup_hiredate H on H.Eor_Employee_Id = A.Eor_Employee_Id
-	JOIN #pe_pay_rate F on F.Eor_Employee_Id = A.Eor_Employee_Id and F.pasofdate = A.paydate
+	JOIN #pe_pay_rate F on F.Eor_Employee_Id = A.Eor_Employee_Id --and F.pasofdate = A.paydate and F.occ_description = A.occ_description
 	JOIN #final_empinfo B on B.Eor_Employee_Id = A.Eor_Employee_Id and B.Pay_Date = A.paydate
 	--JOIN #gross G on G.Eor_Employee_Id = A.Eor_Employee_Id and G.pay_type = A.pay_type and G.Pay_Date = A.paydate --and G.work_state = A.work_state
 	JOIN #ytdgross C on C.Eor_Employee_Id = A.Eor_Employee_Id and C.pay_type = A.pay_type and C.work_state = A.work_state and C.occ_description = A.occ_description
@@ -5230,18 +5245,21 @@ DECLARE
 	)
 	FROM Capspay.Pr_Pay_Type 
 	WHERE Is_Deleted = 0
+	AND (Status = 'A'
+			OR Pay_Type in (select distinct Pay_Type from #final_agg))  -- include those that were used in the payroll but maybe inactivated
 
 	INSERT INTO #final_out_paycode (record_type, sort_order, data) SELECT '000footer', '99999999999', ''  --add carriage return
 
 	--select '#final_out_paycode', * from #final_out_paycode order by sort_order
 
+	/*
 	--TESTING
 	--select '#tmp_sui_acct', * from #tmp_sui_acct order by eor_id, state
 	select '#emppayinfo', * from #emppayinfo where Eor_Employee_Id = 1830953 order by Eor_Employee_Id
 	select distinct '#ps_proj_payfreq', A.* from #ps_proj_payfreq A
 		join #gross B on B.pay_sheet_id = A.Pay_Sheet_Id where B.Eor_Employee_Id = 1830953 order by A.pay_sheet_id
-	select '#pe_pay_rate', * from #pe_pay_rate where Eor_Employee_Id = 1830953 order by Eor_Employee_Id--, pay_sheet_id
-	select '#ps_pay_rate', * from #ps_pay_rate where Eor_Employee_Id = 1830953 order by Eor_Employee_Id, pay_sheet_id
+	select '#pe_pay_rate', * from #pe_pay_rate where Eor_Employee_Id = 1864204 order by Eor_Employee_Id--, pay_sheet_id
+	select '#ps_pay_rate', * from #ps_pay_rate where Eor_Employee_Id = 1864204 order by Eor_Employee_Id, pay_sheet_id
 	--select '#rate1', * from #rate1 where Eor_Employee_Id = 1830953 order by Eor_Employee_Id
 	--select '#rate2', * from #rate2 where Eor_Employee_Id = 1830953 order by Eor_Employee_Id
 	--select '#rate3', * from #rate3 where Eor_Employee_Id = 1830953 order by Eor_Employee_Id
@@ -5259,103 +5277,109 @@ DECLARE
     --select '#net', * from #net where Eor_Employee_Id = 1830953 order by Eor_Employee_Id
 	--select '#deductions', * from #deductions where Eor_Employee_Id = 1830953 order by Eor_Employee_Id
 		
-	select '#final_empinfo', * from #final_empinfo where Eor_Employee_Id = 1830953 order by Eor_Employee_Id
+	select '#final_empinfo', * from #final_empinfo where Eor_Employee_Id = 1445856 order by Eor_Employee_Id
 	select '#final_breakout', * from #final_breakout where Eor_Employee_Id = 1830953 order by Eor_Employee_Id
 	select '#final_ytd_breakout', * from #final_ytd_breakout where Eor_Employee_Id = 1830953 order by Eor_Employee_Id
-	select '#final_agg', * from #final_agg where employee_id = 1830953 --ssn = '154845530'
-	select '#final_out_emppayroll', * from #final_out_emppayroll where Employee_Id = 1830953 --ssn = '154845530'
+	select '#final_agg', * from #final_agg where employee_id = 1864204 order by employee_id     --ssn = '154845530'
+	select '#final_out_emppayroll', * from #final_out_emppayroll where Employee_Id = 1830953	--ssn = '154845530'
+	*/
 
-	select '#final_out_emppayroll', * from #final_out_emppayroll order by sort_order, data
-	select '#final_out_location', * from #final_out_location order by sort_order, data
-	select '#final_out_paycode', * from #final_out_paycode order by sort_order, data
+	--Final output
+	--select @payroll_file_name, @location_file_name, @paycode_file_name
+	if @P_File_Type = 1
+		select '#final_out_emppayroll', * from #final_out_emppayroll order by sort_order, data
+	else if @P_File_Type = 2
+		select '#final_out_location', * from #final_out_location order by sort_order, data
+	else if @P_File_Type = 3
+		select '#final_out_paycode', * from #final_out_paycode order by sort_order, data
 
 	 
-	--IF OBJECT_ID('tempdb..#pe_pay_rate') IS NOT NULL
- --   DROP TABLE #pe_pay_rate;
+	IF OBJECT_ID('tempdb..#pe_pay_rate') IS NOT NULL
+    DROP TABLE #pe_pay_rate;
 
- 	--IF OBJECT_ID('tempdb..#ps_pay_rate') IS NOT NULL
- --   DROP TABLE #ps_pay_rate;
+ 	IF OBJECT_ID('tempdb..#ps_pay_rate') IS NOT NULL
+    DROP TABLE #ps_pay_rate;
 
-	--IF OBJECT_ID('tempdb..#backup_hiredate') IS NOT NULL
- --   DROP TABLE #backup_hiredate;
+	IF OBJECT_ID('tempdb..#backup_hiredate') IS NOT NULL
+    DROP TABLE #backup_hiredate;
 
-	--IF OBJECT_ID('tempdb..#final_empinfo') IS NOT NULL
- --   DROP TABLE #final_empinfo;
+	IF OBJECT_ID('tempdb..#final_empinfo') IS NOT NULL
+    DROP TABLE #final_empinfo;
 
-	--IF OBJECT_ID('tempdb..#emppayinfo') IS NOT NULL
- --   DROP TABLE #emppayinfo
+	IF OBJECT_ID('tempdb..#emppayinfo') IS NOT NULL
+    DROP TABLE #emppayinfo
 
-	--IF OBJECT_ID('tempdb..#ytdgross') IS NOT NULL
- --   DROP TABLE #ytdgross
+	IF OBJECT_ID('tempdb..#ytdgross') IS NOT NULL
+    DROP TABLE #ytdgross
 
-	--IF OBJECT_ID('tempdb..#ytdgross_breakout') IS NOT NULL
- --   DROP TABLE #ytdgross_breakout
+	IF OBJECT_ID('tempdb..#ytdgross_breakout') IS NOT NULL
+    DROP TABLE #ytdgross_breakout
 
-	----IF OBJECT_ID('tempdb..#rate1') IS NOT NULL
- ----   DROP TABLE #rate1
+	--IF OBJECT_ID('tempdb..#rate1') IS NOT NULL
+ --   DROP TABLE #rate1
 
-	----IF OBJECT_ID('tempdb..#rate2') IS NOT NULL
- ----   DROP TABLE #rate2
+	--IF OBJECT_ID('tempdb..#rate2') IS NOT NULL
+ --   DROP TABLE #rate2
 
-	----IF OBJECT_ID('tempdb..#rate3') IS NOT NULL
- ----   DROP TABLE #rate3
+	--IF OBJECT_ID('tempdb..#rate3') IS NOT NULL
+ --   DROP TABLE #rate3
 
-	--IF OBJECT_ID('tempdb..#calcrate') IS NOT NULL
- --   DROP TABLE #calcrate
+	IF OBJECT_ID('tempdb..#calcrate') IS NOT NULL
+    DROP TABLE #calcrate
 
-	--IF OBJECT_ID('tempdb..#final_ytd_breakout') IS NOT NULL
- --   DROP TABLE #final_ytd_breakout
+	IF OBJECT_ID('tempdb..#final_ytd_breakout') IS NOT NULL
+    DROP TABLE #final_ytd_breakout
 
-	--IF OBJECT_ID('tempdb..#wedate') IS NOT NULL
- --   DROP TABLE #wedate;
+	IF OBJECT_ID('tempdb..#wedate') IS NOT NULL
+    DROP TABLE #wedate;
 
-	--IF OBJECT_ID('tempdb..#gross') IS NOT NULL
- --   DROP TABLE #gross;
+	IF OBJECT_ID('tempdb..#gross') IS NOT NULL
+    DROP TABLE #gross;
 
-	----IF OBJECT_ID('tempdb..#net') IS NOT NULL
- ----   DROP TABLE #net;
+	--IF OBJECT_ID('tempdb..#net') IS NOT NULL
+ --   DROP TABLE #net;
 
-	--IF OBJECT_ID('tempdb..#gross_breakout') IS NOT NULL
- --   DROP TABLE #gross_breakout;
+	IF OBJECT_ID('tempdb..#gross_breakout') IS NOT NULL
+    DROP TABLE #gross_breakout;
 
-	----IF OBJECT_ID('tempdb..#deductions') IS NOT NULL
- ----   DROP TABLE #deductions;
+	--IF OBJECT_ID('tempdb..#deductions') IS NOT NULL
+ --   DROP TABLE #deductions;
 
-	--IF OBJECT_ID('tempdb..#tmphours') IS NOT NULL
- --   DROP TABLE #tmphours
+	IF OBJECT_ID('tempdb..#tmphours') IS NOT NULL
+    DROP TABLE #tmphours
 
-	--IF OBJECT_ID('tempdb..#hours') IS NOT NULL
- --   DROP TABLE #hours;
+	IF OBJECT_ID('tempdb..#hours') IS NOT NULL
+    DROP TABLE #hours;
 
- 	--IF OBJECT_ID('tempdb..#tmpytdhours') IS NOT NULL
- --   DROP TABLE #tmpytdhours
+ 	IF OBJECT_ID('tempdb..#tmpytdhours') IS NOT NULL
+    DROP TABLE #tmpytdhours
 
- 	--IF OBJECT_ID('tempdb..#ytdhours') IS NOT NULL
- --   DROP TABLE #ytdhours;
+ 	IF OBJECT_ID('tempdb..#ytdhours') IS NOT NULL
+    DROP TABLE #ytdhours;
 
-	--IF OBJECT_ID('tempdb..#final_breakout') IS NOT NULL
- --   DROP TABLE #final_breakout;
+	IF OBJECT_ID('tempdb..#final_breakout') IS NOT NULL
+    DROP TABLE #final_breakout;
  
-	--IF OBJECT_ID('tempdb..#final_agg') IS NOT NULL
- --   DROP TABLE #final_agg
+	IF OBJECT_ID('tempdb..#final_agg') IS NOT NULL
+    DROP TABLE #final_agg
   
-	--IF OBJECT_ID('tempdb..#final_out') IS NOT NULL
- --   DROP TABLE #final_out
+	IF OBJECT_ID('tempdb..#final_out') IS NOT NULL
+    DROP TABLE #final_out
 
- 	--IF OBJECT_ID('tempdb..#final_out_emppayroll') IS NOT NULL
- --   DROP TABLE #final_out_emppayroll
+ 	IF OBJECT_ID('tempdb..#final_out_emppayroll') IS NOT NULL
+    DROP TABLE #final_out_emppayroll
 
-  	--IF OBJECT_ID('tempdb..#final_out_location') IS NOT NULL
- --   DROP TABLE #final_out_location
+  	IF OBJECT_ID('tempdb..#final_out_location') IS NOT NULL
+    DROP TABLE #final_out_location
 
-  	--IF OBJECT_ID('tempdb..#final_out_paycode') IS NOT NULL
- --   DROP TABLE #final_out_paycode
+  	IF OBJECT_ID('tempdb..#final_out_paycode') IS NOT NULL
+    DROP TABLE #final_out_paycode
 
-	--IF OBJECT_ID('tempdb..#tmp_sui_acct') IS NOT NULL
- --   DROP TABLE #tmp_sui_acct
+	IF OBJECT_ID('tempdb..#tmp_sui_acct') IS NOT NULL
+    DROP TABLE #tmp_sui_acct
 
-	--IF OBJECT_ID('tempdb..#ps_proj_payfreq') IS NOT NULL
-	--DROP TABLE #ps_proj_payfreq
+	IF OBJECT_ID('tempdb..#ps_proj_payfreq') IS NOT NULL
+	DROP TABLE #ps_proj_payfreq
 
 END 
 
