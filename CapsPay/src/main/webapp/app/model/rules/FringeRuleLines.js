@@ -155,6 +155,8 @@ Ext.define('CapsPay.model.rules.FringeRuleLines', {
 	}, {
 		name : 'maxUnitsPerWeek',
 		type : 'float'
+	}, {
+		name : 'isInfoOnly',
+		type : 'int'
 	}]
-
 });
