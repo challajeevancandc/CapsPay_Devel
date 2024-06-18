@@ -2,6 +2,7 @@ package com.capspay.controller.rules;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dao.common.CommonDao;
+import com.capspay.dto.rules.VacationAccrualDto;
 import com.capspay.model.rules.VacationAccrual;
 import com.capspay.model.rules.VacationAccrualEmployee;
 import com.capspay.service.rules.VacationAccrualService;
@@ -71,6 +72,18 @@ public class VacationAccrualController extends ErrorHandlingController {
 		}
 		return response;
 	}
-	
+
+	@RequestMapping(value = "/vacationAccrualController/getVacationEmployeeDetails", method = RequestMethod.GET,headers = "Accept=application/json")
+	public @ResponseBody VacationAccrualDto getVacationEmployeeDetails(@RequestParam Integer clientId) {
+		VacationAccrualDto VacationAccrualDto = new VacationAccrualDto();
+		logger.info("VacationAccrualController -> getInvoiceBalance");
+		try {
+			VacationAccrualDto =  vacationAccrualService.getVacationEmployeeDetails(clientId);
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+		return VacationAccrualDto;
+	}
 
 }

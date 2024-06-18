@@ -1,6 +1,7 @@
 package com.capspay.service.rules.impl;
 
 import com.capspay.dao.rules.VacationAccrualDao;
+import com.capspay.dto.rules.VacationAccrualDto;
 import com.capspay.model.rules.VacationAccrual;
 import com.capspay.model.rules.VacationAccrualEmployee;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -60,5 +61,13 @@ public class VacationAccrualServiceImpl extends ConcurrencyControllServiceUtilit
 		vacationAccrualEmployee.setIsEligible(vacationAccrualEmployee.getIsEligible()==null?0:vacationAccrualEmployee.getIsEligible());
 		vacationAccrualEmployee.setUpdatedOn(new Date());
 		return vacationAccrualDao.saveVacationAccrualEmployee(vacationAccrualEmployee);
+	}
+
+	@Override
+	public VacationAccrualDto getVacationEmployeeDetails(Integer clientId) {
+		logger.info("VacationAccrualServiceImpl -> getVacationEmployeeDetails ClientId : "+clientId);
+		VacationAccrualDto vacationAccrualDto = new VacationAccrualDto();
+		vacationAccrualDto  = vacationAccrualDao.getVacationEmployeeDetails(clientId);
+		return vacationAccrualDto;
 	}
 }
