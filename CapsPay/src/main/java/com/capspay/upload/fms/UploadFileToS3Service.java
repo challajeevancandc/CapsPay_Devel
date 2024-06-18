@@ -83,9 +83,9 @@ public class UploadFileToS3Service {
 		 * therfore overriding the current token with available token in DB to avoid
 		 * ambiguity with the current token
 		 */
-		commonDao.saveScheduleJobLog(paramId, jobType,"uploadStep1API token from method parameter: "+token);
+		//commonDao.saveScheduleJobLog(paramId, jobType,"uploadStep1API token from method parameter: "+token);
 		AuthResponse authresponse=commonController.fmsAuthentication(jobType);
-		commonDao.saveScheduleJobLog(paramId, jobType,"uploadStep1API token from authresponse: "+authresponse.getAccessToken());
+		//commonDao.saveScheduleJobLog(paramId, jobType,"uploadStep1API token from authresponse: "+authresponse.getAccessToken());
 		if(!token.equalsIgnoreCase(authresponse.getAccessToken())) {
 			commonDao.saveScheduleJobLog(paramId, jobType,"uploadStep1API token does not match with available token in DB ");		
 			token=authresponse.getAccessToken();
