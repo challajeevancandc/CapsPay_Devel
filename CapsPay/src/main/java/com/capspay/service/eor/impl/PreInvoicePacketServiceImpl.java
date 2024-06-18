@@ -408,7 +408,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 				day = cal.get(Calendar.DAY_OF_MONTH) < 10 ? "0"+cal.get(Calendar.DAY_OF_MONTH) : cal.get(Calendar.DAY_OF_MONTH)+"";
 				month = (cal.get(Calendar.MONTH)+1 < 10 ? "0"+(cal.get(Calendar.MONTH)+1) : (cal.get(Calendar.MONTH)+1)+""); //Month starts from 0
 				//building weekending date, in desired format mm-dd-yyyy
-				weekEnding = month +"-"+ day +"-"+  cal.get(cal.YEAR);
+				weekEnding = month +"/"+ day +"/"+  cal.get(cal.YEAR);
 				map.put(obj.get("Weekending").toString(), weekEnding);
 				studioPlusMap.put("WeekEnding", weekEnding);
 			}
