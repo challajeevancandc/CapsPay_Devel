@@ -511,7 +511,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		}
 		studioPlusMap.put("CategoryName", ApplicationConstants.STUDIO_PLUS_CATEGORY_REVIEW);
 		studioPlusMap.put("InvoiceType", ApplicationConstants.STUDIO_PLUS_INVOICE_TYPE_CLIENT_UPLOAD);
-		studioPlusMap.put("WeekEnding", month+day+year);
+		studioPlusMap.put("WeekEnding", month+"/"+day+"/"+year);
 		studioPlusMap.put("MetaAttributes", metaAttributes);
 		fileDataVO.setStudioPlusMetadataMap(studioPlusMap);
 		return fileDataVO;

@@ -436,7 +436,7 @@ public class StudioPlusOrganizationService {
 		studioPlusMap.put("CategoryName", ApplicationConstants.STUDIO_PLUS_CATEGORY);
 		studioPlusMap.put("InvoiceType", UploadTypeEnum.INVOICE.toString().equals(fileUploadDto.getUploadType()) ? ApplicationConstants.STUDIO_PLUS_INVOICE_TYPE_NORMAL 
 				: ApplicationConstants.STUDIO_PLUS_INVOICE_TYPE_AUDIT);
-		studioPlusMap.put("WeekEnding", month+day+year);
+		studioPlusMap.put("WeekEnding", month+"/"+day+"/"+year);
 		studioPlusMap.put("MetaAttributes", metaAttributes);
 		fileDataVO.setStudioPlusMetadataMap(studioPlusMap);
 		return fileDataVO;
