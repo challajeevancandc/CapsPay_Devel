@@ -26,9 +26,10 @@ CREATE TABLE [CapsPay].[Fr_Fringe_Line]
 [Is_Include_Pension_Gross] [bit] NULL CONSTRAINT [DF_Fr_Fringe_Line_Is_Include_Pension_Gross] DEFAULT ((0)),
 [Is_Include_Pension_Units] [bit] NULL CONSTRAINT [DF_Fr_Fringe_Line_Is_Include_Pension_Units] DEFAULT ((0)),
 [Is_Training_Trust] [bit] NULL CONSTRAINT [DF_Fr_Fringe_Line_Is_Training_Trust] DEFAULT ((0)),
-[Is_HNW_Do_Not_Calculate] [BIT] NULL CONSTRAINT [DF_Fr_Fringe_Line_Is_HNW_Do_Not_Calculate] DEFAULT ((0))
+[Is_HNW_Do_Not_Calculate] [BIT] NULL CONSTRAINT [DF_Fr_Fringe_Line_Is_HNW_Do_Not_Calculate] DEFAULT ((0)),
 --[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 --[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+[Is_Info_Only] [bit]
  CONSTRAINT [PK_Fr_Fringe_Line] PRIMARY KEY CLUSTERED 
 (
 	[Fr_Fringe_Line_Id] ASC
@@ -93,7 +94,8 @@ SET NOCOUNT ON
         Is_Include_Pension_Gross,
         Is_Include_Pension_Units,
         Is_Training_Trust,
-        Is_HNW_Do_Not_Calculate
+        Is_HNW_Do_Not_Calculate,
+		Is_Info_Only
     )
     SELECT dd.Fr_Fringe_Line_Id,
            dd.Fr_Fringe_Rule_Id,
@@ -121,7 +123,8 @@ SET NOCOUNT ON
            dd.Is_Include_Pension_Gross,
            dd.Is_Include_Pension_Units,
            dd.Is_Training_Trust,
-           dd.Is_HNW_Do_Not_Calculate
+           dd.Is_HNW_Do_Not_Calculate,
+		   dd.Is_Info_Only
     FROM Inserted id
         INNER JOIN Deleted dd
             ON id.Fr_Fringe_Line_Id = dd.Fr_Fringe_Line_Id
@@ -152,6 +155,7 @@ SET NOCOUNT ON
               OR ISNULL(id.Is_Include_Pension_Units, 0) != ISNULL(dd.Is_Include_Pension_Units, 0)
               OR ISNULL(id.Is_Training_Trust, 0) != ISNULL(dd.Is_Training_Trust, 0)
               OR ISNULL(id.Is_HNW_Do_Not_Calculate, 0) != ISNULL(dd.Is_HNW_Do_Not_Calculate, 0)
+			  OR ISNULL(id.Is_Info_Only, 0) != ISNULL(dd.Is_Info_Only, 0)
           );
 END;
 
