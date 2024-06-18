@@ -3177,7 +3177,8 @@ SELECT     '02-feedtot' AS record_type,
 				 tcf.Timecard_Header_Id,
 				 tcf.Timecard_Day_Id,
 				 pb.Batch_Id AS batchid,
-				 CONVERT(DECIMAL(16,2),IIF(tcf.calc_by = '%',tcf.Er_Match_Max_Percent * 100, tcf.Er_Match_Max_Percent)) AS Er_Match_Max_Percent
+				 CONVERT(DECIMAL(16,2),IIF(tcf.calc_by = '%',tcf.Er_Match_Max_Percent * 100, tcf.Er_Match_Max_Percent)) AS Er_Match_Max_Percent,
+				 fr_type.Is_401K
 				INTO  #tmp_fringe_results_details_sub1
 FROM       #tmp_tch_keys tchk
       INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (INDEX (PK_Tc_Timecard_Header)) ON tch.timecard_header_id = tchk.timecard_header_id
@@ -3258,7 +3259,8 @@ DROP TABLE IF EXISTS #tmp_fringe_results_details;
                  tchtk.deductions_401k,
                  tchtk.IAP,
                  max_fringe_effective_date.fringe_effective_date AS fringe_effective_date,
-				 CONVERT(VARCHAR(255),tchtk.Er_Match_Max_Percent) AS Er_Match_Max_Percent
+				 CONVERT(VARCHAR(255),tchtk.Er_Match_Max_Percent) AS Er_Match_Max_Percent,
+				 tchtk.Is_401K
 				 INTO #tmp_fringe_results_details
       FROM       #tmp_fringe_results_details_sub1 tchtk
       INNER JOIN CapsPay.Em_Occupation occ ON occ.occupation_id = tchtk.occupation_id
@@ -3303,8 +3305,7 @@ DROP TABLE IF EXISTS #tmp_fringe_results_details;
 UPDATE t_result
 SET t_result.display_rate=CONCAT('( ',t_result.display_rate ,' * ', t_result.Er_Match_Max_Percent,' )')
  FROM #tmp_fringe_results_details t_result
- JOIN #tmp_fringe_results_details_sub1 tsub ON tsub.batch_id = t_result.batch_id
- WHERE tsub.Er_Match_Max_Percent>0
+ WHERE Is_401K=1
 
       SELECT     record_type,
                  invoice_num,
