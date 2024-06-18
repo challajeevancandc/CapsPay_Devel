@@ -85,6 +85,8 @@ CREATE TABLE [CapsPay].[Cl_Project]
 [IPCP_Assessment_Type] [tinyint] NULL DEFAULT ((0)),
 [Is_White_Listed_In_IPCP] [bit] NULL,
 [IPCP_Project_Id]  [INT] NULL,
+[Last_Payroll_Input_Id] [bigint] NULL,
+[Estimated_Wrap_Date] [DATE] NULL,
 [Is_Use_Nondiscretionary_Paycodes] [BIT] NOT NULL CONSTRAINT [DF_Cl_Project_Is_Use_Nondiscretionary_Paycodes] DEFAULT((1)),
 [Source] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Tenant_Id] [INT] NULL
@@ -101,14 +103,14 @@ SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].Cl_Project )
 GO
 SET QUOTED_IDENTIFIER ON
 GO
-SET ANSI_NULLS ON
+SET ANSI_NULLS ON;
 GO
-
 CREATE TRIGGER [CapsPay].[utrig_cc_project]
 ON [CapsPay].[Cl_Project]
 After INSERT, UPDATE
 AS
   BEGIN
+      SET NOCOUNT ON;
       DECLARE @V_Cc_Project BIGINT
 
       SELECT     @V_Cc_Project = MAX(isnull(cp.cc_project, 0)) + 1
