@@ -2,19 +2,19 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
     extend: 'CapsPay.view.common.CustomForm',
     xtype: 'rules-vacationaccrual',
     title: 'Vacation Accrual',
-    requires: ['CapsPay.view.common.CustomForm', 'CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualController', 'CapsPay.view.adminview.rules.vacationaccrual.VacationAccuralModel'],
+    requires: ['CapsPay.view.common.CustomForm', 'CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualController', 'CapsPay.view.adminview.rules.vacationaccrual.VacationAccuralModel','CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualForm'],
     controller: 'rules-vacationaccrual-viewctrl',
     viewModel: {
         type: 'rules-vacationaccrual-viewmodel'
     },
-    bodyPadding: '15 0 5 10',
+    bodyPadding: '0 0 0 0',
     reference: 'vacationAccrual',
     isDeleteBtn: true,
-    autoScroll: true,
     layout: {
         type: 'anchor',
     },
     items: [{
+        minHeight: 275,
         region: 'north',
         xtype: 'form',
         reference: 'northEmpSearchForm',
@@ -473,7 +473,6 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                             items: [{
                                 xtype: 'fieldcontainer',
                                 border: false,
-                                style: 'padding-top : 10px;',
                                 layout: {
                                     type: 'column',
                                     pack: 'start'
@@ -499,7 +498,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                         }]
                 }]
             }]
-        }, {
+        },{
             columnWidth: 0.5,
             xtype: 'container',
             items: [{
@@ -605,10 +604,19 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                         reference: 'btnClear',
                         handler: 'onEmployeeClearBtnClick'
                     }]
-                }
-                ]
-
+                }]
             }]
-        }],
-    }],
+        }]
+    },{
+        xtype: 'splitter'
+    },{
+        xtype: 'rules-vacationaccrualForm',
+        region : 'south',
+        flex : 1,
+        split : true,
+        resizable : true,
+        header : false,
+        reference : 'vacationForm'
+
+    }]
 });

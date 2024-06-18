@@ -1,6 +1,7 @@
 package com.capspay.dao.rules.impl;
 
 import com.capspay.dao.rules.VacationAccrualDao;
+import com.capspay.dto.rules.VacationAccrualDto;
 import com.capspay.model.rules.VacationAccrual;
 import com.capspay.model.rules.VacationAccrualEmployee;
 import org.mybatis.spring.SqlSessionTemplate;
@@ -65,6 +66,14 @@ public class VacationAccrualDaoImpl implements VacationAccrualDao {
 		}else{
 			return entityManager.merge(vacationAccrualEmployee);
 		}
+	}
+
+	@Override
+	public VacationAccrualDto getVacationEmployeeDetails(Integer clientId) {
+		logger.info("VacationAccrualDaoImpl -> getVacationEmployeeDetails "+clientId);
+		VacationAccrualDto vacationAccrualDto = new VacationAccrualDto();
+		VacationAccrual vacationAccrual = sessionTemplate.selectOne("vacationAccrualSqlMap.getDateOfJoining",clientId);
+		return vacationAccrualDto;
 	}
 
 }

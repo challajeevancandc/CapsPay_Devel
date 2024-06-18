@@ -12,6 +12,11 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
         me.fetchVacationAccrual(clientCmb.getValue());
         me.lookupReference('btnAddToEmployee').setDisabled(true);
         me.lookupReference('btnClear').setDisabled(true);
+        // var emoplyeeDetailsStore = me.getStore('vacationAccrualFormStore');
+        // emoplyeeDetailsStore.getProxy().setExtraParams({
+        //     clientId: clientCmb.getValue()
+        // });
+
     },
     onSaveBtnClick: function () {
         const me = this;
