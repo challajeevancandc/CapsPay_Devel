@@ -17,7 +17,7 @@ AS
                        AND  cl.Is_Deleted   = 0
         WHERE
                 ig.Is_Sent_To_Accounting = 1
-                AND cl.Is_Sage_Export    = 1
+                --AND cl.Is_Sage_Export    = 1
                 AND ig.Sage_Exported_On IS NULL
         ORDER BY
                 inv.Invoice_Num DESC OFFSET 0 ROWS FETCH NEXT @P_Limit ROW ONLY;

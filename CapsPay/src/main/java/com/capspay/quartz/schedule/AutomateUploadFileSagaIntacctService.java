@@ -57,7 +57,7 @@ public class AutomateUploadFileSagaIntacctService {
         try {
             int isCheckIntervalEnabled = 0;
             String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
-            isCheckIntervalEnabled = 1;
+            isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval, scheduledJob);
             if (CommonUtil.nullCheck(isCheckIntervalEnabled) == 0) {
                 commonDao.saveAPILog(methodName, scheduledJob, "Job not triggered for the interval  - " + 1, "");
                 if (CommonUtil.nullCheck(isCheckIntervalEnabled) == 1) {
