@@ -12,11 +12,11 @@ AS
                         empm.Last_Name                                    AS lastName,
                         emptype.Employee_Type                             AS employeeType,
                         vacemp.Hire_Date                                  AS hireDate,
-                        IIF(vacemp.Is_Eligible = 1, 'Y', 'N')             AS Eligible,
+                        vacemp.Worked_Hours                               AS workedHours,
                         vacemp.Vacation_Accrued                           AS vacationAccrued,
                         vacemp.Vacation_Taken                             AS vacationTaken,
-                        (vacemp.Vacation_Accrued - vacemp.Vacation_Taken) AS totalVacationAvalible,
-                        vacemp.Worked_Hours                               AS workedHours
+                        (vacemp.Vacation_Accrued - vacemp.Vacation_Taken) AS vacationAvalible,
+                        IIF(vacemp.Is_Eligible = 1, 'Y', 'N')             AS Eligible
                 FROM
                         CapsPay.Vacation_Accrual_Employee vacemp
                     JOIN
@@ -48,29 +48,28 @@ AS
                 DROP TABLE IF EXISTS #result;
                 CREATE TABLE #result
                     (
-                        eorEmployeeId          BIGINT,
                         checkNumber            BIGINT,
                         vacationAccrued        DECIMAL(18, 2),
                         vacationTaken          DECIMAL(18, 2),
-                        totalVacationAvailable DECIMAL(18, 2)
+                        vacationAvailable DECIMAL(18, 2)
                     );
                 INSERT INTO #result
                     (
-                        eorEmployeeId,
+                        
                         checkNumber,
                         vacationAccrued,
                         vacationTaken,
-                        totalVacationAvailable
+                        vacationAvailable
                     )
                             SELECT
-                                    vacemp.Eor_Employee_Id                           AS eorEmployeeId,
+                                    
                                     ps.Check_Number                                  AS checkNumber,
                                     CONVERT(DECIMAL(18, 2), vacemp.Paysheet_Accrued) AS vacationAccrued,
                                     CONVERT(DECIMAL(18, 2), vacemp.Vacation_Taken)   AS vacationTaken,
                                     CONVERT(
                                                DECIMAL(18, 2),
                                                ISNULL(vacemp.Vacation_Accrued, 0.00) - ISNULL(vacemp.Vacation_Taken, 0.00)
-                                           )                                         AS totalVacationAvailable
+                                           )                                         AS vacationAvailable
                             FROM
                                     CapsPay.Vacation_Accrual_Employee vacemp
                                 JOIN
@@ -106,18 +105,18 @@ AS
 
                 INSERT INTO #result
                     (
-                        eorEmployeeId,
+                        
                         checkNumber,
                         vacationAccrued,
                         vacationTaken,
-                        totalVacationAvailable
+                        vacationAvailable
                     )
                             SELECT
-                                    vacemp.Eor_Employee_Id                            AS eorEmployeeId,
+                                   
                                     ps.Check_Number                                   AS checkNumber,
                                     vacemp.Vacation_Accrued                           AS vacationAccrued,
                                     vacemp.Vacation_Taken                             AS vacationTaken,
-                                    (vacemp.Vacation_Accrued - vacemp.Vacation_Taken) AS totalVacationAvalible
+                                    (vacemp.Vacation_Accrued - vacemp.Vacation_Taken) AS vacationAvailable
                             FROM
                                     #maxVacation_Accrual_Employee                           lastvacemp
                                 JOIN
