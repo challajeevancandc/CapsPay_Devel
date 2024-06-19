@@ -85,7 +85,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			logHtg.setHeaderId(headerId);
 			logHtg.setLastName(CommonUtil.nullCheck(tch.getLastName()));
 			logHtg.setMessage("processExemptTimecard starts");
-			logHtg.setCreatedBy(tch.getUpdateUser()!=null?Long.valueOf(tch.getUpdateUser()):null);
+			logHtg.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
 			logHtg.setStep(methodName+"-"+headerId);
 			logHtg.setCreatedOn(new Date());
 			htgLog.put(logHtg.getStep(), logHtg);

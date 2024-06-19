@@ -56,8 +56,7 @@
 		           t1.project_location_id AS projectLocationId,
 		           t1.location_id AS locationId,
 		           t1.updated_by AS updateUser,
-		           IIF (ISNULL(loc.loc_code, '') = 'HS', 'HS - HS', '') AS locationCode,
-				   hgso.occ_code AS occupationCode
+		           IIF (ISNULL(loc.loc_code, '') = 'HS', 'HS - HS', '') AS locationCode
 		FROM       Capspay.Vi_Interface_Timecard t1 WITH (NOLOCK)
 		LEFT JOIN CapsPay.Su_Location loc ON loc.location_id = t1.location_id
 		                                      AND loc.is_deleted = 0

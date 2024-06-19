@@ -370,7 +370,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 				projectEmployeeOccupation.setOccupationId(null);
 				projectEmployeeOccupation.setRateUnits(oneDaySagHeaderDto.getRateUnit());
 				projectEmployeeOccupation.setPayRate(oneDaySagHeaderDto.getNegotiationRate());
-				projectEmployeeOccupation.setHourlyPayRate(oneDaySagHeaderDto.getGuaranteeHours().compareTo(BigDecimal.ZERO)==0?oneDaySagHeaderDto.getNegotiationRate():oneDaySagHeaderDto.getNegotiationRate().divide(oneDaySagHeaderDto.getGuaranteeHours(), 6, RoundingMode.HALF_UP).setScale(6, RoundingMode.HALF_UP));
+				projectEmployeeOccupation.setHourlyPayRate(oneDaySagHeaderDto.getNegotiationRate().divide(oneDaySagHeaderDto.getGuaranteeHours(), 6, RoundingMode.HALF_UP).setScale(6, RoundingMode.HALF_UP));
 				projectEmployeeOccupation.setEffectiveDate(oneDaySagHeaderDto.getStartOfWeek());
 				projectEmployeeOccupation.setUpdateDatetime(new Date());
 				projectEmployeeOccupation.setDeleted(0);
@@ -392,7 +392,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 					if(projectEmployeeOccupation != null) {
 						projectEmployeeOccupation.setUpdateCount(projectEmployeeOccupation.getUpdateCount() + 1);
 						projectEmployeeOccupation.setPayRate(oneDaySagHeaderDto.getNegotiationRate());
-						projectEmployeeOccupation.setHourlyPayRate(oneDaySagHeaderDto.getGuaranteeHours().compareTo(BigDecimal.ZERO)==0?oneDaySagHeaderDto.getNegotiationRate():oneDaySagHeaderDto.getNegotiationRate().divide(oneDaySagHeaderDto.getGuaranteeHours(), 6, RoundingMode.HALF_UP).setScale(6, RoundingMode.HALF_UP));
+						projectEmployeeOccupation.setHourlyPayRate(oneDaySagHeaderDto.getNegotiationRate().divide(oneDaySagHeaderDto.getGuaranteeHours(), 6, RoundingMode.HALF_UP).setScale(6, RoundingMode.HALF_UP));
 						 timecardDao.saveOrUpdateProjectEmployeeOccupation(projectEmployeeOccupation);
 					}
 				} else {
@@ -408,7 +408,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 					projectEmployeeOccupation.setUpdateDatetime(new Date());
 					projectEmployeeOccupation.setRateUnits(oneDaySagHeaderDto.getRateUnit());
 					projectEmployeeOccupation.setPayRate(oneDaySagHeaderDto.getNegotiationRate());
-					projectEmployeeOccupation.setHourlyPayRate(oneDaySagHeaderDto.getGuaranteeHours().compareTo(BigDecimal.ZERO)==0?oneDaySagHeaderDto.getNegotiationRate():oneDaySagHeaderDto.getNegotiationRate().divide(oneDaySagHeaderDto.getGuaranteeHours(), 6, RoundingMode.HALF_UP).setScale(6, RoundingMode.HALF_UP));
+					projectEmployeeOccupation.setHourlyPayRate(oneDaySagHeaderDto.getNegotiationRate().divide(oneDaySagHeaderDto.getGuaranteeHours(), 6, RoundingMode.HALF_UP).setScale(6, RoundingMode.HALF_UP));
 					projectEmployeeOccupation.setEffectiveDate(oneDaySagHeaderDto.getStartOfWeek());
 					projectEmployeeOccupation.setDeleted(0);
 					
@@ -673,7 +673,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 				expenseDef.setValue(oneDaySagHeaderDto.getWardrobe());
 				expenseCodeList.add(expenseDef);
 			}
-			if (oneDaySagHeaderDto.getProps()!=null && oneDaySagHeaderDto.getProps().compareTo(BigDecimal.ZERO) > 0) {
+			if (oneDaySagHeaderDto.getProps().compareTo(BigDecimal.ZERO) > 0) {
 				expenseDef = new ExpenseDefDto();
 				expenseDef.setExpenseCode("PROP");
 				expenseDef.setUnits(BigDecimal.ZERO);
@@ -849,7 +849,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			}
 			timecardHeader.setIsAuto(oneDaySagHeaderDto.getIsAuto());
 			timecardHeader.setCreateDatetime(new Date());
-			timecardHeader.setHourlyPayRate(tcd.getGuaranteeHours().compareTo(BigDecimal.ZERO)==0?timecardHeader.getPayRate():timecardHeader.getPayRate().divide(tcd.getGuaranteeHours(), 6, RoundingMode.HALF_UP));
+			timecardHeader.setHourlyPayRate(timecardHeader.getPayRate().divide(tcd.getGuaranteeHours(), 6, RoundingMode.HALF_UP));
 			timecardHeader = timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 			oneDaySagHeaderDto.setTimecardHeaderId(timecardHeader.getTimecardHeaderId());
 			BeanUtils.copyProperties(timecardHeader, oneDaySagHeaderDto);
@@ -933,7 +933,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 					timecardDay.setSohRuleId(tcd.getSohRuleId());
 					timecardDay.setSohRuleName(tcd.getSohRuleName());
 				}
-				timecardDay.setHourlyPayRate(tcd.getGuaranteeHours().compareTo(BigDecimal.ZERO)==0?oneDaySagHeaderDto.getNegotiationRate():oneDaySagHeaderDto.getNegotiationRate().divide(tcd.getGuaranteeHours(), 6, RoundingMode.HALF_UP));
+				timecardDay.setHourlyPayRate(oneDaySagHeaderDto.getNegotiationRate().divide(tcd.getGuaranteeHours(), 6, RoundingMode.HALF_UP));
 				timecardDay = timecardDao.saveOrUpdateTimecardDay(timecardDay);
 			}
 			

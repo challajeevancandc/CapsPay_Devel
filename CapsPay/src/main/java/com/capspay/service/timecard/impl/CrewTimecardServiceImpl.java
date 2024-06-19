@@ -520,7 +520,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		logHtg.setHeaderId(crewTimecardDto.getTimecardHeaderId());
 		logHtg.setLastName(CommonUtil.nullCheck(crewTimecardDto.getLastName()));
 		logHtg.setMessage("saveOrUpdateCrewTimecard "+crewTimecardDto.getTimecardHeaderId()+" starts");
-		logHtg.setCreatedBy(crewTimecardDto.getUpdateUser()!=null?Long.valueOf(crewTimecardDto.getUpdateUser()):null);
+		logHtg.setCreatedBy(Long.valueOf(crewTimecardDto.getUpdateUser()));
 		logHtg.setStep(methodName+"-starts");
 		logHtg.setCreatedOn(new Date());
 		htgLog.put(logHtg.getStep(),logHtg);
@@ -782,7 +782,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			logsHtg.setHeaderId(crewTimecardDto.getTimecardHeaderId());
 			logsHtg.setLastName(CommonUtil.nullCheck(crewTimecardDto.getLastName()));
 			logsHtg.setMessage("saveOrUpdateCrewTimecard ends with Exception : "+ ExceptionUtils.getStackTrace(e));
-			logsHtg.setCreatedBy(crewTimecardDto.getUpdateUser()!=null?Long.valueOf(crewTimecardDto.getUpdateUser()):null);
+			logsHtg.setCreatedBy(Long.valueOf(crewTimecardDto.getUpdateUser()));
 			logsHtg.setStep(methodName+"-ends");
 			logsHtg.setCreatedOn(new Date());
 			htgLog.put(logsHtg.getStep(),logsHtg);
@@ -1501,7 +1501,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		logHtg.setHeaderId(headerId);
 		logHtg.setLastName(CommonUtil.nullCheck(tch.getLastName()));
 		logHtg.setMessage("ComputeTimeCard starts");
-		logHtg.setCreatedBy(tch.getUpdateUser()!=null?Long.valueOf(tch.getUpdateUser()):null);
+		logHtg.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
 		logHtg.setStep(methodName+"-"+headerId);
 		logHtg.setCreatedOn(new Date());
 		htgLog.put(logHtg.getStep(),logHtg);
@@ -1683,7 +1683,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		logs.setHeaderId(tch.getTimecardHeaderId());
 		logs.setLastName(CommonUtil.nullCheck(tch.getLastName()));
 		logs.setMessage("ComputeTimeCard Ends With Exception - "+ExceptionUtils.getStackTrace(e));
-		logs.setCreatedBy(tch.getUpdateUser()!=null?Long.valueOf(tch.getUpdateUser()):null);
+		logs.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
 		logs.setStep(methodName+"-ends");
 		logs.setCreatedOn(new Date());
 		htgLog.put(logs.getStep(),logs);
@@ -1707,7 +1707,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		logHtg.setHeaderId(headerId);
 		logHtg.setLastName(CommonUtil.nullCheck(tch.getLastName()));
 		logHtg.setMessage("assignContractAndScheduleInformation starts");
-		logHtg.setCreatedBy(tch.getUpdateUser()!=null?Long.valueOf(tch.getUpdateUser()):null);
+		logHtg.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
 		logHtg.setStep(methodName+"-"+headerId);
 		logHtg.setCreatedOn(new Date());
 		htgLog.put(logHtg.getStep(),logHtg);
@@ -1946,7 +1946,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			logHtgEE.setHeaderId(tch.getTimecardHeaderId());
 			logHtgEE.setLastName(CommonUtil.nullCheck(tch.getLastName()));
 			logHtgEE.setMessage("assignContractAndScheduleInformation Ends With Exception - "+ExceptionUtils.getStackTrace(e));
-			logHtgEE.setCreatedBy(tch.getUpdateUser()!=null?Long.valueOf(tch.getUpdateUser()):null);
+			logHtgEE.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
 			logHtgEE.setStep(methodName+"-ends");
 			logHtg.setCreatedOn(new Date());
 			htgLog.put(logHtgEE.getStep(),logHtgEE);
@@ -3126,7 +3126,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				contractIds = htgCalculationDao.getUniqueContractId(params);
 			}
 
-			if ((contractIds == null || contractIds.isEmpty()) && "EXTRAS".equalsIgnoreCase(tch.getBatchType()) && tch.getProjectEmployeeId()!=null && tch.getProjectEmployeeId() > 0) {
+			if ((contractIds == null || contractIds.isEmpty()) && "EXTRAS".equalsIgnoreCase(tch.getBatchType())  && tch.getProjectEmployeeId() > 0) {
 				contractIds = htgCalculationDao.getUniqueFeatureContractId(tch.getProjectEmployeeId());
 			}
 		} else {

@@ -146,7 +146,6 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		try {
 		if(htgLog!=null) {
 			TcHtgLog logHtg=new TcHtgLog();
-			if(htgLog!=null && !htgLog.isEmpty()) {
 				logHtg.setBatchId(htgLog.get(htgLog.keySet().toArray()[0]).getBatchId());
 				htgLog.forEach((logK, logV) -> {
 					if (CommonUtil.nullCheck(logV.getHeaderId()) != 0)
@@ -158,9 +157,8 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					if (!"".equals(CommonUtil.nullCheck(logV.getLast4Ssn())))
 						logHtg.setLast4Ssn(logV.getLast4Ssn());
 				});
-			}
 			logHtg.setMessage("Fringes starts");
-			logHtg.setCreatedBy((long)userId);
+			logHtg.setCreatedBy(Long.valueOf(userId+""));
 			logHtg.setStep(methodName+"-"+logHtg.getHeaderId());
 			logHtg.setCreatedOn(new Date());
 			htgLog.put(logHtg.getStep(),logHtg);

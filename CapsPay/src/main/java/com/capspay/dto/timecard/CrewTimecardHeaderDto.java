@@ -407,7 +407,7 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	private int deleted = 0;
 
-	private Integer updateUser = 0;
+	private int updateUser = 0;
 
 	private int projectEmployeeUpdateCount = 0;
 
@@ -2036,11 +2036,11 @@ public void setStateMinCallHours(BigDecimal stateMinCallHours) {
 		this.deleted = deleted;
 	}
 
-	public Integer getUpdateUser() {
+	public int getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Integer updateUser) {
+	public void setUpdateUser(int updateUser) {
 		this.updateUser = updateUser;
 	}
 

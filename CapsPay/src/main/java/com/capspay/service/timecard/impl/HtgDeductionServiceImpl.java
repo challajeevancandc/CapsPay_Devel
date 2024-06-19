@@ -65,7 +65,7 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 		logHtg.setHeaderId(hourTimecardDto.getTimecardHeaderId());
 		logHtg.setLastName(CommonUtil.nullCheck(hourTimecardDto.getLastName()));
 		logHtg.setMessage("Dedudctions starts");
-		logHtg.setCreatedBy(hourTimecardDto.getUpdateUser()!=null?Long.valueOf(hourTimecardDto.getUpdateUser()):null);
+		logHtg.setCreatedBy(Long.valueOf(hourTimecardDto.getUpdateUser()));
 			logHtg.setStep(methodName+"-"+hourTimecardDto.getTimecardHeaderId());
 		logHtg.setCreatedOn(new Date());
 		htgLog.put(logHtg.getStep(),logHtg);

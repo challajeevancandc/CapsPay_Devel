@@ -87,20 +87,6 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 	@Autowired
 	private HourTimecardDao hourTimecardDao;
 
-	@Autowired
-	private BatchDao batchDao;
-
-	@Autowired
-	private CrewTimecardDao	crewTimecardDao;
-
-	@Autowired
-	private CrewTimecardService crewTimecardService;
-
-	@Autowired
-	private OneDaySagTimecardService oneDaySagTimecardService;
-
-	@Autowired
-	private ContractUnionScheduleService contractUnionScheduleService;
 
 	@Override
 	public void updateBatchStatus(VenueInterfaceBatchDto batch) throws Exception {
@@ -256,15 +242,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		}catch (Exception e) {
 			logger.error("Error in fetchReportGroupId : "+e.getMessage());
 		}
-		boolean isOneDaySag=false;
-		List<ContractUnionScheduleDto> contractUnionScheduleDtoList=contractUnionScheduleService.getContractUnionScheduleList(job.getVenueTimecardList().get(0).getContractUnionId());
-		if(contractUnionScheduleDtoList!=null && !contractUnionScheduleDtoList.isEmpty()){
-			Integer contractUionScheduleId=job.getVenueTimecardList().get(0).getContractUnionScheduleId();
-			ContractUnionScheduleDto contractUnionScheduleDto=contractUnionScheduleDtoList.stream().filter(data -> data.getContractUnionScheduleId().compareTo(contractUionScheduleId)==0).findFirst().orElse(null);
-			if(contractUnionScheduleDto!=null && contractUnionScheduleDto.getTimeCardType()!=null && contractUnionScheduleDto.getTimeCardType().equals("1DSAG")) {
-				isOneDaySag=true;
-			}
-		}
+
 				// Construct location from State
 		String batchState = job.getVenueTimecardList().get(0).getWorkState();
 		LocationDto batchLocation = venueInterfaceTimecardDao.getLocationByState(batchState);
@@ -277,11 +255,8 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		batchDto.setProjectId(job.getProjectRow().getProjectId());
 		batchDto.setWorkStartDate(returnEarliestDate(job.getVenueTimecardList()));
 		// Set some defaults
-		if (isOneDaySag){
-			batchDto.setBatchType("Extras");
-		}else{
-			batchDto.setBatchType("Crew");
-		}
+
+		batchDto.setBatchType("Crew");
 		batchDto.setBatchDescription("Venue Interface import # " + job.getVenueBatch().getInterfaceBatchId());
 		batchDto.setBatchStatus("Open");
 		batchDto.setIsAllowWalkingMeals(0);
@@ -340,8 +315,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 				hourTimecardDto.setWorkStartWeek(timecardGrossDto.getWorkStartDate());
 				hourTimecardDto.setGuaranteeDays(0);
 				hourTimecardDto.setGuaranteeHours(BigDecimal.ZERO);
-				hourTimecardDto.setOccupationCode(venueInterfaceTimecardDto.getOccupationCode());
-				
+
 				if (timecardGrossDto.getLocationCode().equals(HOMESTATE)) {
 					hourTimecardDto.setIsHomeState(1);
 				}
@@ -373,135 +347,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 					hourTimecardDto.setIsHomeState(1);
 				}
 			}
-			CrewTimeCardHtgDetails crewTimeCardHtgDetails = new CrewTimeCardHtgDetails();
-			if(isOneDaySag){
-					OneDaySagHeaderDto oneDaySagHeaderDto = new OneDaySagHeaderDto();
-					oneDaySagHeaderDto.setTimecardTypeId(hourTimecardDto.getTimecardTypeId());
-					oneDaySagHeaderDto.setUpdateCount(hourTimecardDto.getUpdateCount() == null ? 0 : hourTimecardDto.getUpdateCount() + 1);
-					oneDaySagHeaderDto.setTimecardDayId((long) crewTimeCardHtgDetails.getTimecardTypeId());
-					oneDaySagHeaderDto.setUnionLocalId(hourTimecardDto.getUnionLocalId());
-					oneDaySagHeaderDto.setTimecardType(crewTimeCardHtgDetails.getTimecardType());
-					oneDaySagHeaderDto.setEorEmployeeId(hourTimecardDto.getEorEmployeeId());
-					oneDaySagHeaderDto.setVoucherNumber(hourTimecardDto.getVoucherNumber());
-					oneDaySagHeaderDto.setUnionId(hourTimecardDto.getUnionId());
-					oneDaySagHeaderDto.setOccupationCode(hourTimecardDto.getOccupationCode());
-					oneDaySagHeaderDto.setNegotiationRate(hourTimecardDto.getPayRate());
-					oneDaySagHeaderDto.setGuaranteeHours(hourTimecardDto.getGuaranteeHours());
-					oneDaySagHeaderDto.setTaxFrequency(hourTimecardDto.getPayFrequency());
-					oneDaySagHeaderDto.setMeal1Start(null);
-					oneDaySagHeaderDto.setMeal1Finish(null);
-					oneDaySagHeaderDto.setMeal1Grace(hourTimecardDto.getMp1Units());
-					oneDaySagHeaderDto.setMeal2Start(null);
-					oneDaySagHeaderDto.setMeal2Finish(null);
-					oneDaySagHeaderDto.setMeal2Wrap(hourTimecardDto.getMp2Units());
-					oneDaySagHeaderDto.setTravelFinishBeforeWork(null);
-					oneDaySagHeaderDto.setTravelStartBeforeWork(null);
-					oneDaySagHeaderDto.setTravelStartAfterWork(null);
-					oneDaySagHeaderDto.setTravelFinishAfterWork(null);
-					oneDaySagHeaderDto.setStartOfWeek(hourTimecardDto.getStartOfWeek());
-					oneDaySagHeaderDto.setIsHoliday(0);
-					oneDaySagHeaderDto.setIsNdb(0);
-					oneDaySagHeaderDto.setIsWaiveMp(0);
-					oneDaySagHeaderDto.setNdbStart(null);
-					oneDaySagHeaderDto.setNdbEnd(null);
-					oneDaySagHeaderDto.setWorkStartingTime(null);
-					oneDaySagHeaderDto.setWorkEndTime(null);
-					oneDaySagHeaderDto.setWardrobe(null);
-					oneDaySagHeaderDto.setMiles(null);
-					oneDaySagHeaderDto.setIsAuto(0);
-					oneDaySagHeaderDto.setIsWaiveMp(0);
-					oneDaySagHeaderDto.setAuto(null);
-					oneDaySagHeaderDto.setIsWet(0);
-					oneDaySagHeaderDto.setIsDust(0);
-					oneDaySagHeaderDto.setIsSmoke(0);
-					oneDaySagHeaderDto.setIsSnow(0);
-					oneDaySagHeaderDto.setIsWig(0);
-					oneDaySagHeaderDto.setIsMakeUp(0);
-					oneDaySagHeaderDto.setBump(null);
-					oneDaySagHeaderDto.setAllowance(null);
-					oneDaySagHeaderDto.setProps(null);
-					oneDaySagHeaderDto.setWorkStatusDescription(null);
-					oneDaySagHeaderDto.setIsPhotoDouble(0);
-					oneDaySagHeaderDto.setAdjustment(null);
-					oneDaySagHeaderDto.setForeignUse(null);
-					oneDaySagHeaderDto.setAdditionalSpot(null);
-					oneDaySagHeaderDto.setIntegrationFee(null);
-					oneDaySagHeaderDto.setNotes(null);
-					oneDaySagHeaderDto.setIsFlagged(0);
-					oneDaySagHeaderDto.setEstimatedGross(null);
-					oneDaySagHeaderDto.setSsn(hourTimecardDto.getSsn());
-					oneDaySagHeaderDto.setFirstName(hourTimecardDto.getFirstName());
-					oneDaySagHeaderDto.setLastName(hourTimecardDto.getLastName());
-					oneDaySagHeaderDto.setProjectName(job.getProjectRow().getProjectName());
-					oneDaySagHeaderDto.setBasicWageRate(hourTimecardDto.getPayRate());
-					oneDaySagHeaderDto.setRoundedGross(hourTimecardDto.getRoundedGross());
-					oneDaySagHeaderDto.setClientId(hourTimecardDto.getClientId());
-					oneDaySagHeaderDto.setClientType(null);
-					oneDaySagHeaderDto.setProjectId(hourTimecardDto.getProjectId());
-					oneDaySagHeaderDto.setBatchId(hourTimecardDto.getBatchId());
-					oneDaySagHeaderDto.setBatchStatus("Open");
-					oneDaySagHeaderDto.setBatchType("Extras");
-					oneDaySagHeaderDto.setProjectLocationId(hourTimecardDto.getProjectLocationId());
-					oneDaySagHeaderDto.setLocationId(hourTimecardDto.getLocationId());
-					oneDaySagHeaderDto.setWorkLocation(hourTimecardDto.getHomeStateWorkLocation());
-					oneDaySagHeaderDto.setWorkState(hourTimecardDto.getHomeStateWorkLocation());
-					oneDaySagHeaderDto.setPrevTimecardType(null);
-					oneDaySagHeaderDto.setPrevTimecardTypeId(null);
-					oneDaySagHeaderDto.setWorkStatus(null);
-					oneDaySagHeaderDto.setRateUnit(null);
-					oneDaySagHeaderDto.setIsSickTimeAccrual(0);
-					oneDaySagHeaderDto.setIsClientUser(0);
-					oneDaySagHeaderDto.setProjectEmployeeId(hourTimecardDto.getProjectEmployeeId());
-					oneDaySagHeaderDto.setContractType(job.getProjectRow().getContractType());
-					oneDaySagHeaderDto.setOccupationCode(hourTimecardDto.getOccupationCode());
-					oneDaySagHeaderDto.setNegotiationRate(hourTimecardDto.getPayRate());
-					oneDaySagHeaderDto.setRateUnit("D");
-					oneDaySagHeaderDto.setGuaranteeHours(hourTimecardDto.getGuaranteeHours());
-				    oneDaySagHeaderDto.setTimecardDayId(1l);
-					oneDaySagHeaderDto.setSource(SourceUtil.getSourceByValue(8));
-					oneDaySagHeaderDto=oneDaySagTimecardService.saveOrUpdateOneDaySagTimecard(oneDaySagHeaderDto, new HashMap<>());
-				// Updating Employee Gross Value Rounding Gross
-				boolean isFringeError = false;
-				if(oneDaySagHeaderDto.getTimecardHeaderId() != null) {
-					crewTimecardDao.updateEmployeeGrossWithRoundingValue(oneDaySagHeaderDto.getTimecardHeaderId());
-				}
-				timecardIoService.updatePayCodes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getBatchId());
 
-				//Calculating Non-Discretionary Gross
-			//	crewTimecardService.calculateNonDiscretionaryGross(oneDaySagHeaderDto.getTimecardHeaderId(),oneDaySagHeaderDto.getUpdateUser());
-				// update sick time hours for previous tc, if 1 pay unit on same date
-				/*timecardIoService.updateSickTimeHours(oneDaySagHeaderDto.getTimecardHeaderId());*/
-				Integer result = -1;
-				if (oneDaySagHeaderDto.getTimecardHeaderId() != null && oneDaySagHeaderDto.getTimecardHeaderId() > 0) {
-					// Calculate Fringes
-					if (oneDaySagHeaderDto.getBatchType() == "ACCR-PAYOUT") {
-						result = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), true, false, new HashMap<>(), BigDecimal.ZERO);
-						if (result < 0) {
-							isFringeError = true;
-						}
-					} else {
-						// Total 401K deduction amount
-						BigDecimal calcRate = BigDecimal.ZERO;
-						calcRate = crewTimecardService.getTotal401kDeductionAmount(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getEorEmployeeId());
-						result = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser()==null?0:oneDaySagHeaderDto.getUpdateUser(), true, true, new HashMap<>(), calcRate);
-						if (result < 0) {
-							isFringeError = true;
-						}
-					}
-
-					if (result >= 0) {
-						timecardIoService.updatePayCodes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getBatchId());
-					}
-
-					// Calculate Deductions
-					BeanUtils.copyProperties(hourTimecardDto, oneDaySagHeaderDto);
-					hourTimecardDto.setTotalGross(oneDaySagHeaderDto.getTotalEmployeeGross());
-					htgDeductionService.calculateHtgDeductions(hourTimecardDto,new HashMap<>());
-					if (isFringeError) {
-						oneDaySagHeaderDto.setFringeStatus("fringeError");
-					}
-				}
-			}else{
 				logger.info("Entering into saveOrUpdateHourTimecard : "+hourTimecardDto.getClientId()+" Batch Id : "+hourTimecardDto.getBatchId());
 				hourTimecardDto.setSource(SourceUtil.getSourceByValue(8));
 				hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto,null);
@@ -542,7 +388,6 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 				if(results!=null && !results.isEmpty()) {
 					this.saveOrUpdateTaxOverrideAmount(results, hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getSsn());
 				}
-			}
 
 
 		}
