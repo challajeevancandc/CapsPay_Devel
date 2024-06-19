@@ -125,6 +125,13 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		var me = this;
 		me.formFieldValues = me.prepareRequestObject();
 		// checking effective date exists or not
+		if(me.formFieldValues.isInfoOnly == 1){
+			var check = (me.formFieldValues.billToClient == 1 || me.formFieldValues.payToEmployee == 1) ? true : false;
+			if(!check){
+				Helper.showMessage('Information', 'Please select either Pay to Employee or Bill to Client', null, Ext.MessageBox.INFO);
+				return;
+			}
+		}
 		var effeticeDateListStore = me.lookupReference('effectiveDateList').getStore();
 		
 		if(me.formFieldValues.fringeRuleLineDetailDto.length > 0) {
