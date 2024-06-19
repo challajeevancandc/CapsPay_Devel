@@ -1856,8 +1856,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		boolean flag=false;
 		try{
 			//min wage
-			if (tch.getRateUnit()!=null && tch.getWorkState()!=null && tch.getRateUnit().equals(RATE_UNIT_HOUR) && tch.getWorkState().equals("NV") &&((tcd.getWorkState()==null || tcd.getWorkState().isEmpty()) || (tcd.getWorkState()!=null && tcd.getWorkState().equals("NV")))) {
-				List<HtgStateMinimumWage> minimumWages = htgCalculationDao.getStateMinimumWage(tch.getLocationId(), tcd.getGridDate(), tch.getWorkState());
+			if (tch.getRateUnit()!=null && tch.getRateUnit().equals(RATE_UNIT_HOUR) && (tcd.getWorkState()!=null && tcd.getWorkState().equals("NV")) ||
+					((tcd.getWorkState()==null || tcd.getWorkState().isEmpty()) && tch.getWorkState()!=null && tch.getWorkState().equals("NV"))) {
+				List<HtgStateMinimumWage> minimumWages = htgCalculationDao.getStateMinimumWage(tch.getLocationId(), tcd.getGridDate(), "NV");
 				if (minimumWages != null && !minimumWages.isEmpty()) {
 					HtgStateMinimumWage stateMinimumWage=minimumWages.stream().filter(data -> data.getStateCode() != null && data.getStateCode().equals("NV")).findFirst().orElse(null);
 					if(stateMinimumWage!=null && stateMinimumWage.getMinimumWage()!=null){
@@ -1876,7 +1877,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		}catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}
-		if(!flag){
+		if(otRule==null || !flag){
+			params.put("hourlyPayRateFlag",null);
 			otRule = htgCalculationDao.getOtRule(params);
 		}
 		
