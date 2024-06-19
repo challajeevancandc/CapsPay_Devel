@@ -1856,7 +1856,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		boolean flag=false;
 		try{
 			//min wage
-			if (tch.getRateUnit()!=null && tch.getWorkState()!=null && tch.getRateUnit().equals(RATE_UNIT_HOUR) && tch.getWorkState().equals("NV")) {
+			if (tch.getRateUnit()!=null && tch.getWorkState()!=null && tch.getRateUnit().equals(RATE_UNIT_HOUR) && tch.getWorkState().equals("NV") &&((tcd.getWorkState()==null || tcd.getWorkState().isEmpty()) || (tcd.getWorkState()!=null && tcd.getWorkState().equals("NV")))) {
 				List<HtgStateMinimumWage> minimumWages = htgCalculationDao.getStateMinimumWage(tch.getLocationId(), tcd.getGridDate(), tch.getWorkState());
 				if (minimumWages != null && !minimumWages.isEmpty()) {
 					HtgStateMinimumWage stateMinimumWage=minimumWages.stream().filter(data -> data.getStateCode() != null && data.getStateCode().equals("NV")).findFirst().orElse(null);
