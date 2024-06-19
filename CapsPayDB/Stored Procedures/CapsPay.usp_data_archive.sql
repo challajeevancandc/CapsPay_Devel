@@ -1,15 +1,15 @@
-SET ANSI_NULLS ON;
-GO
-SET QUOTED_IDENTIFIER ON;
-GO
-CREATE PROCEDURE CapsPay.usp_data_archive
-AS
+--SET ANSI_NULLS ON;
+--GO
+--SET QUOTED_IDENTIFIER ON;
+--GO
+--CREATE PROCEDURE CapsPay.usp_data_archivea
+--AS
 BEGIN
     SET NOCOUNT ON;
     DECLARE @archivedate DATE = DATEADD(YEAR, -10, GETDATE());
 
     DROP TABLE IF EXISTS #invoicegroups;
-    SELECT 
+    SELECT TOP 15000
            s.Invoice_Group_Id
     INTO #invoicegroups
     FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice_Group s
@@ -43,14 +43,26 @@ BEGIN
             ON t.Invoice_Group_Id = s.Invoice_Group_Id;
 
     DROP TABLE IF EXISTS #paysheet;
+    CREATE TABLE #paysheet
+    (
+        [Pay_Sheet_Id] [BIGINT],
+        [Eor_Employee_Id] [INT],
+        [Check_Number] [INT]
+    );
+    INSERT INTO #paysheet
     SELECT ps.Pay_Sheet_Id,
            ps.Eor_Employee_Id,
            ps.Check_Number
-    INTO #paysheet
     FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Pay_Sheet ps
         JOIN #invoicegroups ig
-            ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
-        JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Pay_Sheet ps_reprint
+            ON ig.Invoice_Group_Id = ps.Invoice_Group_Id;
+
+    INSERT INTO #paysheet
+    SELECT ps.Pay_Sheet_Id,
+           ps.Eor_Employee_Id,
+           ps.Check_Number
+    FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Pay_Sheet ps_reprint
+        JOIN #paysheet ps
             ON ps_reprint.Pay_Sheet_Reprint_Id = ps.Pay_Sheet_Id;
 
 
@@ -121,23 +133,45 @@ BEGIN
     ON [#invoicesheet] (Invoice_Sheet_Id);
 
     DROP TABLE IF EXISTS #PrInvoiceMessages;
+    CREATE TABLE #PrInvoiceMessages
+    (
+        [Invoice_Messages_Id] [INT]
+    );
+
+    INSERT INTO #PrInvoiceMessages
     SELECT sheet.Invoice_Messages_Id
-    INTO #PrInvoiceMessages
     FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice_Messages sheet
         JOIN #invoicegroups ing
-            ON ing.Invoice_Group_Id = sheet.Invoice_Group_Id
+            ON ing.Invoice_Group_Id = sheet.Invoice_Group_Id;
+
+    INSERT INTO #PrInvoiceMessages
+    SELECT sheet.Invoice_Messages_Id
+    FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice_Messages sheet
         JOIN #invoice inv
-            ON inv.Invoice_Id = sheet.Invoice_Id
+            ON inv.Invoice_Id = sheet.Invoice_Id;
+
+    INSERT INTO #PrInvoiceMessages
+    SELECT sheet.Invoice_Messages_Id
+    FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice_Messages sheet
         JOIN #invoicesheet s
             ON s.Invoice_Sheet_Id = sheet.Invoice_Sheet_Id;
 
 
     DROP TABLE IF EXISTS #PsGtnMessages;
+    CREATE TABLE #PsGtnMessages
+    (
+        Gtn_Messages_Id [INT]
+    );
+
+    INSERT INTO #PsGtnMessages
     SELECT ded.Gtn_Messages_Id
-    INTO #PsGtnMessages
     FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Gtn_Messages ded
         JOIN #paysheet
-            ON #paysheet.Pay_Sheet_Id = ded.Pay_Sheet_Id
+            ON #paysheet.Pay_Sheet_Id = ded.Pay_Sheet_Id;
+
+    INSERT INTO #PsGtnMessages
+    SELECT ded.Gtn_Messages_Id
+    FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Gtn_Messages ded
         JOIN #invoicegroups ig
             ON ig.Invoice_Group_Id = ded.Invoice_Group_Id;
 
@@ -150,14 +184,33 @@ BEGIN
 
 
     DROP TABLE IF EXISTS #Tc_Timecard_Header;
+    CREATE TABLE #Tc_Timecard_Header
+    (
+        Timecard_Header_Id BIGINT
+    );
+    INSERT INTO #Tc_Timecard_Header
+    (
+        Timecard_Header_Id
+    )
     SELECT s.Timecard_Header_Id
-    INTO #Tc_Timecard_Header
     FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header s
         JOIN #batch t
-            ON s.Batch_Id = t.Batch_Id
+            ON s.Batch_Id = t.Batch_Id;
+    INSERT INTO #Tc_Timecard_Header
+    (
+        Timecard_Header_Id
+    )
+    SELECT s.Timecard_Header_Id
+    FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header s
         JOIN #paysheet ps
-            ON ps.Pay_Sheet_Id = s.Pay_Sheet_Id
-        JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header s_self
+            ON ps.Pay_Sheet_Id = s.Pay_Sheet_Id;
+    INSERT INTO #Tc_Timecard_Header
+    (
+        Timecard_Header_Id
+    )
+    SELECT s.Timecard_Header_Id
+    FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header s_self
+        JOIN #Tc_Timecard_Header s
             ON s_self.Timecard_Header_Adjusted_From_Id = s.Timecard_Header_Id;
 
     DROP TABLE IF EXISTS #Tc_Timecard_day;
@@ -169,42 +222,118 @@ BEGIN
 
 
     DROP TABLE IF EXISTS #Tc_Timecard_Gross;
+    CREATE TABLE #Tc_Timecard_Gross
+    (
+        [Timecard_Gross_Id] [BIGINT],
+        [Timecard_Header_Id] [BIGINT],
+        [Timecard_Day_Id] [BIGINT]
+    );
+    INSERT INTO #Tc_Timecard_Gross
+    (
+        Timecard_Gross_Id,
+        Timecard_Header_Id,
+        Timecard_Day_Id
+    )
     SELECT s.Timecard_Gross_Id,
            s.Timecard_Header_Id,
            s.Timecard_Day_Id
-    INTO #Tc_Timecard_Gross
     FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Gross s
         JOIN #Tc_Timecard_Header t
-            ON t.Timecard_Header_Id = s.Timecard_Header_Id
+            ON t.Timecard_Header_Id = s.Timecard_Header_Id;
+    INSERT INTO #Tc_Timecard_Gross
+    (
+        Timecard_Gross_Id,
+        Timecard_Header_Id,
+        Timecard_Day_Id
+    )
+    SELECT s.Timecard_Gross_Id,
+           s.Timecard_Header_Id,
+           s.Timecard_Day_Id
+    FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Gross s
+        JOIN #Tc_Timecard_day tcd
+            ON tcd.Timecard_Day_Id = s.Timecard_Day_Id;
+    INSERT INTO #Tc_Timecard_Gross
+    (
+        Timecard_Gross_Id,
+        Timecard_Header_Id,
+        Timecard_Day_Id
+    )
+    SELECT s.Timecard_Gross_Id,
+           s.Timecard_Header_Id,
+           s.Timecard_Day_Id
+    FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Gross s
         JOIN #Tc_Timecard_day tcd
             ON tcd.Timecard_Day_Id = s.Timecard_Day_Id
         JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Gross s_self
             ON s_self.Tc_Timecard_Day_Hnw_Payout_Id = tcd.Timecard_Day_Id;
 
     DROP TABLE IF EXISTS #Tc_Fringe;
+    CREATE TABLE #Tc_Fringe
+    (
+        [Tc_Fringe_Id] [BIGINT],
+        [Timecard_Header_Id] [BIGINT],
+        [Timecard_Day_Id] [BIGINT]
+    );
+    INSERT INTO #Tc_Fringe
+    (
+        Tc_Fringe_Id,
+        Timecard_Header_Id,
+        Timecard_Day_Id
+    )
     SELECT s.Tc_Fringe_Id,
            s.Timecard_Header_Id,
            s.Timecard_Day_Id
-    INTO #Tc_Fringe
     FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Fringe s
         JOIN #Tc_Timecard_Header t
-            ON t.Timecard_Header_Id = s.Timecard_Header_Id
+            ON t.Timecard_Header_Id = s.Timecard_Header_Id;
+    INSERT INTO #Tc_Fringe
+    (
+        Tc_Fringe_Id,
+        Timecard_Header_Id,
+        Timecard_Day_Id
+    )
+    SELECT s.Tc_Fringe_Id,
+           s.Timecard_Header_Id,
+           s.Timecard_Day_Id
+    FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Fringe s
         JOIN #Tc_Timecard_day tcd
             ON tcd.Timecard_Day_Id = s.Timecard_Day_Id;
 
 
 
     DROP TABLE IF EXISTS #Ps_Eor_Tax;
+    CREATE TABLE #Ps_Eor_Tax
+    (
+        [Ps_Eor_Tax_Id] [BIGINT],
+        [Timecard_Header_Void_Id] [BIGINT] NULL,
+        [Timecard_Header_Id] [BIGINT]
+    );
+    INSERT INTO #Ps_Eor_Tax
+    (
+        Ps_Eor_Tax_Id,
+        Timecard_Header_Void_Id,
+        Timecard_Header_Id
+    )
     SELECT s.Ps_Eor_Tax_Id,
            s.Timecard_Header_Void_Id,
            s.Timecard_Header_Id
-    INTO #Ps_Eor_Tax
+    FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Eor_Tax s
+        JOIN #Tc_Timecard_Header tch
+            ON tch.Timecard_Header_Id = s.Timecard_Header_Id;
+    INSERT INTO #Ps_Eor_Tax
+    (
+        Ps_Eor_Tax_Id,
+        Timecard_Header_Void_Id,
+        Timecard_Header_Id
+    )
+    SELECT s.Ps_Eor_Tax_Id,
+           s.Timecard_Header_Void_Id,
+           s.Timecard_Header_Id
     FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Eor_Tax s
         JOIN #Tc_Timecard_Header tch
             ON tch.Timecard_Header_Id = s.Timecard_Header_Id
         JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Eor_Tax s_self
             ON s_self.Timecard_Header_Void_Id = tch.Timecard_Header_Id;
-
 
 
     DROP TABLE IF EXISTS #ViInterfaceBatch;
@@ -215,14 +344,27 @@ BEGIN
             ON #batch.Batch_Id = s.Batch_Id;
 
     DROP TABLE IF EXISTS #ViInterfaceTimecard;
+    CREATE TABLE #ViInterfaceTimecard
+    (
+        [Interface_Timecard_Id] BIGINT
+    );
+    INSERT INTO #ViInterfaceTimecard
+    (
+        Interface_Timecard_Id
+    )
     SELECT s.Interface_Timecard_Id
-    INTO #ViInterfaceTimecard
     FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Vi_Interface_Timecard s
         JOIN #ViInterfaceBatch vb
-            ON vb.Interface_Batch_Id = s.Interface_Batch_Id
+            ON vb.Interface_Batch_Id = s.Interface_Batch_Id;
+    INSERT INTO #ViInterfaceTimecard
+    (
+        Interface_Timecard_Id
+    )
+    SELECT s.Interface_Timecard_Id
+    FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Vi_Interface_Timecard s
         JOIN #Tc_Timecard_Header tch
             ON tch.Timecard_Header_Id = s.Timecard_Header_Id;
-
+			
     DROP TABLE IF EXISTS #ViInterfaceTimecardDeduction;
     SELECT s.Interface_Timecard_Id
     INTO #ViInterfaceTimecardDeduction
@@ -246,27 +388,86 @@ BEGIN
 
 
     DROP TABLE IF EXISTS #pspayment;
+    CREATE TABLE #pspayment
+    (
+        [Ps_Payment_Id] [BIGINT],
+        [Payment_Status_Id] [INT],
+        [Ps_Payment_Void_From_Id] [BIGINT],
+        [Pay_Sheet_Id] [BIGINT]
+    );
+    INSERT INTO #pspayment
+    (
+        Ps_Payment_Id,
+        Payment_Status_Id,
+        Ps_Payment_Void_From_Id,
+        Pay_Sheet_Id
+    )
     SELECT pay.Ps_Payment_Id,
            pay.Payment_Status_Id,
            pay.Ps_Payment_Void_From_Id,
            pay.Pay_Sheet_Id
-    INTO #pspayment
     FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment pay
         JOIN #paysheet ps
-            ON ps.Pay_Sheet_Id = pay.Pay_Sheet_Id
+            ON ps.Pay_Sheet_Id = pay.Pay_Sheet_Id;
+    INSERT INTO #pspayment
+    (
+        Ps_Payment_Id,
+        Payment_Status_Id,
+        Ps_Payment_Void_From_Id,
+        Pay_Sheet_Id
+    )
+    SELECT pay.Ps_Payment_Id,
+           pay.Payment_Status_Id,
+           pay.Ps_Payment_Void_From_Id,
+           pay.Pay_Sheet_Id
+    FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment pay
         JOIN #Tc_Timecard_Header tch
             ON tch.Timecard_Header_Id = pay.Timecard_Header_Void_Id
-        JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment self
+	JOIN #paysheet ps
+			ON ps.Pay_Sheet_Id = pay.Pay_Sheet_Id;
+    INSERT INTO #pspayment
+    (
+        Ps_Payment_Id,
+        Payment_Status_Id,
+        Ps_Payment_Void_From_Id,
+        Pay_Sheet_Id
+    )
+    SELECT pay.Ps_Payment_Id,
+           pay.Payment_Status_Id,
+           pay.Ps_Payment_Void_From_Id,
+           pay.Pay_Sheet_Id
+    FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment pay
+        JOIN #pspayment self
             ON self.Ps_Payment_Id = pay.Ps_Payment_Reissue_From_Id
-        JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment selftwo
-            ON selftwo.Ps_Payment_Id = pay.Ps_Payment_Void_From_Id;
+			JOIN #paysheet ps
+			ON ps.Pay_Sheet_Id = pay.Pay_Sheet_Id;
+    INSERT INTO #pspayment
+    (
+        Ps_Payment_Id,
+        Payment_Status_Id,
+        Ps_Payment_Void_From_Id,
+        Pay_Sheet_Id
+    )
+    SELECT pay.Ps_Payment_Id,
+           pay.Payment_Status_Id,
+           pay.Ps_Payment_Void_From_Id,
+           pay.Pay_Sheet_Id
+    FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment pay
+        JOIN #pspayment selftwo
+            ON selftwo.Ps_Payment_Id = pay.Ps_Payment_Void_From_Id
+			JOIN #paysheet ps
+			ON ps.Pay_Sheet_Id = pay.Pay_Sheet_Id;
 
     DROP TABLE IF EXISTS #psstoppaymentdetails;
     SELECT t.Stop_Payment_Detail_Id
-    INTO #psstoppaymentdetails
+    --INTO #psstoppaymentdetails
     FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Stop_Payment_Detail t
         JOIN #pspayment s
             ON s.Ps_Payment_Id = t.Ps_Payment_Id;
+
+
+
+
 
 
     DROP TABLE IF EXISTS #EoEorEmployeeDeduction;
@@ -286,13 +487,35 @@ BEGIN
 
 
     DROP TABLE IF EXISTS #EoEorEmployeeMinorTrustFundCredit;
+    CREATE TABLE #EoEorEmployeeMinorTrustFundCredit
+    (
+        [Eor_Employee_Minor_Trust_Fund_Credit_Id] [SMALLINT],
+        [Invoice_Group_Id] [BIGINT],
+        [Timecard_Deduction_Id] [BIGINT]
+    );
+    INSERT INTO #EoEorEmployeeMinorTrustFundCredit
+    (
+        Eor_Employee_Minor_Trust_Fund_Credit_Id,
+        Invoice_Group_Id,
+        Timecard_Deduction_Id
+    )
     SELECT t.Eor_Employee_Minor_Trust_Fund_Credit_Id,
            ig.Invoice_Group_Id,
            t.Timecard_Deduction_Id
-    INTO #EoEorEmployeeMinorTrustFundCredit
     FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Eo_Eor_Employee_Minor_Trust_Fund_Credit t
         JOIN #invoicegroups ig
-            ON ig.Invoice_Group_Id = t.Invoice_Group_Id
+            ON ig.Invoice_Group_Id = t.Invoice_Group_Id;
+
+    INSERT INTO #EoEorEmployeeMinorTrustFundCredit
+    (
+        Eor_Employee_Minor_Trust_Fund_Credit_Id,
+        Invoice_Group_Id,
+        Timecard_Deduction_Id
+    )
+    SELECT t.Eor_Employee_Minor_Trust_Fund_Credit_Id,
+           NULL AS Invoice_Group_Id,
+           t.Timecard_Deduction_Id
+    FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Eo_Eor_Employee_Minor_Trust_Fund_Credit t
         JOIN #TcTimecardDeduction tcd
             ON tcd.Timecard_Deduction_Id = t.Timecard_Deduction_Id;
 
@@ -322,24 +545,74 @@ BEGIN
             ON tce.Timecard_Expense_Id = t.Timecard_Expense_Id;
 
     DROP TABLE IF EXISTS #TimecardOtherPay;
+    CREATE TABLE #TimecardOtherPay
+    (
+        [Timecard_Other_Pay_Id] [INT],
+        [Timecard_Header_Id] [BIGINT],
+        [Timecard_Day_Id] [BIGINT]
+    );
+    INSERT INTO #TimecardOtherPay
+    (
+        Timecard_Other_Pay_Id,
+        Timecard_Header_Id,
+        Timecard_Day_Id
+    )
     SELECT t.Timecard_Other_Pay_Id,
            t.Timecard_Header_Id,
            t.Timecard_Day_Id
-    INTO #TimecardOtherPay
     FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Other_Pay t
         JOIN #Tc_Timecard_Header tch
             ON tch.Timecard_Header_Id = t.Timecard_Header_Id
-        JOIN #Tc_Timecard_day tcd
+			 JOIN #Tc_Timecard_day tcd
             ON tcd.Timecard_Day_Id = t.Timecard_Day_Id;
+   -- INSERT INTO #TimecardOtherPay
+   -- (
+   --     Timecard_Other_Pay_Id,
+   --     Timecard_Header_Id,
+   --     Timecard_Day_Id
+   -- )
+   -- SELECT t.Timecard_Other_Pay_Id,
+   --        t.Timecard_Header_Id,
+   --        t.Timecard_Day_Id
+   -- FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Other_Pay t
+   --     JOIN #Tc_Timecard_day tcd
+   --         ON tcd.Timecard_Day_Id = t.Timecard_Day_Id;
+
+			--UPDATE #TimecardOtherPay
+			--SET Timecard_Day_Id =NULL
+			--WHERE Timecard_Day_Id = -1
+
+
 
     DROP TABLE IF EXISTS #TcTimecardMsgs;
+    CREATE TABLE #TcTimecardMsgs
+    (
+        [Batch_Id] [BIGINT],
+        [Timecard_Header_Id] [BIGINT],
+        [Message_Id] [BIGINT]
+    );
+    INSERT INTO #TcTimecardMsgs
+    (
+        Batch_Id,
+        Timecard_Header_Id,
+        Message_Id
+    )
     SELECT t.Batch_Id,
            t.Timecard_Header_Id,
            t.Message_Id
-    INTO #TcTimecardMsgs
     FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Msgs t
         JOIN #batch pb
-            ON pb.Batch_Id = t.Batch_Id
+            ON pb.Batch_Id = t.Batch_Id;
+    INSERT INTO #TcTimecardMsgs
+    (
+        Batch_Id,
+        Timecard_Header_Id,
+        Message_Id
+    )
+    SELECT t.Batch_Id,
+           t.Timecard_Header_Id,
+           t.Message_Id
+    FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Msgs t
         JOIN #Tc_Timecard_Header tch
             ON tch.Timecard_Header_Id = t.Timecard_Header_Id;
 
@@ -384,10 +657,10 @@ BEGIN
             ON tch.Timecard_Header_Id = t.Timecard_Header_Id;
 
 
-
     BEGIN
         BEGIN TRY
             BEGIN TRANSACTION BULK_INSERT_DATA;
+			/*
             -----------------INSERTING DATA INTO ARCHIVE ----------------
             SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Aa_Bank_Check_Num_Audit ON;
             INSERT INTO Capspay_Data_Archive.CapsPay.Aa_Bank_Check_Num_Audit
@@ -720,8 +993,6 @@ BEGIN
                 Created_On,
                 Updated_On,
                 Updated_By,
-                Valid_From,
-                Valid_To,
                 Archived_On
             )
             SELECT DISTINCT
@@ -749,8 +1020,6 @@ BEGIN
                    s.Created_On,
                    s.Updated_On,
                    s.Updated_By,
-                   s.Valid_From,
-                   s.Valid_To,
                    GETDATE() AS Archived_On
             FROM #batchdeductions d
                 JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Deduction s
@@ -856,8 +1125,6 @@ BEGIN
                 Updated_By,
                 Contract_Type_Id,
                 Budget_Type_Id,
-                Valid_From,
-                Valid_To,
                 Archived_On
             )
             SELECT DISTINCT
@@ -887,8 +1154,6 @@ BEGIN
                    s.Updated_By,
                    s.Contract_Type_Id,
                    s.Budget_Type_Id,
-                   s.Valid_From,
-                   s.Valid_To,
                    GETDATE() AS Archived_On
             FROM #batchexpensecostcodemapping t
                 JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Expense_Costcode_Mapping s
@@ -995,8 +1260,6 @@ BEGIN
                 Updated_On,
                 Updated_By,
                 Not_Null_Count,
-                Valid_From,
-                Valid_To,
                 Archived_On
             )
             SELECT DISTINCT
@@ -1025,8 +1288,6 @@ BEGIN
                    s.Updated_On,
                    s.Updated_By,
                    s.Not_Null_Count,
-                   s.Valid_From,
-                   s.Valid_To,
                    GETDATE() AS Archived_On
             FROM #batchgrosscostcodemapping t
                 JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Gross_Costcode_Mapping s
@@ -1063,8 +1324,6 @@ BEGIN
                 Updated_By,
                 Contract_Type_Id,
                 Budget_Type_Id,
-                Valid_From,
-                Valid_To,
                 Archived_On
             )
             SELECT DISTINCT
@@ -1095,8 +1354,6 @@ BEGIN
                    s.Updated_By,
                    s.Contract_Type_Id,
                    s.Budget_Type_Id,
-                   s.Valid_From,
-                   s.Valid_To,
                    GETDATE() AS Archived_On
             FROM #batchothercostcodemapping t
                 JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Other_Pay_Costcode_Mapping s
@@ -1510,6 +1767,36 @@ BEGIN
                 JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Pay_Sheet s
                     ON s.Pay_Sheet_Id = t.Pay_Sheet_Id;
             SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Ps_Pay_Sheet OFF;
+
+            SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Ps_Payment_Status ON;
+			 INSERT INTO Capspay_Data_Archive.CapsPay.Ps_Payment_Status
+            (Payment_Status_Id,
+                Payment_Status_Type,
+                Short_Description,
+                Description,
+                Sort_Order,
+                Is_Deleted,
+                Created_On,
+                Created_By,
+                Updated_On,
+                Updated_By,
+                Update_Count
+            )
+            SELECT DISTINCT s.Payment_Status_Id,
+                            s.Payment_Status_Type,
+                            s.Short_Description,
+                            s.Description,
+                            s.Sort_Order,
+                            s.Is_Deleted,
+                            s.Created_On,
+                            s.Created_By,
+                            s.Updated_On,
+                            s.Updated_By,
+                            s.Update_Count
+            FROM #pspayment t
+                JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment_Status s
+                    ON s.Payment_Status_Id = t.Payment_Status_Id;
+            SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Ps_Payment_Status OFF;
 
             SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Ps_Payment ON;
             INSERT INTO Capspay_Data_Archive.CapsPay.Ps_Payment
@@ -2411,6 +2698,11 @@ BEGIN
                     ON fring.Tc_Fringe_Id = tcf.Tc_Fringe_Id;
             SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Tc_Fringe OFF;
 
+			SELECT TOP 222
+			       *
+			FROM #TimecardOtherPay
+			WHERE Timecard_Day_Id IS NOT null
+
             --Tc_Other_Pay
             SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Tc_Other_Pay ON;
             INSERT INTO Capspay_Data_Archive.CapsPay.Tc_Other_Pay
@@ -2513,7 +2805,7 @@ BEGIN
                    GETDATE() AS Archived_On
             FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Other_Pay tco
                 JOIN #TimecardOtherPay op
-                    ON op.Timecard_Other_Pay_Id = tco.Timecard_Other_Pay_Id;
+                    ON op.Timecard_Other_Pay_Id = tco.Timecard_Other_Pay_Id
             SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Tc_Other_Pay OFF;
 
             --Tc_Timecard_Msgs
@@ -2559,8 +2851,6 @@ BEGIN
                 Is_Deleted,
                 Created_By,
                 Calculated_Tax,
-                Valid_From,
-                Valid_To,
                 Archived_On
             )
             SELECT DISTINCT
@@ -2571,8 +2861,6 @@ BEGIN
                    tax_override.Is_Deleted,
                    tax_override.Created_By,
                    tax_override.Calculated_Tax,
-                   tax_override.Valid_From,
-                   tax_override.Valid_To,
                    GETDATE() AS Archived_On
             FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Tax_Override tax_override
                 JOIN #TcTaxOverride tch
@@ -3795,7 +4083,8 @@ BEGIN
                    GETDATE() AS Archived_On
             FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Vi_Interface_Timecard vba
                 JOIN #ViInterfaceTimecard #ViInterfaceTimecard
-                    ON #ViInterfaceTimecard.Interface_Timecard_Id = vba.Interface_Timecard_Id;
+                    ON #ViInterfaceTimecard.Interface_Timecard_Id = vba.Interface_Timecard_Id
+					WHERE vba.Timecard_Header_Id IN ( SELECT Timecard_Header_Id FROM #Tc_Timecard_Header)
             SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Vi_Interface_Timecard OFF;
 
             ---Vi_Interface_Timecard_Deduction
@@ -3958,7 +4247,7 @@ BEGIN
                 JOIN #ViInterfaceTimecardDeduction ded
                     ON ded.Interface_Timecard_Id = vitd.Interface_Timecard_Id;
             SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Vi_Interface_Timecard_Deduction OFF;
-
+			*/
             ----------------------inserting ends----------------------------------------------------
             -----Eo_Eor_Employee_Minor_Trust_Fund_Credit
             --     SET IDENTITY_INSERT Capspay_Data_Archive.CapsPay.Eo_Eor_Employee_Minor_Trust_Fund_Credit ON;
@@ -4135,10 +4424,23 @@ BEGIN
                 JOIN #ViInterfaceTimecardDeduction ded
                     ON maintable.Interface_Timecard_Id = ded.Interface_Timecard_Id;
 
+					SELECT 
+					       *
+					FROM #psstoppaymentdetails
+
+					SELECT 
+					       *
+					FROM #pspayment
+
             DELETE FROM maintable
             FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Stop_Payment_Detail maintable
                 JOIN #psstoppaymentdetails pss
                     ON pss.Stop_Payment_Detail_Id = maintable.Stop_Payment_Detail_Id;
+
+					       DELETE pay
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Stop_Payment_Detail pay
+                JOIN #pspayment ps
+                    ON ps.Ps_Payment_Id = pay.Ps_Payment_Id;
 
             UPDATE maintable
             SET maintable.Ps_Payment_Void_From_Id = NULL
@@ -4147,6 +4449,21 @@ BEGIN
                     ON ps.Pay_Sheet_Id = maintable.Pay_Sheet_Id
                 JOIN #invoicegroups ig
                     ON ig.Invoice_Group_Id = ps.Invoice_Group_Id;
+
+					UPDATE maintable
+            SET maintable.Ps_Payment_Void_From_Id = NULL
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment maintable
+			JOIN #paysheet ps
+                    ON ps.Pay_Sheet_Id = maintable.Pay_Sheet_Id;
+
+						UPDATE maintable
+            SET maintable.Ps_Payment_Void_From_Id = NULL
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment maintable
+			JOIN #pspayment ps
+                    ON ps.Ps_Payment_Id = maintable.Ps_Payment_Void_From_Id;
+
+
+
 
             UPDATE pay
             SET pay.Ps_Payment_Reissue_From_Id = NULL
@@ -4178,6 +4495,16 @@ BEGIN
             FROM Caps_Pay_Payroll_Dev_Redesign.[CapsPay].[Ps_Payment] maintable
                 JOIN #Tc_Timecard_Header tch
                     ON tch.Timecard_Header_Id = maintable.Timecard_Header_Void_Id;
+
+					      DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment maintable
+			  JOIN #pspayment ps
+                    ON ps.Payment_Status_Id = maintable.Payment_Status_Id
+
+					 DELETE pay
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment_Status pay
+                JOIN #pspayment ps
+                    ON ps.Payment_Status_Id = pay.Payment_Status_Id
 
             DELETE FROM maintable
             FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Vi_Interface_Timecard maintable
@@ -4330,8 +4657,8 @@ BEGIN
 
             DELETE FROM ded
             FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Deduction ded
-                JOIN #batch
-                    ON #batch.Batch_Id = ded.Batch_Id;
+                JOIN #batchdeductions
+                    ON #batchdeductions.Batch_Deduction_Id = ded.Batch_Deduction_Id
 
             DELETE FROM maintable
             FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch maintable
@@ -4444,4 +4771,5 @@ BEGIN
             THROW;
         END CATCH;
     END;
+
 END;
