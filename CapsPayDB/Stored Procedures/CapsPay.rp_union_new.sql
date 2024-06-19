@@ -3,7 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_union_new] @P_Office              TINYINT,
+CREATE PROCEDURE [CapsPay].[rp_union_new]  @P_Office              TINYINT,
                                          @P_Client_Id           VARCHAR(MAX),
                                          @P_Project_Id          VARCHAR(MAX),
                                          @P_Invoice_Group_From  BIGINT,
@@ -301,6 +301,13 @@ AS
 
       IF OBJECT_ID('tempdb..#tmp_fr_quantity') IS NOT NULL
         DROP TABLE #tmp_fr_quantity;
+		IF OBJECT_ID('tempdb..#sql_1') IS NOT NULL
+	drop table #sql_1
+	IF OBJECT_ID('tempdb..#sql_2') IS NOT NULL
+	drop table #sql_2
+	IF OBJECT_ID('tempdb..#sql_3') IS NOT NULL
+	drop table #sql_3
+	DROP TABLE IF EXISTS #tmp_fr_quantity_GROSS
 
       CREATE TABLE #tmp_client_id
         (
@@ -2313,7 +2320,7 @@ INSERT INTO #tmp_gross_lines_details
 				
       CREATE INDEX Ix_#tmp_max_fringe_effective_date
         ON #tmp_max_fringe_effective_date ( timecard_header_id, timecard_day_id );
-
+		DROP TABLE IF EXISTS #tmp_fringe_pension_hours_details
       SELECT     CASE
                    WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
                      tchk.invoice_num
@@ -3153,7 +3160,7 @@ SELECT     '02-feedtot' AS record_type,
                       AND frl.is_incl_gross = 0), 1, 0) AS is_dga,
                  fr_type.fringe_sub_type,
                  fr_type.description AS fringe_type_desc,
-                 CONVERT(DECIMAL(16,2),iif(tcf.calc_by = '%',tcf.fringe_rate * 100,tcf.fringe_rate)) AS display_rate,
+				 CONVERT(DECIMAL(16,2),iif(tcf.calc_by = '%',tcf.fringe_rate * 100,tcf.fringe_rate)) AS display_rate,
                  isnull(lkp.description, tcf.calc_by) AS display_rate_type,
                  0 AS emp_days,
                  iif(isnull(lkp.description, tcf.calc_by) = 'Per Day', tcf.fringe_quantity, 0) AS pension_days,
@@ -3259,7 +3266,7 @@ DROP TABLE IF EXISTS #tmp_fringe_results_details;
                  tchtk.deductions_401k,
                  tchtk.IAP,
                  max_fringe_effective_date.fringe_effective_date AS fringe_effective_date,
-				 CONVERT(VARCHAR(255),tchtk.Er_Match_Max_Percent) AS Er_Match_Max_Percent,
+				 tchtk.Er_Match_Max_Percent AS Er_Match_Max_Percent,
 				 tchtk.Is_401K
 				 INTO #tmp_fringe_results_details
       FROM       #tmp_fringe_results_details_sub1 tchtk
@@ -3300,14 +3307,11 @@ DROP TABLE IF EXISTS #tmp_fringe_results_details;
                                                                            AND max_fringe_effective_date.timecard_day_id = tchtk.timecard_day_id
                                                                            AND max_fringe_effective_date.contract_id = cont.contract_id
                                                                            AND max_fringe_effective_date.union_local_id = un.union_local_id
- UPDATE t_result 
- SET t_result.display_rate=CONCAT('( ', 
-              CAST(display_rate AS VARCHAR(100)), 
-              '* ', 
-              CAST(Er_Match_Max_Percent AS VARCHAR(100)), 
-              ' )')
+UPDATE t_result
+SET t_result.display_rate = CONCAT('( ', CAST(t_result.display_rate AS VARCHAR(255)), ' * ', CAST(t_result.Er_Match_Max_Percent AS VARCHAR(255)), ' )')
 FROM #tmp_fringe_results_details t_result
-WHERE Er_Match_Max_Percent > 0.00 AND Is_401K=1
+WHERE t_result.Er_Match_Max_Percent >0.00
+  AND t_result.Is_401K = 1;
 	
       SELECT     record_type,
                  invoice_num,
