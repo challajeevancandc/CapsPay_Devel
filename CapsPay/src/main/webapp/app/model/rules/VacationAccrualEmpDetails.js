@@ -1,7 +1,7 @@
-Ext.define('CapsPay.model.rules.VacationAccrualEmpDetals', {
+Ext.define('CapsPay.model.rules.VacationAccrualEmpDetails', {
     extend: 'Ext.data.Model',
     fields: [{
-        name: 'maskedSSN',
+        name: 'last4SSN',
         type: 'string'
     },{
         name: 'firstName',
@@ -16,31 +16,26 @@ Ext.define('CapsPay.model.rules.VacationAccrualEmpDetals', {
         name: 'hireDate',
         type: 'string'
     },{
-        name:'totalWorkedHours',
+        name:'VacationTaken',
         type:'float'
     },{
-        name:'totalVacationAccruedHours',
-        type:'float'
-    },{
-        name:'totalVacationTakenHours',
-        type:'float'
-    },{
-        name:'totalVacationAvailable',
+        name:'VacationAvailable',
         type:'float'
     },{
         name:'eligible',
         type:'string'
     },{
-        name:'checkNumbers',
+        name:'checkNumber',
         type:'string'
     },{
         name:'workedHours',
         type:'float'
     },{
-        name:'vacationAccruedHours',
+        name:'vacationAccrued',
         type:'float'
     },{
-        name:'vacationTakenHours',
-        type:'float'
-    }]
+        name: 'eorEmployeeId',
+        type: 'int'
+    },
+    ]
 });

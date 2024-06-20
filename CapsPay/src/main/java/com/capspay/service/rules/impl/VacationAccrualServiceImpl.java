@@ -13,13 +13,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.*;
 import java.math.BigDecimal;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
 
 
 @Service
@@ -64,10 +62,9 @@ public class VacationAccrualServiceImpl extends ConcurrencyControllServiceUtilit
 	}
 
 	@Override
-	public VacationAccrualDto getVacationEmployeeDetails(Integer clientId) {
+	public List<VacationAccrualDto> getVacationEmployeeDetails(Integer clientId,Integer eorEmployeeId) {
 		logger.info("VacationAccrualServiceImpl -> getVacationEmployeeDetails ClientId : "+clientId);
-		VacationAccrualDto vacationAccrualDto = new VacationAccrualDto();
-		vacationAccrualDto  = vacationAccrualDao.getVacationEmployeeDetails(clientId);
+		List<VacationAccrualDto> vacationAccrualDto  = vacationAccrualDao.getVacationEmployeeDetails(clientId,eorEmployeeId);
 		return vacationAccrualDto;
 	}
 }

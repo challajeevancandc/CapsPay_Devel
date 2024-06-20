@@ -10,6 +10,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
+import java.util.ArrayList;
+import java.util.List;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import java.util.HashMap;
@@ -69,10 +71,12 @@ public class VacationAccrualDaoImpl implements VacationAccrualDao {
 	}
 
 	@Override
-	public VacationAccrualDto getVacationEmployeeDetails(Integer clientId) {
+	public List<VacationAccrualDto> getVacationEmployeeDetails(Integer clientId,Integer eorEmployeeId) {
 		logger.info("VacationAccrualDaoImpl -> getVacationEmployeeDetails "+clientId);
-		VacationAccrualDto vacationAccrualDto = new VacationAccrualDto();
-		VacationAccrual vacationAccrual = sessionTemplate.selectOne("vacationAccrualSqlMap.getDateOfJoining",clientId);
+		Map<String,Integer> params=new HashMap<>();
+		params.put("clientId",clientId);
+		params.put("eorEmployeeId",eorEmployeeId);
+		List<VacationAccrualDto> vacationAccrualDto = sessionTemplate.selectList("vacationAccrualSqlMap.getVacationEmployeeDetails",params);
 		return vacationAccrualDto;
 	}
 

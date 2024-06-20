@@ -12,11 +12,15 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
         me.fetchVacationAccrual(clientCmb.getValue());
         me.lookupReference('btnAddToEmployee').setDisabled(true);
         me.lookupReference('btnClear').setDisabled(true);
-        // var emoplyeeDetailsStore = me.getStore('vacationAccrualFormStore');
-        // emoplyeeDetailsStore.getProxy().setExtraParams({
-        //     clientId: clientCmb.getValue()
-        // });
-
+          var emoplyeeDetailsStore = me.getStore('vacationAccrualFormStore');
+          emoplyeeDetailsStore.getProxy().setExtraParams({
+              clientId: clientCmb.getValue()
+          });
+        emoplyeeDetailsStore.load(function (records, operation, success) {
+            if (success) {
+                me.lookupReference('vacationAccrualGrid').getStore().loadData(records);
+            }
+        });
     },
     onSaveBtnClick: function () {
         const me = this;
@@ -177,6 +181,15 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
         const me = this;
         const clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
         me.fetchVacationAccrual(clientCmb.getValue());
+        var emoplyeeDetailsStore = me.getStore('vacationAccrualFormStore');
+        emoplyeeDetailsStore.getProxy().setExtraParams({
+            clientId: clientCmb.getValue()
+        });
+        emoplyeeDetailsStore.load(function (records, operation, success) {
+            if (success) {
+                me.lookupReference('vacationAccrualGrid').getStore().loadData(records);
+            }
+        });
     },
     onClearBtnClick: function () {
         const me = this;
@@ -333,6 +346,15 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
                         if (record != undefined) {
                             me.fetchEmployeeDetails(record.eorEmployeeId);
                         }
+                        var emoplyeeDetailsStore = me.getStore('vacationAccrualFormStore');
+                        emoplyeeDetailsStore.getProxy().setExtraParams({
+                            clientId: clientCmb.getValue()
+                        });
+                        emoplyeeDetailsStore.load(function (records, operation, success) {
+                            if (success) {
+                                me.lookupReference('vacationAccrualGrid').getStore().loadData(records);
+                            }
+                        });
                     }
                 } catch (ex) {
                     // Hide the progress bar upon success of operation

@@ -3,22 +3,22 @@ package com.capspay.dto.rules;
 import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
-
+import java.util.List;
 @Data
 @Setter
 @Getter
 public class VacationAccrualDto {
-    private String maskedSSN;
+    private String last4SSN;
     private String firstName;
     private String lastName;
     private String employeeType;
     private String hireDate;
-    private float totalWorkedHours;
-    private float totalVacationAccruedHours;
-    private float totalVacationTakenHours;
-    private float totalVacationAvailable;
+    private float VacationTaken;
+    private float VacationAvailable;
     private String eligible;
-    private String checkNumbers;
+    private String checkNumber;
     private float workedHours;
-    private float vacationAccruedHours;
+    private float vacationAccrued;
+    private Integer eorEmployeeId;
+
 }
