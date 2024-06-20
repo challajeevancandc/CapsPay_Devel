@@ -3365,7 +3365,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						restPeriod = checkRestBand(bandNum, rvRule, nextRestTime);
 						
 						//Rest defined is attained
-						if(restPeriod.compareTo(BigDecimal.ZERO)>0 && nextRestTime.compareTo(restPeriod)>=0) {
+						if(restPeriod.compareTo(BigDecimal.ZERO)>=0 && nextRestTime.compareTo(restPeriod)>=0) {
 							break;
 						}
 						
@@ -3562,7 +3562,12 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				tcd.setRvCalculatedHours(invadedHours);
 			}			
 			if (rvRule.getRvTotalCap().compareTo(BigDecimal.ZERO) == 0 || rvRule.getRvTotalCap().compareTo(invadedGross) >= 0) {
-				if(tcd.getRvCalculatedGross().compareTo(BigDecimal.ZERO)==0){
+				if(("REST".equalsIgnoreCase(ruleDurationDaily) || "REST DIFF".equalsIgnoreCase(ruleDurationDaily))
+				) {
+					if(tcd.getRvCalculatedGross().compareTo(BigDecimal.ZERO)==0) {
+						tcd.setRvCalculatedGross(invadedGross);
+					}
+				}else {
 					tcd.setRvCalculatedGross(invadedGross);
 				}
 			} else {
