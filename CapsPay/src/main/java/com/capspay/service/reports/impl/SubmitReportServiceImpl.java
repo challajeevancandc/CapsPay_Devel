@@ -23,6 +23,7 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Time;
 import java.sql.Types;
+import java.text.SimpleDateFormat;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -35,6 +36,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
@@ -916,7 +918,22 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			SubmitReportAuditDto SubmitReportAuditDto= new SubmitReportAuditDto();
 			if (auditRow != null) {
 				auditRow.setReportCompleteDatetime(reportEvents.peekFirst().getEndTime().toDate());
-				auditRow.setBuildElapTime(new Time(reportEvents.peekFirst().elapsedMilliSeconds()));
+				Date reportStart = reportEvents.peekFirst().getStartTime().toDate();
+				Date reportEnd = reportEvents.peekFirst().getEndTime().toDate();
+				//calculate elapsed time
+				long elapsed = reportEnd.getTime() - reportStart.getTime();
+				// Convert milliseconds to seconds
+				long elapsedSeconds = TimeUnit.MILLISECONDS.toSeconds(elapsed);
+				// Convert seconds to hours
+				long hours=TimeUnit.SECONDS.toHours(elapsedSeconds);
+				long minutes=TimeUnit.SECONDS.toMinutes(elapsedSeconds) - (TimeUnit.SECONDS.toHours(elapsedSeconds)* 60);
+				long seconds=elapsedSeconds - (TimeUnit.SECONDS.toMinutes(elapsedSeconds) *60);
+
+				String elapsedTime = hours + ":" + minutes + ":" + seconds + ":"+ elapsed;
+				SimpleDateFormat sdf = new SimpleDateFormat("HH:mm:ss:SSS");
+				Date elapsedDate = sdf.parse(elapsedTime);
+				auditRow.setBuildElapTime(elapsedDate);
+
 
 				if (useOutPath && auditRow.getReportAuditId() != null) {
 					//this.gtnCalculationService.saveReportAuditRow(auditRow);
@@ -1025,6 +1042,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 		// Insert initial row in the database
 		ReportAuditDto auditRow = AuditReportUtil.buildInitialAuditRow(parameters);
+		auditRow = AuditReportUtil.buildParametersToAuditRow(parameters);
 		auditRow.setFileExt(reportFormatParameter.toLowerCase());
 		if (useOutPath && auditRow != null) {
 			SubmitReportAuditDto reportAudit = new SubmitReportAuditDto();
