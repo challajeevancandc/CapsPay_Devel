@@ -4093,7 +4093,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 			throw e;
 		}
-
+	}
 	@Override
 	public List<Map<String, Object>> getEorEmployeeDetailsForAutomation(Integer eorId, String lastName, String firstName, String ssn, Integer employeeTypeId, String addressLine1, String city, String state, String zip, String country) throws Exception {
 		try {
