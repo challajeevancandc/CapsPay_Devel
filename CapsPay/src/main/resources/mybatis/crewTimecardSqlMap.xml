@@ -628,6 +628,7 @@
 		JOIN CapsPay.Pr_Deduction_Type dedtype ON dedtype.Deduction_Type_Id = empded.Deduction_Type_Id AND dedtype.Is_Deleted = 0
 		JOIN CapsPay.Pr_Deduction_Class dedclass ON dedclass.Deduction_Class_Id = dedtype.Deduction_Class_Id AND dedclass.Is_Deleted = 0
 		WHERE empded.Is_Deleted = 0
+		AND empded.Is_Active = 1
 		AND empded.Eor_Employee_Id = #{eorEmployeeId}
 		AND dedclass.Symmetry_Tax_Id IN (2,5)
 	</select>
