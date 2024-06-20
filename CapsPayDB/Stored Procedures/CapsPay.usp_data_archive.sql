@@ -9,7 +9,7 @@ GO
 
 BEGIN
     SET NOCOUNT ON;
-    DECLARE @archivedate DATE = DATEADD(YEAR, -10, GETDATE());
+    DECLARE @archivedate DATE = DATEADD(YEAR, -9, GETDATE());
     DROP TABLE IF EXISTS #invoicegroups;
     SELECT
          s.Invoice_Group_Id
@@ -4461,9 +4461,16 @@ BEGIN
                 JOIN
                     #TimecardOtherPay                                     op
                         ON op.Timecard_Day_Id = maintable.Timecard_Day_Id
-						WHERE NOT EXISTS(SELECT 1
-						FROM CapsPay.Tc_Timecard_Gross tcg
-						WHERE tcg.Tc_Timecard_Day_Hnw_Payout_Id=maintable.Timecard_Day_Id);
+            WHERE
+                    NOT EXISTS
+                (
+                    SELECT
+                        1
+                    FROM
+                        CapsPay.Tc_Timecard_Gross tcg
+                    WHERE
+                        tcg.Tc_Timecard_Day_Hnw_Payout_Id = maintable.Timecard_Day_Id
+                );
             DELETE FROM
             maintable
             FROM
@@ -4471,9 +4478,16 @@ BEGIN
                 JOIN
                     #Tc_Timecard_Gross                                    tcg
                         ON tcg.Timecard_Day_Id = maintable.Timecard_Day_Id
-						WHERE NOT EXISTS(SELECT 1
-						FROM CapsPay.Tc_Timecard_Gross tcg
-						WHERE tcg.Tc_Timecard_Day_Hnw_Payout_Id=maintable.Timecard_Day_Id);
+            WHERE
+                    NOT EXISTS
+                (
+                    SELECT
+                        1
+                    FROM
+                        CapsPay.Tc_Timecard_Gross tcg
+                    WHERE
+                        tcg.Tc_Timecard_Day_Hnw_Payout_Id = maintable.Timecard_Day_Id
+                );
             DELETE FROM
             maintable
             FROM
@@ -4481,9 +4495,16 @@ BEGIN
                 JOIN
                     #Tc_Fringe                                            tcd
                         ON tcd.Timecard_Day_Id = maintable.Timecard_Day_Id
-						WHERE NOT EXISTS(SELECT 1
-						FROM CapsPay.Tc_Timecard_Gross tcg
-						WHERE tcg.Tc_Timecard_Day_Hnw_Payout_Id=maintable.Timecard_Day_Id);
+            WHERE
+                    NOT EXISTS
+                (
+                    SELECT
+                        1
+                    FROM
+                        CapsPay.Tc_Timecard_Gross tcg
+                    WHERE
+                        tcg.Tc_Timecard_Day_Hnw_Payout_Id = maintable.Timecard_Day_Id
+                );
             DELETE FROM
             maintable
             FROM
@@ -4491,9 +4512,16 @@ BEGIN
                 JOIN
                     #Tc_Timecard_day                                      tcd
                         ON tcd.Timecard_Day_Id = maintable.Timecard_Day_Id
-						WHERE NOT EXISTS(SELECT 1
-						FROM CapsPay.Tc_Timecard_Gross tcg
-						WHERE tcg.Tc_Timecard_Day_Hnw_Payout_Id=maintable.Timecard_Day_Id);
+            WHERE
+                    NOT EXISTS
+                (
+                    SELECT
+                        1
+                    FROM
+                        CapsPay.Tc_Timecard_Gross tcg
+                    WHERE
+                        tcg.Tc_Timecard_Day_Hnw_Payout_Id = maintable.Timecard_Day_Id
+                );
             DELETE FROM
             maintable
             FROM
@@ -4737,49 +4765,119 @@ BEGIN
                     Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
                 JOIN
                     #TimecardOtherPay                                        op
-                        ON op.Timecard_Header_Id = maintable.Timecard_Header_Id;
+                        ON op.Timecard_Header_Id = maintable.Timecard_Header_Id
+            WHERE
+                    NOT EXISTS
+                (
+                    SELECT
+                        1
+                    FROM
+                        CapsPay.Tc_Timecard_Header tchorig
+                    WHERE
+                        maintable.Timecard_Header_Id = tchorig.Timecard_Header_Adjusted_From_Id
+                );
             DELETE FROM
             maintable
             FROM
                     Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
                 JOIN
                     #TcTimecardMsgs                                          msg
-                        ON msg.Timecard_Header_Id = maintable.Timecard_Header_Id;
+                        ON msg.Timecard_Header_Id = maintable.Timecard_Header_Id
+            WHERE
+                    NOT EXISTS
+                (
+                    SELECT
+                        1
+                    FROM
+                        CapsPay.Tc_Timecard_Header tchorig
+                    WHERE
+                        maintable.Timecard_Header_Id = tchorig.Timecard_Header_Adjusted_From_Id
+                );
             DELETE FROM
             maintable
             FROM
                     Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
                 JOIN
                     #Tc_Timecard_Gross                                       tcg
-                        ON tcg.Timecard_Header_Id = maintable.Timecard_Header_Id;
+                        ON tcg.Timecard_Header_Id = maintable.Timecard_Header_Id
+            WHERE
+                    NOT EXISTS
+                (
+                    SELECT
+                        1
+                    FROM
+                        CapsPay.Tc_Timecard_Header tchorig
+                    WHERE
+                        maintable.Timecard_Header_Id = tchorig.Timecard_Header_Adjusted_From_Id
+                );
             DELETE FROM
             maintable
             FROM
                     Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
                 JOIN
                     #Tc_Fringe                                               t
-                        ON t.Timecard_Header_Id = maintable.Timecard_Header_Id;
+                        ON t.Timecard_Header_Id = maintable.Timecard_Header_Id
+            WHERE
+                    NOT EXISTS
+                (
+                    SELECT
+                        1
+                    FROM
+                        CapsPay.Tc_Timecard_Header tchorig
+                    WHERE
+                        maintable.Timecard_Header_Id = tchorig.Timecard_Header_Adjusted_From_Id
+                );
             DELETE FROM
             maintable
             FROM
                     Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
                 JOIN
                     #TcTimecardHeaderTk                                      adj
-                        ON maintable.Timecard_Header_Id = adj.Timecard_Header_Id;
+                        ON maintable.Timecard_Header_Id = adj.Timecard_Header_Id
+            WHERE
+                    NOT EXISTS
+                (
+                    SELECT
+                        1
+                    FROM
+                        CapsPay.Tc_Timecard_Header tchorig
+                    WHERE
+                        maintable.Timecard_Header_Id = tchorig.Timecard_Header_Adjusted_From_Id
+                );
             DELETE FROM
             maintable
             FROM
                     Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
                 JOIN
                     #TcTaxOverride                                           tch
-                        ON maintable.Timecard_Header_Id = tch.Timecard_Header_Id;
+                        ON maintable.Timecard_Header_Id = tch.Timecard_Header_Id
+            WHERE
+                    NOT EXISTS
+                (
+                    SELECT
+                        1
+                    FROM
+                        CapsPay.Tc_Timecard_Header tchorig
+                    WHERE
+                        maintable.Timecard_Header_Id = tchorig.Timecard_Header_Adjusted_From_Id
+                );
             DELETE FROM
             maintable
             FROM
                     Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
                 JOIN
                     #TcTimecardHeaderAdjustment                              adj
-                        ON maintable.Timecard_Header_Id = adj.Timecard_Header_Id;
+                        ON maintable.Timecard_Header_Id = adj.Timecard_Header_Id
+            WHERE
+                    NOT EXISTS
+                (
+                    SELECT
+                        1
+                    FROM
+                        CapsPay.Tc_Timecard_Header tchorig
+                    WHERE
+                        maintable.Timecard_Header_Id = tchorig.Timecard_Header_Adjusted_From_Id
+                );
             DELETE FROM
             maintable
             FROM
@@ -4800,21 +4898,53 @@ BEGIN
                     Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
                 JOIN
                     #TcTimecardBillingDeduction                              s
-                        ON maintable.Timecard_Header_Id = s.Timecard_Header_Id;
+                        ON maintable.Timecard_Header_Id = s.Timecard_Header_Id
+            WHERE
+                    NOT EXISTS
+                (
+                    SELECT
+                        1
+                    FROM
+                        CapsPay.Tc_Timecard_Header tchorig
+                    WHERE
+                        maintable.Timecard_Header_Id = tchorig.Timecard_Header_Adjusted_From_Id
+                );
             DELETE FROM
             maintable
             FROM
                     Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
                 JOIN
                     #paysheet                                                ps
-                        ON ps.Pay_Sheet_Id = maintable.Pay_Sheet_Id;
+                        ON ps.Pay_Sheet_Id = maintable.Pay_Sheet_Id
+            WHERE
+                    NOT EXISTS
+                (
+                    SELECT
+                        1
+                    FROM
+                        CapsPay.Tc_Timecard_Header tchorig
+                    WHERE
+                        maintable.Timecard_Header_Id = tchorig.Timecard_Header_Adjusted_From_Id
+                );
+
+
             DELETE FROM
             maintable
             FROM
                     Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
                 JOIN
                     #batch                                                   pb
-                        ON pb.Batch_Id = maintable.Batch_Id;
+                        ON pb.Batch_Id = maintable.Batch_Id
+            WHERE
+                    NOT EXISTS
+                (
+                    SELECT
+                        1
+                    FROM
+                        CapsPay.Tc_Timecard_Header tchorig
+                    WHERE
+                        maintable.Timecard_Header_Id = tchorig.Timecard_Header_Adjusted_From_Id
+                );
             DELETE FROM
             maintable
             FROM
@@ -4828,7 +4958,17 @@ BEGIN
                     Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
                 JOIN
                     #Tc_Timecard_Header                                      tch
-                        ON maintable.Timecard_Header_Id = tch.Timecard_Header_Id;
+                        ON maintable.Timecard_Header_Id = tch.Timecard_Header_Id
+            WHERE
+                    NOT EXISTS
+                (
+                    SELECT
+                        1
+                    FROM
+                        CapsPay.Tc_Timecard_Header tchorig
+                    WHERE
+                        maintable.Timecard_Header_Id = tchorig.Timecard_Header_Adjusted_From_Id
+                );
             DELETE FROM
             maintable
             FROM
@@ -4926,7 +5066,17 @@ BEGIN
                     Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch maintable
                 JOIN
                     #batch                                         #batch
-                        ON #batch.Batch_Id = maintable.Batch_Id;
+                        ON #batch.Batch_Id = maintable.Batch_Id
+            WHERE
+                    NOT EXISTS
+                (
+                    SELECT
+                        1
+                    FROM
+                        CapsPay.Tc_Timecard_Header tch
+                    WHERE
+                        maintable.Batch_Id = tch.Batch_Id
+                );
             DELETE FROM
             maintable
             FROM
@@ -4949,14 +5099,34 @@ BEGIN
                     Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Pay_Sheet maintable
                 JOIN
                     #paysheet                                          ps
-                        ON ps.Pay_Sheet_Id = maintable.Pay_Sheet_Id;
+                        ON ps.Pay_Sheet_Id = maintable.Pay_Sheet_Id
+            WHERE
+                    NOT EXISTS
+                (
+                    SELECT
+                        1
+                    FROM
+                        CapsPay.Tc_Timecard_Header tch
+                    WHERE
+                        maintable.Pay_Sheet_Id = tch.Pay_Sheet_Id
+                );
             DELETE FROM
             maintable
             FROM
                     Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Pay_Sheet maintable
                 JOIN
                     #invoicegroups                                     ig
-                        ON ig.Invoice_Group_Id = maintable.Invoice_Group_Id;
+                        ON ig.Invoice_Group_Id = maintable.Invoice_Group_Id
+            WHERE
+                    NOT EXISTS
+                (
+                    SELECT
+                        1
+                    FROM
+                        CapsPay.Ps_Pay_Sheet ps
+                    WHERE
+                        ps.Invoice_Group_Id = maintable.Invoice_Group_Id
+                );
             DELETE FROM
             maintable
             FROM
@@ -4998,7 +5168,17 @@ BEGIN
                     Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice maintable
                 JOIN
                     #invoice                                         #invoice
-                        ON #invoice.Invoice_Id = maintable.Invoice_Id;
+                        ON #invoice.Invoice_Id = maintable.Invoice_Id
+            WHERE
+                    NOT EXISTS
+                (
+                    SELECT
+                        1
+                    FROM
+                        CapsPay.Pa_Batch pb
+                    WHERE
+                        maintable.Invoice_Id = pb.Invoice_Id
+                );
             DELETE FROM
             maintable
             FROM
@@ -5054,7 +5234,17 @@ BEGIN
                     Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice_Group maintable
                 JOIN
                     #invoicegroups                                         #invoicegroups
-                        ON #invoicegroups.Invoice_Group_Id = maintable.Invoice_Group_Id;
+                        ON #invoicegroups.Invoice_Group_Id = maintable.Invoice_Group_Id
+            WHERE
+                    NOT EXISTS
+                (
+                    SELECT
+                        1
+                    FROM
+                        CapsPay.Pr_Invoice inv
+                    WHERE
+                        maintable.Invoice_Group_Id = inv.Invoice_Group_Id
+                );
 
         --COMMIT TRANSACTION BULK_INSERT_DATA;
         END TRY
