@@ -597,7 +597,7 @@ AS
            is_fringeable          BIT,
            is_union_ded           BIT,
            rate_group             VARCHAR(20),
-           benefit_group          VARCHAR(10),
+           benefit_group          VARCHAR(100),
            is_negative_adjustment BIT,
            fringe_effective_date  DATE,           
 		   invoice_group_id BIGINT,
