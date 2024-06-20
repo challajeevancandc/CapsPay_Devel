@@ -1,7 +1,7 @@
 Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualForm',{
     extend : 'Ext.form.Panel',
     xtype: 'rules-vacationaccrualForm',
-    requires:['CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualController', 'CapsPay.view.adminview.rules.vacationaccrual.VacationAccuralModel', 'Ext.grid.plugin.RowExpander'],
+    requires:['CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualController', 'Ext.grid.plugin.RowExpander','CapsPay.view.adminview.rules.vacationaccrual.VacationAccuralModel'],
     viewModel: {
         type: 'rules-vacationaccrual-viewmodel'
     },
@@ -10,28 +10,36 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualForm',{
         anchor : '100%'
     },
     items : [{
+        xtype: 'box',
+        margin: '0 0 10 0',
+        hidden: false,
+        autoEl: {
+            tag: 'hr',
+        }
+    },{
         xtype : 'grid',
         scrollable : true,
         border: true,
+        columnLines:true,
         resizable: true,
-        width: '100%',
-        overflowY: 'auto',
+        width: '70%',
+        overflowY: 'scroll',
         minHeight: 200,
         reference : 'vacationAccrualGrid',
         plugins: [{
             ptype: 'rowexpander',
-            rowBodyTpl : '<div class="worklist-history-rowexpander"></div>',
+            rowBodyTpl : '<div class="vacation-history-rowexpander"></div>',
             expandOnDblClick: false,
             toggleRow : function (rowIdx, record) {
                 // make a db call here to get the data
                 var rowNode = this.view.getNode(rowIdx),
-                row = Ext.get(rowNode),
-                nextBd = Ext.get(row).down(this.rowBodyTrSelector),
-                hiddenCls = this.rowBodyHiddenCls,
-                record = this.view.getRecord(rowNode);
+                    row = Ext.get(rowNode),
+                    nextBd = Ext.get(row).down(this.rowBodyTrSelector),
+                    hiddenCls = this.rowBodyHiddenCls,
+                    record = this.view.getRecord(rowNode);
                 grid = this.getCmp();
-                var templateBody = Ext.get(row).down('.worklist-history-rowexpander');
-                templateBody.id = 'workList_HistoryGrid_Row-' + record.get('batchId');
+                var templateBody = Ext.get(row).down('.vacation-history-rowexpander');
+                templateBody.id = 'vacation_HistoryGrid_Row-' + record.get('batchId');
                 if (row.hasCls(this.rowCollapsedCls)) {
                     row.removeCls(this.rowCollapsedCls);
                     nextBd.removeCls(hiddenCls);
@@ -42,56 +50,82 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualForm',{
                         delete rowNode.isDirty;
                         delete rowNode.grid;
                     }
-                    // if condition to check if the employee has any data(Num. Of Records from the db call made above)
-                    if (rowNode.grid == undefined) {
-                        var grid1 = Ext.create('Ext.grid.Panel', {
-                            renderTo: templateBody,
-                            requires: ['CapsPay.model.eor.WorkListHistory'],
-                            enableColumnHide: false,
-                            columnLines: false,
-                            border: true,
-                            width: '70%',
-                            autoHeight: true,
-                            frame: false,
-                            overflowY: 'auto',
-                            columns: [{
-                                text: 'A',
-                                dataIndex: 'a',
-                                flex: 1
-                            }, {
-                                text: 'B',
-                                dataIndex: 'b',
-                                flex: 1
-                            }, {
-                                text: 'C',
-                                dataIndex: 'c',
-                                flex: 1
-                            }, {
-                                text: 'D',
-                                dataIndex: 'd',
-                                flex: 1
-                            }, {
-                                text: 'E',
-                                dataIndex: 'e',
-                                flex: 1
-                            }],
-                            store: {
-                                data: [
-                                    {a: '1', b: '2', c: '3', d: '4', e: '5'},
-                                    {a: '1', b: '2', c: '3', d: '4', e: '5'}
-                                ],
-                            }
-                        });
-                        rowNode.grid = grid1;
-                        if (grid.getStore().getAt(rowIdx).dirty) {
-                            rowNode.isDirty = true;
-                        } else {
-                            rowNode.isDirty = false;
-                        }
-                        grid1.getEl().swallowEvent(['mousedown', 'mouseup', 'contextmenu', 'mouseover', 'mouseout',
-                            'mousemove', 'click', 'dblclick', 'focus', 'focusenter', 'focuschange']);
-                        //else block to display not data found message
+                    var paramsObject = {
+                        eorEmployeeId: record.get('eorEmployeeId'),
+                        clientId: Helper.getClientId()
                     }
+                    var nestedStore = Helper.getStoreObject('vacationAccrualController/getVacationEmployeeDetails','CapsPay.model.rules.VacationAccrualHistory',paramsObject,false)  // this.view.getStore('vacationAccrualHistoryStore');
+                    nestedStore.load(function (records, operation, success) {
+                        if(success ){
+                            if(records.length > 0) {
+                                if (rowNode.grid == undefined) {
+                                    var grid1 = Ext.create('Ext.grid.Panel', {
+                                        renderTo: templateBody,
+                                        requires: ['CapsPay.model.rules.VacationAccrualHistory'],
+                                        enableColumnHide: false,
+                                        columnLines: true,
+                                        border: true,
+                                        width: '70%',
+                                        autoHeight: true,
+                                        frame: true,
+                                        overflowY: 'auto',
+                                        model: 'CapsPay.model.rules.VacationAccrualHistory',
+                                        columns: [{
+                                            text: 'Check Number',
+                                            dataIndex: 'checkNumber',
+                                            flex: 1
+                                        }, {
+                                            text: 'Vacation Accrued',
+                                            dataIndex: 'vacationAccrued',
+                                            flex: 1
+                                        }, {
+                                            text: 'Vacation Taken',
+                                            dataIndex: 'VacationTaken',
+                                            flex: 1
+                                        }, {
+                                            text: 'Vacation Available',
+                                            dataIndex: 'VacationAvailable',
+                                            flex: 1
+                                        }],store : {
+                                            model : 'CapsPay.model.rules.VacationAccrualHistory'
+                                        }
+                                    });
+                                    rowNode.grid = grid1;
+                                    for(var i=0;i<records.length;i++){
+                                        var history = Ext.create('CapsPay.model.rules.VacationAccrualHistory');
+                                        history.set('checkNumber',records[i].get('checkNumber') != "" ? records[i].get('checkNumber') : 'N/A');
+                                        history.set('vacationAccrued',records[i].get('vacationAccrued'));
+                                        history.set('VacationTaken',records[i].get('VacationTaken'));
+                                        history.set('VacationAvailable',records[i].get('VacationAvailable'));
+                                        grid1.getStore().add(history);
+                                    }
+                                    if (grid.getStore().getAt(rowIdx).dirty) {
+                                        rowNode.isDirty = true;
+                                    } else {
+                                        rowNode.isDirty = false;
+                                    }
+
+                                    grid1.getEl().swallowEvent(['mousedown', 'mouseup', 'contextmenu', 'mouseover', 'mouseout',
+                                        'mousemove', 'click', 'dblclick', 'focus', 'focusenter', 'focuschange']);
+                                }
+                            } else{
+                                if (rowNode.grid == undefined) {
+                                    var grid1 = Ext.create('Ext.Component', {
+                                        renderTo: templateBody,
+                                        html: '<p><h3>&nbsp;&nbsp;&nbsp;No Vacation Accrual History Data Found.</h3></p>'
+                                    });
+                                    rowNode.grid = grid1;
+                                    if (grid.getStore().getAt(rowIdx).dirty) {
+                                        rowNode.isDirty = true;
+                                    } else {
+                                        rowNode.isDirty = false;
+                                    }
+                                }
+                            }
+
+                        }
+                    });
+                    // if condition to check if the employee has any data(Num. Of Records from the db call made above)
                 }else{
                     row.addCls(this.rowCollapsedCls);
                     nextBd.addCls(this.rowBodyHiddenCls);
@@ -101,7 +135,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualForm',{
         }],
         columns : [{
             text : 'SSN',
-            dataIndex : 'maskedSSN',
+            dataIndex : 'last4SSN',
             flex : 1
         },{
             text : 'First Name',
@@ -119,35 +153,28 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualForm',{
             text : 'Hire Date',
             dataIndex : 'hireDate',
             flex : 1
-        }],
-        store:{
-            data: [
-                {maskedSSN: 'XXX-XXX-7890', firstName: 'Abc', lastName: 'pqr', employeeType: 'Full Time', hireDate: '01/01/2015'},
-                {maskedSSN: 'XXX-XXX-1723', firstName: 'Def', lastName: 'stv', employeeType: 'Part Time ', hireDate: '01/01/2015'},
-                {maskedSSN: 'XXX-XXX-1723', firstName: 'ghi', lastName: 'uwx', employeeType: 'Full Time', hireDate: '01/01/2015'},
-                {maskedSSN: 'XXX-XXX-1723', firstName: 'jkl', lastName: 'yza', employeeType: 'Part Time ', hireDate: '01/01/2015'},
-                {maskedSSN: 'XXX-XXX-1723', firstName: 'mno', lastName: 'bcd', employeeType: 'Full Time', hireDate: '01/01/2015'},
-                {maskedSSN: 'XXX-XXX-1723', firstName: 'pqr', lastName: 'efg', employeeType: 'Part Time ', hireDate: '01/01/2015'},
-                {maskedSSN: 'XXX-XXX-1723', firstName: 'stu', lastName: 'hij', employeeType: 'Full Time', hireDate: '01/01/2015'},
-                {maskedSSN: 'XXX-XXX-1723', firstName: 'vwx', lastName: 'klm', employeeType: 'Part Time ', hireDate: '01/01/2015'},
-                {maskedSSN: 'XXX-XXX-1723', firstName: 'yza', lastName: 'nop', employeeType: 'Full Time', hireDate: '01/01/2015'},
-                {maskedSSN: 'XXX-XXX-1723', firstName: 'bcd', lastName: 'qrs', employeeType: 'Part Time ', hireDate: '01/01/2015'},
-                {maskedSSN: 'XXX-XXX-1723', firstName: 'efg', lastName: 'tuv', employeeType: 'Full Time', hireDate: '01/01/2015'},
-                {maskedSSN: 'XXX-XXX-1723', firstName: 'hij', lastName: 'wxy', employeeType: 'Part Time ', hireDate: '01/01/2015'},
-                {maskedSSN: 'XXX-XXX-7890', firstName: 'Abc', lastName: 'pqr', employeeType: 'Full Time', hireDate: '01/01/2015'},
-                {maskedSSN: 'XXX-XXX-1723', firstName: 'Def', lastName: 'stv', employeeType: 'Part Time ', hireDate: '01/01/2015'},
-                {maskedSSN: 'XXX-XXX-1723', firstName: 'ghi', lastName: 'uwx', employeeType: 'Full Time', hireDate: '01/01/2015'},
-                {maskedSSN: 'XXX-XXX-1723', firstName: 'jkl', lastName: 'yza', employeeType: 'Part Time ', hireDate: '01/01/2015'},
-                {maskedSSN: 'XXX-XXX-1723', firstName: 'mno', lastName: 'bcd', employeeType: 'Full Time', hireDate: '01/01/2015'},
-                {maskedSSN: 'XXX-XXX-1723', firstName: 'pqr', lastName: 'efg', employeeType: 'Part Time ', hireDate: '01/01/2015'},
-                {maskedSSN: 'XXX-XXX-1723', firstName: 'stu', lastName: 'hij', employeeType: 'Full Time', hireDate: '01/01/2015'},
-                {maskedSSN: 'XXX-XXX-1723', firstName: 'vwx', lastName: 'klm', employeeType: 'Part Time ', hireDate: '01/01/2015'},
-                {maskedSSN: 'XXX-XXX-1723', firstName: 'yza', lastName: 'nop', employeeType: 'Full Time', hireDate: '01/01/2015'},
-                {maskedSSN: 'XXX-XXX-1723', firstName: 'bcd', lastName: 'qrs', employeeType: 'Part Time ', hireDate: '01/01/2015'},
-                {maskedSSN: 'XXX-XXX-1723', firstName: 'efg', lastName: 'tuv', employeeType: 'Full Time', hireDate: '01/01/2015'},
-                {maskedSSN: 'XXX-XXX-1723', firstName: 'hij', lastName: 'wxy', employeeType: 'Part Time ', hireDate: '01/01/2015'},
-
-            ],
-        },
+        },{
+            text: 'Worked Hours',
+            dataIndex: 'workedHours',
+            flex: 1
+        },{
+            text: 'Vacation Accrued',
+            dataIndex: 'vacationAccrued',
+            flex: 1
+        },{
+            text: 'Vacation Taken',
+            dataIndex: 'VacationTaken',
+            flex: 1
+        },{
+            text: 'Vacation Available',
+            dataIndex: 'VacationAvailable',
+            flex: 1
+        },{
+            text: 'Eligible',
+            dataIndex: 'eligible',
+            flex: 1
+        }],bind : {
+            store : '{vacationAccrualFormStore}'
+        }
     }]
 });

@@ -49,4 +49,9 @@
 		  and emp.Client_Id=#{clientId} and emp.Is_Deleted = 0;
 	</select>
 
+	<select id = "getVacationEmployeeDetails" parameterType="java.util.Map" resultType="com.capspay.dto.rules.VacationAccrualDto">
+		EXEC CapsPay.usp_get_vaccation_accural_employee_list #{clientId},#{eorEmployeeId}
+	</select>
+
+
 </mapper>

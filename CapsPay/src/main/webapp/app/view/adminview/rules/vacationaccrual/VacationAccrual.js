@@ -608,15 +608,12 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
             }]
         }]
     },{
-        xtype: 'splitter'
-    },{
         xtype: 'rules-vacationaccrualForm',
         region : 'south',
         flex : 1,
         split : true,
-        resizable : true,
+        resizable : false,
         header : false,
         reference : 'vacationForm'
-
     }]
 });
