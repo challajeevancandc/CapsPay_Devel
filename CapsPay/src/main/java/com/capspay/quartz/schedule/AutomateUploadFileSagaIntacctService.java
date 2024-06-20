@@ -117,7 +117,7 @@ public class AutomateUploadFileSagaIntacctService {
                                 }
                             }
                         } else {
-                            System.out.println("The folder is empty or an I/O error occurred.");
+                            commonDao.saveAPILog(methodName, scheduledJob, "The folder is empty or an I/O error occurred.", "");
                         }
                     }
                 }
