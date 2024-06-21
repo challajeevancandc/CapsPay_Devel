@@ -270,7 +270,7 @@
     <!-- Run the job every 1hr -->
     <bean id="cronTriggercreateOrUpdateSageIntacct"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
         <property name="jobDetail" ref="autoCreateUploadFileSageIntacct" />
-        <property name="cronExpression" value="0 0/3 * 1/1 * ? *"  />
+        <property name="cronExpression" value="0 0 0/1 1/1 * ? *"  />
     </bean>
     <!-- Run the job Every Sunday 8 PM PST -->
     <bean id="cronTriggerGenerateExperianExportFiles"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
