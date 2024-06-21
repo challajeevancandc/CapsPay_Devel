@@ -151,6 +151,16 @@
         </property>
         <property name="durability" value="true" />
     </bean>
+
+    <bean name="autoExportExperianGeneratedFiles"    class="org.springframework.scheduling.quartz.JobDetailFactoryBean" >
+        <property name="jobClass" value="com.capspay.quartz.schedule.ScheduleAutoExportExperianFiles" />
+        <property name="jobDataMap">
+            <map>
+                <entry key="automateUploadExperianExportFileService" value-ref="automateUploadExperianExportFileService" />
+            </map>
+        </property>
+        <property name="durability" value="true" />
+    </bean>
     
      <!-- Run the job every day 10AM -->
     <bean id="cronTrigger10AM"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
@@ -257,10 +267,18 @@
         <property name="jobDetail" ref="createOrUpdateFMSOrg" />
         <property name="cronExpression" value="0 0 0/1 1/1 * ? *"  />
     </bean>
+    <!-- Run the job every 1hr -->
     <bean id="cronTriggercreateOrUpdateSageIntacct"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
         <property name="jobDetail" ref="autoCreateUploadFileSageIntacct" />
+        <property name="cronExpression" value="0 0/3 * 1/1 * ? *"  />
+    </bean>
+    <!-- Run the job Every Sunday 8 PM PST -->
+    <bean id="cronTriggerGenerateExperianExportFiles"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+        <property name="jobDetail" ref="autoExportExperianGeneratedFiles" />
         <property name="cronExpression" value="0 0 0/1 1/1 * ? *"  />
     </bean>
+
+
 
     <!-- Scheduler factory bean to glue together jobDetails and triggers to Configure Quartz Scheduler -->
     <bean  class="org.springframework.scheduling.quartz.SchedulerFactoryBean">
@@ -271,15 +289,16 @@
                  <ref bean="checkStubJobDetails" />
                  <ref bean="invoicePacketJobDetails" />
                  <ref bean="fundsReceiveJobDetails" />
-                 <ref bean="AutoChecksPrintJobDetails"/>  
+                 <ref bean="AutoChecksPrintJobDetails"/>
                  <ref bean="AutoTimeCardCreationJobDetails"/>
                  <ref bean="AutoSendInvoicePacketEmail"/>
                  <ref bean="ReviewFilesUploadJobDetails"/>
                  <ref bean="AutoSendEmailToCODClient"/>
                  <!-- <ref bean="invoiceUploadReportsJobDetails"/>-->
-                 <ref bean="printedChecksUploadService"/> 
+                 <ref bean="printedChecksUploadService"/>
                  <ref bean="createOrUpdateFMSOrg"/>
                  <ref bean="autoCreateUploadFileSageIntacct"/>
+                <ref bean="autoExportExperianGeneratedFiles"/>
             </list>
         </property>
  
@@ -293,16 +312,17 @@
                 <ref bean="cronTriggerHourly"/>
                 <ref bean="cronTriggerEvery4hours" />
               	<ref bean="cronTriggerInvoiceUpload" />
-                <ref bean="cronTriggerFundsReceived" /> 
+                <ref bean="cronTriggerFundsReceived" />
                 <ref bean="cronTriggerAutoChecksPrint" />
                 <ref bean="cronTriggerAutoTcCreation" />
                 <ref bean="cronTriggerAutoSendInvoiceEmail"/>
 				<ref bean="cronTriggerReviewFilesUpload"/>
-				<ref bean="cronTriggerAutoSendCODClientEmail"/> 
+				<ref bean="cronTriggerAutoSendCODClientEmail"/>
 				<!-- <ref bean="cronTriggerInvoiceUploadReports" /> -->
 				<ref bean="cronTriggerPrintedChecksJobDetails"/>
                 <ref bean="cronTriggercreateOrUpdateFMSOrg"/>
                 <ref bean="cronTriggercreateOrUpdateSageIntacct"/>
+                <ref bean="cronTriggerGenerateExperianExportFiles"/>
             </list>
         </property>
         <property name="quartzProperties">

@@ -1,13 +1,11 @@
 package com.capspay.dao.eor.impl;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.capspay.dto.eor.*;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,9 +13,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.eor.EorDao;
-import com.capspay.dto.eor.CheckstubFmsDto;
-import com.capspay.dto.eor.EorDto;
-import com.capspay.dto.eor.EorStatusDto;
 import com.capspay.model.eor.Eor;
 import com.capspay.model.eor.SystemStatus;
 
@@ -137,5 +132,12 @@ public class EorDaoImpl implements EorDao {
 	public void updateW2PeriodLastWorkDate(EorDto eorDto) {
 		logger.info("EorDaoImpl -> updateW2PeriodLastWorkDate");
 		sessionTemplate.update("eorSqlMap.updateW2PeriodLastWorkDate", eorDto);
+	}
+
+	@Override
+	public List<Map<String, Object>> exportExperianGeneratedFiles(ExperianExportRequestDto experianExportRequestDto) {
+		List<Map<String, Object>> expEmployeeTypeResponseDto = new ArrayList<Map<String, Object>>();
+		expEmployeeTypeResponseDto =  sessionTemplate.selectList("eorSqlMap.getExperiantDataWeekly", experianExportRequestDto);
+		return expEmployeeTypeResponseDto;
 	}
 }
