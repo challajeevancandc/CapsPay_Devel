@@ -22,7 +22,7 @@ AS
 	SET @P_Invoice_Date_From = '05/09/2024'
 	SET	@P_Invoice_Date_To = '05/09/2024'
 	SET @P_Rpt_Fmt = 'TXT'
-	SET @P_Eor_Id = 1  --1 = CAPS, 3 = PAI
+	SET @P_Eor_Id = 3  --1 = CAPS, 3 = PAI
 	SET @P_User_Id = 47069
 	SET @P_File_Type = 1
 	*/
@@ -142,7 +142,7 @@ AS
       SET @start_date = @P_Invoice_Date_From;
       SET @end_date = @P_Invoice_Date_To;
 
-	  --SELECT @start_date_ytd
+	  --SELECT @start_date_ytd as '@start_date_ytd', @start_date as '@start_date', @end_date as '@end_date'
 
       -- FILE: caps202_emp_info.sql
       -- SET @start_date = cast(DATEADD(wk, -1, DATEADD(DAY, 1-DATEPART(WEEKDAY, GETDATE()), DATEDIFF(dd, 0, GETDATE()))) as date) -- Sunday of previous week
@@ -1036,24 +1036,24 @@ AS
 
 	CREATE TABLE #final_out_emppayroll
       (
-         record_type VARCHAR(20),
-         sort_order  VARCHAR(500),
+         recordType VARCHAR(20),
+         sortOrder  VARCHAR(500),
 		 ssn		 VARCHAR(20),
-		 employee_id INT,
+		 employeeId INT,
          data        VARCHAR(MAX)
       );
 
 	CREATE TABLE #final_out_location
       (
-         record_type VARCHAR(20),
-		 sort_order  VARCHAR(500),
+         recordType VARCHAR(20),
+		 sortOrder  VARCHAR(500),
          data        VARCHAR(MAX)
       );
 
 	CREATE TABLE #final_out_paycode
       (
-         record_type VARCHAR(20),
-		 sort_order  VARCHAR(500),
+         recordType VARCHAR(20),
+		 sortOrder  VARCHAR(500),
          data        VARCHAR(MAX)
       );
 
@@ -1073,24 +1073,24 @@ AS
                    'I'
                END AS empstatus,
                CASE
-                 WHEN isnull(proj.pay_frequency, emp.pay_frequency) = 'A' THEN
+                 WHEN isnull(hed.pay_freq, emp.pay_frequency) = 'A' THEN		--proj.pay_frequency
                    '01'
-                 WHEN isnull(proj.pay_frequency, emp.pay_frequency) = 'BW' THEN
+                 WHEN isnull(hed.pay_freq, emp.pay_frequency) = 'BW' THEN
                    '06'
-                 WHEN isnull(proj.pay_frequency, emp.pay_frequency) = 'D' THEN
+                 WHEN isnull(hed.pay_freq, emp.pay_frequency) = 'D' THEN
                    '08'
-                 WHEN isnull(proj.pay_frequency, emp.pay_frequency) = 'M' THEN
+                 WHEN isnull(hed.pay_freq, emp.pay_frequency) = 'M' THEN
                    '04'
-                 WHEN isnull(proj.pay_frequency, emp.pay_frequency) = 'Q' THEN
+                 WHEN isnull(hed.pay_freq, emp.pay_frequency) = 'Q' THEN
                    '09'
-                 --WHEN isnull(proj.pay_frequency, emp.pay_frequency) = 'SA' THEN
-                 --  '02'
-                 WHEN isnull(proj.pay_frequency, emp.pay_frequency) = 'SM' THEN
-                   '05'
-                 WHEN isnull(proj.pay_frequency, emp.pay_frequency) = 'W' THEN
-                   '07'
-                 ELSE
+                 WHEN isnull(hed.pay_freq, emp.pay_frequency) = 'SA' THEN
                    '02'
+                 WHEN isnull(hed.pay_freq, emp.pay_frequency) = 'SM' THEN
+                   '05'
+                 --WHEN isnull(hed.pay_freq, emp.pay_frequency) = 'W' THEN
+                 --  '07'
+                 ELSE
+                   '07'		--default to weekly
                END AS payfreq,
                --CASE
                --  WHEN emp.employee_type_id = 2 THEN
@@ -1740,8 +1740,8 @@ AS
 				paysht.pay_sheet_id,
 				occ.Occupation_Id,
 				occ.Schedule_Occupation_Id,
-				occ.Pay_Rate as rate, 
-				occ.Rate_Units AS rate_units,         
+				hed.Pay_Rate as rate, 
+				hed.Rate_Units AS rate_units,         
 				socc.description as occ_description,
 				CONVERT(VARCHAR, igrp.pay_date, 112) AS pasofdate
 	INTO #ps_pay_rate
@@ -1773,8 +1773,8 @@ AS
 				--MAX(paysht.pay_sheet_id) AS pay_sheet_id,
 				--CONVERT(VARCHAR, MAX(igrp.pay_date), 112) AS pasofdate
 				--CONVERT(VARCHAR, igrp.pay_date, 112) AS pasofdate,
-				MAX(occ.Pay_Rate) as rate, 
-				MAX(occ.Rate_Units) AS rate_units
+				MAX(hed.Pay_Rate) as rate, 
+				MAX(hed.Rate_Units) AS rate_units
 	INTO #pe_pay_rate
     FROM       capspay.Pr_Invoice_Group igrp
     INNER JOIN capspay.Ps_Pay_Sheet paysht ON igrp.invoice_group_id = paysht.invoice_group_id
@@ -1784,10 +1784,10 @@ AS
                                                 AND paysht.is_deleted = 0
     INNER JOIN capspay.Tc_Timecard_Header hed ON paysht.pay_sheet_id = hed.pay_sheet_id
 												AND hed.is_deleted = 0
-    INNER JOIN capspay.Em_Occupation occ ON hed.Occupation_Id = occ.Occupation_Id
-												AND occ.is_deleted = 0
-	INNER JOIN capspay.Hg_Schedule_Occupation socc ON occ.schedule_occupation_id = socc.schedule_occupation_id 
-												AND socc.Is_Deleted = 0
+ --   INNER JOIN capspay.Em_Occupation occ ON hed.Occupation_Id = occ.Occupation_Id
+	--											AND occ.is_deleted = 0
+	--INNER JOIN capspay.Hg_Schedule_Occupation socc ON occ.schedule_occupation_id = socc.schedule_occupation_id 
+	--											AND socc.Is_Deleted = 0
 	LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
 												AND tcha.is_deleted = 0
     WHERE
@@ -2024,10 +2024,10 @@ AS
                 '02'
                 WHEN isnull(Rate_Units, '') = 'SM' THEN
                 '05'
-                WHEN isnull(Rate_Units, '') = 'W' THEN
-                '07'
+                --WHEN isnull(Rate_Units, '') = 'W' THEN
+                --'07'
                 ELSE
-                '02'
+                '07'	--default to weekly
             END AS payfreq
     INTO   #calcrate
     FROM   #pe_pay_rate
@@ -3088,7 +3088,7 @@ AS
                                  WHEN tcg.work_start_date = work_end_date
                                       AND tcg.g_hours = 1 
 									  AND pt.Is_Regular_Pay = 1
-									  AND emp.Pay_Frequency IN ('W', 'D', 'W', 'BW', 'M', 'Q', 'SA', 'A')
+									  AND isnull(hed.pay_freq, emp.pay_frequency) IN ('W', 'D', 'W', 'BW', 'M', 'Q', 'SA', 'A')		--emp.pay_frequency
 									  AND hed.rate_units = 'H'
 									  AND pt.Description not like '%meal%'
 									  AND pt.Description not like '%travel%'
@@ -3096,7 +3096,7 @@ AS
 /*                                  WHEN tcg.work_start_date = work_end_date
                                       AND tcg.g_hours = 1 
 									  AND pt.Is_Regular_Pay = 1
-									  AND emp.Pay_Frequency = 'M'
+									  AND isnull(hed.pay_freq, emp.pay_frequency) = 'M'
 									  AND hed.rate_units = 'D'
 									  AND pt.Description not like '%meal%'
 									  AND pt.Description not like '%travel%'
@@ -3104,7 +3104,7 @@ AS
                                  WHEN tcg.work_start_date = work_end_date
 									  AND pt.Is_Regular_Pay = 1
                                       AND tcg.g_hours = 1 
-									  AND emp.Pay_Frequency = 'SM'
+									  AND isnull(hed.pay_freq, emp.pay_frequency) = 'SM'
 									  AND hed.rate_units = 'D'
 									  AND pt.Description not like '%meal%'
 									  AND pt.Description not like '%travel%'
@@ -3112,7 +3112,7 @@ AS
                                  WHEN tcg.work_start_date = work_end_date
 									  AND pt.Is_Regular_Pay = 1
                                       AND tcg.g_hours = 1 
-									  AND emp.Pay_Frequency = 'Q'
+									  AND isnull(hed.pay_frequency, emp.pay_frequency) = 'Q'
 									  AND hed.rate_units = 'D'
 									  AND pt.Description not like '%meal%'
 									  AND pt.Description not like '%travel%'
@@ -3120,7 +3120,7 @@ AS
                                  WHEN tcg.work_start_date = work_end_date
 									  AND pt.Is_Regular_Pay = 1
                                       AND tcg.g_hours = 1 
-									  AND emp.Pay_Frequency = 'SA'
+									  AND isnull(hed.pay_frequency, emp.pay_frequency) = 'SA'
 									  AND hed.rate_units = 'D'
 									  AND pt.Description not like '%meal%'
 									  AND pt.Description not like '%travel%'
@@ -3128,7 +3128,7 @@ AS
                                  WHEN tcg.work_start_date = work_end_date
 									  AND pt.Is_Regular_Pay = 1
                                       AND tcg.g_hours = 1 
-									  AND emp.Pay_Frequency = 'A'
+									  AND isnull(hed.pay_frequency, emp.pay_frequency) = 'A'
 									  AND hed.rate_units = 'D'
 									  AND pt.Description not like '%meal%'
 									  AND pt.Description not like '%travel%'
@@ -3432,6 +3432,7 @@ AS
 
 	-- HOURS
     ---- standard hours 
+	-- use the sick time hours 
     SELECT eor_employee_id,
            pay_sheet_id,
            check_number,
@@ -3439,14 +3440,17 @@ AS
 		   pay_type,
 		   work_state,
 		   occ_description,
-           SUM(CASE
-                 WHEN description LIKE '%EXEMPT%' THEN
-                   days * 8
-                 WHEN range_dates = 1 AND days < 32 THEN
-                   days * 8
-                 ELSE
-                   days
-               END) AS hoursworked
+           SUM(
+			   --CASE
+      --           WHEN description LIKE '%EXEMPT%' THEN
+      --             days * 8
+      --           WHEN range_dates = 1 AND days < 32 THEN
+      --             days * 8
+      --           ELSE
+      --             days
+      --         END
+				days
+			  ) AS hoursworked
     INTO   #tmphours
     FROM   (SELECT eor_employee_id,
                    pay_sheet_id,
@@ -3455,25 +3459,27 @@ AS
 				   pay_type,
 				   work_state,
 				   occ_description,
-                   CASE
-                     WHEN range_dates = 1
-                          AND d >= 28 THEN
-                       d - 8
-                     WHEN range_dates = 1
-                          AND d >= 21 THEN
-                       d - 6
-                     WHEN range_dates = 1
-                          AND d >= 14 THEN
-                       d - 4
-                     WHEN range_dates = 1
-                          AND d >= 7 THEN
-                       d - 2
-                     ELSE
-                       d
-                   END AS days,
+                   --CASE
+                   --  WHEN range_dates = 1
+                   --       AND d >= 28 THEN
+                   --    d - 8
+                   --  WHEN range_dates = 1
+                   --       AND d >= 21 THEN
+                   --    d - 6
+                   --  WHEN range_dates = 1
+                   --       AND d >= 14 THEN
+                   --    d - 4
+                   --  WHEN range_dates = 1
+                   --       AND d >= 7 THEN
+                   --    d - 2
+                   --  ELSE
+                   --    d
+                   --END 
+				   d AS days,
                    check_number,
                    range_dates
-            FROM   (SELECT     paysht.eor_employee_id,
+            FROM   (
+					SELECT     paysht.eor_employee_id,
                                paysht.pay_sheet_id,
                                tcg.timecard_gross_id,
                                CASE
@@ -3496,7 +3502,144 @@ AS
                                  WHEN tcg.work_start_date = work_end_date
                                       AND tcg.g_hours = 1 
 									  AND pt.Is_Regular_Pay = 1
-									  AND emp.Pay_Frequency IN ('W', 'D', 'W', 'BW', 'M', 'Q', 'SA', 'A')
+									  AND isnull(hed.Pay_Freq, emp.Pay_Frequency) IN ('W', 'D', 'W', 'BW', 'M', 'Q', 'SA', 'A')		-- emp.Pay_Frequency
+									  AND hed.rate_units = 'H'
+									  AND pt.Description not like '%meal%'
+									  AND pt.Description not like '%travel%'
+									  THEN 8
+/*                                  WHEN tcg.work_start_date = work_end_date
+                                      AND tcg.g_hours = 1 
+									  AND pt.Is_Regular_Pay = 1
+									  AND isnull(hed.Pay_Freq, emp.Pay_Frequency) = 'M'
+									  AND hed.rate_units = 'D'
+									  AND pt.Description not like '%meal%'
+									  AND pt.Description not like '%travel%'
+									  THEN 173.33
+                                 WHEN tcg.work_start_date = work_end_date
+									  AND pt.Is_Regular_Pay = 1
+                                      AND tcg.g_hours = 1 
+									  AND isnull(hed.Pay_Freq, emp.Pay_Frequency) = 'SM'
+									  AND hed.rate_units = 'D'
+									  AND pt.Description not like '%meal%'
+									  AND pt.Description not like '%travel%'
+									  THEN 86.67
+                                 WHEN tcg.work_start_date = work_end_date
+									  AND pt.Is_Regular_Pay = 1
+                                      AND tcg.g_hours = 1 
+									  AND isnull(hed.Pay_Freq, emp.Pay_Frequency) = 'Q'
+									  AND hed.rate_units = 'D'
+									  AND pt.Description not like '%meal%'
+									  AND pt.Description not like '%travel%'
+									  THEN 520
+                                 WHEN tcg.work_start_date = work_end_date
+									  AND pt.Is_Regular_Pay = 1
+                                      AND tcg.g_hours = 1 
+									  AND isnull(hed.Pay_Freq, emp.Pay_Frequency) = 'SA'
+									  AND hed.rate_units = 'D'
+									  AND pt.Description not like '%meal%'
+									  AND pt.Description not like '%travel%'
+									  THEN 1040
+                                 WHEN tcg.work_start_date = work_end_date
+									  AND pt.Is_Regular_Pay = 1
+                                      AND tcg.g_hours = 1 
+									  AND isnull(hed.Pay_Freq, emp.Pay_Frequency) = 'A'
+									  AND hed.rate_units = 'D'
+									  AND pt.Description not like '%meal%'
+									  AND pt.Description not like '%travel%'
+									  THEN 2080
+*/
+                                 WHEN tcg.work_start_date != work_end_date
+                                      AND tcg.g_hours < 0 THEN
+										 tcg.sick_time_hours	--  (DATEDIFF(d, work_start_date, work_end_date) + 1) * -1
+                                 WHEN tcg.work_start_date != work_end_date
+                                      AND tcg.g_hours != 1 THEN
+										 tcg.sick_time_hours	--  (DATEDIFF(d, work_start_date, work_end_date) + 1)
+                                 WHEN tcg.work_start_date != work_end_date
+                                      AND tcg.g_hours > 14 THEN
+										 tcg.sick_time_hours	--  (DATEDIFF(d, work_start_date, work_end_date) + 1)
+                                 ELSE
+                                   tcg.sick_time_hours --g_hours
+                               END AS d,
+                               tcg.work_start_date,
+                               tcg.work_end_date,
+                               CASE
+                                 WHEN tcg.work_start_date != tcg.work_end_date THEN
+                                   1
+                                 ELSE
+                                   0
+                               END AS range_dates,
+                               paysht.check_number
+                    --	,sum(distinct case 
+                    --		when tcg.work_start_date != tcg.work_end_date then (datediff(d,tcg.work_start_date,tcg.work_end_date) + 1) * 8
+                    --		else tcg.G_Hours * 8 end) as hrs
+                    FROM       capspay.Pr_Invoice_Group igrp
+                    INNER JOIN capspay.Ps_Pay_Sheet paysht ON igrp.invoice_group_id = paysht.invoice_group_id
+                                                              AND igrp.is_deleted = 0
+                                                              AND igrp.is_error = 0
+                                                              AND igrp.is_sent_to_accounting = 1
+                                                              AND paysht.is_deleted = 0
+                    INNER JOIN capspay.Tc_Timecard_Header hed ON paysht.pay_sheet_id = hed.pay_sheet_id
+                                                                 AND hed.is_deleted = 0
+                    INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON hed.timecard_header_id = tcg.timecard_header_id
+                                                                AND tcg.is_deleted = 0
+					INNER JOIN Capspay.pr_pay_type pt on tcg.Pay_Type_Id = pt.pay_type_id
+																AND pt.is_deleted = 0
+                    INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id AND emp.is_deleted = 0
+					join capspay.aa_employee_type et
+					on emp.employee_type_id = et.employee_type_id
+					and et.is_deleted = 0
+					and et.employee_type != 'CORP'
+                    INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id AND emas.is_deleted = 0
+                    INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
+																	AND eadd.is_deleted = 0
+                                                                       AND eadd.is_latest = 1
+                                                                       AND eadd.addr_type = 'P'
+                    INNER JOIN capspay.Cl_Client cli ON igrp.client_id = cli.client_id and cli.is_deleted = 0
+                    INNER JOIN capspay.Hg_Schedule_Occupation occ ON tcg.schedule_occupation_id = occ.schedule_occupation_id and occ.is_deleted = 0
+                    INNER JOIN capspay.Hg_Schedule sch ON occ.schedule_id = sch.schedule_id and sch.is_deleted = 0
+					LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+												AND tcha.is_deleted = 0
+                    WHERE
+                     (@P_Invoice_Group_From IS NULL
+                       OR igrp.invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To)
+                     AND (@P_Invoice_Date_From IS NULL
+                           OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
+                     AND igrp.eor_id = @P_EOR_ID
+                     AND paysht.check_number IS NOT NULL
+                     AND eadd.country = 'us'
+                     --AND MONTH(work_start_date) = MONTH(work_end_date)
+   	 			     AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
+
+					 /* --testing
+					 SELECT     paysht.eor_employee_id,
+                               paysht.pay_sheet_id,
+                               tcg.timecard_gross_id,
+                               CASE
+                                 WHEN sch.is_exempt_ind = 1 THEN
+                                   'Exempt'
+                                 ELSE
+                                   'NON'
+                               END AS description,
+							   pt.pay_type,
+							   --pt.Is_Regular_Pay,
+							   --hed.Pay_Freq,
+							   --emp.Pay_Frequency,
+							   --hed.rate_units,
+							   tcg.work_state,
+							   ----tcg.g_hours,
+							   occ.description as occ_description,
+                               CASE
+                                 WHEN tcg.work_start_date != work_end_date
+                                      AND tcg.g_hours = 1 
+									  AND pt.Is_Regular_Pay = 1
+									  AND pt.Description not like '%meal%'
+									  AND pt.Description not like '%travel%'
+									  THEN
+										(DATEDIFF(d, work_start_date, work_end_date) + 1) * 8
+                                 WHEN tcg.work_start_date = work_end_date
+                                      AND tcg.g_hours = 1 
+									  AND pt.Is_Regular_Pay = 1
+									  AND isnull(hed.Pay_Freq, emp.Pay_Frequency) IN ('W', 'D', 'W', 'BW', 'M', 'Q', 'SA', 'A')		-- emp.Pay_Frequency
 									  AND hed.rate_units = 'H'
 									  AND pt.Description not like '%meal%'
 									  AND pt.Description not like '%travel%'
@@ -3555,7 +3698,7 @@ AS
 										   (DATEDIFF(d, work_start_date, work_end_date)
 											+ 1)
                                  ELSE
-                                   tcg.g_hours
+                                   tcg.Sick_Time_Hours --g_hours
                                END AS d,
                                tcg.work_start_date,
                                tcg.work_end_date,
@@ -3597,15 +3740,14 @@ AS
 					LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
 												AND tcha.is_deleted = 0
                     WHERE
-                     (@P_Invoice_Group_From IS NULL
-                       OR igrp.invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To)
-                     AND (@P_Invoice_Date_From IS NULL
-                           OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
-                     AND igrp.eor_id = @P_EOR_ID
+                     igrp.pay_date = '05/09/2024'
+                     AND igrp.eor_id = 3
                      AND paysht.check_number IS NOT NULL
                      AND eadd.country = 'us'
-                     AND MONTH(work_start_date) = MONTH(work_end_date)
+                     --AND MONTH(work_start_date) = MONTH(work_end_date)
    	 			     AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
+					 and emp.Eor_Employee_Id = 1787593--1920752
+					 */
 					 ) zz
 				) yy
     GROUP  BY
@@ -3617,8 +3759,12 @@ AS
 	  work_state,
 	  occ_description;
 
+	--testing
+	--select '#tmphours', * from #tmphours where Eor_Employee_Id = 1787593  --1920752
+
 	CREATE INDEX idx_tmphours ON #tmphours (eor_employee_id, pay_sheet_id);
 
+	/*  -- this is for when work start and end date not in the same month, when there is a work date range looks like the sick time hours can be used for the work hours in above
     --STANDARD HOURS2
     INSERT INTO #tmphours
     SELECT eor_employee_id,
@@ -3647,8 +3793,7 @@ AS
 				   pay_type,
 				   work_state,
 				   occ_description,
-                   DATEDIFF(d, work_start_date, work_end_date)
-                   + 1 AS d,
+                   DATEDIFF(d, work_start_date, work_end_date) + 1 AS d,
                    check_number
             FROM   (SELECT     paysht.eor_employee_id,
                                paysht.pay_sheet_id,
@@ -3814,6 +3959,20 @@ AS
 	  work_state,
 	  occ_description;
 
+	 --testing
+	select '#tmphours after standard hours 2', * from #tmphours where Eor_Employee_Id = 1787593  --1920752
+	*/
+
+    --update non-hourly payments to 0 hours
+	update a
+	set a.hoursworked = 0
+	from #tmphours a
+	join CapsPay.Pr_Pay_Type b on b.Pay_Type = a.Pay_Type
+	where b.is_worked_hours = 0 --and b.wor
+
+	--testing
+	--select '#tmphours after updating non-hourly', * from #tmphours where Eor_Employee_Id = 1787593  --1920752
+
     --STANDARD HOURS SUMMED
     SELECT eor_employee_id,
            pay_sheet_id,
@@ -3830,13 +3989,15 @@ AS
       check_number,
 	  pay_type,
 	  work_state,
-		occ_description;
+	  occ_description;
 
 	--testing
-	--select * from #tmphours where Eor_Employee_Id = 1830953 order by Pay_Type
-	--select * from #hours where Eor_Employee_Id = 1830953 order by Pay_Type 
+	--select '#tmphours', * from #tmphours where Eor_Employee_Id = 1787593 order by Pay_Type
+	--select '#hours', * from #hours where Eor_Employee_Id = 1787593 order by Pay_Type 
+	--select '#gross', * from #gross where Eor_Employee_Id = 1787593 order by Pay_Type
 
-	/*
+
+	/*  --non-working code
 	-- ytd hours
 	---- standard hours 
     SELECT eor_employee_id,
@@ -3903,7 +4064,7 @@ AS
                                  WHEN tcg.work_start_date = work_end_date
                                       AND tcg.g_hours = 1 
 									  AND pt.Is_Regular_Pay = 1
-									  AND emp.Pay_Frequency IN ('W', 'D', 'W', 'BW', 'M', 'Q', 'SA', 'A')
+									  AND isnull(hed.Pay_Freq, emp.Pay_Frequency) IN ('W', 'D', 'W', 'BW', 'M', 'Q', 'SA', 'A')
 									  AND hed.rate_units = 'H'
 									  AND pt.Description not like '%meal%'
 									  AND pt.Description not like '%travel%'
@@ -3911,7 +4072,7 @@ AS
 /*                                  WHEN tcg.work_start_date = work_end_date
                                       AND tcg.g_hours = 1 
 									  AND pt.Is_Regular_Pay = 1
-									  AND emp.Pay_Frequency = 'M'
+									  AND isnull(hed.Pay_Freq, emp.Pay_Frequency) = 'M'
 									  AND hed.rate_units = 'D'
 									  AND pt.Description not like '%meal%'
 									  AND pt.Description not like '%travel%'
@@ -3919,7 +4080,7 @@ AS
                                  WHEN tcg.work_start_date = work_end_date
 									  AND pt.Is_Regular_Pay = 1
                                       AND tcg.g_hours = 1 
-									  AND emp.Pay_Frequency = 'SM'
+									  AND isnull(hed.Pay_Freq, emp.Pay_Frequency) = 'SM'
 									  AND hed.rate_units = 'D'
 									  AND pt.Description not like '%meal%'
 									  AND pt.Description not like '%travel%'
@@ -3927,7 +4088,7 @@ AS
                                  WHEN tcg.work_start_date = work_end_date
 									  AND pt.Is_Regular_Pay = 1
                                       AND tcg.g_hours = 1 
-									  AND emp.Pay_Frequency = 'Q'
+									  AND isnull(hed.Pay_Freq, emp.Pay_Frequency) = 'Q'
 									  AND hed.rate_units = 'D'
 									  AND pt.Description not like '%meal%'
 									  AND pt.Description not like '%travel%'
@@ -3935,7 +4096,7 @@ AS
                                  WHEN tcg.work_start_date = work_end_date
 									  AND pt.Is_Regular_Pay = 1
                                       AND tcg.g_hours = 1 
-									  AND emp.Pay_Frequency = 'SA'
+									  AND isnull(hed.Pay_Freq, emp.Pay_Frequency) = 'SA'
 									  AND hed.rate_units = 'D'
 									  AND pt.Description not like '%meal%'
 									  AND pt.Description not like '%travel%'
@@ -3943,7 +4104,7 @@ AS
                                  WHEN tcg.work_start_date = work_end_date
 									  AND pt.Is_Regular_Pay = 1
                                       AND tcg.g_hours = 1 
-									  AND emp.Pay_Frequency = 'A'
+									  AND isnull(hed.Pay_Freq, emp.Pay_Frequency) = 'A'
 									  AND hed.rate_units = 'D'
 									  AND pt.Description not like '%meal%'
 									  AND pt.Description not like '%travel%'
@@ -4238,7 +4399,7 @@ AS
 	  occ_description,
 	  pay_type,
 	  work_state;
-	*/
+	*/--non-working code
 
 	-- ytd hours
 	---- standard hours 
@@ -4249,14 +4410,16 @@ AS
 		   pay_type,
 		   work_state,
 		   occ_description,
-           SUM(CASE
-                 WHEN description LIKE '%EXEMPT%' THEN
-                   days * 8
-                 WHEN range_dates = 1 AND days < 32 THEN
-                   days * 8
-                 ELSE
-                   days
-               END) AS hoursworked
+           SUM(
+			   --CASE
+      --           WHEN description LIKE '%EXEMPT%' THEN
+      --             days * 8
+      --           WHEN range_dates = 1 AND days < 32 THEN
+      --             days * 8
+      --           ELSE
+      --             days
+      --         END
+			 days ) AS hoursworked
 	INTO #tmpytdhours
     FROM   (SELECT eor_employee_id,
                    pay_sheet_id,
@@ -4265,22 +4428,23 @@ AS
 				   pay_type,
 				   work_state,
 				   occ_description,
-                   CASE
-                     WHEN range_dates = 1
-                          AND d >= 28 THEN
-                       d - 8
-                     WHEN range_dates = 1
-                          AND d >= 21 THEN
-                       d - 6
-                     WHEN range_dates = 1
-                          AND d >= 14 THEN
-                       d - 4
-                     WHEN range_dates = 1
-                          AND d >= 7 THEN
-                       d - 2
-                     ELSE
-                       d
-                   END AS days,
+                   --CASE
+                   --  WHEN range_dates = 1
+                   --       AND d >= 28 THEN
+                   --    d - 8
+                   --  WHEN range_dates = 1
+                   --       AND d >= 21 THEN
+                   --    d - 6
+                   --  WHEN range_dates = 1
+                   --       AND d >= 14 THEN
+                   --    d - 4
+                   --  WHEN range_dates = 1
+                   --       AND d >= 7 THEN
+                   --    d - 2
+                   --  ELSE
+                   --    d
+                   --END 
+				   d AS days,
                    check_number,
                    range_dates
             FROM   (SELECT     paysht.eor_employee_id,
@@ -4306,7 +4470,7 @@ AS
                                  WHEN tcg.work_start_date = work_end_date
                                       AND tcg.g_hours = 1 
 									  AND pt.Is_Regular_Pay = 1
-									  AND emp.Pay_Frequency IN ('W', 'D', 'W', 'BW', 'M', 'Q', 'SA', 'A')
+									  AND isnull(hed.Pay_Freq, emp.Pay_Frequency) IN ('W', 'D', 'W', 'BW', 'M', 'Q', 'SA', 'A')		--emp.Pay_Frequency
 									  AND hed.rate_units = 'H'
 									  AND pt.Description not like '%meal%'
 									  AND pt.Description not like '%travel%'
@@ -4314,7 +4478,7 @@ AS
 /*                                  WHEN tcg.work_start_date = work_end_date
                                       AND tcg.g_hours = 1 
 									  AND pt.Is_Regular_Pay = 1
-									  AND emp.Pay_Frequency = 'M'
+									  AND isnull(hed.Pay_Freq, emp.Pay_Frequency) = 'M'
 									  AND hed.rate_units = 'D'
 									  AND pt.Description not like '%meal%'
 									  AND pt.Description not like '%travel%'
@@ -4322,7 +4486,7 @@ AS
                                  WHEN tcg.work_start_date = work_end_date
 									  AND pt.Is_Regular_Pay = 1
                                       AND tcg.g_hours = 1 
-									  AND emp.Pay_Frequency = 'SM'
+									  AND isnull(hed.Pay_Freq, emp.Pay_Frequency) = 'SM'
 									  AND hed.rate_units = 'D'
 									  AND pt.Description not like '%meal%'
 									  AND pt.Description not like '%travel%'
@@ -4330,7 +4494,7 @@ AS
                                  WHEN tcg.work_start_date = work_end_date
 									  AND pt.Is_Regular_Pay = 1
                                       AND tcg.g_hours = 1 
-									  AND emp.Pay_Frequency = 'Q'
+									  AND isnull(hed.Pay_Freq, emp.Pay_Frequency) = 'Q'
 									  AND hed.rate_units = 'D'
 									  AND pt.Description not like '%meal%'
 									  AND pt.Description not like '%travel%'
@@ -4338,7 +4502,7 @@ AS
                                  WHEN tcg.work_start_date = work_end_date
 									  AND pt.Is_Regular_Pay = 1
                                       AND tcg.g_hours = 1 
-									  AND emp.Pay_Frequency = 'SA'
+									  AND isnull(hed.Pay_Freq, emp.Pay_Frequency) = 'SA'
 									  AND hed.rate_units = 'D'
 									  AND pt.Description not like '%meal%'
 									  AND pt.Description not like '%travel%'
@@ -4346,7 +4510,7 @@ AS
                                  WHEN tcg.work_start_date = work_end_date
 									  AND pt.Is_Regular_Pay = 1
                                       AND tcg.g_hours = 1 
-									  AND emp.Pay_Frequency = 'A'
+									  AND isnull(hed.Pay_Freq, emp.Pay_Frequency) = 'A'
 									  AND hed.rate_units = 'D'
 									  AND pt.Description not like '%meal%'
 									  AND pt.Description not like '%travel%'
@@ -4354,18 +4518,15 @@ AS
 */
                                  WHEN tcg.work_start_date != work_end_date
                                       AND tcg.g_hours < 0 THEN
-                                   (DATEDIFF(d, work_start_date, work_end_date)
-                                    + 1) * -1
+                                   tcg.sick_time_hours --(DATEDIFF(d, work_start_date, work_end_date) + 1) * -1
                                  WHEN tcg.work_start_date != work_end_date
                                       AND tcg.g_hours != 1 THEN
-                                   (DATEDIFF(d, work_start_date, work_end_date)
-                                    + 1)
+                                   tcg.sick_time_hours --(DATEDIFF(d, work_start_date, work_end_date) + 1)
                                  WHEN tcg.work_start_date != work_end_date
                                       AND tcg.g_hours > 14 THEN
-                                   (DATEDIFF(d, work_start_date, work_end_date)
-                                    + 1)
+                                   tcg.sick_time_hours --(DATEDIFF(d, work_start_date, work_end_date) + 1)
                                  ELSE
-                                   tcg.g_hours
+                                   tcg.sick_time_hours --g_hours
                                END AS d,
                                tcg.work_start_date,
                                tcg.work_end_date,
@@ -4414,7 +4575,7 @@ AS
                      AND igrp.eor_id = @P_EOR_ID
                      AND paysht.check_number IS NOT NULL
                      AND eadd.country = 'us'
-                     AND MONTH(work_start_date) = MONTH(work_end_date)
+                     --AND MONTH(work_start_date) = MONTH(work_end_date)
    	 			     AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
 					 ) zz
 				) yy
@@ -4429,6 +4590,7 @@ AS
 
 	CREATE INDEX idx_tmpytdhours ON #tmpytdhours (eor_employee_id, pay_sheet_id);
 
+	/* -- this is for when work start and end date not in the same month, when there is a work date range looks like the sick time hours can be used for the work hours in above
     --STANDARD HOURS2
     INSERT INTO #tmpytdhours
     SELECT eor_employee_id,
@@ -4623,6 +4785,14 @@ AS
 	  pay_type,
 	  work_state,
 	  occ_description;
+	*/
+
+	--update non-hourly payments to 0 hours
+	update a
+	set a.hoursworked = 0
+	from #tmpytdhours a
+	join CapsPay.Pr_Pay_Type b on b.Pay_Type = a.Pay_Type
+	where b.is_worked_hours = 0 --and b.wor
 
     --STANDARD HOURS SUMMED
     SELECT eor_employee_id,
@@ -4648,7 +4818,7 @@ AS
 	-- paysheet project pay frequency
     SELECT     DISTINCT
                tcg.pay_sheet_id,
-               proj.pay_frequency
+               isnull(tch.Pay_Freq, proj.pay_frequency) as pay_frequency	--proj.pay_frequency
     INTO       #ps_proj_payfreq
     FROM       #gross tcg
     INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.pay_sheet_id = tcg.pay_sheet_id
@@ -4660,7 +4830,13 @@ AS
 	LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON tch.Timecard_Header_Id = tcha.Timecard_Header_Id
 											AND tcha.is_deleted = 0
 	WHERE (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
-	--and tcg.Eor_Employee_Id = 1830953
+	--and tcg.Eor_Employee_Id = 1860092
+
+	--update frequency to NULL if empty string
+	update #ps_proj_payfreq set pay_frequency = NULL where pay_frequency = ''
+
+	--testing
+	--select '#ps_proj_payfreq', * from #ps_proj_payfreq where Pay_Sheet_Id in (12587832, 12601275)
 
 	CREATE INDEX idx_ps_proj_payfreq ON #ps_proj_payfreq (pay_sheet_id);
 
@@ -4669,8 +4845,7 @@ AS
     SELECT     DISTINCT
                #gross.eor_employee_id,
                emas.ssn,
-               --#gross.verdiv,
-			   
+               --#gross.verdiv, 
                CASE
                  WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'A' THEN
                    '01'
@@ -4682,27 +4857,38 @@ AS
                    '04'
                  WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'Q' THEN
                    '09'
-                 --WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'SA' THEN
-                 --  '02'
+                 WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'SA' THEN
+                   '02'
                  WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'SM' THEN
                    '05'
-                 WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'W' THEN
-                   '07'
+                 --WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'W' THEN
+                 --  '07'
                  ELSE
-                   '02'
-               END AS payfreq, 
-			   
+                   '07'		--default to weekly
+               END AS payfreq, 	   
                isnull(zzsui.account_number, '') AS suinum,
                #gross.work_state,
                --#gross_breakout.workloc AS wrkloccd,
 			   #gross.occ_description,
-               CONVERT(VARCHAR, #wedate.wkend, 112) AS enddate,
+			   CONVERT(VARCHAR, min(CASE 
+				 WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'D' THEN DATEADD(dd, -1, #wedate.wkend)		-- 'Daily'
+				 WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'BW' THEN DATEADD(dd, -13, #wedate.wkend)	-- 'Bi-weekly'
+				 WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'SM' THEN CASE WHEN DATEPART(dd, #wedate.wkend) = 15 THEN DATEADD(DAY, 1, EOMONTH(#wedate.wkend, -1)) WHEN #wedate.wkend = EOMONTH(#wedate.wkend) THEN DATEADD(DAY, 16, EOMONTH(#wedate.wkend, -1)) END  -- 'Semi-monthly'
+				 WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'M' THEN CASE WHEN EOMONTH(#wedate.wkend) = #wedate.wkend THEN DATEADD(DAY, 1, EOMONTH(#wedate.wkend, -1)) ELSE DATEADD(dd, 1, DATEADD(mm, -1, #wedate.wkend)) END  -- 'Monthly'
+				 WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'Q' THEN DATEADD(dd, -119, #wedate.wkend)	-- 'Quarterly'
+				 WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'SA' THEN DATEADD(dd, -182, #wedate.wkend)	-- 'Semi-annually'
+				 WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'A' THEN DATEADD(dd, -365, #wedate.wkend)	-- 'Annual'
+				 --WHEN isnull(B.payfreq, '') = '07' THEN DATEADD(dd, -6, #wedate.wkend)						--'Weekly'
+				 ELSE DATEADD(dd, -6, #wedate.wkend)      -- default to weekly
+		       END), 112) as startdate,
+               CONVERT(VARCHAR, MAX(#wedate.wkend), 112) as enddate,	
+			   --CONVERT(VARCHAR, '') as enddate,		--populate later with the max end date in case of multiple end dates in the same period
                CONVERT(VARCHAR, #gross.pay_date, 112) AS paydate,
 			   #gross.pay_type,
                SUM(#gross.gross) AS gross_A,
                --SUM(#net.net) AS netpay_A,
                SUM(ISNULL(#hours.hoursworked, 0)) AS hours_A
-			/*
+			/* don't need these
                CASE
                  WHEN #gross_breakout.regpay <> 0 THEN
                    'R'
@@ -4908,20 +5094,20 @@ AS
             '04'
         WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'Q' THEN
             '09'
-        --WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'SA' THEN
-            --  '02'
+        WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'SA' THEN
+              '02'
         WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'SM' THEN
             '05'
-        WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'W' THEN
-            '07'
+        --WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'W' THEN
+        --    '07'
         ELSE
-            '02'
+            '07'	--default to weekly
       END,
       isnull(zzsui.account_number, ''),
       #gross.work_state,
 	  #gross.occ_description,
       --#gross_breakout.workloc,
-      CONVERT(VARCHAR, #wedate.wkend, 112),
+      --CONVERT(VARCHAR, #wedate.wkend, 112),  
       CONVERT(VARCHAR, #gross.pay_date, 112),
 	  #gross.pay_type
 	  /*
@@ -4994,15 +5180,19 @@ AS
 	  */
     ORDER      BY
       #gross.eor_employee_id,
-      paydate,
-      enddate;
+      paydate;
+      --enddate;
 
 	CREATE INDEX idx_final_breakout ON #final_breakout (eor_employee_id);
 
-	--update #final_breakout set hours_a = -5999 where Eor_Employee_Id = 1788130 and hours_A = -47944.00;
+	--testing
+	--select '#hours', * from #hours where Eor_Employee_Id = 1860092 order by Pay_Type 
+	--select '#gross', * from #gross where Eor_Employee_Id = 1860092 order by Pay_Type
+	--select '#final_breakout', * from #final_breakout where Eor_Employee_Id = 1860092 order by Pay_Type
+
 
 	--gather report data
-	SELECT
+	SELECT DISTINCT
 			CONVERT(VARCHAR, A.ssn) as ssn, 
 			CONVERT(VARCHAR, A.Eor_Employee_Id) as employee_id, 
 			CONVERT(VARCHAR, ISNULL(B.Birth_Date, ''), 112) as birth_date,
@@ -5018,18 +5208,23 @@ AS
 			CONVERT(VARCHAR, ISNULL(ISNULL(H.althiredate, B.hire_date), ''), 112) as rehire_date,
 			CONVERT(VARCHAR, ISNULL(B.workenddate, ''), 112) as lastworkdate,
 			REPLACE(REPLACE(REPLACE(REPLACE(ISNULL(A.suinum, ''),'&',''),'''',''),'|',''),'-','') as suinum,
-			REPLACE(REPLACE(REPLACE(REPLACE(ISNULL(B.occ_description, ''),'&',''),'''',''),'|',''),'"','') as occ_description,
+			REPLACE(REPLACE(REPLACE(REPLACE(ISNULL(A.occ_description, ''),'&',''),'''',''),'|',''),'"','') as occ_description,
 			ISNULL(A.work_state, '') as work_state,
-			CONVERT(VARCHAR, (CASE WHEN isnull(B.payfreq, '') = '08' THEN DATEADD(dd, -1, A.enddate)  -- 'Daily'
-				 WHEN isnull(B.payfreq, '') = '07' THEN DATEADD(dd, -6, A.enddate)     -- 'Weekly'
-				 WHEN isnull(B.payfreq, '') = '06' THEN DATEADD(dd, -13, A.enddate)    -- 'Bi-weekly'
+			--popukate these with the min start date and max end date in case of multiple start/end dates
+			CONVERT(VARCHAR, (CASE 
+				 WHEN isnull(B.payfreq, '') = '08' THEN DATEADD(dd, -1, A.enddate)		-- 'Daily'
+				 WHEN isnull(B.payfreq, '') = '06' THEN DATEADD(dd, -13, A.enddate)		-- 'Bi-weekly'
 				 WHEN isnull(B.payfreq, '') = '05' THEN CASE WHEN DATEPART(dd, A.enddate) = 15 THEN DATEADD(DAY, 1, EOMONTH(A.enddate, -1)) WHEN A.enddate = EOMONTH(A.enddate) THEN DATEADD(DAY, 16, EOMONTH(A.enddate, -1)) END  -- 'Semi-monthly'
 				 WHEN isnull(B.payfreq, '') = '04' THEN CASE WHEN EOMONTH(A.enddate) = A.enddate THEN DATEADD(DAY, 1, EOMONTH(A.enddate, -1)) ELSE DATEADD(dd, 1, DATEADD(mm, -1, A.enddate)) END  -- 'Monthly'
 				 WHEN isnull(B.payfreq, '') = '09' THEN DATEADD(dd, -119, A.enddate)	-- 'Quarterly'
 				 WHEN isnull(B.payfreq, '') = '02' THEN DATEADD(dd, -182, A.enddate)	-- 'Semi-annually'
 				 WHEN isnull(B.payfreq, '') = '01' THEN DATEADD(dd, -365, A.enddate)	-- 'Annual'
+				 --WHEN isnull(B.payfreq, '') = '07' THEN DATEADD(dd, -6, A.enddate)	--'Weekly'
+				 ELSE DATEADD(dd, -6, A.enddate)      -- default to weekly
 		       END), 112) as periodstartdate,
 			ISNULL(A.enddate, '') as periodenddate,
+			--CONVERT(VARCHAR, '') as periodstartdate,
+			--CONVERT(VARCHAR, '') as periodenddate,
 			CONVERT(VARCHAR, ISNULL(A.paydate, ''), 112) as paydate,
 			CASE 
                  WHEN isnull(B.payfreq, '') = '01' THEN
@@ -5042,7 +5237,7 @@ AS
                    'Monthly'
                  WHEN isnull(B.payfreq, '') = '09' THEN
                    'Quarterly'
-                 --WHEN isnull(B.payfreq, '') = '02' THEN
+                 --WHEN isnull(B.payfreq, '') = '02' THEN	--no Semi-annual option in Experian
                  --  'Semi-annual'
                  WHEN isnull(B.payfreq, '') = '05' THEN
                    'Semi-monthly'
@@ -5079,6 +5274,13 @@ AS
 	--JOIN #hours E on E.Eor_Employee_Id = A.Eor_Employee_Id and E.pay_type = G.pay_type --and E.Pay_Date = A.paydate and E.work_state = A.work_state
 	JOIN #ytdhours O on O.Eor_Employee_Id = A.Eor_Employee_Id and O.pay_type = A.pay_type and O.work_state = A.work_state and O.occ_description = A.occ_description
 	--WHERE A.Eor_Employee_Id = 1830953
+	ORDER BY pay_type
+
+	-- update the period start/end date with the min and max of start/end dates if there are multiple to avoid YTD duplication
+	update A set A.periodstartdate = B.startdate, A.periodenddate = B.enddate
+	from #final_agg A
+	JOIN (select distinct eor_employee_id, paydate, min(startdate) as startdate, max(enddate) as enddate from #final_breakout group by eor_employee_id, paydate) B 
+		on B.eor_employee_id = A.employee_id and B.paydate = A.paydate
 
 
     -----TEXT OUTPUT--------
@@ -5087,10 +5289,10 @@ AS
 	SELECT @header_out = 'SSN|EmployeeID|DateOfBirth|FirstName|MiddleName|LastName|GenerationCode|Street|City|State|PostalCode|CountryCode|OriginalHireDate|RehireDate|TerminationDate|LastDayWorked|TerminationReasonCode|SeparationComments|SUI|JobTitle|JobTenure|EmployerLocationID|FEIN|WorkSiteLocationID|WorkState|PayPeriodStartDate|PayPeriodEndDate|PayCheckDate|PayFrequency|Hours|HoursYTD|Wages|WagesYTD|WageRate|WageRateType|Currency|PayCode|EmploymentType|WageType|SalarySchedule|EmploymentStatus|EmploymentStatusDescription|LeaveStartDate|LeaveEndDate|ApplicantID|Email|Union|SupervisorName|SupervisorSSN|SupervisorEmployeeID|SupervisorEmail|SupervisorPhone'
 
 	INSERT INTO #final_out_emppayroll
-                (record_type,
-                 sort_order,
+                (recordType,
+                 sortOrder,
 				 ssn,
-				 employee_id,
+				 employeeId,
                  data)
     SELECT '000header',
            '00000000000',
@@ -5099,10 +5301,10 @@ AS
            @header_out;
 
 	INSERT INTO #final_out_emppayroll
-                (record_type,
-                 sort_order,
+                (recordType,
+                 sortOrder,
 				 ssn,
-				 employee_id,
+				 employeeId,
                  data)
 	SELECT 'EEPAYROLL',
         '00000000001',
@@ -5147,16 +5349,17 @@ AS
 			'USD', @separator,
 			A.pay_type, @separator,
 			'', @separator,			--EmploymentType: no info skipped
-			CASE WHEN payty.is_regular_pay = 1
-                                  AND payty.is_overtime_pay = 0
+			CASE WHEN payty.Description LIKE '%salary%' THEN 'Salary'
+				WHEN (payty.is_regular_pay = 1 OR payty.is_overtime_pay = 1)
 								  AND payty.Is_Misc = 0
 								  AND payty.Is_Expense = 0
 								  AND payty.Is_Other_Pay = 0
+								  AND payty.description NOT LIKE '%salary%'
                                   AND payty.description NOT LIKE '%bonus%'
                                   AND payty.description NOT LIKE '%commission%' 
 								  AND payty.description NOT LIKE '%diem%'
-								  AND payty.description NOT LIKE '%mileage%' THEN 'Salary'
-				 WHEN payty.is_overtime_pay = 1 THEN 'Hourly'
+								  AND payty.description NOT LIKE '%mileage%' THEN 'Hourly'
+				 WHEN ratetype = 'Hourly' THEN 'Hourly'
                  WHEN payty.description like '%diem%' THEN 'Per Diem'
                  WHEN payty.description LIKE '%commission%' THEN 'Commission'
 				 WHEN payty.description LIKE '%mileage%' THEN 'Mileage'
@@ -5183,12 +5386,13 @@ AS
 	JOIN CapsPay.Aa_Eor D on D.Eor_Id = @P_Eor_Id
 	JOIN Capspay.Pr_Pay_Type payty on payty.pay_type = A.pay_type
 
-	INSERT INTO #final_out_emppayroll (record_type, sort_order, data) SELECT '000footer', '99999999999', ''  --add carriage return
+	INSERT INTO #final_out_emppayroll (recordType, sortOrder, data) SELECT '000footer', '99999999999', ''  --add carriage return
 
+	--testing
 	--select '#final_out_emppayroll', * from #final_out_emppayroll order by sort_order
 
 	----Location data: CastandCrew_CAPS_00037128_YYYYMMDD_HHMMSS_LOCATION_EESV1.txt
-	INSERT INTO #final_out_location (record_type, sort_order, data)
+	INSERT INTO #final_out_location (recordType, sortOrder, data)
 	SELECT '000header',
            '00000000000',
 		   'EmployerLocationID|FEIN|SEIN|EntityName|InternalLocationName|ExternalLocationName|LocationType|DateOpened|DateClosed|Street|City|State|PostalCode|CountryCode|PhoneNumber|FaxNumber|EmailAddress|ContactName|ContactStreet|ContactCity|ContactState|ContactPostalCode|ContactPhoneNumber|ContactFaxNumber|ContactEmailAddress'  
@@ -5226,12 +5430,13 @@ AS
 	WHERE --Eor_Id in (1,3) 
 	Eor_Id = @P_Eor_Id
 
-	INSERT INTO #final_out_location (record_type, sort_order, data) SELECT '000footer', '99999999999', ''  --add carriage return
-																					
+	INSERT INTO #final_out_location (recordType, sortOrder, data) SELECT '000footer', '99999999999', ''  --add carriage return
+				
+	--testing
 	--select '#final_out_location', * from #final_out_location order by sort_order
 
 	----PayCode data: : CastandCrew_CAPS_00037128_YYYYMMDD_HHMMSS_PAYCODE_EESV1.txt
-	INSERT INTO #final_out_paycode (record_type, sort_order, data)
+	INSERT INTO #final_out_paycode (recordType, sortOrder, data)
 	SELECT '000header',
            '00000000000',
 		'PayCode|Description|Category'  
@@ -5248,52 +5453,54 @@ AS
 	AND (Status = 'A'
 			OR Pay_Type in (select distinct Pay_Type from #final_agg))  -- include those that were used in the payroll but maybe inactivated
 
-	INSERT INTO #final_out_paycode (record_type, sort_order, data) SELECT '000footer', '99999999999', ''  --add carriage return
+	INSERT INTO #final_out_paycode (recordType, sortOrder, data) SELECT '000footer', '99999999999', ''  --add carriage return
 
+	--testing
 	--select '#final_out_paycode', * from #final_out_paycode order by sort_order
+
 
 	/*
 	--TESTING
 	--select '#tmp_sui_acct', * from #tmp_sui_acct order by eor_id, state
-	select '#emppayinfo', * from #emppayinfo where Eor_Employee_Id = 1830953 order by Eor_Employee_Id
+	select '#emppayinfo', * from #emppayinfo where Eor_Employee_Id = 1860092 order by Eor_Employee_Id
+	select '#wedate', * from #wedate where Eor_Employee_Id = 1860092 order by Eor_Employee_Id
 	select distinct '#ps_proj_payfreq', A.* from #ps_proj_payfreq A
-		join #gross B on B.pay_sheet_id = A.Pay_Sheet_Id where B.Eor_Employee_Id = 1830953 order by A.pay_sheet_id
-	select '#pe_pay_rate', * from #pe_pay_rate where Eor_Employee_Id = 1864204 order by Eor_Employee_Id--, pay_sheet_id
-	select '#ps_pay_rate', * from #ps_pay_rate where Eor_Employee_Id = 1864204 order by Eor_Employee_Id, pay_sheet_id
+		join #gross B on B.pay_sheet_id = A.Pay_Sheet_Id where B.Eor_Employee_Id = 1860092 order by A.pay_sheet_id
+	select '#pe_pay_rate', * from #pe_pay_rate where Eor_Employee_Id = 1860092 order by Eor_Employee_Id--, pay_sheet_id
+	select '#ps_pay_rate', * from #ps_pay_rate where Eor_Employee_Id = 1860092 order by Eor_Employee_Id, pay_sheet_id
 	--select '#rate1', * from #rate1 where Eor_Employee_Id = 1830953 order by Eor_Employee_Id
 	--select '#rate2', * from #rate2 where Eor_Employee_Id = 1830953 order by Eor_Employee_Id
 	--select '#rate3', * from #rate3 where Eor_Employee_Id = 1830953 order by Eor_Employee_Id
 	--select '#calcrate', * from #calcrate where Eor_Employee_Id = 1830953 order by Eor_Employee_Id
-	select '#backup_hiredate', * from #backup_hiredate where Eor_Employee_Id = 1830953 order by Eor_Employee_Id
-	select '#gross', * from #gross where Eor_Employee_Id = 1830953 order by Eor_Employee_Id, pay_sheet_id
-	select '#gross_breakout', * from #gross_breakout where Eor_Employee_Id = 1830953 order by Eor_Employee_Id
-	select '#ytdgross', * from #ytdgross where Eor_Employee_Id = 1830953 order by Eor_Employee_Id
-	select '#ytdgross_breakout', * from #ytdgross_breakout where Eor_Employee_Id = 1830953 order by Eor_Employee_Id
-	select '#tmphours', * from #tmphours where Eor_Employee_Id = 1830953 order by Eor_Employee_Id
-	select '#hours', * from #hours where Eor_Employee_Id = 1830953 order by Eor_Employee_Id, pay_sheet_id
-	select '#tmpytdhours', * from #tmpytdhours where Eor_Employee_Id = 1830953 order by Eor_Employee_Id
-	select '#ytdhours', * from #ytdhours where Eor_Employee_Id = 1830953 order by Eor_Employee_Id
-	select '#wedate', * from #wedate where Eor_Employee_Id = 1830953 order by Eor_Employee_Id
+	select '#backup_hiredate', * from #backup_hiredate where Eor_Employee_Id = 1860092 order by Eor_Employee_Id
+	select '#gross', * from #gross where Eor_Employee_Id = 1860092 order by Eor_Employee_Id, pay_sheet_id
+	select '#gross_breakout', * from #gross_breakout where Eor_Employee_Id = 1860092 order by Eor_Employee_Id
+	select '#tmphours', * from #tmphours where Eor_Employee_Id = 1860092 order by Eor_Employee_Id
+	select '#hours', * from #hours where Eor_Employee_Id = 1860092 order by Eor_Employee_Id, pay_sheet_id
+	select '#ytdgross', * from #ytdgross where Eor_Employee_Id = 1860092 order by Eor_Employee_Id
+	select '#ytdgross_breakout', * from #ytdgross_breakout where Eor_Employee_Id = 1860092 order by Eor_Employee_Id
+	select '#tmpytdhours', * from #tmpytdhours where Eor_Employee_Id = 1860092 order by Eor_Employee_Id
+	select '#ytdhours', * from #ytdhours where Eor_Employee_Id = 1860092 order by Eor_Employee_Id
     --select '#net', * from #net where Eor_Employee_Id = 1830953 order by Eor_Employee_Id
 	--select '#deductions', * from #deductions where Eor_Employee_Id = 1830953 order by Eor_Employee_Id
 		
-	select '#final_empinfo', * from #final_empinfo where Eor_Employee_Id = 1445856 order by Eor_Employee_Id
-	select '#final_breakout', * from #final_breakout where Eor_Employee_Id = 1830953 order by Eor_Employee_Id
-	select '#final_ytd_breakout', * from #final_ytd_breakout where Eor_Employee_Id = 1830953 order by Eor_Employee_Id
-	select '#final_agg', * from #final_agg where employee_id = 1864204 order by employee_id     --ssn = '154845530'
-	select '#final_out_emppayroll', * from #final_out_emppayroll where Employee_Id = 1830953	--ssn = '154845530'
+	select '#final_empinfo', * from #final_empinfo where Eor_Employee_Id = 1860092 order by Eor_Employee_Id
+	select '#final_breakout', * from #final_breakout where Eor_Employee_Id = 1860092 order by Eor_Employee_Id
+	select '#final_ytd_breakout', * from #final_ytd_breakout where Eor_Employee_Id = 1860092 order by Eor_Employee_Id
+	select '#final_agg', * from #final_agg where employee_id = 1860092 order by employee_id     --ssn = '154845530'
+	select '#final_out_emppayroll', * from #final_out_emppayroll where EmployeeId = 1860092	--ssn = '154845530'
 	*/
 
 	--Final output
 	--select @payroll_file_name, @location_file_name, @paycode_file_name
 	if @P_File_Type = 1
-		select '#final_out_emppayroll', * from #final_out_emppayroll order by sort_order, data
+		select [data] from #final_out_emppayroll order by sortOrder, data
 	else if @P_File_Type = 2
-		select '#final_out_location', * from #final_out_location order by sort_order, data
+		select [data] from #final_out_location order by sortOrder, data
 	else if @P_File_Type = 3
-		select '#final_out_paycode', * from #final_out_paycode order by sort_order, data
+		select [data] from #final_out_paycode order by sortOrder, data
 
-	 
+
 	IF OBJECT_ID('tempdb..#pe_pay_rate') IS NOT NULL
     DROP TABLE #pe_pay_rate;
 
