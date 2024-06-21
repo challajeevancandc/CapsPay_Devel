@@ -1067,7 +1067,7 @@ BEGIN
     FROM #timecardheader tc
     WHERE tc.isPayPremiumOt = 1
           AND tc.rateUnit != 'W'
-           AND ISNULL(@contract_type_id, 0) = 2
+          AND ISNULL(@contract_type_id, 0) = 2
           AND
           (
               tc.guaranteeHours != 10
@@ -1292,13 +1292,15 @@ BEGIN
                                         ' | ',
                                         'Half day permitted on travel, Idle and Cancelled days only'
                                     )
-        FROM #timecardday tc     
+        FROM #timecardday tc
         WHERE isHalfDay = 1
-		AND NOT EXISTS
-		(SELECT 1
-		FROM #checkworkStatus ws
-		WHERE ws.WorkStatus=tc.workStatus
-              AND ws.Statuscode IN ( 'IDLE', 'TRVD', 'CANC' ));
+              AND NOT EXISTS
+        (
+            SELECT 1
+            FROM #checkworkStatus ws
+            WHERE ws.WorkStatus = tc.workStatus
+                  AND ws.Statuscode IN ( 'IDLE', 'TRVD', 'CANC' )
+        );
 
         UPDATE tc
         SET isValidationFailed = 1,
@@ -1374,9 +1376,9 @@ BEGIN
             timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Invalid workstatus')
         FROM #timecardday tc
         WHERE NOT EXISTS
-		(SELECT 1
-		FROM  #checkworkStatus ws
-		WHERE ws.WorkStatus=tc.workStatus);
+        (
+            SELECT 1 FROM #checkworkStatus ws WHERE ws.WorkStatus = tc.workStatus
+        );
 
         UPDATE tc
         SET isValidationFailed = 1,
@@ -2147,8 +2149,7 @@ BEGIN
             FROM #timecardheader AS th
                 INNER JOIN CapsPay.Cl_Project_Location AS proj_loc
                     ON th.projectId = proj_loc.Project_Id
-            WHERE th.projectLocationID = proj_loc.Project_Location_Id
-                  AND proj_loc.Is_Deleted = 0
+            WHERE proj_loc.Is_Deleted = 0
                   AND te.expenseProjectLocationId = proj_loc.Project_Location_Id
         );
     END;
@@ -2231,7 +2232,8 @@ BEGIN
             FROM #timecardday
         ) AS a
         WHERE a.isValidationFailed = 1
-        ORDER BY a.sourceTable,a.gridDate;
+        ORDER BY a.sourceTable,
+                 a.gridDate;
     END;
     ELSE
         SELECT DISTINCT
