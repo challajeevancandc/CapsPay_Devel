@@ -3242,7 +3242,11 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 					if (ruleDurationDaily.equalsIgnoreCase("REST DIFF")) {
 						// Only difference
-						invadedGross = invadedGross.subtract(tcd.getNpAmount().subtract(tcd.getMpAmount()).subtract(tcd.getLongDayAmount()));
+						//	invadedGross = invadedGross.subtract(tcd.getNpAmount().subtract(tcd.getMpAmount()).subtract(tcd.getLongDayAmount()));
+						BigDecimal tempGrss = tcd.getTotalGross().subtract(tcd.getNpAmount());
+						tempGrss = tempGrss.subtract(tcd.getMpAmount());
+						tempGrss = tempGrss.subtract(tcd.getLongDayAmount());
+						invadedGross = invadedGross.subtract(tempGrss);
 
 						if (invadedGross.compareTo(BigDecimal.ZERO) < 0) {
 							invadedGross = BigDecimal.ZERO;
@@ -3306,8 +3310,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 								// Used in DGA contracts
 								invadedHours = nextDay.getElapsedHours();
 							}
-							invadedGross = BigDecimal.ZERO;
-							invadedGross = calcRvGross(tch, crewTimeCardHtgDetails, nextDay, otRule, rvRule, prevDayMultiplier, prevDayRate, j, invadedHours);
+							BigDecimal tempInvadedGross = BigDecimal.ZERO;
+							tempInvadedGross = calcRvGross(tch, crewTimeCardHtgDetails, nextDay, otRule, rvRule, prevDayMultiplier, prevDayRate, j, invadedHours);
 
 							if (ruleDurationDaily.equalsIgnoreCase("REST DIFF")) {
 								// Only difference
@@ -3315,16 +3319,16 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 								temp = temp.subtract(nextDay.getMpAmount());
 								temp = temp.subtract(nextDay.getLongDayAmount());
 
-								invadedGross = invadedGross.subtract(temp);
+								tempInvadedGross = tempInvadedGross.subtract(temp);
 							}
 
-							if (invadedGross.compareTo(BigDecimal.ZERO) > 0) {
+							if (tempInvadedGross.compareTo(BigDecimal.ZERO) > 0) {
 								nextDay.setForceAlreadyProcessed(1);
 
 								invadedHours = invadedHours.setScale(4, RoundingMode.HALF_UP);
-								invadedGross = invadedGross.setScale(2, RoundingMode.HALF_UP);
+								tempInvadedGross = tempInvadedGross.setScale(2, RoundingMode.HALF_UP);
 
-								nextDay.setRvCalculatedGross(invadedGross);
+								nextDay.setRvCalculatedGross(tempInvadedGross);
 								nextDay.setRvCalculatedHours(invadedHours);
 								tch.getTimecardDayList().get(j).setRvCalculatedGross(nextDay.getRvCalculatedGross());
 								tch.getTimecardDayList().get(j).setRvCalculatedHours(nextDay.getRvCalculatedHours());
@@ -3366,6 +3370,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 						if (invadedGross.compareTo(BigDecimal.ZERO) < 0) {
 							invadedGross = BigDecimal.ZERO;
+						}else{
+							tcd.setRvCalculatedGross(invadedGross);
+							tcd.setRvCalculatedHours(invadedHours);
 						}
 					}
 					}else {
