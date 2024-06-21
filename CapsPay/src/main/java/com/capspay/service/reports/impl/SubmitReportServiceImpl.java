@@ -24,18 +24,7 @@ import java.sql.ResultSet;
 import java.sql.Time;
 import java.sql.Types;
 import java.text.SimpleDateFormat;
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Date;
-import java.util.Deque;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.LinkedHashMap;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -64,6 +53,8 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.joda.time.DateTime;
+import org.joda.time.LocalDate;
+import org.joda.time.LocalDateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeansException;
@@ -921,18 +912,12 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				Date reportStart = reportEvents.peekFirst().getStartTime().toDate();
 				Date reportEnd = reportEvents.peekFirst().getEndTime().toDate();
 				//calculate elapsed time
-				long elapsed = reportEnd.getTime() - reportStart.getTime();
-				// Convert milliseconds to seconds
-				long elapsedSeconds = TimeUnit.MILLISECONDS.toSeconds(elapsed);
-				// Convert seconds to hours
-				long hours=TimeUnit.SECONDS.toHours(elapsedSeconds);
-				long minutes=TimeUnit.SECONDS.toMinutes(elapsedSeconds) - (TimeUnit.SECONDS.toHours(elapsedSeconds)* 60);
-				long seconds=elapsedSeconds - (TimeUnit.SECONDS.toMinutes(elapsedSeconds) *60);
+				long elapsedMillSeconds = reportEnd.getTime() - reportStart.getTime();
+				commonDao.saveAPILog(methodName, params ,"Calculted Elapsed Millseconds" +elapsedMillSeconds,  null);
+				Time elapsedTotalTime = new Time(elapsedMillSeconds- TimeZone.getDefault().getRawOffset());
+				commonDao.saveAPILog(methodName, params ,"Calculted Elapsed Time"+elapsedTotalTime,  null);
+				auditRow.setBuildElapTime(elapsedTotalTime);
 
-				String elapsedTime = hours + ":" + minutes + ":" + seconds + ":"+ elapsed;
-				SimpleDateFormat sdf = new SimpleDateFormat("HH:mm:ss:SSS");
-				Date elapsedDate = sdf.parse(elapsedTime);
-				auditRow.setBuildElapTime(elapsedDate);
 
 
 				if (useOutPath && auditRow.getReportAuditId() != null) {
