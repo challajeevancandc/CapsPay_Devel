@@ -12,9 +12,13 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards_new
 AS
 BEGIN
 
---DECLARE @P_Payroll_Input_Id BIGINT = 19474,
-     --   @P_Batch_Id BIGINT = 1599834,
-      --  @P_User_Id INT;
+--EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 442389, -- bigint
+--                                               @P_Batch_Id = 1674066,         -- bigint
+--                                               @P_User_Id = 0           -- int
+
+--DECLARE @P_Payroll_Input_Id BIGINT = 442389,
+--        @P_Batch_Id BIGINT = 1674066,
+--        @P_User_Id INT;
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 	BEGIN TRY
@@ -560,7 +564,8 @@ BEGIN
 			expenseQuantity DECIMAL(32, 6) NULL,
 			isdeleted BIT  NULL
                 DEFAULT ((0)),
-				expenseProjectLocationId INT
+				expenseProjectLocationId INT,
+				expenselocationId INT
         );
 
         INSERT INTO #timecard_expenses_details
@@ -576,7 +581,8 @@ BEGIN
 			eorEmployeeId,
 			expenseQuantity,
 			isdeleted,
-			expenseProjectLocationId
+			expenseProjectLocationId,
+			expenselocationId
         )
         SELECT timecardExpenseId,
 			   timecardHeaderId,
@@ -589,7 +595,8 @@ BEGIN
 			   eorEmployeeId,
 			   expenseQuantity,
 			   isdeleted,
-			   expenseProjectLocationId
+			   expenseProjectLocationId,
+			   NULL AS expenselocationId
         FROM
             OPENJSON(@json, '$.tcPayrollInput')
             WITH
@@ -3546,6 +3553,19 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                    AND tc.gridDate = tcd.G_Date
                    AND tcd.Is_Deleted = 0
 				   where tc.timecardDayId is null;
+
+					UPDATE tc
+					SET tc.expenselocationId = loc.Location_Id 
+					FROM #timecard_expenses_details tc
+				 JOIN #timecard_details tch
+				 ON tch.eorEmployeeId = tc.eorEmployeeId
+            JOIN CapsPay.Cl_Project_Location projloc
+                ON tch.projectId = projloc.Project_Id
+				AND tc.expenseProjectLocationId = projloc.Project_Location_Id
+                   AND projloc.Is_Deleted = 0
+            JOIN CapsPay.Su_Location loc
+                ON loc.Location_Id = projloc.Location_Id
+                   AND loc.Is_Deleted = 0
 				 
 
   --     			UPDATE tc
@@ -3613,7 +3633,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                tce.expenseName,
                tce.expenseRate,
                ISNULL(tce.expenseProjectLocationId,mtc.projectLocationID) AS projectLocationID,
-               mtc.locationId,
+              ISNULL(tce.expenselocationId, mtc.locationId) AS locationId,
 			   tce.eorEmployeeId,
 			   mtc.timecardHeaderId,
 			   tce.expenseTrackingId,
@@ -3741,14 +3761,14 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 					   e.expenseQuantity,
 					   e.isdeleted,
 					   tc.timecardHeaderId,
-					   occupationId,
+					   tc.occupationId,
 					   tc.isexpense,
 					   e.expenseTrackingId
                 FROM #earnings e
                     JOIN CapsPay.As_Expense_Definition expdef
                         ON e.expenseId = expdef.Expense_Definition_Id
 						JOIN #timecard_details tc
-						ON tc.projectLocationID = e.projectLocationID AND tc.locationId = e.locationId AND	tc.eorEmployeeId = e.eorEmployeeId
+					  on tc.eorEmployeeId = e.eorEmployeeId
                 WHERE expdef.Is_Active = 1
                       AND e.timecardExpenseId IS NULL
                       AND ISNULL(e.expenseRate, 0) != 0
