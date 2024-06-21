@@ -778,7 +778,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			}
 			//logger.info(outputFile.getName()+" created on path "+outputFile.getAbsolutePath());
 			/*below code to generate check file into mount path for troubleshooting checks print issues(code not meant for prod)*/
-			if(!"capspay-uat".equalsIgnoreCase(CommonUtil.appName())) {
+			if(!"capspay-prod".equalsIgnoreCase(CommonUtil.appName())) {
 				String fileServerMountPath = environment.getProperty("MOUNT_PATH") + "printedChecks/";
 				File outputMountFile = new File(fileServerMountPath, outputFilename + ".pdf");
 				//Insert PDF To ochk Pat/
