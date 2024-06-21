@@ -3,12 +3,14 @@ SET ANSI_NULLS ON;
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_timecard_review_log]
-    @P_Batch_Id BIGINT,
-    @P_Report_Id INT -- 0 -Review Log, 1 - DD Log, 2 - Log
+    @P_Batch_Id BIGINT--,
+ --   @P_Report_Id INT -- 0 -Review Log, 1 - DD Log, 2 - Log
 AS
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 BEGIN
+
+DECLARE   @P_Report_Id INT =0
     IF (@P_Report_Id = 0)
     BEGIN
         WITH fileUploadLog
