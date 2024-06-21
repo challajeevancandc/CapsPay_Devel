@@ -77,7 +77,7 @@ public class VacationAccrualController extends ErrorHandlingController {
 		return response;
 	}
 
-	@RequestMapping(value = "/vacationAccrualController/getVacationEmployeeDetails", method = RequestMethod.POST,headers = "Accept=application/json")
+	@RequestMapping(value = "/vacationAccrualController/getVacationEmployeeDetails", method = RequestMethod.GET,headers = "Accept=application/json")
 	public List<VacationAccrualDto> getVacationEmployeeDetails(@RequestParam @Nullable Integer clientId, @RequestParam @Nullable Integer eorEmployeeId) {
         logger.info("VacationAccrualController -> getVacationEmployeeDetails ");
         List<VacationAccrualDto> vacationAccrualDto;
