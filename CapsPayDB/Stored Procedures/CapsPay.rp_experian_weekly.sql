@@ -17,7 +17,7 @@ AS
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-	/*
+	  /*
 	--TESTING  
 	SET @P_Invoice_Date_From = '05/09/2024'
 	SET	@P_Invoice_Date_To = '05/09/2024'
@@ -3760,7 +3760,7 @@ AS
 	  occ_description;
 
 	--testing
-	--select '#tmphours', * from #tmphours where Eor_Employee_Id = 1787593  --1920752
+	--select '#tmphours', * from #tmphours where Eor_Employee_Id = 1944411  --1920752
 
 	CREATE INDEX idx_tmphours ON #tmphours (eor_employee_id, pay_sheet_id);
 
@@ -3960,7 +3960,7 @@ AS
 	  occ_description;
 
 	 --testing
-	select '#tmphours after standard hours 2', * from #tmphours where Eor_Employee_Id = 1787593  --1920752
+	select '#tmphours after standard hours 2', * from #tmphours where Eor_Employee_Id = 1944411  --1920752
 	*/
 
     --update non-hourly payments to 0 hours
@@ -3968,10 +3968,10 @@ AS
 	set a.hoursworked = 0
 	from #tmphours a
 	join CapsPay.Pr_Pay_Type b on b.Pay_Type = a.Pay_Type
-	where b.is_worked_hours = 0 --and b.wor
+	where b.is_worked_hours = 0
 
 	--testing
-	--select '#tmphours after updating non-hourly', * from #tmphours where Eor_Employee_Id = 1787593  --1920752
+	--select '#tmphours after updating non-hourly', * from #tmphours where Eor_Employee_Id = 1944411  --1920752
 
     --STANDARD HOURS SUMMED
     SELECT eor_employee_id,
@@ -4792,7 +4792,7 @@ AS
 	set a.hoursworked = 0
 	from #tmpytdhours a
 	join CapsPay.Pr_Pay_Type b on b.Pay_Type = a.Pay_Type
-	where b.is_worked_hours = 0 --and b.wor
+	where b.is_worked_hours = 0
 
     --STANDARD HOURS SUMMED
     SELECT eor_employee_id,
@@ -4878,7 +4878,7 @@ AS
 				 WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'Q' THEN DATEADD(dd, -119, #wedate.wkend)	-- 'Quarterly'
 				 WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'SA' THEN DATEADD(dd, -182, #wedate.wkend)	-- 'Semi-annually'
 				 WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'A' THEN DATEADD(dd, -365, #wedate.wkend)	-- 'Annual'
-				 --WHEN isnull(B.payfreq, '') = '07' THEN DATEADD(dd, -6, #wedate.wkend)						--'Weekly'
+				 --WHEN isnull(B.payfreq, '') = '07' THEN DATEADD(dd, -6, #wedate.wkend)						-- 'Weekly'
 				 ELSE DATEADD(dd, -6, #wedate.wkend)      -- default to weekly
 		       END), 112) as startdate,
                CONVERT(VARCHAR, MAX(#wedate.wkend), 112) as enddate,	
@@ -5185,11 +5185,13 @@ AS
 
 	CREATE INDEX idx_final_breakout ON #final_breakout (eor_employee_id);
 
-	--testing
-	--select '#hours', * from #hours where Eor_Employee_Id = 1860092 order by Pay_Type 
-	--select '#gross', * from #gross where Eor_Employee_Id = 1860092 order by Pay_Type
-	--select '#final_breakout', * from #final_breakout where Eor_Employee_Id = 1860092 order by Pay_Type
-
+	--testing report period vs. ytd
+	--select '#hours', * from #hours where Eor_Employee_Id = 1944411 order by Pay_Type , Work_State, occ_description
+	--select '#gross', * from #gross where Eor_Employee_Id = 1944411 order by Pay_Type, Work_State, occ_description
+	--select '#final_breakout', * from #final_breakout where Eor_Employee_Id = 1944411 order by Pay_Type, Work_State, occ_description
+	--select '#tmpytdhours', * from #tmpytdhours where Eor_Employee_Id = 1944411 order by Pay_Type, Work_State, occ_description
+	--select '#ytdhours', * from #ytdhours where Eor_Employee_Id = 1944411 order by Pay_Type, Work_State , occ_description
+	--select '#ytdgross', * from #ytdgross where Eor_Employee_Id = 1944411 order by Pay_Type, Work_State, occ_description
 
 	--gather report data
 	SELECT DISTINCT
@@ -5210,7 +5212,8 @@ AS
 			REPLACE(REPLACE(REPLACE(REPLACE(ISNULL(A.suinum, ''),'&',''),'''',''),'|',''),'-','') as suinum,
 			REPLACE(REPLACE(REPLACE(REPLACE(ISNULL(A.occ_description, ''),'&',''),'''',''),'|',''),'"','') as occ_description,
 			ISNULL(A.work_state, '') as work_state,
-			--popukate these with the min start date and max end date in case of multiple start/end dates
+			--populate these with the min start date and max end date in case of multiple start/end dates
+			/*
 			CONVERT(VARCHAR, (CASE 
 				 WHEN isnull(B.payfreq, '') = '08' THEN DATEADD(dd, -1, A.enddate)		-- 'Daily'
 				 WHEN isnull(B.payfreq, '') = '06' THEN DATEADD(dd, -13, A.enddate)		-- 'Bi-weekly'
@@ -5219,12 +5222,13 @@ AS
 				 WHEN isnull(B.payfreq, '') = '09' THEN DATEADD(dd, -119, A.enddate)	-- 'Quarterly'
 				 WHEN isnull(B.payfreq, '') = '02' THEN DATEADD(dd, -182, A.enddate)	-- 'Semi-annually'
 				 WHEN isnull(B.payfreq, '') = '01' THEN DATEADD(dd, -365, A.enddate)	-- 'Annual'
-				 --WHEN isnull(B.payfreq, '') = '07' THEN DATEADD(dd, -6, A.enddate)	--'Weekly'
+				 --WHEN isnull(B.payfreq, '') = '07' THEN DATEADD(dd, -6, A.enddate)	-- 'Weekly'
 				 ELSE DATEADD(dd, -6, A.enddate)      -- default to weekly
 		       END), 112) as periodstartdate,
 			ISNULL(A.enddate, '') as periodenddate,
-			--CONVERT(VARCHAR, '') as periodstartdate,
-			--CONVERT(VARCHAR, '') as periodenddate,
+			*/
+			CONVERT(VARCHAR, '') as periodstartdate,
+			CONVERT(VARCHAR, '') as periodenddate,
 			CONVERT(VARCHAR, ISNULL(A.paydate, ''), 112) as paydate,
 			CASE 
                  WHEN isnull(B.payfreq, '') = '01' THEN
@@ -5273,8 +5277,7 @@ AS
 	JOIN #ytdgross C on C.Eor_Employee_Id = A.Eor_Employee_Id and C.pay_type = A.pay_type and C.work_state = A.work_state and C.occ_description = A.occ_description
 	--JOIN #hours E on E.Eor_Employee_Id = A.Eor_Employee_Id and E.pay_type = G.pay_type --and E.Pay_Date = A.paydate and E.work_state = A.work_state
 	JOIN #ytdhours O on O.Eor_Employee_Id = A.Eor_Employee_Id and O.pay_type = A.pay_type and O.work_state = A.work_state and O.occ_description = A.occ_description
-	--WHERE A.Eor_Employee_Id = 1830953
-	ORDER BY pay_type
+	--WHERE A.Eor_Employee_Id = 1335215
 
 	-- update the period start/end date with the min and max of start/end dates if there are multiple to avoid YTD duplication
 	update A set A.periodstartdate = B.startdate, A.periodenddate = B.enddate
@@ -5282,6 +5285,39 @@ AS
 	JOIN (select distinct eor_employee_id, paydate, min(startdate) as startdate, max(enddate) as enddate from #final_breakout group by eor_employee_id, paydate) B 
 		on B.eor_employee_id = A.employee_id and B.paydate = A.paydate
 
+	--testing 
+	--select * from #final_breakout where Eor_Employee_Id = 1335215
+	--select * from #ytdgross where Eor_Employee_Id = 1335215
+	--select * from #final_agg where employee_id = 1944411
+	
+	--The following takes care of 2 scenarios:
+	-- 1. where the current period doesn't have some of the paycodes, work states, or occupations that were in the year-to-date, we should add the records with the YTD amounts but leave the current period hours and wages as 0
+	-- 2. where some paycodes have ytdgross but no corresponding ytdhours
+	;WITH employees AS (
+	  SELECT
+		*,
+		ROW_NUMBER() OVER(PARTITION BY employee_id ORDER BY employee_id DESC) AS row_number
+	  FROM #final_agg
+	)
+
+	insert into #final_agg
+	select distinct y.ssn, y.employee_id, y.birth_date, y.first_name, y.middle_initial, y.last_name, y.street, y.city, y.state, y.zip, y.country, y.hire_date, y.rehire_date, y.lastworkdate, 
+		x.suinum, x.occ_description, x.Work_State, y.periodstartdate, y.periodenddate, y.paydate, y.payfrequency, 0 as hours, x.ytdhoursworked as ytdhours, 0 as gross, x.ytdgross, y.rate, y.ratetype, x.pay_type, y.empstatus, y.email
+	from (select ssn, employee_id, birth_date, first_name, middle_initial, last_name, street, city, state, zip, country, hire_date, rehire_date, lastworkdate, 
+		periodstartdate, periodenddate, paydate, payfrequency, rate, ratetype, pay_type, empstatus, email
+		from employees
+		where row_number = 1
+		--where employee_id = 1335215
+	) y
+	join (SELECT distinct A.Eor_Employee_Id, A.Pay_Type, A.Work_State, A.occ_description, isnull(B.ytdhoursworked, 0) as ytdhoursworked, isnull(A.ytdgross, 0) as ytdgross, D.account_number as suinum 
+			FROM #ytdgross A
+			LEFT JOIN #ytdhours B on B.Eor_Employee_Id = A.Eor_Employee_Id and B.pay_type = A.pay_type and B.work_state = A.work_state and B.occ_description = A.occ_description
+			INNER JOIN #tmp_sui_acct D on D.eor_id = 1 and D.state = a.Work_State
+			LEFT JOIN #final_agg C on C.employee_id = A.Eor_Employee_Id and C.pay_type = A.pay_type and C.work_state = A.work_state and C.occ_description = A.occ_description
+			WHERE C.employee_id is null
+			--AND A.Eor_Employee_Id = 1944411
+		) x on x.eor_employee_id = y.employee_id
+	
 
     -----TEXT OUTPUT--------
 	--FINAL OUTPUT
@@ -5473,14 +5509,14 @@ AS
 	--select '#rate3', * from #rate3 where Eor_Employee_Id = 1830953 order by Eor_Employee_Id
 	--select '#calcrate', * from #calcrate where Eor_Employee_Id = 1830953 order by Eor_Employee_Id
 	select '#backup_hiredate', * from #backup_hiredate where Eor_Employee_Id = 1860092 order by Eor_Employee_Id
-	select '#gross', * from #gross where Eor_Employee_Id = 1860092 order by Eor_Employee_Id, pay_sheet_id
-	select '#gross_breakout', * from #gross_breakout where Eor_Employee_Id = 1860092 order by Eor_Employee_Id
-	select '#tmphours', * from #tmphours where Eor_Employee_Id = 1860092 order by Eor_Employee_Id
-	select '#hours', * from #hours where Eor_Employee_Id = 1860092 order by Eor_Employee_Id, pay_sheet_id
-	select '#ytdgross', * from #ytdgross where Eor_Employee_Id = 1860092 order by Eor_Employee_Id
-	select '#ytdgross_breakout', * from #ytdgross_breakout where Eor_Employee_Id = 1860092 order by Eor_Employee_Id
-	select '#tmpytdhours', * from #tmpytdhours where Eor_Employee_Id = 1860092 order by Eor_Employee_Id
-	select '#ytdhours', * from #ytdhours where Eor_Employee_Id = 1860092 order by Eor_Employee_Id
+	select '#gross', * from #gross where Eor_Employee_Id = 1335215 order by Eor_Employee_Id, pay_sheet_id
+	select '#gross_breakout', * from #gross_breakout where Eor_Employee_Id = 1335215 order by Eor_Employee_Id
+	select '#tmphours', * from #tmphours where Eor_Employee_Id = 1335215 order by Eor_Employee_Id
+	select '#hours', * from #hours where Eor_Employee_Id = 1335215 order by Eor_Employee_Id, pay_sheet_id
+	select '#ytdgross', * from #ytdgross where Eor_Employee_Id = 1335215 order by Eor_Employee_Id
+	select '#ytdgross_breakout', * from #ytdgross_breakout where Eor_Employee_Id = 1335215 order by Eor_Employee_Id
+	select '#tmpytdhours', * from #tmpytdhours where Eor_Employee_Id = 1335215 and work_state = 'NY' order by Eor_Employee_Id
+	select '#ytdhours', * from #ytdhours where Eor_Employee_Id = 1335215 order by Eor_Employee_Id
     --select '#net', * from #net where Eor_Employee_Id = 1830953 order by Eor_Employee_Id
 	--select '#deductions', * from #deductions where Eor_Employee_Id = 1830953 order by Eor_Employee_Id
 		
