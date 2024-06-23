@@ -17,7 +17,7 @@ AS
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-	  /*
+/*
 	--TESTING  
 	SET @P_Invoice_Date_From = '05/09/2024'
 	SET	@P_Invoice_Date_To = '05/09/2024'
@@ -25,7 +25,7 @@ AS
 	SET @P_Eor_Id = 3  --1 = CAPS, 3 = PAI
 	SET @P_User_Id = 47069
 	SET @P_File_Type = 1
-	*/
+*/
 
 	IF OBJECT_ID('tempdb..#pe_pay_rate') IS NOT NULL
     DROP TABLE #pe_pay_rate;
@@ -5185,13 +5185,6 @@ AS
 
 	CREATE INDEX idx_final_breakout ON #final_breakout (eor_employee_id);
 
-	--testing report period vs. ytd
-	--select '#hours', * from #hours where Eor_Employee_Id = 1944411 order by Pay_Type , Work_State, occ_description
-	--select '#gross', * from #gross where Eor_Employee_Id = 1944411 order by Pay_Type, Work_State, occ_description
-	--select '#final_breakout', * from #final_breakout where Eor_Employee_Id = 1944411 order by Pay_Type, Work_State, occ_description
-	--select '#tmpytdhours', * from #tmpytdhours where Eor_Employee_Id = 1944411 order by Pay_Type, Work_State, occ_description
-	--select '#ytdhours', * from #ytdhours where Eor_Employee_Id = 1944411 order by Pay_Type, Work_State , occ_description
-	--select '#ytdgross', * from #ytdgross where Eor_Employee_Id = 1944411 order by Pay_Type, Work_State, occ_description
 
 	--gather report data
 	SELECT DISTINCT
@@ -5307,16 +5300,25 @@ AS
 		periodstartdate, periodenddate, paydate, payfrequency, rate, ratetype, pay_type, empstatus, email
 		from employees
 		where row_number = 1
-		--where employee_id = 1335215
+		--where employee_id = 1758468
 	) y
 	join (SELECT distinct A.Eor_Employee_Id, A.Pay_Type, A.Work_State, A.occ_description, isnull(B.ytdhoursworked, 0) as ytdhoursworked, isnull(A.ytdgross, 0) as ytdgross, D.account_number as suinum 
 			FROM #ytdgross A
 			LEFT JOIN #ytdhours B on B.Eor_Employee_Id = A.Eor_Employee_Id and B.pay_type = A.pay_type and B.work_state = A.work_state and B.occ_description = A.occ_description
-			INNER JOIN #tmp_sui_acct D on D.eor_id = 1 and D.state = a.Work_State
+			LEFT JOIN #tmp_sui_acct D on D.eor_id = 1 and D.state = a.Work_State
 			LEFT JOIN #final_agg C on C.employee_id = A.Eor_Employee_Id and C.pay_type = A.pay_type and C.work_state = A.work_state and C.occ_description = A.occ_description
 			WHERE C.employee_id is null
-			--AND A.Eor_Employee_Id = 1944411
+			--AND A.Eor_Employee_Id = 1758468
 		) x on x.eor_employee_id = y.employee_id
+
+	--testing report period vs. ytd
+	--select '#hours', * from #hours where Eor_Employee_Id = 1748123 order by Pay_Type , Work_State, occ_description
+	--select '#gross', * from #gross where Eor_Employee_Id = 1748123 order by Pay_Type, Work_State, occ_description
+	--select '#final_breakout', * from #final_breakout where Eor_Employee_Id = 1748123 order by Pay_Type, Work_State, occ_description
+	--select '#tmpytdhours', * from #tmpytdhours where Eor_Employee_Id = 1748123 order by Pay_Type, Work_State, occ_description
+	--select '#ytdhours', * from #ytdhours where Eor_Employee_Id = 1748123 order by Pay_Type, Work_State , occ_description
+	--select '#ytdgross', * from #ytdgross where Eor_Employee_Id = 1748123 order by Pay_Type, Work_State, occ_description
+	--select '#final_agg', * from #final_agg where employee_id = 1748123 order by Pay_Type, Work_State, occ_description
 	
 
     -----TEXT OUTPUT--------
@@ -5425,7 +5427,7 @@ AS
 	INSERT INTO #final_out_emppayroll (recordType, sortOrder, data) SELECT '000footer', '99999999999', ''  --add carriage return
 
 	--testing
-	--select '#final_out_emppayroll', * from #final_out_emppayroll order by sort_order
+	--select '#final_out_emppayroll', * from #final_out_emppayroll where employeeId = 1758468 order by sortOrder
 
 	----Location data: CastandCrew_CAPS_00037128_YYYYMMDD_HHMMSS_LOCATION_EESV1.txt
 	INSERT INTO #final_out_location (recordType, sortOrder, data)
@@ -5469,7 +5471,7 @@ AS
 	INSERT INTO #final_out_location (recordType, sortOrder, data) SELECT '000footer', '99999999999', ''  --add carriage return
 				
 	--testing
-	--select '#final_out_location', * from #final_out_location order by sort_order
+	--select '#final_out_location', * from #final_out_location order by sortOrder
 
 	----PayCode data: : CastandCrew_CAPS_00037128_YYYYMMDD_HHMMSS_PAYCODE_EESV1.txt
 	INSERT INTO #final_out_paycode (recordType, sortOrder, data)
@@ -5492,7 +5494,7 @@ AS
 	INSERT INTO #final_out_paycode (recordType, sortOrder, data) SELECT '000footer', '99999999999', ''  --add carriage return
 
 	--testing
-	--select '#final_out_paycode', * from #final_out_paycode order by sort_order
+	--select '#final_out_paycode', * from #final_out_paycode order by sortOrder
 
 
 	/*
@@ -5623,6 +5625,7 @@ AS
 
 	IF OBJECT_ID('tempdb..#ps_proj_payfreq') IS NOT NULL
 	DROP TABLE #ps_proj_payfreq
+
 
 END 
 
