@@ -182,7 +182,10 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 				maxWidth : 120,
 				margin : '0 0 0 10',
 				reference : 'infoOnlyCheckBox',
-				name : 'isInfoOnly'
+				name : 'isInfoOnly',
+				listeners : {
+					change : 'onInfoOnlySelected'
+				}
 			}]
 		},
 		/* 3rd row */
