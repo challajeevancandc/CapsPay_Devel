@@ -273,7 +273,7 @@ Ext.define('CapsPay.view.timecard.fringe.FringeController', {
 				text : 'Type / Sub-Type',
 				dataIndex : 'fringeDescription2',
 				flex : 1,
-				minWidth : 150
+				minWidth : 450
 			}, {
 				text : 'Amount',
 				dataIndex : 'fringeAmount',

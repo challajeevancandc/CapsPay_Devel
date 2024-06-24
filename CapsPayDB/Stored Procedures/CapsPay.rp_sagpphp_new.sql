@@ -333,6 +333,8 @@ BEGIN
                                                         AND tch.Is_Deleted = 0
            INNER JOIN CapsPay.Tc_Fringe tcf ON tcf.Timecard_Header_Id = tch.Timecard_Header_Id
                                                AND tcf.Is_Deleted = 0
+           INNER JOIN CapsPay.Fr_Fringe_Line frl ON frl.Fr_Fringe_Line_Id = tcf.Fr_Fringe_Line_Id
+		   AND frl.Is_Deleted=0 AND frl.Is_Info_Only=0
            INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
                                                  AND ps.Is_Deleted = 0
            LEFT JOIN CapsPay.Eo_Eor_Loan_Out_Corp loc ON loc.Eor_Loan_Out_Corp_Id = ps.Eor_Loan_Out_Corp_Id
