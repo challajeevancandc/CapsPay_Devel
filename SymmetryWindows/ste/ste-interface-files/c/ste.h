@@ -228,7 +228,9 @@ enum ste_option {
 	ste_OPTION_Simple_IRA_Employer_Auto_Adjust = 39,	/**< Allows employer auto adjust against employee YTD contributions with a maximum of 3 percent of all current annual wages. */
 	ste_OPTION_FUTA_SUTA_Limit_By_YTD_Wages = 40,	/**< Allows ER_SUTA and ER_FUTA tax calculations to limit the tax by year-to-date wages rather than year-to-date withholding. */
 	ste_OPTION_Allow_Pre_2023_R5_YTD_Wage_Limiting = 41,	/**< Reverts the wage limiting logic changes from 2023-R5. */
-	ste_OPTION_Use_Increased_Simple_Ira_Limit = 42	/**< Simple IRA can be set to use increased limits. */
+	ste_OPTION_Use_Increased_Simple_Ira_Limit = 42,	/**< Simple IRA can be set to use increased limits. */
+	ste_OPTION_Use_Prorated_Benefits_For_Suta_Wages = 43,	/**< Prorated benefit amounts can be used when calculating SUTA wages */
+	ste_OPTION_Use_2024_R5_TaxIdSearchString_Behavior = 44	/**< Reverts the Regex matching for taxIdSearchStrings to 2024-R5 behavior */
 	
 };
 
@@ -666,7 +668,8 @@ enum JEDD {
 	ste_JEDD_East_Union_Twp_Apple_Creek = 153,
 	ste_JEDD_East_Union_Twp_Apple_Creek_JEDD_II = 154,
 	ste_JEDD_Violet_Township_Canal_Winchester = 155,
-	ste_JEDD_Violet_Township_Lancaster = 156
+	ste_JEDD_Violet_Township_Lancaster = 156,
+	ste_JEDD_Marengo_Bennington_Township = 157
 };
 
 enum DAF {
@@ -850,11 +853,6 @@ STE_API(uint16_t) STE_STDCALL ste_get_tax_info_table(const ste_handle *ste, cons
 
 STE_API(void)	  STE_STDCALL  ste_set_errno( uint16_t err );
 
-STE_API(uint16_t) STE_STDCALL ste_get_number(const ste_handle *ste, char *varName, double *value );
-STE_API(uint16_t) STE_STDCALL ste_set_number(const ste_handle *ste, char *varName, double value );
-STE_API(uint16_t) STE_STDCALL ste_get_boolean(const ste_handle *ste, char *varName, int32_t *value );
-STE_API(uint16_t) STE_STDCALL ste_set_boolean(const ste_handle *ste, char *varName, int32_t value );
-STE_API(uint16_t) STE_STDCALL ste_get_string(const ste_handle *ste, char *varName, char **s);
 STE_API(uint16_t) STE_STDCALL ste_set_string(const ste_handle *ste, char *varName, const char *s, size_t length );
 STE_API(uint16_t) STE_STDCALL ste_set_nil(const ste_handle *ste, char *varName );
 STE_API(void) 	  STE_STDCALL ste_exec_va (const ste_handle *ste, const char *func, const char *sig, ...);

@@ -594,6 +594,33 @@
 			</xsd:sequence>
 		</xsd:complexType>
 	</xsd:element>
+	<xsd:element name="BenefitInfoRequest">
+        <xsd:complexType>
+            <xsd:sequence>
+                <xsd:element name="benefitType" type="ste-xml:benefitTypeValues"/>
+                <xsd:element name="payDate" type="xsd:date"/>
+            </xsd:sequence>
+        </xsd:complexType>
+    </xsd:element>
+    <xsd:element name="BenefitInfoResponse">
+        <xsd:complexType>
+            <xsd:sequence>
+                <xsd:element name="transactionStamp" type="ste-xml:transactionStampType"/>
+                <xsd:element name="errorStatus" type="ste-xml:errorType"/>
+                <xsd:element name="benefitLimitAmt" type="ste-xml:KeyValuePairType" minOccurs="0" maxOccurs="unbounded"/>
+                <xsd:element name="benefitCombinedLimit" type="ste-xml:KeyValuePairType" minOccurs="0" maxOccurs="unbounded"/>
+                <xsd:element name="benefitCatchUpAmt" type="ste-xml:KeyValuePairType" minOccurs="0" maxOccurs="unbounded"/>
+                <xsd:element name="benefitAnnualWageLimit" type="ste-xml:KeyValuePairType" minOccurs="0" maxOccurs="unbounded"/>
+                <xsd:element name="benefitType" type="ste-xml:benefitTypeValues"/>
+            </xsd:sequence>
+        </xsd:complexType>
+    </xsd:element>
+    <xsd:complexType name="KeyValuePairType">
+        <xsd:sequence>
+            <xsd:element name="benefitKey" type="xsd:string"/>
+            <xsd:element name="benefitValue" type="xsd:double"/>
+        </xsd:sequence>
+    </xsd:complexType>
 	<xsd:complexType name="benefitItemType">
 		<xsd:all>
 			<xsd:element name="uniqueTaxID" type="ste-xml:uniqueTaxIDType"/>
@@ -865,6 +892,8 @@
 			<xsd:element name="futaSutaLimitByYtdWages" type="xsd:boolean" default="false" minOccurs="0"/>
 			<xsd:element name="allowPre2023R5YtdWageLimiting" type="xsd:boolean" default="false" minOccurs="0"/>
 			<xsd:element name="useIncreasedSimpleIraLimit" type="xsd:boolean" default="false" minOccurs="0"/>
+			<xsd:element name="useProratedBenefitsForSutaWages" type="xsd:boolean" default="false" minOccurs="0"/>
+			<xsd:element name="use2024R5TaxIDSearchStringBehavior" type="xsd:boolean" default="false" minOccurs="0"/>
 		</xsd:all>
 	</xsd:complexType>
 	<xsd:simpleType name="uniqueTaxIDType">
@@ -1110,6 +1139,7 @@
 						<xsd:enumeration value="GrossUp"/>
 						<xsd:enumeration value="GetSchema"/>
 						<xsd:enumeration value="BenefitStatus"/>
+						<xsd:enumeration value="BenefitInfo"/>
 						<xsd:enumeration value="AccountInfo"/>
 						<xsd:enumeration value="RelocationGrossUp"/>
 					</xsd:restriction>

@@ -214,6 +214,8 @@ const
 	ste_OPTION_FUTA_SUTA_Limit_By_YTD_Wages = 40;
 	ste_OPTION_Allow_Pre_2023_R5_YTD_Wage_Limiting = 41;
 	ste_OPTION_Use_Increased_Simple_Ira_Limit = 42; 
+	ste_OPTION_Use_Prorated_Benefits_For_Suta_Wages = 43;
+	ste_OPTION_Use_2024_R5_TaxIdSearchString_Behavior = 44;
 
 	ste_CUSTOM_Regular_Wage 			= 1;
 	ste_CUSTOM_Supplemental_Wage 		= 2;
@@ -414,7 +416,8 @@ type
 	ste_JEDD_East_Union_Twp_Apple_Creek = 153,
 	ste_JEDD_East_Union_Twp_Apple_Creek_JEDD_II = 154,
 	ste_JEDD_Violet_Township_Canal_Winchester = 155,
-	ste_JEDD_Violet_Township_Lancaster = 156
+	ste_JEDD_Violet_Township_Lancaster = 156,
+	ste_JEDD_Marengo_Bennington_Township = 157
 );
 
 	ste_imputed = (
@@ -543,7 +546,7 @@ function ste_get_prorate_key(ste : Pointer; out key:cuint16): cuint16;{$IFDEF US
 function ste_set_custom_wage_type(ste: Pointer;  wageTypeReferenceCode: PAnsiChar; uniqueTaxIDSearchString: PAnsiChar; desiredWageType: cuint16; out wageType: cuint16): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
 function ste_set_custom_supplemental_wage_type(ste: Pointer;  wageTypeReferenceCode: PAnsiChar; uniqueTaxIDSearchString: PAnsiChar; desiredWageType: cuint16; out wageType: cuint16): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
 function ste_set_custom_benefit_type(ste: Pointer;  benefitReferenceCode: PAnsiChar; uniqueTaxIDSearchString: PAnsiChar; desiredBenefitType: cuint16; out benefitType: cuint16): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
-function ste_set_custom_benefit_type_ext(ste: Pointer;  benefitReferenceCode: PAnsiChar; uniqueTaxIDSearchString: PAnsiChar; desiredBenefitType: cuint16; roundResult:cint16; out benefitType: cuint16): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
+function ste_set_custom_benefit_type_ext(ste: Pointer;  benefitReferenceCode: PAnsiChar; uniqueTaxIDSearchString: PAnsiChar; desiredBenefitType: cuint16; subjectWageImpact: cuint16; out benefitType: cuint16): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
 function ste_get_custom_wage_type_list(ste: Pointer; wageTypeReferenceCode: PAnsiChar; wageType: cuint16; uniqueTaxID: PAnsiChar ): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
 function ste_get_custom_supplemental_wage_type_list(ste: Pointer; wageTypeReferenceCode: PAnsiChar; wageType: cuint16; uniqueTaxID: PAnsiChar ): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
 function ste_get_custom_benefit_type_list(ste: Pointer; benefitReferenceCode: PAnsiChar; benefitType: cuint16; uniqueTaxID: PAnsiChar ): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
