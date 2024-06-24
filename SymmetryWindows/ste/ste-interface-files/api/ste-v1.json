@@ -15,6 +15,12 @@
 		"BenefitStatusResponse": {
 			"$ref": "#/definitions/.BenefitStatusResponse"
 		},
+		"BenefitInfoRequest": {
+			"$ref": "#/definitions/.BenefitInfoRequest"
+		},
+		"BenefitInfoResponse": {
+			"$ref": "#/definitions/.BenefitInfoResponse"
+		},
 		"ErrorResponse": {
 			"$ref": "#/definitions/.ErrorResponse"
 		},
@@ -156,6 +162,63 @@
 				"errorStatus",
 				"transactionStamp"
 			],
+			"additionalProperties": false
+		},
+		".BenefitInfoRequest": {
+			"type": "object",
+			"properties": {
+				"benefitType": {
+					"$ref": "#/definitions/benefitTypeValues"
+				},
+				"payDate": {
+					"type": "string",
+					"$ref": "#/definitions/date"
+				}
+			},
+			"required": [
+				"benefitType",
+				"payDate"
+			],
+			"additionalProperties": false
+		},
+		".BenefitInfoResponse": {
+			"type": "object",
+			"properties": {
+				"errorStatus": {
+					"$ref": "#/definitions/errorType"
+				},
+				"transactionStamp": {
+					"$ref": "#/definitions/transactionStampType"
+				},
+				"benefitLimitAmt": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/KeyValuePairType"
+					}
+				},
+				"benefitCombinedLimit": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/KeyValuePairType"
+					}
+				},
+				"benefitCatchUpAmt": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/KeyValuePairType"
+					}
+				},
+				"benefitAnnualWageLimit": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/KeyValuePairType"
+					}
+				},
+				"benefitType": {
+                    "$ref": "#/definitions/benefitTypeValues"
+                }
+			},
+			"required": ["BenefitLimitAmt", "BenefitCombinedLimit", "BenefitCatchUpAmt", "BenefitAnnualWageLimit"],
 			"additionalProperties": false
 		},
 		".ErrorResponse": {
@@ -784,6 +847,54 @@
 			],
 			"type": "object"
 		},
+		"KeyValuePairType": {
+			"type": "object",
+			"properties": {
+				"benefitKey": {"type": "string"},
+				"benefitValue": {"type": "number"}
+			},
+			"required": ["key", "value"]
+		},		
+		"benefitInfo": {
+			"additionalProperties": false,
+			"properties": {
+				"benefitAnnualWageLimit": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/KeyValuePairType"
+					}
+				},
+				"benefitCatchUpAmt": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/KeyValuePairType"
+					}
+				},
+				"benefitCombinedLimit": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/KeyValuePairType"
+					}
+				},
+				"benefitLimitAmt": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/KeyValuePairType"
+					}
+				},
+				"benefitType": {
+                    "$ref": "#/definitions/benefitTypeValues"
+                }
+			},
+			"required": [
+				"benefitAnnualWageLimit",
+				"benefitCatchUpAmt",
+				"benefitCombinedLimit",
+				"benefitLimitAmt",
+				"benefitType"
+			],
+			"type": "object"
+		},
 		"transactionStampType": {
 			"additionalProperties": false,
 			"properties": {
@@ -811,6 +922,7 @@
 						"JurisdictionData",
 						"SetTaxList",
 						"BenefitStatus",
+						"BenefitInfo",
 						"TaxIDList",
 						"GrossUp",
 						"GetSchema",
@@ -1457,6 +1569,12 @@
 					"type": "boolean"
 				},
 				"useIncreasedSimpleIraLimit": {
+					"type": "boolean"
+				},
+				"useProratedBenefitsForSutaWages": {
+					"type": "boolean"
+				},
+				"use2024R5TaxIDSearchStringBehavior": {
 					"type": "boolean"
 				}
 			},

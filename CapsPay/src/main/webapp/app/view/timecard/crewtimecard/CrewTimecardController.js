@@ -5177,6 +5177,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					return;
 				}
 			}
+			if (Helper.isClientUser()) {
+				for (var i = 0; i < me.crewTimecardData.timecardDayList.length; i++) {
+					if ((me.crewTimecardData.timecardDayList[i].isNdb == 1 || me.crewTimecardData.timecardDayList[i].isNdb == true) && me.crewTimecardData.timecardDayList[i].crewCallTime <= 0) {
+						Helper.showMessage('Error', 'You must enter a Crew Call Time on the Batch screen if there is NDB', null, Ext.MessageBox.ERROR);
+						return;
+					}
+				}
+			}
 			var timecardHeaderDetail = me.lookupReference('timecardHeaderPanel');
 			var timecardDayGridStore = me.lookupReference('crewTimecardGrid').getStore();
 			var crewTimecardData = timecardHeaderDetail.getValues();
