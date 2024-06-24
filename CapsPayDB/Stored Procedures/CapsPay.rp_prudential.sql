@@ -277,7 +277,7 @@ INNER JOIN
 INNER JOIN
 	capspay.fr_fringe_line fln		
 		ON tcf.fr_fringe_line_id = fln.fr_fringe_line_id
-		AND fln.is_bill_to_client = 1
+		AND fln.is_bill_to_client = 1 AND fln.Is_Info_Only=0
 INNER JOIN
 	capspay.fr_fringe_type fty		
 		ON fln.fr_fringe_type_id = fty.fr_fringe_type_id

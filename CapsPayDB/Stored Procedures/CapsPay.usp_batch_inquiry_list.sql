@@ -371,7 +371,7 @@ AS
           INNER JOIN Capspay.Tc_fringe tcf ON Tcf.Timecard_header_id = Ttc.Timecard_header_id
                                               AND Tcf.Is_deleted = 0
           INNER JOIN Capspay.Fr_fringe_line frl ON Frl.Fr_fringe_line_id = Tcf.Fr_fringe_line_id
-                                                   AND Frl.Is_bill_to_client = 1
+                                                   AND Frl.Is_bill_to_client = 1 AND frl.Is_Info_Only=0
                                                    --AND Frl.Is_deleted = 0
 										 /*removed is_deleted=0, because used fringe lines deleted */
           GROUP      BY

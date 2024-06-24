@@ -37,6 +37,8 @@ AS
                       '01-details' AS detailType
       INTO            #tmp_pre_results
       FROM            Capspay.Tc_Fringe tcf
+	  INNER JOIN CapsPay.Fr_Fringe_Line frl ON frl.Fr_Fringe_Line_Id = tcf.Fr_Fringe_Line_Id
+		   AND frl.Is_Deleted=0 AND frl.Is_Info_Only=0
       INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcf.timecard_day_id
                                                      AND tcd.is_deleted = 0
                                                      AND tcf.is_deleted = 0
@@ -94,6 +96,8 @@ AS
                       NULL AS totalCount,
                       '01-details' AS detailType
       FROM            Capspay.Tc_Fringe tcf
+	  INNER JOIN CapsPay.Fr_Fringe_Line frl ON frl.Fr_Fringe_Line_Id = tcf.Fr_Fringe_Line_Id
+		   AND frl.Is_Deleted=0 AND frl.Is_Info_Only=0
       INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcf.timecard_day_id
                                                      AND tcd.is_deleted = 0
                                                      AND tcf.is_deleted = 0
@@ -157,7 +161,8 @@ AS
       INNER JOIN Capspay.Tc_Fringe tcf ON tcf.tc_fringe_id = tcg.tc_fringe_payout_id
                                           AND tcf.is_deleted = 0
       INNER JOIN Capspay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = tcf.fr_fringe_line_id
-                                               --AND frl.is_deleted = 0
+                                               --AND frl.is_deleted = 0 
+											   AND frl.Is_Info_Only=0
       INNER JOIN Capspay.Fr_Fringe_Type frt ON frt.fr_fringe_type_id = frl.fr_fringe_type_id
                                                AND frt.is_deleted = 0
       INNER JOIN Capspay.Cl_Project proj ON proj.project_id = pb.project_id

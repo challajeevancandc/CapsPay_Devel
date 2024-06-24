@@ -872,7 +872,7 @@ AS
                                                             AND tch.timecard_day_id = tcf.timecard_day_id
                                                             AND 0 = tcf.is_deleted
                         INNER JOIN Capspay.Fr_Fringe_Line frLine ON tcf.fr_fringe_line_id = frLine.fr_fringe_line_id
-                                                                    AND frLine.is_bill_to_client = 1
+                                                                    AND frLine.is_bill_to_client = 1 AND frLine.Is_Info_Only=0
                         INNER JOIN Capspay.Fr_Fringe_Type frType ON frLine.fr_fringe_type_id = frType.fr_fringe_type_id
                         INNER JOIN Capspay.Su_Location loc ON tch.location_id = loc.location_id
                         INNER JOIN Capspay.Ps_Pay_Sheet ps ON tch.Pay_sheet_id = ps.pay_sheet_id

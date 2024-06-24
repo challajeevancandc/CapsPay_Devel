@@ -3154,7 +3154,8 @@ AS
       INNER JOIN #tworking ON #tworking.pay_sheet_id = ps.pay_sheet_id
                               AND #tworking.void_status = ISNULL(tcha.is_void_check, 0)
       INNER JOIN CapsPay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = tcf.fr_fringe_line_id
-                                               --AND frl.is_deleted = 0
+                                               --AND frl.is_deleted = 0 
+											   AND frl.Is_Info_Only=0
       INNER JOIN CapsPay.Fr_Fringe_Type frt ON frt.fr_fringe_type_id = frl.fr_fringe_type_id
                                                AND frt.is_deleted = 0
       INNER JOIN CapsPay.Hg_Schedule_Occupation schedocc ON schedocc.schedule_occupation_id = tcf.schedule_occupation_id

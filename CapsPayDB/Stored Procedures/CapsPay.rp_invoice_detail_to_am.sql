@@ -767,6 +767,7 @@ AS
       JOIN      [Capspay].Fr_Fringe_Line frLine (Nolock) ON tcb.fr_fringe_line_id = frLine.fr_fringe_line_id
                                                             AND frLine.is_bill_to_client = 1
                                                             AND tcb.is_deleted = 0
+															AND frLine.Is_Info_Only=0
       JOIN      [Capspay].Fr_Fringe_Type frType (Nolock) ON frLine.fr_fringe_type_id = frType.fr_fringe_type_id
                                                             AND frType.is_deleted = 0
       --JOIN      [CapsPay].Eo_Eor_Employee ee (Nolock) ON ps.eor_employee_id = ee.eor_employee_id

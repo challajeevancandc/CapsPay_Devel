@@ -164,6 +164,7 @@ AS
                                                         AND Frl.is_pay_to_employee = 0
                                                         AND Frl.is_bill_to_client = 1
                                                         AND Frl.is_deleted = 0
+														AND frl.Is_Info_Only=0
           INNER JOIN      Capspay.Su_Location loc ON COALESCE(Tcd.location_id, Tch.location_id) = Loc.location_id
                                                      AND Loc.is_deleted = 0
           INNER JOIN      Capspay.Eo_Eor_Employee emp ON tch.eor_employee_id = Emp.eor_employee_id
@@ -542,6 +543,7 @@ AS
                                                         AND Frl.is_pay_to_employee = 0
                                                         AND Frl.is_bill_to_client = 1
                                                         AND Frl.is_deleted = 0
+														AND frl.Is_Info_Only=0
           INNER JOIN      Capspay.Su_Location loc ON ISNULL(Tcd.location_id, Tch.location_id) = Loc.location_id
                                                      AND Loc.is_deleted = 0
           INNER JOIN      Capspay.Eo_Eor_Employee emp ON tch.eor_employee_id = Emp.eor_employee_id

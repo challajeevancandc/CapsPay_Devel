@@ -115,6 +115,8 @@ AS
                  updated_by = @P_User_Id,
                  updated_on = GETDATE()
           FROM   Capspay.Tc_Fringe tcf
+			    JOIN CapsPay.Fr_Fringe_Line frl ON frl.Fr_Fringe_Line_Id = tcf.Fr_Fringe_Line_Id 
+			                                 AND frl.Is_Info_Only=0
                  JOIN #v_tch_id_list tchid ON tcf.timecard_header_id = tchid.timecard_header_id
                                               AND tcf.is_deleted = 99
 

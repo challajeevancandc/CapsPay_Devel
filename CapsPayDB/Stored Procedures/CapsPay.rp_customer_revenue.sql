@@ -1425,6 +1425,7 @@ IF @V_Debug = 1 PRINT '12.pension';
       INNER JOIN Capspay.Fr_Fringe_Line frLine ON fee.fr_fringe_line_id = frLine.fr_fringe_line_id
                                                   AND frLine.is_bill_to_client = 1
 												  and frLine.Is_Deleted = 0
+												  AND frLine.Is_Info_Only=0
       INNER JOIN Capspay.Fr_Fringe_Type frType ON frLine.fr_fringe_type_id = frType.fr_fringe_type_id
                                                   AND frType.is_deleted = 0
 --												  AND frType.Lia_Gl_Acct not in  (select gl_acct from #tmp_exclude_gl_accounts)
