@@ -3227,7 +3227,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 
 	@Override
-	public BigDecimal getTotal401kDeductionAmount (Long timecardHeaderId, Integer eorEmployeeId) {
+	public BigDecimal getTotal401kDeductionAmount (Long timecardHeaderId, Integer eorEmployeeId) throws Exception {
 		BigDecimal calcRate = BigDecimal.ZERO;
 		if(eorEmployeeId != null && eorEmployeeId > 0){
 			BigDecimal totGross = crewTimecardDao.getTotalGross(timecardHeaderId);
