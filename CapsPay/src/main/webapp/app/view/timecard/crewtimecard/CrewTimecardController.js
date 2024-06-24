@@ -2669,6 +2669,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		isAllowPremiumOT = timecardHeaderRecord.get('isAllowPremiumOT'); 
 		if (timecardHeaderRecord.get('isForcePremOtBased10') == 1) {
 			payPremiumOTCheckBox.setValue(true);
+		} else if (isAllowPremiumOT == 1) {
+			payPremiumOTCheckBox.setHidden(false);
 		} else if (isAllowPremiumOT != 1) {
 			payPremiumOTCheckBox.hide();
 			payPremiumOTCheckBox.setValue(false);
