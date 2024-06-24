@@ -66,6 +66,27 @@ AS
           IF OBJECT_ID('tempdb..#tmp_unconsol_rows') IS NOT NULL
             DROP TABLE #tmp_unconsol_rows
 
+			CREATE TABLE #tmp_unconsol_rows
+			(invoice_group_id BIGINT NULL,
+             invoice_id BIGINT NULL,
+             batch_id BIGINT NULL,
+             pay_sheet_id BIGINT NULL,
+             eor_employee_id INT NULL,
+             timecard_header_id BIGINT NULL,
+             batch_type VARCHAR(15) NULL,
+             is_negative_adjustment BIT)
+
+		  INSERT INTO #tmp_unconsol_rows
+		      (
+		          invoice_group_id,
+		          invoice_id,
+		          batch_id,
+		          pay_sheet_id,
+		          eor_employee_id,
+		          timecard_header_id,
+		          batch_type,
+		          is_negative_adjustment
+		      )
           SELECT          ps.invoice_group_id,
                           bat.invoice_id,
                           bat.batch_id,
@@ -74,7 +95,6 @@ AS
                           tch.timecard_header_id,
                           bat.batch_type,
                           ISNULL(tcha.is_negative_adjustment,0) AS is_negative_adjustment
-          INTO            #tmp_unconsol_rows
 
           FROM            CapsPay.Ps_Pay_Sheet ps 
 		  JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
@@ -85,6 +105,34 @@ AS
                                                                         AND tcha.is_deleted = 0
           WHERE ps.invoice_group_id = @P_Invoice_Group_Id
 		AND ps.is_deleted = 0
+
+		INSERT INTO #tmp_unconsol_rows
+		    (
+		        invoice_group_id,
+		        invoice_id,
+		        batch_id,
+		        pay_sheet_id,
+		        eor_employee_id,
+		        timecard_header_id,
+		        batch_type,
+		        is_negative_adjustment
+		    )
+
+		          SELECT          ig.invoice_group_id,
+                          inv.invoice_id,
+                          tch.Batch_Id AS batch_id,
+                          tch.Pay_Sheet_Id AS pay_sheet_id,
+                          tch.Eor_Employee_Id AS eor_employee_id,
+                          tch.Timecard_Header_Id AS timecard_header_id,
+                          pb.Batch_Type AS batch_type,
+                          0 AS is_negative_adjustment
+          FROM            CapsPay.Pr_Invoice_Group ig
+		  JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id = ig.Invoice_Group_Id AND inv.Is_Deleted=0
+		  JOIN CapsPay.Pa_Batch pb ON pb.Invoice_Id = inv.Invoice_Id AND pb.Is_Deleted=0
+		  JOIN CapsPay.Tc_Timecard_Header tch ON tch.Batch_Id = pb.Batch_Id AND tch.Is_Deleted=0
+		  LEFT JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Invoice_Group_Id = ig.Invoice_Group_Id AND ps.Is_Deleted=0
+          WHERE ig.invoice_group_id = @P_Invoice_Group_Id
+		  AND ig.is_deleted = 0 AND ps.Pay_Sheet_Id IS NULL
 
 		CREATE INDEX IX_#tmp_unconsol_rows_timecard_header_Id ON #tmp_unconsol_rows(Timecard_Header_Id)INCLUDE(Batch_Type,Is_Negative_Adjustment)
 
