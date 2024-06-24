@@ -3067,7 +3067,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 
 	@Override
-	public List<BigDecimal> getTotal401kDeductionAmount (Long timecardHeaderId, Integer eorEmployeeId) {
+	public List<BigDecimal> getTotal401kDeductionAmount (Long timecardHeaderId, Integer eorEmployeeId) throws Exception {
 		List<BigDecimal> valuesList = new ArrayList<BigDecimal>();
 		if(eorEmployeeId != null && eorEmployeeId > 0){
 			BigDecimal calcRate = crewTimecardDao.getCalcRate(eorEmployeeId);
