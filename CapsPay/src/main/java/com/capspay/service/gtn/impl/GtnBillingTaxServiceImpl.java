@@ -9,7 +9,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import com.capspay.dao.common.CommonDao;
 import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -54,16 +56,22 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 	
 	@Autowired
 	STEObjectPool steObjectPool;
+
+	@Autowired
+	CommonDao commonDao;
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public boolean processEmployees(Integer eorId, Long invoiceGroupId, String payDate,
 			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, Integer updateUser) throws Exception {
 		logger.info("processEmployees Started");
-		
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		Integer eorEmpId =0;
+		String step = "BillingTax";
 		STEPayrollCalculator ste = null;
 		
 		try {
+			commonDao.saveAPILog(methodName, step, "BillingTax-processEmployees Started :"+invoiceGroupId, updateUser + "");
 			ste = steObjectPool.checkOut();
 			
 			String arch = System.getProperty("os.name", EMPTY_STRING);
@@ -135,7 +143,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 				List<GtnStateW4Dto> empStateW4List = null;	
 						
 				while (grossRow != null) {
-					
+
 					//logger.info("Billing Taxes - Employee #: " + grossRow.getSsn());
 					gtnData = new GtnGrossData();
 					//gtnData.setNonTaxableFicaAndMediGrossValue(grossRow.getNonTaxableFicaAndMediGrossValue());
@@ -184,8 +192,9 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 					gtnData.setOverTimeWageHours(grossRow.getOverTimeWageHours());
 					
 					int eorEmployeeId = gtnData.getEorEmployeeId();
+					eorEmpId=eorEmployeeId;
+
 					// Load deductions
-					
 					gtnData.setDeductionList(deductionList.get(gtnData.getEorEmployeeId()));
 					
 					// Load MTD local tax rates - override from Symmetry tax
@@ -422,7 +431,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 							} else {
 								workEndDate = gtnData.getPayDate();
 							}
-							
+							gtnData.getEorEmployeeId();
 							// update state and federal wages
 							updateFederalandStateWages(gtnData);
 							
@@ -431,7 +440,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 							
 							gtnData.setIsBilling(1);
 							
-						
+						// to do-implement eor-emp id in the log and capture exception
 							gtnData.setCalculatedTaxList(symmetryTaxCalculationService.calculateTaxes(ste, gtnData));
 							
 							// Calculate non symmetry taxes
@@ -462,6 +471,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 				}
 			}
 		} catch (Exception e) {
+			commonDao.saveAPILog(methodName, step, "Exception occurred in BillingTax-processEmployees for Emp : "+eorEmpId+" and invoiceGroup :"+invoiceGroupId+"-"+ ExceptionUtils.getStackTrace(e), updateUser + "");
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			return false;
 		} finally {
@@ -469,6 +479,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 				steObjectPool.checkIn(ste);
 			}
 		}
+		commonDao.saveAPILog(methodName, step, "BillingTax-processEmployees Completed :"+invoiceGroupId, updateUser + "");
 		logger.info("processEmployees Completed");
 		return true;
 	}
