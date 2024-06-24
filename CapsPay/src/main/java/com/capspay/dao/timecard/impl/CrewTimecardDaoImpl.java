@@ -407,19 +407,17 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 		List<EorEmployeeDeduction> eorEmployeeDeductionValueList = new ArrayList<>();
 		try {
 			eorEmployeeDeductionValueList = sessionTemplate.selectList("crewTimecardSqlMap.getCalcRate", eorEmployeeId);
-			if(eorEmployeeDeductionValueList != null && eorEmployeeDeductionValueList.size() == 1) {
+			if(eorEmployeeDeductionValueList != null && (eorEmployeeDeductionValueList.size() == 0 || eorEmployeeDeductionValueList.size() > 1)) {
+				return calcRate;
+			} else if(eorEmployeeDeductionValueList != null && eorEmployeeDeductionValueList.size() == 1){
 				BigDecimal dedCalcRate = eorEmployeeDeductionValueList.get(0).getCalculateRate() != null ? eorEmployeeDeductionValueList.get(0).getCalculateRate() : BigDecimal.ZERO;
 				String calcBy = eorEmployeeDeductionValueList.get(0).getCalculateBy() != null ? eorEmployeeDeductionValueList.get(0).getCalculateBy() : ApplicationConstants.EMPTY_STRING;
 				calcRate = calcBy.equals("P") ? dedCalcRate.divide(new BigDecimal(100), 2) : dedCalcRate.divide(totalGross, 2);
 				return calcRate;
-			} else if(eorEmployeeDeductionValueList != null && eorEmployeeDeductionValueList.size() == 0){
-				return calcRate;
-			}else{
-				String msg = "Multiple 401K Deductions Found for EorEmployeeId: " + eorEmployeeId;
-				throw new Exception(msg);
 			}
 		} catch (Exception e) {
-			throw new Exception(e.getMessage());
+			throw e;
 		}
+		return calcRate;
 	}
 }
