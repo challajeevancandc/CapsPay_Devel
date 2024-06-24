@@ -913,16 +913,13 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			
 			
 			Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData = gtnService.getMtdLocalTaxLimitList();
-						String eorTaxMessage="",billingTaxMessage="";
 			// Calculate EOR Taxes
-			if (!gtnService.calculatedEorTaxes(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser, invGrpDetails,eorTaxMessage)) { // only preTax deductions
-				saveInvoiceMessage(invoiceGroupId, updateUser, "GTN-EorTax",eorTaxMessage);
-				return ERRORED;
+			if (!gtnService.calculatedEorTaxes(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser, invGrpDetails)) { // only preTax deductions
+			return ERRORED;
 			}
 			
 			// Calculate Billing Taxes
-			if (!gtnService.calculatedBillingTaxes(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser, invGrpDetails,billingTaxMessage)) {
-				saveInvoiceMessage(invoiceGroupId, updateUser, "GTN-BillingTax",billingTaxMessage);
+			if (!gtnService.calculatedBillingTaxes(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser, invGrpDetails)) {
 				return ERRORED;
 			}
 			

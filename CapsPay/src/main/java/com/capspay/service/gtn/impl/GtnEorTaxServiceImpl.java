@@ -9,6 +9,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import com.capspay.dao.gtn.InvoiceMessageDao;
+import com.capspay.model.gtn.InvoiceMessage;
 import org.apache.commons.lang.StringUtils;
 import org.apache.commons.lang.exception.ExceptionUtils;
 import org.slf4j.Logger;
@@ -51,6 +53,8 @@ import com.symmetry.ste.StateRounding;
 import com.symmetry.ste.SurchargeTaxType;
 import com.symmetry.ste.WageType;
 
+import static com.capspay.utils.ApplicationConstants.ERROR;
+
 @Transactional
 @Service
 public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxService {
@@ -74,11 +78,14 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 	
 	@Autowired
 	CommonDao commonDao;
+
+	@Autowired
+	InvoiceMessageDao invoiceMessageDao;
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public boolean processEmployees(Integer eorId, Long invoiceGroupId, String payDate, Map<Integer, 
-			List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, Integer updateUser,String message) throws Exception {
+			List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, Integer updateUser) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		String updatedUser = updateUser+"";
 		Integer eorEmpId =0;
@@ -588,7 +595,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 			commonDao.saveAPILog(methodName, step, "EOR-processEmployees Completed :"+invoiceGroupId, updateUser + "");
 			logger.info("processEmployees - Completed");
 		} catch (Exception e) {
-			message="Symmetry Tax Calculation Error for Employee : "+eorEmpId;
+			saveInvoiceMessage(invoiceGroupId, updateUser, "GTN-EorTax","Symmetry Tax Calculation Error for Employee : "+eorEmpId);
 			commonDao.saveAPILog(methodName, step, "Exception occurred in EOR-processEmployees for Emp : "+eorEmpId+" and invoiceGroup :"+invoiceGroupId+"-"+ ExceptionUtils.getStackTrace(e), updateUser + "");
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			return false;
@@ -741,5 +748,24 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 	 * int isCalcOnHF) throws ParseException, Exception { // TODO Auto-generated
 	 * method stub return false; }
 	 */
-	
+
+
+	private void saveInvoiceMessage(Long invoiceGroupId, Integer updateUser, String messageType, String message) {
+		InvoiceMessage invoiceMessage = new InvoiceMessage();
+		invoiceMessage.setSeverity(ERROR);
+		invoiceMessage.setMessageType(messageType);
+		invoiceMessage.setDeleted(0);
+		invoiceMessage.setMessage(message);
+		invoiceMessage.setCreatedUser(updateUser);
+		invoiceMessage.setInvoiceGroupId(invoiceGroupId);
+		if (invoiceMessage.getInvoiceGroupId() == null || invoiceMessage.getInvoiceGroupId() == 0) {
+			invoiceMessage.setInvoiceGroupId(null);
+		}
+		if (invoiceMessage.getInvoiceSheetId() == null || invoiceMessage.getInvoiceSheetId() == 0) {
+			invoiceMessage.setInvoiceSheetId(null);
+		}
+		invoiceMessage.setCreatedDatetime(new Date());
+		this.invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
+		logger.debug(invoiceMessage.getMessage());
+	}
 }

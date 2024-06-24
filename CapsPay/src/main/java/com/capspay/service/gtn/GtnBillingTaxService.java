@@ -9,6 +9,6 @@ import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 public interface GtnBillingTaxService {
 
 	public boolean processEmployees(Integer eorId, Long invoiceGroupId, String payDate, Map<Integer, 
-			List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, Integer updateUser,String message) throws Exception;
+			List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, Integer updateUser) throws Exception;
 
 }
