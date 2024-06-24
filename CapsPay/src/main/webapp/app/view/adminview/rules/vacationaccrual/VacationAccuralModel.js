@@ -23,7 +23,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccuralModel', 
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				actionMethods: { create: 'POST', read: 'POST', update: 'POST', destroy: 'POST' },
+
 				url : 'vacationAccrualController/getVacationEmployeeDetails',
 				reader : {
 					type : 'json',
@@ -34,24 +34,6 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccuralModel', 
 					clientId : ''
 				}
 			}
-		},
-		vacationAccrualHistoryStore : {
-			model: 'CapsPay.model.rules.VacationAccrualHistory',
-			autoLoad: false,
-			proxy: {
-				type: 'ajax',
-
-				url: 'vacationAccrualController/getVacationEmployeeDetails',
-				reader: {
-					type: 'json',
-					rootProperty: 'data'
-				},
-				extraParams: {
-					eorEmployeeId: '',
-					clientId: ''
-				}
-			}
-
 		}
 	}
 });
