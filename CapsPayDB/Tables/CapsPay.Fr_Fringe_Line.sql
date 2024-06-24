@@ -29,7 +29,7 @@ CREATE TABLE [CapsPay].[Fr_Fringe_Line]
 [Is_HNW_Do_Not_Calculate] [BIT] NULL CONSTRAINT [DF_Fr_Fringe_Line_Is_HNW_Do_Not_Calculate] DEFAULT ((0)),
 --[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 --[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
-[Is_Info_Only] [bit]
+[Is_Info_Only] [bit] NOT NULL CONSTRAINT [DF_Fr_Fringe_Line_Is_Info_Only]  DEFAULT ((0))
  CONSTRAINT [PK_Fr_Fringe_Line] PRIMARY KEY CLUSTERED 
 (
 	[Fr_Fringe_Line_Id] ASC
