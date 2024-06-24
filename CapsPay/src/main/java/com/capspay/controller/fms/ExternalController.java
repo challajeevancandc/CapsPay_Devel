@@ -48,6 +48,7 @@ import com.capspay.dto.projects.*;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.setup.UnionOccupationDetailsComboDto;
 import com.capspay.dto.symmetry.PayCalcRequestWrapper;
+import com.capspay.dto.symmetry.PayCalcResponseDto;
 import com.capspay.dto.system.WorkZoneDto;
 import com.capspay.dto.timecard.*;
 import com.capspay.model.client.Project;
@@ -78,6 +79,7 @@ import com.capspay.service.reports.SubmitReportService;
 import com.capspay.service.security.UserService;
 import com.capspay.service.setup.ContractService;
 import com.capspay.service.setup.ContractUnionScheduleOccupationScaleService;
+import com.capspay.service.symmetry.PayCalcService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.capspay.service.system.WorkStatusService;
@@ -300,6 +302,8 @@ public class ExternalController extends ErrorHandlingController {
 
     @Autowired
     PayrollModificationsNotifierDao payrollModificationsNotifierDao;
+    @Autowired
+    private PayCalcService payCalcService;
     @RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
     EorEmployeeDataDto saveEorEmployeeDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
@@ -6961,7 +6965,6 @@ public class ExternalController extends ErrorHandlingController {
         }
         return projectCoordinatorResponse;
     }
-
     @RequestMapping(value = "/externalController/payCalc", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody String generatePayCalc(@RequestBody PayCalcRequestWrapper payCalcRequestWrapper) {
         ResponseEntity<String> response = null;
@@ -6987,6 +6990,9 @@ public class ExternalController extends ErrorHandlingController {
             RestTemplate restTemplate = new RestTemplate();
             response = restTemplate.exchange(apiUrl, org.springframework.http.HttpMethod.POST, payCalcrequest, String.class);
             logger.info("STE PayCalc Response : " + response.getBody());
+            PayCalcResponseDto payCalcResponseDto = new PayCalcResponseDto();
+            payCalcResponseDto = objectMapper.readValue(response.getBody(), PayCalcResponseDto.class);
+            payCalcService.processPayCalcResponse(payCalcResponseDto);
         } catch (Exception e) {
             logger.info("Exception in getPayCalc : " + e.getMessage());
         }

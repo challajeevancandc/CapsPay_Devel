@@ -49,8 +49,6 @@ public class PayCalcResponseDto {
         private List<TaxCalculation> taxCalculation;
         private ErrorStatus errorStatus;
 
-        // Getters and setters
-
         public String getEmployeeID() {
             return employeeID;
         }
@@ -79,6 +77,7 @@ public class PayCalcResponseDto {
     public static class TaxCalculation {
         private String locationCode;
         private String uniqueTaxID;
+        @JsonProperty("isResident")
         private boolean isResident;
         private String wageType;
         private String description;
@@ -86,6 +85,7 @@ public class PayCalcResponseDto {
         private double grossWages;
         private double subjectWages;
         private double grossSubjectWages;
+        @JsonProperty("isUnemploymentTax")
         private boolean isUnemploymentTax;
         private double rate;
         private double wageBase;
@@ -96,8 +96,6 @@ public class PayCalcResponseDto {
         private double subjectWagesYTD;
         private double excessWagesYTD;
         private List<SubAccount> subAccounts;
-
-        // Getters and setters
 
         public String getLocationCode() {
             return locationCode;
@@ -114,11 +112,11 @@ public class PayCalcResponseDto {
         public void setUniqueTaxID(String uniqueTaxID) {
             this.uniqueTaxID = uniqueTaxID;
         }
-
+        @JsonProperty("isResident")
         public boolean isResident() {
             return isResident;
         }
-
+        @JsonProperty("isResident")
         public void setResident(boolean resident) {
             isResident = resident;
         }
@@ -170,11 +168,11 @@ public class PayCalcResponseDto {
         public void setGrossSubjectWages(double grossSubjectWages) {
             this.grossSubjectWages = grossSubjectWages;
         }
-
+        @JsonProperty("isUnemploymentTax")
         public boolean isUnemploymentTax() {
             return isUnemploymentTax;
         }
-
+        @JsonProperty("isUnemploymentTax")
         public void setUnemploymentTax(boolean unemploymentTax) {
             isUnemploymentTax = unemploymentTax;
         }
@@ -257,8 +255,6 @@ public class PayCalcResponseDto {
         private String description;
         private double taxAmount;
 
-        // Getters and setters
-
         public String getWageType() {
             return wageType;
         }
@@ -291,8 +287,6 @@ public class PayCalcResponseDto {
         private int totalTransactions;
         private int failedTransactions;
         private String transactionType;
-
-        // Getters and setters
 
         public String getCalcDateTime() {
             return calcDateTime;
@@ -346,8 +340,6 @@ public class PayCalcResponseDto {
     public static class ErrorStatus {
         private int errorCode;
         private String errorMessage;
-
-        // Getters and setters
 
         public int getErrorCode() {
             return errorCode;

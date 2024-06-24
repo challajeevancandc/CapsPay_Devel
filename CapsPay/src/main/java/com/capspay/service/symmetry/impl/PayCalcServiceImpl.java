@@ -2,6 +2,7 @@ package com.capspay.service.symmetry.impl;
 
 import com.capspay.dto.symmetry.PayCalcRequestDto;
 import com.capspay.dto.symmetry.PayCalcRequestWrapper;
+import com.capspay.dto.symmetry.PayCalcResponseDto;
 import com.capspay.service.symmetry.PayCalcService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
@@ -25,6 +26,9 @@ public class PayCalcServiceImpl implements PayCalcService {
     private static final Logger logger = LoggerFactory.getLogger(PayCalcServiceImpl.class);
     @Autowired
     private Environment environment;
+
+    @Autowired
+    private PayCalcService payCalcService;
 
     @RequestMapping(value = "/steCanada/payCalc", method = RequestMethod.POST, headers = "Accept=application/json")
     @ResponseBody
@@ -151,7 +155,7 @@ public class PayCalcServiceImpl implements PayCalcService {
 
             logger.info("STE PayCalc Response : " + response.getBody());
             //logger.info("STE PayCalc Request : " + payCalcRequestWrapper);
-
+            payCalcService.processPayCalcResponse(objectMapper.readValue(response.getBody(), PayCalcResponseDto.class));
 
 
         }catch(Exception e){
@@ -159,5 +163,21 @@ public class PayCalcServiceImpl implements PayCalcService {
         }
         return response.getBody();
 
+    }
+    public void processPayCalcResponse(PayCalcResponseDto responseDto) {
+
+        if (responseDto != null && responseDto.getPayCalcResponse() != null) {
+            PayCalcResponseDto.PayCalcResponse response = responseDto.getPayCalcResponse();
+            response.getPayCalc().forEach(payCalc -> {
+                System.out.println("Employee ID: " + payCalc.getEmployeeID());
+                payCalc.getTaxCalculation().forEach(taxCalculation -> {
+                    System.out.println("Tax Calculation for Location: " + taxCalculation.getLocationCode());
+                    System.out.println("Tax Amount: " + taxCalculation.getTaxAmount());
+
+                });
+            });
+        } else {
+            System.out.println("Invalid response received.");
+        }
     }
 }
