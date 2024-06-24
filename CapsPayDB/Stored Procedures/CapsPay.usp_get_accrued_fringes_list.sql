@@ -37,8 +37,6 @@ AS
                       '01-details' AS detailType
       INTO            #tmp_pre_results
       FROM            Capspay.Tc_Fringe tcf
-	  INNER JOIN CapsPay.Fr_Fringe_Line frl ON frl.Fr_Fringe_Line_Id = tcf.Fr_Fringe_Line_Id
-		   AND frl.Is_Deleted=0 AND frl.Is_Info_Only=0
       INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcf.timecard_day_id
                                                      AND tcd.is_deleted = 0
                                                      AND tcf.is_deleted = 0
@@ -52,7 +50,7 @@ AS
                                                  AND proj.is_deleted = 0
       INNER JOIN      Capspay.Cl_Client cl ON proj.client_id = cl.client_id
                                               AND cl.is_deleted = 0
-      INNER JOIN      Capspay.Fr_Fringe_Line frl ON tcf.fr_fringe_line_id = frl.fr_fringe_line_id
+      INNER JOIN      Capspay.Fr_Fringe_Line frl ON tcf.fr_fringe_line_id = frl.fr_fringe_line_id AND frl.Is_Info_Only=0
       INNER JOIN      Capspay.Fr_Fringe_Type frt ON frt.fr_fringe_type_id = frl.fr_fringe_type_id
       LEFT OUTER JOIN (SELECT     pb.project_id,
                                   tcg.tc_fringe_payout_id
@@ -96,8 +94,6 @@ AS
                       NULL AS totalCount,
                       '01-details' AS detailType
       FROM            Capspay.Tc_Fringe tcf
-	  INNER JOIN CapsPay.Fr_Fringe_Line frl ON frl.Fr_Fringe_Line_Id = tcf.Fr_Fringe_Line_Id
-		   AND frl.Is_Deleted=0 AND frl.Is_Info_Only=0
       INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcf.timecard_day_id
                                                      AND tcd.is_deleted = 0
                                                      AND tcf.is_deleted = 0
@@ -111,7 +107,7 @@ AS
                                                  AND proj.is_deleted = 0
       INNER JOIN      Capspay.Cl_Client cl ON proj.client_id = cl.client_id
                                               AND cl.is_deleted = 0
-      INNER JOIN      Capspay.Fr_Fringe_Line frl ON tcf.fr_fringe_line_id = frl.fr_fringe_line_id
+      INNER JOIN      Capspay.Fr_Fringe_Line frl ON tcf.fr_fringe_line_id = frl.fr_fringe_line_id AND frl.Is_Info_Only=0
       INNER JOIN      Capspay.Fr_Fringe_Type frt ON frt.fr_fringe_type_id = frl.fr_fringe_type_id
       LEFT OUTER JOIN (SELECT     pb.project_id,
                                   tcg.tc_fringe_payout_id
