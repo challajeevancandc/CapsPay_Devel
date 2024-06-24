@@ -1156,7 +1156,7 @@ AS
                  INNER JOIN Capspay.Fr_Fringe_Line frl ON Frl.fr_fringe_line_id = Tcf.fr_fringe_line_id
                                                           AND Frl.is_pay_to_employee = 1
                                                           AND Frl.pay_type_code = Tcg.pay_type_code
-                                                          AND Frl.is_deleted = 0
+                                                          AND Frl.is_deleted = 0 AND frl.Is_Info_Only=0
                  INNER JOIN Capspay.Fr_Fringe_Mapping frm ON Frm.fr_fringe_type_id = Frl.fr_fringe_type_id
                                                              AND Frm.fr_fringe_rule_id = Frl.fr_fringe_rule_id
                                                              AND Frm.client_id = Proj.client_id

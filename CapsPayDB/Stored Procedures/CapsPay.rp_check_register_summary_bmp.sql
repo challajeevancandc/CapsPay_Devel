@@ -730,7 +730,7 @@ AS
           INNER JOIN Capspay.Tc_Fringe billing ON tch.timecard_header_id = billing.timecard_header_id
                                                   AND billing.is_deleted = 0
           INNER JOIN Capspay.Fr_Fringe_Line frLine ON billing.fr_fringe_line_id = frLine.fr_fringe_line_id
-                                                      AND frLine.is_bill_to_client = 1
+                                                      AND frLine.is_bill_to_client = 1 AND frLine.Is_Info_Only=0
           INNER JOIN Capspay.Fr_Fringe_Type frType ON frLine.fr_fringe_type_id = frType.fr_fringe_type_id
           WHERE      frType.is_holiday = 0
                      AND frType.is_vacation = 0

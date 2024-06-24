@@ -393,6 +393,8 @@ AS
                FROM   #tmp_gross_lines tcg
                JOIN   Capspay.Tc_Fringe tcf ON tcg.timecard_header_id = tcf.timecard_header_id
                                                AND tcf.is_deleted = 0
+               JOIN CapsPay.Fr_Fringe_Line frl ON frl.Fr_Fringe_Line_Id = tcf.Fr_Fringe_Line_Id
+			                                  AND frl.Is_Info_Only=0
                GROUP  BY
                 tcg.timecard_header_id,
                 tcf.fringe_rate)

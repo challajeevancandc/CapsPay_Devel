@@ -4336,6 +4336,8 @@ AS
             ON tcd.timecard_day_id = tcf.timecard_day_id
                AND tcd.is_deleted = 0
                AND tcf.is_deleted = 0
+      INNER JOIN CapsPay.Fr_Fringe_Line frl ON frl.Fr_Fringe_Line_Id = tcf.Fr_Fringe_Line_Id
+	          AND frl.Is_Info_Only=0
         INNER JOIN CapsPay.Tc_Timecard_Header tch
             ON tch.timecard_header_id = tcf.timecard_header_id
                AND tch.is_deleted = 0

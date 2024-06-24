@@ -288,6 +288,7 @@ AS
 	  --select ttd.*
       FROM   #tworking
              JOIN CapsPay.Tc_Fringe tf ON tf.Tc_Fringe_Id = #tworking.idtc_fringe
+			 JOIN CapsPay.Fr_Fringe_Line frl ON frl.Fr_Fringe_Line_Id = tcf.Fr_Fringe_Line_Id AND frl.Is_Info_Only=0
 			 JOIN CapsPay.Tc_Timecard_Day ttd ON ttd.Timecard_Day_Id = tf.Timecard_Day_Id
 	  WHERE #tworking.record_type IN ('Fringe')
 	  AND #tworking.work_date is NULL

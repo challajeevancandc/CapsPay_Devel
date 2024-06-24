@@ -397,7 +397,7 @@ FROM CapsPay.Tc_Timecard_Header tched
 		ON tched.Timecard_Header_Id = fringe.Timecard_Header_Id
 			AND fringe.Is_Deleted = 0
 	INNER JOIN CapsPay.Fr_Fringe_Line frl
-		ON frl.Fr_Fringe_Line_Id = Fringe.Fr_Fringe_Line_Id
+		ON frl.Fr_Fringe_Line_Id = Fringe.Fr_Fringe_Line_Id AND frl.Is_Info_Only=0
 	INNER JOIN CapsPay.Fr_Fringe_Type ftype
 		ON ftype.Fr_Fringe_Type_Id = frl.Fr_Fringe_Type_Id
 		AND ftype.Is_Deleted = 0		

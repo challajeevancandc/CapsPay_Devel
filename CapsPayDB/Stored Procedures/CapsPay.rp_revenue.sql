@@ -526,7 +526,7 @@ UNION ALL
       INNER JOIN capspay.Tc_Fringe fee ON tch.timecard_header_id = fee.timecard_header_id
                                   AND fee.is_deleted = 0
       INNER JOIN capspay.Fr_Fringe_Line frLine ON fee.Fr_Fringe_Line_id = frLine.Fr_Fringe_Line_id
-                                          AND frLine.is_bill_to_client = 1
+                                          AND frLine.is_bill_to_client = 1 AND frLine.Is_Info_Only=0
       INNER JOIN capspay.Fr_Fringe_Type frType ON frLine.Fr_Fringe_Type_id = frType.Fr_Fringe_Type_id
                                           AND frType.is_deleted = 0
       WHERE      (frType.is_holiday = 0

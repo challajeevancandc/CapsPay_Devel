@@ -599,7 +599,7 @@ AS
               INNER JOIN Capspay.Tc_Fringe tcf ON tcf.timecard_header_id = tch.timecard_header_id
                                                   AND tcf.is_deleted = 0
 			  INNER JOIN CapsPay.Fr_Fringe_Line fline ON tcf.Fr_Fringe_line_Id = fline.fr_fringe_line_Id
-														and fline.is_bill_to_client = 1
+														and fline.is_bill_to_client = 1 AND fline.Is_Info_Only=0
 			  UNION ALL
 			  SELECT	inv.invoice_num AS invoiceNum,
 						inv.Invoice_Group_Id AS idinvoicegroup,

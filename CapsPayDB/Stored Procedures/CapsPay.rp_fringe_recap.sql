@@ -1641,7 +1641,7 @@ BEGIN
                AND fringe.Is_Deleted = 0
         INNER JOIN CapsPay.Fr_Fringe_Line frLine
             ON fringe.Fr_Fringe_Line_Id = frLine.Fr_Fringe_Line_Id
-               AND frLine.Is_Bill_To_Client = 1
+               AND frLine.Is_Bill_To_Client = 1 AND frLine.Is_Info_Only=0
         INNER JOIN CapsPay.Fr_Fringe_Type frType
             ON frLine.Fr_Fringe_Type_Id = frType.Fr_Fringe_Type_Id
         INNER JOIN CapsPay.Tc_Timecard_Header tcHed

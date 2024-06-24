@@ -2363,7 +2363,7 @@ INSERT INTO #tmp_gross_lines_details
       INNER JOIN CapsPay.Tc_Fringe tcf ON tchk.timecard_header_id = tcf.timecard_header_id
                                           --AND tcf.timecard_day_id = tcd.timecard_day_id
                                           AND tcf.is_deleted = 0
-      INNER JOIN CapsPay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = tcf.fr_fringe_line_id
+      INNER JOIN CapsPay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = tcf.fr_fringe_line_id AND frl.Is_Info_Only=0
                                                --AND frl.is_deleted = 0
       INNER JOIN CapsPay.Fr_Fringe_Type fr_type ON fr_type.fr_fringe_type_id = frl.fr_fringe_type_id
                                                    AND fr_type.is_deleted = 0
@@ -2986,7 +2986,9 @@ SELECT     tcf.timecard_header_id,
                                                         AND tcd.timecard_day_id = tcf.timecard_day_id
                                                         AND tcd.is_deleted = 0
               INNER JOIN CapsPay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = tcf.fr_fringe_line_id
-                                                       --AND frl.is_deleted = 0
+                                                       --AND frl.is_deleted = 0 
+													   AND frl.Is_Info_Only=0
+
               INNER JOIN CapsPay.Fr_Fringe_Type frt ON frt.fr_fringe_type_id = frl.fr_fringe_type_id
                                                        AND frt.is_deleted = 0
               INNER JOIN CapsPay.Fr_Fringe_Rule fr ON fr.fr_fringe_rule_id = frl.fr_fringe_rule_id
@@ -3208,6 +3210,8 @@ FROM       #tmp_tch_keys tchk
 	LEFT JOIN  #tmp_inv_batches invb ON invb.invoice_num = inv.invoice_num
       INNER JOIN CapsPay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = tcf.fr_fringe_line_id
                                                --AND frl.is_deleted = 0
+											   AND frl.Is_Info_Only=0
+
       INNER JOIN CapsPay.Fr_Fringe_Type fr_type ON fr_type.fr_fringe_type_id = frl.fr_fringe_type_id
                                                    AND fr_type.is_deleted = 0
       LEFT JOIN  CapsPay.Su_Lookup lkp ON lkp.value = tcf.calc_by

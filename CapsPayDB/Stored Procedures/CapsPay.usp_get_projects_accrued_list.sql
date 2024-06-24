@@ -55,7 +55,7 @@ AS
                                                               AND Proj_emp.is_deleted = 0
       INNER JOIN      Capspay.Em_Employee cl_emp ON Cl_emp.employee_id = Proj_emp.employee_id
                                                     AND Cl_emp.is_deleted = 0
-      INNER JOIN      Capspay.Fr_Fringe_Line frl ON Tcf.fr_fringe_line_id = Frl.fr_fringe_line_id
+      INNER JOIN      Capspay.Fr_Fringe_Line frl ON Tcf.fr_fringe_line_id = Frl.fr_fringe_line_id AND frl.Is_Info_Only=0
       INNER JOIN      Capspay.Fr_Fringe_Type frt ON Frt.fr_fringe_type_id = Frl.fr_fringe_type_id
       LEFT OUTER JOIN (SELECT     Pb.project_id,
                                   Tcg.tc_fringe_payout_id

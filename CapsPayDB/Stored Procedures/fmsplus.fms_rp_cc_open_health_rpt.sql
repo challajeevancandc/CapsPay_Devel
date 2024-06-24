@@ -145,7 +145,7 @@ inner join
 inner join 
 	CapsPay.fr_fringe_line frln
 		on tcfr.fr_fringe_line_id = frln.fr_fringe_line_id
-		and frln.is_deleted = 0
+		and frln.is_deleted = 0 AND frln.Is_Info_Only=0
 inner join 
 	CapsPay.fr_fringe_type frty
 		on frln.Fr_Fringe_Type_Id = frty.Fr_Fringe_Type_Id

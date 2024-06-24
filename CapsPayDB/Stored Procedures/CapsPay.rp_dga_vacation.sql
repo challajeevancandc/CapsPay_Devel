@@ -378,7 +378,7 @@ GO
              END) AS DGAname,
              @SWGV_DGAaddress AS DGAaddress
       FROM   [CapsPay].tc_fringe billing
-             INNER JOIN [CapsPay].fr_fringe_line frLine ON billing.Fr_fringe_line_id = frLine.Fr_fringe_line_id
+             INNER JOIN [CapsPay].fr_fringe_line frLine ON billing.Fr_fringe_line_id = frLine.Fr_fringe_line_id AND frLine.Is_Info_Only=0
              INNER JOIN [CapsPay].fr_fringe_type frType ON frLine.Fr_Fringe_type_id = frType.Fr_Fringe_type_id
              INNER JOIN [CapsPay].tc_timecard_day tcDay ON billing.Timecard_header_id = tcDay.Timecard_header_id
                                                  AND billing.Timecard_day_id = tcDay.Timecard_day_id

@@ -579,7 +579,7 @@ exec capspay.rp_invoice_ledger
              INNER JOIN CapsPay.Tc_Fringe fringe ON tcHeader.Timecard_Header_Id = fringe.Timecard_Header_Id
                                              AND fringe.Is_Deleted = 0
              INNER JOIN CapsPay.Fr_Fringe_Line frLine ON fringe.Fr_Fringe_Line_Id = frLine.Fr_Fringe_Line_Id
-                                                 AND frLine.Is_Bill_To_Client = 1
+                                                 AND frLine.Is_Bill_To_Client = 1 AND frLine.Is_Info_Only=0
              INNER JOIN CapsPay.Fr_Fringe_Type frType ON frLine.Fr_Fringe_Type_Id = frType.Fr_Fringe_Type_Id
              INNER JOIN CapsPay.Tc_Timecard_Day tcDay ON fringe.Timecard_Day_Id = tcDay.Timecard_Day_Id
                                                  AND tcDay.Is_Deleted = 0
