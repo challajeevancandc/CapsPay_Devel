@@ -86,10 +86,8 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public boolean processEmployees(Integer eorId, Long invoiceGroupId, String payDate, Map<Integer, 
 			List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, Integer updateUser) throws Exception {
-		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		String updatedUser = updateUser+"";
+		String methodName = new Throwable().getStackTrace()[0].getMethodName(),updatedUser = updateUser+"",step = "EORTax",lastName="",firstName="",last4ssn="";
 		Integer eorEmpId =0;
-		String step = "EORTax";
 		logger.info("processEmployees - Started");
 		STEPayrollCalculator ste = null;
 		
@@ -175,7 +173,11 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 				List<GtnStateW4Dto> empStateW4List = null;	
 				
 				while (grossRow != null) {
-					
+					lastName=grossRow.getLastName();
+					firstName=grossRow.getFirstName();
+					String ssn=grossRow.getSsn().trim();
+					last4ssn=ssn.substring(ssn.length()-4);
+					eorEmpId=grossRow.getEorEmployeeId();
 					//logger.info("EOR Taxes - Employee #: " + grossRow.getSsn());
 					gtnData = new GtnGrossData();
 					
@@ -291,7 +293,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 					gtnCalculationService.loadEmployeeAddress(gtnData, gtnData.getEorEmployeeId(), payDate); // can be moved out of the loop
 					
 					int eorEmployeeId = gtnData.getEorEmployeeId();
-					eorEmpId=eorEmployeeId;
+
 					empcertificateList = certificatesList.stream()
 														.filter(e -> e.getEorEmployeeId()==eorEmployeeId)
 														.collect(Collectors.toList());
@@ -595,7 +597,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 			commonDao.saveAPILog(methodName, step, "EOR-processEmployees Completed :"+invoiceGroupId, updateUser + "");
 			logger.info("processEmployees - Completed");
 		} catch (Exception e) {
-			saveInvoiceMessage(invoiceGroupId, updateUser, "GTN-EorTax","Symmetry Tax Calculation Error for Employee : "+eorEmpId);
+			saveInvoiceMessage(invoiceGroupId, updateUser, "GTN-EorTax","Symmetry Tax Calculation Error for Employee : "+lastName+", "+firstName+", "+last4ssn);
 			commonDao.saveAPILog(methodName, step, "Exception occurred in EOR-processEmployees for Emp : "+eorEmpId+" and invoiceGroup :"+invoiceGroupId+"-"+ ExceptionUtils.getStackTrace(e), updateUser + "");
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			return false;

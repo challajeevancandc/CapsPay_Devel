@@ -68,9 +68,9 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 	public boolean processEmployees(Integer eorId, Long invoiceGroupId, String payDate,
 			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, Integer updateUser) throws Exception {
 		logger.info("processEmployees Started");
-		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		String methodName = new Throwable().getStackTrace()[0].getMethodName(),step = "BillingTax",lastName="",firstName="",last4ssn="";
 		Integer eorEmpId =0;
-		String step = "BillingTax";
+
 		STEPayrollCalculator ste = null;
 		
 		try {
@@ -146,7 +146,11 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 				List<GtnStateW4Dto> empStateW4List = null;	
 						
 				while (grossRow != null) {
-
+					lastName=grossRow.getLastName();
+					firstName=grossRow.getFirstName();
+					String ssn=grossRow.getSsn().trim();
+					last4ssn=ssn.substring(ssn.length()-4);
+					eorEmpId=grossRow.getEorEmployeeId();
 					//logger.info("Billing Taxes - Employee #: " + grossRow.getSsn());
 					gtnData = new GtnGrossData();
 					//gtnData.setNonTaxableFicaAndMediGrossValue(grossRow.getNonTaxableFicaAndMediGrossValue());
@@ -195,7 +199,6 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 					gtnData.setOverTimeWageHours(grossRow.getOverTimeWageHours());
 					
 					int eorEmployeeId = gtnData.getEorEmployeeId();
-					eorEmpId=eorEmployeeId;
 
 					// Load deductions
 					gtnData.setDeductionList(deductionList.get(gtnData.getEorEmployeeId()));
@@ -474,7 +477,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 				}
 			}
 		} catch (Exception e) {
-			saveInvoiceMessage(invoiceGroupId, updateUser, "GTN-BillingTax","Symmetry Tax Calculation Error for Employee : "+eorEmpId);
+			saveInvoiceMessage(invoiceGroupId, updateUser, "GTN-BillingTax","Symmetry Tax Calculation Error for Employee : "+lastName+", "+firstName+", "+last4ssn);
 			commonDao.saveAPILog(methodName, step, "Exception occurred in BillingTax-processEmployees for Emp : "+eorEmpId+" and invoiceGroup :"+invoiceGroupId+"-"+ ExceptionUtils.getStackTrace(e), updateUser + "");
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			return false;
