@@ -63,7 +63,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public boolean processEmployees(Integer eorId, Long invoiceGroupId, String payDate,
-			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, Integer updateUser) throws Exception {
+			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, Integer updateUser,String message) throws Exception {
 		logger.info("processEmployees Started");
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		Integer eorEmpId =0;
@@ -471,6 +471,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 				}
 			}
 		} catch (Exception e) {
+			message="Symmetry Tax Calculation Error for Employee :"+eorEmpId;
 			commonDao.saveAPILog(methodName, step, "Exception occurred in BillingTax-processEmployees for Emp : "+eorEmpId+" and invoiceGroup :"+invoiceGroupId+"-"+ ExceptionUtils.getStackTrace(e), updateUser + "");
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			return false;

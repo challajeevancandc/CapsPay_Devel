@@ -75,10 +75,10 @@ public interface GtnService {
 	void saveOrUpdateMinorTrustFunds(Long invoiceGroupId, String payDate, Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception;
 
 	boolean calculatedEorTaxes(Integer eorId, Long invoiceGroupId, String payDate,
-			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception;
+			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, Integer updateUser, PreInvoiceAuditDto invGrpDetail,String message) throws Exception;
 
 	boolean calculatedBillingTaxes(Integer eorId, Long invoiceGroupId, String payDate,
-			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception;
+			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, Integer updateUser, PreInvoiceAuditDto invGrpDetails,String message) throws Exception;
 
 	String reIssueChecks(Long invoiceGroupId, String payDate, Integer updateUser);
 
