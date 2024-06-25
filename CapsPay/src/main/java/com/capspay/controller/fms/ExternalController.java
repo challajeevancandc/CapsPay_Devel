@@ -4825,12 +4825,12 @@ public class ExternalController extends ErrorHandlingController {
         if (employeeMappingDto != null) {
             // when I9 is not null
             eorEmployeeId = eorEmployeeId != null ? eorEmployeeId : CommonUtil.nullCheck(employeeMappingDto.getEorEmployeeId());
-            i9FormData.setEorEmployeeId(eorEmployeeId);
             List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorId, eorEmployeeId);
             EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);
             BeanUtils.copyProperties(eorEmployeeData, eorEmployeeDataDto);
             try {
                 if (i9FormData != null) {
+                    i9FormData.setEorEmployeeId(eorEmployeeId);
                     if (CommonUtil.nullCheck(i9FormData.getIsSkipped()) == 0) {
                         if (i9FormData.getEmployeeStatus() == null) {
                             if (!CommonUtil.nullCheck(fileInputId).equals(0)) {
