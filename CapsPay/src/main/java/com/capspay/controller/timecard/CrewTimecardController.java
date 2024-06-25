@@ -179,7 +179,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 					if (isExternalUser == 1) {
 						List<CrewTimecardDayDto> timecardDayList = crewTimecardHeaderDto.getTimecardDayList();
 						List<CrewTimecardDayDto> shootDayList = crewTimecardService.getCrewTimecardDayList(crewTimecardHeaderDto.getTimecardHeaderId());
-						if (crewTimecardHeaderDto.getTimecardHeaderId() != null) {
+						if (crewTimecardHeaderDto.getTimecardHeaderId() != null && timecardDayList != null && !timecardDayList.isEmpty()) {
 							if (shootDayList != null && !shootDayList.isEmpty()) {
 								for (int i = 0; i < shootDayList.size(); i++) {
 									if (timecardDayList.get(i).getGridDate().equals(shootDayList.get(i).getGridDate())) {
@@ -187,11 +187,9 @@ public class CrewTimecardController extends ErrorHandlingController  {
 									}
 								}
 							}
-							if (timecardDayList != null && !timecardDayList.isEmpty()) {
-								for (int i = 0; i < timecardDayList.size(); i++) {
-									if (timecardDayList.get(i).getIsNdb() != null && timecardDayList.get(i).getIsNdb().compareTo(1) == 0 && (timecardDayList.get(i).getCrewCallTime()==null || (timecardDayList.get(i).getCrewCallTime()!=null && timecardDayList.get(i).getCrewCallTime().compareTo(BigDecimal.ZERO) <= 0))) {
-										throw new Exception("You must enter a Crew Call Time on the Batch screen if there is NDB");
-									}
+							for (int i = 0; i < timecardDayList.size(); i++) {
+								if (timecardDayList.get(i).getIsNdb() != null && timecardDayList.get(i).getIsNdb().compareTo(1) == 0 && (timecardDayList.get(i).getCrewCallTime() == null || (timecardDayList.get(i).getCrewCallTime() != null && timecardDayList.get(i).getCrewCallTime().compareTo(BigDecimal.ZERO) <= 0))) {
+									throw new Exception("You must enter a Crew Call Time on the Batch screen if there is NDB");
 								}
 							}
 
