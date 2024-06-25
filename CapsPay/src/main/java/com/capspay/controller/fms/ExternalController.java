@@ -100,6 +100,7 @@ import java.util.concurrent.CompletableFuture;
 
 
 import static com.capspay.utils.ApplicationConstants.*;
+import org.apache.commons.lang.exception.ExceptionUtils;
 
 @RestController
 public class ExternalController extends ErrorHandlingController {
@@ -1837,7 +1838,7 @@ public class ExternalController extends ErrorHandlingController {
             }
             return rtnStatus;
         } catch (Exception e) {
-            errorMessage = "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + e.getMessage();
+            errorMessage = "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + ExceptionUtils.getStackTrace(e);
             payrollInputData.setException(errorMessage);
             payrollInputData = payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, Integer.parseInt(userId.trim()));
             throw e;
