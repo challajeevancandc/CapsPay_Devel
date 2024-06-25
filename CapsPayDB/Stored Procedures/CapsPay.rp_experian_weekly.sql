@@ -22,7 +22,7 @@ AS
 	SET @P_Invoice_Date_From = '05/09/2024'
 	SET	@P_Invoice_Date_To = '05/09/2024'
 	SET @P_Rpt_Fmt = 'TXT'
-	SET @P_Eor_Id = 3  --1 = CAPS, 3 = PAI
+	SET @P_Eor_Id = 1  --1 = CAPS, 3 = PAI
 	SET @P_User_Id = 47069
 	SET @P_File_Type = 1
 */
@@ -5295,7 +5295,7 @@ AS
 
 	insert into #final_agg
 	select distinct y.ssn, y.employee_id, y.birth_date, y.first_name, y.middle_initial, y.last_name, y.street, y.city, y.state, y.zip, y.country, y.hire_date, y.rehire_date, y.lastworkdate, 
-		x.suinum, x.occ_description, x.Work_State, y.periodstartdate, y.periodenddate, y.paydate, y.payfrequency, 0 as hours, x.ytdhoursworked as ytdhours, 0 as gross, x.ytdgross, y.rate, y.ratetype, x.pay_type, y.empstatus, y.email
+		x.suinum, x.occ_description, isnull(x.Work_State,''), y.periodstartdate, y.periodenddate, y.paydate, y.payfrequency, 0 as hours, x.ytdhoursworked as ytdhours, 0 as gross, x.ytdgross, y.rate, y.ratetype, x.pay_type, y.empstatus, y.email
 	from (select ssn, employee_id, birth_date, first_name, middle_initial, last_name, street, city, state, zip, country, hire_date, rehire_date, lastworkdate, 
 		periodstartdate, periodenddate, paydate, payfrequency, rate, ratetype, pay_type, empstatus, email
 		from employees
@@ -5538,7 +5538,6 @@ AS
 	else if @P_File_Type = 3
 		select [data] from #final_out_paycode order by sortOrder, data
 
-
 	IF OBJECT_ID('tempdb..#pe_pay_rate') IS NOT NULL
     DROP TABLE #pe_pay_rate;
 
@@ -5625,7 +5624,6 @@ AS
 
 	IF OBJECT_ID('tempdb..#ps_proj_payfreq') IS NOT NULL
 	DROP TABLE #ps_proj_payfreq
-
 
 END 
 
