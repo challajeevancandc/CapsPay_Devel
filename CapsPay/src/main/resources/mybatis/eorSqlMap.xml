@@ -165,4 +165,8 @@
 		       AND Eor_Year = #{eorYear}
 		       AND Eor_Id = #{eorId};
     </update>
+
+	<select id="getExperiantDataWeekly" resultType="map" parameterType="com.capspay.dto.eor.ExperianExportRequestDto">
+		EXEC CapsPay.rp_experian_weekly #{invoiceGroupFrom}, #{invoiceGroupTo}, #{invoiceDateFrom}, #{invoiceDateTo}, #{reportFormat}, #{userId}, #{eorId}, #{fileType}
+	</select>
 </mapper>
