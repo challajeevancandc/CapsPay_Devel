@@ -25,7 +25,7 @@ import java.util.Map;
 @Component("automateUploadExperianExportFileService")
 public class AutomateUploadExperianExportFileService {
 
-    private static final Logger logger = LoggerFactory.getLogger(AutomateSendInvoicePacketEmailService.class);
+    private static final Logger logger = LoggerFactory.getLogger(AutomateUploadExperianExportFileService.class);
 
     @Autowired
     private Environment environment;
