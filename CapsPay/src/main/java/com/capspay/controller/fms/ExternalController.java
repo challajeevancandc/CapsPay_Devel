@@ -5322,7 +5322,7 @@ public class ExternalController extends ErrorHandlingController {
                     responseHireLocations.add(responseHireLocation);
                 });
             }
-            response.put("isSuccess", 1);
+            response.put("isSuccess", isListAvaliable ? 1 : 0);
             response.put("message", isListAvaliable ? "Hire Location retrieved successfully" : "No Hire Location found for this combination");
             response.put("hireLocationList", isListAvaliable ? responseHireLocations : null);
         } catch (Exception e) {
