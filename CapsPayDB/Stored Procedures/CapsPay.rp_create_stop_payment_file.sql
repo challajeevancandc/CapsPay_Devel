@@ -92,7 +92,7 @@ AS
 	SUBSTRING(#tResult.Stop_Payment_Action_Type, 1, 2),
 	RIGHT(CONCAT('00000000000', REPLACE(CONVERT(VARCHAR(20), #tResult.Amount), '.', '')), 11),
 	SPACE(8),
-	RIGHT(CONCAT("0000000000", (CONVERT(VARCHAR(10), #tResult.Check_Number))), 10),
+	RIGHT(CONCAT('0000000000', (CONVERT(VARCHAR(10), #tResult.Check_Number))), 10),
 	SUBSTRING(CONCAT(#tResult.Payee, SPACE(30)), 1, 21),
 	SPACE(3),
 	FORMAT(#tResult.pay_date, 'yyyyMMdd'),
