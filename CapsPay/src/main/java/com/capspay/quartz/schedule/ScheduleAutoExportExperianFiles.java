@@ -8,7 +8,7 @@ import org.springframework.scheduling.quartz.QuartzJobBean;
 
 public class ScheduleAutoExportExperianFiles  extends QuartzJobBean {
 
-    private static final Logger logger = LoggerFactory.getLogger(ScheduleAutoSendInvoicePacketEmail.class);
+    private static final Logger logger = LoggerFactory.getLogger(ScheduleAutoExportExperianFiles.class);
 
     private AutomateUploadExperianExportFileService automateUploadExperianExportFileService;
 
