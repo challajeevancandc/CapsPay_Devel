@@ -59,7 +59,7 @@ public class AutomateUploadExperianExportFileService {
                 String formattedDate = formatter.format(toDayDate);
                 Calendar calendar = Calendar.getInstance();
                 calendar.setTime(toDayDate);
-                calendar.add(Calendar.WEEK_OF_YEAR, -1);
+                calendar.add(Calendar.DAY_OF_YEAR, -6);
                 Date oneWeekBackDate = calendar.getTime();
                 String formattedOneWeekBackDate = formatter.format(oneWeekBackDate);
                 experianExportRequestDto.setInvoiceDateFrom(formattedOneWeekBackDate);
@@ -69,6 +69,7 @@ public class AutomateUploadExperianExportFileService {
                 experianExportRequestDto.setEorId(eorType[i]);
                 //experianExportRequestDto.setFileType(1);
                 String folderPath = environment.getProperty("MOUNT_PATH") + "experianExportFiles/";
+                String archiveFolderPath = environment.getProperty("MOUNT_PATH") + "experianExportFilesArchive/";
                 String eorTypePathNumber = "CAPS_00037128_17679_";
                 if(eorType[i] == 3) {
                     eorTypePathNumber = "PAI_00037128_17697_";
@@ -82,18 +83,24 @@ public class AutomateUploadExperianExportFileService {
 
                     List<Map<String, Object>> expEmployeeTypeResponseDto = eorDao.exportExperianGeneratedFiles(experianExportRequestDto);
                     String filePath = "";
+                    String archiveFilePath = "";
                     DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyyMMdd HHmmss");
                     String timestamp = LocalDateTime.now().format(dateFormatter);
                     String staticFilePath = folderPath + "CastandCrew_" + eorTypePathNumber;
+                    String staticArchiveFilePath = archiveFolderPath + "CastandCrew_" + eorTypePathNumber;
                     if (expType[j] == 1) {
                         filePath = staticFilePath + timestamp + "_EMPLOYEEPAYROLL_EESV1" +".txt";
+                        archiveFilePath = staticArchiveFilePath + timestamp + "_EMPLOYEEPAYROLL_EESV1" +".txt";
                     } else if (expType[j] == 2) {
                         filePath = staticFilePath + timestamp + "_LOCATION_EESV1" +".txt";
+                        archiveFilePath = staticArchiveFilePath + timestamp + "_LOCATION_EESV1" +".txt";
                     } else if (expType[j] == 3) {
                         filePath = staticFilePath + timestamp + "_PAYCODE_EESV1" +".txt";
+                        archiveFilePath = staticArchiveFilePath + timestamp + "_PAYCODE_EESV1" +".txt";
                     }
                     commonDao.saveAPILog(methodName, scheduleJob, "File Path Name for  EXPERIANEXPORT JOb is  - " + filePath.replaceAll(" ", "_"), "");
-                    BufferedWriter writer = new BufferedWriter(new FileWriter(filePath.replaceAll(" ", "_")));
+                    BufferedWriter writer1 = new BufferedWriter(new FileWriter(filePath.replaceAll(" ", "_")));
+                    BufferedWriter writer2 = new BufferedWriter(new FileWriter(archiveFilePath.replaceAll(" ", "_")));
                     try {
                         for (Map<String, Object> row : expEmployeeTypeResponseDto) {
                             StringBuilder rowString = new StringBuilder();
@@ -105,18 +112,26 @@ public class AutomateUploadExperianExportFileService {
                                 }
                                 rowString.append(" ");
                             }
-                            if (rowString.length() > 0) {
-                                rowString.setLength(rowString.length() - 2);
+                            if (rowString.length() > 1) {
+                                rowString.setLength(rowString.length() - 1);
                             }
-                            writer.write(rowString.toString());
-                            writer.newLine();
-                            writer.newLine();
+                            writer1.write(rowString.toString());
+                            writer1.newLine();
+                            writer2.write(rowString.toString());
+                            writer2.newLine();
                         }
                         commonDao.saveAPILog(methodName, scheduleJob, "List has been written to " + filePath, "");
-                        writer.close();
-                    } catch (IOException | SQLException e) {
+                        writer1.close();
+                        writer2.close();
+                    } catch (FileNotFoundException fnfe) {
+                        commonDao.saveAPILog(methodName, scheduleJob, "Error Occurred For the Job is - " + fnfe.getMessage(), "");
+                        throw new RuntimeException(fnfe);
+                    } catch (IOException ioe) {
+                        commonDao.saveAPILog(methodName, scheduleJob, "Error Occurred For the Job is - " + ioe.getMessage(), "");
+                        throw new RuntimeException(ioe);
+                    } catch (Exception e) {
                         commonDao.saveAPILog(methodName, scheduleJob, "Error Occurred For the Job is - " + e.getMessage(), "");
-                        e.printStackTrace();
+                        throw new RuntimeException(e);
                     }
                 }
             }
