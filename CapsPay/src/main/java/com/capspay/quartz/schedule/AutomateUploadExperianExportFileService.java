@@ -69,8 +69,8 @@ public class AutomateUploadExperianExportFileService {
                     experianExportRequestDto.setUserId(expUserId);
                     experianExportRequestDto.setEorId(eorType[i]);
                     //experianExportRequestDto.setFileType(1);
-                    String folderPath = environment.getProperty("MOUNT_PATH") + "experianExportFiles/";
-                    String archiveFolderPath = environment.getProperty("MOUNT_PATH") + "experianExportFilesArchive/";
+                    String folderPath = environment.getProperty("EXPERIAN_PATH");
+                    String archiveFolderPath = environment.getProperty("EXPERIAN_PATH") + "archive/";
                     String eorTypePathNumber = "CAPS_00037128_17679_";
                     if (eorType[i] == 3) {
                         eorTypePathNumber = "PAI_00037128_17697_";
