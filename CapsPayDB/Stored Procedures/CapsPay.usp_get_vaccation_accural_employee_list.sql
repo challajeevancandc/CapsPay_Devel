@@ -39,7 +39,8 @@ AS
                             ON emptype.Employee_Type_Id    = emp.Employee_Type_Id
                                AND  emptype.Is_Deleted     = 0
                 WHERE
-                        vac.Client_Id = @P_Client_Id;
+                        vac.Client_Id = @P_Client_Id
+						AND vacemp.Is_Exclude_From_Calculation=0;
 
             END;
 
@@ -85,7 +86,8 @@ AS
                                     vacemp.Is_Deleted          = 0
                                     AND vacemp.Is_Eligible     = 1
                                     AND vacemp.Client_Id       = @P_Client_Id
-                                    AND vacemp.Eor_Employee_Id = @P_Eor_Employee_Id;
+                                    AND vacemp.Eor_Employee_Id = @P_Eor_Employee_Id
+									AND vacemp.Is_Exclude_From_Calculation=0;;
 
 
 

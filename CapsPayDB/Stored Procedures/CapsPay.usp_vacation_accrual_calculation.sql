@@ -223,7 +223,8 @@ AS
                 CapsPay.Vacation_Accrual          vacacc
                     ON vacacc.Client_Id       = vacemp.Client_Id
                        AND  vacacc.Is_Active  = 1
-                       AND  vacacc.Is_Deleted = 0;
+                       AND  vacacc.Is_Deleted = 0
+					   AND  vacemp.Is_Exclude_From_Calculation=0
         DROP TABLE IF EXISTS #vaccdetails;
         SELECT
                 b.Client_Id,
@@ -325,7 +326,8 @@ AS
             JOIN
                 #calcnumbers                      cal
                     ON cal.Client_Id            = vacemp.Client_Id
-                       AND  cal.Eor_Employee_Id = vacemp.Eor_Employee_Id;
+                       AND  cal.Eor_Employee_Id = vacemp.Eor_Employee_Id
+					   WHERE vacemp.Is_Exclude_From_Calculation=0;
 
     END;
 
