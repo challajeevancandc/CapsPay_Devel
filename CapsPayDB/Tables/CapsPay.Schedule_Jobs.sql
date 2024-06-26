@@ -6,9 +6,10 @@ CREATE TABLE [CapsPay].[Schedule_Jobs]
 [Created_By] [int] NULL,
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
-[Is_Deleted] [bit] NULL CONSTRAINT [DF_Schedule_Job_Is_Deleted] DEFAULT ((0))
+[Is_Deleted] [bit] NULL CONSTRAINT [DF_Schedule_Job_Is_Deleted] DEFAULT ((0)),
 --[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 --[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+[Recent_Job_Launch_Time] [datetime] NULL
 CONSTRAINT [PK_Schedule_Jobs] PRIMARY KEY CLUSTERED
 (
 	[Schedule_Job_Id] ASC
@@ -38,14 +39,16 @@ SET NOCOUNT ON
                                                              Created_By,
                                                              Updated_On,
                                                              Updated_By,
-                                                             Is_Deleted)
+                                                             Is_Deleted,
+															 Recent_Job_Launch_Time)
     SELECT      dd.Schedule_Job_Id,
                 dd.Schedule_Job,
                 dd.Created_On,
                 dd.Created_By,
                 dd.Updated_On,
                 dd.Updated_By,
-                dd.Is_Deleted
+                dd.Is_Deleted,
+				dd.Recent_Job_Launch_Time
       FROM      Inserted id
      INNER JOIN Deleted dd
         ON id.Schedule_Job_Id = dd.Schedule_Job_Id
@@ -54,7 +57,8 @@ SET NOCOUNT ON
                OR   ISNULL(id.Created_By, 0) != ISNULL(dd.Created_By, 0)
                OR   ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
                OR   ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
-               OR   ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0));
+               OR   ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+			   OR   ISNULL(id.Recent_Job_Launch_Time, '') != ISNULL(dd.Recent_Job_Launch_Time, ''));
 END;
 
 GO

@@ -500,4 +500,8 @@
 		AND inv.Is_Deleted=0
 		WHERE ing.Is_Deleted=0 AND inv.Invoice_Num=#{invoiceNumber};
 	</update>
+
+	<select id="getJobSchedules" parameterType="java.util.Map"  resultType="java.lang.Integer">
+		Select Schedule_Job_Id as jobScheduleId from CapsPay.Schedule_Jobs WITH (NOLOCK) where Is_Deleted=0 and Schedule_Job = #{scheduleJob};
+	</select>
 </mapper>

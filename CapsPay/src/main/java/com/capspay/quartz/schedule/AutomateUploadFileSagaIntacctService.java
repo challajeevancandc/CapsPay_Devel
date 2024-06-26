@@ -30,7 +30,7 @@ import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 @Component("automateUploadFileSagaIntacctService")
 public class AutomateUploadFileSagaIntacctService {
 
-    private static final Logger logger = LoggerFactory.getLogger(AutomateSendCODClientEmailService.class);
+    private static final Logger logger = LoggerFactory.getLogger(AutomateUploadFileSagaIntacctService.class);
 
     @Autowired
     Environment environment;
@@ -53,6 +53,7 @@ public class AutomateUploadFileSagaIntacctService {
     public void uploadFileSagaIntacct() {
         String methodName = new Throwable().getStackTrace()[0].getMethodName();
         String scheduledJob = "COPY_SAGE_EXPORT_FILES";
+        commonDao.jobStartedTime(scheduledJob);
         commonDao.saveAPILog(methodName, scheduledJob, "Sage File Copying process STARTED - " + 1, "");
         try {
             int isCheckIntervalEnabled = 0;

@@ -58,4 +58,6 @@ public interface CommonDao {
 	List<InvoiceNumberSageExportDto> getInvoiceNumbersForSageExport();
 
 	void updateInvoiceNumberTImestamp(Integer invoiceNumber);
+
+	void jobStartedTime(String scheduleJob);
 }
