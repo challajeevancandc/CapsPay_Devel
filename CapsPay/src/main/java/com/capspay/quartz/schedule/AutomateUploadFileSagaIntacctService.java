@@ -95,11 +95,10 @@ public class AutomateUploadFileSagaIntacctService {
                                 if (file.isFile()) {
                                     // Get the file name along with its extension
                                     String sourceFileName = file.getName();
-                                    commonDao.saveAPILog(methodName, scheduledJob, "SourceFile Name is " + sourceFileName + "with Invoice Num" + invcDtls.getInvoiceNum(), "");
                                     int dotIndex = sourceFileName.lastIndexOf('.');
                                     String destFileName = (dotIndex == -1) ? sourceFileName : sourceFileName.substring(0, dotIndex);
                                     if (destinationFileName.equals(destFileName)) {
-                                        commonDao.saveAPILog(methodName, scheduledJob, "File Found for Copy " + destFileName + "with Invoice Num" + invcDtls.getInvoiceNum(), "");
+                                        commonDao.saveAPILog(methodName, scheduledJob, "File Found for Copy " + destFileName + "with Invoice Num " + invcDtls.getInvoiceNum(), "");
                                         destinationFileName = sourceFileName;
                                         File destFile = new File(destinationPath, destinationFileName);
                                         if (destFile.exists()) {
