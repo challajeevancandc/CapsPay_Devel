@@ -8,11 +8,13 @@ import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
+import com.capspay.dao.projects.BatchDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -70,6 +72,9 @@ public class InvoiceController extends ErrorHandlingController {
 	UploadAPIDao uploadAPIDao;
 
 	@Autowired
+	BatchDao batchDao;
+
+	@Autowired
 	PayrollModificationsNotifierDao payrollModificationsNotifierDao;
 	
 	@RequestMapping(value = "/invoiceController/getInvoiceList", method = RequestMethod.GET,headers = "Accept=application/json")
@@ -120,7 +125,26 @@ public class InvoiceController extends ErrorHandlingController {
 	Integer updateInvoiceGroupOnHold(@RequestParam String invoiceGroupIds, @RequestParam Integer isOnHold) throws Exception {
 		logger.info("InvoiceController -> updateInvoiceGroupOnHold");
 		invoiceGroupIds = escapeHtml(invoiceGroupIds);
-		return invoiceService.updateInvoiceGroupOnHold(invoiceGroupIds, isOnHold);
+		int result = invoiceService.updateInvoiceGroupOnHold(invoiceGroupIds, isOnHold);
+
+		List<Long> igs = Arrays.stream(invoiceGroupIds.split(","))
+				.map(Long::parseLong)
+				.collect(Collectors.toList());
+
+		for (Long ig : igs) {
+			Map<String, Object> input = new HashMap<String, Object>();
+			input.put("invoiceGroupId", ig);
+			input.put("action", "Update");
+			CompletableFuture.runAsync(() -> {
+				try {
+					payrollModificationsNotifierDao.payrollModificationsNotifier(input);
+				} catch (Exception e) {
+					logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+				}
+			});
+		}
+
+		return result;
 	}
 
 	@RequestMapping(value = "/invoiceController/updateAchDebit", method = RequestMethod.POST, headers = "Accept=application/json")
