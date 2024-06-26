@@ -5,17 +5,21 @@ import static com.capspay.utils.GtnConstants.PENSION_BATCH;
 import static com.capspay.utils.GtnConstants.PROCESSED;
 import static com.capspay.utils.GtnConstants.RUNNING;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.ResourceBundle;
+import java.util.*;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ThreadPoolExecutor;
 
 import javax.jms.Message;
 import javax.jms.TextMessage;
 
+import com.capspay.controller.timecard.HourTimecardController;
+import com.capspay.dao.common.PayrollModificationsNotifierDao;
+import com.capspay.dto.timecard.HourTimecardDto;
+import com.capspay.dto.timecard.TimecardHeaderDto;
+import com.capspay.model.gtn.InvoiceGroup;
+import com.capspay.service.timecard.HourTimecardService;
+import com.capspay.utils.*;
 import org.apache.commons.lang.StringUtils;
 import org.json.JSONObject;
 import org.slf4j.Logger;
@@ -165,6 +169,9 @@ public class ConsumerProcessService {
 	GtnCalculationDao gtnCalculationDao;
 
 
+
+	@Autowired
+	PayrollModificationsNotifierDao payrollModificationsNotifierDao;
 
 	public void processConsumer(String type, String messageStr, Message message, String invoiceGroupId, int retryCount)throws Exception  {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
@@ -370,6 +377,18 @@ public class ConsumerProcessService {
 				//logger.debug("Invoice Group Id in the Checkprint Process " + invoiceGroupId);
 				commonDao.saveAPILog(methodName, "CHKPRINT", "Invoice Group Id in the Checkprint Process " + invoiceGroupId,  null);
 				this.printChecks(printJobs);
+
+				Map<String, Object> input = new HashMap<String, Object>();
+				input.put("invoiceGroupId", invoiceGroupId);
+				input.put("action", "Update");
+				CompletableFuture.runAsync(() -> {
+					try {
+						payrollModificationsNotifierDao.payrollModificationsNotifier(input);
+					} catch (Exception e) {
+						logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+					}
+				});
+
 			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_RERUNGTN)) {
 				PreInvoiceAuditDto invoiceGroupDto = mapper.readValue(messageData, PreInvoiceAuditDto.class);
 				invoiceGroupId = invoiceGroupDto.getInvoiceGroupId();				
