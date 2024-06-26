@@ -202,7 +202,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 					crewTimecardHeaderDto = crewTimecardService.getCrewTimecardHeaderDetail(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getTimecardType(), isFirstCompute);
 					crewTimecardHeaderDto.setIsSucces(isSuccess);
 					Integer isExternalUser = userService.isExternalUser(crewTimecardHeaderDto.getUpdateUser(), null, null);
-					if (isExternalUser == 1) {
+					if (isExternalUser == 1 && !"CapsPayOne".equalsIgnoreCase(crewTimecardHeaderDto.getSource())) {
 						List<CrewTimecardDayDto> timecardDayList = crewTimecardHeaderDto.getTimecardDayList();
 						List<CrewTimecardDayDto> shootDayList = crewTimecardService.getCrewTimecardDayList(crewTimecardHeaderDto.getTimecardHeaderId());
 						if (crewTimecardHeaderDto.getTimecardHeaderId() != null && timecardDayList != null && !timecardDayList.isEmpty()) {
