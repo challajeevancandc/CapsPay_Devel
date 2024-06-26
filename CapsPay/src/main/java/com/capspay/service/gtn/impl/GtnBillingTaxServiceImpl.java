@@ -3,13 +3,14 @@ package com.capspay.service.gtn.impl;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
+import com.capspay.dao.common.CommonDao;
+import com.capspay.dao.gtn.InvoiceMessageDao;
+import com.capspay.model.gtn.InvoiceMessage;
 import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,7 +37,7 @@ import com.capspay.utils.GtnConstants;
 import com.symmetry.ste.OptionType;
 import com.symmetry.ste.STEObjectPool;
 import com.symmetry.ste.STEPayrollCalculator;
-
+import static com.capspay.utils.ApplicationConstants.ERROR;
 @Transactional
 @Service(value = "gtnBillingTaxService")
 public class GtnBillingTaxServiceImpl extends GtnServiceHelper implements GtnBillingTaxService {
@@ -54,16 +55,25 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 	
 	@Autowired
 	STEObjectPool steObjectPool;
+
+	@Autowired
+	CommonDao commonDao;
+
+	@Autowired
+	InvoiceMessageDao invoiceMessageDao;
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public boolean processEmployees(Integer eorId, Long invoiceGroupId, String payDate,
 			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, Integer updateUser) throws Exception {
 		logger.info("processEmployees Started");
-		
+		String methodName = new Throwable().getStackTrace()[0].getMethodName(),step = "BillingTax",lastName="",firstName="",last4ssn="";
+		Integer eorEmpId =0;
+
 		STEPayrollCalculator ste = null;
 		
 		try {
+			commonDao.saveAPILog(methodName, step, "BillingTax-processEmployees Started :"+invoiceGroupId, updateUser + "");
 			ste = steObjectPool.checkOut();
 			
 			String arch = System.getProperty("os.name", EMPTY_STRING);
@@ -136,7 +146,11 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 				List<GtnStateW4Dto> empStateW4List = null;	
 						
 				while (grossRow != null) {
-					
+					lastName=grossRow.getLastName();
+					firstName=grossRow.getFirstName();
+					String ssn=grossRow.getSsn().trim();
+					last4ssn=ssn.substring(ssn.length()-4);
+					eorEmpId=grossRow.getEorEmployeeId();
 					//logger.info("Billing Taxes - Employee #: " + grossRow.getSsn());
 					gtnData = new GtnGrossData();
 					//gtnData.setNonTaxableFicaAndMediGrossValue(grossRow.getNonTaxableFicaAndMediGrossValue());
@@ -460,6 +474,8 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 				}
 			}
 		} catch (Exception e) {
+			saveInvoiceMessage(invoiceGroupId, updateUser, "GTN-BillingTax","Symmetry Tax Calculation Error for Employee : "+lastName+", "+firstName+", "+last4ssn);
+			commonDao.saveAPILog(methodName, step, "Exception occurred in BillingTax-processEmployees for Emp : "+eorEmpId+" and invoiceGroup :"+invoiceGroupId+"-"+ ExceptionUtils.getStackTrace(e), updateUser + "");
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			return false;
 		} finally {
@@ -467,7 +483,27 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 				steObjectPool.checkIn(ste);
 			}
 		}
+		commonDao.saveAPILog(methodName, step, "BillingTax-processEmployees Completed :"+invoiceGroupId, updateUser + "");
 		logger.info("processEmployees Completed");
 		return true;
+	}
+
+	private void saveInvoiceMessage(Long invoiceGroupId, Integer updateUser, String messageType, String message) {
+		InvoiceMessage invoiceMessage = new InvoiceMessage();
+		invoiceMessage.setSeverity(ERROR);
+		invoiceMessage.setMessageType(messageType);
+		invoiceMessage.setDeleted(0);
+		invoiceMessage.setMessage(message);
+		invoiceMessage.setCreatedUser(updateUser);
+		invoiceMessage.setInvoiceGroupId(invoiceGroupId);
+		if (invoiceMessage.getInvoiceGroupId() == null || invoiceMessage.getInvoiceGroupId() == 0) {
+			invoiceMessage.setInvoiceGroupId(null);
+		}
+		if (invoiceMessage.getInvoiceSheetId() == null || invoiceMessage.getInvoiceSheetId() == 0) {
+			invoiceMessage.setInvoiceSheetId(null);
+		}
+		invoiceMessage.setCreatedDatetime(new Date());
+		this.invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
+		logger.debug(invoiceMessage.getMessage());
 	}
 }
