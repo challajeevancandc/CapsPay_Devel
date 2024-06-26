@@ -49,6 +49,7 @@ import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.setup.UnionOccupationDetailsComboDto;
 import com.capspay.dto.symmetry.PayCalcRequestWrapper;
 import com.capspay.dto.symmetry.PayCalcResponseDto;
+import com.capspay.dto.symmetry.TaxIDListRequestWrapper;
 import com.capspay.dto.system.WorkZoneDto;
 import com.capspay.dto.timecard.*;
 import com.capspay.model.client.Project;
@@ -81,6 +82,7 @@ import com.capspay.service.setup.ContractService;
 import com.capspay.service.setup.ContractUnionScheduleOccupationScaleService;
 import com.capspay.service.symmetry.PayCalcService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
+import com.capspay.service.symmetry.TaxIdListService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.capspay.service.system.WorkStatusService;
 import com.capspay.service.system.WorkZoneService;
@@ -100,10 +102,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.env.Environment;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.context.request.RequestAttributes;
@@ -305,6 +304,8 @@ public class ExternalController extends ErrorHandlingController {
     PayrollModificationsNotifierDao payrollModificationsNotifierDao;
     @Autowired
     private PayCalcService payCalcService;
+    @Autowired
+    TaxIdListService taxIdListService;
     @RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
     EorEmployeeDataDto saveEorEmployeeDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
@@ -6998,6 +6999,44 @@ public class ExternalController extends ErrorHandlingController {
             logger.info("Exception in getPayCalc : " + e.getMessage());
         }
         return response.getBody();
+    }
+    @RequestMapping(value = "/externalController/saveTaxIdList", method = RequestMethod.POST, headers = "Accept=application/json")
+    public ResponseEntity<String> saveTaxItems(@RequestBody String taxIDListRequest) {
+        ResponseEntity<String> response = null;
+        String jsonString = "";
+        try {
+            if (taxIDListRequest == null) {
+                throw new IllegalArgumentException("Received null object in request body");
+            }
+            String apiUrl = environment.getProperty("STE_ENDPOINT_URLV2");
+            String apiKey = environment.getProperty("STE_API_KEY");
+            if (apiUrl == null || apiUrl.isEmpty() || apiKey == null || apiKey.isEmpty()) {
+                throw new Exception("STE_ENDPOINT_URL or STE_API_KEY is not set in login.properties");
+            }
+            apiUrl = apiUrl + "taxIdList";
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            headers.set("Authorization", apiKey);
+
+            ObjectMapper objectMapper = new ObjectMapper();
+            objectMapper.configure(SerializationFeature.WRAP_ROOT_VALUE, true);
+
+            jsonString = objectMapper.writeValueAsString(taxIDListRequest);
+            System.out.println("JSOn Request String == " + jsonString);
+
+            HttpEntity<String> taxIdrequest = new HttpEntity<>(taxIDListRequest, headers);
+            RestTemplate restTemplate = new RestTemplate();
+            response = restTemplate.exchange(apiUrl, org.springframework.http.HttpMethod.POST, taxIdrequest, String.class);
+            logger.info("STE TaxId Response : " + response.getBody());
+
+            TaxIDListRequestWrapper taxIDListResponse = new TaxIDListRequestWrapper();
+            taxIDListResponse = objectMapper.readValue(response.getBody(), TaxIDListRequestWrapper.class);
+            taxIdListService.saveTaxItems(taxIDListResponse.getTaxIDListResponse());
+        }catch (Exception e){
+            logger.info("Exception in saveTaxIdList : " + e.getMessage());
+            return   ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+        }
+        return ResponseEntity.ok("Tax items saved successfully");
     }
 
 }
