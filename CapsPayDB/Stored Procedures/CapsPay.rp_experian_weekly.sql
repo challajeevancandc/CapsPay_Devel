@@ -19,19 +19,31 @@ AS
 
 /*
 	--TESTING  
-	SET @P_Invoice_Date_From = '05/09/2024'
-	SET	@P_Invoice_Date_To = '05/09/2024'
-	SET @P_Rpt_Fmt = 'TXT'
-	SET @P_Eor_Id = 1  --1 = CAPS, 3 = PAI
-	SET @P_User_Id = 47069
-	SET @P_File_Type = 1
+	DECLARE 
+		@P_Invoice_Group_From BIGINT,
+		@P_Invoice_Group_To   BIGINT,
+		@P_Invoice_Date_From  DATE = '05/05/2024',
+		@P_Invoice_Date_To    DATE = '05/11/2024',
+		@P_Rpt_Fmt            VARCHAR(50) = 'TXT',
+		@P_Eor_Id             BIGINT = 1,   --1 = CAPS, 3 = PAI
+		@P_User_Id            BIGINT = 47069,
+		@P_File_Type		  INT = 1
+
+	EXEC [CapsPay].[rp_experian_weekly] @P_Invoice_Group_From
+                                        , @P_Invoice_Group_To
+										, @P_Invoice_Date_From
+										, @P_Invoice_Date_To
+										, @P_Rpt_Fmt
+										, @P_User_Id
+										, @P_Eor_Id
+										, @P_File_Type
 */
 
 	IF OBJECT_ID('tempdb..#pe_pay_rate') IS NOT NULL
     DROP TABLE #pe_pay_rate;
 
-	IF OBJECT_ID('tempdb..#ps_pay_rate') IS NOT NULL
-    DROP TABLE #ps_pay_rate;
+	--IF OBJECT_ID('tempdb..#ps_pay_rate') IS NOT NULL
+ --   DROP TABLE #ps_pay_rate;
 
 	IF OBJECT_ID('tempdb..#ps_proj_payfreq') IS NOT NULL
 	DROP TABLE #ps_proj_payfreq
@@ -129,16 +141,20 @@ AS
 	  SET @location_file_name = 'CastandCrew_' + CASE WHEN @P_Eor_Id = 1 THEN 'CAPS_00037128_17679_' ELSE 'PAI_00037128_17697_' END + CONVERT(VARCHAR, GETDATE(), 112) + '_' + REPLACE(CONVERT(VARCHAR, GETDATE(), 108), ':', '') + '_LOCATION_EESV1.txt'
 	  SET @paycode_file_name = 'CastandCrew_' + CASE WHEN @P_Eor_Id = 1 THEN 'CAPS_00037128_17679_' ELSE 'PAI_00037128_17697_' END + CONVERT(VARCHAR, GETDATE(), 112) + '_' + REPLACE(CONVERT(VARCHAR, GETDATE(), 108), ':', '') + '_PAYCODE_EESV1.txt'
 
-      IF @P_Invoice_Date_From IS NULL
-        BEGIN
-            SELECT @P_Invoice_Date_From = MIN(pay_date),
-                   @P_Invoice_Date_To = MAX(pay_date)
-            FROM   Capspay.Pr_Invoice_Group
-            WHERE  invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_From
-                   AND is_deleted = 0
-        END
+      IF @P_Invoice_Date_From IS NULL OR @P_Invoice_Date_To IS NULL
+		BEGIN
+			SET @P_Invoice_Date_From = DATEADD(dd, -180, GETDATE()) --DATEADD(wk, DATEDIFF(wk, 0, GETDATE()), 0) - 8 --Last Sun
+			SET @P_Invoice_Date_To = DATEADD(wk, DATEDIFF(wk, 0, GETDATE()), 0) - 2 --Last Sat
+		END
+        ----BEGIN
+        ----    SELECT @P_Invoice_Date_From = MIN(pay_date),
+        ----           @P_Invoice_Date_To = MAX(pay_date)
+        ----    FROM   Capspay.Pr_Invoice_Group
+        ----    WHERE  invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_From
+        ----           AND is_deleted = 0
+        ----END
 
-      SET @start_date_ytd = DATEADD(yy, DATEDIFF(yy, 0, @P_Invoice_Date_From), 0) -- 1st of the year, do not change
+      SET @start_date_ytd = DATEADD(yy, DATEDIFF(yy, 0, @P_Invoice_Date_To), 0) -- 1st of the year, do not change
       SET @start_date = @P_Invoice_Date_From;
       SET @end_date = @P_Invoice_Date_To;
 
@@ -1098,8 +1114,8 @@ AS
                --  ELSE
                --    'E'
                --END AS verdiv,
-               REPLACE(REPLACE(occ.description, CHAR(10), ''), CHAR(150), CHAR(45)) AS occ_description,
-               paysht.pay_date,
+               --REPLACE(REPLACE(occ.description, CHAR(10), ''), CHAR(150), CHAR(45)) AS occ_description,
+               --paysht.pay_date,
                CASE
                  --WHEN @P_Eor_Id = 1 THEN
                  --  CASE
@@ -1139,6 +1155,7 @@ AS
                eadd.city,
                eadd.state,
                eadd.zip,
+			   eadd.Country,
 			   emas.email
     INTO       #final_empinfo
     FROM       (SELECT     paysht.eor_employee_id,
@@ -1168,7 +1185,7 @@ AS
                            AND (@P_Invoice_Date_From IS NULL
                                  OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
                            AND emas.ssn NOT LIKE '9%'
-                           AND loc.country = 'US'
+                           --AND loc.country = 'US'
 						   AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
                 GROUP      BY
                   paysht.eor_employee_id
@@ -1197,7 +1214,8 @@ AS
                                       AND proj.is_deleted = 0
 	LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
 									  AND tcha.is_deleted = 0
-    WHERE      eadd.country = 'US' AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'));
+    WHERE      --eadd.country = 'US' 
+	 (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'));
 
 	CREATE INDEX idx_final_empinfo ON #final_empinfo (eor_employee_id);
 
@@ -1335,7 +1353,7 @@ AS
                AND (@P_Invoice_Date_From IS NULL
                      OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
                AND igrp.eor_id = @P_Eor_Id
-               AND eadd.country = 'us'
+               --AND eadd.country = 'US'
                AND emas.ssn NOT LIKE '9%'
 
 	CREATE INDEX idx_emp_pay_info ON #emppayinfo (eor_employee_id);
@@ -1382,7 +1400,7 @@ AS
                        AND (@P_Invoice_Date_From IS NULL
                              OR igrp.pay_date BETWEEN @start_date_ytd AND @end_date)
                        AND igrp.eor_id = @P_Eor_Id
-                       AND eadd.country = 'us'
+                       --AND eadd.country = 'US'
                        AND emas.ssn NOT LIKE '9%'
 					   AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
             GROUP      BY
@@ -1423,7 +1441,7 @@ AS
 												AND tcha.is_deleted = 0
             WHERE      igrp.pay_date BETWEEN @start_date_ytd AND @end_date
                        AND igrp.eor_id = @P_Eor_Id
-                       AND eadd.country = 'us'
+                       --AND eadd.country = 'US'
                        AND emas.ssn NOT LIKE '9%'
 					   AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
             GROUP      BY
@@ -1464,7 +1482,7 @@ AS
 												AND tcha.is_deleted = 0
             WHERE      igrp.pay_date BETWEEN @start_date_ytd AND @end_date
                        AND igrp.eor_id = @P_Eor_Id
-                       AND eadd.country = 'us'
+                       --AND eadd.country = 'US'
                        AND emas.ssn NOT LIKE '9%'
 					   AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
             GROUP      BY
@@ -1562,7 +1580,7 @@ AS
 												AND tcha.is_deleted = 0
             WHERE      igrp.pay_date BETWEEN @start_date_ytd AND @end_date
                        AND igrp.eor_id = @P_Eor_Id
-                       AND eadd.country = 'us'
+                       --AND eadd.country = 'US'
                        AND emas.ssn NOT LIKE '9%'
 					   AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
             GROUP      BY
@@ -1640,7 +1658,7 @@ AS
 												AND tcha.is_deleted = 0
             WHERE      igrp.pay_date BETWEEN @start_date_ytd AND @end_date
                        AND igrp.eor_id = @P_Eor_Id
-                       AND eadd.country = 'us'
+                       --AND eadd.country = 'US'
                        AND emas.ssn NOT LIKE '9%'
 					   AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
             GROUP      BY
@@ -1719,7 +1737,7 @@ AS
 																AND tcha.is_deleted = 0
             WHERE      igrp.pay_date BETWEEN @start_date_ytd AND @end_date
                        AND igrp.eor_id = @P_Eor_Id
-                       AND eadd.country = 'us'
+                       --AND eadd.country = 'US'
                        AND emas.ssn NOT LIKE '9%'
 					   AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
             GROUP      BY
@@ -1735,7 +1753,7 @@ AS
 	  
 	CREATE INDEX idx_ytdgross_breakout ON #ytdgross_breakout (eor_employee_id);
 
-
+	/* for testing 
 	SELECT		hed.Eor_Employee_Id, 
 				paysht.pay_sheet_id,
 				occ.Occupation_Id,
@@ -1744,7 +1762,7 @@ AS
 				hed.Rate_Units AS rate_units,         
 				socc.description as occ_description,
 				CONVERT(VARCHAR, igrp.pay_date, 112) AS pasofdate
-	INTO #ps_pay_rate
+	--INTO #ps_pay_rate
     FROM       capspay.Pr_Invoice_Group igrp
     INNER JOIN capspay.Ps_Pay_Sheet paysht ON igrp.invoice_group_id = paysht.invoice_group_id
                                                 AND igrp.is_deleted = 0
@@ -1766,6 +1784,7 @@ AS
             OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
         AND igrp.eor_id = @P_Eor_Id
 		AND (tcha.adjustment_type is null or tcha.adjustment_type NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
+	*/
 
 	-- get max pay rate for the period by employee
     SELECT		hed.Eor_Employee_Id, 
@@ -1842,8 +1861,8 @@ AS
                        OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
                  AND igrp.eor_id = @P_Eor_Id
                  AND tcg.g_calc_pay_rate <> 0
-                 AND eadd.country = 'us'
-                 AND loc.country = 'us'
+                 --AND eadd.country = 'us'
+                 --AND loc.country = 'us'
                  AND emas.ssn NOT LIKE '9%'
 				 AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
                 GROUP      BY
@@ -1907,8 +1926,8 @@ AS
                  AND (@P_Invoice_Date_From IS NULL
                        OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
                  AND igrp.eor_id = @P_Eor_Id
-                 AND eadd.country = 'us'
-                 AND loc.country = 'us'
+                 --AND eadd.country = 'us'
+                 --AND loc.country = 'us'
                  AND emas.ssn NOT LIKE '9%'
                  AND paysht.eor_employee_id NOT IN (SELECT DISTINCT
                                                            eor_employee_id
@@ -1975,8 +1994,8 @@ AS
                  AND (@P_Invoice_Date_From IS NULL
                        OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
                  AND igrp.eor_id = @P_Eor_Id
-                 AND eadd.country = 'us'
-                 AND loc.country = 'us'
+                 --AND eadd.country = 'us'
+                 --AND loc.country = 'us'
                  AND emas.ssn NOT LIKE '9%'
                  AND paysht.eor_employee_id NOT IN (SELECT DISTINCT
                                                            eor_employee_id
@@ -2124,7 +2143,7 @@ AS
       AND (@P_Invoice_Date_From IS NULL
             OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
       AND igrp.eor_id = @P_EOR_ID
-      AND eadd.country = 'us'
+      --AND eadd.country = 'US'
       AND emas.ssn NOT LIKE '9%'
       AND tcg.work_end_date IS NOT NULL
 	  AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
@@ -2166,7 +2185,7 @@ AS
                  AND (@P_Invoice_Date_From IS NULL
                        OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
                  AND igrp.eor_id = @P_Eor_Id
-                 AND eadd.country = 'us'
+                 --AND eadd.country = 'US'
                  AND emas.ssn NOT LIKE '9%'
                  AND tcg.work_end_date IS NULL
 				 AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
@@ -2234,7 +2253,7 @@ AS
               AND (@P_Invoice_Date_From IS NULL
                     OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
               AND igrp.eor_id = @P_EOR_ID
-              AND eadd.country = 'us'
+              --AND eadd.country = 'US'
               AND emas.ssn NOT LIKE '9%'
 			  AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
             GROUP      BY
@@ -2294,7 +2313,7 @@ AS
               AND (@P_Invoice_Date_From IS NULL
                     OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
               AND igrp.eor_id = @P_EOR_ID
-              AND eadd.country = 'us'
+              --AND eadd.country = 'US'
               AND emas.ssn NOT LIKE '9%'
 			  AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
             GROUP      BY
@@ -2354,7 +2373,7 @@ AS
               AND (@P_Invoice_Date_From IS NULL
                     OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
               AND igrp.eor_id = @P_EOR_ID
-              AND eadd.country = 'us'
+              --AND eadd.country = 'US'
               AND emas.ssn NOT LIKE '9%'
 			  AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
             GROUP      BY
@@ -2417,7 +2436,7 @@ AS
       AND (@P_Invoice_Date_From IS NULL
             OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
       AND igrp.eor_id = @P_EOR_ID
-      AND eadd.country = 'us'
+      --AND eadd.country = 'us'
       AND paysht.check_number IS NOT NULL
       AND emas.ssn NOT LIKE '9%'
     GROUP      BY
@@ -2474,7 +2493,7 @@ AS
             OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
       AND igrp.eor_id = @P_EOR_ID
       AND paysht.check_number IS NOT NULL
-      AND eadd.country = 'us'
+      --AND eadd.country = 'us'
       AND emas.ssn NOT LIKE '9%'
 	  AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
     GROUP      BY
@@ -2641,7 +2660,7 @@ AS
               AND (@P_Invoice_Date_From IS NULL
                     OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
               AND igrp.eor_id = @P_EOR_ID
-              AND eadd.country = 'us'
+              --AND eadd.country = 'US'
               AND paysht.check_number IS NOT NULL
               AND emas.ssn NOT LIKE '9%'
   			  AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
@@ -2806,7 +2825,7 @@ AS
               AND (@P_Invoice_Date_From IS NULL
                     OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
               AND igrp.eor_id = @P_EOR_ID
-              AND eadd.country = 'us'
+              --AND eadd.country = 'US'
               AND paysht.check_number IS NOT NULL
               AND emas.ssn NOT LIKE '9%'
   			  AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
@@ -2971,7 +2990,7 @@ AS
               AND (@P_Invoice_Date_From IS NULL
                     OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
               AND igrp.eor_id = @P_EOR_ID
-              AND eadd.country = 'us'
+              --AND eadd.country = 'US'
               AND paysht.check_number IS NOT NULL
               AND emas.ssn NOT LIKE '9%'
   			  AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
@@ -3195,7 +3214,7 @@ AS
                            OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
                      AND igrp.eor_id = @P_EOR_ID
                      AND paysht.check_number IS NOT NULL
-                     AND eadd.country = 'us'
+                     --AND eadd.country = 'us'
                      AND MONTH(work_start_date) = MONTH(work_end_date)
    	 			     AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
 					) zz
@@ -3317,7 +3336,7 @@ AS
                             OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
                       AND igrp.eor_id = @P_EOR_ID
                       AND paysht.check_number IS NOT NULL
-                      AND eadd.country = 'us'
+                      --AND eadd.country = 'us'
                       AND MONTH(work_start_date) != MONTH(work_end_date)
 					  AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
                     UNION
@@ -3394,7 +3413,7 @@ AS
                             OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
                       AND igrp.eor_id = @P_EOR_ID
                       AND paysht.check_number IS NOT NULL
-                      AND eadd.country = 'us'
+                      --AND eadd.country = 'us'
                       AND MONTH(work_start_date) != MONTH(work_end_date)
 		  			  AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
 					) zz
@@ -3606,7 +3625,8 @@ AS
                            OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
                      AND igrp.eor_id = @P_EOR_ID
                      AND paysht.check_number IS NOT NULL
-                     AND eadd.country = 'us'
+                     --AND eadd.country = 'US'
+					 AND emas.ssn NOT LIKE '9%'
                      --AND MONTH(work_start_date) = MONTH(work_end_date)
    	 			     AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
 
@@ -3743,7 +3763,7 @@ AS
                      igrp.pay_date = '05/09/2024'
                      AND igrp.eor_id = 3
                      AND paysht.check_number IS NOT NULL
-                     AND eadd.country = 'us'
+                     --AND eadd.country = 'us'
                      --AND MONTH(work_start_date) = MONTH(work_end_date)
    	 			     AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
 					 and emp.Eor_Employee_Id = 1787593--1920752
@@ -3868,7 +3888,7 @@ AS
                             OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
                       AND igrp.eor_id = @P_EOR_ID
                       AND paysht.check_number IS NOT NULL
-                      AND eadd.country = 'us'
+                      --AND eadd.country = 'us'
                       AND MONTH(work_start_date) != MONTH(work_end_date)
 					  AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
                     UNION
@@ -4574,7 +4594,8 @@ AS
                            OR igrp.pay_date BETWEEN @start_date_ytd AND @P_Invoice_Date_To)
                      AND igrp.eor_id = @P_EOR_ID
                      AND paysht.check_number IS NOT NULL
-                     AND eadd.country = 'us'
+                     --AND eadd.country = 'US'
+					 AND emas.ssn NOT LIKE '9%'
                      --AND MONTH(work_start_date) = MONTH(work_end_date)
    	 			     AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
 					 ) zz
@@ -4818,7 +4839,9 @@ AS
 	-- paysheet project pay frequency
     SELECT     DISTINCT
                tcg.pay_sheet_id,
-               isnull(tch.Pay_Freq, proj.pay_frequency) as pay_frequency	--proj.pay_frequency
+			   --tch.Pay_Freq, 
+			   --proj.pay_frequency
+               max(coalesce(tch.Pay_Freq, proj.pay_frequency, emp.pay_frequency)) as pay_frequency	--proj.pay_frequency  -- a pay_sheet could have multiple pay frequencies from the timecards
     INTO       #ps_proj_payfreq
     FROM       #gross tcg
     INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.pay_sheet_id = tcg.pay_sheet_id
@@ -4827,15 +4850,24 @@ AS
 											AND pb.is_deleted = 0
     INNER JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
 											AND proj.is_deleted = 0
+    INNER JOIN capspay.Eo_Eor_Employee emp ON tch.eor_employee_id = emp.eor_employee_id AND emp.is_deleted = 0
+	--join capspay.aa_employee_type et
+	--on emp.employee_type_id = et.employee_type_id
+	--and et.is_deleted = 0
+	--and et.employee_type != 'CORP'
 	LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON tch.Timecard_Header_Id = tcha.Timecard_Header_Id
 											AND tcha.is_deleted = 0
 	WHERE (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
 	--and tcg.Eor_Employee_Id = 1860092
+	--and tcg.Pay_Sheet_Id = 7743411
+	GROUP BY tcg.pay_sheet_id
 
 	--update frequency to NULL if empty string
 	update #ps_proj_payfreq set pay_frequency = NULL where pay_frequency = ''
 
 	--testing
+	--select * from #pe_pay_rate where Eor_Employee_Id = 1798907
+	--select '#gross', * from #gross where Eor_Employee_Id = 1798907
 	--select '#ps_proj_payfreq', * from #ps_proj_payfreq where Pay_Sheet_Id in (12587832, 12601275)
 
 	CREATE INDEX idx_ps_proj_payfreq ON #ps_proj_payfreq (pay_sheet_id);
@@ -5077,8 +5109,8 @@ AS
                                                        AND eadd.addr_type = 'P'
     INNER JOIN #ps_proj_payfreq pp ON pp.pay_sheet_id = #gross.pay_sheet_id
 	LEFT JOIN  #tmp_sui_acct zzsui ON #gross.work_state = zzsui.state
-                                      AND zzsui.eor_id = 1
-	--WHERE #gross.Eor_Employee_Id = 1830953
+                                      AND zzsui.eor_id = @P_Eor_Id
+	--WHERE #gross.Eor_Employee_Id = 1798907
     GROUP      BY
       #gross.eor_employee_id,
       emas.ssn,
@@ -5095,7 +5127,7 @@ AS
         WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'Q' THEN
             '09'
         WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'SA' THEN
-              '02'
+            '02'
         WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'SM' THEN
             '05'
         --WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'W' THEN
@@ -5185,6 +5217,16 @@ AS
 
 	CREATE INDEX idx_final_breakout ON #final_breakout (eor_employee_id);
 
+	/*
+	--testing
+	select * from #gross where Eor_Employee_Id = 1798907 and pay_date = '2020-07-30'
+	select * from #hours where Eor_Employee_Id = 1798907 --and pay_date = '2020-07-30'
+	select * from #wedate where Eor_Employee_Id = 1798907 and Pay_Sheet_Id = 7743411
+	select * from #ps_proj_payfreq where Pay_Sheet_Id = 7743411
+	select * from #final_breakout where Eor_Employee_Id = 1798907 and paydate = '20200730' order by paydate, Pay_Type
+	select Eor_Employee_Id, Pay_Date, sum(gross) from #gross where Eor_Employee_Id = 1798907 group by Eor_Employee_Id, pay_date order by Eor_Employee_Id, Pay_Date
+	select Eor_Employee_Id, paydate, sum(gross_A) from #final_breakout where Eor_Employee_Id = 1798907 group by Eor_Employee_Id, paydate order by Eor_Employee_Id, paydate
+	*/
 
 	--gather report data
 	SELECT DISTINCT
@@ -5198,7 +5240,7 @@ AS
 			REPLACE(REPLACE(REPLACE(ISNULL(B.City, ''),'&',''),'''',''),'|','') as city,
 			REPLACE(REPLACE(REPLACE(ISNULL(B.[State], ''),'&',''),'''',''),'|','') as [state],
 			REPLACE(REPLACE(REPLACE(LEFT(ISNULL(B.Zip, ''), 5),'&',''),'''',''),'|','') as zip,
-			'US' as country,
+			REPLACE(REPLACE(REPLACE(LEFT(ISNULL(B.Country, ''), 2),'&',''),'''',''),'|','') as country,
 			CONVERT(VARCHAR, ISNULL(B.hire_date, ''), 112) as hire_date,
 			CONVERT(VARCHAR, ISNULL(ISNULL(H.althiredate, B.hire_date), ''), 112) as rehire_date,
 			CONVERT(VARCHAR, ISNULL(B.workenddate, ''), 112) as lastworkdate,
@@ -5244,9 +5286,9 @@ AS
                    'Other' 
 			END as payfrequency,
 			CONVERT(VARCHAR, ISNULL(A.hours_A, 0)) as hours,
-			CONVERT(VARCHAR, O.ytdhoursworked) as ytdhours,
+			CONVERT(VARCHAR, ISNULL(O.ytdhoursworked, 0)) as ytdhours,
 			CONVERT(VARCHAR, ISNULL(A.gross_A, 0)) as gross,
-			CONVERT(VARCHAR, C.ytdgross) as ytdgross,
+			CONVERT(VARCHAR, ISNULL(C.ytdgross, 0)) as ytdgross,
 			CONVERT(VARCHAR, F.rate) as rate,
 			CONVERT(VARCHAR, CASE WHEN F.rate_units = 'H' THEN 'Hourly'
 								  WHEN F.rate_units = 'D' THEN 'Daily'
@@ -5263,14 +5305,19 @@ AS
 			REPLACE(REPLACE(REPLACE(ISNULL(B.Email, ''),'&',''),'''',''),'|','') as email
 	INTO   #final_agg
 	FROM   #final_breakout A
-	JOIN #backup_hiredate H on H.Eor_Employee_Id = A.Eor_Employee_Id
+	JOIN #final_empinfo B on B.Eor_Employee_Id = A.Eor_Employee_Id --and B.Pay_Date = A.paydate
 	JOIN #pe_pay_rate F on F.Eor_Employee_Id = A.Eor_Employee_Id --and F.pasofdate = A.paydate and F.occ_description = A.occ_description
-	JOIN #final_empinfo B on B.Eor_Employee_Id = A.Eor_Employee_Id and B.Pay_Date = A.paydate
+	JOIN #backup_hiredate H on H.Eor_Employee_Id = A.Eor_Employee_Id
 	--JOIN #gross G on G.Eor_Employee_Id = A.Eor_Employee_Id and G.pay_type = A.pay_type and G.Pay_Date = A.paydate --and G.work_state = A.work_state
-	JOIN #ytdgross C on C.Eor_Employee_Id = A.Eor_Employee_Id and C.pay_type = A.pay_type and C.work_state = A.work_state and C.occ_description = A.occ_description
+	LEFT JOIN #ytdgross C on C.Eor_Employee_Id = A.Eor_Employee_Id and C.pay_type = A.pay_type and C.work_state = A.work_state and C.occ_description = A.occ_description
 	--JOIN #hours E on E.Eor_Employee_Id = A.Eor_Employee_Id and E.pay_type = G.pay_type --and E.Pay_Date = A.paydate and E.work_state = A.work_state
-	JOIN #ytdhours O on O.Eor_Employee_Id = A.Eor_Employee_Id and O.pay_type = A.pay_type and O.work_state = A.work_state and O.occ_description = A.occ_description
-	--WHERE A.Eor_Employee_Id = 1335215
+	LEFT JOIN #ytdhours O on O.Eor_Employee_Id = A.Eor_Employee_Id and O.pay_type = A.pay_type and O.work_state = A.work_state and O.occ_description = A.occ_description
+	--WHERE A.Eor_Employee_Id = 567542
+
+	--testing
+	--select * from #final_empinfo WHERE Eor_Employee_Id = 1922302
+	--select 'test1', * from #final_breakout WHERE Eor_Employee_Id = 1922302 order by paydate
+	--select 'test2', * from #final_agg WHERE employee_id = 1922302 order by paydate
 
 	-- update the period start/end date with the min and max of start/end dates if there are multiple to avoid YTD duplication
 	update A set A.periodstartdate = B.startdate, A.periodenddate = B.enddate
@@ -5305,21 +5352,57 @@ AS
 	join (SELECT distinct A.Eor_Employee_Id, A.Pay_Type, A.Work_State, A.occ_description, isnull(B.ytdhoursworked, 0) as ytdhoursworked, isnull(A.ytdgross, 0) as ytdgross, D.account_number as suinum 
 			FROM #ytdgross A
 			LEFT JOIN #ytdhours B on B.Eor_Employee_Id = A.Eor_Employee_Id and B.pay_type = A.pay_type and B.work_state = A.work_state and B.occ_description = A.occ_description
-			LEFT JOIN #tmp_sui_acct D on D.eor_id = 1 and D.state = a.Work_State
+			LEFT JOIN #tmp_sui_acct D on D.eor_id = @P_Eor_Id and D.state = a.Work_State
 			LEFT JOIN #final_agg C on C.employee_id = A.Eor_Employee_Id and C.pay_type = A.pay_type and C.work_state = A.work_state and C.occ_description = A.occ_description
 			WHERE C.employee_id is null
 			--AND A.Eor_Employee_Id = 1758468
 		) x on x.eor_employee_id = y.employee_id
 
-	--testing report period vs. ytd
-	--select '#hours', * from #hours where Eor_Employee_Id = 1748123 order by Pay_Type , Work_State, occ_description
-	--select '#gross', * from #gross where Eor_Employee_Id = 1748123 order by Pay_Type, Work_State, occ_description
-	--select '#final_breakout', * from #final_breakout where Eor_Employee_Id = 1748123 order by Pay_Type, Work_State, occ_description
-	--select '#tmpytdhours', * from #tmpytdhours where Eor_Employee_Id = 1748123 order by Pay_Type, Work_State, occ_description
-	--select '#ytdhours', * from #ytdhours where Eor_Employee_Id = 1748123 order by Pay_Type, Work_State , occ_description
-	--select '#ytdgross', * from #ytdgross where Eor_Employee_Id = 1748123 order by Pay_Type, Work_State, occ_description
-	--select '#final_agg', * from #final_agg where employee_id = 1748123 order by Pay_Type, Work_State, occ_description
-	
+
+/*
+	--testing 
+	--FEINs
+	select * from CapsPay.Aa_Eor where eor_id = 1  --CAPS: 27-4217142, PAI: 27-4217256
+	--report period vs. ytd
+	select '#hours', * from #hours where Eor_Employee_Id = 1748123 order by Pay_Type , Work_State, occ_description
+	select '#gross', * from #gross where Eor_Employee_Id = 1748123 order by Pay_Type, Work_State, occ_description
+	select '#final_breakout', * from #final_breakout where Eor_Employee_Id = 1748123 order by Pay_Type, Work_State, occ_description
+	select '#tmpytdhours', * from #tmpytdhours where Eor_Employee_Id = 1748123 order by Pay_Type, Work_State, occ_description
+	select '#ytdhours', * from #ytdhours where Eor_Employee_Id = 1748123 order by Pay_Type, Work_State , occ_description
+	select '#ytdgross', * from #ytdgross where Eor_Employee_Id = 1748123 order by Pay_Type, Work_State, occ_description
+	select '#final_agg', * from #final_agg where employee_id = 1748123 order by Pay_Type, Work_State, occ_description
+
+	--employee counts
+	select count(distinct Eor_Employee_Id) from #final_empinfo
+	select count(distinct Eor_Employee_Id) from #emppayinfo
+	select count(distinct Eor_Employee_Id) from #backup_hiredate
+	select count(distinct Eor_Employee_Id) from #pe_pay_rate 
+	select count(distinct Eor_Employee_Id) from #gross
+	select count(distinct Eor_Employee_Id) from #ytdgross
+	select count(distinct Eor_Employee_Id) from #pe_pay_rate 
+	select count(distinct Eor_Employee_Id) from #final_breakout where gross_A <> 0
+	select count(distinct employee_id) from #final_agg where CONVERT(decimal, gross) <> 0
+	select A.* from #final_breakout A
+	left join #final_agg B on A.Eor_Employee_Id = B.employee_id
+	where B.employee_id is null
+	select count(distinct B.ssn) from #final_agg A 
+	join #final_agg B on B.employee_id = A.employee_id where CONVERT(decimal, B.gross) <> 0
+	select pay_type, count(distinct ssn) from #final_agg group by Pay_Type order by Pay_Type
+
+	--wages
+	select pay_type, sum(convert(decimal, gross)) from #gross group by Pay_Type order by Pay_Type
+	select pay_type, sum(convert(decimal, gross)) from #final_agg group by Pay_Type order by Pay_Type
+	select Eor_Employee_Id, sum(convert(decimal, gross)) from #gross where Pay_Type = '20' group by Eor_Employee_Id order by Eor_Employee_Id
+	select Eor_Employee_Id, sum(convert(decimal, gross_A)) from #final_breakout where Pay_Type = '20' group by Eor_Employee_Id order by Eor_Employee_Id
+	select employee_id, sum(convert(decimal, gross)) from #final_agg where Pay_Type = '20' group by employee_id order by employee_id
+
+	select Eor_Employee_Id, Pay_Date, sum(gross) from #gross where Eor_Employee_Id = 1798907 group by Eor_Employee_Id, pay_date order by Eor_Employee_Id, Pay_Date
+	select Eor_Employee_Id, paydate, sum(gross_A) from #final_breakout where Eor_Employee_Id = 1798907 group by Eor_Employee_Id, paydate order by Eor_Employee_Id, paydate
+	select * from #gross where Eor_Employee_Id = 1798907 and pay_date = '2020-07-30' order by pay_date, Pay_Type
+	select * from #final_breakout where Eor_Employee_Id = 1798907 and paydate = '20200730' order by paydate, Pay_Type
+	select * from #final_agg where employee_id = 1798907 order by paydate, Pay_Type
+*/
+
 
     -----TEXT OUTPUT--------
 	--FINAL OUTPUT
@@ -5505,7 +5588,7 @@ AS
 	select distinct '#ps_proj_payfreq', A.* from #ps_proj_payfreq A
 		join #gross B on B.pay_sheet_id = A.Pay_Sheet_Id where B.Eor_Employee_Id = 1860092 order by A.pay_sheet_id
 	select '#pe_pay_rate', * from #pe_pay_rate where Eor_Employee_Id = 1860092 order by Eor_Employee_Id--, pay_sheet_id
-	select '#ps_pay_rate', * from #ps_pay_rate where Eor_Employee_Id = 1860092 order by Eor_Employee_Id, pay_sheet_id
+	--select '#ps_pay_rate', * from #ps_pay_rate where Eor_Employee_Id = 1860092 order by Eor_Employee_Id, pay_sheet_id
 	--select '#rate1', * from #rate1 where Eor_Employee_Id = 1830953 order by Eor_Employee_Id
 	--select '#rate2', * from #rate2 where Eor_Employee_Id = 1830953 order by Eor_Employee_Id
 	--select '#rate3', * from #rate3 where Eor_Employee_Id = 1830953 order by Eor_Employee_Id
@@ -5538,11 +5621,12 @@ AS
 	else if @P_File_Type = 3
 		select [data] from #final_out_paycode order by sortOrder, data
 
+	
 	IF OBJECT_ID('tempdb..#pe_pay_rate') IS NOT NULL
     DROP TABLE #pe_pay_rate;
 
- 	IF OBJECT_ID('tempdb..#ps_pay_rate') IS NOT NULL
-    DROP TABLE #ps_pay_rate;
+ 	--IF OBJECT_ID('tempdb..#ps_pay_rate') IS NOT NULL
+  --  DROP TABLE #ps_pay_rate;
 
 	IF OBJECT_ID('tempdb..#backup_hiredate') IS NOT NULL
     DROP TABLE #backup_hiredate;
@@ -5624,6 +5708,7 @@ AS
 
 	IF OBJECT_ID('tempdb..#ps_proj_payfreq') IS NOT NULL
 	DROP TABLE #ps_proj_payfreq
+	
 
 END 
 
