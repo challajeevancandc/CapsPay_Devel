@@ -179,7 +179,7 @@
 	</update>
 	
 	<select id="getFileUploadBatchDetails" resultType="com.capspay.dto.timecard.BatchFileUploadDto">
-		EXEC CapsPay.usp_get_scheduled_review_files	
+		EXEC CapsPay.usp_get_scheduled_review_files
 	</select>
 	
 	<select id="getInputIdForTrackingId" parameterType="java.lang.String" resultType="java.lang.Long">
@@ -219,17 +219,15 @@
         WHERE  batch_id = #{batchId} 
     </update> -->
     
-    <insert id="updatedReviewLogByFileName" parameterType="java.util.Map">
- 		INSERT INTO CapsPay.File_Review_Log 
-				(File_Input_Id, Source_Id, Source_Type, Process_Type, Process_Start_Time, Updated_By)
-		SELECT 
-			File_Input_Id, Batch_Id, 'Batch', #{status}, GETDATE(), #{updatedBy}  
-		FROM CapsPay.File_Input 
-		WHERE <![CDATA[Upload_File_Name=#{fileName}]]> 		 
-		AND ISNULL(Is_Reviewed, 0)=0
-		AND File_Reference_Id IS NULL
-		AND Batch_Id=#{batchId}
-    </insert>
+    <select id="fetchReviewLogByFileName" parameterType="java.util.Map" resultType = "com.capspay.dto.timecard.FileInputDto">
+		SELECT
+			File_Input_Id as fileInputId, Batch_Id as batchId
+		FROM CapsPay.File_Input with (NOLOCK)
+		WHERE Upload_File_Name=#{fileName}
+		  AND ISNULL(Is_Reviewed, 0)=0
+		  AND File_Reference_Id IS NULL
+		  AND Batch_Id=#{batchId}
+    </select>
     
     <update id="updateIsEmptyInput" parameterType="java.util.Map">
 		UPDATE CapsPay.File_Input SET is_received_empty_input=#{isEmpty}

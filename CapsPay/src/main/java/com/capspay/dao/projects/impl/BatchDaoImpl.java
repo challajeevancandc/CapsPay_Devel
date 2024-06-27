@@ -1,12 +1,5 @@
 package com.capspay.dao.projects.impl;
 
-import org.mybatis.spring.SqlSessionTemplate;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.combo.BatchComboDto;
@@ -15,16 +8,31 @@ import com.capspay.dto.combo.PayrollSourceDto;
 import com.capspay.dto.eor.PayrollInputDataDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.projects.BatchDto;
+import com.capspay.dto.projects.BatchGrossDefaultHeaderDto;
 import com.capspay.dto.projects.BatchLastUpdatedByDto;
 import com.capspay.dto.timecard.BatchFileUploadDto;
+import com.capspay.dto.timecard.FileInputDto;
 import com.capspay.model.batch.FileReviewLog;
 import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.BatchDefault;
+import com.capspay.model.projects.BatchGrossDefaults;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
+import org.mybatis.spring.SqlSessionTemplate;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 
 @Repository
 public class BatchDaoImpl implements BatchDao {
@@ -363,14 +371,25 @@ public class BatchDaoImpl implements BatchDao {
 //	}
 	
 	@Override
-	public void updatedReviewLogByFileName(String fileName, String status, Long batchId, Integer updatedBy){
+	public void updatedReviewLogByFileName(String fileName, String status, Long batchId, Integer updatedBy) {
 		logger.info("BatchDaoImpl -> updatedReviewLogByFileName" + batchId);
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("batchId", batchId);
 		params.put("fileName", fileName);
 		params.put("updatedBy", updatedBy);
 		params.put("status", status);
-		sessionTemplate.insert("batchSqlMap.updatedReviewLogByFileName", params);
+		List<FileInputDto> fileInputList = sessionTemplate.selectList("batchSqlMap.fetchReviewLogByFileName", params);
+		for (FileInputDto fileinputdto : fileInputList) {
+			FileReviewLog fileReviewLog = new FileReviewLog();
+			fileReviewLog.setFileInputId(fileinputdto.getFileInputId());
+			fileReviewLog.setProcessType(status);
+			fileReviewLog.setSourceType("Batch");
+			fileReviewLog.setSourceId(batchId);
+			fileReviewLog.setProcessStartTime(DateUtil.getFullDate());
+			fileReviewLog.setUpdateUser(updatedBy);
+			entityManager.merge(fileReviewLog);
+		}
+
 	}
 
 	@Override
