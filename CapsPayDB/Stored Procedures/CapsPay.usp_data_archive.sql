@@ -9,7 +9,7 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    DECLARE @archivedate DATE = DATEADD(YEAR, -9, GETDATE());
+    DECLARE @archivedate DATE = DATEADD(YEAR, -8, GETDATE());
     DROP TABLE IF EXISTS #invoicegroups;
     SELECT s.Invoice_Group_Id
     INTO #invoicegroups
@@ -936,6 +936,18 @@ BEGIN
         END CATCH;
 
         BEGIN TRY
+			DELETE ps
+			FROM #pspayment ps
+			WHERE EXISTS(SELECT 1
+			FROM CapsPay.Ps_Payment pay
+			WHERE pay.Ps_Payment_Reissue_From_Id=ps.Ps_Payment_Id)
+
+			DELETE ps
+			FROM #pspayment ps
+			WHERE EXISTS(SELECT 1
+			FROM CapsPay.Ps_Payment pay
+			WHERE pay.Ps_Payment_Void_From_Id=ps.Ps_Payment_Id)
+
             BEGIN TRAN Ps_Payment;
             DELETE pay
             FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment pay
@@ -963,6 +975,22 @@ BEGIN
         END CATCH;
 
         BEGIN TRY
+---FK_Ps_Payment_Ps_Payment_Reissue_From_Id_Ps_Payment
+DELETE ps
+FROM #paysheet ps
+WHERE EXISTS(SELECT 1
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment pay
+JOIN CapsPay.Ps_Payment pp ON pay.Ps_Payment_Id=pp.Ps_Payment_Reissue_From_Id
+WHERE pay.Pay_Sheet_Id=ps.Pay_Sheet_Id)
+
+DELETE ps
+FROM #paysheet ps
+WHERE EXISTS(SELECT 1
+FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment pay
+JOIN CapsPay.Ps_Payment pp ON pay.Ps_Payment_Id=pp.Ps_Payment_Void_From_Id
+WHERE pay.Pay_Sheet_Id=ps.Pay_Sheet_Id)
+
+
             BEGIN TRAN Ps_Payment1;
             DELETE FROM maintable
             FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment maintable
@@ -988,6 +1016,22 @@ BEGIN
             THROW;
         END CATCH;
         BEGIN TRY
+		--FK_Ps_Payment_Ps_Payment_Reissue_From_Id_Ps_Payment
+
+		DELETE ig
+		FROM #invoicegroups ig
+		JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Invoice_Group_Id = ig.Invoice_Group_Id
+		JOIN CapsPay.Ps_Payment pp ON pp.Pay_Sheet_Id = ps.Pay_Sheet_Id
+		JOIN CapsPay.Ps_Payment ppreissue ON pp.Ps_Payment_Id=ppreissue.Ps_Payment_Reissue_From_Id
+
+		DELETE ig
+		FROM #invoicegroups ig
+		JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Invoice_Group_Id = ig.Invoice_Group_Id
+		JOIN CapsPay.Ps_Payment pp ON pp.Pay_Sheet_Id = ps.Pay_Sheet_Id
+		JOIN CapsPay.Ps_Payment ppreissue ON pp.Ps_Payment_Id=ppreissue.Ps_Payment_Void_From_Id
+
+
+
             BEGIN TRAN Ps_Payment2;
             DELETE FROM maintable
             FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment maintable
@@ -1499,6 +1543,14 @@ BEGIN
             THROW;
         END CATCH;
         BEGIN TRY
+		
+		--FK_Tc_Timecard_Deduction_Batch_Deduction_Id_Pa_Batch_Deduction
+		DELETE tcd
+		FROM #batchdeductions tcd
+		WHERE EXISTS(SELECT 1
+		FROM CapsPay.Tc_Timecard_Deduction td
+		WHERE tcd.Batch_Deduction_Id=td.Batch_Deduction_Id)
+
             BEGIN TRAN Pa_Batch_Deduction;
             DELETE FROM ded
             FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Deduction ded
@@ -1527,6 +1579,15 @@ BEGIN
         END CATCH;
 
         BEGIN TRY
+		--Pa_Batch_Deduction
+		--Pa_Batch
+		
+		DELETE pb
+		FROM #batch pb
+		WHERE EXISTS(SELECT 1
+		FROM CapsPay.Pa_Batch_Deduction pbb
+		WHERE pbb.Batch_Id=pb.Batch_Id)
+
             BEGIN TRAN Pa_Batch;
             DELETE FROM maintable
             FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch maintable
@@ -1698,6 +1759,14 @@ BEGIN
         END CATCH;
 
         BEGIN TRY
+		--FK_Tc_Timecard_Deduction_Eor_Employee_Deduction_Id_Eo_Eor_Employee_Deduction
+
+		DELETE tcd
+		FROM #EoEorEmployeeDeduction tcd
+		WHERE EXISTS(SELECT 1
+		FROM CapsPay.Tc_Timecard_Deduction t
+		WHERE t.Eor_Employee_Deduction_Id=tcd.Eor_Employee_Deduction_Id)
+
             BEGIN TRAN Eo_Eor_Employee_Deduction;
             DELETE FROM maintable
             FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Eo_Eor_Employee_Deduction maintable
@@ -1784,6 +1853,15 @@ BEGIN
             THROW;
         END CATCH;
         BEGIN TRY
+
+		--FK_Eo_Eor_Employee_Deduction_Invoice_Group_Id_Pr_Invoice_Group
+
+		DELETE ig
+		FROM #invoicegroups ig
+		WHERE EXISTS(SELECT 1
+		FROM capspay.Eo_Eor_Employee_Deduction ed
+		WHERE ed.Invoice_Group_Id=ig.Invoice_Group_Id)
+
             BEGIN TRAN Pr_Invoice_Group;
             DELETE FROM maintable
             FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice_Group maintable
