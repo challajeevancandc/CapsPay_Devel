@@ -1,40 +1,9 @@
 package com.capspay.service.client.impl;
 
-import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
-
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.regex.Pattern;
-import java.util.stream.Collectors;
-import java.util.concurrent.CompletableFuture;
-
-
-import com.capspay.dao.projects.PayrollInputDao;
-import com.capspay.model.projects.PayrollInput;
-import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang.StringUtils;
-import org.apache.http.client.methods.CloseableHttpResponse;
-import org.apache.http.client.methods.HttpPost;
-import org.apache.http.entity.StringEntity;
-import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClients;
-import org.apache.http.util.EntityUtils;
-import org.json.JSONObject;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.env.Environment;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-import org.apache.commons.collections4.CollectionUtils;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.setup.ContractDao;
 import com.capspay.dao.common.CommonDao;
+import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dao.security.UserDao;
 import com.capspay.dto.client.IpcpProjectDto;
 import com.capspay.dto.client.IpcpResponseDto;
@@ -52,6 +21,7 @@ import com.capspay.dto.projects.ProjectLocationDataDto;
 import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.security.UserRolesMappingDto;
+import com.capspay.model.client.Client;
 import com.capspay.model.client.Project;
 import com.capspay.model.security.User;
 import com.capspay.model.security.UserRolesMapping;
@@ -73,16 +43,33 @@ import com.capspay.upload.studioplus.StudioPlusUserService;
 import com.capspay.upload.studioplus.vo.AddMemberToOrgResponse;
 import com.capspay.upload.studioplus.vo.CreateOrgResponse;
 import com.capspay.upload.studioplus.vo.RemoveMemberToOrgResponse;
-import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.CommonUtil;
-import com.capspay.utils.DateUtil;
-import com.capspay.utils.EmailService;
-import com.capspay.utils.Filter;
-import com.capspay.utils.JsonUtil;
-import com.capspay.utils.URLConstants;
+import com.capspay.utils.*;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ibm.icu.util.Calendar;
+import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang.StringUtils;
+import org.apache.http.client.methods.CloseableHttpResponse;
+import org.apache.http.client.methods.HttpPost;
+import org.apache.http.entity.StringEntity;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClients;
+import org.apache.http.util.EntityUtils;
+import org.json.JSONObject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.*;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 @Service(value = "projectService")
 @Transactional
@@ -356,7 +343,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					project.setProjectId(null);
 					project.setUpdateCount(0);
 					project.setUpdateDatetime(new Date());
-					
+					whileListProject(projectDto, project);
 					project = this.projectDao.saveOrUpdateProject(project);
 
 					if (projectDto.getIsExternalUser().equals(1)) {
@@ -464,6 +451,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						project.setUpdateCount(CommonUtil.nullCheck(project.getUpdateCount()));
 						project.setIsCFWTExempt(CommonUtil.nullCheck(project.getIsCFWTExempt()));
 						project.setIsSickTimeAccrual(CommonUtil.nullCheck(project.getIsSickTimeAccrual()));
+						whileListProject(projectDto, project);
 						project = this.projectDao.saveOrUpdateProject(project);
 
 						BeanUtils.copyProperties(project, projectDto);
@@ -1504,6 +1492,16 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			return e.getMessage();
 		}
 		
+	}
+
+	private void whileListProject(ProjectDto projectDto, Project project) throws Exception {
+		if (projectDto != null && project != null && projectDto.getClientId() != null && projectDto.getClientId() > 0) {
+			Client client = getEntityById(Client.class, projectDto.getClientId());
+			if (projectDto.getIsExternalUser() != null && client.getIsEnabledForAutomation() != null && projectDto.getIsExternalUser().equals(1) && client.getIsEnabledForAutomation().compareTo(1) == 0) {
+				project.setIsWhiteListedInIPCP(1);
+				project.setIpcpAssessmentType(2);
+			}
+		}
 	}
 
 }
