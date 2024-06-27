@@ -181,6 +181,7 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 	        fd.append('fileList', fileList[i].data.file);
 	        fd.append('batchId', batchId);
 	        fd.append('createdBy', Helper.getLoginUserId());
+			fd.append('Iteration',i);
 	        xhr.onreadystatechange = function () {
             try {
                 if ((xhr.readyState === 4 || xhr.readyState === 2) && xhr.status === 200) {						
