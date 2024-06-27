@@ -19,6 +19,14 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
         emoplyeeDetailsStore.load(function (records, operation, success) {
             if (success) {
                 me.lookupReference('vacationAccrualGrid').getStore().loadData(records);
+                // change the color of the row based on the value of isExcludeFromCalculationn to red
+                var grid = me.lookupReference('vacationAccrualGrid');
+              for(var i=0;i<records.length;i++){
+                    if(records[i].data.isExcludeFromCalculation == 1){
+                       // grid.getView().getRow(i).style.backgroundColor = `red`;//grid.getView().getRow(1).style.backgroundColor = 'grey'
+                        grid.getView().getRow(i).style.color = 'red';
+                    }
+              }
             }
         });
     },
@@ -188,6 +196,12 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
         emoplyeeDetailsStore.load(function (records, operation, success) {
             if (success) {
                 me.lookupReference('vacationAccrualGrid').getStore().loadData(records);
+                for(var i=0;i<records.length;i++){
+                    if(records[i].data.isExcludeFromCalculation == 1){
+                        // grid.getView().getRow(i).style.backgroundColor = `red`;//grid.getView().getRow(1).style.backgroundColor = 'grey'
+                        grid.getView().getRow(i).style.color = 'red';
+                    }
+                }
             }
         });
     },
@@ -328,6 +342,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
             Helper.showMessage('Warning', 'Invalid Hire Date. It must be in the format of Y-m-d.', Ext.MessageBox.OK, Ext.MessageBox.INFO);
             return;
         }
+        accrualModel.isExcludeFromCalculation = me.lookupReference('isExcludeFromCalculation').getValue() ? 1 : 0;
         me.submitEmployeeDetails(accrualModel);
         Helper.showProgressWin('Updating, please wait...', '');
     },
@@ -353,6 +368,12 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
                         emoplyeeDetailsStore.load(function (records, operation, success) {
                             if (success) {
                                 me.lookupReference('vacationAccrualGrid').getStore().loadData(records);
+                                for(var i=0;i<records.length;i++){
+                                    if(records[i].data.isExcludeFromCalculation == 1){
+                                        // grid.getView().getRow(i).style.backgroundColor = `red`;//grid.getView().getRow(1).style.backgroundColor = 'grey'
+                                        grid.getView().getRow(i).style.color = 'red';
+                                    }
+                                }
                             }
                         });
                     }
@@ -424,5 +445,11 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
         me.lookupReference('txtLastName').setValue('');
         me.lookupReference('txtFirstName').setValue('');
         me.lookupReference('txtEmployeeType').setValue('');
+    },
+    onExcludeFromCalculation: function (checkbox, newValue, oldValue) {
+        var me = this;
+        if(me.lookupReference('txtHireDate').readOnly){
+            me.lookupReference('btnAddToEmployee').enable();
+        }
     }
 });

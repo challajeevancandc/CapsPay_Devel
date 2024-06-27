@@ -11,7 +11,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualForm',{
     },
     items : [{
         xtype: 'box',
-        margin: '0 0 10 0',
+        margin: '0 0 15 0',
         hidden: false,
         autoEl: {
             tag: 'hr',
@@ -23,8 +23,6 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualForm',{
         columnLines:true,
         resizable: true,
         width: '70%',
-        overflowY: 'scroll',
-        minHeight: 200,
         reference : 'vacationAccrualGrid',
         plugins: [{
             ptype: 'rowexpander',

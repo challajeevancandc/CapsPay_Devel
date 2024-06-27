@@ -54,4 +54,6 @@ public class VacationAccrualEmployee implements Serializable {
 	@Column(name = "Updated_On")
 	private Date updatedOn;
 
+	@Column(name = "Is_Exclude_From_Calculation")
+	private Integer isExcludeFromCalculation;
 }
