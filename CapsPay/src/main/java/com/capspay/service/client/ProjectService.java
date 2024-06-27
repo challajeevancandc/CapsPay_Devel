@@ -43,7 +43,6 @@ public interface ProjectService {
 
 	ProjectSettingResponseDto getProjectSettingByProjectId(Integer projectId);
 
-
 	String saveOrUpdateProject(ProjectDto projectDto,List<SecurityUserDto> projectUser,List<LocationDto> projectLocationList) throws Exception;
 
 	ProjectDto setProjectDefaultValues(ProjectDto projectDto) throws Exception;

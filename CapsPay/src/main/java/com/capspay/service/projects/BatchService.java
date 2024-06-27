@@ -53,13 +53,7 @@ public interface BatchService {
 
 	public String updateBatchValidation(Long batchId);
 
-    List<BatchGrossDefaultHeaderDto> getBatchGrossDefaultList(Long batchId);
-
-	BatchGrossDefaultDetailDto saveOrUpdateBatchGrossHeader(BatchGrossDefaultDetailDto batchGrossDefaultDetailDto) throws Exception;
-
-	List<BatchGrossDefaultsDto>  saveOrUpdateBatchDefaultDetail (List<BatchGrossDefaultsDto> batchGrossDefaultsDto) throws Exception;
-	List<BatchGrossDefaultsDto> deleteBatchGrossDefaults(List<BatchGrossDefaultsDto> batchGrossDefaultsDto) throws Exception;
-
 	JSONObject uploadToFMSPayrollBackupTemplate(BatchFileUploadDto batchFileUploadDto ) throws Exception;
 
+	String deleteBatch(Long batchId, Integer updateUser) throws Exception;
 }

@@ -5,6 +5,7 @@ import com.capspay.controller.common.CommonController;
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
+import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
@@ -35,6 +36,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 @RestController
 public class BatchController extends ErrorHandlingController {
@@ -269,18 +271,6 @@ public class BatchController extends ErrorHandlingController {
 		return batchService.getBatchStatusByBatchId(batchId);
 	}
 
-
-	@RequestMapping(value = "/batchController/getBatchGrossDefaultList", method = RequestMethod.GET,headers = "Accept=application/json")
-	public @ResponseBody
-	List<BatchGrossDefaultDetailDto> getBatchGrossDefaultList(Long batchId) throws Exception {
-		return batchService.getBatchGrossDefaultList(batchId);
-	}
-
-	@RequestMapping(value = "/batchController/saveOrUpdateBatchGrossHeader", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody
-	BatchDto saveOrUpdateBatchGrossHeader(@RequestBody BatchDto batchDto) throws Exception {
-		return batchService.saveOrUpdateBatchGrossHeader(batchDto);
-	}
 	@RequestMapping(value = "/batchController/getOrganizationDetailsByBatchId", method = RequestMethod.POST,headers = "Accept=application/json")
 	public @ResponseBody
 	FileDataVO getBatchDetailsByOrgid(Long batchId) throws Exception {

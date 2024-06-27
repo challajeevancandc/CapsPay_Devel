@@ -6,7 +6,6 @@ import com.capspay.dto.combo.PayrollSourceDto;
 import com.capspay.dto.eor.PayrollInputDataDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.projects.BatchDto;
-import com.capspay.dto.projects.BatchGrossDefaultHeaderDto;
 import com.capspay.dto.projects.BatchLastUpdatedByDto;
 import com.capspay.dto.timecard.BatchFileUploadDto;
 import com.capspay.model.batch.FileInput;
@@ -115,11 +114,7 @@ public interface BatchDao {
 
 	List<Map<String, Object>>  updateBatchValidation(Long batchId);
 
-	List<BatchGrossDefaultHeaderDto> getBatchGrossDefaultList(Long batchId);
-
-	void saveOrUpdateBatchGrossDefaults(BatchGrossDefaults batchGrossDefaults);
-	Integer isbatchHasDefaults(Long batchId);
-	void deleteBatchGrossDefaults(String workStartDate, String workEndDate,Long batchId, Integer isDeleteAll);
+	Map<String, Object> deleteBatchValidation(Long batchId) throws Exception;
 
 	List<FileInput> getFileInputData(Long batchId);
 

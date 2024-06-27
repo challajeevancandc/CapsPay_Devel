@@ -120,7 +120,7 @@ public class CreateOrgServiceV2 {
 			clientOrgId = createOrUpdateOrganization(fileDataVO.getClientOrganizationId(), fileDataVO.getClientParentOrgId(), fileDataVO.getClientName(), token, fileDataVO.getClientId(), true, paramId, jobType);
             if (clientOrgId != null) {
 				clientDao.updateClientOrgDetails(fileDataVO.getClientId(), clientOrgId, fileDataVO.getClientParentOrgId());
-				clientDao.updateParentClientOrgDetails(fileDataVO.getClientId(), clientOrgId);
+			//	clientDao.updateParentClientOrgDetails(fileDataVO.getClientId(), clientOrgId);
 			//	addUserInOrganization(clientOrgId, userId, token, paramId, jobType);//Duplicate user check not required ?
 
 				fileDataVO.setClientOrganizationId(clientOrgId);

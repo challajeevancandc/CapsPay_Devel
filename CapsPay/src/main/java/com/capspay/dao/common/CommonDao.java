@@ -41,17 +41,9 @@ public interface CommonDao {
 	List<String> getFileFormatTypeList(String category);
 	public void uploadReportFileReference (Long invoiceGrpId,String referenceId,Integer reportId, String reportFileName,Integer userId);
 
-
-	
 	void updateAuthToken(ExternalAppProperties tokenDetails);
 	
 	ExternalAppProperties getAuthToken(String appName, Integer appId);
-
-	void updateAuthToken(ExternalAppProperties tokenDetails);
-
-	List<FileDataVO> getClientMissingFMSOrgDetails();
-
-	List<FileDataVO> getProjectMissingFMSOrgDetails();
 
 	FileReviewLog saveFileReviewLog(FileReviewLog fileReviewLog);
 

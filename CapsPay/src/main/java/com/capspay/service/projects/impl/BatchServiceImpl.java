@@ -17,7 +17,6 @@ import com.capspay.dto.projects.*;
 import com.capspay.dto.timecard.BatchFileUploadDto;
 import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.BatchDefault;
-import com.capspay.model.projects.BatchGrossDefaults;
 import com.capspay.quartz.schedule.vo.*;
 import com.capspay.service.common.CommonService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -193,12 +192,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					batch = getEntityById(Batch.class, batchDto.getBatchId());
 					checkConcurrencyControl(batch.getUpdateCount(), batchDto.getUpdateCount());
 				}
-				if(CommonUtil.nullCheck(batchDto.getReportGroupId())==0){
-					batchDto.setUpdateCount(-1);
-					batchDto.setMessage("Error: You must select a report group for the batch");
-					return batchDto;
-				}
-				
+
 				if (batchDto.getOfficeId() == null || batchDto.getOfficeId() < 1) {
 					batchDto.setOfficeId(6);
 				}
@@ -585,7 +579,6 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		 batchDto.setLiveChecksOnly(CommonUtil.nullCheck(batchDto.getLiveChecksOnly()));
 		 batchDto.setisDoNotDisplayChecks(CommonUtil.nullCheck(batchDto.getisDoNotDisplayChecks()));
 		 batchDto.setDeleted(CommonUtil.nullCheck(batchDto.getDeleted()));
-		 batchDto.setReportGroupId(CommonUtil.nullCheck(details.getReportGroupId()));
 		 if(details.getOfficeId()!=null && details.getOfficeId()>0) {
 			 batchDto.setOfficeId(details.getOfficeId());
 			 batchDto.setOfficeInvoiceId(details.getOfficeId());
@@ -791,89 +784,6 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	}
 
 	@Override
-	public List<BatchGrossDefaultHeaderDto> getBatchGrossDefaultList(Long batchId) {
-		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		commonDao.saveAPILog(methodName, "Get Batch Defaults", "BatchServiceImpl -> getBatchGrossDefaultList "+batchId ,null);
-		List<Map<String, Object>> details = new ArrayList<>();
-		try {
-			List<BatchGrossDefaultHeaderDto> batchGrossDefaultHeaderList = batchDao.getBatchGrossDefaultList(batchId);
-			return batchGrossDefaultHeaderList;
-		} catch(Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			throw e;
-		}
-	}
-
-	@Override
-	public BatchGrossDefaultDetailDto saveOrUpdateBatchGrossHeader(BatchGrossDefaultDetailDto batchGrossDefaultDetailDto) throws Exception {
-		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		commonDao.saveAPILog(methodName, "saveOrUpdateBatchGrossHeader", "BatchServiceImpl -> saveOrUpdateBatchGrossHeader "+"","");
-		Batch batch = new Batch();
-		batch = getEntityById(Batch.class, batchGrossDefaultDetailDto.getBatchId());
-		batch.setWorkStartDate(batchGrossDefaultDetailDto.getWorkStartDate());
-	    batch.setIsExcludeWeekends(batchGrossDefaultDetailDto.getIsExludeWeekend());
-		batch.setIsCombineToOneLine(batchGrossDefaultDetailDto.getIsCombinedToOneLine());
-		batchDao.saveOrUpdateBatch(batch);
-		for (BatchGrossDefaultsDto batchGrossDefaultsDto : batchGrossDefaultDetailDto.getBatchGrossDefaults()) {
-			BatchGrossDefaults batchGrossDefaults = new BatchGrossDefaults();
-			BeanUtils.copyProperties(batchGrossDefaultsDto, batchGrossDefaults);
-			batchDao.saveOrUpdateBatchGrossDefaults(batchGrossDefaults);
-		}
-		return batchGrossDefaultDetailDto;
-	}
-
-	@Override
-	public List<BatchGrossDefaultsDto> saveOrUpdateBatchDefaultDetail(List<BatchGrossDefaultsDto> batchGrossDefaultsDto) throws Exception {
-		BatchGrossDefaults batchGrossDefaults = new BatchGrossDefaults();
-		Batch batch = new Batch();
-		SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-		batch = getEntityById(Batch.class, batchGrossDefaultsDto.get(0).getBatchId());
-		batch.setWorkStartDate(formatter.format(batchGrossDefaultsDto.get(0).getWorkStartDate()));
-		batch.setWorkEndDate(formatter.format(batchGrossDefaultsDto.get(0).getWorkEndDate()));
-		batch.setIsExcludeWeekends(batchGrossDefaultsDto.get(0).getIsExludeWeekend());
-		batch.setIsCombineToOneLine(batchGrossDefaultsDto.get(0).getIsCombinedToOneLine());
-		batchDao.saveOrUpdateBatch(batch);
-		Integer isbatchHasDefaults = batchDao.isbatchHasDefaults(batchGrossDefaultsDto.get(0).getBatchId());
-
-		for(int i=0;i<batchGrossDefaultsDto.size();i++){
-				batchGrossDefaults.setBatchId(batchGrossDefaultsDto.get(i).getBatchId());
-				batchGrossDefaults.setProjectLocationId(batchGrossDefaultsDto.get(i).getProjectLocationId());
-				batchGrossDefaults.setBatchWorkStartDate(batchGrossDefaultsDto.get(i).getWorkStartDate());
-				batchGrossDefaults.setBatchWorkEndDate(batchGrossDefaultsDto.get(i).getWorkEndDate());
-				batchGrossDefaults.setPaymentTypeId(batchGrossDefaultsDto.get(i).getPaymentTypeId());
-				batchGrossDefaults.setGrossAmount(batchGrossDefaultsDto.get(i).getAmount());
-				batchGrossDefaults.setGrossUnits(batchGrossDefaultsDto.get(i).getUnits());
-				batchGrossDefaults.setIsDeleted(0);
-				batchGrossDefaults.setUpdateUser(batchGrossDefaultsDto.get(i).getUpdatedBy());
-            if (isbatchHasDefaults == 1) {
-                batchGrossDefaults.setUpdatedOn(new Date());
-				batchGrossDefaultsDto.get(i).setUpdatedOn(new Date());
-				batchGrossDefaultsDto.get(i).setUpdatedUserName(batchGrossDefaultsDto.get(i).getUpdatedUserName());
-
-            } else {
-                batchGrossDefaults.setUpdatedOn(null);
-				batchGrossDefaultsDto.get(i).setUpdatedUserName(null);
-            }
-            batchDao.saveOrUpdateBatchGrossDefaults(batchGrossDefaults);
-		}
-
-		return batchGrossDefaultsDto;
-	}
-
-	@Override
-	public List<BatchGrossDefaultsDto> deleteBatchGrossDefaults(List<BatchGrossDefaultsDto> batchGrossDefaultsDto) throws Exception {
-		BatchGrossDefaults batchGrossDefaults = new BatchGrossDefaults();
-		SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-			for (int i = 0; i < batchGrossDefaultsDto.size(); i++) {
-				batchDao.deleteBatchGrossDefaults(formatter.format(batchGrossDefaultsDto.get(i).getWorkStartDate()),formatter.format(batchGrossDefaultsDto.get(i).getWorkEndDate()), batchGrossDefaultsDto.get(0).getBatchId(),CommonUtil.nullCheck(batchGrossDefaultsDto.get(0).getIsDeleteAll()));//recordsToBeDeleted.get(i).get(0).toString(), recordsToBeDeleted.get(i).get(1).toString());
-				if(CommonUtil.nullCheck(batchGrossDefaultsDto.get(0).getIsDeleteAll()) != 0 && batchGrossDefaultsDto.get(0).getIsDeleteAll() == 1){
-					break;
-				}
-			}
-		return batchGrossDefaultsDto;
-	}
-
-	@Override
 	@Transactional
 	public JSONObject uploadToFMSPayrollBackupTemplate(BatchFileUploadDto batchFileUploadDto ) throws Exception {
 		JSONObject jsonVo = new JSONObject();
@@ -881,7 +791,6 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		try {
 			String params= StringEscapeUtils.escapeHtml(batchFileUploadDto.getBatchId()+"");
 			String jobType=StringEscapeUtils.escapeHtml("PRBKP");
-
 
 			Integer fileInputId = timecardDao.uploadReviewTimecardFile(batchFileUploadDto.getFileName() ,batchFileUploadDto.getBatchId() ,batchFileUploadDto.getCreatedBy()
 					, ReviewFileUploadUtilEnum.payrollInputType3.getStatus(), FileStatusEnum.Batch.getStatus()
@@ -913,8 +822,6 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			fileDataVO.setProjectOrganizationId(uploadBatchFMSDto.getProjectOrgId());
 			fileDataVO.setDefaultOrganizationId(String.valueOf(uploadBatchFMSDto.getProjectOrgId()));
 			fileDataVO.setDefaultOrganizationId(fileDataVO.getProjectOrganizationId()+"");
-			fileDataVO.setIsClientRequest(true);
-			fileDataVO.setIsProjectRequest(true);
 			fileDataVO.setCreatedBy(batchFileUploadDto.getUpdateUser());
 			fileDataVO.setToken(token);
 			GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = this.commoncontroller.uploadStep1API(token, StringEscapeUtils.escapeHtml("payRollBackUPUpload"),jobType,params);
@@ -962,4 +869,32 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		return jsonVo;
 	}
 
+	@Override
+	public String deleteBatch(Long batchId, Integer updateUser) throws Exception {
+		Map<String,Object> updateBatchValidation  = new HashMap<>();
+		updateBatchValidation = batchDao.deleteBatchValidation(batchId);
+
+		if (updateBatchValidation == null){
+			return  "Invalid batch";
+		}
+
+		String batchStaus = updateBatchValidation.get("batchStatus").toString();
+		Long timecardHeaderId = updateBatchValidation.get("timecardHeaderId") == null ? null : Long.parseLong(updateBatchValidation.get("timecardHeaderId").toString());
+
+		if (CommonUtil.nullCheck(timecardHeaderId) != 0) {
+			return "Batch is in use";
+		}
+
+		if (!BatchStatus.Open.toString().equalsIgnoreCase(batchStaus)) {
+			return "Batch is not in open status";
+		}
+		Batch batch = getEntityById(Batch.class, batchId);
+		batch.setDeleted(1);
+		batch.setUpdateCount(batch.getUpdateCount()+1);
+		batch.setUpdateUser(updateUser);
+		batch.setUpdateDatetime(new Date());
+
+		batchDao.saveOrUpdateBatch(batch);
+		return "Success";
+	}
 }

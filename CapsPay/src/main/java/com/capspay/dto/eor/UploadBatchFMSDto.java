@@ -15,31 +15,6 @@ public class UploadBatchFMSDto {
 	private Integer parentClientOrgId;
 	private String parentClientName;
 
-
-	public Integer getParentClientOrgId() {
-		return parentClientOrgId;
-	}
-
-	public void setParentClientOrgId(Integer parentClientOrgId) {
-		this.parentClientOrgId = parentClientOrgId;
-	}
-
-	public Integer getParentClientId() {
-		return parentClientId;
-	}
-
-	public void setParentClientId(Integer parentClientId) {
-		this.parentClientId = parentClientId;
-	}
-
-	public String getParentClientName() {
-		return parentClientName;
-	}
-
-	public void setParentClientName(String parentClientName) {
-		this.parentClientName = parentClientName;
-	}
-
 	public String getProjectNum() {
 		return projectNum;
 	}

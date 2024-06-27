@@ -36,6 +36,10 @@ import com.capspay.model.common.UploadReportsFileReference;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+import java.util.*;
+
 @Repository
 @SuppressWarnings("unchecked")
 public class CommonDaoImpl<K, E> implements CommonDao {
@@ -153,7 +157,7 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 	
 	@Override
 	public List<Country> getCountryListByName (String country) {
-		List<Country> countryList = new ArrayList<Country>();			
+		List<Country> countryList = new ArrayList<Country>();
 		 countryList = sessionTemplate.selectList("eorEmployeeSqlMap.getCountryListByName", country);
 		 return countryList;
 
@@ -233,20 +237,6 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		params.put("appId", appId);
 		tokenDetails = sessionTemplate.selectOne("timecardSqlMap.getTokenByAppId",params);
 		return tokenDetails;
-	}
-
-
-	@Override
-	public List<FileDataVO> getClientMissingFMSOrgDetails(){
-		List<FileDataVO> fileDataVO = null;
-		fileDataVO = sessionTemplate.selectList("clientSqlMap.getClientMissingFMSOrgDetails");
-		return fileDataVO;
-	}
-	@Override
-	public List<FileDataVO> getProjectMissingFMSOrgDetails(){
-		List<FileDataVO> fileDataVO = null;
-		fileDataVO = sessionTemplate.selectList("projectSqlMap.getProjectMissingFMSOrgDetails");
-		return fileDataVO;
 	}
 
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
