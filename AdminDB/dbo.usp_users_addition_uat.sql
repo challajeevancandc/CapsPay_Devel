@@ -1,3 +1,5 @@
+USE AdminDB
+GO
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -87,7 +89,7 @@ Select DISTINCT userslist.*,case when sysusr.Security_User_Id is null then 0 els
 Into #tmpusers  
 From @usersList userslist  
 LEFT JOIN Caps_Pay_Payroll_UAT.CapsPay.Sys_Security_user sysusr on userslist.Email=sysusr.Email  
-and sysusr.Is_Deleted=0  
+AND userslist.User_Id=sysusr.User_Id AND sysusr.Is_Deleted=0  
 --User Addition Script  
 /*Requested by Talia on 17-Jun-2020*/  
   
