@@ -99,5 +99,4 @@ SET NOCOUNT ON
                OR   ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
 			   OR   ISNULL(id.Is_Exclude_From_Calculation, '') != ISNULL(dd.Is_Exclude_From_Calculation, ''));
 END;
-
 GO

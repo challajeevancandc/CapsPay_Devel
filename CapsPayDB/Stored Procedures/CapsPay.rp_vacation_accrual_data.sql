@@ -109,8 +109,6 @@ AS
 
         DROP TABLE IF EXISTS #tmp_client_id;
         DROP TABLE IF EXISTS #tmp_client_sick_time_pool_id;
-
-
     END;
 
 
