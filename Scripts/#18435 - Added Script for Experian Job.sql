@@ -5,7 +5,7 @@ IF NOT EXISTS
         FROM
             CapsPay.Schedule_Jobs
         WHERE
-            Schedule_Job   = 'ADD_EXPERIAN_EXPORT_FILES'
+            Schedule_Job   = 'Experian_Export'
             AND Is_Deleted = 0
     )
     BEGIN
@@ -22,7 +22,7 @@ IF NOT EXISTS
             )
         VALUES
             (
-                'EXPERIANEXPORT',  -- Schedule_Job - varchar(200)
+                'Experian_Export',  -- Schedule_Job - varchar(200)
                 GETDATE(),                                          -- Created_On - datetime
                 10347,                                              -- Created_By - int
                 NULL,                                               -- Updated_On - datetime
@@ -62,10 +62,9 @@ IF NOT EXISTS
                             CapsPay.Schedule_Days      sd
                                 ON 1 = 1
                     WHERE
-                            sj.Schedule_Job = 'ADD_EXPERIAN_EXPORT_FILES'
+                            sj.Schedule_Job = 'Experian_Export'
                             AND si.Schedule_Interval = '20:00'
 			    AND sd.ScheduleDay='SAT'
-
 
     END;
 ELSE
@@ -73,3 +72,6 @@ ELSE
         SELECT
             'Already EXists';
     END;
+
+
+	
