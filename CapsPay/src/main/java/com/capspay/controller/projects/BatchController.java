@@ -268,7 +268,7 @@ public class BatchController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/batchController/uploadBatchFileToFMS", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody 
-	public JSONObject uploadBatchFileToFMS(@RequestParam("fileList") MultipartFile file, HttpServletResponse response, @RequestParam("batchId") Long batchId, @RequestParam("createdBy") Integer createdBy, @RequestParam("Iteration") Integer iteration,AuthResponse authResponse) throws Exception {
+	public JSONObject uploadBatchFileToFMS(@RequestParam("fileList") MultipartFile file, HttpServletResponse response, @RequestParam("batchId") Long batchId, @RequestParam("createdBy") Integer createdBy, AuthResponse authResponse) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName, "payRollBackUPUpload", "upload Batch File To FMS",null);
 		JSONObject jsonVo = new JSONObject();
@@ -290,8 +290,7 @@ public class BatchController extends ErrorHandlingController {
 			UploadBatchFMSDto uploadBatchFMSDto= commonService.getBatchFileMetaData(batchId);
 			AuthResponse ar= commoncontroller.fmsAuthentication(jobType);
 			automationTimecardService.updatedReviewLogByFileName(fileName, FileStatusEnum.Completed_Auth.getStatus(), batchId, createdBy);
-			String token=ar.getAccessToken();
-			
+
 			FileDataVO fileDataVO = new FileDataVO();
 			MetadataResponseVO getTenantMetadata=null;
 				getTenantMetadata=commoncontroller.getTenantMetadata(token,environment.getProperty("PRBKP_TEMPLATE_ID"),jobType,params);
@@ -320,11 +319,6 @@ public class BatchController extends ErrorHandlingController {
 				fileDataVO.setInvoiceGroupId(0L);
 			}
 
-
-			if(iteration==0){
-				fileDataVO=createOrgServiceV2.createOrg(fileDataVO,ar);
-				automationTimecardService.updatedReviewLogByFileName(fileName, FileStatusEnum.Created_org.getStatus(), batchId, createdBy);
-			}
 			fileDataVO.setDefaultOrganizationId(fileDataVO.getProjectOrganizationId()+"");
 
 			fileDataVO.setToken(token);
@@ -343,7 +337,7 @@ public class BatchController extends ErrorHandlingController {
 					responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
 					String refId = String.valueOf(responseVO.getResult());
 					automationTimecardService.updatedReviewLogByFileName(fileName, FileStatusEnum.File_uploaded_To_FMS.getStatus(), batchId, createdBy);
-					batchService.updateFileRefIdByFileInputId(Integer.valueOf(fileInputId),refId);
+					batchService.updateFileRefIdByFileInputId(Integer.valueOf(fileInputId),refId,createdBy);
 					//logger.info(uploadBatchFMSDto.getBatch()+" payrollBackUp uploaded to S3 and details updated to FMS successfully with the reference Id: " + refId);
 					commonDao.saveScheduleJobLog(params,jobType, "Batch uploaded to S3 and details updated to FMS successfully with the reference Id: "+ refId);
 			jsonVo.put("status", "Success" );
@@ -384,4 +378,40 @@ public class BatchController extends ErrorHandlingController {
 	String getBatchStatusByBatchId(Long batchId) throws Exception {
 		return batchService.getBatchStatusByBatchId(batchId);
 	}
+
+
+	@RequestMapping(value = "/batchController/getBatchGrossDefaultList", method = RequestMethod.GET,headers = "Accept=application/json")
+	public @ResponseBody
+	List<BatchGrossDefaultDetailDto> getBatchGrossDefaultList(Long batchId) throws Exception {
+		return batchService.getBatchGrossDefaultList(batchId);
+	}
+
+	@RequestMapping(value = "/batchController/saveOrUpdateBatchGrossHeader", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	BatchDto saveOrUpdateBatchGrossHeader(@RequestBody BatchDto batchDto) throws Exception {
+		return batchService.saveOrUpdateBatchGrossHeader(batchDto);
+	}
+	@RequestMapping(value = "/batchController/getOrganizationDetailsByBatchId", method = RequestMethod.POST,headers = "Accept=application/json")
+	public @ResponseBody
+	FileDataVO getBatchDetailsByOrgid(Long batchId) throws Exception {
+		UploadBatchFMSDto uploadBatchFMSDto =commonService.getBatchFileMetaData(batchId);
+		FileDataVO fileDataVO = new FileDataVO();
+		fileDataVO.setProjectId(uploadBatchFMSDto.getProjectId());
+		fileDataVO.setBatchId(uploadBatchFMSDto.getBatch());
+		fileDataVO.setClientOrganizationId(uploadBatchFMSDto.getClientOrgId());
+		fileDataVO.setDestinationSourceId(0);
+		fileDataVO.setProjectName(StringEscapeUtils.escapeHtml(uploadBatchFMSDto.getProjectName()));
+		fileDataVO.setClientName(StringEscapeUtils.escapeHtml(uploadBatchFMSDto.getClientName()));
+		fileDataVO.setClientId(uploadBatchFMSDto.getClientId());
+		fileDataVO.setProjectOrganizationId(uploadBatchFMSDto.getProjectOrgId());
+		fileDataVO.setDefaultOrganizationId(String.valueOf(uploadBatchFMSDto.getProjectOrgId()));
+		if(fileDataVO.getInvoiceGroupId()==null){
+			fileDataVO.setInvoiceGroupId(0L);
+		}
+		fileDataVO.setDefaultOrganizationId(fileDataVO.getProjectOrganizationId()+"");
+		fileDataVO=createOrgServiceV2.createOrg(fileDataVO,null);
+		return fileDataVO;
+
+	}
+
 }
