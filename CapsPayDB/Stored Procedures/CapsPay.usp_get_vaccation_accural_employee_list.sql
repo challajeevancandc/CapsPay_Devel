@@ -1,7 +1,13 @@
-CREATE PROCEDURE CapsPay.usp_get_vaccation_accural_employee_list
+SET ANSI_NULLS ON 
+GO 
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE PROCEDURE CapsPay.usp_get_vaccation_accural_employee_list 
     @P_Client_Id       BIGINT,
     @P_Eor_Employee_Id BIGINT
 AS
+    SET NOCOUNT ON;
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
     BEGIN
         IF (@P_Eor_Employee_Id IS NULL)
             BEGIN
@@ -20,10 +26,10 @@ AS
 						IIF(vacemp.Is_Exclude_From_Calculation=1,'Y', 'N')  AS isExcludeFromCalculation
                 FROM
                         CapsPay.Vacation_Accrual_Employee vacemp
-                    JOIN
+                   LEFT JOIN
                         CapsPay.Ps_Pay_Sheet              ps
                             ON ps.Pay_Sheet_Id             = vacemp.Last_Paysheet_Id
-                    JOIN
+                   LEFT JOIN
                         CapsPay.Vacation_Accrual          vac
                             ON vac.Client_Id               = vacemp.Client_Id
                                AND  vac.Is_Deleted         = 0
@@ -40,7 +46,7 @@ AS
                             ON emptype.Employee_Type_Id    = emp.Employee_Type_Id
                                AND  emptype.Is_Deleted     = 0
                 WHERE
-                        vac.Client_Id = @P_Client_Id
+                        vacemp.Client_Id = @P_Client_Id
 						AND vacemp.Is_Exclude_From_Calculation=0;
 
             END;
@@ -89,7 +95,7 @@ AS
                                     AND vacemp.Is_Eligible     = 1
                                     AND vacemp.Client_Id       = @P_Client_Id
                                     AND vacemp.Eor_Employee_Id = @P_Eor_Employee_Id
-									AND vacemp.Is_Exclude_From_Calculation=0;
+									AND vacemp.Is_Exclude_From_Calculation=0;;
 
 
 
@@ -128,7 +134,7 @@ AS
                                         ON vacemp.Record_Inserted_Date              = lastvacemp.Record_Inserted_Date
                                            AND  vacemp.Vacation_Accrual_Employee_Id = lastvacemp.Vacation_Accrual_Employee_Id
                                            AND  vacemp.Is_Deleted                   = 0
-                                JOIN
+                             LEFT JOIN
                                     CapsPay.Ps_Pay_Sheet                                    ps
                                         ON ps.Pay_Sheet_Id                          = vacemp.Last_Paysheet_Id
                             WHERE
