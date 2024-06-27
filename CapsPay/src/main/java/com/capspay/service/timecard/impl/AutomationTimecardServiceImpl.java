@@ -1,37 +1,5 @@
 package com.capspay.service.timecard.impl;
 
-import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
-
-import java.io.File;
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.ResourceBundle;
-
-import org.apache.commons.beanutils.BeanUtils;
-import org.apache.http.client.methods.CloseableHttpResponse;
-import org.apache.http.client.methods.HttpPost;
-import org.apache.http.entity.StringEntity;
-import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClients;
-import org.apache.http.util.EntityUtils;
-import org.json.JSONArray;
-import org.json.JSONObject;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.context.annotation.Lazy;
-import org.springframework.core.env.Environment;
-import org.springframework.stereotype.Service;
-import org.springframework.util.StringUtils;
-
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ClientCoordinatorDao;
 import com.capspay.dao.client.ProjectDao;
@@ -44,13 +12,7 @@ import com.capspay.dao.timecard.HtgCalculationDao;
 import com.capspay.dto.client.ClientCoordinatorDto;
 import com.capspay.dto.projects.BatchDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
-import com.capspay.dto.timecard.AutomationInput;
-import com.capspay.dto.timecard.AutomationPayrollInputDto;
-import com.capspay.dto.timecard.AutomationProjectEmployeeDto;
-import com.capspay.dto.timecard.BatchFileUploadDto;
-import com.capspay.dto.timecard.CrewTimecardHeaderDto;
-import com.capspay.dto.timecard.FileInputDto;
-import com.capspay.dto.timecard.PayrollInputDto;
+import com.capspay.dto.timecard.*;
 import com.capspay.model.projects.PayrollInput;
 import com.capspay.model.projects.ProjectEmployee;
 import com.capspay.model.setup.Contract;
@@ -69,16 +31,34 @@ import com.capspay.upload.studioplus.ConnectionFailureException;
 import com.capspay.upload.studioplus.StudioPlusOrganizationService;
 import com.capspay.upload.studioplus.StudioPlusUserService;
 import com.capspay.upload.studioplus.vo.FileUploadFinishResponseDto;
-import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.BatchStatus;
-import com.capspay.utils.CommonUtil;
-import com.capspay.utils.EmailService;
-import com.capspay.utils.FileStatusEnum;
-import com.capspay.utils.FileUploadDestinationEnum;
-import com.capspay.utils.ReviewFileUploadUtilEnum;
-import com.capspay.utils.URLConstants;
+import com.capspay.utils.*;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.apache.commons.beanutils.BeanUtils;
+import org.apache.http.client.methods.CloseableHttpResponse;
+import org.apache.http.client.methods.HttpPost;
+import org.apache.http.entity.StringEntity;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClients;
+import org.apache.http.util.EntityUtils;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.core.env.Environment;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
+
+import java.io.File;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+import java.util.*;
+
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 @Service(value = "automationTimecardService")
 public class AutomationTimecardServiceImpl implements AutomationTimecardService{
@@ -633,6 +613,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 	}
 	
 	@Override
+	@Transactional
 	public void updatedReviewLogByFileName(String fineName, String status, Long batchId, Integer updatedBy) {
 		logger.info("AutomationTimercardService -> updatedReviewLogByFileName" + batchId);
 		batchDao.updatedReviewLogByFileName(fineName, status, batchId, updatedBy);

@@ -1,19 +1,17 @@
 package com.capspay.dao.common;
 
-
-import java.sql.Timestamp;
-
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
 import com.capspay.dto.combo.EmployeeTypeComboDto;
 import com.capspay.dto.common.StateDto;
 import com.capspay.dto.eor.OriginalCheckFMSDto;
 import com.capspay.dto.eor.UploadBatchFMSDto;
+import com.capspay.model.batch.FileInput;
+import com.capspay.model.batch.FileReviewLog;
 import com.capspay.model.common.Country;
 import com.capspay.model.common.DeductionClass;
 import com.capspay.model.common.ExternalAppProperties;
 import com.fasterxml.jackson.core.JsonProcessingException;
+
+import java.util.List;
 
 public interface CommonDao {
 
@@ -48,4 +46,14 @@ public interface CommonDao {
 	void updateAuthToken(ExternalAppProperties tokenDetails);
 	
 	ExternalAppProperties getAuthToken(String appName, Integer appId);
+
+	void updateAuthToken(ExternalAppProperties tokenDetails);
+
+	List<FileDataVO> getClientMissingFMSOrgDetails();
+
+	List<FileDataVO> getProjectMissingFMSOrgDetails();
+
+	FileReviewLog saveFileReviewLog(FileReviewLog fileReviewLog);
+
+	FileInput saveFileInputData(FileInput fileInput);
 }

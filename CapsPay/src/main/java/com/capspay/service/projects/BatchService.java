@@ -1,13 +1,13 @@
 package com.capspay.service.projects;
 
-import java.util.List;
-
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.PayrollSourceDto;
-import com.capspay.dto.projects.BatchDefaultDto;
-import com.capspay.dto.projects.BatchDto;
-import com.capspay.dto.projects.BatchLastUpdatedByDto;
+import com.capspay.dto.projects.*;
+import com.capspay.dto.timecard.BatchFileUploadDto;
+import org.json.simple.JSONObject;
+
+import java.util.List;
 
 public interface BatchService {
 
@@ -53,5 +53,13 @@ public interface BatchService {
 
 	public String updateBatchValidation(Long batchId);
 
-	String deleteBatch(Long batchId, Integer updateUser) throws Exception;
+    List<BatchGrossDefaultHeaderDto> getBatchGrossDefaultList(Long batchId);
+
+	BatchGrossDefaultDetailDto saveOrUpdateBatchGrossHeader(BatchGrossDefaultDetailDto batchGrossDefaultDetailDto) throws Exception;
+
+	List<BatchGrossDefaultsDto>  saveOrUpdateBatchDefaultDetail (List<BatchGrossDefaultsDto> batchGrossDefaultsDto) throws Exception;
+	List<BatchGrossDefaultsDto> deleteBatchGrossDefaults(List<BatchGrossDefaultsDto> batchGrossDefaultsDto) throws Exception;
+
+	JSONObject uploadToFMSPayrollBackupTemplate(BatchFileUploadDto batchFileUploadDto ) throws Exception;
+
 }

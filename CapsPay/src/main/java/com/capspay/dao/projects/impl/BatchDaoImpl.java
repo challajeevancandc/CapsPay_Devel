@@ -12,6 +12,7 @@ import com.capspay.dto.projects.BatchGrossDefaultHeaderDto;
 import com.capspay.dto.projects.BatchLastUpdatedByDto;
 import com.capspay.dto.timecard.BatchFileUploadDto;
 import com.capspay.dto.timecard.FileInputDto;
+import com.capspay.model.batch.FileInput;
 import com.capspay.model.batch.FileReviewLog;
 import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.BatchDefault;
@@ -538,4 +539,31 @@ public class BatchDaoImpl implements BatchDao {
 	public Map<String, Object> deleteBatchValidation(Long batchId) throws Exception {
 		return sessionTemplateExtRead.selectOne("batchSqlMap.deleteBatchValidation", batchId);
 	}
+
+	@Override
+	public void saveOrUpdateBatchGrossDefaults(BatchGrossDefaults batchGrossDefaults) {
+		batchGrossDefaults =  entityManager.merge(batchGrossDefaults);
+		entityManager.flush();
+	}
+
+	@Override
+	public Integer isbatchHasDefaults(Long batchId) {
+		return sessionTemplate.selectOne("batchSqlMap.isbatchHasDefaults", batchId);
+	}
+
+	@Override
+	public void deleteBatchGrossDefaults(String workStartDate, String workEndDate,Long batchId, Integer isDeleteAll) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("workStartDate", workStartDate);
+		params.put("workEndDate", workEndDate);
+		params.put("batchId", batchId);
+		params.put("isDeleteAll", isDeleteAll);
+		sessionTemplate.delete("batchSqlMap.deleteBatchDefaults", params);
+	}
+
+	@Override
+	public List<FileInput> getFileInputData(Long batchId) {
+		return sessionTemplate.selectList("batchSqlMap.getFileInputData", batchId);
+	}
+
 }
