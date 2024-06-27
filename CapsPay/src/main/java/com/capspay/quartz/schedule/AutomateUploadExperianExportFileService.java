@@ -36,7 +36,7 @@ public class AutomateUploadExperianExportFileService {
     @Autowired
     private CommonDao commonDao;
 
-    String scheduleJob = "ADD_EXPERIAN_EXPORT_FILES";
+    String scheduleJob = "Experian_Export";
     public void exportExperianGeneratedFiles() throws IOException {
         String methodName = new Throwable().getStackTrace()[0].getMethodName();
         commonDao.saveAPILog(methodName, scheduleJob, "Experiant Export process STARTED - " + 1, "");
