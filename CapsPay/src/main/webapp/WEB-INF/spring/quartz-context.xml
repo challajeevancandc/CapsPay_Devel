@@ -156,7 +156,7 @@
         <property name="jobClass" value="com.capspay.quartz.schedule.ScheduleAutoExportExperianFiles" />
         <property name="jobDataMap">
             <map>
-                <entry key="automateUploadExperianExportFileService" value-ref="automateUploadExperianExportFileService" />
+                <entry key="automateExperianExportFileService" value-ref="automateExperianExportFileService" />
             </map>
         </property>
         <property name="durability" value="true" />

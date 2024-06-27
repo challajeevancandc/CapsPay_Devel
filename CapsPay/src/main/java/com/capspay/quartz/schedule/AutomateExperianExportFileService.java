@@ -22,10 +22,10 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
-@Component("automateUploadExperianExportFileService")
-public class AutomateUploadExperianExportFileService {
+@Component("automateExperianExportFileService")
+public class AutomateExperianExportFileService {
 
-    private static final Logger logger = LoggerFactory.getLogger(AutomateUploadExperianExportFileService.class);
+    private static final Logger logger = LoggerFactory.getLogger(AutomateExperianExportFileService.class);
 
     @Autowired
     private Environment environment;
@@ -36,10 +36,10 @@ public class AutomateUploadExperianExportFileService {
     @Autowired
     private CommonDao commonDao;
 
-    String scheduleJob = "ADD_EXPERIAN_EXPORT_FILES";
+    String scheduleJob = "Experian_Export";
     public void exportExperianGeneratedFiles() throws IOException {
         String methodName = new Throwable().getStackTrace()[0].getMethodName();
-        commonDao.saveAPILog(methodName, scheduleJob, "Experiant Export process STARTED - " + 1, "");
+        commonDao.saveAPILog(methodName, scheduleJob, "Experian Export process STARTED - " + 1, "");
         int isCheckIntervalEnabled = 1;
         String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
         isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval,scheduleJob);
@@ -68,7 +68,6 @@ public class AutomateUploadExperianExportFileService {
                     experianExportRequestDto.setReportFormat("TXT");
                     experianExportRequestDto.setUserId(expUserId);
                     experianExportRequestDto.setEorId(eorType[i]);
-                    //experianExportRequestDto.setFileType(1);
                     String folderPath = environment.getProperty("EXPERIAN_PATH");
                     String archiveFolderPath = environment.getProperty("EXPERIAN_PATH") + "archive/";
                     String eorTypePathNumber = "CAPS_00037128_17679_";
@@ -78,10 +77,6 @@ public class AutomateUploadExperianExportFileService {
                     int[] expType = {1, 2, 3};
                     for (int j = 0; j < expType.length; j++) {
                         experianExportRequestDto.setFileType(expType[j]);
-                        Connection con = null;
-                        CallableStatement cs = null;
-                        BufferedWriter bfw = null;
-
                         List<Map<String, Object>> expEmployeeTypeResponseDto = eorDao.exportExperianGeneratedFiles(experianExportRequestDto);
                         String filePath = "";
                         String archiveFilePath = "";
@@ -99,7 +94,7 @@ public class AutomateUploadExperianExportFileService {
                             filePath = staticFilePath + timestamp + "_PAYCODE_EESV1" + ".txt";
                             archiveFilePath = staticArchiveFilePath + timestamp + "_PAYCODE_EESV1" + ".txt";
                         }
-                        commonDao.saveAPILog(methodName, scheduleJob, "File Path Name for  EXPERIANEXPORT JOb is  - " + filePath.replaceAll(" ", "_"), "");
+                        commonDao.saveAPILog(methodName, scheduleJob, "File Path Name for  EXPERIAN_EXPORT JOb is  - " + filePath.replaceAll(" ", "_"), "");
                         BufferedWriter writer1 = new BufferedWriter(new FileWriter(filePath.replaceAll(" ", "_")));
                         BufferedWriter writer2 = new BufferedWriter(new FileWriter(archiveFilePath.replaceAll(" ", "_")));
 
@@ -124,10 +119,8 @@ public class AutomateUploadExperianExportFileService {
                         commonDao.saveAPILog(methodName, scheduleJob, "List has been written to " + filePath, "");
                         writer1.close();
                         writer2.close();
-
                     }
                 }
-
             } catch (FileNotFoundException fnfe) {
                 commonDao.saveAPILog(methodName, scheduleJob, "Error Occurred For the Job is - " + fnfe.getMessage(), "");
                 throw new RuntimeException(fnfe);

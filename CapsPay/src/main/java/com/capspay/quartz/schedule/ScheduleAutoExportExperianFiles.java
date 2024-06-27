@@ -10,12 +10,12 @@ public class ScheduleAutoExportExperianFiles  extends QuartzJobBean {
 
     private static final Logger logger = LoggerFactory.getLogger(ScheduleAutoExportExperianFiles.class);
 
-    private AutomateUploadExperianExportFileService automateUploadExperianExportFileService;
+    private AutomateExperianExportFileService automateExperianExportFileService;
 
     @Override
     protected void executeInternal(JobExecutionContext context) throws JobExecutionException {
         try {
-            automateUploadExperianExportFileService.exportExperianGeneratedFiles();
+            automateExperianExportFileService.exportExperianGeneratedFiles();
         } catch (Exception e) {
             logger.error("Error message : " + e.getStackTrace());
         } finally {
@@ -29,8 +29,8 @@ public class ScheduleAutoExportExperianFiles  extends QuartzJobBean {
         }
     }
 
-    public void setAutomateUploadExperianExportFileService(
-            AutomateUploadExperianExportFileService automateUploadExperianExportFileService) {
-        this.automateUploadExperianExportFileService = automateUploadExperianExportFileService;
+    public void setAutomateExperianExportFileService(
+            AutomateExperianExportFileService automateExperianExportFileService) {
+        this.automateExperianExportFileService = automateExperianExportFileService;
     }
 }
