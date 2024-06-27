@@ -176,11 +176,12 @@ public class StudioPlusOrganizationService {
 					(fileDataVO.getInvoiceGroupId()!=null?"For Invoice Group Id "+fileDataVO.getInvoiceGroupId():fileDataVO.getBatchId()!=null?"For batch Id "+fileDataVO.getBatchId():"")+varString ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 
 			//Call file Upload API
-			commonDao.saveAPILog("uploadFileToStudioPlus", "Params Before GraphQLUtil.callPostAPI", " schema "+environment.getProperty("STUDIO_PLUS_FILE_UPLOAD_START")+" variables "+varString+" Authorization "+"Basic "+token , CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
+			commonDao.saveAPILog("uploadFileToStudioPlus", "Params Before GraphQLUtil.callPostAPI", " schema "+environment.getProperty("STUDIO_PLUS_FILE_UPLOAD_START")+" variables "+varString, CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 			CloseableHttpResponse response = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_FILE_UPLOAD_START"),
 
 					varString, URLEncoder.encode(token), environment.getProperty("STUDIO_PLUS_URL"));
-			commonDao.saveAPILog("uploadFileToStudioPlus", "Params After GraphQLUtil.callPostAPI", " schema "+environment.getProperty("STUDIO_PLUS_FILE_UPLOAD_START")+" variables "+varString+" Authorization "+"Basic "+URLEncoder.encode(token) , CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
+
+			commonDao.saveAPILog("uploadFileToStudioPlus", "Params After GraphQLUtil.callPostAPI", " schema "+environment.getProperty("STUDIO_PLUS_FILE_UPLOAD_START")+" variables "+varString, CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 
 			HttpEntity entity = null;
 			if(response.getStatusLine().getStatusCode() == 200) {
