@@ -314,11 +314,7 @@ public class BatchController extends ErrorHandlingController {
 			fileDataVO.setClientId(uploadBatchFMSDto.getClientId());
 			fileDataVO.setProjectOrganizationId(uploadBatchFMSDto.getProjectOrgId());
 
-			fileDataVO.setDefaultOrganizationId(uploadBatchFMSDto.getProjectOrgId()+"");
-			if(fileDataVO.getInvoiceGroupId()==null){
-				fileDataVO.setInvoiceGroupId(0L);
-			}
-
+			fileDataVO.setDefaultOrganizationId(String.valueOf(uploadBatchFMSDto.getProjectOrgId()));
 			fileDataVO.setDefaultOrganizationId(fileDataVO.getProjectOrganizationId()+"");
 
 			fileDataVO.setToken(token);
@@ -405,9 +401,6 @@ public class BatchController extends ErrorHandlingController {
 		fileDataVO.setClientId(uploadBatchFMSDto.getClientId());
 		fileDataVO.setProjectOrganizationId(uploadBatchFMSDto.getProjectOrgId());
 		fileDataVO.setDefaultOrganizationId(String.valueOf(uploadBatchFMSDto.getProjectOrgId()));
-		if(fileDataVO.getInvoiceGroupId()==null){
-			fileDataVO.setInvoiceGroupId(0L);
-		}
 		fileDataVO.setDefaultOrganizationId(fileDataVO.getProjectOrganizationId()+"");
 		fileDataVO=createOrgServiceV2.createOrg(fileDataVO,null);
 		return fileDataVO;
