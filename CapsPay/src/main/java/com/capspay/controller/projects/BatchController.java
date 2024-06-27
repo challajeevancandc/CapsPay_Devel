@@ -314,10 +314,11 @@ public class BatchController extends ErrorHandlingController {
 			fileDataVO.setClientName(uploadBatchFMSDto.getClientName());
 			fileDataVO.setClientId(uploadBatchFMSDto.getClientId());
 			fileDataVO.setProjectOrganizationId(uploadBatchFMSDto.getProjectOrgId());
-			fileDataVO.setClientParentId(uploadBatchFMSDto.getParentClientId());
-			fileDataVO.setClientParentOrgId(uploadBatchFMSDto.getParentClientOrgId());
-			fileDataVO.setClientParentName(uploadBatchFMSDto.getParentClientName());
-			fileDataVO.setDefaultOrganizationId(String.valueOf(uploadBatchFMSDto.getProjectOrgId()));
+
+			fileDataVO.setDefaultOrganizationId(uploadBatchFMSDto.getProjectOrgId()+"");
+			if(fileDataVO.getInvoiceGroupId()==null){
+				fileDataVO.setInvoiceGroupId(0L);
+			}
 
 			
 			//Create Org structure on FMS for client
