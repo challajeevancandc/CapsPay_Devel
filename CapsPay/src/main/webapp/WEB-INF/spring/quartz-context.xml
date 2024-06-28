@@ -279,7 +279,6 @@
                  <!-- <ref bean="invoiceUploadReportsJobDetails"/>-->
                  <ref bean="printedChecksUploadService"/>
                 <ref bean="autoExportExperianGeneratedFiles"/>
-                 <ref bean="AutoSendEmailToCODClient"/>
                  <ref bean="printedChecksUploadService"/> 
                 <ref bean="createOrUpdateFMSOrg"/>
                  
