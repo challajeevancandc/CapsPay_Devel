@@ -77,5 +77,5 @@ public interface ClientDao {
 	Integer checkIsAmCustomerNum(String amCustomerNum, Integer clientId);
 
 	List<Map<String,Object>> getclientDetailsByclientId(Integer clientId);
-	
+	FileDataVO getClientFMSOrgDetailsByClientId(Integer clientId);
 }

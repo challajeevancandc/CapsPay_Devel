@@ -8,6 +8,7 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
 import com.capspay.dao.common.CommonDao;
+import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.utils.CommonUtil;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -514,4 +515,18 @@ public class ProjectDaoImpl implements ProjectDao {
 	public Map<String,Object> getProjectDetailsByProjectId(Integer projectId) {
 		return sessionTemplate.selectOne("projectSqlMap.getProjectDetailsByProjectId",projectId);
 	}
+
+	@Override
+	public Integer isAllowProjectCreationOnExtPortal(Integer clientId) {
+		return sessionTemplate.selectOne("projectSqlMap.isAllowProjectCreationOnExtPortal",clientId);
+	}
+
+	@Override
+	public FileDataVO getProjectFMSOrgDetailsByProjectId(Integer projectId) {
+		FileDataVO	fileDataVO=null;
+		fileDataVO = sessionTemplate.selectOne("projectSqlMap.getProjectFMSOrgDetailsByProjectId",projectId);
+		return fileDataVO;
+
+	}
+
 }

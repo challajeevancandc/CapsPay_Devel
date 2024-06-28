@@ -377,5 +377,23 @@
     <select id="getProjectDetailsByProjectId" parameterType="java.util.Map" resultType="java.util.Map">
         EXEC CapsPay.usp_get_project_details_by_project_id #{projectId};
     </select>
+
+	<select id="isAllowProjectCreationOnExtPortal" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+		SELECT Is_Allow_Project_Creation_On_Ext_Portal
+		FROM CapsPay.Cl_Client WITH(NOLOCK)
+		WHERE Client_Id = #{clientId}
+	</select>
+	<select id="getProjectFMSOrgDetailsByProjectId" parameterType="java.lang.Integer" resultType="com.capspay.quartz.schedule.vo.FileDataVO">
+		SELECT proj.Project_Id projectId,
+			   proj.Proj_Name projectName,
+			   proj.Project_Org_Id projectOrganizationId,
+			   cl.Client_Org_Id clientOrganizationId
+		FROM CapsPay.Cl_Project proj WITH (NOLOCK)
+    JOIN CapsPay.Cl_Client cl WITH (NOLOCK)
+		ON cl.Client_Id = proj.Client_Id
+			AND cl.Is_Deleted = 0
+		WHERE proj.Project_Id = #{projectId}
+		  AND proj.Is_Deleted = 0;
+	</select>
 </mapper>
 

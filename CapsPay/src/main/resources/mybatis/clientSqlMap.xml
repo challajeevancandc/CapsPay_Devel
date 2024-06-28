@@ -407,5 +407,18 @@
 	<select id="getclientDetailsByclientId" parameterType="java.util.Map" resultType="java.util.Map">
 		EXEC CapsPay.usp_get_client_details_by_client_Id #{clientId}
 	</select>
-    
+    <select id="getClientFMSOrgDetailsByClientId" parameterType="java.lang.Integer" resultType="com.capspay.quartz.schedule.vo.FileDataVO">
+		SELECT cl.Client_Id clientId,
+			   CONCAT(cl.client_name, ' - ', cl.Am_Customer_Num) clientName,
+			   cl.Client_Parent_Id clientParentId,
+			   cl.Client_Org_Id clientOrganizationId,
+			   cl.Parent_Client_Org_Id clientParentOrgId,
+			   IIF(ISNULL(pcl.Client_Name,'')='',NULL,CONCAT(pcl.client_name,  ' - ', pcl.Am_Customer_Num)) clientParentName
+		FROM capspay.cl_client cl WITH (NOLOCK)
+    LEFT JOIN capspay.cl_client pcl WITH (NOLOCK)
+		ON cl.Client_Parent_Id = pcl.client_Id
+			AND pcl.is_deleted = 0
+		WHERE cl.is_deleted = 0
+		  AND cl.client_id = #{clientId};
+	</select>
 </mapper>
