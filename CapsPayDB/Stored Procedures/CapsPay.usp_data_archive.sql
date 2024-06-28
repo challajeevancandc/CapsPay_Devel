@@ -1,10 +1,11 @@
+USE [Capspay_Data_Archive];
+GO
+/****** Object:  StoredProcedure [CapsPay].[usp_data_archive]    Script Date: 6/28/2024 4:59:02 PM ******/
 SET ANSI_NULLS ON;
 GO
-
 SET QUOTED_IDENTIFIER ON;
 GO
-
-CREATE PROCEDURE CapsPay.usp_data_archive
+ALTER PROCEDURE [CapsPay].[usp_data_archive]
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -23,6 +24,8 @@ BEGIN
     FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice s
         JOIN #invoicegroups t
             ON s.Invoice_Group_Id = t.Invoice_Group_Id;
+
+
     DROP TABLE IF EXISTS #batch;
     SELECT s.Batch_Id
     INTO #batch
@@ -936,17 +939,23 @@ BEGIN
         END CATCH;
 
         BEGIN TRY
-			DELETE ps
-			FROM #pspayment ps
-			WHERE EXISTS(SELECT 1
-			FROM CapsPay.Ps_Payment pay
-			WHERE pay.Ps_Payment_Reissue_From_Id=ps.Ps_Payment_Id)
+            DELETE ps
+            FROM #pspayment ps
+            WHERE EXISTS
+            (
+                SELECT 1
+                FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment pay
+                WHERE pay.Ps_Payment_Reissue_From_Id = ps.Ps_Payment_Id
+            );
 
-			DELETE ps
-			FROM #pspayment ps
-			WHERE EXISTS(SELECT 1
-			FROM CapsPay.Ps_Payment pay
-			WHERE pay.Ps_Payment_Void_From_Id=ps.Ps_Payment_Id)
+            DELETE ps
+            FROM #pspayment ps
+            WHERE EXISTS
+            (
+                SELECT 1
+                FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment pay
+                WHERE pay.Ps_Payment_Void_From_Id = ps.Ps_Payment_Id
+            );
 
             BEGIN TRAN Ps_Payment;
             DELETE pay
@@ -975,20 +984,28 @@ BEGIN
         END CATCH;
 
         BEGIN TRY
----FK_Ps_Payment_Ps_Payment_Reissue_From_Id_Ps_Payment
-DELETE ps
-FROM #paysheet ps
-WHERE EXISTS(SELECT 1
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment pay
-JOIN CapsPay.Ps_Payment pp ON pay.Ps_Payment_Id=pp.Ps_Payment_Reissue_From_Id
-WHERE pay.Pay_Sheet_Id=ps.Pay_Sheet_Id)
+            ---FK_Ps_Payment_Ps_Payment_Reissue_From_Id_Ps_Payment
+            DELETE ps
+            FROM #paysheet ps
+            WHERE EXISTS
+            (
+                SELECT 1
+                FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment pay
+                    JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment pp
+                        ON pay.Ps_Payment_Id = pp.Ps_Payment_Reissue_From_Id
+                WHERE pay.Pay_Sheet_Id = ps.Pay_Sheet_Id
+            );
 
-DELETE ps
-FROM #paysheet ps
-WHERE EXISTS(SELECT 1
-FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment pay
-JOIN CapsPay.Ps_Payment pp ON pay.Ps_Payment_Id=pp.Ps_Payment_Void_From_Id
-WHERE pay.Pay_Sheet_Id=ps.Pay_Sheet_Id)
+            DELETE ps
+            FROM #paysheet ps
+            WHERE EXISTS
+            (
+                SELECT 1
+                FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment pay
+                    JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment pp
+                        ON pay.Ps_Payment_Id = pp.Ps_Payment_Void_From_Id
+                WHERE pay.Pay_Sheet_Id = ps.Pay_Sheet_Id
+            );
 
 
             BEGIN TRAN Ps_Payment1;
@@ -1016,19 +1033,25 @@ WHERE pay.Pay_Sheet_Id=ps.Pay_Sheet_Id)
             THROW;
         END CATCH;
         BEGIN TRY
-		--FK_Ps_Payment_Ps_Payment_Reissue_From_Id_Ps_Payment
+            --FK_Ps_Payment_Ps_Payment_Reissue_From_Id_Ps_Payment
 
-		DELETE ig
-		FROM #invoicegroups ig
-		JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Invoice_Group_Id = ig.Invoice_Group_Id
-		JOIN CapsPay.Ps_Payment pp ON pp.Pay_Sheet_Id = ps.Pay_Sheet_Id
-		JOIN CapsPay.Ps_Payment ppreissue ON pp.Ps_Payment_Id=ppreissue.Ps_Payment_Reissue_From_Id
+            DELETE ig
+            FROM #invoicegroups ig
+                JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Pay_Sheet ps
+                    ON ps.Invoice_Group_Id = ig.Invoice_Group_Id
+                JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment pp
+                    ON pp.Pay_Sheet_Id = ps.Pay_Sheet_Id
+                JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment ppreissue
+                    ON pp.Ps_Payment_Id = ppreissue.Ps_Payment_Reissue_From_Id;
 
-		DELETE ig
-		FROM #invoicegroups ig
-		JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Invoice_Group_Id = ig.Invoice_Group_Id
-		JOIN CapsPay.Ps_Payment pp ON pp.Pay_Sheet_Id = ps.Pay_Sheet_Id
-		JOIN CapsPay.Ps_Payment ppreissue ON pp.Ps_Payment_Id=ppreissue.Ps_Payment_Void_From_Id
+            DELETE ig
+            FROM #invoicegroups ig
+                JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Pay_Sheet ps
+                    ON ps.Invoice_Group_Id = ig.Invoice_Group_Id
+                JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment pp
+                    ON pp.Pay_Sheet_Id = ps.Pay_Sheet_Id
+                JOIN Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment ppreissue
+                    ON pp.Ps_Payment_Id = ppreissue.Ps_Payment_Void_From_Id;
 
 
 
@@ -1059,23 +1082,31 @@ WHERE pay.Pay_Sheet_Id=ps.Pay_Sheet_Id)
             THROW;
         END CATCH;
         BEGIN TRY
-            BEGIN TRAN Ps_Payment3;
-            DELETE FROM maintable
-            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment maintable
-                JOIN #pspayment ps
-                    ON ps.Payment_Status_Id = maintable.Payment_Status_Id
-            WHERE NOT EXISTS
+
+            DELETE ps
+            FROM #pspayment ps
+            WHERE EXISTS
             (
                 SELECT 1
                 FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment reissue
-                WHERE maintable.Ps_Payment_Reissue_From_Id = reissue.Ps_Payment_Id
-            )
-                  AND NOT EXISTS
+                WHERE reissue.Ps_Payment_Reissue_From_Id = ps.Ps_Payment_Id
+            );
+
+            DELETE ps
+            FROM #pspayment ps
+            WHERE EXISTS
             (
                 SELECT 1
                 FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment void
-                WHERE maintable.Ps_Payment_Void_From_Id = void.Ps_Payment_Id
+                WHERE void.Ps_Payment_Void_From_Id = ps.Ps_Payment_Id
             );
+            BEGIN TRANSACTION Ps_Payment3;
+
+            DELETE FROM maintable
+            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment maintable
+                JOIN #pspayment ps
+                    ON ps.Ps_Payment_Id = maintable.Ps_Payment_Id;
+
             PRINT 'Delete records in Ps_Payment completed';
             COMMIT TRANSACTION Ps_Payment3;
         END TRY
@@ -1084,19 +1115,7 @@ WHERE pay.Pay_Sheet_Id=ps.Pay_Sheet_Id)
             THROW;
         END CATCH;
 
-        BEGIN TRY
-            BEGIN TRAN Ps_Payment_Status;
-            DELETE pay
-            FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment_Status pay
-                JOIN #pspayment ps
-                    ON ps.Payment_Status_Id = pay.Payment_Status_Id;
-            PRINT 'Delete records in Ps_Payment_Status completed';
-            COMMIT TRANSACTION Ps_Payment_Status;
-        END TRY
-        BEGIN CATCH
-            ROLLBACK TRANSACTION Ps_Payment_Status;
-            THROW;
-        END CATCH;
+
         BEGIN TRY
             BEGIN TRAN Vi_Interface_Timecard;
             DELETE FROM maintable
@@ -1286,6 +1305,16 @@ WHERE pay.Pay_Sheet_Id=ps.Pay_Sheet_Id)
             THROW;
         END CATCH;
         BEGIN TRY
+
+            DELETE tcd
+            FROM #TcTimecard_BillingWorkers_Comp tcd
+            WHERE EXISTS
+            (
+                SELECT 1
+                FROM CapsPay.Tc_Timecard_Day t
+                WHERE tcd.Timecard_Header_Id = t.Timecard_Header_Id
+            );
+
             BEGIN TRAN Tc_Timecard_Header_8;
             DELETE FROM maintable
             FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
@@ -1320,7 +1349,21 @@ WHERE pay.Pay_Sheet_Id=ps.Pay_Sheet_Id)
         END CATCH;
 
         BEGIN TRY
+
+            DELETE ps
+            FROM #paysheet ps
+            WHERE EXISTS
+            (
+                SELECT 1
+                FROM CapsPay.Tc_Timecard_Header tch
+                    JOIN CapsPay.Tc_Timecard_Day tcd
+                        ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
+                WHERE tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+            );
+
             BEGIN TRAN Tc_Timecard_Header_10;
+
+
             DELETE FROM maintable
             FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
                 JOIN #paysheet ps
@@ -1543,13 +1586,16 @@ WHERE pay.Pay_Sheet_Id=ps.Pay_Sheet_Id)
             THROW;
         END CATCH;
         BEGIN TRY
-		
-		--FK_Tc_Timecard_Deduction_Batch_Deduction_Id_Pa_Batch_Deduction
-		DELETE tcd
-		FROM #batchdeductions tcd
-		WHERE EXISTS(SELECT 1
-		FROM CapsPay.Tc_Timecard_Deduction td
-		WHERE tcd.Batch_Deduction_Id=td.Batch_Deduction_Id)
+
+            --FK_Tc_Timecard_Deduction_Batch_Deduction_Id_Pa_Batch_Deduction
+            DELETE tcd
+            FROM #batchdeductions tcd
+            WHERE EXISTS
+            (
+                SELECT 1
+                FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Deduction td
+                WHERE tcd.Batch_Deduction_Id = td.Batch_Deduction_Id
+            );
 
             BEGIN TRAN Pa_Batch_Deduction;
             DELETE FROM ded
@@ -1579,14 +1625,17 @@ WHERE pay.Pay_Sheet_Id=ps.Pay_Sheet_Id)
         END CATCH;
 
         BEGIN TRY
-		--Pa_Batch_Deduction
-		--Pa_Batch
-		
-		DELETE pb
-		FROM #batch pb
-		WHERE EXISTS(SELECT 1
-		FROM CapsPay.Pa_Batch_Deduction pbb
-		WHERE pbb.Batch_Id=pb.Batch_Id)
+            --Pa_Batch_Deduction
+            --Pa_Batch
+
+            DELETE pb
+            FROM #batch pb
+            WHERE EXISTS
+            (
+                SELECT 1
+                FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Deduction pbb
+                WHERE pbb.Batch_Id = pb.Batch_Id
+            );
 
             BEGIN TRAN Pa_Batch;
             DELETE FROM maintable
@@ -1759,13 +1808,16 @@ WHERE pay.Pay_Sheet_Id=ps.Pay_Sheet_Id)
         END CATCH;
 
         BEGIN TRY
-		--FK_Tc_Timecard_Deduction_Eor_Employee_Deduction_Id_Eo_Eor_Employee_Deduction
+            --FK_Tc_Timecard_Deduction_Eor_Employee_Deduction_Id_Eo_Eor_Employee_Deduction
 
-		DELETE tcd
-		FROM #EoEorEmployeeDeduction tcd
-		WHERE EXISTS(SELECT 1
-		FROM CapsPay.Tc_Timecard_Deduction t
-		WHERE t.Eor_Employee_Deduction_Id=tcd.Eor_Employee_Deduction_Id)
+            DELETE tcd
+            FROM #EoEorEmployeeDeduction tcd
+            WHERE EXISTS
+            (
+                SELECT 1
+                FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Deduction t
+                WHERE t.Eor_Employee_Deduction_Id = tcd.Eor_Employee_Deduction_Id
+            );
 
             BEGIN TRAN Eo_Eor_Employee_Deduction;
             DELETE FROM maintable
@@ -1854,13 +1906,16 @@ WHERE pay.Pay_Sheet_Id=ps.Pay_Sheet_Id)
         END CATCH;
         BEGIN TRY
 
-		--FK_Eo_Eor_Employee_Deduction_Invoice_Group_Id_Pr_Invoice_Group
+            --FK_Eo_Eor_Employee_Deduction_Invoice_Group_Id_Pr_Invoice_Group
 
-		DELETE ig
-		FROM #invoicegroups ig
-		WHERE EXISTS(SELECT 1
-		FROM capspay.Eo_Eor_Employee_Deduction ed
-		WHERE ed.Invoice_Group_Id=ig.Invoice_Group_Id)
+            DELETE ig
+            FROM #invoicegroups ig
+            WHERE EXISTS
+            (
+                SELECT 1
+                FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Eo_Eor_Employee_Deduction ed
+                WHERE ed.Invoice_Group_Id = ig.Invoice_Group_Id
+            );
 
             BEGIN TRAN Pr_Invoice_Group;
             DELETE FROM maintable
