@@ -5,7 +5,7 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-ALTER PROCEDURE [CapsPay].[usp_data_archive]
+CREATE PROCEDURE [CapsPay].[usp_data_archive]
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -1362,8 +1362,6 @@ BEGIN
             );
 
             BEGIN TRAN Tc_Timecard_Header_10;
-
-
             DELETE FROM maintable
             FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
                 JOIN #paysheet ps
@@ -1372,7 +1370,7 @@ BEGIN
             (
                 SELECT 1
                 FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header tchorig
-                WHERE maintable.Timecard_Header_Id = tchorig.Timecard_Header_Adjusted_From_Id
+			   WHERE maintable.Timecard_Header_Id = tchorig.Timecard_Header_Id
             );
 
             PRINT 'Delete records in Tc_Timecard_Header completed';
@@ -1392,7 +1390,7 @@ BEGIN
             (
                 SELECT 1
                 FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header tchorig
-                WHERE maintable.Timecard_Header_Id = tchorig.Timecard_Header_Adjusted_From_Id
+                WHERE maintable.Timecard_Header_Id = tchorig.Timecard_Header_Id
             );
             PRINT 'Delete records in Tc_Timecard_Header completed';
             COMMIT TRANSACTION Tc_Timecard_Header_11;
@@ -1426,7 +1424,7 @@ BEGIN
             (
                 SELECT 1
                 FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header tchorig
-                WHERE maintable.Timecard_Header_Id = tchorig.Timecard_Header_Adjusted_From_Id
+                WHERE maintable.Timecard_Header_Id = tchorig.Timecard_Header_Id
             );
             PRINT 'Delete records in Tc_Timecard_Header completed';
             COMMIT TRANSACTION Tc_Timecard_Header_13;
