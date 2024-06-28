@@ -244,7 +244,7 @@
     <!-- Run the job Every Saturday 8 PM PST -->
     <bean id="cronTriggerGenerateExperianExportFiles"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
         <property name="jobDetail" ref="autoExportExperianGeneratedFiles" />
-        <property name="cronExpression" value="0 0 20 ? * SAT *"  />
+        <property name="cronExpression" value="0 0 19 ? * SAT *"  />
     </bean>
 
     <!-- Scheduler factory bean to glue together jobDetails and triggers to Configure Quartz Scheduler -->
