@@ -80,6 +80,9 @@ public class AutomateCheckStubService {
 		//logger.info("Entry into processCheckstubGenerateAutomation , Process Started At : " + new Date().toString());
 
 		StringBuilder errorMessagesList = new StringBuilder();
+		String paramId=ApplicationConstants.EMPTY_STRING;
+		String jobType="chkStub";
+		
 		try {
 			int isCheckIntervalEnabled = 0;
 			ArrayList<Integer> duplicateChecks = new ArrayList<Integer>();
@@ -155,8 +158,9 @@ public class AutomateCheckStubService {
 
 						
 							map=prepareUploadEmployeeCheckMetaData(checkstubFmsDto);
-							 paramId = fileDetailsVo.getCheckNumber()== null ? checkstubFmsDto.getCheckNumber().toString() : fileDetailsVo.getCheckNumber();
-							 jobType = fileDetailsVo.getCheckNumber()== null ? "invp" : "chkStub";
+
+							paramId = fileDetailsVo.getCheckNumber()== null ? escapeHtml(checkstubFmsDto.getCheckNumber().toString()) : escapeHtml(fileDetailsVo.getCheckNumber());
+
 							commonDao.saveScheduleJobLog(paramId, jobType, "Upload Call Started, Interval "+interval+"Iteration :"+iterationCount); 
 							responseMap = uploadAPIService.uploadCall(fileDetailsVo, map, responseMap, authResponse);
 							commonDao.saveScheduleJobLog(paramId, jobType, "Upload Call Completed, Interval "+interval+"Iteration :"+iterationCount);
@@ -180,8 +184,10 @@ public class AutomateCheckStubService {
 								commonDao.saveScheduleJobLog(paramId, jobType, "fail to to upload");
 							}
 						} catch (Exception e) {
-							commonDao.saveScheduleJobLog(paramId, jobType, "Exception in Upload Call reason " +e.getMessage());
-							//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+
+							commonDao.saveScheduleJobLog(paramId, jobType, "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage()+"-"+interval+"Iteration :"+iterationCount);
+							logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+
 							if (e.getMessage() != null && !e.getMessage().isEmpty()) {
 								errorMessagesList.append(e.getMessage()).append(" \n");
 								ScheduleErrorLog fmsErrorLog = new ScheduleErrorLog();
@@ -214,8 +220,10 @@ public class AutomateCheckStubService {
 				return null;
 			}
 		} catch (Exception e) {
-			commonDao.saveScheduleJobLog(null, "chkStub", "Exception in Upload Call reason " +e.getMessage());
-			//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+
+			commonDao.saveScheduleJobLog(paramId, jobType, "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+
 			SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
 			Date date = new Date();
 			ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
