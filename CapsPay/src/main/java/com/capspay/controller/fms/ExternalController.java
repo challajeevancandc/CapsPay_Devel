@@ -2,6 +2,7 @@ package com.capspay.controller.fms;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.controller.batch.TimecardController;
+import com.capspay.controller.common.CommonController;
 import com.capspay.controller.timecard.CrewTimecardController;
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ClientCoordinatorDao;
@@ -41,8 +42,11 @@ import com.capspay.model.gtn.InvoiceGroupTotals;
 import com.capspay.model.projects.PayrollInput;
 import com.capspay.model.projects.ProjectLocation;
 import com.capspay.model.security.User;
+import com.capspay.quartz.schedule.CreateOrgServiceV2;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.quartz.schedule.UploadFileDetailsDto;
+import com.capspay.quartz.schedule.vo.AuthResponse;
+import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.queue.rabbit.ConsumerProcessService;
 import com.capspay.service.awsS3.S3Service;
 import com.capspay.service.batch.TimecardService;
@@ -94,6 +98,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.Map.Entry;
+import java.util.concurrent.Executors;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.concurrent.CompletableFuture;
@@ -104,8 +109,10 @@ import org.apache.commons.lang.exception.ExceptionUtils;
 
 @RestController
 public class ExternalController extends ErrorHandlingController {
-
+    
     private static final Logger logger = LoggerFactory.getLogger(ExternalController.class);
+
+	private Integer cpProjectId=null;
 
     @Autowired
     private EorEmployeeService eorEmployeeService;
@@ -254,8 +261,14 @@ public class ExternalController extends ErrorHandlingController {
     @Autowired
     ExpenseService expenseService;
 
-	@Autowired
+    @Autowired
     PayrollModificationsNotifierDao payrollModificationsNotifierDao;
+
+    @Autowired(required=true)
+    CreateOrgServiceV2 createOrgServiceV2;
+
+    @Autowired
+    CommonController commonController;
 
     @RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -2073,18 +2086,18 @@ public class ExternalController extends ErrorHandlingController {
         }
         payrollInput.setPayrollInputSent(new Gson().toJson(responseListVo));
         payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectDto.getUpdateUser());
-
-        if (responseListVo.getIsSuccess() == 1) {
-            final Integer newProject = isNewProject;
-            final ProjectDto stdioProjectDto = projectDto;
-            CompletableFuture.runAsync(() -> {
+       
+		cpProjectId=projectDto.getProjectId();
+        Executors.newSingleThreadExecutor().execute(new Runnable() {
+            @Override
+            public void run() {
                 try {
-                    projectService.onboardProjectToStudioPlus(stdioProjectDto, newProject);
+                   createOrUpdateProjectFMSCPOrg(cpProjectId);
                 } catch (Exception e) {
-                    logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+                  //  throw new RuntimeException(e);
                 }
-            });
-        }
+            }
+        });
         return responseListVo;
     }
 
@@ -6355,5 +6368,28 @@ public class ExternalController extends ErrorHandlingController {
                 + ApplicationConstants.STR_COMMA_SPACE + eorEmployeeDataDto.getpState()
                 + ApplicationConstants.STR_COMMA_SPACE + eorEmployeeDataDto.getpZip());
         return avd;
+    }
+ public void createOrUpdateProjectFMSCPOrg(@RequestParam Integer projectId) throws Exception {
+        String jobType="cp1Project",paramId=projectId+"";
+        AuthResponse authResp=commonController.fmsAuthentication(jobType);
+        FileDataVO fileDataVO = null;
+        fileDataVO=projectDao.getProjectFMSOrgDetailsByProjectId(projectId);
+        fileDataVO.setJobType(jobType);
+        if(CommonUtil.nullCheck(fileDataVO.getClientOrganizationId())>0) {
+            fileDataVO.setIsProjectRequest(true);
+        }
+        if(authResp==null){
+            throw new Exception("no auth response found for project "+projectId);
+        }
+        if(fileDataVO==null) {
+            throw new Exception("error in getting project details for project "+paramId);
+        }
+        //project create/update org
+        try{
+            createOrgServiceV2.createOrg(fileDataVO, authResp);
+        } catch(Exception e) {
+            logger.error("error in creating Org for project " + paramId + " errorMessage " + e.getMessage());
+            commonDao.saveAPILog(jobType,paramId, "error in creating Org for project "+paramId+" errorMessage " + e.getMessage(),fileDataVO.getCreatedBy()+"");
+        }
     }
 }
