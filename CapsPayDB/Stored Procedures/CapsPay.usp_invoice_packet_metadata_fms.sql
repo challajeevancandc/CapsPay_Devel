@@ -60,7 +60,9 @@ BEGIN
               AND ISNULL(Ig.Status, '''') = ''Processed''  
      AND ig.File_Reference_Id IS NULL  
      AND Ig.Fms_File_Uploaded_On IS NULL  
-     and ig.is_ready_to_push_fms = 1  
+     and ig.is_ready_to_push_fms = 1
+	 AND proj.Project_Org_Id IS NOT NULL  
+     AND cl.Client_Org_Id IS NOT NULL	 
   ORDER BY Ig.Invoice_Group_Id ' + @orderBy + N' OFFSET 0 ROWS FETCH NEXT ' + CONVERT(VARCHAR, @P_Limit)
           + N' ROWS ONLY';
     EXEC sp_executesql @sql;
@@ -96,6 +98,8 @@ BEGIN
      AND ig.File_Reference_Id IS NULL  
      AND Ig.Fms_File_Uploaded_On IS NOT NULL  
      and ig.is_ready_to_push_fms = 0  
+	 AND proj.Project_Org_Id IS NOT NULL  
+     AND cl.Client_Org_Id IS NOT NULL
      AND DATEDIFF(HOUR,Ig.Fms_File_Uploaded_On,GETDATE())>=2  
   ORDER BY Ig.Invoice_Group_Id ' + @orderBy + N' OFFSET 0 ROWS FETCH NEXT ' + CONVERT(VARCHAR, @P_Limit)
           + N' ROWS ONLY';

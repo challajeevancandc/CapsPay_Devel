@@ -34,6 +34,8 @@ BEGIN
   LEFT JOIN CapsPay.Cl_Client pcl WITH (NOLOCK) ON pcl.Client_Id = cl.Client_Parent_Id AND pcl.Is_Deleted=0  
     WHERE ig.Printed_Checks_File_Reference_Id IS NULL  
           AND ig.Is_Sent_To_Accounting = 1  
+		  AND cl.Client_Org_Id IS NOT NULL
+		  AND proj.Project_Org_Id IS NOT NULL
           AND ig.Is_Deleted = 0  AND ig.File_Reference_Id IS NOT NULL
           AND ig.Hold_Release_On >= DATEADD(DAY, -1, DATEDIFF(DAY, 0, GETDATE()))  
     ORDER BY invoiceGroupId;  

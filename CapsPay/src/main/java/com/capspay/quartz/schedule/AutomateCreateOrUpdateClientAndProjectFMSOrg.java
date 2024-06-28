@@ -1,0 +1,76 @@
+package com.capspay.quartz.schedule;
+
+import com.capspay.controller.common.CommonController;
+import com.capspay.dao.common.CommonDao;
+import com.capspay.dao.eor.EorDao;
+import com.capspay.model.system.ScheduleErrorLog;
+import com.capspay.quartz.schedule.vo.AuthResponse;
+import com.capspay.quartz.schedule.vo.FileDataVO;
+import com.capspay.utils.CommonUtil;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+@Component("automateCreateOrUpdateClientAndProjectFMSOrg")
+public class AutomateCreateOrUpdateClientAndProjectFMSOrg {
+    private static final Logger logger = LoggerFactory.getLogger(AutomateUploadPrintedCheckService.class);
+    @Autowired
+    CreateOrgServiceV2 createOrgServiceV2;
+
+    @Autowired
+    CommonDao commonDao;
+
+    @Autowired
+    CommonController commonController;
+
+    @Autowired
+    EorDao eorDao;
+
+
+    public void createOrUpdateClientAndProjectFMSOrg() {
+        int isCheckIntervalEnabled = 0;
+        String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
+        String scheduleJob = ScheduleErrorLog.CREATE_OR_UPDATE_CLIENT_PROJECT_FMS_ORG;
+        String methodName = new Throwable().getStackTrace()[0].getMethodName();
+        try {
+            AuthResponse ar = commonController.fmsAuthentication(scheduleJob);
+            isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval, scheduleJob);
+            if (CommonUtil.nullCheck(isCheckIntervalEnabled) == 0) {
+                commonDao.saveAPILog(methodName, scheduleJob, "Job not triggered for the interval- " + interval, "");
+                //logger.debug("Upload Printed Checks FMS Job Schedule is not enabled for the Interval : " + interval);
+            }
+            if (CommonUtil.nullCheck(isCheckIntervalEnabled) == 1) {
+                commonDao.saveAPILog("", scheduleJob, "Job triggered for the interval- " + interval, "");
+                List<FileDataVO> clientFileDataVOS = commonDao.getClientFMSOrgDetails();
+                for (FileDataVO fileDataVO : clientFileDataVOS) {
+                    try {
+                        fileDataVO.setIsClientRequest(true);
+                        fileDataVO.setJobType("scheduleClient");
+                        createOrgServiceV2.createOrg(fileDataVO, ar);
+                    } catch (Exception e) {
+                        logger.error("Exception in createOrUpdateClientFMSOrg : " + e.getMessage());
+                        commonDao.saveAPILog(methodName, scheduleJob, "Exception in createOrUpdateClientFMSOrg : " + e.getMessage(), fileDataVO.getCreatedBy()+"");
+                    }
+                }
+                List<FileDataVO> projectFileDataVOS = commonDao.getProjectFMSOrgDetails();
+                for (FileDataVO fileDataVO : clientFileDataVOS) {
+                    try {
+                        fileDataVO.setIsProjectRequest(true);
+                        fileDataVO.setJobType("scheduleProject");
+                        createOrgServiceV2.createOrg(fileDataVO, ar);
+                    } catch (Exception e) {
+                        logger.error("Exception in createOrUpdateProjectFMSOrg : " + e.getMessage());
+                        commonDao.saveAPILog(methodName, scheduleJob, "Exception in createOrUpdateProjectFMSOrg : " + e.getMessage(), fileDataVO.getCreatedBy()+"");
+                    }
+                }
+            }
+        } catch (Exception e) {
+            logger.error("Exception in createOrUpdateClientAndProjectFMSOrg : " + e.getMessage());
+            commonDao.saveAPILog(methodName, scheduleJob, "Exception in createOrUpdateClientAndProjectFMSOrg : " + e.getMessage(), "");
+        }
+    }
+}

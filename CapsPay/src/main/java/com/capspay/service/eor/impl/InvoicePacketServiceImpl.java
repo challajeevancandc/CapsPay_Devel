@@ -205,7 +205,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			if(StringUtils.isNotEmpty(FmsUrl) && StringUtils.isNotEmpty(userName) && StringUtils.isNotEmpty(pasword)) {
 				//Create Org structure on FMS
 				commonDao.saveScheduleJobLog(paramId, jobType, "FMS Org Started");
-				fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
+				//fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
 				commonDao.saveScheduleJobLog(paramId, jobType, "FMS Org Completed");
 								
 				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),

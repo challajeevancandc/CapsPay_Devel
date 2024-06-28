@@ -171,7 +171,7 @@ AS
 					   AND ps.Check_Number IS NOT NULL
 					   and (ps.FMS_Upload_Initiated_On is null or DATEDIFF(HOUR,ps.FMS_Upload_Initiated_On,GETDATE())>=2)
 					   AND ISNULL(pp.payment_status,'''')!=''V''
-					   AND proj.project_org_id IS NOT NULL,
+					   AND proj.project_org_id IS NOT NULL
 					   AND cl.client_org_id IS NOT NULL
 					   ORDER BY payDate '+@orderby+' Offset 0 rows fetch next 1000 rows only';
 
@@ -233,7 +233,7 @@ AS
 					   AND ps.Check_Number IS NOT NULL
 					   and (ps.FMS_Upload_Initiated_On is null or DATEDIFF(HOUR,ps.FMS_Upload_Initiated_On,GETDATE())>=2)
 					   AND ISNULL(pp.payment_status,'''')!=''V''
-					   AND proj.project_org_id IS NOT NULL,
+					   AND proj.project_org_id IS NOT NULL
 					   AND cl.client_org_id IS NOT NULL
 					   ORDER BY payDate '+@orderby+' Offset 0 rows fetch next 1000 rows only';
 

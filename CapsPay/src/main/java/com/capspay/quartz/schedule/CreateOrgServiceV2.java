@@ -66,12 +66,13 @@ public class CreateOrgServiceV2 {
 	 */
 	public  FileDataVO createOrg(FileDataVO fileDataVO, AuthResponse authResponse) throws Exception {
 		String paramId="",jobType="",updatedBy= "";
+		String methodName = methodName= new Throwable().getStackTrace()[0].getMethodName();
 		jobType=fileDataVO.getJobType();
 		updatedBy=fileDataVO.getCreatedBy()+"";
-		paramId="chkStub".equalsIgnoreCase(jobType)?fileDataVO.getCheckNumber()+"":"invp".equalsIgnoreCase(jobType)?fileDataVO.getInvoiceGroupId()+"":
+		paramId="scheduleClient".equalsIgnoreCase(jobType)?fileDataVO.getClientId()+"":"scheduleProject".equalsIgnoreCase(jobType)?fileDataVO.getProjectId()+"":
 				"prbkp".equalsIgnoreCase(jobType)?fileDataVO.getBatchId()+"":"client".equalsIgnoreCase(jobType)?fileDataVO.getClientId()+"":
-				"project".equalsIgnoreCase(jobType)?fileDataVO.getProjectId()+"":"cp1Project".equalsIgnoreCase(jobType)?fileDataVO.getProjectId()+"":"";
-
+				"project".equalsIgnoreCase(jobType)?fileDataVO.getProjectId()+"":"";
+		jobType=methodName+"-"+jobType;
 		commonDao.saveAPILog(jobType,paramId, "createOrg started for"+ jobType +" : "+ paramId ,updatedBy);
 		if(authResponse == null) {
 			commonDao.saveAPILog(jobType,paramId, "createOrg: Auth Response is null",updatedBy);

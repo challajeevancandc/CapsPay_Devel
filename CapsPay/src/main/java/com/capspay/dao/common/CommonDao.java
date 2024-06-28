@@ -1,5 +1,7 @@
 package com.capspay.dao.common;
 
+
+import java.util.List;
 import com.capspay.dto.combo.EmployeeTypeComboDto;
 import com.capspay.dto.common.StateDto;
 import com.capspay.dto.eor.OriginalCheckFMSDto;
@@ -9,7 +11,7 @@ import com.capspay.model.batch.FileReviewLog;
 import com.capspay.model.common.Country;
 import com.capspay.model.common.DeductionClass;
 import com.capspay.model.common.ExternalAppProperties;
-import com.fasterxml.jackson.core.JsonProcessingException;
+import com.capspay.quartz.schedule.vo.FileDataVO;
 
 import java.util.List;
 
@@ -47,5 +49,7 @@ public interface CommonDao {
 
 	FileReviewLog saveFileReviewLog(FileReviewLog fileReviewLog);
 
-	FileInput saveFileInputData(FileInput fileInput);
+	List<FileDataVO> getClientFMSOrgDetails();
+
+	List<FileDataVO> getProjectFMSOrgDetails();
 }

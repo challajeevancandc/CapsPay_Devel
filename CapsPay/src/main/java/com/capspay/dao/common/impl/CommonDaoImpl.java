@@ -244,8 +244,16 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		return entityManager.merge(fileReviewLog);
 	}
 
-	@Transactional(propagation = Propagation.REQUIRES_NEW)
-	public FileInput saveFileInputData(FileInput fileInput) {
-		return entityManager.merge(fileInput);
+	@Override
+	public List<FileDataVO> getClientFMSOrgDetails(){
+		List<FileDataVO> fileDataVO = null;
+		fileDataVO = sessionTemplate.selectList("clientSqlMap.getClientFMSOrgDetails");
+		return fileDataVO;
+	}
+	@Override
+	public List<FileDataVO> getProjectFMSOrgDetails(){
+		List<FileDataVO> fileDataVO = null;
+		fileDataVO = sessionTemplate.selectList("projectSqlMap.getProjectFMSOrgDetails");
+		return fileDataVO;
 	}
 }

@@ -263,7 +263,7 @@ public class ClientController extends ErrorHandlingController {
 			createOrgServiceV2.createOrg(fileDataVO, authResp);
 		} catch (Exception e) {
 			logger.error("error in creating Org for client " + paramId + " errorMessage " + e.getMessage());
-			commonDao.saveAPILog(jobType,paramId, "error in creating Org for client " + paramId + " errorMessage " + e.getMessage(),fileDataVO.getCreatedBy()+"");
+			commonDao.saveAPILog(methodName,paramId, "error in creating Org for client " + paramId + " errorMessage " + e.getMessage(),fileDataVO.getCreatedBy()+"");
 		}
 	}
 }
