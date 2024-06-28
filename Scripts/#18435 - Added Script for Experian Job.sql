@@ -63,7 +63,7 @@ IF NOT EXISTS
                                 ON 1 = 1
                     WHERE
                             sj.Schedule_Job = 'Experian_Export'
-                            AND si.Schedule_Interval = '20:00'
+                            AND si.Schedule_Interval = '19:00'
 			    AND sd.ScheduleDay='SAT'
 
     END;
