@@ -173,7 +173,9 @@ public class ProjectDto implements Serializable {
 	private Integer isUseNondiscretionaryPaycodes=1;
 	
 	private Integer tenantId;
-	
+
+	private boolean isUpdateFMSOrg;
+
 	public Integer getProjectId() {
 		return projectId;
 	}
@@ -1334,5 +1336,12 @@ public class ProjectDto implements Serializable {
 	public void setTenantId(Integer tenantId) {
 		this.tenantId = tenantId;
 	}
-	
+
+	public boolean getIsUpdateFMSOrg() {
+		return isUpdateFMSOrg;
+	}
+
+	public void setIsUpdateFMSOrg(boolean isUpdateFMSOrg) {
+		this.isUpdateFMSOrg = isUpdateFMSOrg;
+		}
 }

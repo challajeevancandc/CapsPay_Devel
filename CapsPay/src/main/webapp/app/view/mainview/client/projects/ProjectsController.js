@@ -416,7 +416,9 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 								Ext.MessageBox.hide();
 							}
 						}
-						me.createOrUpdateProjectFMSOrgDetails(record.projectId);
+						if(record.isUpdateFMSOrg){
+							me.createOrUpdateProjectFMSOrgDetails(record.projectId);
+						}
 					}
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
@@ -1319,7 +1321,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		};
 		Ext.Ajax.request({
 			url: 'projectController/createOrUpdateProjectFMSOrg',
-			//timeout: 6000000, // 120 seconds
+			timeout: 90000, // 90 seconds
 			method: 'POST',
 			params: paramsObject,
 			async: true,
