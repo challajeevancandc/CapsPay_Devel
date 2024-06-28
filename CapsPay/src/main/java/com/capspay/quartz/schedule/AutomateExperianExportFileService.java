@@ -55,16 +55,8 @@ public class AutomateExperianExportFileService {
                     ExperianExportRequestDto experianExportRequestDto = new ExperianExportRequestDto();
                     experianExportRequestDto.setInvoiceGroupFrom(null);
                     experianExportRequestDto.setInvoiceGroupTo(null);
-                    Date toDayDate = new Date();
-                    SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-                    String formattedDate = formatter.format(toDayDate);
-                    Calendar calendar = Calendar.getInstance();
-                    calendar.setTime(toDayDate);
-                    calendar.add(Calendar.DAY_OF_YEAR, -6);
-                    Date oneWeekBackDate = calendar.getTime();
-                    String formattedOneWeekBackDate = formatter.format(oneWeekBackDate);
-                    experianExportRequestDto.setInvoiceDateFrom(formattedOneWeekBackDate);
-                    experianExportRequestDto.setInvoiceDateTo(formattedDate);
+                    experianExportRequestDto.setInvoiceDateFrom(null);
+                    experianExportRequestDto.setInvoiceDateTo(null);
                     experianExportRequestDto.setReportFormat("TXT");
                     experianExportRequestDto.setUserId(expUserId);
                     experianExportRequestDto.setEorId(eorType[i]);
