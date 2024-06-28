@@ -3223,7 +3223,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		BigDecimal calcRate = BigDecimal.ZERO;
 		if(eorEmployeeId != null && eorEmployeeId > 0){
 			BigDecimal totGross = crewTimecardDao.getTotalGross(timecardHeaderId);
-			calcRate = crewTimecardDao.getCalcRate(eorEmployeeId, totGross);
+			calcRate = crewTimecardDao.getCalcRate(eorEmployeeId, totGross, timecardHeaderId);
 			if(calcRate != null && calcRate.compareTo(BigDecimal.ZERO) > 0){
 				return calcRate;
 			}
