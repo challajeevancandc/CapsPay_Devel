@@ -22,10 +22,10 @@ AS
 	DECLARE 
 		@P_Invoice_Group_From BIGINT,
 		@P_Invoice_Group_To   BIGINT,
-		@P_Invoice_Date_From  DATE = '05/05/2024',
-		@P_Invoice_Date_To    DATE = '05/11/2024',
+		@P_Invoice_Date_From  DATE = '01/01/2024',
+		@P_Invoice_Date_To    DATE = '06/22/2024',
 		@P_Rpt_Fmt            VARCHAR(50) = 'TXT',
-		@P_Eor_Id             BIGINT = 1,   --1 = CAPS, 3 = PAI
+		@P_Eor_Id             BIGINT = 3,   --1 = CAPS, 3 = PAI
 		@P_User_Id            BIGINT = 47069,
 		@P_File_Type		  INT = 1
 
@@ -4840,7 +4840,8 @@ AS
     SELECT     DISTINCT
                tcg.pay_sheet_id,
 			   --tch.Pay_Freq, 
-			   --proj.pay_frequency
+			   --proj.pay_frequency,
+			   --emp.pay_frequency
                max(coalesce(tch.Pay_Freq, proj.pay_frequency, emp.pay_frequency)) as pay_frequency	--proj.pay_frequency  -- a pay_sheet could have multiple pay frequencies from the timecards
     INTO       #ps_proj_payfreq
     FROM       #gross tcg
@@ -4859,7 +4860,7 @@ AS
 											AND tcha.is_deleted = 0
 	WHERE (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
 	--and tcg.Eor_Employee_Id = 1860092
-	--and tcg.Pay_Sheet_Id = 7743411
+	--and tcg.Pay_Sheet_Id = 12297364
 	GROUP BY tcg.pay_sheet_id
 
 	--update frequency to NULL if empty string
@@ -4905,8 +4906,15 @@ AS
 			   CONVERT(VARCHAR, min(CASE 
 				 WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'D' THEN DATEADD(dd, -1, #wedate.wkend)		-- 'Daily'
 				 WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'BW' THEN DATEADD(dd, -13, #wedate.wkend)	-- 'Bi-weekly'
-				 WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'SM' THEN CASE WHEN DATEPART(dd, #wedate.wkend) = 15 THEN DATEADD(DAY, 1, EOMONTH(#wedate.wkend, -1)) WHEN #wedate.wkend = EOMONTH(#wedate.wkend) THEN DATEADD(DAY, 16, EOMONTH(#wedate.wkend, -1)) END  -- 'Semi-monthly'
-				 WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'M' THEN CASE WHEN EOMONTH(#wedate.wkend) = #wedate.wkend THEN DATEADD(DAY, 1, EOMONTH(#wedate.wkend, -1)) ELSE DATEADD(dd, 1, DATEADD(mm, -1, #wedate.wkend)) END  -- 'Monthly'
+				 WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'SM' THEN CASE 
+																				WHEN DATEPART(dd, #wedate.wkend) = 15 THEN DATEADD(DAY, 1, EOMONTH(#wedate.wkend, -1)) 
+																				WHEN #wedate.wkend = EOMONTH(#wedate.wkend) THEN DATEADD(DAY, 16, EOMONTH(#wedate.wkend, -1)) 
+																				ELSE DATEADD(dd, -15, #wedate.wkend)
+																			  END  -- 'Semi-monthly'
+				 WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'M' THEN CASE 
+																				WHEN EOMONTH(#wedate.wkend) = #wedate.wkend THEN DATEADD(DAY, 1, EOMONTH(#wedate.wkend, -1)) 
+																				ELSE DATEADD(dd, 1, DATEADD(mm, -1, #wedate.wkend)) 
+																			 END  -- 'Monthly'
 				 WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'Q' THEN DATEADD(dd, -119, #wedate.wkend)	-- 'Quarterly'
 				 WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'SA' THEN DATEADD(dd, -182, #wedate.wkend)	-- 'Semi-annually'
 				 WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'A' THEN DATEADD(dd, -365, #wedate.wkend)	-- 'Annual'
@@ -5219,11 +5227,11 @@ AS
 
 	/*
 	--testing
-	select * from #gross where Eor_Employee_Id = 1798907 and pay_date = '2020-07-30'
-	select * from #hours where Eor_Employee_Id = 1798907 --and pay_date = '2020-07-30'
+	select * from #gross where Eor_Employee_Id = 1607408 and pay_date = '2020-07-30'
+	select * from #hours where Eor_Employee_Id = 1607408 --and pay_date = '2020-07-30'
 	select * from #wedate where Eor_Employee_Id = 1798907 and Pay_Sheet_Id = 7743411
-	select * from #ps_proj_payfreq where Pay_Sheet_Id = 7743411
-	select * from #final_breakout where Eor_Employee_Id = 1798907 and paydate = '20200730' order by paydate, Pay_Type
+	select * from #ps_proj_payfreq where Pay_Sheet_Id = 12297364
+	select * from #final_breakout where Eor_Employee_Id = 1607408 and paydate = '20200730' order by paydate, Pay_Type
 	select Eor_Employee_Id, Pay_Date, sum(gross) from #gross where Eor_Employee_Id = 1798907 group by Eor_Employee_Id, pay_date order by Eor_Employee_Id, Pay_Date
 	select Eor_Employee_Id, paydate, sum(gross_A) from #final_breakout where Eor_Employee_Id = 1798907 group by Eor_Employee_Id, paydate order by Eor_Employee_Id, paydate
 	*/
@@ -5396,11 +5404,12 @@ AS
 	select Eor_Employee_Id, sum(convert(decimal, gross_A)) from #final_breakout where Pay_Type = '20' group by Eor_Employee_Id order by Eor_Employee_Id
 	select employee_id, sum(convert(decimal, gross)) from #final_agg where Pay_Type = '20' group by employee_id order by employee_id
 
-	select Eor_Employee_Id, Pay_Date, sum(gross) from #gross where Eor_Employee_Id = 1798907 group by Eor_Employee_Id, pay_date order by Eor_Employee_Id, Pay_Date
-	select Eor_Employee_Id, paydate, sum(gross_A) from #final_breakout where Eor_Employee_Id = 1798907 group by Eor_Employee_Id, paydate order by Eor_Employee_Id, paydate
-	select * from #gross where Eor_Employee_Id = 1798907 and pay_date = '2020-07-30' order by pay_date, Pay_Type
-	select * from #final_breakout where Eor_Employee_Id = 1798907 and paydate = '20200730' order by paydate, Pay_Type
-	select * from #final_agg where employee_id = 1798907 order by paydate, Pay_Type
+	select Eor_Employee_Id, Pay_Date, sum(gross) from #gross where Eor_Employee_Id = 1607408 and pay_type = 497 group by Eor_Employee_Id, pay_date order by Eor_Employee_Id, Pay_Date
+	select Eor_Employee_Id, paydate, sum(gross_A) from #final_breakout where Eor_Employee_Id = 1607408 and pay_type = 497 group by Eor_Employee_Id, paydate order by Eor_Employee_Id, paydate
+	select * from #gross where Eor_Employee_Id = 1607408 and pay_type = 497 --pay_date = '2020-07-30' order by pay_date, Pay_Type
+	select * from #final_breakout where Eor_Employee_Id = 1607408 and pay_type = 497 --paydate = '20200730' order by paydate, Pay_Type
+	select * from #final_agg where employee_id = 1607408 and pay_type = 497 --order by paydate, Pay_Type
+	select * from #wedate where Eor_Employee_Id = 1607408
 */
 
 
