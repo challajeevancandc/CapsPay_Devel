@@ -244,6 +244,10 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		return entityManager.merge(fileReviewLog);
 	}
 
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	public FileInput saveFileInputData(FileInput fileInput) {
+		return entityManager.merge(fileInput);
+	}
 	@Override
 	public List<FileDataVO> getClientMissingFMSOrgDetails(){
 		List<FileDataVO> fileDataVO = null;

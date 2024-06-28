@@ -49,6 +49,8 @@ public interface CommonDao {
 
 	FileReviewLog saveFileReviewLog(FileReviewLog fileReviewLog);
 
+	FileInput saveFileInputData(FileInput fileInput);
+
 	List<FileDataVO> getClientMissingFMSOrgDetails();
 
 	List<FileDataVO> getProjectMissingFMSOrgDetails();

@@ -4,6 +4,7 @@
 package com.capspay.quartz.schedule;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static org.apache.commons.lang.StringEscapeUtils.escapeHtml;
 
 import java.io.File;
 import java.text.SimpleDateFormat;
@@ -106,8 +107,8 @@ public class AutomateCheckStubService {
 					AuthResponse authResponse = commonController.fmsAuthentication("chkStub");
 					
 					for (CheckstubFmsDto checkstubFmsDto : checkstubList) {
-						String paramId = checkstubFmsDto.getCheckNumber()+"";
-						String jobType = checkstubFmsDto.getCheckNumber()== null ? "invp" : "chkStub";
+						 paramId = checkstubFmsDto.getCheckNumber()+"";
+						 jobType = checkstubFmsDto.getCheckNumber()== null ? "invp" : "chkStub";
 						try {
 							if(checkstubFmsDto.getCheckNumber() != null) {
 								if(duplicateChecks.contains(checkstubFmsDto.getCheckNumber().intValue())) {
@@ -167,7 +168,6 @@ public class AutomateCheckStubService {
 							
 							Map<String, Object> map = null;
 
-						
 							map=prepareUploadEmployeeCheckMetaData(checkstubFmsDto);
 
 							paramId = fileDetailsVo.getCheckNumber()== null ? escapeHtml(checkstubFmsDto.getCheckNumber().toString()) : escapeHtml(fileDetailsVo.getCheckNumber());
@@ -197,7 +197,7 @@ public class AutomateCheckStubService {
 						} catch (Exception e) {
 
 							commonDao.saveScheduleJobLog(paramId, jobType, "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage()+"-"+interval+"Iteration :"+iterationCount);
-							logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+							//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 
 							if (e.getMessage() != null && !e.getMessage().isEmpty()) {
 								errorMessagesList.append(e.getMessage()).append(" \n");
@@ -233,7 +233,7 @@ public class AutomateCheckStubService {
 		} catch (Exception e) {
 
 			commonDao.saveScheduleJobLog(paramId, jobType, "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 
 			SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
 			Date date = new Date();
