@@ -80,7 +80,17 @@
         </property>
         <property name="durability" value="true" />
     </bean>
-    
+
+    <bean name="createOrUpdateFMSOrg"    class="org.springframework.scheduling.quartz.JobDetailFactoryBean" >
+        <property name="jobClass" value="com.capspay.quartz.schedule.ScheduleCreateOrUpdateFMSOrg" />
+        <property name="jobDataMap">
+            <map>
+                <entry key="automateCreateOrUpdateFMSOrg" value-ref="automateCreateOrUpdateFMSOrg" />
+            </map>
+        </property>
+        <property name="durability" value="true" />
+    </bean>
+
      <!-- Schedule Job For Time Card Creation -->
     <bean name="AutoTimeCardCreationJobDetails"    class="org.springframework.scheduling.quartz.JobDetailFactoryBean" >
         <property name="jobClass" value="com.capspay.quartz.schedule.ScheduleAutoTimecardCreation" />
@@ -246,18 +256,8 @@
         <property name="jobDetail" ref="autoExportExperianGeneratedFiles" />
         <property name="cronExpression" value="0 0 19 ? * SAT *"  />
 
-    <bean name="createOrUpdateClientAndProjectMissingFMSOrg"    class="org.springframework.scheduling.quartz.JobDetailFactoryBean" >
-        <property name="jobClass" value="com.capspay.quartz.schedule.ScheduleCreateOrUpdateClientAndProjectMissingFMSOrg" />
-        <property name="jobDataMap">
-            <map>
-                <entry key="automateCreateOrUpdateClientAndProjectMissingFMSOrg" value-ref="automateCreateOrUpdateClientAndProjectMissingFMSOrg" />
-            </map>
-        </property>
-        <property name="durability" value="true" />
-    </bean>
-
-    <bean id="cronTriggercreateOrUpdateClientAndProjectMissingFMSOrg"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
-        <property name="jobDetail" ref="createOrUpdateClientAndProjectMissingFMSOrg" />
+    <bean id="cronTriggercreateOrUpdateFMSOrg"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+        <property name="jobDetail" ref="createOrUpdateFMSOrg" />
         <property name="cronExpression" value="0 0/30 * 1/1 * ? *"   />
 
     </bean>
@@ -266,7 +266,7 @@
     <bean  class="org.springframework.scheduling.quartz.SchedulerFactoryBean">
         <property name="jobDetails">
             <list>
-                <ref bean="ddJobDetails" />
+               <ref bean="ddJobDetails" />
                  <ref bean="positivePayJobDetails" />
                  <ref bean="checkStubJobDetails" />
                  <ref bean="invoicePacketJobDetails" />
@@ -279,8 +279,9 @@
                  <!-- <ref bean="invoiceUploadReportsJobDetails"/>-->
                  <ref bean="printedChecksUploadService"/>
                 <ref bean="autoExportExperianGeneratedFiles"/>
-                <ref bean="createOrUpdateClientAndProjectFMSOrg"/>
-                <ref bean="createOrUpdateClientAndProjectMissingFMSOrg"/>
+                 <ref bean="AutoSendEmailToCODClient"/>
+                 <ref bean="printedChecksUploadService"/> 
+                <ref bean="createOrUpdateFMSOrg"/>
                  
             </list>
         </property>
@@ -304,8 +305,7 @@
 				<!-- <ref bean="cronTriggerInvoiceUploadReports" /> -->
 				<ref bean="cronTriggerPrintedChecksJobDetails"/>
                 <ref bean="cronTriggerGenerateExperianExportFiles"/>
-                <ref bean="cronTriggercreateOrUpdateClientAndProjectFMSOrg"/>
-                <ref bean="cronTriggercreateOrUpdateClientAndProjectMissingFMSOrg"/>
+                <ref bean="cronTriggercreateOrUpdateFMSOrg"/>
             </list>
         </property>
         <property name="quartzProperties">
