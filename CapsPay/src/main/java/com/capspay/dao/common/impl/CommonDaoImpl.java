@@ -245,15 +245,15 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 	}
 
 	@Override
-	public List<FileDataVO> getClientFMSOrgDetails(){
+	public List<FileDataVO> getClientMissingFMSOrgDetails(){
 		List<FileDataVO> fileDataVO = null;
-		fileDataVO = sessionTemplate.selectList("clientSqlMap.getClientFMSOrgDetails");
+		fileDataVO = sessionTemplate.selectList("clientSqlMap.getClientMissingFMSOrgDetails");
 		return fileDataVO;
 	}
 	@Override
-	public List<FileDataVO> getProjectFMSOrgDetails(){
+	public List<FileDataVO> getProjectMissingFMSOrgDetails(){
 		List<FileDataVO> fileDataVO = null;
-		fileDataVO = sessionTemplate.selectList("projectSqlMap.getProjectFMSOrgDetails");
+		fileDataVO = sessionTemplate.selectList("projectSqlMap.getProjectMissingFMSOrgDetails");
 		return fileDataVO;
 	}
 }

@@ -246,18 +246,18 @@
         <property name="jobDetail" ref="autoExportExperianGeneratedFiles" />
         <property name="cronExpression" value="0 0 19 ? * SAT *"  />
 
-    <bean name="createOrUpdateClientAndProjectFMSOrg"    class="org.springframework.scheduling.quartz.JobDetailFactoryBean" >
-        <property name="jobClass" value="com.capspay.quartz.schedule.ScheduleCreateOrUpdateClientAndProjectFMSOrg" />
+    <bean name="createOrUpdateClientAndProjectMissingFMSOrg"    class="org.springframework.scheduling.quartz.JobDetailFactoryBean" >
+        <property name="jobClass" value="com.capspay.quartz.schedule.ScheduleCreateOrUpdateClientAndProjectMissingFMSOrg" />
         <property name="jobDataMap">
             <map>
-                <entry key="automateCreateOrUpdateClientAndProjectFMSOrgService" value-ref="automateCreateOrUpdateClientAndProjectFMSOrgService" />
+                <entry key="automateCreateOrUpdateClientAndProjectMissingFMSOrgService" value-ref="automateCreateOrUpdateClientAndProjectMissingFMSOrgService" />
             </map>
         </property>
         <property name="durability" value="true" />
     </bean>
 
-    <bean id="cronTriggercreateOrUpdateClientAndProjectFMSOrg"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
-        <property name="jobDetail" ref="createOrUpdateClientAndProjectFMSOrg" />
+    <bean id="cronTriggercreateOrUpdateClientAndProjectMissingFMSOrg"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+        <property name="jobDetail" ref="createOrUpdateClientAndProjectMissingFMSOrg" />
         <property name="cronExpression" value="0 0/30 * 1/1 * ? *"   />
 
     </bean>
@@ -278,9 +278,9 @@
                  <ref bean="AutoSendEmailToCODClient"/>
                  <!-- <ref bean="invoiceUploadReportsJobDetails"/>-->
                  <ref bean="printedChecksUploadService"/>
-
                 <ref bean="autoExportExperianGeneratedFiles"/>
                 <ref bean="createOrUpdateClientAndProjectFMSOrg"/>
+                <ref bean="createOrUpdateClientAndProjectMissingFMSOrg"/>
                  
             </list>
         </property>
@@ -303,9 +303,9 @@
 				<ref bean="cronTriggerAutoSendCODClientEmail"/>
 				<!-- <ref bean="cronTriggerInvoiceUploadReports" /> -->
 				<ref bean="cronTriggerPrintedChecksJobDetails"/>
-
                 <ref bean="cronTriggerGenerateExperianExportFiles"/>
                 <ref bean="cronTriggercreateOrUpdateClientAndProjectFMSOrg"/>
+                <ref bean="cronTriggercreateOrUpdateClientAndProjectMissingFMSOrg"/>
             </list>
         </property>
         <property name="quartzProperties">

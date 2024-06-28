@@ -16,7 +16,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 @Component("automateCreateOrUpdateClientAndProjectFMSOrg")
-public class AutomateCreateOrUpdateClientAndProjectFMSOrg {
+public class AutomateCreateOrUpdateClientAndProjectMissingFMSOrg {
     private static final Logger logger = LoggerFactory.getLogger(AutomateUploadPrintedCheckService.class);
     @Autowired
     CreateOrgServiceV2 createOrgServiceV2;
@@ -31,10 +31,10 @@ public class AutomateCreateOrUpdateClientAndProjectFMSOrg {
     EorDao eorDao;
 
 
-    public void createOrUpdateClientAndProjectFMSOrg() {
+    public void createOrUpdateClientAndProjectMissingFMSOrg() {
         int isCheckIntervalEnabled = 0;
         String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
-        String scheduleJob = ScheduleErrorLog.CREATE_OR_UPDATE_CLIENT_PROJECT_FMS_ORG;
+        String scheduleJob = ScheduleErrorLog.CREATE_OR_UPDATE_CLIENT_PROJECT_MISSING_FMS_ORG;
         String methodName = new Throwable().getStackTrace()[0].getMethodName();
         try {
             AuthResponse ar = commonController.fmsAuthentication(scheduleJob);
@@ -45,7 +45,7 @@ public class AutomateCreateOrUpdateClientAndProjectFMSOrg {
             }
             if (CommonUtil.nullCheck(isCheckIntervalEnabled) == 1) {
                 commonDao.saveAPILog("", scheduleJob, "Job triggered for the interval- " + interval, "");
-                List<FileDataVO> clientFileDataVOS = commonDao.getClientFMSOrgDetails();
+                List<FileDataVO> clientFileDataVOS = commonDao.getClientMissingFMSOrgDetails();
                 for (FileDataVO fileDataVO : clientFileDataVOS) {
                     try {
                         fileDataVO.setIsClientRequest(true);
@@ -56,7 +56,7 @@ public class AutomateCreateOrUpdateClientAndProjectFMSOrg {
                         commonDao.saveAPILog(methodName, scheduleJob, "Exception in createOrUpdateClientFMSOrg : " + e.getMessage(), fileDataVO.getCreatedBy()+"");
                     }
                 }
-                List<FileDataVO> projectFileDataVOS = commonDao.getProjectFMSOrgDetails();
+                List<FileDataVO> projectFileDataVOS = commonDao.getProjectMissingFMSOrgDetails();
                 for (FileDataVO fileDataVO : clientFileDataVOS) {
                     try {
                         fileDataVO.setIsProjectRequest(true);

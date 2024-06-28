@@ -3,9 +3,11 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
-CREATE PROCEDURE CapsPay.usp_get_fms_project_org_details
+CREATE PROCEDURE CapsPay.usp_get_fms_missing_project_org_details
 AS
 BEGIN
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+      SET NOCOUNT ON;
 SELECT DISTINCT proj.Project_Id projectId,
 
        proj.Proj_Name projectName,

@@ -49,7 +49,7 @@ public interface CommonDao {
 
 	FileReviewLog saveFileReviewLog(FileReviewLog fileReviewLog);
 
-	List<FileDataVO> getClientFMSOrgDetails();
+	List<FileDataVO> getClientMissingFMSOrgDetails();
 
-	List<FileDataVO> getProjectFMSOrgDetails();
+	List<FileDataVO> getProjectMissingFMSOrgDetails();
 }
