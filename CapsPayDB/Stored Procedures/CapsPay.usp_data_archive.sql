@@ -2397,7 +2397,7 @@ BEGIN
         DELETE
             invoice
         FROM
-            #invoice #invoice
+            #invoice invoice
         WHERE
             EXISTS
             (
@@ -2406,7 +2406,7 @@ BEGIN
                 FROM
                     Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch pb
                 WHERE
-                    #invoice.Invoice_Id = pb.Invoice_Id
+                    invoice.Invoice_Id = pb.Invoice_Id
             );
         BEGIN TRAN Pr_Invoice;
         DELETE FROM
