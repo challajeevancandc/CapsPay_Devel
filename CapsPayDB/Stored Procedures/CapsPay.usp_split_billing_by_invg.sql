@@ -152,7 +152,7 @@ AS
                                                               AND occ.is_deleted = 0
                  INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
                                                                              AND sched_occ.is_deleted = 0
-                 LEFT JOIN       Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = isnull(tcg.project_location_id, tch.project_location_id)
+                 LEFT JOIN       Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = ISNULL(tcg.project_location_id, tch.project_location_id)
                                                                          AND proj_loc.is_deleted = 0
                  INNER JOIN      Capspay.Su_Location loc ON loc.location_id = proj_loc.location_id
                                                             AND loc.is_deleted = 0
@@ -165,7 +165,7 @@ AS
                  WHERE           tch.is_deleted = 0
                                  AND ig.invoice_group_id = @P_Invoice_Group_Id
                                  AND tcg.timecard_day_id IS NULL
-                                 AND isnull(tcha.is_negative_adjustment, 0) = 0
+                                 AND ISNULL(tcha.is_negative_adjustment, 0) = 0
                  --Expenses
                  UNION ALL
                  SELECT          cl.client_id,
@@ -217,7 +217,7 @@ AS
                  INNER JOIN      Capspay.Em_Occupation occ ON occ.occupation_id = tch.occupation_id
                  INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
                                                                              AND sched_occ.is_deleted = 0
-                 INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = isnull(tce.project_location_id, tch.project_location_id)
+                 INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = ISNULL(tce.project_location_id, tch.project_location_id)
                                                                          AND proj_loc.is_deleted = 0
                  INNER JOIN      Capspay.Su_Location loc ON loc.location_id = COALESCE(tce.location_id, proj_loc.location_id, tch.location_id)
                                                             AND loc.is_deleted = 0
@@ -231,8 +231,8 @@ AS
                                                                                AND tcha.is_deleted = 0
                  WHERE           tch.is_deleted = 0
                                  AND ig.invoice_group_id = @P_Invoice_Group_Id
-                                 AND isnull(tch.timecard_type_id, 0) != 5
-                                 AND isnull(tcha.is_negative_adjustment, 0) = 0
+                                 AND ISNULL(tch.timecard_type_id, 0) != 5
+                                 AND ISNULL(tcha.is_negative_adjustment, 0) = 0
                   --  --Other Pay
                   UNION ALL
                   SELECT          cl.client_id,
@@ -298,8 +298,8 @@ AS
                                                                                 AND tcha.is_deleted = 0
                   WHERE           tch.is_deleted = 0
                                   AND ig.invoice_group_id = @P_Invoice_Group_Id
-                                  AND isnull(tch.timecard_type_id, 0) != 5
-                                  AND isnull(tcha.is_negative_adjustment, 0) = 0) AS tcg
+                                  AND ISNULL(tch.timecard_type_id, 0) != 5
+                                  AND ISNULL(tcha.is_negative_adjustment, 0) = 0) AS tcg
 
           CREATE INDEX Ix_#tmp_gross_lines_invoice_group_id
             ON #tmp_gross_lines(invoice_group_id)
@@ -317,7 +317,7 @@ AS
           UPDATE Capspay.Pr_Invoice_Group
           SET    office_id = pb.office_id,
                  invoice_office_id = pb.invoice_office_id,
-                 wc_group_id = isnull(proj.wc_group_id, cl.wc_group_id)
+                 wc_group_id = ISNULL(proj.wc_group_id, cl.wc_group_id)
           FROM   Capspay.Pr_Invoice_Group ig
                  INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
                                                       AND inv.is_deleted = 0
@@ -339,26 +339,26 @@ AS
                           proj.client_id,
                           ps.eor_employee_id,
                           CASE
-                            WHEN(iif(w4.is_specify_sui_state=1, 1, 0)
-                                 + iif(w4.is_sui_res_state=1, 1, 0)
-                                 + iif(cl.is_force_sui_on_res=1, 1, 0)
-                                 + iif(eor.is_force_sui_on_res=1, 1, 0)) > 0 THEN
+                            WHEN(IIF(w4.is_specify_sui_state=1, 1, 0)
+                                 + IIF(w4.is_sui_res_state=1, 1, 0)
+                                 + IIF(cl.is_force_sui_on_res=1, 1, 0)
+                                 + IIF(eor.is_force_sui_on_res=1, 1, 0)) > 0 THEN
                               1
                             ELSE
                               0
                           END AS is_force_sui,
                           CASE
-                            WHEN isnull(w4.is_specify_sui_state, 0) > 0 THEN
-                              isnull(w4.sui_state, '')
-                            WHEN(iif(w4.is_sui_res_state=1, 1, 0)
-                                 + iif(cl.is_force_sui_on_res=1, 1, 0)
-                                 + iif(eor.is_force_sui_on_res=1, 1, 0)) > 0 THEN
-                              isnull(emp_addr.state, '')
+                            WHEN ISNULL(w4.is_specify_sui_state, 0) > 0 THEN
+                              ISNULL(w4.sui_state, '')
+                            WHEN(IIF(w4.is_sui_res_state=1, 1, 0)
+                                 + IIF(cl.is_force_sui_on_res=1, 1, 0)
+                                 + IIF(eor.is_force_sui_on_res=1, 1, 0)) > 0 THEN
+                              ISNULL(emp_addr.state, '')
                             ELSE
                               ''
                           END AS sui_state,
                           tch.work_period_w,
-                          isnull(proj.cost_group_id, cl.cost_group_id) AS cost_group_id,
+                          ISNULL(proj.cost_group_id, cl.cost_group_id) AS cost_group_id,
                           cl.eor_id
           INTO            #tmp_work_billing1
           FROM            Capspay.Pr_Invoice inv
@@ -1143,6 +1143,14 @@ AS
                        #tmp_timecard_billing_diffs difs
                 WHERE  tcb.timecard_billing_id = difs.timecard_billing_id
 
+				UPDATE tcb
+				SET tcb.calc_by='H'
+				FROM #tmp_timecard_billing tcb
+				JOIN CapsPay.Pr_Tax_Non_Symmetry nonsymm
+				ON nonsymm.Tax_Type_Id = tcb.tax_type_id
+				AND nonsymm.Is_Deleted=0 AND nonsymm.Is_Active=1
+				AND nonsymm.Calc_By='H' AND tcb.calc_by IS NULL
+				AND tcb.line_type='T'
                 --insert modified multi-tc taxes 
                 INSERT INTO Capspay.Tc_Timecard_Billing_Tax
                             (timecard_header_id,
@@ -2566,6 +2574,15 @@ AS
                     -- tcg.timecard_header_id
                     ) rate ON tch.timecard_header_id = rate.timecard_header_id
                               AND isnull(rate.schedule_occupation_id, 0) = isnull(tcb.schedule_occupation_id, 0)
+
+				UPDATE tcb
+				SET tcb.calc_by='H'
+				FROM #tmp_timecard_billing tcb
+				JOIN CapsPay.Pr_Tax_Non_Symmetry nonsymm
+				ON nonsymm.Tax_Type_Id = tcb.tax_type_id
+				AND nonsymm.Is_Deleted=0 AND nonsymm.Is_Active=1
+				AND nonsymm.Calc_By='H' AND tcb.calc_by IS NULL
+				AND tcb.line_type = 'T'
 
           INSERT INTO Capspay.Tc_Timecard_Billing_Tax
                       (timecard_header_id,
