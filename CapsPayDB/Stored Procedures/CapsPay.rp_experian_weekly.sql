@@ -1,5 +1,6 @@
 SET QUOTED_IDENTIFIER ON
 GO
+
 CREATE PROCEDURE [CapsPay].[rp_experian_weekly] (
 										   @P_Invoice_Group_From BIGINT,
                                            @P_Invoice_Group_To   BIGINT,
@@ -11,6 +12,7 @@ CREATE PROCEDURE [CapsPay].[rp_experian_weekly] (
 										   @P_File_Type			 INT = 1	--1 = EE Payroll, 2 = Location, 3 = Paycode
 )
 AS
+
    BEGIN
 
 
@@ -25,7 +27,7 @@ AS
 		@P_Invoice_Date_From  DATE = '01/01/2024',
 		@P_Invoice_Date_To    DATE = '06/22/2024',
 		@P_Rpt_Fmt            VARCHAR(50) = 'TXT',
-		@P_Eor_Id             BIGINT = 3,   --1 = CAPS, 3 = PAI
+		@P_Eor_Id             BIGINT = 1,   --1 = CAPS, 3 = PAI
 		@P_User_Id            BIGINT = 47069,
 		@P_File_Type		  INT = 1
 
@@ -1219,7 +1221,11 @@ AS
 
 	CREATE INDEX idx_final_empinfo ON #final_empinfo (eor_employee_id);
 
-	 -- alt hire dates
+	--testing
+	--select * from #final_empinfo where eor_employee_id = 1961486
+	--select * from #final_empinfo WHERE hire_date is null
+
+	 -- alt hire dates: use earliest work date if employee doesn't have the eor hire date
     SELECT     paysht.eor_employee_id,
                MIN(tcg.work_start_date) althiredate
     INTO       #backup_hiredate
@@ -1236,10 +1242,11 @@ AS
 	LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
 												AND tcha.is_deleted = 0
     WHERE      igrp.eor_id = @P_Eor_Id
-               AND (@P_Invoice_Group_From IS NULL
-                     OR igrp.invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To)
-               AND (@P_Invoice_Date_From IS NULL
-                     OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
+               --AND (@P_Invoice_Group_From IS NULL
+               --      OR igrp.invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To)
+               --AND (@P_Invoice_Date_From IS NULL
+               --      OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
+			   AND igrp.pay_date <= @P_Invoice_Date_To
 			   AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
     GROUP      BY
       paysht.eor_employee_id;
@@ -2110,10 +2117,12 @@ AS
       pasofdate;
 	*/
 
-    -- paysheet weekending date
+    -- paysheet start and end	 date
     SELECT     paysht.eor_employee_id,
                paysht.pay_sheet_id,
-               DATEADD(wk, DATEDIFF(wk, 0, MAX(tcg.work_end_date)), 5) wkend
+               --DATEADD(wk, DATEDIFF(wk, 0, MAX(tcg.work_end_date)), 5) wkend
+			   MIN(tcg.work_start_date) as work_start_date,
+			   MAX(tcg.work_end_date) as work_end_date
     INTO       #wedate
     FROM       capspay.Pr_Invoice_Group igrp
     INNER JOIN capspay.Ps_Pay_Sheet paysht ON igrp.invoice_group_id = paysht.invoice_group_id
@@ -2153,7 +2162,9 @@ AS
     UNION
     SELECT     zz.eor_employee_id,
                zz.pay_sheet_id,
-               DATEADD(wk, DATEDIFF(wk, 0, MAX(tcd.g_date)), 5) wkend
+               --DATEADD(wk, DATEDIFF(wk, 0, MAX(tcd.g_date)), 5) wkend
+			   MIN(tcd.g_date) as work_start_date,
+			   MAX(tcd.g_date) as work_end_date
     FROM       (SELECT     DISTINCT
                            paysht.eor_employee_id,
                            paysht.pay_sheet_id
@@ -4903,6 +4914,7 @@ AS
                #gross.work_state,
                --#gross_breakout.workloc AS wrkloccd,
 			   #gross.occ_description,
+			   /*
 			   CONVERT(VARCHAR, min(CASE 
 				 WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'D' THEN DATEADD(dd, -1, #wedate.wkend)		-- 'Daily'
 				 WHEN isnull(pp.pay_frequency, emp.pay_frequency) = 'BW' THEN DATEADD(dd, -13, #wedate.wkend)	-- 'Bi-weekly'
@@ -4921,8 +4933,10 @@ AS
 				 --WHEN isnull(B.payfreq, '') = '07' THEN DATEADD(dd, -6, #wedate.wkend)						-- 'Weekly'
 				 ELSE DATEADD(dd, -6, #wedate.wkend)      -- default to weekly
 		       END), 112) as startdate,
-               CONVERT(VARCHAR, MAX(#wedate.wkend), 112) as enddate,	
-			   --CONVERT(VARCHAR, '') as enddate,		--populate later with the max end date in case of multiple end dates in the same period
+               CONVERT(VARCHAR, MAX(#wedate.wkend), 112) as enddate,
+			   */
+			   CONVERT(VARCHAR, MIN(#wedate.work_start_date), 112) as startdate,
+			   CONVERT(VARCHAR, MAX(#wedate.work_end_date), 112) as enddate,
                CONVERT(VARCHAR, #gross.pay_date, 112) AS paydate,
 			   #gross.pay_type,
                SUM(#gross.gross) AS gross_A,
@@ -5227,14 +5241,21 @@ AS
 
 	/*
 	--testing
-	select * from #gross where Eor_Employee_Id = 1607408 and pay_date = '2020-07-30'
-	select * from #hours where Eor_Employee_Id = 1607408 --and pay_date = '2020-07-30'
-	select * from #wedate where Eor_Employee_Id = 1798907 and Pay_Sheet_Id = 7743411
+	select * from #gross where Eor_Employee_Id = 1662563 and pay_sheet_id = 12610412 and pay_date = '2024-05-10'
+	select * from #hours where Eor_Employee_Id = 1662563  and check_number = 500818064 --and pay_date = '2024-05-10'
+	select * from #wedate where Eor_Employee_Id = 1662563 and Pay_Sheet_Id = 12610412
 	select * from #ps_proj_payfreq where Pay_Sheet_Id = 12297364
 	select * from #final_breakout where Eor_Employee_Id = 1607408 and paydate = '20200730' order by paydate, Pay_Type
 	select Eor_Employee_Id, Pay_Date, sum(gross) from #gross where Eor_Employee_Id = 1798907 group by Eor_Employee_Id, pay_date order by Eor_Employee_Id, Pay_Date
 	select Eor_Employee_Id, paydate, sum(gross_A) from #final_breakout where Eor_Employee_Id = 1798907 group by Eor_Employee_Id, paydate order by Eor_Employee_Id, paydate
 	*/
+
+	--testing
+	--select '#wedate', we.*, ps.pay_date from #wedate we 
+	--join capspay.ps_pay_sheet ps on ps.pay_sheet_id = we.pay_sheet_id
+	--where we.Eor_Employee_Id = 1456177 --1662563
+	--select '#final_breakout', * from #final_breakout where Eor_Employee_Id = 1456177 --1662563 --and paydate = '20240508'
+	--select '#final_agg', * from #final_agg where employee_Id = 1278507 --1662563 --1456177 --and paydate = '20240508'
 
 	--gather report data
 	SELECT DISTINCT
@@ -5249,8 +5270,8 @@ AS
 			REPLACE(REPLACE(REPLACE(ISNULL(B.[State], ''),'&',''),'''',''),'|','') as [state],
 			REPLACE(REPLACE(REPLACE(LEFT(ISNULL(B.Zip, ''), 5),'&',''),'''',''),'|','') as zip,
 			REPLACE(REPLACE(REPLACE(LEFT(ISNULL(B.Country, ''), 2),'&',''),'''',''),'|','') as country,
-			CONVERT(VARCHAR, ISNULL(B.hire_date, ''), 112) as hire_date,
-			CONVERT(VARCHAR, ISNULL(ISNULL(H.althiredate, B.hire_date), ''), 112) as rehire_date,
+			CONVERT(VARCHAR, ISNULL(B.hire_date, ISNULL(H.althiredate,'')), 112) as hire_date,
+			CONVERT(VARCHAR, ISNULL(B.hire_date, ISNULL(H.althiredate,'')), 112) as rehire_date,		--use the orig hire date as the rehire date  --CONVERT(VARCHAR, ISNULL(ISNULL(H.althiredate, B.hire_date), ''), 112) 
 			CONVERT(VARCHAR, ISNULL(B.workenddate, ''), 112) as lastworkdate,
 			REPLACE(REPLACE(REPLACE(REPLACE(ISNULL(A.suinum, ''),'&',''),'''',''),'|',''),'-','') as suinum,
 			REPLACE(REPLACE(REPLACE(REPLACE(ISNULL(A.occ_description, ''),'&',''),'''',''),'|',''),'"','') as occ_description,
@@ -5270,8 +5291,8 @@ AS
 		       END), 112) as periodstartdate,
 			ISNULL(A.enddate, '') as periodenddate,
 			*/
-			CONVERT(VARCHAR, '') as periodstartdate,
-			CONVERT(VARCHAR, '') as periodenddate,
+			CONVERT(VARCHAR, startdate) as periodstartdate,
+			CONVERT(VARCHAR, enddate) as periodenddate,
 			CONVERT(VARCHAR, ISNULL(A.paydate, ''), 112) as paydate,
 			CASE 
                  WHEN isnull(B.payfreq, '') = '01' THEN
@@ -5315,7 +5336,7 @@ AS
 	FROM   #final_breakout A
 	JOIN #final_empinfo B on B.Eor_Employee_Id = A.Eor_Employee_Id --and B.Pay_Date = A.paydate
 	JOIN #pe_pay_rate F on F.Eor_Employee_Id = A.Eor_Employee_Id --and F.pasofdate = A.paydate and F.occ_description = A.occ_description
-	JOIN #backup_hiredate H on H.Eor_Employee_Id = A.Eor_Employee_Id
+	LEFT JOIN #backup_hiredate H on H.Eor_Employee_Id = A.Eor_Employee_Id		--  use the original hire date
 	--JOIN #gross G on G.Eor_Employee_Id = A.Eor_Employee_Id and G.pay_type = A.pay_type and G.Pay_Date = A.paydate --and G.work_state = A.work_state
 	LEFT JOIN #ytdgross C on C.Eor_Employee_Id = A.Eor_Employee_Id and C.pay_type = A.pay_type and C.work_state = A.work_state and C.occ_description = A.occ_description
 	--JOIN #hours E on E.Eor_Employee_Id = A.Eor_Employee_Id and E.pay_type = G.pay_type --and E.Pay_Date = A.paydate and E.work_state = A.work_state
@@ -5323,20 +5344,20 @@ AS
 	--WHERE A.Eor_Employee_Id = 567542
 
 	--testing
-	--select * from #final_empinfo WHERE Eor_Employee_Id = 1922302
+	--select * from #final_empinfo WHERE  Eor_Employee_Id = 1922302
 	--select 'test1', * from #final_breakout WHERE Eor_Employee_Id = 1922302 order by paydate
 	--select 'test2', * from #final_agg WHERE employee_id = 1922302 order by paydate
 
-	-- update the period start/end date with the min and max of start/end dates if there are multiple to avoid YTD duplication
+	--update the period start/end dates with the min and max of start/end dates for that paydate if there are multiple checks for the same paydate to reflect the overall range and also to avoid inflating the YTDs
 	update A set A.periodstartdate = B.startdate, A.periodenddate = B.enddate
 	from #final_agg A
 	JOIN (select distinct eor_employee_id, paydate, min(startdate) as startdate, max(enddate) as enddate from #final_breakout group by eor_employee_id, paydate) B 
 		on B.eor_employee_id = A.employee_id and B.paydate = A.paydate
 
 	--testing 
-	--select * from #final_breakout where Eor_Employee_Id = 1335215
-	--select * from #ytdgross where Eor_Employee_Id = 1335215
-	--select * from #final_agg where employee_id = 1944411
+	--select * from #final_breakout where Eor_Employee_Id = 1662563 and paydate = '20240510'
+	--select * from #ytdgross where Eor_Employee_Id = 1662563
+	--select * from #final_agg where employee_id = 1662563
 	
 	--The following takes care of 2 scenarios:
 	-- 1. where the current period doesn't have some of the paycodes, work states, or occupations that were in the year-to-date, we should add the records with the YTD amounts but leave the current period hours and wages as 0
@@ -5617,8 +5638,8 @@ AS
 	select '#final_empinfo', * from #final_empinfo where Eor_Employee_Id = 1860092 order by Eor_Employee_Id
 	select '#final_breakout', * from #final_breakout where Eor_Employee_Id = 1860092 order by Eor_Employee_Id
 	select '#final_ytd_breakout', * from #final_ytd_breakout where Eor_Employee_Id = 1860092 order by Eor_Employee_Id
-	select '#final_agg', * from #final_agg where employee_id = 1860092 order by employee_id     --ssn = '154845530'
-	select '#final_out_emppayroll', * from #final_out_emppayroll where EmployeeId = 1860092	--ssn = '154845530'
+	select '#final_agg', * from #final_agg where employee_id = 1451800 order by employee_id     --ssn = '154845530'
+	select '#final_out_emppayroll', * from #final_out_emppayroll where EmployeeId = 1451800	--ssn = '154845530'
 	*/
 
 	--Final output
