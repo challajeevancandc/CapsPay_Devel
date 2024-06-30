@@ -36,7 +36,7 @@ public class ClientEmployee implements Serializable {
 	private String firstName;
 
 	@Column(name = "Ssn")
-	private String ssn;
+	private String sscn;
 
 	@Column(name = "Wcomp_Type_Code")
 	private String workersCompTypeCode;
@@ -106,12 +106,12 @@ public class ClientEmployee implements Serializable {
 		this.firstName = firstName;
 	}
 
-	public String getSsn() {
-		return ssn;
+	public String getSscn() {
+		return sscn;
 	}
 
-	public void setSsn(String ssn) {
-		this.ssn = ssn;
+	public void setSscn(String ssn) {
+		this.sscn = ssn;
 	}
 
 	public String getWorkersCompTypeCode() {
