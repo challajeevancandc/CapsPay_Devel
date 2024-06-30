@@ -168,7 +168,7 @@ public class VenueInterfaceEmployeeUtilServiceImpl implements VenueInterfaceEmpl
 					newEmployee.setEorEmployeeId(eorEmployee.getEorEmployeeId());
 				}
 				
-				newEmployee.setSsn(interfaceEmployee.getSsn());
+				newEmployee.setSscn(interfaceEmployee.getSsn());
 				if (eorEmployee != null && eorEmployee.getEorEmployeeId() != 0)
 				newEmployee.setEorEmployeeId(eorEmployee.getEorEmployeeId());
 				newEmployee.setClientId(job.getClientRow().getClientId());

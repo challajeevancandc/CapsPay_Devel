@@ -614,7 +614,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				newClientEmployee.setFirstName(newEorEmployeeDto.getFirstName());
 				newClientEmployee.setIsCorpInd(newEorEmployeeDto.getEorEmployeeCorporationId() != null ? 1 : 0);
 				newClientEmployee.setLastName(newEorEmployeeDto.getLastName());
-				newClientEmployee.setSsn(newEorEmployeeDto.getSsn());
+				newClientEmployee.setSscn(newEorEmployeeDto.getSsn());
 				newClientEmployee.setSutaState(newEorEmployeeDto.getW4FederalSuiState());
 				newClientEmployee.setUpdateCount(0);
 				newClientEmployee.setUpdateDatetime(new Date());
