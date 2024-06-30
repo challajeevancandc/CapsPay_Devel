@@ -81,7 +81,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployee', {
 								beforeshow: function updateTipBody(tip) {
 									var key = 146;
 									var pos = 0;
-									let ostr = '';
+									var ostr = '';
 									var str='';
 									if(view1.getRecord(tip.triggerElement).get('tempSsn')===''){
 										str=view1.getRecord(tip.triggerElement).get('sscn');
