@@ -157,7 +157,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		// Client Employee Validation
 		for (ClientEmployeeDto clientEmployee : clientEmployees) {
 			for (VenueInterfaceTimecardDto timecards : job.getVenueTimecardList()) {
-				if (timecards.getSsn().equals(clientEmployee.getSsn())) {
+				if (timecards.getSsn().equals(clientEmployee.getSscn())) {
 					timecards.setEorEmployeeId(clientEmployee.getEorEmployeeId());
 					timecards.setIsCorpInd(clientEmployee.getIsCorpInd());
 					timecards.setFirstName(clientEmployee.getFirstName());
