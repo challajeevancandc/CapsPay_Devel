@@ -103,8 +103,32 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
             return;
         }
 
-        // Get a list of SSNs and a list of existing EmEmployees for clientId existingEmEmployees
-        List<String> ssscn = new ArrayList<String>();
+
+		// Get a list of SSNs and a list of existing EmEmployees for clientId existingEmEmployees
+		List<String> ssscn = new ArrayList<String>();
+		
+		for (VenueInterfaceEmployeeDto employee : job.getVenueEmployeeList()) {
+			ssscn.add(employee.getSsn());
+		}
+		
+		if (ssscn.size() > 0) {
+			logger.info("processVenueEmployees -> getClientEmployeeBySsn : "+job.getClientRow().getClientId()+" Batch Id : "+job.getVenueBatch().getBatchId());
+			List<ClientEmployeeDto> emEmployees = venueInterfaceEmployeeDao.getClientEmployeeBySsn(job.getClientRow().getClientId(), ssscn);
+			// Create a SSN,EmEmployee map
+			Map<String, ClientEmployeeDto> emEmployeeMap = new HashMap<String, ClientEmployeeDto>();
+			for (ClientEmployeeDto employee : emEmployees) {
+				emEmployeeMap.put(employee.getSscn(), employee);
+			}
+			// Get a list of VenueInterfaceEmployees that need to be created.
+			// newEmployeeList
+			List<VenueInterfaceEmployeeDto> newEmployeeList = new ArrayList<VenueInterfaceEmployeeDto>();
+			for (VenueInterfaceEmployeeDto employee : job.getVenueEmployeeList()) {
+				if (emEmployeeMap.containsKey(employee.getSsn())) {
+					continue;
+				}
+				// If the SSN cannot be found
+				newEmployeeList.add(employee);
+			}
 
         for (VenueInterfaceEmployeeDto employee : job.getVenueEmployeeList()) {
             ssscn.add(employee.getSsn());
