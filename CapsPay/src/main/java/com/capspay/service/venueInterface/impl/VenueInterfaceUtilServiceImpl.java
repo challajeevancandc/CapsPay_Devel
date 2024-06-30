@@ -114,7 +114,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 			// Create a SSN,EmEmployee map
 			Map<String, ClientEmployeeDto> emEmployeeMap = new HashMap<String, ClientEmployeeDto>();
 			for (ClientEmployeeDto employee : emEmployees) {
-				emEmployeeMap.put(employee.getSsn(), employee);
+				emEmployeeMap.put(employee.getSscn(), employee);
 			}
 			// Get a list of VenueInterfaceEmployees that need to be created.
 			// newEmployeeList
