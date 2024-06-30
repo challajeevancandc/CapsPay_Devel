@@ -169,7 +169,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 		}
 	},
 	maskSscn: function (sscn) {
-		let me=this;
+		const me=this;
 		return 'XXX-XX-'+me.decrypt(sscn).substring(5,9);
 	},
 
