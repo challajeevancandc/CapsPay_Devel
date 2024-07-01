@@ -808,7 +808,7 @@ AS
                     ROLLBACK TRAN Tc_Timecard_Header_Adjustment;
                 END CATCH;
             END;
-        PRINT 'Delete records in Tc_Timecard_Header_Adjustment completed';
+        PRINT 'Delete records in Tc_Timecard_Header_Adjustment completed '+CONVERT(VARCHAR,@rowcount);
 
 
         SET @rowcount =
@@ -837,7 +837,7 @@ AS
                     ROLLBACK TRAN Tc_Timecard_Header_Tk;
                 END CATCH;
             END;
-        PRINT 'Delete records in Tc_Timecard_Header_Tk completed';
+        PRINT 'Delete records in Tc_Timecard_Header_Tk completed '+CONVERT(VARCHAR,@rowcount);
 
         SET @rowcount =
             (
@@ -866,7 +866,7 @@ AS
                 END CATCH;
             END;
 
-        PRINT 'Delete records in Tc_Tax_Override completed';
+        PRINT 'Delete records in Tc_Tax_Override completed '+CONVERT(VARCHAR,@rowcount);
 
         SET @rowcount =
             (
@@ -889,7 +889,7 @@ AS
                                 ON tch.Timecard_Other_Pay_Id = tco.Timecard_Other_Pay_Id;
                     COMMIT TRAN Tc_Other_Pay;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Tc_Other_Pay completed';
+                    PRINT 'Delete records in Tc_Other_Pay completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Tc_Other_Pay;
@@ -918,7 +918,7 @@ AS
                                 ON msgs.Message_Id = msg.Message_Id;
                     COMMIT TRAN Tc_Timecard_Msgs;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Tc_Timecard_Msgs completed';
+                    PRINT 'Delete records in Tc_Timecard_Msgs completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Tc_Timecard_Msgs;
@@ -946,7 +946,7 @@ AS
                                 ON g.Timecard_Gross_Id = tcg.Timecard_Gross_Id;
                     COMMIT TRAN Tc_Timecard_Gross_Alloc;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Tc_Timecard_Gross completed';
+                    PRINT 'Delete records in Tc_Timecard_Gross completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Tc_Timecard_Gross_Alloc;
@@ -974,7 +974,7 @@ AS
                                 ON g.Timecard_Gross_Id = tcg.Timecard_Gross_Id;
                     COMMIT TRAN Tc_Timecard_Gross;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Tc_Timecard_Gross completed';
+                    PRINT 'Delete records in Tc_Timecard_Gross completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Tc_Timecard_Gross;
@@ -1002,7 +1002,7 @@ AS
                                 ON maintable.Timecard_Expense_Alloc_Id = tce.Timecard_Expense_Alloc_Id;
                     COMMIT TRAN Tc_Timecard_Expense_Alloc;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Tc_Timecard_Expense_Alloc completed';
+                    PRINT 'Delete records in Tc_Timecard_Expense_Alloc completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Tc_Timecard_Expense_Alloc;
@@ -1030,7 +1030,7 @@ AS
                                 ON maintable.Timecard_Expense_Id = tce.Timecard_Expense_Id;
                     COMMIT TRAN Tc_Expense;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Tc_Expense completed';
+                    PRINT 'Delete records in Tc_Expense completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Tc_Expense;
@@ -1058,7 +1058,7 @@ AS
                                 ON fring.Tc_Fringe_Id = maintable.Tc_Fringe_Id;
                     COMMIT TRAN Tc_Fringe;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Tc_Fringe completed';
+                    PRINT 'Delete records in Tc_Fringe completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Tc_Fringe;
@@ -1086,7 +1086,7 @@ AS
                                 ON #Ps_Eor_Tax.Ps_Eor_Tax_Id = maintable.Ps_Eor_Tax_Id;
                     COMMIT TRAN Ps_Eor_Tax;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Ps_Eor_Tax completed';
+                    PRINT 'Delete records in Ps_Eor_Tax completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Ps_Eor_Tax;
@@ -1130,7 +1130,7 @@ AS
                                 ON op.Timecard_Day_Id = maintable.Timecard_Day_Id;
                     COMMIT TRAN Timecard_Day_1;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Tc_Timecard_Day_1 completed';
+                    PRINT 'Delete records in Tc_Timecard_Day_1 completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Timecard_Day_1;
@@ -1173,7 +1173,7 @@ AS
                                 ON tcg.Timecard_Day_Id = maintable.Timecard_Day_Id;
                     COMMIT TRAN Timecard_Day_2;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Tc_Timecard_Day 2 completed';
+                    PRINT 'Delete records in Tc_Timecard_Day 2 completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Timecard_Day_2;
@@ -1218,7 +1218,7 @@ AS
 
                     COMMIT TRAN Timecard_Day_3;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Tc_Timecard_Day 3 completed';
+                    PRINT 'Delete records in Tc_Timecard_Day 3 completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Timecard_Day_3;
@@ -1232,9 +1232,6 @@ AS
             JOIN
                 Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Gross tcg
                     ON tcd.Timecard_Day_Id = tcg.Tc_Timecard_Day_Hnw_Payout_Id;
-
-
-        PRINT 'Delete records in Tc_Timecard_Day 4 Started';
 
         SET @rowcount =
             (
@@ -1266,7 +1263,7 @@ AS
 
                     COMMIT TRAN Timecard_Day_4;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Tc_Timecard_Day 4 completed';
+                    PRINT 'Delete records in Tc_Timecard_Day 4 completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Timecard_Day_4;
@@ -1299,7 +1296,7 @@ AS
 
                     COMMIT TRAN Tc_Timecard_Billing_Workers_Comp;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Tc_Timecard_Billing_Workers_Comp completed';
+                    PRINT 'Delete records in Tc_Timecard_Billing_Workers_Comp completed '+CONVERT(VARCHAR,@rowcount);
 
                 END TRY
                 BEGIN CATCH
@@ -1331,7 +1328,7 @@ AS
 
                     COMMIT TRAN Tc_Timecard_Billing_Deduction;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Tc_Timecard_Billing_Deduction completed';
+                    PRINT 'Delete records in Tc_Timecard_Billing_Deduction completed '+CONVERT(VARCHAR,@rowcount);
 
                 END TRY
                 BEGIN CATCH
@@ -1362,7 +1359,7 @@ AS
 
                     COMMIT TRAN Minot_Trust_Fund_Credit;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Eo_Eor_Employee_Minor_Trust_Fund_Credit completed';
+                    PRINT 'Delete records in Eo_Eor_Employee_Minor_Trust_Fund_Credit completed '+CONVERT(VARCHAR,@rowcount);
 
                 END TRY
                 BEGIN CATCH
@@ -1393,7 +1390,7 @@ AS
 
                     COMMIT TRAN Tc_Timecard_Deduction_Alloc;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Tc_Timecard_Deduction_Alloc completed';
+                    PRINT 'Delete records in Tc_Timecard_Deduction_Alloc completed '+CONVERT(VARCHAR,@rowcount);
 
                 END TRY
                 BEGIN CATCH
@@ -1423,7 +1420,7 @@ AS
 
                     COMMIT TRAN Tc_Timecard_Deduction;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Tc_Timecard_Deduction completed';
+                    PRINT 'Delete records in Tc_Timecard_Deduction completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Tc_Timecard_Deduction;
@@ -1452,7 +1449,7 @@ AS
 
                     COMMIT TRAN Tc_Timecard_Deduction1;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Tc_Timecard_Deduction completed';
+                    PRINT 'Delete records in Tc_Timecard_Deduction completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Tc_Timecard_Deduction1;
@@ -1481,7 +1478,7 @@ AS
 
                     COMMIT TRAN Tc_Timecard_Deduction2;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Tc_Timecard_Deduction completed';
+                    PRINT 'Delete records in Tc_Timecard_Deduction completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Tc_Timecard_Deduction2;
@@ -1511,7 +1508,7 @@ AS
                                 ON tch.Timecard_Header_Id = maintable.Timecard_Header_Id;
                     COMMIT TRAN Tc_Timecard_Billing_Fee;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Tc_Timecard_Billing_Fee completed';
+                    PRINT 'Delete records in Tc_Timecard_Billing_Fee completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Tc_Timecard_Billing_Fee;
@@ -1539,7 +1536,7 @@ AS
                                 ON tch.Timecard_Header_Id = maintable.Timecard_Header_Id;
                     COMMIT TRAN Tc_Timecard_Billing_Tax;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Tc_Timecard_Billing_Tax completed';
+                    PRINT 'Delete records in Tc_Timecard_Billing_Tax completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Tc_Timecard_Billing_Tax;
@@ -1567,7 +1564,7 @@ AS
                                 ON maintable.Interface_Timecard_Id = ded.Interface_Timecard_Id;
                     COMMIT TRAN Vi_Interface_Timecard_Deduction;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Vi_Interface_Timecard_Deduction completed';
+                    PRINT 'Delete records in Vi_Interface_Timecard_Deduction completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Vi_Interface_Timecard_Deduction;
@@ -1595,7 +1592,7 @@ AS
                                 ON pss.Stop_Payment_Detail_Id = maintable.Stop_Payment_Detail_Id;
                     COMMIT TRAN Ps_Stop_Payment_Detail;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Ps_Stop_Payment_Detail completed';
+                    PRINT 'Delete records in Ps_Stop_Payment_Detail completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Ps_Stop_Payment_Detail;
@@ -1623,7 +1620,7 @@ AS
                                 ON ps.Ps_Payment_Id = pay.Ps_Payment_Id;
                     COMMIT TRAN Ps_Stop_Payment_Detail1;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Ps_Stop_Payment_Detail completed';
+                    PRINT 'Delete records in Ps_Stop_Payment_Detail completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Ps_Stop_Payment_Detail1;
@@ -1683,7 +1680,7 @@ AS
                                 ON ps.Ps_Payment_Id = pay.Ps_Payment_Id;
                     COMMIT TRAN Ps_Payment;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Ps_Payment completed';
+                    PRINT 'Delete records in Ps_Payment completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Ps_Payment;
@@ -1747,7 +1744,7 @@ AS
                                 ON ps.Pay_Sheet_Id = maintable.Pay_Sheet_Id;
                     COMMIT TRAN Ps_Payment1;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Ps_Payment completed';
+                    PRINT 'Delete records in Ps_Payment completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Ps_Payment1;
@@ -1807,7 +1804,7 @@ AS
 
                     COMMIT TRAN Ps_Payment2;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Ps_Payment completed';
+                    PRINT 'Delete records in Ps_Payment completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Ps_Payment2;
@@ -1866,7 +1863,7 @@ AS
 
                     COMMIT TRAN Ps_Payment3;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Ps_Payment completed';
+                    PRINT 'Delete records in Ps_Payment completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Ps_Payment3;
@@ -1894,7 +1891,7 @@ AS
                                 ON maintable.Interface_Timecard_Id = ift.Interface_Timecard_Id;
                     COMMIT TRAN Vi_Interface_Timecard;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Vi_Interface_Timecard completed';
+                    PRINT 'Delete records in Vi_Interface_Timecard completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Vi_Interface_Timecard;
@@ -1923,7 +1920,7 @@ AS
 
                     COMMIT TRAN Vi_Interface_Timecard1;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Vi_Interface_Timecard completed';
+                    PRINT 'Delete records in Vi_Interface_Timecard completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Vi_Interface_Timecard1;
@@ -1952,7 +1949,7 @@ AS
 
                     COMMIT TRAN Vi_Interface_Timecard2;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Vi_Interface_Timecard completed';
+                    PRINT 'Delete records in Vi_Interface_Timecard completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Vi_Interface_Timecard2;
@@ -1983,9 +1980,10 @@ AS
                 FROM
                     #TimecardOtherPay
             );
-
+			
         WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
             BEGIN
+			PRINT @rowcount;
                 BEGIN TRY
                     BEGIN TRAN Tc_Timecard_Header;
                     DELETE FROM
@@ -1998,7 +1996,7 @@ AS
 
                     COMMIT TRAN Tc_Timecard_Header;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Tc_Timecard_Header completed';
+                    PRINT 'Delete records in Tc_Timecard_Header completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Tc_Timecard_Header;
@@ -2042,7 +2040,7 @@ AS
 
                     COMMIT TRAN Tc_Timecard_Header1;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Tc_Timecard_Header completed';
+                    PRINT 'Delete records in Tc_Timecard_Header completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Tc_Timecard_Header1;
@@ -2086,7 +2084,7 @@ AS
 
                     COMMIT TRAN Tc_Timecard_Header_2;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Tc_Timecard_Header completed';
+                    PRINT 'Delete records in Tc_Timecard_Header completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Tc_Timecard_Header_2;
@@ -2131,7 +2129,7 @@ AS
 
                     COMMIT TRAN Tc_Timecard_Header_3;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Tc_Timecard_Header completed';
+                    PRINT 'Delete records in Tc_Timecard_Header completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Tc_Timecard_Header_3;
@@ -2176,7 +2174,7 @@ AS
 
                     COMMIT TRAN Tc_Timecard_Header_4;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Tc_Timecard_Header completed';
+                    PRINT 'Delete records in Tc_Timecard_Header completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Tc_Timecard_Header_4;
@@ -2220,7 +2218,7 @@ AS
 
                     COMMIT TRAN Tc_Timecard_Header_5;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Tc_Timecard_Header completed';
+                    PRINT 'Delete records in Tc_Timecard_Header completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Tc_Timecard_Header_5;
@@ -2267,7 +2265,7 @@ AS
 
                     COMMIT TRAN Tc_Timecard_Header_6;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Tc_Timecard_Header completed';
+                    PRINT 'Delete records in Tc_Timecard_Header completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Tc_Timecard_Header_6;
@@ -2298,7 +2296,7 @@ AS
 
                     COMMIT TRAN Tc_Timecard_Header_7;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Tc_Timecard_Header completed';
+                    PRINT 'Delete records in Tc_Timecard_Header completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Tc_Timecard_Header_7;
@@ -2342,7 +2340,7 @@ AS
 
                     COMMIT TRAN Tc_Timecard_Header_8;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Tc_Timecard_Header completed';
+                    PRINT 'Delete records in Tc_Timecard_Header completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Tc_Timecard_Header_8;
@@ -2386,7 +2384,7 @@ AS
 
                     COMMIT TRAN Tc_Timecard_Header_9;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Tc_Timecard_Header completed';
+                    PRINT 'Delete records in Tc_Timecard_Header completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Tc_Timecard_Header_9;
@@ -2436,7 +2434,7 @@ AS
 
                     COMMIT TRAN Tc_Timecard_Header_10;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Tc_Timecard_Header completed';
+                    PRINT 'Delete records in Tc_Timecard_Header completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Tc_Timecard_Header_10;
@@ -2485,7 +2483,7 @@ AS
 
                     COMMIT TRAN Tc_Timecard_Header_11;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Tc_Timecard_Header completed';
+                    PRINT 'Delete records in Tc_Timecard_Header completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Tc_Timecard_Header_11;
@@ -2514,7 +2512,7 @@ AS
 
                     COMMIT TRAN Vi_Interface_Audit;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Vi_Interface_Audit completed';
+                    PRINT 'Delete records in Vi_Interface_Audit completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Vi_Interface_Audit;
@@ -2558,7 +2556,7 @@ AS
 
                     COMMIT TRAN Tc_Timecard_Header_13;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Tc_Timecard_Header completed';
+                    PRINT 'Delete records in Tc_Timecard_Header completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Tc_Timecard_Header_13;
@@ -2589,7 +2587,7 @@ AS
 
                     COMMIT TRAN Vi_Interface_Employee_1;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Vi_Interface_Employee completed';
+                    PRINT 'Delete records in Vi_Interface_Employee completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Vi_Interface_Employee_1;
@@ -2619,7 +2617,7 @@ AS
 
                     COMMIT TRAN Vi_Interface_Timecard_Deduction;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Vi_Interface_Timecard_Deduction completed';
+                    PRINT 'Delete records in Vi_Interface_Timecard_Deduction completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Vi_Interface_Timecard_Deduction;
@@ -2648,7 +2646,7 @@ AS
 
                     COMMIT TRAN Vi_Interface_Batch;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Vi_Interface_Batch completed';
+                    PRINT 'Delete records in Vi_Interface_Batch completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Vi_Interface_Batch;
@@ -2677,7 +2675,7 @@ AS
 
                     COMMIT TRAN Aa_Bank_Check_Num_Audit;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Aa_Bank_Check_Num_Audit completed';
+                    PRINT 'Delete records in Aa_Bank_Check_Num_Audit completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Aa_Bank_Check_Num_Audit;
@@ -2706,7 +2704,7 @@ AS
 
                     COMMIT TRAN Pa_Batch_Billing;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Pa_Batch_Billing completed';
+                    PRINT 'Delete records in Pa_Batch_Billing completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Pa_Batch_Billing;
@@ -2735,7 +2733,7 @@ AS
 
                     COMMIT TRAN Pa_Batch_Am_Tran;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Pa_Batch_Am_Tran completed';
+                    PRINT 'Delete records in Pa_Batch_Am_Tran completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Pa_Batch_Am_Tran;
@@ -2764,7 +2762,7 @@ AS
 
                     COMMIT TRAN Pa_Batch_Fee;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Pa_Batch_Fee completed';
+                    PRINT 'Delete records in Pa_Batch_Fee completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Pa_Batch_Fee;
@@ -2793,7 +2791,7 @@ AS
 
                     COMMIT TRAN Pa_Batch_Defaults;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Pa_Batch_Defaults completed';
+                    PRINT 'Delete records in Pa_Batch_Defaults completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Pa_Batch_Defaults;
@@ -2822,7 +2820,7 @@ AS
 
                     COMMIT TRAN Pa_Batch_Expense_Mapping;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Pa_Batch_Expense_Costcode_Mapping completed';
+                    PRINT 'Delete records in Pa_Batch_Expense_Costcode_Mapping completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Pa_Batch_Expense_Mapping;
@@ -2851,7 +2849,7 @@ AS
 
                     COMMIT TRAN Pa_Batch_Gross_Costcode_Mapping;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Pa_Batch_Gross_Costcode_Mapping completed';
+                    PRINT 'Delete records in Pa_Batch_Gross_Costcode_Mapping completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Pa_Batch_Gross_Costcode_Mapping;
@@ -2882,7 +2880,7 @@ AS
 
                     COMMIT TRAN Pa_Batch_Other_Pay_Mapping;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Pa_Batch_Other_Pay_Costcode_Mapping completed';
+                    PRINT 'Delete records in Pa_Batch_Other_Pay_Costcode_Mapping completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Pa_Batch_Other_Pay_Mapping;
@@ -2927,7 +2925,7 @@ AS
 
                     COMMIT TRAN Pa_Batch_Deduction;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Pa_Batch_Deduction completed';
+                    PRINT 'Delete records in Pa_Batch_Deduction completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Pa_Batch_Deduction;
@@ -2955,7 +2953,7 @@ AS
                                 ON maintable.Batch_Id = msg.Batch_Id;
                     COMMIT TRAN Pa_Batch_1;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Pa_Batch completed';
+                    PRINT 'Delete records in Pa_Batch completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Pa_Batch_1;
@@ -3014,7 +3012,7 @@ AS
 
                     COMMIT TRAN Pa_Batch;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Pa_Batch completed';
+                    PRINT 'Delete records in Pa_Batch completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Pa_Batch;
@@ -3043,7 +3041,7 @@ AS
 
                     COMMIT TRAN Ps_Deduction;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Pa_Batch completed';
+                    PRINT 'Delete records in Pa_Batch completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Ps_Deduction;
@@ -3087,7 +3085,7 @@ AS
 
                     COMMIT TRAN Ps_Pay_Sheet_1;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Ps_Pay_Sheet completed';
+                    PRINT 'Delete records in Ps_Pay_Sheet completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Ps_Pay_Sheet_1;
@@ -3132,7 +3130,7 @@ AS
 
                     COMMIT TRAN Ps_Pay_Sheet;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Ps_Pay_Sheet completed';
+                    PRINT 'Delete records in Ps_Pay_Sheet completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Ps_Pay_Sheet;
@@ -3161,7 +3159,7 @@ AS
 
                     COMMIT TRAN Pr_Invoice_Messages_3;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Pr_Invoice_Messages completed';
+                    PRINT 'Delete records in Pr_Invoice_Messages completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Pr_Invoice_Messages_3;
@@ -3190,7 +3188,7 @@ AS
 
                     COMMIT TRAN Pr_Invoice_Messages_2;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Pr_Invoice_Messages completed';
+                    PRINT 'Delete records in Pr_Invoice_Messages completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Pr_Invoice_Messages_2;
@@ -3219,7 +3217,7 @@ AS
 
                     COMMIT TRAN Pr_Invoice_Messages_1;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Pr_Invoice_Messages completed';
+                    PRINT 'Delete records in Pr_Invoice_Messages completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Pr_Invoice_Messages_1;
@@ -3247,7 +3245,7 @@ AS
                                 ON s.Invoice_Sheet_Id = maintable.Invoice_Sheet_Id;
                     COMMIT TRAN Pr_Invoice_Messages;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Pr_Invoice_Messages completed';
+                    PRINT 'Delete records in Pr_Invoice_Messages completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Pr_Invoice_Messages;
@@ -3277,7 +3275,7 @@ AS
                                 ON #invoicesheet.Invoice_Sheet_Id = maintable.Invoice_Sheet_Id;
                     COMMIT TRAN Pr_Invoice_Sheet;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Pr_Invoice_Sheet completed';
+                    PRINT 'Delete records in Pr_Invoice_Sheet completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Pr_Invoice_Sheet;
@@ -3321,7 +3319,7 @@ AS
                                 ON #invoice.Invoice_Id = maintable.Invoice_Id;
                     COMMIT TRAN Pr_Invoice;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Pr_Invoice completed';
+                    PRINT 'Delete records in Pr_Invoice completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Pr_Invoice;
@@ -3368,7 +3366,7 @@ AS
 
                     COMMIT TRAN Eo_Eor_Employee_Deduction;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Eo_Eor_Employee_Deduction completed';
+                    PRINT 'Delete records in Eo_Eor_Employee_Deduction completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Eo_Eor_Employee_Deduction;
@@ -3398,7 +3396,7 @@ AS
 
                     COMMIT TRAN Ps_Gtn_Messages_2;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Ps_Gtn_Messages completed';
+                    PRINT 'Delete records in Ps_Gtn_Messages completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Ps_Gtn_Messages_2;
@@ -3427,7 +3425,7 @@ AS
 
                     COMMIT TRAN Ps_Gtn_Messages_1;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Ps_Gtn_Messages completed';
+                    PRINT 'Delete records in Ps_Gtn_Messages completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Ps_Gtn_Messages_1;
@@ -3457,7 +3455,7 @@ AS
 
                     COMMIT TRAN Ps_Gtn_Messages;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Ps_Gtn_Messages completed';
+                    PRINT 'Delete records in Ps_Gtn_Messages completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Ps_Gtn_Messages;
@@ -3488,7 +3486,7 @@ AS
 
                     COMMIT TRAN Rp_Print_Audit;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Rp_Print_Audit completed';
+                    PRINT 'Delete records in Rp_Print_Audit completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Rp_Print_Audit;
@@ -3517,7 +3515,7 @@ AS
                                 ON ig.Invoice_Group_Id = rpa.Invoice_Group_Id;
                     COMMIT TRAN Rp_Submit_Report_Audit;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Rp_Submit_Report_Audit completed';
+                    PRINT 'Delete records in Rp_Submit_Report_Audit completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Rp_Submit_Report_Audit;
@@ -3545,7 +3543,7 @@ AS
                                 ON maintable.Invoice_Group_Id = t.Invoice_Group_Id;
                     COMMIT TRAN Pr_Invoice_Group_1;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Pr_Invoice_Group completed';
+                    PRINT 'Delete records in Pr_Invoice_Group completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Pr_Invoice_Group_1;
@@ -3605,7 +3603,7 @@ AS
 
                     COMMIT TRAN Pr_Invoice_Group;
                     SET @rowcount = @rowcount - 10000;
-                    PRINT 'Delete records in Pr_Invoice_Group completed';
+                    PRINT 'Delete records in Pr_Invoice_Group completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRANSACTION Pr_Invoice_Group;
