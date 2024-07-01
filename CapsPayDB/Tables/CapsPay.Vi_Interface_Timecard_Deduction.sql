@@ -80,6 +80,8 @@ ALTER TABLE [CapsPay].[Vi_Interface_Timecard_Deduction] ADD CONSTRAINT [PK__Vi_I
 GO
 ALTER TABLE [CapsPay].[Vi_Interface_Timecard_Deduction] WITH NOCHECK ADD CONSTRAINT [Fk_vi_interface_timecard_deduction_Vi_Interface_Batch] FOREIGN KEY ([Interface_Batch_Id]) REFERENCES [CapsPay].[Vi_Interface_Batch] ([Interface_Batch_Id])
 GO
+ALTER TABLE [CapsPay].[Vi_Interface_Timecard_Deduction] WITH NOCHECK ADD CONSTRAINT [Fk_vi_interface_timecard_deduction_Timecard_Header_Id_Tc_Timecard_Header] FOREIGN KEY ([Timecard_Header_Id]) REFERENCES [CapsPay].[Tc_Timecard_Header] ([Timecard_Header_Id])
+GO
 SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
