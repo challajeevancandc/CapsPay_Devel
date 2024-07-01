@@ -70,6 +70,7 @@ public class ProjectController extends ErrorHandlingController {
 	@Autowired
 	PayrollModificationsNotifierDao payrollModificationsNotifierDao;
 
+	@Autowired
 	CommonController commonController;
 
 	@Autowired
