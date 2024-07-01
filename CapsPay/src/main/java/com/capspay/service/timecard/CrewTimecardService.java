@@ -69,6 +69,4 @@ public interface CrewTimecardService {
 	CrewTimeCardHtgDetails getContractAndScheduleInformation(CrewTimecardHeaderDto tch, Boolean isHireLocationRequest) throws Exception;
 
 	void calculateNonDiscretionaryGross(Long timecardHeaderId,Integer updatedUser);
-
-	BigDecimal getTotal401kDeductionAmount (Long timecardHeaderId, Integer eorEmployeeId) throws Exception;
 }

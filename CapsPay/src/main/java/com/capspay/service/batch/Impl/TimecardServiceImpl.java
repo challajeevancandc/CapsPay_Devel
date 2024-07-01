@@ -654,10 +654,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			// #18350 - TEAM:Recalculate fringes in Match functionality
 			Integer recalculateFringes = fringeDao.calculateFringesFor401k(newEorEmployeeId, timecardHeaderId);
 			if (CommonUtil.nullCheck(recalculateFringes)== 1) {
-				// Total 401K deduction amount
-				BigDecimal calcRate = BigDecimal.ZERO;
-				calcRate = crewTimecardService.getTotal401kDeductionAmount(timecardHeaderId, newEorEmployeeId);
-				fringeService.calculateTimeCardFringes(timecardHeaderId, updateUser, true, true,null, calcRate);
+				fringeService.calculateTimeCardFringes(timecardHeaderId, updateUser, true, true,null);
 				timecardIoService.updatePayCodes(timecardHeaderId, batchId);
 			}
 		} catch (Exception e) {

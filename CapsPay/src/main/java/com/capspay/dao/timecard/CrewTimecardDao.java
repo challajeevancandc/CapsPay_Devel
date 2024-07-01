@@ -16,6 +16,7 @@ import com.capspay.dto.timecard.ModifiedTimecardTrackingKeysDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.model.common.TcHtgLog;
+import com.capspay.model.eor.EorEmployeeDeduction;
 
 public interface CrewTimecardDao {
 
@@ -94,7 +95,5 @@ public interface CrewTimecardDao {
 
 	void calculateNonDiscretionaryGross(Long timecardHeaderId,Integer updatedUser);
 
-	BigDecimal getTotalGross (Long timecardHeaderId);
-
-	BigDecimal getCalcRate (Integer eorEmployeeId, BigDecimal totalGross, Long timecardHeaderId) throws Exception;
+	List<EorEmployeeDeduction> getCalcRate (Long timecardHeaderId) throws Exception;
 }

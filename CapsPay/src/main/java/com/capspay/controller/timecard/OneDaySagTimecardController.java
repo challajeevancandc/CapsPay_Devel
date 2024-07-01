@@ -199,15 +199,12 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 				if (oneDaySagHeaderDto.getTimecardHeaderId() != null && oneDaySagHeaderDto.getTimecardHeaderId() > 0) {
 					// Calculate Fringes
 					if (oneDaySagHeaderDto.getBatchType() == "ACCR-PAYOUT") {
-						result = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), true, false,htgLog, BigDecimal.ZERO);
+						result = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), true, false,htgLog);
 						if (result < 0) {
 							isFringeError = true;
 						}
 					} else {
-						// Total 401K deduction amount
-						BigDecimal calcRate = BigDecimal.ZERO;
-						calcRate = crewTimecardService.getTotal401kDeductionAmount(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getEorEmployeeId());
-						result = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), true, true,htgLog, calcRate);
+						result = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), true, true,htgLog);
 						if (result < 0) {
 							isFringeError = true;
 						}
