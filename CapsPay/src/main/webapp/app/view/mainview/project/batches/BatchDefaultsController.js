@@ -256,6 +256,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                                     me.lookupReference('payTypeDescription'.concat(i)).setValue(null);
                                     me.lookupReference('payTypeIdTxtField'.concat(i)).setValue(null);
                                     me.lookupReference('amt'.concat(i)).setValue(false);
+                                    i > 5 ?me.lookupReference('payUnits'.concat(i)).hide():me.lookupReference('payUnits'.concat(i)).show();
                                 }
                                 Ext.MessageBox.hide()
                                 me.loadbatchdefaultsData(data);
@@ -292,6 +293,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                             me.lookupReference('payTypeDescription'.concat(i)).setValue(null);
                             me.lookupReference('payTypeIdTxtField'.concat(i)).setValue(null);
                             me.lookupReference('amt'.concat(i)).setValue(false);
+                            i > 5 ?me.lookupReference('payUnits'.concat(i)).hide():me.lookupReference('payUnits'.concat(i)).show();
                         }
                         Ext.MessageBox.hide();
                         me.loadbatchdefaultsData(data);
