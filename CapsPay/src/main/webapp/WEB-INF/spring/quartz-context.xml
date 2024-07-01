@@ -255,7 +255,7 @@
     <bean id="cronTriggerGenerateExperianExportFiles"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
         <property name="jobDetail" ref="autoExportExperianGeneratedFiles" />
         <property name="cronExpression" value="0 0 19 ? * SAT *"  />
-
+    </bean>
     <!-- Run the job every 1hr -->
     <bean id="cronTriggercreateOrUpdateFMSOrg"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
         <property name="jobDetail" ref="createOrUpdateFMSOrg" />
