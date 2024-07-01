@@ -5,6 +5,7 @@ import java.nio.file.Paths;
 import java.sql.SQLException;
 
 import org.apache.commons.lang.StringEscapeUtils;
+import org.apache.commons.lang.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,7 +29,7 @@ public class ErrorHandlingController {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		logger.error("Error message : " + ex.getMessage());
 		logger.error("Exception in Class : "+ex.getStackTrace()[1].getClassName()+" and Method : "+ex.getStackTrace()[1].getMethodName()+" : "+ex.getMessage());
-		commonDao.saveAPILog(methodName,"Exception", "Exception Occured due to : "+ex.getMessage(),null);
+		commonDao.saveAPILog(methodName,"Exception", "Exception Occured due to : "+ExceptionUtils.getStackTrace(ex),null);
 		if(ex.getMessage() == null 
 				|| ex.getMessage().equals("null") 
 				|| ex.getMessage().toLowerCase().contains("exception") 
