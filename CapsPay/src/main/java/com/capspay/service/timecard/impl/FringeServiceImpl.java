@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
+import com.capspay.model.eor.EorEmployeeDeduction;
 import org.apache.commons.lang.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -138,7 +139,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	
 	@Override
 	@Transactional(propagation = Propagation.REQUIRED)
-	public Integer calculateTimeCardFringes(long timecardHeaderId, int userId, boolean calculateEmployeeFringes, boolean calculateAccruals,Map<String,TcHtgLog> htgLog, BigDecimal calcRate) {
+	public Integer calculateTimeCardFringes(long timecardHeaderId, int userId, boolean calculateEmployeeFringes, boolean calculateAccruals,Map<String,TcHtgLog> htgLog) {
 		String methodName=new Throwable().getStackTrace()[0].getMethodName();
 		Integer result = 1; // 1-success, 0- Has Warnings, -1-Errored
 		@SuppressWarnings("unused")
@@ -186,7 +187,9 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			FringeRuleDetailDto previousFringeRuleDetails = null;
 
 			if (calculateFringes) {
-
+				// get call for employee 401K deductions rate
+				List<EorEmployeeDeduction> eorEmployee401KDeductionList = new ArrayList<>();
+				eorEmployee401KDeductionList = crewTimecardDao.getCalcRate(timecardHeaderId);
 				// 1st Pass - Holiday and Vacation (Pay to Employee) only
 				previousFringeRuleDetails = null;
 
@@ -194,7 +197,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 					isFringeWritten = false;
 					
-					if (processResultSet(1, timecardHeaderId, userId, previousFringeRuleDetails, employeeTotal, 0, calcRate) == 0) {
+					if (processResultSet(1, timecardHeaderId, userId, previousFringeRuleDetails, employeeTotal, 0, eorEmployee401KDeductionList) == 0) {
 						result = 0;
 					}
 				    
@@ -217,7 +220,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					}
 				}
 				
-				result = processResultSet(2, timecardHeaderId, userId, previousFringeRuleDetails, null, calculateAccruals ? 1: 0, calcRate);
+				result = processResultSet(2, timecardHeaderId, userId, previousFringeRuleDetails, null, calculateAccruals ? 1: 0, eorEmployee401KDeductionList);
 
 				if (result < 0 && calculationError != 1) {
 					//hourTimecardDao.updatePayCodes(timecardHeaderId ,new Long(batchId));
@@ -339,7 +342,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		return result;
 	}
 
-	public Integer processResultSet(int pass, long timecardHeaderId, int userId, FringeRuleDetailDto previousFringeRuleDetails, BigDecimal currentEmployeeFringeTotal, int calculateAccruals, BigDecimal calcRate) {
+	public Integer processResultSet(int pass, long timecardHeaderId, int userId, FringeRuleDetailDto previousFringeRuleDetails, BigDecimal currentEmployeeFringeTotal, int calculateAccruals, List<EorEmployeeDeduction> eorEmployee401KDeductionList) {
 		logger.info("FringeServiceImpl -> processResultSet");
 		Integer result = 1; //1-success, 0- Has Warnings, -1-Errored
 
@@ -481,7 +484,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 						
 						if (previousFringeRuleAssignmentId == fringeDetails.getFringeRuleAssignmentId() && (previousFringeRuleId == fringeDetails.getFringeRuleId())) {
 							// duplicate Rules from different assignments 
-							saveFringes(previousFringeRuleDetails, fringeDetails, calcRate);
+							saveFringes(previousFringeRuleDetails, fringeDetails);
 						}
 						if (listIterator.hasNext()) {
 							fringeDetails = (FringeRuleDetailDto)listIterator.next();
@@ -503,7 +506,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					    && (previousFringeRuleDetails.getMultiplierCode().equalsIgnoreCase("GROSS")
 							||previousFringeRuleDetails.getMultiplierCode().equalsIgnoreCase("TTGROSS")) )) {
 
-	        			computeFringe(previousFringeRuleDetails, BigDecimal.ZERO, calcRate);
+	        			computeFringe(previousFringeRuleDetails, BigDecimal.ZERO, eorEmployee401KDeductionList);
 		        		postCalc(previousFringeRuleDetails);
 						previousFringeRuleDetails.setUpdateUser(userId);
 
@@ -535,7 +538,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		    				if (timecardTotalFringeHours.compareTo(previousFringeRuleDetails.getMinimumUnits()) < 0) {
 
 		    					//Min for TC not reached - override hours and write additional row
-			        			computeFringe(previousFringeRuleDetails, previousFringeRuleDetails.getMinimumUnits().subtract(timecardTotalFringeHours), calcRate);
+			        			computeFringe(previousFringeRuleDetails, previousFringeRuleDetails.getMinimumUnits().subtract(timecardTotalFringeHours), eorEmployee401KDeductionList);
 				        		postCalc(previousFringeRuleDetails);
 				        		previousFringeRuleDetails.setUpdateUser(userId);
 
@@ -962,7 +965,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	/**
 	 * Save Row.
 	 */
-	public void saveFringes(FringeRuleDetailDto previousFringeDetails, FringeRuleDetailDto fringeDetails, BigDecimal calcRate) {
+	public void saveFringes(FringeRuleDetailDto previousFringeDetails, FringeRuleDetailDto fringeDetails) {
 
 		previousFringeDetails.setFringeCode(fringeDetails.getFringeCode());
 		previousFringeDetails.setClientId(fringeDetails.getClientId());
@@ -1108,16 +1111,12 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			previousFringeDetails.setTotalGross(previousFringeDetails.getFringeableAmount().add(previousFringeDetails.getNonFringeableAmount()));
 		}
 		previousFringeDetails.setPensionHours(previousFringeDetails.getPensionHours().add(fringeDetails.getPensionHours()));
-		if(previousFringeDetails.getErMatchMaxPercent().compareTo(BigDecimal.ZERO) > 0 && calcRate.compareTo(BigDecimal.ZERO) > 0){
-			previousFringeDetails.setErMatchMaxPercentRate(calcRate.compareTo(previousFringeDetails.getErMatchMaxPercent()) == 1 ? previousFringeDetails.getErMatchMaxPercent() : calcRate);
-		}else {
-			previousFringeDetails.setErMatchMaxPercentRate(BigDecimal.ZERO);
-		}
+		previousFringeDetails.setErMatchMaxPercentRate(BigDecimal.ZERO);
 	}
 
 	
 	
-	public void computeFringe(FringeRuleDetailDto fringeDetails, BigDecimal additionalHours, BigDecimal calcRate) {
+	public void computeFringe(FringeRuleDetailDto fringeDetails, BigDecimal additionalHours, List<EorEmployeeDeduction> eorEmployee401KDeductionList) {
 		
 		/* Valid Options
 				{ "NONE",        "None" },
@@ -1674,12 +1673,11 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 			//Er Match Max Calculation
 			BigDecimal frAmount = BigDecimal.ZERO;
-			if(fringeDetails.getErMatchMaxPercentRate().compareTo(BigDecimal.ZERO) > 0){
-				frAmount =  (quantity.multiply(fringeDetails.getErMatchMaxPercentRate())).multiply(fringeDetails.getMultiplierAmount());
-			}else if(fringeDetails.getErMatchMaxPercent().compareTo(BigDecimal.ZERO) == 0 && (calcRate.compareTo(BigDecimal.ZERO) == 0 || calcRate.compareTo(BigDecimal.ZERO) > 0)){
+			if(fringeDetails.getErMatchMaxPercent().compareTo(BigDecimal.ZERO) > 0 && eorEmployee401KDeductionList.size() > 0){
+				frAmount = this.getFinalFringeRateCalculation(eorEmployee401KDeductionList, fringeDetails.getErMatchMaxPercent(), quantity.multiply(fringeDetails.getMultiplierAmount()));
+				fringeDetails.setErMatchMaxPercentRate(frAmount.divide(quantity.multiply(fringeDetails.getMultiplierAmount()), 4, 0));
+			}else {
 				frAmount = quantity.multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP);
-			}else if(fringeDetails.getErMatchMaxPercent().compareTo(BigDecimal.ZERO) > 0 && calcRate.compareTo(BigDecimal.ZERO) == 0){
-				frAmount = BigDecimal.ZERO;
 			}
 			fringeDetails.setFringeQuantity(quantity);
 			fringeDetails.setFringeAmount(frAmount);
@@ -1785,12 +1783,11 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		if (fringeDetails.getMultiplierCode().equalsIgnoreCase("TTGROSS") && fringeDetails.getTotalGross().compareTo(BigDecimal.ZERO) > 0) {
 			BigDecimal frAmount = BigDecimal.ZERO;
 			fringeDetails.setFringeQuantity(fringeDetails.getTotalGross().add(npAmount));
-			if(fringeDetails.getErMatchMaxPercentRate().compareTo(BigDecimal.ZERO) > 0){
-				frAmount = (fringeDetails.getFringeQuantity().multiply(fringeDetails.getErMatchMaxPercentRate())).multiply(fringeDetails.getMultiplierAmount());
-			}else if(fringeDetails.getErMatchMaxPercent().compareTo(BigDecimal.ZERO) == 0 && (calcRate.compareTo(BigDecimal.ZERO) == 0 || calcRate.compareTo(BigDecimal.ZERO) > 0)){
+			if(fringeDetails.getErMatchMaxPercent().compareTo(BigDecimal.ZERO) > 0 && eorEmployee401KDeductionList.size() > 0){
+				frAmount = this.getFinalFringeRateCalculation(eorEmployee401KDeductionList, fringeDetails.getErMatchMaxPercent(), fringeDetails.getFringeQuantity().multiply(fringeDetails.getMultiplierAmount()));
+				fringeDetails.setErMatchMaxPercentRate(frAmount.divide(fringeDetails.getFringeQuantity().multiply(fringeDetails.getMultiplierAmount()), 4, 0));
+			}else {
 				frAmount = fringeDetails.getFringeQuantity().multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP);
-			}else if(fringeDetails.getErMatchMaxPercent().compareTo(BigDecimal.ZERO) > 0 && calcRate.compareTo(BigDecimal.ZERO) == 0){
-				frAmount = BigDecimal.ZERO;
 			}
 			fringeDetails.setFringeAmount(frAmount);
 			fringeDetails.setFringeRate(fringeDetails.getMultiplierAmount().setScale(6, RoundingMode.HALF_UP));
@@ -2254,5 +2251,22 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			maxHoursMap.put(fringeLineId, maxHours);
 			return maxHours = maxHours.compareTo(maxUnitsPerWeek) == 1 ? maxUnitsPerWeek : maxHours;
 		}
+	}
+
+	private BigDecimal getFinalFringeRateCalculation(List<EorEmployeeDeduction> eorEmployee401KDeductionList, BigDecimal erMatchMaxPercent, BigDecimal totalGross) {
+		BigDecimal finalFringeRateCalculation = BigDecimal.ZERO;
+		BigDecimal employeeMatchValue = BigDecimal.ZERO;
+		BigDecimal totalEmployeeMatchValue = BigDecimal.ZERO;
+		for ( EorEmployeeDeduction employee401KDeduction : eorEmployee401KDeductionList) {
+			if(employee401KDeduction.getCalculateBy().equals("P")){
+				employeeMatchValue = totalGross.multiply(employee401KDeduction.getCalculateRate().divide(new BigDecimal(100), 2));
+			}else if(employee401KDeduction.getCalculateBy().equals("F")){
+				employeeMatchValue = employee401KDeduction.getCalculateRate();
+			}
+			totalEmployeeMatchValue = employeeMatchValue.add(totalEmployeeMatchValue);
+		}
+		totalEmployeeMatchValue = (totalGross.multiply(erMatchMaxPercent)).compareTo(totalEmployeeMatchValue) == 1 ? totalEmployeeMatchValue : totalGross.multiply(erMatchMaxPercent);
+		//totalEmployeeMatchValue = totalEmployeeMatchValue.divide(new BigDecimal(100), 2);
+		return totalEmployeeMatchValue;
 	}
 }

@@ -3217,17 +3217,4 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	public void calculateNonDiscretionaryGross(Long timecardHeaderId,Integer updatedUser) {
 		 crewTimecardDao.calculateNonDiscretionaryGross(timecardHeaderId,updatedUser);
 	}
-
-	@Override
-	public BigDecimal getTotal401kDeductionAmount (Long timecardHeaderId, Integer eorEmployeeId) throws Exception {
-		BigDecimal calcRate = BigDecimal.ZERO;
-		if(eorEmployeeId != null && eorEmployeeId > 0){
-			BigDecimal totGross = crewTimecardDao.getTotalGross(timecardHeaderId);
-			calcRate = crewTimecardDao.getCalcRate(eorEmployeeId, totGross, timecardHeaderId);
-			if(calcRate != null && calcRate.compareTo(BigDecimal.ZERO) > 0){
-				return calcRate;
-			}
-		}
-        return calcRate;
-    }
 }

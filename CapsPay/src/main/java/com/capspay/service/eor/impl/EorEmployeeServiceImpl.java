@@ -417,7 +417,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					List<ClientEmployee> clientEmployeeList = this.eorEmployeeDao.getEmployeeId(eorEmployeeDataDto.getEorEmployeeId() != null ? eorEmployeeDataDto.getEorEmployeeId().longValue() : 0);
 					if (clientEmployeeList != null && !clientEmployeeList.isEmpty()) {
 						for (ClientEmployee clientemployee : clientEmployeeList) {
-							clientEmployee.setSsn(eorEmployeeDataDto.getSsn());
+							clientEmployee.setSscn(eorEmployeeDataDto.getSsn());
 							clientEmployee.setLastName(eorEmployeeDataDto.getLastName());
 							clientEmployee.setFirstName(eorEmployeeDataDto.getFirstName());
 							clientEmployee.setAmEmployeeNumber(eorEmployeeDataDto.getSsn());

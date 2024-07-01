@@ -275,7 +275,7 @@
     <!-- Run the job Every Sunday 8 PM PST -->
     <bean id="cronTriggerGenerateExperianExportFiles"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
         <property name="jobDetail" ref="autoExportExperianGeneratedFiles" />
-        <property name="cronExpression" value="0 0 20 ? * MON-SUN *"  />
+        <property name="cronExpression" value="0 0 19 ? * MON-SUN *"  />
     </bean>
 
 

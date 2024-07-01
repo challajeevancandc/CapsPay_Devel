@@ -614,7 +614,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				newClientEmployee.setFirstName(newEorEmployeeDto.getFirstName());
 				newClientEmployee.setIsCorpInd(newEorEmployeeDto.getEorEmployeeCorporationId() != null ? 1 : 0);
 				newClientEmployee.setLastName(newEorEmployeeDto.getLastName());
-				newClientEmployee.setSsn(newEorEmployeeDto.getSsn());
+				newClientEmployee.setSscn(newEorEmployeeDto.getSsn());
 				newClientEmployee.setSutaState(newEorEmployeeDto.getW4FederalSuiState());
 				newClientEmployee.setUpdateCount(0);
 				newClientEmployee.setUpdateDatetime(new Date());
@@ -654,10 +654,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			// #18350 - TEAM:Recalculate fringes in Match functionality
 			Integer recalculateFringes = fringeDao.calculateFringesFor401k(newEorEmployeeId, timecardHeaderId);
 			if (CommonUtil.nullCheck(recalculateFringes)== 1) {
-				// Total 401K deduction amount
-				BigDecimal calcRate = BigDecimal.ZERO;
-				calcRate = crewTimecardService.getTotal401kDeductionAmount(timecardHeaderId, newEorEmployeeId);
-				fringeService.calculateTimeCardFringes(timecardHeaderId, updateUser, true, true,null, calcRate);
+				fringeService.calculateTimeCardFringes(timecardHeaderId, updateUser, true, true,null);
 				timecardIoService.updatePayCodes(timecardHeaderId, batchId);
 			}
 		} catch (Exception e) {

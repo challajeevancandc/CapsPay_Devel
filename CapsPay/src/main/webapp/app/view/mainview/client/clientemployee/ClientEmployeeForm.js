@@ -62,10 +62,8 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeForm', {
 			width : '35%',
 			labelWidth : 125,
 			// allowBlank : false,
-			name : 'ssn',
-			reference : 'txtSsn',
-			maskRe : /[+0-9]/,
-			maskType : 'ssn'
+			name : 'sscn',
+			reference : 'txtSsn'
 		}, {
 			xtype : 'textfield',
 			fieldLabel : 'Email',

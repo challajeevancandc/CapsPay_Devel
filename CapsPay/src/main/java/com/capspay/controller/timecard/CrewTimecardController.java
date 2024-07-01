@@ -178,15 +178,12 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			//Calculating Fringes
 			if (crewTimecardHeaderDto.getTimecardHeaderId() != null && crewTimecardHeaderDto.getIsSucces() == 1) {
 				if (crewTimecardHeaderDto.getBatchType().equals("ACCR-PAYOUT")) {
-					result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, false,htgLog, BigDecimal.ZERO);
+					result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, false,htgLog);
 					if (result < 0) {
 						isFringeError = true;
 					}
 				} else {
-					// Total 401K deduction amount
-					BigDecimal calcRate = BigDecimal.ZERO;
-					calcRate = crewTimecardService.getTotal401kDeductionAmount(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getEorEmployeeId());
-					result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, true,htgLog, calcRate);
+					result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, true,htgLog);
 					if (result < 0) {
 						isFringeError = true;
 					}
@@ -343,11 +340,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 				//recalcFringeDto.setFringeSuccess(false);
 				recalcFringeDto.setErrorMessage("Timecard has errored before. Please compute it again.");
 			} else {
-				// Total 401K deduction amount
-				BigDecimal calcRate = BigDecimal.ZERO;
-				calcRate = crewTimecardService.getTotal401kDeductionAmount(Long.valueOf(timecardHeaderId), eorEmployeeId);
-				recalcFringeDto.setFringeSuccess(fringeService.calculateTimeCardFringes(timecardHeaderId, userId, calculateAccruals, calculateAccruals,htgLog, calcRate) >= 0 ? true : false);
-				
+				recalcFringeDto.setFringeSuccess(fringeService.calculateTimeCardFringes(timecardHeaderId, userId, calculateAccruals, calculateAccruals,htgLog) >= 0 ? true : false);
 				timecardIoService.updatePayCodes(new Long(timecardHeaderId), new Long(batchId));
 				
 				if (recalcFringeDto.isFringeSuccess()) {

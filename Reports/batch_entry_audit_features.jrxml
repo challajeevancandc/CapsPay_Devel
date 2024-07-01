@@ -3,7 +3,7 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="3.6363636363636394"/>
-	<property name="ireport.x" value="659"/>
+	<property name="ireport.x" value="1081"/>
 	<property name="ireport.y" value="823"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
@@ -208,7 +208,6 @@ $P{pIsGTN},
 	<field name="Other_Income" class="java.math.BigDecimal"/>
 	<field name="Deductions" class="java.math.BigDecimal"/>
 	<field name="Is_Current_W4_Federal" class="java.lang.Boolean"/>
-	<field name="ER_amt" class="java.math.BigDecimal"/>
 	<field name="isinfoonly" class="java.lang.Integer"/>
 	<field name="paytypecode" class="java.lang.String"/>
 	<variable name="report_page_header1" class="java.lang.String" resetType="None">
@@ -1589,23 +1588,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textFieldExpression><![CDATA[$F{vac_hol_paid}.compareTo(new BigDecimal(0)) == 0? "None":"Paid"]]></textFieldExpression>
 				</textField>
 				<textField isStretchWithOverflow="true" pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement uuid="20277c32-ccf5-482c-b754-59d7dc15afc4" key="textField-9" x="332" y="0" width="62" height="9">
-						<printWhenExpression><![CDATA[$F{isinfoonly}.compareTo(0) != 0 ? new Boolean(true):new Boolean(false)]]></printWhenExpression>
-					</reportElement>
-					<box>
-						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
-						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
-						<bottomPen lineWidth="0.0" lineColor="#000000"/>
-						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
-					</box>
-					<textElement textAlignment="Right" verticalAlignment="Middle">
-						<font fontName="Arial" size="7" isBold="false" pdfFontName="Helvetica"/>
-						<paragraph leftIndent="2"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$F{paytypecode} ]]></textFieldExpression>
-				</textField>
-				<textField isStretchWithOverflow="true" pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement uuid="559f82a6-1ab3-4d7d-9f26-eedbe9cdeae8" key="textField-9" x="400" y="0" width="68" height="9">
+					<reportElement uuid="20277c32-ccf5-482c-b754-59d7dc15afc4" key="textField-9" x="332" y="0" width="201" height="9">
 						<printWhenExpression><![CDATA[$F{isinfoonly}.compareTo(0) != 0 ? new Boolean(true):new Boolean(false)]]></printWhenExpression>
 					</reportElement>
 					<box>
@@ -1615,21 +1598,11 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 					</box>
 					<textElement verticalAlignment="Middle">
-						<font fontName="Arial" size="7" isBold="true" pdfFontName="Helvetica"/>
+						<font fontName="Arial" size="7" isBold="false" pdfFontName="Helvetica"/>
 						<paragraph leftIndent="2"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$F{ER_amt}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[$F{paytypecode}]]></textFieldExpression>
 				</textField>
-				<staticText>
-					<reportElement uuid="3f336ac2-f288-438a-a5a3-6dbc60cf6ef2" x="394" y="0" width="6" height="9">
-						<printWhenExpression><![CDATA[$F{isinfoonly}.compareTo(0) != 0 ? new Boolean(true):new Boolean(false)]]></printWhenExpression>
-					</reportElement>
-					<textElement textAlignment="Right" verticalAlignment="Middle">
-						<font fontName="Arial" size="7" isBold="false"/>
-						<paragraph leftIndent="2"/>
-					</textElement>
-					<text><![CDATA[ : ]]></text>
-				</staticText>
 			</band>
 			<band height="15">
 				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">

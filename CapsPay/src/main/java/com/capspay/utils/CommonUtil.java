@@ -392,4 +392,22 @@ public class CommonUtil {
 			throw new Exception(ApplicationConstants.CONCURRENCY_ERROR);
 		}
 	}
+
+	public static String encryptData(String str) {
+		str = (str == null) ? "" : str;
+		try {
+			int key = 146;
+			int pos = 0;
+			String ostr = "";
+			while (pos < str.length()) {
+				ostr = ostr + fromCharCode(str.charAt(pos) ^ key);
+				pos += 1;
+			}
+
+			return ostr;
+		} catch (Exception ex) {
+			logger.error("Error in encryptData : " + ex.getMessage());
+			return "";
+		}
+	}
 }

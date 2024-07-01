@@ -518,11 +518,11 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				BigDecimal grossMultiplierScales = new BigDecimal(0);
 				for (int i = 0; i < hourTimecardDto.getHourTimecardGrossList().size(); i++) {
 					if (hourTimecardDto.getHourTimecardGrossList().get(i).getDeleted() != 1 && (hourTimecardDto.getHourTimecardGrossList().get(i).getIsExpenseIndicator() == 0))
-						grossMultiplierScales = grossMultiplierScales.add(hourTimecardDto.getHourTimecardGrossList().get(i).getScale()).setScale(4, RoundingMode.HALF_UP);
+						grossMultiplierScales = grossMultiplierScales.add(hourTimecardDto.getHourTimecardGrossList().get(i).getScale().multiply(hourTimecardDto.getHourTimecardGrossList().get(i).getPayUnits().setScale(2, RoundingMode.HALF_UP)));
 				}
 				if(hourTimecardDto.getIsPaidGrossFlow() == 1) {
 					if (timecardHeader.getPaidGross() != null && timecardHeader.getPaidGross().compareTo(BigDecimal.ZERO) > 0 && timecardHeader.getPaidGross().equals(timecardHeader.getTotalGross())) {
-						BigDecimal calcRate = timecardHeader.getPaidGross().divide(grossMultiplierScales.multiply(new BigDecimal(8)), 4, RoundingMode.HALF_UP);
+						BigDecimal calcRate = timecardHeader.getPaidGross().divide(grossMultiplierScales, 2, RoundingMode.HALF_UP);
 						timecardHeader.setHourlyPayRate(calcRate);
 						timecardHeader.setPayRate(calcRate);
 					}
@@ -924,11 +924,11 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							if(hourTimecardDto.getIsPaidGrossFlow() == 1) {
 								if (timecardHeader.getPaidGross() != null && timecardHeader.getPaidGross().compareTo(BigDecimal.ZERO) > 0 && timecardHeader.getPaidGross().equals(timecardHeader.getTotalGross())) {
 									if (timecardGross.getDeleted() != 1 && hourTimecardGross.getIsExpenseIndicator() == 0) {
-										BigDecimal calcRate = hourTimecardDto.getExcludedPaidGross().divide(grossMultiplierScales.multiply(hourTimecardGross.getPayUnits()), 4, RoundingMode.HALF_UP);
+										BigDecimal calcRate = hourTimecardDto.getExcludedPaidGross().divide(grossMultiplierScales, 2, RoundingMode.HALF_UP);
 										timecardGross.setHourlyPayRate(calcRate);
 										timecardGross.setPayRate(calcRate);
 										timecardGross.setCalcPayRate(calcRate);
-										BigDecimal payAmount =  calcRate.multiply(timecardGrossDto.getScale().multiply(hourTimecardGross.getPayUnits())).setScale(4, RoundingMode.HALF_UP);
+										BigDecimal payAmount =  calcRate.multiply(timecardGrossDto.getScale().multiply(hourTimecardGross.getPayUnits())).setScale(2, RoundingMode.HALF_UP);
 										totalGross = totalGross.add(payAmount);
 										timecardGross.setGross(payAmount);
 									}

@@ -53,6 +53,9 @@ GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Billing_Fee_Fee_Type_Id_Is_Deleted] ON [CapsPay].[Tc_Timecard_Billing_Fee] ([Fee_Type_Id], [Is_Deleted]) INCLUDE ([Timecard_Header_Id], [Amount]) ON [PRIMARY]
 GO
 
+ALTER TABLE [CapsPay].[Tc_Timecard_Billing_Fee] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Billing_Fee_Timecard_Header_Id_Tc_Timecard_Header] FOREIGN KEY ([Timecard_Header_Id]) REFERENCES [CapsPay].[Tc_Timecard_Header] ([Timecard_Header_Id])
+GO
+
 SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;

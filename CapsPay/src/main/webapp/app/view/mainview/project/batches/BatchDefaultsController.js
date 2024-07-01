@@ -148,8 +148,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
             var payUnits = 0;
             var modifiedRecords = me.lookupReference('batchDefualtsFGrid').getStore().getModifiedRecords();
             var batchId = Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].data.batchId;
-            Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].set('workStartDate', Ext.Date.format(new Date(me.lookupReference('endDate').getValue()), 'Y-m-d'));
-            Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].set('workEndDate', Ext.Date.format(new Date(me.lookupReference('startDate').getValue()), 'Y-m-d'));
+            Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].set('workStartDate', Ext.Date.format(new Date(me.lookupReference('startDate').getValue()), 'Y-m-d'));
+            Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].set('workEndDate', Ext.Date.format(new Date(me.lookupReference('endDate').getValue()), 'Y-m-d'));
             var batchWorkStartDate = Ext.Date.format(new Date(me.lookupReference('startDate').getValue()), 'Y-m-d');
             var batchWorkEndDate = Ext.Date.format(new Date(me.lookupReference('endDate').getValue()), 'Y-m-d');
             for(var i=1;i<11;i++){
@@ -256,6 +256,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                                     me.lookupReference('payTypeDescription'.concat(i)).setValue(null);
                                     me.lookupReference('payTypeIdTxtField'.concat(i)).setValue(null);
                                     me.lookupReference('amt'.concat(i)).setValue(false);
+                                    i > 5 ?me.lookupReference('payUnits'.concat(i)).hide():me.lookupReference('payUnits'.concat(i)).show();
                                 }
                                 Ext.MessageBox.hide()
                                 me.loadbatchdefaultsData(data);
@@ -292,6 +293,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                             me.lookupReference('payTypeDescription'.concat(i)).setValue(null);
                             me.lookupReference('payTypeIdTxtField'.concat(i)).setValue(null);
                             me.lookupReference('amt'.concat(i)).setValue(false);
+                            i > 5 ?me.lookupReference('payUnits'.concat(i)).hide():me.lookupReference('payUnits'.concat(i)).show();
                         }
                         Ext.MessageBox.hide();
                         me.loadbatchdefaultsData(data);

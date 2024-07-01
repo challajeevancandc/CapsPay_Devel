@@ -29,6 +29,10 @@ GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Tax_Override_Is_Deleted] ON [CapsPay].[Tc_Tax_Override] ([Is_Deleted]) INCLUDE ([Timecard_Header_Id], [Tax_Type_Id], [Tax_Override_Amount]) ON [PRIMARY]
 GO
 
+ALTER TABLE [CapsPay].[Tc_Tax_Override] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Tax_Override_Timecard_Header_Id_Tc_Timecard_Header] FOREIGN KEY ([Timecard_Header_Id]) REFERENCES [CapsPay].[Tc_Timecard_Header] ([Timecard_Header_Id])
+GO
+
+
 SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
