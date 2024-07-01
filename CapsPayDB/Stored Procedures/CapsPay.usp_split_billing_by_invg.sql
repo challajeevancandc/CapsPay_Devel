@@ -514,7 +514,9 @@ AS
                created_on             DATETIME DEFAULT NULL,
                updated_on             DATETIME DEFAULT NULL,
                updated_by             BIGINT DEFAULT NULL,
+			  eor_Id TINYINT
                PRIMARY KEY(timecard_billing_id)
+
             )
 
           CREATE INDEX Ix_#tmp_timecard_billing
@@ -645,7 +647,8 @@ AS
                              update_count,
                              created_on,
                              updated_on,
-                             updated_by)
+                             updated_by,
+							 eor_Id)
                 SELECT     tcb.eor_employee_id,
                            tcb.work_period_w,
                            rate.timecard_header_id,
@@ -689,7 +692,8 @@ AS
                            0 AS update_count,
                            tcb.create_datetime,
                            GETDATE() AS update_datetime,
-                           @P_User_Id AS update_user
+                           @P_User_Id AS update_user,
+						   tcb.eor_id
                 FROM       (SELECT          tax_type.overhead_type AS overhead_type,
                                             b1.eor_employee_id,
                                             b1.work_period_w,
@@ -726,7 +730,8 @@ AS
                                             iif((tax_type.overhead_type = 'SUI'
                                                   OR tax_type.tax_type LIKE '%FUTA-SUP'), b1.is_force_sui, 0) AS is_force_sui,
                                             iif((tax_type.overhead_type = 'SUI'
-                                                  OR tax_type.tax_type LIKE '%FUTA-SUP'), b1.sui_state, '') AS sui_state
+                                                  OR tax_type.tax_type LIKE '%FUTA-SUP'), b1.sui_state, '') AS sui_state,
+												  b1.Eor_Id
                             FROM            Capspay.Tc_Timecard_Billing_Tax tcb
                             INNER JOIN      #tmp_timecard_billing_tax_id zz3 ON tcb.timecard_billing_tax_id = zz3.timecard_billing_id
                             INNER JOIN      #tmp_work_billing1 b1 ON tcb.timecard_header_id = b1.timecard_header_id
@@ -768,11 +773,12 @@ AS
                              tk9_val,
                              tk10_val,
                              tcb.client_prod_job_num_id,
-                             tcb.tax_rate,
+                             tcb.tax_rate,							 
                              iif((tax_type.overhead_type = 'SUI'
                                    OR tax_type.tax_type LIKE '%FUTA-SUP'), b1.is_force_sui, 0),
                              iif((tax_type.overhead_type = 'SUI'
-                                   OR tax_type.tax_type LIKE '%FUTA-SUP'), b1.sui_state, '')) tcb
+                                   OR tax_type.tax_type LIKE '%FUTA-SUP'), b1.sui_state, ''),
+							  b1.Eor_Id	   ) tcb
                 INNER JOIN(SELECT     emp.eor_employee_id,
                                       tch.work_period_w,
                                       tch.timecard_header_id,
@@ -875,7 +881,8 @@ AS
                              update_count,
                              created_on,
                              updated_on,
-                             updated_by)
+                             updated_by,
+							 eor_Id)
                 SELECT     tcb.eor_employee_id,
                            tcb.work_period_w,
                            rate.timecard_header_id,
@@ -914,7 +921,8 @@ AS
                            0 AS update_count,
                            tcb.create_datetime,
                            GETDATE() AS update_datetime,
-                           @P_User_Id AS update_user
+                           @P_User_Id AS update_user,
+						   tcb.eor_id
                 FROM       (SELECT          tax_type.overhead_type AS overhead_type,
                                             b1.eor_employee_id,
                                             b1.work_period_w,
@@ -951,7 +959,8 @@ AS
                                             iif((tax_type.overhead_type = 'SUI'
                                                   OR tax_type.tax_type LIKE '%FUTA-SUP'), b1.is_force_sui, 0) AS is_force_sui,
                                             iif((tax_type.overhead_type = 'SUI'
-                                                  OR tax_type.tax_type LIKE '%FUTA-SUP'), b1.sui_state, '') AS sui_state
+                                                  OR tax_type.tax_type LIKE '%FUTA-SUP'), b1.sui_state, '') AS sui_state,
+												  b1.Eor_Id
                             FROM            Capspay.Pr_Invoice inv
                             INNER JOIN      Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
                                                                    AND pb.is_deleted = 0
@@ -1003,7 +1012,8 @@ AS
                              iif((tax_type.overhead_type = 'SUI'
                                    OR tax_type.tax_type LIKE '%FUTA-SUP'), b1.is_force_sui, 0),
                              iif((tax_type.overhead_type = 'SUI'
-                                   OR tax_type.tax_type LIKE '%FUTA-SUP'), b1.sui_state, '')) tcb
+                                   OR tax_type.tax_type LIKE '%FUTA-SUP'), b1.sui_state, ''),								
+							 b1.Eor_Id   ) tcb
                 INNER JOIN(SELECT     tcg.eor_employee_id,
                                       tch.work_period_w,
                                       tcg.timecard_header_id,--tcg.work_state,
@@ -1148,6 +1158,7 @@ AS
 				FROM #tmp_timecard_billing tcb
 				JOIN CapsPay.Pr_Tax_Non_Symmetry nonsymm
 				ON nonsymm.Tax_Type_Id = tcb.tax_type_id
+				AND tcb.eor_Id=nonsymm.Eor_Id
 				AND nonsymm.Is_Deleted=0 AND nonsymm.Is_Active=1
 				AND nonsymm.Calc_By='H' AND tcb.calc_by IS NULL
 				AND tcb.line_type='T'
@@ -1389,7 +1400,8 @@ AS
                           iif((tax_type.overhead_type = 'SUI'
                                 OR tax_type.tax_type LIKE '%FUTA-SUP'), b1.is_force_sui, 0) AS is_force_sui,
                           iif((tax_type.overhead_type = 'SUI'
-                                OR tax_type.tax_type LIKE '%FUTA-SUP'), b1.sui_state, '') AS sui_state
+                                OR tax_type.tax_type LIKE '%FUTA-SUP'), b1.sui_state, '') AS sui_state,
+                          b1.Eor_Id
           INTO            #tmp_billing_taxes
           FROM            Capspay.Vw_Timecard_Billing tcb
           INNER JOIN      #tmp_timecard_billing_tax_id_1 zz3 ON tcb.timecard_billing_id = zz3.timecard_billing_id
@@ -1424,7 +1436,8 @@ AS
             iif((tax_type.overhead_type = 'SUI'
                   OR tax_type.tax_type LIKE '%FUTA-SUP'), b1.is_force_sui, 0),
             iif((tax_type.overhead_type = 'SUI'
-                  OR tax_type.tax_type LIKE '%FUTA-SUP'), b1.sui_state, '')
+                  OR tax_type.tax_type LIKE '%FUTA-SUP'), b1.sui_state, ''),
+            b1.Eor_Id
 
           CREATE INDEX Ix_#tmp_billing_taxes
             ON #tmp_billing_taxes (timecard_header_id, tax_type_id)
@@ -1556,7 +1569,8 @@ AS
                        update_count,
                        created_on,
                        updated_on,
-                       updated_by)
+                       updated_by,
+					   eor_Id)
           SELECT     tcb.timecard_header_id,
                      tcb.fee_type_id,
                      tcb.tax_type_id,
@@ -1603,7 +1617,8 @@ AS
                      0 AS update_count,
                      tcb.create_datetime,
                      GETDATE() AS update_datetime,
-                     @P_User_Id AS update_user
+                     @P_User_Id AS update_user,
+					 tcb.Eor_Id
           FROM       #tmp_billing_taxes tcb
           INNER JOIN Capspay.Tc_Timecard_Header tch ON tcb.timecard_header_id = tch.timecard_header_id
                                                        AND tch.is_deleted = 0
@@ -1709,7 +1724,8 @@ AS
                        update_count,
                        created_on,
                        updated_on,
-                       updated_by)
+                       updated_by,
+					   eor_Id)
           SELECT          tcb.timecard_header_id,
                           tcb.fee_type_id,
                           tcb.tax_type_id,
@@ -1751,7 +1767,8 @@ AS
                           0 AS update_count,
                           tcb.create_datetime,
                           GETDATE() AS update_datetime,
-                          @P_User_Id AS update_user
+                          @P_User_Id AS update_user,
+						  tcb.Eor_Id
           FROM            #tmp_billing_taxes tcb
           INNER JOIN      (SELECT     tcg.batch_id,
                                       tcg.timecard_header_id,
@@ -1823,7 +1840,8 @@ AS
                        update_count,
                        created_on,
                        updated_on,
-                       updated_by)
+                       updated_by,
+					   eor_Id)
           SELECT     tcb.timecard_header_id,
                      tcb.fee_type_id,
                      tcb.tax_type_id,
@@ -1864,7 +1882,8 @@ AS
                      0 AS update_count,
                      tcb.create_datetime,
                      GETDATE() AS update_datetime,
-                     @P_User_Id AS update_user
+                     @P_User_Id AS update_user,
+					 rate.eor_Id
           FROM       (SELECT          tax_type.overhead_type AS overhead_type,
                                       tcb.timecard_header_id,
                                       tcb.fee_type_id,
@@ -1947,7 +1966,8 @@ AS
                                      ROUND(SUM(isnull(tcga.split_gross, tcg.pay_amount)), 2) AS pay_amount,
                                      MAX(tot.tot_taxable) AS tot_taxable,
                                      ROUND(SUM(isnull(tcga.split_gross, tcg.pay_amount)) / MAX(tot.tot_taxable), 8) AS [percent],
-                                     tcg.client_id AS idclient
+                                     tcg.client_id AS idclient,
+									 b1.Eor_Id
                      FROM            #tmp_work_billing1 b1
                      INNER JOIN      #tmp_gross_lines tcg ON tcg.timecard_header_id = b1.timecard_header_id
                                                              AND tcg.is_deleted = 0
@@ -1988,7 +2008,8 @@ AS
                       isnull(tcga.tk9_val, tcg.tk9_val),
                       isnull(tcga.tk10_val, tcg.tk10_val),
                       COALESCE(tcg.client_prod_job_num_id, pb.client_prod_job_num_id, proj.client_prod_job_num_id, 0),
-                      tcg.client_id) rate ON tch.timecard_header_id = rate.timecard_header_id
+                      tcg.client_id,
+					  b1.Eor_Id) rate ON tch.timecard_header_id = rate.timecard_header_id
                                              AND isnull(tcb.schedule_occupation_id, rate.schedule_occupation_id) = rate.schedule_occupation_id
                                              AND (isnull(tcb.work_state, '') = ''
                                                    OR tcb.work_state = tcb.[state]
@@ -2031,7 +2052,8 @@ AS
                        update_count,
                        created_on,
                        updated_on,
-                       updated_by)
+                       updated_by,
+					   eor_Id)
           SELECT     tcb.timecard_header_id,
                      tcb.fee_type_id,
                      tcb.tax_type_id,
@@ -2072,7 +2094,8 @@ AS
                      0 AS update_count,
                      tcb.created_on,
                      GETDATE() AS update_datetime,
-                     @P_User_Id AS update_user
+                     @P_User_Id AS update_user,
+					 rate.eor_Id
           FROM       (SELECT          tax_type.overhead_type AS overhead_type,
                                       tcb.timecard_header_id,
                                       tcb.fee_type_id,
@@ -2156,7 +2179,8 @@ AS
                                      ROUND(SUM(isnull(tcga.split_gross, tcg.pay_amount)), 2) AS pay_amount,
                                      MAX(tot.tot_taxable) AS tot_taxable,
                                      ROUND(SUM(isnull(tcga.split_gross, tcg.pay_amount)) / MAX(tot.tot_taxable), 8) AS [percent],
-                                     MAX(tcg.client_id) AS idclient
+                                     MAX(tcg.client_id) AS idclient,
+									 b1.Eor_Id
                      FROM            #tmp_gross_lines tcg
                      INNER JOIN      #tmp_work_billing1 b1 ON tcg.timecard_header_id = b1.timecard_header_id
                                                               AND tcg.is_deleted = 0
@@ -2195,7 +2219,8 @@ AS
                       isnull(tcga.tk7_val, tcg.tk7_val),
                       isnull(tcga.tk8_val, tcg.tk8_val),
                       isnull(tcga.tk9_val, tcg.tk9_val),
-                      isnull(tcga.tk10_val, tcg.tk10_val)) rate ON tch.timecard_header_id = rate.timecard_header_id
+                      isnull(tcga.tk10_val, tcg.tk10_val),
+					  b1.Eor_Id) rate ON tch.timecard_header_id = rate.timecard_header_id
                                                                    AND isnull(tcb.schedule_occupation_id, rate.schedule_occupation_id) = rate.schedule_occupation_id
                                                                    AND (isnull(tcb.work_state, '') = ''
                                                                          OR tcb.work_state = tcb.state
@@ -2238,7 +2263,8 @@ AS
                        update_count,
                        created_on,
                        updated_on,
-                       updated_by)
+                       updated_by,
+					   eor_Id)
           SELECT     tcb.timecard_header_id,
                      tcb.fee_type_id,
                      tcb.tax_type_id,
@@ -2279,7 +2305,8 @@ AS
                      0 AS update_count,
                      tcb.create_datetime,
                      GETDATE() AS update_datetime,
-                     @P_User_Id AS update_user
+                     @P_User_Id AS update_user,
+					 rate.eor_Id
           FROM       (SELECT          tax_type.overhead_type AS overhead_type,
                                       tcb.timecard_header_id,
                                       tcb.fee_type_id,
@@ -2364,7 +2391,8 @@ AS
                                      ROUND(SUM(isnull(tcga.split_gross, tcg.pay_amount)), 2) AS pay_amount,
                                      MAX(tot.tot_taxable) AS tot_taxable,
                                      ROUND(SUM(isnull(tcga.split_gross, tcg.pay_amount)) / MAX(tot.tot_taxable), 8) AS [percent],
-                                     MAX(tcg.client_id) AS idclient
+                                     MAX(tcg.client_id) AS idclient,
+									 b1.Eor_Id
                      FROM            #tmp_gross_lines tcg
                      INNER JOIN      #tmp_work_billing1 b1 ON tcg.timecard_header_id = b1.timecard_header_id
                                                               AND tcg.is_deleted = 0
@@ -2401,7 +2429,8 @@ AS
                       isnull(tcga.tk7_val, tcg.tk7_val),
                       isnull(tcga.tk8_val, tcg.tk8_val),
                       isnull(tcga.tk9_val, tcg.tk9_val),
-                      isnull(tcga.tk10_val, tcg.tk10_val)) rate ON tch.timecard_header_id = rate.timecard_header_id
+                      isnull(tcga.tk10_val, tcg.tk10_val),
+					  b1.Eor_Id) rate ON tch.timecard_header_id = rate.timecard_header_id
                                                                    AND isnull(tcb.schedule_occupation_id, rate.schedule_occupation_id) = rate.schedule_occupation_id
                                                                    AND (isnull(tcb.work_state, '') = ''
                                                                          OR tcb.work_state = tcb.state
@@ -2444,7 +2473,8 @@ AS
                        update_count,
                        created_on,
                        updated_on,
-                       updated_by)
+                       updated_by,
+					   eor_Id)
           SELECT     tcb.timecard_header_id,
                      tcb.fee_type_id,
                      tcb.tax_type_id,
@@ -2485,7 +2515,8 @@ AS
                      0 AS update_count,
                      tcb.create_datetime,
                      GETDATE() AS update_datetime,
-                     @P_User_Id AS update_user
+                     @P_User_Id AS update_user,
+					 rate.eor_Id
           FROM       (SELECT          tax_type.overhead_type AS overhead_type,
                                       tcb.timecard_header_id,
                                       tcb.fee_type_id,
@@ -2559,7 +2590,8 @@ AS
                                      isnull(tcga.tk9_val, tcg.tk9_val) AS tk9_val,
                                      isnull(tcga.tk10_val, tcg.tk10_val) AS tk10_val,
                                      isnull(tcg.client_prod_job_num_id, 0) AS client_prod_job_num_id,
-                                     tcg.schedule_occupation_id
+                                     tcg.schedule_occupation_id,
+									 b1.Eor_Id
                      FROM            #tmp_gross_lines tcg
                      INNER JOIN      #tmp_work_billing1 b1 ON tcg.timecard_header_id = b1.timecard_header_id
                                                               AND tcg.is_deleted = 0
@@ -2580,6 +2612,7 @@ AS
 				FROM #tmp_timecard_billing tcb
 				JOIN CapsPay.Pr_Tax_Non_Symmetry nonsymm
 				ON nonsymm.Tax_Type_Id = tcb.tax_type_id
+				AND nonsymm.Eor_Id = tcb.eor_Id
 				AND nonsymm.Is_Deleted=0 AND nonsymm.Is_Active=1
 				AND nonsymm.Calc_By='H' AND tcb.calc_by IS NULL
 				AND tcb.line_type = 'T'
