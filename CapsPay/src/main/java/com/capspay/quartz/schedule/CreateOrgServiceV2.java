@@ -290,8 +290,7 @@ public class CreateOrgServiceV2 {
 				if(isClient) {
 					commonDao.saveAPILog(jobType,paramId, "Updating Client Details in CapsPay for externalId"+externalId+" with orgid:"+vo.getId()+" and parent client orgid:"+clientDetails.get(0).getParentClientOrgId(),updatedBy);
 					clientDao.updateClientOrgDetails(Integer.parseInt(vo.getExternalId()), vo.getId(), clientDetails.get(0).getParentClientOrgId());
-
-					clientDao.updateParentClientOrgDetails(Integer.parseInt(vo.getExternalId()), clientDetails.get(0).getClientParentId(), vo.getId());
+					//clientDao.updateParentClientOrgDetails(Integer.parseInt(vo.getExternalId()), clientDetails.get(0).getClientParentId(), vo.getId());
 
 				} else {
 					commonDao.saveAPILog(jobType,paramId, "Updating Project Details in CapsPay for externalId"+externalId+" with orgid: "+vo.getId(),updatedBy);
