@@ -11,6 +11,7 @@ import com.capspay.dto.projects.BatchDto;
 import com.capspay.dto.projects.BatchLastUpdatedByDto;
 import com.capspay.dto.timecard.BatchFileUploadDto;
 import com.capspay.dto.timecard.FileInputDto;
+import com.capspay.model.batch.BatchFee;
 import com.capspay.model.batch.FileInput;
 import com.capspay.model.batch.FileReviewLog;
 import com.capspay.model.projects.Batch;
@@ -543,4 +544,23 @@ public class BatchDaoImpl implements BatchDao {
 		return sessionTemplate.selectList("batchSqlMap.getFileInputData", batchId);
 	}
 
+	@Override
+	public Map<String, Object> deleteBatchValidation(Long batchId) throws Exception {
+		return sessionTemplateExtRead.selectOne("batchSqlMap.deleteBatchValidation", batchId);
+	}
+
+	@Override
+	public void deleteBatchFee(Long batchId, Integer updatedBy){
+		List<Integer> batchFeeId= sessionTemplate.selectList("batchSqlMap.getBatchFeeDetails", batchId);
+		for(Integer feeId:batchFeeId)
+		{
+			BatchFee batchFee= entityManager.find(BatchFee.class, feeId);
+			if(batchFee!=null) {
+				batchFee.setDeleted(1);
+				batchFee.setUpdateUser(updatedBy);
+				batchFee.setUpdateDatetime(new Date());
+				entityManager.merge(batchFee);
+			}
+		}
+	}
 }

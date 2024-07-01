@@ -118,4 +118,7 @@ public interface BatchDao {
 
 	List<FileInput> getFileInputData(Long batchId);
 
+	Map<String, Object> deleteBatchValidation(Long batchId) throws Exception;
+
+	void deleteBatchFee(Long batchId,Integer updatedUser);
 }
