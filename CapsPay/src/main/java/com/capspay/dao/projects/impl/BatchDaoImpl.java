@@ -28,10 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 
 @Repository
@@ -542,11 +539,6 @@ public class BatchDaoImpl implements BatchDao {
 	@Override
 	public List<FileInput> getFileInputData(Long batchId) {
 		return sessionTemplate.selectList("batchSqlMap.getFileInputData", batchId);
-	}
-
-	@Override
-	public Map<String, Object> deleteBatchValidation(Long batchId) throws Exception {
-		return sessionTemplateExtRead.selectOne("batchSqlMap.deleteBatchValidation", batchId);
 	}
 
 	@Override
