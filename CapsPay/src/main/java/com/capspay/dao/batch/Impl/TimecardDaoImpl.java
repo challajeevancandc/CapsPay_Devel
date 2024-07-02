@@ -675,4 +675,10 @@ public class TimecardDaoImpl implements TimecardDao {
 		return sessionTemplate.selectOne("timecardSqlMap.isFileUploaded", batchId);
 
 	}
+
+	@Override
+	public Integer getFileInputIdByFileName(String fileName) throws Exception{
+		logger.info("TimecardDaoImpl -> getFileInputIdByFileName"+fileName);
+		return sessionTemplate.selectOne("timecardSqlMap.getFileInputIdByFileName", fileName);
+	}
 }

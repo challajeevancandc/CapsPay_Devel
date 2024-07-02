@@ -127,4 +127,6 @@ public interface TimecardDao {
 
 	Integer isFileUploaded(Long batchId);
 
+
+	Integer getFileInputIdByFileName(String fileName) throws  Exception;
 }

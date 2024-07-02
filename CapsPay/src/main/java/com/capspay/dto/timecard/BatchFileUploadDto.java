@@ -19,9 +19,37 @@ public class BatchFileUploadDto {
 	private List<String> fileList;
 	private Integer updateUser;
 	private Integer isEnabledForAutomation;
-	private String fileName;
-	private MultipartFile file;
-	private Integer createdBy;
+
+	private boolean isFMSUpload;
+
+   private MultipartFile file;
+   private Integer createdBy;
+   private String fileName;
+
+	public Integer getCreatedBy() {
+		return createdBy;
+	}
+
+	public void setCreatedBy(Integer createdBy) {
+		this.createdBy = createdBy;
+	}
+
+	public MultipartFile getFile() {
+		return file;
+	}
+
+	public void setFile(MultipartFile file) {
+		this.file = file;
+	}
+
+	public String getFileName() {
+		return fileName;
+	}
+
+	public void setFileName(String fileName) {
+		this.fileName = fileName;
+	}
+
 
 	
 	public BatchFileUploadDto() {}
@@ -120,27 +148,11 @@ public class BatchFileUploadDto {
 		this.isEnabledForAutomation = isEnabledForAutomation;
 	}
 
-	public String getFileName() {
-		return fileName;
+	public boolean isFMSUpload() {
+		return isFMSUpload;
 	}
 
-	public void setFileName(String fileName) {
-		this.fileName = fileName;
-	}
-
-	public MultipartFile getFile() {
-		return file;
-	}
-
-	public void setFile(MultipartFile file) {
-		this.file = file;
-	}
-
-	public Integer getCreatedBy() {
-		return createdBy;
-	}
-
-	public void setCreatedBy(Integer createdBy) {
-		this.createdBy = createdBy;
+	public void setFMSUpload(boolean FMSUpload) {
+		isFMSUpload = FMSUpload;
 	}
 }

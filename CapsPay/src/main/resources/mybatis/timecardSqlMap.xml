@@ -989,4 +989,9 @@
 		AND File_Type='TIMECARD_REVIEW')
 	</select>
 
+	<select id="getFileInputIdByFileName" parameterType = "java.lang.String" resultType="java.lang.Integer">
+			Select File_Input_Id
+			From CapsPay.File_Input WITH (NOLOCK)
+			Where Upload_File_Name = #{fileName}
+	</select>
 </mapper>
