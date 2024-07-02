@@ -20,8 +20,10 @@ BEGIN
                    AND b.Is_Deleted = 0
             INNER JOIN CapsPay.File_Input fi WITH (NOLOCK)
                 ON fi.Batch_Id = b.Batch_Id
+				AND fi.Is_Deleted=0
         WHERE cl.Is_Deleted = 0
               AND b.Batch_Status = 'Submitted'
+			  AND fi.File_Type='TIMECARD_REVIEW'
               AND fi.File_Reference_Id IS NULL
               AND ISNULL(fi.Is_Reviewed, 0) = 0
               AND ISNULL(cl.Is_Enabled_For_Automation, 0) = 1
@@ -36,8 +38,10 @@ SELECT tp.Batch_Id,
 FROM #tmpbatches tp
     JOIN CapsPay.File_Input fi
         ON fi.Batch_Id = tp.Batch_Id
-		WHERE fi.Is_Reviewed=0
+		WHERE ISNULL(fi.Is_Reviewed,0)=0
 		AND fi.Is_Deleted=0
+		AND fi.File_Type='TIMECARD_REVIEW'
+		AND ISNULL(fi.Is_File_Upload_In_Progress,0)=0
 		GROUP BY tp.Batch_Id
 
 
@@ -66,8 +70,10 @@ FROM #tmpbatches tp
                 ON pb.Batch_Id = b.Batch_Id
             INNER JOIN CapsPay.File_Input fi WITH (NOLOCK)
                 ON fi.Batch_Id = b.Batch_Id
+				AND fi.Is_Deleted=0
         WHERE cl.Is_Deleted = 0
               AND b.Batch_Status = 'Submitted'
+			  AND fi.File_Type='TIMECARD_REVIEW'
               AND fi.File_Reference_Id IS NULL
               AND ISNULL(fi.Is_Reviewed, 0) = 0
               AND ISNULL(cl.Is_Enabled_For_Automation, 0) = 1
@@ -85,7 +91,9 @@ FROM #tmpbatches tp
 		fi.Updated_By=37600
         FROM CapsPay.File_Input fi
             JOIN #tmpfilerecords tfi
-                ON fi.File_Input_Id = tfi.fileInputId;
+                ON fi.File_Input_Id = tfi.fileInputId
+				AND fi.Is_Deleted=0
+			  AND fi.File_Type='TIMECARD_REVIEW'				;
 
 		UPDATE tch
 		SET tch.Is_Rework_Required=2
