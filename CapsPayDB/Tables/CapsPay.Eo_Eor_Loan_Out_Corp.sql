@@ -34,13 +34,13 @@ SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Eo_Eor_Loan_Out_Corp])
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Loan_Out_Corp_Corp_Name] ON [CapsPay].[Eo_Eor_Loan_Out_Corp] ([Corp_Name]) INCLUDE ([Addr_Line_1], [Addr_Line_2], [City], [Country], [Eor_Id], [Eor_Loan_Out_Corp_Id], [Fed_Id], [Is_Active], [Is_Deleted], [State], [Update_Count], [Updated_By], [Updated_On], [Zip]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Loan_Out_Corp_Eor_Id_Is_Deleted] ON [CapsPay].[Eo_Eor_Loan_Out_Corp] ([Eor_Id], [Is_Deleted]) INCLUDE ([Eor_Loan_Out_Corp_Id], [Fed_Id]) ON [PRIMARY]
-GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Loan_Out_Corp_Fed_Id_Is_Deleted] ON [CapsPay].[Eo_Eor_Loan_Out_Corp] ([Fed_Id], [Is_Deleted]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Loan_Out_Corp_Is_Deleted] ON [CapsPay].[Eo_Eor_Loan_Out_Corp] ([Is_Deleted]) INCLUDE ([Corp_Name], [Fed_Id], [Addr_Line_1], [Addr_Line_2], [City], [State], [Zip], [Country], [Is_Active]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Loan_Out_Corp_State] ON [CapsPay].[Eo_Eor_Loan_Out_Corp] ([State]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Loan_Out_Corp_Eor_Id_Is_Deleted] ON [CapsPay].[Eo_Eor_Loan_Out_Corp] ([Is_Deleted], [Eor_Id]) INCLUDE ([Corp_Name], [Fed_Id], [Eor_Loan_Out_Corp_Id]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Loan_Out_Corp] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Loan_Out_Corp_Eor_Id_Aa_Eor] FOREIGN KEY ([Eor_Id]) REFERENCES [CapsPay].[Aa_Eor] ([Eor_Id])
 GO

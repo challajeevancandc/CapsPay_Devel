@@ -36,19 +36,17 @@ CREATE TABLE [CapsPay].[Tc_Fringe]
 GO
 CREATE UNIQUE CLUSTERED INDEX [ClusteredIndex_on_Partition_By_Year_PS_Tc_Fringe_Updated_On] ON [CapsPay].[Tc_Fringe] ([Updated_On] ASC, [Tc_Fringe_Id] ASC) WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [Partition_By_Year_PS]([Updated_On])
 GO
-CREATE NONCLUSTERED INDEX [IX_Fr_Fringe_Line_Id_Timecard_Header_Id_Is_Deleted] ON [CapsPay].[Tc_Fringe] ([Fr_Fringe_Line_Id], [Timecard_Header_Id], [Is_Deleted]) INCLUDE ([Fringe_Amount]) ON [PRIMARY]
-GO
-CREATE NONCLUSTERED INDEX [IX_Tc_Fringe_Is_Deleted_Fringe_Amount] ON [CapsPay].[Tc_Fringe] ([Is_Deleted], [Fringe_Amount]) INCLUDE ([Fr_Fringe_Line_Id], [Tc_Fringe_Id], [Timecard_Day_Id]) ON [PRIMARY]
-GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Fringe_Timecard_Day_Id_Is_Deleted_Fringe_Amount] ON [CapsPay].[Tc_Fringe] ([Timecard_Day_Id], [Is_Deleted], [Fringe_Amount]) INCLUDE ([Fr_Fringe_Line_Id], [Tc_Fringe_Id]) ON [PRIMARY]
-GO
-CREATE NONCLUSTERED INDEX [IX_Tc_Fringe_Timecard_Header_Id_Is_Deleted_Fringe_Amount] ON [CapsPay].[Tc_Fringe] ([Timecard_Header_Id], [Is_Deleted], [Fringe_Amount]) INCLUDE ([Calc_By], [Fr_Fringe_Line_Id], [Fringe_Effective_Date], [Fringe_Quantity], [Fringe_Rate], [Multiplier_Code], [Schedule_Occupation_Id], [Tc_Fringe_Id], [Timecard_Day_Id], [Tk1_Val], [Tk10_Val], [Tk2_Val], [Tk3_Val], [Tk4_Val], [Tk5_Val], [Tk6_Val], [Tk7_Val], [Tk8_Val], [Tk9_Val], [Update_Count], [Updated_By], [Updated_On]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Fringe_Fr_Fringe_Line_Id_Is_Deleted] ON [CapsPay].[Tc_Fringe] ([Fr_Fringe_Line_Id], [Is_Deleted]) INCLUDE ([Timecard_Header_Id], [Timecard_Day_Id], [Schedule_Occupation_Id], [Multiplier_Code], [Fringe_Rate], [Fringe_Quantity], [Fringe_Amount], [Client_Prod_Job_Num_Id], [Tk1_Val_Fringe], [Tk1_Val], [Tk2_Val], [Tk3_Val], [Tk4_Val], [Tk5_Val], [Tk6_Val], [Tk7_Val], [Tk8_Val], [Tk9_Val], [Tk10_Val], [Fringe_Effective_Date]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Tc_Fringe_Timecard_Header_Id_Is_Deleted] ON [CapsPay].[Tc_Fringe] ([Timecard_Header_Id], [Is_Deleted]) INCLUDE ([Fr_Fringe_Line_Id], [Timecard_Day_Id], [Schedule_Occupation_Id], [Multiplier_Code], [Fringe_Rate], [Calc_By], [Fringe_Quantity], [Fringe_Amount], [Client_Prod_Job_Num_Id], [Tk1_Val_Fringe], [Tk1_Val], [Tk2_Val], [Tk3_Val], [Tk4_Val], [Tk5_Val], [Tk6_Val], [Tk7_Val], [Tk8_Val], [Tk9_Val], [Tk10_Val], [Is_Payout_Pending], [Fringe_Effective_Date], [Update_Count], [Temp_Id]) ON [PRIMARY]
-GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Fringe_Is_Deleted] ON [CapsPay].[Tc_Fringe] ([Is_Deleted]) INCLUDE ([Fr_Fringe_Line_Id], [Timecard_Header_Id], [Timecard_Day_Id], [Schedule_Occupation_Id], [Multiplier_Code], [Fringe_Rate], [Calc_By], [Fringe_Quantity], [Fringe_Amount], [Client_Prod_Job_Num_Id], [Tk1_Val_Fringe], [Tk1_Val], [Tk2_Val], [Tk3_Val], [Tk4_Val], [Tk5_Val], [Tk6_Val], [Tk7_Val], [Tk8_Val], [Tk9_Val], [Tk10_Val], [Is_Payout_Pending], [Fringe_Effective_Date], [Update_Count], [Temp_Id]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Tc_Fringe_Timecard_Header_Id_Is_Deleted_Fringe_Amount] ON [CapsPay].[Tc_Fringe] ([Timecard_Header_Id], [Is_Deleted], [Fringe_Amount]) INCLUDE ([Multiplier_Code], [Calc_By], [Er_Match_Max_Percent], [Fr_Fringe_Line_Id], [Fringe_Rate], [Fringe_Effective_Date], [Fringe_Quantity], [Tk8_Val], [Tk7_Val], [Tk9_Val], [Update_Count], [Updated_By], [Schedule_Occupation_Id], [Tk6_Val], [Tk5_Val], [Tk4_Val], [Tk3_Val], [Tk2_Val], [Tk10_Val], [Tk1_Val], [Timecard_Day_Id], [Tc_Fringe_Id], [Updated_On]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Tc_Fringe_Timecard_Header_Id_Is_Deleted] ON [CapsPay].[Tc_Fringe] ([Is_Deleted], [Timecard_Header_Id]) INCLUDE ([Timecard_Day_Id], [Temp_Id], [Tk1_Val], [Tk1_Val_Fringe], [Tk10_Val], [Tk2_Val], [Tk3_Val], [Tk4_Val], [Tk5_Val], [Tk6_Val], [Schedule_Occupation_Id], [Updated_By], [Update_Count], [Tk9_Val], [Tk7_Val], [Tk8_Val], [Fringe_Quantity], [Fringe_Amount], [Fringe_Effective_Date], [Fringe_Rate], [Fr_Fringe_Line_Id], [Er_Match_Max_Percent], [Client_Prod_Job_Num_Id], [Calc_By], [Multiplier_Code], [Is_Payout_Pending]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Tc_Fringe_Is_Deleted_Fringe_Amount] ON [CapsPay].[Tc_Fringe] ([Is_Deleted], [Fringe_Amount]) INCLUDE ([Fr_Fringe_Line_Id], [Fringe_Quantity], [Timecard_Header_Id], [Timecard_Day_Id], [Tc_Fringe_Id]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Tc_Fringe] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Fringe_Client_Prod_Job_Num_Id_Cl_Client_Prod_Job_Num] FOREIGN KEY ([Client_Prod_Job_Num_Id]) REFERENCES [CapsPay].[Cl_Client_Prod_Job_Num] ([Client_Prod_Job_Num_Id])
 GO

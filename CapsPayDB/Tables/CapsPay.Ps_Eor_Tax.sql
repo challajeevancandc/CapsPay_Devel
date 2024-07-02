@@ -57,7 +57,14 @@ CREATE NONCLUSTERED INDEX IX_Ps_Eor_Tax_Timecard_Header_Void_Id ON [CapsPay].[Ps
 GO
 CREATE NONCLUSTERED INDEX [IX_Ps_Eor_Tax_Tax_Type_Id_Is_Deleted_Pay_Year_Month] ON [CapsPay].[Ps_Eor_Tax] ([Tax_Type_Id], [Is_Deleted],[Pay_Year_Month]) INCLUDE ([Timecard_Header_Id], [State], [Amount], [Amount_Calculated_On]) ON [PRIMARY]
 GO
-
+CREATE NONCLUSTERED INDEX [IX_Ps_Eor_Tax_Country_Is_Deleted] ON [CapsPay].[Ps_Eor_Tax] ([Is_Deleted], [Country]) INCLUDE ([Tax_Type_Id], [Timecard_Header_Id], [Pay_Year_Month]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Ps_Eor_Tax_Tax_Type_Is_Deleted_Amount] ON [CapsPay].[Ps_Eor_Tax] ([Is_Deleted], [Amount], [Tax_Type]) INCLUDE ([Amount_Calculated_On], [Timecard_Header_Id], [Tax_Type_Id]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Ps_Eor_Tax_Tax_Type_Id_Is_Deleted] ON [CapsPay].[Ps_Eor_Tax] ([Tax_Type_Id], [Is_Deleted]) INCLUDE ([Taxable_Amount], [Timecard_Header_Id], [Amount_Calculated_On]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Ps_Eor_Tax_Is_Deleted_Tax_Type_Id] ON [CapsPay].[Ps_Eor_Tax] ([Is_Deleted], [Tax_Type_Id]) INCLUDE ([Amount_Calculated_On], [Timecard_Header_Id], [Taxable_Amount]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+GO
 ALTER TABLE [CapsPay].[Ps_Eor_Tax] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Eor_Tax_Tax_Type_Id_Pr_Tax_Type] FOREIGN KEY ([Tax_Type_Id]) REFERENCES [CapsPay].[Pr_Tax_Type] ([Tax_Type_Id])
 GO
 ALTER TABLE [CapsPay].[Ps_Eor_Tax] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Eor_Tax_Timecard_Header_Id_Tc_Timecard_Header] FOREIGN KEY ([Timecard_Header_Id]) REFERENCES [CapsPay].[Tc_Timecard_Header] ([Timecard_Header_Id])

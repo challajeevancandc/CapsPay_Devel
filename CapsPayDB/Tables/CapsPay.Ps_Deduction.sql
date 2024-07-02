@@ -26,8 +26,6 @@ CREATE NONCLUSTERED INDEX [IX_Ps_Deduction_Eor_Employee_Minor_Trust_Fund_Id] ON 
 GO
 CREATE NONCLUSTERED INDEX [IX_Ps_Deduction_Eor_Employee_Minor_Trust_Fund_Id_Is_Deleted] ON [CapsPay].[Ps_Deduction] ([Eor_Employee_Minor_Trust_Fund_Id], [Is_Deleted]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Ps_Deduction_Is_Deleted] ON [CapsPay].[Ps_Deduction] ([Is_Deleted]) INCLUDE ([Pay_Sheet_Id], [Eor_Employee_Minor_Trust_Fund_Id], [Amount], [Amount_Calculated_On]) ON [PRIMARY]
-GO
 CREATE NONCLUSTERED INDEX [IX_Ps_Deduction_Is_Deleted_Amount] ON [CapsPay].[Ps_Deduction] ([Is_Deleted], [Amount]) INCLUDE ([Eor_Employee_Minor_Trust_Fund_Id], [Pay_Sheet_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Ps_Deduction_Is_Deleted_Eor_Employee_Minor_Trust_Fund_Id_Amount] ON [CapsPay].[Ps_Deduction] ([Is_Deleted], [Eor_Employee_Minor_Trust_Fund_Id], [Amount]) INCLUDE ([Pay_Sheet_Id], [Ps_Deduction_Id]) ON [PRIMARY]
@@ -37,6 +35,8 @@ GO
 CREATE NONCLUSTERED INDEX [IX_Ps_Deduction_Pay_Sheet_Id_Is_Deleted_Amount] ON [CapsPay].[Ps_Deduction] ([Pay_Sheet_Id], [Is_Deleted], [Amount]) INCLUDE ([Eor_Employee_Minor_Trust_Fund_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Ps_Deduction_Pay_Sheet_Id_Is_Deleted_Eor_Employee_Minor_Trust_Fund_Id_Amount] ON [CapsPay].[Ps_Deduction] ([Pay_Sheet_Id], [Is_Deleted], [Eor_Employee_Minor_Trust_Fund_Id], [Amount]) INCLUDE ([Ps_Deduction_Id]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Ps_Deduction_Is_Deleted] ON [CapsPay].[Ps_Deduction] ([Is_Deleted]) INCLUDE ([Pay_Sheet_Id], [Eor_Employee_Garnishment_Id], [Amount_Calculated_On], [Amount], [Eor_Employee_Minor_Trust_Fund_Id], [Ps_Deduction_Adjustment_From_Id]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Ps_Deduction] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Deduction_Eor_Employee_Garnishment_Id_Eo_Eor_Employee_Garnishment] FOREIGN KEY ([Eor_Employee_Garnishment_Id]) REFERENCES [CapsPay].[Eo_Eor_Employee_Garnishment] ([Eor_Employee_Garnishment_Id])
 GO

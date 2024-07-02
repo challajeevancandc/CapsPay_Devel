@@ -47,9 +47,9 @@ CREATE NONCLUSTERED INDEX [ix_fr_fringe_line_is_bill_to_client] ON [CapsPay].[Fr
 GO
 CREATE NONCLUSTERED INDEX [IX_Fr_Fringe_Line_Is_Deleted] ON [CapsPay].[Fr_Fringe_Line] ([Is_Deleted]) INCLUDE ([Fr_Fringe_Rule_Id], [Fr_Fringe_Type_Id], [Is_Bill_To_Client], [Is_Incl_Gross], [Is_Incl_Holiday], [Is_Incl_Vacation], [Is_Include_Np], [Is_Pay_To_Employee], [Is_Training_Trust], [Pay_Type_Code]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Fr_Fringe_Line_Is_Pay_To_Employee] ON [CapsPay].[Fr_Fringe_Line] ([Is_Pay_To_Employee]) INCLUDE ([Fr_Fringe_Type_Id]) ON [PRIMARY]
-GO
 CREATE NONCLUSTERED INDEX [ix_fr_fringe_line_pay_type_code_is_deleted] ON [CapsPay].[Fr_Fringe_Line] ([Pay_Type_Code], [Is_Deleted]) INCLUDE ([Fr_Fringe_Rule_Id]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Fr_Fringe_Line_Is_Pay_To_Employee] ON [CapsPay].[Fr_Fringe_Line] ([Is_Pay_To_Employee]) INCLUDE ([Is_Incl_Gross], [Is_Incl_Holiday], [Is_Incl_Vacation], [Fr_Fringe_Type_Id]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Fr_Fringe_Line] WITH NOCHECK ADD CONSTRAINT [FK_Fr_Fringe_Line_Fr_Fringe_Rule_Id_Fr_Fringe_Rule] FOREIGN KEY ([Fr_Fringe_Rule_Id]) REFERENCES [CapsPay].[Fr_Fringe_Rule] ([Fr_Fringe_Rule_Id])
 GO
