@@ -102,8 +102,4 @@ public interface HtgCalculationDao {
 	BigDecimal getStateminCallhours(Integer unionLocalId, Integer locationId, String workState, String workDate);
 
 	Integer getWeeklyMpsforTC(Long timecardHeaderId, Integer projectEmpId);
-
-	String getHourlyPayRate(Long contractId,Long otRuleId);
-
-
 }
