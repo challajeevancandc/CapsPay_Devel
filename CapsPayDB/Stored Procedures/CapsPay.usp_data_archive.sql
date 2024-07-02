@@ -789,11 +789,11 @@ AS
                     #TcTimecardHeaderAdjustment
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Tc_Timecard_Header_Adjustment;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     tcha
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header_Adjustment tcha
@@ -801,7 +801,7 @@ AS
                             #TcTimecardHeaderAdjustment                                         tch
                                 ON tch.Timecard_Header_Adjustment_Id = tcha.Timecard_Header_Adjustment_Id;
                     COMMIT TRAN Tc_Timecard_Header_Adjustment;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
 
                 END TRY
                 BEGIN CATCH
@@ -819,11 +819,11 @@ AS
                     #TcTimecardHeaderTk
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Tc_Timecard_Header_Tk;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     tk
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header_Tk tk
@@ -831,7 +831,7 @@ AS
                             #TcTimecardHeaderTk                                         tch
                                 ON tch.Timecard_Header_Tk_Id = tk.Timecard_Header_Tk_Id;
                     COMMIT TRAN Tc_Timecard_Header_Tk;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Tc_Timecard_Header_Tk;
@@ -847,11 +847,11 @@ AS
                     #TcTaxOverride
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Tc_Tax_Override;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     tax_override
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Tax_Override tax_override
@@ -859,7 +859,7 @@ AS
                             #TcTaxOverride                                        tch
                                 ON tch.Tc_Tax_Override_Id = tax_override.Tc_Tax_Override_Id;
                     COMMIT TRAN Tc_Tax_Override;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                 END TRY
                 BEGIN CATCH
                     ROLLBACK TRAN Tc_Tax_Override;
@@ -876,11 +876,11 @@ AS
                     #TimecardOtherPay
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Tc_Other_Pay;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     tco
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Other_Pay tco
@@ -888,7 +888,7 @@ AS
                             #TimecardOtherPay                                  tch
                                 ON tch.Timecard_Other_Pay_Id = tco.Timecard_Other_Pay_Id;
                     COMMIT TRAN Tc_Other_Pay;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Tc_Other_Pay completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -904,12 +904,12 @@ AS
                     #TcTimecardMsgs
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
 
                 BEGIN TRY
                     BEGIN TRAN Tc_Timecard_Msgs;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     msgs
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Msgs msgs
@@ -917,7 +917,7 @@ AS
                             #TcTimecardMsgs                                        msg
                                 ON msgs.Message_Id = msg.Message_Id;
                     COMMIT TRAN Tc_Timecard_Msgs;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Tc_Timecard_Msgs completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -933,11 +933,11 @@ AS
                     #Tc_Timecard_Gross
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Tc_Timecard_Gross_Alloc;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     tcg
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Gross_Alloc tcg
@@ -945,7 +945,7 @@ AS
                             #Tc_Timecard_Gross                                            g
                                 ON g.Timecard_Gross_Id = tcg.Timecard_Gross_Id;
                     COMMIT TRAN Tc_Timecard_Gross_Alloc;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Tc_Timecard_Gross completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -961,11 +961,11 @@ AS
                     #Tc_Timecard_Gross
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Tc_Timecard_Gross;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     tcg
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Gross tcg
@@ -973,7 +973,7 @@ AS
                             #Tc_Timecard_Gross                                      g
                                 ON g.Timecard_Gross_Id = tcg.Timecard_Gross_Id;
                     COMMIT TRAN Tc_Timecard_Gross;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Tc_Timecard_Gross completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -989,11 +989,11 @@ AS
                     #TcExpenseAlloc
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Tc_Timecard_Expense_Alloc;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Expense_Alloc maintable
@@ -1001,7 +1001,7 @@ AS
                             #TcExpenseAlloc                                                 tce
                                 ON maintable.Timecard_Expense_Alloc_Id = tce.Timecard_Expense_Alloc_Id;
                     COMMIT TRAN Tc_Timecard_Expense_Alloc;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Tc_Timecard_Expense_Alloc completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -1017,11 +1017,11 @@ AS
                     #TcExpense
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Tc_Expense;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Expense maintable
@@ -1029,7 +1029,7 @@ AS
                             #TcExpense                                       tce
                                 ON maintable.Timecard_Expense_Id = tce.Timecard_Expense_Id;
                     COMMIT TRAN Tc_Expense;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Tc_Expense completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -1045,11 +1045,11 @@ AS
                     #Tc_Fringe
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Tc_Fringe;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Fringe maintable
@@ -1057,7 +1057,7 @@ AS
                             #Tc_Fringe                                      fring
                                 ON fring.Tc_Fringe_Id = maintable.Tc_Fringe_Id;
                     COMMIT TRAN Tc_Fringe;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Tc_Fringe completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -1073,11 +1073,11 @@ AS
                     #Ps_Eor_Tax
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Ps_Eor_Tax;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Eor_Tax maintable
@@ -1085,7 +1085,7 @@ AS
                             #Ps_Eor_Tax                                      #Ps_Eor_Tax
                                 ON #Ps_Eor_Tax.Ps_Eor_Tax_Id = maintable.Ps_Eor_Tax_Id;
                     COMMIT TRAN Ps_Eor_Tax;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Ps_Eor_Tax completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -1117,11 +1117,11 @@ AS
                     #TimecardOtherPay
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Timecard_Day_1;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Day maintable
@@ -1129,7 +1129,7 @@ AS
                             #TimecardOtherPay                                     op
                                 ON op.Timecard_Day_Id = maintable.Timecard_Day_Id;
                     COMMIT TRAN Timecard_Day_1;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Tc_Timecard_Day_1 completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -1160,11 +1160,11 @@ AS
                     #Tc_Timecard_Gross
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Timecard_Day_2;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Day maintable
@@ -1172,7 +1172,7 @@ AS
                             #Tc_Timecard_Gross                                    tcg
                                 ON tcg.Timecard_Day_Id = maintable.Timecard_Day_Id;
                     COMMIT TRAN Timecard_Day_2;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Tc_Timecard_Day 2 completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -1204,11 +1204,11 @@ AS
             );
 
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Timecard_Day_3;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Day maintable
@@ -1217,7 +1217,7 @@ AS
                                 ON tcd.Timecard_Day_Id = maintable.Timecard_Day_Id;
 
                     COMMIT TRAN Timecard_Day_3;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Tc_Timecard_Day 3 completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -1241,11 +1241,11 @@ AS
                     #Tc_Timecard_day
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Timecard_Day_4;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Day maintable
@@ -1262,7 +1262,7 @@ AS
                                 );
 
                     COMMIT TRAN Timecard_Day_4;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Tc_Timecard_Day 4 completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -1282,11 +1282,11 @@ AS
                     #TcTimecard_BillingWorkers_Comp
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Tc_Timecard_Billing_Workers_Comp;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Billing_Workers_Comp maintable
@@ -1295,7 +1295,7 @@ AS
                                 ON maintable.Timecard_Billing_Workers_Comp_Id = comp.Timecard_Billing_Workers_Comp_Id;
 
                     COMMIT TRAN Tc_Timecard_Billing_Workers_Comp;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Tc_Timecard_Billing_Workers_Comp completed '+CONVERT(VARCHAR,@rowcount);
 
                 END TRY
@@ -1312,13 +1312,13 @@ AS
                     #TcTimecardBillingDeduction
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
 
                 BEGIN TRY
 
                     BEGIN TRAN Tc_Timecard_Billing_Deduction;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Billing_Deduction maintable
@@ -1327,7 +1327,7 @@ AS
                                 ON maintable.Timecard_Billing_Deduction_Id = bd.Timecard_Billing_Deduction_Id;
 
                     COMMIT TRAN Tc_Timecard_Billing_Deduction;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Tc_Timecard_Billing_Deduction completed '+CONVERT(VARCHAR,@rowcount);
 
                 END TRY
@@ -1344,12 +1344,12 @@ AS
                     #EoEorEmployeeMinorTrustFundCredit
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
 
                     BEGIN TRAN Minot_Trust_Fund_Credit;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Eo_Eor_Employee_Minor_Trust_Fund_Credit maintable
@@ -1358,7 +1358,7 @@ AS
                                 ON tfc.Eor_Employee_Minor_Trust_Fund_Credit_Id = maintable.Eor_Employee_Minor_Trust_Fund_Credit_Id;
 
                     COMMIT TRAN Minot_Trust_Fund_Credit;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Eo_Eor_Employee_Minor_Trust_Fund_Credit completed '+CONVERT(VARCHAR,@rowcount);
 
                 END TRY
@@ -1375,12 +1375,12 @@ AS
                     #TcTimecardDeductionAlloc
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
 
                     BEGIN TRAN Tc_Timecard_Deduction_Alloc;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Deduction_Alloc maintable
@@ -1389,7 +1389,7 @@ AS
                                 ON alloc.Timecard_Deduction_Alloc_Id = maintable.Timecard_Deduction_Alloc_Id;
 
                     COMMIT TRAN Tc_Timecard_Deduction_Alloc;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Tc_Timecard_Deduction_Alloc completed '+CONVERT(VARCHAR,@rowcount);
 
                 END TRY
@@ -1406,11 +1406,11 @@ AS
                     #EoEorEmployeeMinorTrustFundCredit
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Tc_Timecard_Deduction;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Deduction maintable
@@ -1419,7 +1419,7 @@ AS
                                 ON t.Timecard_Deduction_Id = maintable.Timecard_Deduction_Id;
 
                     COMMIT TRAN Tc_Timecard_Deduction;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Tc_Timecard_Deduction completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -1435,11 +1435,11 @@ AS
                     #TcTimecardDeductionAlloc
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Tc_Timecard_Deduction1;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Deduction maintable
@@ -1448,7 +1448,7 @@ AS
                                 ON alloc.Timecard_Deduction_Id = maintable.Timecard_Deduction_Id;
 
                     COMMIT TRAN Tc_Timecard_Deduction1;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Tc_Timecard_Deduction completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -1464,11 +1464,11 @@ AS
                     #TcTimecardDeduction
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Tc_Timecard_Deduction2;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Deduction maintable
@@ -1477,7 +1477,7 @@ AS
                                 ON maintable.Timecard_Deduction_Id = tcd.Timecard_Deduction_Id;
 
                     COMMIT TRAN Tc_Timecard_Deduction2;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Tc_Timecard_Deduction completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -1495,11 +1495,11 @@ AS
                     #Tc_Timecard_Header
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Tc_Timecard_Billing_Fee;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Billing_Fee maintable
@@ -1507,7 +1507,7 @@ AS
                             #Tc_Timecard_Header                                           tch
                                 ON tch.Timecard_Header_Id = maintable.Timecard_Header_Id;
                     COMMIT TRAN Tc_Timecard_Billing_Fee;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Tc_Timecard_Billing_Fee completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -1523,11 +1523,11 @@ AS
                     #Tc_Timecard_Header
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Tc_Timecard_Billing_Tax;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Billing_Tax maintable
@@ -1535,7 +1535,7 @@ AS
                             #Tc_Timecard_Header                                           tch
                                 ON tch.Timecard_Header_Id = maintable.Timecard_Header_Id;
                     COMMIT TRAN Tc_Timecard_Billing_Tax;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Tc_Timecard_Billing_Tax completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -1551,11 +1551,11 @@ AS
                     #ViInterfaceTimecardDeduction
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Vi_Interface_Timecard_Deduction;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Vi_Interface_Timecard_Deduction maintable
@@ -1563,7 +1563,7 @@ AS
                             #ViInterfaceTimecardDeduction                                         ded
                                 ON maintable.Interface_Timecard_Id = ded.Interface_Timecard_Id;
                     COMMIT TRAN Vi_Interface_Timecard_Deduction;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Vi_Interface_Timecard_Deduction completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -1579,11 +1579,11 @@ AS
                     #psstoppaymentdetails
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Ps_Stop_Payment_Detail;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Stop_Payment_Detail maintable
@@ -1591,7 +1591,7 @@ AS
                             #psstoppaymentdetails                                        pss
                                 ON pss.Stop_Payment_Detail_Id = maintable.Stop_Payment_Detail_Id;
                     COMMIT TRAN Ps_Stop_Payment_Detail;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Ps_Stop_Payment_Detail completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -1607,11 +1607,11 @@ AS
                     #pspayment
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Ps_Stop_Payment_Detail1;
-                    DELETE
+                    DELETE TOP (1000) FROM
                             pay
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Stop_Payment_Detail pay
@@ -1619,7 +1619,7 @@ AS
                             #pspayment                                                   ps
                                 ON ps.Ps_Payment_Id = pay.Ps_Payment_Id;
                     COMMIT TRAN Ps_Stop_Payment_Detail1;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Ps_Stop_Payment_Detail completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -1667,11 +1667,11 @@ AS
                     #pspayment
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Ps_Payment;
-                    DELETE
+                    DELETE TOP (1000) FROM
                             pay
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment pay
@@ -1679,7 +1679,7 @@ AS
                             #pspayment                                       ps
                                 ON ps.Ps_Payment_Id = pay.Ps_Payment_Id;
                     COMMIT TRAN Ps_Payment;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Ps_Payment completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -1731,11 +1731,11 @@ AS
                     #paysheet
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Ps_Payment1;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment maintable
@@ -1743,7 +1743,7 @@ AS
                             #paysheet                                        ps
                                 ON ps.Pay_Sheet_Id = maintable.Pay_Sheet_Id;
                     COMMIT TRAN Ps_Payment1;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Ps_Payment completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -1787,11 +1787,11 @@ AS
                     #invoicegroups
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Ps_Payment2;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment   maintable
@@ -1803,7 +1803,7 @@ AS
                                 ON ig.Invoice_Group_Id = ps.Invoice_Group_Id;
 
                     COMMIT TRAN Ps_Payment2;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Ps_Payment completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -1849,11 +1849,11 @@ AS
                     #pspayment
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRANSACTION Ps_Payment3;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Payment maintable
@@ -1862,7 +1862,7 @@ AS
                                 ON ps.Ps_Payment_Id = maintable.Ps_Payment_Id;
 
                     COMMIT TRAN Ps_Payment3;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Ps_Payment completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -1878,11 +1878,11 @@ AS
                     #ViInterfaceTimecard
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Vi_Interface_Timecard;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Vi_Interface_Timecard maintable
@@ -1890,7 +1890,7 @@ AS
                             #ViInterfaceTimecard                                        ift
                                 ON maintable.Interface_Timecard_Id = ift.Interface_Timecard_Id;
                     COMMIT TRAN Vi_Interface_Timecard;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Vi_Interface_Timecard completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -1906,11 +1906,11 @@ AS
                     #ViInterfaceBatch
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Vi_Interface_Timecard1;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     s
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Vi_Interface_Timecard s
@@ -1919,7 +1919,7 @@ AS
                                 ON vb.Interface_Batch_Id = s.Interface_Batch_Id;
 
                     COMMIT TRAN Vi_Interface_Timecard1;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Vi_Interface_Timecard completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -1935,11 +1935,11 @@ AS
                     #Tc_Timecard_Header
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Vi_Interface_Timecard2;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     s
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Vi_Interface_Timecard s
@@ -1948,7 +1948,7 @@ AS
                                 ON tch.Timecard_Header_Id = s.Timecard_Header_Id;
 
                     COMMIT TRAN Vi_Interface_Timecard2;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Vi_Interface_Timecard completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -1981,12 +1981,12 @@ AS
                     #TimecardOtherPay
             );
 			
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
 			PRINT @rowcount;
                 BEGIN TRY
                     BEGIN TRAN Tc_Timecard_Header;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
@@ -1995,7 +1995,7 @@ AS
                                 ON op.Timecard_Header_Id = maintable.Timecard_Header_Id;
 
                     COMMIT TRAN Tc_Timecard_Header;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Tc_Timecard_Header completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -2026,11 +2026,11 @@ AS
                     #TcTimecardMsgs
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Tc_Timecard_Header1;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
@@ -2039,7 +2039,7 @@ AS
                                 ON msg.Timecard_Header_Id = maintable.Timecard_Header_Id;
 
                     COMMIT TRAN Tc_Timecard_Header1;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Tc_Timecard_Header completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -2070,11 +2070,11 @@ AS
                     #Tc_Timecard_Gross
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Tc_Timecard_Header_2;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
@@ -2083,7 +2083,7 @@ AS
                                 ON tcg.Timecard_Header_Id = maintable.Timecard_Header_Id;
 
                     COMMIT TRAN Tc_Timecard_Header_2;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Tc_Timecard_Header completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -2115,11 +2115,11 @@ AS
             );
 
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Tc_Timecard_Header_3;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
@@ -2128,7 +2128,7 @@ AS
                                 ON t.Timecard_Header_Id = maintable.Timecard_Header_Id;
 
                     COMMIT TRAN Tc_Timecard_Header_3;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Tc_Timecard_Header completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -2160,11 +2160,11 @@ AS
                     #TcTimecardHeaderTk
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Tc_Timecard_Header_4;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
@@ -2173,7 +2173,7 @@ AS
                                 ON maintable.Timecard_Header_Id = adj.Timecard_Header_Id;
 
                     COMMIT TRAN Tc_Timecard_Header_4;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Tc_Timecard_Header completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -2204,11 +2204,11 @@ AS
                     #TcTaxOverride
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Tc_Timecard_Header_5;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
@@ -2217,7 +2217,7 @@ AS
                                 ON maintable.Timecard_Header_Id = tch.Timecard_Header_Id;
 
                     COMMIT TRAN Tc_Timecard_Header_5;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Tc_Timecard_Header completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -2251,11 +2251,11 @@ AS
                     #TcTimecardHeaderAdjustment
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Tc_Timecard_Header_6;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
@@ -2264,7 +2264,7 @@ AS
                                 ON maintable.Timecard_Header_Id = adj.Timecard_Header_Id;
 
                     COMMIT TRAN Tc_Timecard_Header_6;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Tc_Timecard_Header completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -2282,11 +2282,11 @@ AS
                     #Ps_Eor_Tax
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Tc_Timecard_Header_7;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
@@ -2295,7 +2295,7 @@ AS
                                 ON maintable.Timecard_Header_Id = s.Timecard_Header_Id;
 
                     COMMIT TRAN Tc_Timecard_Header_7;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Tc_Timecard_Header completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -2326,11 +2326,11 @@ AS
                     #TcTimecard_BillingWorkers_Comp
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Tc_Timecard_Header_8;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
@@ -2339,7 +2339,7 @@ AS
                                 ON maintable.Timecard_Header_Id = s.Timecard_Header_Id;
 
                     COMMIT TRAN Tc_Timecard_Header_8;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Tc_Timecard_Header completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -2370,11 +2370,11 @@ AS
                     #TcTimecardBillingDeduction
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Tc_Timecard_Header_9;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
@@ -2383,7 +2383,7 @@ AS
                                 ON maintable.Timecard_Header_Id = s.Timecard_Header_Id;
 
                     COMMIT TRAN Tc_Timecard_Header_9;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Tc_Timecard_Header completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -2420,11 +2420,11 @@ AS
                     #paysheet
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Tc_Timecard_Header_10;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
@@ -2433,7 +2433,7 @@ AS
                                 ON ps.Pay_Sheet_Id = maintable.Pay_Sheet_Id;
 
                     COMMIT TRAN Tc_Timecard_Header_10;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Tc_Timecard_Header completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -2469,11 +2469,11 @@ AS
                     #batch
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Tc_Timecard_Header_11;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
@@ -2482,7 +2482,7 @@ AS
                                 ON pb.Batch_Id = maintable.Batch_Id;
 
                     COMMIT TRAN Tc_Timecard_Header_11;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Tc_Timecard_Header completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -2498,11 +2498,11 @@ AS
                     #ViInterfaceAudit
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Vi_Interface_Audit;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Vi_Interface_Audit maintable
@@ -2511,7 +2511,7 @@ AS
                                 ON maintable.Interface_Audit_Id = aud.Interface_Audit_Id;
 
                     COMMIT TRAN Vi_Interface_Audit;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Vi_Interface_Audit completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -2542,11 +2542,11 @@ AS
                     #Tc_Timecard_Header
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Tc_Timecard_Header_13;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
@@ -2555,7 +2555,7 @@ AS
                                 ON maintable.Timecard_Header_Id = tch.Timecard_Header_Id;
 
                     COMMIT TRAN Tc_Timecard_Header_13;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Tc_Timecard_Header completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -2573,11 +2573,11 @@ AS
                     #ViInterfaceEmployee
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Vi_Interface_Employee_1;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Vi_Interface_Employee maintable
@@ -2586,7 +2586,7 @@ AS
                                 ON maintable.Interface_Employee_Id = fe.Interface_Employee_Id;
 
                     COMMIT TRAN Vi_Interface_Employee_1;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Vi_Interface_Employee completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -2603,11 +2603,11 @@ AS
                     #ViInterfaceTimecardDeduction
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Vi_Interface_Timecard_Deduction;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Vi_Interface_Timecard_Deduction maintable
@@ -2616,7 +2616,7 @@ AS
                                 ON maintable.Interface_Timecard_Id = iftd.Interface_Timecard_Id;
 
                     COMMIT TRAN Vi_Interface_Timecard_Deduction;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Vi_Interface_Timecard_Deduction completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -2632,11 +2632,11 @@ AS
                     #ViInterfaceBatch
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Vi_Interface_Batch;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Vi_Interface_Batch maintable
@@ -2645,7 +2645,7 @@ AS
                                 ON tmp_vba.Interface_Batch_Id = maintable.Interface_Batch_Id;
 
                     COMMIT TRAN Vi_Interface_Batch;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Vi_Interface_Batch completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -2661,11 +2661,11 @@ AS
                     #invoicegroups
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Aa_Bank_Check_Num_Audit;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Aa_Bank_Check_Num_Audit maintable
@@ -2674,7 +2674,7 @@ AS
                                 ON inv.Invoice_Group_Id = maintable.Invoice_Group_Id;
 
                     COMMIT TRAN Aa_Bank_Check_Num_Audit;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Aa_Bank_Check_Num_Audit completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -2690,11 +2690,11 @@ AS
                     #batchbilling
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Pa_Batch_Billing;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Billing maintable
@@ -2703,7 +2703,7 @@ AS
                                 ON b.Batch_Billing_Id = maintable.Batch_Billing_Id;
 
                     COMMIT TRAN Pa_Batch_Billing;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Pa_Batch_Billing completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -2719,11 +2719,11 @@ AS
                     #batchamtran
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Pa_Batch_Am_Tran;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Am_Tran maintable
@@ -2732,7 +2732,7 @@ AS
                                 ON trann.Batch_Am_Tran_Id = maintable.Batch_Am_Tran_Id;
 
                     COMMIT TRAN Pa_Batch_Am_Tran;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Pa_Batch_Am_Tran completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -2748,11 +2748,11 @@ AS
                     #batchfee
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Pa_Batch_Fee;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Fee maintable
@@ -2761,7 +2761,7 @@ AS
                                 ON fee.Batch_Fee_Id = maintable.Batch_Fee_Id;
 
                     COMMIT TRAN Pa_Batch_Fee;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Pa_Batch_Fee completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -2777,11 +2777,11 @@ AS
                     #batchdefaults
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Pa_Batch_Defaults;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Defaults maintable
@@ -2790,7 +2790,7 @@ AS
                                 ON defaults.Batch_Defaults_Id = maintable.Batch_Defaults_Id;
 
                     COMMIT TRAN Pa_Batch_Defaults;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Pa_Batch_Defaults completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -2806,11 +2806,11 @@ AS
                     #batchexpensecostcodemapping
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Pa_Batch_Expense_Mapping;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Expense_Costcode_Mapping maintable
@@ -2819,7 +2819,7 @@ AS
                                 ON cm.Batch_Expense_Costcode_Mapping_Id = maintable.Batch_Expense_Costcode_Mapping_Id;
 
                     COMMIT TRAN Pa_Batch_Expense_Mapping;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Pa_Batch_Expense_Costcode_Mapping completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -2835,11 +2835,11 @@ AS
                     #batchgrosscostcodemapping
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Pa_Batch_Gross_Costcode_Mapping;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Gross_Costcode_Mapping maintable
@@ -2848,7 +2848,7 @@ AS
                                 ON gcm.Batch_Gross_Costcode_Mapping_Id = maintable.Batch_Gross_Costcode_Mapping_Id;
 
                     COMMIT TRAN Pa_Batch_Gross_Costcode_Mapping;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Pa_Batch_Gross_Costcode_Mapping completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -2866,11 +2866,11 @@ AS
                     #batchothercostcodemapping
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Pa_Batch_Other_Pay_Mapping;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Other_Pay_Costcode_Mapping maintable
@@ -2879,7 +2879,7 @@ AS
                                 ON boccm.Batch_Other_Pay_Costcode_Mapping_Id = maintable.Batch_Other_Pay_Costcode_Mapping_Id;
 
                     COMMIT TRAN Pa_Batch_Other_Pay_Mapping;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Pa_Batch_Other_Pay_Costcode_Mapping completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -2911,11 +2911,11 @@ AS
                     #batchdeductions
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Pa_Batch_Deduction;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     ded
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch_Deduction ded
@@ -2924,7 +2924,7 @@ AS
                                 ON #batchdeductions.Batch_Deduction_Id = ded.Batch_Deduction_Id;
 
                     COMMIT TRAN Pa_Batch_Deduction;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Pa_Batch_Deduction completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -2940,11 +2940,11 @@ AS
                     #TcTimecardMsgs
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Pa_Batch_1;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch maintable
@@ -2952,7 +2952,7 @@ AS
                             #TcTimecardMsgs                                msg
                                 ON maintable.Batch_Id = msg.Batch_Id;
                     COMMIT TRAN Pa_Batch_1;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Pa_Batch completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -2998,11 +2998,11 @@ AS
                     #batch
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Pa_Batch;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pa_Batch maintable
@@ -3011,7 +3011,7 @@ AS
                                 ON #batch.Batch_Id = maintable.Batch_Id;
 
                     COMMIT TRAN Pa_Batch;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Pa_Batch completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -3027,11 +3027,11 @@ AS
                     #psdeduction
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Ps_Deduction;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Deduction maintable
@@ -3040,7 +3040,7 @@ AS
                                 ON #psdeduction.Ps_Deduction_Id = maintable.Ps_Deduction_Id;
 
                     COMMIT TRAN Ps_Deduction;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Pa_Batch completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -3071,11 +3071,11 @@ AS
                     #paysheet
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Ps_Pay_Sheet_1;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Pay_Sheet maintable
@@ -3084,7 +3084,7 @@ AS
                                 ON ps.Pay_Sheet_Id = maintable.Pay_Sheet_Id;
 
                     COMMIT TRAN Ps_Pay_Sheet_1;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Ps_Pay_Sheet completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -3116,11 +3116,11 @@ AS
                     #invoicegroups
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Ps_Pay_Sheet;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Pay_Sheet maintable
@@ -3129,7 +3129,7 @@ AS
                                 ON ig.Invoice_Group_Id = maintable.Invoice_Group_Id;
 
                     COMMIT TRAN Ps_Pay_Sheet;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Ps_Pay_Sheet completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -3145,11 +3145,11 @@ AS
                     #PrInvoiceMessages
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Pr_Invoice_Messages_3;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice_Messages maintable
@@ -3158,7 +3158,7 @@ AS
                                 ON msg.Invoice_Messages_Id = maintable.Invoice_Messages_Id;
 
                     COMMIT TRAN Pr_Invoice_Messages_3;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Pr_Invoice_Messages completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -3174,11 +3174,11 @@ AS
                     #invoicegroups
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Pr_Invoice_Messages_2;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice_Messages maintable
@@ -3187,7 +3187,7 @@ AS
                                 ON ing.Invoice_Group_Id = maintable.Invoice_Group_Id;
 
                     COMMIT TRAN Pr_Invoice_Messages_2;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Pr_Invoice_Messages completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -3203,11 +3203,11 @@ AS
                     #invoice
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Pr_Invoice_Messages_1;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice_Messages maintable
@@ -3216,7 +3216,7 @@ AS
                                 ON inv.Invoice_Id = maintable.Invoice_Id;
 
                     COMMIT TRAN Pr_Invoice_Messages_1;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Pr_Invoice_Messages completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -3232,11 +3232,11 @@ AS
                     #invoicesheet
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Pr_Invoice_Messages;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice_Messages maintable
@@ -3244,7 +3244,7 @@ AS
                             #invoicesheet                                             s
                                 ON s.Invoice_Sheet_Id = maintable.Invoice_Sheet_Id;
                     COMMIT TRAN Pr_Invoice_Messages;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Pr_Invoice_Messages completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -3262,11 +3262,11 @@ AS
                     #invoicesheet
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Pr_Invoice_Sheet;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice_Sheet maintable
@@ -3274,7 +3274,7 @@ AS
                             #invoicesheet                                          #invoicesheet
                                 ON #invoicesheet.Invoice_Sheet_Id = maintable.Invoice_Sheet_Id;
                     COMMIT TRAN Pr_Invoice_Sheet;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Pr_Invoice_Sheet completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -3306,11 +3306,11 @@ AS
                     #invoice
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Pr_Invoice;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice maintable
@@ -3318,7 +3318,7 @@ AS
                             #invoice                                         #invoice
                                 ON #invoice.Invoice_Id = maintable.Invoice_Id;
                     COMMIT TRAN Pr_Invoice;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Pr_Invoice completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -3352,11 +3352,11 @@ AS
                     #EoEorEmployeeDeduction
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Eo_Eor_Employee_Deduction;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Eo_Eor_Employee_Deduction maintable
@@ -3365,7 +3365,7 @@ AS
                                 ON ded.Eor_Employee_Deduction_Id = maintable.Eor_Employee_Deduction_Id;
 
                     COMMIT TRAN Eo_Eor_Employee_Deduction;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Eo_Eor_Employee_Deduction completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -3382,11 +3382,11 @@ AS
                     #PsGtnMessages
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Ps_Gtn_Messages_2;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Gtn_Messages maintable
@@ -3395,7 +3395,7 @@ AS
                                 ON msg.Gtn_Messages_Id = maintable.Gtn_Messages_Id;
 
                     COMMIT TRAN Ps_Gtn_Messages_2;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Ps_Gtn_Messages completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -3411,11 +3411,11 @@ AS
                     #paysheet
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Ps_Gtn_Messages_1;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Gtn_Messages maintable
@@ -3424,7 +3424,7 @@ AS
                                 ON #paysheet.Pay_Sheet_Id = maintable.Pay_Sheet_Id;
 
                     COMMIT TRAN Ps_Gtn_Messages_1;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Ps_Gtn_Messages completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -3441,11 +3441,11 @@ AS
                     #invoicegroups
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Ps_Gtn_Messages;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Ps_Gtn_Messages maintable
@@ -3454,7 +3454,7 @@ AS
                                 ON ig.Invoice_Group_Id = maintable.Invoice_Group_Id;
 
                     COMMIT TRAN Ps_Gtn_Messages;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Ps_Gtn_Messages completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -3472,11 +3472,11 @@ AS
                     #invoicegroups
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Rp_Print_Audit;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     rpa
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Rp_Print_Audit rpa
@@ -3485,7 +3485,7 @@ AS
                                 ON ig.Invoice_Group_Id = rpa.Invoice_Group_Id;
 
                     COMMIT TRAN Rp_Print_Audit;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Rp_Print_Audit completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -3502,11 +3502,11 @@ AS
                     #invoicegroups
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Rp_Submit_Report_Audit;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     rpa
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Rp_Submit_Report_Audit rpa
@@ -3514,7 +3514,7 @@ AS
                             #invoicegroups                                               ig
                                 ON ig.Invoice_Group_Id = rpa.Invoice_Group_Id;
                     COMMIT TRAN Rp_Submit_Report_Audit;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Rp_Submit_Report_Audit completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -3530,11 +3530,11 @@ AS
                     #EoEorEmployeeMinorTrustFundCredit
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Pr_Invoice_Group_1;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice_Group maintable
@@ -3542,7 +3542,7 @@ AS
                             #EoEorEmployeeMinorTrustFundCredit                     t
                                 ON maintable.Invoice_Group_Id = t.Invoice_Group_Id;
                     COMMIT TRAN Pr_Invoice_Group_1;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Pr_Invoice_Group completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
@@ -3589,11 +3589,11 @@ AS
                     #invoicegroups
             );
 
-        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 10000.00) > 0)
+        WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
                     BEGIN TRAN Pr_Invoice_Group;
-                    DELETE FROM
+                    DELETE TOP (1000) FROM
                     maintable
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Pr_Invoice_Group maintable
@@ -3602,7 +3602,7 @@ AS
                                 ON #invoicegroups.Invoice_Group_Id = maintable.Invoice_Group_Id;
 
                     COMMIT TRAN Pr_Invoice_Group;
-                    SET @rowcount = @rowcount - 10000;
+                    SET @rowcount = @rowcount - 1000;
                     PRINT 'Delete records in Pr_Invoice_Group completed '+CONVERT(VARCHAR,@rowcount);
                 END TRY
                 BEGIN CATCH
