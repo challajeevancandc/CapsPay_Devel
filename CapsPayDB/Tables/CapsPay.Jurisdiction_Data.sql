@@ -19,7 +19,9 @@ CREATE TABLE CapsPay.Jurisdiction_Data
     Province_Code VARCHAR(255),
     Unique_Tax_Id VARCHAR(255),
     Province_Abbreviation VARCHAR(255),
-    Canada_Tax_Item_Id INT
+    Canada_Tax_Item_Id INT,
+    Updated_BY INT,
+	Updated_On DATETIME 
 );
 
 ALTER TABLE [CapsPay].[Jurisdiction_Data] WITH NOCHECK
