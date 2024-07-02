@@ -18,6 +18,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.common.CommonDao;
@@ -348,11 +349,14 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	}
 
 	@Override
+	@Transactional(propagation = Propagation.REQUIRED)
 	public void deleteExistingGrosses(Long timecardHeaderId) {
 		try {
-			int updatedCount = entityManager.createNamedQuery(TimecardGross.UPDATE_TIMECARD_GROSS_USING_HEADERID)
-					.setParameter("timecardHeaderId", timecardHeaderId)
-					.executeUpdate();
+			getHourTimecardHeaderDetail(timecardHeaderId).forEach(gross -> {
+				TimecardGross timecardGross = entityManager.find(TimecardGross.class, gross.getTimecardGrossId());
+				timecardGross.setDeleted(1);
+				entityManager.merge(timecardGross);
+			});
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
