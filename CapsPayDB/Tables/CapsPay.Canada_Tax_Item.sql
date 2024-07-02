@@ -1,3 +1,4 @@
+
 SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
@@ -24,6 +25,8 @@ CREATE TABLE CapsPay.Canada_Tax_Item
     Unique_Tax_Id VARCHAR(255),
     Province_Code VARCHAR(255),
     Province_Abbreviation VARCHAR(255),
-    [Version] INT
+    [Version] INT,
+	Updated_BY INT,
+	Updated_On DATETIME 
 );
 

@@ -268,7 +268,7 @@ public class ReviewFilesUploadService {
 					fileInput.setFileInputReceived(null);
 					fileInput.setIsFileUploadInProgress(1);
 					fileInput.setIsReceivedEmptyInput(0);
-					fileInput.setUploadFileName(URLEncoder.encode(batchFileUploadDto.getFileName().substring(0,batchFileUploadDto.getFileName().length()-17)));
+					fileInput.setUploadFileName(batchFileUploadDto.getFileName());
 					fileInput.setFileReferenceId(null);
 					fileInput.setFileInputReceived("0");
 					//save File Input Data
@@ -289,9 +289,10 @@ public class ReviewFilesUploadService {
 							fileItem.write(resultFile);
 							BatchFileUploadDto batchFileUploadDto1 = new BatchFileUploadDto();
 							batchFileUploadDto1.setFile(MultipartFile.class.cast(new CommonsMultipartFile(fileItem)));
-							batchFileUploadDto1.setFileName(fileName);
+							batchFileUploadDto1.setFileName(file.substring(0,batchFileUploadDto.getFileName().length()-17)+".pdf");
 							batchFileUploadDto1.setCreatedBy(updateUser);
 							batchFileUploadDto1.setBatchId(data.getBatchId());
+							batchFileUploadDto1.setFMSUpload(true);
 							commonDao.saveAPILog(methodName, step, "Entered into uploadFilesToFMSTemplate" + batchFileUploadDto1.getBatchId() + "|" + batchFileUploadDto1.getFile() + " | " + batchFileUploadDto1.getFileName() + " | " + batchFileUploadDto1.getCreatedBy(), updateUser + "");
 							//upload to FMS
 							batchService.uploadToFMSPayrollBackupTemplate(batchFileUploadDto1);

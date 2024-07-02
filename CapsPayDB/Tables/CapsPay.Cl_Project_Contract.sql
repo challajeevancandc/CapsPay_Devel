@@ -24,6 +24,8 @@ WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW
 --GO
 CREATE NONCLUSTERED INDEX [ix_cl_project_contract_project_id_is_deleted] ON [CapsPay].[Cl_Project_Contract] ([Project_Id], [Is_Deleted]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [IX_Cl_Project_Contract_Contract_Id] ON [CapsPay].[Cl_Project_Contract] ([Contract_Id]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+GO
 ALTER TABLE [CapsPay].[Cl_Project_Contract] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Project_Contract_Contract_Id_Hg_Contract] FOREIGN KEY ([Contract_Id]) REFERENCES [CapsPay].[Hg_Contract] ([Contract_Id])
 GO
 ALTER TABLE [CapsPay].[Cl_Project_Contract] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Project_Contract_Project_Id_Cl_Project] FOREIGN KEY ([Project_Id]) REFERENCES [CapsPay].[Cl_Project] ([Project_Id])

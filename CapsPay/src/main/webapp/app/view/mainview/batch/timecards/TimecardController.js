@@ -4375,7 +4375,7 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 			var data = Helper.getTimeCardHeaderStatus(timecardHeaderList);
 			var store = me.getStore('timecardList');
 			for(var j=0; j < data.length; j++) {
-				if (data[j].timecardStatus != null || data[j].timecardStatus == "QUEUE" || data[j].timecardStatus == "RUNNING")
+				if (data[j].timecardStatus == "QUEUE" || data[j].timecardStatus == "RUNNING")
 					isAllProcessed = 1;
 
 				var timecardStatus = data[j].timecardStatus;
@@ -4392,8 +4392,7 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 			}
 		}
 		setTimeout(function() {
-			if (isAllProcessed == 1)
-				me.checkTimecardsProcessed(timecardListStore);
-		}, 20000);
+			me.checkTimecardsProcessed(timecardListStore);
+		}, 10000);
 	}
 });

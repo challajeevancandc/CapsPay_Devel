@@ -24,7 +24,9 @@ CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Invoice_Id_Is_Deleted] ON [CapsPay].[Pr
 GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Invoice_Num] ON [CapsPay].[Pr_Invoice] ([Invoice_Num]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Is_Deleted ON CapsPay.Pr_Invoice (Is_Deleted) INCLUDE ( Credit_Terms, Invoice_Group_Id, Invoice_Id, Invoice_Num, Updated_On) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Is_Deleted] ON [CapsPay].[Pr_Invoice] ([Is_Deleted]) INCLUDE ([Updated_On], [Invoice_Id], [Credit_Terms], [Invoice_Balance], [Invoice_Group_Id], [Invoice_Num], [Is_Payment_On_Hold], [Payment_Due_On]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Is_Deleted_Credit_Terms] ON [CapsPay].[Pr_Invoice] ([Is_Deleted], [Credit_Terms]) INCLUDE ([Invoice_Num], [Invoice_Group_Id]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pr_Invoice] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Invoice_Invoice_Group_Id_Pr_Invoice_Group] FOREIGN KEY ([Invoice_Group_Id]) REFERENCES [CapsPay].[Pr_Invoice_Group] ([Invoice_Group_Id])
 GO

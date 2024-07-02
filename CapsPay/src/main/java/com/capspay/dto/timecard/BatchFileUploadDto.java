@@ -20,6 +20,8 @@ public class BatchFileUploadDto {
 	private Integer updateUser;
 	private Integer isEnabledForAutomation;
 
+	private boolean isFMSUpload;
+
    private MultipartFile file;
    private Integer createdBy;
    private String fileName;
@@ -145,6 +147,12 @@ public class BatchFileUploadDto {
 	public void setIsEnabledForAutomation(Integer isEnabledForAutomation) {
 		this.isEnabledForAutomation = isEnabledForAutomation;
 	}
-	
-	
+
+	public boolean isFMSUpload() {
+		return isFMSUpload;
+	}
+
+	public void setFMSUpload(boolean FMSUpload) {
+		isFMSUpload = FMSUpload;
+	}
 }

@@ -127,6 +127,8 @@ CREATE NONCLUSTERED INDEX [IX_Em_Employee_Is_Deleted] ON [CapsPay].[Em_Employee]
 GO
 CREATE NONCLUSTERED INDEX [IX_Em_Employee_Client_Id_Is_Deleted_Eor_Employee_Id] ON [CapsPay].[Em_Employee] ([Client_Id], [Is_Deleted],[Eor_Employee_Id]) INCLUDE ([Last_Name], [First_Name], [Ssn])
 GO
+CREATE NONCLUSTERED INDEX [IX_Em_Employee_Client_Id_Ssn_Is_Deleted] ON [CapsPay].[Em_Employee] ([Client_Id], [Is_Deleted], [Ssn]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+GO
 ALTER TABLE [CapsPay].[Em_Employee] WITH NOCHECK ADD CONSTRAINT [FK_Em_Employee_Client_Id_Cl_Client] FOREIGN KEY ([Client_Id]) REFERENCES [CapsPay].[Cl_Client] ([Client_Id])
 GO
 ALTER TABLE [CapsPay].[Em_Employee] WITH NOCHECK ADD CONSTRAINT [FK_Em_Employee_Eor_Employee_Id_Eo_Eor_Employee] FOREIGN KEY ([Eor_Employee_Id]) REFERENCES [CapsPay].[Eo_Eor_Employee] ([Eor_Employee_Id])

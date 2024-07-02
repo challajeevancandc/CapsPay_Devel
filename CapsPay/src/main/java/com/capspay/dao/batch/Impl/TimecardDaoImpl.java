@@ -696,4 +696,10 @@ public class TimecardDaoImpl implements TimecardDao {
 		Integer occupationId = sessionTemplate.selectOne("timecardSqlMap.getGrossOccupationId",param);
 		return occupationId;
 	}
+
+	@Override
+	public Integer getFileInputIdByFileName(String fileName) throws Exception{
+		logger.info("TimecardDaoImpl -> getFileInputIdByFileName"+fileName);
+		return sessionTemplate.selectOne("timecardSqlMap.getFileInputIdByFileName", fileName);
+	}
 }

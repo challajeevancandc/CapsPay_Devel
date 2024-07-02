@@ -131,4 +131,6 @@ public interface TimecardDao {
 	public ClientUserEmailDto getBatchDetailsForClientAdmin(Long batchId, Integer userId);
 
     Integer getGrossOccupationId(Long timecardHeaderId,Long timecardGrossId);
+
+	Integer getFileInputIdByFileName(String fileName) throws  Exception;
 }

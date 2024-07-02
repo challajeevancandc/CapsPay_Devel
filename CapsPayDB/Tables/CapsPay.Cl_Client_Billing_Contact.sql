@@ -67,6 +67,8 @@ CREATE NONCLUSTERED INDEX [IX_Cl_Client_Billing_Contact_Client_Id_Is_Deleted] ON
 GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Billing_Contact_State] ON [CapsPay].[Cl_Client_Billing_Contact] ([State]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [IX_Cl_Client_Billing_Contact_Is_Deleted] ON [CapsPay].[Cl_Client_Billing_Contact] ([Is_Deleted]) INCLUDE ([Email], [Addr_Line_1], [Addr_Type], [City], [Contact_Title], [Contact_First_Name], [Contact_Last_Name], [Client_Id], [Phone1], [Zip], [State]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+GO
 ALTER TABLE [CapsPay].[Cl_Client_Billing_Contact] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Billing_Contact_Client_Id_Cl_Client] FOREIGN KEY ([Client_Id]) REFERENCES [CapsPay].[Cl_Client] ([Client_Id])
 GO
 SET ANSI_NULLS ON;

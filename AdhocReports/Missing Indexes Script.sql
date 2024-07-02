@@ -33,6 +33,8 @@ ON dm_mig.index_handle = dm_mid.index_handle
 INNER JOIN sys.tables t ON t.object_id = dm_mid.object_id
 WHERE dm_mid.database_ID = DB_ID()
 AND OBJECT_NAME(dm_mid.OBJECT_ID,dm_mid.database_id) NOT IN ('zzz_ssnvs_results')
+AND SCHEMA_NAME(t.schema_id) ! ='HIST'
+
 /*
 AND 'IX_' + OBJECT_NAME(dm_mid.OBJECT_ID,dm_mid.database_id) + '_'
 + REPLACE(REPLACE(REPLACE(ISNULL(dm_mid.equality_columns,''),', ','_'),'[',''),']','') 
@@ -167,7 +169,7 @@ GROUP BY i.table_name,i.index_name,i.schema_name
 --ORDER BY ic.include_column_name
 
 SELECT t.*,
-'CREATE INDEX '+i.index_name+' ON '+CONCAT(i.schema_name,'.',i.table_name)+' ('+i.key_columns+')'+IIF(ic.include_columns IS NULL,'',+' INCLUDE ('+ic.include_columns+')')+' WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]'+CHAR(10)+'GO' as CreateStatement
+'CREATE NONCLUSTERED INDEX '+'['+i.index_name+']'+' ON '+'['+i.schema_name+'].['+i.table_name+']'+' ('+'['+REPLACE(i.key_columns, ', ', '], [')+']'+')'+IIF(ic.include_columns IS NULL, '', ' INCLUDE (['+REPLACE(ic.include_columns, ', ', '], [')+'])')+' WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]'+CHAR(10) AS CreateStatement
 FROM #final_key_columns i
 LEFT JOIN #final_include_columns ic ON ic.table_name = i.table_name
 AND ic.index_name = i.index_name
