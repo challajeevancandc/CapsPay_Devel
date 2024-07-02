@@ -412,7 +412,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                     me.addBatchRecord(workStartDate, Ext.Date.format(endDate, 'D m/d/Y'));
                 }
             }
-            gridData.length > 0 ? me.lookupReference('batchdefaultsave').enable() : me.lookupReference('batchdefaultsave').disable();
+           me.lookupReference('batchdefaultsave').enable()
         } else {
             for(var i=0;i<gridData.items.length;i++){
                 if(gridData.items[i].data.workStartDate != "" && gridData.items[i].data.workStartDate != gridData.items[i].data.workEndDate){
@@ -456,7 +456,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                 for(var i=0;i<datesToBeRemoved.length;i++){
                     var index = batchdates.indexOf(datesToBeRemoved[i]);
                     gridData.removeAt(index);
-                    Ext.Array.removeAt(batchdates, i);
+                    Ext.Array.removeAt(batchdates, index);
                 }
                 for(var i=0;i<dateToBeAdded.length;i++){
                     me.addBatchRecord(dateToBeAdded[i], dateToBeAdded[i]);
@@ -471,7 +471,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                 }
             }
         }
-        gridData.length > 0 ? me.lookupReference('batchdefaultsave').enable() : me.lookupReference('batchdefaultsave').disable();
+        me.lookupReference('batchdefaultsave').enable()
     },
     addBatchRecord: function (workStartDate, endDate) {
         var me = this;
@@ -806,7 +806,7 @@ onBeforeClose : function () {
             batchDefaultStore.insert(i, Ext.create('CapsPay.model.project.BatchGrossDefaults'));
         }
         me.lookupReference('removeRow').disable();
-        me.lookupReference('batchdefaultsave').disable();
+        //me.lookupReference('batchdefaultsave').disable();
     },
     onEnterClick : function (field, e) {
         var me = this;
@@ -922,7 +922,6 @@ onBeforeClose : function () {
             var index = gridData.indexOf(selectedRecord[i].data);
             gridData.removeAt(index);
         }
-        me.lookupReference('batchdefaultsave')
         if(gridData.length == 0 ){
             me.lookupReference('removeRow').disable();
             me.lookupReference('batchdefaultsave').disable();
@@ -1046,24 +1045,24 @@ onBeforeClose : function () {
         }
         me.isSave = false;
         Ext.MessageBox.hide();
+        me.lookupReference('batchdefaultsave').enable();
     },
     onDelete: function () {
         var me = this;
-        me.showProgressWindow('Deleting, please wait...', 'Deleting...');
         var selectedRecord = me.lookupReference('batchDefualtsFGrid').getSelection();
+        me.showProgressWindow('Deleting, please wait...', 'Deleting...');
         var recordsToBeDeleted = [];
         for(var i=0;i<selectedRecord.length;i++){
-            var deleteRecord = {};
-            deleteRecord.batchId = me.batchId;
-            deleteRecord.identifier = selectedRecord[i].data.identifier;
-            // deleteRecord.workStartDate =   Ext.Date.format(new Date(selectedRecord[i].data.workStartDate), 'Y-m-d');;
-            // deleteRecord.workEndDate =   Ext.Date.format(new Date(selectedRecord[i].data.workEndDate), 'Y-m-d');
-            deleteRecord.updatedBy = Helper.getLoginUserId();
-            deleteRecord.updatedUserName = Helper.getLoginData().userId;
-            deleteRecord.updatedOn = new Date();
-            deleteRecord.isDeleteAll =  selectedRecord.length == me.lookupReference('batchDefualtsFGrid').getStore().data.length ?   1 : 0;
-            recordsToBeDeleted.push(deleteRecord);
-
+           if(selectedRecord[i].data.identifier !=0 && selectedRecord[i].data.workStartDate != "" && selectedRecord[i].data.workEndDate != "" ) {
+               var deleteRecord = {};
+               deleteRecord.batchId = me.batchId;
+               deleteRecord.identifier = selectedRecord[i].data.identifier;
+               deleteRecord.updatedBy = Helper.getLoginUserId();
+               deleteRecord.updatedUserName = Helper.getLoginData().userId;
+               deleteRecord.updatedOn = new Date();
+               deleteRecord.isDeleteAll = selectedRecord.length == me.lookupReference('batchDefualtsFGrid').getStore().data.length ? 1 : 0;
+               recordsToBeDeleted.push(deleteRecord);
+           }
         }
         Ext.Ajax.request({
             url: 'batchController/deleteBatchDefaultDetail',
@@ -1087,14 +1086,14 @@ onBeforeClose : function () {
                     me.dbData = [];
                 }else{
                     for(var i=0;i<selectedRecord.length;i++){
-                        var index = gridData.indexOf(selectedRecord[i].data);
-                        gridData.removeAt(index);
-                        for(var i=0;i<me.dbData.length;i++){
-                            if(me.dbData[i].identifier == selectedRecord[i].data.identifier){
-                                me.dbData.splice(i,1);
+                        for(var j=0;j<me.dbData.length;j++){
+                            if(me.dbData[j].identifier == selectedRecord[i].data.identifier){
+                                me.dbData.splice(j,1);
                                 break;
                             }
                         }
+                        var index = gridData.indexOf(selectedRecord[i].data);
+                        gridData.removeAt(index);
                     }
                 }
                 if(data[0].isDeleteAll == 1){
@@ -1314,6 +1313,6 @@ onBeforeClose : function () {
             batchDefaultStore.insert(i, Ext.create('CapsPay.model.project.BatchGrossDefaults'));
         }
         me.lookupReference('removeRow').disable();
-        me.lookupReference('batchdefaultsave').disable();
+        //me.lookupReference('batchdefaultsave').disable();
     }
 });
