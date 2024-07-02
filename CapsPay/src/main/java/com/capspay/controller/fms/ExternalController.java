@@ -310,15 +310,15 @@ public class ExternalController extends ErrorHandlingController {
     public @ResponseBody
     EorEmployeeDataDto saveEorEmployeeDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
         logger.info("ExternalController -> saveEorEmployeeDraftData");
+        PayrollInput payrollInput = new PayrollInput();
         try {
             if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getSource()))) {
                 throw new Exception(ApplicationConstants.EmptySource);
             }
             ObjectMapper mapper = new ObjectMapper();
             //capture payload into payrollInput
-            PayrollInput payrollInput = new PayrollInput();
             payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeDataDto));
-            payrollInput.setPayrollInputSource(eorEmployeeDataDto.getUserId());
+            payrollInput.setPayrollInputSource(eorEmployeeDataDto.getSource());
             payrollInput.setPayrollInputType("DraftData");
             payrollInput.setIsErrored(0);
             payrollInput.setIsProcessed(0);
@@ -331,6 +331,8 @@ public class ExternalController extends ErrorHandlingController {
             eorEmployeeDataDto = this.eorEmployeeService.saveEorEmployeeDraftData(eorEmployeeDataDto);
             return eorEmployeeDataDto;
         } catch (Exception e) {
+            payrollInput.setException(e.getMessage());
+            payrollInput=payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());
             throw e;
         }
     }
@@ -2295,7 +2297,7 @@ public class ExternalController extends ErrorHandlingController {
             user = w9FormData.getUpdateUser();
             payrollInputType = "UPDATE_W9_EMPLOYEE";
         } else if (ddFormDto != null) {
-            source = ddFormDto.getUpdateUser().toString();
+            source = CommonUtil.nullCheck(ddFormDto.getSource());
             user = ddFormDto.getUpdateUser();
             payrollInputType = "DD_BY_FORM";
         }
