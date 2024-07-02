@@ -33,6 +33,8 @@ ON dm_mig.index_handle = dm_mid.index_handle
 INNER JOIN sys.tables t ON t.object_id = dm_mid.object_id
 WHERE dm_mid.database_ID = DB_ID()
 AND OBJECT_NAME(dm_mid.OBJECT_ID,dm_mid.database_id) NOT IN ('zzz_ssnvs_results')
+AND SCHEMA_NAME(t.schema_id) ! ='HIST'
+
 /*
 AND 'IX_' + OBJECT_NAME(dm_mid.OBJECT_ID,dm_mid.database_id) + '_'
 + REPLACE(REPLACE(REPLACE(ISNULL(dm_mid.equality_columns,''),', ','_'),'[',''),']','') 
