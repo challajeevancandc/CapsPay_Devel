@@ -43,6 +43,8 @@ CREATE INDEX IX_Eo_Eor_Employee_W4_Fed_Eor_Employee_Id_Effective_Date_Is_Deleted
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_W4_Fed_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_W4_Fed] ([Is_Deleted]) INCLUDE ([Additional_Wh], [Effective_Date], [Eor_Employee_Id], [Filing_Status], [Is_Latest], [Num_Allowances], [Res_State],[Is_Specify_Sui_State], [Sui_State],[Is_Current_W4_Federal]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_W4_Fed_Is_Sui_Res_State_Is_Deleted_Is_Latest] ON [CapsPay].[Eo_Eor_Employee_W4_Fed] ([Is_Latest], [Is_Sui_Res_State], [Is_Deleted]) INCLUDE ([Res_State], [Eor_Employee_Id]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_W4_Fed] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_W4_Fed_Eor_Employee_Id_Eo_Eor_Employee] FOREIGN KEY ([Eor_Employee_Id]) REFERENCES [CapsPay].[Eo_Eor_Employee] ([Eor_Employee_Id])
 GO
 SET ANSI_NULLS ON;

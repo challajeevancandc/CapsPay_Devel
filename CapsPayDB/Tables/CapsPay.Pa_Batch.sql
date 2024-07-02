@@ -552,6 +552,10 @@ CREATE NONCLUSTERED INDEX [IX_Pa_Batch_Is_Deleted_Due_Date] ON [CapsPay].[Pa_Bat
 GO
 CREATE NONCLUSTERED INDEX [IX_Pa_Batch_Batch_Type_Is_Deleted_Created_On] ON [CapsPay].[Pa_Batch] ([Batch_Type], [Is_Deleted],[Created_On]) INCLUDE ([Project_Id], [Office_Id], [Invoice_Id], [Batch_Status], [Due_Date], [Is_Rxd_From_Client], [Updated_By], [Created_By]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [IX_Pa_Batch_Is_Deleted_Batch_Type_Created_On] ON [CapsPay].[Pa_Batch] ([Created_On], [Batch_Type], [Is_Deleted]) INCLUDE ([Created_By], [Arrival_Date_Time], [Due_Date], [Project_Id], [Office_Id]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Pa_Batch_Is_Deleted_First_PreInvoiced_Date_Time] ON [CapsPay].[Pa_Batch] ([Is_Deleted], [First_PreInvoiced_Date_Time]) INCLUDE ([Invoice_Id]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+GO
 ALTER TABLE [CapsPay].[Pa_Batch] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Client_Prod_Job_Num_Id_Cl_Client_Prod_Job_Num] FOREIGN KEY ([Client_Prod_Job_Num_Id]) REFERENCES [CapsPay].[Cl_Client_Prod_Job_Num] ([Client_Prod_Job_Num_Id])
 GO
 ALTER TABLE [CapsPay].[Pa_Batch] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Invoice_Id_Pr_Invoice] FOREIGN KEY ([Invoice_Id]) REFERENCES [CapsPay].[Pr_Invoice] ([Invoice_Id])

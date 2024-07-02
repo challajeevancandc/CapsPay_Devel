@@ -89,8 +89,8 @@ CREATE NONCLUSTERED INDEX ix_Hg_Union_Contract_Benefit_Group_Benefit_Group_Id_Is
 GO
 CREATE NONCLUSTERED INDEX [IX_Hg_Union_Contract_Benefit_Group_Union_Contract_Id_Effective_Date_Is_Deleted] ON [CapsPay].[Hg_Union_Contract_Benefit_Group] ([Union_Contract_Id], [Effective_Date], [Is_Deleted]) INCLUDE ([Benefit_Group_Id], [Rate_Group]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Hg_Union_Contract_Benefit_Group_Is_Deleted] ON [CapsPay].[Hg_Union_Contract_Benefit_Group] ([Is_Deleted]) INCLUDE ([Rate_Group]) ON [PRIMARY]
-GO
+CREATE NONCLUSTERED INDEX [IX_Hg_Union_Contract_Benefit_Group_Is_Deleted] ON [CapsPay].[Hg_Union_Contract_Benefit_Group] ([Is_Deleted]) INCLUDE ([Effective_Date], [Union_Contract_Id], [Rate_Group]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+GO	
 ALTER TABLE [CapsPay].[Hg_Union_Contract_Benefit_Group] WITH NOCHECK ADD CONSTRAINT [FK_Hg_Union_Contract_Benefit_Group_Benefit_Group_Id_Cc_Benefit_Group] FOREIGN KEY ([Benefit_Group_Id]) REFERENCES [CapsPay].[Cc_Benefit_Group] ([Benefit_Group_Id])
 GO
 ALTER TABLE [CapsPay].[Hg_Union_Contract_Benefit_Group] WITH NOCHECK ADD CONSTRAINT [FK_Hg_Union_Contract_Benefit_Group_Union_Contract_Id_Hg_Union_Contract] FOREIGN KEY ([Union_Contract_Id]) REFERENCES [CapsPay].[Hg_Union_Contract] ([Union_Contract_Id])

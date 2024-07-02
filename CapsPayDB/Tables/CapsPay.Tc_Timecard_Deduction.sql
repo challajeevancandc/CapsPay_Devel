@@ -190,6 +190,8 @@ CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Deduction_Is_Not_Taken_Is_Deleted_Amou
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Deduction_Eor_Employee_Garnishment_Id_Is_Not_Taken_Is_Deleted] ON [CapsPay].[Tc_Timecard_Deduction] ([Eor_Employee_Garnishment_Id], [Is_Not_Taken], [Is_Deleted]) INCLUDE ([Timecard_Header_Id], [Deduction_Type_Id], [Amount]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Deduction_Eor_Employee_Garnishment_Id_Is_Deleted_Note] ON [CapsPay].[Tc_Timecard_Deduction] ([Is_Deleted], [Eor_Employee_Garnishment_Id], [Note]) INCLUDE ([Amount], [Timecard_Header_Id]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Deduction] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Deduction_Batch_Deduction_Id_Pa_Batch_Deduction] FOREIGN KEY ([Batch_Deduction_Id]) REFERENCES [CapsPay].[Pa_Batch_Deduction] ([Batch_Deduction_Id])
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Deduction] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Deduction_Deduction_Type_Id_Pr_Deduction_Type] FOREIGN KEY ([Deduction_Type_Id]) REFERENCES [CapsPay].[Pr_Deduction_Type] ([Deduction_Type_Id])

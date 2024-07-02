@@ -174,8 +174,6 @@ CREATE NONCLUSTERED INDEX [IX_Sys_Security_User_Is_Active_Is_Deleted] ON [CapsPa
 GO
 CREATE NONCLUSTERED INDEX [IX_Sys_Security_User_Is_Client_Coordinator_Is_Deleted] ON [CapsPay].[Sys_Security_User] ([Is_Client_Coordinator], [Is_Deleted]) INCLUDE ([Office_Id], [First_Name], [Last_Name]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Sys_Security_User_Is_Deleted] ON [CapsPay].[Sys_Security_User] ([Is_Deleted]) INCLUDE ([Office_Id], [Client_Id], [Project_Id], [User_Id], [First_Name], [Last_Name], [Email], [Is_Supervisor_Flag], [Is_Client_Coordinator], [Supervisor_User_Key], [Is_Active], [Update_Count], [Updated_On], [Updated_By], [Is_Enforce_Password_Expire]) ON [PRIMARY]
-GO
 CREATE NONCLUSTERED INDEX [IX_Sys_Security_User_Project_Id_Is_Deleted] ON [CapsPay].[Sys_Security_User] ([Project_Id], [Is_Deleted]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Sys_Security_User_Updated_By] ON [CapsPay].[Sys_Security_User] ([Updated_By]) INCLUDE ([User_Id]) ON [PRIMARY]
@@ -184,6 +182,14 @@ CREATE NONCLUSTERED INDEX [IX_Sys_Security_User_User_Id] ON [CapsPay].[Sys_Secur
 GO
 CREATE NONCLUSTERED INDEX [ix_Sys_Security_User_Office_Id_Is_Deleted] ON [CapsPay].[Sys_Security_User] ([Office_Id], [Is_Deleted]) INCLUDE ([First_Name], [Last_Name]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [IX_Sys_Security_User_Is_Deleted] ON [CapsPay].[Sys_Security_User] ([Is_Deleted]) INCLUDE ([User_Id], [Client_Id], [Security_Question_1_Id], [Security_Question_2_Id], [Security_Question_3_Id], [Project_Id], [Supervisor_User_Key], [Update_Count], [Updated_On], [Updated_By], [Office_Id], [Last_Name], [Is_Enforce_Password_Expire], [Is_Supervisor_Flag], [Email], [First_Name], [Is_Active], [Is_Client_Coordinator]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Sys_Security_User_Client_Id_Is_Active_Is_Deleted] ON [CapsPay].[Sys_Security_User] ([Is_Active], [Is_Deleted], [Client_Id]) INCLUDE ([User_Id]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Sys_Security_User_Client_Id_Is_Active_Is_Deleted_Last_Login_Time] ON [CapsPay].[Sys_Security_User] ([Client_Id], [Is_Deleted], [Is_Active], [Last_Login_Time]) INCLUDE ([User_Id], [Valid_From], [Valid_To], [Updated_On], [Updated_By], [Update_Count], [Security_Answer_1_Hash], [Security_Answer_2_Hash], [Security_Answer_3_Hash], [Supervisor_User_Key], [Security_Answer_Salt], [Security_Question_1_Id], [Security_Question_2_Id], [Security_Question_3_Id], [Phone], [Salt], [Project_Id], [Office_Id], [Num_Of_Failed_Attempts], [Password_Expiry_Date], [Password_Hash], [Is_Client_Coordinator], [Is_External_For_All_Clients], [Is_Internal_Ops], [Is_Enforce_Password_Expire], [Last_Pwd_Updated_Date], [Is_Forgot_Pwd_Link_Expired], [Is_Locked], [Is_Supervisor_Flag], [Last_Name], [Email], [First_Name]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Sys_Security_User_Is_Active_Last_Login_Time] ON [CapsPay].[Sys_Security_User] ([Last_Login_Time], [Is_Active]) INCLUDE ([First_Name], [Email], [Client_Id], [Last_Name], [Is_Supervisor_Flag], [Is_Locked], [Is_Forgot_Pwd_Link_Expired], [Last_Pwd_Updated_Date], [Is_Enforce_Password_Expire], [Is_Deleted], [Is_Internal_Ops], [Is_External_For_All_Clients], [Is_Client_Coordinator], [Password_Hash], [Password_Expiry_Date], [Num_Of_Failed_Attempts], [Office_Id], [Project_Id], [Salt], [Phone], [Security_Question_3_Id], [Security_Question_2_Id], [Security_Question_1_Id], [Security_Answer_Salt], [Supervisor_User_Key], [Security_Answer_3_Hash], [Security_Answer_2_Hash], [Security_Answer_1_Hash], [Update_Count], [Updated_By], [Updated_On], [Valid_To], [Valid_From], [User_Id]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+GO	
 ALTER TABLE [CapsPay].[Sys_Security_User] WITH NOCHECK ADD CONSTRAINT [FK_Sys_Security_User_Client_Id_Cl_Client] FOREIGN KEY ([Client_Id]) REFERENCES [CapsPay].[Cl_Client] ([Client_Id])
 GO
 ALTER TABLE [CapsPay].[Sys_Security_User] WITH NOCHECK ADD CONSTRAINT [FK_Sys_Security_User_Office_Id_Ax_Office] FOREIGN KEY ([Office_Id]) REFERENCES [CapsPay].[Ax_Office] ([Office_Id])

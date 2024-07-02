@@ -385,8 +385,6 @@ CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Eor_Id_Is_Finalized_Is_Sent_To_Ac
 GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Is_Checks_Printed] ON [CapsPay].[Pr_Invoice_Group] ([Is_Checks_Printed]) INCLUDE ([Invoice_Group_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Is_Deleted] ON [CapsPay].[Pr_Invoice_Group] ([Is_Deleted]) INCLUDE ([Status], [Is_Finalized], [Is_Check_Numbers_Assigned], [Is_Sent_To_Accounting], [Checks_Printed_On], [Approval_Status], [Check_Print_Date])
-GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Is_Error_Is_Sent_To_Accounting_Is_Deleted_Project_Id] ON [CapsPay].[Pr_Invoice_Group] ([Is_Error], [Is_Sent_To_Accounting], [Is_Deleted], [Project_Id]) INCLUDE ([Pay_Date], [Status], [Update_Count], [Updated_By], [Updated_On], [Wc_Group_Id], [Is_Executive_Pay], [Is_Finalized], [Is_Gtn_Ran], [Is_On_Hold], [Is_Prior_Year_W2], [Office_Id], [Invoice_Office_Id], [Is_Adjusted_Pre_Close_W2], [Is_Check_Numbers_Assigned], [Is_Check_Reissue], [Is_Checks_Printed], [Is_Dd_Created], [Client_Id], [Created_On], [Due_Date], [Eor_Id], [Finalized_Date], [Invoice_Group_Id], [Bank_Dd_Id], [Bank_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Eor_Id_Status_Is_Deleted_Invoice_Group_Id] ON [CapsPay].[Pr_Invoice_Group] ([Eor_Id], [Status], [Is_Deleted], [Invoice_Group_Id]) ON [PRIMARY]
@@ -401,8 +399,6 @@ CREATE NONCLUSTERED INDEX IX_Pr_Invoice_Group_Is_Finalized_Is_Deleted_Is_Sent_To
 GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Is_Finalized_Is_Sent_To_Accounting_Is_Deleted] ON [CapsPay].[Pr_Invoice_Group] ([Is_Finalized], [Is_Sent_To_Accounting], [Is_Deleted]) INCLUDE ([Invoice_Group_Id], [Invoice_Office_Id], [Office_Id], [Pay_Date], [Status], [Updated_By]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [Ix_Pr_Invoice_Group_Is_Sent_To_Accounting_Is_Deleted] ON [CapsPay].[Pr_Invoice_Group] ([Is_Sent_To_Accounting], [Is_Deleted]) INCLUDE ([Invoice_Group_Id], [Eor_Id], [Client_Id], [Invoice_Office_Id], [Pay_Date]) ON [PRIMARY]
-GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Pay_Date_Is_Deleted] ON [CapsPay].[Pr_Invoice_Group] ([Pay_Date], [Is_Deleted]) INCLUDE ([Invoice_Group_Id], [Eor_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Pay_Date_Is_Sent_To_Accounting_Is_Deleted] ON [CapsPay].[Pr_Invoice_Group] ([Pay_Date], [Is_Sent_To_Accounting], [Is_Deleted]) INCLUDE ([Invoice_Group_Id], [Eor_Id], [Bank_Id],[Status], [Updated_On]) ON [PRIMARY]
@@ -412,6 +408,30 @@ GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Is_Finalized_Is_Checks_Printed_Is_Deleted] on [CapsPay].[Pr_Invoice_Group] ([Is_Finalized], [Is_Checks_Printed], [Is_Deleted])  INCLUDE ([Finalized_Date]) with (sort_in_tempdb = on, online = off, drop_existing = off) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [nc_pr_invoice] ON [CapsPay].[Pr_Invoice_Group] ([Is_Sent_To_Accounting], [Is_Deleted], [Is_Ready_To_Push_Fms]) INCLUDE ([Status]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Is_Deleted] ON [CapsPay].[Pr_Invoice_Group] ([Is_Deleted]) INCLUDE ([Invoice_Office_Id], [Is_Checks_Printed], [Is_Finalized], [Is_Sent_To_Accounting], [Posted_To_AP], [Posted_To_AR], [Project_Id], [Office_Id], [Pay_Date], [Client_Id], [Bank_Id], [Eor_Id], [Is_Check_Numbers_Assigned], [Check_Print_Date], [Checks_Printed_On], [Status], [Approval_Status], [Sent_To_GL]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Is_Sent_To_Accounting_Is_Deleted_File_Reference_Id_Fms_File_Uploaded_On_Is_Ready_To_Push_Fms] ON [CapsPay].[Pr_Invoice_Group] ([Is_Sent_To_Accounting], [Is_Ready_To_Push_Fms], [Is_Deleted], [Fms_File_Uploaded_On], [File_Reference_Id]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+GO	 
+CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Is_Sent_To_Accounting_Is_Deleted_Printed_Checks_File_Reference_Id_Hold_Release_On_File_Reference_Id] ON [CapsPay].[Pr_Invoice_Group] ([File_Reference_Id], [Hold_Release_On], [Is_Deleted], [Is_Sent_To_Accounting], [Printed_Checks_File_Reference_Id]) INCLUDE ([Updated_On], [Pay_Date], [Project_Id], [Client_Id], [Eor_Id]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+GO	 
+CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Is_Sent_To_Accounting_Is_Deleted] ON [CapsPay].[Pr_Invoice_Group] ([Is_Deleted], [Is_Sent_To_Accounting]) INCLUDE ([Pay_Date], [Status], [Client_Id], [Updated_On], [Invoice_Office_Id], [Eor_Id], [Invoice_Group_Id]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+GO		
+CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Is_Sent_To_Accounting_Is_ACH_Debit_Is_ACH_Debit_Approved] ON [CapsPay].[Pr_Invoice_Group] ([Is_Sent_To_Accounting], [Is_ACH_Debit], [Is_ACH_Debit_Approved]) INCLUDE ([FR_First_Followed_Up_On], [FR_Followed_Up_Count], [ACH_Debit_Date], [Office_Id], [Invoice_Amount]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+GO		
+CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Client_Id_Project_Id_Is_Sent_To_Accounting_Is_Deleted] ON [CapsPay].[Pr_Invoice_Group] ([Client_Id], [Is_Deleted], [Project_Id], [Is_Sent_To_Accounting]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+GO	 
+CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Eor_Id_Is_Error_Is_Sent_To_Accounting_Is_Deleted_Pay_Date] ON [CapsPay].[Pr_Invoice_Group] ([Is_Sent_To_Accounting], [Is_Error], [Pay_Date], [Is_Deleted], [Eor_Id]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+GO	 
+CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Is_Error_Is_Sent_To_Accounting_Is_Deleted_Pay_Date] ON [CapsPay].[Pr_Invoice_Group] ([Is_Deleted], [Pay_Date], [Is_Error], [Is_Sent_To_Accounting]) INCLUDE ([Client_Id]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+GO	 
+CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Is_Sent_To_Accounting_Is_Deleted_File_Reference_Id] ON [CapsPay].[Pr_Invoice_Group] ([Is_Sent_To_Accounting], [Is_Deleted], [File_Reference_Id]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+GO	 
+CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Is_Sent_To_Accounting_Is_Deleted_File_Reference_Id_Fms_File_Uploaded_On] ON [CapsPay].[Pr_Invoice_Group] ([File_Reference_Id], [Fms_File_Uploaded_On], [Is_Deleted], [Is_Sent_To_Accounting]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+GO	 
+CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Is_Sent_To_Accounting] ON [CapsPay].[Pr_Invoice_Group] ([Is_Sent_To_Accounting]) INCLUDE ([Hold_Release_On]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+GO	 
+CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Is_Finalized_Is_Checks_Printed_Is_Sent_To_Accounting_Is_Deleted_Pay_Date] ON [CapsPay].[Pr_Invoice_Group] ([Is_Sent_To_Accounting], [Is_Finalized], [Is_Checks_Printed], [Pay_Date], [Is_Deleted]) INCLUDE ([Client_Id]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pr_Invoice_Group] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Invoice_Group_Bank_Dd_Id_Aa_Bank] FOREIGN KEY ([Bank_Dd_Id]) REFERENCES [CapsPay].[Aa_Bank] ([Bank_Id])
 GO

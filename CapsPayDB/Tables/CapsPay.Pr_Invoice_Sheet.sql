@@ -81,9 +81,9 @@ CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Sheet_Eor_Employee_Id_Is_Deleted_Pay_Da
 GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Sheet_Invoice_Id_Is_Deleted] ON [CapsPay].[Pr_Invoice_Sheet] ([Invoice_Id], [Is_Deleted], [Eor_Employee_Id], [Pay_Date]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Sheet_Is_Deleted] ON [CapsPay].[Pr_Invoice_Sheet] ([Is_Deleted]) INCLUDE ([Eor_Employee_Id], [Invoice_Id]) ON [PRIMARY]
-GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Sheet_Project_Employee_Id_Is_Deleted] ON [CapsPay].[Pr_Invoice_Sheet] ([Project_Employee_Id], [Is_Deleted]) INCLUDE ([Invoice_Id]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Sheet_Is_Deleted] ON [CapsPay].[Pr_Invoice_Sheet] ([Is_Deleted]) INCLUDE ([Project_Employee_Id], [Invoice_Id], [Eor_Employee_Id]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pr_Invoice_Sheet] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Invoice_Sheet_Eor_Employee_Id_Eo_Eor_Employee] FOREIGN KEY ([Eor_Employee_Id]) REFERENCES [CapsPay].[Eo_Eor_Employee] ([Eor_Employee_Id])
 GO
