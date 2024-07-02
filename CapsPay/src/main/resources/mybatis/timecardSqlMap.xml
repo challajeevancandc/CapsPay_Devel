@@ -990,8 +990,8 @@
 	</select>
 
 	<select id="getFileInputIdByFileName" parameterType = "java.lang.String" resultType="java.lang.Integer">
-			Select File_Input_Id
-			From CapsPay.File_Input WITH (NOLOCK)
-			Where Upload_File_Name = #{fileName}
+		Select top 1 File_Input_Id
+		From CapsPay.File_Input WITH (NOLOCK)
+		Where Upload_File_Name = #{fileName} and File_Type = 'Payroll_Backup' and Is_Deleted = 0
 	</select>
 </mapper>

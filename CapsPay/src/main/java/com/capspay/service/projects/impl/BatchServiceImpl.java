@@ -807,10 +807,10 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			String jobType=StringEscapeUtils.escapeHtml("PRBKP");
 			Integer fileInputId;
 			if(batchFileUploadDto.isFMSUpload() == true){
-				commonDao.saveAPILog(methodName, "File upload to FMS", "FMS upload request. File Name is "+batchFileUploadDto.getFile().getName(),batchFileUploadDto.getCreatedBy()+"");
-				fileInputId = timecardDao.getFileInputIdByFileName(batchFileUploadDto.getFile().getOriginalFilename());
+				commonDao.saveAPILog(methodName, "File upload to FMS", "FMS upload request. File Name is "+batchFileUploadDto.getFile().getOriginalFilename(),batchFileUploadDto.getCreatedBy()+"");
+				fileInputId = timecardDao.getFileInputIdByFileName(batchFileUploadDto.getFile().getOriginalFilename().replaceAll(".pdf",""));
 			}else {
-				commonDao.saveAPILog(methodName, "File upload to FMS", "Batch upload request. File Name is "+batchFileUploadDto.getFile().getName(),batchFileUploadDto.getCreatedBy()+"");
+				commonDao.saveAPILog(methodName, "File upload to FMS", "Batch upload request. File Name is "+batchFileUploadDto.getFile().getOriginalFilename(),batchFileUploadDto.getCreatedBy()+"");
 					fileInputId = timecardDao.uploadReviewTimecardFile(batchFileUploadDto.getFileName(), batchFileUploadDto.getBatchId(), batchFileUploadDto.getCreatedBy()
 						, ReviewFileUploadUtilEnum.payrollInputType3.getStatus(), FileStatusEnum.Batch.getStatus()
 						, FileStatusEnum.FileUploadInitiated.getStatus(), ApplicationConstants.EMPTY_STRING);
