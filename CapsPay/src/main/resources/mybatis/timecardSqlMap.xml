@@ -996,4 +996,10 @@
 		  AND tcg.Is_Deleted=0
 		ORDER BY tcg.Timecard_Gross_Id DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY
 	</select>
+
+	<select id="getFileInputIdByFileName" parameterType = "java.lang.String" resultType="java.lang.Integer">
+			Select File_Input_Id
+			From CapsPay.File_Input WITH (NOLOCK)
+			Where Upload_File_Name = #{fileName}
+	</select>
 </mapper>

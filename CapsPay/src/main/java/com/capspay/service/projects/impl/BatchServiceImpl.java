@@ -894,15 +894,20 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		try {
 			String params= StringEscapeUtils.escapeHtml(batchFileUploadDto.getBatchId()+"");
 			String jobType=StringEscapeUtils.escapeHtml("PRBKP");
-
-
-			Integer fileInputId = timecardDao.uploadReviewTimecardFile(batchFileUploadDto.getFileName() ,batchFileUploadDto.getBatchId() ,batchFileUploadDto.getCreatedBy()
-					, ReviewFileUploadUtilEnum.payrollInputType3.getStatus(), FileStatusEnum.Batch.getStatus()
-					, FileStatusEnum.FileUploadInitiated.getStatus(),ApplicationConstants.EMPTY_STRING);
+			Integer fileInputId;
+			if(batchFileUploadDto.isFMSUpload() == true){
+				commonDao.saveAPILog(methodName, "File upload to FMS", "FMS upload request. File Name is "+batchFileUploadDto.getFile().getName(),batchFileUploadDto.getCreatedBy()+"");
+				fileInputId = timecardDao.getFileInputIdByFileName(batchFileUploadDto.getFile().getName());
+			}else {
+				commonDao.saveAPILog(methodName, "File upload to FMS", "Batch upload request. File Name is "+batchFileUploadDto.getFile().getName(),batchFileUploadDto.getCreatedBy()+"");
+					fileInputId = timecardDao.uploadReviewTimecardFile(batchFileUploadDto.getFileName(), batchFileUploadDto.getBatchId(), batchFileUploadDto.getCreatedBy()
+						, ReviewFileUploadUtilEnum.payrollInputType3.getStatus(), FileStatusEnum.Batch.getStatus()
+						, FileStatusEnum.FileUploadInitiated.getStatus(), ApplicationConstants.EMPTY_STRING);
+			}
 			UploadBatchFMSDto uploadBatchFMSDto= commonService.getBatchFileMetaData(batchFileUploadDto.getBatchId());
 			AuthResponse ar= commoncontroller.fmsAuthentication(jobType);
 			String token= URLEncoder.encode(ar.getAccessToken());
-			automationTimecardService.updatedReviewLogByFileName(batchFileUploadDto.getFileName(), FileStatusEnum.Completed_Auth.getStatus(), batchFileUploadDto.getBatchId() ,batchFileUploadDto.getCreatedBy());
+			automationTimecardService.updatedReviewLogByFileName(batchFileUploadDto.getFileName(), FileStatusEnum.Completed_Auth.getStatus(), batchFileUploadDto.getBatchId(), batchFileUploadDto.getCreatedBy());
 			FileDataVO fileDataVO = new FileDataVO();
 			MetadataResponseVO getTenantMetadata=null;
 			getTenantMetadata=commoncontroller.getTenantMetadata(token,environment.getProperty("PRBKP_TEMPLATE_ID"),jobType,params);
@@ -915,7 +920,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			FMSUploadUtilVO fMSUploadUtilVO;
 			ResponseVO responseVO = null;
 			fileDataVO.setTemplateId(environment.getProperty("PRBKP_TEMPLATE_ID"));
-			fileDataVO.setFileName(URLEncoder.encode(batchFileUploadDto.getFileName()));
+			fileDataVO.setFileName(batchFileUploadDto.getFileName());
 			fileDataVO.setProjectId(uploadBatchFMSDto.getProjectId());
 			fileDataVO.setBatchId(uploadBatchFMSDto.getBatch());
 			fileDataVO.setClientOrganizationId(uploadBatchFMSDto.getClientOrgId());

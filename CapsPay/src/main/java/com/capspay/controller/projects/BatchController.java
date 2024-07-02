@@ -248,7 +248,7 @@ public class BatchController extends ErrorHandlingController {
 		commonDao.saveAPILog(methodName, "payRollBackUPUpload", "upload Batch File To FMS",null);
 		JSONObject jsonVo = new JSONObject();
 		try{
-			String fileName=URLEncoder.encode(file.getOriginalFilename());
+			String fileName=file.getOriginalFilename();
 			BatchFileUploadDto batchFileUploadDto = new BatchFileUploadDto();
 			batchFileUploadDto.setBatchId(batchId);
 			batchFileUploadDto.setFile(file);
