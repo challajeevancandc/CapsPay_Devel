@@ -14,8 +14,8 @@ SELECT DISTINCT
        tcg.Project_Employee_Id,
        tcd.G_Date,
        tcd.G_Work_Day_Num,
-       DATEADD(DAY, -7, @P_Start_Of_Week) AS startDate,
-       DATEADD(DAY, 7 , @P_Start_Of_Week) AS endDate
+       tch.Start_Of_Week AS startDate,
+       DATEADD(DAY, 7 , tch.Start_Of_Week ) AS endDate
 INTO #dates
 FROM CapsPay.Tc_Timecard_Gross tcg
     JOIN CapsPay.Tc_Timecard_Day tcd
@@ -27,7 +27,6 @@ FROM CapsPay.Tc_Timecard_Gross tcg
 WHERE tcg.Project_Employee_Id = @P_Project_Employee_Id
       AND tcg.Is_Deleted = 0
       AND (@P_Timecard_Header_Id IS NULL OR tcg.Timecard_Header_Id = @P_Timecard_Header_Id)
---SELECT * FROM #dates
 
 DROP TABLE IF EXISTS #result
 SELECT DISTINCT
