@@ -897,7 +897,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			Integer fileInputId;
 			if(batchFileUploadDto.isFMSUpload() == true){
 				commonDao.saveAPILog(methodName, "File upload to FMS", "FMS upload request. File Name is "+batchFileUploadDto.getFile().getName(),batchFileUploadDto.getCreatedBy()+"");
-				fileInputId = timecardDao.getFileInputIdByFileName(batchFileUploadDto.getFile().getName());
+				fileInputId = timecardDao.getFileInputIdByFileName(batchFileUploadDto.getFile().getOriginalFilename());
 			}else {
 				commonDao.saveAPILog(methodName, "File upload to FMS", "Batch upload request. File Name is "+batchFileUploadDto.getFile().getName(),batchFileUploadDto.getCreatedBy()+"");
 					fileInputId = timecardDao.uploadReviewTimecardFile(batchFileUploadDto.getFileName(), batchFileUploadDto.getBatchId(), batchFileUploadDto.getCreatedBy()
