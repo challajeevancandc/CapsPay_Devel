@@ -318,7 +318,7 @@ public class ExternalController extends ErrorHandlingController {
             ObjectMapper mapper = new ObjectMapper();
             //capture payload into payrollInput
             payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeDataDto));
-            payrollInput.setPayrollInputSource(eorEmployeeDataDto.getSource());
+            payrollInput.setPayrollInputSource(eorEmployeeDataDto.getUserId());
             payrollInput.setPayrollInputType("DraftData");
             payrollInput.setIsErrored(0);
             payrollInput.setIsProcessed(0);
