@@ -1102,7 +1102,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 		<band height="198">
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="f6a2e0a1-095d-43a1-adc8-11a0b3363a46" key="nonCNBVersion" x="48" y="133" width="323" height="57">
-					<printWhenExpression><![CDATA[!($F{bank_name}.trim().toUpperCase().equals("CITY NATIONAL BANK")) && !$F{is_paperless}]]></printWhenExpression>
+					<printWhenExpression><![CDATA[!($F{bank_name}.trim().toUpperCase().equals("CITY NATIONAL BANK"))]]></printWhenExpression>
 				</reportElement>
 				<textElement>
 					<font size="9"/>
@@ -1341,7 +1341,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 			</line>
 			<staticText>
 				<reportElement uuid="d574adfb-4af5-4fbd-b345-d0f32cfd8a9f" x="48" y="114" width="89" height="11">
-					<printWhenExpression><![CDATA[!$F{bank_name}.trim().toUpperCase().equals("CITY NATIONAL BANK")]]></printWhenExpression>
+					<printWhenExpression><![CDATA[!$F{bank_name}.trim().toUpperCase().equals("CITY NATIONAL BANK") ]]></printWhenExpression>
 				</reportElement>
 				<textElement>
 					<font size="8"/>

@@ -1099,7 +1099,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 		<band height="198">
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="7e594de8-b6c8-44d0-b71e-59ce549f7eb9" key="nonCNBVersion" x="48" y="133" width="323" height="57">
-					<printWhenExpression><![CDATA[!($F{bank_name}.trim().toUpperCase().equals("CITY NATIONAL BANK")) && !$F{is_paperless}]]></printWhenExpression>
+					<printWhenExpression><![CDATA[!($F{bank_name}.trim().toUpperCase().equals("CITY NATIONAL BANK"))]]></printWhenExpression>
 				</reportElement>
 				<textElement>
 					<font size="9"/>
