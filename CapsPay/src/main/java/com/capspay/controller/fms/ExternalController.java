@@ -1353,6 +1353,7 @@ public class ExternalController extends ErrorHandlingController {
 
                                 Set<String> ssnList = new HashSet<String>();
                                 Set<String> w9SSNList = new HashSet<String>();
+                                Set<String> i9CreatedList = new HashSet<String>();
                                 // W9 Create and I9 Create
                                 if (!w9EmployeeCreateData.isEmpty() && !i9EmployeeCreateData.isEmpty()) {
                                     for (PayrollInputDataDto i9CreateFormList : i9EmployeeCreateData) {
@@ -1427,6 +1428,7 @@ public class ExternalController extends ErrorHandlingController {
                                         payrollInput = commonDao.getEntityById(PayrollInput.class, i9CreateFormList.getPayrollInputId());
                                         i9FormData = onBoardingEmployeeDataDto.getI9FormDto();
                                         if (!ssnList.contains(i9FormData.getSsn())) {
+                                            i9CreatedList.add(i9FormData.getSsn());
                                             this.createEmployee(onBoardingEmployeeDataDto, payrollInput, ApplicationConstants.EMPTY_STRING);
                                         }
                                     }
@@ -1557,18 +1559,22 @@ public class ExternalController extends ErrorHandlingController {
                                         if (!ssnList.isEmpty()) {
                                             if (!ssnList.contains(i9FormData.getSsn())) {
                                                 if (w9UpdateSSNList.isEmpty()) {
+                                                    i9CreatedList.add(i9FormData.getSsn());
                                                     this.createEmployee(onBoardingEmployeeDataDto, payrollInput, ApplicationConstants.EMPTY_STRING);
                                                 } else {
                                                     if (!w9UpdateSSNList.contains(i9FormData.getSsn())) {
+                                                        i9CreatedList.add(i9FormData.getSsn());
                                                         this.createEmployee(onBoardingEmployeeDataDto, payrollInput, ApplicationConstants.EMPTY_STRING);
                                                     }
                                                 }
                                             }
                                         } else {
                                             if (w9UpdateSSNList.isEmpty()) {
+                                                i9CreatedList.add(i9FormData.getSsn());
                                                 this.createEmployee(onBoardingEmployeeDataDto, payrollInput, ApplicationConstants.EMPTY_STRING);
                                             } else {
                                                 if (!w9UpdateSSNList.contains(i9FormData.getSsn())) {
+                                                    i9CreatedList.add(i9FormData.getSsn());
                                                     this.createEmployee(onBoardingEmployeeDataDto, payrollInput, ApplicationConstants.EMPTY_STRING);
                                                 }
                                             }
@@ -1649,8 +1655,9 @@ public class ExternalController extends ErrorHandlingController {
                                     }
                                 }
                                 // I9 Create and W4 Create
-                                if (!i9EmployeeCreateData.isEmpty() && !w4EmployeeCreateData.isEmpty() && w9EmployeeCreateData.isEmpty()) {
+                                if (!i9EmployeeCreateData.isEmpty() && !w4EmployeeCreateData.isEmpty()) {
                                     Set<String> ssnCreateI9List = new HashSet<String>();
+                                    Set<String> i9ListToBeCreated = new HashSet<String>();
                                     for (PayrollInputDataDto i9CreateFormList : i9EmployeeCreateData) {
                                         EmployeeFormDataDto onBoardingEmployeeDataDto = null;
                                         PackageTrackingDetailsDto packageTrackingDetailsDto = new PackageTrackingDetailsDto();
@@ -1665,8 +1672,33 @@ public class ExternalController extends ErrorHandlingController {
                                         if (CommonUtil.nullCheck(createI9Data.getIsSkipped()) == 1) {
                                             batchDao.saveFileReviewLog(fileInputId, "Create I9 Employee : isSkipped" + " | " + "SSN : " + ssnI9Length + " | " + "LastName : " + createI9Data.getLastName() + " | " + "FirstName : " + createI9Data.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), createI9Data.getUpdateUser());
                                         } else {
-                                            ssnCreateI9List.add(createI9Data.getSsn());
-                                            this.createEmployee(onBoardingEmployeeDataDto, payrollInputI9, ApplicationConstants.EMPTY_STRING);
+                                            if(!i9EmployeeCreateData.isEmpty() && !w4EmployeeCreateData.isEmpty() && !w9EmployeeCreateData.isEmpty()) {
+                                                for (PayrollInputDataDto w4CreateFormList : w4EmployeeCreateData) {
+                                                    EmployeeFormDataDto w4OnboardingEmployeeDataDto = null;
+                                                    W4FormDto createW4Data = new W4FormDto();
+                                                    w4OnboardingEmployeeDataDto = mapper.readValue(w4CreateFormList.getPayrollInput(), EmployeeFormDataDto.class);
+                                                    createW4Data = w4OnboardingEmployeeDataDto.getW4FormDto();
+                                                    if (createW4Data.getSsn().equals(createI9Data.getSsn())) {
+                                                        i9ListToBeCreated.add(createI9Data.getSsn());
+                                                    }
+                                                }
+                                                if(!i9ListToBeCreated.isEmpty()){
+                                                    if(i9ListToBeCreated.contains(createI9Data.getSsn())){
+                                                        if(!i9CreatedList.isEmpty()){
+                                                            if(!i9CreatedList.contains(createI9Data.getSsn())){
+                                                                ssnCreateI9List.add(createI9Data.getSsn());
+                                                                this.createEmployee(onBoardingEmployeeDataDto, payrollInputI9, ApplicationConstants.EMPTY_STRING);
+                                                            }
+                                                        }else{
+                                                            ssnCreateI9List.add(createI9Data.getSsn());
+                                                            this.createEmployee(onBoardingEmployeeDataDto, payrollInputI9, ApplicationConstants.EMPTY_STRING);
+                                                        }
+                                                    }
+                                                }
+                                            }else{
+                                                ssnCreateI9List.add(createI9Data.getSsn());
+                                                this.createEmployee(onBoardingEmployeeDataDto, payrollInputI9, ApplicationConstants.EMPTY_STRING);
+                                            }
                                         }
                                     }
                                     for (PayrollInputDataDto w4CreateFormList : w4EmployeeCreateData) {
@@ -4703,7 +4735,7 @@ public class ExternalController extends ErrorHandlingController {
             eorId = i9FormData != null ? i9FormData.getEorId() : w4FormData.getEorId();
             user = i9FormData != null ? i9FormData.getUpdateUser() : w4FormData.getUpdateUser();
             employeeTypeId = i9FormData != null ? i9FormData.getEmployeeTypeId() : w4FormData.getEmployeeTypeId();
-            employeeStatus = CommonUtil.nullCheck(i9FormData.getEmployeeStatus());
+            employeeStatus = i9FormData != null ? CommonUtil.nullCheck(i9FormData.getEmployeeStatus()) : "";
             if (i9FormData != null) {
                 firstName = ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getFirstName())) ? "" : i9FormData.getFirstName().toUpperCase();
                 lastName = ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getLastName())) ? "" : i9FormData.getLastName().toUpperCase();
