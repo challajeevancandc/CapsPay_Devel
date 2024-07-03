@@ -28,7 +28,7 @@ CREATE NONCLUSTERED INDEX [IX_As_Expense_Scale_Rate_Expense_Definition_Id_Contra
 GO
 CREATE NONCLUSTERED INDEX [IX_As_Expense_Scale_Rate_Is_Deleted] ON [CapsPay].[As_Expense_Scale_Rate] ([Is_Deleted]) INCLUDE ([Contract_Id], [Expense_Definition_Id], [Scale_Rate]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_As_Expense_Scale_Rate_Expense_Definition_Id] ON [CapsPay].[As_Expense_Scale_Rate] ([Expense_Definition_Id]) INCLUDE ([Contract_Id], [Is_Deleted], [Scale_Rate], [Update_Count], [Updated_By], [Updated_On]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_As_Expense_Scale_Rate_Expense_Definition_Id] ON [CapsPay].[As_Expense_Scale_Rate] ([Expense_Definition_Id]) INCLUDE ([Contract_Id], [Is_Deleted], [Scale_Rate], [Update_Count], [Updated_By], [Updated_On]) WITH(SORT_IN_TEMPDB=ON,ONLINE=OFF) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[As_Expense_Scale_Rate] WITH NOCHECK ADD CONSTRAINT [FK_As_Expense_Scale_Rate_Contract_Id_Hg_Contract] FOREIGN KEY ([Contract_Id]) REFERENCES [CapsPay].[Hg_Contract] ([Contract_Id])
 GO

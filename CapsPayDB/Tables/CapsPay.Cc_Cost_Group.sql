@@ -73,5 +73,5 @@ END;
 GO
 CREATE NONCLUSTERED INDEX [IX_Cc_Cost_Group_Is_Deleted] ON [CapsPay].[Cc_Cost_Group] ([Is_Deleted]) INCLUDE ([Eor_Id], [Acct_Type]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Cc_Cost_Group_Eor_Id_Is_Deleted] ON [CapsPay].[Cc_Cost_Group] ([Eor_Id], [Is_Deleted]) INCLUDE ([Updated_On], [Updated_By], [Update_Count], [Cost_Group], [Acct_Type], [Description]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Cc_Cost_Group_Eor_Id_Is_Deleted] ON [CapsPay].[Cc_Cost_Group] ([Eor_Id], [Is_Deleted]) INCLUDE ([Updated_On], [Updated_By], [Update_Count], [Cost_Group], [Acct_Type], [Description]) WITH(SORT_IN_TEMPDB=ON,ONLINE=OFF) ON [PRIMARY]
 GO

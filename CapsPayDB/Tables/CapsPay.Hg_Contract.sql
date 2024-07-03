@@ -69,7 +69,7 @@ CREATE NONCLUSTERED INDEX [ix_Hg_Contract_Is_Deleted_Is_Home_Plan] ON [CapsPay].
 GO
 CREATE NONCLUSTERED INDEX [IX_Hg_Contract_Am_Contract_Type] ON [CapsPay].[Hg_Contract] ([Am_Contract_Type]) INCLUDE ([Contract_Name], [Description], [Contract_Type_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Hg_Contract_Is_Deleted] ON [CapsPay].[Hg_Contract] ([Is_Deleted]) INCLUDE ([Contract_Type_Id], [Contract_Name], [Am_Contract_Type], [Is_Force_Prem_Ot_Based_10], [Is_Apply_Producers_Week]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Hg_Contract_Is_Deleted] ON [CapsPay].[Hg_Contract] ([Is_Deleted]) INCLUDE ([Contract_Type_Id], [Contract_Name], [Am_Contract_Type], [Is_Force_Prem_Ot_Based_10], [Is_Apply_Producers_Week]) WITH(SORT_IN_TEMPDB=ON,ONLINE=OFF) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Hg_Contract] WITH NOCHECK ADD CONSTRAINT [FK_Hg_Contract_Contract_Type_Id_Hg_Contract_Type] FOREIGN KEY ([Contract_Type_Id]) REFERENCES [CapsPay].[Hg_Contract_Type] ([Contract_Type_Id])
 GO
