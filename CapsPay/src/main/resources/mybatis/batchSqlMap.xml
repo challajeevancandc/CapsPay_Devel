@@ -176,7 +176,7 @@
 		File_Reference_Id=#{fileRefId}, Is_File_Upload_In_Progress=0,
 		Updated_On=getdate(),Updated_By=37600
 		WHERE Batch_Id=#{batchId} AND Upload_File_Name=#{fileName}
-		AND Is_Deleted=0
+		AND Is_Deleted=0 AND file_type='TIMECARD_REVIEW'
 	</update>
 	
 	<select id="getFileUploadBatchDetails" resultType="com.capspay.dto.timecard.BatchFileUploadDto">
@@ -189,7 +189,7 @@
         JOIN CapsPay.Pa_Batch pb WITH (NOLOCK) ON pb.Batch_Id = finp.Batch_Id AND pb.Is_Deleted=0
         JOIN CapsPay.Payroll_Input pinp WITH (NOLOCK) ON pinp.Payroll_Input_Id = pb.Payroll_Input_Id AND pinp.Is_Deleted=0
         WHERE pinp.Package_Tracking_Id=#{packageTrackingId}
-        and finp.Is_Deleted=0 AND ISNULL(finp.Is_Reviewed,0)=0
+        and finp.Is_Deleted=0 AND ISNULL(finp.Is_Reviewed,0)=0 AND finp.file_type='TIMECARD_REVIEW'
 	</select>
 	
 	<select id="getJsonforBatchTimecarsds" parameterType="java.lang.Long" resultType="java.lang.String">
@@ -202,7 +202,7 @@
 	
 	<select id="getFileInputIdsForBatch" parameterType="java.lang.Long" resultType="java.lang.Integer">
 		select File_Input_Id from capspay.file_input WITH (NOLOCK) where Batch_Id=#{batchId} 
-		AND ISNULL(Is_Reviewed, 0)=0 AND ISNULL(Is_Deleted, 0)=0
+		AND ISNULL(Is_Reviewed, 0)=0 AND ISNULL(Is_Deleted, 0)=0  AND file_type='TIMECARD_REVIEW'
 	</select>
 	
 	<select id="getFileInputIdsForRefIds" parameterType="java.lang.String" resultType="com.capspay.dto.timecard.FileInputDto">
@@ -240,7 +240,7 @@
 		SELECT DISTINCT fi.File_Input_Id FROM 
 		CapsPay.File_Input fi WITH (NOLOCK) 
 		WHERE fi.Upload_File_Name=#{fileName} AND fi.Batch_Id=#{batchId}
-		AND ISNULL(fi.Is_Reviewed, 0)=0 AND ISNULL(fi.Is_Deleted, 0)=0
+		AND ISNULL(fi.Is_Reviewed, 0)=0 AND ISNULL(fi.Is_Deleted, 0)=0 AND fi.file_type='TIMECARD_REVIEW'
 	</select>
 	
 	<select id="getBatchTypeByBatchId" parameterType="java.lang.Long" resultType="java.lang.String">
@@ -284,6 +284,7 @@
 		FROM CapsPay.File_Input finp 
 		WHERE finp.Is_Reviewed=0 AND finp.Is_Deleted=0 
 		AND finp.Batch_Id=#{batchId}
+		AND finp.file_type='TIMECARD_REVIEW'
 	
 		UPDATE finp SET finp.Is_Processed=1,finp.Updated_On=GETDATE(),finp.Updated_By=#{userId}
 		FROM CapsPay.Payroll_Input finp 
@@ -358,7 +359,7 @@
 		SELECT fi.File_Input_Id 
 		FROM CapsPay.File_Input fi
 		WHERE fi.File_Reference_Id IS NULL AND ISNULL(fi.Is_Reviewed, 0)=0
-		AND fi.Is_Deleted=1 AND fi.Batch_Id=#{batchId}
+		AND fi.Is_Deleted=1 AND fi.Batch_Id=#{batchId} AND fi.file_type='TIMECARD_REVIEW'
 		ORDER BY 1
     </select>
     
