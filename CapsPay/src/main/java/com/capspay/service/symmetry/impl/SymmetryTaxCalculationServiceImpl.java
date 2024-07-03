@@ -2313,7 +2313,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							new Rate(0), 
 							Money.zero());	
 				}
-				if(stateGrossDto.getStateCode().equals("08") && stateGrossDto.getStateGeoCode().contains("201738")) {
+				if(stateGrossDto.getStateCode().equals("08")) {
 					ste.setJurisdictionData("08-000-0000-FLI-000", 
 							gtnData.getResLocationCode(),
 							gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
