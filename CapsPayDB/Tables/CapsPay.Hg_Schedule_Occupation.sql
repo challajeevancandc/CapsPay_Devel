@@ -54,7 +54,7 @@ CREATE NONCLUSTERED INDEX [IX_Hg_Schedule_Occupation_Schedule_Id_Is_Deleted] ON 
 GO
 CREATE NONCLUSTERED INDEX [IX_Hg_Schedule_Occupation_Wcomp_Type_Code_Is_Deleted] ON [CapsPay].[Hg_Schedule_Occupation] ([Wcomp_Type_Code], [Is_Deleted]) INCLUDE ([Schedule_Occupation_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Hg_Schedule_Occupation_Is_Active_Is_Deleted] ON [CapsPay].[Hg_Schedule_Occupation] ([Is_Deleted], [Is_Active]) INCLUDE ([Schedule_Id], [Occ_Code], [Description]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Hg_Schedule_Occupation_Is_Active_Is_Deleted] ON [CapsPay].[Hg_Schedule_Occupation] ([Is_Deleted], [Is_Active]) INCLUDE ([Schedule_Id], [Occ_Code], [Description]) WITH(SORT_IN_TEMPDB=ON,ONLINE=OFF) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Hg_Schedule_Occupation] WITH NOCHECK ADD CONSTRAINT [FK_Hg_Schedule_Occupation_Schedule_Id_Hg_Schedule] FOREIGN KEY ([Schedule_Id]) REFERENCES [CapsPay].[Hg_Schedule] ([Schedule_Id])
 GO

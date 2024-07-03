@@ -314,11 +314,11 @@ CREATE NONCLUSTERED INDEX [IX_Ps_Pay_Sheet_Pay_Sheet_Id_Invoice_Group_Id_Is_Dele
 GO
 CREATE NONCLUSTERED INDEX [Ix_ps_pay_sheet_is_deleted_Invoice_Group_Id] ON [CapsPay].[Ps_Pay_Sheet] ([Invoice_Group_Id], [Is_Deleted]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Ps_Pay_Sheet_Is_Error_Is_Deleted_Invoice_Group_Id] ON [CapsPay].[Ps_Pay_Sheet] ([Invoice_Group_Id], [Is_Error], [Is_Deleted]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Ps_Pay_Sheet_Is_Error_Is_Deleted_Invoice_Group_Id] ON [CapsPay].[Ps_Pay_Sheet] ([Invoice_Group_Id], [Is_Error], [Is_Deleted]) WITH(SORT_IN_TEMPDB=ON,ONLINE=OFF) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Ps_Pay_Sheet_Employee_Type_Id_Is_Deleted] ON [CapsPay].[Ps_Pay_Sheet] ([Employee_Type_Id], [Is_Deleted]) INCLUDE ([Check_Number], [Eor_Employee_Id], [Pay_Sheet_Reprint_Id], [Pay_Date], [Invoice_Group_Id]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Ps_Pay_Sheet_Employee_Type_Id_Is_Deleted] ON [CapsPay].[Ps_Pay_Sheet] ([Employee_Type_Id], [Is_Deleted]) INCLUDE ([Check_Number], [Eor_Employee_Id], [Pay_Sheet_Reprint_Id], [Pay_Date], [Invoice_Group_Id]) WITH(SORT_IN_TEMPDB=ON,ONLINE=OFF) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Ps_Pay_Sheet_Is_Deleted_Pay_Date] ON [CapsPay].[Ps_Pay_Sheet] ([Is_Deleted], [Pay_Date]) INCLUDE ([Invoice_Group_Id], [Eor_Employee_Id], [Employee_Type_Id], [Pay_Sheet_Id]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Ps_Pay_Sheet_Is_Deleted_Pay_Date] ON [CapsPay].[Ps_Pay_Sheet] ([Is_Deleted], [Pay_Date]) INCLUDE ([Invoice_Group_Id], [Eor_Employee_Id], [Employee_Type_Id], [Pay_Sheet_Id]) WITH(SORT_IN_TEMPDB=ON,ONLINE=OFF) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Ps_Pay_Sheet] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Pay_Sheet_Agent_Id_Ax_Agent] FOREIGN KEY ([Agent_Id]) REFERENCES [CapsPay].[Ax_Agent] ([Agent_Id])
 GO
