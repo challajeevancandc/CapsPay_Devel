@@ -1467,6 +1467,8 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 
 				occupation.setOccCode(headerWise.get(0).get("occCode") == null ? null : headerWise.get(0).get("occCode").toString());
 				occupation.setOccDesc(headerWise.get(0).get("occDesc") == null ? null : headerWise.get(0).get("occDesc").toString());
+				occupation.setDayOccDesc(headerWise.get(0).get("dayOccDesc") == null ? null : headerWise.get(0).get("dayOccDesc").toString());
+				occupation.setDayOccCode(headerWise.get(0).get("dayOccCode") == null ? null : headerWise.get(0).get("dayOccCode").toString());
 				timecard.setOccupation(occupation);
 
 				union.setUnionId(headerWise.get(0).get("unionId") == null ? null : headerWise.get(0).get("unionId").toString());
@@ -1535,6 +1537,8 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 
 					occDay.setOccDesc(detail.get("occDesc") == null ? null : detail.get("occDesc").toString());
 					occDay.setOccCode(detail.get("occCode") == null ? null : detail.get("occCode").toString());
+					occDay.setDayOccDesc(detail.get("dayOccDesc") == null ? null : detail.get("dayOccDesc").toString());
+					occDay.setDayOccCode(detail.get("dayOccCode") == null ? null : detail.get("dayOccCode").toString());
 					timecardDetails.setOccupation(occDay);
 
 					dealDay.setGuaranteeHours(guaranteeHours == null || guaranteeHours.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(guaranteeHours));
