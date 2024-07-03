@@ -133,7 +133,7 @@
         SELECT #{batchId} AS batchId, 1 AS enableTCReviewLog
         WHERE EXISTS
         (SELECT 1 FROM CapsPay.File_Input WITH (NOLOCK)
-        WHERE Batch_Id=#{batchId} AND file_type='TIMECARD_REVIEW')),
+        WHERE Batch_Id=#{batchId} AND file_type='TIMECARD_REVIEW' AND IS_Deleted=0)),
               uploadButton
         AS
         (
