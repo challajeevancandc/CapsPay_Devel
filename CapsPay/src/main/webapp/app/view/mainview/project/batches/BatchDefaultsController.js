@@ -523,7 +523,21 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
             'projectId' : Helper._projectId,
             'isExternalUser' : 0
         });
-        projectStore.load();
+        projectStore.load(function (records, operation, success) {
+            if (success) {
+                var homeState = Ext.create('CapsPay.model.project.ProjectLocations',{
+                    projectLocationId: 0,
+                    locationCode: 'HOME STATE',
+                });
+                projectLocationStore.insert(projectLocationStore.length, homeState);
+                var blank = Ext.create('CapsPay.model.project.ProjectLocations',{
+                    projectLocationId: -1,
+                    locationCode: '',
+                });
+                projectLocationStore.insert(projectLocationStore.length, blank);
+            }
+
+        });
         me.loadBatchDefaults(selectedRecord.batchId);
         me.lookupReference('endDate').focus();
 
@@ -1063,52 +1077,61 @@ onBeforeClose : function () {
                deleteRecord.isDeleteAll = selectedRecord.length == me.lookupReference('batchDefualtsFGrid').getStore().data.length ? 1 : 0;
                recordsToBeDeleted.push(deleteRecord);
            }
-        }
-        Ext.Ajax.request({
-            url: 'batchController/deleteBatchDefaultDetail',
-            timeout: 36000,
-            method: 'POST',
-            jsonData: recordsToBeDeleted,
-            success: function (response, opts) {
-                var data = Ext.decode(response.responseText);
-                data[0].updatedOn != undefined ?  me.lookupReference('updateDatetime').setValue(Ext.Date.format(new Date(data[0].updatedOn),'Y-m-d H:i:s')) : me.lookupReference('updateDatetime').setValue('');
-                data[0].updatedUserName != undefined ? me.lookupReference('lastUpdatedBy').setValue(data[0].updatedUserName) : me.lookupReference('lastUpdatedBy').setValue('');
-                var gridData = me.lookupReference('batchDefualtsFGrid').getStore().data;
-                if(selectedRecord.length == me.lookupReference('batchDefualtsFGrid').getStore().data.length){
-                    gridData.removeAll();
-                    me.lookupReference('batchdefaultsave').disable();
-                    for(var i=1;i<11;i++){
-                        me.lookupReference('payTypeTxtField'.concat(i)).setValue(null);
-                        me.lookupReference('payTypeDescription'.concat(i)).setValue(null);
-                        me.lookupReference('payTypeIdTxtField'.concat(i)).setValue(null);
-                        me.lookupReference('amt'.concat(i)).setValue(null);
-                    }
-                    me.dbData = [];
-                }else{
-                    for(var i=0;i<selectedRecord.length;i++){
-                        for(var j=0;j<me.dbData.length;j++){
-                            if(me.dbData[j].identifier == selectedRecord[i].data.identifier){
-                                me.dbData.splice(j,1);
-                                break;
-                            }
+        }if(recordsToBeDeleted.length !=0){
+            Ext.Ajax.request({
+                url: 'batchController/deleteBatchDefaultDetail',
+                timeout: 36000,
+                method: 'POST',
+                jsonData: recordsToBeDeleted,
+                success: function (response, opts) {
+                    var data = Ext.decode(response.responseText);
+                    data[0].updatedOn != undefined ?  me.lookupReference('updateDatetime').setValue(Ext.Date.format(new Date(data[0].updatedOn),'Y-m-d H:i:s')) : me.lookupReference('updateDatetime').setValue('');
+                    data[0].updatedUserName != undefined ? me.lookupReference('lastUpdatedBy').setValue(data[0].updatedUserName) : me.lookupReference('lastUpdatedBy').setValue('');
+                    var gridData = me.lookupReference('batchDefualtsFGrid').getStore().data;
+                    if(selectedRecord.length == me.lookupReference('batchDefualtsFGrid').getStore().data.length){
+                        gridData.removeAll();
+                        me.lookupReference('batchdefaultsave').disable();
+                        for(var i=1;i<11;i++){
+                            me.lookupReference('payTypeTxtField'.concat(i)).setValue(null);
+                            me.lookupReference('payTypeDescription'.concat(i)).setValue(null);
+                            me.lookupReference('payTypeIdTxtField'.concat(i)).setValue(null);
+                            me.lookupReference('amt'.concat(i)).setValue(null);
                         }
-                        var index = gridData.indexOf(selectedRecord[i].data);
-                        gridData.removeAt(index);
+                        me.dbData = [];
+                    }else{
+                        for(var i=0;i<selectedRecord.length;i++){
+                            for(var j=0;j<me.dbData.length;j++){
+                                if(me.dbData[j].identifier == selectedRecord[i].data.identifier){
+                                    me.dbData.splice(j,1);
+                                    break;
+                                }
+                            }
+                            var index = gridData.indexOf(selectedRecord[i].data);
+                            gridData.removeAt(index);
+                        }
+                    }
+                    if(data[0].isDeleteAll == 1){
+                        me.lookupReference('endDate').setValue(null);
+                        me.lookupReference('isCombinedToOneLine').setValue(false);
+                        me.lookupReference('isExcludeWeekends').setValue(false);
+                    }
+                    Ext.MessageBox.hide();
+                }, failure: function (response) {
+                    Ext.MessageBox.hide();
+                    if (response.responseText) {
+                        Ext.Msg.alert('Error', response.responseText);
                     }
                 }
-                if(data[0].isDeleteAll == 1){
-                    me.lookupReference('endDate').setValue(null);
-                    me.lookupReference('isCombinedToOneLine').setValue(false);
-                    me.lookupReference('isExcludeWeekends').setValue(false);
-                }
-                Ext.MessageBox.hide();
-            }, failure: function (response) {
-                Ext.MessageBox.hide();
-                if (response.responseText) {
-                    Ext.Msg.alert('Error', response.responseText);
-                }
+            });
+        }else{
+            for(var i=0;i<selectedRecord.length;i++){
+                var index = me.lookupReference('batchDefualtsFGrid').getStore().data.indexOf(selectedRecord[i].data);
+               if(index != -1){
+                   me.lookupReference('batchDefualtsFGrid').getStore().data.removeAt(index);
+               }
             }
-        });
+        }
+        Ext.MessageBox.hide();
     },
     enableDisableAllFields: function (enable) {
         var me = this;
