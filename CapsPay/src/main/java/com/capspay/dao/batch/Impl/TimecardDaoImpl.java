@@ -58,6 +58,9 @@ public class TimecardDaoImpl implements TimecardDao {
 	@Autowired
 	CommonDao commonDao;
 
+	@Autowired
+	private SqlSessionTemplate externalRSessionTemplate;
+
 	@Override
 	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize, String filterParams) {
 		logger.info("TimecardDaoImpl -> getTimecardsList");
