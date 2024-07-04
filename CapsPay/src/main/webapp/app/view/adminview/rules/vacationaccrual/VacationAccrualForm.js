@@ -68,6 +68,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualForm',{
                                         autoHeight: true,
                                         frame: true,
                                         overflowY: 'auto',
+                                        bodyStyle: 'background-color: grey;',
                                         model: 'CapsPay.model.rules.VacationAccrualHistory',
                                         columns: [{
                                             text: 'Check Number',

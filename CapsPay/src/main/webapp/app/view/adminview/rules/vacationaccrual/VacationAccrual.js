@@ -37,7 +37,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
             maxWidth: 500,
             items: [{
                 columnWidth: 1.76,
-                frame: true,
+                //frame: true,
                 height: 256,
                 xtype: 'form',
                 margin: '0 0 0 35',
@@ -508,7 +508,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
             items: [, {
                 xtype: 'form',
                 width: 500,
-                frame: true,
+               // frame: true,
                 height: 256,
 
                 reference: 'vacationEmpSearchForm',
