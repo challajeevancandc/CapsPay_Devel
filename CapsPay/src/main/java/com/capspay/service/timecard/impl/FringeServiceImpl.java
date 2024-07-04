@@ -1675,7 +1675,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			BigDecimal frAmount = BigDecimal.ZERO;
 			if(fringeDetails.getErMatchMaxPercent().compareTo(BigDecimal.ZERO) > 0 && eorEmployee401KDeductionList.size() > 0){
 				frAmount = this.getFinalFringeRateCalculation(eorEmployee401KDeductionList, fringeDetails.getErMatchMaxPercent(), quantity.multiply(fringeDetails.getMultiplierAmount()));
-				fringeDetails.setErMatchMaxPercentRate(frAmount.divide(quantity.multiply(fringeDetails.getMultiplierAmount()), 4, 0));
+				fringeDetails.setErMatchMaxPercentRate(frAmount.divide(quantity.multiply(fringeDetails.getMultiplierAmount()), 8, RoundingMode.HALF_UP));
 			}else {
 				frAmount = quantity.multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP);
 			}
@@ -1785,7 +1785,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			fringeDetails.setFringeQuantity(fringeDetails.getTotalGross().add(npAmount));
 			if(fringeDetails.getErMatchMaxPercent().compareTo(BigDecimal.ZERO) > 0 && eorEmployee401KDeductionList.size() > 0){
 				frAmount = this.getFinalFringeRateCalculation(eorEmployee401KDeductionList, fringeDetails.getErMatchMaxPercent(), fringeDetails.getFringeQuantity().multiply(fringeDetails.getMultiplierAmount()));
-				fringeDetails.setErMatchMaxPercentRate(frAmount.divide(fringeDetails.getFringeQuantity().multiply(fringeDetails.getMultiplierAmount()), 4, 0));
+				fringeDetails.setErMatchMaxPercentRate(frAmount.divide(fringeDetails.getFringeQuantity().multiply(fringeDetails.getMultiplierAmount()), 8, RoundingMode.HALF_UP));
 			}else {
 				frAmount = fringeDetails.getFringeQuantity().multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP);
 			}
