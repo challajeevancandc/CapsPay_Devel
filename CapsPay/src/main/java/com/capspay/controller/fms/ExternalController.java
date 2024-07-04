@@ -1737,7 +1737,6 @@ public class ExternalController extends ErrorHandlingController {
                                     }
                                 }
                                 if (!employeeFormDDData.isEmpty()) {
-                                    automationTimecardService.updatedReviewLogForBatchFiles(batchId, "DD Process Started", Integer.parseInt(userId.trim()));
                                     Map<String, List<OnboardingDirectDepositDetailsDto>> eorEmployeePayrollMap = new HashMap<String, List<OnboardingDirectDepositDetailsDto>>();
                                     Map<String, OnboardingEmployeeDirectDepositFormDto> ddFormDtoMap = new HashMap<String, OnboardingEmployeeDirectDepositFormDto>();
                                     Map<String, List<OnboardingEmployeeDirectDepositFormDto>> ddFormDtoMap2 = new HashMap<String, List<OnboardingEmployeeDirectDepositFormDto>>();
@@ -1846,7 +1845,6 @@ public class ExternalController extends ErrorHandlingController {
                                             }
                                         }
                                     }
-                                    automationTimecardService.updatedReviewLogForBatchFiles(batchId, "DD Process Completed", Integer.parseInt(userId.trim()));
                                 }
                                 commonDao.saveAPILog(methodName, "Updating Batch Status", "Entering into 'updateBatchStatus' method: " + batchId, userId);
                                 timecardService.updateBatchStatus(batchId, Integer.valueOf(userId), batchStatus);
