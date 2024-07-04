@@ -546,6 +546,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
             binding: [{
                 key: 'c',
                 alt: true,
+                ctrl: false,
                 fn: function (keyCode, e) {
                     if(me.lookupReference('CopyDown') && !me.lookupReference('CopyDown').isDisabled()){
                         me.onCopyDown();
@@ -554,6 +555,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
             }, {
                 key: 'd',
                 alt: true,
+                ctrl: false,
                 fn: function (keyCode, e) {
                     if (me.lookupReference('Duplicate') && !me.lookupReference('Duplicate').isDisabled()) {
                         me.onDuplicate();
@@ -562,6 +564,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
             },{
                 key: 's',
                 alt: true,
+                ctrl: false,
                 fn: function (keyCode, e) {
                     if(me.lookupReference('batchdefaultsave') ){
                         me.onBatchDefaultsSave();
@@ -570,6 +573,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
             },{
                 key: 'r',
                 alt: true,
+                ctrl: false,
                 fn: function (keyCode, e) {
                     if(me.lookupReference('refresh') ){
                         me.onRefresh();
@@ -578,14 +582,16 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
             },{
                 key: 8, // Backspace
                 alt: true,
+                ctrl: false,
                 fn: function (keyCode, e) {
                     if (me.lookupReference('clear')) {
                         me.onClear();
                     }
                 }
             },{
-                key: Ext.event.Event.DELETE, // Delete key
+                key: 8, // Delete key
                 ctrl: true,
+                alt: false,
                 fn: function (keyCode, e) {
                     if (me.lookupReference('delete') && !me.lookupReference('delete').isDisabled()) {
                         me.onDelete();
@@ -594,6 +600,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
             },{
                 key: 'w',
                 alt: true,
+                ctrl: false,
                 fn: function (keyCode, e) {
                     if(me.lookupReference('addRow')  &&!me.lookupReference('addRow').isDisabled()){
                         me.onAddRow();
@@ -611,6 +618,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
             },{
                 key: 'p',
                 alt: true,
+                ctrl: false,
                 fn: function (keyCode, e) {
                     if(me.lookupReference('addPayType')  && !me.lookupReference('addPayType').isDisabled()){
                         me.onAddPayType();
