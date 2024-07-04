@@ -350,7 +350,7 @@
 		SELECT fi.File_Input_Id 
 		FROM CapsPay.File_Input fi
 		WHERE fi.File_Reference_Id IS NOT NULL AND ISNULL(fi.Is_Reviewed, 0)=0
-		AND ISNULL(fi.Is_Deleted, 0)=0 AND fi.Batch_Id=#{batchId}
+		AND ISNULL(fi.Is_Deleted, 0)=0 AND fi.Batch_Id=#{batchId} AND fi.file_type='TIMECARD_REVIEW'
 		ORDER BY 1
     </select>
     
