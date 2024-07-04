@@ -936,6 +936,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		}
 		// Insert Or Update ClientEmployee - Assign clientEmployeeId
 		BeanUtils.copyProperties(clientEmployee, crewTimecardDto);
+		clientEmployee.setSscn(crewTimecardDto.getSsn());
 		clientEmployee.setDeleted(0);
 		clientEmployee.setUpdateDatetime(new Date());
 		clientEmployee.setIsCorpInd(0);
