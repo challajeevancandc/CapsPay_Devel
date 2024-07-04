@@ -258,6 +258,7 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 	}
 
 	@Override
+	@Transactional(propagation = Propagation.REQUIRED)
 	public void updateInvoiceNumberTImestamp(Integer invoiceNumber) {
 		Map<String,Object> params=new HashMap<String,Object>();
 		params.put("invoiceNumber", invoiceNumber);

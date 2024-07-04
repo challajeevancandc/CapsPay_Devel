@@ -25,7 +25,8 @@ AS
             Timecard_Header_Id AS timecardHeaderId,
             Status             AS timecardStatus,
             Paid_Gross         AS paidGross,
-            Total_Gross        AS totalGross
+            Total_Gross        AS totalGross,
+			is_calc_error AS batchErrorCount
         FROM
             CapsPay.Tc_Timecard_Header tch
         WHERE
