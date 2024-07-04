@@ -529,12 +529,12 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                     projectLocationId: 0,
                     locationCode: 'HOME STATE',
                 });
-                projectLocationStore.insert(projectLocationStore.length, homeState);
+                projectLocationStore.insert(projectStore.length, homeState);
                 var blank = Ext.create('CapsPay.model.project.ProjectLocations',{
                     projectLocationId: -1,
                     locationCode: '',
                 });
-                projectLocationStore.insert(projectLocationStore.length, blank);
+                projectLocationStore.insert(projectStore.length, blank);
             }
 
         });
