@@ -63,6 +63,8 @@ AS
                 CapsPay.Pr_Deduction_Type         ded_type
                     ON ded_type.Deduction_Type_Id = emp_ded.Deduction_Type_Id
                        AND ded_type.Is_Deleted = 0
+					   AND (ISNULL(ded_type.Is_AICP_401K,0)=0 OR ( ISNULL(ded_type.Is_AICP_401K,0)=1 
+																			 AND ISNULL(cl.Is_AICP_401K,0)=1))
             JOIN
                 CapsPay.Pr_Deduction_Class        ded_class
                     ON ded_class.Deduction_Class_Id = ded_type.Deduction_Class_Id
