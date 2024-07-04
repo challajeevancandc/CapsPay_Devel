@@ -264,7 +264,7 @@
               <Valve className="org.apache.catalina.valves.RemoteIpValve" remoteIpHeader="x-forwarded-for"  protocolHeaderHttpsValue="https" />
               <Valve className="org.apache.catalina.valves.AccessLogValve" directory="logs"
                prefix="localhost_access_log" suffix=".txt"
-               pattern="%h %l %u %t &quot;%r&quot; %s %b" />
+               pattern="%{X-Forwarded-For}i %h %l %u %t &quot;%r&quot; %s %b" />
 		<Valve className="org.apache.catalina.valves.ErrorReportValve"  showServerInfo="false"/>
       </Host>
     </Engine>
