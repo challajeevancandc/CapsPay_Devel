@@ -1708,10 +1708,13 @@ public class ExternalController extends ErrorHandlingController {
                                         onBoardingEmployeeDataDto = mapper.readValue(w4CreateFormList.getPayrollInput(), EmployeeFormDataDto.class);
                                         createW4Data = onBoardingEmployeeDataDto.getW4FormDto();
                                         payrollInputW4 = commonDao.getEntityById(PayrollInput.class, w4CreateFormList.getPayrollInputId());
-                                        if (ssnCreateI9List.contains(createW4Data.getSsn())) {
+                                        if (!ssnCreateI9List.isEmpty() && ssnCreateI9List.contains(createW4Data.getSsn())) {
                                             Thread.sleep(5000); //This is regarding for Effective Date for Fed W4
                                             this.updateEmployee(onBoardingEmployeeDataDto, payrollInputW4);
-                                        } else {
+                                        } else if(ssnCreateI9List.isEmpty() && !i9CreatedList.isEmpty() && i9CreatedList.contains(createW4Data.getSsn())){
+                                            Thread.sleep(5000); //This is regarding for Effective Date for Fed W4
+                                            this.updateEmployee(onBoardingEmployeeDataDto, payrollInputW4);
+                                        }else {
                                             this.createEmployee(onBoardingEmployeeDataDto, payrollInputW4, ApplicationConstants.EMPTY_STRING);
                                         }
                                     }
