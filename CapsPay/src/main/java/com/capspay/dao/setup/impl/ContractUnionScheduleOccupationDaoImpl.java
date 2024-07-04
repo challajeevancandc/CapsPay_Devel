@@ -5,6 +5,7 @@ import java.util.*;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.utils.CommonUtil;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -32,6 +33,9 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
+
+	@Autowired
+	CommonDao commonDao;
 
 	@Override
 	public List<TimecardOccupationComboDto> getOccupationComboListForTimecard(Integer clientId, Integer projectId, String unionId, Integer locationId, String contractType, Integer isHRCSchedules) {
@@ -100,7 +104,7 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 	@Override
 	public void deleteContractUnionScheduleOccupation(List<ContractUnionScheduleOccupationDto> contractUnionScheduleOccupationDto)throws Exception {
 		logger.info("ContractUnionScheduleOccupationDaoImpl -> deleteContractUnionScheduleOccupation");
-		String msg="";
+		String msg="",methodName = new Throwable().getStackTrace()[0].getMethodName(),step="DeleteOccupation";
 		for(ContractUnionScheduleOccupationDto cusoList: contractUnionScheduleOccupationDto){
 			Integer scheduleOccId = cusoList.getContractUnionScheduleOccupationId();
 			ContractUnionScheduleOccupation csu = entityManager.find(ContractUnionScheduleOccupation.class, scheduleOccId);
@@ -117,6 +121,7 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 				csu.setUpdateUser(cusoList.getUpdateUser());
 				csu.setUpdateDatetime(new Date());
 				entityManager.merge(csu);
+				commonDao.saveAPILog(methodName,step,"Deleting Occupation :"+csu.getContractUnionScheduleOccupationId() +" - "+csu.getDescription(),csu.getUpdateUser()+"");
 				//sessionTemplate.update("contractUnionSheduleOccupationSqlMap.deleteContractUnionScheduleOccupation", contractUnionScheduleOccupationDto);
 			} else {
 				msg+="'"+csu.getDescription()+"' ";
