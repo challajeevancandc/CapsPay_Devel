@@ -4383,7 +4383,6 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 				var timecardHeaderId = data[j].timecardHeaderId;
 				var paidgross = data[j].paidGross;
 				var totalGross = data[j].totalGross;
-				var grid = me.lookupReference('timecardGrid');
 				if (data[j].batchErrorCount != null)
 					batchErrors = batchErrors + data[j].batchErrorCount;
 				var index = store.findExact('timecardHeaderId', timecardHeaderId);
