@@ -2651,33 +2651,33 @@ AS
                        created_on,
                        updated_on,
                        updated_by)
-          SELECT     timecard_header_id,
+          SELECT     t1.timecard_header_id,
                      t1.tax_type_id,
-                     schedule_occupation_id,
-                     work_date,
-                     work_state,
-                     is_flat,
-                     amount_billed_on,
-                     taxable_amount,
-                     tax_rate,
-                     calc_by,
-                     amount,
+                     t1.schedule_occupation_id,
+                     t1.work_date,
+                     t1.work_state,
+                     t1.is_flat,
+                     t1.amount_billed_on,
+                     t1.taxable_amount,
+                     t1.tax_rate,
+                     t1.calc_by,
+                     t1.amount,
                      t1.description,
-                     country,
+                     t1.country,
                      t1.state,
-                     client_prod_job_num_id,
-                     tk1_val_fringe,
-                     tk1_val,
-                     tk2_val,
-                     tk3_val,
-                     tk4_val,
-                     tk5_val,
-                     tk6_val,
-                     tk7_val,
-                     tk8_val,
-                     tk9_val,
-                     tk10_val,
-                     RIGHT(isnull(tk_work_state, ''), 2) AS tk_work_state,
+                     t1.client_prod_job_num_id,
+                     t1.tk1_val_fringe,
+                     t1.tk1_val,
+                     t1.tk2_val,
+                     t1.tk3_val,
+                     t1.tk4_val,
+                     t1.tk5_val,
+                     t1.tk6_val,
+                     t1.tk7_val,
+                     t1.tk8_val,
+                     t1.tk9_val,
+                     t1.tk10_val,
+                     RIGHT(isnull(t1.tk_work_state, ''), 2) AS tk_work_state,
                      pt.tax_type,
                      t1.is_deleted,
                      t1.update_count,
@@ -3055,7 +3055,7 @@ AS
                   zz.timecard_header_id,
                   tcg.work_start_date
 
-                UPDATE Capspay.Tc_Timecard_Billing_Deduction
+                UPDATE tcb
                 SET    client_prod_job_num_id = CASE
                                                   WHEN tcb.work_date IS NULL THEN
                                                     zz.client_prod_job_num_id
@@ -3076,7 +3076,7 @@ AS
                        AND ((zz.client_prod_job_num_id_tcg > 0)
                              OR (zz.client_prod_job_num_id > 0))
 
-                UPDATE Capspay.Tc_Timecard_Billing_Fee
+                UPDATE tcb
                 SET    client_prod_job_num_id = CASE
                                                   WHEN tcb.work_date IS NULL THEN
                                                     zz.client_prod_job_num_id
@@ -3097,7 +3097,7 @@ AS
                        AND ((zz.client_prod_job_num_id_tcg > 0)
                              OR (zz.client_prod_job_num_id > 0))
 
-                UPDATE Capspay.Tc_Timecard_Billing_Tax
+                UPDATE tcb
                 SET    client_prod_job_num_id = CASE
                                                   WHEN tcb.work_date IS NULL THEN
                                                     zz.client_prod_job_num_id
@@ -3118,7 +3118,7 @@ AS
                        AND ((zz.client_prod_job_num_id_tcg > 0)
                              OR (zz.client_prod_job_num_id > 0))
 
-                UPDATE Capspay.Tc_Timecard_Billing_Workers_Comp
+                UPDATE tcb
                 SET    client_prod_job_num_id = CASE
                                                   WHEN tcb.work_date IS NULL THEN
                                                     zz.client_prod_job_num_id
@@ -3139,7 +3139,7 @@ AS
                        AND ((zz.client_prod_job_num_id_tcg > 0)
                              OR (zz.client_prod_job_num_id > 0))
 
-                UPDATE Capspay.Tc_Timecard_Billing_Deduction
+                UPDATE tcb
                 SET    tk1_val = zz.tk1_val
                 FROM   #tmp_timecard_billing_cpjn zz
                        INNER JOIN Capspay.Tc_Timecard_Billing_Deduction tcb ON tcb.timecard_header_id = zz.timecard_header_id
@@ -3150,7 +3150,7 @@ AS
                        AND isnull(tcb.tk1_val, '') = ''
                        AND isnull(zz.tk1_val, '') > ''
 
-                UPDATE Capspay.Tc_Timecard_Billing_Fee
+                UPDATE tcb
                 SET    tk1_val = zz.tk1_val
                 FROM   #tmp_timecard_billing_cpjn zz
                        INNER JOIN Capspay.Tc_Timecard_Billing_Fee tcb ON tcb.timecard_header_id = zz.timecard_header_id
@@ -3161,7 +3161,7 @@ AS
                        AND isnull(tcb.tk1_val, '') = ''
                        AND isnull(zz.tk1_val, '') > ''
 
-                UPDATE Capspay.Tc_Timecard_Billing_Tax
+                UPDATE tcb
                 SET    tk1_val = zz.tk1_val
                 FROM   #tmp_timecard_billing_cpjn zz
                        INNER JOIN Capspay.Tc_Timecard_Billing_Tax tcb ON tcb.timecard_header_id = zz.timecard_header_id
@@ -3172,7 +3172,7 @@ AS
                        AND isnull(tcb.tk1_val, '') = ''
                        AND isnull(zz.tk1_val, '') > ''
 
-                UPDATE Capspay.Tc_Timecard_Billing_Workers_Comp
+                UPDATE tcb
                 SET    tk1_val = zz.tk1_val
                 FROM   #tmp_timecard_billing_cpjn zz
                        INNER JOIN Capspay.Tc_Timecard_Billing_Workers_Comp tcb ON tcb.timecard_header_id = zz.timecard_header_id
