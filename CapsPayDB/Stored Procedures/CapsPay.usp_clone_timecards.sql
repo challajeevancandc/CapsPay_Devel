@@ -1552,7 +1552,6 @@ AS
             FROM   CapsPay.Tc_Fringe tcf
                    INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tcf.Timecard_Header_Id
                                                                 AND tch.Is_Deleted = 0
-				   JOIN CapsPay.Fr_Fringe_Line frl ON frl.Fr_Fringe_Line_Id = tcf.Fr_Fringe_Line_Id AND frl.Is_Deleted=0 AND frl.Is_Info_Only=0
             WHERE  tch.Temp_Id = @P_Clone_Timecard_Header_Id;
 
             UPDATE CapsPay.tc_expense
