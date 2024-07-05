@@ -110,6 +110,8 @@ public class TimecardHeaderDto implements Serializable {
 	private String timecardStatus;
 	
 	private String source;
+
+	private Integer batchErrorCount;
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
@@ -853,5 +855,13 @@ public class TimecardHeaderDto implements Serializable {
 
 	public void setSource(String source) {
 		this.source = source;
+	}
+
+	public Integer getBatchErrorCount() {
+		return batchErrorCount;
+	}
+
+	public void setBatchErrorCount(Integer batchErrorCount) {
+		this.batchErrorCount = batchErrorCount;
 	}
 }

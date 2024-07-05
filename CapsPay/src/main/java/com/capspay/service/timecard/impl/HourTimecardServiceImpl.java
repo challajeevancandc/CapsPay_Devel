@@ -228,7 +228,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 		calculateHourlyPayRateForHourTimecard(hourTimecardDto);
 
-		Map<String, Integer> saveProjectEmployeeMap = new HashMap<String, Integer>();
+	Map<String, Integer> saveProjectEmployeeMap = new HashMap<String, Integer>();
 		try {
 			
 			Map<Integer, HashMap<Integer, Integer>> projectOccupationMap = new HashMap<Integer, HashMap<Integer, Integer>>();
@@ -255,7 +255,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				// Insert Or Update ClientEmployee - Assign clientEmployeeId
 				if ((hourTimecardDto.getClientEmployeeId() == null || hourTimecardDto.getClientEmployeeId() < 1) && hourTimecardGrossDto.getDeleted() == 0) {
 					BeanUtils.copyProperties(hourTimecardDto, clientEmployee);
-					
+					clientEmployee.setSscn(hourTimecardDto.getSsn());
 					clientEmployee.setDeleted(0);
 					clientEmployee.setUpdateDatetime(new Date());
 					clientEmployee.setAmEmployeeNumber(hourTimecardDto.getSsn());
@@ -960,13 +960,14 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			if (hourTimecardDto.getIsPaidGrossFlow() != 1 && timecardHeader.getPaidGross() != null && timecardHeader.getPaidGross().compareTo(BigDecimal.ZERO) > 0) {
 				if(timecardHeader.getPaidGross().compareTo(timecardHeader.getTotalGross()) != 0) {
 					String message = "";
-					message = "Paid Gross does not match with Total Gross";
+					message = "Insufficient paid gross amount for this timecard. Please correct the paid gross amount.";
 					hourTimecardDto.getMessageList().add(new MessageDto(1, message));
 					message = hourTimecardDto.getFirstName() + " " + hourTimecardDto.getLastName() + " - " + message;
 					TimecardMessage timecardMessage = new TimecardMessage();
 					timecardMessage.setBatchId(hourTimecardDto.getBatchId());
 					timecardMessage.setComputeMessage(message);
 					timecardMessage.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
+					timecardMessage.setSSN(hourTimecardDto.getSsn());
 					timecardMessage.setSeverity("E");
 					timecardMessage.setUpdateUser(hourTimecardDto.getUpdateUser());
 					timecardMessage.setIsDeleted(0);
@@ -1379,6 +1380,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		hourTimecardDto.setExcludedPaidGross(timecardHeaderDto.getPaidGross());
 		hourTimecardDto.setEorId(timecardHeaderDto.getEorId());
 		hourTimecardDto.setIsManageExcludedPaidGross(0);
+		hourTimecardDto.setCalcError(0);
 		if (timecardHeaderDto.getPaidGross().compareTo(BigDecimal.ZERO) == 0)
 			return hourTimecardDto;
 		int isEscapeHourtimecard = 0;
@@ -1491,13 +1493,13 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					hourTimecardGrossDto.setWorkStatus("");
 					hourTimecardGrossDto.setUpdateCount(0);
 					hourTimecardGrossDto.setIsHomeState(batchGrossDefaultHeaderDto.getIsHomeState());
-					if(batchGrossDefaultHeaderDto.getIsHomeState() != null && batchGrossDefaultHeaderDto.getIsHomeState() == 1 && batchGrossDefaultHeaderDto.getProjectLocationId() != null && batchGrossDefaultHeaderDto.getProjectLocationId() == null) {
-						isEscapeHourtimecard = 1;
+					if(batchGrossDefaultHeaderDto.getIsHomeState() != null && batchGrossDefaultHeaderDto.getIsHomeState() == 1 && batchGrossDefaultHeaderDto.getProjectLocationId() != null) {
 						HomeStateDto homeStateDto = new HomeStateDto();
 						homeStateDto.setProjectId(hourTimecardDto.getProjectId());
 						homeStateDto.setEorEmployeeId(hourTimecardDto.getEorEmployeeId());
 						homeStateDto = validateHomeState(homeStateDto);
 						if (homeStateDto.getIsError() == 1) {
+							isEscapeHourtimecard = 1;
 							String message = "";
 							message = "Home State location " + homeStateDto.getEmployeeLocation() + " does not exist. Please add the Project Location.";
 							hourTimecardDto.getMessageList().add(new MessageDto(1, message));
@@ -1510,14 +1512,14 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardMessage.setUpdateUser(hourTimecardDto.getUpdateUser());
 							timecardMessage.setIsDeleted(0);
 							timecardMessage.setCreatedOn(DateUtil.getFullDate());
-							timecardMessage.setProcessType("HTG");
+							timecardMessage.setProcessType("HTG-HOMEERROR");
 							timecardMsgeDao.insertTimecardMessageData(timecardMessage);
 							timecardDao.updateIsCalcError(hourTimecardDto.getTimecardHeaderId());
 							// Updating TimeCard Status to ERRORED
 							TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
 							timecardPaidGrossHeaderDto.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
 							timecardPaidGrossHeaderDto.setUpdateUser(hourTimecardDto.getUpdateUser());
-							timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, "ERRORED");
+							timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, "ERRORED-HOME");
 							hourTimecardDto.setCalcError(1);
 						}
 					}

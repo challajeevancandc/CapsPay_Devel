@@ -2,7 +2,7 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TABLE CapsPay.Jurisdiction_Data
+CREATE TABLE CapsPay.Canada_Jurisdiction_Data
 (
     Jurisdiction_Data_Id INT IDENTITY(1, 1) PRIMARY KEY,
     Regex_Type VARCHAR(255),
@@ -20,7 +20,7 @@ CREATE TABLE CapsPay.Jurisdiction_Data
     Unique_Tax_Id VARCHAR(255),
     Province_Abbreviation VARCHAR(255),
     Canada_Tax_Item_Id INT,
-    Updated_BY INT,
+    Updated_By INT,
 	Updated_On DATETIME 
 );
 

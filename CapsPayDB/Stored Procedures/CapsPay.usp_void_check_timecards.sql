@@ -877,8 +877,6 @@ AS
                  tcf.tc_fringe_id AS Temp_Id,
 				 tcf.Er_Match_Max_Percent
       FROM       Capspay.Tc_Fringe tcf
-	  INNER JOIN CapsPay.Fr_Fringe_Line frl ON frl.Fr_Fringe_Line_Id = tcf.Fr_Fringe_Line_Id
-		   AND frl.Is_Deleted=0 AND frl.Is_Info_Only=0
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcf.timecard_header_id
                                                    AND tch.is_deleted = 0
       INNER JOIN #tmp_pay_sheet_id ON #tmp_Pay_Sheet_Id.pay_sheet_id = tch.pay_sheet_id

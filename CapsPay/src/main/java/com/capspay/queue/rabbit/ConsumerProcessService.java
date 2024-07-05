@@ -600,22 +600,24 @@ public class ConsumerProcessService {
 					msg.append(e.getMessage()).append(" \n");
 					msg.append("\n\nThanks\nCapsPay Team");
 					emailService.sendEmail(toAddresses, ccAddresses, subject, msg.toString());
-				} else if(e.getMessage() != null && !e.getMessage().isEmpty() && type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_PAIDGROSS)) {
-					String toAddresses = environment.getProperty("CAPSPAY_DEV_EMAIL");
-					String ccAddresses = EMPTY_STRING;
-					StringBuilder msg = new StringBuilder();
-					ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
-					String serverEnvironment = resource.getString("serverEnvironment");
-					String environmentName = "";
-					if (!"PROD".equals(serverEnvironment)) {
-						environmentName = " in "+serverEnvironment;
-					}
-					String subject = "Timecard Header Id " + timecardHeaderId + " Errored "+environmentName;
-					msg.append("Hi,\n\nTimecard Header Id " ).append( timecardHeaderId ) .append(" is Errored in ").append( type ).append(" Process" ).append("\n" );
-					msg.append(e.getMessage()).append(" \n");
-					msg.append("\n\nThanks\nCapsPay Team");
-					emailService.sendEmail(toAddresses, ccAddresses, subject, msg.toString());
 				}
+//			else if(e.getMessage() != null && !e.getMessage().isEmpty() && type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_PAIDGROSS)) {
+//					String toAddresses = environment.getProperty("CAPSPAY_DEV_EMAIL");
+//					String ccAddresses = EMPTY_STRING;
+//					StringBuilder msg = new StringBuilder();
+//					ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+//					String serverEnvironment = resource.getString("serverEnvironment");
+//					String environmentName = "";
+//					if (!"PROD".equals(serverEnvironment)) {
+//						environmentName = " in "+serverEnvironment;
+//					}
+//					String subject = "Timecard Header Id " + timecardHeaderId + " Errored "+environmentName;
+//					msg.append("Hi,\n\nTimecard Header Id " ).append( timecardHeaderId ) .append(" is Errored in ").append( type ).append(" Process" ).append("\n" );
+//					msg.append(e.getMessage()).append(" \n");
+//					msg.append(e).append(" \n");
+//					msg.append("\n\nThanks\nCapsPay Team");
+//					emailService.sendEmail(toAddresses, ccAddresses, subject, msg.toString());
+//				}
 			if(invoiceGroupId != null) {
 				gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.ERRORED);
 			} else {

@@ -4027,7 +4027,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		} else if (rulePaymentDaily.startsWith(RULE_PAYMENT_DAILY_PREVAIL)) {
 			if (rulePaymentDaily.endsWith("X") || rulePaymentDaily.endsWith("x")) {
 				multiplier = new BigDecimal(rulePaymentDaily.substring(8, rulePaymentDaily.length() - 1));
-				rate = tch.getNegotiationRate();
+				rate = tcd.getHourlyPayRate();
 			}
 		} else if (rulePaymentDaily.startsWith(RULE_PAYMENT_DAILY_PREV)) {
 			// Get Last Rate/Multiplier from Previous Day

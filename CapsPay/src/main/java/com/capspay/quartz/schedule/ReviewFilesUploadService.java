@@ -5,6 +5,7 @@ import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.EorDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.PayrollInputDao;
+import com.capspay.dto.common.CustomMultipartFile;
 import com.capspay.dto.timecard.AutomationInput;
 import com.capspay.dto.timecard.AutomationPayrollInputDto;
 import com.capspay.dto.timecard.BatchFileUploadDto;
@@ -22,6 +23,7 @@ import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.FileStatusEnum;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import javax.servlet.http.HttpServletRequest;
 import org.apache.commons.fileupload.disk.DiskFileItem;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -78,6 +80,9 @@ public class ReviewFilesUploadService {
 	Integer failCount = 0;
 	 @Autowired
 	private BatchService batchService;
+
+	@Autowired
+	private HttpServletRequest request;
 
 	void sendErrorEmail(String subject, String message) {
 		final String toAddresses = environment.getProperty("CAPSPAY_DEV_EMAIL");
@@ -283,12 +288,11 @@ public class ReviewFilesUploadService {
 							String file = data.getUploadFileName();
 							commonDao.saveAPILog(methodName, step, "File Input Data " + batchFileUploadDto.getBatchId() + "|" + file, updateUser + "");
 							File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), file + ".pdf");
-							final String fileName = resultFile.getName();
-							DiskFileItem fileItem = new DiskFileItem("fileList", "application/pdf", false, fileName, 100000000, resultFile.getParentFile());
-							fileItem.getOutputStream();
-							fileItem.write(resultFile);
+							MultipartFile multipartFile1=convertUsingFileUpload(resultFile,request);
+							logger.info("File Name : " + multipartFile1.getOriginalFilename()+ " | File Size : " + multipartFile1.getSize() + " | File Type : " + multipartFile1.getContentType() + " | File : " + multipartFile1);
+							commonDao.saveAPILog(methodName, step, "File Name : " + multipartFile1.getOriginalFilename()+ " | File Size : " + multipartFile1.getSize() + " | File Type : " + multipartFile1.getContentType() + " | File : " + multipartFile1, updateUser + "");
 							BatchFileUploadDto batchFileUploadDto1 = new BatchFileUploadDto();
-							batchFileUploadDto1.setFile(MultipartFile.class.cast(new CommonsMultipartFile(fileItem)));
+							batchFileUploadDto1.setFile(multipartFile1);
 							batchFileUploadDto1.setFileName(file.substring(0,batchFileUploadDto.getFileName().length()-17)+".pdf");
 							batchFileUploadDto1.setCreatedBy(updateUser);
 							batchFileUploadDto1.setBatchId(data.getBatchId());
@@ -306,6 +310,12 @@ public class ReviewFilesUploadService {
 			}
 
 		}
+	}
+
+
+	public static MultipartFile convertUsingFileUpload(File file, HttpServletRequest servletContext) throws Exception {
+		CustomMultipartFile multipartFile = new CustomMultipartFile(file);
+		return multipartFile;
 	}
 
 }

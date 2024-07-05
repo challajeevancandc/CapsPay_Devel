@@ -141,11 +141,11 @@ CREATE NONCLUSTERED INDEX [IX_Cl_Client_Eor_Id_Is_Deleted] ON [CapsPay].[Cl_Clie
 GO
 CREATE NONCLUSTERED INDEX IX_Cl_Client_Is_Deleted_Client_Sick_Time_Pool_Id ON [CapsPay].[Cl_Client] ([Is_Deleted],[Client_Sick_Time_Pool_Id])INCLUDE ([Am_Customer_Num]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Cl_Client_Client_Parent_Id_Is_Active_Is_Deleted] ON [CapsPay].[Cl_Client] ([Is_Deleted], [Client_Parent_Id], [Is_Active]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Cl_Client_Client_Parent_Id_Is_Active_Is_Deleted] ON [CapsPay].[Cl_Client] ([Is_Deleted], [Client_Parent_Id], [Is_Active]) WITH(SORT_IN_TEMPDB=ON,ONLINE=OFF) ON [PRIMARY]
 GO 
-CREATE NONCLUSTERED INDEX [IX_Cl_Client_Is_Active_Is_Deleted] ON [CapsPay].[Cl_Client] ([Is_Active], [Is_Deleted]) INCLUDE ([Eor_Id], [Am_Customer_Num], [CC_ProdCo], [Credit_Terms], [Client_Billing_Pool_Id], [Client_Parent_Id], [Client_Name], [Product_Line_Id], [Client_Id]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Cl_Client_Is_Active_Is_Deleted] ON [CapsPay].[Cl_Client] ([Is_Active], [Is_Deleted]) INCLUDE ([Eor_Id], [Am_Customer_Num], [CC_ProdCo], [Credit_Terms], [Client_Billing_Pool_Id], [Client_Parent_Id], [Client_Name], [Product_Line_Id], [Client_Id]) WITH(SORT_IN_TEMPDB=ON,ONLINE=OFF) ON [PRIMARY]
 GO 
-CREATE NONCLUSTERED INDEX [IX_Cl_Client_Is_Active_Product_Line_Id_Is_Deleted] ON [CapsPay].[Cl_Client] ([Is_Deleted], [Is_Active], [Product_Line_Id]) INCLUDE ([Client_Name], [Client_Parent_Id], [Credit_Terms], [CC_ProdCo], [Am_Customer_Num], [Eor_Id]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Cl_Client_Is_Active_Product_Line_Id_Is_Deleted] ON [CapsPay].[Cl_Client] ([Is_Deleted], [Is_Active], [Product_Line_Id]) INCLUDE ([Client_Name], [Client_Parent_Id], [Credit_Terms], [CC_ProdCo], [Am_Customer_Num], [Eor_Id]) WITH(SORT_IN_TEMPDB=ON,ONLINE=OFF) ON [PRIMARY]
 GO 
 ALTER TABLE [CapsPay].[Cl_Client] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Client_Billing_Pool_Id_Cl_Client_Billing_Pool] FOREIGN KEY ([Client_Billing_Pool_Id]) REFERENCES [CapsPay].[Cl_Client_Billing_Pool] ([Client_Billing_Pool_Id])
 GO

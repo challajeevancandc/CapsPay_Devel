@@ -1604,10 +1604,15 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	}
 
 	@Override
-	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	@Transactional(propagation = Propagation.REQUIRED)
 	public void updateTimeCardStatus(TimecardPaidGrossHeaderDto timecardHeaderDto, String queueStatus) throws Exception {
 		TimecardHeader timecardHeader = getEntityById(TimecardHeader.class, timecardHeaderDto.getTimecardHeaderId());
-		timecardHeader.setStatus(queueStatus);
+		if (("ERRORED-HOME").equals(queueStatus)) {
+			timecardHeader.setCalcError(1);
+			timecardHeader.setStatus("ERRORED");
+		} else {
+			timecardHeader.setStatus(queueStatus);
+		}
 		timecardHeader.setUpdateUser(timecardHeaderDto.getUpdateUser());
 		timecardHeader.setUpdateDatetime(new Date());
 		timecardDao.saveOrUpdateTimecardHeader(timecardHeader);

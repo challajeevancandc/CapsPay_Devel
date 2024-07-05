@@ -250,7 +250,7 @@ CREATE NONCLUSTERED INDEX [IX_Tc_Expense_Is_Deleted_project_employee_expense_id]
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Expense_Is_Deleted_Is_Taxable_Expense_Date] ON [CapsPay].[Tc_Expense] ([Is_Deleted], [Is_Taxable],[Expense_Date]) INCLUDE ([Timecard_Header_Id], [Expense_Amount]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Tc_Expense_Is_Deleted_Is_Fringeable] ON [CapsPay].[Tc_Expense] ([Is_Deleted], [Is_Fringeable]) INCLUDE ([Schedule_Occupation_Id], [Timecard_Header_Id], [Work_State], [Pay_Type_Id], [Expense_Amount], [Expense_Date], [Expense_Quantity]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Tc_Expense_Is_Deleted_Is_Fringeable] ON [CapsPay].[Tc_Expense] ([Is_Deleted], [Is_Fringeable]) INCLUDE ([Schedule_Occupation_Id], [Timecard_Header_Id], [Work_State], [Pay_Type_Id], [Expense_Amount], [Expense_Date], [Expense_Quantity]) WITH(SORT_IN_TEMPDB=ON,ONLINE=OFF) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Expense_Is_Deleted_Pay_Type_Id] ON [CapsPay].[Tc_Expense] ([Is_Deleted], [Pay_Type_Id]) INCLUDE ([Timecard_Header_Id], [Expense_Date], [Expense_Amount], [Schedule_Occupation_Id]) ON [PRIMARY]
 GO

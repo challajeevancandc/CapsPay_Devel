@@ -4337,6 +4337,7 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 			success : function(response) {
 				try {
 					var result = Ext.decode(response.responseText);
+
 					//me.onRefreshBtnClick();
 					Ext.MessageBox.hide();
 
@@ -4374,22 +4375,29 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 		if(timecardHeaderList && timecardHeaderList.length > 0) {
 			var data = Helper.getTimeCardHeaderStatus(timecardHeaderList);
 			var store = me.getStore('timecardList');
+			var batchErrors = 0;
 			for(var j=0; j < data.length; j++) {
 				if (data[j].timecardStatus == "QUEUE" || data[j].timecardStatus == "RUNNING")
 					isAllProcessed = 1;
-
 				var timecardStatus = data[j].timecardStatus;
 				var timecardHeaderId = data[j].timecardHeaderId;
 				var paidgross = data[j].paidGross;
 				var totalGross = data[j].totalGross;
+				if (data[j].batchErrorCount != null)
+					batchErrors = batchErrors + data[j].batchErrorCount;
 				var index = store.findExact('timecardHeaderId', timecardHeaderId);
 				if(index >= 0) {
-					//store.getAt(index).set('status', timecardStatus);
 					store.getAt(index).set('paidGross', paidgross);
 					store.getAt(index).set('totalGross', totalGross);
+					if (data[j].batchErrorCount == 1)
+						store.getAt(index).set('isErrored',1);
+					else
+						store.getAt(index).set('isErrored',0);
 					store.getAt(index).commit();
+					me.lookupReference('timecardGrid').getView().addCls(0, 'green-row');
 				}
 			}
+			me.lookupReference('dspErrors').setValue(batchErrors);
 		}
 		setTimeout(function() {
 			me.checkTimecardsProcessed(timecardListStore);

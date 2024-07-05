@@ -290,7 +290,8 @@ AS
                                           state
                                    FROM   #tmp_sick_accrual_rule
                                    WHERE  is_active = 1
-                                          AND is_deleted = 0);
+                                          AND is_deleted = 0)
+                 AND pt.pay_type NOT IN ('SICK', '91', '432', '328', '004');
 
       INSERT INTO #zz_hourly_cards_list
       SELECT     tcg.timecard_header_id,
@@ -473,24 +474,20 @@ AS
                                                     AND sickRule.is_deleted = 0
                                                     AND sickrule.is_active = 1
                                                     AND sickRule.city = COALESCE(tcg.city, '')
-													--AND sickRule.rule_id=tcg.Rule_Id
 													AND sickRule.effective_date<=tcg.Work_Start_Date
 													AND sickRule.Record_type='standard'
 		LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (tcg.client_sick_time_pool_id = sickpool.client_sick_time_pool_id AND sickpool.State=tcg.work_state
 															AND sickpool.city = COALESCE(tcg.city, '')
-																--AND sickpool.rule_id=tcg.Rule_Id
                                                             AND sickpool.pool_sick_time_accrual_rule_id IS NOT NULL
 															AND sickpool.Record_type='Client_Sick_Pool'
 															AND sickpool.effective_date<=tcg.Work_Start_Date)
 		LEFT JOIN #tmp_sick_accrual_rule clientemployee ON  (tcg.client_id = clientemployee.clientid AND clientemployee.State=tcg.work_state
 															AND clientemployee.city = COALESCE(tcg.city, '')
-															--AND clientemployee.rule_id=tcg.Rule_Id
 				                                            AND tcg.eor_employee_id=clientemployee.eoremployeeid
                                                             AND clientemployee.Client_Employee_Sick_Time_Accrual_Id IS NOT NULL
 															AND clientemployee.Record_type='Client_Employee')
 		LEFT JOIN #tmp_sick_accrual_rule client ON  (tcg.client_id = client.clientid AND client.State=tcg.work_state
 															AND client.city = COALESCE(tcg.city, '')
-															--AND client.rule_id=tcg.Rule_Id
                                                             AND client.client_sick_time_rule_id IS NOT NULL
 															AND client.Record_type='Client'
 															AND client.effective_date<=tcg.Work_Start_Date)
@@ -517,24 +514,20 @@ AS
                                                                AND sickrule.is_active = 1
                                                                AND sickRule.city = COALESCE(tcg.city, '')
                                                                AND isnull(tcg.city, '') != ''
-															   --AND sickRule.rule_id=tcg.Rule_Id
 															   AND sickRule.effective_date<=tcg.Work_Start_Date
 															   AND sickRule.record_type='Standard'
 				 LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (tcg.client_sick_time_pool_id = sickpool.client_sick_time_pool_id AND sickpool.State=tcg.work_state
 																	 AND sickpool.city = COALESCE(tcg.city, '')
-																	 --AND sickRule.rule_id=tcg.Rule_Id
                                                                      AND sickpool.pool_sick_time_accrual_rule_id IS NOT NULL
 																	 AND sickpool.Record_type='Client_Sick_Pool'
 																	 AND sickpool.effective_date<=tcg.Work_Start_Date)
 				 LEFT JOIN #tmp_sick_accrual_rule clientemployee ON  (tcg.client_id = clientemployee.clientid AND clientemployee.State=tcg.work_state
 																	 AND clientemployee.city = COALESCE(tcg.city, '')
-																	 --AND clientemployee.rule_id=tcg.Rule_Id
 				                                                     AND tcg.eor_employee_id=clientemployee.eoremployeeid
                                                                      AND clientemployee.Client_Employee_Sick_Time_Accrual_Id IS NOT NULL
 																	 AND clientemployee.Record_type='Client_Employee')
 				 LEFT JOIN #tmp_sick_accrual_rule client ON  (tcg.client_id = client.clientid AND client.State=tcg.work_state
 																	 AND client.city = COALESCE(tcg.city, '')
-																	 --AND client.rule_id=tcg.Rule_Id
                                                                      AND client.client_sick_time_rule_id IS NOT NULL
 																	 AND client.Record_type='Client'
 																	 AND client.effective_date<=tcg.Work_Start_Date)
@@ -559,24 +552,20 @@ AS
                                                                AND sickrule.is_active = 1
                                                                AND sickRule.city = COALESCE(tcg.city, '')
                                                                AND isnull(tcg.city, '') = ''
-															   --AND sreff.rule_id=tcg.Rule_Id
 															   AND sickRule.effective_date<=tcg.Work_Start_Date
 															   AND sickRule.record_type='Standard'
 				 LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (tcg.client_sick_time_pool_id = sickpool.client_sick_time_pool_id AND sickpool.State=tcg.work_state
 																	 AND sickpool.city = COALESCE(tcg.city, '')
-																	 --AND sickpool.rule_id=tcg.Rule_Id
                                                                      AND sickpool.pool_sick_time_accrual_rule_id IS NOT NULL
 																	 AND sickpool.Record_type='Client_Sick_Pool'
 																	 AND sickpool.effective_date<=tcg.Work_Start_Date)
 				 LEFT JOIN #tmp_sick_accrual_rule clientemployee ON  (tcg.client_id = clientemployee.clientid AND clientemployee.State=tcg.work_state
 																	 AND clientemployee.city = COALESCE(tcg.city, '')
-																	 --AND clientemployee.rule_id=tcg.Rule_Id
 				                                                     AND tcg.eor_employee_id=clientemployee.eoremployeeid
                                                                      AND clientemployee.Client_Employee_Sick_Time_Accrual_Id IS NOT NULL
 																	 AND clientemployee.Record_type='Client_Employee')
 				 LEFT JOIN #tmp_sick_accrual_rule client ON  (tcg.client_id = client.clientid AND client.State=tcg.work_state
 																	 AND client.city = COALESCE(tcg.city, '')
-																	 --AND client.rule_id=tcg.Rule_Id
                                                                      AND client.client_sick_time_rule_id IS NOT NULL
 																	 AND client.Record_type='Client'
 																	 AND client.effective_date<=tcg.Work_Start_Date)
@@ -634,7 +623,7 @@ AS
              END AS daysgap,
              row_number()
                OVER (
-                 PARTITION BY iif(client_sick_time_pool_id IS NOT NULL, 1, t.client_id), t.eor_employee_id, t.work_state, t.city,t.Rule_Id
+                 PARTITION BY iif(client_sick_time_pool_id IS NOT NULL, 1, t.client_id), t.eor_employee_id, t.work_state, t.city
                  ORDER BY t.work_end_date ) AS rownum,
              t.rule_id,
              t.client_sick_time_rule_id,
@@ -686,7 +675,6 @@ AS
                                               AND dg.client_id = t.client_id
                                               AND t.work_state = dg.work_state
                                               AND dg.city = t.city
-											  AND dg.rule_id=t.Rule_Id
 
       IF OBJECT_ID('tempdb..#empmaxrecord') IS NOT NULL
         DROP TABLE #empmaxrecord;
@@ -837,7 +825,6 @@ AS
                                                   AND wdata.client_id = fdata.client_id
                                                   AND fdata.work_state = wdata.work_state
                                                   AND fdata.city = wdata.city
-												  AND fdata.rule_id=wdata.Rule_Id
                                                   AND wdata.is_deleted = 0
       GROUP  BY
         wdata.eor_employee_id,
@@ -861,7 +848,6 @@ AS
                                                       AND cl.client_sick_time_pool_id = fdata.client_sick_time_pool_id
                                                       AND fdata.work_state = wdata.work_state
                                                       AND fdata.city = wdata.city
-													  AND fdata.rule_id=wdata.Rule_Id
                                                       AND wdata.is_deleted = 0
       GROUP      BY
         wdata.eor_employee_id,
@@ -876,7 +862,6 @@ AS
                      eor_employee_id,
                      work_state,
                      city,
-					 Rule_Id,
                      MIN(work_start_date) AS work_start_date,
                      MAX(work_end_date) AS work_end_date
               FROM   #first_work_date_empwd
@@ -884,13 +869,11 @@ AS
                client_id,
                eor_employee_id,
                work_state,
-               city,
-			   Rule_Id) fempwd
+               city) fempwd
              JOIN #tmp_prev_work_start_date pws ON fempwd.client_id = pws.client_id
                                                    AND fempwd.eor_employee_id = pws.eor_employee_id
                                                    AND fempwd.work_state = pws.work_state
                                                    AND isnull(fempwd.city, '') = isnull(pws.city, '')
-												   AND fempwd.rule_id=pws.Rule_Id
       WHERE  Pws.work_start_date != fempwd.work_start_date
 
       SELECT client_id,
@@ -990,7 +973,7 @@ AS
                                /*this condition is failing when work dates prior to effective date, so switching to work_state and city join*/
                                AND empd.rule_id=a.rule_id*/
                                AND empd.work_state = a.work_state
-                               AND empd.city = a.city
+                               AND empd.city = a.city;
 
       UPDATE Empd
              SET empd.numberOfWorkDays = a.numberOfWorkDays,
@@ -1072,12 +1055,10 @@ AS
                                                              AND prevpool.client_id = twfd.client_id
                                                              AND prevpool.work_state = twfd.work_state
                                                              AND prevpool.city = twfd.city
-															 AND prevpool.rule_id=twfd.Rule_Id
              LEFT JOIN (SELECT client_id,
                                eor_employee_id,
                                work_state,
                                city,
-							   Rule_Id,
                                MIN(work_start_date) AS work_start_date,
                                MAX(work_end_date) AS work_end_date
                         FROM   #first_work_date_empwd
@@ -1085,13 +1066,10 @@ AS
                          client_id,
                          eor_employee_id,
                          work_state,
-                         city,
-						 Rule_Id) fwdpool ON fwdpool.eor_employee_id = twfd.eor_employee_id
+                         city) fwdpool ON fwdpool.eor_employee_id = twfd.eor_employee_id
                                           AND fwdpool.client_id = twfd.client_id
                                           AND fwdpool.work_state = twfd.work_state
                                           AND fwdpool.city = twfd.city
-										  AND fwdpool.rule_id=twfd.Rule_Id
-                                          
 
       UPDATE Twfd
       SET    twfd.first_worked_date = COALESCE(prevpool.work_start_date, fwdpool.work_start_date, Twfd.first_worked_date)
@@ -1100,12 +1078,10 @@ AS
                                                                   AND prevpool.client_sick_time_pool_id = twfd.client_sick_time_pool_id
                                                                   AND prevpool.work_state = twfd.work_state
                                                                   AND prevpool.city = twfd.city
-																  AND prevpool.rule_id=twfd.Rule_Id
              LEFT JOIN #first_work_date_empwd_pool fwdpool ON fwdpool.eor_employee_id = twfd.eor_employee_id
                                                               AND fwdpool.client_sick_time_pool_id = twfd.client_sick_time_pool_id
                                                               AND fwdpool.work_state = twfd.work_state
                                                               AND fwdpool.city = twfd.city
-															  AND fwdpool.rule_id=twfd.Rule_Id
 
       UPDATE Rg
       SET    rg.first_start_date = zf.work_start_date,
@@ -1221,14 +1197,13 @@ AS
                                                                                                        AND org.eor_employee_id = a.eor_employee_id
                                                                                                        AND org.rule_id = a.rule_id;
 
-	 UPDATE Wf
+      UPDATE Wf
       SET    wf.first_worked_date = fempwd.work_start_date
       FROM   #tmp_weekly_final_data wf
              JOIN (SELECT client_id,
                           eor_employee_id,
                           work_state,
                           city,
-						  Rule_Id,
                           MIN(work_start_date) AS work_start_date,
                           MAX(work_end_date) AS work_end_date
                    FROM   #first_work_date_empwd
@@ -1237,22 +1212,19 @@ AS
                     client_id,
                     eor_employee_id,
                     work_state,
-                    city,
-					Rule_Id
+                    city
 					UNION ALL
 					SELECT client_id,
                           eor_employee_id,
                           work_state,
                           '' AS city,
-						  Rule_Id,
                           MIN(work_start_date) AS work_start_date,
                           MAX(work_end_date) AS work_end_date
                    FROM   #first_work_date_empwd
                    GROUP  BY
                     client_id,
                     eor_employee_id,
-                    work_state,
-					Rule_Id) AS fempwd ON fempwd.client_id = wf.client_id
+                    work_state) AS fempwd ON fempwd.client_id = wf.client_id
                                        AND wf.eor_employee_id = fempwd.eor_employee_id
                                        AND fempwd.work_state = wf.work_state
                                        AND fempwd.city = wf.city
@@ -1262,7 +1234,6 @@ AS
                      WHERE  empdf.eor_employee_id = fempwd.eor_employee_id
                             AND Wf.work_state = empdf.work_state
                             AND isnull(Wf.city, '') = isnull(empdf.city, '')
-							AND wf.Rule_Id=empdf.Rule_Id
                             AND empdf.client_id = Wf.client_id
                             /*below condition not working when for scenarios mentioned in #6076 by Alexi on 201-03-05 scenarios 5.3 and 7.3*/
 							/*AND empdf.timecard_header_adjusted_from_id IS NOT NULL*/)

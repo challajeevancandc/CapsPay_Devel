@@ -27,6 +27,7 @@ CREATE TABLE CapsPay.Canada_Tax_Item
     Province_Abbreviation VARCHAR(255),
     [Version] INT,
 	Updated_BY INT,
-	Updated_On DATETIME 
+	Updated_On DATETIME,
+	Location_Code VARCHAR(20)
 );
 

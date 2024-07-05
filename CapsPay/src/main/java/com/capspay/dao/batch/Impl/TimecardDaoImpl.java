@@ -42,6 +42,8 @@ import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.FileInputDto;
 import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.utils.ApplicationConstants;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 public class TimecardDaoImpl implements TimecardDao {
@@ -624,6 +626,7 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 	
 	@Override
+	@Transactional(propagation = Propagation.REQUIRED)
 	public void updateIsCalcError(Long timecardHeaderId) {
 		sessionTemplate.update("timecardSqlMap.updateIsCalcError", timecardHeaderId);
 	}

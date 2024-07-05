@@ -47,7 +47,7 @@ CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Header_Adjustment_Timecard_Header_Id_I
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Header_Adjustment_Void_Type_Is_Deleted] ON [CapsPay].[Tc_Timecard_Header_Adjustment] ([Void_Type], [Is_Deleted]) INCLUDE ([Adjustment_Type], [Is_Negative_Adjustment], [Is_Void_Check], [Timecard_Header_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Header_Adjustment_Is_Deleted] ON [CapsPay].[Tc_Timecard_Header_Adjustment] ([Is_Deleted]) INCLUDE ([Is_Negative_Adjustment], [Is_Check_Reissue], [Timecard_Header_Adjustment_Id], [Void_Type], [Updated_By], [Updated_On], [Is_Do_Not_ReCalculate_Handling_Fees], [Is_Void_Check], [Created_By], [Created_On], [Is_Adjust_Billing], [Timecard_Header_Id], [Adjustment_Type]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Header_Adjustment_Is_Deleted] ON [CapsPay].[Tc_Timecard_Header_Adjustment] ([Is_Deleted]) INCLUDE ([Is_Negative_Adjustment], [Is_Check_Reissue], [Timecard_Header_Adjustment_Id], [Void_Type], [Updated_By], [Updated_On], [Is_Do_Not_ReCalculate_Handling_Fees], [Is_Void_Check], [Created_By], [Created_On], [Is_Adjust_Billing], [Timecard_Header_Id], [Adjustment_Type]) WITH(SORT_IN_TEMPDB=ON,ONLINE=OFF) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Header_Adjustment] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Header_Adjustment_Timecard_Header_Id_Tc_Timecard_Header] FOREIGN KEY ([Timecard_Header_Id]) REFERENCES [CapsPay].[Tc_Timecard_Header] ([Timecard_Header_Id])
 GO

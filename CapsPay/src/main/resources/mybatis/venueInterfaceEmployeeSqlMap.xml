@@ -43,7 +43,8 @@
 		          t1.created_on AS createDatetime,
 		          t1.updated_on AS updateDatetime,
 		          t1.updated_by AS updateUser,
-		          t2.user_id AS updateUserid
+		          t2.user_id AS updateUserid,
+				  t1.project_employee_id AS projectEmployeeId
 		FROM      CapsPay.Vi_Interface_Employee t1
 		LEFT JOIN Capspay.Sys_Security_User t2 ON t2.security_user_id = t1.updated_by
 		WHERE     t1.is_deleted = 0
@@ -68,7 +69,7 @@
 		          #{clientId} AS clientId,
 		          em.last_name AS lastName,
 		          em.first_name AS firstName,
-		          em.ssn AS ssn,
+		          em.ssn AS sscn,
 		          t1.wcomp_type_code AS workersCompTypeCode,
 		          t1.am_employee_num AS amEmployeeNumber,
 		          t1.Suta_State AS sutaState,

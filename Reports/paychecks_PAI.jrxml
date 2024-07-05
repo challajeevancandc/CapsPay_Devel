@@ -5,7 +5,7 @@
 	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
 	<property name="ireport.zoom" value="2.0"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="767"/>
+	<property name="ireport.y" value="1015"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -1102,7 +1102,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 		<band height="198">
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="6eaeb61c-2ba2-4dea-9d5c-c8a1e3d87ca5" key="nonCNBVersion" x="48" y="133" width="323" height="57">
-					<printWhenExpression><![CDATA[!($F{bank_name}.trim().toUpperCase().equals("CITY NATIONAL BANK")) && !$F{is_paperless}]]></printWhenExpression>
+					<printWhenExpression><![CDATA[!($F{bank_name}.trim().toUpperCase().equals("CITY NATIONAL BANK"))]]></printWhenExpression>
 				</reportElement>
 				<textElement>
 					<font size="9"/>

@@ -26,7 +26,8 @@ CREATE TABLE [CapsPay].[Pr_Tax_Type]
 [Update_Count] [int] NULL CONSTRAINT [DF_Pr_Tax_Type_Update_Count] DEFAULT ((0)),
 [Created_On] [datetime] NULL,
 [Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL
+[Updated_By] [int] NULL,
+[Country] [varchar] (2)
 --[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 --[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
 CONSTRAINT [PK_Pr_Tax_Type] PRIMARY KEY CLUSTERED
@@ -79,7 +80,8 @@ SET NOCOUNT ON
         Update_Count,
         Created_On,
         Updated_On,
-        Updated_By
+        Updated_By,
+		Country
     )
     SELECT dd.Tax_Type_Id,
            dd.Tax_Type,
@@ -107,7 +109,8 @@ SET NOCOUNT ON
            dd.Update_Count,
            dd.Created_On,
            dd.Updated_On,
-           dd.Updated_By
+           dd.Updated_By,
+		   dd.Country
     FROM Inserted id
         INNER JOIN Deleted dd
             ON id.Tax_Type_Id = dd.Tax_Type_Id
@@ -138,6 +141,9 @@ SET NOCOUNT ON
               OR ISNULL(id.Created_On, '') != ISNULL(dd.Created_On, '')
               OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
               OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+              OR ISNULL(id.Country, '') != ISNULL(dd.Country, '')
+
+
           );
 END;
 GO

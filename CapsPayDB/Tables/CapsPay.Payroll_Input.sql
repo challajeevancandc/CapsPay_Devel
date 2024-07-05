@@ -92,7 +92,7 @@ CREATE NONCLUSTERED INDEX [IX_Payroll_Input_Package_Tracking_Id_Child_Package_Tr
 GO
 CREATE NONCLUSTERED INDEX [IX_Payroll_Input_Child_Package_Tracking_Id] ON [CapsPay].[Payroll_Input] ([Child_Package_Tracking_Id]) INCLUDE ([Package_Tracking_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Payroll_Input_Is_Deleted] ON [CapsPay].[Payroll_Input] ([Is_Deleted]) INCLUDE ([Package_Tracking_Id]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Payroll_Input_Is_Deleted] ON [CapsPay].[Payroll_Input] ([Is_Deleted]) INCLUDE ([Package_Tracking_Id]) WITH(SORT_IN_TEMPDB=ON,ONLINE=OFF) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Payroll_Input_Package_Tracking_Id] ON [CapsPay].[Payroll_Input] ([Package_Tracking_Id]) INCLUDE ([Payroll_Input], [Payroll_Input_Sent], [Payroll_Input_Source], [Payroll_Input_Type], [Is_Processed], [Is_Errored], [Is_Deleted], [Exception], [Child_Package_Tracking_Id], [Created_by], [Created_On], [Updated_On], [Updated_By]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Payroll_Input_Package_Tracking_Id] ON [CapsPay].[Payroll_Input] ([Package_Tracking_Id]) INCLUDE ([Payroll_Input], [Payroll_Input_Sent], [Payroll_Input_Source], [Payroll_Input_Type], [Is_Processed], [Is_Errored], [Is_Deleted], [Exception], [Child_Package_Tracking_Id], [Created_by], [Created_On], [Updated_On], [Updated_By]) WITH(SORT_IN_TEMPDB=ON,ONLINE=OFF) ON [PRIMARY]
 GO
