@@ -23,15 +23,15 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 	@P_User_Id = '47069',
 	@P_Eor_Id = 1;
 
-	EXEC [CapsPay].[rp_cost_code_export_ep] @P_Invoice_Number_From = '1000482199',
-	@P_Invoice_Number_To  = '1000482199',
+	EXEC [CapsPay].[rp_cost_code_export_ep] @P_Invoice_Number_From = '1001277218',
+	@P_Invoice_Number_To  = '1001277218',
 	@P_Rpt_Format = 'TXT',
 	@P_User_Id = 707,
 	@P_Eor_Id = 1; 
 
-	EXEC [CapsPay].[rp_cost_code_export_ep] @P_Invoice_Number_From = '1000572428',
-	@P_Invoice_Number_To  = '1000572428',
-	@P_Rpt_Format = 'TXT',
+	EXEC [CapsPay].[rp_cost_code_export_ep] @P_Invoice_Number_From = '1001277218',
+	@P_Invoice_Number_To  = '1001277218',
+	@P_Rpt_Format = 'CSV',
 	@P_User_Id = 707,
 	@P_Eor_Id= 1; 
 
@@ -54,6 +54,9 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
       IF OBJECT_ID('tempdb..#tResultFinal') IS NOT NULL
         DROP TABLE #tResultFinal
+
+	  IF OBJECT_ID('tempdb..#tResultFinal2') IS NOT NULL
+        DROP TABLE #tResultFinal2
 
       IF OBJECT_ID('tempdb..#tExport') IS NOT NULL
         DROP TABLE #tExport
@@ -278,7 +281,9 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
         NULL,
         @P_Eor_Id
 	  
-	 
+	  --testing
+	 --select '#tWorking', * from #tWorking
+
       INSERT INTO #tResult
                   (record_type,
                    invoice_number,
@@ -344,8 +349,8 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
              tk1_val_fringe,
              ( CASE
                  WHEN record_type = 'earnings' THEN( CASE
-                                                       WHEN RIGHT(tk1_val, 2) IN( 'IL', 'NQ' ) THEN LEFT(tk1_val, LEN(tk1_val) - 2)
-                                                       ELSE tk1_val
+                                                       WHEN RIGHT(tk4_val, 2) IN( 'IL', 'NQ' ) THEN LEFT(tk4_val, LEN(tk4_val) - 2)
+                                                       ELSE tk4_val
                                                      END )
                  ELSE( CASE
                          WHEN RIGHT(tk1_val_fringe, 2) IN( 'IL', 'NQ' ) THEN LEFT(tk1_val_fringe, LEN(tk1_val_fringe) - 2)
@@ -394,81 +399,105 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                END ) AS lcMemoField,
              [CapsPay].Fn_get_ep_episode(pa_batch.Batch_Description) AS lcEpisode
       FROM   #tWorking
-             INNER JOIN Capspay.pa_batch ON pa_batch.Batch_Id = #tWorking.idBatch
+             INNER JOIN Capspay.pa_batch ON pa_batch.Batch_Id = #tWorking.idBatch and pa_batch.Is_Deleted = 0
 
-	   
-      SELECT record_type,
+
+	  IF @P_Rpt_Format = 'CSV'
+	  BEGIN
+		  SELECT record_type,
              invoice_number,
              invoice_date,
-             pono,
+             --pono,
+			 social_security,
+			 employee_name,
+			 tk1_val,
+			 tk2_val,
+			 tk3_val,
+			 tk5_val,
              tk1,
              fringe_code,
-             lcMemoField,
-             lcEpisode,
+			 work_date,
+             --lcMemoField,
+             --lcEpisode,
              SUM(transaction_amount) AS transaction_amount
       INTO   #tResultFinal
       FROM   #tResult
       GROUP  BY record_type,
                 invoice_number,
                 invoice_date,
-                pono,
+				social_security,
+				employee_name,
+                --pono,
+				tk1_val,
+				tk2_val,
+				tk3_val,
+				tk5_val,
                 tk1,
                 fringe_code,
-                lcMemoField,
-                lcEpisode
+				work_date
+                --lcMemoField,
+                --lcEpisode
 
-	  IF @P_Rpt_Format = 'CSV'
-	  BEGIN
+	  --testing
+	  --select '#tResult', * from #tResult
+	  --select '#tResultFinal', * from #tResultFinal
+
 		  INSERT #tExport
 				 (record_order,
 				  data_record)
-		  SELECT TOP(1) 1 AS record_order,
-						CONCAT(
-						'H', @SWGV_field_delimiter,
-						@SWGV_field_delimiter,
-						@SWGV_field_delimiter,
-						@SWGV_field_delimiter,
-						@SWGV_field_delimiter,
-						ISNULL((tResultFinal.invoice_number),''), @SWGV_field_delimiter,
-						'', @SWGV_field_delimiter,
-						@SWGV_field_delimiter,
-						@SWGV_field_delimiter,
-						@SWGV_field_delimiter,
-						@SWGV_field_delimiter,
-						@SWGV_field_delimiter,
-						@SWGV_field_delimiter,
-						@SWGV_field_delimiter,
-						@SWGV_field_delimiter,
-						@SWGV_field_delimiter,
-						@SWGV_field_delimiter,
-						''
-						)
-		  FROM   #tResult tResultFinal
-
+		  SELECT 1 AS record_order,
+					CONCAT(
+						'Line #', @SWGV_field_delimiter,
+						'Company',@SWGV_field_delimiter,
+						'LO',@SWGV_field_delimiter,
+						'Episode',@SWGV_field_delimiter,
+						'Account',@SWGV_field_delimiter,
+						'Set', @SWGV_field_delimiter,
+						'F1', @SWGV_field_delimiter,
+						'F2', @SWGV_field_delimiter,
+						'F3', @SWGV_field_delimiter,
+						'F4', @SWGV_field_delimiter,
+						'Description', @SWGV_field_delimiter,
+						'Amount', @SWGV_field_delimiter,
+						'Vendor Name'						--, @SWGV_field_delimiter,
+						--@SWGV_field_delimiter,
+						--@SWGV_field_delimiter,
+						--@SWGV_field_delimiter,
+						--@SWGV_field_delimiter,
+						--''
+					)
+		  --FROM   #tResult tResultFinal
 	 
 		  INSERT #tExport
 				 (record_order,
 				  data_record)
 		  SELECT 2 AS record_order,
 				 CONCAT(
-				 'GLH',@SWGV_field_delimiter
-				 ,'US',@SWGV_field_delimiter
-				 ,UPPER(REPLACE(CONCAT(@SWGV_lcCompanyCode,tk1),'-','')),@SWGV_field_delimiter
-				 ,UPPER(RIGHT(lcMemoField,2)),@SWGV_field_delimiter,
+				 --'GLH',@SWGV_field_delimiter
+				 --,'US',@SWGV_field_delimiter
 				 '',@SWGV_field_delimiter,
-				 ISNULL((tResultFinal.invoice_number),''),@SWGV_field_delimiter,
+				 @SWGV_lcCompanyCode,@SWGV_field_delimiter,
+				 tResultFinal.tk2_val,@SWGV_field_delimiter,
+				 tResultFinal.tk3_val,@SWGV_field_delimiter,
+				 tResultFinal.tk1,@SWGV_field_delimiter,
+				 --UPPER(RIGHT(lcMemoField,2)),@SWGV_field_delimiter,
 				 '',@SWGV_field_delimiter,
-				 ISNULL(UPPER(tResultFinal.pono),''),@SWGV_field_delimiter,
-				 ISNULL(UPPER(tResultFinal.masked_social_security),''),@SWGV_field_delimiter,
-				 CASE WHEN tResultFinal.work_date IS NULL THEN '' ELSE FORMAT(tResultFinal.work_date, 'yyyyMMdd') END,@SWGV_field_delimiter,
-				 'PR',@SWGV_field_delimiter,
 				 '',@SWGV_field_delimiter,
-				 CASE WHEN tResultFinal.work_date IS NULL THEN '' ELSE FORMAT(tResultFinal.work_date, 'MMddyy') END,@SWGV_field_delimiter,
-				 '',@SWGV_field_delimiter, 
-				 '"' + ISNULL(tResultFinal.employee_name,'') + '"',@SWGV_field_delimiter,
+				 tResultFinal.tk5_val,@SWGV_field_delimiter,
+				 --ISNULL(#tResultFinal.invoice_number,''),@SWGV_field_delimiter,
+				 '',@SWGV_field_delimiter,
+				 '',@SWGV_field_delimiter,
+				 --ISNULL(UPPER(tResultFinal.pono),''),@SWGV_field_delimiter,
+				 --ISNULL(UPPER(tResultFinal.masked_social_security),''),@SWGV_field_delimiter,
+				 --CASE WHEN tResultFinal.work_date IS NULL THEN '' ELSE FORMAT(tResultFinal.work_date, 'yyyyMMdd') END,@SWGV_field_delimiter,
+				 --'PR',@SWGV_field_delimiter,
+				 --'',@SWGV_field_delimiter,
+				 CONCAT('"',CASE WHEN tResultFinal.work_date IS NULL THEN '' ELSE FORMAT(tResultFinal.work_date, 'MM/dd/yyyy') END, ':', employee_name, '"'),@SWGV_field_delimiter,
+				 --'',@SWGV_field_delimiter, 
+				 --'"' + ISNULL(tResultFinal.employee_name,'') + '"',@SWGV_field_delimiter,
 				 --ROUND(ISNULL(CONVERT(VARCHAR, tResultFinal.transaction_amount),'0'),2),@SWGV_field_delimiter,
 				 ROUND(Isnull(tResultFinal.transaction_amount,'0'),2),@SWGV_field_delimiter,
-				 '',@SWGV_field_delimiter,
+				 '1533',
 				 '')
 		  FROM   #tResult tResultFinal
 		  WHERE  record_type = 'earnings'
@@ -479,23 +508,31 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 				  data_record)
 		  SELECT 3 AS record_order,
 				 CONCAT(
-				 'GLH',@SWGV_field_delimiter,
-				 'US',@SWGV_field_delimiter,
-				 UPPER(REPLACE(CONCAT(@SWGV_lcCompanyCode,(CASE WHEN LEN(tk1)<=4 THEN lcEpisode ELSE '' END),tk1),'-','')),@SWGV_field_delimiter,
-				 UPPER(RIGHT(lcMemoField,2)),@SWGV_field_delimiter,
+				 --'GLH',@SWGV_field_delimiter
+				 --,'US',@SWGV_field_delimiter
 				 '',@SWGV_field_delimiter,
-				 ISNULL(#tResultFinal.invoice_number,''),@SWGV_field_delimiter,
+				 @SWGV_lcCompanyCode,@SWGV_field_delimiter,
+				 tk2_val,@SWGV_field_delimiter,
+				 tk3_val,@SWGV_field_delimiter,
+				 tk1,@SWGV_field_delimiter,
+				 --UPPER(RIGHT(lcMemoField,2)),@SWGV_field_delimiter,
 				 '',@SWGV_field_delimiter,
-				 ISNULL(UPPER(#tResultFinal.pono),''),@SWGV_field_delimiter,
-				 'XXX-XX-XXXX',@SWGV_field_delimiter,
-				 ( CASE WHEN #tResultFinal.invoice_date IS NULL THEN '' ELSE FORMAT(#tResultFinal.invoice_date, 'yyyyMMdd') END ), @SWGV_field_delimiter,
-				 'PR',@SWGV_field_delimiter,
 				 '',@SWGV_field_delimiter,
-				 ( CASE WHEN #tResultFinal.invoice_date IS NULL THEN '' ELSE FORMAT(#tResultFinal.invoice_date, 'MMddyy') END ),@SWGV_field_delimiter,
+				 tk5_val,@SWGV_field_delimiter,
+				 --ISNULL(#tResultFinal.invoice_number,''),@SWGV_field_delimiter,
 				 '',@SWGV_field_delimiter,
-				  Isnull(#tResultFinal.fringe_code,''),@SWGV_field_delimiter,
+				 '',@SWGV_field_delimiter,
+				 --ISNULL(UPPER(tResultFinal.pono),''),@SWGV_field_delimiter,
+				 --ISNULL(UPPER(tResultFinal.masked_social_security),''),@SWGV_field_delimiter,
+				 --CASE WHEN tResultFinal.work_date IS NULL THEN '' ELSE FORMAT(tResultFinal.work_date, 'yyyyMMdd') END,@SWGV_field_delimiter,
+				 --'PR',@SWGV_field_delimiter,
+				 --'',@SWGV_field_delimiter,
+				 CONCAT('"',CASE WHEN #tResultFinal.work_date IS NULL THEN '' ELSE FORMAT(#tResultFinal.work_date, 'MM/dd/yyyy') END, ':', employee_name, ':', fringe_code, '"'),@SWGV_field_delimiter,
+				 --'',@SWGV_field_delimiter, 
+				 --'"' + ISNULL(tResultFinal.employee_name,'') + '"',@SWGV_field_delimiter,
+				 --ROUND(ISNULL(CONVERT(VARCHAR, tResultFinal.transaction_amount),'0'),2),@SWGV_field_delimiter,
 				 ROUND(Isnull(#tResultFinal.transaction_amount,'0'),2),@SWGV_field_delimiter,
-				 '',@SWGV_field_delimiter,
+				 '1533',
 				 '')
 		  FROM   #tResultFinal
 		  WHERE  record_type != 'earnings'
@@ -506,27 +543,33 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 				  data_record)
 		  SELECT 4 AS record_order,
 				CONCAT(
-				'GLH',@SWGV_field_delimiter,	
-				'US',@SWGV_field_delimiter,
-				CONCAT(@SWGV_lcCompanyCode,'999','L401'),@SWGV_field_delimiter,		
-				'',@SWGV_field_delimiter,		
-				 @SWGV_field_delimiter,
-				 @SWGV_field_delimiter,
-				 @SWGV_field_delimiter,
-				 @SWGV_field_delimiter,
-				 @SWGV_field_delimiter,
-				 @SWGV_field_delimiter,
-				'PR',@SWGV_field_delimiter,	
+				--'GLH',@SWGV_field_delimiter,	
+				--'US',@SWGV_field_delimiter,
 				'',@SWGV_field_delimiter,
-				( CASE WHEN MAX(tResultFinal.invoice_date) IS NULL THEN '' ELSE FORMAT(MAX(tResultFinal.invoice_date), 'MMddyy') END ),@SWGV_field_delimiter,
-				'',@SWGV_field_delimiter,
-				'INV-'+ ISNULL((RIGHT(MAX(tResultFinal.invoice_number), 4)), '')+ ':LABOR CLEARING' + @SWGV_field_delimiter  
-				+ [CapsPay].RPAD(ROUND(Isnull(SUM(tResultFinal.transaction_amount) * -1, '0'), 2), 16,' ') + @SWGV_field_delimiter 
-				+ '' + @SWGV_field_delimiter + 
-				+ ''
+				 @SWGV_lcCompanyCode,@SWGV_field_delimiter,
+				 tResultFinal.tk2_val,@SWGV_field_delimiter,
+				 '000',@SWGV_field_delimiter,
+				 '0601',@SWGV_field_delimiter,
+				 @SWGV_field_delimiter,
+				 @SWGV_field_delimiter,
+				 @SWGV_field_delimiter,
+				 @SWGV_field_delimiter,
+				 @SWGV_field_delimiter,
+				--'PR',@SWGV_field_delimiter,	
+				--'',@SWGV_field_delimiter,
+				--( CASE WHEN MAX(tResultFinal.invoice_date) IS NULL THEN '' ELSE FORMAT(MAX(tResultFinal.invoice_date), 'MMddyy') END ),@SWGV_field_delimiter,
+				--'',@SWGV_field_delimiter,
+				CONCAT('INV-', ISNULL((RIGHT(MAX(tResultFinal.invoice_number), 4)), ''), ':LABOR CLEARING'),@SWGV_field_delimiter,
+				ROUND(Isnull(SUM(tResultFinal.transaction_amount) * -1, '0'), 2), @SWGV_field_delimiter,
+				'1533',
+				''
 				)
 		  FROM   #tResult tResultFinal
 		  WHERE  record_type = 'earnings'
+		  GROUP BY
+				 tResultFinal.tk2_val,
+				 tResultFinal.tk3_val,
+				 tResultFinal.tk1
 	  
 	 	  
 		  INSERT #tExport
@@ -534,33 +577,58 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 				  data_record)
 		  SELECT 5 AS record_order,
 		  		CONCAT(
-				'GLH' + @SWGV_field_delimiter
-				 + 'US'+ @SWGV_field_delimiter
-				 + CONCAT(@SWGV_lcCompanyCode,'999','L408') + @SWGV_field_delimiter
-				 + '' + @SWGV_field_delimiter
-				 + @SWGV_field_delimiter
-				 + @SWGV_field_delimiter
-				 + @SWGV_field_delimiter
-				 + @SWGV_field_delimiter
-				 + @SWGV_field_delimiter
-				 + @SWGV_field_delimiter
-				 + 'PR' + @SWGV_field_delimiter 
-				 + '' + @SWGV_field_delimiter 
-				 + ( CASE
-											   WHEN MAX(tResultFinal.invoice_date) IS NULL THEN SPACE(8)
-											   ELSE FORMAT(MAX(tResultFinal.invoice_date), 'MMddyy')
-											 END ) + @SWGV_field_delimiter 
-				 + '' + @SWGV_field_delimiter 
-				 + CONCAT('INV-',ISNULL(RIGHT(MAX(tResultFinal.invoice_number),4),''),':FRINGE CLEARING') + @SWGV_field_delimiter 
-				 + [CapsPay].RPAD(ROUND(Isnull(SUM(tResultFinal.transaction_amount)*-1,'0'),2),16,' ') + @SWGV_field_delimiter
-				 + '' + @SWGV_field_delimiter,
+				--'GLH' + @SWGV_field_delimiter
+				-- + 'US'+ @SWGV_field_delimiter
+				-- + CONCAT(@SWGV_lcCompanyCode,'999','L408') + @SWGV_field_delimiter
+				'',@SWGV_field_delimiter,
+				 @SWGV_lcCompanyCode,@SWGV_field_delimiter,
+				 tResultFinal.tk2_val,@SWGV_field_delimiter,
+				 '000',@SWGV_field_delimiter,
+				 '0602',@SWGV_field_delimiter,
+				 @SWGV_field_delimiter,
+				 @SWGV_field_delimiter,
+				 @SWGV_field_delimiter,
+				 @SWGV_field_delimiter,
+				 @SWGV_field_delimiter,
+				 --+ 'PR' + @SWGV_field_delimiter 
+				 --+ '' + @SWGV_field_delimiter 
+				 --+ ( CASE
+					--						   WHEN MAX(tResultFinal.invoice_date) IS NULL THEN SPACE(8)
+					--						   ELSE FORMAT(MAX(tResultFinal.invoice_date), 'MMddyy')
+					--						 END ) + @SWGV_field_delimiter 
+				 --+ '' + @SWGV_field_delimiter 
+				 CONCAT('INV-', ISNULL(RIGHT(MAX(tResultFinal.invoice_number),4),''), ':FRINGE CLEARING'), @SWGV_field_delimiter,
+				 ROUND(Isnull(SUM(tResultFinal.transaction_amount)*-1,'0'),2), @SWGV_field_delimiter,
+				 '1533',
 				'' )
 		  FROM   #tResult tResultFinal
 		  WHERE  record_type != 'earnings'
-
+		  GROUP BY
+				 tResultFinal.tk2_val,
+				 tResultFinal.tk3_val,
+				 tResultFinal.tk1
 	  END
 	  ELSE  --'DND'
 	  BEGIN
+		 SELECT record_type,
+				invoice_number,
+				invoice_date,
+				pono,
+				tk1,
+				fringe_code,
+				lcMemoField,
+				lcEpisode,
+				SUM(transaction_amount) AS transaction_amount
+		 INTO   #tResultFinal2
+		 FROM   #tResult
+		 GROUP  BY record_type,
+				   invoice_number,
+				   invoice_date,
+				   pono,
+				   tk1,
+				   fringe_code,
+				   lcMemoField,
+				   lcEpisode
 		
 		  INSERT #tExport
 				 (record_order,
@@ -571,10 +639,9 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 						[CapsPay].LPAD(ISNULL(RIGHT((tResultFinal.invoice_number),8),''),8,' '),@SWGV_field_delimiter,
 						[CapsPay].RPAD('',241,' '),@SWGV_field_delimiter,''
 						)
-                
 		  FROM   #tResult tResultFinal
 
-	 
+
 		  INSERT #tExport
 				 (record_order,
 				  data_record)
@@ -612,23 +679,23 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 				 [CapsPay].RPAD(UPPER(REPLACE(CONCAT(@SWGV_lcCompanyCode,(CASE WHEN LEN(tk1)<=4 THEN lcEpisode ELSE '' END),tk1),'-','')),30,' '),@SWGV_field_delimiter,
 				 [CapsPay].RPAD(UPPER(RIGHT(lcMemoField,2)),20,' '),@SWGV_field_delimiter,
 				 [CapsPay].RPAD('',12,' '),@SWGV_field_delimiter,
-				 [CapsPay].LPAD(Isnull(#tResultFinal.invoice_number,''),10,' '),@SWGV_field_delimiter,
+				 [CapsPay].LPAD(Isnull(#tResultFinal2.invoice_number,''),10,' '),@SWGV_field_delimiter,
 				 [CapsPay].RPAD('',10,' '),@SWGV_field_delimiter,
-				  [CapsPay].RPAD(ISNULL(UPPER(#tResultFinal.pono),''),20,' '),@SWGV_field_delimiter,
+				  [CapsPay].RPAD(ISNULL(UPPER(#tResultFinal2.pono),''),20,' '),@SWGV_field_delimiter,
 				  [CapsPay].RPAD('XXX-XX-XXXX',20,' '),@SWGV_field_delimiter,
-				 ( CASE WHEN #tResultFinal.invoice_date IS NULL THEN SPACE(8) ELSE FORMAT(#tResultFinal.invoice_date, 'yyyyMMdd')END ), 
+				 ( CASE WHEN #tResultFinal2.invoice_date IS NULL THEN SPACE(8) ELSE FORMAT(#tResultFinal2.invoice_date, 'yyyyMMdd')END ), 
 				 @SWGV_field_delimiter,
 				 [CapsPay].RPAD('PR',2,' '),@SWGV_field_delimiter,
 				 [CapsPay].RPAD('',2,' '),@SWGV_field_delimiter,
-				 ( CASE WHEN #tResultFinal.invoice_date IS NULL THEN SPACE(8) ELSE FORMAT(#tResultFinal.invoice_date, 'MMddyy') END ),@SWGV_field_delimiter,
+				 ( CASE WHEN #tResultFinal2.invoice_date IS NULL THEN SPACE(8) ELSE FORMAT(#tResultFinal2.invoice_date, 'MMddyy') END ),@SWGV_field_delimiter,
 				 [CapsPay].RPAD('',2,' '),@SWGV_field_delimiter,
-				  [CapsPay].RPAD(Isnull(#tResultFinal.fringe_code,''),40,' '),@SWGV_field_delimiter,
-				 [CapsPay].RPAD(ROUND(Isnull(#tResultFinal.transaction_amount,'0'),2),16,' '),@SWGV_field_delimiter,
+				  [CapsPay].RPAD(Isnull(#tResultFinal2.fringe_code,''),40,' '),@SWGV_field_delimiter,
+				 [CapsPay].RPAD(ROUND(Isnull(#tResultFinal2.transaction_amount,'0'),2),16,' '),@SWGV_field_delimiter,
 				 [CapsPay].RPAD('',49,' '),@SWGV_field_delimiter,
 			 
 				 '')
 
-		  FROM   #tResultFinal
+		  FROM   #tResultFinal2
 		  WHERE  record_type != 'earnings'
 
 		
@@ -710,6 +777,9 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
       IF OBJECT_ID('tempdb..#tResultFinal') IS NOT NULL
         DROP TABLE #tResultFinal
+		
+	  IF OBJECT_ID('tempdb..#tResultFinal2') IS NOT NULL
+        DROP TABLE #tResultFinal2
 
       IF OBJECT_ID('tempdb..#tExport') IS NOT NULL
         DROP TABLE #tExport
