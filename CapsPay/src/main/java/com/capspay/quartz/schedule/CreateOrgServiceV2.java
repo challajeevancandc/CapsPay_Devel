@@ -86,14 +86,13 @@ public class CreateOrgServiceV2 {
 		fileDataVO.setToken(token);
 		if(fileDataVO.getIsClientRequest()) {
 			commonDao.saveAPILog(jobType,paramId, "create or update Org for client parent started for " + fileDataVO.getClientParentId(),updatedBy);
+			Integer clientParentOrgId = null;
 			if (CommonUtil.nullCheck(fileDataVO.getClientParentId()) != 0) {
 				if (CommonUtil.nullCheck(fileDataVO.getClientParentOrgId()) == 0) {
 					commonDao.saveAPILog(jobType,paramId, "Creating Org for client parent " + fileDataVO.getClientParentId(),updatedBy);
 				} else {
 					commonDao.saveAPILog(jobType,paramId, "Updating Org for client parent " + fileDataVO.getClientParentId(),updatedBy);
 				}
-
-				Integer clientParentOrgId = null;
 
 				//Create/update Client Organization
 				clientParentOrgId = createOrUpdateOrganization(fileDataVO.getClientParentOrgId(), null, fileDataVO.getClientParentName(), token, fileDataVO.getClientParentId(), true, jobType,paramId,updatedBy);
