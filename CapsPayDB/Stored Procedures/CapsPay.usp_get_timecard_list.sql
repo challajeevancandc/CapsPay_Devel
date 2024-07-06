@@ -100,7 +100,7 @@ AS
                 isErrored                       INT            NULL,
                 payrollSourceId                 TINYINT,
 				isBatchDefault 					BIT            NULL,
-				status							VARCHAR(100)   NULL
+				timecardStatus							VARCHAR(100)   NULL
             );
 
         --scale rate check for schedule occupation based on effective date
@@ -459,7 +459,9 @@ AS
                             ISNULL(tch.Is_Calc_Error, 0)                                                               AS isErrored,
                             ISNULL(pb.Payroll_Soruce_Id, 0)                                                            AS payrollSourceId,
 							@V_isBatchDefault 														   				   AS isBatchDefault,
-							tch.status 																		 		   AS status	
+							IIF(ISNULL(tch.status,0)=0,'',IIF(tch.Status=1,'QUEUE',
+							IIF(tch.Status=2,'RUNNING', IIF(tch.Status=3,'PROCESSED',
+							IIF(tch.Status=4,'ERRORED',''))))) AS status
                     --INTO            #tc_list
                     FROM
                             CapsPay.Tc_Timecard_Header            tch
@@ -736,7 +738,9 @@ AS
                             ISNULL(tch.Is_Calc_Error, 0)                                                               AS isErrored,
                             ISNULL(pb.Payroll_Soruce_Id, 0)                                                            AS payrollSourceId,
 							@V_isBatchDefault 														   AS isBatchDefault,
-							tch.status 																		 		   AS status
+							IIF(ISNULL(tch.status,0)=0,'',IIF(tch.Status=1,'QUEUE',
+							IIF(tch.Status=2,'Running', IIF(tch.Status=3,'Processed',
+							IIF(tch.Status=4,'Errored',''))))) AS status
                     FROM
                             CapsPay.Tc_Timecard_Header            tch
                         LEFT JOIN
