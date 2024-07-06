@@ -18,6 +18,7 @@ import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.FileInputDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
+import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 
 public interface TimecardService {
@@ -116,5 +117,7 @@ public interface TimecardService {
 
 	Integer getGrossOccupationId(Long timecardHeaderId,Long timecardGrossId);
 
-	void updateTimeCardStatus(TimecardPaidGrossHeaderDto timecardHeaderDto, String queueStatus) throws Exception;
+	void updateTimeCardStatus(TimecardPaidGrossHeaderDto timecardHeaderDto, Integer queueStatus) throws Exception;
+
+	TimecardHeader updateTimeCardStatusFirst(TimecardPaidGrossHeaderDto timecardHeaderDto, Integer queueStatus) throws Exception;
 }

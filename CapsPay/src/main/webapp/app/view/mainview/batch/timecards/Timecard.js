@@ -35,6 +35,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				if (record.get('isErrored') === 1 && !Helper.isClientUser()) {
 					return 'bw-grid-adjustment-cp';
 				}
+				if (record.get('isErrored') === 5 && Helper.isClientUser()) {
+					return '.bw-grid-adjustment-cpg .x-grid-cell';
+				}
 				// if (record.get('isBatchDefault') == 1 && record.get('paidGross') !== record.get('totalGross')) {
 				// 	return 'bw-grid-adjustment-cp';
 				// }
@@ -417,15 +420,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			dataIndex : 'totalGross',
 			renderer : Ext.util.Format.numberRenderer('0.00'),
 			filterField : true
-		},
-		// 	{
-		// 	text : 'Status',
-		// 	minWidth : 150,
-		// 	dataIndex : 'status',
-		// 	reference: 'statusColumn',
-		// 	filterField : true
-		// },
-			{
+		}, {
+			text : 'Status',
+			minWidth : 150,
+			dataIndex : 'timecardStatus',
+			reference: 'statusColumn',
+			filterField : true,
+			hidden : true
+		}, {
 			text : 'Estimated Gross',
 			minWidth : 150,
 			align : 'right',

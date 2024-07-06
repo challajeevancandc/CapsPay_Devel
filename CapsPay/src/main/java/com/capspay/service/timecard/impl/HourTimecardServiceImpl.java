@@ -48,6 +48,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -502,7 +503,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					timecardHeader.setCalcError(0);
 				}
 				if (timecardHeader.getPaidGross() != null && timecardHeader.getPaidGross().compareTo(BigDecimal.ZERO) > 0) {
-					timecardHeader.setStatus("RUNNING");
+					timecardHeader.setStatus(2);
 				}
 				if (hourTimecardDto.getIsPaidGrossFlow() == null) {
 					hourTimecardDto.setIsPaidGrossFlow(0);
@@ -926,11 +927,11 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							if(hourTimecardDto.getIsPaidGrossFlow() == 1) {
 								if (timecardHeader.getPaidGross() != null && timecardHeader.getPaidGross().compareTo(BigDecimal.ZERO) > 0 && timecardHeader.getPaidGross().equals(timecardHeader.getTotalGross())) {
 									if (timecardGross.getDeleted() != 1 && hourTimecardGross.getIsExpenseIndicator() == 0) {
-										BigDecimal calcRate = hourTimecardDto.getExcludedPaidGross().divide(grossMultiplierScales, 4, 0);
+										BigDecimal calcRate = hourTimecardDto.getExcludedPaidGross().divide(grossMultiplierScales, 10, RoundingMode.HALF_UP);
 										timecardGross.setHourlyPayRate(calcRate);
 										timecardGross.setPayRate(calcRate);
 										timecardGross.setCalcPayRate(calcRate);
-										BigDecimal payAmount =  calcRate.multiply(timecardGrossDto.getScale().multiply(hourTimecardGross.getPayUnits())).setScale(4, 0);
+										BigDecimal payAmount =  calcRate.multiply(timecardGrossDto.getScale().multiply(hourTimecardGross.getPayUnits())).setScale(10, RoundingMode.HALF_UP);
 										totalGross = totalGross.add(payAmount);
 										timecardGross.setGross(payAmount);
 									}
@@ -1040,7 +1041,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
 				timecardPaidGrossHeaderDto.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
 				timecardPaidGrossHeaderDto.setUpdateUser(hourTimecardDto.getUpdateUser());
-				timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, "ERRORED");
+				timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, 4);
 				hourTimecardDto.setCalcError(1);
 				}
 			}
@@ -1519,7 +1520,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
 							timecardPaidGrossHeaderDto.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
 							timecardPaidGrossHeaderDto.setUpdateUser(hourTimecardDto.getUpdateUser());
-							timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, "ERRORED-HOME");
+							timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, 5);
 							hourTimecardDto.setCalcError(1);
 						}
 					}
@@ -1536,9 +1537,11 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		return hourTimecardDto;
 	}
 
+
 	@Override
-	public List<TimecardHeaderDto> getTimeCardHeaderStatusData(String timecardHeaderId) {
-		 List<TimecardHeaderDto> timecardHeaderDtos = hourTimecardDao.getTimeCardHeaderStatusData(timecardHeaderId);
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	public List<TimecardHeaderStatusDto> getTimeCardHeaderStatusData(String timecardHeaderId) {
+		 List<TimecardHeaderStatusDto> timecardHeaderDtos = hourTimecardDao.getTimeCardHeaderStatusData(timecardHeaderId);
 		return timecardHeaderDtos;
 	}
 

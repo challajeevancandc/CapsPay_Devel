@@ -13,6 +13,7 @@ import java.util.Map.Entry;
 
 import com.capspay.dto.setup.InvoiceDataVO;
 import com.capspay.dto.timecard.*;
+import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.queue.CommonProducer;
 import com.capspay.queue.Priority;
 import com.capspay.utils.ApplicationConstants;
@@ -387,40 +388,23 @@ public class HourTimecardController extends ErrorHandlingController {
 	public HourTimecardDto updateTimeCardPaidGrosses(@RequestBody TimecardPaidGrossHeaderDto timecardHeaderDto) throws Exception {
 		HourTimecardDto hourTimecardDto = new HourTimecardDto();
 		timecardHeaderDto = encodeClass(TimecardPaidGrossHeaderDto.class, timecardHeaderDto);
-        String queueStatus = environment.getProperty("QUEUE_ENABLED");
-        if (queueStatus != null && queueStatus.equals("true")) {
-            updateTimeCardStatus(timecardHeaderDto, "QUEUE");
-            logger.debug("Before Send To Queue TimeCard Id: " +timecardHeaderDto.getTimecardHeaderId());
-            boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(timecardHeaderDto), ApplicationConstants.QUEUE_TYPE_PAIDGROSS, Priority.HIGH, null, String.valueOf(timecardHeaderDto.getTimecardHeaderId()));
-            logger.debug("After Send To Queue TimeCard Id: " +timecardHeaderDto.getTimecardHeaderId() +" Status :"+status);
-            if (!status) {
-                hourTimecardDto = hourTimecardService.getUpdatedTimecardGross(timecardHeaderDto);
-                hourTimecardDto.setIsPaidGrossFlow(1);
-                if(hourTimecardDto.getHourTimecardGrossList() != null && !hourTimecardDto.getHourTimecardGrossList().isEmpty()) {
-                    hourTimecardDto = saveOrUpdateHourTimecard(hourTimecardDto);
-                }
-                return hourTimecardDto;
-            }
-        } else {
-            hourTimecardDto = hourTimecardService.getUpdatedTimecardGross(timecardHeaderDto);
-            hourTimecardDto.setIsPaidGrossFlow(1);
-            if(hourTimecardDto.getHourTimecardGrossList() != null && !hourTimecardDto.getHourTimecardGrossList().isEmpty()) {
-                hourTimecardDto = saveOrUpdateHourTimecard(hourTimecardDto);
-            }
-            return hourTimecardDto;
-        }
+		TimecardHeader timecardHeader =  updateTimeCardStatusFirst(timecardHeaderDto, 1);
+		System.out.println("TimecardHeader Status: "+timecardHeader.getStatus());
+		logger.info("Before Send To Queue TimeCard Id: " +timecardHeaderDto.getTimecardHeaderId());
+		boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(timecardHeaderDto), ApplicationConstants.QUEUE_TYPE_PAIDGROSS, Priority.HIGH, null, String.valueOf(timecardHeaderDto.getTimecardHeaderId()));
+		logger.info("After Send To Queue TimeCard Id: " +timecardHeaderDto.getTimecardHeaderId() +" Status :"+status);
 		return hourTimecardDto;
 	}
 
-	private void updateTimeCardStatus(TimecardPaidGrossHeaderDto timecardHeaderDto, String queueStatus) throws Exception {
-		timecardService.updateTimeCardStatus(timecardHeaderDto, queueStatus);
+	private TimecardHeader updateTimeCardStatusFirst(TimecardPaidGrossHeaderDto timecardHeaderDto, Integer queueStatus) throws Exception {
+		return timecardService.updateTimeCardStatusFirst(timecardHeaderDto, queueStatus);
 	}
 
 	@RequestMapping(value = "hourTimecardController/getTimeCardHeaderStatusData", method = RequestMethod.GET, headers = "Accept=application/json")
-	public List<TimecardHeaderDto> getTimeCardHeaderStatusData(String timecardHeaderIds, HttpServletResponse response, HttpServletRequest request) throws Exception {
+	public List<TimecardHeaderStatusDto> getTimeCardHeaderStatusData(String timecardHeaderIds, HttpServletResponse response, HttpServletRequest request) throws Exception {
 		timecardHeaderIds = escapeHtml(timecardHeaderIds);
 		timecardHeaderIds = unescapeHtml(timecardHeaderIds);
-		List<TimecardHeaderDto> timecardHeaderDto = hourTimecardService.getTimeCardHeaderStatusData(timecardHeaderIds);
+		List<TimecardHeaderStatusDto> timecardHeaderDto = hourTimecardService.getTimeCardHeaderStatusData(timecardHeaderIds);
 		return timecardHeaderDto;
 	}
 }

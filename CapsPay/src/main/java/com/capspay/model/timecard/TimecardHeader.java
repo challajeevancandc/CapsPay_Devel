@@ -217,7 +217,7 @@ public class TimecardHeader implements Serializable {
 	private BigDecimal paidGross;
 
 	@Column(name = "Status")
-	private String status;
+	private Integer status;
 
 	@Column(name = "Source")
 	private String source;
@@ -759,11 +759,11 @@ public class TimecardHeader implements Serializable {
 	}
 
 
-	public String getStatus() {
+	public Integer getStatus() {
 		return status;
 	}
 
-	public void setStatus(String status) {
+	public void setStatus(Integer status) {
 		this.status = status;
 	}
 

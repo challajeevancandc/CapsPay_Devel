@@ -6,13 +6,7 @@ import com.capspay.dto.projects.BatchDefaultsDto;
 import com.capspay.dto.projects.ProjectEmployeeDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
 import com.capspay.dto.rules.OtRuleHeaderDto;
-import com.capspay.dto.timecard.HomeStateDto;
-import com.capspay.dto.timecard.HourTimecardDto;
-import com.capspay.dto.timecard.HourTimecardGrossDto;
-import com.capspay.dto.timecard.ProjectEmployeeForTimecardDto;
-import com.capspay.dto.timecard.TaxOverrideDto;
-import com.capspay.dto.timecard.TimecardDayDto;
-import com.capspay.dto.timecard.TimecardHeaderDto;
+import com.capspay.dto.timecard.*;
 import com.capspay.model.batch.PaySheet;
 import com.capspay.model.batch.TaxOverride;
 import com.capspay.model.client.ClientEmployee;
@@ -100,6 +94,6 @@ public interface HourTimecardDao {
 
 	void deleteExistingTimecardHeader(Long timecardHeaderId);
 
-    List<TimecardHeaderDto> getTimeCardHeaderStatusData(String timecardHeaderId);
+    List<TimecardHeaderStatusDto> getTimeCardHeaderStatusData(String timecardHeaderId);
 }
  

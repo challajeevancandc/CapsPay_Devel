@@ -723,7 +723,7 @@
 		 order by htot.effective_date desc
 	</select>
 
-	<select id="getTimeCardHeaderStatusData" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.TimecardHeaderDto">
+	<select id="getTimeCardHeaderStatusData" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.TimecardHeaderStatusDto">
 		EXEC CapsPay.get_TimeCard_Header_Status_Data #{timecardHeaderIds}
 	</select>
     </mapper>

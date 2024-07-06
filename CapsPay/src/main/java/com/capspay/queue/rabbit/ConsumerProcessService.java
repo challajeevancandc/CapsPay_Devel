@@ -543,7 +543,7 @@ public class ConsumerProcessService {
 					TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
 					timecardPaidGrossHeaderDto.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
 					timecardPaidGrossHeaderDto.setUpdateUser(hourTimecardDto.getUpdateUser());
-					timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, "COMPLETED");
+					timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, 3);
 				}
 			}
 			if(message != null) {

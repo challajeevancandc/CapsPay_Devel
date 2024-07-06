@@ -285,8 +285,12 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 					afteredit: function(editor, ctx, rec, index) {
 						var timecardview = Ext.ComponentQuery.query('#timecardGridItemId')[0];
 						var itemsView = Ext.ComponentQuery.query('batch-timecard')[0];
+						var selectedList = timecardview.getSelectionModel().getSelection()[0].data;
 						itemsView.getController().onSavePaidGrossBtnClick();
-						timecardview.getStore().getData().getAt(index).set('paidGross' ,ctx.value)
+						// get the index value
+						var index = timecardview.getStore().find('timecardHeaderId', selectedList.timecardHeaderId);
+						timecardview.getStore().getData().getAt(index).set('paidGross' ,ctx.value);
+						timecardview.getStore().getData().getAt(index).set('timecardStatus' ,1); // setting queue Status
 					}
 				}
 			}));
