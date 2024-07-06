@@ -133,6 +133,10 @@ public class CreateOrgServiceV2 {
 					commonDao.saveAPILog(jobType,paramId, "Org for client " + fileDataVO.getClientId() + " updated successfully " + clientOrgId,updatedBy);
 				}
 			}
+			if(CommonUtil.nullCheck(clientOrgId) ==0 && clientParentOrgId !=null){
+				clientDao.updateClientOrgDetails(fileDataVO.getClientId(), fileDataVO.getClientOrganizationId(), fileDataVO.getClientParentOrgId());
+				commonDao.saveAPILog(jobType,paramId, "parentOrg for client " + fileDataVO.getClientId() + " updated successfully " + clientParentOrgId,updatedBy);
+			}
 			commonDao.saveAPILog(jobType,paramId, "create or update Org for client parent ended for " + fileDataVO.getClientParentId(),updatedBy);
 		}
 			//fileDataVO.setClientOrganizationId(clientOrgId);
