@@ -4,7 +4,7 @@ SET ANSI_NULLS ON;
 GO
 
 
-CREATE PROCEDURE CapsPay.get_timecard_header_status_data @P_Timecard_Header_Id VARCHAR(MAX)
+CREATE PROCEDURE CapsPay.get_timeCard_header_status_data @P_Timecard_Header_Id VARCHAR(MAX)
 AS
     BEGIN
         SET NOCOUNT ON;
@@ -31,7 +31,7 @@ AS
             INNER JOIN #tmp_timecard_header_id tmp
                 ON tch.Timecard_Header_Id = tmp.Timecard_Header_Id
         WHERE
-            tch.Is_Deleted = 0 AND (tch.Status = 3 OR tch.Status = 4) -- 1 = queue, 2 = running, 3 = processed, 4 = errored
+            tch.Is_Deleted = 0 AND (tch.Status in(2,3,4)) -- 1 = queue, 2 = running, 3 = processed, 4 = errored
     END;
 
 
