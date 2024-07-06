@@ -174,7 +174,6 @@ SET NOCOUNT ON
                                                                   Coi_Expire_Email_Sent_On,
                                                                   Source,
                                                                   Paid_Gross,
-                                                                  Is_Batch_Defaults,
                                                                   Status)
     SELECT      dd.Timecard_Header_Id,
                 dd.Location_Id,
@@ -255,7 +254,6 @@ SET NOCOUNT ON
                 dd.Coi_Expire_Email_Sent_On,
                 dd.Source,
                 dd.Paid_Gross,
-                dd.Is_Batch_Defaults,
                 dd.Status
       FROM      Inserted id
      INNER JOIN Deleted dd
@@ -338,7 +336,6 @@ SET NOCOUNT ON
                OR   ISNULL(id.Coi_Expire_Email_Sent_On, '') != ISNULL(dd.Coi_Expire_Email_Sent_On, '')
                OR   ISNULL(id.Source, '') != ISNULL(dd.Source, '')
                OR   ISNULL(id.Paid_Gross, 0) != ISNULL(dd.Paid_Gross, 0)
-               OR   ISNULL(id.Is_Batch_Defaults, 0) != ISNULL(dd.Is_Batch_Defaults, 0)
                OR   ISNULL(id.Status, '') != ISNULL(dd.Status, ''));
 END;
 
