@@ -40,7 +40,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 fieldLabel: 'Start Date',
                 reference: 'startDate',
                 listeners: {
-                    select: 'onStartDateChange'
+                    select: 'onEndDateChange',
+                    blur : 'onEndDateChange',
+                    specialkey: 'onEndDateSpecialKey'
                 }
             }, {
                 xtype: 'datefield',
@@ -49,7 +51,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 fieldLabel: 'End Date',
                 reference: 'endDate',
                 listeners: {
-                    select: 'onEndDateChange'
+                    select: 'onEndDateChange',
+                    blur : 'onEndDateChange',
+                    specialkey: 'onEndDateSpecialKey'
+
                 }
             }]
         }, {
@@ -195,39 +200,41 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             height: 70,
             menuDisabled: true,
             dataIndex: 'workStartDate',
-            allowBlank : false,
-            format: 'D m/d/y',
+            allowBlank: false,
+            format: 'm/d/Y',
+            inputFormat: 'm/d/Y',
             reference: 'gridWorkStartDate',
             renderer: function (value, metaData, record) {
-                return record.get('workStartDate');
+                return record.get('workStartDate') != "" ? Ext.Date.format(new Date(record.get('workStartDate')), 'D m/d/Y') : '';
             },
-                editor: {
-                    xtype: 'datefield',
-                    showToday : false,
-                    format: 'D m/d/y',
-                    allowBlank: false,
-                    listeners: {
-                        change: function (field, newValue, oldValue) {
-                            var grid = field.up('grid');
-                            var rowId = grid.getNavigationModel().recordIndex != null ? grid.getNavigationModel().recordIndex :  grid.getNavigationModel().actionPosition.rowIdx;
-                            var record =  grid.getStore().getData().getAt(rowId);
-                            if (record) {
-                                var date = newValue != null ? Ext.Date.format(new Date(newValue), 'D m/d/Y') : oldValue != null ? Ext.Date.format(new Date(oldValue), 'D m/d/Y') : null;
-                                record.set(field.name, date);
-                            }
-                        },
-                        select: function (field, newValue, oldValue) {
-                            var grid = field.up('grid');
-                            var rowId = grid.getNavigationModel().actionPosition.rowIdx;
-                            var record =  grid.getStore().getData().getAt(rowId);
-                            if (record) {
-                                var date = newValue != null ? Ext.Date.format(new Date(newValue), 'D m/d/Y') : oldValue != null ? Ext.Date.format(new Date(oldValue), 'D m/d/Y') : null;
-                                record.set(field.name, date);
-                            }
-                        },
-                        blur: 'onStartDateBlur',
-                    }
+            editor: {
+                xtype: 'datefield',
+                showToday: false,
+                format: 'm/d/Y',
+                inputFormat: 'm/d/Y',
+                allowBlank: false,
+                listeners: {
+                    // change: function (field, newValue, oldValue) {
+                    //     var grid = field.up('grid');
+                    //     var rowId = grid.getNavigationModel().recordIndex != null ? grid.getNavigationModel().recordIndex : grid.getNavigationModel().actionPosition.rowIdx;
+                    //     var record = grid.getStore().getData().getAt(rowId);
+                    //     if (record) {
+                    //         var date = newValue != null ? Ext.Date.format(new Date(newValue), 'm/d/Y') : oldValue != null ? Ext.Date.format(new Date(oldValue), 'm/d/Y') : null;
+                    //         record.set(field.name, date);
+                    //     }
+                    // },
+                    select: function (field, newValue, oldValue) {
+                        var grid = field.up('grid');
+                        var rowId = grid.getNavigationModel().actionPosition.rowIdx;
+                        var record = grid.getStore().getData().getAt(rowId);
+                        if (record) {
+                            var date = newValue != null ? Ext.Date.format(new Date(newValue), 'm/d/Y') : oldValue != null ? Ext.Date.format(new Date(oldValue), 'm/d/Y') : null;
+                            record.set(field.name, date);
+                        }
+                    },
+                    blur: 'onStartDateBlur',
                 }
+            }
         }, {
             text: 'Work End Date',
             minWidth: 115,
@@ -236,25 +243,32 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             dataIndex: 'workEndDate',
             allowBlank : false,
             format: 'D m/d/y',
+            inputFormat: 'm/d/y',
             reference: 'gridWorkEndDate',
             renderer: function (value, metaData, record) {
-                return record.get('workEndDate');
+                if(record.get('workEndDate') != ""){
+                    return Ext.Date.format(new Date(record.get('workEndDate')), 'D m/d/Y');
+                }else{
+                    return '';
+                }
+              //  return record.get('workEndDate') != "" ? Ext.Date.format(new Date(record.get('workEndDate')), 'D m/d/Y') : '';
             },
             editor: {
                 xtype: 'datefield',
                 format: 'D m/d/y',
+                inputFormat: 'm/d/Y',
                 showToday : false,
                 allowBlank: false,
                 listeners: {
-                    change: function (field, newValue, oldValue) {
-                        var grid = field.up('grid');
-                        var rowId = grid.getNavigationModel().recordIndex != null ? grid.getNavigationModel().recordIndex :  grid.getNavigationModel().actionPosition.rowIdx;
-                        var record =  grid.getStore().getData().getAt(rowId);
-                        if (record) {
-                            var date = newValue != null ? Ext.Date.format(new Date(newValue), 'D m/d/Y') : oldValue != null ? Ext.Date.format(new Date(oldValue), 'D m/d/Y') : null;
-                            record.set(field.name, date);
-                        }
-                    },
+                    // change: function (field, newValue, oldValue) {
+                    //     var grid = field.up('grid');
+                    //     var rowId = grid.getNavigationModel().recordIndex != null ? grid.getNavigationModel().recordIndex :  grid.getNavigationModel().actionPosition.rowIdx;
+                    //     var record =  grid.getStore().getData().getAt(rowId);
+                    //     if (record) {
+                    //         var date = newValue != null ? Ext.Date.format(new Date(newValue), 'D m/d/Y') : oldValue != null ? Ext.Date.format(new Date(oldValue), 'D m/d/Y') : null;
+                    //         record.set(field.name, date);
+                    //     }
+                    // },
                     select: function (field, newValue, oldValue) {
                         var grid = field.up('grid');
                         var rowId = grid.getNavigationModel().actionPosition.rowIdx;
@@ -267,17 +281,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     blur: function (field, newValue, oldValue) {
                         if(field.getValue() != null ){
                             field.setValue(Ext.Date.format(new Date(field.getValue()), 'D m/d/Y'));
-                        }
-                    },
-                    focus: function (field) {
-                        var grid = field.up('grid');
-                        var rowId = grid.getNavigationModel().recordIndex != null ? grid.getNavigationModel().recordIndex :  grid.getNavigationModel().actionPosition.rowIdx;
-                        var record =  grid.getStore().getData().getAt(rowId);
-                        if (record) {
-                            var startDate = record.get('workStartDate');
-                            if (startDate != null) {
-                                record.set(field.name, startDate);
-                            }
                         }
                     }
                 }
