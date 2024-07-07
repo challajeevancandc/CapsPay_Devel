@@ -280,7 +280,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     },
                     blur: function (field, newValue, oldValue) {
                         if(field.getValue() != null ){
-                            field.setValue(Ext.Date.format(new Date(field.getValue()), 'D m/d/Y'));
+                            field.setValue(Ext.Date.format(new Date(newValue), 'D m/d/Y'));
                         }
                     }
                 }
