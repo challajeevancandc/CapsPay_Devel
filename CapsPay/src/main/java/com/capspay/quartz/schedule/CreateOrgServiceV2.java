@@ -123,7 +123,8 @@ public class CreateOrgServiceV2 {
 
 			//Create/update Client Organization
 			clientOrgId = createOrUpdateOrganization(fileDataVO.getClientOrganizationId(), fileDataVO.getClientParentOrgId(), fileDataVO.getClientName(), token, fileDataVO.getClientId(), true, jobType,paramId,updatedBy);
-
+			clientParentOrgId=CommonUtil.nullCheck(clientParentOrgId) == 0?fileDataVO.getProjectOrganizationId():clientParentOrgId;
+			fileDataVO.setClientParentOrgId(clientParentOrgId);
 			if (clientOrgId != null) {
 				clientDao.updateClientOrgDetails(fileDataVO.getClientId(), clientOrgId, fileDataVO.getClientParentOrgId());
 				//	clientDao.updateParentClientOrgDetails(fileDataVO.getClientId(), clientOrgId, fileDataVO.getClientParentOrgId());
