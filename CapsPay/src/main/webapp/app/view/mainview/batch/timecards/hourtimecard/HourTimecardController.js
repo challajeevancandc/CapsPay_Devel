@@ -1912,6 +1912,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			deductionView.getController().timecardHeaderId = me.hourcardHeaderDetail.get('timecardHeaderId');
 			deductionView.getController().batchStatus = me.hourcardHeaderDetail.get('batchStatus');
 			deductionView.getController().isNegativeTimeCard = me.isNegativeTimeCard;
+			deductionView.getController().eorEmployeeId = me.hourcardHeaderDetail.get('eorEmployeeId');
 			var expDate = me.getLastWorkedDate();
 			if (expDate == null) {
 				expDate = me.hourcardHeaderDetail.workStartWeek;

@@ -14,6 +14,7 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 	defaultDeductionDate : null,
 	batchStatus : null,
 	isNegativeTimeCard : false,
+	eorEmployeeId : null,
 
 	onDeductionViewRender : function() {
 		var me = this;
@@ -194,7 +195,7 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 		formFieldValues.calculateBy = me.lookupReference('calculateByCombo').getValue();
 		formFieldValues.deductionTypeId = me.lookupReference('deductionTypeCombo').getValue();
 		formFieldValues.deductionType = me.lookupReference('dspDescription').getValue();
-		
+		formFieldValues.eorEmployeeId = me.eorEmployeeId;
 		var selectedRecord = me.lookupReference('deductionWindowGrid').getSelectionModel().getSelection()[0];
 		if (selectedRecord && (selectedRecord.get('timecardDeductionType') == "EOR" || selectedRecord.get('timecardDeductionType') == "UNION")) {
 			if (formFieldValues.deductionType == selectedRecord.get('deductionType')) {

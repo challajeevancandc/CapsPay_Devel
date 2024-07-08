@@ -1005,7 +1005,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		deductionController.batchStatus = me.sagTimecardData.batchStatus;
 		deductionController.defaultDeductionDate = me.lookupReference('startOfWeekField').getValue();
 		deductionController.isNegativeTimeCard = me.isNegativeTimeCard;
-
+		deductionController.eorEmployeeId = me.sagTimecardData.eorEmployeeId;
 		if (me.sagTimecardData.timecardHeaderId == null || me.sagTimecardData.timecardHeaderId == 0) {
 			if (me.tempDeductionList.length > 0) {
 				deductionController.getStore('timecardDeductionList').loadData(me.tempDeductionList);

@@ -6232,10 +6232,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		deductionView = Ext.create('CapsPay.view.timecard.deduction.Deduction');
 		var deductionController = deductionView.getController();
 		deductionController.timecardController = me;
-
 		deductionController.timecardHeaderId = me.crewTimecardData.timecardHeaderId;
 		deductionController.batchStatus = me.crewTimecardData.batchStatus;
 		deductionController.isNegativeTimeCard = me.isNegativeTimeCard;
+		deductionController.eorEmployeeId = me.crewTimecardData.eorEmployeeId;
 		var expDate = me.getLastWorkedDate();
 		if (expDate == null || expDate == '') {
 			expDate = me.crewTimecardData.startOfWeek;

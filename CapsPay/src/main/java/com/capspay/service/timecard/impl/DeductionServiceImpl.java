@@ -4,6 +4,10 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import com.capspay.dao.timecard.FringeDao;
+import com.capspay.service.timecard.FringeService;
+import com.capspay.service.timecard.TimecardIoService;
+import com.capspay.utils.CommonUtil;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -39,6 +43,15 @@ public class DeductionServiceImpl extends ConcurrencyControllServiceUtility impl
 	
 	@Autowired
 	private CrewTimecardDao crewTimecardDao;
+
+	@Autowired
+	FringeService fringeService;
+
+	@Autowired
+	FringeDao fringeDao;
+
+	@Autowired
+	private TimecardIoService timecardIoService;
 
 	@Override
 	public List<TimecardDeductionDto> getTimecardDeductionList(Long timecardHeaderId) throws Exception {
@@ -152,6 +165,13 @@ public class DeductionServiceImpl extends ConcurrencyControllServiceUtility impl
 		timecardDeduction = deductionDao.saveOrUpdateTimecardDeduction(timecardDeduction);
 		
 		BeanUtils.copyProperties(timecardDeduction, timecardDeductionDto);
+		if(CommonUtil.nullCheck(timecardDeductionDto.getIsNotTaken()) == 1){
+			Integer recalculateFringes = fringeDao.calculateFringesFor401k(CommonUtil.nullCheck(timecardDeductionDto.getEorEmployeeId()), timecardDeductionDto.getTimecardHeaderId());
+			if(CommonUtil.nullCheck(recalculateFringes)== 1){
+				Integer result = fringeService.calculateTimeCardFringes(timecardDeductionDto.getTimecardHeaderId(), timecardDeductionDto.getUpdateUser(), true, true,null);
+				if(CommonUtil.nullCheck(result) >= 0) timecardIoService.updatePayCodes(timecardDeductionDto.getTimecardHeaderId(), timecardDeductionDto.getBatchId());
+			}
+		}
 		return timecardDeductionDto;
 	}
 	
