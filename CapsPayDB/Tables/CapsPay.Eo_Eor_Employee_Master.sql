@@ -27,6 +27,7 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Master]
 [Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
 [Is_Paperless_W2_Opt_In] [bit] NULL  DEFAULT ((0)),
 [Last_Payroll_Input_Id] [bigint] NULL,
+[Is_Non_Binary] [BIT] NULL CONSTRAINT [DF_Eo_Eor_Employee_Master_Is_Non_Binary] DEFAULT ((0))
  CONSTRAINT [PK__Eo_Eor_E__99FEC4EBBC07177A] PRIMARY KEY CLUSTERED 
 (
 	[Eor_Employee_Master_Id] ASC
@@ -56,7 +57,4 @@ CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Master_Last_Name_First_Name] ON [C
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Master_SSN] ON [CapsPay].[Eo_Eor_Employee_Master] ([SSN]) INCLUDE([Paystub_Notification_Opt_In]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Master_Is_Deleted_Is_Ssn_Verified] ON [CapsPay].[Eo_Eor_Employee_Master] ([Is_Deleted],[Is_Ssn_Verified]) INCLUDE ([SSN])
-GO
-CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Master_Is_Deleted_Last_Name_First_Name] ON [CapsPay].[Eo_Eor_Employee_Master] ([Is_Deleted],[Last_Name], [First_Name]) INCLUDE ([Middle_Initial], [SSN], [Gender], [Birth_Date], [Is_Ssn_Verified]) ON [PRIMARY]
-GO
+
