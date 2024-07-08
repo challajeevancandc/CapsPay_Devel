@@ -407,7 +407,7 @@ AS
                                           AND is_deleted = 0);
 
       INSERT INTO #zz_hourly_cards_list
-      SELECT timecard_header_id,
+      SELECT DISTINCT timecard_header_id,
              batch_id,
              client_id,
              client_sick_time_pool_id,

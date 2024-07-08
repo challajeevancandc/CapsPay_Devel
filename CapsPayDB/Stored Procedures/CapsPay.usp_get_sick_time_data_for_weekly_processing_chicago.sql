@@ -623,7 +623,7 @@ AS
 			  [Timecard_Gross_Id]  ,
 			  [pay_type]
 	      )
-	 SELECT [Timecard_Header_Id] ,
+	 SELECT DISTINCT [Timecard_Header_Id] ,
 			t1.[Batch_Id] ,
 			t1.[Client_Id] ,
 			t1.[Client_Sick_Time_Pool_Id] ,
@@ -1375,7 +1375,7 @@ AS
              eor_employee_id,
              work_state,
              ISNULL(city, ''),
-             IIF(worked_hours>40 AND Rule_Id!=1,40,worked_hours) AS worked_hours,
+             worked_hours AS worked_hours,
              sick_time_applied_hours,
              work_end_date,
              eor_hire_date,
