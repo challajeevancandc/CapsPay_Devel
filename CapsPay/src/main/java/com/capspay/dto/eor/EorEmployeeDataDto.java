@@ -193,7 +193,8 @@ public class EorEmployeeDataDto implements Serializable {
 	private String corpZip;
 	private String corpCountry;
 	private Integer clientEmployeeId;
-	
+	private Integer isNonBinary;
+
 	public Integer getIsEmergencyContactFormEmpty() {
 		return isEmergencyContactFormEmpty;
 	}
@@ -1525,4 +1526,13 @@ public class EorEmployeeDataDto implements Serializable {
 	public void setClientEmployeeId(Integer clientEmployeeId) {
 		this.clientEmployeeId = clientEmployeeId;
 	}
+
+	public Integer getIsNonBinary() {
+		return isNonBinary;
+	}
+
+	public void setIsNonBinary(Integer isNonBinary) {
+		this.isNonBinary = isNonBinary;
+	}
+
 }

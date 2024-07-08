@@ -153,29 +153,50 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 						hidden : true,
 						reference : 'dspLastName'
 					}, {
-						xtype : 'combo',
-						selectOnFocus : true,
-						fieldLabel : 'Gender',
-						forceSelection : true,
-						width : 210,
-						bind : {
-							store : '{employeeGenderList}'
+						xtype : 'container',
+						layout : 'hbox',
+						anchor : '100%',
+						margin : '5 0 0 0',
+						defaults : {
+							labelSeparator : '',
+							layout : '100%'
 						},
-						valueField : 'genderId',
-						displayField : 'genderName',
-						queryMode : 'local',
-						allowBlank : false,
-						reference : 'cmbGender',
-						name : 'gender',
-						tabIndex : 3
-					}, {
-						xtype : 'displayfield',
-						fieldLabel : 'Gender',
-						fieldCls : 'displayfield-crew',
-						width : 210,
-						hidden : true,
-						reference : 'dspGender'
-					}, {
+						items : [{
+							xtype : 'combo',
+							selectOnFocus : true,
+							fieldLabel : 'Gender',
+							forceSelection : true,
+							width : 210,
+							bind : {
+								store : '{employeeGenderList}'
+							},
+							valueField : 'genderId',
+							displayField : 'genderName',
+							queryMode : 'local',
+							allowBlank : false,
+							reference : 'cmbGender',
+							name : 'gender',
+							tabIndex : 3
+						}, {
+							xtype : 'displayfield',
+							fieldLabel : 'Gender',
+							fieldCls : 'displayfield-crew',
+							width : 210,
+							hidden : true,
+							reference : 'dspGender'
+						}, {
+							xtype: 'checkbox',
+							fieldLabel: 'Non-Binary',
+							labelWidth: 70,
+							width: 90,
+							inputValue: 1,
+							uncheckedValue: 0,
+							margin : '7 0 0 5',
+							name: 'isNonBinary',
+							reference: 'cdIsNonBinary',
+							tabIndex: 3
+						}]
+					},{
 						xtype : 'datefield',
 						fieldLabel : 'Birth Date',
 						width : 210,

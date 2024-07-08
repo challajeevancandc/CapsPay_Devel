@@ -1235,6 +1235,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			clientTermDate2 : record.clientTermDate2,
 			isCompletedI9Received : record.isCompletedI9Received,
 			lastW9VerifiedDate : record.lastW9VerifiedDate,
+			isNonBinary: record.isNonBinary,
 			paystubNotificationOptIn : record.paystubNotificationOptIn,
 			isPaperlessW2OptIn : record.isPaperlessW2OptIn,
 			corpType : record.corpType == "" ? null : record.corpType
