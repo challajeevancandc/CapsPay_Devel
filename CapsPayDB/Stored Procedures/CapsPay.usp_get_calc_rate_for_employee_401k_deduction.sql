@@ -72,7 +72,12 @@ AS
                        AND ded_class.Symmetry_Tax_Id IN (
                                                             2, 5
                                                         )
+			LEFT JOIN CapsPay.Tc_Timecard_Deduction tc_ded 
+					ON  tc_ded.Deduction_Type_Id = ded_type.Deduction_Type_Id
+					AND tc_ded.Eor_Employee_Deduction_Id = emp_ded.Eor_Employee_Deduction_Id
+					AND tc_ded.Is_Deleted=0
         WHERE
                 tch.Timecard_Header_Id = @P_Timecard_Header_Id
-                AND tch.Is_Deleted = 0;
+                AND tch.Is_Deleted = 0
+				AND ISNULL(tc_ded.Is_Not_Taken,0)=0;
     END;
