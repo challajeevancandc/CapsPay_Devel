@@ -388,16 +388,15 @@ public class HourTimecardController extends ErrorHandlingController {
 	public HourTimecardDto updateTimeCardPaidGrosses(@RequestBody TimecardPaidGrossHeaderDto timecardHeaderDto) throws Exception {
 		HourTimecardDto hourTimecardDto = new HourTimecardDto();
 		timecardHeaderDto = encodeClass(TimecardPaidGrossHeaderDto.class, timecardHeaderDto);
-		TimecardHeader timecardHeader =  updateTimeCardStatusFirst(timecardHeaderDto, 1);
-		System.out.println("TimecardHeader Status: "+timecardHeader.getStatus());
+		updateTimeCardStatusFirst(timecardHeaderDto, 1);
 		logger.info("Before Send To Queue TimeCard Id: " +timecardHeaderDto.getTimecardHeaderId());
 		boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(timecardHeaderDto), ApplicationConstants.QUEUE_TYPE_PAIDGROSS, Priority.HIGH, null, String.valueOf(timecardHeaderDto.getTimecardHeaderId()));
 		logger.info("After Send To Queue TimeCard Id: " +timecardHeaderDto.getTimecardHeaderId() +" Status :"+status);
 		return hourTimecardDto;
 	}
 
-	private TimecardHeader updateTimeCardStatusFirst(TimecardPaidGrossHeaderDto timecardHeaderDto, Integer queueStatus) throws Exception {
-		return timecardService.updateTimeCardStatusFirst(timecardHeaderDto, queueStatus);
+	private void updateTimeCardStatusFirst(TimecardPaidGrossHeaderDto timecardHeaderDto, Integer queueStatus) throws Exception {
+		timecardService.updateTimeCardStatusFirst(timecardHeaderDto, queueStatus);
 	}
 
 	@RequestMapping(value = "hourTimecardController/getTimeCardHeaderStatusData", method = RequestMethod.GET, headers = "Accept=application/json")

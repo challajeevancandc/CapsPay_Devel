@@ -229,7 +229,9 @@ public class TimecardDaoImpl implements TimecardDao {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName, "TIMECARD", "saveOrUpdateTimecardHeader",timecardHeader.getUpdateUser().toString());
 		try {
-			return entityManager.merge(timecardHeader);
+			TimecardHeader timecardHeader1 = entityManager.merge(timecardHeader);
+			entityManager.flush();
+			return timecardHeader1;
 		}
 		catch(Exception e) {
 			 commonDao.saveAPILog(methodName, "TIMECARD", "Exception Message : "+e.getStackTrace(), timecardHeader.getUpdateUser().toString());

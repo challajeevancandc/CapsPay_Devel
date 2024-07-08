@@ -209,6 +209,10 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		if (hourTimecardDto.getTimecardTypeId() == null) {
 			hourTimecardDto.setTimecardTypeId(5); // Hour card
 		}
+		TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
+		timecardPaidGrossHeaderDto.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
+		timecardPaidGrossHeaderDto.setUpdateUser(hourTimecardDto.getUpdateUser());
+		timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, 2);
 		int timecardTypeId = hourTimecardDto.getTimecardTypeId();
 		TimecardHeader timecardHeader = new TimecardHeader();
 		TimecardHeaderDto timecardHeaderDto = new TimecardHeaderDto();
@@ -1038,7 +1042,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				
 				timecardMsgeDao.insertTimecardMessageData(timecardMessage);
 				// Updating TimeCard Status to ERRORED
-				TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
 				timecardPaidGrossHeaderDto.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
 				timecardPaidGrossHeaderDto.setUpdateUser(hourTimecardDto.getUpdateUser());
 				timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, 4);
@@ -1384,6 +1387,10 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		hourTimecardDto.setCalcError(0);
 		if (timecardHeaderDto.getPaidGross().compareTo(BigDecimal.ZERO) == 0)
 			return hourTimecardDto;
+		TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
+		timecardPaidGrossHeaderDto.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
+		timecardPaidGrossHeaderDto.setUpdateUser(hourTimecardDto.getUpdateUser());
+		// timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, 2);
 		int isEscapeHourtimecard = 0;
 		BigDecimal totalExcludedPaidGross = BigDecimal.ZERO;
 		if (batchGrossDefaultHeaderList != null && !batchGrossDefaultHeaderList.isEmpty()) {
@@ -1515,11 +1522,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardMessage.setCreatedOn(DateUtil.getFullDate());
 							timecardMessage.setProcessType("HTG-HOMEERROR");
 							timecardMsgeDao.insertTimecardMessageData(timecardMessage);
-							timecardDao.updateIsCalcError(hourTimecardDto.getTimecardHeaderId());
+							// timecardDao.updateIsCalcError(hourTimecardDto.getTimecardHeaderId());
 							// Updating TimeCard Status to ERRORED
-							TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
-							timecardPaidGrossHeaderDto.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
-							timecardPaidGrossHeaderDto.setUpdateUser(hourTimecardDto.getUpdateUser());
 							timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, 5);
 							hourTimecardDto.setCalcError(1);
 						}

@@ -290,7 +290,9 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 						// get the index value
 						var index = timecardview.getStore().find('timecardHeaderId', selectedList.timecardHeaderId);
 						timecardview.getStore().getData().getAt(index).set('paidGross' ,ctx.value);
-						timecardview.getStore().getData().getAt(index).set('timecardStatus' ,1); // setting queue Status
+						timecardview.getStore().getData().getAt(index).set('timecardStatus' ,'QUEUE');
+						timecardview.getStore().getData().getAt(index).set('isErrored', 5);
+						// timecardview.getStore().getData().getAt(index+1) != undefined ? timecardview.getStore().getData().getAt(index+1).setIsFocused('paidGross', 0) : '' ;  // setting queue Status
 					}
 				}
 			}));
