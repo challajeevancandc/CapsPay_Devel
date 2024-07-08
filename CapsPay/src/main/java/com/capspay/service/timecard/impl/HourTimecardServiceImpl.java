@@ -210,9 +210,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			hourTimecardDto.setTimecardTypeId(5); // Hour card
 		}
 		TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
-		timecardPaidGrossHeaderDto.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
-		timecardPaidGrossHeaderDto.setUpdateUser(hourTimecardDto.getUpdateUser());
-		timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, 2);
+//		timecardPaidGrossHeaderDto.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
+//		timecardPaidGrossHeaderDto.setUpdateUser(hourTimecardDto.getUpdateUser());
+//		timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, 2);
 		int timecardTypeId = hourTimecardDto.getTimecardTypeId();
 		TimecardHeader timecardHeader = new TimecardHeader();
 		TimecardHeaderDto timecardHeaderDto = new TimecardHeaderDto();
