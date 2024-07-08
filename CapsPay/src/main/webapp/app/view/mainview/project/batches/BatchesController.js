@@ -372,7 +372,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var reportGroupStore =  me.getStore('reportGroupComboList')
 		reportGroupStore.getProxy();
 		reportGroupStore.load();
-		me.lookupReference('batchesDefaultBtn').disable();
+		isExternalUser == 1 ? me.lookupReference('batchesDefaultBtn').hide(): me.lookupReference('batchesDefaultBtn').disable();
 	},
 
 	onBatchStatusSelect : function() {
@@ -953,8 +953,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 
 			Helper.showProgressWin('Loading...', 'Please wait...');
 			var me = this;
-			selectedRecord.data.batchStatus.toUpperCase() == 'OPEN' ? me.lookupReference('batchesDefaultBtn').enable() : me.lookupReference('batchesDefaultBtn').disable();
+
 			var isExternalUser = (Helper.isClientUser() || Helper.isExternalUser()) ? 1 :0;
+			if(isExternalUser != 1){
+				selectedRecord.data.batchStatus.toUpperCase() == 'OPEN' ? me.lookupReference('batchesDefaultBtn').enable() : me.lookupReference('batchesDefaultBtn').disable();
+			}
 			// store feeTypeId
 			me.batchId = selectedRecord.get('batchId');
 
@@ -1076,6 +1079,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		me.lookupReference('clientProductionJobNumberCmb').getStore().load();
 		me.getStore('workLocationComboList').load();
 		me.lookupReference('batchDefaultListGrid').getStore().removeAll();
+		(Helper.isExternalUser() || Helper.isClientUser()) ? me.lookupReference('batchesDefaultBtn').hide() : me.lookupReference('batchesDefaultBtn').disable();
 		me.setFieldValues();
 	},
 
