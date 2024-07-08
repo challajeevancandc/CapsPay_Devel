@@ -5,7 +5,7 @@ GO
 
 
 CREATE  PROCEDURE [CapsPay].[rp_cost_code_export_ep] 
-		  									   @P_Invoice_Number_From VARCHAR(50),
+											   @P_Invoice_Number_From VARCHAR(50),
                                                @P_Invoice_Number_To   VARCHAR(50),
                                                @P_Rpt_Format       VARCHAR(50),
                                                @P_User_Id       BIGINT,
@@ -17,6 +17,13 @@ SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 /*
+	DECLARE
+		@P_Invoice_Number_From VARCHAR(50)= '1001277218',   --'1001277316', 
+        @P_Invoice_Number_To   VARCHAR(50)= '1001277218',  --'1001277316',
+        @P_Rpt_Format       VARCHAR(50)='CSV',
+        @P_User_Id       BIGINT=707,
+        @P_Eor_Id          BIGINT=1
+
 	EXEC [CapsPay].[rp_cost_code_export_ep] @P_Invoice_Number_From = '1001267591, --1001274492' ,
 	@P_Invoice_Number_To = '1001267591, --1001274492' ,
 	@P_Rpt_Format = 'CSV',
@@ -34,7 +41,6 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 	@P_Rpt_Format = 'CSV',
 	@P_User_Id = 707,
 	@P_Eor_Id= 1; 
-
 
 */
 
@@ -420,9 +426,9 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
              --lcMemoField,
              --lcEpisode,
              SUM(transaction_amount) AS transaction_amount
-      INTO   #tResultFinal
-      FROM   #tResult
-      GROUP  BY record_type,
+		INTO   #tResultFinal
+		FROM   #tResult
+		GROUP  BY record_type,
                 invoice_number,
                 invoice_date,
 				social_security,
@@ -438,10 +444,16 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                 --lcMemoField,
                 --lcEpisode
 
+		--hardcode these values per client
+		update #tResultFinal set tk5_val = 'NQ' WHERE fringe_code in ('FICA', 'FUI', 'MED')
+		update #tResultFinal set tk3_val = '999', tk1 = '6467', tk5_val = 'NQ' WHERE fringe_code in ('POS')
+		update #tResultFinal set tk5_val = 'QE' WHERE fringe_code in ('CASTEVER', 'DVF')
+
 	  --testing
 	  --select '#tResult', * from #tResult
 	  --select '#tResultFinal', * from #tResultFinal
 
+		  --headers
 		  INSERT #tExport
 				 (record_order,
 				  data_record)
@@ -467,7 +479,8 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 						--''
 					)
 		  --FROM   #tResult tResultFinal
-	 
+		  
+		  --earnings
 		  INSERT #tExport
 				 (record_order,
 				  data_record)
@@ -502,7 +515,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 		  FROM   #tResult tResultFinal
 		  WHERE  record_type = 'earnings'
 
-	
+		  --fringes
 		  INSERT #tExport
 				 (record_order,
 				  data_record)
@@ -536,8 +549,9 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 				 '')
 		  FROM   #tResultFinal
 		  WHERE  record_type != 'earnings'
+		  ORDER BY employee_name, fringe_code
 
-		
+		  --clearing accounts
 		  INSERT #tExport
 				 (record_order,
 				  data_record)
@@ -567,9 +581,9 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 		  FROM   #tResult tResultFinal
 		  WHERE  record_type = 'earnings'
 		  GROUP BY
-				 tResultFinal.tk2_val,
-				 tResultFinal.tk3_val,
-				 tResultFinal.tk1
+				 tResultFinal.tk2_val
+				 --tResultFinal.tk3_val,
+				 --tResultFinal.tk1
 	  
 	 	  
 		  INSERT #tExport
@@ -604,9 +618,9 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 		  FROM   #tResult tResultFinal
 		  WHERE  record_type != 'earnings'
 		  GROUP BY
-				 tResultFinal.tk2_val,
-				 tResultFinal.tk3_val,
-				 tResultFinal.tk1
+				 tResultFinal.tk2_val
+				 --tResultFinal.tk3_val,
+				 --tResultFinal.tk1
 	  END
 	  ELSE  --'DND'
 	  BEGIN
