@@ -120,7 +120,8 @@ public class CreateOrgServiceV2 {
 
 			//Create/update Client Organization
 			clientOrgId = createOrUpdateOrganization(fileDataVO.getClientOrganizationId(), fileDataVO.getClientParentOrgId(), fileDataVO.getClientName(), token, fileDataVO.getClientId(), true, jobType,paramId,updatedBy);
-
+			clientParentOrgId=CommonUtil.nullCheck(clientParentOrgId) == 0?fileDataVO.getProjectOrganizationId():clientParentOrgId;
+			fileDataVO.setClientParentOrgId(clientParentOrgId);
 			if (clientOrgId != null) {
 				clientDao.updateClientOrgDetails(fileDataVO.getClientId(), clientOrgId, fileDataVO.getClientParentOrgId());
 				//	clientDao.updateParentClientOrgDetails(fileDataVO.getClientId(), clientOrgId, fileDataVO.getClientParentOrgId());
@@ -131,10 +132,6 @@ public class CreateOrgServiceV2 {
 				} else {
 					commonDao.saveAPILog(jobType,paramId, "Org for client " + fileDataVO.getClientId() + " updated successfully " + clientOrgId,updatedBy);
 				}
-			}
-			if(CommonUtil.nullCheck(clientOrgId) ==0 && clientParentOrgId !=null){
-				clientDao.updateClientOrgDetails(fileDataVO.getClientId(), fileDataVO.getClientOrganizationId(), fileDataVO.getClientParentOrgId());
-				commonDao.saveAPILog(jobType,paramId, "parentOrg for client " + fileDataVO.getClientId() + " updated successfully " + clientParentOrgId,updatedBy);
 			}
 			commonDao.saveAPILog(jobType,paramId, "create or update Org for client parent ended for " + fileDataVO.getClientParentId(),updatedBy);
 		}
