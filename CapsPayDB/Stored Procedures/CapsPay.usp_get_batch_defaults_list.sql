@@ -20,7 +20,7 @@ BEGIN
                     pbd.Batch_Gross_Defaults_Id AS batchGrossDefaultsId,
                     pbd.Work_Start_Date AS workStartDate,
                     pbd.Work_End_Date AS workEndDate,
-                    IIF(pbd.Project_Location_Id IS NOT NULL,pb.Project_Location_Id,0) AS projectLocationId,
+                    IIF(pbd.Project_Location_Id IS NOT NULL,proj_loc.Project_Location_Id,0) AS projectLocationId,
                     pbd.Payment_Type_Id AS paymentTypeId,
                     pt.Scale AS paySacle,
                     pt.Description AS payDescription,
@@ -32,10 +32,12 @@ BEGIN
 					pt.Pay_Type AS payType,
 					usr.User_Id AS updatedUserName,
 					pbd.Updated_On AS updatedOn,
-					IIF(pb.Project_Location_Id IS NULL AND pbd.Is_Home_State=1,'HOME STATE',CONCAT(loc.loc_code, ' - ', COALESCE(proj_loc.zip, loc.zip))) AS locationCode,
+					IIF(ISNULL(pbd.Project_Location_Id,0)=0 AND ISNULL(pbd.Is_Home_State,0)=1,'HOME STATE',CONCAT(loc.loc_code, ' - ', COALESCE(proj_loc.zip, loc.zip))) AS locationCode,
 					pbd.is_Home_State As isHomeState,
 					pbd.Row_Identifier AS identifier,
-					pbd.Column_Identifier AS columnIdentifier
+					pbd.Column_Identifier AS columnIdentifier,
+					ISNULL(proj_loc.State,'') AS workstate,
+					ISNULL(proj_loc.Country,'') AS workCountry
           FROM      CapsPay.Pa_Batch pb
          INNER JOIN CapsPay.Pa_Batch_Gross_Defaults pbd
             ON pbd.Batch_Id        = pb.Batch_Id
@@ -43,7 +45,7 @@ BEGIN
          INNER JOIN CapsPay.Pr_Pay_Type pt
             ON pbd.Payment_Type_Id = pt.Pay_Type_Id
            AND pt.Is_Deleted       = 0
-		JOIN CapsPay.Sys_Security_User usr 
+		LEFT JOIN CapsPay.Sys_Security_User usr 
 			ON usr.Security_User_Id = pbd.Updated_By
 			AND usr.Is_Deleted=0
 		LEFT JOIN Capspay.Cl_Project_Location proj_loc
