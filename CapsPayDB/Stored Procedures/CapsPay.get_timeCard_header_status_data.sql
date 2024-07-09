@@ -2,8 +2,8 @@ SET QUOTED_IDENTIFIER ON;
 GO
 SET ANSI_NULLS ON;
 GO
-
-
+ 
+ 
 CREATE PROCEDURE CapsPay.get_timeCard_header_status_data @P_Timecard_Header_Id VARCHAR(MAX)
 AS
     BEGIN
@@ -13,13 +13,12 @@ AS
             (
                 Timecard_Header_Id BIGINT primary key
             );
-
+ 
         INSERT INTO #tmp_timecard_header_id
                     SELECT
                         value
                     FROM
                         STRING_SPLIT(@P_Timecard_Header_Id, ',');
-        
         SELECT
             tch.Timecard_Header_Id AS timecardHeaderId,
             tch.Status             AS timecardStatus,
@@ -31,8 +30,5 @@ AS
             INNER JOIN #tmp_timecard_header_id tmp
                 ON tch.Timecard_Header_Id = tmp.Timecard_Header_Id
         WHERE
-            tch.Is_Deleted = 0 AND (tch.Status in(2,3,4)) -- 1 = queue, 2 = running, 3 = processed, 4 = errored
+            tch.Is_Deleted = 0 AND (tch.Status in(1,2,3,4)) -- 1 = queue, 2 = running, 3 = processed, 4 = errored
     END;
-
-
-

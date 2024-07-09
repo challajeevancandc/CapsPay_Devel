@@ -4367,7 +4367,7 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 					store.getAt(index).set('isErrored', 0);
 
 					if (timecardStatus == 1 || timecardStatus == 2) {
-						store.getAt(index).set('timecardStatus', 'QUEUED');
+						store.getAt(index).set('timecardStatus', 'QUEUE');
 						store.getAt(index).set('isErrored', 5);
 					} else if (timecardStatus == 3) {
 						store.getAt(index).set('timecardStatus', 'PROCESSED');

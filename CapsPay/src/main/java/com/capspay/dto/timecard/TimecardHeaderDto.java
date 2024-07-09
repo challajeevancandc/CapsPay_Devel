@@ -112,6 +112,8 @@ public class TimecardHeaderDto implements Serializable {
 	private String source;
 
 	private Integer batchErrorCount;
+
+	private Integer isBatchDefault = 0;
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
@@ -863,5 +865,13 @@ public class TimecardHeaderDto implements Serializable {
 
 	public void setBatchErrorCount(Integer batchErrorCount) {
 		this.batchErrorCount = batchErrorCount;
+	}
+
+	public Integer getIsBatchDefault() {
+		return isBatchDefault;
+	}
+
+	public void setIsBatchDefault(Integer isBatchDefault) {
+		this.isBatchDefault = isBatchDefault;
 	}
 }

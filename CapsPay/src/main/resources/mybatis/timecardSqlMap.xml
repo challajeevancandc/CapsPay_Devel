@@ -878,7 +878,7 @@
         <![CDATA[AND occ.Expiry_Date < tcg.Work_Start_Date]]>;
     </select>
     <update id="updateIsCalcError" parameterType = "java.lang.Long">
-    	UPDATE tch SET tch.Is_Calc_Error=1, tch.Status = 'ERROR'
+    	UPDATE tch SET tch.Is_Calc_Error=1, tch.Status = 4
         FROM CapsPay.Tc_Timecard_Header tch WITH (NOLOCK) 
         WHERE Timecard_Header_Id=#{timecardHeaderId}
 	</update>

@@ -210,9 +210,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			hourTimecardDto.setTimecardTypeId(5); // Hour card
 		}
 		TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
-//		timecardPaidGrossHeaderDto.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
-//		timecardPaidGrossHeaderDto.setUpdateUser(hourTimecardDto.getUpdateUser());
-//		timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, 2);
 		int timecardTypeId = hourTimecardDto.getTimecardTypeId();
 		TimecardHeader timecardHeader = new TimecardHeader();
 		TimecardHeaderDto timecardHeaderDto = new TimecardHeaderDto();
@@ -534,6 +531,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					}
 				}
 				timecardHeader = hourTimecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+				timecardPaidGrossHeaderDto.setTimecardHeaderId(timecardHeader.getTimecardHeaderId());
+				timecardPaidGrossHeaderDto.setUpdateUser(timecardHeader.getUpdateUser());
+				timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, 2);
 				Integer blockgrossGenerated = 0;
 				BeanUtils.copyProperties(timecardHeader, timecardHeaderDto);
 				BeanUtils.copyProperties(timecardHeader, hourTimecardDto);
@@ -1522,10 +1522,12 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardMessage.setCreatedOn(DateUtil.getFullDate());
 							timecardMessage.setProcessType("HTG-HOMEERROR");
 							timecardMsgeDao.insertTimecardMessageData(timecardMessage);
-							// timecardDao.updateIsCalcError(hourTimecardDto.getTimecardHeaderId());
-							// Updating TimeCard Status to ERRORED
 							timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, 5);
 							hourTimecardDto.setCalcError(1);
+						} else {
+							hourTimecardGrossDto.setLocationId(homeStateDto.getLocationId());
+							hourTimecardGrossDto.setWorkLocation(homeStateDto.getEmployeeLocation());
+							hourTimecardGrossDto.setProjectLocationId(homeStateDto.getProjectLocationId());
 						}
 					}
 					hourTimecardGrossList.add(hourTimecardGrossDto);
