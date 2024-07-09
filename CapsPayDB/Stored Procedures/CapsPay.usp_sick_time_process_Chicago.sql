@@ -454,22 +454,17 @@ AS
 			     is_deleted,
 			     sick_rule_id
 			 )
-			 SELECT 'CA',
-			       'CHICAGO',
+			 SELECT simap.State,
+			       simap.City,
 				   simap.zip_from,
 				   simap.zip_to,
-				   srr.Effective_Date,
+				   simap.Effective_Date,
 				   0,	
 				   srr.Rule_Id
-			FROM CapsPay.Sick_Time_Accrual_Rule sr 
-			JOIN #tmp_main_sick_accrual_rule srr
-			ON 1=1
+			FROM  #tmp_main_sick_accrual_rule srr			
 			JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping simap
-			ON simap.sick_rule_id=sr.Rule_Id
-			AND simap.is_deleted=0
-			WHERE sr.Rule_Name='IL CHICAGO'
-	
-            
+			ON simap.sick_rule_id=srr.Rule_Id
+			AND simap.is_deleted=0	        
 
 
 
