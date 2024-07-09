@@ -56,4 +56,7 @@ public class BatchGrossDefaults {
 
     @Column(name = "Row_Identifier")
     private Integer identifier;
+
+    @Column(name = "Column_Identifier")
+    private Integer columnIdentifier;
 }

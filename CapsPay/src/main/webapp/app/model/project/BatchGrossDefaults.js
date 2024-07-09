@@ -105,6 +105,10 @@ Ext.define('CapsPay.model.project.BatchGrossDefaults', {
         convert : function(v, record) {
             return Ext.util.Format.date(new Date(record.data.updateDatetime), 'Y-m-d H:i:s');
         }
-    }]
+    },{
+        name : 'columnIdentifier',
+        type : 'int'
+    }
+    ]
 
 })

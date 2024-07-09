@@ -203,6 +203,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                                 selectedData.batchWorkEndDate = batchWorkEndDate;
                                 selectedData.paymentTypeId = me.lookupReference('payTypeIdTxtField'.concat(j)).getValue();
                                 selectedData.payType = me.lookupReference('payTypeTxtField'.concat(j)).getValue();
+                                selectedData.columnIdentifier = j;
                                 selectedData.payDescription = me.lookupReference('payTypeDescription'.concat(j)).getValue();
                                 if (me.lookupReference('amt'.concat(j)).getValue()) {
                                     selectedData.amount = modifiedRecords[i].get('payUnits'.concat(j))
@@ -979,16 +980,20 @@ onBeforeClose : function () {
 
             me.paymentTypes = [];
             var list = [];
+            var columns = [];
             for (var i = 0; i < data.length; i++) {
                 list.push(data[i].identifier);
                 me.paymentTypes.push(data[i].payType);
+                columns.push(data[i].columnIdentifier);
             }
             list = Ext.Array.unique(list);
+        columns = Ext.Array.unique(columns);
+        columns.sort();
         me.paymentTypes = Ext.Array.unique(me.paymentTypes);
-        for(var i=0;i<me.paymentTypes.length;i++) {
+        for(var i=0;i<columns.length;i++) {
             if (me.lookupReference('payTypeTxtField'.concat(i + 1)).getValue() == "") {
             for (var j = 0; j < data.length; j++) {
-                if (data[j].payType == me.paymentTypes[i]) {
+                if (data[j].columnIdentifier == columns[i]) {
                         me.lookupReference('payTypeTxtField'.concat(i + 1)).setValue(data[j].payType);
                         me.lookupReference('payTypeDescription'.concat(i + 1)).setValue(data[j].payDescription);
                         me.lookupReference('payTypeIdTxtField'.concat(i + 1)).setValue(data[j].paymentTypeId);

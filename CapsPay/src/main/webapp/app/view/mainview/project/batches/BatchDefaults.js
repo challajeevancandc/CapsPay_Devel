@@ -279,8 +279,14 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         }
                     },
                     blur: function (field, newValue, oldValue) {
-                        if(field.getValue() != null ){
-                            field.setValue(Ext.Date.format(new Date(newValue), 'D m/d/Y'));
+                        if(field.getValue() != null){
+                            field.setValue(Ext.Date.format(new Date(field.getValue()), 'm/d/Y'));
+                            var grid = field.up('grid');
+                            var rowId = grid.getNavigationModel().actionPosition.rowIdx;
+                            var record = grid.getStore().getData().getAt(rowId);
+                            if (record) {
+                                record.set('workEndDate',  Ext.Date.format(new Date(field.getValue()), 'D m/d/Y'));
+                            }
                         }
                     }
                 }

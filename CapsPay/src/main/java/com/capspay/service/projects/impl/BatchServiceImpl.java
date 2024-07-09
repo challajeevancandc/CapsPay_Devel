@@ -857,6 +857,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				batchGrossDefaults.setUpdateUser(batchGrossDefaultsDto.get(i).getUpdatedBy());
 				batchGrossDefaults.setIsHomeState(CommonUtil.nullCheck(batchGrossDefaultsDto.get(i).getIsHomeState()));
 				batchGrossDefaults.setIdentifier(batchGrossDefaultsDto.get(i).getIdentifier());
+			batchGrossDefaults.setColumnIdentifier(batchGrossDefaultsDto.get(i).getColumnIdentifier());
                 batchGrossDefaults.setUpdatedOn(new Date());
 				batchGrossDefaultsDto.get(i).setUpdatedOn(new Date());
 				batchGrossDefaultsDto.get(i).setUpdatedUserName(batchGrossDefaultsDto.get(i).getUpdatedUserName());

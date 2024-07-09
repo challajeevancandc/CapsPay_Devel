@@ -33,4 +33,5 @@ public class BatchGrossDefaultsDto {
     private String locationCode;
     private Integer isHomeState;
     private Integer identifier;
+    private Integer columnIdentifier;
 }
