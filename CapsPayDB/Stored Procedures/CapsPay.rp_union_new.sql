@@ -680,7 +680,7 @@ AS
            [employee_name] VARCHAR(200),
            [schedule_occupation_id] INT,
            [job_desc] VARCHAR(255),
-           [pay_units] DECIMAL(9,6),
+           [pay_units] DECIMAL(20,6),
            [pay_amount] DECIMAL(20, 6),
            [fed_id] VARCHAR(11),
            [loan_out_corp_name] VARCHAR(50),
@@ -2147,7 +2147,7 @@ INSERT INTO #tmp_gross_lines_details
                                               AND @P_Batch_To = @P_Batch_To)))
 		
         END;
-
+											
 		IF NOT EXISTS(SELECT 1 FROM #tmp_gross_lines_details)
 		BEGIN
 
@@ -2430,7 +2430,7 @@ INSERT INTO #tmp_gross_lines_details
                  eor_employee_id,
                  Schedule_Occupation_Id,
                  is_dga,
-                 SUM(pension_hours) AS pension_hours,
+                 SUM(ISNULL(pension_hours,0)) AS pension_hours,
                  rate_group,
                  benefit_group,
                  Is_Negative_Adjustment,/*for fringes, need not show positive and negative amouts. hardcoded to zero*/
@@ -2837,13 +2837,13 @@ SELECT     tcf.timecard_header_id,
              batch_id,
              eor_employee_id,
              schedule_occupation_id,
-             SUM(union_dues) AS union_dues,
-             SUM([401k]) AS [401k],
-             SUM(iap_amount) AS iap_amount,
+             SUM(ISNULL(union_dues,0)) AS union_dues,
+             SUM(ISNULL([401k],0)) AS [401k],
+             SUM(ISNULL(iap_amount,0)) AS iap_amount,
              is_negative_adjustment,
              is_dga,
              fringe_effective_date,
-             SUM(leg_edu) AS leg_edu,
+             SUM(ISNULL(leg_edu,0)) AS leg_edu,
              contractid,
              unionid from cte
 			       GROUP  BY
@@ -2861,7 +2861,6 @@ SELECT     tcf.timecard_header_id,
 			 --SET @sql4=@sql+@sql1+@sql2+@sql3
 
  EXECUTE sp_executesql @sql 
-
  		
       SELECT     gross.*,
                  d.union_dues AS dues,
@@ -2894,8 +2893,8 @@ SELECT     tcf.timecard_header_id,
                          employee_name,
                          schedule_occupation_id,
                          job_desc,
-                         SUM(g_hours) AS pay_units,
-                         SUM(g_gross) AS pay_amount,
+                         SUM(ISNULL(g_hours,0)) AS pay_units,
+                         SUM(ISNULL(g_gross,0)) AS pay_amount,
                          fed_id,
                          loan_out_corp_name,
                          MIN(work_start_date) AS Work_start_date,
@@ -2906,7 +2905,7 @@ SELECT     tcf.timecard_header_id,
                          CONVERT(VARCHAR(255), NULL) AS display_rate,
                          CONVERT(VARCHAR(255), NULL) AS display_rate_type,
                          SUM(isnull(hrc_range_work_days, 0))
-                         + COUNT(DISTINCT non_range_work_days) AS emp_days,
+                         + ISNULL(COUNT(DISTINCT non_range_work_days),0) AS emp_days,
                          0 AS pension_days,
                          0 AS pension_hours,
                          0.00 AS pension_gross,
@@ -2977,7 +2976,7 @@ SELECT     tcf.timecard_header_id,
                          iif((frl.is_incl_vacation = 1
                               AND frl.is_incl_holiday = 0
                               AND frl.is_incl_gross = 0), 1, 0) AS is_dga,
-                         SUM(tcf.fringe_quantity) AS GROSS_fringe_quantity
+                         SUM(ISNULL(tcf.fringe_quantity,0)) AS GROSS_fringe_quantity
               FROM       CapsPay.Tc_Fringe tcf
               JOIN       (SELECT DISTINCT
                                  timecard_header_id
@@ -3014,7 +3013,7 @@ SELECT     tcf.timecard_header_id,
         timecard_header_id,
         schedule_occupation_id,
         is_dga;
-
+		
 		
       UPDATE Tcg
       SET    pay_amount = iif(isnull(tf.gross_fringe_quantity, 0) != 0, tf.gross_fringe_quantity, Tcg.pay_amount)
@@ -3348,11 +3347,11 @@ WHERE t_result.Er_Match_Max_Percent >0.00
                  display_rate,
                  display_rate_type,
                  emp_days,
-                 SUM(pension_days) AS pension_days,
-                 SUM(pension_hours) AS pension_hours,
-                 SUM(pension_gross) AS pension_gross,
-                 SUM(Fringe_Quantity) AS Fringe_Quantity,
-                 SUM(fringe_amount) AS fringe_amount,
+                 SUM(ISNULL(pension_days,0)) AS pension_days,
+                 SUM(ISNULL(pension_hours,0)) AS pension_hours,
+                 SUM(ISNULL(pension_gross,0)) AS pension_gross,
+                 SUM(ISNULL(Fringe_Quantity,0)) AS Fringe_Quantity,
+                 SUM(ISNULL(fringe_amount,0)) AS fringe_amount,
                  rate_group,
                  benefit_group,
                  work_dates,
@@ -3403,7 +3402,7 @@ WHERE t_result.Er_Match_Max_Percent >0.00
                  deductions_401k,
                  IAP,
                  fringe_effective_date
-		
+		 
 
 		INSERT INTO #tmp_results
       SELECT *
@@ -3443,8 +3442,8 @@ WHERE t_result.Er_Match_Max_Percent >0.00
                        employee_name,
                        schedule_occupation_id,
                        job_desc,
-                       SUM(pay_units) AS pay_units,
-                       SUM(pay_amount) AS pay_amount,
+                       SUM(ISNULL(pay_units,0)) AS pay_units,
+                       SUM(ISNULL(pay_amount,0)) AS pay_amount,
                        fed_id,
                        loan_out_corp_name,
                        MIN(work_start_date) AS work_start_date,
@@ -3455,18 +3454,18 @@ WHERE t_result.Er_Match_Max_Percent >0.00
                        display_rate,
                        display_rate_type,
                        SUM(iif(is_negative_adjustment = 1, -1 * emp_days, emp_days)) AS emp_days,
-                       SUM(pension_days) AS pension_days,
-                       SUM(pension_hours) AS pension_hours,
-                       SUM(pension_gross) AS pension_gross,
-                       SUM(fringe_quantity) AS fringe_quantity,
-                       SUM(fringe_amount) AS fringe_amount,
+                       SUM(ISNULL(pension_days,0)) AS pension_days,
+                       SUM(ISNULL(pension_hours,0)) AS pension_hours,
+                       SUM(ISNULL(pension_gross,0)) AS pension_gross,
+                       SUM(ISNULL(fringe_quantity,0)) AS fringe_quantity,
+                       SUM(ISNULL(fringe_amount,0)) AS fringe_amount,
                        rate_group,
                        benefit_group,
                        work_dates,
                        is_negative_adjustment,
-                       SUM(dues) AS dues,
-                       SUM(deductions_401k) AS deductions_401k,
-                       SUM(iap) AS IAP,
+                       SUM(ISNULL(dues,0)) AS dues,
+                       SUM(ISNULL(deductions_401k,0)) AS deductions_401k,
+                       SUM(ISNULL(iap ,0)) AS IAP,
                        tcg.fringe_effective_date,
                        tcg.contract_id,
                        tcg.union_local_id
@@ -3806,5 +3805,5 @@ WHERE t_result.Er_Match_Max_Percent >0.00
 	drop table #sql_2
 	IF OBJECT_ID('tempdb..#sql_3') IS NOT NULL
 	drop table #sql_3
-	
+  
   END;
