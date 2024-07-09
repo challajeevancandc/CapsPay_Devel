@@ -37,7 +37,8 @@ BEGIN
 					pbd.Row_Identifier AS identifier,
 					pbd.Column_Identifier AS columnIdentifier,
 					ISNULL(proj_loc.State,'') AS workstate,
-					ISNULL(proj_loc.Country,'') AS workCountry
+					ISNULL(proj_loc.Country,'') AS workCountry,
+					ISNULL(proj_loc.Geocode,'') AS Geocode
           FROM      CapsPay.Pa_Batch pb
          INNER JOIN CapsPay.Pa_Batch_Gross_Defaults pbd
             ON pbd.Batch_Id        = pb.Batch_Id
