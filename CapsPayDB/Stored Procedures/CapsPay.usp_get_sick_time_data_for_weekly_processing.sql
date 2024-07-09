@@ -55,7 +55,7 @@ AS
       IF OBJECT_ID('tempdb..#zz_hourly_cards_list') IS NOT NULL
         DROP TABLE #zz_hourly_cards_list;
 
-      SELECT     tcg.timecard_header_id,
+      SELECT  DISTINCT   tcg.timecard_header_id,
                  tch.batch_id,
                  cpl.client_id,
                  cl.client_sick_time_pool_id,
@@ -173,7 +173,7 @@ AS
                                           AND is_deleted = 0);
 
       INSERT INTO #zz_hourly_cards_list
-      SELECT     tcg.timecard_header_id,
+      SELECT DISTINCT    tcg.timecard_header_id,
                  tch.batch_id,
                  cpl.client_id,
                  cl.client_sick_time_pool_id,
@@ -294,7 +294,7 @@ AS
                  AND pt.pay_type NOT IN ('SICK', '91', '432', '328', '004');
 
       INSERT INTO #zz_hourly_cards_list
-      SELECT     tcg.timecard_header_id,
+      SELECT DISTINCT    tcg.timecard_header_id,
                  tch.batch_id,
                  cpl.client_id,
                  cl.client_sick_time_pool_id,
