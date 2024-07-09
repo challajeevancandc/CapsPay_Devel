@@ -14,6 +14,7 @@ import com.capspay.model.batch.PaySheet;
 import com.capspay.model.rules.OTRules;
 import com.capspay.model.rules.OtRuleHeader;
 import com.capspay.model.system.NonSymmetryTaxCitizenStatus;
+import org.apache.commons.lang.exception.ExceptionUtils;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -258,11 +259,11 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	public void saveOrUpdateTimecardNotes(Note note) {
 		//logger.info("HourTimecardDaoImpl -> saveOrUpdateTimecardNotes");
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		commonDao.saveAPILog(methodName, "TIMECARD", "saveOrUpdateTimecardNotes",note.getUpdateUser().toString());
+		commonDao.saveAPILog(methodName, "TIMECARD", "saveOrUpdateTimecardNotes",note.getUpdateUser()!=null?note.getUpdateUser().toString():null);
 		try {
 		entityManager.merge(note);
 		}catch(Exception e) {
-			 commonDao.saveAPILog(methodName, "TIMECARD", "Exception Message : "+e.getStackTrace(), note.getUpdateUser().toString());
+			 commonDao.saveAPILog(methodName, "TIMECARD", "Exception Message : "+ ExceptionUtils.getStackTrace(e), note.getUpdateUser()!=null?note.getUpdateUser().toString():null);
 			 throw e;
 		}
 	}

@@ -135,7 +135,7 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 		logHtg.setHeaderId(oneDaySagHeaderDto.getTimecardHeaderId());
 		logHtg.setLastName(CommonUtil.nullCheck(oneDaySagHeaderDto.getLastName()));
 		logHtg.setMessage("HTG OneDaySag starts");
-		logHtg.setCreatedBy(Long.valueOf(oneDaySagHeaderDto.getUpdateUser()));
+		logHtg.setCreatedBy(oneDaySagHeaderDto.getUpdateUser()!=null?Long.valueOf(oneDaySagHeaderDto.getUpdateUser()):null);
 		logHtg.setStep(methodName+"-starts");
 		logHtg.setCreatedOn(new Date());
 		htgLog.put(logHtg.getStep(),logHtg);

@@ -552,7 +552,7 @@ public class TimecardController extends ErrorHandlingController {
 		logHtg.setLast4Ssn(null);
 		logHtg.setLastName(lastName);
 		logHtg.setMessage("HTG-ComputeBatch starts");
-		logHtg.setCreatedBy(Long.valueOf(userId+""));
+		logHtg.setCreatedBy(userId!=null?userId.longValue():null);
 		logHtg.setStep(methodName+"-starts");
 		logHtg.setCreatedOn(new Date());
 		htgLog.put(logHtg.getStep(),logHtg);

@@ -304,7 +304,7 @@ public class OneDaySagHeaderDto implements Serializable {
     
     private BigDecimal mileage = BigDecimal.ZERO;
     
-    private Integer isAuto ;
+    private Integer isAuto=0 ;
     
     private BigDecimal auto = BigDecimal.ZERO;
     
@@ -395,6 +395,8 @@ public class OneDaySagHeaderDto implements Serializable {
 	private int isExemptWageError = 0;
 
 	private String source;
+
+	private Integer isHtgCaluculate;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -1723,5 +1725,13 @@ public class OneDaySagHeaderDto implements Serializable {
 
 	public void setSource(String source) {
 		this.source = source;
+	}
+
+	public Integer getIsHtgCaluculate() {
+		return isHtgCaluculate;
+	}
+
+	public void setIsHtgCaluculate(Integer isHtgCaluculate) {
+		this.isHtgCaluculate = isHtgCaluculate;
 	}
 }

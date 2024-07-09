@@ -1501,7 +1501,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		logHtg.setHeaderId(headerId);
 		logHtg.setLastName(CommonUtil.nullCheck(tch.getLastName()));
 		logHtg.setMessage("ComputeTimeCard starts");
-		logHtg.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
+		logHtg.setCreatedBy(tch.getUpdateUser()!=null?Long.valueOf(tch.getUpdateUser()):null);
 		logHtg.setStep(methodName+"-"+headerId);
 		logHtg.setCreatedOn(new Date());
 		htgLog.put(logHtg.getStep(),logHtg);
@@ -1525,13 +1525,14 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		
 		CrewTimecardHeaderDto crewTimecardDto = getCrewTimecardDefaultsSettingByBatchId(tch.getBatchId());
+		if(tch.getIsHtgCaluculate() == null || tch.getIsHtgCaluculate() == 0){
 			try{
 				crewTimeCardHtgDetails = assignContractAndScheduleInformation(crewTimeCardHtgDetails, tch,htgLog);
 			}catch (Exception e){
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				throw new Exception(e.getMessage());
 			}
-
+		}
 
 		if(crewTimecardDto.getIsOnProducerWeek() == 1 && crewTimeCardHtgDetails.getIsOnProducerWeek() == 1 ) {
 			tch.setIsOnProducerWeek(1);
@@ -1707,7 +1708,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		logHtg.setHeaderId(headerId);
 		logHtg.setLastName(CommonUtil.nullCheck(tch.getLastName()));
 		logHtg.setMessage("assignContractAndScheduleInformation starts");
-		logHtg.setCreatedBy(Long.valueOf(tch.getUpdateUser()));
+		logHtg.setCreatedBy(tch.getUpdateUser()!=null?Long.valueOf(tch.getUpdateUser()):null);
 		logHtg.setStep(methodName+"-"+headerId);
 		logHtg.setCreatedOn(new Date());
 		htgLog.put(logHtg.getStep(),logHtg);
@@ -1739,7 +1740,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					contractIds = htgCalculationDao.getUniqueContractId(params);
 				}
 
-				if ((contractIds == null || contractIds.isEmpty()) && "EXTRAS".equalsIgnoreCase(tch.getBatchType()) && tch.getProjectEmployeeId() > 0) {
+				if ((contractIds == null || contractIds.isEmpty()) && "EXTRAS".equalsIgnoreCase(tch.getBatchType()) && (tch.getProjectEmployeeId()!=null && tch.getProjectEmployeeId() > 0)) {
 					contractIds = htgCalculationDao.getUniqueFeatureContractId(tch.getProjectEmployeeId());
 				}
 		} else {

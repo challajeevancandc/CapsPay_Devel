@@ -131,7 +131,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		logHtg.setHeaderId(crewTimecardHeaderDto.getTimecardHeaderId());
 		logHtg.setLastName(CommonUtil.nullCheck(crewTimecardHeaderDto.getLastName()));
 		logHtg.setMessage("HTG starts");
-		logHtg.setCreatedBy(Long.valueOf(crewTimecardHeaderDto.getUpdateUser()));
+		logHtg.setCreatedBy(crewTimecardHeaderDto.getUpdateUser()!=null?Long.valueOf(crewTimecardHeaderDto.getUpdateUser()):null);
 		logHtg.setStep(methodName+"-HTG-starts");
 		logHtg.setCreatedOn(new Date());
 		htgLog.put(logHtg.getStep(),logHtg);
@@ -330,7 +330,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		logHtg.setLast4Ssn(null);
 		logHtg.setLastName(null);
 		logHtg.setMessage("recalculateFringes starts");
-		logHtg.setCreatedBy(Long.valueOf(userId));
+		logHtg.setCreatedBy(userId!=null?Long.valueOf(userId):null);
 		logHtg.setStep(methodName);
 		logHtg.setCreatedOn(new Date());
 		htgLog.put(logHtg.getStep(),logHtg);

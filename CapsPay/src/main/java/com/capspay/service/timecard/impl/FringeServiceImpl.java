@@ -159,7 +159,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 						logHtg.setLast4Ssn(logV.getLast4Ssn());
 				});
 			logHtg.setMessage("Fringes starts");
-			logHtg.setCreatedBy(Long.valueOf(userId+""));
+			logHtg.setCreatedBy((long)userId);
 			logHtg.setStep(methodName+"-"+logHtg.getHeaderId());
 			logHtg.setCreatedOn(new Date());
 			htgLog.put(logHtg.getStep(),logHtg);
