@@ -37,4 +37,8 @@ public class BatchGrossDefaultHeaderDto {
     private Integer isHomeState;
     private Integer identifier;
     private Integer columnIdentifier;
+    private String workState;
+    private String workCountry;
+    private String workLocation;
+    private String geoCode;
 }

@@ -95,5 +95,7 @@ public interface HourTimecardDao {
 	void deleteExistingTimecardHeader(Long timecardHeaderId);
 
     List<TimecardHeaderStatusDto> getTimeCardHeaderStatusData(String timecardHeaderId);
+
+    HomeStateForBDDto getHomeStateLocationIdforBD(Integer projectId, Integer eorEmployeeId);
 }
  

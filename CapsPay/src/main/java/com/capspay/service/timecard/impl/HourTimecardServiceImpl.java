@@ -1421,7 +1421,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					// hourTimecardGrossDto.setExpMask(timecardHeader.getExpMask());
 					hourTimecardGrossDto.setExpMaskCorp("");
 					hourTimecardGrossDto.setExpenseLocation("");
-					hourTimecardGrossDto.setGeoCode("");
+
 					hourTimecardGrossDto.setGuaranteeHours(BigDecimal.ZERO);
 					hourTimecardGrossDto.setHourlyOTRate(timecardHeader.getHourlyOTRate());
 
@@ -1502,18 +1502,18 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					hourTimecardGrossDto.setTk8Value(projectEmp.getTk8Default());
 					hourTimecardGrossDto.setTk9Value(projectEmp.getTk9Default());
 					hourTimecardGrossDto.setTk10Value(projectEmp.getTk10Default());
-					// hourTimecardGrossDto.setWorkCountry("");
-					hourTimecardGrossDto.setWorkLocation("");
-					hourTimecardGrossDto.setWorkCountry("");
-					hourTimecardGrossDto.setWorkState("");
+					hourTimecardGrossDto.setWorkLocation(batchGrossDefaultHeaderDto.getWorkLocation());
+					hourTimecardGrossDto.setWorkCountry(batchGrossDefaultHeaderDto.getWorkCountry());
+					hourTimecardGrossDto.setWorkState(batchGrossDefaultHeaderDto.getWorkState());
+					hourTimecardGrossDto.setGeoCode(batchGrossDefaultHeaderDto.getGeoCode());
 					hourTimecardGrossDto.setWorkStatus("");
 					hourTimecardGrossDto.setUpdateCount(0);
 					hourTimecardGrossDto.setIsHomeState(batchGrossDefaultHeaderDto.getIsHomeState());
 					if(batchGrossDefaultHeaderDto.getIsHomeState() != null && batchGrossDefaultHeaderDto.getIsHomeState() == 1 && batchGrossDefaultHeaderDto.getProjectLocationId() != null) {
-						HomeStateDto homeStateDto = new HomeStateDto();
+						HomeStateForBDDto homeStateDto = new HomeStateForBDDto();
 						homeStateDto.setProjectId(hourTimecardDto.getProjectId());
 						homeStateDto.setEorEmployeeId(hourTimecardDto.getEorEmployeeId());
-						homeStateDto = validateHomeState(homeStateDto);
+						homeStateDto = validateHomeStateForBatchDefault(homeStateDto);
 						if (homeStateDto.getIsError() == 1) {
 							isEscapeHourtimecard = 1;
 							String message = "";
@@ -1536,6 +1536,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							hourTimecardGrossDto.setLocationId(homeStateDto.getLocationId());
 							hourTimecardGrossDto.setWorkLocation(homeStateDto.getEmployeeLocation());
 							hourTimecardGrossDto.setProjectLocationId(homeStateDto.getProjectLocationId());
+							hourTimecardGrossDto.setWorkCountry(homeStateDto.getCountry());
+							hourTimecardGrossDto.setWorkState(homeStateDto.getState());
+							hourTimecardGrossDto.setGeoCode(homeStateDto.getGeoCode());
 						}
 					}
 					hourTimecardGrossList.add(hourTimecardGrossDto);
@@ -1710,5 +1713,35 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 			}
 		}
+	}
+
+
+	@Override
+	public HomeStateForBDDto validateHomeStateForBatchDefault(HomeStateForBDDto homeState) throws Exception {
+		logger.info("HourTimecardServiceImpl -> validateHomeState");
+
+		HomeStateForBDDto homeStateDto = new HomeStateForBDDto();
+		homeStateDto = hourTimecardDao.getHomeStateLocationIdforBD(homeState.getProjectId(), homeState.getEorEmployeeId());
+
+		if (homeStateDto.getEmployeeLocation() != null) {
+			homeState.setEmployeeLocation(homeStateDto.getEmployeeLocation());
+		}
+		if (homeStateDto != null && homeStateDto.getProjectLocationId() != null) {
+			homeState.setProjectLocationId(homeStateDto.getProjectLocationId());
+			homeState.setLocationId(homeStateDto.getLocationId());
+			homeState.setState(homeStateDto.getState());
+			homeState.setGeoCode(homeStateDto.getGeoCode());
+			homeState.setCountry(homeStateDto.getCountry());
+			homeState.setZip(homeStateDto.getZip());
+			homeState.setIsError(0);
+		} else {
+			homeState.setIsError(1);
+			if (homeStateDto != null) {
+				homeState.setErrorMessage("Home State location " + homeStateDto.getEmployeeLocation() + " does not exist. Please add the Project Location.");
+			} else {
+				homeState.setErrorMessage("EOR Employee does not exist to match Home state location.");
+			}
+		}
+		return homeState;
 	}
 }

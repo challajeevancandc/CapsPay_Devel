@@ -37,4 +37,6 @@ public interface HourTimecardService {
 	HourTimecardDto getUpdatedTimecardGross(TimecardPaidGrossHeaderDto timecardHeaderDto) throws Exception;
 
     List<TimecardHeaderStatusDto> getTimeCardHeaderStatusData(String timecardHeaderId);
+
+	public HomeStateForBDDto validateHomeStateForBatchDefault(HomeStateForBDDto homeStateDto) throws Exception;
 }

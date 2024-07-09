@@ -383,4 +383,13 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 		result = sessionTemplate.selectList("hourTimecardSqlMap.getTimeCardHeaderStatusData", params);
 		return result;
 	}
+
+	@Override
+	public HomeStateForBDDto getHomeStateLocationIdforBD(Integer projectId, Integer eorEmployeeId) {
+		logger.info("HourTimecardDaoImpl -> getHomeStateLocationIdforBD");
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("projectId", projectId);
+		params.put("eorEmployeeId", eorEmployeeId);
+		return this.sessionTemplate.selectOne("hourTimecardSqlMap.getHomeStateLocationIdforBD", params);
+	}
 }
