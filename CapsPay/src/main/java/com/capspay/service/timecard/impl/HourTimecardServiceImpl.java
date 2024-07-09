@@ -213,7 +213,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		if (hourTimecardDto.getTimecardTypeId() == null) {
 			hourTimecardDto.setTimecardTypeId(5); // Hour card
 		}
-		TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
+
 		int timecardTypeId = hourTimecardDto.getTimecardTypeId();
 		TimecardHeader timecardHeader = new TimecardHeader();
 		TimecardHeaderDto timecardHeaderDto = new TimecardHeaderDto();
@@ -535,9 +535,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					}
 				}
 				timecardHeader = hourTimecardDao.saveOrUpdateTimecardHeader(timecardHeader);
-				timecardPaidGrossHeaderDto.setTimecardHeaderId(timecardHeader.getTimecardHeaderId());
-				timecardPaidGrossHeaderDto.setUpdateUser(timecardHeader.getUpdateUser());
-				timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, 2);
 				Integer blockgrossGenerated = 0;
 				BeanUtils.copyProperties(timecardHeader, timecardHeaderDto);
 				BeanUtils.copyProperties(timecardHeader, hourTimecardDto);
@@ -1046,6 +1043,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				
 				timecardMsgeDao.insertTimecardMessageData(timecardMessage);
 				// Updating TimeCard Status to ERRORED
+				TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
 				timecardPaidGrossHeaderDto.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
 				timecardPaidGrossHeaderDto.setUpdateUser(hourTimecardDto.getUpdateUser());
 				timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, 4);

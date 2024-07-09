@@ -4366,11 +4366,14 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 					store.getAt(index).set('totalGross', totalGross);
 					store.getAt(index).set('isErrored', 0);
 
-					if (timecardStatus == 1 || timecardStatus == 2) {
+					if (timecardStatus == 1) {
 						store.getAt(index).set('timecardStatus', 'QUEUE');
 						store.getAt(index).set('isErrored', 5);
 					} else if (timecardStatus == 3) {
 						store.getAt(index).set('timecardStatus', 'PROCESSED');
+					} else if(timecardStatus == 2) {
+						store.getAt(index).set('timecardStatus', 'RUNNING');
+						store.getAt(index).set('isErrored', 5);
 					}
 					if (data[j].batchErrorCount == 1) {
 						store.getAt(index).set('timecardStatus', 'ERRORED');

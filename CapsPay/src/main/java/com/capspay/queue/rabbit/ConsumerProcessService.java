@@ -539,7 +539,6 @@ public class ConsumerProcessService {
 				hourTimecardDto.setIsPaidGrossFlow(1);
 				if(hourTimecardDto.getHourTimecardGrossList() != null && !hourTimecardDto.getHourTimecardGrossList().isEmpty()) {
 					hourTimecardDto = hourTimecardController.saveOrUpdateHourTimecard(hourTimecardDto);
-					// Updating TimeCard Status to ERRORED
 					TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
 					timecardPaidGrossHeaderDto.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
 					timecardPaidGrossHeaderDto.setUpdateUser(hourTimecardDto.getUpdateUser());
