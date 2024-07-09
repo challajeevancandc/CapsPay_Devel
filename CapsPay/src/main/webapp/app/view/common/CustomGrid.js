@@ -277,8 +277,16 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 				listeners : {
 					beforeedit : function(editor, context) {
 						var timecardview = Ext.ComponentQuery.query('#timecardGridItemId')[0];
-						var selectedList = Ext.ComponentQuery.query('#timecardGridItemId')[0].getSelectionModel().getSelection()[0].data;
+						var itemsView = Ext.ComponentQuery.query('batch-timecard')[0];
+						var selectedList = timecardview.getSelectionModel().getSelection()[0].data;
+						var index = timecardview.getStore().find('timecardHeaderId', selectedList.timecardHeaderId);
+						var status = timecardview.getStore().getData().getAt(index).get('timecardStatus');
 						if (selectedList.isBatchDefault != 1 || selectedList.timecardType != 'HRC') {
+							return false;
+						}
+						if (status == 'PROCESSED' || status == 'ERRORED' || status == '') {
+							return true;
+						} else {
 							return false;
 						}
 					},
@@ -292,7 +300,6 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 						timecardview.getStore().getData().getAt(index).set('paidGross' ,ctx.value);
 						timecardview.getStore().getData().getAt(index).set('timecardStatus' ,'QUEUE');
 						timecardview.getStore().getData().getAt(index).set('isErrored', 5);
-						// timecardview.getStore().getData().getAt(index+1) != undefined ? timecardview.getStore().getData().getAt(index+1).setIsFocused('paidGross', 0) : '' ;  // setting queue Status
 					}
 				}
 			}));
@@ -366,6 +373,4 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 		if (currentGrid.btnCopy)
 			currentGrid.btnCopy.setDisabled(true);
 	},
-
-
 });
