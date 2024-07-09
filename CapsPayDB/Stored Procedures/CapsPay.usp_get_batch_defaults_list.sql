@@ -5,6 +5,7 @@ SET QUOTED_IDENTIFIER ON;
 GO
 
 
+
 CREATE PROCEDURE [CapsPay].[usp_get_batch_defaults_list] (@P_Batch_Id BIGINT)
 AS
 SET NOCOUNT ON;
@@ -13,13 +14,13 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 BEGIN
 
         SELECT      pb.Batch_Id AS batchId,
-                    pb.Work_Start_Date AS batchWorkStartDate,
-                    pb.Work_End_Date AS batchWorkEndDate,
+                    FORMAT(pb.Work_Start_Date,'MM/dd/yyyy') AS batchWorkStartDate,
+                    FORMAT(pb.Work_End_Date,'MM/dd/yyyy') AS batchWorkEndDate,
                     ISNULL(pb.Is_Exclude_Weekends,0) AS isExcludeWeekends,
                     ISNULL(pb.Is_Combine_To_One_Line,0) AS isCombineToOneLine,
                     pbd.Batch_Gross_Defaults_Id AS batchGrossDefaultsId,
-                    pbd.Work_Start_Date AS workStartDate,
-                    pbd.Work_End_Date AS workEndDate,
+                    FORMAT(pbd.Work_Start_Date,'MM/dd/yyyy') AS workStartDate,
+                    FORMAT(pbd.Work_End_Date,'MM/dd/yyyy') AS workEndDate,
                     IIF(pbd.Project_Location_Id IS NOT NULL,proj_loc.Project_Location_Id,0) AS projectLocationId,
                     pbd.Payment_Type_Id AS paymentTypeId,
                     pt.Scale AS paySacle,
