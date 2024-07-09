@@ -6,7 +6,7 @@ SET ANSI_NULLS ON;
 
 GO
 
-ALTER PROCEDURE [CapsPay].[usp_get_sick_time_data_for_weekly_processing_chicago] @P_Invoice_Group_Ids VARCHAR(MAX),
+CREATE PROCEDURE [CapsPay].[usp_get_sick_time_data_for_weekly_processing_chicago] @P_Invoice_Group_Ids VARCHAR(MAX),
                                                                          @P_Rerun_Start_Date  VARCHAR(100),
                                                                          @P_Rerun_End_Date    VARCHAR(100)
 AS
@@ -55,7 +55,7 @@ AS
       IF OBJECT_ID('tempdb..#zz_hourly_cards_list') IS NOT NULL
         DROP TABLE #zz_hourly_cards_list;
 
-      SELECT     tcg.timecard_header_id,
+      SELECT  DISTINCT   tcg.timecard_header_id,
                  tch.batch_id,
                  cpl.client_id,
                  cl.client_sick_time_pool_id,
@@ -175,7 +175,7 @@ AS
                                           AND is_deleted = 0);
 
       INSERT INTO #zz_hourly_cards_list
-      SELECT     tcg.timecard_header_id,
+      SELECT DISTINCT    tcg.timecard_header_id,
                  tch.batch_id,
                  cpl.client_id,
                  cl.client_sick_time_pool_id,
@@ -297,7 +297,7 @@ AS
                                           AND is_deleted = 0);
 
       INSERT INTO #zz_hourly_cards_list
-      SELECT     tcg.timecard_header_id,
+      SELECT DISTINCT    tcg.timecard_header_id,
                  tch.batch_id,
                  cpl.client_id,
                  cl.client_sick_time_pool_id,
