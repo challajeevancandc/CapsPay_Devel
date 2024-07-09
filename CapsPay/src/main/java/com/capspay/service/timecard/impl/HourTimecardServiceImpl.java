@@ -8,6 +8,7 @@ import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.ProjectEmployeeDao;
 import com.capspay.dao.setup.ContractUnionDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
+import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.timecard.HtgCalculationDao;
 import com.capspay.dto.batch.TimecardDto;
@@ -113,6 +114,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 	@Autowired
 	private HtgCalculationDao htgCalculationDao;
+
+	@Autowired
+	private ExpenseDao expensesDao;
 
 	@Override
 	public HourTimecardDto getEmployeeDetailsBySSN(Integer eorId, Integer clientId, Integer projectId, Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId) throws Exception {
@@ -1446,7 +1450,13 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					hourTimecardGrossDto.setIsUsage(0);
 					hourTimecardGrossDto.setIsVacation(0);
 					hourTimecardGrossDto.setLocationCode("");
-					hourTimecardGrossDto.setLocationId(timecardHeader.getLocationId());
+					if (batchGrossDefaultHeaderDto.getIsHomeState() != 1) {
+						Integer locationId  = expensesDao.getLocationId(batchGrossDefaultHeaderDto.getProjectLocationId());
+						hourTimecardGrossDto.setLocationId(locationId);
+					} else {
+						hourTimecardGrossDto.setLocationId(0);
+					}
+
 					hourTimecardGrossDto.setMp1Units(1);
 					hourTimecardGrossDto.setMp2Units(1);
 					hourTimecardGrossDto.setMultiplier(BigDecimal.ZERO);
