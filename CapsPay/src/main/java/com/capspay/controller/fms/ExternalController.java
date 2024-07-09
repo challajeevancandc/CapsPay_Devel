@@ -318,7 +318,8 @@ public class ExternalController extends ErrorHandlingController {
             ObjectMapper mapper = new ObjectMapper();
             //capture payload into payrollInput
             payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeDataDto));
-            payrollInput.setPayrollInputSource(eorEmployeeDataDto.getUserId());
+            String source = CommonUtil.nullCheck(eorEmployeeDataDto.getSource()).isEmpty() ? CommonUtil.nullCheck(eorEmployeeDataDto.getUserId()) : CommonUtil.nullCheck(eorEmployeeDataDto.getSource());
+            payrollInput.setPayrollInputSource(source);
             payrollInput.setPayrollInputType("DraftData");
             payrollInput.setIsErrored(0);
             payrollInput.setIsProcessed(0);
@@ -1240,8 +1241,8 @@ public class ExternalController extends ErrorHandlingController {
 
         try {
             input = encodeClass(AutomationInput.class, inputJson);
-            System.out.println(inputJson.getPayrollInputStr());
-            System.out.println(inputJson.getPayrollInputStr().length());
+            //System.out.println(inputJson.getPayrollInputStr());
+            //System.out.println(inputJson.getPayrollInputStr().length());
             //mapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
             PayrollInputDto payrollInput = mapper.readValue(input.getPayrollInputStr(), PayrollInputDto.class);
 
@@ -2330,7 +2331,7 @@ public class ExternalController extends ErrorHandlingController {
             user = w9FormData.getUpdateUser();
             payrollInputType = "UPDATE_W9_EMPLOYEE";
         } else if (ddFormDto != null) {
-            source = CommonUtil.nullCheck(ddFormDto.getSource());
+            source = CommonUtil.nullCheck(ddFormDto.getSource()).isEmpty() ? CommonUtil.nullCheck(ddFormDto.getUserId()): CommonUtil.nullCheck(ddFormDto.getSource());
             user = ddFormDto.getUpdateUser();
             payrollInputType = "DD_BY_FORM";
         }
