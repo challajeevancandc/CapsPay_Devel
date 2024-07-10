@@ -1348,7 +1348,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		TimecardHeader timecardHeader = getEntityById(TimecardHeader.class, timecardHeaderDto.getTimecardHeaderId());
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		Map<String,TcHtgLog> htgLog = new HashMap<String,TcHtgLog>();
-		checkConcurrencyControl(timecardHeaderDto.getUpdateCount(), timecardHeader.getUpdateCount());
+		// checkConcurrencyControl(timecardHeaderDto.getUpdateCount(), timecardHeader.getUpdateCount());
 		HourTimecardDto hourTimecardDto = new HourTimecardDto();
 		try {
 			Contract contract = getEntityById(Contract.class, timecardHeader.getContractId());
