@@ -70,9 +70,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployee', {
 						var tip = Ext.create('Ext.tip.ToolTip', {
 							// The overall target element.
 							target: view1.el,
-							style:{
-								backgroundColor: 'SteelBlue '
-							},
+							// Each grid row causes its own separate show and hide.
 							delegate: view1.itemSelector,
 							// Moving within the row should not hide the tip.
 							trackMouse: true,
