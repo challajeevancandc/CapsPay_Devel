@@ -148,7 +148,7 @@ NULL as work_comp_policy,
 D.GL_Expiration_Date as gen_liab_exp_dt,
 D.GL_Expiration_Start_Date as gen_liab_eff_dt,
 NULL as tcc_number,
-NULL as sales_type,
+SP.Sales_Person_Name as sales_type,
 NULL as episode_default,
 NULL as employer_code,
 NULL as signatory_entity,
@@ -374,7 +374,9 @@ LEFT JOIN CapsPay.Cl_Client_Coi D WITH (NOLOCK) ON D.Client_Id = C.Client_Id and
 INNER JOIN Capspay.Pr_Invoice_Group I WITH (NOLOCK) ON I.Client_Id = C.Client_Id AND I.Is_Deleted = 0 AND I.Is_Sent_To_Accounting = 1 AND YEAR(I.Pay_Date) >= 2024
 INNER JOIN CapsPay.Aa_Tca_Hierarchy T WITH (NOLOCK) ON T.cc_prodco = C.cc_prodco and T.Is_Deleted = 0
 INNER JOIN CapsPay.Ax_Product_Line P WITH (NOLOCK) ON P.Product_Line_Id = C.Product_Line_Id AND P.Is_Deleted = 0
-LEFT JOIN Capspay.Cl_Client C1 WITH (NOLOCK) ON C1.Client_ID = C.Client_Parent_ID  -- child clients
+LEFT JOIN Capspay.Cl_Client C1 WITH (NOLOCK) ON C1.Client_ID = C.Client_Parent_ID AND C1.Is_Deleted = 0  -- child clients
+LEFT JOIN Capspay.Cl_Client_Salesperson S WITH (NOLOCK) ON S.Client_Id = C.Client_Id AND S.Is_Deleted = 0
+LEFT JOIN Capspay.Ax_Sales_Person SP WITH (NOLOCK) ON SP.Sales_Person_Id = S.Sales_Person_Id AND SP.Is_Deleted = 0
 WHERE 1=1
 AND C.Is_Deleted = 0
 AND C.Is_Active = 1
