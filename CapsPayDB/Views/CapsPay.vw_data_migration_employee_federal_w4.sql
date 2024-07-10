@@ -5,10 +5,11 @@
 --group by SSN
 --having count(*) > 1
 --check if any employees are missing W4 info
-select A.* 
-from [CapsPay].[vw_data_migration_employees] A
-left join [CapsPay].[vw_data_migration_employee_federal_w4] B on B.ssn = A.ssn
-where B.ssn is null
+--select A.* 
+--from [CapsPay].[vw_data_migration_employees] A
+--left join [CapsPay].[vw_data_migration_employee_federal_w4] B on B.ssn = A.ssn
+--where B.ssn is null
+--and A.TAX_ID_NUMBER is null -- not loan outs
 
 CREATE OR ALTER VIEW [CapsPay].[vw_data_migration_employee_federal_w4]
 AS
