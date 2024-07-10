@@ -11,6 +11,7 @@ import java.util.stream.Collectors;
 
 import com.capspay.dao.gtn.InvoiceMessageDao;
 import com.capspay.model.gtn.InvoiceMessage;
+import com.capspay.service.symmetry.PayCalcService;
 import org.apache.commons.lang.StringUtils;
 import org.apache.commons.lang.exception.ExceptionUtils;
 import org.slf4j.Logger;
@@ -81,9 +82,13 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 
 	@Autowired
 	InvoiceMessageDao invoiceMessageDao;
+
+	@Autowired
+	private PayCalcService payCalcService;
 	
 	@Override
-	@Transactional (propagation = Propagation.REQUIRES_NEW) 
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+
 	public boolean processEmployees(Integer eorId, Long invoiceGroupId, String payDate, Map<Integer, 
 			List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, Integer updateUser) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName(),updatedUser = updateUser+"",step = "EORTax",lastName="",firstName="",last4ssn="";
@@ -121,7 +126,10 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 			// Tax Override List
 			List<TaxOverrideAmountDto> taxOverrideAmountDetails = gtnCalculationService.getTaxOverrideAmountList(invoiceGroupId);
 			
-			if (grossList != null && !grossList.isEmpty()) {								
+			if (grossList != null && !grossList.isEmpty()) {
+
+				payCalcService.calculateCanadaTaxes(invoiceGroupId);
+
 				Iterator<TaxableGrossDto> listIteror = grossList.iterator();
 				
 				TaxableGrossDto grossRow = listIteror.next();
@@ -240,7 +248,8 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 					int prevsWorkPeriod = 0;
 					CanadaTaxsDto gdt = null;
 					Map<Integer, GtnDeductionDto> map = new HashMap<>();
-					if (canadaTaxesList != null && !canadaTaxesList.isEmpty()) {
+
+					/*if (canadaTaxesList != null && !canadaTaxesList.isEmpty()) {
 						for (GtnDeductionDto dt : canadaTaxesList) {
 							gdt = new CanadaTaxsDto();
 
@@ -284,7 +293,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 						}
 						gtnData.setCanadaDeductionslist(deductioList);
 					}
-
+*/
 			    	//gtnData.setDeductionList(deductioList);
 					// Load MTD local tax rates - override from Symmetry tax
 			    	gtnData.setMtdLocalTaxes(mtdLocalTaxLimitData);
@@ -536,7 +545,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 								}
 							}
 							
-							if (gtnData.getCanadaDeductionslist() != null && !gtnData.getCanadaDeductionslist().isEmpty() && gtnData.getCanadaFedWages().compareTo(BigDecimal.ZERO) > 0) {
+							/*if (gtnData.getCanadaDeductionslist() != null && !gtnData.getCanadaDeductionslist().isEmpty() && gtnData.getCanadaFedWages().compareTo(BigDecimal.ZERO) > 0) {
 								
 								for (CanadaTaxsDto deductionDto : gtnData.getCanadaDeductionslist()) {
 									if (deductionDto.getIsPreTax() == 0) {
@@ -565,7 +574,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 										gtnData.getCalculatedTaxList().get(sitPosition).setTaxAmount(gtnData.getCalculatedTaxList().get(sitPosition).getTaxAmount().subtract(canadaStateWages));
 									}
 								}
-							}
+							}*/
 							
 							// Tax Override Amount Changes
 							gtnCalculationService.taxOverrideChanges(gtnData, invoiceGroupId);

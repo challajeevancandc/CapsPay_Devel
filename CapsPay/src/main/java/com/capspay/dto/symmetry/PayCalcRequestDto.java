@@ -2,6 +2,7 @@ package com.capspay.dto.symmetry;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonRootName;
 
+import java.math.BigDecimal;
 import java.util.List;
 @JsonRootName(value = "PayCalcRequest")
 public class PayCalcRequestDto {
@@ -90,8 +91,8 @@ public class PayCalcRequestDto {
         private String wageType;
         private String calcMethodRegularWages;
         private String calcMethodSupplementalWages;
-        private int hours;
-        private double grossWages;
+        private BigDecimal hours;
+        private BigDecimal grossWages;
         private double qtdWages;
         private double mtdWages;
         private double ytdWages;
@@ -130,19 +131,19 @@ public class PayCalcRequestDto {
             this.calcMethodSupplementalWages = calcMethodSupplementalWages;
         }
 
-        public int getHours() {
+        public BigDecimal getHours() {
             return hours;
         }
 
-        public void setHours(int hours) {
+        public void setHours(BigDecimal hours) {
             this.hours = hours;
         }
 
-        public double getGrossWages() {
+        public BigDecimal getGrossWages() {
             return grossWages;
         }
 
-        public void setGrossWages(double grossWages) {
+        public void setGrossWages(BigDecimal grossWages) {
             this.grossWages = grossWages;
         }
 

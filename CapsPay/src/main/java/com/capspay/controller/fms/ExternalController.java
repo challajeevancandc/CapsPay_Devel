@@ -7030,7 +7030,7 @@ public class ExternalController extends ErrorHandlingController {
             logger.info("STE PayCalc Response : " + response.getBody());
             PayCalcResponseDto payCalcResponseDto = new PayCalcResponseDto();
             payCalcResponseDto = objectMapper.readValue(response.getBody(), PayCalcResponseDto.class);
-            payCalcService.processPayCalcResponse(payCalcResponseDto);
+            //payCalcService.processPayCalcResponse(payCalcResponseDto);
         } catch (Exception e) {
             logger.info("Exception in getPayCalc : " + e.getMessage());
         }

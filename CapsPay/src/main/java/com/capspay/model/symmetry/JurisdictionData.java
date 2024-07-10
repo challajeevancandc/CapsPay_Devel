@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.persistence.*;
 import java.util.Date;
 @Entity
-@Table(name = "Jurisdiction_Data", schema = "CapsPay")
+@Table(name = "Canada_Jurisdiction_Data", schema = "CapsPay")
 public class JurisdictionData {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

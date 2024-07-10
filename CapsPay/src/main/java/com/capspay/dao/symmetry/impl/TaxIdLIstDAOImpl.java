@@ -2,6 +2,7 @@ package com.capspay.dao.symmetry.impl;
 
 import com.capspay.dao.symmetry.TaxIdLIstDAO;
 import com.capspay.model.symmetry.CanadaTaxItem;
+import com.capspay.model.symmetry.JurisdictionData;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -58,6 +59,33 @@ public class TaxIdLIstDAOImpl implements TaxIdLIstDAO {
             ex.printStackTrace();
         }
         return jurisdictionId.isEmpty() ? null : jurisdictionId.get(0);
+    }
+
+    @Transactional
+    public List<CanadaTaxItem> getCanadaTaxItems(String uniqueTax) {
+
+        String jpql = "SELECT cti FROM CanadaTaxItem cti " +
+                "WHERE cti.uniqueTaxID = :uniqueTax " +
+                "AND cti.isEmployerTax = false " +
+                "AND cti.basicAmount > 0 ";
+
+        Query query = entityManager.createQuery(jpql, CanadaTaxItem.class);
+        query.setParameter("uniqueTax", uniqueTax);
+
+        return query.getResultList();
+    }
+
+    @Transactional
+    public List<JurisdictionData> getJurisdictionData(String taxItemId) {
+
+        String jpql = "SELECT jd FROM JurisdictionData jd " +
+                "WHERE jd.canadaTaxItem.canadaTaxItemId = :taxItemId " +
+                "AND jd.isOptional = false";
+
+        Query query = entityManager.createQuery(jpql, JurisdictionData.class);
+        query.setParameter("taxItemId", Long.valueOf(taxItemId));
+
+        return query.getResultList();
     }
 
 }
