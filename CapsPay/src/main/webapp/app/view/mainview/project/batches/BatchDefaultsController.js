@@ -1239,7 +1239,7 @@ onBeforeClose : function () {
             var record = grid.getStore().getData().getAt(rowId);
             if (record && record.get('workEndDate') == "") {
                 if (record.get('workStartDate') != null) {
-                    record.set('workEndDate', record.get('workStartDate'));
+                    record.set('workEndDate', field.getValue());
                 }
             }
             me.lookupReference('batchdefaultsave').enable();

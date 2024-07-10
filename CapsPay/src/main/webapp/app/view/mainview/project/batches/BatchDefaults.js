@@ -205,16 +205,20 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             menuDisabled: true,
             dataIndex: 'workStartDate',
             allowBlank: false,
-            format: 'm/d/Y',
+            format: 'D m/d/Y',
             inputFormat: 'm/d/Y',
             reference: 'gridWorkStartDate',
             renderer: function (value, metaData, record) {
-                return record.get('workStartDate') != "" ? Ext.util.Format.date(new Date(record.get('workStartDate')), 'D m/d/Y') : '';
+                if(record.get('workStartDate') != ""){
+                    return Ext.util.Format.date(new Date(record.get('workStartDate')), 'D m/d/Y');
+                }else{
+                    return '';
+                }
             },
             editor: {
                 xtype: 'datefield',
                 showToday: false,
-                format: 'm/d/Y',
+                format: 'D m/d/Y',
                 inputFormat: 'm/d/Y',
                 allowBlank: false,
                 listeners: {
