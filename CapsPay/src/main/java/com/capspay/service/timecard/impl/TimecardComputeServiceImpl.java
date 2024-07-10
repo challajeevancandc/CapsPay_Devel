@@ -1890,7 +1890,13 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				if (minimumWages != null && !minimumWages.isEmpty()) {
 					HtgStateMinimumWage stateMinimumWage=minimumWages.stream().filter(data -> data.getStateCode() != null && data.getStateCode().equals("NV")).findFirst().orElse(null);
 					if(stateMinimumWage!=null && stateMinimumWage.getMinimumWage()!=null){
-						if(tch.getNegotiationRate().compareTo(stateMinimumWage.getMinimumWage().multiply(new BigDecimal("1.5")))>=0){
+						BigDecimal rate=BigDecimal.ZERO;
+						if(tcd.getPayRate()!=null && tcd.getPayRate().compareTo(BigDecimal.ZERO)>0){
+							rate=tcd.getPayRate();
+						}else if((tcd.getPayRate()==null || tcd.getPayRate().compareTo(BigDecimal.ZERO)==0) && tch.getNegotiationRate()!=null && tch.getNegotiationRate().compareTo(BigDecimal.ZERO)>0){
+							rate=tch.getNegotiationRate();
+						}
+						if(rate.compareTo(stateMinimumWage.getMinimumWage().multiply(new BigDecimal("1.5")))>=0){
 							params.put("hourlyPayRateFlag", "1");
 							otRule = htgCalculationDao.getOtRule(params);
 							flag=true;
