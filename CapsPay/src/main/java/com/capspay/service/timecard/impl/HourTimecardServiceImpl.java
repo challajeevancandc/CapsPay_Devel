@@ -24,6 +24,7 @@ import com.capspay.model.batch.TaxOverride;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.common.TcHtgLog;
 import com.capspay.model.eor.TimecardMessage;
+import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.ProjectEmployee;
 import com.capspay.model.projects.ProjectEmployeeOccupation;
 import com.capspay.model.setup.Contract;
@@ -1352,6 +1353,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		HourTimecardDto hourTimecardDto = new HourTimecardDto();
 		try {
 			Contract contract = getEntityById(Contract.class, timecardHeader.getContractId());
+			Batch batch = getEntityById(Batch.class, timecardHeader.getTimecardHeaderId());
 			List<HourTimecardGrossDto> hourTimecardGrossList = new ArrayList<>();
 			hourTimecardDao.deleteExistingGrosses(timecardHeaderDto.getTimecardHeaderId());
 
@@ -1394,6 +1396,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			hourTimecardDto.setPaidGross(timecardHeaderDto.getPaidGross());
 			hourTimecardDto.setExcludedPaidGross(timecardHeaderDto.getPaidGross());
 			hourTimecardDto.setEorId(timecardHeaderDto.getEorId());
+			hourTimecardDto.setLocationId(batch.getLocationId());
 			hourTimecardDto.setIsManageExcludedPaidGross(0);
 			hourTimecardDto.setCalcError(0);
 			if (timecardHeaderDto.getPaidGross().compareTo(BigDecimal.ZERO) == 0)
