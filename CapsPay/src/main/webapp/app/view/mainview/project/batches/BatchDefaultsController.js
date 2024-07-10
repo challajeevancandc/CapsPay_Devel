@@ -770,8 +770,8 @@ onBeforeClose : function () {
         if (gridData.length != me.records.length) {
             isHasUnsavedData = true;
             return isHasUnsavedData;
-        } else if(field == null && ( ExcludeWeekends != me.isExcludeWeekends || CombinedToOneLine != me.isCombinedToOneLine || me.lookupReference('startDate').getValue() != me.records[0].data.startDate ||
-            me.lookupReference('endDate').getValue()!= me.records[0].data.endDate ) ){
+        } else if(field == null && ( ExcludeWeekends != me.isExcludeWeekends || CombinedToOneLine != me.isCombinedToOneLine || Ext.util.Format.date(me.lookupReference('startDate').getValue() , 'm/d/Y') != me.records[0].data.startDate
+            || Ext.util.Format.date(me.lookupReference('endDate').getValue(), 'm/d/Y') != me.records[0].data.endDate)){
             isHasUnsavedData = true;
             return isHasUnsavedData;
         } else {
@@ -1006,7 +1006,7 @@ onBeforeClose : function () {
                 for(var j=0;j<list.length;j++){
                     if(data[i].identifier == list[j]){
                         batchDefaultStore.data.getAt(j).set('identifier', data[i].identifier);
-                        batchDefaultStore.data.getAt(j).set('workStartDate', data[i].workStartDate)
+                        batchDefaultStore.data.getAt(j).set('workStartDate', data[i].workStartDate);
                         batchDefaultStore.data.getAt(j).set('workEndDate', data[i].workEndDate);
                         if(data[i].isHomeState == 0){
                             batchDefaultStore.data.getAt(j).set('projectLocationId',  data[i].projectLocationId );
@@ -1023,16 +1023,10 @@ onBeforeClose : function () {
                                     batchDefaultStore.data.getAt(j).set('payUnits'.concat(k), data[i].units != 0 ? data[i].units : data[i].amount);
                                     me.lookupReference('amt'.concat(k)).setValue(data[i].amount != 0 ? true : false);
                                     if(me.lookupReference('payTypeTxtField'.concat(k)).isHidden()){
+                                        
                                     }
                                     break;
                                 }
-                            }else if(k==10){
-                                me.paymentTypes.push(data[i].payType);
-                                me.lookupReference('payTypeTxtField'.concat( me.paymentTypes.length)).setValue(data[i].payType);
-                                me.lookupReference('payTypeDescription'.concat( me.paymentTypes.length)).setValue(data[i].payDescription);
-                                me.lookupReference('payTypeIdTxtField'.concat( me.paymentTypes.length)).setValue(data[i].paymentTypeId);
-                                batchDefaultStore.data.getAt(j).set('payUnits'.concat( me.paymentTypes.length), data[i].units != 0 ? data[i].units : data[i].amount);
-                                me.lookupReference('amt'.concat( me.paymentTypes.length)).setValue(data[i].amount != 0 ? true : false);
                             }
                         }
                     }
