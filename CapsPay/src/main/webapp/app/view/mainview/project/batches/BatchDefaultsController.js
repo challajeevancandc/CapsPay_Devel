@@ -654,7 +654,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
             if (minDate > startDate.getValue() || startDate.getValue() > maxDate) {
                 me.ErrorWindow('Error', 'Start Date should be within 6 months range','OK',function(btn){
                     if(btn == 'ok'){
-`
                         return;
                     }
                 },field,newValue,oldValue,true);
