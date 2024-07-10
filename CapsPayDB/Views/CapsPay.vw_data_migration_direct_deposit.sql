@@ -1,4 +1,4 @@
---SELECT * FROM CapsPay.vw_data_migration_direct_deposit where SSN = '253-43-8545' --'134-37-7735' --'174-61-1592' --'127-58-0828'
+--SELECT * FROM CapsPay.vw_data_migration_direct_deposit where SSN = '332-27-9175' --'134-37-7735' --'174-61-1592' --'127-58-0828'
 --SELECT * FROM CapsPay.vw_data_migration_direct_deposit where for_corps = 'I'
 --SELECT * FROM CapsPay.vw_data_migration_direct_deposit where for_corps = 'C'
 --SELECT * FROM CapsPay.vw_data_migration_direct_deposit where Eor_Employee_Id = 602439
@@ -7,10 +7,17 @@
 --having count(distinct for_corps) > 1
 --testing employee with multiple DDs and Sequences > 1
 --SELECT * FROM CapsPay.vw_data_migration_direct_deposit where Sequence > 1 order by SSN
---select * from CapsPay.Eo_Eor_Employee_Payment where Eor_Employee_Payment_ID in (263959, 264513)
+--select * from CapsPay.Eo_Eor_Employee_Payment where Eor_Employee_Payment_ID in (299344)
+--select * from CapsPay.Eo_Eor_Employee where Eor_Employee_Id = 1948432
 --update CapsPay.Eo_Eor_Employee_Payment set Sequence = 4 where Eor_Employee_Payment_Id = 240765  --156628
 --update CapsPay.Eo_Eor_Employee_Payment set Sequence = 6 where Eor_Employee_Payment_Id = 240763 --156629
 --update CapsPay.Eo_Eor_Employee_Payment set Sequence = 9 where Eor_Employee_Payment_Id = 240764 --156630
+--check if any DDs are missing employee info
+--select A.* from [CapsPay].[vw_data_migration_direct_deposit] A
+--left join [CapsPay].[vw_data_migration_employees] B on B.ssn = A.ssn
+--where B.ssn is null
+--select * from [CapsPay].[vw_data_migration_direct_deposit]
+--where ssn not in (select distinct SSN from  [CapsPay].[vw_data_migration_employees])
 
 CREATE OR ALTER VIEW [CapsPay].[vw_data_migration_direct_deposit]
 AS
