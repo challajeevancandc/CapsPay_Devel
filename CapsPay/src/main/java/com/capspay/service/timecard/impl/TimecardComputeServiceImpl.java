@@ -39,7 +39,6 @@ import static com.capspay.utils.HtgConstants.TC_STATUS_TRAVEL;
 import static com.capspay.utils.HtgConstants.TC_STATUS_WORK;
 import static com.capspay.utils.HtgConstants.TC_TYPE_7DAY_SAG;
 import static com.capspay.utils.HtgConstants.TC_TYPE_VENUE;
-import static com.capspay.utils.HtgConstants.RULE_PAYMENT_DAILY_PREVAIL;
 
 import java.lang.reflect.InvocationTargetException;
 import java.math.BigDecimal;
@@ -3773,11 +3772,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				rate = rvRule.getWeeklyflat4();
 			}
 
-		} else if (rulePaymentDaily.startsWith(RULE_PAYMENT_DAILY_PREVAIL)) {
-			if (rulePaymentDaily.endsWith("X") || rulePaymentDaily.endsWith("x")) {
-				multiplier = new BigDecimal(rulePaymentDaily.substring(8, rulePaymentDaily.length() - 1));
-				rate = tcd.getHourlyPayRate();
-			}
 		} else if (rulePaymentDaily.startsWith(RULE_PAYMENT_DAILY_PREV)) {
 			commonDao.saveAPILog(methodName,"Rest Violations", "rule penality daily start with " + RULE_PAYMENT_DAILY_PREV,tcd.getUpdatedBy()+"");
 			//

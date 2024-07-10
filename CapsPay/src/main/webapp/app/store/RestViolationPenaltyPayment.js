@@ -78,10 +78,7 @@ Ext.define('CapsPay.store.RestViolationPenaltyPayment', {
 		}, {
 			"penalty" : "PREVXGRD+1",
 			"penaltyDesc" : "PREVXGRD+1 - Use previous Day's Multiplier times current Day's Multiplier plus 1"
-		}, {
-			"penalty" : "PREVAILX1.5X",
-			"penaltyDesc" : "PREVAILX1.5X - Prevailing Rate times 1.5x"
-		}, {
+		},  {
 			"penalty" : "SC 5%",
 			"penaltyDesc" : "SC 5% - 5 Percent of Scale Rate"
 		}]
