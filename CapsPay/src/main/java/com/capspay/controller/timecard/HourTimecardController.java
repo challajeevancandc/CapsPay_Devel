@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dto.setup.InvoiceDataVO;
 import com.capspay.dto.timecard.*;
 import com.capspay.model.timecard.TimecardHeader;
@@ -77,6 +78,9 @@ public class HourTimecardController extends ErrorHandlingController {
 
 	@Autowired
 	Environment environment;
+
+	@Autowired
+	CommonDao commonDao;
 
 	@Autowired
 	@Lazy
@@ -269,7 +273,12 @@ public class HourTimecardController extends ErrorHandlingController {
 
 			return hourTimecardDto;
 		} catch (Exception e) {
-			
+			TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
+			timecardPaidGrossHeaderDto.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
+			timecardPaidGrossHeaderDto.setUpdateUser(hourTimecardDto.getUpdateUser());
+			timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, 4);
+			commonDao.saveAPILog(methodName, "UpdateHourtimecard", "Exception occurred for Timecard :"+hourTimecardDto.getTimecardHeaderId()+ " " +ExceptionUtils.getStackTrace(e), hourTimecardDto.getUpdateUser() + "");
+
 			TcHtgLog logsE=new TcHtgLog();
 			logsE.setBatchId(hourTimecardDto.getBatchId());
 			logsE.setFirstName(CommonUtil.nullCheck(hourTimecardDto.getFirstName()));
