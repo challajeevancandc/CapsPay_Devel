@@ -4361,7 +4361,7 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 					batchErrors = batchErrors + data[j].batchErrorCount;
 				var index = store.findExact('timecardHeaderId', timecardHeader);
 				if(index >= 0) {
-					// store.getAt(index).set('paidGross', paidgross);
+					store.getAt(index).set('paidGross', paidgross);
 					store.getAt(index).set('timecardStatus', timecardStatus);
 					store.getAt(index).set('totalGross', totalGross);
 					store.getAt(index).set('isErrored', 0);
