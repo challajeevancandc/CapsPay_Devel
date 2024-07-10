@@ -1564,11 +1564,12 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 	private void calculateHourlyPayRateForHourTimecard(HourTimecardDto hourTimecardDto) {
 		BigDecimal totalHourlyPayRate = BigDecimal.ZERO;
+		commonDao.saveAPILog("calculateHourlyPayRateForHourTimecard", "calculate hourly pay rate", "Method Started "+hourTimecardDto, hourTimecardDto.getUpdateUser()+"");
 		for(HourTimecardGrossDto hourTimecardGrossDto : hourTimecardDto.getHourTimecardGrossList()) {
 			totalHourlyPayRate = totalHourlyPayRate.add(hourTimecardGrossDto.getHourlyPayRate()==null?BigDecimal.ZERO:hourTimecardGrossDto.getHourlyPayRate());
 		}
 
-		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MM/dd/yyyy");
 		if(hourTimecardDto.getHourTimecardGrossList().size() == 1) {
 			HourTimecardGrossDto hourTimecardGrossDto = hourTimecardDto.getHourTimecardGrossList().get(0);
 			if ("NON".equals(hourTimecardGrossDto.getUnionId())) {
@@ -1577,8 +1578,10 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				String endDateStr = hourTimecardGrossDto.getWorkEndDate();
 				BigDecimal dailyPayRate = hourTimecardGrossDto.getHourlyPayRate();
 				// Parse the date strings into LocalDate objects
-				LocalDate date1 = LocalDate.parse(startDateStr, formatter);
-				LocalDate date2 = LocalDate.parse(endDateStr, formatter);
+				try {
+					LocalDate date1 = LocalDate.parse(startDateStr, formatter);
+					LocalDate date2 = LocalDate.parse(endDateStr, formatter);
+
 				if (minimumWages != null && !minimumWages.isEmpty()) {
 					if (!date1.isEqual(date2)) {
 						// When timecard has only one line but multiple work days (date range)
@@ -1588,10 +1591,15 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						checkIfDateIsForSameDate(hourTimecardGrossDto.getHourlyPayRate(), hourTimecardDto, hourTimecardGrossDto, dailyPayRate, minimumWages);
 					}
 				}
+			} catch (Exception e) {
+					commonDao.saveAPILog("calculateHourlyPayRateForHourTimecard", "calculate hourly pay rate",
+							"Errored Parsing Dates "+hourTimecardDto, hourTimecardDto.getUpdateUser()+"");
+			}
 			}
 
 		} else if(hourTimecardDto.getHourTimecardGrossList().size() > 1) {
 			String firstWorkStartDate = hourTimecardDto.getHourTimecardGrossList().get(0).getWorkStartDate();
+			try {
 			LocalDate firstWorkdate = LocalDate.parse(firstWorkStartDate, formatter);
 			for (HourTimecardGrossDto hourTimecardGrossDto : hourTimecardDto.getHourTimecardGrossList()) {
 				if ("NON".equals(hourTimecardGrossDto.getUnionId())) {
@@ -1609,8 +1617,13 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						// When timecard has more than one line, then compare the total wage against weekly minimum wage only
 						checkIfDateIsAfter(totalHourlyPayRate, hourTimecardDto, hourTimecardGrossDto, minimumWages);
 					}
+
 				}
 			}
+		} catch (Exception e) {
+				commonDao.saveAPILog("calculateHourlyPayRateForHourTimecard", "calculate hourly pay rate",
+						"Errored Parsing Dates "+hourTimecardDto, hourTimecardDto.getUpdateUser()+"");
+		}
 		}
 	}
 

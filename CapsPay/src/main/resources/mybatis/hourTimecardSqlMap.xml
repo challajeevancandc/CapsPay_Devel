@@ -540,4 +540,24 @@
 	<select id="getTimeCardHeaderStatusData" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.TimecardHeaderStatusDto">
 		EXEC CapsPay.get_TimeCard_Header_Status_Data #{timecardHeaderIds}
 	</select>
+
+	<select id="getHomeStateLocationIdforBD" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.HomeStateForBDDto">
+		SELECT    TOP 1 cpl.project_location_id AS projectLocationId,
+				cpl.location_id AS locationId,
+				  CONCAT(addrs.state, ' - ', SUBSTRING(addrs.zip, 0, 6)) AS employeeLocation,
+				  ISNULL(cpl.state, addrs.state) AS state,
+				  ISNULL(cpl.Country, addrs.country) AS country,
+				  ISNULL(cpl.Geocode, addrs.Addr_Geocode) As geoCode,
+				  ISNULL(cpl.zip, addrs.Zip) As zip
+		FROM      CapsPay.Eo_Eor_Employee_Address addrs
+					  INNER JOIN CapsPay.Cl_Project_Location cpl ON SUBSTRING(addrs.zip, 0, 6) = ISNULL(cpl.zip, 0)
+			AND cpl.project_id = #{projectId}
+			AND cpl.is_deleted = 0
+		WHERE     addrs.eor_employee_id = #{eorEmployeeId}
+		  AND addrs.is_deleted = 0
+		  AND addrs.addr_type = 'P'
+		  AND addrs.is_latest = 1
+		ORDER     BY
+			zip;
+	</select>
     </mapper>
