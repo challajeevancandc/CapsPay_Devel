@@ -1353,7 +1353,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		HourTimecardDto hourTimecardDto = new HourTimecardDto();
 		try {
 			Contract contract = getEntityById(Contract.class, timecardHeader.getContractId());
-			Batch batch = getEntityById(Batch.class, timecardHeader.getTimecardHeaderId());
+			Batch batch = getEntityById(Batch.class, timecardHeader.getBatchId());
 			List<HourTimecardGrossDto> hourTimecardGrossList = new ArrayList<>();
 			hourTimecardDao.deleteExistingGrosses(timecardHeaderDto.getTimecardHeaderId());
 
