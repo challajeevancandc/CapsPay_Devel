@@ -454,6 +454,11 @@ AS
                       COALESCE(Emp_addr.state, sui_state.sui_state, tcb.work_state)
                   END;
 
+					IF NOT EXISTS ( SELECT 1 FROM #tmp_employee_gross t1
+				 					 WHERE  t1.Is_Compable=1
+						   				AND t1.is_worked_hours=0
+						   				AND	t1.Work_state = 'WA')
+						   BEGIN
                 INSERT INTO Capspay.Pr_Invoice_Messages
                             (invoice_id,
                              invoice_sheet_id,
@@ -483,9 +488,7 @@ AS
                            AND T2.work_state IS NULL
                            AND @V_Reissue_Batch = 0
 						   AND t1.isExcludeFromWCompValidation = 0
-						   AND t1.Is_Compable=1
-						   AND t1.is_worked_hours=0
-						   AND	t1.Work_state != 'WA'
+						   END
 
 
                 SELECT @V_Missing_Workers_Comp_Tc_Count = @@ROWCOUNT;
