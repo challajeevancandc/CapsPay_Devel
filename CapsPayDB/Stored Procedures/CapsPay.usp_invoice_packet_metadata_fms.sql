@@ -64,6 +64,7 @@ BEGIN
      and ig.is_ready_to_push_fms = 1
 	 AND proj.Project_Org_Id IS NOT NULL  
      AND cl.Client_Org_Id IS NOT NULL	 
+	 AND ((cl.Client_Parent_Id IS NOT NULL AND cl.Parent_Client_Org_Id IS NOT NULL) or (Parent_Client_Org_Id IS NULL && cl.Client_Parent_Id IS NULL))
   ORDER BY Ig.Invoice_Group_Id ' + @orderBy + N' OFFSET 0 ROWS FETCH NEXT ' + CONVERT(VARCHAR, @P_Limit)
           + N' ROWS ONLY';
     EXEC sp_executesql @sql;
@@ -101,6 +102,7 @@ BEGIN
      and ig.is_ready_to_push_fms = 0  
 	 AND proj.Project_Org_Id IS NOT NULL  
      AND cl.Client_Org_Id IS NOT NULL
+	 AND ((cl.Client_Parent_Id IS NOT NULL AND cl.Parent_Client_Org_Id IS NOT NULL) or (Parent_Client_Org_Id IS NULL && cl.Client_Parent_Id IS NULL))
      AND DATEDIFF(HOUR,Ig.Fms_File_Uploaded_On,GETDATE())>=2  
   ORDER BY Ig.Invoice_Group_Id ' + @orderBy + N' OFFSET 0 ROWS FETCH NEXT ' + CONVERT(VARCHAR, @P_Limit)
           + N' ROWS ONLY';
