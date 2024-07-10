@@ -37,6 +37,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 xtype: 'datefield',
                 maxWidth: 110,
                 allowBlank: false,
+                format: 'm/d/Y',
+                inputFormat: 'm/d/Y',
                 fieldLabel: 'Start Date',
                 reference: 'startDate',
                 listeners: {
@@ -48,6 +50,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 xtype: 'datefield',
                 maxWidth: 110,
                 allowBlank: false,
+                format: 'm/d/Y',
+                inputFormat: 'm/d/Y',
                 fieldLabel: 'End Date',
                 reference: 'endDate',
                 listeners: {
@@ -205,7 +209,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             inputFormat: 'm/d/Y',
             reference: 'gridWorkStartDate',
             renderer: function (value, metaData, record) {
-                return record.get('workStartDate') != "" ? Ext.Date.format(new Date(record.get('workStartDate')), 'D m/d/Y') : '';
+                return record.get('workStartDate') != "" ? Ext.util.Format.date(new Date(record.get('workStartDate')), 'D m/d/Y') : '';
             },
             editor: {
                 xtype: 'datefield',
@@ -214,24 +218,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 inputFormat: 'm/d/Y',
                 allowBlank: false,
                 listeners: {
-                    // change: function (field, newValue, oldValue) {
-                    //     var grid = field.up('grid');
-                    //     var rowId = grid.getNavigationModel().recordIndex != null ? grid.getNavigationModel().recordIndex : grid.getNavigationModel().actionPosition.rowIdx;
-                    //     var record = grid.getStore().getData().getAt(rowId);
-                    //     if (record) {
-                    //         var date = newValue != null ? Ext.Date.format(new Date(newValue), 'm/d/Y') : oldValue != null ? Ext.Date.format(new Date(oldValue), 'm/d/Y') : null;
-                    //         record.set(field.name, date);
-                    //     }
-                    // },
-                    select: function (field, newValue, oldValue) {
-                        var grid = field.up('grid');
-                        var rowId = grid.getNavigationModel().actionPosition.rowIdx;
-                        var record = grid.getStore().getData().getAt(rowId);
-                        if (record) {
-                            var date = newValue != null ? Ext.Date.format(new Date(newValue), 'm/d/Y') : oldValue != null ? Ext.Date.format(new Date(oldValue), 'm/d/Y') : null;
-                            record.set(field.name, date);
-                        }
-                    },
                     blur: 'onStartDateBlur',
                 }
             }
@@ -247,11 +233,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             reference: 'gridWorkEndDate',
             renderer: function (value, metaData, record) {
                 if(record.get('workEndDate') != ""){
-                    return Ext.Date.format(new Date(record.get('workEndDate')), 'D m/d/Y');
+                    return Ext.util.Format.date(new Date(record.get('workEndDate')), 'D m/d/Y');
                 }else{
                     return '';
                 }
-              //  return record.get('workEndDate') != "" ? Ext.Date.format(new Date(record.get('workEndDate')), 'D m/d/Y') : '';
             },
             editor: {
                 xtype: 'datefield',
@@ -259,37 +244,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 inputFormat: 'm/d/Y',
                 showToday : false,
                 allowBlank: false,
-                listeners: {
-                    // change: function (field, newValue, oldValue) {
-                    //     var grid = field.up('grid');
-                    //     var rowId = grid.getNavigationModel().recordIndex != null ? grid.getNavigationModel().recordIndex :  grid.getNavigationModel().actionPosition.rowIdx;
-                    //     var record =  grid.getStore().getData().getAt(rowId);
-                    //     if (record) {
-                    //         var date = newValue != null ? Ext.Date.format(new Date(newValue), 'D m/d/Y') : oldValue != null ? Ext.Date.format(new Date(oldValue), 'D m/d/Y') : null;
-                    //         record.set(field.name, date);
-                    //     }
-                    // },
-                    select: function (field, newValue, oldValue) {
-                        var grid = field.up('grid');
-                        var rowId = grid.getNavigationModel().actionPosition.rowIdx;
-                        var record =  grid.getStore().getData().getAt(rowId);
-                        if (record) {
-                            var date = newValue != null ? Ext.Date.format(new Date(newValue), 'D m/d/Y') : oldValue != null ? Ext.Date.format(new Date(oldValue), 'D m/d/Y') : null;
-                            record.set(field.name, date);
-                        }
-                    },
-                    blur: function (field, newValue, oldValue) {
-                        if(field.getValue() != null){
-                            field.setValue(Ext.Date.format(new Date(field.getValue()), 'm/d/Y'));
-                            var grid = field.up('grid');
-                            var rowId = grid.getNavigationModel().actionPosition.rowIdx;
-                            var record = grid.getStore().getData().getAt(rowId);
-                            if (record) {
-                                record.set('workEndDate',  Ext.Date.format(new Date(field.getValue()), 'D m/d/Y'));
-                            }
-                        }
-                    }
-                }
             }
         },{
             text: 'Work Location',
@@ -304,7 +258,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             name: 'workLocationCombo',
             reference: 'workLocation',
             renderer: function (value, metaData, record) {
-                return record.get('locationCode');
+                return record.get('locationCode') != undefined ? record.get('locationCode') : '';
             },
             editor: {
                 emptyText: 'Select Location',
