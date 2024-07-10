@@ -1978,7 +1978,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 								new Rate(0), 
 								Money.zero());
 					}
-					
+				}
 				/*if (stateGrossDto.getStateCode().equals("39")) {
 					//To calculate Norton Barberton JEDZ Tax
 					ste.setJurisdictionData("39-000-0000-JEDD-132", 
