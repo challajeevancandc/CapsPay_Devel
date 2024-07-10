@@ -109,13 +109,28 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 		var me = this;
 		// get the current form
 		me.currentForm = me.lookupReference(me.getView().formReference);
-		// console.log('onSaveValidateForm-Basic');
 		if (me.currentForm != null) { // TODO : Change it
-			if (me.currentForm.isValid()) {
-				return me.onSaveBtnClick(btn);
+			if (me.currentForm.config.reference == 'projectEmployeeForm') {
+				me.currentGrid = me.lookupReference(this.getView().gridReference);
+				var recordsLength =  me.currentGrid.getSelectionModel().getSelection().length;
+				if (recordsLength == 1) {
+					if (me.currentForm.isValid()) {
+						return me.onSaveBtnClick(btn);
+					} else {
+						Helper.showMessage('Warning', "Changes will not be saved until all the required fields are completed!", null, Ext.MessageBox.ALERT);
+						return;
+					}
+				}
+				else {
+					return me.onSaveBtnClick(btn);
+				}
 			} else {
-				Helper.showMessage('Warning', "Changes will not be saved until all the required fields are completed!", null, Ext.MessageBox.ALERT);
-				return;
+				if (me.currentForm.isValid()) {
+					return me.onSaveBtnClick(btn);
+				} else {
+					Helper.showMessage('Warning', "Changes will not be saved until all the required fields are completed!", null, Ext.MessageBox.ALERT);
+					return;
+				}
 			}
 		} else {
 			return me.onSaveBtnClick(btn);
