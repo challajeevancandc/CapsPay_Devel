@@ -4,8 +4,8 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
 	<property name="ireport.zoom" value="3.0"/>
-	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="1751"/>
+	<property name="ireport.x" value="764"/>
+	<property name="ireport.y" value="1907"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -1101,13 +1101,11 @@ $F{check_pay_period_override}]]></textFieldExpression>
 		</band>
 		<band height="198">
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="f6a2e0a1-095d-43a1-adc8-11a0b3363a46" key="nonCNBVersion" x="48" y="133" width="323" height="57">
-					<printWhenExpression><![CDATA[!($F{bank_name}.trim().toUpperCase().equals("CITY NATIONAL BANK"))]]></printWhenExpression>
-				</reportElement>
+				<reportElement uuid="f6a2e0a1-095d-43a1-adc8-11a0b3363a46" key="nonCNBVersion" x="48" y="133" width="323" height="57"/>
 				<textElement>
 					<font size="9"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$V{pay_to}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[($F{bank_name} != null && !$F{bank_name}.trim().toUpperCase().equals("CITY NATIONAL BANK")) || ($F{bank_name} != null && $F{bank_name}.equals("null")) ? " " :$V{pay_to}]]></textFieldExpression>
 			</textField>
 			<staticText>
 				<reportElement uuid="4a259578-8a10-4c4f-bd82-4e108242a6ce" mode="Opaque" x="347" y="55" width="90" height="13" backcolor="#CCCCCC"/>
@@ -1259,7 +1257,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="7169cd02-c72b-4efa-9bb7-27205940b665" mode="Transparent" x="146" y="104" width="422" height="82" forecolor="#000000"/>
 				<textElement textAlignment="Right" verticalAlignment="Bottom" markup="none">
-					<font size="60" isBold="true"/>
+					<font size="50" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{void_watermark_text}]]></textFieldExpression>
 			</textField>
@@ -1339,15 +1337,13 @@ $F{check_pay_period_override}]]></textFieldExpression>
 					<pen lineWidth="1.5"/>
 				</graphicElement>
 			</line>
-			<staticText>
-				<reportElement uuid="d574adfb-4af5-4fbd-b345-d0f32cfd8a9f" x="48" y="114" width="89" height="11">
-					<printWhenExpression><![CDATA[!$F{bank_name}.trim().toUpperCase().equals("CITY NATIONAL BANK") ]]></printWhenExpression>
-				</reportElement>
-				<textElement>
+			<textField>
+				<reportElement uuid="b764993c-c285-4b5c-9244-403bb154fc19" x="48" y="114" width="89" height="11"/>
+				<textElement markup="none">
 					<font size="8"/>
 				</textElement>
-				<text><![CDATA[TO THE ORDER OF]]></text>
-			</staticText>
+				<textFieldExpression><![CDATA[($F{bank_name} != null && !$F{bank_name}.trim().toUpperCase().equals("CITY NATIONAL BANK")) || ($F{bank_name} != null && $F{bank_name}.equals("null")) ? " " :"TO THE ORDER OF"]]></textFieldExpression>
+			</textField>
 			<line>
 				<reportElement uuid="ba231c92-f33d-4445-89c9-fc799faab524" x="10" y="139" width="18" height="1"/>
 				<graphicElement>
