@@ -61,8 +61,6 @@ public class CreateOrgServiceV2 {
 	/**
 	 * @author vyella
 	 * @param fileDataVO
-	 * @param token
-	 * @param userId
 	 * @return
 	 * @throws Exception
 	 */
@@ -74,7 +72,7 @@ public class CreateOrgServiceV2 {
 		paramId="scheduleClient".equalsIgnoreCase(jobType)?fileDataVO.getClientId()+"":"scheduleProject".equalsIgnoreCase(jobType)?fileDataVO.getProjectId()+"":
 				"prbkp".equalsIgnoreCase(jobType)?fileDataVO.getBatchId()+"":"client".equalsIgnoreCase(jobType)?fileDataVO.getClientId()+"":
 				"project".equalsIgnoreCase(jobType)?fileDataVO.getProjectId()+"":"";
-		jobType=methodName+"-"+jobType;
+		jobType=methodName+"-"+("".equals(CommonUtil.nullCheck(jobType))==true?"Batch":jobType);
 		commonDao.saveAPILog(jobType,paramId, "createOrg started for"+ jobType +" : "+ paramId ,updatedBy);
 		if(authResponse == null) {
 			commonDao.saveAPILog(jobType,paramId, "createOrg: Auth Response is null",updatedBy);
@@ -87,18 +85,17 @@ public class CreateOrgServiceV2 {
 		String token = authResponse.getAccessToken();
 		fileDataVO.setToken(token);
 		if(fileDataVO.getIsClientRequest()) {
-			Integer clientParentOrgId = null;
-			commonDao.saveAPILog(jobType,paramId, "create or update Org for client parent started for " + fileDataVO.getClientParentId(),updatedBy);
-			if (CommonUtil.nullCheck(fileDataVO.getClientParentId()) != 0) {
+			commonDao.saveAPILog(jobType,paramId, "create or update Org for client parent started for request " + fileDataVO.getClientParentId(),updatedBy);
+				if (CommonUtil.nullCheck(fileDataVO.getClientParentId()) != 0) {
 				if (CommonUtil.nullCheck(fileDataVO.getClientParentOrgId()) == 0) {
 					commonDao.saveAPILog(jobType,paramId, "Creating Org for client parent " + fileDataVO.getClientParentId(),updatedBy);
 				} else {
 					commonDao.saveAPILog(jobType,paramId, "Updating Org for client parent " + fileDataVO.getClientParentId(),updatedBy);
 				}
-
-				//Create/update Client Organization
+				
+				Integer clientParentOrgId = null;
+				//Create/update Client Organization				
 				clientParentOrgId = createOrUpdateOrganization(fileDataVO.getClientParentOrgId(), null, fileDataVO.getClientParentName(), token, fileDataVO.getClientParentId(), true, jobType,paramId,updatedBy);
-
 
 				if (clientParentOrgId != null) { // public void updateClientOrgDetails(Integer			  clientId, Integer clientOrgId, Integer parentClientOrgId) {
 					clientDao.updateClientOrgDetails(fileDataVO.getClientParentId(), clientParentOrgId, null);
@@ -119,11 +116,8 @@ public class CreateOrgServiceV2 {
 				commonDao.saveAPILog(jobType,paramId, "Updating Org for client " + fileDataVO.getClientId(),updatedBy);
 			}
 			Integer clientOrgId = null;
-
 			//Create/update Client Organization
 			clientOrgId = createOrUpdateOrganization(fileDataVO.getClientOrganizationId(), fileDataVO.getClientParentOrgId(), fileDataVO.getClientName(), token, fileDataVO.getClientId(), true, jobType,paramId,updatedBy);
-			clientParentOrgId=CommonUtil.nullCheck(clientParentOrgId) == 0?fileDataVO.getProjectOrganizationId():clientParentOrgId;
-			fileDataVO.setClientParentOrgId(clientParentOrgId);
 			if (clientOrgId != null) {
 				clientDao.updateClientOrgDetails(fileDataVO.getClientId(), clientOrgId, fileDataVO.getClientParentOrgId());
 				//	clientDao.updateParentClientOrgDetails(fileDataVO.getClientId(), clientOrgId, fileDataVO.getClientParentOrgId());
@@ -202,20 +196,25 @@ public class CreateOrgServiceV2 {
 			commonDao.saveAPILog(jobType,paramId, "create/update org for displayName: "+displayName+" and externalId: "+externalId+" and ID :"+id+" when parent is null",updatedBy);
 			input = new StringEntity("{\"id\":" + id + " ,\"displayName\" : \""+displayName+"\", \"externalId\": \""+ externalId + "\"}", "UTF-8");  
 		}
+
 		input.setContentType("application/json");
 		headers.put("Content-Type", "application/json");
-		headers.put("Authorization", "Bearer " + URLEncoder.encode(token));
+		headers.put("Authorization", "Bearer " + token);
 		if(CommonUtil.nullCheck(id)==0) {
 			commonDao.saveAPILog(jobType,paramId, "Create org call to FMS for externalId: "+externalId,updatedBy);
 		}else {
+
 			commonDao.saveAPILog(jobType,paramId, "Update org call to FMS for externalId: "+externalId,updatedBy);
 		}
 			commonDao.saveAPILog(jobType,paramId, "Update org call to FMS starts at :"+new Timestamp(new Date().getTime())+"",updatedBy);
+
+		commonDao.saveAPILog("createOrUpdateOrganization","http client call start","input body: "+input.getContent(),updatedBy);
 		HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.CREATE_UPDATE_ORG_URL, input, headers);
 		HttpEntity responseEntity  = httpResponse.getEntity();
 		ObjectMapper objectMapper = new ObjectMapper(); 
 		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 		if(CommonUtil.nullCheck(id)==0) {
+
 		  commonDao.saveAPILog(jobType,paramId, "Create Organization for externalId "+externalId+" Status from FMS & Status code :"+httpResponse.getStatusLine().getStatusCode(),updatedBy);
 		}else {
 		  commonDao.saveAPILog(jobType,paramId, "Update Organization for externalId "+externalId+" Status from FMS & Status code :"+httpResponse.getStatusLine().getStatusCode(),updatedBy);
@@ -226,6 +225,8 @@ public class CreateOrgServiceV2 {
 			if(responseVO!=null && responseVO.getResult()!=null) {
 				CreateOrgResponse createOrgResponse = objectMapper.convertValue(responseVO.getResult(), CreateOrgResponse.class);
 				fmsOrganizationId = createOrgResponse.getId();
+
+				commonDao.saveAPILog("createOrUpdateOrganization","http client call success","id: "+createOrgResponse.getId()+" DisplayName:"+createOrgResponse.getDisplayName()+" parent id: "+createOrgResponse.getParentId(),updatedBy);
 			}else{
 				throw new Exception("Create or update organization API response is null from FMS");
 			}
@@ -238,6 +239,7 @@ public class CreateOrgServiceV2 {
 		} else {
 			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
 			if(CommonUtil.nullCheck(id)==0) {
+
 			  commonDao.saveAPILog(jobType,paramId, "error in OrgId creation for externalId "+externalId+" by FMS :"+responseVO.getError().getMessage()+ "& status code :"+httpResponse.getStatusLine().getStatusCode()+"/n Reason: "+httpResponse.getStatusLine().getReasonPhrase(),updatedBy);
 			}else{
 			  commonDao.saveAPILog(jobType,paramId, "error in OrgId updation for externalId "+externalId+" by FMS :"+responseVO.getError().getMessage()+ "& status code :"+httpResponse.getStatusLine().getStatusCode()+"/n Reason: "+httpResponse.getStatusLine().getReasonPhrase(),updatedBy);
@@ -247,6 +249,7 @@ public class CreateOrgServiceV2 {
 			 * && responseVO.getError().getMessage().contains(ApplicationConstants.
 			 * FMS_DUPLICATE_OR_ERROR)
 			 */) {
+
 				if(CommonUtil.nullCheck(id)==0) {					
 				  commonDao.saveAPILog(jobType,paramId, "Error in creating orgid for externalId "+externalId+" on CapsPay  by FMS :"+responseVO.getError().getMessage(),updatedBy);
 				}else {
@@ -266,27 +269,28 @@ public class CreateOrgServiceV2 {
 			commonDao.saveAPILog(jobType,paramId, "Exception in create or update Org call to FMS: "+e.getStackTrace()[0].getClassName()+" and Method : "+e.getStackTrace()[0].getMethodName()+" : "+e.getMessage(),"");
 			throw new Exception(e.getMessage());
 		}
+
 		commonDao.saveAPILog(jobType,paramId, "createOrUpdateOrganization ended for " + parentId,"");
 		return fmsOrganizationId;
 	}
 
 	public Integer updateMissingOrganizationInfoInCapsPay(Integer externalId, Boolean isClient, String token, String displayName, String paramId, String jobType,String updatedBy)throws IOException {
-		commonDao.saveAPILog(jobType,paramId, "updateMissingOrganizationInfoInCapsPay  by FMS started for externalId:"+externalId+" and displayName: "+displayName,updatedBy);
+		commonDao.saveAPILog(jobType,paramId, "updateMissingOrganizationInfoInCapsPay  by FMS started for externalId:"+externalId+" and displayName: "+displayName+" isclient: "+isClient+" paramId: "+paramId+" jobType:"+jobType,updatedBy);
 		List<GetOrganizationsVO> responseVO = this.getOrganizationsByExternalId(token, externalId, jobType,paramId,updatedBy);
 		List<GetOrganizationsVO> matchingResponseVO = responseVO.stream()
 				.filter(c -> c.getExternalId() != null && c.getExternalId().equals(String.valueOf(externalId)) && c.getDisplayName().equals(displayName))
 				.collect(Collectors.toList());
-		
+
 		if(matchingResponseVO != null && !matchingResponseVO.isEmpty()) {
 			GetOrganizationsVO vo = matchingResponseVO.get(0);
-			commonDao.saveAPILog(jobType,paramId, "FMS details matching with CapsPay details orgid: "+vo.getId(),updatedBy);
+			commonDao.saveAPILog(jobType,paramId, "FMS details matching with CapsPay details orgid: "+vo.getId()+" display name: "+vo.getDisplayName()+" parent id: "+vo.getParentId(),updatedBy);
 			List<ClientHeaderComboDto> clientDetails = clientDao.getClientDetailByClientId(externalId);
-			
+			commonDao.saveAPILog("updateMissingOrganizationInfoInCapsPay","client details"," client id: "+clientDetails.get(0).getClientId()+" client name: "+clientDetails.get(0).getClientName()+" client org id : "+ clientDetails.get(0).getClientOrgId()+" client parent id: "+clientDetails.get(0).getClientParentId()+" parent org id: "+clientDetails.get(0).getParentClientOrgId(),updatedBy);
 			if(isClient != null) {
 				if(isClient) {
 					commonDao.saveAPILog(jobType,paramId, "Updating Client Details in CapsPay for externalId"+externalId+" with orgid:"+vo.getId()+" and parent client orgid:"+clientDetails.get(0).getParentClientOrgId(),updatedBy);
 					clientDao.updateClientOrgDetails(Integer.parseInt(vo.getExternalId()), vo.getId(), clientDetails.get(0).getParentClientOrgId());
-				//	clientDao.updateParentClientOrgDetails(Integer.parseInt(vo.getExternalId()), clientDetails.get(0).getClientParentId(), vo.getId());
+					//clientDao.updateParentClientOrgDetails(Integer.parseInt(vo.getExternalId()), clientDetails.get(0).getClientParentId(), vo.getId());
 
 				} else {
 					commonDao.saveAPILog(jobType,paramId, "Updating Project Details in CapsPay for externalId"+externalId+" with orgid: "+vo.getId(),updatedBy);
@@ -306,6 +310,7 @@ public class CreateOrgServiceV2 {
 		List<GetOrganizationsVO> getOrganizationsVOs = null;
 		ResponseVO responseVO = null;
 		try {
+
 			commonDao.saveAPILog(jobType,paramId, "getOrganizationsByExternalId FMS FMS starts at :"+new Timestamp(new Date().getTime())+"",updatedBy);
 			headers.put("Authorization", "Bearer " + URLEncoder.encode(token));
 			HttpResponse httpResponse = HttpClientUtil.getAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.GET_ORG_LIST_BY_EXTERNAL_ID + "?ExternalId="+externalId, headers);
