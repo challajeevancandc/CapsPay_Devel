@@ -1,5 +1,7 @@
 
 
+DECLARE @Report_Id INT
+SET @Report_Id = (SELECT DISTINCT Report_Id FROM CapsPay.rp_report WHERE Report_Code = 'TJ_COST_CODE_EXPORT_QUICKBOOKS10')
 
 INSERT INTO CapsPay.Rp_Report_Param
 (
@@ -18,7 +20,7 @@ INSERT INTO CapsPay.Rp_Report_Param
     Updated_By
 )
 VALUES
-(   1122,    -- Report_Id - int
+(   @Report_Id,    -- Report_Id - int
     98,    -- Param_Id - smallint
     DEFAULT, -- Display_Order - smallint
     NULL,    -- Param_Code - varchar(255)
@@ -34,3 +36,4 @@ VALUES
     )
 
 GO
+
