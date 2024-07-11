@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
+import javax.persistence.TypedQuery;
 import java.util.List;
 
 @Service(value = "taxIdListDAO")
@@ -62,17 +63,22 @@ public class TaxIdLIstDAOImpl implements TaxIdLIstDAO {
     }
 
     @Transactional
-    public List<CanadaTaxItem> getCanadaTaxItems(String uniqueTax) {
+    public CanadaTaxItem getCanadaTaxItems(String uniqueTax) {
 
         String jpql = "SELECT cti FROM CanadaTaxItem cti " +
                 "WHERE cti.uniqueTaxID = :uniqueTax " +
                 "AND cti.isEmployerTax = false " +
                 "AND cti.basicAmount > 0 ";
 
-        Query query = entityManager.createQuery(jpql, CanadaTaxItem.class);
+        TypedQuery<CanadaTaxItem> query = entityManager.createQuery(jpql, CanadaTaxItem.class);
         query.setParameter("uniqueTax", uniqueTax);
 
-        return query.getResultList();
+        List<CanadaTaxItem> resultList = query.getResultList();
+        if (!resultList.isEmpty()) {
+            return resultList.get(0);
+        } else {
+            return null;
+        }
     }
 
     @Transactional

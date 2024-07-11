@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 
 public class PayCalcGrossWagesDTO {
 
-    private String employeeId;
+    private Long employeeId;
     private Long timecardHeaderId;
     private String locationCode;
     private String wageType;
@@ -25,7 +25,7 @@ public class PayCalcGrossWagesDTO {
     public PayCalcGrossWagesDTO() {
     }
 
-    public PayCalcGrossWagesDTO(String employeeId, Long timecardHeaderId, String locationCode, String wageType,
+    public PayCalcGrossWagesDTO(Long employeeId, Long timecardHeaderId, String locationCode, String wageType,
                        String calcMethodRegularWages, String calcMethodSupplementalWages,
                                 BigDecimal hours, BigDecimal grossWages, String payFrequency, Integer taxTypeId, String taxType, String state, String country, String payDate) {
         this.employeeId = employeeId;
@@ -46,11 +46,12 @@ public class PayCalcGrossWagesDTO {
 
     // Getters and setters
 
-    public String getEmployeeId() {
+
+    public Long getEmployeeId() {
         return employeeId;
     }
 
-    public void setEmployeeId(String employeeId) {
+    public void setEmployeeId(Long employeeId) {
         this.employeeId = employeeId;
     }
 
