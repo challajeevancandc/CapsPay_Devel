@@ -443,7 +443,12 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				timecardHeaderDto.setIsFlagged(0);
 				
 				if (timecardHeaderDto.getStartOfWeek() != null) {
-					SimpleDateFormat sdf = new SimpleDateFormat("MM/dd/yyyy");
+					SimpleDateFormat sdf;
+					if(hourTimecardDto.getIsPaidGrossFlow() == 1) {
+						sdf = new SimpleDateFormat("MM/dd/yyyy");
+					} else {
+						sdf = new SimpleDateFormat("yyyy-MM-dd");
+					}
 					Date startOfWeek = sdf.parse(timecardHeaderDto.getStartOfWeek());
 					
 					Calendar cal = Calendar.getInstance();
@@ -1602,8 +1607,12 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		for(HourTimecardGrossDto hourTimecardGrossDto : hourTimecardDto.getHourTimecardGrossList()) {
 			totalHourlyPayRate = totalHourlyPayRate.add(hourTimecardGrossDto.getHourlyPayRate()==null?BigDecimal.ZERO:hourTimecardGrossDto.getHourlyPayRate());
 		}
-
-		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MM/dd/yyyy");
+		DateTimeFormatter formatter;
+		if(hourTimecardDto.getIsPaidGrossFlow() == 1) {
+			formatter = DateTimeFormatter.ofPattern("MM/dd/yyyy");
+		} else {
+			formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+		}
 		if(hourTimecardDto.getHourTimecardGrossList().size() == 1) {
 			HourTimecardGrossDto hourTimecardGrossDto = hourTimecardDto.getHourTimecardGrossList().get(0);
 			if ("NON".equals(hourTimecardGrossDto.getUnionId())) {

@@ -1650,9 +1650,17 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		me.currentGrid = me.lookupReference('projectEmployeeGrid');
 		var count  = me.lookupReference('projectEmployeeGrid').getSelection().length;
 		var formFieldValues = me.prepareRequestObject();
-		formFieldValues.timecardTypeId = me.lookupReference('contractUnoinScheduleCmb').getSelectedRecord().get('timeCardTypeId');
+		//formFieldValues.timecardTypeId = me.lookupReference('contractUnoinScheduleCmb').getSelectedRecord().get('timeCardTypeId');
 		// Mixin - function to save the form
-		if (me.currentForm.isValid() && me.occupationRowValidate()) {
+		var validf = 0;
+		if (count > 1) {
+			validf = 1;
+		} else {
+			if(me.currentForm.isValid() && me.occupationRowValidate()){
+				validf = 1;
+			}
+		}
+		if (validf == 1) {
 			if (formFieldValues.projectEmployeeId != null && formFieldValues.projectEmployeeId != '') { // update the record
 				me.submitFormDetails(Helper.CREATE_OPERATION, me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
@@ -1714,7 +1722,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 				formVal.updateUser = Helper.getLoginUserId();
 				formVal.eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 				formVal.deleted = 0;
-				formVal.timecardTypeId = me.lookupReference('contractUnoinScheduleCmb').getSelectedRecord().get('timeCardTypeId');
+				formVal.timecardTypeId = selectedRecords[i].data.timecardTypeId;
 				var projectEmployeeOccupationDtoList = [];
 				var projectEmpOccupation = {};
 				projectEmpOccupation.contractUnionScheduleOccupationId = selectedRecords[i].data.contractUnionScheduleOccupationId;
@@ -1782,7 +1790,9 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 			formValues.updateUser = Helper.getLoginUserId();
 			formValues.eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 			formValues.deleted = 0;
-			formValues.timecardTypeId = me.lookupReference('contractUnoinScheduleCmb').getSelectedRecord().get('timeCardTypeId');
+			if(selectedRecords!=undefined && selectedRecords.length > 0){
+				formValues.timecardTypeId = selectedRecords[0].data.timecardTypeId;
+			}
 			var projectEmployeeOccupationDtoList = [];
 			if (me.prevOccupationButton != null && me.modifiedRecords[me.prevOccupationButton] == undefined) {
 				me.modifiedRecords[me.prevOccupationButton] = me.lookupReference('projectemployeeoccupationform').getValues();
@@ -1842,9 +1852,16 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		formValues.eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		var me = this;
 		// Validating form data
-		if (!currentForm.isValid()) {
-			return;
+		var count = formValues.length;
+		var validf = 0;
+		if (count > 1) {
+			validf = 1;
+		} else {
+			if (!currentForm.isValid()) {
+				return;
+			}
 		}
+
 		Ext.Ajax.setTimeout(360000);
 		Ext.Ajax.request({
 			url : currentForm.url,

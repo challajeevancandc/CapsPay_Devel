@@ -86,8 +86,6 @@ public class HtgConstants {
 	
 	public static String RULE_PAYMENT_DAILY_PREV = "PREV";
 
-	public static String RULE_PAYMENT_DAILY_PREVAIL = "PREVAIL";
-	
 	public static String CLIENT_TYPE_COMMERCIAL = "COMMERCIAL";
 	
 	public static String CLIENT_TYPE_FEATURE = "FEATURE";

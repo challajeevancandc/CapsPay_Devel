@@ -143,7 +143,8 @@ AS
 					                                              Updated_By,
 					                                              Updated_On,
 					                                              Row_Identifier,
-					                                              Is_Home_State)
+					                                              Is_Home_State,
+																  Column_Identifier)
 				SELECT            pbnew.Batch_Id,
                                   pbg.Work_Start_Date,
                                   pbg.Work_End_Date,
@@ -155,7 +156,8 @@ AS
                                   @P_User_Id AS Updated_By,
 								  GETDATE() AS Updated_On,
 								  pbg.Row_Identifier,
-								  pbg.Is_Home_State
+								  pbg.Is_Home_State,
+								  pbg.Column_Identifier
                  FROM            CapsPay.Tc_Timecard_Header tch
                  INNER JOIN       #tmp_copy_batch zz
                     ON zz.timecard_header_id                        = tch.Timecard_Header_Id

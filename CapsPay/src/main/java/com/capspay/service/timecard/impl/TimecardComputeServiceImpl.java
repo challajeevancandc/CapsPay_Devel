@@ -1781,7 +1781,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 	}
 	
 	private HtgOtRule loadOtRule(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd) {
-
+       commonDao.saveAPILog("loadOtRule", "CrewTimecardHtgService : loadOtRule method starts with ", "tch:"+tch.getTimecardHeaderId()+" "+ "tcd"+tcd.getTimecardDayId() , tcd.getUpdatedBy()+"");
 		HtgOtRule otRule = new HtgOtRule();
 		String dayType = EMPTY_STRING;
 		String detailDayType = "5";
@@ -1890,12 +1890,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				if (minimumWages != null && !minimumWages.isEmpty()) {
 					HtgStateMinimumWage stateMinimumWage=minimumWages.stream().filter(data -> data.getStateCode() != null && data.getStateCode().equals("NV")).findFirst().orElse(null);
 					if(stateMinimumWage!=null && stateMinimumWage.getMinimumWage()!=null){
-						BigDecimal rate=BigDecimal.ZERO;
-						if(tcd.getPayRate()!=null && tcd.getPayRate().compareTo(BigDecimal.ZERO)>0){
-							rate=tcd.getPayRate();
-						}else if((tcd.getPayRate()==null || tcd.getPayRate().compareTo(BigDecimal.ZERO)==0) && tch.getNegotiationRate()!=null && tch.getNegotiationRate().compareTo(BigDecimal.ZERO)>0){
-							rate=tch.getNegotiationRate();
-						}
+						BigDecimal rate = (tcd.getPayRate() != null && tcd.getPayRate().compareTo(BigDecimal.ZERO) > 0)? tcd.getPayRate(): ((tcd.getPayRate() == null || tcd.getPayRate().compareTo(BigDecimal.ZERO) == 0) && tch.getNegotiationRate() != null && tch.getNegotiationRate().compareTo(BigDecimal.ZERO) > 0)? tch.getNegotiationRate(): BigDecimal.ZERO;
 						if(rate.compareTo(stateMinimumWage.getMinimumWage().multiply(new BigDecimal("1.5")))>=0){
 							params.put("hourlyPayRateFlag", "1");
 							otRule = htgCalculationDao.getOtRule(params);
@@ -1917,6 +1912,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		}
 		
 		if (otRule != null) {
+			commonDao.saveAPILog("loadOtRule", "After Ot Rule is Picked", "Ot rule is successfully picked "+"tch:"+tch.getTimecardHeaderId()+" "+ "tcd:"+tcd.getTimecardDayId()+" "+ "otRule"+otRule.getOtRuleId() , tcd.getUpdatedBy()+"");
 			if (otRule.getOtRuleLongDayId() != null && otRule.getOtRuleLongDayId() > 0) {
 				// Long date rule.
 				
@@ -1940,6 +1936,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			
 			tcd.setOtRuleId(otRule.getOtRuleId());
 			tcd.setOtRuleName(otRule.getRuleName());
+		}else{
+			commonDao.saveAPILog("loadOtRule", "After Ot Rule is Picked", "Ot rule pick up is failed "+"tch:"+tch.getTimecardHeaderId()+" "+ "tcd:"+tcd.getTimecardDayId() , tcd.getUpdatedBy()+"");
 		}
 		return otRule;
 	}
@@ -4030,12 +4028,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				rate = rvRule.getWeeklyflat4();
 			}
 
-		} else if (rulePaymentDaily.startsWith(RULE_PAYMENT_DAILY_PREVAIL)) {
-			if (rulePaymentDaily.endsWith("X") || rulePaymentDaily.endsWith("x")) {
-				multiplier = new BigDecimal(rulePaymentDaily.substring(8, rulePaymentDaily.length() - 1));
-				rate = tcd.getHourlyPayRate();
-			}
-		} else if (rulePaymentDaily.startsWith(RULE_PAYMENT_DAILY_PREV)) {
+		}  else if (rulePaymentDaily.startsWith(RULE_PAYMENT_DAILY_PREV)) {
 			// Get Last Rate/Multiplier from Previous Day
 			if (rulePaymentDaily.endsWith("X") || rulePaymentDaily.endsWith("x")) {
 				additionalMultiplier = new BigDecimal(rulePaymentDaily.substring(5, rulePaymentDaily.length() - 1));

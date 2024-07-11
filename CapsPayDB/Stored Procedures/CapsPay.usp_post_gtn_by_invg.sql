@@ -366,7 +366,7 @@ AS
                            SUM(Tcg.pay_amount) AS Gross_amount,
 						   tcg.isExcludeFromWCompValidation,
 						   tcg.Is_Compable,
-						   tcg.is_worked_hours
+						   tcg.is_worked_hours,wcst.Is_Based_On_Hours
                 INTO       #tmp_employee_gross
                 FROM       Capspay.Ps_Pay_Sheet ps
                 INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.pay_sheet_id = Ps.pay_sheet_id
@@ -409,7 +409,7 @@ AS
                   Tch.timecard_header_id,
 				  tcg.isExcludeFromWCompValidation,
 				   tcg.Is_Compable,
-				 tcg.is_worked_hours,
+				 tcg.is_worked_hours,Is_Based_On_Hours,
                   CASE
                     WHEN Ig.eor_id = 1
                          AND Loc.country = 'US' THEN
@@ -454,6 +454,11 @@ AS
                       COALESCE(Emp_addr.state, sui_state.sui_state, tcb.work_state)
                   END;
 
+					IF NOT EXISTS ( SELECT 1 FROM #tmp_employee_gross t1
+				 					 WHERE  t1.Is_Compable=1
+						   				AND t1.is_worked_hours=0
+						   				AND	t1.Work_state = 'WA' AND t1.Is_Based_On_Hours = 1)
+						   BEGIN
                 INSERT INTO Capspay.Pr_Invoice_Messages
                             (invoice_id,
                              invoice_sheet_id,
@@ -483,9 +488,7 @@ AS
                            AND T2.work_state IS NULL
                            AND @V_Reissue_Batch = 0
 						   AND t1.isExcludeFromWCompValidation = 0
-						   AND t1.Is_Compable=1
-						   AND t1.is_worked_hours=0
-						   AND	t1.Work_state != 'WA'
+						   END
 
 
                 SELECT @V_Missing_Workers_Comp_Tc_Count = @@ROWCOUNT;

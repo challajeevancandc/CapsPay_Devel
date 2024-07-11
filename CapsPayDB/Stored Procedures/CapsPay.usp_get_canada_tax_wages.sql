@@ -83,12 +83,13 @@ BEGIN
                AND tcd.Is_Deleted = 0
         INNER JOIN CapsPay.vw_Tc_Timecard_Gross tcg
             ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+			AND tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
                AND tcg.Is_Deleted = 0
         JOIN CapsPay.Eo_Eor_Employee emp
             ON emp.Eor_Employee_Id = ps.Eor_Employee_Id
                AND emp.Is_Deleted = 0
         INNER JOIN CapsPay.Cl_Project_Location proj_loc
-            ON proj_loc.Project_Location_Id = tch.Project_Location_Id
+            ON proj_loc.Project_Location_Id = ISNULL(tcd.Project_Location_Id,tch.Project_Location_Id)
                AND proj_loc.Is_Deleted = 0
         INNER JOIN CapsPay.Su_Location loc
             ON loc.Location_Id = COALESCE(tcg.Location_Id, proj_loc.Location_Id, tch.Location_Id)
@@ -150,7 +151,7 @@ BEGIN
             ON emp.Eor_Employee_Id = ps.Eor_Employee_Id
                AND emp.Is_Deleted = 0
         INNER JOIN CapsPay.Cl_Project_Location proj_loc
-            ON proj_loc.Project_Location_Id = tch.Project_Location_Id
+            ON proj_loc.Project_Location_Id = ISNULL(tcd.Project_Location_Id,tch.Project_Location_Id)
                AND proj_loc.Is_Deleted = 0
         INNER JOIN CapsPay.Su_Location loc
             ON loc.Location_Id = COALESCE(tce.Location_Id, proj_loc.Location_Id, tch.Location_Id)
@@ -212,7 +213,7 @@ BEGIN
             ON emp.Eor_Employee_Id = ps.Eor_Employee_Id
                AND emp.Is_Deleted = 0
         INNER JOIN CapsPay.Cl_Project_Location proj_loc
-            ON proj_loc.Project_Location_Id = tch.Project_Location_Id
+            ON proj_loc.Project_Location_Id = ISNULL(tcd.Project_Location_Id,tch.Project_Location_Id)
                AND proj_loc.Is_Deleted = 0
         INNER JOIN CapsPay.Su_Location loc
             ON loc.Location_Id = COALESCE(proj_loc.Location_Id, tch.Location_Id)
@@ -228,7 +229,7 @@ BEGIN
           AND COALESCE(proj_loc.Country, loc.Country) = 'CA'
           AND loc.Loc_State = cti.Province_Abbreviation;
 
-    SELECT employeeId,
+	 SELECT employeeId,
            timecardHeaderId,
            locationCode,
            wageType,

@@ -111,7 +111,7 @@ AS
 				AND t.Timecard_Gross_Id!=i.Timecard_Gross_Id
 				AND ((t.Work_Start_Date BETWEEN i.Work_Start_Date AND i.Work_End_Date)
 				OR (t.Work_End_Date BETWEEN i.Work_Start_Date AND i.Work_End_Date))
-				AND i.G_Hours>0
+				AND i.G_Hours>1
 				)
 				AND t.G_Hours>0
 

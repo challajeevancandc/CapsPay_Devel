@@ -804,7 +804,7 @@
 			AND ot.is_deleted = 0
 			AND oth.is_deleted = 0
 			AND ota.contract_id = #{contractId}
-		    AND (#{hourlyPayRateFlag} is null OR ota.hourly_pay_rate = IIF(#{hourlyPayRateFlag}=1,  'GEMW1.5','LMW1.5'))
+		    AND (#{hourlyPayRateFlag} is null OR (ISNULL(ota.hourly_pay_rate,'')='' OR ota.hourly_pay_rate = IIF(#{hourlyPayRateFlag}=1,  'GEMW1.5','LMW1.5')))
   			AND (ota.union_contract_id = #{unionContractId} OR ota.union_contract_id IS NULL)
 		    AND (ota.schedule_id = #{scheduleId} OR ota.schedule_id IS NULL)
 		    AND (ota.schedule_occupation_id = #{scheduleOccupationId} OR ota.schedule_occupation_id IS NULL)
