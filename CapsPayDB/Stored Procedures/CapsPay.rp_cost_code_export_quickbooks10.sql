@@ -15,7 +15,7 @@ AS
   BEGIN
       /*
        
-           EXEC [CapsPay].[rp_cost_code_export_quickbooks8]
+           EXEC [CapsPay].[rp_cost_code_export_quickbooks10]
              @P_Invoice_Number_From = '1000573276',
              @P_Invoice_Number_To = '1000573276',
              @P_Rpt_Format = 'CSV',
@@ -23,13 +23,13 @@ AS
              @P_Eor_Id = 1
        
        
-       EXEC [CapsPay].[rp_cost_code_export_quickbooks8] @P_Invoice_Number_From = '1000480862',
+       EXEC [CapsPay].[rp_cost_code_export_quickbooks10] @P_Invoice_Number_From = '1000480862',
        		@P_Invoice_Number_To = '1000480862',
        		@P_Rpt_Format = 'TXT',
        		@P_User_Id = 707,
        		@P_Eor_Id = 1;
        
-       EXEC  [CapsPay].[rp_cost_code_export_quickbooks8] @P_Invoice_Number_From = '1000572428',
+       EXEC  [CapsPay].[rp_cost_code_export_quickbooks10] @P_Invoice_Number_From = '1000572428',
        		@P_Invoice_Number_To = '1000572428',
        		@P_Rpt_Format = 'TXT',
        		@P_User_Id = 707,
