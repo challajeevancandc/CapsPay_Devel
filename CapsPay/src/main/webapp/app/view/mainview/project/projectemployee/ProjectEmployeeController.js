@@ -1790,7 +1790,9 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 			formValues.updateUser = Helper.getLoginUserId();
 			formValues.eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 			formValues.deleted = 0;
-			formValues.timecardTypeId = selectedRecords[i].data.timecardTypeId;
+			if(selectedRecords!=undefined && selectedRecords.length > 0){
+				formValues.timecardTypeId = selectedRecords[0].data.timecardTypeId;
+			}
 			var projectEmployeeOccupationDtoList = [];
 			if (me.prevOccupationButton != null && me.modifiedRecords[me.prevOccupationButton] == undefined) {
 				me.modifiedRecords[me.prevOccupationButton] = me.lookupReference('projectemployeeoccupationform').getValues();
