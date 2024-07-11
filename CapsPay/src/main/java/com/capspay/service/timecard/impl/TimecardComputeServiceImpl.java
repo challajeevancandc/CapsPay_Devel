@@ -1781,7 +1781,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 	}
 	
 	private HtgOtRule loadOtRule(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd) {
-
+       commonDao.saveAPILog("loadOtRule", "CrewTimecardHtgService : loadOtRule method starts with ", "tch:"+tch.getTimecardHeaderId()+" "+ "tcd"+tcd.getTimecardDayId() , tcd.getUpdatedBy()+"");
 		HtgOtRule otRule = new HtgOtRule();
 		String dayType = EMPTY_STRING;
 		String detailDayType = "5";
@@ -1912,6 +1912,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		}
 		
 		if (otRule != null) {
+			commonDao.saveAPILog("loadOtRule", "After Ot Rule is Picked", "Ot rule is successfully picked "+"tch:"+tch.getTimecardHeaderId()+" "+ "tcd:"+tcd.getTimecardDayId()+" "+ "otRule"+otRule.getOtRuleId() , tcd.getUpdatedBy()+"");
 			if (otRule.getOtRuleLongDayId() != null && otRule.getOtRuleLongDayId() > 0) {
 				// Long date rule.
 				
@@ -1935,6 +1936,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			
 			tcd.setOtRuleId(otRule.getOtRuleId());
 			tcd.setOtRuleName(otRule.getRuleName());
+		}else{
+			commonDao.saveAPILog("loadOtRule", "After Ot Rule is Picked", "Ot rule pick up is failed "+"tch:"+tch.getTimecardHeaderId()+" "+ "tcd:"+tcd.getTimecardDayId() , tcd.getUpdatedBy()+"");
 		}
 		return otRule;
 	}
