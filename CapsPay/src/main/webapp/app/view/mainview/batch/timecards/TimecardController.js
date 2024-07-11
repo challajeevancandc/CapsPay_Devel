@@ -4375,7 +4375,7 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 						store.getAt(index).set('timecardStatus', 'RUNNING');
 						store.getAt(index).set('isErrored', 5);
 					}
-					if (data[j].batchErrorCount == 1) {
+					if (data[j].batchErrorCount == 1 || timecardStatus == 4) {
 						store.getAt(index).set('timecardStatus', 'ERRORED');
 						store.getAt(index).set('isErrored',1);
 						store.getAt(index).set('paidGross', paidgross);
