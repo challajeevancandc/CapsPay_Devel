@@ -6,6 +6,7 @@ import static com.capspay.utils.GtnConstants.PROCESSED;
 import static com.capspay.utils.GtnConstants.RUNNING;
 
 import java.util.*;
+
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -59,13 +60,6 @@ import com.capspay.service.projects.BatchService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.service.timecard.AutomationTimecardService;
 import com.capspay.service.timecard.CrewTimecardService;
-import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.CommonUtil;
-import com.capspay.utils.EmailService;
-import com.capspay.utils.GtnConstants;
-import com.capspay.utils.InvoiceGroupStatusEnum;
-import com.capspay.utils.PrintType;
-import com.capspay.utils.ProcessTypeEnum;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -604,6 +598,15 @@ public class ConsumerProcessService {
 				gtnCalculationService.setIsReadyToPrint(printJobs.get(0).getInvoiceGroupId(), printJobs.get(0).getBankId());
 			} else {
 				gtnCalculationService.setChecksPrinted(printJobs.get(0).getInvoiceGroupId());
+
+				InvoiceGroup invoiceGroupData =null;
+				invoiceGroupData = commonDao.getEntityById(InvoiceGroup.class, printJobs.get(0).getInvoiceGroupId());
+				if(invoiceGroupData != null){
+					invoiceGroupData.setPayDate(DateUtil.getCurrentDate());
+					invoiceGroupData.setUpdateUser(printJobs.get(0).getUserId());
+					invoiceGroupData.setUpdatedOn(new Date());
+					preInvoiceAuditDao.saveOrUpdateInvoiceGroup(invoiceGroupData);
+				}
 			}
 			return;
 		}
