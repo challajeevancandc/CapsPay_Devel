@@ -1,5 +1,6 @@
 package com.capspay.service.symmetry.impl;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dao.symmetry.PayCalcDAO;
 import com.capspay.dao.symmetry.TaxIdLIstDAO;
@@ -14,6 +15,7 @@ import com.capspay.model.symmetry.JurisdictionData;
 import com.capspay.service.symmetry.PayCalcService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import org.apache.commons.lang.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +26,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.temporal.WeekFields;
 import java.util.*;
 
 import org.springframework.web.client.RestTemplate;
@@ -47,9 +51,14 @@ public class PayCalcServiceImpl implements PayCalcService {
     @Autowired
     GtnCalculationDao gtnCalculationDao;
 
-    public List<TaxableGrossDto> calculateCanadaTaxes(Long invGrpId) {
+    @Autowired
+    CommonDao commonDao;
+
+    public Boolean calculateCanadaTaxes(Long invGrpId, Integer userId) {
         List<TaxableGrossDto> taxableGrossList = new ArrayList<>();
+        Boolean returnStatus = false;
         try {
+            commonDao.saveAPILog("calculateCanadaTaxes", "Started Calculating Canada taxes", "For Invoice Group"+ invGrpId, userId+"");
             List<PayCalcGrossWagesDTO> grossList = payCalcDAO.getCanadaTaxableGrossList(invGrpId);
             Long previousEmpId = null;
             PayCalcRequestDto payCalcRequestDto = new PayCalcRequestDto();
@@ -68,29 +77,41 @@ public class PayCalcServiceImpl implements PayCalcService {
                         payCalc.setEmployeeID(String.valueOf(encodeEmployeeId(grossRow.getEmployeeId())));
 
                         PayCalcRequestDto.PayrollRunParameters payrollRunParameters = new PayCalcRequestDto.PayrollRunParameters();
+                        // Parse payDate to LocalDate
+                        LocalDate payDate = LocalDate.parse(grossRow.getPayDate());
                         switch (grossRow.getPayFrequency()) {
                             case "W":
                                 payrollRunParameters.setPayPeriodsPerYear(52);
+                                payrollRunParameters.setPayPeriodNumber(payDate.get(WeekFields.ISO.weekOfYear()));
                                 break;
                             case "B":
                                 payrollRunParameters.setPayPeriodsPerYear(26);
+                                int dayOfWeekValue = payDate.getDayOfWeek().getValue(); // 1 (Monday) to 7 (Sunday)
+                                int startOfWeek = payDate.minusDays(dayOfWeekValue - 1).getDayOfYear();
+                                int weekOfYear = (payDate.getDayOfYear() - startOfWeek) / 14 + 1;
+                                payrollRunParameters.setPayPeriodNumber(weekOfYear);
                                 break;
                             case "M":
                                 payrollRunParameters.setPayPeriodsPerYear(12);
+                                payrollRunParameters.setPayPeriodNumber(payDate.getMonthValue());
                                 break;
                             case "S":
                                 payrollRunParameters.setPayPeriodsPerYear(24);
+                                int dayOfMonth = payDate.getDayOfMonth();
+                                if (dayOfMonth <= 15) {
+                                    payrollRunParameters.setPayPeriodNumber((payDate.getMonthValue() - 1) * 2 + 1);
+                                } else {
+                                    payrollRunParameters.setPayPeriodNumber( (payDate.getMonthValue() - 1) * 2 + 2);
+                                }
                                 break;
                             case "Q":
                                 payrollRunParameters.setPayPeriodsPerYear(4);
-                                break;
-                            case "A":
-                                payrollRunParameters.setPayPeriodsPerYear(1);
+                                payrollRunParameters.setPayPeriodNumber((payDate.getMonthValue() - 1) / 3 + 1);
                                 break;
                             default:
                                 payrollRunParameters.setPayPeriodsPerYear(52);
+                                payrollRunParameters.setPayPeriodNumber(payDate.get(WeekFields.ISO.weekOfYear()));
                         }
-                        payrollRunParameters.setPayPeriodNumber(25);
                         payrollRunParameters.setPayDate(grossRow.getPayDate());
                         payCalc.setPayrollRunParameters(payrollRunParameters);
 
@@ -193,7 +214,9 @@ public class PayCalcServiceImpl implements PayCalcService {
                         wage.setCalcMethodSupplementalWages("None");
                         wage.setHasNexus(false);
                         wage.setHours(grossRow.getHours());
+                        payCalc.getWages().get(0).setHours(payCalc.getWages().get(0).getHours().add(grossRow.getHours())); // Add hours to Federal wage
                         wage.setGrossWages(grossRow.getGrossWages());
+                        payCalc.getWages().get(0).setGrossWages(payCalc.getWages().get(0).getGrossWages().add(grossRow.getGrossWages())); // Add gross wages to Federal wage
                         wage.setMtdWages(0);
                         wage.setQtdWages(0);
                         wage.setYtdWages(0);
@@ -229,25 +252,44 @@ public class PayCalcServiceImpl implements PayCalcService {
                         payCalc.getTaxJurisdictionParms().add(taxParm);
                     }
 
-                    payCalcRequestDto.setPayCalc(Collections.singletonList(payCalc));
+                    payCalcRequestDto.setPayCalc(new ArrayList<>(Collections.singletonList(payCalc)));
+
+                    //payCalcRequestDto.getPayCalc().add(payCalc);
+
+                    /*if(payCalcRequestDto.getPayCalc() !=null) {
+                        payCalcRequestDto.getPayCalc().add(payCalc);
+                    }else{
+                        payCalcRequestDto.setPayCalc(new ArrayList<>(Collections.singletonList(payCalc)));
+                    }*/
                 }
             }
 
             PayCalcRequestWrapper payCalcRequestWrapper = new PayCalcRequestWrapper(payCalcRequestDto);
-            this.generatePayCalc(payCalcRequestWrapper, grossList);
+            String response = this.generatePayCalc(payCalcRequestWrapper, userId);
+
+            ObjectMapper objectMapper = new ObjectMapper();
+            objectMapper.configure(SerializationFeature.WRAP_ROOT_VALUE, true);
+
+            returnStatus =  this.processPayCalcResponse(objectMapper.readValue(response, PayCalcResponseDto.class), grossList, userId);
+
+            commonDao.saveAPILog("calculateCanadaTaxes", "End of the calculateCanadaTaxes", "Return Status of the Canada tax calculation response process : "+returnStatus, userId+"");
 
         } catch (Exception e) {
+            //saveInvoiceMessage(invGrpId, userId, "PayCalc-calculateCanadaTaxes","Symmetry Canada Tax Calculation Error ");
+            commonDao.saveAPILog("calculateCanadaTaxes", "calculateCanadaTaxes", "Exception occurred in PayCalc-calculateCanadaTaxes "+ ExceptionUtils.getStackTrace(e), userId+"");
             logger.error("Exception in calculateCanadaTaxes : " + e.getMessage(), e);
+            return false;
         }
-        return taxableGrossList;
+        return returnStatus;
     }
 
     @RequestMapping(value = "/steCanada/payCalc", method = RequestMethod.POST, headers = "Accept=application/json")
     @ResponseBody
-    public String generatePayCalc(@RequestBody PayCalcRequestWrapper payCalcRequestWrapper, List<PayCalcGrossWagesDTO> grossList) {
+    public String generatePayCalc(@RequestBody PayCalcRequestWrapper payCalcRequestWrapper, Integer userId) {
         ResponseEntity<String> response = null;
         String jsonString = "";
         try {
+            commonDao.saveAPILog("generatePayCalc", "Started PayCalc API calling", "", userId+"");
             String apiUrl = environment.getProperty("STE_ENDPOINT_URL");
             String apiKey = environment.getProperty("STE_API_KEY");
             if (apiUrl == null || apiUrl.isEmpty() || apiKey == null || apiKey.isEmpty()) {
@@ -264,93 +306,104 @@ public class PayCalcServiceImpl implements PayCalcService {
             objectMapper.configure(SerializationFeature.WRAP_ROOT_VALUE, true);
 
             jsonString = objectMapper.writeValueAsString(payCalcRequestWrapper);
-            System.out.println("JSOn Request String == " + jsonString);
+            logger.info("JSOn Request String == " + jsonString);
+            commonDao.saveAPILog("generatePayCalc", "Request Body", jsonString, userId+"");
 
             HttpEntity<PayCalcRequestWrapper> payCalcrequest = new HttpEntity<>(payCalcRequestWrapper, headers);
             RestTemplate restTemplate = new RestTemplate();
             response = restTemplate.exchange(apiUrl, HttpMethod.POST, payCalcrequest, String.class);
             //restTemplate.postForObject(apiUrl, request, String.class);
-
+            commonDao.saveAPILog("generatePayCalc", "Response of the PayCalc", response.getBody(), userId+"");
             logger.info("STE PayCalc Response : " + response.getBody());
             //logger.info("STE PayCalc Request : " + payCalcRequestWrapper);
-            payCalcService.processPayCalcResponse(objectMapper.readValue(response.getBody(), PayCalcResponseDto.class), grossList);
-
-
         } catch (Exception e) {
+            commonDao.saveAPILog("generatePayCalc", "Exception in generatePayCalc", "Exception occurred in Canada Tax- generatePayCalc "+ ExceptionUtils.getStackTrace(e), userId+"");
+
             logger.info("Exception in getPayCalc : " + e.getMessage());
         }
         return response.getBody();
 
     }
 
-    public void processPayCalcResponse(PayCalcResponseDto responseDto, List<PayCalcGrossWagesDTO> grossList) {
-        if (responseDto != null && responseDto.getPayCalcResponse() != null) {
-            PayCalcResponseDto.PayCalcResponse response = responseDto.getPayCalcResponse();
+    public Boolean processPayCalcResponse(PayCalcResponseDto responseDto, List<PayCalcGrossWagesDTO> grossList, Integer userId ) {
+        try {
+            commonDao.saveAPILog("processPayCalcResponse", "Started PayCalc response processing to EOR TAX", "", userId+"");
+            if (responseDto != null && responseDto.getPayCalcResponse() != null) {
+                PayCalcResponseDto.PayCalcResponse response = responseDto.getPayCalcResponse();
 
-            response.getPayCalc().forEach(payCalc -> {
-                System.out.println("Employee ID: " + payCalc.getEmployeeID());
-                Long employeeId = decodeEmployeeId(Long.parseLong(payCalc.getEmployeeID()));
-                payCalc.getTaxCalculation().forEach(taxCalculation -> {
-                    System.out.println("Tax Calculation for Location: " + taxCalculation.getLocationCode());
-                    System.out.println("Tax Amount: " + taxCalculation.getTaxAmount());
+                response.getPayCalc().forEach(payCalc -> {
+                    System.out.println("Employee ID: " + payCalc.getEmployeeID());
+                    Long employeeId = decodeEmployeeId(Long.parseLong(payCalc.getEmployeeID()));
+                    payCalc.getTaxCalculation().forEach(taxCalculation -> {
+                        System.out.println("Tax Calculation for Location: " + taxCalculation.getLocationCode());
+                        System.out.println("Tax Amount: " + taxCalculation.getTaxAmount());
 
-                    EorTax eorTax = new EorTax();
+                        EorTax eorTax = new EorTax();
 
-                    eorTax.setAmount(BigDecimal.valueOf(taxCalculation.getTaxAmount()));
-                    eorTax.setTaxableAmount(BigDecimal.valueOf(taxCalculation.getSubjectWages()));
-                    eorTax.setAmountCalculatedOn(BigDecimal.valueOf(taxCalculation.getGrossWages()));
-                    eorTax.setTaxRate(BigDecimal.valueOf(taxCalculation.getRate()));
-                    eorTax.setGeoCode("00-000-0000");
+                        eorTax.setAmount(BigDecimal.valueOf(taxCalculation.getTaxAmount()));
+                        eorTax.setTaxableAmount(BigDecimal.valueOf(taxCalculation.getSubjectWages()));
+                        eorTax.setAmountCalculatedOn(BigDecimal.valueOf(taxCalculation.getGrossWages()));
+                        eorTax.setTaxRate(BigDecimal.valueOf(taxCalculation.getRate()));
+                        eorTax.setGeoCode("00-000-0000");
 
-                    // Find matching gross information
-                    boolean found = false;
-                    for (PayCalcGrossWagesDTO gross : grossList) {
-                        if (gross.getLocationCode().equals(taxCalculation.getLocationCode()) &&
-                                gross.getGrossWages().compareTo(BigDecimal.valueOf(taxCalculation.getGrossWages())) == 0 && gross.getEmployeeId().equals(employeeId)) {
-                            eorTax.setTimecardHeaderId(gross.getTimecardHeaderId());
-                            eorTax.setPayYearMonth(Integer.parseInt(gross.getPayDate().substring(0, 7).replace("-", "")));
-                            eorTax.setOriginalPayYearMonth(Integer.parseInt(gross.getPayDate().substring(0, 7).replace("-", "")));
-                            eorTax.setCountry(gross.getCountry());
-                            eorTax.setState(gross.getState());
-                            eorTax.setTaxType(taxCalculation.getUniqueTaxID());
-                            eorTax.setTaxTypeId(gross.getTaxTypeId());
-                            found = true;
-                            break;
-                        } else if ("80-000-0000".equalsIgnoreCase(taxCalculation.getLocationCode()) &&
-                                gross.getGrossWages().compareTo(BigDecimal.valueOf(taxCalculation.getGrossWages())) == 0 && gross.getEmployeeId().equals(employeeId)) {
-                            eorTax.setTaxType("80-000-0000-FIT-000");
-                            eorTax.setTaxTypeId(13312);
-                            eorTax.setTimecardHeaderId(gross.getTimecardHeaderId());
-                            eorTax.setPayYearMonth(Integer.parseInt(gross.getPayDate().substring(0, 7).replace("-", "")));
-                            eorTax.setOriginalPayYearMonth(Integer.parseInt(gross.getPayDate().substring(0, 7).replace("-", "")));
-                            eorTax.setCountry(gross.getCountry());
-                            eorTax.setState(gross.getState());
-                            found = true;
-                            break;
+                        // Find matching gross information
+                        boolean found = false;
+                        for (PayCalcGrossWagesDTO gross : grossList) {
+                            if (gross.getLocationCode().equals(taxCalculation.getLocationCode()) &&
+                                    gross.getGrossWages().compareTo(BigDecimal.valueOf(taxCalculation.getGrossWages())) == 0 && gross.getEmployeeId().equals(employeeId)) {
+                                eorTax.setTimecardHeaderId(gross.getTimecardHeaderId());
+                                eorTax.setPayYearMonth(Integer.parseInt(gross.getPayDate().substring(0, 7).replace("-", "")));
+                                eorTax.setOriginalPayYearMonth(Integer.parseInt(gross.getPayDate().substring(0, 7).replace("-", "")));
+                                eorTax.setCountry(gross.getCountry());
+                                eorTax.setState(gross.getState());
+                                eorTax.setTaxType(taxCalculation.getUniqueTaxID());
+                                eorTax.setTaxTypeId(gross.getTaxTypeId());
+                                found = true;
+                                break;
+                            } else if ("80-000-0000".equalsIgnoreCase(taxCalculation.getLocationCode()) &&
+                                    gross.getGrossWages().compareTo(BigDecimal.valueOf(taxCalculation.getGrossWages())) == 0 && gross.getEmployeeId().equals(employeeId)) {
+                                eorTax.setTaxType("80-000-0000-FIT-000");
+                                eorTax.setTaxTypeId(13312);
+                                eorTax.setTimecardHeaderId(gross.getTimecardHeaderId());
+                                eorTax.setPayYearMonth(Integer.parseInt(gross.getPayDate().substring(0, 7).replace("-", "")));
+                                eorTax.setOriginalPayYearMonth(Integer.parseInt(gross.getPayDate().substring(0, 7).replace("-", "")));
+                                eorTax.setCountry(gross.getCountry());
+                                eorTax.setState(gross.getState());
+                                found = true;
+                                break;
+                            }
                         }
-                    }
 
-                    if (!found) {
-                        System.out.println("No matching gross information found for tax calculation.");
-                        return; // Skip saving EorTax if no match found
-                    }
+                        if (!found) {
+                            System.out.println("No matching gross information found for tax calculation.");
+                            return; // Skip saving EorTax if no match found
+                        }
 
-                    eorTax.setIsEmployeeTax(1);
-                    eorTax.setIsSupplementalPay(0);
-                    eorTax.setIsPending(0);
-                    eorTax.setDeleted(0);
-                    eorTax.setUpdateCount(0);
-                    eorTax.setCreateDatetime(new java.util.Date());
-                    eorTax.setUpdateDatetime(new java.util.Date());
-                    eorTax.setUpdateUser(0);
-                    eorTax.setIsCourtesyTax(0);
+                        eorTax.setIsEmployeeTax(1);
+                        eorTax.setIsSupplementalPay(0);
+                        eorTax.setIsPending(0);
+                        eorTax.setDeleted(0);
+                        eorTax.setUpdateCount(0);
+                        eorTax.setCreateDatetime(new java.util.Date());
+                        eorTax.setUpdateDatetime(new java.util.Date());
+                        eorTax.setUpdateUser(userId);
+                        eorTax.setIsCourtesyTax(0);
 
-                    gtnCalculationDao.saveOrUpdateEorTaxes(eorTax);
+                        gtnCalculationDao.saveOrUpdateEorTaxes(eorTax);
+                    });
                 });
-            });
-        } else {
-            System.out.println("Invalid response received.");
+            } else {
+                logger.info("Invalid response received.");
+                commonDao.saveAPILog("processPayCalcResponse", "Invalid response received", "The Response of the PayCalc is Invalid" , userId+"");
+                return false;
+            }
+        } catch (Exception e) {
+            logger.error("Exception in processPayCalcResponse : " + e.getMessage(), e);
+            commonDao.saveAPILog("processPayCalcResponse", "Exception in the processPayCalcResponse", "Exception occurred in Canada Tax- processPayCalcResponse "+ ExceptionUtils.getStackTrace(e), userId+"");
+            return false;
         }
+
+        return true;
     }
 
     private static final long XOR_KEY = 0xCA10347L;

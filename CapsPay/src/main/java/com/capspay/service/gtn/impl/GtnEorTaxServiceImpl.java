@@ -1,17 +1,16 @@
 package com.capspay.service.gtn.impl;
 
-import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
-
+import com.capspay.dao.common.CommonDao;
+import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dao.gtn.InvoiceMessageDao;
+import com.capspay.dto.gtn.*;
 import com.capspay.model.gtn.InvoiceMessage;
-import com.capspay.service.symmetry.PayCalcService;
+import com.capspay.service.gtn.GtnCalculationService;
+import com.capspay.service.gtn.GtnEorTaxService;
+import com.capspay.service.symmetry.SymmetryTaxCalculationService;
+import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.GtnConstants;
+import com.symmetry.ste.*;
 import org.apache.commons.lang.StringUtils;
 import org.apache.commons.lang.exception.ExceptionUtils;
 import org.slf4j.Logger;
@@ -22,37 +21,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.capspay.dao.common.CommonDao;
-import com.capspay.dao.gtn.GtnCalculationDao;
-import com.capspay.dto.gtn.CanadaTaxsDto;
-import com.capspay.dto.gtn.GtnCalculatedTaxData;
-import com.capspay.dto.gtn.GtnDeductionDto;
-import com.capspay.dto.gtn.GtnFcrData;
-import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
-import com.capspay.dto.gtn.GtnGrossData;
-import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
-import com.capspay.dto.gtn.GtnOhioJeddDto;
-import com.capspay.dto.gtn.GtnStateW4Dto;
-import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
-import com.capspay.dto.gtn.MtdLocalTaxLimitData;
-import com.capspay.dto.gtn.TaxOverrideAmountDto;
-import com.capspay.dto.gtn.TaxableGrossDto;
-import com.capspay.service.gtn.GtnCalculationService;
-import com.capspay.service.gtn.GtnEorTaxService;
-import com.capspay.service.symmetry.SymmetryTaxCalculationService;
-import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.GtnConstants;
-import com.symmetry.ste.CalcMethod;
-import com.symmetry.ste.FederalFilingStatus;
-import com.symmetry.ste.Hours;
-import com.symmetry.ste.Money;
-import com.symmetry.ste.OptionType;
-import com.symmetry.ste.Rate;
-import com.symmetry.ste.STEObjectPool;
-import com.symmetry.ste.STEPayrollCalculator;
-import com.symmetry.ste.StateRounding;
-import com.symmetry.ste.SurchargeTaxType;
-import com.symmetry.ste.WageType;
+import java.math.BigDecimal;
+import java.util.*;
+import java.util.stream.Collectors;
 
 import static com.capspay.utils.ApplicationConstants.ERROR;
 
@@ -82,9 +53,6 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 
 	@Autowired
 	InvoiceMessageDao invoiceMessageDao;
-
-	@Autowired
-	private PayCalcService payCalcService;
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
@@ -127,8 +95,6 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 			List<TaxOverrideAmountDto> taxOverrideAmountDetails = gtnCalculationService.getTaxOverrideAmountList(invoiceGroupId);
 			
 			if (grossList != null && !grossList.isEmpty()) {
-
-				payCalcService.calculateCanadaTaxes(invoiceGroupId);
 
 				Iterator<TaxableGrossDto> listIteror = grossList.iterator();
 				

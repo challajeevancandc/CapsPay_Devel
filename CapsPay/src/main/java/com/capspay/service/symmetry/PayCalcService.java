@@ -10,8 +10,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import java.util.List;
 
 public interface PayCalcService {
-    String generatePayCalc(PayCalcRequestWrapper payCalcRequestWrapper, List<PayCalcGrossWagesDTO> grossList ) throws Exception;
-    void processPayCalcResponse(PayCalcResponseDto responseDto, List<PayCalcGrossWagesDTO> grossList ) throws Exception;
-    List<TaxableGrossDto> calculateCanadaTaxes(Long invGrpId )throws Exception;
+    String generatePayCalc(PayCalcRequestWrapper payCalcRequestWrapper, Integer userId) throws Exception;
+    Boolean processPayCalcResponse(PayCalcResponseDto responseDto, List<PayCalcGrossWagesDTO> grossList, Integer userId ) throws Exception;
+    Boolean calculateCanadaTaxes(Long invGrpId, Integer userId)throws Exception;
 
 }
