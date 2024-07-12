@@ -28,3 +28,6 @@ CREATE INDEX [IX_File_Input_Batch_Id_Is_Reviewed_File_Type_Is_Deleted_File_Refer
 GO
 CREATE INDEX [IX_File_Input_File_Type_Is_Deleted_File_Reference_Id] ON [Caps_Pay_Payroll_Test].[CapsPay].[File_Input] ([File_Type], [Is_Deleted],[File_Reference_Id]) INCLUDE ([Batch_Id], [Upload_File_Name], [Created_On])
 GO	
+CREATE NONCLUSTERED INDEX [IX_File_Input_Is_Reviewed] ON [CapsPay].[File_Input] ([Is_Reviewed]) INCLUDE ([File_Reference_Id], [Is_Deleted]) WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]
+GO
+
