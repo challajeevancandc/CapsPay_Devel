@@ -271,8 +271,10 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		var selectedGridRecord = me.currentGrid.getSelection();
 		if(selectedGridRecord && selectedGridRecord.length > 0){
 			var selectedClientRecord = selectedGridRecord[0].getData();
-			formFieldValues.parentClientOrgId = selectedClientRecord.parentClientOrgId;
-			formFieldValues.clientOrgId = selectedClientRecord.clientOrgId;
+			if(formFieldValues.clientId != "" && formFieldValues.clientId != undefined && formFieldValues.clientId != null){
+				formFieldValues.parentClientOrgId = selectedClientRecord.parentClientOrgId;
+				formFieldValues.clientOrgId = selectedClientRecord.clientOrgId;
+			}
 		}
 		formFieldValues.feinNumber = txtFeinNumber;
 		formFieldValues.eorId = eorCombo.getValue();
