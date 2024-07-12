@@ -970,9 +970,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 									}
 								}
 							} else {
-								if (timecardGross.getGross().compareTo(BigDecimal.ZERO) > 0) {
-									saveOrUpdateTimecardGross(timecardGross);
-								}
+								saveOrUpdateTimecardGross(timecardGross);
 							}
 						}
 					}
