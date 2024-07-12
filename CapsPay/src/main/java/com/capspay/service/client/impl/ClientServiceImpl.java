@@ -179,7 +179,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 	public ClientDto saveOrUpdateClient(ClientDto clientDto) throws Exception {
 		logger.info("ClientServiceImpl -> saveOrUpdateClient");
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		commonDao.saveAPILog(methodName, "SOUC", "Entering into the client service"+clientDto.getClientId(),clientDto.getUpdateUser().toString());
+		commonDao.saveAPILog(methodName, "SOUC", "Entering into the client service clientId: "+clientDto.getClientId()+",clientOrgId: "+clientDto.getClientOrgId()+", clientParentId: "+clientDto.getClientParentId()+",clientParentOrgId: "+clientDto.getParentClientOrgId(),clientDto.getUpdateUser().toString());
 		try {
 			Integer	isAmCustomerNum = this.clientDao.checkIsAmCustomerNum(CommonUtil.nullCheck(clientDto.getAmCustomerNum()),CommonUtil.nullCheck(clientDto.getClientId()));
 			if(isAmCustomerNum == 0) {

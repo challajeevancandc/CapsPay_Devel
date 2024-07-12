@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Onboarded_Employee_Modified_Log_Subreport" pageWidth="610" pageHeight="1152" whenNoDataType="NoDataSection" columnWidth="610" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="8bfa4dab-5d14-45e5-bf7e-5d908ce472c1">
+	<property name="ireport.zoom" value="4.279675059165003"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<style name="style1"/>
+	<parameter name="batchId" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="Onboardmodified" class="java.lang.Integer" isForPrompting="false"/>
+	<queryString>
+		<![CDATA[EXEC capsPay.rp_onboarding_employee_modified_master_data  $P{batchId},2]]>
+	</queryString>
+	<field name="ssn" class="java.lang.String"/>
+	<field name="lastName" class="java.lang.String"/>
+	<field name="firstName" class="java.lang.String"/>
+	<field name="employeeName" class="java.lang.String"/>
+	<field name="eorEmployeeId" class="java.lang.Integer"/>
+	<field name="currentRecordTimeStamp" class="java.sql.Timestamp"/>
+	<field name="previousRecordTimeStamp" class="java.sql.Timestamp"/>
+	<field name="tableName" class="java.lang.String"/>
+	<field name="modifiedFieldName" class="java.lang.String"/>
+	<field name="currentfieldValue" class="java.lang.String"/>
+	<field name="previousfieldValue" class="java.lang.String"/>
+	<variable name="Onboardmodified" class="java.lang.Integer" resetType="None" calculation="System">
+		<variableExpression><![CDATA[1]]></variableExpression>
+	</variable>
+	<group name="SSN1">
+		<groupExpression><![CDATA[$F{ssn}]]></groupExpression>
+		<groupHeader>
+			<band height="34">
+				<staticText>
+					<reportElement uuid="efe4a9d4-41f0-4124-b0f5-12aac5de76bd" x="140" y="18" width="74" height="16"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="8" isBold="true"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<text><![CDATA[Field Name]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="df468e75-9605-4f1c-86a3-29a95a49534b" x="214" y="18" width="80" height="16"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="8" isBold="true"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<text><![CDATA[Current Field Value]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="cc0c90f6-a939-403e-b1d1-8d251213dd5d" x="379" y="18" width="111" height="16"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial" size="8" isBold="true"/>
+						<paragraph rightIndent="1"/>
+					</textElement>
+					<text><![CDATA[Current Record Time Stamp]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="79319be0-f674-4a40-9f9e-e48a3bf37249" x="490" y="18" width="119" height="16"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial" size="8" isBold="true"/>
+						<paragraph rightIndent="2"/>
+					</textElement>
+					<text><![CDATA[Previous Record Time Stamp]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="5acbc4d5-caaa-418e-875b-f4495ca266f8" x="294" y="18" width="85" height="16"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="8" isBold="true"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<text><![CDATA[Previous Field Value]]></text>
+				</staticText>
+				<textField>
+					<reportElement uuid="0d38c64b-fdc3-49b7-b9d4-c86ba9183aa4" x="169" y="2" width="84" height="16"/>
+					<textElement>
+						<paragraph leftIndent="3"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{ssn}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement uuid="7dc9ba06-2217-4f17-b5e7-13843c1934bc" x="40" y="18" width="100" height="16"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="8" isBold="true"/>
+						<paragraph leftIndent="2" rightIndent="2"/>
+					</textElement>
+					<text><![CDATA[Table Name  ]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="46bad45c-fab3-40de-8347-980958247d10" x="94" y="2" width="75" height="16"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial" size="8" isBold="true"/>
+						<paragraph leftIndent="3" rightIndent="2"/>
+					</textElement>
+					<text><![CDATA[SSN   :]]></text>
+				</staticText>
+				<textField>
+					<reportElement uuid="5d3123b0-073e-4770-b70b-d6cd201ca5b0" x="478" y="2" width="131" height="16"/>
+					<textElement>
+						<paragraph leftIndent="3"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{employeeName}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement uuid="553df338-627a-41fd-8075-ba598c312e6d" x="385" y="2" width="93" height="16"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle">
+						<font fontName="Arial" size="8" isBold="true"/>
+						<paragraph leftIndent="3" rightIndent="2"/>
+					</textElement>
+					<text><![CDATA[Employee Name   :]]></text>
+				</staticText>
+				<line>
+					<reportElement uuid="6eccc7d2-5a17-4552-ad8b-05bbd2d9e4e3" x="41" y="33" width="569" height="1"/>
+				</line>
+			</band>
+		</groupHeader>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="46" splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band height="23" splitType="Stretch">
+			<staticText>
+				<reportElement uuid="5c11b3e2-088f-42e9-8fef-43b2709ebbc3" x="206" y="2" width="308" height="20"/>
+				<textElement verticalAlignment="Middle">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Modified Fields]]></text>
+			</staticText>
+		</band>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="17" splitType="Stretch">
+			<frame>
+				<reportElement uuid="8551bc7d-d48f-45b0-aa1c-fdfddd9868c1" mode="Opaque" x="40" y="0" width="569" height="14" isRemoveLineWhenBlank="true" backcolor="#E0E0E0">
+					<printWhenExpression><![CDATA[Boolean.valueOf(!(($V{REPORT_COUNT} % 2) > 0))]]></printWhenExpression>
+				</reportElement>
+			</frame>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="67c8a4a8-96cd-4af4-b828-7415137fc005" x="140" y="2" width="74" height="12" isRemoveLineWhenBlank="true"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="7"/>
+					<paragraph leftIndent="2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{modifiedFieldName}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="79f85cfa-f838-46e7-80d5-224213a3196c" x="294" y="2" width="85" height="12" isRemoveLineWhenBlank="true"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="7"/>
+					<paragraph leftIndent="2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{previousfieldValue}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy h.mm a" isBlankWhenNull="true">
+				<reportElement uuid="65e5ffb6-ec8e-4c0f-8ce1-039d368cd311" x="490" y="2" width="119" height="12" isRemoveLineWhenBlank="true"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Arial" size="7"/>
+					<paragraph rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{previousRecordTimeStamp}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy h.mm a" isBlankWhenNull="true">
+				<reportElement uuid="978ad623-9794-44c8-9944-4b1699ee733b" x="379" y="2" width="111" height="12" isRemoveLineWhenBlank="true"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Arial" size="7"/>
+					<paragraph rightIndent="5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{currentRecordTimeStamp}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="ce8b7146-b8cd-497f-8a47-1fd38afe0bcf" x="214" y="2" width="80" height="12" isRemoveLineWhenBlank="true"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="7"/>
+					<paragraph leftIndent="2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{currentfieldValue}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true">
+				<reportElement uuid="dec0484e-c4e9-4d6b-a216-8068caaa7208" x="40" y="2" width="100" height="12"/>
+				<textElement>
+					<font size="7"/>
+					<paragraph leftIndent="2" rightIndent="2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{tableName}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+	<noData>
+		<band/>
+	</noData>
+</jasperReport>
