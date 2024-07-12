@@ -17,4 +17,6 @@ public interface MPRuleAssignmentDao {
 
 	void deleteMpRuleAssignment(List<MPRuleAssignmentDto> mpRuleAssignmentDto);
 
+	String getUserName(Integer securityUserId);
+
 }

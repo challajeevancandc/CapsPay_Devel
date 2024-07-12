@@ -150,7 +150,51 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentModel'
 					rootProperty : ''
 				}
 			}
-		}
-	/* declaration end */
-	}
+		},
+		// dayType combo list
+		dayTypeMPRuleComboList : {
+			model : 'CapsPay.model.system.WorkStatus',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'workStatusController/getWorkStatusComboListForDayType',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		// dayType status combo list
+		dayTypeStatusMPRuleComboList : {
+			model : 'CapsPay.model.system.WorkStatus',
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'workStatusController/getWorkStatusComboListByStatus',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		dayOfWeekMPRuleComboList : {
+			fields : ['dayOfWeek', 'dayOfWeekDescription'],
+			data : [{
+				"dayOfWeek" : "6",
+				"dayOfWeekDescription" : "Friday"
+			}, {
+				"dayOfWeek" : "7",
+				"dayOfWeekDescription" : "Saturday"
+			}, {
+				"dayOfWeek" : "1",
+				"dayOfWeekDescription" : "Sunday"
+			}, {
+				"dayOfWeek" : "4",
+				"dayOfWeekDescription" : "Holiday"
+			}
+			]
+		},
+		/* declaration end */
+	},
+
 });

@@ -9,12 +9,12 @@ import javax.persistence.PersistenceContext;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.rules.MPRuleAssignmentDao;
 import com.capspay.dto.rules.MPRuleAssignmentDto;
-import com.capspay.dto.rules.OTRuleAssignmentDto;
 import com.capspay.model.rules.MPRuleAssignment;
 
 /**
@@ -48,10 +48,19 @@ private static final Logger logger = LoggerFactory.getLogger(MPRuleAssignmentDao
 		return mpRuleAssignment;
 	}
 	@Override
-	public void deleteMpRuleAssignment(List<MPRuleAssignmentDto> mpRuleAssignmentDto) {		
+	public void deleteMpRuleAssignment(List<MPRuleAssignmentDto> mpRuleAssignmentDto) {
 		logger.info("MPRuleAssignmentDaoImpl -> deleteMpRuleAssignment");
-		sessionTemplate.update("mpRuleAssignmentSqlMap.deleteMpRuleAssignment", mpRuleAssignmentDto);
+		for (MPRuleAssignmentDto mpRuleAssignmentDto1 : mpRuleAssignmentDto) {
+			MPRuleAssignment mpRuleAssignment = new MPRuleAssignment();
+			BeanUtils.copyProperties(mpRuleAssignmentDto1, mpRuleAssignment);
+			entityManager.merge(mpRuleAssignment);
+		}
 	}
-	
+
+	@Override
+	public String getUserName(Integer securityUserId) {
+		logger.info("MPRuleAssignmentDaoImpl -> getUserName");
+		return sessionTemplate.selectOne("mpRuleAssignmentSqlMap.getUserName", securityUserId);
+	}
 
 }

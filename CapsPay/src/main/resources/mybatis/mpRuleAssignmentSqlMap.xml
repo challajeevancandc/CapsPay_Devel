@@ -29,17 +29,21 @@
 				t3.mp_name AS mpName,
 				t1.effective_date AS effectiveDate,
 				ssu.user_id AS userId,
-				t1.updated_on AS updateDatetime 
+				t1.updated_on AS updateDatetime ,
+				t1.unworked_day_type AS dayType,
+				t1.day_number AS dayNumber,
+				t1.day_of_week AS dayOfWeek,
+				COALESCE(t1.work_status_desc, '') AS workStatusDescription
 		FROM capspay.hg_meal_penalty_assignment t1
-			LEFT JOIN capspay.cl_project_special_rule psr ON t1.project_special_rule_id = psr.project_special_rule_id AND psr.is_deleted = 0
-			LEFT JOIN capspay.cl_project_category pc ON t1.project_category_id = pc.project_category_id AND pc.is_deleted = 0
-			LEFT JOIN capspay.cl_budget_type bt ON t1.budget_type_id = bt.budget_type_id AND bt.is_deleted = 0
-			INNER JOIN capspay.hg_meal_penalty t3 ON t1.meal_penalty_id = t3.meal_penalty_id
-			LEFT OUTER JOIN capspay.hg_union_contract t4 ON t4.union_contract_id = t1.union_contract_id
-			LEFT OUTER JOIN capspay.ax_union_local t5 ON t4.union_local_id = t5.union_local_id
-			LEFT OUTER JOIN capspay.hg_schedule t6 ON t6.schedule_id = t1.schedule_id
-			LEFT OUTER JOIN capspay.hg_schedule_occupation t7 ON t7.schedule_occupation_id = t1.schedule_occupation_id
-			LEFT OUTER JOIN capspay.sys_security_user ssu ON ssu.security_user_id = t1.updated_by AND ssu.is_deleted = 0
+			LEFT JOIN capspay.cl_project_special_rule psr with(NOLOCK) ON t1.project_special_rule_id = psr.project_special_rule_id AND psr.is_deleted = 0
+			LEFT JOIN capspay.cl_project_category pc with(NOLOCK) ON t1.project_category_id = pc.project_category_id AND pc.is_deleted = 0
+			LEFT JOIN capspay.cl_budget_type bt with(NOLOCK) ON t1.budget_type_id = bt.budget_type_id AND bt.is_deleted = 0
+			INNER JOIN capspay.hg_meal_penalty t3 with(NOLOCK) ON t1.meal_penalty_id = t3.meal_penalty_id
+			LEFT OUTER JOIN capspay.hg_union_contract t4 with(NOLOCK) ON t4.union_contract_id = t1.union_contract_id
+			LEFT OUTER JOIN capspay.ax_union_local t5 with(NOLOCK) ON t4.union_local_id = t5.union_local_id
+			LEFT OUTER JOIN capspay.hg_schedule t6 with(NOLOCK) ON t6.schedule_id = t1.schedule_id
+			LEFT OUTER JOIN capspay.hg_schedule_occupation t7 with(NOLOCK) ON t7.schedule_occupation_id = t1.schedule_occupation_id
+			LEFT OUTER JOIN capspay.sys_security_user ssu with(NOLOCK) ON ssu.security_user_id = t1.updated_by AND ssu.is_deleted = 0
 		WHERE t1.is_deleted = 0
 			AND t1.contract_id = #{contractId}
 			AND t3.is_deleted = 0
@@ -54,12 +58,9 @@
 			t1.is_prod,
 			t3.mp_name;
 </select>
-<update id="deleteMpRuleAssignment" parameterType="java.util.List">
-        <foreach collection="list" item="mpr" separator=";">
-            UPDATE capspay.Hg_Meal_Penalty_Assignment
-            set is_deleted=#{mpr.deleted}
-            WHERE meal_penalty_assignment_id = #{mpr.mealPenaltyAssignmentId}
-        </foreach>
-    </update>
+
+	<select id="getUserName" parameterType="java.lang.Integer" resultType="java.lang.String">
+		SELECT user_id AS userId FROM  CapsPay.Sys_Security_User WITH (NOLOCK) where security_user_id=#{securityUserId} and Is_Deleted=0
+	</select>
 </mapper>
 

@@ -418,5 +418,25 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 			}
 		});
 	},
+
+	onMPRuleDayTypeSelect : function(cmb, rec, eOpts) {
+		var me = this;
+		var workStatusStore = me.getStore('dayTypeStatusMPRuleComboList');
+		workStatusStore.removeAll();
+		me.lookupReference('workStatusDescriptionCmb').clearValue();
+		var contractNameCmb = me.lookupReference('contractComboForMPRuleAssignment');
+		var dayTypeCmb = me.lookupReference('dayTypeCmb');
+		var selectedRecord=contractNameCmb.getSelectedRecord();
+		var contractType='';
+		if(selectedRecord!=undefined){
+			contractType=selectedRecord.get('contractType');
+		}
+			// To populate WORK zone List based on UnionLocalId and contractType
+			workStatusStore.getProxy().setExtraParams({
+				'contractType' : contractType,
+				'workStatus' : dayTypeCmb.getValue()
+			});
+			workStatusStore.load();
+	}
 	
 });
