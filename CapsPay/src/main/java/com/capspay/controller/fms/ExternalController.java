@@ -2470,6 +2470,7 @@ public class ExternalController extends ErrorHandlingController {
                     batchDao.saveFileReviewLog(fileInputId, "W9 Create Validation: |" + errorMessage + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
                     eorEmployeeDataDto.setEmployeeStatus("P");
                 }
+                eorEmployeeDataDto.setLastPayrollInputId(w9PayrollInput.getPayrollInputId());
                 eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
                 batchDao.saveFileReviewLog(fileInputId, "W9 Create Completed:" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
                 this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), "EOR created from Batch - "+batchId);
@@ -4530,6 +4531,7 @@ public class ExternalController extends ErrorHandlingController {
                         if (!emptyString.equals(errorMessage)) {
                             batchDao.saveFileReviewLog(fileInputId, "W9 Update Validation:| " + errorMessage + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
                         }
+                        eorEmployeeDataDto.setLastPayrollInputId(w9PayrollInput.getPayrollInputId());
                         eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
                         batchDao.saveFileReviewLog(fileInputId, "W9 Update Completed:" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
                     } catch (Exception e) {
