@@ -300,6 +300,7 @@ public class ExternalController extends ErrorHandlingController {
 
             eorEmployeeDataDto.setFirstName(eorEmployeeDataDto.getFirstName().toUpperCase());
             eorEmployeeDataDto.setLastName(eorEmployeeDataDto.getLastName().toUpperCase());
+            eorEmployeeDataDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
             eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);
             eorEmployeeDataDto = this.eorEmployeeService.saveEorEmployeeDraftData(eorEmployeeDataDto);
             return eorEmployeeDataDto;
@@ -449,6 +450,7 @@ public class ExternalController extends ErrorHandlingController {
                                     totalPercent = totalPercent + eorEmployeeDirectDeposit.getPercentAmount();
                                 }
                                 eorEmployeeDirectDeposit.setIsFMSRequest(1);
+                                eorEmployeeDirectDeposit.setLastPayrollInputId(payrollInput.getPayrollInputId());
                                 fmsEorEmployeeDirectDepositList.add(eorEmployeeDirectDeposit);
                             }
                             if (splitBy != null && splitBy.equals("P") && totalPercent != 100) {
