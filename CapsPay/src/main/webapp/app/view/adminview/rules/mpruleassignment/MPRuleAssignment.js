@@ -131,6 +131,22 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignment', {
 			width : 100,
 			flex : 1,
 			dataIndex : 'mpName'
+		},{
+			text : 'Day Type',
+			minWidth : 90,
+			dataIndex : 'dayType'
+		}, {
+			text : 'Work Status',
+			minWidth : 120,
+			dataIndex : 'workStatusDescription'
+		}, {
+			text : 'Day Number',
+			minWidth : 120,
+			dataIndex : 'dayNumber'
+		}, {
+			text : 'Day Of Week',
+			minWidth : 120,
+			dataIndex : 'dayOfWeek'
 		}],
 		bind : {
 			store : '{assignedMPRulesList}'

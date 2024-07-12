@@ -43,6 +43,14 @@ public class MPRuleAssignmentDto implements Serializable {
 	private String mpName;
 	private String mpRuleDescription;
 
+	private String dayType;
+
+	private String dayNumber;
+
+	private String dayOfWeek;
+
+	private String workStatusDescription;
+
 	public Integer getMealPenaltyAssignmentId() {
 		return mealPenaltyAssignmentId;
 	}
@@ -266,5 +274,36 @@ public class MPRuleAssignmentDto implements Serializable {
 	public void setProjectSpecialRuleId(Integer projectSpecialRuleId) {
 		this.projectSpecialRuleId = projectSpecialRuleId;
 	}
-	
+
+	public String getDayType() {
+		return dayType;
+	}
+
+	public void setDayType(String dayType) {
+		this.dayType = dayType;
+	}
+
+	public String getDayNumber() {
+		return dayNumber;
+	}
+
+	public void setDayNumber(String dayNumber) {
+		this.dayNumber = dayNumber;
+	}
+
+	public String getDayOfWeek() {
+		return dayOfWeek;
+	}
+
+	public void setDayOfWeek(String dayOfWeek) {
+		this.dayOfWeek = dayOfWeek;
+	}
+
+	public String getWorkStatusDescription() {
+		return workStatusDescription;
+	}
+
+	public void setWorkStatusDescription(String workStatusDescription) {
+		this.workStatusDescription = workStatusDescription;
+	}
 }

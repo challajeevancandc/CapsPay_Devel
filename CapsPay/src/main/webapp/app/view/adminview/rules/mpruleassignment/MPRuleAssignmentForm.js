@@ -228,7 +228,75 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
 		listeners : {
 			change : 'onMpRuleSelect'
 		}
-	}, {
+	},
+		{
+			xtype : 'fieldcontainer',
+			layout : 'hbox',
+			anchor : '100%',
+			defaults : {
+				labelWidth : 130
+			},
+			items : [{
+				xtype : 'combo',
+				selectOnFocus : true,
+				fieldLabel : 'Day Type',
+				valueField : 'workStatus',
+				displayField : 'workStatusDescription',
+				queryMode : 'local',
+				maxWidth : 325,
+				reference : 'dayTypeCmb',
+				bind : {
+					store : '{dayTypeMPRuleComboList}'
+				},
+				listConfig : {
+					minWidth : 250
+				},
+				listeners : {
+					change : 'onMPRuleDayTypeSelect'
+				},
+				name : 'dayType'
+			}, {
+				xtype : 'combo',
+				selectOnFocus : true,
+				queryMode : 'local',
+				displayField : 'workStatusDescription',
+				valueField : 'workStatusDescription',
+				reference : 'workStatusDescriptionCmb',
+				padding : '0 0 0 20',
+				bind : {
+					store : '{dayTypeStatusMPRuleComboList}'
+				},
+				width : '30%',
+				width : 150,
+				name : 'workStatusDescription'
+			}]
+		},{
+			xtype : 'combo',
+			selectOnFocus : true,
+			queryMode : 'local',
+			displayField : 'description',
+			valueField : 'dayNumber',
+			fieldLabel : 'Day Number',
+			anchor : '40%',
+			maxWidth : 305,
+			bind : {
+				store : '{dayNumberComboList}'
+			},
+			name : 'dayNumber'
+		}, {
+			xtype : 'combo',
+			selectOnFocus : true,
+			queryMode : 'local',
+			displayField : 'dayOfWeekDescription',
+			valueField : 'dayOfWeek',
+			fieldLabel : 'Day of Week',
+			anchor : '40%',
+			maxWidth : 305,
+			bind : {
+				store : '{dayOfWeekMPRuleComboList}'
+			},
+			name : 'dayOfWeek'
+		},{
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',

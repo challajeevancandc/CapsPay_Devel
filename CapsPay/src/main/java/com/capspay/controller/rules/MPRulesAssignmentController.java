@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.rules.MPRuleAssignmentDto;
-import com.capspay.dto.rules.OTRuleAssignmentDto;
 import com.capspay.service.rules.MPRuleAssignmentService;
 import com.fasterxml.jackson.core.type.TypeReference;
 
@@ -61,7 +60,7 @@ public class MPRulesAssignmentController extends ErrorHandlingController {
 	}
 	
 	@RequestMapping(value = "/mpRulesAssignmentController/deleteMpRuleAssignment", method = RequestMethod.POST, headers = "Accept=application/json")
-	public String deleteOTRuleAssignment(@RequestBody List<MPRuleAssignmentDto> mpRuleAssignmentDto)throws Exception{
+	public String deleteOTRuleAssignment(@RequestBody List<MPRuleAssignmentDto> mpRuleAssignmentDto){
 		logger.info("mpRulesAssignmentController -> deleteMpRuleAssignment");
 		mpRuleAssignmentDto = encodeClassList(new TypeReference<List<MPRuleAssignmentDto>>(){}, mpRuleAssignmentDto);
 		String deleteStatus=this.mpRuleAssignmentService.deleteMpRuleAssignment(mpRuleAssignmentDto);

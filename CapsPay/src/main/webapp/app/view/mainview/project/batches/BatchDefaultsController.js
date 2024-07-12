@@ -430,7 +430,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                 }
                 var newDates =[];
                 for(var i=0;i<=diff;i++){
-                    newDates.push( workStartDate);
+                    newDates.push( workStartDate.toString());
                     workStartDate = Ext.Date.add(workStartDate, Ext.Date.DAY, 1);
                 }
                 var dateToBeAdded = [];

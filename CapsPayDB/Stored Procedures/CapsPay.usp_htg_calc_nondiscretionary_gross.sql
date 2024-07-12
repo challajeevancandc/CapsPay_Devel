@@ -149,10 +149,9 @@ BEGIN
 			JOIN #tmp_total_work_hours twh
 			ON twh.Timecard_Header_Id = tcg.Timecard_Header_Id;
 	
-	
         UPDATE tcg
         SET tcg.G_Calc_Pay_Rate = final.new_payrate,
-            tcg.G_Gross = tcg.G_Hours * final.new_payrate * tcg.Scale,
+            tcg.G_Gross = CONVERT(DECIMAL(9,2),(tcg.G_Hours * final.new_payrate * tcg.Scale)),
             tcg.Updated_On = GETDATE(),
             tcg.Updated_By = @P_User_Id,
 			tcg.Hourly_Ot_Rate=new_payrate,
@@ -173,7 +172,7 @@ FROM CapsPay.Tc_Timecard_Gross tcg
 
         UPDATE tcg
         SET tcg.G_Calc_Pay_Rate = final.new_payrate,
-            tcg.G_Gross = tcg.G_Hours * final.new_payrate * tcg.Scale,
+            tcg.G_Gross = CONVERT(DECIMAL(9,2),(tcg.G_Hours * final.new_payrate * tcg.Scale)),
             tcg.Updated_On = GETDATE(),
             tcg.Updated_By = @P_User_Id,
 			tcg.Hourly_Ot_Rate=new_payrate,

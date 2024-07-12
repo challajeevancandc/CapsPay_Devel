@@ -81,7 +81,19 @@ public class MPRuleAssignment implements Serializable {
 	@Column(name = "Updated_By")
 	private Integer updateUser;
 
-	
+	@Column(name = "Day_Number")
+	private String dayNumber;
+
+	@Column(name = "Day_Of_Week")
+	private String dayOfWeek;
+
+	@Column(name = "Unworked_Day_Type")
+	private String dayType;
+
+	@Column(name = "Work_Status_Desc")
+	private String workStatusDescription;
+
+
 	public Integer getMealPenaltyAssignmentId() {
 		return mealPenaltyAssignmentId;
 	}
@@ -234,5 +246,36 @@ public class MPRuleAssignment implements Serializable {
 	public void setProjectSpecialRuleId(Integer projectSpecialRuleId) {
 		this.projectSpecialRuleId = projectSpecialRuleId;
 	}
-	
+
+	public String getDayNumber() {
+		return dayNumber;
+	}
+
+	public void setDayNumber(String dayNumber) {
+		this.dayNumber = dayNumber;
+	}
+
+	public String getDayOfWeek() {
+		return dayOfWeek;
+	}
+
+	public void setDayOfWeek(String dayOfWeek) {
+		this.dayOfWeek = dayOfWeek;
+	}
+
+	public String getDayType() {
+		return dayType;
+	}
+
+	public void setDayType(String dayType) {
+		this.dayType = dayType;
+	}
+
+	public String getWorkStatusDescription() {
+		return workStatusDescription;
+	}
+
+	public void setWorkStatusDescription(String workStatusDescription) {
+		this.workStatusDescription = workStatusDescription;
+	}
 }

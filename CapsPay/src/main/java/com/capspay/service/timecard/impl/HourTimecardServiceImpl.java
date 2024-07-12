@@ -939,6 +939,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardGross.setHourlyOtRate(BigDecimal.ZERO);
 							timecardGross.setMp1Units(hourTimecardGross.getMp1Units());
 							timecardGross.setMp2Units(hourTimecardGross.getMp2Units());
+							if (hourTimecardGross.getExpenseOnly() == null) {
+								hourTimecardGross.setExpenseOnly(0);
+							}
 							if(hourTimecardDto.getIsPaidGrossFlow() == 1) {
 								if (timecardHeader.getPaidGross() != null && timecardHeader.getPaidGross().compareTo(BigDecimal.ZERO) > 0 && timecardHeader.getPaidGross().equals(timecardHeader.getTotalGross())) {
 									if (timecardGross.getDeleted() != 1 && hourTimecardGross.getIsExpenseIndicator() == 0) {
@@ -956,9 +959,17 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 										timecardGross.setCalcPayRate(calcRate);
 										totalGross = totalGross.add(calcRate);
 									}
+									if (timecardGross.getGross().compareTo(BigDecimal.ZERO) > 0) {
+										saveOrUpdateTimecardGross(timecardGross);
+									}
+								} else {
+									if (timecardGross.getDeleted() != 1 && hourTimecardGross.getExpenseOnly() == 1) {
+										if (timecardGross.getGross().compareTo(BigDecimal.ZERO) > 0) {
+											saveOrUpdateTimecardGross(timecardGross);
+										}
+									}
 								}
-							}
-							if (timecardGross.getGross().compareTo(BigDecimal.ZERO) > 0) {
+							} else {
 								saveOrUpdateTimecardGross(timecardGross);
 							}
 						}
@@ -1371,10 +1382,10 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			hourTimecardDao.deleteExistingGrosses(timecardHeaderDto.getTimecardHeaderId());
 
 			List<BatchGrossDefaultHeaderDto> batchGrossDefaultHeaderList = new ArrayList<>();
-			if (timecardHeaderDto.getPaidGross().compareTo(BigDecimal.ZERO) == 0)
+			/*if (timecardHeaderDto.getPaidGross().compareTo(BigDecimal.ZERO) == 0)
 				hourTimecardDao.deleteExistingTimecardHeader(timecardHeaderDto.getTimecardHeaderId());
-			else
-				batchGrossDefaultHeaderList = batchDao.getBatchGrossDefaultList(timecardHeaderDto.getBatchId());
+			else*/
+			batchGrossDefaultHeaderList = batchDao.getBatchGrossDefaultList(timecardHeaderDto.getBatchId());
 			List<ContractUnionComboDto> contractUnionComboListByContractId = contractUnionDao.getContractUnionComboListByContractId(timecardHeader.getContractId());
 			for (ContractUnionComboDto contractUnionComboDto : contractUnionComboListByContractId) {
 				if (contractUnionComboDto.getUnionLocalId().equals(timecardHeader.getUnionLocalId())) {
@@ -1412,8 +1423,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			hourTimecardDto.setLocationId(batch.getLocationId());
 			hourTimecardDto.setIsManageExcludedPaidGross(0);
 			hourTimecardDto.setCalcError(0);
-			if (timecardHeaderDto.getPaidGross().compareTo(BigDecimal.ZERO) == 0)
-				return hourTimecardDto;
+//			if (timecardHeaderDto.getPaidGross().compareTo(BigDecimal.ZERO) == 0)
+//				return hourTimecardDto;
 			TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
 			timecardPaidGrossHeaderDto.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
 			timecardPaidGrossHeaderDto.setUpdateUser(hourTimecardDto.getUpdateUser());
@@ -1508,6 +1519,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 								checkIfWorkedhours = 1;
 								totalExcludedPaidGross = totalExcludedPaidGross.add(batchGrossDefaultHeaderDto.getAmount());
 							}  else {
+								hourTimecardGrossDto.setExpenseOnly(1);
 								totalNonWorkedHoursAmount = totalNonWorkedHoursAmount.add(batchGrossDefaultHeaderDto.getAmount());
 							}
 						} else if (paymentType.getIsWorkedHours() == 1){
@@ -1580,11 +1592,12 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 			if (totalExcludedPaidGross.compareTo(BigDecimal.ZERO) > 0) {
 				hourTimecardDto.setIsManageExcludedPaidGross(1);
-				hourTimecardDto.setExcludedPaidGross(timecardHeaderDto.getPaidGross().subtract(totalExcludedPaidGross));
-			}
-			if (checkIfWorkedhours == 0) {
-				hourTimecardDto.setIsManageExcludedPaidGross(1);
-				// hourTimecardDto.setPaidGross(timecardHeaderDto.getPaidGross().subtract(totalNonWorkedHoursAmount));
+				if(timecardHeaderDto.getPaidGross().compareTo(BigDecimal.ZERO) > 0) {
+					hourTimecardDto.setExcludedPaidGross(timecardHeaderDto.getPaidGross().subtract(totalExcludedPaidGross));
+				} else {
+					hourTimecardDto.setExcludedPaidGross(totalNonWorkedHoursAmount);
+				}
+			} else if (totalNonWorkedHoursAmount.compareTo(BigDecimal.ZERO) > 0 && timecardHeaderDto.getPaidGross().compareTo(BigDecimal.ZERO) == 0){
 				hourTimecardDto.setExcludedPaidGross(totalNonWorkedHoursAmount);
 			}
 			if (isEscapeHourtimecard != 1)

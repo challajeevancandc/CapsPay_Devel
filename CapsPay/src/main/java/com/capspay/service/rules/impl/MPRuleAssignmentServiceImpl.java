@@ -14,7 +14,6 @@ import org.springframework.stereotype.Service;
 
 import com.capspay.dao.rules.MPRuleAssignmentDao;
 import com.capspay.dto.rules.MPRuleAssignmentDto;
-import com.capspay.dto.rules.OTRuleAssignmentDto;
 import com.capspay.model.rules.MPRuleAssignment;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.rules.MPRuleAssignmentService;
@@ -90,6 +89,7 @@ public class MPRuleAssignmentServiceImpl extends ConcurrencyControllServiceUtili
 			mpRuleAssignment.setEffectiveDate(effectiveDate);
 			mpRuleAssignment = mpRuleAssignmentDao.saveOrUpdateMPRuleAssignment(mpRuleAssignment);
 			BeanUtils.copyProperties(mpRuleAssignment, mpRuleAssignmentDto);
+			mpRuleAssignmentDto.setUserId(mpRuleAssignmentDao.getUserName(mpRuleAssignment.getUpdateUser()));
 			return mpRuleAssignmentDto;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
@@ -103,6 +103,7 @@ public class MPRuleAssignmentServiceImpl extends ConcurrencyControllServiceUtili
 		return ApplicationConstants.RECORDS_DELETED;
 		}
 		catch(Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
 	}

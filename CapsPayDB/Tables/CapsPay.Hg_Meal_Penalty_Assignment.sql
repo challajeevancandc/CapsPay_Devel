@@ -18,7 +18,11 @@ CREATE TABLE [CapsPay].[Hg_Meal_Penalty_Assignment]
 [Project_Special_Rule_Id] [smallint] NULL,
 [Contract_Type_Id] [smallint] NULL,
 [Budget_Type_Id] [tinyint] NULL,
-[Project_Category_Id] [tinyint] NULL
+[Project_Category_Id] [tinyint] NULL,
+[Work_Status_Desc] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Day_Number] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Day_Of_Week] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Unworked_Day_Type] [varchar] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
 --[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 --[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
  CONSTRAINT [PK_Hg_Meal_Penalty_Assignment] PRIMARY KEY CLUSTERED 
@@ -85,7 +89,11 @@ SET NOCOUNT ON
         Project_Special_Rule_Id,
         Contract_Type_Id,
         Budget_Type_Id,
-        Project_Category_Id
+        Project_Category_Id,
+        Work_Status_Desc,
+        Day_Number,
+        Day_Of_Week,
+        Unworked_Day_Type
     )
     SELECT dd.Meal_Penalty_Assignment_Id,
            dd.Contract_Id,
@@ -105,7 +113,11 @@ SET NOCOUNT ON
            dd.Project_Special_Rule_Id,
            dd.Contract_Type_Id,
            dd.Budget_Type_Id,
-           dd.Project_Category_Id
+           dd.Project_Category_Id,
+		   dd.Work_Status_Desc,
+	       dd.Day_Number,
+	       dd.Day_Of_Week,
+	       dd.Unworked_Day_Type
     FROM Inserted id
         INNER JOIN Deleted dd
             ON id.Meal_Penalty_Assignment_Id = dd.Meal_Penalty_Assignment_Id
@@ -127,7 +139,11 @@ SET NOCOUNT ON
               OR ISNULL(id.Project_Special_Rule_Id, 0) != ISNULL(dd.Project_Special_Rule_Id, 0)
               OR ISNULL(id.Contract_Type_Id, 0) != ISNULL(dd.Contract_Type_Id, 0)
               OR ISNULL(id.Budget_Type_Id, 0) != ISNULL(dd.Budget_Type_Id, 0)
-              OR ISNULL(id.Project_Category_Id, 0) != ISNULL(dd.Project_Category_Id, 0)
+              OR ISNULL(id.Work_Status_Desc, '') != ISNULL(dd.Work_Status_Desc, '')
+              OR ISNULL(id.Day_Number, '') != ISNULL(dd.Project_Category_Id,'')
+              OR ISNULL(id.Day_Of_Week, '') != ISNULL(dd.Project_Category_Id,'')
+              OR ISNULL(id.Unworked_Day_Type, '') != ISNULL(dd.Project_Category_Id,'')
+
           );
 END;
 
