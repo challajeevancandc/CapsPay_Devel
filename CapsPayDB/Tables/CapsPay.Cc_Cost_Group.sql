@@ -25,8 +25,6 @@ SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Cc_Cost_Group] )
 GO
 ALTER TABLE [CapsPay].[Cc_Cost_Group] WITH NOCHECK ADD CONSTRAINT [FK_Cc_Cost_Group_Eor_Id_Aa_Eor] FOREIGN KEY ([Eor_Id]) REFERENCES [CapsPay].[Aa_Eor] ([Eor_Id])
 GO
-CREATE NONCLUSTERED INDEX [IX_Cc_Cost_Group_Eor_Id_Is_Deleted] ON [CapsPay].[Cc_Cost_Group] ([Eor_Id], [Is_Deleted]) INCLUDE ([Cost_Group], [Description], [Acct_Type], [Update_Count], [Updated_By]) ON [PRIMARY]
-GO
 CREATE NONCLUSTERED INDEX [IX_Cc_Cost_Group_Is_Deleted] ON [CapsPay].[Cc_Cost_Group] ([Is_Deleted]) INCLUDE ([Eor_Id], [Acct_Type]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Cc_Cost_Group_Eor_Id_Is_Deleted] ON [CapsPay].[Cc_Cost_Group] ([Eor_Id], [Is_Deleted]) INCLUDE ([Updated_On], [Updated_By], [Update_Count], [Cost_Group], [Acct_Type], [Description]) WITH(SORT_IN_TEMPDB=ON,ONLINE=OFF) ON [PRIMARY]
