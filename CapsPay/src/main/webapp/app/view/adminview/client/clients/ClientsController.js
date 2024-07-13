@@ -274,6 +274,9 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 			if(formFieldValues.clientId != "" && formFieldValues.clientId != undefined && formFieldValues.clientId != null){
 				formFieldValues.parentClientOrgId = selectedClientRecord.parentClientOrgId;
 				formFieldValues.clientOrgId = selectedClientRecord.clientOrgId;
+			}else{
+				formFieldValues.parentClientOrgId = null;
+				formFieldValues.clientOrgId = null;
 			}
 		}
 		formFieldValues.feinNumber = txtFeinNumber;
