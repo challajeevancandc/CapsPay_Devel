@@ -55,7 +55,7 @@ AS
       IF OBJECT_ID('tempdb..#zz_hourly_cards_list') IS NOT NULL
         DROP TABLE #zz_hourly_cards_list;
 
-      SELECT  DISTINCT   tcg.timecard_header_id,
+      SELECT     tcg.timecard_header_id,
                  tch.batch_id,
                  cpl.client_id,
                  cl.client_sick_time_pool_id,
@@ -175,7 +175,7 @@ AS
                                           AND is_deleted = 0);
 
       INSERT INTO #zz_hourly_cards_list
-      SELECT DISTINCT    tcg.timecard_header_id,
+      SELECT     tcg.timecard_header_id,
                  tch.batch_id,
                  cpl.client_id,
                  cl.client_sick_time_pool_id,
@@ -297,7 +297,7 @@ AS
                                           AND is_deleted = 0);
 
       INSERT INTO #zz_hourly_cards_list
-      SELECT DISTINCT    tcg.timecard_header_id,
+      SELECT     tcg.timecard_header_id,
                  tch.batch_id,
                  cpl.client_id,
                  cl.client_sick_time_pool_id,
@@ -411,7 +411,7 @@ AS
                                           AND is_deleted = 0);
 
       INSERT INTO #zz_hourly_cards_list
-      SELECT DISTINCT timecard_header_id,
+      SELECT timecard_header_id,
              batch_id,
              client_id,
              client_sick_time_pool_id,
@@ -447,14 +447,14 @@ AS
              timecard_gross_id,
 			 pay_type
       FROM   #zz_hourly_cards_list
-      WHERE  work_state ='CA'
+      WHERE  work_state ='IL'
              AND isnull(city, '') != ''
              AND isnull(client_id, 0) != 10057;
 
       -- Hard code for warner brothers
       UPDATE #zz_hourly_cards_list
       SET    city = ''
-      WHERE  work_state = 'CA'
+      WHERE  work_state = 'IL'
              AND client_id = 10057;
 
       SELECT     tcg.client_id,
@@ -655,7 +655,7 @@ AS
 			t1.[rehired_days],
 			t1.[is_carry_on_rehire],
 			t1.[is_void],
-			t1.[Timecard_Header_Adjusted_From_Id] ,
+			t1.[Timecard_Header_Adjusted_From_Id],
 			t1.[Timecard_Gross_Id]  ,
 			t1.[pay_type]
 	 FROM #zz_hourly_cards_list t1
