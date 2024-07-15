@@ -209,7 +209,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             inputFormat: 'm/d/Y',
             reference: 'gridWorkStartDate',
             renderer: function (value, metaData, record) {
-                if(record.get('workStartDate') != ""){
+                if(record.get('workStartDate') != "" && record.get('workStartDate') != null && new Date(record.get('workStartDate')) != 'Invalid Date'){
                     return Ext.util.Format.date(new Date(record.get('workStartDate')), 'D m/d/Y');
                 }else{
                     return '';
@@ -223,6 +223,17 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 allowBlank: false,
                 listeners: {
                     blur: 'onStartDateBlur',
+                    specialkey: function (field, e) {
+                        if (e.getKey() == e.ENTER || e.getKey() == e.TAB) {
+                            var value = field.getValue();
+                            if( new Date(value) == 'Invalid Date'){
+                                field.setValue('')
+                                return;
+                            }
+
+                        }
+
+                    }
                 }
             }
         }, {
@@ -236,7 +247,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             inputFormat: 'm/d/y',
             reference: 'gridWorkEndDate',
             renderer: function (value, metaData, record) {
-                if(record.get('workEndDate') != ""){
+                if(record.get('workEndDate') != "" && record.get('workEndDate') != null && new Date(record.get('workEndDate')) != 'Invalid Date'){
                     return Ext.util.Format.date(new Date(record.get('workEndDate')), 'D m/d/Y');
                 }else{
                     return '';
@@ -248,6 +259,18 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 inputFormat: 'm/d/Y',
                 showToday : false,
                 allowBlank: false,
+                listeners: {
+                    specialkey: function (field, e) {
+                        if (e.getKey() == e.ENTER || e.getKey() == e.TAB) {
+                            var value = field.getValue();
+                            if( new Date(value) == 'Invalid Date'){
+                                field.setValue('')
+                                return;
+                            }
+
+                        }
+                    }
+                }
             }
         },{
             text: 'Work Location',
