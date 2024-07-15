@@ -23,6 +23,8 @@ import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.env.Environment;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -58,225 +60,243 @@ public class PayCalcServiceImpl implements PayCalcService {
         List<TaxableGrossDto> taxableGrossList = new ArrayList<>();
         Boolean returnStatus = false;
         try {
-            commonDao.saveAPILog("calculateCanadaTaxes", "Started Calculating Canada taxes", "For Invoice Group"+ invGrpId, userId+"");
+            commonDao.saveAPILog("calculateCanadaTaxes", "Started Calculating Canada taxes", "For Invoice Group" + invGrpId, userId + "");
+
             List<PayCalcGrossWagesDTO> grossList = payCalcDAO.getCanadaTaxableGrossList(invGrpId);
-            Long previousEmpId = null;
-            PayCalcRequestDto payCalcRequestDto = new PayCalcRequestDto();
 
-            for (PayCalcGrossWagesDTO grossRow : grossList) {
-                if (grossRow != null && "CA".equalsIgnoreCase(grossRow.getCountry())) {
-                    CanadaTaxItem canadaTaxItem = taxIdListDAO.getCanadaTaxItems(grossRow.getTaxType());
-                    List<JurisdictionData> jurisdictionDataList = new ArrayList<>();
+            if (grossList != null && grossList.size()>0) {
 
-                    jurisdictionDataList.addAll(taxIdListDAO.getJurisdictionData(canadaTaxItem.getCanadaTaxItemId().toString()));
+                Long previousEmpId = null;
+                PayCalcRequestDto payCalcRequestDto = new PayCalcRequestDto();
+                List<PayCalcRequestDto.PayCalc> payCalcList = new ArrayList<>();
 
-                    PayCalcRequestDto.PayCalc payCalc;
-                    if (!Objects.equals(previousEmpId, grossRow.getEmployeeId())) {
-                        previousEmpId = grossRow.getEmployeeId();
-                        payCalc = new PayCalcRequestDto.PayCalc();
-                        payCalc.setEmployeeID(String.valueOf(encodeEmployeeId(grossRow.getEmployeeId())));
+                for (PayCalcGrossWagesDTO grossRow : grossList) {
+                    if (grossRow != null && "CA".equalsIgnoreCase(grossRow.getCountry())) {
 
-                        PayCalcRequestDto.PayrollRunParameters payrollRunParameters = new PayCalcRequestDto.PayrollRunParameters();
-                        // Parse payDate to LocalDate
-                        LocalDate payDate = LocalDate.parse(grossRow.getPayDate());
-                        switch (grossRow.getPayFrequency()) {
-                            case "W":
-                                payrollRunParameters.setPayPeriodsPerYear(52);
-                                payrollRunParameters.setPayPeriodNumber(payDate.get(WeekFields.ISO.weekOfYear()));
-                                break;
-                            case "B":
-                                payrollRunParameters.setPayPeriodsPerYear(26);
-                                int dayOfWeekValue = payDate.getDayOfWeek().getValue(); // 1 (Monday) to 7 (Sunday)
-                                int startOfWeek = payDate.minusDays(dayOfWeekValue - 1).getDayOfYear();
-                                int weekOfYear = (payDate.getDayOfYear() - startOfWeek) / 14 + 1;
-                                payrollRunParameters.setPayPeriodNumber(weekOfYear);
-                                break;
-                            case "M":
-                                payrollRunParameters.setPayPeriodsPerYear(12);
-                                payrollRunParameters.setPayPeriodNumber(payDate.getMonthValue());
-                                break;
-                            case "S":
-                                payrollRunParameters.setPayPeriodsPerYear(24);
-                                int dayOfMonth = payDate.getDayOfMonth();
-                                if (dayOfMonth <= 15) {
-                                    payrollRunParameters.setPayPeriodNumber((payDate.getMonthValue() - 1) * 2 + 1);
-                                } else {
-                                    payrollRunParameters.setPayPeriodNumber( (payDate.getMonthValue() - 1) * 2 + 2);
-                                }
-                                break;
-                            case "Q":
-                                payrollRunParameters.setPayPeriodsPerYear(4);
-                                payrollRunParameters.setPayPeriodNumber((payDate.getMonthValue() - 1) / 3 + 1);
-                                break;
-                            default:
-                                payrollRunParameters.setPayPeriodsPerYear(52);
-                                payrollRunParameters.setPayPeriodNumber(payDate.get(WeekFields.ISO.weekOfYear()));
+                        CanadaTaxItem canadaTaxItem = taxIdListDAO.getCanadaTaxItems(grossRow.getTaxType());
+
+                        List<JurisdictionData> jurisdictionDataList = new ArrayList<>();
+                        jurisdictionDataList.addAll(taxIdListDAO.getJurisdictionData(canadaTaxItem.getCanadaTaxItemId().toString()));
+
+                        PayCalcRequestDto.PayCalc payCalc;
+                        if (!Objects.equals(previousEmpId, grossRow.getEmployeeId())) {
+                            previousEmpId = grossRow.getEmployeeId();
+                            payCalc = new PayCalcRequestDto.PayCalc();
+                            payCalc.setEmployeeID(String.valueOf(encodeEmployeeId(grossRow.getEmployeeId())));
+
+                            PayCalcRequestDto.PayrollRunParameters payrollRunParameters = new PayCalcRequestDto.PayrollRunParameters();
+                            LocalDate payDate = LocalDate.parse(grossRow.getPayDate());
+                            switch (grossRow.getPayFrequency()) {
+                                case "W":
+                                    payrollRunParameters.setPayPeriodsPerYear(52);
+                                    payrollRunParameters.setPayPeriodNumber(payDate.get(WeekFields.ISO.weekOfYear()));
+                                    break;
+                                case "BW":
+                                    payrollRunParameters.setPayPeriodsPerYear(26);
+                                    int dayOfWeekValue = payDate.getDayOfWeek().getValue(); // 1 (Monday) to 7 (Sunday)
+                                    int startOfWeek = payDate.minusDays(dayOfWeekValue - 1).getDayOfYear();
+                                    int weekOfYear = (payDate.getDayOfYear() - startOfWeek) / 14 + 1;
+                                    payrollRunParameters.setPayPeriodNumber(weekOfYear);
+                                    break;
+                                case "M":
+                                    payrollRunParameters.setPayPeriodsPerYear(12);
+                                    payrollRunParameters.setPayPeriodNumber(payDate.getMonthValue());
+                                    break;
+                                case "SM":
+                                    payrollRunParameters.setPayPeriodsPerYear(24);
+                                    int dayOfMonth = payDate.getDayOfMonth();
+                                    if (dayOfMonth <= 15) {
+                                        payrollRunParameters.setPayPeriodNumber((payDate.getMonthValue() - 1) * 2 + 1);
+                                    } else {
+                                        payrollRunParameters.setPayPeriodNumber((payDate.getMonthValue() - 1) * 2 + 2);
+                                    }
+                                    break;
+                                case "Q":
+                                    payrollRunParameters.setPayPeriodsPerYear(4);
+                                    payrollRunParameters.setPayPeriodNumber((payDate.getMonthValue() - 1) / 3 + 1);
+                                    break;
+                                default:
+                                    payrollRunParameters.setPayPeriodsPerYear(52);
+                                    payrollRunParameters.setPayPeriodNumber(payDate.get(WeekFields.ISO.weekOfYear()));
+                            }
+                            payrollRunParameters.setPayDate(grossRow.getPayDate());
+                            payCalc.setPayrollRunParameters(payrollRunParameters);
+
+                            ArrayList<PayCalcRequestDto.Wage> wages = new ArrayList<>();
+                            PayCalcRequestDto.Wage wage1 = new PayCalcRequestDto.Wage();
+                            wage1.setLocationCode("80-000-0000");
+                            wage1.setWageType("Regular");
+                            wage1.setCalcMethodRegularWages("Annualized");
+                            wage1.setCalcMethodSupplementalWages("None");
+                            wage1.setHasNexus(false);
+                            wage1.setHours(grossRow.getHours());
+                            wage1.setGrossWages(grossRow.getGrossWages());
+                            wage1.setMtdWages(0);
+                            wage1.setQtdWages(0);
+                            wage1.setYtdWages(0);
+                            wages.add(wage1);
+
+                            //For CanadaTaXItem
+                            PayCalcRequestDto.Wage wage = new PayCalcRequestDto.Wage();
+                            wage.setLocationCode(grossRow.getLocationCode());
+                            wage.setWageType(grossRow.getWageType());
+                            wage.setCalcMethodRegularWages("Annualized");
+                            wage.setCalcMethodSupplementalWages("None");
+                            wage.setHasNexus(false);
+                            wage.setHours(grossRow.getHours());
+                            wage.setGrossWages(grossRow.getGrossWages());
+                            wage.setMtdWages(0);
+                            wage.setQtdWages(0);
+                            wage.setYtdWages(0);
+                            wages.add(wage);
+                            payCalc.setWages(wages);
+
+                            PayCalcRequestDto.TaxJurisdictionParm taxParm1 = new PayCalcRequestDto.TaxJurisdictionParm();
+                            taxParm1.setUniqueTaxID("80-000-0000-FIT-000");
+                            taxParm1.setLocationCode("80-000-0000");
+                            taxParm1.setExempt(false);
+                            taxParm1.setResident(false);
+                            taxParm1.setPeriodWH(0);
+                            taxParm1.setMtdWH(0);
+                            taxParm1.setQtdWH(0);
+                            taxParm1.setYtdWH(0);
+                            taxParm1.setRoundResult("No");
+                            taxParm1.setAutoAdjust(false);
+                            taxParm1.setOverrideRate(0);
+                            taxParm1.setOverrideWageBase(0);
+                            taxParm1.setHasNonResCertificate(false);
+
+                            ArrayList<PayCalcRequestDto.MiscParameter> miscParameters1 = new ArrayList<>();
+                            PayCalcRequestDto.MiscParameter miscParam1 = new PayCalcRequestDto.MiscParameter();
+                            miscParam1.setParmName("FEDERAL_TAX_CREDIT");
+                            miscParam1.setParmValue("0.0");
+                            miscParameters1.add(miscParam1);
+
+                            miscParam1 = new PayCalcRequestDto.MiscParameter();
+                            miscParam1.setParmName("PRESCRIBED_ZONE_AMOUNT");
+                            miscParam1.setParmValue("0.0");
+                            miscParameters1.add(miscParam1);
+
+                            miscParam1 = new PayCalcRequestDto.MiscParameter();
+                            miscParam1.setParmName("PAY_PERIOD_INCOME_DEDUCTIONS");
+                            miscParam1.setParmValue("0.0");
+                            miscParameters1.add(miscParam1);
+
+                            miscParam1 = new PayCalcRequestDto.MiscParameter();
+                            miscParam1.setParmName("APPROVED_SHARES");
+                            miscParam1.setParmValue("0.0");
+                            miscParameters1.add(miscParam1);
+
+                            miscParam1 = new PayCalcRequestDto.MiscParameter();
+                            miscParam1.setParmName("ANNUAL_INCOME_DEDUCTIONS");
+                            miscParam1.setParmValue("0.0");
+                            miscParameters1.add(miscParam1);
+
+                            taxParm1.setMiscParameters(miscParameters1);
+
+                            ArrayList<PayCalcRequestDto.TaxJurisdictionParm> taxJurisdictionParms = new ArrayList<>();
+                            taxJurisdictionParms.add(taxParm1);
+
+                            //For CanadaTaXItem
+                            PayCalcRequestDto.TaxJurisdictionParm taxParm = new PayCalcRequestDto.TaxJurisdictionParm();
+                            taxParm.setUniqueTaxID(grossRow.getTaxType());
+                            taxParm.setLocationCode(grossRow.getLocationCode());
+                            taxParm.setExempt(false);
+                            taxParm.setResident(false);
+                            taxParm.setPeriodWH(0);
+                            taxParm.setMtdWH(0);
+                            taxParm.setQtdWH(0);
+                            taxParm.setYtdWH(0);
+                            taxParm.setRoundResult("No");
+                            taxParm.setAutoAdjust(false);
+                            taxParm.setOverrideRate(0);
+                            taxParm.setOverrideWageBase(0);
+                            taxParm.setHasNonResCertificate(false);
+
+                            ArrayList<PayCalcRequestDto.MiscParameter> miscParameters = new ArrayList<>();
+                            for (JurisdictionData jurisdictionData : jurisdictionDataList) {
+                                PayCalcRequestDto.MiscParameter miscParam2 = new PayCalcRequestDto.MiscParameter();
+                                miscParam2.setParmName(jurisdictionData.getParameterName());
+                                miscParam2.setParmValue(jurisdictionData.getDefaultValue());
+                                miscParameters.add(miscParam2);
+                            }
+                            taxParm.setMiscParameters(miscParameters);
+                            taxJurisdictionParms.add(taxParm);
+
+                            payCalc.setTaxJurisdictionParms(taxJurisdictionParms);
+                            payCalcList.add(payCalc);
+                        } else {
+                            payCalc = payCalcList.get(payCalcList.size() - 1);
+
+                            //For CanadaTaXItem
+                            PayCalcRequestDto.Wage wage = new PayCalcRequestDto.Wage();
+                            wage.setLocationCode(grossRow.getLocationCode());
+                            wage.setWageType(grossRow.getWageType());
+                            wage.setCalcMethodRegularWages("Annualized");
+                            wage.setCalcMethodSupplementalWages("None");
+                            wage.setHasNexus(false);
+                            wage.setHours(grossRow.getHours());
+                            payCalc.getWages().get(0).setHours(payCalc.getWages().get(0).getHours().add(grossRow.getHours())); // Add hours to Federal wage
+                            wage.setGrossWages(grossRow.getGrossWages());
+                            payCalc.getWages().get(0).setGrossWages(payCalc.getWages().get(0).getGrossWages().add(grossRow.getGrossWages())); // Add gross wages to Federal wage
+                            wage.setMtdWages(0);
+                            wage.setQtdWages(0);
+                            wage.setYtdWages(0);
+                            payCalc.getWages().add(wage);
+
+                            //For CanadaTaXItem
+                            PayCalcRequestDto.TaxJurisdictionParm taxParm = new PayCalcRequestDto.TaxJurisdictionParm();
+                            taxParm.setUniqueTaxID(grossRow.getTaxType());
+                            taxParm.setLocationCode(grossRow.getLocationCode());
+                            taxParm.setExempt(false);
+                            taxParm.setResident(false);
+                            taxParm.setPeriodWH(0);
+                            taxParm.setMtdWH(0);
+                            taxParm.setQtdWH(0);
+                            taxParm.setYtdWH(0);
+                            taxParm.setRoundResult("No");
+                            taxParm.setAutoAdjust(false);
+                            taxParm.setOverrideRate(0);
+                            taxParm.setOverrideWageBase(0);
+                            taxParm.setHasNonResCertificate(false);
+
+                            ArrayList<PayCalcRequestDto.MiscParameter> miscParameters = new ArrayList<>();
+                            for (JurisdictionData jurisdictionData : jurisdictionDataList) {
+                                PayCalcRequestDto.MiscParameter miscParam2 = new PayCalcRequestDto.MiscParameter();
+                                miscParam2.setParmName(jurisdictionData.getParameterName());
+                                miscParam2.setParmValue(jurisdictionData.getDefaultValue());
+                                miscParameters.add(miscParam2);
+                            }
+                            taxParm.setMiscParameters(miscParameters);
+
+                            payCalc.getTaxJurisdictionParms().add(taxParm);
+                            payCalcList.remove(payCalcList.size() - 1);  // removing the last element which will be duplicate and adding the updated one
+                            payCalcList.add(payCalc);
                         }
-                        payrollRunParameters.setPayDate(grossRow.getPayDate());
-                        payCalc.setPayrollRunParameters(payrollRunParameters);
-
-                        ArrayList<PayCalcRequestDto.Wage> wages = new ArrayList<>();
-
-                        PayCalcRequestDto.Wage wage1 = new PayCalcRequestDto.Wage();
-                        wage1.setLocationCode("80-000-0000");
-                        wage1.setWageType("Regular");
-                        wage1.setCalcMethodRegularWages("Annualized");
-                        wage1.setCalcMethodSupplementalWages("None");
-                        wage1.setHasNexus(false);
-                        wage1.setHours(grossRow.getHours());
-                        wage1.setGrossWages(grossRow.getGrossWages());
-                        wage1.setMtdWages(0);
-                        wage1.setQtdWages(0);
-                        wage1.setYtdWages(0);
-                        wages.add(wage1);
-
-                        //For CanadaTaXItem
-                        PayCalcRequestDto.Wage wage = new PayCalcRequestDto.Wage();
-                        wage.setLocationCode(grossRow.getLocationCode());
-                        wage.setWageType(grossRow.getWageType());
-                        wage.setCalcMethodRegularWages("Annualized");
-                        wage.setCalcMethodSupplementalWages("None");
-                        wage.setHasNexus(false);
-                        wage.setHours(grossRow.getHours());
-                        wage.setGrossWages(grossRow.getGrossWages());
-                        wage.setMtdWages(0);
-                        wage.setQtdWages(0);
-                        wage.setYtdWages(0);
-                        wages.add(wage);
-                        payCalc.setWages(wages);
-
-                        PayCalcRequestDto.TaxJurisdictionParm taxParm1 = new PayCalcRequestDto.TaxJurisdictionParm();
-                        taxParm1.setUniqueTaxID("80-000-0000-FIT-000");
-                        taxParm1.setLocationCode("80-000-0000");
-                        taxParm1.setExempt(false);
-                        taxParm1.setResident(false);
-                        taxParm1.setPeriodWH(0);
-                        taxParm1.setMtdWH(0);
-                        taxParm1.setQtdWH(0);
-                        taxParm1.setYtdWH(0);
-                        taxParm1.setRoundResult("No");
-                        taxParm1.setAutoAdjust(false);
-                        taxParm1.setOverrideRate(0);
-                        taxParm1.setOverrideWageBase(0);
-                        taxParm1.setHasNonResCertificate(false);
-
-                        ArrayList<PayCalcRequestDto.MiscParameter> miscParameters1 = new ArrayList<>();
-                        PayCalcRequestDto.MiscParameter miscParam1 = new PayCalcRequestDto.MiscParameter();
-                        miscParam1.setParmName("PRESCRIBED_ZONE_AMOUNT");
-                        miscParam1.setParmValue("0.0");
-                        miscParameters1.add(miscParam1);
-
-                        miscParam1 = new PayCalcRequestDto.MiscParameter();
-                        miscParam1.setParmName("FEDERAL_TOTAL_CLAIM_AMOUNT");
-                        miscParam1.setParmValue("0.0");
-                        miscParameters1.add(miscParam1);
-
-                        taxParm1.setMiscParameters(miscParameters1);
-
-                        ArrayList<PayCalcRequestDto.TaxJurisdictionParm> taxJurisdictionParms = new ArrayList<>();
-                        taxJurisdictionParms.add(taxParm1);
-
-                        //For CanadaTaXItem
-                        PayCalcRequestDto.TaxJurisdictionParm taxParm = new PayCalcRequestDto.TaxJurisdictionParm();
-                        taxParm.setUniqueTaxID(grossRow.getTaxType());
-                        taxParm.setLocationCode(grossRow.getLocationCode());
-                        taxParm.setExempt(false);
-                        taxParm.setResident(false);
-                        taxParm.setPeriodWH(0);
-                        taxParm.setMtdWH(0);
-                        taxParm.setQtdWH(0);
-                        taxParm.setYtdWH(0);
-                        taxParm.setRoundResult("No");
-                        taxParm.setAutoAdjust(false);
-                        taxParm.setOverrideRate(0);
-                        taxParm.setOverrideWageBase(0);
-                        taxParm.setHasNonResCertificate(false);
-
-                        ArrayList<PayCalcRequestDto.MiscParameter> miscParameters = new ArrayList<>();
-                        for (JurisdictionData jurisdictionData : jurisdictionDataList) {
-                            PayCalcRequestDto.MiscParameter miscParam2 = new PayCalcRequestDto.MiscParameter();
-                            miscParam2.setParmName(jurisdictionData.getParameterName());
-                            miscParam2.setParmValue(jurisdictionData.getDefaultValue());
-                            miscParameters.add(miscParam2);
-                        }
-                        taxParm.setMiscParameters(miscParameters);
-                        taxJurisdictionParms.add(taxParm);
-                        payCalc.setTaxJurisdictionParms(taxJurisdictionParms);
-
-                    } else {
-                        payCalc = payCalcRequestDto.getPayCalc().get(payCalcRequestDto.getPayCalc().size() - 1);
-
-                        //For CanadaTaXItem
-                        PayCalcRequestDto.Wage wage = new PayCalcRequestDto.Wage();
-                        wage.setLocationCode(grossRow.getLocationCode());
-                        wage.setWageType(grossRow.getWageType());
-                        wage.setCalcMethodRegularWages("Annualized");
-                        wage.setCalcMethodSupplementalWages("None");
-                        wage.setHasNexus(false);
-                        wage.setHours(grossRow.getHours());
-                        payCalc.getWages().get(0).setHours(payCalc.getWages().get(0).getHours().add(grossRow.getHours())); // Add hours to Federal wage
-                        wage.setGrossWages(grossRow.getGrossWages());
-                        payCalc.getWages().get(0).setGrossWages(payCalc.getWages().get(0).getGrossWages().add(grossRow.getGrossWages())); // Add gross wages to Federal wage
-                        wage.setMtdWages(0);
-                        wage.setQtdWages(0);
-                        wage.setYtdWages(0);
-                        payCalc.getWages().add(wage);
-
-                        //ArrayList<PayCalcRequestDto.TaxJurisdictionParm> taxJurisdictionParms = new ArrayList<>();
-                        //For CanadaTaXItem
-                        PayCalcRequestDto.TaxJurisdictionParm taxParm = new PayCalcRequestDto.TaxJurisdictionParm();
-                        taxParm.setUniqueTaxID(grossRow.getTaxType());
-                        taxParm.setLocationCode(grossRow.getLocationCode());
-                        taxParm.setExempt(false);
-                        taxParm.setResident(false);
-                        taxParm.setPeriodWH(0);
-                        taxParm.setMtdWH(0);
-                        taxParm.setQtdWH(0);
-                        taxParm.setYtdWH(0);
-                        taxParm.setRoundResult("No");
-                        taxParm.setAutoAdjust(false);
-                        taxParm.setOverrideRate(0);
-                        taxParm.setOverrideWageBase(0);
-                        taxParm.setHasNonResCertificate(false);
-
-                        ArrayList<PayCalcRequestDto.MiscParameter> miscParameters = new ArrayList<>();
-                        for (JurisdictionData jurisdictionData : jurisdictionDataList) {
-                            PayCalcRequestDto.MiscParameter miscParam2 = new PayCalcRequestDto.MiscParameter();
-                            miscParam2.setParmName(jurisdictionData.getParameterName());
-                            miscParam2.setParmValue(jurisdictionData.getDefaultValue());
-                            miscParameters.add(miscParam2);
-                        }
-                        taxParm.setMiscParameters(miscParameters);
-                        //taxJurisdictionParms.add(taxParm);
-                        //payCalc.setTaxJurisdictionParms(taxJurisdictionParms);
-                        payCalc.getTaxJurisdictionParms().add(taxParm);
                     }
-
-                    payCalcRequestDto.setPayCalc(new ArrayList<>(Collections.singletonList(payCalc)));
-
-                    //payCalcRequestDto.getPayCalc().add(payCalc);
-
-                    /*if(payCalcRequestDto.getPayCalc() !=null) {
-                        payCalcRequestDto.getPayCalc().add(payCalc);
-                    }else{
-                        payCalcRequestDto.setPayCalc(new ArrayList<>(Collections.singletonList(payCalc)));
-                    }*/
                 }
+                payCalcRequestDto.setPayCalc(payCalcList);
+                PayCalcRequestWrapper payCalcRequestWrapper = new PayCalcRequestWrapper(payCalcRequestDto);
+                String response = this.generatePayCalc(payCalcRequestWrapper, userId);
+
+                ObjectMapper objectMapper = new ObjectMapper();
+                objectMapper.configure(SerializationFeature.WRAP_ROOT_VALUE, true);
+                if (response != null && !response.isEmpty()) {
+                    returnStatus = this.processPayCalcResponse(objectMapper.readValue(response, PayCalcResponseDto.class), grossList, userId);
+                    commonDao.saveAPILog("calculateCanadaTaxes", "End of the calculateCanadaTaxes", "Return Status of the Canada tax calculation response process : " + returnStatus, userId + "");
+                } else {
+                    commonDao.saveAPILog("calculateCanadaTaxes", "End of the calculateCanadaTaxes", "Response is null", userId + "");
+                    logger.info("Response is null");
+                    returnStatus = false;
+                }
+            } else {
+                commonDao.saveAPILog("calculateCanadaTaxes", "No Canada Taxable Gross List", "No Canada Taxable Gross List found for Invoice Group : " + invGrpId, userId + "");
+                logger.info("No Canada Taxable Gross List found for Invoice Group : " + invGrpId);
+                returnStatus = true;
             }
-
-            PayCalcRequestWrapper payCalcRequestWrapper = new PayCalcRequestWrapper(payCalcRequestDto);
-            String response = this.generatePayCalc(payCalcRequestWrapper, userId);
-
-            ObjectMapper objectMapper = new ObjectMapper();
-            objectMapper.configure(SerializationFeature.WRAP_ROOT_VALUE, true);
-
-            returnStatus =  this.processPayCalcResponse(objectMapper.readValue(response, PayCalcResponseDto.class), grossList, userId);
-
-            commonDao.saveAPILog("calculateCanadaTaxes", "End of the calculateCanadaTaxes", "Return Status of the Canada tax calculation response process : "+returnStatus, userId+"");
-
         } catch (Exception e) {
             //saveInvoiceMessage(invGrpId, userId, "PayCalc-calculateCanadaTaxes","Symmetry Canada Tax Calculation Error ");
-            commonDao.saveAPILog("calculateCanadaTaxes", "calculateCanadaTaxes", "Exception occurred in PayCalc-calculateCanadaTaxes "+ ExceptionUtils.getStackTrace(e), userId+"");
+            commonDao.saveAPILog("calculateCanadaTaxes", "calculateCanadaTaxes", "Exception occurred in PayCalc-calculateCanadaTaxes " + ExceptionUtils.getStackTrace(e), userId + "");
             logger.error("Exception in calculateCanadaTaxes : " + e.getMessage(), e);
             return false;
         }
@@ -289,42 +309,44 @@ public class PayCalcServiceImpl implements PayCalcService {
         ResponseEntity<String> response = null;
         String jsonString = "";
         try {
-            commonDao.saveAPILog("generatePayCalc", "Started PayCalc API calling", "", userId+"");
+            commonDao.saveAPILog("generatePayCalc", "Started PayCalc API calling", "", userId + "");
             String apiUrl = environment.getProperty("STE_ENDPOINT_URL");
             String apiKey = environment.getProperty("STE_API_KEY");
             if (apiUrl == null || apiUrl.isEmpty() || apiKey == null || apiKey.isEmpty()) {
-                throw new Exception("STE_ENDPOINT_URL or STE_API_KEY is not set in login.properties");
+                throw new IllegalArgumentException("STE_ENDPOINT_URL or STE_API_KEY is not set in login.properties");
             }
             apiUrl = apiUrl + "payCalc";
+
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
             headers.set("Authorization", apiKey);
-
-            //payCalcRequestWrapper = new PayCalcRequestWrapper(payCalcRequestDto);
 
             ObjectMapper objectMapper = new ObjectMapper();
             objectMapper.configure(SerializationFeature.WRAP_ROOT_VALUE, true);
 
             jsonString = objectMapper.writeValueAsString(payCalcRequestWrapper);
             logger.info("JSOn Request String == " + jsonString);
-            commonDao.saveAPILog("generatePayCalc", "Request Body", jsonString, userId+"");
+            commonDao.saveAPILog("generatePayCalc", "Request Body", jsonString, userId + "");
 
             HttpEntity<PayCalcRequestWrapper> payCalcrequest = new HttpEntity<>(payCalcRequestWrapper, headers);
             RestTemplate restTemplate = new RestTemplate();
             response = restTemplate.exchange(apiUrl, HttpMethod.POST, payCalcrequest, String.class);
-            //restTemplate.postForObject(apiUrl, request, String.class);
-            commonDao.saveAPILog("generatePayCalc", "Response of the PayCalc", response.getBody(), userId+"");
-            logger.info("STE PayCalc Response : " + response.getBody());
-            //logger.info("STE PayCalc Request : " + payCalcRequestWrapper);
         } catch (Exception e) {
-            commonDao.saveAPILog("generatePayCalc", "Exception in generatePayCalc", "Exception occurred in Canada Tax- generatePayCalc "+ ExceptionUtils.getStackTrace(e), userId+"");
-
-            logger.info("Exception in getPayCalc : " + e.getMessage());
+            commonDao.saveAPILog("generatePayCalc", "Exception in generatePayCalc", "Exception occurred in Canada Tax- generatePayCalc " + ExceptionUtils.getStackTrace(e), userId + "");
+            logger.error("Exception in getPayCalc : " + e.getMessage());
         }
-        return response.getBody();
+        if (response != null) {
+            commonDao.saveAPILog("generatePayCalc", "Response of the PayCalc", response.getBody(), userId + "");
+            logger.info("STE PayCalc Response : " + response.getBody());
+            return response.getBody();
+        } else {
+            logger.error("Response is null");
+            commonDao.saveAPILog("generatePayCalc", "Null Response", "Null Response from the PayCalc API", userId + "");
+            return null;
+        }
 
     }
-
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public Boolean processPayCalcResponse(PayCalcResponseDto responseDto, List<PayCalcGrossWagesDTO> grossList, Integer userId ) {
         try {
             commonDao.saveAPILog("processPayCalcResponse", "Started PayCalc response processing to EOR TAX", "", userId+"");
@@ -332,11 +354,11 @@ public class PayCalcServiceImpl implements PayCalcService {
                 PayCalcResponseDto.PayCalcResponse response = responseDto.getPayCalcResponse();
 
                 response.getPayCalc().forEach(payCalc -> {
-                    System.out.println("Employee ID: " + payCalc.getEmployeeID());
+                    logger.info("Employee ID: " + payCalc.getEmployeeID());
                     Long employeeId = decodeEmployeeId(Long.parseLong(payCalc.getEmployeeID()));
                     payCalc.getTaxCalculation().forEach(taxCalculation -> {
-                        System.out.println("Tax Calculation for Location: " + taxCalculation.getLocationCode());
-                        System.out.println("Tax Amount: " + taxCalculation.getTaxAmount());
+                        logger.info("Tax Calculation for Location: " + taxCalculation.getLocationCode());
+                        logger.info("Tax Amount: " + taxCalculation.getTaxAmount());
 
                         EorTax eorTax = new EorTax();
 
@@ -375,7 +397,7 @@ public class PayCalcServiceImpl implements PayCalcService {
                         }
 
                         if (!found) {
-                            System.out.println("No matching gross information found for tax calculation.");
+                            logger.info("No matching gross information found for tax calculation.");
                             return; // Skip saving EorTax if no match found
                         }
 
