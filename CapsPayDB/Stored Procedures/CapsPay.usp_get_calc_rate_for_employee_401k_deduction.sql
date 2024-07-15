@@ -3,7 +3,7 @@ GO
 SET ANSI_NULLS ON;
 GO
 
-CREATE PROCEDURE [CapsPay].[usp_get_calc_rate_for_employee_401k_deduction] @P_Timecard_Header_Id BIGINT
+CREATE PROCEDURE [CapsPay].[usp_get_calc_rate_for_employee_401k_deduction]  @P_Timecard_Header_Id BIGINT
 AS
     BEGIN
         SET NOCOUNT ON;
@@ -13,8 +13,8 @@ AS
             RETURN;
 
         SELECT  DISTINCT
-                emp_ded.Calc_Rate AS calculateRate,
-                emp_ded.Calc_By   AS calculateBy
+                ISNULL(tc_ded.Calc_Rate,emp_ded.Calc_Rate) AS calculateRate,
+                ISNULL(tc_ded.Calc_By,emp_ded.Calc_By)   AS calculateBy
         FROM
                 CapsPay.Tc_Timecard_Header        tch
             INNER JOIN
