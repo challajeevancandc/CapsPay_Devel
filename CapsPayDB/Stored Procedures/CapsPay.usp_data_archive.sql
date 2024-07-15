@@ -1,11 +1,9 @@
-USE [Capspay_Data_Archive];
+USE [Capspay_Data_Archive]
 GO
-
-/****** Object:  StoredProcedure [CapsPay].[usp_data_archive]    Script Date: 30-06-2024 22:19:10 ******/
-SET ANSI_NULLS ON;
+/****** Object:  StoredProcedure [CapsPay].[usp_data_archive]    Script Date: 15-07-2024 11:16:57 ******/
+SET ANSI_NULLS ON
 GO
-
-SET QUOTED_IDENTIFIER ON;
+SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_data_archive]
@@ -56,6 +54,11 @@ AS
             JOIN
                 #invoicegroups                                                t
                     ON t.Invoice_Group_Id = s.Invoice_Group_Id;
+
+		DROP TABLE IF EXISTS #tch
+		CREATE TABLE #tch
+		(Timecard_Header_Id BIGINT)
+
         DROP TABLE IF EXISTS #paysheet;
         CREATE TABLE #paysheet
             (
@@ -2420,6 +2423,15 @@ AS
                     #paysheet
             );
 
+			TRUNCATE TABLE #tch
+			INSERT INTO #tch
+			SELECT maintable.Timecard_Header_Id			
+			FROM
+                Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
+            JOIN
+                #paysheet                                                ps
+                    ON ps.Pay_Sheet_Id = maintable.Pay_Sheet_Id; 
+
         WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
@@ -2429,8 +2441,8 @@ AS
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
                         JOIN
-                            #paysheet                                                ps
-                                ON ps.Pay_Sheet_Id = maintable.Pay_Sheet_Id;
+                            #tch                                                ps
+                                ON ps.Timecard_Header_Id = maintable.Timecard_Header_Id;
 
                     COMMIT TRAN Tc_Timecard_Header_10;
                     SET @rowcount = @rowcount - 1000;
@@ -2469,6 +2481,15 @@ AS
                     #batch
             );
 
+			TRUNCATE TABLE #tch
+			INSERT INTO #tch
+			SELECT maintable.Timecard_Header_Id			
+			FROM
+                Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
+            JOIN
+                #batch                                                ps
+                    ON ps.Batch_Id = maintable.Batch_Id; 
+
         WHILE ((CONVERT(DECIMAL(10, 2), @rowcount) / 1000.00) > 0)
             BEGIN
                 BEGIN TRY
@@ -2478,8 +2499,8 @@ AS
                     FROM
                             Caps_Pay_Payroll_Dev_Redesign.CapsPay.Tc_Timecard_Header maintable
                         JOIN
-                            #batch                                                   pb
-                                ON pb.Batch_Id = maintable.Batch_Id;
+                            #tch                                                   pb
+                                ON pb.Timecard_Header_Id = maintable.Timecard_Header_Id;
 
                     COMMIT TRAN Tc_Timecard_Header_11;
                     SET @rowcount = @rowcount - 1000;
@@ -3611,4 +3632,3 @@ AS
                 END CATCH;
             END;
     END;
-GO
