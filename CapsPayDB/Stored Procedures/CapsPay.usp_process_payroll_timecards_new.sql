@@ -11,13 +11,14 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards_new
 )
 AS
 BEGIN
+/*
+EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 458136, -- bigint
+                                               @P_Batch_Id = 1668283,         -- bigint
+                                               @P_User_Id = 0           -- int
+											   */
 
---EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 442389, -- bigint
---                                               @P_Batch_Id = 1674066,         -- bigint
---                                               @P_User_Id = 0           -- int
-
---DECLARE @P_Payroll_Input_Id BIGINT = 442389,
---        @P_Batch_Id BIGINT = 1674066,
+--DECLARE @P_Payroll_Input_Id BIGINT = 458136,
+--        @P_Batch_Id BIGINT = 1668283,
 --        @P_User_Id INT;
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -66,11 +67,11 @@ BEGIN
             employeeId INT,
             employeeTypeId INT,
             empType VARCHAR(20),
-            firstName VARCHAR(200),
-            lastName VARCHAR(200),
-            loanOutId VARCHAR(200),
+            firstName VARCHAR(50),
+            lastName VARCHAR(50),
+            loanOutId INT,
             loanOutName VARCHAR(200),
-            middleName VARCHAR(200),
+            middleName VARCHAR(50),
             batchId BIGINT,
             batchStatus VARCHAR(20),
             batchType VARCHAR(20),
@@ -79,24 +80,24 @@ BEGIN
             projectId INT,
             projectLocationID INT,
             locationId INT,
-            workStatus VARCHAR(30),
-            workZone VARCHAR(30),
+            workStatus VARCHAR(15),
+            workZone VARCHAR(20),
             geocode VARCHAR(50),
             locationCode VARCHAR(20),
             unionLocalId INT,
-            unionId VARCHAR(30),
+            unionId VARCHAR(20),
             contractType VARCHAR(40),
-            occupationCode VARCHAR(250),
-			dayOccupationCode VARCHAR(250),
+            occupationCode VARCHAR(20),
+			dayOccupationCode VARCHAR(20),
             updateUser INT,
             isClientUser BIT NOT NULL
                 DEFAULT ((0)),
-            hireLocationId INT NULL,
-            negotiationRate DECIMAL(32, 6),
-            dmnegotiationRate DECIMAL(32, 6),
-            rateUnit VARCHAR(1),
-            guaranteeHours DECIMAL(9, 2),
-            dmguaranteeHours DECIMAL(18, 6),
+            hireLocationId smallint NULL,
+            negotiationRate DECIMAL(16, 6),
+            dmnegotiationRate DECIMAL(16, 6),
+            rateUnit VARCHAR(3),
+            guaranteeHours DECIMAL(5, 2),
+            dmguaranteeHours DECIMAL(5, 2),
             guaranteeDays INT,
             hourlyPayRate DECIMAL(1, 1),
             hourlyOTRate DECIMAL(1, 1),
@@ -113,8 +114,8 @@ BEGIN
             contractId INT,
             gridDate DATE,
             gridIndex TINYINT,
-            timeIn DECIMAL(4, 2) NULL,
-            timeOut DECIMAL(4, 2) NULL,
+            timeIn DECIMAL(9, 2) NULL,
+            timeOut DECIMAL(9, 2) NULL,
             tk1value VARCHAR(20),
             tk2value VARCHAR(20),
             tk3value VARCHAR(20),
@@ -132,12 +133,12 @@ BEGIN
                 DEFAULT ((0)),
             isHalfDay BIT NOT NULL
                 DEFAULT ((0)),
-            NDBTimeOut DECIMAL(4, 2) NULL,
-            NDBTimeIn DECIMAL(4, 2) NULL,
-            meal1TimeOut DECIMAL(4, 2) NULL,
-            meal1TimeIn DECIMAL(4, 2) NULL,
-            meal2TimeOut DECIMAL(4, 2) NULL,
-            meal2TimeIn DECIMAL(4, 2) NULL,
+            NDBTimeOut DECIMAL(9, 2) NULL,
+            NDBTimeIn DECIMAL(9, 2) NULL,
+            meal1TimeOut DECIMAL(9, 2) NULL,
+            meal1TimeIn DECIMAL(9, 2) NULL,
+            meal2TimeOut DECIMAL(9, 2) NULL,
+            meal2TimeIn DECIMAL(9, 2) NULL,
             isApplyGracePeriod1 BIT NOT NULL
                 DEFAULT ((0)),
             isApplyGracePeriod2 BIT NOT NULL
@@ -152,12 +153,12 @@ BEGIN
                 DEFAULT ((0)),
             isdeleted BIT NOT NULL
                 DEFAULT ((0)),
-            updateCount SMALLINT NOT NULL
+            updateCount smallint NOT NULL
                 DEFAULT ((0)),
             updatedOn DATETIME NOT NULL
                 DEFAULT ((GETDATE())),
             updatedBy INT,
-            timecardTrackingId VARCHAR(300) NULL,
+            timecardTrackingId VARCHAR(100) NULL,
 			timecardDayTrackingId VARCHAR(300) NULL,
             zipCode VARCHAR(20) NULL,
             tcDocumentPageNumbers VARCHAR(20),
@@ -169,20 +170,20 @@ BEGIN
 			dayOccupationId INT NULL,
             contractUnionScheduleOccupationId INT NULL,
 			dayContractUnionScheduleOccupationId INT NULL,
-            jobTitle VARCHAR(500) NULL,
-			dayJobTitle VARCHAR(500) NULL,
+            jobTitle VARCHAR(255) NULL,
+			dayJobTitle VARCHAR(255) NULL,
             employeeName VARCHAR(500) NULL,
             isexpense BIT NOT NULL
                 DEFAULT ((0)),
             Dayrate DECIMAL(32, 6),
-            mTimeIn DECIMAL(4, 2),
-            mTimeOut DECIMAL(4, 2),
-            mNDBTimeOut DECIMAL(4, 2),
-            mNDBTimeIn DECIMAL(4, 2),
-            mMeal1TimeOut DECIMAL(4, 2),
-            mMeal1TimeIn DECIMAL(4, 2),
-            mMeal2TimeOut DECIMAL(4, 2),
-            mMeal2TimeIn DECIMAL(4, 2),
+            mTimeIn DECIMAL(9, 2),
+            mTimeOut DECIMAL(9, 2),
+            mNDBTimeOut DECIMAL(9, 2),
+            mNDBTimeIn DECIMAL(9, 2),
+            mMeal1TimeOut DECIMAL(9, 2),
+            mMeal1TimeIn DECIMAL(9, 2),
+            mMeal2TimeOut DECIMAL(9, 2),
+            mMeal2TimeIn DECIMAL(9, 2),
             taxId VARCHAR(50),
             isMaskSSN BIT NOT NULL
                 DEFAULT ((0)),
@@ -195,7 +196,7 @@ BEGIN
 			scheduleId INT,
 			dayScheduleId INT,
 			timecardDetailsprojectLocationId INT,
-			comment VARCHAR(500)
+			comment VARCHAR(max)
         );
 
         INSERT INTO #timecard_details
@@ -437,11 +438,11 @@ BEGIN
                 startOfWeek DATE '$.startOfWeek',
                 clientId INT '$.clientId',
                 projectId INT '$.projectId',
-                comment VARCHAR(1000) '$.notes',
+                comment VARCHAR(max) '$.notes',
                 isCfwtExempt VARCHAR(3) '$.isCfwtExempt',
                 isPayPremiumOt VARCHAR(30) '$.isPayPremiumOt',
                 projectLocationId INT '$.projectLocationId',
-                hireLocationId INT '$.hireLocationId',
+                hireLocationId smallint '$.hireLocationId',
                 rateUnit VARCHAR(3) '$.rateUnit',
                 dmGuaranteedDays INT '$.guaranteeDays',
                 employee NVARCHAR(MAX) '$.employee' AS JSON,
@@ -459,50 +460,50 @@ BEGIN
                 empType VARCHAR(20) '$.empType',
                 eorEmployeeId VARCHAR(20) '$.eorEmployeeId',
                 ssn VARCHAR(20) '$.Code',
-                firstName VARCHAR(200) '$.firstName',
-                lastName VARCHAR(200) '$.lastName',
-                middleName VARCHAR(200) '$.middleName',
+                firstName VARCHAR(50) '$.firstName',
+                lastName VARCHAR(50) '$.lastName',
+                middleName VARCHAR(50) '$.middleName',
                 loanOutName VARCHAR(200) '$.loanOutName',
-                loanOutId VARCHAR(200) '$.loanOutId',
+                loanOutId INT '$.loanOutId',
                 employeeName VARCHAR(200) '$.employeeName'
             )
             CROSS APPLY
             OPENJSON(dealmemo)
             WITH
             (
-                guaranteeHours DECIMAL(9, 2) '$.guaranteeHours',
-                negotiationRate DECIMAL(32, 6) '$.negotiationRate'
+                guaranteeHours DECIMAL(5, 2) '$.guaranteeHours',
+                negotiationRate DECIMAL(16, 6) '$.negotiationRate'
             )
             CROSS APPLY
             OPENJSON(occupation)
             WITH
             (
                 occCode VARCHAR(200) '$.occCode',
-                jobtitle VARCHAR(500) '$.occDesc'
+                jobtitle VARCHAR(255) '$.occDesc'
             )
             CROSS APPLY
             OPENJSON([union])
             WITH
             (
-                unionId VARCHAR(50) '$.unionId',
-                unionLocalId VARCHAR(50) '$.unionLocalId'
+                unionId VARCHAR(20) '$.unionId',
+                unionLocalId INT '$.unionLocalId'
             )
             CROSS APPLY
             OPENJSON(timecardDetails)
             WITH
             (
-                timecardDetailsTimecardDayId INT '$.timecardDayId',
+                timecardDetailsTimecardDayId BIGINT '$.timecardDayId',
 				timecardDayTrackingId VARCHAR(100) '$.lineItemId',
-                timecardDetailsTimecardHeaderId VARCHAR(100) '$.timecardHeaderId',
+                timecardDetailsTimecardHeaderId BIGINT '$.timecardHeaderId',
                 timecardDetailsGridDate VARCHAR(50) '$.gridDate',
                 timecardDetailsIsHalfDay VARCHAR(3) '$.isHalfDay',
-                timecardDetailsTimeIn DECIMAL(18, 2) '$.timeIn',
+                timecardDetailsTimeIn DECIMAL(9, 2) '$.timeIn',
                 timecardDetailsIsNdb BIT '$.isNdb',
-                timecardDetailsMeal1TimeOut DECIMAL(18, 2) '$.meal1TimeOut',
-                timecardDetailsMeal1TimeIn DECIMAL(18, 2) '$.meal1TimeIn',
-                timecardDetailsMeal2TimeOut DECIMAL(18, 2) '$.meal2TimeOut',
-                timecardDetailsMeal2TimeIn DECIMAL(18, 2) '$.meal2TimeIn',
-                timecardDetailsTimeOut DECIMAL(18, 2) '$.timeOut',
+                timecardDetailsMeal1TimeOut DECIMAL(9, 2) '$.meal1TimeOut',
+                timecardDetailsMeal1TimeIn DECIMAL(9, 2) '$.meal1TimeIn',
+                timecardDetailsMeal2TimeOut DECIMAL(9, 2) '$.meal2TimeOut',
+                timecardDetailsMeal2TimeIn DECIMAL(9, 2) '$.meal2TimeIn',
+                timecardDetailsTimeOut DECIMAL(9, 2) '$.timeOut',
                 tk1value VARCHAR(20) '$.tk1Value',
                 tk2value VARCHAR(20) '$.tk2Value',
                 tk3value VARCHAR(20) '$.tk3Value',
@@ -514,8 +515,8 @@ BEGIN
                 tk9value VARCHAR(20) '$.tk9Value',
                 tk10value VARCHAR(20) '$.tk10Value',
                 timecardDetailsprojectLocationId INT '$.projectLocationId',
-                timecardDetailsWorkStatus VARCHAR(50) '$.workStatus',
-                timecardDetailsWorkZone VARCHAR(50) '$.workZone',
+                timecardDetailsWorkStatus VARCHAR(15) '$.workStatus',
+                timecardDetailsWorkZone VARCHAR(20) '$.workZone',
                 timecardDetailsUnPaidTravelHoursFrom DECIMAL(9, 2) '$.unPaidTravelHoursFrom',
                 timecardDetailsUnPaidTravelHoursTo DECIMAL(9, 2) '$.unPaidTravelHoursTo',
                 travelHours DECIMAL(9, 2) '$.travelHours',
@@ -532,14 +533,14 @@ BEGIN
             WITH
             (
                 dayOccCode VARCHAR(500) '$.occCode',
-                dayJobTitle VARCHAR(1000) '$.occDesc'
+                dayJobTitle VARCHAR(255) '$.occDesc'
             )
             CROSS APPLY
             OPENJSON(timecardDetailsDealMemo)
             WITH
             (
                 dmGuaranteedHours DECIMAL(18, 6) '$.guaranteeHours',
-                dmnegotiationRate DECIMAL(32, 6) '$.negotiationRate'
+                dmnegotiationRate DECIMAL(16, 6) '$.negotiationRate'
             );
         --ORDER BY startOfWeek;
 
@@ -557,11 +558,11 @@ BEGIN
             expenseAcct VARCHAR(20) NULL,
             expenseDate DATE NULL,
             expenseId INT NULL,
-            expenseName VARCHAR(200) NULL,
-            expenseRate DECIMAL(32, 6) NULL,
+            expenseName VARCHAR(50) NULL,
+            expenseRate DECIMAL(16, 6) NULL,
 			expenseTrackingId VARCHAR(200) NULL,
-			eorEmployeeId BIGINT,
-			expenseQuantity DECIMAL(32, 6) NULL,
+			eorEmployeeId INT,
+			expenseQuantity DECIMAL(13, 4) NULL,
 			isdeleted BIT  NULL
                 DEFAULT ((0)),
 				expenseProjectLocationId INT,
@@ -615,13 +616,13 @@ BEGIN
             OPENJSON(expenses)
             WITH
             (   timecardExpenseId BIGINT '$.timecardExpenseId',
-				expenseTrackingId VARCHAR(200) '$.expenseItemId',
-                expenseName VARCHAR(200) '$.expenseName',
-                expenseId VARCHAR(20) '$.expenseDefId',
-                expenseRate DECIMAL(32, 6) '$.expenseRate',
+				expenseTrackingId VARCHAR(100) '$.expenseItemId',
+                expenseName VARCHAR(50) '$.expenseName',
+                expenseId SMALLINT '$.expenseDefId',
+                expenseRate DECIMAL(16, 6) '$.expenseRate',
                 expenseDate DATE '$.expenseDate',
                 expenseAcct VARCHAR(20) '$.expenseTK1',
-				expenseQuantity DECIMAL(32, 6) '$.expenseQuantity',
+				expenseQuantity DECIMAL(13, 4) '$.expenseQuantity',
 				isdeleted VARCHAR(3) '$.isDeleted',
 				expenseProjectLocationId INT '$.projectLocationId'
             )
@@ -2685,7 +2686,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                ISNULL(tc.updateUser, @P_User_Id) AS Updated_By,
                NULL AS Department_Id,
                tc.source AS Source,
-               tc.comment AS Notes,
+               NULL AS Notes,
                NULL AS Agent_Id,
                0 AS Is_Pay_To_Agent,
                NULL AS Agent_Num,
@@ -3598,14 +3599,14 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 			expenseDate DATE NULL,
             expenseAcct VARCHAR(20) NULL,
             expenseId INT NULL,
-            expenseName VARCHAR(200) NULL,
-            expenseRate DECIMAL(32, 6) NULL,
+            expenseName VARCHAR(50) NULL,
+            expenseRate DECIMAL(16, 6) NULL,
 			projectLocationID INT,
 			locationId INT,
-			eorEmployeeId BIGINT,
+			eorEmployeeId INT,
             timecardHeaderId BIGINT,
 			expenseTrackingId VARCHAR(200) NULL,
-			expenseQuantity DECIMAL(32, 6) NULL,
+			expenseQuantity DECIMAL(13, 4) NULL,
 			isdeleted BIT  NULL
                 DEFAULT ((0))
         )
@@ -3886,7 +3887,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
             ROLLBACK TRANSACTION defaultmessages;
             THROW;
         END CATCH;
-
+		
 		IF EXISTS (SELECT 1 FROM 
 		 CapsPay.Su_Text txt
 		 JOIN #timecard_details tc
@@ -3942,7 +3943,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
             eorId TINYINT,
             clientId INT,
             projectId INT,
-            timecardTrackingId VARCHAR(300) NULL,
+            timecardTrackingId VARCHAR(100) NULL,
             batchId BIGINT,
             timecardHeaderId BIGINT,
             timecardDayId BIGINT,
@@ -3951,41 +3952,41 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
             ssn VARCHAR(20),
             eorEmployeeId INT,
             employeeId INT,
-            firstName VARCHAR(200),
-            lastName VARCHAR(200),
-            middleName VARCHAR(200),
-            loanOutId VARCHAR(200),
+            firstName VARCHAR(50),
+            lastName VARCHAR(50),
+            middleName VARCHAR(50),
+            loanOutId INT,
             loanOutName VARCHAR(200),
             batchStatus VARCHAR(20),
             batchType VARCHAR(20),
             clientType VARCHAR(30),
             projectLocationID INT,
             locationId INT,
-            workStatus VARCHAR(30),
-            workZone VARCHAR(30),
+            workStatus VARCHAR(15),
+            workZone VARCHAR(20),
             geocode VARCHAR(50),
             locationCode VARCHAR(20),
             unionLocalId INT,
-            unionId VARCHAR(30),
+            unionId VARCHAR(20),
             contractType VARCHAR(40),
-            occupationCode VARCHAR(250),
+            occupationCode VARCHAR(20),
             updateUser INT,
-            negotiationRate DECIMAL(32, 6),
-            dmnegotiationRate DECIMAL(32, 6),
-			guaranteeHours DECIMAL(9, 2),
-            rateUnit VARCHAR(5),
+            negotiationRate DECIMAL(16, 6),
+            dmnegotiationRate DECIMAL(16, 6),
+			guaranteeHours DECIMAL(5, 2),
+            rateUnit VARCHAR(3),
             estimatedGross DECIMAL(32, 2) NOT NULL
                 DEFAULT ((0)),
             gridDate DATE,
             gridIndex TINYINT,
-            timeIn DECIMAL(4, 2) NULL,
-            timeOut DECIMAL(4, 2) NULL,
+            timeIn DECIMAL(9, 2) NULL,
+            timeOut DECIMAL(9, 2) NULL,
             tk1value VARCHAR(20),
             travelHours VARCHAR(50),
-            meal1TimeOut DECIMAL(4, 2) NULL,
-            meal1TimeIn DECIMAL(4, 2) NULL,
-            meal2TimeOut DECIMAL(4, 2) NULL,
-            meal2TimeIn DECIMAL(4, 2) NULL,
+            meal1TimeOut DECIMAL(9, 2) NULL,
+            meal1TimeIn DECIMAL(9, 2) NULL,
+            meal2TimeOut DECIMAL(9, 2) NULL,
+            meal2TimeIn DECIMAL(9, 2) NULL,
             totalGross DECIMAL(20, 2) NOT NULL
                 DEFAULT ((0)),
             isdeleted BIT NOT NULL
@@ -3999,31 +4000,31 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
             projectEmployeeId INT NULL,
             occupationId INT NULL,
             contractUnionScheduleOccupationId INT NULL,
-            jobTitle VARCHAR(500) NULL,
+            jobTitle VARCHAR(255) NULL,
             employeeName VARCHAR(500) NULL,
             isexpense BIT NOT NULL
                 DEFAULT ((0)),
-            mTimeIn DECIMAL(4, 2),
-            mTimeOut DECIMAL(4, 2),
-            mNDBTimeOut DECIMAL(4, 2),
-            mNDBTimeIn DECIMAL(4, 2),
-            mMeal1TimeOut DECIMAL(4, 2),
-            mMeal1TimeIn DECIMAL(4, 2),
-            mMeal2TimeOut DECIMAL(4, 2),
-            mMeal2TimeIn DECIMAL(4, 2),
+            mTimeIn DECIMAL(9,2),
+            mTimeOut DECIMAL(9,2),
+            mNDBTimeOut DECIMAL(9,2),
+            mNDBTimeIn DECIMAL(9,2),
+            mMeal1TimeOut DECIMAL(9,2),
+            mMeal1TimeIn DECIMAL(9,2),
+            mMeal2TimeOut DECIMAL(9,2),
+            mMeal2TimeIn DECIMAL(9,2),
             source VARCHAR(200),
             id INT IDENTITY(1, 1),
             expenseAcct VARCHAR(20) NULL,
             expenseDate DATE NULL,
-            expenseId VARCHAR(20) NULL,
-            expenseName VARCHAR(200) NULL,
-            expenseRate DECIMAL(32, 6) NULL,
+            expenseId SMALLINT NULL,
+            expenseName VARCHAR(50) NULL,
+            expenseRate DECIMAL(16, 6) NULL,
 			defaultMsgs VARCHAR(8000) NULL,
 			timecardExpenseId BIGINT,
 			timecardDayTrackingId VARCHAR(300) NULL,
 			expenseTrackingId VARCHAR(300) NULL,
-			expenseQuantity DECIMAL(32, 6) NULL,
-			hireLocationId INT NULL,
+			expenseQuantity DECIMAL(13, 4) NULL,
+			hireLocationId smallint NULL,
 			expenseProjectLocationId INT
 
 
