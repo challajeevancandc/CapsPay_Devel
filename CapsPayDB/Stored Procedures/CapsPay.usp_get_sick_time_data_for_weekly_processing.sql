@@ -53,6 +53,7 @@ AS
         SET @P_End_Date = CONVERT(DATE, @P_Rerun_End_Date);
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 		DROP TABLE IF EXISTS #tmpexcludebmpcorp
 		CREATE TABLE #tmpexcludebmpcorp
 		(Eor_Employee_Id INT)
@@ -86,6 +87,8 @@ AS
 	
 
 =======
+=======
+>>>>>>> 91c809dfa6 (#18539 Sp changes for exclude and include psl sick time)
 		DROP TABLE IF EXISTS #tmp_exculde_zip
 		SELECT DISTINCT sr.Rule_Id
 		INTO #tmp_exculde_zip
@@ -94,6 +97,9 @@ AS
 		AND sr.Rule_Name IN ('IL CHICAGO PAID LEAVE','IL CHICAGO PAID SICK LEAVE')
 
 
+<<<<<<< HEAD
+>>>>>>> 91c809dfa6 (#18539 Sp changes for exclude and include psl sick time)
+=======
 >>>>>>> 91c809dfa6 (#18539 Sp changes for exclude and include psl sick time)
 
       IF OBJECT_ID('tempdb..#zz_hourly_cards_list') IS NOT NULL
