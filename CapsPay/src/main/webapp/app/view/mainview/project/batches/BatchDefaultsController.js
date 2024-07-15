@@ -426,7 +426,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                   }*/
                 var batchdates = [];
                 for(var i=0;i<gridData.items.length;i++){
-                    batchdates.push(gridData.items[i].data.workStartDate);
+                    batchdates.push(gridData.items[i].data.workStartDate.toString());
                 }
                 var newDates =[];
                 for(var i=0;i<=diff;i++){
@@ -992,6 +992,9 @@ onBeforeClose : function () {
                         me.lookupReference('payTypeDescription'.concat(i + 1)).setValue(data[j].payDescription);
                         me.lookupReference('payTypeIdTxtField'.concat(i + 1)).setValue(data[j].paymentTypeId);
                         me.lookupReference('amt'.concat(i + 1)).setValue(data[j].amount != 0 ? true : false);
+                        if(i > 4){
+                            me.lookupReference('payUnits'.concat(i + 1)).show();
+                        }
                         break;
                 }
             }
@@ -1023,7 +1026,7 @@ onBeforeClose : function () {
                                     batchDefaultStore.data.getAt(j).set('payUnits'.concat(k), data[i].units != 0 ? data[i].units : data[i].amount);
                                     me.lookupReference('amt'.concat(k)).setValue(data[i].amount != 0 ? true : false);
                                     if(me.lookupReference('payTypeTxtField'.concat(k)).isHidden()){
-                                        
+                                        me.lookupReference('payUnits1'.concat(k)).show();
                                     }
                                     break;
                                 }
