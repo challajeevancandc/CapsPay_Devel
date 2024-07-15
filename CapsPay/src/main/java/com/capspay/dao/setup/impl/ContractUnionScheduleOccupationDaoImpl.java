@@ -1,13 +1,12 @@
 package com.capspay.dao.setup.impl;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.capspay.dao.common.CommonDao;
+import com.capspay.utils.CommonUtil;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -34,6 +33,9 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
+
+	@Autowired
+	CommonDao commonDao;
 
 	@Override
 	public List<TimecardOccupationComboDto> getOccupationComboListForTimecard(Integer clientId, Integer projectId, String unionId, Integer locationId, String contractType, Integer isHRCSchedules) {
@@ -100,9 +102,24 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 		return contractUnionScheduleOccupationListByColumns;
 	}
 	@Override
-	public void deleteContractUnionScheduleOccupation(List<ContractUnionScheduleOccupationDto> contractUnionScheduleOccupationDto) {		
+	public void deleteContractUnionScheduleOccupation(List<ContractUnionScheduleOccupationDto> contractUnionScheduleOccupationDto)throws Exception {
 		logger.info("ContractUnionScheduleOccupationDaoImpl -> deleteContractUnionScheduleOccupation");
-		sessionTemplate.update("contractUnionSheduleOccupationSqlMap.deleteContractUnionScheduleOccupation", contractUnionScheduleOccupationDto);
+		Integer inUse=null,scheduleOccId=contractUnionScheduleOccupationDto.get(0).getContractUnionScheduleOccupationId();
+		ContractUnionScheduleOccupation csu	= commonDao.getEntityById(ContractUnionScheduleOccupation.class,scheduleOccId);
+		CommonUtil.checkConcurrencyControl(contractUnionScheduleOccupationDto.get(0).getUpdateCount(),csu.getUpdateCount());
+		inUse=sessionTemplate.selectOne("contractUnionSheduleOccupationSqlMap.isContractUnionScheduleOccupationInUse",scheduleOccId );
+		if(CommonUtil.nullCheck(inUse)==0){
+			csu.setDeleted(1);
+			csu.setUpdateCount(contractUnionScheduleOccupationDto.get(0).getUpdateCount()+1);
+			csu.setUpdateUser(contractUnionScheduleOccupationDto.get(0).getUpdateUser());
+			csu.setUpdateDatetime(new Date());
+			entityManager.merge(csu);
+			//sessionTemplate.update("contractUnionSheduleOccupationSqlMap.deleteContractUnionScheduleOccupation", contractUnionScheduleOccupationDto);
+		}
+		else
+		{
+			throw new Exception("Occupation cannot be deleted when it is in use");
+		}
 	}
 
 	public void setEntityManager(EntityManager entityManager) {
