@@ -52,10 +52,19 @@ AS
          AND @P_Rerun_End_Date != ''
         SET @P_End_Date = CONVERT(DATE, @P_Rerun_End_Date);
 
+		DROP TABLE IF EXISTS #tmp_exculde_zip
+		SELECT DISTINCT sr.Rule_Id
+		INTO #tmp_exculde_zip
+		FROM CapsPay.Sick_Time_Accrual_Rule sr 
+		WHERE sr.Is_Deleted=0 AND sr.Is_Active=1 
+		AND sr.Rule_Name IN ('IL CHICAGO PAID LEAVE','IL CHICAGO PAID SICK LEAVE')
+
+
+
       IF OBJECT_ID('tempdb..#zz_hourly_cards_list') IS NOT NULL
         DROP TABLE #zz_hourly_cards_list;
 
-      SELECT  DISTINCT   tcg.timecard_header_id,
+      SELECT     tcg.timecard_header_id,
                  tch.batch_id,
                  cpl.client_id,
                  cl.client_sick_time_pool_id,
@@ -152,7 +161,8 @@ AS
       LEFT JOIN  CapsPay.Sick_Time_City_Zip_Code_Mapping map WITH ( NOLOCK ) ON map.state = loc.state
                                                                                 AND loc.zip BETWEEN map.zip_from AND map.zip_to
                                                                                 AND (tcg.work_start_date >= map.effective_date)
-																				AND map.is_deleted=0
+																				AND map.is_deleted=0 AND map.sick_rule_id NOT IN (SELECT Rule_Id
+																				                               FROM #tmp_exculde_zip)
       JOIN       CapsPay.Cl_Client cl ON cl.client_id = cpl.client_id
                                          AND cl.is_deleted = 0
       WHERE      pt.is_sicktime_accrual = 1
@@ -173,7 +183,7 @@ AS
                                           AND is_deleted = 0);
 
       INSERT INTO #zz_hourly_cards_list
-      SELECT DISTINCT    tcg.timecard_header_id,
+      SELECT     tcg.timecard_header_id,
                  tch.batch_id,
                  cpl.client_id,
                  cl.client_sick_time_pool_id,
@@ -272,7 +282,8 @@ AS
       LEFT JOIN  CapsPay.Sick_Time_City_Zip_Code_Mapping map WITH ( NOLOCK ) ON map.state = loc.state
                                                                                 AND loc.zip BETWEEN map.zip_from AND map.zip_to
                                                                                 AND (tcg.work_start_date >= map.effective_date)
-																				AND map.is_deleted=0
+																				AND map.is_deleted=0  AND map.sick_rule_id NOT IN (SELECT Rule_Id
+																				                               FROM #tmp_exculde_zip)
       JOIN       CapsPay.Cl_Client cl ON cl.client_id = cpl.client_id
                                          AND cl.is_deleted = 0
       WHERE      tch.timecard_type_id = 5
@@ -294,7 +305,7 @@ AS
                  AND pt.pay_type NOT IN ('SICK', '91', '432', '328', '004');
 
       INSERT INTO #zz_hourly_cards_list
-      SELECT DISTINCT    tcg.timecard_header_id,
+      SELECT     tcg.timecard_header_id,
                  tch.batch_id,
                  cpl.client_id,
                  cl.client_sick_time_pool_id,
@@ -386,7 +397,8 @@ AS
       LEFT JOIN  CapsPay.Sick_Time_City_Zip_Code_Mapping map WITH ( NOLOCK ) ON map.state = loc.state
                                                                                 AND loc.zip BETWEEN map.zip_from AND map.zip_to
                                                                                 AND (tcg.work_start_date >= map.effective_date)
-																				AND map.is_deleted=0
+																				AND map.is_deleted=0  AND map.sick_rule_id NOT IN (SELECT Rule_Id
+																				                               FROM #tmp_exculde_zip)
       JOIN       CapsPay.Cl_Client cl ON cl.client_id = cpl.client_id
                                          AND cl.is_deleted = 0
       WHERE      pt.pay_type NOT IN ('680','681','682','675')
@@ -407,7 +419,7 @@ AS
                                           AND is_deleted = 0);
 
       INSERT INTO #zz_hourly_cards_list
-      SELECT DISTINCT timecard_header_id,
+      SELECT timecard_header_id,
              batch_id,
              client_id,
              client_sick_time_pool_id,

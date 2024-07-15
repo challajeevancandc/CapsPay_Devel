@@ -197,7 +197,8 @@ AS
           INTO   #tmp_main_sick_accrual_rule
           FROM   CapsPay.Sick_Time_Accrual_Rule scrle
           WHERE  is_deleted = 0
-		  AND scrle.Rule_Name NOT IN ('CA SB 95','CA SB 95 VARIABLE','CA SB 114','CA SB 114 VARIABLE','CA West Hollywood Compensated Sick','CA West Hollywood Compensated PTO','CA West Hollywood Uncompensated Leave','SF PUBLIC HEALTH EMERGENCY LEAVE')
+		  AND scrle.Rule_Name NOT IN ('CA SB 95','CA SB 95 VARIABLE','CA SB 114','CA SB 114 VARIABLE','CA West Hollywood Compensated Sick','CA West Hollywood Compensated PTO',
+		                             'CA West Hollywood Uncompensated Leave','SF PUBLIC HEALTH EMERGENCY LEAVE','IL CHICAGO PAID LEAVE','IL CHICAGO PAID SICK LEAVE')
                  AND is_active = 1
 
           -- Client Sick Accrual
