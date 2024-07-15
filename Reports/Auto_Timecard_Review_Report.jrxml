@@ -2,7 +2,7 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Auto_timecard_review" pageWidth="842" pageHeight="1155" whenNoDataType="BlankPage" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="ca760365-af79-43dd-9277-45fa07ec3d41">
 	<property name="ireport.zoom" value="1.5"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="331"/>
+	<property name="ireport.y" value="816"/>
 	<subDataset name="Review_log" whenResourceMissingType="Error" uuid="b5b7c53c-e632-4cdd-a965-fb963e24d921">
 		<parameter name="batchid" class="java.lang.String"/>
 		<queryString>
@@ -23,12 +23,24 @@ and Is_Rework_Required=0 AND Is_Deleted=0
 		<defaultValueExpression><![CDATA[".\\"]]></defaultValueExpression>
 	</parameter>
 	<parameter name="batchId" class="java.lang.String"/>
+	<parameter name="Onboardmodified" class="java.lang.Integer" isForPrompting="false"/>
+	<parameter name="DDmodified1" class="java.lang.Integer" isForPrompting="false"/>
+	<parameter name="DDlog1" class="java.lang.Integer" isForPrompting="false"/>
 	<queryString>
 		<![CDATA[EXEC CapsPay.rp_auto_Timecard_Review $P{batchId}]]>
 	</queryString>
 	<field name="total" class="java.lang.Integer"/>
 	<field name="rework" class="java.lang.Integer"/>
 	<field name="reworkPercentage" class="java.math.BigDecimal"/>
+	<variable name="return_value" class="java.lang.String"/>
+	<variable name="DDCount" class="java.lang.Integer" resetType="None"/>
+	<variable name="onboardtoal" class="java.lang.String"/>
+	<variable name="Onboardlist" class="java.lang.Integer"/>
+	<variable name="Onboardmodified1" class="java.lang.Integer" resetType="None" calculation="System"/>
+	<variable name="Onboardmodified" class="java.lang.Integer"/>
+	<variable name="DDmodified" class="java.lang.Integer" calculation="System"/>
+	<variable name="DDlist" class="java.lang.Integer"/>
+	<variable name="DDlog" class="java.lang.Integer"/>
 	<title>
 		<band splitType="Stretch"/>
 	</title>
@@ -150,7 +162,7 @@ and Is_Rework_Required=0 AND Is_Deleted=0
 		</band>
 		<band height="82">
 			<subreport>
-				<reportElement uuid="88f6ba1a-c2d3-4bac-9690-1428ea4d1544" x="0" y="0" width="555" height="82"/>
+				<reportElement uuid="88f6ba1a-c2d3-4bac-9690-1428ea4d1544" x="0" y="0" width="553" height="82"/>
 				<subreportParameter name="batchId">
 					<subreportParameterExpression><![CDATA[$P{batchId}]]></subreportParameterExpression>
 				</subreportParameter>
@@ -158,7 +170,7 @@ and Is_Rework_Required=0 AND Is_Deleted=0
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "Timecard_Review_log_subreport.jasper"]]></subreportExpression>
 			</subreport>
 		</band>
-		<band height="14" splitType="Stretch">
+		<band height="18" splitType="Stretch">
 			<textField>
 				<reportElement uuid="cdde46a7-a0cb-48b2-9c02-a5c175ca2db9" x="475" y="0" width="108" height="12"/>
 				<textElement textAlignment="Justified" verticalAlignment="Middle">
@@ -188,76 +200,152 @@ and Is_Rework_Required=0 AND Is_Deleted=0
 				</textElement>
 				<text><![CDATA[Page number :]]></text>
 			</staticText>
-		</band>
-		<band height="55">
-			<subreport>
-
-				<reportElement uuid="e7cf637f-9faf-4b03-9723-4d691dd41463" stretchType="RelativeToTallestObject" x="1" y="3" width="554" height="50"/>
-
-				<subreportParameter name="batchId">
-					<subreportParameterExpression><![CDATA[$P{batchId}]]></subreportParameterExpression>
-				</subreportParameter>
-				<subreportParameter name="SUBREPORT_DIR">
-					<subreportParameterExpression><![CDATA[$P{SUBREPORT_DIR}]]></subreportParameterExpression>
-				</subreportParameter>
-				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
-				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "Onboarded_Employee_Detail_Review_log_subreport.jasper"]]></subreportExpression>
-			</subreport>
-
 			<break>
-				<reportElement uuid="1701bc6d-038a-41cb-b769-77e5becde581" x="0" y="1" width="802" height="1"/>
+				<reportElement uuid="1a1d3900-5e2e-4316-8af1-64da682d97a0" x="0" y="12" width="802" height="1"/>
 			</break>
-
 		</band>
-		<band height="71">
+		<band splitType="Prevent"/>
+		<band height="61" splitType="Prevent">
 			<subreport>
-				<reportElement uuid="4e019887-3ed3-4dfd-8435-4162ced37bc7" x="0" y="21" width="554" height="50"/>
-				<subreportParameter name="batchId">
-					<subreportParameterExpression><![CDATA[$P{batchId}]]></subreportParameterExpression>
-				</subreportParameter>
-				<subreportParameter name="SUBREPORT_DIR"/>
-				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
-				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "Onboarded_employee_Modified_address_subreport.jasper"]]></subreportExpression>
-			</subreport>
-			<staticText>
-				<reportElement uuid="15d75353-00ca-4a99-bdf7-9b0b141bc38e" x="39" y="1" width="476" height="20"/>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
-					<font fontName="Arial" size="10" isBold="true"/>
-				</textElement>
-				<text><![CDATA[Modified Fields]]></text>
-			</staticText>
-		</band>
-		<band height="50">
-			<subreport>
-				<reportElement uuid="868d3bb6-8bd1-488c-aa70-e3e516b7b089" x="1" y="0" width="554" height="50"/>
-				<subreportParameter name="batchId">
-					<subreportParameterExpression><![CDATA[$P{batchId}]]></subreportParameterExpression>
-				</subreportParameter>
-				<subreportParameter name="SUBREPORT_DIR"/>
-				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
-				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "Onboarded_Employee_Modified_Log_Subreport.jasper"]]></subreportExpression>
-			</subreport>
-		</band>
-		<band height="50">
-			<subreport>
-				<reportElement uuid="67377f39-db36-425d-a13d-2593ca443bb7" x="0" y="0" width="554" height="50"/>
-				<subreportParameter name="batchId">
-					<subreportParameterExpression><![CDATA[$P{batchId}]]></subreportParameterExpression>
-				</subreportParameter>
-				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
-				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "Onboarded_employee_modified_wfour_subreport.jasper"]]></subreportExpression>
-			</subreport>
-		</band>
-		<band height="50">
-			<subreport>
-				<reportElement uuid="66275b66-bae4-4c4f-a847-021fc648bf18" x="0" y="0" width="554" height="50"/>
+				<reportElement uuid="c94f833f-e118-48f7-9b04-3f5729beebcf" x="0" y="0" width="553" height="61" isRemoveLineWhenBlank="true"/>
 				<subreportParameter name="batchId">
 					<subreportParameterExpression><![CDATA[$P{batchId}]]></subreportParameterExpression>
 				</subreportParameter>
 				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "Onboarded_Employee_Count_Review_log_subreport.jasper"]]></subreportExpression>
 			</subreport>
-
+		</band>
+		<band height="58" splitType="Prevent">
+			<subreport>
+				<reportElement uuid="3a86446e-a99b-46ff-9d14-962aee1d63ab" x="1" y="2" width="552" height="56" isRemoveLineWhenBlank="true"/>
+				<subreportParameter name="SUBREPORT_DIR"/>
+				<subreportParameter name="onboardtoal">
+					<subreportParameterExpression><![CDATA[$V{onboardtoal}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="batchId">
+					<subreportParameterExpression><![CDATA[$P{batchId}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<returnValue subreportVariable="Onboardlist" toVariable="Onboardlist"/>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "Onboarded_Employee_Detail_Review_log_subreport.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="51" splitType="Prevent">
+			<subreport>
+				<reportElement uuid="65d4a5d6-7851-4f55-83af-6f9f93914a97" x="0" y="0" width="553" height="50" isRemoveLineWhenBlank="true"/>
+				<subreportParameter name="Onboardmodified">
+					<subreportParameterExpression><![CDATA[$V{Onboardmodified}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="batchId">
+					<subreportParameterExpression><![CDATA[$P{batchId}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<returnValue subreportVariable="Onboardmodified" toVariable="Onboardmodified1"/>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "Onboarded_Employee_Modified_Log_Subreport.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="4" splitType="Prevent">
+			<printWhenExpression><![CDATA[($V{DDmodified}== 1 || $V{DDlist}== 1 || $V{DDlog}== 1 ) ? true : false]]></printWhenExpression>
+			<break>
+				<reportElement uuid="e30e4125-26a8-4be4-9e85-476773f521fe" x="0" y="1" width="802" height="1"/>
+			</break>
+		</band>
+		<band height="51" splitType="Prevent">
+			<subreport isUsingCache="false">
+				<reportElement uuid="5fad27d2-7565-4c50-a24a-c225d64a71d2" x="0" y="0" width="553" height="50" isRemoveLineWhenBlank="true"/>
+				<subreportParameter name="batchId">
+					<subreportParameterExpression><![CDATA[$P{batchId}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<returnValue subreportVariable="DDCount" toVariable="DDCount"/>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "Direct_Deposit_employee_review_log.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="51">
+			<subreport>
+				<reportElement uuid="f0aafce8-5293-469f-97b9-299da25ad32b" x="0" y="0" width="553" height="50" isRemoveLineWhenBlank="true"/>
+				<subreportParameter name="SUBREPORT_DIR"/>
+				<subreportParameter name="DDlist">
+					<subreportParameterExpression><![CDATA[$V{DDlist}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="batchId">
+					<subreportParameterExpression><![CDATA[$P{batchId}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<returnValue subreportVariable="DDlist" toVariable="DDlist"/>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "Direct_Deposit_Detail_review_log.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="51">
+			<subreport>
+				<reportElement uuid="ae73c450-50e5-4409-b8b5-aef5d4f68b46" x="0" y="0" width="553" height="50" isRemoveLineWhenBlank="true"/>
+				<subreportParameter name="DDlog">
+					<subreportParameterExpression><![CDATA[$V{DDlog}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="batchId">
+					<subreportParameterExpression><![CDATA[$P{batchId}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<returnValue subreportVariable="DDlog" toVariable="DDlog"/>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "DD_review_log_subreport.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="52">
+			<subreport>
+				<reportElement uuid="65d3e462-a5fa-45bb-8234-d1af4248b7c7" x="0" y="2" width="553" height="50" isRemoveLineWhenBlank="true"/>
+				<subreportParameter name="batchId">
+					<subreportParameterExpression><![CDATA[$P{batchId}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "DD_Employee_Modified_Log_subReport.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="6">
+			<printWhenExpression><![CDATA[( $V{DDmodified} == 1 || $V{DDlog} == 1 || $V{DDlist} == 1 ) ? true : false]]></printWhenExpression>
+			<break>
+				<reportElement uuid="12289aeb-a6ca-42ff-8cd5-bd4db35f17b5" x="0" y="1" width="802" height="1"/>
+			</break>
+		</band>
+		<band height="52">
+			<subreport>
+				<reportElement uuid="83c4e7e1-ae9c-4ab6-9c9e-120bab62a274" x="1" y="0" width="553" height="50"/>
+				<subreportParameter name="batchId">
+					<subreportParameterExpression><![CDATA[$P{batchId}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "Loanout_corp_employee_count__review_log.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="50">
+			<subreport>
+				<reportElement uuid="74b0c26e-e959-413b-b69e-3a0ee527106c" x="1" y="0" width="553" height="50"/>
+				<subreportParameter name="batchId">
+					<subreportParameterExpression><![CDATA[$P{batchId}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="SUBREPORT_DIR"/>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "Loanout_corp_employee_detail_review_log.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="50">
+			<subreport>
+				<reportElement uuid="5af49909-71fc-4a26-9784-7fe64340fdae" x="0" y="0" width="552" height="50"/>
+				<subreportParameter name="batchId">
+					<subreportParameterExpression><![CDATA[$P{batchId}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "W9_review_log_subreport.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+		<band height="50">
+			<subreport>
+				<reportElement uuid="8d6e6774-9596-4eb4-a2aa-a744d456e751" x="0" y="0" width="553" height="50"/>
+				<subreportParameter name="batchId">
+					<subreportParameterExpression><![CDATA[$P{batchId}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "Loanout_corp_Employee_Modified_Log_Subreport.jasper"]]></subreportExpression>
+			</subreport>
 		</band>
 	</detail>
 </jasperReport>
