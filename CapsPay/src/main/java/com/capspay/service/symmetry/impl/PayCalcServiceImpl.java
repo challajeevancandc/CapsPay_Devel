@@ -277,12 +277,12 @@ public class PayCalcServiceImpl implements PayCalcService {
                 }
                 payCalcRequestDto.setPayCalc(payCalcList);
                 PayCalcRequestWrapper payCalcRequestWrapper = new PayCalcRequestWrapper(payCalcRequestDto);
-                String response = this.generatePayCalc(payCalcRequestWrapper, userId);
+                String response = payCalcService.generatePayCalc(payCalcRequestWrapper, userId);
 
                 ObjectMapper objectMapper = new ObjectMapper();
                 objectMapper.configure(SerializationFeature.WRAP_ROOT_VALUE, true);
                 if (response != null && !response.isEmpty()) {
-                    returnStatus = this.processPayCalcResponse(objectMapper.readValue(response, PayCalcResponseDto.class), grossList, userId);
+                    returnStatus = payCalcService.processPayCalcResponse(objectMapper.readValue(response, PayCalcResponseDto.class), grossList, userId);
                     commonDao.saveAPILog("calculateCanadaTaxes", "End of the calculateCanadaTaxes", "Return Status of the Canada tax calculation response process : " + returnStatus, userId + "");
                 } else {
                     commonDao.saveAPILog("calculateCanadaTaxes", "End of the calculateCanadaTaxes", "Response is null", userId + "");
