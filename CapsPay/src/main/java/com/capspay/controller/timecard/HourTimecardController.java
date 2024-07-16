@@ -179,12 +179,6 @@ public class HourTimecardController extends ErrorHandlingController {
 					hourTimecardDto.setCalcError(1);
 				}
 			}
-			if (hourTimecardDto.getTimecardHeaderId() != null  && hourTimecardDto.getTimecardHeaderId() != 0 && hourTimecardDto.getIsPaidGrossFlow() == 1) {
-				TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
-				timecardPaidGrossHeaderDto.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
-				timecardPaidGrossHeaderDto.setUpdateUser(hourTimecardDto.getUpdateUser());
-				timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, 2);
-			}
 
 			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto,htgLog);
 			hourTimecardService.updateTimecardDay(hourTimecardDto.getTimecardHeaderId());
