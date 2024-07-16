@@ -79,5 +79,12 @@ AS
         WHERE
                 tch.Timecard_Header_Id = @P_Timecard_Header_Id
                 AND tch.Is_Deleted = 0
-				AND ISNULL(tc_ded.Is_Not_Taken,0)=0;
+				AND ISNULL(tc_ded.Is_Not_Taken,0)=0
+				AND EXISTS(SELECT 1
+				FROM CapsPay.Tc_Timecard_Deduction tcd
+				JOIN CapsPay.Pr_Deduction_Type dedtype ON dedtype.Deduction_Type_Id = tcd.Deduction_Type_Id AND dedtype.Is_Deleted=0
+				JOIN CapsPay.Pr_Deduction_Class dedclass ON dedclass.Deduction_Class_Id = dedtype.Deduction_Class_Id AND dedclass.Is_Deleted=0
+				WHERE tcd.Timecard_Header_Id=tch.Timecard_Header_Id AND tcd.Is_Deleted=0
+				AND dedclass.Symmetry_Tax_Id IN (2,5)
+				AND tcd.Amount>0);
     END;
