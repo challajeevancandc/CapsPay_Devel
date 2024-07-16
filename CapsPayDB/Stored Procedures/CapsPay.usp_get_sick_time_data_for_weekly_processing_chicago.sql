@@ -409,6 +409,8 @@ AS
                                    FROM   #tmp_sick_accrual_rule
                                    WHERE  is_active = 1
                                           AND is_deleted = 0);
+										  /*
+			Not need for Chicago sickt ime it state is IL 
 
       INSERT INTO #zz_hourly_cards_list
       SELECT timecard_header_id,
@@ -456,7 +458,7 @@ AS
       SET    city = ''
       WHERE  work_state = 'IL'
              AND client_id = 10057;
-
+			 */
       SELECT     tcg.client_id,
 	             tcg.client_sick_time_pool_id,
                  tcg.eor_employee_id,
