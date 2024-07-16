@@ -34,7 +34,8 @@ AS
       DECLARE @V_Corp_Has_401k INT = 0;
       DECLARE @V_Reissue_Batch BIT = 0;
 	  DECLARE @V_Geocode_missing BIT = 0;
-	  DECLARE @V_Pay_Date DATE=(SELECT ig.pay_date FROM CapsPay.Pr_Invoice_Group ig WHERE ig.Invoice_Group_Id=@P_Invoice_Group_Id)
+	  DECLARE @V_Pay_Date DATE=(SELECT ig.pay_date FROM CapsPay.Pr_Invoice_Group ig WHERE ig.Invoice_Group_Id=@P_Invoice_Group_Id);
+
 
       SELECT TOP 1 @V_Reissue_Batch = 1
       FROM   CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
@@ -193,6 +194,7 @@ AS
                                   tcg.pay_type_id,
                                   tcg.is_taxable,
                                   tcg.is_compable,
+								                  tcg.is_worked_hours,
                                   tcg.is_feesable,
 								  ISNULL(proj.Is_Exclude_From_WComp_Validation, 0) AS isExcludeFromWCompValidation
                        FROM       Capspay.Tc_Timecard_Header tch ( NOLOCK )
@@ -224,6 +226,7 @@ AS
                                   tcg.pay_type_id,
                                   tcg.is_taxable,
                                   tcg.is_compable,
+								                  tcg.is_worked_hours,
                                   tcg.is_feesable,
 								  ISNULL(proj.Is_Exclude_From_WComp_Validation, 0) AS isExcludeFromWCompValidation
                        FROM       Capspay.Tc_Timecard_Header tch ( NOLOCK )
@@ -255,6 +258,7 @@ AS
                                   tce.pay_type_id,
                                   tce.is_taxable,
                                   tce.is_compable AS is_compable,
+								                  tce.is_worked_hours AS is_worked_hours,
                                   tce.is_feesable AS is_feesable,
 								  ISNULL(proj.Is_Exclude_From_WComp_Validation, 0) AS isExcludeFromWCompValidation
                        FROM       Capspay.Tc_Timecard_Header tch ( NOLOCK )
@@ -284,6 +288,7 @@ AS
                                    tco.pay_type_id,
                                    is_taxable AS is_taxable,
                                    is_compable AS is_compable,
+								   is_worked_hours AS is_worked_hours,
                                    is_feesable AS is_feesable,
 								   ISNULL(proj.Is_Exclude_From_WComp_Validation, 0) AS isExcludeFromWCompValidation
                         FROM       Capspay.Tc_Timecard_Header tch ( NOLOCK )
@@ -361,8 +366,10 @@ AS
                            END AS Work_state,
                            Tch.timecard_header_id,
                            SUM(Tcg.pay_amount) AS Gross_amount,
-						   tcg.isExcludeFromWCompValidation
-                INTO       #tmp_employee_gross
+						               tcg.isExcludeFromWCompValidation,
+						               tcg.Is_Compable,
+						               tcg.is_worked_hours,wcstate.Is_Based_On_Hours	
+                 INTO       #tmp_employee_gross
                 FROM       Capspay.Ps_Pay_Sheet ps
                 INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.pay_sheet_id = Ps.pay_sheet_id
                                                              AND Tch.is_deleted = 0
@@ -374,7 +381,6 @@ AS
                 INNER JOIN Capspay.Eo_Eor_Employee_Address emp_addr ON Emp.eor_employee_id = Emp_addr.eor_employee_id
                                                                        AND Emp_addr.eor_employee_address_id = Ps.eor_employee_address_res_id
                                                                        AND Emp_addr.is_deleted = 0
-          
 		  INNER JOIN      Capspay.Cl_Project proj ON ig.project_id = proj.project_id
                                                      AND proj.is_deleted = 0
           INNER JOIN      Capspay.Cl_Client cl ON proj.client_id = cl.client_id
@@ -431,7 +437,9 @@ AS
                 GROUP      BY
                   Ps.eor_employee_id,
                   Tch.timecard_header_id,
-				  tcg.isExcludeFromWCompValidation,
+				          tcg.isExcludeFromWCompValidation,
+				          tcg.Is_Compable,
+				          tcg.is_worked_hours,wcstate.Is_Based_On_Hours,
                   CASE
                     WHEN Ig.eor_id = 1
                          AND Loc.country = 'US' THEN
@@ -476,6 +484,16 @@ AS
                       COALESCE(Emp_addr.state, sui_state.sui_state, tcb.work_state)
                   END;
 
+								IF NOT EXISTS
+			(
+			    SELECT 1
+			    FROM #tmp_employee_gross t1
+			    WHERE t1.Is_Compable = 1
+			          AND t1.is_worked_hours = 0
+			          AND t1.Work_state = 'WA'
+			          AND t1.Is_Based_On_Hours = 1
+			)
+			BEGIN
                 INSERT INTO Capspay.Pr_Invoice_Messages
                             (invoice_id,
                              invoice_sheet_id,
@@ -504,7 +522,8 @@ AS
                 WHERE      Emp.is_deleted = 0
                            AND T2.work_state IS NULL
                            AND @V_Reissue_Batch = 0
-						   AND t1.isExcludeFromWCompValidation = 0;
+						   AND t1.isExcludeFromWCompValidation = 0
+						   END
 
 
                 SELECT @V_Missing_Workers_Comp_Tc_Count = @@ROWCOUNT;
