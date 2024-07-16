@@ -24,7 +24,21 @@ public class PayCalcDAOImpl implements PayCalcDAO {
         logger.info("GtnCalculationDaoImpl -> getTaxableGrossList");
         Map<String, Object> params = new HashMap<String, Object>();
         params.put("invoiceGroupId", invoiceGroupId);
-        return sessionTemplate.selectList("payCalcSqlMap.getCanadaTaxableGrossList", params);
+        List<PayCalcGrossWagesDTO> grossWagesList = sessionTemplate.selectList("payCalcSqlMap.getCanadaTaxableGrossList", params);
+        List<PayCalcGrossWagesDTO> monthlyGrossWagesList = sessionTemplate.selectList("payCalcSqlMap.getCanadaMonthlyGrossList", params);
+        List<PayCalcGrossWagesDTO> quarterlyGrossWagesList = sessionTemplate.selectList("payCalcSqlMap.getCanadaQuarterlyGrossList", params);
+        List<PayCalcGrossWagesDTO> yearlyGrossWagesList = sessionTemplate.selectList("payCalcSqlMap.getCanadaYearlyGrossList", params);
+
+        for (int i = 0; i < grossWagesList.size(); i++) {
+            PayCalcGrossWagesDTO grossWage = grossWagesList.get(i);
+
+            // Set monthly, quarterly, and yearly gross wages from the other lists
+            grossWage.setMonthlyGrossWages(monthlyGrossWagesList.get(i).getGrossWages());
+            grossWage.setQuarterlyGrossWages(quarterlyGrossWagesList.get(i).getGrossWages());
+            grossWage.setYearlyGrossWages(yearlyGrossWagesList.get(i).getGrossWages());
+        }
+
+        return grossWagesList;
     }
 
 }

@@ -131,9 +131,9 @@ public class PayCalcServiceImpl implements PayCalcService {
                             wage1.setHasNexus(false);
                             wage1.setHours(grossRow.getHours());
                             wage1.setGrossWages(grossRow.getGrossWages());
-                            wage1.setMtdWages(0);
-                            wage1.setQtdWages(0);
-                            wage1.setYtdWages(0);
+                            wage1.setMtdWages(grossRow.getMonthlyGrossWages());
+                            wage1.setQtdWages(grossRow.getQuarterlyGrossWages());
+                            wage1.setYtdWages(grossRow.getYearlyGrossWages());
                             wages.add(wage1);
 
                             //For CanadaTaXItem
@@ -145,9 +145,9 @@ public class PayCalcServiceImpl implements PayCalcService {
                             wage.setHasNexus(false);
                             wage.setHours(grossRow.getHours());
                             wage.setGrossWages(grossRow.getGrossWages());
-                            wage.setMtdWages(0);
-                            wage.setQtdWages(0);
-                            wage.setYtdWages(0);
+                            wage.setMtdWages(grossRow.getMonthlyGrossWages());
+                            wage.setQtdWages(grossRow.getQuarterlyGrossWages());
+                            wage.setYtdWages(grossRow.getYearlyGrossWages());
                             wages.add(wage);
                             payCalc.setWages(wages);
 
@@ -239,9 +239,9 @@ public class PayCalcServiceImpl implements PayCalcService {
                             payCalc.getWages().get(0).setHours(payCalc.getWages().get(0).getHours().add(grossRow.getHours())); // Add hours to Federal wage
                             wage.setGrossWages(grossRow.getGrossWages());
                             payCalc.getWages().get(0).setGrossWages(payCalc.getWages().get(0).getGrossWages().add(grossRow.getGrossWages())); // Add gross wages to Federal wage
-                            wage.setMtdWages(0);
-                            wage.setQtdWages(0);
-                            wage.setYtdWages(0);
+                            wage.setMtdWages(grossRow.getMonthlyGrossWages());
+                            wage.setQtdWages(grossRow.getQuarterlyGrossWages());
+                            wage.setYtdWages(grossRow.getYearlyGrossWages());
                             payCalc.getWages().add(wage);
 
                             //For CanadaTaXItem
@@ -350,9 +350,11 @@ public class PayCalcServiceImpl implements PayCalcService {
     public Boolean processPayCalcResponse(PayCalcResponseDto responseDto, List<PayCalcGrossWagesDTO> grossList, Integer userId ) {
         try {
             commonDao.saveAPILog("processPayCalcResponse", "Started PayCalc response processing to EOR TAX", "", userId+"");
+
             if (responseDto != null && responseDto.getPayCalcResponse() != null) {
                 PayCalcResponseDto.PayCalcResponse response = responseDto.getPayCalcResponse();
 
+            if(response.getPayCalc() != null && response.getPayCalc().size() > 0) {
                 response.getPayCalc().forEach(payCalc -> {
                     logger.info("Employee ID: " + payCalc.getEmployeeID());
                     Long employeeId = decodeEmployeeId(Long.parseLong(payCalc.getEmployeeID()));
@@ -414,6 +416,11 @@ public class PayCalcServiceImpl implements PayCalcService {
                         gtnCalculationDao.saveOrUpdateEorTaxes(eorTax);
                     });
                 });
+            } else {
+                logger.info("No PayCalc data found in the response.");
+                commonDao.saveAPILog("processPayCalcResponse", "No PayCalc data found in the response", "Response Error message is = "+response.getErrorStatus().getErrorMessage(), userId + "");
+                return false;
+            }
             } else {
                 logger.info("Invalid response received.");
                 commonDao.saveAPILog("processPayCalcResponse", "Invalid response received", "The Response of the PayCalc is Invalid" , userId+"");

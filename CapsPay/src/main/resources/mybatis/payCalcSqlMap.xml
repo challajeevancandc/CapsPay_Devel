@@ -8,4 +8,16 @@
         EXEC CapsPay.usp_get_canada_tax_wages #{invoiceGroupId};
     </select>
 
+    <select id="getCanadaMonthlyGrossList" parameterType="java.util.Map" resultType="com.capspay.dto.symmetry.PayCalcGrossWagesDTO">
+        EXEC CapsPay.usp_get_canada_tax_wages_month_list #{invoiceGroupId};
+    </select>
+
+    <select id="getCanadaQuarterlyGrossList" parameterType="java.util.Map" resultType="com.capspay.dto.symmetry.PayCalcGrossWagesDTO">
+        EXEC CapsPay.usp_get_canada_tax_wages_quarter_list #{invoiceGroupId};
+    </select>
+
+    <select id="getCanadaYearlyGrossList" parameterType="java.util.Map" resultType="com.capspay.dto.symmetry.PayCalcGrossWagesDTO">
+        EXEC CapsPay.usp_get_canada_tax_wages_ytd_list #{invoiceGroupId};
+    </select>
+
 </mapper>

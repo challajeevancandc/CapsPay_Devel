@@ -12,6 +12,9 @@ public class PayCalcGrossWagesDTO {
     private String calcMethodSupplementalWages;
     private BigDecimal hours;
     private BigDecimal grossWages;
+    private BigDecimal monthlyGrossWages;
+    private BigDecimal quarterlyGrossWages;
+    private BigDecimal yearlyGrossWages;
     private String payFrequency;
 
     private Integer taxTypeId;
@@ -27,7 +30,7 @@ public class PayCalcGrossWagesDTO {
 
     public PayCalcGrossWagesDTO(Long employeeId, Long timecardHeaderId, String locationCode, String wageType,
                        String calcMethodRegularWages, String calcMethodSupplementalWages,
-                                BigDecimal hours, BigDecimal grossWages, String payFrequency, Integer taxTypeId, String taxType, String state, String country, String payDate) {
+                                BigDecimal hours, BigDecimal grossWages, BigDecimal monthlyGrossWages, BigDecimal quarterlyGrossWages, BigDecimal yearlyGrossWages, String payFrequency, Integer taxTypeId, String taxType, String state, String country, String payDate) {
         this.employeeId = employeeId;
         this.timecardHeaderId = timecardHeaderId;
         this.locationCode = locationCode;
@@ -36,6 +39,9 @@ public class PayCalcGrossWagesDTO {
         this.calcMethodSupplementalWages = calcMethodSupplementalWages;
         this.hours = hours;
         this.grossWages = grossWages;
+        this.monthlyGrossWages = monthlyGrossWages;
+        this.quarterlyGrossWages = quarterlyGrossWages;
+        this.yearlyGrossWages = yearlyGrossWages;
         this.payFrequency = payFrequency;
         this.taxTypeId = taxTypeId;
         this.taxType = taxType;
@@ -109,6 +115,30 @@ public class PayCalcGrossWagesDTO {
 
     public void setGrossWages(BigDecimal grossWages) {
         this.grossWages = grossWages;
+    }
+
+    public BigDecimal getMonthlyGrossWages() {
+        return monthlyGrossWages;
+    }
+
+    public void setMonthlyGrossWages(BigDecimal monthlyGrossWages) {
+        this.monthlyGrossWages = monthlyGrossWages;
+    }
+
+    public BigDecimal getQuarterlyGrossWages() {
+        return quarterlyGrossWages;
+    }
+
+    public void setQuarterlyGrossWages(BigDecimal quarterlyGrossWages) {
+        this.quarterlyGrossWages = quarterlyGrossWages;
+    }
+
+    public BigDecimal getYearlyGrossWages() {
+        return yearlyGrossWages;
+    }
+
+    public void setYearlyGrossWages(BigDecimal yearlyGrossWages) {
+        this.yearlyGrossWages = yearlyGrossWages;
     }
 
     public String getPayFrequency() {

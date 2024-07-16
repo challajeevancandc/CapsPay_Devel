@@ -93,9 +93,9 @@ public class PayCalcRequestDto {
         private String calcMethodSupplementalWages;
         private BigDecimal hours;
         private BigDecimal grossWages;
-        private double qtdWages;
-        private double mtdWages;
-        private double ytdWages;
+        private BigDecimal qtdWages;
+        private BigDecimal mtdWages;
+        private BigDecimal ytdWages;
         private boolean hasNexus;
 
 
@@ -147,27 +147,27 @@ public class PayCalcRequestDto {
             this.grossWages = grossWages;
         }
 
-        public double getQtdWages() {
+        public BigDecimal getQtdWages() {
             return qtdWages;
         }
 
-        public void setQtdWages(double qtdWages) {
+        public void setQtdWages(BigDecimal qtdWages) {
             this.qtdWages = qtdWages;
         }
 
-        public double getMtdWages() {
+        public BigDecimal getMtdWages() {
             return mtdWages;
         }
 
-        public void setMtdWages(double mtdWages) {
+        public void setMtdWages(BigDecimal mtdWages) {
             this.mtdWages = mtdWages;
         }
 
-        public double getYtdWages() {
+        public BigDecimal getYtdWages() {
             return ytdWages;
         }
 
-        public void setYtdWages(double ytdWages) {
+        public void setYtdWages(BigDecimal ytdWages) {
             this.ytdWages = ytdWages;
         }
 
