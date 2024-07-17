@@ -104,6 +104,17 @@ AS
             );
 
         --scale rate check for schedule occupation based on effective date
+
+			DROP TABLE IF EXISTS #tmp_Work_Start_Date
+			SELECT DISTINCT tch.Timecard_Header_Id AS Timecard_Header_Id,MIN(tcg.Work_Start_Date) AS Work_Start_Date
+			INTO #tmp_Work_Start_Date
+			FROM CapsPay.Tc_Timecard_Gross tcg
+			INNER JOIN CapsPay.Tc_Timecard_Header tch
+			ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id AND tch.Is_Deleted = 0
+			WHERE tch.Batch_Id =@P_Batch_Id AND tcg.Is_Deleted =0
+			GROUP BY tch.Timecard_Header_Id
+
+
         SELECT
                 Timecard_Header_Id,
                 MAX(scale_rate.Effective_Date) AS effective_date
@@ -116,13 +127,15 @@ AS
                     SELECT  DISTINCT
                             tch.Timecard_Header_Id,
                             occ.Schedule_Occupation_Id AS Schedule_occupation_id,
-                            tch.Start_Of_Week
+                            tch.Start_Of_Week,twd.Work_Start_Date
                     FROM
                             CapsPay.Tc_Timecard_Header tch
                         INNER JOIN
                             CapsPay.Em_Occupation      occ
                                 ON occ.Occupation_Id   = tch.Occupation_Id
                                    AND  occ.Is_Deleted = 0
+								   LEFT JOIN #tmp_Work_Start_Date twd
+								   ON twd.Timecard_Header_Id = tch.Timecard_Header_Id
                     WHERE
                             tch.Batch_Id       = @P_Batch_Id
                             AND tch.Is_Deleted = 0
@@ -131,7 +144,7 @@ AS
                     ON Sched_occ.Schedule_occupation_id = scale_rate.Schedule_Occupation_Id
                        AND  scale_rate.Is_Deleted       = 0
         WHERE
-                scale_rate.Effective_Date <= Start_Of_Week
+                scale_rate.Effective_Date <= COALESCE(Work_Start_Date, Start_Of_Week)
         GROUP BY
                 Sched_occ.Timecard_Header_Id;
 
