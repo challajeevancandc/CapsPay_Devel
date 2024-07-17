@@ -355,54 +355,35 @@ public class PayCalcServiceImpl implements PayCalcService {
                 PayCalcResponseDto.PayCalcResponse response = responseDto.getPayCalcResponse();
 
             if(response.getPayCalc() != null && response.getPayCalc().size() > 0) {
+
                 response.getPayCalc().forEach(payCalc -> {
-                    logger.info("Employee ID: " + payCalc.getEmployeeID());
                     Long employeeId = decodeEmployeeId(Long.parseLong(payCalc.getEmployeeID()));
+                    logger.info("Employee ID: " + employeeId);
+
                     payCalc.getTaxCalculation().forEach(taxCalculation -> {
                         logger.info("Tax Calculation for Location: " + taxCalculation.getLocationCode());
                         logger.info("Tax Amount: " + taxCalculation.getTaxAmount());
 
                         EorTax eorTax = new EorTax();
-
                         eorTax.setAmount(BigDecimal.valueOf(taxCalculation.getTaxAmount()));
                         eorTax.setTaxableAmount(BigDecimal.valueOf(taxCalculation.getSubjectWages()));
                         eorTax.setAmountCalculatedOn(BigDecimal.valueOf(taxCalculation.getGrossWages()));
                         eorTax.setTaxRate(BigDecimal.valueOf(taxCalculation.getRate()));
                         eorTax.setGeoCode("00-000-0000");
-
-                        // Find matching gross information
-                        boolean found = false;
-                        for (PayCalcGrossWagesDTO gross : grossList) {
-                            if (gross.getLocationCode().equals(taxCalculation.getLocationCode()) &&
-                                    gross.getGrossWages().compareTo(BigDecimal.valueOf(taxCalculation.getGrossWages())) == 0 && gross.getEmployeeId().equals(employeeId)) {
-                                eorTax.setTimecardHeaderId(gross.getTimecardHeaderId());
-                                eorTax.setPayYearMonth(Integer.parseInt(gross.getPayDate().substring(0, 7).replace("-", "")));
-                                eorTax.setOriginalPayYearMonth(Integer.parseInt(gross.getPayDate().substring(0, 7).replace("-", "")));
-                                eorTax.setCountry(gross.getCountry());
-                                eorTax.setState(gross.getState());
-                                eorTax.setTaxType(taxCalculation.getUniqueTaxID());
-                                eorTax.setTaxTypeId(gross.getTaxTypeId());
-                                found = true;
-                                break;
-                            } else if ("80-000-0000".equalsIgnoreCase(taxCalculation.getLocationCode()) &&
-                                    gross.getGrossWages().compareTo(BigDecimal.valueOf(taxCalculation.getGrossWages())) == 0 && gross.getEmployeeId().equals(employeeId)) {
-                                eorTax.setTaxType("80-000-0000-FIT-000");
-                                eorTax.setTaxTypeId(13312);
-                                eorTax.setTimecardHeaderId(gross.getTimecardHeaderId());
-                                eorTax.setPayYearMonth(Integer.parseInt(gross.getPayDate().substring(0, 7).replace("-", "")));
-                                eorTax.setOriginalPayYearMonth(Integer.parseInt(gross.getPayDate().substring(0, 7).replace("-", "")));
-                                eorTax.setCountry(gross.getCountry());
-                                eorTax.setState(gross.getState());
-                                found = true;
-                                break;
-                            }
+                        eorTax.setPayYearMonth(Integer.parseInt(grossList.get(0).getPayDate().substring(0, 7).replace("-", "")));
+                        //eorTax.setOriginalPayYearMonth(Integer.parseInt(grossList.get(0).getPayDate().substring(0, 7).replace("-", "")));
+                        eorTax.setCountry("CA");
+                        if ("80-000-0000".equalsIgnoreCase(taxCalculation.getLocationCode())){
+                            eorTax.setTaxType("80-000-0000-FIT-000");
+                            eorTax.setTaxTypeId(13312);
+                            eorTax.setTimecardHeaderId(grossList.stream().filter(gross -> gross.getEmployeeId().equals(employeeId)).findFirst().get().getTimecardHeaderId());
+                            eorTax.setState("");
+                        } else {
+                            eorTax.setTaxType(taxCalculation.getUniqueTaxID());
+                            eorTax.setTaxTypeId(grossList.stream().filter(gross -> gross.getTaxType().equals(taxCalculation.getUniqueTaxID())).findFirst().get().getTaxTypeId());
+                            eorTax.setTimecardHeaderId(grossList.stream().filter(gross -> gross.getEmployeeId().equals(employeeId)).findFirst().get().getTimecardHeaderId());
+                            eorTax.setState(grossList.stream().filter(gross -> gross.getEmployeeId().equals(employeeId) && gross.getLocationCode().equals(taxCalculation.getLocationCode())).findFirst().get().getState());
                         }
-
-                        if (!found) {
-                            logger.info("No matching gross information found for tax calculation.");
-                            return; // Skip saving EorTax if no match found
-                        }
-
                         eorTax.setIsEmployeeTax(1);
                         eorTax.setIsSupplementalPay(0);
                         eorTax.setIsPending(0);
@@ -412,7 +393,6 @@ public class PayCalcServiceImpl implements PayCalcService {
                         eorTax.setUpdateDatetime(new java.util.Date());
                         eorTax.setUpdateUser(userId);
                         eorTax.setIsCourtesyTax(0);
-
                         gtnCalculationDao.saveOrUpdateEorTaxes(eorTax);
                     });
                 });
