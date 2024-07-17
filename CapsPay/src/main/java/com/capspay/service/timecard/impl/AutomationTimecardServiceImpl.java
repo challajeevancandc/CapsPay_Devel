@@ -562,7 +562,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 
 				res=payrollInputDao.processReviewTimecards(payrollIp.getPayrollInputId(), input.getIpcpUser());
 				logger.info(batchId+" review response - "+res);
-				
+				commonDao.saveAPILog(methodName,"processReviewTimecards : "+batchId, "process review timecard response - " +res, input.getIpcpUser().toString());
 				if(res!=null && res>0) {
 					if(res==2) {
 						coordList=coordinatorDao.getClientCoordinatorListForClient(clientId);
