@@ -276,21 +276,23 @@ public class CreateOrgServiceV2 {
 	public Integer updateMissingOrganizationInfoInCapsPay(Integer externalId, Boolean isClient, String token, String displayName, String paramId, String jobType,String updatedBy)throws IOException {
 		commonDao.saveAPILog(jobType,paramId, "updateMissingOrganizationInfoInCapsPay  by FMS started for externalId:"+externalId+" and displayName: "+displayName+" isclient: "+isClient+" paramId: "+paramId+" jobType:"+jobType,updatedBy);
 		List<GetOrganizationsVO> responseVO = this.getOrganizationsByExternalId(token, externalId, jobType,paramId,updatedBy);
-		List<GetOrganizationsVO> matchingResponseVO = responseVO.stream()
-				.filter(c -> c.getExternalId() != null && c.getExternalId().equals(String.valueOf(externalId)) && c.getDisplayName().equals(displayName))
-				.collect(Collectors.toList());
-
+		List<GetOrganizationsVO> matchingResponseVO =null;
+		if(responseVO !=null && !responseVO.isEmpty()) {
+			matchingResponseVO = responseVO.stream()
+					.filter(c -> c.getExternalId() != null && c.getExternalId().equals(String.valueOf(externalId)) && c.getDisplayName().equals(displayName))
+					.collect(Collectors.toList());
+		}
 		if(matchingResponseVO != null && !matchingResponseVO.isEmpty()) {
 			GetOrganizationsVO vo = matchingResponseVO.get(0);
 			commonDao.saveAPILog(jobType,paramId, "FMS details matching with CapsPay details orgid: "+vo.getId()+" display name: "+vo.getDisplayName()+" parent id: "+vo.getParentId(),updatedBy);
-			//commonDao.saveAPILog("updateMissingOrganizationInfoInCapsPay","client details"," client id: "+clientDetails.get(0).getClientId()+" client name: "+clientDetails.get(0).getClientName()+" client org id : "+ clientDetails.get(0).getClientOrgId()+" client parent id: "+clientDetails.get(0).getClientParentId()+" parent org id: "+clientDetails.get(0).getParentClientOrgId(),updatedBy);
 			if(isClient != null) {
 				if(isClient) {
 					List<ClientHeaderComboDto> clientDetails = clientDao.getClientDetailByClientId(externalId);
-					commonDao.saveAPILog(jobType,paramId, "Updating Client Details in CapsPay for externalId"+externalId+" with orgid:"+vo.getId()+" and parent client orgid:"+clientDetails.get(0).getParentClientOrgId(),updatedBy);
-					clientDao.updateClientOrgDetails(Integer.parseInt(vo.getExternalId()), vo.getId(), clientDetails.get(0).getParentClientOrgId());
-					//clientDao.updateParentClientOrgDetails(Integer.parseInt(vo.getExternalId()), clientDetails.get(0).getClientParentId(), vo.getId());
-
+					if(clientDetails !=null && !clientDetails.isEmpty()) {
+						commonDao.saveAPILog(jobType, paramId, "Updating Client Details in CapsPay for externalId" + externalId + " with orgid:" + vo.getId() + " and parent client orgid:" + clientDetails.get(0).getParentClientOrgId(), updatedBy);
+						clientDao.updateClientOrgDetails(Integer.parseInt(vo.getExternalId()), vo.getId(), clientDetails.get(0).getParentClientOrgId());
+						//clientDao.updateParentClientOrgDetails(Integer.parseInt(vo.getExternalId()), clientDetails.get(0).getClientParentId(), vo.getId());
+					}
 				} else {
 					commonDao.saveAPILog(jobType,paramId, "Updating Project Details in CapsPay for externalId"+externalId+" with orgid: "+vo.getId(),updatedBy);
 					projectDao.updateProjectOrgDetails(Integer.parseInt(vo.getExternalId()), vo.getId());
