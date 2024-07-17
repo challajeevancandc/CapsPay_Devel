@@ -8,6 +8,7 @@ import com.capspay.dto.eor.NetCalcDetailsDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
+import com.capspay.model.gtn.InvoiceGroup;
 
 public interface PreInvoiceAuditService {
 	
@@ -55,5 +56,7 @@ public interface PreInvoiceAuditService {
 	PreInvoiceAuditDto ProcressPensionBatch(Long batchId, Integer updateUser) throws Exception;
 	
 	//PreInvoiceAuditDto checkNetCalcError(PreInvoiceAuditDto preInvoiceAuditDto);
+
+	InvoiceGroup saveOrUpdateInvoiceGroup(InvoiceGroup invoiceGroup) throws Exception;
 
 	}

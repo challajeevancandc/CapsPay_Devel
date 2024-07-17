@@ -687,7 +687,7 @@ public class ConsumerProcessService {
 					invoiceGroupData.setPayDate(DateUtil.getCurrentDate());
 					invoiceGroupData.setUpdateUser(printJobs.get(0).getUserId());
 					invoiceGroupData.setUpdatedOn(new Date());
-					preInvoiceAuditDao.saveOrUpdateInvoiceGroup(invoiceGroupData);
+					preInvoiceAuditService.saveOrUpdateInvoiceGroup(invoiceGroupData);
 				}
 			}
 			return;
