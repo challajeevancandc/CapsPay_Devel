@@ -128,7 +128,7 @@ BEGIN
             File_Input_Received = @json
         FROM CapsPay.File_Input fi
         WHERE fi.File_Reference_Id = @fileKeys AND fi.Is_Deleted=0
-		AND fi.isnull(File_Type,'')='TIMECARD_REVIEW';
+		AND isnull(fi.File_Type,'')='TIMECARD_REVIEW';
 
 
 
