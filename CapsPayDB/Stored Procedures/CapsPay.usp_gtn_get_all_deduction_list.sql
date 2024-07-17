@@ -2,7 +2,7 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-ALTER PROCEDURE [CapsPay].[usp_gtn_get_all_deduction_list]
+CREATE PROCEDURE [CapsPay].[usp_gtn_get_all_deduction_list]
 
     @P_Invoice_Group_Id BIGINT ,
     @P_Pay_Date VARCHAR(30) 
@@ -3184,7 +3184,6 @@ BEGIN
                     ON a.timecardDeductionId = t.timecardDeductionId
                        AND a.timecardHeaderId = t.timecardHeaderId
                        AND a.workPeriod = t.workPeriod;
-
 
 
             IF EXISTS (SELECT 1 FROM #tmp_results WHERE description LIKE 'CANADA%')
