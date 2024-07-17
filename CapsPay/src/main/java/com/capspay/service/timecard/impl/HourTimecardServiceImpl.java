@@ -1816,7 +1816,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	@Override
 	public HomeStateForBDDto validateHomeStateForBatchDefault(HomeStateForBDDto homeState) throws Exception {
 		logger.info("HourTimecardServiceImpl -> validateHomeState");
-
+		commonDao.saveAPILog("validateHomeStateForBatchDefault", "Validate HomeState", "Method Started ", "");
 		HomeStateForBDDto homeStateDto = new HomeStateForBDDto();
 		homeStateDto = hourTimecardDao.getHomeStateLocationIdforBD(homeState.getProjectId(), homeState.getEorEmployeeId());
 
