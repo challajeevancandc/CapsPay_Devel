@@ -208,7 +208,6 @@ public class CreateOrgServiceV2 {
 		}
 			commonDao.saveAPILog(jobType,paramId, "Update org call to FMS starts at :"+new Timestamp(new Date().getTime())+"",updatedBy);
 
-		commonDao.saveAPILog("createOrUpdateOrganization","http client call start","input body: "+input.getContent(),updatedBy);
 		HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.CREATE_UPDATE_ORG_URL, input, headers);
 		HttpEntity responseEntity  = httpResponse.getEntity();
 		ObjectMapper objectMapper = new ObjectMapper(); 
@@ -284,10 +283,10 @@ public class CreateOrgServiceV2 {
 		if(matchingResponseVO != null && !matchingResponseVO.isEmpty()) {
 			GetOrganizationsVO vo = matchingResponseVO.get(0);
 			commonDao.saveAPILog(jobType,paramId, "FMS details matching with CapsPay details orgid: "+vo.getId()+" display name: "+vo.getDisplayName()+" parent id: "+vo.getParentId(),updatedBy);
-			List<ClientHeaderComboDto> clientDetails = clientDao.getClientDetailByClientId(externalId);
-			commonDao.saveAPILog("updateMissingOrganizationInfoInCapsPay","client details"," client id: "+clientDetails.get(0).getClientId()+" client name: "+clientDetails.get(0).getClientName()+" client org id : "+ clientDetails.get(0).getClientOrgId()+" client parent id: "+clientDetails.get(0).getClientParentId()+" parent org id: "+clientDetails.get(0).getParentClientOrgId(),updatedBy);
+			//commonDao.saveAPILog("updateMissingOrganizationInfoInCapsPay","client details"," client id: "+clientDetails.get(0).getClientId()+" client name: "+clientDetails.get(0).getClientName()+" client org id : "+ clientDetails.get(0).getClientOrgId()+" client parent id: "+clientDetails.get(0).getClientParentId()+" parent org id: "+clientDetails.get(0).getParentClientOrgId(),updatedBy);
 			if(isClient != null) {
 				if(isClient) {
+					List<ClientHeaderComboDto> clientDetails = clientDao.getClientDetailByClientId(externalId);
 					commonDao.saveAPILog(jobType,paramId, "Updating Client Details in CapsPay for externalId"+externalId+" with orgid:"+vo.getId()+" and parent client orgid:"+clientDetails.get(0).getParentClientOrgId(),updatedBy);
 					clientDao.updateClientOrgDetails(Integer.parseInt(vo.getExternalId()), vo.getId(), clientDetails.get(0).getParentClientOrgId());
 					//clientDao.updateParentClientOrgDetails(Integer.parseInt(vo.getExternalId()), clientDetails.get(0).getClientParentId(), vo.getId());
