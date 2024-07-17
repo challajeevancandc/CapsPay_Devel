@@ -57,8 +57,8 @@ BEGIN
                         Status,
                         Employee_Type_Id
           FROM #tmp_details
-          WHERE (@P_Employee_Type_Id = 2 AND Employee_Type_Id = 2)
-   OR (@P_Employee_Type_Id <> 2 AND Employee_Type_Id <> 2);
+          WHERE ((@P_Employee_Type_Id = 2 AND Employee_Type_Id = 2)
+   OR (@P_Employee_Type_Id <> 2 AND Employee_Type_Id <> 2));
     END;
     ELSE IF (@P_Addr_Line_1 IS NOT NULL)
     BEGIN
@@ -73,8 +73,8 @@ BEGIN
            AND emp_add.Country          = @P_Country
            AND emp_add.Is_Deleted       = 0
            AND emp_add.Is_Latest        = 1
-		   AND  (@P_Employee_Type_Id = 2 AND tmp_add.Employee_Type_Id  = 2)
-   OR (@P_Employee_Type_Id <> 2 AND tmp_add.Employee_Type_Id  <> 2);
+		   AND  ((@P_Employee_Type_Id = 2 AND tmp_add.Employee_Type_Id  = 2)
+   OR (@P_Employee_Type_Id <> 2 AND tmp_add.Employee_Type_Id  <> 2));
 
     END;
 
