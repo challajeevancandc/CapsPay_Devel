@@ -30,6 +30,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang.StringEscapeUtils;
 import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang.exception.ExceptionUtils;
 import org.apache.http.HttpResponse;
 import org.json.simple.JSONObject;
 import org.slf4j.Logger;
@@ -802,9 +803,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	public JSONObject uploadToFMSPayrollBackupTemplate(BatchFileUploadDto batchFileUploadDto ) throws Exception {
 		JSONObject jsonVo = new JSONObject();
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		String params= StringEscapeUtils.escapeHtml(batchFileUploadDto.getBatchId()+"");
+		String jobType=StringEscapeUtils.escapeHtml("PRBKP");
 		try {
-			String params= StringEscapeUtils.escapeHtml(batchFileUploadDto.getBatchId()+"");
-			String jobType=StringEscapeUtils.escapeHtml("PRBKP");
 			Integer fileInputId;
 			if(batchFileUploadDto.isFMSUpload() == true){
 				commonDao.saveAPILog(methodName, "File upload to FMS", "FMS upload request. File Name is "+batchFileUploadDto.getFile().getOriginalFilename(),batchFileUploadDto.getCreatedBy()+"");
@@ -868,6 +869,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				}
 			}
 		} catch (Exception e) {
+			commonDao.saveAPILog(methodName, "File upload to FMS", "Error occured for batch "+params+" :"+ ExceptionUtils.getStackTrace(e),null);
 			jsonVo.put("status", "Error");
 			jsonVo.put("msg", e.getMessage());
 			timecardDao.uploadReviewTimecardFile(batchFileUploadDto.getFileName() ,batchFileUploadDto.getBatchId(), batchFileUploadDto.getCreatedBy()
@@ -882,11 +884,10 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			if (!"PROD".equals(serverEnvironment)) {
 				environmentName = serverEnvironment;
 			}
-
 			//logger.info("environmentName : " + environmentName);
 			String subject = "Errored: Batch File Upload to FMS - " + environmentName + "" + format.format(date);
 			emailService.sendEmail(environment.getProperty("CAPSPAY_DEV_EMAIL"), null, subject,
-					"Batch file upload failed due to Error : " + e.getLocalizedMessage()+e.getMessage());
+					"Batch ("+params+") file upload failed due to Error : " + e.getLocalizedMessage()+e.getMessage());
 			throw new Exception("Error while uploading file for "+ batchFileUploadDto.getBatchId()+"\n"+e.getMessage());
 		}
 		return jsonVo;
