@@ -210,6 +210,24 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				if(mp!=null) {
 				eorEmployeeDataDto.setEorEmployeeMasterId(Integer.valueOf(mp.get("masterId")+""));
 				eorEmployeeDataDto.setUpdateCount(Integer.valueOf(mp.get("updateCount")+""));
+				}else{
+						AddressVerificationData avd = new AddressVerificationData();
+						avd.setOriginalAddress1(eorEmployeeDataDto.getpAddressLine1());
+						avd.setOriginalAddress2(EMPTY_STRING);
+						avd.setOriginalCity(eorEmployeeDataDto.getpCity());
+						avd.setOriginalState(eorEmployeeDataDto.getpState());
+						avd.setOriginalZip(eorEmployeeDataDto.getpZip());
+						eorEmployeeDataDto.setpAddressLine1(getFormattedAddress(eorEmployeeDataDto.getpAddressLine1()));
+						avd.setOriginalAddress(eorEmployeeDataDto.getpAddressLine1()
+								+ STR_COMMA_SPACE + EMPTY_STRING
+								+ STR_COMMA_SPACE + eorEmployeeDataDto.getpCity()
+								+ STR_COMMA_SPACE + eorEmployeeDataDto.getpState()
+								+ STR_COMMA_SPACE + eorEmployeeDataDto.getpZip());
+						avd = addressVerificationService.geoCodeAddress(avd);
+						if(!avd.isGeoCoded()){
+							eorEmployeeDataDto.setAddressMessage("Error in Permanent Address");
+							throw new Exception("Not able to geocode address. Please verify");
+						}
 				}
 			}
 			Integer empDeleted=eorEmployeeDataDto.getDeleted();
