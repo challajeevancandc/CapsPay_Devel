@@ -8,6 +8,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
+import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,17 +26,33 @@ public class PayCalcDAOImpl implements PayCalcDAO {
         Map<String, Object> params = new HashMap<String, Object>();
         params.put("invoiceGroupId", invoiceGroupId);
         List<PayCalcGrossWagesDTO> grossWagesList = sessionTemplate.selectList("payCalcSqlMap.getCanadaTaxableGrossList", params);
-        List<PayCalcGrossWagesDTO> monthlyGrossWagesList = sessionTemplate.selectList("payCalcSqlMap.getCanadaMonthlyGrossList", params);
-        List<PayCalcGrossWagesDTO> quarterlyGrossWagesList = sessionTemplate.selectList("payCalcSqlMap.getCanadaQuarterlyGrossList", params);
-        List<PayCalcGrossWagesDTO> yearlyGrossWagesList = sessionTemplate.selectList("payCalcSqlMap.getCanadaYearlyGrossList", params);
 
-        for (int i = 0; i < grossWagesList.size(); i++) {
-            PayCalcGrossWagesDTO grossWage = grossWagesList.get(i);
+        if (grossWagesList != null && grossWagesList.size() > 0) {
 
-            // Set monthly, quarterly, and yearly gross wages from the other lists
-            grossWage.setMonthlyGrossWages(monthlyGrossWagesList.get(i).getGrossWages());
-            grossWage.setQuarterlyGrossWages(quarterlyGrossWagesList.get(i).getGrossWages());
-            grossWage.setYearlyGrossWages(yearlyGrossWagesList.get(i).getGrossWages());
+            List<PayCalcGrossWagesDTO> monthlyGrossWagesList = sessionTemplate.selectList("payCalcSqlMap.getCanadaMonthlyGrossList", params);
+            List<PayCalcGrossWagesDTO> quarterlyGrossWagesList = sessionTemplate.selectList("payCalcSqlMap.getCanadaQuarterlyGrossList", params);
+            List<PayCalcGrossWagesDTO> yearlyGrossWagesList = sessionTemplate.selectList("payCalcSqlMap.getCanadaYearlyGrossList", params);
+
+            for (int i = 0; i < grossWagesList.size(); i++) {
+                PayCalcGrossWagesDTO grossWage = grossWagesList.get(i);
+
+                // Set monthly, quarterly, and yearly gross wages from the other lists
+                if (monthlyGrossWagesList != null && monthlyGrossWagesList.size() > i) {
+                    grossWage.setMonthlyGrossWages(monthlyGrossWagesList.get(i).getGrossWages());
+                } else {
+                    grossWage.setMonthlyGrossWages(BigDecimal.ZERO);
+                }
+                if (quarterlyGrossWagesList != null && quarterlyGrossWagesList.size() > i) {
+                    grossWage.setQuarterlyGrossWages(quarterlyGrossWagesList.get(i).getGrossWages());
+                } else {
+                    grossWage.setQuarterlyGrossWages(BigDecimal.ZERO);
+                }
+                if (yearlyGrossWagesList != null && yearlyGrossWagesList.size() > i) {
+                    grossWage.setYearlyGrossWages(yearlyGrossWagesList.get(i).getGrossWages());
+                } else {
+                    grossWage.setYearlyGrossWages(BigDecimal.ZERO);
+                }
+            }
         }
 
         return grossWagesList;
