@@ -19,7 +19,7 @@ AS
             RETURN;
 			
 			DROP TABLE IF EXISTS #tmp_Work_Start_Date
-			SELECT DISTINCT Timecard_Header_Id,Work_Start_Date
+			SELECT DISTINCT MIN(Timecard_Header_Id) AS Timecard_Header_Id,MIN(Work_Start_Date) AS Work_Start_Date
 			INTO #tmp_Work_Start_Date
 			FROM CapsPay.Tc_Timecard_Gross 
 			WHERE Timecard_Header_Id =@P_Tch_Id AND Is_Deleted =0
