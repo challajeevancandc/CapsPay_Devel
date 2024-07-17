@@ -258,7 +258,7 @@ public class BatchController extends ErrorHandlingController {
 			batchFileUploadDto.setCreatedBy(createdBy);
 			jsonVo =batchService.uploadToFMSPayrollBackupTemplate(batchFileUploadDto);
 		}catch (Exception e) {
-			commonDao.saveAPILog(methodName, "payRollBackUPUpload", "upload Batch File To FMS"+e.getMessage(),createdBy+"");
+			commonDao.saveAPILog(methodName, "payRollBackUPUpload", "Error Occured in upload Batch File To FMS "+ExceptionUtils.getStackTrace(e),createdBy+"");
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
