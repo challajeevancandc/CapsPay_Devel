@@ -227,9 +227,9 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 					}
 				},
 				failure: function (response) {
-					if (response.responseText) {
+					/*if (response.responseText) {
 						Ext.Msg.alert('Error', response.responseText);
-					}
+					}*/
 				}
 			});
 		me.onCancelClicked();
