@@ -1145,6 +1145,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 
 	@Override
 	public InvoiceGroup saveOrUpdateInvoiceGroup(InvoiceGroup invoiceGroup) throws Exception{
+		commonDao.saveAPILog("saveOrUpdateInvoiceGroup","Saving Invoice Group" ,"Save Invoice Group "+invoiceGroup.getInvoiceGroupId(), "");
 		return preInvoiceAuditDao.saveOrUpdateInvoiceGroup(invoiceGroup);
 	}
 }
