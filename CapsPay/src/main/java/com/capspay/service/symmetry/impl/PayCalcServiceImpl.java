@@ -240,8 +240,11 @@ public class PayCalcServiceImpl implements PayCalcService {
                             wage.setGrossWages(grossRow.getGrossWages());
                             payCalc.getWages().get(0).setGrossWages(payCalc.getWages().get(0).getGrossWages().add(grossRow.getGrossWages())); // Add gross wages to Federal wage
                             wage.setMtdWages(grossRow.getMonthlyGrossWages());
+                            payCalc.getWages().get(0).setMtdWages(payCalc.getWages().get(0).getMtdWages().add(grossRow.getMonthlyGrossWages())); // Add Monthly wages to Federal wage
                             wage.setQtdWages(grossRow.getQuarterlyGrossWages());
+                            payCalc.getWages().get(0).setQtdWages(payCalc.getWages().get(0).getQtdWages().add(grossRow.getQuarterlyGrossWages())); // Add Quarterly wages to Federal wage
                             wage.setYtdWages(grossRow.getYearlyGrossWages());
+                            payCalc.getWages().get(0).setYtdWages(payCalc.getWages().get(0).getYtdWages().add(grossRow.getYearlyGrossWages())); // Add Yearly wages to Federal wage
                             payCalc.getWages().add(wage);
 
                             //For CanadaTaXItem
