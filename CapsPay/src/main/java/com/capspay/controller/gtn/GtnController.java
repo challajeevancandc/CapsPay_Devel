@@ -503,7 +503,6 @@ public class GtnController  extends ErrorHandlingController {
 				commonDao.saveAPILog(methodName, step, "Status from Queue for InvoiceGroup "+PrintJobDto.getInvoiceGroupId()+" is "+status,PrintJobDto.getUserId()+"");
 				logger.debug("The Message Send Status : " + status);
 				if (!status) {
-
 					commonDao.saveAPILog(methodName, step, "Sending for print check when queue fail for InvoiceGroup "+PrintJobDto.getInvoiceGroupId()+" is "+status,PrintJobDto.getUserId()+"");
 					return this.printChecksWhenQueueFail(updatedPrintJobs, queueStatus);
 				}
@@ -514,7 +513,6 @@ public class GtnController  extends ErrorHandlingController {
 			{
 			return printJobs2;
 			}else {
-				commonDao.saveAPILog(methodName, step, "Going to print Checks When Queue Fail Method",printJobs2.get(0).getUserId() +"");
 			return this.printChecksWhenQueueFail(printJobs2, queueStatus);
 			}
 		}
