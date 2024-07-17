@@ -9,6 +9,7 @@ import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnInvoiceGroupTotalsDto;
+import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.model.gtn.InvoiceGroupTotals;
 
 public interface PreInvoiceAuditService {
@@ -59,5 +60,7 @@ public interface PreInvoiceAuditService {
 	//PreInvoiceAuditDto checkNetCalcError(PreInvoiceAuditDto preInvoiceAuditDto);
 	
 	public List<InvoiceGroupTotals> saveInvoiceGroupTotals(List<InvoiceGroupTotals> invoiceGroupTotalsList)throws Exception;
+
+	InvoiceGroup saveOrUpdateInvoiceGroup(InvoiceGroup invoiceGroup) throws Exception;
 
 	}

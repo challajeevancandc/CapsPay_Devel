@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
 
+import com.capspay.model.gtn.InvoiceGroup;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -1123,5 +1124,10 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		invoiceGroupTotalsList = preInvoiceAuditDao.saveInvoiceGroupTotals(invoiceGroupTotalsList);
 		
 		return invoiceGroupTotalsList;
+	}
+
+	@Override
+	public InvoiceGroup saveOrUpdateInvoiceGroup(InvoiceGroup invoiceGroup) throws Exception{
+		return preInvoiceAuditDao.saveOrUpdateInvoiceGroup(invoiceGroup);
 	}
 }
