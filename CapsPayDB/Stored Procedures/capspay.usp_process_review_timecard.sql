@@ -51,7 +51,8 @@ BEGIN
         WHERE finp.Batch_Id=@batch_Id
               AND finp.Is_Deleted = 0
               AND finp.Is_Reviewed = 0
-              AND ISNULL(finp.File_Reference_Id, '') != @fileKeys;
+              AND ISNULL(finp.File_Reference_Id, '') != @fileKeys
+			  AND ISNULL(finp.File_Type,'')='TIMECARD_REVIEW';
 
         DROP TABLE IF EXISTS #timecard_details;
         SELECT timecardHeaderId AS Timecard_Header_Id,
@@ -80,7 +81,8 @@ BEGIN
 		
 		SELECT @fileName=SUBSTRING(fi.Upload_File_Name, 1, LEN(fi.Upload_File_Name) - 9 - LEN(CONVERT(VARCHAR(100), @batch_id)) - 1)
 		FROM CapsPay.File_Input fi
-		WHERE fi.File_Reference_Id =@fileKeys
+		WHERE fi.File_Reference_Id =@fileKeys AND fi.Is_Deleted=0
+		AND ISNULL(fi.File_Type,'')='TIMECARD_REVIEW'
 
         UPDATE tch
         SET tch.Is_Rework_Required = tc.Is_Rework_Required,
@@ -125,7 +127,8 @@ BEGIN
             fi.Updated_On = GETDATE(),
             File_Input_Received = @json
         FROM CapsPay.File_Input fi
-        WHERE fi.File_Reference_Id = @fileKeys;
+        WHERE fi.File_Reference_Id = @fileKeys AND fi.Is_Deleted=0
+		AND fi.isnull(File_Type,'')='TIMECARD_REVIEW';
 
 
 
@@ -151,7 +154,8 @@ BEGIN
                    GETDATE(),
                    @P_User_Id
             FROM CapsPay.File_Input fi
-            WHERE fi.File_Reference_Id = @fileKeys;
+            WHERE fi.File_Reference_Id = @fileKeys AND fi.Is_Deleted=0
+			AND ISNULL(fi.File_Type,'')='TIMECARD_REVIEW';
         END;
         ELSE
         BEGIN
@@ -238,7 +242,8 @@ BEGIN
                    GETDATE(),
                    @P_User_Id
             FROM CapsPay.File_Input fi
-            WHERE fi.File_Reference_Id = @fileKeys;
+            WHERE fi.File_Reference_Id = @fileKeys AND fi.Is_Deleted=0
+			AND ISNULL(fi.File_Type,'')='TIMECARD_REVIEW';
 
         END;
         SELECT IIF(@isPendingFiles > 0, 1, 2) AS valid;
@@ -257,7 +262,8 @@ BEGIN
                 fi.Updated_On = GETDATE(),
                 File_Input_Received = @json
             FROM CapsPay.File_Input fi
-            WHERE fi.File_Reference_Id = @fileKeys;
+            WHERE fi.File_Reference_Id = @fileKeys
+			AND ISNULL(fi.File_Type,'')='TIMECARD_REVIEW';
 
             INSERT INTO CapsPay.File_Review_Log
             (
@@ -278,7 +284,8 @@ BEGIN
                    GETDATE(),
                    @P_User_Id
             FROM CapsPay.File_Input fi
-            WHERE fi.File_Reference_Id = @fileKeys;
+            WHERE fi.File_Reference_Id = @fileKeys AND fi.Is_Deleted=0
+			AND ISNULL(fi.File_Type,'')='TIMECARD_REVIEW';
         END;
         ELSE
         BEGIN
@@ -297,7 +304,8 @@ BEGIN
                 fi.Updated_On = GETDATE(),
                 File_Input_Received = @json
             FROM CapsPay.File_Input fi
-            WHERE fi.File_Reference_Id = @fileKeys;
+            WHERE fi.File_Reference_Id = @fileKeys AND fi.Is_Deleted=0
+			AND ISNULL(fi.File_Type,'')='TIMECARD_REVIEW';
 
             UPDATE pb
             SET pb.Batch_Status = 'Error-ING',
@@ -322,7 +330,8 @@ BEGIN
                    GETDATE(),
                    @P_User_Id
             FROM CapsPay.File_Input fi
-			WHERE fi.File_Reference_Id=@fileKeys;
+			WHERE fi.File_Reference_Id=@fileKeys AND fi.Is_Deleted=0
+			AND ISNULL(fi.File_Type,'')='TIMECARD_REVIEW';
         END;
         SELECT 0 AS valid;
         THROW;
