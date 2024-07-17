@@ -18,6 +18,7 @@ import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.service.common.CommonService;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.timecard.AutomationTimecardService;
+import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
 import org.apache.commons.lang.StringEscapeUtils;
 import org.apache.commons.lang.exception.ExceptionUtils;
@@ -283,24 +284,50 @@ public class BatchController extends ErrorHandlingController {
 	@RequestMapping(value = "/batchController/getOrganizationDetailsByBatchId", method = RequestMethod.POST,headers = "Accept=application/json")
 	public @ResponseBody
 	FileDataVO getBatchDetailsByOrgid(Long batchId) throws Exception {
-		UploadBatchFMSDto uploadBatchFMSDto =commonService.getBatchFileMetaData(batchId);
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "createUpdateOrg", "uploading Batch Files To FMS starts" + batchId, null);
 		FileDataVO fileDataVO = new FileDataVO();
-		fileDataVO.setProjectId(uploadBatchFMSDto.getProjectId());
-		fileDataVO.setBatchId(uploadBatchFMSDto.getBatch());
-		fileDataVO.setClientOrganizationId(uploadBatchFMSDto.getClientOrgId());
-		fileDataVO.setDestinationSourceId(0);
-		fileDataVO.setProjectName(StringEscapeUtils.escapeHtml(uploadBatchFMSDto.getProjectName()));
-		fileDataVO.setClientName(StringEscapeUtils.escapeHtml(uploadBatchFMSDto.getClientName()));
-		fileDataVO.setClientId(uploadBatchFMSDto.getClientId());
-		fileDataVO.setProjectOrganizationId(uploadBatchFMSDto.getProjectOrgId());
-		fileDataVO.setDefaultOrganizationId(String.valueOf(uploadBatchFMSDto.getProjectOrgId()));
-		fileDataVO.setClientParentId(uploadBatchFMSDto.getParentClientId());
-		fileDataVO.setClientParentOrgId(uploadBatchFMSDto.getParentClientOrgId());
-		fileDataVO.setClientParentName(StringEscapeUtils.escapeHtml(uploadBatchFMSDto.getParentClientName()));
-		fileDataVO.setIsClientRequest(true);
-		fileDataVO.setIsProjectRequest(true);
-		fileDataVO=createOrgServiceV2.createOrg(fileDataVO,null);
-		return fileDataVO;
+		Integer clientOrgId = null;
+		Integer projectOrgId = null;
+		try {
+			UploadBatchFMSDto uploadBatchFMSDto = commonService.getBatchFileMetaData(batchId);
+			if(uploadBatchFMSDto!=null) {
+				clientOrgId = CommonUtil.nullCheck(uploadBatchFMSDto.getClientOrgId());
+				projectOrgId = CommonUtil.nullCheck(uploadBatchFMSDto.getProjectOrgId());
+				fileDataVO.setProjectId(uploadBatchFMSDto.getProjectId());
+				fileDataVO.setBatchId(uploadBatchFMSDto.getBatch());
+				fileDataVO.setClientOrganizationId(uploadBatchFMSDto.getClientOrgId());
+				fileDataVO.setDestinationSourceId(0);
+				fileDataVO.setProjectName(StringEscapeUtils.escapeHtml(uploadBatchFMSDto.getProjectName()));
+				fileDataVO.setClientName(StringEscapeUtils.escapeHtml(uploadBatchFMSDto.getClientName()));
+				fileDataVO.setClientId(uploadBatchFMSDto.getClientId());
+				fileDataVO.setProjectOrganizationId(uploadBatchFMSDto.getProjectOrgId());
+				fileDataVO.setDefaultOrganizationId(String.valueOf(uploadBatchFMSDto.getProjectOrgId()));
+				fileDataVO.setClientParentId(uploadBatchFMSDto.getParentClientId());
+				fileDataVO.setClientParentOrgId(uploadBatchFMSDto.getParentClientOrgId());
+				fileDataVO.setClientParentName(StringEscapeUtils.escapeHtml(uploadBatchFMSDto.getParentClientName()));
+				fileDataVO.setIsClientRequest(true);
+				fileDataVO.setIsProjectRequest(true);
+				if(CommonUtil.nullCheck(clientOrgId)==0 || CommonUtil.nullCheck(projectOrgId)==0) {
+					fileDataVO = createOrgServiceV2.createOrg(fileDataVO, null);
+					fileDataVO.setClientOrganizationId(fileDataVO.getClientOrganizationId());
+					fileDataVO.setProjectOrganizationId(fileDataVO.getProjectOrganizationId());
+				}
+			}else{
+				commonDao.saveAPILog(methodName, "createUpdateOrg", "Error occurred in batch upload, No Data found for batchId : " +batchId, null);
+				throw new Exception("No Data found for batchId- " +batchId);
+			}
+		} catch (Exception e) {
+			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+			commonDao.saveAPILog(methodName, "createUpdateOrgFails", "Error occurred in batch upload : " + batchId + "" + ExceptionUtils.getStackTrace(e), null);
+			throw e;
+		}
+		if(CommonUtil.nullCheck(fileDataVO.getClientOrganizationId())==0 || CommonUtil.nullCheck(fileDataVO.getProjectOrganizationId())==0) {
+			commonDao.saveAPILog(methodName, "createUpdateOrgFails", "Error occurred in batch upload, clientOrgId/projectOrgId is not found  " + batchId, null);
+			throw new Exception("Error occurred in batch upload, clientOrgId/projectOrgId is not found ");
+		}else{
+			return	fileDataVO;
+		}
 
 	}
 
