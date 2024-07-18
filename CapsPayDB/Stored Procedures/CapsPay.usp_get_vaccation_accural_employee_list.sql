@@ -20,8 +20,8 @@ AS
                         vacemp.Vacation_Accrued                           AS vacationAccrued,
                         vacemp.Vacation_Taken                             AS vacationTaken,
                         (vacemp.Vacation_Accrued - vacemp.Vacation_Taken) AS vacationAvalible,
-                        IIF(vacemp.Is_Eligible = 1, 'Y', 'N')             AS Eligible
-						--IIF(vacemp.Is_Exclude_From_Calculation=1,'Y', 'N')  AS isExcludeFromCalculation
+                        IIF(vacemp.Is_Eligible = 1, 'Y', 'N')             AS Eligible,
+						IIF(vacemp.Is_Exclude_From_Calculation=1,'Y', 'N')  AS isExcludeFromCalculation
                 FROM
                         CapsPay.Vacation_Accrual_Employee vacemp
                    LEFT JOIN
