@@ -202,4 +202,5 @@ public class ApplicationConstants {
 	public static final String QUEUE_TYPE_PAIDGROSS="HTGPAIDGROSS";
 
 	public static final String CIRCULAR_REFERENCE_ERROR_MESSAGE="Parent entity should not have child Id";
+	public static final String 	CHECK_DED_IN_USE = "Cannot be deleted, this deduction already in use";
 }

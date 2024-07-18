@@ -1423,4 +1423,14 @@
 		  AND em.Is_Deleted = 0
           AND cl.Is_Deleted = 0
 	</select>
+
+	<select id ="checkDeductionInUse" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT 1 AS inUse WHERE EXISTS(
+        SELECT 1
+        FROM CapsPay.Tc_Timecard_Deduction tcd (NOLOCK)
+        JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id AND tch.Is_Deleted=0
+        WHERE tcd.Is_Deleted=0
+        AND tcd.Eor_Employee_Deduction_Id=#{eorEmployeeDeductionId}
+		AND tch.Eor_Employee_Id=#{eorEmployeeId})
+	</select>
 </mapper>
