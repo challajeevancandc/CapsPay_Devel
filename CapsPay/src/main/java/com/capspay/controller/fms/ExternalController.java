@@ -2383,6 +2383,13 @@ public class ExternalController extends ErrorHandlingController {
             eorEmployeeDataDto.setpZip(i9FormData.getZip());
             eorEmployeeDataDto.setpAddressType("P");
             eorEmployeeDataDto.setPermanentAddressIsLatest(1);
+            // Checking country if it is more than 2 characters
+            if (CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).length() > 2) {
+                String iso = eorEmployeeDao.getIsoByCountry(eorEmployeeDataDto.getpCountry());
+                if (iso != null) {
+                    eorEmployeeDataDto.setpCountry(iso);
+                }
+            }
             if (emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getpAddressLine1())) ||
                     emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getpCity())) ||
                     emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getpState())) ||
