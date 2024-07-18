@@ -1350,7 +1350,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				var selectionIndex = me.lookupReference('invoiceGroupListGrid').getStore().indexOf(selectionRecord[i]);
 				var invoiceStore = me.getStore('invoiceList').getAt(selectionIndex);
 				invoiceStore.set('invoiceGroupStatus', 'QUEUE');
-				invoiceStore.set('payDate', me.lookupReference('invoiceGroupForm').getValues().payDate);
+				if(invoiceStore.data.batchType.toLowerCase() == 'PensionOnly'.toLowerCase()){
+					invoiceStore.set('payDate', me.lookupReference('invoiceGroupForm').getValues().payDate);
+				}
 				invoiceStore.commit();
 			}
 			
