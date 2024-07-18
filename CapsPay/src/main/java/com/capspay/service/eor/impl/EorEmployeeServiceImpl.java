@@ -4150,4 +4150,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			throw e;
 		}
 	}
+
+	@Override
+	public Integer checkDeductionInUse(EorEmployeeDeductionDto eorEmployeeDeductionDto) throws Exception
+	{
+		return eorEmployeeDao.checkDeductionInUse(eorEmployeeDeductionDto);
+	}
 }

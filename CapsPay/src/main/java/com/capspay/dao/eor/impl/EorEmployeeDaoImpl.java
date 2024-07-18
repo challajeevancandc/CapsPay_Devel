@@ -994,4 +994,13 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	public List<ClientEmployee> getEmployeeId(Long employeeTypeId) {
 		return sessionTemplate.selectList("eorEmployeeSqlMap.fetchClientEmployee", employeeTypeId);
 	}
+
+	@Override
+	public Integer checkDeductionInUse(EorEmployeeDeductionDto eorEmployeeDeductionDto) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorEmployeeDeductionId", eorEmployeeDeductionDto.getEorEmployeeDeductionId());
+		params.put("eorEmployeeId", eorEmployeeDeductionDto.getEorEmployeeId());
+		Integer isDeductionInUse = sessionTemplate.selectOne("eorEmployeeSqlMap.checkDeductionInUse", params);
+		return isDeductionInUse;
+	}
 }

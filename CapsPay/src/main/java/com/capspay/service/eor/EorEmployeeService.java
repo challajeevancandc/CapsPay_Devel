@@ -173,4 +173,6 @@ public interface EorEmployeeService {
 	Integer getIsGarnishmentExist(Integer eorEmployeeGarnishmentId) throws Exception;
 
 	List<Map<String, Object>> getEorEmployeeDetailsForAutomation(Integer eorId, String lastName, String firstName, String ssn, Integer employeeTypeId, String addressLine1, String city, String state, String zip, String country) throws Exception;
+
+	Integer checkDeductionInUse(EorEmployeeDeductionDto eorEmployeeDeductionDto) throws Exception;
 }

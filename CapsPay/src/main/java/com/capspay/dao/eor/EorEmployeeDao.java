@@ -225,4 +225,6 @@ public interface EorEmployeeDao {
 
 	List<ClientEmployee> getEmployeeId(Long employeeTypeId);
 
+	Integer checkDeductionInUse(EorEmployeeDeductionDto eorEmployeeDeductionDto);
+
 }
