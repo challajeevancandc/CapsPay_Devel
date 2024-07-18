@@ -160,7 +160,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 
 	@Override
 	public ProjectEmployeeDto saveOrUpdateProjectEmployee(ProjectEmployeeDto projectEmployeeDto) throws Exception {
-		logger.info("ProjectEmployeeServiceImpl -> saveOrUpdateProjectEmployee");
+		logger.info("ProjectEmployeeServiceImpl -> saveOrUpdateProjectEmployee"+projectEmployeeDto.getProjectEmployeeId()+" Client Id:"+projectEmployeeDto.getClientId()+" clientEmployeeId:"+projectEmployeeDto.getClientEmployeeId()+" Project Id:"+projectEmployeeDto.getProjectId()+" clientId"+projectEmployeeDto.getClientId());
 		boolean isOccDeleted = false;
 		int existingOcc = 0;
 		String inUse = null;
@@ -477,6 +477,8 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 							saveOrUpdateExternalTimecardHeader(projectEmployeeDto);
 						}
 					}
+					saveOrUpdateExternalTimecardHeader(projectEmployeeDto);
+				}else {
 					saveOrUpdateExternalTimecardHeader(projectEmployeeDto);
 				}
 				
