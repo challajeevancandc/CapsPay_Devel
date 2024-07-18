@@ -88,6 +88,9 @@ public class FringeRuleLineDetail implements Serializable {
 	@Column(name = "Max_Units_Weekly")
 	private BigDecimal maxUnitsPerWeek;
 
+	@Column(name = "Is_Show_On_Check_Stub")
+	private Integer isShowOnCheckStub;
+
 	public Integer getFringeLineDetailId() {
 		return fringeLineDetailId;
 	}
@@ -270,5 +273,13 @@ public class FringeRuleLineDetail implements Serializable {
 
 	public void setMaxUnitsPerWeek(BigDecimal maxUnitsPerWeek) {
 		this.maxUnitsPerWeek = maxUnitsPerWeek;
+	}
+
+	public Integer getIsShowOnCheckStub() {
+		return isShowOnCheckStub;
+	}
+
+	public void setIsShowOnCheckStub(Integer isShowOnCheckStub) {
+		this.isShowOnCheckStub = isShowOnCheckStub;
 	}
 }
