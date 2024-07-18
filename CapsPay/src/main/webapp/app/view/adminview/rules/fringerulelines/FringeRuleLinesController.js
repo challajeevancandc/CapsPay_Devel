@@ -496,6 +496,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	initViewModel : function(viewModel) {
 		var me = this;
 		me.enableDisableButtons(true);
+		me.lookupReference('showOnCheckStub').disable();
 	},
 	enableDisableButtons : function(isEnabled) {
 		var me = this;
@@ -527,6 +528,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		var me = this;
 		if(cmb.getSelectedRecord() != null){
 			cmb.getSelectedRecord().get('isbillToClient');
+			me.enableShowOnCheckStub();
 			me.checkErMatchMaxPercent();
 		}
 	},
@@ -554,8 +556,8 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	},
 	enableShowOnCheckStub : function(){
 		var me = this;
-		var selectedrecord =me.lookupReference('fringeRuleLinesGrid').selection;
-		if(selectedrecord!=undefined && selectedrecord!=null && selectedrecord.data.is401k == 1 && !me.lookupReference('billToClientCheckBox').getValue() && !me.lookupReference('payToEmployeeCheckBox').getValue()){
+		var fringeType401k = me.lookupReference('fringeTypeCombo').selection != null ? me.lookupReference('fringeTypeCombo').selection.data.is401k : 0;
+		if(fringeType401k == 1 && !me.lookupReference('billToClientCheckBox').getValue() && !me.lookupReference('payToEmployeeCheckBox').getValue()){
 			me.lookupReference('showOnCheckStub').enable();
 		}else{
 			me.lookupReference('showOnCheckStub').disable();
