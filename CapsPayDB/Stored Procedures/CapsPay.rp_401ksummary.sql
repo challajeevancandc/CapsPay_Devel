@@ -1243,8 +1243,8 @@ AS
                             CASE WHEN #tblxc.rowNum = 8 THEN #tbltx.x401_amount
                                  ELSE 0
                             END AS t8_amount,
-							xER_amount,
-							xERYTD_amount
+							isnull(xER_amount,0) AS xER_amount,
+							isnull(xERYTD_amount,0) AS xERYTD_amount
                      FROM   #tbltx
                             LEFT JOIN #tblxc ON #tbltx.Client_Name = #tblxc.Client_Name
                                                 AND #tbltx.Proj_Name = #tblxc.Proj_Name
