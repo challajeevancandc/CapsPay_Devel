@@ -59,6 +59,7 @@ public class FringeRuleLineDto implements Serializable {
 	private Integer isInfoOnly;
 	private List<FringeRuleLineDetailDto> fringeRuleLineDetailDto;
 	private BigDecimal minAmtDaily ;
+	private Integer isShowOnCheckStub;
 
 	public Integer getFringeLineId() {
 		return fringeLineId;
@@ -448,4 +449,12 @@ public class FringeRuleLineDto implements Serializable {
 	public Integer getIsInfoOnly() {return isInfoOnly;}
 
 	public void setIsInfoOnly(Integer isInfoOnly) {this.isInfoOnly = isInfoOnly;}
+
+	public Integer getIsShowOnCheckStub() {
+		return isShowOnCheckStub;
+	}
+
+	public void setIsShowOnCheckStub(Integer isShowOnCheckStub) {
+		this.isShowOnCheckStub = isShowOnCheckStub;
+	}
 }

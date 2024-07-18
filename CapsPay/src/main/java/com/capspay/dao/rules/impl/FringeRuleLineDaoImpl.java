@@ -35,12 +35,13 @@ public class FringeRuleLineDaoImpl implements FringeRuleLineDao {
 	
 	@Override
 	public List<FringeRuleLineDto> getFringeRuleLineList(Integer fringeRuleId) {
+		logger.info("FringeRuleLineDaoImpl -> getFringeRuleLineList "+fringeRuleId);
 		return sessionTemplate.selectList("fringeRuleLineSqlMap.getFringeRuleLineList", fringeRuleId);
 	}
 
 	@Override
 	public FringeRuleLineDetailDto getFringeRuleLineDetails(Integer fringeLineId, Date effectiveDate) {
-		logger.info("FringeRuleLineDaoImpl -> getFringeRuleLineDetails");
+		logger.info("FringeRuleLineDaoImpl -> getFringeRuleLineDetails "+fringeLineId);
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("fringeLineId", fringeLineId);
 		params.put("effectiveDate", effectiveDate);
@@ -49,28 +50,31 @@ public class FringeRuleLineDaoImpl implements FringeRuleLineDao {
 
 	@Override
 	public FringeRuleLine saveOrUpdateFringeRuleLine(FringeRuleLine fringeRuleLine) {
-		logger.info("FringeRuleLineDaoImpl -> saveOrUpdateFringeRuleLine");
+		logger.info("FringeRuleLineDaoImpl -> saveOrUpdateFringeRuleLine "+" fringeRuleId "+fringeRuleLine.getFringeRuleId()+" "+fringeRuleLine.getFringeLineId());
 		return entityManager.merge(fringeRuleLine);
 	}
 
 	@Override
 	public FringeRuleLineDetail saveOrUpdateFringeRuleLineDetail(FringeRuleLineDetail fringeRuleLineDetail) {
-		logger.info("FringeRuleLineDaoImpl -> saveOrUpdateFringeRuleLineDetail");
+		logger.info("FringeRuleLineDaoImpl -> saveOrUpdateFringeRuleLineDetail "+fringeRuleLineDetail.getFringeLineDetailId()+" "+fringeRuleLineDetail.getFringeLineId());
 		return entityManager.merge(fringeRuleLineDetail);
 	}
 
 	@Override
 	public List<RulesEffectiveDateComboDto> getFringeLineEffectiveDateList(Integer fringeLineId) {
+		logger.info("FringeRuleLineDaoImpl -> getFringeLineEffectiveDateList "+fringeLineId);
 		return sessionTemplate.selectList("fringeRuleLineSqlMap.getFringeLineEffectiveDateList", fringeLineId);
 	}
 	
 	@Override
 	public List<FringeRuleLineDetailDto> getFringeRuleLineDetailList(Integer fringeLineId) {
+		logger.info("FringeRuleLineDaoImpl -> getFringeRuleLineDetailList "+fringeLineId);
 		return sessionTemplate.selectList("fringeRuleLineSqlMap.getFringeRuleLineDetailList", fringeLineId);
 	}
 	
 	@Override
 	public List<FringeRuleLineDto> getFringeRuleLines(Integer fringeRuleId) {
+		logger.info("FringeRuleLineDaoImpl -> getFringeRuleLines "+fringeRuleId);
 		return sessionTemplate.selectList("fringeRuleLineSqlMap.getFringeRuleLines", fringeRuleId);
 	}
 
