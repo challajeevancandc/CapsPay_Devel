@@ -460,7 +460,6 @@ AS
           INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                  AND pb.is_deleted = 0
 					INNER JOIN #tmp_tch ON #tmp_tch.Batch_Id = pb.Batch_Id
-		      LEFT JOIN #tmp_Work_Start_Date #tmp_wsd ON #tmp_wsd.Timecard_Header_Id = tch.Timecard_Header_Id
           INNER JOIN      Capspay.Em_Project_Employee proj_emp ON tch.project_employee_id = proj_emp.project_employee_id
                                                                   AND proj_emp.is_deleted = 0
           LEFT OUTER JOIN #tmp_occ occ ON tch.occupation_id = occ.occupation_id
@@ -866,7 +865,6 @@ AS
           INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                  AND pb.is_deleted = 0
 			INNER JOIN #tmp_tch ON #tmp_tch.Batch_Id = pb.Batch_Id
-		   LEFT JOIN #tmp_Work_Start_Date #tmp_wsd ON #tmp_wsd.Timecard_Header_Id = tch.Timecard_Header_Id
           LEFT JOIN     #employeeinfo proj_emp ON tch.project_employee_id = proj_emp.project_employee_id
           LEFT OUTER JOIN Capspay.Em_Occupation occ ON tch.occupation_id = occ.occupation_id
                                                        AND occ.is_deleted = 0
