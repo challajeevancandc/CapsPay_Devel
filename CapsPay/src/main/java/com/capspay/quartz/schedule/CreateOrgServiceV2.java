@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import com.capspay.utils.ApplicationConstants;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
 import org.apache.http.auth.AuthenticationException;
@@ -248,6 +249,9 @@ public class CreateOrgServiceV2 {
 			 * && responseVO.getError().getMessage().contains(ApplicationConstants.
 			 * FMS_DUPLICATE_OR_ERROR)
 			 */) {
+				if(httpResponse.getStatusLine().getStatusCode() == 422){
+					throw new Exception(ApplicationConstants.CIRCULAR_REFERENCE_ERROR_MESSAGE);
+				}
 
 				if(CommonUtil.nullCheck(id)==0) {					
 				  commonDao.saveAPILog(jobType,paramId, "Error in creating orgid for externalId "+externalId+" on CapsPay  by FMS :"+responseVO.getError().getMessage(),updatedBy);

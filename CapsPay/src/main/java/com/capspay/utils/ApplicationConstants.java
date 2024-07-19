@@ -203,4 +203,6 @@ public class ApplicationConstants {
 	public static final String TC_MULTIPLE_BATCHES_REPORTNAME = "caps_tc_batch_multiple_inputs";
 
 	public static final String QUEUE_TYPE_PAIDGROSS="HTGPAIDGROSS";
+
+	public static final String CIRCULAR_REFERENCE_ERROR_MESSAGE="Parent entity should not have child Id";
 }
