@@ -408,11 +408,10 @@ public class BatchDaoImpl implements BatchDao {
 	@Override
 	public void updateFileRefIdByFileInputId(Integer fileInputId, String fileRefId,Integer updateUser) {
 		logger.info("BatchDaoImpl -> updateFileRefId" + fileRefId);
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("fileInputId", fileInputId);
-		params.put("fileRefId", fileRefId);
-		params.put("updateUser", updateUser);
-		sessionTemplate.update("batchSqlMap.updateFileRefIdByFileInputId", params);	
+		FileInput fileInput = entityManager.find(FileInput.class, fileInputId);
+		fileInput.setFileReferenceId(fileRefId);
+		fileInput.setUpdatedBy(updateUser);
+		entityManager.merge(fileInput);
 	}
 	
 	@Override
