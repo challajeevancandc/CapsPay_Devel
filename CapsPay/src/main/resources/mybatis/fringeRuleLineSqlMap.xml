@@ -36,11 +36,12 @@
 			COALESCE(t2.am_vendor_no, '') AS vendorNumber,
 			iif(t1.Min_Amt_Daily IS NULL, 0, t1.Min_Amt_Daily) AS minAmtDaily,
 			t3.is_401k as is401k,
-			t1.Max_Units_Weekly AS maxUnitsPerWeek
-		FROM	CapsPay.Fr_Fringe_Line t4
-		  INNER JOIN      CapsPay.Fr_Fringe_Type t3 ON t4.fr_fringe_type_id = t3.fr_fringe_type_id
-          INNER JOIN      CapsPay.Fr_Fringe_Line_Detail t1 ON t4.fr_fringe_line_id = t1.fr_fringe_line_id
-		LEFT JOIN capspay.pr_vendor t2 ON t1.pr_vendor_id = t2.pr_vendor_id
+			t1.Max_Units_Weekly AS maxUnitsPerWeek,
+			t1.Is_Show_On_Check_Stub AS isShowOnCheckStub
+		FROM	CapsPay.Fr_Fringe_Line t4 WITH (NOLOCK)
+		  INNER JOIN      CapsPay.Fr_Fringe_Type t3 WITH (NOLOCK) ON t4.fr_fringe_type_id = t3.fr_fringe_type_id
+          INNER JOIN      CapsPay.Fr_Fringe_Line_Detail t1 WITH (NOLOCK) ON t4.fr_fringe_line_id = t1.fr_fringe_line_id
+		LEFT JOIN capspay.pr_vendor t2 WITH (NOLOCK) ON t1.pr_vendor_id = t2.pr_vendor_id
 		WHERE     t1.is_deleted = 0
 		          AND t1.fr_fringe_line_id =  #{fringeLineId}
 		          AND t1.effective_date =  <![CDATA[  (SELECT MAX(t3.effective_date)
@@ -55,7 +56,7 @@
     	SELECT 
     		row_number() OVER (ORDER BY effective_date DESC) AS id,
        		effective_date AS effectiveDate
-		FROM   capspay.fr_fringe_line_detail
+		FROM   capspay.fr_fringe_line_detail WITH (NOLOCK)
 		WHERE  is_deleted = 0
 		       AND fr_fringe_line_id = #{fringeLineId}
 		ORDER  BY
@@ -81,8 +82,9 @@
 		        Cap_Project AS capProject,
 		        Cap_Annual AS capAnnual,
 		        Cap_Annual_Per_Client AS capAnnualPerClient,
-		        Is_Deleted AS deleted
-		FROM    CapsPay.Fr_Fringe_Line_Detail
+		        Is_Deleted AS deleted,
+				Is_Show_On_Check_Stub AS isShowOnCheckStub
+		FROM    CapsPay.Fr_Fringe_Line_Detail WITH (NOLOCK)
 		WHERE   Fr_Fringe_Line_Id = #{fringeLineId}
 		        AND Is_Deleted = 0;    
     
@@ -117,7 +119,7 @@
 		        Updated_On AS updateDatetime,
 		        Updated_By AS updateUser,
 		        Is_HNW_Do_Not_Calculate AS isHNWDoNotCalculate
-		FROM    CapsPay.Fr_Fringe_Line
+		FROM    CapsPay.Fr_Fringe_Line WITH (NOLOCK)
 		WHERE   Is_Deleted = 0
 		        AND Fr_Fringe_Rule_Id = #{fringeRuleId};   
     

@@ -59,7 +59,7 @@ public class FringeRuleController extends ErrorHandlingController {
 	@RequestMapping(value = "/fringeRuleController/saveOrUpdateFringeRule", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	FringeRuleDto saveOrUpdateFringeRule(@RequestBody FringeRuleDto fringeRuleDto) throws Exception {
-		logger.info("FringeRuleController -> saveOrUpdateFringeRule");
+		logger.info("FringeRuleController -> saveOrUpdateFringeRule fringeRuleId "+fringeRuleDto.getFringeRuleId());
 		
 		List<FringeRuleLineDto> fringeRuleLineList = new ArrayList<FringeRuleLineDto>();
 		int isDuplicate = fringeRuleDto.getIsDuplicate();

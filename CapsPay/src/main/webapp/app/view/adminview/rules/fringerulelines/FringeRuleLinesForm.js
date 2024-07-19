@@ -141,7 +141,10 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 				maxWidth : 120,
 				margin : '0 0 0 10',
 				reference : 'payToEmployeeCheckBox',
-				name : 'payToEmployee'
+				name : 'payToEmployee',
+				listeners : {
+					change : 'onPayToEmployeeSelected'
+				}
 			}, {
 				xtype : 'checkbox',
 				fieldLabel : 'Bill To Client',
@@ -186,7 +189,17 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 				listeners : {
 					change : 'onInfoOnlySelected'
 				}
-			}]
+			},{
+					xtype : 'checkbox',
+					fieldLabel : 'Show On Check Stub',
+					inputValue : 1,
+					uncheckedValue : 0,
+					margin : '0 0 0 -50',
+					width : '30%',
+					maxWidth : 120,
+					reference : 'showOnCheckStub',
+					name : 'isShowOnCheckStub'
+				}]
 		},
 		/* 3rd row */
 		{
