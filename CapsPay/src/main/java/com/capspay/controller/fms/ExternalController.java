@@ -128,6 +128,7 @@ import java.util.concurrent.Executors;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import org.springframework.web.util.HtmlUtils;
 import redis.clients.jedis.Jedis;
 import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
 
@@ -1301,7 +1302,7 @@ public class ExternalController extends ErrorHandlingController {
     }
 
 
-    @RequestMapping(value = "/fmsController/updateBatchStatus", method = RequestMethod.POST, headers = "Accept=application/json")
+    @RequestMapping(value = "/fmsController/updateBatchStatus", method = RequestMethod.POST, headers = "Accept=application/json;charset=UTF-8")
     public @ResponseBody String updateBatchStatus(@RequestBody UpdateBatchDto updateBatchDto) throws Exception {
         String methodName = new Throwable().getStackTrace()[0].getMethodName();
         Long batchId = updateBatchDto.getBatchId();
@@ -1338,6 +1339,7 @@ public class ExternalController extends ErrorHandlingController {
                 if (isExisting) {
                     try {
                         String currentBatchStatus = batchService.getBatchStatusByBatchId(batchId);
+                        String errMsg = null;
                         if(!currentBatchStatus.isEmpty() && (currentBatchStatus.equalsIgnoreCase("Submitted-ING") || currentBatchStatus.equalsIgnoreCase("In Progress-ING") || currentBatchStatus.equalsIgnoreCase("Completed-ING"))) {
                             String status = batchStatus.equalsIgnoreCase("Completed-ING") ? FileStatusEnum.Completed.getStatus() : FileStatusEnum.In_Progress.getStatus();
                             if (currentBatchStatus.equalsIgnoreCase("In Progress-ING") && batchStatus.equalsIgnoreCase("Completed-ING")) {
@@ -1893,10 +1895,12 @@ public class ExternalController extends ErrorHandlingController {
                                 automationTimecardService.updatedReviewLogForBatchFiles(batchId, status, Integer.parseInt(userId.trim()));
                                 rtnStatus = ApplicationConstants.BatchING_Success_Status;
                             }else {
-                                return "Batch is in "+currentBatchStatus+" status cannot update to "+batchStatus;
+                                errMsg =  "Batch is in "+currentBatchStatus+" status cannot update to "+batchStatus;
+                                return HtmlUtils.htmlEscape(errMsg);
                             }
                         }else {
-                            return "Batch is in "+currentBatchStatus+" status cannot update to "+batchStatus;
+                            errMsg ="Batch is in "+currentBatchStatus+" status cannot update to "+batchStatus;
+                            return HtmlUtils.htmlEscape(errMsg);
                         }
                     } catch (Exception e) {
                         commonDao.saveAPILog(methodName, "Updating Batch Status : " + batchId, "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(), null);
@@ -6212,7 +6216,7 @@ public class ExternalController extends ErrorHandlingController {
                 commonDao.saveAPILog("updateProjectLocations", "ProjectLocations", projectLocationDto.getProjectLocationId() + " Exception Message : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + e.getMessage(), null);
                 response = new HashMap<>();
                 response.put("isSuccess", 0);
-                response.put("message", e.getMessage().toLowerCase().contains("exception") ? projectLocationDto.getProjectLocationId() + " Exception Message : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + e.getMessage() : e.getMessage());
+                response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error": e.getMessage());
                 responseList.add(response);
             }
         }
@@ -6733,7 +6737,7 @@ public class ExternalController extends ErrorHandlingController {
         String methodName = "deleteReport";
         try {
             File resultFile = new File(environment.getProperty("FILESERVER_TMPPATH"), reportName + ".pdf");
-            if (resultFile.exists()) {
+            if (resultFile.exists() && resultFile.getCanonicalPath().startsWith(environment.getProperty("FILESERVER_TMPPATH"))) {
                 resultFile.delete();
                 commonDao.saveAPILog(methodName, "deleteFile", "deleted the file successfully: " + resultFile, null);
             } else {
