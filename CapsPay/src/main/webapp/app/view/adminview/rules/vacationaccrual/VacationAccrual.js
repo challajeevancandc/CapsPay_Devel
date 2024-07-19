@@ -588,6 +588,8 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     xtype: 'checkbox',
                     fieldLabel: 'Exclude from Calculation',
                     margin: '0 0 0 68',
+                    checked: 0,
+                    uncheckedValue: 1,
                     handler: 'onExcludeFromCalculation',
                     reference: 'isExcludeFromCalculation',
                     style: 'padding-top : 10px;',

@@ -60,10 +60,11 @@ public class VacationAccrualDaoImpl implements VacationAccrualDao {
 
 	@Override
 	public VacationAccrualEmployee saveVacationAccrualEmployee(VacationAccrualEmployee vacationAccrualEmployee) {
-		logger.info("VacationAccrualDaoImpl -> saveVacationAccrualEmployee");
+		logger.info("VacationAccrualDaoImpl -> saveVacationAccrualEmployee clientId:" + vacationAccrualEmployee.getClientId());
 		VacationAccrualEmployee emp=getDateOfJoining(vacationAccrualEmployee.getClientId(),vacationAccrualEmployee.getEorEmployeeId());
 		if(emp!=null){
 			emp.setHireDate(vacationAccrualEmployee.getHireDate());
+			emp.setIsExcludeFromCalculation(vacationAccrualEmployee.getIsExcludeFromCalculation());
 			return entityManager.merge(emp);
 		}else{
 			return entityManager.merge(vacationAccrualEmployee);
