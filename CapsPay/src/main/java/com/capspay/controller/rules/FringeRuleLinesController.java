@@ -28,14 +28,14 @@ public class FringeRuleLinesController extends ErrorHandlingController {
 	@RequestMapping(value = "/fringeRuleLinesController/getFringeRuleLineList", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
 	List<FringeRuleLineDto> getFringeRuleLineList(final Integer fringeRuleId) throws Exception {
-		logger.info("FringeRuleLinesController -> getFringeRuleLineList");
+		logger.info("FringeRuleLinesController -> getFringeRuleLineList fringeRuleId :"+fringeRuleId);
 		return fringeRuleLineService.getFringeRuleLineList(fringeRuleId);
 	}
 	
 	@RequestMapping(value = "/fringeRuleLinesController/getFringeRuleLineDetails", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
 	FringeRuleLineDetailDto getFringeRuleLineDetails(final Integer fringeLineId, String effectiveDate) throws Exception {
-		logger.info("FringeRuleLinesController -> getFringeRuleLineDetails");
+		logger.info("FringeRuleLinesController -> getFringeRuleLineDetails fringeLineId :"+fringeLineId);
 		effectiveDate = escapeHtml(effectiveDate);
 		return fringeRuleLineService.getFringeRuleLineDetails(fringeLineId, effectiveDate);
 	}
@@ -43,14 +43,14 @@ public class FringeRuleLinesController extends ErrorHandlingController {
 	@RequestMapping(value = "/fringeRuleLinesController/getOtRuleEffectiveDateList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<RulesEffectiveDateComboDto> getOtRuleEffectiveDateList(Integer fringeLineId) throws Exception {
-		logger.info("FringeRuleLinesController -> getOtRuleEffectiveDateList");
+		logger.info("FringeRuleLinesController -> getOtRuleEffectiveDateList fringeLineId :"+fringeLineId);
 		return fringeRuleLineService.getOtRuleEffectiveDateList(fringeLineId);
 	}
 	
 	@RequestMapping(value = "/fringeRuleLinesController/saveOrUpdateFringeRuleLines", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	FringeRuleLineDto saveOrUpdateFringeRuleLines(@RequestBody FringeRuleLineDto fringeRuleLineDto) throws Exception {
-		logger.info("FringeRuleLinesController -> saveOrUpdateFringeRuleLines");
+		logger.info("FringeRuleLinesController -> saveOrUpdateFringeRuleLines  with fringeLineDetailId :"+fringeRuleLineDto.getFringeLineDetailId()+" and fringeRuleId :"+fringeRuleLineDto.getFringeRuleId());
 		fringeRuleLineDto = encodeClass(FringeRuleLineDto.class, fringeRuleLineDto);
 		return fringeRuleLineService.saveOrUpdateFringeRuleLine(fringeRuleLineDto);
 	}
