@@ -322,6 +322,15 @@ BEGIN
 			  AND emp.Is_Deleted=0 AND emp.Employee_Type_Id=t.employeeTypeId
 	 WHERE Payroll_Input_Type LIKE '%CREATE%'
 
+	UPDATE t 
+			 SET t.eorEmployeeId=emp.Eor_Employee_Id FROM #emp_list t
+			 JOIN #payroll_list ON t.PayrollInputId = #payroll_list.Payroll_Input_Id
+			 JOIN HIST.Eo_Eor_Employee_Master empm ON empm.SSN = t.SSN AND empm.Is_Deleted=0 AND empm.Last_Payroll_Input_Id=t.PayrollInputId
+			  JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id 
+			  AND emp.Is_Deleted=0 AND emp.Employee_Type_Id=t.employeeTypeId
+	 WHERE Payroll_Input_Type LIKE '%CREATE%' 
+
+
 			UPDATE emplist
 			SET emplist.isUpdate=1 
 			 FROM #emp_list emplist
@@ -494,13 +503,23 @@ BEGIN
     BEGIN
 
 		 UPDATE t 
-			 SET t.eorEmployeeId=emp.Eor_Employee_Id
-	FROM #emp_list t
+			 SET t.eorEmployeeId=emp.Eor_Employee_Id, t.isnewemp=1
+	 FROM #emp_list t
 			 JOIN #payroll_list ON t.PayrollInputId = #payroll_list.Payroll_Input_Id
 			 JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.SSN = t.SSN AND empm.Is_Deleted=0 AND empm.Last_Payroll_Input_Id=t.PayrollInputId
 			  JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id 
 			  AND emp.Is_Deleted=0 AND emp.Employee_Type_Id=t.employeeTypeId
-	 WHERE Payroll_Input_Type LIKE '%CREATE%'
+	 WHERE Payroll_Input_Type LIKE '%CREATE%' 
+
+	UPDATE t 
+			 SET t.eorEmployeeId=emp.Eor_Employee_Id, t.isnewemp=1
+			 FROM #emp_list t
+			 JOIN #payroll_list ON t.PayrollInputId = #payroll_list.Payroll_Input_Id
+			 JOIN HIST.Eo_Eor_Employee_Master empm ON empm.SSN = t.SSN AND empm.Is_Deleted=0 AND empm.Last_Payroll_Input_Id=t.PayrollInputId
+			  JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id 
+			  AND emp.Is_Deleted=0 AND emp.Employee_Type_Id=t.employeeTypeId
+	 WHERE Payroll_Input_Type LIKE '%CREATE%' 
+
 
 			UPDATE emplist
 			SET emplist.isUpdate=1 
@@ -572,9 +591,9 @@ BEGIN
 
         SELECT @newEmployee = COUNT(DISTINCT ssn)
        FROM #emp_list
-        WHERE eorEmployeeId IS NULL AND isSkipped = 0 AND isUpdate=1
+        WHERE  isSkipped = 0 AND isUpdate=1 AND isnewemp=1
 		AND fileType IN ('I9','W4');
-
+		
         SELECT @updatedEmployee = COUNT(*)
         FROM
         (
@@ -583,7 +602,7 @@ BEGIN
                    emp.firstName,
                    emp.ssn
             FROM #emp_list emp
-            WHERE emp.eorEmployeeId IS NOT NULL AND isskipped = 0 AND emp.isUpdate=1
+            WHERE  isskipped = 0 AND emp.isUpdate=1 AND emp.isnewemp=0
 			AND emp.fileType IN ('I9','W4')
         ) a;
 		DROP TABLE IF EXISTS #totalOnboardedEmployees
@@ -654,10 +673,12 @@ BEGIN
 	UPDATE t 
 			 SET t.eorEmployeeId=emp.Eor_Employee_Id
 			 FROM #emp_list t
-			 JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.SSN = t.SSN AND empm.Is_Deleted=0
+			 INNER JOIN CapsPay.Eo_Eor_Employee_Master empm ON RIGHT(empm.SSN,4) = RIGHT(t.SSN,4) 
+			 AND empm.Last_Name=t.lastName AND empm.First_Name=t.firstName AND empm.Is_Deleted=0  
 			  JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id 
-			  AND ((t.employeeTypeId=2 AND ISNULL(emp.Employee_Type_Id, 0)=2)  OR (ISNULL(emp.Employee_Type_Id, 0) != 2 AND t.employeeTypeId!=2))
-			  AND emp.Is_Deleted=0;
+			 AND ((t.employeeTypeId=2 AND ISNULL(emp.Employee_Type_Id, 0)=2)  OR (ISNULL(emp.Employee_Type_Id, 0) != 2 AND t.employeeTypeId!=2))
+			  AND emp.Is_Deleted=0 
+			  WHERE t.fileType='DD';
 
 			UPDATE emplist
 			SET emplist.isUpdate=1 
@@ -709,6 +730,8 @@ BEGIN
                CASE
 			   WHEN emp.isUpdate=0 THEN
                'Y'
+			   WHEN LEN(emp.ssn)=4 AND emp.isUpdate=1 THEN
+            'N'
 			   ELSE 
                   case WHEN
                    (
@@ -723,6 +746,8 @@ BEGIN
 				CASE 
 				WHEN emp.isUpdate=0 THEN
                 'N'
+				WHEN LEN(emp.ssn)=4 AND emp.isUpdate=1 THEN
+                'Y' 
 				else
                   CASE   WHEN (eorEmployeeId IS NOT NULL AND emp.isskipped = 0)  
 							THEN
@@ -731,7 +756,7 @@ BEGIN
                        'N'
 					   END END  AS updatedEmployee, 
                pdf.ddpdfPageNumber AS pdfPageNumber
-       FROM #emp_list emp
+    FROM #emp_list emp
             JOIN #pdfPageNumberForDD pdf
 				ON emp.ssn=pdf.ddssn
 					AND  emp.fileType=pdf.ddpagetype
@@ -758,6 +783,8 @@ BEGIN
                CASE
 			   WHEN emp.isUpdate=0 THEN
                'Y'
+			   WHEN LEN(emp.ssn)=4 AND emp.isUpdate=1 THEN
+              'N'
 			   ELSE 
                   CASE
                    WHEN
@@ -772,6 +799,8 @@ BEGIN
 			   END,
                 CASE WHEN emp.isUpdate=0 THEN
                 'N'
+				WHEN LEN(emp.ssn)=4 AND emp.isUpdate=1 THEN
+                'Y'
 				else
                    CASE WHEN (eorEmployeeId IS NOT NULL AND emp.isskipped = 0)  
 							THEN
@@ -792,10 +821,12 @@ BEGIN
 		 UPDATE t 
 			 SET t.eorEmployeeId=emp.Eor_Employee_Id
 			 FROM #emp_list t
-			 JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.SSN = t.SSN AND empm.Is_Deleted=0
+			 INNER JOIN CapsPay.Eo_Eor_Employee_Master empm ON RIGHT(empm.SSN,4) = RIGHT(t.SSN,4) 
+			 AND empm.Last_Name=t.lastName AND empm.First_Name=t.firstName AND empm.Is_Deleted=0  
 			  JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id 
 			 AND ((t.employeeTypeId=2 AND ISNULL(emp.Employee_Type_Id, 0)=2)  OR (ISNULL(emp.Employee_Type_Id, 0) != 2 AND t.employeeTypeId!=2))
-			  AND emp.Is_Deleted=0 AND t.fileType='DD';
+			  AND emp.Is_Deleted=0 
+			  WHERE t.fileType='DD';
 			 
 			 UPDATE emplist
 			SET emplist.isUpdate=1 FROM #emp_list emplist
@@ -841,7 +872,7 @@ BEGIN
 	       --JOIN #tmp_isreview treview
 	       --    ON SUBSTRING(emp.ssn, 6, 4) = treview.ssN
 	   WHERE emp.isReviewRequired = 0
-	   AND fileType IN ('DD') AND emp.isSkipped=0 AND emp.isUpdate=1;
+	   AND fileType IN ('DD') AND emp.isUpdate=1;
 		 
 
         SELECT @totalcount = COUNT(DISTINCT ssn)
@@ -850,7 +881,7 @@ BEGIN
 
         SELECT @DDskipped = COUNT(DISTINCT ssn)
          FROM #emp_list
-        WHERE (isSkipped = 1 OR isUpdate=0)
+        WHERE isUpdate=0
 		AND fileType='DD';
 
 
