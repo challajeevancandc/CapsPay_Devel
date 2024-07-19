@@ -201,7 +201,6 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 
 	@Override
 	public EorEmployeeDataDto saveOrUpdateEorEmployeeData(EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
-		logger.info("EorEmployeeServiceImpl -> saveOrUpdateEorEmployeeData");
 		try {
 		
 			if(eorEmployeeDataDto.getEorEmployeeMasterId() == null &&  eorEmployeeDataDto.getSsn()!=null) {
@@ -210,7 +209,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				if(mp!=null) {
 				eorEmployeeDataDto.setEorEmployeeMasterId(Integer.valueOf(mp.get("masterId")+""));
 				eorEmployeeDataDto.setUpdateCount(Integer.valueOf(mp.get("updateCount")+""));
-				}else{
+				}else if(CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase("US")){
 						AddressVerificationData avd = new AddressVerificationData();
 						avd.setOriginalAddress1(eorEmployeeDataDto.getpAddressLine1());
 						avd.setOriginalAddress2(EMPTY_STRING);
@@ -225,7 +224,6 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 								+ STR_COMMA_SPACE + eorEmployeeDataDto.getpZip());
 						avd = addressVerificationService.geoCodeAddress(avd);
 						if(!avd.isGeoCoded()){
-							eorEmployeeDataDto.setAddressMessage("Error in Permanent Address");
 							throw new Exception("Not able to geocode address. Please verify");
 						}
 				}
