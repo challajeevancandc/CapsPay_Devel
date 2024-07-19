@@ -409,9 +409,11 @@ public class BatchDaoImpl implements BatchDao {
 	public void updateFileRefIdByFileInputId(Integer fileInputId, String fileRefId,Integer updateUser) {
 		logger.info("BatchDaoImpl -> updateFileRefId" + fileRefId);
 		FileInput fileInput = entityManager.find(FileInput.class, fileInputId);
-		fileInput.setFileReferenceId(fileRefId);
-		fileInput.setUpdatedBy(updateUser);
-		entityManager.merge(fileInput);
+		if(fileInput!=null) {
+			fileInput.setFileReferenceId(fileRefId);
+			fileInput.setUpdatedBy(updateUser);
+			entityManager.merge(fileInput);
+		}
 	}
 	
 	@Override
