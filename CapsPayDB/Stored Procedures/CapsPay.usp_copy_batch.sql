@@ -145,7 +145,7 @@ AS
 					                                              Row_Identifier,
 					                                              Is_Home_State,
 																  Column_Identifier)
-				SELECT            pbnew.Batch_Id,
+				SELECT     DISTINCT       pbnew.Batch_Id,
                                   pbg.Work_Start_Date,
                                   pbg.Work_End_Date,
                                   pbg.Project_Location_Id,
