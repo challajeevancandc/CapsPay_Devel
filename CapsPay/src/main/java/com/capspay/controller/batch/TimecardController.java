@@ -29,6 +29,7 @@ import com.capspay.dto.client.ClientCoordinatorDto;
 import com.capspay.dto.projects.BatchGrossDefaultDetailDto;
 import com.capspay.dto.security.ClientUserEmailDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
+import com.capspay.model.eor.EorEmployeeDeduction;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.io.FileUtils;
@@ -763,6 +764,15 @@ public class TimecardController extends ErrorHandlingController {
 							BeanUtils.copyProperties(hourTimecardDto, crewTimecardDto);
 							hourTimecardDto.setTotalGross(crewTimecardDto.getTotalEmployeeGross());
 							htgDeductionService.calculateHtgDeductions(hourTimecardDto,htgLog);
+							// get call for employee 401K deductions rate
+							List<EorEmployeeDeduction> eorEmployee401KDeductionList = crewTimecardDao.getCalcRate(crewTimecardDto.getTimecardHeaderId());
+							if (eorEmployee401KDeductionList != null && !eorEmployee401KDeductionList.isEmpty()) {
+								Integer fringeResult = -1;
+								fringeResult = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, true,htgLog);
+								if (result >= 0) {
+									timecardIoService.updatePayCodes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getBatchId());
+								}
+							}
 						}
 					} 
 				}
