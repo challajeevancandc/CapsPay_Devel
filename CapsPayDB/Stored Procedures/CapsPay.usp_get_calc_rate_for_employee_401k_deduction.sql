@@ -11,10 +11,11 @@ AS
 
         IF ISNULL(@P_Timecard_Header_Id, 0) = 0
             RETURN;
-
-        SELECT  DISTINCT
+			DROP TABLE IF EXISTS #tmp_ded
+        SELECT  DISTINCT tc_ded.Timecard_Deduction_Id,
                 ISNULL(tc_ded.Calc_Rate,emp_ded.Calc_Rate) AS calculateRate,
                 ISNULL(tc_ded.Calc_By,emp_ded.Calc_By)   AS calculateBy
+				INTO #tmp_ded
         FROM
                 CapsPay.Tc_Timecard_Header        tch
             INNER JOIN
@@ -75,7 +76,8 @@ AS
 			LEFT JOIN CapsPay.Tc_Timecard_Deduction tc_ded 
 					ON  tc_ded.Deduction_Type_Id = ded_type.Deduction_Type_Id
 					AND tc_ded.Eor_Employee_Deduction_Id = emp_ded.Eor_Employee_Deduction_Id
-					AND tc_ded.Is_Deleted=0
+					AND tc_ded.Timecard_Header_Id = tch.Timecard_Header_Id
+					AND tc_ded.Is_Deleted=0 
         WHERE
                 tch.Timecard_Header_Id = @P_Timecard_Header_Id
                 AND tch.Is_Deleted = 0
@@ -87,4 +89,8 @@ AS
 				WHERE tcd.Timecard_Header_Id=tch.Timecard_Header_Id AND tcd.Is_Deleted=0
 				AND dedclass.Symmetry_Tax_Id IN (2,5)
 				AND tcd.Amount>0);
-    END;
+
+				SELECT calculateRate,
+				calculateBy
+				FROM #tmp_ded
+    END
