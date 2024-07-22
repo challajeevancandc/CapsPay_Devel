@@ -2666,10 +2666,26 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					}
 					if (timecardListStore.data.items != undefined && timecardListStore.data.items.length > 0) {
 						var checkIfBatchDefault = 0;
+						var timecardList = "";
+						var pendingTimecards = 0;
 						for (var i = 0; i < timecardListStore.data.items.length; i++) {
 							if (timecardListStore.data.items[i].data.isBatchDefault == 1 && timecardListStore.data.items[i].data.timecardType == 'HRC') {
 								checkIfBatchDefault = checkIfBatchDefault + 1;
+								if (timecardListStore.data.items[i].data.timecardStatus == 'QUEUE') {
+									pendingTimecards = 1;
+								}
 							}
+						}
+						if (pendingTimecards == 1) {
+							// set timecardHeaderId to timecardList param
+							for (var i = 0; i < timecardListStore.data.items.length; i++) {
+								if (timecardListStore.data.items[i].data.timecardHeaderId != null) {
+									if (timecardList.length > 0)
+										timecardList += ',';
+									timecardList += timecardListStore.data.items[i].data.timecardHeaderId;
+								}
+							}
+							me.checkTimecardsProcessed(timecardList);
 						}
 						if (checkIfBatchDefault > 0) {
 							me.lookupReference('paidGrossEditable').show();
@@ -2762,7 +2778,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				timecardHeaderIds += ',';
 			timecardHeaderIds += timecardListStore.data.items[i].data.timecardHeaderId;
 		}
-		//me.checkTimecardsProcessed(timecardHeaderIds);
 	},
 
 	showStatus : function(batchStatus) {
@@ -3272,7 +3287,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		}
 		me.setButtonsDisabled();
 		me.getTimecardList();
-		//me.checkTimecardsProcessed();
 		if(Helper.isInternalUser()){
 			me.lookupReference('btnUploadNotesReport').setHidden(false);
 			me.lookupReference('btnUploadSelectTcr').setHidden(false);

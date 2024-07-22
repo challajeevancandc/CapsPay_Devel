@@ -344,7 +344,6 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	}
 
 	@Override
-	@Transactional(propagation = Propagation.REQUIRED)
 	public void deleteExistingGrosses(Long timecardHeaderId) {
 		try {
 			getHourTimecardHeaderDetail(timecardHeaderId).forEach(gross -> {
