@@ -337,16 +337,17 @@ BEGIN
 			JOIN CapsPay.Eo_Eor_Employee emp ON emplist.eorEmployeeId=emp.Eor_Employee_Id AND emp.Is_Deleted=0
 			AND emp.Last_Payroll_Input_Id=emplist.PayrollInputId
 			WHERE EXISTS (
-			  SELECT 1 FROM   Caps_Pay_Payroll_History.HIST.Eo_Eor_Employee hemp 
+			  SELECT 1 FROM   HIST.Eo_Eor_Employee hemp 
 			   WHERE hemp.Eor_Employee_Id=emp.Eor_Employee_Id AND hemp.Is_Deleted=0 and hemp.Is_Direct_Deposit!=emp.Is_Direct_Deposit)
 
 			UPDATE emplist
 			SET emplist.isUpdate=1  FROM #emp_list emplist
 			JOIN CapsPay.Eo_Eor_Employee emp ON emplist.eorEmployeeId=emp.Eor_Employee_Id AND emp.Is_Deleted=0
 			WHERE EXISTS (
-			  SELECT 1 FROM  HIST.Eo_Eor_Employee hemp 
-			   WHERE hemp.Eor_Employee_Id=emp.Eor_Employee_Id AND hemp.Is_Deleted=0 
-			    AND hemp.Last_Payroll_Input_Id IN (SELECT PayrollInputId FROM #emp_list) AND hemp.Is_Direct_Deposit!=emp.Is_Direct_Deposit)
+			  SELECT  1 FROM  HIST.Eo_Eor_Employee hemp 
+			   WHERE hemp.Eor_Employee_Id= emp.Eor_Employee_Id 
+			   AND hemp.Is_Deleted=0 
+			    AND hemp.Last_Payroll_Input_Id IN (SELECT PayrollInputId FROM #emp_list WHERE fileType='I9' ) AND hemp.Is_Direct_Deposit!=emp.Is_Direct_Deposit)
 
 			    UPDATE emplist
 			SET emplist.isUpdate=1 
@@ -355,7 +356,7 @@ BEGIN
 			JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id AND empm.Is_Deleted=0 
 			AND empm.Last_Payroll_Input_Id=emplist.PayrollInputId
 			WHERE  EXISTS (
-			  SELECT 1 FROM   Caps_Pay_Payroll_History.HIST.Eo_Eor_Employee_Master hempm 
+			  SELECT 1 FROM  HIST.Eo_Eor_Employee_Master hempm 
 			   WHERE hempm.Eor_Employee_Master_Id=empm.Eor_Employee_Master_Id AND hempm.Is_Deleted=0
 			   AND Last_Payroll_Input_Id IN (SELECT PayrollInputId FROM #emp_list))
 
@@ -364,7 +365,7 @@ BEGIN
 		 FROM #emp_list emplist
 			JOIN CapsPay.Eo_Eor_Employee emp ON emplist.eorEmployeeId=emp.Eor_Employee_Id AND emp.Is_Deleted=0 
 			JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id AND empm.Is_Deleted=0 
-			AND empm.Last_Payroll_Input_Id IN (SELECT PayrollInputId FROM #emp_list)
+			AND empm.Last_Payroll_Input_Id= emplist.PayrollInputId
 			WHERE  EXISTS (
 			  SELECT 1 FROM   CapsPay.Eo_Eor_Employee_Master hempm 
 			   WHERE hempm.Eor_Employee_Master_Id=empm.Eor_Employee_Master_Id AND hempm.Is_Deleted=0
@@ -375,7 +376,7 @@ BEGIN
 			 FROM #emp_list emplist
 			JOIN CapsPay.Eo_Eor_Employee_Address addr ON addr.Eor_Employee_Id = emplist.eorEmployeeId AND addr.Is_Deleted=0   AND addr.Is_Latest=1
 			WHERE  EXISTS (
-			  SELECT 1 FROM   Caps_Pay_Payroll_History.HIST.Eo_Eor_Employee_Address haddr 
+			  SELECT 1 FROM  HIST.Eo_Eor_Employee_Address haddr 
 			   WHERE haddr.Eor_Employee_Id=emplist.eorEmployeeId AND haddr.Is_Deleted=0
 			   AND Last_Payroll_Input_Id IN (SELECT PayrollInputId FROM #emp_list)) 
 
@@ -390,8 +391,9 @@ BEGIN
 
 			   UPDATE emplist
 			SET emplist.isUpdate=1 
-			 FROM #emp_list emplist
-			JOIN CapsPay.Eo_Eor_Employee emp ON emplist.eorEmployeeId=emp.Eor_Employee_Id AND emp.Is_Deleted=0 AND emp.Last_Payroll_Input_Id=emplist.PayrollInputId
+			   FROM #emp_list emplist
+			JOIN CapsPay.Eo_Eor_Employee emp ON emplist.eorEmployeeId=emp.Eor_Employee_Id AND emp.Is_Deleted=0 
+			AND emp.Last_Payroll_Input_Id=emplist.PayrollInputId
 			JOIN CapsPay.Eo_Eor_Employee_W4_Fed wfed ON wfed.Eor_Employee_Id = emp.Eor_Employee_Id
 			 AND wfed.Is_Deleted=0 AND wfed.Last_Payroll_Input_Id IN (SELECT PayrollInputId FROM #emp_list)
 			    
@@ -501,19 +503,17 @@ BEGIN
 
     ELSE IF (@P_Output_Id = 2 AND @P_Employee_Type = 0)
     BEGIN
-
-		 UPDATE t 
-			 SET t.eorEmployeeId=emp.Eor_Employee_Id, t.isnewemp=1
-	 FROM #emp_list t
+	UPDATE t 
+			 SET t.eorEmployeeId=emp.Eor_Employee_Id
+	FROM #emp_list t
 			 JOIN #payroll_list ON t.PayrollInputId = #payroll_list.Payroll_Input_Id
 			 JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.SSN = t.SSN AND empm.Is_Deleted=0 AND empm.Last_Payroll_Input_Id=t.PayrollInputId
 			  JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id 
 			  AND emp.Is_Deleted=0 AND emp.Employee_Type_Id=t.employeeTypeId
-	 WHERE Payroll_Input_Type LIKE '%CREATE%' 
+	 WHERE Payroll_Input_Type LIKE '%CREATE%'
 
 	UPDATE t 
-			 SET t.eorEmployeeId=emp.Eor_Employee_Id, t.isnewemp=1
-			 FROM #emp_list t
+			 SET t.eorEmployeeId=emp.Eor_Employee_Id FROM #emp_list t
 			 JOIN #payroll_list ON t.PayrollInputId = #payroll_list.Payroll_Input_Id
 			 JOIN HIST.Eo_Eor_Employee_Master empm ON empm.SSN = t.SSN AND empm.Is_Deleted=0 AND empm.Last_Payroll_Input_Id=t.PayrollInputId
 			  JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id 
@@ -527,16 +527,17 @@ BEGIN
 			JOIN CapsPay.Eo_Eor_Employee emp ON emplist.eorEmployeeId=emp.Eor_Employee_Id AND emp.Is_Deleted=0
 			AND emp.Last_Payroll_Input_Id=emplist.PayrollInputId
 			WHERE EXISTS (
-			  SELECT 1 FROM   Caps_Pay_Payroll_History.HIST.Eo_Eor_Employee hemp 
+			  SELECT 1 FROM   HIST.Eo_Eor_Employee hemp 
 			   WHERE hemp.Eor_Employee_Id=emp.Eor_Employee_Id AND hemp.Is_Deleted=0 and hemp.Is_Direct_Deposit!=emp.Is_Direct_Deposit)
 
 			UPDATE emplist
 			SET emplist.isUpdate=1  FROM #emp_list emplist
 			JOIN CapsPay.Eo_Eor_Employee emp ON emplist.eorEmployeeId=emp.Eor_Employee_Id AND emp.Is_Deleted=0
 			WHERE EXISTS (
-			  SELECT 1 FROM  HIST.Eo_Eor_Employee hemp 
-			   WHERE hemp.Eor_Employee_Id=emp.Eor_Employee_Id AND hemp.Is_Deleted=0 
-			    AND hemp.Last_Payroll_Input_Id IN (SELECT PayrollInputId FROM #emp_list) AND hemp.Is_Direct_Deposit!=emp.Is_Direct_Deposit)
+			  SELECT  1 FROM  HIST.Eo_Eor_Employee hemp 
+			   WHERE hemp.Eor_Employee_Id= emp.Eor_Employee_Id 
+			   AND hemp.Is_Deleted=0 
+			    AND hemp.Last_Payroll_Input_Id IN (SELECT PayrollInputId FROM #emp_list WHERE fileType='I9' ) AND hemp.Is_Direct_Deposit!=emp.Is_Direct_Deposit)
 
 			    UPDATE emplist
 			SET emplist.isUpdate=1 
@@ -545,7 +546,7 @@ BEGIN
 			JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id AND empm.Is_Deleted=0 
 			AND empm.Last_Payroll_Input_Id=emplist.PayrollInputId
 			WHERE  EXISTS (
-			  SELECT 1 FROM   Caps_Pay_Payroll_History.HIST.Eo_Eor_Employee_Master hempm 
+			  SELECT 1 FROM   HIST.Eo_Eor_Employee_Master hempm 
 			   WHERE hempm.Eor_Employee_Master_Id=empm.Eor_Employee_Master_Id AND hempm.Is_Deleted=0
 			   AND Last_Payroll_Input_Id IN (SELECT PayrollInputId FROM #emp_list))
 
@@ -554,24 +555,24 @@ BEGIN
 		 FROM #emp_list emplist
 			JOIN CapsPay.Eo_Eor_Employee emp ON emplist.eorEmployeeId=emp.Eor_Employee_Id AND emp.Is_Deleted=0 
 			JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id AND empm.Is_Deleted=0 
-			AND empm.Last_Payroll_Input_Id IN (SELECT PayrollInputId FROM #emp_list)
+			AND empm.Last_Payroll_Input_Id= emplist.PayrollInputId
 			WHERE  EXISTS (
 			  SELECT 1 FROM   CapsPay.Eo_Eor_Employee_Master hempm 
 			   WHERE hempm.Eor_Employee_Master_Id=empm.Eor_Employee_Master_Id AND hempm.Is_Deleted=0
 			   AND hempm.Last_Payroll_Input_Id IN (SELECT PayrollInputId FROM #emp_list))
-
+			  
 			   UPDATE emplist
 			SET emplist.isUpdate=1
 			 FROM #emp_list emplist
 			JOIN CapsPay.Eo_Eor_Employee_Address addr ON addr.Eor_Employee_Id = emplist.eorEmployeeId AND addr.Is_Deleted=0   AND addr.Is_Latest=1
 			WHERE  EXISTS (
-			  SELECT 1 FROM   Caps_Pay_Payroll_History.HIST.Eo_Eor_Employee_Address haddr 
+			  SELECT 1 FROM  HIST.Eo_Eor_Employee_Address haddr 
 			   WHERE haddr.Eor_Employee_Id=emplist.eorEmployeeId AND haddr.Is_Deleted=0
 			   AND Last_Payroll_Input_Id IN (SELECT PayrollInputId FROM #emp_list)) 
 
 			    UPDATE emplist
 			SET emplist.isUpdate=1
-             FROM #emp_list emplist
+			 FROM #emp_list emplist
 			JOIN CapsPay.Eo_Eor_Employee_Address addr ON addr.Eor_Employee_Id = emplist.eorEmployeeId AND addr.Is_Deleted=0  
 			WHERE  EXISTS (
 			  SELECT 1 FROM  CapsPay.Eo_Eor_Employee_Address haddr 
@@ -580,10 +581,13 @@ BEGIN
 
 			   UPDATE emplist
 			SET emplist.isUpdate=1 
-			 FROM #emp_list emplist
-			JOIN CapsPay.Eo_Eor_Employee emp ON emplist.eorEmployeeId=emp.Eor_Employee_Id AND emp.Is_Deleted=0 AND emp.Last_Payroll_Input_Id=emplist.PayrollInputId
+			   FROM #emp_list emplist
+			JOIN CapsPay.Eo_Eor_Employee emp ON emplist.eorEmployeeId=emp.Eor_Employee_Id AND emp.Is_Deleted=0 
+			AND emp.Last_Payroll_Input_Id=emplist.PayrollInputId
 			JOIN CapsPay.Eo_Eor_Employee_W4_Fed wfed ON wfed.Eor_Employee_Id = emp.Eor_Employee_Id
 			 AND wfed.Is_Deleted=0 AND wfed.Last_Payroll_Input_Id IN (SELECT PayrollInputId FROM #emp_list)
+
+			
 
         DECLARE @totalOnboardedEmployees INT;
         DECLARE @newEmployee INT;
@@ -669,7 +673,6 @@ BEGIN
         SET @m = @m + 1;
 
     END; 
-
 	UPDATE t 
 			 SET t.eorEmployeeId=emp.Eor_Employee_Id
 			 FROM #emp_list t
@@ -687,16 +690,18 @@ BEGIN
 			--AND emp.Last_Payroll_Input_Id=emplist.PayrollInputId
 			AND emp.Last_Payroll_Input_Id IN (SELECT PayrollInputId FROM #emp_list )
 			WHERE EXISTS (
-			  SELECT 1 FROM   Caps_Pay_Payroll_History.HIST.Eo_Eor_Employee hemp 
+			  SELECT 1 FROM   HIST.Eo_Eor_Employee hemp 
 			   WHERE hemp.Eor_Employee_Id=emp.Eor_Employee_Id AND hemp.Is_Deleted=0 and hemp.Is_Direct_Deposit!=emp.Is_Direct_Deposit);
 
 			    UPDATE emplist
-			SET emplist.isUpdate=1 FROM #emp_list emplist
+			SET emplist.isUpdate=1
+			  FROM #emp_list emplist
 			JOIN CapsPay.Eo_Eor_Employee emp ON emplist.eorEmployeeId=emp.Eor_Employee_Id AND emp.Is_Deleted=0
 			JOIN CapsPay.Eo_Eor_Employee_Payment paym ON paym.Eor_Employee_Id = emp.Eor_Employee_Id AND paym.Is_Deleted=0 AND emplist.fileType='DD'
 			WHERE    EXISTS (
 			  SELECT 1 FROM   CapsPay.Eo_Eor_Employee_Payment hemp 
-			   WHERE hemp.Eor_Employee_Id=emplist.eorEmployeeId AND hemp.Is_Deleted=0)
+			   WHERE hemp.Eor_Employee_Id=emplist.eorEmployeeId AND hemp.Is_Deleted=0 AND 
+			   hemp.Last_Payroll_Input_Id=(SELECT Payroll_Input_Id FROM #payroll_list WHERE Payroll_Input_Type='DD_BY_FORM' ) )
 
 			   UPDATE emplist
 			SET emplist.isUpdate=1 
@@ -704,7 +709,7 @@ BEGIN
 			JOIN CapsPay.Eo_Eor_Employee emp ON emplist.eorEmployeeId=emp.Eor_Employee_Id AND emp.Is_Deleted=0 
 			JOIN CapsPay.Eo_Eor_Employee_Payment paym ON paym.Eor_Employee_Id = emp.Eor_Employee_Id AND paym.Is_Deleted=0 
 			WHERE  EXISTS (
-			  SELECT 1 FROM   Caps_Pay_Payroll_History.HIST.Eo_Eor_Employee_Payment hemp 
+			  SELECT 1 FROM   HIST.Eo_Eor_Employee_Payment hemp 
 			   WHERE hemp.Eor_Employee_Id=emp.Eor_Employee_Id AND hemp.Is_Deleted=0 )
 			  
 			   
@@ -827,31 +832,36 @@ BEGIN
 			 AND ((t.employeeTypeId=2 AND ISNULL(emp.Employee_Type_Id, 0)=2)  OR (ISNULL(emp.Employee_Type_Id, 0) != 2 AND t.employeeTypeId!=2))
 			  AND emp.Is_Deleted=0 
 			  WHERE t.fileType='DD';
-			 
-			 UPDATE emplist
-			SET emplist.isUpdate=1 FROM #emp_list emplist
-			JOIN CapsPay.Eo_Eor_Employee emp ON emplist.eorEmployeeId=emp.Eor_Employee_Id AND emp.Is_Deleted=0
-			WHERE EXISTS (
-			  SELECT 1 FROM   Caps_Pay_Payroll_History.HIST.Eo_Eor_Employee hemp 
-			   WHERE hemp.Eor_Employee_Id=emp.Eor_Employee_Id AND hemp.Is_Deleted=0 and hemp.Is_Direct_Deposit!=emp.Is_Direct_Deposit)
 
-			   UPDATE emplist
-			SET emplist.isUpdate=1
-			 FROM #emp_list emplist
-			JOIN CapsPay.Eo_Eor_Employee emp ON emplist.eorEmployeeId=emp.Eor_Employee_Id AND emp.Is_Deleted=0
-			JOIN CapsPay.Eo_Eor_Employee_Payment paym ON paym.Eor_Employee_Id = emp.Eor_Employee_Id AND paym.Is_Deleted=0
-			WHERE  EXISTS (
-			  SELECT 1 FROM   Caps_Pay_Payroll_History.HIST.Eo_Eor_Employee_Payment hemp 
-			   WHERE hemp.Eor_Employee_Id=emp.Eor_Employee_Id AND hemp.Is_Deleted=0)
+			UPDATE emplist
+			SET emplist.isUpdate=1 
+			FROM #emp_list emplist
+			JOIN CapsPay.Eo_Eor_Employee emp ON emplist.eorEmployeeId=emp.Eor_Employee_Id AND emp.Is_Deleted=0 
+			--AND emp.Last_Payroll_Input_Id=emplist.PayrollInputId
+			AND emp.Last_Payroll_Input_Id IN (SELECT PayrollInputId FROM #emp_list )
+			WHERE EXISTS (
+			  SELECT 1 FROM   HIST.Eo_Eor_Employee hemp 
+			   WHERE hemp.Eor_Employee_Id=emp.Eor_Employee_Id AND hemp.Is_Deleted=0 and hemp.Is_Direct_Deposit!=emp.Is_Direct_Deposit);
 
 			    UPDATE emplist
-			SET emplist.isUpdate=1 FROM #emp_list emplist
+			SET emplist.isUpdate=1
+			 FROM #emp_list emplist
 			JOIN CapsPay.Eo_Eor_Employee emp ON emplist.eorEmployeeId=emp.Eor_Employee_Id AND emp.Is_Deleted=0
 			JOIN CapsPay.Eo_Eor_Employee_Payment paym ON paym.Eor_Employee_Id = emp.Eor_Employee_Id AND paym.Is_Deleted=0 AND emplist.fileType='DD'
 			WHERE    EXISTS (
 			  SELECT 1 FROM   CapsPay.Eo_Eor_Employee_Payment hemp 
-			   WHERE hemp.Eor_Employee_Id=emplist.eorEmployeeId AND hemp.Is_Deleted=0)
+			   WHERE hemp.Eor_Employee_Id=emplist.eorEmployeeId AND hemp.Is_Deleted=0 AND 
+			   hemp.Last_Payroll_Input_Id=(SELECT Payroll_Input_Id FROM #payroll_list WHERE Payroll_Input_Type='DD_BY_FORM' ) )
 
+			   UPDATE emplist
+			SET emplist.isUpdate=1 
+			 FROM #emp_list emplist
+			JOIN CapsPay.Eo_Eor_Employee emp ON emplist.eorEmployeeId=emp.Eor_Employee_Id AND emp.Is_Deleted=0 
+			JOIN CapsPay.Eo_Eor_Employee_Payment paym ON paym.Eor_Employee_Id = emp.Eor_Employee_Id AND paym.Is_Deleted=0 
+			WHERE  EXISTS (
+			  SELECT 1 FROM   HIST.Eo_Eor_Employee_Payment hemp 
+			   WHERE hemp.Eor_Employee_Id=emp.Eor_Employee_Id AND hemp.Is_Deleted=0 )
+			   
 	   DROP TABLE IF EXISTS #tmp_isreview;
 	   SELECT DISTINCT
 	          fi.Process_Type AS step,
@@ -919,7 +929,7 @@ BEGIN
 			   JOIN CapsPay.Eo_Eor_Loan_Out_Corp corp 
 			   ON  corp.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id AND  corp.Last_Payroll_Input_Id = emplist.PayrollInputId AND corp.Is_Deleted=0 
 			   WHERE EXISTS
-			   (SELECT 1 FROM  Caps_Pay_Payroll_History.HIST.Eo_Eor_Loan_Out_Corp ccorp 
+			   (SELECT 1 FROM  HIST.Eo_Eor_Loan_Out_Corp ccorp 
 			   WHERE ccorp.Eor_Loan_Out_Corp_Id = corp.Eor_Loan_Out_Corp_Id AND ccorp.Is_Deleted=0
 			   );
 
@@ -927,7 +937,7 @@ BEGIN
 			  SET emplist.isUpdate=1
 			  FROM #emp_list emplist
 			  JOIN CapsPay.Eo_Eor_Employee emp ON emplist.eorEmployeeId=emp.Eor_Employee_Id AND emp.Is_Deleted=0 
-			  JOIN  Caps_Pay_Payroll_History.HIST.Eo_Eor_Loan_Out_Corp corp ON corp.Last_Payroll_Input_Id = emplist.PayrollInputId AND corp.Is_Deleted=0
+			  JOIN  HIST.Eo_Eor_Loan_Out_Corp corp ON corp.Last_Payroll_Input_Id = emplist.PayrollInputId AND corp.Is_Deleted=0
 			   WHERE EXISTS
 			   (
 			   SELECT 1 FROM CapsPay.Eo_Eor_Loan_Out_Corp ccorp 
@@ -984,7 +994,7 @@ BEGIN
                    ELSE
                        'N'
                END  AS newEmployee,
-               CASE WHEN emp.isnewemp=0
+               CASE WHEN emp.isnewemp=0 AND emp.isUpdate=1
 							THEN
                        'Y'
                    ELSE
@@ -1039,7 +1049,7 @@ BEGIN
                    ELSE
                        'N'
                END  ,
-               CASE WHEN emp.isnewemp=0
+               CASE WHEN emp.isnewemp=0 AND emp.isUpdate=1
 							THEN
                        'Y'
                    ELSE
@@ -1072,14 +1082,14 @@ BEGIN
 			   JOIN CapsPay.Eo_Eor_Loan_Out_Corp corp 
 			   ON  corp.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id AND  corp.Last_Payroll_Input_Id = emplist.PayrollInputId AND corp.Is_Deleted=0 
 			   WHERE EXISTS
-			   (SELECT 1 FROM  Caps_Pay_Payroll_History.HIST.Eo_Eor_Loan_Out_Corp ccorp 
+			   (SELECT 1 FROM  HIST.Eo_Eor_Loan_Out_Corp ccorp 
 			   WHERE ccorp.Eor_Loan_Out_Corp_Id = corp.Eor_Loan_Out_Corp_Id AND ccorp.Is_Deleted=0
 			   );
 
 			   UPDATE emplist
 			  SET emplist.isUpdate=1
 			  FROM #emp_list emplist
-			   JOIN  Caps_Pay_Payroll_History.HIST.Eo_Eor_Loan_Out_Corp corp ON corp.Last_Payroll_Input_Id = emplist.PayrollInputId AND corp.Is_Deleted=0
+			   JOIN  HIST.Eo_Eor_Loan_Out_Corp corp ON corp.Last_Payroll_Input_Id = emplist.PayrollInputId AND corp.Is_Deleted=0
 			   WHERE EXISTS
 			   (
 			   SELECT 1 FROM CapsPay.Eo_Eor_Loan_Out_Corp ccorp 
@@ -1133,12 +1143,12 @@ BEGIN
 			   WHERE fileType IN ('W9')
 		END;
 
-    DROP TABLE IF EXISTS #payroll_list;
-    DROP TABLE IF EXISTS #emp_list;
-    DROP TABLE IF EXISTS #pdfPageNumber;
-	DROP TABLE IF EXISTS #pdfPageNumberForDD;
-	DROP TABLE IF EXISTS #totalw9Employees;
-	DROP TABLE IF EXISTS #totalOnboardedEmployees
+ --   DROP TABLE IF EXISTS #payroll_list;
+ --   DROP TABLE IF EXISTS #emp_list;
+ --   DROP TABLE IF EXISTS #pdfPageNumber;
+	--DROP TABLE IF EXISTS #pdfPageNumberForDD;
+	--DROP TABLE IF EXISTS #totalw9Employees;
+	--DROP TABLE IF EXISTS #totalOnboardedEmployees
 	
 END;
 GO
