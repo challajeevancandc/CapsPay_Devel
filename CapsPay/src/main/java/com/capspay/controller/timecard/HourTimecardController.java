@@ -14,6 +14,7 @@ import java.util.Map.Entry;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dto.setup.InvoiceDataVO;
 import com.capspay.dto.timecard.*;
+import com.capspay.model.eor.EorEmployeeDeduction;
 import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.queue.CommonProducer;
 import com.capspay.queue.Priority;
@@ -240,6 +241,11 @@ public class HourTimecardController extends ErrorHandlingController {
 				/*timecardIoService.updateSickTimeHours(hourTimecardDto.getTimecardHeaderId());*/
 				// Calculating Deductions
 				String error = htgDeductionService.calculateHtgDeductions(hourTimecardDto,htgLog);
+				// get call for employee 401K deductions rate
+				List<EorEmployeeDeduction> eorEmployee401KDeductionList = crewTimecardDao.getCalcRate(hourTimecardDto.getTimecardHeaderId());
+				if (eorEmployee401KDeductionList != null && !eorEmployee401KDeductionList.isEmpty()) {
+					this.recalculateFringes(hourTimecardDto.getBatchId().intValue(), hourTimecardDto.getTimecardHeaderId().intValue(), hourTimecardDto.getUpdateUser(), true);
+				}
 				if ((error != null && !error.isEmpty())) {
 					hourTimecardDto.setMessage(error);
 				} else if (homeStateDto != null && homeStateDto.getErrorMessage() != null) {
@@ -311,7 +317,7 @@ public class HourTimecardController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/hourTimecardController/recalculateFringes", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
-	Integer recalculateFringes(Integer batchId, Integer timecardHeaderId, Integer userId , boolean calculateAccruals, Integer eorEmployeeId) throws Exception {
+	Integer recalculateFringes(Integer batchId, Integer timecardHeaderId, Integer userId , boolean calculateAccruals) throws Exception {
 		logger.info("HourTimecardController -> recalculateFringes");
 		try {
 			Integer result = 1;

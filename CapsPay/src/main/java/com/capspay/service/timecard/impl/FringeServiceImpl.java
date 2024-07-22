@@ -187,9 +187,6 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			FringeRuleDetailDto previousFringeRuleDetails = null;
 
 			if (calculateFringes) {
-				// get call for employee 401K deductions rate
-				List<EorEmployeeDeduction> eorEmployee401KDeductionList = new ArrayList<>();
-				eorEmployee401KDeductionList = crewTimecardDao.getCalcRate(timecardHeaderId);
 				// 1st Pass - Holiday and Vacation (Pay to Employee) only
 				previousFringeRuleDetails = null;
 
@@ -197,7 +194,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 					isFringeWritten = false;
 					
-					if (processResultSet(1, timecardHeaderId, userId, previousFringeRuleDetails, employeeTotal, 0, eorEmployee401KDeductionList) == 0) {
+					if (processResultSet(1, timecardHeaderId, userId, previousFringeRuleDetails, employeeTotal, 0, crewTimecardDao.getCalcRate(timecardHeaderId)) == 0) {
 						result = 0;
 					}
 				    
@@ -220,7 +217,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					}
 				}
 				
-				result = processResultSet(2, timecardHeaderId, userId, previousFringeRuleDetails, null, calculateAccruals ? 1: 0, eorEmployee401KDeductionList);
+				result = processResultSet(2, timecardHeaderId, userId, previousFringeRuleDetails, null, calculateAccruals ? 1: 0, crewTimecardDao.getCalcRate(timecardHeaderId));
 
 				if (result < 0 && calculationError != 1) {
 					//hourTimecardDao.updatePayCodes(timecardHeaderId ,new Long(batchId));

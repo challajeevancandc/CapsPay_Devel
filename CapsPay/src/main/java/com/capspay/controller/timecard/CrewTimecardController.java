@@ -1,6 +1,7 @@
 package com.capspay.controller.timecard;
 
 import com.capspay.dto.timecard.*;
+import com.capspay.model.eor.EorEmployeeDeduction;
 import com.capspay.service.security.UserService;
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -238,6 +239,11 @@ public class CrewTimecardController extends ErrorHandlingController  {
 					hourTimecardDto.setContractUnionScheduleOccupationId(crewTimecardHeaderDto.getContractUnionScheduleOccupationId());
 					htgDeductionService.calculateHtgDeductions(hourTimecardDto,htgLog);
 				}
+				// get call for employee 401K deductions rate
+				List<EorEmployeeDeduction> eorEmployee401KDeductionList = crewTimecardDao.getCalcRate(crewTimecardHeaderDto.getTimecardHeaderId());
+				if (eorEmployee401KDeductionList != null && !eorEmployee401KDeductionList.isEmpty()) {
+					this.recalculateFringes(crewTimecardHeaderDto.getBatchId().intValue(), crewTimecardHeaderDto.getTimecardHeaderId().intValue(), crewTimecardHeaderDto.getUpdateUser(), true);
+				}
 			}
 			crewTimecardHeaderDto.setIsMinWageError(isMinWageError);
 			crewTimecardHeaderDto.setIsExemptWageError(isExemptWageError);
@@ -316,7 +322,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		
 	@RequestMapping(value = "/crewTimecardController/recalculateFringes", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
-	RecalcFringeDto recalculateFringes(Integer batchId, Integer timecardHeaderId, Integer userId , boolean calculateAccruals, Integer eorEmployeeId) throws Exception {
+	RecalcFringeDto recalculateFringes(Integer batchId, Integer timecardHeaderId, Integer userId , boolean calculateAccruals) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		RecalcFringeDto recalcFringeDto = new RecalcFringeDto();
 		Long tchId = 0L;
