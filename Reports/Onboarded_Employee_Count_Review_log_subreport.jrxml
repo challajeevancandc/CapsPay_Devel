@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Onboarded_Employee_Count_Review_log_subreport" pageWidth="610" pageHeight="800" columnWidth="610" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="7efbe836-1a2f-40a7-8d05-2e5b19b7958e">
 	<property name="ireport.zoom" value="2.4200000000000013"/>
-	<property name="ireport.x" value="474"/>
+	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="batchId" class="java.lang.String"/>
 	<queryString>
@@ -31,7 +31,7 @@
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="10" isBold="true"/>
 				</textElement>
-				<text><![CDATA[Total Count of Employees]]></text>
+				<text><![CDATA[Total Count of Employees (i9,w4)]]></text>
 			</staticText>
 			<staticText>
 				<reportElement uuid="85aea42d-34d1-4bd4-871f-06b958e6f581" x="220" y="33" width="180" height="12"/>
