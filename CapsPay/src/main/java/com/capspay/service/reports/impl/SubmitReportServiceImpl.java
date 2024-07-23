@@ -1872,7 +1872,14 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					if (!isTcReport) {
 						auditRow.setReportCompleteDatetime(startEvent.getEndTime().toDate());
 						auditRow.setViewedDatetime(startEvent.getEndTime().toDate());
-						auditRow.setBuildElapTime(new Time(startEvent.elapsedMilliSeconds()));
+						//auditRow.setBuildElapTime(new Time(startEvent.elapsedMilliSeconds()));
+						Date reportStart = reportEvents.peekFirst().getStartTime().toDate();
+						Date reportEnd = reportEvents.peekFirst().getEndTime().toDate();
+						//calculate elapsed time
+						long elapsedMilliSeconds = reportEnd.getTime() - reportStart.getTime();
+						Time elapsedTotalTime = new Time(elapsedMilliSeconds- TimeZone.getDefault().getRawOffset());
+						auditRow.setBuildElapTime(elapsedTotalTime);
+
 						auditRow.setViewerId(userId); // who viewed the report this is a new report so it can only have been viewed once, now.
 						auditRow.setViewedCount(1);
 
@@ -3018,7 +3025,15 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 			// Log the new PDF file
 			auditRowDto.setCreatedOn(startPdf.getEndTime().toDate());
-			auditRowDto.setBuildElapTime(new Time(startPdf.elapsedMilliSeconds()));
+			//auditRowDto.setBuildElapTime(new Time(startPdf.elapsedMilliSeconds()));
+			Date reportStart = jasperEvents.peekFirst().getStartTime().toDate();
+			Date reportEnd = jasperEvents.peekFirst().getEndTime().toDate();
+			//calculate elapsed time
+			long elapsedMilliSeconds = reportEnd.getTime() - reportStart.getTime();
+
+			Time elapsedTotalTime = new Time(elapsedMilliSeconds- TimeZone.getDefault().getRawOffset());
+			auditRowDto.setBuildElapTime(elapsedTotalTime);
+
 
 			logger.debug("Report Generation completed for " + reportName);
 			// auditRowDto = gtnCalculationService.saveReportAuditRow(auditRowDto);
@@ -3038,7 +3053,13 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 			buildStart.setEndTime();
 			auditRowDto.setReportCompleteDatetime(jasperEvents.peekFirst().getEndTime().toDate());
-			auditRowDto.setBuildElapTime(new Time(jasperEvents.peekFirst().elapsedMilliSeconds()));
+			//auditRowDto.setBuildElapTime(new Time(jasperEvents.peekFirst().elapsedMilliSeconds()));
+			Date reportStart = jasperEvents.peekFirst().getStartTime().toDate();
+			Date reportEnd = jasperEvents.peekFirst().getEndTime().toDate();
+			//calculate elapsed time
+			long elapsedMilliSeconds = reportEnd.getTime() - reportStart.getTime();
+			Time elapsedTotalTime = new Time(elapsedMilliSeconds- TimeZone.getDefault().getRawOffset());
+			auditRowDto.setBuildElapTime(elapsedTotalTime);
 			auditRowDto = gtnCalculationService.saveReportAuditRow(auditRowDto);
 
 			IOUtils.closeQuietly(is);
