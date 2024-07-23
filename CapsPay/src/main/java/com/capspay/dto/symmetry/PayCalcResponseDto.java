@@ -1,6 +1,8 @@
 package com.capspay.dto.symmetry;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+
+import java.math.BigDecimal;
 import java.util.List;
 public class PayCalcResponseDto {
     @JsonProperty("PayCalcResponse")
@@ -81,13 +83,13 @@ public class PayCalcResponseDto {
         private boolean isResident;
         private String wageType;
         private String description;
-        private double taxAmount;
-        private double grossWages;
-        private double subjectWages;
-        private double grossSubjectWages;
+        private BigDecimal taxAmount;
+        private BigDecimal grossWages;
+        private BigDecimal subjectWages;
+        private BigDecimal grossSubjectWages;
         @JsonProperty("isUnemploymentTax")
         private boolean isUnemploymentTax;
-        private double rate;
+        private BigDecimal rate;
         private double wageBase;
         private double subjectWagesCTD;
         private double excessWagesCTD;
@@ -137,37 +139,38 @@ public class PayCalcResponseDto {
             this.description = description;
         }
 
-        public double getTaxAmount() {
+        public BigDecimal getTaxAmount() {
             return taxAmount;
         }
 
-        public void setTaxAmount(double taxAmount) {
+        public void setTaxAmount(BigDecimal taxAmount) {
             this.taxAmount = taxAmount;
         }
 
-        public double getGrossWages() {
+        public BigDecimal getGrossWages() {
             return grossWages;
         }
 
-        public void setGrossWages(double grossWages) {
+        public void setGrossWages(BigDecimal grossWages) {
             this.grossWages = grossWages;
         }
 
-        public double getSubjectWages() {
+        public BigDecimal getSubjectWages() {
             return subjectWages;
         }
 
-        public void setSubjectWages(double subjectWages) {
+        public void setSubjectWages(BigDecimal subjectWages) {
             this.subjectWages = subjectWages;
         }
 
-        public double getGrossSubjectWages() {
+        public BigDecimal getGrossSubjectWages() {
             return grossSubjectWages;
         }
 
-        public void setGrossSubjectWages(double grossSubjectWages) {
+        public void setGrossSubjectWages(BigDecimal grossSubjectWages) {
             this.grossSubjectWages = grossSubjectWages;
         }
+
         @JsonProperty("isUnemploymentTax")
         public boolean isUnemploymentTax() {
             return isUnemploymentTax;
@@ -177,11 +180,11 @@ public class PayCalcResponseDto {
             isUnemploymentTax = unemploymentTax;
         }
 
-        public double getRate() {
+        public BigDecimal getRate() {
             return rate;
         }
 
-        public void setRate(double rate) {
+        public void setRate(BigDecimal rate) {
             this.rate = rate;
         }
 

@@ -143,17 +143,18 @@ public class GtnServiceHelper {
 		if (grossDetails != null && !grossDetails.isEmpty()) {
 			
 			for (GtnGrossDataDetail gtnGrossDataDetail : grossDetails) {
-				
-				if (gtnGrossDataDetail.getIsSupplementalPay() == 0) {
-					// Reg pay gross
-					gtnData.setFedWages(gtnData.getFedWages().add(gtnGrossDataDetail.getWages()));
-					gtnData.setFedHours(gtnData.getFedHours().add(gtnGrossDataDetail.getHours()));
-					addWagesToState(gtnData, gtnGrossDataDetail);
-					
-				} else {
-					// Supplemental pay gross
-					gtnData.setFedSupplementalWages(gtnData.getFedSupplementalWages().add(gtnGrossDataDetail.getWages()));
-					addWagesToStateSupplemental(gtnData, gtnGrossDataDetail);
+				if ("US".equalsIgnoreCase(gtnGrossDataDetail.getWorkCountry())) {
+					if (gtnGrossDataDetail.getIsSupplementalPay() == 0) {
+						// Reg pay gross
+						gtnData.setFedWages(gtnData.getFedWages().add(gtnGrossDataDetail.getWages()));
+						gtnData.setFedHours(gtnData.getFedHours().add(gtnGrossDataDetail.getHours()));
+						addWagesToState(gtnData, gtnGrossDataDetail);
+
+					} else {
+						// Supplemental pay gross
+						gtnData.setFedSupplementalWages(gtnData.getFedSupplementalWages().add(gtnGrossDataDetail.getWages()));
+						addWagesToStateSupplemental(gtnData, gtnGrossDataDetail);
+					}
 				}
 			}
 		}
