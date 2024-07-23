@@ -7017,6 +7017,7 @@ public class ExternalController extends ErrorHandlingController {
     @RequestMapping(value = "/externalController/payCalc", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody String generatePayCalc(@RequestBody PayCalcRequestWrapper payCalcRequestWrapper) {
         ResponseEntity<String> response = null;
+        String responseBody = null;
         String jsonString = "";
         try {
             String apiUrl = environment.getProperty("STE_ENDPOINT_URL");
@@ -7038,14 +7039,15 @@ public class ExternalController extends ErrorHandlingController {
             HttpEntity<PayCalcRequestWrapper> payCalcrequest = new HttpEntity<>(payCalcRequestWrapper, headers);
             RestTemplate restTemplate = new RestTemplate();
             response = restTemplate.exchange(apiUrl, org.springframework.http.HttpMethod.POST, payCalcrequest, String.class);
-            logger.info("STE PayCalc Response : " + response.getBody());
+            responseBody = HtmlUtils.htmlEscape(response.getBody());
+            logger.info("STE PayCalc Response : " + responseBody);
             PayCalcResponseDto payCalcResponseDto = new PayCalcResponseDto();
-            payCalcResponseDto = objectMapper.readValue(response.getBody(), PayCalcResponseDto.class);
+            payCalcResponseDto = objectMapper.readValue(responseBody, PayCalcResponseDto.class);
             //payCalcService.processPayCalcResponse(payCalcResponseDto);
         } catch (Exception e) {
             logger.info("Exception in getPayCalc : " + e.getMessage());
         }
-        return response.getBody();
+        return responseBody;
     }
     @RequestMapping(value = "/externalController/saveTaxIdList", method = RequestMethod.POST, headers = "Accept=application/json")
     public ResponseEntity<String> saveTaxItems(@RequestBody String taxIDListRequest) {
