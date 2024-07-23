@@ -15,7 +15,6 @@ CREATE PROCEDURE [CapsPay].[usp_post_gtn_by_invg] @P_Invoice_Group_Id       BIGI
                                                   @P_IsAdjust_Taxes_Billing INT = 0
 AS
     SET NOCOUNT ON;
-
   BEGIN
       DECLARE @V_Missing_Workers_Comp_Tc_Count INT= 0;
       DECLARE @V_Missing_Handling_Fee_Tc_Count INT= 0;
@@ -368,9 +367,9 @@ AS
                            SUM(Tcg.pay_amount) AS Gross_amount,
 						               tcg.isExcludeFromWCompValidation,
 						               tcg.Is_Compable,
-						               tcg.is_worked_hours,wcstate.Is_Based_On_Hours	
+						               tcg.is_worked_hours,wcstate.Is_Based_On_Hours
                  INTO       #tmp_employee_gross
-                FROM       Capspay.Ps_Pay_Sheet ps
+			 FROM       Capspay.Ps_Pay_Sheet ps
                 INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.pay_sheet_id = Ps.pay_sheet_id
                                                              AND Tch.is_deleted = 0
                 INNER JOIN #tmp_gross_lines tcg ON Tcg.timecard_header_id = Tch.timecard_header_id
@@ -484,7 +483,7 @@ AS
                       COALESCE(Emp_addr.state, sui_state.sui_state, tcb.work_state)
                   END;
 
-								IF NOT EXISTS
+				  			IF NOT EXISTS
 			(
 			    SELECT 1
 			    FROM #tmp_employee_gross t1
@@ -504,7 +503,7 @@ AS
                              created_by,
                              invoice_group_id,
                              severity)
-                SELECT     NULL AS Invoice_id,
+                SELECT    DISTINCT NULL AS Invoice_id,
                            NULL AS Invoice_sheet_id,
                            'GTN' AS Message_type,
                            concat(Emp_m.ssn, ' - ', Emp_m.first_name, ' ', Emp_m.last_name, ' no Workers Comp billed for state ', T1.work_state) AS [Message],
@@ -525,6 +524,49 @@ AS
 						   AND t1.isExcludeFromWCompValidation = 0
 						   END
 
+						IF ISNULL(@V_Missing_Workers_Comp_Tc_Count, 0) <= 0
+            BEGIN
+                DROP TABLE IF EXISTS #Work_state;
+                SELECT DISTINCT
+                       Work_state,
+                       Eor_Employee_Id
+                INTO #Work_state
+                FROM #tmp_employee_gross
+                WHERE Work_state <> 'WA';
+                IF EXISTS (SELECT 1 FROM #Work_state)
+                BEGIN
+                INSERT INTO Capspay.Pr_Invoice_Messages
+                            (invoice_id,
+                             invoice_sheet_id,
+                             message_type,-- AS Process_Type,
+                             [message],-- AS compute_msg,
+                             is_deleted,-- AS Deleted,
+                             created_on,
+                             created_by,
+                             invoice_group_id,
+                             severity)
+                SELECT    DISTINCT NULL AS Invoice_id,
+                           NULL AS Invoice_sheet_id,
+                           'GTN' AS Message_type,
+                           concat(Emp_m.ssn, ' - ', Emp_m.first_name, ' ', Emp_m.last_name, ' no Workers Comp billed for state ', ws.work_state) AS [Message],
+                           0 AS Deleted,
+                           GETDATE() AS Created_on,
+                           @P_User_Id AS Created_by,
+                           @P_Invoice_Group_Id,
+                           'E' AS Severity
+               FROM       #tmp_employee_gross t1
+                INNER JOIN Capspay.Eo_Eor_Employee emp ON Emp.eor_employee_id = T1.eor_employee_id
+                INNER JOIN Capspay.Eo_Eor_Employee_Master emp_m ON Emp_m.eor_employee_master_id = Emp.eor_employee_master_id
+                                                                   AND Emp_m.is_deleted = 0
+                LEFT JOIN  #tmp_employee_wc_billed t2 ON T2.eor_employee_id = T1.eor_employee_id
+                                                         AND T2.work_state = T1.work_state
+				INNER JOIN #Work_state ws ON ws.Eor_Employee_Id = t1.Eor_Employee_Id
+                WHERE      Emp.is_deleted = 0
+                           AND T2.work_state IS NULL
+                           --AND @V_Reissue_Batch = 0
+						   AND t1.isExcludeFromWCompValidation = 0
+						   END
+						 END
 
                 SELECT @V_Missing_Workers_Comp_Tc_Count = @@ROWCOUNT;
 
