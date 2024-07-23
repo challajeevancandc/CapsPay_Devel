@@ -33,6 +33,8 @@ import java.time.temporal.WeekFields;
 import java.util.*;
 
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.HtmlUtils;
+
 @Service(value = "PayCalcService")
 @RestController
 @PropertySource("file:///var/capspay/login.properties")
@@ -339,9 +341,10 @@ public class PayCalcServiceImpl implements PayCalcService {
             logger.error("Exception in getPayCalc : " + e.getMessage());
         }
         if (response != null) {
-            commonDao.saveAPILog("generatePayCalc", "Response of the PayCalc", response.getBody(), userId + "");
-            logger.info("STE PayCalc Response : " + response.getBody());
-            return response.getBody();
+            String responseBody = HtmlUtils.htmlEscape(response.getBody());
+            commonDao.saveAPILog("generatePayCalc", "Response of the PayCalc", responseBody, userId + "");
+            logger.info("STE PayCalc Response : " + responseBody);
+            return responseBody;
         } else {
             logger.error("Response is null");
             commonDao.saveAPILog("generatePayCalc", "Null Response", "Null Response from the PayCalc API", userId + "");
