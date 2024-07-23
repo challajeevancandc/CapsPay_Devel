@@ -66,7 +66,7 @@ public class VacationAccrualController extends ErrorHandlingController {
 	}
 	@RequestMapping(value = "/vacationAccrualController/saveVacationAccrualEmployee", method = RequestMethod.POST,headers = "Accept=application/json")
 	public @ResponseBody VacationAccrualEmployee saveVacationAccrualEmployee(@RequestBody VacationAccrualEmployee vacationAccrualEmployee) {
-		logger.info("VacationAccrualController -> saveVacationAccrualEmployee");
+		logger.info("VacationAccrualController -> saveVacationAccrualEmployee ClientId : "+vacationAccrualEmployee.getClientId());
 		VacationAccrualEmployee response = null;
 		try {
 			response = vacationAccrualService.saveVacationAccrualEmployee(vacationAccrualEmployee);

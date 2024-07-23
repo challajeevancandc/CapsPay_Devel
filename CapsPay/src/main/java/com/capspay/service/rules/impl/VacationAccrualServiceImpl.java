@@ -1,5 +1,6 @@
 package com.capspay.service.rules.impl;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.rules.VacationAccrualDao;
 import com.capspay.dto.rules.VacationAccrualDto;
 import com.capspay.model.rules.VacationAccrual;
@@ -27,6 +28,9 @@ public class VacationAccrualServiceImpl extends ConcurrencyControllServiceUtilit
     @Autowired
 	private VacationAccrualDao vacationAccrualDao;
 
+	@Autowired
+	private CommonDao commonDao;
+
 	@Override
 	@Transactional
 	public VacationAccrual saveVacationAccrual(VacationAccrual vacationAccrual) {
@@ -49,16 +53,22 @@ public class VacationAccrualServiceImpl extends ConcurrencyControllServiceUtilit
 	@Override
 	@Transactional
 	public VacationAccrualEmployee saveVacationAccrualEmployee(VacationAccrualEmployee vacationAccrualEmployee){
-		logger.info("VacationAccrualServiceImpl -> saveVacationAccrualEmployee");
-		vacationAccrualEmployee.setWorkedHours(vacationAccrualEmployee.getWorkedHours()==null?0.00:vacationAccrualEmployee.getWorkedHours());
-		vacationAccrualEmployee.setVacationAccrued(vacationAccrualEmployee.getVacationAccrued()==null?0.00:vacationAccrualEmployee.getVacationAccrued());
-		vacationAccrualEmployee.setVacationTaken(vacationAccrualEmployee.getVacationTaken()==null?0.00:vacationAccrualEmployee.getVacationTaken());
-		vacationAccrualEmployee.setLastPaysheetId(vacationAccrualEmployee.getLastPaysheetId()==null? BigDecimal.ZERO:vacationAccrualEmployee.getLastPaysheetId());
-		vacationAccrualEmployee.setIsEligible(vacationAccrualEmployee.getIsEligible()==null?0:vacationAccrualEmployee.getIsEligible());
-		vacationAccrualEmployee.setIsDeleted(vacationAccrualEmployee.getIsDeleted()==null?0:vacationAccrualEmployee.getIsDeleted());
-		vacationAccrualEmployee.setIsEligible(vacationAccrualEmployee.getIsEligible()==null?0:vacationAccrualEmployee.getIsEligible());
-		vacationAccrualEmployee.setUpdatedOn(new Date());
-		return vacationAccrualDao.saveVacationAccrualEmployee(vacationAccrualEmployee);
+		logger.info("VacationAccrualServiceImpl -> saveVacationAccrualEmployee ClientId :" + vacationAccrualEmployee.getClientId());
+		if(vacationAccrualEmployee.getVacationAccrualEmployeeId() != null){
+			VacationAccrualEmployee emp = commonDao.getEntityById(VacationAccrualEmployee.class,vacationAccrualEmployee.getVacationAccrualEmployeeId());
+			emp.setIsExcludeFromCalculation(vacationAccrualEmployee.getIsExcludeFromCalculation());
+			return vacationAccrualDao.saveVacationAccrualEmployee(emp);
+		}else{
+			vacationAccrualEmployee.setWorkedHours(vacationAccrualEmployee.getWorkedHours()==null?0.00:vacationAccrualEmployee.getWorkedHours());
+			vacationAccrualEmployee.setVacationAccrued(vacationAccrualEmployee.getVacationAccrued()==null?0.00:vacationAccrualEmployee.getVacationAccrued());
+			vacationAccrualEmployee.setVacationTaken(vacationAccrualEmployee.getVacationTaken()==null?0.00:vacationAccrualEmployee.getVacationTaken());
+			vacationAccrualEmployee.setLastPaysheetId(vacationAccrualEmployee.getLastPaysheetId()==null? BigDecimal.ZERO:vacationAccrualEmployee.getLastPaysheetId());
+			vacationAccrualEmployee.setIsEligible(vacationAccrualEmployee.getIsEligible()==null?0:vacationAccrualEmployee.getIsEligible());
+			vacationAccrualEmployee.setIsDeleted(vacationAccrualEmployee.getIsDeleted()==null?0:vacationAccrualEmployee.getIsDeleted());
+			vacationAccrualEmployee.setIsEligible(vacationAccrualEmployee.getIsEligible()==null?0:vacationAccrualEmployee.getIsEligible());
+			vacationAccrualEmployee.setUpdatedOn(new Date());
+			return vacationAccrualDao.saveVacationAccrualEmployee(vacationAccrualEmployee);
+		}
 	}
 
 	@Override

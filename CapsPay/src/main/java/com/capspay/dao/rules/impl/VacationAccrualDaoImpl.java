@@ -7,6 +7,7 @@ import com.capspay.model.rules.VacationAccrualEmployee;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
@@ -61,14 +62,7 @@ public class VacationAccrualDaoImpl implements VacationAccrualDao {
 	@Override
 	public VacationAccrualEmployee saveVacationAccrualEmployee(VacationAccrualEmployee vacationAccrualEmployee) {
 		logger.info("VacationAccrualDaoImpl -> saveVacationAccrualEmployee clientId:" + vacationAccrualEmployee.getClientId());
-		VacationAccrualEmployee emp=getDateOfJoining(vacationAccrualEmployee.getClientId(),vacationAccrualEmployee.getEorEmployeeId());
-		if(emp!=null){
-			emp.setHireDate(vacationAccrualEmployee.getHireDate());
-			emp.setIsExcludeFromCalculation(vacationAccrualEmployee.getIsExcludeFromCalculation());
-			return entityManager.merge(emp);
-		}else{
 			return entityManager.merge(vacationAccrualEmployee);
-		}
 	}
 
 	@Override

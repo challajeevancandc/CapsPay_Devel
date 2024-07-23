@@ -194,12 +194,6 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
         emoplyeeDetailsStore.load(function (records, operation, success) {
             if (success) {
                 me.lookupReference('vacationAccrualGrid').getStore().loadData(records);
-                for(var i=0;i<records.length;i++){
-                    if(records[i].data.isExcludeFromCalculation == 1){
-                        // grid.getView().getRow(i).style.backgroundColor = `red`;//grid.getView().getRow(1).style.backgroundColor = 'grey'
-                        grid.getView().getRow(i).style.color = 'red';
-                    }
-                }
             }
         });
     },
@@ -341,6 +335,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
             return;
         }
         accrualModel.isExcludeFromCalculation = me.lookupReference('isExcludeFromCalculation').getValue() ? 1 : 0;
+        accrualModel.vacationAccrualEmployeeId = me.lookupReference('vacationAccrualEmployeeId').getValue() != '' ? parseInt(me.lookupReference('vacationAccrualEmployeeId').getValue()) : null;
         me.submitEmployeeDetails(accrualModel);
         Helper.showProgressWin('Updating, please wait...', '');
         var emoplyeeDetailsStore = me.getStore('vacationAccrualFormStore');
@@ -414,6 +409,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
                             me.lookupReference('btnAddToEmployee').setDisabled(true);
                             me.lookupReference('btnClear').setDisabled(false);
                             me.lookupReference('isExcludeFromCalculation').setValue(record.isExcludeFromCalculation == 1 ? true : false);
+                            me.lookupReference('vacationAccrualEmployeeId').setValue(record.vacationAccrualEmployeeId);
                             Ext.MessageBox.hide();
                         }
                     } else {
@@ -422,6 +418,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
                         me.lookupReference('txtHireDate').setValue('');
                         me.lookupReference('txtHireDate').setReadOnly(false);
                         me.lookupReference('isExcludeFromCalculation').setValue(false);
+                        me.lookupReference('vacationAccrualEmployeeId').setValue('');
                         Ext.MessageBox.hide();
                     }
 
@@ -448,6 +445,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
         me.lookupReference('txtFirstName').setValue('');
         me.lookupReference('txtEmployeeType').setValue('');
         me.lookupReference('isExcludeFromCalculation').setValue(false);
+        me.lookupReference('vacationAccrualEmployeeId').setValue('');
     },
     onExcludeFromCalculation: function (checkbox, newValue, oldValue) {
         var me = this;
