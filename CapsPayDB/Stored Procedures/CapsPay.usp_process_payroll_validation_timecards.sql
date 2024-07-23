@@ -2,19 +2,19 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE PROCEDURE CapsPay.usp_process_payroll_Validation_timecards
+CREATE PROCEDURE CapsPay.usp_process_payroll_Validation_timecards 
 (
     @P_Payroll_Input_Id BIGINT,
     @P_Batch_Id BIGINT,
     @P_User_Id INT
 )
 AS
----CapsPay.usp_process_payroll_validation_timecards 287836,1478113,null  
+---CapsPay.usp_process_payroll_validation_timecards 458085,1668263,null  
 
 
---DECLARE @P_Payroll_Input_Id BIGINT = 299052,
---@P_Batch_Id BIGINT = 1615946,
---@P_User_Id INT;
+--DECLARE @P_Payroll_Input_Id BIGINT = 458251,
+--        @P_Batch_Id BIGINT = 1668313,
+--        @P_User_Id INT;
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -861,6 +861,19 @@ BEGIN
 
     -----------updating timecard header--------------------------------------------------------------------------------------------------------  
 
+    UPDATE tc
+    SET isValidationFailed = 1,
+        timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Provided batch is not in same project')
+    FROM #timecardheader tc
+    WHERE NOT EXISTS
+    (
+        SELECT 1
+        FROM #timecard_details tc
+            JOIN CapsPay.Pa_Batch pb
+                ON pb.Batch_Id = tc.batchId
+                   AND pb.Project_Id = tc.projectId
+        WHERE pb.Is_Deleted = 0
+    );
 
     UPDATE tc
     SET isValidationFailed = 1,
