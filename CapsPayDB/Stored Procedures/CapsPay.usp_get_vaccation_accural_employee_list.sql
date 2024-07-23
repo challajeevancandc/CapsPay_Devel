@@ -19,7 +19,7 @@ AS
                         vacemp.Worked_Hours                               AS workedHours,
                         vacemp.Vacation_Accrued                           AS vacationAccrued,
                         vacemp.Vacation_Taken                             AS vacationTaken,
-                        (vacemp.Vacation_Accrued - vacemp.Vacation_Taken) AS vacationAvalible,
+                        (vacemp.Vacation_Accrued - vacemp.Vacation_Taken) AS vacationAvailable,
                         IIF(vacemp.Is_Eligible = 1, 'Y', 'N')             AS Eligible,
 						IIF(vacemp.Is_Exclude_From_Calculation=1,'Y', 'N')  AS isExcludeFromCalculation
                 FROM
@@ -48,5 +48,8 @@ AS
 						--AND vacemp.Is_Exclude_From_Calculation=0;
 						AND vacemp.Is_Deleted=0;
             END;
+
+
+
 
    

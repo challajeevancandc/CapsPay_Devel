@@ -13,8 +13,8 @@ public class VacationAccrualDto {
     private String lastName;
     private String employeeType;
     private String hireDate;
-    private float VacationTaken;
-    private float VacationAvailable;
+    private float vacationTaken;
+    private float vacationAvailable;
     private String eligible;
     private String checkNumber;
     private float workedHours;
