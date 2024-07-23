@@ -1437,6 +1437,6 @@
         WHERE tcd.Is_Deleted=0
         AND tcd.Eor_Employee_Deduction_Id=#{eorEmployeeDeductionId}
 		AND tch.Eor_Employee_Id=#{eorEmployeeId}
-		AND pb.Batch_Status = 'Invoiced')
+		AND pb.Invoice_Id IS NOT NULL)
 	</select>
 </mapper>
