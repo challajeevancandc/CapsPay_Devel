@@ -7,7 +7,6 @@ Versus_Iso_Country_Id INT NOT NULL,
 Versus_Country_Currency_Type VARCHAR(50) NOT NULL,
 Updated_On DATETIME NOT NULL,
 Updated_By INT,
-[Record_Inserted_Date] [datetime] NOT NULL CONSTRAINT [DF_Aa_Bank_Record_Inserted_Date]  DEFAULT (getdate())
+[Record_Inserted_Date] [datetime] NOT NULL CONSTRAINT [DF_Currency_Exchange_Rates_Record_Inserted_Date]  DEFAULT (getdate())
 ) ON [PRIMARY]
 GO
-
