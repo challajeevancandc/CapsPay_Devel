@@ -217,7 +217,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						avd.setOriginalCity(eorEmployeeDataDto.getpCity());
 						avd.setOriginalState(eorEmployeeDataDto.getpState());
 						avd.setOriginalZip(eorEmployeeDataDto.getpZip());
-						eorEmployeeDataDto.setpAddressLine1(getFormattedAddress(eorEmployeeDataDto.getpAddressLine1()));
+					eorEmployeeDataDto.setpAddressLine1(getFormattedAddress((eorEmployeeDataDto.getpAddressLine1() != null ? eorEmployeeDataDto.getpAddressLine1() : CommonUtil.nullCheck(eorEmployeeDataDto.getMailingAddressLine1()))));
 						avd.setOriginalAddress(eorEmployeeDataDto.getpAddressLine1()
 								+ STR_COMMA_SPACE + EMPTY_STRING
 								+ STR_COMMA_SPACE + eorEmployeeDataDto.getpCity()
@@ -225,6 +225,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 								+ STR_COMMA_SPACE + eorEmployeeDataDto.getpZip());
 						avd = addressVerificationService.geoCodeAddress(avd);
 						if(!avd.isGeoCoded()){
+							eorEmployeeDataDto.setAddressMessage("Error in "+ eorEmployeeDataDto.getpAddressLine1() != null ? "Permanent" : "Mailing"+" Address");
 							throw new Exception("Not able to geocode address. Please verify");
 						}
 				}
