@@ -521,10 +521,10 @@ AS
                 WHERE      Emp.is_deleted = 0
                            AND T2.work_state IS NULL
                            AND @V_Reissue_Batch = 0
-						   AND t1.isExcludeFromWCompValidation = 0
+						   AND t1.isExcludeFromWCompValidation = 0;
+						   SET @V_Missing_Workers_Comp_Tc_Count =1;
 						   END
-
-						IF ISNULL(@V_Missing_Workers_Comp_Tc_Count, 0) <= 0
+						  IF ISNULL(@V_Missing_Workers_Comp_Tc_Count, 0) <= 0
             BEGIN
                 DROP TABLE IF EXISTS #Work_state;
                 SELECT DISTINCT
@@ -563,12 +563,12 @@ AS
 				INNER JOIN #Work_state ws ON ws.Eor_Employee_Id = t1.Eor_Employee_Id
                 WHERE      Emp.is_deleted = 0
                            AND T2.work_state IS NULL
-                           --AND @V_Reissue_Batch = 0
+                           AND @V_Reissue_Batch = 0
 						   AND t1.isExcludeFromWCompValidation = 0
+						   SET @V_Missing_Workers_Comp_Tc_Count =1;
 						   END
 						 END
 
-                SELECT @V_Missing_Workers_Comp_Tc_Count = @@ROWCOUNT;
 
 
                 INSERT INTO Capspay.Pr_Invoice_Messages
