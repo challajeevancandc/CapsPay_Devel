@@ -308,6 +308,7 @@ public class BatchController extends ErrorHandlingController {
 				fileDataVO.setClientParentName(StringEscapeUtils.escapeHtml(uploadBatchFMSDto.getParentClientName()));
 				fileDataVO.setIsClientRequest(true);
 				fileDataVO.setIsProjectRequest(true);
+				fileDataVO.setJobType("PRBKP");
 				if(CommonUtil.nullCheck(clientOrgId)==0 || CommonUtil.nullCheck(projectOrgId)==0) {
 					fileDataVO = createOrgServiceV2.createOrg(fileDataVO, null);
 					fileDataVO.setClientOrganizationId(fileDataVO.getClientOrganizationId());
