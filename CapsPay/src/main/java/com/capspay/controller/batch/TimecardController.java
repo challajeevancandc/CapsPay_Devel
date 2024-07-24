@@ -765,13 +765,10 @@ public class TimecardController extends ErrorHandlingController {
 							hourTimecardDto.setTotalGross(crewTimecardDto.getTotalEmployeeGross());
 							htgDeductionService.calculateHtgDeductions(hourTimecardDto,htgLog);
 							// get call for employee 401K deductions rate
-							List<EorEmployeeDeduction> eorEmployee401KDeductionList = crewTimecardDao.getCalcRate(crewTimecardDto.getTimecardHeaderId());
-							if (eorEmployee401KDeductionList != null && !eorEmployee401KDeductionList.isEmpty()) {
-								Integer fringeResult = -1;
-								fringeResult = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, true,htgLog);
-								if (result >= 0) {
-									timecardIoService.updatePayCodes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getBatchId());
-								}
+							Integer fringeResult = -1;
+							fringeResult = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, true,htgLog);
+							if (result >= 0) {
+								timecardIoService.updatePayCodes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getBatchId());
 							}
 						}
 					} 

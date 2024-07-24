@@ -396,11 +396,11 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	}
 
 	@Override
-	public List<EorEmployeeDeduction> getCalcRate (Long timecardHeaderId) throws Exception {
-		List<EorEmployeeDeduction> eorEmployeeDeductionValueList = new ArrayList<>();
+	public BigDecimal get401KAmount (Long timecardHeaderId) throws Exception {
+		BigDecimal deductionAmount401K = BigDecimal.ZERO;
 		try {
-			eorEmployeeDeductionValueList = sessionTemplate.selectList("crewTimecardSqlMap.getCalcRate", timecardHeaderId);
-			return eorEmployeeDeductionValueList;
+			deductionAmount401K = sessionTemplate.selectOne("crewTimecardSqlMap.get401KDeductionAmount", timecardHeaderId);
+			return deductionAmount401K != null ? deductionAmount401K : BigDecimal.ZERO;
 		} catch (Exception e) {
 			throw e;
 		}

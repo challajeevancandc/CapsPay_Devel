@@ -555,8 +555,8 @@
 				 AND tcg.Timecard_Header_Id = #{timecardHeaderId}) AS a
 	</select>
 
-	<select id="getCalcRate" parameterType="java.lang.Long" resultType="com.capspay.model.eor.EorEmployeeDeduction">
-		EXEC CapsPay.usp_get_calc_rate_for_employee_401k_deduction #{timecardHeaderId};
+	<select id="get401KDeductionAmount" parameterType="java.lang.Long" resultType="java.math.BigDecimal">
+		EXEC CapsPay.usp_get_401k_deduction_amount_by_timecard #{timecardHeaderId};
 	</select>
 
 </mapper>
