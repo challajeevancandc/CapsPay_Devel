@@ -2,7 +2,7 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="report name" pageWidth="612" pageHeight="792" columnWidth="540" leftMargin="36" rightMargin="36" topMargin="36" bottomMargin="36" uuid="99248c03-5850-4c1e-9558-fb9b7d57a6f2">
 	<property name="ireport.zoom" value="2.0"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="48"/>
+	<property name="ireport.y" value="96"/>
 	<parameter name="pCombo" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
@@ -57,8 +57,8 @@
 	<field name="cfname" class="java.lang.String"/>
 	<field name="cdeptno" class="java.lang.String"/>
 	<field name="cchktype" class="java.lang.String"/>
-	<field name="dcheckclear" class="java.sql.Date"/>
-	<field name="dcheck" class="java.util.Date"/>
+	<field name="dcheckclear" class="java.lang.String"/>
+	<field name="dcheck" class="java.lang.String"/>
 	<field name="nchkamt" class="java.lang.Float"/>
 	<field name="cdeptname" class="java.lang.String"/>
 	<field name="cbankname" class="java.lang.String"/>
@@ -437,7 +437,7 @@
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{cchkno}]]></textFieldExpression>
 			</textField>
-			<textField pattern="MM/dd/yyyy" isBlankWhenNull="true">
+			<textField pattern="dd/MM/yy" isBlankWhenNull="true">
 				<reportElement uuid="bbac21ca-3bf4-49f3-83fa-394663930007" x="115" y="0" width="72" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{dcheckclear}]]></textFieldExpression>
@@ -508,7 +508,7 @@
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{cchkno}]]></textFieldExpression>
 			</textField>
-			<textField pattern="MM/dd/yyyy">
+			<textField pattern="dd/MM/yy">
 				<reportElement uuid="be41c31d-82d4-4caa-8784-c466c3bc153a" x="294" y="0" width="54" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{dcheck}]]></textFieldExpression>
