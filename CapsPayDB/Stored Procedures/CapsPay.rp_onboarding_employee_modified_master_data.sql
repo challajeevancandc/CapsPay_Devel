@@ -3315,7 +3315,7 @@ LOWER(RIGHT(hemppay.Bank_Name,LEN(hemppay.Bank_Name)-1))),'') AS PreviousfieldVa
 			  AND cpinp.Payroll_Input_Type ='UPDATE_W9_EMPLOYEE'
               AND pb.Batch_Id = @P_Batch_Id
 
-
+			
 		DROP TABLE IF EXISTS #effectivedate_w9from
 
 		CREATE TABLE #effectivedate_w9from
@@ -3341,7 +3341,8 @@ LOWER(RIGHT(hemppay.Bank_Name,LEN(hemppay.Bank_Name)-1))),'') AS PreviousfieldVa
 			   JOIN CapsPay.Eo_Eor_Employee_Master mas 
 			   ON mas.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
 			   JOIN CapsPay.Eo_Eor_Loan_Out_Corp empcorp
-			   ON empcorp.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id;
+			   ON empcorp.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id
+			   	AND t.Payroll_Input_Id=empcorp.Last_Payroll_Input_Id;
 			   
 		
 	  INSERT INTO #effectivedate_w9from
