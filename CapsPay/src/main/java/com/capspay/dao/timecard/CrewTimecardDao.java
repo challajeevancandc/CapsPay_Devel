@@ -95,5 +95,5 @@ public interface CrewTimecardDao {
 
 	void calculateNonDiscretionaryGross(Long timecardHeaderId,Integer updatedUser);
 
-	List<EorEmployeeDeduction> getCalcRate (Long timecardHeaderId) throws Exception;
+	BigDecimal get401KAmount (Long timecardHeaderId) throws Exception;
 }

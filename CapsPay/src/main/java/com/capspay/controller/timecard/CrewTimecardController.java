@@ -240,10 +240,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 					htgDeductionService.calculateHtgDeductions(hourTimecardDto,htgLog);
 				}
 				// get call for employee 401K deductions rate
-				List<EorEmployeeDeduction> eorEmployee401KDeductionList = crewTimecardDao.getCalcRate(crewTimecardHeaderDto.getTimecardHeaderId());
-				if (eorEmployee401KDeductionList != null && !eorEmployee401KDeductionList.isEmpty()) {
-					this.recalculateFringes(crewTimecardHeaderDto.getBatchId().intValue(), crewTimecardHeaderDto.getTimecardHeaderId().intValue(), crewTimecardHeaderDto.getUpdateUser(), true);
-				}
+				this.recalculateFringes(crewTimecardHeaderDto.getBatchId().intValue(), crewTimecardHeaderDto.getTimecardHeaderId().intValue(), crewTimecardHeaderDto.getUpdateUser(), true);
 			}
 			crewTimecardHeaderDto.setIsMinWageError(isMinWageError);
 			crewTimecardHeaderDto.setIsExemptWageError(isExemptWageError);
