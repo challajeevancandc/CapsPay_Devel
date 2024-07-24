@@ -1101,11 +1101,13 @@ $F{check_pay_period_override}]]></textFieldExpression>
 		</band>
 		<band height="198">
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="6eaeb61c-2ba2-4dea-9d5c-c8a1e3d87ca5" key="nonCNBVersion" x="48" y="133" width="323" height="57"/>
+				<reportElement uuid="6eaeb61c-2ba2-4dea-9d5c-c8a1e3d87ca5" key="nonCNBVersion" x="48" y="133" width="323" height="57">
+					<printWhenExpression><![CDATA[!($F{bank_name}.trim().toUpperCase().equals("CITY NATIONAL BANK"))]]></printWhenExpression>
+				</reportElement>
 				<textElement>
 					<font size="9"/>
 				</textElement>
-				<textFieldExpression><![CDATA[($F{bank_name} != null && !$F{bank_name}.trim().toUpperCase().equals("CITY NATIONAL BANK") && $F{bank_name}.equals("null")) ? " " :$V{pay_to}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$V{pay_to}]]></textFieldExpression>
 			</textField>
 			<staticText>
 				<reportElement uuid="ae16411b-7384-49b6-994a-1f8640e44269" mode="Opaque" x="347" y="55" width="90" height="13" backcolor="#CCCCCC"/>
@@ -1257,7 +1259,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="24112aa3-2456-46b7-b704-16b1c40889ac" mode="Transparent" x="146" y="104" width="422" height="82" forecolor="#000000"/>
 				<textElement textAlignment="Right" verticalAlignment="Bottom" markup="none">
-					<font size="50" isBold="true"/>
+					<font size="60" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{void_watermark_text}]]></textFieldExpression>
 			</textField>
@@ -1328,13 +1330,15 @@ $F{check_pay_period_override}]]></textFieldExpression>
 					<pen lineWidth="1.5"/>
 				</graphicElement>
 			</line>
-			<textField>
-				<reportElement uuid="e42b3fdc-93fb-4f16-ab41-9db29ba3a581" x="48" y="114" width="89" height="11"/>
-				<textElement markup="none">
+			<staticText>
+				<reportElement uuid="8bdff0c4-a4c4-414b-882e-2e2f6e6593df" x="48" y="114" width="89" height="11">
+					<printWhenExpression><![CDATA[!$F{bank_name}.trim().toUpperCase().equals("CITY NATIONAL BANK")]]></printWhenExpression>
+				</reportElement>
+				<textElement>
 					<font size="8"/>
 				</textElement>
-				<textFieldExpression><![CDATA[($F{bank_name} != null && !$F{bank_name}.trim().toUpperCase().equals("CITY NATIONAL BANK") && $F{bank_name}.equals("null")) ? " " :"TO THE ORDER OF"]]></textFieldExpression>
-			</textField>
+				<text><![CDATA[TO THE ORDER OF]]></text>
+			</staticText>
 			<staticText>
 				<reportElement uuid="0000509a-c38d-490c-8d87-445751af5109" key="CheckVoidMessage" x="5" y="71" width="297" height="10">
 					<printWhenExpression><![CDATA[!$F{is_paperless}]]></printWhenExpression>
