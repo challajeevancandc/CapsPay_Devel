@@ -378,7 +378,7 @@ BEGIN
 			  SELECT 1 FROM   CapsPay.Eo_Eor_Employee_Master hempm 
 			   WHERE hempm.Eor_Employee_Master_Id=empm.Eor_Employee_Master_Id AND hempm.Is_Deleted=0
 			   AND hempm.Last_Payroll_Input_Id IN (SELECT PayrollInputId FROM #emp_list))
-
+			  
 			   UPDATE emplist
 			SET emplist.isUpdate=1
 			 FROM #emp_list emplist
@@ -404,7 +404,7 @@ BEGIN
 			AND emp.Last_Payroll_Input_Id=emplist.PayrollInputId
 			JOIN CapsPay.Eo_Eor_Employee_W4_Fed wfed ON wfed.Eor_Employee_Id = emp.Eor_Employee_Id
 			 AND wfed.Is_Deleted=0 AND wfed.Last_Payroll_Input_Id IN (SELECT PayrollInputId FROM #emp_list)
-			    
+
         SELECT DISTINCT
 			   emp.ssn AS ssn,
                UPPER(emp.lastName) AS lastName,
@@ -595,15 +595,116 @@ BEGIN
 			JOIN CapsPay.Eo_Eor_Employee_W4_Fed wfed ON wfed.Eor_Employee_Id = emp.Eor_Employee_Id
 			 AND wfed.Is_Deleted=0 AND wfed.Last_Payroll_Input_Id IN (SELECT PayrollInputId FROM #emp_list)
 
-			
+		 DROP TABLE IF EXISTS #emp_full_list
+        SELECT DISTINCT
+			   emp.ssn AS ssn,
+               UPPER(emp.lastName) AS lastName,
+               UPPER(emp.firstName) AS firstName,
+               UPPER(emp.middleInitial) AS middleInitial,
+               UPPER(CONCAT(
+                               ISNULL(CONCAT(emp.lastName, ', '), ''),
+                               ISNULL(emp.firstName, ''),
+                               ISNULL(CONCAT(' ', emp.middleInitial), '')
+                           )
+                    ) AS Employee_Name,
+					
+               CASE WHEN emp.isUpdate=0 THEN 'N'
+                   WHEN
+                   (
+                       (emp.isReviewRequired IS NULL
+                       OR emp.isReviewRequired = 0) 
+                   ) THEN
+                       'N'
+                   ELSE
+                       'Y'
+               END  AS needReview,
+               emp.fileType,
+			   CASE
+			   WHEN emp.isUpdate=0 AND emp.eorEmployeeId IS NOT null THEN
+			   'Y' 
+			   ELSE 
+               CASE
+                   WHEN
+                   (
+                       emp.isSkipped IS NULL
+                       OR emp.isSkipped = 0
+                   ) THEN
+                       'N'
+                   ELSE
+                       'Y'
+               END  END AS isSkipped,
+               CASE  WHEN emp.isSkipped=1 then
+			  'N'
+			   WHEN((Payroll_Input_Type='CREATE_I9_EMPLOYEE' OR Payroll_Input_Type='CREATE_W4_EMPLOYEE')AND emp.isUpdate=1) then
+			   'Y' 
+                   ELSE
+                       'N'
+               END   AS newEmployee,
+			   CASE   WHEN emp.isSkipped=1 then
+			  'N'
+			   WHEN((Payroll_Input_Type='UPDATE_I9_EMPLOYEE' OR Payroll_Input_Type='UPDATE_W4_EMPLOYEE')AND emp.isUpdate=1) then
+			   'Y' 
+                   ELSE
+                       'N'
+               END  
+			   AS updatedEmployee,
+               pdf.pdfPageNumber AS pdfPageNumber
+			   INTO #emp_full_list
+        FROM #emp_list emp
+             JOIN #pdfPageNumber pdf
+                ON pdf.Id = emp.Id 
+			JOIN #tmp_emp_list t1 ON t1.PayrollInputId = emp.PayrollInputId
+			JOIN #payroll_list t2 ON emp.PayrollInputId=t2.Payroll_Input_Id
+        WHERE emp.fileType IN ('I9','W4')
+		ORDER BY  
+               UPPER(emp.lastName),
+               UPPER(emp.firstName),
+               UPPER(emp.middleInitial),
+			   emp.ssn,
+               UPPER(CONCAT(
+                               ISNULL(CONCAT(emp.lastName, ', '), ''),
+                               ISNULL(emp.firstName, ''),
+                               ISNULL(CONCAT(' ', emp.middleInitial), '')
+                           )
+                    ) ,
+					CASE WHEN emp.isUpdate=0 THEN 'N'
+                   WHEN
+                   (
+                       emp.isReviewRequired IS NULL
+                       OR emp.isReviewRequired = 0
+                   ) THEN
+                       'N'
+                   ELSE
+                       'Y'
+               END ,emp.fileType,
+			   CASE
+			   WHEN emp.isUpdate=0 AND emp.eorEmployeeId IS NOT null THEN
+			   'Y'  else
+               CASE
+                   WHEN
+                   (
+                       emp.isSkipped IS NULL
+                       OR emp.isSkipped = 0
+                   ) THEN
+                       'N'
+                   ELSE
+                       'Y'
+               END END ,
+			  CASE WHEN emp.isSkipped=1 then
+			  'N'
+			  WHEN((Payroll_Input_Type='UPDATE_I9_EMPLOYEE' OR Payroll_Input_Type='UPDATE_W4_EMPLOYEE')AND emp.isUpdate=1) then
+			   'Y' 
+                   ELSE
+                       'N'
+               END ,pdf.pdfPageNumber;
 
         DECLARE @totalOnboardedEmployees INT;
         DECLARE @newEmployee INT;
         DECLARE @updatedEmployee INT;
 
         SELECT @newEmployee = COUNT(DISTINCT ssn)
-       FROM #emp_list
-        WHERE  isSkipped = 0 AND isUpdate=1 AND isnewemp=1
+       FROM #emp_full_list
+        WHERE  newEmployee = 'Y'
 		AND fileType IN ('I9','W4');
 		
         SELECT @updatedEmployee = COUNT(*)
@@ -613,14 +714,14 @@ BEGIN
                    emp.lastName,
                    emp.firstName,
                    emp.ssn
-            FROM #emp_list emp
-            WHERE  isskipped = 0 AND emp.isUpdate=1 AND emp.isnewemp=0
+            FROM #emp_full_list emp
+            WHERE  emp.updatedEmployee = 'Y'
 			AND emp.fileType IN ('I9','W4')
         ) a;
 		DROP TABLE IF EXISTS #totalOnboardedEmployees
 		SELECT DISTINCT ssn, lastName,firstName
 		INTO #totalOnboardedEmployees
-        FROM #emp_list
+        FROM #emp_full_list
 		WHERE fileType IN ('I9','W4');
 
 		SELECT @totalOnboardedEmployees = COUNT(*)
@@ -1108,6 +1209,7 @@ BEGIN
 			   UPDATE emplist
 			  SET emplist.isUpdate=1
 			  FROM #emp_list emplist
+			  JOIN CapsPay.Eo_Eor_Employee emp ON emplist.eorEmployeeId=emp.Eor_Employee_Id AND emp.Is_Deleted=0 
 			   JOIN  HIST.Eo_Eor_Loan_Out_Corp corp ON corp.Last_Payroll_Input_Id = emplist.PayrollInputId AND corp.Is_Deleted=0
 			   WHERE EXISTS
 			   (
@@ -1121,25 +1223,133 @@ BEGIN
 		JOIN CapsPay.Eo_Eor_Employee emp ON emplist.eorEmployeeId=emp.Eor_Employee_Id AND emp.Is_Deleted=0 
 			   JOIN CapsPay.Eo_Eor_Loan_Out_Corp corp 
 			   ON  corp.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id AND  corp.Last_Payroll_Input_Id = emplist.PayrollInputId AND corp.Is_Deleted=0 
+
+			   DROP TABLE IF EXISTS #emp_create_list
+			   SELECT DISTINCT
+			   emp.ssn AS ssn,
+               UPPER(emp.lastName) AS lastName,
+               UPPER(emp.firstName) AS firstName,
+               UPPER(emp.middleInitial) AS middleInitial,
+               UPPER(CONCAT(
+                               ISNULL(CONCAT(emp.lastName, ', '), ''),
+                               ISNULL(emp.firstName, ''),
+                               ISNULL(CONCAT(' ', emp.middleInitial), '')
+                           )
+                    ) AS Employee_Name,
+               CASE
+			   WHEN emp.isUpdate=0 THEN
+			   'N' 
+               ELSE CASE
+                   WHEN
+                   (
+                       emp.isReviewRequired IS NULL
+                       OR emp.isReviewRequired = 0
+                   ) THEN
+                       'N'
+                   ELSE
+                       'Y'
+               END END AS needReview,
+               emp.fileType,
+               CASE
+			   WHEN emp.isUpdate=0 THEN
+			   'Y' 
+               ELSE CASE
+                   WHEN
+                   (
+                       emp.isSkipped IS NULL
+                       OR emp.isSkipped = 0
+                   ) THEN
+                       'N'
+                   ELSE
+                       'Y'
+               END END AS isSkipped,
+               CASE
+			   WHEN isnewemp=1 THEN 'Y'
+                   ELSE
+                       'N'
+               END  AS newEmployee,
+               CASE WHEN emp.isnewemp=0 AND emp.isUpdate=1
+							THEN
+                       'Y'
+                   ELSE
+                       'N'
+               END  AS updatedEmployee,
+               pdf.pdfPageNumber AS pdfPageNumber
+			   INTO #emp_create_list
+        FROM #emp_list emp
+            JOIN #pdfPageNumber pdf
+                ON pdf.Id = emp.Id
+			JOIN #tmp_emp_list t1 ON t1.PayrollInputId = emp.PayrollInputId
+        WHERE emp.fileType = 'W9'
+		ORDER BY 
+               UPPER(emp.lastName) ,
+               UPPER(emp.firstName),
+               UPPER(emp.middleInitial),
+			   emp.ssn ,
+               UPPER(CONCAT(
+                               ISNULL(CONCAT(emp.lastName, ', '), ''),
+                               ISNULL(emp.firstName, ''),
+                               ISNULL(CONCAT(' ', emp.middleInitial), '')
+                           )
+                    ) ,
+               CASE
+			   WHEN emp.isUpdate=0 THEN
+			   'N'
+			   ELSE CASE
+                   WHEN
+                   (
+                       emp.isReviewRequired IS NULL
+                       OR emp.isReviewRequired = 0
+                   ) THEN
+                       'N'
+                   ELSE
+                       'Y'
+               END END ,
+               emp.fileType,
+               CASE
+			   WHEN emp.isUpdate=0 THEN
+			   'Y' 
+               ELSE CASE
+                   WHEN
+                   (
+                       emp.isSkipped IS NULL
+                       OR emp.isSkipped = 0
+                   ) THEN
+                       'N'
+                   ELSE
+                       'Y'
+               END END ,
+               CASE
+			   WHEN isnewemp=1 THEN 'Y'
+                   ELSE
+                       'N'
+               END  ,
+               CASE WHEN emp.isnewemp=0 AND emp.isUpdate=1
+							THEN
+                       'Y'
+                   ELSE
+                       'N'
+               END  ,
+               pdf.pdfPageNumber ;
+
 			
 		DROP TABLE IF EXISTS #totalw9Employees;
 	    SELECT DISTINCT ssn,lastName,firstName
 		INTO #totalw9Employees
-        FROM #emp_list
+        FROM #emp_create_list
 		WHERE fileType IN ('W9');
 
         SELECT @totalw9Employees = COUNT(*)
         FROM #totalw9Employees;
 
-        SELECT  @w9newEmployee = COUNT(DISTINCT #emp_list.ssn)
-        FROM #emp_list
-		JOIN  #tmp_emp_list t1 ON t1.PayrollInputId = #emp_list.PayrollInputId
-        WHERE t1.eorEmployeeId IS NULL  AND #emp_list.isUpdate=1
-		AND #emp_list.fileType IN ('W9');
+        SELECT  @w9newEmployee = COUNT(DISTINCT ssn)
+		FROM #emp_create_list
+        WHERE newEmployee = 'Y'
+		AND fileType IN ('W9');
 
 		SELECT @w9isskipped = COUNT(DISTINCT ssn)
-        FROM #emp_list
-        WHERE eorEmployeeId IS NULL AND isUpdate=0 
+        FROM #emp_create_list
+        WHERE isSkipped = 'Y'
 		AND fileType IN ('W9');
 
         SELECT @w9updatedEmployee = COUNT(*)
@@ -1149,9 +1359,8 @@ BEGIN
                    emp.lastName,
                    emp.firstName,
                    emp.ssn
-            FROM #emp_list emp
-			JOIN #tmp_emp_list t1 ON t1.PayrollInputId = emp.PayrollInputId
-            WHERE (t1.eorEmployeeId IS NOT NULL AND emp.isskipped = 0 ) and emp.isUpdate=1
+      FROM #emp_create_list emp
+        WHERE emp.updatedEmployee = 'Y'
 			AND emp.fileType IN ('W9')
         ) a;
         SELECT DISTINCT @totalw9Employees AS totalOnboardedEmployees,
