@@ -1,7 +1,7 @@
 SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
-CREATE PROCEDURE [CapsPay].[rp_onboarding_employee_modified_master_data] 
+CREATE  PROCEDURE [CapsPay].[rp_onboarding_employee_modified_master_data] 
    @P_Batch_Id INT ,
    @P_OutPut INT --1-Direct Depostit Employees,2 -Onboarding Employess,3 -W9 Employee
 AS
@@ -142,7 +142,7 @@ BEGIN
 		       p.Last_Name,
 			   p.First_Name,
 		       p.Eor_Employee_Id AS eorEmployeeId,
-               FORMAT(ISNULL(cemppay.Updated_On, hemppay.Updated_On),'MM/dd/yyyy hh:mm tt') AS currentRecordTimeStamp,
+               FORMAT(ISNULL(cemppay.Updated_On, hemppay.Updated_On),'dd/MM/yyyy hh:mm tt') AS currentRecordTimeStamp,
                '' AS PreviousRecordTimeStamp,
                'Employee Master' AS TableName,
                'Bank Name' AS modifiedFieldName,
@@ -167,7 +167,7 @@ LOWER(RIGHT(hemppay.Bank_Name,LEN(hemppay.Bank_Name)-1)))) AS CurrentfieldValue,
 			   p.First_Name,
 		       p.Eor_Employee_Id AS eorEmployeeId,
                '' AS currentRecordTimeStamp,
-               FORMAT(p.Updated_On,'MM/dd/yyyy hh:mm tt') AS PreviousRecordTimeStamp,
+               FORMAT(p.Updated_On,'dd/MM/yyyy hh:mm tt') AS PreviousRecordTimeStamp,
                'Employee Master' AS TableName,
                'Bank Name' AS modifiedFieldName,
                 '' AS CurrentfieldValue,
@@ -189,7 +189,7 @@ LOWER(RIGHT(hemppay.Bank_Name,LEN(hemppay.Bank_Name)-1))),'') AS PreviousfieldVa
 		       p.Last_Name,
 			   p.First_Name,
 		       p.Eor_Employee_Id AS eorEmployeeId,
-               FORMAT(ISNULL(cemppay.Updated_On, hemppay.Updated_On),'MM/dd/yyyy hh:mm tt') AS currentRecordTimeStamp,
+               FORMAT(ISNULL(cemppay.Updated_On, hemppay.Updated_On),'dd/MM/yyyy hh:mm tt') AS currentRecordTimeStamp,
                '' AS PreviousRecordTimeStamp,
                'Employee Master' AS TableName,
                'Bank Route' AS modifiedFieldName,
@@ -212,7 +212,7 @@ LOWER(RIGHT(hemppay.Bank_Name,LEN(hemppay.Bank_Name)-1))),'') AS PreviousfieldVa
 			   p.First_Name,
 		       p.Eor_Employee_Id AS eorEmployeeId,
                '' AS currentRecordTimeStamp,
-               FORMAT(p.Updated_On,'MM/dd/yyyy hh:mm tt') AS PreviousRecordTimeStamp,
+               FORMAT(p.Updated_On,'dd/MM/yyyy hh:mm tt') AS PreviousRecordTimeStamp,
                'Employee Master' AS TableName,
                'Bank Route' AS modifiedFieldName,
                 '' AS CurrentfieldValue,
@@ -233,7 +233,7 @@ LOWER(RIGHT(hemppay.Bank_Name,LEN(hemppay.Bank_Name)-1))),'') AS PreviousfieldVa
 		       p.Last_Name,
 			   p.First_Name,
 		       p.Eor_Employee_Id AS eorEmployeeId,
-               FORMAT(ISNULL(cemppay.Updated_On, hemppay.Updated_On),'MM/dd/yyyy hh:mm tt') AS currentRecordTimeStamp,
+               FORMAT(ISNULL(cemppay.Updated_On, hemppay.Updated_On),'dd/MM/yyyy hh:mm tt') AS currentRecordTimeStamp,
                '' AS PreviousRecordTimeStamp,
                'Employee Master' AS TableName,
                'Bank Account' AS modifiedFieldName,
@@ -256,7 +256,7 @@ LOWER(RIGHT(hemppay.Bank_Name,LEN(hemppay.Bank_Name)-1))),'') AS PreviousfieldVa
 			   p.First_Name,
 		       p.Eor_Employee_Id AS eorEmployeeId,
                '' AS currentRecordTimeStamp,
-               FORMAT(p.Updated_On,'MM/dd/yyyy hh:mm tt') AS PreviousRecordTimeStamp,
+               FORMAT(p.Updated_On,'dd/MM/yyyy hh:mm tt') AS PreviousRecordTimeStamp,
                'Employee Master' AS TableName,
                'Bank Account' AS modifiedFieldName,
                 '' AS CurrentfieldValue,
@@ -277,7 +277,7 @@ LOWER(RIGHT(hemppay.Bank_Name,LEN(hemppay.Bank_Name)-1))),'') AS PreviousfieldVa
 		       p.Last_Name,
 			   p.First_Name,
 		       p.Eor_Employee_Id AS eorEmployeeId,
-               FORMAT(ISNULL(cemppay.Updated_On, hemppay.Updated_On),'MM/dd/yyyy hh:mm tt') AS currentRecordTimeStamp,
+               FORMAT(ISNULL(cemppay.Updated_On, hemppay.Updated_On),'dd/MM/yyyy hh:mm tt') AS currentRecordTimeStamp,
                '' AS PreviousRecordTimeStamp,
                'Employee Master' AS TableName,
                'Account Type' AS modifiedFieldName,
@@ -300,7 +300,7 @@ LOWER(RIGHT(hemppay.Bank_Name,LEN(hemppay.Bank_Name)-1))),'') AS PreviousfieldVa
 			   p.First_Name,
 		       p.Eor_Employee_Id AS eorEmployeeId,
               '' AS currentRecordTimeStamp,
-               FORMAT(p.Updated_On,'MM/dd/yyyy hh:mm tt') AS PreviousRecordTimeStamp,
+               FORMAT(p.Updated_On,'dd/MM/yyyy hh:mm tt') AS PreviousRecordTimeStamp,
                'Employee Master' AS TableName,
                'Account Type' AS modifiedFieldName,
                 '' AS CurrentfieldValue,
@@ -321,7 +321,7 @@ LOWER(RIGHT(hemppay.Bank_Name,LEN(hemppay.Bank_Name)-1))),'') AS PreviousfieldVa
 		       p.Last_Name,
 			   p.First_Name,
 		       p.Eor_Employee_Id AS eorEmployeeId,
-               FORMAT(ISNULL(cemppay.Updated_On, hemppay.Updated_On),'MM/dd/yyyy hh:mm tt') AS currentRecordTimeStamp,
+               FORMAT(ISNULL(cemppay.Updated_On, hemppay.Updated_On),'dd/MM/yyyy hh:mm tt') AS currentRecordTimeStamp,
                '' AS PreviousRecordTimeStamp,
                'Employee Master' AS TableName,
                'Flat Amount' AS modifiedFieldName,
@@ -344,7 +344,7 @@ LOWER(RIGHT(hemppay.Bank_Name,LEN(hemppay.Bank_Name)-1))),'') AS PreviousfieldVa
 			   p.First_Name,
 		       p.Eor_Employee_Id AS eorEmployeeId,
                '' AS currentRecordTimeStamp,
-               FORMAT(p.Updated_On,'MM/dd/yyyy hh:mm tt') AS PreviousRecordTimeStamp,
+               FORMAT(p.Updated_On,'dd/MM/yyyy hh:mm tt') AS PreviousRecordTimeStamp,
                'Employee Master' AS TableName,
                'Flat Amount' AS modifiedFieldName,
                 '' AS CurrentfieldValue,
@@ -365,7 +365,7 @@ LOWER(RIGHT(hemppay.Bank_Name,LEN(hemppay.Bank_Name)-1))),'') AS PreviousfieldVa
 		       p.Last_Name,
 			   p.First_Name,
 		       p.Eor_Employee_Id AS eorEmployeeId,
-               FORMAT(ISNULL(cemppay.Updated_On, hemppay.Updated_On),'MM/dd/yyyy hh:mm tt') AS currentRecordTimeStamp,
+               FORMAT(ISNULL(cemppay.Updated_On, hemppay.Updated_On),'dd/MM/yyyy hh:mm tt') AS currentRecordTimeStamp,
                '' AS PreviousRecordTimeStamp,
                'Employee Master' AS TableName,
                'Percent Amount' AS modifiedFieldName,
@@ -388,7 +388,7 @@ LOWER(RIGHT(hemppay.Bank_Name,LEN(hemppay.Bank_Name)-1))),'') AS PreviousfieldVa
 			   p.First_Name,
 		       p.Eor_Employee_Id AS eorEmployeeId,
                '' AS currentRecordTimeStamp,
-               FORMAT(p.Updated_On,'MM/dd/yyyy hh:mm tt') AS PreviousRecordTimeStamp,
+               FORMAT(p.Updated_On,'dd/MM/yyyy hh:mm tt') AS PreviousRecordTimeStamp,
                'Employee Master' AS TableName,
                'Percent Amount' AS modifiedFieldName,
                '' AS CurrentfieldValue,
@@ -409,7 +409,7 @@ LOWER(RIGHT(hemppay.Bank_Name,LEN(hemppay.Bank_Name)-1))),'') AS PreviousfieldVa
 		       p.Last_Name,
 			   p.First_Name,
 		       p.Eor_Employee_Id AS eorEmployeeId,
-               FORMAT(ISNULL(cemppay.Updated_On, hemppay.Updated_On),'MM/dd/yyyy hh:mm tt') AS currentRecordTimeStamp,
+               FORMAT(ISNULL(cemppay.Updated_On, hemppay.Updated_On),'dd/MM/yyyy hh:mm tt') AS currentRecordTimeStamp,
                '' AS PreviousRecordTimeStamp,
                'Employee Master' AS TableName,
                'Split By' AS modifiedFieldName,
@@ -432,7 +432,7 @@ LOWER(RIGHT(hemppay.Bank_Name,LEN(hemppay.Bank_Name)-1))),'') AS PreviousfieldVa
 			   p.First_Name,
 		       p.Eor_Employee_Id AS eorEmployeeId,
                '' AS currentRecordTimeStamp,
-               FORMAT(p.Updated_On,'MM/dd/yyyy hh:mm tt') AS PreviousRecordTimeStamp,
+               FORMAT(p.Updated_On,'dd/MM/yyyy hh:mm tt') AS PreviousRecordTimeStamp,
                'Employee Master' AS TableName,
                'Split By' AS modifiedFieldName,
                 '' AS CurrentfieldValue,
@@ -3315,7 +3315,7 @@ LOWER(RIGHT(hemppay.Bank_Name,LEN(hemppay.Bank_Name)-1))),'') AS PreviousfieldVa
 			  AND cpinp.Payroll_Input_Type ='UPDATE_W9_EMPLOYEE'
               AND pb.Batch_Id = @P_Batch_Id
 
-			
+
 		DROP TABLE IF EXISTS #effectivedate_w9from
 
 		CREATE TABLE #effectivedate_w9from
@@ -3341,8 +3341,7 @@ LOWER(RIGHT(hemppay.Bank_Name,LEN(hemppay.Bank_Name)-1))),'') AS PreviousfieldVa
 			   JOIN CapsPay.Eo_Eor_Employee_Master mas 
 			   ON mas.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
 			   JOIN CapsPay.Eo_Eor_Loan_Out_Corp empcorp
-			   ON empcorp.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id
-			   AND t.Payroll_Input_Id=empcorp.Last_Payroll_Input_Id;
+			   ON empcorp.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id;
 			   
 		
 	  INSERT INTO #effectivedate_w9from
@@ -3419,8 +3418,8 @@ LOWER(RIGHT(hemppay.Bank_Name,LEN(hemppay.Bank_Name)-1))),'') AS PreviousfieldVa
 		       p.Last_Name,
 			   p.First_Name,
 		       p.Eor_Employee_Id AS eorEmployeeId,
-               FORMAT(ISNULL(cempcorp.Updated_On, hempcorp.Updated_On), 'MM/dd/yyyy hh:mm tt') AS currentRecordTimeStamp,
-               FORMAT(p.Updated_On, 'MM/dd/yyyy hh:mm tt') AS PreviousRecordTimeStamp,
+               ISNULL(cempcorp.Updated_On, hempcorp.Updated_On) AS currentRecordTimeStamp,
+               p.Updated_On AS PreviousRecordTimeStamp,
                'Employee Master' AS TableName,
                'Federal TIN/EIN' AS modifiedFieldName,
                 ISNULL(cempcorp.Fed_Id, hempcorp.Fed_Id) AS CurrentfieldValue,
@@ -3441,8 +3440,8 @@ LOWER(RIGHT(hemppay.Bank_Name,LEN(hemppay.Bank_Name)-1))),'') AS PreviousfieldVa
 		       p.Last_Name,
 			   p.First_Name,
 		       p.Eor_Employee_Id AS eorEmployeeId,
-               FORMAT(ISNULL(cempcorp.Updated_On, hempcorp.Updated_On), 'MM/dd/yyyy hh:mm tt') AS currentRecordTimeStamp,
-               FORMAT(p.Updated_On, 'MM/dd/yyyy hh:mm tt') AS PreviousRecordTimeStamp,
+               ISNULL(cempcorp.Updated_On, hempcorp.Updated_On) AS currentRecordTimeStamp,
+               p.Updated_On AS PreviousRecordTimeStamp,
                'Employee Master' AS TableName,
                'Corporate Name' AS modifiedFieldName,
                 ISNULL(cempcorp.Corp_Name, hempcorp.Corp_Name) AS CurrentfieldValue,
@@ -3463,8 +3462,8 @@ LOWER(RIGHT(hemppay.Bank_Name,LEN(hemppay.Bank_Name)-1))),'') AS PreviousfieldVa
 		       p.Last_Name,
 			   p.First_Name,
 		       p.Eor_Employee_Id AS eorEmployeeId,
-               FORMAT(ISNULL(cempcorp.Updated_On, hempcorp.Updated_On), 'MM/dd/yyyy hh:mm tt') AS currentRecordTimeStamp,
-               FORMAT(p.Updated_On, 'MM/dd/yyyy hh:mm tt') AS PreviousRecordTimeStamp,
+               ISNULL(cempcorp.Updated_On, hempcorp.Updated_On) AS currentRecordTimeStamp,
+               p.Updated_On AS PreviousRecordTimeStamp,
                'Employee Master' AS TableName,
                'Is Active' AS modifiedFieldName,
                 ISNULL(IIF(cempcorp.Is_Active=1,'Active','Inactive'), IIF(hempcorp.Is_Active=1,'Active','Inactive')) AS CurrentfieldValue,
@@ -3485,8 +3484,8 @@ LOWER(RIGHT(hemppay.Bank_Name,LEN(hemppay.Bank_Name)-1))),'') AS PreviousfieldVa
 		       p.Last_Name,
 			   p.First_Name,
 		       p.Eor_Employee_Id AS eorEmployeeId,
-               FORMAT(ISNULL(cempcorp.Updated_On, hempcorp.Updated_On), 'MM/dd/yyyy hh:mm tt') AS currentRecordTimeStamp,
-               FORMAT(p.Updated_On, 'MM/dd/yyyy hh:mm tt') AS PreviousRecordTimeStamp,
+               ISNULL(cempcorp.Updated_On, hempcorp.Updated_On) AS currentRecordTimeStamp,
+               p.Updated_On AS PreviousRecordTimeStamp,
                'Employee Master' AS TableName,
                'Address 1' AS modifiedFieldName,
                 ISNULL(cempcorp.Addr_Line_1, hempcorp.Addr_Line_1) AS CurrentfieldValue,
@@ -3507,8 +3506,8 @@ LOWER(RIGHT(hemppay.Bank_Name,LEN(hemppay.Bank_Name)-1))),'') AS PreviousfieldVa
 		       p.Last_Name,
 			   p.First_Name,
 		       p.Eor_Employee_Id AS eorEmployeeId,
-               FORMAT(ISNULL(cempcorp.Updated_On, hempcorp.Updated_On), 'MM/dd/yyyy hh:mm tt') AS currentRecordTimeStamp,
-               FORMAT(p.Updated_On, 'MM/dd/yyyy hh:mm tt') AS PreviousRecordTimeStamp,
+               ISNULL(cempcorp.Updated_On, hempcorp.Updated_On) AS currentRecordTimeStamp,
+               p.Updated_On AS PreviousRecordTimeStamp,
                'Employee Master' AS TableName,
                'City' AS modifiedFieldName,
                 ISNULL(cempcorp.City, hempcorp.City) AS CurrentfieldValue,
@@ -3529,8 +3528,8 @@ LOWER(RIGHT(hemppay.Bank_Name,LEN(hemppay.Bank_Name)-1))),'') AS PreviousfieldVa
 		       p.Last_Name,
 			   p.First_Name,
 		       p.Eor_Employee_Id AS eorEmployeeId,
-               FORMAT(ISNULL(cempcorp.Updated_On, hempcorp.Updated_On), 'MM/dd/yyyy hh:mm tt') AS currentRecordTimeStamp,
-               FORMAT(p.Updated_On, 'MM/dd/yyyy hh:mm tt') AS PreviousRecordTimeStamp,
+               ISNULL(cempcorp.Updated_On, hempcorp.Updated_On) AS currentRecordTimeStamp,
+               p.Updated_On AS PreviousRecordTimeStamp,
                'Employee Master' AS TableName,
                'State' AS modifiedFieldName,
                 ISNULL(cempcorp.State, hempcorp.State) AS CurrentfieldValue,
@@ -3551,8 +3550,8 @@ LOWER(RIGHT(hemppay.Bank_Name,LEN(hemppay.Bank_Name)-1))),'') AS PreviousfieldVa
 		       p.Last_Name,
 			   p.First_Name,
 		       p.Eor_Employee_Id AS eorEmployeeId,
-               FORMAT(ISNULL(cempcorp.Updated_On, hempcorp.Updated_On), 'MM/dd/yyyy hh:mm tt') AS currentRecordTimeStamp,
-               FORMAT(p.Updated_On, 'MM/dd/yyyy hh:mm tt') AS PreviousRecordTimeStamp,
+               ISNULL(cempcorp.Updated_On, hempcorp.Updated_On) AS currentRecordTimeStamp,
+               p.Updated_On AS PreviousRecordTimeStamp,
                'Employee Master' AS TableName,
                'Country' AS modifiedFieldName,
                 ISNULL(cempcorp.Country, hempcorp.Country) AS CurrentfieldValue,
@@ -3573,8 +3572,8 @@ LOWER(RIGHT(hemppay.Bank_Name,LEN(hemppay.Bank_Name)-1))),'') AS PreviousfieldVa
 		       p.Last_Name,
 			   p.First_Name,
 		       p.Eor_Employee_Id AS eorEmployeeId,
-               FORMAT(ISNULL(cempcorp.Updated_On, hempcorp.Updated_On), 'MM/dd/yyyy hh:mm tt') AS currentRecordTimeStamp,
-               FORMAT(p.Updated_On, 'MM/dd/yyyy hh:mm tt') AS PreviousRecordTimeStamp,
+               ISNULL(cempcorp.Updated_On, hempcorp.Updated_On) AS currentRecordTimeStamp,
+               p.Updated_On AS PreviousRecordTimeStamp,
                'Employee Master' AS TableName,
                'ZIP' AS modifiedFieldName,
                 ISNULL(cempcorp.Zip, hempcorp.Zip) AS CurrentfieldValue,
