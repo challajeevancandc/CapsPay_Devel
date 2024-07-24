@@ -193,8 +193,9 @@ AS
              mast.first_name,
              clc.wcomp_type_code cdeptno,
              pspa.payment_type,
-             pspa.cleared_datetime,
-             psps.pay_date,
+             CONVERT(varchar(10), pspa.cleared_datetime, 101),
+			 CONVERT(varchar(10),psps.pay_date, 101),
+           --  psps.pay_date,
              pspa.amount,
              NULL AS cdeptname,
              bank.bank_name,
@@ -257,7 +258,28 @@ AS
                                          pspa.payment_type
                                      END
 
-      SELECT *
+      SELECT       xsortby,
+                   cbankno,
+                   cchkno,
+                   cempno,
+                   clname,
+                   cfname,
+                   cdeptno,
+                   cchktype,
+                   CONVERT(VARCHAR(10),dcheckclear,101)dcheckclear,
+                   CONVERT(VARCHAR(10),dcheck,101)dcheck,
+                   nchkamt,
+                   cdeptname,
+                   cbankname,
+                   cbankacc,
+                   cdescript,
+                   cdeptype,
+                   AM_cReportUser,
+                   AM_cCompany,
+                   AM_cTitle,
+                   paramStr,
+                   am_ndetail,
+                   am_sortno
       FROM   #treport
       ORDER  BY
         CASE @P_Sort_By
