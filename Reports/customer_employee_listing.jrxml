@@ -1,26 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="customer_employee_listing" pageWidth="792" pageHeight="612" orientation="Landscape" columnWidth="752" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="08e8897f-6633-4423-baa7-8c0d052b7942">
-	<property name="ireport.zoom" value="1.4641000000000006"/>
+	<property name="ireport.zoom" value="1.5"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
-	<parameter name="pWorkState_from" class="java.lang.String"/>
-	<parameter name="pResState" class="java.lang.String"/>
-	<parameter name="pOffice" class="java.lang.String"/>
+	<parameter name="pWorkState_from" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="pResState" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="pOffice" class="java.lang.String" isForPrompting="false"/>
 	<parameter name="pClient_from" class="java.lang.String"/>
-	<parameter name="pProject_from" class="java.lang.String"/>
-	<parameter name="pCPJob_from" class="java.lang.String"/>
-	<parameter name="pInvoiceDate_from" class="java.lang.String"/>
-	<parameter name="pInvoiceDate_to" class="java.lang.String"/>
+	<parameter name="pProject_from" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="pCPJob_from" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="pInvoiceDate_from" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="pInvoiceDate_to" class="java.lang.String" isForPrompting="false"/>
 	<parameter name="pCheckDate_from" class="java.lang.String"/>
 	<parameter name="pCheckDate_to" class="java.lang.String"/>
-	<parameter name="pWorkDate_from" class="java.lang.String"/>
-	<parameter name="pWorkDate_to" class="java.lang.String"/>
+	<parameter name="pWorkDate_from" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="pWorkDate_to" class="java.lang.String" isForPrompting="false"/>
 	<parameter name="plprintDays" class="java.lang.Boolean"/>
 	<parameter name="plprintHours" class="java.lang.Boolean"/>
 	<parameter name="plprintYTD" class="java.lang.Boolean"/>
-	<parameter name="pAggregateBy" class="java.lang.String"/>
-	<parameter name="pOrderBy" class="java.lang.String"/>
-	<parameter name="pPrintParams" class="java.lang.Boolean"/>
+	<parameter name="pAggregateBy" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="pOrderBy" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="pPrintParams" class="java.lang.Boolean" isForPrompting="false"/>
 	<parameter name="peor" class="java.lang.Long"/>
 	<parameter name="pUserId" class="java.lang.Long"/>
 	<queryString>
@@ -400,7 +400,9 @@ $P{pUserId}]]>
 				<textFieldExpression><![CDATA[$F{cssn}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="3c4a71d7-1d70-4293-b085-22dab57a7765" mode="Transparent" x="563" y="0" width="23" height="11"/>
+				<reportElement uuid="3c4a71d7-1d70-4293-b085-22dab57a7765" mode="Transparent" x="563" y="0" width="23" height="11">
+					<printWhenExpression><![CDATA[false]]></printWhenExpression>
+				</reportElement>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 					<paragraph lineSpacing="1_1_2"/>
@@ -424,7 +426,9 @@ $P{pUserId}]]>
 				<textFieldExpression><![CDATA[$F{cemail}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="32534cef-f6a4-46c7-b969-410772b09b47" mode="Transparent" x="590" y="0" width="43" height="11"/>
+				<reportElement uuid="32534cef-f6a4-46c7-b969-410772b09b47" mode="Transparent" x="590" y="0" width="43" height="11">
+					<printWhenExpression><![CDATA[false]]></printWhenExpression>
+				</reportElement>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 					<paragraph lineSpacing="1_1_2"/>
@@ -432,7 +436,9 @@ $P{pUserId}]]>
 				<textFieldExpression><![CDATA[$F{czip}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="fd7fa2f3-df00-4be7-b280-d9a978bb3511" mode="Transparent" x="488" y="0" width="72" height="11"/>
+				<reportElement uuid="fd7fa2f3-df00-4be7-b280-d9a978bb3511" mode="Transparent" x="488" y="0" width="72" height="11">
+					<printWhenExpression><![CDATA[false]]></printWhenExpression>
+				</reportElement>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 					<paragraph lineSpacing="1_1_2"/>
@@ -440,7 +446,9 @@ $P{pUserId}]]>
 				<textFieldExpression><![CDATA[$F{ccity}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="f98f130a-335e-4410-9166-03157037e8b6" mode="Transparent" x="355" y="0" width="130" height="11"/>
+				<reportElement uuid="f98f130a-335e-4410-9166-03157037e8b6" mode="Transparent" x="355" y="0" width="130" height="11">
+					<printWhenExpression><![CDATA[false]]></printWhenExpression>
+				</reportElement>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 					<paragraph lineSpacing="1_1_2"/>
