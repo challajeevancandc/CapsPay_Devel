@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Onboarded_Employee_Modified_Log_Subreport" pageWidth="610" pageHeight="1152" whenNoDataType="NoDataSection" columnWidth="610" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="8bfa4dab-5d14-45e5-bf7e-5d908ce472c1">
 	<property name="ireport.zoom" value="4.279675059165003"/>
-	<property name="ireport.x" value="0"/>
+	<property name="ireport.x" value="1575"/>
 	<property name="ireport.y" value="0"/>
 	<style name="style1"/>
 	<parameter name="batchId" class="java.lang.String">
@@ -156,7 +156,7 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{previousfieldValue}]]></textFieldExpression>
 			</textField>
-			<textField pattern="dd/MM/yyyy h.mm a" isBlankWhenNull="true">
+			<textField pattern="MM/dd/yyyy h.mm a" isBlankWhenNull="true">
 				<reportElement uuid="65e5ffb6-ec8e-4c0f-8ce1-039d368cd311" x="490" y="2" width="119" height="12" isRemoveLineWhenBlank="true"/>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
@@ -164,7 +164,7 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{previousRecordTimeStamp}]]></textFieldExpression>
 			</textField>
-			<textField pattern="dd/MM/yyyy h.mm a" isBlankWhenNull="true">
+			<textField pattern="MM/dd/yyyy h.mm a" isBlankWhenNull="true">
 				<reportElement uuid="978ad623-9794-44c8-9944-4b1699ee733b" x="379" y="2" width="111" height="12" isRemoveLineWhenBlank="true"/>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
