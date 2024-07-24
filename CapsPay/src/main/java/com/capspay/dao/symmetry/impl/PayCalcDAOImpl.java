@@ -1,6 +1,7 @@
 package com.capspay.dao.symmetry.impl;
 
 import com.capspay.dao.symmetry.PayCalcDAO;
+import com.capspay.dto.symmetry.CurrencyExchangeRateDTO;
 import com.capspay.dto.symmetry.PayCalcGrossWagesDTO;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -22,7 +23,7 @@ public class PayCalcDAOImpl implements PayCalcDAO {
     private SqlSessionTemplate sessionTemplate;
 
     public List<PayCalcGrossWagesDTO> getCanadaTaxableGrossList(Long invoiceGroupId) {
-        logger.info("GtnCalculationDaoImpl -> getTaxableGrossList");
+        logger.info("PayCalcDAOImpl -> getCanadaTaxableGrossList");
         Map<String, Object> params = new HashMap<String, Object>();
         params.put("invoiceGroupId", invoiceGroupId);
         List<PayCalcGrossWagesDTO> grossWagesList = sessionTemplate.selectList("payCalcSqlMap.getCanadaTaxableGrossList", params);
@@ -56,6 +57,11 @@ public class PayCalcDAOImpl implements PayCalcDAO {
         }
 
         return grossWagesList;
+    }
+
+    public CurrencyExchangeRateDTO getCurrencyExchangeRate(String countryCode){
+        logger.info("PayCalcDAOImpl -> getCurrencyExchangeRate");
+        return sessionTemplate.selectOne("payCalcSqlMap.getCurrencyExchangeRate", countryCode);
     }
 
 }
