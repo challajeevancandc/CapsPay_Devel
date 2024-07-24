@@ -332,7 +332,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							hourTimecardDto.setOccupationId(projectEmployeeOccupationDto.getOccupationId());
 							projectEmployeeOccupation = getEntityById(ProjectEmployeeOccupation.class, projectEmployeeOccupationDto.getOccupationId());
 							if(projectEmployeeOccupation != null) {
-								projectEmployeeOccupation.setUpdateCount(projectEmployeeOccupation.getUpdateCount()!=null?projectEmployeeOccupation.getUpdateCount() + 1:1);
+								projectEmployeeOccupation.setUpdateCount(CommonUtil.nullCheck(projectEmployeeOccupation.getUpdateCount()) + 1);
 								projectEmployeeOccupation.setPayRate(hourTimecardDto.getPayRate());
 								projectEmployeeOccupation.setHourlyPayRate(hourTimecardDto.getHourlyPayRate());
 								hourTimecardDao.saveOrUpdateProjectEmployeeOccupation(projectEmployeeOccupation);
