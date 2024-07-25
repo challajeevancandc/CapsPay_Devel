@@ -31,10 +31,10 @@ public class ContractServiceImpl extends ConcurrencyControllServiceUtility imple
 	private static final Logger logger = LoggerFactory.getLogger(ContractServiceImpl.class);
 
 	@Autowired
-	ContractDao contractDao;
+	private ContractDao contractDao;
 
 	@Override
-	public List<ContractDto> getContractsList() throws Exception {
+	public List<ContractDto> getContractsList(){
 		logger.info("ContractsServiceImpl -> getContractsList");
 		try {
 			return contractDao.getContractList();
@@ -46,7 +46,7 @@ public class ContractServiceImpl extends ConcurrencyControllServiceUtility imple
 
 	@Override
 	public ContractDto saveOrUpdateContract(ContractDto contractDto) throws Exception {
-		logger.info("contractsServiceImpl -> saveOrUpdateContract");
+		logger.info("contractsServiceImpl -> saveOrUpdateContract -> contractId: " + contractDto.getContractId() + " -> contractTypeId: " + contractDto.getContractTypeId() +" -> contractName: " + contractDto.getContractName());
 		Integer count = 0;
 		try {
 			//Checking whether Contract is in Use or Not
@@ -109,7 +109,7 @@ public class ContractServiceImpl extends ConcurrencyControllServiceUtility imple
 
 	@Override
 	public List<ContractComboDto> getContractComboListForClient(Integer clientId, String contractType, Integer projectId) throws Exception {
-		logger.info("contractsServiceImpl -> getContractComboListForClient");
+		logger.info("contractsServiceImpl -> getContractComboListForClient -> clientId: " + clientId + ", contractType: " + contractType + ", projectId: " + projectId);
 		try {
 			List<ContractComboDto> contractComboDto = contractDao.getContractComboListForClient(clientId, contractType, projectId);
 			return contractComboDto;
@@ -121,7 +121,7 @@ public class ContractServiceImpl extends ConcurrencyControllServiceUtility imple
 	
 	@Override
 	public List<ContractComboDto> getContractComboListForHourcard(Integer clientId, String contractType, Integer projectId) throws Exception {
-		logger.info("contractsServiceImpl -> getContractComboListForHourcard");
+		logger.info("contractsServiceImpl -> getContractComboListForHourcard -> clientId: " + clientId + ", contractType: " + contractType + ", projectId: " + projectId);
 		try {
 			List<ContractComboDto> contractComboDto = contractDao.getContractComboListForHourcard(clientId, contractType, projectId);
 			return contractComboDto;
@@ -133,7 +133,7 @@ public class ContractServiceImpl extends ConcurrencyControllServiceUtility imple
 	
 	@Override
 	public List<ContractComboDto> getContractListByContractType(String contractType) throws Exception {
-		logger.info("contractsServiceImpl -> getContractListByContractType");
+		logger.info("contractsServiceImpl -> getContractListByContractType contractType: "+contractType);
 		try {
 			List<ContractComboDto> contractComboDto = contractDao.getContractListByContractType(contractType);
 			return contractComboDto;
@@ -145,7 +145,7 @@ public class ContractServiceImpl extends ConcurrencyControllServiceUtility imple
 	
 	@Override
 	public List<ContractTypeComboDto> getContractTypeComboList(Integer clientId, Integer projectId) throws Exception {
-		logger.info("contractsServiceImpl -> getContractTypeComboList");
+		logger.info("contractsServiceImpl -> getContractTypeComboList -> clientId: " + clientId + ", projectId: " + projectId);
 		try {
 			List<ContractTypeComboDto> contractTypeComboDto = contractDao.getContractTypeComboList(clientId, projectId);
 			return contractTypeComboDto;

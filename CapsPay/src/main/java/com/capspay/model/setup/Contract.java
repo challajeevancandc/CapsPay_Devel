@@ -148,8 +148,8 @@ public class Contract implements Serializable {
 	@Column(name = "Is_At_Scale")
 	private Integer isScaleWarning;
 
-	@Column(name = "is_Hide_Sick_Leave_on_check_stub")
-	private Integer isHideSickLeaveOnCheckStub;
+	@Column(name = "Is_Do_Not_Show_Sick_Time")
+	private Integer isDoNotShowSickTime;
 
 	public Integer getContractId() {
 		return contractId;
@@ -456,11 +456,11 @@ public class Contract implements Serializable {
 		this.isScaleWarning = isScaleWarning;
 	}
 
-	public Integer getIsHideSickLeaveOnCheckStub() {
-		return isHideSickLeaveOnCheckStub;
+	public Integer getIsDoNotShowSickTime() {
+		return isDoNotShowSickTime;
 	}
 
-	public void setIsHideSickLeaveOnCheckStub(Integer isHideSickLeaveOnCheckStub) {
-		this.isHideSickLeaveOnCheckStub = isHideSickLeaveOnCheckStub;
+	public void setIsDoNotShowSickTime(Integer isDoNotShowSickTime) {
+		this.isDoNotShowSickTime = isDoNotShowSickTime;
 	}
 }
