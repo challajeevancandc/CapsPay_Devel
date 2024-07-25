@@ -17,6 +17,7 @@ AS
     SET NOCOUNT ON;
   BEGIN
       DECLARE @V_Missing_Workers_Comp_Tc_Count INT= 0;
+      DECLARE @V_Already_Inserted_Workers_Comp INT= 0;
       DECLARE @V_Missing_Handling_Fee_Tc_Count INT= 0;
       DECLARE @V_Missing_Medicare_Tc_Count INT= 0;
 	  DECLARE @V_Multiple_State_Mtf_Tc_Count INT= 0;
@@ -522,9 +523,10 @@ AS
                            AND T2.work_state IS NULL
                            AND @V_Reissue_Batch = 0
 						   AND t1.isExcludeFromWCompValidation = 0;
-						   SET @V_Missing_Workers_Comp_Tc_Count =1;
+						   SET @V_Already_Inserted_Workers_Comp =1;
+						   SELECT @V_Missing_Workers_Comp_Tc_Count = @@ROWCOUNT;
 						   END
-						  IF ISNULL(@V_Missing_Workers_Comp_Tc_Count, 0) <= 0
+						  IF ISNULL(@V_Already_Inserted_Workers_Comp, 0) <= 0
             BEGIN
                 DROP TABLE IF EXISTS #Work_state;
                 SELECT DISTINCT
@@ -565,10 +567,11 @@ AS
                            AND T2.work_state IS NULL
                            AND @V_Reissue_Batch = 0
 						   AND t1.isExcludeFromWCompValidation = 0
-						   SET @V_Missing_Workers_Comp_Tc_Count =1;
+						   SELECT @V_Missing_Workers_Comp_Tc_Count = @@ROWCOUNT;
 						   END
 						 END
 
+						---SELECT @V_Missing_Workers_Comp_Tc_Count = @@ROWCOUNT;
 
 
                 INSERT INTO Capspay.Pr_Invoice_Messages
