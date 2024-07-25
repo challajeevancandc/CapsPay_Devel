@@ -153,7 +153,7 @@ AS
                                                                                 AND loc.zip BETWEEN map.zip_from AND map.zip_to
                                                                                 AND (tcg.work_start_date >= map.effective_date)
 																				AND map.is_deleted=0
-      INNER JOIN #tmp_main_sick_accrual_rule sr ON map.map.sick_rule_id=sr.Rule_Id AND sr.Rule_Name='IL CHICAGO PAID LEAVE'	                                                
+      INNER JOIN #tmp_main_sick_accrual_rule sr ON map.sick_rule_id=sr.Rule_Id AND sr.Rule_Name='IL CHICAGO PAID LEAVE'	                                                
       JOIN       CapsPay.Cl_Client cl ON cl.client_id = cpl.client_id
                                          AND cl.is_deleted = 0
       WHERE      pt.is_sicktime_accrual = 1
@@ -276,7 +276,7 @@ AS
                                                                                 AND loc.zip BETWEEN map.zip_from AND map.zip_to
                                                                                 AND (tcg.work_start_date >= map.effective_date)
 																				AND map.is_deleted=0
-      INNER JOIN #tmp_main_sick_accrual_rule sr ON map.map.sick_rule_id=sr.Rule_Id AND sr.Rule_Name='IL CHICAGO PAID LEAVE'
+      INNER JOIN #tmp_main_sick_accrual_rule sr ON map.sick_rule_id=sr.Rule_Id AND sr.Rule_Name='IL CHICAGO PAID LEAVE'
       JOIN       CapsPay.Cl_Client cl ON cl.client_id = cpl.client_id
                                          AND cl.is_deleted = 0
       WHERE      tch.timecard_type_id = 5
@@ -392,7 +392,7 @@ AS
                                                                                 AND loc.zip BETWEEN map.zip_from AND map.zip_to
                                                                                 AND (tcg.work_start_date >= map.effective_date)
 																				AND map.is_deleted=0
-      INNER JOIN #tmp_main_sick_accrual_rule sr ON map.map.sick_rule_id=sr.Rule_Id AND sr.Rule_Name='IL CHICAGO PAID LEAVE'
+      INNER JOIN #tmp_main_sick_accrual_rule sr ON map.sick_rule_id=sr.Rule_Id AND sr.Rule_Name='IL CHICAGO PAID LEAVE'
       JOIN       CapsPay.Cl_Client cl ON cl.client_id = cpl.client_id
                                          AND cl.is_deleted = 0
       WHERE       pt.Is_Sick_Pay=1
@@ -511,7 +511,7 @@ AS
                                                                                 AND loc.zip BETWEEN map.zip_from AND map.zip_to
                                                                                 AND (tcg.work_start_date >= map.effective_date)
 																				AND map.is_deleted=0
-      INNER JOIN #tmp_main_sick_accrual_rule sr ON map.map.sick_rule_id=sr.Rule_Id AND sr.Rule_Name='IL CHICAGO PAID SICK LEAVE'	                                                
+      INNER JOIN #tmp_main_sick_accrual_rule sr ON map.sick_rule_id=sr.Rule_Id AND sr.Rule_Name='IL CHICAGO PAID SICK LEAVE'	                                                
       JOIN       CapsPay.Cl_Client cl ON cl.client_id = cpl.client_id
                                          AND cl.is_deleted = 0
       WHERE      pt.is_sicktime_accrual = 1
@@ -634,7 +634,7 @@ AS
                                                                                 AND loc.zip BETWEEN map.zip_from AND map.zip_to
                                                                                 AND (tcg.work_start_date >= map.effective_date)
 																				AND map.is_deleted=0
-      INNER JOIN #tmp_main_sick_accrual_rule sr ON map.map.sick_rule_id=sr.Rule_Id AND sr.Rule_Name='IL CHICAGO PAID SICK LEAVE'
+      INNER JOIN #tmp_main_sick_accrual_rule sr ON map.sick_rule_id=sr.Rule_Id AND sr.Rule_Name='IL CHICAGO PAID SICK LEAVE'
       JOIN       CapsPay.Cl_Client cl ON cl.client_id = cpl.client_id
                                          AND cl.is_deleted = 0
       WHERE      tch.timecard_type_id = 5
@@ -750,7 +750,7 @@ AS
                                                                                 AND loc.zip BETWEEN map.zip_from AND map.zip_to
                                                                                 AND (tcg.work_start_date >= map.effective_date)
 																				AND map.is_deleted=0
-      INNER JOIN #tmp_main_sick_accrual_rule sr ON map.map.sick_rule_id=sr.Rule_Id AND sr.Rule_Name='IL CHICAGO PAID SICK LEAVE'
+      INNER JOIN #tmp_main_sick_accrual_rule sr ON map.sick_rule_id=sr.Rule_Id AND sr.Rule_Name='IL CHICAGO PAID SICK LEAVE'
       JOIN       CapsPay.Cl_Client cl ON cl.client_id = cpl.client_id
                                          AND cl.is_deleted = 0
       WHERE       pt.Is_Sick_Pay=1
