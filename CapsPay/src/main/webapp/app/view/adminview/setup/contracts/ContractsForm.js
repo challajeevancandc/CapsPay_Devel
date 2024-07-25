@@ -260,7 +260,7 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 						name : 'isHomePlan'
 					},{
 						fieldLabel : 'Hide Sick Leave on Check Stub',
-						name : 'isHideSickLeaveOnCheckStub'
+						name : 'isDoNotShowSickTime'
 					}]
 				}]
 			}]

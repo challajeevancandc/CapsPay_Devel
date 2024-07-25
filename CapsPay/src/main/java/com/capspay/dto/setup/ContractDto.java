@@ -60,7 +60,7 @@ public class ContractDto implements Serializable {
 	private String contractExpirationDate;
 	private Integer isScaleWarning;
 
-	private Integer isHideSickLeaveOnCheckStub;
+	private Integer isDoNotShowSickTime;
 
 	public Integer getContractId() {
 		return contractId;
@@ -406,11 +406,11 @@ public class ContractDto implements Serializable {
 		this.isScaleWarning = isScaleWarning;
 	}
 
-	public Integer getIsHideSickLeaveOnCheckStub() {
-		return isHideSickLeaveOnCheckStub;
+	public Integer getIsDoNotShowSickTime() {
+		return isDoNotShowSickTime;
 	}
 
-	public void setIsHideSickLeaveOnCheckStub(Integer isHideSickLeaveOnCheckStub) {
-		this.isHideSickLeaveOnCheckStub = isHideSickLeaveOnCheckStub;
+	public void setIsDoNotShowSickTime(Integer isDoNotShowSickTime) {
+		this.isDoNotShowSickTime = isDoNotShowSickTime;
 	}
 }

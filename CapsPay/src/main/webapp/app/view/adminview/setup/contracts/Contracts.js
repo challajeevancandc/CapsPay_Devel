@@ -201,6 +201,12 @@ Ext.define('CapsPay.view.adminview.setup.contracts.Contracts', {
 			minWidth : 100,
 			hidden : true,
 			dataIndex : 'isSOHApplies'
+		},{
+			text : 'Hide Sick Leave on Check Stub',
+			minWidth : 100,
+			hidden : true,
+			flex : 1,
+			dataIndex : 'isDoNotShowSickTime'
 		}],
 		bind : {
 			store : '{setUpContractsList}'
