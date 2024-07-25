@@ -10,6 +10,8 @@ import com.capspay.model.eor.EorTax;
 import com.capspay.model.symmetry.CanadaTaxItem;
 import com.capspay.model.symmetry.JurisdictionData;
 import com.capspay.service.symmetry.PayCalcService;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import org.apache.commons.lang.exception.ExceptionUtils;
@@ -288,9 +290,16 @@ public class PayCalcServiceImpl implements PayCalcService {
 
                 ObjectMapper objectMapper = new ObjectMapper();
                 objectMapper.configure(SerializationFeature.WRAP_ROOT_VALUE, true);
+                objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
                 if (response != null && !response.isEmpty()) {
-                    returnStatus = payCalcService.processPayCalcResponse(objectMapper.readValue(response, PayCalcResponseDto.class), grossList, userId, exchangeRate);
+                 try{
+                    PayCalcResponseDto payCalcResponseDto = objectMapper.readValue(response, PayCalcResponseDto.class);
+                    returnStatus = payCalcService.processPayCalcResponse(payCalcResponseDto, grossList, userId, exchangeRate);
                     commonDao.saveAPILog("calculateCanadaTaxes", "End of the calculateCanadaTaxes", "Return Status of the Canada tax calculation response process : " + returnStatus, userId + "");
+                } catch (JsonProcessingException e) {
+                     commonDao.saveAPILog("calculateCanadaTaxes", "PayCalc-Response processing ", "Exception occurred in PayCalc-Response processing " + e.getStackTrace(), userId + "");
+                     logger.error("Exception in calculateCanadaTaxes while PayCalc-Response processing : " + e.getMessage(), e);
+                }
                 } else {
                     commonDao.saveAPILog("calculateCanadaTaxes", "End of the calculateCanadaTaxes", "Response is null", userId + "");
                     logger.info("Response is null");
@@ -343,10 +352,10 @@ public class PayCalcServiceImpl implements PayCalcService {
             logger.error("Exception in getPayCalc : " + e.getMessage());
         }
         if (response != null) {
-            String responseBody = HtmlUtils.htmlEscape(response.getBody());
-            commonDao.saveAPILog("generatePayCalc", "Response of the PayCalc", responseBody, userId + "");
-            logger.info("STE PayCalc Response : " + responseBody);
-            return responseBody;
+            //String responseBody = HtmlUtils.htmlEscape(response.getBody());
+            commonDao.saveAPILog("generatePayCalc", "Response of the PayCalc", response.getBody(), userId + "");
+            logger.info("STE PayCalc Response : " + response.getBody());
+            return response.getBody();
         } else {
             logger.error("Response is null");
             commonDao.saveAPILog("generatePayCalc", "Null Response", "Null Response from the PayCalc API", userId + "");
