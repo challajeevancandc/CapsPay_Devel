@@ -13,8 +13,8 @@ CREATE PROCEDURE [CapsPay].[usp_post_gtn_by_invg] @P_Invoice_Group_Id       BIGI
                                                   @P_Error_Message          VARCHAR(255) OUTPUT,
                                                   @P_Is_Check_Printing      INT = 0,
                                                   @P_IsAdjust_Taxes_Billing INT = 0
-AS
-    SET NOCOUNT ON;
+AS    
+SET NOCOUNT ON;
   BEGIN
       DECLARE @V_Missing_Workers_Comp_Tc_Count INT= 0;
       DECLARE @V_Already_Inserted_Workers_Comp INT= 0;
@@ -523,8 +523,8 @@ AS
                            AND T2.work_state IS NULL
                            AND @V_Reissue_Batch = 0
 						   AND t1.isExcludeFromWCompValidation = 0;
-						   SET @V_Already_Inserted_Workers_Comp =1;
 						   SELECT @V_Missing_Workers_Comp_Tc_Count = @@ROWCOUNT;
+						   SELECT @V_Already_Inserted_Workers_Comp =@@ROWCOUNT;
 						   END
 						  IF ISNULL(@V_Already_Inserted_Workers_Comp, 0) <= 0
             BEGIN
@@ -572,7 +572,7 @@ AS
 						 END
 
 						---SELECT @V_Missing_Workers_Comp_Tc_Count = @@ROWCOUNT;
-
+            
 
                 INSERT INTO Capspay.Pr_Invoice_Messages
                             (invoice_id,
