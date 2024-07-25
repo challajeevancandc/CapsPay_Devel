@@ -44,13 +44,13 @@ public class ContractDaoImpl implements ContractDao {
 
 	@Override
 	public Contract saveOrUpdateContract(Contract contract) {
-		logger.info("ContractDaoImpl -> saveOrUpdateContract");
+		logger.info("ContractDaoImpl -> saveOrUpdateContract -> contractId: " + contract.getContractId());
 		return entityManager.merge(contract);
 	}
 
 	@Override
 	public Integer isContractInUse(final Integer contractId) {
-		logger.info("ContractDaoImpl -> isContractInUse");
+		logger.info("ContractDaoImpl -> isContractInUse -> contractId: " + contractId);
 		return sessionTemplate.selectOne("contractSqlMap.getContractInUse", contractId);
 	}
 	
@@ -71,7 +71,7 @@ public class ContractDaoImpl implements ContractDao {
 
 	@Override
 	public void copyContract(Integer fromContractId, Integer toContractId, Integer updateUser) {
-		logger.info("ContractDaoImpl -> copyContract");
+		logger.info("ContractDaoImpl -> copyContract -> fromContractId: " + fromContractId + ", toContractId: " + toContractId + ", updateUser: " + updateUser);
 		Query query = entityManager.createNativeQuery("EXEC capspay.usp_copy_contract :fromContractId, :toContractId, :updateUser");
 		query.setParameter("fromContractId", fromContractId);
 		query.setParameter("toContractId", toContractId);
@@ -81,7 +81,7 @@ public class ContractDaoImpl implements ContractDao {
 
 	@Override
 	public List<ContractComboDto> getContractComboListForClient(Integer clientId, String contractType, Integer projectId) {
-		logger.info("ContractDaoImpl -> getContractComboListForClient");
+		logger.info("ContractDaoImpl -> getContractComboListForClient -> clientId: " + clientId + ", contractType: " + contractType + ", projectId: " + projectId);
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
 		parameterMap.put("clientId", clientId);
 		parameterMap.put("contractType", contractType);
@@ -91,7 +91,7 @@ public class ContractDaoImpl implements ContractDao {
 	
 	@Override
 	public List<ContractComboDto> getContractComboListForHourcard(Integer clientId, String contractType, Integer projectId) {
-		logger.info("ContractDaoImpl -> getContractComboListForHourcard");
+		logger.info("ContractDaoImpl -> getContractComboListForHourcard -> clientId: " + clientId + ", contractType: " + contractType + ", projectId: " + projectId);
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
 		parameterMap.put("clientId", clientId);
 		parameterMap.put("contractType", contractType);
@@ -101,7 +101,7 @@ public class ContractDaoImpl implements ContractDao {
 	
 	@Override
 	public List<ContractTypeComboDto> getContractTypeComboList(Integer clientId, Integer projectId) {
-		logger.info("ContractDaoImpl -> getContractTypeComboList");
+		logger.info("ContractDaoImpl -> getContractTypeComboList -> clientId: " + clientId + ", projectId: " + projectId);
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
 		parameterMap.put("clientId", clientId);
 		parameterMap.put("projectId", projectId);
@@ -110,7 +110,7 @@ public class ContractDaoImpl implements ContractDao {
 	
 	@Override
 	public Boolean isSOHAppliesForContract(Integer contractId) {
-		logger.info("ContractDaoImpl -> getContractTypeComboList");
+		logger.info("ContractDaoImpl -> getContractTypeComboList -> contractId: " + contractId);
 		contractId = sessionTemplate.selectOne("contractSqlMap.isSOHAppliesForContract", contractId);
 		if(contractId == null) {
 			return false;
@@ -127,7 +127,7 @@ public class ContractDaoImpl implements ContractDao {
 	}
 	@Override
 	public Integer validateContractTypeId(Integer clientId,Integer contractTypeId,Integer projectId) {
-		logger.info("ContractDaoImpl -> getContractComboList");
+		logger.info("ContractDaoImpl -> getContractComboList -> clientId: " + clientId + ", contractTypeId: " + contractTypeId + ", projectId: " + projectId);
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
 		parameterMap.put("clientId", clientId);
 		parameterMap.put("contractTypeId", contractTypeId);
