@@ -28,6 +28,7 @@ import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dto.batch.ApproveBatchDto;
 import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.batch.UpdateBatchDto;
+import com.capspay.dto.client.ClientCoordinatorDto;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.ProjectsSubDto;
 import com.capspay.dto.combo.*;
@@ -277,9 +278,11 @@ public class ExternalController extends ErrorHandlingController {
     @Autowired
     ProjectController projectContoller;
 
-
     @Autowired
     UserDao userDao;
+
+ 	@Autowired
+    ClientCoordinatorDao coordinatorDao;
 
     @RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -1281,6 +1284,7 @@ public class ExternalController extends ErrorHandlingController {
         String batchStatus = updateBatchDto.getBatchStatus();
         String userId = updateBatchDto.getUserId();
         String rtnStatus = ApplicationConstants.EMPTY_STRING;
+        Integer clientId = 0;
         String source = CommonUtil.nullCheck(updateBatchDto.getSource()).isEmpty() ? ApplicationConstants.EMPTY_STRING : updateBatchDto.getSource();
         PayrollInput payrollInputData = new PayrollInput();
         ObjectMapper mapper = new ObjectMapper();
@@ -1855,9 +1859,28 @@ public class ExternalController extends ErrorHandlingController {
                                 timecardService.updateBatchStatus(batchId, Integer.valueOf(userId), batchStatus);
                                 automationTimecardService.updatedReviewLogForBatchFiles(batchId, status, Integer.parseInt(userId.trim()));
                                 if (status.equalsIgnoreCase(FileStatusEnum.Completed.getStatus())) {
+                                    Map<String, Object> clientIdDetails = projectDao.getProjectDetailsByBatchId(batchId);
+                                    if (clientIdDetails != null && clientIdDetails.size() > 0) {
+                                        clientId = (Integer) clientIdDetails.get("clientId");
+                                    }
                                     batchService.updatingIsReviewedAndIsProcessedFlags(batchId, Integer.parseInt(userId.trim()));
                                     // Updating Is_Master_Filed and Is_Checked_Keyed to 1 for Completed-ING Batches(In Worklist Screen)
                                     batchService.updatingIsMasterFiledAndIsCheckKeyedFlags(batchId, Integer.parseInt(userId.trim()));
+                                    // Sending email to coordinator
+                                    if (clientId != null && clientId > 0) {
+                                        List<ClientCoordinatorDto> coordinatorList = coordinatorDao.getClientCoordinatorListForClient(clientId);
+                                        if (coordinatorList != null && !coordinatorList.isEmpty()) {
+                                            StringBuilder msg = new StringBuilder();
+                                            for(ClientCoordinatorDto coordinator : coordinatorList) {
+                                                String subject = "File review completed for batch - "+batchId;
+                                                msg.append("Hi "+coordinator.getClientCoordinatorName()+",\n\nReview of timecards for batch "+batchId+" is completed.");
+                                                msg.append(" Please perform the needful updates").append("\n" );
+                                                msg.append("\n\nThanks\nCapsPay Team");
+                                                automationTimecardService.sendEmail(coordinator.getEmail(), subject, msg.toString());
+                                                msg.setLength(0);
+                                            }
+                                        }
+                                    }
                                 }
                                 rtnStatus = ApplicationConstants.BatchING_Success_Status;
                             } else if(currentBatchStatus.equalsIgnoreCase("Submitted-ING") && batchStatus.equalsIgnoreCase("In Progress-ING")) {
