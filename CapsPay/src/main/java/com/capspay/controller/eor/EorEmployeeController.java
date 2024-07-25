@@ -243,9 +243,11 @@ public class EorEmployeeController extends ErrorHandlingController {
     						throw new Exception(ApplicationConstants.INVALIDUSERACCESS);
     					}
 			eorEmployeeDeductionDto = encodeClass(EorEmployeeDeductionDto.class, eorEmployeeDeductionDto);
-			Integer deductionInUse = this.eorEmployeeService.checkDeductionInUse(eorEmployeeDeductionDto);
-			if(CommonUtil.nullCheck(deductionInUse) == 1){
-				throw new Exception(ApplicationConstants.CHECK_DED_IN_USE);
+			if(CommonUtil.nullCheck(eorEmployeeDeductionDto.getDeleted()) == 1) {
+				Integer deductionInUse = this.eorEmployeeService.checkDeductionInUse(eorEmployeeDeductionDto);
+				if (CommonUtil.nullCheck(deductionInUse) == 1) {
+					throw new Exception(ApplicationConstants.CHECK_DED_IN_USE);
+				}
 			}
 			eorEmployeeDeductionDto = this.eorEmployeeService.saveOrUpdateEorEmployeeDeduction(eorEmployeeDeductionDto);
 			return eorEmployeeDeductionDto;
