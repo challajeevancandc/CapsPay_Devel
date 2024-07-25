@@ -168,7 +168,7 @@ $P{pUserId}]]>
 					<textFieldExpression><![CDATA[$V{totalAmount}]]></textFieldExpression>
 				</textField>
 				<textField isBlankWhenNull="true">
-					<reportElement uuid="e0ed6e3a-71cf-4ae4-8e09-c9da46e4a302" x="403" y="1" width="62" height="11">
+					<reportElement uuid="e0ed6e3a-71cf-4ae4-8e09-c9da46e4a302" x="410" y="1" width="65" height="11">
 						<printWhenExpression><![CDATA[$P{plprintHours}]]></printWhenExpression>
 					</reportElement>
 					<textElement textAlignment="Right">
