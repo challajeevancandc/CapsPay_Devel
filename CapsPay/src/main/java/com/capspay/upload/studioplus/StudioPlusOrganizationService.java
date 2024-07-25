@@ -2,6 +2,7 @@ package com.capspay.upload.studioplus;
 
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
+import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.quartz.schedule.vo.ProjectInfoVO;
@@ -59,6 +60,9 @@ public class StudioPlusOrganizationService {
 	
 	@Autowired
 	CommonDao commonDao;
+
+	@Autowired
+	BatchDao batchDao;
 
 	public CreateOrgResponse createOrgProcess(FileDataVO fileDataVO) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
@@ -354,7 +358,10 @@ public class StudioPlusOrganizationService {
 		fileDetailsVo.setStudioPlusRequest(true);
 		fileDetailsVo.setStudioPlusUserRequest(true);
 		fileDetailsVo.setFileExtn(StringUtils.isEmpty(fileUploadDto.getFileExtension()) ? null : fileUploadDto.getFileExtension());
-		
+		String getWeekStartDateByBatchId = batchDao.getWorkStartDateByBatchId(CommonUtil.nullCheck(fileUploadDto.getSourceId()));
+		fileUploadDto.setWeekStartDate(getWeekStartDateByBatchId);
+
+
 		try {
 			if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
 				if(projectInfoVO.getIsStudioPlusClientFolderCreated() != null && projectInfoVO.getIsStudioPlusClientFolderCreated() > 0) {

@@ -127,4 +127,6 @@ public interface BatchDao {
 	Map<String, Object> deleteBatchValidation(Long batchId) throws Exception;
 
 	void deleteBatchFee(Long batchId,Integer updatedUser);
+
+	String getWorkStartDateByBatchId(Integer batchId);
 }

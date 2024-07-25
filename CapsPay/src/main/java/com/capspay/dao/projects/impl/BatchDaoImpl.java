@@ -587,4 +587,14 @@ public class BatchDaoImpl implements BatchDao {
 			}
 		}
 	}
+	@Override
+	public String getWorkStartDateByBatchId(Integer batchId) {
+		Long batchIdLong = Long.parseLong(batchId+"");
+		String workStartDate = "";
+		Batch batch= entityManager.find(Batch.class, batchIdLong);
+		if(batch!=null) {
+			workStartDate= batch.getWorkStartDate()+"";
+		}
+		return workStartDate;
+	}
 }
