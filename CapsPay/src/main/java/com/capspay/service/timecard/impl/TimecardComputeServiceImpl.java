@@ -2850,7 +2850,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		subtractMultiplier = BigDecimal.ZERO;
 		increment = BigDecimal.ZERO;
 		int previousConsecutiveDay = 0;
-		
+		BigDecimal previousDayMultiplier = BigDecimal.ZERO;
+		BigDecimal previousDayRate = BigDecimal.ZERO;
 		if (i == 0) {
 			
 			Map<String, Object> params = new HashMap<String, Object>();
@@ -3347,6 +3348,12 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				// work is found
 				for (int j = i + 1; j < 7; j++) {
 					CrewTimecardDayDto nextDay = tch.getTimecardDayList().get(j);
+					CrewTimecardDayDto previousTcdDay = tch.getTimecardDayList().get(j-1);
+					HtgPreviousTcDayDetails previousMultipliers = htgCalculationDao.getPreviousDayMultiplier(previousTcdDay.getTimecardDayId());
+					if (previousMultipliers != null) {
+						previousDayMultiplier = previousMultipliers.getPrevMultiplier();
+						previousDayRate = previousMultipliers.getPrevRate();
+					}
 					if(nextDay.getRvCalculatedGross().compareTo(BigDecimal.ZERO)==0) {
 						BigDecimal nextRestTime = BigDecimal.ZERO;
 						BigDecimal nextInTime = nextDay.getTimeIn();
@@ -3405,7 +3412,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							tempInvadedGross = calcRvGrossWeekly(invadedHours, tch, crewTimeCardHtgDetails, tcd, rvRule, otRule, weeklyBandDetails,
 									ruleDurationDaily, rulePaymentDaily, flat, invadedHours, weeklyDuration, prevDayMultiplier, prevDayRate, i);
 						}else {
-							tempInvadedGross = calcRvGross(tch, crewTimeCardHtgDetails, tcd, otRule, rvRule, prevDayMultiplier, prevDayRate, i, invadedHours);
+							tempInvadedGross = calcRvGross(tch, crewTimeCardHtgDetails, tcd, otRule, rvRule, previousDayMultiplier, previousDayRate, i, invadedHours);
 						}
 						
 						if (ruleDurationDaily.equalsIgnoreCase("REST DIFF")) {
@@ -3478,6 +3485,16 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				// work is found
 				for (int j = i + 1; j < 7; j++) {
 					CrewTimecardDayDto nextDay = tch.getTimecardDayList().get(j);
+					CrewTimecardDayDto previousDayDto = tch.getTimecardDayList().get(j-1);
+					HtgPreviousTcDayDetails previousMultipliers = htgCalculationDao.getPreviousDayMultiplier(previousDayDto.getTimecardDayId());
+					if(previousMultipliers!=null){
+						previousDayMultiplier = previousMultipliers.getPrevMultiplier();
+						previousDayRate = previousMultipliers.getPrevRate();
+					}
+					getRvBandDetails(tch, crewTimeCardHtgDetails, nextDay, rvRule, otRule, ruleDurationDaily, rulePaymentDaily, flat, previousDayMultiplier, previousDayRate, i);
+					if (additionalMultiplier.compareTo(BigDecimal.ZERO) >= 0) {
+						multiplier=multiplier.add(additionalMultiplier);
+					}
 					if(nextDay.getRvCalculatedGross().compareTo(BigDecimal.ZERO)==0) {
 						BigDecimal nextRestTime = BigDecimal.ZERO;
 						BigDecimal nextInTime = nextDay.getTimeIn();
