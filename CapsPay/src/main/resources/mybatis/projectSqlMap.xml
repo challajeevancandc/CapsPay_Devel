@@ -370,7 +370,7 @@ select CASE WHEN Client_Id IS NOT NULL THEN 1 ELSE 0 END AS isClientUser FROM ca
 	</select>
 
 	<select id="getProjectDetailsByBatchId" parameterType="java.lang.Long" resultType="java.util.Map">
-		Select proj.project_id AS projectId, cli.Eor_Id AS eorId
+		Select proj.project_id AS projectId, cli.Eor_Id AS eorId, cli.client_id AS clientId
 		from CapsPay.Pa_Batch pb
 				 JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
 				 JOIN CapsPay.Cl_Client cli ON cli.Client_Id = proj.Client_Id AND cli.Is_Deleted=0

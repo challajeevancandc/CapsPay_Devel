@@ -551,46 +551,23 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		
 		try {
 			payrollIp = payrollInputDao.getDetailsByTrackingId(input.getPackageTrackingId());
-
 			if(payrollIp!=null) {
 				payrollIp.setPayrollInput(input.getPayrollInputStr());
 				payrollIp.setPayrollInputSource(enumMap.get(sourceType).get(input.getSource()));
 				payrollIp.setPayrollInputType(enumMap.get(inputType).get(input.getPayrollInputType()));
 				payrollIp = payrollInputDao.saveOrUpdatePayrollInput(payrollIp, input.getIpcpUser());
-				
-				
+				//Updating file review log
 				for(FileInputDto fileInputDto : fileInputIds) {
 					batchDao.saveFileReviewLog(fileInputDto.getFileInputId(), FileStatusEnum.Received_from_IPCP.getStatus(), 
 							batchId, FileStatusEnum.Batch.getStatus(), input.getIpcpUser());
 				}
-
 				res=payrollInputDao.processReviewTimecards(payrollIp.getPayrollInputId(), input.getIpcpUser());
 				logger.info(batchId+" review response - "+res);
 				commonDao.saveAPILog(methodName,"processReviewTimecards : "+batchId, "process review timecard response - " +res, input.getIpcpUser().toString());
-				if(res!=null && res>0) {
-					if(res==2) {
-						coordList=coordinatorDao.getClientCoordinatorListForClient(clientId);
-						for(ClientCoordinatorDto coord : coordList) {
-							subject = "File review completed for batch - "+batchId;
-				        	msg.append("Hi "+coord.getClientCoordinatorName()+",\n\nReview of timecards for batch "+batchId+" is completed.");
-				        	msg.append("Please perform the needful updates").append("\n" );
-				        	msg.append("\n\nThanks\nCapsPay Team");
-				        	sendEmail(coord.getEmail(), subject, msg.toString());
-				        	msg.setLength(0);
-						}
-					}else if (res==4) {
-						logger.error(batchId+" - does not have status as 'In Progress-ING'");
-						payrollIp=null;
-					}
-				}else {
-					throw new Exception("Error while processing Json");
-				}
-				
 			}else {
 				//logger.error(batchId+" - Duplicate Invocation");
 				commonDao.saveAPILog(methodName,"updateReviewedPayload : "+batchId, "PayrollInput information is empty", input.getIpcpUser().toString());
 			}
-			
 		} catch (Exception e) {
 			commonDao.saveAPILog(methodName,"updateReviewedPayload : "+batchId, "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), null);
 			for(FileInputDto fileInputDto : fileInputIds) {
@@ -604,7 +581,6 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 			//logger.error(batchId+" - Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
-		
 		return payrollIp==null ? 0 : payrollIp.getPayrollInputId();
 	}
 	
