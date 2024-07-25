@@ -67,7 +67,8 @@
 						t1.rule_notes AS ruleNotes,
 						t1.fringe_notes AS fringeNotes,
 						t1.contract_expiration_date AS contractExpirationDate,
-						t1.Is_At_Scale AS isScaleWarning
+						t1.Is_At_Scale AS isScaleWarning,
+						t1.is_Hide_Sick_Leave_on_check_stub AS isHideSickLeaveOnCheckStub
 		FROM            capspay.Hg_Contract t1
 		LEFT JOIN       capspay.Hg_Contract_Type ct ON t1.contract_type_id = ct.contract_type_id
 		                                               AND ct.is_deleted = 0
