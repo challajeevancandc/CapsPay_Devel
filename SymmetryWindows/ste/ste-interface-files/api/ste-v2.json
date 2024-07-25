@@ -429,7 +429,8 @@
 				},
 				"streetAddress2": {
 					"type": [
-						"string"
+						"string",
+						"null"
 					]
 				},
 				"city": {
