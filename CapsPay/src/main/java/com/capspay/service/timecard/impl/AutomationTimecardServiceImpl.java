@@ -562,11 +562,17 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 							batchId, FileStatusEnum.Batch.getStatus(), input.getIpcpUser());
 				}
 				res=payrollInputDao.processReviewTimecards(payrollIp.getPayrollInputId(), input.getIpcpUser());
-				logger.info(batchId+" review response - "+res);
 				commonDao.saveAPILog(methodName,"processReviewTimecards : "+batchId, "process review timecard response - " +res, input.getIpcpUser().toString());
+				if(CommonUtil.nullCheck(res)>0) {
+					if (res==4) {
+						commonDao.saveAPILog(methodName,"processReviewTimecards : "+batchId, "Batch does not have status as 'In Progress-ING'", input.getIpcpUser().toString());
+						payrollIp=null;
+					}
+				}else {
+					throw new Exception("Error while processing Json");
+				}
 			}else {
-				//logger.error(batchId+" - Duplicate Invocation");
-				commonDao.saveAPILog(methodName,"updateReviewedPayload : "+batchId, "PayrollInput information is empty", input.getIpcpUser().toString());
+				commonDao.saveAPILog(methodName,"updateReviewedPayload : "+batchId, "Duplicate Invocation : PayrollInput information is empty", input.getIpcpUser().toString());
 			}
 		} catch (Exception e) {
 			commonDao.saveAPILog(methodName,"updateReviewedPayload : "+batchId, "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), null);
