@@ -126,7 +126,6 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		me.formFieldValues = me.prepareRequestObject();
 		// checking effective date exists or not
 		var effeticeDateListStore = me.lookupReference('effectiveDateList').getStore();
-		
 		if(me.formFieldValues.fringeRuleLineDetailDto.length > 0) {
 			for(var i=0; i < me.formFieldValues.fringeRuleLineDetailDto.length; i ++ ) {
 				if(me.formFieldValues.fringeRuleLineDetailDto[i].capDaily != 0 && parseFloat(me.formFieldValues.fringeRuleLineDetailDto[i].capDaily) < parseFloat(me.formFieldValues.fringeRuleLineDetailDto[i].minAmtDaily)) {
@@ -512,41 +511,38 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	
 	onBillToClientSelected : function(field, newValue, oldValue) {
 		var me = this;
-		var billToClient = me.lookupReference('billToClientCheckBox').getValue() ? 1 : 0;
-		var fringeType401k = me.lookupReference('fringeTypeCombo').selection != null ? me.lookupReference('fringeTypeCombo').selection.data.is401k : 0;
-		var multiplierCode = me.lookupReference('multiplierCodeCombo').selection != null ? me.lookupReference('multiplierCodeCombo').selection.data.multiplierCode : '';
-		if(billToClient == 1 && fringeType401k == 1 && multiplierCode == 'STNGHWG'){
-			me.lookupReference('erMatchMaxPercentField').enable();
-		}else{
-			me.lookupReference('erMatchMaxPercentField').disable();
-		}
+		me.checkErMatchMaxPercent();
 	},
 
     onMultiplierCodeChange: function (cmb, record, eOpts) {
         var me = this;
         if(cmb.getSelectedRecord() != null){
-			var isBillToClient = me.lookupReference('billToClientCheckBox').getValue() ? 1 : 0;
-			var fringeType401k = me.lookupReference('fringeTypeCombo').selection != null ? me.lookupReference('fringeTypeCombo').selection.data.is401k : 0;
-			var selectedMultiplierCode = cmb.getSelectedRecord().get('multiplierCode');
-			if (selectedMultiplierCode == 'STNGHWG' && isBillToClient == 1 && fringeType401k == 1) {
-            	me.lookupReference('erMatchMaxPercentField').enable();
-        	} else {
-            	me.lookupReference('erMatchMaxPercentField').disable();
-        	}
+			me.checkErMatchMaxPercent();
 		}
     },
 
 	onFringeTypeChange : function(cmb, record, eOpts) {
 		var me = this;
 		if(cmb.getSelectedRecord() != null){
-			var isBillToClient = me.lookupReference('billToClientCheckBox').getValue() ? 1 : 0;
-			var fringeType401k = cmb.getSelectedRecord().get('is401k');
-			var multiplierCode = me.lookupReference('multiplierCodeCombo').selection != null ? me.lookupReference('multiplierCodeCombo').selection.data.multiplierCode : '';
-			if (fringeType401k == 1 && multiplierCode == 'STNGHWG' && isBillToClient == 1) {
-				me.lookupReference('erMatchMaxPercentField').enable();
-			} else {
-				me.lookupReference('erMatchMaxPercentField').disable();
-			}
+			me.checkErMatchMaxPercent();
+		}
+	},
+
+	onInfoOnlySelected : function(field, newValue, oldValue) {
+		var me = this;
+		me.checkErMatchMaxPercent();
+	},
+
+	checkErMatchMaxPercent : function() {
+		var me = this;
+		var billToClient = me.lookupReference('billToClientCheckBox').getValue() ? 1 : 0;
+		var isInfoOnly = me.lookupReference('infoOnlyCheckBox').getValue() ? 1 : 0;
+		var fringeType401k = me.lookupReference('fringeTypeCombo').selection != null ? me.lookupReference('fringeTypeCombo').selection.data.is401k : 0;
+		var multiplierCode = me.lookupReference('multiplierCodeCombo').selection != null ? me.lookupReference('multiplierCodeCombo').selection.data.multiplierCode : '';
+		if((billToClient == 1 || isInfoOnly == 1) && fringeType401k == 1 && (multiplierCode == 'STNGHWG' || multiplierCode == 'TTGROSS')){
+			me.lookupReference('erMatchMaxPercentField').enable();
+		}else{
+			me.lookupReference('erMatchMaxPercentField').disable();
 		}
 	}
 });

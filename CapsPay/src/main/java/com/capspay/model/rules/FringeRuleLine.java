@@ -98,7 +98,10 @@ public class FringeRuleLine implements Serializable {
 	
 	@Column(name = "Is_HNW_Do_Not_Calculate")
 	private Integer isHNWDoNotCalculate;
-	
+
+	@Column(name = "Is_Info_Only")
+	private Integer isInfoOnly;
+
 	public Integer getFringeLineId() {
 		return fringeLineId;
 	}
@@ -313,5 +316,13 @@ public class FringeRuleLine implements Serializable {
 
 	public void setIsHNWDoNotCalculate(Integer isHNWDoNotCalculate) {
 		this.isHNWDoNotCalculate = isHNWDoNotCalculate;
-	}	
+	}
+
+	public Integer getIsInfoOnly() {
+		return isInfoOnly;
+	}
+
+	public void setIsInfoOnly(Integer isInfoOnly) {
+		this.isInfoOnly = isInfoOnly;
+	}
 }

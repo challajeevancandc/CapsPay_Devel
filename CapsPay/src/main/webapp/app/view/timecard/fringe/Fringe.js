@@ -13,7 +13,7 @@ Ext.define('CapsPay.view.timecard.fringe.Fringe', {
 	controller : 'timecard-fringe-viewctrl',
 	modal : true,
 	autoShow : true,
-	width : 750,
+	width : 900,
 	height : 500,
 
 	title : 'Fringes',
@@ -60,7 +60,7 @@ Ext.define('CapsPay.view.timecard.fringe.Fringe', {
 			text : 'Type / Sub-Type',
 			dataIndex : 'fringeDescription2',
 			flex : 1,
-			minWidth : 300
+			minWidth : 465
 		}, {
 			text : 'Amount',
 			dataIndex : 'fringeAmount',

@@ -1405,7 +1405,7 @@ EXECUTE @RC = [CapsPay].[rp_ap_interface_to_oracle]
                                                      AND f.is_deleted = 0
               JOIN   Capspay.Fr_Fringe_Line fl (Nolock) ON f.fr_fringe_line_id = fl.fr_fringe_line_id
                                                            /*AND fl.is_deleted = 0 -- removed as part of #6829*/
-                                                           AND fl.is_bill_to_client = 1
+                                                           AND fl.is_bill_to_client = 1 AND fl.Is_Info_Only=0
               JOIN   [CapsPay].[Fr_Fringe_Type] ft (Nolock) ON fl.fr_fringe_type_id = ft.fr_fringe_type_id
                                                                AND ft.is_deleted = 0
 															   AND ft.Is_Send_To_AP = 1

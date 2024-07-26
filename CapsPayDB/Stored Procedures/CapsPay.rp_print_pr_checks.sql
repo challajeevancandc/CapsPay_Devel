@@ -4328,6 +4328,8 @@ AS
             ON tcd.timecard_day_id = tcf.timecard_day_id
                AND tcd.is_deleted = 0
                AND tcf.is_deleted = 0
+      INNER JOIN CapsPay.Fr_Fringe_Line frl ON frl.Fr_Fringe_Line_Id = tcf.Fr_Fringe_Line_Id
+	          AND frl.Is_Info_Only=0
         INNER JOIN CapsPay.Tc_Timecard_Header tch
             ON tch.timecard_header_id = tcf.timecard_header_id
                AND tch.is_deleted = 0
@@ -4343,9 +4345,7 @@ AS
         INNER JOIN #tworking
             ON #tworking.pay_sheet_id = ps.pay_sheet_id
                AND #tworking.void_status = ISNULL(tcha.is_void_check, 0)
-        INNER JOIN CapsPay.Fr_Fringe_Line frl
-            ON frl.fr_fringe_line_id = tcf.fr_fringe_line_id
-        --AND frl.is_deleted = 0  
+     
         INNER JOIN CapsPay.Fr_Fringe_Type frt
             ON frt.fr_fringe_type_id = frl.fr_fringe_type_id
                AND frt.is_deleted = 0

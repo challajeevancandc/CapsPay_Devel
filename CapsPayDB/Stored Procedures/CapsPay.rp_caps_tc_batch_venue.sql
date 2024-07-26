@@ -423,7 +423,7 @@ AS
                        INNER JOIN Capspay.Tc_Fringe tcfr ON tch.timecard_header_id = tcfr.timecard_header_id
                                                             AND 0 = tcfr.is_deleted
                        INNER JOIN Capspay.Fr_Fringe_Line frl ON tcfr.fr_fringe_line_id = frl.fr_fringe_line_id
-                                                                AND frl.is_pay_to_employee = 0
+                                                                AND frl.is_pay_to_employee = 0 AND frl.Is_Info_Only=0
                                                                 --AND frl.is_deleted = 0
                        WHERE      tch.batch_id = @P_Batch_Id
                                   AND tch.timecard_header_id = isnull(@P_Timecard_Header_Id, tch.timecard_header_id)

@@ -3729,6 +3729,7 @@ AS
                                    AND Tc_Timecard_Day.Is_Deleted = 0
       JOIN      [CapsPay].Tc_Fringe tcb ON f.idtc_fringe = tcb.tc_fringe_id
                                  AND tcb.Is_Deleted = 0
+	  JOIN CapsPay.Fr_Fringe_Line frl ON frl.Fr_Fringe_Line_Id = tcb.Fr_Fringe_Line_Id AND frl.Is_Deleted=0 AND frl.Is_Info_Only=0
       LEFT JOIN [CapsPay].Ps_Pay_Sheet ON Ps_Pay_Sheet.pay_sheet_id = f.idpay_sheet
                                 AND Ps_Pay_Sheet.Is_Deleted = 0
       LEFT JOIN [CapsPay].Eo_Eor_Employee_Address ON Eo_Eor_Employee_Address.eor_employee_address_id = Ps_Pay_Sheet.eor_employee_address_res_id
@@ -4292,7 +4293,7 @@ AS
               FROM       #tmpids i
               INNER JOIN [CapsPay].Tc_Fringe tcf ON i.idtimecard_header = tcf.timecard_header_id
                                           AND tcf.Is_Deleted = 0
-              INNER JOIN [CapsPay].Fr_Fringe_Line frLine ON tcf.fr_fringe_line_id = frLine.fr_fringe_line_id
+              INNER JOIN [CapsPay].Fr_Fringe_Line frLine ON tcf.fr_fringe_line_id = frLine.fr_fringe_line_id AND frLine.Is_Info_Only=0
               INNER JOIN [CapsPay].Fr_Fringe_Type frType ON frLine.fr_fringe_type_id = frType.fr_fringe_type_id
               WHERE      frType.is_holiday = 1
                          AND frLine.is_pay_to_employee = 0

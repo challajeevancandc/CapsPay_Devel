@@ -1174,7 +1174,7 @@ AS
                                               AND Tcday.timecard_header_id = Billing.timecard_header_id -- Added by Peter Sperling 3/5/13 - prevents bad rows being counted
                                               AND Billing.is_deleted = 0
       INNER JOIN Capspay.Fr_Fringe_Line frLine ON Billing.fr_fringe_line_id = Frline.fr_fringe_line_id
-                                                  AND Frline.is_bill_to_client = 1
+                                                  AND Frline.is_bill_to_client = 1  AND frLine.Is_Info_Only=0
       INNER JOIN Capspay.Fr_Fringe_Type frType ON Frline.fr_fringe_type_id = Frtype.fr_fringe_type_id
       INNER JOIN Capspay.Su_Location loc ON isnull(Tcday.location_id, tch.location_id) = Loc.location_id
                                             AND Loc.is_deleted = 0

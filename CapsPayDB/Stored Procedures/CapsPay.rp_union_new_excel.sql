@@ -1665,7 +1665,7 @@ AS
       INNER JOIN Capspay.Tc_Fringe tcf ON tch.timecard_header_id = tcf.timecard_header_id
                                           AND tcf.timecard_day_id = tcd.timecard_day_id
                                           AND tcf.is_deleted = 0
-      INNER JOIN Capspay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = tcf.fr_fringe_line_id
+      INNER JOIN Capspay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = tcf.fr_fringe_line_id AND frl.Is_Info_Only=0
                                                --AND frl.is_deleted = 0
       INNER JOIN Capspay.Fr_Fringe_Type fr_type ON fr_type.fr_fringe_type_id = frl.fr_fringe_type_id
                                                    AND fr_type.is_deleted = 0
@@ -1915,7 +1915,7 @@ AS
 		     INNER JOIN CapsPay.Hg_Schedule_Occupation scdocc ON scdocc.Schedule_Occupation_Id = tcf.Schedule_Occupation_Id AND scdocc.Is_Deleted = 0
 			 INNER JOIN CapsPay.Hg_Schedule sch ON sch.Schedule_Id = scdocc.Schedule_Id
 			 INNER JOIN CapsPay.Hg_Union_Contract ucon ON ucon.Union_Contract_Id = sch.Union_Contract_Id
-             INNER JOIN Capspay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = tcf.fr_fringe_line_id
+             INNER JOIN Capspay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = tcf.fr_fringe_line_id AND frl.Is_Info_Only=0
                                                       --AND frl.is_deleted = 0
              INNER JOIN Capspay.Fr_Fringe_Type fr_type ON fr_type.fr_fringe_type_id = frl.fr_fringe_type_id
                                                           AND fr_type.is_deleted = 0
@@ -2159,7 +2159,8 @@ AS
       INNER JOIN Capspay.Tc_Fringe tcf ON tch.timecard_header_id = tcf.timecard_header_id
                                           AND tcf.timecard_day_id = tcd.timecard_day_id
                                           AND tcf.is_deleted = 0
-      INNER JOIN Capspay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = tcf.fr_fringe_line_id
+      INNER JOIN Capspay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = tcf.fr_fringe_line_id AND frl.Is_Info_Only=0
+
                                                --AND frl.is_deleted = 0
       INNER JOIN Capspay.Fr_Fringe_Type fr_type ON fr_type.fr_fringe_type_id = frl.fr_fringe_type_id
                                                    AND fr_type.is_deleted = 0

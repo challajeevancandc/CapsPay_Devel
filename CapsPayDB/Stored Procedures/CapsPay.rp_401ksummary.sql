@@ -848,7 +848,7 @@ AS
                                                                           AND tch.Is_Deleted = 0
                              INNER JOIN CapsPay.Tc_Fringe billing ON tch.Timecard_Header_Id = billing.Timecard_Header_Id
                                                                      AND billing.Is_Deleted = 0
-                             INNER JOIN CapsPay.Fr_Fringe_Line frLine ON billing.Fr_Fringe_Line_Id = frLine.Fr_Fringe_Line_Id
+                             INNER JOIN CapsPay.Fr_Fringe_Line frLine ON billing.Fr_Fringe_Line_Id = frLine.Fr_Fringe_Line_Id AND frLine.Is_Info_Only=0
                              --AND frline.is_deleted = 0
                              /*removed is_deleted=0, because used fringe lines deleted */
                              INNER JOIN CapsPay.Fr_Fringe_Type frType ON frLine.Fr_Fringe_Type_Id = frType.Fr_Fringe_Type_Id
@@ -948,7 +948,7 @@ AS
                     FROM     CapsPay.Tc_Timecard_Header tch
                              INNER JOIN CapsPay.Tc_Fringe billing ON tch.Timecard_Header_Id = billing.Timecard_Header_Id
                                                                      AND billing.Is_Deleted = 0
-                             INNER JOIN CapsPay.Fr_Fringe_Line frLine ON billing.Fr_Fringe_Line_Id = frLine.Fr_Fringe_Line_Id
+                             INNER JOIN CapsPay.Fr_Fringe_Line frLine ON billing.Fr_Fringe_Line_Id = frLine.Fr_Fringe_Line_Id AND frLine.Is_Info_Only=0
                              --AND frline.is_deleted = 0
                              /*removed is_deleted=0, because used fringe lines deleted */
                              INNER JOIN CapsPay.Fr_Fringe_Type frType ON frLine.Fr_Fringe_Type_Id = frType.Fr_Fringe_Type_Id

@@ -287,10 +287,10 @@ AS
                                            AND bat.invoice_id = inv.invoice_id
                                            AND inv.is_deleted = 0
       INNER JOIN Capspay.Tc_Fringe fringe ON tch.timecard_header_id = fringe.timecard_header_id
-                                             AND fringe.is_deleted = 0
+                                             AND fringe.is_deleted = 0 
       INNER JOIN Capspay.Fr_Fringe_Line frl ON fringe.fr_fringe_line_id = frl.fr_fringe_line_id
                                                AND frl.is_pay_to_employee = 0
-                                               AND frl.is_bill_to_client = 1
+                                               AND frl.is_bill_to_client = 1AND frl.Is_Info_Only=0
       INNER JOIN Capspay.Fr_Fringe_Type frt ON frl.fr_fringe_type_id = frt.fr_fringe_type_id
       INNER JOIN Capspay.Aa_Eor eor ON cli.eor_id = eor.eor_id
       WHERE      inv_grp.pay_date BETWEEN @P_Check_Date_From AND @P_Check_Date_To
