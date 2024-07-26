@@ -624,7 +624,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
         margin: '10 0 0 0',
         flex : 1,
         split : true,
-        resizable : true,
+        resizable : false,
         expanded : true,
         header : false,
         reference : 'vacationForm'
