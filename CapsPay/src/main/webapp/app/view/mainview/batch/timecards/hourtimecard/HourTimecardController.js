@@ -1751,8 +1751,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			'batchId' : hourcardDetail.get('batchId'),
 			'timecardHeaderId' : hourcardDetail.get('timecardHeaderId'),
 			'userId' : Helper.getLoginUserId(),
-			'calculateAccruals' : calculateAccruals,
-			'eorEmployeeId': hourcardDetail.get('eorEmployeeId')
+			'calculateAccruals' : calculateAccruals
 		};
 
 		Ext.Ajax.setTimeout(360000);

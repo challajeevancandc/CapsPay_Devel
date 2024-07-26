@@ -362,28 +362,13 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	}
 
 	@Override
-	public BigDecimal getTotalGross (Long timecardHeaderId) {
-		BigDecimal totalGross = sessionTemplate.selectOne("crewTimecardSqlMap.getTotalGross", timecardHeaderId);
-		return totalGross;
-	}
-
-	@Override
-	public BigDecimal getCalcRate (Integer eorEmployeeId) throws Exception {
-		BigDecimal calcRate = BigDecimal.ZERO;
-		List<EorEmployeeDeduction> eorEmployeeDeductionValueList = new ArrayList<>();
+	public BigDecimal get401KAmount (Long timecardHeaderId) throws Exception {
+		BigDecimal deductionAmount401K = BigDecimal.ZERO;
 		try {
-			eorEmployeeDeductionValueList = sessionTemplate.selectList("crewTimecardSqlMap.getCalcRate", eorEmployeeId);
-			if(eorEmployeeDeductionValueList != null && (eorEmployeeDeductionValueList.size() == 0 || eorEmployeeDeductionValueList.size() > 1)) {
-				return calcRate;
-			} else if(eorEmployeeDeductionValueList != null && eorEmployeeDeductionValueList.size() == 1){
-				BigDecimal dedCalcRate = eorEmployeeDeductionValueList.get(0).getCalculateRate() != null ? eorEmployeeDeductionValueList.get(0).getCalculateRate() : BigDecimal.ZERO;
-				String calcBy = eorEmployeeDeductionValueList.get(0).getCalculateBy() != null ? eorEmployeeDeductionValueList.get(0).getCalculateBy() : ApplicationConstants.EMPTY_STRING;
-				calcRate = calcBy.equals("P") ? dedCalcRate.divide(new BigDecimal(100), 2) : dedCalcRate;
-				return calcRate;
-			}
+			deductionAmount401K = sessionTemplate.selectOne("crewTimecardSqlMap.get401KDeductionAmount", timecardHeaderId);
+			return deductionAmount401K != null ? deductionAmount401K : BigDecimal.ZERO;
 		} catch (Exception e) {
 			throw e;
 		}
-		return calcRate;
 	}
 }

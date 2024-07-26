@@ -531,21 +531,12 @@ public class TimecardController extends ErrorHandlingController {
 							// Calculate fringes
 							Integer result = -1;
 							if (crewTimecardDto.getBatchType() == "ACCR-PAYOUT") {
-								result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, false, BigDecimal.ZERO, BigDecimal.ZERO);
+								result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, false);
 								if (result < 0) {
 									isErrored = true;
 								}
 							} else {
-								// Total 401K deduction amount
-								BigDecimal totalDeductionAmount = BigDecimal.ZERO;
-								BigDecimal calcRate = BigDecimal.ZERO;
-								List<BigDecimal> total401KValues = new ArrayList<BigDecimal>();
-								total401KValues = crewTimecardService.getTotal401kDeductionAmount(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getEorEmployeeId());
-								if(total401KValues != null && total401KValues.size() == 2){
-									totalDeductionAmount = total401KValues.get(0);
-									calcRate = total401KValues.get(1);
-								}
-								result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, true, totalDeductionAmount, calcRate);
+								result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, true);
 								if (result < 0) {
 									isErrored = true;
 								}
@@ -562,6 +553,15 @@ public class TimecardController extends ErrorHandlingController {
 							BeanUtils.copyProperties(hourTimecardDto, crewTimecardDto);
 							hourTimecardDto.setTotalGross(crewTimecardDto.getTotalEmployeeGross());
 							htgDeductionService.calculateHtgDeductions(hourTimecardDto);
+							// get call for employee 401K deductions rate
+							if (!crewTimecardDto.getBatchType().equals("ACCR-PAYOUT")) {
+								Integer fringeResult = -1;
+								fringeResult = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, true);
+								if (fringeResult >= 0) {
+									timecardIoService.updatePayCodes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getBatchId());
+								}
+							}
+
 						}
 					}
 				}
