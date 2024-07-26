@@ -28,6 +28,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployee', {
 		region : 'center',
 		modelName : 'CapsPay.model.client.ClientEmployee',
 		reference : 'clientEmployeeGrid',
+		itemId : 'clientEmployeeGridItemId',
 		enablePaging : {
 			storeName : '{clientEmployeeList}'
 		},
@@ -62,20 +63,24 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployee', {
 			minWidth : 250,
 			filterField : true
 		},
-		{
-			text : 'Masked SSN',
+			{
+				text : 'Masked SSN',
 				listeners: {
-					mouseover: function (cmp, target, view) {
+					mouseover: function (cmp, target, view, record, item, index, e, eOpts,field,cell,grid) {
 						var view1 = this.getView();
 						var tip = Ext.create('Ext.tip.ToolTip', {
 							// The overall target element.
 							target: view1.el,
 							// Each grid row causes its own separate show and hide.
+							style:{
+								backgroundColor: 'Blue', color: 'White', borderColor: 'White', borderStyle: 'solid'
+							},
 							delegate: view1.itemSelector,
 							// Moving within the row should not hide the tip.
 							trackMouse: true,
 							// Render immediately so that tip.body can be referenced prior to the first show.
 							renderTo: Ext.getBody(),
+							// Content for the tooltip.
 							listeners: {
 								// Change content dynamically depending on which element triggered the show.
 								beforeshow: function updateTipBody(tip) {
@@ -88,6 +93,12 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployee', {
 									}else {
 										str=view1.getRecord(tip.triggerElement).get('tempSsn');
 									}
+									if(/^\d+$/.test(view1.getRecord(tip.triggerElement).get('sscn'))){
+										if(flag){
+											tip.update(str);
+											return;
+										}
+									}
 									while (pos < str.length) {
 										ostr = ostr + String.fromCharCode(key ^ str.charCodeAt(pos));
 										pos += 1;
@@ -99,10 +110,11 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployee', {
 					}
 
 				},
-			dataIndex : 'maskedSsn',
-			minWidth : 150,
-			filterField : true
-		}, {
+				dataIndex : 'maskedSsn',
+				minWidth : 150,
+				filterField : true,
+				itemId : 'maskedSsn'
+			}, {
 			text : 'Email',
 			dataIndex : 'email',
 			minWidth : 200,
