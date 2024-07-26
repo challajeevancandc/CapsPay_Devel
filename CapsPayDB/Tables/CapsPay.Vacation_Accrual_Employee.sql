@@ -51,7 +51,7 @@ AS
 
 BEGIN
 SET NOCOUNT ON
-    INSERT INTO Caps_Pay_Payroll_History.HIST.Vacation_Accrual_Employee (Vacation_Accrual_Employee_Id,
+    INSERT INTO HIST.Vacation_Accrual_Employee (Vacation_Accrual_Employee_Id,
                                                                          Eor_Employee_Id,
                                                                          Client_Id,
                                                                          Last_Paysheet_Id,

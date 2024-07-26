@@ -106,7 +106,7 @@ AS
                         MAX(vacemp.Record_Inserted_Date) AS Record_Inserted_Date
                 INTO    #maxVacation_Accrual_Employee
                 FROM
-                        Caps_Pay_Payroll_History.HIST.Vacation_Accrual_Employee vacemp
+                        HIST.Vacation_Accrual_Employee vacemp
                 WHERE
                         vacemp.Eor_Employee_Id = @P_Eor_Employee_Id
                         AND vacemp.Client_Id   = @P_Client_Id
@@ -130,7 +130,7 @@ AS
                             FROM
                                     #maxVacation_Accrual_Employee                           lastvacemp
                                 JOIN
-                                    Caps_Pay_Payroll_History.HIST.Vacation_Accrual_Employee vacemp
+                                    HIST.Vacation_Accrual_Employee vacemp
                                         ON vacemp.Record_Inserted_Date              = lastvacemp.Record_Inserted_Date
                                            AND  vacemp.Vacation_Accrual_Employee_Id = lastvacemp.Vacation_Accrual_Employee_Id
                                            AND  vacemp.Is_Deleted                   = 0
