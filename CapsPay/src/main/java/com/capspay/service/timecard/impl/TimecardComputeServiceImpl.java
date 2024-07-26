@@ -3410,7 +3410,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						BigDecimal tempInvadedGross = BigDecimal.ZERO;
 						if(isWeeklyBandApplied) {
 							tempInvadedGross = calcRvGrossWeekly(invadedHours, tch, crewTimeCardHtgDetails, tcd, rvRule, otRule, weeklyBandDetails,
-									ruleDurationDaily, rulePaymentDaily, flat, invadedHours, weeklyDuration, prevDayMultiplier, prevDayRate, i);
+									ruleDurationDaily, rulePaymentDaily, flat, invadedHours, weeklyDuration, previousDayMultiplier, previousDayRate, i);
 						}else {
 							tempInvadedGross = calcRvGross(tch, crewTimeCardHtgDetails, tcd, otRule, rvRule, previousDayMultiplier, previousDayRate, i, invadedHours);
 						}
