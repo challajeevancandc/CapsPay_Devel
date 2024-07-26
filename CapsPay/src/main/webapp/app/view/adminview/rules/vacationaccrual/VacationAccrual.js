@@ -588,6 +588,15 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     style: 'padding-top : 10px;',
                     allowBlank: false,
                     maxValue: new Date()
+                },{
+                    xtype: 'checkbox',
+                    fieldLabel: 'Exclude from Calculation',
+                    margin: '0 0 0 68',
+                    checked: 0,
+                    uncheckedValue: 1,
+                    handler: 'onExcludeFromCalculation',
+                    reference: 'isExcludeFromCalculation',
+                    style: 'padding-top : 10px;'
                 }, {
                     columnWidth: 0.5,
                     xtype: 'container',

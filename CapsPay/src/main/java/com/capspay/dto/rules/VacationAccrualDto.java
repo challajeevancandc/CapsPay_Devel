@@ -20,5 +20,6 @@ public class VacationAccrualDto {
     private float workedHours;
     private float vacationAccrued;
     private Integer eorEmployeeId;
+    private String isExcludeFromCalculation;
 
 }

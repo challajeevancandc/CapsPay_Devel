@@ -392,6 +392,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
                             me.lookupReference('txtHireDate').setReadOnly(true);
                             me.lookupReference('btnAddToEmployee').setDisabled(true);
                             me.lookupReference('btnClear').setDisabled(false);
+                            me.lookupReference('isExcludeFromCalculation').setValue(record.isExcludeFromCalculation == 1 ? true : false);
                             Ext.MessageBox.hide();
                         }
                     } else {
@@ -399,6 +400,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
                         me.lookupReference('btnClear').setDisabled(false);
                         me.lookupReference('txtHireDate').setValue('');
                         me.lookupReference('txtHireDate').setReadOnly(false);
+                        me.lookupReference('isExcludeFromCalculation').setValue(false);
                         Ext.MessageBox.hide();
                     }
 

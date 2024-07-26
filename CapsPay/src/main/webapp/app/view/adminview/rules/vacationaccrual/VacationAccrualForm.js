@@ -147,10 +147,12 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualForm',{
             flex : 1
         },{
             text : 'Employee Type',
+            maxWidth: 120,
             dataIndex : 'employeeType',
             flex : 1
         },{
             text : 'Hire Date',
+            maxWidth: 120,
             dataIndex : 'hireDate',
             flex : 1
         },{
@@ -171,7 +173,12 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualForm',{
             flex: 1
         },{
             text: 'Eligible',
+            maxWidth: 100,
             dataIndex: 'eligible',
+            flex: 1
+        },{
+            text: 'Excluded from calculation',
+            dataIndex: 'isExcludeFromCalculation',
             flex: 1
         }],bind : {
             store : '{vacationAccrualFormStore}'
