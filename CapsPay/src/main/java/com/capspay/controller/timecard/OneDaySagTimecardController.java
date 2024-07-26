@@ -200,10 +200,11 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 					htgDeductionService.calculateHtgDeductions(hourTimecardDto);
 					// get call for employee 401K deductions rate
 					if (!oneDaySagHeaderDto.getBatchType().equals("ACCR-PAYOUT")) {
-						Integer fringeResult = -1;
-						fringeResult = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), true, true);
-						if (fringeResult >= 0) {
+						result = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), true, true);
+						if (result >= 0) {
 							timecardIoService.updatePayCodes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getBatchId());
+						}else {
+							isFringeError = true;
 						}
 					}
 					if (isFringeError) {
