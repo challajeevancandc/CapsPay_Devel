@@ -8,6 +8,9 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 	extend : 'Ext.app.ViewController',
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
 	alias : 'controller.client-clientemployee-viewctrl',
+	isSsnChanged : false,
+	sscn : '',
+	unmaskedsscn: '',
 	populateClientEmployeeListBasedUponClient : function(component, eOpts) {
 		var me = this;
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
@@ -59,9 +62,12 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 		//formFieldValues.ssn=me.encryptData(formFieldValues.ssn);
 		formFieldValues.clientId = clientHeaderCmb.getValue();
 		formFieldValues.userId = Helper.getLoginData().userId;
-
-		// Mixin - function to save the form/update the record
 		if (me.clientEmployeeValid()) {
+			if(me.isSsnChanged && me.currentGrid!==undefined && me.currentGrid.getSelection()!==undefined && me.currentGrid.getSelection().length>0){
+				formFieldValues.sscn =me.encryptData(me.currentGrid.getSelection()[0].data.tempSsn);
+			}else{
+				formFieldValues.sscn = me.sscn;
+			}
 			if (formFieldValues.clientEmployeeId != null && formFieldValues.clientEmployeeId != '') {
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
@@ -71,8 +77,15 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 	},
 	clientEmployeeValid : function() {
 		var me = this;
-		var txtSsn = me.lookupReference('txtSsn');
-		var ssn = txtSsn.getValue();
+		 var txtSsn = me.lookupReference('txtSsn');
+		 var ssn = txtSsn.getValue();
+		// Mixin - function to save the form/update the record
+		if(me.isSsnChanged){
+			ssn=me.encryptData(me.currentGrid.getSelection()[0].data.tempSsn);
+			//me.lookupReference('txtSsn').setValue(formFieldValues.ssn);
+		}else{
+			ssn=me.sscn;
+		}
 		ssn = ssn.replace(/-/g, "");
 		var regExp = /^\d{9}$/;
 		if (!regExp.test(ssn)) {
@@ -100,6 +113,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 	},
 	onClearBtnClick : function(btn) {
 		var me = this;
+		me.unmaskedsscn='';
 		var eorEmployeeBn = Ext.ComponentQuery.query('button[text="EOR-Emp"]', me.getView())[0];
 		eorEmployeeBn.disable();
 		me.resetFormFields(me.lookupReference('clientEmployeeForm'));
@@ -171,6 +185,51 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 	maskSscn: function (sscn) {
 		const me=this;
 		return 'XXX-XX-'+me.decrypt(sscn).substring(5,9);
+	},
+	onSsnKeyUp : function (txtSsn,cmp,eOpts) {
+		const me=this;
+		if(cmp.length==1){
+			me.unmaskedsscn=me.unmaskedsscn+cmp;
+		}else if(cmp.length==4){
+			me.unmaskedsscn=me.unmaskedsscn+cmp.substring(1);
+		}
+		if(txtSsn.rawValue.length==3 || txtSsn.rawValue.length==6){
+			me.lookupReference('txtSsn').setValue(txtSsn.rawValue+'-');
+			me.isSsnChanged = false;
+		}
+		me.currentGrid=me.lookupReference('clientEmployeeGrid');
+		if(me.currentGrid!=undefined && me.currentGrid.getSelection()!==undefined && me.currentGrid.getSelection().length>0){
+			if(txtSsn.rawValue==me.currentGrid.getSelection()[0].data.maskedSsn){
+				me.isSsnChanged = true;
+			}
+		}else{
+			me.isSsnChanged = false;
+		}
+		txtSsn.rawValue = txtSsn.rawValue.replaceAll("-", "");
+		var ssn=''
+		if(me.currentGrid!=undefined && me.currentGrid.getSelection()!==undefined && me.currentGrid.getSelection().length>0){
+			if(me.currentGrid.getSelection()[0].data.tempSsn!=undefined && me.currentGrid.getSelection()[0].data.tempSsn!=''){
+				ssn=me.encryptData(me.currentGrid.getSelection()[0].data.tempSsn);
+			}else{
+				ssn=me.encryptData(me.currentGrid.getSelection()[0].data.sscn);
+			}
+		}
+		for(var i=0;i<ssn.length;i++){
+			if(txtSsn.rawValue.charAt(i)=='X'){
+				txtSsn.rawValue=txtSsn.rawValue.substring(0,i)+ssn.charAt(i)+txtSsn.rawValue.substring(i+1);
+				me.isSsnChanged = false;
+				//break;
+			}
+		}
+		if(ssn='' || ssn==undefined || ssn.length==0){
+			me.isSsnChanged = true;
+		}
+		if(me.unmaskedsscn.length==9){
+			me.isSsnChanged = false;
+			me.sscn=me.unmaskedsscn;
+		}else{
+			me.sscn=txtSsn.rawValue;
+		}
 	},
 
 });
