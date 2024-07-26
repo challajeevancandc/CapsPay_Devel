@@ -155,21 +155,12 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			//Calculating Fringes
 			if (crewTimecardHeaderDto.getTimecardHeaderId() != null && crewTimecardHeaderDto.getIsSucces() == 1) {
 				if (crewTimecardHeaderDto.getBatchType().equals("ACCR-PAYOUT")) {
-					result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, false, BigDecimal.ZERO, BigDecimal.ZERO);
+					result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, false);
 					if (result < 0) {
 						isFringeError = true;
 					}
 				} else {
-					// Total 401K deduction amount
-					BigDecimal totalDeductionAmount = BigDecimal.ZERO;
-					BigDecimal calcRate = BigDecimal.ZERO;
-					List<BigDecimal> total401KValues = new ArrayList<BigDecimal>();
-					total401KValues = crewTimecardService.getTotal401kDeductionAmount(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getEorEmployeeId());
-					if(total401KValues != null && total401KValues.size() == 2){
-						totalDeductionAmount = total401KValues.get(0);
-						calcRate = total401KValues.get(1);
-					}
-					result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, true, totalDeductionAmount, calcRate);
+					result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, true);
 					if (result < 0) {
 						isFringeError = true;
 					}
@@ -204,6 +195,10 @@ public class CrewTimecardController extends ErrorHandlingController  {
 					hourTimecardDto.setContractUnionScheduleOccupationId(crewTimecardHeaderDto.getContractUnionScheduleOccupationId());
 					htgDeductionService.calculateHtgDeductions(hourTimecardDto);
 				}
+				// get call for employee 401K deductions rate
+				if (!crewTimecardHeaderDto.getBatchType().equals("ACCR-PAYOUT")) {
+					this.recalculateFringes(crewTimecardHeaderDto.getBatchId().intValue(), crewTimecardHeaderDto.getTimecardHeaderId().intValue(), crewTimecardHeaderDto.getUpdateUser(), true);
+				}
 			}
 			crewTimecardHeaderDto.setIsMinWageError(isMinWageError);	
 			crewTimecardHeaderDto.setIsExemptWageError(isExemptWageError);
@@ -218,7 +213,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		
 	@RequestMapping(value = "/crewTimecardController/recalculateFringes", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
-	RecalcFringeDto recalculateFringes(Integer batchId, Integer timecardHeaderId, Integer userId , boolean calculateAccruals, Integer eorEmployeeId) throws Exception {
+	RecalcFringeDto recalculateFringes(Integer batchId, Integer timecardHeaderId, Integer userId , boolean calculateAccruals) throws Exception {
 		logger.info("CrewTimecardController -> recalculateFringes");
 		RecalcFringeDto recalcFringeDto = new RecalcFringeDto();
 		Long tchId = 0L;
@@ -230,17 +225,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 				//recalcFringeDto.setFringeSuccess(false);
 				recalcFringeDto.setErrorMessage("Timecard has errored before. Please compute it again.");
 			} else {
-				// Total 401K deduction amount
-				BigDecimal totalDeductionAmount = BigDecimal.ZERO;
-				BigDecimal calcRate = BigDecimal.ZERO;
-				List<BigDecimal> total401KValues = new ArrayList<BigDecimal>();
-				total401KValues = crewTimecardService.getTotal401kDeductionAmount(Long.valueOf(timecardHeaderId), eorEmployeeId);
-				if(total401KValues != null && total401KValues.size() == 2){
-					totalDeductionAmount = total401KValues.get(0);
-					calcRate = total401KValues.get(1);
-				}
-				recalcFringeDto.setFringeSuccess(fringeService.calculateTimeCardFringes(timecardHeaderId, userId, calculateAccruals, calculateAccruals, totalDeductionAmount, calcRate) >= 0 ? true : false);
-				
+				recalcFringeDto.setFringeSuccess(fringeService.calculateTimeCardFringes(timecardHeaderId, userId, calculateAccruals, calculateAccruals) >= 0 ? true : false);
 				timecardIoService.updatePayCodes(new Long(timecardHeaderId), new Long(batchId));
 				
 				if (recalcFringeDto.isFringeSuccess()) {

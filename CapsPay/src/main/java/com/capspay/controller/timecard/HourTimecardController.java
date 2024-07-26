@@ -172,23 +172,14 @@ public class HourTimecardController extends ErrorHandlingController {
 				 Boolean calculateEmployeeFringes = hourTimecardDto.getIsEnableFringes() == 1 ? false : true;
 				//Calculating Fringes
 				if (hourTimecardDto.getBatchType() == "ACCR-PAYOUT") {
-					result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), calculateEmployeeFringes, false, BigDecimal.ZERO, BigDecimal.ZERO);
+					result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), calculateEmployeeFringes, false);
 					if (result < 0) {
 						hourTimecardDto.setFringeStatus("fringeError");
 					} else if (result == 0) {
 						hourTimecardDto.setFringeStatus("fringeWarnings");
 					}
 				} else {
-					// Total 401K deduction amount
-					BigDecimal totalDeductionAmount = BigDecimal.ZERO;
-					BigDecimal calcRate = BigDecimal.ZERO;
-					List<BigDecimal> total401KValues = new ArrayList<BigDecimal>();
-					total401KValues = crewTimecardService.getTotal401kDeductionAmount(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getEorEmployeeId());
-					if(total401KValues != null && total401KValues.size() == 2){
-						totalDeductionAmount = total401KValues.get(0);
-						calcRate = total401KValues.get(1);
-					}
-					result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), calculateEmployeeFringes, true, totalDeductionAmount, calcRate);
+					result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), calculateEmployeeFringes, true);
 					if (result < 0) {
 						hourTimecardDto.setFringeStatus("fringeError");
 					} else if (result == 0) {
@@ -203,6 +194,10 @@ public class HourTimecardController extends ErrorHandlingController {
 				/*timecardIoService.updateSickTimeHours(hourTimecardDto.getTimecardHeaderId());*/
 				// Calculating Deductions
 				String error = htgDeductionService.calculateHtgDeductions(hourTimecardDto);
+				// get call for employee 401K deductions rate
+				if (hourTimecardDto.getBatchType() != "ACCR-PAYOUT") {
+					this.recalculateFringes(hourTimecardDto.getBatchId().intValue(), hourTimecardDto.getTimecardHeaderId().intValue(), hourTimecardDto.getUpdateUser(), true);
+				}
 				if ((error != null && !error.isEmpty())) {
 					hourTimecardDto.setMessage(error);
 				} else if (homeStateDto != null && homeStateDto.getErrorMessage() != null) {
@@ -217,21 +212,12 @@ public class HourTimecardController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/hourTimecardController/recalculateFringes", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
-	Integer recalculateFringes(Integer batchId, Integer timecardHeaderId, Integer userId , boolean calculateAccruals, Integer eorEmployeeId) throws Exception {
+	Integer recalculateFringes(Integer batchId, Integer timecardHeaderId, Integer userId , boolean calculateAccruals) throws Exception {
 		logger.info("HourTimecardController -> recalculateFringes");
 		try {
 			Integer result = 1;
 			long tchId = 0L;
-			// Total 401K deduction amount
-			BigDecimal totalDeductionAmount = BigDecimal.ZERO;
-			BigDecimal calcRate = BigDecimal.ZERO;
-			List<BigDecimal> total401KValues = new ArrayList<BigDecimal>();
-			total401KValues = crewTimecardService.getTotal401kDeductionAmount(Long.valueOf(timecardHeaderId), eorEmployeeId);
-			if(total401KValues != null && total401KValues.size() == 2){
-				totalDeductionAmount = total401KValues.get(0);
-				calcRate = total401KValues.get(1);
-			}
-			result = fringeService.calculateTimeCardFringes(timecardHeaderId, userId, true, calculateAccruals, totalDeductionAmount, calcRate);
+			result = fringeService.calculateTimeCardFringes(timecardHeaderId, userId, true, calculateAccruals);
 			if (result >= 0) {
 				// update TCH  calc Error to 0
 				tchId = (long) timecardHeaderId;

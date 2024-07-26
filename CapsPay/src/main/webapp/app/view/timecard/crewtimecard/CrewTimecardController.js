@@ -6098,8 +6098,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			'batchId' : me.crewTimecardData.batchId,
 			'timecardHeaderId' : me.crewTimecardData.timecardHeaderId,
 			'userId' : Helper.getLoginUserId(),
-			'calculateAccruals' : calculateAccruals,
-			'eorEmployeeId' : me.crewTimecardData.eorEmployeeId
+			'calculateAccruals' : calculateAccruals
 		};
 
 		me.recalculateFringes('crewTimecardController/recalculateFringes', params);

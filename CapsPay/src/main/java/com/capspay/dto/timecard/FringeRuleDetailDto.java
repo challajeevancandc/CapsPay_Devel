@@ -156,6 +156,7 @@ public class FringeRuleDetailDto implements Serializable {
 	private BigDecimal erMatchMaxPercent = BigDecimal.ZERO;
 	private Integer isPaytypeTaxable;
 	private BigDecimal erMatchMaxPercentRate = BigDecimal.ZERO;
+	private Integer is401kFringeType = 0;
 
 	public Integer getContractId() {
 		return contractId;
@@ -1251,5 +1252,13 @@ public class FringeRuleDetailDto implements Serializable {
 
 	public void setErMatchMaxPercentRate(BigDecimal erMatchMaxPercentRate) {
 		this.erMatchMaxPercentRate = erMatchMaxPercentRate;
+	}
+
+	public Integer getIs401kFringeType() {
+		return is401kFringeType;
+	}
+
+	public void setIs401kFringeType(Integer is401kFringeType) {
+		this.is401kFringeType = is401kFringeType;
 	}
 }

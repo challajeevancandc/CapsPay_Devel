@@ -12,7 +12,7 @@ public interface FringeService {
 	
 	public List<FringeDto> saveOrUpdateFringes(List<FringeDto> fringeList)  throws Exception;
 	
-	Integer calculateTimeCardFringes(long idTimecardHeader, int idUser, boolean calcEmployeeFringes, boolean calcAccruals, BigDecimal totalDeductionAmount, BigDecimal calcRate);
+	Integer calculateTimeCardFringes(long idTimecardHeader, int idUser, boolean calcEmployeeFringes, boolean calcAccruals);
 	
 	List<TimeCardMessageDto> getTimecardMessagesList(Integer timecardHeaderId);
 	

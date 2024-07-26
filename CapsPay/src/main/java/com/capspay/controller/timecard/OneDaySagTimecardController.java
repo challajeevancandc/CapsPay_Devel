@@ -179,21 +179,12 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 				if (oneDaySagHeaderDto.getTimecardHeaderId() != null && oneDaySagHeaderDto.getTimecardHeaderId() > 0) {
 					// Calculate Fringes
 					if (oneDaySagHeaderDto.getBatchType() == "ACCR-PAYOUT") {
-						result = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), true, false, BigDecimal.ZERO, BigDecimal.ZERO);
+						result = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), true, false);
 						if (result < 0) {
 							isFringeError = true;
 						}
 					} else {
-						// Total 401K deduction amount
-						BigDecimal totalDeductionAmount = BigDecimal.ZERO;
-						BigDecimal calcRate = BigDecimal.ZERO;
-						List<BigDecimal> total401KValues = new ArrayList<BigDecimal>();
-						total401KValues = crewTimecardService.getTotal401kDeductionAmount(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getEorEmployeeId());
-						if(total401KValues != null && total401KValues.size() == 2){
-							totalDeductionAmount = total401KValues.get(0);
-							calcRate = total401KValues.get(1);
-						}
-						result = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), true, true, totalDeductionAmount, calcRate);
+						result = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), true, true);
 						if (result < 0) {
 							isFringeError = true;
 						}
@@ -207,6 +198,14 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 					BeanUtils.copyProperties(hourTimecardDto, oneDaySagHeaderDto);
 					hourTimecardDto.setTotalGross(oneDaySagHeaderDto.getTotalEmployeeGross());
 					htgDeductionService.calculateHtgDeductions(hourTimecardDto);
+					// get call for employee 401K deductions rate
+					if (!oneDaySagHeaderDto.getBatchType().equals("ACCR-PAYOUT")) {
+						Integer fringeResult = -1;
+						fringeResult = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), true, true);
+						if (fringeResult >= 0) {
+							timecardIoService.updatePayCodes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getBatchId());
+						}
+					}
 					if (isFringeError) {
 						oneDaySagHeaderDto.setFringeStatus("fringeError");
 					}
