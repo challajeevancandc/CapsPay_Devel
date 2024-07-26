@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualForm',{
         scrollable : 'y',
         border: true,
         columnLines:true,
-        resizable: true,
+        resizable: false,
         expandable: true,
         width: '70%',
         height: 400,
@@ -23,6 +23,31 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualForm',{
             text: 'SSN',
             dataIndex: 'last4SSN',
            flex: 1
+
+        }, {
+            text: 'First Name',
+            dataIndex: 'firstName',
+            flex : 1.3,
+
+        }, {
+            text: 'Last Name',
+            dataIndex: 'lastName',
+            flex : 1.3
+        }, {
+            text: 'Employee Type',
+            flex: 1,
+            dataIndex: 'employeeType'
+        }, {
+            text: 'Hire Date',
+            flex: 0.9,
+            dataIndex: 'hireDate'
+        }, {
+        height: 400,
+        reference: 'vacationAccrualGrid',
+        columns: [{
+            text: 'SSN',
+            dataIndex: 'last4SSN',
+            flex: 1
 
         }, {
             text: 'First Name',
