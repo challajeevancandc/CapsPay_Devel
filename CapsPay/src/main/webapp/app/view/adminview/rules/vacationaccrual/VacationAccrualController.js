@@ -328,6 +328,8 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
             Helper.showMessage('Warning', 'Invalid Hire Date. It must be in the format of Y-m-d.', Ext.MessageBox.OK, Ext.MessageBox.INFO);
             return;
         }
+        accrualModel.isExcludeFromCalculation = me.lookupReference('isExcludeFromCalculation').getValue() ? 1 : 0;
+        accrualModel.vacationAccrualEmployeeId = me.lookupReference('vacationAccrualEmployeeId').getValue() != '' ? parseInt(me.lookupReference('vacationAccrualEmployeeId').getValue()) : null;
         me.submitEmployeeDetails(accrualModel);
         Helper.showProgressWin('Updating, please wait...', '');
     },
@@ -393,6 +395,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
                             me.lookupReference('btnAddToEmployee').setDisabled(true);
                             me.lookupReference('btnClear').setDisabled(false);
                             me.lookupReference('isExcludeFromCalculation').setValue(record.isExcludeFromCalculation == 1 ? true : false);
+                            me.lookupReference('vacationAccrualEmployeeId').setValue(record.vacationAccrualEmployeeId);
                             Ext.MessageBox.hide();
                         }
                     } else {
@@ -401,6 +404,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
                         me.lookupReference('txtHireDate').setValue('');
                         me.lookupReference('txtHireDate').setReadOnly(false);
                         me.lookupReference('isExcludeFromCalculation').setValue(false);
+                        me.lookupReference('vacationAccrualEmployeeId').setValue('');
                         Ext.MessageBox.hide();
                     }
 
@@ -426,5 +430,13 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
         me.lookupReference('txtLastName').setValue('');
         me.lookupReference('txtFirstName').setValue('');
         me.lookupReference('txtEmployeeType').setValue('');
+        me.lookupReference('isExcludeFromCalculation').setValue(false);
+        me.lookupReference('vacationAccrualEmployeeId').setValue('');
+    },
+    onExcludeFromCalculation: function (checkbox, newValue, oldValue) {
+        var me = this;
+        if(me.lookupReference('txtHireDate').readOnly){
+            me.lookupReference('btnAddToEmployee').enable();
+        }
     }
 });
