@@ -165,11 +165,11 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualForm',{
             flex: 1
         },{
             text: 'Vacation Taken',
-            dataIndex: 'VacationTaken',
+            dataIndex: 'vacationTaken',
             flex: 1
         },{
             text: 'Vacation Available',
-            dataIndex: 'VacationAvailable',
+            dataIndex: 'vacationAvailable',
             flex: 1
         },{
             text: 'Eligible',

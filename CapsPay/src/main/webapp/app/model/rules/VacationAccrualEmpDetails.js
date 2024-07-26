@@ -16,10 +16,10 @@ Ext.define('CapsPay.model.rules.VacationAccrualEmpDetails', {
         name: 'hireDate',
         type: 'string'
     },{
-        name:'VacationTaken',
+        name:'vacationTaken',
         type:'float'
     },{
-        name:'VacationAvailable',
+        name:'vacationAvailable',
         type:'float'
     },{
         name:'eligible',
