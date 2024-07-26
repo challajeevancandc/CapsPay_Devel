@@ -121,7 +121,7 @@ BEGIN
                                                      AND tcHed.is_deleted = 0
       INNER JOIN CapsPay.vw_tc_timecard_gross tcGross ON tcHed.timecard_header_id = tcGross.timecard_header_id
                                                       AND tcGross.is_deleted = 0
-      INNER JOIN Capspay.Pr_Pay_Type payType ON tcGross.pay_type_id = payType.pay_type_id AND payType.Is_Deleted = 0
+      INNER JOIN Capspay.Pr_Pay_Type payType ON tcGross.pay_type_id = payType.pay_type_id
       WHERE      batch.invoice_id = @P_Invoice_Id
                  AND (payType.is_misc = 1
                        OR payType.is_taxable = 0)
@@ -161,7 +161,7 @@ BEGIN
                                                      AND tcHed.is_deleted = 0
       INNER JOIN CapsPay.vw_tc_expense tcExpense ON tcHed.timecard_header_id = tcExpense.timecard_header_id
                                                  AND tcExpense.is_deleted = 0
-      INNER JOIN Capspay.As_Expense_Definition expense ON tcExpense.expense_definition_id = expense.expense_definition_id AND expense.Is_Deleted = 0
+      INNER JOIN Capspay.As_Expense_Definition expense ON tcExpense.expense_definition_id = expense.expense_definition_id
       WHERE      batch.invoice_id = @P_Invoice_Id
                  AND (tcExpense.is_misc = 1
                        OR tcExpense.is_taxable = 0)
@@ -201,7 +201,7 @@ BEGIN
                                                      AND tcHed.is_deleted = 0
       INNER JOIN CapsPay.vw_Tc_Other_Pay other ON tcHed.timecard_header_id = other.timecard_header_id
                                                AND other.is_deleted = 0
-      INNER JOIN Capspay.As_Other_Pay_Definition other_pay ON other.other_pay_definition_id = other_pay.other_pay_definition_id AND other_pay.Is_Deleted = 0
+      INNER JOIN Capspay.As_Other_Pay_Definition other_pay ON other.other_pay_definition_id = other_pay.other_pay_definition_id
       WHERE      batch.invoice_id = @P_Invoice_Id
                  AND (other.is_misc = 1
                        OR other.is_taxable = 0)
@@ -275,18 +275,18 @@ BEGIN
       INNER JOIN Capspay.Tc_Fringe fringe ON tcHed.timecard_header_id = fringe.timecard_header_id
                                              AND fringe.is_deleted = 0
       INNER JOIN Capspay.Fr_Fringe_Line frLine ON fringe.fr_fringe_line_id = frLine.fr_fringe_line_id
-                                                  AND frLine.is_bill_to_client = 1 AND frLine.Is_Deleted = 0 AND frLine.Is_Info_Only=0
-      INNER JOIN Capspay.Fr_Fringe_Type frType ON frLine.fr_fringe_type_id = frType.fr_fringe_type_id AND frType.Is_Deleted = 0
+                                                  AND frLine.is_bill_to_client = 1 AND frLine.Is_Info_Only=0
+      INNER JOIN Capspay.Fr_Fringe_Type frType ON frLine.fr_fringe_type_id = frType.fr_fringe_type_id
       INNER JOIN Capspay.Tc_Timecard_Day tcDay ON fringe.timecard_day_id = tcDay.timecard_day_id
                                                   AND tcDay.is_deleted = 0
-      INNER JOIN Capspay.Hg_Schedule_Occupation hso ON COALESCE(fringe.schedule_occupation_id, tcDay.schedule_occupation_id) = hso.schedule_occupation_id AND hso.Is_Deleted = 0
-      INNER JOIN Capspay.Hg_Schedule hg ON hso.schedule_id = hg.schedule_id AND hg.Is_Deleted = 0
-      INNER JOIN Capspay.Hg_Union_Contract unCont ON hg.union_contract_id = unCont.union_contract_id AND unCont.Is_Deleted = 0
-      INNER JOIN Capspay.Hg_Contract cont ON unCont.contract_id = cont.contract_id AND cont.Is_Deleted = 0
-      INNER JOIN Capspay.Hg_Contract_Type contType ON cont.contract_type_id = contType.contract_type_id AND contType.Is_Deleted = 0
-      INNER JOIN Capspay.Ax_Union_Local unLocal ON unCont.union_local_id = unLocal.union_local_id AND unLocal.Is_Deleted = 0
+      INNER JOIN Capspay.Hg_Schedule_Occupation hso ON COALESCE(fringe.schedule_occupation_id, tcDay.schedule_occupation_id) = hso.schedule_occupation_id
+      INNER JOIN Capspay.Hg_Schedule hg ON hso.schedule_id = hg.schedule_id
+      INNER JOIN Capspay.Hg_Union_Contract unCont ON hg.union_contract_id = unCont.union_contract_id
+      INNER JOIN Capspay.Hg_Contract cont ON unCont.contract_id = cont.contract_id
+      INNER JOIN Capspay.Hg_Contract_Type contType ON cont.contract_type_id = contType.contract_type_id
+      INNER JOIN Capspay.Ax_Union_Local unLocal ON unCont.union_local_id = unLocal.union_local_id
       LEFT JOIN  Capspay.Su_Lookup lu ON lu.lookup_name = 'RATE_TYPE'
-                                         AND lu.value = fringe.calc_by AND lu.Is_Deleted = 0
+                                         AND lu.value = fringe.calc_by
       WHERE      batch.invoice_id = @P_Invoice_Id
                  AND frType.is_holiday = 0
                  AND frType.is_vacation = 0
@@ -323,11 +323,11 @@ BEGIN
                                                        AND sheet.is_deleted = 0
               INNER JOIN Capspay.Tc_Timecard_Day tcDay ON tcGross.timecard_day_id = tcDay.timecard_day_id
                                                           AND tcDay.is_deleted = 0
-              INNER JOIN Capspay.Pr_Pay_Type payType ON tcGross.pay_type_id = payType.pay_type_id AND payType.Is_Deleted = 0
-              INNER JOIN Capspay.Hg_Schedule_Occupation hso ON COALESCE(tcGross.schedule_occupation_id, tcDay.schedule_occupation_id) = hso.schedule_occupation_id AND hso.Is_Deleted = 0
-              INNER JOIN Capspay.Hg_Schedule hg ON hso.schedule_id = hg.schedule_id AND hg.Is_Deleted = 0
-              INNER JOIN Capspay.Hg_Union_Contract unCont ON hg.union_contract_id = unCont.union_contract_id AND unCont.Is_Deleted = 0
-              INNER JOIN Capspay.Ax_Union_Local unLocal ON unCont.union_local_id = unLocal.union_local_id AND unLocal.Is_Deleted = 0
+              INNER JOIN Capspay.Pr_Pay_Type payType ON tcGross.pay_type_id = payType.pay_type_id
+              INNER JOIN Capspay.Hg_Schedule_Occupation hso ON COALESCE(tcGross.schedule_occupation_id, tcDay.schedule_occupation_id) = hso.schedule_occupation_id
+              INNER JOIN Capspay.Hg_Schedule hg ON hso.schedule_id = hg.schedule_id
+              INNER JOIN Capspay.Hg_Union_Contract unCont ON hg.union_contract_id = unCont.union_contract_id
+              INNER JOIN Capspay.Ax_Union_Local unLocal ON unCont.union_local_id = unLocal.union_local_id
               WHERE      batch.invoice_id = @P_Invoice_Id
                          AND batch.is_deleted = 0
                          AND payType.is_fringeable = 1
@@ -409,7 +409,7 @@ BEGIN
                                                           AND taxes.is_deleted = 0
       INNER JOIN Capspay.Ps_Pay_Sheet sheet ON tcHed.pay_sheet_id = sheet.pay_sheet_id
                                                AND sheet.is_deleted = 0
-      INNER JOIN Capspay.Pr_Tax_Type taxType ON taxes.tax_type_id = taxType.tax_type_id AND taxType.Is_Deleted = 0
+      INNER JOIN Capspay.Pr_Tax_Type taxType ON taxes.tax_type_id = taxType.tax_type_id
       WHERE      batch.invoice_id = @P_Invoice_Id
                  AND batch.is_deleted = 0
       GROUP      BY
@@ -462,22 +462,9 @@ BEGIN
                                            AND clp.is_deleted = 0
       INNER JOIN Capspay.Cl_Client clc ON clp.client_id = clc.client_id
                                           AND clc.is_deleted = 0
-      INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
-	  AND ig.Is_Deleted=0
       LEFT JOIN  Capspay.Cl_Client_Fee clientfee ON fees.fee_type_id = clientfee.fee_type_id
                                                     AND clc.client_id = clientfee.client_id
                                                     AND clientfee.is_deleted = 0
-														AND clientfee.Effective_Date=(SELECT MAX(fee.Effective_Date)
-																				FROM CapsPay.Cl_Client_Fee fee
-																				WHERE fee.Client_Fee_Id=clientfee.Client_Fee_Id
-																				AND fee.Effective_Date<=ig.Pay_Date
-																				AND (CASE WHEN fee.Expiry_Date IS NOT NULL
-																				THEN
-                                                                                 fee.Expiry_Date
-																				 ELSE
-																				 DATEADD(DAY,1,ig.Pay_Date)
-																				 END )>ig.Pay_Date
-																				AND fee.Is_Deleted=0)
       WHERE      batch.invoice_id = @P_Invoice_Id
                  AND batch.is_deleted = 0
       GROUP      BY
@@ -520,8 +507,8 @@ BEGIN
                                                      AND inv_grp.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Header tcHed ON batch.batch_id = tcHed.batch_id
                                                      AND tcHed.is_deleted = 0
-      INNER JOIN Capspay.Cl_Client clc ON inv_grp.client_id = clc.client_id AND clc.Is_Deleted = 0
-      INNER JOIN Capspay.Cl_Project proj ON inv_grp.project_id = proj.project_id AND proj.Is_Deleted = 0
+      INNER JOIN Capspay.Cl_Client clc ON inv_grp.client_id = clc.client_id
+      INNER JOIN Capspay.Cl_Project proj ON inv_grp.project_id = proj.project_id
       INNER JOIN Capspay.Ps_Pay_Sheet sheet ON tcHed.pay_sheet_id = sheet.pay_sheet_id
                                                AND sheet.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Billing_Workers_Comp comp ON tcHed.timecard_header_id = comp.timecard_header_id
@@ -585,26 +572,13 @@ BEGIN
 											AND inv.Is_Deleted=0
       INNER JOIN Capspay.Pa_Batch_Billing billing ON batch.batch_id = billing.batch_id
                                                      AND billing.is_deleted = 0
-      LEFT JOIN  Capspay.Cf_Fee_Type feeType ON billing.fee_type_id = feeType.fee_type_id AND feeType.Is_Deleted = 0
-      LEFT JOIN  Capspay.Cc_Overhead_Type ohType ON feeType.overhead_type_id = ohType.overhead_type_id AND ohType.Is_Deleted = 0
+      LEFT JOIN  Capspay.Cf_Fee_Type feeType ON billing.fee_type_id = feeType.fee_type_id
+      LEFT JOIN  Capspay.Cc_Overhead_Type ohType ON feeType.overhead_type_id = ohType.overhead_type_id
       INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
                                             AND proj.is_deleted = 0
-      INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
-	                                        AND ig.Is_Deleted=0
       LEFT JOIN  Capspay.Cl_Client_Fee clientFee ON billing.fee_type_id = clientFee.fee_type_id
 													AND proj.client_id = clientfee.client_id
                                                     AND clientFee.is_deleted = 0
-													AND clientfee.Effective_Date=(SELECT MAX(fee.Effective_Date)
-																				FROM CapsPay.Cl_Client_Fee fee
-																				WHERE fee.Client_Fee_Id=clientfee.Client_Fee_Id
-																				AND fee.Effective_Date<=ig.Pay_Date
-																				AND (CASE WHEN fee.Expiry_Date IS NOT NULL
-																				THEN
-                                                                                 fee.Expiry_Date
-																				 ELSE
-																				 DATEADD(DAY,1,ig.Pay_Date)
-																				 END )>ig.Pay_Date
-																				AND fee.Is_Deleted=0)
       WHERE      batch.invoice_id = @P_Invoice_Id
                  AND batch.is_deleted = 0
       GROUP      BY
@@ -642,7 +616,7 @@ BEGIN
                                   COUNT(DISTINCT isnull(sul.description, '')) AS Rate_Count
                         FROM      #tmptx
                         LEFT JOIN Capspay.Su_Lookup sul ON sul.lookup_name = 'RATE_TYPE'
-                                                           AND sul.value = #tmptx.rate_type AND sul.Is_Deleted = 0
+                                                           AND sul.value = #tmptx.rate_type
                         WHERE     category != 2
                         GROUP     BY
                          category,
@@ -659,12 +633,12 @@ BEGIN
                                   STUFF((SELECT DISTINCT
                                                 concat(',', sul.description)
                                          FROM   Capspay.Su_Lookup sul
-                                         WHERE sul.Is_Deleted = 0 AND  sul.lookup_name = 'RATE_TYPE'
+                                         WHERE  sul.lookup_name = 'RATE_TYPE'
                                                 AND sul.value = MAX(#tmptx.rate_type)
                                          FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '') AS RATE_TYPES
                         FROM      #tmptx
                         LEFT JOIN Capspay.Su_Lookup LU ON LU.lookup_name = 'RATE_TYPE'
-                                                          AND LU.value = #tmptx.rate_type AND LU.Is_Deleted =0
+                                                          AND LU.value = #tmptx.rate_type
                         WHERE     category = 2
                         GROUP     BY
                          category,
@@ -875,7 +849,7 @@ BEGIN
                                           SUM(isnull(amount, 0)) AS amount
                                 FROM      #tmptx
                                 LEFT JOIN Capspay.Su_Lookup lu ON lu.lookup_name = 'RATE_TYPE'
-                                                                  AND lu.value = #tmptx.rate_type AND lu.Is_Deleted =0
+                                                                  AND lu.value = #tmptx.rate_type
                                 GROUP     BY
                                  category,idinvoicegroup,
                                  category_order,
@@ -952,7 +926,7 @@ BEGIN
                               SUM(isnull(amount, 0)) AS amount
                     FROM      #tmptx
                     LEFT JOIN Capspay.Su_Lookup lu ON lu.lookup_name = 'RATE_TYPE'
-                                                      AND lu.value = #tmptx.rate_type AND lu.Is_Deleted =0
+                                                      AND lu.value = #tmptx.rate_type
                     LEFT JOIN(SELECT union_id,
                                      union_name,
                                      MAX(pen_gross) AS pen_gross
@@ -1094,7 +1068,7 @@ BEGIN
 				  INTO #tmpfeddt
         FROM      #tmptx
         LEFT JOIN Capspay.Su_Lookup lu ON lu.lookup_name = 'RATE_TYPE'
-                                          AND lu.value = #tmptx.rate_type AND lu.Is_Deleted =0
+                                          AND lu.value = #tmptx.rate_type
         GROUP     BY
           idinvoice,idinvoicegroup,
           category_name,
