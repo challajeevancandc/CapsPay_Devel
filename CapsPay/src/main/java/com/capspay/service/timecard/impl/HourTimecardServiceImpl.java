@@ -545,6 +545,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					}
 					timecardHeader.setStatus(2);
 				}
+				//hourTimecardDto.setIsPaidGrossFlow(timecardHeader.getIsBatchDefault());
+				timecardHeader.setIsBatchDefault(hourTimecardDto.getIsPaidGrossFlow());
 				timecardHeader = hourTimecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 				BeanUtils.copyProperties(timecardHeader, timecardHeaderDto);
 				BeanUtils.copyProperties(timecardHeader, hourTimecardDto);
@@ -1368,6 +1370,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
           return taxOverrideDto;
 	}
 
+
+	@Transactional(propagation = Propagation.REQUIRED)
 	public HourTimecardDto getUpdatedTimecardGross(TimecardPaidGrossHeaderDto timecardHeaderDto) throws Exception {
 		TimecardHeader timecardHeader = getEntityById(TimecardHeader.class, timecardHeaderDto.getTimecardHeaderId());
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
@@ -1381,9 +1385,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			hourTimecardDao.deleteExistingGrosses(timecardHeaderDto.getTimecardHeaderId());
 
 			List<BatchGrossDefaultHeaderDto> batchGrossDefaultHeaderList = new ArrayList<>();
-			/*if (timecardHeaderDto.getPaidGross().compareTo(BigDecimal.ZERO) == 0)
-				hourTimecardDao.deleteExistingTimecardHeader(timecardHeaderDto.getTimecardHeaderId());
-			else*/
 			batchGrossDefaultHeaderList = batchDao.getBatchGrossDefaultList(timecardHeaderDto.getBatchId());
 			List<ContractUnionComboDto> contractUnionComboListByContractId = contractUnionDao.getContractUnionComboListByContractId(timecardHeader.getContractId());
 			for (ContractUnionComboDto contractUnionComboDto : contractUnionComboListByContractId) {
@@ -1415,6 +1416,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			hourTimecardDto.setContractId(contract.getContractId());
 			hourTimecardDto.setContractName(contract.getContractName());
 			hourTimecardDto.setProjectId(projectEmployee.getProjectId());
+			if (timecardHeaderDto.getPaidGross() == null) {
+				timecardHeaderDto.setPaidGross(BigDecimal.ZERO);
+			}
 			hourTimecardDto.setTotalGross(timecardHeaderDto.getPaidGross());
 			hourTimecardDto.setPaidGross(timecardHeaderDto.getPaidGross());
 			hourTimecardDto.setExcludedPaidGross(timecardHeaderDto.getPaidGross());
@@ -1422,6 +1426,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			hourTimecardDto.setLocationId(batch.getLocationId());
 			hourTimecardDto.setIsManageExcludedPaidGross(0);
 			hourTimecardDto.setCalcError(0);
+			hourTimecardDto.setIsPaidGrossFlow(1);
 //			if (timecardHeaderDto.getPaidGross().compareTo(BigDecimal.ZERO) == 0)
 //				return hourTimecardDto;
 			TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
@@ -1636,7 +1641,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 
 	@Override
-	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	@Transactional(propagation = Propagation.REQUIRED)
 	public List<TimecardHeaderStatusDto> getTimeCardHeaderStatusData(String timecardHeaderId) {
 		 List<TimecardHeaderStatusDto> timecardHeaderDtos = hourTimecardDao.getTimeCardHeaderStatusData(timecardHeaderId);
 		return timecardHeaderDtos;

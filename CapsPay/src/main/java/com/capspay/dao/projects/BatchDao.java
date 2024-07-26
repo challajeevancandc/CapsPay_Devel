@@ -9,6 +9,7 @@ import com.capspay.dto.projects.BatchDto;
 import com.capspay.dto.projects.BatchGrossDefaultHeaderDto;
 import com.capspay.dto.projects.BatchLastUpdatedByDto;
 import com.capspay.dto.timecard.BatchFileUploadDto;
+import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
 import com.capspay.model.batch.FileInput;
 import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.BatchDefault;
@@ -129,4 +130,6 @@ public interface BatchDao {
 	void deleteBatchFee(Long batchId,Integer updatedUser);
 
 	String getWorkStartDateByBatchId(Integer batchId);
+
+	List<TimecardPaidGrossHeaderDto> checkForExistingTimecards(Long batchId);
 }

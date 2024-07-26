@@ -12,6 +12,7 @@ import com.capspay.dto.combo.PayrollSourceDto;
 import com.capspay.dto.eor.UploadBatchFMSDto;
 import com.capspay.dto.projects.*;
 import com.capspay.dto.timecard.BatchFileUploadDto;
+import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
 import com.capspay.quartz.schedule.CreateOrgServiceV2;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.FileDataVO;
@@ -29,6 +30,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+
+import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.net.URLEncoder;
 import java.util.ArrayList;
@@ -337,7 +340,15 @@ public class BatchController extends ErrorHandlingController {
 	List<BatchGrossDefaultHeaderDto> saveOrUpdateBatchDefaultDetail(@RequestBody List<BatchGrossDefaultsDto> batchGrossDefaultsDto) throws Exception {
 		batchService.saveOrUpdateBatchDefaultDetail(batchGrossDefaultsDto);
 		List<BatchGrossDefaultHeaderDto> batchDefaultsDto = new ArrayList<BatchGrossDefaultHeaderDto>();
+
 		batchDefaultsDto = batchService.getBatchGrossDefaultList(batchGrossDefaultsDto.get(0).getBatchId());
+		List<TimecardPaidGrossHeaderDto> timecardPaidGrossHeaderDtos = batchService.checkForExistingTimecards(batchGrossDefaultsDto.get(0).getBatchId());
+		if(timecardPaidGrossHeaderDtos!=null && !timecardPaidGrossHeaderDtos.isEmpty()) {
+			for (TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto: timecardPaidGrossHeaderDtos) {
+				timecardPaidGrossHeaderDto.setUpdateUser(batchGrossDefaultsDto.get(0).getUpdatedBy());
+			}
+			batchDefaultsDto.get(0).setTimecardPaidGrossHeaderDtos(timecardPaidGrossHeaderDtos);
+		}
 		return batchDefaultsDto;
 	}
 
@@ -348,4 +359,9 @@ public class BatchController extends ErrorHandlingController {
 		return batchGrossDefaultsDto;
 	}
 
+	@RequestMapping(value = "/batchController/updatePaidGrossForTimecards", method = RequestMethod.POST,headers = "Accept=application/json")
+	public @ResponseBody List<TimecardPaidGrossHeaderDto> updatePaidGrossForTimecards(@RequestBody List<TimecardPaidGrossHeaderDto> timecardPaidGrossHeaderDtos) throws Exception {
+		batchService.updatePaidGrossForTimecards(timecardPaidGrossHeaderDtos);
+		return timecardPaidGrossHeaderDtos;
+	}
 }

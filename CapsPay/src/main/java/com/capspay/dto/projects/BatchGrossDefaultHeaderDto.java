@@ -1,11 +1,13 @@
 package com.capspay.dto.projects;
 
+import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
 import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 @Data
 @Setter
@@ -41,4 +43,5 @@ public class BatchGrossDefaultHeaderDto {
     private String workCountry;
     private String workLocation;
     private String geoCode;
+    private List<TimecardPaidGrossHeaderDto> timecardPaidGrossHeaderDtos;
 }
