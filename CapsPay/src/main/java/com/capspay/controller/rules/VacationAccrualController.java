@@ -1,7 +1,10 @@
 package com.capspay.controller.rules;
 
+
+import java.util.List;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dao.common.CommonDao;
+import com.capspay.dto.rules.VacationAccrualDto;
 import com.capspay.model.rules.VacationAccrual;
 import com.capspay.model.rules.VacationAccrualEmployee;
 import com.capspay.service.rules.VacationAccrualService;
@@ -9,6 +12,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+
+import javax.annotation.Nullable;
 
 @RestController
 public class VacationAccrualController extends ErrorHandlingController {
@@ -61,7 +66,7 @@ public class VacationAccrualController extends ErrorHandlingController {
 	}
 	@RequestMapping(value = "/vacationAccrualController/saveVacationAccrualEmployee", method = RequestMethod.POST,headers = "Accept=application/json")
 	public @ResponseBody VacationAccrualEmployee saveVacationAccrualEmployee(@RequestBody VacationAccrualEmployee vacationAccrualEmployee) {
-		logger.info("VacationAccrualController -> saveVacationAccrualEmployee");
+		logger.info("VacationAccrualController -> saveVacationAccrualEmployee ClientId : "+vacationAccrualEmployee.getClientId());
 		VacationAccrualEmployee response = null;
 		try {
 			response = vacationAccrualService.saveVacationAccrualEmployee(vacationAccrualEmployee);
@@ -71,6 +76,17 @@ public class VacationAccrualController extends ErrorHandlingController {
 		}
 		return response;
 	}
-	
 
+	@RequestMapping(value = "/vacationAccrualController/getVacationEmployeeDetails", method = RequestMethod.GET,headers = "Accept=application/json")
+	public List<VacationAccrualDto> getVacationEmployeeDetails(@RequestParam @Nullable Integer clientId, @RequestParam @Nullable Integer eorEmployeeId) {
+        logger.info("VacationAccrualController -> getVacationEmployeeDetails clientId : "+clientId+"");
+        List<VacationAccrualDto> vacationAccrualDto;
+        try {
+            vacationAccrualDto = vacationAccrualService.getVacationEmployeeDetails(clientId,eorEmployeeId);
+        } catch (Exception e) {
+            logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+            throw e;
+        }
+        return vacationAccrualDto;
+    }
 }

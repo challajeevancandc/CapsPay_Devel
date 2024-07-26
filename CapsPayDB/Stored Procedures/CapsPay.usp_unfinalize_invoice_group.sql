@@ -152,7 +152,7 @@ FROM
 	JOIN	CapsPay.Vacation_Accrual_Employee vacemp
         ON   ps.Pay_Sheet_Id    = vacemp.Last_Paysheet_Id
                AND  vacemp.Is_Deleted = 0
-
+			   AND vacemp.Is_Exclude_From_Calculation=0
 
 IF (@recordexist = 1)
     BEGIN
@@ -177,7 +177,7 @@ IF (@recordexist = 1)
 	JOIN	CapsPay.Vacation_Accrual_Employee vacemp
         ON   ps.Pay_Sheet_Id    = vacemp.Last_Paysheet_Id
                AND  vacemp.Is_Deleted = 0
-
+			   AND vacemp.Is_Exclude_From_Calculation=0
 
     END;
 
@@ -198,7 +198,7 @@ FROM
 	JOIN	HIST.Vacation_Accrual_Employee vacemp
         ON   ps.Pay_Sheet_Id    = vacemp.Last_Paysheet_Id
                AND  vacemp.Is_Deleted = 0
-
+			   
         GROUP BY
                 vacemp.Vacation_Accrual_Employee_Id,
                 ps.Pay_Sheet_Id;
@@ -219,7 +219,7 @@ FROM
                        AND  vacemp.Record_Inserted_Date         = ps.Record_Inserted_Date
                        AND  vacemp.Vacation_Accrual_Employee_Id = ps.Vacation_Accrual_Employee_Id
                        AND  vacemp.Is_Deleted                   = 0;
-
+					   
 
         UPDATE
                 vacemp
@@ -239,7 +239,8 @@ FROM
             JOIN
                 #histVacation_Accrual_Employee    histemp
                     ON histemp.Vacation_Accrual_Employee_Id = vacemp.Vacation_Accrual_Employee_Id
-                       AND  vacemp.Is_Deleted               = 0;
+                       AND  vacemp.Is_Deleted               = 0
+					   AND vacemp.Is_Exclude_From_Calculation=0;
 
     END;
 

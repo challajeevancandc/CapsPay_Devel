@@ -162,7 +162,11 @@ public class ConsumerProcessService {
 	@Autowired
 	GtnCalculationDao gtnCalculationDao;
 
+	@Autowired
+	HourTimecardService hourTimecardService;
 
+	@Autowired
+	HourTimecardController hourTimecardController;
 
 	@Autowired
 	PayrollModificationsNotifierDao payrollModificationsNotifierDao;
@@ -262,7 +266,9 @@ public class ConsumerProcessService {
 			threadPoolExecutor = (ThreadPoolExecutor)this.customExecuterServiceGtn;
 		} else if(type.equals(ApplicationConstants.QUEUE_TYPE_TIMECARD)) {
 			threadPoolExecutor = (ThreadPoolExecutor)this.customExecuterServiceTimecard;
-		}  
+		}  else if(type.equals(ApplicationConstants.QUEUE_TYPE_PAIDGROSS)) {
+			//threadPoolExecutor = (ThreadPoolExecutor)this.customExecuterServicePaidGross;
+		}
 		return threadPoolExecutor;
 	}
 

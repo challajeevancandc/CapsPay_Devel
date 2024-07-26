@@ -21,6 +21,7 @@ FROM
                AND  ps.Is_Deleted = 0
 WHERE
         vacemp.Is_Deleted       = 0
+		AND vacemp.Is_Exclude_From_Calculation=0
         AND ps.Pay_Sheet_Id = @P_Pay_Sheet_Id
 		AND ps.Is_Deleted=0;
 
@@ -40,7 +41,7 @@ IF (@recordexist = 1)
         WHERE
                 vacemp.Is_Deleted = 0 AND vacemp.Is_Eligible=1 
 				AND vacemp.Last_Paysheet_Id=@P_Pay_Sheet_Id
-
+				AND vacemp.Is_Exclude_From_Calculation=0
     END;
 
 ELSE

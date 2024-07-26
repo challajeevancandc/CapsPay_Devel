@@ -2,19 +2,19 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
     extend: 'CapsPay.view.common.CustomForm',
     xtype: 'rules-vacationaccrual',
     title: 'Vacation Accrual',
-    requires: ['CapsPay.view.common.CustomForm', 'CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualController', 'CapsPay.view.adminview.rules.vacationaccrual.VacationAccuralModel'],
+    requires: ['CapsPay.view.common.CustomForm', 'CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualController', 'CapsPay.view.adminview.rules.vacationaccrual.VacationAccuralModel','CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualForm'],
     controller: 'rules-vacationaccrual-viewctrl',
     viewModel: {
         type: 'rules-vacationaccrual-viewmodel'
     },
-    bodyPadding: '15 0 5 10',
+    bodyPadding: '0 0 0 0',
     reference: 'vacationAccrual',
     isDeleteBtn: true,
-    autoScroll: true,
     layout: {
         type: 'anchor',
     },
     items: [{
+        Height: '70%',
         region: 'north',
         xtype: 'form',
         reference: 'northEmpSearchForm',
@@ -29,7 +29,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
         split: true,
         items: [{
             columnWidth: 1.0,
-            xtype: 'fieldcontainer',
+            xtype: 'container',
             layout: {
                 type: 'hbox',
                 pack: 'start'
@@ -37,9 +37,11 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
             maxWidth: 500,
             items: [{
                 columnWidth: 1.76,
-                xtype: 'container',
-                margin: '0 0 0 50',
-                maxWidth: 530,
+                //frame: true,
+                height: 256,
+                xtype: 'form',
+                margin: '0 0 0 35',
+                maxWidth: 500,
                 layout: {
                     type: 'vbox',
                     align: 'stretch',
@@ -47,6 +49,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                 },
                 items: [{
                     xtype: 'fieldcontainer',
+                    margin: '10 0 0 0',
                     layout: {
                         type: 'column',
                         pack: 'start'
@@ -473,7 +476,6 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                             items: [{
                                 xtype: 'fieldcontainer',
                                 border: false,
-                                style: 'padding-top : 10px;',
                                 layout: {
                                     type: 'column',
                                     pack: 'start'
@@ -499,39 +501,32 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                         }]
                 }]
             }]
-        }, {
+        },{
             columnWidth: 0.5,
             xtype: 'container',
-            items: [{
-                xtype: 'container',
-                layout: 'column',
-                items: [{
-                    columnWidth: 0.8,
-                    xtype: 'container',
-                    defaults: {
-                        labelWidth: 120
-                    },
-                    items: [{
-                        xtype: 'customtextfield',
-                        fieldLabel: 'SSN',
-                        width: 210,
-                        labelWidth: 100,
-                        allowBlank: false,
-                        name: 'ssn',
-                        reference: 'txtSSN',
-                        maskRe: /[+0-9]/,
-                        maskType: 'ssn',
-                        margin: '0 0 0 70',
-                        listeners: {
-                            specialkey: 'onEnterKeyPressed'
-                        }
-                    }]
-                }]
-            }, {
+
+            items: [, {
                 xtype: 'form',
-                margin: '0 0 0 0',
+                width: 500,
+               // frame: true,
+                height: 256,
+
                 reference: 'vacationEmpSearchForm',
                 items: [{
+                    xtype: 'customtextfield',
+                    fieldLabel: 'SSN',
+                    width: 210,
+                    labelWidth: 100,
+                    allowBlank: false,
+                    name: 'ssn',
+                    reference: 'txtSSN',
+                    maskRe: /[+0-9]/,
+                    maskType: 'ssn',
+                    margin: '10 0 0 70',
+                    listeners: {
+                        specialkey: 'onEnterKeyPressed'
+                    }
+                },{
                     xtype: 'customnumberfield',
                     hidden: true,
                     name: 'eorEmployeeId',
@@ -577,18 +572,25 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     style: 'padding-top : 10px;',
                     maxLength: 45,
                     width: 275
-                }, {
+                },{
                     xtype: 'datefield',
+                    maxWidth: 215,
                     fieldLabel: 'Hire Date',
                     labelWidth: 100,
                     margin: '0 0 0 68',
                     flex: 2,
-                    width: 210,
                     reference: 'txtHireDate',
                     format: Helper.getDefaultDateFormat(),
                     style: 'padding-top : 10px;',
                     allowBlank: false,
                     maxValue: new Date()
+                },{
+                    xtype: 'checkbox',
+                    fieldLabel: 'Exclude from Calculation',
+                    margin: '0 0 0 68',
+                    handler: 'onExcludeFromCalculation',
+                    reference: 'isExcludeFromCalculation',
+                    style: 'padding-top : 10px;'
                 }, {
                     columnWidth: 0.5,
                     xtype: 'container',
@@ -605,10 +607,19 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                         reference: 'btnClear',
                         handler: 'onEmployeeClearBtnClick'
                     }]
-                }
-                ]
-
+                }]
             }]
-        }],
-    }],
+        }]
+    },{
+        xtype: 'rules-vacationaccrualForm',
+        region : 'south',
+        Height: '30%',
+        margin: '10 0 0 0',
+        flex : 1,
+        split : true,
+        resizable : true,
+        expanded : true,
+        header : false,
+        reference : 'vacationForm'
+    }]
 });

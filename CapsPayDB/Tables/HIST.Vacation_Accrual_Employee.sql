@@ -20,7 +20,8 @@ CREATE TABLE HIST.Vacation_Accrual_Employee
             DEFAULT ((GETDATE())),
         Record_Inserted_Date         DATETIME       NOT NULL
             CONSTRAINT DF_Vacation_Accrual_Employee_Record_Inserted_Date
-                DEFAULT ((GETDATE()))
+                DEFAULT ((GETDATE())),
+		Is_Exclude_From_Calculation BIT NOT NULL  CONSTRAINT DF_Vacation_Accrual_Employee_Is_Exclude_From_Calculation DEFAULT((0))
     );
 
 

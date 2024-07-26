@@ -1,5 +1,6 @@
 Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccuralModel', {
 	extend : 'Ext.app.ViewModel',
+	requires:['CapsPay.model.rules.VacationAccrualEmpDetails','CapsPay.model.rules.VacationAccrualHistory'],
 	alias : 'viewmodel.rules-vacationaccrual-viewmodel',
 	stores : {
 		creditTermsComboList : {
@@ -16,6 +17,23 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccuralModel', 
 			// 		rootProperty : ''
 			// 	}
 			// }
+		},
+		vacationAccrualFormStore : {
+			model : 'CapsPay.model.rules.VacationAccrualEmpDetails',
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+
+				url : 'vacationAccrualController/getVacationEmployeeDetails',
+				reader : {
+					type : 'json',
+					rootProperty : 'data'
+				},
+				extraParams : {
+					eorEmployeeId : '',
+					clientId : ''
+				}
+			}
 		}
 	}
 });
