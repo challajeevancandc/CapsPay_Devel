@@ -133,4 +133,6 @@ public interface TimecardDao {
     Integer getGrossOccupationId(Long timecardHeaderId,Long timecardGrossId);
 
 	Integer getFileInputIdByFileName(String fileName) throws  Exception;
+
+	List<Map<String, Object>> getTimecardHedaerIdList(Long batchId) throws Exception;
 }

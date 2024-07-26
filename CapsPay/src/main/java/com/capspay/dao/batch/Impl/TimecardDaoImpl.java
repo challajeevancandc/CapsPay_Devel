@@ -708,4 +708,9 @@ public class TimecardDaoImpl implements TimecardDao {
 		logger.info("TimecardDaoImpl -> getFileInputIdByFileName"+fileName);
 		return sessionTemplate.selectOne("timecardSqlMap.getFileInputIdByFileName", fileName);
 	}
+
+	@Override
+	public List<Map<String, Object>> getTimecardHedaerIdList(Long batchId) throws Exception{
+		return sessionTemplate.selectList("timecardSqlMap.getTimecardHedaerIdList", batchId);
+	}
 }

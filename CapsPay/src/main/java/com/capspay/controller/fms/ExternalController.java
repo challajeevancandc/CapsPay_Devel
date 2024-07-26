@@ -53,7 +53,6 @@ import com.capspay.dto.symmetry.PayCalcResponseDto;
 import com.capspay.dto.symmetry.TaxIDListRequestWrapper;
 import com.capspay.dto.system.WorkZoneDto;
 import com.capspay.dto.timecard.*;
-import com.capspay.model.client.Project;
 import com.capspay.model.common.Country;
 import com.capspay.model.gtn.InvoiceGroupTotals;
 import com.capspay.model.projects.PayrollInput;
@@ -62,8 +61,6 @@ import com.capspay.model.security.User;
 import com.capspay.quartz.schedule.CreateOrgServiceV2;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.quartz.schedule.UploadFileDetailsDto;
-import com.capspay.quartz.schedule.vo.AuthResponse;
-import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.queue.rabbit.ConsumerProcessService;
 import com.capspay.service.awsS3.S3Service;
 import com.capspay.service.batch.TimecardService;
@@ -101,7 +98,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Bean;
 import org.springframework.core.env.Environment;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
@@ -7111,6 +7107,18 @@ public class ExternalController extends ErrorHandlingController {
             return   ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
         }
         return ResponseEntity.ok("Tax items saved successfully");
+    }
+
+    @RequestMapping(value = "/externalController/computeBatch", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody
+    List<Map<String, Object>>  computeBatch(Long batchId, Integer userId) throws Exception {
+        List<Map<String, Object>> response = new ArrayList<>();
+        try {
+            response =  timecardController.computeBatchNotifier(batchId, userId);
+        } catch (Exception e) {
+            throw e;
+        }
+        return response;
     }
 
 }
