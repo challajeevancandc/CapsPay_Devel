@@ -180,7 +180,6 @@ AS
             #tresult
         ORDER BY
             id;
-
     END;
 
 

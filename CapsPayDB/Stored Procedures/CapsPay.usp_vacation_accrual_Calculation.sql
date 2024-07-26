@@ -1,6 +1,5 @@
 SET QUOTED_IDENTIFIER ON;
 GO
-
 SET ANSI_NULLS ON;
 GO
 
@@ -328,7 +327,6 @@ AS
                     ON cal.Client_Id            = vacemp.Client_Id
                        AND  cal.Eor_Employee_Id = vacemp.Eor_Employee_Id
 					   WHERE vacemp.Is_Exclude_From_Calculation=0;
-
     END;
 
 
