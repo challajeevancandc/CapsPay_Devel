@@ -838,7 +838,7 @@ AS
                                  WHERE  tcg.timecard_header_id = tch.Timecard_Header_Id
                              ) AS due_date ,
                              '401K' AS x401_type ,
-                             IIF(frLine.Is_Info_Only=1 AND billing.Er_Match_Max_Percent>0.00, 'ER Match Current',frType.Description) AS x401_description ,
+                             IIF(frLine.Is_Info_Only=0 AND billing.Er_Match_Max_Percent>0.00, 'ER Match Current',frType.Description) AS x401_description ,
                              SUM(   CASE WHEN is_in_period = 1 AND frLine.Is_Info_Only=0 THEN
                                              ISNULL(billing.Fringe_Quantity, 0)
                                          ELSE 0
@@ -851,12 +851,12 @@ AS
                                 ) AS x401_amount ,
                              0 AS x401YTD_quantity ,
                              0 AS x401YTD_amount,
-							 SUM(   CASE WHEN frLine.Is_Info_Only=1 AND billing.Er_Match_Max_Percent>0.0 THEN
+							 SUM(   CASE WHEN frLine.Is_Info_Only=0 AND billing.Er_Match_Max_Percent>0.0 THEN
                                              ISNULL(billing.Fringe_Quantity, 0)
                                          ELSE 0
                                     END
                                 ) AS xER_quantity ,
-                             SUM(   CASE WHEN frLine.Is_Info_Only=1 AND billing.Er_Match_Max_Percent>0.0 THEN
+                             SUM(   CASE WHEN frLine.Is_Info_Only=0 AND billing.Er_Match_Max_Percent>0.0 THEN
                                              ISNULL(billing.Fringe_Amount, 0)
                                          ELSE 0
                                     END
@@ -922,7 +922,7 @@ AS
                                    ) ,
                              loan_out.Fed_Id ,
                              loan_out.Corp_Name ,
-                             IIF(frLine.Is_Info_Only=1 AND billing.Er_Match_Max_Percent>0.00, 'ER Match Current',frType.Description);
+                             IIF(frLine.Is_Info_Only=0 AND billing.Er_Match_Max_Percent>0.00, 'ER Match Current',frType.Description);
 
         --	---------------------
         --	employer ytd contrib
@@ -960,7 +960,7 @@ AS
                                  WHERE  tcg.timecard_header_id = tch.Timecard_Header_Id
                              ) AS due_date ,
                              '401K' AS x401_type ,
-                             IIF(frLine.Is_Info_Only=1 AND billing.Er_Match_Max_Percent>0.00, 'ER Match YTD',frType.Description) AS x401_description ,
+                             IIF(frLine.Is_Info_Only=0 AND billing.Er_Match_Max_Percent>0.00, 'ER Match YTD',frType.Description) AS x401_description ,
                              0 AS x401_quantity ,
                              0 AS x401_amount ,
                              SUM(CASE WHEN frLine.Is_Info_Only=0 THEN
@@ -973,12 +973,12 @@ AS
 							 END ) AS x401YTD_amount,
 							 0 AS xER_quantity ,
                              0 AS xER_amount ,
-                             SUM(CASE WHEN frLine.Is_Info_Only=1 AND billing.Er_Match_Max_Percent>0.0
+                             SUM(CASE WHEN frLine.Is_Info_Only=0 AND billing.Er_Match_Max_Percent>0.0
 							 THEN
 							 ISNULL(billing.Fringe_Quantity, 0)
 							 ELSE 0
 							 END ) AS xERYTD_quantity ,
-                             SUM( CASE WHEN frLine.Is_Info_Only=1 AND billing.Er_Match_Max_Percent>0.0
+                             SUM( CASE WHEN frLine.Is_Info_Only=0 AND billing.Er_Match_Max_Percent>0.0
 							 THEN
 							 ISNULL(billing.Fringe_Amount, 0)
 							 ELSE 0 END ) AS xERYTD_amount
@@ -1077,7 +1077,7 @@ AS
                                    ) ,
                              loan_out.Fed_Id ,
                              loan_out.Corp_Name ,
-                             IIF(frLine.Is_Info_Only=1 AND billing.Er_Match_Max_Percent>0.00, 'ER Match YTD',frType.Description);
+                             IIF(frLine.Is_Info_Only=0 AND billing.Er_Match_Max_Percent>0.00, 'ER Match YTD',frType.Description);
 
         --	YTD headers and amount
         SELECT *
