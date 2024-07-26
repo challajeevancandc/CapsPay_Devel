@@ -16,10 +16,10 @@ AS
                         empm.Last_Name                                    AS lastName,
                         emptype.Employee_Type                             AS employeeType,
                         vacemp.Hire_Date                                  AS hireDate,
-                        vacemp.Worked_Hours                               AS workedHours,
-                        vacemp.Vacation_Accrued                           AS vacationAccrued,
-                        vacemp.Vacation_Taken                             AS vacationTaken,
-                        (vacemp.Vacation_Accrued - vacemp.Vacation_Taken) AS vacationAvailable,
+                        convert(decimal(18,2),vacemp.Worked_Hours  )                             AS workedHours,
+                        convert(decimal(18,2),vacemp.Vacation_Accrued )                          AS vacationAccrued,
+                        convert(decimal(18,2),vacemp.Vacation_Taken )                            AS vacationTaken,
+                        convert(decimal(18,2),(vacemp.Vacation_Accrued - vacemp.Vacation_Taken)) AS vacationAvailable,
                         IIF(vacemp.Is_Eligible = 1, 'Y', 'N')             AS Eligible,
 						IIF(vacemp.Is_Exclude_From_Calculation=1,'Y', 'N')  AS isExcludeFromCalculation
                 FROM
@@ -45,7 +45,7 @@ AS
                                AND  emptype.Is_Deleted     = 0
                 WHERE
                         vacemp.Client_Id = @P_Client_Id
-						--AND vacemp.Is_Exclude_From_Calculation=0;
+						AND vacemp.Is_Exclude_From_Calculation=0
 						AND vacemp.Is_Deleted=0;
             END;
 
