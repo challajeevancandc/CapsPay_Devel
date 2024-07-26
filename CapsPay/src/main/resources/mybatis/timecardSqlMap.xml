@@ -1002,4 +1002,19 @@
 		From CapsPay.File_Input WITH (NOLOCK)
 		Where Upload_File_Name = #{fileName} and File_Type = 'Payroll_Backup' and Is_Deleted = 0
 	</select>
+
+	<select id="getTimecardHedaerIdList" parameterType = "java.lang.Long" resultType="java.util.Map">
+		SELECT
+			tch.Timecard_Header_id AS timecardHeaderId,
+			proj.project_Id AS projectId
+		FROM CapsPay.Tc_Timecard_Header tch WITH(NOLOCK)
+			JOIN CapsPay.Pa_Batch pb WITH(NOLOCK)
+			    ON pb.Batch_Id = tch.Batch_Id AND pb.Is_Deleted = 0
+			JOIN CapsPay.Cl_Project proj WITH(NOLOCK)
+			    ON pb.Project_Id = proj.Project_Id AND proj.Is_Deleted = 0
+		WHERE tch.Batch_Id = #{batchId}
+		  AND tch.Is_Deleted = 0
+	</select>
+
+
 </mapper>
