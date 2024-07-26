@@ -25,8 +25,6 @@ AS
     BEGIN
         DECLARE @Sql NVARCHAR(4000);
         DECLARE @payroll_source VARCHAR(100);
-		DECLARE @V_isBatchDefault BIT =0
-		SELECT @V_isBatchDefault=1 FROM CapsPay.Pa_Batch_Gross_Defaults pbd WHERE pbd.Batch_Id=@P_Batch_Id
         DROP TABLE IF EXISTS #tmp_scale_rate_exists;
         DROP TABLE IF EXISTS #tmp_eff_scale_rate_msg;
         DROP TABLE IF EXISTS #tc_list;
@@ -471,7 +469,7 @@ AS
                             ISNULL(tch_adj.Adjustment_Reason, '')                                                      AS adjustmentReason,
                             ISNULL(tch.Is_Calc_Error, 0)                                                               AS isErrored,
                             ISNULL(pb.Payroll_Soruce_Id, 0)                                                            AS payrollSourceId,
-							@V_isBatchDefault 														   				   AS isBatchDefault,
+							tch.Is_Batch_Default 														   			   AS isBatchDefault,
 							IIF(ISNULL(tch.status,0)=0,'',IIF(tch.Status=1,'QUEUE',
 							IIF(tch.Status=2,'RUNNING', IIF(tch.Status=3,'PROCESSED',
 							IIF(tch.Status=4,'ERRORED',''))))) AS status
@@ -750,7 +748,7 @@ AS
                             ISNULL(tch_adj.Adjustment_Reason, '')                                                      AS adjustmentReason,
                             ISNULL(tch.Is_Calc_Error, 0)                                                               AS isErrored,
                             ISNULL(pb.Payroll_Soruce_Id, 0)                                                            AS payrollSourceId,
-							@V_isBatchDefault 														   AS isBatchDefault,
+							tch.Is_Batch_Default 														               AS isBatchDefault,
 							IIF(ISNULL(tch.status,0)=0,'',IIF(tch.Status=1,'QUEUE',
 							IIF(tch.Status=2,'Running', IIF(tch.Status=3,'Processed',
 							IIF(tch.Status=4,'Errored',''))))) AS status
@@ -942,10 +940,7 @@ AS
                     FROM
                         #tc_list;
 
-						UPDATE tmp_re
-						SET isBatchDefault=@V_isBatchDefault
-						FROM 
-						#tmp_results tmp_re
+		
 
         SELECT
             *
