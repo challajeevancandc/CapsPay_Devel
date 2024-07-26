@@ -144,6 +144,7 @@ AS
                     WHERE
                             vacemp.Is_Deleted          = 0
                             AND ee.Eor_Id              = @P_Eor_Id
+							AND vacemp.Is_Exclude_From_Calculation=0
                             AND
                                 (
                                     (@P_Client_Ids IS NULL)

@@ -32,7 +32,8 @@ CREATE TABLE [CapsPay].[Vacation_Accrual_Employee]
         Updated_By                   INT            NOT NULL,
         Updated_On                   DATETIME       NOT NULL
             CONSTRAINT DF_Vacation_Accrual_Employee_Updated_On
-                DEFAULT ((GETDATE()))
+                DEFAULT ((GETDATE())),
+		Is_Exclude_From_Calculation BIT NOT NULL  CONSTRAINT DF_Vacation_Accrual_Employee_Is_Exclude_From_Calculation DEFAULT((0))
     );
 ALTER TABLE [CapsPay].[Vacation_Accrual_Employee] ADD CONSTRAINT [PK_Vacation_Accrual_Employee] PRIMARY KEY CLUSTERED  ([Vacation_Accrual_Employee_Id]) ON [PRIMARY]
 GO
@@ -47,63 +48,58 @@ CREATE TRIGGER [CapsPay].[utrig_vacation_accrual_employee]
 ON [CapsPay].[Vacation_Accrual_Employee]
 AFTER UPDATE
 AS
-    BEGIN
-        INSERT INTO HIST.Vacation_Accrual_Employee
-            (
-                Vacation_Accrual_Employee_Id,
-                Eor_Employee_Id,
-                Client_Id,
-                Last_Paysheet_Id,
-                Hire_Date,
-                Worked_Hours,
-                Vacation_Accrued,
-                Vacation_Taken,
-                paysheet_Hours,
-                Paysheet_Accrued,
-                paysheet_Taken,
-                Is_Eligible,
-                Is_Deleted,
-                Updated_By,
-                Updated_On
-            )
-                    SELECT
-                            dd.Vacation_Accrual_Employee_Id,
-                            dd.Eor_Employee_Id,
-                            dd.Client_Id,
-                            dd.Last_Paysheet_Id,
-                            dd.Hire_Date,
-                            dd.Worked_Hours,
-                            dd.Vacation_Accrued,
-                            dd.Vacation_Taken,
-                            dd.paysheet_Hours,
-                            dd.Paysheet_Accrued,
-                            dd.paysheet_Taken,
-                            dd.Is_Eligible,
-                            dd.Is_Deleted,
-                            dd.Updated_By,
-                            dd.Updated_On
-                    FROM
-                            Inserted id
-                        INNER JOIN
-                            Deleted  dd
-                                ON dd.Vacation_Accrual_Employee_Id = id.Vacation_Accrual_Employee_Id
-                    WHERE
-                            (
-                                ISNULL(id.Client_Id, 0) != ISNULL(dd.Client_Id, 0)
-                                OR  ISNULL(id.Eor_Employee_Id, 0) != ISNULL(dd.Eor_Employee_Id, 0)
-                                OR  ISNULL(id.Last_Paysheet_Id, 0) != ISNULL(dd.Last_Paysheet_Id, 0)
-                                OR  ISNULL(id.Hire_Date, '') != ISNULL(dd.Hire_Date, '')
-                                OR  ISNULL(id.Worked_Hours, 0) != ISNULL(dd.Worked_Hours, 0)
-                                OR  ISNULL(id.Vacation_Accrued, 0) != ISNULL(dd.Vacation_Accrued, 0)
-                                OR  ISNULL(id.Vacation_Taken, 0) != ISNULL(dd.Vacation_Taken, 0)
-                                OR  ISNULL(id.paysheet_Hours, 0) != ISNULL(dd.paysheet_Hours, 0)
-                                OR  ISNULL(id.Paysheet_Accrued, 0) != ISNULL(dd.Paysheet_Accrued, 0)
-                                OR  ISNULL(id.paysheet_Taken, 0) != ISNULL(dd.paysheet_Taken, 0)
-                                OR  ISNULL(id.Is_Eligible, 0) != ISNULL(dd.Is_Eligible, 0)
-                                OR  ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
-                                OR  ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
-                                OR  ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
-                            );
-    END;
 
+BEGIN
+SET NOCOUNT ON
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Vacation_Accrual_Employee (Vacation_Accrual_Employee_Id,
+                                                                         Eor_Employee_Id,
+                                                                         Client_Id,
+                                                                         Last_Paysheet_Id,
+                                                                         Hire_Date,
+                                                                         Worked_Hours,
+                                                                         Vacation_Accrued,
+                                                                         Vacation_Taken,
+                                                                         Paysheet_Hours,
+                                                                         Paysheet_Accrued,
+                                                                         Paysheet_Taken,
+                                                                         Is_Eligible,
+                                                                         Is_Deleted,
+                                                                         Updated_By,
+                                                                         Updated_On,
+																		 Is_Exclude_From_Calculation)
+    SELECT      dd.Vacation_Accrual_Employee_Id,
+                dd.Eor_Employee_Id,
+                dd.Client_Id,
+                dd.Last_Paysheet_Id,
+                dd.Hire_Date,
+                dd.Worked_Hours,
+                dd.Vacation_Accrued,
+                dd.Vacation_Taken,
+                dd.Paysheet_Hours,
+                dd.Paysheet_Accrued,
+                dd.Paysheet_Taken,
+                dd.Is_Eligible,
+                dd.Is_Deleted,
+                dd.Updated_By,
+                dd.Updated_On,
+				dd.Is_Exclude_From_Calculation
+      FROM      Inserted id
+     INNER JOIN Deleted dd
+        ON id.Vacation_Accrual_Employee_Id = dd.Vacation_Accrual_Employee_Id
+     WHERE      (   ISNULL(id.Eor_Employee_Id, 0) != ISNULL(dd.Eor_Employee_Id, 0)
+               OR   ISNULL(id.Client_Id, 0) != ISNULL(dd.Client_Id, 0)
+               OR   ISNULL(id.Last_Paysheet_Id, 0) != ISNULL(dd.Last_Paysheet_Id, 0)
+               OR   ISNULL(id.Hire_Date, '') != ISNULL(dd.Hire_Date, '')
+               OR   ISNULL(id.Worked_Hours, 0) != ISNULL(dd.Worked_Hours, 0)
+               OR   ISNULL(id.Vacation_Accrued, 0) != ISNULL(dd.Vacation_Accrued, 0)
+               OR   ISNULL(id.Vacation_Taken, 0) != ISNULL(dd.Vacation_Taken, 0)
+               OR   ISNULL(id.Paysheet_Hours, 0) != ISNULL(dd.Paysheet_Hours, 0)
+               OR   ISNULL(id.Paysheet_Accrued, 0) != ISNULL(dd.Paysheet_Accrued, 0)
+               OR   ISNULL(id.Paysheet_Taken, 0) != ISNULL(dd.Paysheet_Taken, 0)
+               OR   ISNULL(id.Is_Eligible, 0) != ISNULL(dd.Is_Eligible, 0)
+               OR   ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+               OR   ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+               OR   ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+			   OR   ISNULL(id.Is_Exclude_From_Calculation, '') != ISNULL(dd.Is_Exclude_From_Calculation, ''));
+END;
 
