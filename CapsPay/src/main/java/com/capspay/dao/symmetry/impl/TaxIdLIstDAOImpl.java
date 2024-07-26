@@ -3,8 +3,11 @@ package com.capspay.dao.symmetry.impl;
 import com.capspay.dao.symmetry.TaxIdLIstDAO;
 import com.capspay.model.symmetry.CanadaTaxItem;
 import com.capspay.model.symmetry.JurisdictionData;
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,15 +15,20 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 import javax.persistence.TypedQuery;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service(value = "taxIdListDAO")
+@Repository
 public class TaxIdLIstDAOImpl implements TaxIdLIstDAO {
 
     private static final Logger logger = LoggerFactory.getLogger(TaxIdLIstDAOImpl.class);
     @PersistenceContext
     private EntityManager entityManager;
 
+    @Autowired
+    private SqlSessionTemplate sessionTemplate;
     @Transactional
     public CanadaTaxItem saveOrUpdateCanadaTaxItem(CanadaTaxItem canadaTaxItem) {
         logger.info("TaxIdLIstDAOImpl -> saveOrUpdateCanadaTaxItem");
@@ -31,67 +39,29 @@ public class TaxIdLIstDAOImpl implements TaxIdLIstDAO {
 
     @Transactional
     public Long findCanadaTaxItem(String uniqueTaxId) {
-        List<Long> taxItemId = null;
-        try {
             logger.info("TaxIdLIstDAOImpl -> findCanadaTaxItem");
-            String jpql = "SELECT ct.canadaTaxItemId FROM CanadaTaxItem ct WHERE ct.uniqueTaxID = :uniqueTaxId";
-            Query query = entityManager.createQuery(jpql, Long.class);
-            query.setParameter("uniqueTaxId", uniqueTaxId);
-
-            taxItemId = query.getResultList();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-        }
-        return taxItemId.isEmpty() ? null : taxItemId.get(0); // Assuming uniqueTaxId is unique, return the first result
+            return sessionTemplate.selectOne("taxIdListSqlMap.findCanadaTaxItem", uniqueTaxId);
     }
 
     @Transactional
     public Long findJurisdictionData(String uniqueTaxId, String parameterName) {
-        List<Long> jurisdictionId = null;
-        try {
             logger.info("TaxIdLIstDAOImpl -> findJurisdictionData");
-            String jpql = "SELECT jd.jurisdictionDataId FROM JurisdictionData jd WHERE jd.uniqueTaxID = :uniqueTaxId AND jd.parameterName = :parameterName";
-            Query query = entityManager.createQuery(jpql, Long.class);
-            query.setParameter("uniqueTaxId", uniqueTaxId);
-            query.setParameter("parameterName", parameterName);
-
-            jurisdictionId = query.getResultList();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-        }
-        return jurisdictionId.isEmpty() ? null : jurisdictionId.get(0);
+            Map<String, Object> params = new HashMap<String, Object>();
+            params.put("uniqueTaxId", uniqueTaxId);
+            params.put("parameterName", parameterName);
+            return sessionTemplate.selectOne("taxIdListSqlMap.findJurisdictionData", params);
     }
 
-    @Transactional
+    /*@Transactional
     public CanadaTaxItem getCanadaTaxItems(String uniqueTax) {
-
-        String jpql = "SELECT cti FROM CanadaTaxItem cti " +
-                "WHERE cti.uniqueTaxID = :uniqueTax " +
-                "AND cti.isEmployerTax = false " +
-                "AND cti.basicAmount > 0 ";
-
-        TypedQuery<CanadaTaxItem> query = entityManager.createQuery(jpql, CanadaTaxItem.class);
-        query.setParameter("uniqueTax", uniqueTax);
-
-        List<CanadaTaxItem> resultList = query.getResultList();
-        if (!resultList.isEmpty()) {
-            return resultList.get(0);
-        } else {
-            return null;
-        }
-    }
+        logger.info("TaxIdLIstDAOImpl -> getCanadaTaxItems");
+        return sessionTemplate.selectOne("taxIdListSqlMap.getCanadaTaxItem", uniqueTax);
+    }*/
 
     @Transactional
-    public List<JurisdictionData> getJurisdictionData(String taxItemId) {
-
-        String jpql = "SELECT jd FROM JurisdictionData jd " +
-                "WHERE jd.canadaTaxItem.canadaTaxItemId = :taxItemId " +
-                "AND jd.isOptional = false";
-
-        Query query = entityManager.createQuery(jpql, JurisdictionData.class);
-        query.setParameter("taxItemId", Long.valueOf(taxItemId));
-
-        return query.getResultList();
+    public List<JurisdictionData> getJurisdictionData(String uniqueTax) {
+        logger.info("TaxIdLIstDAOImpl -> getJurisdictionData");
+         return sessionTemplate.selectList("taxIdListSqlMap.getJurisdictionData", uniqueTax);
     }
 
 }

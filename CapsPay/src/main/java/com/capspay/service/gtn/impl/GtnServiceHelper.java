@@ -143,7 +143,7 @@ public class GtnServiceHelper {
 		if (grossDetails != null && !grossDetails.isEmpty()) {
 			
 			for (GtnGrossDataDetail gtnGrossDataDetail : grossDetails) {
-				if ("US".equalsIgnoreCase(gtnGrossDataDetail.getWorkCountry())) {
+				if ("US".equalsIgnoreCase(gtnGrossDataDetail.getCountry())) {
 					if (gtnGrossDataDetail.getIsSupplementalPay() == 0) {
 						// Reg pay gross
 						gtnData.setFedWages(gtnData.getFedWages().add(gtnGrossDataDetail.getWages()));
