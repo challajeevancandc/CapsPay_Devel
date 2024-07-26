@@ -38,6 +38,6 @@ Ext.define('CapsPay.model.rules.VacationAccrualEmpDetails', {
         type: 'int'
     },{
         name: 'isExcludeFromCalculation',
-        type: 'string'
+        type: 'boolean'
     }]
 });
