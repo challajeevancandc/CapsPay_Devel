@@ -14,7 +14,7 @@ public interface TaxIdLIstDAO {
 
     Long findJurisdictionData(String uniqueTaxId, String parameterName);
 
-    CanadaTaxItem getCanadaTaxItems(String uniqueTax);
+    /*CanadaTaxItem getCanadaTaxItems(String uniqueTax);*/
 
-    List<JurisdictionData> getJurisdictionData(String taxItemId);
+    List<JurisdictionData> getJurisdictionData(String uniqueTax);
 }

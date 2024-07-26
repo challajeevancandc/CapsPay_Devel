@@ -916,15 +916,16 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				return ERRORED;
 			}
 
-			// Calculate Canada Taxes
-			if (!payCalcService.calculateCanadaTaxes(invoiceGroupId, updateUser)){
-				return ERRORED;
-			}
 			
 			Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData = gtnService.getMtdLocalTaxLimitList();
 			// Calculate EOR Taxes
 			if (!gtnService.calculatedEorTaxes(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser, invGrpDetails)) { // only preTax deductions
 			return ERRORED;
+			}
+
+			// Calculate Canada Taxes
+			if (!payCalcService.calculateCanadaTaxes(invoiceGroupId, updateUser)){
+				return ERRORED;
 			}
 			
 			// Calculate Billing Taxes
