@@ -38,7 +38,8 @@ CREATE TABLE [CapsPay].[Hg_Contract]
 [Fringe_Notes] [VARCHAR](250) NULL,
 [Contract_Expiration_Date] [date] NULL,
 [Is_At_Scale] [bit] NOT NULL DEFAULT ((0)),
-[Is_MDR_Applies] [bit] NOT NULL CONSTRAINT [DF_Hg_Contract_Is_MDR_Applies] DEFAULT ((0))
+[Is_MDR_Applies] [bit] NOT NULL CONSTRAINT [DF_Hg_Contract_Is_MDR_Applies] DEFAULT ((0)),
+[Is_Do_Not_Show_Sick_Time] [BIT] NOT NULL  CONSTRAINT [DF_Hg_Contract_Is_Do_Not_Show_Sick_Time]  DEFAULT((0))
 --[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 --[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
  CONSTRAINT [PK_Hg_Contract] PRIMARY KEY CLUSTERED 
@@ -123,7 +124,8 @@ SET NOCOUNT ON
         Fringe_Notes,
         Contract_Expiration_Date,
         Is_At_Scale,
-        Is_MDR_Applies
+        Is_MDR_Applies,
+		Is_Do_Not_Show_Sick_Time
     )
     SELECT dd.Contract_Id,
            dd.Contract_Name,
@@ -163,7 +165,8 @@ SET NOCOUNT ON
            dd.Fringe_Notes,
            dd.Contract_Expiration_Date,
            dd.Is_At_Scale,
-           dd.Is_MDR_Applies
+           dd.Is_MDR_Applies,
+		   dd.Is_Do_Not_Show_Sick_Time
     FROM Inserted id
         INNER JOIN Deleted dd
             ON id.Contract_Id = dd.Contract_Id
@@ -206,6 +209,8 @@ SET NOCOUNT ON
               OR ISNULL(id.Contract_Expiration_Date, '') != ISNULL(dd.Contract_Expiration_Date, '')
               OR ISNULL(id.Is_At_Scale, 0) != ISNULL(dd.Is_At_Scale, 0)
               OR ISNULL(id.Is_MDR_Applies, 0) != ISNULL(dd.Is_MDR_Applies, 0)
+              OR ISNULL(id.Is_Do_Not_Show_Sick_Time, 0) != ISNULL(dd.Is_Do_Not_Show_Sick_Time, 0)
+
           );
 END;
 
