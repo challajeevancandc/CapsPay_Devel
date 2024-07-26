@@ -47,8 +47,8 @@ AS
                                AND  emptype.Is_Deleted     = 0
                 WHERE
                         vacemp.Client_Id = @P_Client_Id
-						AND vacemp.Is_Exclude_From_Calculation=0;
-
+						AND vacemp.Is_Exclude_From_Calculation=0
+						AND vacemp.Is_Deleted=0;
             END;
 
 
