@@ -555,10 +555,11 @@ public class TimecardController extends ErrorHandlingController {
 							htgDeductionService.calculateHtgDeductions(hourTimecardDto);
 							// get call for employee 401K deductions rate
 							if (!crewTimecardDto.getBatchType().equals("ACCR-PAYOUT")) {
-								Integer fringeResult = -1;
-								fringeResult = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, true);
-								if (fringeResult >= 0) {
+								result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, true);
+								if (result >= 0) {
 									timecardIoService.updatePayCodes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getBatchId());
+								}else{
+									isErrored = true;
 								}
 							}
 
