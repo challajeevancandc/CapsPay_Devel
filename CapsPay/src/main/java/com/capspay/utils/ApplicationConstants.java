@@ -204,7 +204,7 @@ public class ApplicationConstants {
 
 	public static final String QUEUE_TYPE_PAIDGROSS="HTGPAIDGROSS";
 
-	public static final String CIRCULAR_REFERENCE_ERROR_MESSAGE="Parent entity should not have child Id";
+	public static final String CIRCULAR_REFERENCE_ERROR_MESSAGE = "Circular Parent can not be given, ";
 
 	public static final String 	CHECK_DED_IN_USE = "This deduction is in use and cannot be deleted";
 }
