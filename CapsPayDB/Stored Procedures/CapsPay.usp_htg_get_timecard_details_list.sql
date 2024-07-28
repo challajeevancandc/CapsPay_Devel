@@ -315,8 +315,8 @@ AS
                                                                       AND sched_occ.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_Scale_Rate scale_rate ON sched_occ.schedule_occupation_id = scale_rate.schedule_occupation_id
                                                               AND scale_rate.is_deleted = 0
-          INNER JOIN      Capspay.Hg_Contract cont ON cont.contract_id = proj_emp.contract_id AND cont.Is_Deleted = 0
-          LEFT OUTER JOIN Capspay.Su_Hire_Location hire_loc ON proj_emp.hire_location_id = hire_loc.hire_location_id AND hire_loc.Is_Deleted =0
+          INNER JOIN      Capspay.Hg_Contract cont ON cont.contract_id = proj_emp.contract_id
+          LEFT OUTER JOIN Capspay.Su_Hire_Location hire_loc ON proj_emp.hire_location_id = hire_loc.hire_location_id
           LEFT OUTER JOIN Capspay.Su_Location pb_loc ON pb.location_id = pb_loc.location_id
                                                         AND pb_loc.is_deleted = 0
           INNER JOIN      Capspay.Cl_Project proj ON pb.project_id = proj.project_id
@@ -360,7 +360,6 @@ AS
                             txt.Parent_Key
                     ) AS a
                         ON a.Text_Id = stxt.Text_Id
-						WHERE stxt.Is_Deleted = 0
             ) tch_txt
                 ON tch_txt.Parent_Key = tch.Timecard_Header_Id
           LEFT OUTER JOIN Capspay.Cl_Client_Prod_Job_Num Cpjn ON proj.client_id = Cpjn.client_id
@@ -416,7 +415,7 @@ AS
                           AND ((sched_occ.schedule_occupation_id IS NULL)
                                 OR (scale_rate.scale_rate_id = (SELECT          TOP(1) iscale_Rate.scale_rate_id
                                                                 FROM            Capspay.Hg_Scale_Rate iscale_Rate
-                                                                LEFT OUTER JOIN Capspay.Hg_Contract_Type cont_type ON cont_type.contract_type_id = iscale_Rate.contract_type_id AND cont_type.Is_Deleted = 0
+                                                                LEFT OUTER JOIN Capspay.Hg_Contract_Type cont_type ON cont_type.contract_type_id = iscale_Rate.contract_type_id
                                                                 WHERE           iscale_rate.schedule_occupation_id = scale_rate.schedule_occupation_id
                                                                                 AND iscale_rate.is_deleted = 0
                                                                                 AND (iscale_rate.contract_type_id = proj.contract_type_id
@@ -721,8 +720,8 @@ SELECT          DISTINCT
                                                                       AND sched_occ.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_Scale_Rate scale_rate ON sched_occ.schedule_occupation_id = scale_rate.schedule_occupation_id
                                                               AND scale_rate.is_deleted = 0
-          LEFT JOIN      Capspay.Hg_Contract cont ON cont.contract_id = proj_emp.contract_id AND cont.Is_Deleted = 0
-          LEFT OUTER JOIN Capspay.Su_Hire_Location hire_loc ON proj_emp.hire_location_id = hire_loc.hire_location_id AND hire_loc.Is_Deleted = 0
+          LEFT JOIN      Capspay.Hg_Contract cont ON cont.contract_id = proj_emp.contract_id
+          LEFT OUTER JOIN Capspay.Su_Hire_Location hire_loc ON proj_emp.hire_location_id = hire_loc.hire_location_id
           LEFT OUTER JOIN Capspay.Su_Location pb_loc ON pb.location_id = pb_loc.location_id
                                                         AND pb_loc.is_deleted = 0
           INNER JOIN      Capspay.Cl_Project proj ON pb.project_id = proj.project_id
@@ -807,7 +806,7 @@ SELECT          DISTINCT
                           AND ((sched_occ.schedule_occupation_id IS NULL)
                                 OR (scale_rate.scale_rate_id = (SELECT          TOP(1) iscale_Rate.scale_rate_id
                                                                 FROM            Capspay.Hg_Scale_Rate iscale_Rate
-                                                                LEFT OUTER JOIN Capspay.Hg_Contract_Type cont_type ON cont_type.contract_type_id = iscale_Rate.contract_type_id AND cont_type.Is_Deleted = 0
+                                                                LEFT OUTER JOIN Capspay.Hg_Contract_Type cont_type ON cont_type.contract_type_id = iscale_Rate.contract_type_id
                                                                 WHERE           iscale_rate.schedule_occupation_id = scale_rate.schedule_occupation_id
                                                                                 AND iscale_rate.is_deleted = 0
                                                                                 AND (iscale_rate.contract_type_id = proj.contract_type_id
