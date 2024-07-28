@@ -102,9 +102,9 @@ AS
 				   projemp.Agent_Id AS projAgentId,
 			       NULL AS Is_Pay_To_Agent,
 				   projemp.Is_Pay_To_Agent AS projIsPayToAgent,
-			       COALESCE(clemp.last_name,tch.last_name) AS lastName,
-             COALESCE(clemp.first_name,tch.first_name) AS firstName,
-					   COALESCE(tch.Eor_Employee_Id,clemp.Eor_Employee_Id) AS eorEmployeeId,
+			       COALESCE(empm.last_name,clemp.last_name,tch.last_name) AS lastName,
+             COALESCE(empm.First_name,clemp.first_name,tch.first_name) AS firstName,
+					   COALESCE(tch.Eor_Employee_Id,clemp.Eor_Employee_Id,emp.eor_employee_id) AS eorEmployeeId,
 					   ISNULL(clemp.ssn,tch.ssn) AS ssn,
              projemp.is_overtime_exempt,
              projemp.is_restrict_to_8_per_day,
@@ -122,16 +122,7 @@ AS
 			FROM #tmp_tch tch
 			JOIN CapsPay.Em_Project_Employee projemp ON projemp.Project_Employee_Id = tch.Project_Employee_Id AND projemp.Is_Deleted=0
 			JOIN CapsPay.Em_Employee clemp ON clemp.Employee_Id = projemp.Employee_Id AND clemp.Is_Deleted=0
-
-			UPDATE clemp SET lastname=COALESCE(empm.last_name,clemp.lastname),
-						     clemp.firstName=COALESCE(empm.First_name,clemp.firstName) ,
-					         clemp.eorEmployeeId=COALESCE(clemp.eorEmployeeId,emp.eor_employee_id),
-								clemp.eor_loan_out_corp_id = emp.eor_loan_out_corp_id,
-								clemp.employee_type_id = emp.employee_type_id,
-								clemp.Agent_Id = emp.Agent_Id,
-								clemp.Is_Pay_To_Agent = emp.Is_Pay_To_Agent
-			FROM #employeeinfo clemp
-			JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = clemp.eorEmployeeId AND emp.Is_Deleted=0
+			JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = clemp.Eor_Employee_Id AND emp.Is_Deleted=0
 			JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id AND empm.Is_Deleted=0
 
 			DROP TABLE IF EXISTS #tmp_occ
