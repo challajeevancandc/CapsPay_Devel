@@ -588,9 +588,16 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     xtype: 'checkbox',
                     fieldLabel: 'Exclude from Calculation',
                     margin: '0 0 0 68',
+                    checked: 0,
+                    uncheckedValue: 1,
                     handler: 'onExcludeFromCalculation',
                     reference: 'isExcludeFromCalculation',
-                    style: 'padding-top : 10px;'
+                    style: 'padding-top : 10px;',
+
+                },{
+                    xtype: 'hiddenfield',
+                    name : 'vacationAccrualEmployeeId',
+                    reference: 'vacationAccrualEmployeeId'
                 }, {
                     columnWidth: 0.5,
                     xtype: 'container',
@@ -617,7 +624,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
         margin: '10 0 0 0',
         flex : 1,
         split : true,
-        resizable : true,
+        resizable : false,
         expanded : true,
         header : false,
         reference : 'vacationForm'
