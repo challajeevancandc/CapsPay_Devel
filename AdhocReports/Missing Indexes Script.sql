@@ -169,7 +169,7 @@ GROUP BY i.table_name,i.index_name,i.schema_name
 --ORDER BY ic.include_column_name
 
 SELECT t.*,
-'CREATE NONCLUSTERED INDEX '+'['+i.index_name+']'+' ON '+'['+i.schema_name+'].['+i.table_name+']'+' ('+'['+REPLACE(i.key_columns, ', ', '], [')+']'+')'+IIF(ic.include_columns IS NULL, '', ' INCLUDE (['+REPLACE(ic.include_columns, ', ', '], [')+'])')+' WITH(SORT_IN_TEMPDB=ON,ONLINE=ON) ON [PRIMARY]'+CHAR(10) AS CreateStatement
+'CREATE NONCLUSTERED INDEX '+'['+i.index_name+']'+' ON '+'['+i.schema_name+'].['+i.table_name+']'+' ('+'['+REPLACE(i.key_columns, ', ', '], [')+']'+')'+IIF(ic.include_columns IS NULL, '', ' INCLUDE (['+REPLACE(ic.include_columns, ', ', '], [')+'])')+' WITH(SORT_IN_TEMPDB=ON,ONLINE=ON'+IIF(i.inuse=1,', DROP_EXISTING=ON','')+') ON [PRIMARY]'+CHAR(10) AS CreateStatement
 FROM #final_key_columns i
 LEFT JOIN #final_include_columns ic ON ic.table_name = i.table_name
 AND ic.index_name = i.index_name
