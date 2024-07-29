@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-ALTER PROCEDURE [CapsPay].[usp_checkstub_sick_time]
+CREATE PROCEDURE [CapsPay].[usp_checkstub_sick_time]
 (@P_Pay_Sheet_Id BIGINT)
 AS
 SET NOCOUNT ON;
