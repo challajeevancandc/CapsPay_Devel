@@ -1055,10 +1055,15 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		}
 	},
 
-	onClearBtnClick : function() {
+	onClearBtnClick : function(isCloseTimecardScreen) {
 		var me = this;
 		me.resetFormData(true);
 		me.lookupReference('batchesDefaultBtn').disable();
+		if (isCloseTimecardScreen) {
+			var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
+			if (timecardView != null && timecardView != undefined)
+				timecardView.destroy();
+		}
 	},
 
 	onRefreshBtnClick : function(btn) {

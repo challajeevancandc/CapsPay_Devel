@@ -2666,17 +2666,21 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					}
 					if (timecardListStore.data.items != undefined && timecardListStore.data.items.length > 0) {
 						var checkIfBatchDefault = 0;
+						var timecardHeaderIds = "";
 						for (var i = 0; i < timecardListStore.data.items.length; i++) {
 							if (timecardListStore.data.items[i].data.isBatchDefault == 1 && timecardListStore.data.items[i].data.timecardType == 'HRC') {
 								checkIfBatchDefault = checkIfBatchDefault + 1;
+								if (timecardHeaderIds.length > 0)
+									timecardHeaderIds += ',';
+								timecardHeaderIds += timecardListStore.data.items[i].data.timecardHeaderId;
 							}
 						}
+						if (timecardHeaderIds)
+							me.checkTimecardsProcessed(timecardHeaderIds);
 						if (checkIfBatchDefault > 0) {
 							me.lookupReference('paidGrossEditable').show();
-							//me.lookupReference('statusColumn').show();
 						} else {
 							me.lookupReference('paidGrossEditable').hide();
-							//me.lookupReference('statusColumn').show();
 						}
 					}
 					var dueDate = Ext.util.Format.date(new Date(timecardDetail.dueDate), 'm/d/Y');
@@ -2754,15 +2758,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				me.setButtonsDisabled();
 			});
 		}
-		// looping through timecardListStore list and get timecardHeaderId into one variable
-		var timecardListStore = me.getStore('timecardList');
-		var timecardHeaderIds = "";
-		for (var i = 0; i < timecardListStore.data.items.length; i++) {
-			if (timecardHeaderIds.length > 0)
-				timecardHeaderIds += ',';
-			timecardHeaderIds += timecardListStore.data.items[i].data.timecardHeaderId;
-		}
-		//me.checkTimecardsProcessed(timecardHeaderIds);
 	},
 
 	showStatus : function(batchStatus) {
@@ -3272,7 +3267,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		}
 		me.setButtonsDisabled();
 		me.getTimecardList();
-		//me.checkTimecardsProcessed();
 		if(Helper.isInternalUser()){
 			me.lookupReference('btnUploadNotesReport').setHidden(false);
 			me.lookupReference('btnUploadSelectTcr').setHidden(false);
@@ -4352,42 +4346,49 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 		var timecardHeaderId = timecardHeaderList;
 		var store = me.getStore('timecardList');
 		var data = Helper.getTimeCardHeaderStatus(timecardHeaderId);
-			for(var j=0; j < data.length; j++) {
-				var timecardStatus = data[j].timecardStatus;
-				var timecardHeader = data[j].timecardHeaderId;
-				var paidgross = data[j].paidGross;
-				var totalGross = data[j].totalGross;
-				if (data[j].batchErrorCount != null)
-					batchErrors = batchErrors + data[j].batchErrorCount;
-				var index = store.findExact('timecardHeaderId', timecardHeader);
-				if(index >= 0) {
-					store.getAt(index).set('paidGross', paidgross);
-					store.getAt(index).set('timecardStatus', timecardStatus);
-					store.getAt(index).set('totalGross', totalGross);
-					store.getAt(index).set('isErrored', 0);
+		var intheProcess = 0;
+		for(var j = 0; j < data.length; j++) {
+			var timecardStatus = data[j].timecardStatus;
+			var timecardHeader = data[j].timecardHeaderId;
+			var paidgross = data[j].paidGross;
+			var totalGross = data[j].totalGross;
+			if (data[j].batchErrorCount != null)
+				batchErrors = batchErrors + data[j].batchErrorCount;
+			var index = store.findExact('timecardHeaderId', timecardHeader);
+			if(index >= 0) {
+				store.getAt(index).set('paidGross', paidgross);
+				store.getAt(index).set('timecardStatus', timecardStatus);
+				store.getAt(index).set('totalGross', totalGross);
+				store.getAt(index).set('isErrored', 0);
 
-					if (timecardStatus == 1) {
-						store.getAt(index).set('timecardStatus', 'QUEUE');
-						store.getAt(index).set('isErrored', 5);
-					} else if (timecardStatus == 3) {
-						store.getAt(index).set('timecardStatus', 'PROCESSED');
-					} else if(timecardStatus == 2) {
-						store.getAt(index).set('timecardStatus', 'RUNNING');
-						store.getAt(index).set('isErrored', 5);
-					}
-					if (data[j].batchErrorCount == 1 || timecardStatus == 4) {
-						store.getAt(index).set('timecardStatus', 'ERRORED');
-						store.getAt(index).set('isErrored',1);
-						store.getAt(index).set('paidGross', paidgross);
-					}
-					store.getAt(index).commit();
-					me.lookupReference('timecardGrid').getView().addCls(0, 'green-row');
-					if(timecardStatus == 3 || timecardStatus == 4) { // Processed or Errored
+				if (timecardStatus == 1) {
+					store.getAt(index).set('timecardStatus', 'QUEUE');
+					store.getAt(index).set('isErrored', 5);
+					intheProcess = 1;
+				} else if (timecardStatus == 3) {
+					store.getAt(index).set('timecardStatus', 'PROCESSED');
+				} else if(timecardStatus == 2) {
+					store.getAt(index).set('timecardStatus', 'RUNNING');
+					intheProcess = 1;
+					store.getAt(index).set('isErrored', 5);
+				}
+				if (data[j].batchErrorCount == 1 || timecardStatus == 4) {
+					store.getAt(index).set('timecardStatus', 'ERRORED');
+					store.getAt(index).set('isErrored',1);
+					store.getAt(index).set('paidGross', paidgross);
+				}
+				store.getAt(index).commit();
+				me.lookupReference('timecardGrid').getView().addCls(0, 'green-row');
+				if(timecardStatus == 3 || timecardStatus == 4) {
+					if (data.length == 1)// Processed or Errored
 						isProcessed = 1;
-					}
 				}
 			}
-			me.lookupReference('dspErrors').setValue(batchErrors);
+		}
+		if (intheProcess == 0) {
+			isProcessed = 1;
+		}
+		me.lookupReference('dspErrors').setValue(batchErrors);
 		if (isProcessed == 1) {
 			return;
 		}
