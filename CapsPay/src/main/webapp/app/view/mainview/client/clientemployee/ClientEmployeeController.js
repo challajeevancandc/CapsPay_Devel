@@ -190,8 +190,16 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 		const me=this;
 		if(cmp.length==1){
 			me.unmaskedsscn=me.unmaskedsscn+cmp;
-		}else if(cmp.length==4){
-			me.unmaskedsscn=me.unmaskedsscn+cmp.substring(1);
+		}
+		else if(cmp.length==4){
+			me.unmaskedsscn=me.unmaskedsscn.substring(0,5)+cmp;
+		}else if(cmp.length>1 && cmp.length<=5){
+			me.unmaskedsscn=me.unmaskedsscn+cmp.substring(cmp.length-1);
+		}
+		else if(cmp==='' && txtSsn.actualValue.length===1 && me.lookupReference('txtSsn').getValue()!=''){
+			me.unmaskedsscn=me.unmaskedsscn+txtSsn.actualValue;
+		}else if((txtSsn.rawValue===''||txtSsn.rawValue.length==0) && me.lookupReference('txtSsn').getValue()===''){
+			me.unmaskedsscn='';
 		}
 		if(txtSsn.rawValue.length==3 || txtSsn.rawValue.length==6){
 			me.lookupReference('txtSsn').setValue(txtSsn.rawValue+'-');
@@ -231,5 +239,13 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 			me.sscn=txtSsn.rawValue;
 		}
 	},
+
+	onSpecialKey : function (txtSsn, e) {
+		const me=this;
+		if (e.getKey() == e.BACKSPACE || e.getKey() == e.DELETE) {
+			me.unmaskedsscn=me.unmaskedsscn.substring(0,me.unmaskedsscn.length-1);
+			console.log(me.unmaskedsscn);
+		}
+	}
 
 });

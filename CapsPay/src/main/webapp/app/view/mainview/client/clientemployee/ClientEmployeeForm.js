@@ -78,7 +78,8 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeForm', {
 			enforceMaxLength : true,
 			enableKeyEvents : true,
 			listeners : {
-				change : 'onSsnKeyUp'
+				change : 'onSsnKeyUp',
+				specialkey: 'onSpecialKey'
 			}
 		}, {
 			xtype : 'textfield',
