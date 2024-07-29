@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE PROCEDURE [CapsPay].[usp_checkstub_sick_time]
+ALTER PROCEDURE [CapsPay].[usp_checkstub_sick_time]
 (@P_Pay_Sheet_Id BIGINT)
 AS
 SET NOCOUNT ON;
@@ -31,6 +31,41 @@ BEGIN
    WHERE tch.Pay_Sheet_Id=@V_Pay_Sheet_Id
    AND ISNULL(hg.Is_Do_Not_Show_Sick_Time,0)=1
    AND tch.Is_Deleted=0)
+
+   IF (@PIs_Do_Not_Show_Sick_Time=1)
+   BEGIN  
+
+SELECT            null as   id,
+                  null as   is_accrual,
+                  null as   pay_date,
+                  null as   work_state1,
+                  null as   city1,
+                  null as   hours1,
+                  null as   accrued_hours1,
+                  null as   work_state2,
+                  null as   city2,
+                  null as   hours2,
+                  null as   accrued_hours2,
+                  null as   work_state3,
+                  null as   city3,
+                  null as   hours3,
+                  null as   accrued_hours3,
+                  null as   isShowLastPPBalance1,
+                  null as   isShowLastPPBalance2,
+                  null as   isShowLastPPBalance3,
+                  null as   Is_Covid_Sick_Time,
+                  null as   pay_sheet_id,
+                  null as   Verbiage1,
+                  null as   Verbiage2,
+                  null as   taken_hours1,
+                  null as   taken_hours2,
+                  null as   taken_hours3,
+                  null as   Is_Sf_Pay_Type
+				  WHERE 1=2
+
+				  RETURN;
+				  END
+
 
     DROP TABLE IF EXISTS #accrued_hours;
 
@@ -1537,7 +1572,7 @@ LEFT JOIN CapsPay.Pr_Pay_Type ptr ON w1.Pay_Type_Id=ptr.Pay_Type_Id
                     taken_hours1,
                     taken_hours2,
                     taken_hours3,
-                    Is_Sf_Pay_Type From #tresultser where ' +CONVERT(VARCHAR(1), @PIs_Do_Not_Show_Sick_Time )+ '=0';
+                    Is_Sf_Pay_Type From #tresultser ';
 
 	
     EXEC sp_executesql @Statement = @V_Sql;
