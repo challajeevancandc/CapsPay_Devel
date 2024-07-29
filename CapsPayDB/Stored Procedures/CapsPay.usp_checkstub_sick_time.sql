@@ -35,7 +35,7 @@ BEGIN
    IF (@PIs_Do_Not_Show_Sick_Time=1)
    BEGIN  
 
-SELECT            null as   id,
+   SELECT         null as   id,
                   null as   is_accrual,
                   null as   pay_date,
                   null as   work_state1,
@@ -900,11 +900,11 @@ INSERT INTO #taccrual2
     WHERE clpool.Client_Sick_Time_Pool_Id IS NOT NULL
           AND
           (
-              ((
+              (
                   poolclrule.Pool_Sick_Time_Accrual_Rule_Id IS NULL
                   AND sick.is_show_on_check_stub = 1
               )
-              OR ISNULL(poolclrule.Is_Show_On_Check_Stub, 0) = 1)
+              OR ISNULL(poolclrule.Is_Show_On_Check_Stub, 0) = 1
 			 
 
           )
