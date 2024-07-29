@@ -259,6 +259,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                                     me.lookupReference('amt'.concat(i)).setValue(false);
                                     i > 5 ?me.lookupReference('payUnits'.concat(i)).hide():me.lookupReference('payUnits'.concat(i)).show();
                                 }
+                                if (data[0].timecardPaidGrossHeaderDtos != null && data[0].timecardPaidGrossHeaderDtos.length > 0) {
+                                    var timecardPaidGrossHeaderDtos = data[0].timecardPaidGrossHeaderDtos;
+                                    me.sendAjaxRequestForCheckForExistingTimecards('batchController/updatePaidGrossForTimecards', timecardPaidGrossHeaderDtos);
+                                }
                                 Ext.MessageBox.hide()
                                 me.loadbatchdefaultsData(data);
                             }, failure: function (response) {
@@ -277,33 +281,76 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                     }
                 }, null, null, null, true);
             } else if (list.length > 0) {
+                var isHasUnsavedData = false;
+                isHasUnsavedData = me.isHasUnsavedData(null,null,null);
+                if (isHasUnsavedData) {
+                    me.ErrorWindow('Warning', 'Modifying batch defaults will regenerate timecards, do you want to continue?', 'YES', function (btn) {
+                        if (btn == 'ok') {
+                            me.showProgressWindow('Saving, Please wait', 'Saving Batch Default Details...');
+                            Ext.Ajax.request({
+                                url: 'batchController/saveOrUpdateBatchDefaultDetail',
+                                timeout: 360000,
+                                method: 'POST',
+                                jsonData: list,
+                                success: function (response, opts) {
+                                    var data = Ext.decode(response.responseText);
+                                    var batchId = Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].data.batchId;
+                                    for (var i = 1; i < 11; i++) {
+                                        me.lookupReference('payTypeTxtField'.concat(i)).setValue(null);
+                                        me.lookupReference('payTypeDescription'.concat(i)).setValue(null);
+                                        me.lookupReference('payTypeIdTxtField'.concat(i)).setValue(null);
+                                        me.lookupReference('amt'.concat(i)).setValue(false);
+                                        i > 5 ? me.lookupReference('payUnits'.concat(i)).hide() : me.lookupReference('payUnits'.concat(i)).show();
+                                    }
+                                    // assign 0th element to batchGrossDefaultsDto
+                                    if (data[0].timecardPaidGrossHeaderDtos != null && data[0].timecardPaidGrossHeaderDtos.length > 0) {
+                                        var timecardPaidGrossHeaderDtos = data[0].timecardPaidGrossHeaderDtos;
+                                        me.sendAjaxRequestForCheckForExistingTimecards('batchController/updatePaidGrossForTimecards', timecardPaidGrossHeaderDtos);
+                                    }
+                                    Ext.MessageBox.hide();
+                                    me.loadbatchdefaultsData(data);
+                                }, failure: function (response) {
+                                    Ext.MessageBox.hide();
+                                    if (response.responseText) {
+                                        Ext.Msg.alert('Error', response.responseText);
+                                    }
+                                }
 
-
-                me.showProgressWindow('Saving, Please wait', 'Saving Batch Default Details...');
-                Ext.Ajax.request({
-                    url: 'batchController/saveOrUpdateBatchDefaultDetail',
-                    timeout: 360000,
-                    method: 'POST',
-                    jsonData: list,
-                    success: function (response, opts) {
-                        var data = Ext.decode(response.responseText);
-                        var batchId = Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].data.batchId;
-                        for(var i=1;i<11;i++){
-                            me.lookupReference('payTypeTxtField'.concat(i)).setValue(null);
-                            me.lookupReference('payTypeDescription'.concat(i)).setValue(null);
-                            me.lookupReference('payTypeIdTxtField'.concat(i)).setValue(null);
-                            me.lookupReference('amt'.concat(i)).setValue(false);
-                            i > 5 ?me.lookupReference('payUnits'.concat(i)).hide():me.lookupReference('payUnits'.concat(i)).show();
+                            });
                         }
-                        Ext.MessageBox.hide();
-                        me.loadbatchdefaultsData(data);
-                    }, failure: function (response) {
-                        Ext.MessageBox.hide();
-                        if (response.responseText) {
-                            Ext.Msg.alert('Error', response.responseText);
+                    }, null, null, null, false);
+                } else {
+                    me.showProgressWindow('Saving, Please wait', 'Saving Batch Default Details...');
+                    Ext.Ajax.request({
+                        url: 'batchController/saveOrUpdateBatchDefaultDetail',
+                        timeout: 360000,
+                        method: 'POST',
+                        jsonData: list,
+                        success: function (response, opts) {
+                            var data = Ext.decode(response.responseText);
+                            var batchId = Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].data.batchId;
+                            for (var i = 1; i < 11; i++) {
+                                me.lookupReference('payTypeTxtField'.concat(i)).setValue(null);
+                                me.lookupReference('payTypeDescription'.concat(i)).setValue(null);
+                                me.lookupReference('payTypeIdTxtField'.concat(i)).setValue(null);
+                                me.lookupReference('amt'.concat(i)).setValue(false);
+                                i > 5 ? me.lookupReference('payUnits'.concat(i)).hide() : me.lookupReference('payUnits'.concat(i)).show();
+                            }
+                            // assign 0th element to batchGrossDefaultsDto
+                            if (data[0].timecardPaidGrossHeaderDtos != null && data[0].timecardPaidGrossHeaderDtos.length > 0) {
+                                var timecardPaidGrossHeaderDtos = data[0].timecardPaidGrossHeaderDtos;
+                                me.sendAjaxRequestForCheckForExistingTimecards('batchController/updatePaidGrossForTimecards', timecardPaidGrossHeaderDtos);
+                            }
+                            Ext.MessageBox.hide();
+                            me.loadbatchdefaultsData(data);
+                        }, failure: function (response) {
+                            Ext.MessageBox.hide();
+                            if (response.responseText) {
+                                Ext.Msg.alert('Error', response.responseText);
+                            }
                         }
-                    }
-                });
+                    });
+                }
             }
         } else {
             me.ErrorWindow('Error', 'Please enter Batch Start Date and Batch End Date', 'OK', function (btn) {
@@ -1306,5 +1353,31 @@ onBeforeClose : function () {
         if (e.getKey() == e.ENTER || e.getKey() == e.TAB) {
             me.onEndDateChange(field, newValue, oldValue);
         }
+    },
+
+    sendAjaxRequestForCheckForExistingTimecards: function (serviceUrl, batchGrossDefaultsDtoList) {
+        Ext.Ajax.setTimeout(360000);
+        Ext.Ajax.request({
+            url: serviceUrl,
+            timeout: 360000, // 120 seconds
+            method: 'POST',
+            jsonData: batchGrossDefaultsDtoList,
+            success: function (response) {
+                try {
+                    //var result = Ext.decode(response.responseText);
+                    //me.checkTimecardsProcessed(timcardList.timecardHeaderId);
+                } catch (ex) {
+                    Ext.MessageBox.hide();
+                    if (ex.Message) {
+                        Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+                    }
+                }
+            },
+            failure: function (response) {
+                if (response.responseText) {
+                    Ext.Msg.alert('Error', response.responseText);
+                }
+            }
+        });
     }
 });

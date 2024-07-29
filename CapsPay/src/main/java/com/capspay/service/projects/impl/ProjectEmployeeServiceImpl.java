@@ -8,10 +8,9 @@ import java.util.concurrent.CompletableFuture;
 import com.capspay.controller.timecard.HourTimecardController;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dto.projects.*;
-import com.capspay.dto.timecard.HourTimecardDto;
-import com.capspay.dto.timecard.HourTimecardGrossDto;
-import com.capspay.dto.timecard.TimecardHeaderDto;
+import com.capspay.dto.timecard.*;
 import com.capspay.model.projects.*;
+import com.capspay.model.setup.PaymentType;
 import com.capspay.model.system.TimeCardType;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -29,7 +28,6 @@ import com.capspay.dao.projects.ProjectEmployeeDao;
 import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dto.client.ClientEmployeeDto;
 import com.capspay.dto.combo.ExpenseOccupationComboDto;
-import com.capspay.dto.timecard.ExpenseDto;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.setup.ContractUnion;
 import com.capspay.model.timecard.Expense;
@@ -603,7 +601,30 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 					timecardHeader.setCreateDatetime(new Date());
 					List<BatchGrossDefaultHeaderDto> batchGrossDefaultHeaderList = batchDao.getBatchGrossDefaultList(projectEmployeeDto.getBatchId());
 					TimeCardType timeCardType = getEntityById(TimeCardType.class, timecardHeader.getTimecardTypeId());
+					if(timeCardType != null && "HRC".equals(timeCardType.getTimeCardType()) && batchGrossDefaultHeaderList != null && !batchGrossDefaultHeaderList.isEmpty()) {
+						timecardHeader.setIsBatchDefault(1);
+					}
+
 					timecardHeader = timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+					Integer bDefaultHasWorkedHours = 0;
+					if (batchGrossDefaultHeaderList != null && !batchGrossDefaultHeaderList.isEmpty()) {
+						for (BatchGrossDefaultHeaderDto batchGrossDefaultHeaderDto : batchGrossDefaultHeaderList) {
+							PaymentType paymentType = getEntityById(PaymentType.class, batchGrossDefaultHeaderDto.getPaymentTypeId());
+							if (paymentType.getIsWorkedHours() == 1) {
+								bDefaultHasWorkedHours = 1;
+							}
+						}
+					}
+					if (bDefaultHasWorkedHours != 1) {
+						TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
+						timecardPaidGrossHeaderDto.setBatchId(timecardHeader.getBatchId());
+						timecardPaidGrossHeaderDto.setTimecardHeaderId(timecardHeader.getTimecardHeaderId());
+						timecardPaidGrossHeaderDto.setPaidGross(BigDecimal.ZERO);
+						timecardPaidGrossHeaderDto.setUpdateUser(projectEmployeeDto.getUpdateUser());
+						timecardPaidGrossHeaderDto.setUpdateCount(0);
+						timecardPaidGrossHeaderDto.setEorId(projectEmployeeDto.getEorId());
+						hourTimecardController.updateTimeCardPaidGrosses(timecardPaidGrossHeaderDto, true);
+					}
 					HourTimecardDto hourTimecardDto = new HourTimecardDto();
 					BeanUtils.copyProperties(timecardHeader, hourTimecardDto);
 

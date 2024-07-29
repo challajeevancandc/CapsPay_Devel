@@ -222,6 +222,9 @@ public class TimecardHeader implements Serializable {
 	@Column(name = "Source")
 	private String source;
 
+	@Column(name = "Is_Batch_Default")
+	private Integer isBatchDefault;
+
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
@@ -773,5 +776,13 @@ public class TimecardHeader implements Serializable {
 
 	public void setSource(String source) {
 		this.source = source;
+	}
+
+	public Integer getIsBatchDefault() {
+		return isBatchDefault;
+	}
+
+	public void setIsBatchDefault(Integer isBatchDefault) {
+		this.isBatchDefault = isBatchDefault;
 	}
 }

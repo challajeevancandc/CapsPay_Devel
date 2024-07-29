@@ -5,6 +5,7 @@ import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.PayrollSourceDto;
 import com.capspay.dto.projects.*;
 import com.capspay.dto.timecard.BatchFileUploadDto;
+import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
 import org.json.simple.JSONObject;
 
 import java.util.List;
@@ -63,4 +64,8 @@ public interface BatchService {
 	JSONObject uploadToFMSPayrollBackupTemplate(BatchFileUploadDto batchFileUploadDto ) throws Exception;
 
 	String deleteBatch(Long batchId, Integer updateUser) throws Exception;
+
+	List<TimecardPaidGrossHeaderDto> checkForExistingTimecards(Long  batchId) throws Exception;
+
+	void updatePaidGrossForTimecards(List<TimecardPaidGrossHeaderDto> timecardPaidGrossHeaderDtos) throws Exception;
 }

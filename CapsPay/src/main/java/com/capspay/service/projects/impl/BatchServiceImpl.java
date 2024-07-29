@@ -1,6 +1,7 @@
 package com.capspay.service.projects.impl;
 
 import com.capspay.controller.common.CommonController;
+import com.capspay.controller.timecard.HourTimecardController;
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ClientCoordinatorDao;
 import com.capspay.dao.client.ProjectDao;
@@ -15,6 +16,7 @@ import com.capspay.dto.combo.ProjectLocationComboDto;
 import com.capspay.dto.eor.UploadBatchFMSDto;
 import com.capspay.dto.projects.*;
 import com.capspay.dto.timecard.BatchFileUploadDto;
+import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
 import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.BatchDefault;
 import com.capspay.model.projects.BatchGrossDefaults;
@@ -102,6 +104,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 
 	@Autowired
 	private EmailService emailService;
+
+	@Autowired
+	private HourTimecardController hourTimecardController;
 	
 	@Override
 	public List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType, final Integer isClientUser, final Integer userId) throws Exception {
@@ -1011,4 +1016,21 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		return "Success";
 	}
 
+	@Override
+	public void updatePaidGrossForTimecards(List<TimecardPaidGrossHeaderDto> timecardPaidGrossHeaderDtos) throws Exception {
+		if (!timecardPaidGrossHeaderDtos.isEmpty()) {
+			commonDao.saveAPILog("updatePaidGrossForTimecards", "Update Timecard from batch default", "Timecards Paid gross update for the Batch "+timecardPaidGrossHeaderDtos.get(0).getBatchId(),timecardPaidGrossHeaderDtos.get(0).getUpdateUser()+"");
+			for (TimecardPaidGrossHeaderDto timecardPaidGrossHeaderIter : timecardPaidGrossHeaderDtos) {
+				timecardPaidGrossHeaderIter.setUpdateCount(1);
+				hourTimecardController.updateTimeCardPaidGrosses(timecardPaidGrossHeaderIter, false);
+			}
+		}
+	}
+
+    @Override
+    public List<TimecardPaidGrossHeaderDto> checkForExistingTimecards(Long batchId) throws Exception {
+		commonDao.saveAPILog("checkForExistingTimecards", "Check for Existing Timecards for a Batch", "Timecards Paid gross update for the Batch "+ batchId,"");
+        List<TimecardPaidGrossHeaderDto> timecardPaidGrossHeaderDtos = batchDao.checkForExistingTimecards(batchId);
+        return timecardPaidGrossHeaderDtos;
+    }
 }

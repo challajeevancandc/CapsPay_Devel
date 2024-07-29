@@ -11,6 +11,7 @@ import com.capspay.dto.projects.BatchGrossDefaultHeaderDto;
 import com.capspay.dto.projects.BatchLastUpdatedByDto;
 import com.capspay.dto.timecard.BatchFileUploadDto;
 import com.capspay.dto.timecard.FileInputDto;
+import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
 import com.capspay.model.batch.BatchFee;
 import com.capspay.model.batch.FileInput;
 import com.capspay.model.batch.FileReviewLog;
@@ -596,5 +597,11 @@ public class BatchDaoImpl implements BatchDao {
 			workStartDate= batch.getWorkStartDate()+"";
 		}
 		return workStartDate;
+	}
+
+	@Override
+	public List<TimecardPaidGrossHeaderDto> checkForExistingTimecards(Long batchId) {
+		List<TimecardPaidGrossHeaderDto> timecardPaidGrossHeaderDtos =  sessionTemplate.selectList("batchSqlMap.isBatchHasTimecards", batchId);
+		return timecardPaidGrossHeaderDtos;
 	}
 }
