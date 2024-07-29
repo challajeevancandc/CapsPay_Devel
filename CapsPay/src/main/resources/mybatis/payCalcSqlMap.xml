@@ -33,6 +33,10 @@
         WHERE cnt.Country_Code=#{countryCode};
     </select>
 
+    <select id="getFedaralTaxTypeId" resultType="java.lang.Integer">
+        select tax_type_id as taxTypeId from capspay.Pr_Tax_Type  with (nolock)  where tax_type='80-000-0000-FIT-000' and country='CA';
+    </select>
+
 
 
 </mapper>

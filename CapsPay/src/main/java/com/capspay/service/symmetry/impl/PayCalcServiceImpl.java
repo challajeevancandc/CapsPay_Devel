@@ -89,6 +89,12 @@ public class PayCalcServiceImpl implements PayCalcService {
 
                         List<JurisdictionData> jurisdictionDataList = new ArrayList<>();
                         jurisdictionDataList.addAll(taxIdListDAO.getJurisdictionData(grossRow.getTaxType()));
+                        if(jurisdictionDataList == null || jurisdictionDataList.size() == 0){
+                            logger.error("No Jurisdiction Data found for the Tax Type : " + grossRow.getTaxType());
+                            commonDao.saveAPILog("calculateCanadaTaxes", "No Jurisdiction Data found for the Tax Type", "No Jurisdiction Data found for the Tax Type : " + grossRow.getTaxType(), userId + "");
+                            gtnCalculationService.saveInvoiceMessage(invGrpId, "GTN-Canada Tax Calculation", ApplicationConstants.ERROR,  userId, "The jurisdiction data for Canada is not available for this province: " + grossRow.getState());
+                            return false;
+                        }
 
                         PayCalcRequestDto.PayCalc payCalc;
                         if (!Objects.equals(previousEmpId, grossRow.getEmployeeId())) {
@@ -383,6 +389,13 @@ public class PayCalcServiceImpl implements PayCalcService {
 
             if(response.getPayCalc() != null && response.getPayCalc().size() > 0) {
 
+                Integer federalTaxTypeId = payCalcDAO.getFedaralTaxTypeId();
+                if(federalTaxTypeId == null){
+                    logger.error("Federal Tax Type Id is null");
+                    commonDao.saveAPILog("processPayCalcResponse", "Federal Tax Type Id is null", "Federal Tax Type Id is null, Canada Tax types have not loaded in tax type table", userId+"");
+                    gtnCalculationService.saveInvoiceMessage(invGrpId, "GTN-Canada Tax Calculation PayCalc processing", ApplicationConstants.ERROR,  userId, "Canada tax types have not been loaded into the tax type table");
+                    return false;
+                }
                 response.getPayCalc().forEach(payCalc -> {
                     Long employeeId = decodeEmployeeId(Long.parseLong(payCalc.getEmployeeID()));
                     logger.info("Employee ID: " + employeeId);
@@ -402,7 +415,7 @@ public class PayCalcServiceImpl implements PayCalcService {
                         eorTax.setCountry("CA");
                         if (GtnConstants.CANADA_FEDERAL_LOC_CODE.equalsIgnoreCase(taxCalculation.getLocationCode())){
                             eorTax.setTaxType(GtnConstants.CANADA_FEDERAL_TAX_ID);
-                            eorTax.setTaxTypeId(13312);
+                            eorTax.setTaxTypeId(federalTaxTypeId);
                             eorTax.setTimecardHeaderId(grossList.stream().filter(gross -> gross.getEmployeeId().equals(employeeId)).findFirst().get().getTimecardHeaderId());
                             eorTax.setState("");
                         } else {
