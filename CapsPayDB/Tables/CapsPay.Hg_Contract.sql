@@ -31,7 +31,7 @@ CREATE TABLE [CapsPay].[Hg_Contract]
 [Is_Display_Employer_Contributions] [bit] NOT NULL CONSTRAINT [DF_Hg_Contract_Is_Display_Employer_Contributions] DEFAULT ((0)),
 [Is_Hide_Unpaid_Travel] [bit] NOT NULL CONSTRAINT [DF_Hg_Contract_Is_Hide_Unpaid_Travel] DEFAULT ((0)),
 [DGA_Agreement_Code] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Is_Home_Plan] [bit] NOT NULL CONSTRAINT [DF__Hg_Contract__Is_Home_Plan] DEFAULT ((0)),
+[Is_Home_Plan] [bit] NOT NULL CONSTRAINT [DF_Hg_Contract_Is_Home_Plan] DEFAULT ((0)),
 [Is_Soh_Applies] [bit] NOT NULL CONSTRAINT [DF_Hg_Contract_Is_Soh_Applies] DEFAULT ((0)),
 [Scale_Notes] [VARCHAR](250) NULL,
 [Rule_Notes] [VARCHAR](250) NULL,
