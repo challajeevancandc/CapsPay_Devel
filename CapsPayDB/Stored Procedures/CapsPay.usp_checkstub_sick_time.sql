@@ -19,22 +19,18 @@ BEGIN
    DECLARE @PIs_Do_Not_Show_Sick_Time BIT =0
 
    SELECT @PIs_Do_Not_Show_Sick_Time=1
-   FROM CapsPay.Ps_Pay_Sheet ps 
-   JOIN CapsPay.Pr_Invoice_Group ing
-   ON ing.Invoice_Group_Id = ps.Invoice_Group_Id
-   AND ing.Is_Deleted=0
-   JOIN CapsPay.Cl_Client cl
-   ON cl.Client_Id = ing.Client_Id
-   AND cl.Is_Deleted=0
-   JOIN CapsPay.Cl_Client_Contract clcon
-   ON clcon.Client_Id = cl.Client_Id
-   AND clcon.Is_Deleted=0
+   WHERE EXISTS (
+   SELECT 1
+   FROM CapsPay.Tc_Timecard_Header tch
+   JOIN CapsPay.Tc_Timecard_Gross tcg 
+   ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+   AND tcg.Is_Deleted=0
    JOIN CapsPay.Hg_Contract hg
-   ON hg.Contract_Id = clcon.Contract_Id
-   AND hg.Is_Deleted=0
-   WHERE ps.Pay_Sheet_Id=@V_Pay_Sheet_Id
+   ON hg.Contract_Id = tcg.Contract_Id
+   AND hg.Is_Deleted=0 AND hg.Is_Active=1
+   WHERE tch.Pay_Sheet_Id=@V_Pay_Sheet_Id
    AND ISNULL(hg.Is_Do_Not_Show_Sick_Time,0)=1
-   AND ps.Is_Deleted=0
+   AND tch.Is_Deleted=0)
 
     DROP TABLE IF EXISTS #accrued_hours;
 
@@ -680,12 +676,11 @@ INSERT INTO #taccrual2
     WHERE cl.Client_Sick_Time_Pool_Id IS NULL
           AND
           (
-             ( (
+              (
                   csr.Client_Sick_Time_Accrual_Rule_Id IS NULL
                   AND sick.is_show_on_check_stub = 1
               )
-              OR csr.Is_Show_On_Check_Stub = 1)
-			  AND @PIs_Do_Not_Show_Sick_Time=0
+              OR csr.Is_Show_On_Check_Stub = 1			  
           )
           AND ISNULL(stapd.Is_Covid_Sick_Time, 0) = 0
 		  AND ISNULL(stapd.Pay_Type_Id,0) =0
@@ -875,7 +870,7 @@ INSERT INTO #taccrual2
                   AND sick.is_show_on_check_stub = 1
               )
               OR ISNULL(poolclrule.Is_Show_On_Check_Stub, 0) = 1)
-			  AND @PIs_Do_Not_Show_Sick_Time=0
+			 
 
           )
     GROUP BY stapd.Work_State,
@@ -980,7 +975,7 @@ INSERT INTO #taccrual2
             ON sick.Rule_Id = stapd.rule_id
                AND ISNULL(sick.City, '') = ISNULL(stapd.City, '')
                AND sick.Is_Deleted = 0			 
-    WHERE ISNULL(sick.is_show_on_check_stub,0) = 1  AND @PIs_Do_Not_Show_Sick_Time=0
+    WHERE ISNULL(sick.is_show_on_check_stub,0) = 1
           AND ISNULL(stapd.Is_Covid_Sick_Time, 0) = 1
     GROUP BY stapd.Work_State,
              stapd.City,
@@ -1514,8 +1509,37 @@ LEFT JOIN CapsPay.Pr_Pay_Type ptr ON w1.Pay_Type_Id=ptr.Pay_Type_Id
              IIF(Is_Covid_Sick_Time = 1, 99, IIF(Is_Sf_Pay_Type=1, 100, is_accrual)),
              Is_Covid_Sick_Time OFFSET 0 ROWS FETCH NEXT 100 ROWS ONLY;
 			 END	
-    SET @V_Sql = N'Select * From #tresultser';
 
+
+
+    SET @V_Sql = N'Select id,
+                    is_accrual,
+                    pay_date,
+                    work_state1,
+                    city1,
+                    hours1,
+                    accrued_hours1,
+                    work_state2,
+                    city2,
+                    hours2,
+                    accrued_hours2,
+                    work_state3,
+                    city3,
+                    hours3,
+                    accrued_hours3,
+                    isShowLastPPBalance1,
+                    isShowLastPPBalance2,
+                    isShowLastPPBalance3,
+                    Is_Covid_Sick_Time,
+                    pay_sheet_id,
+                    Verbiage1,
+                    Verbiage2,
+                    taken_hours1,
+                    taken_hours2,
+                    taken_hours3,
+                    Is_Sf_Pay_Type From #tresultser where ' +CONVERT(VARCHAR(1), @PIs_Do_Not_Show_Sick_Time )+ '=0';
+
+	
     EXEC sp_executesql @Statement = @V_Sql;
 
 END;
