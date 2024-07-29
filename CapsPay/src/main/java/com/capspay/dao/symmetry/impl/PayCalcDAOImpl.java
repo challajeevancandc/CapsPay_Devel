@@ -64,4 +64,9 @@ public class PayCalcDAOImpl implements PayCalcDAO {
         return sessionTemplate.selectOne("payCalcSqlMap.getCurrencyExchangeRate", countryCode);
     }
 
+    public Integer getFedaralTaxTypeId (){
+        logger.info("PayCalcDAOImpl -> getFedaralTaxTypeId");
+        return sessionTemplate.selectOne("payCalcSqlMap.getFedaralTaxTypeId");
+    }
+
 }

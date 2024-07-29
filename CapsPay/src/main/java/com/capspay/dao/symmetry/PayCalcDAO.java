@@ -10,4 +10,6 @@ public interface PayCalcDAO {
 
     CurrencyExchangeRateDTO getCurrencyExchangeRate(String countryCode);
 
+    Integer getFedaralTaxTypeId ();
+
 }
