@@ -173,6 +173,19 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 				maxWidth : 130,
 				reference : 'hnwDoNotCalculate',
 				name : 'isHNWDoNotCalculate'
+			}, {
+				xtype : 'checkbox',
+				fieldLabel : 'Info Only',
+				inputValue : 1,
+				uncheckedValue : 0,
+				width : '30%',
+				maxWidth : 120,
+				margin : '0 0 0 10',
+				reference : 'infoOnlyCheckBox',
+				name : 'isInfoOnly',
+				listeners : {
+					change : 'onInfoOnlySelected'
+				}
 			}]
 		},
 		/* 3rd row */

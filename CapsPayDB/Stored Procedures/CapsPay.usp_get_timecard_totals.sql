@@ -226,7 +226,7 @@ AS
                                           'Employer Fringes' AS keyField ,
                                           COALESCE(SUM(Fringe_Amount), 0) AS valueField
                                    FROM   CapsPay.Tc_Fringe AS tcf
-                                          INNER JOIN CapsPay.Fr_Fringe_Line fl ON fl.Fr_Fringe_Line_Id = tcf.Fr_Fringe_Line_Id
+                                          INNER JOIN CapsPay.Fr_Fringe_Line fl ON fl.Fr_Fringe_Line_Id = tcf.Fr_Fringe_Line_Id AND fl.Is_Info_Only=0
                                    --AND fl.is_deleted = 0  
                                    /*removed is_deleted=0, because used fringe lines deleted */
                                    WHERE  tcf.Is_Deleted = 0

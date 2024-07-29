@@ -386,17 +386,6 @@ AS
                               AND ISNULL(tch.timecard_type_id, 0) != 5
                               AND tch.batch_id = @P_Batch_Id) AS a;
 
-      WITH Fringe_rate_amt(timecard_header_id, fringe_rate, fringe_amount)
-           AS (SELECT tcg.timecard_header_id,
-                      tcf.fringe_rate,
-                      SUM(tcf.fringe_amount) AS Fringe_Amount
-               FROM   #tmp_gross_lines tcg
-               JOIN   Capspay.Tc_Fringe tcf ON tcg.timecard_header_id = tcf.timecard_header_id
-                                               AND tcf.is_deleted = 0
-               GROUP  BY
-                tcg.timecard_header_id,
-                tcf.fringe_rate)
-
       -- #3435
       SELECT SUM(tcg.g_hours) AS sickhours,
              MAX(cc.client_id) AS clientId,

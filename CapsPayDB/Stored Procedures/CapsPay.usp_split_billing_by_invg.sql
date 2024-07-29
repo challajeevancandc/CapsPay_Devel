@@ -3341,7 +3341,7 @@ AS
                      @P_User_Id AS update_user,
 					 tcb.Er_Match_Max_Percent
           FROM       Capspay.Tc_Fringe tcb
-          INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcb.timecard_day_id = tcd.timecard_day_id
+		  INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcb.timecard_day_id = tcd.timecard_day_id
                                                     AND tcd.is_deleted = 0
           INNER JOIN Capspay.Tc_Timecard_Header tch ON tcb.timecard_header_id = tch.timecard_header_id
                                                        AND tch.is_deleted = 0

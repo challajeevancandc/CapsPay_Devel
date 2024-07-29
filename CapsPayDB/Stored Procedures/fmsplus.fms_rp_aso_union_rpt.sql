@@ -62,7 +62,7 @@ left join
 LEFT JOIN 
 	capspay.fr_fringe_line frln
 		ON tcfr.Fr_fringe_line_id = frln.fr_fringe_line_id
-		AND frln.is_Deleted = 0
+		AND frln.is_Deleted = 0 AND frln.Is_Info_Only=0
 LEFT JOIN 
 	capspay.fr_fringe_type frty
 		ON frln.fr_fringe_type_id = frty.fr_fringe_type_id

@@ -351,7 +351,7 @@ CALL rp_stt_fringes_v3(
    ON pr_invoice_group.invoice_group_id = ps_pay_sheet.invoice_group_id
    AND pr_invoice_group.Is_Deleted = 0
    INNER JOIN [CapsPay].fr_fringe_line
-   ON fr_fringe_line.Fr_fringe_line_id = tc_fringe.Fr_fringe_line_id
+   ON fr_fringe_line.Fr_fringe_line_id = tc_fringe.Fr_fringe_line_id AND fr_fringe_line.Is_Info_Only=0
    INNER JOIN [CapsPay].fr_fringe_type
    ON fr_fringe_type.Fr_Fringe_type_id = fr_fringe_line.Fr_Fringe_type_id
    AND fr_fringe_type.Is_Deleted = 0

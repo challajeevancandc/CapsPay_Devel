@@ -119,7 +119,7 @@ FROM CapsPay.Tc_Timecard_Header tch
            AND tcf.Is_Deleted = 0
     JOIN CapsPay.Fr_Fringe_Line frl
         ON frl.Fr_Fringe_Line_Id = tcf.Fr_Fringe_Line_Id
-           AND frl.Is_Deleted = 0
+           AND frl.Is_Deleted = 0 AND frl.Is_Info_Only=0
     JOIN CapsPay.Fr_Fringe_Mapping frm
         ON frm.Client_Id = proj.Client_Id
            AND frm.Fr_Fringe_Rule_Id = frl.Fr_Fringe_Rule_Id
@@ -164,7 +164,7 @@ FROM CapsPay.Tc_Timecard_Header tch
            AND tcf.Is_Deleted = 0
     JOIN CapsPay.Fr_Fringe_Line frl
         ON frl.Fr_Fringe_Line_Id = tcf.Fr_Fringe_Line_Id
-           AND frl.Is_Deleted = 0
+           AND frl.Is_Deleted = 0 AND frl.Is_Info_Only=0
     JOIN CapsPay.Fr_Fringe_Mapping frm
         ON frm.Client_Id = proj.Client_Id
            AND frm.Fr_Fringe_Rule_Id = frl.Fr_Fringe_Rule_Id
@@ -209,7 +209,7 @@ FROM CapsPay.Tc_Timecard_Header tch
            AND tcf.Is_Deleted = 0
     JOIN CapsPay.Fr_Fringe_Line frl
         ON frl.Fr_Fringe_Line_Id = tcf.Fr_Fringe_Line_Id
-           AND frl.Is_Deleted = 0
+           AND frl.Is_Deleted = 0 AND frl.Is_Info_Only=0
     JOIN CapsPay.Fr_Fringe_Mapping frm
         ON frm.Client_Id = proj.Client_Id
            AND frm.Fr_Fringe_Rule_Id = frl.Fr_Fringe_Rule_Id
@@ -254,7 +254,7 @@ FROM CapsPay.Tc_Timecard_Header tch
            AND tcf.Is_Deleted = 0
     JOIN CapsPay.Fr_Fringe_Line frl
         ON frl.Fr_Fringe_Line_Id = tcf.Fr_Fringe_Line_Id
-           AND frl.Is_Deleted = 0
+           AND frl.Is_Deleted = 0 AND frl.Is_Info_Only=0
     JOIN CapsPay.Fr_Fringe_Mapping frm
         ON frm.Client_Id = proj.Client_Id
            AND frm.Fr_Fringe_Rule_Id = frl.Fr_Fringe_Rule_Id
@@ -299,7 +299,7 @@ FROM CapsPay.Tc_Timecard_Header tch
            AND tcf.Is_Deleted = 0
     JOIN CapsPay.Fr_Fringe_Line frl
         ON frl.Fr_Fringe_Line_Id = tcf.Fr_Fringe_Line_Id
-           AND frl.Is_Deleted = 0
+           AND frl.Is_Deleted = 0 AND frl.Is_Info_Only=0
     JOIN CapsPay.Fr_Fringe_Mapping frm
         ON frm.Client_Id = proj.Client_Id
            AND frm.Fr_Fringe_Rule_Id = frl.Fr_Fringe_Rule_Id
@@ -344,7 +344,7 @@ FROM CapsPay.Tc_Timecard_Header tch
            AND tcf.Is_Deleted = 0
     JOIN CapsPay.Fr_Fringe_Line frl
         ON frl.Fr_Fringe_Line_Id = tcf.Fr_Fringe_Line_Id
-           AND frl.Is_Deleted = 0
+           AND frl.Is_Deleted = 0 AND frl.Is_Info_Only=0
     JOIN CapsPay.Fr_Fringe_Mapping frm
         ON frm.Client_Id = proj.Client_Id
            AND frm.Fr_Fringe_Rule_Id = frl.Fr_Fringe_Rule_Id
@@ -389,7 +389,7 @@ FROM CapsPay.Tc_Timecard_Header tch
            AND tcf.Is_Deleted = 0
     JOIN CapsPay.Fr_Fringe_Line frl
         ON frl.Fr_Fringe_Line_Id = tcf.Fr_Fringe_Line_Id
-           AND frl.Is_Deleted = 0
+           AND frl.Is_Deleted = 0 AND frl.Is_Info_Only=0
     JOIN CapsPay.Fr_Fringe_Mapping frm
         ON frm.Client_Id = proj.Client_Id
            AND frm.Fr_Fringe_Rule_Id = frl.Fr_Fringe_Rule_Id
@@ -434,7 +434,7 @@ FROM CapsPay.Tc_Timecard_Header tch
            AND tcf.Is_Deleted = 0
     JOIN CapsPay.Fr_Fringe_Line frl
         ON frl.Fr_Fringe_Line_Id = tcf.Fr_Fringe_Line_Id
-           AND frl.Is_Deleted = 0
+           AND frl.Is_Deleted = 0 AND frl.Is_Info_Only=0
     JOIN CapsPay.Fr_Fringe_Mapping frm
         ON frm.Client_Id = proj.Client_Id
            AND frm.Fr_Fringe_Rule_Id = frl.Fr_Fringe_Rule_Id
@@ -479,7 +479,7 @@ FROM CapsPay.Tc_Timecard_Header tch
            AND tcf.Is_Deleted = 0
     JOIN CapsPay.Fr_Fringe_Line frl
         ON frl.Fr_Fringe_Line_Id = tcf.Fr_Fringe_Line_Id
-           AND frl.Is_Deleted = 0
+           AND frl.Is_Deleted = 0 AND frl.Is_Info_Only=0
     JOIN CapsPay.Fr_Fringe_Mapping frm
         ON frm.Client_Id = proj.Client_Id
            AND frm.Fr_Fringe_Rule_Id = frl.Fr_Fringe_Rule_Id
@@ -524,7 +524,7 @@ FROM CapsPay.Tc_Timecard_Header tch
            AND tcf.Is_Deleted = 0
     JOIN CapsPay.Fr_Fringe_Line frl
         ON frl.Fr_Fringe_Line_Id = tcf.Fr_Fringe_Line_Id
-           AND frl.Is_Deleted = 0
+           AND frl.Is_Deleted = 0 AND frl.Is_Info_Only=0
     JOIN CapsPay.Fr_Fringe_Mapping frm
         ON frm.Client_Id = proj.Client_Id
            AND frm.Fr_Fringe_Rule_Id = frl.Fr_Fringe_Rule_Id

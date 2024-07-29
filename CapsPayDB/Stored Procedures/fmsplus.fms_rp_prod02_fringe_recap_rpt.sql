@@ -349,7 +349,7 @@ inner join
 		and tcf.is_deleted = 0
 inner join
 	capspay.fr_fringe_line fln
-		on tcf.fr_fringe_line_id = fln.fr_fringe_line_id
+		on tcf.fr_fringe_line_id = fln.fr_fringe_line_id AND fln.Is_Info_Only=0
 inner join 
 	capspay.fr_fringe_type fty
 		on fln.fr_fringe_type_id = fty.fr_fringe_type_id

@@ -742,7 +742,7 @@ AS
       INNER JOIN Capspay.Tc_Fringe tcf ON tch.timecard_header_id = tcf.timecard_header_id
                                           AND #tmpkeys.idscheduleoccupation = tcf.schedule_occupation_id
                                           AND tcf.is_deleted = 0
-      INNER JOIN Capspay.Fr_Fringe_Line frLine ON tcf.fr_fringe_line_id = frLine.fr_fringe_line_id
+      INNER JOIN Capspay.Fr_Fringe_Line frLine ON tcf.fr_fringe_line_id = frLine.fr_fringe_line_id AND frLine.Is_Info_Only=0
       INNER JOIN Capspay.Fr_Fringe_Type frType ON frLine.fr_fringe_type_id = frType.fr_fringe_type_id
       INNER JOIN Capspay.Tc_Timecard_Day tcDay ON tcf.timecard_day_id = tcDay.timecard_day_id
                                                   AND tcDay.is_deleted = 0

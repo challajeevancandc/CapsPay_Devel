@@ -542,7 +542,7 @@ GO
       INNER JOIN [CapsPay].Tc_Fringe billing ON tcHeader.timecard_header_id = billing.timecard_header_id
                                                 AND tcDay.timecard_day_id = billing.timecard_day_id
                                                 AND billing.is_deleted = 0
-      INNER JOIN [CapsPay].Fr_Fringe_Line frLine ON billing.fr_fringe_line_id = frLine.fr_fringe_line_id
+      INNER JOIN [CapsPay].Fr_Fringe_Line frLine ON billing.fr_fringe_line_id = frLine.fr_fringe_line_id AND frLine.Is_Info_Only=0
       INNER JOIN [CapsPay].Fr_Fringe_Type frType ON frLine.fr_fringe_type_id = frType.fr_fringe_type_id
       INNER JOIN [CapsPay].Hg_Schedule_Occupation hgScheduleOcc ON COALESCE(billing.schedule_occupation_id, tcDay.schedule_occupation_id) = hgScheduleOcc.schedule_occupation_id
       INNER JOIN [CapsPay].Hg_Schedule hgSchedule ON hgScheduleOcc.schedule_id = hgSchedule.schedule_id
@@ -718,6 +718,7 @@ GO
       INNER JOIN [CapsPay].Tc_Fringe billing ON tcHeader.timecard_header_id = billing.timecard_header_id
                                                 AND tcDay.timecard_day_id = billing.timecard_day_id
                                                 AND billing.is_deleted = 0
+	  INNER JOIN CapsPay.Fr_Fringe_Line frl ON frl.Fr_Fringe_Line_Id = billing.Fr_Fringe_Line_Id AND frl.Is_Deleted=0 AND frl.Is_Info_Only=0
       INNER JOIN [CapsPay].Hg_Schedule_Occupation hgScheduleOcc ON COALESCE(billing.schedule_occupation_id, tcDay.schedule_occupation_id) = hgScheduleOcc.schedule_occupation_id
       INNER JOIN [CapsPay].Hg_Schedule hgSchedule ON hgScheduleOcc.schedule_id = hgSchedule.schedule_id
       INNER JOIN [CapsPay].Hg_Union_Contract unCont ON hgSchedule.union_contract_id = unCont.union_contract_id
@@ -784,7 +785,7 @@ GO
       INNER JOIN [CapsPay].Tc_Fringe Billing ON Tcheader.timecard_header_id = Billing.timecard_header_id
                                                 AND Tcday.timecard_day_id = Billing.timecard_day_id
                                                 AND Billing.is_deleted = 0
-      INNER JOIN [CapsPay].Fr_Fringe_Line Frline ON Billing.fr_fringe_line_id = Frline.fr_fringe_line_id
+      INNER JOIN [CapsPay].Fr_Fringe_Line Frline ON Billing.fr_fringe_line_id = Frline.fr_fringe_line_id AND Frline.Is_Info_Only=0
       INNER JOIN [CapsPay].Fr_Fringe_Type Frtype ON Frline.fr_fringe_type_id = Frtype.fr_fringe_type_id
       INNER JOIN [CapsPay].Hg_Schedule_Occupation Hgscheduleocc ON COALESCE(Billing.schedule_occupation_id, Tcday.schedule_occupation_id) = Hgscheduleocc.schedule_occupation_id
       INNER JOIN [CapsPay].Hg_Schedule Hgschedule ON Hgscheduleocc.schedule_id = Hgschedule.schedule_id
@@ -1216,7 +1217,7 @@ SET    #mpip_keys.group_effective_date = g_date;
       FROM       #fringe_data
       INNER JOIN [CapsPay].Tc_Fringe billing ON #fringe_Data.timecard_header_id = billing.timecard_header_id
                                                 AND billing.is_deleted = 0
-                                                AND #fringe_Data.schedule_occupation_id = billing.schedule_occupation_id
+                                                AND #fringe_Data.schedule_occupation_id = billing.schedule_occupation_id AND frLine.Is_Info_Only=0
       INNER JOIN [CapsPay].Fr_Fringe_Line frLine ON billing.fr_fringe_line_id = frLine.fr_fringe_line_id
       INNER JOIN [CapsPay].Fr_Fringe_Type frType ON frLine.fr_fringe_type_id = frType.fr_fringe_type_id
       LEFT JOIN  [CapsPay].Su_Lookup lu ON lu.lookup_name = 'RATE_TYPE'
@@ -1728,7 +1729,7 @@ ON #mpi_data (schedule_occupation_id);
                                        AND tf.is_deleted = 0
                                        AND pcg.schedule_occupation_id = tf.schedule_occupation_id
                                        AND tf.timecard_header_id = pcg.timecard_header_id
-      JOIN   [CapsPay].Fr_Fringe_Line fl ON tf.fr_fringe_line_id = fl.fr_fringe_line_id
+      JOIN   [CapsPay].Fr_Fringe_Line fl ON tf.fr_fringe_line_id = fl.fr_fringe_line_id AND fl.Is_Info_Only=0
       JOIN   #Fr_Fringe_Type ft ON fl.fr_fringe_type_id = ft.fr_fringe_type_id;
 
       SELECT qual_period,
@@ -1897,7 +1898,7 @@ ON #mpi_data (schedule_occupation_id);
       FROM       #mpip_keys2
       INNER JOIN [CapsPay].Tc_Fringe billing ON #mpip_Keys2.timecard_header_id = billing.timecard_header_id
                                                 AND billing.is_deleted = 0
-      INNER JOIN Capspay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = billing.fr_fringe_line_id
+      INNER JOIN Capspay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = billing.fr_fringe_line_id AND frl.Is_Info_Only=0
                                                --AND frl.is_deleted = 0
       INNER JOIN Capspay.Fr_Fringe_Type frType ON frType.fr_fringe_type_id = frl.fr_fringe_type_id
                                                   AND frType.is_deleted = 0
@@ -1943,7 +1944,7 @@ ON #mpi_data (schedule_occupation_id);
       JOIN       Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = #mpip_Keys2.timecard_header_id
       JOIN       Capspay.Tc_Fringe tcf ON tcf.timecard_header_id = tch.timecard_header_id
                                           AND tcf.is_deleted = 0
-      JOIN       Capspay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = tcf.fr_fringe_line_id
+      JOIN       Capspay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = tcf.fr_fringe_line_id AND frl.Is_Info_Only=0
                                                --AND frl.is_deleted = 0
       JOIN       Capspay.Fr_Fringe_Type fr_type ON fr_type.fr_fringe_type_id = frl.fr_fringe_type_id
                                                    AND fr_type.is_deleted = 0
