@@ -148,7 +148,10 @@ NULL as work_comp_policy,
 D.GL_Expiration_Date as gen_liab_exp_dt,
 D.GL_Expiration_Start_Date as gen_liab_eff_dt,
 NULL as tcc_number,
-SP.Sales_Person_Name as sales_type,
+CASE WHEN SP.Sales_Person_Name LIKE '%Jodi Steagall%' THEN 'JS'
+	WHEN SP.Sales_Person_Name = 'JESSE PEREZ' THEN 'JZ'	
+	ELSE 'NA' 
+END as sales_type,
 NULL as episode_default,
 NULL as employer_code,
 NULL as signatory_entity,

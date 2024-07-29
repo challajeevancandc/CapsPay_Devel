@@ -12,9 +12,9 @@ SELECT DISTINCT
 C.production_comp,
 P.CC_Project as project_number,
 P.Proj_Name as title,
-NULL as fringe_table_id,
+'NONE' as fringe_table_id,
 NULL as agreement_number,  --CONVERT(VARCHAR, C.production_comp) + CONVERT(VARCHAR, P.CC_Project)
-NULL as fee_schedule,
+'MEDIA' as fee_schedule,
 NULL as inv_form_code,
 NULL as standard_reports,
 NULL as std_reports_text,
@@ -165,7 +165,7 @@ NULL as afm_contract,
 NULL as budget_high_low,
 NULL as tier_code,
 NULL as project_length,
-NULL as media_type,
+'HD' as media_type,
 'A' as project_status,
 'N' as wci_self_only,
 NULL as allow_work_dues,
@@ -391,7 +391,15 @@ NULL as allow_free6,
 NULL as allow_free7,
 NULL as allow_free8,
 NULL as ext_project_id,
-NULL as profile_class,
+CASE WHEN L.Description = 'COMMERCIAL' THEN 'COMM'
+	WHEN L.Description = 'FEATURES' THEN 'FILM'
+	WHEN L.Description = 'TELEVISION' THEN 'TV'
+	WHEN L.Description = 'LIVE VENUES' THEN 'LEV'
+	WHEN L.Description = 'MUSIC TOUR' THEN 'MUSIC'
+	WHEN L.Description = 'OVER THE TOP' THEN 'OTT'
+	WHEN L.Description = 'LIVE THEATRE' THEN 'THEATRE'
+	ELSE 'OTHER'
+END as profile_class,
 NULL as occlist_id,
 NULL as budget_max,
 NULL as airing_time,
@@ -402,7 +410,7 @@ NULL as network,
 NULL as platform_code,
 NULL as current_season,
 'N' as accrue_wci,
-NULL as partner_id,
+'NA' as partner_id,
 'N' as round_to_100th,
 NULL as aca_status_code,
 NULL as ach_dest_code,
@@ -426,6 +434,8 @@ NULL as pr_priority_ovrd,
 FROM CapsPay.Cl_Project P WITH (NOLOCK)  
 INNER JOIN CapsPay.vw_data_migration_clients C ON C.Client_Id = P.Client_Id
 INNER JOIN Capspay.Pr_Invoice_Group I WITH (NOLOCK) ON I.Project_Id = P.Project_Id AND I.Is_Deleted = 0 AND I.Is_Sent_To_Accounting = 1 AND YEAR(I.Pay_Date) >= 2024
+INNER JOIN CapsPay.Cl_Client A WITH (NOLOCK) ON A.Client_Id = C.Client_Id
+INNER JOIN CapsPay.Ax_Product_Line L WITH (NOLOCK) ON L.Product_Line_Id = A.Product_Line_Id AND L.Is_Deleted = 0
 WHERE 1=1
 AND P.Is_Deleted = 0
 AND P.Is_Active = 1
