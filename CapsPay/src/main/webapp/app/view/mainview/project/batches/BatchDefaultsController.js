@@ -13,6 +13,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
     isExcludeWeekends: false,
     isClose : false,
     view : null,
+    isCloseTimecardScreen : false,
 
     onAddPayType: function (btn) {
         var me = this;
@@ -284,6 +285,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                 var isHasUnsavedData = false;
                 isHasUnsavedData = me.isHasUnsavedData(null,null,null);
                 if (isHasUnsavedData) {
+                    isCloseTimecardScreen = true;
                     me.ErrorWindow('Warning', 'Modifying batch defaults will regenerate timecards, do you want to continue?', 'YES', function (btn) {
                         if (btn == 'ok') {
                             me.showProgressWindow('Saving, Please wait', 'Saving Batch Default Details...');
@@ -787,7 +789,7 @@ onBeforeClose : function () {
                         me.lookupReference('endDate').setValue(null);
                         me.lookupReference('isCombinedToOneLine').setValue(false);
                         me.lookupReference('isExcludeWeekends').setValue(false);
-                        Ext.ComponentQuery.query('project-batches')[0].getController().onClearBtnClick();
+                        Ext.ComponentQuery.query('project-batches')[0].getController().onClearBtnClick(me.isCloseTimecardScreen);
                         Ext.ComponentQuery.query('project-batches')[0].getController().lookupReference('batchesDefaultBtn').disable();
                         me.isClose = true;
                         me.view.close();
@@ -802,7 +804,7 @@ onBeforeClose : function () {
             me.lookupReference('endDate').setValue(null);
             me.lookupReference('isCombinedToOneLine').setValue(false);
             me.lookupReference('isExcludeWeekends').setValue(false);
-            Ext.ComponentQuery.query('project-batches')[0].getController().onClearBtnClick();
+            Ext.ComponentQuery.query('project-batches')[0].getController().onClearBtnClick(me.isCloseTimecardScreen);
             Ext.ComponentQuery.query('project-batches')[0].getController().lookupReference('batchesDefaultBtn').disable();
         }
     },
@@ -1364,8 +1366,6 @@ onBeforeClose : function () {
             jsonData: batchGrossDefaultsDtoList,
             success: function (response) {
                 try {
-                    //var result = Ext.decode(response.responseText);
-                    //me.checkTimecardsProcessed(timcardList.timecardHeaderId);
                 } catch (ex) {
                     Ext.MessageBox.hide();
                     if (ex.Message) {
