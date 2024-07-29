@@ -16,6 +16,57 @@ BEGIN
     DECLARE @V_Sql NVARCHAR(MAX);
 		DECLARE @V_Pay_Type_Id INT =(SELECT Pay_Type_Id FROM CapsPay.Pr_Pay_Type WHERE Pay_Type='675' AND Is_Deleted=0);
 
+   DECLARE @PIs_Do_Not_Show_Sick_Time BIT =0
+
+   SELECT @PIs_Do_Not_Show_Sick_Time=1
+   WHERE EXISTS (
+   SELECT 1
+   FROM CapsPay.Tc_Timecard_Header tch
+   JOIN CapsPay.Tc_Timecard_Gross tcg 
+   ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+   AND tcg.Is_Deleted=0
+   JOIN CapsPay.Hg_Contract hg
+   ON hg.Contract_Id = tcg.Contract_Id
+   AND hg.Is_Deleted=0 AND hg.Is_Active=1
+   WHERE tch.Pay_Sheet_Id=@V_Pay_Sheet_Id
+   AND ISNULL(hg.Is_Do_Not_Show_Sick_Time,0)=1
+   AND tch.Is_Deleted=0)
+
+   IF (@PIs_Do_Not_Show_Sick_Time=1)
+   BEGIN  
+
+   SELECT         null as   id,
+                  null as   is_accrual,
+                  null as   pay_date,
+                  null as   work_state1,
+                  null as   city1,
+                  null as   hours1,
+                  null as   accrued_hours1,
+                  null as   work_state2,
+                  null as   city2,
+                  null as   hours2,
+                  null as   accrued_hours2,
+                  null as   work_state3,
+                  null as   city3,
+                  null as   hours3,
+                  null as   accrued_hours3,
+                  null as   isShowLastPPBalance1,
+                  null as   isShowLastPPBalance2,
+                  null as   isShowLastPPBalance3,
+                  null as   Is_Covid_Sick_Time,
+                  null as   pay_sheet_id,
+                  null as   Verbiage1,
+                  null as   Verbiage2,
+                  null as   taken_hours1,
+                  null as   taken_hours2,
+                  null as   taken_hours3,
+                  null as   Is_Sf_Pay_Type
+				  WHERE 1=2
+
+				  RETURN;
+				  END
+
+
     DROP TABLE IF EXISTS #accrued_hours;
 
     CREATE TABLE #accrued_hours
@@ -664,7 +715,7 @@ INSERT INTO #taccrual2
                   csr.Client_Sick_Time_Accrual_Rule_Id IS NULL
                   AND sick.is_show_on_check_stub = 1
               )
-              OR csr.Is_Show_On_Check_Stub = 1
+              OR csr.Is_Show_On_Check_Stub = 1			  
           )
           AND ISNULL(stapd.Is_Covid_Sick_Time, 0) = 0
 		  AND ISNULL(stapd.Pay_Type_Id,0) =0
@@ -854,6 +905,8 @@ INSERT INTO #taccrual2
                   AND sick.is_show_on_check_stub = 1
               )
               OR ISNULL(poolclrule.Is_Show_On_Check_Stub, 0) = 1
+			 
+
           )
     GROUP BY stapd.Work_State,
              stapd.City,
@@ -956,8 +1009,8 @@ INSERT INTO #taccrual2
         INNER JOIN CapsPay.Sick_Time_Accrual_Rule sick
             ON sick.Rule_Id = stapd.rule_id
                AND ISNULL(sick.City, '') = ISNULL(stapd.City, '')
-               AND sick.Is_Deleted = 0
-    WHERE ((sick.is_show_on_check_stub = 1))
+               AND sick.Is_Deleted = 0			 
+    WHERE ISNULL(sick.is_show_on_check_stub,0) = 1
           AND ISNULL(stapd.Is_Covid_Sick_Time, 0) = 1
     GROUP BY stapd.Work_State,
              stapd.City,
@@ -1491,8 +1544,37 @@ LEFT JOIN CapsPay.Pr_Pay_Type ptr ON w1.Pay_Type_Id=ptr.Pay_Type_Id
              IIF(Is_Covid_Sick_Time = 1, 99, IIF(Is_Sf_Pay_Type=1, 100, is_accrual)),
              Is_Covid_Sick_Time OFFSET 0 ROWS FETCH NEXT 100 ROWS ONLY;
 			 END	
-    SET @V_Sql = N'Select * From #tresultser';
 
+
+
+    SET @V_Sql = N'Select id,
+                    is_accrual,
+                    pay_date,
+                    work_state1,
+                    city1,
+                    hours1,
+                    accrued_hours1,
+                    work_state2,
+                    city2,
+                    hours2,
+                    accrued_hours2,
+                    work_state3,
+                    city3,
+                    hours3,
+                    accrued_hours3,
+                    isShowLastPPBalance1,
+                    isShowLastPPBalance2,
+                    isShowLastPPBalance3,
+                    Is_Covid_Sick_Time,
+                    pay_sheet_id,
+                    Verbiage1,
+                    Verbiage2,
+                    taken_hours1,
+                    taken_hours2,
+                    taken_hours3,
+                    Is_Sf_Pay_Type From #tresultser ';
+
+	
     EXEC sp_executesql @Statement = @V_Sql;
 
 END;
