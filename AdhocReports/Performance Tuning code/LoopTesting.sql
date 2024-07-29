@@ -1,0 +1,68 @@
+			  DROP TABLE IF EXISTS stage
+				  CREATE TABLE stage (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    Timecard_Header_Id BIGINT NOT NULL,
+    Batch_Id BIGINT NOT NULL
+);
+INSERT INTO stage (Timecard_Header_Id, Batch_Id)
+SELECT DISTINCT Timecard_Header_Id,Batch_Id
+FROM CapsPay.Tc_Timecard_Header
+WHERE Is_Deleted =0 
+AND Batch_Id IN ( 1390569, 145219, 1389133, 1389171, 1565948, 119199, 1389982, 1390822, 1389799, 1565950, 1565947,
+                    1389298, 1389503, 268682, 1565949, 115546, 1506332, 1503633, 1653277, 1390498, 867973, 1655954,
+                    871324, 853195, 1390468, 179009, 393354, 1389128, 1319131, 1032486, 1328409, 1326555, 248416,
+                    160594, 519889, 1390045, 519609, 1389911, 521693, 1324479, 115648, 693281, 1301803, 781700, 903144,
+                    214894, 646192, 817401, 190371, 821631, 798249, 1389574, 802911, 190355, 821573, 798239, 200608,
+                    187186, 837364, 180786, 855613, 853100, 695615, 647332, 855635, 215136, 117727, 860192, 841826,
+                    205058, 344083, 193737, 307645, 826652, 193726, 850995, 826601, 666257, 270652, 202341, 293521,
+                    1646244, 670391, 131400, 124375, 116279, 883822, 221800, 208429, 738497, 307610, 225267, 833186,
+                    833172, 196886, 957684, 817408, 783580, 613330, 315432, 617061, 211586, 829646, 617240, 311627,
+                    183936, 131405, 829695, 127805, 865418, 864735, 837351, 642773, 196863, 134904, 841863, 689514,
+                    218155, 202301, 675242, 598792, 218144, 651673, 346710, 177267, 120778, 860169, 315450, 783556,
+                    323673, 319308, 225257, 215160, 642887, 638816, 351273, 221798, 142239, 869377, 343335, 343281,
+                    329035, 149062, 142242, 293564, 666037, 622336, 117719, 622442, 613402, 594185, 470930, 1650402,
+                    125642, 124374, 208436, 138554, 598701, 589474, 228788, 475128, 362776, 719433, 674902, 493590,
+                    638793, 362773, 355144, 497690, 396698, 778593, 846224, 635205, 395876, 311611, 589418, 802860,
+                    594166, 355152, 1559038, 493338, 358705, 326089, 1505414, 394198, 358704, 1048788, 694641, 670497,
+                    1648429, 456007, 400024, 329077, 286128, 764511, 1392835, 145473, 883660, 646675, 326078
+                  )
+				  ORDER BY Timecard_Header_Id DESC
+
+	
+
+
+
+DECLARE @Timecard_Header_Id BIGINT
+DECLARE @Batch_Id BIGINT
+DECLARE @Current_Id INT
+DECLARE @Max_Id INT
+
+DECLARE @BatchIds TABLE (Batch_Id BIGINT PRIMARY KEY)
+
+INSERT INTO @BatchIds (Batch_Id)
+SELECT DISTINCT Batch_Id FROM stage
+
+DECLARE @Current_Batch_Id BIGINT
+SET @Current_Batch_Id = (SELECT MIN(Batch_Id) FROM @BatchIds)
+
+WHILE @Current_Batch_Id IS NOT NULL
+BEGIN
+    SET @Current_Id = (SELECT MIN(id) FROM stage WHERE Batch_Id = @Current_Batch_Id)
+    SET @Max_Id = (SELECT MAX(id) FROM stage WHERE Batch_Id = @Current_Batch_Id)
+
+    WHILE @Current_Id IS NOT NULL AND @Current_Id <= @Max_Id
+    BEGIN
+        SELECT @Timecard_Header_Id = Timecard_Header_Id
+        FROM stage
+        WHERE id = @Current_Id AND Batch_Id = @Current_Batch_Id
+
+        EXEC [CapsPay].[usp_htg_get_timecard_details_list_test] 
+            @P_Tch_Id = @Timecard_Header_Id,
+            @P_Batch_Id = @Current_Batch_Id
+
+        SET @Current_Id = (SELECT MIN(id) FROM stage WHERE id > @Current_Id AND Batch_Id = @Current_Batch_Id)
+    END
+
+    SET @Current_Batch_Id = (SELECT MIN(Batch_Id) FROM @BatchIds WHERE Batch_Id > @Current_Batch_Id)
+END
+
