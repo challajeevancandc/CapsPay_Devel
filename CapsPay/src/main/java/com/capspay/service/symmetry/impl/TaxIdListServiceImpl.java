@@ -1,5 +1,6 @@
 package com.capspay.service.symmetry.impl;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.symmetry.TaxIdLIstDAO;
 import com.capspay.dao.symmetry.impl.TaxIdLIstDAOImpl;
 import com.capspay.dto.symmetry.JurisdictionDataDTO;
@@ -20,8 +21,12 @@ public class TaxIdListServiceImpl implements TaxIdListService {
     private static final Logger logger = LoggerFactory.getLogger(TaxIdListServiceImpl.class);
     @Autowired
     TaxIdLIstDAO taxIdListDAO;
+
+    @Autowired
+    CommonDao commonDao;
     public Boolean saveTaxItems(TaxIDListResponseDTO taxIDListResponse) {
         try {
+            commonDao.saveAPILog("saveTaxItems", "Started saveTaxItems", "Loading Canada tax types", "");
             for (TaxItemDTO taxItemDTO : taxIDListResponse.getTaxItem()) {
                 CanadaTaxItem canadaTaxItem = new CanadaTaxItem();
                 Long taxId = taxIdListDAO.findCanadaTaxItem(taxItemDTO.getUniqueTaxID());
@@ -80,8 +85,10 @@ public class TaxIdListServiceImpl implements TaxIdListService {
                 taxIdListDAO.saveOrUpdateCanadaTaxItem(canadaTaxItem);
 
             }
+            commonDao.saveAPILog("saveTaxItems", "End of saveTaxItems", "Canada Tax items and Jurisdictions loaded successfully", "");
         } catch (Exception e) {
             logger.error("Error while saving tax items", e);
+            commonDao.saveAPILog("saveTaxItems", "Exception at saveTaxItems", "Exception occurred at saveTaxItems : "+e.getStackTrace(), "");
             return false;
         }
         return true;
