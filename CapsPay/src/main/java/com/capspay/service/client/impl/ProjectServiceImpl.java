@@ -896,41 +896,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			}
 			
 			if(projectInfo != null) {
-				
-				int isProjectOnboardedBefore = projectInfo.getIsStudioPlusFolderCreated();
-				if((CommonUtil.nullCheck(projectInfo.getIsStudioPlusClientFolderCreated()) != 0 || CommonUtil.nullCheck(projectInfo.getIsEnabledForAutomation()) != 0) && 
-						(CommonUtil.nullCheck(projectInfo.getIsStudioPlusClientFolderCreated()) == 1) || CommonUtil.nullCheck(projectInfo.getIsEnabledForAutomation()) == 1) {
-					try {
-						if(projectDto.getDeleted() == 0) {
-							commonDao.saveAPILog(methodName, "Studio",projectDto.getProjectId() +" :createFolderOnStusioPlus starts","");
-							projectDto = createFolderOnStusioPlus(projectDto, projectInfo, isNewProject);
-						}
-						if((projectDto.getIsOnboardedToStudioPlus() == 1 && isProjectOnboardedBefore == 0) ||
-								(projectDto.getIsOnboardedToStudioPlus() == 0 && isProjectOnboardedBefore == 1)) {
-							commonDao.saveAPILog(methodName, "Studio",projectDto.getProjectId() +": addUserProvisionToFolders starts","");
-							projectDto=addUserProvisionToFolders(projectDto);
-						}	
-					}catch (Exception e) {
-						String msg = null;
-						if(StringUtils.isNotBlank(e.getMessage())) {
-							msg = e.getMessage();
-						}else if(projectDto.getDeleted() == 0) {
-							msg = "Error while creating folder in Studio+ for project/while giving access to the coordinators for project  "+projectDto.getProjectName();
-						}else {
-							msg = "Error while removing access to the coordinators for project  "+projectDto.getProjectName();
-						}
-						commonDao.saveAPILog(methodName, "Studio",projectDto.getProjectId() +": " +msg,"");
-						throw new Exception(msg);
-					}
-				} else {
-					if(projectDto.getIsOnboardedToStudioPlus() == 1 && isProjectOnboardedBefore == 0) {
-						commonDao.saveAPILog(methodName, "Studio",projectDto.getProjectId() +" : Client is neither Onboarded to Studio+ nor Enabled for Automation ","");
-								throw new Exception("Client is neither Onboarded to Studio+ nor Enabled for Automation for project id : "+projectDto.getProjectId());
-					}
-				}
-			}
-			
-			if(projectInfo != null) {
 				if(CommonUtil.nullCheck(projectInfo.getIsEnabledForAutomation()) == 1) {
 					if(CommonUtil.nullCheck(projectDto.getIsOnboardedToStudioPlus())==1 
 							&& projectDto.getIsWhiteListedInIPCP()!=null && projectDto.getIsWhiteListedInIPCP()==1) {
