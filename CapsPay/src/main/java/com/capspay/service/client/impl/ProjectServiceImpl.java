@@ -936,11 +936,11 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							} else {
 								if (responseDto != null && responseDto.getResult() != null) {
 									logger.info(projectDto.getProjectId() + " failed to onboard to IPCP with status " + responseDto.getResult().getResponseMessage());
-									commonDao.saveAPILog(methodName, "Studio", "failed to onboard to IPCP with status for this project id " + projectDto.getProjectId(), projectDto.getUpdateUser() + "");
+									commonDao.saveAPILog(methodName, "Studio", "failed to onboard to IPCP with status"+responseDto.getResult().getResponseMessage()+" for this project id "+ projectDto.getProjectId(), projectDto.getUpdateUser() + "");
 								}
 								if (!"Project already exists.".equals(responseDto.getResult().getResponseMessage())) {
 									logger.info("Error contacting ipcp for whitelisting for project id : " + projectDto.getProjectId());
-									commonDao.saveAPILog(methodName, "Studio", "Error contacting ipcp for whitelisting for project id " + projectDto.getProjectId(), projectDto.getUpdateUser() + "");
+									commonDao.saveAPILog(methodName, "Studio", "Error contacting ipcp for whitelisting "+responseDto.getResult().getResponseMessage()+" for this project id" + projectDto.getProjectId(), projectDto.getUpdateUser() + "");
 								}
 							}
 						}
