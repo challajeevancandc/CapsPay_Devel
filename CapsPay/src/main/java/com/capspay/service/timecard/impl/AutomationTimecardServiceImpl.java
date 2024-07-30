@@ -414,7 +414,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 	//@Retryable(value = Exception.class, maxAttempts = 3, backoff = @Backoff(delay = 500))
 	public void uploadBatchFilesToStudioPlus(BatchFileUploadDto batchFileUploadDto) throws Exception{
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		commonDao.saveAPILog(methodName, "BatchRF","AutomationTimercardService -> uploadBatchFilesToStudioPlus | " + batchFileUploadDto.getBatchId(), null);
+		commonDao.saveAPILog(methodName, "BatchRF","uploadBatchFilesToStudioPlus started for batchId | " + batchFileUploadDto.getBatchId(), null);
 		FileDataVO fileDetailsVo = new FileDataVO();
 		fileDetailsVo.setProjectId(batchFileUploadDto.getProjectId());
 		fileDetailsVo.setProjectName(batchFileUploadDto.getProjectName());
@@ -700,7 +700,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 	//@Retryable(value = Exception.class, maxAttempts = 3, backoff = @Backoff(delay = 2000))
 	public FileUploadFinishResponseDto uploadToStudioPlus(FileDataVO fileDetailsVo, BatchFileUploadDto batchFileUploadDto, int retryCount) throws Exception{
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		commonDao.saveAPILog(methodName, "BatchRF","uploadToStudioPlus - retryCount "+ retryCount +" for batch "+batchFileUploadDto.getBatchId(), null);
+		commonDao.saveAPILog(methodName, "BatchRF","uploadToStudioPlus started with retryCount "+ retryCount +" for batchId "+batchFileUploadDto.getBatchId(), null);
 		logger.info("AutomationTimecardServiceImpl -> uploadToStudioPlus - retryCount : "+retryCount);
 		FileUploadFinishResponseDto response=null;
 		try {
