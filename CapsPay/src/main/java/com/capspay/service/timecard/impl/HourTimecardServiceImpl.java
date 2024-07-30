@@ -1617,10 +1617,10 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			return hourTimecardDto;
 		} catch (Exception e) {
 			TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
-			timecardPaidGrossHeaderDto.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
-			timecardPaidGrossHeaderDto.setUpdateUser(hourTimecardDto.getUpdateUser());
+			timecardPaidGrossHeaderDto.setTimecardHeaderId(timecardHeaderDto.getTimecardHeaderId());
+			timecardPaidGrossHeaderDto.setUpdateUser(timecardHeaderDto.getUpdateUser());
 			timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, 4);
-			commonDao.saveAPILog(methodName, "getUpdatedTimecardGross", "Exception occurred for Timecard :"+hourTimecardDto.getTimecardHeaderId()+ " " +ExceptionUtils.getStackTrace(e), hourTimecardDto.getUpdateUser() + "");
+			commonDao.saveAPILog(methodName, "getUpdatedTimecardGross", "Exception occurred for Timecard :"+timecardHeaderDto.getTimecardHeaderId()+ " " +ExceptionUtils.getStackTrace(e), timecardHeaderDto.getUpdateUser() + "");
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			if(htgLog!=null) {
 				TcHtgLog logs=new TcHtgLog();
@@ -1654,6 +1654,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			totalHourlyPayRate = totalHourlyPayRate.add(hourTimecardGrossDto.getHourlyPayRate()==null?BigDecimal.ZERO:hourTimecardGrossDto.getHourlyPayRate());
 		}
 		DateTimeFormatter formatter;
+        if (hourTimecardDto.getIsPaidGrossFlow() == null) {
+            hourTimecardDto.setIsPaidGrossFlow(0);
+        }
 		if(hourTimecardDto.getIsPaidGrossFlow() == 1) {
 			formatter = DateTimeFormatter.ofPattern("MM/dd/yyyy");
 		} else {
