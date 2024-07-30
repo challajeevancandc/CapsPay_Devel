@@ -80,7 +80,7 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Header]
 [Source] Varchar(50) NULL,
 [Paid_Gross] DECIMAL (20,2) NULL CONSTRAINT [DF_Tc_Timecard_Header_Paid_Gross] DEFAULT ((0.00)),
 [Status] TINYINT NULL,
-[Is_Batch_Default] BIT  NOT NULL CONSTRAINT [DF_Tc_Timecard_Header_Is_Batch_Default] DEFAULT ((0))
+[Is_Batch_Default] BIT NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Header] ADD CONSTRAINT [PK_Tc_Timecard_Header] PRIMARY KEY CLUSTERED  ([Timecard_Header_Id]) ON [PRIMARY]
