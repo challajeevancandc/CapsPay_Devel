@@ -25,6 +25,7 @@ import com.capspay.utils.FileStatusEnum;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import javax.servlet.http.HttpServletRequest;
 import org.apache.commons.fileupload.disk.DiskFileItem;
+import org.apache.commons.lang.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -131,15 +132,13 @@ public class ReviewFilesUploadService {
 			Map<Long, Integer> fmsBatchMap=new HashMap<Long, Integer>();
 			List<Integer> batchLst=null;//uploadBatchLst.stream().distinct().collect(Collectors.toList());
 		 	int retryCount=3;
-
-		 	commonDao.saveAPILog(methodName, step,uploadBatchLst.size()+" Batch(es) File started to upload to Studio+", updateUser.toString());
+		 	commonDao.saveAPILog(methodName, step,uploadBatchLst.size()+" Batch(es) "+uploadBatchLst.stream().map(data->data.getBatchId()+"").collect(Collectors.joining(","))+" File started to upload to Studio+", updateUser.toString());
 			for (final BatchFileUploadDto batchFileUploadDto : uploadBatchLst) {
 				try {
 					if(!batchMap.keySet().contains(batchFileUploadDto.getBatchId())) {
 						batchFileUploadDto.setUpdateUser(updateUser);
 						automationTimecardService.uploadBatchFilesToStudioPlus(batchFileUploadDto);
 						long batchId=batchFileUploadDto.getBatchId();
-						//batchLst=uploadBatchLst.stream().filter(e -> batchId==e.getBatchId()).collect(Collectors.toList());
 						batchLst=batchDao.getFileInputIds(batchId);
 						if(batchLst!=null && batchLst.size()>0) {
 						   commonDao.saveAPILog(methodName, step, "Batch List Size " + batchLst.size(), updateUser + "");
@@ -173,7 +172,7 @@ public class ReviewFilesUploadService {
 					msg.setLength(0);
 					batchMap.put(batchFileUploadDto.getBatchId(), 0);
 				}
-				commonDao.saveAPILog(methodName, step,uploadCount+" Batch File Uploaded to Studio+ and "+failCount+" Batch File Failed to Upload out of total "+uploadBatchLst.size()+" Batch(es)", updateUser.toString());
+				commonDao.saveAPILog(methodName, step,uploadCount+" Batch "+batchFileUploadDto.getBatchId()+ " File Uploaded to Studio+ and "+failCount+" Batch File Failed to Upload out of total "+uploadBatchLst.size()+" Batch(es)", updateUser.toString());
 			}
 			commonDao.saveAPILog(methodName, step,uploadCount+" Batch(es) Timecard started to Send to IPCP", updateUser.toString());
 			uploadCount=0;
@@ -267,7 +266,7 @@ public class ReviewFilesUploadService {
 					fileInput.setBatchId(batchFileUploadDto.getBatchId());
 					fileInput.setIsReviewed(0);
 					fileInput.setFileType("Payroll_Backup");
-					fileInput.setCreatedBy(batchFileUploadDto.getCreatedBy());
+					fileInput.setCreatedBy(updateUser);
 					fileInput.setCreatedOn(new Date());
 					fileInput.setUpdatedBy(null);
 					fileInput.setUpdatedOn(null);
@@ -308,7 +307,7 @@ public class ReviewFilesUploadService {
 				}
 			} catch (final Exception e) {
 				logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-				commonDao.saveAPILog("uploadFilesToFMSTemplate", step, "File uploaded failed to FMS for Batch " + uploadBatchLst.stream().map(BatchFileUploadDto::getBatchId).collect(Collectors.toList()) + "Reason -" + e.getMessage(), updateUser + "");
+				commonDao.saveAPILog("uploadFilesToFMSTemplate", step, "File uploaded failed to FMS for Batch " + uploadBatchLst.stream().map(BatchFileUploadDto::getBatchId).collect(Collectors.toList()) + "Reason -" + ExceptionUtils.getStackTrace(e), updateUser + "");
 			}
 
 		}
