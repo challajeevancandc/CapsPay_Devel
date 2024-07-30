@@ -820,7 +820,7 @@ BEGIN
 			WHERE    EXISTS (
 			  SELECT 1 FROM   CapsPay.Eo_Eor_Employee_Payment hemp 
 			   WHERE hemp.Eor_Employee_Id=emplist.eorEmployeeId AND hemp.Is_Deleted=0 AND 
-			   hemp.Last_Payroll_Input_Id=(SELECT PayrollInputId FROM #emp_list WHERE fileType='DD' AND eorEmployeeId=hemp.Eor_Employee_Id ) )
+			   hemp.Last_Payroll_Input_Id IN (SELECT PayrollInputId FROM #emp_list WHERE fileType='DD' AND eorEmployeeId=hemp.Eor_Employee_Id ) )
 
 			   UPDATE emplist
 			SET emplist.isUpdate=1 
@@ -979,7 +979,7 @@ BEGIN
 			WHERE    EXISTS (
 			  SELECT 1 FROM   CapsPay.Eo_Eor_Employee_Payment hemp 
 			   WHERE hemp.Eor_Employee_Id=emplist.eorEmployeeId AND hemp.Is_Deleted=0 AND 
-			   hemp.Last_Payroll_Input_Id=(SELECT PayrollInputId FROM #emp_list WHERE fileType='DD' AND eorEmployeeId=hemp.Eor_Employee_Id ) )
+			   hemp.Last_Payroll_Input_Id IN (SELECT PayrollInputId FROM #emp_list WHERE fileType='DD' AND eorEmployeeId=hemp.Eor_Employee_Id ) )
 
 			   UPDATE emplist
 			SET emplist.isUpdate=1 
