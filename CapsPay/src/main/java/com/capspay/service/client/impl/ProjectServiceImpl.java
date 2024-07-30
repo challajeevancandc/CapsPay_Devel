@@ -896,10 +896,46 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			}
 			
 			if(projectInfo != null) {
+				
+				int isProjectOnboardedBefore = projectInfo.getIsStudioPlusFolderCreated();
+				if((CommonUtil.nullCheck(projectInfo.getIsStudioPlusClientFolderCreated()) != 0 || CommonUtil.nullCheck(projectInfo.getIsEnabledForAutomation()) != 0) && 
+						(CommonUtil.nullCheck(projectInfo.getIsStudioPlusClientFolderCreated()) == 1) || CommonUtil.nullCheck(projectInfo.getIsEnabledForAutomation()) == 1) {
+					try {
+						if(projectDto.getDeleted() == 0) {
+							commonDao.saveAPILog(methodName, "Studio",projectDto.getProjectId() +" :createFolderOnStusioPlus starts","");
+							projectDto = createFolderOnStusioPlus(projectDto, projectInfo, isNewProject);
+						}
+						if((projectDto.getIsOnboardedToStudioPlus() == 1 && isProjectOnboardedBefore == 0) ||
+								(projectDto.getIsOnboardedToStudioPlus() == 0 && isProjectOnboardedBefore == 1)) {
+							commonDao.saveAPILog(methodName, "Studio",projectDto.getProjectId() +": addUserProvisionToFolders starts","");
+							projectDto=addUserProvisionToFolders(projectDto);
+						}	
+					}catch (Exception e) {
+						String msg = null;
+						if(StringUtils.isNotBlank(e.getMessage())) {
+							msg = e.getMessage();
+						}else if(projectDto.getDeleted() == 0) {
+							msg = "Error while creating folder in Studio+ for project/while giving access to the coordinators for project  "+projectDto.getProjectName();
+						}else {
+							msg = "Error while removing access to the coordinators for project  "+projectDto.getProjectName();
+						}
+						commonDao.saveAPILog(methodName, "Studio",projectDto.getProjectId() +": " +msg,"");
+						throw new Exception(msg);
+					}
+				} else {
+					if(projectDto.getIsOnboardedToStudioPlus() == 1 && isProjectOnboardedBefore == 0) {
+						commonDao.saveAPILog(methodName, "Studio",projectDto.getProjectId() +" : Client is neither Onboarded to Studio+ nor Enabled for Automation ","");
+								throw new Exception("Client is neither Onboarded to Studio+ nor Enabled for Automation for project id : "+projectDto.getProjectId());
+					}
+				}
+			}
+			
+			if(projectInfo != null) {
 				if(CommonUtil.nullCheck(projectInfo.getIsEnabledForAutomation()) == 1) {
 					if(CommonUtil.nullCheck(projectDto.getIsOnboardedToStudioPlus())==1 
 							&& projectDto.getIsWhiteListedInIPCP()!=null && projectDto.getIsWhiteListedInIPCP()==1) {
 						logger.info(projectDto.getProjectId()+" - Start White Listing on IPCP for project id : "+projectDto.getProjectId());
+						commonDao.saveAPILog(methodName, "Studio", "- Start White Listing on IPCP for project id " + projectDto.getProjectId(), projectDto.getUpdateUser() + "");
 						Map<Integer, Integer> assessmentTypeMap=new HashMap<Integer, Integer>();
 						assessmentTypeMap.put(1, 4);
 						assessmentTypeMap.put(2, 5);
@@ -907,30 +943,34 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						int assesmentType=projectDto.getIpcpAssessmentType();
 						
 						IpcpProjectDto ipcpProjectDto=projectDao.getProjectDetailsToOnboard(projectDto.getProjectId());
-						ipcpProjectDto.setProjectAssessmentType(assessmentTypeMap.get(projectDto.getIpcpAssessmentType()));
-						
-						responseDto=updateOnboardingDetailsToIpcp(ipcpProjectDto);
-						commonDao.saveAPILog("onboardProjectToStudioPlus", "updateDetailsToIpcpComplete","updateOnboardingDetailsToIpcp completed for project id : "+projectDto.getProjectId(), null);
-						logger.info("updateOnboardingDetailsToIpcp completed for project id : "+projectDto.getProjectId());
+						if(ipcpProjectDto!=null) {
+							ipcpProjectDto.setProjectAssessmentType(assessmentTypeMap.get(projectDto.getIpcpAssessmentType()));
 
-						ipcpProjectDto.setId(responseDto.getResult().getProjectId());
-						ipcpProjectDto.setProjectAssessmentType(assesmentType);
-						commonDao.saveAPILog("onboardProjectToStudioPlus", "updateDetailsToIpcpComplete","assesmenttype seting for project id : "+projectDto.getProjectId(), null);
-						if(responseDto.getResult().getIsSuccess()) {
+							responseDto = updateOnboardingDetailsToIpcp(ipcpProjectDto);
+							commonDao.saveAPILog(methodName, "Studio", "updateOnboardingDetailsToIpcp completed for project id " + projectDto.getProjectId(), projectDto.getUpdateUser() + "");
+							logger.info("updateOnboardingDetailsToIpcp completed for project id : " + projectDto.getProjectId());
+
 							ipcpProjectDto.setId(responseDto.getResult().getProjectId());
-							projectDao.saveIpcpOnboardingDetails(ipcpProjectDto);
-							commonDao.saveAPILog("onboardProjectToStudioPlus", "updateDetailsToIpcpComplete","White Listing on IPCP completed for project id : "+projectDto.getProjectId(), null);
-							logger.info("White Listing on IPCP completed for project id : "+projectDto.getProjectId());
-						}else {
+							ipcpProjectDto.setProjectAssessmentType(assesmentType);
 
-							if (responseDto != null && responseDto.getResult() != null) {
-								logger.info(projectDto.getProjectId()+" failed to onboard to IPCP with status "+responseDto.getResult().getResponseMessage());
-							}
-							if(!"Project already exists.".equals(responseDto.getResult().getResponseMessage())) {
-								logger.info("Error contacting ipcp for whitelisting for project id : "+projectDto.getProjectId());
+							if (responseDto.getResult().getIsSuccess()) {
+								ipcpProjectDto.setId(responseDto.getResult().getProjectId());
+								projectDao.saveIpcpOnboardingDetails(ipcpProjectDto);
+								logger.info("White Listing on IPCP completed for project id : " + projectDto.getProjectId());
+								commonDao.saveAPILog(methodName, "Studio", "White Listing on IPCP completed for project id " + projectDto.getProjectId(), projectDto.getUpdateUser() + "");
+							} else {
+								if (responseDto != null && responseDto.getResult() != null) {
+									logger.info(projectDto.getProjectId() + " failed to onboard to IPCP with status " + responseDto.getResult().getResponseMessage());
+									commonDao.saveAPILog(methodName, "Studio", "failed to onboard to IPCP with status"+responseDto.getResult().getResponseMessage()+" for this project id "+ projectDto.getProjectId(), projectDto.getUpdateUser() + "");
+								}
+								if (!"Project already exists.".equals(responseDto.getResult().getResponseMessage())) {
+									logger.info("Error contacting ipcp for whitelisting for project id : " + projectDto.getProjectId());
+									commonDao.saveAPILog(methodName, "Studio", "Error contacting ipcp for whitelisting "+responseDto.getResult().getResponseMessage()+" for this project id" + projectDto.getProjectId(), projectDto.getUpdateUser() + "");
+								}
 							}
 						}
-							
+					}else{
+						commonDao.saveAPILog(methodName, "Studio", "No data found for " + projectDto.getProjectId(), projectDto.getUpdateUser() + "");
 					}
 				}else {
 					if(CommonUtil.nullCheck(projectDto.getIsWhiteListedInIPCP()) == 1 && projectInfo.getIsIpcpFolderCreated() == 0 ) {
@@ -938,9 +978,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					}
 				}
 			}
-			
 		}else {
 			logger.info("Studio Plus Properties are not configured for project id : "+projectDto.getProjectId());
+			commonDao.saveAPILog(methodName, "Studio", "Client is not Enabled for Automation for project id " + projectDto.getProjectId(), projectDto.getUpdateUser() + "");
 		}
 		
 		return projectDto;
