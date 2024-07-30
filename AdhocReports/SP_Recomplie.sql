@@ -27,7 +27,7 @@ SELECT @c = COUNT(*) FROM #tmp;
         -- Construct dynamic SQL for recompilation
         SET @sql = (SELECT CONCAT('EXEC sp_recompile ', '''', Obj_Name, '''') FROM #tmp WHERE id = @i);
         
-        INSERT INTO ADMINDB.dbo.Recompile_SP (Obj_Name,Elapsed_Time_Seconds) 
+        INSERT INTO ADMINDB.dbo.Recompiled_Stored_Procedures (Obj_Name,Elapsed_Time_Seconds) 
         SELECT Obj_Name,Elapsed_Time FROM #tmp WHERE id = @i;
         EXEC sp_executesql @sql;
         SET @i = @i + 1;
