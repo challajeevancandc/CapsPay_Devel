@@ -141,7 +141,9 @@ public class ReviewFilesUploadService {
 						long batchId=batchFileUploadDto.getBatchId();
 						//batchLst=uploadBatchLst.stream().filter(e -> batchId==e.getBatchId()).collect(Collectors.toList());
 						batchLst=batchDao.getFileInputIds(batchId);
-						commonDao.saveAPILog(methodName, step,"Batch List Size "+batchLst.size(), updateUser+"");
+						if(batchLst!=null && batchLst.size()>0) {
+						   commonDao.saveAPILog(methodName, step, "Batch List Size " + batchLst.size(), updateUser + "");
+						}
 						for(int fileInputId : batchLst) {
 							commonDao.saveAPILog(methodName, step,"File uploaded to Studio+ for Batch "+batchId, updateUser+"");
 							batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.UploadedToStudioPlus.getStatus(),
@@ -205,7 +207,7 @@ public class ReviewFilesUploadService {
 						 auth = counter % 10 == 0 ? null : auth;
 						 commonDao.saveAPILog(methodName, step,"send batch timecards to IPCP started "+batchId, updateUser.toString());
 						 ipcpResponse = automationTimecardService.sendBatchTimecardsToIpcp(auth, obj, retryCount, batchId, updateUser, payrollInput.getPayrollInputId());
-						 if (ipcpResponse != null & ipcpResponse.getResult().length() > 0 && ipcpResponse.getIsSuccess()) {
+						 if (ipcpResponse != null && ipcpResponse.getResult() != null && !ipcpResponse.getResult().isEmpty() && ipcpResponse.getIsSuccess()) {
 						 	commonDao.saveAPILog(methodName, step,"response after batch timecards To IPCP completed "+batchId+"|"+ipcpResponse.getResult(), updateUser.toString());
 						 	final AutomationInput input = new AutomationInput();
 						 	input.setPackageTrackingId(ipcpResponse.getResult());
