@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : ['CapsPay.view.common.CustomForm', 'CapsPay.view.common.CustomCombo'],
+	requires : ['CapsPay.view.common.CustomForm', 'CapsPay.view.common.CustomCombo','CapsPay.util.grid.InputMask'],
 	xtype : 'client-clientemployeeform',
 	autoScroll : true,
 	bodyPadding : '5 10 5 10',
@@ -56,14 +56,31 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeForm', {
 		xtype : 'fieldcontainer',
 		layout : 'hbox',
 		items : [{
-			xtype : 'customtextfield',
+			xtype : 'textfield',
 			fieldLabel : 'SSN',
 			maxWidth : 250,
 			width : '35%',
 			labelWidth : 125,
 			// allowBlank : false,
 			name : 'sscn',
-			reference : 'txtSsn'
+			reference : 'txtSsn',
+			//maskRe : /[+0-9]/,
+			maskType : 'sscn',
+			//add input mask plugin
+			//plugins : 'inputmask',
+			//pluginId : 'inputmask',
+			plugins : {
+				ptype : 'inputmask',
+				mask : '999-99-9999'
+			},
+			emptyText : '___-__-____',
+			maxLength : 11,
+			enforceMaxLength : true,
+			enableKeyEvents : true,
+			listeners : {
+				change : 'onSsnKeyUp',
+				specialkey: 'onSpecialKey'
+			}
 		}, {
 			xtype : 'textfield',
 			fieldLabel : 'Email',

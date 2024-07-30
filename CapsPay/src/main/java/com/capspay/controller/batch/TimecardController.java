@@ -28,8 +28,9 @@ import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dto.client.ClientCoordinatorDto;
 import com.capspay.dto.projects.BatchGrossDefaultDetailDto;
 import com.capspay.dto.security.ClientUserEmailDto;
-import com.capspay.dto.timecard.TimecardHeaderDto;
+import com.capspay.dto.timecard.*;
 import com.capspay.model.eor.EorEmployeeDeduction;
+import com.capspay.utils.*;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.io.FileUtils;
@@ -64,9 +65,6 @@ import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.eor.EorEmployeeCloneSSNListDto;
 import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
-import com.capspay.dto.timecard.CrewTimecardHeaderDto;
-import com.capspay.dto.timecard.FileInputDto;
-import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.model.common.TcHtgLog;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.eor.EorEmployeeService;
@@ -80,11 +78,6 @@ import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.OneDaySagTimecardService;
 import com.capspay.service.timecard.TimecardIoService;
-import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.CommonUtil;
-import com.capspay.utils.DateUtil;
-import com.capspay.utils.FileStatusEnum;
-import com.capspay.utils.ResponseList;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -765,10 +758,13 @@ public class TimecardController extends ErrorHandlingController {
 							hourTimecardDto.setTotalGross(crewTimecardDto.getTotalEmployeeGross());
 							htgDeductionService.calculateHtgDeductions(hourTimecardDto,htgLog);
 							// get call for employee 401K deductions rate
-							Integer fringeResult = -1;
-							fringeResult = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, true,htgLog);
-							if (result >= 0) {
-								timecardIoService.updatePayCodes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getBatchId());
+							if (!crewTimecardDto.getBatchType().equals("ACCR-PAYOUT")) {
+								result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, true,htgLog);
+								if (result >= 0) {
+									timecardIoService.updatePayCodes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getBatchId());
+								}else {
+									isErrored = true;
+								}
 							}
 						}
 					} 
@@ -1222,5 +1218,41 @@ public class TimecardController extends ErrorHandlingController {
 	@RequestMapping(value = "timecardController/isFileUploaded", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody  void isFileUploaded(Long batchId) throws Exception {
 		timecardService.isFileUploaded(batchId);
+	}
+
+    @RequestMapping(value = "timecardController/computeBatchNotifier", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody  List<Map<String, Object>> computeBatchNotifier(Long batchId, Integer userId) throws Exception {
+		try {
+			timecardService.updateBatchStatus(batchId, userId, "Running");
+
+			List<Map<String, Object>> timecardHeaderList = timecardDao.getTimecardHedaerIdList(batchId);
+			if (timecardHeaderList != null && timecardHeaderList.size() > 0) {
+				timecardHeaderList.stream().forEach(tch -> {
+					TimecardPaidGrossHeaderDto timecardHeaderDto = new TimecardPaidGrossHeaderDto();
+					List<Long> timecardHeaderId = new ArrayList<>();
+					timecardHeaderId.add((Long) tch.get("timecardHeaderId"));
+					timecardHeaderDto.setTimecardHeaderId(timecardHeaderId.get(0));
+					timecardHeaderDto.setUpdateUser(userId);
+
+					try {
+						timecardService.updateTimeCardStatus(timecardHeaderDto, TimecardHeaderStatusUtils.getStatusValue("QUEUE"));
+						timecardService.computeBatchNotifier(timecardHeaderId, userId, (Integer) tch.get("projectId"));
+						timecardService.updateTimeCardStatus(timecardHeaderDto, TimecardHeaderStatusUtils.getStatusValue("RUNNING"));
+					} catch (Exception e) {
+						try {
+							timecardService.updateTimeCardStatus(timecardHeaderDto, TimecardHeaderStatusUtils.getStatusValue("ERRORED"));
+						} catch (Exception ex) {
+							throw new RuntimeException(ex);
+						}
+						logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+					}
+
+				});
+			}
+			return timecardHeaderList;
+		} catch (Exception e) {
+			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+			throw e;
+		}
 	}
 }

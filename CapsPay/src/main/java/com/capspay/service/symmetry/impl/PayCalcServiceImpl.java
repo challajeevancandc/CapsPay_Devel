@@ -9,7 +9,10 @@ import com.capspay.dto.symmetry.*;
 import com.capspay.model.eor.EorTax;
 import com.capspay.model.symmetry.CanadaTaxItem;
 import com.capspay.model.symmetry.JurisdictionData;
+import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.symmetry.PayCalcService;
+import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.GtnConstants;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -55,6 +58,9 @@ public class PayCalcServiceImpl implements PayCalcService {
     GtnCalculationDao gtnCalculationDao;
 
     @Autowired
+    GtnCalculationService gtnCalculationService;
+
+    @Autowired
     CommonDao commonDao;
 
     public Boolean calculateCanadaTaxes(Long invGrpId, Integer userId) {
@@ -79,10 +85,16 @@ public class PayCalcServiceImpl implements PayCalcService {
                 for (PayCalcGrossWagesDTO grossRow : grossList) {
                     if (grossRow != null && "CA".equalsIgnoreCase(grossRow.getCountry())) {
 
-                        CanadaTaxItem canadaTaxItem = taxIdListDAO.getCanadaTaxItems(grossRow.getTaxType());
+                       /* CanadaTaxItem canadaTaxItem = taxIdListDAO.getCanadaTaxItems(grossRow.getTaxType());*/
 
                         List<JurisdictionData> jurisdictionDataList = new ArrayList<>();
-                        jurisdictionDataList.addAll(taxIdListDAO.getJurisdictionData(canadaTaxItem.getCanadaTaxItemId().toString()));
+                        jurisdictionDataList.addAll(taxIdListDAO.getJurisdictionData(grossRow.getTaxType()));
+                        if(jurisdictionDataList == null || jurisdictionDataList.size() == 0){
+                            logger.error("No Jurisdiction Data found for the Tax Type : " + grossRow.getTaxType());
+                            commonDao.saveAPILog("calculateCanadaTaxes", "No Jurisdiction Data found for the Tax Type", "No Jurisdiction Data found for the Tax Type : " + grossRow.getTaxType(), userId + "");
+                            gtnCalculationService.saveInvoiceMessage(invGrpId, "GTN-Canada Tax Calculation", ApplicationConstants.ERROR,  userId, "The jurisdiction data for Canada is not available for this province: " + grossRow.getState());
+                            return false;
+                        }
 
                         PayCalcRequestDto.PayCalc payCalc;
                         if (!Objects.equals(previousEmpId, grossRow.getEmployeeId())) {
@@ -93,22 +105,22 @@ public class PayCalcServiceImpl implements PayCalcService {
                             PayCalcRequestDto.PayrollRunParameters payrollRunParameters = new PayCalcRequestDto.PayrollRunParameters();
                             LocalDate payDate = LocalDate.parse(grossRow.getPayDate());
                             switch (grossRow.getPayFrequency()) {
-                                case "W":
+                                case GtnConstants.PAY_FREQUENCY_WEEKLY:
                                     payrollRunParameters.setPayPeriodsPerYear(52);
                                     payrollRunParameters.setPayPeriodNumber(payDate.get(WeekFields.ISO.weekOfYear()));
                                     break;
-                                case "BW":
+                                case GtnConstants.PAY_FREQUENCY_BIWEEKLY:
                                     payrollRunParameters.setPayPeriodsPerYear(26);
                                     int dayOfWeekValue = payDate.getDayOfWeek().getValue(); // 1 (Monday) to 7 (Sunday)
                                     int startOfWeek = payDate.minusDays(dayOfWeekValue - 1).getDayOfYear();
                                     int weekOfYear = (payDate.getDayOfYear() - startOfWeek) / 14 + 1;
                                     payrollRunParameters.setPayPeriodNumber(weekOfYear);
                                     break;
-                                case "M":
+                                case GtnConstants.PAY_FREQUENCY_MONTHLY:
                                     payrollRunParameters.setPayPeriodsPerYear(12);
                                     payrollRunParameters.setPayPeriodNumber(payDate.getMonthValue());
                                     break;
-                                case "SM":
+                                case GtnConstants.PAY_FREQUENCY_SEMI_MONTHLY:
                                     payrollRunParameters.setPayPeriodsPerYear(24);
                                     int dayOfMonth = payDate.getDayOfMonth();
                                     if (dayOfMonth <= 15) {
@@ -117,7 +129,7 @@ public class PayCalcServiceImpl implements PayCalcService {
                                         payrollRunParameters.setPayPeriodNumber((payDate.getMonthValue() - 1) * 2 + 2);
                                     }
                                     break;
-                                case "Q":
+                                case GtnConstants.PAY_FREQUENCY_QUERTERLY:
                                     payrollRunParameters.setPayPeriodsPerYear(4);
                                     payrollRunParameters.setPayPeriodNumber((payDate.getMonthValue() - 1) / 3 + 1);
                                     break;
@@ -130,9 +142,9 @@ public class PayCalcServiceImpl implements PayCalcService {
 
                             ArrayList<PayCalcRequestDto.Wage> wages = new ArrayList<>();
                             PayCalcRequestDto.Wage wage1 = new PayCalcRequestDto.Wage();
-                            wage1.setLocationCode("80-000-0000");
+                            wage1.setLocationCode(GtnConstants.CANADA_FEDERAL_LOC_CODE);
                             wage1.setWageType("Regular");
-                            wage1.setCalcMethodRegularWages("Annualized");
+                            wage1.setCalcMethodRegularWages(GtnConstants.ANNUALIZED);
                             wage1.setCalcMethodSupplementalWages("None");
                             wage1.setHasNexus(false);
                             wage1.setHours(grossRow.getHours());
@@ -146,7 +158,7 @@ public class PayCalcServiceImpl implements PayCalcService {
                             PayCalcRequestDto.Wage wage = new PayCalcRequestDto.Wage();
                             wage.setLocationCode(grossRow.getLocationCode());
                             wage.setWageType(grossRow.getWageType());
-                            wage.setCalcMethodRegularWages("Annualized");
+                            wage.setCalcMethodRegularWages(GtnConstants.ANNUALIZED);
                             wage.setCalcMethodSupplementalWages("None");
                             wage.setHasNexus(false);
                             wage.setHours(grossRow.getHours());
@@ -158,8 +170,8 @@ public class PayCalcServiceImpl implements PayCalcService {
                             payCalc.setWages(wages);
 
                             PayCalcRequestDto.TaxJurisdictionParm taxParm1 = new PayCalcRequestDto.TaxJurisdictionParm();
-                            taxParm1.setUniqueTaxID("80-000-0000-FIT-000");
-                            taxParm1.setLocationCode("80-000-0000");
+                            taxParm1.setUniqueTaxID(GtnConstants.CANADA_FEDERAL_TAX_ID);
+                            taxParm1.setLocationCode(GtnConstants.CANADA_FEDERAL_LOC_CODE);
                             taxParm1.setExempt(false);
                             taxParm1.setResident(false);
                             taxParm1.setPeriodWH(0);
@@ -238,7 +250,7 @@ public class PayCalcServiceImpl implements PayCalcService {
                             PayCalcRequestDto.Wage wage = new PayCalcRequestDto.Wage();
                             wage.setLocationCode(grossRow.getLocationCode());
                             wage.setWageType(grossRow.getWageType());
-                            wage.setCalcMethodRegularWages("Annualized");
+                            wage.setCalcMethodRegularWages(GtnConstants.ANNUALIZED);
                             wage.setCalcMethodSupplementalWages("None");
                             wage.setHasNexus(false);
                             wage.setHours(grossRow.getHours());
@@ -286,7 +298,7 @@ public class PayCalcServiceImpl implements PayCalcService {
                 }
                 payCalcRequestDto.setPayCalc(payCalcList);
                 PayCalcRequestWrapper payCalcRequestWrapper = new PayCalcRequestWrapper(payCalcRequestDto);
-                String response = payCalcService.generatePayCalc(payCalcRequestWrapper, userId);
+                String response = payCalcService.generatePayCalc(payCalcRequestWrapper, userId, invGrpId);
 
                 ObjectMapper objectMapper = new ObjectMapper();
                 objectMapper.configure(SerializationFeature.WRAP_ROOT_VALUE, true);
@@ -294,15 +306,17 @@ public class PayCalcServiceImpl implements PayCalcService {
                 if (response != null && !response.isEmpty()) {
                  try{
                     PayCalcResponseDto payCalcResponseDto = objectMapper.readValue(response, PayCalcResponseDto.class);
-                    returnStatus = payCalcService.processPayCalcResponse(payCalcResponseDto, grossList, userId, exchangeRate);
+                    returnStatus = payCalcService.processPayCalcResponse(payCalcResponseDto, grossList, userId, exchangeRate, invGrpId);
                     commonDao.saveAPILog("calculateCanadaTaxes", "End of the calculateCanadaTaxes", "Return Status of the Canada tax calculation response process : " + returnStatus, userId + "");
                 } catch (JsonProcessingException e) {
                      commonDao.saveAPILog("calculateCanadaTaxes", "PayCalc-Response processing ", "Exception occurred in PayCalc-Response processing " + e.getStackTrace(), userId + "");
                      logger.error("Exception in calculateCanadaTaxes while PayCalc-Response processing : " + e.getMessage(), e);
+                     gtnCalculationService.saveInvoiceMessage(invGrpId, "GTN-Canada Tax - PayCalc Response", ApplicationConstants.ERROR,  userId, "Invalid PayCalc Response for Canada tax calculation ");
                 }
                 } else {
                     commonDao.saveAPILog("calculateCanadaTaxes", "End of the calculateCanadaTaxes", "Response is null", userId + "");
                     logger.info("Response is null");
+                    gtnCalculationService.saveInvoiceMessage(invGrpId, "GTN-Canada Tax - PayCalc Response", ApplicationConstants.ERROR,  userId, "Empty PayCalc Response for Canada tax calculation ");
                     returnStatus = false;
                 }
             } else {
@@ -314,6 +328,7 @@ public class PayCalcServiceImpl implements PayCalcService {
             //saveInvoiceMessage(invGrpId, userId, "PayCalc-calculateCanadaTaxes","Symmetry Canada Tax Calculation Error ");
             commonDao.saveAPILog("calculateCanadaTaxes", "calculateCanadaTaxes", "Exception occurred in PayCalc-calculateCanadaTaxes " + ExceptionUtils.getStackTrace(e), userId + "");
             logger.error("Exception in calculateCanadaTaxes : " + e.getMessage(), e);
+            gtnCalculationService.saveInvoiceMessage(invGrpId, "GTN-Canada Tax Calculation", ApplicationConstants.ERROR,  userId, "Exception occurred in PayCalc- Canada tax calculation ");
             return false;
         }
         return returnStatus;
@@ -321,7 +336,7 @@ public class PayCalcServiceImpl implements PayCalcService {
 
     @RequestMapping(value = "/steCanada/payCalc", method = RequestMethod.POST, headers = "Accept=application/json")
     @ResponseBody
-    public String generatePayCalc(@RequestBody PayCalcRequestWrapper payCalcRequestWrapper, Integer userId) {
+    public String generatePayCalc(@RequestBody PayCalcRequestWrapper payCalcRequestWrapper, Integer userId, Long invGrpId) {
         ResponseEntity<String> response = null;
         String jsonString = "";
         try {
@@ -350,6 +365,7 @@ public class PayCalcServiceImpl implements PayCalcService {
         } catch (Exception e) {
             commonDao.saveAPILog("generatePayCalc", "Exception in generatePayCalc", "Exception occurred in Canada Tax- generatePayCalc " + ExceptionUtils.getStackTrace(e), userId + "");
             logger.error("Exception in getPayCalc : " + e.getMessage());
+            gtnCalculationService.saveInvoiceMessage(invGrpId, "GTN-Canada Tax Calculation PayCalc request Calling", ApplicationConstants.ERROR,  userId, "Exception occurred in Canada tax calculation PayCalc request Calling ");
         }
         if (response != null) {
             //String responseBody = HtmlUtils.htmlEscape(response.getBody());
@@ -364,7 +380,7 @@ public class PayCalcServiceImpl implements PayCalcService {
 
     }
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public Boolean processPayCalcResponse(PayCalcResponseDto responseDto, List<PayCalcGrossWagesDTO> grossList, Integer userId, BigDecimal exchangeRate ) {
+    public Boolean processPayCalcResponse(PayCalcResponseDto responseDto, List<PayCalcGrossWagesDTO> grossList, Integer userId, BigDecimal exchangeRate, Long invGrpId ) {
         try {
             commonDao.saveAPILog("processPayCalcResponse", "Started PayCalc response processing to EOR TAX", "", userId+"");
 
@@ -373,6 +389,13 @@ public class PayCalcServiceImpl implements PayCalcService {
 
             if(response.getPayCalc() != null && response.getPayCalc().size() > 0) {
 
+                Integer federalTaxTypeId = payCalcDAO.getFedaralTaxTypeId();
+                if(federalTaxTypeId == null){
+                    logger.error("Federal Tax Type Id is null");
+                    commonDao.saveAPILog("processPayCalcResponse", "Federal Tax Type Id is null", "Federal Tax Type Id is null, Canada Tax types have not loaded in tax type table", userId+"");
+                    gtnCalculationService.saveInvoiceMessage(invGrpId, "GTN-Canada Tax Calculation PayCalc processing", ApplicationConstants.ERROR,  userId, "Canada tax types have not been loaded into the tax type table");
+                    return false;
+                }
                 response.getPayCalc().forEach(payCalc -> {
                     Long employeeId = decodeEmployeeId(Long.parseLong(payCalc.getEmployeeID()));
                     logger.info("Employee ID: " + employeeId);
@@ -390,9 +413,9 @@ public class PayCalcServiceImpl implements PayCalcService {
                         eorTax.setPayYearMonth(Integer.parseInt(grossList.get(0).getPayDate().substring(0, 7).replace("-", "")));
                         //eorTax.setOriginalPayYearMonth(Integer.parseInt(grossList.get(0).getPayDate().substring(0, 7).replace("-", "")));
                         eorTax.setCountry("CA");
-                        if ("80-000-0000".equalsIgnoreCase(taxCalculation.getLocationCode())){
-                            eorTax.setTaxType("80-000-0000-FIT-000");
-                            eorTax.setTaxTypeId(13312);
+                        if (GtnConstants.CANADA_FEDERAL_LOC_CODE.equalsIgnoreCase(taxCalculation.getLocationCode())){
+                            eorTax.setTaxType(GtnConstants.CANADA_FEDERAL_TAX_ID);
+                            eorTax.setTaxTypeId(federalTaxTypeId);
                             eorTax.setTimecardHeaderId(grossList.stream().filter(gross -> gross.getEmployeeId().equals(employeeId)).findFirst().get().getTimecardHeaderId());
                             eorTax.setState("");
                         } else {
@@ -416,30 +439,31 @@ public class PayCalcServiceImpl implements PayCalcService {
             } else {
                 logger.info("No PayCalc data found in the response.");
                 commonDao.saveAPILog("processPayCalcResponse", "No PayCalc data found in the response", "Response Error message is = "+response.getErrorStatus().getErrorMessage(), userId + "");
+                gtnCalculationService.saveInvoiceMessage(invGrpId, "GTN-Canada Tax Calculation PayCalc response", ApplicationConstants.ERROR,  userId, "Not a valid PayCalc Response for Canada tax calculation");
                 return false;
             }
             } else {
                 logger.info("Invalid response received.");
                 commonDao.saveAPILog("processPayCalcResponse", "Invalid response received", "The Response of the PayCalc is Invalid" , userId+"");
+                gtnCalculationService.saveInvoiceMessage(invGrpId, "GTN-Canada Tax Calculation PayCalc response", ApplicationConstants.ERROR,  userId, "Empty PayCalc Response for Canada tax calculation");
                 return false;
             }
         } catch (Exception e) {
             logger.error("Exception in processPayCalcResponse : " + e.getMessage(), e);
             commonDao.saveAPILog("processPayCalcResponse", "Exception in the processPayCalcResponse", "Exception occurred in Canada Tax- processPayCalcResponse "+ ExceptionUtils.getStackTrace(e), userId+"");
+            gtnCalculationService.saveInvoiceMessage(invGrpId, "GTN-Canada Tax Calculation PayCalc response processing", ApplicationConstants.ERROR,  userId, "Exception occurred at Canada Tax Calculation PayCalc response processing");
             return false;
         }
 
         return true;
     }
 
-    private static final long XOR_KEY = 0xCA10347L;
-
     public static long encodeEmployeeId(long employeeId) {
-        return employeeId ^ XOR_KEY;
+        return employeeId ^ GtnConstants.XOR_KEY;
     }
 
     public static long decodeEmployeeId(long obfuscatedEmployeeId) {
-        return obfuscatedEmployeeId ^ XOR_KEY;
+        return obfuscatedEmployeeId ^ GtnConstants.XOR_KEY;
     }
 
 

@@ -20,7 +20,7 @@ public class TaxIdListServiceImpl implements TaxIdListService {
     private static final Logger logger = LoggerFactory.getLogger(TaxIdListServiceImpl.class);
     @Autowired
     TaxIdLIstDAO taxIdListDAO;
-    public void saveTaxItems(TaxIDListResponseDTO taxIDListResponse) {
+    public Boolean saveTaxItems(TaxIDListResponseDTO taxIDListResponse) {
         try {
             for (TaxItemDTO taxItemDTO : taxIDListResponse.getTaxItem()) {
                 CanadaTaxItem canadaTaxItem = new CanadaTaxItem();
@@ -49,6 +49,7 @@ public class TaxIdListServiceImpl implements TaxIdListService {
                 canadaTaxItem.setUniqueTaxID(taxItemDTO.getUniqueTaxID());
                 canadaTaxItem.setProvinceCode(taxItemDTO.getProvinceCode());
                 canadaTaxItem.setProvinceAbbreviation(taxItemDTO.getProvinceAbbreviation());
+                canadaTaxItem.setLocationCode(taxItemDTO.getUniqueTaxID() != null && taxItemDTO.getUniqueTaxID().length() >= 11 ? taxItemDTO.getUniqueTaxID().substring(0, 11) : "00-000-0000");
                 if(taxItemDTO.getJurisdictionData()!=null) {
                     for (JurisdictionDataDTO jurisdictionDataDTO : taxItemDTO.getJurisdictionData()) {
                         JurisdictionData jurisdictionData = new JurisdictionData();
@@ -81,7 +82,9 @@ public class TaxIdListServiceImpl implements TaxIdListService {
             }
         } catch (Exception e) {
             logger.error("Error while saving tax items", e);
+            return false;
         }
+        return true;
     }
 
 }

@@ -28,6 +28,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployee', {
 		region : 'center',
 		modelName : 'CapsPay.model.client.ClientEmployee',
 		reference : 'clientEmployeeGrid',
+		itemId : 'clientEmployeeGridItemId',
 		enablePaging : {
 			storeName : '{clientEmployeeList}'
 		},
@@ -55,58 +56,77 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployee', {
 			text : 'Last Name',
 			dataIndex : 'lastName',
 			minWidth : 250,
-			filterField : true
+			filterField : true,
+			itemId : 'lastName'
 		}, {
 			text : 'First Name',
 			dataIndex : 'firstName',
 			minWidth : 250,
-			filterField : true
+			filterField : true,
+			itemId : 'firstName'
 		},
-		{
-			text : 'Masked SSN',
+			{
+				text : 'Masked SSN',
+				dataIndex : 'maskedSsn',
+				minWidth : 150,
+				filterField : true,
+				itemId : 'maskedSsn',
 				listeners: {
-					mouseover: function (cmp, target, view) {
+					mouseover: function (cmp, record, item, index, e, eOpts) {
 						var view1 = this.getView();
-						var tip = Ext.create('Ext.tip.ToolTip', {
-							// The overall target element.
-							target: view1.el,
-							// Each grid row causes its own separate show and hide.
-							delegate: view1.itemSelector,
-							// Moving within the row should not hide the tip.
-							trackMouse: true,
-							// Render immediately so that tip.body can be referenced prior to the first show.
-							renderTo: Ext.getBody(),
-							listeners: {
-								// Change content dynamically depending on which element triggered the show.
-								beforeshow: function updateTipBody(tip) {
-									var key = 146;
-									var pos = 0;
-									var ostr = '';
-									var str='';
-									if(view1.getRecord(tip.triggerElement).get('tempSsn')===''){
-										str=view1.getRecord(tip.triggerElement).get('sscn');
-									}else {
-										str=view1.getRecord(tip.triggerElement).get('tempSsn');
+						var cell = e.getTarget(); // The element that triggered the event
+						//get the item id of the column
+
+						// Ensure the event is coming from a cell in the "Masked SSN" column
+						if (Ext.fly(cell).up('td') && Ext.fly(cell).up('td').getAttribute('data-columnid') === this.itemId) {
+							var tip = Ext.create('Ext.tip.ToolTip', {
+								//only hover for Masked SSN Column
+								// The overall target element.
+								target: view1.el,
+								// Each grid row causes its own separate show and hide.
+								style:{
+									backgroundColor: 'Blue', color: 'White', borderColor: 'White', borderStyle: 'solid'
+								},
+								delegate:'td[data-columnid="maskedSsn"]',
+								// Moving within the row should not hide the tip.
+								trackMouse: true,
+								// Render immediately so that tip.body can be referenced prior to the first show.
+								renderTo: Ext.getBody(),
+								// Content for the tooltip.
+								listeners: {
+									// Change content dynamically depending on which element triggered the show.
+									beforeshow: function updateTipBody(tip) {
+										var key = 146;
+										var pos = 0;
+										var ostr = '';
+										var str='';
+										if(view1.getRecord(tip.triggerElement).get('tempSsn')===''){
+											str=view1.getRecord(tip.triggerElement).get('sscn');
+										}else {
+											str=view1.getRecord(tip.triggerElement).get('tempSsn');
+										}
+										if(/^\d+$/.test(view1.getRecord(tip.triggerElement).get('sscn'))){
+												tip.update(str);
+												return;
+										}
+										while (pos < str.length) {
+											ostr = ostr + String.fromCharCode(key ^ str.charCodeAt(pos));
+											pos += 1;
+										}
+										tip.update(ostr);
 									}
-									while (pos < str.length) {
-										ostr = ostr + String.fromCharCode(key ^ str.charCodeAt(pos));
-										pos += 1;
-									}
-									tip.update(ostr);
 								}
-							}
-						});
+							});
+						}
 					}
 
-				},
-			dataIndex : 'maskedSsn',
-			minWidth : 150,
-			filterField : true
-		}, {
+				}
+			}, {
 			text : 'Email',
 			dataIndex : 'email',
 			minWidth : 200,
-			filterField : true
+			filterField : true,
+			itemId: 'email'
 		}, {
 			text : 'Corp Ind',
 			dataIndex : 'isCorpInd',

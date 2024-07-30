@@ -74,6 +74,10 @@ public class CanadaTaxItem {
 
     @Column(name = "[Version]")
     private Integer version;
+    @Column(name = "[Updated_By]")
+    private Long updatedBy;
+    @Column(name = "[Location_Code]")
+    private String locationCode;
 
     @OneToMany(mappedBy = "canadaTaxItem", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<JurisdictionData> jurisdictionData = new ArrayList<>();
@@ -248,6 +252,22 @@ public class CanadaTaxItem {
 
     public void setVersion(Integer version) {
         this.version = version;
+    }
+
+    public Long getUpdatedBy() {
+        return updatedBy;
+    }
+
+    public void setUpdatedBy(Long updatedBy) {
+        this.updatedBy = updatedBy;
+    }
+
+    public String getLocationCode() {
+        return locationCode;
+    }
+
+    public void setLocationCode(String locationCode) {
+        this.locationCode = locationCode;
     }
 
     public List<JurisdictionData> getJurisdictionData() {

@@ -4,5 +4,5 @@ import com.capspay.dto.symmetry.TaxIDListResponseDTO;
 
 public interface TaxIdListService {
 
-    void saveTaxItems(TaxIDListResponseDTO taxItemList) throws Exception;
+    Boolean saveTaxItems(TaxIDListResponseDTO taxItemList) throws Exception;
 }

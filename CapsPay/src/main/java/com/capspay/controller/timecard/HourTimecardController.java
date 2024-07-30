@@ -242,7 +242,9 @@ public class HourTimecardController extends ErrorHandlingController {
 				// Calculating Deductions
 				String error = htgDeductionService.calculateHtgDeductions(hourTimecardDto,htgLog);
 				// get call for employee 401K deductions rate
-				this.recalculateFringes(hourTimecardDto.getBatchId().intValue(), hourTimecardDto.getTimecardHeaderId().intValue(), hourTimecardDto.getUpdateUser(), true);
+				if (hourTimecardDto.getBatchType() != "ACCR-PAYOUT") {
+					this.recalculateFringes(hourTimecardDto.getBatchId().intValue(), hourTimecardDto.getTimecardHeaderId().intValue(), hourTimecardDto.getUpdateUser(), true);
+				}
 				if ((error != null && !error.isEmpty())) {
 					hourTimecardDto.setMessage(error);
 				} else if (homeStateDto != null && homeStateDto.getErrorMessage() != null) {
@@ -397,10 +399,11 @@ public class HourTimecardController extends ErrorHandlingController {
 	}
 
 	@RequestMapping(value = "hourTimecardController/updateTimeCardPaidGrosses", method = RequestMethod.POST, headers = "Accept=application/json")
-	public HourTimecardDto updateTimeCardPaidGrosses(@RequestBody TimecardPaidGrossHeaderDto timecardHeaderDto) throws Exception {
+	public HourTimecardDto updateTimeCardPaidGrosses(@RequestBody TimecardPaidGrossHeaderDto timecardHeaderDto,boolean fromProjecEmployee) throws Exception {
 		HourTimecardDto hourTimecardDto = new HourTimecardDto();
 		timecardHeaderDto = encodeClass(TimecardPaidGrossHeaderDto.class, timecardHeaderDto);
-		updateTimeCardStatusFirst(timecardHeaderDto, 1);
+		if(!fromProjecEmployee)
+			updateTimeCardStatusFirst(timecardHeaderDto, 1);
 		logger.info("Before Send To Queue TimeCard Id: " +timecardHeaderDto.getTimecardHeaderId());
 		boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(timecardHeaderDto), ApplicationConstants.QUEUE_TYPE_PAIDGROSS, Priority.HIGH, null, String.valueOf(timecardHeaderDto.getTimecardHeaderId()));
 		logger.info("After Send To Queue TimeCard Id: " +timecardHeaderDto.getTimecardHeaderId() +" Status :"+status);

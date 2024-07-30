@@ -1634,7 +1634,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		delete hourTimecardDto['id'];
 		hourTimecardDto.isEnableFringes = me.isEnableFringes == true ? 0 : 1;
 		hourTimecardDto.hourTimecardGrossList = hourcardGrossList;
-		hourTimecardDto.isPaidGrossFlow = 0;
 		delete hourTimecardDto.createdOn;
 		delete hourTimecardDto.createdId;
 		// reseting the modified records on save

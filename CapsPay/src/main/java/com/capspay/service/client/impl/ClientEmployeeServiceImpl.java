@@ -59,7 +59,6 @@ public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility
 	@Override
 	public ClientEmployeeDto saveOrUpdateClientEmployee(ClientEmployeeDto clientEmployeeDto) throws Exception {
 		logger.info("ClientEmployeeServiceImpl -> getClientEmployeeList");
-		Integer clientEmployeeId=clientEmployeeDto.getClientEmployeeId();
 		try {
 			ClientEmployee clientEmployee = new ClientEmployee();
 			Long inUseBatchId = 0L;
@@ -102,7 +101,7 @@ public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility
 				BeanUtils.copyProperties(clientEmployee, clientEmployeeDto);
 			}
 			clientEmployeeDto.setMaskedSsn("XXX-XX-"+clientEmployeeDto.getSscn().substring(5));
-			if(clientEmployeeId!=null && clientEmployeeId>0) {
+			if(clientEmployeeDto.getClientEmployeeId()!=null && clientEmployeeDto.getClientEmployeeId()>0) {
 				clientEmployeeDto.setSscn(CommonUtil.encryptData(clientEmployeeDto.getSscn()));
 			}
 			return clientEmployeeDto;

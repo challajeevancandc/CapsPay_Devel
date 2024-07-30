@@ -2704,7 +2704,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
         WHERE proj_emp.Is_Draft = 1
               AND tc.projectEmployeeId IS NULL;
 		
-
+		
         INSERT INTO CapsPay.Em_Occupation
         (
             Project_Employee_Id,
@@ -2803,14 +2803,20 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                0 AS Update_Count,
                GETDATE() AS Updated_On,
                ISNULL(tc.updateUser, @P_User_Id) AS Updated_By
-        FROM #timecard_details tc
+         FROM #timecard_details tc
             JOIN CapsPay.Em_Project_Employee proj_emp
                 ON proj_emp.Employee_Id = tc.employeeId
                    AND proj_emp.Project_Id = tc.projectId
                    AND proj_emp.Is_Deleted = 0
         WHERE  tc.projectEmployeeId IS NOT NULL
               AND tc.contractUnionScheduleOccupationId IS NOT NULL
-			 --AND proj_emp.Is_Draft = 1
+			-- AND proj_emp.Is_Draft = 1
+			 AND NOT EXISTS (
+			 SELECT 1 FROM CapsPay.Em_Occupation occ
+			 JOIN #timecard_details tc
+			 ON occ.Project_Employee_Id = tc.projectEmployeeId AND tc.contractUnionScheduleOccupationId = occ.Schedule_Occupation_Id
+			 WHERE occ.Is_Deleted = 0) 
+
 
 			   INSERT INTO CapsPay.Em_Occupation
         (
@@ -2917,7 +2923,12 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                    AND proj_emp.Is_Deleted = 0
         WHERE  tc.projectEmployeeId IS NOT NULL
               AND tc.dayContractUnionScheduleOccupationId IS NOT NULL
-			  --AND proj_emp.Is_Draft = 1
+			   -- AND proj_emp.Is_Draft = 1
+			 AND NOT EXISTS (
+			 SELECT 1 FROM CapsPay.Em_Occupation occ
+			 JOIN #timecard_details tc
+			 ON occ.Project_Employee_Id = tc.projectEmployeeId AND tc.dayContractUnionScheduleOccupationId = occ.Schedule_Occupation_Id
+			 WHERE occ.Is_Deleted = 0) 
 
 		
 

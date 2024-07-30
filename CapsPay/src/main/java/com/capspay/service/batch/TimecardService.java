@@ -120,4 +120,6 @@ public interface TimecardService {
 	void updateTimeCardStatus(TimecardPaidGrossHeaderDto timecardHeaderDto, Integer queueStatus) throws Exception;
 
 	void updateTimeCardStatusFirst(TimecardPaidGrossHeaderDto timecardHeaderDto, Integer queueStatus) throws Exception;
+
+	void computeBatchNotifier (List<Long> timecardHeaderIds, Integer updateUser, Integer projectId) throws  Exception;
 }

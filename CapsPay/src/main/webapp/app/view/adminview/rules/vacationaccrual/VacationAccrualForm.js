@@ -14,15 +14,15 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualForm',{
         scrollable : 'y',
         border: true,
         columnLines:true,
-        resizable: true,
+        resizable: false,
         expandable: true,
         width: '70%',
         height: 400,
         reference: 'vacationAccrualGrid',
-        columns: [{
+        columns:  [{
             text: 'SSN',
             dataIndex: 'last4SSN',
-           flex: 1
+            flex: 1
 
         }, {
             text: 'First Name',

@@ -218,6 +218,15 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 					BeanUtils.copyProperties(hourTimecardDto, oneDaySagHeaderDto);
 					hourTimecardDto.setTotalGross(oneDaySagHeaderDto.getTotalEmployeeGross());
 					htgDeductionService.calculateHtgDeductions(hourTimecardDto,htgLog);
+					// get call for employee 401K deductions rate
+					if (!oneDaySagHeaderDto.getBatchType().equals("ACCR-PAYOUT")) {
+						result = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), true, true,htgLog);
+						if (result >= 0) {
+							timecardIoService.updatePayCodes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getBatchId());
+						}else {
+							isFringeError = true;
+						}
+					}
 					if (isFringeError) {
 						oneDaySagHeaderDto.setFringeStatus("fringeError");
 					}

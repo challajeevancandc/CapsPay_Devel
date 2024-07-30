@@ -50,6 +50,9 @@ import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -113,6 +116,7 @@ import net.sf.jasperreports.engine.export.ooxml.JRDocxExporter;
 import net.sf.jasperreports.engine.util.JRLoader;
 import net.sf.jasperreports.export.SimpleExporterInput;
 import net.sf.jasperreports.export.SimpleOutputStreamExporterOutput;
+import org.springframework.web.client.RestTemplate;
 
 @Service("timecardService")
 @Transactional
@@ -1615,6 +1619,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		}
 		timecardHeader.setUpdateUser(timecardHeaderDto.getUpdateUser());
 		timecardHeader.setUpdateDatetime(new Date());
+		if (timecardHeader.getPaidGross() == null) {
+			timecardHeader.setPaidGross(new BigDecimal(0));
+		}
 		timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 	}
 
@@ -1625,6 +1632,63 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		timecardHeader.setStatus(queueStatus);
 		timecardHeader.setUpdateUser(timecardHeaderDto.getUpdateUser());
 		timecardHeader.setUpdateDatetime(new Date());
+		if (timecardHeader.getPaidGross() == null) {
+			timecardHeader.setPaidGross(new BigDecimal(0));
+		}
 		timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+	}
+
+	@Override
+	public void computeBatchNotifier (List<Long> timecardHeaderIds, Integer updateUser, Integer projectId) throws Exception{
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		String userId = updateUser+"";
+		String response= "";
+		try {
+			logger.info("computeBatchNotification - Started");
+			String apiUrl = environment.getProperty("COMPUTE_BATCH_URL");
+			String apiKey = environment.getProperty("COMPUTE_BATCH_KEY");
+
+			ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+			String serverEnvironment = resource.getString("serverEnvironment");
+
+			if("${siteEnv}".equalsIgnoreCase(serverEnvironment)){
+				serverEnvironment = "DEV";
+			}
+
+			if(apiUrl != null && !apiUrl.isEmpty() && apiKey != null && !apiKey.isEmpty()) {
+				// Build requestBody
+				JSONObject jsonBody = new JSONObject();
+				jsonBody.put("TimecardHeaderIds", timecardHeaderIds);
+				jsonBody.put("PayrollUserId", updateUser);
+
+				String requestBody = jsonBody.toString();
+
+				// Build apiUrlWithParams
+				String apiUrlWithParams = apiUrl
+						+"?Entity=timecard"
+						+"&Action=calculatehtg"
+						+"&ProjectId=" + projectId
+						+"&Environment=" + serverEnvironment;
+
+				commonDao.saveAPILog(methodName, "RequestBody & apiUrlWithParams ", "apiUrlWithParams =" + apiUrlWithParams + ", requestBody =" + requestBody, userId);
+
+				HttpHeaders headers = new HttpHeaders();
+				headers.setContentType(MediaType.APPLICATION_JSON);
+				headers.set("x-api-key", apiKey);
+
+				org.springframework.http.HttpEntity<String> requestEntity = new org.springframework.http.HttpEntity<>(requestBody, headers);
+
+				RestTemplate restTemplate = new RestTemplate();
+				response = restTemplate.exchange(apiUrlWithParams, HttpMethod.POST, requestEntity, String.class).getBody();
+				logger.info("callNotifierApi - response : " + response);
+				commonDao.saveAPILog(methodName, "Response", "response =" + response, userId);
+
+			}
+		logger.info("computeBatchNotification - ended");
+		}catch (Exception e){
+			e.printStackTrace();
+			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+			commonDao.saveAPILog(methodName, "ComputeNotifierException", "Exception Message : " + e.getStackTrace()[1].getClassName() + ":" + e.getMessage(), userId);
+		}
 	}
 }
