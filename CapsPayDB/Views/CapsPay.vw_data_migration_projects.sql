@@ -31,7 +31,7 @@ NULL as handling_inst,
 NULL as data_entry_inst,
 NULL as ar_remarks,
 NULL as coord_remarks,
-NULL as type_of_service,
+'PR' as type_of_service,
 NULL as pre_prod_date,
 NULL as photography_date,
 NULL as post_prod_date,
@@ -392,7 +392,7 @@ NULL as allow_free7,
 NULL as allow_free8,
 NULL as ext_project_id,
 CASE WHEN L.Description = 'COMMERCIAL' THEN 'COMM'
-	WHEN L.Description = 'FEATURES' THEN 'FILM'
+	WHEN L.Description = 'FEATURES' THEN 'FEATURE'
 	WHEN L.Description = 'TELEVISION' THEN 'TV'
 	WHEN L.Description = 'LIVE VENUES' THEN 'LEV'
 	WHEN L.Description = 'MUSIC TOUR' THEN 'MUSIC'
