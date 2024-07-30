@@ -12,8 +12,8 @@ AS
 ---CapsPay.usp_process_payroll_validation_timecards 458085,1668263,null  
 
 
---DECLARE @P_Payroll_Input_Id BIGINT = 458251,
---        @P_Batch_Id BIGINT = 1668313,
+--DECLARE @P_Payroll_Input_Id BIGINT = 480412, 
+--        @P_Batch_Id BIGINT = 1688599,
 --        @P_User_Id INT;
 BEGIN
     SET NOCOUNT ON;
@@ -864,7 +864,7 @@ BEGIN
         FROM CapsPay.Pa_Batch
         WHERE Batch_Status IN ( 'Open', 'Unclaimed' )
               AND Batch_Id = ISNULL(@batchId, @P_Batch_Id)
-              AND Is_Deleted = 0 AND ISNULL(Batch_Type,'') != 'Crew'
+              AND Is_Deleted = 0 AND ISNULL(Batch_Type,'') = 'Crew'
     );
 
     UPDATE tc
