@@ -43,15 +43,8 @@ BEGIN
             updateUser VARCHAR(200) '$.updateUser'
         );
 
-    IF NOT EXISTS
-    (
-        SELECT 1
-        FROM CapsPay.Pa_Batch
-        WHERE Batch_Status IN ( 'Open', 'Unclaimed' )
-              AND Batch_Id = ISNULL(@batchId, @P_Batch_Id)
-              AND Is_Deleted = 0
-    )
-        RETURN;
+
+
 
     ------------------inserting header and day level JSON data ------------------------  
 
@@ -863,6 +856,19 @@ BEGIN
 
     UPDATE tc
     SET isValidationFailed = 1,
+        timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Invalid Batch')
+    FROM #timecardheader tc
+    WHERE NOT EXISTS
+    (
+        SELECT 1
+        FROM CapsPay.Pa_Batch
+        WHERE Batch_Status IN ( 'Open', 'Unclaimed' )
+              AND Batch_Id = ISNULL(@batchId, @P_Batch_Id)
+              AND Is_Deleted = 0 AND ISNULL(Batch_Type,'') != 'Crew'
+    );
+
+    UPDATE tc
+    SET isValidationFailed = 1,
         timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Provided batch is not in same project')
     FROM #timecardheader tc
     WHERE NOT EXISTS
@@ -967,6 +973,19 @@ BEGIN
               OR tc.rateUnit NOT IN ( 'H', 'D', 'W', 'BW', 'SM', 'M', 'Q', 'SA', 'A' )
           );
 
+
+    UPDATE tc
+    SET isValidationFailed = 1,
+        tc.headersourceTable = 'Timecard Header',
+        timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Invalid employee Id')
+    FROM #timecardheader tc
+    WHERE NOT EXISTS
+    (
+        SELECT 1
+        FROM CapsPay.Eo_Eor_Employee eor
+        WHERE eor.Eor_Employee_Id = tc.eorEmployeeId
+              AND eor.Is_Deleted = 0
+    );
 
     UPDATE tc
     SET isValidationFailed = 1,
