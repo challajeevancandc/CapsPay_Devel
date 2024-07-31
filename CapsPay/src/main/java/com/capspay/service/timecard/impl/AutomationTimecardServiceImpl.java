@@ -414,7 +414,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 	//@Retryable(value = Exception.class, maxAttempts = 3, backoff = @Backoff(delay = 500))
 	public void uploadBatchFilesToStudioPlus(BatchFileUploadDto batchFileUploadDto) throws Exception{
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		commonDao.saveAPILog(methodName, "BatchRF","AutomationTimercardService -> uploadBatchFilesToStudioPlus | " + batchFileUploadDto.getBatchId(), null);
+		commonDao.saveAPILog(methodName, "BatchRF","uploadBatchFilesToStudioPlus started for batchId | " + batchFileUploadDto.getBatchId(), null);
 		FileDataVO fileDetailsVo = new FileDataVO();
 		fileDetailsVo.setProjectId(batchFileUploadDto.getProjectId());
 		fileDetailsVo.setProjectName(batchFileUploadDto.getProjectName());
@@ -452,9 +452,13 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 					if (resultFile.exists()) {
 						fileDetailsVo = prepareUploadMetaData(fileDetailsVo, batchFileUploadDto);
 						FileUploadFinishResponseDto response=uploadToStudioPlus(fileDetailsVo, batchFileUploadDto, retryCount);
-						commonDao.saveAPILog(methodName, "BatchRF","file upload status for batch "+ batchFileUploadDto.getBatchId()+" is " +response.getStatus(), null);
-						if("ok".equalsIgnoreCase(response.getStatus())) {
+						if(response != null && response.getStatus() != null && response.getStatus().equalsIgnoreCase("ok")){
+							commonDao.saveAPILog(methodName, "BatchRF","file upload status for batch "+ batchFileUploadDto.getBatchId()+" is " +response.getStatus(), null);
 							batchDao.updateFileRefId(fileName, response.getFileReferenceId(), batchFileUploadDto.getBatchId());
+						}else {
+							errorMsg = batchFileUploadDto.getBatchId()+" | Received Null response while uploading this File to Studio+ : "+fileName+".pdf";
+							commonDao.saveAPILog(methodName, "BatchRF",errorMsg, null);
+							throw new Exception(errorMsg);
 						}
 					}else {
 						errorMsg=batchFileUploadDto.getBatchId()+"| File : "+fileName+".pdf, "+"Not available on location.";
@@ -475,7 +479,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		}
 				
 		if(errorMsg.length()>0) {
-			commonDao.saveAPILog(methodName, "BatchRF", "before throwing ex"+errorMsg.length(), null);
+			commonDao.saveAPILog(methodName, "BatchRF", "Error message length "+errorMsg.length()+" throwing for batchId : "+batchFileUploadDto.getBatchId(), null);
 			throw new Exception(errorMsg);
 		}
 	}
@@ -631,7 +635,6 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		ObjectMapper objectMapper=CommonUtil.mapper;
 		try {
 			if(retryCount>0) {
-				
 				if(auth == null || auth.getAccessToken() == null) {
 					try {
 						auth = timecardService.authenticate("sendBatchTimecardsToIpcp");
@@ -656,9 +659,10 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 						objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 						responseDetails=objectMapper.readValue(EntityUtils.toString(response.getEntity()), SendTcDetailsResponse.class);
 						commonDao.saveAPILog(methodName, "BatchRF","Response result for batch "+batchId+" is : "+responseDetails.getResult(), null);
+						return responseDetails;
 					}		
 				}else {
-					commonDao.saveAPILog(methodName,"BatchRF","Response "+response.getStatusLine().getStatusCode()+"|"+response.getStatusLine().getReasonPhrase(), null);
+					commonDao.saveAPILog(methodName,"BatchRF","Response for BatchId : | "+batchId+" | "+response.getStatusLine().getStatusCode()+"|"+response.getStatusLine().getReasonPhrase(), null);
 					throw new ConnectionFailureException(response.getStatusLine().getStatusCode()+"|"+response.getStatusLine().getReasonPhrase());
 				}
 				/*
@@ -666,7 +670,6 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 				 * ConnectionFailureException("retry send bach to IPCP -"+ (4-retryCount)); }
 				 */
 			}
-			
 		}catch (ConnectionFailureException e) {
 			int cnt = (retryCount==3 ? 1 :(retryCount==2 ? 2 : 3));
 			updatedReviewLogForBatchFiles(batchId, "Retrying call to upload file to IPCP, for attempt - "+cnt, updateUser);
@@ -679,17 +682,17 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 				payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
 				commonDao.saveAPILog(methodName,"BatchRF","Exception thrown for batch "+batchId+ " after retry count - "+retryCount, null);				
 				commonDao.saveAPILog(methodName,"BatchRF","Error occurred in API : sendBatchTimecardsToIpcp:  " + e.getStackTrace()[1].getClassName() + " and Method : "
-						+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(), null);
+						+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage()+ " | "+batchId, null);
 				throw e;
-			}	
+			}
+			// Calling the same method again while retrying
 			sendBatchTimecardsToIpcp(auth, jsonObjStr, retryCount, batchId, updateUser, payrollInputId);
 			
 		}catch (Exception ex) {
 			commonDao.saveAPILog(methodName,"BatchRF","Exception in Class : " + ex.getStackTrace()[1].getClassName() + " and Method : "
-					+ ex.getStackTrace()[1].getMethodName() + " : " + ex.getMessage(), null);
+					+ ex.getStackTrace()[1].getMethodName() + " : " + ex.getMessage() + " | "+batchId, null);
 			throw ex;
 		}
-		
 		return responseDetails;
 	}
 	
@@ -697,13 +700,13 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 	//@Retryable(value = Exception.class, maxAttempts = 3, backoff = @Backoff(delay = 2000))
 	public FileUploadFinishResponseDto uploadToStudioPlus(FileDataVO fileDetailsVo, BatchFileUploadDto batchFileUploadDto, int retryCount) throws Exception{
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		commonDao.saveAPILog(methodName, "BatchRF","uploadToStudioPlus - retryCount "+ retryCount +" for batch "+batchFileUploadDto.getBatchId(), null);
+		commonDao.saveAPILog(methodName, "BatchRF","uploadToStudioPlus started with retryCount "+ retryCount +" for batchId "+batchFileUploadDto.getBatchId(), null);
 		logger.info("AutomationTimecardServiceImpl -> uploadToStudioPlus - retryCount : "+retryCount);
 		FileUploadFinishResponseDto response=null;
 		try {
 			if(retryCount>0) {
 				response = studioPlusOrganizationService.uploadFileToStudioPlus(fileDetailsVo);
-		
+				return response;
 			}
 		}catch (Exception e) {
 			int cnt = (retryCount==3 ? 1 :(retryCount==2 ? 2 : 3));

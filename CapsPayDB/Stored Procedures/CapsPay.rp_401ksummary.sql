@@ -619,7 +619,11 @@ AS
                                )
                         ) AS x401_amount ,
                  CONVERT(DECIMAL(18, 2), 0.00) AS x401YTD_quantity ,
-                 CONVERT(DECIMAL(18, 2), 0.00) AS x401YTD_amount
+                 CONVERT(DECIMAL(18, 2), 0.00) AS x401YTD_amount,
+				 CONVERT(DECIMAL(18, 2), 0.00) AS xER_quantity ,
+                 CONVERT(DECIMAL(18, 2), 0.00) AS xER_amount,
+				 CONVERT(DECIMAL(18, 2), 0.00) AS xERYTD_quantity ,
+                 CONVERT(DECIMAL(18, 2), 0.00) AS xERYTD_amount
         INTO     #tbltx
         FROM     #tblkeys
                  INNER JOIN CapsPay.Tc_Timecard_Header tch ON #tblkeys.Timecard_Header_Id = tch.Timecard_Header_Id
@@ -710,7 +714,11 @@ AS
                              0.00 AS x401_quantity ,
                              0.00 AS x401_amount ,
                              SUM(ISNULL(deduction.Amount_Calculated_On, 0)) AS x401YTD_quantity ,
-                             SUM(ISNULL(deduction.Amount, 0)) AS x401YTD_amount
+                             SUM(ISNULL(deduction.Amount, 0)) AS x401YTD_amount,
+				             CONVERT(DECIMAL(18, 2), 0.00) AS xER_quantity ,
+                             CONVERT(DECIMAL(18, 2), 0.00) AS xER_amount,
+				             CONVERT(DECIMAL(18, 2), 0.00) AS xERYTD_quantity ,
+                             CONVERT(DECIMAL(18, 2), 0.00) AS xERYTD_amount
                     FROM     CapsPay.Tc_Timecard_Header tch
                              INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON tch.Pay_Sheet_Id = sheet.Pay_Sheet_Id
                                                                       AND sheet.Is_Deleted = 0
@@ -830,25 +838,37 @@ AS
                                  WHERE  tcg.timecard_header_id = tch.Timecard_Header_Id
                              ) AS due_date ,
                              '401K' AS x401_type ,
-                             frType.Description AS x401_description ,
-                             SUM(   CASE WHEN is_in_period = 1 THEN
+                             IIF(billing.Er_Match_Max_Percent>0.00, 'ER Match Current',frType.Description) AS x401_description ,
+                             SUM(CASE WHEN is_in_period = 1 THEN
                                              ISNULL(billing.Fringe_Quantity, 0)
                                          ELSE 0
                                     END
                                 ) AS x401_quantity ,
-                             SUM(   CASE WHEN is_in_period = 1 THEN
+                             SUM( CASE WHEN is_in_period = 1 THEN
                                              ISNULL(billing.Fringe_Amount, 0)
                                          ELSE 0
                                     END
                                 ) AS x401_amount ,
                              0 AS x401YTD_quantity ,
-                             0 AS x401YTD_amount
+                             0 AS x401YTD_amount,
+							 SUM(CASE WHEN billing.Er_Match_Max_Percent>0.0 THEN
+                                             ISNULL(billing.Fringe_Quantity, 0)
+                                         ELSE 0
+                                    END
+                                ) AS xER_quantity ,
+                             SUM(CASE WHEN  billing.Er_Match_Max_Percent>0.0 THEN
+                                             ISNULL(billing.Fringe_Amount, 0)
+                                         ELSE 0
+                                    END
+                                ) AS xER_amount ,
+                             0 AS xERYTD_quantity ,
+                             0 AS xERYTD_amount
                     FROM     #tblkeys
                              INNER JOIN CapsPay.Tc_Timecard_Header tch ON #tblkeys.Timecard_Header_Id = tch.Timecard_Header_Id
                                                                           AND tch.Is_Deleted = 0
                              INNER JOIN CapsPay.Tc_Fringe billing ON tch.Timecard_Header_Id = billing.Timecard_Header_Id
                                                                      AND billing.Is_Deleted = 0
-                             INNER JOIN CapsPay.Fr_Fringe_Line frLine ON billing.Fr_Fringe_Line_Id = frLine.Fr_Fringe_Line_Id AND frLine.Is_Info_Only=0
+                             INNER JOIN CapsPay.Fr_Fringe_Line frLine ON billing.Fr_Fringe_Line_Id = frLine.Fr_Fringe_Line_Id 
                              --AND frline.is_deleted = 0
                              /*removed is_deleted=0, because used fringe lines deleted */
                              INNER JOIN CapsPay.Fr_Fringe_Type frType ON frLine.Fr_Fringe_Type_Id = frType.Fr_Fringe_Type_Id
@@ -902,7 +922,7 @@ AS
                                    ) ,
                              loan_out.Fed_Id ,
                              loan_out.Corp_Name ,
-                             frType.Description;
+                             IIF(billing.Er_Match_Max_Percent>0.00, 'ER Match Current',frType.Description);
 
         --	---------------------
         --	employer ytd contrib
@@ -940,15 +960,31 @@ AS
                                  WHERE  tcg.timecard_header_id = tch.Timecard_Header_Id
                              ) AS due_date ,
                              '401K' AS x401_type ,
-                             frType.Description AS x401_description ,
+                             IIF(billing.Er_Match_Max_Percent>0.00, 'ER Match YTD',frType.Description) AS x401_description ,
                              0 AS x401_quantity ,
                              0 AS x401_amount ,
-                             SUM(ISNULL(billing.Fringe_Quantity, 0)) AS x401YTD_quantity ,
-                             SUM(ISNULL(billing.Fringe_Amount, 0)) AS x401YTD_amount
+                             SUM(
+							 ISNULL(billing.Fringe_Quantity, 0)
+							 
+							 ) AS x401YTD_quantity ,
+                             SUM(
+							 ISNULL(billing.Fringe_Amount, 0)
+	             			  ) AS x401YTD_amount,
+							 0 AS xER_quantity ,
+                             0 AS xER_amount ,
+                             SUM(CASE WHEN  billing.Er_Match_Max_Percent>0.0
+							 THEN
+							 ISNULL(billing.Fringe_Quantity, 0)
+							 ELSE 0
+							 END ) AS xERYTD_quantity ,
+                             SUM( CASE WHEN billing.Er_Match_Max_Percent>0.0
+							 THEN
+							 ISNULL(billing.Fringe_Amount, 0)
+							 ELSE 0 END ) AS xERYTD_amount
                     FROM     CapsPay.Tc_Timecard_Header tch
                              INNER JOIN CapsPay.Tc_Fringe billing ON tch.Timecard_Header_Id = billing.Timecard_Header_Id
                                                                      AND billing.Is_Deleted = 0
-                             INNER JOIN CapsPay.Fr_Fringe_Line frLine ON billing.Fr_Fringe_Line_Id = frLine.Fr_Fringe_Line_Id AND frLine.Is_Info_Only=0
+                             INNER JOIN CapsPay.Fr_Fringe_Line frLine ON billing.Fr_Fringe_Line_Id = frLine.Fr_Fringe_Line_Id 
                              --AND frline.is_deleted = 0
                              /*removed is_deleted=0, because used fringe lines deleted */
                              INNER JOIN CapsPay.Fr_Fringe_Type frType ON frLine.Fr_Fringe_Type_Id = frType.Fr_Fringe_Type_Id
@@ -1040,7 +1076,7 @@ AS
                                    ) ,
                              loan_out.Fed_Id ,
                              loan_out.Corp_Name ,
-                             frType.Description;
+                             IIF(billing.Er_Match_Max_Percent>0.00, 'ER Match YTD',frType.Description);
 
         --	YTD headers and amount
         SELECT *
@@ -1063,16 +1099,22 @@ AS
                       #tbltx2.x401YTD_quantity AS x401_quantity ,
                       #tbltx2.x401YTD_amount AS x401_amount ,
                       0 AS x401YTD_quantity ,
+                      0 AS x401YTD_amount,
+					  0 AS x401_quantity ,
+                      0 AS x401_amount ,
+                      0 AS x401YTD_quantity ,
                       0 AS x401YTD_amount
-               FROM   #tbltx2;
-
-        --  find distinct 401Ks within grouping
+               FROM   #tbltx2
+			   WHERE #tbltx2.x401_type='401K' AND  #tbltx2.x401_description='401K';
+			   
+       --  find distinct 401Ks within grouping
         SELECT   Client_Name ,
                  Proj_Name ,
                  x401_description ,
                  0 AS rowNum
         INTO     #tblxc
         FROM     #tbltx
+		WHERE   x401_description NOT LIKE 'ER Match%'
         GROUP BY Client_Name ,
                  Proj_Name ,
                  x401_description
@@ -1098,6 +1140,7 @@ AS
                             WHERE  t2.Client_Name = #tblxc.Client_Name
                                    AND t2.Proj_Name = #tblxc.Proj_Name
                                    AND t2.x401_description <= #tblxc.x401_description
+								   AND t2.x401_description NOT LIKE 'ER Match%'
                         );
 
         --	aggregate taxes
@@ -1131,16 +1174,18 @@ AS
                  @V_Report_Title AS AM_cTitle ,
                  CASE WHEN @P_Print_Params = 1 THEN @V_Param_Str
                       ELSE ''
-                 END AS paramStr
+                 END AS paramStr,
+				 sum(tx.xER_amount) AS ER_amount,
+				 sum(tx.xERYTD_amount) AS ERYTD_amount
         INTO     #tbltxsum
         FROM     (   SELECT #tbltx.Client_Name ,
                             #tbltx.Proj_Name ,
                             @V_Mindate AS period_begin ,
                             @V_Maxdate AS period_end ,
                             #tbltx.due_date ,
-                            SSN ,
-                            SSN_masked ,
-                            employee_name ,
+                            #tbltx.SSN ,
+                            #tbltx.SSN_masked ,
+                            #tbltx.employee_name ,
                             CASE WHEN #tblxc.rowNum = 1 THEN
                                      #tblxc.x401_description
                                  ELSE NULL
@@ -1196,7 +1241,9 @@ AS
                             END AS t7_amount ,
                             CASE WHEN #tblxc.rowNum = 8 THEN #tbltx.x401_amount
                                  ELSE 0
-                            END AS t8_amount
+                            END AS t8_amount,
+							isnull(xER_amount,0) AS xER_amount,
+							isnull(xERYTD_amount,0) AS xERYTD_amount
                      FROM   #tbltx
                             LEFT JOIN #tblxc ON #tbltx.Client_Name = #tblxc.Client_Name
                                                 AND #tbltx.Proj_Name = #tblxc.Proj_Name
@@ -1265,7 +1312,35 @@ AS
                           ) h ON t.Client_Name = h.Client_Name
                                  AND t.Proj_Name = h.Proj_Name;
 
-        SELECT   *
+        SELECT   Client_Name,
+                 Proj_Name,
+                 CONCAT(CONVERT(VARCHAR(10), period_begin, 101) ,' - ',CONVERT(VARCHAR(10), period_end, 101)) AS period_begin,
+                 due_date,
+                 SSN,
+                 SSN_masked,
+                 employee_name,
+                 t1_hdr,
+                 t2_hdr,
+                 t3_hdr,
+                 t4_hdr,
+                 t5_hdr,
+                 t6_hdr,
+                 t7_hdr,
+                 t8_hdr,
+                 t1_amount,
+                 t2_amount,
+                 t3_amount,
+                 t4_amount,
+                 t5_amount,
+                 t6_amount,
+                 t7_amount,
+                 t8_amount,
+                 AM_cReportUser,
+                 AM_cCompany,
+                 AM_cTitle,
+                 paramStr,
+				 ER_amount,
+				 ERYTD_amount
         FROM     #tbltxsum
         ORDER BY Client_Name ,
                  Proj_Name ,
