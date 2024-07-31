@@ -903,14 +903,15 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		try {
 			Integer fileInputId;
 			if(batchFileUploadDto.isFMSUpload() == true){
-				commonDao.saveAPILog(methodName, "File upload to FMS", "FMS upload request. File Name is "+batchFileUploadDto.getFile().getOriginalFilename(),batchFileUploadDto.getCreatedBy()+"");
+				commonDao.saveAPILog(methodName, "File upload to FMS", batchFileUploadDto.getBatchId()+" FMS upload request. File Name is "+batchFileUploadDto.getFile().getOriginalFilename(),batchFileUploadDto.getCreatedBy()+"");
 				fileInputId = timecardDao.getFileInputIdByFileName(batchFileUploadDto.getFile().getOriginalFilename().replaceAll(".pdf",""));
 			}else {
-				commonDao.saveAPILog(methodName, "File upload to FMS", "Batch upload request. File Name is "+batchFileUploadDto.getFile().getOriginalFilename(),batchFileUploadDto.getCreatedBy()+"");
+				commonDao.saveAPILog(methodName, "File upload to FMS", batchFileUploadDto.getBatchId()+" Batch upload request. File Name is "+batchFileUploadDto.getFile().getOriginalFilename(),batchFileUploadDto.getCreatedBy()+"");
 					fileInputId = timecardDao.uploadReviewTimecardFile(batchFileUploadDto.getFileName(), batchFileUploadDto.getBatchId(), batchFileUploadDto.getCreatedBy()
 						, ReviewFileUploadUtilEnum.payrollInputType3.getStatus(), FileStatusEnum.Batch.getStatus()
 						, FileStatusEnum.FileUploadInitiated.getStatus(), ApplicationConstants.EMPTY_STRING);
 			}
+			commonDao.saveAPILog(methodName, "File upload to FMS", batchFileUploadDto.getBatchId()+" File Input Id is "+fileInputId, batchFileUploadDto.getCreatedBy()+"");
 			UploadBatchFMSDto uploadBatchFMSDto= commonService.getBatchFileMetaData(batchFileUploadDto.getBatchId());
 			AuthResponse ar= commoncontroller.fmsAuthentication(jobType);
 			String token= URLEncoder.encode(ar.getAccessToken());
@@ -956,14 +957,16 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
 					String refId = String.valueOf(responseVO.getResult());
 					automationTimecardService.updatedReviewLogByFileName(batchFileUploadDto.getFileName(), FileStatusEnum.File_uploaded_To_FMS.getStatus(), batchFileUploadDto.getBatchId(), batchFileUploadDto.getCreatedBy());
-					updateFileRefIdByFileInputId(Integer.valueOf(fileInputId),refId,batchFileUploadDto.getCreatedBy());
-					commonDao.saveAPILog(methodName, "File upload to FMS", "payrollBackUp uploaded to S3 and details updated to FMS successfully with the reference Id: "+ refId ,null);
+					updateFileRefIdByFileInputId(fileInputId,refId,batchFileUploadDto.getCreatedBy());
+					commonDao.saveAPILog(methodName, "File upload to FMS", batchFileUploadDto.getBatchId()+"payrollBackUp uploaded to S3 and details updated to FMS successfully with the reference Id: "+ refId ,null);
 					jsonVo.put("status", "Success" );
 					jsonVo.put("msg", "Files uploaded successfully for BatchId " + batchFileUploadDto.getBatchId());
+				}else{
+					commonDao.saveAPILog(methodName, "File upload to FMS", "Error occured for batch "+params+" :"+httpResponse.getStatusLine().getStatusCode(),batchFileUploadDto.getCreatedBy()+"");
 				}
 			}
 		} catch (Exception e) {
-			commonDao.saveAPILog(methodName, "File upload to FMS", "Error occured for batch "+params+" :"+ ExceptionUtils.getStackTrace(e),null);
+			commonDao.saveAPILog(methodName, "File upload to FMS", "Error occured for batch "+params+" :"+ ExceptionUtils.getStackTrace(e),batchFileUploadDto.getCreatedBy()+"");
 			jsonVo.put("status", "Error");
 			jsonVo.put("msg", e.getMessage());
 			timecardDao.uploadReviewTimecardFile(batchFileUploadDto.getFileName() ,batchFileUploadDto.getBatchId(), batchFileUploadDto.getCreatedBy()
