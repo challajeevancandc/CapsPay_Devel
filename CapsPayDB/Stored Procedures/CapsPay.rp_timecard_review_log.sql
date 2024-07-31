@@ -95,8 +95,8 @@ BEGIN
         )
         SELECT fl.Source_Id,
                IIF(fl.Process_Type LIKE '%SSN%',SUBSTRING(fl.Process_Type, 1, PATINDEX('%| SSN : %', fl.Process_Type)),SUBSTRING(fl.Process_Type, 1, PATINDEX('%| FedId : %', fl.Process_Type))) AS Process_Type,
-               IIF(fl.Process_Type LIKE '%SSN%',CONCAT('XXX-XX-', SUBSTRING(fl.Process_Type, PATINDEX('%SSN : %', fl.Process_Type) + 6, 4)),'') AS SSN,
-			   IIF(fl.Process_Type LIKE '%FedId%',CONCAT('XXX-XX-', SUBSTRING(fl.Process_Type, PATINDEX('%FedId : %', fl.Process_Type) + 8, 4)),'') AS fedid,
+               IIF(fl.Process_Type LIKE '%SSN%', RTRIM(SUBSTRING(fl.Process_Type, PATINDEX('%SSN : %', fl.Process_Type) + 6, CHARINDEX('|', fl.Process_Type, PATINDEX('%SSN : %', fl.Process_Type) + 6) - PATINDEX('%SSN : %', fl.Process_Type) - 6)), '') AS SSN,
+			   IIF(fl.Process_Type LIKE '%FedId%', RTRIM(SUBSTRING(fl.Process_Type, PATINDEX('%FedId : %', fl.Process_Type) + 8, CHARINDEX('|', fl.Process_Type, PATINDEX('%FedId : %', fl.Process_Type) + 8) - PATINDEX('%FedId : %', fl.Process_Type) - 8)), '') AS fedid,
                SUBSTRING(
                             fl.Process_Type,
                             (PATINDEX('%LastName : %', fl.Process_Type) + 11),
@@ -126,11 +126,11 @@ BEGIN
         SELECT Source_Id AS Batch_id,
                Process_Type AS step,
 			   CASE WHEN SSN =''
-			   THEN
+               THEN 
                fedid
 			   WHEN fedid =''
-			   THEN SSN
-			   ELSE
+               THEN SSN
+			   ELSE 
                CONCAT(ssn ,' / ',fedid)
 			   END
 			   AS SSN,
@@ -162,7 +162,7 @@ BEGIN
         SELECT DISTINCT
                fl.Source_Id,
                SUBSTRING(fl.Process_Type, 1, PATINDEX('%| SSN : %', fl.Process_Type)) AS Process_Type,
-               CONCAT('XXX-XX-', SUBSTRING(fl.Process_Type, PATINDEX('%SSN : %', fl.Process_Type) + 6, 4)) AS SSN,
+			   RTRIM(SUBSTRING(fl.Process_Type, PATINDEX('%SSN : %', fl.Process_Type) + 6, CHARINDEX('|', fl.Process_Type, PATINDEX('%SSN : %', fl.Process_Type) + 6) - PATINDEX('%SSN : %', fl.Process_Type) - 6)) AS SSN,
                SUBSTRING(
                             fl.Process_Type,
                             (PATINDEX('%LastName : %', fl.Process_Type) + 11),
