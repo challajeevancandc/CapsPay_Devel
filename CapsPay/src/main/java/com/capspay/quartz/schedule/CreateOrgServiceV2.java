@@ -314,13 +314,13 @@ public class CreateOrgServiceV2 {
 	
 	
 	private  List<GetOrganizationsVO> getOrganizationsByExternalId(String token, Integer externalId, String paramId, String jobType,String updatedBy) throws IOException {
-		commonDao.saveAPILog(jobType,paramId, "getOrganizationsByExternalId from FMS started for externalId: "+externalId,updatedBy);
+		commonDao.saveAPILog(paramId,jobType, "getOrganizationsByExternalId from FMS started for externalId: "+externalId,updatedBy);
 		Map<String, String> headers = new HashMap<String,String>();
 		List<GetOrganizationsVO> getOrganizationsVOs = null;
 		ResponseVO responseVO = null;
 		try {
 
-			commonDao.saveAPILog(jobType,paramId, "getOrganizationsByExternalId FMS FMS starts at :"+new Timestamp(new Date().getTime())+"",updatedBy);
+			commonDao.saveAPILog(paramId,jobType, "getOrganizationsByExternalId FMS FMS starts at :"+new Timestamp(new Date().getTime())+"",updatedBy);
 			headers.put("Authorization", "Bearer " + URLEncoder.encode(token));
 			HttpResponse httpResponse = HttpClientUtil.getAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.GET_ORG_LIST_BY_EXTERNAL_ID + "?ExternalId="+externalId, headers);
 			HttpEntity responseEntity  = httpResponse.getEntity();
@@ -328,7 +328,7 @@ public class CreateOrgServiceV2 {
 			ObjectMapper objectMapper = new ObjectMapper(); 
 			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
-			commonDao.saveAPILog(jobType,paramId, "getOrganizationsByExternalId FMS FMS ends at :"+new Timestamp(new Date().getTime())+"",updatedBy);
+			commonDao.saveAPILog(paramId,jobType, "getOrganizationsByExternalId FMS FMS ends at :"+new Timestamp(new Date().getTime())+"",updatedBy);
 			if(httpResponse.getStatusLine().getStatusCode() ==200 ) {
 				LinkedHashMap<String, List<GetOrganizationsVO>> dataMap = (LinkedHashMap<String, List<GetOrganizationsVO>>)responseVO.getResult();
 				getOrganizationsVOs = objectMapper.convertValue(
@@ -336,15 +336,15 @@ public class CreateOrgServiceV2 {
 						new TypeReference<List<GetOrganizationsVO>>() { });
 			} 
 			else {
-				commonDao.saveAPILog(jobType,paramId, "Failed to getOrganizationsByExternalId  in FMS for externalId: "+externalId+"- Reason :"+httpResponse.getStatusLine().getReasonPhrase(),updatedBy);
+				commonDao.saveAPILog(paramId,jobType, "Failed to getOrganizationsByExternalId  in FMS for externalId: "+externalId+"- Reason :"+httpResponse.getStatusLine().getReasonPhrase(),updatedBy);
 			}
 			
 		} catch (Exception e) {
-			commonDao.saveAPILog(jobType,paramId, "Error in getting organization details from FMS for externalId: "+externalId+"Exception Message1 :"+e.getStackTrace()[0].getClassName()+" and Method : "+e.getStackTrace()[0].getMethodName()+" : "+e.getMessage(),updatedBy);
-			commonDao.saveAPILog(jobType,paramId, "Error in getting organization details from FMS for externalId: "+externalId+"Exception Message2 :"+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(),updatedBy);
+			commonDao.saveAPILog(paramId,jobType, "Error in getting organization details from FMS for externalId: "+externalId+"Exception Message1 :"+e.getStackTrace()[0].getClassName()+" and Method : "+e.getStackTrace()[0].getMethodName()+" : "+e.getMessage(),updatedBy);
+			commonDao.saveAPILog(paramId,jobType, "Error in getting organization details from FMS for externalId: "+externalId+"Exception Message2 :"+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(),updatedBy);
 			throw e;
 		}
-		commonDao.saveAPILog(jobType,paramId, "getOrganizationsByExternalId from FMS ended for externalId: "+externalId,updatedBy);
+		commonDao.saveAPILog(paramId,jobType, "getOrganizationsByExternalId from FMS ended for externalId: "+externalId,updatedBy);
 		return getOrganizationsVOs;
 	}
 
