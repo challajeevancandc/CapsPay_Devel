@@ -2704,7 +2704,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
         WHERE proj_emp.Is_Draft = 1
               AND tc.projectEmployeeId IS NULL;
 		
-
+		
         INSERT INTO CapsPay.Em_Occupation
         (
             Project_Employee_Id,
@@ -2803,121 +2803,136 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                0 AS Update_Count,
                GETDATE() AS Updated_On,
                ISNULL(tc.updateUser, @P_User_Id) AS Updated_By
-        FROM #timecard_details tc
+         FROM #timecard_details tc
             JOIN CapsPay.Em_Project_Employee proj_emp
                 ON proj_emp.Employee_Id = tc.employeeId
                    AND proj_emp.Project_Id = tc.projectId
                    AND proj_emp.Is_Deleted = 0
         WHERE  tc.projectEmployeeId IS NOT NULL
               AND tc.contractUnionScheduleOccupationId IS NOT NULL
-			 --AND proj_emp.Is_Draft = 1
+			-- AND proj_emp.Is_Draft = 1
+			 AND NOT EXISTS (
+          SELECT 1 
+          FROM CapsPay.Em_Occupation occ
+          WHERE occ.Project_Employee_Id = tc.projectEmployeeId 
+            AND occ.Schedule_Occupation_Id = tc.ContractUnionScheduleOccupationId
+            AND occ.Is_Deleted = 0
+      ); 
 
-			   INSERT INTO CapsPay.Em_Occupation
-        (
-            Project_Employee_Id,
-            Schedule_Occupation_Id,
-            Effective_Date,
-            Pay_Rate,
-            Distant_Pay_Rate,
-            Rate_Units,
-            Hourly_Pay_Rate,
-            Distant_Hourly_Pay_Rate,
-            Is_Pay_Premium_Ot,
-            Ot_Premium_Based_On,
-            Distant_Ot_Premium_Based_On,
-            Hourly_Ot_Rate,
-            Distant_Hourly_Ot_Rate,
-            Min_Call_Hrs,
-            Guarantee_Hours,
-            Distant_Guarantee_Hours,
-            Guarantee_Days,
-            Distant_Guarantee_Days,
-            Prod_Fee,
-            Distant_Prod_Fee,
-            Prod_Fee_Cap,
-            Distant_Prod_Fee_Cap,
-            Prod_Fee_Units,
-            Tk1_Default,
-            Tk2_Default,
-            Tk3_Default,
-            Tk4_Default,
-            Tk5_Default,
-            Tk6_Default,
-            Tk7_Default,
-            Tk8_Default,
-            Tk9_Default,
-            Tk10_Default,
-            Distant_Tk1_Default,
-            Distant_Tk2_Default,
-            Distant_Tk3_Default,
-            Distant_Tk4_Default,
-            Distant_Tk5_Default,
-            Distant_Tk6_Default,
-            Distant_Tk7_Default,
-            Distant_Tk8_Default,
-            Distant_Tk9_Default,
-            Distant_Tk10_Default,
-            Is_Deleted,
-            Update_Count,
-            Updated_On,
-            Updated_By
-        )
-        SELECT DISTINCT
-               tc.projectEmployeeId AS Project_Employee_Id,
-               tc.dayContractUnionScheduleOccupationId AS Schedule_Occupation_Id,
-               GETDATE() AS Effective_Date,
-               tc.negotiationRate AS Pay_Rate,
-               0 AS Distant_Pay_Rate,
-               tc.rateUnit AS Rate_Units,
-               tc.hourlyPayRate AS Hourly_Pay_Rate,
-               0 AS Distant_Hourly_Pay_Rate,
-               tc.isPayPremiumOt AS Is_Pay_Premium_Ot,
-               0 AS Ot_Premium_Based_On,
-               0 AS Distant_Ot_Premium_Based_On,
-               tc.hourlyOTRate AS Hourly_Ot_Rate,
-               0 AS Distant_Hourly_Ot_Rate,
-               0 AS Min_Call_Hrs,
-               tc.guaranteeHours AS Guarantee_Hours,
-               0 AS Distant_Guarantee_Hours,
-               ISNULL(tc.guaranteeDays,0) AS Guarantee_Days,
-               0 AS Distant_Guarantee_Days,
-               0 AS Prod_Fee,
-               0 AS Distant_Prod_Fee,
-               0 AS Prod_Fee_Cap,
-               0 AS Distant_Prod_Fee_Cap,
-               0 AS Prod_Fee_Units,
-               NULL AS Tk1_Default,
-               NULL AS Tk2_Default,
-               NULL AS Tk3_Default,
-               NULL AS Tk4_Default,
-               NULL AS Tk5_Default,
-               NULL AS Tk6_Default,
-               NULL AS Tk7_Default,
-               NULL AS Tk8_Default,
-               NULL AS Tk9_Default,
-               NULL AS Tk10_Default,
-               NULL AS Distant_Tk1_Default,
-               NULL AS Distant_Tk2_Default,
-               NULL AS Distant_Tk3_Default,
-               NULL AS Distant_Tk4_Default,
-               NULL AS Distant_Tk5_Default,
-               NULL AS Distant_Tk6_Default,
-               NULL AS Distant_Tk7_Default,
-               NULL AS Distant_Tk8_Default,
-               NULL AS Distant_Tk9_Default,
-               NULL AS Distant_Tk10_Default,
-               0 AS Is_Deleted,
-               0 AS Update_Count,
-               GETDATE() AS Updated_On,
-               ISNULL(tc.updateUser, @P_User_Id) AS Updated_By
-        FROM #timecard_details tc
-            JOIN CapsPay.Em_Project_Employee proj_emp
-                ON proj_emp.Employee_Id = tc.employeeId
-                   AND proj_emp.Project_Id = tc.projectId
-                   AND proj_emp.Is_Deleted = 0
-        WHERE  tc.projectEmployeeId IS NOT NULL
-              AND tc.dayContractUnionScheduleOccupationId IS NOT NULL
-			  --AND proj_emp.Is_Draft = 1
+
+		INSERT INTO CapsPay.Em_Occupation
+(
+    Project_Employee_Id,
+    Schedule_Occupation_Id,
+    Effective_Date,
+    Pay_Rate,
+    Distant_Pay_Rate,
+    Rate_Units,
+    Hourly_Pay_Rate,
+    Distant_Hourly_Pay_Rate,
+    Is_Pay_Premium_Ot,
+    Ot_Premium_Based_On,
+    Distant_Ot_Premium_Based_On,
+    Hourly_Ot_Rate,
+    Distant_Hourly_Ot_Rate,
+    Min_Call_Hrs,
+    Guarantee_Hours,
+    Distant_Guarantee_Hours,
+    Guarantee_Days,
+    Distant_Guarantee_Days,
+    Prod_Fee,
+    Distant_Prod_Fee,
+    Prod_Fee_Cap,
+    Distant_Prod_Fee_Cap,
+    Prod_Fee_Units,
+    Tk1_Default,
+    Tk2_Default,
+    Tk3_Default,
+    Tk4_Default,
+    Tk5_Default,
+    Tk6_Default,
+    Tk7_Default,
+    Tk8_Default,
+    Tk9_Default,
+    Tk10_Default,
+    Distant_Tk1_Default,
+    Distant_Tk2_Default,
+    Distant_Tk3_Default,
+    Distant_Tk4_Default,
+    Distant_Tk5_Default,
+    Distant_Tk6_Default,
+    Distant_Tk7_Default,
+    Distant_Tk8_Default,
+    Distant_Tk9_Default,
+    Distant_Tk10_Default,
+    Is_Deleted,
+    Update_Count,
+    Updated_On,
+    Updated_By
+)
+SELECT DISTINCT
+       tc.projectEmployeeId AS Project_Employee_Id,
+       tc.dayContractUnionScheduleOccupationId AS Schedule_Occupation_Id,
+       GETDATE() AS Effective_Date,
+       tc.negotiationRate AS Pay_Rate,
+       0 AS Distant_Pay_Rate,
+       tc.rateUnit AS Rate_Units,
+       tc.hourlyPayRate AS Hourly_Pay_Rate,
+       0 AS Distant_Hourly_Pay_Rate,
+       tc.isPayPremiumOt AS Is_Pay_Premium_Ot,
+       0 AS Ot_Premium_Based_On,
+       0 AS Distant_Ot_Premium_Based_On,
+       tc.hourlyOTRate AS Hourly_Ot_Rate,
+       0 AS Distant_Hourly_Ot_Rate,
+       0 AS Min_Call_Hrs,
+       tc.guaranteeHours AS Guarantee_Hours,
+       0 AS Distant_Guarantee_Hours,
+       ISNULL(tc.guaranteeDays,0) AS Guarantee_Days,
+       0 AS Distant_Guarantee_Days,
+       0 AS Prod_Fee,
+       0 AS Distant_Prod_Fee,
+       0 AS Prod_Fee_Cap,
+       0 AS Distant_Prod_Fee_Cap,
+       0 AS Prod_Fee_Units,
+       NULL AS Tk1_Default,
+       NULL AS Tk2_Default,
+       NULL AS Tk3_Default,
+       NULL AS Tk4_Default,
+       NULL AS Tk5_Default,
+       NULL AS Tk6_Default,
+       NULL AS Tk7_Default,
+       NULL AS Tk8_Default,
+       NULL AS Tk9_Default,
+       NULL AS Tk10_Default,
+       NULL AS Distant_Tk1_Default,
+       NULL AS Distant_Tk2_Default,
+       NULL AS Distant_Tk3_Default,
+       NULL AS Distant_Tk4_Default,
+       NULL AS Distant_Tk5_Default,
+       NULL AS Distant_Tk6_Default,
+       NULL AS Distant_Tk7_Default,
+       NULL AS Distant_Tk8_Default,
+       NULL AS Distant_Tk9_Default,
+       NULL AS Distant_Tk10_Default,
+       0 AS Is_Deleted,
+       0 AS Update_Count,
+       GETDATE() AS Updated_On,
+       ISNULL(tc.updateUser, @P_User_Id) AS Updated_By
+FROM #timecard_details tc
+JOIN CapsPay.Em_Project_Employee proj_emp
+    ON proj_emp.Employee_Id = tc.employeeId
+       AND proj_emp.Project_Id = tc.projectId
+       AND proj_emp.Is_Deleted = 0
+    WHERE  tc.projectEmployeeId IS NOT NULL
+      AND tc.dayContractUnionScheduleOccupationId IS NOT NULL
+      AND NOT EXISTS (
+          SELECT 1 
+          FROM CapsPay.Em_Occupation occ
+          WHERE occ.Project_Employee_Id = tc.projectEmployeeId 
+            AND occ.Schedule_Occupation_Id = tc.dayContractUnionScheduleOccupationId
+            AND occ.Is_Deleted = 0
+      );
+
 
 		
 
