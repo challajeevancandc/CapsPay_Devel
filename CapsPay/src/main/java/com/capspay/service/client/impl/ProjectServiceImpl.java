@@ -51,6 +51,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ibm.icu.util.Calendar;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang.exception.ExceptionUtils;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpPost;
 import org.apache.http.entity.StringEntity;
@@ -967,12 +968,13 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
             httpPost.setHeader("Content-type", "application/json");
 			httpPost.addHeader("Authorization", "Bearer " + auth.getAccessToken());
 			jsonStr=objectMapper.writeValueAsString(ipcpProjectDto);
+			commonDao.saveAPILog(methodName, "updateDetailsToIpcp","payload:"+ipcpProjectDto.getProjectNumber()+": "+jsonStr, null);
 			JSONObject jsonObj = new JSONObject();
 			jsonObj.put("projectDto", new JSONObject(jsonStr));
             httpPost.setEntity(new StringEntity(jsonObj.toString()));
 			//System.out.println(jsonObj.toString());
             CloseableHttpResponse response = client.execute(httpPost);			
-			commonDao.saveAPILog(methodName, "updateDetailsToIpcp","Response Status - "+response.getStatusLine().getStatusCode(), null);
+			commonDao.saveAPILog(methodName, "updateDetailsToIpcp","Response Status for Project- "+ipcpProjectDto.getProjectNumber()+": "+response.getStatusLine().getStatusCode(), null);
 			//responseDetails.setResponse(response);
 			if(response.getStatusLine().getStatusCode() == 200) {
 				commonDao.saveAPILog(methodName, "updateDetailsToIpcp","Inside if block after success for project id"+ipcpProjectDto.getProjectNumber(), null);
@@ -990,7 +992,11 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				throw new Exception(response.getStatusLine().getStatusCode()+"|"+response.getStatusLine().getReasonPhrase());
 			}
 		} catch (Exception e) {
-			commonDao.saveAPILog("getPreSignedURLByFileID", "Exception", "Error occurred in API : updateOnboardingDetailsToIpcp :"+ e.getStackTrace()[1].getClassName() + " and Method : "+ e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(),"");
+			commonDao.saveAPILog("getPreSignedURLByFileID", "updateDetailsToIpcp-Exception", "Error occurred for project:" +ipcpProjectDto.getProjectNumber()+": updateOnboardingDetailsToIpcp :"+ ExceptionUtils.getStackTrace(e),"");
+			logger.info("Error occurred in API : updateOnboardingDetailsToIpcp for project id : "+ipcpProjectDto.getProjectNumber() +"\n"+ e.getMessage());
+
+			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : "+ e.getStackTrace()[1].getMethodName()+" for project id : "+ipcpProjectDto.getProjectNumber()  + " :\n" + e.getMessage());
+
 			throw e;
 		}
 	}
