@@ -3,6 +3,7 @@ package com.capspay.service.eor.impl;
 import java.io.File;
 import java.net.URLEncoder;
 import java.text.SimpleDateFormat;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -47,7 +48,6 @@ import com.capspay.service.reports.SubmitReportService;
 import com.capspay.upload.studioplus.StudioPlusOrganizationService;
 import com.capspay.upload.studioplus.vo.CreateOrgResponse;
 import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.EmailService;
 import com.capspay.utils.FileUploadDestinationEnum;
 
 import net.sf.jasperreports.engine.JasperExportManager;
