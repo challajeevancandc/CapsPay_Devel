@@ -1,6 +1,8 @@
 package com.capspay.service.venueInterface.impl;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.projects.ProjectLocationDao;
+import com.capspay.dao.projects.impl.ProjectLocationDaoImpl;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.venueInterface.VenueInterfaceBatchDao;
 import com.capspay.dao.venueInterface.VenueInterfaceEmployeeDao;
@@ -47,6 +49,7 @@ import java.util.regex.Pattern;
 @Service(value = "VenueInterfaceUtilService")
 @Transactional
 public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService {
+    public static final Logger logger = LoggerFactory.getLogger(VenueInterfaceUtilServiceImpl.class);
 
     @Autowired
     VenueInterfaceEmployeeDao venueInterfaceEmployeeDao;
@@ -84,6 +87,9 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
     @Autowired
     private OneDaySagTimecardService oneDaySagTimecardService;
 
+    @Autowired
+    private CommonDao commonDao;
+
     @Override
     public void updateBatchStatus(VenueInterfaceBatchDto batch) throws Exception {
         batch.setStatus(VenueInterfaceStatusEnum.PROCESSED.name());
@@ -92,7 +98,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 
 
     public void processVenueEmployees(VenueInterfaceJobDto job) throws Exception {
-
+        logger.info("VenueInterfaceUtilServiceImpl -> processVenueEmployees interface batch id:"+job.getVenueBatch().getInterfaceBatchId());
         if (job.getVenueEmployeeList() == null || job.getVenueEmployeeList().isEmpty()) {
             return;
         }
@@ -131,6 +137,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 
     @Transactional (propagation = Propagation.SUPPORTS)
     public List<TimeCardMessageDto> processVenueTimecards(VenueInterfaceJobDto job) throws Exception {
+        logger.info("VenueInterfaceUtilServiceImpl -> processVenueTimecards interface batch id:"+job.getVenueBatch().getInterfaceBatchId());
         List<Map<String, String>> results = new ArrayList<>();
         List<TimeCardMessageDto> timecardMessageList = new ArrayList<TimeCardMessageDto>();
 
@@ -234,7 +241,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
         try {
             reportGroupId = venueInterfaceTimecardDao.fetchReportGroupId(job.getProjectRow().getProjectId());
         } catch (Exception e) {
-            //logger.error("Error in fetchReportGroupId : " + e.getMessage());
+            logger.error("Error in fetchReportGroupId : " + e.getMessage());
         }
         // Construct locatiion from State
         String batchState = job.getVenueTimecardList().get(0).getWorkState();
@@ -269,14 +276,14 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
         batchDto.setSource("VENUE");
         batchDto = batchService.saveOrUpdateBatch(batchDto);
         job.getVenueBatch().setBatchId(batchDto.getBatchId());
-
+        commonDao.saveAPILog("processVenueTimecards","Batch Created","Batch Created for Batch Id : "+batchDto.getBatchId(),job.getVenueBatch().getUpdateUser()+"");
         TrackingKeySetDto trakingKeysDto = venueInterfaceTimecardDao.getTrackingKeySetByProject(job.getProjectRow().getProjectId());
 
         Map<String, HourTimecardDto> map = new HashMap<String, HourTimecardDto>();
         List<HourTimecardGrossDto> hourTimecardGrossDto = null;
         HourTimecardGrossDto timecardGrossDto = null;
         String geoCode = null;
-        OneDaySagHeaderDto oneDaySagHeaderDto = null;
+        OneDaySagHeaderDto oneDaySagHeaderDto = new OneDaySagHeaderDto();
         boolean isOneDaySag;
         for (VenueInterfaceTimecardDto venueInterfaceTimecardDto : job.getVenueTimecardList()) {
             geoCode = projectLocationDao.getSymmetryGeoCode(venueInterfaceTimecardDto.getWorkZip());
@@ -453,7 +460,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
                 }
 
                 hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto,null);
-
+                commonDao.saveAPILog("processVenueTimecards","Timecard Created","Timecard Created for Timecard Id : "+hourTimecardDto.getTimecardHeaderId(),job.getVenueBatch().getUpdateUser()+"");
                 if (homeStateDto != null && homeStateDto.getIsError() == 1) {
                     TimeCardMessageDto timecardMessage = new TimeCardMessageDto();
                     timecardMessage.setBatchId(hourTimecardDto.getBatchId());
@@ -483,9 +490,6 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
                     timecardIoService.updatePayCodes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getBatchId());
                 }
 
-                // Calculating Deductions
-                //this.htgDeductionService.calculateHtgDeductions(hourTimecardDto);
-
                 results = venueInterfaceTimecardDao.getVenueInterfaceTimecardTaxOverrideDataByBatch(job.getVenueBatch().getInterfaceBatchId());
 
                 if(results!=null && !results.isEmpty()) {
@@ -493,7 +497,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
                 }
             }
         }
-        if(oneDaySagHeaderDto.getTimecardTypeId()!=null && oneDaySagHeaderDto.getTimecardTypeId().compareTo(1)==0){
+        if(oneDaySagHeaderDto!=null && oneDaySagHeaderDto.getTimecardTypeId()!=null && oneDaySagHeaderDto.getTimecardTypeId().compareTo(1)==0){
             for(OneDaySagHeaderDto oneDaySagHeader:oneDaySagHeaderDtoList){
                 oneDaySagHeader.setTimecardDayList(oneDaySagHeaderDto.getTimecardDayList());
                 oneDaySagTimecardService.saveOrUpdateOneDaySagTimecard(oneDaySagHeader, new HashMap<>());

@@ -105,4 +105,8 @@ public class VenueInterfaceTimecardDaoImpl implements VenueInterfaceTimecardDao 
 	public Integer fetchReportGroupId(Integer projectId) {
 		return sessionTemplate.selectOne("venueInterfaceTimecardSqlMap.fetchReportGroupId", projectId);
 	}
+
+	public List<Integer> getInterfaceBatchIds() {
+		return sessionTemplate.selectList("venueInterfaceTimecardSqlMap.getInterfaceBatchIds");
+	}
 }
