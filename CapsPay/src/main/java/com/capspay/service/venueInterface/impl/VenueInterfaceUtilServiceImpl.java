@@ -276,7 +276,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
         List<HourTimecardGrossDto> hourTimecardGrossDto = null;
         HourTimecardGrossDto timecardGrossDto = null;
         String geoCode = null;
-        OneDaySagHeaderDto oneDaySagHeaderDto = null;
+        OneDaySagHeaderDto oneDaySagHeaderDto = new OneDaySagHeaderDto();
         boolean isOneDaySag;
         for (VenueInterfaceTimecardDto venueInterfaceTimecardDto : job.getVenueTimecardList()) {
             geoCode = projectLocationDao.getSymmetryGeoCode(venueInterfaceTimecardDto.getWorkZip());
@@ -493,7 +493,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
                 }
             }
         }
-        if(oneDaySagHeaderDto.getTimecardTypeId()!=null && oneDaySagHeaderDto.getTimecardTypeId().compareTo(1)==0){
+        if(oneDaySagHeaderDto!=null && oneDaySagHeaderDto.getTimecardTypeId()!=null && oneDaySagHeaderDto.getTimecardTypeId().compareTo(1)==0){
             for(OneDaySagHeaderDto oneDaySagHeader:oneDaySagHeaderDtoList){
                 oneDaySagHeader.setTimecardDayList(oneDaySagHeaderDto.getTimecardDayList());
                 oneDaySagTimecardService.saveOrUpdateOneDaySagTimecard(oneDaySagHeader, new HashMap<>());
