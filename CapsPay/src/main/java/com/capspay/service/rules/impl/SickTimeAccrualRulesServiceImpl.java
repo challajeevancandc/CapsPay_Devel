@@ -69,6 +69,19 @@ public class SickTimeAccrualRulesServiceImpl implements SickTimeAccrualRulesServ
 				sickTimeAccrualRules.setSickTimeAccrualRuleId(null);
 				sickTimeAccrualRules.setUpdateCount(0);
 			} else {
+				if(sickTimeAccrualRulesDto.getDeleted() == 1 ){
+					Integer isRuleInUse = sickTimeAccrualRulesDao.isRuleInUse(sickTimeAccrualRulesDto.getSickTimeAccrualRuleId());
+					if (isRuleInUse != null && isRuleInUse == 1) {
+						logger.error("Rule is in use, cannot be deleted ruleId : "+sickTimeAccrualRulesDto.getSickTimeAccrualRuleId());
+						throw new Exception("Rule is in use, cannot be deleted");
+					}
+				}else{
+					Integer isRuleNameChanged = sickTimeAccrualRulesDao.isRuleNameChanged(sickTimeAccrualRules.getSickTimeAccrualRuleId(), sickTimeAccrualRules.getRuleName());
+					if (isRuleNameChanged != null && isRuleNameChanged == 1) {
+						logger.error("Rule Name cannot be changed ruleId : "+sickTimeAccrualRulesDto.getSickTimeAccrualRuleId());
+						throw new Exception("Rule Name cannot be changed");
+					}
+				}
 				sickTimeAccrualRules.setUpdateCount(sickTimeAccrualRulesDto.getUpdateCount() + 1);
 			}
 			sickTimeAccrualRules.setUpdateDatetime(new Date());
