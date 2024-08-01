@@ -12,4 +12,8 @@ public interface SickTimeAccrualRulesDao {
 	SickTimeAccrualRules saveOrUpdateSickTimeAccrualRules(SickTimeAccrualRules sickTimeAccrualRules);
 	
 	List<SickTimeAccrualRulesDto> getSickTimeAccrualRulesComboList();
+
+	Integer isRuleInUse(Integer sickTimeAccrualRuleId);
+
+	Integer isRuleNameChanged(Integer sickTimeAccrualRuleId,String ruleName);
 }
