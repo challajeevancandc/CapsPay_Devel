@@ -76,4 +76,6 @@ public interface ClientDao {
 
 	List<Map<String,Object>> getclientDetailsByclientId(Integer clientId);
 	FileDataVO getClientFMSOrgDetailsByClientId(Integer clientId);
+
+	List<Map<String,Object>> getClientDetailsList();
 }

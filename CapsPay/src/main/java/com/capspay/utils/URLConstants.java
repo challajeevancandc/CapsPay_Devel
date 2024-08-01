@@ -55,4 +55,6 @@ public interface URLConstants {
 	String MW_Bank_URL = "/MediaWeb/api/Bank/Lookup?showNumber=PRESI&companyId=1&currencyId=1";
 	
 	String INVOICE_PACKET_EMAIL_PATH = "/mnt/fsx/capswin/ClientAutoSendInvoiceReports/";
+
+	String GET_ORG_LIST="/api/services/app/OrganizationUnit/GetOrganizationUnits";
 }

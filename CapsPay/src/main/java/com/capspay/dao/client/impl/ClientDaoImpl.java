@@ -318,4 +318,9 @@ public class ClientDaoImpl implements ClientDao {
 		fileDataVO = sessionTemplate.selectOne("clientSqlMap.getClientFMSOrgDetailsByClientId",clientId);
 		return fileDataVO;
 	}
+
+	@Override
+	public List<Map<String,Object>> getClientDetailsList() {
+		return externalRSessionTemplate.selectList("clientSqlMap.getClientDetailsList");
+	}
 }
