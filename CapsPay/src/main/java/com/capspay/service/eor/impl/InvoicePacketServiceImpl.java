@@ -654,11 +654,11 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			responseMap = uploadAPIService.uploadCall(fileDetails, fileDetails.getInvoiceAuditMetadataMap(), responseMap, authResponse);
 			if(responseMap != null) {
 				commonDao.saveScheduleJobLog(paramId, jobType, StringEscapeUtils.escapeHtml(fileName)+"Upload Completed for batch "+batchId);
-				String apiUrl=environment.getProperty("CAPSPAY_SCHEDULER");
-				if(apiUrl==null || apiUrl.isEmpty()){
+				String scheduler=environment.getProperty("CAPSPAY_SCHEDULER");
+				if(scheduler==null || scheduler.isEmpty()){
 					throw new IllegalArgumentException("CAPSPAY_SCHEDULER is not configured in environment properties file.");
 				}
-				commonDao.uploadReportFileReference(fileDetails.getInvoiceGroupId().longValue(),responseMap.get("FileRefId").getFileRefId(),reportID,fileName,Integer.parseInt(apiUrl.trim()));
+				commonDao.uploadReportFileReference(fileDetails.getInvoiceGroupId().longValue(),responseMap.get("FileRefId").getFileRefId(),reportID,fileName,Integer.parseInt(scheduler.trim()));
 			}
 
 			commonDao.saveScheduleJobLog(paramId, jobType,reportName+" for batch "+batchId+ "Finished");

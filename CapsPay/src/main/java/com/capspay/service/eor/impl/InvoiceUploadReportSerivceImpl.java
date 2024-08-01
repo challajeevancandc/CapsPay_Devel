@@ -369,11 +369,11 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 				 * responseMap.get("FileRefId").getFileRefId()); }
 				 */
 
-				String apiUrl = environment.getProperty("CAPSPAY_SCHEDULER");
-				if(apiUrl==null || apiUrl.isEmpty()) {
+				String scheduler = environment.getProperty("CAPSPAY_SCHEDULER");
+				if(scheduler==null || scheduler.isEmpty()) {
 					throw new Exception("CAPSPAY_SCHEDULER is not configured in this environment property file");
 				}
-				commonDao.uploadReportFileReference(fileDetailsVo.getInvoiceGroupId().longValue(),responseMap.get("FileRefId").getFileRefId(),reportId,fileName,Integer.parseInt(apiUrl.trim()));
+				commonDao.uploadReportFileReference(fileDetailsVo.getInvoiceGroupId().longValue(),responseMap.get("FileRefId").getFileRefId(),reportId,fileName,Integer.parseInt(scheduler.trim()));
 				commonDao.saveScheduleJobLog(paramId, jobType,"Upload File Completed");
 				try {
 					String status = environment.getProperty("PROD_JOB_SERVER");
