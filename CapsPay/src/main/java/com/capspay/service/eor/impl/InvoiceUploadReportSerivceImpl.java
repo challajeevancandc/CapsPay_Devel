@@ -3,7 +3,6 @@ package com.capspay.service.eor.impl;
 import java.io.File;
 import java.net.URLEncoder;
 import java.text.SimpleDateFormat;
-import java.util.Arrays;
 import java.util.Calendar;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -369,7 +368,12 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 				 * invoiceDao.updateInvoiceGroupForFMS(preInvoiceAuditDto.getInvoiceGroupId(),
 				 * responseMap.get("FileRefId").getFileRefId()); }
 				 */
-				commonDao.uploadReportFileReference(fileDetailsVo.getInvoiceGroupId().longValue(),responseMap.get("FileRefId").getFileRefId(),reportId,fileName,Integer.parseInt(environment.getProperty("CAPSPAY_SCHEDULER").trim()));
+
+				String apiUrl = environment.getProperty("CAPSPAY_SCHEDULER");
+				if(apiUrl==null || apiUrl.isEmpty()) {
+					throw new Exception("CAPSPAY_SCHEDULER is not configured in this environment property file");
+				}
+				commonDao.uploadReportFileReference(fileDetailsVo.getInvoiceGroupId().longValue(),responseMap.get("FileRefId").getFileRefId(),reportId,fileName,Integer.parseInt(apiUrl.trim()));
 				commonDao.saveScheduleJobLog(paramId, jobType,"Upload File Completed");
 				try {
 					String status = environment.getProperty("PROD_JOB_SERVER");
