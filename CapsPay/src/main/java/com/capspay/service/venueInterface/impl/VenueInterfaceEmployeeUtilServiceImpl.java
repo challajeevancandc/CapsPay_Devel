@@ -1,5 +1,6 @@
 package com.capspay.service.venueInterface.impl;
 
+import com.capspay.utils.CommonUtil;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -10,6 +11,7 @@ import java.util.regex.Pattern;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
+import org.apache.commons.lang.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -103,7 +105,7 @@ public class VenueInterfaceEmployeeUtilServiceImpl implements VenueInterfaceEmpl
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void processNewEmployees(List<VenueInterfaceEmployeeDto> newEmployeeList, VenueInterfaceJobDto job) {
-		logger.info("VenueInterfaceEmployeeUtilServiceImpl -> processNewEmployees");
+		logger.info("VenueInterfaceEmployeeUtilServiceImpl -> processNewEmployees Interface Batch Id"+job.getVenueBatch().getInterfaceBatchId());
 		// Get a list of existing SSNs for all EORs. If a SSN exists no new EorEmployee will be created.
 		List<String> ssnList = new ArrayList<String>();
 		for (VenueInterfaceEmployeeDto employee : newEmployeeList) {
@@ -129,20 +131,20 @@ public class VenueInterfaceEmployeeUtilServiceImpl implements VenueInterfaceEmpl
 				EorEmployeeData employeeData = new EorEmployeeData();
 				if (!ssnList.contains(interfaceEmployee.getSsn()) && validateEorEmployeeData(interfaceEmployee)) {
 					eorEmployee = new EorEmployeeDto();
-					eorEmployee.setEorId(job.getClientRow().getEorId().intValue());
+					eorEmployee.setEorId(job.getClientRow().getEorId());
 					eorEmployee.setSsn(interfaceEmployee.getSsn());
 					eorEmployee.setFirstName(interfaceEmployee.getFirstName());
 					eorEmployee.setLastName(interfaceEmployee.getLastName());
 					eorEmployee.setMiddleInitial(interfaceEmployee.getMiddleInitial());
-					eorEmployee.setBirthDate(interfaceEmployee.getBirthDate().toString());
-					eorEmployee.setHireDate(interfaceEmployee.getHireDate().toString());
-					eorEmployee.setEthnicity(interfaceEmployee.getEthnicity().toUpperCase());
-					eorEmployee.setGender(interfaceEmployee.getGender().toUpperCase());
+					eorEmployee.setBirthDate(interfaceEmployee.getBirthDate()==null?null:interfaceEmployee.getBirthDate().toString());
+					eorEmployee.setHireDate(interfaceEmployee.getHireDate()==null?null:interfaceEmployee.getHireDate().toString());
+					eorEmployee.setEthnicity(CommonUtil.nullCheck(interfaceEmployee.getEthnicity()).toUpperCase());
+					eorEmployee.setGender(CommonUtil.nullCheck(interfaceEmployee.getGender()).toUpperCase());
 					eorEmployee.setStatus("A");// default for a new employee is Active
 					
 					if (interfaceEmployee.getCorpName() == null || interfaceEmployee.getCorpName().isEmpty() || interfaceEmployee.getFedId() == null || interfaceEmployee.getFedId().isEmpty()) {
 						// W2 employee is default if the employee cannot be a CORP
-						eorEmployee.setEmployeeTypeId(employeeType.get("W2").getEmployeeTypeId().intValue());
+						eorEmployee.setEmployeeTypeId(employeeType.get("W2").getEmployeeTypeId());
 					} else {
 						// Corp employee
 						String fedId = interfaceEmployee.getFedId();
@@ -151,8 +153,8 @@ public class VenueInterfaceEmployeeUtilServiceImpl implements VenueInterfaceEmpl
 						// If the corp does not exist and we can't create one do
 						// we proceed?
 						if (loanOutCorp != null)
-							eorEmployee.setEorLoanOutCorpId(loanOutCorp.getEorEmployeeCorporationId().intValue());
-						eorEmployee.setEmployeeTypeId(employeeType.get("CORP").getEmployeeTypeId().intValue());
+							eorEmployee.setEorLoanOutCorpId(loanOutCorp.getEorEmployeeCorporationId());
+						eorEmployee.setEmployeeTypeId(employeeType.get("CORP").getEmployeeTypeId());
 					}
 
 					// eorEmployee.setUpdateUser(interfaceEmployee.getUpdateUser());
@@ -176,10 +178,7 @@ public class VenueInterfaceEmployeeUtilServiceImpl implements VenueInterfaceEmpl
 				newEmployee.setEorEmployeeId(interfaceEmployee.getEorEmployeeId());
 				newEmployee.setLastName(interfaceEmployee.getLastName());
 				newEmployee.setSutaState(interfaceEmployee.getTaxState());
-				commonDao.saveAPILog("VenueInterfaceEmployeeUtilServiceImpl", "processNewEmployees", "newEmployee.getEorEmployeeId() : "+newEmployee.getEorEmployeeId(), null);
-				commonDao.saveAPILog("VenueInterfaceEmployeeUtilServiceImpl", "processNewEmployees", "job.getClientRow().getClientId() : "+job.getClientRow().getClientId(), null);
-				commonDao.saveAPILog("VenueInterfaceEmployeeUtilServiceImpl", "processNewEmployees", "interfaceEmployee.getFirstName() : "+interfaceEmployee.getFirstName(), null);
-				commonDao.saveAPILog("VenueInterfaceEmployeeUtilServiceImpl", "processNewEmployees", "interfaceEmployee.getLastName() : "+interfaceEmployee.getLastName(), null);
+				commonDao.saveAPILog("VenueInterfaceEmployeeUtilServiceImpl", "processNewEmployees", "newEmployee.getEorEmployeeId() : "+newEmployee.getEorEmployeeId()+" job.getClientRow().getClientId() : "+job.getClientRow().getClientId()+" interfaceEmployee.getFirstName() : "+interfaceEmployee.getFirstName()+" interfaceEmployee.getLastName() : "+interfaceEmployee.getLastName(), interfaceEmployee.getUpdateUser()+"");
 				if (interfaceEmployee.getCorpName() == null || interfaceEmployee.getCorpName().isEmpty() || interfaceEmployee.getFedId() == null || interfaceEmployee.getFedId().isEmpty()) {
 					newEmployee.setIsCorpInd(0);
 				} else {
@@ -197,7 +196,7 @@ public class VenueInterfaceEmployeeUtilServiceImpl implements VenueInterfaceEmpl
 				BeanUtils.copyProperties(newEmployee, clientEmployee);
 
 			} catch (Exception e) {
-				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+ ExceptionUtils.getStackTrace(e));
 				failedEmp.add(interfaceEmployee.getInterfaceEmployeeId());
 			}
 		}
@@ -206,7 +205,7 @@ public class VenueInterfaceEmployeeUtilServiceImpl implements VenueInterfaceEmpl
 			venueInterfaceEmployeeDao.updateEmployeeStatus(failedEmp, VenueInterfaceStatusEnum.ERRORED, "FAILED TO CREATE EM_EMPLOYEE", job.getVenueBatch().getUpdateUser());
 			job.getVenueEmployeeList().removeAll(failedEmp);
 		}
-		if (job.getVenueEmployeeList().size() > 0) {
+		if (job.getVenueEmployeeList()!=null && job.getVenueEmployeeList().size() > 0) {
 			List<Integer> empIds = getInterfaceEmployeeIdList(job.getVenueEmployeeList());
 			venueInterfaceEmployeeDao.updateEmployeeStatus(empIds, VenueInterfaceStatusEnum.PROCESSED, " ", job.getVenueBatch().getUpdateUser());
 		}

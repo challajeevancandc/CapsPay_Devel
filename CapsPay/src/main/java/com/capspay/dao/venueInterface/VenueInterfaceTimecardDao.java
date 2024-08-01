@@ -35,5 +35,7 @@ public interface VenueInterfaceTimecardDao {
     List<Map<String, String>> getVenueInterfaceTimecardTaxOverrideDataByBatch(Long interfaceBatchId);
 
     Integer fetchReportGroupId(Integer projectId);
+
+    List<Integer> getInterfaceBatchIds();
     
 }

@@ -243,4 +243,11 @@
 		WHERE proj.Project_Id =#{projectId}
 		AND proj.Is_Deleted = 0
 	</select>
+
+	<select id="getInterfaceBatchIds"  resultType="java.lang.Integer">
+		SELECT DISTINCT top 100  interface_batch_id
+		FROM Capspay.Vi_Interface_Timecard WITH(NOLOCK)
+		WHERE interface_batch_id IS NOT NULL
+		AND is_deleted = 0 order by 1 desc
+	</select>
 </mapper>

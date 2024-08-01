@@ -1,5 +1,8 @@
 package com.capspay.controller.test;
 
+import com.capspay.controller.venueInterface.VenueInterfaceController;
+import com.capspay.dao.common.CommonDao;
+import com.capspay.dao.venueInterface.VenueInterfaceTimecardDao;
 import com.capspay.quartz.schedule.GetOrganizationsVO;
 import com.capspay.quartz.schedule.vo.ResponseVO;
 import com.capspay.service.client.ClientService;
@@ -8,6 +11,7 @@ import com.capspay.utils.URLConstants;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.apache.commons.lang.exception.ExceptionUtils;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
 import com.capspay.controller.ErrorHandlingController;
@@ -16,6 +20,7 @@ import com.capspay.quartz.schedule.vo.AuthResponse;
 import org.apache.http.entity.StringEntity;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -39,6 +44,15 @@ public class TestController extends ErrorHandlingController {
 
     @Autowired
     Environment environment;
+
+    @Autowired
+    private VenueInterfaceTimecardDao venueInterfaceTimecardDao;
+    @Autowired
+    private VenueInterfaceController venueInterfaceController;
+
+    @Autowired
+    private CommonDao commonDao;
+
     @RequestMapping(value = "/testController/getOrganizationDetailsFromFMS", method = RequestMethod.GET, headers = "Accept=application/json")
     public @ResponseBody
     List<GetOrganizationsVO> getOrganizationDetailsFromFMS() throws Exception {
@@ -87,5 +101,23 @@ public class TestController extends ErrorHandlingController {
             throw new Exception("Error while fetching organization details from FMS"+e.getMessage());
         }
         return matchingResponseVO;
+    }
+
+    @RequestMapping(value = "/testController/processVenue", method = RequestMethod.GET, headers = "Accept=application/json")
+    public @ResponseBody List<String> processVenue(){
+        List<Integer> interfaceBatchIds=venueInterfaceTimecardDao.getInterfaceBatchIds();
+        int count=0;
+        List<String> response=new ArrayList<>();
+        for(Integer batchId:interfaceBatchIds){
+            count++;
+            try {
+                String msg=venueInterfaceController.venueInterfaceProcess(batchId+"");
+                response.add(msg+" count:"+count);
+            } catch (Exception e) {
+                commonDao.saveAPILog("VenueInterface", "VenueInterfaceProcess", batchId+":Exception in VenueInterfaceProcess : " + ExceptionUtils.getStackTrace(e), null);
+                response.add("batchId: "+batchId+" count: "+count+":Exception in VenueInterfaceProcess : " + ExceptionUtils.getStackTrace(e));
+            }
+        }
+        return response;
     }
 }
