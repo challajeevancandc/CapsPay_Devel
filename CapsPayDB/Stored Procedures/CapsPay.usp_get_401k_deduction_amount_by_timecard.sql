@@ -24,9 +24,7 @@ AS
                 CapsPay.Pr_Deduction_Class    dedclass
                     ON dedclass.Deduction_Class_Id = dedtype.Deduction_Class_Id
                        AND dedclass.Is_Deleted = 0
-                       AND dedclass.Symmetry_Tax_Id IN (
-                                                           2, 5
-                                                       )
+                       AND dedclass.Deduction_Class_Id IN (2, 5)
         WHERE
                 tc_ded.Timecard_Header_Id = @P_Timecard_Header_Id
                 AND tc_ded.Is_Deleted = 0
