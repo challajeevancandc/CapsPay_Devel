@@ -9,18 +9,14 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang.StringEscapeUtils;
 import org.apache.http.Header;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
-import org.apache.http.auth.AuthenticationException;
-import org.apache.http.client.ClientProtocolException;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpPut;
 import org.apache.http.client.utils.URIBuilder;
@@ -49,7 +45,6 @@ import com.capspay.dao.client.ClientDao;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.security.RedisDAO;
-import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.combo.DeductionClassComboDto;
 import com.capspay.dto.combo.EmployeeTypeComboDto;
 import com.capspay.dto.common.CountryDto;
@@ -57,9 +52,7 @@ import com.capspay.dto.common.StateDto;
 import com.capspay.dto.eor.OriginalCheckFMSDto;
 import com.capspay.dto.eor.UploadBatchFMSDto;
 import com.capspay.model.common.ExternalAppProperties;
-import com.capspay.quartz.schedule.GetOrganizationsVO;
 import com.capspay.quartz.schedule.vo.AuthResponse;
-import com.capspay.quartz.schedule.vo.CreateOrgResponse;
 import com.capspay.quartz.schedule.vo.FMSMeta;
 import com.capspay.quartz.schedule.vo.FMSUploadUtilVO;
 import com.capspay.quartz.schedule.vo.FileDataVO;
@@ -75,7 +68,6 @@ import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.SourceUtil;
 import com.capspay.utils.URLConstants;
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 /**
@@ -249,7 +241,7 @@ public class CommonController extends ErrorHandlingController {
 			if(externalAppProperties==null || (resultToken==null || expiryTime==null || (expiryTime!=null && date.after(expiryTime)))) {
 					String token="";
 			try {
-				if(requestedBy=="chkStub" || requestedBy=="PCHK") {
+				if(("chkStub").equalsIgnoreCase(requestedBy) || ("PCHK").equalsIgnoreCase(requestedBy)) {
 					Thread.sleep(120000);
 					externalAppProperties =commonDao.getAuthToken(appName,appId);
 					commonDao.saveAPILog("fmsAuthentication",requestedBy ,"wait completed", null);
@@ -893,7 +885,7 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 		commonDao.saveAPILog(methodName,requestedBy ,"Enters into ipcpAuthentication", null);
 		Map<String, String> headers = new HashMap<String,String>();
 		ResponseVO responseVO = null;
-		AuthResponse authResponse = new AuthResponse();;
+		AuthResponse authResponse = new AuthResponse();
 		Integer appId=SourceUtil.getValueBySource("IPCP");
 		String appName=SourceUtil.getSourceByValue(appId);		
 		String resultToken="";

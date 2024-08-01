@@ -421,7 +421,7 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		    rowList.add(row);
 		    added.add(row.getAbbreviation());
 		}
-		if (rowList.size() > 0) {
+		if (!rowList.isEmpty()) {
 		    // Add in a separator
 		    StateW4ComboDto row = new StateW4ComboDto();
 		    row.setAbbreviation("---");
