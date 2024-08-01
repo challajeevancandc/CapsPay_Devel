@@ -128,7 +128,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			    sortParams = "corporationName " + sortDirection;
 		    }
 					
-			return eorEmployeeDao.getEorEmployeeSearchByParams(eorId, searchType, searchBy, startIndex, pageSize, sortParams.toString(), 0,clientId);
+			return eorEmployeeDao.getEorEmployeeSearchByParams(eorId, searchType, searchBy, startIndex, pageSize, sortParams, 0,clientId);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
@@ -226,7 +226,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						avd = addressVerificationService.geoCodeAddress(avd);
 						if(!avd.isGeoCoded()){
 							eorEmployeeDataDto.setAddressMessage("Error in "+ eorEmployeeDataDto.getpAddressLine1() != null ? "Permanent" : "Mailing"+" Address");
-							throw new Exception("Not able to geocode address. Please verify");
+							throw new Exception(ApplicationConstants.GEOCODE_ADDRESS_VALIDATION);
 						}
 				}
 			}
@@ -385,7 +385,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					BeanUtils.copyProperties(eorEmployeeDataDto, eorEmployeeData);
 					eorEmployeeData.setEorEmployeeId(null);
 					eorEmployeeData.setUpdateCount(0);
-					if (eorEmployeeData.getSource() == null || eorEmployeeData.getSource() == "") {
+					if (eorEmployeeData.getSource() == null || eorEmployeeData.getSource().equalsIgnoreCase( "")) {
 						eorEmployeeData.setSource("CapsPay");
 					}					
 					eorEmployeeData.setUpdateDatetime(new Date());
@@ -575,7 +575,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 							eorEmployeeDataDto.setpTransitDistrictCode(avd.getTransitDistrictCode());
 						} else {
 							eorEmployeeDataDto.setAddressMessage("Error in Permanent Address");
-							throw new Exception("Not able to geocode address. Please verify");
+							throw new Exception(ApplicationConstants.GEOCODE_ADDRESS_VALIDATION);
 						}
 					} else {
 						eorEmployeeDataDto.setpAddressGeocode("");
@@ -606,14 +606,14 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						eorEmployeePermanentAddress.setpEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
 					}
 
-					DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
+					DateFormat df = new SimpleDateFormat(ApplicationConstants.HOUR_TIME_SECOUND_FORMATE);
 
 					// Get the date today using Calendar object.
 					Date today = Calendar.getInstance().getTime();
 					// Using DateFormat format method we can create a string
 					// representation of a date with the defined format.
 					String effctiveDate = df.format(today);
-					if (eorEmployeeIds.size()>0) {
+					if (!eorEmployeeIds.isEmpty()) {
 						this.eorEmployeeDao.updateEorEmployeeAddress(StringUtils.join(eorEmployeeIds, ','), "P",eorEmployeeDataDto.getUpdateUser());
 					}
 					
@@ -647,13 +647,13 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						defaultEorEmployeePermanentAddress.setpIsLatest(0);
 						eorEmployeePermanentAddressList.add(eorEmployeePermanentAddress);
 						eorEmployeePermanentAddressList.add(defaultEorEmployeePermanentAddress);
-						if (eorEmployeePermanentAddressList.size() > 0) {
+						if (!eorEmployeePermanentAddressList.isEmpty()) {
 							for (EorEmployeePermanentAddress newEorEmployeePemanentAddress : eorEmployeePermanentAddressList) {
 								newEorEmployeePemanentAddress.setpEorEmployeeAddressId(null);
 								eorEmployeePermanentAddress = this.eorEmployeeDao.saveOrUpdateEorEmployeePermanentAddress(newEorEmployeePemanentAddress);							
 								}
 						}
-						if(eorEmployeeIds.size()>0) {
+						if(!eorEmployeeIds.isEmpty()) {
 
 								for(Integer empId:eorEmployeeIds) {
 									if(!empId.equals(employeeId)) {
@@ -728,7 +728,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 							eorEmployeeDataDto.setMailingTransitDistrictCode(avd.getTransitDistrictCode());
 						} else {
 							eorEmployeeDataDto.setAddressMessage("Error in Mailing Address");
-							throw new Exception("Not able to geocode address. Please verify");
+							throw new Exception(ApplicationConstants.GEOCODE_ADDRESS_VALIDATION);
 						}
 					} else {
 						eorEmployeeDataDto.setMailingAddressGeocode("");
@@ -743,7 +743,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						eorEmployeeMailingAddress.setMailingEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
 					}
 
-					DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
+					DateFormat df = new SimpleDateFormat(ApplicationConstants.HOUR_TIME_SECOUND_FORMATE);
 					Date today = Calendar.getInstance().getTime();
 					String effctiveDate = df.format(today);
 
@@ -780,7 +780,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						defaultEorEmployeeMailingAddress.setMailingIsLatest(0);
 						eorEmployeeMailingAddressList.add(eorEmployeeMailingAddress);
 						eorEmployeeMailingAddressList.add(defaultEorEmployeeMailingAddress);
-						if (eorEmployeeMailingAddressList.size() > 0) {
+						if (!eorEmployeeMailingAddressList.isEmpty()) {
 							for (EorEmployeeMailingAddress newEorEmployeeMailingAddress : eorEmployeeMailingAddressList) {
 								newEorEmployeeMailingAddress.setMailingEorEmployeeAddressId(null);
 								eorEmployeeMailingAddress = this.eorEmployeeDao.saveOrUpdateEorEmployeeMailingAddress(newEorEmployeeMailingAddress);
@@ -796,7 +796,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				// W4 Federal
 				if (eorEmployeeDataDto.getW4FederalIsLatest() != null && eorEmployeeDataDto.getW4FederalIsLatest() == 1) {
 					EorEmployeeW4Federal eorEmployeeW4Federal = new EorEmployeeW4Federal();
-					DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
+					DateFormat df = new SimpleDateFormat(ApplicationConstants.HOUR_TIME_SECOUND_FORMATE);
 					Date today = Calendar.getInstance().getTime();
 					String effctiveDate = df.format(today);
 					BeanUtils.copyProperties(eorEmployeeDataDto, eorEmployeeW4Federal);
@@ -837,7 +837,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						defaultEorEmployeeW4Federal.setW4FederalIsLatest(0);
 						eorEmployeeMailingAddressList.add(eorEmployeeW4Federal);
 						eorEmployeeMailingAddressList.add(defaultEorEmployeeW4Federal);
-						if (eorEmployeeMailingAddressList.size() > 0) {
+						if (!eorEmployeeMailingAddressList.isEmpty()) {
 							for (EorEmployeeW4Federal newEorEmployeeW4Federal : eorEmployeeMailingAddressList) {
 								newEorEmployeeW4Federal.setEorEmployeeW4FederalId(null);
 								eorEmployeeW4Federal = this.eorEmployeeDao.saveOrUpdateEorEmployeeW4Federal(newEorEmployeeW4Federal);
@@ -853,7 +853,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				// Current W4 Federal
 				if (eorEmployeeDataDto.getCurrentW4FederalIsLatest() != null && eorEmployeeDataDto.getCurrentW4FederalIsLatest() == 1) {
 					EorEmployeeCurrentW4Federal eorEmployeeCurrentW4Federal = new EorEmployeeCurrentW4Federal();
-					DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
+					DateFormat df = new SimpleDateFormat(ApplicationConstants.HOUR_TIME_SECOUND_FORMATE);
 					Date today = Calendar.getInstance().getTime();
 					String effctiveDate = df.format(today);
 					int year = Calendar.getInstance().get(Calendar.YEAR);
@@ -924,7 +924,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						defaultEorEmployeeCurrentW4Federal.setCurrentW4FederalIsLatest(0);
 						eorEmployeeCurrentW4List.add(eorEmployeeCurrentW4Federal);
 						eorEmployeeCurrentW4List.add(defaultEorEmployeeCurrentW4Federal);
-						if (eorEmployeeCurrentW4List.size() > 0) {
+						if (!eorEmployeeCurrentW4List.isEmpty()) {
 							for (EorEmployeeCurrentW4Federal newEorEmployeeCurrentW4Federal : eorEmployeeCurrentW4List) {
 								newEorEmployeeCurrentW4Federal.setEorEmployeeCurrentW4FederalId(null);
 								eorEmployeeCurrentW4Federal.setIncludeGTLIncomeInFIT(0);
@@ -965,7 +965,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					if (eorEmployeeCorporation.getEorEmployeeCorporationId() == null || eorEmployeeCorporation.getEorEmployeeCorporationId() <= 0) {
 						Integer id;
 						List<EorEmployeeCorporationDto> existingCorp = this.eorEmployeeDao.getEorEmployeeCorpByTIN(eorEmployeeCorporation.getFedId());
-						if (existingCorp.size() != 0) {
+						if (!existingCorp.isEmpty()) {
 							id = existingCorp.get(0).getEorEmployeeCorporationId();
 							eorEmployeeCorporation.setEorEmployeeCorporationId(id);
 							eorEmployeeCorporation.setEorId(existingCorp.get(0).getEorId());
@@ -1065,7 +1065,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						eorEmployeeEmergencyContact.setLastPayrollInputId(eorEmployeeDataDto.getLastPayrollInputId());
 						eorEmployeeEmergencyContact = this.eorEmployeeDao.saveOrUpdateeorEmployeeEmergencyContact(eorEmployeeEmergencyContact);
 						BeanUtils.copyProperties(eorEmployeeEmergencyContact, eorEmployeeDataDto.getEorEmployeeEmergencyContactDto());
-						if(eorEmployeeIds.size()>0) {
+						if(!eorEmployeeIds.isEmpty()) {
 						for(Integer empId:eorEmployeeIds) {
 							if(empId.equals(employeeId)) {
 								eorEmployeeEmergencyContact.setEorEmployeeId(empId);
@@ -1092,7 +1092,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 							}
 							}
 					}
-					} else if(eorEmployeeIds.size()>0) {
+					} else if(!eorEmployeeIds.isEmpty()) {
 						
 						EorEmployeeEmergencyContact eorEmployeeEmergencyContact = new EorEmployeeEmergencyContact();
 						EorEmployeeEmergencyContactDto eorEmployeeEmergencyContactDto=this.eorEmployeeDao.getEmployeeEmergencyContactList(eorEmployeeIds.get(0));
@@ -1112,7 +1112,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						}
 					}
 					
-				}else if(eorEmployeeIds.size()>0) {
+				}else if(!eorEmployeeIds.isEmpty()) {
 					
 					EorEmployeeEmergencyContact eorEmployeeEmergencyContact = new EorEmployeeEmergencyContact();
 					EorEmployeeEmergencyContactDto eorEmployeeEmergencyContactDto=this.eorEmployeeDao.getEmployeeEmergencyContactList(eorEmployeeIds.get(0));
@@ -1159,7 +1159,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			
 			Matcher matcher = Pattern.compile("\\d+").matcher(addressLine);
 			matcher.find();
-			int i = Integer.valueOf(matcher.group());
+			int i = Integer.parseInt(matcher.group());
 			addressLine = "P.O. BOX " + i;
 		}
 		
@@ -1460,7 +1460,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				}
 			}
 
-			DateFormat df = new SimpleDateFormat("yyyy-MM-dd");
+			DateFormat df = new SimpleDateFormat(ApplicationConstants.DATE_FORMAT);
 			Date today = new Date();
 			String effctiveDate = df.format(today);
 			if (eorEmployeeMinorTrustFundDto.getVendorId() == null || eorEmployeeMinorTrustFundDto.getVendorId() == 0) {
@@ -1565,7 +1565,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		logger.info("EorEmployeeServiceImpl -> saveOrUpdateEorEmployeeW4State");
 		List<EorEmployeeW4StateParamDto> w4StateParamDtoList = new ArrayList<EorEmployeeW4StateParamDto>();
 		try {
-			DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
+			DateFormat df = new SimpleDateFormat(ApplicationConstants.HOUR_TIME_SECOUND_FORMATE);
 			Date today = Calendar.getInstance().getTime();
 			String effectiveDate = df.format(today);
 			if (eorEmployeeW4StateList != null && !eorEmployeeW4StateList.isEmpty()) {
@@ -1672,7 +1672,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 			BeanUtils.copyProperties(eorEmployeeHeadTaxOptOutDto, eorEmployeeHeadTaxOptOut);
 			Date date = new Date();
-			DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+			DateFormat dateFormat = new SimpleDateFormat(ApplicationConstants.DATE_FORMAT);
             String effectiveDate = dateFormat.format(date);
 			if (eorEmployeeHeadTaxOptOut.getEorEmployeeHeadTaxOptOutId() == null || eorEmployeeHeadTaxOptOut.getEorEmployeeHeadTaxOptOutId() <= 0) {
 				eorEmployeeHeadTaxOptOut.setEorEmployeeHeadTaxOptOutId(null);
@@ -1893,7 +1893,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			// Current W4 Federal
 			if (eorEmployeeDataDto.getEorEmployeeCurrentW4FederalId() == null || eorEmployeeDataDto.getEorEmployeeCurrentW4FederalId() < 1) {
 				EorEmployeeCurrentW4Federal eorEmployeeCurrentW4Federal = new EorEmployeeCurrentW4Federal();
-				DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
+				DateFormat df = new SimpleDateFormat(ApplicationConstants.HOUR_TIME_SECOUND_FORMATE);
 				Date today = Calendar.getInstance().getTime();
 				String effctiveDate = df.format(today);
 				
@@ -1987,7 +1987,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					}
 					}
 				}
-			else if(eorEmployeeIds.size()>0) {
+			else if(!eorEmployeeIds.isEmpty()) {
 				EorEmployeeEmergencyContact eorEmployeeEmergencyContact = new EorEmployeeEmergencyContact();
 				EorEmployeeEmergencyContactDto eorEmployeeEmergencyContactDto=this.eorEmployeeDao.getEmployeeEmergencyContactList(eorEmployeeIds.get(0));
 				if(eorEmployeeEmergencyContactDto !=null)
@@ -2083,7 +2083,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						eorEmployeePermanentAddress.setpEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
 					}
 	
-					DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
+					DateFormat df = new SimpleDateFormat(ApplicationConstants.HOUR_TIME_SECOUND_FORMATE);
 					if(CollectionUtils.isNotEmpty(eorEmployeeIds)) {
 						String	eorEmployeeIdsStr=StringUtils.join(eorEmployeeIds, ',');
 						this.eorEmployeeDao.updateEorEmployeeAddress(eorEmployeeIdsStr, "P",eorEmployeeDataDto.getUpdateUser());
@@ -2118,7 +2118,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					
 					eorEmployeePermanentAddress = this.eorEmployeeDao.saveOrUpdateEorEmployeePermanentAddress(eorEmployeePermanentAddress);
 					BeanUtils.copyProperties(eorEmployeePermanentAddress, eorEmployeeDataDto);
-					if(eorEmployeeIds.size()>0) {
+					if(!eorEmployeeIds.isEmpty()) {
 						for(Integer empId:eorEmployeeIds) {
 								if(!empId.equals(employeeId)) {
 									EorEmployeePermanentAddress eorEmployeePermanentAddress2 = new EorEmployeePermanentAddress();
@@ -2176,7 +2176,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						eorEmployeeDataDto.setMailingSchoolDistrictCode(avd.getSchoolDistrictCode());
 						eorEmployeeDataDto.setMailingTransitDistrictCode(avd.getTransitDistrictCode());
 					} else {
-						throw new Exception("Mailing Address : Not able to geocode address. Please verify");
+						throw new Exception("Mailing Address : "+ApplicationConstants.GEOCODE_ADDRESS_VALIDATION);
 					}
 				} else {
 					eorEmployeeDataDto.setMailingAddressGeocode("");
@@ -2191,7 +2191,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					eorEmployeeMailingAddress.setMailingEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
 				}
 
-				DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
+				DateFormat df = new SimpleDateFormat(ApplicationConstants.HOUR_TIME_SECOUND_FORMATE);
 				Date today = Calendar.getInstance().getTime();
 				String effctiveDate = df.format(today);
 				
@@ -2486,7 +2486,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			// Current W4 Federal
 			if (eorEmployeeDataDto.getEorEmployeeCurrentW4FederalId() == null || eorEmployeeDataDto.getEorEmployeeCurrentW4FederalId() < 1) {
 				EorEmployeeCurrentW4Federal eorEmployeeCurrentW4Federal = new EorEmployeeCurrentW4Federal();
-				DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
+				DateFormat df = new SimpleDateFormat(ApplicationConstants.HOUR_TIME_SECOUND_FORMATE);
 				Date today = Calendar.getInstance().getTime();
 				String effctiveDate = df.format(today);
 
@@ -2576,7 +2576,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						eorEmployeeEmergencyContact2 = this.eorEmployeeDao.saveOrUpdateeorEmployeeEmergencyContact(eorEmployeeEmergencyContact2);
 					}
 				}
-			} else if (eorEmployeeIds.size() > 0) {
+			} else if (!eorEmployeeIds.isEmpty()) {
 				EorEmployeeEmergencyContact eorEmployeeEmergencyContact = new EorEmployeeEmergencyContact();
 				EorEmployeeEmergencyContactDto eorEmployeeEmergencyContactDto = this.eorEmployeeDao.getEmployeeEmergencyContactList(eorEmployeeIds.get(0));
 				if (eorEmployeeEmergencyContactDto != null) {
@@ -2664,8 +2664,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						eorEmployeePermanentAddress.setpEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
 					}
 
-					DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
-					if (eorEmployeeIds.size() > 0) {
+					DateFormat df = new SimpleDateFormat(ApplicationConstants.HOUR_TIME_SECOUND_FORMATE);
+					if (!eorEmployeeIds.isEmpty()) {
 						String eorEmployeeIdsStr = StringUtils.join(eorEmployeeIds, ',');
 						this.eorEmployeeDao.updateEorEmployeeAddress(eorEmployeeIdsStr, "P", eorEmployeeDataDto.getUpdateUser());
 					}
@@ -2699,7 +2699,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 
 					eorEmployeePermanentAddress = this.eorEmployeeDao.saveOrUpdateEorEmployeePermanentAddress(eorEmployeePermanentAddress);
 					BeanUtils.copyProperties(eorEmployeePermanentAddress, eorEmployeeDataDto);
-					if (eorEmployeeIds.size() > 0) {
+					if (!eorEmployeeIds.isEmpty()) {
 						for (Integer empId : eorEmployeeIds) {
 							if (!empId.equals(employeeId)) {
 								EorEmployeePermanentAddress eorEmployeePermanentAddress2 = new EorEmployeePermanentAddress();
@@ -2760,7 +2760,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						eorEmployeeDataDto.setMailingSchoolDistrictCode(avd.getSchoolDistrictCode());
 						eorEmployeeDataDto.setMailingTransitDistrictCode(avd.getTransitDistrictCode());
 					} else {
-						throw new Exception("Mailing Address : Not able to geocode address. Please verify");
+						throw new Exception("Mailing Address : "+ApplicationConstants.GEOCODE_ADDRESS_VALIDATION);
 					}
 				} else {
 					eorEmployeeDataDto.setMailingAddressGeocode("");
@@ -2775,7 +2775,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					eorEmployeeMailingAddress.setMailingEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
 				}
 
-				DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
+				DateFormat df = new SimpleDateFormat(ApplicationConstants.HOUR_TIME_SECOUND_FORMATE);
 				Date today = Calendar.getInstance().getTime();
 				String effctiveDate = df.format(today);
 
@@ -2963,7 +2963,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	@Override
 	public String validateEorEmployeeData(EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
 		String errorMsg = "";
-		SimpleDateFormat ft = new SimpleDateFormat("yyyy-MM-dd");
+		SimpleDateFormat ft = new SimpleDateFormat(ApplicationConstants.DATE_FORMAT);
 		
 		errorMsg = CommonUtil.checkSSNIsValidOrNot(eorEmployeeDataDto.getSsn());
 		
@@ -3742,7 +3742,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		if(StringUtils.isBlank(eorEmployeeDataDto.getBirthDate())) {
 			//errorMsg += errorMsg.length()>0 ? " | 'birthDate' is a required field" : "'birthDate' is a required field" ;
 			 Calendar cal = Calendar.getInstance();
-			 SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");		
+			 SimpleDateFormat sdf = new SimpleDateFormat(ApplicationConstants.DATE_FORMAT);
 			 cal.add(Calendar.YEAR, -99); // to get previous year add -1
 			 cal.set(Calendar.MONTH, 0);	
 			 cal.set(Calendar.DATE, 1);
@@ -3855,7 +3855,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		
 		if(StringUtils.isBlank(eorEmployeeDataDto.getBirthDate())) {
 			 Calendar cal = Calendar.getInstance();
-			 SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+			 SimpleDateFormat sdf = new SimpleDateFormat(ApplicationConstants.DATE_FORMAT);
 			 cal.add(Calendar.YEAR, -99); // to get previous year add -1
 			 cal.set(Calendar.MONTH, 0);
 			 cal.set(Calendar.DATE, 1);
@@ -3980,7 +3980,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	@Override
 	public void insertW4Fed(EorEmployeeDataDto eorEmployeeDataDto) {
 		logger.info("EorEmployeeServiceImpl -> insertW4Fed");
-		DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
+		DateFormat df = new SimpleDateFormat(ApplicationConstants.HOUR_TIME_SECOUND_FORMATE);
 		Date today = Calendar.getInstance().getTime();
 		String effectiveDate = df.format(today);
 		EorEmployeeCurrentW4Federal eorEmployeeCurrentW4Federal = new EorEmployeeCurrentW4Federal();

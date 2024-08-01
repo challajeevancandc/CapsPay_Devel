@@ -206,5 +206,9 @@ public class ApplicationConstants {
 
 	public static final String CIRCULAR_REFERENCE_ERROR_MESSAGE = "Circular Parent can not be given, ";
 
-	public static final String 	CHECK_DED_IN_USE = "This deduction is in use and cannot be deleted";
+	public static final String CHECK_DED_IN_USE = "This deduction is in use and cannot be deleted";
+
+	public static final String GEOCODE_ADDRESS_VALIDATION = "Not able to geocode address. Please verify";
+
+	public static final String HOUR_TIME_SECOUND_FORMATE = "MM/dd/yyyy HH:mm:ss";
 }

@@ -47,7 +47,6 @@ import com.capspay.service.reports.SubmitReportService;
 import com.capspay.upload.studioplus.StudioPlusOrganizationService;
 import com.capspay.upload.studioplus.vo.CreateOrgResponse;
 import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.EmailService;
 import com.capspay.utils.FileUploadDestinationEnum;
 
 import net.sf.jasperreports.engine.JasperExportManager;
@@ -369,7 +368,12 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 				 * invoiceDao.updateInvoiceGroupForFMS(preInvoiceAuditDto.getInvoiceGroupId(),
 				 * responseMap.get("FileRefId").getFileRefId()); }
 				 */
-				commonDao.uploadReportFileReference(fileDetailsVo.getInvoiceGroupId().longValue(),responseMap.get("FileRefId").getFileRefId(),reportId,fileName,Integer.parseInt(environment.getProperty("CAPSPAY_SCHEDULER").trim()));
+
+				String scheduler = environment.getProperty("CAPSPAY_SCHEDULER");
+				if(scheduler==null || scheduler.isEmpty()) {
+					throw new Exception("CAPSPAY_SCHEDULER is not configured in this environment property file");
+				}
+				commonDao.uploadReportFileReference(fileDetailsVo.getInvoiceGroupId().longValue(),responseMap.get("FileRefId").getFileRefId(),reportId,fileName,Integer.parseInt(scheduler.trim()));
 				commonDao.saveScheduleJobLog(paramId, jobType,"Upload File Completed");
 				try {
 					String status = environment.getProperty("PROD_JOB_SERVER");

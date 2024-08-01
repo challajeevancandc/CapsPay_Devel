@@ -245,7 +245,6 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 							//responseMap = UploadAPIService.uploadPreInvoiceCall(fileDetailsVo, fileDetailsVo.getInvoiceAuditMetadataMap(), responseMap);
 
 							FileUploadFinishResponseDto response = studioPlusOrganizationService.uploadFileToStudioPlus(fileDetailsVo);
-							System.out.println(response.toString());
 							logger.debug("file uoload status - "+response.getStatus());
 							status = "ok".equalsIgnoreCase(response.getStatus()) ? true : false;
 							fileDetailsVo.setFileUploadedtoStudioPlus(status);
@@ -478,14 +477,14 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 				String clientName = this.prepareClientName(dataFromDbForReports);
 				projectName = this.prepareProjectName(dataFromDbForReports);
 				PreInvoiceAuditDto dataFromDbForReport  = null;
-				if(!dataFromDbForReports.isEmpty()) {
+				if(dataFromDbForReports!=null && !dataFromDbForReports.isEmpty()) {
 					dataFromDbForReport  = dataFromDbForReports.get(0);
 					if(dataFromDbForReports.size() > 1) {
 						dataFromDbForReport.setBatchList(",");
 					}
 				}
 
-				collatedName = ReportUtil.getCollatedNameNew(clientName, projectName, dataFromDbForReport.getInvoiceList(), false, dataFromDbForReport.getBatchList(), invoiceGroupId);
+				collatedName = ReportUtil.getCollatedNameNew(clientName, projectName, dataFromDbForReport!=null ?dataFromDbForReport.getInvoiceList():"", false, dataFromDbForReport!=null ?dataFromDbForReport.getBatchList():"", invoiceGroupId);
 			} else {
 				collatedName = ReportUtil.getCollatedName(automationDetail.get(0).getProjectName(), invoiceGroupId, true);
 			}
@@ -550,8 +549,8 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 	}
 	
 	public String getTcRptName(String clientName, String projName, String batch) {
-		clientName = clientName.toString().replaceAll("[^a-zA-Z0-9 ]", "");
-		projName = projName.toString().replaceAll("[^a-zA-Z0-9 ]", "");
+		clientName = clientName.replaceAll("[^a-zA-Z0-9 ]", "");
+		projName = projName.replaceAll("[^a-zA-Z0-9 ]", "");
 		StringBuffer reportName = new StringBuffer();
 		reportName.append(clientName).append("_").append(projName).append("_").append("TCR").append("_").append(batch);
 		return reportName.toString();

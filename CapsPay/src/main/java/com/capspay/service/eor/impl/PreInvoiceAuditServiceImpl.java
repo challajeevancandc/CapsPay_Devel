@@ -9,7 +9,6 @@ import static com.capspay.utils.GtnConstants.PROCESSED;
 import static com.capspay.utils.GtnConstants.RUNNING;
 
 import java.io.File;
-import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -39,7 +38,6 @@ import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dao.gtn.InvoiceMessageDao;
 import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.eor.InvoiceGroupDto;
-import com.capspay.dto.eor.NetCalcDetailsDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.PreInvoiceBatchDataVO;
 import com.capspay.dto.eor.TimeCardMessageDto;
@@ -49,9 +47,7 @@ import com.capspay.dto.gtn.GtnInvoiceGroupTotalsDto;
 import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.dto.gtn.PrintJobDto;
-import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
-import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.model.gtn.InvoiceGroupTotals;
 import com.capspay.model.gtn.InvoiceMessage;
 import com.capspay.queue.CommonProducer;
@@ -69,7 +65,6 @@ import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.GtnConstants;
-import com.capspay.utils.InvoiceGroupStatusEnum;
 import com.capspay.utils.ProcessTypeEnum;
 
 
@@ -282,8 +277,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 					String previousInvoceDate = gtnService.getPreviousInvoicePayDate(batchId);
 					String str[] = previousInvoceDate.split("-");
 			        String year = str[0];
-					final String reissuePayDate = year+"-12-31";	
-					System.out.println("reissuePayDate: "+reissuePayDate);
+					final String reissuePayDate = year+"-12-31";
 					gtnService.updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, reissuePayDate, result.getStatus(), isFinalized);
 					result.setPayDate(reissuePayDate);
 					gtnService.updateInvoiceGroupPayDate(batchInfo.getInvoiceGroupId(), reissuePayDate, updateUser);
