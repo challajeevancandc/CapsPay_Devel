@@ -11,6 +11,8 @@ import com.capspay.utils.URLConstants;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.Arrays;
+import java.util.ResourceBundle;
 import org.apache.commons.lang.exception.ExceptionUtils;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
@@ -105,19 +107,25 @@ public class TestController extends ErrorHandlingController {
 
     @RequestMapping(value = "/testController/processVenue", method = RequestMethod.GET, headers = "Accept=application/json")
     public @ResponseBody List<String> processVenue(){
-        List<Integer> interfaceBatchIds=venueInterfaceTimecardDao.getInterfaceBatchIds();
-        int count=0;
-        List<String> response=new ArrayList<>();
-        for(Integer batchId:interfaceBatchIds){
-            count++;
-            try {
-                String msg=venueInterfaceController.venueInterfaceProcess(batchId+"");
-                response.add(msg+" count:"+count);
-            } catch (Exception e) {
-                commonDao.saveAPILog("VenueInterface", "VenueInterfaceProcess", batchId+":Exception in VenueInterfaceProcess : " + ExceptionUtils.getStackTrace(e), null);
-                response.add("batchId: "+batchId+" count: "+count+":Exception in VenueInterfaceProcess : " + ExceptionUtils.getStackTrace(e));
+        ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+        String serverEnvironment = resource.getString("serverEnvironment");
+        if (!"PROD".equals(serverEnvironment)) {
+            List<Integer> interfaceBatchIds=venueInterfaceTimecardDao.getInterfaceBatchIds();
+            int count=0;
+            List<String> response=new ArrayList<>();
+            for(Integer batchId:interfaceBatchIds){
+                count++;
+                try {
+                    String msg=venueInterfaceController.venueInterfaceProcess(batchId+"");
+                    response.add(msg+" count:"+count);
+                } catch (Exception e) {
+                    commonDao.saveAPILog("VenueInterface", "VenueInterfaceProcess", batchId+":Exception in VenueInterfaceProcess : " + ExceptionUtils.getStackTrace(e), null);
+                    response.add("batchId: "+batchId+" count: "+count+":Exception in VenueInterfaceProcess : " + ExceptionUtils.getStackTrace(e));
+                }
             }
+            return response;
         }
-        return response;
+        return Arrays.asList("Process not allowed in PROD environment");
+
     }
 }
