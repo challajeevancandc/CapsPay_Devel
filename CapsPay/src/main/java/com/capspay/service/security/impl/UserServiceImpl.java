@@ -214,16 +214,14 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 					}
 				}
 			}
-			if(!ApplicationConstants.CapsPayOneSource.equalsIgnoreCase(CommonUtil.nullCheck(securityUserDto.getSource()))) {
-			if (securityUserDto.getIsExternalUser() == 1 ) {
+
+			if (securityUserDto.getIsExternalUser() == 1) {
 				sendMailForExternalUser(securityUserDto.getUserId(), securityUserDto.getClientId(), securityUserDto.getProjectId(), securityUserDto.getEmail());
-				
 			}
 			// Sending mail
-			
-			if (otp != null  ) {
+
+			if (otp != null) {
 				sendResetPassword(securityUserDto.getEmail(), ApplicationConstants.EMPTY_STRING, securityUserDto.getUserId(), otp, securityUserDto.getClientId(), securityUserDto.getIsOktaExternal());
-			}
 			}
 
 			BeanUtils.copyProperties(user, securityUserDto);
@@ -291,14 +289,20 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 	@Override
 	public void sendResetPassword(String toAddresses, String ccAddresses, String userId, String oneTimePassword, Integer clientId, Integer isOktaExternal) {
 		String message = "";
+		ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+		String applicationURL = resource.getString("applicationURL");
+
 		if (clientId != null || isOktaExternal == 1) {
 			message = "One Time Password for user -  " + userId + " : " + oneTimePassword +" \n" + "\n"
-					 + "Please note, the temporary password above will expire after 72 hours. For support assistance, contact capspaysupport@capspayroll.com .";
+					 + "Please note, the temporary password above will expire after 72 hours. For support assistance, contact capspaysupport@capspayroll.com ." +" \n" + "\n"
+					+ "URL : " + applicationURL;
+
 			emailService.sendEmail(toAddresses, ccAddresses, ApplicationConstants.OTP, message);
 		} else {
 			if (toAddresses.toLowerCase().contains("capspayroll.com") || toAddresses.toLowerCase().contains("castandcrew.com")) {
 				message = "Your userId is " + toAddresses.toLowerCase() + " \n"
-						+ "Your password will be windows authentication password. For support assistance, contact capspaysupport@capspayroll.com.";
+						+ "Your password will be windows authentication password. For support assistance, contact capspaysupport@capspayroll.com." +" \n" + "\n"
+						+ "URL : " + applicationURL;
 				emailService.sendEmail(toAddresses, ccAddresses, ApplicationConstants.SUBJECT, message);
 			}
 		}
