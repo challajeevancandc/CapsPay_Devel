@@ -90,7 +90,7 @@ public interface HtgCalculationDao {
 	List<HtgStateMinimumWage> getStateMinimumWage(Integer locationId, String effectiveDate, String workState);
 	
 	HtgPreviousTcDayDetails getPreviousTotalHours(Integer projectEmployeeId, Long timecardHeaderId, int dayNumber,
-			String startOfWeek);
+			String startOfWeek, Long batchId);
 	
 	HtgSohRule getSohRule(Map<String, Object> params);
 	HtgSohRule getSohRuleByContract(Map<String, Object> params);
