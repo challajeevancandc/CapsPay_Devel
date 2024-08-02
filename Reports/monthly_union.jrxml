@@ -152,7 +152,7 @@
 	<field name="is_dga_vacation" class="java.lang.Integer"/>
 	<field name="fringe_sub_type" class="java.lang.String"/>
 	<field name="fringe_description" class="java.lang.String"/>
-	<field name="display_rate" class="java.math.BigDecimal"/>
+	<field name="display_rate" class="java.lang.String"/>
 	<field name="display_rate_type" class="java.lang.String"/>
 	<field name="emp_days" class="java.lang.Integer"/>
 	<field name="pension_days" class="java.math.BigDecimal"/>
@@ -791,15 +791,15 @@
     " = "
 :
     ($F{display_rate_type}.equals("%") ?
-       $F{display_rate}.setScale(4,RoundingMode.DOWN) +" Percent = "
+       $F{display_rate} +" Percent = "
     :
         ($F{display_rate_type}.equals("Per Hour") ?
-            $F{display_rate}.setScale(4,RoundingMode.DOWN) +" Per Hour = "
+            $F{display_rate} +" Per Hour = "
         :
             ($F{display_rate_type}.equals("Per Day") ?
-                $F{display_rate}.setScale(4,RoundingMode.DOWN) +" Per Day  = "
+                $F{display_rate} +" Per Day  = "
             :
-                $F{display_rate}.setScale(4,RoundingMode.DOWN) +" Per Check = ")))]]></textFieldExpression>
+                $F{display_rate} +" Per Check = ")))]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
 				<reportElement uuid="0c0ab19e-85f3-4c9b-8e93-3757639e33f6" x="323" y="13" width="34" height="12"/>

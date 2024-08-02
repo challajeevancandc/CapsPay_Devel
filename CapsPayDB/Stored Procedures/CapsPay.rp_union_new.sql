@@ -301,6 +301,13 @@ AS
 
       IF OBJECT_ID('tempdb..#tmp_fr_quantity') IS NOT NULL
         DROP TABLE #tmp_fr_quantity;
+		IF OBJECT_ID('tempdb..#sql_1') IS NOT NULL
+	drop table #sql_1
+	IF OBJECT_ID('tempdb..#sql_2') IS NOT NULL
+	drop table #sql_2
+	IF OBJECT_ID('tempdb..#sql_3') IS NOT NULL
+	drop table #sql_3
+	DROP TABLE IF EXISTS #tmp_fr_quantity_GROSS
 
       CREATE TABLE #tmp_client_id
         (
@@ -566,7 +573,7 @@ AS
            union_id               VARCHAR(20),
            contract_id            INT,
            contract_name          VARCHAR(128),
-           corp_name              VARCHAR(45),
+           corp_name              VARCHAR(50),
            client_name            VARCHAR(100),
            proj_name              VARCHAR(45),
            pay_date               DATE,
@@ -580,7 +587,7 @@ AS
            g_hours                DECIMAL(9, 2),
            g_gross                DECIMAL(20, 6),
            fed_id                 VARCHAR(11),
-           loan_out_corp_name     VARCHAR(45),
+           loan_out_corp_name     VARCHAR(50),
            work_start_date        DATE,
            work_end_date          DATE,
            is_dga_vacation        BIT,
@@ -2313,7 +2320,7 @@ INSERT INTO #tmp_gross_lines_details
 				
       CREATE INDEX Ix_#tmp_max_fringe_effective_date
         ON #tmp_max_fringe_effective_date ( timecard_header_id, timecard_day_id );
-
+		DROP TABLE IF EXISTS #tmp_fringe_pension_hours_details
       SELECT     CASE
                    WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
                      tchk.invoice_num
@@ -3155,7 +3162,7 @@ SELECT     '02-feedtot' AS record_type,
                       AND frl.is_incl_gross = 0), 1, 0) AS is_dga,
                  fr_type.fringe_sub_type,
                  fr_type.description AS fringe_type_desc,
-				         iif(tcf.calc_by = '%', tcf.fringe_rate * 100, tcf.fringe_rate) AS display_rate,
+				 CONVERT(DECIMAL(16,2),iif(tcf.calc_by = '%',tcf.fringe_rate * 100,tcf.fringe_rate)) AS display_rate,
                  isnull(lkp.description, tcf.calc_by) AS display_rate_type,
                  0 AS emp_days,
                  iif(isnull(lkp.description, tcf.calc_by) = 'Per Day', tcf.fringe_quantity, 0) AS pension_days,
@@ -3179,7 +3186,7 @@ SELECT     '02-feedtot' AS record_type,
 				 tcf.Timecard_Header_Id,
 				 tcf.Timecard_Day_Id,
 				 pb.Batch_Id AS batchid
-				 INTO #tmp_fringe_results_details_sub1	
+				INTO #tmp_fringe_results_details_sub1
 FROM       #tmp_tch_keys tchk
       INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (INDEX (PK_Tc_Timecard_Header)) ON tch.timecard_header_id = tchk.timecard_header_id
                                                    AND tch.is_deleted = 0
@@ -3245,7 +3252,7 @@ DROP TABLE IF EXISTS #tmp_fringe_results_details;
                  tchtk.is_dga,
                  tchtk.fringe_sub_type,
                  tchtk.fringe_type_desc,
-                 tchtk.display_rate,
+                 CONVERT(VARCHAR(255),tchtk.display_rate) AS display_rate,
                  tchtk.display_rate_type,
                  0 AS emp_days,
                  tchtk.pension_days,
@@ -3300,7 +3307,7 @@ DROP TABLE IF EXISTS #tmp_fringe_results_details;
                                                                            AND max_fringe_effective_date.timecard_day_id = tchtk.timecard_day_id
                                                                            AND max_fringe_effective_date.contract_id = cont.contract_id
                                                                            AND max_fringe_effective_date.union_local_id = un.union_local_id
-                                                                           
+	
       SELECT     record_type,
                  invoice_num,
                  batch_id,
