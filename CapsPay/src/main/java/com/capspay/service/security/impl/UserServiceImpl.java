@@ -295,7 +295,8 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 
 		if(environmentName != null && (environmentName.equalsIgnoreCase("TEST") ||
 				environmentName.equalsIgnoreCase("DEV")||
-				environmentName.equalsIgnoreCase("STAGE"))){
+				environmentName.equalsIgnoreCase("STAGE")||
+				environmentName.equalsIgnoreCase("UAT"))){
 			applicationURL = applicationURL+"index.jsp";
 		}
 
