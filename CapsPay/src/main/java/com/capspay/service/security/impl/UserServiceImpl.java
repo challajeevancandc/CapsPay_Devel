@@ -291,6 +291,13 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 		String message = "";
 		ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
 		String applicationURL = resource.getString("applicationURL");
+		String environmentName = resource.getString("serverEnvironment");
+
+		if(environmentName != null && (environmentName.equalsIgnoreCase("TEST") ||
+				environmentName.equalsIgnoreCase("DEV")||
+				environmentName.equalsIgnoreCase("STAGE"))){
+			applicationURL = applicationURL+"index.jsp";
+		}
 
 		if (clientId != null || isOktaExternal == 1) {
 			message = "One Time Password for user -  " + userId + " : " + oneTimePassword +" \n" + "\n"
