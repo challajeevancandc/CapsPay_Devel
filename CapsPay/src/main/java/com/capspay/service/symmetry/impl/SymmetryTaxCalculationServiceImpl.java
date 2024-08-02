@@ -987,7 +987,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 	private void loadPreTaxDeductions(STEPayrollCalculator ste, GtnGrossData gtnData) throws STEException {
 		
 		Map<com.symmetry.ste.BenefitType, BigDecimal> preTaxDeductions = new HashMap<com.symmetry.ste.BenefitType, BigDecimal>(); 
-		
+
+		Boolean isCatchUp= false;
 		// Get unique pre tax deductions
 		for (GtnDeductionDto deductionDto : gtnData.getDeductionList()) {
 			
@@ -1002,6 +1003,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				flat = flat.add(deductionDto.getCalculatedDeduction());
 				preTaxDeductions.put(deductionDto.getDeductionType(), flat);
 				gtnData.setIsPreTaxDeductionApplied(1);
+				if(deductionDto.getStrdeductionType().equals("401KC")){
+					isCatchUp = true;
+				}
 			}
 		}
 		
@@ -1018,6 +1022,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					ste.setCustomBenefitType (deductionType, "%SIT%");
 					ste.setCustomBenefitType (deductionType, "%CITY%");
 				}
+
+
 				
 				// If there more than one non-withholding states,
 				ste.setBenefits(TAX_CODE_FEDERAL, deductionType.toString(), // benefitReferenceCode 
@@ -1027,7 +1033,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						Money.zero(),  // YTD
 						Money.zero(),  // limit
 						Money.zero(), // percent
-						false,  // catchUp
+						isCatchUp,  // catchUp
 						Money.zero(), // employerContribution
 						Money.zero(), // employerContributionYTD
 						Money.zero(), // employerContributionPercent
