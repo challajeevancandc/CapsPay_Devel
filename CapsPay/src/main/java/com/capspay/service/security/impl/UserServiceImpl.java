@@ -301,16 +301,16 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 		}
 
 		if (clientId != null || isOktaExternal == 1) {
-			message = "One Time Password for user -  " + userId + " : " + oneTimePassword +" \n" + "\n"
-					 + "Please note, the temporary password above will expire after 72 hours. For support assistance, contact capspaysupport@capspayroll.com ." +" \n" + "\n"
-					+ "URL : " + applicationURL;
+			message = "User Name : " + userId + " \n " +"Password : "+ oneTimePassword +" \n" + "\n"
+						+ "URL : " + applicationURL +" \n" + "\n"
+					 + "Please note, the temporary password above will expire after 72 hours. For support assistance, contact capspaysupport@capspayroll.com .";
 
 			emailService.sendEmail(toAddresses, ccAddresses, ApplicationConstants.OTP, message);
 		} else {
 			if (toAddresses.toLowerCase().contains("capspayroll.com") || toAddresses.toLowerCase().contains("castandcrew.com")) {
-				message = "Your userId is " + toAddresses.toLowerCase() + " \n"
-						+ "Your password will be windows authentication password. For support assistance, contact capspaysupport@capspayroll.com." +" \n" + "\n"
-						+ "URL : " + applicationURL;
+				message = "Your userId is " + toAddresses.toLowerCase() + " \n" +"\n"
+						+ "URL : " + applicationURL +" \n" + "\n"
+						+ "Your password will be windows authentication password. For support assistance, contact capspaysupport@capspayroll.com." ;
 				emailService.sendEmail(toAddresses, ccAddresses, ApplicationConstants.SUBJECT, message);
 			}
 		}
