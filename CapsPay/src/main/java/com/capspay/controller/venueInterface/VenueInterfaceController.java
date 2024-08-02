@@ -92,24 +92,25 @@ public class VenueInterfaceController extends ErrorHandlingController {
 			Long interfaceBatchId = new Long(batchId.trim());
 
 			try {
-				venueInterfaceBatchDto = VenueInterfaceBatchService.getVenueInterfaceBatch(interfaceBatchId);
-				if(CommonUtil.nullCheck(venueInterfaceBatchDto.getUpdateUser())==0){
-					throw new Exception("UserId is null or zero");
-				}
 				payrollInput.setPayrollInput("BatchId"+batchId);
 				payrollInput.setPayrollInputSource("VENUEINTERFACE");
 				payrollInput.setPayrollInputType("VENUEINTERFACE");
 				payrollInput.setIsErrored(0);
 				payrollInput.setIsProcessed(0);
+				venueInterfaceBatchDto = VenueInterfaceBatchService.getVenueInterfaceBatch(interfaceBatchId);
+				if(CommonUtil.nullCheck(venueInterfaceBatchDto.getUpdateUser())==0){
+					throw new Exception("UserId is null or zero");
+				}
+				payrollInput.setIsProcessed(1);
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, CommonUtil.nullCheck(venueInterfaceBatchDto.getUpdateUser()));
-
-				commonDao.saveAPILog("venueInterfaceProcess", "getVenueInterfaceBatch", "getVenueInterfaceBatch : " + venueInterfaceBatchDto.getClientId() + " Batch Id : " + venueInterfaceBatchDto.getBatchId(), venueInterfaceBatchDto.getUserId());
+				commonDao.saveAPILog("venueInterfaceProcess", "getVenueInterfaceBatch", "getVenueInterfaceBatch clientId: " + venueInterfaceBatchDto.getClientId() + "Interface Batch Id : " + interfaceBatchId, venueInterfaceBatchDto.getUserId());
 			} catch (Exception e) {
 				venueInterfaceAuditDto = new VenueInterfaceAuditDto();
 				venueInterfaceAuditDto.setStatus(ReturnStatus.FAIL_SUBMISSION.name());
 				venueInterfaceAuditDto.setMessage("Venue Batch -" + interfaceBatchId + "- cannot be processed. Please check to make sure all parameters are correct.");
 				commonDao.saveAPILog("venueInterfaceProcess", "getVenueInterfaceBatch in Exception Block ", "Venue Batch -" + interfaceBatchId + "- cannot be processed. Please check to make sure all parameters are correct."+" Reason :"+ExceptionUtils.getStackTrace(e), venueInterfaceBatchDto.getUserId());
 				payrollInput.setException(ExceptionUtils.getStackTrace(e));
+				payrollInput.setIsErrored(1);
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, CommonUtil.nullCheck(venueInterfaceBatchDto.getUpdateUser()));
 				return "Venue Batch -" + interfaceBatchId + "- cannot be processed. Please check to make sure all parameters are correct. Reason : "+ ExceptionUtils.getStackTrace(e);
 			}
@@ -137,8 +138,9 @@ public class VenueInterfaceController extends ErrorHandlingController {
 				commonDao.saveAPILog("venueInterfaceProcess", "getCurrentClientDetailByClientId", "getCurrentClientDetailByClientId :" + clientHeaderComboDto.getClientId() + "Interface Batch Id : " + interfaceBatchId, venueInterfaceBatchDto.getUserId());
 				BeanUtils.copyProperties(clientDto, clientHeaderComboDto);
 			} catch (Exception e) {
-				logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + ExceptionUtils.getStackTrace(e));
+				logger.error("Exception in Class : "  + ExceptionUtils.getStackTrace(e));
 				payrollInput.setException(ExceptionUtils.getStackTrace(e));
+				payrollInput.setIsErrored(1);
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, CommonUtil.nullCheck(venueInterfaceBatchDto.getUpdateUser()));
 			}
 
@@ -146,7 +148,7 @@ public class VenueInterfaceController extends ErrorHandlingController {
 				projectDto = new ProjectDto();
 				List<ProjectHeaderComboDto> projectHeaderComboDtoList = projectService.getCurrentProjectDetailByProjectId(venueInterfaceBatchDto.getProjectId());
 				projectHeaderComboDto=(projectHeaderComboDtoList != null && !projectHeaderComboDtoList.isEmpty())? projectHeaderComboDtoList.get(0) : new ProjectHeaderComboDto();
-				commonDao.saveAPILog("venueInterfaceProcess", "getCurrentProjectDetailByProjectId", "getCurrentProjectDetailByProjectId :" + projectHeaderComboDto.getClientId() + "Interface Batch Id : " + interfaceBatchId, venueInterfaceBatchDto.getUserId());
+				commonDao.saveAPILog("venueInterfaceProcess", "getCurrentProjectDetailByProjectId", "getCurrentProjectDetailByProjectId clientId:" + projectHeaderComboDto.getClientId() + "Interface Batch Id : " + interfaceBatchId, venueInterfaceBatchDto.getUserId());
 				if (projectHeaderComboDto.getIsCFWTExempt() == null) {
 					projectHeaderComboDto.setIsCFWTExempt(0);
 				}
@@ -155,8 +157,9 @@ public class VenueInterfaceController extends ErrorHandlingController {
 				}
 				BeanUtils.copyProperties(projectDto, projectHeaderComboDto);
 			} catch (Exception e) {
-				commonDao.saveAPILog("venueInterfaceProcess", "getCurrentProjectDetailByProjectId in Exception Block", "getCurrentProjectDetailByProjectId :" + projectHeaderComboDto.getClientId() + "Interface Batch Id : " + interfaceBatchId, venueInterfaceBatchDto.getUserId());
+				commonDao.saveAPILog("venueInterfaceProcess", "getCurrentProjectDetailByProjectId in Exception Block", "getCurrentProjectDetailByProjectId clientId:" + projectHeaderComboDto.getClientId() + "Interface Batch Id : " + interfaceBatchId, venueInterfaceBatchDto.getUserId());
 				payrollInput.setException(ExceptionUtils.getStackTrace(e));
+				payrollInput.setIsErrored(1);
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, CommonUtil.nullCheck(venueInterfaceBatchDto.getUpdateUser()));
 			}
 			// Retrieve and initially validate the employees
@@ -206,8 +209,9 @@ public class VenueInterfaceController extends ErrorHandlingController {
 				venueInterfaceAuditDto = new VenueInterfaceAuditDto();
 				venueInterfaceAuditDto.setStatus(ReturnStatus.FAIL_SUBMISSION.name());
 				venueInterfaceAuditDto.setMessage("Timecards for interfaceBatch " + venueInterfaceBatchDto.getInterfaceBatchId() + " cannot be processed. Please check to make sure all parameters are correct.");
-				commonDao.saveAPILog("venueInterfaceProcess", "getVenueInterfaceTimecardListForBatch in Exception Block", "Timecards for interfaceBatch " + venueInterfaceBatchDto.getInterfaceBatchId() + " cannot be processed. Please check to make sure all parameters are correct.", venueInterfaceBatchDto.getUserId());
+				commonDao.saveAPILog("venueInterfaceProcess", "getVenueInterfaceTimecardListForBatch in Exception Block", "Timecards for interfaceBatch " + venueInterfaceBatchDto.getInterfaceBatchId() + " cannot be processed. Please check to make sure all parameters are correct."+ExceptionUtils.getStackTrace(e), venueInterfaceBatchDto.getUserId());
 				payrollInput.setException(ExceptionUtils.getStackTrace(e));
+				payrollInput.setIsErrored(1);
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, CommonUtil.nullCheck(venueInterfaceBatchDto.getUpdateUser()));
 				return "Timecards for interfaceBatch " + venueInterfaceBatchDto.getInterfaceBatchId() + " cannot be processed. Please check to make sure all parameters are correct.";
 			}
@@ -246,23 +250,25 @@ public class VenueInterfaceController extends ErrorHandlingController {
 					}
 				}
 				payrollInput.setPayrollInputSent(successMessage);
+				payrollInput.setIsProcessed(1);
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, CommonUtil.nullCheck(venueInterfaceBatchDto.getUpdateUser()));
 				commonDao.saveAPILog("venueInterfaceProcess", "processVenueInterfaceJob", "Timecards Imported Successfully in batch # " + job.getVenueBatch().getBatchId(), venueInterfaceBatchDto.getUserId());
 				return successMessage;
 			} catch (Exception e) {
 				logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + ExceptionUtils.getStackTrace(e));
-				commonDao.saveAPILog("venueInterfaceProcess", "processVenueInterfaceJob in Exception Block", "Timecards not imported because of Exceptions--> Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + ExceptionUtils.getStackTrace(e), venueInterfaceBatchDto.getUserId());
+				commonDao.saveAPILog("venueInterfaceProcess", "processVenueInterfaceJob in Exception Block", "Timecards not imported because of Exceptions " +  ExceptionUtils.getStackTrace(e), venueInterfaceBatchDto.getUserId());
 				payrollInput.setException(ExceptionUtils.getStackTrace(e));
-
+				payrollInput.setIsErrored(1);
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, CommonUtil.nullCheck(venueInterfaceBatchDto.getUpdateUser()));
 				return "Timecards not imported because of Exceptions";
 			}
 
 		} catch (Exception e) {
-			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + ExceptionUtils.getStackTrace(e));
-			commonDao.saveAPILog("venueInterfaceProcess", "processVenueInterfaceJob in Exception Block", "Timecards not imported because of Exceptions--> Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + ExceptionUtils.getStackTrace(e), venueInterfaceBatchDto.getUserId());
+			logger.error("Exception in Class : "  + ExceptionUtils.getStackTrace(e));
+			commonDao.saveAPILog("venueInterfaceProcess", "processVenueInterfaceJob in Exception Block", "Timecards not imported because of Exceptions : "  + ExceptionUtils.getStackTrace(e), venueInterfaceBatchDto.getUserId());
 			payrollInput.setException(ExceptionUtils.getStackTrace(e));
-			payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, CommonUtil.nullCheck(venueInterfaceBatchDto.getUpdateUser()));
+			payrollInput.setIsErrored(1);
+			payrollInputDao.saveOrUpdatePayrollInput(payrollInput, CommonUtil.nullCheck(venueInterfaceBatchDto.getUpdateUser()));
 			return "Timecards not imported because of Exceptions";
 		}
 	}
