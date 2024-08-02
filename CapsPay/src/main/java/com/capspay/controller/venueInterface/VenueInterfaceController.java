@@ -92,7 +92,7 @@ public class VenueInterfaceController extends ErrorHandlingController {
 			Long interfaceBatchId = new Long(batchId.trim());
 
 			try {
-				payrollInput.setPayrollInput("BatchId"+batchId);
+				payrollInput.setPayrollInput("BatchId");
 				payrollInput.setPayrollInputSource("VENUEINTERFACE");
 				payrollInput.setPayrollInputType("VENUEINTERFACE");
 				payrollInput.setIsErrored(0);
