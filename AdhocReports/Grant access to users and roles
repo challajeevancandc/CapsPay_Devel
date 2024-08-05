@@ -1,0 +1,396 @@
+----------------------------------------------
+-- list of members in a role----------
+/*
+SELECT rp.name AS RoleName,
+       mp.name AS MemberName
+FROM sys.database_role_members drm
+    JOIN sys.database_principals rp
+        ON drm.role_principal_id = rp.principal_id
+    JOIN sys.database_principals mp
+        ON drm.member_principal_id = mp.principal_id
+WHERE rp.name = 'capspay_java_developers';
+*/
+-- List role permissions-----
+/*
+SELECT 
+    dp.state_desc AS PermissionState,
+    dp.permission_name AS PermissionName,
+    o.name AS ObjectName,
+    o.type_desc AS ObjectType
+FROM 
+    sys.database_permissions dp
+    LEFT JOIN sys.all_objects o ON dp.major_id = o.object_id
+    INNER JOIN sys.database_principals p ON dp.grantee_principal_id = p.principal_id
+WHERE 
+    p.name = 'capspay_java_developers'
+ORDER BY 
+    dp.permission_name, o.name;
+	*/
+	----------know individual user access------
+	/*
+	USE master;
+SELECT [UserName] = CASE princ.[type]
+                        WHEN 'S' THEN
+                            princ.[name]
+                        WHEN 'U' THEN
+                            ulogin.[name] COLLATE Latin1_General_CI_AI
+                    END,
+       [UserType] = CASE princ.[type]
+                        WHEN 'S' THEN
+                            'SQL User'
+                        WHEN 'U' THEN
+                            'Windows User'
+                    END,
+       [DatabaseUserName] = princ.[name],
+       [Role] = NULL,
+       [PermissionType] = perm.[permission_name],
+       [PermissionState] = perm.[state_desc] --,       
+--[ObjectType] = obj.type_desc,--perm.[class_desc],       
+--[ObjectName] = OBJECT_NAME(perm.major_id),
+--[ColumnName] = col.[name]
+FROM
+    --database user
+    sys.database_principals princ
+    LEFT JOIN
+    --Login accounts
+    sys.login_token ulogin
+        ON princ.[sid] = ulogin.[sid]
+    LEFT JOIN
+    --Permissions
+    sys.database_permissions perm
+        ON perm.[grantee_principal_id] = princ.[principal_id]
+--LEFT JOIN
+--    --Table columns
+--    sys.columns col ON col.[object_id] = perm.major_id 
+--                    AND col.[column_id] = perm.[minor_id]
+--LEFT JOIN
+--    sys.objects obj ON perm.[major_id] = obj.[object_id]
+WHERE princ.[type] IN ( 'U' )
+      AND princ.name IN ( 'CORP\bezavada', 'corp\clakshmi', 'CORP\dpamulapati', 'CORP\gbrundavanam', 'CORP\hgudi',
+                          'CORP\jchalla', 'CORP\kansari', 'CORP\mdbaig', 'CORP\nmenga', 'CORP\rmaddoju',
+                          'CORP\smalladi', 'CORP\smarumoju', 'CORP\snavilipuri', 'CORP\spattan', 'CORP\spinaganti',
+                          'CORP\vgoski', 'CORP\Vgunapati', 'CORP\vmalempa'
+                        )
+      AND perm.permission_name IS NOT NULL
+UNION ALL
+SELECT [UserName] = CASE princ.[type]
+                        WHEN 'S' THEN
+                            princ.[name]
+                        WHEN 'U' THEN
+                            ulogin.[name] COLLATE Latin1_General_CI_AI
+                    END,
+       [UserType] = CASE princ.[type]
+                        WHEN 'S' THEN
+                            'SQL User'
+                        WHEN 'U' THEN
+                            'Windows User'
+                    END,
+       [DatabaseUserName] = princ.[name],
+       [Role] = NULL,
+       [PermissionType] = perm.[permission_name],
+       [PermissionState] = perm.[state_desc] --,       
+--[ObjectType] = obj.type_desc,--perm.[class_desc],       
+--[ObjectName] = OBJECT_NAME(perm.major_id),
+--[ColumnName] = col.[name]
+FROM
+    --database user
+    sys.database_principals princ
+    LEFT JOIN
+    --Login accounts
+    sys.login_token ulogin
+        ON princ.[sid] = ulogin.[sid]
+    LEFT JOIN
+    --Permissions
+    sys.database_permissions perm
+        ON perm.[grantee_principal_id] = princ.[principal_id]
+--LEFT JOIN
+--    --Table columns
+--    sys.columns col ON col.[object_id] = perm.major_id 
+--                    AND col.[column_id] = perm.[minor_id]
+--LEFT JOIN
+--    sys.objects obj ON perm.[major_id] = obj.[object_id]
+WHERE princ.[type] IN ( 'R' )
+      AND princ.name IN ( 'capspay_db_developers', 'capspay_java_developers', 'capspay_testers' )
+      AND perm.permission_name IS NOT NULL
+ORDER BY 3;
+*/
+	/*
+	------------------------revoke the specified permissions for each user in the provided list-------
+	USE Caps_Pay_Payroll_History
+DECLARE @users TABLE (Username NVARCHAR(255));
+INSERT INTO @users (Username) VALUES
+('corp\bezavada'),
+('corp\clakshmi'),
+('CORP\dpamulapati'),
+('CORP\gbrundavanam'),
+('CORP\hgudi'),
+('CORP\JCHALLA'),
+('CORP\kansari'),
+('CORP\mdbaig'),
+('CORP\rmaddoju'),
+('CORP\smalladi'),
+('CORP\smarumoju'),
+('CORP\snavilipuri'),
+('CORP\spattan'),
+('CORP\spinaganti'),
+('CORP\vgoski'),
+('CORP\nmenga'),
+('CORP\Vgunapati'),
+('CORP\vmalempa');
+
+-- Permissions to revoke
+DECLARE @permissions NVARCHAR(MAX) = 'ALTER,CONNECT,CREATE TABLE,DELETE,EXECUTE,INSERT,SELECT,UPDATE,SHOWPLAN,VIEW DEFINITION,VIEW DATABASE STATE';
+
+-- Generate and execute REVOKE statements for each user
+DECLARE @username NVARCHAR(255);
+DECLARE @sql NVARCHAR(MAX);
+
+DECLARE user_cursor CURSOR FOR
+SELECT Username
+FROM @users;
+
+OPEN user_cursor;
+FETCH NEXT FROM user_cursor INTO @username;
+
+WHILE @@FETCH_STATUS = 0
+BEGIN
+    SET @sql = 'REVOKE ' + @permissions + ' TO [' + @username + ']';
+    EXEC sp_executesql @sql;
+    FETCH NEXT FROM user_cursor INTO @username;
+END
+
+CLOSE user_cursor;
+DEALLOCATE user_cursor;
+*/
+-- List role permissions
+/*
+SELECT 
+    dp.state_desc AS PermissionState,
+    dp.permission_name AS PermissionName,
+    o.name AS ObjectName,
+    o.type_desc AS ObjectType
+FROM 
+    sys.database_permissions dp
+    LEFT JOIN sys.all_objects o ON dp.major_id = o.object_id
+    INNER JOIN sys.database_principals p ON dp.grantee_principal_id = p.principal_id
+WHERE 
+    p.name = 'CORP\clakshmi'
+ORDER BY 
+    dp.permission_name, o.name;
+	*/
+USE Caps_Pay_Payroll_History;
+GO
+CREATE USER [CORP\smalladi];
+GO
+CREATE USER [CORP\smarumoju];
+GO
+CREATE USER [CORP\spinaganti];
+GO
+CREATE USER [CORP\snavilipuri];
+GO
+CREATE USER [CORP\kansari];
+GO
+CREATE USER [corp\clakshmi];
+GO
+CREATE USER [CORP\rmaddoju];
+GO
+CREATE USER [CORP\vmalempa];
+GO
+CREATE USER [CORP\mdbaig];
+GO
+CREATE USER [CORP\JCHALLA];
+GO
+CREATE USER [CORP\Vgunapati];
+GO
+CREATE USER [CORP\smenga];
+GO
+CREATE USER [CORP\bezavada];
+GO
+CREATE USER [CORP\hgudi];
+GO
+CREATE USER [CORP\gbrundavanam];
+GO
+CREATE USER [CORP\dpamulapati];
+GO
+CREATE USER [CORP\spattan];
+GO
+CREATE USER [CORP\vgoski];
+GO
+CREATE USER [CORP\nmenga];
+GO	
+create user [corp\AmitK]
+GO
+create user[CORP\bchen] 
+GO
+create USER [CORP\mmuske]
+GO	
+CREATE ROLE capspay_java_developers;
+GO
+ALTER ROLE capspay_java_developers ADD MEMBER [corp\clakshmi];
+GO
+ALTER ROLE capspay_java_developers ADD MEMBER [CORP\smalladi];
+GO
+ALTER ROLE capspay_java_developers ADD MEMBER [CORP\kansari];
+GO
+ALTER ROLE capspay_java_developers ADD MEMBER [CORP\snavilipuri];
+GO
+ALTER ROLE capspay_java_developers ADD MEMBER [CORP\smarumoju];
+GO
+ALTER ROLE capspay_java_developers ADD MEMBER [CORP\spinaganti];
+GO
+ALTER ROLE capspay_java_developers ADD MEMBER [CORP\rmaddoju];
+GO
+ALTER ROLE capspay_java_developers ADD MEMBER [CORP\mdbaig];
+GO
+ALTER ROLE capspay_java_developers ADD MEMBER [CORP\vmalempa];
+GO
+
+CREATE ROLE capspay_db_developers;
+GO
+ALTER ROLE capspay_db_developers ADD MEMBER [CORP\JCHALLA];
+GO
+ALTER ROLE capspay_db_developers ADD MEMBER [CORP\bchen];
+GO
+ALTER ROLE capspay_db_developers ADD MEMBER [corp\AmitK];
+GO
+ALTER ROLE capspay_db_developers ADD MEMBER [CORP\smenga];
+GO
+
+ALTER ROLE capspay_db_developers ADD MEMBER [CORP\mmuske]
+go
+ALTER ROLE capspay_db_developers ADD MEMBER [CORP\Vgunapati];
+GO
+ALTER ROLE capspay_db_developers ADD MEMBER [CORP\bezavada];
+GO
+
+
+CREATE ROLE capspay_testers;
+GO
+CREATE USER [CORP\nmenga];
+GO
+CREATE USER [CORP\hgudi];
+GO
+CREATE USER [CORP\spattan];
+GO
+CREATE USER [CORP\dpamulapati];
+GO
+CREATE USER [CORP\vgoski];
+GO
+CREATE USER [CORP\gbrundavanam];
+GO
+ALTER ROLE capspay_testers ADD MEMBER [CORP\nmenga];
+GO
+ALTER ROLE capspay_testers ADD MEMBER [CORP\hgudi];
+GO
+ALTER ROLE capspay_testers ADD MEMBER [CORP\spattan];
+GO
+ALTER ROLE capspay_testers ADD MEMBER [CORP\dpamulapati];
+GO
+ALTER ROLE capspay_testers ADD MEMBER [CORP\vgoski];
+GO
+ALTER ROLE capspay_testers ADD MEMBER [CORP\gbrundavanam];
+GO
+
+USE Caps_Pay_Payroll_Test
+go
+GRANT SELECT,
+      EXECUTE,
+      CONNECT,
+      VIEW DATABASE STATE
+TO  capspay_java_developers;
+GO
+GRANT SELECT,
+      EXECUTE,
+      CONNECT,
+      VIEW DATABASE STATE
+TO  capspay_testers;
+go
+    GRANT SELECT,
+      INSERT,
+      UPDATE,
+      EXECUTE,
+      CONNECT,
+      VIEW DATABASE STATE
+TO  capspay_java_developers;
+GO
+
+GRANT SELECT,
+      INSERT,
+      UPDATE,
+      EXECUTE,
+      CONNECT,
+      VIEW DATABASE STATE,REFERENCES,SHOWPLAN
+TO  capspay_db_developers;
+GO
+
+USE master;
+GRANT EXECUTE ON dbo.sp_whoisactive TO [capspay_db_developers];
+
+USE master;
+GRANT EXECUTE ON dbo.sp_whoisactive TO [capspay_java_developers];
+
+USE master;
+GRANT EXECUTE ON dbo.sp_whoisactive TO [capspay_testers];
+-------------------------------------------------------------------
+
+GRANT SELECT TO capspay_testers;
+GO
+GRANT CONNECT TO capspay_testers;
+
+USE Caps_Pay_Payroll_History
+GRANT ALTER
+,CONNECT
+,CREATE TABLE
+,DELETE
+,EXECUTE
+,INSERT
+,SELECT
+,UPDATE,SHOWPLAN
+,VIEW DEFINITION
+,VIEW DATABASE STATE,REFERENCES,SHOWPLAN
+TO  capspay_db_developers;
+GO
+
+REVOKE
+ALTER
+,CONNECT
+,CREATE TABLE
+,DELETE
+,EXECUTE
+,INSERT
+,SELECT
+,UPDATE,SHOWPLAN
+,VIEW DEFINITION
+,VIEW DATABASE STATE
+TO [CORP\spattan]
+
+
+--CREATE USER [Capspay.ServiceInternal] FOR LOGIN [Capspay.ServiceInternal];
+--GO
+--CREATE USER [Capspay.ServiceGTN] FOR LOGIN [Capspay.ServiceGTN];
+--GO
+--CREATE USER [Capspay.ServiceReporting] FOR LOGIN [Capspay.ServiceReporting];
+--GO
+--CREATE USER capspayburb FOR LOGIN capspayburb;
+
+--DROP USER [CapsPayBURB];
+--GO 
+--GO
+--GRANT SELECT, INSERT, UPDATE, EXECUTE TO [Capspay.ServiceInternal];
+--GO
+--GRANT SELECT, INSERT, UPDATE, EXECUTE TO [CapsPayBURB];
+--GO
+--GRANT SELECT, INSERT, UPDATE, EXECUTE TO [Capspay.ServiceGTN];
+--GO
+--GRANT SELECT, EXECUTE TO [Capspay.ServiceReporting];
+--GO
+--GRANT ALTER,
+--      SELECT,
+--      INSERT,
+--      UPDATE,
+--      EXECUTE,
+--      CONNECT,
+--      VIEW DATABASE STATE
+--TO  [CORP\svcCAPSBuildDev];
+
+-- Grant SQLAgentUserRole to the user
