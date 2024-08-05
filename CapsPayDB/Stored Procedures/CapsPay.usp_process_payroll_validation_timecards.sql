@@ -2,7 +2,7 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE PROCEDURE CapsPay.usp_process_payroll_Validation_timecards 
+CREATE PROCEDURE CapsPay.usp_process_payroll_Validation_timecards
 (
     @P_Payroll_Input_Id BIGINT,
     @P_Batch_Id BIGINT,
@@ -62,15 +62,15 @@ BEGIN
         CreatedUser INT,
         CreatedOn DATETIME NOT NULL
             DEFAULT ((GETDATE())),
-        timecardTrackingId VARCHAR(300) NULL,
+        timecardTrackingId VARCHAR(100) NULL,
         timecardDayTrackingId VARCHAR(300) NULL,
         source VARCHAR(200),
         projectLocationID INT,
         rateUnit VARCHAR(10),
-        occupationCode VARCHAR(250),
-        jobtitle VARCHAR(500),
-        negotiationRate DECIMAL(32, 6),
-        unionId VARCHAR(25),
+        occupationCode VARCHAR(20),
+        jobTitle VARCHAR(255) NULL,
+        negotiationRate DECIMAL(16, 6),
+        unionId VARCHAR(20),
         unionLocalId INT,
         timecardDetailsGridDate VARCHAR(50),
         isValidationFailed BIT NOT NULL
@@ -83,14 +83,14 @@ BEGIN
         guaranteeDays INT,
         timecardDetailsprojectLocationId INT,
         clientId INT,
-        dayOccupationCode VARCHAR(250),
-        dayJobTitle VARCHAR(500),
-        timeIn DECIMAL(4, 2),
-        timeOut DECIMAL(4, 2),
-        meal1TimeOut DECIMAL(4, 2),
-        meal1TimeIn DECIMAL(4, 2),
-        meal2TimeOut DECIMAL(4, 2),
-        meal2TimeIn DECIMAL(4, 2),
+        dayOccupationCode VARCHAR(20),
+        dayJobTitle VARCHAR(255) NULL,
+        timeIn DECIMAL(9, 2) NULL,
+        timeOut DECIMAL(9, 2) NULL,
+        meal1TimeOut DECIMAL(9, 2) NULL,
+        meal1TimeIn DECIMAL(9, 2) NULL,
+        meal2TimeOut DECIMAL(9, 2) NULL,
+        meal2TimeIn DECIMAL(9, 2) NULL,
         tk1value VARCHAR(15),
         tk2value VARCHAR(15),
         tk3value VARCHAR(15),
@@ -101,14 +101,14 @@ BEGIN
         tk8value VARCHAR(15),
         tk9value VARCHAR(15),
         tk10value VARCHAR(15),
-        workStatus VARCHAR(30),
+        workStatus VARCHAR(15),
         unPaidTravelHoursFrom DECIMAL(9, 2),
         unPaidTravelHoursTo DECIMAL(9, 2),
         workZone VARCHAR(20),
         travelHours DECIMAL(9, 2),
         isHalfDay BIT NOT NULL
             DEFAULT ((0)),
-        hireLocationId INT,
+        hireLocationId SMALLINT,
         isWalkingMeal1 BIT NOT NULL
             DEFAULT ((0)),
         isPayPremiumOt BIT NOT NULL
@@ -132,7 +132,7 @@ BEGIN
         projectLocationID,
         rateUnit,
         occupationCode,
-        jobtitle,
+        jobTitle,
         negotiationRate,
         unionId,
         unionLocalId,
@@ -268,8 +268,8 @@ BEGIN
         (
             eorEmployeeId BIGINT '$.eorEmployeeId',
             ssn VARCHAR(20) '$.Code',
-            firstName VARCHAR(200) '$.firstName',
-            lastName VARCHAR(200) '$.lastName',
+            firstName VARCHAR(50) '$.firstName',
+            lastName VARCHAR(50) '$.lastName',
             employeeTypeId VARCHAR(50) '$.employeeTypeId',
             eorId VARCHAR(10) '$.eorId'
         )
@@ -277,14 +277,14 @@ BEGIN
         OPENJSON(dealmemo)
         WITH
         (
-            negotiationRate DECIMAL(32, 6) '$.negotiationRate',
-            guaranteeHours DECIMAL(9, 2) '$.guaranteeHours'
+            guaranteeHours DECIMAL(5, 2) '$.guaranteeHours',
+            negotiationRate DECIMAL(16, 6) '$.negotiationRate'
         )
         CROSS APPLY
         OPENJSON([union])
         WITH
         (
-            unionId VARCHAR(50) '$.unionId',
+            unionId VARCHAR(20) '$.unionId',
             unionLocalId INT '$.unionLocalId'
         )
         CROSS APPLY
@@ -292,7 +292,7 @@ BEGIN
         WITH
         (
             occCode VARCHAR(200) '$.occCode',
-            jobtitle VARCHAR(500) '$.occDesc'
+            jobtitle VARCHAR(255) '$.occDesc'
         )
         CROSS APPLY
         OPENJSON(timecardDetails)
@@ -303,12 +303,12 @@ BEGIN
             timecardDetailsGridDate DATE '$.gridDate',
             timecardDetailsprojectLocationId INT '$.projectLocationId',
             timecardDetailsOccupation NVARCHAR(MAX) '$.occupation' AS JSON,
-            timecardDetailsTimeIn DECIMAL(18, 2) '$.timeIn',
-            timecardDetailsMeal1TimeOut DECIMAL(18, 2) '$.meal1TimeOut',
-            timecardDetailsMeal1TimeIn DECIMAL(18, 2) '$.meal1TimeIn',
-            timecardDetailsMeal2TimeOut DECIMAL(18, 2) '$.meal2TimeOut',
-            timecardDetailsMeal2TimeIn DECIMAL(18, 2) '$.meal2TimeIn',
-            timecardDetailsTimeOut DECIMAL(18, 2) '$.timeOut',
+            timecardDetailsTimeIn DECIMAL(9, 2) '$.timeIn',
+            timecardDetailsMeal1TimeOut DECIMAL(9, 2) '$.meal1TimeOut',
+            timecardDetailsMeal1TimeIn DECIMAL(9, 2) '$.meal1TimeIn',
+            timecardDetailsMeal2TimeOut DECIMAL(9, 2) '$.meal2TimeOut',
+            timecardDetailsMeal2TimeIn DECIMAL(9, 2) '$.meal2TimeIn',
+            timecardDetailsTimeOut DECIMAL(9, 2) '$.timeOut',
             tk1value VARCHAR(20) '$.tk1Value',
             tk2value VARCHAR(20) '$.tk2Value',
             tk3value VARCHAR(20) '$.tk3Value',
@@ -332,7 +332,7 @@ BEGIN
         WITH
         (
             dayOccupationCode VARCHAR(500) '$.occCode',
-            dayJobTitle VARCHAR(1000) '$.occDesc'
+            dayJobTitle VARCHAR(255) '$.occDesc'
         );
 
     ------------------------- Expenses json data -------------------  
@@ -350,8 +350,8 @@ BEGIN
             DEFAULT ((0)),
         expenseMsgs VARCHAR(8000) NOT NULL
             DEFAULT (('')),
-        expenseQuantity DECIMAL(32, 6) NULL,
-        expenseRate DECIMAL(32, 6) NULL,
+        expenseQuantity DECIMAL(13, 4) NULL,
+        expenseRate DECIMAL(16, 6) NULL,
         tk1value VARCHAR(15),
         expenseProjectLocationId INT
     );
@@ -397,17 +397,17 @@ BEGIN
         OPENJSON(employee)
         WITH
         (
-            eorEmployeeId VARCHAR(20) '$.eorEmployeeId'
+            eorEmployeeId INT '$.eorEmployeeId'
         )
         CROSS APPLY
         OPENJSON(expenses)
         WITH
         (
-            timecardExpenseTrackingId VARCHAR(200) '$.expenseItemId',
+            timecardExpenseTrackingId VARCHAR(100) '$.expenseItemId',
             timecardExpenseDefId VARCHAR(20) '$.expenseDefId',
             expenseDate VARCHAR(20) '$.expenseDate',
-            expenseQuantity DECIMAL(32, 6) '$.expenseQuantity',
-            expenseRate DECIMAL(32, 6) '$.expenseRate',
+            expenseQuantity DECIMAL(13, 4) '$.expenseQuantity',
+            expenseRate DECIMAL(16, 6) '$.expenseRate',
             tk1value VARCHAR(20) '$.expenseTK1',
             expenseProjectLocationId INT '$.projectLocationId'
         );
@@ -429,7 +429,7 @@ BEGIN
            projectLocationID,
            rateUnit,
            occupationCode,
-           jobtitle,
+           jobTitle,
            negotiationRate,
            unionId,
            unionLocalId,
@@ -538,7 +538,7 @@ BEGIN
         CREATE TABLE #projectLocationvalidation
         (
             id INT IDENTITY(1, 1),
-            projectLocationID BIGINT
+            projectLocationID INT
         );
         INSERT INTO #projectLocationvalidation
         (
@@ -615,7 +615,7 @@ BEGIN
         WHERE isValidationFailed != 1
               AND
               (
-                  ISNULL(jobtitle, '') != ''
+                  ISNULL(jobTitle, '') != ''
                   OR ISNULL(occupationCode, '') != ''
                   OR ISNULL(projectLocationID, 0) != 0
               )
@@ -667,7 +667,7 @@ BEGIN
                    AND
                    (
                        tc.occupationCode = schedocc.Occ_Code
-                       OR tc.jobtitle = schedocc.Description
+                       OR tc.jobTitle = schedocc.Description
                    )
             LEFT OUTER JOIN CapsPay.Cl_Client_Contract cc WITH (NOLOCK)
                 ON cc.Contract_Id = t1.Contract_Id
@@ -691,11 +691,11 @@ BEGIN
         IF OBJECT_ID('tempdb..#timecardunion') IS NOT NULL
             DROP TABLE #timecardunion;
 
-        SELECT tc.jobtitle,
+        SELECT tc.jobTitle,
                tc.unionId
         INTO #timecardunion
         FROM #timecardheader tc
-        WHERE ISNULL(tc.jobtitle, '') != ''
+        WHERE ISNULL(tc.jobTitle, '') != ''
               AND ISNULL(tc.unionId, '') != '';
 
         UPDATE tc
@@ -713,7 +713,7 @@ BEGIN
             SELECT 1
             FROM #timecardunion tc
                 JOIN #unionvalidation union_val
-                    ON union_val.jobtitle = tc.jobtitle
+                    ON union_val.jobtitle = tc.jobTitle
                        AND union_val.unionId = tc.unionId
         );
 
@@ -864,7 +864,8 @@ BEGIN
         FROM CapsPay.Pa_Batch
         WHERE Batch_Status IN ( 'Open', 'Unclaimed' )
               AND Batch_Id = ISNULL(@batchId, @P_Batch_Id)
-              AND Is_Deleted = 0 AND ISNULL(Batch_Type,'') = 'Crew'
+              AND Is_Deleted = 0
+              AND ISNULL(Batch_Type, '') = 'Crew'
     );
 
     UPDATE tc
@@ -949,12 +950,14 @@ BEGIN
 
     UPDATE tc
     SET isValidationFailed = 1,
-        tc.headersourceTable = 'Timecard Header',
-        timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Start of week is greater then grid date')
+        headersourceTable = 'Timecard Header',
+        timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Start of week is greater than grid date')
     FROM #timecardheader tc
-    WHERE startOfWeek >
+    WHERE tc.startOfWeek >
     (
-        SELECT MIN(timecardDetailsGridDate)FROM #timecardday
+        SELECT MIN(td.timecardDetailsGridDate)
+        FROM #timecardday td
+        WHERE td.eorEmployeeId = tc.eorEmployeeId
     );
 
     UPDATE tc
@@ -979,20 +982,12 @@ BEGIN
         tc.headersourceTable = 'Timecard Header',
         timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Invalid employee Id')
     FROM #timecardheader tc
-    WHERE NOT EXISTS
-    (
-        SELECT 1
-        FROM CapsPay.Eo_Eor_Employee eor
-        WHERE eor.Eor_Employee_Id = tc.eorEmployeeId
-              AND eor.Is_Deleted = 0
-    );
+        LEFT JOIN CapsPay.Eo_Eor_Employee eor
+            ON tc.eorEmployeeId = eor.Eor_Employee_Id
+               AND eor.Is_Deleted = 0
+    WHERE ISNULL(tc.eorEmployeeId, 0) = 0
+          OR eor.Eor_Employee_Id IS NULL;
 
-    UPDATE tc
-    SET isValidationFailed = 1,
-        tc.headersourceTable = 'Timecard Header',
-        timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Invalid employee Id')
-    FROM #timecardheader tc
-    WHERE ISNULL(tc.eorEmployeeId, 0) = 0;
 
     UPDATE tc
     SET isValidationFailed = 1,
@@ -1000,7 +995,7 @@ BEGIN
         timecardMsgs = CONCAT(timecardMsgs, ' | ', 'Invalid occupation details')
     FROM #timecardheader tc
     WHERE ISNULL(tc.occupationCode, '') = ''
-          AND ISNULL(tc.jobtitle, '') = '';
+          AND ISNULL(tc.jobTitle, '') = '';
 
 
     UPDATE tc
@@ -2273,5 +2268,6 @@ BEGIN
                timecardHeaderId,
                isValidationFailed
         FROM #result;
+
 
 END;
