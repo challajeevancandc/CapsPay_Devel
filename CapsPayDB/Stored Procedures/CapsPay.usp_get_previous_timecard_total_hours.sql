@@ -2,17 +2,10 @@ CREATE PROCEDURE [CapsPay].[usp_get_previous_timecard_total_hours]
     @P_Timecard_Header_Id BIGINT,
     @P_Project_Employee_Id BIGINT,
     @P_Start_Of_Week DATE,
-    @P_Day_Number INT
+    @P_Day_Number INT,
+    @P_Batch_Id BIGINT
 AS
 BEGIN
-    --DECLARE @previoustimecard BIGINT;
-    --DECLARE @P_Timecard_Header_Id BIGINT = null;
-    --DECLARE @P_Project_Employee_Id BIGINT=4302900;
-    DECLARE @batchid BIGINT; --= 1676414;
-    --DECLARE @batchid2 BIGINT;
-
-    --DECLARE @P_Start_Of_Week DATE = '2024-08-02';
-
     DROP TABLE IF EXISTS #tmp_gap_dates;
     DROP TABLE IF EXISTS #tmp_previous_timecards;
 
@@ -38,7 +31,7 @@ BEGIN
               AND tch.Is_Deleted = 0
               AND tcd.G_Date
               BETWEEN tch.Start_Of_Week AND DATEADD(DAY, 7, tch.Start_Of_Week)
-              AND tch.Batch_Id = @batchid;
+              AND tch.Batch_Id = @P_Batch_Id;
     END;
     ELSE
     BEGIN
@@ -50,7 +43,7 @@ BEGIN
                Timecard_Header_Id
         FROM CapsPay.Tc_Timecard_Header
         WHERE Is_Deleted = 0
-              AND Batch_Id = @batchid
+              AND Batch_Id = @P_Batch_Id
               AND Is_Deleted = 0
               AND Start_Of_Week = @P_Start_Of_Week
               AND Timecard_Header_Id != @P_Timecard_Header_Id;
