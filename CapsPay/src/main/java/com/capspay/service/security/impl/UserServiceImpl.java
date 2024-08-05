@@ -220,7 +220,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 				}
 			}
 
-			if (securityUserDto.getIsExternalUser() == 1) {
+			if (securityUserDto.getIsExternalUser() == 1  && CommonUtil.nullCheck(securityUserDto.getSecurityUserId()) == 0) {
 				sendMailForExternalUser(securityUserDto.getUserId(), securityUserDto.getClientId(), securityUserDto.getProjectId(), securityUserDto.getEmail());
 
 			}
@@ -298,14 +298,14 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 		String applicationURL = resource.getString("applicationURL");
 		String environmentName = resource.getString("serverEnvironment");
 
-		if(environmentName != null && (environmentName.equalsIgnoreCase("TEST") ||
-				environmentName.equalsIgnoreCase("DEV")||
-				environmentName.equalsIgnoreCase("STAGE")||
-				environmentName.equalsIgnoreCase("UAT"))){
-			applicationURL = applicationURL+"index.jsp";
-		}
-
 		if (clientId != null || isOktaExternal == 1) {
+			if(environmentName != null && (environmentName.equalsIgnoreCase("TEST") ||
+					environmentName.equalsIgnoreCase("DEV")||
+					environmentName.equalsIgnoreCase("STAGE")||
+					environmentName.equalsIgnoreCase("UAT"))){
+				applicationURL = applicationURL+"index.jsp";
+			}
+
 			message = "User Name : " + userId + " \n " +"Password : "+ oneTimePassword +" \n" + "\n"
 						+ "URL : " + applicationURL +" \n" + "\n"
 					 + "Please note, the temporary password above will expire after 72 hours. For support assistance, contact capspaysupport@capspayroll.com .";
