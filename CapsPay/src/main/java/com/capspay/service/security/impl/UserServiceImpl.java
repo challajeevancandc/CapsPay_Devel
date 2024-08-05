@@ -215,7 +215,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 				}
 			}
 
-			if (securityUserDto.getIsExternalUser() == 1) {
+			if (securityUserDto.getIsExternalUser() == 1 && CommonUtil.nullCheck(user.getUpdateCount()) == 0) {
 				sendMailForExternalUser(securityUserDto.getUserId(), securityUserDto.getClientId(), securityUserDto.getProjectId(), securityUserDto.getEmail());
 			}
 			// Sending mail
