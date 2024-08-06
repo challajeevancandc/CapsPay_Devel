@@ -7,6 +7,7 @@ import com.capspay.quartz.schedule.GetOrganizationDetailsVO;
 import com.capspay.quartz.schedule.GetOrganizationsVO;
 import com.capspay.quartz.schedule.vo.ResponseVO;
 import com.capspay.service.client.ClientService;
+import com.capspay.service.client.ProjectService;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.URLConstants;
@@ -16,6 +17,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import java.net.URLEncoder;
+import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Date;
@@ -55,6 +58,9 @@ public class TestController extends ErrorHandlingController {
     private ClientService clientService;
 
     @Autowired
+    private ProjectService projectService;
+
+    @Autowired
     Environment environment;
 
     @Autowired
@@ -72,6 +78,7 @@ public class TestController extends ErrorHandlingController {
         Map<String, String> headers = new HashMap<String, String>();
         ResponseVO responseVO = null;
         List<GetOrganizationDetailsVO> getOrganizationsVOs = null;
+        List<GetOrganizationsVO> getOrganizationsDetails=null;
         List<Map<String, Object>> matchingResponseVO = new ArrayList<>();
         try {
             // Call to FMS
@@ -98,19 +105,20 @@ public class TestController extends ErrorHandlingController {
                 FileOutputStream out = new FileOutputStream(
                         new File(environment.getProperty("MOUNT_PATH") + "fmsOrgMismatchReport/" + "fmsOrgMismatchReport_" + dateTime + ".xls"));
                 XSSFWorkbook workbook = new XSSFWorkbook();
-                XSSFSheet sheet = workbook.createSheet("mismatchedOrgData");
+                XSSFSheet sheet = workbook.createSheet("ClientMismatchedOrgData");
                 Row row = sheet.createRow(0);
                 row.createCell(cellnum).setCellValue("CLIENTID");
                 row.createCell(++cellnum).setCellValue("CLIENTNAME");
                 row.createCell(++cellnum).setCellValue("CLIENTORGID");
                 row.createCell(++cellnum).setCellValue("PARENTCLIENTID");
                 row.createCell(++cellnum).setCellValue("PARENTCLIENTORGID");
+                row.createCell(++cellnum).setCellValue("FMSEXTERNALID");
                 row.createCell(++cellnum).setCellValue("FMSORGID");
                 row.createCell(++cellnum).setCellValue("FMSPARENTORGID");
                 row.createCell(++cellnum).setCellValue("DISPLAYNAME");
                 row.createCell(++cellnum).setCellValue("REASON FOR MISMATCH");
                 int rowNum = 1;
-                for (int i = 0; i < clientDetails.size() - 1; i++) {
+                for (int i = 0; i < clientDetails.size(); i++) {
                     Integer clientId = (Integer) clientDetails.get(i).get("clientId");
                     String clientName = (String) clientDetails.get(i).get("clientName");
                     Integer clientOrganizationId = (Integer) clientDetails.get(i).get("clientOrgId");
@@ -126,10 +134,11 @@ public class TestController extends ErrorHandlingController {
 
                                 Row rw = sheet.createRow(rowNum);
                                 rw.createCell(cellnum).setCellValue(CommonUtil.nullCheck((Integer) clientDetails.get(i).get("clientId")) == 0 ? 0 : (Integer) clientDetails.get(i).get("clientId"));
-                                rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck((String) clientDetails.get(i).get("clientName")) == null ? "null" : clientDetails.get(i).get("clientName").toString());
+                                rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck((String) clientDetails.get(i).get("clientName")) == null ? "null" : clientDetails.get(i).get("clientName")+"");
                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck((Integer) clientDetails.get(i).get("clientOrgId")) == 0 ? "null" : clientDetails.get(i).get("clientOrgId").toString());
                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck((Integer) clientDetails.get(i).get("clientParentId")) == 0 ? "null" : clientDetails.get(i).get("clientParentId").toString());
                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck((Integer) clientDetails.get(i).get("parentClientOrgId")) == 0 ? "null" : clientDetails.get(i).get("parentClientOrgId").toString());
+                                rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(getOrganizationsVO.getExternalId()).equals("0") ? "null" : getOrganizationsVO.getExternalId() + "");
                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(getOrganizationsVO.getId()).equals("0") ? "null" : getOrganizationsVO.getId() + "");
                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(getOrganizationsVO.getParentId()).equals("0") ? "null" : getOrganizationsVO.getParentId() + "");
                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(getOrganizationsVO.getDisplayName()).equals("") ? "null" : getOrganizationsVO.getDisplayName());
@@ -137,7 +146,7 @@ public class TestController extends ErrorHandlingController {
                                 rowNum++;
                             }
 
-                            if (CommonUtil.nullCheck(getOrganizationsVO.getExternalId()).equals(CommonUtil.nullCheck(String.valueOf(clientId)))
+                            else if (CommonUtil.nullCheck(getOrganizationsVO.getExternalId()).equals(CommonUtil.nullCheck(String.valueOf(clientId)))
 
                                     && (CommonUtil.nullCheck(clientOrganizationId).equals(CommonUtil.nullCheck(getOrganizationsVO.getId()))
                                     && !CommonUtil.nullCheck(clientName.trim()).equals(CommonUtil.nullCheck(getOrganizationsVO.getDisplayName().trim())))) {
@@ -149,6 +158,7 @@ public class TestController extends ErrorHandlingController {
                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck((Integer) clientDetails.get(i).get("clientOrgId")) == 0 ? "null" : clientDetails.get(i).get("clientOrgId").toString());
                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck((Integer) clientDetails.get(i).get("clientParentId")) == 0 ? "null" : clientDetails.get(i).get("clientParentId").toString());
                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck((Integer) clientDetails.get(i).get("parentClientOrgId")) == 0 ? "null" : clientDetails.get(i).get("parentClientOrgId").toString());
+                                rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(getOrganizationsVO.getExternalId()).equals("0") ? "null" : getOrganizationsVO.getExternalId() + "");
                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(getOrganizationsVO.getId()).equals("0") ? "null" : getOrganizationsVO.getId() + "");
                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(getOrganizationsVO.getParentId()).equals("0") ? "null" : getOrganizationsVO.getParentId() + "");
                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(getOrganizationsVO.getDisplayName()).equals("") ? "null" : getOrganizationsVO.getDisplayName());
@@ -158,7 +168,7 @@ public class TestController extends ErrorHandlingController {
 
                             //parent mismatch
 
-                            if (CommonUtil.nullCheck(getOrganizationsVO.getExternalId()).equals(CommonUtil.nullCheck(String.valueOf(clientId)))
+                            else if (CommonUtil.nullCheck(getOrganizationsVO.getExternalId()).equals(CommonUtil.nullCheck(String.valueOf(clientId)))
                                     && (CommonUtil.nullCheck(clientOrganizationId).equals(CommonUtil.nullCheck(getOrganizationsVO.getId()))
                                     && CommonUtil.nullCheck(clientName.trim()).equals(CommonUtil.nullCheck(getOrganizationsVO.getDisplayName().trim()))
                                     && (!CommonUtil.nullCheck(clientParentOrganizationId).equals(CommonUtil.nullCheck(getOrganizationsVO.getParentId()))))) {
@@ -170,15 +180,139 @@ public class TestController extends ErrorHandlingController {
                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck((Integer) clientDetails.get(i).get("clientOrgId")) == 0 ? "null" : clientDetails.get(i).get("clientOrgId").toString());
                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck((Integer) clientDetails.get(i).get("clientParentId")) == 0 ? "null" : clientDetails.get(i).get("clientParentId").toString());
                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck((Integer) clientDetails.get(i).get("parentClientOrgId")) == 0 ? "null" : clientDetails.get(i).get("parentClientOrgId").toString());
+                                rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(getOrganizationsVO.getExternalId()).equals("0") ? "null" : getOrganizationsVO.getExternalId() + "");
                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(getOrganizationsVO.getId()).equals("0") ? "null" : getOrganizationsVO.getId() + "");
                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(getOrganizationsVO.getParentId()).equals("0") ? "null" : getOrganizationsVO.getParentId() + "");
                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(getOrganizationsVO.getDisplayName()).equals("") ? "null" : getOrganizationsVO.getDisplayName());
                                 rw.createCell(++cellnum).setCellValue("PARENTID MISMATCH");
                                 rowNum++;
                             }
+                            else if ((CommonUtil.nullCheck(clientOrganizationId).equals(CommonUtil.nullCheck(getOrganizationsVO.getId()))
+                                    && (!CommonUtil.nullCheck(getOrganizationsVO.getExternalId()).equals(CommonUtil.nullCheck(String.valueOf(clientId)))))) {
+                                matchingResponseVO.add(clientDetails.get(i));
+                                Row rw = sheet.createRow(rowNum);
+                                rw.createCell(cellnum).setCellValue(CommonUtil.nullCheck((Integer) clientDetails.get(i).get("clientId")) == 0 ? 0 : (Integer) clientDetails.get(i).get("clientId"));
+                                rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck((String) clientDetails.get(i).get("clientName")) == null ? "null" : clientDetails.get(i).get("clientName").toString());
+                                rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck((Integer) clientDetails.get(i).get("clientOrgId")) == 0 ? "null" : clientDetails.get(i).get("clientOrgId").toString());
+                                rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck((Integer) clientDetails.get(i).get("clientParentId")) == 0 ? "null" : clientDetails.get(i).get("clientParentId").toString());
+                                rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck((Integer) clientDetails.get(i).get("parentClientOrgId")) == 0 ? "null" : clientDetails.get(i).get("parentClientOrgId").toString());
+                                rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(getOrganizationsVO.getExternalId()).equals("0") ? "null" : getOrganizationsVO.getExternalId() + "");
+                                rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(getOrganizationsVO.getId()).equals("0") ? "null" : getOrganizationsVO.getId() + "");
+                                rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(getOrganizationsVO.getParentId()).equals("0") ? "null" : getOrganizationsVO.getParentId() + "");
+                                rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(getOrganizationsVO.getDisplayName()).equals("") ? "null" : getOrganizationsVO.getDisplayName());
+                                rw.createCell(++cellnum).setCellValue("CLIENTID AND EXTERNALID MISMATCH");
+                                rowNum++;
+                            }
                         }
                     }
                 }
+                List<Map<String, Object>> projectDetails = projectService.getProjectDetailsList();
+                XSSFSheet projSheet = workbook.createSheet("ProjectMismatchedOrgData");
+                Row row1 = projSheet.createRow(0);
+                row1.createCell(cellnum).setCellValue("PROJECTID");
+                row1.createCell(++cellnum).setCellValue("PROJECTNAME");
+                row1.createCell(++cellnum).setCellValue("PROJECTORGID");
+                row1.createCell(++cellnum).setCellValue("CLIENTID");
+                row1.createCell(++cellnum).setCellValue("CLIENTORGID");
+                row1.createCell(++cellnum).setCellValue("FMSEXTERNALID");
+                row1.createCell(++cellnum).setCellValue("FMSORGID");
+                row1.createCell(++cellnum).setCellValue("FMSPARENTORGID");
+                row1.createCell(++cellnum).setCellValue("DISPLAYNAME");
+                row1.createCell(++cellnum).setCellValue("REASON FOR MISMATCH");
+                int rowNo = 1;
+                System.out.println("projectDetails.size(): " + projectDetails.size());
+
+                for (int i = 0; i < projectDetails.size(); i++) {
+                     Integer projectId = (Integer) projectDetails.get(i).get("projectId");
+                     String projectName = (String) projectDetails.get(i).get("projectName");
+                     Integer projectOrgId = (Integer) projectDetails.get(i).get("projectOrgId");
+                     Integer clientId = (Integer) projectDetails.get(i).get("clientId");
+                     Integer clientOrgId = (Integer) projectDetails.get(i).get("clientOrgId");
+                     if (getOrganizationsVOs != null && !getOrganizationsVOs.isEmpty()) {
+                         for (GetOrganizationDetailsVO getOrganizationsVO : getOrganizationsVOs) {
+                             cellnum = 0;
+                             if (CommonUtil.nullCheck(getOrganizationsVO.getExternalId()).equals(CommonUtil.nullCheck(String.valueOf(projectId)))
+                                     && (CommonUtil.nullCheck(projectName.trim()).equals(CommonUtil.nullCheck(getOrganizationsVO.getDisplayName().trim())))
+                                     && projectOrgId == null) {
+                                 matchingResponseVO.add(projectDetails.get(i));
+                                 Row rw = projSheet.createRow(rowNo);
+                                 rw.createCell(cellnum).setCellValue(CommonUtil.nullCheck((Integer) projectDetails.get(i).get("projectId")) == 0 ? 0 : (Integer) projectDetails.get(i).get("projectId"));
+                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck((String) projectDetails.get(i).get("projectName")).equals("") ? "null" : projectDetails.get(i).get("projectName")+"");
+                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(projectDetails.get(i).get("projectOrgId")+"").equals("")? "null" :projectDetails.get(i).get("projectOrgId")+"");
+                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(projectDetails.get(i).get("clientId")+"").equals("") ? "null" : projectDetails.get(i).get("clientId")+"");
+                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(projectDetails.get(i).get("clientOrgId")+"").equals("") ? "null" : projectDetails.get(i).get("clientOrgId")+"");
+                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(getOrganizationsVO.getExternalId()).equals("0") ? "null" : getOrganizationsVO.getExternalId() + "");
+                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(getOrganizationsVO.getId()).equals("0") ? "null" : getOrganizationsVO.getId() + "");
+                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(getOrganizationsVO.getParentId()).equals("0") ? "null" : getOrganizationsVO.getParentId() + "");
+                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(getOrganizationsVO.getDisplayName()).equals("") ? "null" : getOrganizationsVO.getDisplayName());
+                                 rw.createCell(++cellnum).setCellValue("PROJECT ORG ID IS NULL");
+                                 rowNo++;
+                                 break;
+                             }
+
+                             else if (CommonUtil.nullCheck(getOrganizationsVO.getExternalId()).equals(CommonUtil.nullCheck(String.valueOf(projectId)))
+                                     && (CommonUtil.nullCheck(projectOrgId).equals(CommonUtil.nullCheck(getOrganizationsVO.getId()))
+                                     && !CommonUtil.nullCheck(projectName.trim()).equals(CommonUtil.nullCheck(getOrganizationsVO.getDisplayName().trim())))) {
+                                 matchingResponseVO.add(projectDetails.get(i));
+                                 Row rw = projSheet.createRow(rowNo);
+                                 rw.createCell(cellnum).setCellValue(CommonUtil.nullCheck((Integer) projectDetails.get(i).get("projectId")) == 0 ? 0 : (Integer) projectDetails.get(i).get("projectId"));
+                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck((String) projectDetails.get(i).get("projectName")).equals("") ? "null" : projectDetails.get(i).get("projectName")+"");
+                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(projectDetails.get(i).get("projectOrgId")+"").equals("")? "null" :projectDetails.get(i).get("projectOrgId")+"");
+                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(projectDetails.get(i).get("clientId")+"").equals("") ? "null" : projectDetails.get(i).get("clientId")+"");
+                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(projectDetails.get(i).get("clientOrgId")+"").equals("") ? "null" : projectDetails.get(i).get("clientOrgId")+"");
+                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(getOrganizationsVO.getExternalId()).equals("0") ? "null" : getOrganizationsVO.getExternalId() + "");
+                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(getOrganizationsVO.getId()).equals("0") ? "null" : getOrganizationsVO.getId() + "");
+                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(getOrganizationsVO.getParentId()).equals("0") ? "null" : getOrganizationsVO.getParentId() + "");
+                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(getOrganizationsVO.getDisplayName()).equals("") ? "null" : getOrganizationsVO.getDisplayName());
+                                 rw.createCell(++cellnum).setCellValue("PROJECT NAME AND DISPLAYNAME MISMATCH");
+                                 rowNo++;
+                                 break;
+                             }
+
+                             //parent mismatch
+
+                             else if (CommonUtil.nullCheck(getOrganizationsVO.getExternalId()).equals(CommonUtil.nullCheck(String.valueOf(clientId)))
+                                     && (CommonUtil.nullCheck(projectOrgId).equals(CommonUtil.nullCheck(getOrganizationsVO.getId()))
+                                     && CommonUtil.nullCheck(projectName.trim()).equals(CommonUtil.nullCheck(getOrganizationsVO.getDisplayName().trim()))
+                                     && (!CommonUtil.nullCheck(clientOrgId).equals(CommonUtil.nullCheck(getOrganizationsVO.getParentId()))))) {
+                                 matchingResponseVO.add(projectDetails.get(i));
+                                 Row rw = projSheet.createRow(rowNo);
+                                 rw.createCell(cellnum).setCellValue(CommonUtil.nullCheck((Integer) projectDetails.get(i).get("projectId")) == 0 ? 0 : (Integer) projectDetails.get(i).get("projectId"));
+                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck((String) projectDetails.get(i).get("projectName")).equals("") ? "null" : projectDetails.get(i).get("projectName")+"");
+                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(projectDetails.get(i).get("projectOrgId")+"").equals("")? "null" :projectDetails.get(i).get("projectOrgId")+"");
+                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(projectDetails.get(i).get("clientId")+"").equals("") ? "null" : projectDetails.get(i).get("clientId")+"");
+                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(projectDetails.get(i).get("clientOrgId")+"").equals("") ? "null" : projectDetails.get(i).get("clientOrgId")+"");
+                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(getOrganizationsVO.getExternalId()).equals("0") ? "null" : getOrganizationsVO.getExternalId() + "");
+                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(getOrganizationsVO.getId()).equals("0") ? "null" : getOrganizationsVO.getId() + "");
+                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(getOrganizationsVO.getParentId()).equals("0") ? "null" : getOrganizationsVO.getParentId() + "");
+                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(getOrganizationsVO.getDisplayName()).equals("") ? "null" : getOrganizationsVO.getDisplayName());
+                                 rw.createCell(++cellnum).setCellValue("PARENTID MISMATCH");
+                                 rowNo++;
+                                 break;
+                             }
+
+                             else if (CommonUtil.nullCheck(getOrganizationsVO.getExternalId()).equals(CommonUtil.nullCheck(String.valueOf(clientId)))
+                                     && (CommonUtil.nullCheck(projectOrgId).equals(CommonUtil.nullCheck(getOrganizationsVO.getId()))
+                                     && CommonUtil.nullCheck(projectName.trim()).equals(CommonUtil.nullCheck(getOrganizationsVO.getDisplayName().trim()))
+                                     && (!CommonUtil.nullCheck(clientOrgId).equals(CommonUtil.nullCheck(getOrganizationsVO.getParentId()))))) {
+                                 matchingResponseVO.add(projectDetails.get(i));
+                                 Row rw = projSheet.createRow(rowNo);
+                                 rw.createCell(cellnum).setCellValue(CommonUtil.nullCheck((Integer) projectDetails.get(i).get("projectId")) == 0 ? 0 : (Integer) projectDetails.get(i).get("projectId"));
+                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck((String) projectDetails.get(i).get("projectName")).equals("") ? "null" : projectDetails.get(i).get("projectName")+"");
+                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(projectDetails.get(i).get("projectOrgId")+"").equals("")? "null" :projectDetails.get(i).get("projectOrgId")+"");
+                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(projectDetails.get(i).get("clientId")+"").equals("") ? "null" : projectDetails.get(i).get("clientId")+"");
+                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(projectDetails.get(i).get("clientOrgId")+"").equals("") ? "null" : projectDetails.get(i).get("clientOrgId")+"");
+                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(getOrganizationsVO.getExternalId()).equals("0") ? "null" : getOrganizationsVO.getExternalId() + "");
+                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(getOrganizationsVO.getId()).equals("0") ? "null" : getOrganizationsVO.getId() + "");
+                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(getOrganizationsVO.getParentId()).equals("0") ? "null" : getOrganizationsVO.getParentId() + "");
+                                 rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(getOrganizationsVO.getDisplayName()).equals("") ? "null" : getOrganizationsVO.getDisplayName());
+                                 rw.createCell(++cellnum).setCellValue("PROJECTID AND EXTERNALID MISMATCH");
+                                 rowNo++;
+                                 break;
+                             }
+                         }
+                     }
+                 }
                 workbook.write(out);
                 workbook.close();
             }
@@ -187,8 +321,6 @@ public class TestController extends ErrorHandlingController {
         }
         return matchingResponseVO;
     }
-
-
 
     @RequestMapping(value = "/testController/processVenue", method = RequestMethod.GET, headers = "Accept=application/json")
     public @ResponseBody List<String> processVenue(){
