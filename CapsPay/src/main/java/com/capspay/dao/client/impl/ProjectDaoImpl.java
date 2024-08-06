@@ -530,4 +530,8 @@ public class ProjectDaoImpl implements ProjectDao {
 		return fileDataVO;
 
 	}
+	@Override
+	public List<Map<String,Object>> getProjectDetailsList() {
+		return externalRSessionTemplate.selectList("projectSqlMap.getProjectDetailsList");
+	}
 }

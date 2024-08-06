@@ -430,6 +430,6 @@
 	<select id="getClientDetailsList"  resultType="java.util.Map">
 		SELECT Client_Id AS clientId,Client_Org_Id AS clientOrgId,Client_Parent_Id AS clientParentId,
 		Parent_Client_Org_Id AS parentClientOrgId,CONCAT(Client_Name, ' - ', Am_Customer_Num) AS clientName FROM CapsPay.Cl_Client
-		WHERE Is_Deleted=0 AND Is_Active=1 AND Client_Org_Id IS NOT NULL
+		WHERE Is_Deleted=0
 	</select>
 </mapper>
