@@ -239,6 +239,8 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		try {
 			Project project = new Project();
 			boolean projectNameUpdated  = false;
+			boolean addProjectCoordinator = false;
+
 			// check for Concurrency Control
 			if (projectDto.getProjectId() != null && projectDto.getProjectId() > 0) {
 			project = getEntityById(Project.class,projectDto.getProjectId());
@@ -372,45 +374,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 
 					if (projectDto.getIsExternalUser().equals(1)) {
 						if ((project.getProjectId() != null) && project.getProjectId() > 0 && project.getContactEmail() != null && !project.getContactEmail().isEmpty()) {
-							SecurityUserDto securityUserDto = new SecurityUserDto();
-							String prefix = projectDto.getUserIdPrefix();
-							prefix = prefix.replace(".", ApplicationConstants.EMPTY_STRING);
-							prefix = prefix.replace("@", ApplicationConstants.EMPTY_STRING);
-							prefix = prefix.replace("-", ApplicationConstants.EMPTY_STRING);
-							prefix = prefix.replace("/", ApplicationConstants.EMPTY_STRING);
-							prefix = prefix.replace("\\", ApplicationConstants.EMPTY_STRING);
-							if (prefix.length() > 8) {
-								prefix = prefix.substring(0, 8);
-							}
-							prefix = prefix + ApplicationConstants.STR_PERIOD;
-							securityUserDto.setUserId(prefix + project.getProjectId());
-							securityUserDto.setLastName(projectDto.getClientName());
-							securityUserDto.setFirstName(projectDto.getProjectName());
-							securityUserDto.setEmail(projectDto.getContactEmail());
-							securityUserDto.setOfficeId(1);
-							securityUserDto.setClientId(projectDto.getClientId());
-							securityUserDto.setProjectId(project.getProjectId());
-							securityUserDto.setIsActive(1);
-							securityUserDto.setPwrdHash(ApplicationConstants.EMPTY_STRING);
-							securityUserDto.setIsClientCoordinator(0);
-							securityUserDto.setIsSupervisorFlag(0);
-							securityUserDto.setSupervisorUserKey(0);
-							securityUserDto.setIsEnforcePasswordExpire(0);
-							securityUserDto.setUpdateCount(0);
-							securityUserDto.setDeleted(0);
-							securityUserDto.setUpdateUser(projectDto.getUpdateUser());
-							securityUserDto.setIsExternalUser(1);
-							List<UserRolesMappingDto> userRolesMappingList = new ArrayList<UserRolesMappingDto>();
-							UserRolesMappingDto userRoles = new UserRolesMappingDto();
-							userRoles.setSecurityRoleId(7);
-							userRoles.setUpdateCount(0);
-							userRoles.setUpdateUser(projectDto.getUpdateUser());
-							userRolesMappingList.add(userRoles);
-
-							securityUserDto.setUserRolesMappingDtoList(userRolesMappingList);
-
-							userService.saveOrUpdateUserRoles(securityUserDto);
-							projectDto.setProjectUserId(securityUserDto.getUserId());
+							addProjectCoordinator = true;
 						}
 					}
 					BeanUtils.copyProperties(project, projectDto);
@@ -676,6 +640,48 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							});
 						}
 					}
+				}
+
+				if(addProjectCoordinator){
+					SecurityUserDto securityUserDto = new SecurityUserDto();
+					String prefix = projectDto.getUserIdPrefix();
+					prefix = prefix.replace(".", ApplicationConstants.EMPTY_STRING);
+					prefix = prefix.replace("@", ApplicationConstants.EMPTY_STRING);
+					prefix = prefix.replace("-", ApplicationConstants.EMPTY_STRING);
+					prefix = prefix.replace("/", ApplicationConstants.EMPTY_STRING);
+					prefix = prefix.replace("\\", ApplicationConstants.EMPTY_STRING);
+					if (prefix.length() > 8) {
+						prefix = prefix.substring(0, 8);
+					}
+					prefix = prefix + ApplicationConstants.STR_PERIOD;
+					securityUserDto.setUserId(prefix + project.getProjectId());
+					securityUserDto.setLastName(projectDto.getClientName());
+					securityUserDto.setFirstName(projectDto.getProjectName());
+					securityUserDto.setEmail(projectDto.getContactEmail());
+					securityUserDto.setOfficeId(1);
+					securityUserDto.setClientId(projectDto.getClientId());
+					securityUserDto.setProjectId(project.getProjectId());
+					securityUserDto.setIsActive(1);
+					securityUserDto.setPwrdHash(ApplicationConstants.EMPTY_STRING);
+					securityUserDto.setIsClientCoordinator(0);
+					securityUserDto.setIsSupervisorFlag(0);
+					securityUserDto.setSupervisorUserKey(0);
+					securityUserDto.setIsEnforcePasswordExpire(0);
+					securityUserDto.setUpdateCount(0);
+					securityUserDto.setDeleted(0);
+					securityUserDto.setUpdateUser(projectDto.getUpdateUser());
+					securityUserDto.setIsExternalUser(1);
+					List<UserRolesMappingDto> userRolesMappingList = new ArrayList<UserRolesMappingDto>();
+					UserRolesMappingDto userRoles = new UserRolesMappingDto();
+					userRoles.setSecurityRoleId(7);
+					userRoles.setUpdateCount(0);
+					userRoles.setUpdateUser(projectDto.getUpdateUser());
+					userRolesMappingList.add(userRoles);
+
+					securityUserDto.setUserRolesMappingDtoList(userRolesMappingList);
+
+					userService.saveOrUpdateUserRoles(securityUserDto);
+					projectDto.setProjectUserId(securityUserDto.getUserId());
 				}
 
 			}
@@ -1702,6 +1708,24 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			responseListVo.setMessage(msg);
 			responseListVo.setProjectId(projectDto.getProjectId());
 
+			// Saving Project location
+            if (projectLocationList != null && !projectLocationList.isEmpty()) {
+				ProjectLocationDataDto projectLocationDtoList = new ProjectLocationDataDto();
+				projectLocationDtoList.setProjectId(projectDto.getProjectId());
+				projectLocationDtoList.setUpdateUser(projectDto.getUpdateUser());
+				projectLocationDtoList.setSource(projectDto.getSource());
+				projectLocationDtoList.setIsExternalUser(projectDto.getIsExternalUser());
+				projectLocationDtoList.setLocationList(projectLocationList);
+
+				responseListVo1 = projectLocationService.saveOrUpdateProjectLocations(projectLocationDtoList);
+				List<ProjectLocationResponse> erroredResponseList = responseListVo1.stream().filter(e -> CommonUtil.nullCheck(e.getIsSuccess()) == 0).collect(Collectors.toList());
+				if (!erroredResponseList.isEmpty()) {
+					responseListVo.setProjectLocationResponseList(erroredResponseList);
+					throw new Exception("An error occurred. Please see details.");
+				}
+				responseListVo.setProjectLocationResponseList(responseListVo1);
+			}
+
 			// Saving Project User
 			List<ProjectCoordinatorResponse> coordinatorResponseListVo1 = new ArrayList<ProjectCoordinatorResponse>();
 			if (!projectUser.isEmpty() && CommonUtil.nullCheck(projectDto.getIsExternalUser()) == 1) {
@@ -1724,24 +1748,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					}
 					responseListVo.setProjectCoordinatorResponseList(coordinatorResponseListVo1);
 				}
-			}
-
-			// Saving Project location
-            if (projectLocationList != null && !projectLocationList.isEmpty()) {
-				ProjectLocationDataDto projectLocationDtoList = new ProjectLocationDataDto();
-				projectLocationDtoList.setProjectId(projectDto.getProjectId());
-				projectLocationDtoList.setUpdateUser(projectDto.getUpdateUser());
-				projectLocationDtoList.setSource(projectDto.getSource());
-				projectLocationDtoList.setIsExternalUser(projectDto.getIsExternalUser());
-				projectLocationDtoList.setLocationList(projectLocationList);
-
-				responseListVo1 = projectLocationService.saveOrUpdateProjectLocations(projectLocationDtoList);
-				List<ProjectLocationResponse> erroredResponseList = responseListVo1.stream().filter(e -> CommonUtil.nullCheck(e.getIsSuccess()) == 0).collect(Collectors.toList());
-				if (!erroredResponseList.isEmpty()) {
-					responseListVo.setProjectLocationResponseList(erroredResponseList);
-					throw new Exception("An error occurred. Please see details.");
-				}
-				responseListVo.setProjectLocationResponseList(responseListVo1);
 			}
 
 			if (coordinatorResponseListVo1 != null && !coordinatorResponseListVo1.isEmpty() &&!ApplicationConstants.EMPTY_STRING.equals(coordinatorResponseListVo1.get(0).getMessage())) {
