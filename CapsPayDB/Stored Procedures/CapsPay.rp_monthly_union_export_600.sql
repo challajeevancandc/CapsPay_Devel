@@ -1391,7 +1391,7 @@ AS
       INTO   #t_fringe_data
       FROM   #t_fringe_billed b
       JOIN   Capspay.Fr_Fringe_Line frl ON b.fr_fringe_line_id = frl.fr_fringe_line_id
-                                           AND frl.is_deleted = 0
+                                           AND frl.is_deleted = 0 AND frl.Is_Info_Only=0
       JOIN   Capspay.Fr_Fringe_Rule fr ON frl.fr_fringe_rule_id = fr.fr_fringe_rule_id
       JOIN   Capspay.Fr_Fringe_Type ft ON ft.fr_fringe_type_id = frl.fr_fringe_type_id
                                           AND ft.is_deleted = 0;

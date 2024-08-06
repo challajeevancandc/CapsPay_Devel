@@ -1294,7 +1294,7 @@ AS
                  f.rate_group,
                  f.effective_date
       FROM       #stt_fringes f	 
-	 INNER JOIN CapsPay.Fr_Fringe_Line frl ON frl.Fr_Fringe_Line_Id=f.idfr_fringe_line AND frl.Is_Deleted=0
+	 INNER JOIN CapsPay.Fr_Fringe_Line frl ON frl.Fr_Fringe_Line_Id=f.idfr_fringe_line AND frl.Is_Deleted=0 AND frl.Is_Info_Only=0
       INNER JOIN [CapsPay].Fr_Fringe_Type ON f.idfr_fringe_type = Fr_Fringe_Type.fr_fringe_type_id
                                              AND Fr_Fringe_Type.is_deleted = 0
       INNER JOIN #tEarningsPC ON f.idpay_card = #tearningspc.idpay_card

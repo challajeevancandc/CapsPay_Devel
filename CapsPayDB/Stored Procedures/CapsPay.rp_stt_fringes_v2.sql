@@ -502,7 +502,7 @@ WHERE (aa_eor.Eor_Id = @P_Eor_Id)
 	INNER JOIN CapsPay.Tc_Fringe tcb 
 	    ON tcb.Tc_Fringe_Id = zz.idtc_fringe 
 	    AND tcb.Is_Deleted = 0
-	JOIN CapsPay.fr_fringe_line fl ON fl.fr_Fringe_Line_Id  = zz.idfr_fringe_line 
+	JOIN CapsPay.fr_fringe_line fl ON fl.fr_Fringe_Line_Id  = zz.idfr_fringe_line AND fl.Is_Info_Only=0
 		--AND fl.Is_Deleted = 0
 		/*removed is_deleted=0, because used fringe lines deleted */
 	JOIN CapsPay.tc_timecard_gross gross ON zz.idTimecard_header = gross.Timecard_Header_Id
@@ -533,7 +533,7 @@ WHERE (aa_eor.Eor_Id = @P_Eor_Id)
 	INNER JOIN CapsPay.Tc_Fringe tcb 
 	    ON tcb.Tc_Fringe_Id = zz.idtc_fringe 
 	    AND tcb.Is_Deleted = 0
-	JOIN CapsPay.fr_fringe_line fl ON fl.fr_Fringe_Line_Id  = zz.idfr_fringe_line 
+	JOIN CapsPay.fr_fringe_line fl ON fl.fr_Fringe_Line_Id  = zz.idfr_fringe_line  AND fl.Is_Info_Only=0
 		--AND fl.Is_Deleted = 0
 		/*removed is_deleted=0, because used fringe lines deleted */
 	JOIN CapsPay.tc_expense expense ON zz.idTimecard_header = expense.Timecard_Header_Id
@@ -564,7 +564,7 @@ WHERE (aa_eor.Eor_Id = @P_Eor_Id)
 	INNER JOIN CapsPay.Tc_Fringe tcb 
 	    ON tcb.Tc_Fringe_Id = zz.idtc_fringe 
 	    AND tcb.Is_Deleted = 0
-	JOIN CapsPay.fr_fringe_line fl ON fl.fr_Fringe_Line_Id  = zz.idfr_fringe_line 
+	JOIN CapsPay.fr_fringe_line fl ON fl.fr_Fringe_Line_Id  = zz.idfr_fringe_line AND fl.Is_Info_Only=0
 		--AND fl.Is_Deleted = 0
 		/*removed is_deleted=0, because used fringe lines deleted */
 	JOIN CapsPay.Tc_Other_Pay other ON zz.idTimecard_header = other.Timecard_Header_Id
@@ -624,7 +624,7 @@ SELECT DISTINCT fr.fringe_code,
 	fd.amount
  FROM #stt_fringes f
  JOIN CapsPay.fr_fringe_line fl 
-	ON f.idfr_fringe_line = fl.Fr_Fringe_Line_Id
+	ON f.idfr_fringe_line = fl.Fr_Fringe_Line_Id AND fl.Is_Info_Only=0
  JOIN CapsPay.fr_fringe_line_detail fd ON fl.Fr_Fringe_Line_Id  = fd.Fr_Fringe_Line_Id
 	--AND fl.Is_Deleted = 0
 	/*removed is_deleted=0, because used fringe lines deleted */

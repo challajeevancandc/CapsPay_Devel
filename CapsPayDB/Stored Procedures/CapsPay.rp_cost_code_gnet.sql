@@ -3977,7 +3977,7 @@ AS
                            AND Ps_Pay_Sheet.invoice_group_id <= @P_Invoice_Group_Id_To))
       INNER JOIN Capspay.Tc_Fringe ON Tc_Timecard_Header.timecard_header_id = Tc_Fringe.timecard_header_id
                                       AND Tc_Fringe.is_deleted = 0
-      INNER JOIN Capspay.Fr_Fringe_Line ON Fr_Fringe_Line.fr_fringe_line_id = Tc_Fringe.fr_fringe_line_id
+      INNER JOIN Capspay.Fr_Fringe_Line ON Fr_Fringe_Line.fr_fringe_line_id = Tc_Fringe.fr_fringe_line_id AND Fr_Fringe_Line.Is_Info_Only=0
       INNER JOIN Capspay.Fr_Fringe_Type ON Fr_Fringe_Type.fr_fringe_type_id = Fr_Fringe_Line.fr_fringe_type_id
                                            AND Fr_Fringe_Type.is_deleted = 0
       INNER JOIN Capspay.Aa_Eor ON Pr_Invoice_Group.eor_id = Aa_Eor.eor_id
@@ -5971,7 +5971,7 @@ AS
               FROM       #tmpids i
               INNER JOIN Capspay.Tc_Fringe tcf ON i.timecard_header_id = tcf.timecard_header_id
                                                   AND tcf.is_deleted = 0
-              INNER JOIN Capspay.Fr_Fringe_Line frLine ON tcf.fr_fringe_line_id = frLine.fr_fringe_line_id
+              INNER JOIN Capspay.Fr_Fringe_Line frLine ON tcf.fr_fringe_line_id = frLine.fr_fringe_line_id AND frLine.Is_Info_Only=0
               INNER JOIN Capspay.Fr_Fringe_Type frType ON frLine.fr_fringe_type_id = frType.fr_fringe_type_id
               WHERE      frType.is_holiday = 1
                          AND frLine.is_pay_to_employee = 0
