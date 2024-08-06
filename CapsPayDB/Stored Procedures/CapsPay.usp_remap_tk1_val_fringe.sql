@@ -236,7 +236,7 @@ AS
                 FROM       #tmp_keys zz
                 INNER JOIN Capspay.Tc_Fringe tcb ON tcb.timecard_header_id = zz.timecard_header_id
 				INNER JOIN CapsPay.Fr_Fringe_Line frl ON frl.Fr_Fringe_Line_Id = tcb.Fr_Fringe_Line_Id
-		        AND frl.Is_Deleted=0 AND frl.Is_Info_Only=0
+		        AND frl.Is_Deleted=0 
                                                     AND tcb.is_deleted = 0
                 INNER JOIN Capspay.Cl_Project proj ON proj.project_id = zz.project_id
                 INNER JOIN Capspay.Cl_Client cl ON cl.client_id = zz.client_id
