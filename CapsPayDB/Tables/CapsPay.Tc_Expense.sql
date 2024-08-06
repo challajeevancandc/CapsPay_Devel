@@ -51,7 +51,8 @@ CREATE TABLE [CapsPay].[Tc_Expense]
 [Pay_Type_Id] [int] NULL,
 [is_worked_hours] [bit] NOT NULL CONSTRAINT [DF__Tc_Expens__is_wo__4855739B] DEFAULT ((0)),
 [project_employee_expense_id] [int] NULL,
-[Is_Nondiscretionary] [bit] NULL
+[Is_Nondiscretionary] [bit] NULL,
+[Expense_Tracking_Id] Varchar(100) NULL
 )
 GO
 ALTER TABLE [CapsPay].[Tc_Expense] ADD CONSTRAINT [PK_Tc_Expense] PRIMARY KEY CLUSTERED  ([Timecard_Expense_Id])
@@ -116,7 +117,8 @@ SET NOCOUNT ON
                                                           Pay_Type_Id,
                                                           is_worked_hours,
                                                           project_employee_expense_id,
-                                                          Is_Nondiscretionary)
+                                                          Is_Nondiscretionary,
+                                                          Expense_Tracking_Id)
     SELECT      dd.Timecard_Expense_Id,
                 dd.Expense_Definition_Id,
                 dd.Timecard_Header_Id,
@@ -168,7 +170,8 @@ SET NOCOUNT ON
                 dd.Pay_Type_Id,
                 dd.is_worked_hours,
                 dd.project_employee_expense_id,
-                dd.Is_Nondiscretionary
+                dd.Is_Nondiscretionary,
+                dd.Expense_Tracking_Id
       FROM      Inserted id
      INNER JOIN Deleted dd
         ON id.Timecard_Expense_Id = dd.Timecard_Expense_Id
@@ -222,7 +225,8 @@ SET NOCOUNT ON
                OR   ISNULL(id.Pay_Type_Id, 0) != ISNULL(dd.Pay_Type_Id, 0)
                OR   ISNULL(id.is_worked_hours, 0) != ISNULL(dd.is_worked_hours, 0)
                OR   ISNULL(id.project_employee_expense_id, 0) != ISNULL(dd.project_employee_expense_id, 0)
-               OR   ISNULL(id.Is_Nondiscretionary, 0) != ISNULL(dd.Is_Nondiscretionary, 0));
+               OR   ISNULL(id.Is_Nondiscretionary, 0) != ISNULL(dd.Is_Nondiscretionary, 0)
+               OR   ISNULL(id.Expense_Tracking_Id, 0) != ISNULL(dd.Expense_Tracking_Id, 0));
 END;
 
 GO
