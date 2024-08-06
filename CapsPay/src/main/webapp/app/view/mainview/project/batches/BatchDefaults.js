@@ -1,1404 +1,1384 @@
-Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
-    extend: 'Ext.app.ViewController',
-    alias: 'controller.project-batchdefaults-viewctrl',
-    addCount: 0,
-    batchId : 0,
-    isSave: false,
-    fieldRef: '',
-    paymentTypes: [],
-    payTypes : [],
-    dbData: [],
-    records: [],
-    isCombinedToOneLine: false,
-    isExcludeWeekends: false,
-    isClose : false,
-    view : null,
-    isCloseTimecardScreen : false,
+Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
+    extend : 'Ext.window.Window',
+    xtype : 'project-batchDefaults',
+    title : 'Batch Defaults',
+    requires : ['Ext.window.Window', 'CapsPay.view.mainview.project.batches.BatchesModel', 'CapsPay.view.mainview.project.batches.BatchDefaultsController','Ext.grid.plugin.CellEditing'],
+    controller : 'project-batchdefaults-viewctrl',
+    viewModel : {
+        type : 'project-batches-viewmodel'
+    },
+    region : 'center',
+    align : 'center',
+    layout : {
+        type : 'border',
+        align : 'stretch',
+        pack : 'start'
+    },
+    autoShow : true,
+    width: 1188,
+    height: 500,
+    layout: 'border',
+    modal: true,
+    items: [{
+        region: 'north',
+        xtype: 'form',
+        layout: 'column',
+        bodyPadding: 10,
+        defaults: {
+            xtype: 'container',
+            layout: 'form',
+            columnWidth: 0.5,
+            padding: '0 10 0 0'
+        },
 
-    onAddPayType: function (btn) {
-        var me = this;
-        //me.lookupReference('paytype6').show();
-        switch (me.addCount) {
-            case 0:
-                me.lookupReference('paytype6').show();
-                me.addCount++;
-                break;
-            case 1:
-                me.lookupReference('paytype7').show();
-                me.addCount++;
-                break;
-            case 2:
-                me.lookupReference('paytype8').show();
-                me.addCount++;
-                break;
-            case 3:
-                me.lookupReference('paytype9').show();
-                me.addCount++;
-                break;
-            case 4:
-                me.lookupReference('paytype10').show();
-                me.addCount++;
-                break;
-            default:
-                break;
-        }
-    },
-    onPayTypeBlur: function (field, e) {
-        var me = this;
-        me.getPayTypeDetailByPayType(field.reference.substring(15));
-    },
-    onEnterPayTypeDetailByPayType: function (field, e) {
-        var me = this;
-        if (e.getKey() == e.ENTER || e.getKey() == e.TAB) {
-            me.getPayTypeDetailByPayType(field.reference.substring(15));
-        }
-    },
-    getPayTypeDetailByPayType: function (fieldRef) {
-        var me = this;
-        me.fieldRef = fieldRef;
-        if (me.lookupReference('payTypeTxtField'.concat(fieldRef)).getValue() != "") {
-            var payTypeStore = Helper.getStoreObject("payTypeController/getPayTypeDetailByPayType", 'CapsPay.model.timecard.PayType', {
-                'payType': me.lookupReference('payTypeTxtField'.concat(fieldRef)).getValue()
-            }, false);
-            payTypeStore.load(function (records, operation, success) {
-                if (success && operation._response.responseText != '') {
-                    var payTypeRecord = Ext.decode(operation._response.responseText);
-                    if (payTypeRecord[0] != undefined ) {
-                        me.payTypeInformation = payTypeRecord[0];
-                        me.lookupReference('payTypeTxtField'.concat(fieldRef)).setValue(payTypeRecord[0].payType);
-                        me.lookupReference('payTypeDescription'.concat(fieldRef)).setValue(payTypeRecord[0].description);
-                        me.lookupReference('payTypeIdTxtField'.concat(fieldRef)).setValue(payTypeRecord[0].payTypeId);
-                    } else {
-                        Helper.showMessage('info', 'This Pay Type cannot be found or is an Employee Fringe Type. Please enter a valid Pay Type.', null, Ext.MessageBox.INFO);
-                        me.lookupReference('payTypeTxtField'.concat(fieldRef)).setValue('');
-                        me.lookupReference('payTypeDescription'.concat(fieldRef)).setValue('');
-                        me.lookupReference('payTypeIdTxtField'.concat(fieldRef)).setValue('');
-
-                    }
-                }
-            });
-        } else if (me.lookupReference('payTypeDescription'.concat(me.fieldRef)) != null && me.lookupReference('payTypeDescription'.concat(me.fieldRef)).getValue() == "UNMAPPED") {
-            me.lookupReference('payTypeTxtField'.concat(me.fieldRef)).setValue('---');
-        } else {
-            me.lookupReference('payTypeIdTxtField'.concat(fieldRef)).setValue('');
-            me.lookupReference('payTypeTxtField'.concat(fieldRef)).setValue('');
-            me.lookupReference('payTypeDescription'.concat(fieldRef)).setValue("");
-        }
-
-    },
-    showPayTypeSearchWindow: function (fieldRef) {
-        var me = this;
-        fieldRef = fieldRef.substring(1);
-        var payTypeSearchView = Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.PayTypeSearchWindow');
-        payTypeSearchViewController = payTypeSearchView.getController();
-        // pass parent controller to pop up window
-        payTypeSearchViewController.batchDefaultsController = me;
-        payTypeSearchViewController.isEnableFringes = me.isEnableFringes;
-        var payTypeSearchValue = me.lookupReference('payTypeTxtField'.concat(fieldRef)).getValue().trim();
-        if (payTypeSearchValue != "") {
-            payTypeSearchViewController.lookupReference('payTypeTextField').setValue(payTypeSearchValue);
-            var payTypeSearchStore = payTypeSearchViewController.getStore('payTypeSearchList');
-            payTypeSearchStore.getProxy().setExtraParams({
-                'searchByColumn': payTypeSearchViewController.lookupReference('payTypeSearchCombo').getValue(),
-                'searchByValue': payTypeSearchValue,
-                'isFringeable': 2
-            });
-            payTypeSearchStore.load(function (records, operation, success) {
-                if (success) {
-                    if (payTypeSearchStore.getCount() == 0) {
-                        Helper.showMessage('info', 'This Pay Type cannot be found or is an Employee Fringe Type. Please enter a valid Pay Type.', null, Ext.MessageBox.INFO);
-                        me.lookupReference('payTypeTxtField'.concat(fieldRef)).setValue('');
-                        me.lookupReference('payTypeDescription'.concat(fieldRef)).setValue('');
-                        me.lookupReference('payTypeIdTxtField'.concat(fieldRef)).setValue(''); }
-                }
-            });
-        }
-    },
-    onEnterPayTypeDetailByPayType: function (field, e) {
-        var me = this;
-        if (e.getKey() == e.ENTER || e.getKey() == e.TAB) {
-            me.getPayTypeDetailByPayType(field.reference.substring(15));
-        }
-    },
-    onFindPayTypeBtnClick: function (field, e) {
-        var me = this;
-        me.fieldRef = field.reference.substring(1);
-        me.showPayTypeSearchWindow(me.fieldRef);
-    },
-    onPayTypeRecordSelect: function (view, record, item, index, e, eOpts) {
-        var me = this;
-        if (record != undefined) {
-            me.batchDefaultsController.lookupReference('payTypeIdTxtField'.concat()).setValue(record.get('payTypeId'));
-            me.batchDefaultsController.lookupReference('payTypeTxtField').setValue(record.get('payType'));
-            me.batchDefaultsController.lookupReference('payTypeDescription').setValue(record.get('description'));
-            me.batchDefaultsController.lookupReference('formPayTypeCodeDescription').setValue(record.get('payType') + ' - ' + record.get('description'));
-            // close the window
-            me.getView().destroy();
-        }
-    },
-    onBatchDefaultsSave: function () {
-        var me = this;
-
-        if(me.lookupReference('startDate').getValue() != undefined && me.lookupReference('endDate').getValue() != undefined && me.lookupReference('startDate').getValue() != "" && me.lookupReference('endDate').getValue() != "") {
-            var list = [];
-            var errorMessage = "";
-            var batchWorkEndDate = "";
-            var payTypes = [];
-            var errorPayTypes = [];
-            var count = 0;
-            var payUnits = 0;
-            var modifiedRecords = me.lookupReference('batchDefualtsFGrid').getStore().getModifiedRecords();
-            var batchId = Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].data.batchId;
-            Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].set('workStartDate', Ext.Date.format(new Date(me.lookupReference('startDate').getValue()), 'Y-m-d'));
-            Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].set('workEndDate', Ext.Date.format(new Date(me.lookupReference('endDate').getValue()), 'Y-m-d'));
-            var batchWorkStartDate = Ext.Date.format(new Date(me.lookupReference('startDate').getValue()), 'Y-m-d');
-            var batchWorkEndDate = Ext.Date.format(new Date(me.lookupReference('endDate').getValue()), 'Y-m-d');
-            for(var i=1;i<11;i++){
-                if(me.lookupReference('payTypeTxtField'.concat(i)).getValue() != ""){
-                    count++;
-                }
-            }
-            if(count == 0){
-                errorMessage = "Please enter atleast one Pay Type";
-            }
-            for (var i = 0; i < modifiedRecords.length; i++) {
-                if (modifiedRecords[i].data.workStartDate != "" && modifiedRecords[i].data.workEndDate != "" && modifiedRecords[i].data.projectLocationId != undefined ) { // need to add projectlocatioid tooo
-                    var maxDate = new Date();
-                    var minDate = new Date();
-                    minDate.setDate(minDate.getDate() - 180);
-                    maxDate.setDate(maxDate.getDate() + 180);
-                    if (minDate > new Date(modifiedRecords[i].data.workStartDate) ||  new Date(modifiedRecords[i].data.workStartDate) > maxDate) {
-                        errorMessage = "Start Date should be within 6 months range";
-                        break;
-                    } else if (!(new Date(modifiedRecords[i].data.workStartDate) < new Date(modifiedRecords[i].data.workEndDate) || modifiedRecords[i].data.workStartDate == modifiedRecords[i].data.workEndDate)) {
-                        errorMessage = "End Date should be greater than  or equal to Start Date";
-                        break;
-                    } else if (Ext.Date.diff(new Date(modifiedRecords[i].data.workStartDate), new Date(modifiedRecords[i].data.workEndDate), 'd') > 540) {
-                        errorMessage = "Difference between start date and end date can not be more than 18 months";
-                        break;
-                    }else if(modifiedRecords[i].data.projectLocationId == undefined || (modifiedRecords[i].data.projectLocationId == 0 && modifiedRecords[i].data.locationCode == "")){
-                        errorMessage = "Please select a location";
-                        break;
-                    }else{
-                        var units = 0;
-                        for (var j = 1; j < 11; j++) {
-                            var selectedData = {};
-                            if ( modifiedRecords[i].get('payUnits'.concat(j)) != 0.00 && modifiedRecords[i].get('payUnits'.concat(j)) != null) {
-                                if(me.lookupReference('payTypeTxtField'.concat(j)).getValue() != ""  && me.lookupReference('payTypeDescription'.concat(j)).getValue() != "" && me.lookupReference('payTypeIdTxtField'.concat(j)).getValue() != ""){
-                                    units++;
-                                    payUnits = payUnits < units ? units : payUnits;
-                                    selectedData.batchGrossDefaultId = modifiedRecords[i].get('batchGrossDefaultId');
-                                    selectedData.batchId = batchId;
-                                    if (modifiedRecords[i].data.projectLocationId == 0) {
-                                        selectedData.isHomeState = 1;
-                                        selectedData.projectLocationId = null;
-                                    }else {
-                                        selectedData.isHomeState = 0;
-                                        selectedData.projectLocationId = modifiedRecords[i].data.projectLocationId;
-                                    }
-                                    selectedData.locationCode = modifiedRecords[i].data.locationCode;
-                                    selectedData.isCombinedToOneLine = me.lookupReference('isCombinedToOneLine').getValue() == true ? 1 : 0;
-                                    selectedData.isExcludeWeekends = me.lookupReference('isExcludeWeekends').getValue() == true ? 1 : 0;
-                                    selectedData.workStartDate = Ext.Date.format(new Date(modifiedRecords[i].data.workStartDate), 'Y-m-d');
-                                    selectedData.workEndDate = Ext.Date.format(new Date(modifiedRecords[i].data.workEndDate), 'Y-m-d');
-                                    selectedData.batchWorkStartDate = batchWorkStartDate;
-                                    selectedData.batchWorkEndDate = batchWorkEndDate;
-                                    selectedData.paymentTypeId = me.lookupReference('payTypeIdTxtField'.concat(j)).getValue();
-                                    selectedData.payType = me.lookupReference('payTypeTxtField'.concat(j)).getValue();
-                                    selectedData.columnIdentifier = j;
-                                    selectedData.payDescription = me.lookupReference('payTypeDescription'.concat(j)).getValue();
-                                    if (me.lookupReference('amt'.concat(j)).getValue()) {
-                                        selectedData.amount = modifiedRecords[i].get('payUnits'.concat(j))
-                                        selectedData.units = 0;
-                                    } else {
-                                        selectedData.amount = 0;
-                                        selectedData.units = modifiedRecords[i].get('payUnits'.concat(j))
-                                    }
-                                    selectedData.updatedBy = Helper.getLoginUserId();
-                                    selectedData.updatedUserName = Helper.getLoginData().userId;
-                                    selectedData.updatedOn = new Date();
-                                    selectedData.identifier = i + 1;
-
-                                    list.push(selectedData);
-                                } else {
-                                    errorMessage = "Pay Type must be a valid pay type!";
-                                    break;
-                                }
-                            }
-                            if(i == 0 && me.lookupReference('payTypeTxtField'.concat(j)).getValue() != ""){
-                                payTypes.push(me.lookupReference('payTypeTxtField'.concat(j)).getValue());
-                            }
-                        }
-                    }
-                }else{
-                    errorMessage = "Please enter start date, end date and work location";
-                    break;
-                }
-            }
-            if(count < payUnits){
-                errorMessage = "Please enter pay types for all pay units";
-            }
-            for(var k=0;k<payTypes.length-1;k++){
-                for(var l=k+1;l<payTypes.length;l++){
-                    if(payTypes[k] == payTypes[l]){
-                        errorPayTypes.push(payTypes[k]);
-                    }
-                }
-            }
-            if(errorPayTypes.length != 0){
-                errorPayTypes = Ext.Array.unique(errorPayTypes);
-                me.ErrorWindow('Warning', 'Duplicate payment type detected. This will result in duplicate wages being added to the timecard. Proceed?','YES',function(btn){
-                    if(btn == 'ok'){
-                        me.showProgressWindow('Saving, Please wait','Saving Batch Default Details...');
-                        Ext.Ajax.request({
-                            url: 'batchController/saveOrUpdateBatchDefaultDetail',
-                            timeout: 360000,
-                            method: 'POST',
-                            jsonData: list,
-                            success: function (response, opts) {
-                                var data = Ext.decode(response.responseText);
-                                var batchId = Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].data.batchId;
-                                for(var i=1;i<11;i++){
-                                    me.lookupReference('payTypeTxtField'.concat(i)).setValue(null);
-                                    me.lookupReference('payTypeDescription'.concat(i)).setValue(null);
-                                    me.lookupReference('payTypeIdTxtField'.concat(i)).setValue(null);
-                                    me.lookupReference('amt'.concat(i)).setValue(false);
-                                    i > 5 ?me.lookupReference('payUnits'.concat(i)).hide():me.lookupReference('payUnits'.concat(i)).show();
-                                }
-                                if (data[0].timecardPaidGrossHeaderDtos != null && data[0].timecardPaidGrossHeaderDtos.length > 0) {
-                                    var timecardPaidGrossHeaderDtos = data[0].timecardPaidGrossHeaderDtos;
-                                    me.sendAjaxRequestForCheckForExistingTimecards('batchController/updatePaidGrossForTimecards', timecardPaidGrossHeaderDtos);
-                                }
-                                Ext.MessageBox.hide()
-                                me.loadbatchdefaultsData(data);
-                            }, failure: function (response) {
-                                Ext.MessageBox.hide();
-                                if (response.responseText) {
-                                    Ext.Msg.alert('Error', response.responseText);
-                                }
-                            }
-                        });
-                    }
-                },null,null,null,false);
-            } else  if(errorMessage != ""){
-                me.ErrorWindow('Error', errorMessage, 'OK', function (btn) {
-                    if (btn == 'ok') {
-                        return;
-                    }
-                }, null, null, null, true);
-            } else if (list.length > 0) {
-                var isHasUnsavedData = false;
-                isHasUnsavedData = me.isHasUnsavedData(null,null,null);
-                if (isHasUnsavedData) {
-                    isCloseTimecardScreen = true;
-                    me.ErrorWindow('Warning', 'Modifying batch defaults will regenerate timecards, do you want to continue?', 'YES', function (btn) {
-                        if (btn == 'ok') {
-                            me.showProgressWindow('Saving, Please wait', 'Saving Batch Default Details...');
-                            Ext.Ajax.request({
-                                url: 'batchController/saveOrUpdateBatchDefaultDetail',
-                                timeout: 360000,
-                                method: 'POST',
-                                jsonData: list,
-                                success: function (response, opts) {
-                                    var data = Ext.decode(response.responseText);
-                                    var batchId = Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].data.batchId;
-                                    for (var i = 1; i < 11; i++) {
-                                        me.lookupReference('payTypeTxtField'.concat(i)).setValue(null);
-                                        me.lookupReference('payTypeDescription'.concat(i)).setValue(null);
-                                        me.lookupReference('payTypeIdTxtField'.concat(i)).setValue(null);
-                                        me.lookupReference('amt'.concat(i)).setValue(false);
-                                        i > 5 ? me.lookupReference('payUnits'.concat(i)).hide() : me.lookupReference('payUnits'.concat(i)).show();
-                                    }
-                                    // assign 0th element to batchGrossDefaultsDto
-                                    if (data[0].timecardPaidGrossHeaderDtos != null && data[0].timecardPaidGrossHeaderDtos.length > 0) {
-                                        var timecardPaidGrossHeaderDtos = data[0].timecardPaidGrossHeaderDtos;
-                                        me.sendAjaxRequestForCheckForExistingTimecards('batchController/updatePaidGrossForTimecards', timecardPaidGrossHeaderDtos);
-                                    }
-                                    Ext.MessageBox.hide();
-                                    me.loadbatchdefaultsData(data);
-                                }, failure: function (response) {
-                                    Ext.MessageBox.hide();
-                                    if (response.responseText) {
-                                        Ext.Msg.alert('Error', response.responseText);
-                                    }
-                                }
-
-                            });
-                        }
-                    }, null, null, null, false);
-                } else {
-                    me.showProgressWindow('Saving, Please wait', 'Saving Batch Default Details...');
-                    Ext.Ajax.request({
-                        url: 'batchController/saveOrUpdateBatchDefaultDetail',
-                        timeout: 360000,
-                        method: 'POST',
-                        jsonData: list,
-                        success: function (response, opts) {
-                            var data = Ext.decode(response.responseText);
-                            var batchId = Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].data.batchId;
-                            for (var i = 1; i < 11; i++) {
-                                me.lookupReference('payTypeTxtField'.concat(i)).setValue(null);
-                                me.lookupReference('payTypeDescription'.concat(i)).setValue(null);
-                                me.lookupReference('payTypeIdTxtField'.concat(i)).setValue(null);
-                                me.lookupReference('amt'.concat(i)).setValue(false);
-                                i > 5 ? me.lookupReference('payUnits'.concat(i)).hide() : me.lookupReference('payUnits'.concat(i)).show();
-                            }
-                            // assign 0th element to batchGrossDefaultsDto
-                            if (data[0].timecardPaidGrossHeaderDtos != null && data[0].timecardPaidGrossHeaderDtos.length > 0) {
-                                var timecardPaidGrossHeaderDtos = data[0].timecardPaidGrossHeaderDtos;
-                                me.sendAjaxRequestForCheckForExistingTimecards('batchController/updatePaidGrossForTimecards', timecardPaidGrossHeaderDtos);
-                            }
-                            Ext.MessageBox.hide();
-                            me.loadbatchdefaultsData(data);
-                        }, failure: function (response) {
-                            Ext.MessageBox.hide();
-                            if (response.responseText) {
-                                Ext.Msg.alert('Error', response.responseText);
-                            }
-                        }
-                    });
-                }
-            }
-        } else {
-            me.ErrorWindow('Error', 'Please enter Batch Start Date and Batch End Date', 'OK', function (btn) {
-                if (btn == 'ok') {
-                    return;
-                }
-            }, null, null, null, true);
-        }
-
-    },
-
-    onAddPayType: function () {
-        var me = this;
-        switch (me.addCount) {
-            case 0:
-                me.lookupReference('payUnits6').show();
-                me.lookupReference('removePayType').enable();
-                me.addCount++;
-                break;
-            case 1:
-                me.lookupReference('payUnits7').show();
-                me.addCount++;
-                break;
-            case 2:
-                me.lookupReference('payUnits8').show();
-                me.addCount++;
-                break;
-            case 3:
-                me.lookupReference('payUnits9').show();
-                me.addCount++;
-                break;
-            case 4:
-                me.lookupReference('payUnits10').show();
-                me.lookupReference('addPayType').disable();
-                me.addCount++;
-                break;
-            default:
-
-                break;
-
-        }
-    },
-    onRemovePayType: function () {
-        var me = this;
-        switch (me.addCount) {
-            case 1:
-                me.lookupReference('payUnits6').hide();
-                me.lookupReference('removePayType').disable();
-                me.addCount--;
-                break;
-            case 2:
-                me.lookupReference('payUnits7').hide();
-                me.addCount--;
-                break;
-            case 3:
-                me.lookupReference('payUnits8').hide();
-                me.addCount--;
-                break;
-            case 4:
-                me.lookupReference('payUnits9').hide();
-                me.addCount--;
-                break;
-            case 5:
-                me.lookupReference('payUnits10').hide();
-                me.lookupReference('addPayType').enable();
-                me.addCount--;
-                break;
-            default:
-                break;
-        }
-    },
-    loadBatchDefaultGrid: function () {
-        var me = this;
-        var startDate = me.lookupReference('startDate').getValue();
-        var endDate = me.lookupReference('endDate').getValue();
-        var workStartDate = startDate;
-        var gridData = me.lookupReference('batchDefualtsFGrid').getStore().data;
-        var isCombined = me.lookupReference('isCombinedToOneLine').getValue();
-        var isExcludeWeekends = me.lookupReference('isExcludeWeekends').getValue();
-        var diff = Ext.Date.diff(startDate, endDate, 'd');
-        if (isCombined) {
-            gridData.removeAll();
-            if (diff != 0) {
-                if (isExcludeWeekends) {
-                    for (var i = 0; i < diff; i++) {
-                        if (![0, 6].includes(new Date(workStartDate).getDay())) {
-                            var workToBeStartedOn = workStartDate;
-                            break;
-                        } else {
-                            workStartDate = Ext.Date.add(workStartDate, Ext.Date.DAY, 1);
-                        }
-                    }
-                    for (var i = diff; i >= 0; i--) {
-                        if (![0, 6].includes(new Date(endDate).getDay())) {
-                            var workToBeEndedOn = endDate;
-                            break;
-                        } else {
-                            endDate = Ext.Date.add(endDate, Ext.Date.DAY, -1);
-                        }
-                    }
-                    if (workToBeStartedOn != undefined && workToBeEndedOn != undefined) {
-                        me.addBatchRecord(workToBeStartedOn, workToBeEndedOn);
-                    }
-                } else {
-                    me.addBatchRecord(workStartDate, endDate);
-                }
-            }
-            me.lookupReference('batchdefaultsave').enable();
-        } else {
-            for(var i=0;i<gridData.items.length;i++){
-                if(gridData.items[i].data.workStartDate != "" && gridData.items[i].data.workStartDate != gridData.items[i].data.workEndDate){
-                    gridData.removeAt(i);
-                }
-            }
-            if(gridData.length>0 && gridData.items[0].data.workStartDate !=""){
-                /*  for(var i=0;i<gridData.length;i++){
-                      if(gridData.items[i].data.workStartDate != "" && gridData.items[i].data.workStartDate != gridData.items[i].data.workEndDate){
-                          gridData.removeAt(i);
-                      }
-                  }*/
-                var batchdates = [];
-                for(var i=0;i<gridData.items.length;i++){
-                    batchdates.push(gridData.items[i].data.workStartDate.toString());
-                }
-                var newDates =[];
-                for(var i=0;i<=diff;i++){
-                    newDates.push( workStartDate.toString());
-                    workStartDate = Ext.Date.add(workStartDate, Ext.Date.DAY, 1);
-                }
-                var dateToBeAdded = [];
-                //   newDates.filter(x => !batchdates.includes(x));
-                for(var i=0;i<newDates.length;i++){
-                    if(!batchdates.includes(newDates[i])){
-                        if(!isExcludeWeekends  || ![0, 6].includes(new Date(newDates[i]).getDay())){
-                            dateToBeAdded.push(newDates[i]);
-                        }
-                    }
-                }
-                var datesToBeRemoved = [];
-                //batchdates.filter(x => !newDates.includes(x));
-                for(var i=0;i<batchdates.length;i++){
-                    if(!newDates.includes(batchdates[i]) ){
-                        datesToBeRemoved.push(batchdates[i]);
-                    }else if(isExcludeWeekends && [0, 6].includes(new Date(batchdates[i]).getDay())){
-                        datesToBeRemoved.push(batchdates[i]);
-                    }
-                }
-                //   var datesToBeKept = newDates.filter(x => batchdates.includes(x));
-                for(var i=0;i<datesToBeRemoved.length;i++){
-                    var index = batchdates.indexOf(datesToBeRemoved[i]);
-                    gridData.removeAt(index);
-                    Ext.Array.removeAt(batchdates, index);
-                }
-                for(var i=0;i<dateToBeAdded.length;i++){
-                    me.addBatchRecord(dateToBeAdded[i], dateToBeAdded[i]);
-                }
-            }else {
-                gridData.removeAll();
-                for (var i = 0; i <= diff; i++) {
-                    if (!isExcludeWeekends || ![0, 6].includes(new Date(workStartDate).getDay())) {
-                        me.addBatchRecord(workStartDate, workStartDate);
-                    }
-                    workStartDate = Ext.Date.add(workStartDate, Ext.Date.DAY, 1);
-                }
-            }
-        }
-        me.lookupReference('batchdefaultsave').enable()
-    },
-    addBatchRecord: function (workStartDate, endDate) {
-        var me = this;
-        var gridStore = me.lookupReference('batchDefualtsFGrid').getStore();
-        var record = Ext.create('CapsPay.model.project.BatchGrossDefaults', {
-            workStartDate: workStartDate,
-            workEndDate: endDate,
-            workLocation: null
-        });
-        gridStore.add(record);
-    },
-    onEndDateChange: function (field, newValue, oldValue, eOpts) {
-        var me = this;
-        if(field.picker != undefined && !field.picker.isVisible()) {
-            if (me.lookupReference('startDate').getValue() != undefined && me.lookupReference('endDate').getValue() != undefined && Ext.isDate(me.lookupReference('endDate').getValue()) && Ext.isDate(me.lookupReference('startDate').getValue())) {
-                me.dateValidations(field, newValue, oldValue);
-            }
-        }
-    },
-    onHeaderDateChange: function (field, newValue, oldValue, eOpts) {
-        var me = this;
-        if (me.lookupReference('startDate').getValue() != undefined && me.lookupReference('endDate').getValue() != undefined && !me.isSave) {
-            me.dateValidations(field, newValue, oldValue);
-        }
-    },
-    onCombineToOneLine: function (field, newValue, oldValue, eOpts) {
-        var me = this;
-        var isCombined = me.lookupReference('isCombinedToOneLine').getValue();
-        if(me.lookupReference('startDate').getValue() != undefined && me.lookupReference('endDate').getValue() != undefined && !me.isSave){
-            me.dateValidations(field, newValue, oldValue);
-        }
-    },
-    onExcludeWeekends: function (field, newValue, oldValue, eOpts) {
-        var me = this;
-        if(me.lookupReference('startDate').getValue() != undefined && me.lookupReference('endDate').getValue() != undefined && !me.isSave){
-            me.dateValidations(field, newValue, oldValue);
-        }
-    },
-    onBatchDefaultsAfterRender: function () {
-        var me = this;
-        this.getView().center();
-        var selectedRecord = Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].data;
-        me.batchId = selectedRecord.batchId;
-        var gridData = me.lookupReference('batchDefualtsFGrid').getStore().data;
-        me.lookupReference('startDate').setValue(selectedRecord.workStartDate);
-        me.lookupReference('endDate').setValue(selectedRecord.workEndDate);
-        me.lookupReference('isExcludeWeekends').setValue(selectedRecord.isExcludeWeekends);
-        me.lookupReference('isCombinedToOneLine').setValue(selectedRecord.isCombinedToOneLine);
-        selectedRecord.isCombinedToOneLine ? me.lookupReference('Duplicate').enable() : me.lookupReference('CopyDown').enable();
-        me.lookupReference('removePayType').disable();
-        me.lookupReference('removeRow').disable();
-        me.lookupReference('Duplicate').disable();
-        me.lookupReference('CopyDown').disable();
-        me.lookupReference('delete').disable();
-        var projectStore = me.getStore('projectLocationList');
-        projectStore.getProxy().setExtraParams({
-            'projectId' : Helper._projectId,
-            'isExternalUser' : 0
-        });
-        projectStore.load(function (records, operation, success) {
-            if (success) {
-                var homeState = Ext.create('CapsPay.model.project.ProjectLocations',{
-                    projectLocationId: 0,
-                    locationCode: 'HOME STATE',
-                });
-                projectStore.insert(projectStore.length, homeState);
-                var blank = Ext.create('CapsPay.model.project.ProjectLocations',{
-                    projectLocationId: -1,
-                    locationCode: '',
-                });
-                projectStore.insert(projectStore.length, blank);
-            }
-
-        });
-        me.loadBatchDefaults(selectedRecord.batchId);
-        me.lookupReference('endDate').focus();
-
-        var keyMap = new Ext.util.KeyMap({
-            target: window,
-            binding: [{
-                key: 'c',
-                alt: true,
-                ctrl: false,
-                fn: function (keyCode, e) {
-                    if(me.lookupReference('CopyDown') && !me.lookupReference('CopyDown').isDisabled()){
-                        me.onCopyDown();
-                    }
+        items: [{
+            maxWidth: 150,
+            items: [{
+                xtype: 'datefield',
+                maxWidth: 110,
+                allowBlank: false,
+                format: 'm/d/Y',
+                inputFormat: 'm/d/Y',
+                fieldLabel: 'Start Date',
+                reference: 'startDate',
+                listeners: {
+                    select: 'onHeaderDateChange',
+                    blur : 'onEndDateChange',
+                    specialkey: 'onEndDateSpecialKey'
                 }
             }, {
-                key: 'd',
-                alt: true,
-                ctrl: false,
-                fn: function (keyCode, e) {
-                    if (me.lookupReference('Duplicate') && !me.lookupReference('Duplicate').isDisabled()) {
-                        me.onDuplicate();
-                    }
-                }
-            },{
-                key: 's',
-                alt: true,
-                ctrl: false,
-                fn: function (keyCode, e) {
-                    if(me.lookupReference('batchdefaultsave') ){
-                        me.onBatchDefaultsSave();
-                    }
-                }
-            },{
-                key: 'r',
-                alt: true,
-                ctrl: false,
-                fn: function (keyCode, e) {
-                    if(me.lookupReference('refresh') ){
-                        me.onRefresh();
-                    }
-                }
-            },{
-                key: 8, // Backspace
-                alt: true,
-                ctrl: false,
-                fn: function (keyCode, e) {
-                    if (me.lookupReference('clear')) {
-                        me.onClear();
-                    }
-                }
-            },{
-                key: 8, // Delete key
-                ctrl: true,
-                alt: false,
-                fn: function (keyCode, e) {
-                    if (me.lookupReference('delete') && !me.lookupReference('delete').isDisabled()) {
-                        me.onDelete();
-                    }
-                }
-            },{
-                key: 'w',
-                alt: true,
-                ctrl: false,
-                fn: function (keyCode, e) {
-                    if(me.lookupReference('addRow')  &&!me.lookupReference('addRow').isDisabled()){
-                        me.onAddRow();
-                    }
-                }
-            },{
-                key: 'w',
-                ctrl: true,
-                alt: true,
-                fn: function (keyCode, e) {
-                    if(me.lookupReference('removeRow') && !me.lookupReference('removeRow').isDisabled()){
-                        me.onRemoveRow();
-                    }
-                }
-            },{
-                key: 'p',
-                alt: true,
-                ctrl: false,
-                fn: function (keyCode, e) {
-                    if(me.lookupReference('addPayType')  && !me.lookupReference('addPayType').isDisabled()){
-                        me.onAddPayType();
-                    }
-                }
-            },{
-                key: 'p',
-                alt: true,
-                ctrl: true,
-                fn: function (keyCode, e) {
-                    if(me.lookupReference('removePayType')  && !me.lookupReference('removePayType').isDisabled()){
-                        me.onRemovePayType();
-                    }
+                xtype: 'datefield',
+                maxWidth: 110,
+                allowBlank: false,
+                format: 'm/d/Y',
+                inputFormat: 'm/d/Y',
+                fieldLabel: 'End Date',
+                reference: 'endDate',
+                listeners: {
+                    select: 'onHeaderDateChange',
+                    blur : 'onEndDateChange',
+                    specialkey: 'onEndDateSpecialKey'
+
                 }
             }]
-        });
-    },
-    onStartDateChange: function (field,newValue,oldValue,eOpts){
-        var me = this;
-        if(me.lookupReference('startDate').getValue() != undefined && me.lookupReference('endDate').getValue() != undefined){
-            me.dateValidations(field, newValue, oldValue);
-        }
-    },
-    dateValidations: function (field,newValue,oldValue) {
-        var me = this;
-        var gridData = me.lookupReference('batchDefualtsFGrid').getStore().data;
-        if(me.lookupReference('startDate').getValue() != undefined && me.lookupReference('endDate').getValue() != undefined && me.lookupReference('startDate').getValue() != "" && me.lookupReference('endDate').getValue() != ""){
-            var startDate = me.lookupReference('startDate');
-            var maxDate = new Date();
-            var minDate = new Date();
-            minDate.setDate(minDate.getDate() - 180);
-            maxDate.setDate(maxDate.getDate() + 180);
-
-            if (minDate > startDate.getValue() || startDate.getValue() > maxDate) {
-                me.ErrorWindow('Error', 'Start Date should be within 6 months range','OK',function(btn){
-                    if(btn == 'ok'){
-                        return;
-                    }
-                },field,newValue,oldValue,true);
-            }else if(me.lookupReference('endDate').getValue() < startDate.getValue()){
-                me.ErrorWindow('Error', 'End Date should be greater than  or equal to Start Date','OK',function(btn){
-                    if(btn == 'ok'){
-                        return;
-                    }
-                },field,newValue,oldValue,true);
-            }else if(Ext.Date.diff(startDate.getValue(),me.lookupReference('endDate').getValue(),'d') > 540){ //18 months range
-                me.ErrorWindow('Error', 'Difference between start date and end date can not be more than 18 months','OK',function(btn){
-                    if(btn == 'ok'){
-                        return;
-                    }
-                },field,newValue,oldValue,true);
-            }else{
-                if(me.isHasUnsavedData(field,newValue,oldValue)){
-                    me.ErrorWindow('Warning', 'Your action will remove all existing data. Do you want to continue?','YES',function(btn){
-                        if(btn == 'ok'){
-                            if(field.fieldLabel == 'Combine to one line' && newValue != oldValue){
-                                me.lookupReference('batchDefualtsFGrid').getStore().data.removeAll();
-                            }
-                            me.loadBatchDefaultGrid();
-                        }
-                    },field,newValue,oldValue,false);
-                }else{
-                    me.loadBatchDefaultGrid();
-                }
-            }
-        }else{
-            me.ErrorWindow('Error', 'Please enter Start Date and End Date','OK',function(btn){
-                if(btn == 'ok'){
-                    return;
-                }
-            },field,newValue,oldValue,true);
-        }
-    },
-    onDuplicate: function () {
-        var me = this;
-        if(me.lookupReference('isCombinedToOneLine').getValue()) {
-            var selectedRecord = me.lookupReference('batchDefualtsFGrid').getSelection()[0];
-            if (selectedRecord != undefined && me.lookupReference('batchDefualtsFGrid').getSelection().length == 1) {
-                var gridData = me.lookupReference('batchDefualtsFGrid').getStore().data;
-                var index = gridData.length;
-                gridData.insert(index, Ext.create('CapsPay.model.project.BatchGrossDefaults'));
-                gridData.getAt(index).set('workStartDate', selectedRecord.get('workStartDate'));
-                gridData.getAt(index).set('workEndDate', selectedRecord.get('workEndDate'));
-                gridData.getAt(index).set('projectLocationId', selectedRecord.get('projectLocationId'));
-                gridData.getAt(index).set('locationCode', selectedRecord.get('locationCode'));
-                for (var i = 1; i < 11; i++) {
-                    if (me.lookupReference('payTypeDescription'.concat(i)).getValue() != undefined && me.lookupReference('payTypeDescription'.concat(i)).getValue() != '') {
-                        gridData.getAt(index).set('payUnits'.concat(i), selectedRecord.get('payUnits'.concat(i)));
-                    }
-                }
-            }
-        }
-    },
-    onCopyDown: function () {
-        var me = this;
-        var selectedRecord = me.lookupReference('batchDefualtsFGrid').getSelection()[0];
-        if(selectedRecord != undefined  &&  me.lookupReference('batchDefualtsFGrid').getSelection().length ==1 ) {
-            var gridData = me.lookupReference('batchDefualtsFGrid').getStore().data;
-            var index = gridData.indexOf(selectedRecord.data) + 1;
-            for (var i = index; i < gridData.length; i++) {
-                for (var j = 1; j < 11; j++) {
-                    gridData.getAt(i).set('payUnits'.concat(j), selectedRecord.get('payUnits'.concat(j)));
-                }
-                gridData.getAt(i).set('projectLocationId', selectedRecord.get('projectLocationId'));
-                gridData.getAt(i).set('locationCode', selectedRecord.get('locationCode'));
-            }
-        }
-    },
-
-    onBeforeClose : function () {
-        var me = this;
-        me.view = me.getView();
-        if(!me.isClose) {
-            var isHasUnsavedData = me.isHasUnsavedData(null,null,null);
-            if (isHasUnsavedData) {
-                me.ErrorWindow('Warning', 'You have unsaved data. Do you want to close?', 'YES', function (btn) {
-                    if (btn == 'ok') {
-                        me.lookupReference('batchDefualtsFGrid').getStore().data.removeAll();
-                        me.lookupReference('startDate').setValue(null);
-                        me.lookupReference('endDate').setValue(null);
-                        me.lookupReference('isCombinedToOneLine').setValue(false);
-                        me.lookupReference('isExcludeWeekends').setValue(false);
-                        Ext.ComponentQuery.query('project-batches')[0].getController().onClearBtnClick(me.isCloseTimecardScreen);
-                        Ext.ComponentQuery.query('project-batches')[0].getController().lookupReference('batchesDefaultBtn').disable();
-                        me.isClose = true;
-                        me.view.close();
-                    } else {
-                        return false;
-                    }
-                }, null, null, null, false);
-                return false;
-            }
-            me.lookupReference('batchDefualtsFGrid').getStore().data.removeAll();
-            me.lookupReference('startDate').setValue(null);
-            me.lookupReference('endDate').setValue(null);
-            me.lookupReference('isCombinedToOneLine').setValue(false);
-            me.lookupReference('isExcludeWeekends').setValue(false);
-            Ext.ComponentQuery.query('project-batches')[0].getController().onClearBtnClick(me.isCloseTimecardScreen);
-            Ext.ComponentQuery.query('project-batches')[0].getController().lookupReference('batchesDefaultBtn').disable();
-        }
-    },
-    isHasUnsavedData: function (field,newValue, oldValue) {
-        var me = this;
-        var isHasUnsavedData = false;
-        var gridData = me.lookupReference('batchDefualtsFGrid').getStore().data;
-        var ExcludeWeekends = field != null && field.reference == 'isExcludeWeekends' ? oldValue : me.lookupReference('isExcludeWeekends').getValue();
-        var CombinedToOneLine = field != null && field.reference == 'isCombinedToOneLine' ? oldValue : me.lookupReference('isCombinedToOneLine').getValue();
-
-        if (gridData.length != 0 && me.records.length != 0) {
-            if (gridData.length != me.records.length) {
-                isHasUnsavedData = true;
-                return isHasUnsavedData;
-            } else if(field == null && ( ExcludeWeekends != me.isExcludeWeekends || CombinedToOneLine != me.isCombinedToOneLine || Ext.util.Format.date(me.lookupReference('startDate').getValue() , 'm/d/Y') != me.records[0].data.startDate
-                || Ext.util.Format.date(me.lookupReference('endDate').getValue(), 'm/d/Y') != me.records[0].data.endDate)){
-                isHasUnsavedData = true;
-                return isHasUnsavedData;
-            } else {
-                var payTypes = [];
-                for (var i = 1; i < 11; i++) {
-                    if (me.lookupReference('payTypeTxtField'.concat(i)).getValue() != "") {
-                        payTypes.push(me.lookupReference('payTypeTxtField'.concat(i)).getValue());
-                    }
-                }
-                if (payTypes.length == me.payTypes.length) {
-                    for (var i = 0; i < payTypes.length; i++) {
-                        if (payTypes[i] != me.payTypes[i]) {
-                            isHasUnsavedData = true;
-                            return isHasUnsavedData;
-                            break;
-                        }
-                    }
-                    for (var i = 0; i < gridData.length; i++) {
-                        me.records[i].data.id = gridData.getAt(i).data.id;
-                        if (!Ext.Object.equals(gridData.getAt(i).data, me.records[i].data)) {
-                            isHasUnsavedData = true;
-                            return isHasUnsavedData;
-                            break;
-                        }
-                    }
-                } else {
-                    isHasUnsavedData = true;
-                    return isHasUnsavedData;
-                }
-            }
-        }
-        return isHasUnsavedData;
-    },
-    onClear : function (){
-        var me = this;
-        var batchDefaultStore = me.lookupReference('batchDefualtsFGrid').getStore();
-        //	me.lookupReference('startDate').setValue(null);
-        me.lookupReference('endDate').setValue(null);
-        me.lookupReference('isCombinedToOneLine').setValue(false);
-        me.lookupReference('isExcludeWeekends').setValue(false);
-        batchDefaultStore.removeAll();
-        for(var i=1;i<11;i++){
-            me.lookupReference('payTypeTxtField'.concat(i)).setValue(null);
-            me.lookupReference('payTypeDescription'.concat(i)).setValue(null);
-            me.lookupReference('payTypeIdTxtField'.concat(i)).setValue(null);
-            me.lookupReference('amt'.concat(i)).setValue(null);
-        }
-        for(var i=0;i<5;i++){
-            batchDefaultStore.insert(i, Ext.create('CapsPay.model.project.BatchGrossDefaults'));
-        }
-        me.lookupReference('removeRow').disable();
-        //me.lookupReference('batchdefaultsave').disable();
-    },
-    onEnterClick : function (field, e) {
-        var me = this;
-        var gridData = me.lookupReference('batchDefualtsFGrid').getStore().data;
-        if (e.getKey() == e.ENTER || e.getKey() == e.TAB) {
-            gridData.insert(gridData.length, Ext.create('CapsPay.model.project.BatchGrossDefaults'));
-        }
-    },
-    loadBatchDefaults: function (batchId) {
-        var me = this;
-        //  me.showProgressWin('Loading, please wait...', 'Loading...')
-        var batchGrossListStore = me.getStore('gridrecordlist');
-        var paramsObject = {
-            'batchId': batchId
-        }
-        Ext.Ajax.request({
-            url: 'batchController/getBatchGrossDefaultList',
-            timeout: 36000,
-            method: 'GET',
-            params: paramsObject,
-            success: function (conn, response, options, eOpts) {
-                var data = Ext.decode(conn.responseText);
-                var batchDefaultGrid = me.lookupReference('batchDefualtsFGrid');
-                var batchDefaultStore = batchDefaultGrid.getStore();
-                if (data.length > 0) {
-                    me.loadbatchdefaultsData(data);
-                }else if (batchDefaultStore.data.length !== 5) {
-                    batchDefaultStore.removeAll();
-                    for(var i=1;i<11;i++){
-                        me.lookupReference('payTypeTxtField'.concat(i)).setValue(null);
-                        me.lookupReference('payTypeDescription'.concat(i)).setValue(null);
-                        me.lookupReference('payTypeIdTxtField'.concat(i)).setValue(null);
-                        me.lookupReference('amt'.concat(i)).setValue(null);
-                    }
-                    for (var i = 0; i < 5; i++) {
-                        batchDefaultStore.insert(i, Ext.create('CapsPay.model.project.BatchGrossDefaults'));
-                    }
-                    projectLocationStore = me.getStore('projectLocationList');
-                    var homeState = Ext.create('CapsPay.model.project.ProjectLocations',{
-                        projectLocationId: 0,
-                        locationCode: 'HOME STATE',
-                    });
-                    projectLocationStore.insert(projectLocationStore.length, homeState);
-                    var blank = Ext.create('CapsPay.model.project.ProjectLocations',{
-                        projectLocationId: -1,
-                        locationCode: '',
-                    });
-                    projectLocationStore.insert(projectLocationStore.length, blank);
-                    me.lookupReference('batchdefaultsave').enable();
-                }
-            },
-            failure: function (response) {
-                if (response.responseText) {
-                    Ext.Msg.alert('Error', response.responseText);
-                }
-            }
-        });
-    },
-    onRefresh: function () {
-        var me = this;
-        me.lookupReference('batchDefualtsFGrid').getStore().data.removeAll();
-        for(var i=1;i<11;i++){
-            me.lookupReference('payTypeTxtField'.concat(i)).setValue(null);
-            me.lookupReference('payTypeDescription'.concat(i)).setValue(null);
-            me.lookupReference('payTypeIdTxtField'.concat(i)).setValue(null);
-            me.lookupReference('amt'.concat(i)).setValue(null);
-            i > 5 ?me.lookupReference('payUnits'.concat(i)).hide():me.lookupReference('payUnits'.concat(i)).show();
-        }
-        var selectedRecord = Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].data;
-        me.loadBatchDefaults(selectedRecord.batchId);
-    },
-    onAddRow: function () {
-        var me = this;
-        var grid = me.lookupReference('batchDefualtsFGrid');
-        var store = grid.getStore();
-        grid.getStore().sorters.clear();
-        var newRecord = Ext.create('CapsPay.model.project.BatchGrossDefaults');
-        store.add(newRecord);
-        me.lookupReference('batchdefaultsave').enable();
-    },
-
-
-    onBatchDefaultsGridRecordSelect: function (view, record, item, index, e, eOpts) {
-        var me = this;
-        var selectedRecord = me.lookupReference('batchDefualtsFGrid').getSelection();
-        me.lookupReference('removeRow').enable();
-        if (selectedRecord.length == 1) {
-            var isCombined = me.lookupReference('isCombinedToOneLine').getValue();
-            me.lookupReference('Duplicate').setDisabled(!isCombined);
-            me.lookupReference('CopyDown').setDisabled(isCombined);
-            me.lookupReference('delete').enable();
-
-        }else if(selectedRecord.length ==0){
-            me.lookupReference('removeRow').disable();
-            me.lookupReference('CopyDown').disable();
-            me.lookupReference('Duplicate').disable();
-            me.lookupReference('delete').disable();
-        }else{
-            me.lookupReference('removeRow').enable();
-            me.lookupReference('CopyDown').disable();
-            me.lookupReference('Duplicate').disable();
-            me.lookupReference('delete').enable();
-        }
-    },
-    onRemoveRow: function () {
-        var me = this;
-        var gridData = me.lookupReference('batchDefualtsFGrid').getStore().data;
-        var selectedRecord = me.lookupReference('batchDefualtsFGrid').getSelection();
-        if(gridData.length == selectedRecord.length){
-            gridData.removeAll();
-        }
-        for(var i=0;i<selectedRecord.length;i++){
-            var index = gridData.indexOf(selectedRecord[i].data);
-            gridData.removeAt(index);
-        }
-        if(gridData.length == 0 ){
-            me.lookupReference('removeRow').disable();
-            me.lookupReference('batchdefaultsave').disable();
-        }
-    },
-    loadbatchdefaultsData: function (data) {
-        var me = this;
-        me.dbData = data;
-        projectLocationStore = me.getStore('projectLocationList');
-        var homeState = Ext.create('CapsPay.model.project.ProjectLocations',{
-            projectLocationId: 0,
-            locationCode: 'HOME STATE',
-        });
-        projectLocationStore.insert(projectLocationStore.length, homeState);
-        var blank = Ext.create('CapsPay.model.project.ProjectLocations',{
-            projectLocationId: -1,
-            locationCode: '',
-        });
-        projectLocationStore.insert(projectLocationStore.length, blank);
-        me.isSave = true;
-        me.showProgressWindow('Loading, please wait...', 'Loading...');
-        me.lookupReference('isCombinedToOneLine').setValue(data[0].isCombineToOneLine == 1 ? true : false);
-        me.lookupReference('isExcludeWeekends').setValue(data[0].isExcludeWeekends == null ? false : data[0].isExcludeWeekends == 1 ? true: false);
-        me.lookupReference('startDate').setValue(data[0].batchWorkStartDate);
-        me.lookupReference('endDate').setValue(data[0].batchWorkEndDate);
-        if( data[0].updatedOn != undefined && data[0].updatedUserName != undefined && data[0].updatedOn != null && data[0].updatedUserName != null ){
-            me.lookupReference('updateDatetime').setValue(Ext.Date.format(new Date(data[0].updatedOn), 'Y-m-d H:i:s'));
-            me.lookupReference('lastUpdatedBy').setValue(data[0].updatedUserName);
-        }
-        var batchDefaultStore = me.lookupReference('batchDefualtsFGrid').getStore();
-        batchDefaultStore.removeAll();
-        batchDefaultStore.sorters.clear();
-
-        me.paymentTypes = [];
-        var list = [];
-        var columns = [];
-        for (var i = 0; i < data.length; i++) {
-            list.push(data[i].identifier);
-            me.paymentTypes.push(data[i].payType);
-            columns.push(data[i].columnIdentifier);
-        }
-        list = Ext.Array.unique(list);
-        columns = Ext.Array.unique(columns);
-        columns.sort();
-        me.paymentTypes = Ext.Array.unique(me.paymentTypes);
-        for(var i=0;i<columns.length;i++) {
-            if (me.lookupReference('payTypeTxtField'.concat(i + 1)).getValue() == "") {
-                for (var j = 0; j < data.length; j++) {
-                    if (data[j].columnIdentifier == columns[i]) {
-                        me.lookupReference('payTypeTxtField'.concat(i + 1)).setValue(data[j].payType);
-                        me.lookupReference('payTypeDescription'.concat(i + 1)).setValue(data[j].payDescription);
-                        me.lookupReference('payTypeIdTxtField'.concat(i + 1)).setValue(data[j].paymentTypeId);
-                        me.lookupReference('amt'.concat(i + 1)).setValue(data[j].amount != 0 ? true : false);
-                        if(i > 4){
-                            me.lookupReference('payUnits'.concat(i + 1)).show();
-                        }
-                        break;
-                    }
-                }
-            }
-        }
-        list.forEach(function (item, i) {
-            var record = Ext.create('CapsPay.model.project.BatchGrossDefaults');
-            record.commit();
-            batchDefaultStore.add(record);
-        });
-        for(var i=0;i<data.length;i++){
-            for(var j=0;j<list.length;j++){
-                if(data[i].identifier == list[j]){
-                    batchDefaultStore.data.getAt(j).set('identifier', data[i].identifier);
-                    batchDefaultStore.data.getAt(j).set('workStartDate', data[i].workStartDate);
-                    batchDefaultStore.data.getAt(j).set('workEndDate', data[i].workEndDate);
-                    if(data[i].isHomeState == 0){
-                        batchDefaultStore.data.getAt(j).set('projectLocationId',  data[i].projectLocationId );
-                        batchDefaultStore.data.getAt(j).set('locationCode', data[i].locationCode);
-                    }else{
-                        batchDefaultStore.data.getAt(j).set('projectLocationId', 0);
-                        batchDefaultStore.data.getAt(j).set('locationCode', 'HOME STATE');
-                    }
-                    batchDefaultStore.data.getAt(j).set('batchId', data[i].batchId);
-                    batchDefaultStore.data.getAt(j).set('paymentTypeId', data[i].paymentTypeId);
-                    for (var k = 1; k < 11; k++) {
-                        if (data[i].payType == me.lookupReference('payTypeTxtField'.concat(k)).getValue()) {
-                            if(batchDefaultStore.data.getAt(j).get('payUnits'.concat(k)) == 0 || batchDefaultStore.data.getAt(j).get('payUnits'.concat(k)) == data[i].units){
-                                batchDefaultStore.data.getAt(j).set('payUnits'.concat(k), data[i].units != 0 ? data[i].units : data[i].amount);
-                                me.lookupReference('amt'.concat(k)).setValue(data[i].amount != 0 ? true : false);
-                                if(me.lookupReference('payTypeTxtField'.concat(k)).isHidden()){
-                                    me.lookupReference('payUnits1'.concat(k)).show();
-                                }
-                                break;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        me.isCombinedToOneLine = me.lookupReference('isCombinedToOneLine').getValue();
-        me.isExcludeWeekends = me.lookupReference('isExcludeWeekends').getValue();
-        var modifiedRecords = me.lookupReference('batchDefualtsFGrid').getStore().getModifiedRecords();
-        me.records = [];
-        me.payTypes = [];
-        for(var i=1;i<11;i++){
-            if(me.lookupReference('payTypeTxtField'.concat(i)).getValue() != ""){
-                me.payTypes.push(me.lookupReference('payTypeTxtField'.concat(i)).getValue());
-            }
-        }
-        for(var i=0;i<modifiedRecords.length; i++){
-            var record = Ext.create('CapsPay.model.project.BatchGrossDefaults',{})
-            modifiedRecords[i].set('startDate', data[0].batchWorkStartDate);
-            modifiedRecords[i].set('endDate', data[0].batchWorkEndDate);
-            Ext.apply(record.data, modifiedRecords[i].data);
-            me.records.push(record);
-        }
-        me.isSave = false;
-        Ext.MessageBox.hide();
-        me.lookupReference('batchdefaultsave').enable();
-    },
-    onDelete: function () {
-        var me = this;
-        var selectedRecord = me.lookupReference('batchDefualtsFGrid').getSelection();
-        me.showProgressWindow('Deleting, please wait...', 'Deleting...');
-        var recordsToBeDeleted = [];
-        for(var i=0;i<selectedRecord.length;i++){
-            if(selectedRecord[i].data.identifier !=0 && selectedRecord[i].data.workStartDate != "" && selectedRecord[i].data.workEndDate != "" ) {
-                var deleteRecord = {};
-                deleteRecord.batchId = me.batchId;
-                deleteRecord.identifier = selectedRecord[i].data.identifier;
-                deleteRecord.updatedBy = Helper.getLoginUserId();
-                deleteRecord.updatedUserName = Helper.getLoginData().userId;
-                deleteRecord.updatedOn = new Date();
-                deleteRecord.isDeleteAll = selectedRecord.length == me.lookupReference('batchDefualtsFGrid').getStore().data.length ? 1 : 0;
-                recordsToBeDeleted.push(deleteRecord);
-            }
-        }if(recordsToBeDeleted.length !=0){
-            Ext.Ajax.request({
-                url: 'batchController/deleteBatchDefaultDetail',
-                timeout: 36000,
-                method: 'POST',
-                jsonData: recordsToBeDeleted,
-                success: function (response, opts) {
-                    var data = Ext.decode(response.responseText);
-                    data[0].updatedOn != undefined ?  me.lookupReference('updateDatetime').setValue(Ext.Date.format(new Date(data[0].updatedOn),'Y-m-d H:i:s')) : me.lookupReference('updateDatetime').setValue('');
-                    data[0].updatedUserName != undefined ? me.lookupReference('lastUpdatedBy').setValue(data[0].updatedUserName) : me.lookupReference('lastUpdatedBy').setValue('');
-                    var gridData = me.lookupReference('batchDefualtsFGrid').getStore().data;
-                    if(selectedRecord.length == me.lookupReference('batchDefualtsFGrid').getStore().data.length){
-                        gridData.removeAll();
-                        me.lookupReference('batchdefaultsave').disable();
-                        for(var i=1;i<11;i++){
-                            me.lookupReference('payTypeTxtField'.concat(i)).setValue(null);
-                            me.lookupReference('payTypeDescription'.concat(i)).setValue(null);
-                            me.lookupReference('payTypeIdTxtField'.concat(i)).setValue(null);
-                            me.lookupReference('amt'.concat(i)).setValue(null);
-                        }
-                        me.dbData = [];
-                    }else{
-                        for(var i=0;i<selectedRecord.length;i++){
-                            for(var j=0;j<me.dbData.length;j++){
-                                if(me.dbData[j].identifier == selectedRecord[i].data.identifier){
-                                    me.dbData.splice(j,1);
-                                    break;
-                                }
-                            }
-                            var index = gridData.indexOf(selectedRecord[i].data);
-                            gridData.removeAt(index);
-                        }
-                    }
-                    if(data[0].isDeleteAll == 1){
-                        me.lookupReference('endDate').setValue(null);
-                        me.lookupReference('isCombinedToOneLine').setValue(false);
-                        me.lookupReference('isExcludeWeekends').setValue(false);
-                    }
-                    Ext.MessageBox.hide();
-                }, failure: function (response) {
-                    Ext.MessageBox.hide();
-                    if (response.responseText) {
-                        Ext.Msg.alert('Error', response.responseText);
-                    }
-                }
-            });
-        }else{
-            for(var i=0;i<selectedRecord.length;i++){
-                var index = me.lookupReference('batchDefualtsFGrid').getStore().data.indexOf(selectedRecord[i].data);
-                if(index != -1){
-                    me.lookupReference('batchDefualtsFGrid').getStore().data.removeAt(index);
-                }
-            }
-        }
-        Ext.MessageBox.hide();
-    },
-    enableDisableAllFields: function (enable) {
-        var me = this;
-        var form = me.lookupReference('batchDefaultsForm');
-        form.getForm().getFields().each(function (field) {
-            field.setReadOnly(!enable);
-        });
-        me.lookupReference('save').setDisabled(!enable);
-        me.lookupReference('refresh').setDisabled(!enable);
-        me.lookupReference('clear').setDisabled(!enable);
-        me.lookupReference('addRow').setDisabled(!enable);
-        me.lookupReference('removeRow').setDisabled(!enable);
-        me.lookupReference('Duplicate').setDisabled(!enable);
-        me.lookupReference('CopyDown').setDisabled(!enable);
-        me.lookupReference('delete').setDisabled(!enable);
-    },
-    ErrorWindow: function (title, message,buttonText, callback,field,newValue,oldValue,hideCancel) {
-        var errorWindow = Ext.create('Ext.window.Window', {
-            title: title,
-            width: 300,
-            height: 120,
-            modal: true,
-            closable: false,
-            resizable: false,
-            alwaysOnTop: true,
+        }, {
+            margin: '0 10 0 100',
+            maxWidth : 150,
             items: [{
-                xtype: 'container',
-                padding: 10,
-                html: message
-            }],
-            buttons: [{
-                text: buttonText ? buttonText : 'OK',
-                handler: function () {
-                    if(hideCancel && field != null && field != undefined) {
-                        field.setValue(oldValue);
-                    }
-                    errorWindow.close();
-                    if (callback) {
-                        callback('ok');
-                    }
-                }
+                xtype: 'checkbox',
+                align: 'left',
+                lableWidth: 210,
+                fieldLabel: 'Exclude weekends',
+                reference: 'isExcludeWeekends',
+                handler: 'onExcludeWeekends'
             },{
-                text: 'No',
-                hidden: hideCancel ? true : false,
-                handler: function () {
-                    errorWindow.close();
-                    if(field != null && field != undefined) {
-                        field.setValue(oldValue);
-                    }
-                }
-            }],
+                xtype: 'checkbox',
+                align: 'left',
+                labelWidth: 210,
+                fieldLabel: 'Combine to one line',
+                reference: 'isCombinedToOneLine',
+                handler: 'onCombineToOneLine'
+            }]
+        },{
+            xtype : 'container',
+            layout : 'hbox',
+            maxWidth: 700,
+            width: 700,
+            height: 20,
+            margin: '5 0 0 200',
+            items: [{
+                xtype : 'displayfield',
+                fieldLabel : 'Last updated By',
+                labelWidth : 100
+            }, {
+                xtype : 'displayfield',
+                name : 'lastUpdatedBy',
+                reference: 'lastUpdatedBy'
+
+            }, {
+                xtype : 'displayfield',
+                labelSeparator : '',
+                margin : '0 0 0 10',
+                labelWidth : 15,
+                fieldLabel : ' @'
+            }, {
+                xtype : 'displayfield',
+                margin : '0 0 0 10',
+                maxWidth: 300,
+                name : 'updateDatetime',
+                reference: 'updateDatetime'
+            }]
+        }],
+        dockedItems: [{
+            xtype: 'toolbar',
+            dock: 'bottom',
+            items: [{
+                text: '<u>C</u>lear',
+                tooltip: 'Alt + Backspace',
+                iconCls: 'x-fa fa-close',
+                reference: 'clear',
+                handler: 'onClear'
+            },{
+                text: '<u>S</u>ave',
+                tooltip: 'Alt + S',
+                iconCls: 'save-icon',
+                reference: 'batchdefaultsave',
+                handler: 'onBatchDefaultsSave'
+            }, {
+                text: '<u>D</u>elete',
+                tooltip: 'Ctrl + Backspace',
+                iconCls: 'delete-icon',
+                handler: 'onDelete',
+                reference: 'delete'
+            }, {
+                text: '<u>R</u>efresh',
+                tooltip: 'Alt + R',
+                iconCls: 'refresh-icon',
+                handler: 'onRefresh',
+                reference: 'refresh'
+            }, {
+                text: '<u>C</u>opy Down',
+                tooltip: 'ALt + C',
+                xtype: 'button',
+                reference: 'CopyDown',
+                handler: 'onCopyDown'
+            }, {
+                text: '<u>D</u>uplicate',
+                tooltip: 'Alt + D',
+                xtype: 'button',
+                color: 'blue',
+                reference: 'Duplicate',
+                handler: 'onDuplicate'
+            }, {
+                text: '+ Add <u>P</u>ay Type',
+                tooltip: 'Alt + P',
+                xtype: 'button',
+                reference: 'addPayType',
+                handler: 'onAddPayType'
+            },{
+                text: '- Remove <u>P</u>ay Type',
+                tooltip: 'Ctrl + Alt + P',
+                xtype: 'button',
+                reference: 'removePayType',
+                handler: 'onRemovePayType'
+            },{
+                text: '+ Add Ro<u>W</u>',
+                tooltip: 'Alt + W',
+                xtype: 'button',
+                reference: 'addRow',
+                handler: 'onAddRow'
+            },{
+                text: '- Remove Ro<u>W</u>',
+                tooltip: 'Ctrl + Alt + W',
+                xtype: 'button',
+                reference: 'removeRow',
+                handler: 'onRemoveRow'
+            }]
+        }]
+    }, {
+        region: 'center',
+        xtype: 'grid',
+        border: true,
+        sortableColumns: false,
+        bind : {
+            store : '{gridrecordlist}'
+        },
+        plugins : [{
+            ptype : 'cellediting',
+            clicksToEdit : 1,
+            pluginId : 'cellediting',
+        }],
+        selModel : {
+            selType : 'checkboxmodel',
             listeners: {
-                afterrender: function() {
-                    var okButton = this.down('button[text="' + (buttonText ? buttonText : 'OK') + '"]');
-                    if (okButton) {
-                        okButton.focus();
+                selectionchange: 'onBatchDefaultsCheckBoxSelect'
+            }
+        },
+        reference : 'batchDefualtsFGrid',
+        enableCellEditing: true,
+        columnLines: true,
+        autoScroll: true,
+        columns: [{
+            text: 'Work Start Date',
+            minWidth: 115,
+            height: 70,
+            menuDisabled: true,
+            dataIndex: 'workStartDate',
+            allowBlank: false,
+            format: 'D m/d/Y',
+            inputFormat: 'm/d/Y',
+            reference: 'gridWorkStartDate',
+            renderer: function (value, metaData, record) {
+                if(record.get('workStartDate') != "" && record.get('workStartDate') != null && new Date(record.get('workStartDate')) != 'Invalid Date'){
+                    return Ext.util.Format.date(new Date(record.get('workStartDate')), 'D m/d/Y');
+                }else{
+                    return '';
+                }
+            },
+            editor: {
+                xtype: 'datefield',
+                showToday: false,
+                format: 'D m/d/Y',
+                inputFormat: 'm/d/Y',
+                allowBlank: false,
+                listeners: {
+                    blur: 'onStartDateBlur',
+                    specialkey: function (field, e) {
+                        if (e.getKey() == e.ENTER || e.getKey() == e.TAB) {
+                            var value = field.getValue();
+                            if( new Date(value) == 'Invalid Date'){
+                                field.setValue('')
+                                return;
+                            }
+
+                        }
+
                     }
                 }
             }
-        });
-        errorWindow.show();
-    },
-    showProgressWin : function(msg, progressText) {
-        // Progress msg
-        Ext.MessageBox.show({
-            msg : (msg != "") ? msg : 'Saving, please wait...',
-            progressText : progressText,
-            width : 300,
-            alwaysOnTop: true,
-            wait : true,
-            waitConfig : {
-                interval : 200
-            }
-        });
-    },
-    onBatchDefaultsCheckBoxSelect: function (field, newValue, oldValue, eOpts) {
-        var me = this;
-        var selectedRecord = me.lookupReference('batchDefualtsFGrid').getSelection();
-        me.lookupReference('removeRow').enable();
-        if (selectedRecord.length == 1) {
-            var isCombined = me.lookupReference('isCombinedToOneLine').getValue();
-            me.lookupReference('Duplicate').setDisabled(!isCombined);
-            me.lookupReference('CopyDown').setDisabled(isCombined);
-            me.lookupReference('delete').enable();
-        }else if(selectedRecord.length ==0){
-            me.lookupReference('removeRow').disable();
-            me.lookupReference('CopyDown').disable();
-            me.lookupReference('Duplicate').disable();
-            me.lookupReference('delete').disable();
-        }else{
-            me.lookupReference('removeRow').enable();
-            me.lookupReference('CopyDown').disable();
-            me.lookupReference('Duplicate').disable();
-            me.lookupReference('delete').enable();
-        }
-    },
+        }, {
+            text: 'Work End Date',
+            minWidth: 115,
+            height: 70,
+            menuDisabled: true,
+            dataIndex: 'workEndDate',
+            allowBlank : false,
+            format: 'D m/d/y',
+            inputFormat: 'm/d/y',
+            reference: 'gridWorkEndDate',
+            renderer: function (value, metaData, record) {
+                if(record.get('workEndDate') != "" && record.get('workEndDate') != null && new Date(record.get('workEndDate')) != 'Invalid Date'){
+                    return Ext.util.Format.date(new Date(record.get('workEndDate')), 'D m/d/Y');
+                }else{
+                    return '';
+                }
+            },
+            editor: {
+                xtype: 'datefield',
+                format: 'D m/d/y',
+                inputFormat: 'm/d/Y',
+                showToday : false,
+                allowBlank: false,
+                listeners: {
+                    specialkey: function (field, e) {
+                        if (e.getKey() == e.ENTER || e.getKey() == e.TAB) {
+                            var value = field.getValue();
+                            if( new Date(value) == 'Invalid Date'){
+                                field.setValue('')
+                                return;
+                            }
 
-    showProgressWindow : function(msg, progressText) {
-        Ext.MessageBox.show({
-            msg : (msg != "") ? msg : 'Loading, please wait...',
-            progressText : progressText,
-            alwaysOnTop: true,
-            width : 300,
-            wait : true,
-            waitConfig : {
-                interval : 200
-            }
-        });
-    },
-    onStartDateBlur: function (field, e, eOpts) {
-        var me = this;
-        if(field.getValue() != null ){
-            var grid = field.up('grid');
-            var rowId = grid.getNavigationModel().actionPosition != null ? grid.getNavigationModel().actionPosition.rowIdx : grid.getNavigationModel().recordIndex;
-            var record = grid.getStore().getData().getAt(rowId);
-            if (record && record.get('workEndDate') == "") {
-                if (record.get('workStartDate') != null) {
-                    record.set('workEndDate', field.getValue());
+                        }
+                    }
                 }
             }
-            me.lookupReference('batchdefaultsave').enable();
-        }
-    },
-    onClearPayType: function (field, e, eOpts) {
-        var me = this;
-        var fieldRef = field.reference.substring(1);
-        me.lookupReference('payTypeTxtField'.concat(fieldRef)).setValue(null);
-        me.lookupReference('payTypeDescription'.concat(fieldRef)).setValue(null);
-        me.lookupReference('payTypeIdTxtField'.concat(fieldRef)).setValue(null);
-        me.lookupReference('amt'.concat(fieldRef)).setValue(null);
-        var gridData = me.lookupReference('batchDefualtsFGrid').getStore().data;
-        for(var i=0;i<gridData.length;i++){
-            gridData.getAt(i).set('payUnits'.concat(fieldRef), null);
-        }
-    },
-    onDeletePayType: function (field, e, eOpts) {
-        var me = this;
-        var fieldRef = field.reference.substring(1);
-        me.lookupReference('payTypeTxtField'.concat(fieldRef)).setValue(null);
-        me.lookupReference('payTypeDescription'.concat(fieldRef)).setValue(null);
-        me.lookupReference('payTypeIdTxtField'.concat(fieldRef)).setValue(null);
-        me.lookupReference('amt'.concat(fieldRef)).setValue(null);
-        var gridData = me.lookupReference('batchDefualtsFGrid').getStore().data;
-        for(var i=0;i<gridData.length;i++){
-            gridData.getAt(i).set('payUnits'.concat(fieldRef), null);
-        }
-        me.lookupReference('payUnits'.concat(fieldRef)).hide();
-        if (fieldRef > 5) {
-            me.addCount == 5 ? me.lookupReference('addPayType').enable() : me.addCount == 1 ? me.lookupReference('removePayType').disable() : null;
-            me.addCount--;
-        }
-    },
-    onSpecialKey: function (field, e) {
-        if (e.getKey() == e.ENTER) {
-            // make this work same as tab
-            var grid = field.up('grid');
-            var store = grid.getStore();
-            var record = grid.getSelection()[0];
-            var index = store.indexOf(record);
-            if (index == store.getCount() - 1) {
-                grid.getPlugin('cellediting').startEditByPosition({
-                    row: index,
-                    column: 1
-                });
-            } else {
-                grid.getPlugin('cellediting').startEditByPosition({
-                    row: index + 1,
-                    column: 0
-                });
-            }
-        }
-    },
-
-    onAfterRender: function () {
-        var me = this;
-        var batchDefaultStore = me.lookupReference('batchDefualtsFGrid').getStore();
-        for (var i = 0; i < 5; i++) {
-            batchDefaultStore.insert(i, Ext.create('CapsPay.model.project.BatchGrossDefaults'));
-        }
-        me.lookupReference('removeRow').disable();
-        //me.lookupReference('batchdefaultsave').disable();
-    },
-    onEndDateSpecialKey: function (field, e,newValue,oldValue) {
-        var me = this;
-        if (e.getKey() == e.ENTER || e.getKey() == e.TAB) {
-            me.onEndDateChange(field, newValue, oldValue);
-        }
-    },
-
-    sendAjaxRequestForCheckForExistingTimecards: function (serviceUrl, batchGrossDefaultsDtoList) {
-        Ext.Ajax.setTimeout(360000);
-        Ext.Ajax.request({
-            url: serviceUrl,
-            timeout: 360000, // 120 seconds
-            method: 'POST',
-            jsonData: batchGrossDefaultsDtoList,
-            success: function (response) {
-                try {
-                } catch (ex) {
-                    Ext.MessageBox.hide();
-                    if (ex.Message) {
-                        Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+        },{
+            text: 'Work Location',
+            reference: 'workLocationCombo',
+            align: 'center',
+            minWidth: 115,
+            emptyText: 'Select Location',
+            menuDisabled: true,
+            forceSelection : true,
+            allowBlank: true,
+            queryMode: 'local',
+            name: 'workLocationCombo',
+            reference: 'workLocation',
+            renderer: function (value, metaData, record) {
+                return record.get('locationCode') != undefined ? record.get('locationCode') : '';
+            },
+            editor: {
+                emptyText: 'Select Location',
+                xtype: 'combo',
+                allowBlank: true,
+                selectOnFocus: true,
+                bind: {
+                    store: '{projectLocationList}'
+                },
+                listConfig: {
+                    minWidth: 300
+                },
+                valueField: 'projectLocationId',
+                displayField: 'locationCode',
+                queryMode: 'local',
+                listeners: {
+                    select: function (field, record) {
+                        var grid = field.up('grid');
+                        var rowId = grid.getNavigationModel().recordIndex != null ? grid.getNavigationModel().recordIndex :  grid.getNavigationModel().actionPosition.rowIdx;
+                        var selectedRecod =  grid.getStore().getData().getAt(rowId);
+                        selectedRecod.set('locationCode', record.data.locationCode);
+                        selectedRecod.set('projectLocationId', record.data.projectLocationId);
+                    },
+                    blur: function (field, newValue, oldValue) {
+                        if (field.getValue() != null) {
+                            field.setValue(field.getRawValue());
+                        }
                     }
                 }
             },
-            failure: function (response) {
-                if (response.responseText) {
-                    Ext.Msg.alert('Error', response.responseText);
-                }
-            }
-        });
+            width: 100
+        },{
+            text : 'Payment Type',
+            columns : [{
+                width: 160,
+                align : 'right',
+                renderer : Ext.util.Format.numberRenderer('00000000.00'),
+                reference: 'payUnits1',
+                dataIndex: 'payUnits1',
+                menuDisabled: true,
+                minValue : 0,
+                editor: {
+                    xtype: 'numberfield',
+                    hideTrigger: true,
+                    decimalPrecision: 2,
+                    allowBlank: true,
+                    minValue : 0,
+                    allowNegative: false,
+                    maxValue : 99999999.99,
+                    maxLength : 10,
+                },
+                items:[{
+                    xtype : 'fieldcontainer',
+                    layout : 'hbox',
+                    width : 130,
+                    margin : '-25 10 0 20',
+                    defaults : {
+                        labelSeparator : ''
+                    },
+                    items : [{
+                        xtype : 'textfield',
+                        align: 'center',
+                        width : 90,
+                        emptyText : 'Enter Pay Type',
+                        dataindex : 'payType',
+                        reference : 'payTypeTxtField1',
+                        listeners : {
+                            specialkey : 'onEnterPayTypeDetailByPayType',
+                            blur: 'onPayTypeBlur'
+                        }
+                    }, {
+                        xtype : 'hiddenfield',
+                        fieldLabel : 'Pay Type Id',
+                        reference : 'payTypeIdTxtField1',
+                        name : 'payTypeId'
+                    }, {
+                        xtype : 'button',
+                        iconCls : 'magnifier-icon',
+                        tooltip : 'Find PayType',
+                        reference: '_1',
+                        width : 25,
+                        height : 23,
+                        listeners : {
+                            click : 'onFindPayTypeBtnClick'
+                        }
+                    }]
+                },{
+                    xtype : 'displayfield',
+                    margin: '0 0 0 12',
+                    align: 'left',
+                    width : 100,
+                    submitValue : false,
+                    reference : 'payTypeDescription1',
+                    name : 'payTypeDescription',
+                    fieldStyle: {
+                        'font-size': '12px',
+                    }
+                },{
+                    xtype : 'fieldcontainer',
+                    layout : 'hbox',
+                    width : 150,
+                    align: 'center',
+                    margin : '-5 0 0 0',
+                    defaults : {
+                        labelSeparator : ''
+                    },
+                    items : [{
+                        xtype: 'button',
+                        iconCls: 'fa fa-close',
+                        tooltip: 'Clear Pay Type',
+                        reference: '_1',
+                        handler: 'onClearPayType',
+                        margin: '0 0 0 5',
+                        width : 20,
+                        height : 20
+                    },{
+                        xtype : 'checkbox',
+                        width : 40,
+                        margin : '0 0 0 20',
+                        fieldLabel : 'Amount',
+                        labelWidth : 40,
+                        dataindex : 'amt1',
+                        reference : 'amt1',
+                    }, {
+                        xtype : 'button',
+                        iconCls: 'x-fa fa-trash',
+                        tooltip : 'Delete Pay Type',
+                        handler : 'onDeletePayType',
+                        reference: '_1',
+                        margin : '0 0 0 38',
+                        width : 20,
+                        height : 20,
+                        style: {
+                            background: 'white',
+                            borderColor: 'white',
+                            color: 'white'
+                        }
+
+                    }]
+                }]
+            },{
+                width: 160,
+                align : 'right',
+                renderer : Ext.util.Format.numberRenderer('00000000.00'),
+                reference: 'payUnits2',
+                dataIndex: 'payUnits2',
+                menuDisabled: true,
+                minValue : 0,
+                editor: {
+                    xtype: 'numberfield',
+                    hideTrigger : true,
+                    decimalPrecision : 2,
+                    allowBlank: true,
+                    minValue : 0,
+                    allowNegative: false,
+                    maxValue : 99999999.99,
+                    maxLength : 10,
+                },
+                items:[{
+                    xtype : 'fieldcontainer',
+                    layout : 'hbox',
+                    width : 130,
+                    margin : '-25 10 0 20',
+                    defaults : {
+                        labelSeparator : ''
+                    },
+                    items : [{
+                        xtype : 'textfield',
+                        align: 'center',
+                        width : 90,
+                        emptyText : 'Enter Pay Type',
+                        dataindex : 'payType',
+                        reference : 'payTypeTxtField2',
+                        listeners : {
+                            specialkey : 'onEnterPayTypeDetailByPayType',
+                            blur: 'onPayTypeBlur'
+                        }
+                    }, {
+                        xtype : 'hiddenfield',
+                        fieldLabel : 'Pay Type Id',
+                        reference : 'payTypeIdTxtField2',
+                        name : 'payTypeId'
+                    }, {
+                        xtype : 'button',
+                        iconCls : 'magnifier-icon',
+                        tooltip : 'Find PayType',
+                        reference: '_2',
+                        width : 25,
+                        height : 23,
+                        listeners : {
+                            click : 'onFindPayTypeBtnClick'
+                        }
+                    }]
+                },{
+                    xtype : 'displayfield',
+                    margin: '0 0 0 12',
+                    align: 'left',
+                    width : 100,
+                    submitValue : false,
+                    reference : 'payTypeDescription2',
+                    name : 'payTypeDescription'
+                },{
+                    xtype : 'fieldcontainer',
+                    layout : 'hbox',
+                    width : 150,
+                    align: 'center',
+                    margin : '-5 0 0 0',
+                    defaults : {
+                        labelSeparator : ''
+                    },
+                    items : [{
+                        xtype: 'button',
+                        iconCls: 'fa fa-close',
+                        tooltip: 'Clear Pay Type',
+                        reference: '_2',
+                        handler: 'onClearPayType',
+                        margin: '0 0 0 5',
+                        width : 20,
+                        height : 20,
+                    },{
+                        xtype : 'checkbox',
+                        width : 40,
+                        margin : '0 0 0 20',
+                        fieldLabel : 'Amount',
+                        labelWidth : 40,
+                        dataindex : 'amt2',
+                        reference : 'amt2',
+                    }, {
+                        xtype : 'button',
+                        iconCls: 'x-fa fa-trash',
+                        tooltip : 'Delete Pay Type',
+                        handler : 'onDeletePayType',
+                        reference: '_2',
+                        margin : '0 0 0 38',
+                        width : 20,
+                        height : 20,
+                        style: {
+                            background: 'white',
+                            borderColor: 'white',
+                            color: 'white'
+                        }
+
+                    }]
+                }]
+            },{
+                width: 160,
+                align : 'right',
+                renderer : Ext.util.Format.numberRenderer('00000000.00'),
+                reference: 'payUnits3',
+                dataIndex: 'payUnits3',
+                menuDisabled: true,
+                minValue : 0,
+                editor: {
+                    xtype: 'numberfield',
+                    hideTrigger : true,
+                    decimalPrecision : 2,
+                    allowBlank: true,
+                    minValue : 0,
+                    allowNegative: false,
+                    maxValue : 99999999.99,
+                    maxLength : 10,
+                },
+                items:[{
+                    xtype : 'fieldcontainer',
+                    layout : 'hbox',
+                    width : 130,
+                    margin : '-25 10 0 20',
+                    defaults : {
+                        labelSeparator : ''
+                    },
+                    items : [{
+                        xtype : 'textfield',
+                        align: 'center',
+                        width : 90,
+                        emptyText : 'Enter Pay Type',
+                        dataindex : 'payType',
+                        reference : 'payTypeTxtField3',
+                        listeners : {
+                            specialkey : 'onEnterPayTypeDetailByPayType',
+                            blur: 'onPayTypeBlur'
+                        }
+                    }, {
+                        xtype : 'hiddenfield',
+                        fieldLabel : 'Pay Type Id',
+                        reference : 'payTypeIdTxtField3',
+                        name : 'payTypeId'
+                    }, {
+                        xtype : 'button',
+                        iconCls : 'magnifier-icon',
+                        tooltip : 'Find PayType',
+                        reference: '_3',
+                        width : 25,
+                        height : 23,
+                        listeners : {
+                            click : 'onFindPayTypeBtnClick'
+                        }
+                    }]
+                },{
+                    xtype : 'displayfield',
+                    margin: '0 0 0 12',
+                    align: 'left',
+                    width : 100,
+                    submitValue : false,
+                    reference : 'payTypeDescription3',
+                    name : 'payTypeDescription'
+                },{
+                    xtype : 'fieldcontainer',
+                    layout : 'hbox',
+                    width : 150,
+                    align: 'center',
+                    margin : '-5 0 0 0',
+                    defaults : {
+                        labelSeparator : ''
+                    },
+                    items : [{
+                        xtype: 'button',
+                        iconCls: 'fa fa-close',
+                        tooltip: 'Clear Pay Type',
+                        reference: '_3',
+                        handler: 'onClearPayType',
+                        margin: '0 0 0 5',
+                        width : 20,
+                        height : 20,
+                    },{
+                        xtype : 'checkbox',
+                        width : 40,
+                        margin : '0 0 0 20',
+                        fieldLabel : 'Amount',
+                        labelWidth : 40,
+                        dataindex : 'amt3',
+                        reference : 'amt3',
+                    }, {
+                        xtype : 'button',
+                        iconCls: 'x-fa fa-trash',
+                        tooltip : 'Delete Pay Type',
+                        handler : 'onDeletePayType',
+                        reference: '_3',
+                        margin : '0 0 0 38',
+                        width : 20,
+                        height : 20,
+                        style: {
+                            background: 'white',
+                            borderColor: 'white',
+                            color: 'white'
+                        }
+
+                    }]
+                }]
+            },{
+                width: 160,
+                align : 'right',
+                renderer : Ext.util.Format.numberRenderer('00000000.00'),
+                reference: 'payUnits4',
+                minValue : 0,
+                dataIndex: 'payUnits4',
+                menuDisabled: true,
+                editor: {
+                    xtype: 'numberfield',
+                    hideTrigger : true,
+                    decimalPrecision : 2,
+                    allowBlank: true,
+                    minValue : 0,
+                    allowNegative: false,
+                    maxValue : 99999999.99,
+                    maxLength : 10,
+                },
+                items:[{
+                    xtype : 'fieldcontainer',
+                    layout : 'hbox',
+                    width : 130,
+                    margin : '-25 10 0 20',
+                    defaults : {
+                        labelSeparator : ''
+                    },
+                    items : [{
+                        xtype : 'textfield',
+                        align: 'center',
+                        width : 90,
+                        emptyText : 'Enter Pay Type',
+                        dataindex : 'payType',
+                        reference : 'payTypeTxtField4',
+                        listeners : {
+                            specialkey : 'onEnterPayTypeDetailByPayType',
+                            blur: 'onPayTypeBlur'
+                        }
+                    }, {
+                        xtype : 'hiddenfield',
+                        fieldLabel : 'Pay Type Id',
+                        reference : 'payTypeIdTxtField4',
+                        name : 'payTypeId'
+                    }, {
+                        xtype : 'button',
+                        iconCls : 'magnifier-icon',
+                        tooltip : 'Find PayType',
+                        reference: '_4',
+                        width : 25,
+                        height : 23,
+                        listeners : {
+                            click : 'onFindPayTypeBtnClick'
+                        }
+                    }]
+                },{
+                    xtype : 'displayfield',
+                    margin: '0 0 0 12',
+                    align: 'left',
+                    width : 100,
+                    submitValue : false,
+                    reference : 'payTypeDescription4',
+                    name : 'payTypeDescription'
+                },{
+                    xtype : 'fieldcontainer',
+                    layout : 'hbox',
+                    width : 150,
+                    align: 'center',
+                    margin : '-5 0 0 0',
+                    defaults : {
+                        labelSeparator : ''
+                    },
+                    items : [{
+                        xtype: 'button',
+                        iconCls: 'fa fa-close',
+                        tooltip: 'Clear Pay Type',
+                        reference: '_4',
+                        handler: 'onClearPayType',
+                        margin: '0 0 0 5',
+                        width : 20,
+                        height : 20,
+                    },{
+                        xtype : 'checkbox',
+                        width : 40,
+                        margin : '0 0 0 20',
+                        fieldLabel : 'Amount',
+                        labelWidth : 40,
+                        dataindex : 'amt4',
+                        reference : 'amt4',
+                    }, {
+                        xtype : 'button',
+                        iconCls: 'x-fa fa-trash',
+                        tooltip : 'Delete Pay Type',
+                        handler : 'onDeletePayType',
+                        reference: '_4',
+                        margin : '0 0 0 38',
+                        width : 20,
+                        height : 20,
+                        style: {
+                            background: 'white',
+                            borderColor: 'white',
+                            color: 'white'
+                        }
+
+                    }]
+                }]
+            },{
+                width: 160,
+                align : 'right',
+                renderer : Ext.util.Format.numberRenderer('00000000.00'),
+                reference: 'payUnits5',
+                dataIndex: 'payUnits5',
+                menuDisabled: true,
+                minValue : 0,
+                editor: {
+                    xtype: 'numberfield',
+                    hideTrigger : true,
+                    decimalPrecision : 2,
+                    allowBlank: true,
+                    minValue : 0,
+                    allowNegative: false,
+                    maxValue : 99999999.99,
+                    maxLength : 10,
+                },
+                items:[{
+                    xtype : 'fieldcontainer',
+                    layout : 'hbox',
+                    width : 130,
+                    margin : '-25 10 0 20',
+                    defaults : {
+                        labelSeparator : ''
+                    },
+                    items : [{
+                        xtype : 'textfield',
+                        align: 'center',
+                        width : 90,
+                        emptyText : 'Enter Pay Type',
+                        dataindex : 'payType',
+                        reference : 'payTypeTxtField5',
+                        listeners : {
+                            specialkey : 'onEnterPayTypeDetailByPayType',
+                            blur: 'onPayTypeBlur'
+                        }
+                    }, {
+                        xtype : 'hiddenfield',
+                        fieldLabel : 'Pay Type Id',
+                        reference : 'payTypeIdTxtField5',
+                        name : 'payTypeId'
+                    }, {
+                        xtype : 'button',
+                        iconCls : 'magnifier-icon',
+                        tooltip : 'Find PayType',
+                        reference: '_5',
+                        width : 25,
+                        height : 23,
+                        listeners : {
+                            click : 'onFindPayTypeBtnClick'
+                        }
+                    }]
+                },{
+                    xtype : 'displayfield',
+                    margin: '0 0 0 12',
+                    align: 'left',
+                    width : 100,
+                    submitValue : false,
+                    reference : 'payTypeDescription5',
+                    name : 'payTypeDescription'
+                },{
+                    xtype : 'fieldcontainer',
+                    layout : 'hbox',
+                    width : 150,
+                    align: 'center',
+                    margin : '-5 0 0 0',
+                    defaults : {
+                        labelSeparator : ''
+                    },
+                    items : [{
+                        xtype: 'button',
+                        iconCls: 'fa fa-close',
+                        tooltip: 'Clear Pay Type',
+                        reference: '_5',
+                        handler: 'onClearPayType',
+                        margin: '0 0 0 5',
+                        width : 20,
+                        height : 20,
+                    },{
+                        xtype : 'checkbox',
+                        width : 40,
+                        margin : '0 0 0 20',
+                        fieldLabel : 'Amount',
+                        labelWidth : 40,
+                        dataindex : 'amt5',
+                        reference : 'amt5',
+                    }, {
+                        xtype : 'button',
+                        iconCls: 'x-fa fa-trash',
+                        tooltip : 'Delete Pay Type',
+                        handler : 'onDeletePayType',
+                        reference: '_5',
+                        margin : '0 0 0 38',
+                        width : 20,
+                        height : 20,
+                        style: {
+                            background: 'white',
+                            borderColor: 'white',
+                            color: 'white'
+                        }
+
+                    }]
+                }]
+            },{
+                width: 160,
+                hidden: true,
+                align : 'right',
+                renderer : Ext.util.Format.numberRenderer('00000000.00'),
+                reference: 'payUnits6',
+                dataIndex: 'payUnits6',
+                menuDisabled: true,
+                minValue : 0,
+                editor: {
+                    xtype: 'numberfield',
+                    hideTrigger : true,
+                    decimalPrecision : 2,
+                    allowBlank: true,
+                    minValue : 0,
+                    allowNegative: false,
+                    maxValue : 99999999.99,
+                    maxLength : 10,
+                },
+                items:[{
+                    xtype : 'fieldcontainer',
+                    layout : 'hbox',
+                    width : 130,
+                    margin : '-25 10 0 20',
+                    defaults : {
+                        labelSeparator : ''
+                    },
+                    items : [{
+                        xtype : 'textfield',
+                        align: 'center',
+                        width : 90,
+                        emptyText : 'Enter Pay Type',
+                        dataindex : 'payType',
+                        reference : 'payTypeTxtField6',
+                        listeners : {
+                            specialkey : 'onEnterPayTypeDetailByPayType',
+                            blur: 'onPayTypeBlur'
+                        }
+                    }, {
+                        xtype : 'hiddenfield',
+                        fieldLabel : 'Pay Type Id',
+                        reference : 'payTypeIdTxtField6',
+                        name : 'payTypeId'
+                    }, {
+                        xtype : 'button',
+                        iconCls : 'magnifier-icon',
+                        tooltip : 'Find PayType',
+                        reference: '_6',
+                        width : 25,
+                        height : 23,
+                        listeners : {
+                            click : 'onFindPayTypeBtnClick'
+                        }
+                    }]
+                },{
+                    xtype : 'displayfield',
+                    margin: '0 0 0 12',
+                    align: 'left',
+                    width : 100,
+                    submitValue : false,
+                    reference : 'payTypeDescription6',
+                    name : 'payTypeDescription'
+                },{
+                    xtype : 'fieldcontainer',
+                    layout : 'hbox',
+                    width : 150,
+                    align: 'center',
+                    margin : '-5 0 0 0',
+                    defaults : {
+                        labelSeparator : ''
+                    },
+                    items : [{
+                        xtype: 'button',
+                        iconCls: 'fa fa-close',
+                        tooltip: 'Clear Pay Type',
+                        reference: '_6',
+                        handler: 'onClearPayType',
+                        margin: '0 0 0 5',
+                        width : 20,
+                        height : 20,
+                    },{
+                        xtype : 'checkbox',
+                        width : 40,
+                        margin : '0 0 0 20',
+                        fieldLabel : 'Amount',
+                        labelWidth : 40,
+                        dataindex : 'amt6',
+                        reference : 'amt6',
+                    }, {
+                        xtype : 'button',
+                        iconCls: 'x-fa fa-trash',
+                        tooltip : 'Delete Pay Type',
+                        handler : 'onDeletePayType',
+                        reference: '_6',
+                        margin : '0 0 0 38',
+                        width : 20,
+                        height : 20,
+                        style: {
+                            background: 'white',
+                            borderColor: 'white',
+                            color: 'white'
+                        }
+
+                    }]
+                }]
+            },{
+                width: 160,
+                hidden: true,
+                align : 'right',
+                renderer : Ext.util.Format.numberRenderer('00000000.00'),
+                reference: 'payUnits7',
+                dataIndex: 'payUnits7',
+                menuDisabled: true,
+                minValue : 0,
+                editor: {
+                    xtype: 'numberfield',
+                    hideTrigger : true,
+                    decimalPrecision : 2,
+                    allowBlank: true,
+                    minValue : 0,
+                    allowNegative: false,
+                    maxValue : 99999999.99,
+                    maxLength : 10,
+                },
+                items:[{
+                    xtype : 'fieldcontainer',
+                    layout : 'hbox',
+                    width : 130,
+                    margin : '-25 10 0 20',
+                    defaults : {
+                        labelSeparator : ''
+                    },
+                    items : [{
+                        xtype : 'textfield',
+                        align: 'center',
+                        width : 90,
+                        emptyText : 'Enter Pay Type',
+                        dataindex : 'payType',
+                        reference : 'payTypeTxtField7',
+                        listeners : {
+                            specialkey : 'onEnterPayTypeDetailByPayType',
+                            blur: 'onPayTypeBlur'
+                        }
+                    }, {
+                        xtype : 'hiddenfield',
+                        fieldLabel : 'Pay Type Id',
+                        reference : 'payTypeIdTxtField7',
+                        name : 'payTypeId'
+                    }, {
+                        xtype : 'button',
+                        iconCls : 'magnifier-icon',
+                        tooltip : 'Find PayType',
+                        reference: '_7',
+                        width : 25,
+                        height : 23,
+                        listeners : {
+                            click : 'onFindPayTypeBtnClick'
+                        }
+                    }]
+                },{
+                    xtype : 'displayfield',
+                    margin: '0 0 0 12',
+                    align: 'left',
+                    width : 100,
+                    submitValue : false,
+                    reference : 'payTypeDescription7',
+                    name : 'payTypeDescription'
+                },{
+                    xtype : 'fieldcontainer',
+                    layout : 'hbox',
+                    width : 150,
+                    align: 'center',
+                    margin : '-5 0 0 0',
+                    defaults : {
+                        labelSeparator : ''
+                    },
+                    items : [{
+                        xtype: 'button',
+                        iconCls: 'fa fa-close',
+                        tooltip: 'Clear Pay Type',
+                        reference: '_7',
+                        handler: 'onClearPayType',
+                        margin: '0 0 0 5',
+                        width : 20,
+                        height : 20,
+                    },{
+                        xtype : 'checkbox',
+                        width : 40,
+                        margin : '0 0 0 20',
+                        fieldLabel : 'Amount',
+                        labelWidth : 40,
+                        dataindex : 'amt7',
+                        reference : 'amt7',
+                    }, {
+                        xtype : 'button',
+                        iconCls: 'x-fa fa-trash',
+                        tooltip : 'Delete Pay Type',
+                        handler : 'onDeletePayType',
+                        reference: '_7',
+                        margin : '0 0 0 38',
+                        width : 20,
+                        height : 20,
+                        style: {
+                            background: 'white',
+                            borderColor: 'white',
+                            color: 'white'
+                        }
+
+                    }]
+                }]
+            },{
+                width: 160,
+                hidden: true,
+                align : 'right',
+                renderer : Ext.util.Format.numberRenderer('00000000.00'),
+                reference: 'payUnits8',
+                dataIndex: 'payUnits8',
+                menuDisabled: true,
+                minValue : 0,
+                editor: {
+                    xtype: 'numberfield',
+                    hideTrigger : true,
+                    decimalPrecision : 2,
+                    allowBlank: true,
+                    minValue : 0,
+                    allowNegative: false,
+                    maxValue : 99999999.99,
+                    maxLength : 10,
+                },
+                items:[{
+                    xtype : 'fieldcontainer',
+                    layout : 'hbox',
+                    width : 130,
+                    margin : '-25 10 0 20',
+                    defaults : {
+                        labelSeparator : ''
+                    },
+                    items : [{
+                        xtype : 'textfield',
+                        align: 'center',
+                        width : 90,
+                        emptyText : 'Enter Pay Type',
+                        dataindex : 'payType',
+                        reference : 'payTypeTxtField8',
+                        listeners : {
+                            specialkey : 'onEnterPayTypeDetailByPayType',
+                            blur: 'onPayTypeBlur'
+                        }
+                    }, {
+                        xtype : 'hiddenfield',
+                        fieldLabel : 'Pay Type Id',
+                        reference : 'payTypeIdTxtField8',
+                        name : 'payTypeId'
+                    }, {
+                        xtype : 'button',
+                        iconCls : 'magnifier-icon',
+                        tooltip : 'Find PayType',
+                        reference: '_8',
+                        width : 25,
+                        height : 23,
+                        listeners : {
+                            click : 'onFindPayTypeBtnClick'
+                        }
+                    }]
+                },{
+                    xtype : 'displayfield',
+                    margin: '0 0 0 12',
+                    align: 'left',
+                    width : 100,
+                    submitValue : false,
+                    reference : 'payTypeDescription8',
+                    name : 'payTypeDescription'
+                },{
+                    xtype : 'fieldcontainer',
+                    layout : 'hbox',
+                    width : 150,
+                    align: 'center',
+                    margin : '-5 0 0 0',
+                    defaults : {
+                        labelSeparator : ''
+                    },
+                    items : [{
+                        xtype: 'button',
+                        iconCls: 'x-fa fa-times',
+                        tooltip: 'Clear Pay Type',
+                        reference: '_8',
+                        handler: 'onClearPayType',
+                        margin: '0 0 0 5',
+                        width : 20,
+                        height : 20,
+
+                    },{
+                        xtype : 'checkbox',
+                        width : 40,
+                        margin : '0 0 0 20',
+                        fieldLabel : 'Amount',
+                        labelWidth : 40,
+                        dataindex : 'amt8',
+                        reference : 'amt8',
+                    }, {
+                        xtype : 'button',
+                        iconCls: 'x-fa fa-trash',
+                        tooltip : 'Delete Pay Type',
+                        handler : 'onDeletePayType',
+                        reference: '_8',
+                        margin : '0 0 0 38',
+                        width : 20,
+                        height : 20,
+                        style: {
+                            background: 'white',
+                            borderColor: 'white',
+                            color: 'white'
+                        }
+
+                    }]
+                }]
+            },{
+                width: 160,
+                hidden: true,
+                align : 'right',
+                renderer : Ext.util.Format.numberRenderer('00000000.00'),
+                reference: 'payUnits9',
+                dataIndex: 'payUnits9',
+                menuDisabled: true,
+                minValue : 0,
+                editor: {
+                    xtype: 'numberfield',
+                    hideTrigger : true,
+                    decimalPrecision : 2,
+                    allowBlank: true,
+                    minValue : 0,
+                    allowNegative: false,
+                    maxValue : 99999999.99,
+                    maxLength : 10,
+                },
+                items:[{
+                    xtype : 'fieldcontainer',
+                    layout : 'hbox',
+                    width : 130,
+                    margin : '-25 10 0 20',
+                    defaults : {
+                        labelSeparator : ''
+                    },
+                    items : [{
+                        xtype : 'textfield',
+                        align: 'center',
+                        width : 90,
+                        emptyText : 'Enter Pay Type',
+                        dataindex : 'payType',
+                        reference : 'payTypeTxtField9',
+                        listeners : {
+                            specialkey : 'onEnterPayTypeDetailByPayType',
+                            blur: 'onPayTypeBlur'
+                        }
+                    }, {
+                        xtype : 'hiddenfield',
+                        fieldLabel : 'Pay Type Id',
+                        reference : 'payTypeIdTxtField9',
+                        name : 'payTypeId'
+                    }, {
+                        xtype : 'button',
+                        iconCls : 'magnifier-icon',
+                        tooltip : 'Find PayType',
+                        reference: '_9',
+                        width : 25,
+                        height : 23,
+                        listeners : {
+                            click : 'onFindPayTypeBtnClick'
+                        }
+                    }]
+                },{
+                    xtype : 'displayfield',
+                    margin: '0 0 0 12',
+                    align: 'left',
+                    width : 100,
+                    submitValue : false,
+                    reference : 'payTypeDescription9',
+                    name : 'payTypeDescription'
+                },{
+                    xtype : 'fieldcontainer',
+                    layout : 'hbox',
+                    width : 150,
+                    align: 'center',
+                    margin : '-5 0 0 0',
+                    defaults : {
+                        labelSeparator : ''
+                    },
+                    items : [{
+                        xtype: 'button',
+                        iconCls: 'fa fa-close',
+                        tooltip: 'Clear Pay Type',
+                        reference: '_9',
+                        handler: 'onClearPayType',
+                        margin: '0 0 0 5',
+                        width : 20,
+                        height : 20,
+                    },{
+                        xtype : 'checkbox',
+                        width : 40,
+                        margin : '0 0 0 20',
+                        fieldLabel : 'Amount',
+                        labelWidth : 40,
+                        dataindex : 'amt9',
+                        reference : 'amt9',
+                    }, {
+                        xtype : 'button',
+                        iconCls: 'x-fa fa-trash',
+                        tooltip : 'Delete Pay Type',
+                        handler : 'onDeletePayType',
+                        reference: '_9',
+                        margin : '0 0 0 38',
+                        width : 20,
+                        height : 20,
+                        style: {
+                            background: 'white',
+                            borderColor: 'white',
+                            color: 'white'
+                        }
+
+                    }]
+                }]
+            },{
+                width: 160,
+                hidden: true,
+                align : 'right',
+                renderer : Ext.util.Format.numberRenderer('00000000.00'),
+                reference: 'payUnits10',
+                dataIndex: 'payUnits10',
+                menuDisabled: true,
+                minValue : 0,
+                editor: {
+                    xtype: 'numberfield',
+                    hideTrigger : true,
+                    decimalPrecision : 2,
+                    allowBlank: true,
+                    minValue : 0,
+                    allowNegative: false,
+                    maxValue : 99999999.99,
+                    maxLength : 10,
+                },
+                items:[{
+                    xtype : 'fieldcontainer',
+                    layout : 'hbox',
+                    width : 130,
+                    margin : '-25 10 0 20',
+                    defaults : {
+                        labelSeparator : ''
+                    },
+                    items : [{
+                        xtype : 'textfield',
+                        align: 'center',
+                        width : 90,
+                        emptyText : 'Enter Pay Type',
+                        dataindex : 'payType',
+                        reference : 'payTypeTxtField10',
+                        listeners : {
+                            specialkey : 'onEnterPayTypeDetailByPayType',
+                            blur: 'onPayTypeBlur'
+                        }
+                    }, {
+                        xtype : 'hiddenfield',
+                        fieldLabel : 'Pay Type Id',
+                        reference : 'payTypeIdTxtField10',
+                        name : 'payTypeId'
+                    }, {
+                        xtype : 'button',
+                        iconCls : 'magnifier-icon',
+                        tooltip : 'Find PayType',
+                        reference: '_10',
+                        width : 25,
+                        height : 23,
+                        listeners : {
+                            click : 'onFindPayTypeBtnClick'
+                        }
+                    }]
+                },{
+                    xtype : 'displayfield',
+                    margin: '0 0 0 12',
+                    align: 'left',
+                    width : 100,
+                    submitValue : false,
+                    reference : 'payTypeDescription10',
+                    name : 'payTypeDescription'
+                },{
+                    xtype : 'fieldcontainer',
+                    layout : 'hbox',
+                    width : 150,
+                    align: 'center',
+                    margin : '-5 0 0 0',
+                    defaults : {
+                        labelSeparator : ''
+                    },
+                    items : [{
+                        xtype: 'button',
+                        iconCls: 'fa fa-close',
+                        tooltip: 'Clear Pay Type',
+                        reference: '_10',
+                        handler: 'onClearPayType',
+                        margin: '0 0 0 5',
+                        width : 20,
+                        height : 20,
+                    },{
+                        xtype : 'checkbox',
+                        width : 40,
+                        margin : '0 0 0 20',
+                        fieldLabel : 'Amount',
+                        labelWidth : 40,
+                        dataindex : 'amt10',
+                        reference : 'amt10',
+                    }, {
+                        xtype : 'button',
+                        iconCls: 'x-fa fa-trash',
+                        tooltip : 'Delete Pay Type',
+                        handler : 'onDeletePayType',
+                        reference: '_10',
+                        margin : '0 0 0 38',
+                        width : 20,
+                        height : 20,
+                        style: {
+                            background: 'white',
+                            borderColor: 'white',
+                            color: 'white'
+                        }
+
+                    }]
+                }]
+            }]
+        }],
+        listeners : {
+            itemclick : 'onBatchDefaultsGridRecordSelect',
+        },
+        store:{
+            fields: ['workStartDate', 'workEndDate', 'workLocation', 'payUnits1', 'payUnits2', 'payUnits3', 'payUnits4', 'payUnits5', 'payUnits6', 'payUnits7', 'payUnits8', 'payUnits9', 'payUnits10', 'payTypeDescription1', 'payTypeDescription2', 'payTypeDescription3', 'payTypeDescription4', 'payTypeDescription5', 'payTypeDescription6', 'payTypeDescription7', 'payTypeDescription8', 'payTypeDescription9', 'payTypeDescription10', 'amt1', 'amt2', 'amt3', 'amt4', 'amt5', 'amt6', 'amt7', 'amt8', 'amt9', 'amt10']
+        }
+    }],
+    listeners: {
+        afterrender: 'onBatchDefaultsAfterRender',
+        beforeClose: 'onBeforeClose'
     }
-});
+})
