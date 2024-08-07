@@ -14,6 +14,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
     isClose : false,
     view : null,
     isCloseTimecardScreen : false,
+    errorWindow : null,
 
     onAddPayType: function (btn) {
         var me = this;
@@ -1206,50 +1207,58 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
         me.lookupReference('delete').setDisabled(!enable);
     },
     ErrorWindow: function (title, message,buttonText, callback,field,newValue,oldValue,hideCancel) {
-        var errorWindow = Ext.create('Ext.window.Window', {
-            title: title,
-            width: 300,
-            height: 120,
-            modal: true,
-            closable: false,
-            resizable: false,
-            alwaysOnTop: true,
-            items: [{
-                xtype: 'container',
-                padding: 10,
-                html: message
-            }],
-            buttons: [{
-                text: buttonText ? buttonText : 'OK',
-                handler: function () {
-                    if(hideCancel && field != null && field != undefined) {
-                        field.setValue(oldValue);
+        var me = this;
+        if(me.errorWindow == null) {
+            var errorWindow = Ext.create('Ext.window.Window', {
+                title: title,
+                width: 300,
+                height: 120,
+                modal: true,
+                closable: false,
+                resizable: false,
+                alwaysOnTop: true,
+                items: [{
+                    xtype: 'container',
+                    padding: 10,
+                    html: message
+                }],
+                buttons: [{
+                    text: buttonText ? buttonText : 'OK',
+                    handler: function () {
+                        if (hideCancel && field != null && field != undefined) {
+                            field.setValue(oldValue);
+                        }
+                        errorWindow.close();
+                        if (callback) {
+                            callback('ok', errorWindow);
+                        }
                     }
-                    errorWindow.close();
-                    if (callback) {
-                        callback('ok');
+                }, {
+                    text: 'No',
+                    hidden: hideCancel ? true : false,
+                    handler: function () {
+                        errorWindow.close();
+                        if (field != null && field != undefined) {
+                            field.setValue(oldValue);
+                        }
+                    }
+                }],
+                listeners: {
+                    // focus ok button on show
+                    show: function () {
+                        var okButton = this.down('button[text="' + (buttonText ? buttonText : 'OK') + '"]');
+                        if (okButton) {
+                            okButton.focus();
+                        }
+                    },
+                    close: function () {
+                        me.errorWindow = null;
                     }
                 }
-            },{
-                text: 'No',
-                hidden: hideCancel ? true : false,
-                handler: function () {
-                    errorWindow.close();
-                    if(field != null && field != undefined) {
-                        field.setValue(oldValue);
-                    }
-                }
-            }],
-            listeners: {
-                afterrender: function() {
-                    var okButton = this.down('button[text="' + (buttonText ? buttonText : 'OK') + '"]');
-                    if (okButton) {
-                        okButton.focus();
-                    }
-                }
-            }
-        });
-        errorWindow.show();
+            });
+            me.errorWindow = errorWindow;
+            errorWindow.show();
+        }
     },
     showProgressWin : function(msg, progressText) {
         // Progress msg
