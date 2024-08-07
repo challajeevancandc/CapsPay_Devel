@@ -64,6 +64,7 @@ import com.capspay.quartz.schedule.UploadFileDetailsDto;
 import com.capspay.queue.rabbit.ConsumerProcessService;
 import com.capspay.service.awsS3.S3Service;
 import com.capspay.service.batch.TimecardService;
+import com.capspay.service.client.ClientEmployeeService;
 import com.capspay.service.client.ClientService;
 import com.capspay.service.client.ProjectService;
 import com.capspay.service.common.NoteService;
@@ -73,6 +74,7 @@ import com.capspay.service.eor.impl.EmployeeType;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnService;
 import com.capspay.service.projects.BatchService;
+import com.capspay.service.projects.ProjectEmployeeService;
 import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.service.security.UserService;
@@ -307,6 +309,12 @@ public class ExternalController extends ErrorHandlingController {
 
     @Autowired
     ClientCoordinatorDao coordinatorDao;
+
+    @Autowired
+    private ClientEmployeeService clientEmployeeService;
+
+    @Autowired
+    private ProjectEmployeeService projectEmployeeService;
 
     @RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -7121,4 +7129,72 @@ public class ExternalController extends ErrorHandlingController {
         return response;
     }
 
+    @RequestMapping(value = "/externalController/saveOrUpdateProjectEmployee", method = RequestMethod.POST, headers = "Accept=application/json")
+    public Map<String, Object> saveOrUpdateProjectEmployee(@RequestBody ProjectEmployeeDto projectEmployeeDto) throws Exception {
+        projectEmployeeDto = encodeClass(ProjectEmployeeDto.class, projectEmployeeDto);
+        Map<String, Object> responseParams = new LinkedHashMap<String, Object>();
+        PayrollInput payrollInputData = new PayrollInput();
+        ObjectMapper mapper = new ObjectMapper();
+        payrollInputData.setPayrollInputSource(CommonUtil.nullCheck(projectEmployeeDto.getSource()));
+        payrollInputData.setPayrollInputType("saveOrUpdateProjectEmployee");
+        payrollInputData.setIsErrored(0);
+        payrollInputData.setIsProcessed(0);
+        try {
+            payrollInputData.setPayrollInput(mapper.writeValueAsString(projectEmployeeDto));
+            payrollInputData = payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, CommonUtil.nullCheck(projectEmployeeDto.getUpdateUser()));
+            String errMsg = EMPTY_STRING;
+            String lastName = escapeHtml(projectEmployeeDto.getLastName());
+            String firstName = escapeHtml(projectEmployeeDto.getFirstName());
+            String ssn = escapeHtml(projectEmployeeDto.getSsn());
+            errMsg = CommonUtil.checkSSNIsValidOrNot(ssn);
+            if(!errMsg.isEmpty()){
+                throw new Exception(errMsg);
+            }
+            if(CommonUtil.nullCheck(lastName).isEmpty()){
+                throw new Exception("LastName is required");
+            }
+            if(CommonUtil.nullCheck(firstName).isEmpty()){
+                throw new Exception("firstName is required");
+            }
+            if(CommonUtil.nullCheck(projectEmployeeDto.getClientId()) == 0){
+                throw new Exception("ClientId is required");
+            }
+            if(CommonUtil.nullCheck(projectEmployeeDto.getProjectId()) == 0){
+                throw new Exception("ProjectId is required");
+            }
+            if(CommonUtil.nullCheck(projectEmployeeDto.getEorId()) == 0){
+                throw new Exception("EorId is required");
+            }
+            List<EorClientEmployeeDto> clientEmployeeSearchList = clientEmployeeService.getClientEmployeeSearchList(projectEmployeeDto.getClientId(), projectEmployeeDto.getProjectId(), lastName, firstName, ssn, projectEmployeeDto.getEorId());
+            if(clientEmployeeSearchList.isEmpty()){
+                projectEmployeeDto = projectEmployeeService.saveOrUpdateTEAMProjectEmployee(projectEmployeeDto);
+            }else if(clientEmployeeSearchList.size() > 0){
+                projectEmployeeDto.setClientEmployeeId(clientEmployeeSearchList.get(0).getClientEmployeeId());
+                projectEmployeeDto.setEorEmployeeId(clientEmployeeSearchList.get(0).getEorEmployeeId());
+                projectEmployeeDto.setEmployeeType(clientEmployeeSearchList.get(0).getEmployeeType());
+                projectEmployeeDto.setEmployeeTypeId(clientEmployeeSearchList.get(0).getEmployeeTypeId());
+                projectEmployeeDto = projectEmployeeService.saveOrUpdateTEAMProjectEmployee(projectEmployeeDto);
+            }
+            if(!CommonUtil.nullCheck(projectEmployeeDto.getMessage()).isEmpty()){
+                responseParams.put("isSuccess", 0);
+                responseParams.put("message", "The project employee was not saved due to the following error: |" + projectEmployeeDto.getMessage());
+                payrollInputData.setIsErrored(1);
+                payrollInputData.setException(projectEmployeeDto.getMessage());
+                payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, CommonUtil.nullCheck(projectEmployeeDto.getUpdateUser()));
+            }else{
+                responseParams.put("isSuccess", 1);
+                responseParams.put("message", "Project Employee saved successfully");
+                payrollInputData.setIsErrored(0);
+                payrollInputData.setIsProcessed(1);
+                payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, CommonUtil.nullCheck(projectEmployeeDto.getUpdateUser()));
+            }
+        } catch (Exception e) {
+            responseParams.put("isSuccess", 0);
+            responseParams.put("message", e.getMessage());
+            payrollInputData.setIsErrored(1);
+            payrollInputData.setException(e.getMessage());
+            payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, CommonUtil.nullCheck(projectEmployeeDto.getUpdateUser()));
+        }
+        return responseParams;
+    }
 }
