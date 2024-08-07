@@ -1116,7 +1116,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 								Money.zero(),  // YTD
 								Money.zero(),  // limit
 								Money.zero(), // percent
-								false,  // catchUp
+								isCatchUp,  // catchUp
 								Money.zero(), // employerContribution
 								Money.zero(), // employerContributionYTD
 								Money.zero(), // employerContributionPercent
