@@ -108,7 +108,7 @@ public class ProjectEmployeeDto implements Serializable {
 	private String agentNum;
 	private String employeeType;
 	private String corporationName;
-	
+	private String source;
 	
 	public Integer getIsPayToAgent() {
 		return isPayToAgent;
@@ -878,6 +878,8 @@ public class ProjectEmployeeDto implements Serializable {
 		this.corporationName = corporationName;
 	}
 
-	
+	public String getSource(){return source;}
+
+	public void setSource(String source){this.source = source;}
 
 }
