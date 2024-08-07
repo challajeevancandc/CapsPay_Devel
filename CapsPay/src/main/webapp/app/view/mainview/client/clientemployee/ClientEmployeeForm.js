@@ -34,6 +34,12 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeForm', {
 		hidden : true,
 		name : 'updateCount'
 	},
+		{
+		xtype: 'customtextfield',
+		fieldLabel: 'originalSsn',
+		hidden: true,
+		name: 'originalSsn'
+		},
 	/* end */
 	{
 		xtype : 'customtextfield',
@@ -61,14 +67,10 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeForm', {
 			maxWidth : 250,
 			width : '35%',
 			labelWidth : 125,
-			// allowBlank : false,
 			name : 'sscn',
 			reference : 'txtSsn',
-			//maskRe : /[+0-9]/,
 			maskType : 'sscn',
 			//add input mask plugin
-			//plugins : 'inputmask',
-			//pluginId : 'inputmask',
 			plugins : {
 				ptype : 'inputmask',
 				mask : '999-99-9999'
@@ -79,7 +81,8 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeForm', {
 			enableKeyEvents : true,
 			listeners : {
 				change : 'onSsnKeyUp',
-				specialkey: 'onSpecialKey'
+				specialkey: 'onSpecialKey',
+				keyup:'keyup'
 			}
 		}, {
 			xtype : 'textfield',

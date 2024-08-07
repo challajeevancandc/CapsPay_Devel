@@ -32,7 +32,6 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployee', {
 		enablePaging : {
 			storeName : '{clientEmployeeList}'
 		},
-
 		columns : [{
 			xtype : 'rownumberer',
 			minWidth : 50
@@ -85,8 +84,12 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployee', {
 								target: view1.el,
 								// Each grid row causes its own separate show and hide.
 								style:{
-									backgroundColor: 'Blue', color: 'White', borderColor: 'White', borderStyle: 'solid'
+									backgroundColor: '#1E88E5',
+									color: '#1E88E5',
+									borderColor: 'White',
+									borderStyle: 'solid'
 								},
+								shadow: false,
 								delegate:'td[data-columnid="maskedSsn"]',
 								// Moving within the row should not hide the tip.
 								trackMouse: true,

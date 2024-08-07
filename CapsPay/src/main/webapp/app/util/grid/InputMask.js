@@ -9,17 +9,18 @@ Ext.define('CapsPay.util.grid.InputMask', {
         };
     },
     onRender: function () {
-        var cmp = this.getCmp();
+        var me=this;
+        var cmp = me.getCmp();
         cmp.actualValue = '';
-        cmp.inputEl.on('keyup', this.keyup, this);
-         //cmp.inputEl.on('change', this.onInput, this);
+        cmp.inputEl.on('keyup', me.keyup, me);
     },
     keyup: function (event) {
+        var me = this;
         var key = event.event.key;
         if (key == 'Backspace' || key == 'Delete') {
-            this.onInput(true);
+            me.onInput(true);
         } else if(key >= 0 && key <= 9){
-            this.onInput(false);
+            me.onInput(false);
         }
     },
     onInput: function (isDeleteOrBackspace) {
@@ -27,13 +28,12 @@ Ext.define('CapsPay.util.grid.InputMask', {
         if (isDeleteOrBackspace) {
             if(cmp.getValue() == ""){
                 cmp.actualValue = '';
-            }else{
-                cmp.actualValue = cmp.actualValue.slice(0, -1);
             }
         } else {
             // Otherwise, add the last input character to actualValue
             cmp.actualValue = cmp.actualValue + cmp.getValue().slice(-1);
         }
+        // Reset actualValue when row is changed
         if (cmp.getValue().replaceAll('-', '').length < 10) {
             var maskedValue = '';
             switch (cmp.rawValue.replaceAll('-', '').length) {
@@ -74,10 +74,8 @@ Ext.define('CapsPay.util.grid.InputMask', {
         } else {
             cmp.setValue(cmp.getValue().slice(0, -1));
         }
-    },change: function (cmp, newValue, oldValue, eOpts) {
-        var cmp = this.getCmp();
-        cmp.setValue(cmp.getValue().replaceAll('-', ''));
     },
+
     //add constructor
     constructor: function (config) {
         this.initConfig(config);
@@ -85,5 +83,23 @@ Ext.define('CapsPay.util.grid.InputMask', {
     //add 0-param constructor
     constructor: function () {
         this.initConfig();
-    }
+    },
+    getCursorPosition: function () {
+        var me = this;
+        var cmp = this.getCmp();
+        var el = cmp.inputEl.el.dom;
+        return el.selectionStart || 0;
+    },
+
+// Function to get the index of the character being deleted
+    getDeletedIndex: function (event) {
+        var me = this;
+        var cursorPosition = me.getCursorPosition();
+        if (event.event.key === 'Backspace') {
+            return Math.max(cursorPosition - 1, 0);
+        } else if (event.event.key === 'Delete') {
+            return cursorPosition;
+        }
+        return -1; // Not a delete action
+    },
 });

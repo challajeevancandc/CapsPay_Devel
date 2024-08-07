@@ -8,9 +8,9 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 	extend : 'Ext.app.ViewController',
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
 	alias : 'controller.client-clientemployee-viewctrl',
-	isSsnChanged : false,
-	sscn : '',
-	unmaskedsscn: '',
+	tempSsn:'',
+	originalSsn:'',
+	cursorPosition:-1,
 	populateClientEmployeeListBasedUponClient : function(component, eOpts) {
 		var me = this;
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
@@ -59,17 +59,17 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 		var txtSsn = me.lookupReference('txtSsn').getValue();
 		var txtSsn1 = txtSsn.replace("-", "");
 		formFieldValues.ssn = txtSsn1.replace("-", "");
-		//formFieldValues.ssn=me.encryptData(formFieldValues.ssn);
 		formFieldValues.clientId = clientHeaderCmb.getValue();
 		formFieldValues.userId = Helper.getLoginData().userId;
 		if (me.clientEmployeeValid()) {
-			if(me.isSsnChanged && me.currentGrid!==undefined && me.currentGrid.getSelection()!==undefined && me.currentGrid.getSelection().length>0){
-				formFieldValues.sscn =me.encryptData(me.currentGrid.getSelection()[0].data.tempSsn);
-			}else{
-				formFieldValues.sscn = me.sscn;
-			}
+			me.sscn=me.originalSsn;
+			formFieldValues.sscn = me.sscn;
+			formFieldValues.ssn='';
 			if (formFieldValues.clientEmployeeId != null && formFieldValues.clientEmployeeId != '') {
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+				if(formFieldValues.sscn.length==4){
+					formFieldValues.sscn='';
+				}
 			} else { // new record saving
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
@@ -79,13 +79,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 		var me = this;
 		 var txtSsn = me.lookupReference('txtSsn');
 		 var ssn = txtSsn.getValue();
-		// Mixin - function to save the form/update the record
-		if(me.isSsnChanged){
-			ssn=me.encryptData(me.currentGrid.getSelection()[0].data.tempSsn);
-			//me.lookupReference('txtSsn').setValue(formFieldValues.ssn);
-		}else{
-			ssn=me.sscn;
-		}
+		ssn=me.originalSsn;
 		ssn = ssn.replace(/-/g, "");
 		var regExp = /^\d{9}$/;
 		if (!regExp.test(ssn)) {
@@ -101,8 +95,18 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 		var currentForm = me.lookupReference('clientEmployeeForm');
 		if (selectedRecord != undefined) {
 			eorEmployeeBn.enable();
-			selectedRecord.data.tempSsn=selectedRecord.data.sscn;
-			selectedRecord.data.sscn=selectedRecord.data.maskedSsn;
+			if(me.originalSsn==''){
+				selectedRecord.data.originalSsn=me.decrypt(selectedRecord.data.sscn);
+				me.originalSsn=selectedRecord.data.originalSsn;
+			}
+			if(selectedRecord.data.sscn!=undefined && selectedRecord.data.sscn!='' && selectedRecord.data.sscn.includes('X') && me.tempSsn!='' && me.tempSsn!=undefined){
+				selectedRecord.data.tempSsn=me.tempSsn;
+				selectedRecord.data.sscn=selectedRecord.data.maskedSsn;
+			}else{
+				selectedRecord.data.tempSsn=selectedRecord.data.sscn;
+				selectedRecord.data.sscn=selectedRecord.data.maskedSsn;
+			}
+			selectedRecord.data.amEmployeeNumber = me.decrypt(selectedRecord.data.amEmployeeNumber);
 			currentForm.loadRecord(selectedRecord);
 		} else {
 			eorEmployeeBn.disable();
@@ -113,9 +117,15 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 	},
 	onClearBtnClick : function(btn) {
 		var me = this;
-		me.unmaskedsscn='';
 		var eorEmployeeBn = Ext.ComponentQuery.query('button[text="EOR-Emp"]', me.getView())[0];
 		eorEmployeeBn.disable();
+		if(me.lookupReference('clientEmployeeGrid').getSelectionModel().getSelection()!=undefined && me.lookupReference('clientEmployeeGrid').getSelectionModel().getSelection().length>0){
+			if(me.lookupReference('clientEmployeeGrid').getSelectionModel().getSelection()[0].data.sscn!=undefined && me.lookupReference('clientEmployeeGrid').getSelectionModel().getSelection()[0].data.sscn!='' && me.lookupReference('clientEmployeeGrid').getSelectionModel().getSelection()[0].data.sscn.includes('X')){
+				me.tempSsn=me.lookupReference('clientEmployeeGrid').getSelectionModel().getSelection()[0].data.tempSsn;
+			}else{
+				me.tempSsn=me.lookupReference('clientEmployeeGrid').getSelectionModel().getSelection()[0].data.sscn;
+			}
+		}
 		me.resetFormFields(me.lookupReference('clientEmployeeForm'));
 	},
 
@@ -182,70 +192,49 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 			return '';
 		}
 	},
-	maskSscn: function (sscn) {
+	onSsnKeyUp : function (field, newValue, oldValue) {
 		const me=this;
-		return 'XXX-XX-'+me.decrypt(sscn).substring(5,9);
-	},
-	onSsnKeyUp : function (txtSsn,cmp,eOpts) {
-		const me=this;
-		if(cmp.length==1){
-			me.unmaskedsscn=me.unmaskedsscn+cmp;
-		}
-		else if(cmp.length==4){
-			me.unmaskedsscn=me.unmaskedsscn.substring(0,5)+cmp;
-		}else if(cmp.length>1 && cmp.length<=5){
-			me.unmaskedsscn=me.unmaskedsscn+cmp.substring(cmp.length-1);
-		}
-		else if(cmp==='' && txtSsn.actualValue.length===1 && me.lookupReference('txtSsn').getValue()!=''){
-			me.unmaskedsscn=me.unmaskedsscn+txtSsn.actualValue;
-		}else if((txtSsn.rawValue===''||txtSsn.rawValue.length==0) && me.lookupReference('txtSsn').getValue()===''){
-			me.unmaskedsscn='';
-		}
-		if(txtSsn.rawValue.length==3 || txtSsn.rawValue.length==6){
-			me.lookupReference('txtSsn').setValue(txtSsn.rawValue+'-');
-			me.isSsnChanged = false;
-		}
-		me.currentGrid=me.lookupReference('clientEmployeeGrid');
-		if(me.currentGrid!=undefined && me.currentGrid.getSelection()!==undefined && me.currentGrid.getSelection().length>0){
-			if(txtSsn.rawValue==me.currentGrid.getSelection()[0].data.maskedSsn){
-				me.isSsnChanged = true;
-			}
-		}else{
-			me.isSsnChanged = false;
-		}
-		txtSsn.rawValue = txtSsn.rawValue.replaceAll("-", "");
-		var ssn=''
-		if(me.currentGrid!=undefined && me.currentGrid.getSelection()!==undefined && me.currentGrid.getSelection().length>0){
-			if(me.currentGrid.getSelection()[0].data.tempSsn!=undefined && me.currentGrid.getSelection()[0].data.tempSsn!=''){
-				ssn=me.encryptData(me.currentGrid.getSelection()[0].data.tempSsn);
-			}else{
-				ssn=me.encryptData(me.currentGrid.getSelection()[0].data.sscn);
-			}
-		}
-		for(var i=0;i<ssn.length;i++){
-			if(txtSsn.rawValue.charAt(i)=='X'){
-				txtSsn.rawValue=txtSsn.rawValue.substring(0,i)+ssn.charAt(i)+txtSsn.rawValue.substring(i+1);
-				me.isSsnChanged = false;
-				//break;
-			}
-		}
-		if(ssn='' || ssn==undefined || ssn.length==0){
-			me.isSsnChanged = true;
-		}
-		if(me.unmaskedsscn.length==9){
-			me.isSsnChanged = false;
-			me.sscn=me.unmaskedsscn;
-		}else{
-			me.sscn=txtSsn.rawValue;
+		let index;
+		if (field.rawValue.length == 3 || field.rawValue.length == 6) {
+			me.lookupReference('txtSsn').setValue(field.rawValue + '-');
 		}
 	},
 
 	onSpecialKey : function (txtSsn, e) {
 		const me=this;
-		if (e.getKey() == e.BACKSPACE || e.getKey() == e.DELETE) {
-			me.unmaskedsscn=me.unmaskedsscn.substring(0,me.unmaskedsscn.length-1);
-			console.log(me.unmaskedsscn);
+		if (e.getKey() == e.BACKSPACE) {
+			me.cursorPosition= Math.max(me.cursorPosition - 1, 0);
+		} else if (e.getKey() == e.DELETE) {
+			return me.cursorPosition;
 		}
-	}
+	},
+	keyup: function(field) {
+		var me=this;
+		var index=me.getDeletedIndex(field);
+		field.originalValue = field.getValue().replace(/\D/g, ''); // Update original SSN on keyup
+		 if(field.originalValue!='' && field.originalValue.length==4){
+			me.originalSsn=me.originalSsn.substring(0,5)+field.originalValue;
+		}
+		 else if(field.actualValue!='' && field.rawValue.length<=7){
+			 if(me.cursorPosition==4 || me.cursorPosition==5){
+				 me.cursorPosition=me.cursorPosition-1;
+			 }else if(me.cursorPosition==7){
+				 me.cursorPosition=me.cursorPosition-2;
+			 }
+			 me.originalSsn=me.originalSsn.slice(0, me.cursorPosition-1) + field.actualValue.slice(-1)+me.originalSsn.slice(me.cursorPosition);
+		}
+	},
+	getCursorPosition: function (event) {
+		var me = this;
+		var el=event.inputEl.el.dom;
+		return el.selectionStart || 0;
+	},
+
+    // Function to get the index of the character being deleted
+	getDeletedIndex:function (event) {
+		var me=this;
+		me.cursorPosition = me.getCursorPosition(event);
+		return -1; // Not a delete action
+	},
 
 });
