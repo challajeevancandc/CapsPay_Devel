@@ -18,8 +18,20 @@ Ext.define('CapsPay.util.grid.InputMask', {
         var me = this;
         var key = event.event.key;
         if (key == 'Backspace' || key == 'Delete') {
+            var cursorPosition= me.getCursorPosition();
+            // Delay setting the cursor position to ensure DOM update is complete
+            Ext.defer(function () {
+                me.getCmp().inputEl.focus(); // Make sure the field is focused
+                me.getCmp().inputEl.dom.setSelectionRange(cursorPosition, cursorPosition);
+            }, 5);
             me.onInput(true);
         } else if(key >= 0 && key <= 9){
+            var cursorPosition1= me.getCursorPosition();
+            // Delay to ensure value update before setting cursor position
+            Ext.defer(function () {
+                me.getCmp().inputEl.focus(); // Make sure the field is focused
+                me.getCmp().inputEl.dom.setSelectionRange(cursorPosition1, cursorPosition1);
+            }, 5); // Adjust the delay if needed
             me.onInput(false);
         }
     },
@@ -86,7 +98,7 @@ Ext.define('CapsPay.util.grid.InputMask', {
     },
     getCursorPosition: function () {
         var me = this;
-        var cmp = this.getCmp();
+        var cmp = me.getCmp();
         var el = cmp.inputEl.el.dom;
         return el.selectionStart || 0;
     },

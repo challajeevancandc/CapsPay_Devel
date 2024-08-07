@@ -37,6 +37,10 @@ public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility
 			clientEmployeeDtoList= this.clientEmployeeDao.getClientEmployeeList(clientId, lastName, page, startIndex, pageSize, sortColumn, sortOrder, filterParam);
 			for(ClientEmployeeDto clientEmployeeDto : clientEmployeeDtoList) {
 				clientEmployeeDto.setSscn(CommonUtil.encryptData(clientEmployeeDto.getSscn()));
+				if(clientEmployeeDto.getAmEmployeeNumber()!=null && !clientEmployeeDto.getAmEmployeeNumber().isEmpty()) {
+					clientEmployeeDto.setMaskedAmEmployeeNumber("XXX-XX-"+clientEmployeeDto.getAmEmployeeNumber().substring(5));
+					clientEmployeeDto.setAmEmployeeNumber(CommonUtil.encryptData(clientEmployeeDto.getAmEmployeeNumber()));
+				}
 			}
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
@@ -101,8 +105,13 @@ public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility
 				BeanUtils.copyProperties(clientEmployee, clientEmployeeDto);
 			}
 			clientEmployeeDto.setMaskedSsn("XXX-XX-"+clientEmployeeDto.getSscn().substring(5));
+			if(clientEmployeeDto.getAmEmployeeNumber()!=null && !clientEmployeeDto.getAmEmployeeNumber().isEmpty()){
+				clientEmployeeDto.setMaskedAmEmployeeNumber("XXX-XX-"+clientEmployeeDto.getAmEmployeeNumber().substring(5));
+				clientEmployeeDto.setMaskedAmEmployeeNumber("XXX-XX-"+clientEmployeeDto.getAmEmployeeNumber().substring(5));
+			}
 			if(clientEmployeeDto.getClientEmployeeId()!=null && clientEmployeeDto.getClientEmployeeId()>0) {
 				clientEmployeeDto.setSscn(CommonUtil.encryptData(clientEmployeeDto.getSscn()));
+				clientEmployeeDto.setAmEmployeeNumber(CommonUtil.encryptData(clientEmployeeDto.getAmEmployeeNumber()));
 			}
 			return clientEmployeeDto;
 		} catch (Exception e) {

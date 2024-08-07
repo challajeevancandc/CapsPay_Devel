@@ -11,6 +11,8 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 	tempSsn:'',
 	originalSsn:'',
 	cursorPosition:-1,
+	originalAmEmployeeNumber:'',
+	amSsnCursorPosition:-1,
 	populateClientEmployeeListBasedUponClient : function(component, eOpts) {
 		var me = this;
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
@@ -65,11 +67,16 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 			me.sscn=me.originalSsn;
 			formFieldValues.sscn = me.sscn;
 			formFieldValues.ssn='';
+			if(formFieldValues.amEmployeeNumber!=null && formFieldValues.amEmployeeNumber!=''){
+				formFieldValues.amEmployeeNumber=me.originalAmEmployeeNumber;
+			}else if(formFieldValues.amEmployeeNumber==null || formFieldValues.amEmployeeNumber==''){
+				formFieldValues.amEmployeeNumber='';
+			}
 			if (formFieldValues.clientEmployeeId != null && formFieldValues.clientEmployeeId != '') {
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
-				if(formFieldValues.sscn.length==4){
-					formFieldValues.sscn='';
-				}
+				// if(formFieldValues.sscn.length==4){
+				// 	formFieldValues.sscn='';
+				// }
 			} else { // new record saving
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
@@ -99,6 +106,10 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 				selectedRecord.data.originalSsn=me.decrypt(selectedRecord.data.sscn);
 				me.originalSsn=selectedRecord.data.originalSsn;
 			}
+			if(me.originalAmEmployeeNumber==''){
+				selectedRecord.data.originalAmEmployeeNumber = me.decrypt(selectedRecord.data.amEmployeeNumber);
+				me.originalAmEmployeeNumber=selectedRecord.data.originalAmEmployeeNumber;
+			}
 			if(selectedRecord.data.sscn!=undefined && selectedRecord.data.sscn!='' && selectedRecord.data.sscn.includes('X') && me.tempSsn!='' && me.tempSsn!=undefined){
 				selectedRecord.data.tempSsn=me.tempSsn;
 				selectedRecord.data.sscn=selectedRecord.data.maskedSsn;
@@ -106,7 +117,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 				selectedRecord.data.tempSsn=selectedRecord.data.sscn;
 				selectedRecord.data.sscn=selectedRecord.data.maskedSsn;
 			}
-			selectedRecord.data.amEmployeeNumber = me.decrypt(selectedRecord.data.amEmployeeNumber);
+			selectedRecord.data.amEmployeeNumber = selectedRecord.data.maskedAmEmployeeNumber;
 			currentForm.loadRecord(selectedRecord);
 		} else {
 			eorEmployeeBn.disable();
@@ -235,5 +246,40 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 		me.cursorPosition = me.getCursorPosition(event);
 		return -1; // Not a delete action
 	},
+	amSsnChange : function (field, newValue, oldValue) {
+		const me=this;
+		if (field.rawValue.length == 3 || field.rawValue.length == 6) {
+			me.lookupReference('amEmployeeNumber').setValue(field.rawValue + '-');
+		}
+	},
 
+	amSsnSpecialKey : function (txtSsn, e) {
+		const me=this;
+		if (e.getKey() == e.BACKSPACE) {
+			me.amSsnCursorPosition= Math.max(me.amSsnCursorPosition - 1, 0);
+		} else if (e.getKey() == e.DELETE) {
+			return me.amSsnCursorPosition;
+		}
+	},
+	amSsnKeyup: function(field) {
+		var me=this;
+		me.getDeletedIndex1(field);
+		field.originalValue = field.getValue().replace(/\D/g, ''); // Update original SSN on keyup
+		if(field.originalValue!='' && field.originalValue.length==4){
+			me.originalAmEmployeeNumber=me.originalAmEmployeeNumber.substring(0,5)+field.originalValue;
+		}
+		else if(field.actualValue!='' && field.rawValue.length<=7){
+			if(me.amSsnCursorPosition==4 || me.amSsnCursorPosition==5){
+				me.amSsnCursorPosition=me.amSsnCursorPosition-1;
+			}else if(me.amSsnCursorPosition==7){
+				me.amSsnCursorPosition=me.amSsnCursorPosition-2;
+			}
+			me.originalAmEmployeeNumber=me.originalAmEmployeeNumber.slice(0, me.amSsnCursorPosition-1) + field.actualValue.slice(-1)+me.originalAmEmployeeNumber.slice(me.amSsnCursorPosition);
+		}
+	},
+	getDeletedIndex1:function (event) {
+		var me=this;
+		me.amSsnCursorPosition = me.getCursorPosition(event);
+		return -1; // Not a delete action
+	},
 });

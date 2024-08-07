@@ -40,6 +40,12 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeForm', {
 		hidden: true,
 		name: 'originalSsn'
 		},
+		{
+		xtype: 'customtextfield',
+		fieldLabel: 'originalAmEmployeeNumber',
+		hidden: true,
+		name: 'originalAmEmployeeNumber'
+		},
 	/* end */
 	{
 		xtype : 'customtextfield',
@@ -118,12 +124,27 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeForm', {
 		reference : 'stateCombo',
 		name : 'sutaState'
 	}, {
-		xtype : 'customtextfield',
+		xtype : 'textfield',
 		fieldLabel : 'A/M Emp Num (SSN)',
 		maxWidth : 250,
 		width : '100%',
 		name : 'amEmployeeNumber',
-		maxLength : 20
+			reference : 'amEmployeeNumber',
+			//maxLength : 20,
+			maskType: 'amEmployeeNumber',
+			plugins : {
+				ptype : 'inputmask',
+				mask : '999-99-9999'
+			},
+			emptyText : '___-__-____',
+			maxLength : 11,
+			enforceMaxLength : true,
+			enableKeyEvents : true,
+			listeners : {
+				change : 'amSsnChange',
+				specialkey: 'amSsnSpecialKey',
+				keyup:'amSsnKeyup'
+			}
 	}, {
 		xtype : 'container',
 		layout : 'hbox',

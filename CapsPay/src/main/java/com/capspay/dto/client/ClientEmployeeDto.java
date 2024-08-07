@@ -28,6 +28,8 @@ public class ClientEmployeeDto implements Serializable {
 	private String message;
 
 	private String maskedSsn;
+
+	private String maskedAmEmployeeNumber;
 	
 
 	public Integer getClientEmployeeId() {
@@ -188,5 +190,13 @@ public class ClientEmployeeDto implements Serializable {
 
 	public void setMaskedSsn(String maskedSsn) {
 		this.maskedSsn = maskedSsn;
+	}
+
+	public String getMaskedAmEmployeeNumber() {
+		return maskedAmEmployeeNumber;
+	}
+
+	public void setMaskedAmEmployeeNumber(String maskedAmEmployeeNumber) {
+		this.maskedAmEmployeeNumber = maskedAmEmployeeNumber;
 	}
 }
