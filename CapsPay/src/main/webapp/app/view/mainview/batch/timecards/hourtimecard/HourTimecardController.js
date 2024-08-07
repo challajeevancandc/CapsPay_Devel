@@ -3320,7 +3320,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			}
 		}
 		for(var i=0;i<selectedRecord.length;i++){
-			if(selectedRecord[0].data.workStartDate != Ext.Date.format(new Date(selectedRecord[i].data.workStartDate),'Y-m-d') ){
+			if(Ext.util.Format.date(selectedRecord[0].data.workStartDate,'Y-m-d') != Ext.util.Format.date(selectedRecord[i].data.workStartDate,'Y-m-d') ){
 				Helper.showMessage('Warning', "All records must have same start date.", null, Ext.MessageBox.WARNING);
 				return;
 			}
