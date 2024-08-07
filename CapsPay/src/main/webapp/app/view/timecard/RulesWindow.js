@@ -27,6 +27,9 @@ Ext.define('CapsPay.view.timecard.RulesWindow', {
 	},
 	items : [{
 		xtype : 'grid',
+		viewConfig : {
+			enableTextSelection : true,
+		},
 		itemId : 'rulesGrid',
 		flex : 1,
 		scrollable : true,
