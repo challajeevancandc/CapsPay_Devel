@@ -194,7 +194,6 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 	},
 	onSsnKeyUp : function (field, newValue, oldValue) {
 		const me=this;
-		let index;
 		if (field.rawValue.length == 3 || field.rawValue.length == 6) {
 			me.lookupReference('txtSsn').setValue(field.rawValue + '-');
 		}
