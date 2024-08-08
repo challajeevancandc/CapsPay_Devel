@@ -2796,6 +2796,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				me.lookupReference('agentAddressField').hide();
 			}
 			if (me.isExternalUser == 1) {
+				if (me.getStore('eorEmpolyeeExternalSearchList').count() == 0) {
+					me.lookupReference('lastNameField').setValue('');
+					me.lookupReference('firstNameField').setValue('');
+					me.lookupReference('employeeTypeField').setValue('');
+					me.lookupReference('corporationNameField').setValue('');
+					me.lookupReference('agentNameField').setVisible('');
+					me.lookupReference('agentAddressField').setVisible('');
+				}
 				ssnField.setValue(externalSsn);
 				lastNameTextField.focus();
 			} else if(timecardHeaderRecord.data.isCEDraft ==1 || timecardHeaderRecord.data.isPEDraft ==1){
