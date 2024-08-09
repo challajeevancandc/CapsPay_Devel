@@ -1850,6 +1850,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		// write code here to recalculate fringes
 		var me = this;
 		var calculateAccruals = true;
+		me.lookupReference('recalculateFringeButton').disable();
 		if (hourcardDetail.get('batchType') != null && hourcardDetail.get('batchType').toUpperCase() == 'ACCR-PAYOUT') {
 			calculateAccruals = false;
 		}
@@ -1871,6 +1872,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					var hourcardList = me.getStore('hourTimecardList');
 					if (hourcardList) {
 						var timecardHeaderId = hourcardList.getAt(0).get('timecardHeaderId');
+						me.lookupReference('recalculateFringeButton').enable();
 						var hourcardDetail = Ext.decode(response.responseText);
 						if (!hourcardDetail) {
 							var fringeErrorWindow = Ext.create('CapsPay.view.timecard.fringe.FringeErrorWindow');
@@ -1893,6 +1895,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			},
 			failure : function(response) {
 				if (response.responseText) {
+					me.lookupReference('recalculateFringeButton').enable();
 					Ext.Msg.alert('Error', response.responseText);
 				} else {
 					//Ext.Msg.alert('Whoops', 'Something wrong happened!');
