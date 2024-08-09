@@ -1,7 +1,9 @@
 package com.capspay.dao.rules.impl;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -70,6 +72,23 @@ public class SickTimeAccrualRulesDaoImpl implements SickTimeAccrualRulesDao {
 	public List<SickTimeAccrualRulesDto> getSickTimeAccrualRulesComboList() {
 		logger.info("SickTimeAccrualRulesDaoImpl -> getSickTimeAccrualRulesComboList");
 		return sessionTemplate.selectList("clientSickTimeAccrualRuleSqlMap.getSickTimeAccrualRulesComboList");
+	}
+
+	@Override
+	public Integer isRuleInUse(Integer sickTimeAccrualRuleId) {
+		logger.info("SickTimeAccrualRulesDaoImpl -> isRuleInUse ruleId : "+sickTimeAccrualRuleId);
+
+		return sessionTemplate.selectOne("clientSickTimeAccrualRuleSqlMap.isRuleInUse",sickTimeAccrualRuleId);
+	}
+
+	@Override
+	public Integer isRuleNameChanged(Integer sickTimeAccrualRuleId,String ruleName) {
+		logger.info("SickTimeAccrualRulesDaoImpl -> isRuleNameChanged ruleId : "+sickTimeAccrualRuleId + " ruleName : "+ruleName);
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("sickTimeAccrualRuleId", sickTimeAccrualRuleId);
+		params.put("ruleName", ruleName);
+		return sessionTemplate.selectOne("clientSickTimeAccrualRuleSqlMap.isRuleNameChanged",params);
+
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

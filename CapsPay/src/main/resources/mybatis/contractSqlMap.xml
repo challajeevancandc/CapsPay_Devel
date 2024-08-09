@@ -7,20 +7,19 @@
     <select id="getContractInUse" parameterType="java.lang.Integer" resultType="java.lang.Integer">
        SELECT    MAX(epe.contract_id) AS inUse
       FROM      capspay.hg_contract t1
-                INNER JOIN capspay.em_project_employee epe ON t1.contract_id = epe.contract_id
+                INNER JOIN capspay.em_project_employee epe WITH (NOLOCK) ON t1.contract_id = epe.contract_id
       WHERE     t1.contract_id = #{contractId}
                 AND t1.is_deleted = 0;   
   	</select>
   	
   	 <select id="getContractComboList" resultType="com.capspay.dto.combo.ContractComboDto">
-  	 
 		SELECT  t1.contract_id AS contractId,
 		        t1.contract_name AS contractName,
 		        t2.contract_type AS contractType,
 		        t1.contract_type_id AS contractTypeId,
 		        t1.is_hide_drive_time AS isHideDriveTime
-		FROM    capspay.hg_contract t1
-		        LEFT JOIN capspay.hg_contract_type t2 ON t1.contract_type_id = t2.contract_type_id AND t2.is_deleted = 0
+		FROM    capspay.hg_contract t1 WITH (NOLOCK)
+		        LEFT JOIN capspay.hg_contract_type t2 WITH (NOLOCK) ON t1.contract_type_id = t2.contract_type_id AND t2.is_deleted = 0
 		WHERE   t1.is_deleted = 0
 				AND t1.is_active = 1
 		ORDER BY t1.contract_name,
@@ -67,11 +66,12 @@
 						t1.rule_notes AS ruleNotes,
 						t1.fringe_notes AS fringeNotes,
 						t1.contract_expiration_date AS contractExpirationDate,
-						t1.Is_At_Scale AS isScaleWarning
-		FROM            capspay.Hg_Contract t1
-		LEFT JOIN       capspay.Hg_Contract_Type ct ON t1.contract_type_id = ct.contract_type_id
+						t1.Is_At_Scale AS isScaleWarning,
+						t1.Is_Do_Not_Show_Sick_Time AS isDoNotShowSickTime
+		FROM            capspay.Hg_Contract t1 WITH (NOLOCK)
+		LEFT JOIN       capspay.Hg_Contract_Type ct WITH (NOLOCK) ON t1.contract_type_id = ct.contract_type_id
 		                                               AND ct.is_deleted = 0
-		LEFT OUTER JOIN capspay.Sys_Security_User su ON su.security_user_id = t1.updated_by
+		LEFT OUTER JOIN capspay.Sys_Security_User su WITH (NOLOCK) ON su.security_user_id = t1.updated_by
 		                                                AND su.is_deleted = 0
 		WHERE           t1.is_deleted = 0
 		ORDER           BY
@@ -90,16 +90,13 @@
 		        t1.updated_by AS updateUser,
 				t1.is_sick_time_accrual AS isSickTimeAccrual,
 				t1.is_apply_producers_week AS isApplyProducersWeek
-		FROM    capspay.hg_contract t1
-				LEFT JOIN capspay.hg_contract_type ct ON t1.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
-		        INNER JOIN capspay.cl_client_contract t2 ON t1.contract_id = t2.contract_id
+		FROM    capspay.hg_contract t1 WITH (NOLOCK)
+				LEFT JOIN capspay.hg_contract_type ct WITH (NOLOCK) ON t1.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
+		        INNER JOIN capspay.cl_client_contract t2 WITH (NOLOCK) ON t1.contract_id = t2.contract_id
 		WHERE   t1.is_deleted = 0
 				AND t1.is_active = 1
 		        AND t2.is_deleted = 0
 		        AND t2.client_id = #{clientId}
-		        <!-- AND ( ct.contract_type = #{contractType}
-		              OR '' = #{contractType}
-		            ) -->
 		UNION
 		SELECT  t1.contract_id AS contractId ,
 		        t1.contract_name AS contractName ,
@@ -111,16 +108,13 @@
 		        t1.updated_by AS updateUser,
 				t1.is_sick_time_accrual AS isSickTimeAccrual,
 				t1.is_apply_producers_week AS isApplyProducersWeek
-		FROM    capspay.hg_contract t1
-				LEFT JOIN capspay.hg_contract_type ct ON t1.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
-		        INNER JOIN capspay.cl_project_contract t2 ON t1.contract_id = t2.contract_id
+		FROM    capspay.hg_contract t1 WITH (NOLOCK)
+				LEFT JOIN capspay.hg_contract_type ct WITH (NOLOCK) ON t1.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
+		        INNER JOIN capspay.cl_project_contract t2 WITH (NOLOCK) ON t1.contract_id = t2.contract_id
 		WHERE   t1.is_deleted = 0
 				AND t1.is_active = 1
 		        AND t2.is_deleted = 0
 		        AND t2.project_id = #{projectId}
-		        <!-- AND ( ct.contract_type = #{contractType}
-		              OR '' = #{contractType}
-		            ) -->
 		ORDER BY contractName,
 		        contractType;
 	</select>
@@ -136,9 +130,9 @@
 		        t1.updated_by AS updateUser,
 				t1.is_sick_time_accrual AS isSickTimeAccrual,
 				t1.is_apply_producers_week AS isApplyProducersWeek
-		FROM    capspay.hg_contract t1
-				LEFT JOIN capspay.hg_contract_type ct ON t1.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
-		        INNER JOIN capspay.cl_client_contract t2 ON t1.contract_id = t2.contract_id
+		FROM    capspay.hg_contract t1 WITH (NOLOCK)
+				LEFT JOIN capspay.hg_contract_type ct WITH (NOLOCK) ON t1.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
+		        INNER JOIN capspay.cl_client_contract t2 WITH (NOLOCK) ON t1.contract_id = t2.contract_id
 		WHERE   t1.is_deleted = 0
 				AND t1.is_active = 1
 		        AND t2.is_deleted = 0
@@ -157,9 +151,9 @@
 		        t1.updated_by AS updateUser,
 				t1.is_sick_time_accrual AS isSickTimeAccrual,
 				t1.is_apply_producers_week AS isApplyProducersWeek
-		FROM    capspay.hg_contract t1
-				LEFT JOIN capspay.hg_contract_type ct ON t1.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
-		        INNER JOIN capspay.cl_project_contract t2 ON t1.contract_id = t2.contract_id
+		FROM    capspay.hg_contract t1 WITH (NOLOCK)
+				LEFT JOIN capspay.hg_contract_type ct WITH (NOLOCK) ON t1.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
+		        INNER JOIN capspay.cl_project_contract t2 WITH (NOLOCK) ON t1.contract_id = t2.contract_id
 		WHERE   t1.is_deleted = 0
 				AND t1.is_active = 1
 		        AND t2.is_deleted = 0
@@ -176,11 +170,11 @@
 		        ct.contract_type AS contractType,
 		        ct.contract_type_id AS contractTypeId
 		FROM    capspay.hg_contract co
-				LEFT JOIN capspay.hg_contract_type ct ON co.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
-		        LEFT OUTER JOIN capspay.cl_client_contract cc ON cc.contract_id = co.contract_id
+				LEFT JOIN capspay.hg_contract_type ct WITH (NOLOCK) ON co.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
+		        LEFT OUTER JOIN capspay.cl_client_contract cc WITH (NOLOCK) ON cc.contract_id = co.contract_id
 		                                                         AND cc.is_deleted = 0
 		                                                         AND cc.client_id = #{clientId}
-		        LEFT OUTER JOIN capspay.cl_project_contract pc ON pc.contract_id = co.Contract_Id
+		        LEFT OUTER JOIN capspay.cl_project_contract pc WITH (NOLOCK) ON pc.contract_id = co.Contract_Id
 		                                                          AND pc.is_deleted = 0
 		                                                          AND pc.project_id = #{projectId}
 		WHERE   co.is_deleted = 0
@@ -199,7 +193,7 @@
 		        t2.contract_type AS contractType ,
 		        t1.is_hide_drive_time AS isHideDriveTime
 		FROM    Capspay.Hg_Contract t1
-		        INNER JOIN Capspay.Hg_Contract_Type t2 ON t2.contract_type_id = t1.contract_type_id
+		        INNER JOIN Capspay.Hg_Contract_Type t2 WITH (NOLOCK) ON t2.contract_type_id = t1.contract_type_id
 		WHERE   t1.is_deleted = 0
 		        AND t2.contract_type = #{contractType}
 		ORDER BY t1.contract_name ,
@@ -208,9 +202,7 @@
 	</select>
 	
 	<select id="getContractScheduleRateByContractId" parameterType="java.lang.Integer" resultType="com.capspay.dto.setup.ContractUnionScheduleOccupationScaleDto">
-	
 		SELECT
-			
 		    hso.Schedule_Occupation_Id AS contractUnionScheduleOccupationId,
 		    COALESCE(hsr.Scale_Rate_Id, 0) AS contractUnionScheduleOccupationScaleId,
 		    hc.Contract_Name AS contractName,
@@ -253,7 +245,7 @@
 	
 	<select id="isSOHAppliesForContract" parameterType="java.lang.Integer" resultType="java.lang.Integer">
 	SELECT  t1.contract_id AS contractId  
-		FROM    Capspay.Hg_Contract t1
+		FROM    Capspay.Hg_Contract t1 WITH (NOLOCK)
 		WHERE   t1.is_deleted = 0
 		        AND t1.Is_Soh_Applies = 1
 		        AND t1.contract_id = #{contractId}

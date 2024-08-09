@@ -52,5 +52,25 @@
 		WHERE      cs.client_id = #{clientId}
 		           AND cs.is_deleted = 0
     </select>
+
+	<select id="isRuleNameChanged" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT 1 AS isRuleNameChanged WHERE  NOT EXISTS
+			(
+			SELECT *
+			FROM capspay.Sick_Time_Accrual_Rule sr
+			WHERE sr.Is_Deleted=0 AND sr.Rule_Id=#{sickTimeAccrualRuleId} AND sr.Rule_Name=#{ruleName})
+	</select>
+
+	<select id="isRuleInUse" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+		SELECT 1 AS isRuleInUse WHERE EXISTS
+			(SELECT 1
+			FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
+			WHERE sp.is_deleted=0 AND sp.rule_id=#{sickTimeAccrualRuleId}
+			UNION
+			SELECT 1
+			FROM CapsPay.Pool_Sick_Time_Accrual_Processed_Data spr
+			WHERE spr.is_deleted=0 AND spr.rule_id=#{sickTimeAccrualRuleId}
+			)
+	</select>
     
 </mapper>

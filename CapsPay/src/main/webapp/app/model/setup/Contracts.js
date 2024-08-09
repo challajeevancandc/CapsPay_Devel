@@ -131,5 +131,8 @@ Ext.define('CapsPay.model.setup.Contracts', {
 	}, {
 		name : 'isScaleWarning',
 		type : 'int'
+	},{
+		name : 'isDoNotShowSickTime',
+		type : 'int'
 	}]
 });
