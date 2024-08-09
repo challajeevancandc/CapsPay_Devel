@@ -225,13 +225,12 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 	}
 
 	@Override
-	public HtgPreviousTcDayDetails getPreviousTotalHours(Integer projectEmployeeId, Long timecardHeaderId, int dayNumber, String startOfWeek, Long batchId) {
+	public HtgPreviousTcDayDetails getPreviousTotalHours(Integer projectEmployeeId, Long timecardHeaderId, int dayNumber, String startOfWeek) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("projectEmployeeId", projectEmployeeId);
 		params.put("timecardHeaderId", timecardHeaderId);
 		params.put("dayNumber", dayNumber);
 		params.put("startOfWeek", startOfWeek);
-		params.put("batchId", batchId);
 		return sessionTemplate.selectOne("htgCalculationSqlMap.getPreviousTotalHours", params);
 	}
 	
