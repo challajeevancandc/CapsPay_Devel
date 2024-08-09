@@ -1895,6 +1895,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			},
 			failure : function(response) {
 				if (response.responseText) {
+					me.lookupReference('recalculateFringeButton').enable();
 					Ext.Msg.alert('Error', response.responseText);
 				} else {
 					//Ext.Msg.alert('Whoops', 'Something wrong happened!');
