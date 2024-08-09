@@ -1,11 +1,16 @@
+SET QUOTED_IDENTIFIER ON;
+SET ANSI_NULLS ON;
+GO
 CREATE PROCEDURE [CapsPay].[usp_get_previous_timecard_total_hours]
     @P_Timecard_Header_Id BIGINT,
     @P_Project_Employee_Id BIGINT,
     @P_Start_Of_Week DATE,
-    @P_Day_Number INT,
-    @P_Batch_Id BIGINT
+    @P_Day_Number INT
 AS
 BEGIN
+    SET NOCOUNT ON;
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
     DROP TABLE IF EXISTS #tmp_gap_dates;
     DROP TABLE IF EXISTS #tmp_previous_timecards;
 
@@ -14,40 +19,21 @@ BEGIN
         Timecard_Header_Id BIGINT
     );
 
-    IF ISNULL(@P_Timecard_Header_Id, 0) = 0
-    BEGIN
-        INSERT INTO #tmp_previous_timecards
-        (
-            Timecard_Header_Id
-        )
-        SELECT DISTINCT
-               tch.Timecard_Header_Id
-        FROM CapsPay.Tc_Timecard_Header tch
-            JOIN CapsPay.Tc_Timecard_Day tcd
-                ON tcd.Timecard_Day_Id = tcd.Timecard_Day_Id
-                   AND tcd.Is_Deleted = 0
-        WHERE Project_Employee_Id = @P_Project_Employee_Id
-              AND Start_Of_Week = @P_Start_Of_Week
-              AND tch.Is_Deleted = 0
-              AND tcd.G_Date
-              BETWEEN tch.Start_Of_Week AND DATEADD(DAY, 7, tch.Start_Of_Week)
-              AND tch.Batch_Id = @P_Batch_Id;
-    END;
-    ELSE
-    BEGIN
-        INSERT INTO #tmp_previous_timecards
-        (
-            Timecard_Header_Id
-        )
-        SELECT DISTINCT
-               Timecard_Header_Id
-        FROM CapsPay.Tc_Timecard_Header
-        WHERE Is_Deleted = 0
-              AND Batch_Id = @P_Batch_Id
-              AND Is_Deleted = 0
-              AND Start_Of_Week = @P_Start_Of_Week
-              AND Timecard_Header_Id != @P_Timecard_Header_Id;
-    END;
+    INSERT INTO #tmp_previous_timecards
+    (
+        Timecard_Header_Id
+    )
+    SELECT DISTINCT
+           tch.Timecard_Header_Id
+    FROM CapsPay.Tc_Timecard_Header tch
+        JOIN CapsPay.Tc_Timecard_Day tcd
+            ON tcd.Timecard_Day_Id = tcd.Timecard_Day_Id
+               AND tcd.Is_Deleted = 0
+    WHERE Project_Employee_Id = @P_Project_Employee_Id
+          AND Start_Of_Week = @P_Start_Of_Week
+          AND tch.Is_Deleted = 0
+          AND tcd.G_Date
+          BETWEEN tch.Start_Of_Week AND DATEADD(DAY, 7, tch.Start_Of_Week);
 
 
     WITH DateDifferences
@@ -119,6 +105,7 @@ BEGIN
                 ON tch.Timecard_Header_Id = tmp_pt.Timecard_Header_Id
         WHERE tcg.Project_Employee_Id = @P_Project_Employee_Id
               AND tcg.Is_Deleted = 0
+              AND tcg.Work_Day_Num <= @P_Day_Number
               AND tcg.G_Mult = 100
               AND tcd.Work_Status IN ( 'WORK', 'HOA', 'PREP', 'SHOOT' )
               AND tch.Timecard_Type_Id != 5
@@ -170,6 +157,7 @@ BEGIN
                 ON tch.Timecard_Header_Id = pr.Timecard_Header_Id
         WHERE tcg.Project_Employee_Id IS NOT NULL
               AND tcg.Is_Deleted = 0
+              AND tcg.Work_Day_Num <= @P_Day_Number
               AND tch.Timecard_Type_Id != 5
               AND
               (
