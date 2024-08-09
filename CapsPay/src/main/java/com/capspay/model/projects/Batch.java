@@ -201,6 +201,7 @@ public class Batch implements Serializable {
 	@Column(name = "Report_Group_Id")
 	private Integer reportGroupId;
 
+
 	@Column(name = "Work_End_Date")
 	private String workEndDate;
 
@@ -209,6 +210,7 @@ public class Batch implements Serializable {
 
 	@Column(name = "Is_Combine_To_One_Line")
 	private Integer isCombineToOneLine;
+
 
 	public Long getBatchId() {
 		return batchId;
@@ -690,6 +692,7 @@ public class Batch implements Serializable {
 		this.reportGroupId = reportGroupId;
 	}
 
+
 	public Integer getIsDoNotDisplayChecks() {
 		return isDoNotDisplayChecks;
 	}
@@ -721,4 +724,5 @@ public class Batch implements Serializable {
 	public void setIsCombineToOneLine(Integer isCombineToOneLine) {
 		this.isCombineToOneLine = isCombineToOneLine;
 	}
+
 }

@@ -199,6 +199,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					batch = getEntityById(Batch.class, batchDto.getBatchId());
 					checkConcurrencyControl(batch.getUpdateCount(), batchDto.getUpdateCount());
 				}
+
 				if(CommonUtil.nullCheck(batchDto.getReportGroupId())==0){
 					batchDto.setUpdateCount(-1);
 					batchDto.setMessage("Error: You must select a report group for the batch");

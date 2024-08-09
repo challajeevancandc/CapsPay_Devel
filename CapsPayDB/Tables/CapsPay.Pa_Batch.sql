@@ -94,6 +94,7 @@ ECAD DATE NULL,
 [Arrival_Time] [VARCHAR] (10) NULL,
 [Audit_Sent_Time] [VARCHAR] (10) NULL,
 [Payroll_Input_Id] BIGINT NULL,
+
 [Report_Group_Id] [smallint] NULL,
 [Work_End_Date] [DATE] NULL,
 [Is_Exclude_Weekends] BIT  NULL CONSTRAINT [DF_Pa_Batch_Is_Exclude _Weekends] DEFAULT ((0)),
@@ -295,6 +296,7 @@ AS
 		Work_End_Date,
         Is_Exclude_Weekends,
         Is_Combine_To_One_Line
+
     )
     SELECT dd.Batch_Id,
            dd.Project_Id,
@@ -499,9 +501,11 @@ AS
               OR ISNULL(dd.Audit_Sent_Time, '') != ISNULL(id.Audit_Sent_Time, '')
               OR ISNULL(dd.Payroll_Input_Id, 0) != ISNULL(id.Payroll_Input_Id, 0)
 			  OR ISNULL(dd.Report_Group_Id, 0) != ISNULL(id.Report_Group_Id, 0)
+
 			  OR ISNULL(dd.Work_End_Date, '') != ISNULL(id.Work_End_Date, '')
               OR ISNULL(dd.Is_Exclude_Weekends, 0) != ISNULL(id.Is_Exclude_Weekends, 0)
 			  OR ISNULL(dd.Is_Combine_To_One_Line, 0) != ISNULL(id.Is_Combine_To_One_Line, 0)
+
           );
   END 
 

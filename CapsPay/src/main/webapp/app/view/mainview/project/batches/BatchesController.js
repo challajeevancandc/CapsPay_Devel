@@ -12,7 +12,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 	requires : ['CapsPay.view.common.signatory.SignatorySearchWindow', 'CapsPay.view.common.note.NoteWindow', 'CapsPay.view.mainview.project.batches.CopyToDiffProjectWindow'],
 	isChangeSubmit : 1,
 	isChangeArrival : 1,
+
 	addCount : 0,
+
 	reportGroupId : null,
 
 	onFindSignatoryBtnClick : function(btn) {
@@ -369,10 +371,12 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		if (isExternalUser != null && isExternalUser == 0){
 			me.lookupReference('txtArrivalTime').setValue(Ext.Date.format((Ext.Date.add(new Date(), Ext.Date.DAY, 0)), 'H:i'));
 		}
+
 		var reportGroupStore =  me.getStore('reportGroupComboList')
 		reportGroupStore.getProxy();
 		reportGroupStore.load();
 		isExternalUser == 1 ? me.lookupReference('batchesDefaultBtn').hide(): me.lookupReference('batchesDefaultBtn').disable();
+
 	},
 
 	onBatchStatusSelect : function() {

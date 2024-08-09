@@ -169,6 +169,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 			}
 		},
 
+
 		projectLocationList : {
 			model : 'CapsPay.model.project.BatchGrossDefaults',
 			autoLoad : false,
@@ -181,6 +182,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 				}
 			}
 		},
+
 		
 		shootDaysComboList : {
 			fields : [{
