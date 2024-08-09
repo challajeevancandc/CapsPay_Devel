@@ -61,14 +61,21 @@
 	<select id="getInvoiceGroupById" parameterType="java.lang.Long" resultType="com.capspay.dto.eor.InvoiceGroupDto">
 	    EXEC capspay.usp_get_invoice_group_by_id #{invoiceGroupId};		 
 	</select>
-	
-	<select id="getReportGroupByProjectId" parameterType="java.lang.Integer" resultType="java.lang.Integer">
-		SELECT TOP 1
-        		ISNULL(IIF(project.report_group_id=0,NULL,project.Report_Group_Id),cl.Report_Group_Id) AS Report_Group_Id
-		FROM    CapsPay.cl_project project WITH (NOLOCK)
-		INNER JOIN CapsPay.Cl_Client cl WITH (NOLOCK) ON cl.Client_Id = project.Client_Id AND cl.Is_Deleted=0
-		WHERE   project.project_id = #{projectId}
-        		AND project.is_deleted = 0; 
+
+	<select id="getReportGroupByInvoiceGroupId" parameterType="java.lang.Long" resultType="java.lang.Integer">
+		SELECT DISTINCT
+			COALESCE(pb.Report_Group_Id, proj.Report_Group_Id, cl.Report_Group_Id) AS reportGroupId
+		FROM CapsPay.Pr_Invoice_Group invgr WITH (NOLOCK)
+			JOIN CapsPay.Pr_Invoice invp WITH(NOLOCK)
+				ON invp.Invoice_Group_Id = invgr.Invoice_Group_Id AND invp.Is_Deleted = 0
+			JOIN CapsPay.Pa_Batch pb WITH(NOLOCK)
+				ON pb.Invoice_Id = invp.Invoice_Id AND pb.Is_Deleted = 0
+			JOIN CapsPay.Cl_Project proj WITH(NOLOCK)
+				ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted = 0
+			JOIN CapsPay.Cl_Client cl WITH(NOLOCK)
+				ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted = 0
+		WHERE invgr.Invoice_Group_Id = #{invoiceGroupId}
+		  AND invgr.Is_Deleted = 0;
 	</select>
 	
 	<update id="updateInvoiceGroupPayDateForCheckPrint" parameterType="java.util.Map">

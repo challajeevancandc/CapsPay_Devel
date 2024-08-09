@@ -12,7 +12,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 	requires : ['CapsPay.view.common.signatory.SignatorySearchWindow', 'CapsPay.view.common.note.NoteWindow', 'CapsPay.view.mainview.project.batches.CopyToDiffProjectWindow'],
 	isChangeSubmit : 1,
 	isChangeArrival : 1,
-	
+	reportGroupId : null,
+
 	onFindSignatoryBtnClick : function(btn) {
 		// To Open the Signatory search window
 		var me = this;
@@ -71,7 +72,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var me = this;
 		var headerProjectCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		var headerBatchCombo = Helper.getCurrentBatchData();
-
+		me.reportGroupId = headerProjectCombo.getSelectedRecord().get('reportGroupId');
 		me.currentForm = me.lookupReference('batchesForm');
 		me.currentGrid = me.lookupReference('batchesGrid');
 		var batchesForm1 = me.lookupReference('batchesForm1').getValues();
@@ -142,8 +143,17 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		formValues.updateUser = Helper.getLoginUserId();
 		var me = this;
 		// Validating form data
+		var isClearReportGroup = false;
+		if(me.lookupReference('batchStatus').getValue().toLowerCase() == 'Sent to GL'.toLowerCase() && (formValues.reportGroupId == '' || formValues.reportGroupId == undefined)){
+			me.lookupReference('reportGroupCmb').setValue(me.reportGroupId );
+			isClearReportGroup = true;
+		}
 		if (!currentForm.isValid()) {
+			Ext.MessageBox.hide();
 			return;
+		}
+		if(isClearReportGroup){
+			me.lookupReference('reportGroupCmb').setValue('');
 		}
 		Ext.Ajax.request({
 			url : currentForm.url,
@@ -358,6 +368,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		if (isExternalUser != null && isExternalUser == 0){
 			me.lookupReference('txtArrivalTime').setValue(Ext.Date.format((Ext.Date.add(new Date(), Ext.Date.DAY, 0)), 'H:i'));
 		}
+
+		var reportGroupStore =  me.getStore('reportGroupComboList')
+		reportGroupStore.getProxy();
+		reportGroupStore.load();
+
 	},
 
 	onBatchStatusSelect : function() {
@@ -854,8 +869,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		}
 		if (isExternalUser != null && isExternalUser == 0){
 			me.lookupReference('txtArrivalTime').setValue(Ext.Date.format((Ext.Date.add(new Date(), Ext.Date.DAY, 0)), 'H:i'));
-		}		
-		
+		}
+		if(Helper.getCurrentProjectData().reportGroupId != null && Helper.getCurrentProjectData().reportGroupId > 0){
+			me.lookupReference('reportGroupCmb').setValue(Helper.getCurrentProjectData().reportGroupId);
+		}
 	},
 	
 	setDefaultOffice : function() {

@@ -194,6 +194,12 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					checkConcurrencyControl(batch.getUpdateCount(), batchDto.getUpdateCount());
 				}
 
+				if(CommonUtil.nullCheck(batchDto.getReportGroupId())==0){
+					batchDto.setUpdateCount(-1);
+					batchDto.setMessage("Error: You must select a report group for the batch");
+					return batchDto;
+				}
+				
 				if (batchDto.getOfficeId() == null || batchDto.getOfficeId() < 1) {
 					batchDto.setOfficeId(6);
 				}
@@ -594,6 +600,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		 batchDto.setLiveChecksOnly(CommonUtil.nullCheck(batchDto.getLiveChecksOnly()));
 		 batchDto.setisDoNotDisplayChecks(CommonUtil.nullCheck(batchDto.getisDoNotDisplayChecks()));
 		 batchDto.setDeleted(CommonUtil.nullCheck(batchDto.getDeleted()));
+		 batchDto.setReportGroupId(CommonUtil.nullCheck(details.getReportGroupId()));
 		 if(details.getOfficeId()!=null && details.getOfficeId()>0) {
 			 batchDto.setOfficeId(details.getOfficeId());
 			 batchDto.setOfficeInvoiceId(details.getOfficeId());

@@ -198,7 +198,9 @@ public class Batch implements Serializable {
 	@Column(name= "Payroll_Input_Id")
 	private Long payrollInputId;
 
-	
+	@Column(name = "Report_Group_Id")
+	private Integer reportGroupId;
+
 	public Long getBatchId() {
 		return batchId;
 	}
@@ -671,4 +673,11 @@ public class Batch implements Serializable {
 		this.payrollInputId = payrollInputId;
 	}
 
+	public Integer getReportGroupId() {
+		return reportGroupId;
+	}
+
+	public void setReportGroupId(Integer reportGroupId) {
+		this.reportGroupId = reportGroupId;
+	}
 }

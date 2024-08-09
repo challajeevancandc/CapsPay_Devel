@@ -16,6 +16,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.ResourceBundle;
+
+import com.capspay.utils.CommonUtil;
 import org.json.simple.parser.ParseException;
 import org.json.simple.parser.JSONParser;
 import org.slf4j.Logger;
@@ -326,7 +328,7 @@ public class AutomateCheckStubService {
 	private Map<String, String> checkStubReport(Integer isCheckStub, String userName, CheckstubFmsDto checkstubFmsDto) throws Exception {
 		//logger.info("SubmitReportController -> generateReports");
 		Integer reportId = 0;
-		reportId = submitReportService.getCheckStubReportId(checkstubFmsDto.getProjectId().intValue());
+		reportId = submitReportService.getCheckStubReportId(CommonUtil.nullCheck(checkstubFmsDto.getCheckNumber()));
 		Map<String, String> params = new HashMap<String, String>();
 		if(reportId == null) {
 			return params;

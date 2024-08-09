@@ -1982,17 +1982,28 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 			}
 			if (projectId != null) {
+				String errorMessage  = null;
 				// Fetch report group
 				if (preInvoiceAudit.getReportGroupId() == null || preInvoiceAudit.getReportGroupId() == 0) {
-					reportGroupId = gtnCalculationService.getReportGroupByProjectId(projectId);
+					List<Integer> reportGroupIdList = gtnCalculationService.getReportGroupByInvoiceGroupId(invoiceGroupId);
+					if (reportGroupIdList != null && !reportGroupIdList.isEmpty()) {
+						if (reportGroupIdList.size() == 1) {
+							reportGroupId = reportGroupIdList.get(0);
+						}else{
+							errorMessage = "Print reports on invoice group " + invoiceGroupId + " has failed. Multiple Report Group found!";
+						}
+					}
 				} else {
 					reportGroupId = preInvoiceAudit.getReportGroupId();
 				}
 				
 				if (reportGroupId == null) {
 					// No report group
-					preInvoiceAudit.setErrorMessage("Print reports on invoice group " + invoiceGroupId + " has failed.  No Report Group found!");
-					commonDao.saveAPILog(methodName, "Invoice group", "Print reports on invoice group " + invoiceGroupId + " has failed.  No Report Group found!" ,preInvoiceAudit.getUpdateUser()+ApplicationConstants.EMPTY_STRING);
+					if(errorMessage == null){
+						errorMessage = "Print reports on invoice group " + invoiceGroupId + " has failed.  No Report Group found!";
+					}
+					preInvoiceAudit.setErrorMessage(errorMessage);
+					commonDao.saveAPILog(methodName, "Invoice group", errorMessage ,preInvoiceAudit.getUpdateUser()+ApplicationConstants.EMPTY_STRING);
 
 				} else {
 					// Invoice has report group set up. Execute reports based on order.
@@ -2003,7 +2014,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					
 					if (automationDetail.size() == 0) {
 						// If not reports set up under report group
-						String errorMessage = "No reports are configured for idProject " + projectId + " - idReportGroup " + reportGroupId;
+						errorMessage = "No reports are configured for idProject " + projectId + " - idReportGroup " + reportGroupId;
 						preInvoiceAudit.setErrorMessage(errorMessage);
 //						logger.error(errorMessage);
 					} else {
@@ -2431,8 +2442,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 	
 	@Override
-@Transactional (propagation = Propagation.REQUIRES_NEW, timeout = 1200)
-public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInvoiceAudit, boolean isAutomated) throws Exception {
+	@Transactional (propagation = Propagation.REQUIRES_NEW, timeout = 1200)
+	public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInvoiceAudit, boolean isAutomated) throws Exception {
 		
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		String updateUser = preInvoiceAudit.getUpdateUser()+"";
@@ -2459,16 +2470,27 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 		List<String> cpjnList = null;
 			if (projectId != null) {
 				// Fetch report group
+				String errorMessage = null;
 				if (preInvoiceAudit.getReportGroupId() == null || preInvoiceAudit.getReportGroupId() == 0) {
-					reportGroupId = gtnCalculationService.getReportGroupByProjectId(projectId);
+					List<Integer> reportGroupIdList = gtnCalculationService.getReportGroupByInvoiceGroupId(invoiceGroupId);
+					if (reportGroupIdList != null && !reportGroupIdList.isEmpty()) {
+						if (reportGroupIdList.size() == 1) {
+							reportGroupId = reportGroupIdList.get(0);
+						}else{
+							errorMessage = "Print reports on invoice group " + invoiceGroupId + " has failed. Multiple Report Group found!";
+						}
+					}
 				} else {
 					reportGroupId = preInvoiceAudit.getReportGroupId();
 				}
 				
 				if (reportGroupId == null) {
 					// No report group
-					commonDao.saveAPILog(methodName,step,"Print reports on invoice group " + invoiceGroupId + " has failed.  No Report Group found!",updateUser);
-					preInvoiceAudit.setErrorMessage("Print reports on invoice group " + invoiceGroupId + " has failed.  No Report Group found!");
+					if(errorMessage == null){
+						errorMessage = "Print reports on invoice group " + invoiceGroupId + " has failed.  No Report Group found!";
+					}
+					preInvoiceAudit.setErrorMessage(errorMessage);
+					commonDao.saveAPILog(methodName,step,errorMessage,updateUser);
 				} else {
 					// Invoice has report group set up. Execute reports based on order.
 					commonDao.saveAPILog(methodName,step,"reportGroupId :: " + reportGroupId + " projectId : " +  projectId,updateUser);
@@ -2477,7 +2499,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 					
 					if (automationDetail.size() == 0) {
 						// If not reports set up under report group
-						String errorMessage = "No reports are configured for idProject " + projectId + " - idReportGroup " + reportGroupId;
+						 errorMessage = "No reports are configured for idProject " + projectId + " - idReportGroup " + reportGroupId;
 						preInvoiceAudit.setErrorMessage(errorMessage);
 						commonDao.saveAPILog(methodName,step,errorMessage,updateUser);
 						//logger.error(errorMessage);
@@ -3428,9 +3450,9 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 		return map;
 	}
 	
-	public Integer getCheckStubReportId (Integer projectId) {
+	public Integer getCheckStubReportId (Long checkNumber) {
 		logger.info("SubmitReportServiceImpl -> getCheckStubReportId");
-		return submitReportDao.getCheckStubReportId(projectId);
+		return submitReportDao.getCheckStubReportId(checkNumber);
 	}
 	
 	public Integer getReportId (String reportCode) {

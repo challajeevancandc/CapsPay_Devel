@@ -118,16 +118,17 @@
 	
 	<select id="getProjectLocationForBatch" parameterType="java.lang.Integer" resultType="com.capspay.dto.projects.BatchDto">
 		SELECT TOP 1
-               t1.Project_Location_Id as projectLocationId,
-               t1.Location_Id as locationId
-        FROM
-                CapsPay.Cl_Project_Location t1 WITH (NOLOCK)
-            INNER JOIN
-                CapsPay.Su_Location         t2 WITH (NOLOCK)
+            t1.Project_Location_Id AS projectLocationId,
+			t1.Location_Id AS locationId,
+		    proj.Report_Group_Id AS reportGroupId
+		FROM CapsPay.Cl_Project proj WITH(NOLOCK)
+            INNER JOIN    CapsPay.Cl_Project_Location t1 WITH (NOLOCK)
+				ON t1.Project_Id = proj.Project_Id AND t1.Is_Deleted = 0
+			INNER JOIN CapsPay.Su_Location t2 WITH (NOLOCK)
 				ON t1.Location_Id = t2.Location_Id
 		WHERE
-                t1.Is_Deleted     = 0
-                AND t1.Project_Id = #{projectId}
+			proj.Is_Deleted = 0
+		  	AND proj.Project_Id = #{projectId}
 		 	AND t1.Zip IS NOT NULL
 		  	AND t1.Country='US'
 		ORDER BY

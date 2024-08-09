@@ -96,7 +96,7 @@ public interface GtnCalculationService {
 
 	InvoiceGroupDto getInvoiceGroupById(Long invoiceGroupId);
 
-	Integer getReportGroupByProjectId(Integer projectId);
+	List<Integer> getReportGroupByInvoiceGroupId(Long invoiceGroupId);
 
 	List<ReportGroupAutomationDetailDto> getReportGroupAutomationDetailList(Integer projectId, Integer reportGroupId);
 

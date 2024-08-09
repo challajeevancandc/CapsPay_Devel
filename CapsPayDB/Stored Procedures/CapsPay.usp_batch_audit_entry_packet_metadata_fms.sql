@@ -137,7 +137,7 @@ BEGIN
            ig.projectName AS projectName,
            ig.projectId AS projectId,
            (
-               SELECT MAX(ISNULL(proj.Report_Group_Id, cl.Report_Group_Id))
+               SELECT MAX(COALESCE(pb.Report_Group_Id,proj.Report_Group_Id, cl.Report_Group_Id))
                FROM CapsPay.Pr_Invoice_Group ing
                    JOIN CapsPay.Cl_Client cl
                        ON cl.Client_Id = ing.Client_Id
@@ -145,6 +145,8 @@ BEGIN
                    JOIN CapsPay.Cl_Project proj
                        ON proj.Project_Id = ing.Project_Id
                           AND proj.Is_Deleted = 0
+						  JOIN CapsPay.Pa_Batch pb
+						  ON pb.Project_Id = proj.Project_Id AND pb.Is_Deleted = 0
                WHERE ing.Invoice_Group_Id = ig.invoiceGroupId
            ) AS Reportgroupid,
            ig.payDate AS payDate,

@@ -197,7 +197,8 @@ BEGIN
                          ),
                    CONCAT(emp_m.First_Name, ' ', emp_m.Middle_Initial, ' ', emp_m.Last_Name)) AS payee,
                emp.Check_Memo,
-               pb.Batch_Type
+               pb.Batch_Type,
+			   inv.Invoice_Group_Id
         FROM CapsPay.Pr_Invoice inv WITH (NOLOCK)
             JOIN CapsPay.Pa_Batch pb WITH (NOLOCK)
                 ON pb.Invoice_Id = inv.Invoice_Id
@@ -262,6 +263,29 @@ BEGIN
               AND addr.Is_Latest = 1
               AND addr.Is_Deleted = 0
               AND addr.Is_Mailing_Active = 1),
+		  reportgroup
+	AS(SELECT DISTINCT TOP 1 
+           ig.Invoice_Group_Id,rg.Report_Group_Id,rgd.Report_Id
+    FROM CapsPay.Pr_Invoice_Group ig
+        JOIN CapsPay.Cl_Project proj
+            ON proj.Project_Id = ig.Project_Id
+               AND proj.Is_Deleted = 0
+        JOIN CapsPay.Cl_Client cl
+            ON cl.Client_Id = proj.Client_Id
+               AND cl.Is_Deleted = 0
+			   JOIN CapsPay.Pa_Batch pb
+			   ON pb.Project_Id = proj.Project_Id AND pb.Is_Deleted = 0
+        JOIN CapsPay.Rp_Report_Group rg
+            ON rg.Report_Group_Id = COALESCE(pb.Report_Group_Id,proj.Report_Group_Id, cl.Report_Group_Id)
+               AND rg.Is_Deleted = 0
+        JOIN CapsPay.Rp_Report_Group_Detail rgd
+            ON rgd.Report_Group_Id = rg.Report_Group_Id
+               AND rgd.Is_Deleted = 0
+			   INNER JOIN CapsPay.Rp_Report rpt
+			   ON rpt.Report_Id = rgd.Report_Id AND rpt.Is_Deleted = 0 
+			   AND rpt.Is_Check =1
+    WHERE ig.Is_Deleted = 0
+          AND ig.Invoice_Group_Id = @P_Invoice_Group_Id),
           insertPaySheet
     AS (SELECT DISTINCT
                @P_Invoice_Group_Id AS invoiceGroupId,
@@ -325,7 +349,9 @@ BEGIN
                GETDATE() updated_on,
                @P_User_Id updated_by,
                0 is_paer_less,
-               emp.Check_Memo
+               emp.Check_Memo,
+			   rg.Report_Group_Id,
+			   rg.Report_Id
         FROM eorEmployee emp
             LEFT JOIN employeePermAddress paddr
                 ON paddr.Eor_Employee_Id = emp.Eor_Employee_Id
@@ -334,7 +360,10 @@ BEGIN
             LEFT JOIN @emp_fed_id emp_w4_fed
                 ON emp_w4_fed.Eor_Employee_Id = emp.Eor_Employee_Id
             INNER JOIN @tmp_employee_pf emppf
-                ON emppf.Eor_Employee_Id = emp.Eor_Employee_Id)
+                ON emppf.Eor_Employee_Id = emp.Eor_Employee_Id
+		    INNER JOIN reportgroup rg
+				ON rg.Invoice_Group_Id = emp.Invoice_Group_Id )
+			
     INSERT INTO CapsPay.Ps_Pay_Sheet
     (
         Invoice_Group_Id,
@@ -370,7 +399,9 @@ BEGIN
         Updated_On,
         Updated_By,
         Is_Paper_Less,
-        Check_Memo
+        Check_Memo,
+		Report_Group_Id,
+		Report_Id
     )
     SELECT invoiceGroupId,
            eorEmployeeId,
@@ -405,7 +436,9 @@ BEGIN
            updated_on,
            updated_by,
            is_paer_less,
-           Check_Memo
+           Check_Memo,
+		   insertPaySheet.Report_Group_Id,
+		   insertPaySheet.Report_Id
     FROM insertPaySheet;
     WITH insertPRInvoiceSheet
     AS (SELECT inv.Invoice_Id AS invoiceId,

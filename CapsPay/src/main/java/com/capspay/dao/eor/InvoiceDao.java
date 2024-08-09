@@ -26,7 +26,7 @@ public interface InvoiceDao {
 
 	public InvoiceGroupDto getInvoiceGroupById(Long invoiceGroupId);
 
-	public Integer getReportGroupByProjectId(Integer projectId);
+	public List<Integer> getReportGroupByInvoiceGroupId(Long invoiceGroupId );
 
 	public int updateInvoiceGroup(String invoiceGroupIds, Date date, Integer userId) throws Exception;
 

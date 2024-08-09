@@ -402,9 +402,9 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 	}
 	
 	@Override
-	public Integer getCheckStubReportId (Integer projectId) {
+	public Integer getCheckStubReportId (Long checkNumber) {
 		logger.info("SubmitReportDaoImpl -> getCheckStubReportId");
-		return sessionTemplate.selectOne("reportSqlMap.getCheckStubReportId", projectId);
+		return sessionTemplate.selectOne("reportSqlMap.getCheckStubReportId", checkNumber);
 	}
 	
 	@Override

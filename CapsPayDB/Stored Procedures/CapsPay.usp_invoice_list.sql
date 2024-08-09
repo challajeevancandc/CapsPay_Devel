@@ -110,11 +110,12 @@ AS
 		  NULL AS Am_Customer_Num,
 		  NULL AS Proj_Name,
 		  NULL AS Credit_Terms,
-		  ISNULL(proj.Report_Group_Id,cl.Report_Group_Id) AS Report_Group_Id,
+		  COALESCE(pb.Report_Group_Id,proj.Report_Group_Id,cl.Report_Group_Id) AS Report_Group_Id,
 		  NULL AS Batch_Type 
 		  FROM CapsPay.Pr_Invoice_Group  Ig 
 		  JOIN CapsPay.Cl_Client cl ON cl.Client_Id = Ig.Client_Id AND cl.Is_Deleted=0
 		  JOIN CapsPay.Cl_Project proj ON proj.Project_Id = Ig.Project_Id AND proj.Is_Deleted=0
+		  JOIN CapsPay.Pa_Batch pb ON pb.Project_Id = proj.Project_Id AND pb.Is_Deleted = 0
 		  WHERE  Ig.Is_sent_to_accounting = IIF((@P_Show_Active IS NOT NULL AND @P_Show_Active=0),1,0) AND Ig.Is_deleted = 0
 
 		  AND ig.Invoice_Group_Id=@P_Invoice_Group_Id AND ISNULL(ig.status,'')!='Running'  AND ISNULL(ig.status,'')!='ERRORED' 
@@ -129,11 +130,12 @@ AS
 		  NULL AS Am_Customer_Num,
 		  NULL AS Proj_Name,
 		  NULL AS Credit_Terms,
-		  ISNULL(proj.Report_Group_Id,cl.Report_Group_Id) AS Report_Group_Id,
+		  COALESCE(pb.Report_Group_Id,proj.Report_Group_Id,cl.Report_Group_Id) AS Report_Group_Id,
 		  NULL AS Batch_Type
 		FROM CapsPay.Pr_Invoice_Group  Ig 
 		  JOIN CapsPay.Cl_Client cl ON cl.Client_Id = Ig.Client_Id AND cl.Is_Deleted=0
 		  JOIN CapsPay.Cl_Project proj ON proj.Project_Id = Ig.Project_Id AND proj.Is_Deleted=0
+		  JOIN CapsPay.Pa_Batch pb ON pb.Project_Id = proj.Project_Id AND pb.Is_Deleted = 0
 		WHERE  Ig.Is_sent_to_accounting = IIF((@P_Show_Active IS NOT NULL AND @P_Show_Active=0),1,0) AND Ig.Is_deleted = 0 AND Ig.is_ready_to_push_fms=1  AND ISNULL(ig.status,'')!='Running' AND ISNULL(ig.status,'')!='ERRORED'
 		   ORDER BY ISNULL(Ig.Sent_To_GL, Ig.Hold_Release_On) DESC OFFSET @P_Pageoffset ROWS FETCH NEXT @P_Pagelimit ROWS ONLY
 

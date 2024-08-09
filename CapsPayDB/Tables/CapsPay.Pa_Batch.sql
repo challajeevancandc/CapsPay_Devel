@@ -93,7 +93,8 @@ ECAD DATE NULL,
 [Is_Mail_Checks_Except_For_These_Names] [BIT] NULL,
 [Arrival_Time] [VARCHAR] (10) NULL,
 [Audit_Sent_Time] [VARCHAR] (10) NULL,
-[Payroll_Input_Id] BIGINT NULL
+[Payroll_Input_Id] BIGINT NULL,
+[Report_Group_Id] [smallint] NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pa_Batch] ADD CONSTRAINT [PK_Pa_Batch] PRIMARY KEY CLUSTERED  ([Batch_Id]) ON [PRIMARY]
@@ -285,7 +286,8 @@ AS
         Is_Mail_Checks_Except_For_These_Names,
         Arrival_Time,
         Audit_Sent_Time,
-        Payroll_Input_Id
+        Payroll_Input_Id,
+		Report_Group_Id
     )
     SELECT dd.Batch_Id,
            dd.Project_Id,
@@ -380,7 +382,8 @@ AS
            dd.Is_Mail_Checks_Except_For_These_Names,
            dd.Arrival_Time,
            dd.Audit_Sent_Time,
-           dd.Payroll_Input_Id
+           dd.Payroll_Input_Id,
+		   dd.Report_Group_Id
     FROM Inserted id
         INNER JOIN Deleted dd
             ON id.Batch_Id = dd.Batch_Id
@@ -485,6 +488,7 @@ AS
               OR ISNULL(dd.Arrival_Time, '') != ISNULL(id.Arrival_Time, '')
               OR ISNULL(dd.Audit_Sent_Time, '') != ISNULL(id.Audit_Sent_Time, '')
               OR ISNULL(dd.Payroll_Input_Id, 0) != ISNULL(id.Payroll_Input_Id, 0)
+			  OR ISNULL(dd.Report_Group_Id, 0) != ISNULL(id.Report_Group_Id, 0)
           );
   END 
 
@@ -542,6 +546,8 @@ GO
 ALTER TABLE [CapsPay].[Pa_Batch] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Client_Prod_Job_Num_Id_Cl_Client_Prod_Job_Num] FOREIGN KEY ([Client_Prod_Job_Num_Id]) REFERENCES [CapsPay].[Cl_Client_Prod_Job_Num] ([Client_Prod_Job_Num_Id])
 GO
 ALTER TABLE [CapsPay].[Pa_Batch] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Invoice_Id_Pr_Invoice] FOREIGN KEY ([Invoice_Id]) REFERENCES [CapsPay].[Pr_Invoice] ([Invoice_Id])
+GO
+ALTER TABLE [CapsPay].[Pa_Batch] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Report_Group_Id_Rp_Report_Group] FOREIGN KEY ([Report_Group_Id]) REFERENCES [CapsPay].[Rp_Report_Group] ([Report_Group_Id])
 GO
 ALTER TABLE [CapsPay].[Pa_Batch] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Invoice_Office_Id_Ax_Office] FOREIGN KEY ([Invoice_Office_Id]) REFERENCES [CapsPay].[Ax_Office] ([Office_Id])
 GO

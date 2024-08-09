@@ -228,7 +228,7 @@ public class EtcController extends ErrorHandlingController {
 		logger.info("SubmitReportController -> generateReports");
 		Integer reportId = 0;
 		etcReportParams = encodeClass(EtcReportParameters.class, etcReportParams);
-		reportId = submitReportService.getCheckStubReportId(Integer.parseInt(etcReportParams.getProjectId()));
+		reportId = submitReportService.getCheckStubReportId(Long.parseLong(CommonUtil.nullCheck(etcReportParams.getCheckNumber())));
 		Map<String, String> params = new HashMap<String, String>();
 		params.put("pCheckNumber_from", etcReportParams.getCheckNumber());
 		params.put("pCheckNumber_to", etcReportParams.getCheckNumber());

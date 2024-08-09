@@ -1125,9 +1125,9 @@ import com.capspay.dao.common.CommonDao;
 	}
 	
 	@Override
-	public Integer getReportGroupByProjectId(final Integer projectId) {
-		logger.info("getReportGroupByProjectId - projectId : " + projectId);
-		return invoiceDao.getReportGroupByProjectId(projectId);
+	public List<Integer> getReportGroupByInvoiceGroupId(Long invoiceGroupId) {
+		logger.info("getReportGroupByInvoiceGroupId - invoiceGroupId : " + invoiceGroupId);
+		return invoiceDao.getReportGroupByInvoiceGroupId(invoiceGroupId);
 	}
 	
 	@Override

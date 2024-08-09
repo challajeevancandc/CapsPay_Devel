@@ -129,8 +129,10 @@ BEGIN
         JOIN CapsPay.Cl_Client cl
             ON cl.Client_Id = proj.Client_Id
                AND cl.Is_Deleted = 0
+			   JOIN CapsPay.Pa_Batch pb
+			   ON pb.Project_Id = proj.Project_Id AND pb.Is_Deleted = 0
         JOIN CapsPay.Rp_Report_Group rg
-            ON rg.Report_Group_Id = ISNULL(proj.Report_Group_Id, cl.Report_Group_Id)
+            ON rg.Report_Group_Id = COALESCE(pb.Report_Group_Id,proj.Report_Group_Id, cl.Report_Group_Id)
                AND rg.Is_Deleted = 0
         JOIN CapsPay.Rp_Report_Group_Detail rgd
             ON rgd.Report_Group_Id = rg.Report_Group_Id

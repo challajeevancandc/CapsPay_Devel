@@ -27,6 +27,7 @@ AS
         DECLARE @Package_Name VARCHAR(2000);
         DECLARE @TCCount VARCHAR(100);
         DECLARE @DCCount VARCHAR(100);
+		DECLARE @Report_Group_Id INT;
 
         IF ISNULL(@json, '') = ''
             BEGIN
@@ -195,6 +196,16 @@ AS
         ORDER BY
                 t2.Loc_Code,
                 t2.Loc_Name;
+				
+		/*****default Report Group Id***********************************************************/
+ 
+        SELECT  
+                @Report_Group_Id = Report_Group_Id
+        FROM
+                CapsPay.Cl_Project
+        WHERE
+                Project_Id = @Project_Id
+                AND Is_Deleted = 0
 
         SELECT  DISTINCT
                 'Batch Created by Automation process. ' + CHAR(10) + 'Imported file name is ' + @Package_Name + CHAR(10)
@@ -213,5 +224,6 @@ AS
                 @Project_Id                                                                                                AS projectId,
                 @Payroll_Input_Id                                                                                          AS payrollInputId,
                 ''                                                                                                         AS errorMessage,
-                @Loc_Id                                                                                                    AS locationId;
+                @Loc_Id                                                                                                    AS locationId,
+                @Report_Group_Id                                                                                           AS reportGroupId;
     END;

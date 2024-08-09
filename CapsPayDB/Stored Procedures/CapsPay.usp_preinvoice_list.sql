@@ -213,7 +213,7 @@ AS
         
 		--Report group ID
         SELECT     DISTINCT Tig.invoice_group_id,
-                   isnull(proj.report_group_id, cli.report_group_id) AS reportGroupId
+                   COALESCE(ba.Report_Group_Id,proj.report_group_id, cli.report_group_id) AS reportGroupId
         INTO       #tmp_report_grp_id
         FROM       #tmp_ig_list tig
         INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = tig.invoice_group_id
