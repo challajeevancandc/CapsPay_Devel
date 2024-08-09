@@ -1281,7 +1281,7 @@
 	
 	<select id="getPreviousTotalHours" parameterType="java.util.Map" resultType="com.capspay.dto.htg.HtgPreviousTcDayDetails">
 	
-    Exec CapsPay.usp_get_previous_timecard_total_hours #{timecardHeaderId},#{projectEmployeeId},#{startOfWeek},#{dayNumber},#{batchId}
+    Exec CapsPay.usp_get_previous_timecard_total_hours #{timecardHeaderId},#{projectEmployeeId},#{startOfWeek},#{dayNumber} 
     				
 	</select>
 	
