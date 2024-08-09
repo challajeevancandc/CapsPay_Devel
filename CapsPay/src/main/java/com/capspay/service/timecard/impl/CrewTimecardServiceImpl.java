@@ -1560,7 +1560,25 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		crewTimeCardHtgDetails.setIsAllowWalkingMeal(htgSpecialRuleDto.getIsAllowWalkingMeal());
 		List<CrewTimecardDayDto> timecardDayList = tch.getTimecardDayList();
 
+			Integer isExternalUser = userService.isExternalUser(tch.getUpdateUser(), null, null);
+			if (isExternalUser == 1 && !"CapsPayOne".equalsIgnoreCase(tch.getSource())) {
+				List<CrewTimecardDayDto> shootDayList = getCrewTimecardDayList(tch.getTimecardHeaderId());
+				if (timecardDayList != null && !timecardDayList.isEmpty()) {
+					if (shootDayList != null && !shootDayList.isEmpty()) {
+						for (int i = 0; i < shootDayList.size(); i++) {
+							if (timecardDayList.get(i).getGridDate().equals(shootDayList.get(i).getGridDate())) {
+								timecardDayList.get(i).setCrewCallTime(shootDayList.get(i).getCrewCallTime());
+							}
+						}
+					}
+					for (int i = 0; i < timecardDayList.size(); i++) {
+						if (timecardDayList.get(i).getIsNdb() != null && timecardDayList.get(i).getIsNdb().compareTo(1) == 0 && (timecardDayList.get(i).getCrewCallTime() == null || (timecardDayList.get(i).getCrewCallTime() != null && timecardDayList.get(i).getCrewCallTime().compareTo(BigDecimal.ZERO) <= 0))) {
+							throw new Exception("You must enter a Crew Call Time on the Batch screen if there is NDB");
+						}
+					}
 
+				}
+			}
 		if (crewTimeCardHtgDetails.getIsExemptIndicator() == 1 && "CREW2".equalsIgnoreCase(tch.getTimecardType()) && "W".equalsIgnoreCase(tch.getRateUnit())) {
 			int local = 0;
 			int distant = 0;
