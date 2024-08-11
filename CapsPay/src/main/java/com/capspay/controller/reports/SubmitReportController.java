@@ -1789,10 +1789,10 @@ public class SubmitReportController extends ErrorHandlingController {
 			checkNumbs = submitReportService.getCheckNumbersBasedOnParams(sscn, startDate, endDate);
 			//print checknumbers in api log checkNumbers
 			//String timestamp=new SimpleDateFormat("yyyy.MM.dd.HH.mm.ss").format(new Timestamp());
-			String timestamp=new java.util.Date().toString();
+
 			if (!checkNumbs.isEmpty()) {
 				commonDao.saveAPILog(methodName, "downloadChecks", " No of Checks :  "+checkNumbs.size(), null);
-				collatedName += checkNumbs.get(0).get("fileName") + "_"+startDate+"_"+endDate+"_"+timestamp;
+				collatedName += checkNumbs.get(0).get("fileName") + "_"+startDate+"_"+endDate+"_"+DateUtil.getCurrentDateByFormat("yyyy.MM.dd.HH.mm.ss");
 				for (Map<String, String> checkNumber : checkNumbs) {
 					Object chk = checkNumber.get("checkNumbers");
 					String chkNmbr = CommonUtil.nullCheck(chk + "");
