@@ -127,11 +127,24 @@ public class DateUtil {
 		org.joda.time.DateTime utcDateTime = californiaDateTime.toDateTime( org.joda.time.DateTimeZone.UTC );
 		return utcDateTime.getMillis();
 	}
-	
+	public static long differenceTwoDatesInDays(String d1, String d2) throws Exception{
+		long days = 0;
+		try{
+			Date date1 = sdf.parse(d1);
+			Date date2 = sdf.parse(d2);
+			long diff = date2.getTime() - date1.getTime();
+			 days = diff;
+			}
+		catch(Exception e){
+			throw new Exception(e.getMessage());
+		}
+		return days;
+	}
 	public static void main(String[] args) throws ParseException {
 		
 		
 		
 	}
-	
+
+
 }
