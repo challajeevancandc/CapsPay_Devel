@@ -4102,4 +4102,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		
 	}
 
+	@Override
+	public List<Map<String, String>> getCheckNumbersBasedOnParams(String sscn, String startDate, String endDate) throws Exception {
+		return submitReportDao.getCheckNumbersBasedOnParams(sscn,startDate,endDate);
+	}
 }

@@ -1,10 +1,7 @@
 package com.capspay.dao.reports.impl;
 
 import java.text.ParseException;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -500,4 +497,14 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 		return sessionTemplate.selectList("reportSqlMap.getBatchesForBatchCoverSheetByInvoiceGroupId", invoiceGroupId);
 	}
 
+	@Override
+	public List<Map<String, String>> getCheckNumbersBasedOnParams(String sscn, String startDate, String endDate) throws Exception {
+		Map<String,Object> params=new HashMap<>();
+		List<Map<String, String>> checkDetails=null;
+		params.put("sscn", sscn);
+		params.put("startDate", startDate);
+		params.put("endDate", endDate);
+		checkDetails = sessionTemplate.selectList("reportSqlMap.getCheckNumbersBasedOnParams", params);
+		return checkDetails;
+	}
 }
