@@ -9,6 +9,9 @@ import java.io.UnsupportedEncodingException;
 import java.net.URI;
 import java.net.URL;
 import java.net.URLEncoder;
+import java.sql.Time;
+import java.sql.Timestamp;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -1767,6 +1770,12 @@ public class SubmitReportController extends ErrorHandlingController {
 	@ResponseBody
 	public String downloadChecksFromFMS(String sscn, String startDate, String endDate) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		if("".equals(CommonUtil.nullCheck(sscn)) || "".equals(CommonUtil.nullCheck(startDate)) || "".equals(CommonUtil.nullCheck(endDate)) ){
+			throw new Exception("All parameters are mandatory");
+		}
+		if(DateUtil.differenceTwoDatesInDays(startDate,endDate)>365){
+			throw new Exception("Date range cannot be more than 365 days");
+		}
 		List<String> checkFiles = new ArrayList<>();
 		List<Map<String, String>> checkNumbs = null;
 		String collatedName = "";
@@ -1779,34 +1788,34 @@ public class SubmitReportController extends ErrorHandlingController {
 		try {
 			checkNumbs = submitReportService.getCheckNumbersBasedOnParams(sscn, startDate, endDate);
 			//print checknumbers in api log checkNumbers
+			//String timestamp=new SimpleDateFormat("yyyy.MM.dd.HH.mm.ss").format(new Timestamp());
+			String timestamp=new java.util.Date().toString();
 			if (!checkNumbs.isEmpty()) {
 				commonDao.saveAPILog(methodName, "downloadChecks", " No of Checks :  "+checkNumbs.size(), null);
-				collatedName += checkNumbs.get(0).get("fileName") + "_";
+				collatedName += checkNumbs.get(0).get("fileName") + "_"+startDate+"_"+endDate+"_"+timestamp;
 				for (Map<String, String> checkNumber : checkNumbs) {
 					Object chk = checkNumber.get("checkNumbers");
 					String chkNmbr = CommonUtil.nullCheck(chk + "");
-					collatedName +=chkNmbr+"_";
 					String filePath = this.checkStubReportFromFMS(chkNmbr, sscn + "");
 					checkFiles.add(filePath);
 				}
 				commonDao.saveAPILog(methodName, "downloadChecks", "collatedName :  "+collatedName, null);
 			}else{
-				commonDao.saveAPILog(methodName, "downloadChecks", "Unable to fetch checks from FMS ", null);
-				msg = "Unable to fetch checks from FMS";
+				commonDao.saveAPILog(methodName, "downloadChecks", "check list is empty", null);
+				msg = "check list is empty";
 				return msg;
 			}
 			if (!checkFiles.isEmpty()) {
 				commonDao.saveAPILog(methodName, "downloadChecks", "sourceDestination set up:  "+collatedName, null);
 				for (String chks : checkFiles) {
 					count++;
-					collatedName += (startDate + "-" + endDate);
 					File collatedFile = new File(mountPath, collatedName + ".pdf");
 					pdfMerger.setDestinationFileName(mountPath + collatedFile.getName());
 					FileOutputStream fos = null;
 					FileInputStream fis = null;
 					try {
 						URL ipURL = new URL(chks);
-						File opFile = new File("chk" + ".pdf");
+						File opFile = new File("chk"+count + ".pdf");
 						FileUtils.copyURLToFile(ipURL, opFile);
 						pdfMerger.addSource(opFile);
 						commonDao.saveAPILog(methodName, "downloadChecks", "No of file added:  "+count, null);
