@@ -1089,10 +1089,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					}
 					Ext.MessageBox.hide();
 					me.loadEorEmployeeDirectDepositTabList();
-					var currentW4FedList = me.lookupReference('eorEmployeeDataCurrentFederalForm').getValues();
-					if(eorEmployeeDataRecord.data.citizenStatus === "A" && !(eorEmployeeDataRecord.data.employeeType === 1 ||eorEmployeeDataRecord.data.employeeType === 5) && eorEmployeeDataRecord.data.employeeType != null){
-						currentW4FedList.currentW4FederalFilingStatus = me.lookupReference('cmbCurrentFilingStatus').setValue(me.lookupReference('cmbCurrentFilingStatus').getStore().getAt(3).data.filingStatus);
-					}
 					me.setEorEmployeeData(eorEmployeeDataRecord.data);
 					me.lookupReference('unlockSSN').setValue(0);
 					me.lookupReference('lockSSN').setValue(0);
@@ -3403,13 +3399,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			}
 		}
 		if(employeeCitizen==="A" && !(employeeType==="W2" ||employeeType==="NRAS1")){
-			var eorEmployeeDataList = me.lookupReference('eorEmployeeDataDetails').getValues();
-			var currentW4FedList = me.lookupReference('eorEmployeeDataCurrentFederalForm').getValues();
 			me.lookupReference('feldsetCurrentW4Federal').disable();
-			me.lookupReference('eorEmployeeDataCurrentFederalForm').reset();
-			currentW4FedList.currentW4FederalFilingStatus = me.lookupReference('cmbCurrentFilingStatus').setValue(me.lookupReference('cmbCurrentFilingStatus').getStore().getAt(3).data.filingStatus);
-			eorEmployeeDataList.isCurrentW4FederalFlagTrue = me.lookupReference('isCurrentW4FederalFlagTrue').setValue(1);
-
 		}
 		var dfNraExpiryDate = me.lookupReference('dfNraExpiryDate');
 		if (cmb.getRawValue().startsWith("NRA")) {
@@ -7042,16 +7032,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var employeeCitizen = '';
 		employeeCitizen = me.lookupReference('cmbEmployeeCitizen').getValue();
 		var employeeType = me.lookupReference('cmbEorDataEmployeeType').getValue();
-		var eorEmployeeDataList = me.lookupReference('eorEmployeeDataDetails').getValues();
-		var currentW4FedList = me.lookupReference('eorEmployeeDataCurrentFederalForm').getValues();
 		if(employeeCitizen==="A" && !(employeeType===1 ||employeeType===5) && employeeType!=null){
 			me.lookupReference('feldsetCurrentW4Federal').disable();
-			me.lookupReference('eorEmployeeDataCurrentFederalForm').reset();
-			currentW4FedList.currentW4FederalFilingStatus = me.lookupReference('cmbCurrentFilingStatus').setValue(me.lookupReference('cmbCurrentFilingStatus').getStore().getAt(3).data.filingStatus);
-			eorEmployeeDataList.isCurrentW4FederalFlagTrue = me.lookupReference('isCurrentW4FederalFlagTrue').setValue(1);
 		}else{
 			me.lookupReference('feldsetCurrentW4Federal').enable();
-			eorEmployeeDataList.isCurrentW4FederalFlagTrue=me.lookupReference('isCurrentW4FederalFlagTrue').setValue(0);
 		}
 		if((employeeCitizen==="N" || employeeCitizen==="G" || employeeCitizen==="A" || employeeCitizen==="C") && (employeeType===2) && employeeType!=null) {
 			me.lookupReference('feldsetCurrentW4Federal').disable();
