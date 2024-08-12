@@ -2,7 +2,7 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="monthly_union" pageWidth="612" pageHeight="792" columnWidth="540" leftMargin="36" rightMargin="36" topMargin="36" bottomMargin="36" uuid="bc5f5804-0d7b-4e15-97a5-38b1a8777f66">
 	<property name="ireport.zoom" value="1.771561000000002"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="0"/>
+	<property name="ireport.y" value="192"/>
 	<parameter name="pOffice" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
@@ -787,7 +787,9 @@
 				<textElement markup="none">
 					<font fontName="Times New Roman" size="8" isBold="false"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{display_rate_type}.equals("Amount") ?
+				<textFieldExpression><![CDATA[$F{display_rate_type}.equals("401k") ?
+    "  "
+:($F{display_rate_type}.equals("Amount") ?
     " = "
 :
     ($F{display_rate_type}.equals("%") ?
@@ -799,7 +801,7 @@
             ($F{display_rate_type}.equals("Per Day") ?
                 $F{display_rate} +" Per Day  = "
             :
-                $F{display_rate} +" Per Check = ")))]]></textFieldExpression>
+                $F{display_rate} +" Per Check = "))))]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
 				<reportElement uuid="0c0ab19e-85f3-4c9b-8e93-3757639e33f6" x="323" y="13" width="34" height="12"/>
@@ -828,7 +830,10 @@
                     "Gross Amount of  " + NumberFormat.getCurrencyInstance().format($F{pension_gross}).replace("$", "").replace("(","-").replace(")",""))))]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="c6d5c81e-69b1-4561-8596-66825d36d1bf" x="113" y="13" width="67" height="12"/>
+				<reportElement uuid="c6d5c81e-69b1-4561-8596-66825d36d1bf" x="113" y="13" width="67" height="12">
+					<printWhenExpression><![CDATA[!$F{display_rate_type}.equals("401k")
+]]></printWhenExpression>
+				</reportElement>
 				<textElement textAlignment="Center" markup="none">
 					<font fontName="Times New Roman" size="8" isBold="false"/>
 				</textElement>

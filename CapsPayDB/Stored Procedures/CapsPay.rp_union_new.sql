@@ -3310,12 +3310,14 @@ DROP TABLE IF EXISTS #tmp_fringe_results_details;
                                                                            AND max_fringe_effective_date.timecard_day_id = tchtk.timecard_day_id
                                                                            AND max_fringe_effective_date.contract_id = cont.contract_id
                                                                            AND max_fringe_effective_date.union_local_id = un.union_local_id
-UPDATE t_result
-SET t_result.display_rate = CONCAT('( ', CAST(t_result.display_rate AS VARCHAR(255)), ' * ', CAST(t_result.Er_Match_Max_Percent AS VARCHAR(255)), ' )')
-FROM #tmp_fringe_results_details t_result
-WHERE t_result.Er_Match_Max_Percent >0.00
-  AND t_result.Is_401K = 1;
-	
+
+    
+     UPDATE t_result
+     SET t_result.display_rate ='',t_result.display_rate_type='401k'
+     FROM #tmp_fringe_results_details t_result
+     WHERE t_result.Er_Match_Max_Percent >0.00
+       AND t_result.Is_401K = 1;
+     	
       SELECT     record_type,
                  invoice_num,
                  batch_id,
