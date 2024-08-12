@@ -9,7 +9,7 @@ AS
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-
+    
 
     IF @P_Invoice_Group_Id IS NULL
         RETURN;
@@ -113,7 +113,9 @@ BEGIN
                AND tax.State = loc.Loc_State
     WHERE ps.Is_Deleted = 0
           AND tcg.Is_Taxable = 1
-          AND COALESCE(proj_loc.Country, loc.Country) = 'CA';
+          AND COALESCE(proj_loc.Country, loc.Country) = 'CA'
+          AND COALESCE(tcg.Is_Cfwt_Exempt, tch.Is_Cfwt_Exempt, 0) = 0;
+
 
     INSERT INTO #tmp_results
     (
@@ -173,7 +175,8 @@ BEGIN
     WHERE ps.Is_Deleted = 0
           AND tce.Is_Taxable = 1
           AND COALESCE(proj_loc.Country, loc.Country) = 'CA'
-          AND loc.Loc_State = cti.Province_Abbreviation;
+          AND loc.Loc_State = cti.Province_Abbreviation
+          AND ISNULL(tch.Is_Cfwt_Exempt, 0) = 0;
 
     INSERT INTO #tmp_results
     (
@@ -233,7 +236,8 @@ BEGIN
     WHERE ps.Is_Deleted = 0
           AND tco.Is_Taxable = 1
           AND COALESCE(proj_loc.Country, loc.Country) = 'CA'
-          AND loc.Loc_State = cti.Province_Abbreviation;
+          AND loc.Loc_State = cti.Province_Abbreviation
+          AND ISNULL(tch.Is_Cfwt_Exempt, 0) = 0;
 
     SELECT employeeId,
            MAX(timecardHeaderId) AS timecardHeaderId,
