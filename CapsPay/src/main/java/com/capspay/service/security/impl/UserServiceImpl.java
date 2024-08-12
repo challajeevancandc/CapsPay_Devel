@@ -182,6 +182,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 				if (existingUser > 0 && securityUserDto.getSecurityUserId() == null) {
 					securityUserDto.setMessage("The userid " + securityUserDto.getUserId() + " already exists - cannot have duplicates.");
 					securityUserDto.setUpdateCount(-1);
+					return securityUserDto;
 				}
 				// save/Update
 				if (user.getDeleted() != 1) {
