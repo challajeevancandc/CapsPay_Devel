@@ -13,6 +13,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 	cursorPosition:-1,
 	originalAmEmployeeNumber:'',
 	amSsnCursorPosition:-1,
+    isregexFlag:false,
 	populateClientEmployeeListBasedUponClient : function(component, eOpts) {
 		var me = this;
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
@@ -74,9 +75,6 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 			}
 			if (formFieldValues.clientEmployeeId != null && formFieldValues.clientEmployeeId != '') {
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
-				// if(formFieldValues.sscn.length==4){
-				// 	formFieldValues.sscn='';
-				// }
 			} else { // new record saving
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
@@ -102,6 +100,8 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 		var currentForm = me.lookupReference('clientEmployeeForm');
 		if (selectedRecord != undefined) {
 			eorEmployeeBn.enable();
+			me.originalSsn='';
+			me.originalAmEmployeeNumber='';
 			if(me.originalSsn==''){
 				selectedRecord.data.originalSsn=me.decrypt(selectedRecord.data.sscn);
 				me.originalSsn=selectedRecord.data.originalSsn;
@@ -138,6 +138,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 			}
 		}
 		me.resetFormFields(me.lookupReference('clientEmployeeForm'));
+
 	},
 
 	// EOR - Employee Button
@@ -205,6 +206,17 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 	},
 	onSsnKeyUp : function (field, newValue, oldValue) {
 		const me=this;
+		var myString = field.rawValue.substring(0, 8).replaceAll('-', '');
+		var regex = /X(\d+)X/g;
+		var match = regex.exec(myString);
+		if (match) {
+			var number = match[1];
+			var index = match.index + 1;
+			me.originalSsn=me.originalSsn.slice(0, index) + number+me.originalSsn.slice(index+1);
+			me.isregexFlag=true;
+		}else{
+			me.isregexFlag=false;
+		}
 		if (field.rawValue.length == 3 || field.rawValue.length == 6) {
 			me.lookupReference('txtSsn').setValue(field.rawValue + '-');
 		}
@@ -222,10 +234,10 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 		var me=this;
 		var index=me.getDeletedIndex(field);
 		field.originalValue = field.getValue().replace(/\D/g, ''); // Update original SSN on keyup
-		 if(field.originalValue!='' && field.originalValue.length==4){
+		 if(!me.isregexFlag && field.originalValue!='' && field.originalValue.length==4){
 			me.originalSsn=me.originalSsn.substring(0,5)+field.originalValue;
 		}
-		 else if(field.actualValue!='' && field.rawValue.length<=7){
+		 else if(!me.isregexFlag && field.actualValue!='' && field.rawValue.length<=7){
 			 if(me.cursorPosition==4 || me.cursorPosition==5){
 				 me.cursorPosition=me.cursorPosition-1;
 			 }else if(me.cursorPosition==7){
