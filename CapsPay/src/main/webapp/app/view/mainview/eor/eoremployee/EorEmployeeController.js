@@ -1146,7 +1146,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			pCountry : record.pCountry,
 			pZip : record.pZip
 		};
-
 		if (record.mailingEorEmployeeAddressId != null) {
 			me.prevMailingAddress = {
 				mailingEorEmployeeAddressId : record.mailingEorEmployeeAddressId,
@@ -3294,7 +3293,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		if (cmb.getSelectedRecord()) {
 			employeeType = cmb.getSelectedRecord().get('employeeType');
 		}
-
+		var employeeCitizen = me.lookupReference('cmbEmployeeCitizen').getValue();
 		var cmbFilingStatus = me.lookupReference('cmbFilingStatus');
 		var nfNumAllowances = me.lookupReference('nfNumAllowances');
 		var cbFwtExempt = me.lookupReference('cbFwtExempt');
@@ -3303,6 +3302,17 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var cmbCurrentFilingStatus = me.lookupReference('cmbCurrentFilingStatus');
 		var cbCurrentFwtExempt = me.lookupReference('cbCurrentFwtExempt');
 		var dtCurrentExemptExpiry = me.lookupReference('dtCurrentExemptExpiry');
+		var cnfExtraWithholding = me.lookupReference('nfExtraWithholding');
+		var nfMultipleJobs = me.lookupReference('nfMultipleJobs');
+		var nfCurrentJobPensionTotal = me.lookupReference('nfCurrentJobPensionTotal');
+		var nfCurrentDependentAmount = me.lookupReference('nfCurrentDependentAmount');
+		var nfCurrentOtherIncome = me.lookupReference('nfCurrentOtherIncome');
+		var nfCurrentDeductions = me.lookupReference('nfCurrentDeductions');
+		var cbCurrentIncludeGTLIncomeInFIT = me.lookupReference('cbCurrentIncludeGTLIncomeInFIT');
+		var cbCurrentSuiResState = me.lookupReference('cbCurrentSuiResState');
+		var cbCurrentSpecifySuiState = me.lookupReference('cbCurrentSpecifySuiState');
+		var cmbCurrentSuiState = me.lookupReference('cmbCurrentSuiState');
+		var nrfExtraWithholding = me.lookupReference('nfExtraWithholding');
 
 		if (employeeType === 'CORP') { // When Corp is selected
 			me.lookupReference('eorEmployeeTabPanel').insert(3, Ext.create('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
@@ -3397,6 +3407,48 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					cbCurrentFwtExempt.disable();
 					dtCurrentExemptExpiry.disable();
 				}
+			}
+		}
+		if(employeeCitizen==="A" && !(employeeType==="W2" ||employeeType==="NRAS1"||employeeType==="CORP")){
+			cmbCurrentFilingStatus.disable();
+			nrfExtraWithholding.enable();
+			cbCurrentFwtExempt.disable();
+			dtCurrentExemptExpiry.disable();
+			nfMultipleJobs.disable();
+			nfCurrentJobPensionTotal.disable();
+			nfCurrentJobPensionTotal.reset();
+			nfCurrentDependentAmount.disable();
+			nfCurrentDependentAmount.reset();
+			nfCurrentOtherIncome.disable();
+			nfCurrentOtherIncome.reset();
+			nfCurrentDeductions.disable();
+			nfCurrentDeductions.reset();
+			dtCurrentExemptExpiry.disable();
+			dtCurrentExemptExpiry.reset();
+			cbCurrentSuiResState.disable();
+			cbCurrentSuiResState.reset();
+			cbCurrentSpecifySuiState.disable();
+			cbCurrentSpecifySuiState.reset();
+			cmbCurrentSuiState.disable();
+			cmbCurrentSuiState.reset();
+			cbCurrentIncludeGTLIncomeInFIT.disable();
+			cbCurrentIncludeGTLIncomeInFIT.reset();
+		}else {
+			if ((employeeCitizen === "A") && (employeeType === "W2" || employeeType === "NRAS1")) {
+				nrfExtraWithholding.enable();
+                cmbCurrentFilingStatus.enable();
+                cbCurrentFwtExempt.enable();
+                dtCurrentExemptExpiry.enable();
+                nfMultipleJobs.enable();
+                nfCurrentJobPensionTotal.enable();
+                nfCurrentDependentAmount.enable();
+                nfCurrentOtherIncome.enable();
+                nfCurrentDeductions.enable();
+                dtCurrentExemptExpiry.enable();
+                cbCurrentSuiResState.enable();
+                cbCurrentSpecifySuiState.enable();
+                cmbCurrentSuiState.enable();
+                cbCurrentIncludeGTLIncomeInFIT.enable();
 			}
 		}
 		var dfNraExpiryDate = me.lookupReference('dfNraExpiryDate');
@@ -7025,78 +7077,72 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		
 		return [diffOfYYYY,diffOfMM,diffOfDD];
 	},
-
-	createDisplayField : function(record, i, defaultValues) {
-		defaultValues = null;
-		var genericDisplayField = Ext.create('Ext.form.Panel', {
-			layout : {
-				type : 'column',
-				pack : 'start'
-			},
-			border : false,
-			reference : 'eorEmployeeW4StateForm' + i,
-			items : [{
-				xtype : 'customtextfield',
-				fieldLabel : 'eorEmployeeW4State Id',
-				hidden : true,
-				reference : 'eorEmployeeW4StateId' + i,
-				value : record.get('eorEmployeeW4StateId'),
-				name : 'eorEmployeeW4StateId',
-				anchor : '70%'
-			}, {
-				xtype : 'customtextfield',
-				fieldLabel : 'internalParamName',
-				hidden : true,
-				name : 'internalParamName',
-				value : record.get('internalParamName'),
-				anchor : '70%'
-			}, {
-				xtype : 'customtextfield',
-				fieldLabel : 'isCurrentStateW4',
-				hidden : true,
-				name : 'isCurrentStateW4',
-				value : record.get('isCurrentStateW4'),
-				anchor : '70%'
-			}, {
-				xtype : 'displayfield',
-				labelSeparator : '',
-				labelWidth : 160,
-				minWidth : 500,
-				margin : '5 0 0 0',
-				hideTrigger : true,
-				keyNavEnabled : false,
-				mouseWheelEnabled : false,
-				fieldLabel : record.get('description'),
-				value : record.get('defaultValue'),
-				name : 'paramValue',
-				itemId : 'disf' + i
-			}, {
-				xtype : 'label',
-				width : 17,
-				margin : '10 0 0 2',
-				cls : 'info-icon',
-				listeners : {
-					render : function(p) {
-						var theElem = p.getEl();
-						var theTip = Ext.create('Ext.tip.Tip', {
-							html : record.get('helpText'),
-							margin : '10 0 0 20',
-							shadow : false
-						});
-						p.getEl().on('mouseover', function() {
-							theTip.showAt(theElem.getX(), theElem.getY());
-						});
-						p.getEl().on('mouseleave', function() {
-							theTip.hide();
-						});
-					}
-				}
-			}]
-		});
-		if (record.get('paramValue') != '') {
-			Ext.ComponentQuery.query('#disf' + i)[0].setValue(record.get('paramValue'));
+	onCitizenStatusComboSelect : function(cmb, record, eOpts) {
+		var me = this;
+		var employeeCitizen = '';
+		employeeCitizen = me.lookupReference('cmbEmployeeCitizen').getValue();
+		var employeeType = me.lookupReference('cmbEorDataEmployeeType').getValue();
+		var nrfExtraWithholding = me.lookupReference('nfExtraWithholding');
+		var cmbCurrentFilingStatus = me.lookupReference('cmbCurrentFilingStatus');
+		var cbCurrentFwtExempt = me.lookupReference('cbCurrentFwtExempt');
+		var dtCurrentExemptExpiry = me.lookupReference('dtCurrentExemptExpiry');
+		var nrfExtraWithholding = me.lookupReference('nfExtraWithholding');
+		var nfMultipleJobs = me.lookupReference('nfMultipleJobs');
+		var nfCurrentJobPensionTotal = me.lookupReference('nfCurrentJobPensionTotal');
+		var nfCurrentDependentAmount = me.lookupReference('nfCurrentDependentAmount');
+		var nfCurrentOtherIncome = me.lookupReference('nfCurrentOtherIncome');
+		var nfCurrentDeductions = me.lookupReference('nfCurrentDeductions');
+		var cbCurrentIncludeGTLIncomeInFIT = me.lookupReference('cbCurrentIncludeGTLIncomeInFIT');
+		var cbCurrentSuiResState = me.lookupReference('cbCurrentSuiResState');
+		var cbCurrentSpecifySuiState = me.lookupReference('cbCurrentSpecifySuiState');
+		var cmbCurrentSuiState = me.lookupReference('cmbCurrentSuiState');
+		if(employeeCitizen==="A" && !(employeeType===1 ||employeeType===5 || employeeType===2) && employeeType!=null){
+			nrfExtraWithholding.enable();
+			cmbCurrentFilingStatus.disable();
+			cbCurrentFwtExempt.disable();
+			cbCurrentFwtExempt.reset();
+			dtCurrentExemptExpiry.disable();
+			dtCurrentExemptExpiry.reset();
+			nfMultipleJobs.disable();
+			nfMultipleJobs.reset();
+			nfCurrentJobPensionTotal.disable();
+			nfCurrentJobPensionTotal.reset();
+			nfCurrentDependentAmount.disable();
+			nfCurrentDependentAmount.reset();
+			nfCurrentOtherIncome.disable();
+			nfCurrentOtherIncome.reset();
+			nfCurrentDeductions.disable();
+			nfCurrentDeductions.reset();
+			cbCurrentSuiResState.disable();
+			cbCurrentSuiResState.reset();
+			cbCurrentSpecifySuiState.disable();
+			cbCurrentSpecifySuiState.reset();
+			cmbCurrentSuiState.disable();
+			cmbCurrentSuiState.reset();
+			cbCurrentIncludeGTLIncomeInFIT.disable();
+			cbCurrentIncludeGTLIncomeInFIT.reset();
+		}else{
+			if((employeeCitizen==="A" || employeeCitizen==="C" || employeeCitizen==="G" || employeeCitizen==="N" )&& !(employeeType===1 ||employeeType===5) && employeeType!=null) {
+				nrfExtraWithholding.enable();
+				cmbCurrentFilingStatus.disable();
+				cbCurrentFwtExempt.disable();
+				dtCurrentExemptExpiry.enable();
+				nfMultipleJobs.enable();
+				nfCurrentJobPensionTotal.enable();
+				nfCurrentDependentAmount.enable();
+				nfCurrentOtherIncome.enable();
+				nfCurrentDeductions.enable();
+				dtCurrentExemptExpiry.disable();
+				cbCurrentSuiResState.enable();
+				cbCurrentSpecifySuiState.enable();
+				cmbCurrentSuiState.enable();
+				cbCurrentIncludeGTLIncomeInFIT.enable();
+			}
 		}
-		return genericDisplayField;
+		if((employeeCitizen==="N" || employeeCitizen==="G" || employeeCitizen==="A" || employeeCitizen==="C") && (employeeType===2) && employeeType!=null) {
+			me.lookupReference('feldsetCurrentW4Federal').disable();
+		}
+
 	}
 	
 });

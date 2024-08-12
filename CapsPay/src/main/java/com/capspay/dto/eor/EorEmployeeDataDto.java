@@ -193,7 +193,10 @@ public class EorEmployeeDataDto implements Serializable {
 	private String corpZip;
 	private String corpCountry;
 	private Integer clientEmployeeId;
+
 	private Integer isNonBinary;
+
+	private String isCurrentW4FederalFlagTrue;
 
 	public Integer getIsEmergencyContactFormEmpty() {
 		return isEmergencyContactFormEmpty;

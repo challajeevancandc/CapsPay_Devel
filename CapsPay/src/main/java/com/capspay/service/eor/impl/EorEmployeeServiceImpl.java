@@ -864,10 +864,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					
 					BeanUtils.copyProperties(eorEmployeeDataDto, eorEmployeeCurrentW4Federal);
 
-					if (eorEmployeeCurrentW4Federal.getEorEmployeeCurrentW4FederalId() != null) {
+					if (eorEmployeeCurrentW4Federal.getEorEmployeeCurrentW4FederalId() != null ) {
 						this.eorEmployeeDao.updateEorEmployeeCurrentW4Federal(eorEmployeeDataDto.getEorEmployeeId());
 					}
-					
 					if (eorEmployeeCurrentW4Federal.getCurrentW4FedEorEmployeeId() == null) {
 						eorEmployeeCurrentW4Federal.setCurrentW4FedEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
                     }
