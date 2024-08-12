@@ -57,4 +57,6 @@ public interface URLConstants {
 	String INVOICE_PACKET_EMAIL_PATH = "/mnt/fsx/capswin/ClientAutoSendInvoiceReports/";
 
 	String GET_ORG_LIST="/api/services/app/OrganizationUnit/GetOrganizationUnits";
+
+	String GET_CHILD_ORG_LIST_BY_PARENTID="/api/services/app/OrganizationUnit/GetOrganizationUnitsByParentId";
 }
