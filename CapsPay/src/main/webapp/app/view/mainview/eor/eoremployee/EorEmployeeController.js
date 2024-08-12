@@ -7028,78 +7028,17 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		
 		return [diffOfYYYY,diffOfMM,diffOfDD];
 	},
-
-	createDisplayField : function(record, i, defaultValues) {
-		defaultValues = null;
-		var genericDisplayField = Ext.create('Ext.form.Panel', {
-			layout : {
-				type : 'column',
-				pack : 'start'
-			},
-			border : false,
-			reference : 'eorEmployeeW4StateForm' + i,
-			items : [{
-				xtype : 'customtextfield',
-				fieldLabel : 'eorEmployeeW4State Id',
-				hidden : true,
-				reference : 'eorEmployeeW4StateId' + i,
-				value : record.get('eorEmployeeW4StateId'),
-				name : 'eorEmployeeW4StateId',
-				anchor : '70%'
-			}, {
-				xtype : 'customtextfield',
-				fieldLabel : 'internalParamName',
-				hidden : true,
-				name : 'internalParamName',
-				value : record.get('internalParamName'),
-				anchor : '70%'
-			}, {
-				xtype : 'customtextfield',
-				fieldLabel : 'isCurrentStateW4',
-				hidden : true,
-				name : 'isCurrentStateW4',
-				value : record.get('isCurrentStateW4'),
-				anchor : '70%'
-			}, {
-				xtype : 'displayfield',
-				labelSeparator : '',
-				labelWidth : 160,
-				minWidth : 500,
-				margin : '5 0 0 0',
-				hideTrigger : true,
-				keyNavEnabled : false,
-				mouseWheelEnabled : false,
-				fieldLabel : record.get('description'),
-				value : record.get('defaultValue'),
-				name : 'paramValue',
-				itemId : 'disf' + i
-			}, {
-				xtype : 'label',
-				width : 17,
-				margin : '10 0 0 2',
-				cls : 'info-icon',
-				listeners : {
-					render : function(p) {
-						var theElem = p.getEl();
-						var theTip = Ext.create('Ext.tip.Tip', {
-							html : record.get('helpText'),
-							margin : '10 0 0 20',
-							shadow : false
-						});
-						p.getEl().on('mouseover', function() {
-							theTip.showAt(theElem.getX(), theElem.getY());
-						});
-						p.getEl().on('mouseleave', function() {
-							theTip.hide();
-						});
-					}
-				}
-			}]
-		});
-		if (record.get('paramValue') != '') {
-			Ext.ComponentQuery.query('#disf' + i)[0].setValue(record.get('paramValue'));
+	onCitizenStatusComboSelect : function(cmb, record, eOpts) {
+		var me = this;
+		var employeeCitizen = '';
+		employeeCitizen = me.lookupReference('cmbEmployeeCitizen').getValue();
+		var employeeType = me.lookupReference('cmbEorDataEmployeeType').getValue();
+		if(employeeCitizen==="A" && !(employeeType=="1" || employeeType=="2" ||employeeType=="5") && employeeType!=null){
+			me.lookupReference('feldsetCurrentW4Federal').disable();
+		}else{
+			me.lookupReference('feldsetCurrentW4Federal').enable();
 		}
-		return genericDisplayField;
+
 	}
 	
 });
