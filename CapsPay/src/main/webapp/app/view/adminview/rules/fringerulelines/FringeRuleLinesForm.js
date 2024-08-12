@@ -23,14 +23,12 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 		anchor : '100%',
 		labelAlign : 'top',
 		labelSeparator : ''
-	// labelStyle: 'font-weight:bold'
 	},
 	items : [{
 		xtype : 'form',
 		reference : 'fringleLineEffectiveForm',
 		border : false,
 		autoHeight : true,
-		// layout : 'column',
 		items : [
 		/* 1st row */
 		{
@@ -86,7 +84,6 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 		reference : 'fringleRuleLineInfoForm',
 		border : false,
 		autoHeight : true,
-		// layout : 'column',
 		items : [
 		/* 2nd row */
 		{
@@ -141,10 +138,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 				maxWidth : 120,
 				margin : '0 0 0 10',
 				reference : 'payToEmployeeCheckBox',
-				name : 'payToEmployee',
-				listeners : {
-					change : 'onPayToEmployeeSelected'
-				}
+				name : 'payToEmployee'
 			}, {
 				xtype : 'checkbox',
 				fieldLabel : 'Bill To Client',
@@ -189,17 +183,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 				listeners : {
 					change : 'onInfoOnlySelected'
 				}
-			},{
-					xtype : 'checkbox',
-					fieldLabel : 'Show On Check Stub',
-					inputValue : 1,
-					uncheckedValue : 0,
-					margin : '0 0 0 -50',
-					width : '30%',
-					maxWidth : 120,
-					reference : 'showOnCheckStub',
-					name : 'isShowOnCheckStub'
-				}]
+			}]
 		},
 		/* 3rd row */
 		{
@@ -294,7 +278,6 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 		reference : 'fringeLineRuleDetailForm',
 		border : false,
 		autoHeight : true,
-		// layout : 'column',
 		items : [{
 			xtype : 'customtextfield',
 			fieldLabel : 'fringeLineDetailId',
@@ -311,9 +294,18 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 		/* 4th row */
 		{
 			xtype : 'fieldcontainer',
-			layout : 'hbox',
+			margin : '0 0 5 0',
+			anchor : '100%',
 			defaults : {
 				labelSeparator : ''
+			},
+			layout : {
+				type : 'hbox',
+				pack : 'start'
+			},
+			defaults : {
+				labelWidth : 240,
+				width : '50%'
 			},
 			items : [{
 				xtype : 'customnumberfield',
@@ -377,7 +369,22 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 				decimalPrecision : 6,
 				name : 'erMatchMaxPercent',
 				reference : 'erMatchMaxPercentField'
-			}]
+			},
+				{
+					xtype: 'checkbox',
+					fieldLabel: 'Show ER Match on Check Stub',
+					labelWidth: 250,
+					width: '30%',
+					flex : 1,
+					Height: 90,
+					inputValue : 1,
+					uncheckedValue : 0,
+					margin: '24 20 5 -235',
+					labelAlign: 'right',
+					reference : 'showOnCheckStub',
+					name : 'isShowOnCheckStub'
+				}
+				]
 		},
 		/* 5th row */
 		{
