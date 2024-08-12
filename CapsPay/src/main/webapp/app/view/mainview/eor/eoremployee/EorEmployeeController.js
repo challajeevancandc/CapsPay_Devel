@@ -3304,11 +3304,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var dtCurrentExemptExpiry = me.lookupReference('dtCurrentExemptExpiry');
 		var cnfExtraWithholding = me.lookupReference('nfExtraWithholding');
 		var nfMultipleJobs = me.lookupReference('nfMultipleJobs');
-		var nfCurrentJobPensionTotal = me.lookupReference('nfCurrentJobPensionTotal');
 		var nfCurrentDependentAmount = me.lookupReference('nfCurrentDependentAmount');
 		var nfCurrentOtherIncome = me.lookupReference('nfCurrentOtherIncome');
 		var nfCurrentDeductions = me.lookupReference('nfCurrentDeductions');
-		var cbCurrentIncludeGTLIncomeInFIT = me.lookupReference('cbCurrentIncludeGTLIncomeInFIT');
 		var cbCurrentSuiResState = me.lookupReference('cbCurrentSuiResState');
 		var cbCurrentSpecifySuiState = me.lookupReference('cbCurrentSpecifySuiState');
 		var cmbCurrentSuiState = me.lookupReference('cmbCurrentSuiState');
@@ -3415,8 +3413,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			cbCurrentFwtExempt.disable();
 			dtCurrentExemptExpiry.disable();
 			nfMultipleJobs.disable();
-			nfCurrentJobPensionTotal.disable();
-			nfCurrentJobPensionTotal.reset();
 			nfCurrentDependentAmount.disable();
 			nfCurrentDependentAmount.reset();
 			nfCurrentOtherIncome.disable();
@@ -3431,8 +3427,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			cbCurrentSpecifySuiState.reset();
 			cmbCurrentSuiState.disable();
 			cmbCurrentSuiState.reset();
-			cbCurrentIncludeGTLIncomeInFIT.disable();
-			cbCurrentIncludeGTLIncomeInFIT.reset();
 		}else {
 			if ((employeeCitizen === "A") && (employeeType === "W2" || employeeType === "NRAS1")) {
 				nrfExtraWithholding.enable();
@@ -3440,7 +3434,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                 cbCurrentFwtExempt.enable();
                 dtCurrentExemptExpiry.enable();
                 nfMultipleJobs.enable();
-                nfCurrentJobPensionTotal.enable();
                 nfCurrentDependentAmount.enable();
                 nfCurrentOtherIncome.enable();
                 nfCurrentDeductions.enable();
@@ -3448,7 +3441,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                 cbCurrentSuiResState.enable();
                 cbCurrentSpecifySuiState.enable();
                 cmbCurrentSuiState.enable();
-                cbCurrentIncludeGTLIncomeInFIT.enable();
 			}
 		}
 		var dfNraExpiryDate = me.lookupReference('dfNraExpiryDate');
@@ -7088,11 +7080,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var dtCurrentExemptExpiry = me.lookupReference('dtCurrentExemptExpiry');
 		var nrfExtraWithholding = me.lookupReference('nfExtraWithholding');
 		var nfMultipleJobs = me.lookupReference('nfMultipleJobs');
-		var nfCurrentJobPensionTotal = me.lookupReference('nfCurrentJobPensionTotal');
 		var nfCurrentDependentAmount = me.lookupReference('nfCurrentDependentAmount');
 		var nfCurrentOtherIncome = me.lookupReference('nfCurrentOtherIncome');
 		var nfCurrentDeductions = me.lookupReference('nfCurrentDeductions');
-		var cbCurrentIncludeGTLIncomeInFIT = me.lookupReference('cbCurrentIncludeGTLIncomeInFIT');
 		var cbCurrentSuiResState = me.lookupReference('cbCurrentSuiResState');
 		var cbCurrentSpecifySuiState = me.lookupReference('cbCurrentSpecifySuiState');
 		var cmbCurrentSuiState = me.lookupReference('cmbCurrentSuiState');
@@ -7105,8 +7095,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			dtCurrentExemptExpiry.reset();
 			nfMultipleJobs.disable();
 			nfMultipleJobs.reset();
-			nfCurrentJobPensionTotal.disable();
-			nfCurrentJobPensionTotal.reset();
 			nfCurrentDependentAmount.disable();
 			nfCurrentDependentAmount.reset();
 			nfCurrentOtherIncome.disable();
@@ -7119,8 +7107,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			cbCurrentSpecifySuiState.reset();
 			cmbCurrentSuiState.disable();
 			cmbCurrentSuiState.reset();
-			cbCurrentIncludeGTLIncomeInFIT.disable();
-			cbCurrentIncludeGTLIncomeInFIT.reset();
 		}else{
 			if((employeeCitizen==="A" || employeeCitizen==="C" || employeeCitizen==="G" || employeeCitizen==="N" )&& !(employeeType===1 ||employeeType===5) && employeeType!=null) {
 				nrfExtraWithholding.enable();
@@ -7128,7 +7114,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				cbCurrentFwtExempt.disable();
 				dtCurrentExemptExpiry.enable();
 				nfMultipleJobs.enable();
-				nfCurrentJobPensionTotal.enable();
 				nfCurrentDependentAmount.enable();
 				nfCurrentOtherIncome.enable();
 				nfCurrentDeductions.enable();
@@ -7136,7 +7121,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				cbCurrentSuiResState.enable();
 				cbCurrentSpecifySuiState.enable();
 				cmbCurrentSuiState.enable();
-				cbCurrentIncludeGTLIncomeInFIT.enable();
 			}
 		}
 		if((employeeCitizen==="N" || employeeCitizen==="G" || employeeCitizen==="A" || employeeCitizen==="C") && (employeeType===2) && employeeType!=null) {
