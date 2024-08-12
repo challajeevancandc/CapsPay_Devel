@@ -416,5 +416,8 @@ Ext.define('CapsPay.model.eor.EorEmployeeData', {
 	}, {
 		name : 'loiUpdateDatetime',
 		type : 'string'
+	}, {
+		name: 'isCurrentW4FederalFlagTrue',
+		type : 'string'
 	}]
 });
