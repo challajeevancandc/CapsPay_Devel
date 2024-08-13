@@ -39,9 +39,12 @@ public class LoginDaoImpl implements LoginDao {
 	SqlSessionTemplate sessionTemplate;
 	
 	@Override
-	public UserDto getUserByUserName(final String userName) {
+	public UserDto getUserByUserName(final String userName, final String email) {
 		logger.info("LoginDaoImpl -> getUserByUserName");
-		return sessionTemplate.selectOne("userSqlMap.getUserLoginDetails", userName);
+		Map params = new HashMap();
+		params.put("userName", userName);
+		params.put("email", email);
+		return sessionTemplate.selectOne("userSqlMap.getUserLoginDetails", params);
 	}
 	
 	@Override

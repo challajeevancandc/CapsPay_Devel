@@ -236,7 +236,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		}
 		String userId = CommonUtil.Decrypt(forgotPasswordDto.getUserId());
 		//check user id exist or not
-		UserDto userDto = loginService.getUserByUserName(userId);
+		UserDto userDto = loginService.getUserByUserName(userId, null);
 		if(userDto == null) {
 			throw new Exception("Invalid request");
 		}
@@ -251,7 +251,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		}
 		String userId = CommonUtil.Decrypt(forgotPasswordDto.getUserId());
 		//check user id exist or not
-		UserDto userDto = loginService.getUserByUserName(userId);
+		UserDto userDto = loginService.getUserByUserName(userId, null);
 		if(userDto != null) {
 			String url = ((HttpServletRequest)request).getRequestURL().toString();
 			CompletableFuture.runAsync(() -> {
@@ -356,7 +356,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 			String decrypteData = AES.decrypt(data,  cryptoAESDetailsVO.getKeySalt());
 			String userId = decrypteData.split("#")[0];
 			//String email = decrypteData.split("#")[1];
-			UserDto userDto = userService.getUserByUserName(userId);
+			UserDto userDto = userService.getUserByUserName(userId,null);
 			if(userDto.getIsForgotPwdLinkExpired() != null && userDto.getIsForgotPwdLinkExpired() > 0) {
 				throw new Exception("Link expired");
 			}

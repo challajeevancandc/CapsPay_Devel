@@ -42,7 +42,7 @@ public interface UserService {
 
 	void sendMailForForgotPassword(UserDto userDto, String email, String url, String userId) throws Exception;
 
-	UserDto getUserByUserName(String userId);
+	UserDto getUserByUserName(String userId, String email);
 
 	CryptoAESDetailsVO getPwdDetils(String keyValue);
 

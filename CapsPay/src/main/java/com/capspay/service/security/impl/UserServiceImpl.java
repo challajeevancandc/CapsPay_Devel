@@ -283,8 +283,8 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 	}
 	
 	@Override
-	public UserDto getUserByUserName(String userId) {
-		return loginDao.getUserByUserName(userId);
+	public UserDto getUserByUserName(String userId, String email) {
+		return loginDao.getUserByUserName(userId, email);
 	}
 
 	@Override

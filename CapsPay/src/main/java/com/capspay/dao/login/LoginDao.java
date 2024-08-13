@@ -8,7 +8,7 @@ import com.capspay.dto.security.UserDto;
 import com.capspay.dto.security.UserSecurablesDto;
 
 public interface LoginDao {
-	UserDto getUserByUserName(String userName);
+	UserDto getUserByUserName(String userName, String email);
 	void updateFailedAttempt(String userName, Integer numberOfFailedAttempt, Integer isLocked);
 	SystemMessageDto getSystemMessage();
 	List<String> getRolesByUserName(String userName);

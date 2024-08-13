@@ -15,7 +15,7 @@ public interface LoginService {
 	SystemSecurityQuestionDto getSecurityQuestionsForUser(String userId) throws Exception;
 	boolean forgotPassword(ForgotPasswordDto forgotPasswordDto) throws Exception;
 	List<UserDto> verifyUserOktaCredentials(String acessToken) throws Exception;
-	UserDto getUserByUserName(String userId);
+	UserDto getUserByUserName(String userId, String email);
 	List<Integer> getUserSecurables(String userId);
 	void updateLastLoginTime(Integer securityUserId);
 }

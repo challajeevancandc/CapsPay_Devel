@@ -70,7 +70,7 @@ public class LoginServiceImpl implements LoginService {
 
 	@Override
 	public UserDto verifyUserCredentials(final String userName, final String password) throws Exception {
-		UserDto userDto = loginDao.getUserByUserName(userName);
+		UserDto userDto = loginDao.getUserByUserName(userName, null);
 		
 		if (userDto != null) {
 			
@@ -153,7 +153,7 @@ public class LoginServiceImpl implements LoginService {
 
 		if(usersList!=null && usersList.size()>0) {
         	for (String ut : usersList) {
-				userDto = loginDao.getUserByUserName(ut);
+				userDto = loginDao.getUserByUserName(ut,oktaUserId);
 			
 			if (userDto == null) {
 				errorCount = errorCount + 1;
@@ -196,7 +196,7 @@ public class LoginServiceImpl implements LoginService {
 	
 	@Override
 	public UserDto changePassword(ResetPasswordDto resetPasswordDetails) throws Exception {
-		UserDto userDto = loginDao.getUserByUserName(resetPasswordDetails.getUserId());
+		UserDto userDto = loginDao.getUserByUserName(resetPasswordDetails.getUserId(), null);
 		
 		if (userDto != null) {
 			// Verify authentication- compare encrypted password with DB's encrypted password.
@@ -447,8 +447,8 @@ public class LoginServiceImpl implements LoginService {
 
 
 	@Override
-	public UserDto getUserByUserName(String userId) {
-		UserDto userDto = loginDao.getUserByUserName(userId);
+	public UserDto getUserByUserName(String userId, String email) {
+		UserDto userDto = loginDao.getUserByUserName(userId, email);
 		return userDto;
 	}
 	
