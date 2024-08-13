@@ -508,4 +508,10 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 		}
 		return responseListVo;
 	}
+
+	@Override
+	public void addAllLocationAsProjectLocation (Integer projectId, Integer updateUser) throws Exception{
+		projectLocationDao.insertAllLocations(projectId,updateUser);
+	}
+
 }

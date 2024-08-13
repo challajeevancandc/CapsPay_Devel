@@ -48,5 +48,5 @@ public interface UserService {
 
 	UserDto getUserDetailsById(Integer userId) throws Exception;
 
-	Integer isExternalUser(Integer securityUserId, Integer clientId, Integer projectId);
+	Integer isExternalUser(Integer securityUserId, Integer clientId, Integer projectId) throws Exception;
 }

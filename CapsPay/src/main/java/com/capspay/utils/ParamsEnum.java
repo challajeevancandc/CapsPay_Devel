@@ -78,4 +78,8 @@ public enum ParamsEnum {
 	public enum GetProjectCoordinatorListParams {
 		projectId, email, updateUser, source;
 	}
+
+	public enum AddAllLocationAsProjectLocation {
+		projectId, updateUser, source;
+	}
 }

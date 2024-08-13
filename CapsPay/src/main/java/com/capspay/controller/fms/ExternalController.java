@@ -7281,4 +7281,68 @@ public class ExternalController extends ErrorHandlingController {
         }
         return msg;
     }
+
+    @RequestMapping(value = "/externalController/addAllLocationAsProjectLocation", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody Map<String, Object> addAllLocationAsProjectLocation(@RequestBody Map<String, Object> projectLocationRequest) throws Exception {
+        PayrollInput payrollInput = new PayrollInput();
+        ObjectMapper mapper = new ObjectMapper();
+        String errorMessage = null;
+        AddAllLocationAsProjectLocation[] valEnums = AddAllLocationAsProjectLocation.values();
+
+        Map<String, Object> response = new HashMap<>();
+        Integer projectId = null;
+        String source = null;
+        Integer updateUser = null;
+        Map<String, Object> projectDetails = new HashMap<String, Object>();
+
+        try {
+            validateInputParams(projectLocationRequest, valEnums);
+            if (errorMessage == null) {
+                try {
+                    projectId = ((Integer) projectLocationRequest.get(GetProjectCoordinatorListParams.projectId.toString()));
+                    updateUser = (Integer) projectLocationRequest.get(GetProjectCoordinatorListParams.updateUser.toString());
+                    source = projectLocationRequest.get(GetProjectCoordinatorListParams.source.toString()).toString();
+                } catch (Exception e) {
+                    errorMessage = "Invalid request parameters";
+                }
+            }
+
+            payrollInput.setPayrollInput(mapper.writeValueAsString(projectLocationRequest));
+            payrollInput.setPayrollInputSource(source);
+            payrollInput.setPayrollInputType("DeleteBatch");
+            payrollInput.setIsErrored(0);
+            payrollInput.setIsProcessed(0);
+            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+
+            if (errorMessage != null) {
+                throw new Exception(errorMessage);
+            }
+
+            if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
+                throw new Exception("Invalid request parameters");
+            }
+            if (userService.isExternalUser(updateUser, null, null) == 1) {
+                throw new Exception("Invalid User");
+            }
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid Source");
+            }
+            projectDetails = projectDao.checkProjectId(projectId);
+            if (projectDetails == null || ((Integer) projectDetails.get("isActive") == 0)) {
+                throw new Exception("Invalid Project");
+            }
+            projectLocationService.addAllLocationAsProjectLocation(projectId, updateUser);
+            response.put("isSuccess", 1);
+            response.put("message", "Locations added successfully ");
+            payrollInput.setIsProcessed(1);
+            payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
+        } catch (Exception e) {
+            response.put("isSuccess", 0);
+            response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+            payrollInput.setIsErrored(1);
+            payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
+        }
+        return response;
+    }
+
 }

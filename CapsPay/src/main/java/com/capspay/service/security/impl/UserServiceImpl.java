@@ -513,7 +513,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 	}
 
 	@Override
-	public Integer isExternalUser(Integer securityUserId, Integer clientId, Integer projectId) {
+	public Integer isExternalUser(Integer securityUserId, Integer clientId, Integer projectId) throws Exception {
 		Integer isExternalUser;
 		if(clientId==null && projectId!=null){
 			Map<String, Object> clientDetails = projectDao.getClientDetailsByProjectId(projectId);
@@ -521,7 +521,11 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 				clientId = (Integer) clientDetails.get("clientId");
 			}
 		}
+
 		isExternalUser = userDao.isExternalUser(securityUserId, clientId, projectId);
+		if(isExternalUser == null){
+			throw new Exception("Invalid User");
+		}
 		return CommonUtil.nullCheck(isExternalUser);
 	}
 
