@@ -248,5 +248,16 @@ public class ClientEmployeeDaoImpl implements ClientEmployeeDao {
 		
 		return result;
 	}
-	
+
+	@Override
+	public EorClientEmployeeDto getEorEmployeeTypeDetails(Integer eorEmployeeId) throws Exception {
+		EorClientEmployeeDto empTypeDetails = new EorClientEmployeeDto();
+		try {
+			empTypeDetails = this.sessionTemplate.selectOne("clientEmployeeSqlMap.getEorEmployeeTypeDetails", eorEmployeeId);
+			return empTypeDetails;
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+	}
 }

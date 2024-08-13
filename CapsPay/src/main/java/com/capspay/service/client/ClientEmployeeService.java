@@ -19,4 +19,6 @@ public interface ClientEmployeeService {
 
 	ClientEmployee createDraftClientEmployeeFromEorEmployeeData(EorEmployeeDataDto eorEmployeeDataDto) throws Exception;
 
+	EorClientEmployeeDto getEorEmployeeTypeDetails(Integer eorEmployeeId) throws Exception;
+
 }
