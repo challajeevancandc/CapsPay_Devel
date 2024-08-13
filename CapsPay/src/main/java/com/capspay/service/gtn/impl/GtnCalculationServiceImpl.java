@@ -22,6 +22,7 @@ import java.util.Map;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -1158,10 +1159,12 @@ import com.symmetry.ste.FederalFilingStatus;
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public ReportAuditDto saveReportAuditRow(ReportAuditDto auditRowDto) throws Exception {
 		ReportAudit reportAudit = new ReportAudit();
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 	try {
 		BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 		BeanUtils.copyProperties(reportAudit, auditRowDto);
 		logger.debug("reportAudit.getReportAuditId() : " + reportAudit.getReportAuditId());
+		commonDao.saveAPILog(methodName,"ReportAuditRow", "ReportAuditRow Group Id "+auditRowDto.getReportAuditId(),null);
 		if (reportAudit.getBatchId() == null || reportAudit.getBatchId() == 0) {
 			reportAudit.setBatchId(null);
 		}
@@ -1190,6 +1193,7 @@ import com.symmetry.ste.FederalFilingStatus;
 		auditRowDto.setReportAuditId(reportAudit.getReportAuditId());
 	}catch(Exception e) {
 		logger.info("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+		commonDao.saveAPILog(methodName, "Reports fails due to "+auditRowDto.getReportGroupId(), "Exception Message : "+ ExceptionUtils.getStackTrace(e), null);
 		throw e;
 	}
 		return auditRowDto;
@@ -1198,8 +1202,8 @@ import com.symmetry.ste.FederalFilingStatus;
 	@Override
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public SubmitReportAuditDto saveSubmitReportAuditRow(SubmitReportAuditDto auditRowDto) throws Exception {
-		logger.info("GtnCalculationServiceImpl -> saveSubmitReportAuditRow");
-
+		logger.info("GtnCalculationServiceImpl -> saveSubmitReportAuditRow"+auditRowDto.getReportAuditId());
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		SubmitReportAudit reportAudit = new SubmitReportAudit();
 		BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 		BeanUtils.copyProperties(reportAudit, auditRowDto);
@@ -1229,13 +1233,15 @@ import com.symmetry.ste.FederalFilingStatus;
 			reportAudit.setReportGroupId(null);
 		}
 		logger.info("report is going to save submit ");
+        commonDao.saveAPILog(methodName,"SubmitReportAuditRow", "report is going to save submit SubmitReportAuditRow "+auditRowDto.getReportAuditId(),null);
 		reportAudit = gtnCalculationDao.saveSubmitReportAuditRow(reportAudit);
-			commonDao.saveAPILog("saveSubmitReportAuditRow","GtnCalculationServiceImpl -> saveSubmitReportAuditRow", ""+reportAudit , "");
-			auditRowDto.setReportAuditId(reportAudit.getReportAuditId());
+		commonDao.saveAPILog(methodName,"GtnCalculationServiceImpl -> saveSubmitReportAuditRow", ""+reportAudit , "");
+		auditRowDto.setReportAuditId(reportAudit.getReportAuditId());
 		logger.info("report is going to set the value ");
 		}
 		catch (Exception e) {
 			logger.info("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			commonDao.saveAPILog(methodName, "Reports fails due to "+auditRowDto.getReportGroupId(), "Exception Message : "+ ExceptionUtils.getStackTrace(e), null);
 		}
 		return auditRowDto;
 	}

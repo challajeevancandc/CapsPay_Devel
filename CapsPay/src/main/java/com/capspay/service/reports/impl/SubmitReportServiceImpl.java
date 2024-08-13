@@ -2263,7 +2263,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 											} catch (Exception e) {
 												logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 												logger.info(e.getLocalizedMessage());
-												commonDao.saveAPILog(new Throwable().getStackTrace()[0].getMethodName(),"InvoiceGroupReport",preInvoiceAudit.getInvoiceGroupId()+" : Report generation failed",null);
+												commonDao.saveAPILog(new Throwable().getStackTrace()[0].getMethodName(),"InvoiceGroupReport",preInvoiceAudit.getInvoiceGroupId()+" : Report generation failed"+ExceptionUtils.getStackTrace(e),null);
 												continue;
 											}
 											reportOrder++;
@@ -2449,7 +2449,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 								}
 							}
 						} catch (Exception e) {
-							commonDao.saveAPILog(methodName,"SubmitReportServiceImpl", "Exception Occurred : "+e.getMessage() , preInvoiceAudit.getUserId());
+							commonDao.saveAPILog(methodName,"SubmitReportServiceImpl", "Exception Occurred : "+ExceptionUtils.getStackTrace(e), preInvoiceAudit.getUserId());
 						}
 					}
 				}
@@ -2643,7 +2643,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 									} catch (Exception e) {
 										//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 										//logger.info(e.getLocalizedMessage());
-										commonDao.saveAPILog(methodName,step,preInvoiceAudit.getInvoiceGroupId()+" : Report generation failed because of reason "+e.getMessage(),updateUser);
+										commonDao.saveAPILog(methodName,step,preInvoiceAudit.getInvoiceGroupId()+" : Report generation failed because of reason "+ExceptionUtils.getStackTrace(e),updateUser);
 										continue;
 									}
 									
