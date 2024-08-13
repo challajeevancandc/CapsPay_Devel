@@ -16,7 +16,7 @@
 		         first_name;
     </select>
     
-    <select id="getUserLoginDetails" resultType="com.capspay.dto.security.UserDto" parameterType="java.lang.String">
+    <select id="getUserLoginDetails" resultType="com.capspay.dto.security.UserDto" parameterType="java.util.Map">
 		SELECT  usr.security_user_id AS securityUserId,
 				usr.user_id AS userId,
 				usr.is_active AS isActive,
