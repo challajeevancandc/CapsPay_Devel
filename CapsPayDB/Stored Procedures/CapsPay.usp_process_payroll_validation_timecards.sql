@@ -9,11 +9,11 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_Validation_timecards
     @P_User_Id INT
 )
 AS
----CapsPay.usp_process_payroll_validation_timecards 458085,1668263,null  
+--CapsPay.usp_process_payroll_validation_timecards 458085,1668263,null  
 
 
---DECLARE @P_Payroll_Input_Id BIGINT = 480412, 
---        @P_Batch_Id BIGINT = 1688599,
+--DECLARE @P_Payroll_Input_Id BIGINT = 484395,
+--        @P_Batch_Id BIGINT = 1689119,
 --        @P_User_Id INT;
 BEGIN
     SET NOCOUNT ON;
@@ -1382,7 +1382,7 @@ BEGIN
             JOIN CapsPay.Hg_Schedule sch_occ
                 ON union_val.scheduleId = sch_occ.Schedule_Id
                    AND sch_occ.Is_Deleted = 0
-        WHERE ws.Statuscode = 'work'
+        WHERE ws.WorkStatus = 'work'
               AND ISNULL(sch_occ.Is_On_Call_Ind, 0) != 1
               AND ISNULL(sch_occ.Is_Exempt_Ind, 0) != 1
               AND
