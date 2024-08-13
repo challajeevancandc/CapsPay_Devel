@@ -920,6 +920,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 			projectEmployeeDto.setMessage("Employee not found");
 			return projectEmployeeDto;
 		} else {
+			projectEmployeeDto.setClientEmployeeId(employeeId);
 			// save or update Project Employee
 			if (projectEmployeeDto.getProjectEmployeeId() == null || projectEmployeeDto.getProjectEmployeeId() < 1) {
 				String name = (String) this.projectEmployeeDao.checkProjectEmployeeExists(

@@ -7173,15 +7173,32 @@ public class ExternalController extends ErrorHandlingController {
             if(CommonUtil.nullCheck(projectEmployeeDto.getEorId()) == 0){
                 throw new Exception("EorId is required");
             }
-            List<EorClientEmployeeDto> clientEmployeeSearchList = clientEmployeeService.getClientEmployeeSearchList(projectEmployeeDto.getClientId(), projectEmployeeDto.getProjectId(), lastName, firstName, ssn, projectEmployeeDto.getEorId());
-            if(clientEmployeeSearchList.isEmpty()){
-                projectEmployeeDto = projectEmployeeService.saveOrUpdateTEAMProjectEmployee(projectEmployeeDto);
-            }else if(clientEmployeeSearchList.size() > 0){
-                projectEmployeeDto.setClientEmployeeId(clientEmployeeSearchList.get(0).getClientEmployeeId());
-                projectEmployeeDto.setEorEmployeeId(clientEmployeeSearchList.get(0).getEorEmployeeId());
-                projectEmployeeDto.setEmployeeType(clientEmployeeSearchList.get(0).getEmployeeType());
-                projectEmployeeDto.setEmployeeTypeId(clientEmployeeSearchList.get(0).getEmployeeTypeId());
-                projectEmployeeDto = projectEmployeeService.saveOrUpdateTEAMProjectEmployee(projectEmployeeDto);
+            if(CommonUtil.nullCheck(projectEmployeeDto.getEorEmployeeId()) != 0){
+                EorClientEmployeeDto getEorEmployeeTypeDetails = clientEmployeeService.getEorEmployeeTypeDetails(projectEmployeeDto.getEorEmployeeId());
+                if(getEorEmployeeTypeDetails != null){
+                    projectEmployeeDto.setLastName(getEorEmployeeTypeDetails.getLastName());
+                    projectEmployeeDto.setFirstName(getEorEmployeeTypeDetails.getFirstName());
+                    projectEmployeeDto.setSsn(getEorEmployeeTypeDetails.getSscn());
+                    projectEmployeeDto.setEmployeeType(getEorEmployeeTypeDetails.getEmployeeType());
+                    projectEmployeeDto.setEmployeeTypeId(getEorEmployeeTypeDetails.getEmployeeTypeId());
+//                    if(CommonUtil.nullCheck(getEorEmployeeTypeDetails.getClientId()).equals(projectEmployeeDto.getClientId())){
+//                        projectEmployeeDto.setClientEmployeeId(getEorEmployeeTypeDetails.getClientEmployeeId());
+//                    }
+                    projectEmployeeDto = projectEmployeeService.saveOrUpdateTEAMProjectEmployee(projectEmployeeDto);
+                }else{
+                    throw new Exception("No Employee details found for this 'eorEmployeeId' : "+ projectEmployeeDto.getEorEmployeeId().toString());
+                }
+            }else {
+                List<EorClientEmployeeDto> clientEmployeeSearchList = clientEmployeeService.getClientEmployeeSearchList(projectEmployeeDto.getClientId(), projectEmployeeDto.getProjectId(), lastName, firstName, ssn, projectEmployeeDto.getEorId());
+                if(clientEmployeeSearchList.isEmpty()){
+                    projectEmployeeDto = projectEmployeeService.saveOrUpdateTEAMProjectEmployee(projectEmployeeDto);
+                }else if(clientEmployeeSearchList.size() > 0){
+                    projectEmployeeDto.setClientEmployeeId(clientEmployeeSearchList.get(0).getClientEmployeeId());
+                    projectEmployeeDto.setEorEmployeeId(clientEmployeeSearchList.get(0).getEorEmployeeId());
+                    projectEmployeeDto.setEmployeeType(clientEmployeeSearchList.get(0).getEmployeeType());
+                    projectEmployeeDto.setEmployeeTypeId(clientEmployeeSearchList.get(0).getEmployeeTypeId());
+                    projectEmployeeDto = projectEmployeeService.saveOrUpdateTEAMProjectEmployee(projectEmployeeDto);
+                }
             }
             if(!CommonUtil.nullCheck(projectEmployeeDto.getMessage()).isEmpty()){
                 responseParams.put("isSuccess", 0);

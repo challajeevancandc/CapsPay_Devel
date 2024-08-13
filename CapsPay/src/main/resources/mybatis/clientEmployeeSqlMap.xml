@@ -373,4 +373,28 @@
     <select id="getClientEmployeeByEorEmployeeId" parameterType="java.util.Map"  resultType="java.util.Map">
   	EXEC CapsPay.usp_get_employee_by_eor_employee_id_details #{eorEmployeeId},#{clientId},#{last4ssn};
     </select>
+
+	<select id="getEorEmployeeTypeDetails" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.EorClientEmployeeDto">
+		SELECT DISTINCT
+			cl_emp.Employee_Id AS clientEmployeeId,
+			mas.Last_Name AS lastName,
+			mas.First_Name AS firstName,
+			mas.SSN AS sscn,
+			ty.Employee_Type AS employeeType,
+			eor.Employee_Type_Id AS employeeTypeId,
+			eor.Eor_Employee_Id AS eorEmployeeId,
+			cl_emp.Client_Id AS clientId
+		FROM CapsPay.Eo_Eor_Employee_Master mas
+				 JOIN CapsPay.Eo_Eor_Employee eor
+					  ON eor.Eor_Employee_Master_Id = mas.Eor_Employee_Master_Id
+						  AND eor.Is_Deleted = 0
+				 JOIN CapsPay.Aa_Employee_Type ty
+					  ON ty.Employee_Type_Id = eor.Employee_Type_Id
+						  AND ty.Is_Deleted = 0
+				 LEFT JOIN CapsPay.Em_Employee cl_emp
+						   ON cl_emp.Eor_Employee_Id = eor.Eor_Employee_Id
+							   AND cl_emp.Is_Deleted = 0
+		WHERE eor.Eor_Employee_Id = #{eorEmployeeId}
+		  AND mas.Is_Deleted = 0;
+	</select>
 </mapper>
