@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import com.capspay.utils.ApplicationConstants;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
 import org.apache.http.auth.AuthenticationException;
@@ -237,6 +238,9 @@ public class CreateOrgServiceV2 {
 			return fmsOrganizationId;
 		} else {
 			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
+			if(httpResponse.getStatusLine().getStatusCode() == 422){
+				throw new Exception(ApplicationConstants.CIRCULAR_REFERENCE_ERROR_MESSAGE);
+			}
 			if(CommonUtil.nullCheck(id)==0) {
 
 			  commonDao.saveAPILog(jobType,paramId, "error in OrgId creation for externalId "+externalId+" by FMS :"+responseVO.getError().getMessage()+ "& status code :"+httpResponse.getStatusLine().getStatusCode()+"/n Reason: "+httpResponse.getStatusLine().getReasonPhrase(),updatedBy);
