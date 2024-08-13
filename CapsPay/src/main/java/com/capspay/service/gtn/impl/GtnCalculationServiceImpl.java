@@ -1158,13 +1158,13 @@ import com.symmetry.ste.FederalFilingStatus;
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public ReportAuditDto saveReportAuditRow(ReportAuditDto auditRowDto) throws Exception {
 		ReportAudit reportAudit = new ReportAudit();
+	try {
 		BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 		BeanUtils.copyProperties(reportAudit, auditRowDto);
 		logger.debug("reportAudit.getReportAuditId() : " + reportAudit.getReportAuditId());
-		
 		if (reportAudit.getBatchId() == null || reportAudit.getBatchId() == 0) {
 			reportAudit.setBatchId(null);
-		} 
+		}
 		if (reportAudit.getEorId() == null || reportAudit.getEorId() == 0) {
 			reportAudit.setEorId(null);
 		}
@@ -1186,18 +1186,12 @@ import com.symmetry.ste.FederalFilingStatus;
 		if (reportAudit.getViewerId() == null || reportAudit.getViewerId() == 0) {
 			reportAudit.setViewerId(null);
 		}
-		
 		reportAudit = gtnCalculationDao.insertReportAuditRow(reportAudit);
-		
-		/*if (reportAudit.getBatchId() == null || reportAudit.getBatchId() == 0) {
-			reportAudit.setBatchId(null);
-		}
-		
-		if (reportAudit.getInvoiceGroupId() == null || reportAudit.getInvoiceGroupId() == 0) {
-			reportAudit.setInvoiceGroupId(null);
-		}*/
-		
 		auditRowDto.setReportAuditId(reportAudit.getReportAuditId());
+	}catch(Exception e) {
+		logger.info("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+		throw e;
+	}
 		return auditRowDto;
 	}
 	
