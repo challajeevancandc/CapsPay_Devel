@@ -3255,6 +3255,13 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void calculateNonDiscretionaryGross(Long timecardHeaderId,Integer updatedUser) {
+		logger.info("CrewTimecardService -> calculateNonDiscretionaryGross timecardHeaderId : "+timecardHeaderId+" updatedUser : "+updatedUser+"");
 		 crewTimecardDao.calculateNonDiscretionaryGross(timecardHeaderId,updatedUser);
+	}
+
+	@Transactional
+	public void calculateNonDiscretionaryGrossforOverTime(Long timecardHeaderId,Integer updatedUser) {
+		logger.info("CrewTimecardService -> calculateNonDiscretionaryGrossforOverTime timecardHeaderId : "+timecardHeaderId+" updatedUser : "+updatedUser+"");
+		crewTimecardDao.calculateNonDiscretionaryGrossforOverTime(timecardHeaderId,updatedUser);
 	}
 }

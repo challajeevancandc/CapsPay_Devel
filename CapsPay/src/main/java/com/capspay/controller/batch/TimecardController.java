@@ -638,7 +638,10 @@ public class TimecardController extends ErrorHandlingController {
 										});
 									}
 								}
+								//Calculating Non-Discretionary Gross for MP
 								crewTimecardService.calculateNonDiscretionaryGross(crewTimecardDto.getTimecardHeaderId(),crewTimecardDto.getUpdateUser());
+								//Calculating Non-Discretionary Gross for OT
+								crewTimecardService.calculateNonDiscretionaryGrossforOverTime(crewTimecardDto.getTimecardHeaderId(),crewTimecardDto.getUpdateUser());
 							}
 							
 							if (resultCrewTimecardDto.getMessageList() != null && !resultCrewTimecardDto.getMessageList().isEmpty()) {
