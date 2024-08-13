@@ -1579,17 +1579,15 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						for(int i=0;i<batchDefaultList.size();i++){
 							DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("MM/dd/yyyy");
 							DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-							String outputDate = null;
 							try {
 								// Parse the date from the input format
 								LocalDate date = LocalDate.parse(batchDefaultList.get(i).getShootDate().substring(0,batchDefaultList.get(i).getShootDate().length()-5).trim(), inputFormatter);
 								// Format the date into the desired output format
-								 outputDate = date.format(outputFormatter);
-							} catch (DateTimeParseException e) {
+								final String outputDate = date.format(outputFormatter);
+								final BigDecimal crewCallTime = batchDefaultList.get(i).getCrewCallTime();
+								timecardDayList.stream().filter(timecardDay -> timecardDay.getGridDate().equals(outputDate)).forEach(timecardDay -> timecardDay.setCrewCallTime(crewCallTime));
+							} catch (Exception e) {
 								commonDao.saveAPILog(methodName,"Compute and Save",ExceptionUtils.getStackTrace(e),tch.getUpdateUser()+"");
-							}
-							if (timecardDayList.get(i).getGridDate().equals(outputDate)) {
-								timecardDayList.get(i).setCrewCallTime(batchDefaultList.get(i).getCrewCallTime());
 							}
 						}
 					}
