@@ -12,11 +12,11 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards_new
 AS
 BEGIN
 /*
-EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 458136, -- bigint
-                                               @P_Batch_Id = 1668283,         -- bigint
+EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- bigint
+                                               @P_Batch_Id = 1688787,         -- bigint
                                                @P_User_Id = 0           -- int
 											   */
-
+											   
 --DECLARE @P_Payroll_Input_Id BIGINT = 458136,
 --        @P_Batch_Id BIGINT = 1668283,
 --        @P_User_Id INT;
@@ -2703,6 +2703,123 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
                    AND proj_emp.Is_Deleted = 0
         WHERE proj_emp.Is_Draft = 1
               AND tc.projectEmployeeId IS NULL;
+
+					  UPDATE occ
+		SET occ.Pay_Rate = tc.negotiationRate,
+		    occ.Distant_Pay_Rate = 0,
+		    occ.Rate_Units = tc.rateUnit,
+		    occ.Hourly_Pay_Rate = tc.hourlyPayRate,
+		    occ.Distant_Hourly_Pay_Rate = 0,
+		    occ.Is_Pay_Premium_Ot = tc.isPayPremiumOt,
+		    occ.Ot_Premium_Based_On = 0,
+		    occ.Distant_Ot_Premium_Based_On = 0,
+		    occ.Hourly_Ot_Rate = tc.hourlyOTRate,
+		    occ.Distant_Hourly_Ot_Rate = 0,
+		    occ.Min_Call_Hrs = 0,
+		    occ.Guarantee_Hours = tc.guaranteeHours,
+		    occ.Distant_Guarantee_Hours = 0,
+		    occ.Guarantee_Days = ISNULL(tc.guaranteeDays, 0),
+		    occ.Distant_Guarantee_Days = 0,
+		    occ.Prod_Fee = 0,
+		    occ.Distant_Prod_Fee = 0,
+		    occ.Prod_Fee_Cap = 0,
+		    occ.Distant_Prod_Fee_Cap = 0,
+		    occ.Prod_Fee_Units = 0,
+		    occ.Tk1_Default = NULL,
+		    occ.Tk2_Default = NULL,
+		    occ.Tk3_Default = NULL,
+		    occ.Tk4_Default = NULL,
+		    occ.Tk5_Default = NULL,
+		    occ.Tk6_Default = NULL,
+		    occ.Tk7_Default = NULL,
+		    occ.Tk8_Default = NULL,
+		    occ.Tk9_Default = NULL,
+		    occ.Tk10_Default = NULL,
+		    occ.Distant_Tk1_Default = NULL,
+		    occ.Distant_Tk2_Default = NULL,
+		    occ.Distant_Tk3_Default = NULL,
+		    occ.Distant_Tk4_Default = NULL,
+		    occ.Distant_Tk5_Default = NULL,
+		    occ.Distant_Tk6_Default = NULL,
+		    occ.Distant_Tk7_Default = NULL,
+		    occ.Distant_Tk8_Default = NULL,
+		    occ.Distant_Tk9_Default = NULL,
+		    occ.Distant_Tk10_Default = NULL,
+		    occ.Is_Deleted = 0,
+		    occ.Update_Count = occ.Update_Count + 1,
+		    occ.Updated_On = GETDATE(),
+		    occ.Updated_By = ISNULL(tc.updateUser, @P_User_Id)
+		FROM CapsPay.Em_Occupation occ
+		    JOIN #timecard_details tc
+		        ON occ.Project_Employee_Id = tc.projectEmployeeId
+		           AND occ.Schedule_Occupation_Id = tc.contractUnionScheduleOccupationId
+		    JOIN CapsPay.Em_Project_Employee proj_emp
+		        ON proj_emp.Employee_Id = tc.employeeId
+		           AND proj_emp.Project_Id = tc.projectId
+		           AND proj_emp.Is_Deleted = 0
+		WHERE occ.Is_Deleted = 0
+		      AND tc.projectEmployeeId IS NOT NULL
+		      AND tc.contractUnionScheduleOccupationId IS NOT NULL;
+		
+		-- Assuming @P_User_Id is a parameter you pass in
+		
+		UPDATE occ
+		SET occ.Pay_Rate = tc.dmnegotiationRate,
+		    occ.Distant_Pay_Rate = 0,
+		    occ.Rate_Units = tc.rateUnit,
+		    occ.Hourly_Pay_Rate = tc.hourlyPayRate,
+		    occ.Distant_Hourly_Pay_Rate = 0,
+		    occ.Is_Pay_Premium_Ot = tc.isPayPremiumOt,
+		    occ.Ot_Premium_Based_On = 0,
+		    occ.Distant_Ot_Premium_Based_On = 0,
+		    occ.Hourly_Ot_Rate = tc.hourlyOTRate,
+		    occ.Distant_Hourly_Ot_Rate = 0,
+		    occ.Min_Call_Hrs = 0,
+		    occ.Guarantee_Hours = ISNULL(tc.dmguaranteeHours, tc.guaranteeHours),
+		    occ.Distant_Guarantee_Hours = 0,
+		    occ.Guarantee_Days = ISNULL(tc.guaranteeDays, 0),
+		    occ.Distant_Guarantee_Days = 0,
+		    occ.Prod_Fee = 0,
+		    occ.Distant_Prod_Fee = 0,
+		    occ.Prod_Fee_Cap = 0,
+		    occ.Distant_Prod_Fee_Cap = 0,
+		    occ.Prod_Fee_Units = 0,
+		    occ.Tk1_Default = NULL,
+		    occ.Tk2_Default = NULL,
+		    occ.Tk3_Default = NULL,
+		    occ.Tk4_Default = NULL,
+		    occ.Tk5_Default = NULL,
+		    occ.Tk6_Default = NULL,
+		    occ.Tk7_Default = NULL,
+		    occ.Tk8_Default = NULL,
+		    occ.Tk9_Default = NULL,
+		    occ.Tk10_Default = NULL,
+		    occ.Distant_Tk1_Default = NULL,
+		    occ.Distant_Tk2_Default = NULL,
+		    occ.Distant_Tk3_Default = NULL,
+		    occ.Distant_Tk4_Default = NULL,
+		    occ.Distant_Tk5_Default = NULL,
+		    occ.Distant_Tk6_Default = NULL,
+		    occ.Distant_Tk7_Default = NULL,
+		    occ.Distant_Tk8_Default = NULL,
+		    occ.Distant_Tk9_Default = NULL,
+		    occ.Distant_Tk10_Default = NULL,
+		    occ.Is_Deleted = 0,
+		    occ.Update_Count = occ.Update_Count + 1,
+		    occ.Updated_On = GETDATE(),
+		    occ.Updated_By = ISNULL(tc.updateUser, @P_User_Id)
+		FROM CapsPay.Em_Occupation occ
+		    JOIN #timecard_details tc
+		        ON occ.Project_Employee_Id = tc.projectEmployeeId
+		           AND occ.Schedule_Occupation_Id = tc.dayContractUnionScheduleOccupationId
+		    JOIN CapsPay.Em_Project_Employee proj_emp
+		        ON proj_emp.Employee_Id = tc.employeeId
+		           AND proj_emp.Project_Id = tc.projectId
+		           AND proj_emp.Is_Deleted = 0
+		WHERE occ.Is_Deleted = 0
+		      AND tc.projectEmployeeId IS NOT NULL
+		      AND tc.dayContractUnionScheduleOccupationId IS NOT NULL;
+		
 		
 		
         INSERT INTO CapsPay.Em_Occupation
@@ -3595,7 +3712,7 @@ JOIN CapsPay.Em_Project_Employee proj_emp
 		--	WHERE tch.Batch_Id = @P_Batch_Id
 		--	      AND tc.timecardHeaderId IS NULL;
 
-
+		
         DROP TABLE IF EXISTS #maxdatebytc;
 
         SELECT timecardHeaderId,
@@ -3661,7 +3778,7 @@ JOIN CapsPay.Em_Project_Employee proj_emp
 
         BEGIN TRY
 
-            BEGIN TRANSACTION expenses;
+        BEGIN TRANSACTION expenses;
 
             INSERT INTO CapsPay.Tc_Expense
             (
@@ -3713,7 +3830,8 @@ JOIN CapsPay.Em_Project_Employee proj_emp
                 Is_Supplemental_Pay,
                 Pay_Type_Id,
                 is_worked_hours,
-                project_employee_expense_id
+                project_employee_expense_id,
+				Expense_Tracking_Id
             )
             SELECT a.expenseDefinitionId Expense_Definition_Id,
                    a.timecardHeaderId AS Timecard_Header_Id,
@@ -3763,7 +3881,8 @@ JOIN CapsPay.Em_Project_Employee proj_emp
                    NULL AS Is_Supplemental_Pay,
                    NULL AS Pay_Type_Id,
                    0 AS is_worked_hours,
-                   NULL AS project_employee_expense_id
+                   NULL AS project_employee_expense_id,
+				   a.expenseTrackingId
             FROM
             (
                 SELECT DISTINCT
@@ -3809,32 +3928,38 @@ JOIN CapsPay.Em_Project_Employee proj_emp
                       ON  tce.Timecard_Expense_Id = a.timecardExpenseId
             WHERE a.timecardExpenseId IS NOT NULL
                   AND tce.Is_Deleted = 0;
-
-            DROP TABLE IF EXISTS #multiple_expenses;
+				 
+           DROP TABLE IF EXISTS #multiple_expenses;
 			CREATE TABLE #multiple_expenses
 			(
 			    id INT IDENTITY(1, 1),
 			    timecardExpendeId BIGINT,
-			    timecardHeaderId BIGINT
+			    timecardHeaderId BIGINT,
+				expenseTrackingId VARCHAR(300)
 			);
 			INSERT INTO #multiple_expenses
 			(
 			    timecardExpendeId,
-			    timecardHeaderId
+			    timecardHeaderId,
+				expenseTrackingId
 			)
 			SELECT DISTINCT
 			       tce.Timecard_Expense_Id AS timecardExpendeId,
-			       tce.Timecard_Header_Id
+			       tce.Timecard_Header_Id,
+				   tce.Expense_Tracking_Id
 			FROM #earnings e
 			JOIN CapsPay.Tc_Expense tce
-			ON e.timecardHeaderId = tce.Timecard_Header_Id
+			ON e.timecardHeaderId = tce.Timecard_Header_Id 
+			AND e.expenseTrackingId = tce.Expense_Tracking_Id 
 			WHERE tce.Is_Deleted = 0;
 
-			UPDATE e
+            UPDATE e
 			SET timecardExpenseId = me.timecardExpendeId
 			FROM #multiple_expenses me
 			JOIN #earnings e
-			ON e.timecardHeaderId = me.timecardHeaderId AND e.id = me.id
+			ON e.timecardHeaderId = me.timecardHeaderId 
+			AND e.expenseTrackingId = me.expenseTrackingId
+					   
 
             COMMIT TRANSACTION expenses;
         END TRY
@@ -4274,7 +4399,7 @@ JOIN CapsPay.Em_Project_Employee proj_emp
                final.projectLocationID,
                final.locationId,
                final.workStatus,
-               final.workZone,
+               NULL AS workZone,
                final.geocode,
                final.locationCode,
                final.unionLocalId,
@@ -4282,7 +4407,7 @@ JOIN CapsPay.Em_Project_Employee proj_emp
                final.contractType,
                final.occupationCode,
                final.updateUser,
-               final.tk1value,
+               tce.expenseAcct as tk1value,
                final.updatedOn,
                final.updatedBy,
                final.zipCode,
@@ -4304,7 +4429,7 @@ JOIN CapsPay.Em_Project_Employee proj_emp
 			   tce.expenseTrackingId,
 			   tce.expenseQuantity,
 			   final.expenseProjectLocationId
-         FROM #earnings tce
+			      FROM #earnings tce
             JOIN #tmp_final_result final
               ON final.timecardHeaderId= tce.timecardHeaderId
 			  AND final.eorEmployeeId = tce.eorEmployeeId;
