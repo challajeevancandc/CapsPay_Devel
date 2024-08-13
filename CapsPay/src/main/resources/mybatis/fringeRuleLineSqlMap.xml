@@ -118,7 +118,8 @@
 		        Update_Count AS updateCount,
 		        Updated_On AS updateDatetime,
 		        Updated_By AS updateUser,
-		        Is_HNW_Do_Not_Calculate AS isHNWDoNotCalculate
+		        Is_HNW_Do_Not_Calculate AS isHNWDoNotCalculate,
+				Is_Info_Only AS isInfoOnly
 		FROM    CapsPay.Fr_Fringe_Line WITH (NOLOCK)
 		WHERE   Is_Deleted = 0
 		        AND Fr_Fringe_Rule_Id = #{fringeRuleId};   
