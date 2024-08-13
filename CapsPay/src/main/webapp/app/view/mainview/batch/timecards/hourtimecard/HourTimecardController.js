@@ -1037,6 +1037,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				hourcardGross.set('mp1Units',me.lookupReference('mp1Units').getValue());
 				hourcardGross.set('mp2Units',me.lookupReference('mp2Units').getValue());
 				hourcardGross.set('multiplier', parseInt(parseFloat(me.lookupReference('scaleField').getValue()) * 100));
+				var selectedGridRecord = me.lookupReference('hourcardGrid').getSelectionModel().getSelection()[0].getData();
+				hourcardGross.set('isWorkedHours', selectedGridRecord.isWorkedHours);
 				if (me.payTypeInformation != null) {
 					if (me.payTypeInformation.isHoliday == 1 || me.payTypeInformation.isVacation == 1) {
 						hourcardGross.set('payTypeCode', "FR-");
@@ -1618,7 +1620,19 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			
 			hourcardGrossList.push(hourcardGross);
 		}
+		var hourcardGrossStoreItems = Ext.ComponentQuery.query('#hourcardGrid')[0].getStore().data.items;
+		var workedHoursTotal = 0;
+		//var modifiedRecords = me.modifiedRecords[i].getData();
+		for (var i = 0; i < hourcardGrossStoreItems.length; i++) {
+			var record = hourcardGrossStoreItems[i].data;
+			if (record.isWorkedHours == 1) {
+				workedHoursTotal = workedHoursTotal + parseFloat(record.payAmount);
+			}
+		}
+
 		hourTimecardDto = me.hourcardHeaderDetail.getData();
+		hourTimecardDto.workedHoursTotal = workedHoursTotal;
+		hourTimecardDto.workedHoursPaidgross =
 		hourTimecardDto.prevTypeCardTypeId = me.prevTypeCardTypeId;
 		hourTimecardDto.isHomeState = isHomeState;
 		if (me.prevTypeCardTypeId != null) {
@@ -1636,7 +1650,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		hourTimecardDto.hourTimecardGrossList = hourcardGrossList;
 		delete hourTimecardDto.createdOn;
 		delete hourTimecardDto.createdId;
-		// reseting the modified records on save
+		// reseting the modified records on savex`
 		me.modifiedRecords = [];
 		while(me.copyEntrieRecords.length > 0) {
 			me.copyEntrieRecords.pop();
