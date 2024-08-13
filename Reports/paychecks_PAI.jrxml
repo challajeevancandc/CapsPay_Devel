@@ -5,7 +5,7 @@
 	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
 	<property name="ireport.zoom" value="1.5"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="614"/>
+	<property name="ireport.y" value="414"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -1102,7 +1102,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 		<band height="198">
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="6eaeb61c-2ba2-4dea-9d5c-c8a1e3d87ca5" key="nonCNBVersion" x="48" y="133" width="323" height="57">
-					<printWhenExpression><![CDATA[!($F{bank_name}.trim().toUpperCase().equals("CITY NATIONAL BANK")) && !$F{is_paperless}]]></printWhenExpression>
+					<printWhenExpression><![CDATA[!($F{bank_name}.trim().toUpperCase().equals("CITY NATIONAL BANK"))]]></printWhenExpression>
 				</reportElement>
 				<textElement>
 					<font size="9"/>
@@ -1259,7 +1259,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="24112aa3-2456-46b7-b704-16b1c40889ac" mode="Transparent" x="146" y="104" width="422" height="82" forecolor="#000000"/>
 				<textElement textAlignment="Right" verticalAlignment="Bottom" markup="none">
-					<font size="60" isBold="true"/>
+					<font size="36" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{void_watermark_text}]]></textFieldExpression>
 			</textField>
@@ -1332,7 +1332,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 			</line>
 			<staticText>
 				<reportElement uuid="8bdff0c4-a4c4-414b-882e-2e2f6e6593df" x="48" y="114" width="89" height="11">
-					<printWhenExpression><![CDATA[!$F{bank_name}.trim().toUpperCase().equals("CITY NATIONAL BANK") && !$F{is_paperless}]]></printWhenExpression>
+					<printWhenExpression><![CDATA[!$F{bank_name}.trim().toUpperCase().equals("CITY NATIONAL BANK")]]></printWhenExpression>
 				</reportElement>
 				<textElement>
 					<font size="8"/>
