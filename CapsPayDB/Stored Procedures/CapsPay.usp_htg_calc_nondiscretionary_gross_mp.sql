@@ -1,7 +1,7 @@
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 GO
-CREATE PROCEDURE [CapsPay].[usp_htg_calc_nondiscretionary_gross]
+CREATE PROCEDURE [CapsPay].[usp_htg_calc_nondiscretionary_gross_mp]
     @P_Timecard_Header_Id BIGINT,
     @P_User_Id INT
 AS
@@ -170,6 +170,9 @@ FROM CapsPay.Tc_Timecard_Gross tcg
               AND tcg.Is_Deleted = 0
               AND tcg.Is_Meal_Penalty = 1;
 
+			  /*
+			  ------Is_Affects_OT_Rule will be handled in other SP---------
+
         UPDATE tcg
         SET tcg.G_Calc_Pay_Rate = final.new_payrate,
             tcg.G_Gross = CONVERT(DECIMAL(20,2),(tcg.G_Hours * final.new_payrate * tcg.Scale)),
@@ -194,6 +197,7 @@ FROM CapsPay.Tc_Timecard_Gross tcg
               AND tcg.Is_Deleted = 0
               AND tcg.G_Mult != 100
               AND tcg.Is_Meal_Penalty != 1;
+   */
 
 
     END TRY
