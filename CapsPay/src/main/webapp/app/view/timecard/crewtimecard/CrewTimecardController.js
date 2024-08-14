@@ -5157,7 +5157,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					return;
 				}
 			}
-
 			var timecardHeaderDetail = me.lookupReference('timecardHeaderPanel');
 			var timecardDayGridStore = me.lookupReference('crewTimecardGrid').getStore();
 			var crewTimecardData = timecardHeaderDetail.getValues();
