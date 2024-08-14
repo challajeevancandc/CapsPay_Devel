@@ -376,7 +376,20 @@ public class TestController extends ErrorHandlingController {
                                         && CommonUtil.nullCheck(projectName.trim()).equals(CommonUtil.nullCheck(getOrganizationsVO.getDisplayName().trim()))
                                         && (!CommonUtil.nullCheck(projectOrgId).equals(CommonUtil.nullCheck(getOrganizationsVO.getId())))) {
                                     matchingResponseVO.add(projectDetails.get(i));
-                                    headers.put("Authorization", "Bearer " + authResponse.getAccessToken());
+                                    Row rw = projSheet.createRow(rowNo);
+                                    rw.createCell(cellnum).setCellValue(CommonUtil.nullCheck((Integer) projectDetails.get(i).get("projectId")) == 0 ? 0 : (Integer) projectDetails.get(i).get("projectId"));
+                                    rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck((String) projectDetails.get(i).get("projectName")).equals("") ? "null" : projectDetails.get(i).get("projectName") + "");
+                                    rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(projectDetails.get(i).get("projectOrgId") + "").equals("") ? "null" : projectDetails.get(i).get("projectOrgId") + "");
+                                    rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(projectDetails.get(i).get("clientId") + "").equals("") ? "null" : projectDetails.get(i).get("clientId") + "");
+                                    rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(projectDetails.get(i).get("clientOrgId") + "").equals("") ? "null" : projectDetails.get(i).get("clientOrgId") + "");
+                                    rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(getOrganizationsVO.getExternalId()).equals("0") ? "null" : getOrganizationsVO.getExternalId() + "");
+                                    rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(getOrganizationsVO.getId()).equals("0") ? "null" : getOrganizationsVO.getId() + "");
+                                    rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(getOrganizationsVO.getParentId()).equals("0") ? "null" : getOrganizationsVO.getParentId() + "");
+                                    rw.createCell(++cellnum).setCellValue(CommonUtil.nullCheck(getOrganizationsVO.getDisplayName()).equals("") ? "null" : getOrganizationsVO.getDisplayName());
+                                    rw.createCell(++cellnum).setCellValue("PROJECTORGID MISMATCH");
+                                    rowNo++;
+                                    break;
+                                   /* headers.put("Authorization", "Bearer " + authResponse.getAccessToken());
                                     HttpResponse httpResp = HttpClientUtil.getAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.GET_ORG_LIST_BY_EXTERNAL_ID + "?ExternalId=" + getOrganizationsVO.getExternalId(), headers);
                                     HttpEntity responseEnt = httpResp.getEntity();
                                     ObjectMapper objectMap = new ObjectMapper();
@@ -419,7 +432,7 @@ public class TestController extends ErrorHandlingController {
                                             rowNo++;
                                             break;
                                         }
-                                    }
+                                    }*/
                                     //parent mismatch
 
                                 }else if (CommonUtil.nullCheck(getOrganizationsVO.getExternalId()).equals(CommonUtil.nullCheck(String.valueOf(projectId)))
