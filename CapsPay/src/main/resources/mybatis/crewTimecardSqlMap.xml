@@ -529,7 +529,7 @@
 	</select>
 
 	<update id="calculateNonDiscretionaryGross" parameterType = "java.lang.Long">
-		EXEC CapsPay.usp_htg_calc_nondiscretionary_gross #{timecardHeaderId},#{updateUser};
+		EXEC CapsPay.usp_htg_calc_nondiscretionary_gross_mp #{timecardHeaderId},#{updateUser};
 	</update>
 
 	<select id="getTotalGross" parameterType="java.lang.Long" resultType="java.math.BigDecimal">
@@ -558,5 +558,9 @@
 	<select id="get401KDeductionAmount" parameterType="java.lang.Long" resultType="java.math.BigDecimal">
 		EXEC CapsPay.usp_get_401k_deduction_amount_by_timecard #{timecardHeaderId};
 	</select>
+
+	<update id="calculateNonDiscretionaryGrossforOverTime" parameterType = "java.lang.Long">
+		EXEC CapsPay.usp_htg_calc_nondiscretionary_gross_ot #{timecardHeaderId},#{updateUser};
+	</update>
 
 </mapper>

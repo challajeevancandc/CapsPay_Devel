@@ -193,6 +193,9 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 
 				//Calculating Non-Discretionary Gross
 				crewTimecardService.calculateNonDiscretionaryGross(oneDaySagHeaderDto.getTimecardHeaderId(),oneDaySagHeaderDto.getUpdateUser());
+
+				//Calculating Non-Discretionary Gross for OT
+				crewTimecardService.calculateNonDiscretionaryGrossforOverTime(oneDaySagHeaderDto.getTimecardHeaderId(),oneDaySagHeaderDto.getUpdateUser());
 				// update sick time hours for previous tc, if 1 pay unit on same date
 				/*timecardIoService.updateSickTimeHours(oneDaySagHeaderDto.getTimecardHeaderId());*/
 				Integer result = -1;
