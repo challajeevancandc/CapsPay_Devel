@@ -42,10 +42,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.core.io.FileSystemResource;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.controller.common.CommonController;
@@ -1766,9 +1763,11 @@ public class SubmitReportController extends ErrorHandlingController {
 		parameters.put("reportName", "Batch Cover Sheet");
 		return this.submitReportService.buildReport(parameters);
 	}
+
 	@RequestMapping(value = "/submitReportController/downloadChecksFromFMS", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
-	public String downloadChecksFromFMS(String sscn, String startDate, String endDate) throws Exception {
+	public String downloadChecksFromFMS(@RequestBody Map<String,Object> request) throws Exception {
+		String sscn=request.get("sscn")+"", startDate=request.get("startDate")+"",  endDate=request.get("endDate")+"";
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		if("".equals(CommonUtil.nullCheck(sscn)) || "".equals(CommonUtil.nullCheck(startDate)) || "".equals(CommonUtil.nullCheck(endDate)) ){
 			throw new Exception("All parameters are mandatory");
