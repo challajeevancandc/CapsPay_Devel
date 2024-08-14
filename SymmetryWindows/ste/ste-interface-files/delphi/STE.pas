@@ -216,6 +216,7 @@ const
 	ste_OPTION_Use_Increased_Simple_Ira_Limit = 42; 
 	ste_OPTION_Use_Prorated_Benefits_For_Suta_Wages = 43;
 	ste_OPTION_Use_2024_R5_TaxIdSearchString_Behavior = 44;
+	ste_OPTION_Prevent_Negative_Ytd_Wage_Adustment = 45;
 
 	ste_CUSTOM_Regular_Wage 			= 1;
 	ste_CUSTOM_Supplemental_Wage 		= 2;

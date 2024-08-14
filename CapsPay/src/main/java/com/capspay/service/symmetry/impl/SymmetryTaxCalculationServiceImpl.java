@@ -2915,6 +2915,13 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			stateParmsList.add(stateW4Dto);
 
 		}
+		if(stateCode !=null && stateCode.equals("15")) {
+			GtnStateW4Dto stateW4Dto = new GtnStateW4Dto();
+			stateW4Dto.setInternalParmName("INCLUDE_SURCHARGE_AT_MIN_MAX");
+			stateW4Dto.setuTaxId("15-000-0000-ER_SUTA_SC-012");
+			stateW4Dto.setParmValue("True");
+			stateParmsList.add(stateW4Dto);
+		}
 		if (stateParmsList != null && !stateParmsList.isEmpty()) {
 			
 			for (GtnStateW4Dto stateParam : stateParmsList) {
