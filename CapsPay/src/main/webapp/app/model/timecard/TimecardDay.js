@@ -738,7 +738,10 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
 		},
 		type : 'float'
-	}],	
+	},{
+		name : 'crewCallTime',
+		type : 'float'
+		}],
 	convertOnSet: false
 
 });
