@@ -13,7 +13,6 @@ import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.timecard.HtgCalculationDao;
 import com.capspay.dto.combo.HireLocationComboDto;
 import com.capspay.dto.common.ClientCOIDetailsDto;
-import com.capspay.dto.common.ComputeTimecardDetailsDto;
 import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.common.NoteDto;
@@ -1451,7 +1450,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 	@Override
 	public CrewTimeCardHtgDetails computeTimecard(CrewTimecardHeaderDto tch) throws Exception {
-
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		// Fix null values for BigDecimal
 		resetNullsForTcHeader(tch);
 //		HomeStateDto homeStateDto = new HomeStateDto();
