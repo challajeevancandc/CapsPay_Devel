@@ -437,7 +437,8 @@ AS
                         OR Tch.timecard_header_id = @P_Timecard_Header_Id )
                  AND ( @P_Timecard_Header_Id IS NOT NULL
                         OR Isnull(Tch.timecard_type_id, 0) != 5 ) --'HRC'
-          IF Object_id('tempdpb..#tmp_batch_pcg_inserts') IS NOT NULL
+
+             IF Object_id('tempdpb..#tmp_batch_pcg_inserts') IS NOT NULL
             DROP TABLE #tmp_batch_pcg_inserts;
 
           WITH Tc_gross(timecard_day_id, pay_type_code, multiplier, timecard_gross_id, pay_units, calc_rate, pay_amount, actual_work)
@@ -510,8 +511,8 @@ AS
                           Sum(Tcg.pay_amount) AS Pay_amount,
                           Sum(Tot.tot_taxable) AS Tot_taxable,
                           Tcg.hourly_pay_rate AS Hourly_pay_rate,
-                          Round(Sum(Tcg.pay_amount) / Sum(Tot.tot_taxable), 8) AS [percent],
-                          Round(Sum(Tcg.pension_hours) * Sum(Tcg.pay_amount) / Sum(Tot.tot_taxable), 2) AS Pension_hours,
+						              IIF(Sum(Tot.tot_taxable)=0,0.00,ROUND(Sum(Tcg.pay_amount) / Sum(Tot.tot_taxable), 8)) AS [percent],
+                          IIF(Sum(Tot.tot_taxable)=0,0.00,ROUND(Sum(Tcg.pension_hours) * Sum(Tcg.pay_amount) / Sum(Tot.tot_taxable), 2)) AS Pension_hours,
                           Proj.client_id AS Client_id,
                           Row_number()
                             OVER (
