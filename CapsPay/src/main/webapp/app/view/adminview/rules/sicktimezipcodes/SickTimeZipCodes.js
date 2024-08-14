@@ -26,6 +26,7 @@ Ext.define('CapsPay.view.adminview.rules.sicktimezipcodes.SickTimeZipCodes', {
 	items : [{
 		region : 'center',
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.rules.SickTimeZipCodes',
@@ -68,12 +69,14 @@ Ext.define('CapsPay.view.adminview.rules.sicktimezipcodes.SickTimeZipCodes', {
 			hidden : false,
 			minWidth : 100,
 			flex : 1,
+			filterField : true,
 			dataIndex : 'zipCodeFrom'
 		}, {
 			text : 'Zip Code To',
 			hidden : false,
 			minWidth : 100,
 			flex : 1,
+			filterField : true,
 			dataIndex : 'zipCodeTo'
 		}, {
 			text : 'Sick Time Accrual Rule Id',
@@ -86,6 +89,7 @@ Ext.define('CapsPay.view.adminview.rules.sicktimezipcodes.SickTimeZipCodes', {
 			hidden : false,
 			minWidth : 100,
 			flex : 1,
+			filterField : true,
 			dataIndex : 'effectiveDate'
 		}],
 		bind : {

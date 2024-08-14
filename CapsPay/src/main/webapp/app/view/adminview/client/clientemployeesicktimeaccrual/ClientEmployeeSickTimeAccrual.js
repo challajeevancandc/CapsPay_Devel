@@ -26,6 +26,7 @@ Ext.define('CapsPay.view.adminview.client.clientemployeesicktimeaccrual.ClientEm
 	items : [{
 		region : 'center',
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		// this model name property is used to add column level filter based upon model data type
 		modelName : 'CapsPay.model.client.ClientEmployeeSickTimeAccrual',
 		reference : 'clientEmployeeSickTimeAccrualGrid',
@@ -47,24 +48,29 @@ Ext.define('CapsPay.view.adminview.client.clientemployeesicktimeaccrual.ClientEm
 		}, {
 			text : 'Last Name',
 			minWidth : 250,
-			dataIndex : 'lastName'
+			dataIndex : 'lastName',
+			filterField : true
 		}, {
 			text : 'First Name',
 			minWidth : 250,
-			dataIndex : 'firstName'
+			dataIndex : 'firstName',
+			filterField : true
 		}, {
 			text : 'SSN',
 			minWidth : 150,
-			dataIndex : 'ssn'
+			dataIndex : 'ssn',
+			filterField : true
 		}, {
 			text : 'Rule Name',
 			minWidth : 200,
 			flex : 1,
-			dataIndex : 'ruleName'
+			dataIndex : 'ruleName',
+			filterField : true
 		}, {
 			text : 'Max Accrual Per Year',
 			minWidth : 150,
-			dataIndex : 'maximumAccrualPerYear'
+			dataIndex : 'maximumAccrualPerYear',
+			filterField : true
 		}, {
 			text : 'Available Balance Cap',
 			minWidth : 110,
