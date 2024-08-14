@@ -1,45 +1,5 @@
 package com.capspay.service.timecard.impl;
 
-import com.capspay.model.projects.BatchDefault;
-import static com.capspay.utils.ApplicationConstants.DATE_FORMAT;
-import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
-import static com.capspay.utils.HtgConstants.HOMESTATE;
-import static com.capspay.utils.HtgConstants.HTG;
-
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.text.DateFormat;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.ResourceBundle;
-import java.util.Set;
-import java.util.stream.Collectors;
-
-import com.capspay.dto.common.*;
-import com.capspay.quartz.schedule.vo.ResponseVO;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.capspay.service.security.UserService;
-import javax.annotation.Nullable;
-
-import org.apache.commons.beanutils.BeanUtils;
-import org.apache.commons.beanutils.BeanUtilsBean;
-import org.apache.commons.lang.StringUtils;
-import org.apache.commons.lang.time.DateUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.env.Environment;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ClientCoordinatorDao;
@@ -52,6 +12,14 @@ import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.timecard.HtgCalculationDao;
 import com.capspay.dto.combo.HireLocationComboDto;
+import com.capspay.dto.common.ClientCOIDetailsDto;
+import com.capspay.dto.common.ComputeTimecardDetailsDto;
+import com.capspay.dto.common.KeyValuePairDto;
+import com.capspay.dto.common.MessageDto;
+import com.capspay.dto.common.NoteDto;
+import com.capspay.dto.common.ProcessTimecardDto;
+import com.capspay.dto.common.TcPayrollInputDto;
+import com.capspay.dto.common.TimecardCreationDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.htg.HtgDayScheduleRate;
 import com.capspay.dto.htg.HtgSpecialRuleDto;
@@ -81,19 +49,58 @@ import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.htg.HtgService;
+import com.capspay.service.projects.BatchService;
+import com.capspay.service.security.UserService;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.TimecardComputeService;
 import com.capspay.service.timecard.TimecardIoService;
 import com.capspay.utils.ApplicationConstants;
+import static com.capspay.utils.ApplicationConstants.DATE_FORMAT;
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.BatchStatus.CompletedING;
+import static com.capspay.utils.BatchStatus.InReview;
+import static com.capspay.utils.BatchStatus.Open;
+import static com.capspay.utils.BatchStatus.Submitted;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
-import com.capspay.utils.ResponseData;
-import com.fasterxml.jackson.databind.DeserializationFeature;
+
+import static com.capspay.utils.HtgConstants.HOMESTATE;
+import static com.capspay.utils.HtgConstants.HTG;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.gson.Gson;
-import com.capspay.model.security.User;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.text.DateFormat;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.ResourceBundle;
+import java.util.Set;
+import java.util.stream.Collectors;
+import org.apache.commons.beanutils.BeanUtils;
+import org.apache.commons.beanutils.BeanUtilsBean;
+import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang.exception.ExceptionUtils;
+import org.apache.commons.lang.time.DateUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
 
 @Service(value = "crewTimecardService")
 @Transactional
@@ -158,6 +165,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 	@Autowired
 	UserService userService;
+
+	@Autowired
+	private BatchService batchService;
 
 	@Override
 	public CrewTimecardHeaderDto getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId,
@@ -1490,6 +1500,39 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		crewTimeCardHtgDetails.setIsAllowWalkingMeal(htgSpecialRuleDto.getIsAllowWalkingMeal());
 		List<CrewTimecardDayDto> timecardDayList = tch.getTimecardDayList();
 
+			Integer isExternalUser = userService.isExternalUser(tch.getUpdateUser(), null, null);
+			if (isExternalUser == 1 && !"CapsPayOne".equalsIgnoreCase(tch.getSource())) {
+					List<BatchDefaultDto> batchDefaultList=batchService.getBatchDefaultList(tch.getBatchId());
+					for(CrewTimecardDayDto timecardDayDto:timecardDayList){
+						timecardDayDto.setCrewCallTime(null);
+					}
+					if(batchDefaultList!=null && !batchDefaultList.isEmpty()){
+						for(int i=0;i<batchDefaultList.size();i++){
+							DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("MM/dd/yyyy");
+							DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+							String outputDate = null;
+							try {
+								// Parse the date from the input format
+								LocalDate date = LocalDate.parse(batchDefaultList.get(i).getShootDate().substring(0,batchDefaultList.get(i).getShootDate().length()-5).trim(), inputFormatter);
+								// Format the date into the desired output format
+								 outputDate = date.format(outputFormatter);
+							} catch (DateTimeParseException e) {
+								commonDao.saveAPILog(methodName,"Compute and Save",ExceptionUtils.getStackTrace(e),tch.getUpdateUser()+"");
+							}
+							if (timecardDayList.get(i).getGridDate().equals(outputDate)) {
+								timecardDayList.get(i).setCrewCallTime(batchDefaultList.get(i).getCrewCallTime());
+							}
+						}
+					}
+				if (timecardDayList != null && !timecardDayList.isEmpty()) {
+					for (int i = 0; i < timecardDayList.size(); i++) {
+						if (timecardDayList.get(i).getIsNdb() != null && timecardDayList.get(i).getIsNdb().compareTo(1) == 0 && (timecardDayList.get(i).getCrewCallTime() == null || (timecardDayList.get(i).getCrewCallTime() != null && timecardDayList.get(i).getCrewCallTime().compareTo(BigDecimal.ZERO) <= 0))) {
+							throw new Exception("You must enter a Crew Call Time on the Batch screen if there is NDB");
+						}
+					}
+
+				}
+			}
 		if (crewTimeCardHtgDetails.getIsExemptIndicator() == 1 && "CREW2".equalsIgnoreCase(tch.getTimecardType()) && "W".equalsIgnoreCase(tch.getRateUnit())) {
 			int local = 0;
 			int distant = 0;
