@@ -26,6 +26,7 @@ Ext.define('CapsPay.view.adminview.rules.poolemployeesicktimeaccrual.PoolEmploye
 	items : [{
 		region : 'center',
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		// this model name property is used to add column level filter based upon model data type
 		modelName : 'CapsPay.model.rules.PoolEmployeeSickTimeAccrual',
 		reference : 'poolEmployeeSickTimeAccrualGrid',
@@ -91,46 +92,56 @@ Ext.define('CapsPay.view.adminview.rules.poolemployeesicktimeaccrual.PoolEmploye
 			text : 'Rule Name',
 			minWidth : 200,
 			flex : 1,
-			dataIndex : 'ruleName'
+			dataIndex : 'ruleName',
+			filterField : true
 		},{
 			text : 'SSN',
 			minWidth : 150,
-			dataIndex : 'ssn'
+			dataIndex : 'ssn',
+			filterField : true
 		}, {
 			text : 'First Name',
 			minWidth : 200,
-			dataIndex : 'firstName'
+			dataIndex : 'firstName',
+			filterField : true
 		}, {
 			text : 'Last Name',
 			minWidth : 200,
-			dataIndex : 'lastName'
+			dataIndex : 'lastName',
+			filterField : true
 		}, {
 			text : 'Eor Employee Id',
 			minWidth : 150,
-			dataIndex : 'eorEmployeeId' 
+			dataIndex : 'eorEmployeeId',
+			filterField : true
 		}, {
 			text : 'Max Accrual Per Year',
 			minWidth : 150,
-			dataIndex : 'maximumAccrualPerYear'
+			dataIndex : 'maximumAccrualPerYear',
+			filterField : true
 		}, {
 			text : 'Is Apply Sick Time',
 			minWidth : 150,
-			dataIndex : 'isApplySickTime' 
+			dataIndex : 'isApplySickTime',
+			filterField : true
 		}, {
 			text : 'Available Balance Cap',
 			minWidth : 150,
 			//hidden : true,
-			dataIndex : 'availableBalanceCap'
+			dataIndex : 'availableBalanceCap',
+			filterField : true
 		}, {
 			text : 'Front Load Hours',
 			minWidth : 150,
 			//hidden : true,
-			dataIndex : 'frontLoadHours'
+			dataIndex : 'frontLoadHours',
+			filterField : true
 		}, {
 			text : 'Is Force Eligibility',
 			minWidth : 150,
 			//hidden : true,
-			dataIndex : 'isForceEligibility'
+			dataIndex : 'isForceEligibility',
+			filterField : true
 		}],
 		bind : {
 			store : '{poolEmployeeSickTimeAccrualList}'
