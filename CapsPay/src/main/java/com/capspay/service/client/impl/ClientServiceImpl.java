@@ -198,14 +198,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 				checkConcurrencyControl(client.getUpdateCount(), clientDto.getUpdateCount());
 			}
 			Integer clientParentId = client.getClientParentId();
-			if(CommonUtil.nullCheck(clientDto.getClientParentId())>0 ){
-				Client parentDetails=getEntityById(Client.class,clientDto.getClientParentId());
-				if(parentDetails!=null){
-					if(CommonUtil.nullCheck(clientDto.getClientId()).equals(CommonUtil.nullCheck(parentDetails.getClientParentId()))){
-						throw new Exception(ApplicationConstants.CIRCULAR_REFERENCE_ERROR_MESSAGE+clientDto.getClientName() +" is already parent of "+parentDetails.getClientName());
-					}
-				}
-			}
+
 			if(client.getClientId()==null
 					|| !clientDto.getClientName().equalsIgnoreCase(client.getClientName())
 					|| !clientDto.getAmCustomerNum().equalsIgnoreCase(client.getAmCustomerNum())
