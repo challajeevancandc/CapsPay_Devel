@@ -519,7 +519,7 @@ AS
           INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                       AND tcg.is_deleted = 0
                                                       AND tcg.timecard_day_id = tcd.timecard_day_id
-													  AND tcg.Work_State='CA' 
+													  --AND tcg.Work_State='CA' 
           INNER JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
                                                 AND proj.is_deleted = 0
           INNER JOIN CapsPay.Cl_Client cl ON cl.client_id = proj.client_id
@@ -899,7 +899,7 @@ AS
           LEFT JOIN  CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                    AND tcha.is_deleted = 0
           --AND tcha.Is_Negative_Adjustment = 1
-          INNER JOIN CapsPay.vw_tc_timecard_gross tcg WITH ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id AND tcg.Work_State='CA'
+          INNER JOIN CapsPay.vw_tc_timecard_gross tcg WITH ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id --AND tcg.Work_State='CA'
           INNER JOIN CapsPay.Pr_Pay_Type pt ON pt.pay_type_id = tcg.pay_type_id
                                                AND pt.is_deleted = 0
           INNER JOIN CapsPay.Cl_Project_Location loc WITH ( NOLOCK ) ON loc.project_location_id = COALESCE(tcg.project_location_id, tch.project_location_id)

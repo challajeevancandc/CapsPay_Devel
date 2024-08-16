@@ -84,7 +84,7 @@ AS
                             JOIN       CapsPay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
                                                                          AND tch.is_deleted = 0
                             JOIN       CapsPay.tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
-                                                                        AND tcg.is_deleted = 0 AND tcg.Work_State='CA'
+                                                                        AND tcg.is_deleted = 0 --AND tcg.Work_State='CA'
                             LEFT JOIN  CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                                      AND tcha.is_deleted = 0
                             INNER JOIN CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
