@@ -878,7 +878,7 @@
         <![CDATA[AND occ.Expiry_Date < tcg.Work_Start_Date]]>;
     </select>
     <update id="updateIsCalcError" parameterType = "java.lang.Long">
-    	UPDATE tch SET tch.Is_Calc_Error=1, tch.Status = 'ERROR'
+    	UPDATE tch SET tch.Is_Calc_Error=1
         FROM CapsPay.Tc_Timecard_Header tch WITH (NOLOCK) 
         WHERE Timecard_Header_Id=#{timecardHeaderId}
 	</update>
@@ -988,13 +988,11 @@
 		FROM CapsPay.File_Input WITH (NOLOCK)  WHERE Is_Deleted=0 AND Is_Reviewed=0 AND Batch_Id=#{batchId}
 		AND File_Type='TIMECARD_REVIEW')
 	</select>
-	<select id="getGrossOccupationId" parameterType = "java.util.Map" resultType="java.lang.Integer">
-		SELECT tcg.Occupation_Id AS occupationId
-		FROM CapsPay.Tc_Timecard_Gross tcg WITH (NOLOCK)
-		WHERE tcg.Timecard_Header_Id = #{timecardHeaderId}
-		  AND tcg.Timecard_Gross_Id!=  #{timecardGrossId}
-		  AND tcg.Is_Deleted=0
-		ORDER BY tcg.Timecard_Gross_Id DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY
+
+	<select id="getFileInputIdByFileName" parameterType = "java.lang.String" resultType="java.lang.Integer">
+		Select top 1 File_Input_Id
+		From CapsPay.File_Input WITH (NOLOCK)
+		Where Upload_File_Name = #{fileName} and File_Type = 'Payroll_Backup' and Is_Deleted = 0
 	</select>
 
 </mapper>
