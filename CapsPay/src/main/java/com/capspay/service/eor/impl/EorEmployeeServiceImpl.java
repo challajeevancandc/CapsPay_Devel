@@ -411,20 +411,29 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	                    }
 					ClientEmployee clientEmployee = new ClientEmployee();
 					BeanUtils.copyProperties(eorEmployeeDataDto, clientEmployee);
-					clientEmployee=getEntityById(ClientEmployee.class, eorEmployeeDataDto.getEorEmployeeId());
-					if(clientEmployee!=null) {
-						clientEmployee.setSource("EOR_EMP");
-						clientEmployee.setSsn(eorEmployeeDataDto.getSsn());
-						clientEmployee.setLastName(eorEmployeeDataDto.getLastName());
-						clientEmployee.setFirstName(eorEmployeeDataDto.getFirstName());
-						clientEmployee.setAmEmployeeNumber(eorEmployeeDataDto.getSsn());
-						clientEmployee.setUpdateDatetime(new Date());
-						clientEmployee.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
-						clientEmployee.setDeleted(0);
-						clientEmployee.setEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
-						clientEmployee.setUpdateCount(clientEmployee.getUpdateCount() + 1);
-						//update client employee
-						this.eorEmployeeDao.updateClientEmployee(clientEmployee);
+					List<ClientEmployee> clientEmployeeList = this.eorEmployeeDao.getEmployeeId(eorEmployeeDataDto.getEorEmployeeId() != null ? eorEmployeeDataDto.getEorEmployeeId().longValue() : 0);
+					if (clientEmployeeList != null && !clientEmployeeList.isEmpty()) {
+						for (ClientEmployee clientemployee : clientEmployeeList) {
+							clientEmployee.setSsn(eorEmployeeDataDto.getSsn());
+							clientEmployee.setLastName(eorEmployeeDataDto.getLastName());
+							clientEmployee.setFirstName(eorEmployeeDataDto.getFirstName());
+							clientEmployee.setAmEmployeeNumber(eorEmployeeDataDto.getSsn());
+							clientEmployee.setUpdateDatetime(new Date());
+							clientEmployee.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
+							clientEmployee.setUpdateCount(clientEmployee.getUpdateCount() + 1);
+							clientEmployee.setDeleted(0);
+							clientEmployee.setSource("EOR_EMP");
+							clientEmployee.setClientEmployeeId(clientemployee.getClientEmployeeId());
+							clientEmployee.setEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
+							clientEmployee.setClientId(clientemployee.getClientId());
+							clientEmployee.setWorkersCompTypeCode(clientemployee.getWorkersCompTypeCode());
+							clientEmployee.setEmail(clientemployee.getEmail());
+							clientEmployee.setSutaState(clientemployee.getSutaState());
+							clientEmployee.setIsCorpInd(clientemployee.getIsCorpInd());
+							clientEmployee.setIsCEDraft(clientemployee.getIsCEDraft());
+							//update client employee
+							this.eorEmployeeDao.updateClientEmployee(clientEmployee);
+						}
 
 					}
 				}

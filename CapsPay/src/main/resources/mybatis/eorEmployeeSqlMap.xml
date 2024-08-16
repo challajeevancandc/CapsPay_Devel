@@ -1399,4 +1399,27 @@
 	<select id="getEorEmployeeDetailsForAutomation" parameterType="java.util.Map" resultType="java.util.Map">
 		EXEC CapsPay.usp_get_employee_details_for_automation #{eorId}, #{lastName}, #{firstName}, #{ssn}, #{employeeTypeId}, #{addressLine1}, #{city}, #{state}, #{zip}, #{country};
 	</select>
+	<select id="fetchClientEmployee" parameterType="java.lang.Long" resultType="com.capspay.model.client.ClientEmployee" >
+		select em.Employee_Id     as clientEmployeeId,
+			   em.Client_Id       as clientId,
+			   em.Eor_Employee_Id as eorEmployeeId,
+			   em.last_name       as lastName,
+			   em.first_name      as firstName,
+			   em.ssn             as ssn,
+			   em.wcomp_type_code as wcompTypeCode,
+			   em.am_employee_num as amEmployeeNum,
+			   em.email           as email,
+			   em.suta_state      as sutaState,
+			   em.is_corp_ind     as isCorpInd,
+			   em.is_deleted      as isDeleted,
+			   em.update_count    as updateCount,
+			   em.updated_on      as updatedOn,
+			   em.updated_by      as updatedBy,
+			   em.eor_employee_id as eorEmployeeId,
+			   em.source          as source,
+			   em.is_draft        as isDraft
+		FROM CapsPay.Em_Employee em with (NOLOCK)
+		WHERE em.Eor_Employee_Id = #{employeeTypeId}
+		  AND em.Is_Deleted = 0
+	</select>
 </mapper>
