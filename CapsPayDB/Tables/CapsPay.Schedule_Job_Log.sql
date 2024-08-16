@@ -20,34 +20,3 @@ CREATE NONCLUSTERED INDEX [IX_Schedule_Job_Log_Job_Type_Params] ON [CapsPay].[Sc
 GO
 CREATE NONCLUSTERED INDEX [IX_Schedule_Job_Log_Params] ON [CapsPay].[Schedule_Job_Log] ([Params]) INCLUDE ([Job_Type], [Msg], [Creation_Time]) ON [PRIMARY]
 GO
-
-SET ANSI_NULLS ON;
-GO
-SET QUOTED_IDENTIFIER ON;
-GO
-CREATE TRIGGER [CapsPay].[utrig_Schedule_Job_Log]
-ON [CapsPay].[Schedule_Job_Log]
-AFTER UPDATE
-AS
-BEGIN
-SET NOCOUNT ON
-    INSERT INTO Caps_Pay_Payroll_History.HIST.Schedule_Job_Log (Schedule_Job_Log_Id,
-                                                                Job_Type,
-                                                                Params,
-                                                                Msg,
-                                                                Creation_Time)
-    SELECT      dd.Schedule_Job_Log_Id,
-                dd.Job_Type,
-                dd.Params,
-                dd.Msg,
-                dd.Creation_Time
-      FROM      Inserted id
-     INNER JOIN Deleted dd
-        ON id.Schedule_Job_Log_Id = dd.Schedule_Job_Log_Id
-     WHERE      (   ISNULL(id.Job_Type, '') != ISNULL(dd.Job_Type, '')
-               OR   ISNULL(id.Params, '') != ISNULL(dd.Params, '')
-               OR   ISNULL(id.Msg, '') != ISNULL(dd.Msg, '')
-               OR   ISNULL(id.Creation_Time, '') != ISNULL(dd.Creation_Time, ''));
-END;
-
-GO
