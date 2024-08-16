@@ -40,10 +40,10 @@ BEGIN
     (
         [employeeId] [INT] NULL,
         timecardHeaderId BIGINT,
-        locationCode VARCHAR(20),
-        wageType VARCHAR(10),
-        calcMethodRegularWages VARCHAR(10),
-        calcMethodSupplementalWages VARCHAR(5),
+        [locationCode] VARCHAR(20),
+        [wageType] VARCHAR(10),
+        [calcMethodRegularWages] VARCHAR(10),
+        [calcMethodSupplementalWages] VARCHAR(5),
         [hours] [DECIMAL](9, 2),
         [grossWages] [DECIMAL](20, 6),
         [payFrequency] [VARCHAR](2),
@@ -51,7 +51,9 @@ BEGIN
         [taxType] [VARCHAR](50),
         [state] [VARCHAR](2),
         [country] [VARCHAR](2),
-        G_Date DATE
+        [gDate] DATE,
+        [payTypeId] [INT] NULL,
+        [timecardGrossId] [BIGINT]
     );
 
     INSERT INTO #tmp_results
@@ -69,7 +71,9 @@ BEGIN
         state,
         country,
         taxType,
-        G_Date
+        gDate,
+        payTypeId,
+        timecardGrossId
     )
     SELECT DISTINCT
            ps.Eor_Employee_Id,
@@ -85,7 +89,9 @@ BEGIN
            loc.Loc_State AS state,
            COALESCE(proj_loc.Country, loc.Country) AS country,
            tax.Tax_Type,
-           tcd.G_Date
+           tcd.G_Date,
+           tcg.Pay_Type_Id,
+           tcg.Timecard_Gross_Id AS timecardGrossId
     FROM CapsPay.Ps_Pay_Sheet ps
         INNER JOIN CapsPay.Tc_Timecard_Header tch
             ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
@@ -114,7 +120,7 @@ BEGIN
     WHERE ps.Is_Deleted = 0
           AND tcg.Is_Taxable = 1
           AND COALESCE(proj_loc.Country, loc.Country) = 'CA'
-		  AND COALESCE(tcg.Is_Cfwt_Exempt, tch.Is_Cfwt_Exempt, 0) = 0;
+          AND COALESCE(tcg.Is_Cfwt_Exempt, tch.Is_Cfwt_Exempt, 0) = 0;
 
     INSERT INTO #tmp_results
     (
@@ -131,7 +137,9 @@ BEGIN
         state,
         country,
         taxType,
-        G_Date
+        gDate,
+        payTypeId,
+        timecardGrossId
     )
     SELECT DISTINCT
            ps.Eor_Employee_Id,
@@ -147,7 +155,9 @@ BEGIN
            loc.Loc_State AS state,
            COALESCE(proj_loc.Country, loc.Country) AS country,
            tax.Tax_Type,
-           tcd.G_Date
+           tcd.G_Date,
+           tce.Pay_Type_Id,
+           tce.Timecard_Expense_Id AS timecardGrossId
     FROM CapsPay.Ps_Pay_Sheet ps
         INNER JOIN CapsPay.Tc_Timecard_Header tch
             ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
@@ -175,7 +185,7 @@ BEGIN
           AND tce.Is_Taxable = 1
           AND COALESCE(proj_loc.Country, loc.Country) = 'CA'
           AND loc.Loc_State = cti.Province_Abbreviation
-		  AND ISNULL(tch.Is_Cfwt_Exempt, 0) = 0;
+          AND ISNULL(tch.Is_Cfwt_Exempt, 0) = 0;
 
     INSERT INTO #tmp_results
     (
@@ -192,7 +202,9 @@ BEGIN
         state,
         country,
         taxType,
-        G_Date
+        gDate,
+        payTypeId,
+        timecardGrossId
     )
     SELECT DISTINCT
            ps.Eor_Employee_Id,
@@ -208,7 +220,9 @@ BEGIN
            loc.Loc_State AS state,
            COALESCE(proj_loc.Country, loc.Country) AS country,
            tax.Tax_Type,
-           tcd.G_Date
+           tcd.G_Date,
+           tco.Pay_Type_Id,
+           tco.Timecard_Other_Pay_Id AS timecardGrossId
     FROM CapsPay.Ps_Pay_Sheet ps
         INNER JOIN CapsPay.Tc_Timecard_Header tch
             ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
@@ -236,7 +250,7 @@ BEGIN
           AND tco.Is_Taxable = 1
           AND COALESCE(proj_loc.Country, loc.Country) = 'CA'
           AND loc.Loc_State = cti.Province_Abbreviation
-		  AND ISNULL(tch.Is_Cfwt_Exempt, 0) = 0;
+          AND ISNULL(tch.Is_Cfwt_Exempt, 0) = 0;
 
     SELECT employeeId,
            MAX(timecardHeaderId) AS timecardHeaderId,
