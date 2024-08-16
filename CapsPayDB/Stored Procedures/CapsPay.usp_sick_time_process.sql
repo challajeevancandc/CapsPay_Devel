@@ -476,7 +476,7 @@ AS
           INNER JOIN #tmp_paysheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
           INNER JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                     AND tcd.is_deleted = 0
-          INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+          INNER JOIN CapsPay.tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                       AND tcg.is_deleted = 0
                                                       AND tcg.timecard_day_id = tcd.timecard_day_id
           INNER JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
