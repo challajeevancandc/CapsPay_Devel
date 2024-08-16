@@ -333,7 +333,7 @@ JOIN maxrecord mr ON mr.Expense_Scale_Rate_Id = expscr.Expense_Scale_Rate_Id
 	</select>
 	<select id="getMaxWorkEndDateByTimecardId" parameterType="java.lang.Long" resultType="java.lang.String">
 		SELECT MAX(work_end_date)
-		FROM   CapsPay.vw_tc_timecard_gross WITH (NOLOCK)
+		FROM   CapsPay.tc_timecard_gross WITH (NOLOCK)
 		WHERE  timecard_header_id = #{timecardHeaderId}
 		       AND is_deleted = 0
     </select> 
