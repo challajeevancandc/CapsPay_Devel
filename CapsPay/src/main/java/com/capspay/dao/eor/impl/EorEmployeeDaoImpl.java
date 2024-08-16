@@ -1,15 +1,12 @@
 package com.capspay.dao.eor.impl;
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.regex.Pattern;
-
-import javax.persistence.EntityManager;
-import javax.persistence.PersistenceContext;
-
+import com.capspay.dao.common.CommonDao;
+import com.capspay.dao.eor.EorEmployeeDao;
+import com.capspay.dto.combo.EorEmployeeI9DocumentCombo;
+import com.capspay.dto.combo.StateW4ComboDto;
+import com.capspay.dto.eor.*;
+import com.capspay.model.client.ClientEmployee;
+import com.capspay.model.eor.*;
 import org.apache.commons.lang.StringUtils;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -18,50 +15,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.capspay.dao.common.CommonDao;
-import com.capspay.dao.eor.EorEmployeeDao;
-import com.capspay.dto.combo.EorEmployeeI9DocumentCombo;
-import com.capspay.dto.combo.StateW4ComboDto;
-import com.capspay.dto.eor.EorEmployeeClientDto;
-import com.capspay.dto.eor.EorEmployeeClientRehireDto;
-import com.capspay.dto.eor.EorEmployeeCorporationDto;
-import com.capspay.dto.eor.EorEmployeeCorporationStateDto;
-import com.capspay.dto.eor.EorEmployeeDataDto;
-import com.capspay.dto.eor.EorEmployeeDeductionDto;
-import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
-import com.capspay.dto.eor.EorEmployeeDto;
-import com.capspay.dto.eor.EorEmployeeEmergencyContactDto;
-import com.capspay.dto.eor.EorEmployeeGarnishmentDto;
-import com.capspay.dto.eor.EorEmployeeHeadTaxOptOutDto;
-import com.capspay.dto.eor.EorEmployeeI9Dto;
-import com.capspay.dto.eor.EorEmployeeMappingDataDto;
-import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
-import com.capspay.dto.eor.EorEmployeeSearchDto;
-import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
-import com.capspay.dto.eor.FMSW4StateParamDto;
-import com.capspay.dto.eor.GarnishmentTypeDto;
-import com.capspay.dto.eor.MinorTrustFundComboDto;
-import com.capspay.dto.eor.OnboardingDirectDepositDetailsDto;
-import com.capspay.dto.eor.PaperlessW2Dto;
-import com.capspay.model.eor.EorEmployeeClient;
-import com.capspay.model.eor.EorEmployeeClientRehire;
-import com.capspay.model.eor.EorEmployeeCorporation;
-import com.capspay.model.eor.EorEmployeeCorporationState;
-import com.capspay.model.eor.EorEmployeeCurrentW4Federal;
-import com.capspay.model.eor.EorEmployeeData;
-import com.capspay.model.eor.EorEmployeeDeduction;
-import com.capspay.model.eor.EorEmployeeDirectDeposit;
-import com.capspay.model.eor.EorEmployeeEmergencyContact;
-import com.capspay.model.eor.EorEmployeeGarnishment;
-import com.capspay.model.eor.EorEmployeeHeadTaxOptOut;
-import com.capspay.model.eor.EorEmployeeI9;
-import com.capspay.model.eor.EorEmployeeMailingAddress;
-import com.capspay.model.eor.EorEmployeeMaster;
-import com.capspay.model.eor.EorEmployeeMinorTrustFund;
-import com.capspay.model.eor.EorEmployeePermanentAddress;
-import com.capspay.model.eor.EorEmployeeW4Federal;
-import com.capspay.model.eor.EorEmployeeW4State;
-import com.capspay.utils.ApplicationConstants;
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+import java.util.*;
+import java.util.regex.Pattern;
 
 /**
  * 
@@ -588,16 +545,9 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	}
 	
 	@Override
-	public void updateClientEmployee(Integer eorEmployeeId, String sscn, String firstName, String lastName, Integer updateUser) {
+	public void updateClientEmployee(ClientEmployee clientEmployee) {
 		logger.info("EorEmployeeDaoImpl -> updateClientEmployee");
-
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("ssn", sscn);
-		params.put("firstName", firstName);
-		params.put("lastName", lastName);
-		params.put("updateUser", updateUser);
-		params.put("eorEmployeeId", eorEmployeeId);
-	    sessionTemplate.update("eorEmployeeSqlMap.updateClientEmployee", params);
+		entityManager.merge(clientEmployee);
 	}
 	
 	@Override
@@ -1039,4 +989,33 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 			}
 		}
 	}
+
+	@Override
+	public Integer getIsGarnishmentExist(Integer eorEmployeeGarnishmentId) {
+		Integer isGarnishmentExist = sessionTemplate.selectOne("eorEmployeeSqlMap.getIsGarnishmentExist", eorEmployeeGarnishmentId);
+		return isGarnishmentExist;
+	}
+
+	@Override
+	public List<Map<String, Object>> getEorEmployeeDetailsForAutomation(Integer eorId, String lastName, String firstName, String ssn, Integer employeeTypeId, String addressLine1, String city, String state, String zip, String country) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("lastName", lastName);
+		params.put("firstName", firstName);
+		params.put("ssn", ssn);
+		params.put("employeeTypeId", employeeTypeId);
+		params.put("addressLine1", addressLine1);
+		params.put("city", city);
+		params.put("state", state);
+		params.put("zip", zip);
+		params.put("country", country);
+		List<Map<String, Object>> eorEmployeeDetails  = sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeDetailsForAutomation", params);
+		return eorEmployeeDetails;
+	}
+
+
+	public List<ClientEmployee> getEmployeeId(Long employeeTypeId) {
+		return sessionTemplate.selectList("eorEmployeeSqlMap.fetchClientEmployee", employeeTypeId);
+	}
+
 }

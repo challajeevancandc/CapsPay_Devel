@@ -363,7 +363,6 @@
 		        AND pb.batch_type = #{batchType}
 		        AND pb.Batch_Id != #{batchId}
 		        AND  cp.is_active = 1 
-
 		ORDER BY pb.batch_id DESC
 		END 
 		ELSE 
@@ -381,6 +380,7 @@
 		        AND  cp.is_active = 1 
 		ORDER BY pb.batch_id DESC
 		END ;   
+     
      </select>
      
      <update id="changeLocationForTimecardHeader" parameterType = "java.util.Map">
@@ -684,6 +684,29 @@
 		WHERE   pb.Batch_Id = #{batchId}
 		        AND pb.Is_Deleted = 0    
      </select>
+
+	<select id="getBatchDetailsForClientAdmin" parameterType = "java.util.Map" resultType = "com.capspay.dto.security.ClientUserEmailDto">
+		SELECT  cc.Client_Name AS clientName,
+				cp.Proj_Name AS projectName,
+				cp.Contact_Email AS projectEmail,
+				cc.Client_Coordinator_Email AS clientEmail,
+				pb.Project_Id AS projectId,
+				cp.Client_Id AS clientId,
+				pb.Batch_Description AS batchDescription,
+				suser.User_Id AS userId
+		FROM    CapsPay.Pa_Batch pb WITH (NOLOCK)
+		        INNER JOIN CapsPay.Cl_Project cp WITH (NOLOCK) ON cp.Project_Id = pb.Project_Id
+			                                           AND cp.Is_Deleted = 0
+			    INNER JOIN CapsPay.Cl_Client cc WITH (NOLOCK) ON cc.Client_Id = cp.Client_Id
+			                                           AND cc.Is_Deleted = 0
+			    INNER JOIN CapsPay.Sys_Security_User suser WITH (NOLOCK) ON suser.Client_Id = cc.Client_Id
+			                                           AND suser.Is_Deleted=0
+			                                           AND suser.Is_Active=1
+			                                           AND suser.Project_Id IS NULL
+			                                           AND suser.Security_User_Id=#{userId}
+		WHERE   pb.Batch_Id = #{batchId}
+		  AND pb.Is_Deleted = 0
+	</select>
      
      <select id="getBatchErrors" parameterType="java.util.Map" resultType = "com.capspay.dto.batch.ApproveBatchDto">
 	 	EXEC Capspay.usp_approve_batch #{batchId};
@@ -716,21 +739,21 @@
 		        SELECT
 		                1
 		        FROM
-		                CapsPay.Ps_Pay_Sheet       ps
+		                CapsPay.Ps_Pay_Sheet       ps WITH (NOLOCK)
 		            JOIN
-		                CapsPay.Pr_Invoice_Group   ig
+		                CapsPay.Pr_Invoice_Group   ig WITH (NOLOCK)
 		                    ON ig.Invoice_Group_Id    = ps.Invoice_Group_Id
 		                       AND  ig.Is_Deleted     = 0
 		            JOIN
-		                CapsPay.Tc_Timecard_Header tch
+		                CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
 		                    ON tch.Pay_Sheet_Id       = ps.Pay_Sheet_Id
 		                       AND  tch.Is_Deleted    = 0
 		            JOIN
-		                CapsPay.vw_tc_timecard_gross  tcg
+		                CapsPay.tc_timecard_gross  tcg WITH (NOLOCK)
 		                    ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
 		                       AND  tcg.Is_Deleted    = 0
 		            JOIN
-		                CapsPay.Hg_Contract        cont
+		                CapsPay.Hg_Contract        cont WITH (NOLOCK)
 		                    ON cont.Contract_Id       = tcg.Contract_Id
 		                       AND  cont.Is_Deleted   = 0
 		        WHERE
@@ -959,30 +982,7 @@
 	<select id="getTimecardDetailsByBatchId" parameterType = "java.util.Map" resultType = "java.util.Map">
 		EXEC CapsPay.usp_get_process_payroll_details #{batchId}, #{timecardHeaderId}, #{outputId};
 	</select>
-	
-	<select id="getBatchDetailsForClientAdmin" parameterType = "java.util.Map" resultType = "com.capspay.dto.security.ClientUserEmailDto">
-		SELECT  cc.Client_Name AS clientName,
-				cp.Proj_Name AS projectName,
-				cp.Contact_Email AS projectEmail,
-				cc.Client_Coordinator_Email AS clientEmail,
-				pb.Project_Id AS projectId,
-				cp.Client_Id AS clientId,
-				pb.Batch_Description AS batchDescription,
-				suser.User_Id AS userId
-		FROM    CapsPay.Pa_Batch pb WITH (NOLOCK)
-		        INNER JOIN CapsPay.Cl_Project cp WITH (NOLOCK) ON cp.Project_Id = pb.Project_Id
-			                                           AND cp.Is_Deleted = 0
-			    INNER JOIN CapsPay.Cl_Client cc WITH (NOLOCK) ON cc.Client_Id = cp.Client_Id
-			                                           AND cc.Is_Deleted = 0
-			    INNER JOIN CapsPay.Sys_Security_User suser WITH (NOLOCK) ON suser.Client_Id = cc.Client_Id
-			                                           AND suser.Is_Deleted=0
-			                                           AND suser.Is_Active=1
-			                                           AND suser.Project_Id IS NULL
-			                                           AND suser.Security_User_Id=#{userId}
-		WHERE   pb.Batch_Id = #{batchId}
-		  AND pb.Is_Deleted = 0
-	</select>
-	
+
 	<select id="isFileUploaded" parameterType = "java.lang.Long" resultType = "java.lang.Integer">
 		SELECT 1 as isExist WHERE EXISTS (SELECT 1
 		FROM CapsPay.File_Input WITH (NOLOCK)  WHERE Is_Deleted=0 AND Is_Reviewed=0 AND Batch_Id=#{batchId}
@@ -994,4 +994,5 @@
 		From CapsPay.File_Input WITH (NOLOCK)
 		Where Upload_File_Name = #{fileName} and File_Type = 'Payroll_Backup' and Is_Deleted = 0
 	</select>
+
 </mapper>

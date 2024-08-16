@@ -1264,7 +1264,7 @@
 	                  tcg.hourly_pay_rate AS prevRate,
 	                  tcd.G_Date AS gridDate
 			FROM       Capspay.Tc_timecard_day tcd WITH (Nolock)
-			INNER JOIN CapsPay.vw_tc_timecard_gross tcg WITH (Nolock) ON tcg.timecard_day_id = tcd.timecard_day_id
+			INNER JOIN CapsPay.tc_timecard_gross tcg WITH (Nolock) ON tcg.timecard_day_id = tcd.timecard_day_id
 			                                                          AND tcg.pay_type_code IN ('REG', 'OREG', 'DAY', 'WEEK',
 			                                                                                    'TRVD', 'IDLE')
 			                                                          AND tcg.is_deleted = 0

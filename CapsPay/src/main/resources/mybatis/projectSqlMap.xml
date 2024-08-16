@@ -80,12 +80,12 @@
     </select>
     <select id="isSentToGLProject" parameterType="java.util.Map" resultType="java.lang.Integer">
 			SELECT  TOP 1 1
-			FROM   CapsPay.Cl_Project prj
-			JOIN CapsPay.Pa_Batch batch ON batch.Project_Id = prj.Project_Id AND batch.Is_Deleted = 0
-			JOIN CapsPay.Tc_Timecard_Header tch ON tch.Batch_Id = batch.Batch_Id AND tch.Is_Deleted = 0
-			JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id AND tcg.Is_Deleted = 0
-			JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Id = batch.Invoice_Id AND inv.Is_Deleted = 0
-			JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = inv.Invoice_Group_Id AND ig.Is_Deleted = 0
+			FROM   CapsPay.Cl_Project prj WITH (NOLOCK)
+			JOIN CapsPay.Pa_Batch batch WITH (NOLOCK) ON batch.Project_Id = prj.Project_Id AND batch.Is_Deleted = 0
+			JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK) ON tch.Batch_Id = batch.Batch_Id AND tch.Is_Deleted = 0
+			JOIN CapsPay.tc_timecard_gross tcg WITH (NOLOCK) ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id AND tcg.Is_Deleted = 0
+			JOIN CapsPay.Pr_Invoice inv WITH (NOLOCK) ON inv.Invoice_Id = batch.Invoice_Id AND inv.Is_Deleted = 0
+			JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK) ON ig.Invoice_Group_Id = inv.Invoice_Group_Id AND ig.Is_Deleted = 0
 			WHERE  prj.Contract_Type_Id = #{prevContractTypeId}
 			       AND prj.Project_Id = #{projectId}
 				   AND prj.Is_Deleted = 0

@@ -378,7 +378,7 @@
                                                      AND tch.is_deleted = 0
         INNER JOIN Capspay.Tc_Timecard_Day tcd  WITH (NOLOCK) ON tcd.timecard_header_id = tch.timecard_header_id
                                                   AND tcd.is_deleted = 0
-        INNER JOIN CapsPay.vw_tc_timecard_gross tcg  WITH (NOLOCK) ON tcg.timecard_header_id = tch.timecard_header_id
+        INNER JOIN CapsPay.tc_timecard_gross tcg  WITH (NOLOCK) ON tcg.timecard_header_id = tch.timecard_header_id
                                                     AND tcg.is_deleted = 0
                                                     AND COALESCE(tcg.client_prod_job_num_id, tcd.client_prod_job_num_id, tch.client_prod_job_num_id) IS NOT NULL
         INNER JOIN Capspay.Cl_Client_Prod_Job_Num cpjn  WITH (NOLOCK) ON COALESCE(tcg.client_prod_job_num_id, tcd.client_prod_job_num_id, tch.client_prod_job_num_id) = cpjn.client_prod_job_num_id
