@@ -7294,4 +7294,40 @@ public class ExternalController extends ErrorHandlingController {
         return response;
     }
 
+    @RequestMapping(value = "/externalController/downloadCheckStub", method = RequestMethod.POST, headers = "Accept=application/json")
+    @ResponseBody
+    public String downloadCheckStub(@RequestBody Map<String,Object> request) throws Exception {
+        String fileName = request.get("checkNumber")+"",
+                outPath=environment.getProperty("FILESERVER_OUTPATH"),
+                mountPath=environment.getProperty("MOUNT_PATH"),
+                checkPath=environment.getProperty("FILESERVER_CHK_OUTPATH");
+        Boolean isCheck=(Boolean)request.get("isCheck");
+
+        if(!"".equals(CommonUtil.nullCheck(fileName)))
+        {
+            fileName = request.get("checkNumber")+"";
+        }
+        else  {
+            return "File Name can not be empty";
+               }
+        File resultFile=null;
+        if(isCheck) {
+            resultFile = new File(checkPath,
+                    fileName + ".pdf");
+        }
+        if(!isCheck) {
+            resultFile = new File(outPath,
+                    fileName + ".pdf");
+        }
+
+        if(resultFile.exists()) {
+            FileUtils.copyFile(resultFile, new File(mountPath,
+                    fileName + ".pdf"));
+            return "File has been downloaded.";
+        }
+        else{
+            return "File does not exist";
+
+        }
+    }
 }
