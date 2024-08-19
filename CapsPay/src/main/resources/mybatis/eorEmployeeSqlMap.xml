@@ -28,7 +28,7 @@
                 t1.eor_loan_out_corp_id AS eorLoanOutCorpId,
                 FORMAT(t1.eor_hire_date, 'yyyy-MM-dd') AS hireDate,
                 FORMAT(emp.birth_date, 'yyyy-MM-dd') AS birthDate,
-                emp.status AS status,
+                --emp.status AS status,
                 emp.citizen_status AS citizenStatus,
                 emp.ethnicity AS ethnicity,
                 t1.pay_frequency AS payFrequency,
@@ -45,7 +45,7 @@
                 t1.is_deleted AS isDeleted,
                 IIF(t2.employee_type_id = 2, t5.corp_name, '') AS corporationName,
                 ( SELECT    addr.state
-                  FROM      capspay.eo_eor_employee_address addr
+                  FROM      capspay.eo_eor_employee_address addr WITH (NOLOCK)
                   WHERE     addr.eor_employee_id = t1.eor_employee_id
                             AND addr.is_deleted = 0
                             AND addr.addr_type = 'P'
@@ -58,7 +58,7 @@
                                    COALESCE(addr.city, ''), ' ',
                                    COALESCE(addr.state, ''), ' ',
                                    COALESCE(addr.zip, ''))
-                  FROM      capspay.eo_eor_employee_address addr
+                  FROM      capspay.eo_eor_employee_address addr WITH (NOLOCK)
                   WHERE     addr.eor_employee_id = t1.eor_employee_id
                             AND addr.is_deleted = 0
                             AND addr.addr_type = 'P'
@@ -70,9 +70,9 @@
                 INNER JOIN capspay.eo_eor_employee t1 WITH (NOLOCK) ON t1.eor_employee_master_id = emp.eor_employee_master_id
                 LEFT JOIN capspay.aa_employee_type t2 WITH (NOLOCK) ON t2.employee_type_id = t1.employee_type_id
                 LEFT JOIN capspay.sys_security_user t3 WITH (NOLOCK) ON t3.security_user_id = t1.updated_by
-                LEFT JOIN capspay.ax_agent t4 ON t4.agent_id = t1.agent_id
+                LEFT JOIN capspay.ax_agent t4 WITH (NOLOCK) ON t4.agent_id = t1.agent_id
                                                  AND t4.is_deleted = 0
-                LEFT JOIN capspay.eo_eor_loan_out_corp t5 ON t5.eor_loan_out_corp_id = t1.eor_loan_out_corp_id
+                LEFT JOIN capspay.eo_eor_loan_out_corp t5 WITH (NOLOCK) ON t5.eor_loan_out_corp_id = t1.eor_loan_out_corp_id
                                                              AND t5.is_deleted = 0
                                                              AND t5.eor_id = #{eorId}
         WHERE   t1.is_deleted = 0
@@ -112,7 +112,7 @@
                 t1.is_deleted AS isDeleted,
                 IIF(t2.employee_type_id = 2, t5.corp_name, '') AS corporationName,
                 ( SELECT    addr.state
-                  FROM      capspay.eo_eor_employee_address addr
+                  FROM      capspay.eo_eor_employee_address addr WITH (NOLOCK)
                   WHERE     addr.eor_employee_id = t1.eor_employee_id
                             AND addr.is_deleted = 0
                             AND addr.addr_type = 'P'
@@ -125,7 +125,7 @@
                                    COALESCE(addr.city, ''), ' ',
                                    COALESCE(addr.state, ''), ' ',
                                    COALESCE(addr.zip, ''))
-                  FROM      capspay.eo_eor_employee_address addr
+                  FROM      capspay.eo_eor_employee_address addr WITH (NOLOCK)
                   WHERE     addr.eor_employee_id = t1.eor_employee_id
                             AND addr.is_deleted = 0
                             AND addr.addr_type = 'P'
@@ -137,7 +137,7 @@
                 INNER JOIN capspay.eo_eor_employee t1 WITH (NOLOCK) ON t1.eor_employee_master_id = emp.eor_employee_master_id
                 LEFT JOIN capspay.aa_employee_type t2 WITH (NOLOCK) ON t2.employee_type_id = t1.employee_type_id
                 LEFT JOIN capspay.sys_security_user t3 WITH (NOLOCK) ON t3.security_user_id = t1.updated_by
-                LEFT JOIN capspay.ax_agent t4 ON t4.agent_id = t1.agent_id
+                LEFT JOIN capspay.ax_agent t4 WITH (NOLOCK) ON t4.agent_id = t1.agent_id
                                                  AND t4.is_deleted = 0
                 LEFT JOIN capspay.eo_eor_loan_out_corp t5 WITH (NOLOCK) ON t5.eor_loan_out_corp_id = t1.eor_loan_out_corp_id
                                                              AND t5.is_deleted = 0
@@ -311,10 +311,10 @@
 		           t1.employee_id AS employeeId,
 		           t1.client_id AS clientId,
 		           t2.client_name AS clientName
-		FROM       Capspay.Em_Employee t1
-		INNER JOIN Capspay.Cl_Client t2 ON t2.client_id = t1.client_id
-		INNER JOIN Capspay.Eo_Eor_Employee t3 ON t1.eor_employee_id = t3.eor_employee_id
-		INNER JOIN Capspay.Eo_Eor_Employee_Master Emp_m ON t3.eor_employee_master_id = Emp_m.eor_employee_master_id
+		FROM       Capspay.Em_Employee t1 WITH (NOLOCK)
+		INNER JOIN Capspay.Cl_Client t2 WITH (NOLOCK) ON t2.client_id = t1.client_id
+		INNER JOIN Capspay.Eo_Eor_Employee t3 WITH (NOLOCK) ON t1.eor_employee_id = t3.eor_employee_id
+		INNER JOIN Capspay.Eo_Eor_Employee_Master Emp_m WITH (NOLOCK) ON t3.eor_employee_master_id = Emp_m.eor_employee_master_id
 		WHERE      t1.is_deleted = 0
 		           AND t2.is_deleted = 0
 		           AND t1.eor_employee_id = #{eorEmployeeId}
@@ -1111,13 +1111,13 @@
 
     <select id="checkIs401KDeduction" parameterType="java.lang.Integer" resultType="java.lang.Boolean">
         Select ISNULL(is_401k_deduction,0) as is401kDeduction
-        From capspay.pr_deduction_type
+        From capspay.pr_deduction_type WITH (NOLOCK)
         Where deduction_type_id = #{deductionTypeId} and is_deleted=0
 	</select>
 	
 	<select id="checkIsBillableDeduction" parameterType="java.lang.Integer" resultType="java.lang.Boolean">
 	    Select ISNULL(is_401k_deduction,0) as is401kDeduction,ISNULL(is_billable_deduction,0) as isBillableDeduction
-        From capspay.pr_deduction_type
+        From capspay.pr_deduction_type WITH (NOLOCK)
         Where deduction_type_id = #{deductionTypeId} and is_deleted=0
 	</select>
 	
@@ -1183,7 +1183,7 @@
 		WHERE  ssn = #{pID};
     </update>
     <select id="getSSNCount" parameterType="java.lang.String" resultType="java.lang.Integer">
-    select top 1 1 from CapsPay.Eo_Eor_Employee_Master WHERE Is_Deleted=0 and  ssn = #{eorSSN};
+    select top 1 1 from CapsPay.Eo_Eor_Employee_Master WITH (NOLOCK) WHERE Is_Deleted=0 and  ssn = #{eorSSN};
     </select>
 	
     <select id="getEorIdBySsn" parameterType="java.lang.String" resultType="java.lang.Integer">
@@ -1304,7 +1304,7 @@
     	WHEN Filing_Status=7 THEN 'Head of Household' 
     	END AS currentW4FederalFilingStatus 
     	FROM 
-    	CapsPay.Eo_Eor_Employee_W4_Fed WHERE Eor_Employee_Id = #{eorEmployeeId} 
+    	CapsPay.Eo_Eor_Employee_W4_Fed WITH (NOLOCK) WHERE Eor_Employee_Id = #{eorEmployeeId}
     	AND Is_Latest = 1 
     	AND Is_Deleted = 0 
     	AND Is_Current_W4_Federal=1 
@@ -1427,7 +1427,7 @@
 			   em.source          as source,
 			   em.is_draft        as isDraft
 		FROM CapsPay.Em_Employee em with (NOLOCK)
-		WHERE em.Eor_Employee_Id = #{employeeTypeId}
+		WHERE em.Eor_Employee_Id = #{eorEmployeeId}
 		  AND em.Is_Deleted = 0
 	</select>
 
@@ -1441,7 +1441,7 @@
         JOIN CapsPay.Pa_Batch pb WITH (NOLOCK)
         ON pb.Batch_Id = tch.Batch_Id
         AND pb.Is_Deleted = 0
-        JOIN CapsPay.Pr_Invoice inv
+        JOIN CapsPay.Pr_Invoice inv WITH (NOLOCK)
 		ON inv.Invoice_Id = pb.Invoice_Id
 		AND inv.Is_Deleted = 0
         WHERE tcd.Is_Deleted=0
