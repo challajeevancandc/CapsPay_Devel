@@ -990,8 +990,26 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		return isGarnishmentExist;
 	}
 
-	public List<ClientEmployee> getEmployeeId(Long employeeTypeId) {
-		return sessionTemplate.selectList("eorEmployeeSqlMap.fetchClientEmployee", employeeTypeId);
+	@Override
+	public List<Map<String, Object>> getEorEmployeeDetailsForAutomation(Integer eorId, String lastName, String firstName, String ssn, Integer employeeTypeId, String addressLine1, String city, String state, String zip, String country) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("lastName", lastName);
+		params.put("firstName", firstName);
+		params.put("ssn", ssn);
+		params.put("employeeTypeId", employeeTypeId);
+		params.put("addressLine1", addressLine1);
+		params.put("city", city);
+		params.put("state", state);
+		params.put("zip", zip);
+		params.put("country", country);
+		List<Map<String, Object>> eorEmployeeDetails  = sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeDetailsForAutomation", params);
+		return eorEmployeeDetails;
 	}
+  
+   public List<ClientEmployee> getEmployeeDetails(Long eorEmployeeId) {
+		logger.info("EorEmployeeDaoImpl -> getEmployeeDetails for eorEmployeeId"+eorEmployeeId);
+		return sessionTemplate.selectList("eorEmployeeSqlMap.fetchClientEmployee", eorEmployeeId);
+   }
 
 }
