@@ -212,11 +212,12 @@
 		
     </select>
     
-    <select id="checkUniqueUser"  parameterType="java.lang.String" resultType="java.lang.Integer">
-		SELECT COUNT(security_user_id) AS maximumIds
-			FROM capspay.sys_security_user
-		WHERE is_deleted = 0
-			AND user_id = #{userId}; 
+    <select id="checkUniqueUser"  parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT COUNT(Security_User_Id) AS maximumIds
+		FROM CapsPay.Sys_Security_User WITH(NOLOCK)
+		WHERE Is_Deleted = 0
+		  AND User_Id = #{userId}
+		  AND Security_User_Id != #{securityUserId};
     </select>
     
     <update id="deleteUserRoles" parameterType="java.lang.Integer">
