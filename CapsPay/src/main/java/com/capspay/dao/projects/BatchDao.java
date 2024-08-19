@@ -132,4 +132,6 @@ public interface BatchDao {
 	String getWorkStartDateByBatchId(Integer batchId);
 
 	List<TimecardPaidGrossHeaderDto> checkForExistingTimecards(Long batchId);
+
+	Integer isWhiteListed(Integer projectId);
 }

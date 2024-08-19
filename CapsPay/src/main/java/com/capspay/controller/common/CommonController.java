@@ -364,7 +364,7 @@ public class CommonController extends ErrorHandlingController {
 		else if("printedCheckUpload".equalsIgnoreCase(templateName)){
 			url=environment.getProperty("FMS_BASE_URL") + URLConstants.GET_PRE_SIGNED_URL_FOR_CHECK+"?sourceAppName="+appName;
 		}
-		 else if("payRollBackUPUpload".equalsIgnoreCase(templateName)){
+		 else if("payRollBackUPUpload".equalsIgnoreCase(templateName)  || "SDE".equalsIgnoreCase(jobType)){
 				url=environment.getProperty("FMS_BASE_URL") + URLConstants.GET_PRE_SIGNED_URL_FOR_PAYROLLBACKUP+"?sourceAppName="+appName;
 		}
 		try {
@@ -571,12 +571,16 @@ public class CommonController extends ErrorHandlingController {
 				{
 					uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_PRINTED_CHECKS_URL);
 				}
+				else if("SDE".equalsIgnoreCase(jobType))
+				{
+					uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_PAYROLLBACKUP_FILES_URL);
+				}
 				else {
 					uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_CHECK_URL);
 				}
 			uriBuilder.setParameter("displayName", fileDataVO.getFileName())
 			.setParameter("organizationId", fileDataVO.getDefaultOrganizationId())
-			.setParameter("fileState",environment.getProperty("FILE_STATE") )
+			.setParameter("fileState","SDE".equalsIgnoreCase(jobType)?"6":environment.getProperty("FILE_STATE") )
 			.addParameter("templateId", fileDataVO.getTemplateId())
 			.addParameter("filekey", fileDataVO.getFileRefId())
 			.addParameter("fileMetadata", fileDataVO.getMetadata())

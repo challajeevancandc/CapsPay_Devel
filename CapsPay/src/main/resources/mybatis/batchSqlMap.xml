@@ -611,4 +611,8 @@
 				 	  AND tch.Is_Batch_Default = 1
 		WHERE pbb.Batch_Id = #{batchId}
 	</select>
+
+	<select id="isWhiteListed" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+		select count(1) from CapsPay.cl_project WITH(NOLOCK) where project_id=#{projectId} and Is_Deleted=0 and Is_White_Listed_In_IPCP=1 and IPCP_Assessment_Type=2
+	</select>
 </mapper>

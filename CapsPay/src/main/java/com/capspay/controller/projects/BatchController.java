@@ -247,7 +247,7 @@ public class BatchController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/batchController/uploadBatchFileToFMS", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
-	public JSONObject uploadBatchFileToFMS(@RequestParam("fileList") MultipartFile file, HttpServletResponse response, @RequestParam("batchId") Long batchId, @RequestParam("createdBy") Integer createdBy, AuthResponse authResponse) throws Exception {
+	public JSONObject uploadBatchFileToFMS(@RequestParam("fileList") MultipartFile file, HttpServletResponse response, @RequestParam("batchId") Long batchId, @RequestParam("createdBy") Integer createdBy, AuthResponse authResponse,Integer projectId) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName, "payRollBackUPUpload", "upload Batch File To FMS",null);
 		JSONObject jsonVo = new JSONObject();
@@ -258,6 +258,7 @@ public class BatchController extends ErrorHandlingController {
 			batchFileUploadDto.setFile(file);
 			batchFileUploadDto.setFileName(fileName);
 			batchFileUploadDto.setCreatedBy(createdBy);
+			batchFileUploadDto.setProjectId(projectId);
 			jsonVo =batchService.uploadToFMSPayrollBackupTemplate(batchFileUploadDto);
 		}catch (Exception e) {
 			commonDao.saveAPILog(methodName, "payRollBackUPUpload", "Error Occured in upload Batch File To FMS "+ExceptionUtils.getStackTrace(e),createdBy+"");
