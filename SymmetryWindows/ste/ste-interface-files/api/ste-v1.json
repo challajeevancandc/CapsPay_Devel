@@ -1576,6 +1576,9 @@
 				},
 				"use2024R5TaxIDSearchStringBehavior": {
 					"type": "boolean"
+				},
+				"preventNegativeYtdWageAdjustment": {
+					"type": "boolean"
 				}
 			},
 			"additionalProperties": false

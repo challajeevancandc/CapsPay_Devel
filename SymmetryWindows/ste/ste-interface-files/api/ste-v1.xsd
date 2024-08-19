@@ -759,6 +759,7 @@
 			<xsd:element name="useIncreasedSimpleIraLimit" type="xsd:boolean" default="false" minOccurs="0"/>
 			<xsd:element name="useProratedBenefitsForSutaWages" type="xsd:boolean" default="false" minOccurs="0"/>
 			<xsd:element name="use2024R5TaxIDSearchStringBehavior" type="xsd:boolean" default="false" minOccurs="0"/>
+			<xsd:element name="preventNegativeYtdWageAdjustment" type="xsd:boolean" default="false" minOccurs="0"/>
 		</xsd:all>
 	</xsd:complexType>
 	<xsd:simpleType name="uniqueTaxIDType">
