@@ -1245,16 +1245,21 @@ public class TimecardController extends ErrorHandlingController {
 						try {
 							timecardService.updateTimeCardStatus(timecardHeaderDto, TimecardHeaderStatusUtils.getStatusValue("ERRORED"));
 						} catch (Exception ex) {
+							commonDao.saveAPILog("computeBatchNotifier","computeBatch","Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(),userId+"");
 							throw new RuntimeException(ex);
 						}
+						commonDao.saveAPILog("computeBatchNotifier","computeBatch","Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(),userId+"");
 						logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 					}
 
 				});
+			}else {
+				commonDao.saveAPILog("computeBatchNotifier","computeBatch","No Timecard Founf for batch "+batchId,userId+"");
 			}
 			return timecardHeaderList;
 		} catch (Exception e) {
 			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+			commonDao.saveAPILog("computeBatchNotifier","computeBatch","Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(),userId+"");
 			throw e;
 		}
 	}

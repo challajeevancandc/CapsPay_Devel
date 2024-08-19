@@ -1651,8 +1651,27 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
 			String serverEnvironment = resource.getString("serverEnvironment");
 
-			if("${siteEnv}".equalsIgnoreCase(serverEnvironment)){
-				serverEnvironment = "DEV";
+			switch(serverEnvironment) {
+				case "DEV":
+					serverEnvironment = "DEV";
+					break;
+				case "TEST":
+					serverEnvironment = "QA";
+					break;
+				case "UAT":
+					serverEnvironment = "W2";
+					break;
+				case "INT-UAT":
+					serverEnvironment = "UAT";
+					break;
+				case "STAGE":
+					serverEnvironment = "STG";
+					break;
+				case "PROD":
+					serverEnvironment = "PROD";
+					break;
+				default:
+					serverEnvironment = "DEV ";
 			}
 
 			if(apiUrl != null && !apiUrl.isEmpty() && apiKey != null && !apiKey.isEmpty()) {
@@ -1683,6 +1702,8 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				logger.info("callNotifierApi - response : " + response);
 				commonDao.saveAPILog(methodName, "Response", "response =" + response, userId);
 
+			}else{
+				commonDao.saveAPILog(methodName, "ComputeNotifierException", "API KEY "+apiKey == null ? "NOT FOUND" : "FOUND" + "API URL "+ apiUrl == null ? "NOT FOUND" : "FOUND" , userId);
 			}
 		logger.info("computeBatchNotification - ended");
 		}catch (Exception e){
