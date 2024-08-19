@@ -1905,6 +1905,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							&& defaultValues.getIsEnabledForAutomation() == 1) {
 						projectDto.setIsWhiteListedInIPCP(1);
 						projectDto.setIpcpAssessmentType(2);
+						projectDto.setIsOnboardedToStudioPlus(1);
 					}
 					if (projectDto.getIsWaiveMP() == 1) {
 						projectDto.setIsOptionToWaiveMP(1);
@@ -1958,6 +1959,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						&& defaultValues.getIsEnabledForAutomation() == 1) {
 					projectDto.setIsWhiteListedInIPCP(1);
 					projectDto.setIpcpAssessmentType(2);
+					projectDto.setIsOnboardedToStudioPlus(1);
 				}
 			}
 			if (CommonUtil.nullCheck(projectDto.getIsExternalUser()) == 1 &&
