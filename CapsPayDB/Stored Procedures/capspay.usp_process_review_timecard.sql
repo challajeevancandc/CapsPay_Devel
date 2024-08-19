@@ -4,13 +4,24 @@ GO
 
 CREATE PROCEDURE CapsPay.usp_process_review_timecard
     @P_Payroll_Input_Id BIGINT,
-    @P_User_Id INT
-AS
+    @P_User_Id INT,
+	@P_Comments VARCHAR(500)
+    AS
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
     BEGIN TRY
-        IF NOT EXISTS
+	  IF NOT EXISTS
+        (
+		SELECT 1
+            FROM CapsPay.Pa_Batch
+            WHERE Payroll_Input_Id = @P_Payroll_Input_Id
+			AND Is_Deleted=0
+					AND Batch_Status = 'Submitted-ING'
+						  AND ISNULL(@P_Comments,'') != ''
+			)
+			BEGIN
+			    IF NOT EXISTS
         (
             SELECT 1
             FROM CapsPay.Pa_Batch
@@ -20,7 +31,9 @@ BEGIN
         BEGIN
             SELECT 4 AS valid;
             RETURN;
-        END;
+        END; 
+			END
+			ELSE
         BEGIN TRANSACTION timecard;
 
 		DECLARE @batch_Id BIGINT=(SELECT Batch_Id
