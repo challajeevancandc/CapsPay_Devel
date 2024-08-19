@@ -618,4 +618,11 @@ public class BatchDaoImpl implements BatchDao {
 		return timecardPaidGrossHeaderDtos;
 	}
 
+
+	@Override
+	public Integer isWhiteListed(Integer projectId) {
+		logger.info("BatchDaoImpl -> isWhiteListed projectId: "+projectId);
+		return sessionTemplate.selectOne("batchSqlMap.isWhiteListed", projectId);
+	}
+
 }

@@ -993,6 +993,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		String params= StringEscapeUtils.escapeHtml(batchFileUploadDto.getBatchId()+"");
 		String jobType=StringEscapeUtils.escapeHtml("PRBKP");
+		Integer isWhiteListed =batchDao.isWhiteListed(batchFileUploadDto.getProjectId());
 		try {
 			Integer fileInputId;
 			if(batchFileUploadDto.isFMSUpload() == true){
@@ -1020,7 +1021,12 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 
 			FMSUploadUtilVO fMSUploadUtilVO;
 			ResponseVO responseVO = null;
-			fileDataVO.setTemplateId(environment.getProperty("PRBKP_TEMPLATE_ID"));
+			if(isWhiteListed==0){
+				fileDataVO.setTemplateId(environment.getProperty("SDE_TEMPLATE_ID"));
+				jobType="SDE";
+			}else{
+				fileDataVO.setTemplateId(environment.getProperty("PRBKP_TEMPLATE_ID"));
+			}
 			fileDataVO.setFileName(batchFileUploadDto.getFileName());
 			fileDataVO.setProjectId(uploadBatchFMSDto.getProjectId());
 			fileDataVO.setBatchId(uploadBatchFMSDto.getBatch());
@@ -1037,7 +1043,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			fileDataVO.setIsProjectRequest(true);
 			fileDataVO.setCreatedBy(batchFileUploadDto.getUpdateUser());
 			fileDataVO.setToken(token);
-			GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = this.commoncontroller.uploadStep1API(token, StringEscapeUtils.escapeHtml("payRollBackUPUpload"),jobType,params);
+			GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = this.commoncontroller.uploadStep1API(token, "SDE".equals(jobType)?"SDE": StringEscapeUtils.escapeHtml("payRollBackUPUpload"),jobType,params);
 			fileDataVO.setFileRefId(getPreSignedURLResponseVO.getFileKey());
 			ObjectMapper objectMapper = new ObjectMapper();
 			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
