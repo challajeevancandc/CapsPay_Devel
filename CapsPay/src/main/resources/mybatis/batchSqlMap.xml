@@ -197,7 +197,7 @@
 	</select>
 	
 	<select id="processReviewTimecards" parameterType="java.util.Map" resultType="java.lang.Integer">
-		EXEC capspay.usp_process_review_timecard #{payrollInputId}, #{userId}
+		EXEC capspay.usp_process_review_timecard #{payrollInputId}, #{userId}, #{comments}
 	</select>
 	
 	<select id="getFileInputIdsForBatch" parameterType="java.lang.Long" resultType="java.lang.Integer">
