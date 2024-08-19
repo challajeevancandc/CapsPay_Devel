@@ -92,9 +92,12 @@ public class UserDaoImpl implements UserDao {
 	}
 	
 	@Override
-	public Integer checkUniqueUser(String userId) {
+	public Integer checkUniqueUser(String userId, Integer securityUserId) {
 		logger.info("UserDaoImpl -> checkUniqueUser");
-		return sessionTemplate.selectOne("userSqlMap.checkUniqueUser", userId);
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("userId", userId);
+		params.put("securityUserId", securityUserId);
+		return sessionTemplate.selectOne("userSqlMap.checkUniqueUser", params);
 	}
 	
 	@Override

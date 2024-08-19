@@ -122,7 +122,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 		String otp = null;
 		try {
 			if (securityUserDto.getUserId().length() > 0) {
-				existingUser = userDao.checkUniqueUser(securityUserDto.getUserId());
+				existingUser = userDao.checkUniqueUser(securityUserDto.getUserId(), CommonUtil.nullCheck(securityUserDto.getSecurityUserId()));
 			}
 			// concurrency
 			if (securityUserDto.getSecurityUserId() != null && securityUserDto.getSecurityUserId() > 0) {
@@ -178,14 +178,14 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 				user.setUpdateCount(securityUserDto.getUpdateCount());
 				userDao.resetPassword(user);
 			} else {
-				// Duplicate Check
-				if (existingUser > 0 && securityUserDto.getSecurityUserId() == null) {
-					securityUserDto.setMessage("The userid " + securityUserDto.getUserId() + " already exists - cannot have duplicates.");
-					securityUserDto.setUpdateCount(-1);
-					return securityUserDto;
-				}
 				// save/Update
 				if (user.getDeleted() != 1) {
+					// Duplicate Check
+					if (existingUser > 0) {
+						securityUserDto.setMessage("The userid " + securityUserDto.getUserId() + " already exists - cannot have duplicates.");
+						securityUserDto.setUpdateCount(-1);
+						return securityUserDto;
+					}
 					if (securityUserDto.getSecurityUserId() == null || securityUserDto.getSecurityUserId() <= 0) {
 						user.setSecurityUserId(null);
 						user.setUpdateCount(0);
