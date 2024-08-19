@@ -544,6 +544,8 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		List<FileInputDto> fileInputIds=payrollInputDao.getFileInputIdsForRefIds(inputDto.getFileKeys());
 		Integer clientId = Integer.parseInt(input.getProject().split("\\|")[1]);
 		Integer projectId = Integer.parseInt(input.getProject().split("\\|")[2]);
+		String comments = CommonUtil.nullCheck(input.getComments());
+
 		List<ClientCoordinatorDto> coordList=null;
 		String subject="";
 		StringBuilder msg = new StringBuilder();
@@ -560,8 +562,11 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 				for(FileInputDto fileInputDto : fileInputIds) {
 					batchDao.saveFileReviewLog(fileInputDto.getFileInputId(), FileStatusEnum.Received_from_IPCP.getStatus(), 
 							batchId, FileStatusEnum.Batch.getStatus(), input.getIpcpUser());
+					if(!comments.isEmpty()){
+						batchDao.saveFileReviewLog(fileInputDto.getFileInputId(), "Comments Received from IPCP : "+ comments, batchId, FileStatusEnum.Batch.getStatus(), input.getIpcpUser());
+					}
 				}
-				res=payrollInputDao.processReviewTimecards(payrollIp.getPayrollInputId(), input.getIpcpUser());
+				res=payrollInputDao.processReviewTimecards(payrollIp.getPayrollInputId(), input.getIpcpUser(), comments);
 				commonDao.saveAPILog(methodName,"processReviewTimecards : "+batchId, "process review timecard response - " +res, input.getIpcpUser().toString());
 				if(CommonUtil.nullCheck(res)>0) {
 					if (res==4) {

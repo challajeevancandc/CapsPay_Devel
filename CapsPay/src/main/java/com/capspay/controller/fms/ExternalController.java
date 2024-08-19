@@ -1277,6 +1277,7 @@ public class ExternalController extends ErrorHandlingController {
     @ResponseBody
     public Integer updateAutomationTimecards(@RequestBody AutomationInput inputJson) {
         logger.debug("fmsController -> updateAutomationTimecards");
+        String methodName = new Throwable().getStackTrace()[0].getMethodName();
         AutomationInput input = null;
         ObjectMapper mapper = new ObjectMapper();
         Long payrollInputId = 0L;
@@ -1289,6 +1290,7 @@ public class ExternalController extends ErrorHandlingController {
 
         } catch (Exception e) {
             logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+            commonDao.saveAPILog(methodName,"processReviewTimecards", "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + ExceptionUtils.getStackTrace(e), CommonUtil.nullCheck(input.getIpcpUser()).toString());
         } finally {
             return payrollInputId > 0 ? 1 : 0;
         }
