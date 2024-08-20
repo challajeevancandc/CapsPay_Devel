@@ -299,7 +299,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 	clearFields:function(){
 		var me=this;
 		me.currentForm = me.lookupReference('clientEmployeeForm');
-		setTimeout(() => {
+		setTimeout(function() {
 			var ssnField = me.currentForm.form.findField('sscn');
 			var amEmployeeNumber=me.currentForm.form.findField('amEmployeeNumber');
 
