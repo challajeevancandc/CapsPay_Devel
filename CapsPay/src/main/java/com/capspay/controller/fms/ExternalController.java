@@ -7355,10 +7355,11 @@ public class ExternalController extends ErrorHandlingController {
     @RequestMapping(value = "/externalController/downloadCheckStub", method = RequestMethod.POST, headers = "Accept=application/json")
     @ResponseBody
     public String downloadCheckStub(@RequestBody Map<String,Object> request) throws Exception {
+
         String fileName = request.get("checkNumber")+"",
-                outPath=environment.getProperty("FILESERVER_OUTPATH"),
-                mountPath=environment.getProperty("MOUNT_PATH"),
-                checkPath=environment.getProperty("FILESERVER_CHK_OUTPATH");
+                outPath=environment.getProperty("FILESERVER_OUTPATH"),//"\\var\\chk",
+                mountPath=environment.getProperty("MOUNT_PATH"),//"/var/capspay/",
+                checkPath=environment.getProperty("FILESERVER_CHK_OUTPATH");// "/var/tmp";
         Boolean isCheck=(Boolean)request.get("isCheck");
 
         if(!"".equals(CommonUtil.nullCheck(fileName)))
@@ -7371,13 +7372,14 @@ public class ExternalController extends ErrorHandlingController {
         File resultFile=null;
         if(isCheck) {
             resultFile = new File(checkPath,
-                    fileName + ".pdf");
+                    fileName + ".pdf").getAbsoluteFile();
         }
         if(!isCheck) {
             resultFile = new File(outPath,
-                    fileName + ".pdf");
+                    fileName + ".pdf").getAbsoluteFile();
         }
-
+       // Files.copy(resultFile.toPath(), new File(mountPath,
+         //       fileName + ".pdf").toPath());
         if(resultFile.exists()) {
             FileUtils.copyFile(resultFile, new File(mountPath,
                     fileName + ".pdf"));
