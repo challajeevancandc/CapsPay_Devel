@@ -2131,19 +2131,31 @@ public class ExternalController extends ErrorHandlingController {
         }
         payrollInput.setPayrollInputSent(new Gson().toJson(responseListVo));
         payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectDto.getUpdateUser());
-       
-		cpProjectId=projectDto.getProjectId();
-        if(projectDto.getIsUpdateFMSOrg()) {
-            Executors.newSingleThreadExecutor().execute(new Runnable() {
-                @Override
-                public void run() {
-                    try {
-                        projectContoller.createOrUpdateProjectFMSOrg(cpProjectId);
-                    } catch (Exception e) {
-                        //  throw new RuntimeException(e);
-                    }
+
+        if (responseListVo.getIsSuccess() == 1) {
+            final Integer newProject = isNewProject;
+            final ProjectDto stdioProjectDto = projectDto;
+            CompletableFuture.runAsync(() -> {
+                try {
+                    projectService.onboardProjectToStudioPlus(stdioProjectDto, newProject);
+                } catch (Exception e) {
+                    logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
                 }
             });
+
+            cpProjectId = projectDto.getProjectId();
+            if (projectDto.getIsUpdateFMSOrg()) {
+                Executors.newSingleThreadExecutor().execute(new Runnable() {
+                    @Override
+                    public void run() {
+                        try {
+                            projectContoller.createOrUpdateProjectFMSOrg(cpProjectId);
+                        } catch (Exception e) {
+                            //  throw new RuntimeException(e);
+                        }
+                    }
+                });
+            }
         }
          return responseListVo;
     }
