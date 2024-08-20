@@ -224,5 +224,4 @@ public interface EorEmployeeDao {
     List<ClientEmployee> getEmployeeDetails(Long eorEmployeeId);
 
 	void  updatingIsDirectDepositFlag (String ssn, Integer employeeTypeId, Long payrollInputId, Integer isDirectDeposit, String source, Integer updateUser);
-	List<ClientEmployee> getEmployeeId(Long employeeTypeId);
 }
