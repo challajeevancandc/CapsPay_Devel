@@ -327,31 +327,37 @@ public class ExternalController extends ErrorHandlingController {
     @RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
     EorEmployeeDataDto saveEorEmployeeDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
-        logger.info("ExternalController -> saveEorEmployeeDraftData");
-        PayrollInput payrollInput = new PayrollInput();
-        try {
-            if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getSource()))) {
-                throw new Exception(ApplicationConstants.EmptySource);
+        logger.info("ExternalController -> saveEorEmployeeDraftData"+CommonUtil.nullCheck(eorEmployeeDataDto.getUpdateUser()));
+        if(eorEmployeeDataDto.getUpdateUser()==null){
+            throw new Exception("eorEmployeeDataDto can not be null");
+        }
+        String source = CommonUtil.nullCheck(eorEmployeeDataDto.getSource());
+        if(source.isEmpty()){
+            source = CommonUtil.nullCheck(eorEmployeeDataDto.getUserId());
+            if(source.isEmpty()){
+                throw new Exception(EMPTY_STRING);
             }
-            ObjectMapper mapper = new ObjectMapper();
-            //capture payload into payrollInput
-            payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeDataDto));
-            String source = CommonUtil.nullCheck(eorEmployeeDataDto.getSource()).isEmpty() ? CommonUtil.nullCheck(eorEmployeeDataDto.getUserId()) : CommonUtil.nullCheck(eorEmployeeDataDto.getSource());
-            payrollInput.setPayrollInputSource(source);
-            payrollInput.setPayrollInputType("DraftData");
-            payrollInput.setIsErrored(0);
-            payrollInput.setIsProcessed(0);
-            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());
-
+        }
+        ObjectMapper mapper = new ObjectMapper();
+        PayrollInput payrollInput = new PayrollInput();
+        payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeDataDto));
+        payrollInput.setPayrollInputSource(source);
+        payrollInput.setPayrollInputType("DraftData");
+        try {
             eorEmployeeDataDto.setFirstName(eorEmployeeDataDto.getFirstName().toUpperCase());
             eorEmployeeDataDto.setLastName(eorEmployeeDataDto.getLastName().toUpperCase());
             eorEmployeeDataDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
             eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);
             eorEmployeeDataDto = this.eorEmployeeService.saveEorEmployeeDraftData(eorEmployeeDataDto);
+            payrollInput.setIsErrored(0);
+            payrollInput.setIsProcessed(1);
+            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());
             return eorEmployeeDataDto;
         } catch (Exception e) {
-            payrollInput.setException(e.getMessage());
-            payrollInput=payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());
+            payrollInput.setIsErrored(1);
+            payrollInput.setIsProcessed(0);
+            payrollInput.setException(ExceptionUtils.getStackTrace(e));
+            payrollInput=payrollInputDao.saveOrUpdatePayrollInput(payrollInput, CommonUtil.nullCheck(eorEmployeeDataDto.getUpdateUser()));
             throw e;
         }
     }
@@ -532,15 +538,13 @@ public class ExternalController extends ErrorHandlingController {
         logger.info("FMSController -> saveOrUpdateEorEmployeeData");
         String methodName = new Throwable().getStackTrace()[0].getMethodName();
         PayrollInput payrollInput = new PayrollInput();
+        ObjectMapper mapper = new ObjectMapper();
+        payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeDataDto));
+        payrollInput.setPayrollInputSource(eorEmployeeDataDto.getSource());
+        payrollInput.setPayrollInputType("EorEmployeeData");
         try {
-            ObjectMapper mapper = new ObjectMapper();
-            //capture payload into payrollInput
-            // PayrollInput payrollInput = new PayrollInput();
-            payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeDataDto));
-            payrollInput.setPayrollInputSource(eorEmployeeDataDto.getSource());
-            payrollInput.setPayrollInputType("EorEmployeeData");
             payrollInput.setIsErrored(0);
-            payrollInput.setIsProcessed(0);
+            payrollInput.setIsProcessed(1);
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());
             Long lastPayrollInputId = payrollInput.getPayrollInputId();
             eorEmployeeDataDto.setFirstName(eorEmployeeDataDto.getFirstName().toUpperCase());
@@ -844,6 +848,8 @@ public class ExternalController extends ErrorHandlingController {
                     eorEmployeeDataDto.setMessage("Success");
                 }
                 payrollInput.setPayrollInputSent(new Gson().toJson(eorEmployeeDataDto));
+                payrollInput.setIsErrored(0);
+                payrollInput.setIsProcessed(1);
                 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());
                 return eorEmployeeDataDto;
             } else {
@@ -945,12 +951,16 @@ public class ExternalController extends ErrorHandlingController {
             }
             eorEmployeeDataDto = this.eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
             payrollInput.setPayrollInputSent(new Gson().toJson(eorEmployeeDataDto));
+            payrollInput.setIsErrored(0);
+            payrollInput.setIsProcessed(1);
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());
             return eorEmployeeDataDto;
         } catch (Exception e) {
             //	payrollInput.setException(e.getLocalizedMessage());
             String errorMessage = "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + e.getMessage();
-            payrollInput.setException(errorMessage);
+            payrollInput.setException(ExceptionUtils.getStackTrace(e));
+            payrollInput.setIsErrored(1);
+            payrollInput.setIsProcessed(0);
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());
             //	commonDao.saveAPILog(methodName,"Exception", "Exception Message : "+e.getMessage()+" eorEmployeeDataDto User ID", eorEmployeeDataDto.getUpdateUser().toString());
             throw e;
@@ -1033,15 +1043,11 @@ public class ExternalController extends ErrorHandlingController {
         logger.info("FMSController -> saveOrUpdateEorEmployeeW4State");
         String methodName = new Throwable().getStackTrace()[0].getMethodName();
         PayrollInput payrollInput = new PayrollInput();
+        ObjectMapper mapper = new ObjectMapper();
+        payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeW4StateList));
+        payrollInput.setPayrollInputSource(eorEmployeeW4StateList.get(0).getUpdateUser() + "");
+        payrollInput.setPayrollInputType("EorEmployeeW4State");
         try {
-            ObjectMapper mapper = new ObjectMapper();
-            //capture payload into payrollInput
-            // PayrollInput payrollInput = new PayrollInput();
-            payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeW4StateList));
-            payrollInput.setPayrollInputSource(eorEmployeeW4StateList.get(0).getUpdateUser() + "");
-            payrollInput.setPayrollInputType("EorEmployeeW4State");
-            payrollInput.setIsErrored(0);
-            payrollInput.setIsProcessed(0);
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeW4StateList.get(0).getUpdateUser());
             Long lastPayrollInputId = payrollInput.getPayrollInputId();
             eorEmployeeW4StateList.forEach(lastPayrollInput -> lastPayrollInput.setLastPayrollInputId(lastPayrollInputId));
@@ -1067,12 +1073,16 @@ public class ExternalController extends ErrorHandlingController {
                 }
             }
             payrollInput.setPayrollInputSent(new Gson().toJson(eorEmployeeW4StateList));
+            payrollInput.setIsErrored(0);
+            payrollInput.setIsProcessed(1);
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeW4StateList.get(0).getUpdateUser());
             return eorEmployeeW4StateList;
         } catch (Exception e) {
             //payrollInput.setException(e.getLocalizedMessage());
             String errorMessage = "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + e.getMessage();
-            payrollInput.setException(errorMessage);
+            payrollInput.setException(ExceptionUtils.getStackTrace(e));
+            payrollInput.setIsErrored(1);
+            payrollInput.setIsProcessed(0);
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeW4StateList.get(0).getUpdateUser());
             //commonDao.saveAPILog(methodName,"Exception", "Exception Message : "+e.getMessage()+" eorEmployeeDataDto User ID", eorEmployeeW4StateList.get(0).getUpdateUser()+"");
             throw e;
@@ -1084,16 +1094,12 @@ public class ExternalController extends ErrorHandlingController {
     String saveOrUpdateEorEmployeeDeduction(@RequestBody EorEmployeeDeductionDto eorEmployeeDeductionDto) throws Exception {
         logger.info("FMSController -> saveOrUpdateEorEmployeeDeduction");
         String methodName = new Throwable().getStackTrace()[0].getMethodName();
+        ObjectMapper mapper = new ObjectMapper();
         PayrollInput payrollInput = new PayrollInput();
+        payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeDeductionDto));
+        payrollInput.setPayrollInputSource(eorEmployeeDeductionDto.getUpdateUser() + "");
+        payrollInput.setPayrollInputType("EorEmployeeDeduction");
         try {
-            ObjectMapper mapper = new ObjectMapper();
-            //capture payload into payrollInput
-            // PayrollInput payrollInput = new PayrollInput();
-            payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeDeductionDto));
-            payrollInput.setPayrollInputSource(eorEmployeeDeductionDto.getUpdateUser() + "");
-            payrollInput.setPayrollInputType("EorEmployeeDeduction");
-            payrollInput.setIsErrored(0);
-            payrollInput.setIsProcessed(0);
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDeductionDto.getUpdateUser());
 
             String errorMessage = null;
@@ -1106,13 +1112,17 @@ public class ExternalController extends ErrorHandlingController {
             eorEmployeeDeductionDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
             eorEmployeeDeductionDto = this.eorEmployeeService.saveOrUpdateEorEmployeeDeduction(eorEmployeeDeductionDto);
             payrollInput.setPayrollInputSent(new Gson().toJson(eorEmployeeDeductionDto));
+            payrollInput.setIsErrored(0);
+            payrollInput.setIsProcessed(1);
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDeductionDto.getUpdateUser());
             errorMessage = "Deduction Information Updated Successfully!";
             return errorMessage;
         } catch (Exception e) {
             //	payrollInput.setException(e.getLocalizedMessage());
             String errorMessage = "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + e.getMessage();
-            payrollInput.setException(errorMessage);
+            payrollInput.setException(ExceptionUtils.getStackTrace(e));
+            payrollInput.setIsErrored(1);
+            payrollInput.setIsProcessed(0);
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDeductionDto.getUpdateUser());
             //	commonDao.saveAPILog(methodName,"Exception", "Exception Message : "+e.getMessage()+" eorEmployeeDataDto User ID", eorEmployeeDeductionDto.getUpdateUser().toString());
             throw e;
@@ -1125,15 +1135,11 @@ public class ExternalController extends ErrorHandlingController {
         logger.info("ExternalController -> saveOrUpdateEorEmployeeDD");
         String methodName = new Throwable().getStackTrace()[0].getMethodName();
         PayrollInput payrollInput = new PayrollInput();
+        ObjectMapper mapper = new ObjectMapper();
+        payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeDirectDepositDto));
+        payrollInput.setPayrollInputSource(eorEmployeeDirectDepositDto.get(0).getUpdateUser() + "");
+        payrollInput.setPayrollInputType("EorEmployeeDD");
         try {
-            ObjectMapper mapper = new ObjectMapper();
-            //capture payload into payrollInput
-            // PayrollInput payrollInput = new PayrollInput();
-            payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeDirectDepositDto));
-            payrollInput.setPayrollInputSource(eorEmployeeDirectDepositDto.get(0).getUpdateUser() + "");
-            payrollInput.setPayrollInputType("EorEmployeeDD");
-            payrollInput.setIsErrored(0);
-            payrollInput.setIsProcessed(0);
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
             Long lastPayrollInputId = payrollInput.getPayrollInputId();
             String errorMessage = "";
@@ -1154,6 +1160,8 @@ public class ExternalController extends ErrorHandlingController {
                 eorEmployeeDirectDepositDto.forEach(lastPayrollInput -> lastPayrollInput.setLastPayrollInputId(lastPayrollInputId));
                 eorEmployeeService.saveOrUpdateEorEmployeeDirectDeposit(eorEmployeeDirectDepositDto);
                 payrollInput.setPayrollInputSent(new Gson().toJson(eorEmployeeDirectDepositDto));
+                payrollInput.setIsErrored(0);
+                payrollInput.setIsProcessed(1);
                 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
                 errorMessage = "Direct Deposit information updated successfully";
             }
@@ -1161,7 +1169,9 @@ public class ExternalController extends ErrorHandlingController {
         } catch (Exception e) {
             //payrollInput.setException(e.getLocalizedMessage());
             String errorMessage = "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + e.getMessage();
-            payrollInput.setException(errorMessage);
+            payrollInput.setException(ExceptionUtils.getStackTrace(e));
+            payrollInput.setIsErrored(1);
+            payrollInput.setIsProcessed(0);
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
             //	commonDao.saveAPILog(methodName,"Exception", "Exception Message : "+e.getMessage()+" eorEmployeeDataDto User ID", eorEmployeeDirectDepositDto.get(0).getUpdateUser().toString());
             throw e;
@@ -1197,20 +1207,15 @@ public class ExternalController extends ErrorHandlingController {
     public @ResponseBody
     EorEmployeeMinorTrustFundDto saveOrUpdateEorEmployeeMinorTrustFund(@RequestBody EorEmployeeMinorTrustFundDto eorEmployeeMinorTrustFundDto)
             throws Exception {
-        logger.info("FMS Controller -> saveOrUpdateEorEmployeeMinorTrustFund");
+        logger.info("FMS Controller -> saveOrUpdateEorEmployeeMinorTrustFund"+CommonUtil.nullCheck(eorEmployeeMinorTrustFundDto.getUpdateUser()));
         String methodName = new Throwable().getStackTrace()[0].getMethodName();
         PayrollInput payrollInput = new PayrollInput();
+        ObjectMapper mapper = new ObjectMapper();
+        payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeMinorTrustFundDto));
+        payrollInput.setPayrollInputSource(eorEmployeeMinorTrustFundDto.getUpdateUser() + "");
+        payrollInput.setPayrollInputType("EorEmployeeMinorTrustFund");
         try {
-            ObjectMapper mapper = new ObjectMapper();
-            //capture payload into payrollInput
-            // PayrollInput payrollInput = new PayrollInput();
-            payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeMinorTrustFundDto));
-            payrollInput.setPayrollInputSource(eorEmployeeMinorTrustFundDto.getUpdateUser() + "");
-            payrollInput.setPayrollInputType("EorEmployeeMinorTrustFund");
-            payrollInput.setIsErrored(0);
-            payrollInput.setIsProcessed(0);
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeMinorTrustFundDto.getUpdateUser());
-
             eorEmployeeMinorTrustFundDto = encodeClass(EorEmployeeMinorTrustFundDto.class, eorEmployeeMinorTrustFundDto);
             eorEmployeeService.validateEorEmployeeMinorTrustFund(eorEmployeeMinorTrustFundDto);
             if (eorEmployeeMinorTrustFundDto.getEorEmployeeMinorTrustFundId() == null || eorEmployeeMinorTrustFundDto.getEorEmployeeMinorTrustFundId() < 1) {
@@ -1220,12 +1225,16 @@ public class ExternalController extends ErrorHandlingController {
             eorEmployeeMinorTrustFundDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
             eorEmployeeMinorTrustFundDto = this.eorEmployeeService.saveOrUpdateEorEmployeeMinorTrustFund(eorEmployeeMinorTrustFundDto);
             payrollInput.setPayrollInputSent(new Gson().toJson(eorEmployeeMinorTrustFundDto));
+            payrollInput.setIsErrored(0);
+            payrollInput.setIsProcessed(1);
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeMinorTrustFundDto.getUpdateUser());
             return eorEmployeeMinorTrustFundDto;
         } catch (Exception e) {
             //	payrollInput.setException(e.getLocalizedMessage());
             String errorMessage = "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + e.getMessage();
-            payrollInput.setException(errorMessage);
+            payrollInput.setException(ExceptionUtils.getStackTrace(e));
+            payrollInput.setIsErrored(1);
+            payrollInput.setIsProcessed(0);
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeMinorTrustFundDto.getUpdateUser());
             //	commonDao.saveAPILog(methodName,"Exception", "Exception Message : "+e.getMessage()+" eorEmployeeDataDto User ID", eorEmployeeMinorTrustFundDto.getUpdateUser().toString());
             throw e;
@@ -1235,13 +1244,25 @@ public class ExternalController extends ErrorHandlingController {
     @RequestMapping(value = "/fmsController/getW4StateParamsList", method = RequestMethod.GET, headers = "Accept=application/json")
     @ResponseBody
     public List<FMSW4StateParamDto> getW4StateParamsList(String state, String effectiveDate, Integer eorEmployeeId, Integer userId) throws Exception {
-        logger.info("FMS Controller -> getW4StateParamsList");
+        logger.info("FMS Controller -> getW4StateParamsList"+userId+""+eorEmployeeId);
+        PayrollInput payrollInput = new PayrollInput();
+        ObjectMapper mapper = new ObjectMapper();
+        payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeId+""+userId+""+state+""+effectiveDate));
+        payrollInput.setPayrollInputSource(userId+ "");
+        payrollInput.setPayrollInputType("W4StateParams");
         try {
             state = escapeHtml(state);
             effectiveDate = escapeHtml(effectiveDate);
             List<FMSW4StateParamDto> stateW4ParamList = eorEmployeeService.getFmsW4StateParamsList(state, effectiveDate, eorEmployeeId, userId);
+            payrollInput.setIsErrored(0);
+            payrollInput.setIsProcessed(1);
+            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, userId);
             return stateW4ParamList;
         } catch (Exception e) {
+            payrollInput.setException(ExceptionUtils.getStackTrace(e));
+            payrollInput.setIsErrored(1);
+            payrollInput.setIsProcessed(0);
+            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, userId);
             throw e;
         }
     }
@@ -1315,8 +1336,24 @@ public class ExternalController extends ErrorHandlingController {
     @RequestMapping(value = "/fmsController/uploadFileScanStatus", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
     String uploadFileScanStatus(@RequestBody UploadFileDetailsDto uploadFileDetailsDto) throws Exception {
-        logger.info("InvoiceController -> uploadFileScanStatus");
-        uploadAPIService.updateUploadFileScanStaus(uploadFileDetailsDto);
+        logger.info("InvoiceController -> uploadFileScanStatus"+uploadFileDetailsDto.getUpdatedBy());
+        PayrollInput payrollInput = new PayrollInput();
+        ObjectMapper mapper = new ObjectMapper();
+        payrollInput.setPayrollInput(mapper.writeValueAsString(uploadFileDetailsDto));
+        payrollInput.setPayrollInputSource(uploadFileDetailsDto.getUpdatedBy()+"");
+        payrollInput.setPayrollInputType("uploadFileScanStatus");
+        try {
+            uploadAPIService.updateUploadFileScanStaus(uploadFileDetailsDto);
+            payrollInput.setIsErrored(0);
+            payrollInput.setIsProcessed(1);
+            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, uploadFileDetailsDto.getUpdatedBy());
+        } catch (Exception e) {
+            payrollInput.setException(ExceptionUtils.getStackTrace(e));
+            payrollInput.setIsErrored(1);
+            payrollInput.setIsProcessed(0);
+            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, uploadFileDetailsDto.getUpdatedBy());
+            throw e;
+        }
         return "Success";
     }
 
@@ -2234,19 +2271,34 @@ public class ExternalController extends ErrorHandlingController {
     @RequestMapping(value = "/fmsController/saveOrUpdateNote", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
     NoteDto saveOrUpdateNote(@RequestBody NoteDto noteDto) throws Exception {
+        String eorData = ApplicationConstants.EMPTY_STRING;
+        NoteDto eorDataObj = noteDto;
+        ObjectMapper mapper = new ObjectMapper();
+        eorData = mapper.writeValueAsString(eorDataObj);
+        PayrollInput payrollInput = new PayrollInput();
+        payrollInput.setPayrollInput(mapper.writeValueAsString(noteDto));
+        payrollInput.setPayrollInputSource(noteDto.getUserId()+"");
+        payrollInput.setPayrollInputType("CREATE_NOTE");
         if (CommonUtil.nullCheck(noteDto.getUpdateUser()) != 0) {
-            String eorData = ApplicationConstants.EMPTY_STRING;
-            NoteDto eorDataObj = noteDto;
-            ObjectMapper mapper = new ObjectMapper();
-            eorData = mapper.writeValueAsString(eorDataObj);
             Integer isValidUser = this.eorEmployeeService.getValidUserAccess(eorData, ApplicationConstants.NOTE_TAB);
             if (isValidUser == 0) {
                 throw new Exception(ApplicationConstants.INVALIDUSERACCESS);
             }
         }
-        logger.info("fmsController -> saveOrUpdateNote");
-        noteDto = encodeClass(NoteDto.class, noteDto);
-        noteDto = noteService.saveOrUpdateNote(noteDto);
+        try {
+            noteDto = encodeClass(NoteDto.class, noteDto);
+            noteDto = noteService.saveOrUpdateNote(noteDto);
+            payrollInput.setIsProcessed(1);
+            payrollInput.setIsErrored(0);
+            payrollInput.setPayrollInputSent(new Gson().toJson(noteDto));
+            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, noteDto.getUpdateUser());
+        } catch (Exception e) {
+            payrollInput.setIsErrored(1);
+            payrollInput.setException(ExceptionUtils.getStackTrace(e));
+            payrollInput.setIsProcessed(0);
+            payrollInput=payrollInputDao.saveOrUpdatePayrollInput(payrollInput, noteDto.getUpdateUser());
+            throw e;
+        }
         return noteDto;
     }
 
@@ -3203,15 +3255,15 @@ public class ExternalController extends ErrorHandlingController {
         StringBuilder exceptionErr = new StringBuilder();
         PayrollInput payrollInput = new PayrollInput();
         Gson gson = new Gson();
+        String projectUserPayload = gson.toJson(projectUserList);
+        payrollInput.setPayrollInput(projectUserPayload);
+        payrollInput.setPackageTrackingId(null);
+        payrollInput.setChildPackageTrackingId(null);
+        payrollInput.setPayrollInputSource(source);
+        payrollInput.setPayrollInputType("ProjectCoordinator");
         try {
-            String projectUserPayload = gson.toJson(projectUserList);
-            payrollInput.setPayrollInput(projectUserPayload);
-            payrollInput.setPackageTrackingId(null);
-            payrollInput.setChildPackageTrackingId(null);
-            payrollInput.setPayrollInputSource(source);
-            payrollInput.setPayrollInputType("ProjectCoordinator");
             payrollInput.setIsErrored(0);
-            payrollInput.setIsProcessed(0);
+            payrollInput.setIsProcessed(1);
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectUserList.getUpdateUser());
 
             if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source))) {
@@ -3259,7 +3311,9 @@ public class ExternalController extends ErrorHandlingController {
             }
         } catch (Exception e) {
             responseVo.setIsSuccess(0);
-            payrollInput.setException(e.getLocalizedMessage());
+            payrollInput.setException(ExceptionUtils.getStackTrace(e));
+            payrollInput.setIsErrored(1);
+            payrollInput.setIsProcessed(0);
             responseListVo.add(responseVo);
             responseListVo.get(0).setMessage(e.getLocalizedMessage() != null && !e.getMessage().toString().contains("exception") ? e.getMessage() : ApplicationConstants.INTERNAL_ERROR);
         }
@@ -3415,6 +3469,8 @@ public class ExternalController extends ErrorHandlingController {
                         });
                     }
                     payrollInput.setPayrollInputSent(new Gson().toJson(projectLocationDtoList));
+                    payrollInput.setIsProcessed(1);
+                    payrollInput.setIsErrored(0);
                     payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectLocationDtoList.getUpdateUser());
                     if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(pld.getMessage()))) {
                         throw new Exception(pld.getMessage());
@@ -3436,7 +3492,9 @@ public class ExternalController extends ErrorHandlingController {
                         responseListVo.add(responseVo);
                     }
                 } catch (Exception e) {
-                    payrollInput.setException(e.getLocalizedMessage());
+                    payrollInput.setException(ExceptionUtils.getStackTrace(e));
+                    payrollInput.setIsErrored(1);
+                    payrollInput.setIsProcessed(0);
                     payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectLocationDtoList.getUpdateUser());
                     //commonDao.saveAPILog(methodName,source,"Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), projectLocationDtoList.getUpdateUser().toString());
                     responseVo.setIsSuccess(0);
