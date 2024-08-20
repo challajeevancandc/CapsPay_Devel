@@ -75,8 +75,10 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 			}
 			if (formFieldValues.clientEmployeeId != null && formFieldValues.clientEmployeeId != '') {
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+				me.clearFields();
 			} else { // new record saving
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
+				me.clearFields();
 			}
 		}
 	},
@@ -294,4 +296,23 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 		me.amSsnCursorPosition = me.getCursorPosition(event);
 		return -1; // Not a delete action
 	},
+	clearFields:function(){
+		var me=this;
+		me.currentForm = me.lookupReference('clientEmployeeForm');
+		setTimeout(() => {
+			var ssnField = me.currentForm.form.findField('sscn');
+			var amEmployeeNumber=me.currentForm.form.findField('amEmployeeNumber');
+
+			if (ssnField) {
+				// Reset the field
+				ssnField.reset();
+				// Optionally clear value explicitly if needed
+				ssnField.setValue('');
+			}
+			if(amEmployeeNumber){
+				amEmployeeNumber.reset();
+				amEmployeeNumber.setValue('');
+			}
+		}, 2500)
+	}
 });

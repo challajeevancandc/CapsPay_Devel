@@ -62,7 +62,7 @@ public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility
 
 	@Override
 	public ClientEmployeeDto saveOrUpdateClientEmployee(ClientEmployeeDto clientEmployeeDto) throws Exception {
-		logger.info("ClientEmployeeServiceImpl -> getClientEmployeeList");
+		logger.info("ClientEmployeeServiceImpl -> saveOrUpdateClientEmployee clientId:"+clientEmployeeDto.getClientId());
 		try {
 			ClientEmployee clientEmployee = new ClientEmployee();
 			Long inUseBatchId = 0L;
