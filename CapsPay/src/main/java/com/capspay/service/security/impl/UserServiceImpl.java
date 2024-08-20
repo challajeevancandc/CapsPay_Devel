@@ -304,12 +304,13 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 					environmentName.equalsIgnoreCase("STAGE")||
 					environmentName.equalsIgnoreCase("UAT"))){
 				applicationURL = applicationURL+"index.jsp";
+			}else{
+				applicationURL = resource.getString("applicationURLExt");
 			}
 
 			message = "User Name : " + userId + " \n " +"Password : "+ oneTimePassword +" \n" + "\n"
 						+ "URL : " + applicationURL +" \n" + "\n"
 					 + "Please note, the temporary password above will expire after 72 hours. For support assistance, contact capspaysupport@capspayroll.com .";
-
 			emailService.sendEmail(toAddresses, ccAddresses, ApplicationConstants.OTP, message);
 		} else {
 			if (toAddresses.toLowerCase().contains("capspayroll.com") || toAddresses.toLowerCase().contains("castandcrew.com")) {
