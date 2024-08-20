@@ -190,12 +190,14 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 								var xhr = new XMLHttpRequest();
 								var fd = new FormData();
 								var batchId = Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].data.batchId;
+								var projectId=Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].data.projectId;
 								xhr.open("POST", 'batchController/uploadBatchFileToFMS', true);
 								//xhr.setRequestHeader('Content-Type', 'multipart/form-data');
 								//xhr.setRequestHeader('Accept', 'application/json');
 								fd.append('fileList', fileList[i].data.file);
 								fd.append('batchId', batchId);
 								fd.append('createdBy', Helper.getLoginUserId());
+								fd.append('projectId', projectId);
 								xhr.onreadystatechange = function () {
 									try {
 										if ((xhr.readyState === 4 || xhr.readyState === 2) && xhr.status === 200) {

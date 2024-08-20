@@ -604,4 +604,10 @@ public class BatchDaoImpl implements BatchDao {
 		List<TimecardPaidGrossHeaderDto> timecardPaidGrossHeaderDtos =  sessionTemplate.selectList("batchSqlMap.isBatchHasTimecards", batchId);
 		return timecardPaidGrossHeaderDtos;
 	}
+
+	@Override
+	public Integer isWhiteListed(Integer projectId) {
+		logger.info("BatchDaoImpl -> isWhiteListed projectId: "+projectId);
+		return sessionTemplate.selectOne("batchSqlMap.isWhiteListed", projectId);
+	}
 }
