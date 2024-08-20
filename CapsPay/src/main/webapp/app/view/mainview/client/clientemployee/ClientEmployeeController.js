@@ -313,6 +313,6 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 				amEmployeeNumber.reset();
 				amEmployeeNumber.setValue('');
 			}
-		}, 2500)
+		}, 2500);
 	}
 });
