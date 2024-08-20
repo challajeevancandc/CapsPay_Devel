@@ -1833,12 +1833,14 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			if ("CapsPayOne".equalsIgnoreCase(projectDto.getSource()) || "".equals(CommonUtil.nullCheck(projectDto.getIsExternalUser() + ""))) {
 				projectDto.setIsExternalUser(1);
 			}
+			clientDetails = clientService.getCurrentClientDetailByClientIdAndISExternalForALL(projectDto.getClientId(), projectDto.getUpdateUser());
+			if (CollectionUtils.isEmpty(clientDetails)) {
+				throw new Exception("Invalid Client User");
+			} else {
+				defaultValues = clientDetails.get(0);
+			}
 			if (CommonUtil.nullCheck(projectDto.getProjectId()) == 0) {
-				clientDetails = clientService.getCurrentClientDetailByClientIdAndISExternalForALL(projectDto.getClientId(), projectDto.getUpdateUser());
-				if (CollectionUtils.isEmpty(clientDetails)) {
-					throw new Exception("Invalid Client User");
-				} else {
-					defaultValues = clientDetails.get(0);
+
 					isCommercialsClient = defaultValues.getClientTypeId() == 1 ? true : false;
 					if (!isCommercialsClient) {
 						projectDto.setIsWaiveMP(defaultValues.getWaiveMp());
@@ -1905,7 +1907,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							&& defaultValues.getIsEnabledForAutomation() == 1) {
 						projectDto.setIsWhiteListedInIPCP(1);
 						projectDto.setIpcpAssessmentType(2);
-						projectDto.setIsOnboardedToStudioPlus(1);
 					}
 					if (projectDto.getIsWaiveMP() == 1) {
 						projectDto.setIsOptionToWaiveMP(1);
@@ -1926,7 +1927,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					projectDto.setIsDefaultSUIOnResident(CommonUtil.nullCheck(projectDto.getIsDefaultSUIOnResident()));
 					projectDto.setIsDefaultWCOnResident(CommonUtil.nullCheck(projectDto.getIsDefaultWCOnResident()));
 
-				}
 			} else {
 				existingProjectDto = clientDao.getEntityById(Project.class, projectDto.getProjectId());
 				//set default values for existing projet
@@ -1953,13 +1953,17 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				projectDto.setIsForceZeroScale(existingProjectDto.getIsForceZeroScale());
 				projectDto.setIsAllowPayBelowScale(existingProjectDto.getIsAllowPayBelowScale());
 				projectDto.setUpdateCount(existingProjectDto.getUpdateCount());
+				if (defaultValues.getIsOnboardedToStudioPlus() == 1 || defaultValues.getIsEnabledForAutomation() == 1) {
+					projectDto.setIsOnboardedToStudioPlus(1);
+				} else {
+					projectDto.setIsOnboardedToStudioPlus(0);
+				}
 				if (projectDto.getIsExternalUser() != null
 						&& projectDto.getIsExternalUser() == 1
 						&& defaultValues.getIsEnabledForAutomation() != null
 						&& defaultValues.getIsEnabledForAutomation() == 1) {
 					projectDto.setIsWhiteListedInIPCP(1);
 					projectDto.setIpcpAssessmentType(2);
-					projectDto.setIsOnboardedToStudioPlus(1);
 				}
 			}
 			if (CommonUtil.nullCheck(projectDto.getIsExternalUser()) == 1 &&
