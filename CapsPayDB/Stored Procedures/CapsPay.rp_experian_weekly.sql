@@ -5537,7 +5537,7 @@ AS
 	JOIN CapsPay.Aa_Eor D on D.Eor_Id = @P_Eor_Id
 	JOIN Capspay.Pr_Pay_Type payty on payty.pay_type = A.pay_type
 
-	INSERT INTO #final_out_emppayroll (recordType, sortOrder, data) SELECT '000footer', '99999999999', ''  --add carriage return
+	--INSERT INTO #final_out_emppayroll (recordType, sortOrder, data) SELECT '000footer', '99999999999', ''  --add carriage return
 
 	--testing
 	--select '#final_out_emppayroll', * from #final_out_emppayroll where employeeId = 1758468 order by sortOrder
@@ -5581,7 +5581,7 @@ AS
 	WHERE --Eor_Id in (1,3) 
 	Eor_Id = @P_Eor_Id
 
-	INSERT INTO #final_out_location (recordType, sortOrder, data) SELECT '000footer', '99999999999', ''  --add carriage return
+	--INSERT INTO #final_out_location (recordType, sortOrder, data) SELECT '000footer', '99999999999', ''  --add carriage return
 				
 	--testing
 	--select '#final_out_location', * from #final_out_location order by sortOrder
@@ -5604,7 +5604,7 @@ AS
 	AND (Status = 'A'
 			OR Pay_Type in (select distinct Pay_Type from #final_agg))  -- include those that were used in the payroll but maybe inactivated
 
-	INSERT INTO #final_out_paycode (recordType, sortOrder, data) SELECT '000footer', '99999999999', ''  --add carriage return
+	--INSERT INTO #final_out_paycode (recordType, sortOrder, data) SELECT '000footer', '99999999999', ''  --add carriage return
 
 	--testing
 	--select '#final_out_paycode', * from #final_out_paycode order by sortOrder
