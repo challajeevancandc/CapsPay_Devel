@@ -312,9 +312,6 @@ public class ExternalController extends ErrorHandlingController {
     public @ResponseBody
     EorEmployeeDataDto saveEorEmployeeDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
         logger.info("ExternalController -> saveEorEmployeeDraftData"+CommonUtil.nullCheck(eorEmployeeDataDto.getUpdateUser()));
-        if(eorEmployeeDataDto.getUpdateUser()==null){
-            throw new Exception("eorEmployeeDataDto can not be null");
-        }
         String source = CommonUtil.nullCheck(eorEmployeeDataDto.getSource());
         if(source.isEmpty()){
             source = CommonUtil.nullCheck(eorEmployeeDataDto.getUserId());

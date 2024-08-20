@@ -25,6 +25,7 @@ import javax.servlet.http.HttpServletResponse;
 
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.utils.*;
+import com.google.gson.Gson;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang.StringUtils;
@@ -534,8 +535,6 @@ public class EtcController extends ErrorHandlingController {
 		payrollInput.setPayrollInput(objectMapper.writeValueAsString(crewTimecardHeaderDto));	
 		 payrollInput.setPayrollInputSource(crewTimecardHeaderDto.getUpdateUser()+"");
 		 payrollInput.setPayrollInputType("EtcComputeTC");
-		 payrollInput.setIsErrored(0);
-		 payrollInput.setIsProcessed(0);
 		 payrollInput.setPayrollInputSource((4==CommonUtil.nullCheck(updateUser) ? "ETC" : null));
 		 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
 	
@@ -634,6 +633,8 @@ public class EtcController extends ErrorHandlingController {
 				}
 			}
 			payrollInput.setPayrollInputSent(objectMapper.writeValueAsString(crewTimecardHeaderDto));
+			payrollInput.setIsProcessed(1);
+			payrollInput.setIsErrored(0);
 			 payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
 				Long headerId=null;
 				headerId=crewTimecardHeaderDto.getTimecardHeaderId();
@@ -646,7 +647,9 @@ public class EtcController extends ErrorHandlingController {
 			return crewTimecardHeaderDto;
 		} catch (Exception e) {
 			payrollInput.setException(e.getMessage()==null ? "Exception in class :"+e.getStackTrace()[0].getClassName() + " in line -> "+e.getStackTrace()[0].getLineNumber() : e.getMessage());
-			 payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+			payrollInput.setIsErrored(1);
+			payrollInput.setIsProcessed(0);
+			payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			logger.error(e.getMessage());
 			TcHtgLog logHtgE=new TcHtgLog();
@@ -705,6 +708,11 @@ public class EtcController extends ErrorHandlingController {
     public @ResponseBody
 	String saveAlternateEmployeeID(@RequestBody EorEmployeeAlternateClientDto eorEmployeeAlternateClientDto) throws Exception {
 		logger.info("EtcController -> saveAlternateEmployeeID");
+		ObjectMapper mapper = new ObjectMapper();
+		PayrollInput payrollInput = new PayrollInput();
+		payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeAlternateClientDto));
+		payrollInput.setPayrollInputSource(eorEmployeeAlternateClientDto.getUpdateUser()+"");
+		payrollInput.setPayrollInputType("AlternateEmployeeID");
 		try {
 			String errorMessage = null;
 			eorEmployeeAlternateClientDto = encodeClass(EorEmployeeAlternateClientDto.class, eorEmployeeAlternateClientDto);
@@ -716,9 +724,17 @@ public class EtcController extends ErrorHandlingController {
 				throw new Exception("You have passed invalid parameters");
 			} else {
 				errorMessage = this.eorEmployeeService.saveEorEmployeeAlternateClientData(eorEmployeeAlternateClientDto);
+				payrollInput.setIsErrored(0);
+				payrollInput.setIsProcessed(1);
+				payrollInput.setPayrollInputSent(new Gson().toJson(eorEmployeeAlternateClientDto));
+				payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeAlternateClientDto.getUpdateUser());
 			}
 			return escapeHtml(errorMessage);
 		} catch (Exception e) {
+			payrollInput.setIsErrored(1);
+			payrollInput.setIsProcessed(0);
+			payrollInput.setException(ExceptionUtils.getStackTrace(e));
+			payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeAlternateClientDto.getUpdateUser());
 			throw e;
 		}
 	}
