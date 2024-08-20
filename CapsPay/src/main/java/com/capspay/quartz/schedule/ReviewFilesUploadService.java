@@ -298,6 +298,10 @@ public class ReviewFilesUploadService {
 							batchFileUploadDto1.setCreatedBy(updateUser);
 							batchFileUploadDto1.setBatchId(data.getBatchId());
 							batchFileUploadDto1.setFMSUpload(true);
+							batchFileUploadDto1.setProjectId(batchFileUploadDto.getProjectId());
+							batchFileUploadDto1.setClientId(batchFileUploadDto.getClientId());
+							batchFileUploadDto1.setClientName(batchFileUploadDto.getClientName());
+							batchFileUploadDto1.setProjectName(batchFileUploadDto.getProjectName());
 							commonDao.saveAPILog(methodName, step, "Entered into uploadFilesToFMSTemplate" + batchFileUploadDto1.getBatchId() + "|" + batchFileUploadDto1.getFile() + " | " + batchFileUploadDto1.getFileName() + " | " + batchFileUploadDto1.getCreatedBy(), updateUser + "");
 							//upload to FMS
 							batchService.uploadToFMSPayrollBackupTemplate(batchFileUploadDto1);
