@@ -5188,7 +5188,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			var timecardHeaderDetail = me.lookupReference('timecardHeaderPanel');
 			var timecardDayGridStore = me.lookupReference('crewTimecardGrid').getStore();
 			var crewTimecardData = timecardHeaderDetail.getValues();
-				if(me.isExternalUser == 0 || payrollSource == 10 ){
+				if(me.isExternalUser == 0 || me.crewTimecardData.payrollSourceId == 10 ){
 			if(crewTimecardData.isPEDraft == 0 && crewTimecardData.isCEDraft == 0){
 				crewTimecardData.ssn = me.lookupReference('ssnField').getValue();
 				crewTimecardData.lastName = me.lookupReference('lastNameField').getValue();
