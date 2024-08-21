@@ -133,6 +133,18 @@ public class PayCalcServiceImpl implements PayCalcService {
                                     payrollRunParameters.setPayPeriodsPerYear(4);
                                     payrollRunParameters.setPayPeriodNumber((payDate.getMonthValue() - 1) / 3 + 1);
                                     break;
+                                case GtnConstants.PAY_FREQUENCY_DAY:
+                                    payrollRunParameters.setPayPeriodsPerYear(365); // Number of days in a year
+                                    payrollRunParameters.setPayPeriodNumber(payDate.getDayOfYear());
+                                    break;
+                                case GtnConstants.PAY_FREQUENCY_ANNUALLY:
+                                    payrollRunParameters.setPayPeriodsPerYear(1); // One period per year
+                                    payrollRunParameters.setPayPeriodNumber(1); // Always 1
+                                    break;
+                                case GtnConstants.PAY_FREQUENCY_SEMI_ANNUALLY:
+                                    payrollRunParameters.setPayPeriodsPerYear(2); // Two periods per year
+                                    payrollRunParameters.setPayPeriodNumber((payDate.getMonthValue() - 1) / 6 + 1);
+                                    break;
                                 default:
                                     payrollRunParameters.setPayPeriodsPerYear(52);
                                     payrollRunParameters.setPayPeriodNumber(payDate.get(WeekFields.ISO.weekOfYear()));
