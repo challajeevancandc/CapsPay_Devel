@@ -1,5 +1,6 @@
 package com.capspay.controller.test;
 
+import com.capspay.controller.reports.SubmitReportController;
 import com.capspay.controller.venueInterface.VenueInterfaceController;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.venueInterface.VenueInterfaceTimecardDao;
@@ -35,11 +36,7 @@ import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -70,6 +67,9 @@ public class TestController extends ErrorHandlingController {
 
     @Autowired
     private CommonDao commonDao;
+
+    @Autowired
+    SubmitReportController submitReportController;
 
     @RequestMapping(value = "/testController/getOrganizationDetailsFromFMS", method = RequestMethod.GET, headers = "Accept=application/json")
     public @ResponseBody
@@ -484,8 +484,6 @@ public class TestController extends ErrorHandlingController {
 
     }
 
-
-
     @RequestMapping(value = "/testController/processVenue", method = RequestMethod.GET, headers = "Accept=application/json")
     public @ResponseBody List<String> processVenue(){
         ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
@@ -509,4 +507,12 @@ public class TestController extends ErrorHandlingController {
         return Arrays.asList("Process not allowed in PROD environment");
 
     }
+
+    @RequestMapping(value = "/testController/downloadChecksFromFMS", method = RequestMethod.POST, headers = "Accept=application/json")
+    @ResponseBody
+    public String downloadChecksFromFMS(@RequestBody Map<String,Object> request) throws Exception {
+        String  responseStr =  submitReportController.downloadChecksFromFMS(request);
+        return responseStr;
+    }
+
 }
