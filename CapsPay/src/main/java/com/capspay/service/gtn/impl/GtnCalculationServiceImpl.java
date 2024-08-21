@@ -223,7 +223,7 @@ import com.symmetry.ste.FederalFilingStatus;
 							avd.setOriginalZip(gtnData.getResZip());
 							avd.setCountry("US");
 							
-							address = addressVerificationService.geoCodeAddress(avd);
+							address = addressVerificationService.geoCodeAddressNew(avd);
 							
 							if (avd.getAddressPrecision() > 5) {
 								

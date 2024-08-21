@@ -8,6 +8,8 @@ import com.capspay.quartz.schedule.GetOrganizationsVO;
 import com.capspay.quartz.schedule.vo.ResponseVO;
 import com.capspay.service.client.ClientService;
 import com.capspay.service.client.ProjectService;
+import com.capspay.service.symmetry.impl.AddressVerificationData;
+import com.capspay.service.symmetry.impl.SymmetryAddressVerificationServiceImpl;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.URLConstants;
@@ -23,6 +25,8 @@ import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.ResourceBundle;
+
+import com.symmetry.ste.STEException;
 import org.apache.commons.lang.exception.ExceptionUtils;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
@@ -36,6 +40,7 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -70,6 +75,9 @@ public class TestController extends ErrorHandlingController {
 
     @Autowired
     private CommonDao commonDao;
+
+    @Autowired
+    SymmetryAddressVerificationServiceImpl symmetryAddressVerificationServiceImpl;
 
     @RequestMapping(value = "/testController/getOrganizationDetailsFromFMS", method = RequestMethod.GET, headers = "Accept=application/json")
     public @ResponseBody
@@ -508,5 +516,11 @@ public class TestController extends ErrorHandlingController {
         }
         return Arrays.asList("Process not allowed in PROD environment");
 
+    }
+
+    @RequestMapping(value = "/testController/geoCodeService", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody AddressVerificationData geoCodeService(@RequestBody AddressVerificationData addressVerificationData) throws STEException {
+        AddressVerificationData avd = symmetryAddressVerificationServiceImpl.geoCodeAddressNew(addressVerificationData);
+        return avd;
     }
 }
