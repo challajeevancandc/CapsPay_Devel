@@ -11,7 +11,6 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.controller.batch.TimecardController;
 import com.capspay.controller.client.ProjectController;
 import com.capspay.controller.common.CommonController;
-import com.capspay.controller.reports.SubmitReportController;
 import com.capspay.controller.timecard.CrewTimecardController;
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ClientCoordinatorDao;
@@ -320,9 +319,6 @@ public class ExternalController extends ErrorHandlingController {
 
     @Autowired
     private ProjectEmployeeService projectEmployeeService;
-
-    @Autowired
-    SubmitReportController submitReportController;
 
     @RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -7278,12 +7274,6 @@ public class ExternalController extends ErrorHandlingController {
             payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, CommonUtil.nullCheck(projectEmployeeDto.getUpdateUser()));
         }
         return responseParams;
-    }
-    @RequestMapping(value = "/externalController/downloadChecksFromFMS", method = RequestMethod.POST, headers = "Accept=application/json")
-    @ResponseBody
-    public String downloadChecksFromFMS(@RequestBody Map<String,Object> request) throws Exception {
-        String  responseStr =  submitReportController.downloadChecksFromFMS(request);
-        return responseStr;
     }
 
     @RequestMapping(value = "/externalController/addAllLocationAsProjectLocation", method = RequestMethod.POST, headers = "Accept=application/json")
