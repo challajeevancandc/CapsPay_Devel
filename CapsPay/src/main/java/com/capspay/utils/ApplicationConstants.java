@@ -205,4 +205,6 @@ public class ApplicationConstants {
 
 	public static final String CIRCULAR_REFERENCE_ERROR_MESSAGE="Parent entity should not have child Id";
 	public static final String 	CHECK_DED_IN_USE = "This deduction is in use and cannot be deleted";
+
+	public static final String GEOCODE_ADDRESS_VALIDATION = "Not able to geocode address. Please verify";
 }
