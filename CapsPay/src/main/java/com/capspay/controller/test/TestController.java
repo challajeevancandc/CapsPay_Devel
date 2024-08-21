@@ -11,6 +11,7 @@ import com.capspay.service.client.ClientService;
 import com.capspay.service.client.ProjectService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.capspay.service.symmetry.impl.SymmetryAddressVerificationServiceImpl;
+import com.capspay.service.test.TestService;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.URLConstants;
@@ -66,6 +67,9 @@ public class TestController extends ErrorHandlingController {
 
     @Autowired
     private ProjectService projectService;
+
+    @Autowired
+    private TestService testService;
 
     @Autowired
     Environment environment;
@@ -531,6 +535,43 @@ public class TestController extends ErrorHandlingController {
     public @ResponseBody AddressVerificationData geoCodeService(@RequestBody AddressVerificationData addressVerificationData) throws STEException {
         AddressVerificationData avd = symmetryAddressVerificationServiceImpl.geoCodeAddressNew(addressVerificationData);
         return avd;
+    }
+
+
+    @RequestMapping(value = "/testController/geoCodeServiceAddressesValidation", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody List<Map<String, String>> geoCodeServiceAddressesValidation(String state) throws STEException {
+        List<Map<String, String>> addressDetails = testService.getEmployeeAddressDetails(state);
+        List<Map<String, String>> mismatchAddressDetails = new ArrayList<>();
+        AddressVerificationData addressVerificationData = new AddressVerificationData();
+        for(Map<String, String> addressDetail : addressDetails){
+            addressVerificationData.setOriginalAddress1(addressDetail.get("addrLine1"));
+            addressVerificationData.setOriginalAddress2(addressDetail.get("addrLine2"));
+            addressVerificationData.setOriginalState(addressDetail.get("city"));
+            addressVerificationData.setOriginalCity(addressDetail.get("state"));
+            addressVerificationData.setOriginalZip(addressDetail.get("zip"));
+            AddressVerificationData avd = symmetryAddressVerificationServiceImpl.geoCodeAddressNew(addressVerificationData);
+            String address1 = "".equals(CommonUtil.nullCheck(avd.getNormalizedAddress1()))? "" : avd.getNormalizedAddress1();
+            String address2 = "".equals(CommonUtil.nullCheck(avd.getNormalizedAddress2()))? "" : avd.getNormalizedAddress2();
+            String normalizedCity = "".equals(CommonUtil.nullCheck(avd.getNormalizedCity()))? "" : avd.getNormalizedCity();
+            String normalizedState = "".equals(CommonUtil.nullCheck(avd.getNormalizedState()))? "" : avd.getNormalizedState();
+            String zip = "".equals(CommonUtil.nullCheck(avd.getNormalizedZip()))? "" : avd.getNormalizedZip();
+            String geoCode = "".equals(CommonUtil.nullCheck(avd.getAddressGeocode()))? "" : avd.getAddressGeocode();
+            String muniCode = "".equals(CommonUtil.nullCheck(avd.getMunicipalityCode()))? "" : avd.getMunicipalityCode();
+            String transitCode = "".equals(CommonUtil.nullCheck(avd.getTransitDistrictCode()))? "" : avd.getTransitDistrictCode();
+            String schoolCode = "".equals(CommonUtil.nullCheck(avd.getSchoolDistrictCode()))? "" : avd.getSchoolDistrictCode();
+            if(address1.equalsIgnoreCase(CommonUtil.nullCheck(addressDetail.get("addrLine1")))
+                    && address2.equalsIgnoreCase(CommonUtil.nullCheck(addressDetail.get("addrLine2")))
+                     && normalizedCity.equalsIgnoreCase(CommonUtil.nullCheck(addressDetail.get("city")))
+                    && normalizedState.equalsIgnoreCase(CommonUtil.nullCheck(addressDetail.get("state")))
+                    && zip.equalsIgnoreCase(CommonUtil.nullCheck(addressDetail.get("zip")))
+                    && (!muniCode.equalsIgnoreCase(CommonUtil.nullCheck(addressDetail.get("municipalityCode")))
+                        || !schoolCode.equalsIgnoreCase(CommonUtil.nullCheck(addressDetail.get("schoolDistrictCode")))
+                    || !geoCode.equalsIgnoreCase(CommonUtil.nullCheck(addressDetail.get("geoCode")))
+                    || !transitCode.equalsIgnoreCase(CommonUtil.nullCheck(addressDetail.get("transitDistrictCode"))))){
+                mismatchAddressDetails.add(addressDetail);
+            }
+        }
+        return mismatchAddressDetails;
     }
 
 }
