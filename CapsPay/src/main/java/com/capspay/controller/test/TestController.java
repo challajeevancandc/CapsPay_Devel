@@ -608,5 +608,10 @@ public class TestController extends ErrorHandlingController {
         }
     }
 
+    @RequestMapping(value = "/testController/geoCodeService", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody AddressVerificationData geoCodeService(@RequestBody AddressVerificationData addressVerificationData) throws STEException {
+        AddressVerificationData avd = symmetryAddressVerificationServiceImpl.geoCodeAddressNew(addressVerificationData);
+        return avd;
+    }
 }
 
