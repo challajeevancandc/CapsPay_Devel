@@ -18,8 +18,6 @@
         FROM CapsPay.Eo_Eor_Employee_Address addr
         WHERE addr.Is_Deleted=0 AND addr.State=#{state}
         AND addr.Is_Latest=1
-        AND (ISNULL(Municipality_Code,'') != '' OR ISNULL(Transit_District_Code,'')!=''
-        OR ISNULL(School_District_Code,'')!='')
         ORDER BY 1 DESC
     </select>
 </mapper>
