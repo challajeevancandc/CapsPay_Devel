@@ -110,7 +110,8 @@ BEGIN
           AND ps.Invoice_Group_Id = @P_Invoice_Group_Id
           AND tcg.Is_Taxable = 1
           AND COALESCE(proj_loc.Country, loc.Country) = 'CA'
-          AND COALESCE(tcg.Is_Cfwt_Exempt, tch.Is_Cfwt_Exempt, 0) = 0;
+          AND COALESCE(tcg.Is_Cfwt_Exempt, tch.Is_Cfwt_Exempt, 0) = 0
+          AND ISNULL(emp.Employee_Type_Id, 0) != 2;
 
     INSERT INTO #tmp_results
     (
@@ -177,7 +178,8 @@ BEGIN
           AND tce.Is_Taxable = 1
           AND COALESCE(proj_loc.Country, loc.Country) = 'CA'
           AND loc.Loc_State = cti.Province_Abbreviation
-          AND ISNULL(tch.Is_Cfwt_Exempt, 0) = 0;
+          AND ISNULL(tch.Is_Cfwt_Exempt, 0) = 0
+          AND ISNULL(emp.Employee_Type_Id, 0) != 2;
 
     INSERT INTO #tmp_results
     (
@@ -244,7 +246,8 @@ BEGIN
           AND tco.Is_Taxable = 1
           AND COALESCE(proj_loc.Country, loc.Country) = 'CA'
           AND loc.Loc_State = cti.Province_Abbreviation
-          AND ISNULL(tch.Is_Cfwt_Exempt, 0) = 0;
+          AND ISNULL(tch.Is_Cfwt_Exempt, 0) = 0
+          AND ISNULL(emp.Employee_Type_Id, 0) != 2;
 
     SELECT employeeId,
            timecardHeaderId,
