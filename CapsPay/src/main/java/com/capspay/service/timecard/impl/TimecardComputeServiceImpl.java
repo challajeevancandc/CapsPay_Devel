@@ -921,10 +921,13 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		String methodName=new Throwable().getStackTrace()[0].getMethodName();
 		TcHtgLog logHtgD=new TcHtgLog();
 		Long headerId=originalTch.getTimecardHeaderId();
+		String ssn=CommonUtil.nullCheck(originalTch.getSsn());
 		logHtgD.setBatchId(originalTch.getBatchId());
 		logHtgD.setFirstName(CommonUtil.nullCheck(originalTch.getFirstName()));
 		logHtgD.setHeaderId(headerId);
-		logHtgD.setLast4Ssn(CommonUtil.nullCheck(originalTch.getSsn().substring(originalTch.getSsn().length()-4,originalTch.getSsn().length())));
+		if(!"".equalsIgnoreCase(CommonUtil.nullCheck(ssn))) {
+			logHtgD.setLast4Ssn(CommonUtil.nullCheck(ssn.substring(ssn.length() - 4, ssn.length())));
+		}
 		logHtgD.setLastName(CommonUtil.nullCheck(originalTch.getLastName()));
 		logHtgD.setMessage("startHtgService starts");
 		logHtgD.setCreatedBy(Long.valueOf(originalTch.getUpdateUser()));
