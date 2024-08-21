@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.model.eor.EorEmployeeDeduction;
 import org.apache.commons.lang.exception.ExceptionUtils;
 import org.slf4j.Logger;
@@ -66,6 +67,9 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	
 	@Autowired
 	private CrewTimecardDao crewTimecardDao;
+
+	@Autowired
+	CommonDao commonDao;
 	
 	private TimecardMessage timecardMessage = new TimecardMessage();
 
@@ -147,86 +151,27 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		@SuppressWarnings("unused")
 		BigDecimal currentEmployeeFringeTotal = BigDecimal.ZERO;
 		try {
-		if(htgLog!=null) {
-			TcHtgLog logHtg=new TcHtgLog();
-				logHtg.setBatchId(htgLog.get(htgLog.keySet().toArray()[0]).getBatchId());
-				htgLog.forEach((logK, logV) -> {
-					if (CommonUtil.nullCheck(logV.getHeaderId()) != 0)
-						logHtg.setHeaderId(logV.getHeaderId());
-					if (!"".equals(CommonUtil.nullCheck(logV.getFirstName())))
-						logHtg.setFirstName(logV.getFirstName());
-					if (!"".equals(CommonUtil.nullCheck(logV.getLastName())))
-						logHtg.setLastName(logV.getLastName());
-					if (!"".equals(CommonUtil.nullCheck(logV.getLast4Ssn())))
-						logHtg.setLast4Ssn(logV.getLast4Ssn());
-				});
-			logHtg.setMessage("Fringes starts");
-			logHtg.setCreatedBy((long)userId);
-			logHtg.setStep(methodName+"-"+logHtg.getHeaderId());
-			logHtg.setCreatedOn(new Date());
-			htgLog.put(logHtg.getStep(),logHtg);
-		}
-			
-			Map<String, Object> params = new HashMap<String, Object>();
-			params.put("timecardHeaderId", timecardHeaderId);
-			params.put("processType", FRINGE);
-			params.put("updateUser", userId);
-			
-			// Delete timeCardMessages
-			timecardMessageDao.deleteTimecardFringeMessage(params);	
-			
-			//Delete both employer and employee fringe records
-			if (calculateEmployeeFringes) {
-				currentEmployeeFringeTotal = fetchCurrentPaycardGrossFringeForTimecardHeader(timecardHeaderId);
-				deleteTimecardGrossByPrimaryHeaderKey(timecardHeaderId, userId);
-				deleteFringeByPrimaryHeaderKey(timecardHeaderId, userId);
-			} else {
-				// Delete only employer fringe records
-				deleteEmployerFringeByPrimaryHeaderKey(timecardHeaderId, userId);
+			if(htgLog!=null) {
+				TcHtgLog logHtg=new TcHtgLog();
+					logHtg.setBatchId(htgLog.get(htgLog.keySet().toArray()[0]).getBatchId());
+					htgLog.forEach((logK, logV) -> {
+						if (CommonUtil.nullCheck(logV.getHeaderId()) != 0)
+							logHtg.setHeaderId(logV.getHeaderId());
+						if (!"".equals(CommonUtil.nullCheck(logV.getFirstName())))
+							logHtg.setFirstName(logV.getFirstName());
+						if (!"".equals(CommonUtil.nullCheck(logV.getLastName())))
+							logHtg.setLastName(logV.getLastName());
+						if (!"".equals(CommonUtil.nullCheck(logV.getLast4Ssn())))
+							logHtg.setLast4Ssn(logV.getLast4Ssn());
+					});
+				logHtg.setMessage("Fringes starts");
+				logHtg.setCreatedBy((long)userId);
+				logHtg.setStep(methodName+"-"+logHtg.getHeaderId());
+				logHtg.setCreatedOn(new Date());
+				htgLog.put(logHtg.getStep(),logHtg);
 			}
-
-			boolean calculateFringes = getContractCalculateFringes(timecardHeaderId);
-			FringeRuleDetailDto previousFringeRuleDetails = null;
-
-			if (calculateFringes) {
-				// 1st Pass - Holiday and Vacation (Pay to Employee) only
-				previousFringeRuleDetails = null;
-
-				if (calculateEmployeeFringes) {
-
-					isFringeWritten = false;
-					
-					if (processResultSet(1, timecardHeaderId, userId, previousFringeRuleDetails, employeeTotal, 0, crewTimecardDao.get401KAmount(timecardHeaderId)) == 0) {
-						result = 0;
-					}
-				    
-					if (result >= 0 && isFringeWritten) {
-						hourTimecardDao.updatePayCodesForFringes(timecardHeaderId ,new Long(batchId));
-						TimecardFringeDto fringeDetails = new TimecardFringeDto();
-						fringeDetails.setBatchId(batchId);
-						fringeDetails.setTimecardHeaderId(timecardHeaderId);
-						fringeDetails.setUpdateUser(userId);
-
-						TimecardHeaderDto timecard = fringeDao.fetchTimecardHeaderDataById(timecardHeaderId);
-						if (timecard.getTimecardTypeId() == 5) {
-							//Write "Pay To Employee" Fringe Rows to Pay Card Gross using tc_employee_fringe_to_pc_pay_card_gross_insert
-							fringeDao.insertPayCardGrossForEmployeeFringe(fringeDetails);
-							fringeDao.refreshTimecardHeader(timecard);
-						} else {
-							//Write "Pay To Employee" Fringe Rows to Pay Card Gross using sp_accept_batch
-							//sqlMapper.insert("TcFringeSqlMap.insertPayCardGross", fringeDetails);
-						}
-					}
-				}
-				
-				result = processResultSet(2, timecardHeaderId, userId, previousFringeRuleDetails, null, calculateAccruals ? 1: 0, crewTimecardDao.get401KAmount(timecardHeaderId));
-
-				if (result < 0 && calculationError != 1) {
-					//hourTimecardDao.updatePayCodes(timecardHeaderId ,new Long(batchId));
-					updateTimecardHeaderErrorFlag(timecardHeaderId, true);
-				} 
-			    fringeDao.saveIdleDayFringes(timecardHeaderId, userId);
-			}
+			// Fringe Calculation
+			result = this.calculateFringes(timecardHeaderId, userId, calculateEmployeeFringes, calculateAccruals);
 			
 		} catch (Exception e) {
 			logger.debug(e.getLocalizedMessage());
@@ -2280,5 +2225,81 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			return totalEmployeeMatchValue;
 		}
 		return totalEmployeeMatchValue;
+	}
+
+	@Override
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	public Integer calculateFringes(long timecardHeaderId, int userId, boolean calculateEmployeeFringes, boolean calculateAccruals) throws Exception {
+		String methodName=new Throwable().getStackTrace()[0].getMethodName();
+		Integer result = 0;
+		BigDecimal currentEmployeeFringeTotal = BigDecimal.ZERO;
+		try {
+			Map<String, Object> params = new HashMap<String, Object>();
+			params.put("timecardHeaderId", timecardHeaderId);
+			params.put("processType", FRINGE);
+			params.put("updateUser", userId);
+
+			// Delete timeCardMessages
+			timecardMessageDao.deleteTimecardFringeMessage(params);
+
+			//Delete both employer and employee fringe records
+			if (calculateEmployeeFringes) {
+				currentEmployeeFringeTotal = fetchCurrentPaycardGrossFringeForTimecardHeader(timecardHeaderId);
+				deleteTimecardGrossByPrimaryHeaderKey(timecardHeaderId, userId);
+				deleteFringeByPrimaryHeaderKey(timecardHeaderId, userId);
+			} else {
+				// Delete only employer fringe records
+				deleteEmployerFringeByPrimaryHeaderKey(timecardHeaderId, userId);
+			}
+
+			boolean calculateFringes = getContractCalculateFringes(timecardHeaderId);
+			FringeRuleDetailDto previousFringeRuleDetails = null;
+
+			if (calculateFringes) {
+				// 1st Pass - Holiday and Vacation (Pay to Employee) only
+				previousFringeRuleDetails = null;
+
+				if (calculateEmployeeFringes) {
+
+					isFringeWritten = false;
+
+					if (processResultSet(1, timecardHeaderId, userId, previousFringeRuleDetails, employeeTotal, 0, crewTimecardDao.get401KAmount(timecardHeaderId)) == 0) {
+						result = 0;
+					}
+
+					if (result >= 0 && isFringeWritten) {
+						hourTimecardDao.updatePayCodesForFringes(timecardHeaderId ,new Long(batchId));
+						TimecardFringeDto fringeDetails = new TimecardFringeDto();
+						fringeDetails.setBatchId(batchId);
+						fringeDetails.setTimecardHeaderId(timecardHeaderId);
+						fringeDetails.setUpdateUser(userId);
+
+						TimecardHeaderDto timecard = fringeDao.fetchTimecardHeaderDataById(timecardHeaderId);
+						if (timecard.getTimecardTypeId() == 5) {
+							//Write "Pay To Employee" Fringe Rows to Pay Card Gross using tc_employee_fringe_to_pc_pay_card_gross_insert
+							fringeDao.insertPayCardGrossForEmployeeFringe(fringeDetails);
+							fringeDao.refreshTimecardHeader(timecard);
+						} else {
+							//Write "Pay To Employee" Fringe Rows to Pay Card Gross using sp_accept_batch
+							//sqlMapper.insert("TcFringeSqlMap.insertPayCardGross", fringeDetails);
+						}
+					}
+				}
+
+				result = processResultSet(2, timecardHeaderId, userId, previousFringeRuleDetails, null, calculateAccruals ? 1: 0, crewTimecardDao.get401KAmount(timecardHeaderId));
+
+				if (result < 0 && calculationError != 1) {
+					//hourTimecardDao.updatePayCodes(timecardHeaderId ,new Long(batchId));
+					updateTimecardHeaderErrorFlag(timecardHeaderId, true);
+				}
+				fringeDao.saveIdleDayFringes(timecardHeaderId, userId);
+			}
+		} catch (Exception e) {
+			result = -1;
+			String exceptionMsg = "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage()+ ":" + ExceptionUtils.getStackTrace(e);
+			commonDao.saveAPILog(methodName,"calculateFringes" + timecardHeaderId, exceptionMsg, String.valueOf(userId));
+			throw new Exception(exceptionMsg);
+		}
+		return result;
 	}
 }
