@@ -369,7 +369,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 	
 	@Override
 	public AddressVerificationData getSymmetryAddress(AddressVerificationData avd) throws STEException {
-		return addressVerificationService.geoCodeAddress(avd);
+		return addressVerificationService.geoCodeAddressNew(avd);
 	}
 	
 	
