@@ -343,9 +343,7 @@ AS
 					 Isnull(client_ach.isCodAchClient, 0) AS isCodAchClient,
 					 Iif(igachnotes.Num_of_notes>0,1,0) AS achDebitNotes,
 					 ISNULL(ig.Is_Invoice_Locked_For_ACH_Debit, 0) AS isInvoiceLockedForACHDebit,
-					 ig.Invoice_Rpt_Name as invoiceRptName,
-					 ig.Cl_Batch_Entry_Rpt_Name as clientBatchEntryRptName,
-					 ig.batch_entry_rpt_name as batchEntryRptName,
+					 rgi.reportGroupId AS reportGroupId,
 					 case when ig.Approval_Status=1
 						Then 'Client Approved'
 						when ig.Approval_Status=2
