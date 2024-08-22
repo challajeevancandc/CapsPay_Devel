@@ -1,4 +1,3 @@
-
 SET ANSI_NULLS ON
 GO
 
@@ -147,11 +146,12 @@ AS
 		  NULL AS Am_Customer_Num,
 		  NULL AS Proj_Name,
 		  NULL AS Credit_Terms,
-		  ISNULL(proj.Report_Group_Id,cl.Report_Group_Id) AS Report_Group_Id,
+		  COALESCE(pb.Report_Group_Id,proj.Report_Group_Id,cl.Report_Group_Id) AS Report_Group_Id,
 		  NULL AS Batch_Type
 		FROM CapsPay.Pr_Invoice_Group  Ig 
 		  JOIN CapsPay.Cl_Client cl ON cl.Client_Id = Ig.Client_Id AND cl.Is_Deleted=0
 		  JOIN CapsPay.Cl_Project proj ON proj.Project_Id = Ig.Project_Id AND proj.Is_Deleted=0
+		  JOIN CapsPay.Pa_Batch pb ON pb.Project_Id = proj.Project_Id AND pb.Is_Deleted = 0
 		WHERE  Ig.Is_sent_to_accounting = IIF((@P_Show_Active IS NOT NULL AND @P_Show_Active=0),1,0) AND Ig.Is_deleted = 0 AND Ig.is_ready_to_push_fms=0  AND ISNULL(ig.status,'')!='Running' AND ISNULL(ig.status,'')!='ERRORED'
 		AND ig.File_Reference_Id IS NULL
 		  AND DATEDIFF(HOUR,Ig.Hold_Release_On,GETDATE())>=2
@@ -190,17 +190,17 @@ AS
                     AND ( @P_Invoice_Group_Id IS NULL
                           OR Ig.Invoice_group_id = @P_Invoice_Group_Id
                         )
-                    AND ( Isnull(@P_Client_Id,0) = 0
+                    AND ( ISNULL(@P_Client_Id,0) = 0
                           OR Cl.Client_id = @P_Client_Id
                         )
-                    AND ( Isnull(@P_Project_Id,0) = 0
+                    AND ( ISNULL(@P_Project_Id,0) = 0
                           OR Proj.Project_id = @P_Project_Id
                         )
                     AND Ig.Is_sent_to_accounting <> @P_Show_Active
                     AND ( @P_Office_Id IS NULL
-                          OR Isnull(Ig.Invoice_office_id, Ig.Office_id) = @P_Office_Id
+                          OR ISNULL(Ig.Invoice_office_id, Ig.Office_id) = @P_Office_Id
                         )
-                    AND ( Isnull(@P_User_Id, 0) = 0
+                    AND ( ISNULL(@P_User_Id, 0) = 0
                           OR Ig.Updated_by = @P_User_Id
                         )
                     AND ( @P_Pay_Date_From IS NULL
@@ -210,8 +210,8 @@ AS
                     AND ( @P_Ig_Status IS NULL
                           OR ( @P_Show_Active = 1
                                AND Ig.Is_sent_to_accounting = 0
-                               AND Iif(Ig.Is_checks_printed = 1  and ig.Status='Processed', Iif(Ig.Is_on_hold = 1, Ig.[status]
-                               + '-cp(H)', Ig.[status] + '-cp'), iif(ig.Is_Ready_To_Print=1 and ig.Status='Processed','READY TO PRINT',Ig.[status])) = @P_Ig_Status
+                               AND IIF(Ig.Is_checks_printed = 1  AND ig.Status='Processed', IIF(Ig.Is_on_hold = 1, Ig.[status]
+                               + '-cp(H)', Ig.[status] + '-cp'), IIF(ig.Is_Ready_To_Print=1 AND ig.Status='Processed','READY TO PRINT',Ig.[status])) = @P_Ig_Status
                              )
                         )
                     AND ( @P_Batch_Type IS NULL
@@ -518,7 +518,7 @@ AS
                     @V_Total_Ig_Count AS Totalcount,
                     Ig.Is_ach_debit AS Isachdebit,
 					SWITCHOFFSET((Ig.ach_debit_date)  AT TIME ZONE 'Pacific Standard Time', '+00:00') AS achDebitDate,
-                    ISNull(Ig.Is_ach_debit_approved, 0) AS Isachdebitapproved,
+                    ISNULL(Ig.Is_ach_debit_approved, 0) AS Isachdebitapproved,
                     Ig.Ach_debit_approve_date AS Achdebitapproveddate,
                     Ig.Ach_debit_approve_by AS Achdebitapprovedby,
                     Ach_user.User_id AS Achdebitapprovedbyuser,
@@ -532,7 +532,7 @@ AS
 					ISNULL(ig.Is_Invoice_Locked_For_ACH_Debit, 0) AS isInvoiceLockedForACHDebit,
 						CASE WHEN @Is_Fms_Request IS NOT NULL
                               AND @Is_Fms_Request = 1 THEN ig.file_reference_id
-                         ELSE null
+                         ELSE NULL
                     END AS fileRefId,
 					CASE WHEN @Is_Fms_Request IS NOT NULL
                               AND @Is_Fms_Request = 1 THEN proj.project_org_id
@@ -561,21 +561,21 @@ AS
 					 ISNULL(checkDate.checkDate,ig.Pay_Date) AS checkDate,
 					 inv.Invoice_Num AS invoiceNumber,
 					 ig.Eor_Id AS eorId,
-					 ig.Invoice_Rpt_Name as invoiceRptName,
-					 ig.Batch_Entry_Rpt_Name as BatchEntryRpName,
-					 ig.Cl_Batch_Entry_Rpt_Name as ClientBatchEntryRpName,
+					 ig.Invoice_Rpt_Name AS invoiceRptName,
+					 ig.Batch_Entry_Rpt_Name AS BatchEntryRpName,
+					 ig.Cl_Batch_Entry_Rpt_Name AS ClientBatchEntryRpName,
 					 IIF(ig.is_Approved=1,'Approved',
 					 CASE
 					 WHEN ig.Approval_Status=1
-						Then 'Client Approved'
-						when ig.Approval_Status=2
-						Then 'No Approval Required'
-						when ig.Approval_Status=3
-						Then 'Invoice Only'
-						Else '' END ) AS approvalStatus,
-					 Format(ig.Check_Print_Date, 'yyyy-MM-dd') As checkPrintDate,
-					 IIF(ISNULL(Is_Auto_Mode,0)=1,'Y','N') as isAutoMode,
-					 ISNULL(coo.clientCoordinatorName,'') as clientCoordinatorName,
+						THEN 'Client Approved'
+						WHEN ig.Approval_Status=2
+						THEN 'No Approval Required'
+						WHEN ig.Approval_Status=3
+						THEN 'Invoice Only'
+						ELSE '' END ) AS approvalStatus,
+					 FORMAT(ig.Check_Print_Date, 'yyyy-MM-dd') AS checkPrintDate,
+					 IIF(ISNULL(Is_Auto_Mode,0)=1,'Y','N') AS isAutoMode,
+					 ISNULL(coo.clientCoordinatorName,'') AS clientCoordinatorName,
 					 ig.Batch_Entry_File_Reference_Id AS batchEntryFileRefId,
 					 ig.Cost_Code_File_Reference_Id AS costCodeFileRefId,
 					 ausr.User_Id AS Approved_By,
@@ -591,7 +591,7 @@ AS
                                                           AND Proj.Is_deleted = 0
                     INNER JOIN Capspay.Cl_client cl ON Cl.Client_id = Proj.Client_id
                                                        AND Cl.Is_deleted = 0
-					LEFT JOIN #coordinator coo on coo.invoice_group_id = tig.invoice_group_id
+					LEFT JOIN #coordinator coo ON coo.invoice_group_id = tig.invoice_group_id
 					LEFT JOIN ( SELECT     DISTINCT
 						   cl.Client_Id AS clientId, invg.Project_Id AS projectId,
 						   1 AS isCodAchClient
