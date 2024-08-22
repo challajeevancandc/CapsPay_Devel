@@ -536,6 +536,8 @@ public class EtcController extends ErrorHandlingController {
 		 payrollInput.setPayrollInputSource(crewTimecardHeaderDto.getUpdateUser()+"");
 		 payrollInput.setPayrollInputType("EtcComputeTC");
 		 payrollInput.setPayrollInputSource((4==CommonUtil.nullCheck(updateUser) ? "ETC" : null));
+		 payrollInput.setIsProcessed(1);
+		 payrollInput.setIsErrored(0);
 		 payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
 	
 		crewTimecardHeaderDto = encodeClass(CrewTimecardHeaderDto.class, crewTimecardHeaderDto);
