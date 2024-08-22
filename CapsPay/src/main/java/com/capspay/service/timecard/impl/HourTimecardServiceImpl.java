@@ -550,7 +550,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				timecardHeader = hourTimecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 				BeanUtils.copyProperties(timecardHeader, timecardHeaderDto);
 				BeanUtils.copyProperties(timecardHeader, hourTimecardDto);
-				if (grossMultiplierScales.compareTo(BigDecimal.ZERO) > 0 && hourTimecardDto.getIsManageExcludedPaidGross() == 1 && hourTimecardDto.getExcludedPaidGross().compareTo(BigDecimal.ZERO) == 0) {
+				/*if (grossMultiplierScales.compareTo(BigDecimal.ZERO) > 0 && hourTimecardDto.getIsManageExcludedPaidGross() == 1 && hourTimecardDto.getExcludedPaidGross().compareTo(BigDecimal.ZERO) == 0) {
 					String message = "";
 					message = "Insufficient Paid Gross for the timecard. Please enter the sufficient Paid Gross.";
 					hourTimecardDto.getMessageList().add(new MessageDto(1, message));
@@ -568,11 +568,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					timecardMsgeDao.insertTimecardMessageData(timecardMessage);
 					timecardDao.updateIsCalcError(hourTimecardDto.getTimecardHeaderId());
 					hourTimecardDto.setCalcError(1);
-				}
+				}*/
 				if (timecardHeader != null) {
 					List<TimecardDay> timecardDayList = new ArrayList<TimecardDay>();
-
-					BigDecimal totalGross = BigDecimal.ZERO;
 					for (int i = 0; i < hourTimecardDto.getHourTimecardGrossList().size(); i++) {
 						TimecardDayDto existingRecord = new TimecardDayDto();
 						projectEmployeeOccupation = new ProjectEmployeeOccupation();
@@ -943,6 +941,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							if (hourTimecardGross.getExpenseOnly() == null) {
 								hourTimecardGross.setExpenseOnly(0);
 							}
+
 							if(hourTimecardDto.getIsPaidGrossFlow() == 1) {
 								if (timecardHeader.getPaidGross() != null && timecardHeader.getPaidGross().compareTo(BigDecimal.ZERO) > 0 && timecardHeader.getPaidGross().equals(timecardHeader.getTotalGross())) {
 									if (timecardGross.getDeleted() != 1 && hourTimecardGross.getIsExpenseIndicator() == 0) {
@@ -951,15 +950,12 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 										timecardGross.setPayRate(calcRate);
 										timecardGross.setCalcPayRate(calcRate);
 										BigDecimal payAmount =  calcRate.multiply(timecardGrossDto.getScale().multiply(hourTimecardGross.getPayUnits())).setScale(10, RoundingMode.HALF_UP);
-
-										totalGross = totalGross.add(payAmount);
 										timecardGross.setGross(payAmount);
 									} else {
 										BigDecimal calcRate = hourTimecardGross.getPayAmount();
 										timecardGross.setHourlyPayRate(calcRate);
 										timecardGross.setPayRate(calcRate);
 										timecardGross.setCalcPayRate(calcRate);
-										totalGross = totalGross.add(calcRate);
 									}
 									if (timecardGross.getGross().compareTo(BigDecimal.ZERO) > 0) {
 										saveOrUpdateTimecardGross(timecardGross);
@@ -989,30 +985,30 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					timecardHeaderDto.setIsMinWageError(hourTimecardDto.getIsMinWageError());
 					BeanUtils.copyProperties(timecardHeaderDto, hourTimecardDto);
 				}
-				//BeanUtils.copyProperties(timecardHeaderDto, hourTimecardDto);
-			}
+				if (timecardHeader.getIsBatchDefault() == 1 && timecardHeader.getPaidGross() != null && timecardHeader.getPaidGross().compareTo(BigDecimal.ZERO) > 0) {
+					//  1. worked hours lines
+					// Only get check worked hours
+					if(timecardHeader.getPaidGross().compareTo(hourTimecardDto.getWorkedHoursTotal()) != 0) {
+						String message = "";
+						message = "Insufficient paid gross amount for this timecard. Please correct the paid gross amount.";
+						hourTimecardDto.getMessageList().add(new MessageDto(1, message));
+						message = hourTimecardDto.getFirstName() + " " + hourTimecardDto.getLastName() + " - " + message;
+						TimecardMessage timecardMessage = new TimecardMessage();
+						timecardMessage.setBatchId(hourTimecardDto.getBatchId());
+						timecardMessage.setComputeMessage(message);
+						timecardMessage.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
+						timecardMessage.setSSN(hourTimecardDto.getSsn());
+						timecardMessage.setSeverity("E");
+						timecardMessage.setUpdateUser(hourTimecardDto.getUpdateUser());
+						timecardMessage.setIsDeleted(0);
+						timecardMessage.setCreatedOn(DateUtil.getFullDate());
+						timecardMessage.setProcessType("HTG");
 
-			if (hourTimecardDto.getIsPaidGrossFlow() != 1 && timecardHeader.getPaidGross() != null && timecardHeader.getPaidGross().compareTo(BigDecimal.ZERO) > 0) {
-//				if(timecardHeader.getPaidGross().compareTo(timecardHeader.getTotalGross()) != 0) {
-//					String message = "";
-//					message = "Insufficient paid gross amount for this timecard. Please correct the paid gross amount.";
-//					hourTimecardDto.getMessageList().add(new MessageDto(1, message));
-//					message = hourTimecardDto.getFirstName() + " " + hourTimecardDto.getLastName() + " - " + message;
-//					TimecardMessage timecardMessage = new TimecardMessage();
-//					timecardMessage.setBatchId(hourTimecardDto.getBatchId());
-//					timecardMessage.setComputeMessage(message);
-//					timecardMessage.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
-//					timecardMessage.setSSN(hourTimecardDto.getSsn());
-//					timecardMessage.setSeverity("E");
-//					timecardMessage.setUpdateUser(hourTimecardDto.getUpdateUser());
-//					timecardMessage.setIsDeleted(0);
-//					timecardMessage.setCreatedOn(DateUtil.getFullDate());
-//					timecardMessage.setProcessType("HTG");
-//
-//					timecardMsgeDao.insertTimecardMessageData(timecardMessage);
-//					timecardDao.updateIsCalcError(hourTimecardDto.getTimecardHeaderId());
-//					hourTimecardDto.setCalcError(1);
-//				}
+						timecardMsgeDao.insertTimecardMessageData(timecardMessage);
+						timecardDao.updateIsCalcError(hourTimecardDto.getTimecardHeaderId());
+						hourTimecardDto.setCalcError(1);
+					}
+				}
 			}
 
 			Map<String,String> result = new HashMap<String,String>();

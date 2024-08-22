@@ -189,6 +189,10 @@ public class HourTimecardDto implements Serializable {
 
 	private Integer IsManageExcludedPaidGross;
 
+	private BigDecimal workedHoursTotal;
+
+	private Integer isBatchDefault;
+
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
@@ -1364,5 +1368,20 @@ public class HourTimecardDto implements Serializable {
 
 	public void setSource(String source) {
 		this.source = source;
+	}
+
+	public BigDecimal getWorkedHoursTotal() {
+		return workedHoursTotal;
+	}
+	public void setWorkedHoursTotal(BigDecimal workedHoursTotal) {
+		this.workedHoursTotal = workedHoursTotal;
+	}
+
+	public Integer getIsBatchDefault() {
+		return isBatchDefault;
+	}
+
+	public void setIsBatchDefault(Integer isBatchDefault) {
+		this.isBatchDefault = isBatchDefault;
 	}
 }
