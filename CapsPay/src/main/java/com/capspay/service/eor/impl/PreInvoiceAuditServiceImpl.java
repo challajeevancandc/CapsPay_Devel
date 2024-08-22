@@ -16,9 +16,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import com.capspay.service.symmetry.PayCalcService;
 import com.capspay.model.gtn.InvoiceGroup;
+import com.capspay.service.timecard.FringeService;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -120,12 +123,14 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	@Autowired
 	GtnCalculationDao gtnCalculationDao;
 	
-	
 	@Autowired
 	CommonDao commonDao;
 
 	@Autowired
 	PayCalcService payCalcService;
+
+	@Autowired
+	FringeService fringeService;
 
 	@Override
 	public List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer showAutoMode, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status) throws Exception {
@@ -909,8 +914,13 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			if (deductionList.get(-1) != null) {
 				return ERRORED;
 			}
+			if (!deductionList.isEmpty()) {
+				Set<Long> fringe401KSet = deductionList.values().stream().flatMap(e->e.stream()).filter(e->e.getDeductionClass().contains("401K")).map(e->e.getTimecardHeaderId()).collect(Collectors.toSet());
+				for ( Long timecardHeaderId : fringe401KSet) {
+					Integer fringeResult = fringeService.calculateFringes(timecardHeaderId, updateUser, true, true);
+				}
+			}
 
-			
 			Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData = gtnService.getMtdLocalTaxLimitList();
 			// Calculate EOR Taxes
 			if (!gtnService.calculatedEorTaxes(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser, invGrpDetails)) { // only preTax deductions
