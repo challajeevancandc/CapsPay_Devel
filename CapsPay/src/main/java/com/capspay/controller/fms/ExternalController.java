@@ -2132,7 +2132,7 @@ public class ExternalController extends ErrorHandlingController {
         payrollInput.setPayrollInputSent(new Gson().toJson(responseListVo));
         payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectDto.getUpdateUser());
 
-        if (responseListVo.getIsSuccess() == 1) {
+        /*if (responseListVo.getIsSuccess() == 1) {
             final Integer newProject = isNewProject;
             final ProjectDto stdioProjectDto = projectDto;
             CompletableFuture.runAsync(() -> {
@@ -2141,7 +2141,7 @@ public class ExternalController extends ErrorHandlingController {
                 } catch (Exception e) {
                     logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
                 }
-            });
+            });*/
 
             cpProjectId = projectDto.getProjectId();
             if (projectDto.getIsUpdateFMSOrg()) {
@@ -2156,7 +2156,7 @@ public class ExternalController extends ErrorHandlingController {
                     }
                 });
             }
-        }
+        /*}*/
          return responseListVo;
     }
 
