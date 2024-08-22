@@ -238,11 +238,8 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
         }
         //fetch report group id
         Integer reportGroupId = null;
-        try {
-            reportGroupId = venueInterfaceTimecardDao.fetchReportGroupId(job.getProjectRow().getProjectId());
-        } catch (Exception e) {
-            logger.error("Error in fetchReportGroupId : " + e.getMessage());
-        }
+        reportGroupId = venueInterfaceTimecardDao.fetchReportGroupId(job.getProjectRow().getProjectId());
+
         // Construct locatiion from State
         String batchState = job.getVenueTimecardList().get(0).getWorkState();
         LocationDto batchLocation = venueInterfaceTimecardDao.getLocationByState(batchState);

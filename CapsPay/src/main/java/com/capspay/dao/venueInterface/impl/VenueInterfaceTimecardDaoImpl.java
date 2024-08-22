@@ -7,6 +7,7 @@ import java.util.Map;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.capspay.utils.CommonUtil;
 import org.apache.commons.lang.StringUtils;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -102,8 +103,18 @@ public class VenueInterfaceTimecardDaoImpl implements VenueInterfaceTimecardDao 
 	}
 
 	@Override
-	public Integer fetchReportGroupId(Integer projectId) {
-		return sessionTemplate.selectOne("venueInterfaceTimecardSqlMap.fetchReportGroupId", projectId);
+	public Integer fetchReportGroupId(Integer projectId) throws Exception {
+		try {
+			Integer reportGroupId = null;
+			reportGroupId = sessionTemplate.selectOne("venueInterfaceTimecardSqlMap.fetchReportGroupId", projectId);
+
+			if (CommonUtil.nullCheck(reportGroupId) == 0) {
+				throw new Exception("Failed to fetch Report Group Id");
+			}
+			return reportGroupId;
+		} catch (Exception ex) {
+			throw new Exception("Failed to fetch Report Group Id");
+		}
 	}
 
 	public List<Integer> getInterfaceBatchIds() {
