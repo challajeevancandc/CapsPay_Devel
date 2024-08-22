@@ -1034,11 +1034,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				hourcardGross.set('payRate', me.lookupReference('calculateRateField').getValue());
 				hourcardGross.set('payAmount', me.lookupReference('payAmountField').getValue());
 				hourcardGross.set('hourlyPayRate', me.lookupReference('calculateRateField').getValue());
-				hourcardGross.set('mp1Units',me.lookupReference('mp1Units').getValue());
-				hourcardGross.set('mp2Units',me.lookupReference('mp2Units').getValue());
+				hourcardGross.set('mp1Units', me.lookupReference('mp1Units').getValue());
+				hourcardGross.set('mp2Units', me.lookupReference('mp2Units').getValue());
 				hourcardGross.set('multiplier', parseInt(parseFloat(me.lookupReference('scaleField').getValue()) * 100));
-				var selectedGridRecord = me.lookupReference('hourcardGrid').getSelectionModel().getSelection()[0].getData();
-				hourcardGross.set('isWorkedHours', selectedGridRecord.isWorkedHours);
+				if (me.lookupReference('hourcardGrid').getSelectionModel().getSelection() == undefined) {
+					var selectedGridRecord = me.lookupReference('hourcardGrid').getSelectionModel().getSelection()[0].getData();
+					hourcardGross.set('isWorkedHours', selectedGridRecord.isWorkedHours);
+				}
 				if (me.payTypeInformation != null) {
 					if (me.payTypeInformation.isHoliday == 1 || me.payTypeInformation.isVacation == 1) {
 						hourcardGross.set('payTypeCode', "FR-");
