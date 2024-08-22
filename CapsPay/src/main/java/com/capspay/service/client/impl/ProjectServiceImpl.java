@@ -1821,13 +1821,13 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					} else {
 						projectDto.setIsOnboardedToStudioPlus(0);
 					}
-					/*if (projectDto.getIsExternalUser() != null
+					if (projectDto.getIsExternalUser() != null
 							&& projectDto.getIsExternalUser() == 1
 							&& defaultValues.getIsEnabledForAutomation() != null
 							&& defaultValues.getIsEnabledForAutomation() == 1) {
 						projectDto.setIsWhiteListedInIPCP(1);
 						projectDto.setIpcpAssessmentType(2);
-					}*/
+					}
 					if (projectDto.getIsWaiveMP() == 1) {
 						projectDto.setIsOptionToWaiveMP(1);
 					}
@@ -1873,7 +1873,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				projectDto.setIsForceZeroScale(existingProjectDto.getIsForceZeroScale());
 				projectDto.setIsAllowPayBelowScale(existingProjectDto.getIsAllowPayBelowScale());
 				projectDto.setUpdateCount(existingProjectDto.getUpdateCount());
-				/*if (defaultValues.getIsOnboardedToStudioPlus() == 1 || defaultValues.getIsEnabledForAutomation() == 1) {
+				if (defaultValues.getIsOnboardedToStudioPlus() == 1 || defaultValues.getIsEnabledForAutomation() == 1) {
 					projectDto.setIsOnboardedToStudioPlus(1);
 				} else {
 					projectDto.setIsOnboardedToStudioPlus(0);
@@ -1884,7 +1884,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						&& defaultValues.getIsEnabledForAutomation() == 1) {
 					projectDto.setIsWhiteListedInIPCP(1);
 					projectDto.setIpcpAssessmentType(2);
-				}*/
+				}
 			}
 			if (CommonUtil.nullCheck(projectDto.getIsExternalUser()) == 1 &&
 					(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectDto.getIsActive() + "")) || "null".equals(CommonUtil.nullCheck(projectDto.getIsActive() + "")))) {
