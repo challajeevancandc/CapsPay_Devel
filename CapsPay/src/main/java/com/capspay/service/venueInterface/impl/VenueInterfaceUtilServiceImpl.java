@@ -230,8 +230,11 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		if (job.getVenueTimecardList().isEmpty()) {
 			return timecardMessageList;
 		}
-		
-		// Construct locatiion from State
+		//fetch report group id
+		Integer reportGroupId = null;
+        reportGroupId = venueInterfaceTimecardDao.fetchReportGroupId(job.getProjectRow().getProjectId());
+
+		// Construct location from State
 		String batchState = job.getVenueTimecardList().get(0).getWorkState();
 		LocationDto batchLocation = venueInterfaceTimecardDao.getLocationByState(batchState);
 		// Default Office is LA
@@ -256,6 +259,8 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		batchDto.setUpdateUser(job.getVenueBatch().getUpdateUser());
 		batchDto.setCreateDatetime(DateUtil.getFullDate());
 		batchDto.setUpdateDatetime(DateUtil.getFullDate());
+		batchDto.setSource("VENUE");
+		batchDto.setReportGroupId(reportGroupId);
 		batchDto = batchService.saveOrUpdateBatch(batchDto);
 		job.getVenueBatch().setBatchId(batchDto.getBatchId());
 		
@@ -676,4 +681,4 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 	public void updateTimecardStatus (List<Long> timecardIds, VenueInterfaceStatusEnum status, String message, Integer updateUser) throws Exception{
 		venueInterfaceTimecardDao.updateTimecardStatus(timecardIds, VenueInterfaceStatusEnum.ERRORED, message, updateUser);
 	}
-}
+    }

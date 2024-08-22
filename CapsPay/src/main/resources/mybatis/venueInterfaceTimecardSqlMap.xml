@@ -209,4 +209,14 @@
                 AND vitch.Is_Deleted = 0
                 AND TRY_PARSE(vitch.EO_Tax_Withholding AS DECIMAL(18, 2)) IS NOT NULL;
 	</select>
+
+
+	<select id="fetchReportGroupId" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+		SELECT DISTINCT COALESCE(proj.Report_Group_Id, cl.Report_Group_Id) AS reportGroupId
+		FROM CapsPay.Cl_Project proj WITH(NOLOCK)
+        JOIN CapsPay.Cl_Client cl WITH(NOLOCK)
+		ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted = 0
+		WHERE proj.Project_Id =#{projectId}
+		AND proj.Is_Deleted = 0
+	</select>
 </mapper>
