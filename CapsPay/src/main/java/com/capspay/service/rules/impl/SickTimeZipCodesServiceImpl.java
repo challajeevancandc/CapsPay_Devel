@@ -1,11 +1,9 @@
 package com.capspay.service.rules.impl;
 
-import com.capspay.dao.common.CommonDao;
-import com.capspay.dao.rules.SickTimeAccrualRulesDao;
-import com.capspay.dao.rules.SickTimeZipCodesDao;
-import com.capspay.dto.rules.SickTimeZipCodesDto;
-import com.capspay.model.rules.SickTimeZipCodes;
-import com.capspay.service.rules.SickTimeZipCodesService;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -13,9 +11,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
+import com.capspay.dao.rules.SickTimeAccrualRulesDao;
+import com.capspay.dao.rules.SickTimeZipCodesDao;
+import com.capspay.dto.rules.SickTimeZipCodesDto;
+import com.capspay.model.rules.SickTimeZipCodes;
+import com.capspay.service.rules.SickTimeZipCodesService;
 
 /**
  * This service class performs CRUD operation for the
@@ -34,9 +34,6 @@ public class SickTimeZipCodesServiceImpl implements SickTimeZipCodesService {
 	
 	@Autowired
 	SickTimeAccrualRulesDao sickTimeAccrualRulesDao;
-
-	@Autowired
-	private CommonDao commonDao;
 
 
 	@Override
@@ -88,11 +85,12 @@ public class SickTimeZipCodesServiceImpl implements SickTimeZipCodesService {
 		logger.info("Entry into bulkInsertZipCodes method ");
 		
 		List<String> duplicateList = new ArrayList<String>();
+		boolean existingZipCode = false;
 		for (SickTimeZipCodesDto sickTimeZipCodesDto : sickTimeZipCodesDtos) {
 			String key = sickTimeZipCodesDto.getZipCodeFrom() + "#" + sickTimeZipCodesDto.getZipCodeTo();
 			if(!duplicateList.contains(key)) {
 				List<String> inUse = null;
-				commonDao.saveAPILog("bulkInsertZipCodes","checking duplicate key::"+key, "Zip code id  " + sickTimeZipCodesDto.getSickTimeZipCodeId(),sickTimeZipCodesDto.getUserId() );
+				System.out.println("Zip code id  " + sickTimeZipCodesDto.getSickTimeZipCodeId());
 				if(sickTimeZipCodesDto.getSickTimeZipCodeId() != null) {
 				 inUse = sickTimeZipCodesDao.validateSickTimeZipCodeFromToWithId(sickTimeZipCodesDto);
 				} else {
@@ -102,8 +100,14 @@ public class SickTimeZipCodesServiceImpl implements SickTimeZipCodesService {
 					sickTimeZipCodesDao.saveOrUpdateSickTimeZipCodes(this.prepareSickTimeZipCodesDto(sickTimeZipCodesDto));
 				}
 				duplicateList.add(key);
+			} else {
+				existingZipCode = true;
 			}
 		}
+		
+//		if(existingZipCode) {
+//			throw new Exception("Some ZipCode range already exist in System");
+//		}
 		
 	} 
 
