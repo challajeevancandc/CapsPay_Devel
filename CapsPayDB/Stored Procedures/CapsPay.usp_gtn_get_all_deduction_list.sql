@@ -3,16 +3,15 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_all_deduction_list]
-
-    @P_Invoice_Group_Id BIGINT ,
-    @P_Pay_Date VARCHAR(30) 
+    @P_Invoice_Group_Id BIGINT,
+    @P_Pay_Date VARCHAR(30)
 AS
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-
 BEGIN
     BEGIN TRY
+
         DECLARE @V_Invalid_Hrc_Deductions INT = 0;
 
         IF @P_Invoice_Group_Id IS NULL
@@ -21,8 +20,8 @@ BEGIN
 
         SET @P_Pay_Date = CONCAT(@P_Pay_Date, ' ', FORMAT(GETDATE(), 'hh:mm:ss'));
 
-        IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
-            DROP TABLE #tmp_gross_lines;
+
+        DROP TABLE IF EXISTS #tmp_gross_lines;
 
         SELECT *
         INTO #tmp_gross_lines
@@ -48,7 +47,12 @@ BEGIN
                                IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
                                emp.Pay_Frequency
                            ) pay_freq,
-                   emp.Eor_Employee_Id
+                   emp.Eor_Employee_Id,
+                   NULL Union_Contract_Id,
+                   inv.Updated_By,
+                   tcha.Is_Negative_Adjustment,
+                   tch.Timecard_Type_Id,
+                   inv.Invoice_Id
             FROM CapsPay.Tc_Timecard_Header tch
                 INNER JOIN CapsPay.vw_Tc_Timecard_Gross tcg
                     ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
@@ -73,6 +77,9 @@ BEGIN
                     ON tch.Eor_Employee_Id = emp.Eor_Employee_Id
                        AND cl.Eor_Id = emp.Eor_Id
                        AND emp.Is_Deleted = 0
+                LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha
+                    ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
+                       AND tcha.Is_Deleted = 0
             WHERE tch.Is_Deleted = 0
                   AND ig.Invoice_Group_Id = @P_Invoice_Group_Id
             --Expenses
@@ -97,7 +104,12 @@ BEGIN
                                IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
                                emp.Pay_Frequency
                            ) pay_freq,
-                   emp.Eor_Employee_Id
+                   emp.Eor_Employee_Id,
+                   NULL Union_Contract_Id,
+                   inv.Updated_By,
+                   tcha.Is_Negative_Adjustment,
+                   tch.Timecard_Type_Id,
+                   inv.Invoice_Id
             FROM CapsPay.Tc_Timecard_Header tch
                 INNER JOIN CapsPay.vw_Tc_Expense tce
                     ON tce.Timecard_Header_Id = tch.Timecard_Header_Id
@@ -124,6 +136,9 @@ BEGIN
                 INNER JOIN CapsPay.Cl_Project_Location cpl
                     ON cpl.Project_Location_Id = tce.Project_Location_Id
                        AND cpl.Is_Deleted = 0
+                LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha
+                    ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
+                       AND tcha.Is_Deleted = 0
             WHERE tch.Is_Deleted = 0
                   AND ig.Invoice_Group_Id = @P_Invoice_Group_Id
                   AND tch.Timecard_Type_Id != 5
@@ -139,7 +154,7 @@ BEGIN
                    tco.Other_Pay_Total_Gross AS pay_amount,
                    tco.Is_Taxable,
                    tco.Schedule_Occupation_Id,
-                   tch.Project_Location_Id ,
+                   tch.Project_Location_Id,
                    tch.Project_Employee_Id project_employee_id,
                    tco.Is_Supplemental_Pay,
                    tch.Contract_Id Contract_Id,
@@ -149,7 +164,12 @@ BEGIN
                                IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
                                emp.Pay_Frequency
                            ) pay_freq,
-                   emp.Eor_Employee_Id
+                   emp.Eor_Employee_Id,
+                   NULL Union_Contract_Id,
+                   inv.Updated_By,
+                   tcha.Is_Negative_Adjustment,
+                   tch.Timecard_Type_Id,
+                   inv.Invoice_Id
             FROM CapsPay.Tc_Timecard_Header tch
                 INNER JOIN CapsPay.vw_Tc_Other_Pay tco
                     ON tco.Timecard_Header_Id = tch.Timecard_Header_Id
@@ -176,10 +196,23 @@ BEGIN
                 INNER JOIN CapsPay.Cl_Project_Location cpl
                     ON cpl.Project_Location_Id = tch.Project_Location_Id
                        AND cpl.Is_Deleted = 0
+                LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha
+                    ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
+                       AND tcha.Is_Deleted = 0
             WHERE tch.Is_Deleted = 0
                   AND ig.Invoice_Group_Id = @P_Invoice_Group_Id
                   AND tch.Timecard_Type_Id != 5
         ) a;
+
+
+        UPDATE tcg
+        SET tcg.Union_Contract_Id = hgc.Union_Contract_Id
+        FROM #tmp_gross_lines tcg
+            JOIN CapsPay.Hg_Union_Contract hgc
+                ON tcg.Contract_Id = hgc.Contract_Id
+                   AND tcg.Union_Local_Id = hgc.Union_Local_Id
+                   AND hgc.Is_Deleted = 0;
+
 
         CREATE INDEX Ix_#tmp_gross_lines_timecard_header_id
         ON #tmp_gross_lines (Timecard_Header_Id);
@@ -195,6 +228,18 @@ BEGIN
 
         CREATE INDEX Ix_#tmp_gross_lines_work_start_date
         ON #tmp_gross_lines (Work_Start_Date);
+
+
+        CREATE NONCLUSTERED INDEX IX_#tmp_gross_lines_Union_Contract_Id_Work_Start_Date
+        ON [dbo].[#tmp_gross_lines] (
+                                        [Union_Contract_Id],
+                                        [Work_Start_Date]
+                                    )
+        INCLUDE (
+                    [Timecard_Header_Id],
+                    [pay_freq],
+                    [Eor_Employee_Id]
+                );
 
         INSERT INTO CapsPay.Pr_Invoice_Messages
         (
@@ -214,7 +259,7 @@ BEGIN
                 'GTN',
                 (CONCAT(
                            'Deduction calculation is aborted, Timecard ',
-                           tch.Timecard_Header_Id,
+                           tcg.Timecard_Header_Id,
                            ' has union deductions with effective dates between the date range specified.'
                        )
                 ),
@@ -223,40 +268,13 @@ BEGIN
                 MAX(inv.Updated_By),
                 @P_Invoice_Group_Id,
                 'E'
-         FROM CapsPay.Tc_Timecard_Header tch
-             INNER JOIN CapsPay.Pa_Batch pb
-                 ON tch.Batch_Id = pb.Batch_Id
-                    AND pb.Is_Deleted = 0
+         FROM #tmp_gross_lines tcg
              INNER JOIN CapsPay.Pr_Invoice inv
-                 ON pb.Invoice_Id = inv.Invoice_Id
+                 ON tcg.Invoice_Id = inv.Invoice_Id
                     AND inv.Invoice_Group_Id = @P_Invoice_Group_Id
                     AND inv.Is_Deleted = 0
-             INNER JOIN CapsPay.Cl_Project proj
-                 ON pb.Project_Id = proj.Project_Id
-                    AND proj.Is_Deleted = 0
-             INNER JOIN CapsPay.Cl_Client cl
-                 ON proj.Client_Id = cl.Client_Id
-                    AND cl.Is_Deleted = 0
-             LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha
-                 ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
-                    AND tcha.Is_Deleted = 0
-             INNER JOIN #tmp_gross_lines tcg
-                 ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
-             INNER JOIN CapsPay.Em_Project_Employee proj_emp
-                 ON proj_emp.Project_Employee_Id = ISNULL(tcg.project_employee_id, tch.Project_Employee_Id)
-                    AND proj_emp.Is_Deleted = 0
-             INNER JOIN CapsPay.Eo_Eor_Employee emp
-                 ON tch.Eor_Employee_Id = emp.Eor_Employee_Id
-                    AND cl.Eor_Id = emp.Eor_Id
-                    AND emp.Is_Deleted = 0
-             INNER JOIN CapsPay.Eo_Eor_Employee_Master emp_master
-                 ON emp_master.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
-                    AND emp_master.Is_Deleted = 0
-             INNER JOIN CapsPay.Aa_Employee_Type emp_type
-                 ON emp.Employee_Type_Id = emp_type.Employee_Type_Id
-                    AND emp_type.Is_Deleted = 0
              INNER JOIN CapsPay.Hg_Union_Contract_Deduction un_ded
-                 ON proj_emp.Union_Contract_Id = un_ded.Union_Contract_Id
+                 ON tcg.Union_Contract_Id = un_ded.Union_Contract_Id
                     AND COALESCE(un_ded.Effective_Date, '2001-01-01') > tcg.Work_Start_Date
                     AND COALESCE(un_ded.Effective_Date, '2001-01-01') <= tcg.Work_End_Date
                     AND
@@ -265,35 +283,15 @@ BEGIN
                         OR COALESCE(un_ded.Pay_Cycle, '') = 'AP'
                         OR COALESCE(un_ded.Pay_Cycle, '') = 'C'
                         OR COALESCE(un_ded.Pay_Cycle, '') = 'PC'
-                        OR COALESCE(un_ded.Pay_Cycle, '') = COALESCE(
-                                                                        IIF(ISNULL(tch.Pay_Freq, '') = '',
-                                                                            NULL,
-                                                                            tch.Pay_Freq),
-                                                                        IIF(tch.Timecard_Type_Id = 5,
-                                                                            NULL,
-                                                                            proj.Pay_Frequency),
-                                                                        emp.Pay_Frequency
-                                                                    )
+                        OR COALESCE(un_ded.Pay_Cycle, '') = (tcg.pay_freq)
                     )
                     AND un_ded.Is_Deleted = 0
                     AND un_ded.Is_Active = 1
-             INNER JOIN CapsPay.Hg_Union_Contract un_cont
-                 ON un_ded.Union_Contract_Id = un_cont.Union_Contract_Id
-                    AND ISNULL(tcg.Contract_Id, tch.Contract_Id) = un_cont.Contract_Id
-                    AND un_cont.Is_Deleted = 0
-             INNER JOIN CapsPay.Ax_Union_Local unionLoc
-                 ON un_cont.Union_Local_Id = unionLoc.Union_Local_Id
-                    AND unionLoc.Is_Deleted = 0
-         WHERE tch.Is_Deleted = 0
-               AND ISNULL(tcha.Is_Negative_Adjustment, 0) = 0
-               AND tch.Timecard_Type_Id = 5
-         GROUP BY tch.Eor_Employee_Id,
-                  tch.Timecard_Header_Id);
-
-
+         WHERE ISNULL(tcg.Is_Negative_Adjustment, 0) = 0
+               AND tcg.Timecard_Type_Id = 5
+         GROUP BY tcg.Timecard_Header_Id);
 
         SET @V_Invalid_Hrc_Deductions = ISNULL(@@ROWCOUNT, 0);
-
         IF @V_Invalid_Hrc_Deductions > 0
         BEGIN
 
@@ -357,15 +355,7 @@ BEGIN
                            OR COALESCE(emp_ded.Pay_Cycle, '') = 'AP'
                            OR COALESCE(emp_ded.Pay_Cycle, '') = 'C'
                            OR COALESCE(emp_ded.Pay_Cycle, '') = 'PC'
-                           OR COALESCE(emp_ded.Pay_Cycle, '') = COALESCE(
-                                                                            IIF(ISNULL(tch.Pay_Freq, '') = '',
-                                                                                NULL,
-                                                                                tch.Pay_Freq),
-                                                                            IIF(tch.Timecard_Type_Id = 5,
-                                                                                NULL,
-                                                                                proj.Pay_Frequency),
-                                                                            emp.Pay_Frequency
-                                                                        )
+                           OR COALESCE(emp_ded.Pay_Cycle, '') = tcg.pay_freq
                        )
                        AND
                        (
@@ -388,7 +378,7 @@ BEGIN
                            )
                        )
                        AND emp_ded.Is_Deleted = 0
-               LEFT OUTER JOIN CapsPay.Pr_Invoice_Group ig
+                LEFT OUTER JOIN CapsPay.Pr_Invoice_Group ig
                     ON emp_ded.Invoice_Group_Id = ig.Invoice_Group_Id
                        AND ig.Is_Deleted = 0
                 INNER JOIN CapsPay.Pr_Deduction_Type ded_type
@@ -403,28 +393,15 @@ BEGIN
                     ON ISNULL(tcg.Contract_Id, tch.Contract_Id) = un_cont.Contract_Id
                        AND ISNULL(tcg.Union_Local_Id, tch.Union_Local_Id) = un_cont.Union_Local_Id
                        AND un_cont.Is_Deleted = 0
-
-               LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha
+                LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha
                     ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
                        AND tcha.Is_Deleted = 0
-              
             WHERE tch.Is_Deleted = 0
                   AND ISNULL(tcha.Is_Negative_Adjustment, 0) = 0
-                  AND COALESCE(
-                                  emp_ded.Pay_Cycle,
-                                  IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                  IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                  emp.Pay_Frequency
-                              ) != 'AP'
+                  AND COALESCE(emp_ded.Pay_Cycle, tcg.pay_freq) != 'AP'
                   AND
                   (
-                      (COALESCE(
-                                   emp_ded.Pay_Cycle,
-                                   IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                   IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                   emp.Pay_Frequency
-                               ) = 'AP'
-                      )
+                      (COALESCE(emp_ded.Pay_Cycle, tcg.pay_freq) = 'AP')
                       OR tch.Timecard_Header_Id IS NOT NULL
                   )
             GROUP BY emp.Eor_Employee_Id,
@@ -440,7 +417,6 @@ BEGIN
                      un_cont.Union_Contract_Id,
                      emp_ded.Deduction_Type_Id,
                      emp_ded.[Description];
-
 
             INSERT INTO #tmp_eoremp_deds
             (
@@ -479,9 +455,6 @@ BEGIN
                 INNER JOIN CapsPay.Cl_Client cl
                     ON proj.Client_Id = cl.Client_Id
                        AND cl.Is_Deleted = 0
-                
-                --INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
-                --                                               AND tcd.is_deleted = 0
                 INNER JOIN #tmp_gross_lines tcg
                     ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
                 INNER JOIN CapsPay.Eo_Eor_Employee emp
@@ -493,7 +466,6 @@ BEGIN
                        AND emp_type.Is_Deleted = 0
                 INNER JOIN CapsPay.Eo_Eor_Employee_Deduction emp_ded
                     ON emp.Eor_Employee_Id = emp_ded.Eor_Employee_Id
-                       --  AND emp_ded.calc_by = 'P'
                        AND
                        (
                            COALESCE(emp_ded.Union_Local_Id, '') = ''
@@ -506,15 +478,7 @@ BEGIN
                            OR COALESCE(emp_ded.Pay_Cycle, '') = 'AP'
                            OR COALESCE(emp_ded.Pay_Cycle, '') = 'C'
                            OR COALESCE(emp_ded.Pay_Cycle, '') = 'PC'
-                           OR COALESCE(emp_ded.Pay_Cycle, '') = COALESCE(
-                                                                            IIF(ISNULL(tch.Pay_Freq, '') = '',
-                                                                                NULL,
-                                                                                tch.Pay_Freq),
-                                                                            IIF(tch.Timecard_Type_Id = 5,
-                                                                                NULL,
-                                                                                proj.Pay_Frequency),
-                                                                            emp.Pay_Frequency
-                                                                        )
+                           OR COALESCE(emp_ded.Pay_Cycle, '') = tcg.pay_freq
                        )
                        AND
                        (
@@ -552,25 +516,16 @@ BEGIN
                     ON ISNULL(tcg.Contract_Id, tch.Contract_Id) = un_cont.Contract_Id
                        AND ISNULL(tcg.Union_Local_Id, tch.Union_Local_Id) = un_cont.Union_Local_Id
                        AND un_cont.Is_Deleted = 0
-
-               LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha
+                LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha
                     ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
                        AND tcha.Is_Deleted = 0
-
             WHERE tch.Is_Deleted = 0
                   AND ISNULL(tcha.Is_Negative_Adjustment, 0) = 0
                   AND
                   (
-                      COALESCE(
-                                  emp_ded.Pay_Cycle,
-                                  IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                  IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                  emp.Pay_Frequency
-                              ) = 'AP'
+                      COALESCE(emp_ded.Pay_Cycle, tcg.pay_freq) = 'AP'
                       OR emp_ded.Calc_By = 'P'
                   )
-            --AND ( ( COALESCE(emp_ded.pay_cycle, emp.PAY_FREQUENCY) = 'AP' )
-            --       OR tch.timecard_header_id IS NOT NULL )
             GROUP BY emp.Eor_Employee_Id,
                      tch.Timecard_Header_Id,
                      un_cont.Union_Contract_Id,
@@ -602,43 +557,20 @@ BEGIN
             DELETE FROM #tmp_eoremp_deds
             WHERE dup_child_ded = 1;
 
-            IF OBJECT_ID('tempdb..#tmp_union_deds') IS NOT NULL
-                DROP TABLE #tmp_union_deds;
+
+
+            DROP TABLE IF EXISTS #tmp_union_deds;
 
             SELECT tcg.Eor_Employee_Id,
-                   tch.Timecard_Header_Id,
+                   tcg.Timecard_Header_Id,
                    un_ded.Union_Contract_Id,
                    un_ded.Deduction_Type_Id,
                    MAX(COALESCE(un_ded.Effective_Date, '2001-01-01')) AS effective_date,
                    NULL AS work_start_date
             INTO #tmp_union_deds
             FROM #tmp_gross_lines tcg
-                INNER JOIN CapsPay.Tc_Timecard_Header tch
-                    ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
-                       AND tch.Is_Deleted = 0
-                --INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
-                --                                       AND pb.is_deleted = 0
-                --INNER JOIN      Capspay.Pr_Invoice inv ON pb.invoice_id = inv.invoice_id
-                --                                          AND inv.invoice_group_id = @P_Invoice_Group_Id
-                --                                          AND inv.is_deleted = 0
-                --INNER JOIN      Capspay.Cl_Project proj ON pb.project_id = proj.project_id
-                --                                           AND proj.is_deleted = 0
-                --INNER JOIN      Capspay.Cl_Client cl ON proj.client_id = cl.client_id
-                --                                        AND cl.is_deleted = 0
-
-                --INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
-                --                                               AND tcd.is_deleted = 0
-                --INNER JOIN      #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
-                INNER JOIN CapsPay.Em_Project_Employee proj_emp
-                    ON proj_emp.Project_Employee_Id = tcg.project_employee_id
-                       AND proj_emp.Is_Deleted = 0
-                --INNER JOIN      Capspay.Eo_Eor_Employee emp ON tch.eor_employee_id = emp.eor_employee_id
-                --                                               AND cl.eor_id = emp.eor_id
-                --                                               AND emp.is_deleted = 0
-                --INNER JOIN      Capspay.Aa_Employee_Type emp_type ON emp.employee_type_id = emp_type.employee_type_id
-                --                                                     AND emp_type.is_deleted = 0
                 INNER JOIN CapsPay.Hg_Union_Contract_Deduction un_ded
-                    ON proj_emp.Union_Contract_Id = un_ded.Union_Contract_Id
+                    ON tcg.Union_Contract_Id = un_ded.Union_Contract_Id
                        AND COALESCE(un_ded.Effective_Date, '2001-01-01') <= tcg.Work_Start_Date
                        AND
                        (
@@ -649,26 +581,18 @@ BEGIN
                            OR COALESCE(un_ded.Pay_Cycle, '') = tcg.pay_freq
                        )
                        AND un_ded.Is_Deleted = 0
-                INNER JOIN CapsPay.Hg_Union_Contract un_cont
-                    ON un_ded.Union_Contract_Id = un_cont.Union_Contract_Id
-                       AND tcg.Contract_Id = un_cont.Contract_Id
-                       AND un_cont.Is_Deleted = 0
-                --INNER JOIN      Capspay.Ax_Union_Local unionLoc ON un_cont.union_local_id = unionLoc.union_local_id
-                --                                                   AND unionLoc.is_deleted = 0
-
                 LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha
-                    ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
+                    ON tcha.Timecard_Header_Id = tcg.Timecard_Header_Id
                        AND tcha.Is_Deleted = 0
-            WHERE tch.Is_Deleted = 0
-                  AND ISNULL(tcha.Is_Negative_Adjustment, 0) = 0
+            WHERE ISNULL(tcha.Is_Negative_Adjustment, 0) = 0
             GROUP BY tcg.Eor_Employee_Id,
-                     tch.Timecard_Header_Id,
+                     tcg.Timecard_Header_Id,
                      un_ded.Union_Contract_Id,
                      un_ded.Deduction_Type_Id,
                      tcg.Work_Start_Date
             HAVING MAX(COALESCE(un_ded.Effective_Date, '2001-01-01')) <= MIN(tcg.Work_Start_Date)
             ORDER BY tcg.Eor_Employee_Id,
-                     tch.Timecard_Header_Id,
+                     tcg.Timecard_Header_Id,
                      un_ded.Union_Contract_Id,
                      un_ded.Deduction_Type_Id;
 
@@ -683,7 +607,6 @@ BEGIN
                 SELECT DISTINCT
                        'EOR' AS deductionType,
                        tch.Timecard_Header_Id AS timecardHeaderId,
-                       --  zz_eoremp_deds.union_contract_id,
                        0 AS contractUnionId,
                        emp.Eor_Employee_Id AS eorEmployeeId,
                        emp_m.SSN AS ssn,
@@ -701,63 +624,27 @@ BEGIN
                        one_ded.Timecard_Deduction_Id AS timecardDeductionId,
                        0 AS isOneTimeDeduction,
                        emp_ded.Pr_Vendor_Id AS vendorId,
-                       COALESCE(
-                                   IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                   IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                   emp.Pay_Frequency
-                               ) AS payFrequency,
+                       tcg.pay_freq,
                        emp_type.Employee_Type AS employeeType,
                        emp_type.Is_Symmetry_Nra AS isSymmetryNRA,
                        pb.Batch_Id AS batchId,
                        tch.Start_Of_Week AS startOfWeek,
                        CASE
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'D' THEN
+                           WHEN tcg.pay_freq = 'D' THEN
                                Work_Period_D
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'W' THEN
+                           WHEN tcg.pay_freq = 'W' THEN
                                Work_Period_W
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'BW' THEN
+                           WHEN tcg.pay_freq = 'BW' THEN
                                Work_Period_Bw
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'SM' THEN
+                           WHEN tcg.pay_freq = 'SM' THEN
                                Work_Period_Sm
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'M' THEN
+                           WHEN tcg.pay_freq = 'M' THEN
                                Work_Period_M
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'Q' THEN
+                           WHEN tcg.pay_freq = 'Q' THEN
                                Work_Period_Q
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'SA' THEN
+                           WHEN tcg.pay_freq = 'SA' THEN
                                Work_Period_Sa
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'A' THEN
+                           WHEN tcg.pay_freq = 'A' THEN
                                Work_Period_A
                            ELSE
                                Work_Period_W
@@ -765,53 +652,21 @@ BEGIN
                        MONTH(tch.Start_Of_Week) AS workMonth,
                        DATEPART(QUARTER, tch.Start_Of_Week) AS workQuarter,
                        CASE
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'D' THEN
+                           WHEN tcg.pay_freq = 'D' THEN
                                Work_Period_D
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'W' THEN
+                           WHEN tcg.pay_freq = 'W' THEN
                                Work_Period_W
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'BW' THEN
+                           WHEN tcg.pay_freq = 'BW' THEN
                                Work_Period_Bw
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'SM' THEN
+                           WHEN tcg.pay_freq = 'SM' THEN
                                Work_Period_Sm
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'M' THEN
+                           WHEN tcg.pay_freq = 'M' THEN
                                Work_Period_M
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'Q' THEN
+                           WHEN tcg.pay_freq = 'Q' THEN
                                Work_Period_Q
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'SA' THEN
+                           WHEN tcg.pay_freq = 'SA' THEN
                                Work_Period_Sa
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'A' THEN
+                           WHEN tcg.pay_freq = 'A' THEN
                                Work_Period_A
                            ELSE
                                Work_Period_W
@@ -954,10 +809,6 @@ BEGIN
                     INNER JOIN CapsPay.Cl_Client cl
                         ON proj.Client_Id = cl.Client_Id
                            AND cl.Is_Deleted = 0
-
-                    --INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
-                    --                                               AND tcd.is_deleted = 0
-                    --INNER JOIN      #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
                     INNER JOIN CapsPay.Eo_Eor_Employee emp
                         ON tch.Eor_Employee_Id = emp.Eor_Employee_Id
                            AND cl.Eor_Id = emp.Eor_Id
@@ -982,15 +833,7 @@ BEGIN
                                OR COALESCE(emp_ded.Pay_Cycle, '') = 'AP'
                                OR COALESCE(emp_ded.Pay_Cycle, '') = 'C'
                                OR COALESCE(emp_ded.Pay_Cycle, '') = 'PC'
-                               OR COALESCE(emp_ded.Pay_Cycle, '') = COALESCE(
-                                                                                IIF(ISNULL(tch.Pay_Freq, '') = '',
-                                                                                    NULL,
-                                                                                    tch.Pay_Freq),
-                                                                                IIF(tch.Timecard_Type_Id = 5,
-                                                                                    NULL,
-                                                                                    proj.Pay_Frequency),
-                                                                                emp.Pay_Frequency
-                                                                            )
+                               OR COALESCE(emp_ded.Pay_Cycle, '') = tcg.pay_freq
                            )
                            AND
                            (
@@ -1052,30 +895,18 @@ BEGIN
                            AND tch.Timecard_Header_Id = one_ded.Timecard_Header_Id
                            AND one_ded.Update_Count != 0
                            AND one_ded.Is_Deleted = 0
-                    LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha
-                        ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
-                           AND tcha.Is_Deleted = 0
                     LEFT OUTER JOIN CapsPay.Ax_Union_Local un
                         ON un.Union_Local_Id = emp_ded.Union_Local_Id
                            AND un.Is_Deleted = 0
                 WHERE tch.Is_Deleted = 0
                       AND emp_ded.Is_Active = 1
-                      AND ISNULL(tcha.Is_Negative_Adjustment, 0) = 0
+                      AND ISNULL(tcg.Is_Negative_Adjustment, 0) = 0
                       AND one_ded.Eor_Employee_Deduction_Id IS NULL
                       AND
                       (
-                          (COALESCE(
-                                       emp_ded.Pay_Cycle,
-                                       IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                       IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                       emp.Pay_Frequency
-                                   ) = 'AP'
-                          )
+                          (tcg.pay_freq = 'AP')
                           OR tch.Timecard_Header_Id IS NOT NULL
                       )
-                -- GROUP BY emp.eor_employee_id, workPeriod, idTimecardHeader, zz_eoremp_deds.union_contract_id, emp_ded.eor_employee_deduction_id           
-                -- 
-                -- 
                 UNION ALL
                 -- 
                 -- 
@@ -1099,63 +930,27 @@ BEGIN
                        one_Ded.Timecard_Deduction_Id AS timecardDeductionId,
                        0 AS isOneTimeDeduction,
                        un_ded.Pr_Vendor_Id AS vendorId,
-                       COALESCE(
-                                   IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                   IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                   emp.Pay_Frequency
-                               ) AS payFrequency,
+                       tcg.pay_freq,
                        emp_type.Employee_Type AS employeeType,
                        emp_type.Is_Symmetry_Nra AS isSymmetryNRA,
                        pb.Batch_Id AS batchId,
                        tch.Start_Of_Week AS startOfWeek,
                        CASE
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'D' THEN
+                           WHEN tcg.pay_freq = 'D' THEN
                                Work_Period_D
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'W' THEN
+                           WHEN tcg.pay_freq = 'W' THEN
                                Work_Period_W
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'BW' THEN
+                           WHEN tcg.pay_freq = 'BW' THEN
                                Work_Period_Bw
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'SM' THEN
+                           WHEN tcg.pay_freq = 'SM' THEN
                                Work_Period_Sm
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'M' THEN
+                           WHEN tcg.pay_freq = 'M' THEN
                                Work_Period_M
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'Q' THEN
+                           WHEN tcg.pay_freq = 'Q' THEN
                                Work_Period_Q
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'SA' THEN
+                           WHEN tcg.pay_freq = 'SA' THEN
                                Work_Period_Sa
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'A' THEN
+                           WHEN tcg.pay_freq = 'A' THEN
                                Work_Period_A
                            ELSE
                                Work_Period_W
@@ -1163,53 +958,21 @@ BEGIN
                        MONTH(tch.Start_Of_Week) AS workMonth,
                        DATEPART(QUARTER, tch.Start_Of_Week) AS workQuarter,
                        CASE
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'D' THEN
+                           WHEN tcg.pay_freq = 'D' THEN
                                Work_Period_D
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'W' THEN
+                           WHEN tcg.pay_freq = 'W' THEN
                                Work_Period_W
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'BW' THEN
+                           WHEN tcg.pay_freq = 'BW' THEN
                                Work_Period_Bw
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'SM' THEN
+                           WHEN tcg.pay_freq = 'SM' THEN
                                Work_Period_Sm
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'M' THEN
+                           WHEN tcg.pay_freq = 'M' THEN
                                Work_Period_M
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'Q' THEN
+                           WHEN tcg.pay_freq = 'Q' THEN
                                Work_Period_Q
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'SA' THEN
+                           WHEN tcg.pay_freq = 'SA' THEN
                                Work_Period_Sa
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'A' THEN
+                           WHEN tcg.pay_freq = 'A' THEN
                                Work_Period_A
                            ELSE
                                Work_Period_W
@@ -1350,11 +1113,6 @@ BEGIN
                     INNER JOIN CapsPay.Cl_Client cl
                         ON proj.Client_Id = cl.Client_Id
                            AND cl.Is_Deleted = 0
-                    --LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-                    --                                                              AND tcha.is_deleted = 0
-                    --INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
-                    --                                               AND tcd.is_deleted = 0
-                    --   INNER JOIN      #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
                     INNER JOIN CapsPay.Em_Project_Employee proj_emp
                         ON ISNULL(tcg.project_employee_id, tch.Project_Employee_Id) = proj_emp.Project_Employee_Id
                            AND proj_emp.Is_Deleted = 0
@@ -1377,15 +1135,7 @@ BEGIN
                                OR COALESCE(un_ded.Pay_Cycle, '') = 'AP'
                                OR COALESCE(un_ded.Pay_Cycle, '') = 'C'
                                OR COALESCE(un_ded.Pay_Cycle, '') = 'PC'
-                               OR COALESCE(un_ded.Pay_Cycle, '') = COALESCE(
-                                                                               IIF(ISNULL(tch.Pay_Freq, '') = '',
-                                                                                   NULL,
-                                                                                   tch.Pay_Freq),
-                                                                               IIF(tch.Timecard_Type_Id = 5,
-                                                                                   NULL,
-                                                                                   proj.Pay_Frequency),
-                                                                               emp.Pay_Frequency
-                                                                           )
+                               OR COALESCE(un_ded.Pay_Cycle, '') = tcg.pay_freq
                            )
                            AND un_ded.Is_Active = 1
                            AND un_ded.Is_Deleted = 0
@@ -1417,12 +1167,9 @@ BEGIN
                            AND tch.Timecard_Header_Id = one_Ded.Timecard_Header_Id
                            AND one_Ded.Update_Count != 0
                            AND one_Ded.Is_Deleted = 0
-                    LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha
-                        ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
-                           AND tcha.Is_Deleted = 0
                 WHERE tch.Is_Deleted = 0
                       AND un_ded.Is_Active = 1
-                      AND ISNULL(tcha.Is_Negative_Adjustment, 0) = 0
+                      AND ISNULL(tcg.Is_Negative_Adjustment, 0) = 0
                       AND one_Ded.Union_Contract_Deduction_Id IS NULL
                 -- 
                 -- 
@@ -1450,63 +1197,27 @@ BEGIN
                        one_ded.Timecard_Deduction_Id AS timecardDeductionId,
                        0 AS isOneTimeDeduction,
                        pb_ded.Pr_Vendor_Id AS vendorId,
-                       COALESCE(
-                                   IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                   IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                   emp.Pay_Frequency
-                               ) AS payFrequency,
+                       tcg.pay_freq,
                        emp_type.Employee_Type AS employeeType,
                        emp_type.Is_Symmetry_Nra AS isSymmetryNRA,
                        pb.Batch_Id AS batchId,
                        tch.Start_Of_Week AS startOfWeek,
                        CASE
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'D' THEN
+                           WHEN tcg.pay_freq = 'D' THEN
                                Work_Period_D
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'W' THEN
+                           WHEN tcg.pay_freq = 'W' THEN
                                Work_Period_W
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'BW' THEN
+                           WHEN tcg.pay_freq = 'BW' THEN
                                Work_Period_Bw
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'SM' THEN
+                           WHEN tcg.pay_freq = 'SM' THEN
                                Work_Period_Sm
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'M' THEN
+                           WHEN tcg.pay_freq = 'M' THEN
                                Work_Period_M
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'Q' THEN
+                           WHEN tcg.pay_freq = 'Q' THEN
                                Work_Period_Q
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'SA' THEN
+                           WHEN tcg.pay_freq = 'SA' THEN
                                Work_Period_Sa
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'A' THEN
+                           WHEN tcg.pay_freq = 'A' THEN
                                Work_Period_A
                            ELSE
                                Work_Period_W
@@ -1514,53 +1225,21 @@ BEGIN
                        MONTH(tch.Start_Of_Week) AS workMonth,
                        DATEPART(QUARTER, tch.Start_Of_Week) AS workQuarter,
                        CASE
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'D' THEN
+                           WHEN tcg.pay_freq = 'D' THEN
                                Work_Period_D
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'W' THEN
+                           WHEN tcg.pay_freq = 'W' THEN
                                Work_Period_W
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'BW' THEN
+                           WHEN tcg.pay_freq = 'BW' THEN
                                Work_Period_Bw
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'SM' THEN
+                           WHEN tcg.pay_freq = 'SM' THEN
                                Work_Period_Sm
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'M' THEN
+                           WHEN tcg.pay_freq = 'M' THEN
                                Work_Period_M
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'Q' THEN
+                           WHEN tcg.pay_freq = 'Q' THEN
                                Work_Period_Q
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'SA' THEN
+                           WHEN tcg.pay_freq = 'SA' THEN
                                Work_Period_Sa
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'A' THEN
+                           WHEN tcg.pay_freq = 'A' THEN
                                Work_Period_A
                            ELSE
                                Work_Period_W
@@ -1638,11 +1317,6 @@ BEGIN
                     INNER JOIN CapsPay.Cl_Client cl
                         ON proj.Client_Id = cl.Client_Id
                            AND cl.Is_Deleted = 0
-                    --LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-                    --                                                              AND tcha.is_deleted = 0
-                    --INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
-                    --                                               AND tcd.is_deleted = 0
-                    --   INNER JOIN      #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
                     INNER JOIN CapsPay.Hg_Union_Contract un_cont
                         ON ISNULL(tcg.Contract_Id, tch.Contract_Id) = un_cont.Contract_Id
                            AND ISNULL(tcg.Union_Local_Id, tch.Union_Local_Id) = un_cont.Union_Local_Id
@@ -1675,11 +1349,8 @@ BEGIN
                            AND tch.Timecard_Header_Id = one_ded.Timecard_Header_Id
                            AND one_ded.Update_Count != 0
                            AND one_ded.Is_Deleted = 0
-                    LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha
-                        ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
-                           AND tcha.Is_Deleted = 0
                 WHERE tch.Is_Deleted = 0
-                      AND ISNULL(tcha.Is_Negative_Adjustment, 0) = 0
+                      AND ISNULL(tcg.Is_Negative_Adjustment, 0) = 0
                       AND one_ded.Batch_Deduction_Id IS NULL
                 -- 
                 -- 
@@ -1712,21 +1383,13 @@ BEGIN
                        one_Ded.Timecard_Deduction_Id AS timecardDeductionId,
                        Is_One_Time_Deduction AS isOneTimeDeduction,
                        one_Ded.Pr_Vendor_Id AS vendorId,
-                       COALESCE(
-                                   IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                   IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                   emp.Pay_Frequency
-                               ) AS payFrequency,
+                       tcg.pay_freq,
                        emp_type.Employee_Type AS employeeType,
                        emp_type.Is_Symmetry_Nra AS symmetryNRA,
                        pb.Batch_Id AS batchId,
                        tch.Start_Of_Week AS startOfWeek,
                        CASE
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'D' THEN
+                           WHEN tcg.pay_freq = 'D' THEN
                                Work_Period_D
                            WHEN COALESCE(
                                             IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
@@ -1734,41 +1397,17 @@ BEGIN
                                             emp.Pay_Frequency
                                         ) = 'W' THEN
                                Work_Period_W
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'BW' THEN
+                           WHEN tcg.pay_freq = 'BW' THEN
                                Work_Period_Bw
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'SM' THEN
+                           WHEN tcg.pay_freq = 'SM' THEN
                                Work_Period_Sm
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'M' THEN
+                           WHEN tcg.pay_freq = 'M' THEN
                                Work_Period_M
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'Q' THEN
+                           WHEN tcg.pay_freq = 'Q' THEN
                                Work_Period_Q
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'SA' THEN
+                           WHEN tcg.pay_freq = 'SA' THEN
                                Work_Period_Sa
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'A' THEN
+                           WHEN tcg.pay_freq = 'A' THEN
                                Work_Period_A
                            ELSE
                                Work_Period_W
@@ -1776,53 +1415,21 @@ BEGIN
                        MONTH(tch.Start_Of_Week) AS workMonth,
                        DATEPART(QUARTER, tch.Start_Of_Week) AS workQuarter,
                        CASE
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'D' THEN
+                           WHEN tcg.pay_freq = 'D' THEN
                                Work_Period_D
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'W' THEN
+                           WHEN tcg.pay_freq = 'W' THEN
                                Work_Period_W
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'BW' THEN
+                           WHEN tcg.pay_freq = 'BW' THEN
                                Work_Period_Bw
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'SM' THEN
+                           WHEN tcg.pay_freq = 'SM' THEN
                                Work_Period_Sm
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'M' THEN
+                           WHEN tcg.pay_freq = 'M' THEN
                                Work_Period_M
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'Q' THEN
+                           WHEN tcg.pay_freq = 'Q' THEN
                                Work_Period_Q
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'SA' THEN
+                           WHEN tcg.pay_freq = 'SA' THEN
                                Work_Period_Sa
-                           WHEN COALESCE(
-                                            IIF(ISNULL(tch.Pay_Freq, '') = '', NULL, tch.Pay_Freq),
-                                            IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
-                                            emp.Pay_Frequency
-                                        ) = 'A' THEN
+                           WHEN tcg.pay_freq = 'A' THEN
                                Work_Period_A
                            ELSE
                                Work_Period_W
@@ -2142,11 +1749,6 @@ BEGIN
                     INNER JOIN CapsPay.Cl_Client cl
                         ON proj.Client_Id = cl.Client_Id
                            AND cl.Is_Deleted = 0
-                    --LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-                    --                                                              AND tcha.is_deleted = 0
-                    --INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
-                    --                                               AND tcd.is_deleted = 0
-                    -- INNER JOIN      #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
                     INNER JOIN CapsPay.Hg_Union_Contract un_cont
                         ON ISNULL(tcg.Contract_Id, tch.Contract_Id) = un_cont.Contract_Id
                            AND ISNULL(tcg.Union_Local_Id, tch.Union_Local_Id) = un_cont.Union_Local_Id
@@ -2184,11 +1786,8 @@ BEGIN
                     LEFT OUTER JOIN CapsPay.Pa_Batch_Deduction pb_ded
                         ON pb_ded.Batch_Deduction_Id = one_Ded.Batch_Deduction_Id
                            AND pb_ded.Is_Deleted = 0
-                    LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha
-                        ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
-                           AND tcha.Is_Deleted = 0
                 WHERE tch.Is_Deleted = 0
-                      AND ISNULL(tcha.Is_Negative_Adjustment, 0) = 0
+                      AND ISNULL(tcg.Is_Negative_Adjustment, 0) = 0
                       AND
                       (
                           (
@@ -2243,8 +1842,11 @@ BEGIN
                        AND a.timecardHeaderId = t.timecardHeaderId
                        AND a.workPeriod = t.workPeriod;
 
+
             IF EXISTS (SELECT 1 FROM #tmp_results WHERE description LIKE 'CANADA%')
             BEGIN
+
+
                 SELECT *
                 FROM #tmp_results
                 -- Zero Net Deduction should always be last
@@ -2252,15 +1854,17 @@ BEGIN
                          isZeroNet,
                          isPreTax DESC,
                          Priority,
-                         payFrequency,
+                         pay_freq,
                          employeeType,
                          batchId,
                          startOfWeek,
                          timecardHeaderId,
                          IIF(description = 'CANADA FEDERAL TAX', 1, 999);
+
             END;
             ELSE
             BEGIN
+
                 SELECT *
                 FROM #tmp_results
                 -- Zero Net Deduction should always be last
@@ -2268,11 +1872,12 @@ BEGIN
                          isZeroNet,
                          isPreTax DESC,
                          Priority,
-                         payFrequency,
+                         pay_freq,
                          employeeType,
                          batchId,
                          startOfWeek,
                          timecardHeaderId;
+
             END;
         END;
     END TRY
@@ -2280,4 +1885,5 @@ BEGIN
         THROW;
     END CATCH;
 END;
+
 
