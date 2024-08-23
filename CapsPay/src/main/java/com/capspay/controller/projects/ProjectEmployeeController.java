@@ -118,11 +118,15 @@ public class ProjectEmployeeController extends ErrorHandlingController {
 			} else if (projectEmployeeDtoList.size() == 1) {
 				ProjectEmployeeDto projectEmployeeDto = projectEmployeeDtoList.get(0);
 				projectEmployeeDto = encodeClass(ProjectEmployeeDto.class, projectEmployeeDto);
+				String action = "Add";
+				if (projectEmployeeDto.getProjectEmployeeId() != null && projectEmployeeDto.getProjectEmployeeId() > 0) {
+					action = "Update";
+				}
 				projectEmployeeDto = projectEmployeeService.saveOrUpdateProjectEmployee(projectEmployeeDtoList.get(0));
 				Map<String, Object> input = new HashMap<String, Object>();
 				input.put("proj_employee_id", projectEmployeeDto.getProjectEmployeeId().longValue());
 				input.put("userId", projectEmployeeDto.getUpdateUser());
-				input.put("action", "Add");
+				input.put("action", action);
 				CompletableFuture.runAsync(() -> {
 					try {
 						payrollModificationsNotifierDao.payrollModificationsNotifier(input);
