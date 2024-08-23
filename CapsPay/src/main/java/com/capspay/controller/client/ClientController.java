@@ -248,12 +248,16 @@ public class ClientController extends ErrorHandlingController {
 		String  jobType= "client", paramId = clientId.toString(),methodName= new Throwable().getStackTrace()[0].getMethodName();
 		AuthResponse authResp = commonController.fmsAuthentication(jobType);
 		if(authResp==null){
-			throw new Exception("no auth response found for client "+clientId);
+			commonDao.saveAPILog(methodName,paramId, "no auth response found for client "+clientId,"");
+			return;
+			//throw new Exception("no auth response found for client "+clientId);
 		}
 		FileDataVO fileDataVO = new FileDataVO();
 		fileDataVO = clientDao.getClientFMSOrgDetailsByClientId(clientId);
 		if(fileDataVO==null){
-			throw new Exception("no data found for client "+clientId);
+			commonDao.saveAPILog(methodName,paramId, "error in getting project details for client "+paramId+" errorMessage " ,"");
+			return;
+			//throw new Exception("no data found for client "+clientId);
 		}
 		fileDataVO.setJobType(jobType);
 		fileDataVO.setIsClientRequest(true);
