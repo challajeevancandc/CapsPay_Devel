@@ -199,13 +199,13 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			}
 			Integer clientParentId = client.getClientParentId();
 
-			if(client.getClientId()==null
+			if(CommonUtil.nullCheck(clientDto.getDeleted()) !=1 && (client.getClientId()==null
 					|| !clientDto.getClientName().equalsIgnoreCase(client.getClientName())
 					|| !clientDto.getAmCustomerNum().equalsIgnoreCase(client.getAmCustomerNum())
 					|| (clientDto.getClientOrgId()==null && ((clientDto.getClientParentId()==null || clientDto.getParentClientOrgId()!=null)) || (CommonUtil.nullCheck(clientParentId).equals(CommonUtil.nullCheck(clientDto.getClientParentId()))))
 					|| ((clientDto.getClientOrgId()==null && (clientDto.getParentClientOrgId()!=null && !(CommonUtil.nullCheck(clientParentId).equals(CommonUtil.nullCheck(clientDto.getClientParentId()))))))
 					|| (clientDto.getClientOrgId()!=null && ( clientDto.getParentClientOrgId()!=null && !CommonUtil.nullCheck(clientParentId).equals(CommonUtil.nullCheck(clientDto.getClientParentId()))))
-					){
+					)){
 				clientDto.setIsUpdateFMSOrg(true);
 			}
 			if(client != null && client.getClientOrgId()!=null){
