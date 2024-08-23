@@ -1,7 +1,7 @@
-SET Ansi_nulls ON
-Go
-SET Quoted_identifier OFF
-Go
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER OFF;
+GO
 CREATE PROCEDURE [CapsPay].[rp_register_state_summary]
     @P_Office TINYINT,
     @P_Client_Id VARCHAR(MAX),
@@ -155,28 +155,6 @@ BEGIN
 
     IF (@P_Is_Gtn_Process = 1)
     BEGIN
-        -- consolidationg left join tables into single table---
-        DROP TABLE IF EXISTS #tmp_pay_sheet;
-        SELECT DISTINCT
-               ps.Pay_Sheet_Id,
-               ig.Invoice_Group_Id
-        INTO #tmp_pay_sheet
-        FROM CapsPay.Tc_Timecard_Header tch
-            JOIN CapsPay.Ps_Pay_Sheet ps (NOLOCK)
-                ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
-                   AND ps.Is_Deleted = 0
-            JOIN CapsPay.Pa_Batch pb
-                ON pb.Batch_Id = tch.Batch_Id
-                   AND pb.Is_Deleted = 0
-            JOIN CapsPay.Pr_Invoice inv
-                ON inv.Invoice_Id = pb.Invoice_Id
-                   AND inv.Is_Deleted = 0
-            JOIN CapsPay.Pr_Invoice_Group ig
-                ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
-                   AND ig.Is_Deleted = 0
-        WHERE tch.Is_Deleted = 0
-              AND ig.Invoice_Group_Id = @P_Invoice_Group_From;
-
         -- Gross Insert
         INSERT INTO #tmp_gross_lines
         SELECT tch.Timecard_Header_Id,
@@ -208,8 +186,12 @@ BEGIN
             INNER JOIN CapsPay.Cl_Project proj (NOLOCK)
                 ON proj.Project_Id = pb.Project_Id
                    AND proj.Is_Deleted = 0
-            LEFT JOIN #tmp_pay_sheet ps
-                ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
+            LEFT JOIN CapsPay.Pr_Invoice inv (NOLOCK)
+                ON inv.Invoice_Id = pb.Invoice_Id
+                   AND inv.Is_Deleted = 0
+            LEFT JOIN CapsPay.Pr_Invoice_Group ig (NOLOCK)
+                ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
+                   AND ig.Is_Deleted = 0
             INNER JOIN CapsPay.Em_Occupation occ (NOLOCK)
                 ON occ.Occupation_Id = COALESCE(tcg.Occupation_Id, tcd.Occupation_Id, tch.Occupation_Id)
                    AND occ.Is_Deleted = 0
@@ -232,6 +214,9 @@ BEGIN
             INNER JOIN CapsPay.Ax_Union_Local un (NOLOCK)
                 ON un.Union_Local_Id = ISNULL(tcg.Union_Local_Id, tch.Union_Local_Id)
                    AND un.Is_Deleted = 0
+            LEFT OUTER JOIN CapsPay.Ps_Pay_Sheet ps (NOLOCK)
+                ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
+                   AND ps.Is_Deleted = 0
         WHERE tch.Is_Deleted = 0
               AND ps.Invoice_Group_Id = @P_Invoice_Group_From;
 
@@ -262,6 +247,12 @@ BEGIN
             INNER JOIN CapsPay.Cl_Project proj (NOLOCK)
                 ON proj.Project_Id = pb.Project_Id
                    AND proj.Is_Deleted = 0
+            LEFT JOIN CapsPay.Pr_Invoice inv (NOLOCK)
+                ON inv.Invoice_Id = pb.Invoice_Id
+                   AND inv.Is_Deleted = 0
+            LEFT JOIN CapsPay.Pr_Invoice_Group ig (NOLOCK)
+                ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
+                   AND ig.Is_Deleted = 0
             INNER JOIN CapsPay.Em_Occupation occ (NOLOCK)
                 ON occ.Occupation_Id = tch.Occupation_Id
             INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ (NOLOCK)
@@ -282,8 +273,9 @@ BEGIN
             INNER JOIN CapsPay.As_Expense_Definition exp_def (NOLOCK)
                 ON exp_def.Expense_Definition_Id = tce.Expense_Definition_Id
                    AND exp_def.Is_Deleted = 0
-            LEFT JOIN #tmp_pay_sheet ps (NOLOCK)
+            LEFT OUTER JOIN CapsPay.Ps_Pay_Sheet ps (NOLOCK)
                 ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
+                   AND ps.Is_Deleted = 0
         WHERE tch.Is_Deleted = 0
               AND tch.Timecard_Type_Id != 5
               AND ps.Invoice_Group_Id = @P_Invoice_Group_From;
@@ -315,6 +307,12 @@ BEGIN
             INNER JOIN CapsPay.Cl_Project proj (NOLOCK)
                 ON proj.Project_Id = pb.Project_Id
                    AND proj.Is_Deleted = 0
+            LEFT JOIN CapsPay.Pr_Invoice inv (NOLOCK)
+                ON inv.Invoice_Id = pb.Invoice_Id
+                   AND inv.Is_Deleted = 0
+            LEFT JOIN CapsPay.Pr_Invoice_Group ig (NOLOCK)
+                ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
+                   AND ig.Is_Deleted = 0
             INNER JOIN CapsPay.Em_Occupation occ (NOLOCK)
                 ON occ.Occupation_Id = tch.Occupation_Id
             INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ (NOLOCK)
@@ -335,8 +333,9 @@ BEGIN
             INNER JOIN CapsPay.As_Other_Pay_Definition other_pay_def (NOLOCK)
                 ON other_pay_def.Other_Pay_Definition_Id = tco.Other_Pay_Definition_Id
                    AND other_pay_def.Is_Deleted = 0
-            LEFT JOIN #tmp_pay_sheet ps (NOLOCK)
+            LEFT OUTER JOIN CapsPay.Ps_Pay_Sheet ps (NOLOCK)
                 ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
+                   AND ps.Is_Deleted = 0
         WHERE tch.Is_Deleted = 0
               AND tch.Timecard_Type_Id != 5
               AND ps.Invoice_Group_Id = @P_Invoice_Group_From;
@@ -846,29 +845,29 @@ BEGIN
     --  taxable and non-taxable gross earnings by Work State
     SELECT tcg.work_state,
            SUM(   CASE
-                      WHEN IIF(emp.Employee_Type_Id = 2, 1, 0) = 0
+                      WHEN emp.Employee_Type_Id != 2
                            AND ISNULL(tcg.is_taxable, 1) = 1 THEN
-                          ISNULL(ROUND(tcg.pay_amount, 2), 0)
+                          ROUND(ISNULL(tcg.pay_amount, 0), 2)
                       ELSE
                           0
                   END
               ) AS taxable_gross,
            SUM(   CASE
                       WHEN ISNULL(tcg.is_taxable, 1) = 0 THEN
-                          ISNULL(ROUND(tcg.pay_amount, 2), 0)
+                          ROUND(ISNULL(tcg.pay_amount, 0), 2)
                       ELSE
                           0
                   END
               ) AS nontaxable_gross,
            SUM(   CASE
-                      WHEN IIF(emp.Employee_Type_Id = 2, 1, 0) = 1
+                      WHEN emp.Employee_Type_Id = 2
                            AND ISNULL(tcg.is_taxable, 1) = 1 THEN
-                          ISNULL(ROUND(tcg.pay_amount, 2), 0)
+                          ROUND(ISNULL(tcg.pay_amount, 0), 2)
                       ELSE
                           0
                   END
               ) AS corporate_gross,
-           SUM(ISNULL(ROUND(tcg.pay_amount, 2), 0)) AS total_gross
+           SUM(ROUND(ISNULL(tcg.pay_amount, 0), 2)) AS total_gross
     FROM #tmpkeys
         INNER JOIN #tmp_gross_lines tcg
             ON #tmpkeys.pay_sheet_id = tcg.pay_sheet_id
@@ -877,4 +876,5 @@ BEGIN
                AND emp.Is_Deleted = 0
     GROUP BY tcg.work_state
     ORDER BY tcg.work_state;
+
 END;
