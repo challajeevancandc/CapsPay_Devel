@@ -2631,6 +2631,7 @@ public class ExternalController extends ErrorHandlingController {
         // Get the date today using Calendar object.
         Date today = Calendar.getInstance().getTime();
         String effectiveDate = df.format(today);
+        Integer checkAddressFlag = 0;
         String errMsg = ApplicationConstants.EMPTY_STRING, emptyString = ApplicationConstants.EMPTY_STRING, errorMessage = ApplicationConstants.EMPTY_STRING;
         List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(i9FormData.getEorId(), i9FormData.getEorEmployeeId());
         if (!eorEmployeeDataDtos.isEmpty()) {
@@ -2824,8 +2825,7 @@ public class ExternalController extends ErrorHandlingController {
                     eorEmployeeDataDto.setpState(emptyString.equals(CommonUtil.nullCheck(i9FormData.getState())) ? "" : i9FormData.getState());
                     eorEmployeeDataDto.setpZip(emptyString.equals(CommonUtil.nullCheck(i9FormData.getZip())) ? "" : i9FormData.getZip());
                     eorEmployeeDataDto.setPermanentAddressIsLatest(1);
-                    String noteMsg = "The Address has been modified in the batch : " + capspayTrackingId;
-                    this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), noteMsg);
+                    checkAddressFlag = 1;
                 }
                 //Checking I9 Employee Validation
                 if (i9FormData != null) {
@@ -2838,6 +2838,10 @@ public class ExternalController extends ErrorHandlingController {
                     } else if (eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("A")) {
                         throw new Exception("Validation Failed : " + errMsg + " | " + capspayTrackingId + " | I9-A");
                     }
+                }
+                if(emptyString.equals(errMsg.trim()) && checkAddressFlag == 1){
+                    String noteMsg = CommonUtil.nullCheck(i9FormData.getSource()).equalsIgnoreCase("IPCP") ? "The Address has been modified by " +i9FormData.getSource()+" in the batch : " + capspayTrackingId : "The Address has been modified by " +i9FormData.getSource();
+                    this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), noteMsg);
                 }
                 if (eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("D")) {
                     eorEmployeeDataDto.setIsCompletedI9Received(0);
