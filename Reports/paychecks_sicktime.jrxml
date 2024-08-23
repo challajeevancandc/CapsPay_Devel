@@ -65,9 +65,12 @@
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
+
 				<textFieldExpression><![CDATA[($F{rule_name1}.equals("IL CHICAGO PAID SICK LEAVE") && $F{work_state1} != null) ? $F{work_state1} + " " + $F{city1} + " PSL"
 : ($F{rule_name1}.equals("IL CHICAGO PAID LEAVE") && $F{work_state1} != null) ? $F{work_state1} + " " + $F{city1} + " PL"
 : ($F{work_state1} != null) ? $F{work_state1} + " " + $F{city1}
+=======
+				
 : ""]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
@@ -90,7 +93,9 @@
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[($F{rule_name2}.equals("IL CHICAGO PAID SICK LEAVE") && $F{work_state2} != null) ? $F{work_state2} + " " + $F{city2} + " PSL"
+
 : ($F{rule_name2}.equals("IL CHICAGO PAID LEAVE") && $F{work_state2} != null) ? $F{work_state2} + " " + $F{city2} + " PL"
+
 : ($F{work_state2} != null) ? $F{work_state2} + " " + $F{city2}
 : ""]]></textFieldExpression>
 			</textField>
@@ -107,7 +112,9 @@
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[($F{rule_name3}.equals("IL CHICAGO PAID SICK LEAVE") && $F{work_state3} != null) ? $F{work_state3} + " " + $F{city3} + " PSL"
+
 : ($F{rule_name3}.equals("IL CHICAGO PAID LEAVE") && $F{work_state3} != null) ? $F{work_state3} + " " + $F{city3} + " PL"
+
 : ($F{work_state3} != null) ? $F{work_state3} + " " + $F{city3}
 : ""]]></textFieldExpression>
 			</textField>
