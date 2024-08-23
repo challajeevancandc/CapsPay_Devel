@@ -124,7 +124,13 @@ BEGIN
 		[Is_Display_YTD_Sick_Time_Used1] [bit] NULL,
 		[Is_Display_YTD_Sick_Time_Used2] [bit] NULL,
 		[Is_Display_YTD_Sick_Time_Used3] [bit] NULL,
-		Pay_Type_Id INT
+		Pay_Type_Id INT,
+		rule_name1 VARCHAR(200),
+		rule_name2 VARCHAR(200),
+		rule_name3 VARCHAR(200)
+
+
+
     );
 
     DROP TABLE IF EXISTS #taccrual;
@@ -146,7 +152,8 @@ BEGIN
         Verbiage VARCHAR(100) NULL,
 		rule_id INT,
 		[Is_Display_YTD_Sick_Time_Used] [bit] NULL,
-		Pay_Type_Id INT
+		Pay_Type_Id INT,
+		rule_name VARCHAR(200)
     );
 
     DROP TABLE IF EXISTS #taccrual2;
@@ -167,7 +174,9 @@ BEGIN
         pay_sheet_id INT,
         Verbiage VARCHAR(100) NULL,
 		[Is_Display_YTD_Sick_Time_Used] [bit] NULL,
-		Pay_Type_Id INT
+		Pay_Type_Id INT,
+		rule_name VARCHAR(200)
+
 
     );
 
@@ -532,7 +541,7 @@ INSERT INTO #taccrual2
              stapd.rule_id,
              t1.Pay_Sheet_Id,
              stapd.Verbiage,
-			 stapd.Pay_Type_Id;
+			 stapd.Pay_Type_Id
 
     INSERT INTO #taccrual2
     (
@@ -547,7 +556,8 @@ INSERT INTO #taccrual2
         Is_Show_Last_Pay_Period_Balance,
         Is_Covid_Sick_Time,
         pay_sheet_id,
-		Is_Display_YTD_Sick_Time_Used
+		Is_Display_YTD_Sick_Time_Used,
+		rule_name
     )
     SELECT MAX(stapd.Processeed_History_Id) AS Employee_accrual_id,
            stapd.Work_State,
@@ -619,7 +629,8 @@ INSERT INTO #taccrual2
                      ISNULL(sick.Is_Display_YTD_Sick_Time_Used, 0)
                          END
                     )
-              ) AS Is_Display_YTD_Sick_Time_Used
+              ) AS Is_Display_YTD_Sick_Time_Used,
+			  sick.Rule_Name
     FROM CapsPay.Sick_Time_Accrual_Processed_History_Data stapd
         INNER JOIN
         (
@@ -722,7 +733,8 @@ INSERT INTO #taccrual2
     GROUP BY stapd.Work_State,
              stapd.City,
              stapd.rule_id,
-             t1.Pay_Sheet_Id;
+             t1.Pay_Sheet_Id,
+			 sick.Rule_Name;
 
     INSERT INTO #taccrual2
     (
@@ -737,7 +749,8 @@ INSERT INTO #taccrual2
         Is_Show_Last_Pay_Period_Balance,
         Is_Covid_Sick_Time,
         pay_sheet_id,
-		Is_Display_YTD_Sick_Time_Used
+		Is_Display_YTD_Sick_Time_Used,
+		rule_name
     )
     SELECT MAX(stapd.Pool_Processeed_History_Id) AS Pool_Processeed_History_Id,
            stapd.Work_State,
@@ -809,7 +822,8 @@ INSERT INTO #taccrual2
                                   ISNULL(sick.Is_Display_YTD_Sick_Time_Used, 0)
                           END
                       )
-              ) AS Is_Display_YTD_Sick_Time_Used
+              ) AS Is_Display_YTD_Sick_Time_Used,
+			  sick.Rule_Name
     FROM CapsPay.Pool_Sick_Time_Accrual_Processed_History_Data stapd
         INNER JOIN
         (
@@ -911,7 +925,8 @@ INSERT INTO #taccrual2
     GROUP BY stapd.Work_State,
              stapd.City,
              stapd.rule_id,
-             t1.Pay_Sheet_Id;
+             t1.Pay_Sheet_Id,
+			 sick.Rule_Name;
 
 			
     /*---- Covid Sick Time balances---------------------*/
@@ -1017,6 +1032,8 @@ INSERT INTO #taccrual2
              stapd.rule_id,
              t1.Pay_Sheet_Id,
              stapd.Verbiage;
+			 
+
 
     INSERT INTO #taccrual
     (
@@ -1032,7 +1049,8 @@ INSERT INTO #taccrual2
         Verbiage,
 		rule_id,
 		Is_Display_YTD_Sick_Time_Used,
-		Pay_Type_Id
+		Pay_Type_Id,
+		rule_name
     )
     SELECT employee_accrual_id,
            work_state,
@@ -1046,7 +1064,8 @@ INSERT INTO #taccrual2
            Verbiage,
 		   rule_id,
 		   Is_Display_YTD_Sick_Time_Used,
-		   Pay_Type_Id
+		   Pay_Type_Id,
+		   rule_name
     FROM #taccrual2
 	WHERE ISNULL(Is_Covid_Sick_Time,0)=0
 	AND Pay_Type_Id IS NULL
@@ -1070,7 +1089,8 @@ INSERT INTO #taccrual2
         Verbiage,
 		rule_id,
 		Is_Display_YTD_Sick_Time_Used,
-		Pay_Type_Id
+		Pay_Type_Id,
+		rule_name
     )
     SELECT employee_accrual_id,
            work_state,
@@ -1084,7 +1104,8 @@ INSERT INTO #taccrual2
            Verbiage,
 		   rule_id,
 		   Is_Display_YTD_Sick_Time_Used,
-		   Pay_Type_Id
+		   Pay_Type_Id,
+		   rule_name
     FROM #taccrual2
 	WHERE (ISNULL(Is_Covid_Sick_Time,0)=1
 	OR Pay_Type_Id IS NOT NULL)
@@ -1166,7 +1187,10 @@ INSERT INTO #taccrual2
 		Is_Display_YTD_Sick_Time_Used2,
 		Is_Display_YTD_Sick_Time_Used3,
 		Pay_Type_Id,
-		Verbiage1
+		Verbiage1,
+		rule_name1,
+		rule_name2,
+		rule_name3
     )
     SELECT 1,
            a1.work_state,
@@ -1194,8 +1218,10 @@ INSERT INTO #taccrual2
 		   a2.Is_Display_YTD_Sick_Time_Used,
 		   a3.Is_Display_YTD_Sick_Time_Used,
 		   a1.Pay_Type_Id,
-		   a1.Verbiage
-		   
+		   a1.Verbiage,
+		   a1.rule_name AS rule_name1,
+		   a2.rule_name AS rule_name2,
+		   a3.rule_name AS rule_name3		   
     FROM #taccrual a1
         LEFT OUTER JOIN #taccrual a2
             ON a1.table_id = a2.table_id - 1
@@ -1211,8 +1237,7 @@ INSERT INTO #taccrual2
           AND a1.Is_Covid_Sick_Time = 0
 		 AND a1.table_id<=3
 		 AND ISNULL(a1.Pay_Type_Id,0)=0;
-
-
+		 
     INSERT INTO #tworking1
     (
         is_accrual,
@@ -1241,7 +1266,11 @@ INSERT INTO #taccrual2
 		Is_Display_YTD_Sick_Time_Used2,
 		Is_Display_YTD_Sick_Time_Used3,
 		Pay_Type_Id,
-		Verbiage1
+		Verbiage1,
+		rule_name1,
+		rule_name2,
+		rule_name3
+
     )
     SELECT 1,
            a1.work_state,
@@ -1269,8 +1298,10 @@ INSERT INTO #taccrual2
 		   0 AS Is_Display_YTD_Sick_Time_Used,
 		   0 Is_Display_YTD_Sick_Time_Used,
 		   a1.Pay_Type_Id,
-		   a1.Verbiage
-		   
+		   a1.Verbiage,
+		   '' as rule_name1,
+		   '' as rule_name2,
+		   '' as rule_name3
     FROM #taccrual a1
     WHERE a1.Is_Covid_Sick_Time = 0
 		-- AND a1.table_id<=4
@@ -1307,7 +1338,10 @@ INSERT INTO #taccrual2
 		rule_id,
 		Is_Display_YTD_Sick_Time_Used1,
 		Is_Display_YTD_Sick_Time_Used2,
-		Is_Display_YTD_Sick_Time_Used3
+		Is_Display_YTD_Sick_Time_Used3,
+		rule_name1,
+		rule_name2,
+		rule_name3
     )
     SELECT @V_Pay_Sheet_Id AS pay_sheet_id,
            NULL AS work_state,
@@ -1338,7 +1372,10 @@ INSERT INTO #taccrual2
 		   0 AS rule_id,
 		   0 AS Is_Display_YTD_Sick_Time_Used1,
 		   0 AS Is_Display_YTD_Sick_Time_Used2,
-		   0 AS Is_Display_YTD_Sick_Time_Used3
+		   0 AS Is_Display_YTD_Sick_Time_Used3,
+		      '' as rule_name1,
+		   '' as rule_name2,
+		   '' as rule_name3
     WHERE NOT EXISTS
     (
         SELECT 1 FROM #tworking1 WHERE Is_Covid_Sick_Time = 1
@@ -1401,6 +1438,10 @@ INSERT INTO #taccrual2
 		taken_hours3 DECIMAL(8, 2),
 		Is_Sf_Pay_Type  BIT  NOT NULL
             DEFAULT ((0))
+			,
+		rule_name1 VARCHAR(200),
+		rule_name2  VARCHAR(200),
+		rule_name3  VARCHAR(200)
 		
     );
 
@@ -1483,7 +1524,10 @@ IF EXISTS (SELECT 1 FROM #tworking1 w1  JOIN CapsPay.Sick_Time_Accrual_Rule sr O
 		   IIF(ISNULL(w1.Is_Display_YTD_Sick_Time_Used1,0)=1,w1.taken_hours1,NULL) AS taken_hours1,
 		   IIF(ISNULL(w1.Is_Display_YTD_Sick_Time_Used2,0)=1,w1.taken_hours2,NULL) AS taken_hours2,
 		   IIF(ISNULL(w1.Is_Display_YTD_Sick_Time_Used3,0)=1,w1.taken_hours3,NULL) AS taken_hours3,
-		  IIF( ptr.Pay_Type_Id IS NOT NULL ,1,0) AS Is_Sf_Pay_Type
+		  IIF( ptr.Pay_Type_Id IS NOT NULL ,1,0) AS Is_Sf_Pay_Type,
+		  w1.rule_name1,
+		  w1.rule_name2,
+		  w1.rule_name3
     FROM #tworking1 w1 
 LEFT JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id=w1.rule_id
 	 AND sr.Is_Deleted=0 AND sr.Rule_Name !='GENERAL SICK TIME'
@@ -1531,7 +1575,10 @@ LEFT JOIN CapsPay.Pr_Pay_Type ptr ON w1.Pay_Type_Id=ptr.Pay_Type_Id
 		   IIF(ISNULL(w1.Is_Display_YTD_Sick_Time_Used1,0)=1,w1.taken_hours1,NULL) AS taken_hours1,
 		   IIF(ISNULL(w1.Is_Display_YTD_Sick_Time_Used2,0)=1,w1.taken_hours2,NULL) AS taken_hours2,
 		   IIF(ISNULL(w1.Is_Display_YTD_Sick_Time_Used3,0)=1,w1.taken_hours3,NULL) AS taken_hours3,
-		  IIF( ptr.Pay_Type_Id IS NOT NULL ,1,0) AS Is_Sf_Pay_Type
+		  IIF( ptr.Pay_Type_Id IS NOT NULL ,1,0) AS Is_Sf_Pay_Type,
+		    w1.rule_name1,
+		  w1.rule_name2,
+		  w1.rule_name3
     FROM #tworking1 w1 
 LEFT JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id=w1.rule_id
 	 AND sr.Is_Deleted=0 AND sr.Rule_Name !='GENERAL SICK TIME'
@@ -1572,7 +1619,10 @@ LEFT JOIN CapsPay.Pr_Pay_Type ptr ON w1.Pay_Type_Id=ptr.Pay_Type_Id
                     taken_hours1,
                     taken_hours2,
                     taken_hours3,
-                    Is_Sf_Pay_Type From #tresultser ';
+                    Is_Sf_Pay_Type,
+					rule_name1,
+		            rule_name2,
+		            rule_name3  From #tresultser ';
 
 	
     EXEC sp_executesql @Statement = @V_Sql;
