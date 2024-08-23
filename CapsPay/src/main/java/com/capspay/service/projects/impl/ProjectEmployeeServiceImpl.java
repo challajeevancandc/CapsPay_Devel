@@ -312,7 +312,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 									Map<String, Object> input = new HashMap<String, Object>();
 									input.put("client_employee_id", clientEmployeeDto.getClientEmployeeId().longValue());
 									input.put("userId", clientEmployeeDto.getUpdateUser());
-									input.put("action", "Add");
+									input.put("action", "Update");
 									CompletableFuture.runAsync(() -> {
 										try {
 											payrollModificationsNotifierDao.payrollModificationsNotifier(input);

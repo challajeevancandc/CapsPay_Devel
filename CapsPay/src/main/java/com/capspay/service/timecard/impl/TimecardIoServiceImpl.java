@@ -922,8 +922,10 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		clientEmployee.setUpdateDatetime(new Date());
 		clientEmployee.setIsCorpInd(0);
 		clientEmployee.setAmEmployeeNumber(crewTimecardDto.getSsn());
+		String action="Add";
 		if (clientEmployee.getEorEmployeeId() == null || clientEmployee.getEorEmployeeId() == 0) {
 			clientEmployee.setEorEmployeeId(null);
+			action="Update";
 		}
 		clientEmployee.setSource(ApplicationConstants.CREW);
 		clientEmployee = timecardDao.saveOrUpdateClientEmployee(clientEmployee);
@@ -931,7 +933,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 			Map<String, Object> input = new HashMap<String, Object>();
 			input.put("client_employee_id", clientEmployee.getClientEmployeeId().longValue());
 			input.put("userId", clientEmployee.getUpdateUser());
-			input.put("action", "Add");
+			input.put("action", action);
 			Map<String, Object> finalInput = input;
 			CompletableFuture.runAsync(() -> {
 				try {
@@ -971,12 +973,15 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		}
 		projectEmployee.setSource(ApplicationConstants.CREW);
 		projectEmployee.setUpdateDatetime(new Date());
+			if (projectEmployee.getProjectEmployeeId() != null && projectEmployee.getProjectEmployeeId() > 0) {
+				action = "Update";
+			}
 		projectEmployee = timecardDao.saveOrUpdateProjectEmployee(projectEmployee);
 		crewTimecardDto.setProjectEmployeeId(projectEmployee.getProjectEmployeeId());
 			input = new HashMap<String, Object>();
 			input.put("proj_employee_id", projectEmployee.getProjectEmployeeId().longValue());
 			input.put("userId", projectEmployee.getUpdateUser());
-			input.put("action", "Add");
+			input.put("action", action);
 			Map<String, Object> finalInput1 = input;
 			CompletableFuture.runAsync(() -> {
 				try {
