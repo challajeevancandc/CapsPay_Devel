@@ -57,11 +57,15 @@ private static final Logger logger = LoggerFactory.getLogger(ClientEmployeeContr
 	ClientEmployeeDto saveOrUpdateClientEmployee(@RequestBody ClientEmployeeDto clientEmployeeDto) throws Exception {
 		logger.info("ClientEmployeeController -> saveOrUpdateClientEmployee");
 		clientEmployeeDto = encodeClass(ClientEmployeeDto.class, clientEmployeeDto);
+		String action = "Add";
+		if (clientEmployeeDto.getClientEmployeeId() != null && clientEmployeeDto.getClientEmployeeId() > 0) {
+			action = "Update";
+		}
 		clientEmployeeDto = this.clientEmployeeService.saveOrUpdateClientEmployee(clientEmployeeDto);
 		Map<String, Object> input = new HashMap<String, Object>();
 		input.put("client_employee_id", clientEmployeeDto.getClientEmployeeId().longValue());
 		input.put("userId", clientEmployeeDto.getUpdateUser());
-		input.put("action", "Add");
+		input.put("action", action);
 		CompletableFuture.runAsync(() -> {
 			try {
 				payrollModificationsNotifierDao.payrollModificationsNotifier(input);
