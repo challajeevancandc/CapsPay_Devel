@@ -500,4 +500,14 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 		return sessionTemplate.selectList("reportSqlMap.getBatchesForBatchCoverSheetByInvoiceGroupId", invoiceGroupId);
 	}
 
+	@Override
+	public List<Map<String, String>> getCheckNumbersBasedOnParams(String sscn, String startDate, String endDate) throws Exception {
+		Map<String,Object> params=new HashMap<>();
+		List<Map<String, String>> checkDetails=null;
+		params.put("sscn", sscn);
+		params.put("startDate", startDate);
+		params.put("endDate", endDate);
+		checkDetails = sessionTemplate.selectList("reportSqlMap.getCheckNumbersBasedOnParams", params);
+		return checkDetails;
+	}
 }

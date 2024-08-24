@@ -89,7 +89,7 @@ public class AutomateUploadExperianExportFileService {
                         commonDao.saveAPILog(methodName, scheduleJob, "File Path Name for  EXPERIANEXPORT JOb is  - " + filePath.replaceAll(" ", "_"), "");
                         BufferedWriter writer1 = new BufferedWriter(new FileWriter(filePath.replaceAll(" ", "_")));
                         BufferedWriter writer2 = new BufferedWriter(new FileWriter(archiveFilePath.replaceAll(" ", "_")));
-                        int rowSize=expEmployeeTypeResponseDto.size()-1;
+
                         for (Map<String, Object> row : expEmployeeTypeResponseDto) {
                             StringBuilder rowString = new StringBuilder();
                             for (Map.Entry<String, Object> entry : row.entrySet()) {
@@ -104,12 +104,9 @@ public class AutomateUploadExperianExportFileService {
                                 rowString.setLength(rowString.length() - 1);
                             }
                             writer1.write(rowString.toString());
+                            writer1.newLine();
                             writer2.write(rowString.toString());
-                            if(rowSize>0) {
-                                writer1.newLine();
-                                writer2.newLine();
-                            }
-                            rowSize--;
+                            writer2.newLine();
                         }
                         commonDao.saveAPILog(methodName, scheduleJob, "List has been written to " + filePath, "");
                         writer1.close();

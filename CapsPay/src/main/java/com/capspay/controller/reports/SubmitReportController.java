@@ -3,8 +3,11 @@ package com.capspay.controller.reports;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.UnsupportedEncodingException;
 import java.net.URI;
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -17,6 +20,9 @@ import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
 import com.capspay.dao.common.CommonDao;
+import com.capspay.utils.*;
+import org.apache.commons.io.FileUtils;
+import org.apache.commons.lang.exception.ExceptionUtils;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
 import org.apache.http.client.methods.CloseableHttpResponse;
@@ -25,16 +31,14 @@ import org.apache.http.client.utils.URIBuilder;
 import org.apache.http.entity.StringEntity;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClients;
+import org.apache.pdfbox.multipdf.PDFMergerUtility;
 import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.core.io.FileSystemResource;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.controller.common.CommonController;
@@ -68,16 +72,6 @@ import com.capspay.service.inquiry.EmployeeWorkedByStateService;
 import com.capspay.service.inquiry.MonthlyWageCountService;
 import com.capspay.service.inquiry.PayrollHistoryService;
 import com.capspay.service.reports.SubmitReportService;
-import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.ExcludeSQLInjectionKeys;
-import com.capspay.utils.HttpClientUtil;
-import com.capspay.utils.ResponseData;
-import com.capspay.utils.DateUtil;
-import com.capspay.utils.ExcelColumnDataTypeEnum;
-import com.capspay.utils.ExcelExportService;
-import com.capspay.utils.ExcelStyleTypeEnum;
-import com.capspay.utils.ResponseList;
-import com.capspay.utils.URLConstants;
 import com.capspay.utils.reports.ExcelColumnData;
 import com.capspay.utils.reports.ExcelColumnHeader;
 import com.capspay.utils.reports.ExcelRowData;
@@ -131,7 +125,8 @@ public class SubmitReportController extends ErrorHandlingController {
 
 	@Autowired
 	CommonDao commonDao;
-	
+
+
 	@RequestMapping(value = "/submitReportController/getSubmitReportComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<ReportComboDto> getSubmitReportComboList() throws Exception {
@@ -1763,5 +1758,82 @@ public class SubmitReportController extends ErrorHandlingController {
 		parameters.put("reportName", "Batch Cover Sheet");
 		return this.submitReportService.buildReport(parameters);
 	}
-	
+
+	@RequestMapping(value = "/submitReportController/downloadChecksFromFMS", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public String downloadChecksFromFMS(@RequestBody Map<String,Object> request) throws Exception {
+		String sscn=request.get("sscn")+"", startDate=request.get("startDate")+"",  endDate=request.get("endDate")+"";
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		if("".equals(CommonUtil.nullCheck(sscn)) || "".equals(CommonUtil.nullCheck(startDate)) || "".equals(CommonUtil.nullCheck(endDate)) ){
+			throw new Exception("All parameters are mandatory");
+		}
+		if(DateUtil.differenceTwoDatesInDays(startDate,endDate)>365){
+			throw new Exception("Date range cannot be more than 365 days");
+		}
+		List<String> checkFiles = new ArrayList<>();
+		List<Map<String, String>> checkNumbs = null;
+		String collatedName = "";
+		//String mountPath = "/var/tmp/";
+		String mountPath=environment.getProperty("MOUNT_PATH");
+		int count=0;
+		String msg="";
+		PDFMergerUtility pdfMerger = new PDFMergerUtility();
+		commonDao.saveAPILog(methodName, "downloadChecks", "downloadChecks started:  ", null);
+		try {
+			checkNumbs = submitReportService.getCheckNumbersBasedOnParams(sscn, startDate, endDate);
+			//print checknumbers in api log checkNumbers
+			//String timestamp=new SimpleDateFormat("yyyy.MM.dd.HH.mm.ss").format(new Timestamp());
+
+			if (!checkNumbs.isEmpty()) {
+				commonDao.saveAPILog(methodName, "downloadChecks", " No of Checks :  "+checkNumbs.size(), null);
+				collatedName += checkNumbs.get(0).get("fileName") + "_"+startDate+"_"+endDate+"_"+DateUtil.getCurrentDateByFormat("yyyy.MM.dd.HH.mm.ss");
+				for (Map<String, String> checkNumber : checkNumbs) {
+					Object chk = checkNumber.get("checkNumbers");
+					String chkNmbr = CommonUtil.nullCheck(chk + "");
+					String filePath = this.checkStubReportFromFMS(chkNmbr, sscn + "");
+					checkFiles.add(filePath);
+				}
+				commonDao.saveAPILog(methodName, "downloadChecks", "collatedName :  "+collatedName, null);
+			}else{
+				commonDao.saveAPILog(methodName, "downloadChecks", "check list is empty", null);
+				msg = "check list is empty";
+				return msg;
+			}
+			if (!checkFiles.isEmpty()) {
+				commonDao.saveAPILog(methodName, "downloadChecks", "sourceDestination set up:  "+collatedName, null);
+				for (String chks : checkFiles) {
+					count++;
+					File collatedFile = new File(mountPath, collatedName + ".pdf");
+					pdfMerger.setDestinationFileName(mountPath + collatedFile.getName());
+					FileOutputStream fos = null;
+					FileInputStream fis = null;
+					try {
+						URL ipURL = new URL(chks);
+						File opFile = new File("chk"+count + ".pdf");
+						FileUtils.copyURLToFile(ipURL, opFile);
+						pdfMerger.addSource(opFile);
+						commonDao.saveAPILog(methodName, "downloadChecks", "No of file added:  "+count, null);
+					} catch (Exception e) {
+						commonDao.saveAPILog(methodName, "downloadChecks", "Exception in downloading checks from FMS: "+ ExceptionUtils.getStackTrace(e), null);
+						msg = "Exception in downloading checks from FMS";
+						return msg;
+					}
+				}
+				commonDao.saveAPILog(methodName, "downloadChecks", "files added successfully: "+count, null);
+			}
+			else {
+				commonDao.saveAPILog(methodName, "downloadChecks", "Checks not found", null);
+				msg= "Checks not found";
+				return msg;
+			}
+			pdfMerger.mergeDocuments();
+			commonDao.saveAPILog(methodName, "downloadChecks", "files merged into single file successfully", null);
+			msg = count+" checks have been downloaded successfully" ;
+		} catch (Exception e) {
+			commonDao.saveAPILog(methodName, "downloadChecks", "Exception in fetching/merging checks from FMS:  "+ ExceptionUtils.getStackTrace(e), null);
+			msg = "Exception in fetching/merging checks from FMS";
+			return msg;
+		}
+		return msg;
+	}
 }

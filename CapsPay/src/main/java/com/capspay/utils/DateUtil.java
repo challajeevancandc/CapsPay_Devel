@@ -1,10 +1,13 @@
 package com.capspay.utils;
 
+import org.jfree.data.time.Day;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.temporal.ChronoUnit;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.GregorianCalendar;
@@ -127,7 +130,19 @@ public class DateUtil {
 		org.joda.time.DateTime utcDateTime = californiaDateTime.toDateTime( org.joda.time.DateTimeZone.UTC );
 		return utcDateTime.getMillis();
 	}
-	
+	public static long differenceTwoDatesInDays(String d1, String d2) throws Exception{
+		long days = 0;
+		try{
+			Date date1 = sdf.parse(d1);
+			Date date2 = sdf.parse(d2);
+			long diff=	ChronoUnit.DAYS.between(date1.toInstant(),date2.toInstant());
+			days = diff;
+		}
+		catch(Exception e){
+			throw new Exception(e.getMessage());
+		}
+		return days+1;
+	}
 	public static void main(String[] args) throws ParseException {
 		
 		
