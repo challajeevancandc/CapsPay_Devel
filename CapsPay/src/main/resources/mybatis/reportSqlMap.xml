@@ -367,4 +367,23 @@ SELECT
 <select id="getReportParamCombo" parameterType="java.util.Map" resultType="com.capspay.dto.reports.ParamsComboDto">		
 		EXEC CapsPay.usp_get_report_param_combo #{reportId},#{parameterId},#{eorId},#{searchValue}
 </select>
+	<select id="getCheckNumbersBasedOnParams" parameterType="java.util.Map" resultType="java.util.Map">
+		SELECT  DISTINCT ps.Check_Number AS checkNumbers, CONCAT(RIGHT(empm.SSN, 4), '_', empm.First_Name, '_', empm.Last_Name) AS fileName
+		FROM
+			CapsPay.Ps_Pay_Sheet           ps WITH (NOLOCK)
+        JOIN
+            CapsPay.Eo_Eor_Employee        emp
+		ON emp.Eor_Employee_Id = ps.Eor_Employee_Id
+			AND emp.Is_Deleted = 0
+			JOIN
+			CapsPay.Eo_Eor_Employee_Master empm WITH (NOLOCK)
+		ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
+			AND empm.Is_Deleted = 0
+		WHERE
+			ps.File_Reference_Id IS NOT NULL
+		  AND ps.Is_Deleted = 0
+		  and ps.ssn=#{sscn}
+		  and ps.pay_date<![CDATA[>=]]>#{startDate}
+		  and ps.pay_date<![CDATA[<=]]>#{endDate};
+	</select>
 </mapper>
