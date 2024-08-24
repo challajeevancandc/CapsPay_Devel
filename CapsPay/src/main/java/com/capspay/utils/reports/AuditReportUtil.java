@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Set;
 
 import com.capspay.dto.reports.ReportAuditDto;
+import com.capspay.utils.CommonUtil;
 
 public class AuditReportUtil {
 	/***
@@ -24,17 +25,30 @@ public class AuditReportUtil {
 	 * @param parameters
 	 */
 	public static ReportAuditDto buildInitialAuditRow(Map<String,String> parameters) 
-	{	
+	{
 		ReportAuditDto auditRow = new ReportAuditDto();
 		auditRow.setFileName(parameters.get("uniqFilename"));
 		auditRow.setFileExt(parameters.get("fileExt"));
-		auditRow.setReportId(parseInt(parameters.get("reportId")));
+		if(!"".equalsIgnoreCase(CommonUtil.nullCheck(parameters.get("reportId")))){
+			auditRow.setReportId(parseInt(parameters.get("reportId")));
+
+		}
 		auditRow.setReportNameId(parameters.get("reportName"));
-		auditRow.setReportGroupId(parseInt(parameters.get("reportGroupId")));
-		auditRow.setInvoiceGroupId(parseLong(parameters.get("idInvoiceGroup")));
-		auditRow.setProjectId(parseInt(parameters.get("idProject")));
-		auditRow.setSecurityUserId(parseInt(parameters.get("pUserId")));
-		auditRow.setEorId(parseInt(parameters.get("peor")));
+		if(!"".equalsIgnoreCase(CommonUtil.nullCheck(parameters.get("reportGroupId")))){
+			auditRow.setReportGroupId(parseInt(parameters.get("reportGroupId")));
+		}
+		if(!"".equalsIgnoreCase(CommonUtil.nullCheck(parameters.get("idInvoiceGroup")))) {
+			auditRow.setInvoiceGroupId(parseLong(parameters.get("idInvoiceGroup")));
+		}
+		if(!"".equalsIgnoreCase(CommonUtil.nullCheck(parameters.get("idProject")))){
+			auditRow.setProjectId(parseInt(parameters.get("idProject")));
+		}
+		if(!"".equalsIgnoreCase(CommonUtil.nullCheck(parameters.get("pUserId")))){
+			auditRow.setSecurityUserId(parseInt(parameters.get("pUserId")));
+		}
+		if(!"".equalsIgnoreCase(CommonUtil.nullCheck(parameters.get("peor")))) {
+			auditRow.setEorId(parseInt(parameters.get("peor")));
+		}
 		auditRow.setReportSubmitType(parameters.get("reportSubmitType"));
 		auditRow.setCrystal(parameters.get("isCrystal").equals("1"));
 		auditRow.setPdfOnly(parameters.get("pdfOnly").equals("1"));
@@ -59,51 +73,74 @@ public class AuditReportUtil {
 		}
 		return buildParametersToAuditRow(normalizedParameters);
 	}
-	public static ReportAuditDto buildParametersToAuditRow(Map<String,String> parameters) 
-	{	
+	public static ReportAuditDto buildParametersToAuditRow(Map<String,String> parameters)
+	{
 		//parameters to be removed from the 'params' pipe separated field.
 		Set<String> keys = new HashSet<String>();
 		keys.addAll(parameters.keySet());
 
-		ReportAuditDto auditRowDto = new ReportAuditDto();
-		auditRowDto.setReportAuditId(parseInt(parameters.get("reportAuditId")));
-		keys.remove("reportAuditId");
-		auditRowDto.setFileName(parameters.get("uniqFilename"));
-		keys.remove("uniqFilename");
-		auditRowDto.setFileExt(parameters.get("fileExt"));
-		keys.remove("fileExt");
-		auditRowDto.setReportId(parseInt(parameters.get("reportId")));
-		keys.remove("reportId");
-		auditRowDto.setReportNameId(parameters.get("reportName"));
-		keys.remove("reportName");
-		auditRowDto.setReportGroupId(parseInt(parameters.get("reportGroupId")));
-		keys.remove("reportGroupId");
-		auditRowDto.setInvoiceGroupId(parseLong(parameters.get("idInvoiceGroup")));
-		keys.remove("idInvoiceGroup");
-		auditRowDto.setBatchId(parseLong(parameters.get("idBatch")));
-		keys.remove("idBatch");
-		auditRowDto.setProjectId(parseInt(parameters.get("idProject")));
-		keys.remove("idProject");
-		auditRowDto.setSecurityUserId(parseInt(parameters.get("pUserId")));
-		keys.remove("pUserId");
-		auditRowDto.setEorId(parseInt(parameters.get("peor")));
-		keys.remove("peor");
-		auditRowDto.setReportSubmitType(parameters.get("reportSubmitType"));
-		keys.remove("reportSubmitType");
-		auditRowDto.setCrystal(parameters.get("isCrystal").equals("1"));
-		keys.remove("isCrystal");
-		auditRowDto.setPdfOnly(parameters.get("pdfOnly").equals("1"));
-		keys.remove("pdfOnly");
-		auditRowDto.setUserViewable(parameters.get("userViewable").equals("1"));
-		keys.remove("userViewable");
-		
-		keys.remove("idBatch");
-		
-		//All non-report params have been removed from keys
-		auditRowDto.setReportParams(buildParametersToSV(parameters,keys));
-		auditRowDto.setCreatedOn(new Date());
-		auditRowDto.setViewedCount(0);
-		
+			ReportAuditDto auditRowDto = new ReportAuditDto();
+			if (!"".equalsIgnoreCase(CommonUtil.nullCheck(parameters.get("reportAuditId")))) {
+				auditRowDto.setReportAuditId(parseInt(parameters.get("reportAuditId")));
+
+			}
+			keys.remove("reportAuditId");
+			auditRowDto.setFileName(parameters.get("uniqFilename"));
+			keys.remove("uniqFilename");
+			auditRowDto.setFileExt(parameters.get("fileExt"));
+			keys.remove("fileExt");
+			if (!"".equalsIgnoreCase(CommonUtil.nullCheck(parameters.get("reportId")))) {
+				auditRowDto.setReportId(parseInt(parameters.get("reportId")));
+
+			}
+			keys.remove("reportId");
+			auditRowDto.setReportNameId(parameters.get("reportName"));
+			keys.remove("reportName");
+			if (!"".equalsIgnoreCase(CommonUtil.nullCheck(parameters.get("reportGroupId")))) {
+				auditRowDto.setReportGroupId(parseInt(parameters.get("reportGroupId")));
+
+			}
+			keys.remove("reportGroupId");
+			if (!"".equalsIgnoreCase(CommonUtil.nullCheck(parameters.get("idInvoiceGroup")))) {
+				auditRowDto.setInvoiceGroupId(parseLong(parameters.get("idInvoiceGroup")));
+
+			}
+			keys.remove("idInvoiceGroup");
+			if (!"".equalsIgnoreCase(CommonUtil.nullCheck(parameters.get("idBatch")))) {
+				auditRowDto.setBatchId(parseLong(parameters.get("idBatch")));
+
+			}
+			keys.remove("idBatch");
+			if (!"".equalsIgnoreCase(CommonUtil.nullCheck(parameters.get("idProject")))) {
+				auditRowDto.setProjectId(parseInt(parameters.get("idProject")));
+
+			}
+			keys.remove("idProject");
+			if (!"".equalsIgnoreCase(CommonUtil.nullCheck(parameters.get("pUserId")))) {
+				auditRowDto.setSecurityUserId(parseInt(parameters.get("pUserId")));
+
+			}
+			keys.remove("pUserId");
+			if (!"".equalsIgnoreCase(CommonUtil.nullCheck(parameters.get("peor")))) {
+				auditRowDto.setEorId(parseInt(parameters.get("peor")));
+
+			}
+			keys.remove("peor");
+			auditRowDto.setReportSubmitType(parameters.get("reportSubmitType"));
+			keys.remove("reportSubmitType");
+			auditRowDto.setCrystal(parameters.get("isCrystal").equals("1"));
+			keys.remove("isCrystal");
+			auditRowDto.setPdfOnly(parameters.get("pdfOnly").equals("1"));
+			keys.remove("pdfOnly");
+			auditRowDto.setUserViewable(parameters.get("userViewable").equals("1"));
+			keys.remove("userViewable");
+			keys.remove("idBatch");
+
+			//All non-report params have been removed from keys
+			auditRowDto.setReportParams(buildParametersToSV(parameters, keys));
+			auditRowDto.setCreatedOn(new Date());
+			auditRowDto.setViewedCount(0);
+
 		return auditRowDto;
 	}
 
