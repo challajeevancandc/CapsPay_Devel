@@ -1041,6 +1041,8 @@ public class ExternalController extends ErrorHandlingController {
         payrollInput.setPayrollInputSource(eorEmployeeW4StateList.get(0).getUpdateUser() + "");
         payrollInput.setPayrollInputType("EorEmployeeW4State");
         try {
+            payrollInput.setIsErrored(0);
+            payrollInput.setIsProcessed(1);
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeW4StateList.get(0).getUpdateUser());
             Long lastPayrollInputId = payrollInput.getPayrollInputId();
             eorEmployeeW4StateList.forEach(lastPayrollInput -> lastPayrollInput.setLastPayrollInputId(lastPayrollInputId));
@@ -1093,8 +1095,9 @@ public class ExternalController extends ErrorHandlingController {
         payrollInput.setPayrollInputSource(eorEmployeeDeductionDto.getUpdateUser() + "");
         payrollInput.setPayrollInputType("EorEmployeeDeduction");
         try {
+            payrollInput.setIsErrored(0);
+            payrollInput.setIsProcessed(1);
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDeductionDto.getUpdateUser());
-
             String errorMessage = null;
             this.eorEmployeeService.validateEorEmployeeDeductions(eorEmployeeDeductionDto);
             eorEmployeeDeductionDto = encodeClass(EorEmployeeDeductionDto.class, eorEmployeeDeductionDto);
@@ -1133,6 +1136,8 @@ public class ExternalController extends ErrorHandlingController {
         payrollInput.setPayrollInputSource(eorEmployeeDirectDepositDto.get(0).getUpdateUser() + "");
         payrollInput.setPayrollInputType("EorEmployeeDD");
         try {
+            payrollInput.setIsErrored(0);
+            payrollInput.setIsProcessed(1);
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
             Long lastPayrollInputId = payrollInput.getPayrollInputId();
             String errorMessage = "";
@@ -1208,6 +1213,8 @@ public class ExternalController extends ErrorHandlingController {
         payrollInput.setPayrollInputSource(eorEmployeeMinorTrustFundDto.getUpdateUser() + "");
         payrollInput.setPayrollInputType("EorEmployeeMinorTrustFund");
         try {
+            payrollInput.setIsErrored(0);
+            payrollInput.setIsProcessed(1);
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeMinorTrustFundDto.getUpdateUser());
             eorEmployeeMinorTrustFundDto = encodeClass(EorEmployeeMinorTrustFundDto.class, eorEmployeeMinorTrustFundDto);
             eorEmployeeService.validateEorEmployeeMinorTrustFund(eorEmployeeMinorTrustFundDto);
