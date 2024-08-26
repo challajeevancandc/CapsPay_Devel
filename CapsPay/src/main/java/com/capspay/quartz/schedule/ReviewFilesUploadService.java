@@ -274,6 +274,9 @@ public class ReviewFilesUploadService {
 					fileInput.setFileInputReceived(null);
 					fileInput.setIsFileUploadInProgress(1);
 					fileInput.setIsReceivedEmptyInput(0);
+					while(batchFileUploadDto.getFileName()!=null && batchFileUploadDto.getFileName().endsWith(".pdf")) {
+						batchFileUploadDto.setFileName(batchFileUploadDto.getFileName().substring(0,batchFileUploadDto.getFileName().length()-4));
+					}
 					fileInput.setUploadFileName(batchFileUploadDto.getFileName());
 					fileInput.setFileReferenceId(null);
 					fileInput.setFileInputReceived("0");
