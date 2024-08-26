@@ -410,8 +410,8 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			//update review log here
 			try{
 				List<Integer> fileInputIds=batchDao.getFileInputIds(batchId);
-				if(!fileInputIds.isEmpty() && fileInputIds.size()>0) {
-					batchDao.saveFileReviewLog(fileInputIds.get(0), action, batchId, "Batch", updateUser);
+				for(Integer fiID:fileInputIds) {
+					batchDao.saveFileReviewLog(fiID, action, batchId, "Batch", updateUser);
 				}
 			}catch(Exception e){
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
