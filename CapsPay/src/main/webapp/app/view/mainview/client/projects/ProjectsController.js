@@ -277,15 +277,15 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		}
 		formFieldValues.tenantId = me.lookupReference('tenantId').getValue();
 
-		formFieldValues.source = me.lookupReference('source').getValue();
-				
-		if (me.currentForm.isValid() && me.isValidate()) {
-			if (formFieldValues.projectId != null && formFieldValues.projectId != '') { // update the record
-				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, false, true);
-			} else { // new record saving
-				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false, true, false);
-			}
-			}
+        if (me.currentForm.isValid() && me.isValidate()) {
+            if (formFieldValues.projectId != null && formFieldValues.projectId != '') { // update the record
+                formFieldValues.source = me.lookupReference('source').getValue();
+                me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, false, true);
+            } else { // new record saving
+                formFieldValues.source = Helper.isClientUser() == 1 ? 'CapsPay-Ext' : 'CapsPay-Int';
+                me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false, true, false);
+            }
+        }
 	},
 	checkChangeProjectLocation : function(selectedRecord) {
 		var me = this;
