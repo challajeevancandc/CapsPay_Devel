@@ -4,6 +4,9 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import com.capspay.service.timecard.FringeService;
+import com.capspay.service.timecard.TimecardIoService;
+import com.capspay.utils.CommonUtil;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -39,6 +42,12 @@ public class DeductionServiceImpl extends ConcurrencyControllServiceUtility impl
 	
 	@Autowired
 	private CrewTimecardDao crewTimecardDao;
+
+	@Autowired
+	FringeService fringeService;
+
+	@Autowired
+	private TimecardIoService timecardIoService;
 
 	@Override
 	public List<TimecardDeductionDto> getTimecardDeductionList(Long timecardHeaderId) throws Exception {
@@ -150,8 +159,11 @@ public class DeductionServiceImpl extends ConcurrencyControllServiceUtility impl
 		}
 		timecardDeduction.setUpdateDatetime(new Date());
 		timecardDeduction = deductionDao.saveOrUpdateTimecardDeduction(timecardDeduction);
-		
+
 		BeanUtils.copyProperties(timecardDeduction, timecardDeductionDto);
+		// Calculating fringes for 401K deductions
+		Integer result = fringeService.calculateTimeCardFringes(timecardDeductionDto.getTimecardHeaderId(), timecardDeductionDto.getUpdateUser(), true, true);
+		if(CommonUtil.nullCheck(result) >= 0) timecardIoService.updatePayCodes(timecardDeductionDto.getTimecardHeaderId(), timecardDeductionDto.getBatchId());
 		return timecardDeductionDto;
 	}
 	
