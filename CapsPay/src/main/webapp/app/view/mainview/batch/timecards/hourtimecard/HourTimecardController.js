@@ -1064,6 +1064,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					hourcardGross.set('isSupplementalPay', me.payTypeInformation.isSupplementalPay);
 					hourcardGross.set('isExpense', me.payTypeInformation.isExpense);
 					hourcardGross.set('sortOrder', me.payTypeInformation.sortOrder);
+					hourcardGross.set('isRegularPay', me.payTypeInformation.isRegularPay);
 					//hourcardGross.set('isMealCon', me.payTypeInformation.isMealCon);
 					var collectiveMeal = me.lookupReference('mp1Units').getValue() + "/" + me.lookupReference('mp2Units').getValue();
 					hourcardGross.set('isMealCon', collectiveMeal);
@@ -1099,7 +1100,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						hourcardGross.set('isSupplementalPay', selectedGridRecord.isSupplementalPay);
 						hourcardGross.set('isExpense', selectedGridRecord.isExpense);
 						hourcardGross.set('sortOrder', selectedGridRecord.sortOrder);
-
+						hourcardGross.set('isRegularPay', selectedGridRecord.isRegularPay);
 						if (selectedGridRecord.isExpense == 1 || selectedGridRecord.isMisc == 1 || selectedGridRecord.isHoliday == 1 || selectedGridRecord.isVacation == 1) {
 							hourcardGross.set('actualWorkHours', '0.00');
 						} else {
@@ -3536,6 +3537,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		hourcardGross.set('isMealCon', selectedRecord.data.isMealCon);
 		hourcardGross.set('mealCon', selectedRecord.data.mealCon);
 		hourcardGross.set('payTypeCodeDescription', selectedRecord.data.payTypeCodeDescription);
+		hourcardGross.set('isRegularPay', selectedRecord.data.isRegularPay);
         hourcardGross.commit();
 		var hourcardGrossStore =Ext.ComponentQuery.query('#hourcardGrid')[0].getStore();
 		hourcardGrossStore.add(hourcardGross);
