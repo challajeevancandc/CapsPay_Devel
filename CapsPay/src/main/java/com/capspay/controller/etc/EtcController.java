@@ -518,10 +518,10 @@ public class EtcController extends ErrorHandlingController {
 		Integer updateUser;
 		//logger.info("CrewTimecardController -> saveOrUpdateCrewTimecard");
 		try {
-			updateUser = crewTimecardHeaderDto.getUpdateUser() == 0
-					? CommonUtil.nullCheck(Integer.parseInt(crewTimecardHeaderDto.getUserId())) == 0 ? null
-							: Integer.parseInt(crewTimecardHeaderDto.getUserId())
-					: crewTimecardHeaderDto.getUpdateUser();
+			updateUser = crewTimecardHeaderDto.getUpdateUser() == 0 ?
+					CommonUtil.nullCheck(Integer.parseInt(crewTimecardHeaderDto.getUserId())) == 0 ? null :
+							Integer.parseInt(crewTimecardHeaderDto.getUserId()) : crewTimecardHeaderDto.getUpdateUser();
+			crewTimecardHeaderDto.setUpdateUser(updateUser);
 		} catch (Exception e) {
 			updateUser = null;
 		}
