@@ -3,7 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_union_new] @P_Office              TINYINT,
+CREATE PROCEDURE [CapsPay].[rp_union_new]  @P_Office              TINYINT,
                                          @P_Client_Id           VARCHAR(MAX),
                                          @P_Project_Id          VARCHAR(MAX),
                                          @P_Invoice_Group_From  BIGINT,
@@ -2861,7 +2861,6 @@ SELECT     tcf.timecard_header_id,
 			 --SET @sql4=@sql+@sql1+@sql2+@sql3
 
  EXECUTE sp_executesql @sql 
- 
  		
       SELECT     gross.*,
                  d.union_dues AS dues,
@@ -3185,8 +3184,10 @@ SELECT     '02-feedtot' AS record_type,
 				 inv.Invoice_Id,
 				 tcf.Timecard_Header_Id,
 				 tcf.Timecard_Day_Id,
-				 pb.Batch_Id AS batchid
-				INTO #tmp_fringe_results_details_sub1
+				 pb.Batch_Id AS batchid,
+				 CONVERT(DECIMAL(16,2),IIF(tcf.calc_by = '%',tcf.Er_Match_Max_Percent * 100, tcf.Er_Match_Max_Percent)) AS Er_Match_Max_Percent,
+				 fr_type.Is_401K
+				INTO  #tmp_fringe_results_details_sub1
 FROM       #tmp_tch_keys tchk
       INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (INDEX (PK_Tc_Timecard_Header)) ON tch.timecard_header_id = tchk.timecard_header_id
                                                    AND tch.is_deleted = 0
@@ -3267,7 +3268,9 @@ DROP TABLE IF EXISTS #tmp_fringe_results_details;
                  tchtk.dues,
                  tchtk.deductions_401k,
                  tchtk.IAP,
-                 max_fringe_effective_date.fringe_effective_date AS fringe_effective_date
+                 max_fringe_effective_date.fringe_effective_date AS fringe_effective_date,
+				 tchtk.Er_Match_Max_Percent AS Er_Match_Max_Percent,
+				 tchtk.Is_401K
 				 INTO #tmp_fringe_results_details
       FROM       #tmp_fringe_results_details_sub1 tchtk
       INNER JOIN CapsPay.Em_Occupation occ ON occ.occupation_id = tchtk.occupation_id
@@ -3307,7 +3310,14 @@ DROP TABLE IF EXISTS #tmp_fringe_results_details;
                                                                            AND max_fringe_effective_date.timecard_day_id = tchtk.timecard_day_id
                                                                            AND max_fringe_effective_date.contract_id = cont.contract_id
                                                                            AND max_fringe_effective_date.union_local_id = un.union_local_id
-	
+
+    
+     UPDATE t_result
+     SET t_result.display_rate ='',t_result.display_rate_type='401k'
+     FROM #tmp_fringe_results_details t_result
+     WHERE t_result.Er_Match_Max_Percent >0.00
+       AND t_result.Is_401K = 1;
+     	
       SELECT     record_type,
                  invoice_num,
                  batch_id,
