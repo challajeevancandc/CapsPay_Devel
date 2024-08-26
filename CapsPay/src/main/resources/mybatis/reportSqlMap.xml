@@ -384,6 +384,7 @@ SELECT
 		  AND ps.Is_Deleted = 0
 		  and ps.ssn=#{sscn}
 		  and ps.pay_date<![CDATA[>=]]>#{startDate}
-		  and ps.pay_date<![CDATA[<=]]>#{endDate};
+		  and ps.pay_date<![CDATA[<=]]>#{endDate}
+			order by 1;
 	</select>
 </mapper>
