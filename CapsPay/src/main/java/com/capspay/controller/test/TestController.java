@@ -48,7 +48,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
-
+import com.capspay.quartz.schedule.AutomateExperianExportFileService;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -86,6 +86,9 @@ public class TestController extends ErrorHandlingController {
     SubmitReportController submitReportController;
     @Autowired
     SymmetryAddressVerificationServiceImpl symmetryAddressVerificationServiceImpl;
+
+    @Autowired
+    AutomateExperianExportFileService experian;
 
     @RequestMapping(value = "/testController/getOrganizationDetailsFromFMS", method = RequestMethod.GET, headers = "Accept=application/json")
     public @ResponseBody
@@ -574,4 +577,14 @@ public class TestController extends ErrorHandlingController {
         return mismatchAddressDetails;
     }
 
+    @RequestMapping(value = "/testController/testExperianJob", method = RequestMethod.POST, headers = "Accept=application/json")
+    @ResponseBody
+    public String testExperianJob() throws Exception {
+        if(!"capspay-prod".equalsIgnoreCase(CommonUtil.appName())) {
+            experian.experianJobProcess();
+        }
+        return "experain completed";
+    }
+
 }
+

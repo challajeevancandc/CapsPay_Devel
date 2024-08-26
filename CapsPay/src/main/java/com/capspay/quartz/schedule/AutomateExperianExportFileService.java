@@ -42,13 +42,19 @@ public class AutomateExperianExportFileService {
         commonDao.saveAPILog(methodName, scheduleJob, "Experian Export process STARTED - " + 1, "");
         int isCheckIntervalEnabled = 1;
         String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
-        isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval,scheduleJob);
+        isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval, scheduleJob);
         if (isCheckIntervalEnabled == 0) {
             commonDao.saveAPILog(methodName, scheduleJob, "Job not triggered for the interval  - " + 1, "");
             return;
         }
-        Integer expUserId = 37600; // export User Id
-        if(isCheckIntervalEnabled == 1) {
+
+        if (isCheckIntervalEnabled == 1) {
+            experianJobProcess();
+        }
+    }
+        public void experianJobProcess(){
+            String methodName = new Throwable().getStackTrace()[0].getMethodName();
+            Integer expUserId = 37600; // export User Id
             try {
                 int[] eorType = {1, 3};
                 for (int i = 0; i < eorType.length; i++) {
@@ -124,8 +130,6 @@ public class AutomateExperianExportFileService {
                 throw new RuntimeException(e);
             }
         }
-    }
-
 
     private String clobToString(Clob clob) throws SQLException, IOException {
         StringBuilder sb = new StringBuilder();
