@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="employee_accruals" pageWidth="720" pageHeight="792" columnWidth="680" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="e347e636-bfdf-4e67-9e5c-74c3d20178af">
 	<property name="ireport.zoom" value="2.3579476910000103"/>
-	<property name="ireport.x" value="13"/>
+	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="pClientSickPoolIds_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
@@ -64,7 +64,7 @@
 					<textFieldExpression><![CDATA[$F{clientName}]]></textFieldExpression>
 				</textField>
 				<line>
-					<reportElement uuid="cb957a7a-f0f4-4dfc-b6ce-dd593deb835a" x="0" y="24" width="572" height="1"/>
+					<reportElement uuid="cb957a7a-f0f4-4dfc-b6ce-dd593deb835a" x="0" y="24" width="679" height="1"/>
 					<graphicElement>
 						<pen lineWidth="1.0" lineColor="#000000"/>
 					</graphicElement>
@@ -72,7 +72,7 @@
 			</band>
 			<band height="29">
 				<staticText>
-					<reportElement uuid="ce43742b-d640-4c1d-b1c9-2f6119d58a10" x="70" y="0" width="47" height="28"/>
+					<reportElement uuid="ce43742b-d640-4c1d-b1c9-2f6119d58a10" x="70" y="0" width="50" height="28"/>
 					<textElement markup="none">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
@@ -123,7 +123,7 @@
 					<text><![CDATA[Current Year Hours Accrued]]></text>
 				</staticText>
 				<line>
-					<reportElement uuid="a41cd006-01e3-44b0-bcf0-179beae2629e" x="85" y="27" width="572" height="1"/>
+					<reportElement uuid="a41cd006-01e3-44b0-bcf0-179beae2629e" x="0" y="27" width="679" height="1"/>
 					<graphicElement>
 						<pen lineWidth="0.75" lineColor="#CCCCCC"/>
 					</graphicElement>
@@ -166,7 +166,7 @@ Available]]></text>
 ]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="63014606-6fd9-4ab4-adcd-3be84d19e6de" x="0" y="0" width="68" height="28"/>
+					<reportElement uuid="63014606-6fd9-4ab4-adcd-3be84d19e6de" x="0" y="0" width="70" height="28"/>
 					<textElement markup="none">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
@@ -177,7 +177,7 @@ Available]]></text>
 		<groupFooter>
 			<band height="2">
 				<line>
-					<reportElement uuid="16d611f2-82fd-495a-9c19-f60f9ebd60f5" x="0" y="0" width="572" height="1"/>
+					<reportElement uuid="16d611f2-82fd-495a-9c19-f60f9ebd60f5" x="0" y="0" width="679" height="1"/>
 					<graphicElement>
 						<pen lineWidth="0.75" lineColor="#CCCCCC"/>
 					</graphicElement>
@@ -194,7 +194,7 @@ Available]]></text>
 	<detail>
 		<band height="11" splitType="Stretch">
 			<textField>
-				<reportElement uuid="3e30e00a-5ea4-4306-831c-275b960df562" x="70" y="0" width="47" height="10"/>
+				<reportElement uuid="3e30e00a-5ea4-4306-831c-275b960df562" x="70" y="0" width="50" height="10"/>
 				<textElement markup="none">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
@@ -271,7 +271,7 @@ Available]]></text>
 				<textFieldExpression><![CDATA[$F{totalSickTimeAvailable}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="45bd1ba5-0c6f-49d1-9445-f49092bc9505" x="0" y="0" width="68" height="10"/>
+				<reportElement uuid="45bd1ba5-0c6f-49d1-9445-f49092bc9505" x="0" y="0" width="70" height="10"/>
 				<textElement markup="none">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
@@ -279,7 +279,7 @@ Available]]></text>
 			</textField>
 			<textField>
 				<reportElement uuid="f27d8070-23f4-4a0d-b1c1-4ea471ab4ae3" x="281" y="1" width="33" height="10"/>
-				<textElement textAlignment="Center" markup="none">
+				<textElement textAlignment="Left" markup="none">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{employeeType}]]></textFieldExpression>

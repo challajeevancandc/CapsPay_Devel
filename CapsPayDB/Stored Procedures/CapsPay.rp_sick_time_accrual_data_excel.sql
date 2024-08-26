@@ -8,8 +8,8 @@ GO
 CREATE PROCEDURE [CapsPay].[rp_sick_time_accrual_data_excel]
     @P_Client_Sick_Time_Pool_Ids VARCHAR(MAX) ,
     @P_Client_Ids VARCHAR(MAX) ,-- Client Number 
-	@P_Rule_Ids VARCHAR(2000),
-	@P_Work_State VARCHAR(2000),
+	@P_Rule_Ids VARCHAR(1000),
+	@P_Work_State VARCHAR(300),
     @P_Invoice_Date_From DATE ,-- invoice date
     @P_Invoice_Date_To DATE ,-- invoice date    
     @P_Ssn_From VARCHAR(50) ,-- SSN
