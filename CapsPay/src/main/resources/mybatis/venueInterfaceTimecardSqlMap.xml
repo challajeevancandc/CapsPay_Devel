@@ -57,7 +57,8 @@
 		           t1.location_id AS locationId,
 		           t1.updated_by AS updateUser,
 		           IIF (ISNULL(loc.loc_code, '') = 'HS', 'HS - HS', '') AS locationCode,
-		           ISNULL(s.timecard_type_id, 0) AS timecardTypeId
+		           ISNULL(s.timecard_type_id, 0) AS timecardTypeId,
+				   ul.union_id AS unionId
 		FROM       Capspay.Vi_Interface_Timecard t1 WITH (NOLOCK)
 		LEFT JOIN CapsPay.Su_Location loc ON loc.location_id = t1.location_id
 		                                      AND loc.is_deleted = 0

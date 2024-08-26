@@ -513,10 +513,8 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
         timecardGrossDto.setScale(venueInterfaceTimecardDto.getScaleRate());
         timecardGrossDto.setPayRate(venueInterfaceTimecardDto.getPaidRate());
         timecardGrossDto.setContractId(venueInterfaceTimecardDto.getContractId());
-        timecardGrossDto.setUnionId(venueInterfaceTimecardDto.getContractUnionId().toString());
-        timecardGrossDto.setContractId(venueInterfaceTimecardDto.getContractId());
+        timecardGrossDto.setUnionId(venueInterfaceTimecardDto.getUnionId());
         timecardGrossDto.setUnionLocalId(venueInterfaceTimecardDto.getUnionLocalId());
-        timecardGrossDto.setUnionId(venueInterfaceTimecardDto.getContractUnionId().toString());
         timecardGrossDto.setContractUnionId(venueInterfaceTimecardDto.getContractUnionId());
         timecardGrossDto.setContractUnionScheduleOccupationId(venueInterfaceTimecardDto.getContractUnionScheduleOccupationId());
         timecardGrossDto.setContractUnionScheduleId(venueInterfaceTimecardDto.getContractUnionScheduleId());
