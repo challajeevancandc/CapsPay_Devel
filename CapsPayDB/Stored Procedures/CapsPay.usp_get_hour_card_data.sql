@@ -118,7 +118,8 @@ AS
 						ELSE ' '
 						END AS isMealCon,
                         @V_isBatchDefault as isBatchDefault,
-			ISNULL(pt.is_worked_hours,0)  AS isWorkedHours
+						pt.is_regular_pay as isRegularPay,
+						sched.Is_Exempt_Ind as isExemptIndicator
       FROM            Capspay.Tc_Timecard_Header tch
       JOIN            Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                      AND tcd.is_deleted = 0
