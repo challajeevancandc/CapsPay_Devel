@@ -446,7 +446,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 		--hardcode these values per client
 		update #tResultFinal set tk5_val = 'NQ' WHERE fringe_code in ('FICA', 'FUI', 'MED')
-		update #tResultFinal set tk3_val = '999', tk1 = '6467', tk5_val = 'NQ' WHERE fringe_code in ('POS')
+		update #tResultFinal set tk3_val = '999', tk1 = '6457', tk5_val = 'NQ' WHERE fringe_code in ('POS')
 		update #tResultFinal set tk5_val = 'QE' WHERE fringe_code in ('CASTEVER', 'DVF')
 
 	  --testing
