@@ -9,6 +9,8 @@ GO
 CREATE PROCEDURE [CapsPay].[rp_sick_time_accrual_data_excel_west_holly]
     @P_Client_Sick_Time_Pool_Ids VARCHAR(MAX) ,
     @P_Client_Ids VARCHAR(MAX) ,-- Client Number 
+	@P_Rule_Ids VARCHAR(2000),
+	@P_Work_State VARCHAR(2000),
     @P_Invoice_Date_From DATE ,-- invoice date
     @P_Invoice_Date_To DATE ,-- invoice date    
     @P_Ssn_From VARCHAR(50) ,-- SSN
@@ -71,6 +73,30 @@ AS
             + REPLACE(@P_Client_Sick_Time_Pool_Ids, ',', ' UNION ALL Select ');
 
         EXEC sp_executesql @Sql;
+			DROP TABLE IF EXISTS #tmp_rule_id;
+		CREATE TABLE #tmp_rule_id
+		(
+			rule_id INT
+		);
+
+		SET @Sql = N'INSERT INTO #tmp_client_id Select ' + REPLACE(@P_Rule_Ids, ',', ' UNION ALL Select ');
+
+		EXEC sp_executesql @Sql;
+
+
+		--SET @P_Work_State = '''' + REPLACE(@P_Work_State, ',', ''',''');
+
+		DROP TABLE IF EXISTS #tmp_work_state
+		CREATE TABLE #tmp_work_state
+		(
+			work_state VARCHAR(20)
+		);
+
+		   SET @Sql
+            = N'INSERT INTO #tmp_work_state Select ' + N'''' + REPLACE(@P_Work_State, ',', ''' UNION ALL SELECT ''')
+              + N'''';
+	
+		EXEC sp_executesql @Sql;
 
 		 DROP TABLE IF EXISTS #tmp_Hollywood_sick_accrual_rule;
         SELECT sr.Rule_Id
@@ -282,10 +308,12 @@ AS
         CREATE TABLE #tresult
             (
               id INT IDENTITY ,
+			   ruleName VARCHAR(100),
               clientid VARCHAR(100) ,
               client_sick_time_pool_id VARCHAR(100) ,
               eoremployeeid VARCHAR(100) ,
               ssn VARCHAR(20) ,
+			   employeeType VARCHAR(20),
               workstate VARCHAR(50) ,
               city VARCHAR(100) ,
               workedhours VARCHAR(100) ,
@@ -301,10 +329,12 @@ AS
             );
 
         INSERT  INTO #tresult
-                SELECT  'clientId' ,
+                SELECT  'ruleName',
+				        'clientId' ,
                         'client_sick_time_pool_id' ,
                         'eorEmployeeId' ,
                         'SSN' ,
+						'employeeType',
                         'State' ,
                         'City' ,
                         'Current Year Worked Hours' ,
@@ -319,7 +349,8 @@ AS
                         'Is Elgible';
 
         INSERT  INTO #tresult
-                SELECT  s_data.client_id AS clientId ,
+                SELECT  sick.rule_name AS ruleName,
+				        s_data.client_id AS clientId ,
                         s_data.client_sick_time_pool_id ,
                         s_data.eor_employee_id AS eorEmployeeId ,
                         CASE WHEN ISNULL(@P_Show_SSN, 0) = 0
@@ -328,6 +359,7 @@ AS
                                                               4))
                              ELSE emp_master.SSN
                         END AS ssn ,
+						emptype.Employee_Type AS employeeType,
                         s_data.work_state AS workState ,
                          CASE WHEN sick.Rule_Name='CA WEST HOLLYWOOD COMPENSATED SICK' THEN
                        'WEHO (SICK)' WHEN sick.Rule_Name='CA WEST HOLLYWOOD COMPENSATED PTO' THEN
@@ -358,6 +390,8 @@ AS
                                                               AND sick.client_id = s_data.client_id
                                                               AND sick.is_pool = s_data.is_pool
                         INNER JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = s_data.eor_employee_id
+						INNER JOIN CapsPay.Aa_Employee_Type emptype ON emptype.Employee_Type_Id = emp.Employee_Type_Id
+						AND emptype.Is_Deleted=0
                         LEFT JOIN CapsPay.Eo_Eor_Employee_Master emp_master ON emp_master.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
                                                               AND emp_master.Is_Deleted = 0
                         INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = s_data.client_id
@@ -365,7 +399,8 @@ AS
                         AND s_data.is_pool = 0
                         AND cl.Is_Deleted = 0
                 UNION ALL
-                SELECT  s_data.client_id AS clientId ,
+                SELECT  sick.rule_name AS ruleName,
+				        s_data.client_id AS clientId ,
                         s_data.client_sick_time_pool_id ,
                         s_data.eor_employee_id AS eorEmployeeId ,
                         CASE WHEN ISNULL(@P_Show_SSN, 0) = 0
@@ -374,6 +409,7 @@ AS
                                                               4))
                              ELSE emp_master.SSN
                         END AS ssn ,
+						emptype.Employee_Type AS employeeType,
                         s_data.work_state AS workState ,
                         CASE WHEN sick.Rule_Name='CA WEST HOLLYWOOD COMPENSATED SICK' then
                        'WEHO (SICK)' WHEN sick.Rule_Name='CA WEST HOLLYWOOD COMPENSATED PTO' THEN
@@ -404,6 +440,8 @@ AS
                                                               AND sick.client_sick_time_pool_id = s_data.client_sick_time_pool_id
                                                               AND sick.is_pool = s_data.is_pool
                         INNER JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = s_data.eor_employee_id
+						INNER JOIN CapsPay.Aa_Employee_Type emptype ON emptype.Employee_Type_Id = emp.Employee_Type_Id
+						AND emptype.Is_Deleted=0
                         LEFT JOIN CapsPay.Eo_Eor_Employee_Master emp_master ON emp_master.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
                                                               AND emp_master.Is_Deleted = 0
                         INNER JOIN CapsPay.Cl_Client_Sick_Time_Pool cl_sick_pool ON cl_sick_pool.Client_Sick_Time_Pool_Id = s_data.client_sick_time_pool_id
@@ -413,14 +451,15 @@ AS
                 ORDER BY emp_master.Last_Name ,
                         emp_master.First_Name;
 
-        SELECT  CONCAT(ssn, @Field_Delimiter, lastname, @Field_Delimiter,
-                       firstname, @Field_Delimiter, workstate,
+        SELECT   CONCAT(ssn, @Field_Delimiter, lastname, @Field_Delimiter,
+                       firstname, @Field_Delimiter,  employeeType, @Field_Delimiter,workstate,
                        @Field_Delimiter, city, @Field_Delimiter, workedhours,
                        @Field_Delimiter, totalhoursaccrued, @Field_Delimiter,
                        totalsicktimetaken, @Field_Delimiter, remainingsicktime,
                        @Field_Delimiter, totalsicktimeavailable,
                        @Field_Delimiter, iseligible, @Field_Delimiter,
-                       REPLACE(clientname, ',', ' '))
+                       REPLACE(clientname, ',', ' '), @Field_Delimiter,
+                       REPLACE(ruleName, ',', ' '))
         FROM    #tresult
         ORDER BY id;
 
