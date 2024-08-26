@@ -14,8 +14,8 @@ CREATE PROCEDURE [CapsPay].[rp_sick_time_accrual_data]
     @P_Ssn_To VARCHAR(50) ,-- SSN,
     @P_Show_SSN BIT ,
     @P_Eor_Id SMALLINT=1,
-	@P_Rule_Ids  VARCHAR(MAX),
-	@P_Work_State  VARCHAR(MAX)
+	@P_Rule_Ids  VARCHAR(1000),
+	@P_Work_State  VARCHAR(300)
 AS
     BEGIN
         SET NOCOUNT ON;
@@ -72,7 +72,7 @@ AS
 			rule_id INT
 		);
 
-		SET @Sql = N'INSERT INTO #tmp_client_id Select ' 
+		SET @Sql = N'INSERT INTO #tmp_rule_id Select ' 
 		       + REPLACE(@P_Rule_Ids, ',', ' UNION ALL Select ');
 
 		EXEC sp_executesql @Sql;
