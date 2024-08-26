@@ -31,6 +31,7 @@ import com.capspay.dto.combo.*;
 import com.capspay.dto.common.PayrollInputCrewTimecardDto;
 import com.capspay.dto.projects.*;
 import com.capspay.dto.timecard.*;
+import com.capspay.model.batch.FileInput;
 import com.capspay.model.common.TcHtgLog;
 import com.capspay.model.setup.Contract;
 import com.capspay.service.setup.ContractUnionScheduleService;
@@ -408,7 +409,10 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			}
 			//update review log here
 			try{
-				batchDao.saveFileReviewLog(null,action,batchId,"Batch",updateUser);
+				List<Integer> fileInputIds=batchDao.getFileInputIds(batchId);
+				if(!fileInputIds.isEmpty() && fileInputIds.size()>0) {
+					batchDao.saveFileReviewLog(fileInputIds.get(0), action, batchId, "Batch", updateUser);
+				}
 			}catch(Exception e){
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			}
