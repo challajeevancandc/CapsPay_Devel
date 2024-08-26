@@ -44,9 +44,6 @@ public class EorEmployeeClient implements Serializable {
 	
 	@Column(name = "Created_On", updatable = false)
 	private Date createDatetime;
-	
-	@Column(name = "Last_Payroll_Input_Id")
-	private Long lastPayrollInputId;
 
 	public Integer getEorEmployeeClientId() {
 		return eorEmployeeClientId;
@@ -118,13 +115,5 @@ public class EorEmployeeClient implements Serializable {
 
 	public void setCreateDatetime(Date createDatetime) {
 		this.createDatetime = createDatetime;
-	}
-
-	public Long getLastPayrollInputId() {
-		return lastPayrollInputId;
-	}
-
-	public void setLastPayrollInputId(Long lastPayrollInputId) {
-		this.lastPayrollInputId = lastPayrollInputId;
 	}
 }
