@@ -33,7 +33,7 @@ BEGIN
                AND ps.Is_Deleted = 0
     WHERE MONTH(Pay_Date) = MONTH(GETDATE())
           AND YEAR(Pay_Date) = YEAR(GETDATE())
-          AND ISNULL(ps.Employee_Type_Id, 0) != 2;;
+          AND ISNULL(ps.Employee_Type_Id, 0) != 2;
 
 
     DROP TABLE IF EXISTS #tmp_results;
