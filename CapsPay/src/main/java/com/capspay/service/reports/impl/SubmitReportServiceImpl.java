@@ -2449,7 +2449,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 								}
 							}
 						} catch (Exception e) {
-							commonDao.saveAPILog(methodName,"SubmitReportServiceImpl", "Exception Occurred : "+ExceptionUtils.getStackTrace(e), preInvoiceAudit.getUserId());
+							commonDao.saveAPILog(methodName,"SubmitReportServiceImpl", "Exception Occurred : "+"for this invoice group Id"+invoiceGroupId +ExceptionUtils.getStackTrace(e), preInvoiceAudit.getUserId());
 						}
 					}
 				}
