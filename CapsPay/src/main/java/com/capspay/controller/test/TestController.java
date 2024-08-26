@@ -39,7 +39,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
-
+import com.capspay.quartz.schedule.AutomateUploadExperianExportFileService;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -54,6 +54,9 @@ public class TestController extends ErrorHandlingController {
 
     @Autowired
     SubmitReportController submitReportController;
+
+    @Autowired
+    AutomateUploadExperianExportFileService experian;
 
     @RequestMapping(value = "/testController/downloadChecksFromFMS", method = RequestMethod.POST, headers = "Accept=application/json")
     @ResponseBody
@@ -98,6 +101,15 @@ public class TestController extends ErrorHandlingController {
             return "File does not exist";
 
         }
+    }
+
+    @RequestMapping(value = "/testController/testExperianJob", method = RequestMethod.POST, headers = "Accept=application/json")
+    @ResponseBody
+    public String testExperianJob() throws Exception {
+        if(!"capspay-prod".equalsIgnoreCase(CommonUtil.appName())) {
+            experian.experianJobProcess();
+        }
+        return "experain completed";
     }
 
 }
