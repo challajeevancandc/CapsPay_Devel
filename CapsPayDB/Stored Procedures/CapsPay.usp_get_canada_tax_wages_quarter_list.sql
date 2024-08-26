@@ -32,7 +32,8 @@ BEGIN
             ON eor.Eor_Employee_Id = ps.Eor_Employee_Id
                AND ps.Is_Deleted = 0
     WHERE DATEPART(QUARTER, Pay_Date) = DATEPART(QUARTER, GETDATE())
-          AND YEAR(Pay_Date) = YEAR(GETDATE());
+          AND YEAR(Pay_Date) = YEAR(GETDATE())
+          AND ISNULL(ps.Employee_Type_Id, 0) != 2;
 
 
     DROP TABLE IF EXISTS #tmp_results;
@@ -120,8 +121,7 @@ BEGIN
     WHERE ps.Is_Deleted = 0
           AND tcg.Is_Taxable = 1
           AND COALESCE(proj_loc.Country, loc.Country) = 'CA'
-          AND COALESCE(tcg.Is_Cfwt_Exempt, tch.Is_Cfwt_Exempt, 0) = 0
-          AND ISNULL(emp.Employee_Type_Id, 0) != 2;
+          AND COALESCE(tcg.Is_Cfwt_Exempt, tch.Is_Cfwt_Exempt, 0) = 0;
 
 
     INSERT INTO #tmp_results
@@ -187,8 +187,7 @@ BEGIN
           AND tce.Is_Taxable = 1
           AND COALESCE(proj_loc.Country, loc.Country) = 'CA'
           AND loc.Loc_State = cti.Province_Abbreviation
-          AND ISNULL(tch.Is_Cfwt_Exempt, 0) = 0
-          AND ISNULL(emp.Employee_Type_Id, 0) != 2;
+          AND ISNULL(tch.Is_Cfwt_Exempt, 0) = 0;
 
     INSERT INTO #tmp_results
     (
@@ -253,8 +252,7 @@ BEGIN
           AND tco.Is_Taxable = 1
           AND COALESCE(proj_loc.Country, loc.Country) = 'CA'
           AND loc.Loc_State = cti.Province_Abbreviation
-          AND ISNULL(tch.Is_Cfwt_Exempt, 0) = 0
-          AND ISNULL(emp.Employee_Type_Id, 0) != 2;
+          AND ISNULL(tch.Is_Cfwt_Exempt, 0) = 0;
 
     SELECT employeeId,
            MAX(timecardHeaderId) AS timecardHeaderId,
