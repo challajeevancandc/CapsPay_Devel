@@ -54,7 +54,9 @@ public class DeductionDaoImpl implements DeductionDao {
 	@Override
 	public TimecardDeduction saveOrUpdateTimecardDeduction(TimecardDeduction timecardDeduction) {
 		logger.info("DeductionDaoImpl -> saveOrUpdateTimecardDeduction");
-		return entityManager.merge(timecardDeduction);
+		timecardDeduction =  entityManager.merge(timecardDeduction);
+		entityManager.flush();
+		return timecardDeduction;
 	}
 	
 	@Override
