@@ -11,7 +11,8 @@ CREATE PROCEDURE [CapsPay].[rp_Sick_Time_Accural_Group]
     @P_Ssn_To VARCHAR(50),-- SSN,
     @P_Show_SSN BIT ,
     @P_Eor_Id SMALLINT,-- peor
-	@P_Report_Id TINYINT--1 for Sick_Time_Accural
+	@P_Report_Id TINYINT
+	                   --1 for Sick_Time_Accural
 					  --2 for West_Hollywood
 					  --3 for General_sick_time
 					  --4 for SF PUBLIC HEALTH EMERGENCY LEAVE
@@ -390,7 +391,9 @@ ELSE
                 cl.Am_Customer_Num AS customerNumber ,
                 CASE WHEN tmp_sdata.is_eligible = 1 THEN 'Y'
                      ELSE 'N'
-                END AS isEligible
+                END AS isEligible,
+				sick.Rule_Name AS ruleName,
+				emptype.Employee_Type AS employeeType
         FROM    #tmp_employee_sick_time_data tmp_sdata
                 INNER JOIN #tmp_bal_cap sick ON sick.rule_id = tmp_sdata.rule_id
                                                 AND sick.eor_employee_id = tmp_sdata.eor_employee_id
@@ -398,6 +401,8 @@ ELSE
                                                 AND sick.is_pool = tmp_sdata.is_pool
       -- AND sick.is_deleted = 0
                 INNER JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = tmp_sdata.eor_employee_id
+				INNER JOIN CapsPay.Aa_Employee_Type emptype ON emptype.Employee_Type_Id = emp.Employee_Type_Id
+				AND emptype.Is_Deleted=0
                 LEFT JOIN CapsPay.Eo_Eor_Employee_Master emp_master ON emp_master.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
                                                               AND emp_master.Is_Deleted = 0
                 INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = tmp_sdata.client_id
@@ -439,13 +444,17 @@ ELSE
                 cl_sick_pool.Pool_Name AS customerNumber ,
                 CASE WHEN tmp_sdata.is_eligible = 1 THEN 'Y'
                      ELSE 'N'
-                END AS isEligible
+                END AS isEligible,
+				sick.Rule_Name AS ruleName,
+				emptype.Employee_Type AS employeeType
         FROM    #tmp_employee_sick_time_data tmp_sdata
                 INNER JOIN #tmp_bal_cap sick ON sick.rule_id = tmp_sdata.rule_id
                                                 AND sick.eor_employee_id = tmp_sdata.eor_employee_id
                                                 AND sick.client_sick_time_pool_id = tmp_sdata.client_sick_time_pool_id
                                                 AND sick.is_pool = tmp_sdata.is_pool
                 INNER JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = tmp_sdata.eor_employee_id
+				INNER JOIN CapsPay.Aa_Employee_Type emptype ON emptype.Employee_Type_Id = emp.Employee_Type_Id
+				AND emptype.Is_Deleted=0
                 INNER JOIN CapsPay.Eo_Eor_Employee_Master emp_master ON emp_master.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
                                                               AND emp_master.Is_Deleted = 0
                 INNER JOIN CapsPay.Cl_Client_Sick_Time_Pool cl_sick_pool ON cl_sick_pool.Client_Sick_Time_Pool_Id = tmp_sdata.client_sick_time_pool_id
