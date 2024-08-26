@@ -31,6 +31,7 @@ import com.capspay.dto.combo.*;
 import com.capspay.dto.common.PayrollInputCrewTimecardDto;
 import com.capspay.dto.projects.*;
 import com.capspay.dto.timecard.*;
+import com.capspay.model.batch.FileInput;
 import com.capspay.model.common.TcHtgLog;
 import com.capspay.model.setup.Contract;
 import com.capspay.service.setup.ContractUnionScheduleService;
@@ -405,8 +406,17 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				note.setParentKey(batchId);
 				note.setIsShowOnInvoice(0);
 				noteDao.saveOrUpdateNote(note);
-			} 
-			return timecardDto;
+			}
+			//update review log here
+			try{
+				List<Integer> fileInputIds=batchDao.getFileInputIds(batchId);
+				for(Integer fiID:fileInputIds) {
+					batchDao.saveFileReviewLog(fiID, action, batchId, "Batch", updateUser);
+				}
+			}catch(Exception e){
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			}
+		return timecardDto;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;

@@ -182,7 +182,7 @@ public class StudioPlusOrganizationService {
 			if(response.getStatusLine().getStatusCode() == 200) {
 				entity = response.getEntity();
 			} else {
-				commonDao.saveAPILog(methodName, "callPostAPI", "Status code received other than 200 from Studio+ "+response.getStatusLine().getStatusCode()+ " reason due to "+response.getStatusLine().getReasonPhrase() ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
+				commonDao.saveAPILog(methodName, "callPostAPI", "Status code received other than 200 from Studio+ "+" for the request: "+varString+" and response Status: "+response.getStatusLine().getStatusCode()+ " reason due to "+response.getStatusLine().getReasonPhrase() ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 			}
 			if(entity != null) {
 				ObjectMapper objectMapper = CommonUtil.mapper;
