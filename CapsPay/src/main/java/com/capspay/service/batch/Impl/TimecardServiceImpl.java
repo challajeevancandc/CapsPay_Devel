@@ -405,8 +405,14 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				note.setParentKey(batchId);
 				note.setIsShowOnInvoice(0);
 				noteDao.saveOrUpdateNote(note);
-			} 
-			return timecardDto;
+			}
+			//update review log here
+			try{
+				batchDao.saveFileReviewLog(null,action,batchId,"Batch",updateUser);
+			}catch(Exception e){
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			}
+		return timecardDto;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
