@@ -27,13 +27,18 @@ public class AuditReportUtil {
 	public static ReportAuditDto buildInitialAuditRow(Map<String,String> parameters) 
 	{
 		ReportAuditDto auditRow = new ReportAuditDto();
-		auditRow.setFileName(parameters.get("uniqFilename"));
-		auditRow.setFileExt(parameters.get("fileExt"));
+		if(!"".equalsIgnoreCase(CommonUtil.nullCheck(parameters.get("uniqFilename")))) {
+			auditRow.setFileName(parameters.get("uniqFilename"));
+		}
+		if(!"".equalsIgnoreCase(CommonUtil.nullCheck(parameters.get("fileExt")))){
+			auditRow.setFileExt(parameters.get("fileExt"));
+		}
 		if(!"".equalsIgnoreCase(CommonUtil.nullCheck(parameters.get("reportId")))){
 			auditRow.setReportId(parseInt(parameters.get("reportId")));
-
 		}
-		auditRow.setReportNameId(parameters.get("reportName"));
+		if(!"".equalsIgnoreCase(CommonUtil.nullCheck(parameters.get("reportName")))) {
+			auditRow.setReportNameId(parameters.get("reportName"));
+		}
 		if(!"".equalsIgnoreCase(CommonUtil.nullCheck(parameters.get("reportGroupId")))){
 			auditRow.setReportGroupId(parseInt(parameters.get("reportGroupId")));
 		}
@@ -49,10 +54,18 @@ public class AuditReportUtil {
 		if(!"".equalsIgnoreCase(CommonUtil.nullCheck(parameters.get("peor")))) {
 			auditRow.setEorId(parseInt(parameters.get("peor")));
 		}
-		auditRow.setReportSubmitType(parameters.get("reportSubmitType"));
-		auditRow.setCrystal(parameters.get("isCrystal").equals("1"));
-		auditRow.setPdfOnly(parameters.get("pdfOnly").equals("1"));
-		auditRow.setUserViewable(parameters.get("userViewable").equals("1"));
+		if(!"".equalsIgnoreCase(CommonUtil.nullCheck(parameters.get("reportSubmitType")))){
+			auditRow.setReportSubmitType(parameters.get("reportSubmitType"));
+		}
+		if(!"".equalsIgnoreCase(CommonUtil.nullCheck(parameters.get("isCrystal")))){
+			auditRow.setCrystal(parameters.get("isCrystal").equals("1"));
+		}
+		if(!"".equalsIgnoreCase(CommonUtil.nullCheck(parameters.get("pdfOnly")))){
+			auditRow.setPdfOnly(parameters.get("pdfOnly").equals("1"));
+		}
+		if(!"".equalsIgnoreCase(CommonUtil.nullCheck(parameters.get("userViewable")))){
+			auditRow.setUserViewable(parameters.get("userViewable").equals("1"));
+		}
 		auditRow.setCreatedOn(new Date());
 		auditRow.setViewedCount(0);
 
@@ -82,57 +95,63 @@ public class AuditReportUtil {
 			ReportAuditDto auditRowDto = new ReportAuditDto();
 			if (!"".equalsIgnoreCase(CommonUtil.nullCheck(parameters.get("reportAuditId")))) {
 				auditRowDto.setReportAuditId(parseInt(parameters.get("reportAuditId")));
-
 			}
 			keys.remove("reportAuditId");
-			auditRowDto.setFileName(parameters.get("uniqFilename"));
+			if(!"".equalsIgnoreCase(CommonUtil.nullCheck(parameters.get("uniqFilename")))){
+				auditRowDto.setFileName(parameters.get("uniqFilename"));
+			}
 			keys.remove("uniqFilename");
-			auditRowDto.setFileExt(parameters.get("fileExt"));
+			if(!"".equalsIgnoreCase(CommonUtil.nullCheck(parameters.get("fileExt")))){
+				auditRowDto.setFileExt(parameters.get("fileExt"));
+			}
 			keys.remove("fileExt");
 			if (!"".equalsIgnoreCase(CommonUtil.nullCheck(parameters.get("reportId")))) {
 				auditRowDto.setReportId(parseInt(parameters.get("reportId")));
-
 			}
 			keys.remove("reportId");
-			auditRowDto.setReportNameId(parameters.get("reportName"));
+			if(!"".equalsIgnoreCase(CommonUtil.nullCheck(parameters.get("reportName")))){
+				auditRowDto.setReportNameId(parameters.get("reportName"));
+			}
 			keys.remove("reportName");
 			if (!"".equalsIgnoreCase(CommonUtil.nullCheck(parameters.get("reportGroupId")))) {
 				auditRowDto.setReportGroupId(parseInt(parameters.get("reportGroupId")));
-
 			}
 			keys.remove("reportGroupId");
 			if (!"".equalsIgnoreCase(CommonUtil.nullCheck(parameters.get("idInvoiceGroup")))) {
 				auditRowDto.setInvoiceGroupId(parseLong(parameters.get("idInvoiceGroup")));
-
 			}
 			keys.remove("idInvoiceGroup");
 			if (!"".equalsIgnoreCase(CommonUtil.nullCheck(parameters.get("idBatch")))) {
 				auditRowDto.setBatchId(parseLong(parameters.get("idBatch")));
-
 			}
 			keys.remove("idBatch");
 			if (!"".equalsIgnoreCase(CommonUtil.nullCheck(parameters.get("idProject")))) {
 				auditRowDto.setProjectId(parseInt(parameters.get("idProject")));
-
 			}
 			keys.remove("idProject");
 			if (!"".equalsIgnoreCase(CommonUtil.nullCheck(parameters.get("pUserId")))) {
 				auditRowDto.setSecurityUserId(parseInt(parameters.get("pUserId")));
-
 			}
 			keys.remove("pUserId");
 			if (!"".equalsIgnoreCase(CommonUtil.nullCheck(parameters.get("peor")))) {
 				auditRowDto.setEorId(parseInt(parameters.get("peor")));
-
 			}
 			keys.remove("peor");
-			auditRowDto.setReportSubmitType(parameters.get("reportSubmitType"));
+			if(!"".equalsIgnoreCase(CommonUtil.nullCheck(parameters.get("reportSubmitType")))) {
+				auditRowDto.setReportSubmitType(parameters.get("reportSubmitType"));
+			}
 			keys.remove("reportSubmitType");
-			auditRowDto.setCrystal(parameters.get("isCrystal").equals("1"));
+			if(!"".equalsIgnoreCase(CommonUtil.nullCheck(parameters.get("isCrystal")))) {
+				auditRowDto.setCrystal(parameters.get("isCrystal").equals("1"));
+			}
 			keys.remove("isCrystal");
-			auditRowDto.setPdfOnly(parameters.get("pdfOnly").equals("1"));
+			if(!"".equalsIgnoreCase(CommonUtil.nullCheck(parameters.get("pdfOnly")))) {
+				auditRowDto.setPdfOnly(parameters.get("pdfOnly").equals("1"));
+			}
 			keys.remove("pdfOnly");
-			auditRowDto.setUserViewable(parameters.get("userViewable").equals("1"));
+			if(!"".equalsIgnoreCase(CommonUtil.nullCheck(parameters.get("userViewable")))) {
+				auditRowDto.setUserViewable(parameters.get("userViewable").equals("1"));
+			}
 			keys.remove("userViewable");
 			keys.remove("idBatch");
 

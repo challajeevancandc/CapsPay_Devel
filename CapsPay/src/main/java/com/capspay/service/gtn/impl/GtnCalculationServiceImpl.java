@@ -1164,7 +1164,7 @@ import com.symmetry.ste.FederalFilingStatus;
 		BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 		BeanUtils.copyProperties(reportAudit, auditRowDto);
 		logger.debug("reportAudit.getReportAuditId() : " + reportAudit.getReportAuditId());
-		commonDao.saveAPILog(methodName,"ReportAuditRow", "ReportAuditRow Group Id "+auditRowDto.getReportAuditId(),null);
+		commonDao.saveAPILog(methodName,"ReportAuditRow", "ReportAuditRow Group Id "+auditRowDto.getReportAuditId()+"and ReportId is"+auditRowDto.getReportId(),null);
 		if (reportAudit.getBatchId() == null || reportAudit.getBatchId() == 0) {
 			reportAudit.setBatchId(null);
 		}
@@ -1193,7 +1193,7 @@ import com.symmetry.ste.FederalFilingStatus;
 		auditRowDto.setReportAuditId(reportAudit.getReportAuditId());
 	}catch(Exception e) {
 		logger.info("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-		commonDao.saveAPILog(methodName, "Reports fails due to "+auditRowDto.getReportGroupId(), "Exception Message : "+ ExceptionUtils.getStackTrace(e), null);
+		commonDao.saveAPILog(methodName, "Reports fails due to ReportGroupId is"+auditRowDto.getReportGroupId()+" "+" and ReportId is "+auditRowDto.getReportId(), "Exception Message : "+ ExceptionUtils.getStackTrace(e), null);
 		throw e;
 	}
 		return auditRowDto;
@@ -1235,7 +1235,7 @@ import com.symmetry.ste.FederalFilingStatus;
 		logger.info("report is going to save submit ");
         commonDao.saveAPILog(methodName,"SubmitReportAuditRow", "report is going to save submit SubmitReportAuditRow "+auditRowDto.getReportAuditId(),null);
 		reportAudit = gtnCalculationDao.saveSubmitReportAuditRow(reportAudit);
-		commonDao.saveAPILog(methodName,"GtnCalculationServiceImpl -> saveSubmitReportAuditRow", ""+reportAudit , "");
+		commonDao.saveAPILog(methodName,"GtnCalculationServiceImpl -> saveSubmitReportAuditRow", "report is save after SubmitReportAuditRow for that ReportAuditId is "+reportAudit.getReportAuditId()+" and ReportId is "+reportAudit.getReportId() , "");
 		auditRowDto.setReportAuditId(reportAudit.getReportAuditId());
 		logger.info("report is going to set the value ");
 		}
