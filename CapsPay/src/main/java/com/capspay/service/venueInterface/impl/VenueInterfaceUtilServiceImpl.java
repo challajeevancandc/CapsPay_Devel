@@ -455,7 +455,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
                         hourTimecardDto.setIsHomeState(1);
                     }
                 }
-
+                hourTimecardDto.setSource(SourceUtil.getSourceByValue(8));
                 hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto,null);
                 commonDao.saveAPILog("processVenueTimecards","Timecard Created","Timecard Created for Timecard Id : "+hourTimecardDto.getTimecardHeaderId(),job.getVenueBatch().getUpdateUser()+"");
                 if (homeStateDto != null && homeStateDto.getIsError() == 1) {
