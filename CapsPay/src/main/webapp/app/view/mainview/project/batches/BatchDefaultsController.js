@@ -539,7 +539,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
     },
     onEndDateChange: function (field, newValue, oldValue, eOpts) {
         var me = this;
-        if(field.picker != undefined && !field.picker.isVisible()) {
+        if(field.picker == undefined || !field.picker.isVisible()) {
             if (me.lookupReference('startDate').getValue() != undefined && me.lookupReference('endDate').getValue() != undefined && Ext.isDate(me.lookupReference('endDate').getValue()) && Ext.isDate(me.lookupReference('startDate').getValue())) {
                 me.dateValidations(field, newValue, oldValue);
             }
