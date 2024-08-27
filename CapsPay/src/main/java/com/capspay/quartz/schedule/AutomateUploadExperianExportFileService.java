@@ -3,6 +3,8 @@ package com.capspay.quartz.schedule;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.EorDao;
 import com.capspay.dto.eor.ExperianExportRequestDto;
+import com.capspay.utils.EmailService;
+import java.util.ResourceBundle;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,6 +38,10 @@ public class AutomateUploadExperianExportFileService {
     @Autowired
     private CommonDao commonDao;
 
+
+    @Autowired
+    private EmailService emailService;
+
     String scheduleJob = "Experian_Export";
     public void exportExperianGeneratedFiles() throws IOException {
         String methodName = new Throwable().getStackTrace()[0].getMethodName();
@@ -52,9 +58,10 @@ public class AutomateUploadExperianExportFileService {
              experianJobProcess();
         }
     }
-    public void experianJobProcess(){
-        String methodName = new Throwable().getStackTrace()[0].getMethodName();
-        Integer expUserId = 37600;
+        public void experianJobProcess(){
+            String methodName = new Throwable().getStackTrace()[0].getMethodName();
+            Integer expUserId = 37600; // export User Id
+            String fileName = "";
             try {
                 int[] eorType = {1, 3};
                 for (int i = 0; i < eorType.length; i++) {
@@ -81,16 +88,20 @@ public class AutomateUploadExperianExportFileService {
                         DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyyMMdd HHmmss");
                         String timestamp = LocalDateTime.now().format(dateFormatter);
                         String staticFilePath = folderPath + "CastandCrew_" + eorTypePathNumber;
+                        fileName = "CastandCrew_" + eorTypePathNumber;
                         String staticArchiveFilePath = archiveFolderPath + "CastandCrew_" + eorTypePathNumber;
                         if (expType[j] == 1) {
                             filePath = staticFilePath + timestamp + "_EMPLOYEEPAYROLL_EESV1" + ".txt";
                             archiveFilePath = staticArchiveFilePath + timestamp + "_EMPLOYEEPAYROLL_EESV1" + ".txt";
+                            fileName = fileName + timestamp + "_EMPLOYEEPAYROLL_EESV1" + ".txt" +"\n";
                         } else if (expType[j] == 2) {
                             filePath = staticFilePath + timestamp + "_LOCATION_EESV1" + ".txt";
                             archiveFilePath = staticArchiveFilePath + timestamp + "_LOCATION_EESV1" + ".txt";
+                            fileName = fileName + timestamp + "_LOCATION_EESV1" + ".txt"+"\n";
                         } else if (expType[j] == 3) {
                             filePath = staticFilePath + timestamp + "_PAYCODE_EESV1" + ".txt";
                             archiveFilePath = staticArchiveFilePath + timestamp + "_PAYCODE_EESV1" + ".txt";
+                            fileName = fileName + timestamp + "_PAYCODE_EESV1" + ".txt"+"\n";
                         }
                         commonDao.saveAPILog(methodName, scheduleJob, "File Path Name for  EXPERIANEXPORT JOb is  - " + filePath.replaceAll(" ", "_"), "");
                         BufferedWriter writer1 = new BufferedWriter(new FileWriter(filePath.replaceAll(" ", "_")));
@@ -119,14 +130,18 @@ public class AutomateUploadExperianExportFileService {
                         writer2.close();
                     }
                 }
+                sendMail("Experian Job has been successfully completed with File names "+ "\n" + fileName, "Experian Export Process Completed Successfully");
             } catch (FileNotFoundException fnfe) {
                 commonDao.saveAPILog(methodName, scheduleJob, "Error Occurred For the Job is - " + fnfe.getMessage(), "");
+                sendMail("Experian Job has been failed for below reason :"+ fnfe.getMessage(), "Experian Export Process Failed ");
                 throw new RuntimeException(fnfe);
             } catch (IOException ioe) {
                 commonDao.saveAPILog(methodName, scheduleJob, "Error Occurred For the Job is - " + ioe.getMessage(), "");
+                sendMail("Experian Job has been failed for below reason :"+ ioe.getMessage(), "Experian Export Process Failed");
                 throw new RuntimeException(ioe);
             } catch (Exception e) {
                 commonDao.saveAPILog(methodName, scheduleJob, "Error Occurred For the Job is - " + e.getMessage(), "");
+                sendMail("Experian Job has been failed for below reason :"+ e.getMessage(), "Experian Export Process Failed");
                 throw new RuntimeException(e);
             }
         }
@@ -141,5 +156,16 @@ public class AutomateUploadExperianExportFileService {
             }
         }
         return sb.toString();
+    }
+
+    public void sendMail(String msg, String subject){
+        ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+        String serverEnvironment = resource.getString("serverEnvironment");
+        String environmentName = "";
+        if (!"PROD".equals(serverEnvironment)) {
+            environmentName = serverEnvironment;
+        }
+        emailService.sendEmail(environment.getProperty("CAPSPAY_DEV_EMAIL"), null, subject +" - "+environmentName, msg);
+
     }
 }
