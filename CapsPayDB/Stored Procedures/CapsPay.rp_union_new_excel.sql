@@ -588,7 +588,7 @@ AS
                               0 is_union_ded,
                               CONVERT(VARCHAR(100), NULL) AS rate_group,
                               isnull(tcha.is_negative_adjustment, 0) AS is_negative_adjustment,
-							  su_loc.loc_code+' - '+ proj_loc.Zip AS  Location_Id,
+							  su_loc.loc_code AS  Location_Id,
 							  IIF(tt.Timecard_Type='HRC',tcg.Work_End_Date,DATEADD(DAY, 6, tch.Start_Of_Week)) AS Week_ending_date
                    FROM       #tmp_rate_group_tch_id
                    INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = #tmp_Rate_Group_Tch_Id.timecard_header_id
@@ -723,7 +723,7 @@ AS
                               0 is_union_ded,
                               CONVERT(VARCHAR(100), NULL) AS rate_group,
                               isnull(tcha.is_negative_adjustment, 0),
-							  su_loc.loc_code+' - '+ proj_loc.Zip AS  Location_Id,
+							  su_loc.loc_code AS  Location_Id,
 							  IIF(tt.Timecard_Type='HRC',tcg.Work_End_Date,DATEADD(DAY, 6, tch.Start_Of_Week)) AS week_ending_date
                    FROM       #tmp_rate_group_tch_id
                    INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = #tmp_Rate_Group_Tch_Id.timecard_header_id
@@ -852,7 +852,7 @@ AS
                               0 is_union_ded,
                               CONVERT(VARCHAR(100), NULL) AS rate_group,
                               isnull(tcha.is_negative_adjustment, 0),
-							  su_loc.loc_code+' - '+ proj_loc.Zip AS  Location_Id,
+							  su_loc.loc_code AS  Location_Id,
 							  '' AS week_ending_date
                    FROM       #tmp_rate_group_tch_id
                    INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = #tmp_Rate_Group_Tch_Id.timecard_header_id
@@ -1116,7 +1116,7 @@ AS
                               0 is_union_ded,
                               CONVERT(VARCHAR(100), NULL) AS rate_group,
                               isnull(tcha.is_negative_adjustment, 0) AS is_negative_adjustment,
-							  su_loc.loc_code+' - '+ proj_loc.Zip AS  Location_Id,
+							  su_loc.loc_code AS  Location_Id,
 							  IIF(tt.Timecard_Type='HRC',tcg.Work_End_Date,DATEADD(DAY, 6, tch.Start_Of_Week)) AS Week_ending_date
                    FROM       Capspay.Pr_Invoice_Group ig
                    INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
@@ -1249,7 +1249,7 @@ AS
                               0 is_union_ded,
                               CONVERT(VARCHAR(100), NULL) AS rate_group,
                               isnull(tcha.is_negative_adjustment, 0),
-							  su_loc.loc_code+' - '+ proj_loc.Zip AS  Location_Id,
+							  su_loc.loc_code AS  Location_Id,
 							  IIF(tt.Timecard_Type='HRC',tcg.Work_End_Date,DATEADD(DAY, 6, tch.Start_Of_Week)) AS Week_ending_date
                    FROM       Capspay.Pr_Invoice_Group ig
                    INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
@@ -1376,7 +1376,7 @@ AS
                               0 is_union_ded,
                               CONVERT(VARCHAR(100), NULL) AS rate_group,
                               isnull(tcha.is_negative_adjustment, 0),
-							  su_loc.loc_code+' - '+ proj_loc.Zip AS  Location_Id,
+							  su_loc.loc_code AS  Location_Id,
 							  '' AS Week_ending_date
                    FROM       Capspay.Pr_Invoice_Group ig
                    INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
