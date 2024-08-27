@@ -25,15 +25,15 @@
 		<defaultValueExpression><![CDATA[false]]></defaultValueExpression>
 	</parameter>
 	<parameter name="peor" class="java.lang.Integer"/>
-	<parameter name="pRule_Ids" class="java.lang.String">
+	<parameter name="pRuleName_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pWork_State" class="java.lang.String">
+	<parameter name="pWorkState_from" class="java.lang.String">
 		<parameterDescription><![CDATA[null]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<queryString>
-		<![CDATA[EXEC capspay.rp_sick_time_accrual_data_holly $P{pClientSickPoolIds_from}, $P{pClient_from},  $P{pInvoiceDate_from}, $P{pInvoiceDate_to}, $P{pSSN_from},$P{pSSN_to}, $P{pShowSSN}, $P{peor},$P{pRule_Ids},$P{pWork_State}]]>
+		<![CDATA[EXEC capspay.rp_sick_time_accrual_data_holly $P{pClientSickPoolIds_from}, $P{pClient_from},  $P{pInvoiceDate_from}, $P{pInvoiceDate_to}, $P{pSSN_from},$P{pSSN_to}, $P{pShowSSN}, $P{peor},$P{pRuleName_from},$P{pWorkState_from}]]>
 	</queryString>
 	<field name="clientId" class="java.lang.Integer"/>
 	<field name="client_sick_time_pool_id" class="java.lang.Integer"/>
@@ -58,7 +58,7 @@
 		<groupHeader>
 			<band height="25">
 				<textField>
-					<reportElement uuid="e588906d-099a-4f23-a08b-b6913983a184" x="0" y="0" width="572" height="14"/>
+					<reportElement uuid="e588906d-099a-4f23-a08b-b6913983a184" x="0" y="0" width="679" height="14"/>
 					<textElement textAlignment="Center">
 						<font fontName="Times New Roman" size="12" isBold="true"/>
 					</textElement>
@@ -87,7 +87,7 @@
 					<text><![CDATA[Last Name]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="17c2df2b-a509-41dc-b442-c454082be751" x="180" y="0" width="80" height="28"/>
+					<reportElement uuid="17c2df2b-a509-41dc-b442-c454082be751" x="180" y="0" width="79" height="28"/>
 					<textElement markup="none">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
@@ -166,12 +166,12 @@ Available]]></text>
 					<text><![CDATA[Rule Name]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="f61e6940-87da-4459-bc3e-8bc827b74419" x="261" y="0" width="33" height="28"/>
+					<reportElement uuid="f61e6940-87da-4459-bc3e-8bc827b74419" x="259" y="0" width="34" height="28"/>
 					<textElement textAlignment="Center" markup="none">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
-					<text><![CDATA[Type
-]]></text>
+					<text><![CDATA[Employee
+ Type]]></text>
 				</staticText>
 			</band>
 		</groupHeader>
@@ -209,7 +209,7 @@ Available]]></text>
 				<textFieldExpression><![CDATA[$F{lastName}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="271f08f1-b755-47cc-835a-7388e6e12ac7" x="180" y="0" width="80" height="10"/>
+				<reportElement uuid="271f08f1-b755-47cc-835a-7388e6e12ac7" x="180" y="0" width="79" height="10"/>
 				<textElement markup="none">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
@@ -279,8 +279,8 @@ Available]]></text>
 				<textFieldExpression><![CDATA[$F{ruleName}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="1da2dfd2-bdcb-4348-b637-9022541d7163" x="260" y="1" width="33" height="10"/>
-				<textElement textAlignment="Left" markup="none">
+				<reportElement uuid="1da2dfd2-bdcb-4348-b637-9022541d7163" x="259" y="1" width="34" height="10"/>
+				<textElement textAlignment="Center" markup="none">
 					<font fontName="Times New Roman" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{employeeType}]]></textFieldExpression>

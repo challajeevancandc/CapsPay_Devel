@@ -81,7 +81,7 @@
 					<text><![CDATA[Last Name]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="17c2df2b-a509-41dc-b442-c454082be751" x="180" y="0" width="80" height="28"/>
+					<reportElement uuid="17c2df2b-a509-41dc-b442-c454082be751" x="180" y="0" width="79" height="28"/>
 					<textElement markup="none">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
@@ -153,11 +153,12 @@
 Available]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="b0d94a72-4473-432a-a9fd-27c390939fdf" x="260" y="2" width="33" height="28"/>
+					<reportElement uuid="b0d94a72-4473-432a-a9fd-27c390939fdf" x="259" y="0" width="34" height="28"/>
 					<textElement textAlignment="Center" markup="none">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
-					<text><![CDATA[Type
+					<text><![CDATA[Employee
+ Type
 ]]></text>
 				</staticText>
 				<staticText>
@@ -203,7 +204,7 @@ Available]]></text>
 				<textFieldExpression><![CDATA[$F{lastName}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="271f08f1-b755-47cc-835a-7388e6e12ac7" x="180" y="0" width="80" height="10"/>
+				<reportElement uuid="271f08f1-b755-47cc-835a-7388e6e12ac7" x="180" y="0" width="79" height="10"/>
 				<textElement markup="none">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
@@ -266,8 +267,8 @@ Available]]></text>
 				<textFieldExpression><![CDATA[$F{totalSickTimeAvailable}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="2e22a5b5-0e7e-40a3-ac78-572554982c24" x="260" y="0" width="33" height="10"/>
-				<textElement textAlignment="Left" markup="none">
+				<reportElement uuid="2e22a5b5-0e7e-40a3-ac78-572554982c24" x="259" y="0" width="34" height="10"/>
+				<textElement textAlignment="Center" markup="none">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{employeeType}]]></textFieldExpression>
