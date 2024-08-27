@@ -415,6 +415,28 @@ AS
       CREATE COLUMNSTORE INDEX Ix_#tmp_gross_lines1_batch_id
         ON #tmp_gross_lines1(batch_id,pay_type_id,location_id,timecard_header_id,pay_sheet_id)
 
+
+ DROP TABLE IF EXISTS #Sick_Time_City_Zip_Code_Mapping;
+    SELECT DISTINCT
+           szip.State,
+           szip.City,
+           szip.County,
+           szip.zip_from,
+           szip.zip_to
+    INTO #Sick_Time_City_Zip_Code_Mapping
+    FROM #tmp_gross_lines1 tcg
+        JOIN CapsPay.Pa_Batch pb
+            ON pb.Batch_Id = tcg.batch_id
+               AND pb.Is_Deleted = 0
+        JOIN CapsPay.Cl_Project_Location projloc
+            ON projloc.Project_Location_Id = pb.Project_Location_Id
+               AND projloc.Is_Deleted = 0
+        LEFT JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping szip
+            ON szip.State = projloc.State
+               AND projloc.Zip
+               BETWEEN szip.zip_from AND szip.zip_to
+               AND szip.is_deleted = 0;
+
       CREATE TABLE #tworking1
         (
            pay_sheet_id             BIGINT,
@@ -569,9 +591,9 @@ AS
       LEFT JOIN  Capspay.Cl_Project_Location ploc ON Ploc.project_id = proj.project_id
                                                      AND Ploc.project_location_id = Tcg.project_location_id
                                                      AND Ploc.is_deleted = 0
-      LEFT JOIN  Capspay.Sick_Time_City_Zip_Code_Mapping szip ON Szip.state = Ploc.state
+      LEFT JOIN  #Sick_Time_City_Zip_Code_Mapping szip ON Szip.state = Ploc.state
                                                                  AND Ploc.zip BETWEEN Szip.zip_from AND Szip.zip_to
-																 AND szip.is_deleted=0
+																
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tcg.timecard_header_id
       WHERE      (@V_Void_Status IS NULL
                        OR @V_Void_Status = ISNULL(Tcha.is_void_check, 0))
