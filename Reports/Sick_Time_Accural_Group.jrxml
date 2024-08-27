@@ -52,7 +52,7 @@
 		<groupHeader>
 			<band height="25">
 				<textField>
-					<reportElement uuid="e588906d-099a-4f23-a08b-b6913983a184" x="0" y="0" width="572" height="14"/>
+					<reportElement uuid="e588906d-099a-4f23-a08b-b6913983a184" x="0" y="0" width="679" height="14"/>
 					<textElement textAlignment="Center">
 						<font fontName="Times New Roman" size="12" isBold="true"/>
 					</textElement>
