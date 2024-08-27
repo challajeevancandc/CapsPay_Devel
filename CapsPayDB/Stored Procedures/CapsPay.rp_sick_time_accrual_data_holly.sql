@@ -15,8 +15,8 @@ CREATE PROCEDURE [CapsPay].[rp_sick_time_accrual_data_holly]
     @P_Ssn_To VARCHAR(50) ,-- SSN,
     @P_Show_SSN BIT,
     @P_Eor_Id SMALLINT,-- peor
-	@P_Rule_Ids  VARCHAR(1000),
-	@P_Work_State  VARCHAR(300)
+	@P_RuleName_from  VARCHAR(1000),
+	@P_WorkState_from  VARCHAR(300)
 AS
     BEGIN
         SET NOCOUNT ON;
@@ -78,7 +78,7 @@ AS
 
 	
    SET @Sql = 'INSERT INTO #tmp_rule_id Select '
-            + REPLACE(@P_Rule_Ids, ',', ' UNION ALL Select ');
+            + REPLACE(@P_RuleName_from, ',', ' UNION ALL Select ');
 
 		EXEC sp_executesql @Sql;
 
@@ -88,9 +88,9 @@ AS
         work_state VARCHAR(50)
     );
 
-        SET @Sql
-            = 'INSERT INTO #tmp_Work_States Select ' + '''' + REPLACE(@P_Work_State, ',', ''' UNION ALL SELECT ''')
-              + '''';
+	        SET @Sql
+            = N'INSERT INTO #tmp_work_state Select ' + N'''' + REPLACE(@P_WorkState_from, ',', ''' UNION ALL SELECT ''')
+              + N'''';
 	EXEC sp_executesql @Sql;
 
         IF OBJECT_ID('tempdb..#tmp_employee_sick_time_data') IS NOT NULL

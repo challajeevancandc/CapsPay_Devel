@@ -14,8 +14,8 @@ CREATE PROCEDURE [CapsPay].[rp_sick_time_accrual_data]
     @P_Ssn_To VARCHAR(50) ,-- SSN,
     @P_Show_SSN BIT ,
     @P_Eor_Id SMALLINT=1,
-	@P_Rule_Ids  VARCHAR(1000),
-	@P_Work_State  VARCHAR(300)
+	@P_RuleName_from  VARCHAR(1000),
+	@P_WorkState_from  VARCHAR(300)
 AS
     BEGIN
         SET NOCOUNT ON;
@@ -73,12 +73,11 @@ AS
 		);
 
 		SET @Sql = N'INSERT INTO #tmp_rule_id Select ' 
-		       + REPLACE(@P_Rule_Ids, ',', ' UNION ALL Select ');
+		       + REPLACE(@P_RuleName_from, ',', ' UNION ALL Select ');
 
 		EXEC sp_executesql @Sql;
 
 
-		SET @P_Work_State = '''' + REPLACE(@P_Work_State, ',', ''',''');
 
 		DROP TABLE IF EXISTS #tmp_work_state
 		CREATE TABLE #tmp_work_state
@@ -87,7 +86,7 @@ AS
 		);
 
 	        SET @Sql
-            = N'INSERT INTO ##tmp_work_state Select ' + N'''' + REPLACE(@P_Work_State, ',', ''' UNION ALL SELECT ''')
+            = N'INSERT INTO #tmp_work_state Select ' + N'''' + REPLACE(@P_WorkState_from, ',', ''' UNION ALL SELECT ''')
               + N'''';
 		EXEC sp_executesql @Sql;
 		
@@ -161,11 +160,11 @@ AS
                                    AND emp_master.SSN <= @P_Ssn_To
                                  )
                             )
-                        AND (@P_Rule_Ids IS NULL OR 
+                        AND (@P_RuleName_from IS NULL OR 
 						(s_data.rule_id IN (SELECT rule_id 
 						FROM #tmp_rule_id)))						
 						AND
-						( @P_Work_State IS NULL OR 
+						( @P_WorkState_from IS NULL OR 
 						(s_data.Work_State IN (SELECT work_state
 						FROM #tmp_work_state)))
                         AND s_data.Last_Run_Date > @P_Invoice_Date_From
@@ -215,11 +214,11 @@ AS
                                    AND emp_master.SSN <= @P_Ssn_To
                                  )
                             )
-					    AND (@P_Rule_Ids IS NULL OR 
+					    AND (@P_RuleName_from IS NULL OR 
 						(s_data.rule_id IN (SELECT rule_id 
 						FROM #tmp_rule_id)))						
 					    AND
-						( @P_Work_State IS NULL OR 
+						( @P_WorkState_from IS NULL OR 
 						(s_data.Work_State IN (SELECT work_state
 						FROM #tmp_work_state)))
                         AND s_data.Last_Run_Date > @P_Invoice_Date_From
