@@ -29,7 +29,7 @@
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pWorkState_from" class="java.lang.String">
-		<defaultValueExpression><![CDATA["AZ,KA"]]></defaultValueExpression>
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<queryString>
 		<![CDATA[EXEC capspay.rp_sick_time_accrual_data $P{pClientSickPoolIds_from}, $P{pClient_from},  $P{pInvoiceDate_from}, $P{pInvoiceDate_to}, $P{pSSN_from},$P{pSSN_to}, $P{pShowSSN}, $P{peor},$P{pRuleName_from},$P{pWorkState_from}]]>

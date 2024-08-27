@@ -13,7 +13,7 @@ CREATE PROCEDURE [CapsPay].[rp_sick_time_accrual_data]
     @P_Ssn_From VARCHAR(50) ,-- SSN
     @P_Ssn_To VARCHAR(50) ,-- SSN,
     @P_Show_SSN BIT ,
-    @P_Eor_Id SMALLINT=1,
+    @P_Eor_Id SMALLINT,
 	@P_RuleName_from  VARCHAR(1000),
 	@P_WorkState_from  VARCHAR(300)
 AS
