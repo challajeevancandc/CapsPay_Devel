@@ -362,13 +362,18 @@ public class ExternalController extends ErrorHandlingController {
         String status = "";
         paperlessW2 = encodeClass(PaperlessW2Dto.class, paperlessW2);
         Integer ssnCount = 0;
+        ObjectMapper mapper = new ObjectMapper();
+        PayrollInput payrollInput = new PayrollInput();
+        payrollInput.setPayrollInput(mapper.writeValueAsString(paperlessW2));
+        payrollInput.setPayrollInputSource(paperlessW2.getUserId()+"");
+        payrollInput.setPayrollInputType("PaperlessW2OptIn");
+      try {
         if (!"".equals(CommonUtil.nullCheck(paperlessW2.getPID()))) {
             ssnCount = this.eorEmployeeDao.isSSNValid(paperlessW2.getPID());
         }
         if ("".equals(CommonUtil.nullCheck(paperlessW2.getPID()))) {
             return ApplicationConstants.Empty_SSN;
         }
-
         if (ssnCount < 1) {
             return ApplicationConstants.Invalid_SSN;
         }
@@ -378,18 +383,21 @@ public class ExternalController extends ErrorHandlingController {
         if (paperlessW2.getUserId() == null) {
             return ApplicationConstants.Empty_UserId;
         }
-        try {
-            if (status.isEmpty()) {
-                this.eorEmployeeDao.updatePaperlessW2OptIn(paperlessW2);
-                status = ApplicationConstants.UPDATE_MSG;
-            }
-
-        } catch (Exception e) {
-
-            throw e;
+        if(status.isEmpty()){
+            this.eorEmployeeDao.updatePaperlessW2OptIn(paperlessW2);
+            payrollInput.setIsErrored(0);
+            payrollInput.setIsProcessed(1);
+            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, CommonUtil.nullCheck(paperlessW2.getUserId()));
+            status = ApplicationConstants.UPDATE_MSG;
         }
-
-        return status;
+      }catch (Exception e) {
+        payrollInput.setIsErrored(1);
+        payrollInput.setIsProcessed(0);
+        payrollInput.setException(ExceptionUtils.getStackTrace(e));
+        payrollInput=payrollInputDao.saveOrUpdatePayrollInput(payrollInput, CommonUtil.nullCheck(paperlessW2.getUserId()));
+        throw e;
+      }
+      return status;
     }
 
 
@@ -1245,24 +1253,12 @@ public class ExternalController extends ErrorHandlingController {
     @ResponseBody
     public List<FMSW4StateParamDto> getW4StateParamsList(String state, String effectiveDate, Integer eorEmployeeId, Integer userId) throws Exception {
         logger.info("FMS Controller -> getW4StateParamsList"+userId+""+eorEmployeeId);
-        PayrollInput payrollInput = new PayrollInput();
-        ObjectMapper mapper = new ObjectMapper();
-        payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeId+""+userId+""+state+""+effectiveDate));
-        payrollInput.setPayrollInputSource(userId+ "");
-        payrollInput.setPayrollInputType("W4StateParams");
         try {
             state = escapeHtml(state);
             effectiveDate = escapeHtml(effectiveDate);
             List<FMSW4StateParamDto> stateW4ParamList = eorEmployeeService.getFmsW4StateParamsList(state, effectiveDate, eorEmployeeId, userId);
-            payrollInput.setIsErrored(0);
-            payrollInput.setIsProcessed(1);
-            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, userId);
             return stateW4ParamList;
         } catch (Exception e) {
-            payrollInput.setException(ExceptionUtils.getStackTrace(e));
-            payrollInput.setIsErrored(1);
-            payrollInput.setIsProcessed(0);
-            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, userId);
             throw e;
         }
     }
@@ -5792,7 +5788,7 @@ public class ExternalController extends ErrorHandlingController {
         payrollInputData.setPayrollInputSource(source);
         payrollInputData.setPayrollInputType("updateBatchStatusByBatchId");
         payrollInputData.setIsErrored(0);
-        payrollInputData.setIsProcessed(0);
+        payrollInputData.setIsProcessed(1);
         payrollInputData = payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, "".equals(CommonUtil.nullCheck(userId)) ? null : Integer.parseInt(userId.trim()));
         try {
             if (CommonUtil.nullCheck(batchId) == 0 || "".equals(CommonUtil.nullCheck(batchStatus)) || "".equals(CommonUtil.nullCheck(userId)) || "".equals(CommonUtil.nullCheck(source))) {
@@ -5828,11 +5824,13 @@ public class ExternalController extends ErrorHandlingController {
             updateBatchresponse.put("message", "Batch Status Updated Successfully");
             payrollInputData.setPayrollInputSent(mapper.writeValueAsString(updateBatchresponse));
             payrollInputData.setIsProcessed(1);
+            payrollInputData.setIsErrored(0);
         } catch (Exception e) {
             updateBatchresponse.put("isSuccess", 0);
             updateBatchresponse.put("message", e.getMessage() != null && !e.getMessage().toString().contains("exception") ? e.getMessage() : ApplicationConstants.INTERNAL_ERROR);
             payrollInputData.setIsErrored(1);
-            payrollInputData.setException(e.getMessage());
+            payrollInputData.setIsProcessed(0);
+            payrollInputData.setException(ExceptionUtils.getStackTrace(e));
         }
         payrollInputData = payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, "".equals(CommonUtil.nullCheck(userId)) ? null : Integer.parseInt(userId.trim()));
         if (updateBatchresponse.get("isSuccess").equals(1)) {
@@ -5893,7 +5891,7 @@ public class ExternalController extends ErrorHandlingController {
                     payrollInput.setPayrollInputSource(source);
                     payrollInput.setPayrollInputType("ComputeTimecard");
                     payrollInput.setIsErrored(0);
-                    payrollInput.setIsProcessed(0);
+                    payrollInput.setIsProcessed(1);
                     payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
                     timecardHeaderDto = crewTimecardController.saveOrUpdateCrewTimecard(timecardHeaderDto);
                     timecardResponse = new HashMap<String, Object>();
@@ -6984,7 +6982,7 @@ public class ExternalController extends ErrorHandlingController {
             payrollInput.setPayrollInputSource(source);
             payrollInput.setPayrollInputType("DeleteBatch");
             payrollInput.setIsErrored(0);
-            payrollInput.setIsProcessed(0);
+            payrollInput.setIsProcessed(1);
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
 
             if (errorMessage != null) {
@@ -7015,9 +7013,10 @@ public class ExternalController extends ErrorHandlingController {
         } catch (Exception e) {
             deleteBatchResponse.put("isSuccess", 0);
             deleteBatchResponse.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
-            payrollInput.setException(e.getMessage());
+            payrollInput.setException(ExceptionUtils.getStackTrace(e));
+            payrollInput.setIsErrored(1);
+            payrollInput.setIsProcessed(0);
             payrollInput.setPayrollInputSent(mapper.writeValueAsString(deleteBatchResponse));
-
         }
         payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
         if ((Integer) deleteBatchResponse.get("isSuccess") == 1) {
