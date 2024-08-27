@@ -88,6 +88,73 @@ AS
 		 [Is_Show_MP_Table] BIT,
 		 [Is_Meal_Penalty] BIT
 		 );
+DROP TABLE IF EXISTS #tmp_Expense_Sick_Time_City_Zip_Code_Mapping
+
+DROP TABLE IF EXISTS #tmp_Header_Sick_Time_City_Zip_Code_Mapping
+
+DROP TABLE IF EXISTS #tmp_gross_Sick_Time_City_Zip_Code_Mapping
+
+		  SELECT DISTINCT
+                     Szip.State,
+                     Szip.City,
+                     Szip.County,
+                     Szip.zip_from,
+                     Szip.zip_to
+					 INTO #tmp_Expense_Sick_Time_City_Zip_Code_Mapping
+			  FROM CapsPay.Ps_Pay_Sheet ps 
+			  JOIN CapsPay.Tc_Timecard_Header tch 
+			  ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+			  AND tch.Is_Deleted=0
+			  JOIN CapsPay.vw_tc_expense tce 
+			  ON tce.Timecard_Header_Id = tch.Timecard_Header_Id
+			  AND tce.Is_Deleted=0
+			  JOIN CapsPay.Cl_Project_Location projloc
+			  ON projloc.Project_Location_Id = isnull(tce.project_location_id, tch.project_location_id)
+			  LEFT JOIN  Capspay.Sick_Time_City_Zip_Code_Mapping Szip ON Szip.state = projloc.state
+																		AND projloc.zip BETWEEN Szip.zip_from AND Szip.zip_to
+																		AND szip.is_deleted=0
+       WHERE   (ps.pay_sheet_id = @V_Pay_Sheet_Id OR ps.Invoice_Group_Id = @V_Invoice_Group_ID)
+                             AND isnull(tch.timecard_type_id, 0) != 5	
+							 
+ SELECT DISTINCT
+                     Szip.State,
+                     Szip.City,
+                     Szip.County,
+                     Szip.zip_from,
+                     Szip.zip_to
+					 INTO #tmp_Header_Sick_Time_City_Zip_Code_Mapping
+			  FROM CapsPay.Ps_Pay_Sheet ps 
+			  JOIN CapsPay.Tc_Timecard_Header tch 
+			  ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+			  AND tch.Is_Deleted=0			 
+			  JOIN CapsPay.Cl_Project_Location projloc
+			  ON projloc.Project_Location_Id = tch.project_location_id
+			  	LEFT JOIN  Capspay.Sick_Time_City_Zip_Code_Mapping Szip ON Szip.state = projloc.state
+																		AND projloc.zip BETWEEN Szip.zip_from AND Szip.zip_to
+																		AND szip.is_deleted=0
+WHERE   (ps.pay_sheet_id = @V_Pay_Sheet_Id OR ps.Invoice_Group_Id = @V_Invoice_Group_ID)
+                             AND isnull(tch.timecard_type_id, 0) != 5
+ SELECT DISTINCT
+                     Szip.State,
+                     Szip.City,
+                     Szip.County,
+                     Szip.zip_from,
+                     Szip.zip_to
+					 INTO #tmp_gross_Sick_Time_City_Zip_Code_Mapping
+			  FROM CapsPay.Ps_Pay_Sheet ps 
+			  JOIN CapsPay.Tc_Timecard_Header tch 
+			  ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+			  AND tch.Is_Deleted=0
+			  JOIN CapsPay.vw_tc_timecard_gross tce
+			  ON tce.Timecard_Header_Id = tch.Timecard_Header_Id
+			  AND tce.Is_Deleted=0
+			  JOIN CapsPay.Cl_Project_Location projloc
+			  ON projloc.Project_Location_Id = isnull(tce.project_location_id, tch.project_location_id)
+			  LEFT JOIN  Capspay.Sick_Time_City_Zip_Code_Mapping Szip ON Szip.state = projloc.state
+																		AND projloc.zip BETWEEN Szip.zip_from AND Szip.zip_to
+																		
+			 WHERE           tch.is_deleted = 0
+                             AND (ps.pay_sheet_id = @V_Pay_Sheet_Id OR ps.Invoice_Group_Id = @V_Invoice_Group_ID)
 
 			 INSERT INTO   #tmp_gross_lineser
              --Gross
@@ -139,9 +206,9 @@ AS
                                                                    AND loc.is_deleted = 0
              LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Tk tch_tk ( NOLOCK ) ON tch_tk.timecard_header_id = tch.timecard_header_id
                                                                                 AND tch_tk.is_deleted = 0
-			LEFT JOIN  Capspay.Sick_Time_City_Zip_Code_Mapping Szip ON Szip.state = proj_loc.state
+			LEFT JOIN #tmp_gross_Sick_Time_City_Zip_Code_Mapping Szip ON Szip.state = proj_loc.state
 																		AND proj_loc.zip BETWEEN Szip.zip_from AND Szip.zip_to
-																		AND szip.is_deleted=0
+																		
 			 WHERE           tch.is_deleted = 0
                              AND (ps.pay_sheet_id = @V_Pay_Sheet_Id OR ps.Invoice_Group_Id = @V_Invoice_Group_ID)
              
@@ -191,9 +258,9 @@ AS
                                                                    AND loc.is_deleted = 0
              LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Tk tch_tk ( NOLOCK ) ON tch_tk.timecard_header_id = tch.timecard_header_id
                                                                                 AND tch_tk.is_deleted = 0
-			LEFT JOIN  Capspay.Sick_Time_City_Zip_Code_Mapping Szip ON Szip.state = proj_loc.state
+			LEFT JOIN  #tmp_gross_Sick_Time_City_Zip_Code_Mapping Szip ON Szip.state = proj_loc.state
 																		AND proj_loc.zip BETWEEN Szip.zip_from AND Szip.zip_to
-																		AND szip.is_deleted=0
+																		
              WHERE           tch.is_deleted = 0
                              AND tcg.timecard_day_id IS NULL
                             AND (ps.pay_sheet_id = @V_Pay_Sheet_Id OR ps.Invoice_Group_Id = @V_Invoice_Group_ID)
@@ -244,9 +311,9 @@ AS
                                                                                  AND exp_def.is_deleted = 0
              LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Tk tch_tk ( NOLOCK ) ON tch_tk.timecard_header_id = tch.timecard_header_id
                                                                                 AND tch_tk.is_deleted = 0
-			LEFT JOIN  Capspay.Sick_Time_City_Zip_Code_Mapping Szip ON Szip.state = proj_loc.state
+			LEFT JOIN   #tmp_Expense_Sick_Time_City_Zip_Code_Mapping Szip ON Szip.state = proj_loc.state
 																		AND proj_loc.zip BETWEEN Szip.zip_from AND Szip.zip_to
-																		AND szip.is_deleted=0
+																		
              WHERE           tch.is_deleted = 0
                              AND (ps.pay_sheet_id = @V_Pay_Sheet_Id OR ps.Invoice_Group_Id = @V_Invoice_Group_ID)
                              AND isnull(tch.timecard_type_id, 0) != 5
@@ -297,9 +364,9 @@ AS
                                                                                           AND other_pay_def.is_deleted = 0
               LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Tk tch_tk ( NOLOCK ) ON tch_tk.timecard_header_id = tch.timecard_header_id
                                                                                  AND tch_tk.is_deleted = 0
-			LEFT JOIN  Capspay.Sick_Time_City_Zip_Code_Mapping Szip ON Szip.state = proj_loc.state
+			LEFT JOIN  #tmp_Header_Sick_Time_City_Zip_Code_Mapping  Szip ON Szip.state = proj_loc.state
 																		AND proj_loc.zip BETWEEN Szip.zip_from AND Szip.zip_to
-																		AND szip.is_deleted=0
+																		
               WHERE           tch.is_deleted = 0
                               AND (ps.pay_sheet_id = @V_Pay_Sheet_Id OR ps.Invoice_Group_Id = @V_Invoice_Group_ID)
                               AND isnull(tch.timecard_type_id, 0) != 5
