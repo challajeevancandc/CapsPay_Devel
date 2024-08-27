@@ -127,7 +127,13 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 		String otp = null;
 		try {
 			if (securityUserDto.getUserId().length() > 0) {
-				existingUser = userDao.checkUniqueUser(securityUserDto.getUserId());
+				existingUser = userDao.checkUniqueUser(securityUserDto.getUserId(), CommonUtil.nullCheck(securityUserDto.getSecurityUserId()));
+				// Duplicate Check
+				if (existingUser > 0 && securityUserDto.getDeleted() != 1 && securityUserDto.getIsResetPwrd() != 1) {
+					securityUserDto.setMessage("The userid " + securityUserDto.getUserId() + " already exists - cannot have duplicates.");
+					securityUserDto.setUpdateCount(-1);
+					return securityUserDto;
+				}
 			}
 			// concurrency
 			if (securityUserDto.getSecurityUserId() != null && securityUserDto.getSecurityUserId() > 0) {
@@ -183,11 +189,6 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 				user.setUpdateCount(securityUserDto.getUpdateCount());
 				userDao.resetPassword(user);
 			} else {
-				// Duplicate Check
-				if (existingUser > 0 && securityUserDto.getSecurityUserId() == null) {
-					securityUserDto.setMessage("The userid " + securityUserDto.getUserId() + " already exists - cannot have duplicates.");
-					securityUserDto.setUpdateCount(-1);
-				}
 				// save/Update
 				if (user.getDeleted() != 1) {
 					if (securityUserDto.getSecurityUserId() == null || securityUserDto.getSecurityUserId() <= 0) {
@@ -287,8 +288,8 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 	}
 	
 	@Override
-	public UserDto getUserByUserName(String userId) {
-		return loginDao.getUserByUserName(userId);
+	public UserDto getUserByUserName(String userId, String email) {
+		return loginDao.getUserByUserName(userId, email);
 	}
 
 	@Override

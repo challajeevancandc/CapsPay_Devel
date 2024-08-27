@@ -16,7 +16,7 @@
 		         first_name;
     </select>
     
-    <select id="getUserLoginDetails" resultType="com.capspay.dto.security.UserDto" parameterType="java.lang.String">
+    <select id="getUserLoginDetails" resultType="com.capspay.dto.security.UserDto" parameterType="java.util.Map">
 		SELECT  usr.security_user_id AS securityUserId,
 				usr.user_id AS userId,
 				usr.is_active AS isActive,
@@ -55,7 +55,8 @@
 	          AND usr.is_deleted = 0
 	          AND usr.is_active = 1
 	          AND (usr.client_id IS NULL OR (usr.client_id IS NOT NULL AND cl.is_active = 1 AND cl.is_deleted = 0))
-	          AND (usr.project_id IS NULL OR (usr.project_id IS NOT NULL AND pr.is_active=1 AND pr.is_deleted = 0)); 
+	          AND (usr.project_id IS NULL OR (usr.project_id IS NOT NULL AND pr.is_active=1 AND pr.is_deleted = 0))
+			  AND (#{email} IS NULL OR usr.email = #{email});
     </select>
     
     <update id="updateFailedAttempt" parameterType="java.util.Map">
@@ -88,9 +89,13 @@
 
 	<select id="getCapsPayUserId" resultType="java.lang.String"
 		parameterType="java.lang.String">
-		SELECT user_id as userId
-		FROM CapsPay.Sys_Security_User with(nolock)
-		WHERE email = #{oktaLoginId} AND is_deleted = 0 AND is_Active = 1;
+		SELECT user_id AS userId
+		FROM CapsPay.Sys_Security_User WITH(NOLOCK)
+		WHERE Email = #{oktaLoginId}
+		    AND Is_Deleted = 0
+		    AND Is_Active = 1
+			AND ISNULL(Client_Id,0) =0
+			AND ISNULL(Project_Id,0)=0;
 	</select>
 
 	<select id="getSecurablesByUserName" resultType="com.capspay.dto.security.UserSecurablesDto" parameterType="java.lang.String">
@@ -207,11 +212,12 @@
 		
     </select>
     
-    <select id="checkUniqueUser"  parameterType="java.lang.String" resultType="java.lang.Integer">
-		SELECT COUNT(security_user_id) AS maximumIds
-			FROM capspay.sys_security_user
-		WHERE is_deleted = 0
-			AND user_id = #{userId}; 
+    <select id="checkUniqueUser"  parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT COUNT(Security_User_Id) AS maximumIds
+		FROM CapsPay.Sys_Security_User WITH(NOLOCK)
+		WHERE Is_Deleted = 0
+		  AND User_Id = #{userId}
+		  AND Security_User_Id != #{securityUserId};
     </select>
     
     <update id="deleteUserRoles" parameterType="java.lang.Integer">
