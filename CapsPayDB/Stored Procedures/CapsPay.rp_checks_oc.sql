@@ -188,7 +188,7 @@ AS
              @P_Sort_By,
              bank.bank_no,
              pspa.check_number,
-             em.am_employee_num,
+             mast.SSN,
              mast.last_name,
              mast.first_name,
              clc.wcomp_type_code cdeptno,
@@ -227,8 +227,6 @@ AS
 															AND pspa.Is_Deleted = 0
              INNER JOIN CapsPay.Eo_Eor_Employee eorem		ON eorem.Eor_Employee_Id = psps.Eor_Employee_Id
 			 INNER JOIN CapsPay.Eo_Eor_Employee_Master mast	ON eorem.Eor_Employee_Master_Id = mast.Eor_Employee_Master_Id
-             INNER JOIN CapsPay.Em_Employee em				ON eorem.Eor_Employee_Id = em.Eor_Employee_Id
-															AND em.Is_Deleted = 0
              INNER JOIN CapsPay.Pr_Invoice_Group prig		ON prig.Invoice_Group_Id = psps.Invoice_Group_Id
 															AND prig.Is_Deleted = 0
              INNER JOIN CapsPay.Cl_Project clp				ON prig.Project_Id = clp.Project_Id                                          
