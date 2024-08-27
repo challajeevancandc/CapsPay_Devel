@@ -6,7 +6,7 @@ SET QUOTED_IDENTIFIER ON;
 
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_sick_time_accrual_data_holly]
+ALTER PROCEDURE [CapsPay].[rp_sick_time_accrual_data_holly]
     @P_Client_Sick_Time_Pool_Ids VARCHAR(MAX) ,
     @P_Client_Ids VARCHAR(MAX) ,-- Customer or Client Number
     @P_Invoice_Date_From DATE ,-- invoice date
@@ -88,9 +88,9 @@ AS
         work_state VARCHAR(50)
     );
 
-        SET @Sql
-            = 'INSERT INTO #tmp_Work_States Select ' + '''' + REPLACE(@P_Work_State, ',', ''' UNION ALL SELECT ''')
-              + '''';
+	        SET @Sql
+            = N'INSERT INTO #tmp_work_state Select ' + N'''' + REPLACE(@P_Work_State, ',', ''' UNION ALL SELECT ''')
+              + N'''';
 	EXEC sp_executesql @Sql;
 
         IF OBJECT_ID('tempdb..#tmp_employee_sick_time_data') IS NOT NULL
