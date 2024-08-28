@@ -1,3 +1,0 @@
-CREATE SCHEMA [CapsPay]
-AUTHORIZATION [dbo]
-GO
