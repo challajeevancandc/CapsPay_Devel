@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="sick_time_accural_group" pageWidth="720" pageHeight="792" columnWidth="680" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="e347e636-bfdf-4e67-9e5c-74c3d20178af">
-	<property name="ireport.zoom" value="2.3579476910000103"/>
-	<property name="ireport.x" value="0"/>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="sick_time_accural_group" pageWidth="780" pageHeight="792" columnWidth="740" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="e347e636-bfdf-4e67-9e5c-74c3d20178af">
+	<property name="ireport.zoom" value="3.0"/>
+	<property name="ireport.x" value="529"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="pClientSickPoolIds_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
@@ -26,8 +26,11 @@
 	</parameter>
 	<parameter name="peor" class="java.lang.Integer"/>
 	<parameter name="pSickAccrual" class="java.lang.String"/>
+	<parameter name="pRuleName_from" class="java.lang.String"/>
+	<parameter name="pWorkState_from" class="java.lang.String"/>
 	<queryString>
-		<![CDATA[EXEC CapsPay.rp_Sick_Time_Accural_Group $P{pClientSickPoolIds_from}, $P{pClient_from},  $P{pInvoiceDate_from}, $P{pInvoiceDate_to}, $P{pSSN_from},$P{pSSN_to}, $P{pShowSSN}, $P{peor},$P{pSickAccrual}]]>
+		<![CDATA[EXEC CapsPay.rp_Sick_Time_Accural_Group $P{pClientSickPoolIds_from}, $P{pClient_from},  $P{pInvoiceDate_from}, $P{pInvoiceDate_to}, $P{pSSN_from},$P{pSSN_to},$P{pShowSSN},$P{peor},$P{pSickAccrual},
+$P{pRuleName_from},$P{pWorkState_from}]]>
 	</queryString>
 	<field name="clientId" class="java.lang.Integer"/>
 	<field name="client_sick_time_pool_id" class="java.lang.Integer"/>
@@ -52,14 +55,14 @@
 		<groupHeader>
 			<band height="25">
 				<textField>
-					<reportElement uuid="e588906d-099a-4f23-a08b-b6913983a184" x="0" y="0" width="679" height="14"/>
+					<reportElement uuid="e588906d-099a-4f23-a08b-b6913983a184" x="0" y="0" width="731" height="14"/>
 					<textElement textAlignment="Center">
 						<font fontName="Times New Roman" size="12" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{clientName}]]></textFieldExpression>
 				</textField>
 				<line>
-					<reportElement uuid="cb957a7a-f0f4-4dfc-b6ce-dd593deb835a" x="0" y="24" width="679" height="1"/>
+					<reportElement uuid="cb957a7a-f0f4-4dfc-b6ce-dd593deb835a" x="0" y="24" width="731" height="1"/>
 					<graphicElement>
 						<pen lineWidth="1.0" lineColor="#000000"/>
 					</graphicElement>
@@ -67,42 +70,42 @@
 			</band>
 			<band height="30">
 				<staticText>
-					<reportElement uuid="ce43742b-d640-4c1d-b1c9-2f6119d58a10" x="70" y="0" width="50" height="28"/>
+					<reportElement uuid="ce43742b-d640-4c1d-b1c9-2f6119d58a10" x="122" y="0" width="50" height="28"/>
 					<textElement markup="none">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[SSN]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="c5692b78-0771-4ca6-87e4-8a5da7d70f16" x="120" y="0" width="60" height="28"/>
+					<reportElement uuid="c5692b78-0771-4ca6-87e4-8a5da7d70f16" x="172" y="0" width="60" height="28"/>
 					<textElement markup="none">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Last Name]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="17c2df2b-a509-41dc-b442-c454082be751" x="180" y="0" width="79" height="28"/>
+					<reportElement uuid="17c2df2b-a509-41dc-b442-c454082be751" x="232" y="0" width="79" height="28"/>
 					<textElement markup="none">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[First Name]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="b2a6c0a2-8724-411c-828c-ffe6761ac32a" x="294" y="0" width="20" height="28"/>
+					<reportElement uuid="b2a6c0a2-8724-411c-828c-ffe6761ac32a" x="346" y="0" width="20" height="28"/>
 					<textElement textAlignment="Center" markup="none">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[State]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="b9b96b87-b840-4afc-9afa-096e406c408b" x="314" y="0" width="69" height="28"/>
+					<reportElement uuid="b9b96b87-b840-4afc-9afa-096e406c408b" x="366" y="0" width="69" height="28"/>
 					<textElement textAlignment="Center" markup="none">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[City]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="513d9653-c431-47be-b058-288348419f73" stretchType="RelativeToBandHeight" x="383" y="0" width="56" height="28" isRemoveLineWhenBlank="true"/>
+					<reportElement uuid="513d9653-c431-47be-b058-288348419f73" stretchType="RelativeToBandHeight" x="435" y="0" width="56" height="28" isRemoveLineWhenBlank="true"/>
 					<textElement textAlignment="Center" verticalAlignment="Top" markup="none">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 						<paragraph lineSpacing="Single"/>
@@ -111,41 +114,41 @@
  Hours]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="ea0d040e-9498-4ede-83b6-4d630af6e291" x="439" y="0" width="46" height="28"/>
+					<reportElement uuid="ea0d040e-9498-4ede-83b6-4d630af6e291" x="491" y="0" width="46" height="28"/>
 					<textElement textAlignment="Center" markup="none">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Current Year Hours Accrued]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="77446e01-bf02-40bb-beb9-9a9b4dc190e2" x="543" y="0" width="42" height="28"/>
+					<reportElement uuid="77446e01-bf02-40bb-beb9-9a9b4dc190e2" x="595" y="0" width="42" height="28"/>
 					<textElement textAlignment="Center" markup="none">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Prior Year Carryover]]></text>
 				</staticText>
 				<line>
-					<reportElement uuid="a41cd006-01e3-44b0-bcf0-179beae2629e" x="0" y="27" width="679" height="1"/>
+					<reportElement uuid="a41cd006-01e3-44b0-bcf0-179beae2629e" x="0" y="27" width="731" height="1"/>
 					<graphicElement>
 						<pen lineWidth="0.75" lineColor="#CCCCCC"/>
 					</graphicElement>
 				</line>
 				<staticText>
-					<reportElement uuid="f17e5042-5444-4332-b6a9-b0a6200ba6ff" x="485" y="0" width="58" height="28"/>
+					<reportElement uuid="f17e5042-5444-4332-b6a9-b0a6200ba6ff" x="537" y="0" width="58" height="28"/>
 					<textElement textAlignment="Center" markup="none">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Current Year Total SickTime Taken]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="528ec855-d9bf-4efe-bdb9-665242812bb9" x="643" y="0" width="36" height="28" isPrintWhenDetailOverflows="true"/>
+					<reportElement uuid="528ec855-d9bf-4efe-bdb9-665242812bb9" x="695" y="0" width="36" height="28" isPrintWhenDetailOverflows="true"/>
 					<textElement textAlignment="Left" markup="none">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Is Eligible]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="752434e3-53f2-428a-bcda-188199abb030" x="585" y="0" width="58" height="28"/>
+					<reportElement uuid="752434e3-53f2-428a-bcda-188199abb030" x="637" y="0" width="58" height="28"/>
 					<textElement textAlignment="Center" markup="none">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
@@ -153,7 +156,7 @@
 Available]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="b0d94a72-4473-432a-a9fd-27c390939fdf" x="259" y="0" width="34" height="28"/>
+					<reportElement uuid="b0d94a72-4473-432a-a9fd-27c390939fdf" x="311" y="0" width="34" height="28"/>
 					<textElement textAlignment="Center" markup="none">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
@@ -162,7 +165,7 @@ Available]]></text>
 ]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="686b6052-cd74-4c3f-8e65-ada6156fd9d2" x="0" y="0" width="70" height="28"/>
+					<reportElement uuid="686b6052-cd74-4c3f-8e65-ada6156fd9d2" x="0" y="0" width="120" height="28"/>
 					<textElement markup="none">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
@@ -173,7 +176,7 @@ Available]]></text>
 		<groupFooter>
 			<band height="2">
 				<line>
-					<reportElement uuid="16d611f2-82fd-495a-9c19-f60f9ebd60f5" x="0" y="0" width="679" height="1"/>
+					<reportElement uuid="16d611f2-82fd-495a-9c19-f60f9ebd60f5" x="0" y="0" width="731" height="1"/>
 					<graphicElement>
 						<pen lineWidth="0.75" lineColor="#CCCCCC"/>
 					</graphicElement>
@@ -190,91 +193,91 @@ Available]]></text>
 	<detail>
 		<band height="11" splitType="Stretch">
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="3e30e00a-5ea4-4306-831c-275b960df562" x="70" y="0" width="50" height="10"/>
+				<reportElement uuid="3e30e00a-5ea4-4306-831c-275b960df562" x="122" y="0" width="50" height="10"/>
 				<textElement markup="none">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{ssn}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="23423b51-0316-40b6-bfdd-179b4a985c80" x="120" y="0" width="60" height="10"/>
+				<reportElement uuid="23423b51-0316-40b6-bfdd-179b4a985c80" x="172" y="0" width="60" height="10"/>
 				<textElement markup="none">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{lastName}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="271f08f1-b755-47cc-835a-7388e6e12ac7" x="180" y="0" width="79" height="10"/>
+				<reportElement uuid="271f08f1-b755-47cc-835a-7388e6e12ac7" x="232" y="0" width="79" height="10"/>
 				<textElement markup="none">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{firstName}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="05f10a62-5089-489e-9248-68f245ba25a5" x="294" y="0" width="20" height="10"/>
+				<reportElement uuid="05f10a62-5089-489e-9248-68f245ba25a5" x="346" y="0" width="20" height="10"/>
 				<textElement textAlignment="Center" markup="none">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{workState}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="4529d264-6d0f-425e-bfb3-bc0862f427a5" x="314" y="0" width="69" height="10"/>
+				<reportElement uuid="4529d264-6d0f-425e-bfb3-bc0862f427a5" x="366" y="0" width="69" height="10"/>
 				<textElement textAlignment="Center" markup="none">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{city}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="7b20aa7e-a922-490b-a978-40eaff3c7fbc" x="383" y="0" width="56" height="10"/>
+				<reportElement uuid="7b20aa7e-a922-490b-a978-40eaff3c7fbc" x="435" y="0" width="56" height="10"/>
 				<textElement textAlignment="Center" markup="none">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{workedHours}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="84b18ffb-3e07-4224-8e22-9ba54261302e" x="485" y="0" width="58" height="10"/>
+				<reportElement uuid="84b18ffb-3e07-4224-8e22-9ba54261302e" x="537" y="0" width="58" height="10"/>
 				<textElement textAlignment="Center" markup="none">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{totalSickTimeTaken}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="ac8e5dc5-254f-483e-806d-12cc17e9bdf5" x="439" y="0" width="46" height="10"/>
+				<reportElement uuid="ac8e5dc5-254f-483e-806d-12cc17e9bdf5" x="491" y="0" width="46" height="10"/>
 				<textElement textAlignment="Center" markup="none">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{totalHoursAccrued}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="caa3b713-0e6f-4d9a-9eb2-39619dbc6eb1" x="543" y="0" width="42" height="10"/>
+				<reportElement uuid="caa3b713-0e6f-4d9a-9eb2-39619dbc6eb1" x="595" y="0" width="42" height="10"/>
 				<textElement textAlignment="Center" markup="none">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{remainingSickTime}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="5918385e-71f3-4b75-b3e8-f12e169da4dd" x="643" y="0" width="36" height="10"/>
+				<reportElement uuid="5918385e-71f3-4b75-b3e8-f12e169da4dd" x="695" y="0" width="36" height="10"/>
 				<textElement textAlignment="Center" markup="none">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{isEligible}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="feb68704-7646-4f12-b8ad-5f7e74ead755" x="585" y="0" width="58" height="10"/>
+				<reportElement uuid="feb68704-7646-4f12-b8ad-5f7e74ead755" x="637" y="0" width="58" height="10"/>
 				<textElement textAlignment="Center" markup="none">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{totalSickTimeAvailable}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="2e22a5b5-0e7e-40a3-ac78-572554982c24" x="259" y="0" width="34" height="10"/>
+				<reportElement uuid="2e22a5b5-0e7e-40a3-ac78-572554982c24" x="311" y="0" width="34" height="10"/>
 				<textElement textAlignment="Center" markup="none">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{employeeType}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="be64ca89-cd4e-4ddc-b468-c810fcfaf6ba" x="0" y="0" width="70" height="10"/>
+				<reportElement uuid="be64ca89-cd4e-4ddc-b468-c810fcfaf6ba" x="0" y="0" width="120" height="10"/>
 				<textElement markup="none">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>

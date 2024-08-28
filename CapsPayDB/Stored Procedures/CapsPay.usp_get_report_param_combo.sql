@@ -109,6 +109,33 @@ BEGIN
         EXEC sp_executesql @sql;
 		RETURN;
     END
+ else IF (@parameterName = 'pRuleName' AND @P_Report_Id!=1087)
+	BEGIN
+        SET @where = N' Where is_deleted=0 and is_active=1 and isnull(' + @sourceDisplayValue + N','''')!='''''
+          + IIF(ISNULL(@P_Search_Value, '') = '', '', 'AND client_id in (' + @P_Search_Value + ')');
+        SET @sql
+            = N'Select Distinct isnull(' + @sourceDisplayValue + N','''') as sourceDisplayValue, isnull(' + @sourceReportValue
+              + N','''') as sourceReportValue From CapsPay.' + @sourceTable + @where + @orderBy ;
+
+        --PRINT @sql;
+        EXEC sp_executesql @sql;
+		RETURN;
+    END    
+	else IF (@parameterName = 'pRuleName' AND @P_Report_Id=1087)
+	BEGIN
+       
+        SET @sql
+            = N'SELECT isnull(sr.Rule_Name,'''') as sourceDisplayValue,isnull(sr.Rule_Id,0) as sourceReportValue       
+        FROM CapsPay.Sick_Time_Accrual_Rule sr
+        WHERE sr.Rule_Name IN ( ''CA WEST HOLLYWOOD COMPENSATED SICK'', ''CA WEST HOLLYWOOD COMPENSATED PTO'',
+                                ''CA WEST HOLLYWOOD UNCOMPENSATED LEAVE''
+                              )
+              AND sr.Is_Deleted = 0
+              AND sr.Is_Active = 1'
+       -- PRINT @sql;
+        EXEC sp_executesql @sql;
+		RETURN;
+    END
     ELSE
     BEGIN
 	

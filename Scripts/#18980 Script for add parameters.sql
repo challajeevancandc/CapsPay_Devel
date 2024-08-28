@@ -89,9 +89,14 @@ BEGIN
            GETDATE() AS Updated_On,
            10347 AS Updated_By
     FROM CapsPay.Rp_Report
-    WHERE Report_Name IN ( 'Sick Time Accrual', 'Sick Time Accrual (West Hollywood)', 'Sick Time Accrual Excel',
-                           'Sick Time Accrual Excel (West Hollywood)'
-                         )
+    WHERE Report_Name IN
+							(
+							'Sick Time Accrual',
+							'Sick Time Accrual Excel',
+							'Sick Time Accrual (West Hollywood)',
+							'Sick Time Accrual Excel (West Hollywood)',
+							'Sick Time Accrual Group'
+							)
           AND Is_Deleted = 0;
 
     INSERT INTO CapsPay.Rp_Report_Param
@@ -124,8 +129,7 @@ BEGIN
            GETDATE() AS Updated_On,
            10347 AS Updated_By
     FROM CapsPay.Rp_Report
-    WHERE Report_Name IN ( 'Sick Time Accrual', 'Sick Time Accrual (West Hollywood)', 'Sick Time Accrual Excel',
-                           'Sick Time Accrual Excel (West Hollywood)'
+    WHERE Report_Name IN ( 'Sick Time Accrual', 'Sick Time Accrual Excel','Sick Time Accrual Group'
                          )
           AND Is_Deleted = 0;
 END;
