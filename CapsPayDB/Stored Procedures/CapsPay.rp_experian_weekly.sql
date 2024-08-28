@@ -24,8 +24,8 @@ AS
 	DECLARE 
 		@P_Invoice_Group_From BIGINT,
 		@P_Invoice_Group_To   BIGINT,
-		@P_Invoice_Date_From  DATE = '01/01/2024',
-		@P_Invoice_Date_To    DATE = '06/22/2024',
+		@P_Invoice_Date_From  DATE, --= '01/01/2024',
+		@P_Invoice_Date_To    DATE, --= '03/31/2024',
 		@P_Rpt_Fmt            VARCHAR(50) = 'TXT',
 		@P_Eor_Id             BIGINT = 1,   --1 = CAPS, 3 = PAI
 		@P_User_Id            BIGINT = 47069,
@@ -5265,7 +5265,7 @@ AS
 			REPLACE(REPLACE(REPLACE(ISNULL(B.First_Name, ''),'&',''),'''',''),'|','') as first_name,
 			REPLACE(REPLACE(REPLACE(ISNULL(B.middle_initial, ''),'&',''),'''',''),'|','') as middle_initial,
 			REPLACE(REPLACE(REPLACE(ISNULL(B.Last_Name, ''),'&',''),'''',''),'|','') as last_name,
-			LEFT(REPLACE(REPLACE(REPLACE(ISNULL(B.Addr_Line_1,'') + ' ' + ISNULL(B.Addr_Line_2, ''),'&',''),'''',''),'|',''), 30) as street,
+			LEFT(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(ISNULL(B.Addr_Line_1,'') + ' ' + ISNULL(B.Addr_Line_2, ''),'&',''),'''',''),'|',''),CHAR(13),''),CHAR(10),''), 30) as street,  --#19066: remove CRLF
 			REPLACE(REPLACE(REPLACE(ISNULL(B.City, ''),'&',''),'''',''),'|','') as city,
 			REPLACE(REPLACE(REPLACE(ISNULL(B.[State], ''),'&',''),'''',''),'|','') as [state],
 			REPLACE(REPLACE(REPLACE(LEFT(ISNULL(B.Zip, ''), 5),'&',''),'''',''),'|','') as zip,
@@ -5274,7 +5274,7 @@ AS
 			CONVERT(VARCHAR, ISNULL(B.hire_date, ISNULL(H.althiredate,'')), 112) as rehire_date,		--use the orig hire date as the rehire date  --CONVERT(VARCHAR, ISNULL(ISNULL(H.althiredate, B.hire_date), ''), 112) 
 			CONVERT(VARCHAR, ISNULL(B.workenddate, ''), 112) as lastworkdate,
 			REPLACE(REPLACE(REPLACE(REPLACE(ISNULL(A.suinum, ''),'&',''),'''',''),'|',''),'-','') as suinum,
-			REPLACE(REPLACE(REPLACE(REPLACE(ISNULL(A.occ_description, ''),'&',''),'''',''),'|',''),'"','') as occ_description,
+			REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(ISNULL(A.occ_description, ''),'&',''),'''',''),'|',''),'"',''),CHAR(13),''),CHAR(10),'') as occ_description,  --#19066: remove CRLF
 			ISNULL(A.work_state, '') as work_state,
 			--populate these with the min start date and max end date in case of multiple start/end dates
 			/*
