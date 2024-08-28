@@ -8,7 +8,7 @@ GO
 CREATE PROCEDURE [CapsPay].[rp_sick_time_accrual_data_excel]
     @P_Client_Sick_Time_Pool_Ids VARCHAR(MAX) ,
     @P_Client_Ids VARCHAR(MAX) ,-- Client Number 
-	@P_Rule_Ids VARCHAR(1000),
+	@P_Rule_Id VARCHAR(1000),
 	@P_Work_State VARCHAR(300),
     @P_Invoice_Date_From DATE ,-- invoice date
     @P_Invoice_Date_To DATE ,-- invoice date    
@@ -69,7 +69,7 @@ AS
 			rule_id INT
 		);
 
-		SET @Sql = N'INSERT INTO #tmp_client_id Select ' + REPLACE(@P_Rule_Ids, ',', ' UNION ALL Select ');
+		SET @Sql = N'INSERT INTO #tmp_rule_id Select ' + REPLACE(@P_Rule_Id, ',', ' UNION ALL Select ');
 
 		EXEC sp_executesql @Sql;
 
@@ -154,7 +154,7 @@ AS
                                    AND emp_master.SSN <= @P_Ssn_To
                                  )
                             )
-						AND (@P_Rule_Ids IS NULL OR 
+						AND (@P_Rule_Id IS NULL OR 
 						(s_data.rule_id IN (SELECT rule_id 
 						FROM #tmp_rule_id)))						
 					    AND
@@ -208,7 +208,7 @@ AS
                                    AND emp_master.SSN <= @P_Ssn_To
                                  )
                             )
-                		AND (@P_Rule_Ids IS NULL OR 
+                		AND (@P_Rule_Id IS NULL OR 
 						(s_data.rule_id IN (SELECT rule_id 
 						FROM #tmp_rule_id)))						
 					    AND
@@ -334,12 +334,12 @@ AS
             );
 
         INSERT  INTO #tresult
-                SELECT  'ruleName',
+                SELECT  'Rule Name',
 				        'clientId' ,
                         'client_sick_time_pool_id' ,
                         'eorEmployeeId' ,
                         'SSN' ,
-						'employeeType',
+						'Employee Type',
                         'State' ,
                         'City' ,
                         'Current Year Worked Hours' ,
@@ -452,15 +452,15 @@ AS
                 ORDER BY emp_master.Last_Name ,
                         emp_master.First_Name;
 
-        SELECT  CONCAT(ssn, @Field_Delimiter, lastname, @Field_Delimiter,
+        SELECT  CONCAT(REPLACE(ruleName, ',', ' '),@Field_Delimiter,ssn, @Field_Delimiter, lastname, @Field_Delimiter,
                        firstname, @Field_Delimiter,  employeeType, @Field_Delimiter,workstate,
                        @Field_Delimiter, city, @Field_Delimiter, workedhours,
                        @Field_Delimiter, totalhoursaccrued, @Field_Delimiter,
                        totalsicktimetaken, @Field_Delimiter, remainingsicktime,
                        @Field_Delimiter, totalsicktimeavailable,
                        @Field_Delimiter, iseligible, @Field_Delimiter,
-                       REPLACE(clientname, ',', ' '), @Field_Delimiter,
-                       REPLACE(ruleName, ',', ' '))
+                       REPLACE(clientname, ',', ' '), @Field_Delimiter
+                       )
         FROM    #tresult
         ORDER BY id;
 

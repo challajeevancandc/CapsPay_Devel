@@ -15,8 +15,7 @@ CREATE PROCEDURE [CapsPay].[rp_sick_time_accrual_data_holly]
     @P_Ssn_To VARCHAR(50) ,-- SSN,
     @P_Show_SSN BIT,
     @P_Eor_Id SMALLINT,-- peor
-	@P_RuleName_from  VARCHAR(1000),
-	@P_WorkState_from  VARCHAR(300)
+	@P_Rule_Id  VARCHAR(1000)
 AS
     BEGIN
         SET NOCOUNT ON;
@@ -78,20 +77,10 @@ AS
 
 	
    SET @Sql = 'INSERT INTO #tmp_rule_id Select '
-            + REPLACE(@P_RuleName_from, ',', ' UNION ALL Select ');
+            + REPLACE(@P_Rule_Id, ',', ' UNION ALL Select ');
 
 		EXEC sp_executesql @Sql;
-
-
-		   CREATE TABLE #tmp_work_states
-    (
-        work_state VARCHAR(50)
-    );
-
-	        SET @Sql
-            = N'INSERT INTO #tmp_work_states Select ' + N'''' + REPLACE(@P_WorkState_from, ',', ''' UNION ALL SELECT ''')
-              + N'''';
-	EXEC sp_executesql @Sql;
+		  
 
         IF OBJECT_ID('tempdb..#tmp_employee_sick_time_data') IS NOT NULL
             DROP TABLE #tmp_employee_sick_time_data;
@@ -161,6 +150,8 @@ AS
                                    AND emp_master.SSN <= @P_Ssn_To
                                  )
                             )
+					    AND ( @P_Rule_Id IS NULL OR (s_data.rule_id IN (
+							SELECT rule_id FROM #tmp_rule_id)))
                         AND s_data.Last_Run_Date > @P_Invoice_Date_From
                         AND s_data.Last_Run_Date <= @P_Invoice_Date_To
                 GROUP BY s_data.Client_Id ,
@@ -208,6 +199,8 @@ AS
                                    AND emp_master.SSN <= @P_Ssn_To
                                  )
                             )
+                        AND ( @P_Rule_Id IS NULL OR (s_data.rule_id IN (
+							SELECT rule_id FROM #tmp_rule_id)))
                         AND s_data.Last_Run_Date > @P_Invoice_Date_From
                         AND s_data.Last_Run_Date <= @P_Invoice_Date_To
                 GROUP BY s_data.Client_Sick_Time_Pool_Id ,

@@ -11,7 +11,9 @@ CREATE PROCEDURE [CapsPay].[rp_Sick_Time_Accural_Group]
     @P_Ssn_To VARCHAR(50),-- SSN,
     @P_Show_SSN BIT ,
     @P_Eor_Id SMALLINT,-- peor
-	@P_Report_Id TINYINT
+	@P_Report_Id TINYINT,
+	@P_Rule_Id VARCHAR(1000),
+	@P_Work_State VARCHAR(300)
 	                   --1 for Sick_Time_Accural
 					  --2 for West_Hollywood
 					  --3 for General_sick_time
@@ -68,6 +70,28 @@ AS
 
         EXEC sp_executesql @Sql;
 
+			DROP TABLE IF EXISTS #tmp_rule_id;
+		CREATE TABLE #tmp_rule_id
+		(
+			rule_id INT
+		);
+
+		SET @Sql = N'INSERT INTO #tmp_rule_id Select ' + REPLACE(@P_Rule_Id, ',', ' UNION ALL Select ');
+
+		EXEC sp_executesql @Sql;
+
+		DROP TABLE IF EXISTS #tmp_work_state
+		CREATE TABLE #tmp_work_state
+		(
+			work_state VARCHAR(20)
+		);
+
+		   SET @Sql
+            = N'INSERT INTO #tmp_work_state Select ' + N'''' + REPLACE(@P_Work_State, ',', ''' UNION ALL SELECT ''')
+              + N'''';
+	
+		EXEC sp_executesql @Sql;
+
         IF OBJECT_ID('tempdb..#tmp_employee_sick_time_data') IS NOT NULL
             DROP TABLE #tmp_employee_sick_time_data;
 
@@ -98,8 +122,15 @@ BEGIN
                                                 'CA WEST HOLLYWOOD COMPENSATED SICK',
                                                 'CA WEST HOLLYWOOD COMPENSATED PTO',
                                                 'CA WEST HOLLYWOOD UNCOMPENSATED LEAVE', 'CA SB 114 VARIABLE',
-                                                'CA SB 114', 'SF PUBLIC HEALTH EMERGENCY LEAVE','GENERAL SICK TIME'
-                                            );
+                                                'CA SB 114', 'SF PUBLIC HEALTH EMERGENCY LEAVE','GENERAL SICK TIME'  )
+                   AND (@P_Rule_Id is NULL OR (sr.Rule_Id
+				    IN (SELECT rule_id
+					FROM #tmp_rule_id )))
+				   AND
+					   ( @P_Work_State IS NULL OR (sr.State 
+					   IN (SELECT work_state
+						FROM #tmp_work_state)))
+											;
 END;
 ELSE
 
