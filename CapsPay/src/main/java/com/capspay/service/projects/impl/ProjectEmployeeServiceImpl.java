@@ -4,6 +4,7 @@ package com.capspay.service.projects.impl;
 import java.math.BigDecimal;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.regex.Pattern;
 
 import com.capspay.controller.timecard.HourTimecardController;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
@@ -156,7 +157,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 	}
 
 	@Override
-	public ProjectEmployeeDto saveOrUpdateProjectEmployee(ProjectEmployeeDto projectEmployeeDto) throws Exception {
+	public ProjectEmployeeDto saveOrUpdateProjectEmployee(ProjectEmployeeDto projectEmployeeDto, Integer isExternalProjEmp) throws Exception {
 		logger.info("ProjectEmployeeServiceImpl -> saveOrUpdateProjectEmployee");
 		boolean isOccDeleted = false;
 		int existingOcc = 0;
@@ -181,16 +182,22 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 					&& projectEmployee.getContractUnionId() == null && projectEmployee.getContractUnionScheduleId() == null) {
 				isEmptyProjEmpUnion = true;
 			}
-			if (projectEmployeeDto.getDeleted() == 1) {
+			if (CommonUtil.nullCheck(projectEmployeeDto.getDeleted()) == 1) {
 				// To check employee in use or not
 				 inUse = (String) this.projectEmployeeDao.checkEmployeeInUse(projectEmployeeDto.getProjectEmployeeId());
 			}
 			if (inUse != null && inUse.length() > 0) {
 				if ((inUse.length() == 10) && (inUse.contains(ApplicationConstants.HYPHEN))) {
+					if(isExternalProjEmp == 1){
+						throw new Exception("Cannot delete employee - it has card-swipe punches on this date: " + inUse);
+					}
 					projectEmployeeDto.setUpdateCount(-6);
 					projectEmployeeDto.setMessage("Cannot delete employee - it has card-swipe punches on this date: " + inUse);
 					return projectEmployeeDto;
 				} else {
+					if(isExternalProjEmp == 1){
+						throw new Exception("Cannot delete employee - it is in use in batch " + inUse);
+					}
 					projectEmployeeDto.setUpdateCount(-7);
 					projectEmployeeDto.setMessage("Cannot delete employee - it is in use in batch " + inUse);
 					return projectEmployeeDto;
@@ -210,7 +217,6 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 					if (employeeId != null && employeeId > 0) {
 						// if idEmployee is set, check that it is for the right client
 						clientEmployeeDto = (ClientEmployeeDto) this.clientEmployeeDao.getOneEmEmployee(employeeId);
-						
 						if (clientEmployeeDto == null || clientEmployeeDto.getClientId() != projectEmployeeDto.getClientId()) {
 							// emp not found, insert new em_employee
 							employeeId = null;
@@ -229,6 +235,9 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 						// if we found an employee-id, use it
 						projectEmployee.setClientEmployeeId(existingClientEmployee.getClientEmployeeId());
 						if (existingClientEmployee.getProjectEmployeeId() != null) {
+							if(isExternalProjEmp == 1){
+								throw new Exception("Error: This project employee already exists as: " + projectEmployeeDto.getLastName() + ApplicationConstants.EMPTY_STRING + projectEmployeeDto.getFirstName());
+							}
 							projectEmployeeDto.setProjectEmployeeId(existingClientEmployee.getProjectEmployeeId());
 							projectEmployeeDto.setMessage("Error: That project employee already exists as: " + projectEmployeeDto.getFirstName() + ApplicationConstants.EMPTY_STRING + projectEmployeeDto.getLastName());
 							projectEmployeeDto.setUpdateCount(-5);
@@ -294,7 +303,6 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 								// Check whether EOR employee Exists
 								if (clientEmployeeDto.getEorEmployeeId() == null || clientEmployeeDto.getEorEmployeeId() <= 0) {
 									List<Integer> eorEmployeeList = clientEmployeeDao.getEorEmployeeBySsn(projectEmployeeDto.getEorId(), clientEmployeeDto.getFirstName(), clientEmployeeDto.getLastName(), projectEmployeeDto.getSsn());
-									
 									if (eorEmployeeList != null && eorEmployeeList.size() == 1) {
 										// Not multiple EOR Employee
 										clientEmployeeDto.setEorEmployeeId(eorEmployeeList.get(0));
@@ -322,8 +330,10 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 								projectEmployee.setClientEmployeeId(duplicateClientEmployee.getClientEmployeeId());
 								employeeId = duplicateClientEmployee.getClientEmployeeId();
 							}
-							
 						} else {
+							if(isExternalProjEmp == 1){
+								throw new Exception("Error: This SSN |" +projectEmployeeDto.getSsn().replace(projectEmployeeDto.getSsn().substring(0, 5), "XXX-XX-") + "| is already assigned to LastName : " + duplicateClientEmployee.getLastName() + "| and FirstName : " + duplicateClientEmployee.getFirstName());
+							}
 							projectEmployeeDto.setUpdateCount(-1);
 							projectEmployeeDto.setMessage("Error: That SSN is already assigned to " + duplicateClientEmployee.getLastName() + " " + duplicateClientEmployee.getFirstName());
 							employeeId = null;
@@ -334,10 +344,14 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 
 				if (employeeId == null || employeeId <= 0) {
 					// client Employee
+					if(isExternalProjEmp == 1){
+						throw new Exception("Employee not found");
+					}
 					projectEmployeeDto.setUpdateCount(-2);
 					projectEmployeeDto.setMessage("Employee not found");
 					return projectEmployeeDto;
 				} else {
+					projectEmployeeDto.setClientEmployeeId(employeeId);
 					// save or update Project Employee
 					if (projectEmployeeDto.getProjectEmployeeId() == null || projectEmployeeDto.getProjectEmployeeId() < 1) {
 						String name = (String) this.projectEmployeeDao.checkProjectEmployeeExists(
@@ -358,13 +372,16 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 							/*if (projectEmployee.getDepartmentId() == null || projectEmployee.getDepartmentId() == 0) {
 								projectEmployee.setDepartmentId(null);
 							}*/
-							projectEmployee.setSource(ApplicationConstants.PROJEMP);
+							projectEmployee.setSource(isExternalProjEmp == 0 ? ApplicationConstants.PROJEMP : projectEmployeeDto.getSource());
 							projectEmployee = this.projectEmployeeDao.saveOrUpdateProjectEmployee(projectEmployee);
 							/*if (projectEmployee.getProjectEmployeeId() > 0) {
 								projectEmployeeDto.setProjectEmployeeId(projectEmployee.getProjectEmployeeId());
 							}
 							BeanUtils.copyProperties(projectEmployee, projectEmployeeDto);*/
 						} else {
+							if(isExternalProjEmp == 1){
+								throw new Exception("Error: The project employee with SSN : "+projectEmployeeDto.getSsn().replace(projectEmployeeDto.getSsn().substring(0, 5), "XXX-XX-") +",already exists as: " + name);
+							}
 							projectEmployeeDto.setUpdateCount(-5);
 							projectEmployeeDto.setMessage("Error: That project employee already exists as: " + name);
 							return projectEmployeeDto;
@@ -372,9 +389,8 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 					} else {
 						// update or delete row
 						boolean okToUpdate = true;
-						
 						if (okToUpdate) {
-							if (projectEmployeeDto.getDeleted() == 1) {
+							if (CommonUtil.nullCheck(projectEmployeeDto.getDeleted()) == 1) {
 								this.projectEmployeeDao.deleteEmProjectEmployeeByPrimaryKey(projectEmployeeDto.getProjectEmployeeId(), projectEmployeeDto.getUpdateUser());
 							} else {
 								projectEmployee.setUpdateCount(projectEmployeeDto.getUpdateCount() + 1);
@@ -396,8 +412,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 						if (projectEmployeeDto.getProjectEmployeeOccupationDtoList() != null && !projectEmployeeDto.getProjectEmployeeOccupationDtoList().isEmpty()) {
 							for (ProjectEmployeeOccupationDto occupationDto : projectEmployeeDto.getProjectEmployeeOccupationDtoList()) {
 								ProjectEmployeeOccupation projectEmployeeOccupation = new ProjectEmployeeOccupation();
-
-								if (occupationDto.getDeleted() == 1) {
+								if (CommonUtil.nullCheck(occupationDto.getDeleted()) == 1) {
 									isOccDeleted = true;
 								}
 								BeanUtils.copyProperties(occupationDto, projectEmployeeOccupation);
@@ -406,6 +421,9 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 									existingOcc = (Integer) this.projectEmployeeDao.CheckIsExistingOccupation(projectEmployeeDto.getProjectEmployeeId(), occupationDto.getContractUnionScheduleOccupationId(), occupationDto.getOccupationId());
 								}
 								if (existingOcc > 0) {
+									if(isExternalProjEmp == 1){
+										throw new Exception("You cannot select a duplicate occupation");
+									}
 									projectEmployeeDto.setUpdateCount(-7);
 									projectEmployeeDto.setMessage("You cannot select a duplicate occupation");
 									return projectEmployeeDto;
@@ -425,11 +443,14 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 								} else {
 									// update or delete occupation
 									boolean okToUpdate = true;
-									if (occupationDto.getDeleted() == 1) {
+									if (CommonUtil.nullCheck(occupationDto.getDeleted()) == 1) {
 										String inOccupationUse = (String) this.projectEmployeeDao.checkOccupationInUse(projectEmployeeDto.getProjectEmployeeId(), occupationDto.getOccupationId());
 										if ((inOccupationUse == null) || (inOccupationUse.length() == 0)) {
 											okToUpdate = true;
 										} else {
+											if(isExternalProjEmp == 1){
+												throw new Exception("Occupation not deleted - it is in use in batch " + inOccupationUse);
+											}
 											projectEmployeeDto.setUpdateCount(-8);
 											projectEmployeeDto.setMessage("Occupation not deleted - it is in use in batch " + inOccupationUse);
 											okToUpdate = false;
@@ -445,15 +466,14 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 										BeanUtils.copyProperties(projectEmployeeOccupation, occupationDto);
 									}
 								}
-							} // for loop ends
+							}
 						}
 					}
-					// To do batch status
 				}
 			}
 			
 			// Create new / Update timecard
-			if (projectEmployeeDto.getBatchId() != null && projectEmployeeDto.getBatchId() > 0 && projectEmployeeDto.getDeleted() == 0) {
+			if (projectEmployeeDto.getBatchId() != null && projectEmployeeDto.getBatchId() > 0 && projectEmployeeDto.getDeleted() == 0 && isExternalProjEmp == 0) {
 				List<TimecardExpenseDataDto> timecardDataList = new ArrayList<TimecardExpenseDataDto>();
 				timecardDataList = projectEmployeeDao.getTimecardsWithProjectEmployeeId(projectEmployeeDto.getBatchId(), projectEmployeeDto.getProjectEmployeeId());
 				
@@ -478,7 +498,6 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 				} else {
 					saveOrUpdateExternalTimecardHeader(projectEmployeeDto);
 				}
-				
 			}
 			return projectEmployeeDto;
 		} catch (Exception e) {
@@ -766,263 +785,48 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 		this.clientEmployeeDao = clientEmployeeDao;
 	}
 
-	@Transactional(propagation = Propagation.REQUIRED)
-	public ProjectEmployeeDto saveOrUpdateTEAMProjectEmployee(ProjectEmployeeDto projectEmployeeDto) throws Exception {
-		ProjectEmployee projectEmployee = new ProjectEmployee();
-//        String inUse = EMPTY_STRING;
-		Boolean isOccDeleted = false;
-		Integer existingOcc = 0;
-		// Concurrency Control
-		if (CommonUtil.nullCheck(projectEmployeeDto.getProjectEmployeeId()) > 0) {
-			projectEmployee = getEntityById(ProjectEmployee.class, projectEmployeeDto.getProjectEmployeeId());
-			if(projectEmployee.getUpdateCount() != null) {
-				checkConcurrencyControl(projectEmployee.getUpdateCount(), projectEmployeeDto.getUpdateCount());
+	@Override
+	public void validateProjectEmployeeDetails(ProjectEmployeeDto projectEmployeeDto) throws Exception {
+		if(CommonUtil.nullCheck(projectEmployeeDto.getLastName()).isEmpty()){
+			throw new Exception("LastName is required");
+		}else if(CommonUtil.nullCheck(projectEmployeeDto.getFirstName()).isEmpty()){
+			throw new Exception("firstName is required");
+		}else if(CommonUtil.nullCheck(projectEmployeeDto.getClientId()) == 0){
+			throw new Exception("ClientId is required");
+		}else if(CommonUtil.nullCheck(projectEmployeeDto.getProjectId()) == 0){
+			throw new Exception("ProjectId is required");
+		}else if(CommonUtil.nullCheck(projectEmployeeDto.getEorId()) == 0){
+			throw new Exception("EorId is required");
+		}else if(CommonUtil.nullCheck(projectEmployeeDto.getContractId()) == 0){
+			throw new Exception("ContractId is required");
+		}else if(CommonUtil.nullCheck(projectEmployeeDto.getUnionId()).isEmpty()){
+			throw new Exception("UnionId is required");
+		}else if(CommonUtil.nullCheck(projectEmployeeDto.getContractUnionId()) == 0){
+			throw new Exception("ContractUnionId is required");
+		}else if(CommonUtil.nullCheck(projectEmployeeDto.getContractUnionScheduleId()) == 0) {
+			throw new Exception("ContractUnionScheduleId is required");
+		}else if(CommonUtil.nullCheck(projectEmployeeDto.getSource()).isEmpty()){
+			throw new Exception("Source is required");
+		}else if (CommonUtil.nullCheck(projectEmployeeDto.getUpdateUser()) == 0) {
+			throw new Exception("UpdateUser is required");
+		}
+		if (projectEmployeeDto.getProjectEmployeeOccupationDtoList() != null && !projectEmployeeDto.getProjectEmployeeOccupationDtoList().isEmpty()) {
+			if(projectEmployeeDto.getProjectEmployeeOccupationDtoList().size() > 8){
+				throw new Exception("CapsPay can not allow to save more than 8 order of occupation details");
 			}
-		}
-//        if (CommonUtil.nullCheck(projectEmployeeDto.getDeleted()) == 1) {
-//            // To check employee in use or not
-//            inUse = (String) this.projectEmployeeDao.checkEmployeeInUse(projectEmployeeDto.getProjectEmployeeId());
-//        }
-//        if (CommonUtil.nullCheck(inUse).length() > 0) {
-//            if ((inUse.length() == 10) && (inUse.contains(ApplicationConstants.HYPHEN))) {
-//                projectEmployeeDto.setUpdateCount(-6);
-//                projectEmployeeDto.setMessage("Cannot delete employee - it has card-swipe punches on this date: " + inUse);
-//                return projectEmployeeDto;
-//            } else {
-//                projectEmployeeDto.setUpdateCount(-7);
-//                projectEmployeeDto.setMessage("Cannot delete employee - it is in use in batch " + inUse);
-//                return projectEmployeeDto;
-//            }
-//        }
-		// Save/Update/Delete
-		projectEmployeeDto.setHireLocationId(CommonUtil.nullCheck(projectEmployeeDto.getHireLocationId()) == 0 ? null : projectEmployeeDto.getHireLocationId());
-		BeanUtils.copyProperties(projectEmployeeDto, projectEmployee);
-
-		Integer employeeId = null;
-		ClientEmployeeDto clientEmployeeDto = new ClientEmployeeDto();
-		if (projectEmployeeDto.getClientEmployeeId() != null) {
-			employeeId = projectEmployeeDto.getClientEmployeeId();
-		}
-		/*----begin check for employee in different client----*/
-		if (projectEmployeeDto.getProjectEmployeeId() == null || projectEmployeeDto.getProjectEmployeeId() < 1) {
-			if (employeeId != null && employeeId > 0) {
-				// if idEmployee is set, check that it is for the right client
-				clientEmployeeDto = this.clientEmployeeDao.getOneEmEmployee(employeeId);
-
-				if (clientEmployeeDto == null || clientEmployeeDto.getClientId() != projectEmployeeDto.getClientId()) {
-					// emp not found, insert new em_employee
-					employeeId = null;
+			for (ProjectEmployeeOccupationDto occupationDetailCheck : projectEmployeeDto.getProjectEmployeeOccupationDtoList()) {
+				if(CommonUtil.nullCheck(occupationDetailCheck.getContractUnionScheduleOccupationId())== 0){
+					throw new Exception("ContractUnionScheduleOccupationId is required");
+				}else if(occupationDetailCheck.getPayRate() == null || occupationDetailCheck.getPayRate().compareTo(BigDecimal.ZERO) <= 0){
+					throw new Exception("PayRate is required or should be greater than zero");
+				}else if(CommonUtil.nullCheck(occupationDetailCheck.getRateUnits()).isEmpty()){
+					throw new Exception("Rate Unit is required");
+				}else if(!Pattern.matches("H|D|W", occupationDetailCheck.getRateUnits())){
+					throw new Exception("Rate Unit should be either H, D or W");
 				}
 			}
+		}else{
+			throw new Exception("Atleast one occupation detail is needed to create a project employee");
 		}
-		// ----end check for employee in different client----
-
-		if ((projectEmployeeDto.getProjectEmployeeId() == null || projectEmployeeDto.getProjectEmployeeId() < 1)) {
-			// lookup client-emp key by name and SSN pass EorEmployeeId also
-			ClientEmployeeDto existingClientEmployee = clientEmployeeDao.getClientEmployeeByNameAndSsn(projectEmployeeDto.getClientId(), projectEmployeeDto.getSsn(), projectEmployeeDto.getFirstName(), projectEmployeeDto.getLastName(), projectEmployeeDto.getProjectId(), projectEmployeeDto.getContractId(), projectEmployeeDto.getContractUnionId(), projectEmployeeDto.getContractUnionScheduleId(), projectEmployeeDto.getEorEmployeeId());
-			if (existingClientEmployee != null && existingClientEmployee.getClientEmployeeId() > 0) {
-				// if we found an employee-id, use it
-				projectEmployee.setClientEmployeeId(existingClientEmployee.getClientEmployeeId());
-				if (existingClientEmployee.getProjectEmployeeId() != null) {
-					projectEmployeeDto.setProjectEmployeeId(existingClientEmployee.getProjectEmployeeId());
-					projectEmployeeDto.setMessage("Error: That project employee already exists as: " + projectEmployeeDto.getFirstName() + ApplicationConstants.EMPTY_STRING + projectEmployeeDto.getLastName());
-					projectEmployeeDto.setUpdateCount(-5);
-					return projectEmployeeDto;
-				}
-
-				employeeId = existingClientEmployee.getClientEmployeeId();
-				// check for eor employee
-				if (existingClientEmployee.getEorEmployeeId() == null || existingClientEmployee.getEorEmployeeId() == 0) {
-					// Find EOR Employee
-					List<Integer> eorEmployeeList = clientEmployeeDao.getEorEmployeeBySsn(existingClientEmployee.getEorId(), projectEmployeeDto.getFirstName(), projectEmployeeDto.getLastName(), projectEmployeeDto.getSsn());
-					if (eorEmployeeList != null && eorEmployeeList.size() == 1) {
-						// Not multiple EOR Employee
-						clientEmployeeDto.setEorEmployeeId(eorEmployeeList.get(0));
-						projectEmployeeDto.setEorEmployeeId(eorEmployeeList.get(0));
-
-						clientEmployeeDao.updateClientEmployeeById(existingClientEmployee.getClientEmployeeId(), eorEmployeeList.get(0));
-					}
-				}
-			} else {
-				// try to insert using name & SSN
-				employeeId = null;
-				clientEmployeeDto.setLastName(projectEmployeeDto.getLastName());
-				clientEmployeeDto.setFirstName(projectEmployeeDto.getFirstName());
-				clientEmployeeDto.setSscn(projectEmployeeDto.getSsn());
-				if (projectEmployeeDto.getEorEmployeeId() != null && projectEmployeeDto.getEorEmployeeId() > 0) {
-					clientEmployeeDto.setEorEmployeeId(projectEmployeeDto.getEorEmployeeId());
-				}
-				if (projectEmployeeDto.getEmployeeTypeId() != null && projectEmployeeDto.getEmployeeTypeId() == 2) {
-					clientEmployeeDto.setIsCorpInd(1);
-				} else {
-					clientEmployeeDto.setIsCorpInd(0);
-				}
-				clientEmployeeDto.setSutaState("CA");
-				clientEmployeeDto.setWorkersCompTypeCode(CommonUtil.nullCheck(projectEmployeeDto.getWorkersCompensationType()));
-				clientEmployeeDto.setClientId(projectEmployeeDto.getClientId());
-				clientEmployeeDto.setAmEmployeeNumber(projectEmployeeDto.getSsn());
-				clientEmployeeDto.setUpdateUser(projectEmployeeDto.getUpdateUser());
-				clientEmployeeDto.setDeleted(0);
-
-				ClientEmployeeDto duplicateClientEmployee = this.clientEmployeeDao.checkForExistingEmployee(projectEmployeeDto.getClientId(), projectEmployeeDto.getSsn(), projectEmployeeDto.getEorEmployeeId());
-
-				if (duplicateClientEmployee == null || StringUtils.isBlank(duplicateClientEmployee.getFirstName())
-						|| (duplicateClientEmployee.getFirstName().equalsIgnoreCase(clientEmployeeDto.getFirstName()))
-						&& duplicateClientEmployee.getLastName().equalsIgnoreCase(clientEmployeeDto.getLastName())) {
-
-					if (duplicateClientEmployee != null && (duplicateClientEmployee.getEorEmployeeId() == null || duplicateClientEmployee.getEorEmployeeId() <= 0)) {
-						// Find EOR Employee
-						List<Integer> eorEmployeeList = clientEmployeeDao.getEorEmployeeBySsn(duplicateClientEmployee.getEorId(), clientEmployeeDto.getFirstName(), clientEmployeeDto.getLastName(), projectEmployeeDto.getSsn());
-
-						if (eorEmployeeList != null && eorEmployeeList.size() == 1) {
-							// Not multiple EOR Employee
-							clientEmployeeDto.setEorEmployeeId(eorEmployeeList.get(0));
-							projectEmployeeDto.setEorEmployeeId(eorEmployeeList.get(0));
-
-							clientEmployeeDao.updateClientEmployeeById(duplicateClientEmployee.getClientEmployeeId(), eorEmployeeList.get(0));
-						}
-					}
-
-					// Create client employee
-					if (duplicateClientEmployee == null || duplicateClientEmployee.getClientEmployeeId() == null || duplicateClientEmployee.getClientEmployeeId() == 0) {
-						// Check whether EOR employee Exists
-						if (clientEmployeeDto.getEorEmployeeId() == null || clientEmployeeDto.getEorEmployeeId() <= 0) {
-							List<Integer> eorEmployeeList = clientEmployeeDao.getEorEmployeeBySsn(projectEmployeeDto.getEorId(), clientEmployeeDto.getFirstName(), clientEmployeeDto.getLastName(), projectEmployeeDto.getSsn());
-
-							if (eorEmployeeList != null && eorEmployeeList.size() == 1) {
-								// Not multiple EOR Employee
-								clientEmployeeDto.setEorEmployeeId(eorEmployeeList.get(0));
-								projectEmployeeDto.setEorEmployeeId(eorEmployeeList.get(0));
-							}
-						}
-
-						clientEmployeeDto = this.clientEmployeeService.saveOrUpdateClientEmployee(clientEmployeeDto);
-						if (clientEmployeeDto.getClientEmployeeId() > 0) {
-							employeeId = clientEmployeeDto.getClientEmployeeId();
-							projectEmployee.setClientEmployeeId(employeeId);
-						}
-					} else {
-						projectEmployee.setClientEmployeeId(duplicateClientEmployee.getClientEmployeeId());
-						employeeId = duplicateClientEmployee.getClientEmployeeId();
-					}
-				} else {
-					projectEmployeeDto.setUpdateCount(-1);
-					projectEmployeeDto.setMessage("Error: That SSN is already assigned to " + duplicateClientEmployee.getLastName() + " " + duplicateClientEmployee.getFirstName());
-					employeeId = null;
-					return projectEmployeeDto;
-				}
-			}
-		}
-
-		if (employeeId == null || employeeId <= 0) {
-			// client Employee
-			projectEmployeeDto.setUpdateCount(-2);
-			projectEmployeeDto.setMessage("Employee not found");
-			return projectEmployeeDto;
-		} else {
-			projectEmployeeDto.setClientEmployeeId(employeeId);
-			// save or update Project Employee
-			if (projectEmployeeDto.getProjectEmployeeId() == null || projectEmployeeDto.getProjectEmployeeId() < 1) {
-				String name = (String) this.projectEmployeeDao.checkProjectEmployeeExists(
-						projectEmployeeDto.getProjectId(), projectEmployeeDto.getClientEmployeeId(),
-						projectEmployeeDto.getContractId(), projectEmployeeDto.getContractUnionId(),
-						projectEmployeeDto.getContractUnionScheduleId(),
-						projectEmployeeDto.getWorkersCompensationType());
-				if ((name == null) || (name.length() == 0)) {
-					// insert row
-					projectEmployee.setProjectEmployeeId(null);
-					projectEmployee.setUpdateCount(0);
-					projectEmployee.setDeleted(0);
-					projectEmployee.setUpdateDatetime(new Date());
-
-					if (projectEmployee.getHireLocationId() == null || projectEmployee.getHireLocationId() == 0) {
-						projectEmployee.setHireLocationId(null);
-					}
-					projectEmployee.setSource(ApplicationConstants.PROJEMP);
-					projectEmployee = this.projectEmployeeDao.saveOrUpdateProjectEmployee(projectEmployee);
-				} else {
-					projectEmployeeDto.setUpdateCount(-5);
-					projectEmployeeDto.setMessage("Error: That project employee already exists as: " + name);
-					return projectEmployeeDto;
-				}
-			} else {
-				// update or delete row
-				boolean okToUpdate = true;
-				if (okToUpdate) {
-					if (projectEmployeeDto.getDeleted() == 1) {
-						this.projectEmployeeDao.deleteEmProjectEmployeeByPrimaryKey(projectEmployeeDto.getProjectEmployeeId(), projectEmployeeDto.getUpdateUser());
-					} else {
-						projectEmployee.setUpdateCount(projectEmployeeDto.getUpdateCount() + 1);
-						projectEmployee.setUpdateDatetime(new Date());
-						if (projectEmployee.getHireLocationId() == null || projectEmployee.getHireLocationId() == 0) {
-							projectEmployee.setHireLocationId(null);
-						}
-						projectEmployee.setDeleted(CommonUtil.nullCheck( projectEmployee.getDeleted()));
-						projectEmployee.setSource(ApplicationConstants.PROJEMP);
-						projectEmployee = this.projectEmployeeDao.saveOrUpdateProjectEmployee(projectEmployee);
-					}
-				}
-			}
-			BeanUtils.copyProperties(projectEmployee, projectEmployeeDto);
-
-			if (projectEmployeeDto.getDeleted() != 1) {
-				if (projectEmployeeDto.getProjectEmployeeOccupationDtoList() != null && !projectEmployeeDto.getProjectEmployeeOccupationDtoList().isEmpty()) {
-					for (ProjectEmployeeOccupationDto occupationDto : projectEmployeeDto.getProjectEmployeeOccupationDtoList()) {
-						ProjectEmployeeOccupation projectEmployeeOccupation = new ProjectEmployeeOccupation();
-						if (CommonUtil.nullCheck(occupationDto.getDeleted()) == 1) {
-							isOccDeleted = true;
-						}
-						BeanUtils.copyProperties(occupationDto, projectEmployeeOccupation);
-						if (CommonUtil.nullCheck(occupationDto.getContractUnionScheduleOccupationId()) > 0 && !isOccDeleted) {
-							projectEmployeeOccupation.setProjectEmployeeId(projectEmployeeDto.getProjectEmployeeId());
-							existingOcc = (Integer) this.projectEmployeeDao.CheckIsExistingOccupation(projectEmployeeDto.getProjectEmployeeId(), occupationDto.getContractUnionScheduleOccupationId(), occupationDto.getOccupationId());
-						}
-						if (existingOcc > 0) {
-							projectEmployeeDto.setUpdateCount(-7);
-							projectEmployeeDto.setMessage("You cannot select a duplicate occupation");
-							return projectEmployeeDto;
-						}
-
-						if (CommonUtil.nullCheck(occupationDto.getOccupationId()) < 1 && existingOcc <= 0) {
-							// insert occupation
-							projectEmployeeOccupation.setOccupationId(null);
-							projectEmployeeOccupation.setDeleted(0);
-							projectEmployeeOccupation.setUpdateCount(0);
-							projectEmployeeOccupation.setUpdateDatetime(new Date());
-							projectEmployeeOccupation.setUpdateUser(projectEmployeeDto.getUpdateUser());
-							projectEmployeeOccupation.setEffectiveDate(DateUtil.getCurrentDate());
-							projectEmployeeOccupation = this.projectEmployeeDao.saveOrUpdateProjectEmployeeOccupation(projectEmployeeOccupation);
-
-							BeanUtils.copyProperties(projectEmployeeOccupation, occupationDto);
-						} else {
-							// update or delete occupation
-							boolean okToUpdate = true;
-							if (CommonUtil.nullCheck(occupationDto.getDeleted()) == 1) {
-								String inOccupationUse = (String) this.projectEmployeeDao.checkOccupationInUse(projectEmployeeDto.getProjectEmployeeId(), occupationDto.getOccupationId());
-								if ((inOccupationUse == null) || (inOccupationUse.length() == 0)) {
-									okToUpdate = true;
-								} else {
-									projectEmployeeDto.setUpdateCount(-8);
-									projectEmployeeDto.setMessage("Occupation not deleted - it is in use in batch " + inOccupationUse);
-									okToUpdate = false;
-									return projectEmployeeDto;
-								}
-							}
-							if (okToUpdate) {
-								projectEmployeeOccupation.setUpdateCount(CommonUtil.nullCheck(occupationDto.getUpdateCount()) + 1);
-								projectEmployeeOccupation.setUpdateDatetime(new Date());
-								projectEmployeeOccupation.setUpdateUser(projectEmployeeDto.getUpdateUser());
-								projectEmployeeOccupation.setEffectiveDate(DateUtil.getCurrentDate());
-								projectEmployeeOccupation.setDeleted(CommonUtil.nullCheck(occupationDto.getDeleted()));
-								projectEmployeeOccupation = this.projectEmployeeDao.saveOrUpdateProjectEmployeeOccupation(projectEmployeeOccupation);
-								BeanUtils.copyProperties(projectEmployeeOccupation, occupationDto);
-							}
-						}
-					} // for loop ends
-				}
-			}
-			// To do batch status
-		}
-		return projectEmployeeDto;
 	}
 }
