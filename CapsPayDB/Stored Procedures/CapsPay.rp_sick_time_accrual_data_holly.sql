@@ -89,7 +89,7 @@ AS
     );
 
 	        SET @Sql
-            = N'INSERT INTO #tmp_work_state Select ' + N'''' + REPLACE(@P_WorkState_from, ',', ''' UNION ALL SELECT ''')
+            = N'INSERT INTO #tmp_work_states Select ' + N'''' + REPLACE(@P_WorkState_from, ',', ''' UNION ALL SELECT ''')
               + N'''';
 	EXEC sp_executesql @Sql;
 
