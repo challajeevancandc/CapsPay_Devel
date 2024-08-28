@@ -7377,7 +7377,7 @@ public class ExternalController extends ErrorHandlingController {
         }
        // Files.copy(resultFile.toPath(), new File(mountPath,
          //       fileName + ".pdf").toPath());
-        if(resultFile.exists()) {
+        if(resultFile.exists() && resultFile.getCanonicalPath().startsWith(new File(outPath).getCanonicalPath())) {
             FileUtils.copyFile(resultFile, new File(mountPath,
                     fileName + ".pdf"));
             return "File has been downloaded.";
