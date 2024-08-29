@@ -2,6 +2,7 @@ package com.capspay.dao.setup.impl;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -71,6 +72,11 @@ public class ContractUnionScheduleDaoImpl implements ContractUnionScheduleDao {
 
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
+	}
+
+	@Override
+	public Map<String,Object> getContractDetailsByScheduleId(Integer contractUnionScheduleId) {
+		return sessionTemplate.selectOne("contractUnionSheduleSqlMap.getContractDetailsByScheduleId",contractUnionScheduleId);
 	}
 
 }
