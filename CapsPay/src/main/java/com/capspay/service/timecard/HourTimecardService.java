@@ -1,6 +1,7 @@
 package com.capspay.service.timecard;
 
 import java.math.BigDecimal;
+import java.text.ParseException;
 import java.util.List;
 import java.util.Map;
 
@@ -39,4 +40,5 @@ public interface HourTimecardService {
     List<TimecardHeaderStatusDto> getTimeCardHeaderStatusData(String timecardHeaderId);
 
 	public HomeStateForBDDto validateHomeStateForBatchDefault(HomeStateForBDDto homeStateDto) throws Exception;
+	public HourTimecardDto calculateHourlyPayRateForHourTimecard(HourTimecardDto hourTimecardDto) throws ParseException;
 }
