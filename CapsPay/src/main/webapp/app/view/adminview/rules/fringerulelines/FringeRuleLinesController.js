@@ -218,7 +218,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		fringeRuleLine.capAnnual = fringeRuleLineDetails.capAnnual;
 		fringeRuleLine.capAnnualPerClient = fringeRuleLineDetails.capAnnualPerClient;
 		fringeRuleLine.maxUnitsPerWeek = fringeRuleLineDetails.maxUnitsPerWeek;
-
+		fringeRuleLine.isShowOnCheckStub = fringeRuleLineDetails.isShowOnCheckStub;
 		var effectiveDate = me.lookupReference('effectiveDate').getRawValue();
 		var expiryDate = me.lookupReference('expiryDate').getRawValue();
 		fringeRuleLineDetails.effectiveDate = effectiveDate;
@@ -351,6 +351,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		me.lookupReference('effectiveDateList').getStore().removeAll();
 		me.lookupReference('fringeRuleLinesForm').reset();
 		me.lookupReference('erMatchMaxPercentField').disable();
+		me.lookupReference('showOnCheckStub').disable();
 	},
 
 	onRefreshBtnClick : function(btn) {
@@ -499,6 +500,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	enableDisableButtons : function(isEnabled) {
 		var me = this;
 		me.lookupReference('erMatchMaxPercentField').disable();
+		me.lookupReference('showOnCheckStub').disable();
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
 		var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', me.getView())[0];
 		if (saveBtn != undefined) {
@@ -524,6 +526,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	onFringeTypeChange : function(cmb, record, eOpts) {
 		var me = this;
 		if(cmb.getSelectedRecord() != null){
+			cmb.getSelectedRecord().get('isbillToClient');
 			me.checkErMatchMaxPercent();
 		}
 	},
@@ -541,8 +544,10 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		var multiplierCode = me.lookupReference('multiplierCodeCombo').selection != null ? me.lookupReference('multiplierCodeCombo').selection.data.multiplierCode : '';
 		if((billToClient == 1 || isInfoOnly == 1) && fringeType401k == 1 && (multiplierCode == 'STNGHWG' || multiplierCode == 'TTGROSS')){
 			me.lookupReference('erMatchMaxPercentField').enable();
+			me.lookupReference('showOnCheckStub').enable();
 		}else{
 			me.lookupReference('erMatchMaxPercentField').disable();
+			me.lookupReference('showOnCheckStub').disable();
 		}
 	}
 });
