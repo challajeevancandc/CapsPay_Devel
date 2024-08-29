@@ -19,8 +19,15 @@ BEGIN
     DECLARE @parameterName VARCHAR(50);
     DECLARE @where NVARCHAR(MAX)
         = N' Where is_deleted=0 '
-          + IIF(ISNULL(@P_Search_Value, '') = '', '', 'AND client_id in (' + @P_Search_Value + ')');
+          + IIF(ISNULL(@P_Search_Value, '') = '', '', 'AND client_id in (' + @P_Search_Value + ')');   
+    DECLARE @P_Hollywood_Report_Id BIT =0
 
+	  SELECT @P_Hollywood_Report_Id=1
+		  FROM CapsPay.Rp_Report WHERE Report_Name IN
+							(						
+							'Sick Time Accrual (West Hollywood)',
+							'Sick Time Accrual Excel (West Hollywood)'
+							) AND report_id=@P_Report_Id
     DECLARE @filter NVARCHAR(MAX);
     DECLARE @orderBy NVARCHAR(MAX);
 
@@ -109,7 +116,7 @@ BEGIN
         EXEC sp_executesql @sql;
 		RETURN;
     END
- else IF (@parameterName = 'pRuleName' AND @P_Report_Id!=1087)
+ else IF (@parameterName = 'pRuleName' AND  @P_Hollywood_Report_Id=0)
 	BEGIN
         SET @where = N' Where is_deleted=0 and is_active=1 and isnull(' + @sourceDisplayValue + N','''')!='''''
           + IIF(ISNULL(@P_Search_Value, '') = '', '', 'AND client_id in (' + @P_Search_Value + ')');
@@ -121,7 +128,7 @@ BEGIN
         EXEC sp_executesql @sql;
 		RETURN;
     END    
-	else IF (@parameterName = 'pRuleName' AND @P_Report_Id=1087)
+	else IF (@parameterName = 'pRuleName' AND @P_Hollywood_Report_Id=1 )
 	BEGIN
        
         SET @sql
