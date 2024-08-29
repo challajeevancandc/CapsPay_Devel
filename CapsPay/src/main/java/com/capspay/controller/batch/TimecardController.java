@@ -679,6 +679,11 @@ public class TimecardController extends ErrorHandlingController {
 								}
 							}
 						}else {
+							Map<String, Object> params = new HashMap<String, Object>();
+							params = new HashMap<String, Object>();
+							params.put("timecardHeaderId", crewTimecardDto.getTimecardHeaderId());
+							hourTimecardService.deleteTimecardMessages(params);
+
 							commonDao.saveAPILog(methodName, "Compute Batch", "Computing Hour Timecard Only for COI Warning Message, TCHeaderId : -" +crewTimecardDto.getTimecardHeaderId(),updatedUser);
 							Map<String,String> result = new HashMap<String,String>();
 							result = crewTimecardDao.getClientCOIErrorMessage(crewTimecardDto.getTimecardHeaderId(),crewTimecardDto.getBatchId());
