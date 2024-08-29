@@ -2,12 +2,12 @@ IF NOT EXISTS
 (
     SELECT 1
     FROM CapsPay.Rp_Param
-    WHERE Param_Name = 'pRuleName'
+    WHERE Param_Name IN ( 'pRuleName','PState')
           AND Is_Deleted = 0
 )
 BEGIN
     DECLARE @pRuleName_Id INT;
-    DECLARE @P_Work_State_Id INT;
+    DECLARE @PState_Id INT;
 
     INSERT INTO CapsPay.Rp_Param
     (
@@ -49,14 +49,39 @@ BEGIN
         10347                             -- Updated_By - int
         );
 
+		INSERT INTO CapsPay.Rp_Param
+(
+    [Param_Name],
+    [Param_Prompt],
+    [Param_Type],
+    [Param_Java_Type],
+    [Filter],
+    [Source_Sql],
+    [Source_Table],
+    [Source_Display_Value],
+    [Source_Report_Value],
+    [Default_Sql],
+    [Param_Dependent],
+    [Is_Fixed_Dependent],
+    [Is_Ignore_If_Empty],
+    [Is_Deleted],
+    [Update_Count],
+    [Updated_On],
+    [Updated_By]
+)
+VALUES
+('PState', 'State', 'LOOKUPRANGEV', 'java.lang.String', NULL,
+ 'SELECT DISTINCT loc_state  AS sourceDisplayValue, loc_state  AS sourceReportValue FROM CapsPay.su_location WHERE Loc_State<>'' '' ORDER BY loc_state',
+ NULL, NULL, NULL, NULL, NULL, 0, 0, 0, 0, GETDATE(), 10347);
+
     SELECT @pRuleName_Id = Param_Id
     FROM CapsPay.Rp_Param
     WHERE Param_Name = 'pRuleName'
           AND Is_Deleted = 0;
 
-    SELECT @P_Work_State_Id_Id = Param_Id
+    SELECT @PState_Id = Param_Id
     FROM CapsPay.Rp_Param
-    WHERE Param_Name = 'pWorkState'
+    WHERE Param_Name = 'PState'
           AND Is_Deleted = 0;
 
     INSERT INTO CapsPay.Rp_Report_Param
@@ -116,7 +141,7 @@ BEGIN
         Updated_By
     )
     SELECT Report_Id,
-           @P_Work_State_Id,
+           @PState_Id,
            7 AS Display_Order,
            NULL AS Param_Code,
            NULL AS Param_Prompt,
