@@ -1078,7 +1078,22 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 				timecardDao.updateIsCalcError(hourTimecardDto.getTimecardHeaderId());
 			}
-			calculateHourlyPayRateForHourTimecard(hourTimecardDto);
+			hourTimecardDto = calculateHourlyPayRateForHourTimecard(hourTimecardDto);
+			if (!hourTimecardDto.getMessageList().isEmpty()) {
+				String message = "";
+				message = hourTimecardDto.getFirstName() + " " + hourTimecardDto.getLastName() + " - " + hourTimecardDto.getMessageList().get(0).getMessage();
+				TimecardMessage timecardMessage = new TimecardMessage();
+				timecardMessage.setBatchId(hourTimecardDto.getBatchId());
+				timecardMessage.setComputeMessage(message);
+				timecardMessage.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
+				timecardMessage.setSeverity("E");
+				timecardMessage.setUpdateUser(hourTimecardDto.getUpdateUser());
+				timecardMessage.setIsDeleted(0);
+				timecardMessage.setCreatedOn(DateUtil.getFullDate());
+				timecardMessage.setProcessType("HTG");
+				timecardMessage.setSSN(hourTimecardDto.getSsn());
+				timecardMsgeDao.insertTimecardMessageData(timecardMessage);
+			}
 			return hourTimecardDto;
 		} catch (Exception e) {
 			TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
@@ -1645,7 +1660,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 
 
-	private void calculateHourlyPayRateForHourTimecard(HourTimecardDto hourTimecardDto) throws ParseException {
+	public HourTimecardDto calculateHourlyPayRateForHourTimecard(HourTimecardDto hourTimecardDto) throws ParseException {
 		BigDecimal minimumStateRate = BigDecimal.ZERO;
 		BigDecimal dailyMinWageExempt = BigDecimal.ZERO;
 		BigDecimal weeklyMinWageExempt = BigDecimal.ZERO;
@@ -1852,6 +1867,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 			}
 		}
+		return hourTimecardDto;
 	}
 
 	private boolean areDatesareEqual(List<Date> dates) {
