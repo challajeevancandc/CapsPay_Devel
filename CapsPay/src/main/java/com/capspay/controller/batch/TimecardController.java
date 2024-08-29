@@ -728,7 +728,7 @@ public class TimecardController extends ErrorHandlingController {
 								htgDto.setBatchId(crewTimecardDto.getBatchId());
 								htgDto.setComputeMessage(message);
 								htgDto.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
-								htgDto.setSeverity("W");
+								htgDto.setSeverity("E");
 								htgDto.setSSN(hourTimecardDto.getSsn());
 								htgDto.setUpdateUser(crewTimecardDto.getUpdateUser());
 								htgDto.setDeleted(0);
