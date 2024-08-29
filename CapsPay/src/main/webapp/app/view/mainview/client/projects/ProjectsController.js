@@ -288,7 +288,10 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			}
 		}
 		formFieldValues.tenantId = me.lookupReference('tenantId').getValue();
-
+		if(Helper.isClientUser() == 0 && formFieldValues.contractTypeId == 7 && formFieldValues.extrasProjectTypeId == ""){
+			Helper.showMessage('Error', 'Please select Extras Project Type', null, Ext.MessageBox.ERROR);
+			return;
+		}
         if (me.currentForm.isValid() && me.isValidate()) {
             if (formFieldValues.projectId != null && formFieldValues.projectId != '') { // update the record
                 formFieldValues.source = me.lookupReference('source').getValue();
