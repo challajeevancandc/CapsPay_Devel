@@ -27,10 +27,10 @@
 	<parameter name="peor" class="java.lang.Integer"/>
 	<parameter name="pSickAccrual" class="java.lang.String"/>
 	<parameter name="pRuleName_from" class="java.lang.String"/>
-	<parameter name="pWorkState_from" class="java.lang.String"/>
+	<parameter name="pState_from" class="java.lang.String"/>
 	<queryString>
 		<![CDATA[EXEC CapsPay.rp_Sick_Time_Accural_Group $P{pClientSickPoolIds_from}, $P{pClient_from},  $P{pInvoiceDate_from}, $P{pInvoiceDate_to}, $P{pSSN_from},$P{pSSN_to},$P{pShowSSN},$P{peor},$P{pSickAccrual},
-$P{pRuleName_from},$P{pWorkState_from}]]>
+$P{pRuleName_from},$P{pState_from}]]>
 	</queryString>
 	<field name="clientId" class="java.lang.Integer"/>
 	<field name="client_sick_time_pool_id" class="java.lang.Integer"/>
