@@ -894,11 +894,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 								name : 'day'
 							}]
 						}]
-					},{
-						fieldLabel : 'Source',
-						reference : 'source',
-						hidden : true,
-						name : 'source'
 					}]
 				}, {
 					xtype : 'panel',

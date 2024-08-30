@@ -715,28 +715,14 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 						name : 'notes',
 						reference : 'txtNotes'
 					}, {
-						xtype : 'fieldcontainer',
-						layout : 'vbox',
-						defaults : {
-							width : 60,
-						},
-						items : [{
-							xtype : 'checkbox',
-							labelSeparator : '',
-							labelAlign : 'top',
-							fieldLabel : 'Flagged',
-							width : 60,
-							margin : '0 0 0 5',
-							inputValue : 1,
-							uncheckedValue : 0,
-							reference : 'cbIsFlagged',
-							name : 'isFlagged'
-						},{
-							fieldLabel : 'Source',
-							reference : 'source',
-							hidden : true,
-							name : 'source'
-						}]
+						xtype : 'checkbox',
+						fieldLabel : 'Flagged',
+						width : 60,
+						margin : '0 0 0 5',
+						inputValue : 1,
+						uncheckedValue : 0,
+						reference : 'cbIsFlagged',
+						name : 'isFlagged'
 					}, {
 						xtype : 'customnumberfield',
 						fieldLabel : 'Estimated Gross',
