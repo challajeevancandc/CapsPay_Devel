@@ -3585,7 +3585,7 @@ DROP TABLE IF EXISTS #tmp_fringe_results_details;
                                                           AND tcfp.schedule_occupation_id = tcg.schedule_occupation_id
                                                           AND tcfp.contract_id = tcg.contract_id
                                                           AND tcfp.union_local_id = tcg.union_local_id
-      WHERE  tcfp.pension_hours IS NOT NULL;
+      WHERE  ISNULL(tcfp.pension_hours,0)!=0;
 
 	  	
 
