@@ -1707,7 +1707,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							if (hourTimecardGrossDto.getPayRate().compareTo(minimumStateRate) < 0) {
 								hourTimecardDto.setIsMinWageError(1);
 								if (locationId > 0) {
-									hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than Location Minimum Wage of " + dailyMinWageExempt));
+									hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than Location Minimum Wage of " + minimumStateRate));
 								} else {
 									hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than State Minimum Wage of " + minimumStateRate));
 								}
