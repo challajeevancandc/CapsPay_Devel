@@ -1680,13 +1680,15 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			dateList.add(formatter.parse(hourTimecardGrossDto.getWorkEndDate()));
 			boolean isEqual = areDatesareEqual(dateList);
 			if (isEqual) {
+				Integer locationId = 0;
 				if (hourTimecardGrossDto.getIsRegularPay() == 1 && "NON".equals(hourTimecardGrossDto.getUnionId())) {
 					List<HtgStateMinimumWage> minimumWages = htgCalculationDao.getStateMinimumWage(hourTimecardGrossDto.getLocationId(), hourTimecardGrossDto.getWorkStartDate(), hourTimecardGrossDto.getWorkState());
 					if (minimumWages != null && !minimumWages.isEmpty()) {
 						for (HtgStateMinimumWage htgStateMinimumWage : minimumWages) {
+							minimumStateRate = htgStateMinimumWage.getMinimumWage();
+							dailyMinWageExempt = htgStateMinimumWage.getDailyMinWageExempt();
 							if (htgStateMinimumWage.getLocationId() > 0) {
-								minimumStateRate = htgStateMinimumWage.getMinimumWage();
-								dailyMinWageExempt = htgStateMinimumWage.getDailyMinWageExempt();
+								locationId = htgStateMinimumWage.getLocationId();
 								break;
 							}
 						}
@@ -1694,31 +1696,42 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					if (hourTimecardDto.getEorId() == 1 && hourTimecardGrossDto.getIsExemptIndicator() == 1) {
 						if (hourTimecardGrossDto.getPayRate().compareTo(dailyMinWageExempt) < 0) {
 							hourTimecardDto.setIsMinWageError(1);
-							//hourTimecardDto.setIsRateLessThanStateMinWage(1);
-							hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than State Minimum Wage of " + dailyMinWageExempt));
+							if (locationId > 0) {
+								hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than Location Minimum Wage of " + dailyMinWageExempt));
+							} else {
+								hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than State Minimum Wage of " + dailyMinWageExempt));
+							}
 						}
 					} else {
 						if (hourTimecardDto.getEorId() == 3 || hourTimecardGrossDto.getIsExemptIndicator() != 1) {
 							if (hourTimecardGrossDto.getPayRate().compareTo(minimumStateRate) < 0) {
 								hourTimecardDto.setIsMinWageError(1);
-								//hourTimecardDto.setIsRateLessThanStateMinWage(1);
-								hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than State Minimum Wage of " + minimumStateRate));
+								if (locationId > 0) {
+									hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than Location Minimum Wage of " + dailyMinWageExempt));
+								} else {
+									hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than State Minimum Wage of " + minimumStateRate));
+								}
 							} else if(hourTimecardDto.getEorId() == 3 && hourTimecardGrossDto.getPayRate().compareTo(dailyMinWageExempt) < 0) {
 								hourTimecardDto.setIsMinWageError(1);
-								//hourTimecardDto.setIsRateLessThanStateMinWage(1);
-								hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than State Minimum Wage of " + dailyMinWageExempt));
+								if (locationId > 0) {
+									hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than Location Minimum Wage of " + dailyMinWageExempt));
+								} else {
+									hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than State Minimum Wage of " + dailyMinWageExempt));
+								}
 							}
 						}
 					}
 				}
 			} else {
+				Integer locationId = 0;
 				if (hourTimecardGrossDto.getIsRegularPay() == 1 && "NON".equals(hourTimecardGrossDto.getUnionId())) {
 					List<HtgStateMinimumWage> minimumWages = htgCalculationDao.getStateMinimumWage(hourTimecardGrossDto.getLocationId(), hourTimecardGrossDto.getWorkStartDate(), hourTimecardGrossDto.getWorkState());
 					if (minimumWages != null && !minimumWages.isEmpty()) {
 						for (HtgStateMinimumWage htgStateMinimumWage : minimumWages) {
+							minimumStateRate = htgStateMinimumWage.getMinimumWage();
+							weeklyMinWageExempt = htgStateMinimumWage.getWeeklyMinWageExempt();
 							if (htgStateMinimumWage.getLocationId() > 0) {
-								minimumStateRate = htgStateMinimumWage.getMinimumWage();
-								weeklyMinWageExempt = htgStateMinimumWage.getWeeklyMinWageExempt();
+								locationId = htgStateMinimumWage.getLocationId();
 								break;
 							}
 						}
@@ -1726,21 +1739,30 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					if (hourTimecardDto.getEorId() == 1 && hourTimecardGrossDto.getIsExemptIndicator() == 1) {
 						if (hourTimecardGrossDto.getPayRate().compareTo(weeklyMinWageExempt) < 0) {
 							hourTimecardDto.setIsMinWageError(1);
-							//hourTimecardDto.setIsRateLessThanStateMinWage(1);
-							hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than State Minimum Wage of " + weeklyMinWageExempt));
+							if (locationId > 0) {
+								hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than Location Minimum Wage of " + weeklyMinWageExempt));
+							} else {
+								hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than State Minimum Wage of " + weeklyMinWageExempt));
+							}
 						}
 					} else if (hourTimecardDto.getEorId() == 3 || hourTimecardGrossDto.getIsExemptIndicator() != 1) {
 						if (hourTimecardDto.getEorId() == 3) {
 							if (hourTimecardGrossDto.getPayRate().compareTo(weeklyMinWageExempt) < 0) {
 								hourTimecardDto.setIsMinWageError(1);
-								//hourTimecardDto.setIsRateLessThanStateMinWage(1);
-								hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than State Minimum Wage of " + weeklyMinWageExempt));
+								if (locationId > 0) {
+									hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than Location Minimum Wage of " + weeklyMinWageExempt));
+								} else {
+									hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than State Minimum Wage of " + weeklyMinWageExempt));
+								}
 							}
 						} else {
 							if (hourTimecardGrossDto.getPayRate().compareTo(minimumStateRate) < 0) {
 								hourTimecardDto.setIsMinWageError(1);
-								//hourTimecardDto.setIsRateLessThanStateMinWage(1);
-								hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than State Minimum Wage of " + minimumStateRate));
+								if (locationId > 0) {
+									hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than Location Minimum Wage of " + minimumStateRate));
+								} else {
+									hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than State Minimum Wage of " + minimumStateRate));
+								}
 							}
 						}
 					}
@@ -1777,6 +1799,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				isEqual = false;
 
 			if(isEqual) {
+				Integer locationId = 0;
 				BigDecimal totalHourlyPayRate = BigDecimal.ZERO;
 				BigDecimal totalhourlyRate = BigDecimal.ZERO;
 				int count = 0;
@@ -1784,9 +1807,10 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					List<HtgStateMinimumWage> minimumWages = htgCalculationDao.getStateMinimumWage(hourTimecardGrossDto.getLocationId(), hourTimecardGrossDto.getWorkStartDate(), hourTimecardGrossDto.getWorkState());
 					if (minimumWages != null && !minimumWages.isEmpty()) {
 						for (HtgStateMinimumWage htgStateMinimumWage : minimumWages) {
+							minimumStateRate = htgStateMinimumWage.getMinimumWage();
+							dailyMinWageExempt = htgStateMinimumWage.getDailyMinWageExempt();
 							if (htgStateMinimumWage.getLocationId() > 0) {
-								minimumStateRate = htgStateMinimumWage.getMinimumWage();
-								dailyMinWageExempt = htgStateMinimumWage.getDailyMinWageExempt();
+								locationId = htgStateMinimumWage.getLocationId();
 								break;
 							}
 						}
@@ -1800,39 +1824,53 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				if(hourTimecardDto.getEorId() == 1 && hourTimecardDto.getHourTimecardGrossList().get(0).getIsExemptIndicator() == 1) {
 					if (totalhourlyRate.compareTo(dailyMinWageExempt) < 0) {
 						hourTimecardDto.setIsMinWageError(1);
-						//hourTimecardDto.setIsRateLessThanStateMinWage(1);
-						hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than State Minimum Wage of " + dailyMinWageExempt));
+						if (locationId > 0) {
+							hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than Location Minimum Wage of " + dailyMinWageExempt));
+						} else {
+							hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than State Minimum Wage of " + dailyMinWageExempt));
+						}
 					}
 				} else {
 					if(hourTimecardDto.getEorId() == 3 || hourTimecardDto.getHourTimecardGrossList().get(0).getIsExemptIndicator() != 1) {
 						if(hourTimecardDto.getEorId() == 3) {
 							if (totalhourlyRate.compareTo(minimumStateRate) < 0) {
 								hourTimecardDto.setIsMinWageError(1);
-								//hourTimecardDto.setIsRateLessThanStateMinWage(1);
-								hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than State Minimum Wage of " + minimumStateRate));
+								if (locationId > 0) {
+									hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than Location Minimum Wage of " + minimumStateRate));
+								} else {
+									hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than State Minimum Wage of " + minimumStateRate));
+								}
 							} else if (totalhourlyRate.compareTo(dailyMinWageExempt) < 0) {
 								hourTimecardDto.setIsMinWageError(1);
-								//hourTimecardDto.setIsRateLessThanStateMinWage(1);
-								hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than State Minimum Wage of " + dailyMinWageExempt));
+								if (locationId > 0) {
+									hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than Location Minimum Wage of " + dailyMinWageExempt));
+								} else {
+									hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than State Minimum Wage of " + dailyMinWageExempt));
+								}
 							}
 						} else {
 							if (totalhourlyRate.compareTo(minimumStateRate) < 0) {
 								hourTimecardDto.setIsMinWageError(1);
-								//hourTimecardDto.setIsRateLessThanStateMinWage(1);
-								hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than State Minimum Wage of " + minimumStateRate));
+								if (locationId > 0) {
+									hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than Location Minimum Wage of " + minimumStateRate));
+								} else {
+									hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than State Minimum Wage of " + minimumStateRate));
+								}
 							}
 						}
 					}
 				}
 			} else {
+				Integer locationId = 0;
 				for (HourTimecardGrossDto hourTimecardGrossDto : hourTimecardDto.getHourTimecardGrossList()) {
 					if (hourTimecardGrossDto.getIsRegularPay() == 1 && "NON".equals(hourTimecardGrossDto.getUnionId())) {
 						List<HtgStateMinimumWage> minimumWages = htgCalculationDao.getStateMinimumWage(hourTimecardGrossDto.getLocationId(), hourTimecardGrossDto.getWorkStartDate(), hourTimecardGrossDto.getWorkState());
 						if (minimumWages != null && !minimumWages.isEmpty()) {
 							for (HtgStateMinimumWage htgStateMinimumWage : minimumWages) {
+								minimumStateRate = htgStateMinimumWage.getMinimumWage();
+								weeklyMinWageExempt = htgStateMinimumWage.getWeeklyMinWageExempt();
 								if (htgStateMinimumWage.getLocationId() > 0) {
-									minimumStateRate = htgStateMinimumWage.getMinimumWage();
-									weeklyMinWageExempt = htgStateMinimumWage.getWeeklyMinWageExempt();
+									locationId = htgStateMinimumWage.getLocationId();
 									break;
 								}
 							}
@@ -1840,8 +1878,11 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						if (hourTimecardDto.getEorId() == 1 && hourTimecardGrossDto.getIsExemptIndicator() == 1) {
 							if (hourTimecardGrossDto.getPayRate().compareTo(weeklyMinWageExempt) < 0) {
 								hourTimecardDto.setIsMinWageError(1);
-								//hourTimecardDto.setIsRateLessThanStateMinWage(1);
-								hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than State Minimum Wage of " + weeklyMinWageExempt));
+								if (locationId > 0) {
+									hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than Location Minimum Wage of " + weeklyMinWageExempt));
+								} else {
+									hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than State Minimum Wage of " + weeklyMinWageExempt));
+								}
 								break;
 							}
 						} else {
@@ -1849,15 +1890,21 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 								if (hourTimecardDto.getEorId() == 3) {
 									if (hourTimecardGrossDto.getPayRate().compareTo(weeklyMinWageExempt) < 0) {
 										hourTimecardDto.setIsMinWageError(1);
-										//hourTimecardDto.setIsRateLessThanStateMinWage(1);
-										hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than State Minimum Wage of " + weeklyMinWageExempt));
+										if (locationId > 0) {
+											hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than Location Minimum Wage of " + weeklyMinWageExempt));
+										} else {
+											hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than State Minimum Wage of " + weeklyMinWageExempt));
+										}
 										break;
 									}
 								} else {
 									if (hourTimecardGrossDto.getPayRate().compareTo(minimumStateRate) < 0) {
 										hourTimecardDto.setIsMinWageError(1);
-										//hourTimecardDto.setIsRateLessThanStateMinWage(1);
-										hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than State Minimum Wage of " + minimumStateRate));
+										if (locationId > 0) {
+											hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than Location Minimum Wage of " + minimumStateRate));
+										} else {
+											hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than State Minimum Wage of " + minimumStateRate));
+										}
 										break;
 									}
 								}
