@@ -832,11 +832,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					reference : 'tk10Name',
 					name : 'tk10Value'
 				}]
-			}, {
-					fieldLabel : 'Source',
-					reference : 'source',
-					hidden : true,
-					name : 'source'
 			}]
 		},
 
