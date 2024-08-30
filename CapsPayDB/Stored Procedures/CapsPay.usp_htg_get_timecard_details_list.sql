@@ -301,8 +301,7 @@ AS
 								' ',
 								COALESCE(empag.Zip, '')
 							)) AS agentAddress,
-							tch.Rounded_Gross AS roundedGross,
-							tch.Source AS source
+							tch.Rounded_Gross AS roundedGross
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                  AND pb.is_deleted = 0
@@ -707,8 +706,7 @@ SELECT          DISTINCT
 								' ',
 								COALESCE(empag.Zip, '')
 							)) AS agentAddress,
-							tch.Rounded_Gross AS roundedGross,
-							tch.Source AS source
+							tch.Rounded_Gross AS roundedGross
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                  AND pb.is_deleted = 0
