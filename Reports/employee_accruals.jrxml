@@ -28,11 +28,11 @@
 	<parameter name="pRuleName_from" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pWorkState_from" class="java.lang.String">
+	<parameter name="pState_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<queryString>
-		<![CDATA[EXEC capspay.rp_sick_time_accrual_data $P{pClientSickPoolIds_from}, $P{pClient_from},  $P{pInvoiceDate_from}, $P{pInvoiceDate_to}, $P{pSSN_from},$P{pSSN_to}, $P{pShowSSN}, $P{peor},$P{pRuleName_from},$P{pWorkState_from}]]>
+		<![CDATA[EXEC capspay.rp_sick_time_accrual_data $P{pClientSickPoolIds_from}, $P{pClient_from},  $P{pInvoiceDate_from}, $P{pInvoiceDate_to}, $P{pSSN_from},$P{pSSN_to}, $P{pShowSSN}, $P{peor},$P{pRuleName_from},$P{pState_from}]]>
 	</queryString>
 	<field name="clientId" class="java.lang.Integer"/>
 	<field name="client_sick_time_pool_id" class="java.lang.Integer"/>
