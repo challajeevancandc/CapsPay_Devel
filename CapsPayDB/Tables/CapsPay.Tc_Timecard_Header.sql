@@ -78,7 +78,7 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Header]
 [First_Name] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Ssn] [VARCHAR] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Coi_Expire_Email_Sent_On] [datetime] NULL,
-[Source] Varchar(50) NULL
+[Source] Varchar(10) NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Header] ADD CONSTRAINT [PK_Tc_Timecard_Header] PRIMARY KEY CLUSTERED  ([Timecard_Header_Id]) ON [PRIMARY]
