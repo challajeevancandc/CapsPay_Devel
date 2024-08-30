@@ -2213,9 +2213,9 @@ public class ExternalController extends ErrorHandlingController {
             } catch (Exception ex) {
                 responseListVo.setIsSuccess(0);
                 payrollInput.setIsProcessed(0);
+                payrollInput.setIsErrored(1);
                 responseListVo.setMessage(e.getMessage());
             } finally {
-                payrollInput.setIsErrored(1);
                 payrollInput.setException(new Gson().toJson(responseListVo));
             }
         }
