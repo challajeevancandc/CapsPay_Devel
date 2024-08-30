@@ -217,5 +217,8 @@ Ext.define('CapsPay.model.timecard.CrewTimecard', {
 	}, {
 		name : 'roundedGross',
 		type : 'float'
+	}, {
+		name: 'source',
+		type: 'string'
 	}]
 });
