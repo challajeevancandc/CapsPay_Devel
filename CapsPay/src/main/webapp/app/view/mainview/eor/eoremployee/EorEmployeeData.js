@@ -685,7 +685,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 							labelWidth : 70,
 							vtype : 'number',
 							disabled : true,
-							minLength : 6,
+							minLength : 1,
 							maxLength : 6,
 							reference : 'tfClientEmployeeAlternateID',
 							name : 'clientEmployeeAlternateID',
