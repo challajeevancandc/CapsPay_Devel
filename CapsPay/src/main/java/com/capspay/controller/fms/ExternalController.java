@@ -2212,10 +2212,10 @@ public class ExternalController extends ErrorHandlingController {
                 responseListVo = mapper.readValue(e.getMessage(), ProjectResponse.class);
             } catch (Exception ex) {
                 responseListVo.setIsSuccess(0);
+                payrollInput.setIsProcessed(0);
                 responseListVo.setMessage(e.getMessage());
             } finally {
                 payrollInput.setIsErrored(1);
-                payrollInput.setIsProcessed(0);
                 payrollInput.setException(new Gson().toJson(responseListVo));
             }
         }
