@@ -726,20 +726,22 @@ public class TimecardController extends ErrorHandlingController {
 							}
 							hourTimecardDto = hourTimecardService.calculateHourlyPayRateForHourTimecard(hourTimecardDto);
 							if (!hourTimecardDto.getMessageList().isEmpty()) {
-								String message = "";
-								message = hourTimecardDto.getFirstName() + " " + hourTimecardDto.getLastName() + " - " + hourTimecardDto.getMessageList().get(0).getMessage();
-								TimeCardMessageDto htgDto = new TimeCardMessageDto();
-								isErrored = true;
-								htgDto.setBatchId(crewTimecardDto.getBatchId());
-								htgDto.setComputeMessage(message);
-								htgDto.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
-								htgDto.setSeverity("E");
-								htgDto.setSSN(hourTimecardDto.getSsn());
-								htgDto.setUpdateUser(crewTimecardDto.getUpdateUser());
-								htgDto.setDeleted(0);
-								htgDto.setCreatedOn(DateUtil.getFullDate());
-								htgDto.setProcessType("HTG");
-								messageList.add(htgDto);
+								for (MessageDto messageDto : hourTimecardDto.getMessageList()) {
+									String message = "";
+									message = hourTimecardDto.getFirstName() + " " + hourTimecardDto.getLastName() + " - " + messageDto.getMessage();
+									TimeCardMessageDto htgDto = new TimeCardMessageDto();
+									isErrored = true;
+									htgDto.setBatchId(crewTimecardDto.getBatchId());
+									htgDto.setComputeMessage(message);
+									htgDto.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
+									htgDto.setSeverity("E");
+									htgDto.setSSN(hourTimecardDto.getSsn());
+									htgDto.setUpdateUser(crewTimecardDto.getUpdateUser());
+									htgDto.setDeleted(0);
+									htgDto.setCreatedOn(DateUtil.getFullDate());
+									htgDto.setProcessType("HTG");
+									messageList.add(htgDto);
+								}
 							}
 						}
 					}
