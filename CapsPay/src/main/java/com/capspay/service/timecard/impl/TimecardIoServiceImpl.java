@@ -102,6 +102,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 			timecardHeader = getEntityById(TimecardHeader.class, crewTimecardDto.getTimecardHeaderId());
 			// checkConcurrencyControl(crewTimecardDto.getUpdateCount(),
 			// timecardHeader.getUpdateCount());
+			crewTimecardDto.setSource(timecardHeader.getSource());
 			crewTimecardDto.setUpdateCount(crewTimecardDto.getUpdateCount() + 1);
 			if(timecardHeader != null && timecardHeader.getTotalExpenses() != null) {
 				totalExpenses = timecardHeader.getTotalExpenses();
