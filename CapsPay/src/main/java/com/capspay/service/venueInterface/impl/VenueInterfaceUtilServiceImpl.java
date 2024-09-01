@@ -365,6 +365,8 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 				result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), true, true);
 				if (result < 0) {
 					hourTimecardDto.setFringeStatus("fringeError");
+				}
+			}
 				if (result >= 0) {
 					timecardIoService.updatePayCodes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getBatchId());
 				}
