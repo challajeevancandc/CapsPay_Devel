@@ -340,7 +340,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 					hourTimecardDto.setIsHomeState(1);
 				}
 			}
-			
+			hourTimecardDto.setSource(SourceUtil.getSourceByValue(8));
 			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
 			
 			if (homeStateDto != null && homeStateDto.getIsError() == 1) {
