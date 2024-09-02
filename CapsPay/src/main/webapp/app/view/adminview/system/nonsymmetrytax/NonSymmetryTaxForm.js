@@ -591,6 +591,13 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 						margin : '10 0 0 0',
 						fieldLabel : 'Is Billing Tax',
 						name : 'isBillingTax'
+					},{
+						xtype : 'checkbox',
+						inputValue : 1,
+						uncheckedValue : 0,
+						margin : '10 0 0 0',
+						fieldLabel : 'Calc On Invoice Amount',
+						name : 'isCalcOnInvoiceAmount'
 					}]
 				}]
 			}]

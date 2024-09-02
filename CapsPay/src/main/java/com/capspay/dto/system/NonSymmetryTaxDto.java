@@ -93,6 +93,8 @@ public class NonSymmetryTaxDto implements Serializable {
 
 	private String citizenStatusDescList;
 
+	private Integer isCalcOnInvoiceAmount;
+
 	public BigDecimal getFlatCapDaily() {
 		return flatCapDaily;
 	}
@@ -686,5 +688,13 @@ public class NonSymmetryTaxDto implements Serializable {
 
 	public void setCitizenStatusDescList(String citizenStatusDescList) {
 		this.citizenStatusDescList = citizenStatusDescList;
+	}
+
+	public Integer getIsCalcOnInvoiceAmount() {
+		return isCalcOnInvoiceAmount;
+	}
+
+	public void setIsCalcOnInvoiceAmount(Integer isCalcOnInvoiceAmount) {
+		this.isCalcOnInvoiceAmount = isCalcOnInvoiceAmount;
 	}
 }

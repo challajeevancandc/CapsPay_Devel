@@ -189,7 +189,8 @@ public class NonSymmetryTax implements Serializable {
 	
 	@Column(name = "Is_Calc_On_Exepense")
 	private Integer isCalcOnExpense;
-
+    @Column(name = "Is_Calc_On_Invoice_Amount")
+	private Integer isCalcOnInvoiceAmount;
 	
 
 	public Integer getNonSymmetryTaxId() {
@@ -650,6 +651,11 @@ public class NonSymmetryTax implements Serializable {
 		this.isCalcOnExpense = isCalcOnExpense;
 	}
 
-	
-	
+	public Integer getIsCalcOnInvoiceAmount() {
+		return isCalcOnInvoiceAmount;
+	}
+
+	public void setIsCalcOnInvoiceAmount(Integer isCalcOnInvoiceAmount) {
+		this.isCalcOnInvoiceAmount = isCalcOnInvoiceAmount;
+	}
 }
