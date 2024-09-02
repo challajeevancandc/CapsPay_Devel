@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="employee_accruals" pageWidth="780" pageHeight="792" columnWidth="740" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="e347e636-bfdf-4e67-9e5c-74c3d20178af">
 	<property name="ireport.zoom" value="2.3579476910000103"/>
-	<property name="ireport.x" value="0"/>
+	<property name="ireport.x" value="722"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="pClientSickPoolIds_from" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
@@ -101,7 +101,7 @@
 				</staticText>
 				<staticText>
 					<reportElement uuid="b9b96b87-b840-4afc-9afa-096e406c408b" x="389" y="0" width="46" height="28"/>
-					<textElement textAlignment="Center" markup="none">
+					<textElement textAlignment="Left" markup="none">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[City]]></text>
@@ -216,14 +216,14 @@ Available]]></text>
 			</textField>
 			<textField>
 				<reportElement uuid="05f10a62-5089-489e-9248-68f245ba25a5" x="356" y="0" width="33" height="10"/>
-				<textElement textAlignment="Center" markup="none">
+				<textElement textAlignment="Left" markup="none">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{workState}]]></textFieldExpression>
 			</textField>
 			<textField>
 				<reportElement uuid="4529d264-6d0f-425e-bfb3-bc0862f427a5" x="389" y="0" width="46" height="10"/>
-				<textElement textAlignment="Center" markup="none">
+				<textElement textAlignment="Left" markup="none">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{city}]]></textFieldExpression>
@@ -278,8 +278,8 @@ Available]]></text>
 				<textFieldExpression><![CDATA[$F{ruleName}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="f27d8070-23f4-4a0d-b1c1-4ea471ab4ae3" x="321" y="1" width="35" height="10"/>
-				<textElement textAlignment="Center" markup="none">
+				<reportElement uuid="f27d8070-23f4-4a0d-b1c1-4ea471ab4ae3" x="321" y="0" width="35" height="10"/>
+				<textElement textAlignment="Left" markup="none">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{employeeType}]]></textFieldExpression>
