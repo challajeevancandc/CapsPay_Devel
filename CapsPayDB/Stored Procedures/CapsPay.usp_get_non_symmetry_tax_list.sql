@@ -127,6 +127,7 @@ GROUP BY tax_sym.Tax_Non_Symmetry_Id;
            t1.Is_Calc_On_HF AS isCalcOnHandlingFee,
            t1.Is_Tax_Incentive_Only AS isTaxIncentiveOnly,
            t1.Is_Calc_On_Exepense AS isCalcOnExpense,
+           t1.Is_Calc_On_Invoice_Amount AS isCalcOnInvoiceAmount,
 		   #tmpcitizen_Status.citizenStatusList AS citizenStatusList
     FROM CapsPay.Pr_Tax_Non_Symmetry t1
         INNER JOIN CapsPay.Pr_Tax_Type prtt
