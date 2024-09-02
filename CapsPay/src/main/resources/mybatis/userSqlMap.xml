@@ -598,58 +598,5 @@
 		   			OR usr.Is_External_For_All_Clients = 1
 				)
 	</select>
-
-	
-	<select id="getExternalUserDetails" resultType="com.capspay.dto.projects.BatchDto">
-		SELECT 
-			ct.Client_Type AS clientType, 
-			pr.Proj_Name AS projectName, 
-			COALESCE(usr.Office_Id, 0) AS officeId, 
-			COALESCE(cl.Eor_Id, 0) AS eorId, 
-			COALESCE(usr.Client_Id, 0) AS clientId, 
-			COALESCE(pr.Default_Work_Zone, '') AS defaultWorkZone, 
-			COALESCE(pr.Is_Waive_Mp, 0) AS isWaiveMp,
-			COALESCE(pr.is_allow_walking_meals, 0) AS isAllowWalkingMeals,
-			COALESCE(pr.is_use_french_hours, 0) AS isUseFrenchHours,
-			COALESCE(pr.Project_Special_Rule_Id, 0) as projectSpecialRuleId,
-			COALESCE(pr.Is_Travel_At_Ot_Prem_Rate, 0) AS isTravelAtOTPremRate,
-			COALESCE(pr.Is_Default_On_Prod, 0) AS isDefaultOnProd,
-			COALESCE(pr.Signatory_Number, 0) AS signatoryNumber,
-			COALESCE(pr.Is_Cfwt_Exempt, 0) AS isCfwtExempt,
-			IIF((ISNULL(cl.Ignore_Premium_Ot,0)=1 OR ISNULL(pr.Is_Ignore_Premium_Ot,0)=1),1,0) AS isIgnorePremiumOT 
-		FROM CapsPay.Sys_Security_User usr WITH (NOLOCK)
-		JOIN CapsPay.Cl_Project pr ON 1=1 AND pr.Is_Deleted=0 AND pr.Is_Active=1 AND pr.Project_Id=#{projectId}
-		JOIN CapsPay.Cl_Client cl ON cl.Client_Id = pr.Client_Id AND cl.Is_Deleted=0 AND cl.Is_Active=1
-		JOIN CapsPay.Cl_Client_Type ct WITH (NOLOCK) ON ct.Client_Type_Id=cl.Client_Type_Id
-		WHERE usr.Security_User_Id=#{updateUser} 
-		AND usr.Is_External_For_All_Clients=1
-		AND usr.Is_Deleted=0 
-		AND usr.Is_Active=1
-UNION ALL
-SELECT 
-			ct.Client_Type AS clientType, 
-			pr.Proj_Name AS projectName, 
-			COALESCE(usr.Office_Id, 0) AS officeId, 
-			COALESCE(cl.Eor_Id, 0) AS eorId, 
-			COALESCE(usr.Client_Id, 0) AS clientId, 
-			COALESCE(pr.Default_Work_Zone, '') AS defaultWorkZone, 
-			COALESCE(pr.Is_Waive_Mp, 0) AS isWaiveMp,
-			COALESCE(pr.is_allow_walking_meals, 0) AS isAllowWalkingMeals,
-			COALESCE(pr.is_use_french_hours, 0) AS isUseFrenchHours,
-			COALESCE(pr.Project_Special_Rule_Id, 0) as projectSpecialRuleId,
-			COALESCE(pr.Is_Travel_At_Ot_Prem_Rate, 0) AS isTravelAtOTPremRate,
-			COALESCE(pr.Is_Default_On_Prod, 0) AS isDefaultOnProd,
-			COALESCE(pr.Signatory_Number, 0) AS signatoryNumber,
-			COALESCE(pr.Is_Cfwt_Exempt, 0) AS isCfwtExempt,
-			IIF((ISNULL(cl.Ignore_Premium_Ot,0)=1 OR ISNULL(pr.Is_Ignore_Premium_Ot,0)=1),1,0) AS isIgnorePremiumOT 
-		FROM CapsPay.Sys_Security_User usr WITH (NOLOCK)
-		JOIN CapsPay.Cl_Client cl WITH (NOLOCK) ON cl.Client_Id=usr.Client_Id AND cl.Is_Deleted=0 AND cl.Is_Active=1 
-		JOIN CapsPay.Cl_Project pr WITH (NOLOCK) ON pr.Client_Id=cl.Client_Id AND pr.Is_Deleted=0 AND pr.Is_Active=1 
-		JOIN CapsPay.Cl_Client_Type ct WITH (NOLOCK) ON ct.Client_Type_Id=cl.Client_Type_Id 
-		WHERE usr.Security_User_Id=#{updateUser} 
-		AND pr.Project_Id=#{projectId}
-		AND usr.Is_Deleted=0 
-		AND usr.Is_Active=1;
-    </select>
 </mapper>
 
