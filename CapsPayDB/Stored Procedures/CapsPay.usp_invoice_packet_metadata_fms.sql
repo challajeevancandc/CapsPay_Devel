@@ -16,6 +16,7 @@ BEGIN
         eorId TINYINT,
         officeId TINYINT,
         officeName VARCHAR(45),
+
         payDate DATE,
         clientId INT,
         projectId INT,
@@ -69,6 +70,7 @@ BEGIN
           + N' ROWS ONLY';
     EXEC sp_executesql @sql;
     SET @sql
+
         = N'INSERT INTO #tmp_ig_list_all  
         SELECT Ig.Invoice_Group_Id,  
       ig.Eor_id as eorId,  
@@ -80,6 +82,7 @@ BEGIN
       cl.client_name as clientName,  
       proj.proj_name as projectName,  
       cl.am_customer_num,  
+
       IIF(cl.Client_Parent_Id=cl.Client_Id,NULL,pcl.client_id) as clientParentId,  
       IIF(cl.Client_Parent_Id=cl.Client_Id,NULL,pcl.client_name) as clientParentName,  
       proj.Project_Org_Id as projectOrgId,  
@@ -87,6 +90,7 @@ BEGIN
       IIF(cl.Client_Parent_Id=cl.Client_Id,NULL,cl.Parent_Client_Org_Id) as Parent_Client_Org_Id,
 	  ig.Is_Sent_To_Accounting as isSentToAccounting,
 	  ig.updated_by updateUser
+
         FROM CapsPay.Pr_Invoice_Group Ig  
     JOIN  CapsPay.Ax_Office Office  
              ON Ig.Office_Id = Office.Office_Id  
@@ -100,9 +104,11 @@ BEGIN
      AND ig.File_Reference_Id IS NULL  
      AND Ig.Fms_File_Uploaded_On IS NOT NULL  
      and ig.is_ready_to_push_fms = 0  
+
 	 AND proj.Project_Org_Id IS NOT NULL  
      AND cl.Client_Org_Id IS NOT NULL
 	 AND ((cl.Client_Parent_Id IS NOT NULL AND cl.Parent_Client_Org_Id IS NOT NULL) or (cl.Parent_Client_Org_Id IS NULL AND cl.Client_Parent_Id IS NULL))
+
      AND DATEDIFF(HOUR,Ig.Fms_File_Uploaded_On,GETDATE())>=2  
   ORDER BY Ig.Invoice_Group_Id ' + @orderBy + N' OFFSET 0 ROWS FETCH NEXT ' + CONVERT(VARCHAR, @P_Limit)
           + N' ROWS ONLY';
@@ -149,7 +155,9 @@ BEGIN
            ig.projectName AS projectName,
            ig.projectId AS projectId,
            (
+
                SELECT MAX(COALESCE(pb.Report_Group_Id,proj.Report_Group_Id, cl.Report_Group_Id))
+
                FROM CapsPay.Pr_Invoice_Group ing
                    JOIN CapsPay.Cl_Client cl
                        ON cl.Client_Id = ing.Client_Id
@@ -157,8 +165,10 @@ BEGIN
                    JOIN CapsPay.Cl_Project proj
                        ON proj.Project_Id = ing.Project_Id
                           AND proj.Is_Deleted = 0
+
 						  JOIN CapsPay.Pa_Batch pb
 						  ON pb.Project_Id = proj.Project_Id AND pb.Is_Deleted = 0
+
                WHERE ing.Invoice_Group_Id = ig.invoiceGroupId
            ) AS Reportgroupid,
            ig.payDate AS payDate,
@@ -168,7 +178,9 @@ BEGIN
            ig.projectOrgId,
            ig.clientOrgId,
            ig.parentClientOrgId,
+
 		   ig.isSentToAccounting,
 		   ig.updateUser
+
     FROM #tmp_ig_list_all ig;
 END;

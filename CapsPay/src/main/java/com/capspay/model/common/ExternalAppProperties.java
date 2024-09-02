@@ -32,16 +32,19 @@ public class ExternalAppProperties {
 	
 	@Column(name = "requested_By")
 
+
 	String requestedBy;
 	
 	@Column(name = "External_App_ID")
 	Integer externalAppID;
+
 	
 	@Column(name = "Expiry_Date_Time")
 	Date expiryDateTime;
 	
 	@Column(name = "Update_Count")
 	Integer updateCount;
+
 
 	public Integer getExternalAppID() {
 		return externalAppID;
@@ -92,22 +95,12 @@ public class ExternalAppProperties {
 	}
 
 
-	public String getRequestedBy() {
-		return requestedBy;
-	}
 
 	public void setRequestedBy(String requestedBy) {
 		this.requestedBy = requestedBy;
 	}
 
-	public Date getExpiryDateTime() {
-		return expiryDateTime;
-	}
-
-	public void setExpiryDateTime(Date expiryDateTime) {
-		this.expiryDateTime = expiryDateTime;
-
-	}
+	
 
 	public Integer getUpdateCount() {
 		return updateCount;
@@ -124,5 +117,7 @@ public class ExternalAppProperties {
 	public void setExpiryDateTime(Date expiryDateTime) {
 		this.expiryDateTime = expiryDateTime;
 	}
+
+	
 	
 }

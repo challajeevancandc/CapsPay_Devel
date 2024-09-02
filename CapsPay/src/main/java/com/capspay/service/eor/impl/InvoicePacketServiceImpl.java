@@ -33,6 +33,7 @@ import com.capspay.dao.reports.ReportGroupDetailDao;
 import com.capspay.dao.reports.SubmitReportDao;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.combo.ReportComboDto;
+import com.capspay.dto.eor.BatchAuditEntryDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.quartz.schedule.CreateOrgService;
@@ -270,7 +271,9 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				//Token timeout last for 24 hrs, hence generating single token per scheduled call
 				if(authResponse==null || authResponse.getAccessToken() == null) {
 					commonDao.saveScheduleJobLog(paramId, jobType, "No Token");
+
 					authResponse = commonController.fmsAuthentication("processInvoicePacket");
+
 				}
 				
 				//Batch Cover sheet upload 
@@ -311,7 +314,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 		return responseMap;
 	}
 	
-		
+
 	private String getCostCodeExportReportName(List<ReportGroupAutomationDetailDto> automationDetail, long invoiceNumber, Integer isSentToAccounting ) throws Exception {
 		String fileName = null;
 		try {
@@ -627,7 +630,10 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 					
 			fileName = reportName + "_"+batchId+"_"+fileDetails.getInvoiceGroupId();
 			String pattern = ".*\\d+.*";
-			if(!fileName.matches(pattern)){
+
+
+			if(!fileName.toString().matches(pattern)){
+
 				throw new Exception("Invalid file name");
 			}
 			Map<String, String> parameters = new LinkedHashMap<String, String>();
@@ -679,7 +685,9 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				fileDataVO.setClientParentName(clientDetails.get(0).getClientName());
 			}
 		}
+
 		org.json.simple.JSONArray json = (org.json.simple.JSONArray) parser.parse(environment.getProperty("BEA_META_DATA"));
+
 		for (int i = 0; i < json.size(); i++) {
 			org.json.simple.JSONObject obj = (org.json.simple.JSONObject) json.get(i);
 			if(obj.get("InvoiceGroupId") != null) {

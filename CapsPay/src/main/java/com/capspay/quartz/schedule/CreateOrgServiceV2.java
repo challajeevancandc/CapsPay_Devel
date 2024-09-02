@@ -76,8 +76,10 @@ public class CreateOrgServiceV2 {
 		jobType=methodName+"-"+("".equals(CommonUtil.nullCheck(jobType))==true?"Batch":jobType);
 		commonDao.saveAPILog(jobType,paramId, "createOrg started for"+ jobType +" : "+ paramId ,updatedBy);
 		if(authResponse == null) {
+
 			commonDao.saveAPILog(jobType,paramId, "createOrg: Auth Response is null",updatedBy);
 			authResponse = commonController.fmsAuthentication(jobType);
+
 			if(authResponse == null || authResponse.getAccessToken() == null) {
 				throw new AuthenticationException();
 			}
@@ -85,6 +87,7 @@ public class CreateOrgServiceV2 {
 		Integer userId =authResponse.getUserId();
 		String token = authResponse.getAccessToken();
 		fileDataVO.setToken(token);
+
 		if(fileDataVO.getIsClientRequest()) {
 			commonDao.saveAPILog(jobType,paramId, "create or update Org for client parent started for request " + fileDataVO.getClientParentId(),updatedBy);
 				if (CommonUtil.nullCheck(fileDataVO.getClientParentId()) != 0) {
@@ -92,6 +95,7 @@ public class CreateOrgServiceV2 {
 					commonDao.saveAPILog(jobType,paramId, "Creating Org for client parent " + fileDataVO.getClientParentId(),updatedBy);
 				} else {
 					commonDao.saveAPILog(jobType,paramId, "Updating Org for client parent " + fileDataVO.getClientParentId(),updatedBy);
+
 				}
 				
 				Integer clientParentOrgId = null;
@@ -281,6 +285,7 @@ public class CreateOrgServiceV2 {
 		return fmsOrganizationId;
 	}
 
+
 	public Integer updateMissingOrganizationInfoInCapsPay(Integer externalId, Boolean isClient, String token, String displayName, String paramId, String jobType,String updatedBy)throws IOException {
 		commonDao.saveAPILog(jobType,paramId, "updateMissingOrganizationInfoInCapsPay  by FMS started for externalId:"+externalId+" and displayName: "+displayName+" isclient: "+isClient+" paramId: "+paramId+" jobType:"+jobType,updatedBy);
 		List<GetOrganizationsVO> responseVO = this.getOrganizationsByExternalId(token, externalId, jobType,paramId,updatedBy);
@@ -347,5 +352,4 @@ public class CreateOrgServiceV2 {
 		commonDao.saveAPILog(paramId,jobType, "getOrganizationsByExternalId from FMS ended for externalId: "+externalId,updatedBy);
 		return getOrganizationsVOs;
 	}
-
 }

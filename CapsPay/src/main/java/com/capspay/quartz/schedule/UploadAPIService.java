@@ -75,88 +75,90 @@ public class UploadAPIService {
 
 	@Autowired
 	GtnCalculationDao gtnCalculationDao;
-	
+
 	@Autowired
 	InvoiceDao invoiceDao;
-	
+
 	@Autowired
 	UploadAPIDao uploadAPIDao;
-	
+
 	@Autowired
 	UploadFileToS3Service uploadFileToS3Service;
-	
+
 	@Autowired
 	CommonDao commonDao;
-	
+
 	@Autowired
 	CommonController commonController;
-	
+
 	/**
 	 * @param fileDetails
 	 * @throws Exception
 	 */
-	public  Map<String , FMSDataVO> uploadCall(FileDataVO fileDetails, Map<String, Object> map, 
+	public  Map<String , FMSDataVO> uploadCall(FileDataVO fileDetails, Map<String, Object> map,
 			Map<String, FMSDataVO> responseMap, AuthResponse authResponse)throws Exception {
-		
+
 		MetadataResponseVO metadataResponseVO = null;
 
-		String paramId = fileDetails.getCheckNumber()== null ? fileDetails.getInvoiceGroupId().toString() : fileDetails.getCheckNumber();
-		String jobType = fileDetails.getCheckNumber()== null ? "invp" : "chkStub";
+		String paramId = fileDetails.getCheckNumber() == null ? fileDetails.getInvoiceGroupId().toString() : fileDetails.getCheckNumber();
+		String jobType = fileDetails.getCheckNumber() == null ? "invp" : "chkStub";
 		FMSDataVO fmsDataVo = null;
-		if(!responseMap.containsKey("FMS-DATA")) {
+		if (!responseMap.containsKey("FMS-DATA")) {
 			ResponseVO responseVO = checkTenantExist();
-			if(responseVO == null) {
+			if (responseVO == null) {
 				commonDao.saveScheduleJobLog(paramId, jobType, "Tenant does not exist");
 				throw new AuthenticationException();
 			}
-			if(authResponse == null || authResponse.getAccessToken() == null) {
+			if (authResponse == null || authResponse.getAccessToken() == null) {
 				commonDao.saveScheduleJobLog(paramId, jobType, "No Token");
 				throw new AuthenticationException();
 			}
-			String templateId = environment.getProperty("EMPCHK_TEMPLATE_ID");
-			
-			if(fileDetails.getIsInvoiceReport() != null && fileDetails.getIsInvoiceReport() == true) {
-				templateId = environment.getProperty("INVOICE_TEMPLATE_ID");
-			}
-			metadataResponseVO = commonController.getTenantMetadata(authResponse.getAccessToken(), templateId,jobType,paramId);
-			fmsDataVo = new FMSDataVO();
-			fmsDataVo.setToken(URLEncoder.encode(authResponse.getAccessToken()));
-			fmsDataVo.setMetadataResponseVO(metadataResponseVO);
-			responseMap.put("FMS-DATA", fmsDataVo);
-		} else {
-			fmsDataVo = responseMap.get("FMS-DATA");
-		}
-		String invoiceMetadataStr="";
-		if(fileDetails.getIsInvoiceReport() != null && fileDetails.getIsInvoiceReport() == true) {
-		String	invcTemplateId = environment.getProperty("INVOICE_TEMPLATE_ID");
-			metadataResponseVO = commonController.getTenantMetadata(authResponse.getAccessToken(), invcTemplateId,jobType,paramId);
-		}
-		metadataResponseVO = fmsDataVo.getMetadataResponseVO();
-		invoiceMetadataStr = this.prepareMetadata(metadataResponseVO, map);
-		
+				String templateId = environment.getProperty("TEMPLATE_ID");
 
-		// Check this upload is from invoice/check  process
-		if(fileDetails.getIsInvoiceReport() != null && fileDetails.getIsInvoiceReport() == true) {
-			String fileRefId = this.uploadInvoicePacket(fmsDataVo.getToken(), fileDetails, invoiceMetadataStr, map);
-			fmsDataVo.setFileRefId(fileRefId);
-			responseMap.put("FileRefId", fmsDataVo);
-		} else {
-			if(fileDetails.getIsOverride() != null && fileDetails.getIsOverride() == true) {
-				String fileRefId = this.replaceFileInFMS(fmsDataVo.getToken(), fileDetails, invoiceMetadataStr, map);
-				fmsDataVo.setFileRefId(fileRefId);
-				responseMap.put("FileRefId", fmsDataVo);
-				
+
+				if (fileDetails.getIsInvoiceReport() != null && fileDetails.getIsInvoiceReport() == true) {
+					templateId = environment.getProperty("INVOICE_TEMPLATE_ID");
+				}
+				metadataResponseVO = commonController.getTenantMetadata(authResponse.getAccessToken(), templateId, jobType, paramId);
+				fmsDataVo = new FMSDataVO();
+				fmsDataVo.setToken(URLEncoder.encode(authResponse.getAccessToken()));
+				fmsDataVo.setMetadataResponseVO(metadataResponseVO);
+				responseMap.put("FMS-DATA", fmsDataVo);
 			} else {
-				commonDao.saveScheduleJobLog(paramId, jobType, "Upload Started");
-				String fileRefId = this.upload(fmsDataVo.getToken(), fileDetails, invoiceMetadataStr, map);
+				fmsDataVo = responseMap.get("FMS-DATA");
+			}
+
+			String invoiceMetadataStr = "";
+			if (fileDetails.getIsInvoiceReport() != null && fileDetails.getIsInvoiceReport() == true) {
+				String invcTemplateId = environment.getProperty("INVOICE_TEMPLATE_ID");
+				metadataResponseVO = commonController.getTenantMetadata(authResponse.getAccessToken(), invcTemplateId, jobType, paramId);
+			}
+			metadataResponseVO = fmsDataVo.getMetadataResponseVO();
+			invoiceMetadataStr = this.prepareMetadata(metadataResponseVO, map);
+
+
+			// Check this upload is from invoice/check  process
+			if (fileDetails.getIsInvoiceReport() != null && fileDetails.getIsInvoiceReport() == true) {
+				String fileRefId = this.uploadInvoicePacket(fmsDataVo.getToken(), fileDetails, invoiceMetadataStr, map);
 				fmsDataVo.setFileRefId(fileRefId);
 				responseMap.put("FileRefId", fmsDataVo);
-				commonDao.saveScheduleJobLog(paramId, jobType, "Upload Completed");
+			} else {
+				if (fileDetails.getIsOverride() != null && fileDetails.getIsOverride() == true) {
+					String fileRefId = this.replaceFileInFMS(fmsDataVo.getToken(), fileDetails, invoiceMetadataStr, map);
+					fmsDataVo.setFileRefId(fileRefId);
+					responseMap.put("FileRefId", fmsDataVo);
+
+				} else {
+					commonDao.saveScheduleJobLog(paramId, jobType, "Upload Started");
+					String fileRefId = this.upload(fmsDataVo.getToken(), fileDetails, invoiceMetadataStr, map);
+					fmsDataVo.setFileRefId(fileRefId);
+					responseMap.put("FileRefId", fmsDataVo);
+					commonDao.saveScheduleJobLog(paramId, jobType, "Upload Completed");
+				}
 			}
-		}
 		return responseMap;
 	}
-	
+
 	public  String uploadCall(FileDataVO fileDetails, Map<String, Object> map)throws Exception {
 		String paramId = fileDetails.getCheckNumber()== null ? fileDetails.getInvoiceGroupId().toString() : fileDetails.getCheckNumber();
 		String jobType = fileDetails.getCheckNumber()== null ? "invp" : "chkStub";
@@ -165,9 +167,11 @@ public class UploadAPIService {
 			throw new AuthenticationException();
 		}
 		commonDao.saveScheduleJobLog(paramId, jobType, "UploadAPIService --> UploadCall function STARTS");
-		
+
 		//LOGGER.debug("Tenant exist in FMS ");
+
 		AuthResponse authResponse = commonController.fmsAuthentication(jobType);
+
 		if(authResponse == null || authResponse.getAccessToken() == null) {
 			throw new AuthenticationException();
 		}
@@ -226,7 +230,7 @@ public class UploadAPIService {
 	 * @return
 	 * @throws Exception
 	 */
-	private  ResponseVO checkTenantExist() throws Exception {
+		private  ResponseVO checkTenantExist() throws Exception {
 		commonDao.saveScheduleJobLog(null, "invp/chkstub", "UploadAPIService -->  checkTenantExist method STARTS");
 		Map<String, String> headers = new HashMap<String,String>();
 		ResponseVO responseVO = null;
@@ -244,7 +248,7 @@ public class UploadAPIService {
 			System.err.println("Error occurred in API : " + e.getMessage());
 			throw e;
 		}
-		//commonDao.saveScheduleJobLog(null, "invp/chkstub", "UploadAPIService -->  checkTenantExist method ENDS");
+		commonDao.saveScheduleJobLog(null, "invp/chkstub", "UploadAPIService -->  checkTenantExist method ENDS");
 		return responseVO;
 	}
 
@@ -341,9 +345,11 @@ public class UploadAPIService {
 			e1.printStackTrace();
 		}
 		//LOGGER.debug("Tenant exist in FMS ");
+
 		commonDao.saveAPILog(methodName, "invp/chkstub", "Auth call starts for filereid: "+referenceId,null);
 		AuthResponse authResponse = commonController.fmsAuthentication("getPreSignedURLByReferenceID");
 		commonDao.saveAPILog(methodName, "invp/chkstub", "Auth call ends for filerefid: "+referenceId,null);
+
 		if(authResponse == null || authResponse.getAccessToken() == null) {
 			throw new AuthenticationException();
 		}
@@ -378,119 +384,126 @@ public class UploadAPIService {
 	 * @throws Exception
 	 */
 	public  String uploadInvoicePacket(String token, FileDataVO fileDataVO, String meta, Map<String, Object> map) throws Exception {
-		String paramId = fileDataVO.getCheckNumber()== null ? fileDataVO.getInvoiceGroupId().toString() : fileDataVO.getCheckNumber();
-		String jobType = fileDataVO.getCheckNumber()== null ? "invp" : "chkStub";	
-		if(fileDataVO.getFileName() != null) {
+		String paramId = fileDataVO.getCheckNumber() == null ? fileDataVO.getInvoiceGroupId().toString() : fileDataVO.getCheckNumber();
+		String jobType = fileDataVO.getCheckNumber() == null ? "invp" : "chkStub";
+		if (fileDataVO.getFileName() != null) {
 			// Uploading Invoice packet file
 			//INVOICE MeataData prep
-		 commonDao.saveScheduleJobLog(paramId, jobType, "Upload INVOICE Metadata preparetion");
-			String invcTemplateID=environment.getProperty("INVOICE_TEMPLATE_ID");	
-			MetadataResponseVO invcmetadataResponseVO = commonController.getTenantMetadata(token, invcTemplateID,jobType,paramId);
-			String invcMetaStr=this.prepareMetadata(invcmetadataResponseVO, fileDataVO.getInvoiceAuditMetadataMap());
+			commonDao.saveScheduleJobLog(paramId, jobType, "Upload INVOICE Metadata preparetion");
+			String invcTemplateID = environment.getProperty("INVOICE_TEMPLATE_ID");
+
+			MetadataResponseVO invcmetadataResponseVO = commonController.getTenantMetadata(token, invcTemplateID, jobType, paramId);
+
+			String invcMetaStr = this.prepareMetadata(invcmetadataResponseVO, fileDataVO.getInvoiceAuditMetadataMap());
 			fileDataVO.setTemplateId(invcTemplateID);
-			String invOrgID = fileDataVO.getProjectOrganizationId()+"";
-			if("".equals(CommonUtil.nullCheck(invOrgID))) {
+			String invOrgID = fileDataVO.getProjectOrganizationId() + "";
+			if ("".equals(CommonUtil.nullCheck(invOrgID))) {
 				commonDao.saveScheduleJobLog(paramId, jobType, ApplicationConstants.ProjectORGID_Null);
 				return null;
 			}
 			fileDataVO.setDefaultOrganizationId(invOrgID);
 			fileDataVO.setMetadata(invcMetaStr);
-			
+
 			// Upload Batch Cover Sheet
-			if(fileDataVO.getFileName().startsWith("Batch Cover Sheet")){
+			if (fileDataVO.getFileName().startsWith("Batch Cover Sheet")) {
 				String batchCoverSheetRefId = null;
 				commonDao.saveScheduleJobLog(paramId, jobType, "Upload Batch Cover Sheet Started");
-				batchCoverSheetRefId = uploadFileToS3Service.upload(token, fileDataVO,  map);
-				if(batchCoverSheetRefId != null) {
+				batchCoverSheetRefId = uploadFileToS3Service.upload(token, fileDataVO, map);
+				if (batchCoverSheetRefId != null) {
 					commonDao.saveScheduleJobLog(paramId, jobType, "Upload Batch Cover Sheet Completed");
 					return batchCoverSheetRefId;
-				}else {
+				} else {
 					commonDao.saveScheduleJobLog(paramId, jobType, "Upload Batch Cover Sheet File refrenceId is null");
 					return batchCoverSheetRefId;
 				}
-				
+
 			}
-			
+
 			String fileRefId = null;
-			if(fileDataVO.getFileRefId() == null) {
+			if (fileDataVO.getFileRefId() == null) {
 				commonDao.saveScheduleJobLog(paramId, jobType, "Upload Invoice Packet Started");
-				fileRefId = uploadFileToS3Service.upload(token, fileDataVO,  map);
-				if(fileRefId!=null) {
+				fileRefId = uploadFileToS3Service.upload(token, fileDataVO, map);
+				if (fileRefId != null) {
 					fileDataVO.setFileRefId(fileRefId);
-					commonDao.saveScheduleJobLog(paramId, jobType, "Upload Invoice Packet Completed");
-				}else {
+					commonDao.saveScheduleJobLog(paramId, jobType, "Upload Invoice Packet Completed : & refId :" + fileRefId);
+
+				} else {
 					commonDao.saveScheduleJobLog(paramId, jobType, "Upload Invoice Packet File refrenceId is null");
 				}
-				
-			}else {
-				fileRefId=fileDataVO.getFileRefId();
+
+			} else {
+				fileRefId = fileDataVO.getFileRefId();
 			}
-			
+
 			// Uploading Cost Code Audit file
 			String costCodeAuditFileId = null;
 			try {
 				fileDataVO.setCostCodeMetadata(invcMetaStr);
-				if(fileDataVO.getCostCodeFileRefId() == null) {
+				if (fileDataVO.getCostCodeFileRefId() == null) {
 					commonDao.saveScheduleJobLog(paramId, jobType, "Upload Cost Code Audit File Started");
 					costCodeAuditFileId = this.uploadCostCodeAuditFile(token, fileDataVO, map);
-					if(costCodeAuditFileId!=null) {
+					if (costCodeAuditFileId != null) {
 						fileDataVO.setCostCodeFileRefId(costCodeAuditFileId);
-						commonDao.saveScheduleJobLog(paramId, jobType, "Upload Cost Code Audit File Completed");
-					}else {
+
+						commonDao.saveScheduleJobLog(paramId, jobType, "Upload Cost Code Audit File Completed: & refId :" + costCodeAuditFileId);
+
+					} else {
 						commonDao.saveScheduleJobLog(paramId, jobType, "Upload Cost Code Audit File refrenceId is null");
 					}
-					
-				}else {
-					costCodeAuditFileId=fileDataVO.getCostCodeFileRefId();
+
+				} else {
+					costCodeAuditFileId = fileDataVO.getCostCodeFileRefId();
 				}
-			}catch (Exception e) {
-				commonDao.saveScheduleJobLog(paramId, jobType, "Error occurred while uploading Cost Code report reason "+e.getMessage());
+			} catch (Exception e) {
+				commonDao.saveScheduleJobLog(paramId, jobType, "Error occurred while uploading Cost Code report reason " + e.getMessage());
 				//LOGGER.error("Error occurred while uploading Cost Code report");
 			}
-			
+
 			// Uploading Batch entry audit file
-			 String batchEntryAuditFileId = null; 
-			 try {
-				 if(fileDataVO.getBatchEntryFileRefId() == null) {
-						//BatchEntry Audit MeataData prep
-					 commonDao.saveScheduleJobLog(paramId, jobType, "Upload Batch Entry Audit Metadata preparetion");
-						String baeTemplateID=environment.getProperty("BEA_TEMPLATE_ID");	
-						MetadataResponseVO bAEmetadataResponseVO = commonController.getTenantMetadata(fileDataVO.getToken(), baeTemplateID,jobType,paramId);
-						String batchAuditMetaStr=this.prepareMetadata(bAEmetadataResponseVO, fileDataVO.getBatchAuditMetadataMap());
-						fileDataVO.setBatchEntryAuditMetadata(batchAuditMetaStr);
-					 commonDao.saveScheduleJobLog(paramId, jobType, "Upload Batch Entry Audit File Started");
-					 batchEntryAuditFileId = this.uploadBatchEntryAuditFile(token, fileDataVO, fileDataVO.getBatchAuditMetadataMap());
-					 if(batchEntryAuditFileId!=null) {
-						 fileDataVO.setBatchEntryFileRefId(batchEntryAuditFileId);
-						 commonDao.saveScheduleJobLog(paramId, jobType, "Upload Batch Entry Audit File Completed");
-					 }else {
-						 commonDao.saveScheduleJobLog(paramId, jobType, "Upload Batch Entry Audit File refrenceId is null"); 
-					 }
-					 
-				 }else {
-					 batchEntryAuditFileId=fileDataVO.getBatchEntryFileRefId();
-				 }
-			 }catch (Exception e){
-				 commonDao.saveScheduleJobLog(paramId, jobType, "Error occurred while uploading Batch Entry Audit reason "+e.getMessage());
-				 //LOGGER.error("Error occurred while uploading Batch entry audit report");
-			 }			
-			 
-			if(fileRefId != null) {
+			String batchEntryAuditFileId = null;
+			try {
+
+				if (fileDataVO.getBatchEntryFileRefId() == null) {
+					//BatchEntry Audit MeataData prep
+					commonDao.saveScheduleJobLog(paramId, jobType, "Upload Batch Entry Audit Metadata preparetion");
+					String baeTemplateID = environment.getProperty("BEA_TEMPLATE_ID");
+					MetadataResponseVO bAEmetadataResponseVO = commonController.getTenantMetadata(fileDataVO.getToken(), baeTemplateID, jobType, paramId);
+
+					String batchAuditMetaStr = this.prepareMetadata(bAEmetadataResponseVO, fileDataVO.getBatchAuditMetadataMap());
+					fileDataVO.setBatchEntryAuditMetadata(batchAuditMetaStr);
+					commonDao.saveScheduleJobLog(paramId, jobType, "Upload Batch Entry Audit File Started");
+					batchEntryAuditFileId = this.uploadBatchEntryAuditFile(token, fileDataVO, fileDataVO.getBatchAuditMetadataMap());
+					if (batchEntryAuditFileId != null) {
+						fileDataVO.setBatchEntryFileRefId(batchEntryAuditFileId);
+
+						commonDao.saveScheduleJobLog(paramId, jobType, "Upload Batch Entry Audit File Completed: & refId :" + batchEntryAuditFileId);
+
+					} else {
+						commonDao.saveScheduleJobLog(paramId, jobType, "Upload Batch Entry Audit File refrenceId is null");
+					}
+
+				} else {
+					batchEntryAuditFileId = fileDataVO.getBatchEntryFileRefId();
+				}
+			} catch (Exception e) {
+				commonDao.saveScheduleJobLog(paramId, jobType, "Error occurred while uploading Batch Entry Audit reason " + e.getMessage());
+				//LOGGER.error("Error occurred while uploading Batch entry audit report");
+			}
+
+			if (fileRefId != null) {
 				// Call save file reference id in invoiceGroup table table
 				invoiceDao.updateInvoiceGroupForFMS(fileDataVO.getInvoiceGroupId(), fileRefId, fileDataVO.getBatchEntryFileRefId(), fileDataVO.getCostCodeFileRefId());
+
 				return fileRefId;
-			}else {
-				
-				return costCodeAuditFileId;
-			}
-		} else {
-			if(fileDataVO.getFileRefId() != null) 
-				commonDao.saveScheduleJobLog(paramId, jobType, "File saved already");
+
+			} else {
+				if (fileDataVO.getFileRefId() != null)
+					commonDao.saveScheduleJobLog(paramId, jobType, "File saved already");
 				//LOGGER.debug("File saved already ");
+			}
 		}
 		return null;
 	}
-
 	public  String uploadInvoiceTabfile(String token, FileDataVO fileDataVO, String meta) throws Exception {
 		String paramId = fileDataVO.getCheckNumber()== null ? fileDataVO.getInvoiceGroupId().toString() : fileDataVO.getCheckNumber();
 		String jobType = fileDataVO.getCheckNumber()== null ? "invp" : "chkStub";	
@@ -567,7 +580,9 @@ public class UploadAPIService {
 		fileDataVO.setReportName("BATCHAUDIT");
 		try {
 			if(fileDataVO.getBatchEntryAuditFileName() != null) {
+
 				fileDataVO.setTemplateId(environment.getProperty("BEA_TEMPLATE_ID"));
+
 				String invOrgID = fileDataVO.getProjectOrganizationId() +"";
 				if("".equals(CommonUtil.nullCheck(invOrgID))) {
 					commonDao.saveScheduleJobLog(fileDataVO.getInvoiceGroupId()+"", jobType, ApplicationConstants.ProjectORGID_Null);
@@ -624,7 +639,9 @@ public class UploadAPIService {
 			
 			commonDao.saveScheduleJobLog(paramId, jobType, "uploadPreInvoiceCall --> Tenant exist in FMS");
 			//LOGGER.debug("Tenant exist in FMS ");
+
 			AuthResponse authResponse = commonController.fmsAuthentication("uploadPreInvoiceCall");
+
 			if(authResponse == null || authResponse.getAccessToken() == null) {
 				throw new AuthenticationException();
 			}

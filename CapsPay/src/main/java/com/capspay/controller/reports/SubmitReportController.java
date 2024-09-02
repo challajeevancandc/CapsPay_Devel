@@ -127,8 +127,10 @@ public class SubmitReportController extends ErrorHandlingController {
 	@Autowired
 	CommonController commonController ;
 
+
 	@Autowired
 	CommonDao commonDao;
+
 	
 	@RequestMapping(value = "/submitReportController/getSubmitReportComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
@@ -291,9 +293,11 @@ public class SubmitReportController extends ErrorHandlingController {
 		commonDao.saveAPILog(methodName, "getEmployeeCheck", "SubmitReportController -> checkStubReportFromFMS for check: "+checkNumber,null);
 		sscn = escapeHtml(sscn);
 		try {
+
 			commonDao.saveAPILog(methodName, "getEmployeeCheck", "before Auth call: "+checkNumber,null);
 			AuthResponse authResponse = commonController.fmsAuthentication("CheckStubReport");
 			commonDao.saveAPILog(methodName, "getEmployeeCheck", "after Auth call: "+checkNumber,null);
+
 	            	ResponseData responseData = null;
 	            	Object[] res = null;
 	            	LinkedHashMap<String,Object> result=new LinkedHashMap<String,Object>();
@@ -1764,6 +1768,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		return this.submitReportService.buildReport(parameters);
 	}
 
+
 	@RequestMapping(value = "/submitReportController/downloadChecksFromFMS", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public String downloadChecksFromFMS(@RequestBody Map<String,Object> request) throws Exception {
@@ -1841,4 +1846,5 @@ public class SubmitReportController extends ErrorHandlingController {
 		}
 		return msg;
 	}
+
 }

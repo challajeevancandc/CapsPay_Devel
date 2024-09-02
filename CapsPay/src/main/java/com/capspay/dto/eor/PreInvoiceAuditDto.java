@@ -118,11 +118,16 @@ public class PreInvoiceAuditDto implements Serializable {
 	private String batchListType;
 	private String rpName;
 	private Long reportId;
+
 	private String batchEntryFileRefId;
 	private String costCodeFileRefId;
 	private Integer isNetCalcError=0;
 	private Integer isInvoiceTotalMismatch=0;
 	private Integer isGtnContinuation;
+
+
+	private String parentClientId;
+
 	private String parentClientName;
 	
 	public String getParentClientName() {
@@ -141,8 +146,6 @@ public class PreInvoiceAuditDto implements Serializable {
 		this.parentClientId = parentClientId;
 	}
 
-	private String parentClientId;
-	
 	public String getBatchListType() {
 		return batchListType;
 	}
