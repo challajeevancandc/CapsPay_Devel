@@ -42,4 +42,11 @@
            ORDER BY t1.Hire_Location_Name ,
                    t1.Hire_Location_Code;
     </select>
+
+    <select id="checkHireLocationExists" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+        SELECT  COUNT(shl.Hire_Location_Id)
+        FROM    capspay.Su_Hire_Location shl WITH (NOLOCK)
+        WHERE   shl.Hire_Location_Id = #{hireLocationId}
+                AND shl.Is_Deleted = 0;
+    </select>
 </mapper>

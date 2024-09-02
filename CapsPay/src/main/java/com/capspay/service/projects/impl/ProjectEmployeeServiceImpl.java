@@ -5,11 +5,14 @@ import java.math.BigDecimal;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import com.capspay.controller.timecard.HourTimecardController;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
+import com.capspay.dao.eor.AgentMaintenanceDao;
 import com.capspay.dao.setup.ContractUnionScheduleDao;
 import com.capspay.dao.setup.ContractUnionScheduleOccupationDao;
+import com.capspay.dao.system.HireLocationDao;
 import com.capspay.dto.combo.ContractUnionScheduleOccupationComboDto;
 import com.capspay.dto.projects.*;
 import com.capspay.dto.timecard.*;
@@ -80,6 +83,12 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 
 	@Autowired
 	ContractUnionScheduleOccupationDao contractUnionScheduleOccupationDao;
+
+	@Autowired
+	AgentMaintenanceDao agentMaintenanceDao;
+
+	@Autowired
+	HireLocationDao hireLocationDao;
 	
 	@Override
 	public List<ProjectEmployeeDto> getProjectEmployeeList(Integer projectId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception {
@@ -841,23 +850,39 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 		} else {
 			throw new Exception("Atleast one occupation detail is needed to create a project employee");
 		}
-		//
+
 		List<ContractUnionScheduleOccupationComboDto> contractUnionScheduleOccupationComboList = contractUnionScheduleOccupationDao.getContractUnionScheduleOccupationComboListByScheduleId(projectEmployeeDto.getContractUnionScheduleId());
 		if (contractUnionScheduleOccupationComboList != null && !contractUnionScheduleOccupationComboList.isEmpty()) {
-			for (ContractUnionScheduleOccupationComboDto contractUnionScheduleOccupationCombo : contractUnionScheduleOccupationComboList) {
-				boolean isOccupationFound = false;
-				for (ProjectEmployeeOccupationDto occupationDetailCheck : projectEmployeeDto.getProjectEmployeeOccupationDtoList()) {
-					if (contractUnionScheduleOccupationCombo.getContractUnionScheduleOccupationId().equals(occupationDetailCheck.getContractUnionScheduleOccupationId())) {
-						isOccupationFound = true;
-						break;
-					}
-				}
-				if (!isOccupationFound) {
-					throw new Exception("Occupation details are missing for ContractUnionScheduleOccupationId : " + contractUnionScheduleOccupationCombo.getContractUnionScheduleOccupationId());
+			Set<Integer> scheduleOccupationIdSet = contractUnionScheduleOccupationComboList.stream().map(ContractUnionScheduleOccupationComboDto::getContractUnionScheduleOccupationId).collect(Collectors.toSet());
+			for (ProjectEmployeeOccupationDto occupationDetailCheck : projectEmployeeDto.getProjectEmployeeOccupationDtoList()) {
+				if (!scheduleOccupationIdSet.contains(occupationDetailCheck.getContractUnionScheduleOccupationId())) {
+					throw new Exception("Occupation details are missing for ContractUnionScheduleOccupationId : " + occupationDetailCheck.getContractUnionScheduleOccupationId());
 				}
 			}
 		} else {
-			throw new Exception("No Occupation details found for the given ContractUnionScheduleId");
+			throw new Exception("No Occupation details found for the given ContractUnionScheduleId"+projectEmployeeDto.getContractUnionScheduleId().toString());
+		}
+		Integer isPayToAgent = CommonUtil.nullCheck(projectEmployeeDto.getIsPayToAgent());
+		Integer agentId = CommonUtil.nullCheck(projectEmployeeDto.getAgentId());
+		Integer hireLocationId = CommonUtil.nullCheck(projectEmployeeDto.getHireLocationId());
+		if (isPayToAgent.equals(1)) {
+			if (agentId > 0) {
+				String agentNum = agentMaintenanceDao.getAgentNumberById(projectEmployeeDto.getAgentId());
+				projectEmployeeDto.setAgentNum(CommonUtil.nullCheck(agentNum));
+				projectEmployeeDto.setAgentId(projectEmployeeDto.getAgentNum().isEmpty() ? null : projectEmployeeDto.getAgentId());
+			} else {
+				projectEmployeeDto.setAgentId(null);
+				projectEmployeeDto.setAgentNum(null);
+			}
+		} else {
+			projectEmployeeDto.setAgentId(null);
+			projectEmployeeDto.setAgentNum(null);
+		}
+		if (hireLocationId > 1) {
+			Integer checkHireLocationId = hireLocationDao.checkHireLocationById(hireLocationId);
+			projectEmployeeDto.setHireLocationId(checkHireLocationId > 0 ? hireLocationId : null);
+		} else {
+			projectEmployeeDto.setHireLocationId(null);
 		}
 	}
 }
