@@ -293,4 +293,14 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		entityManager.merge(scheduleJobs);
 	}
 
+	@Override
+	public ExternalAppProperties validateAuthToken(String appName, Integer appId) {
+		ExternalAppProperties tokenDetails=new ExternalAppProperties();
+		Map<String,Object> params = new HashMap<String, Object>();
+		params.put("appName", appName);
+		params.put("appId", appId);
+		tokenDetails = sessionTemplate.selectOne("timecardSqlMap.getTokenByAppId",params);
+		return tokenDetails;
+	}
+
 }

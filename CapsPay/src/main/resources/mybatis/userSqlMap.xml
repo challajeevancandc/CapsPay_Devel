@@ -598,5 +598,13 @@
 		   			OR usr.Is_External_For_All_Clients = 1
 				)
 	</select>
+
+	<select id="getValidToken" parameterType="java.util.Map" resultType="java.util.Map">
+		SELECT  Property_Value AS token,External_App_Property_Id AS propertyId
+		FROM CapsPay.External_App_Properties WITH(NOLOCK)
+		WHERE External_App_Name =#{appName}
+		  AND	External_App_Id =#{appId}
+		  AND is_deleted=0;
+	</select>
 </mapper>
 
