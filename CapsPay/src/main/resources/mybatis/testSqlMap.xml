@@ -4,7 +4,7 @@
 
 <mapper namespace="testSqlMap">
     <select id="getEmployeeAddressDetails" parameterType = "java.lang.String" resultType="java.util.Map">
-        SELECT TOP 500  addr.Eor_Employee_Address_Id,
+        SELECT TOP 500
         ISNULL(addr.Addr_Line_1,'') AS addrLine1,
         ISNULL(addr.Addr_Line_2,'') AS addrLine2,
         ISNULL(addr.City,'') AS city,

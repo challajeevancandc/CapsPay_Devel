@@ -542,23 +542,23 @@ public class TestController extends ErrorHandlingController {
 
 
     @RequestMapping(value = "/testController/geoCodeServiceAddressesValidation", method = RequestMethod.POST, headers = "Accept=application/json")
-    public @ResponseBody List<Map<String, String>> geoCodeServiceAddressesValidation(String state) throws STEException {
+    public @ResponseBody List<Map<String, String>> geoCodeServiceAddressesValidation(@RequestBody String state) throws STEException {
         List<Map<String, String>> addressDetails = testService.getEmployeeAddressDetails(state);
         List<Map<String, String>> mismatchAddressDetails = new ArrayList<>();
         AddressVerificationData addressVerificationData = new AddressVerificationData();
         for(Map<String, String> addressDetail : addressDetails){
             addressVerificationData.setOriginalAddress1(addressDetail.get("addrLine1"));
             addressVerificationData.setOriginalAddress2(addressDetail.get("addrLine2"));
-            addressVerificationData.setOriginalState(addressDetail.get("city"));
-            addressVerificationData.setOriginalCity(addressDetail.get("state"));
+            addressVerificationData.setOriginalState(addressDetail.get("state"));
+            addressVerificationData.setOriginalCity(addressDetail.get("city"));
             addressVerificationData.setOriginalZip(addressDetail.get("zip"));
             AddressVerificationData avd = symmetryAddressVerificationServiceImpl.geoCodeAddressNew(addressVerificationData);
-            String address1 = "".equals(CommonUtil.nullCheck(avd.getNormalizedAddress1()))? "" : avd.getNormalizedAddress1();
-            String address2 = "".equals(CommonUtil.nullCheck(avd.getNormalizedAddress2()))? "" : avd.getNormalizedAddress2();
+            String address1 = "".equals(CommonUtil.nullCheck(avd.getOriginalAddress1()))? "" : avd.getOriginalAddress1();
+            String address2 = "".equals(CommonUtil.nullCheck(avd.getOriginalAddress2()))? "" : avd.getOriginalAddress2();
             String normalizedCity = "".equals(CommonUtil.nullCheck(avd.getNormalizedCity()))? "" : avd.getNormalizedCity();
             String normalizedState = "".equals(CommonUtil.nullCheck(avd.getNormalizedState()))? "" : avd.getNormalizedState();
             String zip = "".equals(CommonUtil.nullCheck(avd.getNormalizedZip()))? "" : avd.getNormalizedZip();
-            String geoCode = "".equals(CommonUtil.nullCheck(avd.getAddressGeocode()))? "" : avd.getAddressGeocode();
+            String geoCode = "".equals(CommonUtil.nullCheck(avd.getLocationCode()))? "" : avd.getLocationCode();
             String muniCode = "".equals(CommonUtil.nullCheck(avd.getMunicipalityCode()))? "" : avd.getMunicipalityCode();
             String transitCode = "".equals(CommonUtil.nullCheck(avd.getTransitDistrictCode()))? "" : avd.getTransitDistrictCode();
             String schoolCode = "".equals(CommonUtil.nullCheck(avd.getSchoolDistrictCode()))? "" : avd.getSchoolDistrictCode();
@@ -570,7 +570,7 @@ public class TestController extends ErrorHandlingController {
                     && (!muniCode.equalsIgnoreCase(CommonUtil.nullCheck(addressDetail.get("municipalityCode")))
                         || !schoolCode.equalsIgnoreCase(CommonUtil.nullCheck(addressDetail.get("schoolDistrictCode")))
                     || !geoCode.equalsIgnoreCase(CommonUtil.nullCheck(addressDetail.get("geoCode")))
-                    || !transitCode.equalsIgnoreCase(CommonUtil.nullCheck(addressDetail.get("transitDistrictCode"))))){
+                    || !geoCode.equalsIgnoreCase(CommonUtil.nullCheck(addressDetail.get("geoCode"))))){
                 mismatchAddressDetails.add(addressDetail);
             }
         }
