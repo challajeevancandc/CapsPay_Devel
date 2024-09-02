@@ -39,4 +39,11 @@
 		WHERE   t1.is_deleted = 0
 		${filter}
     </select>
+
+    <select id="getAgentNumByAgent" parameterType="java.lang.Integer" resultType="java.lang.String">
+        SELECT  aa.Agent_Num AS agentNum
+        FROM    CapsPay.Ax_Agent aa WITH (Nolock)
+        WHERE   aa.Agent_Id = #{agentId}
+            AND aa.Is_Deleted = 0
+    </select>
 </mapper>

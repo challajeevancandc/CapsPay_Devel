@@ -7224,13 +7224,13 @@ public class ExternalController extends ErrorHandlingController {
     public List<Map<String, Object>> saveOrUpdateProjectEmployee(@RequestBody List<ProjectEmployeeDto> projectEmployeeDtoList) throws Exception {
         List<Map<String, Object>> response = new ArrayList<>();
         Map<String, Object> responseParams = new LinkedHashMap<String, Object>();
-        if(projectEmployeeDtoList == null || projectEmployeeDtoList.isEmpty()){
+        if (projectEmployeeDtoList == null || projectEmployeeDtoList.isEmpty()) {
             responseParams = new LinkedHashMap<String, Object>();
             responseParams.put("isSuccess", 0);
             responseParams.put("message", "No input data found to create project employee");
             response.add(responseParams);
             return response;
-        }else{
+        } else {
             for ( ProjectEmployeeDto projectEmployeeDto : projectEmployeeDtoList) {
                 projectEmployeeDto = encodeClass(ProjectEmployeeDto.class, projectEmployeeDto);
                 responseParams = new LinkedHashMap<String, Object>();
@@ -7248,35 +7248,35 @@ public class ExternalController extends ErrorHandlingController {
                     String firstName = escapeHtml(projectEmployeeDto.getFirstName());
                     String ssn = escapeHtml(projectEmployeeDto.getSsn());
                     errMsg = CommonUtil.checkSSNIsValidOrNot(ssn);
-                    if(!errMsg.isEmpty()){
+                    if (!errMsg.isEmpty()) {
                         throw new Exception(errMsg);
                     }
                     // Validation Check For Project Employee
                     projectEmployeeService.validateProjectEmployeeDetails(projectEmployeeDto);
-                    if(CommonUtil.nullCheck(projectEmployeeDto.getEorEmployeeId()) != 0){
+                    if (CommonUtil.nullCheck(projectEmployeeDto.getEorEmployeeId()) != 0) {
                         EorClientEmployeeDto getEorEmployeeTypeDetails = clientEmployeeService.getEorEmployeeTypeDetails(projectEmployeeDto.getEorEmployeeId());
-                        if(getEorEmployeeTypeDetails != null){
+                        if (getEorEmployeeTypeDetails != null) {
                             projectEmployeeDto.setLastName(getEorEmployeeTypeDetails.getLastName());
                             projectEmployeeDto.setFirstName(getEorEmployeeTypeDetails.getFirstName());
                             projectEmployeeDto.setSsn(getEorEmployeeTypeDetails.getSscn());
                             projectEmployeeDto.setEmployeeType(getEorEmployeeTypeDetails.getEmployeeType());
                             projectEmployeeDto.setEmployeeTypeId(getEorEmployeeTypeDetails.getEmployeeTypeId());
-//                            if(CommonUtil.nullCheck(getEorEmployeeTypeDetails.getClientId()).equals(projectEmployeeDto.getClientId())){
-//                                projectEmployeeDto.setClientEmployeeId(getEorEmployeeTypeDetails.getClientEmployeeId());
-//                            }
+                            //if (CommonUtil.nullCheck(getEorEmployeeTypeDetails.getClientId()).equals(projectEmployeeDto.getClientId())) {
+                              //  projectEmployeeDto.setClientEmployeeId(getEorEmployeeTypeDetails.getClientEmployeeId());
+                            //}
                             projectEmployeeDto.setDeleted(0);
                             projectEmployeeDto.setIsActive(1);
                             projectEmployeeDto = projectEmployeeService.saveOrUpdateProjectEmployee(projectEmployeeDto, 1);
-                        }else{
+                        } else {
                             throw new Exception("No Employee details found for this 'eorEmployeeId' : | "+ projectEmployeeDto.getEorEmployeeId().toString());
                         }
-                    }else {
+                    } else {
                         List<EorClientEmployeeDto> clientEmployeeSearchList = clientEmployeeService.getClientEmployeeSearchList(projectEmployeeDto.getClientId(), projectEmployeeDto.getProjectId(), lastName, firstName, ssn, projectEmployeeDto.getEorId());
-                        if(clientEmployeeSearchList.isEmpty()){
+                        if (clientEmployeeSearchList.isEmpty()) {
                             projectEmployeeDto.setDeleted(0);
                             projectEmployeeDto.setIsActive(1);
                             projectEmployeeDto = projectEmployeeService.saveOrUpdateProjectEmployee(projectEmployeeDto, 1);
-                        }else if(clientEmployeeSearchList.size() > 0){
+                        } else if (clientEmployeeSearchList.size() > 0) {
                             projectEmployeeDto.setClientEmployeeId(clientEmployeeSearchList.get(0).getClientEmployeeId());
                             projectEmployeeDto.setEorEmployeeId(clientEmployeeSearchList.get(0).getEorEmployeeId());
                             projectEmployeeDto.setEmployeeType(clientEmployeeSearchList.get(0).getEmployeeType());
@@ -7286,7 +7286,7 @@ public class ExternalController extends ErrorHandlingController {
                             projectEmployeeDto = projectEmployeeService.saveOrUpdateProjectEmployee(projectEmployeeDto, 1);
                         }
                     }
-                    if(!CommonUtil.nullCheck(projectEmployeeDto.getMessage()).isEmpty()){
+                    if (!CommonUtil.nullCheck(projectEmployeeDto.getMessage()).isEmpty()) {
                         responseParams.put("isSuccess", 0);
                         responseParams.put("message", "The project employee was not saved due to the following error: | " + projectEmployeeDto.getMessage());
                         response.add(responseParams);
@@ -7295,7 +7295,7 @@ public class ExternalController extends ErrorHandlingController {
                         payrollInputData.setException(projectEmployeeDto.getMessage());
                         payrollInputData.setPayrollInputSent(mapper.writeValueAsString(responseParams));
                         payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, CommonUtil.nullCheck(projectEmployeeDto.getUpdateUser()));
-                    }else{
+                    } else {
                         responseParams.put("isSuccess", 1);
                         responseParams.put("message", "Project Employee created successfully, with projectEmployeeId : | "+projectEmployeeDto.getProjectEmployeeId().toString());
                         response.add(responseParams);
