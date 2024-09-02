@@ -2140,7 +2140,7 @@ AS
                          + COUNT(DISTINCT tcg.non_range_work_days) AS emp_days,
                          0 AS pension_days,
                          0 AS pension_hours,
-                         tcg.Pensionalable_wages AS pension_gross,
+                         SUM(ISNULL(tcg.Pensionalable_wages,0)) AS pension_gross,
                          0 AS fringe_quantity,
                          0.00 AS fringe_amount,
                          tcg.rate_group AS rate_group,
@@ -2177,8 +2177,7 @@ AS
                    tcg.union_local_id,
 				   tcg.timecard_header_id,
 				   tcg.Location_Id,
-				   tcg.Week_ending_date,
-				   tcg.Pensionalable_wages
+				   tcg.Week_ending_date
 				   ) gross
       INNER JOIN #tmp_ded d ON d.batch_id = gross.batch_id
 							   AND d.Timecard_Header_Id = gross.timecard_header_id
