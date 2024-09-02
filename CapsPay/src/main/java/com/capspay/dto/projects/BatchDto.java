@@ -112,7 +112,6 @@ public class BatchDto implements Serializable {
 	private Integer isExcludeWeekends;
 	private Integer isCombinedToOneLine;
 
-	private Integer reportGroupId;
 
 	public Long getBatchId() {
 		return batchId;

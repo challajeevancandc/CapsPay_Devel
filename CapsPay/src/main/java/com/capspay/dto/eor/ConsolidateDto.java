@@ -215,12 +215,8 @@ public class ConsolidateDto implements Serializable {
 		this.reportGroupId = reportGroupId;
 	}
 
-	public String getProjectType() {
-		return ProjectType;
-	}
 
-	public void setReportGroupId(Integer reportGroupId) {
-		this.reportGroupId = reportGroupId;
-	}
+
+
 
 }
