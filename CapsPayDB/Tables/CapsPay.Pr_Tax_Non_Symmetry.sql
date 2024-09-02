@@ -60,7 +60,8 @@ CREATE TABLE [CapsPay].[Pr_Tax_Non_Symmetry]
 [Tax_Relief_Rate] [decimal] (16, 6) NULL CONSTRAINT [DF_Pr_Tax_Non_Symmetry_Tax_Relief_Rate] DEFAULT ((0.00)),
 [Is_Calc_On_HF] [bit] NULL CONSTRAINT [DF_Pr_Tax_Non_Symmetry_Is_Calc_On_HF] DEFAULT ((0)),
 [Is_Tax_Incentive_Only] [bit] NULL CONSTRAINT [DF_Pr_Tax_Non_Symmetry_Is_Tax_Incentive_Only] DEFAULT ((0)),
-[Is_Calc_On_Exepense] [BIT] NULL CONSTRAINT [DF_Pr_Tax_Non_Symmetry_Is_Calc_On_Exepense] DEFAULT ((0))
+[Is_Calc_On_Exepense] [BIT] NULL CONSTRAINT [DF_Pr_Tax_Non_Symmetry_Is_Calc_On_Exepense] DEFAULT ((0)),
+[Is_Calc_On_Invoice_Amount] [BIT] NULL CONSTRAINT [DF_Pr_Tax_Non_Symmetry_Is_Calc_On_Invoice_Amount] DEFAULT ((0))
 --[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 --[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
 CONSTRAINT [PK_Pr_Tax_Non_Symmetry] PRIMARY KEY CLUSTERED
@@ -154,7 +155,8 @@ SET NOCOUNT ON
         Tax_Relief_Rate,
         Is_Calc_On_HF,
         Is_Tax_Incentive_Only,
-        Is_Calc_On_Exepense
+        Is_Calc_On_Exepense,
+        Is_Calc_On_Invoice_Amount
     )
     SELECT dd.Tax_Non_Symmetry_Id,
            dd.Tax_Type_Id,
@@ -214,7 +216,8 @@ SET NOCOUNT ON
            dd.Tax_Relief_Rate,
            dd.Is_Calc_On_HF,
            dd.Is_Tax_Incentive_Only,
-           dd.Is_Calc_On_Exepense
+           dd.Is_Calc_On_Exepense,
+           dd.Is_Calc_On_Invoice_Amount
     FROM Inserted id
         INNER JOIN Deleted dd
             ON id.Tax_Non_Symmetry_Id = dd.Tax_Non_Symmetry_Id
@@ -277,6 +280,7 @@ SET NOCOUNT ON
               OR ISNULL(id.Is_Calc_On_HF, 0) != ISNULL(dd.Is_Calc_On_HF, 0)
               OR ISNULL(id.Is_Tax_Incentive_Only, 0) != ISNULL(dd.Is_Tax_Incentive_Only, 0)
               OR ISNULL(id.Is_Calc_On_Exepense, 0) != ISNULL(dd.Is_Calc_On_Exepense, 0)
+              OR ISNULL(id.Is_Calc_On_Invoice_Amount, 0) != ISNULL(dd.Is_Calc_On_Invoice_Amount, 0)
           );
 END;
 GO
