@@ -17,10 +17,12 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.ResourceBundle;
 
+
 import com.capspay.utils.CommonUtil;
 
 import org.json.simple.parser.JSONParser;
 import org.json.simple.parser.ParseException;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -153,6 +155,7 @@ public class AutomateCheckStubService {
 							this.createCheckStubOrg(checkstubFmsDto, fileDetailsVo, authResponse);
 
 							Map<String, Object> map = null;
+
 							/*if(environmentName != null &&
 									environmentName.equalsIgnoreCase("TEST")) {
 								map = prepareUploadMetaDataForQA(checkstubFmsDto);
@@ -163,7 +166,12 @@ public class AutomateCheckStubService {
 								map = prepareUploadMetaDataProd(checkstubFmsDto);
 							}*/
 							map=prepareUploadEmployeeCheckMetaData(checkstubFmsDto);
-							paramId = fileDetailsVo.getCheckNumber()== null ? escapeHtml(checkstubFmsDto.getCheckNumber().toString()) : escapeHtml(fileDetailsVo.getCheckNumber());
+
+
+
+							 paramId = fileDetailsVo.getCheckNumber()== null ? checkstubFmsDto.getCheckNumber().toString() : fileDetailsVo.getCheckNumber();
+							 jobType = fileDetailsVo.getCheckNumber()== null ? "invp" : "chkStub";
+
 							commonDao.saveScheduleJobLog(paramId, jobType, "Upload Call Started, Interval "+interval+"Iteration :"+iterationCount); 
 							responseMap = uploadAPIService.uploadCall(fileDetailsVo, map, responseMap, authResponse);
 							commonDao.saveScheduleJobLog(paramId, jobType, "Upload Call Completed, Interval "+interval+"Iteration :"+iterationCount);
@@ -273,8 +281,10 @@ public class AutomateCheckStubService {
 				fileDetailsVo.setPaySheetId(checkstubFmsDto.getPaySheetId());
 				fileDetailsVo.setIsInvoiceReport(false);
 				fileDetailsVo.setStudioPlusRequest(false);
+
 				//Map<String, Object> map = prepareUploadMetaDataProd(checkstubFmsDto);
 				Map<String, Object> map =prepareUploadEmployeeCheckMetaData(checkstubFmsDto);
+
 				if(checkstubFmsDto.getIsSentToGL() != null && checkstubFmsDto.getIsSentToGL() == true) {
 					String fileId = uploadAPIService.uploadCall(fileDetailsVo, map);
 					if(resultFile.exists()) {
@@ -327,7 +337,7 @@ public class AutomateCheckStubService {
 		SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd"); 
 		String uploadedDate = formatter.format(new Date()); 
 		JSONParser parser = new JSONParser();
-		org.json.simple.JSONArray json = (org.json.simple.JSONArray) parser.parse(environment.getProperty("EMPCHK_META_DATA"));
+		org.json.simple.JSONArray json = (org.json.simple.JSONArray)parser.parse(environment.getProperty("EMPCHK_META_DATA"));
 		for (int i = 0; i < json.size(); i++) {
 			org.json.simple.JSONObject obj = (org.json.simple.JSONObject) json.get(i);
 			if(obj.get("Batch") != null) {
