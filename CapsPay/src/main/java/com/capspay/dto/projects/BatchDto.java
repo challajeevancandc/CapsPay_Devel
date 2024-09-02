@@ -112,6 +112,8 @@ public class BatchDto implements Serializable {
 	private Integer isExcludeWeekends;
 	private Integer isCombinedToOneLine;
 
+	private Integer reportGroupId;
+
 	public Long getBatchId() {
 		return batchId;
 	}
@@ -808,6 +810,7 @@ public class BatchDto implements Serializable {
 		this.reportGroupId = reportGroupId;
 	}
 
+
 	public Date getWorkEndDate() {
 		return workEndDate;
 	}
@@ -831,4 +834,5 @@ public class BatchDto implements Serializable {
 	public void setIsCombinedToOneLine(Integer isCombinedToOneLine) {
 		this.isCombinedToOneLine = isCombinedToOneLine;
 	}
+
 }
