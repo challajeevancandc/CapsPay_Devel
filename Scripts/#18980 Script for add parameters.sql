@@ -2,7 +2,7 @@ IF NOT EXISTS
 (
     SELECT 1
     FROM CapsPay.Rp_Param
-    WHERE Param_Name IN ( 'pRuleName','PState')
+    WHERE Param_Name IN ( 'pRuleName','pState')
           AND Is_Deleted = 0
 )
 BEGIN
@@ -70,7 +70,7 @@ BEGIN
     [Updated_By]
 )
 VALUES
-('PState', 'State', 'LOOKUPRANGEV', 'java.lang.String', NULL,
+('pState', 'State', 'LOOKUPRANGEV', 'java.lang.String', NULL,
  'SELECT DISTINCT loc_state  AS sourceDisplayValue, loc_state  AS sourceReportValue FROM CapsPay.su_location WHERE Loc_State<>'' '' ORDER BY loc_state',
  NULL, NULL, NULL, NULL, NULL, 0, 0, 0, 0, GETDATE(), 10347);
 
@@ -81,7 +81,7 @@ VALUES
 
     SELECT @PState_Id = Param_Id
     FROM CapsPay.Rp_Param
-    WHERE Param_Name = 'PState'
+    WHERE Param_Name = 'pState'
           AND Is_Deleted = 0;
 
     INSERT INTO CapsPay.Rp_Report_Param
