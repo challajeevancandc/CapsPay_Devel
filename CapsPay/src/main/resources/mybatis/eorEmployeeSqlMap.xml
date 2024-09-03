@@ -1418,7 +1418,9 @@
 			   em.source          as source,
 			   em.is_draft        as isDraft
 		FROM CapsPay.Em_Employee em with (NOLOCK)
+        JOIN CapsPay.cl_client cl with (NOLOCK) on em.client_id = cl.client_id
 		WHERE em.Eor_Employee_Id = #{eorEmployeeId}
 		  AND em.Is_Deleted = 0
+          AND cl.Is_Deleted = 0
 	</select>
 </mapper>
