@@ -407,6 +407,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				allowBlank : false,
 				name : 'paidGross ',
 				minValue : 0,
+				maxValue : 999999999
 			},
 			listeners : {
 				onChange : 'onPaidGrossChange'
