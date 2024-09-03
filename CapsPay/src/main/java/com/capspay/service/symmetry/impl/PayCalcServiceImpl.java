@@ -5,9 +5,12 @@ import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dao.symmetry.PayCalcDAO;
 import com.capspay.dao.symmetry.TaxIdLIstDAO;
 import com.capspay.dto.gtn.TaxableGrossDto;
-import com.capspay.dto.symmetry.*;
+import com.capspay.dto.symmetry.CurrencyExchangeRateDTO;
+import com.capspay.dto.symmetry.PayCalcGrossWagesDTO;
+import com.capspay.dto.symmetry.PayCalcRequestDto;
+import com.capspay.dto.symmetry.PayCalcRequestWrapper;
+import com.capspay.dto.symmetry.PayCalcResponseDto;
 import com.capspay.model.eor.EorTax;
-import com.capspay.model.symmetry.CanadaTaxItem;
 import com.capspay.model.symmetry.JurisdictionData;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.symmetry.PayCalcService;
@@ -23,19 +26,28 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.env.Environment;
-import org.springframework.http.*;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.temporal.WeekFields;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestTemplate;
-import org.springframework.web.util.HtmlUtils;
 
 @Service(value = "PayCalcService")
 @RestController
@@ -77,6 +89,14 @@ public class PayCalcServiceImpl implements PayCalcService {
                 PayCalcRequestDto payCalcRequestDto = new PayCalcRequestDto();
                 List<PayCalcRequestDto.PayCalc> payCalcList = new ArrayList<>();
 
+                List<JurisdictionData> fedaralJurisdictionList = taxIdListDAO.getJurisdictionData(GtnConstants.CANADA_FEDERAL_TAX_ID);
+
+                if(fedaralJurisdictionList == null || fedaralJurisdictionList.size() == 0){
+                    logger.error("No Jurisdiction Data found for the Federal Tax Type : " + GtnConstants.CANADA_FEDERAL_TAX_ID);
+                    commonDao.saveAPILog("calculateCanadaTaxes", "No Jurisdiction Data found for the Federal Tax Type", "No Jurisdiction Data found for the Federal Tax Type : " + GtnConstants.CANADA_FEDERAL_TAX_ID, userId + "");
+                    gtnCalculationService.saveInvoiceMessage(invGrpId, "GTN-Canada Tax Calculation", ApplicationConstants.ERROR,  userId, "The jurisdiction data for Canada is not available for Federal Tax Type");
+                    return false;
+                }
 
                 CurrencyExchangeRateDTO currencyExchangeRateDTO = payCalcDAO.getCurrencyExchangeRate("CAN");
 
@@ -197,30 +217,12 @@ public class PayCalcServiceImpl implements PayCalcService {
                             taxParm1.setHasNonResCertificate(false);
 
                             ArrayList<PayCalcRequestDto.MiscParameter> miscParameters1 = new ArrayList<>();
-                            PayCalcRequestDto.MiscParameter miscParam1 = new PayCalcRequestDto.MiscParameter();
-                            miscParam1.setParmName("FEDERAL_TAX_CREDIT");
-                            miscParam1.setParmValue("0.0");
-                            miscParameters1.add(miscParam1);
-
-                            miscParam1 = new PayCalcRequestDto.MiscParameter();
-                            miscParam1.setParmName("PRESCRIBED_ZONE_AMOUNT");
-                            miscParam1.setParmValue("0.0");
-                            miscParameters1.add(miscParam1);
-
-                            miscParam1 = new PayCalcRequestDto.MiscParameter();
-                            miscParam1.setParmName("PAY_PERIOD_INCOME_DEDUCTIONS");
-                            miscParam1.setParmValue("0.0");
-                            miscParameters1.add(miscParam1);
-
-                            miscParam1 = new PayCalcRequestDto.MiscParameter();
-                            miscParam1.setParmName("APPROVED_SHARES");
-                            miscParam1.setParmValue("0.0");
-                            miscParameters1.add(miscParam1);
-
-                            miscParam1 = new PayCalcRequestDto.MiscParameter();
-                            miscParam1.setParmName("ANNUAL_INCOME_DEDUCTIONS");
-                            miscParam1.setParmValue("0.0");
-                            miscParameters1.add(miscParam1);
+                            for (JurisdictionData federalJurisdiction : fedaralJurisdictionList) {
+                                PayCalcRequestDto.MiscParameter miscParam1 = new PayCalcRequestDto.MiscParameter();
+                                miscParam1.setParmName(federalJurisdiction.getParameterName());
+                                miscParam1.setParmValue(federalJurisdiction.getDefaultValue());
+                                miscParameters1.add(miscParam1);
+                            }
 
                             taxParm1.setMiscParameters(miscParameters1);
 
@@ -338,7 +340,7 @@ public class PayCalcServiceImpl implements PayCalcService {
             }
         } catch (Exception e) {
             //saveInvoiceMessage(invGrpId, userId, "PayCalc-calculateCanadaTaxes","Symmetry Canada Tax Calculation Error ");
-            commonDao.saveAPILog("calculateCanadaTaxes", "calculateCanadaTaxes", "Exception occurred in PayCalc-calculateCanadaTaxes " + ExceptionUtils.getStackTrace(e), userId + "");
+            commonDao.saveAPILog("calculateCanadaTaxes", "Exception in calculateCanadaTaxes", "Exception occurred in PayCalc-calculateCanadaTaxes " + ExceptionUtils.getStackTrace(e), userId + "");
             logger.error("Exception in calculateCanadaTaxes : " + e.getMessage(), e);
             gtnCalculationService.saveInvoiceMessage(invGrpId, "GTN-Canada Tax Calculation", ApplicationConstants.ERROR,  userId, "Exception occurred in PayCalc- Canada tax calculation ");
             return false;
@@ -380,7 +382,6 @@ public class PayCalcServiceImpl implements PayCalcService {
             gtnCalculationService.saveInvoiceMessage(invGrpId, "GTN-Canada Tax Calculation PayCalc request Calling", ApplicationConstants.ERROR,  userId, "Exception occurred in Canada tax calculation PayCalc request Calling ");
         }
         if (response != null) {
-            //String responseBody = HtmlUtils.htmlEscape(response.getBody());
             commonDao.saveAPILog("generatePayCalc", "Response of the PayCalc", response.getBody(), userId + "");
             logger.info("STE PayCalc Response : " + response.getBody());
             return response.getBody();
