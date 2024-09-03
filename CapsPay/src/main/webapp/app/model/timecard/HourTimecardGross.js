@@ -276,8 +276,5 @@ Ext.define('CapsPay.model.timecard.HourTimecardGross', {
 			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
 		},
 		type : 'float'
-	}, {
-		name : 'isRegularPay',
-		type : 'int'
 	}]
 });

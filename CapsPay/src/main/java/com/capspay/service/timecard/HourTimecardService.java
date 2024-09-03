@@ -1,6 +1,5 @@
 package com.capspay.service.timecard;
 
-import java.text.ParseException;
 import java.util.List;
 import java.util.Map;
 
@@ -35,6 +34,4 @@ public interface HourTimecardService {
 	public List<TaxOverrideDto> getTaxTypeList(Long timecardHeaderId) throws Exception;
 	
 	public List<TaxOverrideDto> saveOrUpdateTaxOverrideAmount(List<TaxOverrideDto> taxOverrideDto ) throws Exception;
-
-	public HourTimecardDto calculateHourlyPayRateForHourTimecard(HourTimecardDto hourTimecardDto) throws ParseException;
 }

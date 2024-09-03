@@ -112,8 +112,6 @@ public class HourTimecardGrossDto implements Serializable {
 	private Integer isContractActive;
 	private BigDecimal pensionGross = BigDecimal.ZERO;
 	private BigDecimal pensionUnits = BigDecimal.ZERO;
-	private Integer isExemptIndicator;
-	private Integer isRegularPay;
 	
 	public Long getTimecardGrossId() {
 		return timecardGrossId;
@@ -938,21 +936,6 @@ public class HourTimecardGrossDto implements Serializable {
 	public void setPensionUnits(BigDecimal pensionUnits) {
 		this.pensionUnits = pensionUnits;
 	}
-
-	public Integer getIsExemptIndicator() {
-		return isExemptIndicator;
-	}
-
-	public void setIsExemptIndicator(Integer isExemptIndicator) {
-		this.isExemptIndicator = isExemptIndicator;
-	}
-
-	public Integer getIsRegularPay() {
-		return isRegularPay;
-	}
-
-	public void setIsRegularPay(Integer isRegularPay) {
-		this.isRegularPay = isRegularPay;
-	}
+	
 }
 
