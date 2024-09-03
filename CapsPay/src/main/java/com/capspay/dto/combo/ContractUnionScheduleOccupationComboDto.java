@@ -28,7 +28,7 @@ public class ContractUnionScheduleOccupationComboDto implements Serializable {
 	private int deleted;
 	private int updateCount;
 	private Integer updateUser;
-	private int isExemptIndicator;
+
 	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
 	}
@@ -198,11 +198,4 @@ public class ContractUnionScheduleOccupationComboDto implements Serializable {
 		this.updateUser = updateUser;
 	}
 
-	public int getIsExemptIndicator() {
-		return isExemptIndicator;
-	}
-
-	public void setIsExemptIndicator(int isExemptIndicator) {
-		this.isExemptIndicator = isExemptIndicator;
-	}
 }

@@ -48,8 +48,7 @@
 		        t1.schedule_occupation_id AS contractUnionScheduleOccupationId ,
 		        t1.is_deleted AS deleted ,
 		        t1.update_count AS updateCount ,
-		        t1.updated_by AS updateUser,
-				s.is_exempt_ind AS isExemptIndicator
+		        t1.updated_by AS updateUser
 		 FROM   capspay.hg_schedule_occupation t1 WITH (NOLOCK) 
 		        INNER JOIN capspay.hg_schedule s  WITH (NOLOCK) ON t1.schedule_id = s.schedule_id
 		                                    AND s.is_deleted = 0
