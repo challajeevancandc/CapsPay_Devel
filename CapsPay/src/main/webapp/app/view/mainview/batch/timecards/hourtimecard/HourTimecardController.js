@@ -975,6 +975,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				if (me.lookupReference('jobTitleCombo').getSelectedRecord() != null) {
 					hourcardGross.set('occupationDescription', me.lookupReference('jobTitleCombo').getSelectedRecord().get('description'));
 					hourcardGross.set('occupationCode', me.lookupReference('jobTitleCombo').getSelectedRecord().get('occupationCode'));
+					hourcardGross.set('isExemptIndicator', me.lookupReference('jobTitleCombo').getSelectedRecord().get('isExemptIndicator'));
 				}
 				if (me.lookupReference('clientProdJobNumberCombo').getSelectedRecord() != null) {
 					hourcardGross.set('productionJobNumberDescription', me.lookupReference('clientProdJobNumberCombo').getSelectedRecord().get('productionJobNumberDescription'));
@@ -1020,7 +1021,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					hourcardGross.set('isSupplementalPay', me.payTypeInformation.isSupplementalPay);
 					hourcardGross.set('isExpense', me.payTypeInformation.isExpense);
 					hourcardGross.set('sortOrder', me.payTypeInformation.sortOrder);
-
+					hourcardGross.set('isRegularPay', me.payTypeInformation.isRegularPay);
 					// ACTUAL_WORK_HOURS - replaces sp_accept_batch
 					// code l 205-210
 					if (me.payTypeInformation.isExpense == 1 || me.payTypeInformation.isMisc == 1 || me.payTypeInformation.isHoliday == 1 || me.payTypeInformation.isVacation == 1) {
@@ -1050,7 +1051,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						hourcardGross.set('isSupplementalPay', selectedGridRecord.isSupplementalPay);
 						hourcardGross.set('isExpense', selectedGridRecord.isExpense);
 						hourcardGross.set('sortOrder', selectedGridRecord.sortOrder);
-
+						hourcardGross.set('isRegularPay', selectedGridRecord.isRegularPay);
 						if (selectedGridRecord.isExpense == 1 || selectedGridRecord.isMisc == 1 || selectedGridRecord.isHoliday == 1 || selectedGridRecord.isVacation == 1) {
 							hourcardGross.set('actualWorkHours', '0.00');
 						} else {
@@ -1583,6 +1584,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					Helper.setComputeFlag(true);
 					// reseting the modified records on save
 					me.modifiedRecords = [];
+                    var minWageMessage = 'MINIMUM WAGE RATES MAY NOT MEET GUIDELINES (SUCH RATES DIFFER BASED ON EMPLOYER SIZE AND SPECIFIC WORK LOCATION). IT IS THE COMMON LAW EMPLOYERS RESPONSIBILITY TO ENSURE APPROPRIATE MINIMUM WAGE RATES ARE PAID.'
+                        + '\n' + 'PLEASE CONTACT CAPS DIRECTLY SHOULD YOU NEED ANY MODIFICATIONS. PROCEEDING WITH THE DEFAULT RATE ASSUMES THE COMMON LAW EMPLOYERS ACKNOWLEDGEMENT AND LIABILITY.';
 					var errorList = [];
 					if (response != undefined) {
 						var hourcardDetail = Ext.decode(response.responseText);
@@ -1598,14 +1601,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						
 						Ext.apply(me.hourcardHeaderDetail.data, me.loadHourcard(hourcardDetail.timecardHeaderId, me.batchStatus, me));
 						if (hourcardDetail.messageList != "" && hourcardDetail.messageList != null) {
-						Ext.MessageBox.hide();
-						isMsgBoxHidden = true;
-						for (var i = 0; i < hourcardDetail.messageList.length; i++ ) {
-							errorList.push(hourcardDetail.messageList[i].message);
-						}
-						}
-						if (hourcardDetail.message != undefined && hourcardDetail.message != '') {
-							errorList.push(hourcardDetail.message);
+							Ext.MessageBox.hide();
+							isMsgBoxHidden = true;
+							for (var i = 0; i < hourcardDetail.messageList.length; i++ ) {
+								errorList.push(hourcardDetail.messageList[i].message);
+							}
+
+							if (hourcardDetail.message != undefined && hourcardDetail.message != '') {
+								errorList.push(hourcardDetail.message);
+							}
 							if (me.isForeignLocation != null) {
 								errorList.push(me.isForeignLocation);
 								me.isForeignLocation = null;
@@ -1613,6 +1617,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							if (me.isForeignTitle != null) {
 								errorList.push(me.isForeignTitle);
 								me.isForeignTitle = null;
+							}
+							if (hourcardDetail.isMinWageError != null && hourcardDetail.isMinWageError == 1) {
+								errorList.push(minWageMessage);
+								hourcardDetail.isMinWageError = 0;
 							}
 							me.showErrors(errorList, false);
 						} else {
@@ -1625,6 +1633,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 									if (me.isForeignTitle != null) {
 										errorList.push(me.isForeignTitle);
 										me.isForeignTitle = null;
+									}
+									if (me.isMinWageError != null) {
+										errorList.push(minWageMessage);
+										me.isMinWageError = null;
 									}
 								}
 							}
