@@ -92,14 +92,14 @@ $P{pRuleName_from},$P{pState_from}]]>
 				</staticText>
 				<staticText>
 					<reportElement uuid="b2a6c0a2-8724-411c-828c-ffe6761ac32a" x="346" y="0" width="20" height="28"/>
-					<textElement textAlignment="Center" markup="none">
+					<textElement textAlignment="Left" markup="none">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[State]]></text>
 				</staticText>
 				<staticText>
 					<reportElement uuid="b9b96b87-b840-4afc-9afa-096e406c408b" x="366" y="0" width="69" height="28"/>
-					<textElement textAlignment="Center" markup="none">
+					<textElement textAlignment="Left" markup="none">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[City]]></text>
@@ -215,14 +215,14 @@ Available]]></text>
 			</textField>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="05f10a62-5089-489e-9248-68f245ba25a5" x="346" y="0" width="20" height="10"/>
-				<textElement textAlignment="Center" markup="none">
+				<textElement textAlignment="Left" markup="none">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{workState}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="4529d264-6d0f-425e-bfb3-bc0862f427a5" x="366" y="0" width="69" height="10"/>
-				<textElement textAlignment="Center" markup="none">
+				<textElement textAlignment="Left" markup="none">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{city}]]></textFieldExpression>
@@ -271,7 +271,7 @@ Available]]></text>
 			</textField>
 			<textField>
 				<reportElement uuid="2e22a5b5-0e7e-40a3-ac78-572554982c24" x="311" y="0" width="34" height="10"/>
-				<textElement textAlignment="Center" markup="none">
+				<textElement textAlignment="Left" markup="none">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{employeeType}]]></textFieldExpression>

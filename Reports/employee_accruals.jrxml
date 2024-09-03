@@ -94,7 +94,7 @@
 				</staticText>
 				<staticText>
 					<reportElement uuid="b2a6c0a2-8724-411c-828c-ffe6761ac32a" x="356" y="0" width="33" height="28"/>
-					<textElement textAlignment="Center" markup="none">
+					<textElement textAlignment="Left" markup="none">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[State]]></text>
