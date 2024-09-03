@@ -176,6 +176,9 @@ public class HourTimecardDto implements Serializable {
 	private String coiExpireWarningMsg = "";
 	private List<MessageDto> messageList = new ArrayList<MessageDto>();
 
+	private Integer isPaidGrossFlow;
+	private int isMinWageError = 0;
+
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
@@ -1294,5 +1297,21 @@ public class HourTimecardDto implements Serializable {
 
 	public void setSource(String source) {
 		this.source = source;
+	}
+
+	public Integer getIsPaidGrossFlow() {
+		return isPaidGrossFlow;
+	}
+
+	public void setIsPaidGrossFlow(Integer isPaidGrossFlow) {
+		this.isPaidGrossFlow = isPaidGrossFlow;
+	}
+
+	public int getIsMinWageError() {
+		return isMinWageError;
+	}
+
+	public void setIsMinWageError(int isMinWageError) {
+		this.isMinWageError = isMinWageError;
 	}
 }
