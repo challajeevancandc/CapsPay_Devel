@@ -447,7 +447,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 									return projectEmployeeDto;
 								}
 
-								if (occupationDto.getOccupationId() < 1 && existingOcc <= 0) {
+								if (CommonUtil.nullCheck(occupationDto.getOccupationId()) < 1 && existingOcc <= 0) {
 									// insert occupation
 									projectEmployeeOccupation.setOccupationId(null);
 									projectEmployeeOccupation.setDeleted(0);
