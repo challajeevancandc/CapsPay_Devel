@@ -598,8 +598,10 @@
 		   			OR usr.Is_External_For_All_Clients = 1
 				)
 	</select>
+
+
 	<select id="getValidToken" parameterType="java.util.Map" resultType="java.util.Map">
-		SELECT  DATEDIFF(HOUR, Valid_From,GETUTCDATE()) AS hours,Property_Value AS token,External_App_Property_Id AS propertyId
+		SELECT  Property_Value AS token,External_App_Property_Id AS propertyId
 		FROM CapsPay.External_App_Properties WITH(NOLOCK)
 		WHERE External_App_Name =#{appName}
 		  AND	External_App_Id =#{appId}

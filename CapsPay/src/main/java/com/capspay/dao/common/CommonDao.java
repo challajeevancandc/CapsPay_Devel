@@ -72,5 +72,5 @@ public interface CommonDao {
 
 	//Map<String,Object> validateToken(String appName,Integer appId);
 	//void updateToken(String appName,Integer appId,String token,Long propertyID);
-
+	ExternalAppProperties validateAuthToken(String appName, Integer appId);
 }
