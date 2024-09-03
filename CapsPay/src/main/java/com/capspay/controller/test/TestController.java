@@ -54,7 +54,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
+import java.util.stream.Collectors;import org.apache.commons.io.FileUtils;
 
 @RestController
 public class TestController extends ErrorHandlingController {
@@ -578,6 +578,45 @@ public class TestController extends ErrorHandlingController {
             return mismatchAddressDetails;
         }catch (Exception e){
             throw new STEException("Error while verifying mismatch address details" + e.getMessage());
+        }
+    }
+
+    @RequestMapping(value = "/testController/downloadCheckStub", method = RequestMethod.POST, headers = "Accept=application/json")
+    @ResponseBody
+    public String downloadCheckStub(@RequestBody Map<String,Object> request) throws Exception {
+
+        String fileName = request.get("checkNumber")+"",
+                outPath=environment.getProperty("FILESERVER_OUTPATH"),//"\\var\\chk",
+                mountPath=environment.getProperty("MOUNT_PATH"),//"/var/capspay/",
+                checkPath=environment.getProperty("FILESERVER_CHK_OUTPATH");// "/var/tmp";
+        Boolean isCheck=(Boolean)request.get("isCheck");
+
+        if(!"".equals(CommonUtil.nullCheck(fileName)))
+        {
+            fileName = request.get("checkNumber")+"";
+        }
+        else  {
+            return "File Name can not be empty";
+        }
+        File resultFile=null;
+        if(isCheck) {
+            resultFile = new File(checkPath,
+                    fileName + ".pdf").getAbsoluteFile();
+        }
+        if(!isCheck) {
+            resultFile = new File(outPath,
+                    fileName + ".pdf").getAbsoluteFile();
+        }
+        // Files.copy(resultFile.toPath(), new File(mountPath,
+        //       fileName + ".pdf").toPath());
+        if(resultFile.exists()) {
+            FileUtils.copyFile(resultFile, new File(mountPath,
+                    fileName + ".pdf"));
+            return "File has been downloaded.";
+        }
+        else{
+            return "File does not exist";
+
         }
     }
 
