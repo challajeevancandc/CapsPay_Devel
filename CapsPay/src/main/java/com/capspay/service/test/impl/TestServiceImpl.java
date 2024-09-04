@@ -14,8 +14,8 @@ public class TestServiceImpl implements TestService {
     @Autowired
     TestDao testDao;
     @Override
-    public List<Map<String, String>> getEmployeeAddressDetails(String state){
-        List<Map<String, String>> addressDetails = testDao.getEmployeeAddressDetails(state);
+    public List<Map<String, String>> getEmployeeAddressDetails(Map<String, Object> input){
+        List<Map<String, String>> addressDetails = testDao.getEmployeeAddressDetails(input);
         return addressDetails;
     }
 }
