@@ -706,7 +706,17 @@ BEGIN
       IF @P_Is_Feedetail = 0
 	  BEGIN
 	  DROP TABLE IF EXISTS #tmpresults
-        SELECT     *
+        SELECT     a.idinvoice,
+                   a.idinvoicegroup,
+                   a.category_name,
+                   a.category,
+                   a.category_order,
+                   a.item_description,
+                   a.sort_order,
+                   a.amount,
+                   pb.Invoice_Id,
+                   pb.Batch_Type,
+				   a.state
 		INTO #tmpresults
         FROM       (SELECT #tmptx.idinvoice,idinvoicegroup,
                            #tmptx.category_name,
@@ -729,12 +739,14 @@ BEGIN
                                END
                            END AS item_description,
                            MAX(sort_order) AS sort_order,
-                           SUM(amount) AS amount
+                           SUM(amount) AS amount,
+						   state
                     FROM   #tmptx
                     GROUP  BY
                      #tmptx.idinvoice,#tmptx.idinvoicegroup,
                      #tmptx.category_name,
                      category_order,
+					 state,
                      CASE
                        WHEN category = 2 THEN
                          CASE
@@ -827,7 +839,8 @@ BEGIN
           category_order,
           item_description,
           sort_order,
-          amount
+          amount,
+		  state
 	FROM #tmpresults
 	ORDER BY idinvoice,
 	category,
