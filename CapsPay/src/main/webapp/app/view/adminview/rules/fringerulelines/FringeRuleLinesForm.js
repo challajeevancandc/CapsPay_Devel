@@ -294,18 +294,10 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 		/* 4th row */
 		{
 			xtype : 'fieldcontainer',
-			margin : '0 0 5 0',
-			anchor : '100%',
+			layout : 'hbox',
+			height : 60,
 			defaults : {
 				labelSeparator : ''
-			},
-			layout : {
-				type : 'hbox',
-				pack : 'start'
-			},
-			defaults : {
-				labelWidth : 240,
-				width : '50%'
 			},
 			items : [{
 				xtype : 'customnumberfield',
@@ -323,7 +315,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 				selectOnFocus : true,
 				fieldLabel : 'Multiplier Code',
 				width : '35%',
-				maxWidth : 250,
+				maxWidth : 200,
 				margin : '0 0 0 10',
 				valueField : 'multiplierCode',
 				displayField : 'multiplierCodeDesc',
@@ -368,19 +360,19 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 				maxValue : 99999.999999,
 				decimalPrecision : 6,
 				name : 'erMatchMaxPercent',
-				reference : 'erMatchMaxPercentField'
+				reference : 'erMatchMaxPercentField',
+				flex : 1
 			},
 				{
 					xtype: 'checkbox',
 					fieldLabel: 'Show ER Match on Check Stub',
 					labelWidth: 250,
-					width: '30%',
-					flex : 1,
-					Height: 90,
+					width: '25%',
+					Height: 60,
+					maxWidth : 200,
 					inputValue : 1,
 					uncheckedValue : 0,
-					margin: '24 20 5 -235',
-					labelAlign: 'right',
+					margin : '0 0 0 10',
 					reference : 'showOnCheckStub',
 					name : 'isShowOnCheckStub'
 				}
@@ -391,7 +383,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			xtype : 'fieldcontainer',
 			layout : 'hbox',
 			defaults : {
-				labelWidth : 120
+				labelWidth : 120,
 			},
 			items : [{
 				xtype : 'customnumberfield',
