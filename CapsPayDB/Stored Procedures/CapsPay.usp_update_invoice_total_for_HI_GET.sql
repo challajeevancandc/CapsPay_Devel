@@ -302,7 +302,7 @@ BEGIN
             ORDER BY Invoice_Id ASC OFFSET @increment - 1 ROWS FETCH NEXT 1 ROW ONLY;
 
             INSERT INTO #invoice_details_HI
-            EXEC [CapsPay].[rp_invoice_details_test] @invoice_id, --@P_Invoice_Id   BIGINT,  
+            EXEC [CapsPay].[rp_invoice_details] @invoice_id, --@P_Invoice_Id   BIGINT,  
                                                      0,           --@P_Is_Feedetail SMALLINT,  
                                                      0,           --@P_Is_Bmp       SMALLINT  
                                                      0,           --@P_Is_Gtn  INT  
@@ -320,7 +320,7 @@ BEGIN
               AND Is_Deleted = 0;
 
         INSERT INTO #invoice_details_HI
-        EXEC [CapsPay].[rp_invoice_details_test] @invoice_id, --@P_Invoice_Id   BIGINT,  
+        EXEC [CapsPay].[rp_invoice_details] @invoice_id, --@P_Invoice_Id   BIGINT,  
                                                  0,           --@P_Is_Feedetail SMALLINT,  
                                                  0,           --@P_Is_Bmp       SMALLINT  
                                                  0,           --@P_Is_Gtn   
@@ -347,10 +347,18 @@ BEGIN
     IF EXISTS
     (
         SELECT 1
-        FROM #tmp_ig_employee_states
+        FROM #tmp_ig_employee_states rs
         WHERE based_on_location = 'Residence'
               AND state = 'CA'
-              AND Eor_Id = 1
+              AND EXISTS
+        (
+            SELECT 1
+            FROM #tmp_ig_employee_states ws
+            WHERE ws.eor_employee_id = rs.eor_employee_id
+                  AND based_on_location = 'work'
+                  AND state = 'HI'
+                  AND Eor_Id = 1
+        )
     )
     BEGIN
         INSERT INTO #invoice_details
@@ -427,25 +435,33 @@ BEGIN
     INTO #invoice_details_consol
     FROM #invoice_details;
 
-    SELECT invt.pay_amount
-    FROM CapsPay.Pr_Invoice_Group invg
-        JOIN
-        (
-            SELECT Invoice_Group_Id,
-                   SUM(Pay_amount) AS pay_amount
-            FROM
+
+    IF EXISTS (SELECT 1 FROM #tmp_keys)
+    BEGIN
+        SELECT invt.pay_amount AS invoiceHiAmount
+        FROM CapsPay.Pr_Invoice_Group invg
+            JOIN
             (
                 SELECT Invoice_Group_Id,
-                       Pay_amount
-                FROM #tmp_invoicetotals
-                UNION ALL
-                SELECT @P_Invoice_Group_Id,
-                       amount AS pay_amount
-                FROM #invoice_details_consol
-            ) AS a
-            GROUP BY Invoice_Group_Id
-        ) AS invt
-            ON invg.Invoice_Group_Id = invt.Invoice_Group_Id;
+                       SUM(ISNULL(Pay_amount, 0.00)) AS pay_amount
+                FROM
+                (
+                    SELECT Invoice_Group_Id,
+                           Pay_amount
+                    FROM #tmp_invoicetotals
+                    UNION ALL
+                    SELECT @P_Invoice_Group_Id,
+                           amount AS pay_amount
+                    FROM #invoice_details_consol
+                ) AS a
+                GROUP BY Invoice_Group_Id
+            ) AS invt
+                ON invg.Invoice_Group_Id = invt.Invoice_Group_Id;
+    END;
+    ELSE
+    BEGIN
+        SELECT 0.000 AS invoiceHiAmount;
+    END;
 
 -- Update Invoice Amount  
 /*  
