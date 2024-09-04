@@ -674,13 +674,14 @@ public class ConsumerProcessService {
 		StringBuilder duplicateCheckNumberErrorMessage = new StringBuilder();
 		Map<String,Object> batchType = timecardService.getBatchTypeAndisReadyToPrintByInvoiceGroupId(printJobs.get(0).getInvoiceGroupId());
 		if(   PENSION_BATCH.equalsIgnoreCase(batchType.get("batchType")+"")) {
-			commonDao.saveAPILog(methodName, "QueueCheck", "printing check for pension only batch for invoice group "+ printJobs.get(0).getInvoiceGroupId(),null);
+			commonDao.saveAPILog(methodName, "UpdatePayDate", "printing check for pension only batch for invoice group "+ printJobs.get(0).getInvoiceGroupId(),null);
 			gtnCalculationService.updateInvoiceGroupStatus(printJobs.get(0).getInvoiceGroupId(), GtnConstants.PROCESSED);
+			commonDao.saveAPILog(methodName, "UpdatePayDate", "printing check params for invoice group "+ printJobs.get(0).getInvoiceGroupId()+"-isAutoMode:"+printJobs.get(0).getIsAutoMode()+"- isReadyToPrint: "+batchType.get("isReadyToPrint")+"",null);
 			if (printJobs.get(0).getIsAutoMode().equalsIgnoreCase("Y") && !"1".equals(batchType.get("isReadyToPrint")+"")) {
 				gtnCalculationService.setIsReadyToPrint(printJobs.get(0).getInvoiceGroupId(), printJobs.get(0).getBankId());
 			} else {
+				commonDao.saveAPILog(methodName, "UpdatePayDate", "Update PayDate for "+printJobs.get(0).getInvoiceGroupId(),null);
 				gtnCalculationService.setChecksPrinted(printJobs.get(0).getInvoiceGroupId());
-
 				InvoiceGroup invoiceGroupData =null;
 				invoiceGroupData = commonDao.getEntityById(InvoiceGroup.class, printJobs.get(0).getInvoiceGroupId());
 				if(invoiceGroupData != null){
@@ -688,7 +689,7 @@ public class ConsumerProcessService {
 					invoiceGroupData.setUpdateUser(printJobs.get(0).getUserId());
 					invoiceGroupData.setUpdatedOn(new Date());
 					preInvoiceAuditService.saveOrUpdateInvoiceGroup(invoiceGroupData);
-					commonDao.saveAPILog(methodName, "Save Paydate", "PayDate updated Completed",null);
+					commonDao.saveAPILog(methodName, "UpdatePayDate", "PayDate updated Completed for "+invoiceGroupData.getInvoiceGroupId(),null);
 				}
 			}
 			return;
