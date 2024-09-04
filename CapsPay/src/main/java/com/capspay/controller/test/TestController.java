@@ -542,9 +542,10 @@ public class TestController extends ErrorHandlingController {
 
 
     @RequestMapping(value = "/testController/geoCodeServiceAddressesValidation", method = RequestMethod.POST, headers = "Accept=application/json")
-    public @ResponseBody List<Map<String, String>> geoCodeServiceAddressesValidation(@RequestBody String state) throws STEException {
+    public @ResponseBody List<Map<String, String>> geoCodeServiceAddressesValidation(@RequestBody Map<String, Object> input) throws STEException {
         try {
-            List<Map<String, String>> addressDetails = testService.getEmployeeAddressDetails(state);
+
+            List<Map<String, String>> addressDetails = testService.getEmployeeAddressDetails(input);
             List<Map<String, String>> mismatchAddressDetails = new ArrayList<>();
             AddressVerificationData addressVerificationData = new AddressVerificationData();
             for (Map<String, String> addressDetail : addressDetails) {
@@ -572,6 +573,13 @@ public class TestController extends ErrorHandlingController {
                         || !schoolCode.trim().equalsIgnoreCase(CommonUtil.nullCheck(addressDetail.get("schoolDistrictCode").trim()))
                         || !geoCode.trim().equalsIgnoreCase(CommonUtil.nullCheck(addressDetail.get("geoCode").trim()))
                         || !transitCode.trim().equalsIgnoreCase(CommonUtil.nullCheck(addressDetail.get("transitDistrictCode").trim())))) {
+                    addressDetail.put("responseGeoCode",geoCode);
+                    addressDetail.put("responseLocationCode",avd.getLocationCode());
+                    addressDetail.put("responseLocationCodeFull",avd.getLocationCodeFull());
+                    addressDetail.put("responseMunicipalityCode",muniCode);
+                    addressDetail.put("responseSchoolDistrictCode",schoolCode);
+                    addressDetail.put("responseTransitCode",transitCode);
+                    addressDetail.put("addressId",String.valueOf(addressDetail.get("addressId")));
                     mismatchAddressDetails.add(addressDetail);
                 }
             }
