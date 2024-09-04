@@ -1779,7 +1779,8 @@ AS
            ssn                    VARCHAR(12),
            schedule_occupation_id BIGINT,
            min_work_date          DATE,
-           max_work_date          DATE
+           max_work_date          DATE,
+		   Week_ending_date       DATE 
         )
 
       INSERT INTO #tmp_work_dates
@@ -1804,7 +1805,8 @@ AS
              END AS ssn,
              #tmp_Gross_Lines.schedule_occupation_id,
              #tmp_Gross_Lines.work_start_date AS min_work_date,
-             #tmp_Gross_Lines.work_end_date AS max_work_date
+             #tmp_Gross_Lines.work_end_date AS max_work_date,
+			 #tmp_Gross_Lines.Week_ending_date
       FROM   #tmp_gross_lines
 
       CREATE TABLE #generic_gross_dates_stuff
@@ -1816,7 +1818,8 @@ AS
            work_end_date          DATE,
            dt                     INT,
            dm                     INT,
-           dy                     INT
+           dy                     INT,
+		   Week_ending_date       DATE 
         )
 
       SET @V_Pay_Sheets=(SELECT COUNT(*)
@@ -1842,7 +1845,8 @@ AS
                          DATEADD(Day, @I, @V_Max_Work_Date),
                          DATENAME(Day, DATEADD(Day, @I, @V_Min_Work_Date)) AS dt,
                          MONTH(DATEADD(Day, @I, @V_Min_Work_Date)) AS dm,
-                         YEAR(DATEADD(Day, @I, @V_Min_Work_Date)) AS dy
+                         YEAR(DATEADD(Day, @I, @V_Min_Work_Date)) AS dy,
+						 Week_ending_date
                   FROM   #tmp_work_dates
                   WHERE  #tmp_Work_Dates.rownum = @J
 
@@ -1869,7 +1873,7 @@ AS
              dense_rank()
                OVER(
                  ORDER BY dy, dm) AS rk,
-             dy,
+             dy,			
              concat(' ', dm, '/', STUFF((SELECT concat(', ', dt)
                                          FROM   #generic_dates_stuff AS t1
                                          WHERE  t1.aggregate_by = t2.aggregate_by
@@ -1877,11 +1881,13 @@ AS
                                                 AND t1.schedule_occupation_id = t2.schedule_occupation_id
                                                 AND t1.dm = t2.dm
                                                 AND t1.dy = t2.dy
+												AND t1.Week_ending_date=t2.Week_ending_date
                                          GROUP  BY
                                           dt
                                          ORDER  BY
                                           CONVERT(INT, dt)
-                                         FOR Xml Path('')), 1, 1, '')) AS returnval
+                                         FOR Xml Path('')), 1, 1, '')) AS returnval,
+		   t2.Week_ending_date
       INTO   #generic_dates_stuff2
       FROM   #generic_dates_stuff AS t2
 
@@ -1902,9 +1908,11 @@ AS
                                   AND t1.ssn = t2.ssn
                                   AND t1.schedule_occupation_id = t2.schedule_occupation_id
                                   AND t1.dy = t2.dy
+								  AND t1.Week_ending_date=t2.Week_ending_date
                            ORDER  BY
                             t1.rk
-                           FOR Xml Path('')), 1, 1, ''), '/', t2.dy) AS returnval
+                           FOR Xml Path('')), 1, 1, ''), '/', t2.dy) AS returnval,
+              t2.Week_ending_date
       INTO   #generic_dates_stuff3
       FROM   #generic_dates_stuff2 t2
 
@@ -1921,9 +1929,11 @@ AS
                     WHERE  t1.aggregate_by = t2.aggregate_by
                            AND t1.ssn = t2.ssn
                            AND t1.schedule_occupation_id = t2.schedule_occupation_id
+						   AND t1.Week_ending_date=t2.Week_ending_date
                     ORDER  BY
                      t1.rk
-                    FOR Xml Path('')), 1, 1, '') AS returnval
+                    FOR Xml Path('')), 1, 1, '') AS returnval,
+			 t2.Week_ending_date  
       INTO   #generic_dates_stuff4
       FROM   #generic_dates_stuff3 t2
 
@@ -2430,6 +2440,7 @@ AS
       FROM   #tmp_results t
              INNER JOIN #generic_dates_stuff4 wd ON wd.ssn = t.ssn
                                                     AND wd.schedule_occupation_id = t.schedule_occupation_id
+													AND wd.Week_ending_date=t.Week_ending_date
                                                     AND isnull(wd.aggregate_by, '') = CASE @P_Aggregate_By
                                                                                         WHEN 'Invoice' THEN
                                                                                           CONVERT(VARCHAR(255), t.invoice_num)
