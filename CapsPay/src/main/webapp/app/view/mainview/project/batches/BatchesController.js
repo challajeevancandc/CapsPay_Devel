@@ -1538,6 +1538,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 	onBatchesDefaultBtnClick: function (btn) {
 		var me = this;
 		var batchDefaultWindow = Ext.create('CapsPay.view.mainview.project.batches.BatchDefaults');
+	},
+
+	onFileImportClick : function(btn) {
+		var me = this;
+		var url = new URL('https://www.google.com');
+		window.open(url, '_blank');
+		return;
 	}
 
 });

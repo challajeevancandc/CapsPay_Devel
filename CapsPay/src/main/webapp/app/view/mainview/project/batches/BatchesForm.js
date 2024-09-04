@@ -91,6 +91,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 		}, {
 			xtype : 'tbseparator',
 			reference : 'refreshBtnSep'
+		},{
+			text : 'File Import',
+			handler : 'onFileImportClick',
+			reference : 'fileImportBtn'
 		}]
 	}],
 	defaults : {
