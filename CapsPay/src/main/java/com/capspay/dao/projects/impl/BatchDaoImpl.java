@@ -402,7 +402,7 @@ public class BatchDaoImpl implements BatchDao {
 	}
 	
 	@Override
-	public Map<String,Object> getBatchTypeByInvoiceGroupId(Long invoiceGroupId) throws Exception { //getBatchTypeByInvoiceGroupId
+	public String getBatchTypeByInvoiceGroupId(Long invoiceGroupId) throws Exception { //getBatchTypeByInvoiceGroupId
 		logger.info("BatchDaoImpl -> getBatchType");
 		return sessionTemplate.selectOne("batchSqlMap.getBatchTypeByInvoiceGroupId", invoiceGroupId);
 	}
@@ -609,5 +609,11 @@ public class BatchDaoImpl implements BatchDao {
 	public Integer isWhiteListed(Integer projectId) {
 		logger.info("BatchDaoImpl -> isWhiteListed projectId: "+projectId);
 		return sessionTemplate.selectOne("batchSqlMap.isWhiteListed", projectId);
+	}
+
+	@Override
+	public Map<String, Object> getBatchTypeAndisReadyToPrintByInvoiceGroupId(Long invoiceGroupId) throws Exception {
+		logger.info("BatchDaoImpl -> getBatchTypeAndisReadyToPrintByInvoiceGroupId");
+		return sessionTemplate.selectOne("batchSqlMap.getBatchTypeAndisReadyToPrintByInvoiceGroupId", invoiceGroupId);
 	}
 }
