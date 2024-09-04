@@ -1,4 +1,4 @@
-CREATE PROCEDURE CapsPay.usp_gtn_get_work_location_for_hi_get @P_Invoice_Group_Id BIGINT
+CREATE PROCEDURE CapsPay.usp_gtn_get_work_location_for_HI_GET @P_Invoice_Group_Id BIGINT
 AS
 BEGIN
     DROP TABLE IF EXISTS #tmp_invoice_group_id;
