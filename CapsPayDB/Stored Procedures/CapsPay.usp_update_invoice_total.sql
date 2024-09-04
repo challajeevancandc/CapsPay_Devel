@@ -1,4 +1,4 @@
-CREATE PROCEDURE CapsPay.usp_update_invoice_total 
+CREATE PROCEDURE CapsPay.usp_update_invoice_total
     (
         @P_Invoice_Group_Id BIGINT
     )
@@ -83,7 +83,8 @@ AS
                 category_order TINYINT ,
                 item_description VARCHAR(1000) ,
                 sort_order INT ,
-                amount DECIMAL(18, 2) 
+                amount DECIMAL(18, 2),
+				[state] [VARCHAR](2)
             );
 
         DECLARE @invoice_id BIGINT;
@@ -117,6 +118,18 @@ AS
                         ORDER BY Invoice_Id ASC OFFSET @increment - 1 ROWS FETCH NEXT 1 ROW ONLY;
 
                         INSERT INTO #invoice_details
+                        (
+                            invoice_id,
+                            idinvoice,
+                            batch_type,
+                            category_name,
+                            category,
+                            category_order,
+                            item_description,
+                            sort_order,
+                            amount,
+                            state
+                        )
                         EXEC [CapsPay].[rp_invoice_details] @invoice_id , --@P_Invoice_Id   BIGINT,
                                                             0 ,           --@P_Is_Feedetail SMALLINT,
                                                             0,            --@P_Is_Bmp       SMALLINT
@@ -135,6 +148,18 @@ AS
                        AND Is_Deleted = 0;
 
                 INSERT INTO #invoice_details
+                (
+                    invoice_id,
+                    idinvoice,
+                    batch_type,
+                    category_name,
+                    category,
+                    category_order,
+                    item_description,
+                    sort_order,
+                    amount,
+                    state
+                )
                 EXEC [CapsPay].[rp_invoice_details] @invoice_id , --@P_Invoice_Id   BIGINT,
                                                     0 ,           --@P_Is_Feedetail SMALLINT,
                                                     0,            --@P_Is_Bmp       SMALLINT
