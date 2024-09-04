@@ -250,10 +250,13 @@ public class ClientEmployeeDaoImpl implements ClientEmployeeDao {
 	}
 
 	@Override
-	public EorClientEmployeeDto getEorEmployeeTypeDetails(Integer eorEmployeeId) throws Exception {
+	public EorClientEmployeeDto getEorEmployeeTypeDetails(Integer eorEmployeeId, Integer clientId) throws Exception {
 		EorClientEmployeeDto empTypeDetails = new EorClientEmployeeDto();
 		try {
-			empTypeDetails = this.sessionTemplate.selectOne("clientEmployeeSqlMap.getEorEmployeeTypeDetails", eorEmployeeId);
+			Map<String, Object> params = new HashMap<String, Object>();
+			params.put("clientId", clientId);
+			params.put("eorEmployeeId", eorEmployeeId);
+			empTypeDetails = this.sessionTemplate.selectOne("clientEmployeeSqlMap.getEorEmployeeTypeDetails", params);
 			return empTypeDetails;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());

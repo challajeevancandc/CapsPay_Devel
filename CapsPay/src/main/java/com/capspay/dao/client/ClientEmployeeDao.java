@@ -41,6 +41,6 @@ public interface ClientEmployeeDao {
 
 	Map<String, Object> getClientEmployeeByEorEmployeeId(Integer clientId, Integer eorEmployeeId, String ssn);
 
-	EorClientEmployeeDto getEorEmployeeTypeDetails(Integer eorEmployeeId) throws Exception;
+	EorClientEmployeeDto getEorEmployeeTypeDetails(Integer eorEmployeeId, Integer clientId) throws Exception;
 	
 }

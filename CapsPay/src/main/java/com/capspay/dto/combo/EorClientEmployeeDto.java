@@ -13,7 +13,7 @@ public class EorClientEmployeeDto implements Serializable {
 	private String employeeType;
 	private Integer employeeTypeId;
 	private Integer eorEmployeeId;
-	private Integer clientId;
+	private Integer eorId;
 
 	public Integer getClientEmployeeId() {
 		return clientEmployeeId;
@@ -71,11 +71,11 @@ public class EorClientEmployeeDto implements Serializable {
 		this.eorEmployeeId = eorEmployeeId;
 	}
 
-	public Integer getClientId() {
-		return clientId;
+	public Integer getEorId() {
+		return eorId;
 	}
 
-	public void setClientId(Integer clientId) {
-		this.clientId = clientId;
+	public void setEorId(Integer eorId) {
+		this.eorId = eorId;
 	}
 }
