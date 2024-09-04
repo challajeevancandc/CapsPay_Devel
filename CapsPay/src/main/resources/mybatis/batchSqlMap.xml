@@ -248,9 +248,9 @@
 		FROM CapsPay.pa_batch pb
 		WHERE pb.Batch_Id=#{batchId}
     </select>
-    
-    <select id="getBatchTypeByInvoiceGroupId" parameterType="java.lang.Long" resultType="java.util.Map">
-		SELECT distinct pb.Batch_Type AS batchType,ig.is_ready_to_print AS isReadyToPrint
+
+    <select id="getBatchTypeByInvoiceGroupId" parameterType="java.lang.Long" resultType="java.lang.String">
+		SELECT distinct pb.Batch_Type
 		FROM CapsPay.pa_batch pb
 		JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Id = pb.Invoice_Id
 		AND inv.Is_Deleted=0
@@ -614,5 +614,15 @@
 
 	<select id="isWhiteListed" parameterType="java.lang.Integer" resultType="java.lang.Integer">
 		select count(1) from CapsPay.cl_project WITH(NOLOCK) where project_id=#{projectId} and Is_Deleted=0 and Is_White_Listed_In_IPCP=1 and IPCP_Assessment_Type=2
+	</select>
+
+	<select id="getBatchTypeAndisReadyToPrintByInvoiceGroupId" parameterType="java.lang.Long" resultType="java.util.Map">
+		SELECT distinct pb.Batch_Type AS batchType,ig.is_ready_to_print AS isReadyToPrint
+		FROM CapsPay.pa_batch pb
+				 JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Id = pb.Invoice_Id
+			AND inv.Is_Deleted=0
+				 JOIN CapsPay.Pr_Invoice_Group ing ON ing.Invoice_Group_Id = inv.Invoice_Group_Id
+			AND ing.Is_Deleted=0
+		WHERE inv.Invoice_Group_Id= #{invoiceGroupId}
 	</select>
 </mapper>

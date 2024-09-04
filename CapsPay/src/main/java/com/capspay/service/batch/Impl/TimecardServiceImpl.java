@@ -1270,7 +1270,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	}
 	
 	@Override
-	public Map<String, Object> getBatchTypeByInvoiceGroupId(Long invoiceGroupId) throws Exception {
+	public String getBatchTypeByInvoiceGroupId(Long invoiceGroupId) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName, "PensionOnly", "getBatchType",null);
 	try {
@@ -1715,5 +1715,10 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 			commonDao.saveAPILog(methodName, "ComputeNotifierException", "Exception Message : " + e.getStackTrace()[1].getClassName() + ":" + e.getMessage(), userId);
 		}
+	}
+
+	@Override
+	public Map<String, Object> getBatchTypeAndisReadyToPrintByInvoiceGroupId(Long invoiceGroupId) throws Exception {
+		return this.batchDao.getBatchTypeAndisReadyToPrintByInvoiceGroupId(invoiceGroupId) ;
 	}
 }

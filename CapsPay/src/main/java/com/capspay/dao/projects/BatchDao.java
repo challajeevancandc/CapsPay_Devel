@@ -79,7 +79,7 @@ public interface BatchDao {
 	
 	String getBatchTypeByBatchId(Long batchId) throws Exception;
 	
-	Map<String,Object> getBatchTypeByInvoiceGroupId(Long invoiceGroupId) throws Exception;
+	String getBatchTypeByInvoiceGroupId(Long invoiceGroupId) throws Exception;
 	
 	public void updateFileRefIdByFileInputId(Integer fileInputId,String fileRefId,Integer updateUser);
 	
@@ -134,4 +134,6 @@ public interface BatchDao {
 	List<TimecardPaidGrossHeaderDto> checkForExistingTimecards(Long batchId);
 
 	Integer isWhiteListed(Integer projectId);
+
+	Map<String,Object> getBatchTypeAndisReadyToPrintByInvoiceGroupId(Long invoiceGroupId) throws Exception;
 }

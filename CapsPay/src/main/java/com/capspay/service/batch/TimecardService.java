@@ -100,7 +100,7 @@ public interface TimecardService {
 	
 	String getBatchTypeByBatchId(Long batchId) throws Exception;
 	
-	Map<String, Object> getBatchTypeByInvoiceGroupId(Long invoiceGroupId) throws Exception;
+	String getBatchTypeByInvoiceGroupId(Long invoiceGroupId) throws Exception;
 	
 	String validateFilename(String filename) throws Exception;
 
@@ -118,4 +118,6 @@ public interface TimecardService {
 	void updateTimeCardStatusFirst(TimecardPaidGrossHeaderDto timecardHeaderDto, Integer queueStatus) throws Exception;
 
 	void computeBatchNotifier (List<Long> timecardHeaderIds, Integer updateUser, Integer projectId) throws  Exception;
+
+	Map<String,Object> getBatchTypeAndisReadyToPrintByInvoiceGroupId(Long invoiceGroupId) throws Exception;
 }

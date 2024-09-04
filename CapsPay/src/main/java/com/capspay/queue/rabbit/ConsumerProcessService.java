@@ -672,7 +672,7 @@ public class ConsumerProcessService {
 		commonDao.saveAPILog(methodName, "QueueCheck", "Entered into checks prting into method "+ printJobs.get(0).getInvoiceGroupId(),null);
 		List<Long> invoiceGroupIds = new ArrayList<Long>();
 		StringBuilder duplicateCheckNumberErrorMessage = new StringBuilder();
-		Map<String,Object> batchType = timecardService.getBatchTypeByInvoiceGroupId(printJobs.get(0).getInvoiceGroupId());
+		Map<String,Object> batchType = timecardService.getBatchTypeAndisReadyToPrintByInvoiceGroupId(printJobs.get(0).getInvoiceGroupId());
 		if(   PENSION_BATCH.equalsIgnoreCase(batchType.get("batchType")+"")) {
 			commonDao.saveAPILog(methodName, "QueueCheck", "printing check for pension only batch for invoice group "+ printJobs.get(0).getInvoiceGroupId(),null);
 			gtnCalculationService.updateInvoiceGroupStatus(printJobs.get(0).getInvoiceGroupId(), GtnConstants.PROCESSED);
