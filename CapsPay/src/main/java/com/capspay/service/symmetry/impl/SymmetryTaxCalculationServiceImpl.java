@@ -2848,12 +2848,12 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 	private void loadStateMiscellaneousParams(STEPayrollCalculator ste, GtnGrossData gtnData, final String stateCode) throws STEException {
 
 		List<GtnStateW4Dto> stateParmsList = gtnData.getStateW4InfoList().get(stateCode);
-		if(stateCode !=null && stateCode.equals("15")) {
+		/*if(stateCode !=null && stateCode.equals("15")) {
 			GtnStateW4Dto stateW4Dto = new GtnStateW4Dto();
 			stateW4Dto.setInternalParmName("PREMIUM_COST");
 			stateW4Dto.setParmValue("0");
 			stateParmsList.add(stateW4Dto);
-		}
+		}*/
 		if(stateCode !=null && stateCode.equals("36")) {
 			GtnStateW4Dto stateW4Dto = new GtnStateW4Dto();
 			stateW4Dto.setuTaxId("36-000-0000-ER_POP-008");
