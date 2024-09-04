@@ -1,6 +1,5 @@
 package com.capspay.service.batch.Impl;
 
-import static com.capspay.controller.ErrorHandlingController.encodeClass;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.ApplicationConstants.Filename_Empty;
 import static com.capspay.utils.ApplicationConstants.PERCENT;
@@ -8,7 +7,6 @@ import static com.capspay.utils.ApplicationConstants.STR_COMMA;
 import static com.capspay.utils.ApplicationConstants.Valid_Name_Pattern;
 import static com.capspay.utils.ApplicationConstants.Validated_Filename_Empty;
 import static com.capspay.utils.HtgConstants.HOMESTATE;
-import static com.capspay.utils.HtgConstants.HTG;
 
 import java.io.File;
 import java.lang.reflect.InvocationTargetException;
@@ -24,16 +22,12 @@ import java.util.stream.Collectors;
 
 import com.capspay.controller.timecard.HourTimecardController;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
-import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dao.setup.ContractUnionDao;
 import com.capspay.dao.timecard.FringeDao;
 import com.capspay.dto.combo.*;
 import com.capspay.dto.common.PayrollInputCrewTimecardDto;
 import com.capspay.dto.projects.*;
 import com.capspay.dto.timecard.*;
-import com.capspay.model.batch.FileInput;
-import com.capspay.model.common.TcHtgLog;
-import com.capspay.model.setup.Contract;
 import com.capspay.service.setup.ContractUnionScheduleService;
 import com.capspay.service.timecard.*;
 import org.apache.commons.beanutils.BeanUtils;
@@ -1276,7 +1270,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	}
 	
 	@Override
-	public String getBatchTypeByInvoiceGroupId(Long invoiceGroupId) throws Exception {
+	public Map<String, Object> getBatchTypeByInvoiceGroupId(Long invoiceGroupId) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName, "PensionOnly", "getBatchType",null);
 	try {
