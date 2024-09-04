@@ -79,7 +79,7 @@ public interface BatchDao {
 	
 	String getBatchTypeByBatchId(Long batchId) throws Exception;
 	
-	String getBatchTypeByInvoiceGroupId(Long invoiceGroupId) throws Exception;
+	Map<String,Object> getBatchTypeByInvoiceGroupId(Long invoiceGroupId) throws Exception;
 	
 	public void updateFileRefIdByFileInputId(Integer fileInputId,String fileRefId,Integer updateUser);
 	

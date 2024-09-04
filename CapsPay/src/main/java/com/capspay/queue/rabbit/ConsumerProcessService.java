@@ -672,11 +672,11 @@ public class ConsumerProcessService {
 		commonDao.saveAPILog(methodName, "QueueCheck", "Entered into checks prting into method "+ printJobs.get(0).getInvoiceGroupId(),null);
 		List<Long> invoiceGroupIds = new ArrayList<Long>();
 		StringBuilder duplicateCheckNumberErrorMessage = new StringBuilder();
-		String batchType = timecardService.getBatchTypeByInvoiceGroupId(printJobs.get(0).getInvoiceGroupId());
-		if(batchType.equalsIgnoreCase(PENSION_BATCH)) {
+		Map<String,Object> batchType = timecardService.getBatchTypeByInvoiceGroupId(printJobs.get(0).getInvoiceGroupId());
+		if(   PENSION_BATCH.equalsIgnoreCase(batchType.get("batchType")+"")) {
 			commonDao.saveAPILog(methodName, "QueueCheck", "printing check for pension only batch for invoice group "+ printJobs.get(0).getInvoiceGroupId(),null);
 			gtnCalculationService.updateInvoiceGroupStatus(printJobs.get(0).getInvoiceGroupId(), GtnConstants.PROCESSED);
-			if (printJobs.get(0).getIsAutoMode().equalsIgnoreCase("Y")) {
+			if (printJobs.get(0).getIsAutoMode().equalsIgnoreCase("Y") && !"1".equals(batchType.get("isReadyToPrint")+"")) {
 				gtnCalculationService.setIsReadyToPrint(printJobs.get(0).getInvoiceGroupId(), printJobs.get(0).getBankId());
 			} else {
 				gtnCalculationService.setChecksPrinted(printJobs.get(0).getInvoiceGroupId());

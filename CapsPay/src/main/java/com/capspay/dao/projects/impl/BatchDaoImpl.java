@@ -402,7 +402,7 @@ public class BatchDaoImpl implements BatchDao {
 	}
 	
 	@Override
-	public String getBatchTypeByInvoiceGroupId(Long invoiceGroupId) throws Exception { //getBatchTypeByInvoiceGroupId
+	public Map<String,Object> getBatchTypeByInvoiceGroupId(Long invoiceGroupId) throws Exception { //getBatchTypeByInvoiceGroupId
 		logger.info("BatchDaoImpl -> getBatchType");
 		return sessionTemplate.selectOne("batchSqlMap.getBatchTypeByInvoiceGroupId", invoiceGroupId);
 	}
