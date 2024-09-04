@@ -31,7 +31,7 @@ AS
               OR @P_New_Batch_Id = @P_Old_Batch_Id
             RETURN;
 
-          BEGIN TRANSACTION;
+          
 
           SET @V_Is_Extras_Batch = (SELECT IIF(batch_type = 'Extras', 1, 0)
                                     FROM   CapsPay.Pa_Batch
@@ -42,7 +42,6 @@ AS
                                                                                        AND Pb_new.batch_id = @P_New_Batch_Id
                                                  WHERE      Pb_old.is_deleted = 0
                                                             AND Pb_new.is_deleted = 0);
-
           SELECT     --DISTINCT
           @V_Project_Id = Pb_old.project_id,
           @V_New_Project_Id = Pb_new.project_id,
@@ -117,6 +116,7 @@ AS
                        project_id_new,
                        client_id,
                        client_id_new)
+
           SELECT     timecard_header_id,
                      employee_id,
                      Tch.project_employee_id,
@@ -132,7 +132,64 @@ AS
           WHERE      Tch.batch_id = @P_Old_Batch_Id
                      AND Tch.is_deleted = 0;
 
-					 INSERT INTO CapsPay.Pa_Batch_Gross_Defaults (Batch_Id,
+IF NOT EXISTS(SELECT 1 FROM #tmp_copy_batch)
+
+BEGIN
+
+UPDATE CapsPay.Pa_Batch_Gross_Defaults SET is_deleted=1 WHERE Batch_Id=@P_New_Batch_Id AND Is_Deleted =0
+
+INSERT INTO CapsPay.Pa_Batch_Gross_Defaults (Batch_Id,
+					                                              Work_Start_Date,
+					                                              Work_End_Date,
+					                                              Project_Location_Id,
+					                                              Payment_Type_Id,
+					                                              Units,
+					                                              Amount,
+					                                              Is_Deleted,
+					                                              Updated_By,
+					                                              Updated_On,
+					                                              Is_Home_State,
+																  Row_Identifier,
+																  Column_Identifier)
+SELECT           
+				
+           @P_New_Batch_Id AS  Batch_Id,
+            pg.Work_Start_Date,
+            pg.Work_End_Date,
+            pg.Project_Location_Id,
+            pg.Payment_Type_Id,
+            pg.Units,
+            pg.Amount,
+            pg.Is_Deleted,
+            @P_User_Id AS Updated_By,
+            GETDATE() AS  Updated_On,
+            pg.Is_Home_State,
+            pg.Row_Identifier,
+            pg.Column_Identifier
+ FROM         
+  CapsPay.Pa_Batch_Gross_Defaults  pg WHERE pg.Batch_Id=@P_Old_Batch_Id
+
+
+		UPDATE pbnew      
+					SET pbnew.Is_Combine_To_One_Line=pbold.Is_Combine_To_One_Line,
+					pbnew.Is_Exclude_Weekends=pbold.Is_Exclude_Weekends,
+					pbnew.Work_Start_Date=pbold.Work_Start_Date,
+					pbnew.Work_End_Date=pbold.Work_End_Date
+                    FROM  CapsPay.Pa_Batch pbold
+					JOIN CapsPay.Pa_Batch pbnew
+
+					ON  pbold.Project_Id=pbnew.Project_Id
+				     WHERE pbnew.batch_id = @P_New_Batch_Id
+					 AND pbold.Batch_Id=@P_Old_Batch_Id
+
+                     
+
+				
+END
+ELSE
+
+BEGIN
+INSERT INTO CapsPay.Pa_Batch_Gross_Defaults (Batch_Id,
 					                                              Work_Start_Date,
 					                                              Work_End_Date,
 					                                              Project_Location_Id,
@@ -173,6 +230,7 @@ AS
                   LEFT OUTER JOIN CapsPay.Pa_Batch_Gross_Defaults pbgnew
                     ON pbgnew.Batch_Id                              = pbnew.Batch_Id;
 
+
 					 	UPDATE pbnew      
 					SET pbnew.Is_Combine_To_One_Line=pb.Is_Combine_To_One_Line,
 					pbnew.Is_Exclude_Weekends=pb.Is_Exclude_Weekends,
@@ -187,8 +245,14 @@ AS
                     LEFT OUTER JOIN CapsPay.Pa_Batch pbnew
                       ON pb.Project_Id         = zz.project_id_new
                      AND pbnew.Batch_Id        = @P_New_Batch_Id
-                   WHERE            tch.Is_Deleted = 0;
+                      WHERE            tch.Is_Deleted = 0;
 
+				
+END
+
+
+ 
+ BEGIN TRANSACTION;
           -- When different project, copy project-locations that don't already exist
           --locations on timecard-header
           INSERT INTO Capspay.Cl_Project_Location
