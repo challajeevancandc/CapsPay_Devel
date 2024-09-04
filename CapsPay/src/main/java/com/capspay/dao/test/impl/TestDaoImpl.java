@@ -16,9 +16,12 @@ public class TestDaoImpl implements TestDao {
     @Autowired
     SqlSessionTemplate sessionTemplate;
     @Override
-    public List<Map<String, String>> getEmployeeAddressDetails(String state) {
+    public List<Map<String, String>> getEmployeeAddressDetails(Map<String, Object> input) {
         List<Map<String, String>> addressDetails = new ArrayList<Map<String, String>>();
-        addressDetails = sessionTemplate.selectList("testSqlMap.getEmployeeAddressDetails", state);
+        Map<String, Object> params = new HashMap<String, Object>();
+        params.put("state",input.get("state"));
+        params.put("limit",Integer.valueOf((String) input.get("limit")));
+        addressDetails = sessionTemplate.selectList("testSqlMap.getEmployeeAddressDetails", params);
         return addressDetails;
     }
 }
