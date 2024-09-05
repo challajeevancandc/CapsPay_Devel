@@ -561,7 +561,7 @@ public class TestController extends ErrorHandlingController {
                 String normalizedCity = "".equals(CommonUtil.nullCheck(avd.getNormalizedCity()))? "" : avd.getNormalizedCity();
                 String normalizedState = "".equals(CommonUtil.nullCheck(avd.getNormalizedState()))? "" : avd.getNormalizedState();
                 String zip = "".equals(CommonUtil.nullCheck(avd.getNormalizedZip()))? "" : avd.getNormalizedZip();
-                String geoCode = "".equals(CommonUtil.nullCheck(avd.getAddressGeocode()))? "" : avd.getAddressGeocode();
+                String geoCode = "".equals(CommonUtil.nullCheck(avd.getLocationCode()))? "" : avd.getLocationCode();
                 String muniCode = "".equals(CommonUtil.nullCheck(avd.getMunicipalityCode())) ? "" : avd.getMunicipalityCode();
                 String transitCode = "".equals(CommonUtil.nullCheck(avd.getTransitDistrictCode())) ? "" : avd.getTransitDistrictCode();
                 String schoolCode = "".equals(CommonUtil.nullCheck(avd.getSchoolDistrictCode())) ? "" : avd.getSchoolDistrictCode();
