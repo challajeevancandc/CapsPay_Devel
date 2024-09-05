@@ -88,20 +88,20 @@ public class AutomateExperianExportFileService {
                         DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyyMMdd HHmmss");
                         String timestamp = LocalDateTime.now().format(dateFormatter);
                         String staticFilePath = folderPath + "CastandCrew_" + eorTypePathNumber;
-                        fileName = "CastandCrew_" + eorTypePathNumber;
+                        timestamp = timestamp.replaceAll(" ", "_");
                         String staticArchiveFilePath = archiveFolderPath + "CastandCrew_" + eorTypePathNumber;
                         if (expType[j] == 1) {
                             filePath = staticFilePath + timestamp + "_EMPLOYEEPAYROLL_EESV1" + ".txt";
                             archiveFilePath = staticArchiveFilePath + timestamp + "_EMPLOYEEPAYROLL_EESV1" + ".txt";
-                            fileName = fileName + timestamp + "_EMPLOYEEPAYROLL_EESV1" + ".txt" +"\n";
+                            fileName = fileName + "  CastandCrew_" + eorTypePathNumber  + timestamp + "_EMPLOYEEPAYROLL_EESV1" + ".txt" +"\n";
                         } else if (expType[j] == 2) {
                             filePath = staticFilePath + timestamp + "_LOCATION_EESV1" + ".txt";
                             archiveFilePath = staticArchiveFilePath + timestamp + "_LOCATION_EESV1" + ".txt";
-                            fileName = fileName + timestamp + "_LOCATION_EESV1" + ".txt"+"\n";
+                            fileName = fileName + "  CastandCrew_" + eorTypePathNumber  + timestamp + "_LOCATION_EESV1" + ".txt"+"\n";
                         } else if (expType[j] == 3) {
                             filePath = staticFilePath + timestamp + "_PAYCODE_EESV1" + ".txt";
                             archiveFilePath = staticArchiveFilePath + timestamp + "_PAYCODE_EESV1" + ".txt";
-                            fileName = fileName + timestamp + "_PAYCODE_EESV1" + ".txt"+"\n";
+                            fileName = fileName + "  CastandCrew_" + eorTypePathNumber  + timestamp + "_PAYCODE_EESV1" + ".txt"+"\n";
                         }
                         commonDao.saveAPILog(methodName, scheduleJob, "File Path Name for  EXPERIAN_EXPORT JOb is  - " + filePath.replaceAll(" ", "_"), "");
                         BufferedWriter writer1 = new BufferedWriter(new FileWriter(filePath.replaceAll(" ", "_")));
