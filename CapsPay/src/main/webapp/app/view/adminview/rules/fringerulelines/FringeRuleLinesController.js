@@ -70,7 +70,6 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 					}
 				}
 			});
-			me.enableShowOnCheckStub();
 		}		
 	},
 
@@ -512,7 +511,6 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	
 	onBillToClientSelected : function(field, newValue, oldValue) {
 		var me = this;
-		me.enableShowOnCheckStub();
 		me.checkErMatchMaxPercent();
 	},
 
@@ -526,7 +524,6 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	onFringeTypeChange : function(cmb, record, eOpts) {
 		var me = this;
 		if(cmb.getSelectedRecord() != null){
-			cmb.getSelectedRecord().get('isbillToClient');
 			me.checkErMatchMaxPercent();
 		}
 	},
@@ -546,19 +543,6 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 			me.lookupReference('erMatchMaxPercentField').enable();
 		}else{
 			me.lookupReference('erMatchMaxPercentField').disable();
-		}
-	},
-	onPayToEmployeeSelected : function(field, newValue, oldValue) {
-		var me = this;
-		me.enableShowOnCheckStub();
-	},
-	enableShowOnCheckStub : function(){
-		var me = this;
-		var selectedrecord =me.lookupReference('fringeRuleLinesGrid').selection;
-		if(selectedrecord!=undefined && selectedrecord!=null && selectedrecord.data.is401k == 1 && !me.lookupReference('billToClientCheckBox').getValue() && !me.lookupReference('payToEmployeeCheckBox').getValue()){
-			me.lookupReference('showOnCheckStub').enable();
-		}else{
-			me.lookupReference('showOnCheckStub').disable();
 		}
 	}
 });

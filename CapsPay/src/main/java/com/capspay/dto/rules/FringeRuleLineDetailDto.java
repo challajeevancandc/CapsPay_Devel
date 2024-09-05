@@ -36,7 +36,6 @@ public class FringeRuleLineDetailDto implements Serializable {
 	private BigDecimal erMatchMaxPercent;
 	private Integer is401k;
 	private BigDecimal maxUnitsPerWeek;
-	private Integer isShowOnCheckStub;
 	
 
 	public Integer getFringeLineDetailId() {
@@ -245,13 +244,5 @@ public class FringeRuleLineDetailDto implements Serializable {
 
 	public void setMaxUnitsPerWeek(BigDecimal maxUnitsPerWeek) {
 		this.maxUnitsPerWeek = maxUnitsPerWeek;
-	}
-
-	public Integer getIsShowOnCheckStub() {
-		return isShowOnCheckStub;
-	}
-
-	public void setIsShowOnCheckStub(Integer isShowOnCheckStub) {
-		this.isShowOnCheckStub = isShowOnCheckStub;
 	}
 }

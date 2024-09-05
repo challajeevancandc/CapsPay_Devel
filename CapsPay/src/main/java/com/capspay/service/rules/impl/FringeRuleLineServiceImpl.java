@@ -1,6 +1,5 @@
 package com.capspay.service.rules.impl;
 
-import com.capspay.utils.CommonUtil;
 import java.util.Date;
 import java.util.List;
 
@@ -32,7 +31,7 @@ public class FringeRuleLineServiceImpl extends ConcurrencyControllServiceUtility
 	
 	@Override
 	public List<FringeRuleLineDto> getFringeRuleLineList(Integer fringeRuleId) throws Exception {
-		logger.info("FringeRuleLineServiceImpl -> getFringeRuleLineList "+fringeRuleId);
+		logger.info("FringeRuleLineServiceImpl -> getFringeRuleLineList");
 		try {
 			return fringeRuleLineDao.getFringeRuleLineList(fringeRuleId);
 		} catch (Exception e) {
@@ -43,7 +42,7 @@ public class FringeRuleLineServiceImpl extends ConcurrencyControllServiceUtility
 
 	@Override
 	public FringeRuleLineDetailDto getFringeRuleLineDetails(final Integer fringeLineId, String effectiveDate) throws Exception {
-		logger.info("FringeRuleLineServiceImpl -> getFringeRuleLineDetails "+fringeLineId);
+		logger.info("FringeRuleLineServiceImpl -> getFringeRuleLineDetails");
 		try {
 			Date dbEffectiveDate = null;
 			if (!StringUtils.isEmpty(effectiveDate)) {
@@ -60,11 +59,11 @@ public class FringeRuleLineServiceImpl extends ConcurrencyControllServiceUtility
 
 	@Override
 	public FringeRuleLineDto saveOrUpdateFringeRuleLine(FringeRuleLineDto fringeRuleLineDto) throws Exception {
-		logger.info("FringeRuleLineServiceImpl -> saveOrUpdateFringeRuleLine "+"fringeRuleId "+fringeRuleLineDto.getFringeRuleId()+" fringeLineDetailId "+fringeRuleLineDto.getFringeLineDetailId());
+		logger.info("FringeRuleLineServiceImpl -> saveOrUpdateFringeRuleLine");
 		try {
 			FringeRuleLine fringeRuleLine = new FringeRuleLine();
 			if (fringeRuleLineDto.getFringeLineId() != null && fringeRuleLineDto.getFringeLineId() > 0) {
-				fringeRuleLine = getEntityById(FringeRuleLine.class, fringeRuleLineDto.getFringeLineId());
+				fringeRuleLine = (FringeRuleLine) getEntityById(FringeRuleLine.class, fringeRuleLineDto.getFringeLineId());
 				checkConcurrencyControl(fringeRuleLine.getUpdateCount(), fringeRuleLineDto.getUpdateCount());
 			}
 			if (fringeRuleLineDto.getIncludeExpense() == null) {
@@ -125,7 +124,6 @@ public class FringeRuleLineServiceImpl extends ConcurrencyControllServiceUtility
 					if (fringeRuleLineDetail.getVendorId() == null|| fringeRuleLineDetail.getVendorId() == 0) {
 						fringeRuleLineDetail.setVendorId(null);
 					}
-					fringeRuleLineDetail.setIsShowOnCheckStub(CommonUtil.nullCheck(fringeRuleLineDto.getIsShowOnCheckStub()));
 					fringeRuleLineDetail = this.fringeRuleLineDao.saveOrUpdateFringeRuleLineDetail(fringeRuleLineDetail);
 					BeanUtils.copyProperties(fringeRuleLineDetail, fringeRuleLineDetailDto);
 				}
@@ -141,7 +139,7 @@ public class FringeRuleLineServiceImpl extends ConcurrencyControllServiceUtility
 	@Override
 	public List<RulesEffectiveDateComboDto> getOtRuleEffectiveDateList(final Integer fringeLineId) throws Exception {
 		try {
-			logger.info("FringeRuleLineServiceImpl -> getOtRuleEffectiveDateList "+fringeLineId);
+			logger.info("FringeRuleLineServiceImpl -> getOtRuleEffectiveDateList");
 			return fringeRuleLineDao.getFringeLineEffectiveDateList(fringeLineId);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
@@ -151,7 +149,7 @@ public class FringeRuleLineServiceImpl extends ConcurrencyControllServiceUtility
 	
 	@Override
 	public List<FringeRuleLineDetailDto> getFringeRuleLineDetailList(Integer fringeLineId) throws Exception {
-		logger.info("FringeRuleLineServiceImpl -> getFringeRuleLineDetailList "+fringeLineId);
+		logger.info("FringeRuleLineServiceImpl -> getFringeRuleLineDetailList");
 		try {
 			return fringeRuleLineDao.getFringeRuleLineDetailList(fringeLineId);
 		} catch (Exception e) {
@@ -162,7 +160,7 @@ public class FringeRuleLineServiceImpl extends ConcurrencyControllServiceUtility
 	
 	@Override
 	public List<FringeRuleLineDto> getFringeRuleLines(Integer fringeRuleId) throws Exception {
-		logger.info("FringeRuleLineServiceImpl -> getFringeRuleLines "+fringeRuleId);
+		logger.info("FringeRuleLineServiceImpl -> getFringeRuleLines");
 		return fringeRuleLineDao.getFringeRuleLines(fringeRuleId);
 	}
 
