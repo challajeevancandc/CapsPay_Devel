@@ -129,6 +129,10 @@ public class LoginController extends ErrorHandlingController implements Serializ
 			oktaReq = encodeClass(OktaValidateRequest.class, oktaValidateRequest);
 			String accessToken = oktaReq.getAccessToken();
 			userDto = loginService.verifyUserOktaCredentials(accessToken);
+			if(userDto.isEmpty() || userDto.size() == 0) {
+				commonDao.saveAPILog(methodName, "verifyUserOktaCredentials", "User DTO is blank", null);
+				return  new ArrayList<UserDto>();
+			}
 			commonDao.saveAPILog(methodName, "verifyUserOktaCredentials", "Verified Okta User : "+userDto.get(0).getUserId(), null);
 			HttpSession session= request.getSession(false);
 			if(session != null) {
