@@ -529,4 +529,11 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 		return CommonUtil.nullCheck(isExternalUser);
 	}
 
+	@Override
+	public String getUserNameByUserId(Integer securityUserId) throws Exception {
+		String userName = null;
+		userName = userDao.getUserNameByUserId(securityUserId);
+		return userName;
+	}
+
 }

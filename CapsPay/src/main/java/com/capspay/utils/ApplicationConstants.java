@@ -211,4 +211,6 @@ public class ApplicationConstants {
 	public static final String GEOCODE_ADDRESS_VALIDATION = "Not able to geocode address. Please verify";
 
 	public static final String HOUR_TIME_SECOUND_FORMATE = "MM/dd/yyyy HH:mm:ss";
+
+	public static final String TTCO_USER = "TTCOUSER";
 }

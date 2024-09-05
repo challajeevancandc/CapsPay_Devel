@@ -7362,7 +7362,7 @@ public class ExternalController extends ErrorHandlingController {
 
             payrollInput.setPayrollInput(mapper.writeValueAsString(projectLocationRequest));
             payrollInput.setPayrollInputSource(source);
-            payrollInput.setPayrollInputType("DeleteBatch");
+            payrollInput.setPayrollInputType("AddAllLocation");
             payrollInput.setIsErrored(0);
             payrollInput.setIsProcessed(0);
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
@@ -7375,7 +7375,9 @@ public class ExternalController extends ErrorHandlingController {
                 throw new Exception("Invalid request parameters");
             }
             if (userService.isExternalUser(updateUser, null, null) == 1) {
-                throw new Exception("Invalid User");
+                if(!TTCO_USER.equalsIgnoreCase(userService.getUserNameByUserId(updateUser))) {
+                    throw new Exception("Invalid User");
+                }
             }
             if (!SourceUtil.checkSource(source)) {
                 throw new Exception("Invalid Source");
@@ -7433,7 +7435,6 @@ public class ExternalController extends ErrorHandlingController {
         }
         else{
             return "File does not exist";
-
         }
     }
 }

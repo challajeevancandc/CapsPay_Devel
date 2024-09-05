@@ -63,4 +63,6 @@ public interface UserDao {
 	List<UserRolesMappingDto> getUserMappedRoles(Integer securityUserId);
 
 	Integer isExternalUser(Integer securityUserId, Integer clientId, Integer projectId);
+
+	String getUserNameByUserId(Integer securityUserId);
 }
