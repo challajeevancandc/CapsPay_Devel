@@ -84,8 +84,8 @@ SET NOCOUNT ON
                 dd.Updated_By,
                 dd.Updated_On,
 				dd.Is_Exclude_From_Calculation,
-				Is_Front_Loaded,
-				Is_Front_Load_Hours
+				dd.Is_Front_Loaded,
+				dd.Is_Front_Load_Hours
       FROM      Inserted id
      INNER JOIN Deleted dd
         ON id.Vacation_Accrual_Employee_Id = dd.Vacation_Accrual_Employee_Id
