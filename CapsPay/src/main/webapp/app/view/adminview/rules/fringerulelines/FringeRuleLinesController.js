@@ -526,6 +526,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	onFringeTypeChange : function(cmb, record, eOpts) {
 		var me = this;
 		if(cmb.getSelectedRecord() != null){
+			cmb.getSelectedRecord().get('isbillToClient');
 			me.checkErMatchMaxPercent();
 		}
 	},
