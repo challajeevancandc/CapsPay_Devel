@@ -1830,7 +1830,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							count++;
 						}
 					}
-					totalhourlyRate = totalHourlyPayRate.divide(new BigDecimal(count), 2, RoundingMode.HALF_UP);
+					if (totalhourlyRate != BigDecimal.ZERO && count > 1) {
+						totalhourlyRate = totalHourlyPayRate.divide(new BigDecimal(count), 2, RoundingMode.HALF_UP);
+					}
 					if (hourTimecardDto.getEorId() == 1 && entry.getValue().get(0).getIsExemptIndicator() == 1) {
 						if (totalhourlyRate.compareTo(dailyMinWageExempt) < 0) {
 							hourTimecardDto.setIsMinWageError(1);
@@ -1894,8 +1896,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 								count++;
 							}
 						}
-
-					totalhourlyRate = totalHourlyPayRate.divide(new BigDecimal(count), 2, RoundingMode.HALF_UP);
+					if (totalhourlyRate != BigDecimal.ZERO && count > 1) {
+						totalhourlyRate = totalHourlyPayRate.divide(new BigDecimal(count), 2, RoundingMode.HALF_UP);
+					}
 					if (hourTimecardDto.getEorId() == 1 && entry.getValue().get(0).getIsExemptIndicator() == 1) {
 						if (totalhourlyRate.compareTo(weeklyMinWageExempt) < 0) {
 							hourTimecardDto.setIsMinWageError(1);
