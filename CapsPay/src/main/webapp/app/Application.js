@@ -445,6 +445,9 @@ Ext.define('CapsPay.Application', {
         						success : function(response) {
         							try {
         								var result = Ext.decode(response.responseText);
+										if(result.length < 1){
+											return;
+										}
         								if (result.length > 1) {
         									var loginUsers = Ext.create('CapsPay.view.loginusers.LoginUsers');
         									var loginUsersController = loginUsers.getController();
