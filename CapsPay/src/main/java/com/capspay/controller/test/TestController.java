@@ -68,7 +68,7 @@ public class TestController extends ErrorHandlingController {
     @ResponseBody
     public String downloadCheckStub(@RequestBody Map<String,Object> request) throws Exception {
 
-        String fileName = request.get("checkNumber")+"",
+        String fileName = request.get("fileName")+"",
                 outPath=environment.getProperty("FILESERVER_OUTPATH"),//"\\var\\chk",
                 mountPath=environment.getProperty("MOUNT_PATH"),//"/var/capspay/",
                 checkPath=environment.getProperty("FILESERVER_CHK_OUTPATH");// "/var/tmp";
@@ -76,7 +76,7 @@ public class TestController extends ErrorHandlingController {
 
         if(!"".equals(CommonUtil.nullCheck(fileName)))
         {
-            fileName = request.get("checkNumber")+"";
+            fileName = request.get("fileName")+"";
         }
         else  {
             return "File Name can not be empty";
