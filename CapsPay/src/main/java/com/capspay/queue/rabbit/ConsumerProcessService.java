@@ -21,6 +21,7 @@ import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
 import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.utils.*;
+import org.apache.commons.lang.BooleanUtils;
 import org.apache.commons.lang.StringUtils;
 import org.json.JSONObject;
 import org.slf4j.Logger;
@@ -676,9 +677,10 @@ public class ConsumerProcessService {
 		if(   PENSION_BATCH.equalsIgnoreCase(batchType.get("batchType")+"")) {
 			commonDao.saveAPILog(methodName, "UpdatePayDate", "printing check for pension only batch for invoice group "+ printJobs.get(0).getInvoiceGroupId(),null);
 			gtnCalculationService.updateInvoiceGroupStatus(printJobs.get(0).getInvoiceGroupId(), GtnConstants.PROCESSED);
-			Integer isReadyToPrint=Integer.parseInt(CommonUtil.nullCheck(batchType.get("isReadyToPrint")+""));
-			commonDao.saveAPILog(methodName, "UpdatePayDate", "printing check params for invoice group "+ printJobs.get(0).getInvoiceGroupId()+"-isAutoMode:"+printJobs.get(0).getIsAutoMode()+"- isReadyToPrint: "+isReadyToPrint,null);
-			if (printJobs.get(0).getIsAutoMode().equalsIgnoreCase("Y") && !"1".equals(isReadyToPrint+"")) {
+			Boolean isreadyToPrintBoolean= (Boolean) batchType.get("isReadyToPrint");
+			//Integer isReadyToPrint=BooleanUtils.toInteger(isreadyToPrintBoolean);
+			commonDao.saveAPILog(methodName, "UpdatePayDate", "printing check params for invoice group "+ printJobs.get(0).getInvoiceGroupId()+"-isAutoMode:"+printJobs.get(0).getIsAutoMode()+"- isReadyToPrint: "+isreadyToPrintBoolean,null);
+			if (printJobs.get(0).getIsAutoMode().equalsIgnoreCase("Y") && !isreadyToPrintBoolean ) {
 				gtnCalculationService.setIsReadyToPrint(printJobs.get(0).getInvoiceGroupId(), printJobs.get(0).getBankId());
 			} else {
 				commonDao.saveAPILog(methodName, "UpdatePayDate", "Update PayDate for "+printJobs.get(0).getInvoiceGroupId(),null);
