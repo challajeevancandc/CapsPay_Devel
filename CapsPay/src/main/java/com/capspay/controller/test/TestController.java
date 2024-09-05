@@ -546,6 +546,8 @@ public class TestController extends ErrorHandlingController {
         try {
 
             List<Map<String, String>> addressDetails = testService.getEmployeeAddressDetails(input);
+            String methodName = new Throwable().getStackTrace()[0].getMethodName();
+            commonDao.saveAPILog(methodName,"getAddressDetailsSize" ,"Size of address list fetched from DB: "+addressDetails.size(), null);
             List<Map<String, String>> mismatchAddressDetails = new ArrayList<>();
             AddressVerificationData addressVerificationData = new AddressVerificationData();
             for (Map<String, String> addressDetail : addressDetails) {
@@ -583,6 +585,7 @@ public class TestController extends ErrorHandlingController {
                     mismatchAddressDetails.add(addressDetail);
                 }
             }
+            commonDao.saveAPILog(methodName,"getMismatchAddressDetailsSize" ,"Size of mismatch address list fetched from DB: "+mismatchAddressDetails.size(), null);
             return mismatchAddressDetails;
         }catch (Exception e){
             throw new STEException("Error while verifying mismatch address details" + e.getMessage());
