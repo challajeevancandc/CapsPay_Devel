@@ -70,6 +70,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 					}
 				}
 			});
+			me.enableShowOnCheckStub();
 		}		
 	},
 
@@ -218,7 +219,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		fringeRuleLine.capAnnual = fringeRuleLineDetails.capAnnual;
 		fringeRuleLine.capAnnualPerClient = fringeRuleLineDetails.capAnnualPerClient;
 		fringeRuleLine.maxUnitsPerWeek = fringeRuleLineDetails.maxUnitsPerWeek;
-		fringeRuleLine.isShowOnCheckStub = fringeRuleLineDetails.isShowOnCheckStub;
+
 		var effectiveDate = me.lookupReference('effectiveDate').getRawValue();
 		var expiryDate = me.lookupReference('expiryDate').getRawValue();
 		fringeRuleLineDetails.effectiveDate = effectiveDate;
@@ -351,7 +352,6 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		me.lookupReference('effectiveDateList').getStore().removeAll();
 		me.lookupReference('fringeRuleLinesForm').reset();
 		me.lookupReference('erMatchMaxPercentField').disable();
-		me.lookupReference('showOnCheckStub').disable();
 	},
 
 	onRefreshBtnClick : function(btn) {
@@ -496,11 +496,11 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	initViewModel : function(viewModel) {
 		var me = this;
 		me.enableDisableButtons(true);
+		me.lookupReference('showOnCheckStub').disable();
 	},
 	enableDisableButtons : function(isEnabled) {
 		var me = this;
 		me.lookupReference('erMatchMaxPercentField').disable();
-		me.lookupReference('showOnCheckStub').disable();
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
 		var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', me.getView())[0];
 		if (saveBtn != undefined) {
@@ -513,6 +513,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	
 	onBillToClientSelected : function(field, newValue, oldValue) {
 		var me = this;
+		me.enableShowOnCheckStub();
 		me.checkErMatchMaxPercent();
 	},
 
@@ -527,6 +528,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		var me = this;
 		if(cmb.getSelectedRecord() != null){
 			cmb.getSelectedRecord().get('isbillToClient');
+			me.enableShowOnCheckStub();
 			me.checkErMatchMaxPercent();
 		}
 	},
@@ -544,9 +546,20 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		var multiplierCode = me.lookupReference('multiplierCodeCombo').selection != null ? me.lookupReference('multiplierCodeCombo').selection.data.multiplierCode : '';
 		if((billToClient == 1 || isInfoOnly == 1) && fringeType401k == 1 && (multiplierCode == 'STNGHWG' || multiplierCode == 'TTGROSS')){
 			me.lookupReference('erMatchMaxPercentField').enable();
-			me.lookupReference('showOnCheckStub').enable();
 		}else{
 			me.lookupReference('erMatchMaxPercentField').disable();
+		}
+	},
+	onPayToEmployeeSelected : function(field, newValue, oldValue) {
+		var me = this;
+		me.enableShowOnCheckStub();
+	},
+	enableShowOnCheckStub : function(){
+		var me = this;
+		var fringeType401k = me.lookupReference('fringeTypeCombo').selection != null ? me.lookupReference('fringeTypeCombo').selection.data.is401k : 0;
+		if(fringeType401k == 1 && !me.lookupReference('billToClientCheckBox').getValue() && !me.lookupReference('payToEmployeeCheckBox').getValue()){
+			me.lookupReference('showOnCheckStub').enable();
+		}else{
 			me.lookupReference('showOnCheckStub').disable();
 		}
 	}
