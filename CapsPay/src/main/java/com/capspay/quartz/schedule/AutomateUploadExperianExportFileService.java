@@ -130,7 +130,7 @@ public class AutomateUploadExperianExportFileService {
                         writer2.close();
                     }
                 }
-                sendMail("Experian Job has been successfully completed with File names "+ "\n" + fileName, "Experian Export Process Completed Successfully");
+                sendMail("Experian Job has been successfully generated below files  "+ "\n" + fileName, "Experian Export Process Completed Successfully");
             } catch (FileNotFoundException fnfe) {
                 commonDao.saveAPILog(methodName, scheduleJob, "Error Occurred For the Job is - " + fnfe.getMessage(), "");
                 sendMail("Experian Job has been failed for below reason :"+ fnfe.getMessage(), "Experian Export Process Failed ");
