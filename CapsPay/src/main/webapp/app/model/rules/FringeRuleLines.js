@@ -158,8 +158,5 @@ Ext.define('CapsPay.model.rules.FringeRuleLines', {
 	}, {
 		name : 'isInfoOnly',
 		type : 'int'
-	},{
-		name : 'isShowOnCheckStub',
-		type : 'int'
 	}]
 });

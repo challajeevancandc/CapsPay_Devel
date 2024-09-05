@@ -23,12 +23,14 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 		anchor : '100%',
 		labelAlign : 'top',
 		labelSeparator : ''
+	// labelStyle: 'font-weight:bold'
 	},
 	items : [{
 		xtype : 'form',
 		reference : 'fringleLineEffectiveForm',
 		border : false,
 		autoHeight : true,
+		// layout : 'column',
 		items : [
 		/* 1st row */
 		{
@@ -84,6 +86,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 		reference : 'fringleRuleLineInfoForm',
 		border : false,
 		autoHeight : true,
+		// layout : 'column',
 		items : [
 		/* 2nd row */
 		{
@@ -278,6 +281,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 		reference : 'fringeLineRuleDetailForm',
 		border : false,
 		autoHeight : true,
+		// layout : 'column',
 		items : [{
 			xtype : 'customtextfield',
 			fieldLabel : 'fringeLineDetailId',
@@ -295,7 +299,6 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 		{
 			xtype : 'fieldcontainer',
 			layout : 'hbox',
-			height : 60,
 			defaults : {
 				labelSeparator : ''
 			},
@@ -315,7 +318,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 				selectOnFocus : true,
 				fieldLabel : 'Multiplier Code',
 				width : '35%',
-				maxWidth : 200,
+				maxWidth : 250,
 				margin : '0 0 0 10',
 				valueField : 'multiplierCode',
 				displayField : 'multiplierCodeDesc',
@@ -360,30 +363,15 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 				maxValue : 99999.999999,
 				decimalPrecision : 6,
 				name : 'erMatchMaxPercent',
-				reference : 'erMatchMaxPercentField',
-				flex : 1
-			},
-				{
-					xtype: 'checkbox',
-					fieldLabel: 'Show ER Match on Check Stub',
-					labelWidth: 250,
-					width: '25%',
-					Height: 60,
-					maxWidth : 200,
-					inputValue : 1,
-					uncheckedValue : 0,
-					margin : '0 0 0 10',
-					reference : 'showOnCheckStub',
-					name : 'isShowOnCheckStub'
-				}
-				]
+				reference : 'erMatchMaxPercentField'
+			}]
 		},
 		/* 5th row */
 		{
 			xtype : 'fieldcontainer',
 			layout : 'hbox',
 			defaults : {
-				labelWidth : 120,
+				labelWidth : 120
 			},
 			items : [{
 				xtype : 'customnumberfield',
