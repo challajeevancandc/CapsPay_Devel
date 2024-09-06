@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployee', {
 	extend : 'Ext.container.Container',
 	xtype : 'project-projectemployee',
 	title : 'Project Employees',
-	requires : ['Ext.container.Container', 'Ext.grid.filters.Filters', 'CapsPay.view.mainview.project.projectemployee.ProjectEmployeeController', 'CapsPay.view.mainview.project.projectemployee.ProjectEmployeeModel', 'CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm'],
+	requires : ['Ext.container.Container', 'Ext.grid.filters.Filters', 'CapsPay.view.mainview.project.projectemployee.ProjectEmployeeController', 'CapsPay.view.mainview.project.projectemployee.ProjectEmployeeModel', 'CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm', 'CapsPay.view.common.CustomGrid','CapsPay.view.common.CustomForm'],
 	controller : 'project-projectemployee-viewctrl',
 	viewModel : {
 		type : 'project-projectemployee-viewmodel'
@@ -28,9 +28,17 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployee', {
 		enableGridFilter : true,
 		modelName : 'CapsPay.model.project.ProjectEmployee',
 		reference : 'projectEmployeeGrid',
+		selModel : {
+			selType : 'checkboxmodel',
+			injectCheckbox:0,
+			listeners: {
+				selectionchange: 'onProjectGridRecordSelect'
+			}
+		},
 		enablePaging : {
 			storeName : '{projectEmployeesList}'
 		},
+
 		columns : [{
 			xtype : 'rownumberer',
 			width : 40
@@ -478,7 +486,10 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployee', {
 		bind : {
 			store : '{projectEmployeesList}'
 		},
-		flex : 1
+		flex : 1,
+		listeners : {
+			headerclick : 'onSelectedAllPEmployeeCheckBox'
+		}
 	}, {
 		xtype : 'project-projectemployeeform',
 		region : 'south',

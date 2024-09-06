@@ -105,18 +105,24 @@ public class ProjectEmployeeController extends ErrorHandlingController {
     
     @RequestMapping(value = "/projectEmployeeController/saveOrUpdateProjectEmployee", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
-    ProjectEmployeeDto saveOrUpdateProjectEmployee(@RequestBody ProjectEmployeeDto projectEmployeeDto) throws Exception {
+    List<ProjectEmployeeDto> saveOrUpdateProjectEmployee(@RequestBody List<ProjectEmployeeDto> projectEmployeeDtoList) throws Exception {
 		logger.info("ProjectEmployeeController -> saveOrUpdateProjectEmployee");
+		List<ProjectEmployeeDto> projList = new ArrayList<>();
 		try {
-
-			projectEmployeeDto = encodeClass(ProjectEmployeeDto.class, projectEmployeeDto);
-			String action = "Add";
+			if (projectEmployeeDtoList != null && projectEmployeeDtoList.size() > 1) {
+				for (ProjectEmployeeDto projectEmployeeDto : projectEmployeeDtoList) {
+					projectEmployeeService.createOrUpdateTimeCardFromProjEmployee(projectEmployeeDto);
+					projList.add(projectEmployeeDto);
+				}
+			}  else if (projectEmployeeDtoList.size() == 1) {
+				ProjectEmployeeDto projectEmployeeDto = projectEmployeeDtoList.get(0);
+				projectEmployeeDto = encodeClass(ProjectEmployeeDto.class, projectEmployeeDto);
+				String action = "Add";
 				if (projectEmployeeDto.getProjectEmployeeId() != null && projectEmployeeDto.getProjectEmployeeId() > 0) {
 					action = "Update";
 				}
-			projectEmployeeDto = projectEmployeeService.saveOrUpdateProjectEmployee(projectEmployeeDto);	
-			Map<String, Object> input = new HashMap<String, Object>();
-
+				projectEmployeeDto = projectEmployeeService.saveOrUpdateProjectEmployee(projectEmployeeDtoList.get(0));
+				Map<String, Object> input = new HashMap<String, Object>();
 				input.put("proj_employee_id", projectEmployeeDto.getProjectEmployeeId().longValue());
 				input.put("userId", projectEmployeeDto.getUpdateUser());
 				input.put("action", action);
@@ -127,11 +133,14 @@ public class ProjectEmployeeController extends ErrorHandlingController {
 						logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 					}
 				});
+				projList.add(projectEmployeeDto);
+				return projList;
+			}
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
-		return projectEmployeeDto;
+		return projList;
     }
     
     @RequestMapping(value = "/projectEmployeeController/getExpenseOccupationComboList", method = RequestMethod.GET,headers = "Accept=application/json")
@@ -149,5 +158,4 @@ public class ProjectEmployeeController extends ErrorHandlingController {
     public void setProjectEmployeeService(ProjectEmployeeService projectEmployeeService) {
     	this.projectEmployeeService = projectEmployeeService;
     }
-
 }

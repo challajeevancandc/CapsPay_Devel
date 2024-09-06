@@ -25,12 +25,28 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 					'CapsPay.view.mainview.project.projectemployee.AgentSearchWindow'],
 	newRecordId : '',
 	isNewRecord : false,
-
+	isProjectEmployeeSaveBtn : false,
 	initViewModel : function(viewModel) {
 		var clientEmpBtn = Ext.ComponentQuery.query('button[text="Client-Emp"]', this.getView())[0];
 		if (clientEmpBtn != undefined) {
 			clientEmpBtn.setDisabled(true);
 		}
+		var addToBatchBtn = Ext.ComponentQuery.query('button[text="Add-to-Batch"]', this.getView())[0];
+		if (addToBatchBtn != undefined) {
+			addToBatchBtn.setDisabled(true);
+		}
+	},
+	
+	onSelectProjectEmployeeGridRow : function(model, record, index, eOpts) {
+
+	},
+
+	onSelectedAllPEmployeeCheckBox : function(ct, column, e, t, eOpts) {
+		var me = this;
+		me.currentForm = me.lookupReference('projectEmployeeForm');
+		var addToBatchBtn = Ext.ComponentQuery.query('button[text="Add to Batch"]', this.getView())[0];
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
+		me.currentForm.size > 1 ? saveBtn.disable() : saveBtn.enable();
 	},
 
 	onReimbursementsBtnClick : function(btn) {
@@ -1122,11 +1138,11 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 				if (saveBtn != undefined) {
 					saveBtn.setDisabled(true);
 				}
-				if (deleteBtn != undefined) {
+				if (deleteBtn != undefined && selectedRecord.length > 1) {
 					deleteBtn.setDisabled(true);
 				}
 			} else {
-				if (saveBtn != undefined) {
+				if (saveBtn != undefined && selectedRecord.length > 1) {
 					saveBtn.setDisabled(false);
 				}
 				if (deleteBtn != undefined) {
@@ -1632,14 +1648,23 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		var me = this;
 		me.currentForm = me.lookupReference('projectEmployeeForm');
 		me.currentGrid = me.lookupReference('projectEmployeeGrid');
+		var count  = me.lookupReference('projectEmployeeGrid').getSelection().length;
 		var formFieldValues = me.prepareRequestObject();
-		formFieldValues.timecardTypeId = me.lookupReference('contractUnoinScheduleCmb').getSelectedRecord().get('timeCardTypeId');
+		//formFieldValues.timecardTypeId = me.lookupReference('contractUnoinScheduleCmb').getSelectedRecord().get('timeCardTypeId');
 		// Mixin - function to save the form
-		if (me.currentForm.isValid() && me.occupationRowValidate()) {
+		var validf = 0;
+		if (count > 1) {
+			validf = 1;
+		} else {
+			if(me.currentForm.isValid() && me.occupationRowValidate()){
+				validf = 1;
+			}
+		}
+		if (validf == 1) {
 			if (formFieldValues.projectEmployeeId != null && formFieldValues.projectEmployeeId != '') { // update the record
-				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, true);
+				me.submitFormDetails(Helper.CREATE_OPERATION, me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
-				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false, true);
+				me.submitFormDetails(Helper.CREATE_OPERATION, me.currentGrid, me.currentForm, formFieldValues, true);
 			}
 			me.modifiedRecords = [];
 			me.resetOccButtons();
@@ -1651,70 +1676,164 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 			me.checkContractUnionScheduleInUse();
 		}
 	},
-
+	
 	prepareRequestObject : function() {
 		var me = this;
 		var headerProjectCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		me.currentForm = me.lookupReference('projectEmployeeForm');
 		me.currentGrid = me.lookupReference('projectEmployeeGrid');
+		var selectedRecords = me.lookupReference('projectEmployeeGrid').getSelectionModel().getSelection();
+		var count  = me.lookupReference('projectEmployeeGrid').getSelection().length;
 		var batchHeaderCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
-		var projectEmployeeForm = me.lookupReference('projectemployeesform').getValues();
-		var formValues = projectEmployeeForm;
 		var contractNameCmb = me.lookupReference('contractNameCmb');
-		formValues.contractId = contractNameCmb.getValue();
-		if (contractNameCmb.getSelectedRecord()) {
-			formValues.isSickTimeAccrual = contractNameCmb.getSelectedRecord().get('isSickTimeAccrual');
-		}
-		// Union
-		formValues.contractUnionId = me.lookupReference('contractUnoinLocalCmb').getValue();
-		formValues.unionId = me.lookupReference('contractUnoinLocalCmb').getRawValue();
-		// schedule
-		formValues.contractUnionScheduleId = me.lookupReference('contractUnoinScheduleCmb').getValue();
-		formValues.scheduleCode = me.lookupReference('contractUnoinScheduleCmb').getRawValue();
-		formValues.occupationCode = me.lookupReference('contractUnoinScheduleOccupationCmb').getRawValue();
-		formValues.contractUnionScheduleOccupationId = me.lookupReference('contractUnoinScheduleOccupationCmb').getValue();
-		formValues.projectId = headerProjectCombo.getValue();
-		formValues.clientId = Helper.getCurrentClientData().clientId;
-		formValues.batchId = batchHeaderCmb.getValue();
-		var projectEmployeeOccupationDtoList = [];
-		if (me.prevOccupationButton != null && me.modifiedRecords[me.prevOccupationButton] == undefined) {
-			me.modifiedRecords[me.prevOccupationButton] = me.lookupReference('projectemployeeoccupationform').getValues();
+		var formValuesList = [];
+		if(count > 1) {
+			for(var i = 0; i < selectedRecords.length; i++) {
+				var formVal = {};
+				formVal.contractId = selectedRecords[i].data.contractId;
+				formVal.isSickTimeAccrual = selectedRecords[i].data.isSickTimeAccrual;
+				formVal.contractUnionId = selectedRecords[i].data.contractUnionId;
+				formVal.unionId = selectedRecords[i].data.unionId;
+				// schedule
+				formVal.contractUnionScheduleId = selectedRecords[i].data.contractUnionScheduleId;
+				formVal.scheduleCode = selectedRecords[i].data.scheduleCode;
+				formVal.occupationCode = selectedRecords[i].data.occupationCode;
+				formVal.contractUnionScheduleOccupationId = selectedRecords[i].data.contractUnionScheduleOccupationId;
+				formVal.projectId = headerProjectCombo.getValue();
+				formVal.clientId = Helper.getCurrentClientData().clientId;
+				formVal.batchId = batchHeaderCmb.getValue();
+				formVal.clientEmployeeId = selectedRecords[i].data.clientEmployeeId;
+				formVal.eorEmployeeId = selectedRecords[i].data.eorEmployeeId;
+				formVal.eorEmployeeTypeId = selectedRecords[i].data.eorEmployeeTypeId;
+				formVal.firstName = selectedRecords[i].data.firstName;
+				formVal.hireLocationId = selectedRecords[i].data.hireLocationId;
+				formVal.isActive = selectedRecords[i].data.isActive;
+				formVal.isAllowPayBelowScale = selectedRecords[i].data.isAllowPayBelowScale;
+				formVal.isOnProducerWeek = selectedRecords[i].data.isOnProducerWeek;
+				formVal.isOverTimeExempt = selectedRecords[i].data.isOverTimeExempt;
+				formVal.isPayExpenseSepCheck = selectedRecords[i].data.isPayExpenseSepCheck;
+				formVal.isPayToAgent = selectedRecords[i].data.isPayToAgent;
+				formVal.isSickTimeAccrual = selectedRecords[i].data.isSickTimeAccrual;
+				formVal.lastName = selectedRecords[i].data.lastName;
+				formVal.notes = selectedRecords[i].data.notes;
+				formVal.projectEmployeeId = selectedRecords[i].data.projectEmployeeId;
+				formVal.ssn = selectedRecords[i].data.ssn;
+				formVal.updateCount = selectedRecords[i].data.updateCount;
+				formVal.updateUser = Helper.getLoginUserId();
+				formVal.eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
+				formVal.deleted = 0;
+				formVal.timecardTypeId = selectedRecords[i].data.timecardTypeId;
+				var projectEmployeeOccupationDtoList = [];
+				var projectEmpOccupation = {};
+				projectEmpOccupation.contractUnionScheduleOccupationId = selectedRecords[i].data.contractUnionScheduleOccupationId;
+				projectEmpOccupation.distantGuaranteeDays = selectedRecords[i].data.distantGuaranteeDays;
+				projectEmpOccupation.distantGuaranteeHours = selectedRecords[i].data.distantGuaranteeHours;
+				projectEmpOccupation.distantHourlyOTRate = selectedRecords[i].data.distantHourlyOTRate;
+				projectEmpOccupation.distantHourlyPayRate = selectedRecords[i].data.distantHourlyPayRate;
+				projectEmpOccupation.distantPayPremiumOTBasedOn = selectedRecords[i].data.distantPayPremiumOTBasedOn;
+				projectEmpOccupation.distantPayRate = selectedRecords[i].data.distantPayRate;
+				projectEmpOccupation.distantProductionFee = selectedRecords[i].data.distantProductionFee;
+				projectEmpOccupation.distantProductionFeeCap = selectedRecords[i].data.distantProductionFeeCap;
+				projectEmpOccupation.distantTk1Default = selectedRecords[i].data.distantTk1Default;
+				projectEmpOccupation.distantTk2Default = selectedRecords[i].data.distantTk2Default;
+				projectEmpOccupation.distantTk3Default = selectedRecords[i].data.distantTk3Default;
+				projectEmpOccupation.distantTk4Default = selectedRecords[i].data.distantTk4Default;
+				projectEmpOccupation.distantTk5Default = selectedRecords[i].data.distantTk5Default;
+				projectEmpOccupation.distantTk6Default = selectedRecords[i].data.distantTk6Default;
+				projectEmpOccupation.distantTk7Default = selectedRecords[i].data.distantTk7Default;
+				projectEmpOccupation.distantTk8Default = selectedRecords[i].data.distantTk8Default;
+				projectEmpOccupation.distantTk9Default = selectedRecords[i].data.distantTk9Default;
+				projectEmpOccupation.distantTk10Default = selectedRecords[i].data.distantTk01Default;
+				projectEmpOccupation.guaranteeDays = selectedRecords[i].data.guaranteeDays;
+				projectEmpOccupation.guaranteeHours = selectedRecords[i].data.guaranteeHours;
+				projectEmpOccupation.hourlyOTRate = selectedRecords[i].data.hourlyOTRate;
+				projectEmpOccupation.hourlyPayRate = selectedRecords[i].data.hourlyPayRate;
+				projectEmpOccupation.occupationId = selectedRecords[i].data.occupationId;
+				projectEmpOccupation.payPremiumOTBasedOn = selectedRecords[i].data.payPremiumOTBasedOn;
+				projectEmpOccupation.payRate = selectedRecords[i].data.payRate;
+				projectEmpOccupation.projectEmployeeId = selectedRecords[i].data.projectEmployeeId;
+				projectEmpOccupation.rateUnits = selectedRecords[i].data.rateUnits;
+				projectEmpOccupation.tk1Default = selectedRecords[i].data.tk1Default;
+				projectEmpOccupation.tk2Default = selectedRecords[i].data.tk2Default;
+				projectEmpOccupation.tk3Default = selectedRecords[i].data.tk3Default;
+				projectEmpOccupation.tk4Default = selectedRecords[i].data.tk4Default;
+				projectEmpOccupation.tk5Default = selectedRecords[i].data.tk5Default;
+				projectEmpOccupation.tk6Default = selectedRecords[i].data.tk6Default;
+				projectEmpOccupation.tk7Default = selectedRecords[i].data.tk7Default;
+				projectEmpOccupation.tk8Default = selectedRecords[i].data.tk8Default;
+				projectEmpOccupation.tk9Default = selectedRecords[i].data.tk9Default;
+				projectEmpOccupation.tk10Default = selectedRecords[i].data.tk10Default;
+				projectEmpOccupation.updateCount = selectedRecords[i].data.updateCount;
+				projectEmployeeOccupationDtoList.push(projectEmpOccupation);
+				formVal.projectEmployeeOccupationDtoList = projectEmployeeOccupationDtoList;
+				formValuesList.push(formVal);
+			}
 		} else {
-			if (me.modifiedRecords[me.prevOccupationButton].deleted != 1) {
+			var projectEmployeeForm = me.lookupReference('projectemployeesform').getValues();
+			var formValues = projectEmployeeForm;
+			var contractNameCmb = me.lookupReference('contractNameCmb');
+			formValues.contractId = contractNameCmb.getValue();
+			if (contractNameCmb.getSelectedRecord()) {
+				formValues.isSickTimeAccrual = contractNameCmb.getSelectedRecord().get('isSickTimeAccrual');
+			}
+			// Union
+			formValues.contractUnionId = me.lookupReference('contractUnoinLocalCmb').getValue();
+			formValues.unionId = me.lookupReference('contractUnoinLocalCmb').getRawValue();
+			// schedule
+			formValues.contractUnionScheduleId = me.lookupReference('contractUnoinScheduleCmb').getValue();
+			formValues.scheduleCode = me.lookupReference('contractUnoinScheduleCmb').getRawValue();
+			formValues.occupationCode = me.lookupReference('contractUnoinScheduleOccupationCmb').getRawValue();
+			formValues.contractUnionScheduleOccupationId = me.lookupReference('contractUnoinScheduleOccupationCmb').getValue();
+			formValues.projectId = headerProjectCombo.getValue();
+			formValues.clientId = Helper.getCurrentClientData().clientId;
+			formValues.batchId = batchHeaderCmb.getValue();
+			formValues.updateUser = Helper.getLoginUserId();
+			formValues.eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
+			formValues.deleted = 0;
+			formValues.timecardTypeId = me.lookupReference('contractUnoinScheduleCmb').getSelectedRecord().get('timeCardTypeId');
+
+			var projectEmployeeOccupationDtoList = [];
+			if (me.prevOccupationButton != null && me.modifiedRecords[me.prevOccupationButton] == undefined) {
 				me.modifiedRecords[me.prevOccupationButton] = me.lookupReference('projectemployeeoccupationform').getValues();
-			}
-		}
-		me.modifiedRecords.forEach(function(record) {
-			if (record.data != undefined) {
-				record.data.updateDatetime = null;
-				if (record.data.deleted == undefined) {
-					record.data.deleted = 0;
-				}
-				if (record.data.updateCount == '') {
-					record.updateCount = 0;
-				}
-				if (record.data.occupationId == '') {
-					record.occupationId = 0;
-				}
-				record.data.hourlyPayRate = record.data.payRate;
-				projectEmployeeOccupationDtoList.push(record.data);
 			} else {
-				record.updateDatetime = null;
-				if (record.deleted == undefined) {
-					record.deleted = 0;
+				if (me.modifiedRecords[me.prevOccupationButton].deleted != 1) {
+					me.modifiedRecords[me.prevOccupationButton] = me.lookupReference('projectemployeeoccupationform').getValues();
 				}
-				if (record.updateCount == '') {
-					record.updateCount = 0;
-				}
-				if (record.occupationId == '') {
-					record.occupationId = 0;
-				}
-				record.hourlyPayRate = record.payRate;
-				projectEmployeeOccupationDtoList.push(record);
 			}
-		});
-		formValues.projectEmployeeOccupationDtoList = projectEmployeeOccupationDtoList;
-		return formValues;
+			me.modifiedRecords.forEach(function(record) {
+				if (record.data != undefined) {
+					record.data.updateDatetime = null;
+					if (record.data.deleted == undefined) {
+						record.data.deleted = 0;
+					}
+					if (record.data.updateCount == '') {
+						record.updateCount = 0;
+					}
+					if (record.data.occupationId == '') {
+						record.occupationId = 0;
+					}
+					record.data.hourlyPayRate = record.data.payRate;
+					projectEmployeeOccupationDtoList.push(record.data);
+				} else {
+					record.updateDatetime = null;
+					if (record.deleted == undefined) {
+						record.deleted = 0;
+					}
+					if (record.updateCount == '') {
+						record.updateCount = 0;
+					}
+					if (record.occupationId == '') {
+						record.occupationId = 0;
+					}
+					record.hourlyPayRate = record.payRate;
+					projectEmployeeOccupationDtoList.push(record);
+				}
+			});
+			formValues.projectEmployeeOccupationDtoList = projectEmployeeOccupationDtoList;
+			// return formValues;
+			formValuesList.push(formValues);
+		}
+		return formValuesList;
 	},
 
 	onDeleteBtnClick : function(btn) {
@@ -1732,9 +1851,16 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		formValues.eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		var me = this;
 		// Validating form data
-		if (!currentForm.isValid()) {
-			return;
+		var count = formValues.length;
+		var validf = 0;
+		if (count > 1) {
+			validf = 1;
+		} else {
+			if (!currentForm.isValid()) {
+				return;
+			}
 		}
+
 		Ext.Ajax.setTimeout(360000);
 		Ext.Ajax.request({
 			url : currentForm.url,
@@ -1743,7 +1869,10 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 			jsonData : formValues,
 			success : function(response) {
 				try {
-					var record = Ext.decode(response.responseText);
+					var recordList = Ext.decode(response.responseText);
+					if(recordList.length > 0) {
+						var record = recordList[0];
+					}
 					if (record != undefined) {
 						if (me.showPageSpecificMessageBasedUponUpdateCount(record)) {
 							if (currentGrid.modelName != undefined) {
@@ -2041,6 +2170,17 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 				me.lookupReference('tk10DefaultColumn').hide();
 				me.lookupReference('distantTk10DefaultColumn').hide();
 			}
+		}
+	},
+	
+	onProjectGridRecordSelect : function(view, selectedRecord, item, index, event) {
+		if (selectedRecord != undefined) {
+			var me = this;
+			var count = me.lookupReference('projectEmployeeGrid').getSelection().length;
+			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
+			var dltBtn = Ext.ComponentQuery.query('button[text="Delete"]', me.getView())[0];
+			count > 1 ? saveBtn.disable() : saveBtn.enable();
+			count > 1 ? dltBtn.disable() : dltBtn.enable();
 		}
 	}
 });
