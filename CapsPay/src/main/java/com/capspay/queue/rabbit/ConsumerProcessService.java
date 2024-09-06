@@ -677,10 +677,10 @@ public class ConsumerProcessService {
 		if(   PENSION_BATCH.equalsIgnoreCase(batchType.get("batchType")+"")) {
 			commonDao.saveAPILog(methodName, "UpdatePayDate", "printing check for pension only batch for invoice group "+ printJobs.get(0).getInvoiceGroupId(),null);
 			gtnCalculationService.updateInvoiceGroupStatus(printJobs.get(0).getInvoiceGroupId(), GtnConstants.PROCESSED);
-			Integer isreadyToPrint= CommonUtil.nullCheck((Integer) batchType.get("isReadyToPrint"));
+			Boolean isreadyToPrint= (Boolean)batchType.get("isReadyToPrint");
 			//Integer isReadyToPrint=BooleanUtils.toInteger(isreadyToPrintBoolean);
 			commonDao.saveAPILog(methodName, "UpdatePayDate", "printing check params for invoice group "+ printJobs.get(0).getInvoiceGroupId()+"-isAutoMode:"+printJobs.get(0).getIsAutoMode()+"- isReadyToPrint: "+isreadyToPrint,null);
-			if (printJobs.get(0).getIsAutoMode().equalsIgnoreCase("Y") && "0".equals(isreadyToPrint+"") ) {
+			if (printJobs.get(0).getIsAutoMode().equalsIgnoreCase("Y") && !isreadyToPrint) {
 				gtnCalculationService.setIsReadyToPrint(printJobs.get(0).getInvoiceGroupId(), printJobs.get(0).getBankId());
 			} else {
 				commonDao.saveAPILog(methodName, "UpdatePayDate", "Update PayDate for "+printJobs.get(0).getInvoiceGroupId(),null);
