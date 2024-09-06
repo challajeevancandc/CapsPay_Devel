@@ -655,7 +655,7 @@ BEGIN
         weekly_start_date DATE,
         weekly_end_date DATE
     );
-    WHILE (YEAR(@end_date2_week_Tues_Mon) <= @Year_End)
+    WHILE (YEAR(@end_date2_week_Tues_Mon) <= 2025)
     BEGIN
         INSERT INTO #weekly_dates2_Tues_Mon
         (
