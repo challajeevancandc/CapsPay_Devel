@@ -109,14 +109,20 @@ public class ProjectEmployeeController extends ErrorHandlingController {
 		logger.info("ProjectEmployeeController -> saveOrUpdateProjectEmployee");
 		List<ProjectEmployeeDto> projList = new ArrayList<>();
 		try {
-			projectEmployeeDto = encodeClass(ProjectEmployeeDto.class, projectEmployeeDto);
-			String action = "Add";
+			if (projectEmployeeDtoList != null && projectEmployeeDtoList.size() > 1) {
+				for (ProjectEmployeeDto projectEmployeeDto : projectEmployeeDtoList) {
+					projectEmployeeService.createOrUpdateTimeCardFromProjEmployee(projectEmployeeDto);
+					projList.add(projectEmployeeDto);
+				}
+			}  else if (projectEmployeeDtoList.size() == 1) {
+				ProjectEmployeeDto projectEmployeeDto = projectEmployeeDtoList.get(0);
+				projectEmployeeDto = encodeClass(ProjectEmployeeDto.class, projectEmployeeDto);
+				String action = "Add";
 				if (projectEmployeeDto.getProjectEmployeeId() != null && projectEmployeeDto.getProjectEmployeeId() > 0) {
 					action = "Update";
 				}
-			projectEmployeeDto = projectEmployeeService.saveOrUpdateProjectEmployee(projectEmployeeDto);	
-			Map<String, Object> input = new HashMap<String, Object>();
-
+				projectEmployeeDto = projectEmployeeService.saveOrUpdateProjectEmployee(projectEmployeeDtoList.get(0));
+				Map<String, Object> input = new HashMap<String, Object>();
 				input.put("proj_employee_id", projectEmployeeDto.getProjectEmployeeId().longValue());
 				input.put("userId", projectEmployeeDto.getUpdateUser());
 				input.put("action", action);
@@ -127,16 +133,6 @@ public class ProjectEmployeeController extends ErrorHandlingController {
 						logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 					}
 				});
-			if (projectEmployeeDtoList != null && projectEmployeeDtoList.size() > 1) {
-				for (ProjectEmployeeDto projectEmployeeDto : projectEmployeeDtoList) {
-					projectEmployeeService.createOrUpdateTimeCardFromProjEmployee(projectEmployeeDto);
-					projList.add(projectEmployeeDto);
-				}
-
-			} else if (projectEmployeeDtoList.size() == 1) {
-				ProjectEmployeeDto projectEmployeeDto = projectEmployeeDtoList.get(0);
-				projectEmployeeDto = encodeClass(ProjectEmployeeDto.class, projectEmployeeDto);
-				projectEmployeeDto = projectEmployeeService.saveOrUpdateProjectEmployee(projectEmployeeDtoList.get(0));
 				projList.add(projectEmployeeDto);
 				return projList;
 			}
