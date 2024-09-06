@@ -35,7 +35,7 @@ CREATE TABLE [CapsPay].[Vacation_Accrual_Employee]
                 DEFAULT ((GETDATE())),
 		Is_Exclude_From_Calculation BIT NOT NULL  CONSTRAINT DF_Vacation_Accrual_Employee_Is_Exclude_From_Calculation DEFAULT((0)),
 		Is_Front_Loaded BIT NOT NULL  CONSTRAINT DF_Vacation_Accrual_Employee_Is_Front_Loaded DEFAULT((0)),
-		Is_Front_Load_Hours DECIMAL(9,4) NULL  
+		Front_Load_Hours DECIMAL(9,4) NULL  
     );
 ALTER TABLE [CapsPay].[Vacation_Accrual_Employee] ADD CONSTRAINT [PK_Vacation_Accrual_Employee] PRIMARY KEY CLUSTERED  ([Vacation_Accrual_Employee_Id]) ON [PRIMARY]
 GO
@@ -67,7 +67,7 @@ SET NOCOUNT ON
                                                                          Updated_On,
 																		 Is_Exclude_From_Calculation,
 																		 Is_Front_Loaded,
-																		 Is_Front_Load_Hours)
+																		 Front_Load_Hours)
     SELECT      dd.Vacation_Accrual_Employee_Id,
                 dd.Eor_Employee_Id,
                 dd.Client_Id,
@@ -85,7 +85,7 @@ SET NOCOUNT ON
                 dd.Updated_On,
 				dd.Is_Exclude_From_Calculation,
 				dd.Is_Front_Loaded,
-				dd.Is_Front_Load_Hours
+				dd.Front_Load_Hours
       FROM      Inserted id
      INNER JOIN Deleted dd
         ON id.Vacation_Accrual_Employee_Id = dd.Vacation_Accrual_Employee_Id
@@ -105,7 +105,7 @@ SET NOCOUNT ON
                OR   ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
 			   OR   ISNULL(id.Is_Exclude_From_Calculation, '') != ISNULL(dd.Is_Exclude_From_Calculation, '')
 			   OR   ISNULL(id.Is_Front_Loaded, '') != ISNULL(dd.Is_Front_Loaded, '')
-			   OR   ISNULL(id.Is_Front_Load_Hours, '') != ISNULL(dd.Is_Front_Load_Hours, ''));
+			   OR   ISNULL(id.Front_Load_Hours, '') != ISNULL(dd.Front_Load_Hours, ''));
 END;
 
 GO
