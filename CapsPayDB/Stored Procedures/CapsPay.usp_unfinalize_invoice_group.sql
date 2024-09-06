@@ -36,6 +36,8 @@ AS
 	  DECLARE @V_Paysheet_Rows INT
 	  --DECLARE @V_inv_total INT
 
+			BEGIN TRANSACTION UNFINALIZED;
+
       BEGIN Try
           IF @P_Invoice_Group_Id IS NULL
               OR @P_User_Id IS NULL
@@ -62,7 +64,6 @@ AS
 
                 RETURN
             END
-
           UPDATE Capspay.Pa_Batch
           SET    batch_status = 'Invoiced',
                  updated_by = @P_User_Id
@@ -304,10 +305,12 @@ BEGIN
                                             @P_User_Id = @P_User_Id,                   -- int
                                             @P_Row_Count_Op = @P_Row_Count_Op OUTPUT;  -- int
 END;
+COMMIT TRANSACTION UNFINALIZED;
  END Try
 
-      BEGIN Catch
-          THROW 1, @V_Error_Msg, 1;
+      BEGIN CATCH       
+        ROLLBACK TRANSACTION UNFINALIZED;
+		THROW;
       END Catch;
   END
 
