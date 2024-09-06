@@ -100,7 +100,10 @@ public class TimecardGrossDto implements Serializable {
 	private BigDecimal hourlyPayRate = BigDecimal.ZERO;
 	private BigDecimal payRate;
 	private int standBy = 0;
-	
+
+	private int isExemptIndicator;
+
+	private Integer isRegularPay;
 	
 	public Integer getIsCfwtExempt() {
 		return isCfwtExempt;
@@ -804,6 +807,21 @@ public class TimecardGrossDto implements Serializable {
 
 	public void setStandBy(int standBy) {
 		this.standBy = standBy;
-	}	
-	
+	}
+
+	public int getIsExemptIndicator() {
+		return isExemptIndicator;
+	}
+
+	public void setIsExemptIndicator(int isExemptIndicator) {
+		this.isExemptIndicator = isExemptIndicator;
+	}
+
+	public Integer getIsRegularPay() {
+		return isRegularPay;
+	}
+
+	public void setIsRegularPay(Integer isRegularPay) {
+		this.isRegularPay = isRegularPay;
+	}
 }

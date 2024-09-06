@@ -22,6 +22,7 @@ import java.util.Arrays;
 import javax.servlet.http.HttpServletResponse;
 
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
+import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.model.common.APILog;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
@@ -485,6 +486,12 @@ public class TimecardController extends ErrorHandlingController {
 								}
 							}
 						}else {
+
+							Map<String, Object> params = new HashMap<String, Object>();
+							params = new HashMap<String, Object>();
+							params.put("timecardHeaderId", crewTimecardDto.getTimecardHeaderId());
+							hourTimecardService.deleteTimecardMessages(params);
+
 							commonDao.saveAPILog(methodName, "Compute Batch", "Computing Hour Timecard Only for COI Warning Message, TCHeaderId : -" +crewTimecardDto.getTimecardHeaderId(),updatedUser);
 							Map<String,String> result = new HashMap<String,String>();
 							result = crewTimecardDao.getClientCOIErrorMessage(crewTimecardDto.getTimecardHeaderId(),crewTimecardDto.getBatchId());
@@ -515,6 +522,32 @@ public class TimecardController extends ErrorHandlingController {
 									htgDto.setProcessType("HTG");
 									messageList.add(htgDto);
 									
+								}
+							}
+
+							TimecardHeaderDto timecardHeaderDto = hourTimecardService.getHourTimecardHeaderDetail(crewTimecardDto.getTimecardHeaderId(), false);
+							HourTimecardDto hourTimecardDto = new HourTimecardDto();
+							if (timecardHeaderDto != null) {
+								timecardHeaderDto.setIsMinWageError(hourTimecardDto.getIsMinWageError());
+								org.springframework.beans.BeanUtils.copyProperties(timecardHeaderDto, hourTimecardDto);
+							}
+							hourTimecardDto = hourTimecardService.calculateHourlyPayRateForHourTimecard(hourTimecardDto);
+							if (!hourTimecardDto.getMessageList().isEmpty()) {
+								for (MessageDto messageDto : hourTimecardDto.getMessageList()) {
+									String message = "";
+									message = hourTimecardDto.getFirstName() + " " + hourTimecardDto.getLastName() + " - " + messageDto.getMessage();
+									TimeCardMessageDto htgDto = new TimeCardMessageDto();
+									isErrored = true;
+									htgDto.setBatchId(crewTimecardDto.getBatchId());
+									htgDto.setComputeMessage(message);
+									htgDto.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
+									htgDto.setSeverity("E");
+									htgDto.setSSN(hourTimecardDto.getSsn());
+									htgDto.setUpdateUser(crewTimecardDto.getUpdateUser());
+									htgDto.setDeleted(0);
+									htgDto.setCreatedOn(DateUtil.getFullDate());
+									htgDto.setProcessType("HTG");
+									messageList.add(htgDto);
 								}
 							}
 						}
