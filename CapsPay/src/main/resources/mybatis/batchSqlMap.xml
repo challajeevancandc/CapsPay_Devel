@@ -617,7 +617,7 @@
 	</select>
 
 	<select id="getBatchTypeAndisReadyToPrintByInvoiceGroupId" parameterType="java.lang.Long" resultType="java.util.Map">
-		SELECT distinct pb.Batch_Type AS batchType,ing.is_ready_to_print AS isReadyToPrint
+		SELECT distinct pb.Batch_Type AS batchType,isNull(ing.is_ready_to_print,0) AS isReadyToPrint
 		FROM CapsPay.pa_batch pb WITH(NOLOCK)
 				 JOIN CapsPay.Pr_Invoice inv WITH(NOLOCK) ON inv.Invoice_Id = pb.Invoice_Id
 			AND inv.Is_Deleted=0
