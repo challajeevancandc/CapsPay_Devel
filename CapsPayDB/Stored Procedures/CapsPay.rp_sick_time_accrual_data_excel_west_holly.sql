@@ -250,7 +250,7 @@ AS
 						srle.Rule_Name
                 FROM    #tmp_employee_sick_time_data sr
                         JOIN CapsPay.Sick_Time_Accrual_Rule srle ON srle.Rule_Id = sr.rule_id
-                                                              AND srle.Is_Deleted = 0
+                                                              AND srle.Is_Deleted = 0  AND srle.Is_Active=1
                         LEFT JOIN CapsPay.Client_Sick_Time_Accrual_Rule csr ON csr.Client_Id = sr.client_id
                                                               AND sr.rule_id = csr.Sick_Time_Rule_Id
                                                               AND csr.Is_Deleted = 0
@@ -281,7 +281,7 @@ AS
 						srle.Rule_Name
                 FROM    #tmp_employee_sick_time_data sr
                         JOIN CapsPay.Sick_Time_Accrual_Rule srle ON srle.Rule_Id = sr.rule_id
-                                                              AND srle.Is_Deleted = 0
+                                                              AND srle.Is_Deleted = 0  AND srle.Is_Active=1
                         LEFT JOIN CapsPay.Pool_Sick_Time_Accrual_Rule poolclrule ON poolclrule.Client_Sick_Time_Pool_Id = sr.client_sick_time_pool_id
                                                               AND sr.rule_id = poolclrule.Sick_Time_Rule_Id
                                                               AND poolclrule.Is_Deleted = 0
