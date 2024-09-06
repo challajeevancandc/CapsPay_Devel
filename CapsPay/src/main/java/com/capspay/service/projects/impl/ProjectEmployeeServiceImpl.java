@@ -704,6 +704,36 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 		}
 	}
 
+	@Override
+	public ProjectEmployeeDto createOrUpdateTimeCardFromProjEmployee(ProjectEmployeeDto projectEmployee) {
+		boolean isEmptyProjEmpUnion = false;
+
+		if (projectEmployee != null && projectEmployee.getProjectEmployeeId() != null && projectEmployee.getProjectEmployeeId() > 0
+				&& projectEmployee.getContractUnionId() == null && projectEmployee.getContractUnionScheduleId() == null) {
+			isEmptyProjEmpUnion = true;
+		}
+		if (projectEmployee.getBatchId() != null && projectEmployee.getBatchId() > 0 && projectEmployee.getDeleted() == 0) {
+			List<TimecardExpenseDataDto> timecardDataList = new ArrayList<TimecardExpenseDataDto>();
+			timecardDataList = projectEmployeeDao.getTimecardsWithProjectEmployeeId(projectEmployee.getBatchId(), projectEmployee.getProjectEmployeeId());
+
+			if (timecardDataList != null && !timecardDataList.isEmpty()) {
+				projectEmployee.setIsTimecardFound(1);
+				for (TimecardExpenseDataDto timecardExpenseData : timecardDataList) {
+					if ((isEmptyProjEmpUnion && timecardExpenseData.getOccupationId() == null)  // Update saved timecard with new occupation details.
+							|| timecardExpenseData.getTimecardTypeId() == projectEmployee.getTimecardTypeId()) {
+						projectEmployee.setTimecardHeaderId(timecardExpenseData.getTimecardHeaderId());
+						projectEmployee.setTotalGross(timecardExpenseData.getTotalGross());
+						projectEmployee.setTotalExpenses(timecardExpenseData.getTotalExpenses());
+						saveOrUpdateExternalTimecardHeader(projectEmployee);
+					}
+				}
+			} else {
+				saveOrUpdateExternalTimecardHeader(projectEmployee);
+			}
+		}
+		return projectEmployee;
+	}
+
 	public void setProjectEmployeeDao(ProjectEmployeeDao projectEmployeeDao) {
 		this.projectEmployeeDao = projectEmployeeDao;
 	}
