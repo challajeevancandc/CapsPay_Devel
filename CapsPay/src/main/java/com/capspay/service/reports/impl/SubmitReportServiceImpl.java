@@ -2693,13 +2693,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 											parameters.put("pReportId","10");
 										} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Sat-Fri)")) {
 											parameters.put("pReportId","11");
-<<<<<<< HEAD
-=======
 										} else if(report.getReportName().equalsIgnoreCase("Paycheck_features - Semi-Monthly")) {
 											parameters.put("pReportId","12");
 										} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Tues-Mon)")) {
 											parameters.put("pReportId","13");
->>>>>>> 1bb152dd64 (###17348 - TEAM: New Check Stub Type for Weekly Pay Period (Tuesday to Monday))
 										}
 										fileName = buildJasperPDF(report, parameters, null, isAutomated, false);
 										finalReports.put(reportOrder + fileName, invoiceGroupReport);
