@@ -2,6 +2,7 @@ package com.capspay.controller.test;
 
 
 import com.capspay.controller.reports.SubmitReportController;
+import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.URLConstants;
@@ -46,6 +47,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import com.capspay.service.symmetry.impl.SymmetryAddressVerificationServiceImpl;
 
 @RestController
 public class TestController extends ErrorHandlingController {
@@ -57,6 +59,9 @@ public class TestController extends ErrorHandlingController {
 
     @Autowired
     AutomateUploadExperianExportFileService experian;
+
+    @Autowired
+    SymmetryAddressVerificationServiceImpl symmetryAddressVerificationServiceImpl;
 
     @RequestMapping(value = "/testController/downloadChecksFromFMS", method = RequestMethod.POST, headers = "Accept=application/json")
     @ResponseBody
@@ -110,6 +115,12 @@ public class TestController extends ErrorHandlingController {
             experian.experianJobProcess();
         }
         return "experain completed";
+    }
+
+    @RequestMapping(value = "/testController/geoCodeServiceOld", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody AddressVerificationData geoCodeServiceOld(@RequestBody AddressVerificationData addressVerificationData) throws STEException {
+        AddressVerificationData avd = symmetryAddressVerificationServiceImpl.geoCodeAddress(addressVerificationData);
+        return avd;
     }
 
 }
