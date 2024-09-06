@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="employee_accruals" pageWidth="820" pageHeight="792" columnWidth="780" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="e347e636-bfdf-4e67-9e5c-74c3d20178af">
 	<property name="ireport.zoom" value="2.3579476910000103"/>
-	<property name="ireport.x" value="837"/>
+	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="pClientSickPoolIds_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
@@ -87,7 +87,7 @@
 					<text><![CDATA[Last Name]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="17c2df2b-a509-41dc-b442-c454082be751" x="270" y="0" width="79" height="28"/>
+					<reportElement uuid="17c2df2b-a509-41dc-b442-c454082be751" x="268" y="0" width="77" height="28"/>
 					<textElement markup="none">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
@@ -167,11 +167,11 @@ Available]]></text>
 				</staticText>
 				<staticText>
 					<reportElement uuid="f61e6940-87da-4459-bc3e-8bc827b74419" x="350" y="0" width="36" height="28"/>
-					<textElement textAlignment="Center" markup="none">
+					<textElement textAlignment="Left" markup="none">
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Employee
- Type]]></text>
+    Type]]></text>
 				</staticText>
 			</band>
 		</groupHeader>
@@ -209,7 +209,7 @@ Available]]></text>
 				<textFieldExpression><![CDATA[$F{lastName}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="271f08f1-b755-47cc-835a-7388e6e12ac7" x="270" y="0" width="79" height="10"/>
+				<reportElement uuid="271f08f1-b755-47cc-835a-7388e6e12ac7" x="268" y="0" width="77" height="10"/>
 				<textElement markup="none">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
