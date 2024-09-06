@@ -640,5 +640,12 @@ public class TestController extends ErrorHandlingController {
         return "experain completed";
     }
 
+    @RequestMapping(value = "/testController/geoCodeServiceOld", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody AddressVerificationData geoCodeServiceOld(@RequestBody AddressVerificationData addressVerificationData) throws STEException {
+        AddressVerificationData avd = symmetryAddressVerificationServiceImpl.geoCodeAddress(addressVerificationData);
+        return avd;
+    }
+
+
 }
 
