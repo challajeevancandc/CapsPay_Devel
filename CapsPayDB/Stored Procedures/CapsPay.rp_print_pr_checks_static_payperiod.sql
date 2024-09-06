@@ -37,6 +37,7 @@ CREATE PROCEDURE [CapsPay].[rp_print_pr_checks_static_payperiod] @P_Eor_Id      
 @P_Report_Id = 9 Payroll Check Generic - weekly (Thu-wed)
 @P_Report_Id = 10 Payroll Check Generic - Biweekly (Mon-Sun-12/26/2022)
 @P_Report_Id = 11 Payroll Check Generic - weekly (Sat-Fri)
+@P_Report_Id = 13 Payroll Check Generic - Weekly (Tues-Mon)
 */
  AS
  BEGIN
@@ -638,6 +639,56 @@ BEGIN
     BETWEEN weekly_start_date AND weekly_end_date);
 
 END;
+	
+--@P_Report_Id = 13 Payroll Check Generic - Weekly (Tues-Mon)
+IF (@P_Report_Id = 13)
+BEGIN
+    DECLARE @week_start_date2_Tues_Mon DATE = '01/02/2024';
+    DECLARE @start_date2_week_Tues_Mon DATE = @week_start_date2_Tues_Mon;
+    DECLARE @end_date2_week_Tues_Mon DATE = DATEADD(DAY, 6, @week_start_date2_Tues_Mon);
+
+    DROP TABLE IF EXISTS #weekly_dates2_Tues_Mon;
+
+    CREATE TABLE #weekly_dates2_Tues_Mon
+    (
+        id INT IDENTITY(1, 1) PRIMARY KEY,
+        weekly_start_date DATE,
+        weekly_end_date DATE
+    );
+    WHILE (YEAR(@end_date2_week_Tues_Mon) <= @Year_End)
+    BEGIN
+        INSERT INTO #weekly_dates2_Tues_Mon
+        (
+            weekly_start_date,
+            weekly_end_date
+        )
+        VALUES
+        (   @start_date2_week_Tues_Mon, -- weekly_start_date - date
+            @end_date2_week_Tues_Mon    -- weekly_end_date - date
+            );
+
+        SET @start_date2_week_Tues_Mon = DATEADD(DAY, 7, @start_date2_week_Tues_Mon);
+        SET @end_date2_week_Tues_Mon = DATEADD(DAY, 7, @end_date2_week_Tues_Mon);
+	
+    END;
+
+ UPDATE WP SET 
+  pay_period_start= CASE WHEN wp.pay_period_start BETWEEN wd.weekly_start_date AND wd.weekly_end_date then WD.weekly_start_date ELSE wp.pay_period_start END
+   FROM #weekly_dates2_Tues_Mon WD
+        JOIN #tworking_pp WP
+            ON 1 = 1
+    WHERE (wp.pay_period_start
+    BETWEEN weekly_start_date AND weekly_end_date);
+
+ UPDATE WP SET 
+  pay_period_end = CASE WHEN wp.pay_period_end BETWEEN wd.weekly_start_date AND wd.weekly_end_date then WD.weekly_end_date ELSE wp.pay_period_end END
+   FROM #weekly_dates2_Tues_Mon WD
+        JOIN #tworking_pp WP
+            ON 1 = 1
+    WHERE (wp.pay_period_end
+    BETWEEN weekly_start_date AND weekly_end_date);
+
+	END;
 
 SELECT *
 FROM #tworking_pp
