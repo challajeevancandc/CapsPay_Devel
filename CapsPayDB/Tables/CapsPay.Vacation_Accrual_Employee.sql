@@ -103,9 +103,8 @@ SET NOCOUNT ON
                OR   ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
                OR   ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
                OR   ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
-			   OR   ISNULL(id.Is_Exclude_From_Calculation, '') != ISNULL(dd.Is_Exclude_From_Calculation, '')
-			   OR   ISNULL(id.Is_Front_Loaded, '') != ISNULL(dd.Is_Front_Loaded, '')
-			   OR   ISNULL(id.Front_Load_Hours, '') != ISNULL(dd.Front_Load_Hours, ''));
+			   OR   ISNULL(id.Is_Exclude_From_Calculation, 0) != ISNULL(dd.Is_Exclude_From_Calculation, 0)
+			   OR   ISNULL(id.Is_Front_Loaded, 0) != ISNULL(dd.Is_Front_Loaded, 0)
+			   OR   ISNULL(id.Front_Load_Hours, 0) != ISNULL(dd.Front_Load_Hours, 0));
 END;
-
 GO
