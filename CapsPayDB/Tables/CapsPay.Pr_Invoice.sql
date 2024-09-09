@@ -11,7 +11,8 @@ CREATE TABLE [CapsPay].[Pr_Invoice]
 [Payment_Due_On] [DATETIME] NULL,
 [Is_Payment_On_Hold] [BIT] NOT NULL CONSTRAINT [pr_invoice_is_payment_on_hold] DEFAULT ((0)),
 [Credit_Terms] [VARCHAR] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL CONSTRAINT [pr_invoice_credit_terms] DEFAULT (''),
-[Invoice_Balance] [DECIMAL] (18, 2) NOT NULL CONSTRAINT [pr_invoice_Invoice_Balance] DEFAULT ((0))
+[Invoice_Balance] [DECIMAL] (18, 2) NOT NULL CONSTRAINT [pr_invoice_Invoice_Balance] DEFAULT ((0)),
+[Sage_Exported_On] DATETIME NUll
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pr_Invoice] ADD CONSTRAINT [PK_Pr_Invoice] PRIMARY KEY CLUSTERED  ([Invoice_Id]) ON [PRIMARY]
@@ -53,7 +54,8 @@ BEGIN
         Payment_Due_On,
         Is_Payment_On_Hold,
         Credit_Terms,
-        Invoice_Balance
+        Invoice_Balance,
+        Sage_Exported_On
     )
     SELECT dd.Invoice_Id,
            dd.Invoice_Num,
@@ -66,7 +68,8 @@ BEGIN
            dd.Payment_Due_On,
            dd.Is_Payment_On_Hold,
            dd.Credit_Terms,
-           dd.Invoice_Balance
+           dd.Invoice_Balance,
+           dd.Sage_Exported_On
     FROM Inserted id
         INNER JOIN Deleted dd
             ON id.Invoice_Id = dd.Invoice_Id
@@ -82,6 +85,8 @@ BEGIN
               OR ISNULL(id.Is_Payment_On_Hold, 0) != ISNULL(dd.Is_Payment_On_Hold, 0)
               OR ISNULL(id.Credit_Terms, '') != ISNULL(dd.Credit_Terms, '')
               OR ISNULL(id.Invoice_Balance, 0) != ISNULL(dd.Invoice_Balance, 0)
+              OR ISNULL(id.Sage_Exported_On, '') != ISNULL(dd.Sage_Exported_On, '')
+
           );
 END;
 GO
