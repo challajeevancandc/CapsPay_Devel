@@ -5,7 +5,7 @@ GO
 SET ANSI_NULLS ON
 
 GO
-CREATE PROCEDURE CapsPay.usp_update_invoice_total_for_HI_GET
+CREATE PROCEDURE CapsPay.usp_get_invoice_total_exclusively_for_HI_GET
 (@P_Invoice_Group_Id BIGINT)
 AS
 BEGIN
