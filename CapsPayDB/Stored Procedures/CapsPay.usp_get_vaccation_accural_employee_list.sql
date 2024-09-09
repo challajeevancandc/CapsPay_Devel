@@ -2,7 +2,7 @@ SET ANSI_NULLS ON
 GO 
 SET QUOTED_IDENTIFIER ON
 GO
-Alter PROCEDURE CapsPay.usp_get_vaccation_accural_employee_list 
+CREATE PROCEDURE CapsPay.usp_get_vaccation_accural_employee_list 
     @P_Client_Id       BIGINT,
     @P_Eor_Employee_Id BIGINT
 AS
