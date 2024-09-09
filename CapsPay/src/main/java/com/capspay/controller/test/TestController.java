@@ -335,6 +335,7 @@ public class TestController extends ErrorHandlingController {
                     List<Map<String, Object>> projectDetails = projectService.getProjectDetailsList();
                     XSSFSheet projSheet = workbook.createSheet("ProjectMismatchedOrgData");
                     Row row1 = projSheet.createRow(0);
+                    cellnum=0;
                     row1.createCell(cellnum).setCellValue("PROJECTID");
                     row1.createCell(++cellnum).setCellValue("PROJECTNAME");
                     row1.createCell(++cellnum).setCellValue("PROJECTORGID");
