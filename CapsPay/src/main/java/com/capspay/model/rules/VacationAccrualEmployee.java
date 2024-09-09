@@ -56,4 +56,10 @@ public class VacationAccrualEmployee implements Serializable {
 
 	@Column(name = "Is_Exclude_From_Calculation")
 	private Integer isExcludeFromCalculation;
+
+	@Column(name = "Is_Front_Loaded")
+	private Integer isFrontLoaded;
+
+	@Column(name = "Front_Load_Hours")
+	private Double frontLoadHours;
 }

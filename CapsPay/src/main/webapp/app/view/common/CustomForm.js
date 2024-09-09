@@ -276,7 +276,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 		me.dockedItems = [{
 			xtype : 'toolbar',
 			dock : 'top',
-			// enableOverflow : true,
+            hidden : tbarItems.length == 0 ? true : false,
 			items : tbarItems
 		}];
 
