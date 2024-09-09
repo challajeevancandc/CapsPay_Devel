@@ -5,9 +5,9 @@ GO
 SET QUOTED_IDENTIFIER ON;
 
 GO
-CREATE OR ALTER PROCEDURE CapsPay.insert_non_symmnetry_taxes_calc_on_invoice_total
+CREATE CapsPay.insert_non_symmnetry_taxes_calc_on_invoice_total
 (
-    @p_invoice_group_id BIGINT,
+    @P_Invoice_Group_Id BIGINT,
     @P_User_Id INT,
     @P_Invoice_Total DECIMAL(20, 6)
 )
