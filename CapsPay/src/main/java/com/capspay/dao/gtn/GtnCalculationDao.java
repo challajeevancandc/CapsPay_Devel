@@ -236,4 +236,8 @@ public interface GtnCalculationDao {
 	List<TaxOverrideAmountDto> getTaxOverrideAmountList(Long invoiceGroupId);
 
     String getCheckPrintedDate(Long paySheetId);
+
+    BigDecimal getInvoiceTotalForNonSymmetry(Long invoiceGroupId);
+
+	Integer updateInvoiceTotalForNonSymmetry(Long invoiceGroupId, Integer updateUser, BigDecimal invoiceTotal);
 }
