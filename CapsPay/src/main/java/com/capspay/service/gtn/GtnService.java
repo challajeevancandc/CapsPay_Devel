@@ -143,4 +143,8 @@ public interface GtnService {
 	public List<InvoiceGroupTotals> saveInvoiceGroupTotalsService(List<GtnInvoiceGroupTotalsDto> invoiceGroupTotalsList)throws Exception;
 
 	void getCheckPrintDateForAdjustmentNetZeroBatches(long invoiceGroupId) throws ParseException;
+
+    BigDecimal getInvoiceTotalForNonSymmetry(Long invoiceGroupId);
+
+	Integer updateInvoiceTotalForNonSymmetry(Long invoiceGroupId, Integer updateUser,BigDecimal invoiceTotal);
 }

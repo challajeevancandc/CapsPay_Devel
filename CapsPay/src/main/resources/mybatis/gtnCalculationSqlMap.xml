@@ -924,4 +924,12 @@
 		WHERE ps.pay_sheet_id = #{paySheetId}
 		    AND ps.is_deleted=0
 	</select>
+
+	<select id="getInvoiceTotalForNonSymmetry" parameterType="java.lang.Long" resultType="java.math.BigDecimal">
+		EXEC CapsPay.usp_gtn_get_invoice_amount_work_location_wise_for_HI_GET #{invoiceGroupId};
+	</select>
+
+	<select id="updateInvoiceTotalForNonSymmetry" parameterType="java.util.Map" resultType="java.lang.Integer">
+		EXEC CapsPay.insert_non_symmnetry_taxes_calc_on_invoice_total #{invoiceGroupId},#{updateUser},#{invoiceTotal};
+	</select>
 </mapper>

@@ -9,6 +9,7 @@ import static com.capspay.utils.GtnConstants.PROCESSED;
 import static com.capspay.utils.GtnConstants.RUNNING;
 
 import java.io.File;
+import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -994,7 +995,13 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			if (!garnishmentService.processEmployeeGarnishments(invoiceGroupId, payDate, updateUser)) {
 				return ERRORED;
 			}
-			
+
+			BigDecimal invoiceTotal = gtnService.getInvoiceTotalForNonSymmetry(invoiceGroupId);
+			commonDao.saveAPILog("runGtn()", "InvoiceTotal", "InvoiceTotal : " + invoiceTotal +" for invoiceGroupId:"+invoiceGroupId, updateUser+"");
+			if (invoiceTotal!=null && invoiceTotal.compareTo(BigDecimal.ZERO) != 0) {
+				Integer result = gtnService.updateInvoiceTotalForNonSymmetry(invoiceGroupId, updateUser, invoiceTotal);
+				commonDao.saveAPILog("runGtn()", "InvoiceTotal", "Updated InvoiceTotal : " + result + " for invoiceGroupId:"+invoiceGroupId, updateUser+"");
+			}
 			// RUN PRORATION BILLING / SPLIT GTN BILLING
 			postGtnDto = gtnService.runProrateBillingProcess(postGtnDto, invGrpDetails);
 			

@@ -974,4 +974,18 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	public String getCheckPrintedDate(Long paySheetId){
 		return sessionTemplate.selectOne("gtnCalculationSqlMap.getCheckPrintedDate", paySheetId);
 	}
+
+	public BigDecimal getInvoiceTotalForNonSymmetry(Long invoiceGroupId){
+		logger.info("GtnCalculationDaoImpl -> getInvoiceTotalForNonSymmetry invoiceGroupId : "+invoiceGroupId);
+		return sessionTemplate.selectOne("gtnCalculationSqlMap.getInvoiceTotalForNonSymmetry", invoiceGroupId);
+	}
+
+	public Integer updateInvoiceTotalForNonSymmetry(Long invoiceGroupId, Integer updateUser, BigDecimal invoiceTotal){
+		logger.info("GtnCalculationDaoImpl -> updateInvoiceTotalForNonSymmetry invoiceGroupId : "+invoiceGroupId+" updateUser : "+updateUser+" invoiceTotal : "+invoiceTotal);
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId",invoiceGroupId);
+		params.put("updateUser",updateUser);
+		params.put("invoiceTotal",invoiceTotal);
+		return sessionTemplate.update("gtnCalculationSqlMap.updateInvoiceTotalForNonSymmetry", params);
+	}
 }

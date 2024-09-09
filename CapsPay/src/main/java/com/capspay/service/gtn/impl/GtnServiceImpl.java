@@ -1373,4 +1373,14 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		 checkPrintDao.getCheckPrintDate(invoiceGroupId);
 	}
 
+	public BigDecimal getInvoiceTotalForNonSymmetry(Long invoiceGroupId){
+		logger.info("GtnServiceImpl -> getInvoiceTotalForNonSymmetry invoiceGroupId : "+invoiceGroupId);
+		return gtnCalculationDao.getInvoiceTotalForNonSymmetry(invoiceGroupId);
+	}
+
+	public Integer updateInvoiceTotalForNonSymmetry(Long invoiceGroupId, Integer updateUser,BigDecimal invoiceTotal){
+		logger.info("GtnServiceImpl -> updateInvoiceTotalForNonSymmetry invoiceGroupId : "+invoiceGroupId + " updateUser : "+updateUser + " invoiceTotal : "+invoiceTotal);
+		return gtnCalculationDao.updateInvoiceTotalForNonSymmetry(invoiceGroupId, updateUser, invoiceTotal);
+	}
+
 }
