@@ -44,7 +44,9 @@
 			   emp.Vacation_Accrued as vacationAccrued,
 			   emp.Vacation_Taken as vacationTaken,
 			   emp.Is_Eligible as isEligible,
-			   emp.Is_Exclude_From_Calculation as isExcludeFromCalculation
+			   emp.Is_Exclude_From_Calculation as isExcludeFromCalculation,
+			   emp.Is_Front_Loaded as isFrontLoaded,
+			   emp.Front_Load_Hours as frontLoadHours
 		from capspay.vacation_accrual_employee emp WITH ( NOLOCK )
 		where emp.Eor_Employee_Id =#{eorEmployeeId}
 		  and emp.Client_Id=#{clientId} and emp.Is_Deleted = 0;
