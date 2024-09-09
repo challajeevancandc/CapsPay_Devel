@@ -25,8 +25,20 @@
 
     <select id="getJurisdictionData" parameterType="java.lang.String"
             resultType="com.capspay.model.symmetry.JurisdictionData">
-        SELECT Jurisdiction_Data_Id as jurisdictionDataId, Unique_Tax_Id as uniqueTaxID, Parameter_Name as parameterName, Default_Value as defaultValue
-        FROM Capspay.Canada_Jurisdiction_Data jd WHERE jd.Unique_Tax_Id = #{uniqueTax} AND jd.Is_Optional = 0;
+        SELECT jd.Jurisdiction_Data_Id as jurisdictionDataId,
+               jd.Unique_Tax_Id        as uniqueTaxID,
+               jd.Parameter_Name       as parameterName,
+               CASE
+                   WHEN jd.Parameter_Name in ('PROVINCIAL_TOTAL_CLAIM_AMOUNT', 'FEDERAL_TOTAL_CLAIM_AMOUNT')
+                       THEN cti.Basic_Amount
+                   ELSE jd.Default_Value
+                   END                 as defaultValue
+        FROM Capspay.Canada_Jurisdiction_Data jd WITH (NOLOCK)
+        JOIN
+        capspAy.Canada_Tax_Item cti
+        WITH (NOLOCK)
+        ON cti.Canada_Tax_Item_Id = jd.Canada_Tax_Item_Id
+        WHERE jd.Unique_Tax_Id = #{uniqueTax} AND jd.Is_Optional = 0;
     </select>
 
 
