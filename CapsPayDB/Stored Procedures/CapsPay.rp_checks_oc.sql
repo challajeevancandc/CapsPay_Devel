@@ -244,7 +244,7 @@ AS
                                            NULL
                                        END
              AND psps.pay_date BETWEEN isnull(@P_CheckDate_From, psps.pay_date) AND isnull(@P_CheckDate_To, psps.pay_date)
-             AND bank.bank_id BETWEEN isnull(@P_Bank_From, bank.bank_no) AND isnull(@P_Bank_To, bank.bank_no)
+             AND CAST(bank.bank_id AS VARCHAR(10)) BETWEEN isnull(@P_Bank_From, bank.bank_no) AND isnull(@P_Bank_To, bank.bank_no)
              AND mast.SSN BETWEEN isnull(@P_SSN_From, mast.SSN) AND isnull(@P_SSN_To, mast.SSN)
              AND pspa.payment_type = CASE isnull(@P_Check_Type, 'C')
                                        WHEN 'C' THEN
