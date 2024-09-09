@@ -72,8 +72,8 @@ public class VenueInterfaceTimecardDaoImpl implements VenueInterfaceTimecardDao 
 	public List<PayTypeDto> getPayTypeListForPayTypes(List<String> payTypeData) {
 
 		String payType = null;
-		payType = StringUtils.join(payTypeData, ',');
-		String payTypes = payType.substring(0, payType.length()).replaceAll(",", "','");
+		payType=String.join(",", payTypeData);
+		String payTypes = payType.replaceAll(",", "','");
 		return sessionTemplate.selectList("venueInterfaceTimecardSqlMap.getPayTypeListForPayTypes", "('" + payTypes + "')");
 	}
 
