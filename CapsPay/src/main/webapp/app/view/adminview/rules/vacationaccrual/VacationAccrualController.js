@@ -336,6 +336,8 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
         }
         accrualModel.isExcludeFromCalculation = me.lookupReference('isExcludeFromCalculation').getValue() ? 1 : 0;
         accrualModel.vacationAccrualEmployeeId = me.lookupReference('vacationAccrualEmployeeId').getValue() != '' ? parseInt(me.lookupReference('vacationAccrualEmployeeId').getValue()) : null;
+        accrualModel.isFrontLoaded = me.lookupReference('isFrontLoaded').getValue() ? 1 : 0;
+        accrualModel.frontLoadHours = me.lookupReference('isFrontLoaded').getValue() ? me.lookupReference('frontLoadHours').getValue() : 0;
         me.submitEmployeeDetails(accrualModel);
         Helper.showProgressWin('Updating, please wait...', '');
         var emoplyeeDetailsStore = me.getStore('vacationAccrualFormStore');
@@ -410,6 +412,9 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
                             me.lookupReference('btnClear').setDisabled(false);
                             me.lookupReference('isExcludeFromCalculation').setValue(record.isExcludeFromCalculation == 1 ? true : false);
                             me.lookupReference('vacationAccrualEmployeeId').setValue(record.vacationAccrualEmployeeId);
+                            me.lookupReference('isFrontLoaded').setValue(record.isFrontLoaded == 1 ? true : false);
+                            me.lookupReference('frontLoadHours').setValue(record.frontLoadHours);
+                            record.isFrontLoaded == 1 ? me.lookupReference('frontLoadHours').enable() : me.lookupReference('frontLoadHours').disable();
                             Ext.MessageBox.hide();
                         }
                     } else {
@@ -419,6 +424,9 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
                         me.lookupReference('txtHireDate').setReadOnly(false);
                         me.lookupReference('isExcludeFromCalculation').setValue(false);
                         me.lookupReference('vacationAccrualEmployeeId').setValue('');
+                        me.lookupReference('isFrontLoaded').setValue(false);
+                        me.lookupReference('frontLoadHours').setValue('');
+                        me.lookupReference('frontLoadHours').disable();
                         Ext.MessageBox.hide();
                     }
 
@@ -446,11 +454,22 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualControll
         me.lookupReference('txtEmployeeType').setValue('');
         me.lookupReference('isExcludeFromCalculation').setValue(false);
         me.lookupReference('vacationAccrualEmployeeId').setValue('');
+        me.lookupReference('isFrontLoaded').setValue(false);
+        me.lookupReference('frontLoadHours').setValue('');
+        me.lookupReference('frontLoadHours').disable();
     },
     onExcludeFromCalculation: function (checkbox, newValue, oldValue) {
         var me = this;
         if(me.lookupReference('txtHireDate').readOnly){
             me.lookupReference('btnAddToEmployee').enable();
+        }
+    },
+    onFrontLoadChange: function (checkbox, newValue, oldValue) {
+        var me = this;
+        if (newValue) {
+            me.lookupReference('frontLoadHours').enable();
+        } else {
+            me.lookupReference('frontLoadHours').disable();
         }
     }
 });
