@@ -10,4 +10,5 @@ import lombok.Setter;
 public class InvoiceNumberSageExportDto {
     private Integer invoiceNum;
     private Integer eorId;
+    private Long invoiceId;
 }

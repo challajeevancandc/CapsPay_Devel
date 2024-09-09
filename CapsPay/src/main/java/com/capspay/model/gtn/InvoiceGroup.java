@@ -270,9 +270,6 @@ public class InvoiceGroup implements Serializable {
 	@Column(name = "Approved_On")
 	private Date approvedOn;
 
-	@Column(name = "Sage_Exported_On")
-	private Date sageExportedOn;
-
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
 	}
@@ -934,13 +931,5 @@ public class InvoiceGroup implements Serializable {
 
 	public void setApprovedOn(Date approvedOn) {
 		this.approvedOn = approvedOn;
-	}
-
-	public Date getSageExportedOn() {
-		return sageExportedOn;
-	}
-
-	public void setSageExportedOn(Date sageExportedOn) {
-		this.sageExportedOn = sageExportedOn;
 	}
 }

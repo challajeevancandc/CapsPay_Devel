@@ -2,6 +2,7 @@ package com.capspay.dao.common.impl;
 
 
 import com.capspay.dao.common.CommonDao;
+import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dto.combo.EmployeeTypeComboDto;
 import com.capspay.dto.common.StateDto;
 import com.capspay.dto.eor.InvoiceNumberSageExportDto;
@@ -10,6 +11,7 @@ import com.capspay.dto.eor.UploadBatchFMSDto;
 import com.capspay.model.batch.FileInput;
 import com.capspay.model.batch.FileReviewLog;
 import com.capspay.model.common.*;
+import com.capspay.model.gtn.Invoice;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 
 import java.sql.Timestamp;
@@ -23,6 +25,7 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
 
+import com.capspay.utils.DateUtil;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -269,14 +272,6 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		parameters.put("limit", 1000);
 		List<InvoiceNumberSageExportDto> invoiceNumberSageExportDtos = sessionTemplate.selectList("invoiceSqlMap.getInvoiceNumbersForSageExport", parameters);
 		return invoiceNumberSageExportDtos;
-	}
-
-	@Override
-	@Transactional(propagation = Propagation.REQUIRED)
-	public void updateInvoiceNumberTImestamp(Integer invoiceNumber) {
-		Map<String,Object> params=new HashMap<String,Object>();
-		params.put("invoiceNumber", invoiceNumber);
-		sessionTemplate.update("invoiceSqlMap.updateInvoiceNumberTimestamp", params);
 	}
 
 	@Transactional(propagation = Propagation.REQUIRED)

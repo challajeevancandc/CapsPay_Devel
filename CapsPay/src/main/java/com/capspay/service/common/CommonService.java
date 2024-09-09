@@ -29,6 +29,6 @@ public interface CommonService {
 
     List<InvoiceNumberSageExportDto> getInvoiceNumbersForSageExport();
 
-	void updateInvoiceNumberTImestamp(Integer invoiceNumber);
+	void updateInvoiceNumberTImestamp(Long invoiceId) throws Exception;
 }
 

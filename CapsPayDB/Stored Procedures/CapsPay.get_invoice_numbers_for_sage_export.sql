@@ -4,7 +4,8 @@ AS
     BEGIN
         SELECT
                 inv.Invoice_Num AS invoiceNum,
-                ig.Eor_Id       AS eorId
+                ig.Eor_Id       AS eorId,
+				inv.Invoice_Id AS invoiceId
         FROM
                 CapsPay.Pr_Invoice_Group ig
             JOIN
@@ -18,7 +19,8 @@ AS
         WHERE
                 ig.Is_Sent_To_Accounting = 1
                 AND cl.Is_Sage_Export    = 1
-                AND ig.Sage_Exported_On IS NULL
+                AND inv.Sage_Exported_On IS NULL
+				AND ig.Hold_Release_On >= DATEADD(DAY,-7,GETDATE())
         ORDER BY
                 inv.Invoice_Num DESC OFFSET 0 ROWS FETCH NEXT @P_Limit ROW ONLY;
     END;

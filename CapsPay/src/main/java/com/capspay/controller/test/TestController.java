@@ -4,6 +4,7 @@ import com.capspay.controller.reports.SubmitReportController;
 import com.capspay.controller.venueInterface.VenueInterfaceController;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.venueInterface.VenueInterfaceTimecardDao;
+import com.capspay.quartz.schedule.AutomateUploadFileSagaIntacctService;
 import com.capspay.quartz.schedule.GetOrganizationDetailsVO;
 import com.capspay.quartz.schedule.GetOrganizationsVO;
 import com.capspay.quartz.schedule.vo.ResponseVO;
@@ -89,6 +90,9 @@ public class TestController extends ErrorHandlingController {
 
     @Autowired
     AutomateExperianExportFileService experian;
+
+    @Autowired
+    AutomateUploadFileSagaIntacctService automateUploadFileSagaIntacctService;
 
     @RequestMapping(value = "/testController/getOrganizationDetailsFromFMS", method = RequestMethod.GET, headers = "Accept=application/json")
     public @ResponseBody
@@ -641,6 +645,14 @@ public class TestController extends ErrorHandlingController {
         return "experain completed";
     }
 
+    @RequestMapping(value = "/testController/testSageJob", method = RequestMethod.POST, headers = "Accept=application/json")
+    @ResponseBody
+    public String testSageJob() throws Exception {
+        if(!"capspay-prod".equalsIgnoreCase(CommonUtil.appName())) {
+            automateUploadFileSagaIntacctService.uploadFileSagaIntacct();
+        }
+        return "Sage Job completed";
+    }
     @RequestMapping(value = "/testController/geoCodeServiceOld", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody AddressVerificationData geoCodeServiceOld(@RequestBody AddressVerificationData addressVerificationData) throws STEException {
         AddressVerificationData avd = symmetryAddressVerificationServiceImpl.geoCodeAddress(addressVerificationData);

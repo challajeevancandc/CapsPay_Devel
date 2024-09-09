@@ -9,6 +9,7 @@ import com.capspay.model.system.ScheduleErrorLog;
 import com.capspay.service.common.CommonService;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
+import com.google.common.io.Files;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang.StringEscapeUtils;
 import org.slf4j.Logger;
@@ -18,6 +19,7 @@ import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
 import java.io.*;
+import java.nio.file.StandardCopyOption;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
@@ -69,8 +71,7 @@ public class AutomateUploadFileSagaIntacctService {
                 String originalPathForPAI = "";
 
                 for (InvoiceNumberSageExportDto invcDtls : invoiceDetails) {
-                    commonDao.saveAPILog(methodName, scheduledJob, "Job triggered for Invoice Number - " + invcDtls.getInvoiceNum(), "");
-                    String orgnlPrntChkPath = "";
+                    String orgnlMountFilePath = "";
                     if (invcDtls.getEorId() == 1 && "".equals(originalPathForCaps)) {
                         originalPathForCaps = eorDao.getExportDirectoryForEor(invcDtls.getEorId());
                         originalPathForPAI = "";
@@ -79,15 +80,13 @@ public class AutomateUploadFileSagaIntacctService {
                         originalPathForCaps = "";
                     }
                     if (!"".equals(originalPathForCaps)) {
-                        orgnlPrntChkPath = originalPathForCaps;
+                        orgnlMountFilePath = originalPathForCaps;
                     } else if (!"".equals(originalPathForPAI)) {
-                        orgnlPrntChkPath = originalPathForPAI;
+                        orgnlMountFilePath = originalPathForPAI;
                     }
-                    commonDao.saveAPILog(methodName, scheduledJob, "Job triggered for Invoice Number - " + invcDtls.getInvoiceNum() + "with EOR  " + invcDtls.getEorId(), "");
-                    //orgnlPrntChkPath = eorDao.getExportDirectoryForEor(invcDtls.getEorId());
                     String destinationPath = environment.getProperty("MOUNT_PATH") + "sageExportFiles/";
                     String destinationFileName = StringEscapeUtils.escapeHtml(invcDtls.getInvoiceNum() + "");
-                    File sourceFolder = new File(orgnlPrntChkPath + "CLIENTDISK/");
+                    File sourceFolder = new File(orgnlMountFilePath + "CLIENTDISK/");
                     if (sourceFolder.isDirectory()) {
                         File[] files = sourceFolder.listFiles();
                         if (files != null) {
@@ -105,12 +104,8 @@ public class AutomateUploadFileSagaIntacctService {
                                         }
                                     }
                                     if (destinationFileName.equals(destFileName)) {
-                                        commonDao.saveAPILog(methodName, scheduledJob, "File Found for Copy " + destFileName + "with Invoice Num " + invcDtls.getInvoiceNum(), "");
+                                        commonDao.saveAPILog(methodName, scheduledJob, "File Found for Copy " + destFileName + " with Invoice Num " + invcDtls.getInvoiceNum() + " with EOR "  + invcDtls.getEorId(), "");
                                         destinationFileName = sourceFileName;
-                                        File destFile = new File(destinationPath, destinationFileName);
-                                        if (destFile.exists()) {
-                                            destFile.delete();
-                                        }
                                         FileInputStream fis = new FileInputStream(file);
                                         FileOutputStream fos = new FileOutputStream(destinationPath + destinationFileName);
                                         byte[] buffer = new byte[1024];
@@ -118,7 +113,7 @@ public class AutomateUploadFileSagaIntacctService {
                                         while ((length = fis.read(buffer)) > 0) {
                                             fos.write(buffer, 0, length);
                                         }
-                                        commonService.updateInvoiceNumberTImestamp(invcDtls.getInvoiceNum());
+                                        commonService.updateInvoiceNumberTImestamp(invcDtls.getInvoiceId());
                                         fos.close();
                                     }
                                 }
@@ -135,6 +130,10 @@ public class AutomateUploadFileSagaIntacctService {
              throw new RuntimeException(e);
 
         } catch (IOException e) {
+            logger.error("Error in AutomateUploadFileSagaIntacctService -> uploadFileSagaIntacct", e);
+            commonDao.saveAPILog(methodName, scheduledJob, "Error in AutomateUploadFileSagaIntacctService -> uploadFileSagaIntacct - " + e.getMessage(), "");
+            throw new RuntimeException(e);
+        } catch (Exception e) {
             logger.error("Error in AutomateUploadFileSagaIntacctService -> uploadFileSagaIntacct", e);
             commonDao.saveAPILog(methodName, scheduledJob, "Error in AutomateUploadFileSagaIntacctService -> uploadFileSagaIntacct - " + e.getMessage(), "");
             throw new RuntimeException(e);

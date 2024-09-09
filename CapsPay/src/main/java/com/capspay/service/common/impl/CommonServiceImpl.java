@@ -3,7 +3,11 @@ package com.capspay.service.common.impl;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dto.eor.InvoiceNumberSageExportDto;
+import com.capspay.model.gtn.Invoice;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
+import com.capspay.utils.DateUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,12 +34,15 @@ import com.capspay.service.common.CommonService;
 
 @Service(value = "commonService")
 @Transactional
-public class CommonServiceImpl implements CommonService {
+public class CommonServiceImpl extends ConcurrencyControllServiceUtility implements CommonService {
 	
 	private static final Logger logger = LoggerFactory.getLogger(CommonServiceImpl.class);
 
 	@Autowired
 	CommonDao commonDao;
+
+	@Autowired
+	PreInvoiceAuditDao preInvoiceAuditDao;
 
 	@Override
 	public List<CountryDto> getCountryList(String filterParam) {
@@ -118,7 +125,10 @@ public class CommonServiceImpl implements CommonService {
 	}
 
 	@Override
-	public void updateInvoiceNumberTImestamp(Integer invoiceNumber) {
-		commonDao.updateInvoiceNumberTImestamp(invoiceNumber);
+	public void updateInvoiceNumberTImestamp(Long invoiceId) throws Exception {
+		Invoice inv = getEntityById(Invoice.class, invoiceId);
+		inv.setSageExportedOn(DateUtil.getFullDate());
+		inv.setIsDeleted(0);
+		inv = preInvoiceAuditDao.saveOrUpdateInvoice(inv);
 	}
 }

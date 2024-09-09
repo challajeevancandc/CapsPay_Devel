@@ -66,8 +66,6 @@ public interface CommonDao {
 
 	List<InvoiceNumberSageExportDto> getInvoiceNumbersForSageExport();
 
-	void updateInvoiceNumberTImestamp(Integer invoiceNumber);
-
 	void jobStartedTime(String scheduleJob);
 
 	//Map<String,Object> validateToken(String appName,Integer appId);
