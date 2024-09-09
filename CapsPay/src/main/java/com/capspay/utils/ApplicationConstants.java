@@ -213,4 +213,6 @@ public class ApplicationConstants {
 	public static final String HOUR_TIME_SECOUND_FORMATE = "MM/dd/yyyy HH:mm:ss";
 
 	public static final String TTCO_USER = "TTCOUSER";
+
+	public static final String IS_READY_TO_PRINT_STATUS = "Ready to Print";
 }

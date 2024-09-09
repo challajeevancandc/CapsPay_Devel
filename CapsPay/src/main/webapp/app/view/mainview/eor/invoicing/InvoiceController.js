@@ -1241,6 +1241,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			jobs.batchType = selectedRecord[i].get('batchType');
 			jobs.batchList = selectedRecord[i].get('batchList');
 			jobs.invoiceList = selectedRecord[i].get('invoiceList');
+			jobs.invoiceGroupStatus = selectedRecord[i].get('invoiceGroupStatus');
 			printJobs.push(jobs);
 			
 			if(selectedRecord[i].get('isAutoMode').startsWith('Y') || selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('READY TO PRINT')){
