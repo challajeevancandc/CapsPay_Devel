@@ -1,13 +1,26 @@
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 GO
-CREATE PROCEDURE CapsPay.usp_get_total_invoice_total @P_Invoice_Group_Id BIGINT
+CREATE PROCEDURE CapsPay.usp_get_all_invoice_total
+    @P_Invoice_Group_Id BIGINT,
+    @P_Details BIT
 AS
---DECLARE @P_Invoice_Group_Id BIGINT = 1206784;------
+
+/*
+--DECLARE @P_Invoice_Group_Id BIGINT = 1206784,
+@P_Details =0
+
+EXEC CapsPay.usp_get_all_invoice_total 1047090, NULL; -- bigint
+
+*/
+
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
+
+
+    SELECT @P_Details = ISNULL(@P_Details, 0);
     DROP TABLE IF EXISTS #tmp_consol_invoice_amounts;
     CREATE TABLE #tmp_consol_invoice_amounts
     (
@@ -231,12 +244,23 @@ BEGIN
     GROUP BY Invoice_Id,
              a.Table_Name;
 
-    SELECT DISTINCT
-           Invoice_Group_Id,
-           G_Gross,
-           Table_Name
-    FROM #tmp_consol_invoice_amounts
-    ORDER BY Invoice_Group_Id;
+    IF @P_Details = 1
+    BEGIN
+        SELECT DISTINCT
+               Invoice_Group_Id AS InvoiceGroup,
+               G_Gross AS invoiceAmount,
+               Table_Name AS TableName
+        FROM #tmp_consol_invoice_amounts
+        ORDER BY Invoice_Group_Id;
+    END;
+    ELSE
+    BEGIN
+        SELECT G_Gross AS invoiceAmount
+        FROM #tmp_consol_invoice_amounts
+        WHERE Table_Name = 'Invoice_Group_Id';
+    END;
+
+
 
 
 END;
