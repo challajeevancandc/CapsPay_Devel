@@ -96,13 +96,6 @@ public class AutomateUploadFileSagaIntacctService {
                                     String sourceFileName = file.getName();
                                     int dotIndex = sourceFileName.lastIndexOf('.');
                                     String destFileName = (dotIndex == -1) ? sourceFileName : sourceFileName.substring(0, dotIndex);
-                                    if (destFileName.startsWith("A")) {
-                                        String invoiceNum = invcDtls.getInvoiceNum()+"";
-                                        String telimaxTypeUnique = "A"+invoiceNum.substring(invoiceNum.length()-6);
-                                        if(telimaxTypeUnique.equals(destFileName)) {
-                                            destinationFileName = telimaxTypeUnique;
-                                        }
-                                    }
                                     if (destinationFileName.equals(destFileName)) {
                                         commonDao.saveAPILog(methodName, scheduledJob, "File Found for Copy " + destFileName + " with Invoice Num " + invcDtls.getInvoiceNum() + " with EOR "  + invcDtls.getEorId(), "");
                                         destinationFileName = sourceFileName;
