@@ -542,6 +542,9 @@ public class GtnController  extends ErrorHandlingController {
 				for(PrintJobDto prntJbs:printJobs) {
 					if(grpIds==prntJbs.getInvoiceGroupId())
 					{
+						if(PENSION_BATCH.equalsIgnoreCase(prntJbs.getBatchType())) {
+							prntJbs.setPayDate(DateUtil.getCurrentDate());
+						}
 						printJobs2.add(prntJbs);
 					}
 				}
