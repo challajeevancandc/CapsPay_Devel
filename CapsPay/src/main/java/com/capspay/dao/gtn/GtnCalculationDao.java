@@ -240,4 +240,6 @@ public interface GtnCalculationDao {
     BigDecimal getInvoiceTotalForNonSymmetry(Long invoiceGroupId);
 
 	Integer updateInvoiceTotalForNonSymmetry(Long invoiceGroupId, Integer updateUser, BigDecimal invoiceTotal);
+
+	int setChecksPrintedDateAndPayDateForPensionOnlyBatch(Long invoiceGroupId);
 }

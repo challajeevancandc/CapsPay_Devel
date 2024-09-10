@@ -567,7 +567,7 @@ public class GtnController  extends ErrorHandlingController {
 					if(gtnCheckPrintService.isBankMappingValid(printJob.getInvoiceGroupId())){
 						String batchType = timecardService.getBatchTypeByInvoiceGroupId(printJob.getInvoiceGroupId());
 						if(batchType.equalsIgnoreCase(PENSION_BATCH)) {
-							gtnCalculationService.setAutoChecksPrinted(printJob.getInvoiceGroupId());
+							gtnCalculationService.setChecksPrintedDateAndPayDateForPensionOnlyBatch(printJob.getInvoiceGroupId());
 							continue;
 						}
 						commonDao.saveAPILog(methodName, step, "IsBankMappingValid Condition is True for invoice group "+printJob.getInvoiceGroupId(),printJob.getUserId()+"");

@@ -1503,6 +1503,11 @@ import com.symmetry.ste.FederalFilingStatus;
 			}			
 		}
 		return calculatedTaxes;
-	}	
+	}
+
+	@Override
+	public int setChecksPrintedDateAndPayDateForPensionOnlyBatch(Long invoiceGroupId){
+		return gtnCalculationDao.setChecksPrintedDateAndPayDateForPensionOnlyBatch(invoiceGroupId);
+	}
 }
 
