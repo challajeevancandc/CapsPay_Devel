@@ -200,22 +200,22 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			StringBuilder sortParams = new StringBuilder();
 			
 			if ("projectName".equalsIgnoreCase(sortColumn)) {
-				sortParams.append("projectName " + sortOrder);
+				sortParams.append("projectName ").append(sortOrder);
 			} else {
 				if ("description".equalsIgnoreCase(sortColumn)) {
-					sortParams.append("description " + sortOrder);
+					sortParams.append("description ").append(sortOrder);
 				} else if ("contractType".equalsIgnoreCase(sortColumn)) {
-					sortParams.append("contractType " + sortOrder);
+					sortParams.append("contractType ").append(sortOrder);
 				} else if ("isActive".equalsIgnoreCase(sortColumn)) {
-					sortParams.append("isActive " + sortOrder);
+					sortParams.append("isActive " ).append(sortOrder);
 				} else if ("numberOfBatches".equalsIgnoreCase(sortColumn)) {
-					sortParams.append("numberOfBatches " + sortOrder);
+					sortParams.append("numberOfBatches " ).append(sortOrder);
 				} else if ("contactName".equalsIgnoreCase(sortColumn)) {
-					sortParams.append("contactName " + sortOrder);
+					sortParams.append("contactName " ).append(sortOrder);
 				} else if ("jobNumber".equalsIgnoreCase(sortColumn)) {
-					sortParams.append("jobNumber " + sortOrder);
+					sortParams.append("jobNumber " ).append(sortOrder);
 				} else {
-					sortParams.append("projectName " + sortOrder);
+					sortParams.append("projectName " ).append(sortOrder);
 				}
 			}
 			
@@ -476,7 +476,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					} else {
 						projectLocationDto = projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
 
-						if (StringUtils.isBlank(projectLocationDto.getGeocode())) {
+						if (projectLocationDto.getGeocode()!=null && projectLocationDto.getGeocode().isEmpty()) {
 							projectDto.setMessage("Project Location 1 ERROR");
 							return projectDto;
 						} else {
@@ -523,8 +523,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						throw new Exception("Project Location 2 ERROR");
 					} else {
 						projectLocationDto  = projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
-	
-						if (StringUtils.isBlank(projectLocationDto.getGeocode())) {
+						if (projectLocationDto.getGeocode()==null || projectLocationDto.getGeocode().isEmpty()) {
 							projectDto.setMessage("Project Location 2 ERROR");
 							return projectDto;
 						} else {
@@ -572,7 +571,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					} else {
 						projectLocationDto = projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
 
-						if (StringUtils.isBlank(projectLocationDto.getGeocode())) {
+						if (projectLocationDto.getGeocode()==null || projectLocationDto.getGeocode().isEmpty()) {
 							projectDto.setMessage("Project Location 3 ERROR");
 							return projectDto;
 						} else {
@@ -620,7 +619,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					} else {
 						projectLocationDto = projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
 	
-						if (StringUtils.isBlank(projectLocationDto.getGeocode())) {
+						if (projectLocationDto.getGeocode()==null || projectLocationDto.getGeocode().isEmpty()) {
 							projectDto.setMessage("Project Location 4 ERROR");
 							return projectDto;
 						} else {
@@ -711,13 +710,13 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			
 			for (Filter filter : filterList) {
 				if ("projectName".equals(filter.getProperty())) {
-					filterParams.append(" AND projectName LIKE '%" + filter.getValue() + "%'");	
+					filterParams.append(" AND projectName LIKE '%" ).append(filter.getValue()).append("%'");
 				} else if ("description".equals(filter.getProperty())) {
-					filterParams.append(" AND description LIKE '%" + filter.getValue() + "%'");	
+					filterParams.append(" AND description LIKE '%" ).append(filter.getValue()).append("%'");
 				} else if ("contractType".equals(filter.getProperty())) {
-					filterParams.append(" AND contractType LIKE '%" + filter.getValue() + "%'");	
+					filterParams.append(" AND contractType LIKE '%" ).append(filter.getValue()).append("%'");
 				} else if ("jobNumber".equals(filter.getProperty())) {
-					filterParams.append(" AND jobNumber LIKE '%" + filter.getValue() + "%'");	
+					filterParams.append(" AND jobNumber LIKE '%" ).append(filter.getValue()).append("%'");
 				}
 			}
 		} else {
@@ -823,12 +822,13 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				if(addMemberToOrgResponse == null || addMemberToOrgResponse.getErrors() != null){
 					message.setLength(0);
 					message.append(addMemberToOrgResponse == null ? "Error contacting Studio+. 400 Error."
-							: "Error while adding coordinators to folders of the client "+projectDto.getClientName()+" for below reason\n");
-					for(int i=0; i<addMemberToOrgResponse.getErrors().length; i++) {
-						message.append("-  "+addMemberToOrgResponse.getErrors()[i].getMessage()+"\n");
-					//	logger.error(addMemberToOrgResponse.getErrors()[i].getMessage());
+							: "Error while adding coordinators to folders of the client ".concat(projectDto.getClientName()).concat(" for below reason\n"));
+					if(addMemberToOrgResponse!=null && addMemberToOrgResponse.getErrors() != null){
+						for(int i=0; i<addMemberToOrgResponse.getErrors().length; i++) {
+							message.append("-  ").append(addMemberToOrgResponse.getErrors()[i].getMessage()).append("\n");
+						}
 					}
-					commonDao.saveAPILog(methodName, "Studio",projectDto.getProjectId() +":Error while adding coordinators to the folders for client "+projectDto.getClientName(),"");
+					commonDao.saveAPILog(methodName, "Studio",projectDto.getProjectId() +":Error while adding coordinators to the folders for client "+projectDto.getClientName() +" with error messages "+message,"");
 					throw new Exception("Error while adding coordinators to the folders for client "+projectDto.getClientName());
 				}else {
 					clientService.insertStudioPlusUserPermision(fileDataVO,coordinator,projectDto.getUpdateUser(),StudioPlusPermisionEnum.CAPS_SUPERVISOR.getValue());
@@ -850,10 +850,11 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				if(removeMemberToOrgResponse == null || removeMemberToOrgResponse.getErrors()!=null) {
 					message.setLength(0);
 					message.append(removeMemberToOrgResponse == null ? "Error contacting Studio+. 400 Error."
-							: "Error while removing coordinators from folders of the client "+projectDto.getClientName()+" for below reason \n");
-					for(int i=0; i<removeMemberToOrgResponse.getErrors().length; i++) {
-						message.append("-  "+removeMemberToOrgResponse.getErrors()[i].getMessage()+"\n");
-					//	logger.error(removeMemberToOrgResponse.getErrors()[i].getMessage());
+							: "Error while removing coordinators from folders of the client ".concat(projectDto.getClientName()).concat(" for below reason \n"));
+					if(removeMemberToOrgResponse!=null && removeMemberToOrgResponse.getErrors()!=null) {
+						for (int i = 0; i < removeMemberToOrgResponse.getErrors().length; i++) {
+							message.append("-  " ).append(removeMemberToOrgResponse.getErrors()[i].getMessage()).append("\n");
+						}
 					}
 					commonDao.saveAPILog(methodName, "Studio",projectDto.getProjectId() +":Error while removing coordinators to the folders for client "+projectDto.getClientName(),"");
 					throw new Exception("Error while removing coordinators from the folders for client "+projectDto.getClientName());
@@ -1070,7 +1071,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			if (StringUtils.isNotBlank(projectDto.getDescription()) && CommonUtil.nullCheck(projectDto.getDescription().length()) > 255) {
 				message += message.length() > 0 ? " | " : "" + "Description can not exceed 255 characters.";
 			}
-			if (StringUtils.isBlank(CommonUtil.nullCheck(projectDto.getProjectName()))) {
+			if (CommonUtil.nullCheck(projectDto.getProjectName()).isEmpty()) {
 				message += message.length() > 0 ? " | " : "" + CommonUtil.invalidParams.getMessage();
 			} else if (projectDto.getProjectName().length() >= 46) {
 				message += message.length() > 0 ? " | " : "" + "Project name can not exceed 45 characters.";
@@ -1489,26 +1490,27 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 
 	@Override
 	public String projectCoordinatorValidations(SecurityUserDto projectUser) throws Exception {
+         if(projectUser!=null) {
+			 if (CommonUtil.nullCheck(projectUser.getEmail()).isEmpty()) {
+				 return CommonUtil.invalidParams.getMessage();
+			 } else if (projectUser.getEmail()!=null && projectUser.getEmail().length() > 100) {
+				 return "Email should not exceed 100 characters";
+			 } else if (!Pattern.matches(ApplicationConstants.Us_Email_REGEX, CommonUtil.nullCheck(projectUser.getEmail().trim()))) {
+				 return "Email can accept only characters A-Z , '-' , '.' '&'and ' '  '''  '\"' This field should be an email address in the format \"user@example.com";
+			 }
+			 if (projectUser.getFirstName()!=null && !projectUser.getFirstName().isEmpty() && projectUser.getFirstName().length() > 100) {
+				 return "First Name should not exceed 100 characters";
 
-		if(StringUtils.isBlank(CommonUtil.nullCheck(projectUser.getEmail()))){
-			return  CommonUtil.invalidParams.getMessage() ;
-		}else if(projectUser.getEmail().length()>100) {
-			return  "Email should not exceed 100 characters" ;
-		}else if (!Pattern.matches(ApplicationConstants.Us_Email_REGEX, CommonUtil.nullCheck(projectUser.getEmail().trim()))) {
-			return "Email can accept only characters A-Z , '-' , '.' '&'and ' '  '''  '\"' This field should be an email address in the format \"user@example.com" ;
-		}
-		if(!StringUtils.isBlank(projectUser.getFirstName()) && projectUser.getFirstName().length()>100) {
-			return "First Name should not exceed 100 characters" ;
-
-		}
-		if(!StringUtils.isBlank(projectUser.getLastName()) && projectUser.getLastName().length()>200){
-			return "Last Name should not exceed 200 characters" ;
-		}
-		if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectUser.getPhone()))){
-			projectUser.setPhone(null);
-		}else if (!Pattern.matches(ApplicationConstants.PhoneNumber_REGEX, projectUser.getPhone().trim())) {
-			return " Phone Number can accept Minimum of 8 Maximum of 15 Digits " ;
-		}
+			 }
+			 if (projectUser.getLastName() != null && !projectUser.getLastName().isEmpty() && projectUser.getLastName().length() > 200) {
+				 return "Last Name should not exceed 200 characters";
+			 }
+			 if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectUser.getPhone()))) {
+				 projectUser.setPhone(null);
+			 } else if (!Pattern.matches(ApplicationConstants.PhoneNumber_REGEX, projectUser.getPhone().trim())) {
+				 return " Phone Number can accept Minimum of 8 Maximum of 15 Digits ";
+			 }
+		 }
 		return ApplicationConstants.EMPTY_STRING;
 	}
 

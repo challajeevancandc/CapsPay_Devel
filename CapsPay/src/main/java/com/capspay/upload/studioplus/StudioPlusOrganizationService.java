@@ -357,7 +357,7 @@ public class StudioPlusOrganizationService {
 		fileDetailsVo.setClientOrganizationId(projectInfoVO.getClientOrgId());
 		fileDetailsVo.setStudioPlusRequest(true);
 		fileDetailsVo.setStudioPlusUserRequest(true);
-		fileDetailsVo.setFileExtn(StringUtils.isEmpty(fileUploadDto.getFileExtension()) ? null : fileUploadDto.getFileExtension());
+		fileDetailsVo.setFileExtn(fileUploadDto.getFileExtension()==null || fileUploadDto.getFileExtension().isEmpty() ? null : fileUploadDto.getFileExtension());
 		String getWeekStartDateByBatchId = batchDao.getWorkStartDateByBatchId(CommonUtil.nullCheck(fileUploadDto.getSourceId()));
 		fileUploadDto.setWeekStartDate(getWeekStartDateByBatchId);
 
@@ -365,14 +365,14 @@ public class StudioPlusOrganizationService {
 		try {
 			if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
 				if(projectInfoVO.getIsStudioPlusClientFolderCreated() != null && projectInfoVO.getIsStudioPlusClientFolderCreated() > 0) {
-					logger.debug(fileUploadDto.getClientId()+" - > Client onboarded");	
+					logger.info(fileUploadDto.getClientId()+" - > Client onboarded");
 					if(projectInfoVO.getIsStudioPlusFolderCreated() == null || projectInfoVO.getIsStudioPlusFolderCreated() == 0) {
 						//Create Org structure on Studio+
-						logger.debug(fileUploadDto.getSource()+" - "+fileUploadDto.getSourceId()+" -> org creation"+fileUploadDto.getClientId()+"|"+fileUploadDto.getProjectId());
+						logger.info(fileUploadDto.getSource()+" - "+fileUploadDto.getSourceId()+" -> org creation"+fileUploadDto.getClientId()+"|"+fileUploadDto.getProjectId());
 						CreateOrgResponse createOrgResponse = this.createOrgProcess(fileDetailsVo);
 						if(createOrgResponse.getErrors() == null) {
 							projectDao.updateStudioPlusOrgStatus(fileDetailsVo.getProjectId(), 1);
-							logger.debug("Folder creation done");
+							logger.info("Folder creation done for ProjectId"+fileDetailsVo.getProjectId());
 							List<StudioPlusClientCoordinatorDto> coordinatorList = clientService.getclientCoordinatorList(fileDetailsVo.getClientId());
 							for(StudioPlusClientCoordinatorDto coordinator : coordinatorList ) {
 								studioPlusUserService.addUserToOrgProcess(fileDetailsVo, coordinator);
@@ -422,9 +422,9 @@ public class StudioPlusOrganizationService {
 		
 		Map<String, String> studioPlusMap = new HashMap<>();
 		String[]filename=fileDataVO.getFileName().split("_");
-		StringBuffer name = new StringBuffer();
+		StringBuilder name = new StringBuilder();
 		for(int i=0; i<filename.length-2; i++) {
-			name.append(i==0 ? filename[i] : "_"+filename[i]);
+			name.append(i==0 ? filename[i] : "_".concat(filename[i]));
 		}
 		fileDataVO.setUploadFileName(name.toString());
 		if(StringUtils.isNotEmpty(fileUploadDto.getWeekStartDate())) {

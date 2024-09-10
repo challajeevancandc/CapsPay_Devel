@@ -89,7 +89,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 
 				if (projectLocationDto.getCountry().equalsIgnoreCase("US") && projectLocationDto.getDeleted() == 0) {
 					
-					if (StringUtils.isBlank(projectLocationDto.getCity())) {
+					if (projectLocationDto.getCity()==null || projectLocationDto.getCity().isEmpty()) {
 						String zipCode = projectLocationDto.getZip();
 						
 						if (zipCode.length() > 5) {
@@ -130,7 +130,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 							
 							projectLocationDto.setAddress1(avd.getNormalizedAddress1());
 							
-							if (StringUtils.isBlank(projectLocationDto.getCity())) {
+							if (projectLocationDto.getCity()==null || projectLocationDto.getCity().isEmpty()) {
 								projectLocationDto.setCity(avd.getNormalizedCity());
 							}
 							projectLocationDto.setState(avd.getNormalizedState());
@@ -182,7 +182,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 
 				if (projectLocationDto.getDeleted() == 0&&  projectLocationDto.getCountry().equalsIgnoreCase("US")  ) {
 					
-					if (StringUtils.isBlank(projectLocationDto.getCity())) {
+					if (projectLocationDto.getCity()==null || projectLocationDto.getCity().isEmpty()) {
 						String zipCode = projectLocationDto.getZip();
 						
 						if (zipCode.length() > 5) {
@@ -230,7 +230,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 							}
 							projectLocationDto.setAddress1(avd.getNormalizedAddress1());
 							
-							if (StringUtils.isBlank(projectLocationDto.getCity())) {
+							if (projectLocationDto.getCity()==null || projectLocationDto.getCity().isEmpty()) {
 								projectLocationDto.setCity(avd.getNormalizedCity());
 							}
 							projectLocationDto.setState(avd.getNormalizedState());
@@ -315,7 +315,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 			
 			if (coordinatorsEmails.size() > 0) {
 				coordinatorsEmails.add(environment.getProperty("TAX_INCENTIVE_EMAIL"));
-				ccmails = StringUtils.join(coordinatorsEmails, ',');
+				ccmails = String.join(",", coordinatorsEmails);
 				emailService.sendEmail(ccmails, ApplicationConstants.EMPTY_STRING, subject, message);
 			}
 		}
@@ -386,8 +386,8 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 
 		if (CommonUtil.nullCheck(projectLocation.getLocationId()) == 0
 				|| ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectLocation.getZip()))
-				|| StringUtils.isBlank(CommonUtil.nullCheck(projectLocation.getState()))
-				|| StringUtils.isBlank(CommonUtil.nullCheck(projectLocation.getCountry()))) {
+				|| CommonUtil.nullCheck(projectLocation.getState()).isEmpty()
+				|| CommonUtil.nullCheck(projectLocation.getCountry()).isEmpty()) {
 			message = message + CommonUtil.invalidParams.getMessage();
 			return message;
 		}
