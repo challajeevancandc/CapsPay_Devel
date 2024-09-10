@@ -13,8 +13,8 @@ CREATE PROCEDURE [CapsPay].[usp_post_gtn_by_invg] @P_Invoice_Group_Id       BIGI
                                                   @P_Error_Message          VARCHAR(255) OUTPUT,
                                                   @P_Is_Check_Printing      INT = 0,
                                                   @P_IsAdjust_Taxes_Billing INT = 0
-AS    
-SET NOCOUNT ON;
+AS
+    SET NOCOUNT ON;
   BEGIN
       DECLARE @V_Missing_Workers_Comp_Tc_Count INT= 0;
       DECLARE @V_Already_Inserted_Workers_Comp INT= 0;
@@ -356,6 +356,70 @@ SET NOCOUNT ON;
                   INCLUDE(Sui_state);
 
 			DROP TABLE IF EXISTS #tmp_employee_gross
+
+				  SELECT     Ps.eor_employee_id,
+                           CASE
+                             WHEN Ig.eor_id = 1
+                                  AND Loc.country = 'US' THEN
+                               Tcg.work_state
+                             ELSE
+                               COALESCE(Emp_addr.state, sui_state.sui_state, tcg.work_state)
+                           END AS Work_state,
+                           Tch.timecard_header_id,
+                           SUM(Tcg.pay_amount) AS Gross_amount,
+						   tcg.isExcludeFromWCompValidation
+                INTO       #tmp_employee_gross
+                FROM       Capspay.Ps_Pay_Sheet ps
+                INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.pay_sheet_id = Ps.pay_sheet_id
+                                                             AND Tch.is_deleted = 0
+                INNER JOIN #tmp_gross_lines tcg ON Tcg.timecard_header_id = Tch.timecard_header_id
+                INNER JOIN Capspay.Pr_Invoice_Group ig ON Ig.invoice_group_id = Ps.invoice_group_id
+                                                          AND Ig.is_deleted = 0
+                INNER JOIN Capspay.Eo_Eor_Employee emp ON Emp.eor_employee_id = Ps.eor_employee_id
+                                                          AND Emp.is_deleted = 0
+                INNER JOIN Capspay.Eo_Eor_Employee_Address emp_addr ON Emp.eor_employee_id = Emp_addr.eor_employee_id
+                                                                       AND Emp_addr.eor_employee_address_id = Ps.eor_employee_address_res_id
+                                                                       AND Emp_addr.is_deleted = 0
+                INNER JOIN Capspay.Cl_Client cl ON Cl.client_id = Ig.client_id
+                                                   AND Cl.is_deleted = 0
+                INNER JOIN Capspay.Cf_Wc_Group wcg ON Wcg.wc_group_id = Cl.wc_group_id
+                                                      AND Wcg.is_deleted = 0
+                INNER JOIN Capspay.Cf_Wc_State wcst ON Wcst.wc_group_id = Wcg.wc_group_id
+                                                       AND Wcst.is_deleted = 0
+                INNER JOIN Capspay.Cf_Wc_Code cfc ON Cfc.wc_code_id = Wcst.wc_code_id
+                                                     AND Cfc.is_deleted = 0
+                INNER JOIN Capspay.Su_Location loc ON Loc.location_id = Tcg.location_id
+                                                      AND Loc.is_deleted = 0
+                LEFT JOIN  #tmp_employee_sui_state sui_state ON sui_state.eor_employee_id = ps.eor_employee_id
+                WHERE      Ps.is_deleted = 0
+                           AND Ps.invoice_group_id = @P_Invoice_Group_Id
+                           AND Tcg.is_compable = 1
+                           AND NOT EXISTS (SELECT     Sched_occ.schedule_occupation_id
+                                           FROM       Capspay.Ps_Pay_Sheet ps
+                                           INNER JOIN Capspay.Tc_Timecard_Header tch ON Ps.pay_sheet_id = Tch.pay_sheet_id
+                                           INNER JOIN Capspay.Em_Occupation occ ON Occ.occupation_id = Tch.occupation_id
+                                           INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON Occ.schedule_occupation_id = Sched_occ.schedule_occupation_id
+                                           WHERE      Tch.is_deleted = 0
+                                                      AND Ps.is_deleted = 0
+                                                      AND Ps.invoice_group_id = @P_Invoice_Group_Id
+                                                      AND (Sched_occ.wcomp_type_code LIKE '%NC%'
+                                                            OR Sched_occ.wcomp_type_code LIKE '%NO WC'
+                                                            OR Sched_occ.wcomp_type_code = 'NONE'))
+                GROUP      BY
+                  Ps.eor_employee_id,
+                  Tch.timecard_header_id,
+				  tcg.isExcludeFromWCompValidation,
+                  CASE
+                    WHEN Ig.eor_id = 1
+                         AND Loc.country = 'US' THEN
+                      Tcg.work_state
+                    ELSE
+                      COALESCE(Emp_addr.state, sui_state.sui_state, tcg.work_state)
+                  END
+                HAVING
+                  SUM(Tcg.pay_amount) > 1;
+
+			DROP TABLE IF EXISTS #tmp_employee_gross_for_wc
                 SELECT     Ps.eor_employee_id,
                            CASE
                              WHEN Ig.eor_id = 1
@@ -369,7 +433,7 @@ SET NOCOUNT ON;
 						               tcg.isExcludeFromWCompValidation,
 						               tcg.Is_Compable,
 						               tcg.is_worked_hours,wcst.Is_Based_On_Hours
-                 INTO       #tmp_employee_gross
+                 INTO       #tmp_employee_gross_for_wc
 			 FROM       Capspay.Ps_Pay_Sheet ps
                 INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.pay_sheet_id = Ps.pay_sheet_id
                                                              AND Tch.is_deleted = 0
@@ -459,7 +523,7 @@ SET NOCOUNT ON;
 				  			IF NOT EXISTS
 			(
 			    SELECT 1
-			    FROM #tmp_employee_gross t1
+			    FROM #tmp_employee_gross_for_wc t1
 			    WHERE t1.Is_Compable = 1
 			          AND t1.is_worked_hours = 0
 			          AND t1.Work_state = 'WA'
@@ -522,13 +586,13 @@ SET NOCOUNT ON;
                 SELECT    DISTINCT NULL AS Invoice_id,
                            NULL AS Invoice_sheet_id,
                            'GTN' AS Message_type,
-                           concat(Emp_m.ssn, ' - ', Emp_m.first_name, ' ', Emp_m.last_name, ' no Workers Comp billed for state ', ws.work_state) AS [Message],
+                           concat(Emp_m.ssn, ' - ', Emp_m.first_name, ' ', Emp_m.last_name, ' no Workers Comp billed for state ', t1.work_state) AS [Message],
                            0 AS Deleted,
                            GETDATE() AS Created_on,
                            @P_User_Id AS Created_by,
                            @P_Invoice_Group_Id,
                            'E' AS Severity
-               FROM       #tmp_employee_gross t1
+            FROM       #tmp_employee_gross t1
                 INNER JOIN Capspay.Eo_Eor_Employee emp ON Emp.eor_employee_id = T1.eor_employee_id
                 INNER JOIN Capspay.Eo_Eor_Employee_Master emp_m ON Emp_m.eor_employee_master_id = Emp.eor_employee_master_id
                                                                    AND Emp_m.is_deleted = 0
@@ -539,6 +603,12 @@ SET NOCOUNT ON;
                            AND T2.work_state IS NULL
                            AND @V_Reissue_Batch = 0
 						   AND t1.isExcludeFromWCompValidation = 0
+						  AND t1.Work_state NOT IN ( SELECT  it1.Work_state
+			    FROM #tmp_employee_gross_for_wc it1
+			    WHERE it1.Is_Compable = 1
+			          AND it1.is_worked_hours = 0
+			          AND it1.Work_state = 'WA'
+			          AND it1.Is_Based_On_Hours = 1)
 						   SELECT @V_Missing_Workers_Comp_Tc_Count = @@ROWCOUNT;
 						   END
 						 END
