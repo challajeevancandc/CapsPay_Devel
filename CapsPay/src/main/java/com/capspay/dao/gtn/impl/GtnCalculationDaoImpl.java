@@ -988,4 +988,10 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		params.put("invoiceTotal",invoiceTotal);
 		return sessionTemplate.update("gtnCalculationSqlMap.updateInvoiceTotalForNonSymmetry", params);
 	}
+
+	@Override
+	public int setChecksPrintedDateAndPayDateForPensionOnlyBatch(Long invoiceGroupId){
+		return sessionTemplate.update("gtnCalculationSqlMap.updateChecksPrintedDateAndPayDateForPensionOnlyBatch", invoiceGroupId);
+		}
+
 }

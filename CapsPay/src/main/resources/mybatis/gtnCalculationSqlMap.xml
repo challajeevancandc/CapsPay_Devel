@@ -932,4 +932,9 @@
 	<select id="updateInvoiceTotalForNonSymmetry" parameterType="java.util.Map" resultType="java.lang.Integer">
 		EXEC CapsPay.insert_non_symmnetry_taxes_calc_on_invoice_total #{invoiceGroupId},#{updateUser},#{invoiceTotal};
 	</select>
+
+	<update id="updateChecksPrintedDateAndPayDateForPensionOnlyBatch" parameterType="java.lang.Long">
+		UPDATE capspay.pr_invoice_group SET Is_Checks_Printed=1, Check_Print_Date=convert(date,sysdatetime()),pay_date=convert(date,sysdatetime()), Is_Ready_To_Print=0
+		WHERE Invoice_Group_Id= #{invoiceGroupId}
+	</update>
 </mapper>
