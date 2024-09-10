@@ -1952,8 +1952,8 @@ public class ExternalController extends ErrorHandlingController {
                                             for(ClientCoordinatorDto coordinator : coordinatorList) {
                                                 String subject = "File review completed for batch - "+batchId;
                                                 msg.append("Hi "+coordinator.getClientCoordinatorName()+",\n\nReview of timecards for batch "+batchId+" is completed.");
-                                                msg.append(" Please perform the needful updates").append("\n" );
-                                                msg.append("\n\nThanks\nCapsPay Team");
+                                                msg.append(" Please perform the needful updates.").append("\n" );
+                                                msg.append("\n\nThanks,\nCapsPay Team");
                                                 automationTimecardService.sendEmail(coordinator.getEmail(), subject, msg.toString());
                                                 msg.setLength(0);
                                             }
