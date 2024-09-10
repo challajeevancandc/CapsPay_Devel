@@ -19,8 +19,15 @@ BEGIN
     DECLARE @parameterName VARCHAR(50);
     DECLARE @where NVARCHAR(MAX)
         = N' Where is_deleted=0 '
-          + IIF(ISNULL(@P_Search_Value, '') = '', '', 'AND client_id in (' + @P_Search_Value + ')');
+          + IIF(ISNULL(@P_Search_Value, '') = '', '', 'AND client_id in (' + @P_Search_Value + ')');   
+    DECLARE @P_Hollywood_Report_Id BIT =0
 
+	  SELECT @P_Hollywood_Report_Id=1
+		  FROM CapsPay.Rp_Report WHERE Report_Name IN
+							(						
+							'Sick Time Accrual (West Hollywood)',
+							'Sick Time Accrual Excel (West Hollywood)'
+							) AND report_id=@P_Report_Id
     DECLARE @filter NVARCHAR(MAX);
     DECLARE @orderBy NVARCHAR(MAX);
 
@@ -106,6 +113,33 @@ BEGIN
               + N','''') as sourceReportValue From CapsPay.' + @sourceTable + @where + @orderBy ;
 
         --PRINT @sql;
+        EXEC sp_executesql @sql;
+		RETURN;
+    END
+ else IF (@parameterName = 'pRuleName' AND  @P_Hollywood_Report_Id=0)
+	BEGIN
+        SET @where = N' Where is_deleted=0 and is_active=1 and isnull(' + @sourceDisplayValue + N','''')!='''''
+          + IIF(ISNULL(@P_Search_Value, '') = '', '', 'AND client_id in (' + @P_Search_Value + ')');
+        SET @sql
+            = N'Select Distinct isnull(' + @sourceDisplayValue + N','''') as sourceDisplayValue, isnull(' + @sourceReportValue
+              + N','''') as sourceReportValue From CapsPay.' + @sourceTable + @where + @orderBy ;
+
+        --PRINT @sql;
+        EXEC sp_executesql @sql;
+		RETURN;
+    END    
+	else IF (@parameterName = 'pRuleName' AND @P_Hollywood_Report_Id=1 )
+	BEGIN
+       
+        SET @sql
+            = N'SELECT isnull(sr.Rule_Name,'''') as sourceDisplayValue,isnull(sr.Rule_Id,0) as sourceReportValue       
+        FROM CapsPay.Sick_Time_Accrual_Rule sr
+        WHERE sr.Rule_Name IN ( ''CA WEST HOLLYWOOD COMPENSATED SICK'', ''CA WEST HOLLYWOOD COMPENSATED PTO'',
+                                ''CA WEST HOLLYWOOD UNCOMPENSATED LEAVE''
+                              )
+              AND sr.Is_Deleted = 0
+              AND sr.Is_Active = 1'
+       -- PRINT @sql;
         EXEC sp_executesql @sql;
 		RETURN;
     END
