@@ -21,21 +21,40 @@ WHERE  ig.is_deleted = 0 AND ig.Invoice_Group_Id = @V_Invoice_Group_Id),
 reportGroupId
 AS
 (
-SELECT TOP 1
-		COALESCE(pb.Report_Group_Id,project.Report_Group_Id,cl.Report_Group_Id) AS reportGroupId,
-		igDetails.projectId,
-		igDetails.clientId,
-		project.Proj_Name as projName,
-	    igDetails.status,
-	    igDetails.payDate,
-	    igDetails.bankId,
-	    igDetails.invoiceGroupId,
-		project.Disk_Format_Id as projDiskFormatId,
+SELECT DISTINCT
+		COALESCE(pb.Report_Group_Id,proj.Report_Group_Id,cl.Report_Group_Id) AS reportGroupId,
+		ig.projectId,
+		ig.clientId,
+		proj.Proj_Name as projName,
+	    ig.status,
+	    ig.payDate,
+	    ig.bankId,
+	    ig.invoiceGroupId,
+		proj.Disk_Format_Id as projDiskFormatId,
 		cl.Disk_Format_Id as clientDiskFormatId
-FROM    igDetails 
-INNER JOIN CapsPay.cl_project project WITH (NOLOCK) ON igDetails.projectId = project.Project_Id and project.is_deleted=0
-INNER JOIN CapsPay.Cl_Client cl WITH (NOLOCK) ON cl.Client_Id = project.Client_Id AND cl.Is_Deleted=0
-INNER JOIN CapsPay.Pa_Batch pb ON pb.Project_Id = project.Project_Id AND pb.Is_Deleted = 0)
+FROM    igDetails ig
+ JOIN CapsPay.Pr_Invoice inv
+        ON inv.Invoice_Group_Id = ig.invoiceGroupId
+           AND inv.Is_Deleted = 0
+    JOIN CapsPay.Pa_Batch pb
+        ON pb.Invoice_Id = inv.Invoice_Id
+           AND pb.Is_Deleted = 0
+    JOIN CapsPay.Cl_Project proj
+        ON proj.Project_Id = pb.Project_Id
+           AND proj.Is_Deleted = 0
+    JOIN CapsPay.Cl_Client cl
+        ON cl.Client_Id = proj.Client_Id
+           AND cl.Is_Deleted = 0
+    JOIN CapsPay.Rp_Report_Group rg
+        ON rg.Report_Group_Id = COALESCE(pb.Report_Group_Id, proj.Report_Group_Id, cl.Report_Group_Id)
+           AND rg.Is_Deleted = 0
+    JOIN CapsPay.Rp_Report_Group_Detail rgd
+        ON rgd.Report_Group_Id = rg.Report_Group_Id
+           AND rgd.Is_Deleted = 0
+    INNER JOIN CapsPay.Rp_Report rpt
+        ON rpt.Report_Id = rgd.Report_Id
+           AND rpt.Is_Deleted = 0
+           AND rpt.Is_Check = 1)
 
 		SELECT     
 			report.report_id AS reportId,
