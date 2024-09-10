@@ -554,8 +554,8 @@ public class TestController extends ErrorHandlingController {
             String methodName = new Throwable().getStackTrace()[0].getMethodName();
             commonDao.saveAPILog(methodName,"getAddressDetailsSize" ,"Size of address list fetched from DB: "+addressDetails.size(), null);
             List<Map<String, String>> mismatchAddressDetails = new ArrayList<>();
-            AddressVerificationData addressVerificationData = new AddressVerificationData();
             for (Map<String, String> addressDetail : addressDetails) {
+                AddressVerificationData addressVerificationData = new AddressVerificationData();
                 addressVerificationData.setOriginalAddress1(addressDetail.get("addrLine1"));
                 addressVerificationData.setOriginalAddress2(addressDetail.get("addrLine2"));
                 addressVerificationData.setOriginalState(addressDetail.get("state"));
