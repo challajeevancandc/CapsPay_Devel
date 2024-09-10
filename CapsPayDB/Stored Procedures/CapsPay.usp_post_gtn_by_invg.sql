@@ -562,7 +562,6 @@ AS
 						   SELECT @V_Missing_Workers_Comp_Tc_Count = @@ROWCOUNT;
 						   SELECT @V_Already_Inserted_Workers_Comp =@@ROWCOUNT;
 						   END
-						   SELECT @V_Already_Inserted_Workers_Comp
 						  IF ISNULL(@V_Already_Inserted_Workers_Comp, 0) <= 0
             BEGIN
                 DROP TABLE IF EXISTS #Work_state;
