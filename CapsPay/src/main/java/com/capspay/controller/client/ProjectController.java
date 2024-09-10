@@ -220,12 +220,16 @@ public class ProjectController extends ErrorHandlingController {
 		String jobType="project",paramId=projectId+"",methodName= new Throwable().getStackTrace()[0].getMethodName();
 		AuthResponse authResp=commonController.fmsAuthentication(jobType);
 		if(authResp==null){
-			throw new Exception("no auth response found for project "+projectId);
+			commonDao.saveAPILog(methodName,paramId, "no auth response found for project "+projectId,"");
+			return;
+			//throw new Exception("no auth response found for project "+projectId);
 		}
 		FileDataVO fileDataVO = null;
 		fileDataVO=projectDao.getProjectFMSOrgDetailsByProjectId(projectId);
 		if(fileDataVO==null) {
-			throw new Exception("error in getting project details for project "+paramId);
+			commonDao.saveAPILog(methodName,paramId, "error in getting project details for project "+paramId+" errorMessage " ,"");
+			return;
+			//throw new Exception("error in getting project details for project "+paramId);
 		}
 		fileDataVO.setJobType(jobType);
 		if(CommonUtil.nullCheck(fileDataVO.getClientOrganizationId())>0) {
