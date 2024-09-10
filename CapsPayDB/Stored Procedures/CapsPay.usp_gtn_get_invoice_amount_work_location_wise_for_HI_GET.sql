@@ -1,4 +1,8 @@
-CREATE PROCEDURE CapsPay.usp_gtn_get_work_location_for_HI_GET @P_Invoice_Group_Id BIGINT
+SET QUOTED_IDENTIFIER ON;
+SET ANSI_NULLS ON;
+GO
+
+CREATE PROCEDURE CapsPay.usp_gtn_get_invoice_amount_work_location_wise_for_HI_GET @P_Invoice_Group_Id BIGINT
 AS
 BEGIN
     DROP TABLE IF EXISTS #tmp_invoice_group_id;
@@ -70,8 +74,8 @@ BEGIN
 
     IF NOT EXISTS (SELECT 1 FROM #tmp_invoice_group_id WHERE Work_State = 'HI')
     BEGIN
-     --   EXEC CapsPay.usp_get_all_invoice_total @P_Invoice_Group_Id = @P_Invoice_Group_Id;
-        SELECT 1 AS hIlocationDoesnotExsits;
+        EXEC CapsPay.usp_get_all_invoice_total @P_Invoice_Group_Id = @P_Invoice_Group_Id,@P_Details = null;
+        --SELECT 0 AS invoiceAmount;
     END;
 
     -- Execute both procedures when 'HI' and other states are present
@@ -85,16 +89,17 @@ BEGIN
          )
     BEGIN
 
-      --  EXEC CapsPay.usp_get_all_invoice_total @P_Invoice_Group_Id = @P_Invoice_Group_Id;
-       -- EXEC CapsPay.usp_update_invoice_total_for_HI_GET @P_Invoice_Group_Id = @P_Invoice_Group_Id;
-        SELECT 2 AS multipleLocationsExsits;
+        --EXEC CapsPay.usp_get_all_invoice_total @P_Invoice_Group_Id = @P_Invoice_Group_Id;
+        --EXEC CapsPay.usp_update_invoice_total_for_HI_GET @P_Invoice_Group_Id = @P_Invoice_Group_Id;
+        SELECT 0 AS invoiceAmount;
     END;
 
     -- Execute only usp_update_invoice_total_for_HI_GET when no 'HI' is present
 
     ELSE
     BEGIN
-        --EXEC CapsPay.usp_update_invoice_total_for_HI_GET @P_Invoice_Group_Id = @P_Invoice_Group_Id;
-        SELECT 3 AS onlyHiLocationExsits;
+        EXEC CapsPay.usp_get_all_invoice_total @P_Invoice_Group_Id = @P_Invoice_Group_Id,@P_Details = null;
+
+        --SELECT 0 AS invoiceAmount;
     END;
 END;
