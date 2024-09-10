@@ -508,6 +508,7 @@ AS
            job_desc               VARCHAR(255),
            g_hours                DECIMAL(9, 2),
            g_gross                DECIMAL(20, 6),
+		   Pensionalable_wages	  DECIMAL(20,6),
            --fed_id                 VARCHAR(11),
            --loan_out_corp_name     VARCHAR(45),
            work_start_date        DATE,
@@ -522,6 +523,8 @@ AS
            --benefit_group          VARCHAR(10),
            is_negative_adjustment BIT,
            --fringe_effective_date  DATE,
+		   Location_Id			  VARCHAR(50),
+		   Week_ending_date       DATE,
            row_num                INT
         )
 
@@ -570,6 +573,7 @@ AS
                               sched_occ.description AS job_desc,
                               isnull(tcg.g_pension_hours, tcg.g_hours) AS g_hours,
                               tcg.g_gross,
+							  IIF(tcg.Is_Pensionable=1,tcg.G_Gross,0) AS Pensionalable_wages,
                               tcg.work_start_date,
                               tcg.work_end_date,
                               tch.timecard_header_id,
@@ -582,7 +586,9 @@ AS
                               pt.is_fringeable,
                               0 is_union_ded,
                               CONVERT(VARCHAR(100), NULL) AS rate_group,
-                              isnull(tcha.is_negative_adjustment, 0) AS is_negative_adjustment
+                              isnull(tcha.is_negative_adjustment, 0) AS is_negative_adjustment,
+							  su_loc.loc_code AS  Location_Id,
+							  IIF(tt.Timecard_Type='HRC',tcg.Work_End_Date,DATEADD(DAY, 6, tch.Start_Of_Week)) AS Week_ending_date
                    FROM       #tmp_rate_group_tch_id
                    INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = #tmp_Rate_Group_Tch_Id.timecard_header_id
                                                                 AND tch.is_deleted = 0
@@ -597,6 +603,10 @@ AS
                    INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
                                                                AND tcg.timecard_header_id = tch.timecard_header_id
                                                                AND tcg.is_deleted = 0
+				   INNER JOIN CapsPay.Su_Location su_loc ON tcg.Location_Id=su_loc.Location_Id
+														AND su_loc.Is_Deleted=0
+				   INNER JOIN CapsPay.Cl_Project_Location proj_loc ON proj_loc.Project_Location_Id = tcg.Project_Location_Id
+																	  AND proj_loc.Is_Deleted=0
                    INNER JOIN Capspay.Cl_Project proj ON proj.project_id = pb.project_id
                                                          AND proj.is_deleted = 0
                    INNER JOIN Capspay.Cl_Client cl ON cl.client_id = proj.client_id
@@ -632,7 +642,7 @@ AS
                    LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                             AND tcha.is_deleted = 0
                    WHERE      ig.eor_id = @P_Eor_Id
-                              AND tcg.is_pensionable = 1
+                              --AND tcg.is_pensionable = 1
                               AND (@P_Invoice_From IS NULL
                                     OR (inv.invoice_num >= @P_Invoice_From
                                         AND inv.invoice_num <= @P_Invoice_To))
@@ -697,6 +707,7 @@ AS
                               sched_occ.description AS job_desc,
                               isnull(tcg.g_pension_hours, tcg.g_hours) AS g_hours,
                               tcg.g_gross,
+							  IIF(tcg.Is_Pensionable=1,tcg.G_Gross,0) AS Pensionalable_wages,
                               tcg.work_start_date,
                               tcg.work_end_date,
                               tch.timecard_header_id,
@@ -709,7 +720,9 @@ AS
                               pt.is_fringeable,
                               0 is_union_ded,
                               CONVERT(VARCHAR(100), NULL) AS rate_group,
-                              isnull(tcha.is_negative_adjustment, 0)
+                              isnull(tcha.is_negative_adjustment, 0),
+							  su_loc.loc_code AS  Location_Id,
+							  IIF(tt.Timecard_Type='HRC',tcg.Work_End_Date,DATEADD(DAY, 6, tch.Start_Of_Week)) AS week_ending_date
                    FROM       #tmp_rate_group_tch_id
                    INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = #tmp_Rate_Group_Tch_Id.timecard_header_id
                                                                 AND tch.is_deleted = 0
@@ -721,6 +734,10 @@ AS
                                                              AND ig.is_deleted = 0
                    INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                AND tcg.is_deleted = 0
+				   INNER JOIN CapsPay.Su_Location su_loc ON tcg.Location_Id=su_loc.Location_Id
+														AND su_loc.Is_Deleted=0
+				   INNER JOIN CapsPay.Cl_Project_Location proj_loc ON proj_loc.Project_Location_Id = tcg.Project_Location_Id
+																	  AND proj_loc.Is_Deleted=0
                    INNER JOIN Capspay.Cl_Project proj ON proj.project_id = pb.project_id
                                                          AND proj.is_deleted = 0
                    INNER JOIN Capspay.Cl_Client cl ON cl.client_id = proj.client_id
@@ -756,7 +773,7 @@ AS
                    LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                             AND tcha.is_deleted = 0
                    WHERE      tcg.timecard_day_id IS NULL
-                              AND tcg.is_pensionable = 1
+                              --AND tcg.is_pensionable = 1
                               AND ig.eor_id = @P_Eor_Id
                               AND (@P_Invoice_From IS NULL
                                     OR (inv.invoice_num >= @P_Invoice_From
@@ -822,6 +839,7 @@ AS
                               sched_occ.description AS job_desc,
                               tcg.expense_quantity AS g_hours,
                               tcg.expense_amount,
+							  0 AS Pensionalable_wages,
                               tcg.expense_date,
                               tcg.expense_date,
                               tch.timecard_header_id,
@@ -830,7 +848,9 @@ AS
                               pt.is_fringeable,
                               0 is_union_ded,
                               CONVERT(VARCHAR(100), NULL) AS rate_group,
-                              isnull(tcha.is_negative_adjustment, 0)
+                              isnull(tcha.is_negative_adjustment, 0),
+							  su_loc.loc_code AS  Location_Id,
+							  '' AS week_ending_date
                    FROM       #tmp_rate_group_tch_id
                    INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = #tmp_Rate_Group_Tch_Id.timecard_header_id
                                                                 AND tch.is_deleted = 0
@@ -842,6 +862,10 @@ AS
                                                              AND ig.is_deleted = 0
                    INNER JOIN CapsPay.vw_tc_expense tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                         AND tcg.is_deleted = 0
+				   INNER JOIN CapsPay.Su_Location su_loc ON tcg.Location_Id=su_loc.Location_Id
+														AND su_loc.Is_Deleted=0
+				   INNER JOIN CapsPay.Cl_Project_Location proj_loc ON proj_loc.Project_Location_Id = tcg.Project_Location_Id
+																	  AND proj_loc.Is_Deleted=0
                    INNER JOIN Capspay.Cl_Project proj ON proj.project_id = pb.project_id
                                                          AND proj.is_deleted = 0
                    INNER JOIN Capspay.Cl_Client cl ON cl.client_id = proj.client_id
@@ -942,6 +966,7 @@ AS
                                sched_occ.description AS job_desc,
                                tcg.other_pay_quantity AS g_hours,
                                tcg.other_pay_total_gross,
+							   0 AS Pensionalable_wages,
                                tcg.other_pay_date,
                                tcg.other_pay_date,
                                tch.timecard_header_id,
@@ -950,7 +975,9 @@ AS
                                pt.is_fringeable,
                                0 is_union_ded,
                                CONVERT(VARCHAR(100), NULL) AS rate_group,
-                               isnull(tcha.is_negative_adjustment, 0)
+                               isnull(tcha.is_negative_adjustment, 0),
+							  '' AS  Location_Id,
+							  '' AS week_ending_date
                     FROM       #tmp_rate_group_tch_id
                     INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = #tmp_Rate_Group_Tch_Id.timecard_header_id
                                                                  AND tch.is_deleted = 0
@@ -1070,6 +1097,7 @@ AS
                               sched_occ.description AS job_desc,
                               isnull(tcg.g_pension_hours, tcg.g_hours) AS g_hours,
                               tcg.g_gross,
+							  IIF(tcg.Is_Pensionable=1,tcg.G_Gross,0) AS Pensionalable_wages,
                               tcg.work_start_date,
                               tcg.work_end_date,
                               tch.timecard_header_id,
@@ -1082,7 +1110,9 @@ AS
                               pt.is_fringeable,
                               0 is_union_ded,
                               CONVERT(VARCHAR(100), NULL) AS rate_group,
-                              isnull(tcha.is_negative_adjustment, 0) AS is_negative_adjustment
+                              isnull(tcha.is_negative_adjustment, 0) AS is_negative_adjustment,
+							  su_loc.loc_code AS  Location_Id,
+							  IIF(tt.Timecard_Type='HRC',tcg.Work_End_Date,DATEADD(DAY, 6, tch.Start_Of_Week)) AS Week_ending_date
                    FROM       Capspay.Pr_Invoice_Group ig
                    INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
                                                         AND inv.is_deleted = 0
@@ -1095,6 +1125,10 @@ AS
                    INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
                                                                AND tcg.timecard_header_id = tch.timecard_header_id
                                                                AND tcg.is_deleted = 0
+				   INNER JOIN CapsPay.Su_Location su_loc ON tcg.Location_Id=su_loc.Location_Id
+														AND su_loc.Is_Deleted=0
+				   INNER JOIN CapsPay.Cl_Project_Location proj_loc ON proj_loc.Project_Location_Id = tcg.Project_Location_Id
+																	  AND proj_loc.Is_Deleted=0
                    INNER JOIN Capspay.Cl_Project proj ON proj.project_id = pb.project_id
                                                          AND proj.is_deleted = 0
                    INNER JOIN Capspay.Cl_Client cl ON cl.client_id = proj.client_id
@@ -1130,7 +1164,7 @@ AS
                    LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                             AND tcha.is_deleted = 0
                    WHERE      ig.eor_id = @P_Eor_Id
-                              AND tcg.is_pensionable = 1
+                              --AND tcg.is_pensionable = 1
                               AND (@P_Invoice_From IS NULL
                                     OR (inv.invoice_num >= @P_Invoice_From
                                         AND inv.invoice_num <= @P_Invoice_To))
@@ -1195,6 +1229,7 @@ AS
                               sched_occ.description AS job_desc,
                               isnull(tcg.g_pension_hours, tcg.g_hours) AS g_hours,
                               tcg.g_gross,
+							  IIF(tcg.Is_Pensionable=1,tcg.G_Gross,0) AS Pensionalable_wages,
                               tcg.work_start_date,
                               tcg.work_end_date,
                               tch.timecard_header_id,
@@ -1207,7 +1242,9 @@ AS
                               pt.is_fringeable,
                               0 is_union_ded,
                               CONVERT(VARCHAR(100), NULL) AS rate_group,
-                              isnull(tcha.is_negative_adjustment, 0)
+                              isnull(tcha.is_negative_adjustment, 0),
+							  su_loc.loc_code AS  Location_Id,
+							  IIF(tt.Timecard_Type='HRC',tcg.Work_End_Date,DATEADD(DAY, 6, tch.Start_Of_Week)) AS Week_ending_date
                    FROM       Capspay.Pr_Invoice_Group ig
                    INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
                                                         AND inv.is_deleted = 0
@@ -1217,6 +1254,10 @@ AS
                                                                 AND tch.is_deleted = 0
                    INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                AND tcg.is_deleted = 0
+				   INNER JOIN CapsPay.Su_Location su_loc ON tcg.Location_Id=su_loc.Location_Id
+														AND su_loc.Is_Deleted=0
+				   INNER JOIN CapsPay.Cl_Project_Location proj_loc ON proj_loc.Project_Location_Id = tcg.Project_Location_Id
+																	  AND proj_loc.Is_Deleted=0
                    INNER JOIN Capspay.Cl_Project proj ON proj.project_id = pb.project_id
                                                          AND proj.is_deleted = 0
                    INNER JOIN Capspay.Cl_Client cl ON cl.client_id = proj.client_id
@@ -1252,7 +1293,7 @@ AS
                    LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                             AND tcha.is_deleted = 0
                    WHERE      tcg.timecard_day_id IS NULL
-                              AND tcg.is_pensionable = 1
+                              --AND tcg.is_pensionable = 1
                               AND ig.eor_id = @P_Eor_Id
                               AND (@P_Invoice_From IS NULL
                                     OR (inv.invoice_num >= @P_Invoice_From
@@ -1318,6 +1359,7 @@ AS
                               sched_occ.description AS job_desc,
                               tcg.expense_quantity AS g_hours,
                               tcg.expense_amount,
+							  0 AS Pensionalable_wages,
                               tcg.expense_date,
                               tcg.expense_date,
                               tch.timecard_header_id,
@@ -1326,7 +1368,9 @@ AS
                               pt.is_fringeable,
                               0 is_union_ded,
                               CONVERT(VARCHAR(100), NULL) AS rate_group,
-                              isnull(tcha.is_negative_adjustment, 0)
+                              isnull(tcha.is_negative_adjustment, 0),
+							  su_loc.loc_code AS  Location_Id,
+							  '' AS Week_ending_date
                    FROM       Capspay.Pr_Invoice_Group ig
                    INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
                                                         AND inv.is_deleted = 0
@@ -1336,6 +1380,10 @@ AS
                                                                 AND tch.is_deleted = 0
                    INNER JOIN CapsPay.vw_tc_expense tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                         AND tcg.is_deleted = 0
+				   INNER JOIN CapsPay.Su_Location su_loc ON tcg.Location_Id=su_loc.Location_Id
+														AND su_loc.Is_Deleted=0
+				   INNER JOIN CapsPay.Cl_Project_Location proj_loc ON proj_loc.Project_Location_Id = tcg.Project_Location_Id
+																	  AND proj_loc.Is_Deleted=0
                    INNER JOIN Capspay.Cl_Project proj ON proj.project_id = pb.project_id
                                                          AND proj.is_deleted = 0
                    INNER JOIN Capspay.Cl_Client cl ON cl.client_id = proj.client_id
@@ -1436,6 +1484,7 @@ AS
                                sched_occ.description AS job_desc,
                                tcg.other_pay_quantity AS g_hours,
                                tcg.other_pay_total_gross,
+							   0 AS Pensionalable_wages,
                                tcg.other_pay_date,
                                tcg.other_pay_date,
                                tch.timecard_header_id,
@@ -1444,7 +1493,9 @@ AS
                                pt.is_fringeable,
                                0 is_union_ded,
                                CONVERT(VARCHAR(100), NULL) AS rate_group,
-                               isnull(tcha.is_negative_adjustment, 0)
+                               isnull(tcha.is_negative_adjustment, 0),
+							  '' AS  Location_Id,
+							  '' AS Week_ending_date
                     FROM       Capspay.Pr_Invoice_Group ig
                     INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
                                                          AND inv.is_deleted = 0
@@ -1720,7 +1771,8 @@ AS
            ssn                    VARCHAR(12),
            schedule_occupation_id BIGINT,
            min_work_date          DATE,
-           max_work_date          DATE
+           max_work_date          DATE,
+		   Week_ending_date       DATE 
         )
 
       INSERT INTO #tmp_work_dates
@@ -1745,7 +1797,8 @@ AS
              END AS ssn,
              #tmp_Gross_Lines.schedule_occupation_id,
              #tmp_Gross_Lines.work_start_date AS min_work_date,
-             #tmp_Gross_Lines.work_end_date AS max_work_date
+             #tmp_Gross_Lines.work_end_date AS max_work_date,
+			 #tmp_Gross_Lines.Week_ending_date
       FROM   #tmp_gross_lines
 
       CREATE TABLE #generic_gross_dates_stuff
@@ -1757,7 +1810,8 @@ AS
            work_end_date          DATE,
            dt                     INT,
            dm                     INT,
-           dy                     INT
+           dy                     INT,
+		   Week_ending_date       DATE 
         )
 
       SET @V_Pay_Sheets=(SELECT COUNT(*)
@@ -1783,7 +1837,8 @@ AS
                          DATEADD(Day, @I, @V_Max_Work_Date),
                          DATENAME(Day, DATEADD(Day, @I, @V_Min_Work_Date)) AS dt,
                          MONTH(DATEADD(Day, @I, @V_Min_Work_Date)) AS dm,
-                         YEAR(DATEADD(Day, @I, @V_Min_Work_Date)) AS dy
+                         YEAR(DATEADD(Day, @I, @V_Min_Work_Date)) AS dy,
+						 Week_ending_date
                   FROM   #tmp_work_dates
                   WHERE  #tmp_Work_Dates.rownum = @J
 
@@ -1810,7 +1865,7 @@ AS
              dense_rank()
                OVER(
                  ORDER BY dy, dm) AS rk,
-             dy,
+             dy,			
              concat(' ', dm, '/', STUFF((SELECT concat(', ', dt)
                                          FROM   #generic_dates_stuff AS t1
                                          WHERE  t1.aggregate_by = t2.aggregate_by
@@ -1818,11 +1873,13 @@ AS
                                                 AND t1.schedule_occupation_id = t2.schedule_occupation_id
                                                 AND t1.dm = t2.dm
                                                 AND t1.dy = t2.dy
+												AND t1.Week_ending_date=t2.Week_ending_date
                                          GROUP  BY
                                           dt
                                          ORDER  BY
                                           CONVERT(INT, dt)
-                                         FOR Xml Path('')), 1, 1, '')) AS returnval
+                                         FOR Xml Path('')), 1, 1, '')) AS returnval,
+		   t2.Week_ending_date
       INTO   #generic_dates_stuff2
       FROM   #generic_dates_stuff AS t2
 
@@ -1843,9 +1900,11 @@ AS
                                   AND t1.ssn = t2.ssn
                                   AND t1.schedule_occupation_id = t2.schedule_occupation_id
                                   AND t1.dy = t2.dy
+								  AND t1.Week_ending_date=t2.Week_ending_date
                            ORDER  BY
                             t1.rk
-                           FOR Xml Path('')), 1, 1, ''), '/', t2.dy) AS returnval
+                           FOR Xml Path('')), 1, 1, ''), '/', t2.dy) AS returnval,
+              t2.Week_ending_date
       INTO   #generic_dates_stuff3
       FROM   #generic_dates_stuff2 t2
 
@@ -1862,9 +1921,11 @@ AS
                     WHERE  t1.aggregate_by = t2.aggregate_by
                            AND t1.ssn = t2.ssn
                            AND t1.schedule_occupation_id = t2.schedule_occupation_id
+						   AND t1.Week_ending_date=t2.Week_ending_date
                     ORDER  BY
                      t1.rk
-                    FOR Xml Path('')), 1, 1, '') AS returnval
+                    FOR Xml Path('')), 1, 1, '') AS returnval,
+			 t2.Week_ending_date  
       INTO   #generic_dates_stuff4
       FROM   #generic_dates_stuff3 t2
 
@@ -2073,14 +2134,17 @@ AS
                          + COUNT(DISTINCT tcg.non_range_work_days) AS emp_days,
                          0 AS pension_days,
                          0 AS pension_hours,
-                         0.00 AS pension_gross,
+                         SUM(ISNULL(tcg.Pensionalable_wages,0)) AS pension_gross,
                          0 AS fringe_quantity,
                          0.00 AS fringe_amount,
                          tcg.rate_group AS rate_group,
                          CONVERT(VARCHAR(8000), NULL) AS work_dates,
                          tcg.is_negative_adjustment,
-                         tcg.contract_id,
-                         tcg.union_local_id
+                         tcg.contract_id,                     
+                         tcg.union_local_id,
+						 tcg.timecard_header_id,
+						 tcg.Location_Id,
+						 tcg.Week_ending_date
                   FROM   #tmp_gross_lines tcg
                   GROUP  BY
                    tcg.invoice_num,
@@ -2103,7 +2167,11 @@ AS
                    tcg.rate_group,
                    tcg.is_negative_adjustment,
                    tcg.contract_id,
-                   tcg.union_local_id) gross
+                   tcg.union_local_id,
+				   tcg.timecard_header_id,
+				   tcg.Location_Id,
+				   tcg.Week_ending_date
+				   ) gross
       INNER JOIN #tmp_ded d ON d.batch_id = gross.batch_id
                                AND d.ssn = gross.ssn
                                AND d.invoice_num = gross.invoice_num
@@ -2143,7 +2211,9 @@ AS
                  isnull(tcha.is_negative_adjustment, 0) AS Is_Negative_Adjustment,/*for fringes, need not show positive and negative amouts. hardcoded to zero*/
                  CONVERT(DECIMAL(18, 2), 0) AS dues,
                  CONVERT(DECIMAL(18, 2), 0) AS deductions_401k,
-                 CONVERT(DECIMAL(18, 2), 0) AS IAP
+                 CONVERT(DECIMAL(18, 2), 0) AS IAP,
+				 ''AS  Location_Id,
+				 '' AS  Week_ending_date
       INTO       #tmp_fringe_results
       FROM       #tmp_tch_keys tchk
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tchk.timecard_header_id
@@ -2287,7 +2357,7 @@ AS
                        SUM(tcg.pay_units) AS pay_units,
                        SUM(tcg.pay_amount) AS pay_amount,
                        tcg.fringe_type_desc,
-                       SUM(iif(tcg.is_negative_adjustment = 1, -1 * emp_days, emp_days)) AS emp_days,
+                       SUM(IIF(tcg.is_negative_adjustment = 1, -1 * emp_days, emp_days)) AS emp_days,
                        SUM(tcg.pension_days) AS pension_days,
                        SUM(tcg.pension_hours) AS pension_hours,
                        SUM(tcg.pension_gross) AS pension_gross,
@@ -2299,6 +2369,8 @@ AS
                        SUM(tcg.dues) AS dues,
                        SUM(tcg.deductions_401k) AS deductions_401k,
                        SUM(iap) AS IAP,
+					   tcg.Location_Id,
+					   tcg.Week_ending_date,
                        tcg.contract_id,
                        tcg.union_local_id
              FROM      #tmp_gross_results tcg
@@ -2321,7 +2393,9 @@ AS
                tcg.work_dates,
                tcg.is_negative_adjustment,
                tcg.contract_id,
-               tcg.union_local_id
+               tcg.union_local_id,
+			   tcg.Location_Id,
+			   tcg.Week_ending_date
               UNION ALL
               --fringes
               SELECT *,
@@ -2348,6 +2422,7 @@ AS
       FROM   #tmp_results t
              INNER JOIN #generic_dates_stuff4 wd ON wd.ssn = t.ssn
                                                     AND wd.schedule_occupation_id = t.schedule_occupation_id
+													AND wd.Week_ending_date=t.Week_ending_date
                                                     AND isnull(wd.aggregate_by, '') = CASE @P_Aggregate_By
                                                                                         WHEN 'Invoice' THEN
                                                                                           CONVERT(VARCHAR(255), t.invoice_num)
@@ -2383,8 +2458,8 @@ AS
              concat('Client', @V_Delimiter, 'Project', @V_Delimiter, 'Invoice', @V_Delimiter, 'Batch', @V_Delimiter, 'Union_Name', @V_Delimiter, 'Union_Id', @V_Delimiter, 'employee_name', @V_Delimiter
              ,
              'ssn',
-             @V_Delimiter, 'Job Title', @V_Delimiter, 'Check Date', @V_Delimiter, 'Work Dates', @V_Delimiter, 'Rate Group', @V_Delimiter, 'Hours', @V_Delimiter, 'Days', @V_Delimiter, 'Gross Wages',
-             @V_Delimiter,
+             @V_Delimiter, 'Job Title', @V_Delimiter,'Work Location', @V_Delimiter, 'Check Date', @V_Delimiter,'Week Ending Date', @V_Delimiter, 'Work Dates', @V_Delimiter, 'Rate Group', @V_Delimiter, 'Hours', @V_Delimiter, 'Days', @V_Delimiter, 'Gross Wages',
+              @V_Delimiter,'Pensionable Wages',@V_Delimiter,
              'Dues', @V_Delimiter, '[401k]', @V_Delimiter, (SELECT TOP(1) STUFF((SELECT 
              concat(#tmp_fringe_types.fringe_type_desc, @V_Delimiter)
              FROM   #tmp_fringe_types
@@ -2401,11 +2476,11 @@ AS
                 concat(REPLACE(#tmp_Results.client_name, ',', ' '), @V_Delimiter, REPLACE(#tmp_Results.proj_name, ',', ' '), @V_Delimiter, REPLACE(#tmp_Results.invoice_num, ',', ' '), @V_Delimiter,
                 REPLACE(
                 #tmp_Results.batch_id, ',', ' '), @V_Delimiter, REPLACE(#tmp_Results.union_name, ',', ' '), @V_Delimiter, REPLACE(#tmp_Results.union_id, ',', ' '), @V_Delimiter,
-                REPLACE(#tmp_Results.employee_name, ',', ' '), @V_Delimiter, REPLACE(#tmp_Results.ssn, ',', ' '), @V_Delimiter, REPLACE(#tmp_Results.job_desc, ',', ' '), @V_Delimiter,
-                #tmp_Results.check_date,
+                REPLACE(#tmp_Results.employee_name, ',', ' '), @V_Delimiter, REPLACE(#tmp_Results.ssn, ',', ' '), @V_Delimiter, REPLACE(#tmp_Results.job_desc, ',', ' '), 
+                 @V_Delimiter,REPLACE(#tmp_results.Location_Id, ',', ' '),@V_Delimiter,#tmp_Results.check_date,@V_Delimiter,#tmp_Results.Week_ending_date,
                 @V_Delimiter, REPLACE(#tmp_Results.work_dates, ',', ' '), @V_Delimiter, REPLACE(#tmp_Results.rate_group, ',', ' '), @V_Delimiter, #tmp_Results.pay_units, @V_Delimiter,
                 #tmp_Results.emp_days,
-                @V_Delimiter, #tmp_Results.pay_amount, @V_Delimiter, #tmp_Results.dues, @V_Delimiter, #tmp_Results.deductions_401k, @V_Delimiter, (SELECT DISTINCT
+                @V_Delimiter, #tmp_Results.pay_amount,@V_Delimiter,#tmp_Results.pension_gross, @V_Delimiter, #tmp_Results.dues, @V_Delimiter, #tmp_Results.deductions_401k, @V_Delimiter, (SELECT DISTINCT
                 STUFF((SELECT concat(isnull(t2.amount, 0), @V_Delimiter)
                        FROM   (SELECT     t3.fringe_type_desc,
                                           t3.invoice_num,
