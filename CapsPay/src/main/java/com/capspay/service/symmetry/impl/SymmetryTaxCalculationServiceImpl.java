@@ -430,7 +430,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							 * steCalcs.get(i).getSubjectWages() + ", tax amount = " +
 							 * steCalcs.get(i).getTax());
 							 */
-							ste.getJurisdictionCalculation(steCalcs.get(i).getUniqueTaxID(), steCalcs.get(i).getWageType());
+							if(steCalcs.get(i).getWageType() != null){
+								ste.getJurisdictionCalculation(steCalcs.get(i).getUniqueTaxID(), steCalcs.get(i).getWageType());
+							}
 						}
 					}
 				}
