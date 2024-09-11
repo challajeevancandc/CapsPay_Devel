@@ -59,20 +59,25 @@ Ext.define('CapsPay.model.client.ClientEmployee', {
 	}, {
 		name : 'userId',
 		type : 'string'
-	},{
-			name : 'maskedSsn',
-			type : 'string'
+	},
+		{
+			name: 'maskedSsn',
+			type: 'string'
 		},
 		{
-			name : 'tempSsn',
-			type : 'string'
-		},{
-		name : 'originalSsn',
-		type : 'string'
-		},{
-		name : 'maskedAmEmployeeNumber',
-		type : 'string'
+			name: 'tempSsn',
+			type: 'string'
+		}, {
+			name: 'originalSsn',
+			type: 'string'
+		}, {
+			name: 'maskedAmEmployeeNumber',
+			type: 'string'
+		}, {
+			name: 'tempAmEmployeeNumber',
+			type: 'string'
 		}
+
 		]
 
 });
