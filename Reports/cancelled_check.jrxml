@@ -34,7 +34,7 @@
 		<defaultValueExpression><![CDATA["01/01/2024"]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pCheckDate_to" class="java.lang.String" isForPrompting="false">
-		<defaultValueExpression><![CDATA["09/12/2024"]]></defaultValueExpression>
+		<defaultValueExpression><![CDATA["01/31/2024"]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pSortBy" class="java.lang.String" isForPrompting="false"/>
 	<parameter name="pPrintParams" class="java.lang.Boolean" isForPrompting="false">
@@ -463,12 +463,12 @@
 			<textField pattern="">
 				<reportElement uuid="5175de74-fbd9-412f-b9a8-239b28c7c6eb" x="294" y="5" width="54" height="20"/>
 				<textElement/>
-				<textFieldExpression><![CDATA[(new SimpleDateFormat("MM/dd/yyyy")).format($F{dcheck})]]></textFieldExpression>
+				<textFieldExpression><![CDATA[(new SimpleDateFormat("MM/dd/yyyy")).format($F{dcheck}).toString()]]></textFieldExpression>
 			</textField>
 			<textField pattern="">
 				<reportElement uuid="3c60f282-59a9-4133-b1d3-496b3158d059" x="351" y="4" width="76" height="20"/>
 				<textElement/>
-				<textFieldExpression><![CDATA[(new SimpleDateFormat("MM/dd/yyyy")).format($F{dcheckclear})]]></textFieldExpression>
+				<textFieldExpression><![CDATA[(new SimpleDateFormat("MM/dd/yyyy")).format($F{dcheckclear}).toString()]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="d1d55bef-21b2-4997-98b6-c56904de2033" x="477" y="5" width="58" height="20"/>
@@ -511,12 +511,12 @@
 			<textField pattern="">
 				<reportElement uuid="be41c31d-82d4-4caa-8784-c466c3bc153a" x="294" y="0" width="54" height="20"/>
 				<textElement/>
-				<textFieldExpression><![CDATA[(new SimpleDateFormat("MM/dd/yyyy")).format($F{dcheck})]]></textFieldExpression>
+				<textFieldExpression><![CDATA[(new SimpleDateFormat("MM/dd/yyyy")).format($F{dcheck}).toString()]]></textFieldExpression>
 			</textField>
 			<textField pattern="MM/dd/yyyy">
 				<reportElement uuid="0eb7469c-b6bc-476b-880e-d545ae09f1de" x="351" y="-1" width="76" height="20"/>
 				<textElement/>
-				<textFieldExpression><![CDATA[(new SimpleDateFormat("MM/dd/yyyy")).format($F{dcheckclear})]]></textFieldExpression>
+				<textFieldExpression><![CDATA[(new SimpleDateFormat("MM/dd/yyyy")).format($F{dcheckclear}).toString()]]></textFieldExpression>
 			</textField>
 			<textField>
 				<reportElement uuid="f2abfb90-e72f-4f7d-a0ac-749d21eed8c3" x="429" y="1" width="39" height="20"/>
