@@ -3017,15 +3017,14 @@ public class ExternalController extends ErrorHandlingController {
                 eorEmployeeDataDto.setSource(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getSource())) ? eorEmployeeDataDto.getSource() : w4FormData.getSource());
                 eorEmployeeDataDto.setUpdateUser(CommonUtil.nullCheck(w4FormData.getUpdateUser()));
                 //W4 Employee Validation
-                if (w4FormData != null) {
-                    errMsg = eorEmployeeService.w4EmployeeValidation(eorEmployeeDataDto);
-                }
+                errMsg = eorEmployeeService.w4EmployeeValidation(eorEmployeeDataDto);
                 if (!ApplicationConstants.EMPTY_STRING.equals(errMsg.trim())) {
                     if (eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("D")) {
                         eorEmployeeDataDto.setIsCompletedI9Received(0);
                         eorEmployeeDataDto.setMessage(errMsg);
                     } else if (eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("A")) {
-                        throw new Exception("Validation Failed : " + errMsg + " | " + capspayTrackingId + " | W4-A");
+                        //throw new Exception("Validation Failed : " + errMsg + " | " + capspayTrackingId + " | W4-A");
+                        eorEmployeeDataDto.setMessage(errMsg);
                     }
                 }
             }
@@ -3082,17 +3081,12 @@ public class ExternalController extends ErrorHandlingController {
                         eorEmployeeDataDto.setCurrentW4FederalExemptExpiry(strDate);
                     }
                     //New W4 Employee Validation
-                    if (w4FormData != null) {
-                        errMsg = eorEmployeeService.w4EmployeeValidation(eorEmployeeDataDto);
-                    }
+                    errMsg = eorEmployeeService.w4EmployeeValidation(eorEmployeeDataDto);
                     if (!ApplicationConstants.EMPTY_STRING.equals(errMsg.trim())) {
                         eorEmployeeDataDto.setIsCompletedI9Received(0);
                         eorEmployeeDataDto.setMessage(errMsg);
                     }
                 }
-            } else if (e.getMessage().contains("W4-A")) {
-                commonDao.saveAPILog(methodName, "Update_W4_Employee", e.getMessage() + w4FormData.getEorEmployeeId(), w4FormData.getUpdateUser().toString());
-                throw new Exception(e.getMessage());
             } else if (e.getMessage().contains("Not able to geocode address for W4")) {
                 commonDao.saveAPILog(methodName, "Update_W4_Employee", e.getMessage() + w4FormData.getEorEmployeeId(), w4FormData.getUpdateUser().toString());
                 throw new Exception(e.getMessage());
@@ -5030,15 +5024,6 @@ public class ExternalController extends ErrorHandlingController {
             commonDao.saveAPILog(methodName, "UPDATE_EMPLOYEE", ssnValidation + " | " + eorEmployeeId, user.toString());
             return eorEmpMappingDto;
         }
-//			 try {
-//					if(ddFormDto != null) {
-//						String message = this.saveOrUpdateDDByForm(ddFormDto, payrollInput);
-//						eorEmpMappingDto.setExceptionMessage(message);
-//						return eorEmpMappingDto;
-//					}
-//			 } catch (Exception e) {
-//				// TODO: handle exception
-//			 }
         EorEmployeeMappingDataDto employeeMappingDto = new EorEmployeeMappingDataDto();
         employeeMappingDto = eorEmployeeService.getEorEmployeeMappingData(ssn, eorId, employeeTypeId);
         if (employeeMappingDto != null && CommonUtil.nullCheck(employeeMappingDto.getEorEmployeeMasterId()) == 0) {
@@ -5096,7 +5081,7 @@ public class ExternalController extends ErrorHandlingController {
                                 batchDao.saveFileReviewLog(fileInputId, "I9 Update Validation : | "+ eorEmployeeDataDto.getMessage() + " | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
                             }
                             this.insertingMessageIntoNotes(eorEmployeeId.longValue(), "EOREM", effectiveDate, user, eorEmployeeDataDto.getMessage());
-                            commonDao.saveAPILog(methodName, "I9 Update Validation | " + capspayTrackingId, eorEmployeeDataDto.getMessage(), user.toString());
+                            commonDao.saveAPILog(methodName, "I9 Update Validation" , eorEmployeeDataDto.getMessage(), user.toString());
                         }
                         eorEmployeeDataDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
                         eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
@@ -5156,6 +5141,21 @@ public class ExternalController extends ErrorHandlingController {
                             batchDao.saveFileReviewLog(fileInputId, "W4 Update Started : | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
                         }
                         eorEmployeeDataDto = w4EmployeeDataMapping(employeeFormDataDto, fileInputId, employeeFormType);
+                        if (!CommonUtil.nullCheck(eorEmployeeDataDto.getMessage()).isEmpty() && eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("A")) {
+                            if (!CommonUtil.nullCheck(fileInputId).equals(0)) {
+                                batchDao.saveFileReviewLog(fileInputId, "W4 Update Validation : | "+ eorEmployeeDataDto.getMessage() + " | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
+                            }
+                            this.insertingMessageIntoNotes(eorEmployeeId.longValue(), "EOREM", effectiveDate, user, eorEmployeeDataDto.getMessage());
+                            commonDao.saveAPILog(methodName, "W4 Update Validation", eorEmployeeDataDto.getMessage(), user.toString());
+                            eorEmpMappingDto.setExceptionMessage("W4 Update Validation : " + eorEmployeeDataDto.getMessage());
+                            return eorEmpMappingDto;
+                        } else if (!CommonUtil.nullCheck(eorEmployeeDataDto.getMessage()).isEmpty() && eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("D")) {
+                            if (!CommonUtil.nullCheck(fileInputId).equals(0)) {
+                                batchDao.saveFileReviewLog(fileInputId, "W4 Update Validation : | "+ eorEmployeeDataDto.getMessage() + " | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
+                            }
+                            this.insertingMessageIntoNotes(eorEmployeeId.longValue(), "EOREM", effectiveDate, user, eorEmployeeDataDto.getMessage());
+                            commonDao.saveAPILog(methodName, "W4 Update Validation " , eorEmployeeDataDto.getMessage(), user.toString());
+                        }
                         eorEmployeeDataDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
                         eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
                         if (!CommonUtil.nullCheck(fileInputId).equals(0)) {
@@ -5201,10 +5201,6 @@ public class ExternalController extends ErrorHandlingController {
                     }
                 }
                 if (e.getMessage().contains("SSN")) {
-                    eorEmpMappingDto.setExceptionMessage(e.getMessage());
-                    return eorEmpMappingDto;
-                } else if (e.getMessage().contains("W4-A")) {
-                    this.insertingMessageIntoNotes(eorEmployeeId.longValue(), "EOREM", effectiveDate, user, e.getMessage());
                     eorEmpMappingDto.setExceptionMessage(e.getMessage());
                     return eorEmpMappingDto;
                 } else if (e.getMessage().contains("Not able to geocode address for W4")) {
