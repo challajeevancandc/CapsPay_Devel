@@ -762,6 +762,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 			if (reportFormatParameter.equalsIgnoreCase("CSV")) {
 				filledParametersMap.put(JRParameter.IS_IGNORE_PAGINATION, Boolean.TRUE);
+                if(report.getReportName().equalsIgnoreCase("Cancelled/Outstanding Check Report")){
+                    filledParametersMap.put(JRParameter.REPORT_LOCALE, Locale.US);
+                }
 			}
 
 			parametersFillEvent.setEndTime();
