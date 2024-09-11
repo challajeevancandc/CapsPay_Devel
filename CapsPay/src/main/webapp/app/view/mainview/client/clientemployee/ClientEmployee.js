@@ -180,15 +180,6 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployee', {
 										var pos = 0;
 										var ostr = '';
 										var str='';
-										// if(view1.getRecord(tip.triggerElement).get('tempSsn')===''){
-										// 	str=view1.getRecord(tip.triggerElement).get('sscn');
-										// }else {
-										// 	str=view1.getRecord(tip.triggerElement).get('tempSsn');
-										// }
-										// if(/^\d+$/.test(view1.getRecord(tip.triggerElement).get('sscn'))){
-										// 	tip.update(str);
-										// 	return;
-										// }
 										if(view1.getRecord(tip.triggerElement).get('amEmployeeNumber')!==null && view1.getRecord(tip.triggerElement).get('amEmployeeNumber')!=='' && view1.getRecord(tip.triggerElement).get('amEmployeeNumber')!==undefined){
 											str=view1.getRecord(tip.triggerElement).get('amEmployeeNumber');
 											while (pos < str.length) {

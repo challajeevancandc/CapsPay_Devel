@@ -27,6 +27,9 @@ Ext.define('CapsPay.util.grid.InputMask', {
             me.onInput(true);
         } else if(key >= 0 && key <= 9){
             var cursorPosition1= me.getCursorPosition();
+            if(cursorPosition1==7){
+                cursorPosition1=cursorPosition1+1;
+            }
             // Delay to ensure value update before setting cursor position
             Ext.defer(function () {
                 me.getCmp().inputEl.focus(); // Make sure the field is focused

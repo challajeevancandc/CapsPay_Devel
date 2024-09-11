@@ -49,6 +49,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 			'clientId' : clientCmb.getValue()
 		});
 		clientEmployeeListStore.loadPage(1);
+		me.clearSsn();
 		eorEmployeeBn.disable();
 	},
 	// Save Button
@@ -82,11 +83,10 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 			}
 		}
 	},
-	clientEmployeeValid : function() {
+	clientEmployeeValid: function () {
 		var me = this;
-		 var txtSsn = me.lookupReference('txtSsn');
-		 var ssn = txtSsn.getValue();
-		ssn=me.originalSsn;
+		var txtSsn = me.lookupReference('txtSsn');
+		var ssn = me.originalSsn;
 		ssn = ssn.replace(/-/g, "");
 		var regExp = /^\d{9}$/;
 		if (!regExp.test(ssn)) {
@@ -105,21 +105,36 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 			me.originalSsn='';
 			me.originalAmEmployeeNumber='';
 			if(me.originalSsn==''){
-				selectedRecord.data.originalSsn=me.decrypt(selectedRecord.data.sscn);
+				if(selectedRecord.data.sscn!=undefined && selectedRecord.data.sscn!='' && selectedRecord.data.sscn.includes('X')){
+					selectedRecord.data.originalSsn=me.decrypt(selectedRecord.data.tempSsn);
+				}else{
+					selectedRecord.data.originalSsn=/^\d+$/.test(selectedRecord.data.sscn)?selectedRecord.data.sscn: me.decrypt(selectedRecord.data.sscn);
+				}
 				me.originalSsn=selectedRecord.data.originalSsn;
 			}
 			if(me.originalAmEmployeeNumber==''){
-				selectedRecord.data.originalAmEmployeeNumber = me.decrypt(selectedRecord.data.amEmployeeNumber);
+				if(selectedRecord.data.amEmployeeNumber!=undefined && selectedRecord.data.amEmployeeNumber!='' && selectedRecord.data.amEmployeeNumber.includes('X')){
+					selectedRecord.data.originalAmEmployeeNumber=me.decrypt(selectedRecord.data.tempAmEmployeeNumber);
+				}else{
+					selectedRecord.data.originalAmEmployeeNumber=/^\d+$/.test(selectedRecord.data.amEmployeeNumber)?selectedRecord.data.amEmployeeNumber: me.decrypt(selectedRecord.data.amEmployeeNumber);
+				}
 				me.originalAmEmployeeNumber=selectedRecord.data.originalAmEmployeeNumber;
 			}
-			if(selectedRecord.data.sscn!=undefined && selectedRecord.data.sscn!='' && selectedRecord.data.sscn.includes('X') && me.tempSsn!='' && me.tempSsn!=undefined){
-				selectedRecord.data.tempSsn=me.tempSsn;
+			if(selectedRecord.data.sscn!=undefined && selectedRecord.data.sscn!='' && selectedRecord.data.sscn.includes('X')){
+				//selectedRecord.data.tempSsn=selectedRecord.data.tempSsn;
 				selectedRecord.data.sscn=selectedRecord.data.maskedSsn;
 			}else{
 				selectedRecord.data.tempSsn=selectedRecord.data.sscn;
 				selectedRecord.data.sscn=selectedRecord.data.maskedSsn;
 			}
-			selectedRecord.data.amEmployeeNumber = selectedRecord.data.maskedAmEmployeeNumber;
+
+			if(selectedRecord.data.amEmployeeNumber!=undefined && selectedRecord.data.amEmployeeNumber!='' && selectedRecord.data.amEmployeeNumber.includes('X')){
+			//	selectedRecord.data.tempSsn=selectedRecord.data.tempSsn;
+				selectedRecord.data.amEmployeeNumber=selectedRecord.data.maskedAmEmployeeNumber;
+			}else{
+				selectedRecord.data.tempAmEmployeeNumber=selectedRecord.data.amEmployeeNumber;
+				selectedRecord.data.amEmployeeNumber=selectedRecord.data.maskedAmEmployeeNumber;
+			}
 			currentForm.loadRecord(selectedRecord);
 		} else {
 			eorEmployeeBn.disable();
@@ -132,15 +147,8 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 		var me = this;
 		var eorEmployeeBn = Ext.ComponentQuery.query('button[text="EOR-Emp"]', me.getView())[0];
 		eorEmployeeBn.disable();
-		if(me.lookupReference('clientEmployeeGrid').getSelectionModel().getSelection()!=undefined && me.lookupReference('clientEmployeeGrid').getSelectionModel().getSelection().length>0){
-			if(me.lookupReference('clientEmployeeGrid').getSelectionModel().getSelection()[0].data.sscn!=undefined && me.lookupReference('clientEmployeeGrid').getSelectionModel().getSelection()[0].data.sscn!='' && me.lookupReference('clientEmployeeGrid').getSelectionModel().getSelection()[0].data.sscn.includes('X')){
-				me.tempSsn=me.lookupReference('clientEmployeeGrid').getSelectionModel().getSelection()[0].data.tempSsn;
-			}else{
-				me.tempSsn=me.lookupReference('clientEmployeeGrid').getSelectionModel().getSelection()[0].data.sscn;
-			}
-		}
 		me.resetFormFields(me.lookupReference('clientEmployeeForm'));
-
+		me.clearSsn();
 	},
 
 	// EOR - Employee Button
@@ -298,8 +306,14 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 	},
 	clearFields:function(){
 		var me=this;
-		me.currentForm = me.lookupReference('clientEmployeeForm');
 		setTimeout(function() {
+			me.clearSsn();
+		}, 2000);
+	},
+
+	clearSsn:function(){
+		var me=this;
+		me.currentForm = me.lookupReference('clientEmployeeForm');
 			var ssnField = me.currentForm.form.findField('sscn');
 			var amEmployeeNumber=me.currentForm.form.findField('amEmployeeNumber');
 
@@ -313,6 +327,5 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 				amEmployeeNumber.reset();
 				amEmployeeNumber.setValue('');
 			}
-		}, 2500);
-	}
+	},
 });
