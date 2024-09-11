@@ -2054,7 +2054,7 @@ public class ExternalController extends ErrorHandlingController {
             Gson gson = new Gson();
 
             String projectPayload = gson.toJson(projectDto);
-            if(isDataMigration){
+            if(!isDataMigration){
                 payrollInput.setPayrollInput(projectPayload);
                 payrollInput.setPackageTrackingId(null);
                 payrollInput.setChildPackageTrackingId(null);
@@ -2089,7 +2089,7 @@ public class ExternalController extends ErrorHandlingController {
                 } else {
                     throw new Exception(isDeletd);
                 }
-                if(isDataMigration){
+                if(!isDataMigration){
                     payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectDto.getUpdateUser());
                 }
 
@@ -2262,7 +2262,7 @@ public class ExternalController extends ErrorHandlingController {
                 payrollInput.setException(new Gson().toJson(responseListVo));
             }
         }
-        if(isDataMigration){
+        if(!isDataMigration){
             payrollInput.setPayrollInputSent(new Gson().toJson(responseListVo));
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectDto.getUpdateUser());
         }
