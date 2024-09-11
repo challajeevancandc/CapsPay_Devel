@@ -78,7 +78,7 @@ BEGIN
         CREATE TABLE #tmp_fileUploadDDLog
         (
             Source_Id BIGINT,
-            Process_Type VARCHAR(500),
+            Process_Type VARCHAR(8000),
             SSN VARCHAR(12),
 			fedid VARCHAR(12),
             last_NAME VARCHAR(50),
@@ -146,7 +146,7 @@ BEGIN
         CREATE TABLE #tmp_fileUploadw9Log
         (
             Source_Id BIGINT,
-            Process_Type VARCHAR(500),
+            Process_Type VARCHAR(8000),
             SSN VARCHAR(12),
             last_NAME VARCHAR(50),
             First_Name VARCHAR(50)
