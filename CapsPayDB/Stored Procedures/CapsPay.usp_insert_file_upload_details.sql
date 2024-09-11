@@ -8,7 +8,7 @@ CREATE PROCEDURE CapsPay.usp_insert_file_upload_details
 @P_File_Type VARCHAR(50),
 @P_Created_By INT,
 @P_Source_Type VARCHAR(5),
-@P_Process_Type VARCHAR(50),
+@P_Process_Type VARCHAR(8000),
 @P_Exception_Message VARCHAR(MAX)
 AS
 BEGIN

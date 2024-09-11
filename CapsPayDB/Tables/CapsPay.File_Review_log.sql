@@ -3,7 +3,7 @@ CREATE TABLE [CapsPay].[File_Review_Log]
  Source_Id BIGINT null,
  Source_Type VARCHAR(5) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
  File_Input_Id BIGINT NOT NULL ,
- Process_Type VARCHAR(500) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+ Process_Type VARCHAR(8000) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
  Process_Start_Time DATETIME NOT NULL ,
  Updated_By INT NULL,
  Exception_Message VARCHAR(MAX)
