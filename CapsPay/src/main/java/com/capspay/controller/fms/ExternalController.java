@@ -5628,7 +5628,7 @@ public class ExternalController extends ErrorHandlingController {
         Integer updateUser = null;
         String contractType = null;
         List<TCWorkStatusComboDto> workStatusComboList = new ArrayList<TCWorkStatusComboDto>();
-        List<String> workStatuses = new ArrayList<String>();
+        List<Map<String, Object>> workStatuses = new ArrayList<>();
         Map<String, Object> projectDetails = new HashMap<String, Object>();
         Integer isActive = null;
         if (errorMessage == null) {
@@ -5667,7 +5667,13 @@ public class ExternalController extends ErrorHandlingController {
             contractType = projectDao.getContractTypeByProjectId(projectId);
             workStatusComboList = workStatusService.getWorkStatusComboListByUnionId(contractType, CommonUtil.nullCheck(unionId), 1);
             if (workStatusComboList != null && workStatusComboList.size() > 0) {
-                workStatuses = workStatusComboList.stream().map(p -> p.getWorkStatusDescription()).collect(Collectors.toList());
+                //workStatuses = workStatusComboList.stream().map(p -> p.getWorkStatusDescription()).collect(Collectors.toList());
+                workStatusComboList.stream().forEach(p -> {
+                    Map<String, Object> responseWorkStatus = new LinkedHashMap<String, Object>();
+                    responseWorkStatus.put("workStatusId", p.getWorkStatusId());
+                    responseWorkStatus.put("workStatus",p.getWorkStatusDescription());
+                    workStatuses.add(responseWorkStatus);
+                });
                 responseWorkStatusList.put("isSuccess", 1);
                 responseWorkStatusList.put("workStatuses", workStatuses);
                 responseWorkStatusList.put("message", "Work Status retrieved successfully");
@@ -6061,7 +6067,7 @@ public class ExternalController extends ErrorHandlingController {
         Integer updateUser = null;
         String contractType = null;
         List<WorkZoneDto> workZoneList = new ArrayList<WorkZoneDto>();
-        List<String> workZones = new ArrayList<String>();
+        List<Map<String, Object>> workZones = new ArrayList<>();
         Map<String, Object> projectDetails = new HashMap<String, Object>();
         Integer isActive = null;
 
@@ -6101,7 +6107,13 @@ public class ExternalController extends ErrorHandlingController {
             contractType = projectDao.getContractTypeByProjectId(projectId);
             workZoneList = workZoneService.getWorkZoneComboListByUnionId(contractType, CommonUtil.nullCheck(unionId));
             if (workZoneList != null && workZoneList.size() > 0) {
-                workZones = workZoneList.stream().map(p -> p.getWorkZone()).collect(Collectors.toList());
+                //workZones = workZoneList.stream().map(p -> p.getWorkZone()).collect(Collectors.toList());
+                workZoneList.stream().forEach(p -> {
+                    Map<String, Object> responseWorkZone = new LinkedHashMap<>();
+                    responseWorkZone.put("workZoneId", p.getWorkZoneId());
+                    responseWorkZone.put("workZone", p.getWorkZone());
+                    workZones.add(responseWorkZone);
+                });
                 responseWorkZoneList.put("isSuccess", 1);
                 responseWorkZoneList.put("workZone", workZones);
                 responseWorkZoneList.put("message", "Work Zone retrievd successfully");
