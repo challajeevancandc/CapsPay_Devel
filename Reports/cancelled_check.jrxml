@@ -57,8 +57,8 @@
 	<field name="cfname" class="java.lang.String"/>
 	<field name="cdeptno" class="java.lang.String"/>
 	<field name="cchktype" class="java.lang.String"/>
-	<field name="dcheckclear" class="java.lang.String"/>
-	<field name="dcheck" class="java.lang.String"/>
+	<field name="dcheckclear" class="java.util.Date"/>
+	<field name="dcheck" class="java.util.Date"/>
 	<field name="nchkamt" class="java.lang.Float"/>
 	<field name="cdeptname" class="java.lang.String"/>
 	<field name="cbankname" class="java.lang.String"/>
@@ -402,7 +402,7 @@
 	<detail>
 		<band height="22" splitType="Stretch">
 			<printWhenExpression><![CDATA[!($F{am_sortno}!=1 || $F{am_ndetail}!=1)]]></printWhenExpression>
-			<textField pattern="dd/MM/yy" isBlankWhenNull="true">
+			<textField pattern="MM/dd/yyyy" isBlankWhenNull="true">
 				<reportElement uuid="9b459c65-c996-4c05-aa9a-e93cdd03bd22" x="58" y="0" width="52" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{dcheck}]]></textFieldExpression>
@@ -437,7 +437,7 @@
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{cchkno}]]></textFieldExpression>
 			</textField>
-			<textField pattern="dd/MM/yy" isBlankWhenNull="true">
+			<textField pattern="MM/dd/yyyy" isBlankWhenNull="true">
 				<reportElement uuid="bbac21ca-3bf4-49f3-83fa-394663930007" x="115" y="0" width="72" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{dcheckclear}]]></textFieldExpression>
@@ -460,12 +460,12 @@
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{cchkno}]]></textFieldExpression>
 			</textField>
-			<textField pattern="dd/MM/yy">
+			<textField pattern="MM/dd/yyyy">
 				<reportElement uuid="5175de74-fbd9-412f-b9a8-239b28c7c6eb" x="294" y="5" width="54" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{dcheck}]]></textFieldExpression>
 			</textField>
-			<textField pattern="dd/MM/yy">
+			<textField pattern="MM/dd/yyyy">
 				<reportElement uuid="3c60f282-59a9-4133-b1d3-496b3158d059" x="351" y="4" width="76" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{dcheckclear}]]></textFieldExpression>
@@ -508,12 +508,12 @@
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{cchkno}]]></textFieldExpression>
 			</textField>
-			<textField pattern="dd/MM/yy">
+			<textField pattern="MM/dd/yyyy">
 				<reportElement uuid="be41c31d-82d4-4caa-8784-c466c3bc153a" x="294" y="0" width="54" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{dcheck}]]></textFieldExpression>
 			</textField>
-			<textField pattern="dd/MM/yy">
+			<textField pattern="MM/dd/yyyy">
 				<reportElement uuid="0eb7469c-b6bc-476b-880e-d545ae09f1de" x="351" y="-1" width="76" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{dcheckclear}]]></textFieldExpression>
