@@ -80,6 +80,6 @@ public enum ParamsEnum {
 	}
 
 	public enum AddAllLocationAsProjectLocation {
-		projectId, updateUser, source;
+		projectId, updateUser, source, isDataMigration;
 	}
 }

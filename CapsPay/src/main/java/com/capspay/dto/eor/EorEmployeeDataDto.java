@@ -197,6 +197,8 @@ public class EorEmployeeDataDto implements Serializable {
 	private Integer clientEmployeeId;
 	private Integer isNonBinary;
 
+	private Boolean isDataMigration = false;
+
 	public Integer getIsEmergencyContactFormEmpty() {
 		return isEmergencyContactFormEmpty;
 	}
@@ -1544,4 +1546,11 @@ public class EorEmployeeDataDto implements Serializable {
 		this.isNonBinary = isNonBinary;
 	}
 
+	public Boolean getIsDataMigration() {
+		return isDataMigration;
+	}
+
+	public void setIsDataMigration(Boolean isDataMigration) {
+		this.isDataMigration = isDataMigration;
+	}
 }

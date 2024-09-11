@@ -75,6 +75,7 @@ public class SecurityUserDto implements Serializable {
 	private boolean isInvPushToFMS;
 	private boolean isQueueEnabled;
 	private String source;
+	private Boolean isDataMigration = false;
 
 	public Integer getSecurityUserId() {
 		return securityUserId;
@@ -548,4 +549,11 @@ public class SecurityUserDto implements Serializable {
 		this.source = source;
 	}
 
+	public Boolean getIsDataMigration() {
+		return isDataMigration;
+	}
+
+	public void setIsDataMigration(Boolean isDataMigration) {
+		this.isDataMigration = isDataMigration;
+	}
 }

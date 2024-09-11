@@ -216,13 +216,14 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 				}
 			}
 
-			if (securityUserDto.getIsExternalUser() == 1  && CommonUtil.nullCheck(securityUserDto.getSecurityUserId()) == 0) {
-				sendMailForExternalUser(securityUserDto.getUserId(), securityUserDto.getClientId(), securityUserDto.getProjectId(), securityUserDto.getEmail());
-			}
-			// Sending mail
-
-			if (otp != null) {
-				sendResetPassword(securityUserDto.getEmail(), ApplicationConstants.EMPTY_STRING, securityUserDto.getUserId(), otp, securityUserDto.getClientId(), securityUserDto.getIsOktaExternal());
+			if(!securityUserDto.getIsDataMigration()){
+				if (securityUserDto.getIsExternalUser() == 1  && CommonUtil.nullCheck(securityUserDto.getSecurityUserId()) == 0) {
+					sendMailForExternalUser(securityUserDto.getUserId(), securityUserDto.getClientId(), securityUserDto.getProjectId(), securityUserDto.getEmail());
+				}
+				// Sending OTP mail
+				if (otp != null) {
+					sendResetPassword(securityUserDto.getEmail(), ApplicationConstants.EMPTY_STRING, securityUserDto.getUserId(), otp, securityUserDto.getClientId(), securityUserDto.getIsOktaExternal());
+				}
 			}
 
 			BeanUtils.copyProperties(user, securityUserDto);

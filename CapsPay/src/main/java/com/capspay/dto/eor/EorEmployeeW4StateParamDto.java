@@ -27,6 +27,7 @@ public class EorEmployeeW4StateParamDto implements Serializable {
 	private String userId;
 	private Integer isCurrentStateW4;
 	private Long lastPayrollInputId;
+	private Boolean isDataMigration = false;
 
 	public String getInternalParamName() {
 		return internalParamName;
@@ -186,5 +187,13 @@ public class EorEmployeeW4StateParamDto implements Serializable {
 
 	public void setLastPayrollInputId(Long lastPayrollInputId) {
 		this.lastPayrollInputId = lastPayrollInputId;
+	}
+
+	public Boolean getIsDataMigration() {
+		return isDataMigration;
+	}
+
+	public void setIsDataMigration(Boolean isDataMigration) {
+		this.isDataMigration = isDataMigration;
 	}
 }

@@ -912,7 +912,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				}
 			}
 			
-			if(projectInfo != null) {
+			if(projectInfo != null && !projectDto.getIsDataMigration()) {
 				commonDao.saveAPILog(methodName, "Studio", "- Params for White Listing in IPCP for project id " + projectDto.getProjectId()+" ,IsEnabledForAutomation()" +projectInfo.getIsEnabledForAutomation()+" ,IsOnboardedToStudioPlus(): "+projectDto.getIsOnboardedToStudioPlus()+" ,IsWhiteListedInIPCP(): "+projectDto.getIsWhiteListedInIPCP(), projectDto.getUpdateUser() + "");
 				if(CommonUtil.nullCheck(projectInfo.getIsEnabledForAutomation()) == 1) {
 					if(CommonUtil.nullCheck(projectDto.getIsOnboardedToStudioPlus())==1 
@@ -1544,11 +1544,13 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	}
 
 	private void whileListProject(ProjectDto projectDto, Project project) throws Exception {
-		if (projectDto != null && project != null && projectDto.getClientId() != null && projectDto.getClientId() > 0) {
-			Client client = getEntityById(Client.class, projectDto.getClientId());
-			if (projectDto.getIsExternalUser() != null && client.getIsEnabledForAutomation() != null && projectDto.getIsExternalUser().equals(1) && client.getIsEnabledForAutomation().compareTo(1) == 0) {
-				project.setIsWhiteListedInIPCP(1);
-				project.setIpcpAssessmentType(2);
+		if(!projectDto.getIsDataMigration()){
+			if (projectDto != null && project != null && projectDto.getClientId() != null && projectDto.getClientId() > 0) {
+				Client client = getEntityById(Client.class, projectDto.getClientId());
+				if (projectDto.getIsExternalUser() != null && client.getIsEnabledForAutomation() != null && projectDto.getIsExternalUser().equals(1) && client.getIsEnabledForAutomation().compareTo(1) == 0) {
+					project.setIsWhiteListedInIPCP(1);
+					project.setIpcpAssessmentType(2);
+				}
 			}
 		}
 	}
@@ -1739,6 +1741,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						user.setProjectId(projectDto.getProjectId());
 						user.setClientId(projectDto.getClientId());
 						user.setUpdateUser(projectDto.getUpdateUser());
+						user.setIsDataMigration(projectDto.getIsDataMigration());
 					}
 					coordinatorResponseListVo1 = projectService.saveOrUpdateProjectUser(projectUser);
 					List<ProjectCoordinatorResponse> erroredResponseList = coordinatorResponseListVo1.stream().filter(e -> CommonUtil.nullCheck(e.getIsSuccess()) == 0).collect(Collectors.toList());

@@ -180,6 +180,9 @@ public class ProjectDto implements Serializable {
 	private Integer tenantId;
 
 	private boolean isUpdateFMSOrg;
+
+	private Boolean isDataMigration = false;
+
 	public Integer getProjectId() {
 		return projectId;
 	}
@@ -1379,4 +1382,12 @@ public class ProjectDto implements Serializable {
 	public void setIsUpdateFMSOrg(boolean isUpdateFMSOrg) {
 		this.isUpdateFMSOrg = isUpdateFMSOrg;
 		}
+
+	public Boolean getIsDataMigration() {
+		return isDataMigration;
+	}
+
+	public void setIsDataMigration(Boolean isDataMigration) {
+		this.isDataMigration = isDataMigration;
+	}
 }

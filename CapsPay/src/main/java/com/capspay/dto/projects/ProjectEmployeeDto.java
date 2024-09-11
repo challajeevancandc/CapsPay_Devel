@@ -109,6 +109,7 @@ public class ProjectEmployeeDto implements Serializable {
 	private String employeeType;
 	private String corporationName;
 	private String source;
+	private Boolean isDataMigration = false;
 	
 	public Integer getIsPayToAgent() {
 		return isPayToAgent;
@@ -882,4 +883,11 @@ public class ProjectEmployeeDto implements Serializable {
 
 	public void setSource(String source){this.source = source;}
 
+	public Boolean getIsDataMigration() {
+		return isDataMigration;
+	}
+
+	public void setIsDataMigration(Boolean isDataMigration) {
+		this.isDataMigration = isDataMigration;
+	}
 }
