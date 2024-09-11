@@ -77,7 +77,9 @@ BEGIN
         ELSE
             SET @ParamStr = CONCAT(@ParamStr, ';    ');
     END;
-
+	IF @P_Check_To IS NULL
+   AND @P_Check_From IS NOT NULL
+    SET @P_Check_To = @P_Check_From;
     IF @P_Bank_From IS NOT NULL
     BEGIN
         SET @ParamStr = CONCAT(@ParamStr, 'Bank #: ', @P_Bank_From);
@@ -256,6 +258,7 @@ BEGIN
                                         ELSE
                                             NULL
                                     END
+          AND (@P_Check_From IS NULL OR psps.Check_Number >= @P_Check_From)AND(@P_Check_To IS NULL OR psps.Check_Number <= @P_Check_To)
           AND psps.Pay_Date
           BETWEEN ISNULL(@P_CheckDate_From, psps.Pay_Date) AND ISNULL(@P_CheckDate_To, psps.Pay_Date)
           AND CAST(bank.Bank_Id AS VARCHAR(10))
