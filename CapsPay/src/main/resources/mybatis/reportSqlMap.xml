@@ -369,22 +369,21 @@ SELECT
 </select>
 	<select id="getCheckNumbersBasedOnParams" parameterType="java.util.Map" resultType="java.util.Map">
 		SELECT  DISTINCT ps.Check_Number AS checkNumbers, CONCAT(RIGHT(empm.SSN, 4), '_', empm.First_Name, '_', empm.Last_Name) AS fileName
-		FROM
-		    CapsPay.Ps_Pay_Sheet           ps WITH (NOLOCK)
-        JOIN
-            CapsPay.Eo_Eor_Employee        emp
-		     ON emp.Eor_Employee_Id = ps.Eor_Employee_Id
-			 AND emp.Is_Deleted = 0
-		JOIN
-			CapsPay.Eo_Eor_Employee_Master empm WITH (NOLOCK)
-		     ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
-			 AND empm.Is_Deleted = 0
-		WHERE
+		from capspay.ps_pay_sheet ps
+			JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = ps.Eor_Employee_Id AND emp.Is_Deleted = 0
+			JOIN CapsPay.Eo_Eor_Employee_Master empm WITH (NOLOCK) ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id AND empm.Is_Deleted = 0
+			JOIN capspay.pr_invoice_Group invg With (nolock) on ps.Invoice_Group_ID = invg.Invoice_Group_ID and invg.Is_Deleted = 0
+			JOIN capspay.cl_client cl With (nolock) on invg.client_id = cl.client_id and cl.Is_Deleted=0
+			Join CapsPay.cl_project proj with (nolock) on proj.Project_Id = invg.Project_Id and proj.is_deleted = 0
+		where
 			ps.File_Reference_Id IS NOT NULL
-		  AND ps.Is_Deleted = 0
-		  and ps.ssn=#{sscn}
-		  and ps.pay_date<![CDATA[>=]]>#{startDate}
-		  and ps.pay_date<![CDATA[<=]]>#{endDate}
+		  AND ps.is_deleted = 0
+		  AND ps.pay_date<![CDATA[>=]]>#{startDate}
+		  AND ps.pay_date<![CDATA[<=]]>#{endDate}
+		  AND (#{Ssn} is null  or ps.ssn = #{Ssn} )
+		  and (#{clientId} is null or invg.client_id = #{clientId})
+		  AND (#{projectId} is null or invg.Project_Id = #{projectId})
+		  AND (#{clientParentId} is null or cl.client_parent_id = #{clientParentId} )
 			order by 1;
 	</select>
 </mapper>

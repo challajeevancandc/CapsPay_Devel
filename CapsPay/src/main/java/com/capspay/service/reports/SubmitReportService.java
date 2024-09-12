@@ -99,5 +99,5 @@ public interface SubmitReportService {
 	List<ParamsComboDto> populateReportParam(Integer reportId, String searchValue, Integer parameterId,
 			Integer eorId) throws Exception;
 
-    List<Map<String, String>> getCheckNumbersBasedOnParams(String sscn, String startDate, String endDate) throws Exception;
+    List<Map<String, String>> getCheckNumbersBasedOnParams(String sscn, String startDate, String endDate,Integer clientId,Integer clientParentId,Integer projectId) throws Exception;
 }
