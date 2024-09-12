@@ -498,12 +498,15 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 	}
 
 	@Override
-	public List<Map<String, String>> getCheckNumbersBasedOnParams(String sscn, String startDate, String endDate) throws Exception {
+	public List<Map<String, String>> getCheckNumbersBasedOnParams(String sscn, String startDate, String endDate,Integer clientId,Integer clientParentId,Integer projectId) throws Exception {
 		Map<String,Object> params=new HashMap<>();
 		List<Map<String, String>> checkDetails=null;
 		params.put("sscn", sscn);
 		params.put("startDate", startDate);
 		params.put("endDate", endDate);
+		params.put("clientId", clientId);
+		params.put("clientParentId", clientParentId);
+		params.put("projectId", projectId);
 		checkDetails = sessionTemplate.selectList("reportSqlMap.getCheckNumbersBasedOnParams", params);
 		return checkDetails;
 	}

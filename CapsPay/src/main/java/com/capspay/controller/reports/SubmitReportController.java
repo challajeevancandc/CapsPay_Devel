@@ -1773,12 +1773,18 @@ public class SubmitReportController extends ErrorHandlingController {
 	@ResponseBody
 	public String downloadChecksFromFMS(@RequestBody Map<String,Object> request) throws Exception {
 		String sscn=request.get("sscn")+"", startDate=request.get("startDate")+"",  endDate=request.get("endDate")+"";
+		Integer clientId = request.get("clientId") != null ? Integer.valueOf(request.get("clientId")+"") : null ;
+		Integer projectId = request.get("projectId") != null ? Integer.valueOf(request.get("projectId")+"") : null ;
+		Integer clientParentId = request.get("clientParentId") != null ? Integer.valueOf(request.get("clientParentId")+"") : null;
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		if("".equals(CommonUtil.nullCheck(sscn)) || "".equals(CommonUtil.nullCheck(startDate)) || "".equals(CommonUtil.nullCheck(endDate)) ){
-			throw new Exception("All parameters are mandatory");
+		if("".equals(CommonUtil.nullCheck(startDate)) || "".equals(CommonUtil.nullCheck(endDate)) ){ // "".equals(CommonUtil.nullCheck(sscn)) ||
+			throw new Exception("Start date and end dates are mandatory");
 		}
 		if(DateUtil.differenceTwoDatesInDays(startDate,endDate)>365){
 			throw new Exception("Date range cannot be more than 365 days");
+		}
+		if(!(!"".equals(CommonUtil.nullCheck(sscn)) || CommonUtil.nullCheck(clientId) !=0  || CommonUtil.nullCheck(clientParentId) !=0 || CommonUtil.nullCheck(projectId) != 0)){
+			throw new Exception("Invalid parameters");
 		}
 		List<String> checkFiles = new ArrayList<>();
 		List<Map<String, String>> checkNumbs = null;
@@ -1790,7 +1796,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		PDFMergerUtility pdfMerger = new PDFMergerUtility();
 		commonDao.saveAPILog(methodName, "downloadChecks", "downloadChecks started:  ", null);
 		try {
-			checkNumbs = submitReportService.getCheckNumbersBasedOnParams(sscn, startDate, endDate);
+			checkNumbs = submitReportService.getCheckNumbersBasedOnParams(sscn, startDate, endDate, clientId, clientParentId, projectId);
 			//print checknumbers in api log checkNumbers
 			//String timestamp=new SimpleDateFormat("yyyy.MM.dd.HH.mm.ss").format(new Timestamp());
 
