@@ -101,7 +101,7 @@ BEGIN
         tk8value VARCHAR(15),
         tk9value VARCHAR(15),
         tk10value VARCHAR(15),
-        workStatus VARCHAR(15),
+        workStatus VARCHAR(20),
         unPaidTravelHoursFrom DECIMAL(9, 2),
         unPaidTravelHoursTo DECIMAL(9, 2),
         workZone VARCHAR(20),
