@@ -21,7 +21,8 @@
 		        t1.eor_employee_id AS eorEmployeeId,
 		        t1.updated_on AS updateDatetime,
 			    ssu.user_id AS userId,
-				CONCAT('XXX-XX-',SUBSTRING(t1.Ssn, 6, 9)) maskedSsn
+				CONCAT('XXX-XX-',SUBSTRING(t1.Ssn, 6, 9)) maskedSsn,
+				CONCAT('XXX-XX-',SUBSTRING(t1.Am_Employee_Num, 6, 9)) maskedAmEmployeeNumber
 		FROM    capspay.em_employee t1 WITH (NOLOCK) 
 				LEFT OUTER JOIN capspay.sys_security_user ssu  WITH (NOLOCK) ON ssu.security_user_id = t1.updated_by
 		WHERE 	${filterParam}  

@@ -121,7 +121,6 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 				me.originalAmEmployeeNumber=selectedRecord.data.originalAmEmployeeNumber;
 			}
 			if(selectedRecord.data.sscn!=undefined && selectedRecord.data.sscn!='' && selectedRecord.data.sscn.includes('X')){
-				//selectedRecord.data.tempSsn=selectedRecord.data.tempSsn;
 				selectedRecord.data.sscn=selectedRecord.data.maskedSsn;
 			}else{
 				selectedRecord.data.tempSsn=selectedRecord.data.sscn;
@@ -129,7 +128,6 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 			}
 
 			if(selectedRecord.data.amEmployeeNumber!=undefined && selectedRecord.data.amEmployeeNumber!='' && selectedRecord.data.amEmployeeNumber.includes('X')){
-			//	selectedRecord.data.tempSsn=selectedRecord.data.tempSsn;
 				selectedRecord.data.amEmployeeNumber=selectedRecord.data.maskedAmEmployeeNumber;
 			}else{
 				selectedRecord.data.tempAmEmployeeNumber=selectedRecord.data.amEmployeeNumber;
