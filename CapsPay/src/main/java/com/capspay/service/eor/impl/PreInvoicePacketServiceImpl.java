@@ -466,7 +466,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 	private String getReportName(Integer projectId, Integer reportGroupId, Long invoiceGroupId, String clName, String projectName) throws Exception {
 		String collatedName = null;
 		List<ReportGroupAutomationDetailDto> automationDetail = gtnCalculationService.getReportGroupAutomationDetailList(projectId, reportGroupId);
-		if (automationDetail.size() == 0) {
+		if (automationDetail.isEmpty()) {
 			// If not reports set up under report group
 			String errorMessage = "No reports are configured for idProject " + projectId + " - idReportGroup " + reportGroupId;
 			logger.error(errorMessage);
