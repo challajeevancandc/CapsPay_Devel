@@ -32,6 +32,9 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployee', {
 		enablePaging : {
 			storeName : '{clientEmployeeList}'
 		},
+		viewConfig : {
+			enableTextSelection:true
+		},
 		columns : [{
 			xtype : 'rownumberer',
 			minWidth : 50
@@ -219,18 +222,6 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployee', {
 		reference : 'clientEmployeeForm'
 	}],
 	listeners : {
-		//render :'onClientEmployeeRender',
 		afterrender : 'populateClientEmployeeListBasedUponClient'
-		//itemmouseenter : 'onItemMouseEnter',
-	},
-
-	// lockedViewConfig: {
-	// 	listeners: {
-	// 		render: ,
-	// 		destroy: function(view) {
-	// 			delete view.tip; // Clean up this property on destroy.
-	// 		}
-	// 	}
-	// }
-
+	}
 });
