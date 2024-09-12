@@ -1423,6 +1423,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						securityUserDto.setIsExternalUser(1);
 						securityUserDto.setSource(projectUser.getSource());
 						securityUserDto.setUpdateCount(updateCount);
+						securityUserDto.setIsDataMigration(projectUser.getIsDataMigration());
 						List<UserRolesMappingDto> userRolesMappingList = new ArrayList<UserRolesMappingDto>();
 						UserRolesMappingDto userRoles = new UserRolesMappingDto();
 						userRoles.setSecurityRoleId(7);
@@ -1907,7 +1908,8 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					if (projectDto.getIsExternalUser() != null
 							&& projectDto.getIsExternalUser() == 1
 							&& defaultValues.getIsEnabledForAutomation() != null
-							&& defaultValues.getIsEnabledForAutomation() == 1) {
+							&& defaultValues.getIsEnabledForAutomation() == 1
+							&& !projectDto.getIsDataMigration()) {
 						projectDto.setIsWhiteListedInIPCP(1);
 						projectDto.setIpcpAssessmentType(2);
 					}
