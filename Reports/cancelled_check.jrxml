@@ -3,47 +3,47 @@
 	<property name="ireport.zoom" value="2.0"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="223"/>
-	<parameter name="pCombo" class="java.lang.String" isForPrompting="false">
+	<parameter name="pCombo" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pSSN_from" class="java.lang.String" isForPrompting="false">
+	<parameter name="pSSN_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pSSN_to" class="java.lang.String" isForPrompting="false">
+	<parameter name="pSSN_to" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pBank" class="java.lang.String" isForPrompting="false">
-		<defaultValueExpression><![CDATA["8"]]></defaultValueExpression>
-	</parameter>
-	<parameter name="pWComp_from" class="java.lang.String" isForPrompting="false">
+	<parameter name="pBank" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pWComp_to" class="java.lang.String" isForPrompting="false">
+	<parameter name="pWComp_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pTextRange_from" class="java.lang.String" isForPrompting="false">
+	<parameter name="pWComp_to" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pTextRange_to" class="java.lang.String" isForPrompting="false">
+	<parameter name="pTextRange_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pCheckType" class="java.lang.String" isForPrompting="false">
+	<parameter name="pTextRange_to" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pCheckDate_from" class="java.lang.String" isForPrompting="false">
-		<defaultValueExpression><![CDATA["01/01/2024"]]></defaultValueExpression>
+	<parameter name="pCheckType" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pCheckDate_to" class="java.lang.String" isForPrompting="false">
-		<defaultValueExpression><![CDATA["01/31/2024"]]></defaultValueExpression>
+	<parameter name="pCheckDate_from" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pSortBy" class="java.lang.String" isForPrompting="false"/>
-	<parameter name="pPrintParams" class="java.lang.Boolean" isForPrompting="false">
+	<parameter name="pCheckDate_to" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pSortBy" class="java.lang.String"/>
+	<parameter name="pPrintParams" class="java.lang.Boolean">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<parameter name="peor" class="java.lang.Integer">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pUserId" class="java.lang.Long" isForPrompting="false">
+	<parameter name="pUserId" class="java.lang.Long">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<queryString>
