@@ -458,8 +458,9 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			}
 			if(obj.get("BatchId") != null) {
 				map.put(obj.get("BatchId").toString(), preInvoiceAuditDto.getBatchList());
-					studioPlusMap.put("MetaAttributes", metaAttributes);
-			}if(obj.get("Batch") != null) {
+				studioPlusMap.put("MetaAttributes", metaAttributes);
+			}
+			if(obj.get("Batch") != null) {
 				map.put(obj.get("Batch").toString(), preInvoiceAuditDto.getBatchId());
 			}
 			if(obj.get("OfficeId") != null) {
@@ -553,7 +554,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 	private String getReportName(Integer projectId, Integer reportGroupId, Long invoiceGroupId, String clName, String projectName) throws Exception {
 		String collatedName = null;
 		List<ReportGroupAutomationDetailDto> automationDetail = gtnCalculationService.getReportGroupAutomationDetailList(projectId, reportGroupId);
-		if (automationDetail.size() == 0) {
+		if (automationDetail.isEmpty()) {
 			// If not reports set up under report group
 			String errorMessage = "No reports are configured for idProject " + projectId + " - idReportGroup " + reportGroupId;
 			commonDao.saveScheduleJobLog(invoiceGroupId+"", jobType, errorMessage);

@@ -1,19 +1,25 @@
 package com.capspay.service.eor.impl;
 
-import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
-import static com.capspay.utils.ApplicationConstants.ERROR;
-import static com.capspay.utils.ApplicationConstants.STR_COMMA_SPACE;
-
-import java.io.File;
-import java.text.SimpleDateFormat;
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.ResourceBundle;
-
-import javax.persistence.EntityManager;
-
+import com.capspay.dao.common.CommonDao;
+import com.capspay.dao.eor.InvoiceBalanceDao;
+import com.capspay.dao.eor.InvoiceDao;
+import com.capspay.dao.eor.PreInvoiceAuditDao;
+import com.capspay.dao.gtn.InvoiceMessageDao;
+import com.capspay.dto.eor.PreInvoiceAuditDto;
+import com.capspay.dto.eor.UnfinalizeInvoiceDto;
+import com.capspay.dto.gtn.PostGtnDto;
+import com.capspay.dto.gtn.PrintJobDto;
+import com.capspay.dto.projects.ClientCoordinatorEmailDto;
+import com.capspay.model.gtn.InvoiceGroup;
+import com.capspay.model.gtn.InvoiceMessage;
+import com.capspay.queue.CommonProducer;
+import com.capspay.queue.Priority;
+import com.capspay.service.eor.InvoiceService;
+import com.capspay.service.reports.SubmitReportService;
+import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.CommonUtil;
+import com.capspay.utils.EmailService;
+import com.capspay.utils.ProcessTypeEnum;
 import org.apache.commons.lang.StringEscapeUtils;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -25,27 +31,16 @@ import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.capspay.dao.common.CommonDao;
-import com.capspay.dao.eor.InvoiceBalanceDao;
-import com.capspay.dao.eor.InvoiceDao;
-import com.capspay.dao.eor.PreInvoiceAuditDao;
-import com.capspay.dao.gtn.InvoiceMessageDao;
-import com.capspay.dto.eor.PreInvoiceAuditDto;
-import com.capspay.dto.eor.UnfinalizeInvoiceDto;
-import com.capspay.dto.gtn.PostGtnDto;
-import com.capspay.dto.gtn.PrintJobDto;
-import com.capspay.dto.projects.ClientCoordinatorEmailDto;
-import com.capspay.dto.setup.InvoiceDataVO;
-import com.capspay.model.gtn.InvoiceGroup;
-import com.capspay.model.gtn.InvoiceMessage;
-import com.capspay.queue.CommonProducer;
-import com.capspay.queue.Priority;
-import com.capspay.service.eor.InvoiceService;
-import com.capspay.service.reports.SubmitReportService;
-import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.CommonUtil;
-import com.capspay.utils.EmailService;
-import com.capspay.utils.ProcessTypeEnum;
+import java.io.File;
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.ResourceBundle;
+
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.ApplicationConstants.STR_COMMA_SPACE;
 
 
 @Transactional
