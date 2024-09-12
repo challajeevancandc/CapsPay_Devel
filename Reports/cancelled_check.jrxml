@@ -3,47 +3,47 @@
 	<property name="ireport.zoom" value="2.0"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
-	<parameter name="pCombo" class="java.lang.String">
+	<parameter name="pCombo" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pSSN_from" class="java.lang.String">
+	<parameter name="pSSN_from" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pSSN_to" class="java.lang.String">
+	<parameter name="pSSN_to" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pBank" class="java.lang.String">
+	<parameter name="pBank" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["8"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pWComp_from" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pWComp_from" class="java.lang.String">
+	<parameter name="pWComp_to" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pWComp_to" class="java.lang.String">
+	<parameter name="pTextRange_from" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pTextRange_from" class="java.lang.String">
-		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
-	</parameter>
-	<parameter name="pTextRange_to" class="java.lang.String">
+	<parameter name="pTextRange_to" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pCheckType" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pCheckDate_from" class="java.lang.String">
-		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	<parameter name="pCheckDate_from" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["01/01/2024"]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pCheckDate_to" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA["01/31/2024"]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pSortBy" class="java.lang.String"/>
-	<parameter name="pPrintParams" class="java.lang.Boolean">
+	<parameter name="pSortBy" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="pPrintParams" class="java.lang.Boolean" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="peor" class="java.lang.Long">
+	<parameter name="peor" class="java.lang.Integer">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pUserId" class="java.lang.Long">
+	<parameter name="pUserId" class="java.lang.Long" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<queryString>
@@ -57,8 +57,8 @@
 	<field name="cfname" class="java.lang.String"/>
 	<field name="cdeptno" class="java.lang.String"/>
 	<field name="cchktype" class="java.lang.String"/>
-	<field name="dcheckclear" class="java.util.Date"/>
-	<field name="dcheck" class="java.util.Date"/>
+	<field name="dcheckclear" class="java.lang.String"/>
+	<field name="dcheck" class="java.lang.String"/>
 	<field name="nchkamt" class="java.lang.Float"/>
 	<field name="cdeptname" class="java.lang.String"/>
 	<field name="cbankname" class="java.lang.String"/>
@@ -460,12 +460,12 @@
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{cchkno}]]></textFieldExpression>
 			</textField>
-			<textField pattern="MM/dd/yyyy">
+			<textField pattern="">
 				<reportElement uuid="5175de74-fbd9-412f-b9a8-239b28c7c6eb" x="294" y="5" width="54" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[(new SimpleDateFormat("MM/dd/yyyy")).format($F{dcheck}).toString()]]></textFieldExpression>
 			</textField>
-			<textField pattern="MM/dd/yyyy">
+			<textField pattern="">
 				<reportElement uuid="3c60f282-59a9-4133-b1d3-496b3158d059" x="351" y="4" width="76" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[(new SimpleDateFormat("MM/dd/yyyy")).format($F{dcheckclear}).toString()]]></textFieldExpression>
@@ -508,7 +508,7 @@
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{cchkno}]]></textFieldExpression>
 			</textField>
-			<textField pattern="MM/dd/yyyy">
+			<textField pattern="">
 				<reportElement uuid="be41c31d-82d4-4caa-8784-c466c3bc153a" x="294" y="0" width="54" height="20"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[(new SimpleDateFormat("MM/dd/yyyy")).format($F{dcheck}).toString()]]></textFieldExpression>
