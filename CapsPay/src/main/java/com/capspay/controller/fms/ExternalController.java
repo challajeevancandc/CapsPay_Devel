@@ -54,6 +54,7 @@ import com.capspay.dto.symmetry.TaxIDListRequestWrapper;
 import com.capspay.dto.system.WorkZoneDto;
 import com.capspay.dto.timecard.*;
 import com.capspay.model.common.Country;
+import com.capspay.model.eor.EorEmployeeMailingAddress;
 import com.capspay.model.gtn.InvoiceGroupTotals;
 import com.capspay.model.projects.PayrollInput;
 import com.capspay.model.projects.ProjectLocation;
@@ -2935,7 +2936,7 @@ public class ExternalController extends ErrorHandlingController {
         return eorEmployeeDataDto;
     }
 
-    public EorEmployeeDataDto w4EmployeeDataMapping(EmployeeFormDataDto employeeFormDataDto, Integer fileInputId, String employeeFormType) throws Exception {
+    public EorEmployeeDataDto w4EmployeeDataMapping(EmployeeFormDataDto employeeFormDataDto, Integer fileInputId, String employeeFormType, Long payrollInputId) throws Exception {
         logger.info("fmsController -> w4EmployeeDataMapping");
         String methodName = new Throwable().getStackTrace()[0].getMethodName();
         I9FormDto i9FormData = employeeFormDataDto.getI9FormDto();
@@ -2979,85 +2980,105 @@ public class ExternalController extends ErrorHandlingController {
             }
 
             if (!eorEmployeeDataDtos.isEmpty()) {
-                AddressVerificationData avd = new AddressVerificationData();
-                avd.setOriginalAddress1(w4FormData.getAddressLine1());
-                avd.setOriginalAddress2(ApplicationConstants.EMPTY_STRING);
-                avd.setOriginalCity(w4FormData.getCity());
-                avd.setOriginalState(w4FormData.getState());
-                avd.setOriginalZip(w4FormData.getZip());
-                avd.setOriginalAddress(w4FormData.getAddressLine1()
-                        + ApplicationConstants.STR_COMMA_SPACE + ApplicationConstants.EMPTY_STRING
-                        + ApplicationConstants.STR_COMMA_SPACE + w4FormData.getCity()
-                        + ApplicationConstants.STR_COMMA_SPACE + w4FormData.getState()
-                        + ApplicationConstants.STR_COMMA_SPACE + w4FormData.getZip());
-
-                avd = addressVerificationService.geoCodeAddressNew(avd);
-                if (avd.isGeoCoded()) {
-                    w4FormData.setAddressLine1(avd.getNormalizedAddress1());
-                    w4FormData.setCity(avd.getNormalizedCity());
-                    w4FormData.setState(avd.getNormalizedState());
-                    w4FormData.setZip(avd.getNormalizedZip());
-                } else {
-                    String noteMsg = "Not able to geocode address. While W4 mailing address |" + w4FormData.getAddressLine1() + "|" + w4FormData.getCity() + "|" + w4FormData.getState() + "|" + eorEmployeeDataDto.getMailingCountry() + "|" + w4FormData.getZip() + "|";
-                    this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), noteMsg);
-                    throw new Exception("Not able to geocode address for W4. Please verify");
-                }
-                // Comparing Existing With Payload Values For Mailing Address
-                if (CommonUtil.nullCheck(eorEmployeeDataDto.getMailingAddressLine1()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getAddressLine1()))
-                        && CommonUtil.nullCheck(eorEmployeeDataDto.getMailingAddressLine2()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getAddressLine2()))
-                        && CommonUtil.nullCheck(eorEmployeeDataDto.getMailingCity()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCity()))
-                        && CommonUtil.nullCheck(eorEmployeeDataDto.getMailingState()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getState()))
-                        && CommonUtil.nullCheck(eorEmployeeDataDto.getMailingCountry()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCountry()))
-                        && CommonUtil.nullCheck(eorEmployeeDataDto.getMailingZip()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getZip()))) {
+                // Checking IsSameAsPermanentAddress for Mailing Address
+                if (CommonUtil.nullCheck(w4FormData.getIsSameAsPermanentAddress()) == 1) {
+                    if (eorEmployeeDataDto.getMailingEorEmployeeAddressId() != null) {
+                        EorEmployeeMailingAddress mailingAdd = new EorEmployeeMailingAddress();
+                        try {
+                            mailingAdd = commonDao.getEntityById(EorEmployeeMailingAddress.class, eorEmployeeDataDto.getMailingEorEmployeeAddressId());
+                            mailingAdd.setMailingUpdateDatetime(today);
+                            mailingAdd.setMailingUpdateUser(w4FormData.getUpdateUser());
+                            mailingAdd.setMailingUpdateCount(CommonUtil.nullCheck(mailingAdd.getMailingUpdateCount()) + 1);
+                            mailingAdd.setMailingIsLatest(0);
+                            mailingAdd.setLastPayrollInputId(payrollInputId);
+                            eorEmployeeService.saveOrUpdateEorEmployeeMailingAddressByAutomation(mailingAdd);
+                        } catch (Exception e) {
+                            eorEmployeeDataDto.setMailingAddressIsLatest(0);
+                            commonDao.saveAPILog(methodName, "Update_W4_Employee", "Updating mailing address 'is_latest' column | "+e.getMessage() +" | "+ w4FormData.getFirstName() +" | " + w4FormData.getLastName(), CommonUtil.nullCheck(w4FormData.getUpdateUser()).toString());
+                        }
+                    }
                     eorEmployeeDataDto.setMailingAddressIsLatest(0);
                 } else {
-                    if (emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingAddressLine1()))
-                            && emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingCity()))
-                            && emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingState()))
-                            && emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingCountry()))
-                            && emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingZip()))) {
-                        if (CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase("US")) {
-                            if (!(CommonUtil.nullCheck(eorEmployeeDataDto.getpAddressLine1()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getAddressLine1())) &&
-                                    CommonUtil.nullCheck(eorEmployeeDataDto.getpCity()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCity())) &&
-                                    CommonUtil.nullCheck(eorEmployeeDataDto.getpState()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getState())) &&
-                                    CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCountry())) &&
-                                    CommonUtil.nullCheck(eorEmployeeDataDto.getpZip()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getZip())))) {
-                                eorEmployeeDataDto.setMailingAddressLine1(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine1())) ? "" : w4FormData.getAddressLine1());
-                                eorEmployeeDataDto.setMailingAddressLine2(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine2())) ? "" : w4FormData.getAddressLine2());
-                                eorEmployeeDataDto.setMailingAddressType("M");
-                                eorEmployeeDataDto.setMailingCity(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCity())) ? "" : w4FormData.getCity());
-                                eorEmployeeDataDto.setMailingCountry(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCountry())) ? "" : w4FormData.getCountry());
-                                eorEmployeeDataDto.setMailingState(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getState())) ? "" : w4FormData.getState());
-                                eorEmployeeDataDto.setMailingZip(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getZip())) ? "" : w4FormData.getZip());
-                                eorEmployeeDataDto.setMailingIsMailingActive(1);
-                                eorEmployeeDataDto.setMailingAddressIsLatest(1);
-                            }
-                        } else if (!CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase("US")) {
-                            if (!(CommonUtil.nullCheck(eorEmployeeDataDto.getpAddressLine1()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getAddressLine1())) &&
-                                    CommonUtil.nullCheck(eorEmployeeDataDto.getpCity()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCity())) &&
-                                    CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCountry())) &&
-                                    CommonUtil.nullCheck(eorEmployeeDataDto.getpZip()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getZip())))) {
-                                eorEmployeeDataDto.setMailingAddressLine1(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine1())) ? "" : w4FormData.getAddressLine1());
-                                eorEmployeeDataDto.setMailingAddressLine2(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine2())) ? "" : w4FormData.getAddressLine2());
-                                eorEmployeeDataDto.setMailingAddressType("M");
-                                eorEmployeeDataDto.setMailingCity(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCity())) ? "" : w4FormData.getCity());
-                                eorEmployeeDataDto.setMailingCountry(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCountry())) ? "" : w4FormData.getCountry());
-                                eorEmployeeDataDto.setMailingState(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getState())) ? "" : w4FormData.getState());
-                                eorEmployeeDataDto.setMailingZip(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getZip())) ? "" : w4FormData.getZip());
-                                eorEmployeeDataDto.setMailingIsMailingActive(1);
-                                eorEmployeeDataDto.setMailingAddressIsLatest(1);
-                            }
-                        }
+                    AddressVerificationData avd = new AddressVerificationData();
+                    avd.setOriginalAddress1(w4FormData.getAddressLine1());
+                    avd.setOriginalAddress2(ApplicationConstants.EMPTY_STRING);
+                    avd.setOriginalCity(w4FormData.getCity());
+                    avd.setOriginalState(w4FormData.getState());
+                    avd.setOriginalZip(w4FormData.getZip());
+                    avd.setOriginalAddress(w4FormData.getAddressLine1()
+                            + ApplicationConstants.STR_COMMA_SPACE + ApplicationConstants.EMPTY_STRING
+                            + ApplicationConstants.STR_COMMA_SPACE + w4FormData.getCity()
+                            + ApplicationConstants.STR_COMMA_SPACE + w4FormData.getState()
+                            + ApplicationConstants.STR_COMMA_SPACE + w4FormData.getZip());
+
+                    avd = addressVerificationService.geoCodeAddressNew(avd);
+                    if (avd.isGeoCoded()) {
+                        w4FormData.setAddressLine1(avd.getNormalizedAddress1());
+                        w4FormData.setCity(avd.getNormalizedCity());
+                        w4FormData.setState(avd.getNormalizedState());
+                        w4FormData.setZip(avd.getNormalizedZip());
                     } else {
-                        eorEmployeeDataDto.setMailingAddressLine1(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine1())) ? "" : w4FormData.getAddressLine1());
-                        eorEmployeeDataDto.setMailingAddressLine2(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine2())) ? "" : w4FormData.getAddressLine2());
-                        eorEmployeeDataDto.setMailingAddressType("M");
-                        eorEmployeeDataDto.setMailingCity(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCity())) ? "" : w4FormData.getCity());
-                        eorEmployeeDataDto.setMailingCountry(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCountry())) ? "" : w4FormData.getCountry());
-                        eorEmployeeDataDto.setMailingState(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getState())) ? "" : w4FormData.getState());
-                        eorEmployeeDataDto.setMailingZip(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getZip())) ? "" : w4FormData.getZip());
-                        eorEmployeeDataDto.setMailingIsMailingActive(1);
-                        eorEmployeeDataDto.setMailingAddressIsLatest(1);
+                        String noteMsg = "Not able to geocode address. While W4 mailing address |" + w4FormData.getAddressLine1() + "|" + w4FormData.getCity() + "|" + w4FormData.getState() + "|" + eorEmployeeDataDto.getMailingCountry() + "|" + w4FormData.getZip() + "|";
+                        this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), noteMsg);
+                        throw new Exception("Not able to geocode address for W4. Please verify");
+                    }
+                    // Comparing Existing With Payload Values For Mailing Address
+                    if (CommonUtil.nullCheck(eorEmployeeDataDto.getMailingAddressLine1()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getAddressLine1()))
+                            && CommonUtil.nullCheck(eorEmployeeDataDto.getMailingAddressLine2()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getAddressLine2()))
+                            && CommonUtil.nullCheck(eorEmployeeDataDto.getMailingCity()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCity()))
+                            && CommonUtil.nullCheck(eorEmployeeDataDto.getMailingState()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getState()))
+                            && CommonUtil.nullCheck(eorEmployeeDataDto.getMailingCountry()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCountry()))
+                            && CommonUtil.nullCheck(eorEmployeeDataDto.getMailingZip()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getZip()))) {
+                        eorEmployeeDataDto.setMailingAddressIsLatest(0);
+                    } else {
+                        if (emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingAddressLine1()))
+                                && emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingCity()))
+                                && emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingState()))
+                                && emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingCountry()))
+                                && emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingZip()))) {
+                            if (CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase("US")) {
+                                if (!(CommonUtil.nullCheck(eorEmployeeDataDto.getpAddressLine1()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getAddressLine1())) &&
+                                        CommonUtil.nullCheck(eorEmployeeDataDto.getpCity()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCity())) &&
+                                        CommonUtil.nullCheck(eorEmployeeDataDto.getpState()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getState())) &&
+                                        CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCountry())) &&
+                                        CommonUtil.nullCheck(eorEmployeeDataDto.getpZip()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getZip())))) {
+                                    eorEmployeeDataDto.setMailingAddressLine1(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine1())) ? "" : w4FormData.getAddressLine1());
+                                    eorEmployeeDataDto.setMailingAddressLine2(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine2())) ? "" : w4FormData.getAddressLine2());
+                                    eorEmployeeDataDto.setMailingAddressType("M");
+                                    eorEmployeeDataDto.setMailingCity(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCity())) ? "" : w4FormData.getCity());
+                                    eorEmployeeDataDto.setMailingCountry(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCountry())) ? "" : w4FormData.getCountry());
+                                    eorEmployeeDataDto.setMailingState(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getState())) ? "" : w4FormData.getState());
+                                    eorEmployeeDataDto.setMailingZip(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getZip())) ? "" : w4FormData.getZip());
+                                    eorEmployeeDataDto.setMailingIsMailingActive(1);
+                                    eorEmployeeDataDto.setMailingAddressIsLatest(1);
+                                }
+                            } else if (!CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase("US")) {
+                                if (!(CommonUtil.nullCheck(eorEmployeeDataDto.getpAddressLine1()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getAddressLine1())) &&
+                                        CommonUtil.nullCheck(eorEmployeeDataDto.getpCity()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCity())) &&
+                                        CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCountry())) &&
+                                        CommonUtil.nullCheck(eorEmployeeDataDto.getpZip()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getZip())))) {
+                                    eorEmployeeDataDto.setMailingAddressLine1(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine1())) ? "" : w4FormData.getAddressLine1());
+                                    eorEmployeeDataDto.setMailingAddressLine2(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine2())) ? "" : w4FormData.getAddressLine2());
+                                    eorEmployeeDataDto.setMailingAddressType("M");
+                                    eorEmployeeDataDto.setMailingCity(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCity())) ? "" : w4FormData.getCity());
+                                    eorEmployeeDataDto.setMailingCountry(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCountry())) ? "" : w4FormData.getCountry());
+                                    eorEmployeeDataDto.setMailingState(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getState())) ? "" : w4FormData.getState());
+                                    eorEmployeeDataDto.setMailingZip(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getZip())) ? "" : w4FormData.getZip());
+                                    eorEmployeeDataDto.setMailingIsMailingActive(1);
+                                    eorEmployeeDataDto.setMailingAddressIsLatest(1);
+                                }
+                            }
+                        } else {
+                            eorEmployeeDataDto.setMailingAddressLine1(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine1())) ? "" : w4FormData.getAddressLine1());
+                            eorEmployeeDataDto.setMailingAddressLine2(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine2())) ? "" : w4FormData.getAddressLine2());
+                            eorEmployeeDataDto.setMailingAddressType("M");
+                            eorEmployeeDataDto.setMailingCity(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCity())) ? "" : w4FormData.getCity());
+                            eorEmployeeDataDto.setMailingCountry(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCountry())) ? "" : w4FormData.getCountry());
+                            eorEmployeeDataDto.setMailingState(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getState())) ? "" : w4FormData.getState());
+                            eorEmployeeDataDto.setMailingZip(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getZip())) ? "" : w4FormData.getZip());
+                            eorEmployeeDataDto.setMailingIsMailingActive(1);
+                            eorEmployeeDataDto.setMailingAddressIsLatest(1);
+                        }
                     }
                 }
                 // Checking IRS Lock for updating W4 Fed
@@ -3119,7 +3140,7 @@ public class ExternalController extends ErrorHandlingController {
         } catch (Exception e) {
             // TODO: handle exception
             if (e.getMessage().contains("SSN")) {
-                commonDao.saveAPILog(methodName, "Create_W4_Employee", e.getMessage() + w4FormData.getFirstName() + w4FormData.getLastName(), w4FormData.getUpdateUser().toString());
+                commonDao.saveAPILog(methodName, "Create_W4_Employee", e.getMessage() + w4FormData.getFirstName() + w4FormData.getLastName(), CommonUtil.nullCheck(w4FormData.getUpdateUser()).toString());
                 if (w4FormData.getEmployeeTypeId().equals(3)) {
                     eorEmployeeDataDto.setCurrentW4FederalFilingStatus("4");
                 }
@@ -3135,15 +3156,19 @@ public class ExternalController extends ErrorHandlingController {
                     eorEmployeeDataDto.setMiddleInitial(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getMiddleInitial())) ? "" : w4FormData.getMiddleInitial().toUpperCase());
                     eorEmployeeDataDto.setLastName(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getLastName())) ? "" : w4FormData.getLastName().toUpperCase());
                     eorEmployeeDataDto.setIsCompletedI9Received(0);
-                    eorEmployeeDataDto.setMailingAddressLine1(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine1())) ? "" : w4FormData.getAddressLine1());
-                    eorEmployeeDataDto.setMailingAddressLine2(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine2())) ? "" : w4FormData.getAddressLine2());
-                    eorEmployeeDataDto.setMailingAddressType("M");
-                    eorEmployeeDataDto.setMailingCity(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCity())) ? "" : w4FormData.getCity());
-                    eorEmployeeDataDto.setMailingCountry(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCountry())) ? "" : w4FormData.getCountry());
-                    eorEmployeeDataDto.setMailingZip(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getZip())) ? "" : w4FormData.getZip());
-                    eorEmployeeDataDto.setMailingState(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getState())) ? "" : w4FormData.getState());
-                    eorEmployeeDataDto.setMailingIsMailingActive(1);
-                    eorEmployeeDataDto.setMailingAddressIsLatest(1);
+                    if (CommonUtil.nullCheck(w4FormData.getIsSameAsPermanentAddress()) == 0) {
+                        eorEmployeeDataDto.setMailingAddressLine1(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine1())) ? "" : w4FormData.getAddressLine1());
+                        eorEmployeeDataDto.setMailingAddressLine2(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine2())) ? "" : w4FormData.getAddressLine2());
+                        eorEmployeeDataDto.setMailingAddressType("M");
+                        eorEmployeeDataDto.setMailingCity(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCity())) ? "" : w4FormData.getCity());
+                        eorEmployeeDataDto.setMailingCountry(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCountry())) ? "" : w4FormData.getCountry());
+                        eorEmployeeDataDto.setMailingZip(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getZip())) ? "" : w4FormData.getZip());
+                        eorEmployeeDataDto.setMailingState(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getState())) ? "" : w4FormData.getState());
+                        eorEmployeeDataDto.setMailingIsMailingActive(1);
+                        eorEmployeeDataDto.setMailingAddressIsLatest(1);
+                    } else {
+                        eorEmployeeDataDto.setMailingAddressIsLatest(0);
+                    }
                     eorEmployeeDataDto.setSource(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getSource())) ? "" : w4FormData.getSource());
                     eorEmployeeDataDto.setUpdateUser(w4FormData.getUpdateUser());
                     eorEmployeeDataDto.setDeleted(0);
@@ -3176,7 +3201,7 @@ public class ExternalController extends ErrorHandlingController {
                     }
                 }
             } else if (e.getMessage().contains("Not able to geocode address for W4")) {
-                commonDao.saveAPILog(methodName, "Update_W4_Employee", e.getMessage() + w4FormData.getEorEmployeeId(), w4FormData.getUpdateUser().toString());
+                commonDao.saveAPILog(methodName, "Update_W4_Employee", e.getMessage() +" | "+ w4FormData.getEorEmployeeId(), CommonUtil.nullCheck(w4FormData.getUpdateUser()).toString());
                 throw new Exception(e.getMessage());
             }
         }
@@ -5095,7 +5120,7 @@ public class ExternalController extends ErrorHandlingController {
                         if (!CommonUtil.nullCheck(fileInputId).equals(0)) {
                             batchDao.saveFileReviewLog(fileInputId, "W4 Create Started" + " | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
                         }
-                        eorEmployeeDataDto = w4EmployeeDataMapping(employeeFormDataDto, fileInputId, employeeFormType);
+                        eorEmployeeDataDto = w4EmployeeDataMapping(employeeFormDataDto, fileInputId, employeeFormType, payrollInput.getPayrollInputId());
                         if (CommonUtil.nullCheck(source).equals("IPCP") && !CommonUtil.nullCheck(eorEmployeeDataDto.getMessage()).isEmpty()) {
                             if (!CommonUtil.nullCheck(fileInputId).equals(0)) {
                                 batchDao.saveFileReviewLog(fileInputId, "W4 Create Validation : | "+ eorEmployeeDataDto.getMessage() + " | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
@@ -5320,7 +5345,7 @@ public class ExternalController extends ErrorHandlingController {
                         if (!CommonUtil.nullCheck(fileInputId).equals(0)) {
                             batchDao.saveFileReviewLog(fileInputId, "W4 Update Started : | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
                         }
-                        eorEmployeeDataDto = w4EmployeeDataMapping(employeeFormDataDto, fileInputId, employeeFormType);
+                        eorEmployeeDataDto = w4EmployeeDataMapping(employeeFormDataDto, fileInputId, employeeFormType, payrollInput.getPayrollInputId());
                         if (!CommonUtil.nullCheck(eorEmployeeDataDto.getMessage()).isEmpty() && eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("A")) {
                             if (!CommonUtil.nullCheck(fileInputId).equals(0)) {
                                 batchDao.saveFileReviewLog(fileInputId, "W4 Update Validation : | "+ eorEmployeeDataDto.getMessage() + " | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
