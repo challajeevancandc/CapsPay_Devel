@@ -3492,12 +3492,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			nfCurrentDeductions.reset();
 			dtCurrentExemptExpiry.disable();
 			dtCurrentExemptExpiry.reset();
-			cbCurrentSuiResState.disable();
-			cbCurrentSuiResState.reset();
-			cbCurrentSpecifySuiState.disable();
-			cbCurrentSpecifySuiState.reset();
-			cmbCurrentSuiState.disable();
-			cmbCurrentSuiState.reset();
 			cbCurrentIncludeGTLIncomeInFIT.disable();
 			cbCurrentIncludeGTLIncomeInFIT.reset();
 		}else {
@@ -7168,12 +7162,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			nfCurrentOtherIncome.reset();
 			nfCurrentDeductions.disable();
 			nfCurrentDeductions.reset();
-			cbCurrentSuiResState.disable();
-			cbCurrentSuiResState.reset();
-			cbCurrentSpecifySuiState.disable();
-			cbCurrentSpecifySuiState.reset();
-			cmbCurrentSuiState.disable();
-			cmbCurrentSuiState.reset();
 			cbCurrentIncludeGTLIncomeInFIT.disable();
 			cbCurrentIncludeGTLIncomeInFIT.reset();
 		}else{
