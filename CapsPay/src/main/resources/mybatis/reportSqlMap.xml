@@ -380,7 +380,7 @@ SELECT
 		  AND ps.is_deleted = 0
 		  AND ps.pay_date<![CDATA[>=]]>#{startDate}
 		  AND ps.pay_date<![CDATA[<=]]>#{endDate}
-		  AND (#{Ssn} is null  or ps.ssn = #{Ssn} )
+		  AND (#{ssn} is null  or ps.ssn = #{ssn} )
 		  and (#{clientId} is null or invg.client_id = #{clientId})
 		  AND (#{projectId} is null or invg.Project_Id = #{projectId})
 		  AND (#{clientParentId} is null or cl.client_parent_id = #{clientParentId} )
