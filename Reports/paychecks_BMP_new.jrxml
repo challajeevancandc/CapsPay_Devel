@@ -3,9 +3,9 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
-	<property name="ireport.zoom" value="1.5"/>
-	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="564"/>
+	<property name="ireport.zoom" value="3.0"/>
+	<property name="ireport.x" value="656"/>
+	<property name="ireport.y" value="1056"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -989,7 +989,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 		</band>
 		<band height="55">
 			<textField pattern="#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="8e62be7e-1a13-4a69-89bb-5f0be25c3f1d" x="397" y="11" width="80" height="25">
+				<reportElement uuid="8e62be7e-1a13-4a69-89bb-5f0be25c3f1d" x="384" y="11" width="80" height="25">
 					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
@@ -1022,7 +1022,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$F{earnings_total_amount}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true">
-				<reportElement uuid="7d4b1108-c899-4250-b9ef-8367b3410e3c" x="0" y="12" width="397" height="24"/>
+				<reportElement uuid="7d4b1108-c899-4250-b9ef-8367b3410e3c" x="0" y="12" width="378" height="24"/>
 				<textElement verticalAlignment="Top" markup="html">
 					<font size="6" isBold="true"/>
 				</textElement>
@@ -1054,7 +1054,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA["Controlling Employer :"]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="f0b8aaa5-f78a-40b7-95d0-a988ef16da9a" positionType="FixRelativeToBottom" x="78" y="0" width="300" height="11">
+				<reportElement uuid="f0b8aaa5-f78a-40b7-95d0-a988ef16da9a" positionType="FixRelativeToBottom" x="78" y="0" width="293" height="11">
 					<printWhenExpression><![CDATA[($F{controlling_employer_address} != null && !$F{controlling_employer_address}.equals(""))]]></printWhenExpression>
 				</reportElement>
 				<textElement verticalAlignment="Top" markup="none">
@@ -1063,22 +1063,22 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$F{customer_name}+", "+$F{controlling_employer_address}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="04a9109f-7ef6-4092-ab04-ace589cec89e" x="477" y="0" width="48" height="11">
+				<reportElement uuid="04a9109f-7ef6-4092-ab04-ace589cec89e" x="464" y="0" width="61" height="11">
 					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
 					<font size="7" isBold="true"/>
 				</textElement>
-				<text><![CDATA[Total Hours]]></text>
+				<text><![CDATA[Total Hours/Units]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="1215515a-2e83-4b52-82ac-3fef38878792" x="397" y="0" width="80" height="11">
+				<reportElement uuid="1215515a-2e83-4b52-82ac-3fef38878792" x="372" y="0" width="92" height="11">
 					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
 					<font size="7" isBold="true"/>
 				</textElement>
-				<text><![CDATA[Total Worked Hours]]></text>
+				<text><![CDATA[Total Worked Hours/Units]]></text>
 			</staticText>
 			<staticText>
 				<reportElement uuid="a82a13a9-1c13-485e-828c-a236a3df8107" x="525" y="0" width="47" height="11">
