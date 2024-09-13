@@ -130,11 +130,11 @@
 		SELECT  DISTINCT
 		        so.Occ_Code AS occupationCode ,
 		        so.Description AS description ,
-		        so.Schedule_Occupation_Id AS jobTitleId,
+		    
 		        s.Is_Hide_Drive_Time AS isHideDriveTime,
 		        s.Is_Hide_Unpaid_Travel AS isHideUnpaidTravel,
 		        s.Is_Exempt_Ind AS isExemptIndicator,
-		        c.Is_Force_Prem_Ot_Based_10 AS isForcePremOtBased10,
+		     
 		        cl.Ignore_Premium_Ot AS ignorePremiumOt,
 		        cp.Is_Ignore_Premium_Ot AS isIgnorePremium
 		FROM    CapsPay.Hg_Schedule_Occupation so WITH (NOLOCK) 
