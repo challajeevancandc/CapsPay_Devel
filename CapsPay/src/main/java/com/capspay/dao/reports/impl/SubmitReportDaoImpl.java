@@ -501,7 +501,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 	public List<Map<String, String>> getCheckNumbersBasedOnParams(String sscn, String startDate, String endDate,Integer clientId,Integer clientParentId,Integer projectId) throws Exception {
 		Map<String,Object> params=new HashMap<>();
 		List<Map<String, String>> checkDetails=null;
-		params.put("sscn", sscn);
+		params.put("ssn", sscn);
 		params.put("startDate", startDate);
 		params.put("endDate", endDate);
 		params.put("clientId", clientId);
