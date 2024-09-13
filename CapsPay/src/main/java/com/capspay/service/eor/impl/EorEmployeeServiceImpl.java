@@ -4157,4 +4157,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	{
 		return eorEmployeeDao.checkDeductionInUse(eorEmployeeDeductionDto);
 	}
+
+	@Override
+	public EorEmployeeMailingAddress saveOrUpdateEorEmployeeMailingAddressByAutomation (EorEmployeeMailingAddress eorEmployeeMailingAddress) throws Exception {
+		eorEmployeeMailingAddress = eorEmployeeDao.saveOrUpdateEorEmployeeMailingAddress(eorEmployeeMailingAddress);
+		return eorEmployeeMailingAddress;
+	}
 }
