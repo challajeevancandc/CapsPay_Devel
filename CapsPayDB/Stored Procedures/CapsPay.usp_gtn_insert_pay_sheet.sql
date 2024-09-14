@@ -66,14 +66,16 @@ BEGIN
 
     DECLARE @tmp_employee_pf TABLE
     (
-        Eor_Employee_Id BIGINT PRIMARY KEY,
-        Pay_Frequency VARCHAR(20) NULL
+        Eor_Employee_Id BIGINT not null,
+        Pay_Frequency VARCHAR(20) NULL,
+        work_period int null
     );
 
     INSERT INTO @tmp_employee_pf
     (
         Eor_Employee_Id,
-        Pay_Frequency
+        Pay_Frequency,
+        work_period
     )
     SELECT DISTINCT
            emp.Eor_Employee_Id,
@@ -81,7 +83,49 @@ BEGIN
                        IIF(ISNULL(tch.Pay_Freq, '') = '' OR tch.Pay_Freq = '0.00', NULL, tch.Pay_Freq),
                        IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
                        emp.Pay_Frequency
-                   ) AS Pay_Frequency
+                   ) AS Pay_Frequency,
+                     case when COALESCE(
+                       IIF(ISNULL(tch.Pay_Freq, '') = '' OR tch.Pay_Freq = '0.00', NULL, tch.Pay_Freq),
+                       IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
+                       emp.Pay_Frequency
+                   )  = 'D' then tch.Work_Period_D
+                    when COALESCE(
+                       IIF(ISNULL(tch.Pay_Freq, '') = '' OR tch.Pay_Freq = '0.00', NULL, tch.Pay_Freq),
+                       IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
+                       emp.Pay_Frequency
+                   )  = 'W' then tch.Work_Period_W
+                    when COALESCE(
+                       IIF(ISNULL(tch.Pay_Freq, '') = '' OR tch.Pay_Freq = '0.00', NULL, tch.Pay_Freq),
+                       IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
+                       emp.Pay_Frequency
+                   )  = 'BW' then tch.Work_Period_Bw
+                    when COALESCE(
+                       IIF(ISNULL(tch.Pay_Freq, '') = '' OR tch.Pay_Freq = '0.00', NULL, tch.Pay_Freq),
+                       IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
+                       emp.Pay_Frequency
+                   )  = 'SM' then tch.Work_Period_Sm
+                    when COALESCE(
+                       IIF(ISNULL(tch.Pay_Freq, '') = '' OR tch.Pay_Freq = '0.00', NULL, tch.Pay_Freq),
+                       IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
+                       emp.Pay_Frequency
+                   )  = 'M' then tch.Work_Period_M
+                    when COALESCE(
+                       IIF(ISNULL(tch.Pay_Freq, '') = '' OR tch.Pay_Freq = '0.00', NULL, tch.Pay_Freq),
+                       IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
+                       emp.Pay_Frequency
+                   )  = 'Q' then tch.Work_Period_Q
+                    when COALESCE(
+                       IIF(ISNULL(tch.Pay_Freq, '') = '' OR tch.Pay_Freq = '0.00', NULL, tch.Pay_Freq),
+                       IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
+                       emp.Pay_Frequency
+                   )  = 'SA' then tch.Work_Period_Sa
+                   when COALESCE(
+                       IIF(ISNULL(tch.Pay_Freq, '') = '' OR tch.Pay_Freq = '0.00', NULL, tch.Pay_Freq),
+                       IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
+                       emp.Pay_Frequency
+                   )  = 'A' then tch.Work_Period_A
+                   
+                    else null end as tch_work_period
     FROM CapsPay.Pr_Invoice_Group ig
         JOIN CapsPay.Pr_Invoice inv
             ON inv.Invoice_Group_Id = ig.Invoice_Group_Id
@@ -108,11 +152,13 @@ BEGIN
     INSERT INTO @tmp_employee_pf
     (
         Eor_Employee_Id,
-        Pay_Frequency
+        Pay_Frequency,
+        work_period
     )
     SELECT DISTINCT
            tch.Eor_Employee_Id,
-           NULL
+           NULL,
+           null
     FROM CapsPay.Pr_Invoice_Group ig
         JOIN CapsPay.Pr_Invoice inv
             ON inv.Invoice_Group_Id = ig.Invoice_Group_Id
@@ -134,7 +180,50 @@ BEGIN
                                        IIF(ISNULL(tch.Pay_Freq, '') = '' OR tch.Pay_Freq = '0.00', NULL, tch.Pay_Freq),
                                        IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
                                        emp.Pay_Frequency
-                                   )
+                                   ),
+        pf.work_period = case when COALESCE(
+                       IIF(ISNULL(tch.Pay_Freq, '') = '' OR tch.Pay_Freq = '0.00', NULL, tch.Pay_Freq),
+                       IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
+                       emp.Pay_Frequency
+                   )  = 'D' then tch.Work_Period_D
+                    when COALESCE(
+                       IIF(ISNULL(tch.Pay_Freq, '') = '' OR tch.Pay_Freq = '0.00', NULL, tch.Pay_Freq),
+                       IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
+                       emp.Pay_Frequency
+                   )  = 'W' then tch.Work_Period_W
+                    when COALESCE(
+                       IIF(ISNULL(tch.Pay_Freq, '') = '' OR tch.Pay_Freq = '0.00', NULL, tch.Pay_Freq),
+                       IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
+                       emp.Pay_Frequency
+                   )  = 'BW' then tch.Work_Period_Bw
+                    when COALESCE(
+                       IIF(ISNULL(tch.Pay_Freq, '') = '' OR tch.Pay_Freq = '0.00', NULL, tch.Pay_Freq),
+                       IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
+                       emp.Pay_Frequency
+                   )  = 'SM' then tch.Work_Period_Sm
+                    when COALESCE(
+                       IIF(ISNULL(tch.Pay_Freq, '') = '' OR tch.Pay_Freq = '0.00', NULL, tch.Pay_Freq),
+                       IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
+                       emp.Pay_Frequency
+                   )  = 'M' then tch.Work_Period_M
+                    when COALESCE(
+                       IIF(ISNULL(tch.Pay_Freq, '') = '' OR tch.Pay_Freq = '0.00', NULL, tch.Pay_Freq),
+                       IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
+                       emp.Pay_Frequency
+                   )  = 'Q' then tch.Work_Period_Q
+                    when COALESCE(
+                       IIF(ISNULL(tch.Pay_Freq, '') = '' OR tch.Pay_Freq = '0.00', NULL, tch.Pay_Freq),
+                       IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
+                       emp.Pay_Frequency
+                   )  = 'SA' then tch.Work_Period_Sa
+                   when COALESCE(
+                       IIF(ISNULL(tch.Pay_Freq, '') = '' OR tch.Pay_Freq = '0.00', NULL, tch.Pay_Freq),
+                       IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
+                       emp.Pay_Frequency
+                   )  = 'A' then tch.Work_Period_A
+                   
+                    else null end 
+
     FROM CapsPay.Pr_Invoice_Group ig
         JOIN CapsPay.Pr_Invoice inv
             ON inv.Invoice_Group_Id = ig.Invoice_Group_Id
@@ -358,7 +447,8 @@ WHERE ig.Is_Deleted = 0
                0 is_paer_less,
                emp.Check_Memo,
 			   rg.Report_Group_Id,
-			   rg.Report_Id
+			   rg.Report_Id,
+               emppf.work_period
         FROM eorEmployee emp
             LEFT JOIN employeePermAddress paddr
                 ON paddr.Eor_Employee_Id = emp.Eor_Employee_Id
@@ -408,7 +498,8 @@ WHERE ig.Is_Deleted = 0
         Is_Paper_Less,
         Check_Memo,
 		Report_Group_Id,
-		Report_Id
+		Report_Id,
+        Work_Period
     )
     SELECT invoiceGroupId,
            eorEmployeeId,
@@ -445,7 +536,8 @@ WHERE ig.Is_Deleted = 0
            is_paer_less,
            Check_Memo,
 		   insertPaySheet.Report_Group_Id,
-		   insertPaySheet.Report_Id
+		   insertPaySheet.Report_Id,
+            insertPaySheet.Work_Period
     FROM insertPaySheet;
     WITH insertPRInvoiceSheet
     AS (SELECT inv.Invoice_Id AS invoiceId,
@@ -516,7 +608,49 @@ WHERE ig.Is_Deleted = 0
     ;WITH tchPaySheet
     AS (SELECT DISTINCT
                tch.Timecard_Header_Id,
-               sheet.Pay_Sheet_Id
+               sheet.Pay_Sheet_Id,
+               case when COALESCE(
+                       IIF(ISNULL(tch.Pay_Freq, '') = '' OR tch.Pay_Freq = '0.00', NULL, tch.Pay_Freq),
+                       IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
+                       emp.Pay_Frequency
+                   )  = 'D' then tch.Work_Period_D
+                    when COALESCE(
+                       IIF(ISNULL(tch.Pay_Freq, '') = '' OR tch.Pay_Freq = '0.00', NULL, tch.Pay_Freq),
+                       IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
+                       emp.Pay_Frequency
+                   )  = 'W' then tch.Work_Period_W
+                    when COALESCE(
+                       IIF(ISNULL(tch.Pay_Freq, '') = '' OR tch.Pay_Freq = '0.00', NULL, tch.Pay_Freq),
+                       IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
+                       emp.Pay_Frequency
+                   )  = 'BW' then tch.Work_Period_Bw
+                    when COALESCE(
+                       IIF(ISNULL(tch.Pay_Freq, '') = '' OR tch.Pay_Freq = '0.00', NULL, tch.Pay_Freq),
+                       IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
+                       emp.Pay_Frequency
+                   )  = 'SM' then tch.Work_Period_Sm
+                    when COALESCE(
+                       IIF(ISNULL(tch.Pay_Freq, '') = '' OR tch.Pay_Freq = '0.00', NULL, tch.Pay_Freq),
+                       IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
+                       emp.Pay_Frequency
+                   )  = 'M' then tch.Work_Period_M
+                    when COALESCE(
+                       IIF(ISNULL(tch.Pay_Freq, '') = '' OR tch.Pay_Freq = '0.00', NULL, tch.Pay_Freq),
+                       IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
+                       emp.Pay_Frequency
+                   )  = 'Q' then tch.Work_Period_Q
+                    when COALESCE(
+                       IIF(ISNULL(tch.Pay_Freq, '') = '' OR tch.Pay_Freq = '0.00', NULL, tch.Pay_Freq),
+                          IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
+                            emp.Pay_Frequency
+                     )  = 'SA' then tch.Work_Period_Sa
+                     when COALESCE(
+                          IIF(ISNULL(tch.Pay_Freq, '') = '' OR tch.Pay_Freq = '0.00', NULL, tch.Pay_Freq),
+                              IIF(tch.Timecard_Type_Id = 5, NULL, proj.Pay_Frequency),
+                             emp.Pay_Frequency
+                        )  = 'A' then tch.Work_Period_A
+                    else null end as tch_work_period
+
         FROM CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
             INNER JOIN CapsPay.Ps_Pay_Sheet sheet WITH (NOLOCK)
                 ON sheet.Invoice_Group_Id = ig.Invoice_Group_Id
@@ -527,6 +661,8 @@ WHERE ig.Is_Deleted = 0
             INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
                 ON tch.Batch_Id = pb.Batch_Id
                    AND tch.Eor_Employee_Id = sheet.Eor_Employee_Id
+                   inner join CapsPay.cl_project proj on proj.Project_Id = pb.Project_Id and proj.Is_Deleted = 0
+                   inner join CapsPay.Eo_Eor_Employee emp on emp.Eor_Employee_Id = sheet.Eor_Employee_Id and emp.Is_Deleted = 0
         WHERE ig.Is_Deleted = 0
               AND sheet.Is_Deleted = 0
               AND inv.Is_Deleted = 0
@@ -539,7 +675,11 @@ WHERE ig.Is_Deleted = 0
     SET Pay_Sheet_Id = tchps.Pay_Sheet_Id
     FROM tchPaySheet tchps
         INNER JOIN CapsPay.Tc_Timecard_Header tch
-            ON tch.Timecard_Header_Id = tchps.Timecard_Header_Id;
+            ON tch.Timecard_Header_Id = tchps.Timecard_Header_Id
+          inner join CapsPay.Ps_Pay_Sheet ps on ps.Pay_Sheet_Id = tchps.Pay_Sheet_Id
+          and ps.Is_Deleted = 0
+            and ps.Work_Period = tchps.tch_work_period;
+            
 
     ;WITH expensePayTypeFlags
     AS (SELECT tce.Timecard_Expense_Id,

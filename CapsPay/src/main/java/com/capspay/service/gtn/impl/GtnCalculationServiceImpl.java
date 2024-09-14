@@ -1382,9 +1382,9 @@ import com.symmetry.ste.FederalFilingStatus;
 	}
 
 	@Override
-	public BigDecimal getEorEmployeeCheckAmount(Long invoiceGroupId,Integer eorEmployeeId) {
+	public BigDecimal getEorEmployeeCheckAmount(Long invoiceGroupId,Integer eorEmployeeId,Long paySheetId) {
 		logger.info("getEorEmployeeCheckAmount");
-		return gtnCalculationDao.getEorEmployeeCheckAmount(invoiceGroupId,eorEmployeeId);
+		return gtnCalculationDao.getEorEmployeeCheckAmount(invoiceGroupId,eorEmployeeId,paySheetId);
 
 	}
 

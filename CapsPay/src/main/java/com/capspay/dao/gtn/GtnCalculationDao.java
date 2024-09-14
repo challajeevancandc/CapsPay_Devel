@@ -209,7 +209,7 @@ public interface GtnCalculationDao {
 	
 	void taxReliefInsert(Long invoiceGroupId, Integer updateUser);
 
-	BigDecimal getEorEmployeeCheckAmount(Long invoiceGroupId, Integer eorEmployeeId);
+	BigDecimal getEorEmployeeCheckAmount(Long invoiceGroupId, Integer eorEmployeeId,Long paySheetId);
 
 	void updateEorEmployeeCheckAmount(Long invoiceGroupId, Integer eorEmployeeId, BigDecimal diffAmount);
 

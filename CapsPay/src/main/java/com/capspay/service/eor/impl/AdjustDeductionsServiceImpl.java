@@ -270,7 +270,7 @@ public class AdjustDeductionsServiceImpl extends ConcurrencyControllServiceUtili
 				logger.info("saveEmployeeCheck - Completed");
 			}
 		}
-		BigDecimal checkAmount = gtnCalculationDao.getEorEmployeeCheckAmount(invoiceGroupId,eorEmployeeId);
+		BigDecimal checkAmount = gtnCalculationDao.getEorEmployeeCheckAmount(invoiceGroupId,eorEmployeeId,paySheetId);
 		if (totalNet.compareTo(checkAmount) != 0) {
 			BigDecimal diffAmount = totalNet.subtract(checkAmount);
 			gtnCalculationDao.updateEorEmployeeCheckAmount(invoiceGroupId,eorEmployeeId,diffAmount);

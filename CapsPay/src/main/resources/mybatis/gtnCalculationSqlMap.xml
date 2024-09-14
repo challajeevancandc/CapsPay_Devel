@@ -818,6 +818,7 @@
 				       AND ps.Eor_Employee_Id = #{eorEmployeeId}
 				       AND pay.Is_Deleted = 0 
 				       AND ISNULL(pay.Payment_Status, '') != 'V'
+				       AND ps.pay_sheet_id=#{paySheetId}
 		        ]]>
 	</select>
 	
@@ -838,7 +839,7 @@
 		                                AND pay.Is_Deleted = 0
 		                                AND ISNULL(pay.Payment_Status, '') != 'V'
 		                         ORDER  BY pay.Amount DESC,
-		                                   pay.Payment_Number) 
+		                                   pay.Payment_Number)
 	</update>
 	
 	<update id="updateInvoiceProcesStatus" parameterType="java.util.Map">
