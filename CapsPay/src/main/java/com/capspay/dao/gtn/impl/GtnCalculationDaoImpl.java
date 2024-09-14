@@ -868,11 +868,12 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	}
 
 	@Override
-	public BigDecimal getEorEmployeeCheckAmount(Long invoiceGroupId,Integer eorEmployeeId) {
+	public BigDecimal getEorEmployeeCheckAmount(Long invoiceGroupId,Integer eorEmployeeId,Long paySheetId) {
 		logger.info("GtnCalculationDaoImpl -> getEorEmployeeCheckAmount");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("eorEmployeeId", eorEmployeeId);	
+		params.put("paySheetId", paySheetId);
 		return sessionTemplate.selectOne("gtnCalculationSqlMap.getEorEmployeeCheckAmount", params);
 	}
 
