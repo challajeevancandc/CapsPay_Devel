@@ -8,7 +8,9 @@ public enum SourceUtil {
 	MYCNC(5),
 	TTCO(6),
 	CAPSPAYONE(7),
-	VENUE(8);
+	VENUE(8),
+	COPYBATCH(9),
+	PROJEMP(10);
 
 	private Integer source;
 

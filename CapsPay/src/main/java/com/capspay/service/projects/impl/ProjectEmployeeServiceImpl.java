@@ -48,6 +48,8 @@ import com.capspay.utils.DateUtil;
 import com.capspay.utils.Filter;
 import com.capspay.utils.JsonUtil;
 
+import static com.capspay.utils.SourceUtil.getSourceByValue;
+
 @Service(value = "projectEmployeeService")
 @Transactional
 public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtility implements ProjectEmployeeService {
@@ -595,6 +597,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 					timecardHeader.setUpdateCount(0);
 					timecardHeader.setDeleted(0);
 					timecardHeader.setIsFlagged(0);
+					timecardHeader.setSource(getSourceByValue(10));
 					
 					if (timecardHeader.getTimecardHeaderId() == null || timecardHeader.getTimecardHeaderId() == 0) {
 						timecardHeader.setTimecardHeaderId(null);
