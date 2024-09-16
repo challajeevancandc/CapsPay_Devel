@@ -373,13 +373,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			text : 'Union',
 			minWidth : 100,
 			dataIndex : 'unions',
-			filterField : true,
 			filterField : true
 		}, {
 			text : 'Occ Code',
 			minWidth : 100,
 			dataIndex : 'occupationCode',
-			filterField : true,
 			filterField : true
 		}, {
 			text : 'Job Title',
