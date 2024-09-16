@@ -1443,7 +1443,7 @@
         JOIN CapsPay.Pa_Batch pb WITH (NOLOCK)
         ON pb.Batch_Id = tch.Batch_Id
         AND pb.Is_Deleted = 0
-        JOIN CapsPay.Pr_Invoice inv 
+        JOIN CapsPay.Pr_Invoice inv WITH (NOLOCK)
 		ON inv.Invoice_Id = pb.Invoice_Id
 		AND inv.Is_Deleted = 0
         WHERE tcd.Is_Deleted=0
