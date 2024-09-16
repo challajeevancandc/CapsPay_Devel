@@ -713,7 +713,8 @@ END
                        is_calc_error,
                        eor_employee_id,
 					   Is_Auto,
-					   Rounded_Gross)
+					   Rounded_Gross,
+					   Source)
           SELECT          DISTINCT
                           Tch.location_id,
                           Proj_loc_new.project_location_id,
@@ -825,7 +826,8 @@ END
                           Tch.is_calc_error Is_calc_error,
                           Cl_emp.eor_employee_id,
 						  tch.Is_Auto,
-						  tch.Rounded_Gross
+						  tch.Rounded_Gross,
+						  'COPYBATCH'
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      #tmp_copy_batch zz ON Tch.timecard_header_id = Zz.timecard_header_id
           INNER JOIN      Capspay.Em_Occupation occ ON Occ.occupation_id = Tch.occupation_id
