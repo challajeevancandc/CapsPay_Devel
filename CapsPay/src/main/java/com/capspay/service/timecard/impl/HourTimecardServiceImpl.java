@@ -990,7 +990,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				if (timecardHeader.getIsBatchDefault() == 1 && timecardHeader.getPaidGross() != null && timecardHeader.getPaidGross().compareTo(BigDecimal.ZERO) > 0) {
 					//  1. worked hours lines
 					// Only get check worked hours
-					if(timecardHeader.getPaidGross().compareTo(hourTimecardDto.getWorkedHoursTotal()) != 0) {
+					/*if(timecardHeader.getPaidGross().compareTo(hourTimecardDto.getWorkedHoursTotal()) != 0) {
 						String message = "";
 						message = "Insufficient paid gross amount for this timecard. Please correct the paid gross amount.";
 						hourTimecardDto.getMessageList().add(new MessageDto(1, message));
@@ -1009,7 +1009,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						timecardMsgeDao.insertTimecardMessageData(timecardMessage);
 						timecardDao.updateIsCalcError(hourTimecardDto.getTimecardHeaderId());
 						hourTimecardDto.setCalcError(1);
-					}
+					}*/
 				}
 			}
 
@@ -1672,11 +1672,11 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			HourTimecardGrossDto hourTimecardGrossDto = hourTimecardDto.getHourTimecardGrossList().get(0);
 			List<Date> dateList = new ArrayList<>();
 			SimpleDateFormat formatter;
-			if (hourTimecardDto.getIsPaidGrossFlow() == 1) {
-				formatter = new SimpleDateFormat("MM/dd/yyyy");
-			} else {
+//			if (hourTimecardDto.getIsPaidGrossFlow() == 1) {
+//				formatter = new SimpleDateFormat("MM/dd/yyyy");
+//			} else {
 				formatter = new SimpleDateFormat("yyyy-MM-dd");
-			}
+			//}
 			dateList.add(formatter.parse(hourTimecardGrossDto.getWorkStartDate()));
 			dateList.add(formatter.parse(hourTimecardGrossDto.getWorkEndDate()));
 			boolean isEqual = areDatesareEqual(dateList);
@@ -1779,11 +1779,11 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			for (Map.Entry<Integer, List<HourTimecardGrossDto>> entry : hourTimecardGrossMap.entrySet()) {
 				List<Date> dateList = new ArrayList<>();
 				SimpleDateFormat formatter;
-				if (hourTimecardDto.getIsPaidGrossFlow() == 1) {
+				/*if (hourTimecardDto.getIsPaidGrossFlow() == 1) {
 					formatter = new SimpleDateFormat("MM/dd/yyyy");
-				} else {
+				} else {*/
 					formatter = new SimpleDateFormat("yyyy-MM-dd");
-				}
+				//}
 				boolean isSameDate = true;
 				boolean isEqual = false;
 				for (HourTimecardGrossDto hourTimecardGrossDto : entry.getValue()) {
