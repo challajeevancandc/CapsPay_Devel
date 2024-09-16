@@ -914,7 +914,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			timecardDao.updateIsCalcError(hourTimecardDto.getTimecardHeaderId());
 			}
 
-			hourTimecardDto = calculateHourlyPayRateForHourTimecard(hourTimecardDto);
+			/*hourTimecardDto = calculateHourlyPayRateForHourTimecard(hourTimecardDto);
 			if (!hourTimecardDto.getMessageList().isEmpty()) {
 				String message = "";
 				message = hourTimecardDto.getFirstName() + " " + hourTimecardDto.getLastName() + " - " + hourTimecardDto.getMessageList().get(0).getMessage();
@@ -929,7 +929,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				timecardMessage.setProcessType("HTG");
 				timecardMessage.setSSN(hourTimecardDto.getSsn());
 				timecardMsgeDao.insertTimecardMessageData(timecardMessage);
-			}
+			}*/
 			return hourTimecardDto;
 		} catch (Exception e) {
 			//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());

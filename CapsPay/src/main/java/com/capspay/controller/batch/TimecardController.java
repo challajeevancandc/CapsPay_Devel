@@ -487,10 +487,10 @@ public class TimecardController extends ErrorHandlingController {
 							}
 						}else {
 
-							Map<String, Object> params = new HashMap<String, Object>();
-							params = new HashMap<String, Object>();
-							params.put("timecardHeaderId", crewTimecardDto.getTimecardHeaderId());
-							hourTimecardService.deleteTimecardMessages(params);
+//							Map<String, Object> params = new HashMap<String, Object>();
+//							params = new HashMap<String, Object>();
+//							params.put("timecardHeaderId", crewTimecardDto.getTimecardHeaderId());
+//							hourTimecardService.deleteTimecardMessages(params);
 
 							commonDao.saveAPILog(methodName, "Compute Batch", "Computing Hour Timecard Only for COI Warning Message, TCHeaderId : -" +crewTimecardDto.getTimecardHeaderId(),updatedUser);
 							Map<String,String> result = new HashMap<String,String>();
@@ -531,7 +531,7 @@ public class TimecardController extends ErrorHandlingController {
 								timecardHeaderDto.setIsMinWageError(hourTimecardDto.getIsMinWageError());
 								org.springframework.beans.BeanUtils.copyProperties(timecardHeaderDto, hourTimecardDto);
 							}
-							hourTimecardDto = hourTimecardService.calculateHourlyPayRateForHourTimecard(hourTimecardDto);
+							/*hourTimecardDto = hourTimecardService.calculateHourlyPayRateForHourTimecard(hourTimecardDto);
 							if (!hourTimecardDto.getMessageList().isEmpty()) {
 								for (MessageDto messageDto : hourTimecardDto.getMessageList()) {
 									String message = "";
@@ -549,7 +549,7 @@ public class TimecardController extends ErrorHandlingController {
 									htgDto.setProcessType("HTG");
 									messageList.add(htgDto);
 								}
-							}
+							}*/
 						}
 					}
 				}

@@ -36,10 +36,6 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 			addToBatchBtn.setDisabled(true);
 		}
 	},
-	
-	onSelectProjectEmployeeGridRow : function(model, record, index, eOpts) {
-
-	},
 
 	onSelectedAllPEmployeeCheckBox : function(ct, column, e, t, eOpts) {
 		var me = this;
