@@ -291,7 +291,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                 var isHasUnsavedData = false;
                 isHasUnsavedData = me.isHasUnsavedData(null,null,null);
                 if (isHasUnsavedData) {
-                    isCloseTimecardScreen = true;
+                    me.isCloseTimecardScreen = true;
                     me.ErrorWindow('Warning', 'Modifying batch defaults will regenerate timecards, do you want to continue?', 'YES', function (btn) {
                         if (btn == 'ok') {
                             me.showProgressWindow('Saving, Please wait', 'Saving Batch Default Details...');
