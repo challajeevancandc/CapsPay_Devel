@@ -1872,6 +1872,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					Integer locationId = 0;
 					BigDecimal totalGrossWage = BigDecimal.ZERO;
 					int hasRegularPayRecord = 0;
+					int isHourlyChecked = 0;
 					for (HourTimecardGrossDto hourTimecardGrossDto : entry.getValue()) {
 						List<HtgStateMinimumWage> minimumWages = htgCalculationDao.getStateMinimumWage(hourTimecardGrossDto.getLocationId(), hourTimecardGrossDto.getWorkStartDate(), hourTimecardGrossDto.getWorkState());
 						if (minimumWages != null && !minimumWages.isEmpty()) {
@@ -1891,6 +1892,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							if (hourTimecardDto.getEorId() == 3 || hourTimecardGrossDto.getIsExemptIndicator() != 1) {
 								if (hourTimecardGrossDto.getPayRate().compareTo(minimumStateRate) < 0) {
 									hourTimecardDto.setIsMinWageError(1);
+									isHourlyChecked = 1;
 									if (locationId > 0) {
 										hourTimecardDto.getMessageList().add(new MessageDto(1, "Rate is less than Location " + entry.getValue().get(0).getLocationCode() + " Minimum Wage of " + minimumStateRate));
 										break;
@@ -1915,7 +1917,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							}
 						} else {
 							if (hourTimecardDto.getEorId() == 3 || entry.getValue().get(0).getIsExemptIndicator() != 1) {
-								if (hourTimecardDto.getEorId() == 3) {
+								if (hourTimecardDto.getEorId() == 3 && isHourlyChecked != 1) {
 									if (totalGrossWage.compareTo(weeklyMinWageExempt) < 0) {
 										hourTimecardDto.setIsMinWageError(1);
 										if (locationId > 0) {
