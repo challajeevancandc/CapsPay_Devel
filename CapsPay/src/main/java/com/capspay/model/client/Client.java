@@ -275,9 +275,6 @@ public class Client implements Serializable {
 	@Column(name = "Is_Use_Nondiscretionary_Paycodes")
 	private Integer isUseNondiscretionaryPaycodes;
 
-	@Column(name = "Is_Allow_Project_Creation_On_Ext_Portal")
-	private Integer isAllowProjectCreationOnExtPortal;
-
 	@Column(name = "Is_Sage_Export")
 	private Integer isSageExport;
 
@@ -951,14 +948,6 @@ public class Client implements Serializable {
 
 	public void setIsUseNondiscretionaryPaycodes(Integer isUseNondiscretionaryPaycodes) {
 		this.isUseNondiscretionaryPaycodes = isUseNondiscretionaryPaycodes;
-	}
-
-	public Integer getIsAllowProjectCreationOnExtPortal() {
-		return isAllowProjectCreationOnExtPortal;
-	}
-
-	public void setIsAllowProjectCreationOnExtPortal(Integer isAllowProjectCreationOnExtPortal) {
-		this.isAllowProjectCreationOnExtPortal = isAllowProjectCreationOnExtPortal;
 	}
 
 	public Integer getIsSageExport() {

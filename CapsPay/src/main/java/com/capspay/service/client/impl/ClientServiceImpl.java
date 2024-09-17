@@ -392,9 +392,6 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			if(client!=null && client.getAchDebitSpecialRequirements()==null){
 				client.setAchDebitSpecialRequirements(0);
 			}
-			if (client != null && client.getIsAllowProjectCreationOnExtPortal() == null){
-				client.setIsAllowProjectCreationOnExtPortal(1);
-			}
 			client = this.clientDao.saveOrUpdateClient(client);
 			if (client.getDeleted() == 1) {
 				clientDao.deleteClientUser(client.getClientId(), client.getUpdateUser());

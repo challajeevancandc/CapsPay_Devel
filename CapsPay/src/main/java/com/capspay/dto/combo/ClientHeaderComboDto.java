@@ -79,7 +79,6 @@ public class ClientHeaderComboDto implements Serializable {
 	private Integer projectCategoryId;
 	private Integer isEnabledForAutomation;
 	private Integer isUseNondiscretionaryPaycodes;
-	private Integer isAllowProjectCreationOnExtPortal;
 	
 	public Integer getIsAllowSpecialCharacterTKValues() {
 		return isAllowSpecialCharacterTKValues;
@@ -653,13 +652,5 @@ public class ClientHeaderComboDto implements Serializable {
 	}
 	public void setIsUseNondiscretionaryPaycodes(Integer isUseNondiscretionaryPaycodes) {
 		this.isUseNondiscretionaryPaycodes = isUseNondiscretionaryPaycodes;
-	}
-
-	public Integer getIsAllowProjectCreationOnExtPortal() {
-		return isAllowProjectCreationOnExtPortal;
-	}
-
-	public void setIsAllowProjectCreationOnExtPortal(Integer isAllowProjectCreationOnExtPortal) {
-		this.isAllowProjectCreationOnExtPortal = isAllowProjectCreationOnExtPortal;
 	}
 }
