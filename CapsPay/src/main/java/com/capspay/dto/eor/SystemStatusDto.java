@@ -14,8 +14,6 @@ public class SystemStatusDto implements Serializable {
 	private Integer updateCount;
 	private Date updateDatetime = new Date();
 	private Integer updateUser;
-	private String excitmentBannerMessage;
-	private String userId;
 
 	public Integer getSystemStatusId() {
 		return systemStatusId;
@@ -73,19 +71,4 @@ public class SystemStatusDto implements Serializable {
 		this.updateUser = updateUser;
 	}
 
-	public String getExcitmentBannerMessage() {
-		return excitmentBannerMessage;
-	}
-
-	public void setExcitmentBannerMessage(String excitmentBannerMessage) {
-		this.excitmentBannerMessage = excitmentBannerMessage;
-	}
-
-	public String getUserId() {
-		return userId;
-	}
-
-	public void setUserId(String userId) {
-		this.userId = userId;
-	}
 }

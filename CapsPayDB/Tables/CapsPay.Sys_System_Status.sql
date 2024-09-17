@@ -6,10 +6,9 @@ CREATE TABLE [CapsPay].[Sys_System_Status]
 [Is_Deleted] [bit] NULL CONSTRAINT [DF_Sys_System_Status_Is_Deleted] DEFAULT ((0)),
 [Update_Count] [int] NULL CONSTRAINT [DF_Sys_System_Status_Update_Count] DEFAULT ((0)),
 [Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL,
+[Updated_By] [int] NULL
 --[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 --[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
-[Excitement_Banner_Message] [varchar] (8000) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
 CONSTRAINT [PK_Sys_System_Status] PRIMARY KEY CLUSTERED
 (
 	[System_Status_Id] ASC

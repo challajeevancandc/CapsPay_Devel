@@ -10,8 +10,6 @@ public class ClientComboDto implements Serializable {
 	private String clientName;
 	private String amCustomerNum;
 	private Integer trackingKeySetId;
-	private Integer eorId;
-	private Integer updateUser;
 
 	public Integer getClientId() {
 		return clientId;
@@ -45,19 +43,4 @@ public class ClientComboDto implements Serializable {
 		this.trackingKeySetId = trackingKeySetId;
 	}
 
-	public Integer getEorId() {
-		return eorId;
-	}
-
-	public void setEorId(Integer eorId) {
-		this.eorId = eorId;
-	}
-
-	public Integer getUpdateUser() {
-		return updateUser;
-	}
-
-	public void setUpdateUser(Integer updateUser) {
-		this.updateUser = updateUser;
-	}
 }

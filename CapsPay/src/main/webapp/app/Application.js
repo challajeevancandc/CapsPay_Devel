@@ -208,7 +208,6 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.adminview.eor.billingsui.BillingSui',
               'CapsPay.view.adminview.eor.bankaccount.BankAccount',
               'CapsPay.view.adminview.eor.taxpayments.TaxPayment',
-			  'CapsPay.view.adminview.eor.excitementbanner.ExcitementBanner',
 			  /*System views*/
               'CapsPay.view.adminview.system.lookuptable.LookUpTable',
               'CapsPay.view.adminview.system.hirelocation.HireLocation',

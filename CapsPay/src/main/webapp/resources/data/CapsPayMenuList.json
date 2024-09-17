@@ -181,8 +181,7 @@
 	{'text':"Eor SUI",'leaf':true,'iconCls':"table-icon",'xtype':'eor-sui',isEorHeaderDependent : true,securableName : "AaEorSui", categoryName : 'eor-category', isHelpFile : false},
 	{'text':"Billing SUI",'leaf':true,'iconCls':"table-icon",'xtype':'eor-billingsui',isEorHeaderDependent : true,securableName : "ClientSui", categoryName : 'eor-category', isHelpFile : false},
 	{'text':"GL Account",'leaf':true,'iconCls':"table-icon",'xtype':'eor-glaccount',isEorHeaderDependent : true,securableName : "PrGlAcct", categoryName : 'eor-category', isHelpFile : false},
-	{'text':"Tax Payments",'leaf':true,'iconCls':"table-icon",'xtype':'eor-taxpayment',isEorHeaderDependent : true,securableName : "PrTaxPayment", categoryName : 'eor-category', isHelpFile : false},
-	{'text':"Excitement Banner",'leaf':true,'iconCls':"table-icon",'xtype':'eor-excitementbanner',isEorHeaderDependent : true,securableName : "ExcitementBanner", categoryName : 'eor-category', isHelpFile : false}
+	{'text':"Tax Payments",'leaf':true,'iconCls':"table-icon",'xtype':'eor-taxpayment',isEorHeaderDependent : true,securableName : "PrTaxPayment", categoryName : 'eor-category', isHelpFile : false}
 	]
 },
 {'text':"Security",'iconCls':"content-icon","expanded":true,securableName : "", categoryName : 'security-category',

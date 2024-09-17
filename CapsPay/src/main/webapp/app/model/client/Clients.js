@@ -283,9 +283,6 @@ Ext.define('CapsPay.model.client.Clients', {
 		name : 'isAllowProjectCreationOnExtPortal',
 		type : 'int'
 	},{
-		name : 'isShowExcitementBanner',
-		type : 'int'
-	},{
 		name : 'isSageExport',
 		type : 'int'
 	}]
