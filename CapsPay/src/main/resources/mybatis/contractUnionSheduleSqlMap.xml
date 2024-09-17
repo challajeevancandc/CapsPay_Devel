@@ -115,19 +115,4 @@
           t6.schedule_id = #{contractUnionScheduleId}
       AND t1.is_deleted = 0;
     </select>
-
-	<select id="getContractDetailsByScheduleId" parameterType="java.lang.Integer" resultType="java.util.Map">
-		SELECT DISTINCT
-			hs.Union_Contract_Id AS contractUnionId,
-			huc.Contract_Id AS contractId
-		-- Hso.Schedule_Occupation_Id
-		FROM CapsPay.Hg_Schedule hs
-				 JOIN CapsPay.Hg_Union_Contract  huc
-					  ON hs.Union_Contract_Id = huc.Union_Contract_Id
-						  AND huc.Is_Deleted = 0
-		--JOIN CapsPay.Hg_Schedule_Occupation Hso
-		--ON Hso.Schedule_Id = hs.Schedule_Id AND Hso.Is_Deleted = 0
-		WHERE hs.Schedule_Id = #{contractUnionScheduleId} AND hs.Is_Deleted =0
-	</select>
-    
-    </mapper>
+</mapper>

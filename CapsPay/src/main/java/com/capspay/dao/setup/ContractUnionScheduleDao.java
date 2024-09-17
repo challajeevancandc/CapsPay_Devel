@@ -16,6 +16,4 @@ public interface ContractUnionScheduleDao {
 	List<ContractUnionScheduleComboDto> getContractUnionScheduleComboListByUnionId(final Integer contractUnionId);
 
 	Integer checkContractUnionScheduleIsInUseOrNot(final Integer contractUnionScheduleId);
-
-	Map<String,Object> getContractDetailsByScheduleId(Integer contractUnionScheduleId);
 }

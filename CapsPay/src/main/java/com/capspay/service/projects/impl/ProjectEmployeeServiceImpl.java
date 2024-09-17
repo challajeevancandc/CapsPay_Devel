@@ -10,10 +10,12 @@ import java.util.stream.Collectors;
 import com.capspay.controller.timecard.HourTimecardController;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dao.eor.AgentMaintenanceDao;
+import com.capspay.dao.setup.ContractDao;
+import com.capspay.dao.setup.ContractUnionDao;
 import com.capspay.dao.setup.ContractUnionScheduleDao;
 import com.capspay.dao.setup.ContractUnionScheduleOccupationDao;
 import com.capspay.dao.system.HireLocationDao;
-import com.capspay.dto.combo.ContractUnionScheduleOccupationComboDto;
+import com.capspay.dto.combo.*;
 import com.capspay.dto.projects.*;
 import com.capspay.dto.timecard.*;
 import com.capspay.model.projects.*;
@@ -34,7 +36,6 @@ import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.ProjectEmployeeDao;
 import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dto.client.ClientEmployeeDto;
-import com.capspay.dto.combo.ExpenseOccupationComboDto;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.setup.ContractUnion;
 import com.capspay.model.timecard.Expense;
@@ -91,6 +92,12 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 
 	@Autowired
 	HireLocationDao hireLocationDao;
+
+	@Autowired
+	ContractDao contractDao;
+
+	@Autowired
+	ContractUnionDao contractUnionDao;
 	
 	@Override
 	public List<ProjectEmployeeDto> getProjectEmployeeList(Integer projectId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception {
@@ -821,50 +828,92 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 		} else if (CommonUtil.nullCheck(projectEmployeeDto.getUpdateUser()) == 0) {
 			throw new Exception("UpdateUser is required");
 		}
-		// Get contract details with schedule id
-		Map<String, Object> contractDetailsByScheduleId =  contractUnionScheduleDao.getContractDetailsByScheduleId(projectEmployeeDto.getContractUnionScheduleId());
-		// Check if contract details are null or empty
-		if (contractDetailsByScheduleId == null || contractDetailsByScheduleId.isEmpty()) {
-			throw new Exception("No contract details found for the given ContractUnionScheduleId");
-		} else {
-			Integer contractId = (Integer) contractDetailsByScheduleId.get("contractId");
-			Integer contractUnionId = (Integer) contractDetailsByScheduleId.get("contractUnionId");
-			if (!Objects.equals(contractUnionId, projectEmployeeDto.getContractUnionId())) {
-				throw new Exception("ContractUnionId is not valid for the given ContractUnionScheduleId");
-			} else if (!Objects.equals(contractId, projectEmployeeDto.getContractId())) {
-				throw new Exception("ContractId is not valid for the given ContractUnionId");
+		// Validating contractId, contractUnionId and contractUnionScheduleId details
+		ContractUnionScheduleComboDto contractUnionScheduleData = new ContractUnionScheduleComboDto();
+		List<ContractComboDto> contractList = contractDao.getContractComboListForClient(projectEmployeeDto.getClientId(), null, projectEmployeeDto.getProjectId());
+		if (contractList != null && !contractList.isEmpty()) {
+			Integer contractId = contractList.stream().anyMatch(e -> e.getContractId().equals(projectEmployeeDto.getContractId())) ? projectEmployeeDto.getContractId() : null;
+			if (contractId == null) {
+				throw new Exception("ContractId is not valid for the given ClientId - " + projectEmployeeDto.getClientId() +" | and ProjectId - " + projectEmployeeDto.getProjectId());
+			} else {
+				List<ContractUnionComboDto> contractUionList = contractUnionDao.getMissingContractUnionComboListByContractId(contractId);
+				Integer contractUnionId = contractUionList.stream().anyMatch(e -> e.getContractUnionId().equals(projectEmployeeDto.getContractUnionId())) ? projectEmployeeDto.getContractUnionId() : null;
+				if (contractUnionId == null) {
+					throw new Exception("ContractUnionId is not valid for the given ContractId - " + projectEmployeeDto.getContractId());
+				} else {
+					List<ContractUnionScheduleComboDto> contractUnionScheduleList =	contractUnionScheduleDao.getContractUnionScheduleComboListByUnionId(contractUnionId);
+					Integer contractUnionScheduleId = contractUnionScheduleList.stream().anyMatch(e -> e.getContractUnionScheduleId().equals(projectEmployeeDto.getContractUnionScheduleId())) ? projectEmployeeDto.getContractUnionScheduleId() : null;
+					if (contractUnionScheduleId == null) {
+						throw new Exception("ContractUnionScheduleId is not valid for the given ContractUnionId - " + projectEmployeeDto.getContractUnionId());
+					} else {
+						contractUnionScheduleData = contractUnionScheduleList.stream().filter(e -> e.getContractUnionScheduleId().equals(contractUnionScheduleId)).findFirst().get();
+					}
+				}
 			}
+		} else {
+			throw new Exception("No contract found for the given ClientId - " + projectEmployeeDto.getClientId() +" | and ProjectId - " + projectEmployeeDto.getProjectId());
 		}
+		// Validating ProjectEmployeeOccupation details
 		if (projectEmployeeDto.getProjectEmployeeOccupationDtoList() != null && !projectEmployeeDto.getProjectEmployeeOccupationDtoList().isEmpty()) {
 			if (projectEmployeeDto.getProjectEmployeeOccupationDtoList().size() > 8) {
-				throw new Exception("CapsPay can not allow to save more than 8 order of occupation details");
+				throw new Exception("Project employee creation can not allow to save more than 8 order of occupation details");
 			}
-			for (ProjectEmployeeOccupationDto occupationDetailCheck : projectEmployeeDto.getProjectEmployeeOccupationDtoList()) {
-				if (CommonUtil.nullCheck(occupationDetailCheck.getContractUnionScheduleOccupationId())== 0) {
-					throw new Exception("ContractUnionScheduleOccupationId is required");
-				} else if (occupationDetailCheck.getPayRate() == null || occupationDetailCheck.getPayRate().compareTo(BigDecimal.ZERO) <= 0) {
-					throw new Exception("PayRate is required or should be greater than zero");
-				} else if (CommonUtil.nullCheck(occupationDetailCheck.getRateUnits()).isEmpty()) {
-					throw new Exception("Rate Unit is required");
-				} else if (!Pattern.matches("H|D|W", occupationDetailCheck.getRateUnits())) {
-					throw new Exception("Rate Unit should be either H, D or W");
+			List<ContractUnionScheduleOccupationComboDto> contractUnionScheduleOccupationComboList = contractUnionScheduleOccupationDao.getContractUnionScheduleOccupationComboListByScheduleId(projectEmployeeDto.getContractUnionScheduleId());
+			if (contractUnionScheduleOccupationComboList != null && !contractUnionScheduleOccupationComboList.isEmpty()) {
+				Set<Integer> scheduleOccupationIdSet = contractUnionScheduleOccupationComboList.stream().map(ContractUnionScheduleOccupationComboDto::getContractUnionScheduleOccupationId).collect(Collectors.toSet());
+				for (ProjectEmployeeOccupationDto occupationDetailCheck : projectEmployeeDto.getProjectEmployeeOccupationDtoList()) {
+					BigDecimal payPremiumOTBasedOn = occupationDetailCheck.getPayPremiumOTBasedOn() == null ? BigDecimal.ZERO : occupationDetailCheck.getPayPremiumOTBasedOn();
+					BigDecimal guaranteeHours = occupationDetailCheck.getGuaranteeHours() == null ? BigDecimal.ZERO : occupationDetailCheck.getGuaranteeHours();
+					BigDecimal payRate = occupationDetailCheck.getPayRate() == null ? BigDecimal.ZERO : occupationDetailCheck.getPayRate();
+					if (CommonUtil.nullCheck(occupationDetailCheck.getContractUnionScheduleOccupationId())== 0) {
+						throw new Exception("ContractUnionScheduleOccupationId is required");
+					} else if (payRate.compareTo(BigDecimal.ZERO) <= 0) {
+						throw new Exception("PayRate is required or should be greater than zero");
+					} else if (CommonUtil.nullCheck(occupationDetailCheck.getRateUnits()).isEmpty()) {
+						throw new Exception("Rate Unit is required");
+					} else if (!Pattern.matches("H|D|W", occupationDetailCheck.getRateUnits())) {
+						throw new Exception("Rate Unit should be either H, D or W");
+					} else if (!scheduleOccupationIdSet.contains(occupationDetailCheck.getContractUnionScheduleOccupationId())) {
+						throw new Exception("Occupation details are not valid for ContractUnionScheduleOccupationId : " + occupationDetailCheck.getContractUnionScheduleOccupationId());
+					} else if (!(CommonUtil.nullCheck(occupationDetailCheck.getGuaranteeDays()) <= 7)) {
+						throw new Exception("Guarantee Days should be less than or equal to 7, for the given ContractUnionScheduleId : " + occupationDetailCheck.getContractUnionScheduleOccupationId());
+					}
+					if (occupationDetailCheck.getRateUnits().equalsIgnoreCase("H")) {
+						if (CommonUtil.nullCheck(contractUnionScheduleData.getIsDisallowPayHourlyOnTimeCard()) == 1) {
+							throw new Exception("You cannot pay employees as Hourly under this schedule : " + occupationDetailCheck.getContractUnionScheduleOccupationId());
+						} else if (CommonUtil.nullCheck(occupationDetailCheck.getGuaranteeDays()) > 0 && CommonUtil.nullCheck(contractUnionScheduleData.getIsDisallowPayHourlyGuaranteesOnTimeCard()) == 1) {
+							throw new Exception("You cannot specify an hourly guarantee under this schedule : " + occupationDetailCheck.getContractUnionScheduleOccupationId());
+						}
+					}
+					if (occupationDetailCheck.getRateUnits().equalsIgnoreCase("D") && CommonUtil.nullCheck(contractUnionScheduleData.getIsDisallowPayDailyOnTimeCard()) == 1 ) {
+						throw new Exception("You cannot pay employees as Daily under this schedule : " + occupationDetailCheck.getContractUnionScheduleOccupationId());
+					}
+					if (occupationDetailCheck.getRateUnits().equalsIgnoreCase("W")) {
+						if (CommonUtil.nullCheck(contractUnionScheduleData.getIsDisallowPayWeeklyOnTimeCard()) == 1) {
+							throw new Exception("You cannot pay employees as Weekly under this schedule : " + occupationDetailCheck.getContractUnionScheduleOccupationId());
+						} else if (CommonUtil.nullCheck(occupationDetailCheck.getGuaranteeDays()) < 1) {
+							throw new Exception("For a weekly rate, you must provide the guaranteed days");
+						}
+					}
+					if (CommonUtil.nullCheck(occupationDetailCheck.getIsPayPremiumOT()) == 1 && payPremiumOTBasedOn.compareTo(BigDecimal.ZERO) <= 0) {
+						throw new Exception("You must provide PayPremiumOTBasedOn value when Pay Premium OT is 1");
+					} else if (CommonUtil.nullCheck(occupationDetailCheck.getIsPayPremiumOT()) == 0 && payPremiumOTBasedOn.compareTo(BigDecimal.ZERO) > 0) {
+						throw new Exception("You must not provide PayPremiumOTBasedOn value when Pay Premium OT is 0");
+					} else if (guaranteeHours.compareTo(new BigDecimal(24)) > 0 && (occupationDetailCheck.getRateUnits().equalsIgnoreCase("H") || occupationDetailCheck.getRateUnits().equalsIgnoreCase("D"))) {
+						throw new Exception("Rate units must be Weekly when Guaranteed hours are greater than 24");
+					} else if (guaranteeHours.compareTo(new BigDecimal(1)) < 0 && !occupationDetailCheck.getRateUnits().equalsIgnoreCase("H")) {
+						throw new Exception("Rate units must be Hourly when Guaranteed hours is less than 1");
+					} else if (guaranteeHours.compareTo(new BigDecimal(24)) < 0 && occupationDetailCheck.getRateUnits().equalsIgnoreCase("W")) {
+						throw new Exception("Rate units cannot be Weekly when Guaranteed hours are less than 24");
+					}
 				}
+			} else {
+				throw new Exception("No Occupation details found for the given ContractUnionScheduleId : "+projectEmployeeDto.getContractUnionScheduleId());
 			}
 		} else {
 			throw new Exception("Atleast one occupation detail is needed to create a project employee");
 		}
 
-		List<ContractUnionScheduleOccupationComboDto> contractUnionScheduleOccupationComboList = contractUnionScheduleOccupationDao.getContractUnionScheduleOccupationComboListByScheduleId(projectEmployeeDto.getContractUnionScheduleId());
-		if (contractUnionScheduleOccupationComboList != null && !contractUnionScheduleOccupationComboList.isEmpty()) {
-			Set<Integer> scheduleOccupationIdSet = contractUnionScheduleOccupationComboList.stream().map(ContractUnionScheduleOccupationComboDto::getContractUnionScheduleOccupationId).collect(Collectors.toSet());
-			for (ProjectEmployeeOccupationDto occupationDetailCheck : projectEmployeeDto.getProjectEmployeeOccupationDtoList()) {
-				if (!scheduleOccupationIdSet.contains(occupationDetailCheck.getContractUnionScheduleOccupationId())) {
-					throw new Exception("Occupation details are missing for ContractUnionScheduleOccupationId : " + occupationDetailCheck.getContractUnionScheduleOccupationId());
-				}
-			}
-		} else {
-			throw new Exception("No Occupation details found for the given ContractUnionScheduleId"+projectEmployeeDto.getContractUnionScheduleId().toString());
-		}
 		Integer isPayToAgent = CommonUtil.nullCheck(projectEmployeeDto.getIsPayToAgent());
 		Integer agentId = CommonUtil.nullCheck(projectEmployeeDto.getAgentId());
 		Integer hireLocationId = CommonUtil.nullCheck(projectEmployeeDto.getHireLocationId());
