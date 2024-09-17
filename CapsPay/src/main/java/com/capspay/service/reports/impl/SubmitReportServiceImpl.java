@@ -671,8 +671,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			parameters.put("pReportId","10");
 		} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Sat-Fri)")) {
 			parameters.put("pReportId","11");
-		} else if(report.getReportName().equalsIgnoreCase("Paycheck_features - Semi-Monthly")) {
-			parameters.put("pReportId","12");
 		} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Tues-Mon)")) {
 			parameters.put("pReportId","13");
 		}
@@ -2293,8 +2291,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 											parameters.put("pReportId","10");
 										} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Sat-Fri)")) {
 											parameters.put("pReportId","11");
-										} else if(report.getReportName().equalsIgnoreCase("Paycheck_features - Semi-Monthly")) {
-											parameters.put("pReportId","12");
 										} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Tues-Mon)")) {
 											parameters.put("pReportId","13");
 										}
@@ -2693,8 +2689,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 											parameters.put("pReportId","10");
 										} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Sat-Fri)")) {
 											parameters.put("pReportId","11");
-										} else if(report.getReportName().equalsIgnoreCase("Paycheck_features - Semi-Monthly")) {
-											parameters.put("pReportId","12");
 										} else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Tues-Mon)")) {
 											parameters.put("pReportId","13");
 										}
