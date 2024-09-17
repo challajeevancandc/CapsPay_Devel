@@ -519,11 +519,6 @@ public class ProjectDaoImpl implements ProjectDao {
 	}
 
 	@Override
-	public Integer isAllowProjectCreationOnExtPortal(Integer clientId) {
-		return sessionTemplate.selectOne("projectSqlMap.isAllowProjectCreationOnExtPortal",clientId);
-	}
-
-	@Override
 	public FileDataVO getProjectFMSOrgDetailsByProjectId(Integer projectId) {
 		FileDataVO	fileDataVO=null;
 		fileDataVO = sessionTemplate.selectOne("projectSqlMap.getProjectFMSOrgDetailsByProjectId",projectId);

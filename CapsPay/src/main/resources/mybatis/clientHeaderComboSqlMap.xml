@@ -21,8 +21,7 @@
 		        ISNULL(t1.ach_debit_special_requirements,0) AS isACHDebitSpecialRequirements,
 		        t1.is_Allow_Special_Character_TK_Values AS isAllowSpecialCharacterTKValues,
 		        ISNULL(t1.Is_Studio_Plus_Folder_Created,0) as isOnboardedToStudioPlus,
-		        ISNULL(t1.Is_Enabled_For_Automation,0) as isEnabledForAutomation,
-				t1.Is_Allow_Project_Creation_On_Ext_Portal as isAllowProjectCreationOnExtPortal
+		        ISNULL(t1.Is_Enabled_For_Automation,0) as isEnabledForAutomation
 		 FROM   capspay.cl_client t1 WITH (NOLOCK) 
 		 LEFT OUTER JOIN capspay.cl_client_type t2  WITH (NOLOCK) ON t2.client_type_id = t1.client_type_id
 		 WHERE t1.is_deleted = 0
@@ -121,8 +120,7 @@
 		    t1.parent_client_org_id AS parentClientOrgId,
 		    ISNULL(t1.Is_Enabled_For_Automation,0) as isEnabledForAutomation,
             ISNULL(t1.Is_Studio_Plus_Folder_Created,0) as isOnboardedToStudioPlus,
-	    	ISNULL(t1.Is_Use_Nondiscretionary_Paycodes,0) as isUseNondiscretionaryPaycodes,
-		t1.Is_Allow_Project_Creation_On_Ext_Portal as isAllowProjectCreationOnExtPortal
+	    	ISNULL(t1.Is_Use_Nondiscretionary_Paycodes,0) as isUseNondiscretionaryPaycodes
 	FROM    capspay.cl_client t1 WITH ( NOLOCK )
 			LEFT JOIN capspay.cl_client_type clt WITH ( NOLOCK ) ON clt.client_type_id = t1.client_type_id AND clt.is_deleted = 0 
 			LEFT JOIN capspay.cl_project_special_rule psr WITH ( NOLOCK ) ON t1.project_special_rule_id = psr.project_special_rule_id AND psr.is_deleted = 0

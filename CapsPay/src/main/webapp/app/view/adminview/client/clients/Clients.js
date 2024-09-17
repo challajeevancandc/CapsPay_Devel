@@ -393,10 +393,6 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			hidden : true,
 			dataIndex : 'isUseNondiscretionaryPaycodes'
 		},{
-			text : 'Allow Project Creation On Ext Portal',
-			hidden : true,
-			dataIndex : 'isAllowProjectCreationOnExtPortal'
-		},{
 			text : 'Allow Sage Export',
 			hidden : true,
 			dataIndex : 'isSageExport'

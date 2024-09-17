@@ -99,7 +99,6 @@
 		            ISNULL(t1.Is_Ot_Across_Projects, 0) as isOtAcrossProjects,
 		            t1.Is_Enabled_For_Automation as isEnabledForAutomation,
 				  t1.Is_Use_Nondiscretionary_Paycodes as isUseNondiscretionaryPaycodes,
-				  t1.Is_Allow_Project_Creation_On_Ext_Portal as isAllowProjectCreationOnExtPortal,
 				  t1.Is_Sage_Export as isSageExport
           FROM      capspay.cl_client t1 WITH ( NOLOCK )
           			LEFT JOIN capspay.cl_project_special_rule psr WITH ( NOLOCK ) ON t1.project_special_rule_id = psr.project_special_rule_id AND psr.is_deleted = 0
