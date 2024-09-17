@@ -73,10 +73,4 @@ public class ContractUnionScheduleDaoImpl implements ContractUnionScheduleDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
-
-	@Override
-	public Map<String,Object> getContractDetailsByScheduleId(Integer contractUnionScheduleId) {
-		return sessionTemplate.selectOne("contractUnionSheduleSqlMap.getContractDetailsByScheduleId",contractUnionScheduleId);
-	}
-
 }
