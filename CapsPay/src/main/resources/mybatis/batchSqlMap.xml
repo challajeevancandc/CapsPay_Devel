@@ -610,6 +610,23 @@
 					  AND tch.Is_Deleted = 0 AND tch.Timecard_Type_Id = 5
 				 	  AND tch.Is_Batch_Default = 1
 		WHERE pbb.Batch_Id = #{batchId}
+		UNION ALL
+		SELECT DISTINCT
+			tch.Batch_Id as batchId,
+			tch.Timecard_Header_Id as timecardHeaderId,
+			cl.eor_id as eorid,
+			tch.Paid_Gross as paidGross
+		FROM CapsPay.Tc_Timecard_Header tch WITH(NOLOCK)
+				 JOIN CapsPay.Em_Project_Employee proj_emp
+					  ON proj_emp.Project_Employee_Id = tch.Project_Employee_Id
+						  AND proj_emp.Is_Deleted = 0
+				 JOIN capspay.pa_batch pb  ON pb.batch_id = tch.batch_id
+				 JOIN capspay.cl_project proj ON proj.project_id = pb.project_id AND proj.is_deleted = 0
+				 JOIN capspay.cl_client cl ON cl.client_id = proj.client_id AND cl.is_deleted = 0
+		WHERE tch.Batch_Id = #{batchId}
+		  AND tch.Is_Deleted = 0
+		  AND tch.Timecard_Type_Id = 5
+		  AND tch.Source  = 'PROJEMP';
 	</select>
 
 	<select id="isWhiteListed" parameterType="java.lang.Integer" resultType="java.lang.Integer">

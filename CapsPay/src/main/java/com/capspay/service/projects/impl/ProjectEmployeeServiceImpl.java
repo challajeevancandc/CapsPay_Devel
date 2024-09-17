@@ -645,6 +645,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 					if (timecardHeader.getTimecardTypeId() == null || timecardHeader.getTimecardTypeId() == 0) {
 						timecardHeader.setTimecardTypeId(null);
 					}
+					timecardHeader.setSource("PROJEMP");
 					timecardHeader.setCreateDatetime(new Date());
 					List<BatchGrossDefaultHeaderDto> batchGrossDefaultHeaderList = batchDao.getBatchGrossDefaultList(projectEmployeeDto.getBatchId());
 					TimeCardType timeCardType = getEntityById(TimeCardType.class, timecardHeader.getTimecardTypeId());

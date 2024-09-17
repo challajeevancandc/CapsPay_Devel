@@ -20,6 +20,7 @@ import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
 import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.BatchDefault;
 import com.capspay.model.projects.BatchGrossDefaults;
+import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.quartz.schedule.vo.*;
 import com.capspay.service.common.CommonService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -864,7 +865,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				batchGrossDefaults.setUpdateUser(batchGrossDefaultsDto.get(i).getUpdatedBy());
 				batchGrossDefaults.setIsHomeState(CommonUtil.nullCheck(batchGrossDefaultsDto.get(i).getIsHomeState()));
 				batchGrossDefaults.setIdentifier(batchGrossDefaultsDto.get(i).getIdentifier());
-			batchGrossDefaults.setColumnIdentifier(batchGrossDefaultsDto.get(i).getColumnIdentifier());
+				batchGrossDefaults.setColumnIdentifier(batchGrossDefaultsDto.get(i).getColumnIdentifier());
                 batchGrossDefaults.setUpdatedOn(new Date());
 				batchGrossDefaultsDto.get(i).setUpdatedOn(new Date());
 				batchGrossDefaultsDto.get(i).setUpdatedUserName(batchGrossDefaultsDto.get(i).getUpdatedUserName());
@@ -1041,6 +1042,11 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
     public List<TimecardPaidGrossHeaderDto> checkForExistingTimecards(Long batchId) throws Exception {
 		commonDao.saveAPILog("checkForExistingTimecards", "Check for Existing Timecards for a Batch", "Timecards Paid gross update for the Batch "+ batchId,"");
         List<TimecardPaidGrossHeaderDto> timecardPaidGrossHeaderDtos = batchDao.checkForExistingTimecards(batchId);
+		for(TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto : timecardPaidGrossHeaderDtos){
+			TimecardHeader timecardHeader = getEntityById(TimecardHeader.class, timecardPaidGrossHeaderDto.getTimecardHeaderId());
+			timecardHeader.setIsBatchDefault(1);
+			timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+		}
         return timecardPaidGrossHeaderDtos;
     }
 }
