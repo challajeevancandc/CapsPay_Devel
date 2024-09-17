@@ -38,16 +38,15 @@ SET NOCOUNT ON
                                                                  Is_Deleted,
                                                                  Update_Count,
                                                                  Updated_On,
-                                                                 Updated_By,
-                                                                 Excitement_Banner_Message)
+                                                                 Updated_By
+                                                                 )
     SELECT      dd.System_Status_Id,
                 dd.Is_System_Down,
                 dd.System_Message,
                 dd.Is_Deleted,
                 dd.Update_Count,
                 dd.Updated_On,
-                dd.Updated_By,
-                dd.Excitement_Banner_Message
+                dd.Updated_By
       FROM      Inserted id
      INNER JOIN Deleted dd
         ON id.System_Status_Id = dd.System_Status_Id
@@ -56,8 +55,7 @@ SET NOCOUNT ON
                OR   ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
                OR   ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
                OR   ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
-               OR   ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
-               OR   ISNULL(id.Excitement_Banner_Message, '') != ISNULL(dd.Excitement_Banner_Message, ''));
+               OR   ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0);
 END;
 
 GO
