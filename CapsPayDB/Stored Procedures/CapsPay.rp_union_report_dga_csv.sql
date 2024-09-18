@@ -523,7 +523,7 @@ BEGIN
         union_id               VARCHAR(20),
         contract_id            INT,
         contract_name          VARCHAR(128),
-        corp_name              VARCHAR(45),
+        corp_name              VARCHAR(50),
         client_name            VARCHAR(100),
         proj_name              VARCHAR(45),
         pay_date               DATE,
@@ -537,7 +537,7 @@ BEGIN
         g_hours                DECIMAL(9, 2),
         g_gross                DECIMAL(20, 6),
         fed_id                 VARCHAR(11),
-        loan_out_corp_name     VARCHAR(45),
+        loan_out_corp_name     VARCHAR(50),
         work_start_date        DATE,
         work_end_date          DATE,
         is_dga_vacation        BIT,
@@ -557,6 +557,7 @@ BEGIN
 		employee_mid_name      VARCHAR(2),
 		occ_code               VARCHAR(20),
 		dga_agree_code         VARCHAR(128),
+		completion_of_assignment INT,
         row_num                INT              
     );
 
@@ -568,7 +569,7 @@ BEGIN
                     OVER (
                     ORDER BY timecard_header_id ) AS row_num
         FROM   (
-                --Gross 
+                --Gross : All earnings with paycode 173-DGA Completion of Assignment needs to be coded ‘C’ as Earnings Code under column M
                 SELECT     inv.invoice_num,
                             pb.batch_id,
                             proj.job_number,
@@ -615,7 +616,8 @@ BEGIN
 							emp_m.First_Name AS   					employee_first_name,
 							ISNULL(emp_m.Middle_Initial,'') AS		employee_mid_name,  
 							ISNULL(sched_occ.union_occ_code,'')		AS 			occ_code,           
-							ISNULL(CONVERT(VARCHAR(200),iif(ISNULL(cont.DGA_Agreement_Code,'') = '', NULL, cont.DGA_Agreement_Code)),cont.Contract_Name) AS   dga_agree_code
+							ISNULL(CONVERT(VARCHAR(200),iif(ISNULL(cont.DGA_Agreement_Code,'') = '', NULL, cont.DGA_Agreement_Code)),cont.Contract_Name) AS   dga_agree_code,
+							case when pt.pay_type='173' then 1 else 0 end as completion_of_assignment
                 FROM       CapsPay.Pr_Invoice_Group ig
                 INNER JOIN CapsPay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
                                                     AND inv.is_deleted = 0
@@ -625,7 +627,8 @@ BEGIN
                                                             AND tch.is_deleted = 0
                 INNER JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                             AND tcd.is_deleted = 0
-                INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
+                -- INNER JOIN CapsPay.vw_gross_lines tcg ON tcg.timecard_day_id = tcd.timecard_day_id
+				INNER JOIN CapsPay.tc_timecard_gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
                                                             AND tcg.timecard_header_id = tch.timecard_header_id
                                                             AND tcg.is_deleted = 0
                 INNER JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
@@ -752,7 +755,8 @@ BEGIN
 							emp_m.First_Name AS   					employee_first_name,
 							ISNULL(emp_m.Middle_Initial,'') AS		employee_mid_name,  
 							ISNULL(sched_occ.union_occ_code,'')			AS 			occ_code,           
-							ISNULL(CONVERT(VARCHAR(200),iif(ISNULL(cont.DGA_Agreement_Code,'') = '', NULL, cont.DGA_Agreement_Code)),cont.Contract_Name) AS   dga_agree_code
+							ISNULL(CONVERT(VARCHAR(200),iif(ISNULL(cont.DGA_Agreement_Code,'') = '', NULL, cont.DGA_Agreement_Code)),cont.Contract_Name) AS   dga_agree_code,
+   						    case when pt.pay_type='173' then 1 else 0 end as completion_of_assignment
                 FROM       CapsPay.Pr_Invoice_Group ig
                 INNER JOIN CapsPay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
                                                     AND inv.is_deleted = 0
@@ -760,7 +764,8 @@ BEGIN
                                                     AND pb.is_deleted = 0
                 INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
                                                             AND tch.is_deleted = 0
-                INNER JOIN CapsPay.vw_tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+				-- INNER JOIN CapsPay.vw_gross_lines tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                INNER JOIN CapsPay.tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                             AND tcg.is_deleted = 0
                 INNER JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
                                                         AND proj.is_deleted = 0
@@ -879,7 +884,8 @@ BEGIN
 							emp_m.First_Name AS   					employee_first_name,
 							ISNULL(emp_m.Middle_Initial,'') AS		employee_mid_name,  
 							ISNULL(sched_occ.union_occ_code,'')			AS 			occ_code,           
-							ISNULL(CONVERT(VARCHAR(200),iif(ISNULL(cont.DGA_Agreement_Code,'') = '', NULL, cont.DGA_Agreement_Code)),cont.Contract_Name) AS   dga_agree_code
+							ISNULL(CONVERT(VARCHAR(200),iif(ISNULL(cont.DGA_Agreement_Code,'') = '', NULL, cont.DGA_Agreement_Code)),cont.Contract_Name) AS   dga_agree_code,
+							case when pt.pay_type='173' then 1 else 0 end as completion_of_assignment
                 FROM       CapsPay.Pr_Invoice_Group ig
                 INNER JOIN CapsPay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
                                                     AND inv.is_deleted = 0
@@ -887,7 +893,8 @@ BEGIN
                                                     AND pb.is_deleted = 0
                 INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
                                                             AND tch.is_deleted = 0
-                INNER JOIN CapsPay.vw_tc_expense tcg ON tcg.timecard_header_id = tch.timecard_header_id
+			    -- INNER JOIN CapsPay.vw_tc_expense tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                INNER JOIN CapsPay.tc_expense tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                     AND tcg.is_deleted = 0
                 INNER JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
                                                         AND proj.is_deleted = 0
@@ -1006,7 +1013,8 @@ BEGIN
 							emp_m.First_Name AS   					employee_first_name,
 							ISNULL(emp_m.Middle_Initial,'') AS		employee_mid_name,  
 							ISNULL(sched_occ.union_occ_code,'')			AS 			occ_code,           
-							ISNULL(CONVERT(VARCHAR(200),iif(ISNULL(cont.DGA_Agreement_Code,'') = '', NULL, cont.DGA_Agreement_Code)),cont.Contract_Name) AS   dga_agree_code
+							ISNULL(CONVERT(VARCHAR(200),iif(ISNULL(cont.DGA_Agreement_Code,'') = '', NULL, cont.DGA_Agreement_Code)),cont.Contract_Name) AS   dga_agree_code,
+							case when pt.pay_type='173' then 1 else 0 end as completion_of_assignment
                 FROM       CapsPay.Pr_Invoice_Group ig
                 INNER JOIN CapsPay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
                                                         AND inv.is_deleted = 0
@@ -1014,7 +1022,8 @@ BEGIN
                                                     AND pb.is_deleted = 0
                 INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
                                                                 AND tch.is_deleted = 0
-                INNER JOIN CapsPay.vw_Tc_Other_Pay tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                -- INNER JOIN CapsPay.vw_Tc_Other_Pay tcg ON tcg.timecard_header_id = tch.timecard_header_id
+				INNER JOIN CapsPay.Tc_Other_Pay tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                         AND tcg.is_deleted = 0
                 INNER JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
                                                         AND proj.is_deleted = 0
@@ -1807,7 +1816,8 @@ SELECT                              tcf.timecard_header_id,
 						tcg.employee_first_name,
 						tcg.employee_mid_name,
 						tcg.occ_code,
-						tcg.dga_agree_code
+						tcg.dga_agree_code,
+						MAX(tcg.completion_of_assignment) AS completion_of_assignment
                 FROM   #tmp_gross_lines tcg
                 GROUP  BY
                 timecard_header_id,
@@ -2053,7 +2063,8 @@ SELECT                              tcf.timecard_header_id,
 				emp_m.first_name AS employee_first_name,
 				ISNULL(emp_m.Middle_Initial,'') AS middleName,
 				ISNULL(sched_occ.Union_Occ_Code,'') AS occ_code,
-				ISNULL(cont.DGA_Agreement_Code,'') AS dga_agree_code
+				ISNULL(cont.DGA_Agreement_Code,'') AS dga_agree_code,
+				0 as completion_of_assignment
     INTO       #tmp_fringe_results 
     FROM       #tmp_tch_keys tchk
     INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tchk.timecard_header_id
@@ -2250,7 +2261,8 @@ SELECT                              tcf.timecard_header_id,
 					tcg.employee_first_name,
 					tcg.employee_mid_name,
 					tcg.occ_code,
-					tcg.dga_agree_code
+					tcg.dga_agree_code,
+					MAX(tcg.completion_of_assignment) AS completion_of_assignment
             FROM      #tmp_gross_results tcg
             LEFT JOIN #tmp_inv_batches invb ON invb.invoice_num = tcg.invoice_num
             GROUP     BY
@@ -2363,7 +2375,8 @@ SELECT                              tcf.timecard_header_id,
 					employee_first_name,
 					middleName,
 					occ_code,
-					dga_agree_code
+					dga_agree_code,
+					completion_of_assignment
             FROM   #tmp_fringe_results) AS a;
                   
     UPDATE #tmp_results
@@ -2455,7 +2468,7 @@ SELECT                              tcf.timecard_header_id,
                             '',
                             '',
                             '',
-                            IIF(empdtl.is_dga_vacation = 1,'V','O') AS earnigsCode,
+                            IIF(empdtl.is_dga_vacation = 1,'V', IIF(empdtl.completion_of_assignment=1, 'C', 'O')) AS earnigsCode,
                             '',
                             '',
                             FORMAT(CAST(empdtl.work_start_date AS date),'MM/dd/yyyy') AS dworkstart,
