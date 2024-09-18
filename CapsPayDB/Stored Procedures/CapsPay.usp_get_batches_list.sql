@@ -137,8 +137,7 @@ AS
 					  END AS arrivalTime,
 					  IIF(pb.Due_Date IS NULL,1,0) AS isDueDateNull,
 					  pb.Payroll_Input_Id AS payrollInputId,
-                      pb.Report_Group_Id AS reportGroupId,
-					  IIf(Pb.work_end_date IS NOT NULL, format(Pb.work_end_date, 'yyyy-MM-dd'),'') AS WorkEndDate
+                      pb.Report_Group_Id AS reportGroupId
 					  INTO #batches
       FROM            Capspay.Pa_Batch pb
       LEFT JOIN       Capspay.Cl_Project_Special_Rule psr ON Pb.project_special_rule_id = Psr.project_special_rule_id
