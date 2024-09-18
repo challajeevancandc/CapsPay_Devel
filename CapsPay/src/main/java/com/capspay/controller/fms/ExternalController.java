@@ -2177,71 +2177,66 @@ public class ExternalController extends ErrorHandlingController {
             List<SecurityUserDto> projectUser2 = new ArrayList<SecurityUserDto>();
             List<CoordinatorDto> projectCoordinatorList = projectDto.getProjectCoordinatorList();
 
-            if (isNewProject == 1 && CollectionUtils.isEmpty(projectDto.getProjectCoordinatorList())) {
-                responseVo.setIsSuccess(0);
-                responseVo.setMessage("Project should have atleast 1 coordinator.");
-                responseList.add(responseVo);
-                responseListVo.setProjectCoordinatorResponseList(responseList);
-                throw new Exception("An error occurred. Please see details.");
-            }
-            if (projectDto.getProjectCoordinatorList() != null && CommonUtil.nullCheck(projectDto.getIsExternalUser()) == 1) {
-                if (!projectDto.getProjectCoordinatorList().isEmpty()) {
-                    if ("".equals(CommonUtil.nullCheck(projectCoordinatorList.get(0).getEmail()))) {
+            if(!projectDto.getIsDataMigration()){
+                if (projectDto.getProjectCoordinatorList() != null && CommonUtil.nullCheck(projectDto.getIsExternalUser()) == 1) {
+                    if (!projectDto.getProjectCoordinatorList().isEmpty()) {
+                        if ("".equals(CommonUtil.nullCheck(projectCoordinatorList.get(0).getEmail()))) {
 
-                        responseVo.setIsSuccess(0);
-                        responseVo.setMessage(CommonUtil.invalidParams.getMessage());
-                        responseVo.setEmail(projectCoordinatorList.get(0).getEmail());
-                        responseList.add(responseVo);
-                        responseListVo.setProjectCoordinatorResponseList(responseList);
-                        throw new Exception("An error occurred. Please see details.");
-                    }
-                    if (projectCoordinatorList.size() == 2) {
-                        if (projectCoordinatorList.get(0).getEmail().equalsIgnoreCase(projectCoordinatorList.get(1).getEmail())) {
                             responseVo.setIsSuccess(0);
-                            responseVo.setMessage("Email cannot be duplicated.");
-                            responseVo.setEmail(projectCoordinatorList.get(0).getEmail());
-                            responseList.add(responseVo);
-                            responseListVo.setProjectCoordinatorResponseList(responseList);
-                            throw new Exception("An error occurred. Please see details.");
-
-                        }
-                    }
-                    if (projectCoordinatorList.size() > 2) {
-                        if (projectCoordinatorList.get(0).getEmail().equalsIgnoreCase(projectCoordinatorList.get(1).getEmail())) {
-                            responseVo.setIsSuccess(0);
-                            responseVo.setMessage("Only 2 Project Coordinators are allowed.");
+                            responseVo.setMessage(CommonUtil.invalidParams.getMessage());
                             responseVo.setEmail(projectCoordinatorList.get(0).getEmail());
                             responseList.add(responseVo);
                             responseListVo.setProjectCoordinatorResponseList(responseList);
                             throw new Exception("An error occurred. Please see details.");
                         }
-                    }
-                    for (CoordinatorDto list : projectDto.getProjectCoordinatorList()) {
-                        SecurityUserDto user = new SecurityUserDto();
-                        BeanUtils.copyProperties(list, user);
-                        projectUser.add(user);
-                    }
-                    // project Coordinator validation
-                    for (SecurityUserDto user : projectUser) {
-                        user.setDeleted(CommonUtil.nullCheck(user.getDeleted()));
-                        if ("".equals(CommonUtil.nullCheck(user.getIsActive() + ""))) {
-                            user.setIsActive(1);
+                        if (projectCoordinatorList.size() == 2) {
+                            if (projectCoordinatorList.get(0).getEmail().equalsIgnoreCase(projectCoordinatorList.get(1).getEmail())) {
+                                responseVo.setIsSuccess(0);
+                                responseVo.setMessage("Email cannot be duplicated.");
+                                responseVo.setEmail(projectCoordinatorList.get(0).getEmail());
+                                responseList.add(responseVo);
+                                responseListVo.setProjectCoordinatorResponseList(responseList);
+                                throw new Exception("An error occurred. Please see details.");
+
+                            }
                         }
-                        user.setUpdateUser(projectDto.getUpdateUser());
-                        user.setProjectId(projectDto.getProjectId());
-                        user.setSource(projectDto.getSource());
-                        ProjectCoordinatorResponse response = new ProjectCoordinatorResponse();
-                        String projectCoordinatorValidations = ApplicationConstants.EMPTY_STRING;
-                        projectCoordinatorValidations = projectService.projectCoordinatorValidations(user);
-                        if (!ApplicationConstants.EMPTY_STRING.equals(projectCoordinatorValidations)) {
-                            response.setIsSuccess(0);
-                            response.setMessage(projectCoordinatorValidations);
-                            response.setEmail(user.getEmail());
-                            responseList.add(response);
-                            responseListVo.setProjectCoordinatorResponseList(responseList);
-                            throw new Exception("An error occurred. Please see details.");
-                        } else {
-                            projectUser2.add(user);
+                        if (projectCoordinatorList.size() > 2) {
+                            if (projectCoordinatorList.get(0).getEmail().equalsIgnoreCase(projectCoordinatorList.get(1).getEmail())) {
+                                responseVo.setIsSuccess(0);
+                                responseVo.setMessage("Only 2 Project Coordinators are allowed.");
+                                responseVo.setEmail(projectCoordinatorList.get(0).getEmail());
+                                responseList.add(responseVo);
+                                responseListVo.setProjectCoordinatorResponseList(responseList);
+                                throw new Exception("An error occurred. Please see details.");
+                            }
+                        }
+                        for (CoordinatorDto list : projectDto.getProjectCoordinatorList()) {
+                            SecurityUserDto user = new SecurityUserDto();
+                            BeanUtils.copyProperties(list, user);
+                            projectUser.add(user);
+                        }
+                        // project Coordinator validation
+                        for (SecurityUserDto user : projectUser) {
+                            user.setDeleted(CommonUtil.nullCheck(user.getDeleted()));
+                            if ("".equals(CommonUtil.nullCheck(user.getIsActive() + ""))) {
+                                user.setIsActive(1);
+                            }
+                            user.setUpdateUser(projectDto.getUpdateUser());
+                            user.setProjectId(projectDto.getProjectId());
+                            user.setSource(projectDto.getSource());
+                            ProjectCoordinatorResponse response = new ProjectCoordinatorResponse();
+                            String projectCoordinatorValidations = ApplicationConstants.EMPTY_STRING;
+                            projectCoordinatorValidations = projectService.projectCoordinatorValidations(user);
+                            if (!ApplicationConstants.EMPTY_STRING.equals(projectCoordinatorValidations)) {
+                                response.setIsSuccess(0);
+                                response.setMessage(projectCoordinatorValidations);
+                                response.setEmail(user.getEmail());
+                                responseList.add(response);
+                                responseListVo.setProjectCoordinatorResponseList(responseList);
+                                throw new Exception("An error occurred. Please see details.");
+                            } else {
+                                projectUser2.add(user);
+                            }
                         }
                     }
                 }

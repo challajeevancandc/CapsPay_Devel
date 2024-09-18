@@ -1124,13 +1124,15 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			}
 
 			if (CommonUtil.nullCheck(projectDto.getIsExternalUser()) == 1) {
-				if (CommonUtil.nullCheck(projectDto.getProjectId()) == 0 && projectDto.getProjectCoordinatorList() == null) {
-					message = "Found empty Project Coordinators request";
-					return message;
-				} else if ((projectDto.getProjectCoordinatorList() != null
-						&& !projectDto.getProjectCoordinatorList().isEmpty()) && projectDto.getProjectCoordinatorList().size() > 2) {
-					message = "Only 2 Project Coordinators are allowed.";
-					return message;
+				if(!projectDto.getIsDataMigration()){
+					if (CommonUtil.nullCheck(projectDto.getProjectId()) == 0 && projectDto.getProjectCoordinatorList() == null) {
+						message = "Found empty Project Coordinators request";
+						return message;
+					} else if ((projectDto.getProjectCoordinatorList() != null
+							&& !projectDto.getProjectCoordinatorList().isEmpty()) && projectDto.getProjectCoordinatorList().size() > 2) {
+						message = "Only 2 Project Coordinators are allowed.";
+						return message;
+					}
 				}
 			} else {
 				List<LookupComboDto> lookUpList = lookupService.getLookUpTableForProject(projectDto.getClientId(), projectDto.getEorId(), projectDto.getContractTypeId());
@@ -1721,34 +1723,36 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			}
 
 			// Saving Project User
-			List<ProjectCoordinatorResponse> coordinatorResponseListVo1 = new ArrayList<ProjectCoordinatorResponse>();
-			if (!projectUser.isEmpty() && CommonUtil.nullCheck(projectDto.getIsExternalUser()) == 1) {
-				if (!projectUser.isEmpty()) {
+			if(!projectDto.getIsDataMigration()){
+				List<ProjectCoordinatorResponse> coordinatorResponseListVo1 = new ArrayList<ProjectCoordinatorResponse>();
+				if (!projectUser.isEmpty() && CommonUtil.nullCheck(projectDto.getIsExternalUser()) == 1) {
+					if (!projectUser.isEmpty()) {
 
-					contactEmail = projectUser.get(0).getEmail();
-					contactName = CommonUtil.nullCheck(projectUser.get(0).getFirstName()) + " " + CommonUtil.nullCheck(projectUser.get(0).getLastName());
-					contactPhone = CommonUtil.nullCheck(projectUser.get(0).getPhone());
+						contactEmail = projectUser.get(0).getEmail();
+						contactName = CommonUtil.nullCheck(projectUser.get(0).getFirstName()) + " " + CommonUtil.nullCheck(projectUser.get(0).getLastName());
+						contactPhone = CommonUtil.nullCheck(projectUser.get(0).getPhone());
 
-					for (SecurityUserDto user : projectUser) {
-						user.setProjectId(projectDto.getProjectId());
-						user.setClientId(projectDto.getClientId());
-						user.setUpdateUser(projectDto.getUpdateUser());
-						user.setIsDataMigration(projectDto.getIsDataMigration());
+						for (SecurityUserDto user : projectUser) {
+							user.setProjectId(projectDto.getProjectId());
+							user.setClientId(projectDto.getClientId());
+							user.setUpdateUser(projectDto.getUpdateUser());
+							user.setIsDataMigration(projectDto.getIsDataMigration());
+						}
+						coordinatorResponseListVo1 = projectService.saveOrUpdateProjectUser(projectUser);
+						List<ProjectCoordinatorResponse> erroredResponseList = coordinatorResponseListVo1.stream().filter(e -> CommonUtil.nullCheck(e.getIsSuccess()) == 0).collect(Collectors.toList());
+						if (!erroredResponseList.isEmpty()) {
+							responseListVo.setProjectCoordinatorResponseList(erroredResponseList);
+							throw new Exception("An error occurred. Please see details.");
+						}
+						responseListVo.setProjectCoordinatorResponseList(coordinatorResponseListVo1);
 					}
-					coordinatorResponseListVo1 = projectService.saveOrUpdateProjectUser(projectUser);
-					List<ProjectCoordinatorResponse> erroredResponseList = coordinatorResponseListVo1.stream().filter(e -> CommonUtil.nullCheck(e.getIsSuccess()) == 0).collect(Collectors.toList());
-					if (!erroredResponseList.isEmpty()) {
-						responseListVo.setProjectCoordinatorResponseList(erroredResponseList);
-						throw new Exception("An error occurred. Please see details.");
-					}
-					responseListVo.setProjectCoordinatorResponseList(coordinatorResponseListVo1);
+				}
+				if (coordinatorResponseListVo1 != null && !coordinatorResponseListVo1.isEmpty() &&!ApplicationConstants.EMPTY_STRING.equals(coordinatorResponseListVo1.get(0).getMessage())) {
+					// Updating Contact Info for UI
+					projectDao.updateContactInfo(contactName.trim(), contactEmail, contactPhone.trim(), projectDto.getProjectId());
 				}
 			}
 
-			if (coordinatorResponseListVo1 != null && !coordinatorResponseListVo1.isEmpty() &&!ApplicationConstants.EMPTY_STRING.equals(coordinatorResponseListVo1.get(0).getMessage())) {
-				// Updating Contact Info for UI
-				projectDao.updateContactInfo(contactName.trim(), contactEmail, contactPhone.trim(), projectDto.getProjectId());
-			}
 			if (projectNameUpdated) {
 				projectDao.updateStudioPlusOrgStatus(projectDto.getProjectId(), 0);
 			}
