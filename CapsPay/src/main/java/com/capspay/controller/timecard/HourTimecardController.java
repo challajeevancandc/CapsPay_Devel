@@ -242,7 +242,7 @@ public class HourTimecardController extends ErrorHandlingController {
 				// Calculating Deductions
 				String error = htgDeductionService.calculateHtgDeductions(hourTimecardDto,htgLog);
 				// get call for employee 401K deductions rate
-				if (!"ACCR-PAYOUT".equals(hourTimecardDto.getBatchType())) {
+				if (!"ACCR-PAYOUT".equalsIgnoreCase(hourTimecardDto.getBatchType())) {
 					result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), calculateEmployeeFringes, true,htgLog);
 					if (result < 0) {
 						hourTimecardDto.setFringeStatus("fringeError");
