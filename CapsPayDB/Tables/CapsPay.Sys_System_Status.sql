@@ -55,7 +55,7 @@ SET NOCOUNT ON
                OR   ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
                OR   ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
                OR   ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
-               OR   ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0);
+               OR   ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0));
 END;
 
 GO
