@@ -208,6 +208,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                                     selectedData.payType = me.lookupReference('payTypeTxtField'.concat(j)).getValue();
                                     selectedData.columnIdentifier = j;
                                     selectedData.payDescription = me.lookupReference('payTypeDescription'.concat(j)).getValue();
+                                    if(modifiedRecords[i].get('payUnits'.concat(j)).length > 9){
+                                        errorMessage = "Units can not be more than 9 digits";
+                                        break;
+                                    }
                                     if (me.lookupReference('amt'.concat(j)).getValue()) {
                                         selectedData.amount = modifiedRecords[i].get('payUnits'.concat(j))
                                         selectedData.units = 0;
@@ -291,7 +295,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                 var isHasUnsavedData = false;
                 isHasUnsavedData = me.isHasUnsavedData(null,null,null);
                 if (isHasUnsavedData) {
-                    me.isCloseTimecardScreen = true;
+                    isCloseTimecardScreen = true;
                     me.ErrorWindow('Warning', 'Modifying batch defaults will regenerate timecards, do you want to continue?', 'YES', function (btn) {
                         if (btn == 'ok') {
                             me.showProgressWindow('Saving, Please wait', 'Saving Batch Default Details...');
@@ -542,6 +546,14 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
         if(field.picker == undefined || !field.picker.isVisible()) {
             if (me.lookupReference('startDate').getValue() != undefined && me.lookupReference('endDate').getValue() != undefined && Ext.isDate(me.lookupReference('endDate').getValue()) && Ext.isDate(me.lookupReference('startDate').getValue())) {
                 me.dateValidations(field, newValue, oldValue);
+            }else{
+                if(!Ext.isDate(me.lookupReference('endDate').getValue()) ){
+                    me.lookupReference('endDate').setValue(null);
+                    me.lookupReference('endDate').focus();
+                } else if(!Ext.isDate(me.lookupReference('startDate').getValue())){
+                    me.lookupReference('startDate').setValue(null);
+                    me.lookupReference('startDate').focus();
+                }
             }
         }
     },
@@ -912,7 +924,47 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                 var batchDefaultGrid = me.lookupReference('batchDefualtsFGrid');
                 var batchDefaultStore = batchDefaultGrid.getStore();
                 if (data.length > 0) {
-                    me.loadbatchdefaultsData(data);
+                    if(new Date(data[0].batchWorkStartDate) > new Date(data[0].batchWorkEndDate)){
+                        me.ErrorWindow('Error', 'Start date cannot be later than the end date', 'OK', function (btn) {
+                            if (btn == 'ok') {
+                                batchDefaultStore.removeAll();
+                                me.isSave = true;
+                                me.lookupReference('isCombinedToOneLine').setValue(data[0].isCombineToOneLine == 1 ? true : false);
+                                me.lookupReference('isExcludeWeekends').setValue(data[0].isExcludeWeekends == null ? false : data[0].isExcludeWeekends == 1 ? true: false);
+                                me.lookupReference('startDate').setValue(data[0].batchWorkStartDate);
+                                me.lookupReference('endDate').setValue(data[0].batchWorkEndDate);
+                                if( data[0].updatedOn != undefined && data[0].updatedUserName != undefined && data[0].updatedOn != null && data[0].updatedUserName != null ){
+                                    me.lookupReference('updateDatetime').setValue(Ext.Date.format(new Date(data[0].updatedOn), 'Y-m-d H:i:s'));
+                                    me.lookupReference('lastUpdatedBy').setValue(data[0].updatedUserName);
+                                }
+                                for(var i=1;i<11;i++){
+                                    me.lookupReference('payTypeTxtField'.concat(i)).setValue(null);
+                                    me.lookupReference('payTypeDescription'.concat(i)).setValue(null);
+                                    me.lookupReference('payTypeIdTxtField'.concat(i)).setValue(null);
+                                    me.lookupReference('amt'.concat(i)).setValue(null);
+                                }
+                                for (var i = 0; i < 5; i++) {
+                                    batchDefaultStore.insert(i, Ext.create('CapsPay.model.project.BatchGrossDefaults'));
+                                }
+                                projectLocationStore = me.getStore('projectLocationList');
+                                var homeState = Ext.create('CapsPay.model.project.ProjectLocations',{
+                                    projectLocationId: 0,
+                                    locationCode: 'HOME STATE',
+                                });
+                                projectLocationStore.insert(projectLocationStore.length, homeState);
+                                var blank = Ext.create('CapsPay.model.project.ProjectLocations',{
+                                    projectLocationId: -1,
+                                    locationCode: '',
+                                });
+                                projectLocationStore.insert(projectLocationStore.length, blank);
+                                me.lookupReference('batchdefaultsave').enable();
+                                return;
+                            }
+                        }, null, null, null, true);
+                        return;
+                    }else{
+                        me.loadbatchdefaultsData(data);
+                    }
                 }else if (batchDefaultStore.data.length !== 5) {
                     batchDefaultStore.removeAll();
                     for(var i=1;i<11;i++){
@@ -1045,7 +1097,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
         }
         list = Ext.Array.unique(list);
         columns = Ext.Array.unique(columns);
-        columns.sort();
+        //  columns.sort();
         me.paymentTypes = Ext.Array.unique(me.paymentTypes);
         for(var i=0;i<columns.length;i++) {
             if (me.lookupReference('payTypeTxtField'.concat(i + 1)).getValue() == "") {
