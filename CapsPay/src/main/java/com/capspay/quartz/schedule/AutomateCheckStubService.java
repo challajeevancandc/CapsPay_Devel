@@ -301,7 +301,7 @@ public class AutomateCheckStubService {
 		}
 		return map;
 	}
-	void processCheckstubUpload(String interval) throws Exception {
+	public void processCheckstubUpload(String interval) throws Exception {
 		StringBuilder errorMessagesList = new StringBuilder();
 		String paramId = ApplicationConstants.EMPTY_STRING;
 		String jobType = "chkStub";
