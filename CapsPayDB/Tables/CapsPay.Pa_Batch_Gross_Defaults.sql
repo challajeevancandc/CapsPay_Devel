@@ -6,7 +6,7 @@ CREATE TABLE [CapsPay].[Pa_Batch_Gross_Defaults]
   [Work_End_Date] DATE NOT NULL CONSTRAINT [DF_Pa_Batch_Gross_Defaults_Work_End_Date] DEFAULT ((GETDATE())),
   [Project_Location_Id] int NULL,
   [Payment_Type_Id] INT NOT NULL,
-  [Units] DECIMAL(9, 2) NOT NULL CONSTRAINT [DF_Pa_Batch_Gross_Defaults_Units] DEFAULT ((0.00)),
+  [Units] DECIMAL(11, 2) NOT NULL CONSTRAINT [DF_Pa_Batch_Gross_Defaults_Units] DEFAULT ((0.00)),
   [Amount] DECIMAL(20, 6) NOT NULL CONSTRAINT [DF_Pa_Batch_Gross_Defaults_Amount] DEFAULT ((0.0000)),
   [Is_Deleted] BIT NOT NULL CONSTRAINT [DF_Pa_Batch_Gross_Defaults_Is_Deleted] DEFAULT ((0)),
   [Updated_By] INT NOT NULL,
