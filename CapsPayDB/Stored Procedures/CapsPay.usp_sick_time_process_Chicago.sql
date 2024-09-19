@@ -454,7 +454,8 @@ AS
 			     is_deleted,
 			     sick_rule_id
 			 )
-			 SELECT simap.State,
+			 SELECT DISTINCT
+			       simap.State,
 			       simap.City,
 				   simap.zip_from,
 				   simap.zip_to,

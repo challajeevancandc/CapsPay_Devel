@@ -260,7 +260,7 @@ AS
                                                               AND cesr.Is_Apply_Sick_Time = 1
                 WHERE   sr.is_pool = 0;
 				
-
+                
         INSERT  INTO #tmp_bal_cap
                 SELECT    DISTINCT
                         sr.client_id ,
@@ -285,14 +285,14 @@ AS
                                                               AND poolclrule.Is_Deleted = 0
                                                               AND sr.last_worked_date >= poolclrule.Effective_Date
                                                               AND poolclrule.Sick_Time_Rule_Id = sr.rule_id
-															  and poolclrule.Is_Active=1
+	AND											  and poolclrule.Is_Active=1
                         LEFT JOIN CapsPay.Pool_Employee_Sick_Time_Accrual poolemprule ON poolemprule.Client_Sick_Time_Pool_Id = sr.client_sick_time_pool_id
                                                               AND sr.rule_id = poolemprule.Sick_Time_Rule_Id
                                                               AND poolemprule.Is_Deleted = 0
                                                               --AND sr.last_worked_date >= poolemprule.Effective_Date
                                                               AND poolemprule.Sick_Time_Rule_Id = sr.rule_id
 															  AND poolemprule.Eor_Employee_Id = sr.eor_employee_id
-															  and poolemprule.Is_Apply_Sick_Time=1
+	AND											  and poolemprule.Is_Apply_Sick_Time=1
                 WHERE   sr.is_pool = 1;
 				
 
@@ -309,10 +309,10 @@ AS
                        'WEHO (SICK)' WHEN sick.Rule_Name='CA WEST HOLLYWOOD COMPENSATED PTO' THEN
 					    'WEHO (PTO)' WHEN sick.Rule_Name='CA WEST HOLLYWOOD UNCOMPENSATED LEAVE'
 						THEN 'WEHO (UCL)' ELSE tmp_sdata.city END AS city ,
-                CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_worked_hours, 2)) AS workedHours ,
-                CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_sick_time_availble,
-                                              2)) AS totalHoursAccrued ,
-                CONVERT(DECIMAL(18, 2), ROUND(IIF(( ( tmp_sdata.prev_year_sick_time_available
+                ISNULL(CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_worked_hours, 2)),0.00) AS workedHours ,
+                ISNULL(CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_sick_time_availble,
+                                              2)),0.00) AS totalHoursAccrued ,
+                ISNULL(CONVERT(DECIMAL(18, 2), ROUND(IIF(( ( tmp_sdata.prev_year_sick_time_available
                                                       + tmp_sdata.total_sick_time_availble ) > COALESCE(sick.available_balance_cap,
                                                               0.00)
                                                     AND COALESCE(sick.available_balance_cap,
@@ -322,11 +322,11 @@ AS
                                               - tmp_sdata.total_sick_time_taken, tmp_sdata.prev_year_sick_time_available
                                               + tmp_sdata.total_sick_time_availble
                                               - tmp_sdata.total_sick_time_taken),
-                                              2)) AS totalSickTimeAvailable ,
-                CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_sick_time_taken,
-                                              2)) AS totalSickTimeTaken ,
-                CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.prev_year_sick_time_available,
-                                              2)) AS remainingSickTime ,
+                                              2)),0.00) AS totalSickTimeAvailable ,
+                ISNULL(CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_sick_time_taken,
+                                              2)),0.00) AS totalSickTimeTaken ,
+                ISNULL(CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.prev_year_sick_time_available,
+                                              2)),0.00) AS remainingSickTime ,
                 emp_master.Last_Name AS lastName ,
                 emp_master.First_Name AS firstName ,
                 cl.Client_Name AS clientName ,
@@ -365,10 +365,10 @@ AS
                        'WEHO (SICK)' WHEN sick.Rule_Name='CA WEST HOLLYWOOD COMPENSATED PTO' THEN
 					    'WEHO (PTO)' WHEN sick.Rule_Name='CA WEST HOLLYWOOD UNCOMPENSATED LEAVE'
 						THEN 'WEHO (UCL)' ELSE tmp_sdata.city END AS city ,
-                CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_worked_hours, 2)) AS workedHours ,
-                CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_sick_time_availble,
-                                              2)) AS totalHoursAccrued ,
-                CONVERT(DECIMAL(18, 2), ROUND(IIF(( ( tmp_sdata.prev_year_sick_time_available
+                ISNULL(CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_worked_hours, 2)),0.00) AS workedHours ,
+                ISNULL(CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_sick_time_availble,
+                                              2)),0.00) AS totalHoursAccrued ,
+                ISNULL(CONVERT(DECIMAL(18, 2), ROUND(IIF(( ( tmp_sdata.prev_year_sick_time_available
                                                       + tmp_sdata.total_sick_time_availble ) > COALESCE(sick.available_balance_cap,
                                                               0.00)
                                                     AND COALESCE(sick.available_balance_cap,
@@ -378,11 +378,11 @@ AS
                                               - tmp_sdata.total_sick_time_taken, tmp_sdata.prev_year_sick_time_available
                                               + tmp_sdata.total_sick_time_availble
                                               - tmp_sdata.total_sick_time_taken),
-                                              2)) AS totalSickTimeAvailable ,
-                CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_sick_time_taken,
-                                              2)) AS totalSickTimeTaken ,
-                CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.prev_year_sick_time_available,
-                                              2)) AS remainingSickTime ,
+                                              2)),0.00) AS totalSickTimeAvailable ,
+                ISNULL(CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_sick_time_taken,
+                                              2)),0.00) AS totalSickTimeTaken ,
+                ISNULL(CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.prev_year_sick_time_available,
+                                              2)),0.00) AS remainingSickTime ,
                 emp_master.Last_Name AS lastName ,
                 emp_master.First_Name AS firstName ,
                 cl_sick_pool.Pool_Name AS clientName ,
