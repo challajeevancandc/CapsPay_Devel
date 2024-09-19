@@ -1448,7 +1448,31 @@ INSERT INTO #taccrual2
 IF EXISTS (SELECT 1 FROM #tworking1 w1  JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id=w1.rule_id
 	 AND sr.Is_Deleted=0 AND sr.Rule_Name='GENERAL SICK TIME' )
 	 BEGIN 
-    INSERT INTO #tresultser
+    INSERT INTO #tresultser(is_accrual,
+        pay_date,
+        work_state1,
+        city1,
+        hours1,
+        accrued_hours1,
+        work_state2,
+        city2,
+        hours2,
+        accrued_hours2,
+        work_state3,
+        city3,
+        hours3,
+        accrued_hours3,
+        isShowLastPPBalance1,
+        isShowLastPPBalance2,
+        isShowLastPPBalance3,
+        Is_Covid_Sick_Time,
+        pay_sheet_id,
+        Verbiage1,
+        Verbiage2,
+	    taken_hours1,
+		taken_hours2,
+		taken_hours3,
+		Is_Sf_Pay_Type)
    SELECT * FROM ( 
 
    SELECT DISTINCT 
