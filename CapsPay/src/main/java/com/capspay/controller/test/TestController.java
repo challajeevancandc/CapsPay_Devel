@@ -17,6 +17,7 @@ import java.net.URLEncoder;
 import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
 import java.util.Arrays;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.ResourceBundle;
 
@@ -65,7 +66,7 @@ public class TestController extends ErrorHandlingController {
     SymmetryAddressVerificationServiceImpl symmetryAddressVerificationServiceImpl;
 
     @Autowired
-    AutomateCheckStubService processCheckstubGenerateAutomation;
+    AutomateCheckStubService processCheckstubUpload;
 
     @RequestMapping(value = "/testController/downloadChecksFromFMS", method = RequestMethod.POST, headers = "Accept=application/json")
     @ResponseBody
@@ -129,7 +130,8 @@ public class TestController extends ErrorHandlingController {
     @RequestMapping(value = "/testController/CheckstubGenerateAutomation", method = RequestMethod.POST, headers = "Accept=application/json")
     public String  processCheckstubGenerateAutomation() throws Exception {
         if(!"capspay-prod".equalsIgnoreCase(CommonUtil.appName())) {
-            processCheckstubGenerateAutomation.processCheckstubGenerateAutomation();
+            String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
+            this.processCheckstubUpload.processCheckstubUpload(interval);
         }
         return "Check Stub Process Completed";
     }
