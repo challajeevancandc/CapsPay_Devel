@@ -2,6 +2,7 @@ package com.capspay.controller.test;
 
 
 import com.capspay.controller.reports.SubmitReportController;
+import com.capspay.quartz.schedule.AutomateCheckStubService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.HttpClientUtil;
@@ -63,6 +64,9 @@ public class TestController extends ErrorHandlingController {
     @Autowired
     SymmetryAddressVerificationServiceImpl symmetryAddressVerificationServiceImpl;
 
+    @Autowired
+    AutomateCheckStubService processCheckstubGenerateAutomation;
+
     @RequestMapping(value = "/testController/downloadChecksFromFMS", method = RequestMethod.POST, headers = "Accept=application/json")
     @ResponseBody
     public String downloadChecksFromFMS(@RequestBody Map<String,Object> request) throws Exception {
@@ -121,6 +125,13 @@ public class TestController extends ErrorHandlingController {
     public @ResponseBody AddressVerificationData geoCodeServiceOld(@RequestBody AddressVerificationData addressVerificationData) throws STEException {
         AddressVerificationData avd = symmetryAddressVerificationServiceImpl.geoCodeAddress(addressVerificationData);
         return avd;
+    }
+    @RequestMapping(value = "/testController/CheckstubGenerateAutomation", method = RequestMethod.POST, headers = "Accept=application/json")
+    public String  processCheckstubGenerateAutomation() throws Exception {
+        if(!"capspay-prod".equalsIgnoreCase(CommonUtil.appName())) {
+            processCheckstubGenerateAutomation.processCheckstubGenerateAutomation();
+        }
+        return "Check Stub Process Completed";
     }
 
 }
