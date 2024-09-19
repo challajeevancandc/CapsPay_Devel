@@ -767,6 +767,17 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 					},
 					reference : 'officeInvoiceCmb',
 					name : 'officeInvoiceId'
+				},{
+					xtype : 'checkbox',
+					fieldLabel : 'Has Pay Period',
+					inputValue : 1,
+					uncheckedValue : 0,
+					labelWidth : 130,
+					width : '30%',
+					maxWidth : 300,
+					margin : '0 0 0 10',
+					name : 'hasPayPeriod',
+					reference : 'hasPayPeriod'
 				}]
 			}, {
 				xtype : 'fieldcontainer',

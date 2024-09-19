@@ -190,7 +190,9 @@ AS
                       ISNULL(t1.IPCP_Assessment_Type,0) AS ipcpAssessmentType,
 					  ISNULL(t1.Is_Use_Nondiscretionary_Paycodes, 0) AS isUseNondiscretionaryPaycodes,
 					  t1.Tenant_Id AS tenantId,
-					  t1.source AS source
+					  t1.source AS source,
+                      t1.Has_Pay_Period as hasPayPeriod,
+                      t2.Has_Pay_Period as clientHasPayPeriod
       INTO            #project_list
       FROM            Capspay.Cl_Project t1 WITH ( Nolock )
       LEFT JOIN       Capspay.Cl_Project_Special_Rule psr WITH ( Nolock ) ON t1.project_special_rule_id = psr.project_special_rule_id
@@ -573,7 +575,9 @@ AS
              0 AS  ipcpAssessmentType,
 			 0 AS isUseNondiscretionaryPaycodes,
 			 0 AS tenantId,
-			 '' AS source
+			 '' AS source,
+             0 AS hasPayPeriod,
+             0 AS clientHasPayPeriod
       FROM   #tmp_pre_results;
 
       SELECT *

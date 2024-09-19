@@ -111,7 +111,9 @@ public class BatchDto implements Serializable {
 	private Date workEndDate;
 	private Integer isExcludeWeekends;
 	private Integer isCombinedToOneLine;
-
+	private  Integer hasPayPeriod;
+	private  Integer projectHasPayPeriod;
+	private  Integer clientHasPayPeriod;
 
 	public Long getBatchId() {
 		return batchId;
@@ -834,4 +836,27 @@ public class BatchDto implements Serializable {
 		this.isCombinedToOneLine = isCombinedToOneLine;
 	}
 
+	public Integer getHasPayPeriod() {
+		return hasPayPeriod;
+	}
+
+	public void setHasPayPeriod(Integer hasPayPeriod) {
+		this.hasPayPeriod = hasPayPeriod;
+	}
+
+	public Integer getProjectHasPayPeriod() {
+		return projectHasPayPeriod;
+	}
+
+	public void setProjectHasPayPeriod(Integer projectHasPayPeriod) {
+		this.projectHasPayPeriod = projectHasPayPeriod;
+	}
+
+	public Integer getClientHasPayPeriod() {
+		return clientHasPayPeriod;
+	}
+
+	public void setClientHasPayPeriod(Integer clientHasPayPeriod) {
+		this.clientHasPayPeriod = clientHasPayPeriod;
+	}
 }

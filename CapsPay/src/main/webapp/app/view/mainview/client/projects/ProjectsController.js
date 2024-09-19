@@ -90,7 +90,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		}
 		if (!Permission.isUserAuthorized('ClProject_Credit_Terms', null)) {
 			me.lookupReference('txtCreditTerms').disable();
-		}		
+		}
 		me.clearFields();
 
 		if (clientCmb.getValue()) {
@@ -1039,6 +1039,9 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		me.lookupReference('isAssessmentType').disable();
 		if(!Helper.isInternalUser()){
 			me.lookupReference('isTaxIncentiveProject').hide();
+			me.lookupReference('hasPayPeriod').hide();
+			me.lookupReference('payPeriodCombo').hide();
+			me.lookupReference('payPeriodStartDate').hide();
 		}
 		var clientDetails = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord();
 		var isClientOnboardedToStudioPlus = clientDetails.get('isOnboardedToStudioPlus');
@@ -1195,6 +1198,12 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 				if(selectedRecord.data.ipcpAssessmentType != ""){
 					assessmentType.disable();
 				}
+			}
+
+			if(selectedRecord.data.clientHasPayPeriod == 0){
+				me.lookupReference('hasPayPeriod').disable();
+			}else{
+				me.lookupReference('hasPayPeriod').enable();
 			}
 
 			// calling this mixin function to enable the toolbar

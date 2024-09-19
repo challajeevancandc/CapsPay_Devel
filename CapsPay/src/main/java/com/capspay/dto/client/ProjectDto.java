@@ -183,6 +183,10 @@ public class ProjectDto implements Serializable {
 
 	private Boolean isDataMigration = false;
 
+	private Integer hasPayPeriod;
+
+	private Integer clientHasPayPeriod;
+
 	public Integer getProjectId() {
 		return projectId;
 	}
@@ -1389,5 +1393,21 @@ public class ProjectDto implements Serializable {
 
 	public void setIsDataMigration(Boolean isDataMigration) {
 		this.isDataMigration = isDataMigration;
+	}
+
+	public Integer getHasPayPeriod() {
+		return hasPayPeriod;
+	}
+
+	public void setHasPayPeriod(Integer hasPayPeriod) {
+		this.hasPayPeriod = hasPayPeriod;
+	}
+
+	public Integer getClientHasPayPeriod() {
+		return clientHasPayPeriod;
+	}
+
+	public void setClientHasPayPeriod(Integer clientHasPayPeriod) {
+		this.clientHasPayPeriod = clientHasPayPeriod;
 	}
 }
