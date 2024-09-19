@@ -148,6 +148,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
             var errorPayTypes = [];
             var count = 0;
             var payUnits = 0;
+            var numOfValidRows = 0;
+            var rowIdentifiers = [];
             var modifiedRecords = me.lookupReference('batchDefualtsFGrid').getStore().getModifiedRecords();
             var batchId = Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].data.batchId;
             Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0].set('workStartDate', Ext.Date.format(new Date(me.lookupReference('startDate').getValue()), 'Y-m-d'));
@@ -171,7 +173,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                     if (minDate > new Date(modifiedRecords[i].data.workStartDate) ||  new Date(modifiedRecords[i].data.workStartDate) > maxDate) {
                         errorMessage = "Start Date should be within 6 months range";
                         break;
-                    } else if (!(new Date(modifiedRecords[i].data.workStartDate) < new Date(modifiedRecords[i].data.workEndDate) || modifiedRecords[i].data.workStartDate == modifiedRecords[i].data.workEndDate)) {
+                    } else if (new Date(modifiedRecords[i].data.workStartDate) > new Date(modifiedRecords[i].data.workEndDate)) {
                         errorMessage = "End Date should be greater than  or equal to Start Date";
                         break;
                     } else if (Ext.Date.diff(new Date(modifiedRecords[i].data.workStartDate), new Date(modifiedRecords[i].data.workEndDate), 'd') > 540) {
@@ -181,12 +183,16 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                         errorMessage = "Please select a location";
                         break;
                     }else{
+                        numOfValidRows++;
                         var units = 0;
                         for (var j = 1; j < 11; j++) {
                             var selectedData = {};
                             if ( modifiedRecords[i].get('payUnits'.concat(j)) != 0.00 && modifiedRecords[i].get('payUnits'.concat(j)) != null) {
                                 if(me.lookupReference('payTypeTxtField'.concat(j)).getValue() != ""  && me.lookupReference('payTypeDescription'.concat(j)).getValue() != "" && me.lookupReference('payTypeIdTxtField'.concat(j)).getValue() != ""){
                                     units++;
+                                    if(!rowIdentifiers.includes(i + 1) ){
+                                        rowIdentifiers.push(i + 1);
+                                    }
                                     payUnits = payUnits < units ? units : payUnits;
                                     selectedData.batchGrossDefaultId = modifiedRecords[i].get('batchGrossDefaultId');
                                     selectedData.batchId = batchId;
@@ -243,6 +249,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
             if(count < payUnits){
                 errorMessage = "Please enter pay types for all pay units";
             }
+            if(numOfValidRows != rowIdentifiers.length){
+                errorMessage = "Please enter pay units for all the rows";
+            }
             for(var k=0;k<payTypes.length-1;k++){
                 for(var l=k+1;l<payTypes.length;l++){
                     if(payTypes[k] == payTypes[l]){
@@ -295,7 +304,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                 var isHasUnsavedData = false;
                 isHasUnsavedData = me.isHasUnsavedData(null,null,null);
                 if (isHasUnsavedData) {
-                    isCloseTimecardScreen = true;
+                    me.isCloseTimecardScreen = true;
                     me.ErrorWindow('Warning', 'Modifying batch defaults will regenerate timecards, do you want to continue?', 'YES', function (btn) {
                         if (btn == 'ok') {
                             me.showProgressWindow('Saving, Please wait', 'Saving Batch Default Details...');
@@ -489,7 +498,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                 }
                 var newDates =[];
                 for(var i=0;i<=diff;i++){
-                    newDates.push( workStartDate.toString());
+                    newDates.push( Ext.util.Format.date(workStartDate,'m/d/Y'));
                     workStartDate = Ext.Date.add(workStartDate, Ext.Date.DAY, 1);
                 }
                 var dateToBeAdded = [];
