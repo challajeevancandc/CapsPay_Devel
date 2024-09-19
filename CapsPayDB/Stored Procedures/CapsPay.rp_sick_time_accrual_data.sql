@@ -324,10 +324,10 @@ AS
                 END AS ssn ,
                 tmp_sdata.work_state AS workState ,
                 tmp_sdata.city AS city ,
-                CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_worked_hours, 2)) AS workedHours ,
-                CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_sick_time_availble,
-                                              2)) AS totalHoursAccrued ,
-                CONVERT(DECIMAL(18, 2), ROUND(IIF(( ( tmp_sdata.prev_year_sick_time_available
+                ISNULL(CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_worked_hours, 2)),0.00) AS workedHours ,
+                ISNULL(CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_sick_time_availble,
+                                              2)),0.00) AS totalHoursAccrued ,
+                ISNULL(CONVERT(DECIMAL(18, 2), ROUND(IIF(( ( tmp_sdata.prev_year_sick_time_available
                                                       + tmp_sdata.total_sick_time_availble ) > COALESCE(sick.available_balance_cap,
                                                               0.00)
                                                     AND COALESCE(sick.available_balance_cap,
@@ -337,11 +337,11 @@ AS
                                               - tmp_sdata.total_sick_time_taken, tmp_sdata.prev_year_sick_time_available
                                               + tmp_sdata.total_sick_time_availble
                                               - tmp_sdata.total_sick_time_taken),
-                                              2)) AS totalSickTimeAvailable ,
-                CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_sick_time_taken,
-                                              2)) AS totalSickTimeTaken ,
-                CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.prev_year_sick_time_available,
-                                              2)) AS remainingSickTime ,
+                                              2)),0.00) AS totalSickTimeAvailable ,
+                ISNULL(CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_sick_time_taken,
+                                              2)),0.00) AS totalSickTimeTaken ,
+                ISNULL(CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.prev_year_sick_time_available,
+                                              2)),0.00) AS remainingSickTime ,
                 emp_master.Last_Name AS lastName ,
                 emp_master.First_Name AS firstName ,
                 cl.Client_Name AS clientName ,
@@ -377,10 +377,10 @@ AS
                 END AS ssn ,
                 tmp_sdata.work_state AS workState ,
                 tmp_sdata.city AS city ,
-                CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_worked_hours, 2)) AS workedHours ,
-                CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_sick_time_availble,
-                                              2)) AS totalHoursAccrued ,
-                CONVERT(DECIMAL(18, 2), ROUND(IIF(( ( tmp_sdata.prev_year_sick_time_available
+                ISNULL(CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_worked_hours, 2)),0.00) AS workedHours ,
+                ISNULL(CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_sick_time_availble,
+                                              2)),0.00) AS totalHoursAccrued ,
+                ISNULL(CONVERT(DECIMAL(18, 2), ROUND(IIF(( ( tmp_sdata.prev_year_sick_time_available
                                                       + tmp_sdata.total_sick_time_availble ) > COALESCE(sick.available_balance_cap,
                                                               0.00)
                                                     AND COALESCE(sick.available_balance_cap,
@@ -390,11 +390,11 @@ AS
                                               - tmp_sdata.total_sick_time_taken, tmp_sdata.prev_year_sick_time_available
                                               + tmp_sdata.total_sick_time_availble
                                               - tmp_sdata.total_sick_time_taken),
-                                              2)) AS totalSickTimeAvailable ,
-                CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_sick_time_taken,
-                                              2)) AS totalSickTimeTaken ,
-                CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.prev_year_sick_time_available,
-                                              2)) AS remainingSickTime ,
+                                              2)),0.00) AS totalSickTimeAvailable ,
+                ISNULL(CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.total_sick_time_taken,
+                                              2)),0.00) AS totalSickTimeTaken ,
+                ISNULL(CONVERT(DECIMAL(18, 2), ROUND(tmp_sdata.prev_year_sick_time_available,
+                                              2)),0.00) AS remainingSickTime ,
                 emp_master.Last_Name AS lastName ,
                 emp_master.First_Name AS firstName ,
                 cl_sick_pool.Pool_Name AS clientName ,

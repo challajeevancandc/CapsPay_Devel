@@ -187,7 +187,7 @@ BEGIN
         city,
         Is_Covid_Sick_Time
     )
-    SELECT @V_Pay_Sheet_Id,
+    SELECT DISTINCT @V_Pay_Sheet_Id,
            loc.Loc_State AS Work_state,
            szip.City AS City,
            0
@@ -219,7 +219,7 @@ BEGIN
         Is_Covid_Sick_Time
     )
     --Expenses
-    SELECT @V_Pay_Sheet_Id,
+    SELECT DISTINCT @V_Pay_Sheet_Id,
            loc.Loc_State AS Work_state,
            szip.City AS City,
            0
@@ -251,7 +251,7 @@ BEGIN
         Is_Covid_Sick_Time
     )
     --Other Pay
-    SELECT @V_Pay_Sheet_Id,
+    SELECT DISTINCT @V_Pay_Sheet_Id,
            loc.Loc_State AS Work_state,
            szip.City AS City,
            0
