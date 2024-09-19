@@ -1889,7 +1889,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						}
 						if (hourTimecardGrossDto.getIsRegularPay() == 1) {
 							hasRegularPayRecord = 1;
-							if (hourTimecardDto.getEorId() == 1 || hourTimecardGrossDto.getIsExemptIndicator() != 1) {
+							if (hourTimecardDto.getEorId() == 1 && hourTimecardGrossDto.getIsExemptIndicator() != 1) {
 								if (hourTimecardGrossDto.getPayRate().compareTo(minimumStateRate) < 0) {
 									hourTimecardDto.setIsMinWageError(1);
 									isHourlyChecked = 1;
