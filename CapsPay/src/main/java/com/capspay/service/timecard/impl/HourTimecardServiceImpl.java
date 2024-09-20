@@ -548,29 +548,11 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					timecardHeader.setStatus(2);
 				}
 				//hourTimecardDto.setIsPaidGrossFlow(timecardHeader.getIsBatchDefault());
-				timecardHeader.setIsBatchDefault(hourTimecardDto.getIsPaidGrossFlow());
+
+				timecardHeader.setIsBatchDefault(hourTimecardDto.getIsBatchDefault());
 				timecardHeader = hourTimecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 				BeanUtils.copyProperties(timecardHeader, timecardHeaderDto);
 				BeanUtils.copyProperties(timecardHeader, hourTimecardDto);
-				/*if (grossMultiplierScales.compareTo(BigDecimal.ZERO) > 0 && hourTimecardDto.getIsManageExcludedPaidGross() == 1 && hourTimecardDto.getExcludedPaidGross().compareTo(BigDecimal.ZERO) == 0) {
-					String message = "";
-					message = "Insufficient Paid Gross for the timecard. Please enter the sufficient Paid Gross.";
-					hourTimecardDto.getMessageList().add(new MessageDto(1, message));
-					message = hourTimecardDto.getFirstName() + " " + hourTimecardDto.getLastName() + " - " + message;
-					TimecardMessage timecardMessage = new TimecardMessage();
-					timecardMessage.setBatchId(hourTimecardDto.getBatchId());
-					timecardMessage.setComputeMessage(message);
-					timecardMessage.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
-					timecardMessage.setSeverity("E");
-					timecardMessage.setUpdateUser(hourTimecardDto.getUpdateUser());
-					timecardMessage.setIsDeleted(0);
-					timecardMessage.setCreatedOn(DateUtil.getFullDate());
-					timecardMessage.setProcessType("HTG");
-
-					timecardMsgeDao.insertTimecardMessageData(timecardMessage);
-					timecardDao.updateIsCalcError(hourTimecardDto.getTimecardHeaderId());
-					hourTimecardDto.setCalcError(1);
-				}*/
 				if (timecardHeader != null) {
 					List<TimecardDay> timecardDayList = new ArrayList<TimecardDay>();
 					for (int i = 0; i < hourTimecardDto.getHourTimecardGrossList().size(); i++) {
@@ -987,30 +969,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					timecardHeaderDto.setIsMinWageError(hourTimecardDto.getIsMinWageError());
 					BeanUtils.copyProperties(timecardHeaderDto, hourTimecardDto);
 				}
-				if (timecardHeader.getIsBatchDefault() == 1 && timecardHeader.getPaidGross() != null && timecardHeader.getPaidGross().compareTo(BigDecimal.ZERO) > 0) {
-					//  1. worked hours lines
-					// Only get check worked hours
-					/*if(timecardHeader.getPaidGross().compareTo(hourTimecardDto.getWorkedHoursTotal()) != 0) {
-						String message = "";
-						message = "Insufficient paid gross amount for this timecard. Please correct the paid gross amount.";
-						hourTimecardDto.getMessageList().add(new MessageDto(1, message));
-						message = hourTimecardDto.getFirstName() + " " + hourTimecardDto.getLastName() + " - " + message;
-						TimecardMessage timecardMessage = new TimecardMessage();
-						timecardMessage.setBatchId(hourTimecardDto.getBatchId());
-						timecardMessage.setComputeMessage(message);
-						timecardMessage.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
-						timecardMessage.setSSN(hourTimecardDto.getSsn());
-						timecardMessage.setSeverity("E");
-						timecardMessage.setUpdateUser(hourTimecardDto.getUpdateUser());
-						timecardMessage.setIsDeleted(0);
-						timecardMessage.setCreatedOn(DateUtil.getFullDate());
-						timecardMessage.setProcessType("HTG");
-
-						timecardMsgeDao.insertTimecardMessageData(timecardMessage);
-						timecardDao.updateIsCalcError(hourTimecardDto.getTimecardHeaderId());
-						hourTimecardDto.setCalcError(1);
-					}*/
-				}
 			}
 
 			Map<String,String> result = new HashMap<String,String>();
@@ -1079,8 +1037,39 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 				timecardDao.updateIsCalcError(hourTimecardDto.getTimecardHeaderId());
 			}
+			if(timecardHeader.getPaidGross() == null) {
+				timecardHeader.setPaidGross(BigDecimal.ZERO);
+			}
+			if (timecardHeader.getIsBatchDefault() == null) {
+				timecardHeader.setIsBatchDefault(0);
+			}
+			if (timecardHeader.getIsBatchDefault() == 1 && timecardHeader.getPaidGross() != null && timecardHeader.getPaidGross().compareTo(BigDecimal.ZERO) > 0) {
+				//  1. worked hours lines
+				// Only get check worked hours
+				if(timecardHeader.getPaidGross().compareTo(hourTimecardDto.getWorkedHoursTotal()) != 0) {
+					String message = "";
+					message = "Insufficient paid gross amount for this timecard. Please correct the paid gross amount.";
+					hourTimecardDto.getMessageList().add(new MessageDto(1, message));
+					message = hourTimecardDto.getFirstName() + " " + hourTimecardDto.getLastName() + " - " + message;
+					TimecardMessage timecardMessage = new TimecardMessage();
+					timecardMessage.setBatchId(hourTimecardDto.getBatchId());
+					timecardMessage.setComputeMessage(message);
+					timecardMessage.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
+					timecardMessage.setSSN(hourTimecardDto.getSsn());
+					timecardMessage.setSeverity("E");
+					timecardMessage.setUpdateUser(hourTimecardDto.getUpdateUser());
+					timecardMessage.setIsDeleted(0);
+					timecardMessage.setCreatedOn(DateUtil.getFullDate());
+					timecardMessage.setProcessType("HTG");
+					timecardMsgeDao.insertTimecardMessageData(timecardMessage);
+					TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
+					timecardPaidGrossHeaderDto.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
+					timecardPaidGrossHeaderDto.setUpdateUser(hourTimecardDto.getUpdateUser());
+					timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, 5);
+				}
+			}
 			hourTimecardDto = calculateHourlyPayRateForHourTimecard(hourTimecardDto);
-			if (!hourTimecardDto.getMessageList().isEmpty()) {
+			if (!hourTimecardDto.getMessageList().isEmpty() && hourTimecardDto.getIsMinWageError() == 1) {
 				String message = "";
 				message = hourTimecardDto.getFirstName() + " " + hourTimecardDto.getLastName() + " - " + hourTimecardDto.getMessageList().get(0).getMessage();
 				TimecardMessage timecardMessage = new TimecardMessage();
@@ -1622,10 +1611,11 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			} else if (totalNonWorkedHoursAmount.compareTo(BigDecimal.ZERO) > 0 && timecardHeaderDto.getPaidGross().compareTo(BigDecimal.ZERO) == 0){
 				hourTimecardDto.setExcludedPaidGross(totalNonWorkedHoursAmount);
 			} else {
-
 				commonDao.saveAPILog(methodName, "getUpdatedTimecardGross", "No Active Batch default found for this  timecard: "+ hourTimecardDto.getTimecardHeaderId()  +" kindly check the batch default configuration", hourTimecardDto.getUpdateUser() + "");
 			}
+
 			if (isEscapeHourtimecard != 1)
+				hourTimecardDto.setWorkedHoursTotal(hourTimecardDto.getPaidGross());
 				hourTimecardDto.setHourTimecardGrossList(hourTimecardGrossList);
 			return hourTimecardDto;
 		} catch (Exception e) {

@@ -124,6 +124,8 @@ public class HourTimecardGrossDto implements Serializable {
 	private Integer expenseOnly = 0;
 
 	private Integer isRegularPay;
+
+	private Integer isWorkedHours;
 	public Long getTimecardGrossId() {
 		return timecardGrossId;
 	}
@@ -1018,6 +1020,18 @@ public class HourTimecardGrossDto implements Serializable {
 
 	public void setIsRegularPay(Integer isRegularPay) {
 		this.isRegularPay = isRegularPay;
+	}
+
+	public void setIsExpenseIndicator(Integer isExpenseIndicator) {
+		this.isExpenseIndicator = isExpenseIndicator;
+	}
+
+	public Integer getIsWorkedHours() {
+		return isWorkedHours;
+	}
+
+	public void setIsWorkedHours(Integer isWorkedHours) {
+		this.isWorkedHours = isWorkedHours;
 	}
 }
 

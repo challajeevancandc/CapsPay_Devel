@@ -2671,7 +2671,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						for (var i = 0; i < timecardListStore.data.items.length; i++) {
 							if (timecardListStore.data.items[i].data.isBatchDefault == 1 && timecardListStore.data.items[i].data.timecardType == 'HRC') {
 								checkIfBatchDefault = checkIfBatchDefault + 1;
-								if (timecardListStore.data.items[i].data.timecardStatus == 'QUEUE') {
+								if (timecardListStore.data.items[i].data.timecardStatus == 'QUEUE' || timecardListStore.data.items[i].data.timecardStatus == 'ERRORED') {
 									pendingTimecards = 1;
 								}
 							}
