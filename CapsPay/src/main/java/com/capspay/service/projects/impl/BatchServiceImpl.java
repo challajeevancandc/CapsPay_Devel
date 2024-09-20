@@ -559,7 +559,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			if (!BatchStatus.Unclaimed.getStatus().equalsIgnoreCase(batchDto.getBatchStatus())
 					&& !BatchStatus.Open.getStatus().equalsIgnoreCase(batchDto.getBatchStatus())) {
 				batchDto.setIsErrored(1);
-				batchDto.setErrorMessage("Invalid Batch Status to create batch.");
+				batchDto.setErrorMessage("Invalid Batch Status to Create/Update batch.");
 				return batchDto;
 			} else if (BatchStatus.Unclaimed.getStatus().equalsIgnoreCase(batchDto.getBatchStatus()) ) {
 				Long batchId = batchDao.isUnclaimedBatchExist(batchDto.getProjectId(), details.getProjectName());
@@ -574,65 +574,81 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				}
 			}
 		}
-		if(ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(batchDto.getBatchType()))) { 
-			batchDto.setBatchType("Crew"); 
+		if(!"UpdateBatch".equalsIgnoreCase(step)){
+			if(ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(batchDto.getBatchType()))) {
+				batchDto.setBatchType("Crew");
+			}
+			if(CommonUtil.nullCheck(details.getClientId())>0 && (!"COMMERCIAL".equalsIgnoreCase(details.getClientType())&& CommonUtil.nullCheck(details.getDefaultWorkZone())!=null)) {
+				batchDto.setDefaultWorkZone(details.getDefaultWorkZone());
+			}
+			if("COMMERCIAL".equalsIgnoreCase(details.getClientType())){
+				batchDto.setIsWaiveMp(0);
+			}else {
+				if(details.getIsWaiveMp()!=null) {
+					batchDto.setIsWaiveMp(details.getIsWaiveMp());
+				}
+			}
+			if(details.getIsIgnorePremiumOT()==1) {
+				batchDto.setIsIgnorePremiumOT(1);
+			}
+			batchDto.setIsAllowWalkingMeals(details.getIsAllowWalkingMeals());
+			batchDto.setIsUseFrenchHours(details.getIsUseFrenchHours());
+			batchDto.setProjectSpecialRuleId(details.getProjectSpecialRuleId());
+			batchDto.setIsTravelAtOTPremRate(details.getIsTravelAtOTPremRate());
+			batchDto.setIsDefaultOnProd(details.getIsDefaultOnProd());
+			batchDto.setSignatoryNumber(details.getSignatoryNumber());
+			batchDto.setIsCfwtExempt(details.getIsCfwtExempt());
+			batchDto.setLiveChecksOnly(CommonUtil.nullCheck(batchDto.getLiveChecksOnly()));
+			batchDto.setisDoNotDisplayChecks(CommonUtil.nullCheck(batchDto.getisDoNotDisplayChecks()));
+			batchDto.setDeleted(CommonUtil.nullCheck(batchDto.getDeleted()));
+			batchDto.setReportGroupId(CommonUtil.nullCheck(details.getReportGroupId()));
+			if(details.getOfficeId()!=null && details.getOfficeId()>0) {
+				batchDto.setOfficeId(details.getOfficeId());
+				batchDto.setOfficeInvoiceId(details.getOfficeId());
+			}else {
+				batchDto.setOfficeId(1);
+				batchDto.setOfficeInvoiceId(1);
+			}
+			if(details.getClientId()==null && details.getClientId()>0) {
+				batchDto.setIsInternalUse(1);
+			}else {
+				batchDto.setIsInternalUse(0);
+			}
+			if(batchDto.getBatchId() != null) {
+				batchDto.setUpdateCount(CommonUtil.nullCheck(batchDao.getBatchUpdateCount(batchDto.getBatchId())));
+			}
+			if(batchDto.getCreatedUser() == null) {
+				batchDto.setCreatedUser(batchDto.getUpdateUser());
+			}
+			if(CommonUtil.nullCheck(batchDto.getPayrollSourceId())==0) {
+				batchDto.setPayrollSourceId(1);
+			}
+		}else{
+			BatchDto batchDtoDb = new BatchDto();
+			Batch batch = commonDao.getEntityById(Batch.class, batchDto.getBatchId());
+			BeanUtils.copyProperties(batch, batchDtoDb);
+			batchDtoDb.setProjectId(batchDto.getProjectId());
+			batchDtoDb.setProjectLocationId(batchDto.getProjectLocationId());
+			batchDtoDb.setBatchStatus(batchDto.getBatchStatus());
+			batchDtoDb.setSource(batchDto.getSource());
+			batchDtoDb.setBatchDescription(batchDto.getBatchDescription());
+			batchDtoDb.setWorkStartDate(batchDto.getWorkStartDate());
+			batchDtoDb.setUpdateUser(batchDto.getUpdateUser());
+			batchDto.setBatchDefaultDtoList(batchDto.getBatchDefaultDtoList());
+			BeanUtils.copyProperties(batchDtoDb, batchDto);
 		}
-		 if(CommonUtil.nullCheck(details.getClientId())>0 && (!"COMMERCIAL".equalsIgnoreCase(details.getClientType())&& CommonUtil.nullCheck(details.getDefaultWorkZone())!=null)) {
-			 batchDto.setDefaultWorkZone(details.getDefaultWorkZone());
-		 }
-		 if("COMMERCIAL".equalsIgnoreCase(details.getClientType())){
-			 batchDto.setIsWaiveMp(0);
-		 }else {
-			 if(details.getIsWaiveMp()!=null) {
-				 batchDto.setIsWaiveMp(details.getIsWaiveMp());
-			 }
-		 }
-		 if(details.getIsIgnorePremiumOT()==1) {
-			 batchDto.setIsIgnorePremiumOT(1);
-		 }
-		 batchDto.setIsAllowWalkingMeals(details.getIsAllowWalkingMeals());
-		 batchDto.setIsUseFrenchHours(details.getIsUseFrenchHours());
-		 batchDto.setProjectSpecialRuleId(details.getProjectSpecialRuleId());
-		 batchDto.setIsTravelAtOTPremRate(details.getIsTravelAtOTPremRate());
-		 batchDto.setIsDefaultOnProd(details.getIsDefaultOnProd());
-		 batchDto.setSignatoryNumber(details.getSignatoryNumber());
-		 batchDto.setIsCfwtExempt(details.getIsCfwtExempt());
-		 batchDto.setLiveChecksOnly(CommonUtil.nullCheck(batchDto.getLiveChecksOnly()));
-		 batchDto.setisDoNotDisplayChecks(CommonUtil.nullCheck(batchDto.getisDoNotDisplayChecks()));
-		 batchDto.setDeleted(CommonUtil.nullCheck(batchDto.getDeleted()));
-		 batchDto.setReportGroupId(CommonUtil.nullCheck(details.getReportGroupId()));
-		 if(details.getOfficeId()!=null && details.getOfficeId()>0) {
-			 batchDto.setOfficeId(details.getOfficeId());
-			 batchDto.setOfficeInvoiceId(details.getOfficeId());
-		 }else {
-			 batchDto.setOfficeId(1);
-			 batchDto.setOfficeInvoiceId(1); 
-		 }
-		 if(details.getClientId()==null && details.getClientId()>0) {
-			 batchDto.setIsInternalUse(1);
-		 }else {
-			 batchDto.setIsInternalUse(0);
-		 }
-		 if(batchDto.getBatchId() != null) {
-			 batchDto.setUpdateCount(CommonUtil.nullCheck(batchDao.getBatchUpdateCount(batchDto.getBatchId())));
-		 }
-		 if(batchDto.getCreatedUser() == null) {
-			 batchDto.setCreatedUser(batchDto.getUpdateUser());
-		 }
-		 if(CommonUtil.nullCheck(batchDto.getPayrollSourceId())==0) {
-			 batchDto.setPayrollSourceId(1);
-		 }
-		 List<BatchDefaultDto> batchDefaultDtoList = batchDto.getBatchDefaultDtoList();
-         if(batchDefaultDtoList != null) {
-            for(BatchDefaultDto defaults :batchDefaultDtoList) {
-                defaults.setCrewCallTime(CommonUtil.nullCheck(defaults.getCrewCallTime()));
-                defaults.setIsNdbFlag(CommonUtil.nullCheck(defaults.getIsNdbFlag()));
-                defaults.setIsWalkingMeal(CommonUtil.nullCheck(defaults.getIsWalkingMeal()));
-                defaults.setIsGraceMeal1(CommonUtil.nullCheck(defaults.getIsGraceMeal1()));
-                defaults.setIsGraceMeal2(CommonUtil.nullCheck(defaults.getIsGraceMeal2()));
-                defaults.setIsGraceWrap(CommonUtil.nullCheck(defaults.getIsGraceWrap()));
-            }
-        }
+
+		List<BatchDefaultDto> batchDefaultDtoList = batchDto.getBatchDefaultDtoList();
+		if(batchDefaultDtoList != null) {
+			for(BatchDefaultDto defaults :batchDefaultDtoList) {
+				defaults.setCrewCallTime(CommonUtil.nullCheck(defaults.getCrewCallTime()));
+				defaults.setIsNdbFlag(CommonUtil.nullCheck(defaults.getIsNdbFlag()));
+				defaults.setIsWalkingMeal(CommonUtil.nullCheck(defaults.getIsWalkingMeal()));
+				defaults.setIsGraceMeal1(CommonUtil.nullCheck(defaults.getIsGraceMeal1()));
+				defaults.setIsGraceMeal2(CommonUtil.nullCheck(defaults.getIsGraceMeal2()));
+				defaults.setIsGraceWrap(CommonUtil.nullCheck(defaults.getIsGraceWrap()));
+			}
+		}
 		return batchDto;
 	}
 	@Override
