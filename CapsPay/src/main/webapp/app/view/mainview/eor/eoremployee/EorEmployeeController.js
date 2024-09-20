@@ -3421,12 +3421,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			nfCurrentDeductions.reset();
 			dtCurrentExemptExpiry.disable();
 			dtCurrentExemptExpiry.reset();
-			cbCurrentSuiResState.disable();
-			cbCurrentSuiResState.reset();
-			cbCurrentSpecifySuiState.disable();
-			cbCurrentSpecifySuiState.reset();
-			cmbCurrentSuiState.disable();
-			cmbCurrentSuiState.reset();
 		}else {
 			if ((employeeCitizen === "A") && (employeeType === "W2" || employeeType === "NRAS1")) {
 				nrfExtraWithholding.enable();
@@ -7101,12 +7095,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			nfCurrentOtherIncome.reset();
 			nfCurrentDeductions.disable();
 			nfCurrentDeductions.reset();
-			cbCurrentSuiResState.disable();
-			cbCurrentSuiResState.reset();
-			cbCurrentSpecifySuiState.disable();
-			cbCurrentSpecifySuiState.reset();
-			cmbCurrentSuiState.disable();
-			cmbCurrentSuiState.reset();
 		}else{
 			if((employeeCitizen==="A" || employeeCitizen==="C" || employeeCitizen==="G" || employeeCitizen==="N" )&& !(employeeType===1 ||employeeType===5) && employeeType!=null) {
 				nrfExtraWithholding.enable();
