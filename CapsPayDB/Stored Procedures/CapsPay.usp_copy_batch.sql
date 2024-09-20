@@ -131,6 +131,87 @@ AS
           INNER JOIN Capspay.Em_Project_Employee proj_emp ON Tch.project_employee_id = Proj_emp.project_employee_id
           WHERE      Tch.batch_id = @P_Old_Batch_Id
                      AND Tch.is_deleted = 0;
+ 
+ BEGIN TRANSACTION;
+
+UPDATE CapsPay.Pa_Batch_Gross_Defaults SET is_deleted=1 WHERE Batch_Id=@P_New_Batch_Id AND Is_Deleted =0
+
+		UPDATE pbnew      
+		SET pbnew.Is_Combine_To_One_Line=pbold.Is_Combine_To_One_Line,
+		pbnew.Is_Exclude_Weekends=pbold.Is_Exclude_Weekends,
+		pbnew.Work_Start_Date=pbnew.work_start_date,
+		pbnew.Work_End_Date=dateadd(day,datediff(day,pbold.work_start_date,pbold.work_end_date),pbnew.work_start_date)
+        FROM  CapsPay.Pa_Batch pbold
+		JOIN CapsPay.Pa_Batch pbnew
+		ON  pbold.Project_Id=pbnew.Project_Id
+			WHERE pbnew.batch_id = @P_New_Batch_Id
+			AND pbold.Batch_Id=@P_Old_Batch_Id
+
+declare @daysDiff int;
+;with mingrossdefaultdate
+AS(
+Select min(pg.work_start_date) as min_work_start_date,pbnew.work_start_date
+FROM         
+CapsPay.Pa_Batch_Gross_Defaults  pg 
+INNER JOIN CapsPay.Pa_Batch pbnew on pbnew.Batch_Id=@P_New_Batch_Id
+WHERE pg.Batch_Id=@P_Old_Batch_Id
+and pg.Is_Deleted=0
+group by pbnew.work_start_date)
+Select @daysdiff=datediff(day,min_work_start_date,work_start_date) --,min_work_start_date,Work_Start_Date
+From mingrossdefaultdate
+
+;with batchdefaults
+as(
+SELECT           distinct
+				pg.Batch_Gross_Defaults_Id,
+           @P_New_Batch_Id AS  Batch_Id,
+            
+			pg.work_start_date,pg.work_end_date,
+			datediff(day,pg.work_start_date,pg.work_end_date) as rangeDiff,
+			Lag(pg.work_start_date)over(order by pg.work_start_date) as previous_Work_Start_Date,
+            pg.Project_Location_Id,
+            pg.Payment_Type_Id,
+            pg.Units,
+            pg.Amount,
+            pg.Is_Deleted,
+            10347 AS Updated_By,
+            GETDATE() AS  Updated_On,
+            pg.Is_Home_State,
+            pg.Row_Identifier,
+            pg.Column_Identifier
+FROM         
+CapsPay.Pa_Batch_Gross_Defaults  pg 
+INNER JOIN CapsPay.Pa_Batch pbnew on pbnew.Batch_Id=@P_New_Batch_Id
+WHERE pg.Batch_Id=@P_Old_Batch_Id
+and pg.Is_Deleted=0)
+
+INSERT INTO CapsPay.Pa_Batch_Gross_Defaults (Batch_Id,
+					                                              Work_Start_Date,
+					                                              Work_End_Date,
+					                                              Project_Location_Id,
+					                                              Payment_Type_Id,
+					                                              Units,
+					                                              Amount,
+					                                              Is_Deleted,
+					                                              Updated_By,
+					                                              Updated_On,
+					                                              Row_Identifier,
+					                                              Is_Home_State,
+																  Column_Identifier)
+Select batch_id,
+dateadd(day,@daysdiff,Work_Start_Date) as new_work_start_date,
+dateadd(day,rangediff,dateadd(day,@daysdiff,Work_Start_Date)) as new_work_end_date,
+Project_Location_Id,
+					                                              Payment_Type_Id,
+					                                              Units,
+					                                              Amount,
+					                                              Is_Deleted,
+					                                              Updated_By,
+					                                              Updated_On,
+					                                              Row_Identifier,
+					                                              Is_Home_State,
+																  Column_Identifier
+From batchdefaults
 
           -- When different project, copy project-locations that don't already exist
           --locations on timecard-header
@@ -591,7 +672,9 @@ AS
                        is_calc_error,
                        eor_employee_id,
 					   Is_Auto,
-					   Rounded_Gross)
+					   Rounded_Gross,
+					   Source,
+					   Is_Batch_Default)
           SELECT          DISTINCT
                           Tch.location_id,
                           Proj_loc_new.project_location_id,
@@ -696,7 +779,15 @@ AS
                           Tch.is_calc_error Is_calc_error,
                           Cl_emp.eor_employee_id,
 						  tch.Is_Auto,
-						  tch.Rounded_Gross
+						  tch.Rounded_Gross,
+						  'COPYBATCH',
+						   CASE
+                            WHEN Tch.timecard_type_id = 5
+                          THEN
+                              Tch.Is_Batch_Default
+                            ELSE
+                              0
+                          END AS Is_Batch_Default
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      #tmp_copy_batch zz ON Tch.timecard_header_id = Zz.timecard_header_id
           INNER JOIN      Capspay.Em_Occupation occ ON Occ.occupation_id = Tch.occupation_id
@@ -1571,4 +1662,4 @@ AS
 
           THROW;
       END CATCH;
-  END; 
+  END;
