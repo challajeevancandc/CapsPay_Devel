@@ -9,7 +9,6 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Pay_Sheet_W4_State](
 	[Value] [VARCHAR](20) NULL,
 	[Is_Deleted] [BIT] NULL,
 	[Is_Current_State_W4] [BIT] CONSTRAINT [DF_Eo_Eor_Employee_Pay_Sheet_W4_State_Is_Current_State_W4] DEFAULT NULL,
-    [Test_pipeline] [BIT] NULL
  CONSTRAINT [PK_Eo_Eor_Employee_Pay_Sheet_W4_State] PRIMARY KEY CLUSTERED 
 (
 	[Eor_Employee_Pay_Sheet_W4__Id] ASC
@@ -53,8 +52,7 @@ SET NOCOUNT ON
         Internal_Param_Name,
         Value,
         Is_Deleted,
-        Is_Current_State_W4,
-        Test_pipeline
+        Is_Current_State_W4
     )
     SELECT dd.Eor_Employee_Pay_Sheet_W4__Id,
            dd.Eor_Employee_W4_State_Id,
@@ -65,8 +63,7 @@ SET NOCOUNT ON
            dd.Internal_Param_Name,
            dd.Value,
            dd.Is_Deleted,
-           dd.Is_Current_State_W4,
-           dd.Test_pipeline
+           dd.Is_Current_State_W4
     FROM Inserted id
         INNER JOIN Deleted dd
             ON id.Eor_Employee_Pay_Sheet_W4__Id = dd.Eor_Employee_Pay_Sheet_W4__Id
@@ -80,7 +77,6 @@ SET NOCOUNT ON
               OR ISNULL(id.Value, '') != ISNULL(dd.Value, '')
               OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
               OR ISNULL(id.Is_Current_State_W4, 0) != ISNULL(dd.Is_Current_State_W4, 0)
-              OR ISNULL(id.Test_pipeline, 0) != ISNULL(dd.Test_pipeline, 0)
           );
 END;
 
