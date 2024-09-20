@@ -563,4 +563,13 @@
 		EXEC CapsPay.usp_htg_calc_nondiscretionary_gross_ot #{timecardHeaderId},#{updateUser};
 	</update>
 
+	<select id="getIgnorePremiumOt" parameterType="java.lang.Long" resultType="java.util.Map">
+		SELECT pb.Is_Ignore_Premium_Ot AS isIgnorePremOtBatch,
+		cp.Is_Ignore_Premium_Ot AS isIgnorePremOtProject,
+		cl.Ignore_Premium_Ot AS ignorePremOtClient FROM CapsPay.Pa_Batch pb WITH (NOLOCK)
+        JOIN CapsPay.Cl_Project cp WITH (NOLOCK) ON cp.Project_Id = pb.Project_Id
+		JOIN CapsPay.Cl_Client cl WITH (NOLOCK) ON cl.Client_Id = cp.Client_Id
+		WHERE pb.Batch_Id=#{batchId}
+	</select>
+
 </mapper>

@@ -414,4 +414,9 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 		params.put("updatedUser", updatedUser);
 		sessionTemplate.update("crewTimecardSqlMap.calculateNonDiscretionaryGrossforOverTime", params);
 	}
+
+	@Override
+	public Map<Object, Object> getIgnorePremiumOt(Long batchId) {
+		return sessionTemplate.selectOne("crewTimecardSqlMap.getIgnorePremiumOt", batchId);
+	}
 }
