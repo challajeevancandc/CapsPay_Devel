@@ -21,7 +21,7 @@ AS
         SET NOCOUNT ON;
         SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-      /*EXECUTE CapsPay.rp_sick_time_accrual_data 
+       /*EXECUTE CapsPay.rp_sick_time_accrual_data 
         @P_Client_Ids = '10699', -- varchar(max)
         @P_Invoicedate_From = NULL, -- date
         @P_Invoicedate_To = NULL, -- date
@@ -285,14 +285,14 @@ AS
                                                               AND poolclrule.Is_Deleted = 0
                                                               AND sr.last_worked_date >= poolclrule.Effective_Date
                                                               AND poolclrule.Sick_Time_Rule_Id = sr.rule_id
-	AND											  and poolclrule.Is_Active=1
+												  and poolclrule.Is_Active=1
                         LEFT JOIN CapsPay.Pool_Employee_Sick_Time_Accrual poolemprule ON poolemprule.Client_Sick_Time_Pool_Id = sr.client_sick_time_pool_id
                                                               AND sr.rule_id = poolemprule.Sick_Time_Rule_Id
                                                               AND poolemprule.Is_Deleted = 0
                                                               --AND sr.last_worked_date >= poolemprule.Effective_Date
                                                               AND poolemprule.Sick_Time_Rule_Id = sr.rule_id
 															  AND poolemprule.Eor_Employee_Id = sr.eor_employee_id
-	AND											  and poolemprule.Is_Apply_Sick_Time=1
+												  and poolemprule.Is_Apply_Sick_Time=1
                 WHERE   sr.is_pool = 1;
 				
 
