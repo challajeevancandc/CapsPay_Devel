@@ -1542,6 +1542,23 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		if(tch.getIsHtgCaluculate() == null || tch.getIsHtgCaluculate() == 0){
 			try{
 				crewTimeCardHtgDetails = assignContractAndScheduleInformation(crewTimeCardHtgDetails, tch,htgLog);
+				Map<Object, Object> ignorePremMap = new HashMap<Object, Object>();
+				ignorePremMap = crewTimecardDao.getIgnorePremiumOt(tch.getBatchId());
+				if(ignorePremMap != null && !ignorePremMap.isEmpty() && tch.getIsPayPremiumOt()==1 && crewTimeCardHtgDetails.getIsForcePremOtBasedOn10()==0){
+					if(ignorePremMap.get("isIgnorePremOtBatch").equals(true)){
+						tch.setIsSucces(0);
+						tch.getMessageList().add(new MessageDto(0, "Batch does not allow premium OT."));
+						return null;
+					}else if(ignorePremMap.get("isIgnorePremOtProject").equals(true)){
+						tch.setIsSucces(0);
+						tch.getMessageList().add(new MessageDto(0, "Project does not allow premium OT."));
+						return null;
+					}else if(ignorePremMap.get("ignorePremOtClient").equals(1)){
+						tch.setIsSucces(0);
+						tch.getMessageList().add(new MessageDto(0, "Client does not allow payment of premium OT."));
+						return null;
+					}
+				}
 			}catch (Exception e){
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				throw new Exception(e.getMessage());

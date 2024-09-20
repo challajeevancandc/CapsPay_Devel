@@ -98,4 +98,6 @@ public interface CrewTimecardDao {
 	BigDecimal get401KAmount (Long timecardHeaderId) throws Exception;
 
 	void calculateNonDiscretionaryGrossforOverTime(Long timecardHeaderId,Integer updatedUser);
+
+	Map<Object, Object> getIgnorePremiumOt(Long batchId);
 }
