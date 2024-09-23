@@ -98,7 +98,7 @@ ECAD DATE NULL,
 [Report_Group_Id] [smallint] NULL,
 [Work_End_Date] [DATE] NULL,
 [Is_Exclude_Weekends] BIT  NULL CONSTRAINT [DF_Pa_Batch_Is_Exclude _Weekends] DEFAULT ((0)),
-[Is_Combine_To_One_Line]BIT NULL CONSTRAINT [DF_Pa_Batch_Is_Combine_To_One_Line] DEFAULT ((0))
+[Is_Combine_To_One_Line]BIT NULL CONSTRAINT [DF_Pa_Batch_Is_Combine_To_One_Line] DEFAULT ((0)),
 [Has_Pay_Period] [BIT] NOT NULL CONSTRAINT [DF_Pa_Batch_Has_Pay_Period] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
