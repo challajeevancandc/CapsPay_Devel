@@ -48,13 +48,7 @@ FROM    igDetails ig
     JOIN CapsPay.Rp_Report_Group rg
         ON rg.Report_Group_Id = COALESCE(pb.Report_Group_Id, proj.Report_Group_Id, cl.Report_Group_Id)
            AND rg.Is_Deleted = 0
-    JOIN CapsPay.Rp_Report_Group_Detail rgd
-        ON rgd.Report_Group_Id = rg.Report_Group_Id
-           AND rgd.Is_Deleted = 0
-    INNER JOIN CapsPay.Rp_Report rpt
-        ON rpt.Report_Id = rgd.Report_Id
-           AND rpt.Is_Deleted = 0
-           AND rpt.Is_Check = 1)
+   )
 
 		SELECT     
 			report.report_id AS reportId,
