@@ -451,7 +451,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				timecardHeaderDto.setIsSickTimeAccrual(hourTimecardDto.getHourTimecardGrossList().get(0).getIsSickTimeAccrual());
 				//timecardHeaderDto.setIsCfwtExempt(hourTimecardDto.getHourTimecardGrossList().get(0).getIsCwftExempt());
 				timecardHeaderDto.setIsFlagged(0);
-				
+				if (hourTimecardDto.getIsPaidGrossFlow() == null) {
+					hourTimecardDto.setIsPaidGrossFlow(0);
+				}
 				if (timecardHeaderDto.getStartOfWeek() != null) {
 					SimpleDateFormat sdf;
 					if(hourTimecardDto.getIsPaidGrossFlow() == 1) {
@@ -1068,7 +1070,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
 					timecardPaidGrossHeaderDto.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
 					timecardPaidGrossHeaderDto.setUpdateUser(hourTimecardDto.getUpdateUser());
-					timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, 5);
+					timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, TimecardHeaderStatusUtils.getStatusValue("HTG-HOMEERROR"));
 				}
 			}
 			return hourTimecardDto;
