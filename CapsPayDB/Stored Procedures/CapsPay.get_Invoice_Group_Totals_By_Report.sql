@@ -135,14 +135,18 @@ BEGIN
     SELECT DISTINCT
            rgd.Report_Id
     FROM CapsPay.Pr_Invoice_Group ig
+	 JOIN CapsPay.Pr_Invoice inv
+        ON inv.Invoice_Group_Id = ig.Invoice_Group_Id 
+		 AND inv.Is_Deleted = 0 
+		  JOIN CapsPay.Pa_Batch pb
+        ON pb.Invoice_Id = inv.Invoice_Id
+           AND pb.Is_Deleted = 0
         JOIN CapsPay.Cl_Project proj
             ON proj.Project_Id = ig.Project_Id
                AND proj.Is_Deleted = 0
         JOIN CapsPay.Cl_Client cl
             ON cl.Client_Id = proj.Client_Id
                AND cl.Is_Deleted = 0
-			   JOIN CapsPay.Pa_Batch pb
-			   ON pb.Project_Id = proj.Project_Id AND pb.Is_Deleted = 0
         JOIN CapsPay.Rp_Report_Group rg
             ON rg.Report_Group_Id = COALESCE(pb.Report_Group_Id,proj.Report_Group_Id, cl.Report_Group_Id)
                AND rg.Is_Deleted = 0
