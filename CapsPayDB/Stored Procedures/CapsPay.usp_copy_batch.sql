@@ -165,7 +165,7 @@ From mingrossdefaultdate
 as(
 SELECT           distinct
 				pg.Batch_Gross_Defaults_Id,
-           @P_New_Batch_Id AS  Batch_Id,
+               @P_New_Batch_Id AS  Batch_Id,
             
 			pg.work_start_date,pg.work_end_date,
 			datediff(day,pg.work_start_date,pg.work_end_date) as rangeDiff,
@@ -175,7 +175,7 @@ SELECT           distinct
             pg.Units,
             pg.Amount,
             pg.Is_Deleted,
-            10347 AS Updated_By,
+            @P_User_Id AS Updated_By,
             GETDATE() AS  Updated_On,
             pg.Is_Home_State,
             pg.Row_Identifier,
