@@ -1030,6 +1030,12 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			} else {
 				me.lookupReference('txtSubmittedDate').disable();
 			}
+
+			if(selectedRecord.data.clientHasPayPeriod!=undefined && selectedRecord.data.clientHasPayPeriod==1 && selectedRecord.data.projectHasPayPeriod!=undefined && selectedRecord.data.projectHasPayPeriod==1){
+				me.lookupReference('hasPayPeriod').enable();
+			}else {
+				me.lookupReference('hasPayPeriod').disable();
+			}
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
 			Ext.MessageBox.hide();
@@ -1546,5 +1552,4 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		window.open(url, '_blank');
 		return;
 	}
-
 });

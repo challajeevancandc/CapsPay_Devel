@@ -137,7 +137,10 @@ AS
 					  END AS arrivalTime,
 					  IIF(pb.Due_Date IS NULL,1,0) AS isDueDateNull,
 					  pb.Payroll_Input_Id AS payrollInputId,
-                      pb.Report_Group_Id AS reportGroupId
+                      pb.Report_Group_Id AS reportGroupId,
+                      pb.Has_Pay_Period AS hasPayPeriod,
+                      proj.Has_Pay_Period AS projectHasPayPeriod,
+                      cl.has_pay_period AS clientHasPayPeriod
 					  INTO #batches
       FROM            Capspay.Pa_Batch pb
       LEFT JOIN       Capspay.Cl_Project_Special_Rule psr ON Pb.project_special_rule_id = Psr.project_special_rule_id
@@ -155,6 +158,7 @@ AS
       LEFT OUTER JOIN Capspay.Pr_Invoice_Group ig ON Ig.invoice_group_id = Inv.invoice_group_id AND ig.Is_Deleted = 0
       LEFT OUTER JOIN Capspay.Ax_Office ofc ON Ofc.office_id = Pb.office_id AND ofc.Is_Deleted = 0
 	  LEFT OUTER JOIN CapsPay.Payroll_Source ps ON ps.Payroll_Source_Id = pb.Payroll_Soruce_Id 
+      LEFT OUTER JOIN CapsPay.Cl_Client cl ON cl.client_id = proj.client_id and cl.is_deleted = 0
       WHERE           Pb.is_deleted = 0
                       AND Proj.client_id = @P_Client_Id
                       AND (@P_Proj_Id IS NULL

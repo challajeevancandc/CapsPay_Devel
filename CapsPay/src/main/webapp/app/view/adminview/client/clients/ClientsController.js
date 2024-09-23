@@ -513,5 +513,35 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 				"Accept": "application/json"
 			}
 		});
+	},
+	onHasPayPeriodChecked : function(checkbox, newValue, oldValue, eOpts) {
+		var me = this;
+		if (newValue) {
+			//mandatory payPeriodStartDate field
+			me.lookupReference('payPeriodStartDate').setFieldLabel("Pay Period Start Date" + "<span class='required-cls'>*</span>");
+			me.lookupReference('payPeriodStartDate').allowBlank = false;
+			if(me.lookupReference('payPeriodCombo').getValue() == null || me.lookupReference('payPeriodCombo').getValue() == undefined || me.lookupReference('payPeriodCombo').getValue()==''){
+				me.lookupReference('payPeriodCombo').setValue('Weekly');
+			}
+		} else {
+			me.lookupReference('payPeriodStartDate').setFieldLabel("Pay Period Start Date");
+			me.lookupReference('payPeriodStartDate').allowBlank = true;
+			if (me.lookupReference('payPeriodCombo').getValue() == null || me.lookupReference('payPeriodCombo').getValue() == undefined || me.lookupReference('payPeriodCombo').getValue() == '') {
+				me.lookupReference('payPeriodCombo').setValue('');
+			}
+		}
+	},
+
+	onPayPeriodStartDateChange : function(datefield, newValue, oldValue, eOpts) {
+		var me = this;
+		if (newValue != null && newValue != '' && newValue != undefined) {
+			me.lookupReference('payPeriodStartDateDisplay').setValue(me.getDay(newValue));
+		}
+	},
+
+	getDay(date) {
+		var day = date.getDay();
+		var days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+		return days[day];
 	}
 });

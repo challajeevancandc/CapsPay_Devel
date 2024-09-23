@@ -35,6 +35,12 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 		hidden : true,
 		name : 'updateCount'
 	},
+	{
+		xtype : 'customtextfield',
+		fieldLabel : 'clientHasPayPeriod',
+		hidden : true,
+		name : 'clientHasPayPeriod'
+	},
 	/* end */
 	{
 		xtype : 'fieldcontainer',
@@ -909,6 +915,19 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				},
 				reference : 'projectSpecialRuleCb',
 				name : 'projectSpecialRuleId'
+			},{
+				xtype : 'checkbox',
+				fieldLabel : 'Has Pay Period',
+				inputValue : 1,
+				uncheckedValue : 0,
+				labelWidth : 130,
+				width : '30%',
+				maxWidth : 300,
+				margin : '0 0 0 10',
+				name : 'hasPayPeriod',
+				reference : 'hasPayPeriod'
+			},{
+
 			}]
 		}, {
 			xtype : 'fieldcontainer',
@@ -964,7 +983,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				},
 				reference : 'diskFormatIdCmb',
 				name : 'diskFormatId'
-			}]
+			 }]
 		}, {
 			xtype : 'fieldcontainer',
 			anchor : '100%',
