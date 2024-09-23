@@ -148,15 +148,19 @@ BEGIN
            (
                SELECT MAX(COALESCE(pb.Report_Group_Id,proj.Report_Group_Id, cl.Report_Group_Id))
                FROM CapsPay.Pr_Invoice_Group ing
+			   	JOIN CapsPay.Pr_Invoice inv
+					ON inv.Invoice_Group_Id = ing.Invoice_Group_Id 
+					AND inv.Is_Deleted = 0 
+					JOIN CapsPay.Pa_Batch pb
+					ON pb.Invoice_Id = inv.Invoice_Id
+					AND pb.Is_Deleted = 0
                    JOIN CapsPay.Cl_Client cl
                        ON cl.Client_Id = ing.Client_Id
                           AND cl.Is_Deleted = 0
                    JOIN CapsPay.Cl_Project proj
                        ON proj.Project_Id = ing.Project_Id
                           AND proj.Is_Deleted = 0
-						  JOIN CapsPay.Pa_Batch pb
-						  ON pb.Project_Id = proj.Project_Id AND pb.Is_Deleted = 0
-               WHERE ing.Invoice_Group_Id = ig.invoiceGroupId
+               WHERE ing.Invoice_Group_Id = ig.invoiceGroupId AND ing.Is_Deleted =0
            ) AS Reportgroupid,
            ig.payDate AS payDate,
            ig.eorId,
