@@ -955,6 +955,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 		}, {
 			region : 'center', // center region is required, no width/height specified
 			xtype : 'grid',
+			itemId : 'hourcardGrid',
 			scrollable : true,
 			bind : {
 				store : '{hourTimecardList}'

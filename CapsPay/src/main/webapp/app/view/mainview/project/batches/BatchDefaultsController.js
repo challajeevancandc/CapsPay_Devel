@@ -139,10 +139,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
     },
     onBatchDefaultsSave: function () {
         var me = this;
-        var errorPayTyes = "";
-        var errorMessage = "";
-      //  me.showProgressWindow('Saving, please wait...', 'Saving...');
-        if(me.lookupReference('startDate').getValue() != undefined && me.lookupReference('endDate').getValue() != undefined && me.lookupReference('startDate').getValue() != "" && me.lookupReference('endDate').getValue() != "") {
+
+        if(me.lookupReference('startDate').getValue() != undefined && me.lookupReference('endDate').getValue() != undefined && me.lookupReference('startDate').getValue() != "" && me.lookupReference('endDate').getValue() != "" && Ext.isDate(I.lookupReference("endDate").getValue()) && Ext.isDate(I.lookupReference("startDate").getValue())) {
             var list = [];
             var errorMessage = "";
             var batchWorkEndDate = "";
@@ -163,89 +161,91 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                     count++;
                 }
             }
-            if(count == 0){
+            if (count == 0) {
                 errorMessage = "Please enter atleast one Pay Type";
-            }
-            for (var i = 0; i < modifiedRecords.length; i++) {
-                if (modifiedRecords[i].data.workStartDate != "" && modifiedRecords[i].data.workEndDate != "" && modifiedRecords[i].data.projectLocationId != undefined ) { // need to add projectlocatioid tooo
-                    var maxDate = new Date();
-                    var minDate = new Date();
-                    minDate.setDate(minDate.getDate() - 180);
-                    maxDate.setDate(maxDate.getDate() + 180);
-                    if (minDate > new Date(modifiedRecords[i].data.workStartDate) ||  new Date(modifiedRecords[i].data.workStartDate) > maxDate) {
-                        errorMessage = "Start Date should be within 6 months range";
-                        break;
-                    } else if (new Date(modifiedRecords[i].data.workStartDate) > new Date(modifiedRecords[i].data.workEndDate)) {
-                        errorMessage = "End Date should be greater than  or equal to Start Date";
-                        break;
-                    } else if (Ext.Date.diff(new Date(modifiedRecords[i].data.workStartDate), new Date(modifiedRecords[i].data.workEndDate), 'd') > 540) {
-                        errorMessage = "Difference between start date and end date can not be more than 18 months";
-                        break;
-                    }else if(modifiedRecords[i].data.projectLocationId == undefined || (modifiedRecords[i].data.projectLocationId == 0 && modifiedRecords[i].data.locationCode == "")){
-                        errorMessage = "Please select a location";
-                        break;
-                    }else{
-                        numOfValidRows++;
-                        var units = 0;
-                        for (var j = 1; j < 11; j++) {
-                            var selectedData = {};
-                            if ( modifiedRecords[i].get('payUnits'.concat(j)) != 0.00 && modifiedRecords[i].get('payUnits'.concat(j)) != null) {
-                                if(me.lookupReference('payTypeTxtField'.concat(j)).getValue() != ""  && me.lookupReference('payTypeDescription'.concat(j)).getValue() != "" && me.lookupReference('payTypeIdTxtField'.concat(j)).getValue() != ""){
-                                    units++;
-                                    if(!rowIdentifiers.includes(i + 1) ){
-                                        rowIdentifiers.push(i + 1);
-                                    }
-                                    payUnits = payUnits < units ? units : payUnits;
-                                    selectedData.batchGrossDefaultId = modifiedRecords[i].get('batchGrossDefaultId');
-                                    selectedData.batchId = batchId;
-                                    if (modifiedRecords[i].data.projectLocationId == 0) {
-                                        selectedData.isHomeState = 1;
-                                        selectedData.projectLocationId = null;
-                                    }else {
-                                        selectedData.isHomeState = 0;
-                                        selectedData.projectLocationId = modifiedRecords[i].data.projectLocationId;
-                                    }
-                                    selectedData.locationCode = modifiedRecords[i].data.locationCode;
-                                    selectedData.isCombinedToOneLine = me.lookupReference('isCombinedToOneLine').getValue() == true ? 1 : 0;
-                                    selectedData.isExcludeWeekends = me.lookupReference('isExcludeWeekends').getValue() == true ? 1 : 0;
-                                    selectedData.workStartDate = Ext.Date.format(new Date(modifiedRecords[i].data.workStartDate), 'Y-m-d');
-                                    selectedData.workEndDate = Ext.Date.format(new Date(modifiedRecords[i].data.workEndDate), 'Y-m-d');
-                                    selectedData.batchWorkStartDate = batchWorkStartDate;
-                                    selectedData.batchWorkEndDate = batchWorkEndDate;
-                                    selectedData.paymentTypeId = me.lookupReference('payTypeIdTxtField'.concat(j)).getValue();
-                                    selectedData.payType = me.lookupReference('payTypeTxtField'.concat(j)).getValue();
-                                    selectedData.columnIdentifier = j;
-                                    selectedData.payDescription = me.lookupReference('payTypeDescription'.concat(j)).getValue();
-                                    if(modifiedRecords[i].get('payUnits'.concat(j)).length > 9){
-                                        errorMessage = "Units can not be more than 9 digits";
+            } else {
+
+                for (var i = 0; i < modifiedRecords.length; i++) {
+                    if (modifiedRecords[i].data.workStartDate != "" && modifiedRecords[i].data.workEndDate != "" && modifiedRecords[i].data.projectLocationId != undefined) { // need to add projectlocatioid tooo
+                        var maxDate = new Date();
+                        var minDate = new Date();
+                        minDate.setDate(minDate.getDate() - 180);
+                        maxDate.setDate(maxDate.getDate() + 180);
+                        if (minDate > new Date(modifiedRecords[i].data.workStartDate) || new Date(modifiedRecords[i].data.workStartDate) > maxDate) {
+                            errorMessage = "Start Date should be within 6 months range";
+                            break;
+                        } else if (new Date(modifiedRecords[i].data.workStartDate) > new Date(modifiedRecords[i].data.workEndDate)) {
+                            errorMessage = "End Date should be greater than  or equal to Start Date";
+                            break;
+                        } else if (Ext.Date.diff(new Date(modifiedRecords[i].data.workStartDate), new Date(modifiedRecords[i].data.workEndDate), 'd') > 540) {
+                            errorMessage = "Difference between start date and end date can not be more than 18 months";
+                            break;
+                        } else if (modifiedRecords[i].data.projectLocationId == undefined || (modifiedRecords[i].data.projectLocationId == 0 && modifiedRecords[i].data.locationCode == "")) {
+                            errorMessage = "Please select a location";
+                            break;
+                        } else {
+                            numOfValidRows++;
+                            var units = 0;
+                            for (var j = 1; j < 11; j++) {
+                                var selectedData = {};
+                                if (modifiedRecords[i].get('payUnits'.concat(j)) != 0.00 && modifiedRecords[i].get('payUnits'.concat(j)) != null) {
+                                    if (me.lookupReference('payTypeTxtField'.concat(j)).getValue() != "" && me.lookupReference('payTypeDescription'.concat(j)).getValue() != "" && me.lookupReference('payTypeIdTxtField'.concat(j)).getValue() != "") {
+                                        units++;
+                                        if (!rowIdentifiers.includes(i + 1)) {
+                                            rowIdentifiers.push(i + 1);
+                                        }
+                                        payUnits = payUnits < units ? units : payUnits;
+                                        selectedData.batchGrossDefaultId = modifiedRecords[i].get('batchGrossDefaultId');
+                                        selectedData.batchId = batchId;
+                                        if (modifiedRecords[i].data.projectLocationId == 0) {
+                                            selectedData.isHomeState = 1;
+                                            selectedData.projectLocationId = null;
+                                        } else {
+                                            selectedData.isHomeState = 0;
+                                            selectedData.projectLocationId = modifiedRecords[i].data.projectLocationId;
+                                        }
+                                        selectedData.locationCode = modifiedRecords[i].data.locationCode;
+                                        selectedData.isCombinedToOneLine = me.lookupReference('isCombinedToOneLine').getValue() == true ? 1 : 0;
+                                        selectedData.isExcludeWeekends = me.lookupReference('isExcludeWeekends').getValue() == true ? 1 : 0;
+                                        selectedData.workStartDate = Ext.Date.format(new Date(modifiedRecords[i].data.workStartDate), 'Y-m-d');
+                                        selectedData.workEndDate = Ext.Date.format(new Date(modifiedRecords[i].data.workEndDate), 'Y-m-d');
+                                        selectedData.batchWorkStartDate = batchWorkStartDate;
+                                        selectedData.batchWorkEndDate = batchWorkEndDate;
+                                        selectedData.paymentTypeId = me.lookupReference('payTypeIdTxtField'.concat(j)).getValue();
+                                        selectedData.payType = me.lookupReference('payTypeTxtField'.concat(j)).getValue();
+                                        selectedData.columnIdentifier = j;
+                                        selectedData.payDescription = me.lookupReference('payTypeDescription'.concat(j)).getValue();
+                                        if (modifiedRecords[i].get('payUnits'.concat(j)).length > 9) {
+                                            errorMessage = "Units can not be more than 9 digits";
+                                            break;
+                                        }
+                                        if (me.lookupReference('amt'.concat(j)).getValue()) {
+                                            selectedData.amount = modifiedRecords[i].get('payUnits'.concat(j))
+                                            selectedData.units = 0;
+                                        } else {
+                                            selectedData.amount = 0;
+                                            selectedData.units = modifiedRecords[i].get('payUnits'.concat(j))
+                                        }
+                                        selectedData.updatedBy = Helper.getLoginUserId();
+                                        selectedData.updatedUserName = Helper.getLoginData().userId;
+                                        selectedData.updatedOn = new Date();
+                                        selectedData.identifier = i + 1;
+
+                                        list.push(selectedData);
+                                    } else {
+                                        errorMessage = "Pay Type must be a valid pay type!";
                                         break;
                                     }
-                                    if (me.lookupReference('amt'.concat(j)).getValue()) {
-                                        selectedData.amount = modifiedRecords[i].get('payUnits'.concat(j))
-                                        selectedData.units = 0;
-                                    } else {
-                                        selectedData.amount = 0;
-                                        selectedData.units = modifiedRecords[i].get('payUnits'.concat(j))
-                                    }
-                                    selectedData.updatedBy = Helper.getLoginUserId();
-                                    selectedData.updatedUserName = Helper.getLoginData().userId;
-                                    selectedData.updatedOn = new Date();
-                                    selectedData.identifier = i + 1;
-
-                                    list.push(selectedData);
-                                } else {
-                                    errorMessage = "Pay Type must be a valid pay type!";
-                                    break;
+                                }
+                                if (i == 0 && me.lookupReference('payTypeTxtField'.concat(j)).getValue() != "") {
+                                    payTypes.push(me.lookupReference('payTypeTxtField'.concat(j)).getValue());
                                 }
                             }
-                            if(i == 0 && me.lookupReference('payTypeTxtField'.concat(j)).getValue() != ""){
-                                payTypes.push(me.lookupReference('payTypeTxtField'.concat(j)).getValue());
-                            }
                         }
+                    } else {
+                        errorMessage = "Please enter start date, end date and work location";
+                        break;
                     }
-                }else{
-                    errorMessage = "Please enter start date, end date and work location";
-                    break;
                 }
             }
             if(count < payUnits){
@@ -560,10 +560,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
             }else{
                 if(!Ext.isDate(me.lookupReference('endDate').getValue()) ){
                     me.lookupReference('endDate').setValue(null);
-                    me.lookupReference('endDate').focus();
+                    //me.lookupReference('endDate').focus();
                 } else if(!Ext.isDate(me.lookupReference('startDate').getValue())){
                     me.lookupReference('startDate').setValue(null);
-                    me.lookupReference('startDate').focus();
+                    // me.lookupReference('startDate').focus();
                 }
             }
         }
@@ -624,7 +624,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
 
         });
         me.loadBatchDefaults(selectedRecord.batchId);
-        me.lookupReference('endDate').focus();
+        //me.lookupReference('endDate').focus();
 
         var keyMap = new Ext.util.KeyMap({
             target: window,
@@ -763,6 +763,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                                 me.lookupReference('batchDefualtsFGrid').getStore().data.removeAll();
                             }
                             me.loadBatchDefaultGrid();
+                        }else{
+                            field.setValue(!newValue);
                         }
                     },field,newValue,oldValue,false);
                 }else{

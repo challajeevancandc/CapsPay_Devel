@@ -5,7 +5,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
     requires : ['Ext.window.Window', 'CapsPay.view.mainview.project.batches.BatchesModel', 'CapsPay.view.mainview.project.batches.BatchDefaultsController','Ext.grid.plugin.CellEditing'],
     controller : 'project-batchdefaults-viewctrl',
     viewModel : {
-        type : 'project-batches-viewmodel'
+        type : 'project-batchDefaults-viewmodel'
     },
     region : 'center',
     align : 'center',
@@ -319,8 +319,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
             width: 100
         },{
             text : 'Payment Type',
+            resizable: false,
             columns : [{
-                width: 160,
+                minWidth: 160,
                 align : 'right',
                 renderer : Ext.util.Format.numberRenderer('00000000.00'),
                 reference: 'payUnits1',
@@ -354,7 +355,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         reference : 'payTypeTxtField1',
                         listeners : {
                             specialkey : 'onEnterPayTypeDetailByPayType',
-                            blur: 'onPayTypeBlur'
+                            // blur: 'onPayTypeBlur'
                         }
                     }, {
                         xtype : 'hiddenfield',
@@ -427,7 +428,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     }]
                 }]
             },{
-                width: 160,
+                minWidth: 160,
                 align : 'right',
                 renderer : Ext.util.Format.numberRenderer('00000000.00'),
                 reference: 'payUnits2',
@@ -461,7 +462,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         reference : 'payTypeTxtField2',
                         listeners : {
                             specialkey : 'onEnterPayTypeDetailByPayType',
-                            blur: 'onPayTypeBlur'
+                            // blur: 'onPayTypeBlur'
                         }
                     }, {
                         xtype : 'hiddenfield',
@@ -531,7 +532,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     }]
                 }]
             },{
-                width: 160,
+                minWidth: 160,
                 align : 'right',
                 renderer : Ext.util.Format.numberRenderer('00000000.00'),
                 reference: 'payUnits3',
@@ -565,7 +566,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         reference : 'payTypeTxtField3',
                         listeners : {
                             specialkey : 'onEnterPayTypeDetailByPayType',
-                            blur: 'onPayTypeBlur'
+                            //blur: 'onPayTypeBlur'
                         }
                     }, {
                         xtype : 'hiddenfield',
@@ -635,7 +636,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     }]
                 }]
             },{
-                width: 160,
+                minWidth: 160,
                 align : 'right',
                 renderer : Ext.util.Format.numberRenderer('00000000.00'),
                 reference: 'payUnits4',
@@ -669,7 +670,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         reference : 'payTypeTxtField4',
                         listeners : {
                             specialkey : 'onEnterPayTypeDetailByPayType',
-                            blur: 'onPayTypeBlur'
+                            // blur: 'onPayTypeBlur'
                         }
                     }, {
                         xtype : 'hiddenfield',
@@ -739,7 +740,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     }]
                 }]
             },{
-                width: 160,
+                minWidth: 160,
                 align : 'right',
                 renderer : Ext.util.Format.numberRenderer('00000000.00'),
                 reference: 'payUnits5',
@@ -773,7 +774,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         reference : 'payTypeTxtField5',
                         listeners : {
                             specialkey : 'onEnterPayTypeDetailByPayType',
-                            blur: 'onPayTypeBlur'
+                            // blur: 'onPayTypeBlur'
                         }
                     }, {
                         xtype : 'hiddenfield',
@@ -843,7 +844,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     }]
                 }]
             },{
-                width: 160,
+                minWidth: 160,
                 hidden: true,
                 align : 'right',
                 renderer : Ext.util.Format.numberRenderer('00000000.00'),
@@ -878,7 +879,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         reference : 'payTypeTxtField6',
                         listeners : {
                             specialkey : 'onEnterPayTypeDetailByPayType',
-                            blur: 'onPayTypeBlur'
+                            // blur: 'onPayTypeBlur'
                         }
                     }, {
                         xtype : 'hiddenfield',
@@ -948,7 +949,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     }]
                 }]
             },{
-                width: 160,
+                minWidth: 160,
                 hidden: true,
                 align : 'right',
                 renderer : Ext.util.Format.numberRenderer('00000000.00'),
@@ -983,7 +984,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         reference : 'payTypeTxtField7',
                         listeners : {
                             specialkey : 'onEnterPayTypeDetailByPayType',
-                            blur: 'onPayTypeBlur'
+                            // blur: 'onPayTypeBlur'
                         }
                     }, {
                         xtype : 'hiddenfield',
@@ -1053,7 +1054,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     }]
                 }]
             },{
-                width: 160,
+                minWidth: 160,
                 hidden: true,
                 align : 'right',
                 renderer : Ext.util.Format.numberRenderer('00000000.00'),
@@ -1088,7 +1089,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         reference : 'payTypeTxtField8',
                         listeners : {
                             specialkey : 'onEnterPayTypeDetailByPayType',
-                            blur: 'onPayTypeBlur'
+                            // blur: 'onPayTypeBlur'
                         }
                     }, {
                         xtype : 'hiddenfield',
@@ -1159,7 +1160,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     }]
                 }]
             },{
-                width: 160,
+                minWidth: 160,
                 hidden: true,
                 align : 'right',
                 renderer : Ext.util.Format.numberRenderer('00000000.00'),
@@ -1194,7 +1195,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         reference : 'payTypeTxtField9',
                         listeners : {
                             specialkey : 'onEnterPayTypeDetailByPayType',
-                            blur: 'onPayTypeBlur'
+                            // blur: 'onPayTypeBlur'
                         }
                     }, {
                         xtype : 'hiddenfield',
@@ -1264,7 +1265,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                     }]
                 }]
             },{
-                width: 160,
+                minWidth: 160,
                 hidden: true,
                 align : 'right',
                 renderer : Ext.util.Format.numberRenderer('00000000.00'),
@@ -1299,7 +1300,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         reference : 'payTypeTxtField10',
                         listeners : {
                             specialkey : 'onEnterPayTypeDetailByPayType',
-                            blur: 'onPayTypeBlur'
+                            // blur: 'onPayTypeBlur'
                         }
                     }, {
                         xtype : 'hiddenfield',

@@ -1,6 +1,6 @@
 /**
  * This class is the view model for the Batches view of project section in main app.
- * 
+ *
  * @author svangara
  */
 
@@ -169,19 +169,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 			}
 		},
 
-		projectLocationList : {
-			model : 'CapsPay.model.project.BatchGrossDefaults',
-			autoLoad : false,
-			proxy : {
-				type : 'ajax',
-				url : 'projectLocationController/getProjectWorkLocationComboList',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
-		},
-		
+
+
 		shootDaysComboList : {
 			fields : [{
 				name : 'shootDays'
@@ -243,19 +232,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 			// ...
 			]
 		},
-		gridrecordlist : {
-			model : 'CapsPay.model.project.BatchGrossDefaults',
-			autoLoad : false,
-			proxy : {
-				type : 'ajax',
-				url : '',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
-		},
-
 		// for Batch Status Combo list
 		batchStatusList : {
 			fields : ['id', 'value'],
@@ -308,7 +284,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 				"id" : "Unclaimed",
 				"value" : "Unclaimed"
 			}
-			// ...
+				// ...
 			]
 		}
 	}
