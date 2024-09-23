@@ -526,7 +526,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		} else {
 			me.lookupReference('payPeriodStartDate').setFieldLabel("Pay Period Start Date");
 			me.lookupReference('payPeriodStartDate').allowBlank = true;
-			if(me.lookupReference('payPeriodCombo').getValue() == null || me.lookupReference('payPeriodCombo').getValue() == undefined || me.lookupReference('payPeriodCombo').getValue()==''){
+			if (me.lookupReference('payPeriodCombo').getValue() == null || me.lookupReference('payPeriodCombo').getValue() == undefined || me.lookupReference('payPeriodCombo').getValue() == '') {
 				me.lookupReference('payPeriodCombo').setValue('');
 			}
 		}
