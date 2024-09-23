@@ -926,8 +926,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				margin : '0 0 0 10',
 				name : 'hasPayPeriod',
 				reference : 'hasPayPeriod'
-			},{
-
 			}]
 		}, {
 			xtype : 'fieldcontainer',
