@@ -332,7 +332,7 @@ public class HourTimecardController extends ErrorHandlingController {
 		HourTimecardDto hourTimecardDto = new HourTimecardDto();
 		timecardHeaderDto = encodeClass(TimecardPaidGrossHeaderDto.class, timecardHeaderDto);
 		if(!fromProjecEmployee)
-			updateTimeCardStatusFirst(timecardHeaderDto, TimecardHeaderStatusUtils.getStatusValue("ERRORED"));
+			updateTimeCardStatusFirst(timecardHeaderDto, TimecardHeaderStatusUtils.getStatusValue("QUEUE"));
 		logger.info("Before Send To Queue TimeCard Id: " +timecardHeaderDto.getTimecardHeaderId());
 		boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(timecardHeaderDto), ApplicationConstants.QUEUE_TYPE_PAIDGROSS, Priority.HIGH, null, String.valueOf(timecardHeaderDto.getTimecardHeaderId()));
 		logger.info("After Send To Queue TimeCard Id: " +timecardHeaderDto.getTimecardHeaderId() +" Status :"+status);
