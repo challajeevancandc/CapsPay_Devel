@@ -86,10 +86,10 @@
 		                  WHERE  ttl.is_deleted = 0
 		                         AND ttl.client_id = t1.client_id
 		                  FOR XML PATH('')), 1, 1, '') AS trainingTrustLimitMetList,
-		            t1.Has_Pay_Period AS hasPayPeriod,
-				    t1.Pay_Period_SOW AS payPeriodSOW,
 		            t1.is_AICP_Member as isAICPMember,
 		            t1.Is_Studio_Plus_Folder_Created as isOnboardedToStudioPlus,
+				    t1.Has_Pay_Period AS hasPayPeriod,
+				    t1.Pay_Period_SOW AS payPeriodSOW,
 		            t1.Pay_Period_Start_Date AS payPeriodStartDate,
 		            t1.Is_Self_Insured AS isSelfInsured,
 		            FORMAT ( t1.Original_Setup_Date, 'MM/dd/yyyy') AS originalSetupDate,
