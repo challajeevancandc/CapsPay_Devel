@@ -139,8 +139,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
     },
     onBatchDefaultsSave: function () {
         var me = this;
-
-        if(me.lookupReference('startDate').getValue() != undefined && me.lookupReference('endDate').getValue() != undefined && me.lookupReference('startDate').getValue() != "" && me.lookupReference('endDate').getValue() != "" && Ext.isDate(I.lookupReference("endDate").getValue()) && Ext.isDate(me.lookupReference("startDate").getValue())) {
+        if(me.lookupReference('startDate').getValue() != undefined && me.lookupReference('endDate').getValue() != undefined && me.lookupReference('startDate').getValue() != "" && me.lookupReference('endDate').getValue() != "" && Ext.isDate(me.lookupReference("endDate").getValue()) && Ext.isDate(me.lookupReference("startDate").getValue())) {
             var list = [];
             var errorMessage = "";
             var batchWorkEndDate = "";
