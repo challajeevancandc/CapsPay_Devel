@@ -90,7 +90,6 @@
 				    t1.Pay_Period_SOW AS payPeriodSOW,
 		            t1.is_AICP_Member as isAICPMember,
 		            t1.Is_Studio_Plus_Folder_Created as isOnboardedToStudioPlus,
-		            t1.Pay_Period AS payPeriod,
 		            t1.Pay_Period_Start_Date AS payPeriodStartDate,
 		            t1.Is_Self_Insured AS isSelfInsured,
 		            FORMAT ( t1.Original_Setup_Date, 'MM/dd/yyyy') AS originalSetupDate,
