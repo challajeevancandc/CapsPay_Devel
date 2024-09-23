@@ -1037,6 +1037,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
     },    
 	onApproveBatchBtnClick : function(btn) {
 	   var me = this;
+	   /* var selectedRecord = me.lookupReference('timecardGrid').getSelectionModel().getSelection()[0].data;
+		 if (selectedRecord.paidGross <= 0 && selectedRecord.isBatchDefault == 1) {
+		 	Helper.showMessage('Error', 'Batch can not be approved because the PaidGross is not Added.', Ext.MessageBox.OK, Ext.MessageBox.ERROR);
+		 	return;
+		} */
 	   var monthsdiff = me.monthDiff();
 		   if(monthsdiff > 3){			
 			  Ext.Msg.show({
@@ -2055,7 +2060,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							var jobTitleStore = me.getStore('occupationCodeList');
 							var jobTitle = jobTitleStore.findRecord('occupationCode', selectedRecord.get('occupationCode'));
 							if (jobTitle != null && me.lookupReference('occupationCodeCmb') != undefined) {
-								console.log(me.lookupReference('occupationCodeCmb').getStore());
 								if (me.lookupReference('occupationCodeCmb').getStore() != undefined) {
 									me.lookupReference('occupationCodeCmb').setValue(jobTitle.get('occupationId'));
 								}
@@ -2619,6 +2623,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					if (timecardListStore.currentPage > 1 && records.length < 1) {
 						var pageNumber = timecardListStore.currentPage - 1;
 						timecardListStore.loadPage(pageNumber);
+						var paidBtn = Ext.componentQuery.query('paidGrossCls')[0];
+						// paidGrossEditable paidGrossNonEditable
 					}
 				}
 			});
@@ -2654,6 +2660,35 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						}
 					} else {
 						totalGross = Ext.util.Format.number((timecardDetail.batchTotalGross == null ? 0 : timecardDetail.batchTotalGross), '0,000.00') + "     ";
+					}
+					if (timecardListStore.data.items != undefined && timecardListStore.data.items.length > 0) {
+						var checkIfBatchDefault = 0;
+						var timecardList = "";
+						var pendingTimecards = 0;
+						for (var i = 0; i < timecardListStore.data.items.length; i++) {
+							if (timecardListStore.data.items[i].data.isBatchDefault == 1 && timecardListStore.data.items[i].data.timecardType == 'HRC') {
+								checkIfBatchDefault = checkIfBatchDefault + 1;
+								if (timecardListStore.data.items[i].data.timecardStatus == 'QUEUE' || timecardListStore.data.items[i].data.timecardStatus == 'ERRORED') {
+									pendingTimecards = 1;
+								}
+							}
+						}
+						if (pendingTimecards == 1) {
+							// set timecardHeaderId to timecardList param
+							for (var i = 0; i < timecardListStore.data.items.length; i++) {
+								if (timecardListStore.data.items[i].data.timecardHeaderId != null) {
+									if (timecardList.length > 0)
+										timecardList += ',';
+									timecardList += timecardListStore.data.items[i].data.timecardHeaderId;
+								}
+							}
+							me.checkTimecardsProcessed(timecardList);
+						}
+						if (checkIfBatchDefault > 0) {
+							me.lookupReference('paidGrossEditable').show();
+						} else {
+							me.lookupReference('paidGrossEditable').hide();
+						}
 					}
 					var dueDate = Ext.util.Format.date(new Date(timecardDetail.dueDate), 'm/d/Y');
 					if (dueDate == "01/01/1900") {
@@ -2730,6 +2765,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				}
 				me.setButtonsDisabled();
 			});
+		}
+		// looping through timecardListStore list and get timecardHeaderId into one variable
+		var timecardListStore = me.getStore('timecardList');
+		var timecardHeaderIds = "";
+		for (var i = 0; i < timecardListStore.data.items.length; i++) {
+			if (timecardHeaderIds.length > 0)
+				timecardHeaderIds += ',';
+			timecardHeaderIds += timecardListStore.data.items[i].data.timecardHeaderId;
 		}
 	},
 
@@ -3233,12 +3276,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		}
 		if (Helper.isClientUser()) {
 			me.lookupReference('notesColumn').setHidden(true);
+			//me.lookupReference('paidGrossNonEditable').setHidden(false);
 		} else {
 			me.lookupReference('notesColumn').setHidden(false);
+			//me.lookupReference('paidGrossEditable').setHidden(true);
 		}
 		me.setButtonsDisabled();
 		me.getTimecardList();
-		
 		if(Helper.isInternalUser()){
 			me.lookupReference('btnUploadNotesReport').setHidden(false);
 			me.lookupReference('btnUploadSelectTcr').setHidden(false);
@@ -4257,6 +4301,115 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 		}else if(me.isClientOnboardedToStudioPlus == 0){
 			Ext.Msg.alert('Info', 'Client not onboarded on Studio Plus. Reports upload did not initiate');
 			return;
-		}	
+		}
+	},
+	removeHourtimecardTab: function(){
+		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
+		var hourtimecard = Ext.ComponentQuery.query('batch-hourtimecard',tabPanel)[0];
+		if(hourtimecard != undefined) {
+			tabPanel.remove(hourtimecard);
+		}
+	},
+
+	onSavePaidGrossBtnClick: function(btn) {
+		var me = this;
+		var modifiedTimeCardHeaders = [];
+		var selectedRecord = me.lookupReference('timecardGrid').getSelectionModel().getSelection()[0].data;
+		var timecardHeader = {};
+		timecardHeader.timecardHeaderId = selectedRecord.timecardHeaderId;
+		timecardHeader.paidGross = selectedRecord.paidGross;
+		timecardHeader.batchId = selectedRecord.batchId;
+		timecardHeader.updateCount = selectedRecord.updateCount;
+		timecardHeader.isPaidGrossFlow = true;
+		timecardHeader.eorId = Helper.getEorId();
+		timecardHeader.updateUser = Helper.getLoginUserId();
+		me.sendAjaxRequestForUpdatePaidGrosses('hourTimecardController/updateTimeCardPaidGrosses', timecardHeader);
+	},
+
+	sendAjaxRequestForUpdatePaidGrosses: function (serviceUrl, timcardList) {
+		var me = this;
+		var timecardHeader = [];
+		var store = me.getStore('timecardList');
+		Ext.Ajax.setTimeout(360000);
+		Ext.Ajax.request({
+			url : serviceUrl,
+			timeout : 360000, // 120 seconds
+			method : 'POST',
+			jsonData : timcardList,
+			success : function(response) {
+				try {
+					var result = Ext.decode(response.responseText);
+					me.checkTimecardsProcessed(timcardList.timecardHeaderId);
+				} catch (ex) {
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		});
+	},
+
+	checkTimecardsProcessed : function(timecardHeaderList) {
+		var me = this;
+		var isProcessed = 0;
+		var batchErrors = 0;
+		var timecardHeaderId = timecardHeaderList;
+		var store = me.getStore('timecardList');
+		var data = Helper.getTimeCardHeaderStatus(timecardHeaderId);
+		var intheProcess = 0;
+		for(var j = 0; j < data.length; j++) {
+			var timecardStatus = data[j].timecardStatus;
+			var timecardHeader = data[j].timecardHeaderId;
+			var paidgross = data[j].paidGross;
+			var totalGross = data[j].totalGross;
+			if (data[j].batchErrorCount != null)
+				batchErrors = batchErrors + data[j].batchErrorCount;
+			var index = store.findExact('timecardHeaderId', timecardHeader);
+			if(index >= 0) {
+				store.getAt(index).set('paidGross', paidgross);
+				store.getAt(index).set('timecardStatus', timecardStatus);
+				store.getAt(index).set('totalGross', totalGross);
+				store.getAt(index).set('isErrored', 0);
+
+				if (timecardStatus == 1) {
+					store.getAt(index).set('timecardStatus', 'QUEUE');
+					store.getAt(index).set('isErrored', 5);
+					intheProcess = 1;
+				} else if (timecardStatus == 3) {
+					store.getAt(index).set('timecardStatus', 'PROCESSED');
+				} else if(timecardStatus == 2) {
+					store.getAt(index).set('timecardStatus', 'RUNNING');
+					intheProcess = 1;
+					store.getAt(index).set('isErrored', 5);
+				}
+				if (data[j].batchErrorCount == 1 || timecardStatus == 4) {
+					store.getAt(index).set('timecardStatus', 'ERRORED');
+					store.getAt(index).set('isErrored',1);
+					store.getAt(index).set('paidGross', paidgross);
+				}
+				store.getAt(index).commit();
+				me.lookupReference('timecardGrid').getView().addCls(0, 'green-row');
+				if(timecardStatus == 3 || timecardStatus == 4) {
+					if (data.length == 1)// Processed or Errored
+						isProcessed = 1;
+				}
+			}
+		}
+		if (intheProcess == 0) {
+			isProcessed = 1;
+		}
+		me.lookupReference('dspErrors').setValue(batchErrors);
+		if (isProcessed == 1) {
+			return;
+		}
+		setTimeout(function() {
+			me.checkTimecardsProcessed(timecardHeaderId);
+		}, 10000);
 	}
 });

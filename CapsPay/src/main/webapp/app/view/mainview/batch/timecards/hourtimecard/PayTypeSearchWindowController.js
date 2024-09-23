@@ -9,6 +9,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.PayTypeSearchWind
 	alias : 'controller.timecard-paytypesearch-viewctrl',
 	hourcardController : null,
 	isEnableFringes : false,
+	batchDefaultsController : null,
+	fieldRef : null,
+
 	onPayTypeSelect : function(cmb, record, eOpts) {
 		var me = this;
 		me.lookupReference('payTypeTextField').reset();
@@ -20,7 +23,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.PayTypeSearchWind
 			me.onSubmitBtnClick();
 		}
 	},
-
 	onSubmitBtnClick : function() {
 		var me = this;
 		var payTypeSearchStore = me.getStore('payTypeSearchList');
@@ -28,7 +30,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.PayTypeSearchWind
 			payTypeSearchStore.getProxy().setExtraParams({
 				'searchByColumn' : me.lookupReference('payTypeSearchCombo').getValue(),
 				'searchByValue' : me.lookupReference('payTypeTextField').getValue().trim(),
-				'isFringeable' : (sessionStorage.getItem("tc_forceNoFringeCalculation") == 1 ? null : (me.isEnableFringes ? 0 : 1))
+				'isFringeable' : me.batchDefaultsController != null ? 0 : (sessionStorage.getItem("tc_forceNoFringeCalculation") == 1 ? null : (me.isEnableFringes ? 0 : 1))
 			});
 			payTypeSearchStore.load(function(records, operation, success) {
 				if (success) {
@@ -42,10 +44,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.PayTypeSearchWind
 	onPayTypeRecordSelect : function(view, record, item, index, e, eOpts) {
 		var me = this;
 		if (record != undefined) {
-			me.hourcardController.lookupReference('payTypeIdTxtField').setValue(record.get('payTypeId'));
-			me.hourcardController.lookupReference('payTypeTxtField').setValue(record.get('payType'));
-			me.hourcardController.lookupReference('payTypeDescription').setValue(record.get('description'));
-			me.hourcardController.lookupReference('formPayTypeCodeDescription').setValue(record.get('payType') + ' - ' + record.get('description'));
+			if(me.hourcardController != null){
+				me.hourcardController.lookupReference('payTypeIdTxtField').setValue(record.get('payTypeId'));
+				me.hourcardController.lookupReference('payTypeTxtField').setValue(record.get('payType'));
+				me.hourcardController.lookupReference('payTypeDescription').setValue(record.get('description'));
+				me.hourcardController.lookupReference('formPayTypeCodeDescription').setValue(record.get('payType') + ' - ' + record.get('description'));
+			}else if(me.batchDefaultsController != null){
+				me.batchDefaultsController.lookupReference('payTypeIdTxtField'.concat(me.batchDefaultsController.fieldRef)).setValue(record.get('payTypeId'));
+				me.batchDefaultsController.lookupReference('payTypeTxtField'.concat(me.batchDefaultsController.fieldRef)).setValue(record.get('payType'));
+				me.batchDefaultsController.lookupReference('payTypeDescription'.concat(me.batchDefaultsController.fieldRef)).setValue(record.get('description'));}
 			// close the window
 			me.getView().destroy();
 		}

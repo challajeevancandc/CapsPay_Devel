@@ -4,28 +4,25 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.math.BigDecimal;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.capspay.dto.timecard.*;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dto.projects.BatchDefaultsDto;
 import com.capspay.dto.projects.ProjectEmployeeDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
-import com.capspay.dto.timecard.HomeStateDto;
-import com.capspay.dto.timecard.HourTimecardDto;
-import com.capspay.dto.timecard.HourTimecardGrossDto;
-import com.capspay.dto.timecard.ProjectEmployeeForTimecardDto;
-import com.capspay.dto.timecard.TaxOverrideDto;
-import com.capspay.dto.timecard.TimecardDayDto;
-import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.model.batch.TaxOverride;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.common.Note;
@@ -35,6 +32,7 @@ import com.capspay.model.timecard.TimecardDay;
 import com.capspay.model.timecard.TimecardGross;
 import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.model.timecard.TimecardHeaderTrackingKeys;
+import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 public class HourTimecardDaoImpl implements HourTimecardDao {
@@ -315,6 +313,53 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 		} catch(Exception e) {
 			throw e;
 		}
-		
+	}
+
+	public void deleteExistingGrosses(Long timecardHeaderId) {
+		try {
+			getHourTimecardHeaderDetail(timecardHeaderId).forEach(gross -> {
+				TimecardGross timecardGross = entityManager.find(TimecardGross.class, gross.getTimecardGrossId());
+				timecardGross.setDeleted(1);
+				entityManager.merge(timecardGross);
+			});
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+	}
+
+	@Override
+	public void deleteExistingTimecardHeader(Long timecardHeaderId) {
+		try {
+			String methodName = new Throwable().getStackTrace()[0].getMethodName();
+			commonDao.saveAPILog(methodName, "HOUR TIMECARD", "deleteExistingTimecardHeader",null);
+			TimecardHeader timecardHeader = entityManager.find(TimecardHeader.class, timecardHeaderId);
+			timecardHeader.setPaidGross(BigDecimal.ZERO);
+			timecardHeader.setTotalGross(BigDecimal.ZERO);
+			entityManager.merge(timecardHeader);
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+	}
+
+	@Override
+	public List<TimecardHeaderStatusDto> getTimeCardHeaderStatusData(String timecardHeaderIds) {
+		//capspay.get_TimeCard_Header_Status_Data
+		List<TimecardHeaderStatusDto> result = new ArrayList<TimecardHeaderStatusDto>();
+
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("timecardHeaderIds", timecardHeaderIds);
+		result = sessionTemplate.selectList("hourTimecardSqlMap.getTimeCardHeaderStatusData", params);
+		return result;
+	}
+
+	@Override
+	public HomeStateForBDDto getHomeStateLocationIdforBD(Integer projectId, Integer eorEmployeeId) {
+		logger.info("HourTimecardDaoImpl -> getHomeStateLocationIdforBD");
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("projectId", projectId);
+		params.put("eorEmployeeId", eorEmployeeId);
+		return this.sessionTemplate.selectOne("hourTimecardSqlMap.getHomeStateLocationIdforBD", params);
 	}
 }

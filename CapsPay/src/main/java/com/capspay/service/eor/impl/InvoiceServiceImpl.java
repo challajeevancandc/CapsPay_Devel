@@ -345,7 +345,7 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 						preInvoiceAuditDto.setEorId(eorId);
 						submitReportService.updateInvoiceStatusAsQueue(invGroupIds, false, updateUser, ProcessTypeEnum.INVOICE);
 						invGroupIds.clear();
-						gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, preInvoiceAuditDto.getInvoiceGroupId()+"");
+						gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, preInvoiceAuditDto.getInvoiceGroupId()+"", "");
 					}
 				}
 			} else {
@@ -370,7 +370,7 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 					printJobDto.setBankId(bankId);
 					printJobDto.setUserId(updateUser);
 					printJobLst.add(printJobDto);
-					gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(printJobLst), ApplicationConstants.QUEUE_TYPE_CHKPRINT, Priority.VERYHIGH, printJobDto.getInvoiceGroupId()+"");
+					gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(printJobLst), ApplicationConstants.QUEUE_TYPE_CHKPRINT, Priority.VERYHIGH, printJobDto.getInvoiceGroupId()+"", "");
 				   }
 				}	
 			}

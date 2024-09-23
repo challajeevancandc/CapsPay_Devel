@@ -1,9 +1,33 @@
 package com.capspay.service.projects.impl;
 
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import java.math.BigDecimal;
+import java.net.URLEncoder;
+import java.text.DateFormat;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.util.*;
+import java.util.stream.Collectors;
 import com.capspay.controller.common.CommonController;
+import com.capspay.controller.timecard.HourTimecardController;
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ClientCoordinatorDao;
 import com.capspay.dao.client.ProjectDao;
+import com.capspay.dto.projects.*;
+import com.capspay.model.projects.BatchGrossDefaults;
+import com.capspay.service.security.UserService;
+import com.capspay.utils.SourceUtil;
+import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.security.UserDao;
@@ -13,10 +37,12 @@ import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.PayrollSourceDto;
 import com.capspay.dto.combo.ProjectLocationComboDto;
 import com.capspay.dto.eor.UploadBatchFMSDto;
-import com.capspay.dto.projects.*;
 import com.capspay.dto.timecard.BatchFileUploadDto;
+import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
 import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.BatchDefault;
+import com.capspay.model.projects.BatchGrossDefaults;
+import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.quartz.schedule.vo.*;
 import com.capspay.service.common.CommonService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -52,6 +78,9 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.BatchStatus;
+import com.capspay.utils.CommonUtil;
 
 
 @Service(value = "batchService")
@@ -101,6 +130,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 
 	@Autowired
 	private EmailService emailService;
+
+	@Autowired
+	private HourTimecardController hourTimecardController;
 	
 	@Override
 	public List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType, final Integer isClientUser, final Integer userId) throws Exception {
@@ -822,6 +854,121 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	}
 
 	@Override
+	public String deleteBatch(Long batchId, Integer updateUser) throws Exception {
+		Map<String, Object> updateBatchValidation = new HashMap<>();
+		updateBatchValidation = batchDao.deleteBatchValidation(batchId);
+
+		if (updateBatchValidation == null) {
+			return "Invalid batch";
+		}
+
+		String batchStaus = updateBatchValidation.get("batchStatus").toString();
+		Long timecardHeaderId = updateBatchValidation.get("timecardHeaderId") == null ? null : Long.parseLong(updateBatchValidation.get("timecardHeaderId").toString());
+
+		if (CommonUtil.nullCheck(timecardHeaderId) != 0) {
+			return "Batch is in use";
+		}
+
+		if (!BatchStatus.Open.toString().equalsIgnoreCase(batchStaus)) {
+			return "Batch is not in open status";
+		}
+		Batch batch = getEntityById(Batch.class, batchId);
+		batch.setDeleted(1);
+		batch.setUpdateCount(batch.getUpdateCount() + 1);
+		batch.setUpdateUser(updateUser);
+		batch.setUpdateDatetime(new Date());
+
+		batchDao.saveOrUpdateBatch(batch);
+		return "Success";
+	}
+
+	@Override
+	public List<BatchGrossDefaultHeaderDto> getBatchGrossDefaultList(Long batchId) {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "Get Batch Defaults", "BatchServiceImpl -> getBatchGrossDefaultList "+batchId ,null);
+		List<Map<String, Object>> details = new ArrayList<>();
+		try {
+			List<BatchGrossDefaultHeaderDto> batchGrossDefaultHeaderList = batchDao.getBatchGrossDefaultList(batchId);
+			return batchGrossDefaultHeaderList;
+		} catch(Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+	}
+
+	@Override
+	public BatchGrossDefaultDetailDto saveOrUpdateBatchGrossHeader(BatchGrossDefaultDetailDto batchGrossDefaultDetailDto) throws Exception {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "saveOrUpdateBatchGrossHeader", "BatchServiceImpl -> saveOrUpdateBatchGrossHeader "+"","");
+		Batch batch = new Batch();
+		batch = getEntityById(Batch.class, batchGrossDefaultDetailDto.getBatchId());
+		batch.setWorkStartDate(batchGrossDefaultDetailDto.getWorkStartDate());
+		batch.setIsExcludeWeekends(batchGrossDefaultDetailDto.getIsExcludeWeekends());
+		batch.setIsCombineToOneLine(batchGrossDefaultDetailDto.getIsCombinedToOneLine());
+		batchDao.saveOrUpdateBatch(batch);
+		for (BatchGrossDefaultsDto batchGrossDefaultsDto : batchGrossDefaultDetailDto.getBatchGrossDefaults()) {
+			BatchGrossDefaults batchGrossDefaults = new BatchGrossDefaults();
+			BeanUtils.copyProperties(batchGrossDefaultsDto, batchGrossDefaults);
+			batchDao.saveOrUpdateBatchGrossDefaults(batchGrossDefaults);
+		}
+		return batchGrossDefaultDetailDto;
+	}
+
+	@Override
+	public List<BatchGrossDefaultsDto> saveOrUpdateBatchDefaultDetail(List<BatchGrossDefaultsDto> batchGrossDefaultsDto) throws Exception {
+		BatchGrossDefaults batchGrossDefaults = new BatchGrossDefaults();
+		Batch batch = new Batch();
+		batch = getEntityById(Batch.class, batchGrossDefaultsDto.get(0).getBatchId());
+		batch.setWorkStartDate(batchGrossDefaultsDto.get(0).getBatchWorkStartDate());
+		batch.setWorkEndDate(batchGrossDefaultsDto.get(0).getBatchWorkEndDate());
+		batch.setIsExcludeWeekends(batchGrossDefaultsDto.get(0).getIsExcludeWeekends());
+		batch.setIsCombineToOneLine(batchGrossDefaultsDto.get(0).getIsCombinedToOneLine());
+		batchDao.saveOrUpdateBatch(batch);
+		Integer isbatchHasDefaults = batchDao.isbatchHasDefaults(batchGrossDefaultsDto.get(0).getBatchId());
+
+		for(int i=0;i<batchGrossDefaultsDto.size();i++){
+				batchGrossDefaults.setBatchId(batchGrossDefaultsDto.get(i).getBatchId());
+				batchGrossDefaults.setProjectLocationId(batchGrossDefaultsDto.get(i).getProjectLocationId());
+				batchGrossDefaults.setBatchWorkStartDate(batchGrossDefaultsDto.get(i).getWorkStartDate());
+				batchGrossDefaults.setBatchWorkEndDate(batchGrossDefaultsDto.get(i).getWorkEndDate());
+				batchGrossDefaults.setPaymentTypeId(batchGrossDefaultsDto.get(i).getPaymentTypeId());
+				batchGrossDefaults.setGrossAmount(batchGrossDefaultsDto.get(i).getAmount());
+				batchGrossDefaults.setGrossUnits(batchGrossDefaultsDto.get(i).getUnits());
+				batchGrossDefaults.setIsDeleted(0);
+				batchGrossDefaults.setUpdateUser(batchGrossDefaultsDto.get(i).getUpdatedBy());
+				batchGrossDefaults.setIsHomeState(CommonUtil.nullCheck(batchGrossDefaultsDto.get(i).getIsHomeState()));
+				batchGrossDefaults.setIdentifier(batchGrossDefaultsDto.get(i).getIdentifier());
+				batchGrossDefaults.setColumnIdentifier(batchGrossDefaultsDto.get(i).getColumnIdentifier());
+                batchGrossDefaults.setUpdatedOn(new Date());
+				batchGrossDefaultsDto.get(i).setUpdatedOn(new Date());
+				batchGrossDefaultsDto.get(i).setUpdatedUserName(batchGrossDefaultsDto.get(i).getUpdatedUserName());
+
+            batchDao.saveOrUpdateBatchGrossDefaults(batchGrossDefaults);
+		}
+
+		return batchGrossDefaultsDto;
+	}
+
+	@Override
+	public List<BatchGrossDefaultsDto> deleteBatchGrossDefaults(List<BatchGrossDefaultsDto> batchGrossDefaultsDto) throws Exception {
+		BatchGrossDefaults batchGrossDefaults = new BatchGrossDefaults();
+		SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+			for (int i = 0; i < batchGrossDefaultsDto.size(); i++) {
+				batchDao.deleteBatchGrossDefaults(batchGrossDefaultsDto.get(i).getIdentifier(), batchGrossDefaultsDto.get(0).getBatchId(),CommonUtil.nullCheck(batchGrossDefaultsDto.get(0).getIsDeleteAll()),batchGrossDefaultsDto.get(0).getUpdatedBy());
+				if(CommonUtil.nullCheck(batchGrossDefaultsDto.get(0).getIsDeleteAll()) != 0 && batchGrossDefaultsDto.get(0).getIsDeleteAll() == 1){
+					Batch batch = new Batch();
+					batch = getEntityById(Batch.class, batchGrossDefaultsDto.get(0).getBatchId());
+					batch.setWorkEndDate(null);
+					batch.setIsCombineToOneLine(0);
+					batch.setIsExcludeWeekends(0);
+					batchDao.saveOrUpdateBatch(batch);
+					break;
+				}
+			}
+		return batchGrossDefaultsDto;
+	}
+
+	@Override
 	@Transactional
 	public JSONObject uploadToFMSPayrollBackupTemplate(BatchFileUploadDto batchFileUploadDto ) throws Exception {
 		JSONObject jsonVo = new JSONObject();
@@ -835,7 +982,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				fileInputId = timecardDao.getFileInputIdByFileName(batchFileUploadDto.getFile().getOriginalFilename().replaceAll(".pdf",""));
 			}else {
 				commonDao.saveAPILog(methodName, "File upload to FMS", batchFileUploadDto.getBatchId()+" Batch upload request. File Name is "+batchFileUploadDto.getFile().getOriginalFilename(),batchFileUploadDto.getCreatedBy()+"");
-					fileInputId = timecardDao.uploadReviewTimecardFile(batchFileUploadDto.getFileName(), batchFileUploadDto.getBatchId(), batchFileUploadDto.getCreatedBy()
+				fileInputId = timecardDao.uploadReviewTimecardFile(batchFileUploadDto.getFileName(), batchFileUploadDto.getBatchId(), batchFileUploadDto.getCreatedBy()
 						, ReviewFileUploadUtilEnum.payrollInputType3.getStatus(), FileStatusEnum.Batch.getStatus()
 						, FileStatusEnum.FileUploadInitiated.getStatus(), ApplicationConstants.EMPTY_STRING);
 			}
@@ -920,31 +1067,25 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	}
 
 	@Override
-	public String deleteBatch(Long batchId, Integer updateUser) throws Exception {
-		Map<String,Object> updateBatchValidation  = new HashMap<>();
-		updateBatchValidation = batchDao.deleteBatchValidation(batchId);
-
-		if (updateBatchValidation == null){
-			return  "Invalid batch";
+	public void updatePaidGrossForTimecards(List<TimecardPaidGrossHeaderDto> timecardPaidGrossHeaderDtos) throws Exception {
+		if (!timecardPaidGrossHeaderDtos.isEmpty()) {
+			commonDao.saveAPILog("updatePaidGrossForTimecards", "Update Timecard from batch default", "Timecards Paid gross update for the Batch "+timecardPaidGrossHeaderDtos.get(0).getBatchId(),timecardPaidGrossHeaderDtos.get(0).getUpdateUser()+"");
+			for (TimecardPaidGrossHeaderDto timecardPaidGrossHeaderIter : timecardPaidGrossHeaderDtos) {
+				timecardPaidGrossHeaderIter.setUpdateCount(1);
+				hourTimecardController.updateTimeCardPaidGrosses(timecardPaidGrossHeaderIter, false);
+			}
 		}
-
-		String batchStaus = updateBatchValidation.get("batchStatus").toString();
-		Long timecardHeaderId = updateBatchValidation.get("timecardHeaderId") == null ? null : Long.parseLong(updateBatchValidation.get("timecardHeaderId").toString());
-
-		if (CommonUtil.nullCheck(timecardHeaderId) != 0) {
-			return "Batch is in use";
-		}
-
-		if (!BatchStatus.Open.toString().equalsIgnoreCase(batchStaus)) {
-			return "Batch is not in open status";
-		}
-		Batch batch = getEntityById(Batch.class, batchId);
-		batch.setDeleted(1);
-		batch.setUpdateCount(batch.getUpdateCount()+1);
-		batch.setUpdateUser(updateUser);
-		batch.setUpdateDatetime(new Date());
-
-		batchDao.saveOrUpdateBatch(batch);
-		return "Success";
 	}
+
+    @Override
+    public List<TimecardPaidGrossHeaderDto> checkForExistingTimecards(Long batchId) throws Exception {
+		commonDao.saveAPILog("checkForExistingTimecards", "Check for Existing Timecards for a Batch", "Timecards Paid gross update for the Batch "+ batchId,"");
+        List<TimecardPaidGrossHeaderDto> timecardPaidGrossHeaderDtos = batchDao.checkForExistingTimecards(batchId);
+		for(TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto : timecardPaidGrossHeaderDtos){
+			TimecardHeader timecardHeader = getEntityById(TimecardHeader.class, timecardPaidGrossHeaderDto.getTimecardHeaderId());
+			timecardHeader.setIsBatchDefault(1);
+			timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+		}
+        return timecardPaidGrossHeaderDtos;
+    }
 }

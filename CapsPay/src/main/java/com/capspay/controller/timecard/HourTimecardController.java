@@ -8,11 +8,24 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.capspay.dao.common.CommonDao;
+import com.capspay.dto.setup.InvoiceDataVO;
+import com.capspay.dto.timecard.*;
+import com.capspay.model.timecard.TimecardHeader;
+import com.capspay.queue.CommonProducer;
+import com.capspay.queue.Priority;
+import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.CommonUtil;
+import com.capspay.utils.TimecardHeaderStatusUtils;
+import org.apache.commons.lang.exception.ExceptionUtils;
 import org.json.simple.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.core.env.Environment;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -34,6 +47,9 @@ import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.TimecardIoService;
 import com.capspay.utils.DateUtil;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 
 @RestController
 public class HourTimecardController extends ErrorHandlingController {
@@ -60,6 +76,17 @@ public class HourTimecardController extends ErrorHandlingController {
 
 	@Autowired
 	CrewTimecardService crewTimecardService;
+
+	@Autowired
+	Environment environment;
+
+	@Autowired
+	CommonDao commonDao;
+
+	@Autowired
+	@Lazy
+	@Qualifier("snsSendMessage")
+	CommonProducer gtnProducer;
 	
 	@RequestMapping(value = "/hourTimecardController/getHourTimecardHeaderDetail", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
@@ -99,6 +126,7 @@ public class HourTimecardController extends ErrorHandlingController {
 		logger.info("HourTimecardController -> saveOrUpdateHourTimecard");
 		Integer result = 1;// 1-success, 0- Has Warnings, -1-Errored
 		HomeStateDto homeStateDto = new HomeStateDto();
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		Map<String, Object> params = new HashMap<String, Object>();
 		try {
 			hourTimecardDto = encodeClass(HourTimecardDto.class, hourTimecardDto);
@@ -124,7 +152,7 @@ public class HourTimecardController extends ErrorHandlingController {
 				homeState.setProcessType(HTG);
 				
 				homeStateDto = hourTimecardService.validateHomeState(homeState);
-				
+
 				if (homeStateDto != null && homeStateDto.getIsError() == 0) {
 					hourTimecardDto.setHomeStateLocationId(homeStateDto.getLocationId());
 					hourTimecardDto.setHomeStateProjectLocationId(homeStateDto.getProjectLocationId());
@@ -133,7 +161,7 @@ public class HourTimecardController extends ErrorHandlingController {
 					hourTimecardDto.setCalcError(1);
 				}
 			}
-			
+
 			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
 			hourTimecardService.updateTimecardDay(hourTimecardDto.getTimecardHeaderId());
 			hourTimecardService.updateTimecardDayOccupation(hourTimecardDto.getTimecardHeaderId());
@@ -206,6 +234,11 @@ public class HourTimecardController extends ErrorHandlingController {
 			}
 			return hourTimecardDto;
 		} catch (Exception e) {
+			TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
+			timecardPaidGrossHeaderDto.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
+			timecardPaidGrossHeaderDto.setUpdateUser(hourTimecardDto.getUpdateUser());
+			timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, TimecardHeaderStatusUtils.getStatusValue("ERRORED"));
+			commonDao.saveAPILog(methodName, "UpdateHourtimecard", "Exception occurred for Timecard :"+hourTimecardDto.getTimecardHeaderId()+ " " + ExceptionUtils.getStackTrace(e), hourTimecardDto.getUpdateUser() + "");
 			throw e;
 		}
 	}
@@ -293,5 +326,28 @@ public class HourTimecardController extends ErrorHandlingController {
 	@RequestMapping(value = "hourTimecardController/saveOrUpdateTaxOverrideAmount", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody List<TaxOverrideDto> saveOrUpdateTaxOverrideAmount(@RequestBody List<TaxOverrideDto> taxOverrideDto ) throws Exception{	
 		return hourTimecardService.saveOrUpdateTaxOverrideAmount(taxOverrideDto);
+	}
+	@RequestMapping(value = "hourTimecardController/updateTimeCardPaidGrosses", method = RequestMethod.POST, headers = "Accept=application/json")
+	public HourTimecardDto updateTimeCardPaidGrosses(@RequestBody TimecardPaidGrossHeaderDto timecardHeaderDto,boolean fromProjecEmployee) throws Exception {
+		HourTimecardDto hourTimecardDto = new HourTimecardDto();
+		timecardHeaderDto = encodeClass(TimecardPaidGrossHeaderDto.class, timecardHeaderDto);
+		if(!fromProjecEmployee)
+			updateTimeCardStatusFirst(timecardHeaderDto, TimecardHeaderStatusUtils.getStatusValue("ERRORED"));
+		logger.info("Before Send To Queue TimeCard Id: " +timecardHeaderDto.getTimecardHeaderId());
+		boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(timecardHeaderDto), ApplicationConstants.QUEUE_TYPE_PAIDGROSS, Priority.HIGH, null, String.valueOf(timecardHeaderDto.getTimecardHeaderId()));
+		logger.info("After Send To Queue TimeCard Id: " +timecardHeaderDto.getTimecardHeaderId() +" Status :"+status);
+		return hourTimecardDto;
+	}
+
+	private void updateTimeCardStatusFirst(TimecardPaidGrossHeaderDto timecardHeaderDto, Integer queueStatus) throws Exception {
+		timecardService.updateTimeCardStatusFirst(timecardHeaderDto, queueStatus);
+	}
+
+	@RequestMapping(value = "hourTimecardController/getTimeCardHeaderStatusData", method = RequestMethod.GET, headers = "Accept=application/json")
+	public List<TimecardHeaderStatusDto> getTimeCardHeaderStatusData(String timecardHeaderIds, HttpServletResponse response, HttpServletRequest request) throws Exception {
+		timecardHeaderIds = escapeHtml(timecardHeaderIds);
+		timecardHeaderIds = unescapeHtml(timecardHeaderIds);
+		List<TimecardHeaderStatusDto> timecardHeaderDto = hourTimecardService.getTimeCardHeaderStatusData(timecardHeaderIds);
+		return timecardHeaderDto;
 	}
 }

@@ -12,8 +12,12 @@ import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.eor.EorEmployeeCloneSSNListDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
+import com.capspay.dto.projects.BatchGrossDefaultDetailDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.FileInputDto;
+import com.capspay.dto.timecard.TimecardHeaderDto;
+import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
+import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 
 public interface TimecardService {
@@ -111,4 +115,8 @@ public interface TimecardService {
 
 	String getTimecardDetailsByBatchId(Long batchId, Long timecardHeaderId)throws Exception;
 	void isFileUploaded(Long batchId) throws Exception;
+
+	void updateTimeCardStatus(TimecardPaidGrossHeaderDto timecardHeaderDto, Integer queueStatus) throws Exception;
+
+	void updateTimeCardStatusFirst(TimecardPaidGrossHeaderDto timecardHeaderDto, Integer queueStatus) throws Exception;
 }

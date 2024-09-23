@@ -181,6 +181,24 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 					labelClsExtra : 'timecardCls',
 					// hidden : true,
 					reference : 'agentAddressField'
+				},
+				{
+					xtype : 'displayfield',
+					fieldLabel : 'Paid Gross',
+					width : 100,
+					name : 'paidGross',
+					labelClsExtra : 'timecardCls',
+					// hidden : true,
+					reference : 'paidGrossField'
+				},
+				{
+					xtype : 'displayfield',
+					fieldLabel : '',
+					width : 100,
+					name : 'isBatchDefault',
+					labelClsExtra : 'timecardCls',
+					hidden : true,
+					reference : 'isBatchDefaultField'
 				}]
 			},{
 				xtype : 'combo',
@@ -1120,6 +1138,18 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 				sortable : false,
 				hidden : true,
 				width : 100
+			}, {
+				text : 'isWorkedHours',
+				dataIndex : 'isWorkedHours',
+				sortable : false,
+				hidden : true,
+				reference: 'isWorkedHoursRef'
+			}, {
+				text : 'workedHoursTotal',
+				dataIndex : 'workedHoursTotal',
+				sortable : false,
+				hidden : true,
+				reference: 'workedHoursTotal'
 			}],
 			layout : 'fit',
 			margin : '1 2 1 2',

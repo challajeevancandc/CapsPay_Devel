@@ -104,6 +104,7 @@ public class ApplicationConstants {
 	public static final String QUEUE_TYPE_RERUNGTN="RERUNGTN";
 	public static final String QUEUE_TYPE_RPT="RPT";
 	public static final String QUEUE_TYPE_TIMECARD="TIMECARD";
+
 	public static final String HOME_PLAN_CONTRACT="Employee was paid under home plan contract before for this union, please verify the contract";
 	public static final String ETC_DB_ERROR="Unable to Connect ETC server";
 	public static final String FUNDS_RECIEVED="Funds Recieved through AR";
@@ -116,6 +117,7 @@ public class ApplicationConstants {
 
 	public static final String QUEUE_MESSAGE_ATTRIBUTE="queue_type";
 	public static final String QUEUE_MESSAGE_ATTRIBUTE_INVGRP="inv_grp";
+	public static final String QUEUE_MESSAGE_ATTRIBUTE_PAIDGROSS="paig_gross";
 	public static final String QUEUE_LOG_STATUS_NEW="NEW";
 	public static final String QUEUE_LOG_STATUS_DELETE="DELETE";
 	public static final String QUEUE_LOG_STATUS_DUPLICATE="DUPLICATE";

@@ -14,6 +14,7 @@ import java.util.ResourceBundle;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.capspay.dto.timecard.TimecardHeaderDto;
 import org.apache.commons.lang.StringUtils;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -40,6 +41,8 @@ import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.FileInputDto;
 import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.utils.ApplicationConstants;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 public class TimecardDaoImpl implements TimecardDao {
@@ -224,10 +227,13 @@ public class TimecardDaoImpl implements TimecardDao {
 		logger.info("TimecardDaoImpl -> saveOrUpdateTimecardHeader");
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName, "TIMECARD", "saveOrUpdateTimecardHeader",timecardHeader.getUpdateUser().toString());
-	try {
-		return entityManager.merge(timecardHeader);
-	}catch(Exception e) {
-			 commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace(), timecardHeader.getUpdateUser().toString());
+		try {
+			TimecardHeader timecardHeader1 = entityManager.merge(timecardHeader);
+			entityManager.flush();
+			return timecardHeader1;
+		}
+		catch(Exception e) {
+			 commonDao.saveAPILog(methodName, "TIMECARD", "Exception Message : "+e.getStackTrace(), timecardHeader.getUpdateUser().toString());
 			 throw e;
 		}
 	}
@@ -612,6 +618,7 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 	
 	@Override
+	@Transactional(propagation = Propagation.REQUIRED)
 	public void updateIsCalcError(Long timecardHeaderId) {
 		sessionTemplate.update("timecardSqlMap.updateIsCalcError", timecardHeaderId);
 	}
@@ -681,8 +688,11 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 
 	@Override
-	public Integer getFileInputIdByFileName(String fileName) throws Exception{
-		logger.info("TimecardDaoImpl -> getFileInputIdByFileName"+fileName);
+	public Integer getFileInputIdByFileName(String fileName) throws Exception {
+		logger.info("TimecardDaoImpl -> getFileInputIdByFileName" + fileName);
 		return sessionTemplate.selectOne("timecardSqlMap.getFileInputIdByFileName", fileName);
+	}
+	public void saveTimecardHeader(TimecardHeader timecardHeader) {
+		entityManager.merge(timecardHeader);
 	}
 }

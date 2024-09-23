@@ -44,7 +44,7 @@ public class SNSSendMessage extends CommonProducer {
 	
 
 	@Override
-	public boolean sendToQueue(String obj, String type, Priority priority, String invoiceGroupId) throws Exception {
+	public boolean sendToQueue(String obj, String type, Priority priority, String invoiceGroupId, String timecardHeaderId) throws Exception {
 			String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		try {
 			//logger.debug("Sent To Queue has started ");
@@ -56,7 +56,7 @@ public class SNSSendMessage extends CommonProducer {
 			
 			messageAttributes.put(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE, messageAttributeValue);
 			//logger.debug("The Message Attribute Value :" + messageAttributeValue);
-			commonDao.saveAPILog(methodName, "queue_type", "The Message Attribute Value for inv grp id: "+invoiceGroupId+" is: "+ messageAttributeValue, null);
+			commonDao.saveAPILog(methodName, "queue_type", "The Message Attribute Value for inv grp id: "+invoiceGroupId+" is: "+ messageAttributeValue, "");
 			if(ApplicationConstants.QUEUE_TYPE_TIMECARD.equals(type) && invoiceGroupId.contains("_")) {
 				MessageAttributeValue msgAttrProject = new MessageAttributeValue();
 				msgAttrProject.setDataType(String.class.getSimpleName());
@@ -70,7 +70,12 @@ public class SNSSendMessage extends CommonProducer {
 				commonDao.saveAPILog(methodName, "queue_type", "The Message Attribute Package ID  for inv grp id: "+invoiceGroupId+" is: "+msgAttrPackageTrackingId, null);
 				messageAttributes.put(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE_PROJECT, msgAttrProject);
 				messageAttributes.put(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE_PACKAGE_ID, msgAttrPackageTrackingId);
-			}else {
+			} else if(ApplicationConstants.QUEUE_TYPE_PAIDGROSS.equals(type)) {
+				MessageAttributeValue messageAttributeHeaderValue = new MessageAttributeValue();
+				messageAttributeHeaderValue.setDataType(String.class.getSimpleName());
+				messageAttributeHeaderValue.setStringValue(timecardHeaderId);
+				messageAttributes.put(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE_PAIDGROSS, messageAttributeHeaderValue);
+			} else {
 				MessageAttributeValue messageAttributeValueInvGrp = new MessageAttributeValue();
 				messageAttributeValueInvGrp.setDataType(String.class.getSimpleName());
 				messageAttributeValueInvGrp.setStringValue(invoiceGroupId);

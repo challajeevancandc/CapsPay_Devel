@@ -1,14 +1,18 @@
 package com.capspay.service.timecard;
 
 import java.text.ParseException;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
 import com.capspay.dto.timecard.HomeStateDto;
+import com.capspay.dto.timecard.HomeStateForBDDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.HourTimecardGrossDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.dto.timecard.TaxOverrideDto;
+import com.capspay.dto.timecard.TimecardHeaderStatusDto;
+import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
 
 public interface HourTimecardService {
 
@@ -36,5 +40,9 @@ public interface HourTimecardService {
 	
 	public List<TaxOverrideDto> saveOrUpdateTaxOverrideAmount(List<TaxOverrideDto> taxOverrideDto ) throws Exception;
 
-	public HourTimecardDto calculateHourlyPayRateForHourTimecard(HourTimecardDto hourTimecardDto) throws ParseException;
+	HourTimecardDto getUpdatedTimecardGross(TimecardPaidGrossHeaderDto timecardHeaderDto) throws Exception;
+
+    List<TimecardHeaderStatusDto> getTimeCardHeaderStatusData(String timecardHeaderId);
+
+	public HomeStateForBDDto validateHomeStateForBatchDefault(HomeStateForBDDto homeStateDto) throws Exception;
 }

@@ -245,7 +245,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					if (hourcardDetail.hourTimecardGrossList != null) {
 						/*me.lookupReference('hourcardGrid').getStore().loadData(hourcardDetail.hourTimecardGrossList);*/
 						me.getStore('hourTimecardList').loadData(hourcardDetail.hourTimecardGrossList);
-						me.setTotals(me.getStore('hourTimecardList'));
+						me.setTotals(me.getStore('hourTimecardList'), false);
 						me.renderColor();
 					}
 					me.loadDetail(hourcardDetail);
@@ -282,7 +282,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				if (hourcardDetail != undefined) {
 					if (hourcardDetail.hourTimecardGrossList != null) {
 						me.lookupReference('hourcardGrid').getStore().loadData(hourcardDetail.hourTimecardGrossList);
-						me.setTotals(me.lookupReference('hourcardGrid').getStore());
+						me.setTotals(me.lookupReference('hourcardGrid').getStore(), false);
 						me.renderColor();
 					}
 					me.isOverride = true;
@@ -399,6 +399,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		if (hourcardDetail.agentAddress != null && hourcardDetail.agentName!=null){
 			me.lookupReference('agentAddressField').setValue(hourcardDetail.agentAddress);
 			me.lookupReference('agentNameField').setValue(hourcardDetail.agentName);
+		}
+		if (hourcardDetail.paidGross != null) {
+			me.lookupReference('paidGrossField').setValue(hourcardDetail.paidGross);
+			me.lookupReference('isBatchDefaultField').setValue(hourcardDetail.isBatchDefault);
 		}
 		if(Helper.isClientUser()){
 			me.lookupReference('agentAddressField').hide();
@@ -859,6 +863,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	},
 
 	calculatePayAmount : function(calculateRateField, scaleField, payUnitsField) {
+		var me = this;
 		if (calculateRateField.getValue() == null || parseFloat(calculateRateField.getValue()) == 0.00 || scaleField.getValue() == null || parseFloat(scaleField.getValue()) == 0.00 || payUnitsField.getValue() == null || parseFloat(payUnitsField.getValue()) == 0.00) {
 			return "0.00";
 		}
@@ -867,6 +872,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var payUnits = parseFloat(payUnitsField.getValue());
 		var payAmount = (calcRate * scale * payUnits);
 		return payAmount.toFixed(2);
+
 	},
 
 	onSickTimeAccrualChange : function() {
@@ -994,6 +1000,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				hourcardGross.set('payAmount', me.lookupReference('payAmountField').getValue());
 				hourcardGross.set('hourlyPayRate', me.lookupReference('calculateRateField').getValue());
 				hourcardGross.set('multiplier', parseInt(parseFloat(me.lookupReference('scaleField').getValue()) * 100));
+				if (me.lookupReference('hourcardGrid').getSelectionModel().getSelection() != undefined) {
+					if (me.lookupReference('hourcardGrid').getSelectionModel().getSelection()[0] != undefined) {
+						var selectedGridRecord = me.lookupReference('hourcardGrid').getSelectionModel().getSelection()[0].getData();
+						hourcardGross.set('isWorkedHours', selectedGridRecord.isWorkedHours);
+					}
+				}
 				if (me.payTypeInformation != null) {
 					if (me.payTypeInformation.isHoliday == 1 || me.payTypeInformation.isVacation == 1) {
 						hourcardGross.set('payTypeCode', "FR-");
@@ -1222,7 +1234,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			}
 		}
 		// set totals
-		me.setTotals(hourcardGrossStore);
+		me.setTotals(hourcardGrossStore, true);
+
 		me.modifiedRecords.push(hourcardGross);
 		me.setDefaultValues(isUpdateClick, isSaveAsNewClick);
 		me.lookupReference('workStartDateField').focus();
@@ -1242,7 +1255,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		}
 	},
 
-	setTotals : function(hourcardGrossListStore) {
+	setTotals : function(hourcardGrossListStore, isDeletedFlow) {
 		var me = this;
 		var total = 0.00;
 		hourcardGrossListStore.each(function(record) {
@@ -1252,7 +1265,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		});
 		// code to show total
 		me.lookupReference('totalGrossField').setText('Total Gross: ' + total.toFixed(2));
-		me.lookupReference('totalGrossAmount').setValue(total);
+		me.lookupReference('totalGrossAmount').setValue(total.toFixed(2));
+		var paidGross = me.lookupReference('paidGrossField').getValue();
+		if (paidGross != null && parseFloat(paidGross) > 0 && isDeletedFlow != true && paidGross == total.toFixed(2)) {
+			me.calcGrossforLine(false);
+		}
 	},
 
 	isValidContent : function() {
@@ -1381,7 +1398,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				}
 			}
 			me.setDefaultValues(false, false);
-			me.setTotals(hourcardGrossStore);
+			me.setTotals(hourcardGrossStore, true);
 			me.renderColor();
 		} else {
 			me.lookupReference('saveAsNewButton').enable();
@@ -1504,6 +1521,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.hourcardHeaderDetail.set('eorEmployeeId', me.lookupReference('eorEmployeeIdField').getValue());
 		me.hourcardHeaderDetail.set('payFrequency', me.lookupReference('payFrequency').getValue());
 		me.hourcardHeaderDetail.set('roundedGross', me.lookupReference('grossRoundValue').getValue());
+		me.hourcardHeaderDetail.set('isBatchDefault', me.lookupReference('isBatchDefaultField').getValue());
 		var hourcardGrossList = [];
 		var count = me.modifiedRecords.length;
 		var isHomeState = 0;
@@ -1539,7 +1557,18 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			
 			hourcardGrossList.push(hourcardGross);
 		}
+		var hourcardGrossStoreItems = Ext.ComponentQuery.query('#hourcardGrid')[0].getStore().data.items;
+		var workedHoursTotal = 0;
+		//var modifiedRecords = me.modifiedRecords[i].getData();
+		for (var i = 0; i < hourcardGrossStoreItems.length; i++) {
+			var record = hourcardGrossStoreItems[i].data;
+			if (record.isWorkedHours == 1) {
+				workedHoursTotal = workedHoursTotal + parseFloat(record.payAmount);
+			}
+		}
+
 		hourTimecardDto = me.hourcardHeaderDetail.getData();
+		hourTimecardDto.workedHoursTotal = workedHoursTotal;
 		hourTimecardDto.prevTypeCardTypeId = me.prevTypeCardTypeId;
 		hourTimecardDto.isHomeState = isHomeState;
 		if (me.prevTypeCardTypeId != null) {
@@ -1557,11 +1586,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		hourTimecardDto.hourTimecardGrossList = hourcardGrossList;
 		delete hourTimecardDto.createdOn;
 		delete hourTimecardDto.createdId;
-		// reseting the modified records on save
+		// reseting the modified records on savex`
 		me.modifiedRecords = [];
-		me.saveHourTimecard(hourTimecardDto, "hourTimecardController/saveOrUpdateHourTimecard");
+		while(me.copyEntrieRecords.length > 0) {
+			me.copyEntrieRecords.pop();
+		}
+		me.saveHourTimecard(hourTimecardDto, false, "hourTimecardController/saveOrUpdateHourTimecard");
 	},
-	saveHourTimecard : function(formValues, url) {
+	saveHourTimecard : function(formValues, isPaidGrossFlow, url) {
+		var me = this;
 		// write code here to save hour card
 		var me = this;
 		var isClientUser = Helper.isClientUser() == true ? 1 : 0;
@@ -3119,6 +3152,321 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var timecardHeaderId = me.timecardHeaderId;
 		var taxOverrideWindow = Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.TaxOverrideWindow');
 		var taxOverrideWindowController = taxOverrideWindow.getController();
-		taxOverrideWindowController.loadGridData(timecardHeaderId);
+		taxOverrideWindowController.loadGridData(timecardHeaderId,batchStatus);
+	},
+
+	onDeleteCCBtnClick: function(btn) {
+		var me = this;
+		me.currentForm = me.lookupReference('hourcardForm');
+		me.currentGrid = me.lookupReference('hourcardGrid');
+		var hourcardGrossSelection = me.lookupReference('hourcardGrid').getSelection();
+		var hourcardGrossStore = me.lookupReference('hourcardGrid').getStore();
+
+		for (var i = 0; i < hourcardGrossSelection.length; i++) {
+			var hourcardGross = hourcardGrossSelection[i];
+			var recordIndex = hourcardGrossStore.indexOf(hourcardGross);
+			if (hourcardGross.get('timecardGrossId') > 0) {
+				hourcardGross.set('deleted', 1);
+				var modifiedRecordIndex = me.modifiedRecords.findIndex(function(record) {
+					return record.get('id') === hourcardGross.get('id');
+				});
+				if (modifiedRecordIndex !== -1) {
+					me.modifiedRecords.splice(modifiedRecordIndex, 1);
+				}
+				me.modifiedRecords.push(hourcardGross);
+				hourcardGrossStore.remove(hourcardGross);
+			} else {
+				hourcardGrossStore.removeAt(recordIndex);
+				for (var k = 0; k < me.modifiedRecords.length; k++) {
+					if (me.modifiedRecords[k].get('id') === hourcardGross.get('id')) {
+						me.modifiedRecords.splice(k, 1);
+					}
+				}
+			}
+		}
+		for (var i = 0; i < hourcardGrossSelection.length;i++) {
+			for (var j = 0; j < me.copyEntrieRecords.length; j++) {
+				if (me.copyEntrieRecords[j].data.id == hourcardGrossSelection[i].data.id) {
+					me.copyEntrieRecords.splice(j, 1);
+				}
+			}
+		}
+		var count = hourcardGrossStore.getCount();
+		count > 0 ? me.lookupReference('saveHourcardButton').enable() : me.lookupReference('saveHourcardButton').disable();
+		me.setDefaultValues(false, false);
+		me.setTotals(hourcardGrossStore);
+		me.renderColor();
+		var paidGross = me.lookupReference('paidGrossField').getValue();
+		if (paidGross != null && parseFloat(paidGross) > 0) {
+			me.calcGrossforLine(true);
+		}
+	},
+	onSelectHourcardGridRow : function(model, record, index, eOpts) {
+		var me = this;
+		selectedRecord = me.lookupReference('hourcardGrid').getSelection();
+		selectedRecord.length >0 ? me.lookupReference('deleteCCButton').enable() : me.lookupReference('deleteCCButton').disable();
+		if (selectedRecord.length == 1 && selectedRecord[0].data.workStartDate == selectedRecord[0].data.workEndDate) {
+			me.lookupReference('copyEntriesButton').enable();
+		} else if (selectedRecord.length > 1) {
+			me.lookupReference('copyEntriesButton').enable();
+		} else {
+			me.lookupReference('copyEntriesButton').disable();
+		}
+	},onCopyEntrieBtnClick : function (selectedRecord){
+		var me = this;
+		var timecardHeaderId = me.timecardHeaderId;
+		var batchStatus = me.batchStatus;
+		var selectedRecord = me.lookupReference('hourcardGrid').getSelection();
+		for(var i=0;selectedRecord.length;i++) {
+			for (var j = i; j < selectedRecord; j++) {
+				if (selectedRecord[i] = selectedRecord[j]) {
+					Ext.Msg.alert('warning', 'Please select records with same start and end date.', function () {
+						return;
+					});
+				}
+			}
+		}
+		if(selectedRecord.length > 10){
+			Ext.Msg.alert('Warning', 'Please select Only 10 records at a time.');
+			return;
+		}
+		var copyEntriesWindow = Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.CopyEntries');
+	},
+	onOkBtnClick: function () {
+		var me = this;
+		var hourcardGrid = Ext.ComponentQuery.query('#hourcardGrid')[0];
+		var selectedRecords = hourcardGrid.getSelection();
+		var copyEntriesStartDate = selectedRecords[0].data.workStartDate;
+		var copyEntriesStartDate = me.lookupReference('ceWorkStartDateField').getValue();
+		var copyEntriesEndDate = me.lookupReference('ceWorkEndDateField').getValue();
+
+		if (Ext.Date.diff(copyEntriesStartDate, copyEntriesEndDate, 'd') > 90) {
+			Ext.Msg.alert('Warning', 'Please select a date range less than 90 days.',function (){
+				return;
+			});
+
+		}
+		if(Ext.Date.diff(copyEntriesStartDate,new Date()) > 90){
+			Ext.Msg.alert('Warning', 'Please select a start date within 90 days in the past or future.',function (){
+				return;
+			});
+
+		}
+
+		selectedRecords.forEach(function (eachRecord) {
+			var currentDate = Ext.Date.clone(copyEntriesStartDate);
+			while (currentDate <= copyEntriesEndDate) {
+				if (!me.lookupReference('isExcludeWeekends').getValue() || !me.isWeekend(currentDate)) {
+					var isUpdate = me.isRecordUpdated(currentDate);
+					if (isUpdate) {
+						me.duplicateGrossLine(eachRecord, currentDate);
+					}else{// chcek this functionality again
+						Ext.Msg.show({
+							title : "Hour-card",
+							msg : "This has the same start date and pay type as a row already in the list. Please click 'Confirm' to add this row to the list otherwise 'Cancel'",
+							buttons : Ext.Msg.OKCANCEL,
+							buttonText : {
+								ok : 'Confirm'
+							},
+							icon : Ext.Msg.QUESTION,
+							fn : function(btn) {
+								if (btn === 'ok') {
+									me.duplicateGrossLine(eachRecord, currentDate);
+								}
+							}
+						});
+					}
+				}
+				currentDate = Ext.Date.add(currentDate, Ext.Date.DAY, 1);
+			}
+		});
+		me.getView().close();
+	},
+	isRecordUpdated: function (currentDate) {
+		var me = this;
+		var hourcardGrid = Ext.ComponentQuery.query('#hourcardGrid')[0];
+		for(var i =0; i<hourcardGrid.getStore().getData().items.length;i++){
+			var d = new Date(hourcardGrid.getStore().getData().items[i].data.workStartDate);//Ext.Date.parse(hourcardGrid.getStore().getData().items[i].data.workStartDate, 'D m/d/Y') !=  undefined ? Ext.Date.parse(hourcardGrid.getStore().getData().items[i].data.workStartDate, 'D m/d/Y') : Ext.Date.parse(hourcardGrid.getStore().getData().items[i].data.workStartDate, 'Y-m-d')
+			if(d.getDate() == currentDate.getDate() && d.getMonth() == currentDate.getMonth() && d.getFullYear() == currentDate.getFullYear()){
+				return false;
+			}
+		}
+		return true;
+	},
+	isWeekend: function (date) {
+		var day = date.getDay();
+		return day === 6 || day === 0;
+	},
+	onAfterRender: function () {
+		var me = this;
+		var hourcardGrid = Ext.ComponentQuery.query('#hourcardGrid')[0];
+		var selection = hourcardGrid.getSelection();
+		if (selection.length === 0) {
+			Ext.Msg.alert('Warning', 'Please select at least one record.');
+			return;
+		}
+		var startDate = new Date(selection[0].data.workStartDate);
+		switch (startDate.getDay()) {
+			case 5:startDate.setDate(startDate.getDate() + 3);break;
+			case 6:startDate.setDate(startDate.getDate() + 2);break;
+			default:startDate.setDate(startDate.getDate() + 1);break;
+		}
+		me.lookupReference('ceWorkStartDateField').setValue(Ext.util.Format.date(startDate, 'm/d/Y'));
+		me.lookupReference('ceWorkEndDateField').setValue(Ext.util.Format.date(startDate, 'm/d/Y'));
+		me.lookupReference('isExcludeWeekends').setValue(1);
+	},oncancelBtnClick : function(){
+		var me = this;
+		me.getView().destroy();
+	},duplicateGrossLine : function(selectedRecord,copyEntriesStartDate){
+		var me = this;
+		var hourcardGross = Ext.create('CapsPay.model.timecard.HourTimecardGross');
+		hourcardGross.set('workStartDate', Ext.util.Format.date(copyEntriesStartDate, 'Y-m-d'));
+		hourcardGross.set('workEndDate', Ext.util.Format.date(copyEntriesStartDate, 'Y-m-d'));
+		hourcardGross.set('Id', 0);
+		hourcardGross.set('timecardHeaderId', selectedRecord.data.timecardHeaderId);
+		hourcardGross.set('timecardDayId', selectedRecord.data.timecardDayId);
+		hourcardGross.set('timecardDayId', selectedRecord.data.timecardDayId);
+		hourcardGross.set('tk1Value', selectedRecord.data.tk1Value);
+		hourcardGross.set('tk2Value', selectedRecord.data.tk2Value);
+		hourcardGross.set('tk3Value', selectedRecord.data.tk3Value);
+		hourcardGross.set('tk4Value', selectedRecord.data.tk4Value);
+		hourcardGross.set('tk5Value', selectedRecord.data.tk5Value);
+		hourcardGross.set('tk6Value', selectedRecord.data.tk6Value);
+		hourcardGross.set('tk7Value', selectedRecord.data.tk7Value);
+		hourcardGross.set('tk8Value', selectedRecord.data.tk8Value);
+		hourcardGross.set('tk9Value', selectedRecord.data.tk9Value);
+		hourcardGross.set('tk10Value', selectedRecord.data.tk10Value);
+		hourcardGross.set('payTypeId', selectedRecord.data.payTypeId);
+		hourcardGross.set('payType', selectedRecord.data.payType);
+		hourcardGross.set('payTypeCode', selectedRecord.data.payTypeCode);
+		hourcardGross.set('payTypeDescription', selectedRecord.data.payTypeDescription);
+		hourcardGross.set('multiplier', selectedRecord.data.multiplier);
+		hourcardGross.set('guaranteeHours', selectedRecord.data.isShowPensionGross);
+		hourcardGross.set('workState', selectedRecord.data.workState);
+		hourcardGross.set('isMultiple', selectedRecord.data.isMultiple);
+		hourcardGross.set('isUsage', selectedRecord.data.isUsage);
+		hourcardGross.set('isOverridePayAmount', selectedRecord.data.isOverridePayAmount);
+		hourcardGross.set('isOverrideSickTimeHours', selectedRecord.data.isOverrideSickTimeHours);
+		hourcardGross.set('isHideRate', selectedRecord.data.isHideRate);
+		hourcardGross.set('isVacation', selectedRecord.data.isVacation);
+		hourcardGross.set('isHoliday', selectedRecord.data.isHoliday);
+		hourcardGross.set('isTaxable', selectedRecord.data.isTaxable);
+		hourcardGross.set('isCompable', selectedRecord.data.isCompable);
+		hourcardGross.set('isBillable', selectedRecord.data.isBillable);
+		hourcardGross.set('isFringeable', selectedRecord.data.isFringeable);
+		hourcardGross.set('isActualWork', selectedRecord.data.isActualWork);
+		hourcardGross.set('pensionHours', selectedRecord.data.pensionHours);
+		hourcardGross.set('sickTimeHours', selectedRecord.data.sickTimeHours);
+		hourcardGross.set('actualWorkHours', selectedRecord.data.actualWorkHours);
+		hourcardGross.set('contractId', selectedRecord.data.contractId);
+		hourcardGross.set('contractType', selectedRecord.data.contractType);
+		hourcardGross.set('contractName', selectedRecord.data.contractName);
+		hourcardGross.set('contractUnionId', selectedRecord.data.contractUnionId);
+		hourcardGross.set('unionId', selectedRecord.data.unionId);
+		hourcardGross.set('contractUnionScheduleId', selectedRecord.data.contractUnionScheduleId);
+		hourcardGross.set('contractUnionScheduleOccupationId', selectedRecord.data.contractUnionScheduleOccupationId);
+		hourcardGross.set('occupationCode', selectedRecord.data.occupationCode);
+		hourcardGross.set('occupationDescription', selectedRecord.data.occupationDescription);
+		hourcardGross.set('startOfWeek', selectedRecord.data.startOfWeek);
+		hourcardGross.set('endOfWeek', selectedRecord.data.endOfWeek);
+		hourcardGross.set('workLocation', selectedRecord.data.workLocation);
+		hourcardGross.set('locationId', selectedRecord.data.locationId);
+		hourcardGross.set('geoCode', selectedRecord.data.geoCode);
+		hourcardGross.set('payRate', selectedRecord.data.payRate);
+		hourcardGross.set('hourlyPayRate', selectedRecord.data.hourlyPayRate);
+		hourcardGross.set('hourlyOTRate', selectedRecord.data.hourlyOTRate);
+		hourcardGross.set('workZoneId', selectedRecord.data.workZoneId);
+		hourcardGross.set('workZone', selectedRecord.data.workZone);
+		hourcardGross.set('workStatus', selectedRecord.data.workStatus);
+		hourcardGross.set('isSickTimeAccrual', selectedRecord.data.isSickTimeAccrual);
+		hourcardGross.set('calculateRate', selectedRecord.data.calculateRate);
+		hourcardGross.set('payUnits', selectedRecord.data.payUnits);
+		hourcardGross.set('scale', selectedRecord.data.scale);
+		hourcardGross.set('payAmount', selectedRecord.data.payAmount);
+		hourcardGross.set('clientProductionJobNumberId', selectedRecord.data.clientProductionJobNumberId);
+		hourcardGross.set('productionJobNumberDescription', selectedRecord.data.productionJobNumberDescription);
+		hourcardGross.set('isProduction', selectedRecord.data.isProduction);
+		hourcardGross.set('voucherNumber', selectedRecord.data.voucherNumber);
+		hourcardGross.set('day', selectedRecord.data.day);
+		hourcardGross.set('expenseLocation', selectedRecord.data.expenseLocation);
+		hourcardGross.set('isCwftExempt', selectedRecord.data.isCwftExempt);
+		hourcardGross.set('updateCount', selectedRecord.data.updateCount);
+		hourcardGross.set('deleted', selectedRecord.data.deleted);
+		hourcardGross.set('updateUser', selectedRecord.data.updateUser);
+		hourcardGross.set('batchId', selectedRecord.data.batchId);
+		hourcardGross.set('batchType', selectedRecord.data.batchType);
+		hourcardGross.set('timecardExpenseId', selectedRecord.data.timecardExpenseId);
+		hourcardGross.set('projectLocationId', selectedRecord.data.projectLocationId);
+		hourcardGross.set('unionLocalId', selectedRecord.data.unionLocalId);
+		hourcardGross.set('productionJobNumber', selectedRecord.data.productionJobNumber);
+		hourcardGross.set('expMask', selectedRecord.data.expMask);
+		hourcardGross.set('expMaskCorp', selectedRecord.data.expMaskCorp);
+		hourcardGross.set('isCommissionable', selectedRecord.data.isCommissionable);
+		hourcardGross.set('isExpense', selectedRecord.data.isExpense);
+		hourcardGross.set('isFeesable', selectedRecord.data.isFeesable);
+		hourcardGross.set('isMisc', selectedRecord.data.isMisc);
+		hourcardGross.set('isSession', selectedRecord.data.isSession);
+		hourcardGross.set('isSupplementalPay', selectedRecord.data.isSupplementalPay);
+		hourcardGross.set('revMask', selectedRecord.data.revMask);
+		hourcardGross.set('sortOrder', selectedRecord.data.sortOrder);
+		hourcardGross.set('projectEmployeeId', selectedRecord.data.projectEmployeeId);
+		hourcardGross.set('locationCode', selectedRecord.data.locationCode);
+		hourcardGross.set('isShowLocation', selectedRecord.data.isShowLocation);
+		hourcardGross.set('eorEmployeeId', selectedRecord.data.eorEmployeeId);
+		hourcardGross.set('ssn', selectedRecord.data.ssn);
+		hourcardGross.set('firstName', selectedRecord.data.firstName);
+		hourcardGross.set('lastName', selectedRecord.data.lastName);
+		hourcardGross.set('userId', selectedRecord.data.userId);
+		hourcardGross.set('isDeductionCalculated', selectedRecord.data.isDeductionCalculated);
+		hourcardGross.set('isContractActive', selectedRecord.data.isContractActive);
+		hourcardGross.set('pensionGross', selectedRecord.data.isContractUnionActive);
+		hourcardGross.set('pensionUnits', selectedRecord.data.pensionUnits);
+		hourcardGross.set('mp1Units', selectedRecord.data.mp1Units);
+		hourcardGross.set('mp2Units', selectedRecord.data.mp2Units);
+		hourcardGross.set('isMealCon', selectedRecord.data.isMealCon);
+		hourcardGross.set('mealCon', selectedRecord.data.mealCon);
+		hourcardGross.set('payTypeCodeDescription', selectedRecord.data.payTypeCodeDescription);
+        hourcardGross.commit();
+		var hourcardGrossStore =Ext.ComponentQuery.query('#hourcardGrid')[0].getStore();
+		hourcardGrossStore.add(hourcardGross);
+		me.copyEntrieRecords.push(hourcardGross);
+	},
+
+	calcGrossforLine: function (onDeletedClick) {
+		var me = this;
+		var paidGross = me.lookupReference('paidGrossField').getValue();
+		var timecardGrossList = me.getStore('hourTimecardList');
+		var hourcardSele = me.lookupReference('hourcardGrid').getSelection();
+		var calcRate = me.calcRateforPaidGross();
+		var total = 0.00;
+		for (var i = 0; i < timecardGrossList.getCount(); i++ ) {
+			var hourcardGross = timecardGrossList.getAt(i);
+			var scale = hourcardGross.get('scale');
+			hourcardGross.set('payRate', calcRate);
+			hourcardGross.set('calcPayRate', calcRate);
+			hourcardGross.set('hourlyPayRate', calcRate);
+			var payAmount = (calcRate * scale * 8).toFixed(4);
+			hourcardGross.set('payAmount', payAmount);
+			total = total + parseFloat(payAmount);
+			hourcardGross.commit();
+			if (onDeletedClick) {
+				me.modifiedRecords.push(hourcardGross);
+			}
+		}
+		me.lookupReference('totalGrossField').setText('Total Gross: ' + Math.round(total));
+		me.lookupReference('totalGrossAmount').setValue(Math.round(total));
+	},
+
+	calcRateforPaidGross: function () {
+		var me = this;
+		var hourcardGrossStoreItems = Ext.ComponentQuery.query('#hourcardGrid')[0].getStore().data.items;
+		var paidGross = me.lookupReference('paidGrossField').getValue();
+		var grossMultiplierScales = 0;
+		for (var i = 0; i < hourcardGrossStoreItems.length; i++) {
+			var record = hourcardGrossStoreItems[i].data;
+			grossMultiplierScales = grossMultiplierScales + parseFloat(record.scale);
+		}
+		var calcRate = (paidGross / (grossMultiplierScales * 8)).toFixed(4);
+		return calcRate;
 	}
 });

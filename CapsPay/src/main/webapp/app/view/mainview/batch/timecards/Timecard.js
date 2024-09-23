@@ -8,7 +8,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 	extend : 'Ext.container.Container',
 	xtype : 'batch-timecard',
 	title : 'Timecards',
-	requires : ['Ext.container.Container', 'CapsPay.view.mainview.batch.timecards.TimecardController', 'CapsPay.view.mainview.batch.timecards.TimecardModel', 'CapsPay.view.mainview.batch.timecards.TimecardForm', 'CapsPay.view.common.CustomGrid'],
+	requires : ['Ext.container.Container', 'CapsPay.view.mainview.batch.timecards.TimecardController', 'CapsPay.view.mainview.batch.timecards.TimecardModel', 'CapsPay.view.mainview.batch.timecards.TimecardForm', 'CapsPay.view.common.CustomGrid',
+		'Ext.grid.plugin.CellEditing'],
 	controller : 'batch-timecard-viewctrl',
 	viewModel : {
 		type : 'batch-timecard-viewmodel'
@@ -16,6 +17,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 	// added property to get the grid object and form dynamically
 	gridReference : 'timecardGrid',
 	formReference : 'timecardForm',
+
 	// End
 	layout : {
 		type : 'border',
@@ -26,11 +28,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 		region : 'center',
 		xtype : 'customgrid',
 		enableGridFilter : true,
+		enablePGCellEditing : true,
 		viewConfig : {
 			enableTextSelection:true,
 			getRowClass : function(record, rowIndex, rowParams, store) {
 				if (record.get('isErrored') === 1 && !Helper.isClientUser()) {
 					return 'bw-grid-adjustment-cp';
+				}
+
+				if (record.get('isErrored') === 5 && !Helper.isClientUser()) {
+					return 'bw-grid-cp';
 				}
 				if (record.get('batchType') == 'Adjustment' || record.get('batchType') == "Reissue-Checks") {
 					if (record.get('isChecksPrinted') === 1) {
@@ -229,7 +236,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				handler : 'onDeleteTimecardBtnClick',
 				reference : 'deleteTimecardBtn'
 			},
-
+			{
+				xtype : 'button',
+				text : 'Save PaidGross',
+				iconCls : 'unions-icon',
+				disabled: true,
+				hidden: true,
+				handler : 'onSavePaidGrossBtnClick',
+				reference : 'savePaidGrossBtn',
+				itemId : 'savePaidGrossBtn'
+			},
 			/*
 			 * { xtype : 'tbseparator', reference : 'deleteTimecardBtnSep' },
 			 */
@@ -374,6 +390,26 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			hidden : true,
 			dataIndex : 'workLocation',
 			filterField : true
+		},{
+			text : 'Paid Gross',
+			minWidth : 100,
+			align : 'right',
+			reference : 'paidGrossEditable',
+			renderer : Ext.util.Format.usMoney,
+			dataIndex : 'paidGross',
+			itemId : 'paidGrossCls',
+			filterField : true,
+			editor : {
+				xtype : 'customnumberfield',
+				decimalPrecision : 2,
+				allowBlank : false,
+				name : 'paidGross ',
+				minValue : 0,
+				maxValue : 999999999
+			},
+			listeners : {
+				onChange : 'onPaidGrossChange'
+			}
 		}, {
 			text : 'Total Gross',
 			minWidth : 150,
@@ -381,6 +417,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			dataIndex : 'totalGross',
 			renderer : Ext.util.Format.numberRenderer('0.00'),
 			filterField : true
+		}, {
+			text : 'Status',
+			minWidth : 150,
+			dataIndex : 'timecardStatus',
+			reference: 'statusColumn',
+			filterField : true,
+			hidden : true
 		}, {
 			text : 'Estimated Gross',
 			minWidth : 150,

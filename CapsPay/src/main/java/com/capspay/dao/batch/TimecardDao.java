@@ -17,6 +17,7 @@ import com.capspay.dto.security.ClientUserEmailDto;
 import com.capspay.dto.timecard.AutomationInput;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.FileInputDto;
+import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.model.timecard.TimecardHeader;
 
 public interface TimecardDao {
@@ -127,6 +128,6 @@ public interface TimecardDao {
 
 	Integer isFileUploaded(Long batchId);
 
-
 	Integer getFileInputIdByFileName(String fileName) throws  Exception;
+	void saveTimecardHeader(TimecardHeader timecardHeader);
 }

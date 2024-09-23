@@ -4,14 +4,13 @@ import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.PayrollSourceDto;
 import com.capspay.dto.eor.PayrollInputDataDto;
-import com.capspay.dto.projects.BatchDefaultDto;
-import com.capspay.dto.projects.BatchDto;
-import com.capspay.dto.projects.BatchLastUpdatedByDto;
+import com.capspay.dto.projects.*;
 import com.capspay.dto.timecard.BatchFileUploadDto;
+import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
 import com.capspay.model.batch.FileInput;
 import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.BatchDefault;
-
+import com.capspay.model.projects.BatchGrossDefaults;
 import java.util.List;
 import java.util.Map;
 
@@ -119,4 +118,11 @@ public interface BatchDao {
 	List<FileInput> getFileInputData(Long batchId);
 
 	void deleteBatchFee(Long batchId,Integer updatedUser);
+
+	List<BatchGrossDefaultHeaderDto> getBatchGrossDefaultList(Long batchId);
+	void saveOrUpdateBatchGrossDefaults(BatchGrossDefaults batchGrossDefaults);
+	Integer isbatchHasDefaults(Long batchId);
+	void deleteBatchGrossDefaults(Integer identifier,Long batchId, Integer isDeleteAll, Integer updatedBy);
+	String getWorkStartDateByBatchId(Integer batchId);
+	List<TimecardPaidGrossHeaderDto> checkForExistingTimecards(Long batchId);
 }

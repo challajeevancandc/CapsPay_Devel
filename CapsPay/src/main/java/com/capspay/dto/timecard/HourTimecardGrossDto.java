@@ -114,7 +114,12 @@ public class HourTimecardGrossDto implements Serializable {
 	private BigDecimal pensionUnits = BigDecimal.ZERO;
 	private Integer isExemptIndicator;
 	private Integer isRegularPay;
-	
+	private Integer IsRateLessThanExemptWage;
+	private Integer isHomeState;
+	private Integer isExpenseIndicator = 0;
+
+	private Integer expenseOnly = 0;
+	private Integer isWorkedHours;
 	public Long getTimecardGrossId() {
 		return timecardGrossId;
 	}
@@ -953,6 +958,49 @@ public class HourTimecardGrossDto implements Serializable {
 
 	public void setIsRegularPay(Integer isRegularPay) {
 		this.isRegularPay = isRegularPay;
+	}
+
+	public Integer getIsHomeState() {
+		return isHomeState;
+	}
+
+	public void setIsHomeState(Integer isHomeState) {
+		this.isHomeState = isHomeState;
+	}
+
+	public int getIsExpenseIndicator() {
+		return isExpenseIndicator;
+	}
+
+	public void setIsExpenseIndicator(int isExpenseIndicator) {
+		this.isExpenseIndicator = isExpenseIndicator;
+	}
+
+	public Integer getExpenseOnly() {
+		return expenseOnly;
+	}
+
+	public void setExpenseOnly(Integer expenseOnly) {
+		this.expenseOnly = expenseOnly;
+	}
+	public Integer getIsWorkedHours() {
+		return isWorkedHours;
+	}
+
+	public void setIsWorkedHours(Integer isWorkedHours) {
+		this.isWorkedHours = isWorkedHours;
+	}
+
+	public Integer getIsRateLessThanExemptWage() {
+		return IsRateLessThanExemptWage;
+	}
+
+	public void setIsRateLessThanExemptWage(Integer isRateLessThanExemptWage) {
+		IsRateLessThanExemptWage = isRateLessThanExemptWage;
+	}
+
+	public void setIsExpenseIndicator(Integer isExpenseIndicator) {
+		this.isExpenseIndicator = isExpenseIndicator;
 	}
 }
 

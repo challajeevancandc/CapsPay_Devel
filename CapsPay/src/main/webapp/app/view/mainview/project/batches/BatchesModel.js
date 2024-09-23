@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.project-batches-viewmodel',
-	requires : ['CapsPay.model.project.Batches', 'CapsPay.model.project.BatchDefault', 'CapsPay.model.setup.Office', 'CapsPay.model.project.ProjectLocationCombo'],
+	requires : ['CapsPay.model.project.Batches', 'CapsPay.model.project.BatchDefault', 'CapsPay.model.setup.Office', 'CapsPay.model.project.BatchGrossDefaults','CapsPay.model.project.ProjectLocationCombo','CapsPay.model.project.ProjectLocations'],
 	stores : {
 		batchesList : {
 			model : 'CapsPay.model.project.Batches',
@@ -168,6 +168,19 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 				}
 			}
 		},
+
+		projectLocationList : {
+			model : 'CapsPay.model.project.BatchGrossDefaults',
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'projectLocationController/getProjectWorkLocationComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
 		
 		shootDaysComboList : {
 			fields : [{
@@ -229,6 +242,18 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesModel', {
 			}
 			// ...
 			]
+		},
+		gridrecordlist : {
+			model : 'CapsPay.model.project.BatchGrossDefaults',
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : '',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
 		},
 
 		// for Batch Status Combo list

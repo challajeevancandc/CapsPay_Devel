@@ -106,8 +106,10 @@ public class BatchDto implements Serializable {
 	private String clientType;
 	private Integer isExternalUser;
 	private String warnings;
-
 	private Integer reportGroupId;
+	private Date workEndDate;
+	private Integer isExcludeWeekends;
+	private Integer isCombinedToOneLine;
 
 	public Long getBatchId() {
 		return batchId;
@@ -803,5 +805,29 @@ public class BatchDto implements Serializable {
 
 	public void setReportGroupId(Integer reportGroupId) {
 		this.reportGroupId = reportGroupId;
+	}
+
+	public Date getWorkEndDate() {
+		return workEndDate;
+	}
+
+	public void setWorkEndDate(Date workEndDate) {
+		this.workEndDate = workEndDate;
+	}
+
+	public Integer getIsExcludeWeekends() {
+		return isExcludeWeekends;
+	}
+
+	public void setIsExludeWeekend(Integer isExcludeWeekends) {
+		this.isExcludeWeekends = isExcludeWeekends;
+	}
+
+	public Integer getIsCombinedToOneLine() {
+		return isCombinedToOneLine;
+	}
+
+	public void setIsCombinedToOneLine(Integer isCombinedToOneLine) {
+		this.isCombinedToOneLine = isCombinedToOneLine;
 	}
 }

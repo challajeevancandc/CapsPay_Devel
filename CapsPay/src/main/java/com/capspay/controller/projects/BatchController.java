@@ -1,5 +1,30 @@
 package com.capspay.controller.projects;
 
+import java.net.URLEncoder;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import javax.servlet.http.HttpServletResponse;
+
+import com.capspay.dao.projects.PayrollInputDao;
+import com.capspay.dto.projects.*;
+import com.capspay.model.projects.BatchGrossDefaults;
+import org.apache.commons.lang.StringEscapeUtils;
+import org.apache.http.HttpResponse;
+import org.json.simple.JSONObject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.controller.common.CommonController;
 import com.capspay.dao.batch.TimecardDao;
@@ -11,9 +36,9 @@ import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.PayrollSourceDto;
 import com.capspay.dto.eor.UploadBatchFMSDto;
-
 import com.capspay.dto.projects.*;
 import com.capspay.dto.timecard.BatchFileUploadDto;
+import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
 import com.capspay.quartz.schedule.CreateOrgServiceV2;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.FileDataVO;
@@ -31,6 +56,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+
+import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.net.URLEncoder;
 import java.util.ArrayList;
@@ -38,6 +65,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import com.capspay.dto.projects.BatchGrossDefaultDetailDto;
+import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.FileStatusEnum;
+import com.capspay.utils.HttpClientUtil;
+import com.capspay.utils.ReviewFileUploadUtilEnum;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 @RestController
 public class BatchController extends ErrorHandlingController {
@@ -323,4 +357,43 @@ public class BatchController extends ErrorHandlingController {
 
 	}
 
+	@RequestMapping(value = "/batchController/getBatchGrossDefaultList", method = RequestMethod.GET,headers = "Accept=application/json")
+	public @ResponseBody
+	List<BatchGrossDefaultHeaderDto> getBatchGrossDefaultList(Long batchId) throws Exception {
+		return batchService.getBatchGrossDefaultList(batchId);
+	}
+
+	@RequestMapping(value = "/batchController/saveOrUpdateBatchGrossHeader", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	BatchGrossDefaultDetailDto saveOrUpdateBatchGrossHeader(@RequestBody BatchGrossDefaultDetailDto batchGrossDefaultDetailDto) throws Exception {
+		return batchService.saveOrUpdateBatchGrossHeader(batchGrossDefaultDetailDto);
+	}
+
+	@RequestMapping(value = "/batchController/saveOrUpdateBatchDefaultDetail", method = RequestMethod.POST,headers = "Accept=application/json")
+	public @ResponseBody
+	List<BatchGrossDefaultHeaderDto> saveOrUpdateBatchDefaultDetail(@RequestBody List<BatchGrossDefaultsDto> batchGrossDefaultsDto) throws Exception {
+		batchService.saveOrUpdateBatchDefaultDetail(batchGrossDefaultsDto);
+		List<BatchGrossDefaultHeaderDto> batchDefaultsDto = new ArrayList<BatchGrossDefaultHeaderDto>();
+
+		batchDefaultsDto = batchService.getBatchGrossDefaultList(batchGrossDefaultsDto.get(0).getBatchId());
+		List<TimecardPaidGrossHeaderDto> timecardPaidGrossHeaderDtos = batchService.checkForExistingTimecards(batchGrossDefaultsDto.get(0).getBatchId());
+		if(timecardPaidGrossHeaderDtos!=null && !timecardPaidGrossHeaderDtos.isEmpty()) {
+			for (TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto: timecardPaidGrossHeaderDtos) {
+				timecardPaidGrossHeaderDto.setUpdateUser(batchGrossDefaultsDto.get(0).getUpdatedBy());
+			}
+			batchDefaultsDto.get(0).setTimecardPaidGrossHeaderDtos(timecardPaidGrossHeaderDtos);
+		}
+		return batchDefaultsDto;
+	}
+	@RequestMapping(value = "/batchController/deleteBatchDefaultDetail", method = RequestMethod.POST,headers = "Accept=application/json")
+	public @ResponseBody
+	List<BatchGrossDefaultsDto> deleteBatchGrossDefaultDetail(@RequestBody List<BatchGrossDefaultsDto> batchGrossDefaultsDto) throws Exception {
+		batchService.deleteBatchGrossDefaults(batchGrossDefaultsDto);
+		return batchGrossDefaultsDto;
+	}
+	@RequestMapping(value = "/batchController/updatePaidGrossForTimecards", method = RequestMethod.POST,headers = "Accept=application/json")
+	public @ResponseBody List<TimecardPaidGrossHeaderDto> updatePaidGrossForTimecards(@RequestBody List<TimecardPaidGrossHeaderDto> timecardPaidGrossHeaderDtos) throws Exception {
+		batchService.updatePaidGrossForTimecards(timecardPaidGrossHeaderDtos);
+		return timecardPaidGrossHeaderDtos;
+	}
 }

@@ -1,5 +1,6 @@
 package com.capspay.service.batch.Impl;
 
+import static com.capspay.controller.ErrorHandlingController.encodeClass;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.ApplicationConstants.PERCENT;
 import static com.capspay.utils.ApplicationConstants.STR_COMMA;
@@ -7,6 +8,7 @@ import static com.capspay.utils.ApplicationConstants.Valid_Name_Pattern;
 import static com.capspay.utils.ApplicationConstants.Filename_Empty;
 import static com.capspay.utils.ApplicationConstants.Validated_Filename_Empty;
 import static com.capspay.utils.HtgConstants.HOMESTATE;
+import static com.capspay.utils.HtgConstants.HTG;
 
 import java.io.File;
 import java.lang.reflect.InvocationTargetException;
@@ -22,7 +24,24 @@ import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dao.timecard.FringeDao;
 import com.capspay.dto.common.PayrollInputCrewTimecardDto;
 import com.capspay.service.timecard.FringeService;
+import com.capspay.service.timecard.HourTimecardService;
+import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.TimecardIoService;
+import com.capspay.controller.timecard.HourTimecardController;
+import com.capspay.dao.projects.PayrollInputDao;
+import com.capspay.dao.setup.ContractUnionDao;
+import com.capspay.dto.combo.*;
+import com.capspay.dto.common.PayrollInputCrewTimecardDto;
+import com.capspay.controller.timecard.HourTimecardController;
+import com.capspay.dao.projects.PayrollInputDao;
+import com.capspay.dao.setup.ContractUnionDao;
+import com.capspay.dto.combo.*;
+import com.capspay.dto.common.PayrollInputCrewTimecardDto;
+import com.capspay.dto.projects.*;
+import com.capspay.dto.timecard.*;
+import com.capspay.model.setup.Contract;
+import com.capspay.service.setup.ContractUnionScheduleService;
+import com.capspay.dto.timecard.TimecardHeaderDto;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang.StringUtils;
 import org.apache.http.HttpEntity;
@@ -62,22 +81,12 @@ import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.batch.TimecardHeaderDetailsDto;
 import com.capspay.dto.client.ClientEmployeeDto;
 import com.capspay.dto.client.IpcpResponseDto;
-import com.capspay.dto.combo.BatchComboDto;
-import com.capspay.dto.combo.ReportComboDto;
-import com.capspay.dto.combo.SagTypeDto;
 import com.capspay.dto.eor.EorEmployeeCloneSSNListDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
-import com.capspay.dto.projects.CoordinatorDataDto;
-import com.capspay.dto.projects.ETCProjectAdminDataDto;
-import com.capspay.dto.projects.ProjectEmployeeDto;
-import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
 import com.capspay.dto.reports.SubmitReportAuditDto;
 import com.capspay.dto.security.ClientUserEmailDto;
-import com.capspay.dto.timecard.CrewTimecardDayDto;
-import com.capspay.dto.timecard.CrewTimecardHeaderDto;
-import com.capspay.dto.timecard.FileInputDto;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.common.Note;
 import com.capspay.model.eor.TimecardMessage;
@@ -182,6 +191,24 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 
 	@Autowired
 	TimecardIoService timecardIoService;
+
+	@Autowired
+	ContractUnionDao contractUnionDao;
+
+	@Autowired
+	HourTimecardController hourTimecardController;
+
+	@Autowired
+	ContractUnionScheduleService contractUnionScheduleService;
+
+	@Autowired
+	TimecardService timecardService;
+
+	@Autowired
+	HourTimecardService hourTimecardService;
+
+	@Autowired
+	HtgDeductionService htgDeductionService;
 
 	@Override
 	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize, String filter) throws Exception {
@@ -1590,8 +1617,31 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	@Override
 	public void isFileUploaded(Long batchId) throws Exception {
 		Integer isExists = timecardDao.isFileUploaded(batchId);
-		if(("1".equals(CommonUtil.nullCheck(isExists+"")))){
+		if (("1".equals(CommonUtil.nullCheck(isExists + "")))) {
 			throw new Exception("File is already uploaded for this batch");
 		}
+	}
+	@Override
+	@Transactional(propagation = Propagation.REQUIRED)
+	public void updateTimeCardStatus(TimecardPaidGrossHeaderDto timecardHeaderDto, Integer queueStatus) throws Exception {
+		TimecardHeader timecardHeader = getEntityById(TimecardHeader.class, timecardHeaderDto.getTimecardHeaderId());
+		if (queueStatus == 5) {
+			timecardHeader.setCalcError(1);
+			timecardHeader.setStatus(4);
+		} else {
+			timecardHeader.setStatus(queueStatus);
+		}
+	}
+	@Override
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	public void updateTimeCardStatusFirst(TimecardPaidGrossHeaderDto timecardHeaderDto, Integer queueStatus) throws Exception {
+		TimecardHeader timecardHeader = getEntityById(TimecardHeader.class, timecardHeaderDto.getTimecardHeaderId());
+		timecardHeader.setStatus(queueStatus);
+		timecardHeader.setUpdateUser(timecardHeaderDto.getUpdateUser());
+		timecardHeader.setUpdateDatetime(new Date());
+		if (timecardHeader.getPaidGross() == null) {
+			timecardHeader.setPaidGross(new BigDecimal(0));
+		}
+		timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 	}
 }

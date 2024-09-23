@@ -20,10 +20,14 @@ import java.util.zip.ZipOutputStream;
 import java.util.Arrays;
 
 import javax.servlet.http.HttpServletResponse;
-
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
+import com.capspay.dao.batch.TimecardDao;
+import com.capspay.dao.client.ClientCoordinatorDao;
+import com.capspay.dao.projects.PayrollInputDao;
+import com.capspay.dto.client.ClientCoordinatorDto;
+import com.capspay.dto.projects.BatchGrossDefaultDetailDto;
+import com.capspay.dto.security.ClientUserEmailDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
-import com.capspay.model.common.APILog;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.io.FileUtils;
@@ -41,6 +45,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.capspay.controller.ErrorHandlingController;
@@ -508,9 +513,9 @@ public class TimecardController extends ErrorHandlingController {
 											crewTimecardDao.updateCOIExpireMailSentOn(crewTimecardDto.getTimecardHeaderId());
 											commonDao.saveAPILog(methodName, "Computing Batch", "mail sent and TCHeader table updated fro TCHeaderId" +crewTimecardDto.getTimecardHeaderId(),updatedUser);
 										}
-										
+
 									}
-									
+
 									TimeCardMessageDto htgDto = new TimeCardMessageDto();
 									htgDto.setBatchId(crewTimecardDto.getBatchId());
 									htgDto.setComputeMessage(coiWarningMsg);
@@ -521,7 +526,7 @@ public class TimecardController extends ErrorHandlingController {
 									htgDto.setCreatedOn(DateUtil.getFullDate());
 									htgDto.setProcessType("HTG");
 									messageList.add(htgDto);
-									
+
 								}
 							}
 
@@ -553,6 +558,8 @@ public class TimecardController extends ErrorHandlingController {
 						}
 					}
 				}
+
+
 				// save HTG messages
 				if (messageList != null && !messageList.isEmpty()) {
 					timecardService.insertHtgMessages(messageList);

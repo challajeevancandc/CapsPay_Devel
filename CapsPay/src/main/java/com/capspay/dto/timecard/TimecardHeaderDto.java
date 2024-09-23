@@ -105,6 +105,14 @@ public class TimecardHeaderDto implements Serializable {
 	private String source;
 	private Integer eorId;
 	private int isMinWageError = 0;
+	private BigDecimal paidGross = BigDecimal.ZERO;
+	private String status;
+
+	private String timecardStatus;
+
+	private Integer batchErrorCount;
+
+	private Integer isBatchDefault = 0;
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
@@ -831,5 +839,36 @@ public class TimecardHeaderDto implements Serializable {
 
 	public void setIsMinWageError(int isMinWageError) {
 		this.isMinWageError = isMinWageError;
+	}
+	public BigDecimal getPaidGross() {
+		return paidGross;
+	}
+
+	public void setPaidGross(BigDecimal paidGross) {
+		this.paidGross = paidGross;
+	}
+
+	public String getTimecardStatus() {
+		return timecardStatus;
+	}
+
+	public void setTimecardStatus(String timecardStatus) {
+		this.timecardStatus = timecardStatus;
+	}
+
+	public Integer getBatchErrorCount() {
+		return batchErrorCount;
+	}
+
+	public void setBatchErrorCount(Integer batchErrorCount) {
+		this.batchErrorCount = batchErrorCount;
+	}
+
+	public Integer getIsBatchDefault() {
+		return isBatchDefault;
+	}
+
+	public void setIsBatchDefault(Integer isBatchDefault) {
+		this.isBatchDefault = isBatchDefault;
 	}
 }

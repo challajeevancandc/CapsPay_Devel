@@ -10,6 +10,12 @@ CREATE PROCEDURE [CapsPay].[usp_get_hour_card_data] (@P_Timecard_Header_Id BIGIN
 AS
   BEGIN
       SET TRAN Isolation Level READ Uncommitted;
+	  
+		DECLARE @V_isBatchDefault BIT =0
+		SELECT @V_isBatchDefault=1 FROM  capspay.TC_timecard_header tch
+                inner join CapsPay.Pa_Batch_Gross_Defaults pbd  on pbd.batch_id = tch.batch_id
+                WHERE tch.timecard_header_id = @P_Timecard_Header_Id
+               and tch.is_deleted = 0
 
       --Gross
       SELECT          DISTINCT
@@ -105,7 +111,10 @@ AS
 					  tcg.G_Pension_Gross AS pensionGross,
 					  tcg.G_Pension_Units AS pensionUnits,
 					  pt.is_regular_pay as isRegularPay,
-						sched.Is_Exempt_Ind as isExemptIndicator
+						sched.Is_Exempt_Ind as isExemptIndicator,
+                        @V_isBatchDefault as isBatchDefault,
+			ISNULL(pt.is_worked_hours,0)  AS isWorkedHours
+
       FROM            Capspay.Tc_Timecard_Header tch
       JOIN            Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                      AND tcd.is_deleted = 0
@@ -142,3 +151,4 @@ AS
   END
 
 GO 
+

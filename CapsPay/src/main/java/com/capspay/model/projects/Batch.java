@@ -201,6 +201,15 @@ public class Batch implements Serializable {
 	@Column(name = "Report_Group_Id")
 	private Integer reportGroupId;
 
+	@Column(name = "Work_End_Date")
+	private String workEndDate;
+
+	@Column(name = "Is_Exclude_Weekends")
+	private Integer isExcludeWeekends;
+
+	@Column(name = "Is_Combine_To_One_Line")
+	private Integer isCombineToOneLine;
+
 	public Long getBatchId() {
 		return batchId;
 	}
@@ -679,5 +688,29 @@ public class Batch implements Serializable {
 
 	public void setReportGroupId(Integer reportGroupId) {
 		this.reportGroupId = reportGroupId;
+	}
+
+	public String getWorkEndDate() {
+		return workEndDate;
+	}
+
+	public void setWorkEndDate(String workEndDate) {
+		this.workEndDate = workEndDate;
+	}
+
+	public Integer getIsExcludeWeekends() {
+		return isExcludeWeekends;
+	}
+
+	public void setIsExcludeWeekends(Integer isExcludeWeekends) {
+		this.isExcludeWeekends = isExcludeWeekends;
+	}
+
+	public Integer getIsCombineToOneLine() {
+		return isCombineToOneLine;
+	}
+
+	public void setIsCombineToOneLine(Integer isCombineToOneLine) {
+		this.isCombineToOneLine = isCombineToOneLine;
 	}
 }

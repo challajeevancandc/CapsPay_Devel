@@ -545,7 +545,10 @@ AS
 													   Ssn,
 													   First_Name,
 													   Last_Name,
-													   Source
+													   Paid_Gross,
+
+													   Source,
+													   Is_Batch_Default
                                                    )
                         SELECT DISTINCT Tch.Location_Id ,
                                Tch.Project_Location_Id ,
@@ -618,7 +621,10 @@ AS
 							   Tch.Ssn,
 							   Tch.First_Name,
 							   Tch.Last_Name,
-							   'Clone' as Source
+							   Tch.paid_gross,
+							   'Clone' as Source,
+							   Tch.Is_Batch_Default
+
                         FROM   CapsPay.Tc_Timecard_Header Tch
                                INNER JOIN #tmp_employee_details empd ON empd.Clone_Timecard_Header_Id = Tch.Timecard_Header_Id
                                INNER JOIN (   SELECT   Clone_Timecard_Header_Id ,

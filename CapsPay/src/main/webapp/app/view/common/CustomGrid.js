@@ -37,6 +37,7 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 	btnCopy : null,
 	btnDuplicate : null,
 	btnClearFilter : null,
+	enablePGCellEditing : false,
 	/* end */
 	// config property to enable the pagination
 	enablePaging : {
@@ -268,6 +269,41 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 			};
 			me.plugins.push(multisearch);
 		}
+		// Edit Paid Gross Logic for TimeCard screen
+		if (me.enablePGCellEditing) {
+			me.plugins.push(Ext.create('Ext.grid.plugin.CellEditing', {
+				clicksToEdit : 1,
+				pluginId : 'cellplugin',
+				listeners : {
+					beforeedit : function(editor, context) {
+						var timecardview = Ext.ComponentQuery.query('#timecardGridItemId')[0];
+						var itemsView = Ext.ComponentQuery.query('batch-timecard')[0];
+						var selectedList = timecardview.getSelectionModel().getSelection()[0].data;
+						var index = timecardview.getStore().find('timecardHeaderId', selectedList.timecardHeaderId);
+						var status = timecardview.getStore().getData().getAt(index).get('timecardStatus');
+						if (selectedList.isBatchDefault != 1 || selectedList.timecardType != 'HRC') {
+							return false;
+						}
+						if (status == 'PROCESSED' || status == 'ERRORED' || status == '') {
+							return true;
+						} else {
+							return false;
+						}
+					},
+					afteredit: function(editor, ctx, rec, index) {
+						var timecardview = Ext.ComponentQuery.query('#timecardGridItemId')[0];
+						var itemsView = Ext.ComponentQuery.query('batch-timecard')[0];
+						var selectedList = timecardview.getSelectionModel().getSelection()[0].data;
+						itemsView.getController().onSavePaidGrossBtnClick();
+						// get the index value
+						var index = timecardview.getStore().find('timecardHeaderId', selectedList.timecardHeaderId);
+						timecardview.getStore().getData().getAt(index).set('paidGross' ,ctx.value);
+						timecardview.getStore().getData().getAt(index).set('timecardStatus' ,'QUEUE');
+						timecardview.getStore().getData().getAt(index).set('isErrored', 5)
+					}
+				}
+			}));
+		}
 		me.callParent();
 
 		// Apply grid column level filtering
@@ -337,5 +373,4 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 		if (currentGrid.btnCopy)
 			currentGrid.btnCopy.setDisabled(true);
 	}
-
 });

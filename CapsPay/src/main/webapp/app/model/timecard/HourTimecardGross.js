@@ -279,5 +279,8 @@ Ext.define('CapsPay.model.timecard.HourTimecardGross', {
 	}, {
 		name : 'isRegularPay',
 		type : 'int'
+	},{
+		 name : 'isWorkedHours',
+		 type : 'int'
 	}]
 });

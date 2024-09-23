@@ -25,7 +25,6 @@ AS
     BEGIN
         DECLARE @Sql NVARCHAR(4000);
         DECLARE @payroll_source VARCHAR(100);
-
         DROP TABLE IF EXISTS #tmp_scale_rate_exists;
         DROP TABLE IF EXISTS #tmp_eff_scale_rate_msg;
         DROP TABLE IF EXISTS #tc_list;
@@ -54,6 +53,7 @@ AS
                 jobTitle                        VARCHAR(500),
                 totalGross                      DECIMAL(32, 6) NULL,
                 estimatedGross                  DECIMAL(32, 6) NULL,
+				PaidGross						DECIMAL(32,6)  NULL,
                 timecardType                    VARCHAR(20)    NULL,
                 previousTimecardType            VARCHAR(20)    NULL,
                 batchId                         BIGINT,
@@ -96,7 +96,9 @@ AS
                 isForceGarnRefund               BIT            NULL,
                 adjustmentReason                VARCHAR(100)   NULL,
                 isErrored                       INT            NULL,
-                payrollSourceId                 TINYINT
+                payrollSourceId                 TINYINT,
+				isBatchDefault 					BIT            NULL,
+				timecardStatus							VARCHAR(100)   NULL
             );
 
         --scale rate check for schedule occupation based on effective date
@@ -311,6 +313,7 @@ AS
                             ISNULL(Tc_occ_desc.occ_desc, '***')                                                        AS jobTitle,
                             ISNULL(tch.Total_Gross, 0) + ISNULL(tch.Total_Expenses, 0) + ISNULL(tch.Total_Otherpay, 0) AS totalGross,
                             ISNULL(tch.Estimated_Gross, 0)                                                             AS estimatedGross,
+							ISNULL(tch.Paid_Gross,0)																   AS PaidGross,
                             ISNULL(tc_type.Timecard_Type, '')                                                          AS timecardType,
                             ISNULL(prev_tc_type.Timecard_Type, '')                                                     AS previousTimecardType,
                             tch.Batch_Id                                                                               AS batchId,
@@ -452,7 +455,11 @@ AS
                             ISNULL(tch_adj.Is_Force_Garnishments_Refund, 0)                                            AS isForceGarnRefund,
                             ISNULL(tch_adj.Adjustment_Reason, '')                                                      AS adjustmentReason,
                             ISNULL(tch.Is_Calc_Error, 0)                                                               AS isErrored,
-                            ISNULL(pb.Payroll_Soruce_Id, 0)                                                            AS payrollSourceId
+                            ISNULL(pb.Payroll_Soruce_Id, 0)                                                            AS payrollSourceId,
+							tch.Is_Batch_Default 														   			   AS isBatchDefault,
+							IIF(ISNULL(tch.status,0)=0,'',IIF(tch.Status=1,'QUEUE',
+							IIF(tch.Status=2,'RUNNING', IIF(tch.Status=3,'PROCESSED',
+							IIF(tch.Status=4,'ERRORED',''))))) AS status
                     --INTO            #tc_list
                     FROM
                             CapsPay.Tc_Timecard_Header            tch
@@ -581,6 +588,7 @@ AS
                             ISNULL(Tc_occ_desc.occ_desc, '***')                                                        AS jobTitle,
                             ISNULL(tch.Total_Gross, 0) + ISNULL(tch.Total_Expenses, 0) + ISNULL(tch.Total_Otherpay, 0) AS totalGross,
                             ISNULL(tch.Estimated_Gross, 0)                                                             AS estimatedGross,
+							ISNULL(tch.Paid_Gross,0)																   AS PaidGross,
                             ISNULL(tc_type.Timecard_Type, '')                                                          AS timecardType,
                             ISNULL(prev_tc_type.Timecard_Type, '')                                                     AS previousTimecardType,
                             tch.Batch_Id                                                                               AS batchId,
@@ -726,7 +734,11 @@ AS
                             ISNULL(tch_adj.Is_Force_Garnishments_Refund, 0)                                            AS isForceGarnRefund,
                             ISNULL(tch_adj.Adjustment_Reason, '')                                                      AS adjustmentReason,
                             ISNULL(tch.Is_Calc_Error, 0)                                                               AS isErrored,
-                            ISNULL(pb.Payroll_Soruce_Id, 0)                                                            AS payrollSourceId
+                            ISNULL(pb.Payroll_Soruce_Id, 0)                                                            AS payrollSourceId,
+							tch.Is_Batch_Default 														               AS isBatchDefault,
+							IIF(ISNULL(tch.status,0)=0,'',IIF(tch.Status=1,'QUEUE',
+							IIF(tch.Status=2,'Running', IIF(tch.Status=3,'Processed',
+							IIF(tch.Status=4,'Errored',''))))) AS status
                     FROM
                             CapsPay.Tc_Timecard_Header            tch
                         LEFT JOIN
@@ -866,6 +878,7 @@ AS
                         ''          AS jobTitle,
                         0.00        AS totalGross,
                         0.00        AS estimatedGross,
+						0.00		AS PaidGross,
                         ''          AS timecardType,
                         ''          AS previousTimecardType,
                         ''          AS batchId,
@@ -908,9 +921,13 @@ AS
                         0           AS isForceGarnRefund,
                         ''          AS adjustmentReason,
                         0           AS isErrored,
-                        0           AS payrollSourceId
+                        0           AS payrollSourceId,
+						0 			AS isBatchDefault,
+						''          AS status
                     FROM
                         #tc_list;
+
+		
 
         SELECT
             *

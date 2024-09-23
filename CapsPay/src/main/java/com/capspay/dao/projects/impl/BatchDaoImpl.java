@@ -1,16 +1,31 @@
 package com.capspay.dao.projects.impl;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+
+import com.capspay.dto.projects.*;
+import com.capspay.model.projects.BatchGrossDefaults;
+import org.mybatis.spring.SqlSessionTemplate;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.PayrollSourceDto;
 import com.capspay.dto.eor.PayrollInputDataDto;
-import com.capspay.dto.projects.BatchDefaultDto;
-import com.capspay.dto.projects.BatchDto;
-import com.capspay.dto.projects.BatchLastUpdatedByDto;
 import com.capspay.dto.timecard.BatchFileUploadDto;
 import com.capspay.dto.timecard.FileInputDto;
+import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
 import com.capspay.model.batch.BatchFee;
 import com.capspay.model.batch.FileInput;
 import com.capspay.model.batch.FileReviewLog;
@@ -545,17 +560,60 @@ public class BatchDaoImpl implements BatchDao {
 	}
 
 	@Override
-	public void deleteBatchFee(Long batchId, Integer updatedBy){
-		List<Integer> batchFeeId= sessionTemplate.selectList("batchSqlMap.getBatchFeeDetails", batchId);
-		for(Integer feeId:batchFeeId)
-		{
-			BatchFee batchFee= entityManager.find(BatchFee.class, feeId);
-			if(batchFee!=null) {
+	public void deleteBatchFee(Long batchId, Integer updatedBy) {
+		List<Integer> batchFeeId = sessionTemplate.selectList("batchSqlMap.getBatchFeeDetails", batchId);
+		for (Integer feeId : batchFeeId) {
+			BatchFee batchFee = entityManager.find(BatchFee.class, feeId);
+			if (batchFee != null) {
 				batchFee.setDeleted(1);
 				batchFee.setUpdateUser(updatedBy);
 				batchFee.setUpdateDatetime(new Date());
 				entityManager.merge(batchFee);
 			}
 		}
+	}
+
+	@Override
+	public List<BatchGrossDefaultHeaderDto> getBatchGrossDefaultList(Long batchId) {
+		List<BatchGrossDefaultHeaderDto> batchGrossDefaultHeaderDto = sessionTemplate.selectList("batchSqlMap.getBatchGrossDefaultList", batchId);
+		return batchGrossDefaultHeaderDto;
+	}
+
+	@Override
+	public void saveOrUpdateBatchGrossDefaults(BatchGrossDefaults batchGrossDefaults) {
+		batchGrossDefaults =  entityManager.merge(batchGrossDefaults);
+		entityManager.flush();
+	}
+
+	@Override
+	public Integer isbatchHasDefaults(Long batchId) {
+		return sessionTemplate.selectOne("batchSqlMap.updateTimecardHeaderBatchDefaults", batchId);
+	}
+
+	@Override
+	public void deleteBatchGrossDefaults(Integer identifier,Long batchId, Integer isDeleteAll, Integer updatedBy) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("identifier", identifier);
+		params.put("batchId", batchId);
+		params.put("isDeleteAll", isDeleteAll);
+		params.put("updatedBy", updatedBy);
+		sessionTemplate.delete("batchSqlMap.deleteBatchDefaults", params);
+	}
+
+	@Override
+	public String getWorkStartDateByBatchId(Integer batchId) {
+		Long batchIdLong = Long.parseLong(batchId+"");
+		String workStartDate = "";
+		Batch batch= entityManager.find(Batch.class, batchIdLong);
+		if(batch!=null) {
+			workStartDate= batch.getWorkStartDate()+"";
+		}
+		return workStartDate;
+	}
+
+	@Override
+	public List<TimecardPaidGrossHeaderDto> checkForExistingTimecards(Long batchId) {
+		List<TimecardPaidGrossHeaderDto> timecardPaidGrossHeaderDtos =  sessionTemplate.selectList("batchSqlMap.isBatchHasTimecards", batchId);
+		return timecardPaidGrossHeaderDtos;
 	}
 }

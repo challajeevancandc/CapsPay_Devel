@@ -31,7 +31,7 @@ AS
               OR @P_New_Batch_Id = @P_Old_Batch_Id
             RETURN;
 
-          BEGIN TRANSACTION;
+          
 
           SET @V_Is_Extras_Batch = (SELECT IIF(batch_type = 'Extras', 1, 0)
                                     FROM   CapsPay.Pa_Batch
@@ -42,7 +42,6 @@ AS
                                                                                        AND Pb_new.batch_id = @P_New_Batch_Id
                                                  WHERE      Pb_old.is_deleted = 0
                                                             AND Pb_new.is_deleted = 0);
-
           SELECT     --DISTINCT
           @V_Project_Id = Pb_old.project_id,
           @V_New_Project_Id = Pb_new.project_id,
@@ -117,6 +116,7 @@ AS
                        project_id_new,
                        client_id,
                        client_id_new)
+
           SELECT     timecard_header_id,
                      employee_id,
                      Tch.project_employee_id,
@@ -132,9 +132,10 @@ AS
           WHERE      Tch.batch_id = @P_Old_Batch_Id
                      AND Tch.is_deleted = 0;
  
+
  BEGIN TRANSACTION;
 
-UPDATE CapsPay.Pa_Batch_Gross_Defaults SET is_deleted=1 WHERE Batch_Id=@P_New_Batch_Id AND Is_Deleted =0
+ UPDATE CapsPay.Pa_Batch_Gross_Defaults SET is_deleted=1 WHERE Batch_Id=@P_New_Batch_Id AND Is_Deleted =0
 
 		UPDATE pbnew      
 		SET pbnew.Is_Combine_To_One_Line=pbold.Is_Combine_To_One_Line,
@@ -212,7 +213,6 @@ Project_Location_Id,
 					                                              Is_Home_State,
 																  Column_Identifier
 From batchdefaults
-
           -- When different project, copy project-locations that don't already exist
           --locations on timecard-header
           INSERT INTO Capspay.Cl_Project_Location
@@ -630,6 +630,7 @@ From batchdefaults
                        is_payout_vacation,
                        is_payout_ot_only,
                        is_payout_st_only,
+					   Paid_Gross,
                        total_gross,
                        total_expenses,
                        total_otherpay,
@@ -705,6 +706,13 @@ From batchdefaults
                           Tch.is_payout_vacation,
                           Tch.is_payout_ot_only,
                           Tch.is_payout_st_only,
+						  CASE
+                            WHEN Tch.timecard_type_id = 5
+                          THEN
+                              Tch.Paid_Gross
+                            ELSE
+                              0.00
+                          END AS Paid_Gross,
                           CASE
                             WHEN Tch.timecard_type_id = 5
                           -- AND COALESCE(Tch.prev_timecard_type_id, '') = '' THEN
@@ -1511,7 +1519,10 @@ From batchdefaults
                        location_id,
 					   G_Pension_Gross,
 					   G_Pension_Units,
-					   is_cfwt_exempt)
+					   is_cfwt_exempt,
+					   Created_On,
+					   Is_Sick_Pay,
+					   Is_Meal_Penalty)
           SELECT          Zz.timecard_header_id_new AS Idtimecard_header,
                           Tcdnew.timecard_day_id AS Idtimecard_day,
                           Tcg.tk1_val,
@@ -1597,14 +1608,17 @@ From batchdefaults
                           Zz.project_employee_id_new,
                           Tcg.contract_id,
                           Tcg.union_local_id,
-                          Tcg.union_id,
+                          ax.union_id,
                           Proj_loc_new.project_location_id,
                           Tcg.expense_location,
                           Tcg.occupation_id,
                           Tcg.location_id,
 						  Tcg.G_pension_gross,
 						  Tcg.G_Pension_Units,
-						  tcg.is_cfwt_exempt AS is_cfwt_exempt
+						  tcg.is_cfwt_exempt AS is_cfwt_exempt,
+						  Tcg.Created_On,
+						  Tcg.Is_Sick_Pay,
+						  Tcg.Is_Meal_Penalty
           FROM            Capspay.Tc_Timecard_Header Tchnew
           INNER JOIN      #tmp_copy_batch Zz ON Tchnew.timecard_header_id = Zz.timecard_header_id_new
                                                 AND ISNULL(Tchnew.timecard_type_id, 0) = 5
@@ -1625,6 +1639,8 @@ From batchdefaults
                                                                       AND Proj_loc.location_id = Proj_loc_new.location_id
                                                                       AND Proj_loc.zip = Proj_loc_new.zip
                                                                       AND Proj_loc_new.is_deleted = 0
+		  INNER JOIN CapsPay.Ax_Union_Local ax ON ax.Union_Local_Id = Tcg.Union_Local_Id	
+													AND ax.Is_Deleted=0
           WHERE           Tcg.is_deleted = 0
                           AND @V_Is_Allow_Employee_Punches = 0
           ORDER           BY

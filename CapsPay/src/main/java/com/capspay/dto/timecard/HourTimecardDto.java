@@ -174,10 +174,20 @@ public class HourTimecardDto implements Serializable {
 	private List<HourTimecardGrossDto> hourTimecardGrossList;
 	
 	private String coiExpireWarningMsg = "";
+
+	private BigDecimal paidGross;
 	private List<MessageDto> messageList = new ArrayList<MessageDto>();
 
 	private Integer isPaidGrossFlow;
 	private int isMinWageError = 0;
+
+	private BigDecimal excludedPaidGross;
+
+	private Integer IsManageExcludedPaidGross;
+
+	private BigDecimal workedHoursTotal;
+
+	private Integer isBatchDefault;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -1299,6 +1309,22 @@ public class HourTimecardDto implements Serializable {
 		this.source = source;
 	}
 
+	public int getIsMinWageError() {
+		return isMinWageError;
+	}
+
+	public void setIsMinWageError(int isMinWageError) {
+		this.isMinWageError = isMinWageError;
+	}
+
+	public BigDecimal getPaidGross() {
+		return paidGross;
+	}
+
+	public void setPaidGross(BigDecimal paidGross) {
+		this.paidGross = paidGross;
+	}
+
 	public Integer getIsPaidGrossFlow() {
 		return isPaidGrossFlow;
 	}
@@ -1307,11 +1333,33 @@ public class HourTimecardDto implements Serializable {
 		this.isPaidGrossFlow = isPaidGrossFlow;
 	}
 
-	public int getIsMinWageError() {
-		return isMinWageError;
+	public BigDecimal getExcludedPaidGross() {
+		return excludedPaidGross;
 	}
 
-	public void setIsMinWageError(int isMinWageError) {
-		this.isMinWageError = isMinWageError;
+	public void setExcludedPaidGross(BigDecimal excludedPaidGross) {
+		this.excludedPaidGross = excludedPaidGross;
+	}
+
+	public Integer getIsManageExcludedPaidGross() {
+		return IsManageExcludedPaidGross;
+	}
+
+	public void setIsManageExcludedPaidGross(Integer isManageExcludedPaidGross) {
+		IsManageExcludedPaidGross = isManageExcludedPaidGross;
+	}
+	public BigDecimal getWorkedHoursTotal() {
+		return workedHoursTotal;
+	}
+	public void setWorkedHoursTotal(BigDecimal workedHoursTotal) {
+		this.workedHoursTotal = workedHoursTotal;
+	}
+
+	public Integer getIsBatchDefault() {
+		return isBatchDefault;
+	}
+
+	public void setIsBatchDefault(Integer isBatchDefault) {
+		this.isBatchDefault = isBatchDefault;
 	}
 }

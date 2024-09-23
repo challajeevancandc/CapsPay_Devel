@@ -78,11 +78,274 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Header]
 [First_Name] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Ssn] [VARCHAR] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Coi_Expire_Email_Sent_On] [datetime] NULL,
-[Source] Varchar(50) NULL
+[Source] Varchar(10) NULL,
+[Paid_Gross] DECIMAL (20,2) NULL CONSTRAINT [DF_Tc_Timecard_Header_Paid_Gross] DEFAULT ((0.00)),
+[Status] TINYINT NULL,
+[Is_Batch_Default] BIT NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Header] ADD CONSTRAINT [PK_Tc_Timecard_Header] PRIMARY KEY CLUSTERED  ([Timecard_Header_Id]) ON [PRIMARY]
 GO
+
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER [CapsPay].[utrig_Tc_Timecard_Header]
+ON [CapsPay].[Tc_Timecard_Header]
+AFTER UPDATE
+AS
+BEGIN
+SET NOCOUNT ON
+    INSERT INTO Caps_Pay_Payroll_History.HIST.Tc_Timecard_Header (Timecard_Header_Id,
+                                                                  Location_Id,
+                                                                  Project_Location_Id,
+                                                                  Client_Prod_Job_Num_Id,
+                                                                  Created_By,
+                                                                  Start_Of_Week,
+                                                                  Contract_Id,
+                                                                  Is_No_Pension,
+                                                                  Occupation_Id,
+                                                                  Pay_Rate,
+                                                                  Rate_Units,
+                                                                  Hourly_Pay_Rate,
+                                                                  Is_Pay_Premium_Ot,
+                                                                  Ot_Premium_Based_On,
+                                                                  Hourly_Ot_Rate,
+                                                                  Prior_Period_Work_Days,
+                                                                  Is_Override_Consec_Days,
+                                                                  Guarantee_Hours,
+                                                                  Guarantee_Days,
+                                                                  Min_Call_Hrs,
+                                                                  Is_Payout_Holiday,
+                                                                  Is_Payout_Vacation,
+                                                                  Is_Payout_Ot_Only,
+                                                                  Is_Payout_St_Only,
+                                                                  Total_Gross,
+                                                                  Total_Expenses,
+                                                                  Total_Otherpay,
+                                                                  Estimated_Gross,
+                                                                  Pay_Freq,
+                                                                  Voucher_Number,
+                                                                  Is_New_Commercial,
+                                                                  Hire_Location_Id,
+                                                                  Is_Allow_Partial_Work_Week,
+                                                                  Pay_Sheet_Id,
+                                                                  Is_Deductions_Calced,
+                                                                  Is_Fringes_Calced,
+                                                                  Temp_Id,
+                                                                  Is_Deleted,
+                                                                  Update_Count,
+                                                                  Updated_On,
+                                                                  Updated_By,
+                                                                  Batch_Id,
+                                                                  Project_Employee_Id,
+                                                                  Eor_Employee_Id,
+                                                                  Timecard_Header_Adjusted_From_Id,
+                                                                  Is_Reduce_Fwt_To_Avoid_Recoup,
+                                                                  Is_Reduce_Swt_To_Avoid_Recoup,
+                                                                  Resident_Geocode,
+                                                                  Work_Period_D,
+                                                                  Work_Period_W,
+                                                                  Work_Period_Bw,
+                                                                  Work_Period_Sm,
+                                                                  Work_Period_M,
+                                                                  Work_Period_Q,
+                                                                  Work_Period_Sa,
+                                                                  Work_Period_A,
+                                                                  Check_Memo,
+                                                                  Is_Flagged,
+                                                                  Is_Cfwt_Exempt,
+                                                                  Is_Sick_Time_Accrual,
+                                                                  Union_Local_Id,
+                                                                  Timecard_Type_Id,
+                                                                  Prev_Timecard_Type_Id,
+                                                                  Is_Calc_Error,
+                                                                  Timecard_Header_Overriden_From_Id,
+                                                                  Is_Sick_Time_Processed,
+                                                                  Created_On,
+                                                                  Is_Auto,
+                                                                  Tc_Automation_Tracking_Id,
+                                                                  Tc_Doc_Page_Num,
+                                                                  Is_Rework_Required,
+                                                                  Total_Weekly_Mps,
+                                                                  Rounded_Gross,
+                                                                  Last_Name,
+                                                                  First_Name,
+                                                                  Ssn,
+                                                                  Coi_Expire_Email_Sent_On,
+                                                                  Source,
+                                                                  Paid_Gross,
+                                                                  Status,
+																  Is_Batch_Default)
+    SELECT      dd.Timecard_Header_Id,
+                dd.Location_Id,
+                dd.Project_Location_Id,
+                dd.Client_Prod_Job_Num_Id,
+                dd.Created_By,
+                dd.Start_Of_Week,
+                dd.Contract_Id,
+                dd.Is_No_Pension,
+                dd.Occupation_Id,
+                dd.Pay_Rate,
+                dd.Rate_Units,
+                dd.Hourly_Pay_Rate,
+                dd.Is_Pay_Premium_Ot,
+                dd.Ot_Premium_Based_On,
+                dd.Hourly_Ot_Rate,
+                dd.Prior_Period_Work_Days,
+                dd.Is_Override_Consec_Days,
+                dd.Guarantee_Hours,
+                dd.Guarantee_Days,
+                dd.Min_Call_Hrs,
+                dd.Is_Payout_Holiday,
+                dd.Is_Payout_Vacation,
+                dd.Is_Payout_Ot_Only,
+                dd.Is_Payout_St_Only,
+                dd.Total_Gross,
+                dd.Total_Expenses,
+                dd.Total_Otherpay,
+                dd.Estimated_Gross,
+                dd.Pay_Freq,
+                dd.Voucher_Number,
+                dd.Is_New_Commercial,
+                dd.Hire_Location_Id,
+                dd.Is_Allow_Partial_Work_Week,
+                dd.Pay_Sheet_Id,
+                dd.Is_Deductions_Calced,
+                dd.Is_Fringes_Calced,
+                dd.Temp_Id,
+                dd.Is_Deleted,
+                dd.Update_Count,
+                dd.Updated_On,
+                dd.Updated_By,
+                dd.Batch_Id,
+                dd.Project_Employee_Id,
+                dd.Eor_Employee_Id,
+                dd.Timecard_Header_Adjusted_From_Id,
+                dd.Is_Reduce_Fwt_To_Avoid_Recoup,
+                dd.Is_Reduce_Swt_To_Avoid_Recoup,
+                dd.Resident_Geocode,
+                dd.Work_Period_D,
+                dd.Work_Period_W,
+                dd.Work_Period_Bw,
+                dd.Work_Period_Sm,
+                dd.Work_Period_M,
+                dd.Work_Period_Q,
+                dd.Work_Period_Sa,
+                dd.Work_Period_A,
+                dd.Check_Memo,
+                dd.Is_Flagged,
+                dd.Is_Cfwt_Exempt,
+                dd.Is_Sick_Time_Accrual,
+                dd.Union_Local_Id,
+                dd.Timecard_Type_Id,
+                dd.Prev_Timecard_Type_Id,
+                dd.Is_Calc_Error,
+                dd.Timecard_Header_Overriden_From_Id,
+                dd.Is_Sick_Time_Processed,
+                dd.Created_On,
+                dd.Is_Auto,
+                dd.Tc_Automation_Tracking_Id,
+                dd.Tc_Doc_Page_Num,
+                dd.Is_Rework_Required,
+                dd.Total_Weekly_Mps,
+                dd.Rounded_Gross,
+                dd.Last_Name,
+                dd.First_Name,
+                dd.Ssn,
+                dd.Coi_Expire_Email_Sent_On,
+                dd.Source,
+                dd.Paid_Gross,
+                dd.Status,
+				dd.Is_Batch_Default
+      FROM      Inserted id
+     INNER JOIN Deleted dd
+        ON id.Timecard_Header_Id = dd.Timecard_Header_Id
+     WHERE      (   ISNULL(id.Location_Id, 0) != ISNULL(dd.Location_Id, 0)
+               OR   ISNULL(id.Project_Location_Id, 0) != ISNULL(dd.Project_Location_Id, 0)
+               OR   ISNULL(id.Client_Prod_Job_Num_Id, 0) != ISNULL(dd.Client_Prod_Job_Num_Id, 0)
+               OR   ISNULL(id.Created_By, 0) != ISNULL(dd.Created_By, 0)
+               OR   ISNULL(id.Start_Of_Week, '') != ISNULL(dd.Start_Of_Week, '')
+               OR   ISNULL(id.Contract_Id, 0) != ISNULL(dd.Contract_Id, 0)
+               OR   ISNULL(id.Is_No_Pension, 0) != ISNULL(dd.Is_No_Pension, 0)
+               OR   ISNULL(id.Occupation_Id, 0) != ISNULL(dd.Occupation_Id, 0)
+               OR   ISNULL(id.Pay_Rate, 0) != ISNULL(dd.Pay_Rate, 0)
+               OR   ISNULL(id.Rate_Units, '') != ISNULL(dd.Rate_Units, '')
+               OR   ISNULL(id.Hourly_Pay_Rate, 0) != ISNULL(dd.Hourly_Pay_Rate, 0)
+               OR   ISNULL(id.Is_Pay_Premium_Ot, 0) != ISNULL(dd.Is_Pay_Premium_Ot, 0)
+               OR   ISNULL(id.Ot_Premium_Based_On, 0) != ISNULL(dd.Ot_Premium_Based_On, 0)
+               OR   ISNULL(id.Hourly_Ot_Rate, 0) != ISNULL(dd.Hourly_Ot_Rate, 0)
+               OR   ISNULL(id.Prior_Period_Work_Days, 0) != ISNULL(dd.Prior_Period_Work_Days, 0)
+               OR   ISNULL(id.Is_Override_Consec_Days, 0) != ISNULL(dd.Is_Override_Consec_Days, 0)
+               OR   ISNULL(id.Guarantee_Hours, 0) != ISNULL(dd.Guarantee_Hours, 0)
+               OR   ISNULL(id.Guarantee_Days, 0) != ISNULL(dd.Guarantee_Days, 0)
+               OR   ISNULL(id.Min_Call_Hrs, 0) != ISNULL(dd.Min_Call_Hrs, 0)
+               OR   ISNULL(id.Is_Payout_Holiday, 0) != ISNULL(dd.Is_Payout_Holiday, 0)
+               OR   ISNULL(id.Is_Payout_Vacation, 0) != ISNULL(dd.Is_Payout_Vacation, 0)
+               OR   ISNULL(id.Is_Payout_Ot_Only, 0) != ISNULL(dd.Is_Payout_Ot_Only, 0)
+               OR   ISNULL(id.Is_Payout_St_Only, 0) != ISNULL(dd.Is_Payout_St_Only, 0)
+               OR   ISNULL(id.Total_Gross, 0) != ISNULL(dd.Total_Gross, 0)
+               OR   ISNULL(id.Total_Expenses, 0) != ISNULL(dd.Total_Expenses, 0)
+               OR   ISNULL(id.Total_Otherpay, 0) != ISNULL(dd.Total_Otherpay, 0)
+               OR   ISNULL(id.Estimated_Gross, 0) != ISNULL(dd.Estimated_Gross, 0)
+               OR   ISNULL(id.Pay_Freq, '') != ISNULL(dd.Pay_Freq, '')
+               OR   ISNULL(id.Voucher_Number, '') != ISNULL(dd.Voucher_Number, '')
+               OR   ISNULL(id.Is_New_Commercial, 0) != ISNULL(dd.Is_New_Commercial, 0)
+               OR   ISNULL(id.Hire_Location_Id, 0) != ISNULL(dd.Hire_Location_Id, 0)
+               OR   ISNULL(id.Is_Allow_Partial_Work_Week, 0) != ISNULL(dd.Is_Allow_Partial_Work_Week, 0)
+               OR   ISNULL(id.Pay_Sheet_Id, 0) != ISNULL(dd.Pay_Sheet_Id, 0)
+               OR   ISNULL(id.Is_Deductions_Calced, 0) != ISNULL(dd.Is_Deductions_Calced, 0)
+               OR   ISNULL(id.Is_Fringes_Calced, 0) != ISNULL(dd.Is_Fringes_Calced, 0)
+               OR   ISNULL(id.Temp_Id, 0) != ISNULL(dd.Temp_Id, 0)
+               OR   ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+               OR   ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+               OR   ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+               OR   ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+               OR   ISNULL(id.Batch_Id, 0) != ISNULL(dd.Batch_Id, 0)
+               OR   ISNULL(id.Project_Employee_Id, 0) != ISNULL(dd.Project_Employee_Id, 0)
+               OR   ISNULL(id.Eor_Employee_Id, 0) != ISNULL(dd.Eor_Employee_Id, 0)
+               OR   ISNULL(id.Timecard_Header_Adjusted_From_Id, 0) != ISNULL(dd.Timecard_Header_Adjusted_From_Id, 0)
+               OR   ISNULL(id.Is_Reduce_Fwt_To_Avoid_Recoup, 0) != ISNULL(dd.Is_Reduce_Fwt_To_Avoid_Recoup, 0)
+               OR   ISNULL(id.Is_Reduce_Swt_To_Avoid_Recoup, 0) != ISNULL(dd.Is_Reduce_Swt_To_Avoid_Recoup, 0)
+               OR   ISNULL(id.Resident_Geocode, '') != ISNULL(dd.Resident_Geocode, '')
+               OR   ISNULL(id.Work_Period_D, 0) != ISNULL(dd.Work_Period_D, 0)
+               OR   ISNULL(id.Work_Period_W, 0) != ISNULL(dd.Work_Period_W, 0)
+               OR   ISNULL(id.Work_Period_Bw, 0) != ISNULL(dd.Work_Period_Bw, 0)
+               OR   ISNULL(id.Work_Period_Sm, 0) != ISNULL(dd.Work_Period_Sm, 0)
+               OR   ISNULL(id.Work_Period_M, 0) != ISNULL(dd.Work_Period_M, 0)
+               OR   ISNULL(id.Work_Period_Q, 0) != ISNULL(dd.Work_Period_Q, 0)
+               OR   ISNULL(id.Work_Period_Sa, 0) != ISNULL(dd.Work_Period_Sa, 0)
+               OR   ISNULL(id.Work_Period_A, 0) != ISNULL(dd.Work_Period_A, 0)
+               OR   ISNULL(id.Check_Memo, '') != ISNULL(dd.Check_Memo, '')
+               OR   ISNULL(id.Is_Flagged, 0) != ISNULL(dd.Is_Flagged, 0)
+               OR   ISNULL(id.Is_Cfwt_Exempt, 0) != ISNULL(dd.Is_Cfwt_Exempt, 0)
+               OR   ISNULL(id.Is_Sick_Time_Accrual, 0) != ISNULL(dd.Is_Sick_Time_Accrual, 0)
+               OR   ISNULL(id.Union_Local_Id, 0) != ISNULL(dd.Union_Local_Id, 0)
+               OR   ISNULL(id.Timecard_Type_Id, 0) != ISNULL(dd.Timecard_Type_Id, 0)
+               OR   ISNULL(id.Prev_Timecard_Type_Id, 0) != ISNULL(dd.Prev_Timecard_Type_Id, 0)
+               OR   ISNULL(id.Is_Calc_Error, 0) != ISNULL(dd.Is_Calc_Error, 0)
+               OR   ISNULL(id.Timecard_Header_Overriden_From_Id, 0) != ISNULL(dd.Timecard_Header_Overriden_From_Id, 0)
+               OR   ISNULL(id.Is_Sick_Time_Processed, 0) != ISNULL(dd.Is_Sick_Time_Processed, 0)
+               OR   ISNULL(id.Created_On, '') != ISNULL(dd.Created_On, '')
+               OR   ISNULL(id.Is_Auto, 0) != ISNULL(dd.Is_Auto, 0)
+               OR   ISNULL(id.Tc_Automation_Tracking_Id, '') != ISNULL(dd.Tc_Automation_Tracking_Id, '')
+               OR   ISNULL(id.Tc_Doc_Page_Num, '') != ISNULL(dd.Tc_Doc_Page_Num, '')
+               OR   ISNULL(id.Is_Rework_Required, 0) != ISNULL(dd.Is_Rework_Required, 0)
+               OR   ISNULL(id.Total_Weekly_Mps, 0) != ISNULL(dd.Total_Weekly_Mps, 0)
+               OR   ISNULL(id.Rounded_Gross, 0) != ISNULL(dd.Rounded_Gross, 0)
+               OR   ISNULL(id.Last_Name, '') != ISNULL(dd.Last_Name, '')
+               OR   ISNULL(id.First_Name, '') != ISNULL(dd.First_Name, '')
+               OR   ISNULL(id.Ssn, '') != ISNULL(dd.Ssn, '')
+               OR   ISNULL(id.Coi_Expire_Email_Sent_On, '') != ISNULL(dd.Coi_Expire_Email_Sent_On, '')
+               OR   ISNULL(id.Source, '') != ISNULL(dd.Source, '')
+               OR   ISNULL(id.Paid_Gross, 0) != ISNULL(dd.Paid_Gross, 0)
+               OR   ISNULL(id.Status, '') != ISNULL(dd.Status, '')
+			   OR   ISNULL(id.Is_Batch_Default,0)!=ISNULL(dd.Is_Batch_Default,0));
+END;
+
+GO
+
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Header_Batch_Id_Is_Deleted] ON [CapsPay].[Tc_Timecard_Header] ([Batch_Id], [Is_Deleted]) INCLUDE ([Check_Memo], [Client_Prod_Job_Num_Id], [Contract_Id], [Eor_Employee_Id], [Work_Period_Sa], [Work_Period_Sm], [Work_Period_W], [Voucher_Number], [Work_Period_A], [Work_Period_Bw], [Work_Period_D], [Work_Period_M], [Work_Period_Q], [Total_Expenses], [Total_Gross], [Total_Otherpay], [Union_Local_Id], [Update_Count], [Updated_By], [Project_Location_Id], [Rate_Units], [Start_Of_Week], [Timecard_Header_Adjusted_From_Id], [Timecard_Header_Id], [Timecard_Type_Id], [Location_Id], [Occupation_Id], [Pay_Rate], [Pay_Sheet_Id], [Prev_Timecard_Type_Id], [Project_Employee_Id], [Estimated_Gross], [Hire_Location_Id], [Hourly_Ot_Rate], [Hourly_Pay_Rate], [Is_Calc_Error], [Is_Flagged], [Is_No_Pension], [Pay_Freq],Created_By, Is_Pay_Premium_Ot, Ot_Premium_Based_On, Prior_Period_Work_Days, Is_Override_Consec_Days, Guarantee_Hours, Guarantee_Days, Min_Call_Hrs, Is_Payout_Holiday, Is_Payout_Vacation, Is_Payout_Ot_Only, Is_Payout_St_Only, Is_New_Commercial, Is_Allow_Partial_Work_Week, Is_Deductions_Calced, Updated_On, Is_Cfwt_Exempt, Is_Sick_Time_Accrual, Created_On, Is_Auto,Tc_Automation_Tracking_Id) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Header_Eor_Employee_Id] ON [CapsPay].[Tc_Timecard_Header] ([Eor_Employee_Id]) INCLUDE ([Timecard_Header_Id]) ON [PRIMARY]

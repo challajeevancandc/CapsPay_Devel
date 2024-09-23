@@ -1,6 +1,7 @@
 
 package com.capspay.service.projects.impl;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -8,6 +9,15 @@ import java.util.Map;
 import java.util.HashMap;
 import java.util.concurrent.CompletableFuture;
 
+import com.capspay.controller.timecard.HourTimecardController;
+import com.capspay.dto.projects.*;
+import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
+import com.capspay.model.projects.*;
+import com.capspay.model.setup.PaymentType;
+import com.capspay.model.system.TimeCardType;
+import com.capspay.dto.timecard.HourTimecardDto;
+import com.capspay.dto.timecard.HourTimecardGrossDto;
+import com.capspay.dto.timecard.TimecardHeaderDto;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,16 +35,8 @@ import com.capspay.dao.projects.ProjectEmployeeDao;
 import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dto.client.ClientEmployeeDto;
 import com.capspay.dto.combo.ExpenseOccupationComboDto;
-import com.capspay.dto.projects.ProjectEmployeeDto;
-import com.capspay.dto.projects.ProjectEmployeeExpenseDto;
-import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
-import com.capspay.dto.projects.TimecardExpenseDataDto;
 import com.capspay.dto.timecard.ExpenseDto;
 import com.capspay.model.client.ClientEmployee;
-import com.capspay.model.projects.Batch;
-import com.capspay.model.projects.ProjectEmployee;
-import com.capspay.model.projects.ProjectEmployeeExpense;
-import com.capspay.model.projects.ProjectEmployeeOccupation;
 import com.capspay.model.setup.ContractUnion;
 import com.capspay.model.timecard.Expense;
 import com.capspay.model.timecard.TimecardHeader;
@@ -70,7 +72,9 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 	
 	@Autowired
 	private ExpenseDao expenseDao;
-	
+
+	@Autowired
+	HourTimecardController hourTimecardController;
 	@Autowired
 	PayrollModificationsNotifierDao payrollModificationsNotifierDao;
 	
@@ -601,9 +605,37 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 					if (timecardHeader.getTimecardTypeId() == null || timecardHeader.getTimecardTypeId() == 0) {
 						timecardHeader.setTimecardTypeId(null);
 					}
+					timecardHeader.setSource("PROJEMP");
 					timecardHeader.setCreateDatetime(new Date());
+					List<BatchGrossDefaultHeaderDto> batchGrossDefaultHeaderList = batchDao.getBatchGrossDefaultList(projectEmployeeDto.getBatchId());
+					TimeCardType timeCardType = getEntityById(TimeCardType.class, timecardHeader.getTimecardTypeId());
+					if(timeCardType != null && "HRC".equals(timeCardType.getTimeCardType()) && batchGrossDefaultHeaderList != null && !batchGrossDefaultHeaderList.isEmpty()) {
+						timecardHeader.setIsBatchDefault(1);
+					}
+
 					timecardHeader = timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
-					
+					Integer bDefaultHasWorkedHours = 0;
+					if (batchGrossDefaultHeaderList != null && !batchGrossDefaultHeaderList.isEmpty()) {
+						for (BatchGrossDefaultHeaderDto batchGrossDefaultHeaderDto : batchGrossDefaultHeaderList) {
+							PaymentType paymentType = getEntityById(PaymentType.class, batchGrossDefaultHeaderDto.getPaymentTypeId());
+							if (paymentType.getIsWorkedHours() == 1) {
+								bDefaultHasWorkedHours = 1;
+							}
+						}
+					}
+					if (bDefaultHasWorkedHours != 1) {
+						TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
+						timecardPaidGrossHeaderDto.setBatchId(timecardHeader.getBatchId());
+						timecardPaidGrossHeaderDto.setTimecardHeaderId(timecardHeader.getTimecardHeaderId());
+						timecardPaidGrossHeaderDto.setPaidGross(BigDecimal.ZERO);
+						timecardPaidGrossHeaderDto.setUpdateUser(projectEmployeeDto.getUpdateUser());
+						timecardPaidGrossHeaderDto.setUpdateCount(0);
+						timecardPaidGrossHeaderDto.setEorId(projectEmployeeDto.getEorId());
+						hourTimecardController.updateTimeCardPaidGrosses(timecardPaidGrossHeaderDto, true);
+					}
+					HourTimecardDto hourTimecardDto = new HourTimecardDto();
+					BeanUtils.copyProperties(timecardHeader, hourTimecardDto);
+
 					// save TC expenses from project Employee
 					if (timecardHeader.getTimecardHeaderId() != null && timecardHeader.getTimecardHeaderId() > 0) {
 						projectEmployeeDao.deleteExistTimecardExpenses(timecardHeader.getTimecardHeaderId(), timecardHeader.getUpdateUser());

@@ -217,9 +217,16 @@ public class TimecardHeader implements Serializable {
     @Column(name = "Rounded_Gross")
     private BigDecimal roundedGross;
 
+	@Column(name = "Paid_Gross")
+	private BigDecimal paidGross;
 
+	@Column(name = "Status")
+	private Integer status;
 	@Column(name = "Source")
 	private String source;
+
+	@Column(name = "Is_Batch_Default")
+	private Integer isBatchDefault;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -748,8 +755,6 @@ public class TimecardHeader implements Serializable {
 	public void setRoundedGross(BigDecimal roundedGross) {
 		this.roundedGross = roundedGross;
 	}
-	
-
 
 	public String getSource() {
 		return source;
@@ -757,5 +762,27 @@ public class TimecardHeader implements Serializable {
 
 	public void setSource(String source) {
 		this.source = source;
+	}
+
+	public Integer getIsBatchDefault() {
+		return isBatchDefault;
+	}
+
+	public void setIsBatchDefault(Integer isBatchDefault) {
+		this.isBatchDefault = isBatchDefault;
+	}
+	public BigDecimal getPaidGross() {
+		return paidGross;
+	}
+
+	public void setPaidGross(BigDecimal paidGross) {
+		this.paidGross = paidGross;
+	}
+	public Integer getStatus() {
+		return status;
+	}
+
+	public void setStatus(Integer status) {
+		this.status = status;
 	}
 }
