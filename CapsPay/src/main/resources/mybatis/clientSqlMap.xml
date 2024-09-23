@@ -87,6 +87,7 @@
 		                         AND ttl.client_id = t1.client_id
 		                  FOR XML PATH('')), 1, 1, '') AS trainingTrustLimitMetList,
 		            t1.Has_Pay_Period AS hasPayPeriod,
+				    t1.Pay_Period_SOW AS payPeriodSOW,
 		            t1.is_AICP_Member as isAICPMember,
 		            t1.Is_Studio_Plus_Folder_Created as isOnboardedToStudioPlus,
 		            t1.Pay_Period AS payPeriod,
@@ -98,8 +99,9 @@
 		            t1.Auto_Invoice_Report_Group_Id as autoInvoiceReportGroupId,
 		            ISNULL(t1.Is_Ot_Across_Projects, 0) as isOtAcrossProjects,
 		            t1.Is_Enabled_For_Automation as isEnabledForAutomation,
-				  t1.Is_Use_Nondiscretionary_Paycodes as isUseNondiscretionaryPaycodes,
-				  t1.Is_Sage_Export as isSageExport
+				    t1.Is_Use_Nondiscretionary_Paycodes as isUseNondiscretionaryPaycodes,
+				    t1.Is_Sage_Export as isSageExport,
+				    t1.Pay_Period AS payPeriod
           FROM      capspay.cl_client t1 WITH ( NOLOCK )
           			LEFT JOIN capspay.cl_project_special_rule psr WITH ( NOLOCK ) ON t1.project_special_rule_id = psr.project_special_rule_id AND psr.is_deleted = 0
           			LEFT JOIN capspay.cl_client_type clt WITH ( NOLOCK ) ON t1.client_type_id = clt.client_type_id AND clt.is_deleted = 0
