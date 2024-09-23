@@ -175,6 +175,8 @@ public class ConsumerProcessService {
 
 	@Autowired
 	PayrollModificationsNotifierDao payrollModificationsNotifierDao;
+
+	@Autowired
 	ExecutorService customExecuterServicePaidGross;
 
 	public void processConsumer(String type, String messageStr, Message message, String invoiceGroupId, int retryCount)throws Exception  {
