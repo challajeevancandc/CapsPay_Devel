@@ -1631,6 +1631,12 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		} else {
 			timecardHeader.setStatus(queueStatus);
 		}
+		timecardHeader.setUpdateUser(timecardHeaderDto.getUpdateUser());
+		timecardHeader.setUpdateDatetime(new Date());
+		if (timecardHeader.getPaidGross() == null) {
+			timecardHeader.setPaidGross(new BigDecimal(0));
+		}
+		timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 	}
 	@Override
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
