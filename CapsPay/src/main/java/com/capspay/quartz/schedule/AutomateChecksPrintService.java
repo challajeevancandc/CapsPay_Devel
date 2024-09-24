@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.ResourceBundle;
 import java.util.stream.Collectors;
 
+import com.capspay.utils.DateUtil;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -178,6 +179,7 @@ public class AutomateChecksPrintService {
 								printJobDto.setClientId(preInvoiceAuditDto.getClientId());
 								printJobDto.setEorId(preInvoiceAuditDto.getEorId());
 								printJobDto.setPayDate(preInvoiceAuditDto.getPayDate());
+								printJobDto.setPayDate(DateUtil.getCurrentDate());
 								printJobDto.setIsAutoMode(preInvoiceAuditDto.getIsAutoMode());
 								printJobDto.setApprovalStatus(preInvoiceAuditDto.getApprovalStatus());
 								printJobDto.setCheckPrintDate(preInvoiceAuditDto.getCheckPrintDate());
