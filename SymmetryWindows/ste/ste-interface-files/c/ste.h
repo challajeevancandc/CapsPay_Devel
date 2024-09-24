@@ -231,7 +231,8 @@ enum ste_option {
 	ste_OPTION_Use_Increased_Simple_Ira_Limit = 42,	/**< Simple IRA can be set to use increased limits. */
 	ste_OPTION_Use_Prorated_Benefits_For_Suta_Wages = 43,	/**< Prorated benefit amounts can be used when calculating SUTA wages */
 	ste_OPTION_Use_2024_R5_TaxIdSearchString_Behavior = 44,	/**< Reverts the Regex matching for taxIdSearchStrings to 2024-R5 behavior */
-	ste_OPTION_Prevent_Negative_Ytd_Wage_Adustment = 45	/**< Disables logic that converts negative gross subject YTD wages to CTD subject wages */
+	ste_OPTION_Prevent_Negative_Ytd_Wage_Adustment = 45,	/**< Disables logic that converts negative gross subject YTD wages to CTD subject wages */
+	ste_OPTION_Report_Subject_Wage_On_Wage_Base = 46	/**< Enables multiple enhancements to how subject wages are reported relative to the wage base for a given tax */
 	
 };
 
