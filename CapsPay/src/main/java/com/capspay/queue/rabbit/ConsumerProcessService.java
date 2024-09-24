@@ -554,7 +554,7 @@ public class ConsumerProcessService {
 				msg.append(e.getMessage()).append(" \n");
 				msg.append("\n\nThanks\nCapsPay Team");
 				emailService.sendEmail(toAddresses, ccAddresses, subject, msg.toString());
-			}else if(e.getMessage() != null && !e.getMessage().isEmpty()&& !(type.equalsIgnoreCase("TIMECARD"))) {
+			}else if(e.getMessage() != null && !e.getMessage().isEmpty()&& !(type.equalsIgnoreCase("TIMECARD")) && !(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_PAIDGROSS))) {
 					String toAddresses = environment.getProperty("BANK_LOCK_EMAIL");
 					if(e.getMessage().contains("has been locked") && e.getMessage().contains("while generating the next check sequence") && environment.getProperty("BANK_LOCK_EMAIL") != null && environment.getProperty("BANK_LOCK_EMAIL") != "") {
 						toAddresses = environment.getProperty("BANK_LOCK_EMAIL")  ;					        

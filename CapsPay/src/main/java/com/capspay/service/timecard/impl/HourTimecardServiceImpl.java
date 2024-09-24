@@ -250,6 +250,12 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		ProjectEmployeeForTimecardDto projectEmployeeForTimecardDto = new ProjectEmployeeForTimecardDto();
 		
 		TimecardHeaderDto timecardOverride = new TimecardHeaderDto();
+
+		Map<String, Object> params = new HashMap<String, Object>();
+		params = new HashMap<String, Object>();
+		params.put("timecardHeaderId", hourTimecardDto.getTimecardHeaderId());
+		deleteTimecardMessages(params);
+		hourTimecardDto.setCalcError(0);
 		
 		Map<String, Integer> saveProjectEmployeeMap = new HashMap<String, Integer>();
 		try {
@@ -1070,7 +1076,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
 					timecardPaidGrossHeaderDto.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
 					timecardPaidGrossHeaderDto.setUpdateUser(hourTimecardDto.getUpdateUser());
-					timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, TimecardHeaderStatusUtils.getStatusValue("HTG-HOMEERROR"));
+					timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, TimecardHeaderStatusUtils.getStatusValue("HTGHOMEERROR"));
+					hourTimecardDto.setCalcError(1);
 				}
 			}
 			return hourTimecardDto;
