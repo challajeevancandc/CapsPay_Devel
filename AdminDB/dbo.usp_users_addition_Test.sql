@@ -30,8 +30,8 @@ Select 'bill.chen@castandcrew.com' as email,'bchen' as User_Id,'Bill' as First_N
 UNION ALL  
 Select 'dpamulapati@capspayroll.com' as email,'dpamulapati' as User_Id,'Divyasri Pamulapati' as First_Name,'pamulapati' As Last_Name  
 UNION ALL  
-Select 'avinash.nallamothu@castandcrew.com' as email,'anallamothu' as User_Id,'avinash' as First_Name,'nallamothu' As Last_Name  
-UNION ALL  
+--Select 'avinash.nallamothu@castandcrew.com' as email,'anallamothu' as User_Id,'avinash' as First_Name,'nallamothu' As Last_Name  
+--UNION ALL  
 Select 'jeevan.challa@castandcrew.com' as email,'jchalla' as User_Id,'jeevan' as First_Name,'challa' As Last_Name  
 UNION ALL  
 Select 'spinaganti@capspayroll.com' as email,'spinaganti' as User_Id,'Sanmukha Srinivas Pinaganti' as First_Name,'pinaganti' As Last_Name  
@@ -44,8 +44,8 @@ Select 'mahender.muske@castandcrew.com' as email,'mmuske' as User_Id,'mahender' 
 UNION ALL  
 SELECT 'jane.augustine@castandcrew.com' AS email,'jaugustine' AS User_Id,'jane' AS First_Name,'augustine' AS Last_Name  
 UNION ALL  
-SELECT 'vidya.gunapati@castandcrew.com' AS email,'vgunapati' AS User_Id,'vidya' AS First_Name,'gunapati' AS Last_Name  
-UNION ALL  
+--SELECT 'vidya.gunapati@castandcrew.com' AS email,'vgunapati' AS User_Id,'vidya' AS First_Name,'gunapati' AS Last_Name  
+--UNION ALL  
 SELECT 'srikanth.malladi@castandcrew.com' AS email,'srikanth' AS User_Id,'malladi' AS First_Name,'srikanth' AS Last_Name 
 UNION ALL  
 SELECT 'varun.malempati@castandcrew.com' AS email,'varun' AS User_Id,'malempati' AS First_Name,'varun' AS Last_Name
@@ -173,11 +173,15 @@ SELECT DISTINCT
 FROM Caps_Pay_Payroll_Test.CapsPay.Sys_Security_User usr  
 INNER JOIN #tmpusers usersList ON usersList.User_Id=usr.User_Id  
 LEFT JOIN Caps_Pay_Payroll_Test.CapsPay.Sys_Security_User_Role usrrol ON usrrol.Security_User_Id=usr.Security_User_Id  
-AND usrrol.Is_Deleted=0  
+AND usrrol.Is_Deleted=0  AND usrrol.Security_Role_Id=1 
 WHERE usrrol.Security_User_Id IS NULL;  
   
 UPDATE usr SET usr.Is_Active=1  
 FROM Caps_Pay_Payroll_Test.CapsPay.Sys_Security_User usr  
 INNER JOIN #tmpusers usersList ON usersList.Email=usr.Email  
 WHERE usr.is_active=0  
+
+UPDATE userrol SET userrol.Is_Deleted=0  
+FROM Caps_Pay_Payroll_Test.CapsPay.Sys_Security_User_Role userrol  
+WHERE userrol.Security_User_Id=42713  
 END  

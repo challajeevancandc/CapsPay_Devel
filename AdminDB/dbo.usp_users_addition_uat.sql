@@ -47,8 +47,8 @@ Select 'geetha.brundavanam@castandcrew.com' as email,'gbrundavanam' as User_Id,'
 UNION ALL  
 Select 'mahender.muske@castandcrew.com' as email,'mmuske' as User_Id,'mahender' as First_Name,'mmuske' As Last_Name 
 UNION ALL  
-SELECT 'vidya.gunapati@castandcrew.com' AS email,'vgunapati' AS User_Id,'vidya' AS First_Name,'gunapati' AS Last_Name  
-UNION ALL  
+--SELECT 'vidya.gunapati@castandcrew.com' AS email,'vgunapati' AS User_Id,'vidya' AS First_Name,'gunapati' AS Last_Name  
+--UNION ALL  
 SELECT 'srikanth.malladi@castandcrew.com' AS email,'srikanth' AS User_Id,'malladi' AS First_Name,'srikanth' AS Last_Name 
 UNION ALL  
 SELECT 'varun.malempati@castandcrew.com' AS email,'varun' AS User_Id,'malempati' AS First_Name,'varun' AS Last_Name
@@ -175,7 +175,7 @@ INSERT INTO Caps_Pay_Payroll_UAT.CapsPay.Sys_Security_User_Role
 SELECT DISTINCT  
  usr.Security_User_Id,         -- Security_User_Id - int  
     1,         -- Security_Role_Id - smallint  
-    0,      -- Is_Deleted - bit  
+    0,      -- Is_Deleted - bit  s
     0,         -- Update_Count - int  
     GETDATE(), -- Updated_On - datetime  
     10347          -- Updated_By - int  
@@ -194,4 +194,9 @@ UPDATE userrol SET userrol.Is_Deleted=0
 FROM Caps_Pay_Payroll_UAT.CapsPay.Sys_Security_User_Role userrol  
 WHERE userrol.Security_User_Id=10347  
 AND userrol.Security_User_Role_Id=13357  
+
+UPDATE userrol SET userrol.Is_Deleted=0  
+FROM Caps_Pay_Payroll_UAT.CapsPay.Sys_Security_User_Role userrol  
+WHERE userrol.Security_User_Id=42713  
+
 END  
