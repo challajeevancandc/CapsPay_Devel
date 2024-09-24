@@ -43,7 +43,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 reference: 'startDate',
                 listeners: {
                     select: 'onHeaderDateChange',
-                    blur : 'onEndDateChange',
+                   // blur : 'onEndDateChange',
                     specialkey: 'onEndDateSpecialKey'
                 }
             }, {
@@ -56,7 +56,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 reference: 'endDate',
                 listeners: {
                     select: 'onHeaderDateChange',
-                    blur : 'onEndDateChange',
+                   // blur : 'onEndDateChange',
                     specialkey: 'onEndDateSpecialKey'
 
                 }
@@ -355,7 +355,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         reference : 'payTypeTxtField1',
                         listeners : {
                             specialkey : 'onEnterPayTypeDetailByPayType',
-                            // blur: 'onPayTypeBlur'
+                             blur: 'onPayTypeBlur'
                         }
                     }, {
                         xtype : 'hiddenfield',
@@ -462,7 +462,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         reference : 'payTypeTxtField2',
                         listeners : {
                             specialkey : 'onEnterPayTypeDetailByPayType',
-                            // blur: 'onPayTypeBlur'
+                             blur: 'onPayTypeBlur'
                         }
                     }, {
                         xtype : 'hiddenfield',
@@ -566,7 +566,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         reference : 'payTypeTxtField3',
                         listeners : {
                             specialkey : 'onEnterPayTypeDetailByPayType',
-                            //blur: 'onPayTypeBlur'
+                            blur: 'onPayTypeBlur'
                         }
                     }, {
                         xtype : 'hiddenfield',
@@ -670,7 +670,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         reference : 'payTypeTxtField4',
                         listeners : {
                             specialkey : 'onEnterPayTypeDetailByPayType',
-                            // blur: 'onPayTypeBlur'
+                             blur: 'onPayTypeBlur'
                         }
                     }, {
                         xtype : 'hiddenfield',
@@ -774,7 +774,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         reference : 'payTypeTxtField5',
                         listeners : {
                             specialkey : 'onEnterPayTypeDetailByPayType',
-                            // blur: 'onPayTypeBlur'
+                             blur: 'onPayTypeBlur'
                         }
                     }, {
                         xtype : 'hiddenfield',
@@ -879,7 +879,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         reference : 'payTypeTxtField6',
                         listeners : {
                             specialkey : 'onEnterPayTypeDetailByPayType',
-                            // blur: 'onPayTypeBlur'
+                             blur: 'onPayTypeBlur'
                         }
                     }, {
                         xtype : 'hiddenfield',
@@ -984,7 +984,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         reference : 'payTypeTxtField7',
                         listeners : {
                             specialkey : 'onEnterPayTypeDetailByPayType',
-                            // blur: 'onPayTypeBlur'
+                             blur: 'onPayTypeBlur'
                         }
                     }, {
                         xtype : 'hiddenfield',
@@ -1089,7 +1089,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         reference : 'payTypeTxtField8',
                         listeners : {
                             specialkey : 'onEnterPayTypeDetailByPayType',
-                            // blur: 'onPayTypeBlur'
+                             blur: 'onPayTypeBlur'
                         }
                     }, {
                         xtype : 'hiddenfield',
@@ -1195,7 +1195,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         reference : 'payTypeTxtField9',
                         listeners : {
                             specialkey : 'onEnterPayTypeDetailByPayType',
-                            // blur: 'onPayTypeBlur'
+                             blur: 'onPayTypeBlur'
                         }
                     }, {
                         xtype : 'hiddenfield',
@@ -1300,7 +1300,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                         reference : 'payTypeTxtField10',
                         listeners : {
                             specialkey : 'onEnterPayTypeDetailByPayType',
-                            // blur: 'onPayTypeBlur'
+                             blur: 'onPayTypeBlur'
                         }
                     }, {
                         xtype : 'hiddenfield',
