@@ -82,4 +82,8 @@ public enum ParamsEnum {
 	public enum AddAllLocationAsProjectLocation {
 		projectId, updateUser, source, isDataMigration;
 	}
+
+	public enum ContractTypeParams {
+		clientId, projectId;
+	}
 }
