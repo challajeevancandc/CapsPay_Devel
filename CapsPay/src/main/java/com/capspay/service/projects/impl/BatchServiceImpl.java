@@ -633,7 +633,6 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			BeanUtils.copyProperties(batch, batchDtoDb);
 			batchDtoDb.setProjectId(batchDto.getProjectId());
 			batchDtoDb.setProjectLocationId(batchDto.getProjectLocationId());
-			batchDtoDb.setBatchStatus(batchDto.getBatchStatus());
 			batchDtoDb.setSource(batchDto.getSource());
 			batchDtoDb.setBatchDescription(batchDto.getBatchDescription());
 			batchDtoDb.setWorkStartDate(batchDto.getWorkStartDate());
