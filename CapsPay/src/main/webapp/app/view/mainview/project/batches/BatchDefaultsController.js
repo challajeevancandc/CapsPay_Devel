@@ -479,6 +479,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                 } else {
                     me.addBatchRecord(workStartDate, endDate);
                 }
+            }else{
+                    me.addBatchRecord(workStartDate, endDate);
             }
             me.lookupReference('batchdefaultsave').enable();
         } else {
