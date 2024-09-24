@@ -428,7 +428,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 							previousFringeRuleId = fringeDetails.getFringeRuleId();
 						}
 						
-						if (listIterator.hasNext() && previousFringeRuleAssignmentId == fringeDetails.getFringeRuleAssignmentId() && (previousFringeRuleId == fringeDetails.getFringeRuleId())) {
+						if (previousFringeRuleAssignmentId == fringeDetails.getFringeRuleAssignmentId() && (previousFringeRuleId == fringeDetails.getFringeRuleId())) {
 							// duplicate Rules from different assignments 
 							saveFringes(previousFringeRuleDetails, fringeDetails);
 						}
