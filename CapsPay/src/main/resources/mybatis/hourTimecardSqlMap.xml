@@ -560,4 +560,11 @@
 		ORDER     BY
 			zip;
 	</select>
+
+	<select id="getLocationIdByZipCode" parameterType="java.lang.String" resultType="java.lang.Integer">
+		SELECT  zc.Location_Id AS locationId
+		FROM    CapsPay.Zip_Codes zc WITH (Nolock)
+		WHERE   zc.Zip_Code = #{zipCode}
+		    AND zc.Is_Deleted = 0
+	</select>
     </mapper>

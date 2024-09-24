@@ -18,6 +18,7 @@ import com.capspay.dto.htg.HtgStateMinimumWage;
 import com.capspay.dto.projects.BatchDefaultsDto;
 import com.capspay.dto.projects.BatchGrossDefaultHeaderDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
+import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.timecard.*;
 import com.capspay.model.batch.PaySheet;
 import com.capspay.model.batch.TaxOverride;
@@ -36,6 +37,7 @@ import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.htg.HtgService;
+import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.utils.ApplicationConstants;
@@ -121,6 +123,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 	@Autowired
 	private ExpenseDao expensesDao;
+
+	@Autowired
+	private ProjectLocationService projectLocationService;
 
 	@Override
 	public HourTimecardDto getEmployeeDetailsBySSN(Integer eorId, Integer clientId, Integer projectId, Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId) throws Exception {
@@ -1564,15 +1569,16 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							HomeStateForBDDto homeStateDto = new HomeStateForBDDto();
 							homeStateDto.setProjectId(hourTimecardDto.getProjectId());
 							homeStateDto.setEorEmployeeId(hourTimecardDto.getEorEmployeeId());
+							homeStateDto.setUpdateUser(CommonUtil.nullCheck(timecardHeaderDto.getUpdateUser()));
 							homeStateDto = validateHomeStateForBatchDefault(homeStateDto);
 							if (homeStateDto.getIsError() == 1) {
 								isEscapeHourtimecard = 1;
-								String message = "";
-								if (homeStateDto.getEmployeeLocation() != null) {
-									message = "Home State location " + homeStateDto.getEmployeeLocation() + " does not exist. Please add the Project Location.";
-								} else {
-									message = "EOR Employee does not exist to match Home state location.";
-								}
+								String message = homeStateDto.getErrorMessage();
+//								if (homeStateDto.getEmployeeLocation() != null) {
+//									message = "Home State location " + homeStateDto.getEmployeeLocation() + " does not exist. Please add the Project Location.";
+//								} else {
+//									message = "EOR Employee does not exist to match Home state location.";
+//								}
 								// message = "Home State location " + homeStateDto.getEmployeeLocation() + " does not exist. Please add the Project Location.";
 								hourTimecardDto.getMessageList().add(new MessageDto(1, message));
 								message = hourTimecardDto.getFirstName() + " " + hourTimecardDto.getLastName() + " - " + message;
@@ -1942,28 +1948,60 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	@Override
 	public HomeStateForBDDto validateHomeStateForBatchDefault(HomeStateForBDDto homeState) throws Exception {
 		logger.info("HourTimecardServiceImpl -> validateHomeState");
-		commonDao.saveAPILog("validateHomeStateForBatchDefault", "Validate HomeState", "Method Started "+ homeState.getEorEmployeeId(), "");
+		commonDao.saveAPILog("validateHomeStateForBatchDefault", "Validate HomeState", "Method Started "+ homeState.getEorEmployeeId(), homeState.getUpdateUser().toString());
 		HomeStateForBDDto homeStateDto = new HomeStateForBDDto();
-		homeStateDto = hourTimecardDao.getHomeStateLocationIdforBD(homeState.getProjectId(), homeState.getEorEmployeeId());
-
-		if (homeStateDto != null && homeStateDto.getEmployeeLocation() != null) {
-			homeState.setEmployeeLocation(homeStateDto.getEmployeeLocation());
-		}
-		if (homeStateDto != null && homeStateDto.getProjectLocationId() != null) {
-			homeState.setProjectLocationId(homeStateDto.getProjectLocationId());
-			homeState.setLocationId(homeStateDto.getLocationId());
-			homeState.setState(homeStateDto.getState());
-			homeState.setGeoCode(homeStateDto.getGeoCode());
-			homeState.setCountry(homeStateDto.getCountry());
-			homeState.setZip(homeStateDto.getZip());
-			homeState.setIsError(0);
-		} else {
-			homeState.setIsError(1);
-			if (homeStateDto != null) {
-				homeState.setErrorMessage("Home State location " + homeStateDto.getEmployeeLocation() + " does not exist. Please add the Project Location.");
+		try {
+			if (CommonUtil.nullCheck(homeState.getEorEmployeeId()) > 0) {
+				homeStateDto = hourTimecardDao.getHomeStateLocationIdforBD(homeState.getProjectId(), homeState.getEorEmployeeId());
+				if (homeStateDto != null && homeStateDto.getEmployeeLocation() != null) {
+					homeState.setEmployeeLocation(homeStateDto.getEmployeeLocation());
+				}
+				if (homeStateDto != null && homeStateDto.getProjectLocationId() != null) {
+					homeState.setProjectLocationId(homeStateDto.getProjectLocationId());
+					homeState.setLocationId(homeStateDto.getLocationId());
+					homeState.setState(homeStateDto.getState());
+					homeState.setGeoCode(homeStateDto.getGeoCode());
+					homeState.setCountry(homeStateDto.getCountry());
+					homeState.setZip(homeStateDto.getZip());
+					homeState.setIsError(0);
+				} else {
+					Integer locationId = hourTimecardDao.getLocationIdByZipCode(homeState.getZip());
+					// Saving Project Location
+					if (locationId > 0) {
+						ProjectLocationDto projectLocationDto = new ProjectLocationDto();
+						projectLocationDto.setState(homeState.getState());
+						projectLocationDto.setLocationId(locationId);
+						projectLocationDto.setCountry(homeState.getCountry());
+						projectLocationDto.setZip(homeState.getZip());
+						projectLocationDto.setProjectId(homeState.getProjectId());
+						projectLocationDto.setUpdateUser(homeState.getUpdateUser());
+						projectLocationDto.setDeleted(0);
+						projectLocationDto = projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
+						if (!CommonUtil.nullCheck(projectLocationDto.getMessage()).isEmpty()) {
+							homeState.setIsError(1);
+							homeState.setErrorMessage(projectLocationDto.getMessage());
+						} else {
+							homeState.setLocationId(projectLocationDto.getLocationId());
+							homeState.setProjectLocationId(projectLocationDto.getProjectLocationId());
+							homeState.setState(projectLocationDto.getState());
+							homeState.setGeoCode(projectLocationDto.getGeocode());
+							homeState.setCountry(projectLocationDto.getCountry());
+							homeState.setZip(projectLocationDto.getZip());
+							homeState.setIsError(0);
+						}
+					} else {
+						homeState.setIsError(1);
+						homeState.setErrorMessage("No location data found for this zip code " + homeState.getZip());
+					}
+				}
 			} else {
-				homeState.setErrorMessage("EOR Employee does not exist to match Home state location.");
+				homeState.setIsError(1);
+				homeState.setErrorMessage("No EOR Employee record exist to match Home state location.");
 			}
+		} catch (Exception e) {
+			commonDao.saveAPILog("validateHomeStateForBatchDefault", "Validate HomeState", "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), homeState.getUpdateUser().toString());
+			homeState.setIsError(1);
+			homeState.setErrorMessage(e.getMessage());
 		}
 		return homeState;
 	}
