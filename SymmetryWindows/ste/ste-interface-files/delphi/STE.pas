@@ -217,6 +217,7 @@ const
 	ste_OPTION_Use_Prorated_Benefits_For_Suta_Wages = 43;
 	ste_OPTION_Use_2024_R5_TaxIdSearchString_Behavior = 44;
 	ste_OPTION_Prevent_Negative_Ytd_Wage_Adustment = 45;
+	ste_OPTION_Report_Subject_Wage_On_Wage_Base = 46;
 
 	ste_CUSTOM_Regular_Wage 			= 1;
 	ste_CUSTOM_Supplemental_Wage 		= 2;
@@ -527,6 +528,7 @@ function ste_clear_calculations(ste: Pointer): cuint16;{$IFDEF USE_CDECL}cdecl{$
 function ste_clear_settings(ste: Pointer): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
 function ste_set_wages(ste: Pointer; locationCode: PAnsiChar;  wageType: cuint16; hours: double; ctd: double; mtd: double; qtd: double; ytd: double ): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
 function ste_get_wages(ste: Pointer; locationCode: PAnsiChar; wageType: cuint16; out hours: double; out ctd: double; out mtd: double; out qtd: double; out ytd: double ): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
+function ste_set_override_subject_wages_ytd(ste: Pointer; uniqueTaxID: PAnsiChar; subjectWagesYTD: double ): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
 function ste_set_benefits(ste: Pointer; locationCode: PAnsiChar; benefitReferenceCode: PAnsiChar; benefitType: cuint16; wageType: cuint16; ctd: double; ytd: double; limit: double; percent: double; catchUp: cint32; employerContribution: double; employerContributionYTD: double ): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
 function ste_set_v2_benefits(ste: Pointer; benefitReferenceCode: PAnsiChar; benefitType: cuint16; allowSupplementalElection: cint32; prorateUsingStateWages: cint32; ctd: double; ytd: double; limit: double; percent: double; catchUp: cint32; employerContribution: double; employerContributionYTD: double ): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};
 function ste_set_benefits_extended(ste: Pointer; locationCode: PAnsiChar; benefitReferenceCode: PAnsiChar; benefitType: cuint16; wageType: cuint16; ctd: double; ytd: double; limit: double; percent: double; catchUp: cint32; employerContribution: double; employerContributionYTD: double; employerContributionPercent: double; catchUpOverride: double ): cuint16;{$IFDEF USE_CDECL}cdecl{$ELSE}stdcall{$ENDIF}; external{$IFDEF DCC} stelib{$ENDIF};

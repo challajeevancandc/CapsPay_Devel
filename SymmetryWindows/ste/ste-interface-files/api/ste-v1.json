@@ -1579,6 +1579,9 @@
 				},
 				"preventNegativeYtdWageAdjustment": {
 					"type": "boolean"
+				},
+				"reportSubjectWageOnWageBase": {
+					"type": "boolean"
 				}
 			},
 			"additionalProperties": false
@@ -2417,6 +2420,9 @@
 					"type": "number"
 				},
 				"overrideWageBase": {
+					"type": "number"
+				},
+				"overrideSubjectWagesYTD": {
 					"type": "number"
 				},
 				"forcedCalcRate": {

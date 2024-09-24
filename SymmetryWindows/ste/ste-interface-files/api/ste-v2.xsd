@@ -311,6 +311,7 @@
 			<xsd:element name="hasNonResCertificate" type="xsd:boolean" default="false" minOccurs="0"/>
 			<xsd:element name="overrideRate" type="xsd:double" minOccurs="0"/>
 			<xsd:element name="overrideWageBase" type="xsd:double" minOccurs="0"/>
+			<xsd:element name="overrideSubjectWagesYTD" type="xsd:double" minOccurs="0"/>
 			<xsd:element name="forcedCalcRate" type="xsd:double" minOccurs="0"/>
 			<xsd:element name="forcedCalcWageBase" type="xsd:double" minOccurs="0"/>
 			<xsd:element name="miscParameters" minOccurs="0" maxOccurs="unbounded">
@@ -895,6 +896,7 @@
 			<xsd:element name="useProratedBenefitsForSutaWages" type="xsd:boolean" default="false" minOccurs="0"/>
 			<xsd:element name="use2024R5TaxIDSearchStringBehavior" type="xsd:boolean" default="false" minOccurs="0"/>
 			<xsd:element name="preventNegativeYtdWageAdjustment" type="xsd:boolean" default="false" minOccurs="0"/>
+			<xsd:element name="reportSubjectWageOnWageBase" type="xsd:boolean" default="false" minOccurs="0"/>
 		</xsd:all>
 	</xsd:complexType>
 	<xsd:simpleType name="uniqueTaxIDType">
