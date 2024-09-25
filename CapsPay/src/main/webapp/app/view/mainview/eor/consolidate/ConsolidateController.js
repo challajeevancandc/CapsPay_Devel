@@ -147,7 +147,9 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController', {
 
 		if (numOfBatches > 0 && numOfBatches <= 50) {
 			var firstRecord = me.lookupReference('consolidateListGrid').getSelection()[0];
-			if(Array.from(new Set(me.lookupReference('consolidateListGrid').getSelection().map(data=>data.get('hasPayPeriod')))).length >1){
+			if (Array.from(new Set(me.lookupReference('consolidateListGrid').getSelection().map(function (data) {
+				return data.get('hasPayPeriod')
+			}))).length > 1) {
 				Helper.showMessage('Error', "All batches must have the same has pay period", null, Ext.MessageBox.ERROR);
 				return;
 			}
