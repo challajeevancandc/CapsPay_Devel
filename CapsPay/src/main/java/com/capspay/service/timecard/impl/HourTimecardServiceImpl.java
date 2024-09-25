@@ -1413,12 +1413,12 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				for (BatchGrossDefaultHeaderDto batchGrossDefaultHeaderDto : batchGrossDefaultHeaderList) {
 					HourTimecardGrossDto hourTimecardGrossDto = new HourTimecardGrossDto();
 					PaymentType paymentType = getEntityById(PaymentType.class, batchGrossDefaultHeaderDto.getPaymentTypeId());
+					TimecardMessage timecardMessage = new TimecardMessage();
 					if (batchGrossDefaultHeaderDto.getAmount().compareTo(BigDecimal.ZERO) > 0 || paymentType.getIsWorkedHours() == 1) {
 						hourTimecardGrossDto.setWorkStartDate(batchGrossDefaultHeaderDto.getWorkStartDate());
 						hourTimecardGrossDto.setWorkEndDate(batchGrossDefaultHeaderDto.getWorkEndDate());
 						hourTimecardGrossDto.setUnionId(contractUnionComboListByContractId.get(0).getUnionId());
 						hourTimecardGrossDto.setUnionLocalId(timecardHeader.getUnionLocalId());
-						hourTimecardGrossDto.setActualWorkHours(batchGrossDefaultHeaderDto.getUnits());
 						hourTimecardGrossDto.setCalculateRate(timecardHeader.getPayRate());
 						hourTimecardGrossDto.setClientProductionJobNumberId(null);
 						hourTimecardGrossDto.setContractId(timecardHeader.getContractId());
@@ -1438,28 +1438,32 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 						hourTimecardGrossDto.setGuaranteeHours(BigDecimal.ZERO);
 						hourTimecardGrossDto.setHourlyOTRate(timecardHeader.getHourlyOTRate());
-
-						hourTimecardGrossDto.setIsActualWork(0);
-						hourTimecardGrossDto.setIsBillable(0);
-						hourTimecardGrossDto.setIsCommissionable(1);
-						hourTimecardGrossDto.setIsCompable(1);
-						hourTimecardGrossDto.setIsCwftExempt(1);
-						hourTimecardGrossDto.setIsExpense(1);
-						hourTimecardGrossDto.setIsFeesable(1);
-						// hourTimecardGrossDto.setisFringeable(1);
+						if(paymentType.getIsHoliday() == 1 || paymentType.getIsMisc() == 1 || paymentType.getIsExpense() == 1 || paymentType.getIsVacation() == 1){
+							hourTimecardGrossDto.setActualWorkHours(BigDecimal.ZERO);
+						}else{
+							hourTimecardGrossDto.setActualWorkHours(batchGrossDefaultHeaderDto.getUnits());
+						}
+						hourTimecardGrossDto.setIsActualWork(0); // why it is zero, check
+						hourTimecardGrossDto.setIsBillable(0); // ?
+						hourTimecardGrossDto.setIsCommissionable(paymentType.getIsCommissionable()); // paytype
+						hourTimecardGrossDto.setIsCompable(paymentType.getIsCompable()); // paytype
+						hourTimecardGrossDto.setIsCwftExempt(batch.getIsCfwtExempt()); // to do check
+						hourTimecardGrossDto.setIsExpense(paymentType.getIsExpense()); // paytype
+						hourTimecardGrossDto.setIsFeesable(paymentType.getIsFeesable()); // paytype
 						hourTimecardGrossDto.setIsHideRate(0);
-						hourTimecardGrossDto.setIsHoliday(0);
-						hourTimecardGrossDto.setIsMisc(0);
-						hourTimecardGrossDto.setIsMultiple(0);
+						hourTimecardGrossDto.setIsHoliday(paymentType.getIsHoliday()); // paytype
+						hourTimecardGrossDto.setIsMealCon(""); // ?
+						hourTimecardGrossDto.setIsMisc(paymentType.getIsMisc()); // paytype
+						hourTimecardGrossDto.setIsMultiple(paymentType.getIsMultiple()); // paytype
 						hourTimecardGrossDto.setIsOverridePayAmount(0);
 						hourTimecardGrossDto.setIsOverrideSickTimeHours(0);
-						hourTimecardGrossDto.setIsProduction(0);
-						hourTimecardGrossDto.setIsSession(0);
-						hourTimecardGrossDto.setIsSickTimeAccrual(1);
-						hourTimecardGrossDto.setIsSupplementalPay(0);
-						hourTimecardGrossDto.setIsTaxable(1);
-						hourTimecardGrossDto.setIsUsage(0);
-						hourTimecardGrossDto.setIsVacation(0);
+						hourTimecardGrossDto.setIsProduction(0); // ?
+						hourTimecardGrossDto.setIsSession(paymentType.getIsSession());
+						hourTimecardGrossDto.setIsSickTimeAccrual(paymentType.getIsSickTimeAccrual()); // paytype
+						hourTimecardGrossDto.setIsSupplementalPay(paymentType.getIsSupplementalPay()); // paytype
+						hourTimecardGrossDto.setIsTaxable(paymentType.getIsTaxable()); // paytype
+						hourTimecardGrossDto.setIsUsage(paymentType.getIsUsage()); // paytype
+						hourTimecardGrossDto.setIsVacation(paymentType.getIsVacation()); // paytype
 						hourTimecardGrossDto.setLocationCode("");
 						if (batchGrossDefaultHeaderDto.getIsHomeState() != 1) {
 							Integer locationId = expensesDao.getLocationId(batchGrossDefaultHeaderDto.getProjectLocationId());
@@ -1468,13 +1472,15 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							hourTimecardGrossDto.setLocationId(0);
 						}
 
+						hourTimecardGrossDto.setMp1Units(1); // to do check
+						hourTimecardGrossDto.setMp2Units(1); // to do check
 						hourTimecardGrossDto.setMultiplier(BigDecimal.ZERO);
 						hourTimecardGrossDto.setOccupationCode(projectEmp.getOccupationCode());
 						hourTimecardGrossDto.setOccupationDescription(projectEmp.getDescription());
 						hourTimecardGrossDto.setPayAmount(batchGrossDefaultHeaderDto.getAmount());
 						// hourTimecardGrossDto.setPayType(batchGrossDefaultHeaderDto.getPayType());
-						hourTimecardGrossDto.setPayTypeCode("");
-						hourTimecardGrossDto.setPayTypeCodeDescription("");
+						hourTimecardGrossDto.setPayTypeCode(""); // what is this
+						hourTimecardGrossDto.setPayTypeCodeDescription(""); // what is this
 						hourTimecardGrossDto.setPayTypeDescription(batchGrossDefaultHeaderDto.getPayDescription());
 						hourTimecardGrossDto.setPayType(batchGrossDefaultHeaderDto.getPayType());
 						hourTimecardGrossDto.setPayTypeId(batchGrossDefaultHeaderDto.getPaymentTypeId());
@@ -1506,7 +1512,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						hourTimecardGrossDto.setRevMask("");
 						hourTimecardGrossDto.setRevMaskCorp("");
 						hourTimecardGrossDto.setSickTimeHours(BigDecimal.TEN);
-						hourTimecardGrossDto.setSortOrder(10);
+						hourTimecardGrossDto.setSortOrder(10); // ?
 						hourTimecardGrossDto.setTimecardHeaderId(timecardHeader.getTimecardHeaderId());
 						hourTimecardGrossDto.setTimecardDayId(0L);
 						hourTimecardGrossDto.setTimecardGrossId(0L);
@@ -1543,7 +1549,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 								// message = "Home State location " + homeStateDto.getEmployeeLocation() + " does not exist. Please add the Project Location.";
 								hourTimecardDto.getMessageList().add(new MessageDto(1, message));
 								message = hourTimecardDto.getFirstName() + " " + hourTimecardDto.getLastName() + " - " + message;
-								TimecardMessage timecardMessage = new TimecardMessage();
 								timecardMessage.setBatchId(hourTimecardDto.getBatchId());
 								timecardMessage.setComputeMessage(message);
 								timecardMessage.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
@@ -1565,6 +1570,22 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							}
 						}
 						hourTimecardGrossList.add(hourTimecardGrossDto);
+					} else {
+						// to do
+						String message = "Expense pay type must have amount or atleast one worked hour pay type should be added in batch default";
+						hourTimecardDto.getMessageList().add(new MessageDto(1, message));
+						message = hourTimecardDto.getFirstName() + " " + hourTimecardDto.getLastName() + " - " + message;
+						timecardMessage.setBatchId(hourTimecardDto.getBatchId());
+						timecardMessage.setComputeMessage(message);
+						timecardMessage.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
+						timecardMessage.setSeverity("E");
+						timecardMessage.setUpdateUser(hourTimecardDto.getUpdateUser());
+						timecardMessage.setIsDeleted(0);
+						timecardMessage.setCreatedOn(DateUtil.getFullDate());
+						timecardMessage.setProcessType("HTG");
+						timecardMsgeDao.insertTimecardMessageData(timecardMessage);
+						timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, 5);
+						hourTimecardDto.setCalcError(1);
 					}
 				}
 			}
