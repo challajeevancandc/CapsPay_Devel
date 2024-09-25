@@ -158,7 +158,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			});
 			costGroupStore.load();
 		}
-		
 	},
 
 	onProjectLocation1Select : function(cmb, record, eOpts) {
@@ -946,6 +945,14 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		} else {
 			me.lookupReference('isUseNondiscretionaryPaycodes').setValue(false);
 		}
+
+		if (Helper.getCurrentClientData().hasPayPeriod != null && Helper.getCurrentClientData().hasPayPeriod == 1) {
+			me.lookupReference('hasPayPeriod').setValue(true);
+			me.lookupReference('hasPayPeriod').enable();
+		} else {
+			me.lookupReference('hasPayPeriod').setValue(false);
+			me.lookupReference('hasPayPeriod').disable();
+		}
 	},
 
 	clearFields : function() {
@@ -1039,9 +1046,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		me.lookupReference('isAssessmentType').disable();
 		if(!Helper.isInternalUser()){
 			me.lookupReference('isTaxIncentiveProject').hide();
-			me.lookupReference('hasPayPeriod').hide();
-			me.lookupReference('payPeriodCombo').hide();
-			me.lookupReference('payPeriodStartDate').hide();
 		}
 		var clientDetails = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord();
 		var isClientOnboardedToStudioPlus = clientDetails.get('isOnboardedToStudioPlus');
@@ -1199,13 +1203,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 					assessmentType.disable();
 				}
 			}
-
-			if(selectedRecord.data.clientHasPayPeriod == 0){
-				me.lookupReference('hasPayPeriod').disable();
-			}else{
-				me.lookupReference('hasPayPeriod').enable();
-			}
-
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
 			me.enableButtonsOnRecordSelection(this.currentForm);
