@@ -5,7 +5,9 @@ import java.util.List;
 import com.capspay.dto.projects.BatchDefaultsDto;
 import com.capspay.dto.projects.ProjectEmployeeDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
+import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.rules.OtRuleHeaderDto;
+import com.capspay.dto.system.LocationDto;
 import com.capspay.dto.timecard.*;
 import com.capspay.model.batch.PaySheet;
 import com.capspay.model.batch.TaxOverride;
@@ -99,5 +101,9 @@ public interface HourTimecardDao {
     HomeStateForBDDto getHomeStateLocationIdforBD(Integer projectId, Integer eorEmployeeId);
 
 	Integer getLocationIdByZipCode (String zipCode);
+
+	List<LocationDto> getLocationDetailsByState (String state);
+
+	List<ProjectLocationDto> getProjectLocationIdByZipCode (Integer projectId, String zip);
 }
  

@@ -10,7 +10,9 @@ public enum SourceUtil {
 	CAPSPAYONE(7),
 	VENUE(8),
 	COPYBATCH(9),
-	PROJEMP(10);
+	PROJEMP(10),
+	BATCHDEFAULT(11),
+	CAPSPAYEXT(12);
 
 	private Integer source;
 

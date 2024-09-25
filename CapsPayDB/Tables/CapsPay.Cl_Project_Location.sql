@@ -15,7 +15,8 @@ CREATE TABLE [CapsPay].[Cl_Project_Location]
 [Is_Deleted] [bit] NULL,
 [Update_Count] [int] NULL,
 [Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL
+[Updated_By] [int] NULL,
+[Source] [varchar](50) NULL
 --[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 --[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
 CONSTRAINT [PK_Cl_Project_Location] PRIMARY KEY CLUSTERED
@@ -74,7 +75,8 @@ SET NOCOUNT ON
         Is_Deleted,
         Update_Count,
         Updated_On,
-        Updated_By
+        Updated_By,
+		Source
     )
     SELECT dd.Project_Location_Id,
            dd.Location_Id,
@@ -91,7 +93,8 @@ SET NOCOUNT ON
            dd.Is_Deleted,
            dd.Update_Count,
            dd.Updated_On,
-           dd.Updated_By
+           dd.Updated_By,
+		   dd.Source
     FROM Inserted id
         INNER JOIN Deleted dd
             ON id.Project_Location_Id = dd.Project_Location_Id
@@ -111,7 +114,7 @@ SET NOCOUNT ON
               OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
               OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
               OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+			  OR ISNULL(id.Source, '') != ISNULL(dd.Source, '')
           );
 END;
-
 GO
