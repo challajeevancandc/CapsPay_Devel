@@ -140,7 +140,8 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 						continue;
 					}
 				
-				if (job.getIsReprintChecks() == 0 && DateUtil.parseDate(job.getPayDate()).before(DateUtil.getFullDate())) { //paydate changes
+				if (job.getIsReprintChecks() == 0 ){
+						//&& DateUtil.parseDate(job.getPayDate()).before(DateUtil.getFullDate())) { //paydate changes
 					job.setPayDate(DateUtil.getCurrentDate());
 				}
 				GtnCheckPrintingDto checkPrintingDto = new GtnCheckPrintingDto();

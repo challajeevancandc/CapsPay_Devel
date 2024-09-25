@@ -179,7 +179,6 @@ public class AutomateChecksPrintService {
 								printJobDto.setClientId(preInvoiceAuditDto.getClientId());
 								printJobDto.setEorId(preInvoiceAuditDto.getEorId());
 								printJobDto.setPayDate(preInvoiceAuditDto.getPayDate());
-								printJobDto.setPayDate(DateUtil.getCurrentDate());
 								printJobDto.setIsAutoMode(preInvoiceAuditDto.getIsAutoMode());
 								printJobDto.setApprovalStatus(preInvoiceAuditDto.getApprovalStatus());
 								printJobDto.setCheckPrintDate(preInvoiceAuditDto.getCheckPrintDate());
