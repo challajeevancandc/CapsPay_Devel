@@ -17,11 +17,8 @@ Declare @usersList Table
 Insert Into @usersList  
 Select 'dpamulapati@capspayroll.com' as email,'dpamulapati' as User_Id,'Divyasri Pamulapati' as First_Name,'pamulapati' As Last_Name  
 UNION ALL  
-Select 'jeevan.challa@castandcrew.com' as email,'jchalla' as User_Id,'jeevan' as First_Name,'challa' As Last_Name  
-UNION ALL  
 Select 'sasealu@capspayroll.com' as email,'sasealu' as User_Id,'Sampath Kumar Asealu' as First_Name,'asealu' As Last_Name  
-UNION ALL  
-SELECT 'siraj.pattan@castandcrew.com' AS email,'siraj' AS User_Id,'siraj' AS First_Name,'pattan' AS Last_Name  
+
 
   
 drop table if exists #tmpusers;  
