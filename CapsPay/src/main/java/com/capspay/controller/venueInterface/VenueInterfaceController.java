@@ -76,20 +76,21 @@ public class VenueInterfaceController extends ErrorHandlingController {
 	@ResponseBody
 	public String venueInterfaceProcess(@RequestBody String batchId) {
 		logger.info("venueInterfaceController -> venueInterfaceProcess " + batchId);
-		VenueInterfaceBatchDto venueInterfaceBatchDto = null;
+		VenueInterfaceBatchDto venueInterfaceBatchDto = new VenueInterfaceBatchDto();
 		PayrollInput payrollInput = new PayrollInput();
 		try {
 			batchId = encodeClass(String.class, batchId);
 			VenueInterfaceAuditDto venueInterfaceAuditDto = null;
 			ClientDto clientDto = null;
 			ClientHeaderComboDto clientHeaderComboDto = null;
-			ProjectHeaderComboDto projectHeaderComboDto = null;
+			ProjectHeaderComboDto projectHeaderComboDto = new ProjectHeaderComboDto();
 			ProjectDto projectDto = null;
 
-			if (StringUtils.isBlank(batchId)) {
+			if (batchId.isEmpty()) {
 				return "Error - Batch Id is null";
 			}
-			Long interfaceBatchId = new Long(batchId.trim());
+			Long interfaceBatchId = Long.valueOf(batchId.trim());
+
 
 			try {
 				payrollInput.setPayrollInput("BatchId");
@@ -103,7 +104,9 @@ public class VenueInterfaceController extends ErrorHandlingController {
 				}
 				payrollInput.setIsProcessed(1);
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, CommonUtil.nullCheck(venueInterfaceBatchDto.getUpdateUser()));
-				commonDao.saveAPILog("venueInterfaceProcess", "getVenueInterfaceBatch", "getVenueInterfaceBatch clientId: " + venueInterfaceBatchDto.getClientId() + "Interface Batch Id : " + interfaceBatchId, venueInterfaceBatchDto.getUserId());
+				if(venueInterfaceBatchDto!=null){
+					commonDao.saveAPILog("venueInterfaceProcess", "getVenueInterfaceBatch", "getVenueInterfaceBatch clientId: " + venueInterfaceBatchDto.getClientId() + "Interface Batch Id : " + interfaceBatchId, venueInterfaceBatchDto.getUserId());
+				}
 			} catch (Exception e) {
 				venueInterfaceAuditDto = new VenueInterfaceAuditDto();
 				venueInterfaceAuditDto.setStatus(ReturnStatus.FAIL_SUBMISSION.name());
@@ -120,7 +123,9 @@ public class VenueInterfaceController extends ErrorHandlingController {
 				venueInterfaceAuditDto.setInterfaceBatchId(interfaceBatchId);
 				venueInterfaceAuditDto.setStatus(VenueInterfaceStatusEnum.ERRORED.name());
 				venueInterfaceAuditDto.setMessage("Batch " + interfaceBatchId + " is not in the database. Batch aborted.");
-				commonDao.saveAPILog("venueInterfaceProcess", "venueInterfaceBatchDto is null", "Batch " + interfaceBatchId + " is not in the database. Batch aborted.", venueInterfaceBatchDto.getUserId());
+				if(venueInterfaceBatchDto!=null){
+					commonDao.saveAPILog("venueInterfaceProcess", "venueInterfaceBatchDto is null", "Batch " + interfaceBatchId + " is not in the database. Batch aborted.", venueInterfaceBatchDto.getUserId());
+				}
 				venueInterfaceAuditService.saveOrUpdateVenueInterfaceAudit(venueInterfaceAuditDto);
 			}
 
@@ -181,10 +186,10 @@ public class VenueInterfaceController extends ErrorHandlingController {
 				Map<VenueInterfaceEmployeeDto, String> invalidatedViEmpList = venueInterfaceEmployeeUtilService.validateEmployeeList(viEmpList);
 				if (!invalidatedViEmpList.isEmpty()) {
 					// Put together a list of invalid employees and the reason they were rejected
-					StringBuffer reasons = new StringBuffer();
-					reasons.append(invalidatedViEmpList.size() + " Employees have been invalidated.");
-					for (VenueInterfaceEmployeeDto empRow : invalidatedViEmpList.keySet()) {
-						reasons.append(empRow.getSsn()).append(" ").append(empRow.getLastName()).append(",").append(empRow.getFirstName()).append(" - ").append(invalidatedViEmpList.get(empRow));
+					StringBuilder reasons = new StringBuilder();
+					reasons.append(invalidatedViEmpList.size()).append(" Employees have been invalidated.");
+					for (Map.Entry<VenueInterfaceEmployeeDto, String> empRow : invalidatedViEmpList.entrySet()) {
+						reasons.append(empRow.getKey().getSsn()).append(" ").append(empRow.getKey().getLastName()).append(",").append(empRow.getKey().getFirstName()).append(" - ").append(invalidatedViEmpList.get(empRow));
 					}
 					venueInterfaceAuditDto = new VenueInterfaceAuditDto();
 					venueInterfaceAuditDto.setInterfaceBatchId(interfaceBatchId);

@@ -32,6 +32,7 @@ import com.capspay.service.setup.ContractUnionScheduleService;
 import com.capspay.service.timecard.*;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang.exception.ExceptionUtils;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
 import org.apache.http.auth.AuthenticationException;
@@ -224,19 +225,19 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 
 			for (Filter filter : filterList) {
 				if ("lastName".equals(filter.getProperty())) {
-					filterParams.append(" AND lastName LIKE '%" + filter.getValue() + "%'");
+					filterParams.append(" AND lastName LIKE '%" ).append(filter.getValue()).append("%'");
 				} else if ("firstName".equals(filter.getProperty())) {
-					filterParams.append(" AND firstName LIKE '%" + filter.getValue() + "%'");
+					filterParams.append(" AND firstName LIKE '%" ).append(filter.getValue()).append("%'");
 				} else if ("ssn".equals(filter.getProperty())) {
-					filterParams.append(" AND ssn LIKE '%" + filter.getValue() + "%'");
+					filterParams.append(" AND ssn LIKE '%" ).append(filter.getValue()).append("%'");
 				} else if ("unions".equals(filter.getProperty())) {
-					filterParams.append(" AND unions LIKE '%" + filter.getValue() + "%'");
+					filterParams.append(" AND unions LIKE '%" ).append(filter.getValue()).append("%'");
 				} else if ("occupationCode".equals(filter.getProperty())) {
-					filterParams.append(" AND occupationCode LIKE '%" + filter.getValue() + "%'");
+					filterParams.append(" AND occupationCode LIKE '%" ).append(filter.getValue()).append("%'");
 				} else if ("jobTitle".equals(filter.getProperty())) {
-					filterParams.append(" AND jobTitle LIKE '%" + filter.getValue() + "%'");
+					filterParams.append(" AND jobTitle LIKE '%" ).append(filter.getValue()).append("%'");
 				} else if ("timecardHeaderId".equals(filter.getProperty())) {
-					filterParams.append(" AND timecardHeaderId LIKE '%" + filter.getValue() + "%'");
+					filterParams.append(" AND timecardHeaderId LIKE '%" ).append(filter.getValue()).append("%'");
 				}
 			}
 		} else {
@@ -1301,7 +1302,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		Map<String, Integer> result = new HashMap<String, Integer>();
 		StringBuilder timecards = new StringBuilder();
 		for (int i = 0; i < timecardHeaderIds.size(); i++) {
-			timecards.append(i == 0 ? timecardHeaderIds.get(i) : ", " + timecardHeaderIds.get(i));
+			timecards.append(i == 0 ? timecardHeaderIds.get(i) : ", ".concat(timecardHeaderIds.get(i).toString()));
 		}
 		result = timecardDao.isBatchesValid(targetBatchId, sourceBatchId, timecards.toString());
 
@@ -1351,7 +1352,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		List<Map<String, Object>> dateWiseExpenseResults = new ArrayList<Map<String, Object>>();
 		for (List<Map<String, Object>> list : dateWiseExpenseList) {
 			Map<String, Object> res = new LinkedHashMap<String, Object>();
-			Object expenseDate = list.get(0).get("expenseDate");
+			Object expenseDate = list!=null && !list.isEmpty() ? list.get(0).get("expenseDate"):null;
 			res.put("expenseDate", expenseDate);
 			for (Map<String, Object> ls : list) {
 				ls.remove("expenseDate");
@@ -1376,9 +1377,12 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		List<Map<String, Object>> dateWiseResults = new ArrayList<Map<String, Object>>();
 		for(List<Map<String, Object>> list : dateWiseList) {
 			Map<String, Object> res  = new HashMap<String, Object>();
-			Object tcHeaderId = list.get(0).get("timecardHeaderId");
-			Object workStartDate = list.get(0).get("workStartDate");
-			Object occCode = list.get(0).get("occCode");
+			Object tcHeaderId=null,workStartDate=null,occCode=null;
+			if(list!=null && !list.isEmpty()){
+				tcHeaderId = list.get(0).get("timecardHeaderId");
+				workStartDate  = list.get(0).get("workStartDate");
+				occCode  = list.get(0).get("occCode");
+			}
 			res.put("timecardHeaderId", tcHeaderId);
 			res.put("workStartDate", workStartDate);
 			res.put("occCode", occCode);
@@ -1405,7 +1409,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		List<Map<String, Object>> headerWiseResults = new ArrayList<Map<String, Object>>();
 		for(List<Map<String, Object>> list : headerWiseList) {
 			Map<String, Object> res  = new LinkedHashMap<String, Object>();
-			Object tcHeaderId = list.get(0).get("timecardHeaderId");
+			Object tcHeaderId = list!=null && !list.isEmpty()? list.get(0).get("timecardHeaderId"):null;
 			res.put("timecardHeaderId", tcHeaderId);
 			for(Map<String, Object> ls :list) {
 				ls.remove("timecardHeaderId");
@@ -1465,12 +1469,12 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				timecard.setNotes(headerWise.get(0).get("notes") == null ? null : headerWise.get(0).get("notes").toString());
 				timecard.setIsCfwtExempt(headerWise.get(0).get("isCfwtExempt") == null ? 0 : Boolean.valueOf(headerWise.get(0).get("isCfwtExempt").toString()) == true ? 1 : 0);
 				timecard.setIsPayPremiumOt(headerWise.get(0).get("isPayPremiumOt") == null ? 0 : Boolean.valueOf(headerWise.get(0).get("isPayPremiumOt").toString()) == true ? 1 : 0);
-				timecard.setProjectLocationId((headerWise.get(0).get("projectLocationId") == null || headerWise.get(0).get("projectLocationId") == "0") ? null : Integer.parseInt(headerWise.get(0).get("projectLocationId").toString()));
+				timecard.setProjectLocationId((headerWise.get(0).get("projectLocationId") == null || "0".equals(String.valueOf(headerWise.get(0).get("projectLocationId"))) ) ? null : Integer.parseInt(headerWise.get(0).get("projectLocationId").toString()));
 				timecard.setRateUnit(headerWise.get(0).get("rateUnit") == null ? null : headerWise.get(0).get("rateUnit").toString());
-				timecard.setGuaranteeDays((headerWise.get(0).get("guaranteeDays") == null  || headerWise.get(0).get("guaranteeDays") == "0") ? null : Integer.parseInt(headerWise.get(0).get("guaranteeDays").toString()));
-				timecard.setHireLocationId((headerWise.get(0).get("hireLocationId") == null || headerWise.get(0).get("hireLocationId") == "0") ? null : Integer.parseInt(headerWise.get(0).get("hireLocationId").toString()));
-				timecard.setProjectLocationName(headerWise.get(0).get("projectLocationName") == null || headerWise.get(0).get("projectLocationName") == "" ? null : headerWise.get(0).get("projectLocationName").toString());
-				timecard.setHireLocationName(headerWise.get(0).get("hireLocationName") == null || headerWise.get(0).get("hireLocationName") == "" ? null : headerWise.get(0).get("hireLocationName").toString());
+				timecard.setGuaranteeDays((headerWise.get(0).get("guaranteeDays") == null  || "0".equals(String.valueOf(headerWise.get(0).get("guaranteeDays"))))  ? null : Integer.parseInt(headerWise.get(0).get("guaranteeDays").toString()));
+				timecard.setHireLocationId((headerWise.get(0).get("hireLocationId") == null || "0".equals(String.valueOf(headerWise.get(0).get("hireLocationId")))) ? null : Integer.parseInt(headerWise.get(0).get("hireLocationId").toString()));
+				timecard.setProjectLocationName(headerWise.get(0).get("projectLocationName") == null || String.valueOf(headerWise.get(0).get("projectLocationName")).isEmpty() ? null : headerWise.get(0).get("projectLocationName").toString());
+				timecard.setHireLocationName(headerWise.get(0).get("hireLocationName") == null || String.valueOf(headerWise.get(0).get("hireLocationName")).isEmpty() ? null : headerWise.get(0).get("hireLocationName").toString());
 
 				employee.setEorEmployeeId(headerWise.get(0).get("eorEmployeeId") == null ? null: Integer.parseInt(headerWise.get(0).get("eorEmployeeId").toString()));
 				timecard.setEmployee(employee);
@@ -1573,7 +1577,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 						reimbursement.setExpenseDefId(expense.get("expenseDefId") == null ? null :Integer.parseInt(expense.get("expenseDefId").toString()));
 						reimbursement.setExpenseQuantity(expenseQuantity == null || expenseQuantity.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(expenseQuantity));
 						reimbursement.setExpenseRate(expenseRate == null || expenseRate.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(expenseRate));
-						reimbursement.setExpenseTK1(expense.get("expenseTK1") == null || expense.get("expenseTK1") == ""? null : expense.get("expenseTK1").toString());
+						reimbursement.setExpenseTK1(expense.get("expenseTK1") == null || String.valueOf(expense.get("expenseTK1")).isEmpty() ? null : expense.get("expenseTK1").toString());
 						reimbursement.setProjectLocationId(expense.get("projectLocationId") == null ? null :Integer.parseInt(expense.get("projectLocationId").toString()));
 						reimbursement.setProjectLocationName(expense.get("projectLocationName") == null ? null : expense.get("projectLocationName").toString());
 						reimbursements.add(reimbursement);
@@ -1589,11 +1593,11 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				try {
 					results.set(mapper.writeValueAsString(result));
 				} catch (Exception e) {
-					e.printStackTrace();
+				logger.error("Exception in Class : " + ExceptionUtils.getStackTrace(e));
 				}
 			});
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Exception in Class : " + ExceptionUtils.getStackTrace(e));
 		}
 		return results.get() == null ? "" : results.get();
 	}
@@ -1711,9 +1715,8 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			}
 		logger.info("computeBatchNotification - ended");
 		}catch (Exception e){
-			e.printStackTrace();
 			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-			commonDao.saveAPILog(methodName, "ComputeNotifierException", "Exception Message : " + e.getStackTrace()[1].getClassName() + ":" + e.getMessage(), userId);
+			commonDao.saveAPILog(methodName, "ComputeNotifierException", "Exception Message : " + ExceptionUtils.getStackTrace(e), userId);
 		}
 	}
 

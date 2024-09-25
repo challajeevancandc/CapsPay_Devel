@@ -54,7 +54,7 @@ public class VenueInterfaceEmployeeDaoImpl implements VenueInterfaceEmployeeDao 
 	
 	public List<ClientEmployeeDto> getClientEmployeeBySsn(Integer clientId, List<String> sscns) {
 		String ssn = null;
-		ssn = StringUtils.join(sscns, ',');
+		ssn =String.join(",", sscns);
 		String employeeSsn= ssn.replaceAll(",","','");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("clientId", clientId);

@@ -61,10 +61,13 @@ public class RedisDAOImpl implements RedisDAO {
 
 	@Override
 	public boolean hasKey(String key) {
-		boolean  status = false;
+		Boolean  status = false;
 		try {
 			template.afterPropertiesSet();
 			status = template.hasKey(key);
+			if(status==null){
+				status = false;
+			}
 		}catch (Exception e) {
 			logger.info("Failed at hasKey from RedisDao for key - "+key+"|"+e.getMessage());
 			throw e;
@@ -164,8 +167,12 @@ public class RedisDAOImpl implements RedisDAO {
 	
 	private void closeConnection(RedisTemplate<String, String> redisTemplate){
         try {
-            RedisConnectionFactory connectionFactory = (RedisConnectionFactory) redisTemplate.getConnectionFactory();
-            connectionFactory.getConnection().close();
+			if(redisTemplate!=null && redisTemplate.getConnectionFactory() != null){
+				RedisConnectionFactory connectionFactory =  redisTemplate.getConnectionFactory();
+				if(connectionFactory!=null && connectionFactory.getConnection()!=null){
+					connectionFactory.getConnection().close();
+				}
+			}
         }catch (RedisConnectionFailureException e){
             logger.debug("Connection closed already");
         }

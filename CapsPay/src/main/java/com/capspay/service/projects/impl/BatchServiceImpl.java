@@ -232,35 +232,35 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					batchDto.setPayrollInputId(null);
 				}
 				
-				if (StringUtils.isBlank(batchDto.getDueDate())) {
+				if (batchDto.getDueDate()!=null && batchDto.getDueDate().isEmpty()) {
 					batchDto.setDueDate(null);
 				}
 				
-				if (StringUtils.isBlank(batchDto.getWorkStartDate())) {
+				if (batchDto.getWorkStartDate()==null || batchDto.getWorkStartDate().isEmpty()) {
 					batchDto.setWorkStartDate(null);
 				}
-				if (StringUtils.isBlank(batchDto.geteCAD())) {
+				if (batchDto.geteCAD()==null || batchDto.geteCAD().isEmpty()) {
 					batchDto.seteCAD(null);
 				}
-				if (StringUtils.isBlank(batchDto.getFrenchHoursDay1())) {
+				if (batchDto.getFrenchHoursDay1()==null || batchDto.getFrenchHoursDay1().isEmpty()) {
 					batchDto.setFrenchHoursDay1(null);
 				}
-				if (StringUtils.isBlank(batchDto.getFrenchHoursDay2())) {
+				if (batchDto.getFrenchHoursDay2()==null || batchDto.getFrenchHoursDay2().isEmpty()) {
 					batchDto.setFrenchHoursDay2(null);
 				}
-				if (StringUtils.isBlank(batchDto.getFrenchHoursDay3())) {
+				if (batchDto.getFrenchHoursDay3()!=null && batchDto.getFrenchHoursDay3().isEmpty()) {
 					batchDto.setFrenchHoursDay3(null);
 				}
-				if (StringUtils.isBlank(batchDto.getFrenchHoursDay4())) {
+				if (batchDto.getFrenchHoursDay4()!=null && batchDto.getFrenchHoursDay4().isEmpty()) {
 					batchDto.setFrenchHoursDay4(null);
 				}
-				if (StringUtils.isBlank(batchDto.getFrenchHoursDay5())) {
+				if (batchDto.getFrenchHoursDay5()!=null && batchDto.getFrenchHoursDay5().isEmpty()) {
 					batchDto.setFrenchHoursDay5(null);
 				}
-				if (StringUtils.isBlank(batchDto.getFrenchHoursDay6())) {
+				if (batchDto.getFrenchHoursDay6()!=null && batchDto.getFrenchHoursDay6().isEmpty()) {
 					batchDto.setFrenchHoursDay6(null);
 				}
-				if (StringUtils.isBlank(batchDto.getFrenchHoursDay7())) {
+				if (batchDto.getFrenchHoursDay7()!=null && batchDto.getFrenchHoursDay7().isEmpty()) {
 					batchDto.setFrenchHoursDay7(null);
 				}
 				
@@ -271,13 +271,13 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				if (batchDto.getInvoiceId() == null || batchDto.getInvoiceId() == 0) {
 					batchDto.setInvoiceId(null);
 				}
-				if (StringUtils.isBlank(batchDto.getSubmittedDate())) {
+				if (batchDto.getSubmittedDate()!=null && batchDto.getSubmittedDate().isEmpty()) {
 					batchDto.setSubmittedDate(null);
 				}
-				if (StringUtils.isBlank(batchDto.getArrivalDate())) {
+				if (batchDto.getArrivalDate()!=null && batchDto.getArrivalDate().isEmpty()) {
 					batchDto.setArrivalDate(null);
 				}
-				if (batchDto.getArrivalTime() != null && StringUtils.isBlank(batchDto.getArrivalTime())) {
+				if (batchDto.getArrivalTime() != null && batchDto.getArrivalTime().isEmpty()) {
 					batchDto.setArrivalTime(null);
 				}
 				BeanUtils.copyProperties(batchDto, batch);
@@ -350,7 +350,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					}
 					
 					if (okToUpdate) {
-						if (StringUtils.isBlank(batchDto.getBatchStatus())) {
+						if (batchDto.getBatchStatus()!=null && batchDto.getBatchStatus().isEmpty()) {
 							batch.setBatchStatus("Open");
 						}
 						if (ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(batch.getSource())) && (batch.getIsEtcBatch() == null || batch.getIsEtcBatch() == 0)) {
@@ -498,7 +498,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		cal.add(Calendar.DATE, days);
 		batchDto.setDueDate(sdf.format(cal.getTime()));
 		commonDao.saveAPILog(methodName, "Save/Update Batch", "getAutomateBatchDetails : "+batchDto.getBatchId() ,userId.toString());
-		if(StringUtils.isEmpty(batchDto.getErrorMessage())) {
+		if(batchDto.getErrorMessage()!=null && batchDto.getErrorMessage().isEmpty()) {
 			batchDto.setLiveChecksOnly(0);
 			batchDto.setBatchStatus(ApplicationConstants.STATUS_OPEN);
 			batchDto=saveOrUpdateBatch(batchDto);
@@ -673,8 +673,8 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		commonDao.saveAPILog(methodName, step, "Batch Screen Validations ", CommonUtil.nullCheck(batchDto.getUpdateUser()) == 0 ? null : batchDto.getUpdateUser().toString());
 		if (CommonUtil.nullCheck(batchDto.getProjectId()) == 0
 				|| CommonUtil.nullCheck(batchDto.getUpdateUser()) == 0
-				|| (StringUtils.isBlank(CommonUtil.nullCheck(batchDto.getBatchDescription())) && !BatchStatus.Unclaimed.getStatus().equalsIgnoreCase(CommonUtil.nullCheck(batchDto.getBatchStatus())))
-				|| StringUtils.isBlank(CommonUtil.nullCheck(batchDto.getWorkStartDate()))
+				|| (CommonUtil.nullCheck(batchDto.getBatchDescription()).isEmpty() && !BatchStatus.Unclaimed.getStatus().equalsIgnoreCase(CommonUtil.nullCheck(batchDto.getBatchStatus())))
+				|| CommonUtil.nullCheck(batchDto.getWorkStartDate()).isEmpty()
 				|| CommonUtil.nullCheck(batchDto.getProjectLocationId()) == 0
 				|| ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getSource()))) {
 			return CommonUtil.invalidParams.getMessage();
@@ -755,7 +755,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				return "Only 10 Shoot days are allowed";
 			} else if (!batchDefaultDtoList.isEmpty()) {
 				for (BatchDefaultDto defaults : batchDefaultDtoList) {
-					if (StringUtils.isBlank(CommonUtil.nullCheck(defaults.getShootDate()))) {
+					if (CommonUtil.nullCheck(defaults.getShootDate()).isEmpty()) {
 						return "You must select a Shoot Date for each shoot day";
 					}
 					Date date = null;
@@ -767,7 +767,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					} catch (ParseException e) {
 						return "Invalid Shoot Date";
 					}
-					if (StringUtils.isBlank(CommonUtil.nullCheck(defaults.getWorkZone()))) {
+					if (CommonUtil.nullCheck(defaults.getWorkZone()).isEmpty()) {
 						return "You must select a Work Zone for each shoot days";
 					}
 					List<String> WorkZoneList = batchDao.validateContractType(batchDto.getProjectId()).stream()
@@ -789,7 +789,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		StringBuilder timecards = new StringBuilder();
 
 		for (int i = 0; i < timecardHeaderIds.size(); i++) {
-			timecards.append(i == 0 ? timecardHeaderIds.get(i) : ", " + timecardHeaderIds.get(i));
+			timecards.append(i == 0 ? timecardHeaderIds.get(i) : ", ".concat(timecardHeaderIds.get(i).toString()) );
 		}
 		Integer count = timecardDao.getTimecardCountByTimecardHeaderId(batchId, timecards.toString());
 		if (count != timecardHeaderIds.size()) {

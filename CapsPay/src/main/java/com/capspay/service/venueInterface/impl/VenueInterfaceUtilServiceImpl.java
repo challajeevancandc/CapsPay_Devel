@@ -416,9 +416,8 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
             map.get(Ssn).setTimecardTypeId(venueInterfaceTimecardDto.getTimecardTypeId());
         }
 
-        for (String existingssn : map.keySet()) {
-
-            HourTimecardDto hourTimecardDto = map.get(existingssn);
+        for (Map.Entry<String, HourTimecardDto> entry : map.entrySet()) {
+            HourTimecardDto hourTimecardDto =entry.getValue();
             HomeStateDto homeStateDto = new HomeStateDto();
             if(hourTimecardDto.getTimecardTypeId()!=null && hourTimecardDto.getTimecardTypeId().compareTo(1)==0){
                 List<TimecardGrossDto> timecardGrossList = new ArrayList<>();
@@ -471,7 +470,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
                 }
                 // Caclulate fringes
                 Integer result = -1;
-                if (hourTimecardDto.getBatchType() == "ACCR-PAYOUT") {
+                if ("ACCR-PAYOUT".equals(hourTimecardDto.getBatchType())) {
                     result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), true, false, null);
                     if (result < 0) {
                         hourTimecardDto.setFringeStatus("fringeError");

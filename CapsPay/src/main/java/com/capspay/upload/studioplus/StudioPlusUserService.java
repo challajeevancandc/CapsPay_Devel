@@ -65,7 +65,7 @@ public class StudioPlusUserService {
 				commonDao.saveAPILog(methodName, "Studio", "Token Generated" ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 				fileDataVO.setStudioPlusToken(token);
 			}
-			AddMemberToOrgResponse addMemberToOrgResponse = null;
+			AddMemberToOrgResponse addMemberToOrgResponse = new AddMemberToOrgResponse();
 				//Prepare add user request
 				Request addUserRequest = this.prepareAddUserRequest(fileDataVO,coordinator);
 				String varString = CommonUtil.convertObjectToStr(addUserRequest);
@@ -74,9 +74,18 @@ public class StudioPlusUserService {
 			CloseableHttpResponse response = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_ADD_MEMBER_TO_ORG_SCHEMA"),
 					varString, URLEncoder.encode(token), environment.getProperty("STUDIO_PLUS_URL"));
 			HttpEntity entity = null;
-			if(response.getStatusLine().getStatusCode() == 200) {
+			if(response==null){
+				commonDao.saveAPILog(methodName, "callPostAPI", "No response received from Studio+" ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
+				for(Error err:addMemberToOrgResponse.getErrors()){
+					err.setMessage(err.getMessage()+" "+"Response from Studio+ is null");
+				}
+			}
+			else if(response.getStatusLine().getStatusCode() == 200) {
 				entity = response.getEntity();
 			} else {
+				for(Error err:addMemberToOrgResponse.getErrors()){
+					err.setMessage(err.getMessage()+" "+"Response from Studio+ other than 200");
+				}
 				commonDao.saveAPILog(methodName, "callPostAPI", "Status code received other than 200 from Studio+ "+response.getStatusLine().getStatusCode()+ " reason due to "+response.getStatusLine().getReasonPhrase() ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 			}
 				if(entity != null) {
