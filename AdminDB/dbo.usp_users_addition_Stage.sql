@@ -139,8 +139,8 @@ SELECT   1,         -- Office_Id - tinyint
     NULL, -- Last_Pwd_Updated_Date - datetime  
     0,         -- Num_Of_Failed_Attempts - smallint  
     NULL, -- Password_Expiry_Date - datetime  
-    '[B@4fc907d4',        -- Salt - varchar(max)  
-    '4c7f678be3520eff61217829db99c85f45ca58becd8d4862822f462d568cf7cc3964de8e7a0bc9c556b61db7a402c2d9a62dcec65093a5ad5f40e4c67e29e136',        -- Password_Hash - varchar(max)  
+    123,        -- Salt - varchar(max)  
+    123,        -- Password_Hash - varchar(max)  
     NULL,         -- Security_Question_1_Id - int  
     NULL,         -- Security_Question_2_Id - int  
     NULL,         -- Security_Question_3_Id - int  
