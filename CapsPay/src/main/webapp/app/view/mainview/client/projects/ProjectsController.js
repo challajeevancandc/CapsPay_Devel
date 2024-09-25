@@ -61,11 +61,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			}
 			me.lookupReference('isExcludeFromWCompValidation').hide();
 			me.lookupReference('isUseNondiscretionaryPaycodes').hide();
-			if (Permission.getIsMasterAdmin() || Permission.isUserAuthorized('HasPayPeriod', null)) {
-				me.lookupReference('hasPayPeriod').show();
-			} else {
-				me.lookupReference('hasPayPeriod').hide();
-			}
 		} else {
 			me.lookupReference('cmbGarnishmentWorkWeek').show();
 			me.lookupReference('txtCreditTerms').show();
