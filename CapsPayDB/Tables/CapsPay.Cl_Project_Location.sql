@@ -16,6 +16,7 @@ CREATE TABLE [CapsPay].[Cl_Project_Location]
 [Update_Count] [int] NULL,
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
+[Source] [varchar](50) NULL,
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 [Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
 CONSTRAINT [PK_Cl_Project_Location] PRIMARY KEY CLUSTERED

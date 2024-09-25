@@ -16,10 +16,12 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 import com.capspay.dao.common.CommonDao;
+import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dto.projects.BatchDefaultsDto;
 import com.capspay.dto.projects.ProjectEmployeeDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
+import com.capspay.dto.system.LocationDto;
 import com.capspay.model.batch.TaxOverride;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.common.Note;
@@ -364,5 +366,20 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	public Integer getLocationIdByZipCode (String zipCode) {
 		Integer locationId = this.sessionTemplate.selectOne("hourTimecardSqlMap.getLocationIdByZipCode", zipCode);
 		return locationId == null ? 0 : locationId;
+	}
+
+	@Override
+	public List<LocationDto> getLocationDetailsByState (String state) {
+		List<LocationDto> locationDto = this.sessionTemplate.selectList("hourTimecardSqlMap.getLocationDetailsByState", state);
+		return locationDto;
+	}
+
+	@Override
+	public List<ProjectLocationDto> getProjectLocationIdByZipCode (Integer projectId, String zip) {
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("projectId", projectId);
+		params.put("zip", zip);
+		List<ProjectLocationDto> projectLocationDetails = this.sessionTemplate.selectList("hourTimecardSqlMap.getProjectLocationIdByZipCode", params);
+		return projectLocationDetails;
 	}
 }

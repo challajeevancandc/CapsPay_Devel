@@ -251,7 +251,7 @@
         FROM    capspay.cl_project_location cpl WITH (NOLOCK) 
         WHERE   cpl.project_id = #{projectId}
                 AND cpl.zip = #{zip}
-                AND project_location_id ! = #{projectLocationId}
+                AND cpl.project_location_id ! = #{projectLocationId}
                 AND cpl.is_deleted = 0;
                 
 	</select>
