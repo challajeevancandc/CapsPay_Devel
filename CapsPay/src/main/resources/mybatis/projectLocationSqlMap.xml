@@ -76,7 +76,7 @@
      
     <select id="getProjectLocationData" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ProjectLocationDto">
   
-		WITH nullprojlocations AS (
+		;WITH nullprojlocations AS (
 		SELECT DISTINCT 
 			ISNULL(Addr_Line_1,'') AS Addr_Line_1,
 			ISNULL(City,'') AS City,
