@@ -659,13 +659,14 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			BatchDto batchDtoDb = new BatchDto();
 			Batch batch = commonDao.getEntityById(Batch.class, batchDto.getBatchId());
 			BeanUtils.copyProperties(batch, batchDtoDb);
+
 			batchDtoDb.setProjectId(batchDto.getProjectId());
 			batchDtoDb.setProjectLocationId(batchDto.getProjectLocationId());
-			batchDtoDb.setSource(batchDto.getSource());
 			batchDtoDb.setBatchDescription(batchDto.getBatchDescription());
 			batchDtoDb.setWorkStartDate(batchDto.getWorkStartDate());
 			batchDtoDb.setUpdateUser(batchDto.getUpdateUser());
 			batchDto.setBatchDefaultDtoList(batchDto.getBatchDefaultDtoList());
+
 			BeanUtils.copyProperties(batchDtoDb, batchDto);
 		}
 
@@ -728,7 +729,13 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			Batch batch = commonDao.getEntityById(Batch.class, batchDto.getBatchId());
 			if (batch == null) {
 				return "Batch not found";
-			}
+			}else{
+                if(CommonUtil.nullCheck(batch.getDeleted())==0)
+                    return "Batch not found";
+
+                if(batchDto.getProjectId().compareTo(CommonUtil.nullCheck(batch.getProjectId())) != 0)
+                    return "Batch does not belong to the given project";
+            }
 		}
 
 		if (CommonUtil.nullCheck(batchDto.getBatchDescription()).length() > 255) {
