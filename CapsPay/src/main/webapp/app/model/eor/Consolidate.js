@@ -73,5 +73,8 @@ Ext.define('CapsPay.model.eor.Consolidate', {
 	}, {
 		name : 'updateUser',
 		type : 'string'
+	}, {
+		name : 'hasPayPeriod',
+		type : 'int'
 	}]
 });

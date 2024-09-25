@@ -120,7 +120,8 @@
 		    t1.parent_client_org_id AS parentClientOrgId,
 		    ISNULL(t1.Is_Enabled_For_Automation,0) as isEnabledForAutomation,
             ISNULL(t1.Is_Studio_Plus_Folder_Created,0) as isOnboardedToStudioPlus,
-	    	ISNULL(t1.Is_Use_Nondiscretionary_Paycodes,0) as isUseNondiscretionaryPaycodes
+	    	ISNULL(t1.Is_Use_Nondiscretionary_Paycodes,0) as isUseNondiscretionaryPaycodes,
+		    ISNULL(t1.has_pay_period,0) as hasPayPeriod
 	FROM    capspay.cl_client t1 WITH ( NOLOCK )
 			LEFT JOIN capspay.cl_client_type clt WITH ( NOLOCK ) ON clt.client_type_id = t1.client_type_id AND clt.is_deleted = 0 
 			LEFT JOIN capspay.cl_project_special_rule psr WITH ( NOLOCK ) ON t1.project_special_rule_id = psr.project_special_rule_id AND psr.is_deleted = 0

@@ -30,6 +30,8 @@ public class ConsolidateDto implements Serializable {
 	private Integer reportGroupId;
 	private String ProjectType;
 
+	private Integer hasPayPeriod;
+
 	public String getProjectType() {
 		return ProjectType;
 	}
@@ -215,8 +217,11 @@ public class ConsolidateDto implements Serializable {
 		this.reportGroupId = reportGroupId;
 	}
 
+	public Integer getHasPayPeriod() {
+		return hasPayPeriod;
+	}
 
-
-
-
+	public void setHasPayPeriod(Integer hasPayPeriod) {
+		this.hasPayPeriod = hasPayPeriod;
+	}
 }

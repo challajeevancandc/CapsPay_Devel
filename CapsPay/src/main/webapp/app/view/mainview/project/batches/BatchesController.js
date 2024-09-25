@@ -869,6 +869,12 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		if(Helper.getCurrentProjectData().reportGroupId != null && Helper.getCurrentProjectData().reportGroupId > 0){
 			me.lookupReference('reportGroupCmb').setValue(Helper.getCurrentProjectData().reportGroupId);
 		}
+		if(Helper.getCurrentClientData().hasPayPeriod!=null &&  Helper.getCurrentClientData().hasPayPeriod==1 &&  Helper.getCurrentProjectData().hasPayPeriod != null && Helper.getCurrentProjectData().hasPayPeriod==1){
+			me.lookupReference('hasPayPeriod').setValue(Helper.getCurrentProjectData().hasPayPeriod);
+			me.lookupReference('hasPayPeriod').enable();
+		}else{
+			me.lookupReference('hasPayPeriod').disable();
+		}
 	},
 
 	setDefaultOffice : function() {
@@ -1030,12 +1036,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			} else {
 				me.lookupReference('txtSubmittedDate').disable();
 			}
-
-			if(selectedRecord.data.clientHasPayPeriod!=undefined && selectedRecord.data.clientHasPayPeriod==1 && selectedRecord.data.projectHasPayPeriod!=undefined && selectedRecord.data.projectHasPayPeriod==1){
-				me.lookupReference('hasPayPeriod').enable();
-			}else {
-				me.lookupReference('hasPayPeriod').disable();
-			}
+		
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
 			Ext.MessageBox.hide();
