@@ -534,4 +534,9 @@ public class ProjectDaoImpl implements ProjectDao {
 
 	}
 
+	@Override
+	public List<Map<String,Object>> getProjectDetailsList() {
+		return sessionTemplate.selectList("projectSqlMap.getProjectDetailsList");
+	}
+
 }

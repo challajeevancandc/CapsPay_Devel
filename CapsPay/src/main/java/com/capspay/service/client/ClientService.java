@@ -1,6 +1,7 @@
 package com.capspay.service.client;
 
 import java.util.List;
+import java.util.Map;
 
 import com.capspay.dto.client.ClientDto;
 import com.capspay.dto.client.ProjectDto;
@@ -59,4 +60,5 @@ public interface ClientService {
 	
 	List<ClientHeaderComboDto> getCurrentClientDetailByClientIdAndISExternalForALL(Integer clientId, Integer userId)
 			throws Exception;
+	List<Map<String, Object>> getClientDetailsList() throws Exception;
 }

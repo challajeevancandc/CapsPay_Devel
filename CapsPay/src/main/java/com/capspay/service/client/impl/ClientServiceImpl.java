@@ -670,4 +670,9 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 		}
 	}
 
+	@Override
+	public List<Map<String,Object>> getClientDetailsList() throws Exception {
+		return clientDao.getClientDetailsList();
+	}
+
 }

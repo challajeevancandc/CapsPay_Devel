@@ -1,6 +1,7 @@
 package com.capspay.service.client;
 
 import java.util.List;
+import java.util.Map;
 
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
@@ -46,4 +47,6 @@ public interface ProjectService {
 	String saveOrUpdateProject(ProjectDto projectDto,List<SecurityUserDto> projectUser,List<LocationDto> projectLocationList) throws Exception;
 
 	ProjectDto setProjectDefaultValues(ProjectDto projectDto) throws Exception;
+
+	List<Map<String, Object>> getProjectDetailsList() throws Exception;
 }

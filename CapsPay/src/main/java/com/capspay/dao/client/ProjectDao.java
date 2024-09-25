@@ -113,4 +113,6 @@ public interface ProjectDao {
 	public Integer isAllowProjectCreationOnExtPortal(Integer clientId);
 
 	public FileDataVO getProjectFMSOrgDetailsByProjectId(Integer projectId);
+
+	List<Map<String,Object>> getProjectDetailsList();
 }

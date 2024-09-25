@@ -1963,4 +1963,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		}
 	}
 
+	@Override
+	public List<Map<String,Object>> getProjectDetailsList() throws Exception {
+		return projectDao.getProjectDetailsList();
+	}
+
 }
