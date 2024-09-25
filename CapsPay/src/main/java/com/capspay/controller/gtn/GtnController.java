@@ -542,9 +542,8 @@ public class GtnController  extends ErrorHandlingController {
 				for(PrintJobDto prntJbs:printJobs) {
 					if(grpIds==prntJbs.getInvoiceGroupId())
 					{
-						if(PENSION_BATCH.equalsIgnoreCase(prntJbs.getBatchType())) {
-							prntJbs.setPayDate(DateUtil.getCurrentDate());
-						}
+						prntJbs.setPayDate(DateUtil.getCurrentDate());
+						commonDao.saveAPILog(methodName, step, "Setting up paydate to current date for autocheck for invoice group "+grpIds,printJobs.get(0).getUserId()+"");
 						printJobs2.add(prntJbs);
 					}
 				}
