@@ -70,14 +70,18 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaults', {
                 lableWidth: 210,
                 fieldLabel: 'Exclude weekends',
                 reference: 'isExcludeWeekends',
-                handler: 'onExcludeWeekends'
+                listeners: {
+                    change: 'onExcludeWeekends'
+                }
             },{
                 xtype: 'checkbox',
                 align: 'left',
                 labelWidth: 210,
                 fieldLabel: 'Combine to one line',
                 reference: 'isCombinedToOneLine',
-                handler: 'onCombineToOneLine'
+                listeners: {
+                    change: 'onCombineToOneLine'
+                }
             }]
         },{
             xtype : 'container',
