@@ -579,12 +579,14 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
             me.dateValidations(field, newValue, oldValue);
         }
     },
-    onExcludeWeekends: function (field, newValue, oldValue, eOpts) {
-        var me = this;
-        if(me.lookupReference('startDate').getValue() != undefined && me.lookupReference('endDate').getValue() != undefined && !me.isSave){
-            me.dateValidations(field, newValue, oldValue);
+    onExcludeWeekends: function (field, newValue, oldValue) {
+        if(oldValue != undefined && newValue != oldValue) {
+            var me = this;
+            if (me.lookupReference('startDate').getValue() != undefined && me.lookupReference('endDate').getValue() != undefined && !me.isSave) {
+                me.dateValidations(field, newValue, oldValue);
+            }
         }
-    },
+  },
     onBatchDefaultsAfterRender: function () {
         var me = this;
         this.getView().center();
@@ -761,6 +763,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                                 me.lookupReference('batchDefualtsFGrid').getStore().data.removeAll();
                             }
                             me.loadBatchDefaultGrid();
+                        } else{
+                            field.setRawValue(!newValue);
                         }
                     },field,newValue,oldValue,false);
                 }else{
@@ -1299,8 +1303,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                     hidden: hideCancel ? true : false,
                     handler: function () {
                         errorWindow.close();
-                        if (field != null && field != undefined) {
-                            field.setValue(oldValue);
+                        if (callback) {
+                            callback('No', errorWindow);
                         }
                     }
                 }],
