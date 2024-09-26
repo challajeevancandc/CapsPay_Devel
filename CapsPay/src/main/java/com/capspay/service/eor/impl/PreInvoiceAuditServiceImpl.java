@@ -406,6 +406,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 					commonDao.saveAPILog(methodName, "GTN", "Exception in Class :"+e.getMessage(), updateUser.toString());
 					result.setStatus(ERRORED);
 					gtnService.updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, payDate, result.getStatus(), isFinalized);
+					throw e;
 				}
 			}
 		
