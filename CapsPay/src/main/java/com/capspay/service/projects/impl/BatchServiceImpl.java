@@ -702,7 +702,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			if (batch == null) {
 				return "Batch not found";
 			}else{
-                if(CommonUtil.nullCheck(batch.getDeleted())==0)
+				if (CommonUtil.nullCheck(batch.getDeleted()) == 1)
                     return "Batch not found";
 
                 if(batchDto.getProjectId().compareTo(CommonUtil.nullCheck(batch.getProjectId())) != 0)
