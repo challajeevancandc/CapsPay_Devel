@@ -80,8 +80,7 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Header]
 [Source] Varchar(50) NULL,
 [Paid_Gross] DECIMAL (20,2) NULL CONSTRAINT [DF_Tc_Timecard_Header_Paid_Gross] DEFAULT ((0.00)),
 [Status] TINYINT NULL,
-[Is_Batch_Default] BIT NULL,
-[Non_Worked_Hours_Amount] DECIMAL (20,2) NULL CONSTRAINT [DF_Tc_Timecard_Header_Non_Worked_Hours_Amount] DEFAULT ((0.00))
+[Is_Batch_Default] BIT NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Header] ADD CONSTRAINT [PK_Tc_Timecard_Header] PRIMARY KEY CLUSTERED  ([Timecard_Header_Id]) ON [PRIMARY]
@@ -177,8 +176,7 @@ SET NOCOUNT ON
                                                                   Source,
                                                                   Paid_Gross,
                                                                   Status,
-																  Is_Batch_Default,
-                                                                  Non_Worked_Hours_Amount)
+																  Is_Batch_Default)
     SELECT      dd.Timecard_Header_Id,
                 dd.Location_Id,
                 dd.Project_Location_Id,
@@ -259,8 +257,7 @@ SET NOCOUNT ON
                 dd.Source,
                 dd.Paid_Gross,
                 dd.Status,
-				dd.Is_Batch_Default,
-                dd.Non_Worked_Hours_Amount
+				dd.Is_Batch_Default
       FROM      Inserted id
      INNER JOIN Deleted dd
         ON id.Timecard_Header_Id = dd.Timecard_Header_Id
@@ -343,8 +340,7 @@ SET NOCOUNT ON
                OR   ISNULL(id.Source, '') != ISNULL(dd.Source, '')
                OR   ISNULL(id.Paid_Gross, 0) != ISNULL(dd.Paid_Gross, 0)
                OR   ISNULL(id.Status, '') != ISNULL(dd.Status, '')
-			   OR   ISNULL(id.Is_Batch_Default,0)!=ISNULL(dd.Is_Batch_Default,0)
-               OR   ISNULL(id.Non_Worked_Hours_Amount,0)!=ISNULL(dd.Non_Worked_Hours_Amount,0));
+			   OR   ISNULL(id.Is_Batch_Default,0)!=ISNULL(dd.Is_Batch_Default,0));
 END;
 
 GO
