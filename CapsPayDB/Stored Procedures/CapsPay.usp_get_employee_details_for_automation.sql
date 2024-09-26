@@ -30,7 +30,6 @@ BEGIN
       FROM CapsPay.Eo_Eor_Employee_Master Emp_m
       JOIN CapsPay.Eo_Eor_Employee eo
         ON eo.Eor_Employee_Master_Id = Emp_m.Eor_Employee_Master_Id
-       AND eo.Is_Direct_Deposit      = 0 
        AND eo.Is_Deleted = 0
      WHERE eo.Eor_Id = @P_Eor_Id
        AND Emp_m.SSN = @P_SSN 
@@ -45,7 +44,6 @@ BEGIN
       FROM CapsPay.Eo_Eor_Employee_Master Emp_m
       JOIN CapsPay.Eo_Eor_Employee eo
         ON eo.Eor_Employee_Master_Id = Emp_m.Eor_Employee_Master_Id
-       AND eo.Is_Direct_Deposit      = 0
 	     AND eo.Is_Deleted = 0
      WHERE Emp_m.Last_Name  = @P_Last_Name
        AND Emp_m.First_Name = @P_First_Name
