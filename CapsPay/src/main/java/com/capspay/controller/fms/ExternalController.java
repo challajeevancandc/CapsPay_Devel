@@ -1791,10 +1791,10 @@ public class ExternalController extends ErrorHandlingController {
                                         createW4Data = onBoardingEmployeeDataDto.getW4FormDto();
                                         payrollInputW4 = commonDao.getEntityById(PayrollInput.class, w4CreateFormList.getPayrollInputId());
                                         if (!ssnCreateI9List.isEmpty() && ssnCreateI9List.contains(createW4Data.getSsn())) {
-                                            Thread.sleep(5000); //This is regarding for Effective Date for Fed W4
+                                            Thread.sleep(1000); //This is regarding for Effective Date for Fed W4
                                             this.updateEmployee(onBoardingEmployeeDataDto, payrollInputW4);
                                         } else if(ssnCreateI9List.isEmpty() && !i9CreatedList.isEmpty() && i9CreatedList.contains(createW4Data.getSsn())){
-                                            Thread.sleep(5000); //This is regarding for Effective Date for Fed W4
+                                            Thread.sleep(1000); //This is regarding for Effective Date for Fed W4
                                             this.updateEmployee(onBoardingEmployeeDataDto, payrollInputW4);
                                         }else {
                                             this.createEmployee(onBoardingEmployeeDataDto, payrollInputW4, ApplicationConstants.EMPTY_STRING);
@@ -1846,6 +1846,7 @@ public class ExternalController extends ErrorHandlingController {
                                         PayrollInput payrollInputW4 = new PayrollInput();
                                         onBoardingEmployeeDataDto = mapper.readValue(w4UpdateFormList.getPayrollInput(), EmployeeFormDataDto.class);
                                         payrollInputW4 = commonDao.getEntityById(PayrollInput.class, w4UpdateFormList.getPayrollInputId());
+                                        Thread.sleep(1000); //This is regarding for Effective Date for Fed W4
                                         this.updateEmployee(onBoardingEmployeeDataDto, payrollInputW4);
                                     }
                                 }
