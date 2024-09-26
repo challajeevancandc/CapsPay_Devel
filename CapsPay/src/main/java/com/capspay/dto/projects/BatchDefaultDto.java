@@ -37,6 +37,7 @@ public class BatchDefaultDto implements Serializable {
 	private Date updateDatetime;
 	private Integer updateUser;
 	private Integer projectLocationId;
+	private String sDate;
 
 	public Integer getBatchDefaultId() {
 		return batchDefaultId;
@@ -270,4 +271,11 @@ public class BatchDefaultDto implements Serializable {
 		this.projectLocationId = projectLocationId;
 	}
 
+	public String getsDate() {
+		return sDate;
+	}
+
+	public void setsDate(String sDate) {
+		this.sDate = sDate;
+	}
 }

@@ -1292,7 +1292,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		formValues.submittedDate = me.lookupReference('txtSubmittedDate').getValue();
 		formValues.arrivalDate = me.lookupReference('txtArrivalDate').getValue();
 		formValues.payrollSourceId = me.lookupReference('payrollSourceCmb').getValue();
-		formValues.isDoNotDisplayChecks = batchesForm1.isDoNotDisplayChecks;
+		formValues.isDoNotDisplayChecks = me.lookupReference('isDoNotDisplayChecks').getValue() == true ? 1 : 0;
 		formValues.eCAD = batchesForm1.eCAD;
 		formValues.liveChecksOnly = batchesForm1.liveChecksOnly;
 		formValues.payrollInputId = me.lookupReference('payrollInputId').getValue();

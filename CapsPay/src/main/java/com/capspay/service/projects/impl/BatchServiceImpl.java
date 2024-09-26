@@ -627,6 +627,18 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			if(CommonUtil.nullCheck(batchDto.getPayrollSourceId())==0) {
 				batchDto.setPayrollSourceId(1);
 			}
+
+			List<BatchDefaultDto> batchDefaultDtoList = batchDto.getBatchDefaultDtoList();
+			if(batchDefaultDtoList != null) {
+				for(BatchDefaultDto defaults :batchDefaultDtoList) {
+					defaults.setCrewCallTime(CommonUtil.nullCheck(defaults.getCrewCallTime()));
+					defaults.setIsNdbFlag(CommonUtil.nullCheck(defaults.getIsNdbFlag()));
+					defaults.setIsWalkingMeal(CommonUtil.nullCheck(defaults.getIsWalkingMeal()));
+					defaults.setIsGraceMeal1(CommonUtil.nullCheck(defaults.getIsGraceMeal1()));
+					defaults.setIsGraceMeal2(CommonUtil.nullCheck(defaults.getIsGraceMeal2()));
+					defaults.setIsGraceWrap(CommonUtil.nullCheck(defaults.getIsGraceWrap()));
+				}
+			}
 		}else{
 			BatchDto batchDtoDb = new BatchDto();
 			Batch batch = commonDao.getEntityById(Batch.class, batchDto.getBatchId());
@@ -637,22 +649,16 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			batchDtoDb.setBatchDescription(batchDto.getBatchDescription());
 			batchDtoDb.setWorkStartDate(batchDto.getWorkStartDate());
 			batchDtoDb.setUpdateUser(batchDto.getUpdateUser());
-			batchDto.setBatchDefaultDtoList(batchDto.getBatchDefaultDtoList());
+
+			List<BatchDefaultDto> batchDefault = batchDao.getBatchDefaultList(batch.getBatchId());
+			if(batchDefault != null) {
+				batchDefault.stream().forEach( p -> p.setShootDate(p.getsDate()));
+				batchDtoDb.setBatchDefaultDtoList(batchDefault);
+			}
 
 			BeanUtils.copyProperties(batchDtoDb, batchDto);
 		}
 
-		List<BatchDefaultDto> batchDefaultDtoList = batchDto.getBatchDefaultDtoList();
-		if(batchDefaultDtoList != null) {
-			for(BatchDefaultDto defaults :batchDefaultDtoList) {
-				defaults.setCrewCallTime(CommonUtil.nullCheck(defaults.getCrewCallTime()));
-				defaults.setIsNdbFlag(CommonUtil.nullCheck(defaults.getIsNdbFlag()));
-				defaults.setIsWalkingMeal(CommonUtil.nullCheck(defaults.getIsWalkingMeal()));
-				defaults.setIsGraceMeal1(CommonUtil.nullCheck(defaults.getIsGraceMeal1()));
-				defaults.setIsGraceMeal2(CommonUtil.nullCheck(defaults.getIsGraceMeal2()));
-				defaults.setIsGraceWrap(CommonUtil.nullCheck(defaults.getIsGraceWrap()));
-			}
-		}
 		return batchDto;
 	}
 	@Override
