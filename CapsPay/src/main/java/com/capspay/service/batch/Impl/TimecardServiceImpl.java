@@ -22,6 +22,7 @@ import java.util.regex.Pattern;
 
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dao.timecard.FringeDao;
+import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.common.PayrollInputCrewTimecardDto;
 import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HourTimecardService;
@@ -1624,20 +1625,43 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	@Override
 	@Transactional(propagation = Propagation.REQUIRED)
 	public void updateTimeCardStatus(TimecardPaidGrossHeaderDto timecardHeaderDto, Integer queueStatus) throws Exception {
-		TimecardHeader timecardHeader = getEntityById(TimecardHeader.class, timecardHeaderDto.getTimecardHeaderId());
-		if (queueStatus == 5) {
-			timecardHeader.setCalcError(1);
-			timecardHeader.setStatus(4);
-		} else {
-			timecardHeader.setStatus(queueStatus);
-		}
-		timecardHeader.setUpdateUser(timecardHeaderDto.getUpdateUser());
-		timecardHeader.setUpdateDatetime(new Date());
-		if (timecardHeader.getPaidGross() == null) {
-			timecardHeader.setPaidGross(new BigDecimal(0));
-		}
-		timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+//		 if (queueStatus == 7) {
+//			HourTimecardDto hourTimecardDto = new HourTimecardDto();
+//			String message = "Timecard Does not have any Batch Gross Default.";
+//			hourTimecardDto.getMessageList().add(new MessageDto(1, message));
+//			TimecardMessage timecardMessage = new TimecardMessage();
+//			hourTimecardDto.getMessageList().add(new MessageDto(1, message));
+//			message = message;
+//			timecardMessage.setBatchId(timecardHeaderDto.getBatchId());
+//			timecardMessage.setComputeMessage(message);
+//			timecardMessage.setSeverity("E");
+//			timecardMessage.setIsDeleted(0);
+//			timecardMessage.setCreatedOn(DateUtil.getFullDate());
+//			timecardMessage.setProcessType("NO-BATCHDEFAULTS-FOUND");
+//			timecardMsgeDao.insertTimecardMessageData(timecardMessage);
+//		} else {
+			 TimecardHeader timecardHeader = getEntityById(TimecardHeader.class, timecardHeaderDto.getTimecardHeaderId());
+			 if (queueStatus == 6)  {
+				 timecardHeader.setUpdateDatetime(new Date());
+				 timecardHeader.setIsBatchDefault(0);
+				 timecardHeader.setStatus(3);
+			 } else if (queueStatus == 5) {
+				timecardHeader.setCalcError(1);
+				timecardHeader.setStatus(4);
+			} else {
+				timecardHeader.setStatus(queueStatus);
+			}
+			if (timecardHeaderDto.getUpdateUser() != null) {
+				timecardHeader.setUpdateUser(timecardHeaderDto.getUpdateUser());
+			}
+			timecardHeader.setUpdateDatetime(new Date());
+			if (timecardHeader.getPaidGross() == null) {
+				timecardHeader.setPaidGross(new BigDecimal(0));
+			}
+			timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+		//}
 	}
+
 	@Override
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void updateTimeCardStatusFirst(TimecardPaidGrossHeaderDto timecardHeaderDto, Integer queueStatus) throws Exception {

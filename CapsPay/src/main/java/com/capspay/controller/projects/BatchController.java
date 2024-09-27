@@ -8,9 +8,13 @@ import java.util.Map;
 
 import javax.servlet.http.HttpServletResponse;
 
+import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dto.projects.*;
 import com.capspay.model.projects.BatchGrossDefaults;
+import com.capspay.model.timecard.TimecardHeader;
+import com.capspay.service.batch.TimecardService;
+import com.capspay.utils.TimecardHeaderStatusUtils;
 import org.apache.commons.lang.StringEscapeUtils;
 import org.apache.http.HttpResponse;
 import org.json.simple.JSONObject;
@@ -74,7 +78,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 @RestController
-public class BatchController extends ErrorHandlingController {
+public class BatchController extends ErrorHandlingController  {
 
 	private static final Logger logger = LoggerFactory.getLogger(BatchController.class);
 
@@ -110,6 +114,12 @@ public class BatchController extends ErrorHandlingController {
 	
     @Autowired
 	EmailService emailService;
+
+	@Autowired
+	TimecardService timecardService;
+
+	@Autowired
+	BatchDao batchDao;
 	
 	@RequestMapping(value = "/batchController/getBatchHeaderComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
@@ -389,6 +399,13 @@ public class BatchController extends ErrorHandlingController {
 	public @ResponseBody
 	List<BatchGrossDefaultsDto> deleteBatchGrossDefaultDetail(@RequestBody List<BatchGrossDefaultsDto> batchGrossDefaultsDto) throws Exception {
 		batchService.deleteBatchGrossDefaults(batchGrossDefaultsDto);
+		List<BatchGrossDefaultHeaderDto> batchDefaultsDto = batchService.getBatchGrossDefaultList(batchGrossDefaultsDto.get(0).getBatchId());
+		if(batchDefaultsDto.isEmpty()) {
+			List<TimecardPaidGrossHeaderDto> timecardPaidGrossHeaderDtoList = batchDao.checkForExistingTimecards(batchGrossDefaultsDto.get(0).getBatchId());
+			for (TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto : timecardPaidGrossHeaderDtoList) {
+				timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, 6);
+			}
+		}
 		return batchGrossDefaultsDto;
 	}
 	@RequestMapping(value = "/batchController/updatePaidGrossForTimecards", method = RequestMethod.POST,headers = "Accept=application/json")

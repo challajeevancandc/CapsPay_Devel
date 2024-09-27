@@ -281,7 +281,7 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 						var selectedList = timecardview.getSelectionModel().getSelection()[0].data;
 						var index = timecardview.getStore().find('timecardHeaderId', selectedList.timecardHeaderId);
 						var status = timecardview.getStore().getData().getAt(index).get('timecardStatus');
-						if (selectedList.isBatchDefault != 1 || selectedList.timecardType != 'HRC') {
+						if (selectedList.isBatchDefault != 1 || selectedList.timecardType != 'HRC' || selectedList.batchStatus != 'Open') {
 							return false;
 						}
 						if (status == 'PROCESSED' || status == 'ERRORED' || status == '') {
