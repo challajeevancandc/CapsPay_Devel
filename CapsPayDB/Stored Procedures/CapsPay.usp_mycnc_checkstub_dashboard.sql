@@ -33,7 +33,8 @@ AS
 		   workCountry    Varchar(15),
 		   checkStatus    Varchar(1),
 		   checkEffectiveDate DATE,
-		   fileRefId      Varchar(200)
+		   fileRefId      Varchar(200),
+		   IsCheckDD      Varchar(1)
         );
 
             INSERT INTO #tmp_results
@@ -49,7 +50,8 @@ AS
 			 workCountry   ,
 			 checkStatus   ,
 			 checkEffectiveDate,
-			 fileRefId)
+			 fileRefId,
+			 IsCheckDD)
 
             SELECT     DISTINCT ps.pay_sheet_id,
 			           ps.check_number AS checkNumber,
@@ -63,7 +65,10 @@ AS
 					   CONVERT(VARCHAR(10), NULL) AS workCountry,
 					   iif (pp.payment_status IS NULL , '', pp.payment_status) as checkStatus,
 					   ps.ECAD as checkEffectiveDate,
-					   ps.file_reference_id
+					   ps.file_reference_id,
+					   IIF(pp.Payment_Type='D','Y',(CASE WHEN EXISTS(SELECT 1 FROM CapsPay.Ps_Payment cpp WHERE pp.Check_Number=cpp.Check_Number
+					   AND pp.Payment_Type='D' AND cpp.Is_Deleted=0 AND cpp.Amount>0
+					   AND ISNULL(cpp.Payment_Status,'V')!='V') THEN 'Y' ELSE 'N' END)) AS IsCheckDD
             FROM       CapsPay.Pr_Invoice_Group ig
             INNER JOIN CapsPay.Ps_Pay_Sheet AS ps WITH (INDEX (IX_Ps_Pay_Sheet_Ssn_Is_Deleted)) ON ps.invoice_group_id = ig.invoice_group_id
             INNER JOIN CapsPay.Ps_Payment pp ON ps.pay_sheet_id = pp.pay_sheet_id
@@ -221,7 +226,8 @@ AS
 			 workCountry,
 			 checkStatus,
 			 checkEffectiveDate,
-			 fileRefId
+			 fileRefId,
+			 IsCheckDD
       FROM   #tmp_results
 	  ORDER BY paydate DESC
 
