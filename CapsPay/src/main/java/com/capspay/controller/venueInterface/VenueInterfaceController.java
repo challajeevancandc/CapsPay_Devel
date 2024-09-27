@@ -88,10 +88,8 @@ public class VenueInterfaceController extends ErrorHandlingController {
 
 			if (batchId.isEmpty()) {
 				return "Error - Batch Id is null";
-
+			}
 			Long interfaceBatchId = Long.valueOf(batchId.trim());
-
-
 			try {
 				payrollInput.setPayrollInput("BatchId");
 				payrollInput.setPayrollInputSource("VENUEINTERFACE");
