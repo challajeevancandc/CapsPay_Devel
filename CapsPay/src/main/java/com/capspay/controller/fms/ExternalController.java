@@ -7532,4 +7532,21 @@ public class ExternalController extends ErrorHandlingController {
             return "File does not exist";
         }
     }
+
+    @RequestMapping(value = "/externalController/getBatchStatus", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody String updateBatchStatus(@RequestBody Long batchId) throws Exception {
+        logger.info("updateBatchStatus started for the batch : " + batchId);
+        commonDao.saveAPILog("updateBatchStatus", "updateBatchStatus", "updateBatchStatus started for the batch : " + batchId, "");
+        String currentBatchStatus = ApplicationConstants.EMPTY_STRING;
+        try {
+            currentBatchStatus = batchService.getBatchStatusByBatchId(batchId);
+            if (currentBatchStatus.isEmpty()) {
+                throw new Exception("No batch status found for this batchId : " + batchId);
+            }
+            return currentBatchStatus;
+        } catch (Exception e) {
+            commonDao.saveAPILog("updateBatchStatus", "updateBatchStatus", ExceptionUtils.getStackTrace(e), "");
+            throw e;
+        }
+    }
 }
