@@ -1,7 +1,7 @@
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_experian_weekly] (
+ALTER PROCEDURE [CapsPay].[rp_experian_weekly] (
 										   @P_Invoice_Group_From BIGINT,
                                            @P_Invoice_Group_To   BIGINT,
                                            @P_Invoice_Date_From  DATE,
@@ -24,8 +24,8 @@ AS
 	DECLARE 
 		@P_Invoice_Group_From BIGINT,
 		@P_Invoice_Group_To   BIGINT,
-		@P_Invoice_Date_From  DATE = '01/01/2024',
-		@P_Invoice_Date_To    DATE = '06/22/2024',
+		@P_Invoice_Date_From  DATE = '08/01/2024',
+		@P_Invoice_Date_To    DATE = '08/18/2024',
 		@P_Rpt_Fmt            VARCHAR(50) = 'TXT',
 		@P_Eor_Id             BIGINT = 1,   --1 = CAPS, 3 = PAI
 		@P_User_Id            BIGINT = 47069,
@@ -49,6 +49,9 @@ AS
 
 	IF OBJECT_ID('tempdb..#ps_proj_payfreq') IS NOT NULL
 	DROP TABLE #ps_proj_payfreq
+
+	IF OBJECT_ID('tempdb..#lastworkdate') IS NOT NULL
+    DROP TABLE #lastworkdate;
 
 	IF OBJECT_ID('tempdb..#backup_hiredate') IS NOT NULL
     DROP TABLE #backup_hiredate;
@@ -145,7 +148,7 @@ AS
 
       IF @P_Invoice_Date_From IS NULL OR @P_Invoice_Date_To IS NULL
 		BEGIN
-			SET @P_Invoice_Date_From = DATEADD(dd, -30, GETDATE()) --DATEADD(wk, DATEDIFF(wk, 0, GETDATE()), 0) - 8 --Last Sun
+			SET @P_Invoice_Date_From = DATEADD(dd, -180, GETDATE()) --DATEADD(wk, DATEDIFF(wk, 0, GETDATE()), 0) - 8 --Last Sun
 			SET @P_Invoice_Date_To = DATEADD(wk, DATEDIFF(wk, 0, GETDATE()), 0) - 2 --Last Sat
 		END
         ----BEGIN
@@ -1151,7 +1154,7 @@ AS
                --  ELSE
                --    loc.loc_name
                --END AS loc_name,
-               tcg.work_end_date AS workenddate,
+               --tcg.work_end_date AS workenddate,
                eadd.addr_line_1,
                eadd.addr_line_2,
                eadd.city,
@@ -1205,7 +1208,7 @@ AS
 	on emp.employee_type_id = et.employee_type_id
 	and et.is_deleted = 0
 	and et.employee_type != 'CORP'
-    INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id AND emas.Is_Deleted = 0
+    INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id AND emas.Is_Deleted = 0 --and emas.SSN = '096526098'
     INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON zz.eor_employee_id = eadd.eor_employee_id
 														AND eadd.Is_Deleted = 0
 														AND eadd.is_latest = 1
@@ -1222,8 +1225,42 @@ AS
 	CREATE INDEX idx_final_empinfo ON #final_empinfo (eor_employee_id);
 
 	--testing
-	--select * from #final_empinfo where eor_employee_id = 1961486
+	--select * from #final_empinfo where eor_employee_id = 1457201
 	--select * from #final_empinfo WHERE hire_date is null
+
+	--update the last work date since the above uses the max(tcg.timecard_gross_id) which may not be the last day worked
+	--UPDATE #final_empinfo set workenddate = zz.work_end_date
+	--FROM (
+		SELECT paysht.Eor_Employee_Id, 
+			   MAX(tcg.work_end_date) as work_end_date
+		INTO #lastworkdate
+		FROM #final_empinfo A
+		INNER JOIN capspay.Ps_Pay_Sheet paysht ON paysht.Eor_Employee_Id = A.Eor_Employee_Id
+													AND paysht.is_deleted = 0
+		INNER JOIN capspay.Pr_Invoice_Group igrp ON igrp.invoice_group_id = paysht.invoice_group_id
+													AND igrp.is_deleted = 0
+													AND igrp.is_error = 0
+													AND igrp.is_sent_to_accounting = 1
+		INNER JOIN capspay.Tc_Timecard_Header hed ON paysht.pay_sheet_id = hed.pay_sheet_id
+														AND hed.is_deleted = 0
+		INNER JOIN CapsPay.tc_timecard_gross tcg ON hed.timecard_header_id = tcg.timecard_header_id
+													AND tcg.is_deleted = 0
+		LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+													AND tcha.is_deleted = 0
+		WHERE      igrp.eor_id = @P_Eor_Id
+					AND (@P_Invoice_Group_From IS NULL
+							OR igrp.invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To)
+					AND (@P_Invoice_Date_From IS NULL
+							OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
+					AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
+		GROUP      BY
+			paysht.eor_employee_id
+		--) zz
+	--WHERE #final_empinfo.eor_employee_id = zz.Eor_Employee_Id
+
+	--testing
+	--select '#lastworkdate', * from #lastworkdate --where eor_employee_id = 1457201
+
 
 	 -- alt hire dates: use earliest work date if employee doesn't have the eor hire date
     SELECT     paysht.eor_employee_id,
@@ -5254,7 +5291,7 @@ AS
 	--select '#wedate', we.*, ps.pay_date from #wedate we 
 	--join capspay.ps_pay_sheet ps on ps.pay_sheet_id = we.pay_sheet_id
 	--where we.Eor_Employee_Id = 1456177 --1662563
-	--select '#final_breakout', * from #final_breakout where Eor_Employee_Id = 1456177 --1662563 --and paydate = '20240508'
+	--select '#final_breakout', * from #final_breakout where Eor_Employee_Id = 1457201 --1662563 --and paydate = '20240508'
 	--select '#final_agg', * from #final_agg where employee_Id = 1278507 --1662563 --1456177 --and paydate = '20240508'
 
 	--gather report data
@@ -5272,7 +5309,7 @@ AS
 			REPLACE(REPLACE(REPLACE(LEFT(ISNULL(B.Country, ''), 2),'&',''),'''',''),'|','') as country,
 			CONVERT(VARCHAR, ISNULL(B.hire_date, ISNULL(H.althiredate,'')), 112) as hire_date,
 			CONVERT(VARCHAR, ISNULL(B.hire_date, ISNULL(H.althiredate,'')), 112) as rehire_date,		--use the orig hire date as the rehire date  --CONVERT(VARCHAR, ISNULL(ISNULL(H.althiredate, B.hire_date), ''), 112) 
-			CONVERT(VARCHAR, ISNULL(B.workenddate, ''), 112) as lastworkdate,
+			CONVERT(VARCHAR, ISNULL(W.work_end_date, ''), 112) as lastworkdate,
 			REPLACE(REPLACE(REPLACE(REPLACE(ISNULL(A.suinum, ''),'&',''),'''',''),'|',''),'-','') as suinum,
 			REPLACE(REPLACE(REPLACE(REPLACE(ISNULL(A.occ_description, ''),'&',''),'''',''),'|',''),'"','') as occ_description,
 			ISNULL(A.work_state, '') as work_state,
@@ -5337,6 +5374,7 @@ AS
 	JOIN #final_empinfo B on B.Eor_Employee_Id = A.Eor_Employee_Id --and B.Pay_Date = A.paydate
 	JOIN #pe_pay_rate F on F.Eor_Employee_Id = A.Eor_Employee_Id --and F.pasofdate = A.paydate and F.occ_description = A.occ_description
 	LEFT JOIN #backup_hiredate H on H.Eor_Employee_Id = A.Eor_Employee_Id		--  use the original hire date
+	LEFT JOIN #lastworkdate W on W.Eor_Employee_Id = A.Eor_Employee_Id
 	--JOIN #gross G on G.Eor_Employee_Id = A.Eor_Employee_Id and G.pay_type = A.pay_type and G.Pay_Date = A.paydate --and G.work_state = A.work_state
 	LEFT JOIN #ytdgross C on C.Eor_Employee_Id = A.Eor_Employee_Id and C.pay_type = A.pay_type and C.work_state = A.work_state and C.occ_description = A.occ_description
 	--JOIN #hours E on E.Eor_Employee_Id = A.Eor_Employee_Id and E.pay_type = G.pay_type --and E.Pay_Date = A.paydate and E.work_state = A.work_state
@@ -5344,9 +5382,9 @@ AS
 	--WHERE A.Eor_Employee_Id = 567542
 
 	--testing
-	--select * from #final_empinfo WHERE  Eor_Employee_Id = 1922302
-	--select 'test1', * from #final_breakout WHERE Eor_Employee_Id = 1922302 order by paydate
-	--select 'test2', * from #final_agg WHERE employee_id = 1922302 order by paydate
+	--select '#final_empinfo', * from #final_empinfo WHERE Eor_Employee_Id = 1457201
+	--select '#final_breakout', * from #final_breakout WHERE Eor_Employee_Id = 1457201 order by paydate
+	--select '#final_agg', * from #final_agg WHERE employee_id = 1457201 order by paydate
 
 	--update the period start/end dates with the min and max of start/end dates for that paydate if there are multiple checks for the same paydate to reflect the overall range and also to avoid inflating the YTDs
 	update A set A.periodstartdate = B.startdate, A.periodenddate = B.enddate
@@ -5623,6 +5661,7 @@ AS
 	--select '#rate2', * from #rate2 where Eor_Employee_Id = 1830953 order by Eor_Employee_Id
 	--select '#rate3', * from #rate3 where Eor_Employee_Id = 1830953 order by Eor_Employee_Id
 	--select '#calcrate', * from #calcrate where Eor_Employee_Id = 1830953 order by Eor_Employee_Id
+	select '#lastworkdate', * from #lastworkdate where Eor_Employee_Id = 1860092 order by Eor_Employee_Id
 	select '#backup_hiredate', * from #backup_hiredate where Eor_Employee_Id = 1860092 order by Eor_Employee_Id
 	select '#gross', * from #gross where Eor_Employee_Id = 1335215 order by Eor_Employee_Id, pay_sheet_id
 	select '#gross_breakout', * from #gross_breakout where Eor_Employee_Id = 1335215 order by Eor_Employee_Id
@@ -5636,9 +5675,9 @@ AS
 	--select '#deductions', * from #deductions where Eor_Employee_Id = 1830953 order by Eor_Employee_Id
 		
 	select '#final_empinfo', * from #final_empinfo where Eor_Employee_Id = 1860092 order by Eor_Employee_Id
-	select '#final_breakout', * from #final_breakout where Eor_Employee_Id = 1860092 order by Eor_Employee_Id
+	select '#final_breakout', * from #final_breakout where Eor_Employee_Id = 1457201 order by Eor_Employee_Id
 	select '#final_ytd_breakout', * from #final_ytd_breakout where Eor_Employee_Id = 1860092 order by Eor_Employee_Id
-	select '#final_agg', * from #final_agg where employee_id = 1451800 order by employee_id     --ssn = '154845530'
+	select '#final_agg', * from #final_agg where employee_id = 1457201 order by employee_id     --ssn = '154845530'
 	select '#final_out_emppayroll', * from #final_out_emppayroll where EmployeeId = 1451800	--ssn = '154845530'
 	*/
 
@@ -5651,12 +5690,15 @@ AS
 	else if @P_File_Type = 3
 		select [data] from #final_out_paycode order by sortOrder, data
 
-	
+
 	IF OBJECT_ID('tempdb..#pe_pay_rate') IS NOT NULL
     DROP TABLE #pe_pay_rate;
 
  	--IF OBJECT_ID('tempdb..#ps_pay_rate') IS NOT NULL
   --  DROP TABLE #ps_pay_rate;
+
+	IF OBJECT_ID('tempdb..#lastworkdate') IS NOT NULL
+    DROP TABLE #lastworkdate;
 
 	IF OBJECT_ID('tempdb..#backup_hiredate') IS NOT NULL
     DROP TABLE #backup_hiredate;
@@ -5735,7 +5777,7 @@ AS
 
 	IF OBJECT_ID('tempdb..#tmp_sui_acct') IS NOT NULL
     DROP TABLE #tmp_sui_acct
-
+	
 	IF OBJECT_ID('tempdb..#ps_proj_payfreq') IS NOT NULL
 	DROP TABLE #ps_proj_payfreq
 	
