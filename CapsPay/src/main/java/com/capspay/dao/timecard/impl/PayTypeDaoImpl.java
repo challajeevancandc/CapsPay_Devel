@@ -34,7 +34,7 @@ public class PayTypeDaoImpl implements PayTypeDao {
 		Map<String, Object> params = new HashMap<String, Object>();
 		String column = ApplicationConstants.EMPTY_STRING;
 		column = "t1."+ searchByColumn;
-		StringBuffer whereClause = new StringBuffer(" AND ").append(column).append(" LIKE '").append(searchByValue).append("%' ");
+		StringBuilder whereClause = new StringBuilder(" AND ").append(column).append(" LIKE '").append(searchByValue).append("%' ");
 		if(isFringeable != null && isFringeable == 1){
 			whereClause.append(" AND (t1.is_vacation = 1 OR t1.is_holiday = 1) AND t1.status = 'A' ");
 		}

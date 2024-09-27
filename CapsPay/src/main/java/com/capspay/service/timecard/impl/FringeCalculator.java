@@ -141,7 +141,7 @@ public class FringeCalculator {
 				}
 			}
 		} catch (Exception e) {
-			logger.debug(e.getLocalizedMessage());
+			logger.info(e.getLocalizedMessage());
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			timecardMessage.setSeverity("E");
 			timecardMessage.setComputeMessage("Exception during Fringe processing");
@@ -172,7 +172,7 @@ public class FringeCalculator {
 			result = fringeDao.deleteEmployerFringeByPrimaryHeaderKey(timecardHeaderId);
 		} catch (Exception e) {
 			result = false;
-			logger.debug(e.getLocalizedMessage());
+			logger.info(e.getLocalizedMessage());
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			timecardMessage.setSeverity("E");
 			timecardMessage.setComputeMessage("Error deleting Employer Fringes for TCH " + timecardHeaderId + " for IdUser " + userId + ", contact System Support");
@@ -195,7 +195,7 @@ public class FringeCalculator {
 			result = fringeDao.deleteFringeByPrimaryHeaderKey(timecardHeaderId);
 		} catch (Exception e) {
 			result = false;
-			logger.debug(e.getLocalizedMessage());
+			logger.info(e.getLocalizedMessage());
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			timecardMessage.setSeverity("E");
 			timecardMessage.setComputeMessage("Error deleting Fringe TC Fringes for TCH " + timecardHeaderId + " for IdUser " + userId + ", contact System Support");
@@ -218,7 +218,7 @@ public class FringeCalculator {
 			result = fringeDao.deleteTimecardGrossFringeByPrimaryHeaderKey(timecardHeaderId);
 		} catch (Exception e) {
 			result = false;
-			logger.debug(e.getLocalizedMessage());
+			logger.info(e.getLocalizedMessage());
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			timecardMessage.setSeverity("E");
 			timecardMessage.setComputeMessage("Error deleting Fringe TC_TIMECARD_GROSS for TCH " + timecardHeaderId + " for IdUser " + userId + ", contact System Support");

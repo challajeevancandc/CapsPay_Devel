@@ -14,7 +14,6 @@ import java.util.Date;
 import java.util.List;
 import java.util.ResourceBundle;
 
-import org.apache.commons.lang.StringUtils;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
@@ -88,16 +87,16 @@ public class AutomateFundsReceivedInvoicesService {
 				String scheduleJob = ScheduleErrorLog.AUTO_FUNDS_REC_INV_SCHEDULE_JOB;
 				isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval,scheduleJob);
 				if (isCheckIntervalEnabled == 0) {
-					logger.debug("Auto Funds Receive Job Schedule is not enabled for the Interval : " + interval);
+					logger.info("Auto Funds Receive Job Schedule is not enabled for the Interval : " + interval);
 				}
 			}
 			if(isCheckIntervalEnabled == 1) {
 				SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
 				Date date = new Date();
-				logger.debug("Started process for Automate Funds Receive Invoices " + format.format(date));
-				logger.debug("Started Fetching Matched/UnMatched List from the Database " + format.format(date));
+				logger.info("Started process for Automate Funds Receive Invoices " + format.format(date));
+				logger.info("Started Fetching Matched/UnMatched List from the Database " + format.format(date));
 				List<FundsReceiveDto> invoiceList = invoiceDao.processFundsReceiveInvoiceList(new Date(),Long.valueOf(capsPayScheduler));
-				logger.debug("Completed Fetching Matched/UnMatched List from the Database " + format.format(date));
+				logger.info("Completed Fetching Matched/UnMatched List from the Database " + format.format(date));
 				List<FundsReceiveDto> matchedList = new ArrayList<FundsReceiveDto>();
 				List<FundsReceiveDto> unMatchedList = new ArrayList<FundsReceiveDto>();
 				for (FundsReceiveDto invoiceData : invoiceList) {
@@ -117,7 +116,7 @@ public class AutomateFundsReceivedInvoicesService {
 					logger.info("Completed Sending email to the respective co ordinator for Matched Invoice List " + format.format(date));
 				}
 				if(!unMatchedList.isEmpty()) {
-					logger.debug("Started Generating file for unmatched invoice List data " + format.format(date));
+					logger.info("Started Generating file for unmatched invoice List data " + format.format(date));
 					String filename = "fundsReceivedUnmatchedList"+"_"+DateUtil.getCurrentDateByFormat("yyyy_MM_dd_hh_mm_ss")+".xlsx" ;
 					XSSFWorkbook workbook = new XSSFWorkbook();
 					XSSFSheet sheet = workbook.createSheet("fundsReceivedUnmatchedList");
@@ -136,7 +135,7 @@ public class AutomateFundsReceivedInvoicesService {
 							new File(environment.getProperty("FILESERVER_OUTPATH")+"/"+filename));
 					workbook.write(out);
 					workbook.close();
-					logger.debug("Completed Generating file for unmatched invoice List data " + format.format(date));
+					logger.info("Completed Generating file for unmatched invoice List data " + format.format(date));
 					sendMailUnprocessedFile(filename);
 				}
 			}
@@ -199,9 +198,9 @@ public class AutomateFundsReceivedInvoicesService {
 
 		message.append( "Thank You \n"
 				).append( "Your CAPS Team  " );
-		logger.debug("Started Sending email with Unprocessed invoie list file attachment " + format.format(date));
+		logger.info("Started Sending email with Unprocessed invoie list file attachment " + format.format(date));
 		emailService.sendEmailWithAttachments(toAddresses, null, subject, message.toString(), fileAttachList);
-		logger.debug("Completed Sending email with Unprocessed invoie list file attachment " + format.format(date));
+		logger.info("Completed Sending email with Unprocessed invoie list file attachment " + format.format(date));
 	}
 
 }

@@ -16,7 +16,7 @@ import java.util.stream.Collectors;
 
 
 import org.apache.commons.io.FileUtils;
-import org.apache.commons.lang.StringEscapeUtils;
+import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.http.Header;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
@@ -383,7 +383,7 @@ public class CommonController extends ErrorHandlingController {
 			ObjectMapper objectMapper = new ObjectMapper(); 
 			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
-			logger.debug(objectMapper.writeValueAsString(responseVO));
+			logger.info(objectMapper.writeValueAsString(responseVO));
 			generatePreSignedURLResponseVO = objectMapper.convertValue(responseVO.getResult(), GeneratePreSignedURLResponseVO.class);
 			Map<String, String> headersFromFms = this.getFMSHeaders(httpResponse.getAllHeaders(),jobType,params);
 			generatePreSignedURLResponseVO.setHeaders(headersFromFms);
@@ -415,7 +415,7 @@ public class CommonController extends ErrorHandlingController {
 
 	public boolean uploadFileToS3(GeneratePreSignedURLResponseVO generatePreSignedURLResponseVO, File file, FileDataVO fileDataVO,String jobType,String params) throws Exception {
 			try {
-				commonDao.saveScheduleJobLog(params, "uploadFileToS3","uploading File To S3 "+StringEscapeUtils.escapeHtml(fileDataVO.getFileName())+" , size of the file in bytes :"+FileUtils.readFileToByteArray(file).length);
+				commonDao.saveScheduleJobLog(params, "uploadFileToS3","uploading File To S3 "+StringEscapeUtils.escapeHtml4(fileDataVO.getFileName())+" , size of the file in bytes :"+FileUtils.readFileToByteArray(file).length);
 				if(generatePreSignedURLResponseVO.getPresignedUrl() != null && !generatePreSignedURLResponseVO.getPresignedUrl().isEmpty()) {
 					URL url = new URL(generatePreSignedURLResponseVO.getPresignedUrl());
 					// Create the connection and use it to upload the new object using the pre-signed URL.

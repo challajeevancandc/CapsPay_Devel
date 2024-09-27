@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.io.FilenameUtils;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.json.simple.parser.JSONParser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -169,7 +169,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 			}
 			
 			
-			logger.debug(preInvoiceAuditDto.getInvoiceGroupId()+"->"+fileName);
+			logger.info(preInvoiceAuditDto.getInvoiceGroupId()+"->"+fileName);
 			ProjectInfoVO projectInfoVO = projectDao.getProjectNameByIdFromXml(preInvoiceAuditDto.getProjectId());
 			FileDataVO fileDetailsVo = new FileDataVO();
 			
@@ -189,10 +189,10 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 			// Start of reports upload
 			if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
 				if(projectInfoVO.getIsStudioPlusClientFolderCreated() != null && projectInfoVO.getIsStudioPlusClientFolderCreated() > 0) {
-					logger.debug(preInvoiceAuditDto.getClientId()+" - > Client onboarded");
+					logger.info(preInvoiceAuditDto.getClientId()+" - > Client onboarded");
 					//Create Org structure on Studio+
 					if(projectInfoVO.getIsStudioPlusFolderCreated() == null || projectInfoVO.getIsStudioPlusFolderCreated() == 0) {
-						logger.debug(preInvoiceAuditDto.getInvoiceGroupId()+" -> org creation"+preInvoiceAuditDto.getClientId()+"|"+preInvoiceAuditDto.getProjectId());
+						logger.info(preInvoiceAuditDto.getInvoiceGroupId()+" -> org creation"+preInvoiceAuditDto.getClientId()+"|"+preInvoiceAuditDto.getProjectId());
 						CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDetailsVo);
 						if(createOrgResponse.getErrors() == null) {
 							projectDao.updateStudioPlusOrgStatus(fileDetailsVo.getProjectId(), 1);
@@ -245,7 +245,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 							//responseMap = UploadAPIService.uploadPreInvoiceCall(fileDetailsVo, fileDetailsVo.getInvoiceAuditMetadataMap(), responseMap);
 
 							FileUploadFinishResponseDto response = studioPlusOrganizationService.uploadFileToStudioPlus(fileDetailsVo);
-							logger.debug("file uoload status - "+response.getStatus());
+							logger.info("file uoload status - "+response.getStatus());
 							status = "ok".equalsIgnoreCase(response.getStatus()) ? true : false;
 							fileDetailsVo.setFileUploadedtoStudioPlus(status);
 
@@ -275,7 +275,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 					throw new Exception(errorMsg);
 				}
 			}else {
-				logger.debug("Studio Plus Properties are not configured");
+				logger.info("Studio Plus Properties are not configured");
 			}
 		  }
 		} catch (Exception e) {
@@ -551,7 +551,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 	public String getTcRptName(String clientName, String projName, String batch) {
 		clientName = clientName.replaceAll("[^a-zA-Z0-9 ]", "");
 		projName = projName.replaceAll("[^a-zA-Z0-9 ]", "");
-		StringBuffer reportName = new StringBuffer();
+		StringBuilder reportName = new StringBuilder();
 		reportName.append(clientName).append("_").append(projName).append("_").append("TCR").append("_").append(batch);
 		return reportName.toString();
 	}

@@ -7,7 +7,7 @@ import java.util.List;
 
 import javax.servlet.http.HttpServletResponse;
 
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.Cell;
@@ -97,7 +97,7 @@ public class ExcelExportService {
 				switch (cellData.getDataType()) {
 					case INTEGER:
 						if (StringUtils.isNotBlank(cellData.getColumnValue())) {
-							cell.setCellValue(new Integer(cellData.getColumnValue()));
+							cell.setCellValue(Integer.valueOf(cellData.getColumnValue()));
 						} else {
 							cell.setCellValue(cellData.getColumnValue());
 						}
@@ -105,7 +105,7 @@ public class ExcelExportService {
 	
 					case LONG:
 						if (StringUtils.isNotBlank(cellData.getColumnValue())) {
-							cell.setCellValue(new Long(cellData.getColumnValue()));
+							cell.setCellValue(Long.valueOf(cellData.getColumnValue()));
 						} else {
 							cell.setCellValue(cellData.getColumnValue());
 						}
@@ -116,7 +116,7 @@ public class ExcelExportService {
 	
 					case DECIMAL:
 						if (StringUtils.isNotBlank(cellData.getColumnValue())) {
-							cell.setCellValue(new Double(cellData.getColumnValue()));
+							cell.setCellValue(Double.valueOf(cellData.getColumnValue()));
 						} else {
 							cell.setCellValue(cellData.getColumnValue());
 						}
@@ -136,7 +136,7 @@ public class ExcelExportService {
         FileOutputStream out = new FileOutputStream(excelFile.getCanonicalPath());
         wb.write(out);
         out.close();
-        logger.debug("File is generating successfully in folder " + filePath);
+        logger.info("File is generating successfully in folder " + filePath);
         
         response.setContentType("application/xls");
 		response.setHeader("Content-Disposition",  "attachment; filename=\"" + fileName);

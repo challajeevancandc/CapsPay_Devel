@@ -28,8 +28,8 @@ import com.capspay.utils.*;
 import com.google.gson.Gson;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.io.FileUtils;
-import org.apache.commons.lang.StringUtils;
-import org.apache.commons.lang.exception.ExceptionUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
 import org.apache.http.client.methods.CloseableHttpResponse;
@@ -596,7 +596,7 @@ public class EtcController extends ErrorHandlingController {
 			//Calculating Fringes
 			if (crewTimecardHeaderDto.getTimecardHeaderId() != null) {
 				Integer result = -1;
-				if (crewTimecardHeaderDto.getBatchType() == "ACCR-PAYOUT") {
+				if ("ACCR-PAYOUT".equalsIgnoreCase(crewTimecardHeaderDto.getBatchType())) {
 					result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, false,htgLog);
 					if (result < 0) {
 						crewTimecardHeaderDto.setFringeStatus("fringeError");
@@ -703,7 +703,7 @@ public class EtcController extends ErrorHandlingController {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		} catch (IOException e1) {
-			e1.printStackTrace();
+			ExceptionUtils.getStackTrace(e1);
 			throw e1;
 		}
 		

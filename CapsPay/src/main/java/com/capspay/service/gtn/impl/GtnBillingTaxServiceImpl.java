@@ -10,8 +10,8 @@ import java.util.stream.Collectors;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.gtn.InvoiceMessageDao;
 import com.capspay.model.gtn.InvoiceMessage;
-import org.apache.commons.lang.StringUtils;
-import org.apache.commons.lang.exception.ExceptionUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -507,6 +507,6 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 		}
 		invoiceMessage.setCreatedDatetime(new Date());
 		this.invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
-		logger.debug(invoiceMessage.getMessage());
+		logger.info(invoiceMessage.getMessage());
 	}
 }

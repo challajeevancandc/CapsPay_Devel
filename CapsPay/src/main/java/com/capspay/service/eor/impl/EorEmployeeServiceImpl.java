@@ -22,7 +22,7 @@ import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.SourceUtil;
 import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -2847,7 +2847,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		String ccmails = null;
 		ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
 		String serverEnvironment = resource.getString("serverEnvironment");
-		logger.debug("EorEmployeeServiceImpl -> Server Environment " + serverEnvironment);
+		logger.info("EorEmployeeServiceImpl -> Server Environment " + serverEnvironment);
 		
 		String subject = serverEnvironment + " - CapsPay - Geocode Failure Alert";
 		String message = "<html><head>\r\n" + 

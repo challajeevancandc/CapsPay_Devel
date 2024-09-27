@@ -7,7 +7,7 @@ import com.capspay.dto.combo.StateW4ComboDto;
 import com.capspay.dto.eor.*;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.eor.*;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

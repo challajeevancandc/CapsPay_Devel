@@ -197,7 +197,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 			}else if (payrollInputId>0) {
 				crewTimecardDao.updatePayrollInputErrored(payrollInputId, 1);
 				
-				logger.debug("Creating default batch for Json on payroll id - "+payrollInputId);
+				logger.info("Creating default batch for Json on payroll id - "+payrollInputId);
 				BatchDto batchDto = batchDao.getProjectLocationForBatch(Integer.parseInt(project.split("\\|")[2]));
 				batchDto.setProjectId(Integer.parseInt(project.split("\\|")[2]));
 				batchDto.setWorkStartDate(strDate.substring(0,11));

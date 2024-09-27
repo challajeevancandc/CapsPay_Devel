@@ -8,19 +8,14 @@ import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 
 import com.capspay.dto.rules.OtRuleHeaderDto;
-import com.capspay.dto.setup.InvoiceDataVO;
 import com.capspay.dto.timecard.*;
 import com.capspay.model.batch.PaySheet;
-import com.capspay.model.rules.OTRules;
-import com.capspay.model.rules.OtRuleHeader;
-import com.capspay.model.system.NonSymmetryTaxCitizenStatus;
-import org.apache.commons.lang.exception.ExceptionUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.common.CommonDao;

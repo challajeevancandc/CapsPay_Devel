@@ -20,8 +20,8 @@ import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.ProcessTypeEnum;
-import org.apache.commons.lang.StringEscapeUtils;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringEscapeUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -140,7 +140,7 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 
 			for (UnfinalizeInvoiceDto invoice : unfinalizeInvoiceList) {
 				try {
-					String fileName = StringEscapeUtils.escapeHtml(invoice.getInvoiceGroupId() + "_Checks.pdf");
+					String fileName = StringEscapeUtils.escapeHtml4(invoice.getInvoiceGroupId() + "_Checks.pdf");
 
 					File fxsPrintedCheck = new File(environment.getProperty("MOUNT_PATH") + "printedChecks/", fileName);
 					File tempChecks = new File(environment.getProperty("FILESERVER_CHK_OUTPATH"), fileName);
@@ -405,7 +405,7 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 		}
 		invoiceMessage.setCreatedDatetime(new Date());
 		invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
-		logger.debug(invoiceMessage.getMessage());
+		logger.info(invoiceMessage.getMessage());
 		
 	}
 	@Override

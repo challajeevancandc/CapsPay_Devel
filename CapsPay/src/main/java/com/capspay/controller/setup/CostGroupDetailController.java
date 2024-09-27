@@ -239,7 +239,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 			tk1Value = escapeHtml(tk1Value);
 			costGroupDetailDtoList = costGroupDetailService.getCostGroupCostCodeExportData(eorId, costGroupId, tk1Value, categoryTypeId);
 
-			logger.debug("costGroupDetailDtoList    :    " + costGroupDetailDtoList.size());
+			logger.info("costGroupDetailDtoList    :    " + costGroupDetailDtoList.size());
 			for(int i=0; i < costGroupDetailDtoList.size(); i++) {
 				HSSFRow rowObj = sheet.createRow((short)(i+1));
 				rowObj.createCell(0).setCellValue(costGroupDetailDtoList.get(i).getCostGroup());

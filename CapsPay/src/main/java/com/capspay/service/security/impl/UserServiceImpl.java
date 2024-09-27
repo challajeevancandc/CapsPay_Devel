@@ -7,7 +7,7 @@ import java.util.*;
 import java.util.concurrent.CompletableFuture;
 
 import com.capspay.dao.client.ProjectDao;
-import org.apache.commons.lang.RandomStringUtils;
+import org.apache.commons.lang3.RandomStringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;

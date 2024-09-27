@@ -63,16 +63,16 @@ public class JMSMessageListener implements MessageListener {
 		if (message instanceof TextMessage) {// we set the converter targetType to text
 			
 	        try {
-	        	logger.debug("Entry into onMessage " +message.getJMSMessageID());
+	        	logger.info("Entry into onMessage " +message.getJMSMessageID());
 	        //	commonDao.saveAPILog(methodName, "msg_listener", "In JMSMessageListener with Message Id: "+message.getJMSMessageID(), null);
 	            String json = ((TextMessage) message).getText(); 
 	            ObjectMapper mapper = new ObjectMapper();// here you have your event object as json string
 	            MessageVO messageVO = mapper.readValue(json, MessageVO.class); // convert back to event object
 	            messageVO.setMessageId(message.getJMSMessageID());
-	            logger.debug("Before calling process on message " +message.getJMSMessageID());
+	            logger.info("Before calling process on message " +message.getJMSMessageID());
 	        //    commonDao.saveAPILog(methodName, "msg_listener", "Before calling process on message with Message Id: "+message.getJMSMessageID(), null);
 	            this.processOnMessage(message, messageVO);
-	            logger.debug("After calling process on message " +message.getJMSMessageID());
+	            logger.info("After calling process on message " +message.getJMSMessageID());
 	        //    commonDao.saveAPILog(methodName, "msg_listener", "After calling process on message with Message Id: "+message.getJMSMessageID(), null);
 		           
 	        }
@@ -95,7 +95,7 @@ public class JMSMessageListener implements MessageListener {
 	        		JSONObject queueAttributes = json.getJSONObject("MessageAttributes");
 	        		String queueAttribute = queueAttributes.getJSONObject("queue_type").getString("Value");
 	        		if(ApplicationConstants.QUEUE_TYPE_TIMECARD.equals(queueAttribute)) {
-	        			logger.debug("Message Id before consuming process" + message.getJMSMessageID());
+	        			logger.info("Message Id before consuming process" + message.getJMSMessageID());
 	        		//	commonDao.saveAPILog(methodName, "msg_listener", "Message Id before consuming process: "+message.getJMSMessageID(), null);
 	        			consumerProcessService.processConsumer(queueAttribute, null, message, "", 0);	
 	        		//	commonDao.saveAPILog(methodName, "msg_listener", "Message Id after consuming process: "+message.getJMSMessageID(), null);	     		       
@@ -103,7 +103,7 @@ public class JMSMessageListener implements MessageListener {
 	        		} if(ApplicationConstants.QUEUE_TYPE_PAIDGROSS.equals(queueAttribute)) {
 						consumerProcessService.processConsumer(queueAttribute, null, message, "", 0);
 					} else {
-	        			logger.debug("Message Id before acknowledging" + message.getJMSMessageID());
+	        			logger.info("Message Id before acknowledging" + message.getJMSMessageID());
 	        		//	commonDao.saveAPILog(methodName, "msg_listener", "Message Id before acknowledging: "+message.getJMSMessageID(), null);	     		       
 	        			message.acknowledge();
 	        		}
@@ -131,23 +131,23 @@ public class JMSMessageListener implements MessageListener {
 			if(messageVO.getMessageAttributes().keySet().contains(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE_INVGRP)) {
 				invoiceGroupId = messageVO.getMessageAttributes().get(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE_INVGRP).getValue();
 			}
-			logger.debug("******************************Invoice started consuming **************************************************" + invoiceGroupId);
+			logger.info("******************************Invoice started consuming **************************************************" + invoiceGroupId);
 		//	commonDao.saveAPILog(methodName, "msg_listener", "****Invoice started consuming *******"+invoiceGroupId, null);
 			if(message != null && message.getJMSRedelivered() == false) {
-				logger.debug("Message Id before consuming process" + message.getJMSMessageID());
+				logger.info("Message Id before consuming process" + message.getJMSMessageID());
 			//	commonDao.saveAPILog(methodName, "msg_listener", "Message Id before consuming process for inv grp id: "+invoiceGroupId+" is: "+message.getJMSMessageID(), null);
 				consumerProcessService.processConsumer(queueAttribute, messageVO.getMessage(), message, invoiceGroupId, 0);	
-				logger.debug("Message Id after consuming process" + message.getJMSMessageID());
+				logger.info("Message Id after consuming process" + message.getJMSMessageID());
 			//	commonDao.saveAPILog(methodName, "msg_listener", "Message Id after consuming process for inv grp id: "+invoiceGroupId+" is: "+message.getJMSMessageID(), null);
 			} else {
-				logger.debug("Message Id before acknowledging in processonmessage" + message.getJMSMessageID());
+				logger.info("Message Id before acknowledging in processonmessage" + message.getJMSMessageID());
 			//	commonDao.saveAPILog(methodName, "msg_listener", "Message Id before acknowledging in processonmessage for inv grp id: "+invoiceGroupId+" is: "+message.getJMSMessageID(), null);
 				message.acknowledge();
 			}
 			
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			logger.debug("Message Id before acknowledging in processonmessage exception" + message.getJMSMessageID());
+			logger.info("Message Id before acknowledging in processonmessage exception" + message.getJMSMessageID());
 		//	commonDao.saveAPILog(methodName, "Exception", "Message Id before acknowledging in processonmessage exception: "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), null);
 			message.acknowledge();
 		}

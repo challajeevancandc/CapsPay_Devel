@@ -54,8 +54,8 @@ public class PayrollHistoryDaoImpl implements PayrollHistoryDao {
 		parameter.put("paySheetId", null);
 		parameter.put("checkNumber", checkNumber);
 		parameter.put("isAllCheckDates", isAllCheckDates);
-		parameter.put("checkDateFrom", checkDateFrom == "" ? null : checkDateFrom);
-		parameter.put("checkDateTo", checkDateTo == "" ? null : checkDateTo);
+		parameter.put("checkDateFrom", "".equalsIgnoreCase(checkDateFrom) ? null : checkDateFrom);
+		parameter.put("checkDateTo", "".equalsIgnoreCase(checkDateTo) ? null : checkDateTo);
 		parameter.put("taxYear", taxYear);
 		parameter.put("quarter", quarter);
 		

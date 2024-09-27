@@ -22,12 +22,10 @@ import javax.naming.Context;
 import javax.naming.InitialContext;
 import javax.sql.DataSource;
 
-import com.capspay.model.gtn.Payment;
 import com.capspay.utils.*;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
-import org.apache.commons.lang.StringUtils;
-import org.apache.ibatis.reflection.invoker.SetFieldInvoker;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -431,7 +429,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				fileServerReportPath = "/var/reports_pay/";
 			}
 			
-			logger.debug("fileServerReportPath  " + fileServerReportPath);
+			logger.info("fileServerReportPath  " + fileServerReportPath);
 			
 			//String fileServerOutPath = environment.getProperty("FILESERVER_OUTPATH");
 			String fileServerOutPath = environment.getProperty("FILESERVER_CHK_OUTPATH");
@@ -439,7 +437,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				//fileServerOutPath = "/var/tmp/";
 				fileServerOutPath = "/var/chk/";
 			}
-			logger.debug("fileServerOutPath  " + fileServerOutPath);
+			logger.info("fileServerOutPath  " + fileServerOutPath);
 			//commonDao.saveAPILog(methodName,"invoiceGrpId : "+job.getInvoiceGroupId()+" , printerName : "+job.getPrinter().getPrinterName(), "TO check the printer used to print the checks ",String.valueOf(job.getUserId()));
 			try {
 				if (job.getIsAutoMode().equalsIgnoreCase("Y") || (!"Y".equalsIgnoreCase(environment.getProperty("SKIP_CHECK_PRINT")) && (!checkNumberDto.isNoNewChecksInBatch()) && !"NULLPRINTER".equalsIgnoreCase(job.getPrinter().getPrinterName().toString()))) {
@@ -477,7 +475,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 					//Updating reportId & reportGroupId into Ps_Pay_Sheet table 
 					checkPrintDao.updatingReportIdAndReportGroupId(job.getInvoiceGroupId(), report.getReportId(), report.getReportGroupId(), job.getUserId());
 					File reportFile = buildJasperCheckPdf(report, checkPrintParams, fileServerReportPath, fileServerOutPath, job.getInvoiceGroupId()+"");
-					logger.debug("after buildJasperCheckPdf" + job.getInvoiceGroupId());
+					logger.info("after buildJasperCheckPdf" + job.getInvoiceGroupId());
 					if(reportFile.exists()) {
 						
 						gtnService.saveInvoiceLog(job.getInvoiceGroupId(), job.getUserId(), "ChkFileCreated", invGrpDetails);
@@ -613,7 +611,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				logger.info("Entering into saveInvoiceLog " + job.getInvoiceGroupId());
 				gtnService.saveInvoiceLog(job.getInvoiceGroupId(), job.getUserId(), "ChkPrintEnd", invGrpDetails);
 			}
-			logger.debug("printing job" + job.getInvoiceGroupId());
+			logger.info("printing job" + job.getInvoiceGroupId());
 			if (job.getPrintStatus() != null && !job.getPrintStatus().equals(PrintStatus.ERRORED)) {
 				isErrored = false;
 				// set the is_ready_to_print =0 , chekcs_printed=1., status=PROCESSED-CP

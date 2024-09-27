@@ -21,8 +21,8 @@ import java.util.Map;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
-import org.apache.commons.lang.StringUtils;
-import org.apache.commons.lang.exception.ExceptionUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -1163,7 +1163,7 @@ import com.symmetry.ste.FederalFilingStatus;
 	try {
 		BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 		BeanUtils.copyProperties(reportAudit, auditRowDto);
-		logger.debug("reportAudit.getReportAuditId() : " + reportAudit.getReportAuditId());
+		logger.info("reportAudit.getReportAuditId() : " + reportAudit.getReportAuditId());
 		commonDao.saveAPILog(methodName,"ReportAuditRow", "ReportAuditRow Group Id "+auditRowDto.getReportAuditId()+"and ReportId is"+auditRowDto.getReportId(),null);
 		if (reportAudit.getBatchId() == null || reportAudit.getBatchId() == 0) {
 			reportAudit.setBatchId(null);
@@ -1479,7 +1479,7 @@ import com.symmetry.ste.FederalFilingStatus;
 							hourTimecardDao.saveOrUpdateTaxOverrideAmount(taxOverrideTable);
 						} catch (Exception e) {
 							// TODO Auto-generated catch block
-							e.printStackTrace();
+							ExceptionUtils.getStackTrace(e);
 						}
 					}					
 					if(CommonUtil.nullCheck(eorTaxList.getTaxId()).equals("42-000-0000-SIT-000")) {

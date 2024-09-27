@@ -10,8 +10,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import org.apache.commons.lang.StringEscapeUtils;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringEscapeUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.json.simple.parser.JSONParser;
 import org.json.simple.parser.ParseException;
 import org.slf4j.Logger;
@@ -108,7 +108,7 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 	CommonController commonController;
 	
 
-	String jobType = StringEscapeUtils.escapeHtml("UploadRpt");
+	String jobType = StringEscapeUtils.escapeHtml4("UploadRpt");
 
 	@Override
 	public Map<String, FMSDataVO> processInvoicePacket(PreInvoiceAuditDto preInvoiceAuditDto, AuthResponse authResponse,
@@ -271,7 +271,7 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 	}
 	private Map<String, FMSDataVO> uploadToFMS(PreInvoiceAuditDto preInvoiceAuditDto, AuthResponse authResponse, Map<String, FMSDataVO> responseMap, FileDataVO fileDetailsVo,UploadReportDto reports) throws Exception {
 		String errorMsg ="";
-		String paramId = StringEscapeUtils.escapeHtml(preInvoiceAuditDto.getInvoiceGroupId().toString());
+		String paramId = StringEscapeUtils.escapeHtml4(preInvoiceAuditDto.getInvoiceGroupId().toString());
 		try {
 			String reportName = reports == null ? "Cost Code Export" : reports.getReportName();
 			commonDao.saveScheduleJobLog(paramId, jobType,"Property setup for "+reportName);
@@ -326,7 +326,7 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 					throw new Exception("In valid File");
 				}
 
-				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), StringEscapeUtils.escapeHtml(fileName) + ".pdf");
+				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), StringEscapeUtils.escapeHtml4(fileName) + ".pdf");
 
 				// If report not found in directory generating again
 				if (!resultFile.exists() && !fileName.contains("Batch_Cover_Sheet") && reports != null) {
@@ -378,7 +378,7 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 				commonDao.saveScheduleJobLog(paramId, jobType,"Upload File Completed");
 				try {
 					String status = environment.getProperty("PROD_JOB_SERVER");
-					logger.debug("Status " + status);
+					logger.info("Status " + status);
 					if (status != null && status.equals("Y")) {
 						logger.debug("before deleting all files");
 						if (resultFile.exists()) {
@@ -390,7 +390,7 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 				}
 
 			} else {
-				logger.debug("FMS Configuration is not available in this environment");
+				logger.info("FMS Configuration is not available in this environment");
 			}
 
 		} catch (Exception e) {

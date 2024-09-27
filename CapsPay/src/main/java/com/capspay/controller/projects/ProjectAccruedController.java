@@ -125,7 +125,7 @@ public class ProjectAccruedController extends ErrorHandlingController {
 
 			CellStyle cellstyle = workbook.createCellStyle();
 			cellstyle.setDataFormat(workbook.createDataFormat().getFormat("0.00"));
-			logger.debug("ProjectAccruedDtoList    :    " + ProjectAccruedDtoList.size());
+			logger.info("ProjectAccruedDtoList    :    " + ProjectAccruedDtoList.size());
 			for(int i=0; i < ProjectAccruedDtoList.size() - 1; i++) {
 				HSSFRow rowObj = sheet.createRow((short)(i+1));
 				rowObj.createCell(0).setCellValue(ProjectAccruedDtoList.get(i).getProjectId());

@@ -3,17 +3,13 @@ package com.capspay.service.client.impl;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 import java.util.*;
-import java.util.stream.Collectors;
-
-import com.capspay.dao.projects.PayrollInputDao;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.client.ClientDao;

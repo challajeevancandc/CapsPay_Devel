@@ -7,14 +7,12 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
 import org.apache.commons.beanutils.BeanUtils;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.reports.SubmitReportDao;
@@ -343,7 +341,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 		try {
 			sessionTemplate.update("reportAuditSqlMap.deleteRowById", deleteParams);
 		} catch (Exception ex) {
-			logger.debug(ex.getLocalizedMessage());
+			logger.info(ex.getLocalizedMessage());
 			logger.error("Exception in Class : "+ex.getStackTrace()[1].getClassName()+" and Method : "+ex.getStackTrace()[1].getMethodName()+" : "+ex.getMessage());
 			throw ex;
 		}

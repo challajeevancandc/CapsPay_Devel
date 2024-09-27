@@ -32,9 +32,9 @@ import com.capspay.utils.*;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang.StringEscapeUtils;
-import org.apache.commons.lang.StringUtils;
-import org.apache.commons.lang.exception.ExceptionUtils;
+import org.apache.commons.lang3.StringEscapeUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.http.HttpResponse;
 import org.json.simple.JSONObject;
 import org.slf4j.Logger;
@@ -928,8 +928,8 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	public JSONObject uploadToFMSPayrollBackupTemplate(BatchFileUploadDto batchFileUploadDto ) throws Exception {
 		JSONObject jsonVo = new JSONObject();
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		String params= StringEscapeUtils.escapeHtml(batchFileUploadDto.getBatchId()+"");
-		String jobType=StringEscapeUtils.escapeHtml("PRBKP");
+		String params= StringEscapeUtils.escapeHtml4(batchFileUploadDto.getBatchId()+"");
+		String jobType=StringEscapeUtils.escapeHtml4("PRBKP");
 		Integer isWhiteListed =batchDao.isWhiteListed(batchFileUploadDto.getProjectId());
 		try {
 			Integer fileInputId;
@@ -969,8 +969,8 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			fileDataVO.setBatchId(uploadBatchFMSDto.getBatch());
 			fileDataVO.setClientOrganizationId(uploadBatchFMSDto.getClientOrgId());
 			fileDataVO.setDestinationSourceId(0);
-			fileDataVO.setProjectName(StringEscapeUtils.escapeHtml(uploadBatchFMSDto.getProjectName()));
-			fileDataVO.setClientName(StringEscapeUtils.escapeHtml(uploadBatchFMSDto.getClientName()));
+			fileDataVO.setProjectName(StringEscapeUtils.escapeHtml4(uploadBatchFMSDto.getProjectName()));
+			fileDataVO.setClientName(StringEscapeUtils.escapeHtml4(uploadBatchFMSDto.getClientName()));
 			fileDataVO.setClientId(uploadBatchFMSDto.getClientId());
 			fileDataVO.setProjectOrganizationId(uploadBatchFMSDto.getProjectOrgId());
 			fileDataVO.setDefaultOrganizationId(String.valueOf(uploadBatchFMSDto.getProjectOrgId()));
@@ -979,7 +979,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			fileDataVO.setIsProjectRequest(true);
 			fileDataVO.setCreatedBy(batchFileUploadDto.getUpdateUser());
 			fileDataVO.setToken(token);
-			GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = this.commoncontroller.uploadStep1API(token, "SDE".equals(jobType)?"SDE": StringEscapeUtils.escapeHtml("payRollBackUPUpload"),jobType,params);
+			GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = this.commoncontroller.uploadStep1API(token, "SDE".equals(jobType)?"SDE": StringEscapeUtils.escapeHtml4("payRollBackUPUpload"),jobType,params);
 			fileDataVO.setFileRefId(getPreSignedURLResponseVO.getFileKey());
 			ObjectMapper objectMapper = new ObjectMapper();
 			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);

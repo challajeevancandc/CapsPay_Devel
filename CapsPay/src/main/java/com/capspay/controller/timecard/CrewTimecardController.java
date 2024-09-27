@@ -15,7 +15,7 @@ import java.util.concurrent.CompletableFuture;
 
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import org.apache.commons.beanutils.BeanUtils;
-import org.apache.commons.lang.exception.ExceptionUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.json.simple.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -329,7 +329,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 				recalcFringeDto.setErrorMessage("Timecard has errored before. Please compute it again.");
 			} else {
 				recalcFringeDto.setFringeSuccess(fringeService.calculateTimeCardFringes(timecardHeaderId, userId, calculateAccruals, calculateAccruals,htgLog) >= 0 ? true : false);
-				timecardIoService.updatePayCodes(new Long(timecardHeaderId), new Long(batchId));
+				timecardIoService.updatePayCodes(Long.valueOf(timecardHeaderId), Long.valueOf(batchId));
 				
 				if (recalcFringeDto.isFringeSuccess()) {
 					recalcFringeDto.setTotalList(crewTimecardService.getTotalWindowData(tchId));

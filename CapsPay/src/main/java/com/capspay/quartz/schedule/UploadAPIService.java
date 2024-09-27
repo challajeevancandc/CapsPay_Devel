@@ -6,15 +6,12 @@ import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.net.URISyntaxException;
 import java.net.URLEncoder;
-import java.sql.Timestamp;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.ResourceBundle;
 
-import org.apache.commons.lang.StringEscapeUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.http.Consts;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
@@ -24,12 +21,9 @@ import org.apache.http.client.utils.URIBuilder;
 import org.apache.http.entity.ContentType;
 import org.apache.http.entity.StringEntity;
 import org.apache.http.entity.mime.MultipartEntityBuilder;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.capspay.controller.common.CommonController;
@@ -37,7 +31,6 @@ import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.eor.UploadAPIDao;
 import com.capspay.dao.gtn.GtnCalculationDao;
-import com.capspay.model.gtn.UploadFileDetails;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.FMSDataVO;
 import com.capspay.quartz.schedule.vo.FMSMeta;
@@ -342,7 +335,7 @@ public class UploadAPIService {
 		try {
 			referenceId = URLEncoder.encode(referenceId, "UTF-8");
 		} catch (UnsupportedEncodingException e1) {
-			e1.printStackTrace();
+			ExceptionUtils.getStackTrace(e1);
 		}
 		//LOGGER.debug("Tenant exist in FMS ");
 

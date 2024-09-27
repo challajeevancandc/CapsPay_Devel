@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -131,15 +131,15 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 					
 					logger.debug("===================================================");
 					//logger.info("Fees for Employee #: " + gtnTimecardBillingListDto.getSsn());
-					logger.debug("===================================================");
+					logger.info("===================================================");
 					
 					while (gtnTimecardBillingListDto != null && gtnTimecardBillingListDto.getEorEmployeeId() == previousEorEmployeeId) {
 						
 						if (!previousFeeTypeId.equals(gtnTimecardBillingListDto.getFeeTypeId())) {
 							
-							logger.debug("===================================================");
-							logger.debug("Gross Fees - Fee Type ID: " + gtnTimecardBillingListDto.getFeeTypeId());
-							logger.debug("===================================================");
+							logger.info("===================================================");
+							logger.info("Gross Fees - Fee Type ID: " + gtnTimecardBillingListDto.getFeeTypeId());
+							logger.info("===================================================");
        		            	isFirstRowForEmployee = false;
 							gtnTimecardBillingDto.setFeeTypePersonFee(BigDecimal.ZERO);
 							gtnTimecardBillingDto.setFeeTypePersonPeriodFee(BigDecimal.ZERO);
@@ -716,7 +716,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 								invoiceMessage.setInvoiceSheetId(null);
 							}
 							this.invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
-							logger.debug(invoiceMessage.getMessage());
+							logger.info(invoiceMessage.getMessage());
 							return false;
 						}
 						
@@ -1062,7 +1062,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 								invoiceMessage.setInvoiceSheetId(null);
 							}
 							this.invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
-							logger.debug(invoiceMessage.getMessage());
+							logger.info(invoiceMessage.getMessage());
 							return false;
 						}
 						
@@ -1354,7 +1354,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 								invoiceMessage.setInvoiceSheetId(null);
 							}
 							this.invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
-							logger.debug(invoiceMessage.getMessage());
+							logger.info(invoiceMessage.getMessage());
 							return false;
 						}
 					}
@@ -1560,7 +1560,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 								invoiceMessage.setInvoiceSheetId(null);
 							}
 							this.invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
-							logger.debug(invoiceMessage.getMessage());
+							logger.info(invoiceMessage.getMessage());
 							return false;
 						}
 						

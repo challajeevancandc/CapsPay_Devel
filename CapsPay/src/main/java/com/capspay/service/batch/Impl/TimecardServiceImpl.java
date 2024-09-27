@@ -31,8 +31,9 @@ import com.capspay.dto.timecard.*;
 import com.capspay.service.setup.ContractUnionScheduleService;
 import com.capspay.service.timecard.*;
 import org.apache.commons.beanutils.BeanUtils;
-import org.apache.commons.lang.StringUtils;
-import org.apache.commons.lang.exception.ExceptionUtils;
+
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
 import org.apache.http.auth.AuthenticationException;
@@ -1593,6 +1594,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				try {
 					results.set(mapper.writeValueAsString(result));
 				} catch (Exception e) {
+
 				logger.error("Exception in Class : " + ExceptionUtils.getStackTrace(e));
 				}
 			});

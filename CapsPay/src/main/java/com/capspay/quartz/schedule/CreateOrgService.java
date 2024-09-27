@@ -1,36 +1,9 @@
 package com.capspay.quartz.schedule;
 
 import java.io.IOException;
-import java.net.URLEncoder;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
-import org.apache.commons.lang.StringUtils;
-import org.apache.http.HttpEntity;
-import org.apache.http.HttpResponse;
-import org.apache.http.auth.AuthenticationException;
 import org.apache.http.client.ClientProtocolException;
-import org.apache.http.entity.StringEntity;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
-import com.capspay.controller.common.CommonController;
-import com.capspay.dao.client.ClientDao;
-import com.capspay.dao.client.ProjectDao;
-import com.capspay.dto.combo.ClientHeaderComboDto;
-import com.capspay.quartz.schedule.vo.AuthResponse;
-import com.capspay.quartz.schedule.vo.CreateOrgResponse;
-import com.capspay.quartz.schedule.vo.FileDataVO;
-import com.capspay.quartz.schedule.vo.ResponseVO;
-import com.capspay.utils.HttpClientUtil;
-import com.capspay.utils.URLConstants;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Component
 public class CreateOrgService {

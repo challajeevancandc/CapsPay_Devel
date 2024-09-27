@@ -20,8 +20,6 @@ import com.capspay.model.common.DeductionClass;
 import com.capspay.model.common.ExternalAppProperties;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 
-import java.util.List;
-
 public interface CommonDao {
 
 	List<Country> getCountryList(String filterParam);

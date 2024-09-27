@@ -8,7 +8,8 @@ import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.Base64Util;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -218,7 +219,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 					try {
 						userService.updateRedisDataBySecurable(userDto);
 					} catch (Exception e) {
-						e.printStackTrace();
+						ExceptionUtils.getStackTrace(e);
 						logger.info("From Redis - "+e.getMessage()+"|"+e.getLocalizedMessage());
 						commonDao.saveAPILog("getAuthorizationStatus", "updating redis by using sceurable","From Redis - "+e.getMessage()+"|"+e.getLocalizedMessage(),userDto.getUserId());
 					}
@@ -228,7 +229,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			}
 
 		} catch (Exception e) {
-			e.printStackTrace();
+			ExceptionUtils.getStackTrace(e);
 			//If Redis services down or any error from Redis it will use below flow
 			status = userService.authorizeUser(userDto.getSecurables(), shortURL, userDto.getSecurityUserId());
 			//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());		

@@ -57,7 +57,7 @@ public class PrinterServiceImpl implements PrinterService {
 			}
 			
 			String printerName = printJob.getPrinter().getPrinterName();
-			logger.debug("printerName " + printerName +" - "+ printJob.getInvoiceGroupId());
+			logger.info("printerName " + printerName +" - "+ printJob.getInvoiceGroupId());
 			int copies = Math.max(1, printJob.getCopies());
 			PrintService printService = null;
 
@@ -120,7 +120,7 @@ public class PrinterServiceImpl implements PrinterService {
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			}
 			
-			logger.debug("printerName " + printerName);
+			logger.info("printerName " + printerName);
 		} catch (Exception e) {
 			printJob.setErrorMessage(e.toString());
 			printJob.setPrintStatus(PrintStatus.ERRORED);

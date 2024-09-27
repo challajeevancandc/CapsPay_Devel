@@ -19,8 +19,8 @@ import com.capspay.utils.CommonUtil;
 import com.capspay.utils.VenueInterfaceStatusEnum;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.beanutils.BeanUtils;
-import org.apache.commons.lang.StringUtils;
-import org.apache.commons.lang.exception.ExceptionUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -88,7 +88,7 @@ public class VenueInterfaceController extends ErrorHandlingController {
 
 			if (batchId.isEmpty()) {
 				return "Error - Batch Id is null";
-			}
+
 			Long interfaceBatchId = Long.valueOf(batchId.trim());
 
 
@@ -186,10 +186,12 @@ public class VenueInterfaceController extends ErrorHandlingController {
 				Map<VenueInterfaceEmployeeDto, String> invalidatedViEmpList = venueInterfaceEmployeeUtilService.validateEmployeeList(viEmpList);
 				if (!invalidatedViEmpList.isEmpty()) {
 					// Put together a list of invalid employees and the reason they were rejected
+
 					StringBuilder reasons = new StringBuilder();
 					reasons.append(invalidatedViEmpList.size()).append(" Employees have been invalidated.");
 					for (Map.Entry<VenueInterfaceEmployeeDto, String> empRow : invalidatedViEmpList.entrySet()) {
 						reasons.append(empRow.getKey().getSsn()).append(" ").append(empRow.getKey().getLastName()).append(",").append(empRow.getKey().getFirstName()).append(" - ").append(invalidatedViEmpList.get(empRow));
+
 					}
 					venueInterfaceAuditDto = new VenueInterfaceAuditDto();
 					venueInterfaceAuditDto.setInterfaceBatchId(interfaceBatchId);

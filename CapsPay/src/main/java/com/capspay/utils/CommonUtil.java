@@ -8,6 +8,7 @@ import java.io.UnsupportedEncodingException;
 import java.math.BigDecimal;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import org.apache.commons.lang3.StringUtils;
 import java.time.LocalDate;
 import java.time.Period;
 import java.util.Calendar;
@@ -41,7 +42,7 @@ public class CommonUtil {
 	
 	public static String Decrypt(String str) {
 		if (str == null) str = "";
-		str = (str == "undefined" || str == "null") ? "" : str;
+		str = ("undefined".equalsIgnoreCase(str) || "null".equalsIgnoreCase(str)) ? "" : str;
 		try {
 			int key = 146;
 			int pos = 0;
@@ -233,12 +234,12 @@ public class CommonUtil {
 				filterParams.append(" 1 = 1 ");
 			for (Filter filter : filterList) {
 				if ("lastName".equals(filter.getProperty())) {
-					if(CommonUtil.nullCheck(filterParams+"")!="")
+					if(StringUtils.isNotEmpty(filterParams+""))
 					filterParams.append(" AND lastName LIKE '%" + filter.getValue() + "%'");
 					else
 					filterParams.append(" lastName LIKE '%" + filter.getValue() + "%'");
 				} else if ("firstName".equals(filter.getProperty())) {
-					if(CommonUtil.nullCheck(filterParams+"")!="")
+					if(StringUtils.isNotEmpty(filterParams+""))
 					filterParams.append(" AND firstName LIKE '%" + filter.getValue() + "%'");
 					else
 						filterParams.append("firstName LIKE '%" + filter.getValue() + "%'");

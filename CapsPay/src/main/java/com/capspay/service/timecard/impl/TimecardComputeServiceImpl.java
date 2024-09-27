@@ -14,8 +14,8 @@ import com.capspay.service.timecard.TimecardComputeService;
 import com.capspay.utils.*;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
-import org.apache.commons.lang.StringUtils;
-import org.apache.commons.lang.exception.ExceptionUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -3832,7 +3832,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			}
 		} catch (ParseException e1) {
 			// TODO Auto-generated catch block
-			e1.printStackTrace();
+			ExceptionUtils.getStackTrace(e1);
 		}
 		
 		

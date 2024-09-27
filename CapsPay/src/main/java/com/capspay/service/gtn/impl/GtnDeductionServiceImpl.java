@@ -128,7 +128,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 							}
 						}
 
-						logger.debug("gtnDeductionDto.getTimecardDeductionId() === " + gtnDeductionDto.getTimecardDeductionId());
+						logger.info("gtnDeductionDto.getTimecardDeductionId() === " + gtnDeductionDto.getTimecardDeductionId());
 	        			
 						switch (gtnDeductionDto.getSymmetryTaxId()) {
 						case 1:

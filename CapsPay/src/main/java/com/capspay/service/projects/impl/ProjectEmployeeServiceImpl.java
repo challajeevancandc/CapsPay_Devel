@@ -21,7 +21,7 @@ import com.capspay.dto.timecard.*;
 import com.capspay.model.projects.*;
 import com.capspay.model.setup.PaymentType;
 import com.capspay.model.system.TimeCardType;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;

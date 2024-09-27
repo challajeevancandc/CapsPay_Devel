@@ -30,7 +30,7 @@ import java.util.Date;
 import java.util.ResourceBundle;
 
 import com.symmetry.ste.STEException;
-import org.apache.commons.lang.exception.ExceptionUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
 import com.capspay.controller.ErrorHandlingController;

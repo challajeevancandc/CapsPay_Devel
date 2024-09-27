@@ -26,7 +26,7 @@ import javax.servlet.http.HttpSession;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.utils.*;
 import org.apache.commons.io.FileUtils;
-import org.apache.commons.lang.exception.ExceptionUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
 import org.apache.http.client.methods.CloseableHttpResponse;
@@ -1718,7 +1718,7 @@ public class SubmitReportController extends ErrorHandlingController {
 	public void logout(HttpServletResponse response, HttpServletRequest request) throws Exception {
 		logger.info("LoginController -> logout");
 		HttpSession session= request.getSession(false);
-		logger.debug("Session from logout : " + session);
+		logger.info("Session from logout : " + session);
 		if(session != null) {
 			session.invalidate();
 		}

@@ -52,10 +52,10 @@ public class DuplicatePaymentServiceImpl implements DuplicatePaymentService {
 		if (filterParam != null && !filterParam.isEmpty()) {
 			List<Filter> filterList = JsonUtil.getJsonFilterObject(filterParam);
 			for (Filter filter : filterList) {
-				if ("lastName".equals(filter.getProperty())) {
-					filterParams.append(" AND lastName LIKE '%" + filter.getValue() + "%'");
-				} else if ("firstName".equals(filter.getProperty())) {
-					filterParams.append(" AND firstName LIKE '%" + filter.getValue() + "%'");
+				if ("lastName".equalsIgnoreCase(filter.getProperty())) {
+					filterParams.append(" AND lastName LIKE '%").append(filter.getValue()).append("%'");
+				} else if ("firstName".equalsIgnoreCase(filter.getProperty())) {
+					filterParams.append(" AND firstName LIKE '%").append(filter.getValue()).append("%'");
 				}
 			}
 		} else {

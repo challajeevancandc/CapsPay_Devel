@@ -15,8 +15,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
 
-import org.apache.commons.lang.StringEscapeUtils;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringEscapeUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.joda.time.DateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -155,7 +155,7 @@ public class AutomateSendInvoicePacketEmailService {
 	
 	public File displayReportNew(String tcReportName, Integer userId, String reportName) {
 
-		reportName = StringEscapeUtils.escapeHtml(reportName);
+		reportName = StringEscapeUtils.escapeHtml4(reportName);
 		commonDao.saveScheduleJobLog("", jobType, "Entry into displayReportNew"+reportName);		
 		Deque<ReportEvent> reportEvents = new ArrayDeque<ReportEvent>();
 		SubmitReportAuditDto auditRow = new SubmitReportAuditDto();

@@ -79,7 +79,7 @@ public class GraphQLUtil {
 	    logger.debug(urlString);
 	    CloseableHttpClient client = HttpClients.createDefault();
 	    HttpResponse response = client.execute(request);
-		logger.debug("Status - "+response.getStatusLine().getStatusCode());
+		logger.info("Status - "+response.getStatusLine().getStatusCode());
 	    if(response.getStatusLine().getStatusCode() == 200) {
 			return response.getEntity();
 		} else {

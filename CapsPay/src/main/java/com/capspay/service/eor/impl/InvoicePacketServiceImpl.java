@@ -13,8 +13,8 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.beanutils.BeanUtils;
-import org.apache.commons.lang.StringEscapeUtils;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringEscapeUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.json.simple.parser.JSONParser;
 import org.json.simple.parser.ParseException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -651,16 +651,16 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			submitReportService.buildReport(parameters);
 
 			preInvoiceAuditDto.setRpName(fileName);
-			fileDetails.setFileName(StringEscapeUtils.escapeHtml(fileName));
+			fileDetails.setFileName(StringEscapeUtils.escapeHtml4(fileName));
 			preInvoiceAuditDto.setClientId(Integer.parseInt(clientId));
 			preInvoiceAuditDto.setProjectId(Integer.parseInt(projectId));
 			commonDao.saveScheduleJobLog(paramId, jobType,"prepare meta deta for project "+preInvoiceAuditDto.getProjectId()+" for batch "+batchId);
 			this.prepareUploadMetaData(preInvoiceAuditDto, fileDetails);
 			
-			commonDao.saveScheduleJobLog(paramId, jobType, URLEncoder.encode(fileName)+StringEscapeUtils.escapeHtml("Upload Started for batch ")+StringEscapeUtils.escapeHtml(batchId));
+			commonDao.saveScheduleJobLog(paramId, jobType, URLEncoder.encode(fileName)+StringEscapeUtils.escapeHtml4("Upload Started for batch ")+StringEscapeUtils.escapeHtml4(batchId));
 			responseMap = uploadAPIService.uploadCall(fileDetails, fileDetails.getInvoiceAuditMetadataMap(), responseMap, authResponse);
 			if(responseMap != null) {
-				commonDao.saveScheduleJobLog(paramId, jobType, StringEscapeUtils.escapeHtml(fileName)+"Upload Completed for batch "+batchId);
+				commonDao.saveScheduleJobLog(paramId, jobType, StringEscapeUtils.escapeHtml4(fileName)+"Upload Completed for batch "+batchId);
 				String scheduler=environment.getProperty("CAPSPAY_SCHEDULER");
 				if(scheduler==null || scheduler.isEmpty()){
 					throw new IllegalArgumentException("CAPSPAY_SCHEDULER is not configured in environment properties file.");

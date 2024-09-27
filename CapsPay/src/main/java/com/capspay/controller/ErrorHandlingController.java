@@ -4,8 +4,8 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.sql.SQLException;
 
-import org.apache.commons.lang.StringEscapeUtils;
-import org.apache.commons.lang.exception.ExceptionUtils;
+import org.apache.commons.lang3.StringEscapeUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,7 +42,7 @@ public class ErrorHandlingController {
 	}
 	
 	public String escapeHtml(String str) {
-		return StringEscapeUtils.escapeHtml(str);
+		return StringEscapeUtils.escapeHtml4(str);
 	}
 	
 	public String sanitizePathTraversal(String filename) {
@@ -61,7 +61,7 @@ public class ErrorHandlingController {
 	}
 	
 	public String unescapeHtml(String str) {
-		return StringEscapeUtils.unescapeHtml(str);
+		return StringEscapeUtils.unescapeHtml4(str);
 	}
 
 	/*******  Below changes for encoding post body in CapsPay 

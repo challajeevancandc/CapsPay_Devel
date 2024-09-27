@@ -4,6 +4,7 @@ import com.businessobjects.report.web.json.JSONObject;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.service.common.PayrollModificationsNotifierService;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -70,7 +71,7 @@ public class PayrollModificationsNotifierServiceImpl implements PayrollModificat
             String requestDetails = objectMapper.writeValueAsString(payrolModifyDetails);
             commonDao.saveAPILog("sendtoNotifierApi","RequestDetails", "RequestDetails : "+requestDetails, "");
         } catch (Exception e) {
-            e.printStackTrace();
+            ExceptionUtils.getStackTrace(e);
             logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
             commonDao.saveAPILog(e.getStackTrace()[1].getMethodName(), "PayrollModificationsNotifierImpl", "Exception Message : " + e.getStackTrace()[1].getClassName() + ":" + e.getMessage(), "");
         }

@@ -97,7 +97,7 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.google.gson.Gson;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.io.FileUtils;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.pdfbox.multipdf.PDFMergerUtility;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -137,7 +137,7 @@ import redis.clients.jedis.Jedis;
 import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
 
 import static com.capspay.utils.ApplicationConstants.*;
-import org.apache.commons.lang.exception.ExceptionUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 
 @RestController
 public class ExternalController extends ErrorHandlingController {
@@ -1323,8 +1323,10 @@ public class ExternalController extends ErrorHandlingController {
                     break;
             }
         } catch (Exception e) {
-            if (input.getPayrollInputType() == 1) {
-                automationTimecardService.createDefaultBatch(input, payrollInputId);
+            if(input!=null && input.getPayrollInputType()!=null) {
+                if (input.getPayrollInputType().equals(1)) {
+                    automationTimecardService.createDefaultBatch(input, payrollInputId);
+                }
             }
             logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
         } finally {
@@ -1343,8 +1345,8 @@ public class ExternalController extends ErrorHandlingController {
 
         try {
             input = encodeClass(AutomationInput.class, inputJson);
-            logger.debug(inputJson.getPayrollInputStr());
-            logger.debug(inputJson.getPayrollInputStr().length() + "");
+            logger.info(inputJson.getPayrollInputStr());
+            logger.info(inputJson.getPayrollInputStr().length() + "");
             payrollInputId = automationTimecardService.updateReviewedPayload(input);
 
         } catch (Exception e) {
@@ -3797,7 +3799,7 @@ public class ExternalController extends ErrorHandlingController {
             //	 bandetails = response2.getBody();
 
         } catch (Exception e) {
-            e.printStackTrace();
+            ExceptionUtils.getStackTrace(e);
         }
         //get result into mediplus dto and return
         return bandetails;
@@ -4746,7 +4748,7 @@ public class ExternalController extends ErrorHandlingController {
                     try {
                         preInvoiceAuditService.unconsolidateInvoiceGroup(ig.longValue(), updateUser, 0, "unConsolidate", true);
                     } catch (Exception e) {
-                        e.printStackTrace();
+                        ExceptionUtils.getStackTrace(e);
                         resultsMap.put("Error", e.getLocalizedMessage());
                         results.add(resultsMap);
                     }
@@ -7053,7 +7055,7 @@ public class ExternalController extends ErrorHandlingController {
             commonDao.saveAPILog("sendtoNotifierApi", "PayrollModificationsNotifierImplTest", "Request : " + requestDetails + ", Response :" + response, "");
 
         } catch (Exception e) {
-            e.printStackTrace();
+            ExceptionUtils.getStackTrace(e);
             logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
             commonDao.saveAPILog(e.getStackTrace()[1].getMethodName(), "PayrollModificationsNotifierImplTest", "Exception Message : " + e.getStackTrace()[1].getClassName() + ":" + e.getMessage(), "");
             apiResponse.put("isSuccess", 0);

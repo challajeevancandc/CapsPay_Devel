@@ -151,16 +151,16 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 
 		String reportName = report.getReportName();
 		String reportDir = environment.getProperty("FILESERVER_RPTPATH");
-		logger.debug(" Report Directory : " + reportDir);
+		logger.info(" Report Directory : " + reportDir);
 		Path p = Paths.get(reportName);
 		reportName = p.getFileName().toString();
 		String reportFileName = reportDir + reportName;
-		logger.debug(" Report File Name : " + reportFileName);
+		logger.info(" Report File Name : " + reportFileName);
 		String uniqueFilename = ReportUtil.getUniqueFilename(reportName) + "_" + new SecureRandom().nextInt(1000);
 		String printFile = uniqueFilename + ".jprint";
-		logger.debug(" Print File : " + printFile);
+		logger.info(" Print File : " + printFile);
 		String destinationFile = environment.getProperty("FILESERVER_TMPPATH") + printFile;
-		logger.debug(" Destination File : " + destinationFile);
+		logger.info(" Destination File : " + destinationFile);
 
 		Connection connection = null;
 		Map<String, String> results = new HashMap<String, String>();
@@ -176,7 +176,7 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 			if (!reportFile.exists()) {
 				String message = "File " + reportFileName + " not found. The report design must be compiled first.";
 				results.put("ERROR", message);
-				logger.debug(" Results : " + results);
+				logger.info(" Results : " + results);
 				return results;
 			}
 			results.put("reportName", printFile);
@@ -230,7 +230,7 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 			}
 
 			File reportFile = new File(reportFileName);
-			logger.debug("Report File : " + reportFile);
+			logger.info("Report File : " + reportFile);
 			if (!reportFile.exists()) {
 				String message = "File " + reportFileName + " not found. The report design must be compiled first.";
 				return message.getBytes();

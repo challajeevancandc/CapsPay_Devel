@@ -18,7 +18,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -793,7 +793,7 @@ public class GtnServiceHelper {
 									hours = findHours(state, county, feature, gtnData.getLocationGrossDetails(), nonSymmetryTax.getIsBasedOnWorkedHours());
 									calculateBy = GtnConstants.STR_HOURS;
 								}
-							} else if (city.compareTo(ApplicationConstants.EMPTY_SPACE) <= 0) {
+							} else if (StringUtils.isNotBlank(city)) {
 								//State / Local wages
 								taxable = findCityWages(state, county, feature, gtnData.getLocationGrossDetails(), nonSymmetryTax.getIsBasedOnWorkedHours());
 								

@@ -4,14 +4,10 @@ import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.EorDao;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dto.eor.InvoiceNumberSageExportDto;
-import com.capspay.dto.eor.OriginalCheckFMSDto;
-import com.capspay.model.system.ScheduleErrorLog;
 import com.capspay.service.common.CommonService;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
-import com.google.common.io.Files;
-import org.apache.commons.io.FileUtils;
-import org.apache.commons.lang.StringEscapeUtils;
+import org.apache.commons.lang3.StringEscapeUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,10 +15,8 @@ import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
 import java.io.*;
-import java.nio.file.StandardCopyOption;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
-import java.util.Date;
 import java.util.List;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
@@ -85,7 +79,7 @@ public class AutomateUploadFileSagaIntacctService {
                         orgnlMountFilePath = originalPathForPAI;
                     }
                     String destinationPath = environment.getProperty("MOUNT_PATH") + "sageExportFiles/";
-                    String destinationFileName = StringEscapeUtils.escapeHtml(invcDtls.getInvoiceNum() + "");
+                    String destinationFileName = StringEscapeUtils.escapeHtml4(invcDtls.getInvoiceNum() + "");
                     File sourceFolder = new File(orgnlMountFilePath + "CLIENTDISK/");
                     if (sourceFolder.isDirectory()) {
                         File[] files = sourceFolder.listFiles();
