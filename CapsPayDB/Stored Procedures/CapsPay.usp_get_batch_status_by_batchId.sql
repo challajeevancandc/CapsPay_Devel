@@ -3,9 +3,9 @@ GO
 SET ANSI_NULLS ON;
 GO
 
-CREATE PROCEDURE [CapsPay].[usp_get_batch_status_by_batchId]
+ALTER PROCEDURE [CapsPay].[usp_get_batch_status_by_batchId]
     @P_Batch_Id BIGINT,
-    @P_Project_Id BIGINT
+    @P_Project_Id INT
 AS
 BEGIN
     SET NOCOUNT ON;
