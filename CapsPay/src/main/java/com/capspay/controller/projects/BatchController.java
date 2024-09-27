@@ -6,6 +6,7 @@ import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
+import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.PayrollSourceDto;
@@ -16,6 +17,7 @@ import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
 import com.capspay.quartz.schedule.CreateOrgServiceV2;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.FileDataVO;
+import com.capspay.service.batch.TimecardService;
 import com.capspay.service.common.CommonService;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.timecard.AutomationTimecardService;
@@ -77,6 +79,12 @@ public class BatchController extends ErrorHandlingController {
 	
 	@Autowired
 	EmailService emailService;
+
+	@Autowired
+	TimecardService timecardService;
+
+	@Autowired
+	BatchDao batchDao;
 		
 	@RequestMapping(value = "/batchController/getBatchHeaderComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
@@ -357,6 +365,13 @@ public class BatchController extends ErrorHandlingController {
 	public @ResponseBody
 	List<BatchGrossDefaultsDto> deleteBatchGrossDefaultDetail(@RequestBody List<BatchGrossDefaultsDto> batchGrossDefaultsDto) throws Exception {
 		batchService.deleteBatchGrossDefaults(batchGrossDefaultsDto);
+		List<BatchGrossDefaultHeaderDto> batchDefaultsDto = batchService.getBatchGrossDefaultList(batchGrossDefaultsDto.get(0).getBatchId());
+		if(batchDefaultsDto.isEmpty()) {
+			List<TimecardPaidGrossHeaderDto> timecardPaidGrossHeaderDtoList = batchDao.checkForExistingTimecards(batchGrossDefaultsDto.get(0).getBatchId());
+			for (TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto : timecardPaidGrossHeaderDtoList) {
+				timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, 6);
+			}
+		}
 		return batchGrossDefaultsDto;
 	}
 

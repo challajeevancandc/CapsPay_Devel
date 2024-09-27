@@ -1606,24 +1606,26 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							}
 						}
 						hourTimecardGrossList.add(hourTimecardGrossDto);
-					}else{
-						// to do
-						String message = "Expense pay type must have amount";
-						hourTimecardDto.getMessageList().add(new MessageDto(1, message));
-						message = hourTimecardDto.getFirstName() + " " + hourTimecardDto.getLastName() + " - " + message;
-						timecardMessage.setBatchId(hourTimecardDto.getBatchId());
-						timecardMessage.setComputeMessage(message);
-						timecardMessage.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
-						timecardMessage.setSeverity("E");
-						timecardMessage.setUpdateUser(hourTimecardDto.getUpdateUser());
-						timecardMessage.setIsDeleted(0);
-						timecardMessage.setCreatedOn(DateUtil.getFullDate());
-						timecardMessage.setProcessType("HTG-HOMEERROR");
-						timecardMsgeDao.insertTimecardMessageData(timecardMessage);
-						timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, 5);
-						hourTimecardDto.setCalcError(1);
 					}
-
+				}
+				if (totalNonWorkedHoursAmount.compareTo(BigDecimal.ZERO) == 0 && checkIfWorkedhours == 0) {
+					// to do
+					String message = "Expense pay type must have amount or atleast one worked hour pay type should be added in batch default";
+					hourTimecardDto.getMessageList().add(new MessageDto(1, message));
+					message = hourTimecardDto.getFirstName() + " " + hourTimecardDto.getLastName() + " - " + message;
+					TimecardMessage timecardMsg = new TimecardMessage();
+					timecardMsg.setBatchId(hourTimecardDto.getBatchId());
+					timecardMsg.setComputeMessage(message);
+					timecardMsg.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
+					timecardMsg.setSeverity("E");
+					timecardMsg.setUpdateUser(hourTimecardDto.getUpdateUser());
+					timecardMsg.setIsDeleted(0);
+					timecardMsg.setCreatedOn(DateUtil.getFullDate());
+					timecardMsg.setProcessType("HTG");
+					timecardMsgeDao.insertTimecardMessageData(timecardMsg);
+					timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, 5);
+					hourTimecardDto.setCalcError(1);
+					return hourTimecardDto;
 				}
 			}
 			if (totalExcludedPaidGross.compareTo(BigDecimal.ZERO) > 0) {

@@ -1619,13 +1619,19 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	@Transactional(propagation = Propagation.REQUIRED)
 	public void updateTimeCardStatus(TimecardPaidGrossHeaderDto timecardHeaderDto, Integer queueStatus) throws Exception {
 		TimecardHeader timecardHeader = getEntityById(TimecardHeader.class, timecardHeaderDto.getTimecardHeaderId());
-		if (queueStatus == 5) {
+		if (queueStatus == 6)  {
+			timecardHeader.setUpdateDatetime(new Date());
+			timecardHeader.setIsBatchDefault(0);
+			timecardHeader.setStatus(3);
+		} else if (queueStatus == 5) {
 			timecardHeader.setCalcError(1);
 			timecardHeader.setStatus(4);
 		} else {
 			timecardHeader.setStatus(queueStatus);
 		}
-		timecardHeader.setUpdateUser(timecardHeaderDto.getUpdateUser());
+		if (timecardHeaderDto.getUpdateUser() != null) {
+			timecardHeader.setUpdateUser(timecardHeaderDto.getUpdateUser());
+		}
 		timecardHeader.setUpdateDatetime(new Date());
 		if (timecardHeader.getPaidGross() == null) {
 			timecardHeader.setPaidGross(new BigDecimal(0));
