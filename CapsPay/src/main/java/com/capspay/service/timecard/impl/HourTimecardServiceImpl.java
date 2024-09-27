@@ -942,11 +942,14 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 										timecardGross.setHourlyPayRate(calcRate);
 										timecardGross.setPayRate(calcRate);
 										timecardGross.setCalcPayRate(calcRate);
-										BigDecimal payAmount =  calcRate.multiply(timecardGrossDto.getScale().multiply(hourTimecardGross.getPayUnits())).setScale(4, RoundingMode.HALF_UP);
-										/*totalGrossLineAmount = totalGrossLineAmount.add(payAmount);
-										BigDecimal diff = timecardHeaderDto.getPaidGross().subtract(totalGrossLineAmount);
-										hourTimecardDto.getHourTimecardGrossList().get(hourTimecardDto.getHourTimecardGrossList().size()-1).setPayAmount(hourTimecardDto.getHourTimecardGrossList().get(hourTimecardDto.getHourTimecardGrossList().size()-1).getPayAmount().subtract(diff));*/
-										timecardGross.setGross(payAmount);
+										BigDecimal payAmount =  calcRate.multiply(timecardGrossDto.getScale().multiply(hourTimecardGross.getPayUnits())).setScale(6, RoundingMode.HALF_UP);
+										totalGrossLineAmount = totalGrossLineAmount.add(payAmount);
+										BigDecimal diff = timecardHeaderDto.getPaidGross().subtract(totalGrossLineAmount).setScale(6, RoundingMode.HALF_UP);
+										if (i == hourTimecardDto.getHourTimecardGrossList().size()-1) {
+											timecardGross.setGross(payAmount.add(diff));
+										} else {
+											timecardGross.setGross(payAmount);
+										}
 									} else {
 										BigDecimal calcRate = hourTimecardGross.getPayAmount();
 										timecardGross.setHourlyPayRate(calcRate);
@@ -1355,8 +1358,10 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		try {
 			Contract contract = getEntityById(Contract.class, timecardHeader.getContractId());
 			Batch batch = getEntityById(Batch.class, timecardHeader.getBatchId());
+
 			List<HourTimecardGrossDto> hourTimecardGrossList = new ArrayList<>();
 			hourTimecardDao.deleteExistingGrosses(timecardHeaderDto.getTimecardHeaderId());
+
 			List<BatchGrossDefaultHeaderDto> batchGrossDefaultHeaderList = new ArrayList<>();
 			batchGrossDefaultHeaderList = batchDao.getBatchGrossDefaultList(timecardHeaderDto.getBatchId());
 			List<ContractUnionComboDto> contractUnionComboListByContractId = contractUnionDao.getContractUnionComboListByContractId(timecardHeader.getContractId());
