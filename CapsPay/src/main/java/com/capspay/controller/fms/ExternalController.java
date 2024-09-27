@@ -6679,4 +6679,21 @@ public class ExternalController extends ErrorHandlingController {
         }
         return projectCoordinatorResponse;
     }
+
+	@RequestMapping(value = "/externalController/getBatchStatus", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody String getBatchStatus(@RequestBody Long batchId) throws Exception {
+        logger.info("getBatchStatus started for the batch : " + batchId);
+        commonDao.saveAPILog("getBatchStatus", "getBatchStatus", "getBatchStatus started for the batch : " + batchId, "");
+        String currentBatchStatus = ApplicationConstants.EMPTY_STRING;
+        try {
+            currentBatchStatus = batchService.getBatchStatusByBatchId(batchId);
+            if (currentBatchStatus.isEmpty()) {
+                throw new Exception("No batch status found for this batchId : " + batchId);
+            }
+            return currentBatchStatus;
+        } catch (Exception e) {
+            commonDao.saveAPILog("getBatchStatus", "getBatchStatus", ExceptionUtils.getStackTrace(e), "");
+            throw e;
+        }
+    }
 }
