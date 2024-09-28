@@ -1,7 +1,7 @@
 SET QUOTED_IDENTIFIER ON
 GO
 
-ALTER PROCEDURE [CapsPay].[rp_experian_weekly] (
+CREATE PROCEDURE [CapsPay].[rp_experian_weekly] (
 										   @P_Invoice_Group_From BIGINT,
                                            @P_Invoice_Group_To   BIGINT,
                                            @P_Invoice_Date_From  DATE,
@@ -1228,35 +1228,31 @@ AS
 	--select * from #final_empinfo where eor_employee_id = 1457201
 	--select * from #final_empinfo WHERE hire_date is null
 
-	--update the last work date since the above uses the max(tcg.timecard_gross_id) which may not be the last day worked
-	--UPDATE #final_empinfo set workenddate = zz.work_end_date
-	--FROM (
-		SELECT paysht.Eor_Employee_Id, 
-			   MAX(tcg.work_end_date) as work_end_date
-		INTO #lastworkdate
-		FROM #final_empinfo A
-		INNER JOIN capspay.Ps_Pay_Sheet paysht ON paysht.Eor_Employee_Id = A.Eor_Employee_Id
-													AND paysht.is_deleted = 0
-		INNER JOIN capspay.Pr_Invoice_Group igrp ON igrp.invoice_group_id = paysht.invoice_group_id
-													AND igrp.is_deleted = 0
-													AND igrp.is_error = 0
-													AND igrp.is_sent_to_accounting = 1
-		INNER JOIN capspay.Tc_Timecard_Header hed ON paysht.pay_sheet_id = hed.pay_sheet_id
-														AND hed.is_deleted = 0
-		INNER JOIN CapsPay.tc_timecard_gross tcg ON hed.timecard_header_id = tcg.timecard_header_id
-													AND tcg.is_deleted = 0
-		LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
-													AND tcha.is_deleted = 0
-		WHERE      igrp.eor_id = @P_Eor_Id
-					AND (@P_Invoice_Group_From IS NULL
-							OR igrp.invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To)
-					AND (@P_Invoice_Date_From IS NULL
-							OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
-					AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
-		GROUP      BY
-			paysht.eor_employee_id
-		--) zz
-	--WHERE #final_empinfo.eor_employee_id = zz.Eor_Employee_Id
+	--CPAY-59: get the last work date for the employee since the above uses the max(tcg.timecard_gross_id) which may not be the correct last day worked
+	SELECT paysht.Eor_Employee_Id, 
+			MAX(tcg.work_end_date) as work_end_date
+	INTO #lastworkdate
+	FROM #final_empinfo A
+	INNER JOIN capspay.Ps_Pay_Sheet paysht ON paysht.Eor_Employee_Id = A.Eor_Employee_Id
+												AND paysht.is_deleted = 0
+	INNER JOIN capspay.Pr_Invoice_Group igrp ON igrp.invoice_group_id = paysht.invoice_group_id
+												AND igrp.is_deleted = 0
+												AND igrp.is_error = 0
+												AND igrp.is_sent_to_accounting = 1
+	INNER JOIN capspay.Tc_Timecard_Header hed ON paysht.pay_sheet_id = hed.pay_sheet_id
+													AND hed.is_deleted = 0
+	INNER JOIN CapsPay.tc_timecard_gross tcg ON hed.timecard_header_id = tcg.timecard_header_id
+												AND tcg.is_deleted = 0
+	LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+												AND tcha.is_deleted = 0
+	WHERE      igrp.eor_id = @P_Eor_Id
+				AND (@P_Invoice_Group_From IS NULL
+						OR igrp.invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To)
+				AND (@P_Invoice_Date_From IS NULL
+						OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
+				AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
+	GROUP      BY
+		paysht.eor_employee_id
 
 	--testing
 	--select '#lastworkdate', * from #lastworkdate --where eor_employee_id = 1457201
