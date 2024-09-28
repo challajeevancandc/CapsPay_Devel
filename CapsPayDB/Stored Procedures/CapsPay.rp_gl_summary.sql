@@ -4,8 +4,10 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_gl_Summary] @P_Invoice_Group_Id BIGINT,
-                                           @P_Eor_Id TINYINT
+CREATE PROCEDURE [CapsPay].[rp_gl_Summary]
+    @P_Invoice_Group_Id BIGINT,
+    @P_Eor_Id TINYINT,
+    @P_User_Id INT
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -29,7 +31,12 @@ BEGIN
         WHERE Eor_Id = @P_Eor_Id
               AND Is_Deleted = 0
     );
-
+    SET @V_User_Name =
+    (
+        SELECT ISNULL(CONVERT(VARCHAR, usr.First_Name), '') + ' ' + ISNULL(CONVERT(VARCHAR, usr.Last_Name), '')
+        FROM CapsPay.Sys_Security_User usr
+        WHERE usr.Security_User_Id = @P_User_Id
+    );
 
     DROP TABLE IF EXISTS #details;
 
@@ -42,7 +49,8 @@ BEGIN
         Amount DECIMAL(20, 6),
         Description VARCHAR(100),
         Eor_Name VARCHAR(50),
-        Logo_Path VARCHAR(200)
+        Logo_Path VARCHAR(200),
+        User_Name VARCHAR(300)
     );
     INSERT INTO #details
     (
@@ -53,6 +61,7 @@ BEGIN
         Amount,
         Eor_Name,
         Logo_Path,
+        User_Name,
         Description
     )
     SELECT cl.Am_Customer_Num,
@@ -62,6 +71,7 @@ BEGIN
            tcg.G_Gross,
            @V_Eor_Name AS Eor_Name,
            @V_Logo_Path AS logo_path,
+           @V_User_Name AS User_Name,
            'Gross'
     FROM CapsPay.Pr_Invoice_Group ig
         INNER JOIN CapsPay.Pr_Invoice inv
@@ -111,6 +121,7 @@ BEGIN
         Amount,
         Eor_Name,
         Logo_Path,
+        User_Name,
         Description
     )
     SELECT cl.Am_Customer_Num,
@@ -120,6 +131,7 @@ BEGIN
            tcg.Expense_Amount,
            @V_Eor_Name AS Eor_Name,
            @V_Logo_Path AS logo_path,
+           @V_User_Name AS User_Name,
            'Gross'
     FROM CapsPay.Pr_Invoice_Group ig
         INNER JOIN CapsPay.Pr_Invoice inv
@@ -167,6 +179,7 @@ BEGIN
         Amount,
         Eor_Name,
         Logo_Path,
+        User_Name,
         Description
     )
     SELECT cl.Am_Customer_Num,
@@ -176,6 +189,7 @@ BEGIN
            tcg.Other_Pay_Total_Gross,
            @V_Eor_Name AS Eor_Name,
            @V_Logo_Path AS logo_path,
+           @V_User_Name AS User_Name,
            'Gross'
     FROM CapsPay.Pr_Invoice_Group ig
         INNER JOIN CapsPay.Pr_Invoice inv
@@ -223,6 +237,7 @@ BEGIN
         Amount,
         Eor_Name,
         Logo_Path,
+        User_Name,
         Description
     )
     SELECT cl.Am_Customer_Num,
@@ -232,6 +247,7 @@ BEGIN
            tcg.Amount,
            @V_Eor_Name AS Eor_Name,
            @V_Logo_Path AS logo_path,
+           @V_User_Name AS User_Name,
            'Miscellaneous & Advances'
     FROM CapsPay.Pr_Invoice_Group ig
         INNER JOIN CapsPay.Pr_Invoice inv
@@ -280,6 +296,7 @@ BEGIN
         Amount,
         Eor_Name,
         Logo_Path,
+        User_Name,
         Description
     )
     SELECT cl.Am_Customer_Num,
@@ -289,6 +306,7 @@ BEGIN
            tcg.Amount,
            @V_Eor_Name AS Eor_Name,
            @V_Logo_Path AS logo_path,
+           @V_User_Name AS User_Name,
            'Miscellaneous & Advances'
     FROM CapsPay.Pr_Invoice_Group ig
         INNER JOIN CapsPay.Pr_Invoice inv
@@ -337,6 +355,7 @@ BEGIN
         Amount,
         Eor_Name,
         Logo_Path,
+        User_Name,
         Description
     )
     SELECT cl.Am_Customer_Num,
@@ -346,6 +365,7 @@ BEGIN
            tcg.Fringe_Amount,
            @V_Eor_Name AS Eor_Name,
            @V_Logo_Path AS logo_path,
+           @V_User_Name AS User_Name,
            'Union Fringes'
     FROM CapsPay.Pr_Invoice_Group ig
         INNER JOIN CapsPay.Pr_Invoice inv
@@ -393,6 +413,7 @@ BEGIN
         Amount,
         Eor_Name,
         Logo_Path,
+        User_Name,
         Description
     )
     SELECT cl.Am_Customer_Num,
@@ -402,6 +423,7 @@ BEGIN
            tcg.Amount,
            @V_Eor_Name AS Eor_Name,
            @V_Logo_Path AS logo_path,
+           @V_User_Name AS User_Name,
            'Employer Taxes'
     FROM CapsPay.Pr_Invoice_Group ig
         INNER JOIN CapsPay.Pr_Invoice inv
@@ -449,6 +471,7 @@ BEGIN
         Amount,
         Eor_Name,
         Logo_Path,
+        User_Name,
         Description
     )
     SELECT cl.Am_Customer_Num,
@@ -458,6 +481,7 @@ BEGIN
            tcg.Amount,
            @V_Eor_Name AS Eor_Name,
            @V_Logo_Path AS logo_path,
+           @V_User_Name AS User_Name,
            'Handling Fees'
     FROM CapsPay.Pr_Invoice_Group ig
         INNER JOIN CapsPay.Pr_Invoice inv
@@ -505,6 +529,7 @@ BEGIN
         Amount,
         Eor_Name,
         Logo_Path,
+        User_Name,
         Description
     )
     SELECT cl.Am_Customer_Num,
@@ -514,6 +539,7 @@ BEGIN
            tcg.Amount,
            @V_Eor_Name AS Eor_Name,
            @V_Logo_Path AS logo_path,
+           @V_User_Name AS User_Name,
            'Workers Compensation'
     FROM CapsPay.Pr_Invoice_Group ig
         INNER JOIN CapsPay.Pr_Invoice inv
