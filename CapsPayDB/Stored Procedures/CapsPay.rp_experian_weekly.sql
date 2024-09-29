@@ -148,7 +148,7 @@ AS
 
       IF @P_Invoice_Date_From IS NULL OR @P_Invoice_Date_To IS NULL
 		BEGIN
-			SET @P_Invoice_Date_From = DATEADD(dd, -180, GETDATE()) --DATEADD(wk, DATEDIFF(wk, 0, GETDATE()), 0) - 8 --Last Sun
+			SET @P_Invoice_Date_From = DATEADD(dd, -30, GETDATE()) --DATEADD(wk, DATEDIFF(wk, 0, GETDATE()), 0) - 8 --Last Sun
 			SET @P_Invoice_Date_To = DATEADD(wk, DATEDIFF(wk, 0, GETDATE()), 0) - 2 --Last Sat
 		END
         ----BEGIN
