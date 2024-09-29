@@ -176,7 +176,7 @@ AS
                             AND tch.is_pay_premium_ot = 1 THEN tch.guarantee_hours
                        WHEN tch.is_pay_premium_ot = 1 THEN COALESCE(Max(td.ot_premium_based_on), tch.ot_premium_based_on) * min_mult_on_day / 100
                        ELSE Sum(CASE
-                                  WHEN ( tch.guarantee_hours > 0 )
+                                  WHEN ( isnull(tch.guarantee_hours,0) > 0 )
                                        AND ( tcg.pay_type_code = 'REG' ) THEN tcg.pay_units * tcg.multiplier / 100
                                   WHEN ( tcg.multiplier = min_mult_on_day )
                                        AND ( tcg.pay_type_code = 'REG'
@@ -194,7 +194,7 @@ AS
                        ELSE 0
                      END AS tch_daily_rate,
                      Sum(CASE
-                           WHEN ( tch.guarantee_hours > 0 )
+                           WHEN ( isnull(tch.guarantee_hours,0) > 0 )
                                 AND ( tcg.pay_type_code = 'REG' ) THEN tcg.pay_amount
                            WHEN ( tcg.multiplier = min_mult_on_day )
                                 AND ( tcg.pay_type_code = 'REG'
@@ -208,7 +208,7 @@ AS
                                               AND tcg.multiplier >= 150
                                               AND tcg.multiplier < 200 ) )
                                   AND ( tcg.pay_type_code = 'OREG'
-                                         OR ( tch.guarantee_hours = 0
+                                         OR ( isnull(tch.guarantee_hours,0) = 0
                                               AND tcg.pay_type_code = 'REG' ) ) ) THEN tcg.pay_units
                            ELSE 0.00
                          END) AS ot150_hrs,
@@ -219,7 +219,7 @@ AS
                                               AND tcg.multiplier >= 200
                                               AND tcg.multiplier < 250 ) )
                                   AND ( tcg.pay_type_code = 'OREG'
-                                         OR ( tch.guarantee_hours = 0
+                                         OR ( isnull(tch.guarantee_hours,0) = 0
                                               AND tcg.pay_type_code = 'REG' ) ) ) THEN tcg.pay_units
                            ELSE 0.00
                          END) AS ot200_hrs,
@@ -228,7 +228,7 @@ AS
                                   AND ( cl.ignore_premium_ot != 2
                                         AND tcg.multiplier > 200 )
                                   AND ( tcg.pay_type_code = 'OREG'
-                                         OR ( tch.guarantee_hours = 0
+                                         OR ( isnull(tch.guarantee_hours,0) = 0
                                               AND tcg.pay_type_code = 'REG' ) ) ) THEN Round(tcg.pay_units * tcg.multiplier / 300, 4)
                            WHEN ( tcg.multiplier != min_mult_on_day
                                   AND ( cl.ignore_premium_ot = 2
