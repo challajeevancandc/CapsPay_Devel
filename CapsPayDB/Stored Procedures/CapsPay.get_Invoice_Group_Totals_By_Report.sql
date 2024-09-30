@@ -142,7 +142,7 @@ BEGIN
             ON rgd.Report_Group_Id = rg.Report_Group_Id
                AND rgd.Is_Deleted = 0
     WHERE ig.Is_Deleted = 0
-          AND ig.Invoice_Group_Id = @P_Invoice_Group_Id;;
+          AND ig.Invoice_Group_Id = @P_Invoice_Group_Id;
 
     IF EXISTS (SELECT 1 FROM #Available_Reports WHERE Report_Id = 391)
     BEGIN
