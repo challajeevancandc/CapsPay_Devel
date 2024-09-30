@@ -1135,7 +1135,7 @@ AS
                                empd.Project_Employee_Id ,
                                tcg.Contract_Id ,
                                tcg.Union_Local_Id ,
-                               tcg.Union_Id ,
+                               ax.Union_Id ,
                                tcg.Project_Location_Id ,
                                tcg.Expense_Location ,
                                empd.Occupation_Id ,
@@ -1172,6 +1172,8 @@ AS
                                                                         AND uncont.Union_Local_Id = tcg.Union_Local_Id
                                                                         --AND tcg.Location_Id = tcd.Location_Id
                                                                         AND tcg.Project_Location_Id = tcd.Project_Location_Id
+								INNER JOIN CapsPay.Ax_Union_Local ax  ON ax.Union_Local_Id = ISNULL(tcg.Union_Local_Id,tch.Union_Local_Id)
+																		AND ax.Is_Deleted=0
                         WHERE  tch.Is_Deleted = 0
                                AND tch.Temp_Id = @P_Clone_Timecard_Header_Id;
 

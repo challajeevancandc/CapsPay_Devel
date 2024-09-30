@@ -1,6 +1,7 @@
 package com.capspay.dao.common;
 
 
+import com.capspay.dto.eor.InvoiceNumberSageExportDto;
 import java.util.List;
 import com.capspay.dto.combo.EmployeeTypeComboDto;
 import com.capspay.dto.common.StateDto;
@@ -54,4 +55,8 @@ public interface CommonDao {
 	List<FileDataVO> getClientMissingFMSOrgDetails();
 
 	List<FileDataVO> getProjectMissingFMSOrgDetails();
+
+	void jobStartedTime(String scheduleJob);
+
+	List<InvoiceNumberSageExportDto> getInvoiceNumbersForSageExport();
 }

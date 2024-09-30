@@ -116,4 +116,8 @@ public class VenueInterfaceTimecardDaoImpl implements VenueInterfaceTimecardDao 
 			throw new Exception("Failed to fetch Report Group Id");
 		}
 	}
+
+	public List<Integer> getInterfaceBatchIds() {
+		return sessionTemplate.selectList("venueInterfaceTimecardSqlMap.getInterfaceBatchIds");
+	}
 }

@@ -1674,7 +1674,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					contractIds = htgCalculationDao.getUniqueContractId(params);
 				}
 
-				if ((contractIds == null || contractIds.isEmpty()) && "EXTRAS".equalsIgnoreCase(tch.getBatchType()) && tch.getProjectEmployeeId() > 0) {
+				if ((contractIds == null || contractIds.isEmpty()) && "EXTRAS".equalsIgnoreCase(tch.getBatchType()) && (tch.getProjectEmployeeId()!=null && tch.getProjectEmployeeId() > 0)) {
 					contractIds = htgCalculationDao.getUniqueFeatureContractId(tch.getProjectEmployeeId());
 				}
 			} else {

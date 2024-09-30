@@ -36,4 +36,6 @@ public interface VenueInterfaceTimecardDao {
 
     Integer fetchReportGroupId(Integer projectId) throws Exception;
 
+    List<Integer> getInterfaceBatchIds();
+    
 }

@@ -1,5 +1,6 @@
 package com.capspay.service.common;
 
+import com.capspay.dto.eor.InvoiceNumberSageExportDto;
 import java.util.List;
 
 import com.capspay.dto.combo.DeductionClassComboDto;
@@ -25,5 +26,9 @@ public interface CommonService {
 	public UploadBatchFMSDto getBatchFileMetaData(Long batch);
 	
 	List<String> getFileFormatTypeList(String category) throws Exception;
+
+	List<InvoiceNumberSageExportDto> getInvoiceNumbersForSageExport();
+
+	void updateInvoiceNumberTImestamp(Long invoiceId) throws Exception;
 }
 

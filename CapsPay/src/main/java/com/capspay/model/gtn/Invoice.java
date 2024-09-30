@@ -56,7 +56,9 @@ public class Invoice implements Serializable {
 	
 	@Column(name = "Credit_Terms")
 	private String CreditTerms = ApplicationConstants.EMPTY_STRING;
-	
+
+	@Column(name = "Sage_Exported_On")
+	private Date sageExportedOn;
 	
 	
 
@@ -156,4 +158,11 @@ public class Invoice implements Serializable {
 		CreditTerms = creditTerms;
 	}
 
+	public Date getSageExportedOn() {
+		return sageExportedOn;
+	}
+
+	public void setSageExportedOn(Date sageExportedOn) {
+		this.sageExportedOn = sageExportedOn;
+	}
 }

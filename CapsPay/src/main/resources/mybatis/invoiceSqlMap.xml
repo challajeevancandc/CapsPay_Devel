@@ -488,4 +488,8 @@
 	EXEC CapsPay.usp_invoice_packet_metadata_fms #{limit};
 	</select>
 
+	<select id="getInvoiceNumbersForSageExport" parameterType="java.util.Map"  resultType="com.capspay.dto.eor.InvoiceNumberSageExportDto">
+		EXEC CapsPay.get_invoice_numbers_for_sage_export #{limit};
+	</select>
+
 </mapper>

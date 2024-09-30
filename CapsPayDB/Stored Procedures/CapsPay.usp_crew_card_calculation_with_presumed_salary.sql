@@ -138,7 +138,7 @@ SELECT tcg.Timecard_Gross_Id,
        tcg.Project_Employee_Id,
        tcg.Contract_Id,
        tcg.Union_Local_Id,
-       tcg.Union_Id,
+       ax.Union_Id,
        tcg.Project_Location_Id,
        tcg.Expense_Location,
        tcg.Occupation_Id,
@@ -156,6 +156,9 @@ FROM #tmppresumedSalary t
     INNER JOIN CapsPay.Tc_Timecard_Gross tcg
         ON tcg.Timecard_Day_Id = t.timecardDayId
            AND tcg.Is_Deleted = 0
+	INNER JOIN CapsPay.Ax_Union_Local ax
+		ON ax.Union_Local_Id = tcg.Union_Local_Id
+			AND ax.Is_Deleted=0
 WHERE   t.presumedSalary >= t.gross
       AND t.workStatus = 'shoot';
 
@@ -279,7 +282,7 @@ SELECT tcg.Timecard_Gross_Id,
        tcg.Project_Employee_Id,
        tcg.Contract_Id,
        tcg.Union_Local_Id,
-       tcg.Union_Id,
+       ax.Union_Id,
        tcg.Project_Location_Id,
        tcg.Expense_Location,
        tcg.Occupation_Id,
@@ -297,6 +300,9 @@ FROM #tmppresumedSalary t
     INNER JOIN CapsPay.Tc_Timecard_Gross tcg
         ON tcg.Timecard_Day_Id = t.timecardDayId
            AND tcg.Is_Deleted = 0
+	INNER JOIN CapsPay.Ax_Union_Local ax
+		ON ax.Union_Local_Id = tcg.Union_Local_Id
+			AND ax.Is_Deleted=0
 WHERE t.presumedSalary < t.gross
       AND t.workStatus = 'shoot';
 
@@ -521,7 +527,7 @@ SELECT tcg.Timecard_Gross_Id,
        tcg.Project_Employee_Id,
        tcg.Contract_Id,
        tcg.Union_Local_Id,
-       tcg.Union_Id,
+       ax.Union_Id,
        tcg.Project_Location_Id,
        tcg.Expense_Location,
        tcg.Occupation_Id,
@@ -539,6 +545,9 @@ FROM #tmppresumedSalary t
     INNER JOIN CapsPay.Tc_Timecard_Gross tcg
         ON tcg.Timecard_Day_Id = t.timecardDayId
            AND tcg.Is_Deleted = 0
+	INNER JOIN CapsPay.Ax_Union_Local ax
+		ON ax.Union_Local_Id = tcg.Union_Local_Id
+			AND ax.Is_Deleted=0
 WHERE t.workStatus <> 'shoot' AND t.presumedSalary IS NOT NULL;
 
 

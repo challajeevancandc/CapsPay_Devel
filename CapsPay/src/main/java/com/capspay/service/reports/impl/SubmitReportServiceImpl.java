@@ -23,18 +23,9 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Time;
 import java.sql.Types;
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Date;
-import java.util.Deque;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.LinkedHashMap;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
+import java.text.SimpleDateFormat;
+import java.util.*;
+import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
@@ -62,6 +53,8 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.joda.time.DateTime;
+import org.joda.time.LocalDate;
+import org.joda.time.LocalDateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeansException;
@@ -691,6 +684,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		
 		// Insert initial row in the database
 		ReportAuditDto auditRow = AuditReportUtil.buildInitialAuditRow(parameters);
+		auditRow = AuditReportUtil.buildParametersToAuditRow(parameters);
 		if (useOutPath && auditRow != null) {
 			SubmitReportAuditDto reportAudit = new SubmitReportAuditDto();
 			BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
@@ -927,7 +921,16 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			SubmitReportAuditDto SubmitReportAuditDto= new SubmitReportAuditDto();
 			if (auditRow != null) {
 				auditRow.setReportCompleteDatetime(reportEvents.peekFirst().getEndTime().toDate());
-				auditRow.setBuildElapTime(new Time(reportEvents.peekFirst().elapsedMilliSeconds()));
+				Date reportStart = reportEvents.peekFirst().getStartTime().toDate();
+				Date reportEnd = reportEvents.peekFirst().getEndTime().toDate();
+				//calculate elapsed time
+				long elapsedMilliSeconds = reportEnd.getTime() - reportStart.getTime();
+				commonDao.saveAPILog(methodName, params ,"Calculated Elapsed elapsedMilliSeconds" +elapsedMilliSeconds,  null);
+				Time elapsedTotalTime = new Time(elapsedMilliSeconds- TimeZone.getDefault().getRawOffset());
+				commonDao.saveAPILog(methodName, params ,"Calculated Elapsed Time"+elapsedTotalTime,  null);
+				auditRow.setBuildElapTime(elapsedTotalTime);
+
+
 
 				if (useOutPath && auditRow.getReportAuditId() != null) {
 					//this.gtnCalculationService.saveReportAuditRow(auditRow);
@@ -1002,6 +1005,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	private Map<String, String> buildCrystalReport(Map<String, String> parameters, ReportComboDto report, File baseDir,
 			boolean useOutPath) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		String params="InvoiceGroupId: "+CommonUtil.nullCheck(parameters.get("pInvoiceGroup_from"))+" - CheckNumber: "+CommonUtil.nullCheck(parameters.get("pCheckNumber_from"));
 		commonDao.saveAPILog(methodName, "Start", "Build Crystal Report Started for: " +report.getReportName() ,  null);
 		Map<String, String> results = new HashMap<String, String>();
 
@@ -1036,6 +1040,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 		// Insert initial row in the database
 		ReportAuditDto auditRow = AuditReportUtil.buildInitialAuditRow(parameters);
+		auditRow = AuditReportUtil.buildParametersToAuditRow(parameters);
 		auditRow.setFileExt(reportFormatParameter.toLowerCase());
 		if (useOutPath && auditRow != null) {
 			SubmitReportAuditDto reportAudit = new SubmitReportAuditDto();
@@ -1294,7 +1299,15 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			SubmitReportAuditDto SubmitReportAuditDto = new SubmitReportAuditDto();
 			if (auditRow != null) {
 				auditRow.setReportCompleteDatetime(reportEvents.peekFirst().getEndTime().toDate());
-				auditRow.setBuildElapTime(new Time(reportEvents.peekFirst().elapsedMilliSeconds()));
+
+				Date reportStart = reportEvents.peekFirst().getStartTime().toDate();
+				Date reportEnd = reportEvents.peekFirst().getEndTime().toDate();
+				//calculate elapsed time
+				long elapsedMilliSeconds = reportEnd.getTime() - reportStart.getTime();
+				commonDao.saveAPILog(methodName, params ,"Calculated Elapsed MilliSeconds" +elapsedMilliSeconds,  null);
+				Time elapsedTotalTime = new Time(elapsedMilliSeconds- TimeZone.getDefault().getRawOffset());
+				commonDao.saveAPILog(methodName, params ,"Calculated Elapsed Time"+elapsedTotalTime,  null);
+				auditRow.setBuildElapTime(elapsedTotalTime);
 
 				if (useOutPath && auditRow.getReportAuditId() != null) {
 					// this.gtnCalculationService.saveReportAuditRow(auditRow);
@@ -1362,6 +1375,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		//logger.info("SubmitReportServiceImpl -> buildStoredProcedureReport");
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		Map<String, String> results = new HashMap<String, String>();
+		String params="InvoiceGroupId: "+CommonUtil.nullCheck(paramsCopy.get("pInvoiceGroup_from"))+" - CheckNumber: "+CommonUtil.nullCheck(paramsCopy.get("pCheckNumber_from"));
 
 		String rptName = report.getReportName().replaceAll("[^\\d|^\\w]", "_");
 		commonDao.saveAPILog(methodName,"BuildStoredProcedureReport", "Generating Reports : "+rptName , report.getUserId());
@@ -1600,7 +1614,15 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			SubmitReportAuditDto SubmitReportAuditDto= new SubmitReportAuditDto();
 			if (auditRow != null) {
 				auditRow.setReportCompleteDatetime(reportEvents.peekFirst().getEndTime().toDate());
-				auditRow.setBuildElapTime(new Time(reportEvents.peekFirst().elapsedMilliSeconds()));
+
+				Date reportStart = reportEvents.peekFirst().getStartTime().toDate();
+				Date reportEnd = reportEvents.peekFirst().getEndTime().toDate();
+				//calculate elapsed time
+				long elapsedMilliSeconds = reportEnd.getTime() - reportStart.getTime();
+				commonDao.saveAPILog(methodName, params ,"Calculated Elapsed MilliSeconds" +elapsedMilliSeconds,  null);
+				Time elapsedTotalTime = new Time(elapsedMilliSeconds- TimeZone.getDefault().getRawOffset());
+				commonDao.saveAPILog(methodName, params ,"Calculated Elapsed Time"+elapsedTotalTime,  null);
+				auditRow.setBuildElapTime(elapsedTotalTime);
 
 				if (usingOutPath && auditRow.getReportAuditId() != null) {
 					//this.gtnCalculationService.saveReportAuditRow(auditRow);
@@ -1867,7 +1889,14 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					if (!isTcReport) {
 						auditRow.setReportCompleteDatetime(startEvent.getEndTime().toDate());
 						auditRow.setViewedDatetime(startEvent.getEndTime().toDate());
-						auditRow.setBuildElapTime(new Time(startEvent.elapsedMilliSeconds()));
+						//auditRow.setBuildElapTime(new Time(startEvent.elapsedMilliSeconds()));
+						Date reportStart = reportEvents.peekFirst().getStartTime().toDate();
+						Date reportEnd = reportEvents.peekFirst().getEndTime().toDate();
+						//calculate elapsed time
+						long elapsedMilliSeconds = reportEnd.getTime() - reportStart.getTime();
+						Time elapsedTotalTime = new Time(elapsedMilliSeconds- TimeZone.getDefault().getRawOffset());
+						auditRow.setBuildElapTime(elapsedTotalTime);
+
 						auditRow.setViewerId(userId); // who viewed the report this is a new report so it can only have been viewed once, now.
 						auditRow.setViewedCount(1);
 
@@ -2254,6 +2283,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 											} catch (Exception e) {
 												logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 												logger.info(e.getLocalizedMessage());
+												commonDao.saveAPILog(new Throwable().getStackTrace()[0].getMethodName(),"InvoiceGroupReport",preInvoiceAudit.getInvoiceGroupId()+" : Report generation failed"+ExceptionUtils.getStackTrace(e),null);
 												continue;
 											}
 											reportOrder++;
@@ -2387,7 +2417,15 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						// Filling the parameters
 						collatedAuditRow.setReportAuditId(null);
 						collatedAuditRow.setReportCompleteDatetime(reportEvents.peekFirst().getEndTime().toDate());
-						collatedAuditRow.setBuildElapTime(new Time(reportEvents.peekFirst().elapsedMilliSeconds()));
+						Date reportStart = reportEvents.peekFirst().getStartTime().toDate();
+						Date reportEnd = reportEvents.peekFirst().getEndTime().toDate();
+						//calculate elapsed time
+						long elapsedMilliSeconds = reportEnd.getTime() - reportStart.getTime();
+						commonDao.saveAPILog(methodName, "GeneratingReports" ,"Calculated Elapsed MilliSeconds" +elapsedMilliSeconds,  preInvoiceAudit.getUserId());
+						Time elapsedTotalTime = new Time(elapsedMilliSeconds- TimeZone.getDefault().getRawOffset());
+						commonDao.saveAPILog(methodName, "GeneratingReports" ,"Calculated Elapsed Time"+elapsedTotalTime,  preInvoiceAudit.getUserId());
+						collatedAuditRow.setBuildElapTime(elapsedTotalTime);
+						//collatedAuditRow.setBuildElapTime(new Time(reportEvents.peekFirst().elapsedMilliSeconds()));
 						collatedAuditRow.setRemoveDatetime(null);
 						// gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.RUNNING);
 						
@@ -2429,8 +2467,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 								}
 							}
 						} catch (Exception e) {
-							commonDao.saveAPILog(methodName,"SubmitReportServiceImpl", "Exception Occurred : "+e.getMessage() , preInvoiceAudit.getUserId());
-						//	logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+							commonDao.saveAPILog(methodName,"SubmitReportServiceImpl", "Exception Occurred : "+"for this invoice group Id"+invoiceGroupId +ExceptionUtils.getStackTrace(e), preInvoiceAudit.getUserId());
 						}
 					}
 				}
@@ -2624,7 +2661,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 									} catch (Exception e) {
 										//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 										//logger.info(e.getLocalizedMessage());
-										commonDao.saveAPILog(methodName,step,preInvoiceAudit.getInvoiceGroupId()+" : Report generation failed because of reason "+e.getMessage(),updateUser);
+										commonDao.saveAPILog(methodName,step,preInvoiceAudit.getInvoiceGroupId()+" : Report generation failed because of reason "+ExceptionUtils.getStackTrace(e),updateUser);
 										continue;
 									}
 									
@@ -2997,7 +3034,15 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 			// Log the new PDF file
 			auditRowDto.setCreatedOn(startPdf.getEndTime().toDate());
-			auditRowDto.setBuildElapTime(new Time(startPdf.elapsedMilliSeconds()));
+			//auditRowDto.setBuildElapTime(new Time(startPdf.elapsedMilliSeconds()));
+			Date reportStart = jasperEvents.peekFirst().getStartTime().toDate();
+			Date reportEnd = jasperEvents.peekFirst().getEndTime().toDate();
+			//calculate elapsed time
+			long elapsedMilliSeconds = reportEnd.getTime() - reportStart.getTime();
+
+			Time elapsedTotalTime = new Time(elapsedMilliSeconds- TimeZone.getDefault().getRawOffset());
+			auditRowDto.setBuildElapTime(elapsedTotalTime);
+
 
 			logger.info("Report Generation completed for " + reportName);
 			// auditRowDto = gtnCalculationService.saveReportAuditRow(auditRowDto);
@@ -3017,7 +3062,13 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 			buildStart.setEndTime();
 			auditRowDto.setReportCompleteDatetime(jasperEvents.peekFirst().getEndTime().toDate());
-			auditRowDto.setBuildElapTime(new Time(jasperEvents.peekFirst().elapsedMilliSeconds()));
+			//auditRowDto.setBuildElapTime(new Time(jasperEvents.peekFirst().elapsedMilliSeconds()));
+			Date reportStart = jasperEvents.peekFirst().getStartTime().toDate();
+			Date reportEnd = jasperEvents.peekFirst().getEndTime().toDate();
+			//calculate elapsed time
+			long elapsedMilliSeconds = reportEnd.getTime() - reportStart.getTime();
+			Time elapsedTotalTime = new Time(elapsedMilliSeconds- TimeZone.getDefault().getRawOffset());
+			auditRowDto.setBuildElapTime(elapsedTotalTime);
 			auditRowDto = gtnCalculationService.saveReportAuditRow(auditRowDto);
 
 			IOUtils.closeQuietly(is);
@@ -3627,8 +3678,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	Map<String,String> buildSagXmlFile(Map<String, String> paramsCopy, ReportComboDto report, File baseDir, String eorExportDir, boolean useOutPath) throws Exception {
 		logger.info("SubmitReportServiceImpl -> buildSagXmlFile");
-		
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		Map<String, String> results = new HashMap<String, String>();
+		String params="InvoiceGroupId: "+CommonUtil.nullCheck(paramsCopy.get("pInvoiceGroup_from"))+" - CheckNumber: "+CommonUtil.nullCheck(paramsCopy.get("pCheckNumber_from"));
 
 		String rptName = report.getReportName().replaceAll("[^\\d|^\\w]", "_");
 		
@@ -3774,7 +3826,14 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			SubmitReportAuditDto SubmitReportAuditDto= new SubmitReportAuditDto();
 			if (auditRow != null) {
 				auditRow.setReportCompleteDatetime(reportEvents.peekFirst().getEndTime().toDate());
-				auditRow.setBuildElapTime(new Time(reportEvents.peekFirst().elapsedMilliSeconds()));
+				Date reportStart = reportEvents.peekFirst().getStartTime().toDate();
+				Date reportEnd = reportEvents.peekFirst().getEndTime().toDate();
+				//calculate elapsed time
+				long elapsedMilliSeconds = reportEnd.getTime() - reportStart.getTime();
+				commonDao.saveAPILog(methodName, params ,"Calculted Elapsed Millseconds" +elapsedMilliSeconds, null );
+				Time elapsedTotalTime = new Time(elapsedMilliSeconds- TimeZone.getDefault().getRawOffset());
+				commonDao.saveAPILog(methodName, params ,"Calculted Elapsed Time"+elapsedTotalTime,  null);
+				auditRow.setBuildElapTime(elapsedTotalTime);
 
 				if (useOutPath && auditRow.getReportAuditId() != null) {
 					BeanUtils.copyProperties(SubmitReportAuditDto, auditRow);

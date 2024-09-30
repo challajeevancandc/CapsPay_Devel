@@ -246,6 +246,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		}
 		
 		BeanUtils.copyProperties(oneDaySagHeaderDto, crewTimecardDto);
+		crewTimecardDto.setIsSucces(oneDaySagHeaderDto.getIsSuccess());
 		crewTimecardDto.setUpdateUser(oneDaySagHeaderDto.getUpdateUser());
 		BeanUtils.copyProperties(oneDaySagHeaderDto, dayDto);
 		dayDto.setPayRate(oneDaySagHeaderDto.getNegotiationRate());
@@ -280,6 +281,9 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		dayDto.setMeal2TimeIn(oneDaySagHeaderDto.getMeal2Finish());
 		dayDto.setIsHoliday(oneDaySagHeaderDto.getIsHoliday() == 1 ? 1 : 0);
 		timecardDayList.add(dayDto);
+		if(oneDaySagHeaderDto.getIsHtgCaluculate()!=null && oneDaySagHeaderDto.getIsHtgCaluculate()==1){
+			timecardDayList.get(0).setTimecardGrossList(oneDaySagHeaderDto.getTimecardDayList().get(0).getTimecardGrossList());
+		}
 		crewTimecardDto.setTimecardDayList(timecardDayList);
 		crewTimecardDto.setIsHomeState(0);
 		List<MessageDto> messageList = new ArrayList<MessageDto>();
@@ -333,6 +337,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			if (oneDaySagHeaderDto.getEmployeeId() == null || oneDaySagHeaderDto.getEmployeeId() < 1) {
 				// create new Client Employee 
 				BeanUtils.copyProperties(oneDaySagHeaderDto, clientEmployee);
+				clientEmployee.setSsn(oneDaySagHeaderDto.getSsn());
 				clientEmployee.setClientEmployeeId(null);
 				clientEmployee.setDeleted(0);
 				clientEmployee.setUpdateCount(0);
@@ -670,7 +675,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 				expenseDef.setValue(oneDaySagHeaderDto.getWardrobe());
 				expenseCodeList.add(expenseDef);
 			}
-			if (oneDaySagHeaderDto.getProps().compareTo(BigDecimal.ZERO) > 0) {
+			if (oneDaySagHeaderDto.getProps()!=null && oneDaySagHeaderDto.getProps().compareTo(BigDecimal.ZERO) > 0) {
 				expenseDef = new ExpenseDefDto();
 				expenseDef.setExpenseCode("PROP");
 				expenseDef.setUnits(BigDecimal.ZERO);

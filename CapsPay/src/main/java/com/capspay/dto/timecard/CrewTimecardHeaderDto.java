@@ -349,7 +349,7 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	private int isScaleOT = 0;
 
-	private int isFlagged = 0;
+	private Integer isFlagged = 0;
 
 	private int isPay2ndMeal = 0;
 
@@ -405,7 +405,7 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	private int deleted = 0;
 
-	private int updateUser = 0;
+	private Integer updateUser = 0;
 
 	private int projectEmployeeUpdateCount = 0;
 
@@ -498,6 +498,9 @@ public class CrewTimecardHeaderDto implements Serializable {
 	private List<HireLocationComboDto> hireLocationList = new ArrayList<HireLocationComboDto>();
 	private int isExemptWageError = 0;
 	private String source;
+
+	private Integer isHtgCaluculate;
+
 
 	public int getIsMinWageError() {
 		return isMinWageError;
@@ -1812,11 +1815,11 @@ public void setStateMinCallHours(BigDecimal stateMinCallHours) {
 		this.isScaleOT = isScaleOT;
 	}
 
-	public int getIsFlagged() {
+	public Integer getIsFlagged() {
 		return isFlagged;
 	}
 
-	public void setIsFlagged(int isFlagged) {
+	public void setIsFlagged(Integer isFlagged) {
 		this.isFlagged = isFlagged;
 	}
 
@@ -2036,11 +2039,11 @@ public void setStateMinCallHours(BigDecimal stateMinCallHours) {
 		this.deleted = deleted;
 	}
 
-	public int getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(int updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 
@@ -2401,5 +2404,12 @@ public void setStateMinCallHours(BigDecimal stateMinCallHours) {
 
 	public void setSource(String source) {
 		this.source = source;
+	}
+	public Integer getIsHtgCaluculate() {
+		return isHtgCaluculate;
+	}
+
+	public void setIsHtgCaluculate(Integer isHtgCaluculate) {
+		this.isHtgCaluculate = isHtgCaluculate;
 	}
 }

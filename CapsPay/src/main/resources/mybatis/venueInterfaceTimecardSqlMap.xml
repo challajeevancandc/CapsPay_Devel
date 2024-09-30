@@ -56,7 +56,9 @@
 		           t1.project_location_id AS projectLocationId,
 		           t1.location_id AS locationId,
 		           t1.updated_by AS updateUser,
-		           IIF (ISNULL(loc.loc_code, '') = 'HS', 'HS - HS', '') AS locationCode
+		           IIF (ISNULL(loc.loc_code, '') = 'HS', 'HS - HS', '') AS locationCode,
+		           ISNULL(s.timecard_type_id, 0) AS timecardTypeId,
+				   ul.union_id AS unionId
 		FROM       Capspay.Vi_Interface_Timecard t1 WITH (NOLOCK)
 		LEFT JOIN CapsPay.Su_Location loc ON loc.location_id = t1.location_id
 		                                      AND loc.is_deleted = 0
@@ -218,5 +220,9 @@
 		ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted = 0
 		WHERE proj.Project_Id =#{projectId}
 		AND proj.Is_Deleted = 0
+	</select>
+
+	<select id="getInterfaceBatchIds"  resultType="java.lang.Integer">
+		EXEC CAPSPAY.usp_get_interface_batch_id
 	</select>
 </mapper>

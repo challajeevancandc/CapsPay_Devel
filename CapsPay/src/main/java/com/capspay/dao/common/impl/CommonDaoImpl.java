@@ -3,12 +3,14 @@ package com.capspay.dao.common.impl;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dto.combo.EmployeeTypeComboDto;
 import com.capspay.dto.common.StateDto;
+import com.capspay.dto.eor.InvoiceNumberSageExportDto;
 import com.capspay.dto.eor.OriginalCheckFMSDto;
 import com.capspay.dto.eor.UploadBatchFMSDto;
 import com.capspay.model.batch.FileInput;
 import com.capspay.model.batch.FileReviewLog;
 import com.capspay.model.common.*;
 import com.capspay.quartz.schedule.vo.FileDataVO;
+import java.text.SimpleDateFormat;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -261,4 +263,25 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		return fileDataVO;
 	}
 
+	@Transactional(propagation = Propagation.REQUIRED)
+	@Override
+	public void jobStartedTime(String scheduleJob) {
+		Map<String,Object> params=new HashMap<String,Object>();
+		params.put("scheduleJob", scheduleJob);
+		Integer jobId = sessionTemplate.selectOne("invoiceSqlMap.getJobSchedules", params);
+		ScheduleJobs scheduleJobs = entityManager.find(ScheduleJobs.class, jobId);
+		Date toDayDate = new Date();
+		SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+		String formattedDate = formatter.format(toDayDate);
+		scheduleJobs.setRecentJobLauchTime(formattedDate);
+		entityManager.merge(scheduleJobs);
+	}
+
+	@Override
+	public List<InvoiceNumberSageExportDto> getInvoiceNumbersForSageExport() {
+		Map<String, Object> parameters = new HashMap<String, Object>();
+		parameters.put("limit", 1000);
+		List<InvoiceNumberSageExportDto> invoiceNumberSageExportDtos = sessionTemplate.selectList("invoiceSqlMap.getInvoiceNumbersForSageExport", parameters);
+		return invoiceNumberSageExportDtos;
+	}
 }

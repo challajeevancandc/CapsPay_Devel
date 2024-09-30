@@ -1,5 +1,10 @@
 package com.capspay.service.common.impl;
 
+import com.capspay.dao.eor.PreInvoiceAuditDao;
+import com.capspay.dto.eor.InvoiceNumberSageExportDto;
+import com.capspay.model.gtn.Invoice;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
+import com.capspay.utils.DateUtil;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -30,12 +35,15 @@ import com.capspay.service.common.CommonService;
 
 @Service(value = "commonService")
 @Transactional
-public class CommonServiceImpl implements CommonService {
+public class CommonServiceImpl extends ConcurrencyControllServiceUtility implements CommonService {
 	
 	private static final Logger logger = LoggerFactory.getLogger(CommonServiceImpl.class);
 
 	@Autowired
 	CommonDao commonDao;
+
+	@Autowired
+	PreInvoiceAuditDao preInvoiceAuditDao;
 
 	@Override
 	public List<CountryDto> getCountryList(String filterParam) {
@@ -110,6 +118,19 @@ public class CommonServiceImpl implements CommonService {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
+	}
+
+	@Override
+	public List<InvoiceNumberSageExportDto> getInvoiceNumbersForSageExport() {
+		return commonDao.getInvoiceNumbersForSageExport();
+	}
+
+	@Override
+	public void updateInvoiceNumberTImestamp(Long invoiceId) throws Exception {
+		Invoice inv = getEntityById(Invoice.class, invoiceId);
+		inv.setSageExportedOn(DateUtil.getFullDate());
+		inv.setIsDeleted(0);
+		inv = preInvoiceAuditDao.saveOrUpdateInvoice(inv);
 	}
 
 }

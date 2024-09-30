@@ -23,6 +23,7 @@ import java.util.stream.Collectors;
 import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.service.timecard.FringeService;
 import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -1020,6 +1021,8 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			
 			return PROCESSED;
 		} catch (Exception e) {
+			String methodName = new Throwable().getStackTrace()[0].getMethodName();
+			commonDao.saveAPILog("runGtn()","Exception", "Exception Occured due to : "+ ExceptionUtils.getStackTrace(e),null);
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			
 		}

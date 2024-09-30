@@ -6,6 +6,7 @@ import com.capspay.dto.client.ClientEmployeeDto;
 import com.capspay.dto.venueInterface.VenueInterfaceEmployeeDto;
 import com.capspay.utils.VenueInterfaceStatusEnum;
 import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang.exception.ExceptionUtils;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,7 +37,7 @@ public class VenueInterfaceEmployeeDaoImpl implements VenueInterfaceEmployeeDao 
 		venueInterfaceEmployeeDto = sessionTemplate.selectList("venueInterfaceEmployeeSqlMap.getVenueInterfaceEmployeeById", interfaceBatchId);
 		}
 		catch(Exception e) {
-			commonDao.saveAPILog("getVenueInterfaceEmployee","In Exception Block for interfaceBatchId:"+interfaceBatchId,"Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(),"");
+			commonDao.saveAPILog("getVenueInterfaceEmployee","In Exception Block for interfaceBatchId:"+interfaceBatchId,"Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+ ExceptionUtils.getStackTrace(e),"");
 			throw e;
 		}
 		return venueInterfaceEmployeeDto;

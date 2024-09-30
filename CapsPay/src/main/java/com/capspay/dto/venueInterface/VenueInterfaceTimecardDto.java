@@ -130,6 +130,82 @@ public class VenueInterfaceTimecardDto implements Serializable {
 	private String lastName;
 	private String locationCode;
 
+	private String occupationCode;
+
+	private Integer timecardTypeId;
+	private BigDecimal basicWageRate;
+	private String voucherNumber;
+	private BigDecimal guaranteeHours = BigDecimal.ZERO;
+	private String taxFrequency;
+	private BigDecimal meal1Start = BigDecimal.ZERO;
+
+	private BigDecimal meal1Finish = BigDecimal.ZERO;
+
+	private Integer meal1Grace;
+
+	private BigDecimal meal2Start = BigDecimal.ZERO;
+
+	private BigDecimal meal2Finish = BigDecimal.ZERO;
+
+	private Integer meal2Wrap;
+
+	private BigDecimal travelStartBeforeWork = BigDecimal.ZERO;
+
+	private BigDecimal travelFinishBeforeWork = BigDecimal.ZERO;
+
+	private BigDecimal travelStartAfterWork = BigDecimal.ZERO;
+
+	private BigDecimal travelFinishAfterWork = BigDecimal.ZERO;
+
+	private Integer isNdb = 0;
+
+	private BigDecimal ndbStart = BigDecimal.ZERO;
+
+	private BigDecimal ndbEnd = BigDecimal.ZERO;
+
+	private BigDecimal workStartingTime = BigDecimal.ZERO;
+
+	private BigDecimal workEndTime = BigDecimal.ZERO;
+
+	private BigDecimal wardrobe = BigDecimal.ZERO;
+
+	private Integer isWet = 0;
+
+	private Integer isDust = 0;
+
+	private Integer isSmoke = 0;
+
+	private Integer isSnow = 0;
+
+	private Integer isWig = 0;
+
+	private Integer isMakeUp = 0;
+
+	private Integer isPhotoDouble = 0;
+
+	private BigDecimal bump = BigDecimal.ZERO;
+
+	private BigDecimal totalBump = BigDecimal.ZERO;
+	private BigDecimal allowance = BigDecimal.ZERO;
+
+	private BigDecimal props = BigDecimal.ZERO;
+	private BigDecimal adjustment = BigDecimal.ZERO;
+	private BigDecimal foreignUse = BigDecimal.ZERO;
+	private BigDecimal additionalSpot = BigDecimal.ZERO;
+
+	private BigDecimal integrationFee = BigDecimal.ZERO;
+	private Integer isFlagged;
+
+	private Integer projectEmployeeId;
+
+	public String getOccupationCode() {
+		return occupationCode;
+	}
+
+	public void setOccupationCode(String occupationCode) {
+		this.occupationCode = occupationCode;
+	}
+
 	public Long getInterfaceTimecardId() {
 		return interfaceTimecardId;
 	}
@@ -650,5 +726,308 @@ public class VenueInterfaceTimecardDto implements Serializable {
 	public void setLocationCode(String locationCode) {
 		this.locationCode = locationCode;
 	}
-	
+
+	public Integer getTimecardTypeId() {
+		return timecardTypeId;
+	}
+
+	public void setTimecardTypeId(Integer timecardTypeId) {
+		this.timecardTypeId = timecardTypeId;
+	}
+
+	public BigDecimal getBasicWageRate() {
+		return basicWageRate;
+	}
+
+	public void setBasicWageRate(BigDecimal basicWageRate) {
+		this.basicWageRate = basicWageRate;
+	}
+
+	public String getVoucherNumber() {
+		return voucherNumber;
+	}
+
+	public void setVoucherNumber(String voucherNumber) {
+		this.voucherNumber = voucherNumber;
+	}
+
+	public BigDecimal getGuaranteeHours() {
+		return guaranteeHours;
+	}
+
+	public void setGuaranteeHours(BigDecimal guaranteeHours) {
+		this.guaranteeHours = guaranteeHours;
+	}
+
+	public String getTaxFrequency() {
+		return taxFrequency;
+	}
+
+	public void setTaxFrequency(String taxFrequency) {
+		this.taxFrequency = taxFrequency;
+	}
+
+	public BigDecimal getMeal1Start() {
+		return meal1Start;
+	}
+
+	public void setMeal1Start(BigDecimal meal1Start) {
+		this.meal1Start = meal1Start;
+	}
+
+	public BigDecimal getMeal1Finish() {
+		return meal1Finish;
+	}
+
+	public void setMeal1Finish(BigDecimal meal1Finish) {
+		this.meal1Finish = meal1Finish;
+	}
+
+	public Integer getMeal1Grace() {
+		return meal1Grace;
+	}
+
+	public void setMeal1Grace(Integer meal1Grace) {
+		this.meal1Grace = meal1Grace;
+	}
+
+	public BigDecimal getMeal2Start() {
+		return meal2Start;
+	}
+
+	public void setMeal2Start(BigDecimal meal2Start) {
+		this.meal2Start = meal2Start;
+	}
+
+	public BigDecimal getMeal2Finish() {
+		return meal2Finish;
+	}
+
+	public void setMeal2Finish(BigDecimal meal2Finish) {
+		this.meal2Finish = meal2Finish;
+	}
+
+	public Integer getMeal2Wrap() {
+		return meal2Wrap;
+	}
+
+	public void setMeal2Wrap(Integer meal2Wrap) {
+		this.meal2Wrap = meal2Wrap;
+	}
+
+	public BigDecimal getTravelStartBeforeWork() {
+		return travelStartBeforeWork;
+	}
+
+	public void setTravelStartBeforeWork(BigDecimal travelStartBeforeWork) {
+		this.travelStartBeforeWork = travelStartBeforeWork;
+	}
+
+	public BigDecimal getTravelFinishBeforeWork() {
+		return travelFinishBeforeWork;
+	}
+
+	public void setTravelFinishBeforeWork(BigDecimal travelFinishBeforeWork) {
+		this.travelFinishBeforeWork = travelFinishBeforeWork;
+	}
+
+	public BigDecimal getTravelStartAfterWork() {
+		return travelStartAfterWork;
+	}
+
+	public void setTravelStartAfterWork(BigDecimal travelStartAfterWork) {
+		this.travelStartAfterWork = travelStartAfterWork;
+	}
+
+	public BigDecimal getTravelFinishAfterWork() {
+		return travelFinishAfterWork;
+	}
+
+	public void setTravelFinishAfterWork(BigDecimal travelFinishAfterWork) {
+		this.travelFinishAfterWork = travelFinishAfterWork;
+	}
+
+	public Integer getIsNdb() {
+		return isNdb;
+	}
+
+	public void setIsNdb(Integer isNdb) {
+		this.isNdb = isNdb;
+	}
+
+	public BigDecimal getNdbStart() {
+		return ndbStart;
+	}
+
+	public void setNdbStart(BigDecimal ndbStart) {
+		this.ndbStart = ndbStart;
+	}
+
+	public BigDecimal getNdbEnd() {
+		return ndbEnd;
+	}
+
+	public void setNdbEnd(BigDecimal ndbEnd) {
+		this.ndbEnd = ndbEnd;
+	}
+
+	public BigDecimal getWorkStartingTime() {
+		return workStartingTime;
+	}
+
+	public void setWorkStartingTime(BigDecimal workStartingTime) {
+		this.workStartingTime = workStartingTime;
+	}
+
+	public BigDecimal getWorkEndTime() {
+		return workEndTime;
+	}
+
+	public void setWorkEndTime(BigDecimal workEndTime) {
+		this.workEndTime = workEndTime;
+	}
+
+	public BigDecimal getWardrobe() {
+		return wardrobe;
+	}
+
+	public void setWardrobe(BigDecimal wardrobe) {
+		this.wardrobe = wardrobe;
+	}
+
+	public Integer getIsWet() {
+		return isWet;
+	}
+
+	public void setIsWet(Integer isWet) {
+		this.isWet = isWet;
+	}
+
+	public Integer getIsDust() {
+		return isDust;
+	}
+
+	public void setIsDust(Integer isDust) {
+		this.isDust = isDust;
+	}
+
+	public Integer getIsSmoke() {
+		return isSmoke;
+	}
+
+	public void setIsSmoke(Integer isSmoke) {
+		this.isSmoke = isSmoke;
+	}
+
+	public Integer getIsSnow() {
+		return isSnow;
+	}
+
+	public void setIsSnow(Integer isSnow) {
+		this.isSnow = isSnow;
+	}
+
+	public Integer getIsWig() {
+		return isWig;
+	}
+
+	public void setIsWig(Integer isWig) {
+		this.isWig = isWig;
+	}
+
+	public Integer getIsMakeUp() {
+		return isMakeUp;
+	}
+
+	public void setIsMakeUp(Integer isMakeUp) {
+		this.isMakeUp = isMakeUp;
+	}
+
+	public Integer getIsPhotoDouble() {
+		return isPhotoDouble;
+	}
+
+	public void setIsPhotoDouble(Integer isPhotoDouble) {
+		this.isPhotoDouble = isPhotoDouble;
+	}
+
+	public BigDecimal getBump() {
+		return bump;
+	}
+
+	public void setBump(BigDecimal bump) {
+		this.bump = bump;
+	}
+
+	public BigDecimal getTotalBump() {
+		return totalBump;
+	}
+
+	public void setTotalBump(BigDecimal totalBump) {
+		this.totalBump = totalBump;
+	}
+
+	public BigDecimal getAllowance() {
+		return allowance;
+	}
+
+	public void setAllowance(BigDecimal allowance) {
+		this.allowance = allowance;
+	}
+
+	public BigDecimal getProps() {
+		return props;
+	}
+
+	public void setProps(BigDecimal props) {
+		this.props = props;
+	}
+
+	public BigDecimal getAdjustment() {
+		return adjustment;
+	}
+
+	public void setAdjustment(BigDecimal adjustment) {
+		this.adjustment = adjustment;
+	}
+
+	public BigDecimal getForeignUse() {
+		return foreignUse;
+	}
+
+	public void setForeignUse(BigDecimal foreignUse) {
+		this.foreignUse = foreignUse;
+	}
+
+	public BigDecimal getAdditionalSpot() {
+		return additionalSpot;
+	}
+
+	public void setAdditionalSpot(BigDecimal additionalSpot) {
+		this.additionalSpot = additionalSpot;
+	}
+
+	public BigDecimal getIntegrationFee() {
+		return integrationFee;
+	}
+
+	public void setIntegrationFee(BigDecimal integrationFee) {
+		this.integrationFee = integrationFee;
+	}
+
+	public Integer getIsFlagged() {
+		return isFlagged;
+	}
+
+	public void setIsFlagged(Integer isFlagged) {
+		this.isFlagged = isFlagged;
+	}
+
+	public Integer getProjectEmployeeId() {
+		return projectEmployeeId;
+	}
+
+	public void setProjectEmployeeId(Integer projectEmployeeId) {
+		this.projectEmployeeId = projectEmployeeId;
+	}
 }
