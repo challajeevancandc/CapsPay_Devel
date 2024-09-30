@@ -9,12 +9,6 @@ AS
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 	BEGIN
     
-DECLARE @V_isBatchDefault BIT =0
-        SELECT @V_isBatchDefault=1 FROM  capspay.TC_timecard_header tch
-        inner join CapsPay.Pa_Batch_Gross_Defaults pbd  on pbd.batch_id = tch.batch_id
-        WHERE tch.timecard_header_id = @P_timecardHeaderId
-        and tch.is_deleted = 0
-
        SELECT  tch.timecard_header_id AS timecardHeaderId,
              tch.Timecard_Header_Overriden_From_Id AS timecardHeaderOverridenFromId,
                tch.batch_id AS batchId,
@@ -152,7 +146,7 @@ DECLARE @V_isBatchDefault BIT =0
              tch.Rounded_Gross AS roundedGross,
              tch.paid_gross AS paidGross,
              tch.source AS source,
-			 @V_isBatchDefault AS isBatchDefault
+			 tch.Is_Batch_Default AS isBatchDefault
        FROM    CapsPay.tc_timecard_header tch WITH ( NOLOCK )
                INNER JOIN CapsPay.em_project_employee proj_emp WITH (NOLOCK) ON proj_emp.project_employee_id = tch.project_employee_id
              INNER JOIN CapsPay.em_employee cl_emp WITH (NOLOCK) ON proj_emp.employee_id = cl_emp.employee_id

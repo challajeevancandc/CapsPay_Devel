@@ -250,11 +250,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		ProjectEmployeeForTimecardDto projectEmployeeForTimecardDto = new ProjectEmployeeForTimecardDto();
 		
 		TimecardHeaderDto timecardOverride = new TimecardHeaderDto();
-
-		Map<String, Object> params = new HashMap<String, Object>();
-		params = new HashMap<String, Object>();
-		params.put("timecardHeaderId", hourTimecardDto.getTimecardHeaderId());
-		deleteTimecardMessages(params);
 		hourTimecardDto.setCalcError(0);
 		
 		Map<String, Integer> saveProjectEmployeeMap = new HashMap<String, Integer>();
@@ -1358,6 +1353,11 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		try {
 			Contract contract = getEntityById(Contract.class, timecardHeader.getContractId());
 			Batch batch = getEntityById(Batch.class, timecardHeader.getBatchId());
+
+			Map<String, Object> paramsObj = new HashMap<String, Object>();
+			paramsObj = new HashMap<String, Object>();
+			paramsObj.put("timecardHeaderId", hourTimecardDto.getTimecardHeaderId());
+			deleteTimecardMessages(paramsObj);
 
 			List<HourTimecardGrossDto> hourTimecardGrossList = new ArrayList<>();
 			hourTimecardDao.deleteExistingGrosses(timecardHeaderDto.getTimecardHeaderId());
