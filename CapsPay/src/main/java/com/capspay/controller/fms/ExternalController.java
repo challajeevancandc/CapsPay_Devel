@@ -3405,17 +3405,34 @@ public class ExternalController extends ErrorHandlingController {
 
     @RequestMapping(value = "/fmsController/getContractTypeList", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
-    Map<String, Object> getContractTypeList(@RequestParam Integer clientId) throws Exception {
+    Map<String, Object> getContractTypeList(@RequestBody Map<String, Object> contractType) throws Exception {
         Map<String, Object> response = new LinkedHashMap<String, Object>();
         List<ContractTypeComboDto> getContractTypeComboList = null;
+        ContractTypeParams[] valEnums = ContractTypeParams.values();
+        Integer clientId = null;
+        Integer projectId = null;
+
         try {
+            validateInputParams(contractType, valEnums);
+            try {
+                clientId = ((Integer) contractType.get(ContractTypeParams.clientId.toString()));
+                if (contractType.containsKey(ContractTypeParams.projectId.toString()) && contractType.get(ContractTypeParams.projectId.toString()) != null){
+                    projectId = (Integer) contractType.get(ContractTypeParams.projectId.toString());
+                }
+
+            } catch (Exception e) {
+                throw CommonUtil.invalidParams;
+            }
+
             if (CommonUtil.nullCheck(clientId) == 0) {
                 throw CommonUtil.invalidParams;
             }
-            getContractTypeComboList = this.contractService.getContractTypeComboList(clientId, null);
+
+            getContractTypeComboList = this.contractService.getContractTypeComboList(clientId, projectId);
             if (getContractTypeComboList.isEmpty()) {
                 throw new Exception("No Contract Type found.");
             }
+
             response.put("isSuccess", 1);
             response.put("contractTypeList", getContractTypeComboList);
             response.put("message", "Contract Type List retrieved successfully.");
