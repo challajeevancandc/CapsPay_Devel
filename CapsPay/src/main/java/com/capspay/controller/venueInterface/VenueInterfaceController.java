@@ -91,7 +91,7 @@ public class VenueInterfaceController extends ErrorHandlingController {
 			}
 			Long interfaceBatchId = Long.valueOf(batchId.trim());
 			try {
-				payrollInput.setPayrollInput("BatchId");
+				payrollInput.setPayrollInput("Interface Batch Id : " + interfaceBatchId);
 				payrollInput.setPayrollInputSource("VENUEINTERFACE");
 				payrollInput.setPayrollInputType("VENUEINTERFACE");
 				payrollInput.setIsErrored(0);
@@ -204,6 +204,9 @@ public class VenueInterfaceController extends ErrorHandlingController {
 			List<VenueInterfaceTimecardDto> venueInterfaceTimecardsList = null;
 			try {
 				venueInterfaceTimecardsList = venueInterfaceTimecardService.getVenueInterfaceTimecardListForBatch(interfaceBatchId);
+				if(venueInterfaceTimecardsList==null || venueInterfaceTimecardsList.isEmpty()){
+					throw new Exception("Timecards for interfaceBatch " + venueInterfaceBatchDto.getInterfaceBatchId() + " cannot be processed. Please check to make sure all parameters are correct.");
+				}
 				for (VenueInterfaceTimecardDto venueInterfaceTimecardDto : venueInterfaceTimecardsList) {
 					if (CommonUtil.nullCheck(venueInterfaceTimecardDto.getCostCode()) != null) {
 						venueInterfaceTimecardDto.setCostCode(venueInterfaceTimecardDto.getCostCode().toUpperCase());
