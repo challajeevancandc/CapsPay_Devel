@@ -1258,7 +1258,6 @@ checkTimeBefore5pm : function(dt) {
 					status = Ext.util.JSON.decode(response.responseText)
 					return status;
 				} catch (ex) {
-					console.log("Errro in helper : " + ex.Message);
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					if (ex.Message) {

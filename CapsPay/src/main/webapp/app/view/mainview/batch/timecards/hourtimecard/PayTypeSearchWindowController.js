@@ -52,7 +52,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.PayTypeSearchWind
 			}else if(me.batchDefaultsController != null){
 				me.batchDefaultsController.lookupReference('payTypeIdTxtField'.concat(me.batchDefaultsController.fieldRef)).setValue(record.get('payTypeId'));
 				me.batchDefaultsController.lookupReference('payTypeTxtField'.concat(me.batchDefaultsController.fieldRef)).setValue(record.get('payType'));
-				me.batchDefaultsController.lookupReference('payTypeDescription'.concat(me.batchDefaultsController.fieldRef)).setValue(record.get('description'));}
+				me.batchDefaultsController.lookupReference('payTypeDescription'.concat(me.batchDefaultsController.fieldRef)).setValue(record.get('description'));
+			}
 			// close the window
 			me.getView().destroy();
 		}

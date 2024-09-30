@@ -2623,8 +2623,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					if (timecardListStore.currentPage > 1 && records.length < 1) {
 						var pageNumber = timecardListStore.currentPage - 1;
 						timecardListStore.loadPage(pageNumber);
-						var paidBtn = Ext.componentQuery.query('paidGrossCls')[0];
-						// paidGrossEditable paidGrossNonEditable
 					}
 				}
 			});
