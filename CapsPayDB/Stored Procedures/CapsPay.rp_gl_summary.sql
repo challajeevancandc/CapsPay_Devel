@@ -16,6 +16,9 @@ BEGIN
     DECLARE @V_User_Name VARCHAR(8000);
     DECLARE @V_Eor_Name VARCHAR(8000);
     DECLARE @V_Logo_Path VARCHAR(8000);
+    DECLARE @V_Print_Params VARCHAR(MAX);
+    DECLARE @Report_name VARCHAR(10);
+
 
     SET @V_Eor_Name =
     (
@@ -36,7 +39,17 @@ BEGIN
         SELECT ISNULL(CONVERT(VARCHAR, usr.First_Name), '') + ' ' + ISNULL(CONVERT(VARCHAR, usr.Last_Name), '')
         FROM CapsPay.Sys_Security_User usr
         WHERE usr.Security_User_Id = @P_User_Id
+              AND usr.Is_Deleted = 0
     );
+
+
+    IF @P_Invoice_Group_Id IS NOT NULL
+    BEGIN
+        SET @V_Print_Params = CONCAT(@V_Print_Params, 'Invoice Group : ', CONVERT(VARCHAR, @P_Invoice_Group_Id));
+    END;
+    ELSE
+        SET @V_Print_Params = CONCAT(@V_Print_Params, ';    ');
+
 
     DROP TABLE IF EXISTS #details;
 
@@ -77,7 +90,6 @@ BEGIN
         INNER JOIN CapsPay.Pr_Invoice inv
             ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
                AND inv.Is_Deleted = 0
-               AND ig.Is_Deleted = 0
         INNER JOIN CapsPay.Pa_Batch pb
             ON inv.Invoice_Id = pb.Invoice_Id
                AND pb.Is_Deleted = 0
@@ -108,8 +120,8 @@ BEGIN
             ON cgd.Cat_Type_Id = ct.Cat_Type_Id
                AND cl.Eor_Id = ct.Eor_Id
                AND ct.Is_Deleted = 0
-    WHERE ig.Invoice_Group_Id = @P_Invoice_Group_Id;
-
+    WHERE ig.Invoice_Group_Id = @P_Invoice_Group_Id
+          AND ig.Is_Deleted = 0;
 
 
     INSERT INTO #details
@@ -137,7 +149,6 @@ BEGIN
         INNER JOIN CapsPay.Pr_Invoice inv
             ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
                AND inv.Is_Deleted = 0
-               AND ig.Is_Deleted = 0
         INNER JOIN CapsPay.Pa_Batch pb
             ON inv.Invoice_Id = pb.Invoice_Id
                AND pb.Is_Deleted = 0
@@ -168,7 +179,8 @@ BEGIN
             ON cgd.Cat_Type_Id = ct.Cat_Type_Id
                AND cl.Eor_Id = ct.Eor_Id
                AND ct.Is_Deleted = 0
-    WHERE ig.Invoice_Group_Id = @P_Invoice_Group_Id;
+    WHERE ig.Invoice_Group_Id = @P_Invoice_Group_Id
+          AND ig.Is_Deleted = 0;
 
     INSERT INTO #details
     (
@@ -195,7 +207,6 @@ BEGIN
         INNER JOIN CapsPay.Pr_Invoice inv
             ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
                AND inv.Is_Deleted = 0
-               AND ig.Is_Deleted = 0
         INNER JOIN CapsPay.Pa_Batch pb
             ON inv.Invoice_Id = pb.Invoice_Id
                AND pb.Is_Deleted = 0
@@ -226,7 +237,8 @@ BEGIN
             ON cgd.Cat_Type_Id = ct.Cat_Type_Id
                AND cl.Eor_Id = ct.Eor_Id
                AND ct.Is_Deleted = 0
-    WHERE ig.Invoice_Group_Id = @P_Invoice_Group_Id;
+    WHERE ig.Invoice_Group_Id = @P_Invoice_Group_Id
+          AND ig.Is_Deleted = 0;
 
     INSERT INTO #details
     (
@@ -253,7 +265,6 @@ BEGIN
         INNER JOIN CapsPay.Pr_Invoice inv
             ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
                AND inv.Is_Deleted = 0
-               AND ig.Is_Deleted = 0
         INNER JOIN CapsPay.Pa_Batch pb
             ON inv.Invoice_Id = pb.Invoice_Id
                AND pb.Is_Deleted = 0
@@ -284,7 +295,8 @@ BEGIN
             ON cgd.Cat_Type_Id = ct.Cat_Type_Id
                AND cl.Eor_Id = ct.Eor_Id
                AND ct.Is_Deleted = 0
-    WHERE ig.Invoice_Group_Id = @P_Invoice_Group_Id;
+    WHERE ig.Invoice_Group_Id = @P_Invoice_Group_Id
+          AND ig.Is_Deleted = 0;
 
 
     INSERT INTO #details
@@ -312,7 +324,6 @@ BEGIN
         INNER JOIN CapsPay.Pr_Invoice inv
             ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
                AND inv.Is_Deleted = 0
-               AND ig.Is_Deleted = 0
         INNER JOIN CapsPay.Pa_Batch pb
             ON inv.Invoice_Id = pb.Invoice_Id
                AND pb.Is_Deleted = 0
@@ -343,7 +354,8 @@ BEGIN
             ON cgd.Cat_Type_Id = ct.Cat_Type_Id
                AND cl.Eor_Id = ct.Eor_Id
                AND ct.Is_Deleted = 0
-    WHERE ig.Invoice_Group_Id = @P_Invoice_Group_Id;
+    WHERE ig.Invoice_Group_Id = @P_Invoice_Group_Id
+          AND ig.Is_Deleted = 0;
 
 
     INSERT INTO #details
@@ -371,7 +383,6 @@ BEGIN
         INNER JOIN CapsPay.Pr_Invoice inv
             ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
                AND inv.Is_Deleted = 0
-               AND ig.Is_Deleted = 0
         INNER JOIN CapsPay.Pa_Batch pb
             ON inv.Invoice_Id = pb.Invoice_Id
                AND pb.Is_Deleted = 0
@@ -402,7 +413,8 @@ BEGIN
             ON cgd.Cat_Type_Id = ct.Cat_Type_Id
                AND cl.Eor_Id = ct.Eor_Id
                AND ct.Is_Deleted = 0
-    WHERE ig.Invoice_Group_Id = @P_Invoice_Group_Id;
+    WHERE ig.Invoice_Group_Id = @P_Invoice_Group_Id
+          AND ig.Is_Deleted = 0;
 
     INSERT INTO #details
     (
@@ -429,7 +441,6 @@ BEGIN
         INNER JOIN CapsPay.Pr_Invoice inv
             ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
                AND inv.Is_Deleted = 0
-               AND ig.Is_Deleted = 0
         INNER JOIN CapsPay.Pa_Batch pb
             ON inv.Invoice_Id = pb.Invoice_Id
                AND pb.Is_Deleted = 0
@@ -460,7 +471,8 @@ BEGIN
             ON cgd.Cat_Type_Id = ct.Cat_Type_Id
                AND cl.Eor_Id = ct.Eor_Id
                AND ct.Is_Deleted = 0
-    WHERE ig.Invoice_Group_Id = @P_Invoice_Group_Id;
+    WHERE ig.Invoice_Group_Id = @P_Invoice_Group_Id
+          AND ig.Is_Deleted = 0;
 
     INSERT INTO #details
     (
@@ -487,7 +499,6 @@ BEGIN
         INNER JOIN CapsPay.Pr_Invoice inv
             ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
                AND inv.Is_Deleted = 0
-               AND ig.Is_Deleted = 0
         INNER JOIN CapsPay.Pa_Batch pb
             ON inv.Invoice_Id = pb.Invoice_Id
                AND pb.Is_Deleted = 0
@@ -518,7 +529,8 @@ BEGIN
             ON cgd.Cat_Type_Id = ct.Cat_Type_Id
                AND cl.Eor_Id = ct.Eor_Id
                AND ct.Is_Deleted = 0
-    WHERE ig.Invoice_Group_Id = @P_Invoice_Group_Id;
+    WHERE ig.Invoice_Group_Id = @P_Invoice_Group_Id
+          AND ig.Is_Deleted = 0;
 
     INSERT INTO #details
     (
@@ -545,7 +557,6 @@ BEGIN
         INNER JOIN CapsPay.Pr_Invoice inv
             ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
                AND inv.Is_Deleted = 0
-               AND ig.Is_Deleted = 0
         INNER JOIN CapsPay.Pa_Batch pb
             ON inv.Invoice_Id = pb.Invoice_Id
                AND pb.Is_Deleted = 0
@@ -576,7 +587,8 @@ BEGIN
             ON cgd.Cat_Type_Id = ct.Cat_Type_Id
                AND cl.Eor_Id = ct.Eor_Id
                AND ct.Is_Deleted = 0
-    WHERE ig.Invoice_Group_Id = @P_Invoice_Group_Id;
+    WHERE ig.Invoice_Group_Id = @P_Invoice_Group_Id
+          AND ig.Is_Deleted = 0;
 
 END;
 GO
