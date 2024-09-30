@@ -65,6 +65,9 @@ public class ProjectLocation implements Serializable {
 	@Column(name = "Updated_By")
 	private Integer updateUser;
 
+	@Column(name = "Source")
+	private String source;
+
 	public Integer getProjectLocationId() {
 		return projectLocationId;
 	}
@@ -193,4 +196,11 @@ public class ProjectLocation implements Serializable {
 		this.updateUser = updateUser;
 	}
 
+	public String getSource() {
+		return source;
+	}
+
+	public void setSource(String source) {
+		this.source = source;
+	}
 }

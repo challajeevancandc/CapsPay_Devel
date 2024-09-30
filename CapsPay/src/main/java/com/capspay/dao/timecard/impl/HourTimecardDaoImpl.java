@@ -7,7 +7,10 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 
+import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.rules.OtRuleHeaderDto;
+import com.capspay.dto.setup.InvoiceDataVO;
+import com.capspay.dto.system.LocationDto;
 import com.capspay.dto.timecard.*;
 import com.capspay.model.batch.PaySheet;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -391,5 +394,20 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	public Integer getLocationIdByZipCode (String zipCode) {
 		Integer locationId = this.sessionTemplate.selectOne("hourTimecardSqlMap.getLocationIdByZipCode", zipCode);
 		return locationId == null ? 0 : locationId;
+	}
+
+	@Override
+	public List<LocationDto> getLocationDetailsByState (String state) {
+		List<LocationDto> locationDto = this.sessionTemplate.selectList("hourTimecardSqlMap.getLocationDetailsByState", state);
+		return locationDto;
+	}
+
+	@Override
+	public List<ProjectLocationDto> getProjectLocationIdByZipCode (Integer projectId, String zip) {
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("projectId", projectId);
+		params.put("zip", zip);
+		List<ProjectLocationDto> projectLocationDetails = this.sessionTemplate.selectList("hourTimecardSqlMap.getProjectLocationIdByZipCode", params);
+		return projectLocationDetails;
 	}
 }

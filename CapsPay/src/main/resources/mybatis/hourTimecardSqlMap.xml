@@ -567,4 +567,30 @@
 		WHERE   zc.Zip_Code = #{zipCode}
 		    AND zc.Is_Deleted = 0
 	</select>
+
+	<select id="getLocationDetailsByState" parameterType="java.lang.String" resultType="com.capspay.dto.system.LocationDto">
+		Select su.Zip AS zip,
+			   su.Location_Id AS locationId,
+			   su.Loc_State AS state,
+			   su.Country AS country,
+			   su.Geocode AS geocode
+		from CapsPay.Su_Location su WITH (Nolock)
+		where su.Loc_Code = #{state}
+		  and su.Country = 'US'
+		  and su.Is_Deleted = 0
+	</select>
+
+	<select id="getProjectLocationIdByZipCode" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ProjectLocationDto">
+		SELECT  cpl.Project_Location_Id AS projectLocationId,
+				cpl.Location_Id AS locationId,
+				cpl.City AS city,
+				cpl.State AS state,
+				cpl.Country AS country,
+				cpl.Zip AS zip,
+				cpl.Geocode AS geocode
+		FROM    CapsPay.Cl_Project_Location cpl WITH (NOLOCK)
+		WHERE   cpl.Project_Id = #{projectId}
+		  	AND cpl.Zip = #{zip}
+		  	AND cpl.Is_Deleted = 0;
+	</select>
     </mapper>
