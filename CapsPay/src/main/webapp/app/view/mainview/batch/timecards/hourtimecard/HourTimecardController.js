@@ -3151,46 +3151,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var taxOverrideWindowController = taxOverrideWindow.getController();
 		taxOverrideWindowController.loadGridData(timecardHeaderId,batchStatus);
 	},
-
-	onDeleteCCBtnClick: function(btn) {
-		var me = this;
-		me.currentForm = me.lookupReference('hourcardForm');
-		me.currentGrid = me.lookupReference('hourcardGrid');
-		var hourcardGrossSelection = me.lookupReference('hourcardGrid').getSelection();
-		var hourcardGrossStore = me.lookupReference('hourcardGrid').getStore();
-
-		for (var i = 0; i < hourcardGrossSelection.length; i++) {
-			var hourcardGross = hourcardGrossSelection[i];
-			var recordIndex = hourcardGrossStore.indexOf(hourcardGross);
-			if (hourcardGross.get('timecardGrossId') > 0) {
-				hourcardGross.set('deleted', 1);
-				var modifiedRecordIndex = me.modifiedRecords.findIndex(function(record) {
-					return record.get('id') === hourcardGross.get('id');
-				});
-				if (modifiedRecordIndex !== -1) {
-					me.modifiedRecords.splice(modifiedRecordIndex, 1);
-				}
-				me.modifiedRecords.push(hourcardGross);
-				hourcardGrossStore.remove(hourcardGross);
-			} else {
-				hourcardGrossStore.removeAt(recordIndex);
-				for (var k = 0; k < me.modifiedRecords.length; k++) {
-					if (me.modifiedRecords[k].get('id') === hourcardGross.get('id')) {
-						me.modifiedRecords.splice(k, 1);
-					}
-				}
-			}
-		}
-		var count = hourcardGrossStore.getCount();
-		count > 0 ? me.lookupReference('saveHourcardButton').enable() : me.lookupReference('saveHourcardButton').disable();
-		me.setDefaultValues(false, false);
-		me.setTotals(hourcardGrossStore);
-		me.renderColor();
-		var paidGross = me.lookupReference('paidGrossField').getValue();
-		if (paidGross != null && parseFloat(paidGross) > 0) {
-			me.calcGrossforLine(true);
-		}
-	},
 	onSelectHourcardGridRow : function(model, record, index, eOpts) {
 		var me = this;
 		selectedRecord = me.lookupReference('hourcardGrid').getSelection();
