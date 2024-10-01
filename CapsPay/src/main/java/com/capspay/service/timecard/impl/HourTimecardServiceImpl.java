@@ -933,7 +933,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							if(hourTimecardDto.getIsPaidGrossFlow() == 1) {
 								if (timecardHeader.getPaidGross() != null && timecardHeader.getPaidGross().compareTo(BigDecimal.ZERO) > 0 && timecardHeader.getPaidGross().equals(timecardHeader.getTotalGross())) {
 									if (timecardGross.getDeleted() != 1 && hourTimecardGross.getIsExpenseIndicator() == 0) {
-										BigDecimal calcRate = hourTimecardDto.getExcludedPaidGross().divide(grossMultiplierScales, 6, RoundingMode.HALF_UP);
+										BigDecimal calcRate = hourTimecardDto.getExcludedPaidGross().divide(grossMultiplierScales, 10, RoundingMode.HALF_UP);
 										timecardGross.setHourlyPayRate(calcRate);
 										timecardGross.setPayRate(calcRate);
 										timecardGross.setCalcPayRate(calcRate);
