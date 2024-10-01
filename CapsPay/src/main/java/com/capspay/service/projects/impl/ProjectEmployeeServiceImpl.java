@@ -605,12 +605,13 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 					if (timecardHeader.getTimecardTypeId() == null || timecardHeader.getTimecardTypeId() == 0) {
 						timecardHeader.setTimecardTypeId(null);
 					}
-					timecardHeader.setSource("PROJEMP");
+
 					timecardHeader.setCreateDatetime(new Date());
 					List<BatchGrossDefaultHeaderDto> batchGrossDefaultHeaderList = batchDao.getBatchGrossDefaultList(projectEmployeeDto.getBatchId());
 					TimeCardType timeCardType = getEntityById(TimeCardType.class, timecardHeader.getTimecardTypeId());
 					if(timeCardType != null && "HRC".equals(timeCardType.getTimeCardType()) && batchGrossDefaultHeaderList != null && !batchGrossDefaultHeaderList.isEmpty()) {
 						timecardHeader.setIsBatchDefault(1);
+						timecardHeader.setSource("PROJEMP");
 					}
 
 					timecardHeader = timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
@@ -623,7 +624,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 							}
 						}
 					}
-					if (bDefaultHasWorkedHours != 1) {
+					if (bDefaultHasWorkedHours != 1 && "HRC".equals(timeCardType.getTimeCardType())) {
 						TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
 						timecardPaidGrossHeaderDto.setBatchId(timecardHeader.getBatchId());
 						timecardPaidGrossHeaderDto.setTimecardHeaderId(timecardHeader.getTimecardHeaderId());
