@@ -5221,9 +5221,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				}	
 				crewTimecardData.occupationId = null;
 			}
-			crewTimecardData.ssn = me.lookupReference('ssnField').getValue();
+			/*crewTimecardData.ssn = me.lookupReference('ssnField').getValue();
 			crewTimecardData.lastName = me.lookupReference('lastNameField').getValue();
-			crewTimecardData.firstName = me.lookupReference('firstNameField').getValue();
+			crewTimecardData.firstName = me.lookupReference('firstNameField').getValue();*/
 			if(crewTimecardData.isPEDraft == 1 || crewTimecardData.isCEDraft == 1){
 				crewTimecardData.ssn = me.lookupReference('ssnField').getValue();
 				crewTimecardData.lastName = me.lookupReference('lastNameField').getValue();
