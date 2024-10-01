@@ -32,7 +32,7 @@ public class EmailService {
 	
 	public void sendEmail(String toAddresses,  String ccAddresses, String subject, String message) {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		commonDao.saveAPILog(methodName, "Start", "To: "+toAddresses+", CC: "+ccAddresses+" Subject: "+subject,null);
+		commonDao.saveAPILog(methodName, "GTN", "sendEmail",null);
 
 		try {
 			if(subject.contains("- UAT") && !subject.contains("INT-UAT")){
@@ -50,7 +50,7 @@ public class EmailService {
 			smm.setText(message);
 			mailSender.send(smm);
 		} catch (Exception e) {
-			commonDao.saveAPILog(methodName, "Exception", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
+			commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
 		}
 		
 	}
