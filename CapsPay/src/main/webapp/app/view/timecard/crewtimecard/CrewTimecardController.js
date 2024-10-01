@@ -5193,7 +5193,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				Helper.showMessage('Info', "SSN must be 9 digits.", null, Ext.MessageBox.INFO);
 				return;
 			}
-			if(me.isExternalUser == 0 || me.crewTimecardData.payrollSourceId == 10 ){
+			if(me.crewTimecardData.payrollSourceId == 10){
 			if(crewTimecardData.isPEDraft == 0 && crewTimecardData.isCEDraft == 0){
 				crewTimecardData.ssn = me.lookupReference('ssnField').getValue();
 				crewTimecardData.lastName = me.lookupReference('lastNameField').getValue();
