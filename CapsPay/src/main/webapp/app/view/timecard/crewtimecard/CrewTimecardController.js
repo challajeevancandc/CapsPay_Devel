@@ -5193,7 +5193,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				Helper.showMessage('Info', "SSN must be 9 digits.", null, Ext.MessageBox.INFO);
 				return;
 			}
-			if(me.crewTimecardData.payrollSourceId == 10){
 			if(crewTimecardData.isPEDraft == 0 && crewTimecardData.isCEDraft == 0){
 				crewTimecardData.ssn = me.lookupReference('ssnField').getValue();
 				crewTimecardData.lastName = me.lookupReference('lastNameField').getValue();
@@ -5251,7 +5250,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					Helper.showMessage('Info', "For Client or Project Employee creation, Last Name & First Name fields are mandatory", null, Ext.MessageBox.INFO);
 					return;
 				}				
-			}
 			}
 			crewTimecardData.roundedGross = me.lookupReference('grossRoundValue').getValue();
 			crewTimecardData.textId = me.lookupReference('textIdReference').getValue();
