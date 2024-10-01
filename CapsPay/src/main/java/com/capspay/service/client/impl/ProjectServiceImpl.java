@@ -1674,11 +1674,12 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					responseListVo.setProjectCoordinatorResponseList(coordinatorResponseListVo1);
 				}
 			}
-
-			if (coordinatorResponseListVo1 != null && !coordinatorResponseListVo1.isEmpty() &&!ApplicationConstants.EMPTY_STRING.equals(coordinatorResponseListVo1.get(0).getMessage())) {
-				// Updating Contact Info for UI
+			// Updating Contact Info for UI
+			if (isNewProject == 1 && coordinatorResponseListVo1 != null && !coordinatorResponseListVo1.isEmpty()
+					&& !ApplicationConstants.EMPTY_STRING.equals(coordinatorResponseListVo1.get(0).getMessage())) {
 				projectDao.updateContactInfo(contactName.trim(), contactEmail, contactPhone.trim(), projectDto.getProjectId());
 			}
+
 			if (projectNameUpdated) {
 				projectDao.updateStudioPlusOrgStatus(projectDto.getProjectId(), 0);
 			}
