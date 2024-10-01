@@ -1077,4 +1077,29 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		}
         return timecardPaidGrossHeaderDtos;
     }
+
+	@Override
+	public Map<String,Object> getBatchDetailsByBatchId(Long batchId, Long projectId)throws Exception{
+
+		List<Map<String, Object>> batchDetailsList = batchDao.getBatchDetailsByBatchId(batchId, projectId, 1);
+		if(batchDetailsList.isEmpty() || batchDetailsList == null)
+			return null;
+
+		List<Map<String, Object>> batchDefaultDetailsList = batchDao.getBatchDetailsByBatchId(batchId, projectId, 2);
+
+		if(!batchDefaultDetailsList.isEmpty() && batchDefaultDetailsList != null){
+			batchDefaultDetailsList.forEach(map -> {
+				map.computeIfPresent("isNdbFlag", (k, v) -> (boolean) v ? 1 : 0);
+				map.computeIfPresent("isWalkingMeal", (k, v) -> (boolean) v ? 1 : 0);
+				map.computeIfPresent("isGraceMeal1", (k, v) -> (boolean) v ? 1 : 0);
+				map.computeIfPresent("isGraceMeal2", (k, v) -> (boolean) v ? 1 : 0);
+				map.computeIfPresent("isGraceWrap", (k, v) -> (boolean) v ? 1 : 0);
+			});
+		}
+
+		Map<String,Object> batchDetailsMap = batchDetailsList.get(0);
+		batchDetailsMap.put("batchDefaultDetails", (batchDefaultDetailsList.isEmpty() || batchDefaultDetailsList == null) ? null : batchDefaultDetailsList);
+
+		return batchDetailsMap;
+	}
 }

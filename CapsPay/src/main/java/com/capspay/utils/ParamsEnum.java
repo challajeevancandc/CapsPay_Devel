@@ -63,6 +63,7 @@ public enum ParamsEnum {
 	public enum GetClientDetailsByClientIdParams {
 		clientId, updateUser, source;
 	}
+
 	public enum FetchProjectLocationParams {
 		clientId, projectId, state;
 	}
@@ -85,5 +86,9 @@ public enum ParamsEnum {
 
 	public enum ContractTypeParams {
 		clientId, projectId;
+	}
+
+	public enum GetBatchDetailsByBatchIdsParams {
+		batchId, projectId;
 	}
 }
