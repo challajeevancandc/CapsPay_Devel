@@ -30,36 +30,35 @@ public class EmailService {
 	private static final Logger logger = LoggerFactory.getLogger(EmailService.class);
 
 	
-	public void sendEmail(String toAddresses,  String ccAddresses, String subject, String message) {
+	public void sendEmail(String toAddresses, String ccAddresses, String subject, String message) {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		commonDao.saveAPILog(methodName, "GTN", "sendEmail",null);
-
 		try {
-			if(subject.contains("- UAT") && !subject.contains("INT-UAT")){
-				subject=subject.replace("- UAT", "- UAT(W2) ");
+			commonDao.saveAPILog(methodName, "Start", "To: " + toAddresses + ", CC: " + ccAddresses + " Subject: " + subject, null);
+
+			if (subject.contains("- UAT") && !subject.contains("INT-UAT")) {
+				subject = subject.replace("- UAT", "- UAT(W2) ");
 			}
 			SimpleMailMessage smm = new SimpleMailMessage();
 			smm.setTo(toAddresses.split(ApplicationConstants.STR_COMMA));
 			smm.setFrom(ApplicationConstants.FROM_ADDRESS);
-			
+
 			if (ccAddresses != null && !ccAddresses.isEmpty()) {
 				smm.setCc(ccAddresses.split(ApplicationConstants.STR_COMMA));
 			}
-			
+
 			smm.setSubject(subject);
 			smm.setText(message);
 			mailSender.send(smm);
 		} catch (Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			 commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
-			logger.error(e.getMessage());
+			commonDao.saveAPILog(methodName, "Exception", "Exception Message : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + e.getMessage(), null);
 		}
-		
+
 	}
 	
-	public void sendEmailWithAttachments(String toAddresses,  String ccAddresses, String subject, String textMessage, List<FileAttachmentDto> fileList) {		
+	public void sendEmailWithAttachments(String toAddresses,  String ccAddresses, String subject, String textMessage, List<FileAttachmentDto> fileList) {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		try {
-			
+			commonDao.saveAPILog(methodName, "Start", "To: " + toAddresses + ", CC: " + ccAddresses + " Subject: " + subject, null);
 			 MimeMessage message = mailSender.createMimeMessage();
 			 
 			 MimeMessageHelper helper = new MimeMessageHelper(message, true);
@@ -94,7 +93,11 @@ public class EmailService {
 	}
 	
 	public void sendEmailInHTMLFormat(String toAddresses,  String ccAddresses, String subject, String textMessage) {
+
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+
 		try {
+			commonDao.saveAPILog(methodName, "Start", "To: "+toAddresses+", CC: "+ccAddresses+" Subject: "+subject,null);
 			 MimeMessage message = mailSender.createMimeMessage();
 			 
 			 MimeMessageHelper helper = new MimeMessageHelper(message, true);
@@ -112,7 +115,7 @@ public class EmailService {
 			mailSender.send(message);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			logger.error(e.getMessage());
+			commonDao.saveAPILog(methodName, "Exception", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
 		}
 	}
 	
