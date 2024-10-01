@@ -1816,7 +1816,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				boolean isSameDate = true;
 				boolean isEqual = false;
 				for (HourTimecardGrossDto hourTimecardGrossDto : entry.getValue()) {
-					if (hourTimecardGrossDto.getIsRegularPay() == 1) {
+					if (hourTimecardGrossDto!=null && hourTimecardGrossDto.getIsRegularPay()!=null && hourTimecardGrossDto.getIsRegularPay() == 1) {
 						if ("NON".equals(hourTimecardGrossDto.getUnionId())) {
 							Date workStartDate = formatter.parse(hourTimecardGrossDto.getWorkStartDate());
 							Date workEndDate = formatter.parse(hourTimecardGrossDto.getWorkEndDate());
@@ -1854,7 +1854,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 								}
 							}
 						}
-						if (hourTimecardGrossDto.getIsRegularPay() == 1) {
+						if (hourTimecardGrossDto!=null && hourTimecardGrossDto.getIsRegularPay()!=null && hourTimecardGrossDto.getIsRegularPay() == 1) {
 							hasRegularPayRecord = 1;
 							if (hourTimecardDto.getEorId() == 3 || hourTimecardGrossDto.getIsExemptIndicator() != 1) {
 								if (hourTimecardGrossDto.getPayRate().compareTo(minimumStateRate) < 0) {
@@ -1916,7 +1916,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 								}
 							}
 						}
-						if (hourTimecardGrossDto.getIsRegularPay() == 1) {
+						if (hourTimecardGrossDto!=null && hourTimecardGrossDto.getIsRegularPay()!=null && hourTimecardGrossDto.getIsRegularPay() == 1) {
 							hasRegularPayRecord = 1;
 							if (hourTimecardDto.getEorId() == 1 && hourTimecardGrossDto.getIsExemptIndicator() != 1) {
 								if (hourTimecardGrossDto.getPayRate().compareTo(minimumStateRate) < 0) {
