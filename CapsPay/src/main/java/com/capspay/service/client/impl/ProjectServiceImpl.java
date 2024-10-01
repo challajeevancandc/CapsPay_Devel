@@ -229,6 +229,10 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	@Transactional (propagation = Propagation.REQUIRED, rollbackFor=Exception.class)
 	public ProjectDto saveOrUpdateProject(ProjectDto projectDto) throws Exception {
 		logger.info("ProjectServiceImpl -> saveOrUpdateProject");
+		ObjectMapper mapper = new ObjectMapper();
+		String JsonObject=mapper.writeValueAsString(projectDto);
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName,"ProjectPayload", "Project Request :"+JsonObject,null);
 		try {
 			Project project = new Project();
 			boolean projectNameUpdated  = false;
