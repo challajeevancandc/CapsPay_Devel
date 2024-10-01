@@ -109,7 +109,7 @@ public interface BatchDao {
 	
 	Long isUnclaimedBatchExist(Integer projectId, String projectName);
 
-	public Map<String,Object> getBatchDetails(Long batchId,Long projectId);
+	List<Map<String, Object>> getBatchDetailsByBatchId(Long batchId,Long projectId, int outputId);
 
 	List<Map<String, Object>>  updateBatchValidation(Long batchId);
 
@@ -120,9 +120,15 @@ public interface BatchDao {
 	void deleteBatchFee(Long batchId,Integer updatedUser);
 
 	List<BatchGrossDefaultHeaderDto> getBatchGrossDefaultList(Long batchId);
+
 	void saveOrUpdateBatchGrossDefaults(BatchGrossDefaults batchGrossDefaults);
+
 	Integer isbatchHasDefaults(Long batchId);
+
 	void deleteBatchGrossDefaults(Integer identifier,Long batchId, Integer isDeleteAll, Integer updatedBy);
+
 	String getWorkStartDateByBatchId(Integer batchId);
+
 	List<TimecardPaidGrossHeaderDto> checkForExistingTimecards(Long batchId);
+
 }

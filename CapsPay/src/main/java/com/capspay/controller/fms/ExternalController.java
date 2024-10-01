@@ -6226,20 +6226,25 @@ public class ExternalController extends ErrorHandlingController {
 
     @RequestMapping(value = "/externalController/getBatchDetailsByBatchId", method = RequestMethod.POST, headers = "Accept=application/json")
     public Map<String, Object> getBatchDetailsByBatchId(@RequestBody Map<String, Object> batchInput) throws Exception {
+        GetBatchDetailsByBatchIdsParams[] validParams = GetBatchDetailsByBatchIdsParams.values();
+        validateInputParams(batchInput, validParams);
+        Long batchId = null;
+        Long projectId = null;
         Map<String, Object> responseParams = new HashMap<String, Object>();
         Map<String, Object> response = new HashMap<String, Object>();
 
         try {
-            if ("".equals(CommonUtil.nullCheck(batchInput.get("batchId") + ""))) {
+            try{
+                batchId = Long.valueOf(batchInput.get(GetBatchDetailsByBatchIdsParams.batchId.toString()).toString());
+                projectId = Long.valueOf(batchInput.get(GetBatchDetailsByBatchIdsParams.projectId.toString()).toString());
+            }catch (Exception e){
                 throw CommonUtil.invalidParams;
             }
-            if ("".equals(CommonUtil.nullCheck(batchInput.get("projectId") + ""))) {
+            if(CommonUtil.nullCheck(batchId) == 0 || CommonUtil.nullCheck(projectId) == 0){
                 throw CommonUtil.invalidParams;
             }
-            Long batchId = Long.valueOf(batchInput.get("batchId") + "");
-            Long projectId = Long.valueOf(batchInput.get("projectId") + "");
 
-            response = batchDao.getBatchDetails(batchId, projectId);
+            response = batchService.getBatchDetailsByBatchId(batchId, projectId);
 
             if (response == null) {
                 responseParams = new HashMap<String, Object>();

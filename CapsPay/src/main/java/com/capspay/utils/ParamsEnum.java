@@ -83,4 +83,8 @@ public enum ParamsEnum {
 	public enum ContractTypeParams {
 		clientId, projectId;
 	}
+
+	public enum GetBatchDetailsByBatchIdsParams {
+		batchId, projectId;
+	}
 }

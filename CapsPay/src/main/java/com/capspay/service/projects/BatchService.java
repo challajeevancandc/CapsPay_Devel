@@ -10,6 +10,7 @@ import org.json.simple.JSONObject;
 
 import java.util.List;
 import com.capspay.model.projects.BatchGrossDefaults;
+import java.util.Map;
 
 public interface BatchService {
 
@@ -64,11 +65,12 @@ public interface BatchService {
 	BatchGrossDefaultDetailDto saveOrUpdateBatchGrossHeader(BatchGrossDefaultDetailDto batchGrossDefaultDetailDto) throws Exception;
 
 	List<BatchGrossDefaultsDto>  saveOrUpdateBatchDefaultDetail (List<BatchGrossDefaultsDto> batchGrossDefaultsDto) throws Exception;
+
 	List<BatchGrossDefaultsDto> deleteBatchGrossDefaults(List<BatchGrossDefaultsDto> batchGrossDefaultsDto) throws Exception;
 
 	List<TimecardPaidGrossHeaderDto> checkForExistingTimecards(Long  batchId) throws Exception;
 
 	void updatePaidGrossForTimecards(List<TimecardPaidGrossHeaderDto> timecardPaidGrossHeaderDtos) throws Exception;
 
-
+	Map<String,Object> getBatchDetailsByBatchId(Long batchId, Long projectId)throws Exception;
 }
