@@ -70,6 +70,7 @@ public class EorEmployeeDeductionDto implements Serializable {
 	private String country;
 	private int isFMSRequest = 0;
 	private Long lastPayrollInputId;
+	private String wireTemplateId;
 	
 	public Integer getEorEmployeeDeductionId() {
 		return eorEmployeeDeductionId;
@@ -557,7 +558,8 @@ public class EorEmployeeDeductionDto implements Serializable {
 	public void setLastPayrollInputId(Long lastPayrollInputId) {
 		this.lastPayrollInputId = lastPayrollInputId;
 	}
-	
+	public String getWireTemplateId() {return wireTemplateId;}
 
+	public void setWireTemplateId(String wireTemplateId) {this.wireTemplateId = wireTemplateId;}
 
 }
