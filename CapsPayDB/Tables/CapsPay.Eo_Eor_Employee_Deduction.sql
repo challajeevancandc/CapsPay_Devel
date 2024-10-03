@@ -47,7 +47,8 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Deduction]
 [Is_Restrict_To_Client_Parent] [bit] NOT NULL CONSTRAINT [DF__Eo_Eor_Em__Is_Re__114F5774] DEFAULT ((0)),
 --[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 --[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
-[Last_Payroll_Input_Id] [bigint] NULL
+[Last_Payroll_Input_Id] [bigint] NULL,
+[Wire_Template_Id] varchar(10) NULL
 CONSTRAINT [PK_Eo_Eor_Employee_Deduction] PRIMARY KEY CLUSTERED
 (
 	[Eor_Employee_Deduction_Id] ASC
@@ -145,7 +146,8 @@ SET NOCOUNT ON
         Updated_On,
         Updated_By,
         Is_Restrict_To_Client_Parent,
-        Last_Payroll_Input_Id
+        Last_Payroll_Input_Id,
+		Wire_Template_Id
     )
     SELECT dd.Eor_Employee_Deduction_Id,
            dd.Eor_Employee_Id,
@@ -192,7 +194,8 @@ SET NOCOUNT ON
            dd.Updated_On,
            dd.Updated_By,
            dd.Is_Restrict_To_Client_Parent,
-           dd.Last_Payroll_Input_Id
+           dd.Last_Payroll_Input_Id,
+		   dd.Wire_Template_Id
     FROM Inserted id
         INNER JOIN Deleted dd
             ON id.Eor_Employee_Deduction_Id = dd.Eor_Employee_Deduction_Id
@@ -242,6 +245,8 @@ SET NOCOUNT ON
               OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
               OR ISNULL(id.Is_Restrict_To_Client_Parent, 0) != ISNULL(dd.Is_Restrict_To_Client_Parent, 0)
               OR ISNULL(id.Last_Payroll_Input_Id, 0) != ISNULL(dd.Last_Payroll_Input_Id, 0)
+			  OR ISNULL(id.Wire_Template_Id, '') != ISNULL(dd.Wire_Template_Id, '')
+		  
           );
 END;
 

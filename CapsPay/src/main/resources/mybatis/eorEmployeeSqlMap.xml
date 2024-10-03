@@ -384,7 +384,8 @@
 		          t3.user_id AS userId,
 		          t5.contract_id AS contractId,
 		          t1.Is_Restrict_To_Client_Parent isRestrictToClientParent,
-				  t1.Invoice_Group_Id AS invoiceGroupId
+				  t1.Invoice_Group_Id AS invoiceGroupId,
+				  t1.Wire_Template_Id AS wireTemplateId
 		FROM      Capspay.Eo_Eor_Employee_Deduction t1 WITH (NOLOCK)
 		LEFT JOIN Capspay.Pr_Vendor t2 WITH (NOLOCK) ON t2.pr_vendor_id = t1.pr_vendor_id
 		LEFT JOIN Capspay.Sys_Security_User t3 WITH (NOLOCK) ON t3.security_user_id = t1.updated_by
