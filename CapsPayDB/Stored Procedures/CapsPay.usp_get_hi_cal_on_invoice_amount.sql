@@ -164,7 +164,7 @@ BEGIN
            sheet.Eor_Loan_Out_Corp_Id AS ideor_loan_out_corp,
            batch.Client_Prod_Job_Num_Id AS batch_Client_Prod_Job_Num_Id,
            proj.Client_Prod_Job_Num_Id AS project_Client_Prod_Job_Num_Id,
-           tcHed.Location_Id,
+           ISNULL(gross.Location_Id, tcHed.Location_Id) AS Location_Id,
            eor_emp.State,
            eor_emp.Country
     INTO #tmp_consolidated
@@ -585,7 +585,8 @@ BEGIN
            tmp.Tk7_Val,
            tmp.Tk8_Val,
            tmp.Tk9_Val,
-           tmp.Tk10_Val
+           tmp.Tk10_Val,
+           Location_Id
     INTO #tmpgross
     FROM
     (
@@ -610,7 +611,8 @@ BEGIN
                ISNULL(tcgross.Tk7_Val, #tmpkeys.Tk7_Val) AS Tk7_Val,
                ISNULL(tcgross.Tk8_Val, #tmpkeys.Tk8_Val) AS Tk8_Val,
                ISNULL(tcgross.Tk9_Val, #tmpkeys.Tk9_Val) AS Tk9_Val,
-               ISNULL(tcgross.Tk10_Val, #tmpkeys.Tk10_Val) AS Tk10_Val
+               ISNULL(tcgross.Tk10_Val, #tmpkeys.Tk10_Val) AS Tk10_Val,
+               ISNULL(tcgross.Location_Id, #tmpkeys.Location_Id) AS Location_Id
         FROM #tmpkeys
             INNER JOIN CapsPay.Tc_Timecard_Header tched
                 ON #tmpkeys.idtimecard_header = tched.Timecard_Header_Id
@@ -644,6 +646,7 @@ BEGIN
                    AND ISNULL(tcgross.Tk8_Val, '') = ISNULL(#tmpkeys.Tk8_Val, '')
                    AND ISNULL(tcgross.Tk9_Val, '') = ISNULL(#tmpkeys.Tk9_Val, '')
                    AND ISNULL(tcgross.Tk10_Val, '') = ISNULL(#tmpkeys.Tk10_Val, '')
+                   AND ISNULL(tcgross.Location_Id, 0) = ISNULL(#tmpkeys.Location_Id, 0)
                    AND tcgross.Is_Deleted = 0
             INNER JOIN CapsPay.Eo_Eor_Employee eor
                 ON tched.Eor_Employee_Id = eor.Eor_Employee_Id
@@ -669,7 +672,8 @@ BEGIN
                  max_work_date,
                  payType.Is_Holiday,
                  payType.Is_Vacation,
-                 payType.Is_Taxable
+                 payType.Is_Taxable,
+                 ISNULL(tcgross.Location_Id, #tmpkeys.Location_Id)
         UNION ALL
         SELECT DISTINCT
                tce.Timecard_Expense_Id,
@@ -692,7 +696,8 @@ BEGIN
                ISNULL(tce.Tk7_Val, #tmpkeys.Tk7_Val) AS Tk7_Val,
                ISNULL(tce.Tk8_Val, #tmpkeys.Tk8_Val) AS Tk8_Val,
                ISNULL(tce.Tk9_Val, #tmpkeys.Tk9_Val) AS Tk9_Val,
-               ISNULL(tce.Tk10_Val, #tmpkeys.Tk10_Val) AS Tk10_Val
+               ISNULL(tce.Tk10_Val, #tmpkeys.Tk10_Val) AS Tk10_Val,
+               ISNULL(tce.Location_Id, #tmpkeys.Location_Id) AS Location_Id
         FROM #tmpkeys
             INNER JOIN CapsPay.Tc_Timecard_Header tched
                 ON #tmpkeys.idtimecard_header = tched.Timecard_Header_Id
@@ -719,6 +724,7 @@ BEGIN
                    AND ISNULL(tce.Tk8_Val, '') = ISNULL(#tmpkeys.Tk8_Val, '')
                    AND ISNULL(tce.Tk9_Val, '') = ISNULL(#tmpkeys.Tk9_Val, '')
                    AND ISNULL(tce.Tk10_Val, '') = ISNULL(#tmpkeys.Tk10_Val, '')
+                   AND ISNULL(tce.Location_Id, 0) = ISNULL(#tmpkeys.Location_Id, 0)
                    AND tce.Is_Deleted = 0
             INNER JOIN CapsPay.Eo_Eor_Employee eor
                 ON tched.Eor_Employee_Id = eor.Eor_Employee_Id
@@ -742,7 +748,8 @@ BEGIN
                  max_work_date,
                  tce.Is_Holiday,
                  tce.Is_Vacation,
-                 tce.Is_Taxable
+                 tce.Is_Taxable,
+                 ISNULL(tce.Location_Id, #tmpkeys.Location_Id)
         UNION ALL
         SELECT DISTINCT
                tco.Timecard_Other_Pay_Id,
@@ -765,7 +772,8 @@ BEGIN
                ISNULL(tco.Tk7_Val, #tmpkeys.Tk7_Val) AS Tk7_Val,
                ISNULL(tco.Tk8_Val, #tmpkeys.Tk8_Val) AS Tk8_Val,
                ISNULL(tco.Tk9_Val, #tmpkeys.Tk9_Val) AS Tk9_Val,
-               ISNULL(tco.Tk10_Val, #tmpkeys.Tk10_Val) AS Tk10_Val
+               ISNULL(tco.Tk10_Val, #tmpkeys.Tk10_Val) AS Tk10_Val,
+               #tmpkeys.Location_Id AS Location_Id
         FROM #tmpkeys
             INNER JOIN CapsPay.Tc_Timecard_Header tched
                 ON #tmpkeys.idtimecard_header = tched.Timecard_Header_Id
@@ -785,6 +793,7 @@ BEGIN
                    AND ISNULL(tco.Tk9_Val, '') = ISNULL(#tmpkeys.Tk9_Val, '')
                    AND ISNULL(tco.Tk10_Val, '') = ISNULL(#tmpkeys.Tk10_Val, '')
                    AND ISNULL(#tmpkeys.min_work_date, '') = ISNULL(tco.Other_Pay_Date, '')
+                   --  AND ISNULL(tco.Location_Id,0) = ISNULL(#tmpkeys.Location_Id,0)
                    AND tco.Is_Deleted = 0
             INNER JOIN CapsPay.Eo_Eor_Employee eor
                 ON tched.Eor_Employee_Id = eor.Eor_Employee_Id
@@ -808,7 +817,8 @@ BEGIN
                  max_work_date,
                  tco.Is_Holiday,
                  tco.Is_Vacation,
-                 tco.Is_Taxable
+                 tco.Is_Taxable,
+                 #tmpkeys.Location_Id
     ) tmp
     GROUP BY tmp.idtimecard_header,
              tmp.idclient_prod_job_num,
@@ -824,7 +834,8 @@ BEGIN
              tmp.Tk7_Val,
              tmp.Tk8_Val,
              tmp.Tk9_Val,
-             tmp.Tk10_Val;
+             tmp.Tk10_Val,
+             tmp.Location_Id;
 
 
     --
@@ -1093,7 +1104,6 @@ BEGIN
          CompFee_CTE.min_work_date, CompFee_CTE.billing_state, CompFee_CTE.fee_wcomp, CompFee_CTE.Tk1_Val,
          CompFee_CTE.Tk2_Val, CompFee_CTE.Tk3_Val, CompFee_CTE.Tk4_Val, CompFee_CTE.Tk5_Val, CompFee_CTE.Tk6_Val,
          CompFee_CTE.Tk7_Val, CompFee_CTE.Tk8_Val, CompFee_CTE.Tk9_Val, CompFee_CTE.Tk10_Val);
-
 
 
 
@@ -2075,5 +2085,4 @@ BEGIN
     FROM #consolidated result
         LEFT JOIN #nonsymlistcalconinvoice nsf
             ON result.Location_Id = nsf.Location_Id;
-
 END;
