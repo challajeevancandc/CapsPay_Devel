@@ -596,11 +596,11 @@ public class TestController extends ErrorHandlingController {
         String methodName = "deleteReport";
         try {
             File resultFile = new File(environment.getProperty("FILESERVER_TMPPATH"), reportName + ".pdf");
-            if (resultFile.exists() && resultFile.getCanonicalPath().startsWith(environment.getProperty("FILESERVER_TMPPATH"))) {
+            if (resultFile.exists()) {
                 resultFile.delete();
                 commonDao.saveAPILog(methodName, "deleteFile", "deleted the file successfully: " + resultFile, null);
             } else {
-                commonDao.saveAPILog(methodName, "deleteFile", "could not delete the file : " + resultFile, null);
+                commonDao.saveAPILog(methodName, "deleteFile", "The given file does not exist" + resultFile, null);
             }
 
         } catch (Exception e) {
