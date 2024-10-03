@@ -242,10 +242,10 @@ public class UploadFileToS3Service {
 			}
 				
 			//Step 3 : Initiating Simple file upload
-			commonDao.saveScheduleJobLog(paramId, jobType, "Uploading file ref Id to FMS for "+paramId+" into orgid "+fileDataVO.getProjectOrganizationId());
+			commonDao.saveScheduleJobLog(paramId, jobType, "Uploading file ref Id to FMS for "+paramId+" into orgid "+fileDataVO.getProjectOrganizationId()+" and URL: "+fMSUploadUtilVO.getURL());
 			HttpResponse httpResponse =  HttpClientUtil.postAPI(fMSUploadUtilVO.getURL(), fMSUploadUtilVO.getBody(), fMSUploadUtilVO.getHeaders());
-			
-			commonDao.saveScheduleJobLog(paramId, jobType, "Simple file upload status  : "+ httpResponse.getStatusLine().getStatusCode());
+			String fMSUploadUtilObject=objectMapper.writeValueAsString(fMSUploadUtilVO);
+			commonDao.saveScheduleJobLog(paramId, jobType, "Simple file upload status  : "+ httpResponse.getStatusLine().getStatusCode()+"json object : "+fMSUploadUtilObject);
 			if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
 				commonDao.saveScheduleJobLog(paramId, jobType, "Successfully file uploaded to FMS for "+paramId);
 				//LOGGER.info("Successfully file uploaded to FMS - "+fileDataVO.getInvoiceGroupId());
