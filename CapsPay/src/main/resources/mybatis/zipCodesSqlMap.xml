@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="zipCodesSqlMap">
+    
+    <select id="getZipCodesList" parameterType="java.lang.Integer" resultType="com.capspay.dto.system.ZipCodesDto">
+		SELECT zc.Zip_Code_Id AS zipCodeId,
+			   zc.Zip_Code AS zipCode,
+			   zc.Location_Id AS locationId,
+			   sul.Loc_Code AS locationCode,
+			   sul.loc_name AS locationName,
+			   sul.Loc_State AS locationState,
+			   zc.Is_Deleted AS deleted,
+			   zc.Created_On AS createDatetime,
+			   zc.Update_Count AS updateCount,
+			   zc.Updated_On AS updateDatetime,
+			   zc.Updated_By AS updateUser,
+			   su.User_Id AS userId
+		FROM capspay.Zip_Codes zc
+				 LEFT JOIN capspay.Su_Location sul ON sul.Location_Id = zc.Location_Id AND sul.Is_Deleted = 0
+				 LEFT OUTER JOIN capspay.sys_security_user su ON su.security_user_id = zc.updated_by AND su.is_deleted = 0
+		WHERE zc.Location_Id = #{locationId}
+		  AND zc.Is_Deleted = 0
+    </select>
+
+</mapper>

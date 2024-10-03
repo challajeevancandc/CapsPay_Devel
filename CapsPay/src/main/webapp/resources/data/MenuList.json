@@ -110,6 +110,7 @@
 	{'text':"Lookup Table",'leaf':true,'iconCls':"table-icon",xtype:'system-lookuptbldetail'},
 	{'text':"Tracking-Key Sets",'leaf':true,'iconCls':"table-icon",xtype:'system-trackingkeysetdetail'},
 	{'text':"Locations",'leaf':true,'iconCls':"table-icon",xtype:'system-locationdetail'},
+	{'text':"Zip Codes",'leaf':true,'iconCls':"table-icon",xtype:'system-zipcodesdetail'},
 	{'text':"Expense Definitions",'leaf':true,'iconCls':"table-icon",xtype:'system-expdefinitiondetail'},
 	{'text':"Other Pay Definition",'leaf':true,'iconCls':"table-icon",xtype:'system-otherpaydefdetail'},
 	{'text':"Hire Locations",'leaf':true,'iconCls':"table-icon",xtype:'system-hirelocationdetail'},
