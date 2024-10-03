@@ -589,7 +589,7 @@ AS
                               CONVERT(VARCHAR(100), NULL) AS rate_group,
                               isnull(tcha.is_negative_adjustment, 0) AS is_negative_adjustment,
 							  su_loc.loc_code AS  Location_Id,
-							  IIF(tt.Timecard_Type='HRC',tcg.Work_End_Date,DATEADD(DAY, 6, tch.Start_Of_Week)) AS Week_ending_date
+							  IIF(tt.Timecard_Type='HRC',IIF(DATEPART(Dw, tcg.Work_End_Date) = 7, tcg.Work_End_Date, DATEADD(Dd, 7 - (DATEPART(Dw, tcg.Work_End_Date)),tcg.Work_End_Date)),DATEADD(DAY, 6, tch.Start_Of_Week)) AS Week_ending_date
                    FROM       #tmp_rate_group_tch_id
                    INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = #tmp_Rate_Group_Tch_Id.timecard_header_id
                                                                 AND tch.is_deleted = 0
@@ -724,7 +724,7 @@ AS
                               CONVERT(VARCHAR(100), NULL) AS rate_group,
                               isnull(tcha.is_negative_adjustment, 0),
 							  su_loc.loc_code AS  Location_Id,
-							  IIF(tt.Timecard_Type='HRC',tcg.Work_End_Date,DATEADD(DAY, 6, tch.Start_Of_Week)) AS week_ending_date
+							  IIF(tt.Timecard_Type='HRC',IIF(DATEPART(Dw, tcg.Work_End_Date) = 7, tcg.Work_End_Date, DATEADD(Dd, 7 - (DATEPART(Dw, tcg.Work_End_Date)),tcg.Work_End_Date)),DATEADD(DAY, 6, tch.Start_Of_Week)) AS week_ending_date
                    FROM       #tmp_rate_group_tch_id
                    INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = #tmp_Rate_Group_Tch_Id.timecard_header_id
                                                                 AND tch.is_deleted = 0
@@ -1117,7 +1117,7 @@ AS
                               CONVERT(VARCHAR(100), NULL) AS rate_group,
                               isnull(tcha.is_negative_adjustment, 0) AS is_negative_adjustment,
 							  su_loc.loc_code AS  Location_Id,
-							  IIF(tt.Timecard_Type='HRC',tcg.Work_End_Date,DATEADD(DAY, 6, tch.Start_Of_Week)) AS Week_ending_date
+							  IIF(tt.Timecard_Type='HRC',IIF(DATEPART(Dw, tcg.Work_End_Date) = 7, tcg.Work_End_Date, DATEADD(Dd, 7 - (DATEPART(Dw, tcg.Work_End_Date)),tcg.Work_End_Date)),DATEADD(DAY, 6, tch.Start_Of_Week)) AS Week_ending_date
                    FROM       Capspay.Pr_Invoice_Group ig
                    INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
                                                         AND inv.is_deleted = 0
@@ -1250,7 +1250,7 @@ AS
                               CONVERT(VARCHAR(100), NULL) AS rate_group,
                               isnull(tcha.is_negative_adjustment, 0),
 							  su_loc.loc_code AS  Location_Id,
-							  IIF(tt.Timecard_Type='HRC',tcg.Work_End_Date,DATEADD(DAY, 6, tch.Start_Of_Week)) AS Week_ending_date
+							  IIF(tt.Timecard_Type='HRC',IIF(DATEPART(Dw, tcg.Work_End_Date) = 7, tcg.Work_End_Date, DATEADD(Dd, 7 - (DATEPART(Dw, tcg.Work_End_Date)),tcg.Work_End_Date)),DATEADD(DAY, 6, tch.Start_Of_Week)) AS Week_ending_date
                    FROM       Capspay.Pr_Invoice_Group ig
                    INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
                                                         AND inv.is_deleted = 0
@@ -2198,7 +2198,25 @@ AS
 							   AND d.unionId = gross.union_local_id
                                AND d.is_negative_adjustment = gross.is_negative_adjustment
 
-      SELECT     '02-feedtot' AS record_type,
+	      DROP TABLE IF EXISTS #tmp_Tc_Timecard_Gross
+		  SELECT DISTINCT tcg.Timecard_Header_Id,tcg.Timecard_Day_Id,tcg.Work_End_Date,suloc.Loc_Code
+		  INTO #tmp_Tc_Timecard_Gross
+		  FROM #tmp_tch_keys tck
+		  JOIN CapsPay.Tc_Timecard_Header tch 
+		  ON tch.Timecard_Header_Id = tck.timecard_header_id
+		  AND tch.Is_Deleted=0
+		  JOIN  CapsPay.Tc_Timecard_Gross tcg 
+		  ON tcg.Timecard_Header_Id = tch.timecard_header_id
+		  AND tcg.Is_Deleted=0
+		  JOIN CapsPay.Su_Location suloc
+		  ON suloc.Location_Id = tcg.Location_Id
+		  AND suloc.Is_Deleted=0
+
+
+
+
+
+      SELECT   DISTINCT  '02-feedtot' AS record_type,
                  inv.invoice_num AS invoice_num,
                  invb.batch_id AS batch_id,
                  un.description AS union_name,
@@ -2230,8 +2248,8 @@ AS
                  CONVERT(DECIMAL(18, 2), 0) AS dues,
                  CONVERT(DECIMAL(18, 2), 0) AS deductions_401k,
                  CONVERT(DECIMAL(18, 2), 0) AS IAP,
-				 ''AS  Location_Id,
-				 '' AS  Week_ending_date
+				 tcg.Loc_Code AS  Location_Id,
+				IIF(tt.Timecard_Type='HRC',IIF(DATEPART(Dw, tcg.Work_End_Date) = 7, tcg.Work_End_Date, DATEADD(Dd, 7 - (DATEPART(Dw, tcg.Work_End_Date)),tcg.Work_End_Date)),DATEADD(DAY, 6, tch.Start_Of_Week)) AS Week_ending_date
       INTO       #tmp_fringe_results
       FROM       #tmp_tch_keys tchk
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tchk.timecard_header_id
@@ -2244,6 +2262,9 @@ AS
                                                 AND ig.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                 AND tcd.is_deleted = 0
+      INNER JOIN #tmp_Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+	                                   AND tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
+									   --AND tcg.Is_Deleted=0    
       INNER JOIN Capspay.Tc_Fringe tcf ON tch.timecard_header_id = tcf.timecard_header_id
                                           AND tcf.timecard_day_id = tcd.timecard_day_id
                                           AND tcf.is_deleted = 0
@@ -2325,6 +2346,8 @@ AS
                    tcf.timecard_header_id,
                    tcd.timecard_day_id) AS max_fringe_effective_date ON max_fringe_effective_date.timecard_header_id = tcf.timecard_header_id
                                                                         AND max_fringe_effective_date.timecard_day_id = tcf.timecard_day_id
+      LEFT JOIN CapsPay.Tc_Timecard_Type tt ON tt.Timecard_Type_Id = tch.Timecard_Type_Id
+	        AND tt.Is_Deleted=0
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                AND tcha.is_deleted = 0
       WHERE      (frl.is_pay_to_employee = 0
@@ -2354,7 +2377,9 @@ AS
         END,
         concat(ps.last_name, iif(ps.last_name IS NULL, '', ', '), ps.first_name, iif(ps.middle_initial IS NULL, '', ' ' + ps.middle_initial)),
         sched_occ.description,
-        isnull(tcha.is_negative_adjustment, 0)
+        isnull(tcha.is_negative_adjustment, 0),
+		tcg.Loc_Code,
+		IIF(tt.Timecard_Type='HRC',IIF(DATEPART(Dw, tcg.Work_End_Date) = 7, tcg.Work_End_Date, DATEADD(Dd, 7 - (DATEPART(Dw, tcg.Work_End_Date)),tcg.Work_End_Date)),DATEADD(DAY, 6, tch.Start_Of_Week))
 
       SELECT *
       INTO   #tmp_results
@@ -2507,7 +2532,9 @@ AS
                                           t3.schedule_occupation_id,
                                           t3.rate_group,
                                           COALESCE(t1.fringe_amount, 0) AS amount,
-                                          t3.is_negative_adjustment
+                                          t3.is_negative_adjustment,
+										  t3.Week_ending_date,
+										  t3.Location_Id
                                FROM       #tmp_fringe_results t1
                                RIGHT JOIN (SELECT     DISTINCT
                                                       ft.fringe_type_desc,
@@ -2516,7 +2543,9 @@ AS
                                                       t1.ssn,
                                                       t1.schedule_occupation_id,
                                                       t1.rate_group,
-                                                      t1.is_negative_adjustment
+                                                      t1.is_negative_adjustment,
+													  t1.Week_ending_date,
+													  t1.Location_Id
                                            FROM       #tmp_fringe_results t1
                                            CROSS JOIN #tmp_fringe_types ft) t3 ON t1.fringe_type_desc = t3.fringe_type_desc
                                                                                   AND t1.invoice_num = t3.invoice_num
@@ -2524,13 +2553,18 @@ AS
                                                                                   AND t1.ssn = t3.ssn
                                                                                   AND t1.schedule_occupation_id = t3.schedule_occupation_id
                                                                                   AND isnull(t1.rate_group, '') = isnull(t3.rate_group, '')
-                                                                                  AND t1.is_negative_adjustment = t3.is_negative_adjustment) t2
+                                                                                  AND t1.is_negative_adjustment = t3.is_negative_adjustment
+																				  AND t1.Week_ending_date=t3.Week_ending_date
+																				  AND ISNULL(t1.Location_Id,'')=ISNULL(t3.Location_Id,'')) t2
                        WHERE  t2.invoice_num = #tmp_Results.invoice_num
                               AND t2.union_id = #tmp_Results.union_id
                               AND t2.ssn = #tmp_Results.ssn
                               AND t2.schedule_occupation_id = #tmp_Results.schedule_occupation_id
                               AND isnull(t2.rate_group, '') = isnull(#tmp_Results.rate_group, '')
                               AND t2.is_negative_adjustment = #tmp_Results.is_negative_adjustment
+							  AND t2.Week_ending_date=#tmp_results.Week_ending_date
+							  AND ISNULL(t2.Location_Id,'')=ISNULL(#tmp_results.Location_Id,'')
+							  
                        ORDER  BY
                         t2.fringe_type_desc
                        FOR Xml Path ('')), 1, 0, '')))
@@ -2541,6 +2575,8 @@ AS
                                        AND #tmp_Fringe_Results.schedule_occupation_id = #tmp_Results.schedule_occupation_id
                                        AND isnull(#tmp_Fringe_Results.rate_group, '') = isnull(#tmp_Results.rate_group, '')
                                        AND #tmp_Fringe_Results.is_negative_adjustment = #tmp_Results.is_negative_adjustment
+									   AND #tmp_fringe_results.Week_ending_date=#tmp_results.Week_ending_date
+									   AND ISNULL(#tmp_fringe_results.Location_Id,'')=ISNULL(#tmp_results.Location_Id,'')
       WHERE     #tmp_Results.record_type = '01-empdtl'
       ORDER     BY
         1,
