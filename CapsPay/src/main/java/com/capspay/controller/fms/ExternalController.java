@@ -6945,23 +6945,6 @@ public class ExternalController extends ErrorHandlingController {
         return response;
     }
 
-    @RequestMapping(value = "/externalController/deleteReport", method = RequestMethod.POST, headers = "Accept=application/json")
-    public void deleteReport(@RequestParam String reportName) throws Exception {
-        String methodName = "deleteReport";
-        try {
-            File resultFile = new File(environment.getProperty("FILESERVER_TMPPATH"), reportName + ".pdf");
-            if (resultFile.exists() && resultFile.getCanonicalPath().startsWith(environment.getProperty("FILESERVER_TMPPATH"))) {
-                resultFile.delete();
-                commonDao.saveAPILog(methodName, "deleteFile", "deleted the file successfully: " + resultFile, null);
-            } else {
-                commonDao.saveAPILog(methodName, "deleteFile", "could not delete the file : " + resultFile, null);
-            }
-
-        } catch (Exception e) {
-            commonDao.saveAPILog(methodName, "deleteFile", "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(), null);
-        }
-    }
-
     @RequestMapping(value = "/externalController/getContractExpenseScaleRate", method = RequestMethod.POST, headers = "Accept=application/json")
     public Map<String, Object> getContractExpenseScaleRate(@RequestBody Map<String, Object> params) throws Exception {
         Map<String, Object> responseParams = new LinkedHashMap<String, Object>();
