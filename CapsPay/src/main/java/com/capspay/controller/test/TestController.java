@@ -45,6 +45,7 @@ import org.springframework.core.env.Environment;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -590,7 +591,22 @@ public class TestController extends ErrorHandlingController {
         AddressVerificationData avd = symmetryAddressVerificationServiceImpl.geoCodeAddress(addressVerificationData);
         return avd;
     }
+    @RequestMapping(value = "/externalController/deleteReport", method = RequestMethod.POST, headers = "Accept=application/json")
+    public void deleteReport(@RequestParam String reportName) throws Exception {
+        String methodName = "deleteReport";
+        try {
+            File resultFile = new File(environment.getProperty("FILESERVER_TMPPATH"), reportName + ".pdf");
+            if (resultFile.exists() && resultFile.getCanonicalPath().startsWith(environment.getProperty("FILESERVER_TMPPATH"))) {
+                resultFile.delete();
+                commonDao.saveAPILog(methodName, "deleteFile", "deleted the file successfully: " + resultFile, null);
+            } else {
+                commonDao.saveAPILog(methodName, "deleteFile", "could not delete the file : " + resultFile, null);
+            }
 
+        } catch (Exception e) {
+            commonDao.saveAPILog(methodName, "deleteFile", "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(), null);
+        }
+    }
 
 }
 
