@@ -30,7 +30,7 @@ CREATE PROCEDURE [CapsPay].[rp_union_new_excel] @P_Office              TINYINT,
                                                 @P_User_Id             INT,
                                                 @P_Eor_Id              TINYINT
 AS
-  BEGIN
+    BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
@@ -1780,7 +1780,8 @@ AS
            schedule_occupation_id BIGINT,
            min_work_date          DATE,
            max_work_date          DATE,
-		   Week_ending_date       DATE 
+		   Week_ending_date       DATE,
+		   Location_Id VARCHAR(500)
         )
 
       INSERT INTO #tmp_work_dates
@@ -1806,7 +1807,8 @@ AS
              #tmp_Gross_Lines.schedule_occupation_id,
              #tmp_Gross_Lines.work_start_date AS min_work_date,
              #tmp_Gross_Lines.work_end_date AS max_work_date,
-			 #tmp_Gross_Lines.Week_ending_date
+			 #tmp_Gross_Lines.Week_ending_date,
+			 Location_Id
       FROM   #tmp_gross_lines
 
       CREATE TABLE #generic_gross_dates_stuff
@@ -1819,7 +1821,8 @@ AS
            dt                     INT,
            dm                     INT,
            dy                     INT,
-		   Week_ending_date       DATE 
+		   Week_ending_date       DATE,
+		   location_id VARCHAR(500)
         )
 
       SET @V_Pay_Sheets=(SELECT COUNT(*)
@@ -1846,7 +1849,8 @@ AS
                          DATENAME(Day, DATEADD(Day, @I, @V_Min_Work_Date)) AS dt,
                          MONTH(DATEADD(Day, @I, @V_Min_Work_Date)) AS dm,
                          YEAR(DATEADD(Day, @I, @V_Min_Work_Date)) AS dy,
-						 Week_ending_date
+						 Week_ending_date,
+						 Location_Id
                   FROM   #tmp_work_dates
                   WHERE  #tmp_Work_Dates.rownum = @J
 
@@ -1869,7 +1873,7 @@ AS
       SELECT DISTINCT
              t2.aggregate_by,
              t2.ssn,
-             t2.schedule_occupation_id,
+             t2.schedule_occupation_id,t2.location_id,
              dense_rank()
                OVER(
                  ORDER BY dy, dm) AS rk,
@@ -1882,6 +1886,7 @@ AS
                                                 AND t1.dm = t2.dm
                                                 AND t1.dy = t2.dy
 												AND t1.Week_ending_date=t2.Week_ending_date
+												AND t1.location_id=t2.location_id
                                          GROUP  BY
                                           dt
                                          ORDER  BY
@@ -1898,7 +1903,7 @@ AS
       SELECT DISTINCT
              t2.aggregate_by,
              t2.ssn,
-             t2.schedule_occupation_id,
+             t2.schedule_occupation_id,t2.location_id,
              dense_rank()
                OVER(
                  ORDER BY t2.dy) AS rk,
@@ -1909,6 +1914,7 @@ AS
                                   AND t1.schedule_occupation_id = t2.schedule_occupation_id
                                   AND t1.dy = t2.dy
 								  AND t1.Week_ending_date=t2.Week_ending_date
+								  AND t1.location_id=t2.location_id
                            ORDER  BY
                             t1.rk
                            FOR Xml Path('')), 1, 1, ''), '/', t2.dy) AS returnval,
@@ -1923,13 +1929,14 @@ AS
       SELECT DISTINCT
              t2.aggregate_by,
              t2.ssn,
-             t2.schedule_occupation_id,
+             t2.schedule_occupation_id,t2.location_id,
              STUFF((SELECT concat(',', t1.returnval)
                     FROM   #generic_dates_stuff3 t1
                     WHERE  t1.aggregate_by = t2.aggregate_by
                            AND t1.ssn = t2.ssn
                            AND t1.schedule_occupation_id = t2.schedule_occupation_id
 						   AND t1.Week_ending_date=t2.Week_ending_date
+						   AND t1.location_id=t2.location_id
                     ORDER  BY
                      t1.rk
                     FOR Xml Path('')), 1, 1, '') AS returnval,
@@ -1938,7 +1945,7 @@ AS
       FROM   #generic_dates_stuff3 t2
 
       CREATE INDEX Ix_#generic_dates_stuff4
-        ON #generic_dates_stuff4(aggregate_by, ssn, schedule_occupation_id)
+        ON #generic_dates_stuff4(aggregate_by, ssn, schedule_occupation_id,location_id)
         Include(Returnval)
 
       ---------------------------------------------------------------------------------------
@@ -2117,12 +2124,20 @@ AS
 		contractId,
 		unionId,
 		a.Timecard_Header_Id
-
+		DROP TABLE IF EXISTS #pensionablewages
+		SELECT batch_id,timecard_header_id,eor_employee_id,invoice_num,is_negative_adjustment,
+		SUM(Pensionalable_wages) AS Pensionalable_wages
+		INTO #pensionablewages
+		FROM #tmp_gross_lines
+		GROUP BY batch_id,timecard_header_id,eor_employee_id,invoice_num,is_negative_adjustment
+		
+		--SELECT * FROM #tmp_gross_results
       SELECT     gross.*,
-                 d.union_dues AS dues,
-                 [d].[401k] AS deductions_401k,
-                 d.iap_amount AS IAP,
-                 d.leg_edu AS leg_edu
+	  d.union_dues,d.[401k],d.leg_edu AS legd,gross.pension_gross AS pg,
+				CONVERT(DECIMAL(20,2),IIF(ISNULL(pw.Pensionalable_wages,0.00)=0.00,0.00,(gross.pension_gross/pw.Pensionalable_wages)*d.union_dues)) AS dues,
+				CONVERT(DECIMAL(20,2),IIF(ISNULL(pw.Pensionalable_wages,0.00)=0.00,0.00,(gross.pension_gross/pw.Pensionalable_wages)*d.[401k])) AS deductions_401k,
+ 				CONVERT(DECIMAL(20,2),IIF(ISNULL(pw.Pensionalable_wages,0.00)=0.00,0.00,(gross.pension_gross/pw.Pensionalable_wages)*d.iap_amount)) AS IAP,
+				CONVERT(DECIMAL(20,2),IIF(ISNULL(pw.Pensionalable_wages,0.00)=0.00,0.00,(gross.pension_gross/pw.Pensionalable_wages)*d.leg_edu)) AS leg_edu
       INTO       #tmp_gross_results
       FROM       (SELECT '01-empdtl' AS record_type,
                          tcg.invoice_num AS invoice_num,
@@ -2189,14 +2204,19 @@ AS
 				   tcg.Location_Id,
 				   tcg.Week_ending_date
 				   ) gross
+				   
       INNER JOIN #tmp_ded d ON d.batch_id = gross.batch_id
 							   AND d.Timecard_Header_Id = gross.timecard_header_id
 	                           AND d.Eor_Employee_Id=gross.eor_employee_id
                                AND d.invoice_num = gross.invoice_num
                                AND d.schedule_occupation_id = gross.schedule_occupation_id
 							   AND d.contractId = gross.contract_id
-							   AND d.unionId = gross.union_local_id
+							   AND d.unionId = gross.union_local_id							   
                                AND d.is_negative_adjustment = gross.is_negative_adjustment
+		INNER JOIN #pensionablewages pw ON pw.timecard_header_id=gross.timecard_header_id
+		AND pw.is_negative_adjustment=gross.is_negative_adjustment
+
+		
 
 	      DROP TABLE IF EXISTS #tmp_Tc_Timecard_Gross
 		  SELECT DISTINCT tcg.Timecard_Header_Id,tcg.Timecard_Day_Id,tcg.Work_End_Date,suloc.Loc_Code
@@ -2466,6 +2486,7 @@ AS
              INNER JOIN #generic_dates_stuff4 wd ON wd.ssn = t.ssn
                                                     AND wd.schedule_occupation_id = t.schedule_occupation_id
 													AND wd.Week_ending_date=t.Week_ending_date
+													AND wd.location_id=t.Location_Id
                                                     AND isnull(wd.aggregate_by, '') = CASE @P_Aggregate_By
                                                                                         WHEN 'Invoice' THEN
                                                                                           CONVERT(VARCHAR(255), t.invoice_num)
@@ -2508,7 +2529,7 @@ AS
              FROM   #tmp_fringe_types
              ORDER  BY
              #tmp_fringe_types.fringe_type_desc
-             FOR Xml Path ('')), 1, 0, '')))
+             FOR Xml Path ('')), 1, 0, '')));
 
       INSERT #tmpexport
       SELECT    DISTINCT
@@ -2580,13 +2601,14 @@ AS
       WHERE     #tmp_Results.record_type = '01-empdtl'
       ORDER     BY
         1,
-        2
-
+        2;
+		
       SELECT REPLACE(#tmpexport.output_record,'&amp;','&')
       FROM   #tmpexport
       ORDER  BY
         #tmpexport.record_order,
         #tmpexport.output_sort
+
 
       IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
         DROP TABLE #tmp_gross_lines
@@ -2665,4 +2687,4 @@ AS
 
       IF OBJECT_ID('tempdb..#tmp_fringe_types') IS NOT NULL
         DROP TABLE #tmp_fringe_types
-  END 
+  END
