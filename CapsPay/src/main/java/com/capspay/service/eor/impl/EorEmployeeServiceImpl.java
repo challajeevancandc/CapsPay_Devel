@@ -201,7 +201,6 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 
 	@Override
 	public EorEmployeeDataDto saveOrUpdateEorEmployeeData(EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
-		logger.info("EorEmployeeServiceImpl -> saveOrUpdateEorEmployeeData");
 		try {
 		
 			if(eorEmployeeDataDto.getEorEmployeeMasterId() == null &&  eorEmployeeDataDto.getSsn()!=null) {
@@ -210,6 +209,24 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				if(mp!=null) {
 				eorEmployeeDataDto.setEorEmployeeMasterId(Integer.valueOf(mp.get("masterId")+""));
 				eorEmployeeDataDto.setUpdateCount(Integer.valueOf(mp.get("updateCount")+""));
+				}else if(CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase("US") && CommonUtil.nullCheck(eorEmployeeDataDto.getEmployeeStatus()).equalsIgnoreCase("A")) {
+						AddressVerificationData avd = new AddressVerificationData();
+						avd.setOriginalAddress1(eorEmployeeDataDto.getpAddressLine1());
+						avd.setOriginalAddress2(EMPTY_STRING);
+						avd.setOriginalCity(eorEmployeeDataDto.getpCity());
+						avd.setOriginalState(eorEmployeeDataDto.getpState());
+						avd.setOriginalZip(eorEmployeeDataDto.getpZip());
+					eorEmployeeDataDto.setpAddressLine1(getFormattedAddress((eorEmployeeDataDto.getpAddressLine1() != null ? eorEmployeeDataDto.getpAddressLine1() : CommonUtil.nullCheck(eorEmployeeDataDto.getMailingAddressLine1()))));
+						avd.setOriginalAddress(eorEmployeeDataDto.getpAddressLine1()
+								+ STR_COMMA_SPACE + EMPTY_STRING
+								+ STR_COMMA_SPACE + eorEmployeeDataDto.getpCity()
+								+ STR_COMMA_SPACE + eorEmployeeDataDto.getpState()
+								+ STR_COMMA_SPACE + eorEmployeeDataDto.getpZip());
+						avd = addressVerificationService.geoCodeAddress(avd);
+						if(!avd.isGeoCoded()){
+							eorEmployeeDataDto.setAddressMessage("Error in "+ (eorEmployeeDataDto.getpAddressLine1() != null ? "Permanent" : "Mailing")+" Address");
+							throw new Exception(ApplicationConstants.GEOCODE_ADDRESS_VALIDATION);
+						}
 				}
 			}
 			Integer empDeleted=eorEmployeeDataDto.getDeleted();
