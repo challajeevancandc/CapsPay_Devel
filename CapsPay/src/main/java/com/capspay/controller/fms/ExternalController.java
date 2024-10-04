@@ -2497,7 +2497,7 @@ public class ExternalController extends ErrorHandlingController {
             try {
                 if (eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US")) {
                     AddressVerificationData avd = getAddressVerificationData(eorEmployeeDataDto);
-                    avd = addressVerificationService.geoCodeAddress(avd);
+                    avd = addressVerificationService.geoCodeAddressNew(avd);
                     if (avd.isGeoCoded()) {
                         eorEmployeeDataDto.setpAddressLine1(avd.getNormalizedAddress1());
                         eorEmployeeDataDto.setpCity(avd.getNormalizedCity());
@@ -2740,7 +2740,7 @@ public class ExternalController extends ErrorHandlingController {
                 try {
                     if (eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US")) {
                         AddressVerificationData avd = getAddressVerificationData(eorEmployeeDataDto);
-                        avd = addressVerificationService.geoCodeAddress(avd);
+                        avd = addressVerificationService.geoCodeAddressNew(avd);
                         if (avd.isGeoCoded()) {
                             eorEmployeeDataDto.setpAddressLine1(avd.getNormalizedAddress1());
                             eorEmployeeDataDto.setpCity(avd.getNormalizedCity());
@@ -2929,7 +2929,8 @@ public class ExternalController extends ErrorHandlingController {
                             + ApplicationConstants.STR_COMMA_SPACE + w4FormData.getState()
                             + ApplicationConstants.STR_COMMA_SPACE + w4FormData.getZip());
 
-                    avd = addressVerificationService.geoCodeAddress(avd);
+
+                avd = addressVerificationService.geoCodeAddressNew(avd);
                     if (avd.isGeoCoded()) {
                         w4FormData.setAddressLine1(avd.getNormalizedAddress1());
                         w4FormData.setCity(avd.getNormalizedCity());

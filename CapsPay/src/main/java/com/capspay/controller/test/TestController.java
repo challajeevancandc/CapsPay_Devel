@@ -15,6 +15,7 @@ import com.capspay.service.client.ClientService;
 import com.capspay.service.client.ProjectService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.capspay.service.symmetry.impl.SymmetryAddressVerificationServiceImpl;
+import com.capspay.service.test.TestService;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.URLConstants;
@@ -61,6 +62,9 @@ public class TestController extends ErrorHandlingController {
     @Autowired
     private ProjectService projectService;
 
+
+    @Autowired
+    private TestService testService;
 
     @Autowired
     Environment environment;
@@ -529,6 +533,63 @@ public class TestController extends ErrorHandlingController {
         return responseStr;
     }
 
+    @RequestMapping(value = "/testController/geoCodeService", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody AddressVerificationData geoCodeService(@RequestBody AddressVerificationData addressVerificationData) throws STEException {
+        AddressVerificationData avd = symmetryAddressVerificationServiceImpl.geoCodeAddressNew(addressVerificationData);
+        return avd;
+    }
+
+
+    @RequestMapping(value = "/testController/geoCodeServiceAddressesValidation", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody List<Map<String, String>> geoCodeServiceAddressesValidation(@RequestBody Map<String, Object> input) throws STEException {
+        try {
+
+            List<Map<String, String>> addressDetails = testService.getEmployeeAddressDetails(input);
+            String methodName = new Throwable().getStackTrace()[0].getMethodName();
+            commonDao.saveAPILog(methodName,"getAddressDetailsSize" ,"Size of address list fetched from DB: "+addressDetails.size(), null);
+            List<Map<String, String>> mismatchAddressDetails = new ArrayList<>();
+            for (Map<String, String> addressDetail : addressDetails) {
+                AddressVerificationData addressVerificationData = new AddressVerificationData();
+                addressVerificationData.setOriginalAddress1(addressDetail.get("addrLine1"));
+                addressVerificationData.setOriginalAddress2(addressDetail.get("addrLine2"));
+                addressVerificationData.setOriginalState(addressDetail.get("state"));
+                addressVerificationData.setOriginalCity(addressDetail.get("city"));
+                addressVerificationData.setOriginalZip(addressDetail.get("zip"));
+                AddressVerificationData avd = symmetryAddressVerificationServiceImpl.geoCodeAddressNew(addressVerificationData);
+                String address1 = "".equals(CommonUtil.nullCheck(avd.getOriginalAddress1()))? "" : avd.getOriginalAddress1();
+                String address2 = "".equals(CommonUtil.nullCheck(avd.getOriginalAddress2()))? "" : avd.getOriginalAddress2();
+                String normalizedCity = "".equals(CommonUtil.nullCheck(avd.getNormalizedCity()))? "" : avd.getNormalizedCity();
+                String normalizedState = "".equals(CommonUtil.nullCheck(avd.getNormalizedState()))? "" : avd.getNormalizedState();
+                String zip = "".equals(CommonUtil.nullCheck(avd.getNormalizedZip()))? "" : avd.getNormalizedZip();
+                String geoCode = "".equals(CommonUtil.nullCheck(avd.getLocationCode()))? "" : avd.getLocationCode();
+                String muniCode = "".equals(CommonUtil.nullCheck(avd.getMunicipalityCode())) ? "" : avd.getMunicipalityCode();
+                String transitCode = "".equals(CommonUtil.nullCheck(avd.getTransitDistrictCode())) ? "" : avd.getTransitDistrictCode();
+                String schoolCode = "".equals(CommonUtil.nullCheck(avd.getSchoolDistrictCode())) ? "" : avd.getSchoolDistrictCode();
+                if (address1.equalsIgnoreCase(CommonUtil.nullCheck(addressDetail.get("addrLine1")))
+                        && address2.equalsIgnoreCase(CommonUtil.nullCheck(addressDetail.get("addrLine2")))
+                        && normalizedCity.equalsIgnoreCase(CommonUtil.nullCheck(addressDetail.get("city")))
+                        && normalizedState.equalsIgnoreCase(CommonUtil.nullCheck(addressDetail.get("state")))
+                        && zip.equalsIgnoreCase(CommonUtil.nullCheck(addressDetail.get("zip")))
+                        && (!muniCode.trim().equalsIgnoreCase(CommonUtil.nullCheck(addressDetail.get("municipalityCode").trim()))
+                        || !schoolCode.trim().equalsIgnoreCase(CommonUtil.nullCheck(addressDetail.get("schoolDistrictCode").trim()))
+                        || !geoCode.trim().equalsIgnoreCase(CommonUtil.nullCheck(addressDetail.get("geoCode").trim()))
+                        || !transitCode.trim().equalsIgnoreCase(CommonUtil.nullCheck(addressDetail.get("transitDistrictCode").trim())))) {
+                    addressDetail.put("responseGeoCode",geoCode);
+                    addressDetail.put("responseLocationCode",avd.getLocationCode());
+                    addressDetail.put("responseLocationCodeFull",avd.getLocationCodeFull());
+                    addressDetail.put("responseMunicipalityCode",muniCode);
+                    addressDetail.put("responseSchoolDistrictCode",schoolCode);
+                    addressDetail.put("responseTransitCode",transitCode);
+                    addressDetail.put("addressId",String.valueOf(addressDetail.get("addressId")));
+                    mismatchAddressDetails.add(addressDetail);
+                }
+            }
+            commonDao.saveAPILog(methodName,"getMismatchAddressDetailsSize" ,"Size of mismatch address list fetched from DB: "+mismatchAddressDetails.size(), null);
+            return mismatchAddressDetails;
+        }catch (Exception e){
+            throw new STEException("Error while verifying mismatch address details" + e.getMessage());
+        }
+    }
 
     @RequestMapping(value = "/testController/downloadCheckStub", method = RequestMethod.POST, headers = "Accept=application/json")
     @ResponseBody
@@ -607,6 +668,5 @@ public class TestController extends ErrorHandlingController {
             commonDao.saveAPILog(methodName, "deleteFile", "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(), null);
         }
     }
-
 }
 
