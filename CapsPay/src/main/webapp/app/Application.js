@@ -226,6 +226,7 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.adminview.system.paytypemapping.PayTypeMapping',
               'CapsPay.view.adminview.system.systemprinters.SystemPrinter',
               'CapsPay.view.adminview.system.taxstates.TaxStates',
+			  'CapsPay.view.adminview.system.zipcodes.ZipCodes',
 			   /*Reports views*/
               'CapsPay.view.adminview.reports.reportgroup.ReportGroup',
               'CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetail',
