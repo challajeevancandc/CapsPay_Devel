@@ -2929,7 +2929,7 @@ public class ExternalController extends ErrorHandlingController {
                             + ApplicationConstants.STR_COMMA_SPACE + w4FormData.getState()
                             + ApplicationConstants.STR_COMMA_SPACE + w4FormData.getZip());
 
-                    avd = addressVerificationService.geoCodeAddressNew(avd);
+                    avd = addressVerificationService.geoCodeAddress(avd);
                     if (avd.isGeoCoded()) {
                         w4FormData.setAddressLine1(avd.getNormalizedAddress1());
                         w4FormData.setCity(avd.getNormalizedCity());
