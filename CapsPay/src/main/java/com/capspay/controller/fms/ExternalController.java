@@ -1277,6 +1277,7 @@ public class ExternalController extends ErrorHandlingController {
     @ResponseBody
     public Integer updateAutomationTimecards(@RequestBody AutomationInput inputJson) {
         logger.debug("fmsController -> updateAutomationTimecards");
+        String methodName = new Throwable().getStackTrace()[0].getMethodName();
         AutomationInput input = null;
         ObjectMapper mapper = new ObjectMapper();
         Long payrollInputId = 0L;
@@ -1289,6 +1290,7 @@ public class ExternalController extends ErrorHandlingController {
 
         } catch (Exception e) {
             logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+            commonDao.saveAPILog(methodName,"processReviewTimecards", "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + ExceptionUtils.getStackTrace(e), CommonUtil.nullCheck(input.getIpcpUser()).toString());
         } finally {
             return payrollInputId > 0 ? 1 : 0;
         }
@@ -2629,6 +2631,7 @@ public class ExternalController extends ErrorHandlingController {
         // Get the date today using Calendar object.
         Date today = Calendar.getInstance().getTime();
         String effectiveDate = df.format(today);
+        Integer checkAddressFlag = 0;
         String errMsg = ApplicationConstants.EMPTY_STRING, emptyString = ApplicationConstants.EMPTY_STRING, errorMessage = ApplicationConstants.EMPTY_STRING;
         List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(i9FormData.getEorId(), i9FormData.getEorEmployeeId());
         if (!eorEmployeeDataDtos.isEmpty()) {
@@ -2822,8 +2825,7 @@ public class ExternalController extends ErrorHandlingController {
                     eorEmployeeDataDto.setpState(emptyString.equals(CommonUtil.nullCheck(i9FormData.getState())) ? "" : i9FormData.getState());
                     eorEmployeeDataDto.setpZip(emptyString.equals(CommonUtil.nullCheck(i9FormData.getZip())) ? "" : i9FormData.getZip());
                     eorEmployeeDataDto.setPermanentAddressIsLatest(1);
-                    String noteMsg = "The Address has been modified in the batch : " + capspayTrackingId;
-                    this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), noteMsg);
+                    checkAddressFlag = 1;
                 }
                 //Checking I9 Employee Validation
                 if (i9FormData != null) {
@@ -2836,6 +2838,10 @@ public class ExternalController extends ErrorHandlingController {
                     } else if (eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("A")) {
                         throw new Exception("Validation Failed : " + errMsg + " | " + capspayTrackingId + " | I9-A");
                     }
+                }
+                if(emptyString.equals(errMsg.trim()) && checkAddressFlag == 1){
+                    String noteMsg = CommonUtil.nullCheck(i9FormData.getSource()).equalsIgnoreCase("IPCP") ? "The Address has been modified by " +i9FormData.getSource()+" in the batch : " + capspayTrackingId : "The Address has been modified by " +i9FormData.getSource();
+                    this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), noteMsg);
                 }
                 if (eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("D")) {
                     eorEmployeeDataDto.setIsCompletedI9Received(0);
