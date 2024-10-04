@@ -940,7 +940,7 @@ import com.capspay.dao.common.CommonDao;
 					tax.setAmountCalculatedOn(eorTax.getTaxSubjectWages());
 					
 					if (eorTax.getTaxId().contains("-SIT-") && (eorTax.getIsCourtesyTax() != null && eorTax.getIsCourtesyTax() == 1)) {
-						tax.setAmountCalculatedOn(eorTax.getTaxGrossWages());
+						tax.setAmountCalculatedOn(eorTax.getTaxGrossSubjectWages());
 					}
 
 					if (eorTax.getTaxAmount().compareTo(BigDecimal.ZERO) == 0 && eorTax.getTaxGrossSubjectWages().compareTo(BigDecimal.ZERO) == 0 && eorTax.getTaxId().contains("-SIT-")) {

@@ -616,4 +616,5 @@ public class BatchDaoImpl implements BatchDao {
 		List<TimecardPaidGrossHeaderDto> timecardPaidGrossHeaderDtos =  sessionTemplate.selectList("batchSqlMap.isBatchHasTimecards", batchId);
 		return timecardPaidGrossHeaderDtos;
 	}
+
 }
