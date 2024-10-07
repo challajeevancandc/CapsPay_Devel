@@ -340,6 +340,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			}
 
 			// Save/Update
+			if(CommonUtil.nullCheck(projectDto.getExtrasProjectTypeId()) == 0 && CommonUtil.nullCheck(projectDto.getIsExternalUser()) == 1){
+				projectDto.setExtrasProjectTypeId(project.getExtrasProjectTypeId());
+			}
 			if (projectDto.getProjectId() == null || projectDto.getProjectId() <= 0) {
 				if(projectDto.getIsTaxIncentiveProject() == null && projectDto.getIsExternalUser() != 1){		
 					throw new Exception("Cannot create project - Tax Incentive Project must be choosen");
@@ -1297,7 +1300,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						return message;
 					}
 				}
-
+				if(CommonUtil.nullCheck(projectDto.getContractTypeId()) == ApplicationConstants.EXTRAS_CONTRACT_TYPE_ID && CommonUtil.nullCheck(projectDto.getExtrasProjectTypeId()) == 0 ){
+					throw new Exception("Extras Project Type is mandatory for Extras Contract Type");
+				}
 			}
 			return message;
 		} catch (Exception e) {
@@ -1659,6 +1664,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			}
 
 			// Save/Update
+			if(projectDto.getIsExternalUser() == 1 && CommonUtil.nullCheck(projectDto.getExtrasProjectTypeId()) == 0){
+				projectDto.setExtrasProjectTypeId(project.getExtrasProjectTypeId());
+			}
 			if (projectDto.getProjectId() == null || projectDto.getProjectId() <= 0) {
 				if (projectDto.getIsTaxIncentiveProject() == null && projectDto.getIsExternalUser() != 1) {
 					throw new Exception("Cannot create project - Tax Incentive Project must be choosen");
