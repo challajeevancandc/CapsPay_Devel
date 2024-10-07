@@ -415,6 +415,22 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxModel', {
 				"iso" : "CA",
 				"name" : "YUKON"
 			}]
+		},
+		employeeCitizenStatusList : {
+			fields : ['citizenId', 'citizenDes'],
+			data : [{
+				"citizenId" : "C",//1
+				"citizenDes" : "Citizen"
+			}, {
+				"citizenId" : "G",//3
+				"citizenDes" : "Green Card"
+			}, {
+				"citizenId" : "A",//4
+				"citizenDes" : "Non-res alien"
+			}, {
+				"citizenId" : "N",//2
+				"citizenDes" : "Non-citizen"
+			}]
 		}
 	}
 

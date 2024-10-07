@@ -48,6 +48,18 @@ BEGIN
     FROM CapsPay.Pr_Tax_Non_Symmetry t1
     WHERE t1.Is_Deleted = 0
 
+
+	DROP TABLE IF EXISTS #tmpcitizen_Status;
+SELECT tax_sym.Tax_Non_Symmetry_Id,
+       REPLACE(STRING_AGG(tax_citsta.Tax_Non_Symmetry_Citizen_Status,','),' ','') AS citizenStatusList
+INTO #tmpcitizen_Status
+FROM CapsPay.Pr_Tax_Non_Symmetry_Citizen_Status tax_citsta
+    JOIN CapsPay.Pr_Tax_Non_Symmetry tax_sym
+        ON tax_sym.Tax_Non_Symmetry_Id = tax_citsta.Tax_Non_Symmetry_Id
+           AND tax_sym.Is_Deleted = 0
+WHERE tax_citsta.Is_Deleted = 0
+GROUP BY tax_sym.Tax_Non_Symmetry_Id;
+
     SELECT DISTINCT
            t1.Tax_Non_Symmetry_Id AS nonSymmetryTaxId,
            t1.Tax_Type_Id AS taxTypeId,
@@ -113,7 +125,9 @@ BEGIN
            t1.Tax_Relief_Rate AS taxReliefRate,
            t1.Tax_Relief_Effective_Date AS taxReliefEffectiveDate,
            t1.Is_Calc_On_HF AS isCalcOnHandlingFee,
-           t1.Is_Tax_Incentive_Only AS isTaxIncentiveOnly
+           t1.Is_Tax_Incentive_Only AS isTaxIncentiveOnly,
+           t1.Is_Calc_On_Exepense AS isCalcOnExpense,
+		   #tmpcitizen_Status.citizenStatusList AS citizenStatusList
     FROM CapsPay.Pr_Tax_Non_Symmetry t1
         INNER JOIN CapsPay.Pr_Tax_Type prtt
             ON prtt.Tax_Type_Id = t1.Tax_Type_Id
@@ -134,6 +148,8 @@ BEGIN
             ON eor.Eor_Id = t1.Eor_Id
                AND eor.Is_Deleted = 0
 		LEFT JOIN #tmp t ON t.Tax_Non_Symmetry_Id = t1.Tax_Non_Symmetry_Id
+		LEFT JOIN #tmpcitizen_Status ON #tmpcitizen_Status.Tax_Non_Symmetry_Id = t1.Tax_Non_Symmetry_Id
+		
     WHERE t1.Is_Deleted = 0
     ORDER BY prtt.Sort_Order,
              t1.Effective_Date;
