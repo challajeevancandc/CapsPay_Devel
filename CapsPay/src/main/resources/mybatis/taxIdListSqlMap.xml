@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="taxIdListSqlMap">
+
+    <select id="findCanadaTaxItem" parameterType="java.lang.String"
+            resultType="java.lang.Long">
+        SELECT ct.Canada_Tax_Item_Id FROM Capspay.Canada_Tax_Item ct WHERE ct.Unique_Tax_Id =#{uniqueTaxId};
+    </select>
+
+    <select id="findJurisdictionData" parameterType="java.util.Map"
+            resultType="java.lang.Long">
+        SELECT jd.Jurisdiction_Data_Id FROM Capspay.Canada_Jurisdiction_Data jd WHERE jd.Unique_Tax_Id = #{uniqueTaxId} AND jd.Parameter_Name = #{parameterName}
+    </select>
+
+    <!--<select id="getCanadaTaxItem" parameterType="java.lang.String"
+            resultType="com.capspay.model.symmetry.CanadaTaxItem">
+        SELECT Canada_Tax_Item_Id as canadaTaxItemId, Description as description, Max_Contribution_Period as maxContributionPeriod, Rate as rate, Lcp_Amount as lcpAmount,
+               Average_Assessment_Rate as averageAssessmentRate, Province_Name as provinceName, Max_Contribution as maxContribution, Annual_Max as annualMax, Lcp_Rate as lcpRate, Maximum_Insurable as maximumInsurable,
+               Is_Resident as isResident, Basic_Amount as basicAmount, Is_Employer_Tax as isEmployerTax, Tax_Effective_Date as taxEffectiveDate, V1_Rate as v1Rate, Country as country,
+               Unique_Tax_Id as uniqueTaxId, Province_Code as provinceCode, Province_Abbreviation as provinceAbbreviation, Version as version, Location_Code as locationCode
+               FROM Capspay.Canada_Tax_Item cti WHERE cti.Unique_Tax_Id = #{uniqueTaxId} AND cti.Is_Employer_Tax = 0 AND cti.Basic_Amount > 0;
+    </select>-->
+
+    <select id="getJurisdictionData" parameterType="java.lang.String"
+            resultType="com.capspay.model.symmetry.JurisdictionData">
+        SELECT jd.Jurisdiction_Data_Id as jurisdictionDataId,
+               jd.Unique_Tax_Id        as uniqueTaxID,
+               jd.Parameter_Name       as parameterName,
+               CASE
+                   WHEN jd.Parameter_Name in ('PROVINCIAL_TOTAL_CLAIM_AMOUNT', 'FEDERAL_TOTAL_CLAIM_AMOUNT')
+                       THEN cti.Basic_Amount
+                   ELSE jd.Default_Value
+                   END                 as defaultValue
+        FROM Capspay.Canada_Jurisdiction_Data jd WITH (NOLOCK)
+        JOIN
+        capspAy.Canada_Tax_Item cti
+        WITH (NOLOCK)
+        ON cti.Canada_Tax_Item_Id = jd.Canada_Tax_Item_Id
+        WHERE jd.Unique_Tax_Id = #{uniqueTax} AND jd.Is_Optional = 0;
+    </select>
+
+
+
+</mapper>
