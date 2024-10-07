@@ -112,15 +112,17 @@ public interface BatchDao {
 	List<PayrollInputDataDto> getW4DataForCreateRequest(Long batchId);
 	
 	List<PayrollInputDataDto> getW4DataForUpdateRequest(Long batchId);
-	
-	public Map<String,Object> getBatchDetails(Long batchId,Long projectId);
+
+	List<Map<String, Object>> getBatchDetailsByBatchId(Long batchId,Long projectId, int outputId);
 
 	List<Map<String, Object>>  updateBatchValidation(Long batchId);
 
 	List<BatchGrossDefaultHeaderDto> getBatchGrossDefaultList(Long batchId);
 
 	void saveOrUpdateBatchGrossDefaults(BatchGrossDefaults batchGrossDefaults);
+
 	Integer isbatchHasDefaults(Long batchId);
+
 	void deleteBatchGrossDefaults(Integer identifier,Long batchId, Integer isDeleteAll, Integer updatedBy);
 
 	List<FileInput> getFileInputData(Long batchId);

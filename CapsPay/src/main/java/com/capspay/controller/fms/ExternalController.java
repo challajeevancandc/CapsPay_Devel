@@ -3347,13 +3347,6 @@ public class ExternalController extends ErrorHandlingController {
                 }
                 //Save or Update Project Coordinator
                 responseListVo = projectService.saveOrUpdateProjectUser(projectUser);
-                if (responseListVo.get(0).getIsSuccess() == 1) {
-                    String contactEmail = projectUser.get(0).getEmail();
-                    String contactName = CommonUtil.nullCheck(projectUser.get(0).getFirstName()) + " " + CommonUtil.nullCheck(projectUser.get(0).getLastName());
-                    String contactPhone = CommonUtil.nullCheck(projectUser.get(0).getPhone());
-                    // Updating Contact Info for UI
-                    projectDao.updateContactInfo(contactName.trim(), contactEmail, contactPhone.trim(), projectUserList.getProjectId());
-                }
             } else {
                 throw new Exception("Found empty Project Coordinator request.");
             }
@@ -6440,20 +6433,25 @@ public class ExternalController extends ErrorHandlingController {
 
     @RequestMapping(value = "/externalController/getBatchDetailsByBatchId", method = RequestMethod.POST, headers = "Accept=application/json")
     public Map<String, Object> getBatchDetailsByBatchId(@RequestBody Map<String, Object> batchInput) throws Exception {
+        GetBatchDetailsByBatchIdsParams[] validParams = GetBatchDetailsByBatchIdsParams.values();
+        validateInputParams(batchInput, validParams);
+        Long batchId = null;
+        Long projectId = null;
         Map<String, Object> responseParams = new HashMap<String, Object>();
         Map<String, Object> response = new HashMap<String, Object>();
 
         try {
-            if ("".equals(CommonUtil.nullCheck(batchInput.get("batchId") + ""))) {
+            try{
+                batchId = Long.valueOf(batchInput.get(GetBatchDetailsByBatchIdsParams.batchId.toString()).toString());
+                projectId = Long.valueOf(batchInput.get(GetBatchDetailsByBatchIdsParams.projectId.toString()).toString());
+            }catch (Exception e){
                 throw CommonUtil.invalidParams;
             }
-            if ("".equals(CommonUtil.nullCheck(batchInput.get("projectId") + ""))) {
+            if(CommonUtil.nullCheck(batchId) == 0 || CommonUtil.nullCheck(projectId) == 0){
                 throw CommonUtil.invalidParams;
             }
-            Long batchId = Long.valueOf(batchInput.get("batchId") + "");
-            Long projectId = Long.valueOf(batchInput.get("projectId") + "");
 
-            response = batchDao.getBatchDetails(batchId, projectId);
+            response = batchService.getBatchDetailsByBatchId(batchId, projectId);
 
             if (response == null) {
                 responseParams = new HashMap<String, Object>();
@@ -6945,23 +6943,6 @@ public class ExternalController extends ErrorHandlingController {
             }
         }
         return response;
-    }
-
-    @RequestMapping(value = "/externalController/deleteReport", method = RequestMethod.POST, headers = "Accept=application/json")
-    public void deleteReport(@RequestParam String reportName) throws Exception {
-        String methodName = "deleteReport";
-        try {
-            File resultFile = new File(environment.getProperty("FILESERVER_TMPPATH"), reportName + ".pdf");
-            if (resultFile.exists() && resultFile.getCanonicalPath().startsWith(environment.getProperty("FILESERVER_TMPPATH"))) {
-                resultFile.delete();
-                commonDao.saveAPILog(methodName, "deleteFile", "deleted the file successfully: " + resultFile, null);
-            } else {
-                commonDao.saveAPILog(methodName, "deleteFile", "could not delete the file : " + resultFile, null);
-            }
-
-        } catch (Exception e) {
-            commonDao.saveAPILog(methodName, "deleteFile", "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(), null);
-        }
     }
 
     @RequestMapping(value = "/externalController/getContractExpenseScaleRate", method = RequestMethod.POST, headers = "Accept=application/json")
@@ -7534,9 +7515,9 @@ public class ExternalController extends ErrorHandlingController {
     }
 
     @RequestMapping(value = "/externalController/getBatchStatus", method = RequestMethod.POST, headers = "Accept=application/json")
-    public @ResponseBody String updateBatchStatus(@RequestBody Long batchId) throws Exception {
+    public @ResponseBody String getBatchStatus(@RequestBody Long batchId) throws Exception {
         logger.info("updateBatchStatus started for the batch : " + batchId);
-        commonDao.saveAPILog("updateBatchStatus", "updateBatchStatus", "updateBatchStatus started for the batch : " + batchId, "");
+        commonDao.saveAPILog("getBatchStatus", "getBatchStatus", "getBatchStatus started for the batch : " + batchId, "");
         String currentBatchStatus = ApplicationConstants.EMPTY_STRING;
         try {
             currentBatchStatus = batchService.getBatchStatusByBatchId(batchId);
@@ -7545,7 +7526,7 @@ public class ExternalController extends ErrorHandlingController {
             }
             return currentBatchStatus;
         } catch (Exception e) {
-            commonDao.saveAPILog("updateBatchStatus", "updateBatchStatus", ExceptionUtils.getStackTrace(e), "");
+            commonDao.saveAPILog("getBatchStatus", "getBatchStatus", ExceptionUtils.getStackTrace(e), "");
             throw e;
         }
     }

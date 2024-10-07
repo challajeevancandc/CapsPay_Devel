@@ -157,6 +157,8 @@ public class EorEmployeeDeduction implements Serializable {
 	@Column(name = "Last_Payroll_Input_Id")
 	private Long lastPayrollInputId;
 
+	@Column(name = "Wire_Template_Id")
+    private String wireTemplateId;
 	public Integer getEorEmployeeDeductionId() {
 		return eorEmployeeDeductionId;
 	}
@@ -524,4 +526,8 @@ public class EorEmployeeDeduction implements Serializable {
 	public void setLastPayrollInputId(Long lastPayrollInputId) {
 		this.lastPayrollInputId = lastPayrollInputId;
 	}
+
+	public String getWireTemplateId() {return wireTemplateId;}
+
+	public void setWireTemplateId(String wireTemplateId) {this.wireTemplateId = wireTemplateId;}
 }

@@ -522,11 +522,12 @@ public class BatchDaoImpl implements BatchDao {
 		return employeeFormDDData;
 	}
 	@Override
-	public Map<String,Object> getBatchDetails(Long batchId,Long projectId) {
+	public List<Map<String, Object>> getBatchDetailsByBatchId(Long batchId,Long projectId, int outputId) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("batchId", batchId);
 		params.put("projectId", projectId);
-		return externalRSessionTemplate.selectOne("batchSqlMap.getBatchDetails", params);
+		params.put("outputId",	outputId);
+		return externalRSessionTemplate.selectList("batchSqlMap.getBatchDetailsByBatchId", params);
 	
 	}
 

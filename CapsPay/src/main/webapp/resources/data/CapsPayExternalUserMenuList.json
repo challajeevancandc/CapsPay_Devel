@@ -131,6 +131,7 @@
 	{'text':"Lookup Table",'leaf':true,'iconCls':"table-icon",xtype:'system-lookuptable',securableName : "SuLookup", categoryName : 'system-category', isHelpFile : false},
 	{'text':"Tracking-Key Sets",'leaf':true,'iconCls':"table-icon",xtype:'system-trackingkeyset',securableName : "SuTrackingKeySet", categoryName : 'system-category', isHelpFile : true},
 	{'text':"Locations",'leaf':true,'iconCls':"table-icon",xtype:'system-location',securableName : "SuLocation", categoryName : 'system-category', isHelpFile : true},
+	{'text':"Zip Codes",'leaf':true,'iconCls':"table-icon",xtype:'system-zipcodes',securableName : "ZipCodes", categoryName : 'system-category', isHelpFile : true},
 	{'text':"Expense Definitions",'leaf':true,'iconCls':"table-icon",xtype:'system-expensedefinition',securableName : "AsExpenseDefinition", categoryName : 'system-category', isHelpFile : true},
 	{'text':"Other Pay Definition",'leaf':true,'iconCls':"table-icon",xtype:'system-otherpaydefinition',securableName : "AsOtherPayDefinition", categoryName : 'system-category', isHelpFile : true},
 	{'text':"Hire Locations",'leaf':true,'iconCls':"table-icon",xtype:'system-hirelocation',securableName : "SuUnionJurisdiction", categoryName : 'system-category', isHelpFile : false},
