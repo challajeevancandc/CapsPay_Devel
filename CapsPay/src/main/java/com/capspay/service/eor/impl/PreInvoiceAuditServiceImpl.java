@@ -20,6 +20,7 @@ import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import com.capspay.service.symmetry.PayCalcService;
 import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.service.timecard.FringeService;
 import org.apache.commons.lang.StringUtils;
@@ -130,6 +131,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 
 	@Autowired
 	InvoiceDao invoiceDao;
+	
+	@Autowired
+	PayCalcService payCalcService;
 	
 
 
@@ -286,7 +290,6 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 					String str[] = previousInvoceDate.split("-");
 			        String year = str[0];
 					final String reissuePayDate = year+"-12-31";	
-					System.out.println("reissuePayDate: "+reissuePayDate);
 					gtnService.updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, reissuePayDate, result.getStatus(), isFinalized);
 					result.setPayDate(reissuePayDate);
 					gtnService.updateInvoiceGroupPayDate(batchInfo.getInvoiceGroupId(), reissuePayDate, updateUser);
@@ -919,6 +922,11 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData = gtnService.getMtdLocalTaxLimitList();
 			// Calculate EOR Taxes
 			if (!gtnService.calculatedEorTaxes(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser, invGrpDetails)) { // only preTax deductions
+			return ERRORED;
+			}
+
+			// Calculate Canada Taxes
+			if (!payCalcService.calculateCanadaTaxes(invoiceGroupId, updateUser)){
 				return ERRORED;
 			}
 			
