@@ -455,10 +455,35 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 						labelWidth : 150
 					},
 					items : [{
-						xtype : 'displayfield',
-						style : 'visibility : hidden;',
-						fieldLabel : 'Blank'
-					}, {
+						xtype : 'combo',
+						selectOnFocus : true,
+						valueField : 'citizenId',
+						displayField : 'citizenDes',
+						queryMode : 'local',
+						bind : {
+							store : '{employeeCitizenStatusList}'
+						},
+						fieldLabel : 'Citizen Status',
+						listConfig : {
+							minWidth : 235
+						},
+						multiSelect : true,
+						reference : 'citizenStatusCmb',
+						name : 'citizenId',
+						listConfig : {
+							minWidth : 235,
+							getInnerTpl : function() {
+								return '<div class="x-combo-list-item"><img src="' + Ext.BLANK_IMAGE_URL + '" class="chkCombo-default-icon chkCombo" /> {citizenDes} </div>';
+							}
+						}
+					},{
+						xtype : 'checkbox',
+						inputValue : 1,
+						uncheckedValue : 0,
+						width : 235,
+						fieldLabel : 'Calc On Expense',
+						name : 'isCalcOnExpense' 
+					},{
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'Calc On',
@@ -801,5 +826,15 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
 		}]
-	}]
+	},{
+			xtype : 'form',
+			border : false,
+			reference : 'nonSymmetryTaxCitizenStatusForm',
+			items : [{
+				xtype : 'customtextfield',
+				fieldLabel : 'nonSymmetryTaxCitizenStatus Id',
+				name : 'nonSymmetryTaxCitizenStatusId',
+				hidden : true
+			}]
+		}]
 });

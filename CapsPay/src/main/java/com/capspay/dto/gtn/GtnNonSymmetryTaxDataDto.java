@@ -66,7 +66,9 @@ public class GtnNonSymmetryTaxDataDto implements Serializable {
 	private BigDecimal flatCapQuarterly;
 	private BigDecimal flatCapSemiAnnual;
 	private BigDecimal flatCapAnnual;
-	
+	private int isCalcOnHandlingFee;
+	private BigDecimal hfByEmpLocation = BigDecimal.ZERO;
+	private String citizenStatusList;
 
 	public Integer getTaxTypeId() {
 		return taxTypeId;
@@ -524,4 +526,27 @@ public class GtnNonSymmetryTaxDataDto implements Serializable {
 		this.flatCapAnnual = flatCapAnnual;
 	}
 
+	public int getIsCalcOnHandlingFee() {
+		return isCalcOnHandlingFee;
+	}
+
+	public void setIsCalcOnHandlingFee(int isCalcOnHandlingFee) {
+		this.isCalcOnHandlingFee = isCalcOnHandlingFee;
+	}
+
+	public BigDecimal getHfByEmpLocation() {
+		return hfByEmpLocation;
+	}
+
+	public void setHfByEmpLocation(BigDecimal hfByEmpLocation) {
+		this.hfByEmpLocation = hfByEmpLocation;
+	}
+
+	public String getCitizenStatusList() {
+		return citizenStatusList;
+	}
+
+	public void setCitizenStatusList(String citizenStatusList) {
+		this.citizenStatusList = citizenStatusList;
+	}
 }

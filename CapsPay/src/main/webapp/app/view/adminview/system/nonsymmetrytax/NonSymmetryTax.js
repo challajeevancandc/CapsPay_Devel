@@ -225,7 +225,19 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTax', {
 			hidden : true,  
 			width : 150,
 			filterField : true
-		}],
+		}, {
+			text : 'Calc On Expense',
+			dataIndex : 'isCalcOnExpense',
+			hidden : true,  
+			width : 150,
+			filterField : true
+		},{
+			text : 'Citizen Status',
+			dataIndex : 'citizenStatusDescList',
+			hidden : true,
+			width : 200,
+			filterField : true
+		} ],
 		region : 'center',
 		bind : {
 			store : '{systemNonSymmetryTaxList}'

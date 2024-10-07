@@ -1,8 +1,10 @@
 package com.capspay.controller.system;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
+import com.capspay.utils.ApplicationConstants;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,6 +42,39 @@ public class NonSymmetryTaxController extends ErrorHandlingController {
 		List<NonSymmetryTaxDto> nonSymmetryTaxDtoList = new ArrayList<NonSymmetryTaxDto>();
 		try {
 			nonSymmetryTaxDtoList = this.nonSymmetryTaxService.getNonSymmetryTaxList();
+			for (NonSymmetryTaxDto nonSymmetryTaxDto : nonSymmetryTaxDtoList) {
+				if(nonSymmetryTaxDto.getCitizenStatusList() != null && nonSymmetryTaxDto.getCitizenStatusList().length() > 0) {
+					List<String> citizenStatusList = Arrays.asList(nonSymmetryTaxDto.getCitizenStatusList().split(ApplicationConstants.STR_COMMA));
+					StringBuilder citizenStatusDesc = new StringBuilder();
+					for (String citizenStatus : citizenStatusList) {
+						if (citizenStatus.equals("C")) {
+							if (citizenStatusDesc != null && citizenStatusDesc.length() > 0) {
+								citizenStatusDesc.append(", ");
+							}
+							citizenStatusDesc.append("Citizen");
+						}
+						if (citizenStatus.equals("A")) {
+							if (citizenStatusDesc != null && citizenStatusDesc.length() > 0) {
+								citizenStatusDesc.append(", ");
+							}
+							citizenStatusDesc.append("Non-res alien");
+						}
+						if (citizenStatus.equals("N")) {
+							if (citizenStatusDesc != null && citizenStatusDesc.length() > 0) {
+								citizenStatusDesc.append(", ");
+							}
+							citizenStatusDesc.append("Non-citizen");
+						}
+						if (citizenStatus.equals("G")) {
+							if (citizenStatusDesc != null && citizenStatusDesc.length() > 0) {
+								citizenStatusDesc.append(", ");
+							}
+							citizenStatusDesc.append("Green Card");
+						}
+					}
+					nonSymmetryTaxDto.setCitizenStatusDescList(citizenStatusDesc.toString());
+				}
+			}
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;

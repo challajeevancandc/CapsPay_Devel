@@ -55,4 +55,13 @@
 		WHERE      nst.is_deleted = 0
 		           AND nst.is_allow_eor_opt_out = 1; 
   	</select>
+
+	<update id="deleteNonSymmetryTaxCitizenStatusForTax" parameterType="java.util.Map">
+		UPDATE  capspay.Pr_Tax_Non_Symmetry_Citizen_Status
+		SET     is_deleted = 1,
+				update_count = update_count + 1,
+				updated_on = GETDATE(),
+				updated_by = #{updateUser}
+		WHERE   tax_non_symmetry_id = #{nonSymmetryTaxId};
+	</update>
 </mapper>

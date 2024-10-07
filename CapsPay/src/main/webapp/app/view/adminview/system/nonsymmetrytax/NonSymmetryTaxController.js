@@ -101,11 +101,15 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
 		if (selectedRecord != undefined) {
 			Helper.showProgressWin('Loading...', 'Please wait...');
 			var me = this;
+			me.lookupReference('citizenStatusCmb').setValue("");
 			// store nonSymmetryTaxId
 			me.nonSymmetryTaxId = selectedRecord.get('nonSymmetryTaxId');
 			if (!Ext.isEmpty(selectedRecord.data.employeeTypeIdList)) {
 				selectedRecord.data.employeeTypeId = selectedRecord.data.employeeTypeIdList.split(",");
-			}			
+			}
+			if (!Ext.isEmpty(selectedRecord.data.citizenStatusList)) {
+				selectedRecord.data.citizenId = selectedRecord.data.citizenStatusList.split(",");
+			}
 			// Getting the current form object
 			me.currentForm = this.lookupReference('nonSymmetryTaxForm');
 			// load record in form
@@ -174,6 +178,9 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
 		if (me.lookupReference('employeeTypeCmb').getSelectedRecord()) {
 			nonSymmetryTax.employeeType = me.lookupReference('employeeTypeCmb').getSelectedRecord().get('employeeType');
 		}
+		if (me.lookupReference('citizenStatusCmb').getSelectedRecord()) {
+			nonSymmetryTax.citizenStatus = me.lookupReference('citizenStatusCmb').getSelectedRecord().get('citizenId');
+		}
 		nonSymmetryTax.isTaxRelief = me.lookupReference('taxReliefCb').getValue() ? 1 : 0;
 		nonSymmetryTax.taxReliefRate = me.lookupReference('taxReliefRateField').getValue();
 		nonSymmetryTax.taxReliefEffectiveDate =  me.lookupReference('taxReliefEffectiveDateField').getValue();
@@ -203,6 +210,17 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
 			}
 			nonSymmetryTax.nonSymmetryTaxClientDtoList = nonSymmetryTaxClientDtoList;
 		}
+		var nonSymmetryTaxCitizenStatusDtoList = [];
+		var citizenStatusSelectorFieldList = me.lookupReference('citizenStatusCmb').getValue();
+		if (citizenStatusSelectorFieldList.length != 0) {
+			for (var i = 0; i < citizenStatusSelectorFieldList.length; i++ ) {
+				nonSymmetryTaxCitizenStatusForm = me.lookupReference('nonSymmetryTaxCitizenStatusForm').getValues();
+				nonSymmetryTaxCitizenStatusForm.nonSymmetryTaxId = me.lookupReference('txtNonSymmetryTaxId').getValue();
+				nonSymmetryTaxCitizenStatusForm.nonSymmetryTaxCitizenStatus = citizenStatusSelectorFieldList[i];
+				nonSymmetryTaxCitizenStatusDtoList.push(nonSymmetryTaxCitizenStatusForm);
+			}
+			nonSymmetryTax.nonSymmetryTaxCitizenStatusDtoList = nonSymmetryTaxCitizenStatusDtoList;
+		}
 		var formFieldValues = nonSymmetryTax;
 		if (me.currentForm.isValid() && me.isValidContent()) {
 			// update the record
@@ -212,6 +230,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
 		}
+
 	},
 	
 	submitFormDetails : function(operation, currentGrid, currentForm, formValues, isGridListRefresh) {
