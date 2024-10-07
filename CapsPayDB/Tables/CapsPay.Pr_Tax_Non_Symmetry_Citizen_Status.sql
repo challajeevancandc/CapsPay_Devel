@@ -1,7 +1,6 @@
 CREATE TABLE [CapsPay].[Pr_Tax_Non_Symmetry_Citizen_Status]
 (
-
-[Tax_Non_Symmetry_Citizen_Status_id] [smallint] NOT NULL IDENTITY(2, 1) NOT FOR REPLICATION,
+[Tax_Non_Symmetry_Citizen_Status_id] [int] NOT NULL IDENTITY(2, 1) NOT FOR REPLICATION,
 [Tax_Non_Symmetry_Id] [smallint] NULL,
 [Tax_Non_Symmetry_Citizen_Status] [char](2) NULL,
 [Is_Deleted] [bit] NULL CONSTRAINT [DF_Pr_Tax_Non_Symmetry_Citizen_Status_Is_Deleted] DEFAULT ((0)),
@@ -19,7 +18,7 @@ WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW
 ) ON [PRIMARY]
 WITH
 (
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Pr_Tax_Non_Symmetry_Citizen_Status_id])
+SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Pr_Tax_Non_Symmetry_Citizen_Status])
 )
 GO
 ALTER TABLE [CapsPay].[Pr_Tax_Non_Symmetry_Citizen_Status] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Tax_Non_Symmetry_Citizen_Status_Tax_Non_Symmetry_Id_Pr_Tax_Non_Symmetry] FOREIGN KEY ([Tax_Non_Symmetry_Id]) REFERENCES [CapsPay].[Pr_Tax_Non_Symmetry] ([Tax_Non_Symmetry_Id])
