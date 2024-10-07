@@ -151,9 +151,16 @@ public class VenueInterfaceController extends ErrorHandlingController {
 			try {
 				clientDto = new ClientDto();
 				List<ClientHeaderComboDto> headerComboDtoList = clientService.getCurrentClientDetailByClientId(venueInterfaceBatchDto.getClientId(), venueInterfaceBatchDto.getUpdateUser());
-				clientHeaderComboDto=(headerComboDtoList != null && !headerComboDtoList.isEmpty())? headerComboDtoList.get(0) : new ClientHeaderComboDto();
-				commonDao.saveAPILog("venueInterfaceProcess", "getCurrentClientDetailByClientId", "getCurrentClientDetailByClientId :" + clientHeaderComboDto.getClientId() + "Interface Batch Id : " + interfaceBatchId, venueInterfaceBatchDto.getUserId());
-				BeanUtils.copyProperties(clientDto, clientHeaderComboDto);
+				if(headerComboDtoList==null || headerComboDtoList.isEmpty()){
+					throw new Exception("User is not associated with the given client "+venueInterfaceBatchDto.getClientName());
+				}
+				clientHeaderComboDto= headerComboDtoList.get(0);
+				if(clientHeaderComboDto!=null){
+					commonDao.saveAPILog("venueInterfaceProcess", "getCurrentClientDetailByClientId", "getCurrentClientDetailByClientId :" + clientHeaderComboDto.getClientId() + "Interface Batch Id : " + interfaceBatchId, venueInterfaceBatchDto.getUserId());
+					BeanUtils.copyProperties(clientDto, clientHeaderComboDto);
+				}else{
+					throw new Exception("User is not associated with the given client "+venueInterfaceBatchDto.getClientName());
+				}
 			} catch (Exception e) {
 				logger.error("Exception in Class : "  + ExceptionUtils.getStackTrace(e));
 				payrollInput.setException(ExceptionUtils.getStackTrace(e));
