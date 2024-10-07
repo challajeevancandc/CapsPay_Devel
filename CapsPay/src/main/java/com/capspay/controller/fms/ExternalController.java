@@ -7515,9 +7515,9 @@ public class ExternalController extends ErrorHandlingController {
     }
 
     @RequestMapping(value = "/externalController/getBatchStatus", method = RequestMethod.POST, headers = "Accept=application/json")
-    public @ResponseBody String updateBatchStatus(@RequestBody Long batchId) throws Exception {
+    public @ResponseBody String getBatchStatus(@RequestBody Long batchId) throws Exception {
         logger.info("updateBatchStatus started for the batch : " + batchId);
-        commonDao.saveAPILog("updateBatchStatus", "updateBatchStatus", "updateBatchStatus started for the batch : " + batchId, "");
+        commonDao.saveAPILog("getBatchStatus", "getBatchStatus", "getBatchStatus started for the batch : " + batchId, "");
         String currentBatchStatus = ApplicationConstants.EMPTY_STRING;
         try {
             currentBatchStatus = batchService.getBatchStatusByBatchId(batchId);
@@ -7526,7 +7526,7 @@ public class ExternalController extends ErrorHandlingController {
             }
             return currentBatchStatus;
         } catch (Exception e) {
-            commonDao.saveAPILog("updateBatchStatus", "updateBatchStatus", ExceptionUtils.getStackTrace(e), "");
+            commonDao.saveAPILog("getBatchStatus", "getBatchStatus", ExceptionUtils.getStackTrace(e), "");
             throw e;
         }
     }
