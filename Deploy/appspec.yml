@@ -39,6 +39,9 @@ files:
   
   - source: /logs.yml
     destination: /etc/newrelic-infra/logging.d/
+    
+  - source: /ste.conf
+    destination: /opt/ste/ste-root/
 
 file_exists_behavior: OVERWRITE
 
