@@ -1434,9 +1434,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		String storedProcedure = report.getStoreProcedureName(); 
 		ReportEvent callSproc = new ReportEvent("'" + storedProcedure + "' CALL");
 		reportEvents.add(callSproc);
-		StringBuffer call = new StringBuffer();
+		StringBuilder call = new StringBuilder();
 /*		call.append("{call ").append("CapsPay." + storedProcedure).append("(");*/
-		call.append("Exec ").append("CapsPay." + storedProcedure+" ");
+		call.append("Exec ").append("CapsPay.").append(storedProcedure).append(" ");
 		List<String> paramKeys = new ArrayList<String>();
 		Iterator<String> keyItr = paramsCopy.keySet().iterator();
 		String comma = "";
@@ -2114,8 +2114,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							cpjnList = gtnCalculationService.fetchCpjnRowsForInvoiceGroup(invoiceGroupId);
 						}
 						
-						List<ReportGroupAutomationDetailDto> invoiceGroupReports = new LinkedList<ReportGroupAutomationDetailDto>();
-						List<ReportGroupAutomationDetailDto> batchEntryAuditReports  = new LinkedList<ReportGroupAutomationDetailDto>();
+						List<ReportGroupAutomationDetailDto> invoiceGroupReports = new ArrayList<ReportGroupAutomationDetailDto>();
+						List<ReportGroupAutomationDetailDto> batchEntryAuditReports  = new ArrayList<ReportGroupAutomationDetailDto>();
 						
 						int groupCopies = automationDetail.get(0).getIsGroupInvoiceCopies();
 						String diskFormat="";
@@ -2597,7 +2597,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							cpjnList = gtnCalculationService.fetchCpjnRowsForInvoiceGroup(invoiceGroupId);
 						}
 						
-						List<ReportGroupAutomationDetailDto> invoiceGroupReports = new LinkedList<ReportGroupAutomationDetailDto>();						
+						List<ReportGroupAutomationDetailDto> invoiceGroupReports = new ArrayList<ReportGroupAutomationDetailDto>();
 						int groupCopies = automationDetail.get(0).getIsGroupInvoiceCopies();
 
 						// Iterate through all reports
@@ -3598,7 +3598,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		BodyPart messageBodyPart = new MimeBodyPart();
 		multipart.addBodyPart(messageBodyPart);
 
-		StringBuffer message = new StringBuffer("The following reports are attached:");
+		StringBuilder message = new StringBuilder("The following reports are attached:");
 		
 		List<FileAttachmentDto> fileList = new ArrayList<FileAttachmentDto>();
 		for (PrintJobDto job : printJobs) {
@@ -3707,7 +3707,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		
 		ReportEvent callSproc = new ReportEvent("'" + storedProcedure + "' CALL");
 		reportEvents.add(callSproc);
-		StringBuffer call = new StringBuffer();
+		StringBuilder call = new StringBuilder();
 		
 		call.append("Exec ").append("CapsPay." + storedProcedure+" ");
 		List<String> paramKeys = new ArrayList<String>();

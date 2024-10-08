@@ -226,9 +226,9 @@ public class FeeTypeServiceImpl extends ConcurrencyControllServiceUtility implem
 			
 			for (Filter filter : filterList) {
 				if ("feeType".equals(filter.getProperty())) {
-					filterParams.append(" AND t1.fee_type LIKE '%" + filter.getValue() + "%'");	
+					filterParams.append(" AND t1.fee_type LIKE '%").append(filter.getValue()).append("%'");
 				} else if ("description".equals(filter.getProperty())) {
-					filterParams.append(" AND t1.description LIKE '%" + filter.getValue() + "%'");	
+					filterParams.append(" AND t1.description LIKE '%").append(filter.getValue()).append( "%'");
 				}
 			}
 		} else {

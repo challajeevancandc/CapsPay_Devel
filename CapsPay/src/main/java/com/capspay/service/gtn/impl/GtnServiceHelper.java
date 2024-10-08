@@ -1877,7 +1877,6 @@ public class GtnServiceHelper {
 			// Must be in a MCTMT County
 			if (locCodeDto.getLocationCode().substring(0, 2).equals(stateCode) 
 					&& (countyCode.equals("005")
-							|| countyCode.equals("005")
 							|| countyCode.equals("027")
 							|| countyCode.equals("047")
 							|| countyCode.equals("059")

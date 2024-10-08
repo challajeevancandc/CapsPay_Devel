@@ -771,7 +771,7 @@ public class TimecardController extends ErrorHandlingController {
 						if (crewTimecardDto.getIsNegativeAdjustment() != 1) {
 							// Calculate fringes
 							Integer result = -1;
-							if (crewTimecardDto.getBatchType() == "ACCR-PAYOUT") {
+							if ("ACCR-PAYOUT".equalsIgnoreCase(crewTimecardDto.getBatchType())) {
 								result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, false,htgLog);
 								if (result < 0) {
 									isErrored = true;

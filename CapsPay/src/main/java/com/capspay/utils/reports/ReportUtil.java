@@ -110,7 +110,7 @@ public class ReportUtil {
 	}
 
 	public static String getCollatedName(String name, Long invoiceGroupId, boolean isConsolidate) {
-		StringBuffer colName = new StringBuffer(name.replaceAll("[^\\d|^\\w]", "_"));
+		StringBuilder colName = new StringBuilder(name.replaceAll("[^\\d|^\\w]", "_"));
 
 		if (isConsolidate) {
 			colName.append("_").append("EDIT").append("_").append(invoiceGroupId);
@@ -121,7 +121,7 @@ public class ReportUtil {
 	}
 	
 	public static String getCollatedNameNew(String clNmae , String name, String invoiceNumber, boolean isConsolidate, String batchNumber, Long invoiceGroupId) {
-		StringBuffer colName = new StringBuffer();
+		StringBuilder colName = new StringBuilder();
 		String invoiceStatus = null;
 		name = name.toString().replaceAll("[^a-zA-Z0-9 ]", " ");
 		if (isConsolidate) {
@@ -152,7 +152,7 @@ public class ReportUtil {
 	}
 
 	public static String collateReportsAsOne(List<ReportAudit> reports) {
-		StringBuffer invoiceGroups = new StringBuffer();
+		StringBuilder invoiceGroups = new StringBuilder();
 		for (ReportAudit report : reports) {
 			invoiceGroups.append(report.getInvoiceGroupId()).append("_");
 		}

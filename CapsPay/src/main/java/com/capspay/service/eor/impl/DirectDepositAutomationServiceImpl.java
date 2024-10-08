@@ -84,26 +84,26 @@ public class DirectDepositAutomationServiceImpl implements DirectDepositAutomati
 			List<Filter> filterList = JsonUtil.getJsonFilterObject(filterParam);
 
 			for (Filter filter : filterList) {
-				if ("checkNumber".equals(filter.getProperty())) {
-					filterParams.append(" AND checkNumber LIKE '%" + filter.getValue() + "%'");
-				} else if ("employeeName".equals(filter.getProperty())) {
-					filterParams.append(" AND employeeName LIKE '%" + filter.getValue() + "%'");
-				} else if ("ssn".equals(filter.getProperty())) {
-					filterParams.append(" AND ssn LIKE '%" + filter.getValue() + "%'");
-				} else if ("amCustomerNumber".equals(filter.getProperty())) {
-					filterParams.append(" AND amCustomerNumber LIKE '%" + filter.getValue() + "%'");
-				} else if ("invoiceGroupId".equals(filter.getProperty())) {
-					filterParams.append(" AND invoiceGroupId LIKE '%" + filter.getValue() + "%'");
-				} else if ("invoiceIds".equals(filter.getProperty())) {
-					filterParams.append(" AND invoiceIds LIKE '%" + filter.getValue() + "%'");
-				} else if ("batchIds".equals(filter.getProperty())) {
-					filterParams.append(" AND batchIds LIKE '%" + filter.getValue() + "%'");
-				} else if ("checkDate".equals(filter.getProperty())) {
-					filterParams.append(" AND checkDate LIKE '%" + filter.getValue() + "%'");
-				} else if ("checkAmount".equals(filter.getProperty())) {
-					filterParams.append(" AND checkAmount LIKE '%" + filter.getValue() + "%'");
-				} else if ("ddEffectiveDate".equals(filter.getProperty())) {
-					filterParams.append(" AND ddEffectiveDate LIKE '%" + filter.getValue() + "%'");
+				if ("checkNumber".equalsIgnoreCase(filter.getProperty())) {
+					filterParams.append(" AND checkNumber LIKE '%").append(filter.getValue()).append("%'");
+				} else if ("employeeName".equalsIgnoreCase(filter.getProperty())) {
+					filterParams.append(" AND employeeName LIKE '%").append(filter.getValue()).append("%'");
+				} else if ("ssn".equalsIgnoreCase(filter.getProperty())) {
+					filterParams.append(" AND ssn LIKE '%").append(filter.getValue()).append( "%'");
+				} else if ("amCustomerNumber".equalsIgnoreCase(filter.getProperty())) {
+					filterParams.append(" AND amCustomerNumber LIKE '%").append(filter.getValue()).append("%'");
+				} else if ("invoiceGroupId".equalsIgnoreCase(filter.getProperty())) {
+					filterParams.append(" AND invoiceGroupId LIKE '%").append(filter.getValue()).append("%'");
+				} else if ("invoiceIds".equalsIgnoreCase(filter.getProperty())) {
+					filterParams.append(" AND invoiceIds LIKE '%").append(filter.getValue()).append("%'");
+				} else if ("batchIds".equalsIgnoreCase(filter.getProperty())) {
+					filterParams.append(" AND batchIds LIKE '%").append(filter.getValue()).append("%'");
+				} else if ("checkDate".equalsIgnoreCase(filter.getProperty())) {
+					filterParams.append(" AND checkDate LIKE '%").append(filter.getValue()).append("%'");
+				} else if ("checkAmount".equalsIgnoreCase(filter.getProperty())) {
+					filterParams.append(" AND checkAmount LIKE '%").append(filter.getValue()).append("%'");
+				} else if ("ddEffectiveDate".equalsIgnoreCase(filter.getProperty())) {
+					filterParams.append(" AND ddEffectiveDate LIKE '%").append(filter.getValue()).append("%'");
 				}
 			}
 		} else {

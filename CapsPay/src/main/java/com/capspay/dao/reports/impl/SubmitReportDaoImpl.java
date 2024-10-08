@@ -102,9 +102,9 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 				 if(reportParamsDto.getSourceTable()!=null && reportParamsDto.getSourceTable().equalsIgnoreCase(sourceTable) && reportParamsDto.getSourceReportValue()!=null && reportParamsDto.getSourceReportValue().equalsIgnoreCase(sourceReportValue) && 
 								reportParamsDto.getSourceDisplayValue()!=null && reportParamsDto.getSourceDisplayValue().equalsIgnoreCase(sourceDisplayValue)) {
 				String[] displayCols = sourceDisplayValue.split(",");
-				StringBuffer sourceDisplayValueParam = new StringBuffer(" COALESCE(t1.").append(displayCols[0]).append(",'') ");
-				StringBuffer searchValueParam = new StringBuffer("AND ( t1.").append(displayCols[0]).append(" LIKE '%").append(searchValue).append("%' ");
-				StringBuffer orderBy = new StringBuffer(" t1.").append(displayCols[0]);
+				StringBuilder sourceDisplayValueParam = new StringBuilder(" COALESCE(t1.").append(displayCols[0]).append(",'') ");
+				StringBuilder searchValueParam = new StringBuilder("AND ( t1.").append(displayCols[0]).append(" LIKE '%").append(searchValue).append("%' ");
+				StringBuilder orderBy = new StringBuilder(" t1.").append(displayCols[0]);
 
 				if (displayCols.length > 1) {
 					sourceDisplayValueParam.insert(0, "CONCAT(");
@@ -119,7 +119,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 				
 				// For Office Parameter
 				if (sourceTable != null && sourceTable.equals("ax_office") && sourceDisplayValueParam != null && sourceDisplayValueParam.toString().contains("Process_Center_Name")) {
-					sourceDisplayValueParam = new StringBuffer("CONCAT(COALESCE(t1.Office_abrev, '')," + "' - '," + " COALESCE(t1.Process_Center_Name,''))");
+					sourceDisplayValueParam = new StringBuilder("CONCAT(COALESCE(t1.Office_abrev, '')," + "' - '," + " COALESCE(t1.Process_Center_Name,''))");
 				}
 				
 				//For State Parameter
@@ -128,7 +128,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 				}
 				//For Vendor Parameter
 				if (sourceTable != null && sourceTable.equals("pr_vendor") && sourceDisplayValueParam != null && sourceDisplayValueParam.toString().contains("am_vendor_no")) {
-					searchValueParam = new StringBuffer("AND ( t1.").append(displayCols[0]).append(" LIKE '").append(searchValue).append("%' ) ");
+					searchValueParam = new StringBuilder("AND ( t1.").append(displayCols[0]).append(" LIKE '").append(searchValue).append("%' ) ");
 				}
 				
 				Map<String, Object> params = new HashMap<String, Object>();
@@ -149,7 +149,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 					if (sourceTable.equals("pr_vendor")) {
 						paramsComboDtos = sessionTemplate.selectList("reportSqlMap.getSqlDataLimit", params);
 					} else {
-						searchValueParam = new StringBuffer("AND cl.client_id").append(" IN (").append(searchValue).append(") ");
+						searchValueParam = new StringBuilder("AND cl.client_id").append(" IN (").append(searchValue).append(") ");
 						params.put("searchValue", searchValueParam);
 						paramsComboDtos = sessionTemplate.selectList("reportSqlMap.getProjectDataBasedOnClient", params);
 					}

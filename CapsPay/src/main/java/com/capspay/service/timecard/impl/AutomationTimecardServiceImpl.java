@@ -494,9 +494,9 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		String metaAttributes = "{\"batchId\" : \"" + Long.toString(batchFileUploadDto.getBatchId()) + "\"}";
 		Map<String, String> studioPlusMap = new HashMap<>();
 		String[]filename=fileDataVO.getFileName().split("_");
-		StringBuffer name = new StringBuffer();
+		StringBuilder name = new StringBuilder();
 		for(int i=0; i<filename.length-2; i++) {
-			name.append(i==0 ? filename[i] : "_"+filename[i]);
+			name.append(i==0 ? filename[i] : "_").append(filename[i]);
 		}
 		fileDataVO.setUploadFileName(name.toString());
 		try {
@@ -587,7 +587,9 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 			}
 			timecardDao.reOpenCancelledBatch(batchId, input.getIpcpUser());
 			batchDao.updateBatchStatus(batchId, BatchStatus.ErrorING.getStatus(), input.getIpcpUser());
-			payrollIp.setIsErrored(1);
+			if(payrollIp!=null) {
+				payrollIp.setIsErrored(1);
+			}
 			payrollInputDao.saveOrUpdatePayrollInput(payrollIp, input.getIpcpUser());
 			//logger.error(batchId+" - Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;

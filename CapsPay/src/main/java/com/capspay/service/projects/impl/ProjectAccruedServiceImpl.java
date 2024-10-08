@@ -50,9 +50,9 @@ public class ProjectAccruedServiceImpl implements ProjectAccruedService {
 				List<Filter> filterList = JsonUtil.getJsonFilterObject(filterParam);
 				for (Filter filter : filterList) {
 					if ("employeeName".equals(filter.getProperty())) {
-						filterParams.append(" AND employeeName LIKE '%" + filter.getValue() + "%'");
+						filterParams.append(" AND employeeName LIKE '%").append(filter.getValue()).append("%'");
 					} else if ("ssn".equals(filter.getProperty())) {
-						filterParams.append(" AND ssn LIKE '%" + filter.getValue() + "%'");
+						filterParams.append(" AND ssn LIKE '%").append(filter.getValue()).append("%'");
 					}
 				}
 			} else {

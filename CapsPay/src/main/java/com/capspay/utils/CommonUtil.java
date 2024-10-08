@@ -233,46 +233,46 @@ public class CommonUtil {
 			List<Filter> filterList = JsonUtil.getJsonFilterObject(filterParam);
 				filterParams.append(" 1 = 1 ");
 			for (Filter filter : filterList) {
-				if ("lastName".equals(filter.getProperty())) {
+				if ("lastName".equalsIgnoreCase(filter.getProperty())) {
 					if(StringUtils.isNotEmpty(filterParams+""))
-					filterParams.append(" AND lastName LIKE '%" + filter.getValue() + "%'");
+					filterParams.append(" AND lastName LIKE '%").append(filter.getValue()).append("%'");
 					else
-					filterParams.append(" lastName LIKE '%" + filter.getValue() + "%'");
-				} else if ("firstName".equals(filter.getProperty())) {
+					filterParams.append(" lastName LIKE '%").append(filter.getValue()).append("%'");
+				} else if ("firstName".equalsIgnoreCase(filter.getProperty())) {
 					if(StringUtils.isNotEmpty(filterParams+""))
-					filterParams.append(" AND firstName LIKE '%" + filter.getValue() + "%'");
+					filterParams.append(" AND firstName LIKE '%").append(filter.getValue()).append("%'");
 					else
-						filterParams.append("firstName LIKE '%" + filter.getValue() + "%'");
-				} else if ("ssn".equals(filter.getProperty()) || "maskedSsn".equals(filter.getProperty())) {
+						filterParams.append("firstName LIKE '%").append(filter.getValue()).append("%'");
+				} else if ("ssn".equalsIgnoreCase(filter.getProperty()) || "maskedSsn".equals(filter.getProperty())) {
 					if(!CommonUtil.nullCheck(filterParams+"").isEmpty())
-					filterParams.append(" AND ssn LIKE '%" + filter.getValue() + "%'");
+					filterParams.append(" AND ssn LIKE '%").append(filter.getValue()).append("%'");
 					else
-					filterParams.append(" ssn LIKE '%" + filter.getValue() + "%'");
-				} else if ("unionId".equals(filter.getProperty())) {
+					filterParams.append(" ssn LIKE '%").append(filter.getValue()).append("%'");
+				} else if ("unionId".equalsIgnoreCase(filter.getProperty())) {
 					if(!CommonUtil.nullCheck(filterParams+"").equals(""))
-					filterParams.append(" AND unionId LIKE '%" + filter.getValue() + "%'");
+					filterParams.append(" AND unionId LIKE '%").append(filter.getValue()).append("%'");
 					else
-					filterParams.append("AND unionId LIKE '%" + filter.getValue() + "%'");
-				} else if ("scheduleCode".equals(filter.getProperty())) {
+					filterParams.append("AND unionId LIKE '%").append(filter.getValue()).append("%'");
+				} else if ("scheduleCode".equalsIgnoreCase(filter.getProperty())) {
+					if(!CommonUtil.nullCheck(filterParams+"").equalsIgnoreCase(""))
+					filterParams.append(" AND scheduleCode LIKE '%").append(filter.getValue()).append("%'");
+					else
+					filterParams.append("scheduleCode LIKE '%").append(filter.getValue()).append("%'");
+				} else if ("occupationCode".equalsIgnoreCase(filter.getProperty())) {
 					if(!CommonUtil.nullCheck(filterParams+"").equals(""))
-					filterParams.append(" AND scheduleCode LIKE '%" + filter.getValue() + "%'");
+					filterParams.append(" AND occupationCode LIKE '%").append(filter.getValue()).append("%'");
 					else
-					filterParams.append("scheduleCode LIKE '%" + filter.getValue() + "%'");
-				} else if ("occupationCode".equals(filter.getProperty())) {
-					if(!CommonUtil.nullCheck(filterParams+"").equals(""))
-					filterParams.append(" AND occupationCode LIKE '%" + filter.getValue() + "%'");
+					filterParams.append("occupationCode LIKE '%").append(filter.getValue()).append("%'");
+				} else if ("employeeType".equalsIgnoreCase(filter.getProperty())) {
+					if(!CommonUtil.nullCheck(filterParams+"").equalsIgnoreCase(""))
+					filterParams.append(" AND employeeType LIKE '%").append(filter.getValue()).append("%'");
 					else
-					filterParams.append("occupationCode LIKE '%" + filter.getValue() + "%'");
-				} else if ("employeeType".equals(filter.getProperty())) {
-					if(!CommonUtil.nullCheck(filterParams+"").equals(""))
-					filterParams.append(" AND employeeType LIKE '%" + filter.getValue() + "%'");
+					filterParams.append("employeeType LIKE '%").append(filter.getValue()).append("%'");
+				} else if ("corporationName".equalsIgnoreCase(filter.getProperty())) {
+					if(!CommonUtil.nullCheck(filterParams+"").equalsIgnoreCase(""))
+					filterParams.append(" AND corporationName LIKE '%").append(filter.getValue()).append("%'");
 					else
-					filterParams.append("employeeType LIKE '%" + filter.getValue() + "%'");
-				} else if ("corporationName".equals(filter.getProperty())) {
-					if(!CommonUtil.nullCheck(filterParams+"").equals(""))
-					filterParams.append(" AND corporationName LIKE '%" + filter.getValue() + "%'");
-					else
-					filterParams.append("corporationName LIKE '%" + filter.getValue() + "%'");
+					filterParams.append("corporationName LIKE '%").append(filter.getValue()).append("%'");
 				}
 			}
 		}

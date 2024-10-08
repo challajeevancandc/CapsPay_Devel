@@ -213,10 +213,12 @@ public class CostGroupDetailController extends ErrorHandlingController {
 			HttpServletResponse response ) throws Exception {
 		logger.info("CostGroupDetailController -> saveOrUpdateCostGroupOverheadType");
 		List<CostCodeExportDataVO> costGroupDetailDtoList = new ArrayList<CostCodeExportDataVO>();
+		InputStream inputStream = null;
+		HSSFWorkbook workbook = null;
 		try {
 			String filename = "CostCodeDetails"+"_"+DateUtil.getCurrentDateByFormat("yyyy_MM_dd_hh_mm_ss")+".xls" ;
 
-			HSSFWorkbook workbook = new HSSFWorkbook();
+			workbook = new HSSFWorkbook();
 			HSSFSheet sheet = workbook.createSheet("CostCodes");  
 			HSSFRow rowhead = sheet.createRow((short)0);
 			rowhead.createCell(0).setCellValue("Cost Group");
@@ -251,32 +253,40 @@ public class CostGroupDetailController extends ErrorHandlingController {
 			String filePath = environment.getProperty("FILESERVER_TMPPATH");
 
 			File excelFile = new File(filePath, filename);
-
+			FileOutputStream out=null;
 			//Write the workbook in file system
 			try {
 				if(excelFile.exists() && excelFile.isDirectory()) {
-					FileOutputStream out = new FileOutputStream(excelFile);
+					out = new FileOutputStream(excelFile);
 					workbook.write(out);
-					out.close();
 				} 
 
 			} catch (Exception e) {
 				logger.debug("File does not exist");
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			}finally {
+				if(out != null) {
+					out.close();
+				}
 			}
 
-			InputStream inputStream = new FileInputStream(excelFile);
+			inputStream = new FileInputStream(excelFile);
 			response.setContentType("APPLICATION/OCTET-STREAM");   
 			response.setHeader("Content-Disposition", "attachment; filename="+filename ); 
 			IOUtils.copy(inputStream, response.getOutputStream());
 			excelFile.delete();
 			response.flushBuffer();
-			inputStream.close();
 			logger.debug("Your excel file has been generated!");
-			workbook.close();
 		} catch ( Exception ex ) {
 			logger.error("Exception in Class : "+ex.getStackTrace()[1].getClassName()+" and Method : "+ex.getStackTrace()[1].getMethodName()+" : "+ex.getMessage());
 			throw ex;
+		}finally {
+			if(inputStream != null) {
+				inputStream.close();
+			}
+			if(workbook!=null){
+				workbook.close();
+			}
 		}
 	}
 
@@ -412,20 +422,25 @@ public class CostGroupDetailController extends ErrorHandlingController {
 			}
 
 			String filePath = environment.getProperty("FILESERVER_TMPPATH");
+			FileOutputStream fileOut = null;
 
 			File file = new File(filePath, filename);
 			try {
 				if (!file.isDirectory()) {
 					if (!file.exists()) {
-						FileOutputStream fileOut = new FileOutputStream(file);
+						fileOut = new FileOutputStream(file);
 						workbook.write(fileOut);
-						fileOut.close();
+
 					}
 				}
 			} catch (Exception e) {
 				logger.debug("File does not exist");
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				throw e;
+			}finally {
+				if(fileOut != null) {
+					fileOut.close();
+				}
 			}
 			InputStream inputStream = new FileInputStream(file);
 			response.setContentType("APPLICATION/OCTET-STREAM");   

@@ -28,6 +28,7 @@ public class ScheduleCheckStubAutomation extends QuartzJobBean {
 			 try {
 				Thread.sleep(10000);
 			} catch (InterruptedException e) {
+				 Thread.currentThread().interrupt();
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			}
 		}

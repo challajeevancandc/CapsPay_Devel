@@ -89,11 +89,11 @@ public class CostGroupServiceImpl extends ConcurrencyControllServiceUtility impl
 			
 			for (Filter filter : filterList) {
 				if ("costGroup".equals(filter.getProperty())) {
-					filterParams.append(" AND t1.cost_group LIKE '%" + filter.getValue() + "%'");	
+					filterParams.append(" AND t1.cost_group LIKE '%").append(filter.getValue()).append("%'");
 				} else if ("description".equals(filter.getProperty())) {
-					filterParams.append(" AND t1.description LIKE '%" + filter.getValue() + "%'");	
+					filterParams.append(" AND t1.description LIKE '%").append(filter.getValue()).append( "%'");
 				} else if ("accountType".equals(filter.getProperty())) {
-					filterParams.append(" AND t1.acct_type LIKE '%" + filter.getValue() + "%'");	
+					filterParams.append(" AND t1.acct_type LIKE '%").append(filter.getValue()).append("%'");
 				}
 			}
 		} else {

@@ -85,16 +85,16 @@ private static final Logger logger = LoggerFactory.getLogger(PositivePayAutomati
 			List<Filter> filterList = JsonUtil.getJsonFilterObject(filterParam);
 
 			for (Filter filter : filterList) {
-				if ("checkNumber".equals(filter.getProperty())) {
-					filterParams.append(" AND checkNumber LIKE '%" + filter.getValue() + "%'");
-				} else if ("employeeName".equals(filter.getProperty())) {
-					filterParams.append(" AND employeeName LIKE '%" + filter.getValue() + "%'");
-				} else if ("ssn".equals(filter.getProperty())) {
-					filterParams.append(" AND ssn LIKE '%" + filter.getValue() + "%'");
-				} else if ("invoiceGroupId".equals(filter.getProperty())) {
-					filterParams.append(" AND invoiceGroupId LIKE '%" + filter.getValue() + "%'");
-				} else if ("checkAmount".equals(filter.getProperty())) {
-					filterParams.append(" AND checkAmount LIKE '%" + filter.getValue() + "%'");
+				if ("checkNumber".equalsIgnoreCase(filter.getProperty())) {
+					filterParams.append(" AND checkNumber LIKE '%").append(filter.getValue()).append("%'");
+				} else if ("employeeName".equalsIgnoreCase(filter.getProperty())) {
+					filterParams.append(" AND employeeName LIKE '%").append(filter.getValue()).append("%'");
+				} else if ("ssn".equalsIgnoreCase(filter.getProperty())) {
+					filterParams.append(" AND ssn LIKE '%").append(filter.getValue()).append("%'");
+				} else if ("invoiceGroupId".equalsIgnoreCase(filter.getProperty())) {
+					filterParams.append(" AND invoiceGroupId LIKE '%").append(filter.getValue()).append("%'");
+				} else if ("checkAmount".equalsIgnoreCase(filter.getProperty())) {
+					filterParams.append(" AND checkAmount LIKE '%").append(filter.getValue()).append("%'");
 				}
 			}
 		} else {

@@ -237,7 +237,6 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 							}
 							//Start file Upload to Studio+ 
 							fileDetailsVo.setFileName(reportFilesMap.get(batchFile));
-							fileName=fileName;
 							fileDetailsVo = prepareUploadMetaData(preInvoiceAuditDto, fileDetailsVo);
 							if(responseMap == null) {
 								responseMap = new HashMap<String, FMSDataVO>();

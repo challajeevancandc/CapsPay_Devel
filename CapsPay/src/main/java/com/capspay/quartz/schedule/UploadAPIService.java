@@ -559,8 +559,12 @@ public class UploadAPIService {
     {
         File convFile = new File( environment.getProperty("FILESERVER_OUTPATH") +file.getOriginalFilename() );
         FileOutputStream fos = new FileOutputStream( convFile );
-        fos.write( file.getBytes() );
-        fos.close();
+		try {
+			fos.write(file.getBytes());
+			fos.close();
+		} catch (IOException e) {
+			throw e;
+		}
         return convFile;
     }
 

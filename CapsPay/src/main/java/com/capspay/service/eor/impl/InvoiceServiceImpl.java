@@ -284,9 +284,9 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 						message.append(" Project: ").append(coordinator.getProjName());
 					}
 					if (coordinator.getClientCount() != null && coordinator.getClientCount() > 1) {
-						message.append(" under Clients: ").append(coordinator.getClientName()).append("\nBatch: #"+coordinator.getBatchId()).append("\nInvoice Total Amount: $"+coordinator.getInvoiceTotalAmount()).append("\n\nThanks\nCapsPay Team");
+						message.append(" under Clients: ").append(coordinator.getClientName()).append("\nBatch: #").append(coordinator.getBatchId()).append("\nInvoice Total Amount: $"+coordinator.getInvoiceTotalAmount()).append("\n\nThanks\nCapsPay Team");
 					} else {
-						message.append(" under Client: ").append(coordinator.getClientName()).append("\nBatch: #"+coordinator.getBatchId()).append("\nInvoice Total Amount: $"+coordinator.getInvoiceTotalAmount()).append("\n\nThanks\nCapsPay Team");
+						message.append(" under Client: ").append(coordinator.getClientName()).append("\nBatch: #").append(coordinator.getBatchId()).append("\nInvoice Total Amount: $"+coordinator.getInvoiceTotalAmount()).append("\n\nThanks\nCapsPay Team");
 					}
 					emailService.sendEmail(toAddresses, ccAddresses, subject, message.toString());
 				}

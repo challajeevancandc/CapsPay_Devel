@@ -167,24 +167,28 @@ public class ProjectAccruedController extends ErrorHandlingController {
 			String filePath = environment.getProperty("FILESERVER_TMPPATH");
 
 			File excelFile = new File(filePath, filename);
-
+			FileOutputStream out=null;
 			//Write the workbook in file system
 			try {
 				if (!excelFile.isDirectory()) {
 					if (!excelFile.exists()) {
-						FileOutputStream out = new FileOutputStream(excelFile);
+						out = new FileOutputStream(excelFile);
 						workbook.write(out);
-						out.close();
 					}
 				}
 			} catch (Exception e) {
 				logger.debug("File does not exist");
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			}
+			finally {
+				if(out != null) {
+					out.close();
+				}
+			}
 
 			InputStream inputStream = new FileInputStream(excelFile);
-			response.setContentType("APPLICATION/OCTET-STREAM");   
-			response.setHeader("Content-Disposition", "attachment; filename="+filename ); 
+			response.setContentType("APPLICATION/OCTET-STREAM");
+			response.setHeader("Content-Disposition", "attachment; filename="+filename );
 			IOUtils.copy(inputStream, response.getOutputStream());
 			excelFile.delete();
 			response.flushBuffer();
