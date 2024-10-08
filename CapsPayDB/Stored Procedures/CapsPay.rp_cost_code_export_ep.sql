@@ -136,6 +136,27 @@ BEGIN
         PRIMARY KEY (rec_id)
     );
 
+    DROP TABLE IF EXISTS #tExportXLS;
+    CREATE TABLE #tExportXLS
+    (
+        rec_id BIGINT IDENTITY NOT NULL,
+        [line] VARCHAR(1),
+        [record_order] INT,
+        [company] VARCHAR(8000),
+        [lo] VARCHAR(20),
+        [episode] VARCHAR(20),
+        [account] VARCHAR(20),
+        [Set] VARCHAR(1),
+        [F1] VARCHAR(1),
+        [F2] VARCHAR(20),
+        [F3] VARCHAR(1),
+        [F4] VARCHAR(1),
+        [Description] NVARCHAR(4000),
+        [Amount] DECIMAL(18, 2),
+        [VendorName] VARCHAR(4)
+            PRIMARY KEY (rec_id)
+    );
+
     -- We need this here because when running report, crystal does a database verify
     -- with all NULL parameters and it takes a long time if this code isn't here
     IF @P_Eor_Id IS NULL
@@ -1032,10 +1053,251 @@ BEGIN
 
     END;
 
-    SELECT data_record
-    FROM #tExport
-    ORDER BY record_order,
-             rec_id;
+    IF @P_Rpt_Format = 'XLS'
+    BEGIN
+        DROP TABLE IF EXISTS #tResultFinalXLS;
+        SELECT record_type,
+               invoice_number,
+               invoice_date,
+               --pono,
+               social_security,
+               employee_name,
+               tk1_val,
+               tk2_val,
+               tk3_val,
+               tk5_val,
+               tk1,
+               fringe_code,
+               work_date,
+               --lcMemoField,
+               --lcEpisode,
+               SUM(transaction_amount) AS transaction_amount
+        INTO #tResultFinalXLS
+        FROM #tResult
+        GROUP BY record_type,
+                 invoice_number,
+                 invoice_date,
+                 social_security,
+                 employee_name,
+                 --pono,
+                 tk1_val,
+                 tk2_val,
+                 tk3_val,
+                 tk5_val,
+                 tk1,
+                 fringe_code,
+                 work_date;
+        --lcMemoField,
+        --lcEpisode
+
+        --hardcode these values per client
+        UPDATE #tResultFinalXLS
+        SET tk5_val = 'NQ'
+        WHERE fringe_code IN ( 'FICA', 'FUI', 'MED' );
+        UPDATE #tResultFinalXLS
+        SET tk3_val = '999',
+            tk1 = '6457',
+            tk5_val = 'NQ'
+        WHERE fringe_code IN ( 'POS' );
+        UPDATE #tResultFinalXLS
+        SET tk5_val = 'QE'
+        WHERE fringe_code IN ( 'CASTEVER', 'DVF' );
+
+        --earnings
+        INSERT INTO #tExportXLS
+        (
+            line,
+            record_order,
+            company,
+            lo,
+            episode,
+            account,
+            [Set],
+            F1,
+            F2,
+            F3,
+            F4,
+            Description,
+            Amount,
+            VendorName
+        )
+        SELECT '' AS line,
+               2 AS record_order,
+               @SWGV_lcCompanyCode AS company,
+               tResultFinal.tk2_val AS lo,
+               tResultFinal.tk3_val AS episode,
+               tResultFinal.tk1 AS account,
+               '' AS [Set],
+               '' AS F1,
+               tResultFinal.tk5_val AS F2,
+               '' AS F3,
+               '' AS F4,
+               CONCAT(   '"',
+                         CASE
+                             WHEN tResultFinal.work_date IS NULL THEN
+                                 ''
+                             ELSE
+                                 FORMAT(tResultFinal.work_date, 'MM/dd/yyyy')
+                         END,
+                         ':',
+                         employee_name,
+                         '"'
+                     ) AS Description,
+               ROUND(ISNULL(tResultFinal.transaction_amount, '0'), 2) AS Amount,
+               '1533' AS VendorName
+        FROM #tResult tResultFinal
+        WHERE record_type = 'earnings';
+
+        --fringes
+        INSERT INTO #tExportXLS
+        (
+            line,
+            record_order,
+            company,
+            lo,
+            episode,
+            account,
+            [Set],
+            F1,
+            F2,
+            F3,
+            F4,
+            Description,
+            Amount,
+            VendorName
+        )
+        SELECT '' AS line,
+               3 AS record_order,
+               @SWGV_lcCompanyCode AS company,
+               tk2_val AS lo,
+               tk3_val AS episode,
+               tk1 AS account,
+               '' AS [Set],
+               '' AS F1,
+               tk5_val AS F2,
+               '' AS F3,
+               '' AS F4,
+               CONCAT(   '"',
+                         CASE
+                             WHEN #tResultFinalXLS.work_date IS NULL THEN
+                                 ''
+                             ELSE
+                                 FORMAT(#tResultFinalXLS.work_date, 'MM/dd/yyyy')
+                         END,
+                         ':',
+                         employee_name,
+                         ':',
+                         fringe_code,
+                         '"'
+                     ) AS Description,
+               ROUND(ISNULL(#tResultFinalXLS.transaction_amount, 0), 2) AS Amount,
+               '1533' AS VendorName
+        FROM #tResultFinalXLS
+        WHERE record_type != 'earnings'
+        ORDER BY employee_name,
+                 fringe_code;
+
+        --clearing accounts
+        INSERT INTO #tExportXLS
+        (
+            line,
+            record_order,
+            company,
+            lo,
+            episode,
+            account,
+            [Set],
+            F1,
+            F2,
+            F3,
+            F4,
+            Description,
+            Amount,
+            VendorName
+        )
+        SELECT '' AS line,
+               4 AS record_order,
+               @SWGV_lcCompanyCode AS company,
+               tResultFinal.tk2_val AS lo,
+               '000' AS episode,
+               '0601' AS account,
+               '' AS [Set],
+               '' AS F1,
+               '' AS F2,
+               '' AS F3,
+               '' AS F4,
+               CONCAT('INV-', ISNULL(RIGHT(MAX(tResultFinal.invoice_number), 4), ''), ':LABOR CLEARING') AS Description,
+               ROUND(ISNULL(SUM(tResultFinal.transaction_amount) * -1, 0), 2) AS Amount,
+               '1533' AS VendorName
+        FROM #tResult tResultFinal
+        WHERE record_type = 'earnings'
+        GROUP BY tResultFinal.tk2_val;
+
+        INSERT INTO #tExportXLS
+        (
+            line,
+            record_order,
+            company,
+            lo,
+            episode,
+            account,
+            [Set],
+            F1,
+            F2,
+            F3,
+            F4,
+            Description,
+            Amount,
+            VendorName
+        )
+        SELECT '' AS line,
+               5 AS record_order,
+               @SWGV_lcCompanyCode AS company,
+               tResultFinal.tk2_val AS lo,
+               '000' AS episode,
+               '0602' AS account,
+               '' AS [Set],
+               '' AS F1,
+               '' AS F2,
+               '' AS F3,
+               '' AS F4,
+               CONCAT('INV-', ISNULL(RIGHT(MAX(tResultFinal.invoice_number), 4), ''), ':FRINGE CLEARING') AS Description,
+               ROUND(ISNULL(SUM(tResultFinal.transaction_amount) * -1, 0), 2) AS Amount,
+               '1533' AS VendorName
+        FROM #tResult tResultFinal
+        WHERE record_type != 'earnings'
+        GROUP BY tResultFinal.tk2_val;
+
+
+    END;
+    IF @P_Rpt_Format = 'XLS'
+    BEGIN
+        SELECT DISTINCT
+               line,
+               record_order AS recordOrder,
+               company,
+               lo,
+               episode,
+               account,
+               [Set],
+               F1,
+               F2,
+               F3,
+               F4,
+               Description,
+               Amount,
+               VendorName
+        FROM #tExportXLS
+        ORDER BY record_order;
+    END;
+    ELSE
+    BEGIN
+        SELECT data_record
+        FROM #tExport
+        ORDER BY record_order,
+                 rec_id;
+    END;
+
 
     ---Clearing temp table usage
 
