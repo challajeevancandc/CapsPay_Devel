@@ -4,7 +4,7 @@ SET ANSI_NULLS ON;
 GO
 
 
-CREATE PROCEDURE [CapsPay].[rp_cost_code_export_ep]
+ALTER PROCEDURE [CapsPay].[rp_cost_code_export_ep]
     @P_Invoice_Number_From VARCHAR(50),
     @P_Invoice_Number_To VARCHAR(50),
     @P_Rpt_Format VARCHAR(50),
@@ -623,7 +623,7 @@ BEGIN
                          --CASE WHEN tResultFinal.work_date IS NULL THEN '' ELSE FORMAT(tResultFinal.work_date, 'yyyyMMdd') END,@SWGV_field_delimiter,
                          --'PR',@SWGV_field_delimiter,
                          --'',@SWGV_field_delimiter,
-                         CONCAT(   '"',
+                         CONCAT(   '',
                                    CASE
                                        WHEN tResultFinal.work_date IS NULL THEN
                                            ''
@@ -632,7 +632,7 @@ BEGIN
                                    END,
                                    ':',
                                    employee_name,
-                                   '"'
+                                   ''
                                ),
                          @SWGV_field_delimiter,
                          --'',@SWGV_field_delimiter, 
@@ -683,7 +683,7 @@ BEGIN
                          --CASE WHEN tResultFinal.work_date IS NULL THEN '' ELSE FORMAT(tResultFinal.work_date, 'yyyyMMdd') END,@SWGV_field_delimiter,
                          --'PR',@SWGV_field_delimiter,
                          --'',@SWGV_field_delimiter,
-                         CONCAT(   '"',
+                         CONCAT(   '',
                                    CASE
                                        WHEN #tResultFinal.work_date IS NULL THEN
                                            ''
@@ -694,7 +694,7 @@ BEGIN
                                    employee_name,
                                    ':',
                                    fringe_code,
-                                   '"'
+                                   ''
                                ),
                          @SWGV_field_delimiter,
                          --'',@SWGV_field_delimiter, 
@@ -1106,12 +1106,12 @@ BEGIN
         --earnings
         INSERT INTO #tExportXLS
         (
-            line,
+            [Line],
             record_order,
-            company,
-            lo,
-            episode,
-            account,
+            Company,
+            LO,
+            Episode,
+            Account,
             [Set],
             F1,
             F2,
@@ -1121,18 +1121,18 @@ BEGIN
             Amount,
             VendorName
         )
-        SELECT '' AS line,
+        SELECT '' AS Line,
                2 AS record_order,
-               @SWGV_lcCompanyCode AS company,
-               tResultFinal.tk2_val AS lo,
-               tResultFinal.tk3_val AS episode,
-               tResultFinal.tk1 AS account,
+               @SWGV_lcCompanyCode AS Company,
+               tResultFinal.tk2_val AS LO,
+               tResultFinal.tk3_val AS Episode,
+               tResultFinal.tk1 AS Account,
                '' AS [Set],
                '' AS F1,
                tResultFinal.tk5_val AS F2,
                '' AS F3,
                '' AS F4,
-               CONCAT(   '"',
+               CONCAT(   '',
                          CASE
                              WHEN tResultFinal.work_date IS NULL THEN
                                  ''
@@ -1141,7 +1141,7 @@ BEGIN
                          END,
                          ':',
                          employee_name,
-                         '"'
+                         ''
                      ) AS Description,
                ROUND(ISNULL(tResultFinal.transaction_amount, '0'), 2) AS Amount,
                '1533' AS VendorName
@@ -1151,12 +1151,12 @@ BEGIN
         --fringes
         INSERT INTO #tExportXLS
         (
-            line,
-            record_order,
-            company,
-            lo,
-            episode,
-            account,
+            [Line],
+            Record_order,
+            Company,
+            LO,
+            Episode,
+            Account,
             [Set],
             F1,
             F2,
@@ -1166,18 +1166,18 @@ BEGIN
             Amount,
             VendorName
         )
-        SELECT '' AS line,
+        SELECT '' AS Line,
                3 AS record_order,
-               @SWGV_lcCompanyCode AS company,
-               tk2_val AS lo,
-               tk3_val AS episode,
-               tk1 AS account,
+               @SWGV_lcCompanyCode AS Company,
+               tk2_val AS LO,
+               tk3_val AS Episode,
+               tk1 AS Account,
                '' AS [Set],
                '' AS F1,
                tk5_val AS F2,
                '' AS F3,
                '' AS F4,
-               CONCAT(   '"',
+               CONCAT(   '',
                          CASE
                              WHEN #tResultFinalXLS.work_date IS NULL THEN
                                  ''
@@ -1188,7 +1188,7 @@ BEGIN
                          employee_name,
                          ':',
                          fringe_code,
-                         '"'
+                         ''
                      ) AS Description,
                ROUND(ISNULL(#tResultFinalXLS.transaction_amount, 0), 2) AS Amount,
                '1533' AS VendorName
@@ -1200,12 +1200,12 @@ BEGIN
         --clearing accounts
         INSERT INTO #tExportXLS
         (
-            line,
+            [Line],
             record_order,
-            company,
-            lo,
-            episode,
-            account,
+            Company,
+            LO,
+            Episode,
+            Account,
             [Set],
             F1,
             F2,
@@ -1215,12 +1215,12 @@ BEGIN
             Amount,
             VendorName
         )
-        SELECT '' AS line,
+        SELECT '' AS Line,
                4 AS record_order,
-               @SWGV_lcCompanyCode AS company,
-               tResultFinal.tk2_val AS lo,
-               '000' AS episode,
-               '0601' AS account,
+               @SWGV_lcCompanyCode AS Company,
+               tResultFinal.tk2_val AS LO,
+               '000' AS Episode,
+               '0601' AS Account,
                '' AS [Set],
                '' AS F1,
                '' AS F2,
@@ -1235,12 +1235,12 @@ BEGIN
 
         INSERT INTO #tExportXLS
         (
-            line,
+            [Line],
             record_order,
-            company,
-            lo,
-            episode,
-            account,
+            Company,
+            LO,
+            Episode,
+            Account,
             [Set],
             F1,
             F2,
@@ -1250,12 +1250,12 @@ BEGIN
             Amount,
             VendorName
         )
-        SELECT '' AS line,
+        SELECT '' AS Line,
                5 AS record_order,
-               @SWGV_lcCompanyCode AS company,
-               tResultFinal.tk2_val AS lo,
-               '000' AS episode,
-               '0602' AS account,
+               @SWGV_lcCompanyCode AS Company,
+               tResultFinal.tk2_val AS LO,
+               '000' AS Episode,
+               '0602' AS Account,
                '' AS [Set],
                '' AS F1,
                '' AS F2,
@@ -1273,12 +1273,12 @@ BEGIN
     IF @P_Rpt_Format = 'XLS'
     BEGIN
         SELECT DISTINCT
-               line,
-               record_order AS recordOrder,
-               company,
-               lo,
-               episode,
-               account,
+               [Line],
+               record_order,
+               Company,
+               LO,
+               Episode,
+               Account,
                [Set],
                F1,
                F2,
