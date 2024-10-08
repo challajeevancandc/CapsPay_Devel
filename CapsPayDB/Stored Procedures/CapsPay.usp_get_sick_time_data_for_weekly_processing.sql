@@ -52,7 +52,37 @@ AS
          AND @P_Rerun_End_Date != ''
         SET @P_End_Date = CONVERT(DATE, @P_Rerun_End_Date);
 
-		
+		DROP TABLE IF EXISTS #tmpexcludebmpcorp
+		CREATE TABLE #tmpexcludebmpcorp
+		(Eor_Employee_Id INT)
+
+
+		INSERT INTO #tmpexcludebmpcorp
+		(
+		    Eor_Employee_Id
+		)
+		SELECT 1972564
+		UNION ALL 
+		SELECT 1905418
+		UNION ALL
+		SELECT 1731126
+		UNION ALL
+		SELECT 1862110
+		UNION ALL
+		SELECT 1748564
+		UNION ALL
+		SELECT 1977868
+		UNION ALL
+		SELECT 1896047
+		UNION ALL
+		SELECT 1883270
+		UNION ALL
+		SELECT 1695729
+		UNION ALL
+		SELECT 1839159
+		UNION ALL
+		SELECT 1859845
+	
 
 
       IF OBJECT_ID('tempdb..#zz_hourly_cards_list') IS NOT NULL
@@ -1256,6 +1286,14 @@ AS
                      client_sick_time_pool_id
               FROM   #tmp_weekly_final_data t1) AS a
 
+	DELETE w
+	FROM #tmp_sick_time_accrual_caps_weekly_data w
+		JOIN #tmpexcludebmpcorp e
+			ON e.Eor_Employee_Id = w.Eor_Employee_Id
+	WHERE w.Client_Sick_Time_Pool_Id = 5;
+	  
+
+    
       INSERT INTO CapsPay.Sick_Time_Accrual_Caps_Weekly_Data
                   (client_id,
                    eor_employee_id,
