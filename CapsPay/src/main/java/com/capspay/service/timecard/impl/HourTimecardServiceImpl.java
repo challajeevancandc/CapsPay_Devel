@@ -1953,4 +1953,18 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		return homeState;
 	}
+
+	public void saveOrUpdateTaxOverrideAmount (List<Map<String, String>> results, Long timecardHeaderId, String ssn) throws Exception{
+		TaxOverride taxOverride  = new TaxOverride();
+		for (Map<String, String> resultMap : results) {
+			if (resultMap.get("ssn").equalsIgnoreCase(ssn)) {
+				taxOverride.setTaxTypeId(Integer.parseInt(resultMap.get("taxTypeId")));
+				taxOverride.setTimecardHeaderId(timecardHeaderId);
+				taxOverride.setTaxOverrideAmount(new BigDecimal(resultMap.get("taxOverrideAmount")));
+				taxOverride.setUpdateUser(Integer.parseInt(resultMap.get("updatedBy")));
+				taxOverride.setIsDeleted(0);
+				hourTimecardDao.saveOrUpdateTaxOverrideAmount(taxOverride);
+			}
+		}
+	}
 }

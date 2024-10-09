@@ -489,7 +489,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
                 results = venueInterfaceTimecardDao.getVenueInterfaceTimecardTaxOverrideDataByBatch(job.getVenueBatch().getInterfaceBatchId());
 
                 if(results!=null && !results.isEmpty()) {
-                    this.saveOrUpdateTaxOverrideAmount(results, hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getSsn());
+                    hourTimecardService.saveOrUpdateTaxOverrideAmount(results, hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getSsn());
                 }
             }
        // }
@@ -779,21 +779,6 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
             }
         }
         return earliestDate;
-    }
-
-    @Override
-    public void saveOrUpdateTaxOverrideAmount (List<Map<String, String>> results, Long timecardHeaderId, String ssn) throws Exception{
-        TaxOverride taxOverride  = new TaxOverride();
-        for (Map<String, String> resultMap : results) {
-            if (resultMap.get("ssn").equalsIgnoreCase(ssn)) {
-                taxOverride.setTaxTypeId(Integer.parseInt(resultMap.get("taxTypeId")));
-                taxOverride.setTimecardHeaderId(timecardHeaderId);
-                taxOverride.setTaxOverrideAmount(new BigDecimal(resultMap.get("taxOverrideAmount")));
-                taxOverride.setUpdateUser(Integer.parseInt(resultMap.get("updatedBy")));
-                taxOverride.setIsDeleted(0);
-                hourTimecardDao.saveOrUpdateTaxOverrideAmount(taxOverride);
-            }
-        }
     }
 
     @Override

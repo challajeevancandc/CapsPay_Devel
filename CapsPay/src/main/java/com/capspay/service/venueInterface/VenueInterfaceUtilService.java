@@ -14,6 +14,5 @@ public interface VenueInterfaceUtilService {
 	void updateBatchStatus(VenueInterfaceBatchDto batch) throws Exception;
 	void processVenueEmployees(VenueInterfaceJobDto job) throws Exception;
 	List<TimeCardMessageDto> processVenueTimecards(VenueInterfaceJobDto job) throws Exception;
-	void saveOrUpdateTaxOverrideAmount (List<Map<String, String>> results, Long timecardHeaderId, String ssn) throws Exception;
 	void updateTimecardStatus (List<Long> timecardIds, VenueInterfaceStatusEnum status, String message, Integer updateUser) throws Exception;
 }
