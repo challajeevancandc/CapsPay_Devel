@@ -132,7 +132,7 @@ permissions:
       - file 
 
   - object: /opt/symmetry
-    pattern: "*.zip"
+    pattern: "*.*"
     owner: tomcat
     group: deploy
     mode: 774
