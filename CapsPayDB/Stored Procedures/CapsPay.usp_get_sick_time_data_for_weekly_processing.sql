@@ -1286,7 +1286,8 @@ AS
                      client_sick_time_pool_id
               FROM   #tmp_weekly_final_data t1) AS a
 
-	DELETE w
+UPDATE w
+SET w.worked_hours=0.000000
 	FROM #tmp_sick_time_accrual_caps_weekly_data w
 		JOIN #tmpexcludebmpcorp e
 			ON e.Eor_Employee_Id = w.Eor_Employee_Id
