@@ -544,7 +544,7 @@ BEGIN
            Invoice_Num invoiceNumber,
            Category AS  category,
            Cost_Code AS costCode,
-           Amount AS Amount,
+           Amount AS amount,
            Eor_Name AS eorName,
            Logo_Path AS logoPath,
            User_Name AS userName,
