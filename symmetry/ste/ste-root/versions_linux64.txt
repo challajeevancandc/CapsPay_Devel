@@ -1,0 +1,17 @@
+STE Version: 2.104.71.0-2024-R10
+.NET Assemblies: 1.49.0.0
+checks.so: 1.1.1
+curl.so: 1.0.0
+lbase64.so: 1.0.1
+lfs.so: 1.6.3
+liblua.so: 5.3.6
+libste.so: 1.43.0
+lmd5.so: 1.0.1
+location.db: 2024-R10
+logging.lua: 1.0.4
+lrex.so: 2.9.1+1
+lxp.so: 1.0.2
+rapidjson.so: 0.7.1-1
+sqlite.so: 3.37.0
+ste.jar: 1.47.0
+stefile.lua: 1.0.1
