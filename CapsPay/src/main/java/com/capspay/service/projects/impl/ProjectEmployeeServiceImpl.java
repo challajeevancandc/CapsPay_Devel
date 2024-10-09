@@ -18,6 +18,7 @@ import com.capspay.dao.system.HireLocationDao;
 import com.capspay.dto.combo.*;
 import com.capspay.dto.projects.*;
 import com.capspay.dto.timecard.*;
+import com.capspay.model.client.Project;
 import com.capspay.model.projects.*;
 import com.capspay.model.setup.PaymentType;
 import com.capspay.model.system.TimeCardType;
@@ -829,14 +830,21 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 		} else if (CommonUtil.nullCheck(projectEmployeeDto.getUpdateUser()) == 0) {
 			throw new Exception("UpdateUser is required");
 		}
+        // Get project details
+        Project project = getEntityById(Project.class, projectEmployeeDto.getProjectId());
+        if (project == null) {
+            throw new Exception("Project is not found for the given ProjectId - " + projectEmployeeDto.getProjectId());
+        }
 		// Validating contractId, contractUnionId and contractUnionScheduleId details
 		ContractUnionScheduleComboDto contractUnionScheduleData = new ContractUnionScheduleComboDto();
+		ContractComboDto contractDetailData = new ContractComboDto();
 		List<ContractComboDto> contractList = contractDao.getContractComboListForClient(projectEmployeeDto.getClientId(), null, projectEmployeeDto.getProjectId());
 		if (contractList != null && !contractList.isEmpty()) {
 			Integer contractId = contractList.stream().anyMatch(e -> e.getContractId().equals(projectEmployeeDto.getContractId())) ? projectEmployeeDto.getContractId() : null;
 			if (contractId == null) {
 				throw new Exception("ContractId is not valid for the given ClientId - " + projectEmployeeDto.getClientId() +" | and ProjectId - " + projectEmployeeDto.getProjectId());
 			} else {
+				contractDetailData = contractList.stream().filter(e -> e.getContractId().equals(contractId)).findFirst().get();
 				List<ContractUnionComboDto> contractUionList = contractUnionDao.getMissingContractUnionComboListByContractId(contractId);
 				Integer contractUnionId = contractUionList.stream().anyMatch(e -> e.getContractUnionId().equals(projectEmployeeDto.getContractUnionId())) ? projectEmployeeDto.getContractUnionId() : null;
 				if (contractUnionId == null) {
@@ -853,6 +861,11 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 			}
 		} else {
 			throw new Exception("No contract found for the given ClientId - " + projectEmployeeDto.getClientId() +" | and ProjectId - " + projectEmployeeDto.getProjectId());
+		}
+		if (!CommonUtil.nullCheck(project.getStartOfProducersWeek()).isEmpty() && CommonUtil.nullCheck(contractDetailData.getIsApplyProducersWeek()) == 1) {
+			projectEmployeeDto.setIsOnProducerWeek(1);
+		} else {
+			projectEmployeeDto.setIsOnProducerWeek(0);
 		}
 		// Validating ProjectEmployeeOccupation details
 		if (projectEmployeeDto.getProjectEmployeeOccupationDtoList() != null && !projectEmployeeDto.getProjectEmployeeOccupationDtoList().isEmpty()) {
