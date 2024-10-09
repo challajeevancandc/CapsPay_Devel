@@ -1,15 +1,13 @@
-
 SET ANSI_NULLS ON;
 GO
 
 SET QUOTED_IDENTIFIER ON;
 GO
-
 CREATE PROCEDURE [CapsPay].[rp_gl_summary]
     @P_Invoice_Group_Id BIGINT,
     @P_Eor_Id TINYINT,
     @P_User_Id INT,
-	@Paggregateby VARCHAR(50)
+	@P_Aggregate_By VARCHAR(50)
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -27,7 +25,7 @@ BEGIN
 
  --  check parameters
       --  ---------------------------
-      IF isnull((@Paggregateby), '') = ''
+      IF isnull((@P_Aggregate_By), '') = ''
         SET @Paggregateby= 'Category'
 
 
@@ -542,20 +540,19 @@ BEGIN
     WHERE ig.Invoice_Group_Id = @P_Invoice_Group_Id
           AND ig.Is_Deleted = 0;
 
-    SELECT Client_Number,
-           Invoice_Num,
-           Category,
-           Cost_Code,
-           Amount,
-           Eor_Name,
-           Logo_Path,
-           User_Name,
-		   Description
+    SELECT Client_Number AS clientNumber,
+           Invoice_Num invoiceNumber,
+           Category AS  category,
+           Cost_Code AS costCode,
+           Amount AS Amount,
+           Eor_Name AS eorName,
+           Logo_Path AS logoPath,
+           User_Name AS userName,
+		   Description AS description
     FROM #details;
 
 END;
 GO
-
 
 
 
