@@ -23,7 +23,7 @@ files:
   - source: /setenv.sh
     destination: /opt/tomcat/bin/
 
-  - source: /ste.zip
+  - source: /symmetry/
     destination: /opt/symmetry/ 
     
   - source: /lib/
@@ -133,7 +133,7 @@ permissions:
       - file 
 
   - object: /opt/symmetry
-    pattern: "*.zip"
+    pattern: "*.*"
     owner: tomcat
     group: deploy
     mode: 774
