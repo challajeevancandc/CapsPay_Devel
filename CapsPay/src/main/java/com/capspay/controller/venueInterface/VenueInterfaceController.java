@@ -78,6 +78,12 @@ public class VenueInterfaceController extends ErrorHandlingController {
 		logger.info("venueInterfaceController -> venueInterfaceProcess " + batchId);
 		VenueInterfaceBatchDto venueInterfaceBatchDto = new VenueInterfaceBatchDto();
 		PayrollInput payrollInput = new PayrollInput();
+		payrollInput.setPayrollInput("Interface Batch Id : " + batchId);
+		payrollInput.setPayrollInputSource("VENUEINTERFACE");
+		payrollInput.setPayrollInputType("VENUEINTERFACE");
+		payrollInput.setIsErrored(0);
+		payrollInput.setIsProcessed(0);
+		List<VenueInterfaceTimecardDto> venueInterfaceTimecardsList = null;
 		try {
 			batchId = encodeClass(String.class, batchId);
 			VenueInterfaceAuditDto venueInterfaceAuditDto = null;
@@ -85,23 +91,31 @@ public class VenueInterfaceController extends ErrorHandlingController {
 			ClientHeaderComboDto clientHeaderComboDto = null;
 			ProjectHeaderComboDto projectHeaderComboDto = new ProjectHeaderComboDto();
 			ProjectDto projectDto = null;
-
 			if (batchId.isEmpty()) {
 				return "Error - Batch Id is null";
 			}
 			Long interfaceBatchId = Long.valueOf(batchId.trim());
 			try {
-				payrollInput.setPayrollInput("BatchId");
-				payrollInput.setPayrollInputSource("VENUEINTERFACE");
-				payrollInput.setPayrollInputType("VENUEINTERFACE");
-				payrollInput.setIsErrored(0);
-				payrollInput.setIsProcessed(0);
+				venueInterfaceTimecardsList = venueInterfaceTimecardService.getVenueInterfaceTimecardListForBatch(interfaceBatchId);
+				if (venueInterfaceTimecardsList == null || venueInterfaceTimecardsList.isEmpty()) {
+					throw new Exception("Timecards for interfaceBatch " + interfaceBatchId + " cannot be processed because no timecards were found in the staging tables. Please verify that all parameters are correct.");
+				}
+			} catch (Exception e) {
+				// This an exception not intentionally thrown!
+				venueInterfaceAuditDto = new VenueInterfaceAuditDto();
+				venueInterfaceAuditDto.setStatus(ReturnStatus.FAIL_SUBMISSION.name());
+				venueInterfaceAuditDto.setMessage("Timecards for interfaceBatch " + interfaceBatchId + " cannot be processed because no timecards were found in the staging tables. Please verify that all parameters are correct.");
+				commonDao.saveAPILog("venueInterfaceProcess", "getVenueInterfaceTimecardListForBatch in Exception Block", "Timecards for interfaceBatch " + interfaceBatchId + " cannot be processed because no timecards were found in the staging tables. Please verify that all parameters are correct." + ExceptionUtils.getStackTrace(e), venueInterfaceBatchDto.getUserId());
+				payrollInput.setException(ExceptionUtils.getStackTrace(e));
+				payrollInput.setIsErrored(1);
+				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, CommonUtil.nullCheck(venueInterfaceBatchDto.getUpdateUser()));
+				return e.getMessage();
+			}
+			try {
 				venueInterfaceBatchDto = VenueInterfaceBatchService.getVenueInterfaceBatch(interfaceBatchId);
 				if(CommonUtil.nullCheck(venueInterfaceBatchDto.getUpdateUser())==0){
 					throw new Exception("UserId is null or zero");
 				}
-				payrollInput.setIsProcessed(1);
-				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, CommonUtil.nullCheck(venueInterfaceBatchDto.getUpdateUser()));
 				if(venueInterfaceBatchDto!=null){
 					commonDao.saveAPILog("venueInterfaceProcess", "getVenueInterfaceBatch", "getVenueInterfaceBatch clientId: " + venueInterfaceBatchDto.getClientId() + "Interface Batch Id : " + interfaceBatchId, venueInterfaceBatchDto.getUserId());
 				}
@@ -201,9 +215,7 @@ public class VenueInterfaceController extends ErrorHandlingController {
 			}
 
 			//Retrieve and initially validate the timecards
-			List<VenueInterfaceTimecardDto> venueInterfaceTimecardsList = null;
 			try {
-				venueInterfaceTimecardsList = venueInterfaceTimecardService.getVenueInterfaceTimecardListForBatch(interfaceBatchId);
 				for (VenueInterfaceTimecardDto venueInterfaceTimecardDto : venueInterfaceTimecardsList) {
 					if (CommonUtil.nullCheck(venueInterfaceTimecardDto.getCostCode()) != null) {
 						venueInterfaceTimecardDto.setCostCode(venueInterfaceTimecardDto.getCostCode().toUpperCase());
