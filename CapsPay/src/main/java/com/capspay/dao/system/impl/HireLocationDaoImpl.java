@@ -81,4 +81,10 @@ public class HireLocationDaoImpl implements HireLocationDao {
 		this.sessionTemplate = sessionTemplate;
 	}
 
+	@Override
+	public Integer checkHireLocationById(Integer hireLocationId) {
+		Integer checkHireLocationId = sessionTemplate.selectOne("hireLocationSqlMap.checkHireLocationExists", hireLocationId);
+		return checkHireLocationId;
+	}
+
 }
