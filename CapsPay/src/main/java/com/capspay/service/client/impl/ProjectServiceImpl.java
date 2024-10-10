@@ -904,7 +904,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				}
 			}
 			
-			if(projectInfo != null) {
+			if(projectInfo != null && !projectDto.getIsDataMigration()) {
 				commonDao.saveAPILog(methodName, "Studio", "- Params for White Listing in IPCP for project id " + projectDto.getProjectId()+" ,IsEnabledForAutomation()" +projectInfo.getIsEnabledForAutomation()+" ,IsOnboardedToStudioPlus(): "+projectDto.getIsOnboardedToStudioPlus()+" ,IsWhiteListedInIPCP(): "+projectDto.getIsWhiteListedInIPCP(), projectDto.getUpdateUser() + "");
 				if(CommonUtil.nullCheck(projectInfo.getIsEnabledForAutomation()) == 1) {
 					if(CommonUtil.nullCheck(projectDto.getIsOnboardedToStudioPlus())==1 
@@ -1130,13 +1130,15 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			}
 
 			if (CommonUtil.nullCheck(projectDto.getIsExternalUser()) == 1) {
-				if (CommonUtil.nullCheck(projectDto.getProjectId()) == 0 && projectDto.getProjectCoordinatorList() == null) {
-					message = "Found empty Project Coordinators request";
-					return message;
-				} else if ((projectDto.getProjectCoordinatorList() != null
-						&& !projectDto.getProjectCoordinatorList().isEmpty()) && projectDto.getProjectCoordinatorList().size() > 2) {
-					message = "Only 2 Project Coordinators are allowed.";
-					return message;
+				if(!projectDto.getIsDataMigration()){
+					if (CommonUtil.nullCheck(projectDto.getProjectId()) == 0 && projectDto.getProjectCoordinatorList() == null) {
+						message = "Found empty Project Coordinators request";
+						return message;
+					} else if ((projectDto.getProjectCoordinatorList() != null
+							&& !projectDto.getProjectCoordinatorList().isEmpty()) && projectDto.getProjectCoordinatorList().size() > 2) {
+						message = "Only 2 Project Coordinators are allowed.";
+						return message;
+					}
 				}
 			} else {
 				List<LookupComboDto> lookUpList = lookupService.getLookUpTableForProject(projectDto.getClientId(), projectDto.getEorId(), projectDto.getContractTypeId());
@@ -1422,6 +1424,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						securityUserDto.setIsExternalUser(1);
 						securityUserDto.setSource(projectUser.getSource());
 						securityUserDto.setUpdateCount(updateCount);
+						securityUserDto.setIsDataMigration(projectUser.getIsDataMigration());
 						List<UserRolesMappingDto> userRolesMappingList = new ArrayList<UserRolesMappingDto>();
 						UserRolesMappingDto userRoles = new UserRolesMappingDto();
 						userRoles.setSecurityRoleId(7);
@@ -1484,6 +1487,74 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			}
 		}
 		return responseListVo;
+	}
+
+	@Override
+	public String projectCoordinatorValidations(SecurityUserDto projectUser) throws Exception {
+
+		if(StringUtils.isBlank(CommonUtil.nullCheck(projectUser.getEmail()))){
+			return  CommonUtil.invalidParams.getMessage() ;
+		}else if(projectUser.getEmail().length()>100) {
+			return  "Email should not exceed 100 characters" ;
+		}else if (!Pattern.matches(ApplicationConstants.Us_Email_REGEX, CommonUtil.nullCheck(projectUser.getEmail().trim()))) {
+			return "Email can accept only characters A-Z , '-' , '.' '&'and ' '  '''  '\"' This field should be an email address in the format \"user@example.com" ;
+		}
+		if(!StringUtils.isBlank(projectUser.getFirstName()) && projectUser.getFirstName().length()>100) {
+			return "First Name should not exceed 100 characters" ;
+
+		}
+		if(!StringUtils.isBlank(projectUser.getLastName()) && projectUser.getLastName().length()>200){
+			return "Last Name should not exceed 200 characters" ;
+		}
+		if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectUser.getPhone()))){
+			projectUser.setPhone(null);
+		}else if (!Pattern.matches(ApplicationConstants.PhoneNumber_REGEX, projectUser.getPhone().trim())) {
+			return " Phone Number can accept Minimum of 8 Maximum of 15 Digits " ;
+		}
+		return ApplicationConstants.EMPTY_STRING;
+	}
+
+	@Override
+	public ProjectSettingResponseDto getProjectSettingByProjectId(Integer projectId) {
+		return projectDao.getProjectSettingByProjectId(projectId);
+	}
+	
+	@Override
+	public String deleteProject(Integer projectId, Integer updateUser) throws Exception {
+		try{
+			Map<String, Object> projectDetails = new HashMap<String, Object>();
+			Integer isActive = null;
+			projectDetails = projectDao.checkProjectId(projectId);
+			if(projectDetails!=null) {
+				isActive = (Integer) projectDetails.get("isActive");
+			}
+			if (CommonUtil.nullCheck(isActive) == 0) {
+				return "Invalid Project";
+			}
+			String inUse = ApplicationConstants.EMPTY_STRING;
+			inUse = projectDao.checkProjectInUse(projectId);
+			if(inUse != null && !EMPTY_STRING.equals(inUse)) {
+				return "Cannot delete project - it is in use" ;
+			}
+			projectDao.deleteProjectByProjectId(projectId, updateUser);
+
+			return "Deleted";
+		}catch (Exception e){
+			return e.getMessage();
+		}
+
+	}
+
+	private void whileListProject(ProjectDto projectDto, Project project) throws Exception {
+		if(!projectDto.getIsDataMigration()){
+			if (projectDto != null && project != null && projectDto.getClientId() != null && projectDto.getClientId() > 0) {
+				Client client = getEntityById(Client.class, projectDto.getClientId());
+				if (projectDto.getIsExternalUser() != null && client.getIsEnabledForAutomation() != null && projectDto.getIsExternalUser().equals(1) && client.getIsEnabledForAutomation().compareTo(1) == 0) {
+					project.setIsWhiteListedInIPCP(1);
+					project.setIpcpAssessmentType(2);
+				}
+			}
+		}
 	}
 
 	@Override
@@ -1660,32 +1731,34 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			}
 
 			// Saving Project User
-			List<ProjectCoordinatorResponse> coordinatorResponseListVo1 = new ArrayList<ProjectCoordinatorResponse>();
-			if (!projectUser.isEmpty() && CommonUtil.nullCheck(projectDto.getIsExternalUser()) == 1) {
-				if (!projectUser.isEmpty()) {
+			if(!projectDto.getIsDataMigration()){
+				List<ProjectCoordinatorResponse> coordinatorResponseListVo1 = new ArrayList<ProjectCoordinatorResponse>();
+				if (!projectUser.isEmpty() && CommonUtil.nullCheck(projectDto.getIsExternalUser()) == 1) {
+					if (!projectUser.isEmpty()) {
 
-					contactEmail = projectUser.get(0).getEmail();
-					contactName = CommonUtil.nullCheck(projectUser.get(0).getFirstName()) + " " + CommonUtil.nullCheck(projectUser.get(0).getLastName());
-					contactPhone = CommonUtil.nullCheck(projectUser.get(0).getPhone());
+						contactEmail = projectUser.get(0).getEmail();
+						contactName = CommonUtil.nullCheck(projectUser.get(0).getFirstName()) + " " + CommonUtil.nullCheck(projectUser.get(0).getLastName());
+						contactPhone = CommonUtil.nullCheck(projectUser.get(0).getPhone());
 
-					for (SecurityUserDto user : projectUser) {
-						user.setProjectId(projectDto.getProjectId());
-						user.setClientId(projectDto.getClientId());
-						user.setUpdateUser(projectDto.getUpdateUser());
+						for (SecurityUserDto user : projectUser) {
+							user.setProjectId(projectDto.getProjectId());
+							user.setClientId(projectDto.getClientId());
+							user.setUpdateUser(projectDto.getUpdateUser());
+							user.setIsDataMigration(projectDto.getIsDataMigration());
+						}
+						coordinatorResponseListVo1 = projectService.saveOrUpdateProjectUser(projectUser);
+						List<ProjectCoordinatorResponse> erroredResponseList = coordinatorResponseListVo1.stream().filter(e -> CommonUtil.nullCheck(e.getIsSuccess()) == 0).collect(Collectors.toList());
+						if (!erroredResponseList.isEmpty()) {
+							responseListVo.setProjectCoordinatorResponseList(erroredResponseList);
+							throw new Exception("An error occurred. Please see details.");
+						}
+						responseListVo.setProjectCoordinatorResponseList(coordinatorResponseListVo1);
 					}
-					coordinatorResponseListVo1 = projectService.saveOrUpdateProjectUser(projectUser);
-					List<ProjectCoordinatorResponse> erroredResponseList = coordinatorResponseListVo1.stream().filter(e -> CommonUtil.nullCheck(e.getIsSuccess()) == 0).collect(Collectors.toList());
-					if (!erroredResponseList.isEmpty()) {
-						responseListVo.setProjectCoordinatorResponseList(erroredResponseList);
-						throw new Exception("An error occurred. Please see details.");
-					}
-					responseListVo.setProjectCoordinatorResponseList(coordinatorResponseListVo1);
 				}
-			}
-
-			if (coordinatorResponseListVo1 != null && !coordinatorResponseListVo1.isEmpty() &&!ApplicationConstants.EMPTY_STRING.equals(coordinatorResponseListVo1.get(0).getMessage())) {
 				// Updating Contact Info for UI
-				projectDao.updateContactInfo(contactName.trim(), contactEmail, contactPhone.trim(), projectDto.getProjectId());
+				if (coordinatorResponseListVo1 != null && !coordinatorResponseListVo1.isEmpty() &&!ApplicationConstants.EMPTY_STRING.equals(coordinatorResponseListVo1.get(0).getMessage())) {
+					projectDao.updateContactInfo(contactName.trim(), contactEmail, contactPhone.trim(), projectDto.getProjectId());
+				}
 			}
 			if (projectNameUpdated) {
 				projectDao.updateStudioPlusOrgStatus(projectDto.getProjectId(), 0);
@@ -1836,7 +1909,8 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					if (projectDto.getIsExternalUser() != null
 							&& projectDto.getIsExternalUser() == 1
 							&& defaultValues.getIsEnabledForAutomation() != null
-							&& defaultValues.getIsEnabledForAutomation() == 1) {
+							&& defaultValues.getIsEnabledForAutomation() == 1
+							&& !projectDto.getIsDataMigration()) {
 						projectDto.setIsWhiteListedInIPCP(1);
 						projectDto.setIpcpAssessmentType(2);
 					}
@@ -1907,72 +1981,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			throw e;
 		}
 		return projectDto;
-	}
-
-	@Override
-	public String projectCoordinatorValidations(SecurityUserDto projectUser) throws Exception {
-
-		if(StringUtils.isBlank(CommonUtil.nullCheck(projectUser.getEmail()))){
-			return  CommonUtil.invalidParams.getMessage() ;
-		}else if(projectUser.getEmail().length()>100) {
-			return  "Email should not exceed 100 characters" ;
-		}else if (!Pattern.matches(ApplicationConstants.Us_Email_REGEX, CommonUtil.nullCheck(projectUser.getEmail().trim()))) {
-			return "Email can accept only characters A-Z , '-' , '.' '&'and ' '  '''  '\"' This field should be an email address in the format \"user@example.com" ;
-		}
-		if(!StringUtils.isBlank(projectUser.getFirstName()) && projectUser.getFirstName().length()>100) {
-			return "First Name should not exceed 100 characters" ;
-
-		}
-		if(!StringUtils.isBlank(projectUser.getLastName()) && projectUser.getLastName().length()>200){
-			return "Last Name should not exceed 200 characters" ;
-		}
-		if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectUser.getPhone()))){
-			projectUser.setPhone(null);
-		}else if (!Pattern.matches(ApplicationConstants.PhoneNumber_REGEX, projectUser.getPhone().trim())) {
-			return " Phone Number can accept Minimum of 8 Maximum of 15 Digits " ;
-		}
-		return ApplicationConstants.EMPTY_STRING;
-	}
-
-	@Override
-	public ProjectSettingResponseDto getProjectSettingByProjectId(Integer projectId) {
-		return projectDao.getProjectSettingByProjectId(projectId);
-	}
-
-	@Override
-	public String deleteProject(Integer projectId, Integer updateUser) throws Exception {
-		try{
-			Map<String, Object> projectDetails = new HashMap<String, Object>();
-			Integer isActive = null;
-			projectDetails = projectDao.checkProjectId(projectId);
-			if(projectDetails!=null) {
-				isActive = (Integer) projectDetails.get("isActive");
-			}
-			if (CommonUtil.nullCheck(isActive) == 0) {
-				return "Invalid Project";
-			}
-			String inUse = ApplicationConstants.EMPTY_STRING;
-			inUse = projectDao.checkProjectInUse(projectId);
-			if(inUse != null && !EMPTY_STRING.equals(inUse)) {
-				return "Cannot delete project - it is in use" ;
-			}
-			projectDao.deleteProjectByProjectId(projectId, updateUser);
-
-			return "Deleted";
-		}catch (Exception e){
-			return e.getMessage();
-		}
-		
-	}
-
-	private void whileListProject(ProjectDto projectDto, Project project) throws Exception {
-		if (projectDto != null && project != null && projectDto.getClientId() != null && projectDto.getClientId() > 0) {
-			Client client = getEntityById(Client.class, projectDto.getClientId());
-			if (projectDto.getIsExternalUser() != null && client.getIsEnabledForAutomation() != null && projectDto.getIsExternalUser().equals(1) && client.getIsEnabledForAutomation().compareTo(1) == 0) {
-				project.setIsWhiteListedInIPCP(1);
-				project.setIpcpAssessmentType(2);
-			}
-		}
 	}
 
 	@Override

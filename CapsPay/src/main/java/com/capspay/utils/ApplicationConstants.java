@@ -209,4 +209,7 @@ public class ApplicationConstants {
 	public static final String GEOCODE_ADDRESS_VALIDATION = "Not able to geocode address. Please verify";
 
 	public static final Integer	EXTRAS_CONTRACT_TYPE_ID = 7;
+
+	public static final String TTCO_USER = "TTCOUSER";
+
 }
