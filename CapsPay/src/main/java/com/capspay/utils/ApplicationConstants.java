@@ -207,4 +207,7 @@ public class ApplicationConstants {
 	public static final String 	CHECK_DED_IN_USE = "This deduction is in use and cannot be deleted";
 
 	public static final String GEOCODE_ADDRESS_VALIDATION = "Not able to geocode address. Please verify";
+
+	public static final String TTCO_USER = "TTCOUSER";
+
 }
