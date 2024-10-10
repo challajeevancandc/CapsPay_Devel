@@ -1,6 +1,5 @@
 SET ANSI_NULLS ON;
 GO
-
 SET QUOTED_IDENTIFIER ON;
 GO
 CREATE PROCEDURE [CapsPay].[rp_gl_summary]
@@ -26,7 +25,7 @@ BEGIN
  --  check parameters
       --  ---------------------------
       IF isnull((@P_Aggregate_By), '') = ''
-        SET @Paggregateby= 'Category'
+        SET @P_Aggregate_By= 'Category'
 
 
     SET @V_Eor_Name =
