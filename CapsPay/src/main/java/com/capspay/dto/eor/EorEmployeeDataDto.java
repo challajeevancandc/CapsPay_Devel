@@ -198,6 +198,8 @@ public class EorEmployeeDataDto implements Serializable {
 
 	private String isCurrentW4FederalFlagTrue;
 
+	private Boolean isDataMigration = false;
+
 	public Integer getIsEmergencyContactFormEmpty() {
 		return isEmergencyContactFormEmpty;
 	}
@@ -1538,4 +1540,11 @@ public class EorEmployeeDataDto implements Serializable {
 		this.isNonBinary = isNonBinary;
 	}
 
+	public Boolean getIsDataMigration() {
+		return isDataMigration;
+	}
+
+	public void setIsDataMigration(Boolean isDataMigration) {
+		this.isDataMigration = isDataMigration;
+	}
 }

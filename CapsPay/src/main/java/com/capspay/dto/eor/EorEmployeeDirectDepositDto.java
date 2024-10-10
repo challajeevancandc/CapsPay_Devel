@@ -34,7 +34,7 @@ public class EorEmployeeDirectDepositDto implements Serializable {
 	private String lastName;
 	private Integer employeeTypeId;
 	private Long lastPayrollInputId;
-	
+	private Boolean isDataMigration = false;
 
 	public Integer getEorEmployeePaymentId() {
 		return eorEmployeePaymentId;
@@ -243,6 +243,12 @@ public class EorEmployeeDirectDepositDto implements Serializable {
 	public void setLastPayrollInputId(Long lastPayrollInputId) {
 		this.lastPayrollInputId = lastPayrollInputId;
 	}
-	
-	
+
+	public Boolean getIsDataMigration() {
+		return isDataMigration;
+	}
+
+	public void setIsDataMigration(Boolean isDataMigration) {
+		this.isDataMigration = isDataMigration;
+	}
 }

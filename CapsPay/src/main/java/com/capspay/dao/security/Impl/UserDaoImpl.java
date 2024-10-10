@@ -223,4 +223,8 @@ public class UserDaoImpl implements UserDao {
 		return externalRSessionTemplate.selectOne("userSqlMap.isExternalUser", params);
 	}
 
+	@Override
+	public String getUserNameByUserId(Integer securityUserId){
+		return externalRSessionTemplate.selectOne("userSqlMap.getUserNameByUserId", securityUserId);
+	}
 }

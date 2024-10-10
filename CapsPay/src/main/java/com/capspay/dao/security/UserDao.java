@@ -64,4 +64,5 @@ public interface UserDao {
 
 	Integer isExternalUser(Integer securityUserId, Integer clientId, Integer projectId);
 
+	String getUserNameByUserId(Integer securityUserId);
 }

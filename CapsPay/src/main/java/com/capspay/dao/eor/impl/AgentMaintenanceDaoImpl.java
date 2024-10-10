@@ -82,4 +82,10 @@ public class AgentMaintenanceDaoImpl implements AgentMaintenanceDao {
 		this.sessionTemplate = sessionTemplate;
 	}
 
+	@Override
+	public String getAgentNumberById(Integer agentId) {
+		String agentNum = sessionTemplate.selectOne("agentMaintenanceSqlMap.getAgentNumByAgent", agentId);
+		return agentNum;
+	}
+
 }
