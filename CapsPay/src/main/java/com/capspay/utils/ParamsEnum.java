@@ -85,6 +85,6 @@ public enum ParamsEnum {
 	}
 
 	public enum GetBatchDetailsByBatchIdsParams {
-		batchId, projectId;
+		batchId, projectId, updateUser, source;
 	}
 }
