@@ -1,0 +1,2497 @@
+{
+	"$schema": "http://json-schema.org/draft-04/schema#",
+	"description": "Symmetry Tax Engine JSON Schema",
+	"type": "object",
+	"properties": {
+		"AccountInfoRequest": {
+			"$ref": "#/definitions/.AccountInfoRequest"
+		},
+		"AccountInfoResponse": {
+			"$ref": "#/definitions/.AccountInfoResponse"
+		},
+		"BenefitStatusRequest": {
+			"$ref": "#/definitions/.BenefitStatusRequest"
+		},
+		"BenefitStatusResponse": {
+			"$ref": "#/definitions/.BenefitStatusResponse"
+		},
+		"BenefitInfoRequest": {
+			"$ref": "#/definitions/.BenefitInfoRequest"
+		},
+		"BenefitInfoResponse": {
+			"$ref": "#/definitions/.BenefitInfoResponse"
+		},
+		"ErrorResponse": {
+			"$ref": "#/definitions/.ErrorResponse"
+		},
+		"TaxIDListRequest": {
+			"$ref": "#/definitions/.TaxIDListRequest"
+		},
+		"TaxIDListResponse": {
+			"$ref": "#/definitions/.TaxIDListResponse"
+		},
+		"GetSchemaRequest": {
+			"$ref": "#/definitions/.GetSchemaRequest"
+		},
+		"GetSchemaResponse": {
+			"$ref": "#/definitions/.GetSchemaResponse"
+		},
+		"JurisdictionDataRequest": {
+			"$ref": "#/definitions/.JurisdictionDataRequest"
+		},
+		"JurisdictionDataResponse": {
+			"$ref": "#/definitions/.JurisdictionDataResponse"
+		},
+		"LocationCodeRequest": {
+			"$ref": "#/definitions/.LocationCodeRequest"
+		},
+		"LocationCodeResponse": {
+			"$ref": "#/definitions/.LocationCodeResponse"
+		},
+		"LocationTaxRequest": {
+			"$ref": "#/definitions/.LocationTaxRequest"
+		},
+		"LocationTaxResponse": {
+			"$ref": "#/definitions/.LocationTaxResponse"
+		},
+		"PayCalcRequest": {
+			"$ref": "#/definitions/.PayCalcRequest"
+		},
+		"PayCalcResponse": {
+			"$ref": "#/definitions/.PayCalcResponse"
+		},
+		"GrossUpRequest": {
+			"$ref": "#/definitions/.GrossUpRequest"
+		},
+		"GrossUpResponse": {
+			"$ref": "#/definitions/.GrossUpResponse"
+		},
+		"SetTaxListRequest": {
+			"$ref": "#/definitions/.SetTaxListRequest"
+		},
+		"SetTaxListResponse": {
+			"$ref": "#/definitions/.SetTaxListResponse"
+		}
+	},
+	"additionalProperties": false,
+	"definitions": {
+		".AccountInfoRequest": {
+			"additionalProperties": false,
+			"properties": {
+				"endDate": {
+					"type": "string",
+					"$ref": "#/definitions/date"
+				},
+				"startDate": {
+					"type": "string",
+					"$ref": "#/definitions/date"
+				}
+			},
+			"type": "object"
+		},
+		".AccountInfoResponse": {
+			"additionalProperties": false,
+			"properties": {
+				"customerName": {
+					"type": "string"
+				},
+				"errorStatus": {
+					"$ref": "#/definitions/errorType"
+				},
+				"expirationDate": {
+					"type": "string",
+					"$ref": "#/definitions/date"
+				},
+				"productName": {
+					"type": "string"
+				},
+				"steCalculations": {
+					"type": "integer"
+				},
+				"transactionStamp": {
+					"$ref": "#/definitions/transactionStampType"
+				}
+			},
+			"required": [
+				"customerName",
+				"expirationDate",
+				"productName",
+				"steCalculations",
+				"errorStatus",
+				"transactionStamp"
+			],
+			"type": "object"
+		},
+		".BenefitStatusRequest": {
+			"type": "object",
+			"properties": {
+				"taxIDSearchString": {
+					"type": "string"
+				},
+				"payDate": {
+					"type": "string",
+					"$ref": "#/definitions/date"
+				},
+				"nonActiveTaxes": {
+					"type": "boolean"
+				}
+			},
+			"required": [
+				"taxIDSearchString",
+				"payDate"
+			],
+			"additionalProperties": false
+		},
+		".BenefitStatusResponse": {
+			"type": "object",
+			"properties": {
+				"errorStatus": {
+					"$ref": "#/definitions/errorType"
+				},
+				"transactionStamp": {
+					"$ref": "#/definitions/transactionStampType"
+				},
+				"benefitItem": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/benefitItemType"
+					}
+				}
+			},
+			"required": [
+				"errorStatus",
+				"transactionStamp"
+			],
+			"additionalProperties": false
+		},
+		".BenefitInfoRequest": {
+			"type": "object",
+			"properties": {
+				"benefitType": {
+					"$ref": "#/definitions/benefitTypeValues"
+				},
+				"payDate": {
+					"type": "string",
+					"$ref": "#/definitions/date"
+				}
+			},
+			"required": [
+				"benefitType",
+				"payDate"
+			],
+			"additionalProperties": false
+		},
+		".BenefitInfoResponse": {
+			"type": "object",
+			"properties": {
+				"errorStatus": {
+					"$ref": "#/definitions/errorType"
+				},
+				"transactionStamp": {
+					"$ref": "#/definitions/transactionStampType"
+				},
+				"benefitLimitAmt": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/KeyValuePairType"
+					}
+				},
+				"benefitCombinedLimit": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/KeyValuePairType"
+					}
+				},
+				"benefitCatchUpAmt": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/KeyValuePairType"
+					}
+				},
+				"benefitAnnualWageLimit": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/KeyValuePairType"
+					}
+				},
+				"benefitType": {
+                    "$ref": "#/definitions/benefitTypeValues"
+                }
+			},
+			"required": ["BenefitLimitAmt", "BenefitCombinedLimit", "BenefitCatchUpAmt", "BenefitAnnualWageLimit"],
+			"additionalProperties": false
+		},
+		".ErrorResponse": {
+			"additionalProperties": false,
+			"properties": {
+				"errorStatus": {
+					"$ref": "#/definitions/errorType"
+				}
+			},
+			"required": [
+				"errorStatus"
+			],
+			"type": "object"
+		},
+		".TaxIDListRequest": {
+			"type": "object",
+			"properties": {
+				"taxIDSearch": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/taxIDListType"
+					},
+					"minItems": 1
+				}
+			},
+			"additionalProperties": false
+		},
+		".TaxIDListResponse": {
+			"type": "object",
+			"properties": {
+				"errorStatus": {
+					"$ref": "#/definitions/errorType"
+				},
+				"transactionStamp": {
+					"$ref": "#/definitions/transactionStampType"
+				},
+				"taxItem": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/taxItemType"
+					}
+				}
+			},
+			"required": [
+				"errorStatus",
+				"transactionStamp"
+			],
+			"additionalProperties": false
+		},
+		".GetSchemaRequest": {
+			"type": "object",
+			"properties": {
+				"schemaType": {
+					"type": "string",
+					"enum": [
+						"xml",
+						"json"
+					]
+				}
+			},
+			"required": [
+				"schemaType"
+			],
+			"additionalProperties": false
+		},
+		".GetSchemaResponse": {
+			"type": "object",
+			"properties": {
+				"errorStatus": {
+					"$ref": "#/definitions/errorType"
+				},
+				"schemaType": {
+					"type": "string",
+					"enum": [
+						"xml",
+						"json"
+					]
+				},
+				"schema": {
+					"type": "string"
+				},
+				"schemaVersion": {
+					"type": "string"
+				},
+				"transactionStamp": {
+					"$ref": "#/definitions/transactionStampType"
+				}
+			},
+			"required": [
+				"errorStatus",
+				"schema",
+				"schemaType",
+				"schemaVersion",
+				"transactionStamp"
+			],
+			"additionalProperties": false
+		},
+		".JurisdictionDataRequest": {
+			"type": "object",
+			"properties": {
+				"uniqueTaxID": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/uniqueTaxIDType"
+					},
+					"minItems": 1
+				},
+				"payDate": {
+					"type": "string",
+					"$ref": "#/definitions/date"
+				}
+			},
+			"required": [
+				"uniqueTaxID",
+				"payDate"
+			],
+			"additionalProperties": false
+		},
+		".JurisdictionDataResponse": {
+			"additionalProperties": false,
+			"type": "object",
+			"properties": {
+				"errorStatus": {
+					"$ref": "#/definitions/errorType"
+				},
+				"transactionStamp": {
+					"$ref": "#/definitions/transactionStampType"
+				},
+				"jurisdictionCollection": {
+					"items": {
+						"additionalProperties": false,
+						"properties": {
+							"jurisdictionData": {
+								"items": {
+									"$ref": "#/definitions/jurisdictionDataType"
+								},
+								"type": "array"
+							}
+						},
+						"type": "object"
+					},
+					"type": "array"
+				}
+			},
+			"required": [
+				"errorStatus",
+				"transactionStamp"
+			]
+		},
+		".LocationCodeRequest": {
+			"type": "object",
+			"properties": {
+				"city": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"latitude": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"longitude": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"password": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"proxyURL": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"serviceURL": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"state": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"streetAddress": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"streetAddressSecondLine": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"subaccount": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"username": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"zip": {
+					"type": [
+						"string",
+						"null"
+					]
+				}
+			},
+			"required": [
+				"streetAddress"
+			],
+			"additionalProperties": false
+		},
+		".LocationCodeResponse": {
+			"type": "object",
+			"properties": {
+				"errorStatus": {
+					"$ref": "#/definitions/errorType"
+				},
+				"locationCodeInfo": {
+					"$ref": "#/definitions/locationCodeInfoType"
+				},
+				"transactionStamp": {
+					"$ref": "#/definitions/transactionStampType"
+				},
+				"resultCodes": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/resultCodeType"
+					}
+				}
+			},
+			"required": [
+				"errorStatus",
+				"transactionStamp"
+			],
+			"additionalProperties": false
+		},
+		".PayCalcRequest": {
+			"type": "object",
+			"properties": {
+				"payCalc": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/payCalcType"
+					},
+					"minItems": 1
+				}
+			},
+			"additionalProperties": false
+		},
+		".PayCalcResponse": {
+			"type": "object",
+			"properties": {
+				"errorStatus": {
+					"$ref": "#/definitions/errorType"
+				},
+				"transactionStamp": {
+					"$ref": "#/definitions/transactionStampType"
+				},
+				"payCalc": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/payCalcResultType"
+					}
+				}
+			},
+			"required": [
+				"errorStatus",
+				"transactionStamp"
+			],
+			"additionalProperties": false
+		},
+		".GrossUpRequest": {
+			"type": "object",
+			"properties": {
+				"netPay": {
+					"type": "number"
+				},
+				"regularWages": {
+					"type": "number"
+				},
+				"wageType": {
+					"$ref": "#/definitions/wageTypeValues"
+				},
+				"payCalc": {
+					"type": "object",
+					"$ref": "#/definitions/payCalcType"
+				}
+			},
+			"required": [
+				"netPay",
+				"regularWages",
+				"wageType",
+				"payCalc"
+			],
+			"additionalProperties": false
+		},
+		".GrossUpResponse": {
+			"type": "object",
+			"properties": {
+				"grossUpCalc": {
+					"type": "number"
+				},
+				"transactionStamp": {
+					"$ref": "#/definitions/transactionStampType"
+				},
+				"errorStatus": {
+					"$ref": "#/definitions/errorType"
+				}
+			},
+			"required": [
+				"grossUpCalc",
+				"transactionStamp",
+				"errorStatus"
+			],
+			"additionalProperties": false
+		},
+		".SetTaxListRequest": {
+			"type": "object",
+			"properties": {
+				"taxReference": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/taxReferenceType"
+					}
+				}
+			},
+			"additionalProperties": false
+		},
+		".SetTaxListResponse": {
+			"type": "object",
+			"properties": {
+				"errorStatus": {
+					"$ref": "#/definitions/errorType"
+				},
+				"transactionStamp": {
+					"$ref": "#/definitions/transactionStampType"
+				},
+				"taxItem": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/taxItemType"
+					}
+				}
+			},
+			"required": [
+				"errorStatus",
+				"transactionStamp"
+			],
+			"additionalProperties": false
+		},
+		".LocationTaxRequest": {
+			"type": "object",
+			"properties": {
+				"taxReferenceFull": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/taxReferenceFullType"
+					}
+				}
+			},
+			"additionalProperties": false
+		},
+		".LocationTaxResponse": {
+			"type": "object",
+			"properties": {
+				"httpStatusCode": {
+					"type": "integer"
+				},
+				"errorStatus": {
+					"$ref": "#/definitions/errorType"
+				},
+				"transactionStamp": {
+					"$ref": "#/definitions/transactionStampType"
+				},
+				"taxItemFull": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/taxItemFullType"
+					}
+				}
+			},
+			"required": [
+				"errorStatus",
+				"transactionStamp"
+			],
+			"additionalProperties": false
+		},
+		"benefitType": {
+			"type": "object",
+			"properties": {
+				"allowSupplementalElection": {
+					"type": "boolean"
+				},
+				"annualLimit": {
+					"type": "number"
+				},
+				"benefitAmt": {
+					"type": "number"
+				},
+				"benefitAmtQTD": {
+					"type": "number"
+				},
+				"benefitAmtYTD": {
+					"type": "number"
+				},
+				"benefitReferenceCode": {
+					"type": "string"
+				},
+				"benefitType": {
+					"$ref": "#/definitions/benefitTypeValues"
+				},
+				"catchUpOverrideAmt": {
+					"type": "number"
+				},
+				"employerContribution": {
+					"type": "number"
+				},
+				"employerContributionPercent": {
+					"type": "number"
+				},
+				"employerContributionQTD": {
+					"type": "number"
+				},
+				"employerContributionYTD": {
+					"type": "number"
+				},
+				"isCatchUp": {
+					"type": "boolean"
+				},
+				"percent": {
+					"type": "number"
+				},
+				"prorateUsingStateWages": {
+					"type": "boolean"
+				}
+			},
+			"required": [
+				"allowSupplementalElection",
+				"annualLimit",
+				"benefitAmt",
+				"benefitAmtYTD",
+				"benefitReferenceCode",
+				"benefitType",
+				"catchUpOverrideAmt",
+				"employerContribution",
+				"employerContributionPercent",
+				"employerContributionYTD",
+				"isCatchUp",
+				"percent",
+				"prorateUsingStateWages"
+			],
+			"additionalProperties": false
+		},
+		"benefitCalculationType": {
+			"type": "object",
+			"properties": {
+				"benefitType": {
+					"$ref": "#/definitions/benefitTypeValues"
+				},
+				"benefitReferenceCode": {
+					"type": "string"
+				},
+				"locationCode": {
+					"$ref": "#/definitions/locationCodeType"
+				},
+				"wageType": {
+					"$ref": "#/definitions/wageTypeValues"
+				},
+				"benefitAmt": {
+					"type": "number"
+				},
+				"benefitAmtYTD": {
+					"type": "number"
+				},
+				"annualLimit": {
+					"type": "number"
+				},
+				"isCatchUp": {
+					"type": "boolean"
+				},
+				"calculatedAmt": {
+					"type": "number"
+				},
+				"employerCalculatedAmt": {
+					"type": "number"
+				},
+				"employerContribution": {
+					"type": "number"
+				},
+				"employerContributionYTD": {
+					"type": "number"
+				}
+			},
+			"required": [
+				"benefitType",
+				"benefitReferenceCode",
+				"locationCode",
+				"wageType",
+				"benefitAmt",
+				"benefitAmtYTD",
+				"annualLimit",
+				"isCatchUp",
+				"calculatedAmt",
+				"employerCalculatedAmt",
+				"employerContribution",
+				"employerContributionYTD"
+			],
+			"additionalProperties": false
+		},
+		"benefitItemType": {
+			"additionalProperties": false,
+			"properties": {
+				"is125EmployerContribution": {
+					"type": "boolean"
+				},
+				"is125Pretax": {
+					"type": "boolean"
+				},
+				"is401KEmployerContribution": {
+					"type": "boolean"
+				},
+				"is401KPretax": {
+					"type": "boolean"
+				},
+				"is403BEmployerContribution": {
+					"type": "boolean"
+				},
+				"is403BPretax": {
+					"type": "boolean"
+				},
+				"is457EmployerContribution": {
+					"type": "boolean"
+				},
+				"is457Pretax": {
+					"type": "boolean"
+				},
+				"isFSADCEmployerContribution": {
+					"type": "boolean"
+				},
+				"isFSADCPretax": {
+					"type": "boolean"
+				},
+				"isFSAEmployerContribution": {
+					"type": "boolean"
+				},
+				"isFSAPretax": {
+					"type": "boolean"
+				},
+				"isHSAEmployerContribution": {
+					"type": "boolean"
+				},
+				"isHSAPretax": {
+					"type": "boolean"
+				},
+				"isRoth401KEmployerContribution": {
+					"type": "boolean"
+				},
+				"isRoth401KPretax": {
+					"type": "boolean"
+				},
+				"isRoth403BEmployerContribution": {
+					"type": "boolean"
+				},
+				"isRoth403BPretax": {
+					"type": "boolean"
+				},
+				"isRoth457EmployerContribution": {
+					"type": "boolean"
+				},
+				"isRoth457Pretax": {
+					"type": "boolean"
+				},
+				"isSimpleIRAEmployerContribution": {
+					"type": "boolean"
+				},
+				"isSimpleIRAPretax": {
+					"type": "boolean"
+				},
+				"uniqueTaxID": {
+					"$ref": "#/definitions/uniqueTaxIDType"
+				}
+			},
+			"required": [
+				"is125EmployerContribution",
+				"is125Pretax",
+				"is401KEmployerContribution",
+				"is401KPretax",
+				"is403BEmployerContribution",
+				"is403BPretax",
+				"is457EmployerContribution",
+				"is457Pretax",
+				"isFSADCEmployerContribution",
+				"isFSADCPretax",
+				"isFSAEmployerContribution",
+				"isFSAPretax",
+				"isHSAEmployerContribution",
+				"isHSAPretax",
+				"isRoth401KEmployerContribution",
+				"isRoth401KPretax",
+				"isRoth403BEmployerContribution",
+				"isRoth403BPretax",
+				"isRoth457EmployerContribution",
+				"isRoth457Pretax",
+				"isSimpleIRAEmployerContribution",
+				"isSimpleIRAPretax",
+				"uniqueTaxID"
+			],
+			"type": "object"
+		},
+		"KeyValuePairType": {
+			"type": "object",
+			"properties": {
+				"benefitKey": {"type": "string"},
+				"benefitValue": {"type": "number"}
+			},
+			"required": ["key", "value"]
+		},		
+		"benefitInfo": {
+			"additionalProperties": false,
+			"properties": {
+				"benefitAnnualWageLimit": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/KeyValuePairType"
+					}
+				},
+				"benefitCatchUpAmt": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/KeyValuePairType"
+					}
+				},
+				"benefitCombinedLimit": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/KeyValuePairType"
+					}
+				},
+				"benefitLimitAmt": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/KeyValuePairType"
+					}
+				},
+				"benefitType": {
+                    "$ref": "#/definitions/benefitTypeValues"
+                }
+			},
+			"required": [
+				"benefitAnnualWageLimit",
+				"benefitCatchUpAmt",
+				"benefitCombinedLimit",
+				"benefitLimitAmt",
+				"benefitType"
+			],
+			"type": "object"
+		},
+		"transactionStampType": {
+			"additionalProperties": false,
+			"properties": {
+				"calcDateTime": {
+					"$ref": "#/definitions/dateTime"
+				},
+				"failedTransactions": {
+					"type": "integer"
+				},
+				"schemaVersion": {
+					"type": "string"
+				},
+				"steVersion": {
+					"type": "string"
+				},
+				"totalTransactions": {
+					"type": "integer"
+				},
+				"transactionType": {
+					"type": "string",
+					"enum": [
+						"PayCalc",
+						"LocationCode",
+						"LocationTax",
+						"JurisdictionData",
+						"SetTaxList",
+						"BenefitStatus",
+						"BenefitInfo",
+						"TaxIDList",
+						"GrossUp",
+						"GetSchema",
+						"AccountInfo"
+					]
+				}
+			},
+			"required": [
+				"calcDateTime",
+				"failedTransactions",
+				"totalTransactions",
+				"transactionType",
+				"steVersion",
+				"schemaVersion"
+			],
+			"type": "object"
+		},
+		"benefitTypeValues": {
+			"enum": [
+				"Benefit125",
+				"Benefit401K",
+				"Benefit403B",
+				"Benefit457",
+				"BenefitCustom",
+				"BenefitRoth401K",
+				"BenefitRoth403B",
+				"BenefitFSA",
+				"BenefitHSA",
+				"BenefitSimpleIRA",
+				"BenefitRoth457",
+				"BenefitFSADependentCare",
+				"BenefitSimpleIRANonelective"
+			],
+			"type": "string"
+		},
+		"calcMethodValues": {
+			"enum": [
+				"Annualized",
+				"Cumulative",
+				"Flat",
+				"CurrentAggregation",
+				"PreviousAggregation",
+				"Daily",
+				"None",
+				"Combined"
+			],
+			"type": "string"
+		},
+		"customBenefitType": {
+			"type": "object",
+			"properties": {
+				"benefitReferenceCode": {
+					"type": "string"
+				},
+				"benefitType": {
+					"type": "integer",
+					"minimum": 100
+				},
+				"taxIDSearchString": {
+					"type": "string"
+				},
+				"subjectWageImpact": {
+					"type": "string",
+					"enum": [
+						"EmployeePretax",
+						"EmployerTaxable",
+						"EmployeePretaxEmployerTaxable"
+					]
+				}
+			},
+			"required": [
+				"benefitReferenceCode",
+				"benefitType",
+				"taxIDSearchString"
+			],
+			"additionalProperties": false
+		},
+		"customImputedIncomeType": {
+			"type": "object",
+			"properties": {
+				"imputedIncomeReferenceCode": {
+					"type": "string"
+				},
+				"imputedIncomeType": {
+					"type": "integer",
+					"minimum": 100
+				},
+				"taxIDSearchString": {
+					"type": "string"
+				}
+			},
+			"required": [
+				"imputedIncomeReferenceCode",
+				"imputedIncomeType",
+				"taxIDSearchString"
+			],
+			"additionalProperties": false
+		},
+		"customWageType": {
+			"type": "object",
+			"properties": {
+				"taxIDSearchString": {
+					"type": "string"
+				},
+				"wageReferenceCode": {
+					"type": "string"
+				},
+				"wageType": {
+					"type": "integer",
+					"minimum": 100
+				}
+			},
+			"required": [
+				"taxIDSearchString",
+				"wageReferenceCode",
+				"wageType"
+			],
+			"additionalProperties": false
+		},
+		"customSupplementalWageType": {
+			"type": "object",
+			"properties": {
+				"taxIDSearchString": {
+					"type": "string"
+				},
+				"wageTypeReferenceCode": {
+					"type": "string"
+				},
+				"desiredWageType": {
+					"type": "integer",
+					"minimum": 100
+				}
+			},
+			"required": [
+				"taxIDSearchString",
+				"wageTypeReferenceCode",
+				"desiredWageType"
+			],
+			"additionalProperties": false
+		},
+		"dataTypeValues": {
+			"enum": [
+				"Integer",
+				"Dollar",
+				"Boolean",
+				"String",
+				"Percentage"
+			],
+			"type": "string"
+		},
+		"errorType": {
+			"type": "object",
+			"properties": {
+				"errorCode": {
+					"type": "integer"
+				},
+				"errorMessage": {
+					"type": "string"
+				}
+			},
+			"required": [
+				"errorCode",
+				"errorMessage"
+			],
+			"additionalProperties": false
+		},
+		"imputedIncomeType": {
+			"type": "object",
+			"properties": {
+				"imputedAmtCTD": {
+					"type": "number"
+				},
+				"imputedAmtQTD": {
+					"type": "number"
+				},
+				"imputedAmtYTD": {
+					"type": "number"
+				},
+				"imputedIncomeReferenceCode": {
+					"type": "string"
+				},
+				"imputedIncomeType": {
+					"$ref": "#/definitions/imputedIncomeTypeValues"
+				},
+				"locationCode": {
+					"$ref": "#/definitions/locationCodeType"
+				},
+				"wageType": {
+					"$ref": "#/definitions/wageTypeValues"
+				}
+			},
+			"required": [
+				"imputedAmtCTD",
+				"imputedAmtYTD",
+				"imputedIncomeReferenceCode",
+				"imputedIncomeType",
+				"locationCode",
+				"wageType"
+			],
+			"additionalProperties": false
+		},
+		"imputedIncomeTypeValues": {
+			"enum": [
+				"GroupTermLife",
+				"Custom",
+				"DomesticPartner"
+			],
+			"type": "string"
+		},
+		"jurisdictionDataType": {
+			"type": "object",
+			"properties": {
+				"uniqueTaxID": {
+					"$ref": "#/definitions/uniqueTaxIDType"
+				},
+				"dataType": {
+					"$ref": "#/definitions/dataTypeValues"
+				},
+				"certificateLineNo": {
+					"type": "string"
+				},
+				"defaultValue": {
+					"type": "string"
+				},
+				"description": {
+					"type": "string"
+				},
+				"helpText": {
+					"type": "string"
+				},
+				"listValues": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"parameterName": {
+					"type": "string"
+				},
+				"regex": {
+					"type": "string"
+				},
+				"regexDescription": {
+					"type": "string"
+				},
+				"regexType": {
+					"type": "string"
+				},
+				"stateAbbreviation": {
+					"type": "string",
+					"minLength": 2,
+					"maxLength": 3
+				},
+				"stateCode": {
+					"type": "string",
+					"minLength": 2,
+					"maxLength": 2
+				},
+				"isOptional": {
+					"type": "boolean"
+				}
+			},
+			"required": [
+				"uniqueTaxID",
+				"dataType",
+				"certificateLineNo",
+				"defaultValue",
+				"description",
+				"helpText",
+				"parameterName",
+				"regex",
+				"regexDescription",
+				"regexType",
+				"stateAbbreviation",
+				"stateCode",
+				"isOptional"
+			],
+			"additionalProperties": false
+		},
+		"jurisdictionDataFullType": {
+			"type": "object",
+			"properties": {
+				"uniqueTaxID": {
+					"$ref": "#/definitions/uniqueTaxIDType"
+				},
+				"dataType": {
+					"$ref": "#/definitions/dataTypeValues"
+				},
+				"certificateLineNo": {
+					"type": "string"
+				},
+				"defaultValue": {
+					"type": "string"
+				},
+				"description": {
+					"type": "string"
+				},
+				"helpText": {
+					"type": "string"
+				},
+				"listValues": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"parameterName": {
+					"type": "string"
+				},
+				"regex": {
+					"type": "string"
+				},
+				"regexDescription": {
+					"type": "string"
+				},
+				"regexType": {
+					"type": "string"
+				},
+				"stateAbbreviation": {
+					"type": "string",
+					"minLength": 2,
+					"maxLength": 3
+				},
+				"stateCode": {
+					"type": "string",
+					"minLength": 2,
+					"maxLength": 2
+				},
+				"isOptional": {
+					"type": "boolean"
+				},
+				"provinceAbbreviation": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"provinceCode": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"taxEffectiveDate": {
+					"type": [
+						"string",
+						"null"
+					]
+				}
+			},
+			"additionalProperties": false
+		},
+		"locationCodeInfoType": {
+			"type": "object",
+			"properties": {
+				"addressNormalized": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"cityCode": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"cityName": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"countyCode": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"countyName": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"faultcode": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"faultstring": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"httpStatusCode": {
+					"type": "integer"
+				},
+				"isGeocoded": {
+					"type": "boolean"
+				},
+				"latitude": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"longitude": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"municipalityCode": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"municipalityName": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"psdCode": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"psdRate": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"schoolCode": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"schoolName": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"stateAbbreviation": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"stateCode": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"stateName": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"transitDistrictCode": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"transitDistrictName": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"zipcode": {
+					"type": [
+						"string",
+						"null"
+					]
+				}
+			},
+			"required": [
+				"httpStatusCode",
+				"isGeocoded"
+			],
+			"additionalProperties": false
+		},
+		"locationCodeType": {
+			"type": "string",
+			"pattern": "^([0-9]{2}\\-[0-9]{3}\\-[0-9]{1,36})$"
+		},
+		"locationCodeFullType": {
+			"type": "string",
+			"pattern": "^(STATE:)[0-9]{2}"
+		},
+		"optionType": {
+			"type": "object",
+			"properties": {
+				"act32TaxDistribution": {
+					"type": "boolean"
+				},
+				"allowPre2023R5YtdWageLimiting": {
+					"type": "boolean"
+				},
+				"autoAdjust": {
+					"type": "boolean"
+				},
+				"benefitAnnualWageLimit": {
+					"type": "boolean"
+				},
+				"customWageType": {
+					"type": "boolean"
+				},
+				"deferredFICA2020": {
+					"type": "boolean"
+				},
+				"futaSutaLimitByYtdWages": {
+					"type": "boolean"
+				},
+				"HSA_Coverage": {
+					"type": "string",
+					"enum": [
+						"single",
+						"family"
+					]
+				},
+				"imputedIncomeType": {
+					"type": "boolean"
+				},
+				"includeGTLIncomeInFIT": {
+					"type": "boolean"
+				},
+				"includeNoTaxStates": {
+					"type": "boolean"
+				},
+				"includeRailroadTaxes": {
+					"type": "boolean"
+				},
+				"FSADCfilingStatus": {
+					"type": "string",
+					"enum": [
+						"S",
+						"M",
+						"H",
+						"MS"
+					]
+				},
+				"useIncreasedFSADCLimits": {
+					"type": "boolean"
+				},
+				"localCourtesyKY_OLTS": {
+					"type": "boolean"
+				},
+				"localCourtesyOH_City": {
+					"type": "boolean"
+				},
+				"localCourtesyOH_School": {
+					"type": "boolean"
+				},
+				"localCourtesyOHCityOverridesNexus": {
+					"type": "boolean"
+				},
+				"localCourtesyPA_EIT": {
+					"type": "boolean"
+				},
+				"newMexicoWCOverride": {
+					"type": "boolean"
+				},
+				"nonActiveTaxes": {
+					"type": "boolean"
+				},
+				"ohioCityCredit": {
+					"type": "boolean"
+				},
+				"ohioMuniResTaxType": {
+					"type": "string",
+					"enum": [
+						"STE",
+						"Dublin",
+						"RITA",
+						"RITA_STE",
+						"RITA_Dublin",
+						"None"
+					]
+				},
+				"oregonWCOverride": {
+					"type": "boolean"
+				},
+				"paLocalCourtesy": {
+					"type": "boolean"
+				},
+				"paLowIncomeExemption": {
+					"type": "boolean"
+				},
+				"prorate": {
+					"type": "boolean"
+				},
+				"simpleIRA_ZeroEmployerContribution": {
+					"type": "boolean"
+				},
+				"stateCalcOverride": {
+					"type": "string",
+					"enum": [
+						"none",
+						"residentonly",
+						"nonresidentonly",
+						"zeroinboth",
+						"full",
+						"difference",
+						"differencedeprecated",
+						"all",
+						"allWithNoCredit"
+					]
+				},
+				"sutaTotalBenefits": {
+					"type": "boolean"
+				},
+				"supplementalTips": {
+					"type": "boolean"
+				},
+				"useFormalTaxDescriptions": {
+					"type": "boolean"
+				},
+				"ZeroWageAmounts": {
+					"type": "boolean"
+				},
+				"ZeroSubjectWageAmounts": {
+					"type": "boolean"
+				},
+				"ZeroWagesAllowsStateAdditionalWH": {
+					"type": "boolean"
+				},
+				"OverrideRatesForPEO": {
+					"type": "boolean"
+				},
+				"simpleIRAEmployerAutoAdjust": {
+					"type": "boolean"
+				},
+				"useIncreasedSimpleIraLimit": {
+					"type": "boolean"
+				},
+				"useProratedBenefitsForSutaWages": {
+					"type": "boolean"
+				},
+				"use2024R5TaxIDSearchStringBehavior": {
+					"type": "boolean"
+				},
+				"preventNegativeYtdWageAdjustment": {
+					"type": "boolean"
+				},
+				"reportSubjectWageOnWageBase": {
+					"type": "boolean"
+				}
+			},
+			"additionalProperties": false
+		},
+		"payCalcResultType": {
+			"type": "object",
+			"properties": {
+				"employeeID": {
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 64
+				},
+				"taxCalculation": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/taxCalculationType"
+					}
+				},
+				"benefitCalculation": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/benefitCalculationType"
+					}
+				},
+				"errorStatus": {
+					"$ref": "#/definitions/errorType"
+				}
+			},
+			"required": [
+				"employeeID",
+				"errorStatus"
+			],
+			"additionalProperties": false
+		},
+		"payCalcType": {
+			"type": "object",
+			"properties": {
+				"benefits": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/benefitType"
+					}
+				},
+				"customBenefits": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/customBenefitType"
+					}
+				},
+				"customImputedIncome": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/customImputedIncomeType"
+					}
+				},
+				"customWages": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/customWageType"
+					}
+				},
+				"customSupplementalWages": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/customSupplementalWageType"
+					}
+				},
+				"customType": {
+					"items": {
+						"additionalProperties": false,
+						"properties": {
+							"description": {
+								"type": "string"
+							},
+							"isIncluded": {
+								"type": "boolean"
+							},
+							"key": {
+								"type": "integer"
+							},
+							"regex": {
+								"type": "string"
+							},
+							"theType": {
+								"enum": [
+									"Regular",
+									"Supplemental",
+									"Imputed",
+									"Benefit",
+									"OverrideRate",
+									"OverrideWageBase",
+									"AutoAdjust",
+									"Prorate"
+								],
+								"type": "string"
+							}
+						},
+						"required": [
+							"isIncluded",
+							"key",
+							"regex",
+							"theType"
+						],
+						"type": "object"
+					},
+					"type": "array"
+				},
+				"employeeID": {
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 64
+				},
+				"imputedIncome": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/imputedIncomeType"
+					}
+				},
+				"returnCalculationErrors": {
+					"type": "boolean"
+				},
+				"options": {
+					"$ref": "#/definitions/optionType"
+				},
+				"payrollRunParameters": {
+					"type": "object",
+					"properties": {
+						"payDate": {
+							"type": "string",
+							"$ref": "#/definitions/date"
+						},
+						"payPeriodNumber": {
+							"type": "integer",
+							"minimum": 0
+						},
+						"payPeriodsPerYear": {
+							"type": "integer",
+							"minimum": 0,
+							"exclusiveMinimum":true
+						}
+					},
+					"required": [
+						"payDate",
+						"payPeriodNumber",
+						"payPeriodsPerYear"
+					],
+					"additionalProperties": false
+				},
+				"taxJurisdictionParms": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/taxJurisdictionParmsType"
+					}
+				},
+				"wages": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"calcMethodRegularWages": {
+								"$ref": "#/definitions/calcMethodValues"
+							},
+							"calcMethodSupplementalWages": {
+								"$ref": "#/definitions/calcMethodValues"
+							},
+							"grossWages": {
+								"type": "number"
+							},
+							"hasNexus": {
+								"type": "boolean"
+							},
+							"hours": {
+								"type": "number"
+							},
+							"locationCode": {
+								"$ref": "#/definitions/locationCodeType"
+							},
+							"mtdWages": {
+								"type": "number"
+							},
+							"qtdWages": {
+								"type": "number"
+							},
+							"wageReferenceCode": {
+								"type": "string"
+							},
+							"wageType": {
+								"$ref": "#/definitions/wageTypeValues"
+							},
+							"ytdWages": {
+								"type": "number"
+							}
+						},
+						"required": [
+							"grossWages",
+							"hours",
+							"locationCode",
+							"mtdWages",
+							"qtdWages",
+							"wageType",
+							"ytdWages"
+						],
+						"additionalProperties": false
+					}
+				}
+			},
+			"required": [
+				"employeeID",
+				"payrollRunParameters",
+				"taxJurisdictionParms",
+				"wages"
+			],
+			"additionalProperties": false
+		},
+		"date": {
+			"type": "string",
+			"pattern" : "([12]\\d{3}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01]))"
+		},
+		"dateTime": {
+			"type": "string",
+			"pattern" : "[12]\\d{3}-(0[1-9]|1[0-2])-(0[1-9]|[1-2][0-9]|3[0-1])T(2[0-3]|[01][0-9]):[0-5][0-9]:[0-5][0-9]Z"
+		},
+		"regexTypeValues": {
+			"enum": [
+				"SingleValue",
+				"PickList"
+			],
+			"type": "string"
+		},
+		"resultCodeType": {
+			"type": "object",
+			"properties": {
+				"resultCode": {
+					"type": "string"
+				},
+				"resultMessage": {
+					"type": "string"
+				}
+			},
+			"required": [
+				"resultCode",
+				"resultMessage"
+			],
+			"additionalProperties": false
+		},						
+		"slsJurisdictionsType": {
+			"type": "object",
+			"properties": {
+				"name": {
+					"type": [
+						"string"
+					]
+				},
+				"steCode": {
+					"type": [
+						"string"
+					]
+				},
+				"steCodeType": {
+					"type": [
+						"string"
+					]
+				}
+			},
+			"additionalProperties": false
+		},
+		"taxIDListType": {
+			"additionalProperties": false,
+			"properties": {
+				"payDate": {
+					"type": "string",
+					"$ref": "#/definitions/date"
+				},
+				"taxIDSearchString": {
+					"type": "string"
+				},
+				"nonActiveTaxes": {
+					"type": "boolean"
+				}
+			},
+			"required": [
+				"payDate",
+				"taxIDSearchString"
+			],
+			"type": "object"
+		},
+		"taxReferenceType": {
+			"type": "object",
+			"properties": {
+				"isResident": {
+					"type": "boolean"
+				},
+				"locationCode": {
+					"$ref": "#/definitions/locationCodeType"
+				},
+				"payDate": {
+					"type": "string",
+					"$ref": "#/definitions/date"
+				},
+				"municipalityCode": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"nonActiveTaxes": {
+					"type": "boolean"
+				},
+				"schoolCode": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"includeNoTaxStates": {
+					"type": "boolean"
+				},
+				"includeRailroadTaxes": {
+					"type": "boolean"
+				},
+				"deferredFICA2020": {
+					"type": "boolean"
+				},
+				"FSADCfilingStatus": {
+					"type": "string",
+					"enum": [
+						"S",
+						"M",
+						"H",
+						"MS"
+					]
+				}
+			},
+			"required": [
+				"isResident",
+				"locationCode",
+				"payDate"
+			],
+			"additionalProperties": false
+		},
+		"taxReferenceFullType": {
+			"type": "object",
+			"properties": {
+				"locationCode": {
+					"$ref": "#/definitions/locationCodeType"
+				},
+				"locationCodeFull": {
+					"$ref": "#/definitions/locationCodeFullType"
+				},
+				"payDate": {
+					"type": "string",
+					"$ref": "#/definitions/date"
+				},
+				"isResident": {
+					"type": "boolean"
+				},
+				"municipalityCode": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"nonActiveTaxes": {
+					"type": "boolean"
+				},
+				"schoolCode": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"includeNoTaxStates": {
+					"type": "boolean"
+				},
+				"includeRailroadTaxes": {
+					"type": "boolean"
+				}
+			},
+			"required": [
+				"payDate"
+			],
+			"additionalProperties": false
+		},
+		"taxCalculationType": {
+			"type": "object",
+			"properties": {
+				"description": {
+					"type": "string"
+				},
+				"excessWagesCTD": {
+					"type": "number"
+				},
+				"excessWagesQTD": {
+					"type": "number"
+				},
+				"excessWagesYTD": {
+					"type": "number"
+				},
+				"grossSubjectWages": {
+					"type": "number"
+				},
+				"grossWages": {
+					"type": "number"
+				},
+				"isResident": {
+					"type": "boolean"
+				},
+				"isUnemploymentTax": {
+					"type": "boolean"
+				},
+				"locationCode": {
+					"$ref": "#/definitions/locationCodeType"
+				},
+				"rate": {
+					"type": "number"
+				},
+				"subAccounts": {
+					"items": {
+						"additionalProperties": false,
+						"properties": {
+							"description": {
+								"type": "string"
+							},
+							"taxAmount": {
+								"type": "number"
+							},
+							"wageType": {
+								"$ref": "#/definitions/wageTypeValues"
+							}
+						},
+						"required": [
+							"description",
+							"taxAmount",
+							"wageType"
+						],
+						"type": "object"
+					},
+					"type": "array"
+				},
+				"subjectWages": {
+					"type": "number"
+				},
+				"subjectWagesCTD": {
+					"type": "number"
+				},
+				"subjectWagesQTD": {
+					"type": "number"
+				},
+				"subjectWagesYTD": {
+					"type": "number"
+				},
+				"taxAmount": {
+					"type": "number"
+				},
+				"uniqueTaxID": {
+					"$ref": "#/definitions/uniqueTaxIDType"
+				},
+				"wageBase": {
+					"type": "number"
+				},
+				"wageType": {
+					"$ref": "#/definitions/wageTypeValues"
+				}
+			},
+			"required": [
+				"description",
+				"excessWagesCTD",
+				"excessWagesQTD",
+				"excessWagesYTD",
+				"grossSubjectWages",
+				"grossWages",
+				"isResident",
+				"isUnemploymentTax",
+				"locationCode",
+				"rate",
+				"subjectWages",
+				"subjectWagesCTD",
+				"subjectWagesQTD",
+				"subjectWagesYTD",
+				"taxAmount",
+				"uniqueTaxID",
+				"wageBase",
+				"wageType"
+			],
+			"additionalProperties": false
+		},
+		"taxItemType": {
+			"type": "object",
+			"properties": {
+				"cityCode": {
+					"type": "string"
+				},
+				"cityName": {
+					"type": "string"
+				},
+				"countyCode": {
+					"type": [
+						"string",
+						"null"
+					],
+					"minLength": 3,
+					"maxLength": 3
+				},
+				"countyName": {
+					"type": "string"
+				},
+				"credit": {
+					"type": "number"
+				},
+				"creditLimit": {
+					"type": "number"
+				},
+				"description": {
+					"type": "string"
+				},
+				"isEmployerTax": {
+					"type": "boolean"
+				},
+				"isResident": {
+					"type": "boolean"
+				},
+				"municipalityCode": {
+					"type": "string"
+				},
+				"municipalityName": {
+					"type": "string"
+				},
+				"psdCode": {
+					"type": "string"
+				},
+				"rate": {
+					"type": "number"
+				},
+				"schoolCode": {
+					"type": "string"
+				},
+				"schoolName": {
+					"type": "string"
+				},
+				"stateAbbreviation": {
+					"type": "string"
+				},
+				"stateCode": {
+					"type": "string",
+					"minLength": 2,
+					"maxLength": 2
+				},
+				"stateName": {
+					"type": "string"
+				},
+				"taxEffectiveDate": {
+					"type": "string",
+					"$ref": "#/definitions/date"
+				},
+				"taxInstallationDate": {
+					"type": "string",
+					"$ref": "#/definitions/date"
+				},
+				"taxLimit": {
+					"type": "number"
+				},
+				"taxLimitPeriod": {
+					"type": "string"
+				},
+				"transitDistrictCode": {
+					"type": "string"
+				},
+				"transitDistrictName": {
+					"type": "string"
+				},
+				"uniqueTaxID": {
+					"$ref": "#/definitions/uniqueTaxIDType"
+				},
+				"wageBase": {
+					"type": "number"
+				}
+			},
+			"required": [
+				"credit",
+				"creditLimit",
+				"description",
+				"isEmployerTax",
+				"isResident",
+				"rate",
+				"stateAbbreviation",
+				"stateCode",
+				"stateName",
+				"taxEffectiveDate",
+				"taxInstallationDate",
+				"taxLimit",
+				"taxLimitPeriod",
+				"uniqueTaxID",
+				"wageBase"
+			],
+			"additionalProperties": false
+		},
+		"taxItemFullType": {
+			"type": "object",
+			"properties": {
+				"stateCode": {
+					"type": "string",
+					"minLength": 2,
+					"maxLength": 2
+				},
+				"stateName": {
+					"type": "string"
+				},
+				"stateAbbreviation": {
+					"type": "string"
+				},
+				"municipalityCode": {
+					"type": "string"
+				},
+				"municipalityName": {
+					"type": "string"
+				},
+				"cityCode": {
+					"type": "string"
+				},
+				"cityName": {
+					"type": "string"
+				},
+				"countyCode": {
+					"type": [
+						"string",
+						"null"
+					],
+					"minLength": 3,
+					"maxLength": 3
+				},
+				"countyName": {
+					"type": "string"
+				},
+				"schoolCode": {
+					"type": "string"
+				},
+				"schoolName": {
+					"type": "string"
+				},
+				"credit": {
+					"type": "number"
+				},
+				"creditLimit": {
+					"type": "number"
+				},
+				"description": {
+					"type": "string"
+				},
+				"isEmployerTax": {
+					"type": "boolean"
+				},
+				"isResident": {
+					"type": "boolean"
+				},
+				"psdCode": {
+					"type": "string"
+				},
+				"rate": {
+					"type": "number"
+				},
+				"nonResRate": {
+					"type": "number"
+				},
+				"rateType": {
+					"type": "string"
+				},
+				"taxEffectiveDate": {
+					"type": "string",
+					"$ref": "#/definitions/date"
+				},
+				"taxInstallationDate": {
+					"type": "string",
+					"$ref": "#/definitions/date"
+				},
+				"taxLimit": {
+					"type": "number"
+				},
+				"taxLimitPeriod": {
+					"type": "string"
+				},
+				"uniqueTaxID": {
+					"$ref": "#/definitions/uniqueTaxIDType"
+				},
+				"wageBase": {
+					"type": "number"
+				},
+				"jurisdictionData": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/jurisdictionDataFullType"
+					}
+				},
+				"country": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"provinceCode": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"provinceAbbreviation": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"provinceName": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"LCPRate": {
+					"type": [
+						"number",
+						"null"
+					]
+				},
+				"LCPAmount": {
+					"type": [
+						"number",
+						"null"
+					]
+				},
+				"basicAmount": {
+					"type": [
+						"number",
+						"null"
+					]
+				},
+				"v1Rate": {
+					"type": [
+						"number",
+						"null"
+					]
+				},
+				"AverageAssessmentRate": {
+					"type": [
+						"number",
+						"null"
+					]
+				},
+				"MaximumInsurable": {
+					"type": [
+						"number",
+						"null"
+					]
+				},
+				"annual_max": {
+					"type": [
+						"number",
+						"null"
+					]
+				},
+				"max_contribution": {
+					"type": [
+						"number",
+						"null"
+					]
+				},
+				"max_contribution_period": {
+					"type": [
+						"number",
+						"null"
+					]
+				},
+				"helpText": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"taxType": {
+					"type": [
+						"string",
+						"null"
+					]
+				},
+				"taxIDSuffix": {
+					"type": [
+						"string",
+						"null"
+					]
+				}
+			},
+			"additionalProperties": false
+		},
+		"taxJurisdictionParmsType": {
+			"type": "object",
+			"properties": {
+				"additionalWH": {
+					"type": "number"
+				},
+				"autoAdjust": {
+					"type": "boolean"
+				},
+				"hasNonResCertificate": {
+					"type": "boolean"
+				},
+				"isExempt": {
+					"type": "boolean"
+				},
+				"isResident": {
+					"type": "boolean"
+				},
+				"locationCode": {
+					"$ref": "#/definitions/locationCodeType"
+				},
+				"miscParameters": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"parmName": {
+								"type": "string"
+							},
+							"parmValue": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"parmName",
+							"parmValue"
+						],
+						"additionalProperties": false
+					}
+				},
+				"mtdWH": {
+					"type": "number"
+				},
+				"overrideRate": {
+					"type": "number"
+				},
+				"overrideWageBase": {
+					"type": "number"
+				},
+				"overrideSubjectWagesYTD": {
+					"type": "number"
+				},
+				"forcedCalcRate": {
+					"type": "number"
+				},
+				"forcedCalcWageBase": {
+					"type": "number"
+				},
+				"periodWH": {
+					"type": "number"
+				},
+				"qtdWH": {
+					"type": "number"
+				},
+				"roundResult": {
+					"enum": [
+						"No",
+						"Yes",
+						"Default"
+					],
+					"type": "string"
+				},
+				"uniqueTaxID": {
+					"$ref": "#/definitions/uniqueTaxIDType"
+				},
+				"ytdWH": {
+					"type": "number"
+				}
+			},
+			"additionalProperties": false
+		},
+		"uniqueTaxIDType": {
+			"type": "string",
+			"pattern": "^([0-9]{2}\\-[0-9]{3}\\-[0-9]{1,10}\\-[0-9A-Z_a-z]{1,10}\\-[0-9]{1,10})$"
+		},
+		"wageTypeValues": {
+			"enum": [
+				"Regular",
+				"Supplemental",
+				"PreviousPeriod",
+				"PreviousPeriodSupplemental",
+				"Combined",
+				"CanadaLumpsum",
+				"CanadaBonus",
+				"FUTAGross",
+				"SUTAGross",
+				"SUTAPreviousState",
+				"SUTAPredecessor",
+				"CanadaEI",
+				"CanadaEI_Bonus",
+				"CanadaCPP",
+				"CanadaCPP_Bonus",
+				"CanadaQPP",
+				"CanadaQPP_Bonus",
+				"CanadaPensionIncome",
+				"CanadaQuebecSinglePayment",
+				"CanadaQPIP",
+				"TIPS",
+				"RUIA_Compensation",
+				"Custom",
+				"CanadaCommission",
+				"CanadaWorkersCompensation",
+				"CanadaGroupBenefits",
+				"CanadaHealthServiceFund",
+				"Overtime",
+				"CanadaQPIP_Bonus",
+				"CanadaQuebecLabourStandards"
+			],
+			"type": "string"
+		}
+	}
+}
