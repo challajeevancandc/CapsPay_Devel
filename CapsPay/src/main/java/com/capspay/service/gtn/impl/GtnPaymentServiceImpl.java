@@ -681,7 +681,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 			// Save All check information.
 			gtnService.saveEmployeeCheck(employeeCheckInfo);
 		}
-		BigDecimal checkAmount = gtnCalculationService.getEorEmployeeCheckAmount(invoiceGroupId,eorEmployeeId,paySheetId);
+		BigDecimal checkAmount = gtnCalculationService.getEorEmployeeCheckAmount(invoiceGroupId,eorEmployeeId);
 		if (totalNet.compareTo(checkAmount) != 0) {
 			BigDecimal diffAmount = totalNet.subtract(checkAmount);
 			gtnCalculationService.updateEorEmployeeCheckAmount(invoiceGroupId,eorEmployeeId,diffAmount);

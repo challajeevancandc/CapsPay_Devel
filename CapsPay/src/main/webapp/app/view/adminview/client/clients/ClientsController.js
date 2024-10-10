@@ -539,7 +539,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		}
 	},
 
-	getDay : function(date) {
+	getDay(date) {
 		var day = date.getDay();
 		var days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 		return days[day];

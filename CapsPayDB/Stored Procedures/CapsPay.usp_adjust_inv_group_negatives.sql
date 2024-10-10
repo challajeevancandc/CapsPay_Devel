@@ -959,7 +959,7 @@ AS
                      GETDATE() AS created_on,
                      GETDATE() AS updated_on,
                      @P_User_Id AS updated_by,
-                     sheet.work_period,
+                     work_period,
                      pd.ps_deduction_id AS Ps_Deduction_Adjustment_From_Id
           FROM       Capspay.Ps_Deduction pd
           INNER JOIN #tmp_negative_pay_sheets ps ON ps.orig_pay_sheet_id = pd.pay_sheet_id
@@ -999,7 +999,7 @@ AS
                      GETDATE() AS created_on,
                      GETDATE() AS updated_on,
                      @P_User_Id AS updated_by,
-                     sheet.work_period,
+                     work_period,
                      pd.ps_deduction_id AS Ps_Deduction_Adjustment_From_Id
           FROM       Capspay.Ps_Deduction pd
           INNER JOIN #tmp_negative_pay_sheets ps ON ps.orig_pay_sheet_id = pd.pay_sheet_id
@@ -1266,6 +1266,7 @@ AS
       BEGIN CATCH
           SET @V_Error = ERROR_NUMBER()
           SET @V_Error_Msg = ERROR_MESSAGE()
+
           RAISERROR('Error Code: %d. %s',16,1,@V_Error,@V_Error_Msg)
       END CATCH
 

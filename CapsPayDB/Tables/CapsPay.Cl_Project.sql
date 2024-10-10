@@ -89,8 +89,7 @@ CREATE TABLE [CapsPay].[Cl_Project]
 [Estimated_Wrap_Date] [DATE] NULL,
 [Is_Use_Nondiscretionary_Paycodes] [BIT] NOT NULL CONSTRAINT [DF_Cl_Project_Is_Use_Nondiscretionary_Paycodes] DEFAULT((1)),
 [Source] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Tenant_Id] [INT] NULL,
-[Has_Pay_Period] [bit] NULL CONSTRAINT [DF_Cl_Project_Has_Pay_Period] DEFAULT ((0))
+[Tenant_Id] [INT] NULL
  CONSTRAINT PK_Cl_Project PRIMARY KEY CLUSTERED 
 (
 	[Project_Id] ASC
@@ -235,8 +234,7 @@ BEGIN
         Source,
         Tenant_Id,
         Last_Payroll_Input_Id,
-        Estimated_Wrap_Date,
-		Has_Pay_Period
+        Estimated_Wrap_Date
     )
     SELECT dd.Project_Id,
            dd.Client_Id,
@@ -325,8 +323,7 @@ BEGIN
            dd.Source,
            dd.Tenant_Id,
            dd.Last_Payroll_Input_Id,
-           dd.Estimated_Wrap_Date,
-		   dd.Has_Pay_Period
+           dd.Estimated_Wrap_Date
     FROM Inserted id
         INNER JOIN Deleted dd
             ON id.Project_Id = dd.Project_Id
@@ -421,7 +418,6 @@ BEGIN
               OR ISNULL(id.Tenant_Id, 0) != ISNULL(dd.Tenant_Id, 0)
               OR ISNULL(id.Last_Payroll_Input_Id, 0) != ISNULL(dd.Last_Payroll_Input_Id, 0)
               OR ISNULL(id.Estimated_Wrap_Date, '') != ISNULL(dd.Estimated_Wrap_Date, '')
-			  OR ISNULL(id.Has_Pay_Period, 0) != ISNULL(dd.Has_Pay_Period, 0)
           );
 END;
 GO

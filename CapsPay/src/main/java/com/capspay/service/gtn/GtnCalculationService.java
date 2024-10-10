@@ -145,7 +145,7 @@ public interface GtnCalculationService {
 	
 	void updatePayDateInPaySheet(List<GtnCheckPrintingDto> checkPrintingDtos) throws Exception;
 
-	BigDecimal getEorEmployeeCheckAmount(Long invoiceGroupId, Integer eorEmployeeId,Long paySheetId);
+	BigDecimal getEorEmployeeCheckAmount(Long invoiceGroupId, Integer eorEmployeeId);
 
 	void updateEorEmployeeCheckAmount(Long invoiceGroupId, Integer eorEmployeeId, BigDecimal diffAmount);
 

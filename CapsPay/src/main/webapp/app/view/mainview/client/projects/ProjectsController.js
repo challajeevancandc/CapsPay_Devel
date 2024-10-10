@@ -90,7 +90,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		}
 		if (!Permission.isUserAuthorized('ClProject_Credit_Terms', null)) {
 			me.lookupReference('txtCreditTerms').disable();
-		}
+		}		
 		me.clearFields();
 
 		if (clientCmb.getValue()) {
@@ -157,7 +157,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 				'eorId' : eorCmb.getValue()
 			});
 			costGroupStore.load();
-		}
+		}		
 	},
 
 	onProjectLocation1Select : function(cmb, record, eOpts) {
@@ -944,14 +944,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			me.lookupReference('isUseNondiscretionaryPaycodes').setValue(true);
 		} else {
 			me.lookupReference('isUseNondiscretionaryPaycodes').setValue(false);
-		}
-
-		if (Helper.getCurrentClientData().hasPayPeriod != null && Helper.getCurrentClientData().hasPayPeriod == 1) {
-			me.lookupReference('hasPayPeriod').setValue(true);
-			me.lookupReference('hasPayPeriod').enable();
-		} else {
-			me.lookupReference('hasPayPeriod').setValue(false);
-			me.lookupReference('hasPayPeriod').disable();
 		}
 	},
 

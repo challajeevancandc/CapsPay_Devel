@@ -85,8 +85,7 @@ CREATE TABLE [CapsPay].[Cl_Client](
 	[Project_Category_Id] [tinyint] NULL,
 	[Is_AICP_401K] [BIT] NOT NULL CONSTRAINT [DF_Cl_Client_Is_AICP_401K] DEFAULT((0)),
 	[Is_Use_Nondiscretionary_Paycodes] [BIT] NOT NULL CONSTRAINT [DF_Cl_Client_Is_Use_Nondiscretionary_Paycodes] DEFAULT((1)),
-	[Is_Sage_Export] BIT NOT NULL CONSTRAINT [DF_Cl_Client_Is_Sage_Export] DEFAULT((0)),
-	[pay_period] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
+	[Is_Sage_Export] BIT NOT NULL CONSTRAINT [DF_Cl_Client_Is_Sage_Export] DEFAULT((0))
  CONSTRAINT [PK_Cl_Client] PRIMARY KEY CLUSTERED 
 (
 	[Client_Id] ASC
@@ -267,8 +266,7 @@ SET NOCOUNT ON
         Is_Enabled_For_Automation,
         Project_Category_Id,
         Is_AICP_401K,
-        Is_Use_Nondiscretionary_Paycodes,
-		pay_period
+        Is_Use_Nondiscretionary_Paycodes
     )
     SELECT dd.Client_Id,
            dd.Client_Name,
@@ -353,8 +351,7 @@ SET NOCOUNT ON
            dd.Is_Enabled_For_Automation,
            dd.Project_Category_Id,
            dd.Is_AICP_401K,
-           dd.Is_Use_Nondiscretionary_Paycodes,
-		   dd.pay_period
+           dd.Is_Use_Nondiscretionary_Paycodes
     FROM Inserted id
         INNER JOIN Deleted dd
             ON id.Client_Id = dd.Client_Id
@@ -448,7 +445,6 @@ SET NOCOUNT ON
               OR ISNULL(id.Project_Category_Id, 0) != ISNULL(dd.Project_Category_Id, 0)
               OR ISNULL(id.Is_AICP_401K, 0) != ISNULL(dd.Is_AICP_401K, 0)
               OR ISNULL(id.Is_Use_Nondiscretionary_Paycodes, 0) != ISNULL(dd.Is_Use_Nondiscretionary_Paycodes, 0)
-			  OR ISNULL(id.pay_period, '') != ISNULL(dd.pay_period, '')
           );
 END;
 GO

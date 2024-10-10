@@ -399,12 +399,6 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 			text : '',
 			dataIndex : '',
 			minWidth : 70
-		},{
-			text : 'Has Pay Period',
-			dataIndex : 'hasPayPeriod',
-			minWidth : 30,
-			hidden : true,
-			hideable: false
 		}],
 		bind : {
 			store : '{batchesList}'

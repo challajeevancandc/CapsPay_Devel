@@ -609,11 +609,6 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 			dataIndex : 'isUseNondiscretionaryPaycodes',
 			minWidth : 100,
 			hidden : true
-		}, {
-			text : 'Has Pay Period',
-			dataIndex : 'hasPayPeriod',
-			minWidth : 100,
-			hidden : true
 		}
 		],
 		bind : {

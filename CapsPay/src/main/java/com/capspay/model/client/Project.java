@@ -285,10 +285,7 @@ public class Project implements Serializable {
 	
 	@Column(name="Tenant_Id")
 	private Integer tenantId;
-
-	@Column(name = "Has_Pay_Period")
-	private Integer hasPayPeriod;
-
+	
 
 	public Integer getExtrasProjectTypeId() {
 		return extrasProjectTypeId;
@@ -1005,14 +1002,4 @@ public class Project implements Serializable {
 	public Long getcCproject() {
 		return cCproject;
 	}
-
-	public Integer getHasPayPeriod() {
-		return hasPayPeriod;
-	}
-
-	public void setHasPayPeriod(Integer hasPayPeriod) {
-		this.hasPayPeriod = hasPayPeriod;
-	}
-
-
 }

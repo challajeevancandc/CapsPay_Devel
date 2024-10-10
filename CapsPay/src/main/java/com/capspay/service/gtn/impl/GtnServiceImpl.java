@@ -772,9 +772,9 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		//logger.info("GtnServiceImpl -> createNegativesForAdjustments");
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName, "GTN", "createNegativesForAdjustments",  updateUser.toString());
+		String message = gtnCalculationDao.createNegativesForAdjustments(invoiceGroupId, updateUser);
 		try {
-			String message = gtnCalculationDao.createNegativesForAdjustments(invoiceGroupId, updateUser);
-			if(message != null && !message.trim().isEmpty()) {
+		if(message != null && !message.trim().isEmpty()) {
 			throw new Exception("Negative Adjustment Error: " + message);
 		}
 		}catch(Exception e) {
