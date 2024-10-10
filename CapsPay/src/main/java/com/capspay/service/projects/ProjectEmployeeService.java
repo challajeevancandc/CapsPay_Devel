@@ -19,9 +19,11 @@ public interface ProjectEmployeeService {
     
     List<ProjectEmployeeOccupationDto> getProjectEmployeeOccupationList(Integer projectEmployeeId) throws Exception;
     
-    ProjectEmployeeDto saveOrUpdateProjectEmployee(ProjectEmployeeDto projectEmployeeDto) throws Exception;
+    ProjectEmployeeDto saveOrUpdateProjectEmployee(ProjectEmployeeDto projectEmployeeDto, Integer isExternalProjEmp) throws Exception;
 
     List<ExpenseOccupationComboDto> getExpenseOccupationComboList(Integer projectEmployeeId) throws Exception;
 
     ProjectEmployeeDto createOrUpdateTimeCardFromProjEmployee(ProjectEmployeeDto projectEmployeeDto);
+
+    void validateProjectEmployeeDetails(ProjectEmployeeDto projectEmployeeDto) throws Exception;
 }
