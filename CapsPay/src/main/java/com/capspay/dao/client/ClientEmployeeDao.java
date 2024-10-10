@@ -40,6 +40,6 @@ public interface ClientEmployeeDao {
 	public void deleteProjectEmployeeByClientEmployee(Integer clientEmployeeId, Integer updateUser);
 
 	public Map<String, Object> getClientEmployeeByEorEmployeeId(Integer clientId, Integer eorEmployeeId, String last4ssn);
-	
-	
+
+	EorClientEmployeeDto getEorEmployeeTypeDetails(Integer eorEmployeeId, Integer clientId) throws Exception;
 }
