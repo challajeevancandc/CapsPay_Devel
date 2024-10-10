@@ -612,9 +612,4 @@ public class BatchDaoImpl implements BatchDao {
 		return sessionTemplate.selectOne("batchSqlMap.isWhiteListed", projectId);
 	}
 
-	@Override
-	public Map<String, Object> getBatchTypeAndisReadyToPrintByInvoiceGroupId(Long invoiceGroupId) throws Exception {
-		logger.info("BatchDaoImpl -> getBatchTypeAndisReadyToPrintByInvoiceGroupId");
-		return sessionTemplate.selectOne("batchSqlMap.getBatchTypeAndisReadyToPrintByInvoiceGroupId", invoiceGroupId);
-	}
 }

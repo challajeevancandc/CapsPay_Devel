@@ -180,6 +180,4 @@ public interface GtnCalculationService {
 	List<TaxOverrideAmountDto> getTaxOverrideAmountList(Long invoiceGroupId);
 	
 	List<GtnCalculatedTaxData> taxOverrideChanges (GtnGrossData gtnData, Long invoiceGroupId);
-
-	int setChecksPrintedDateAndPayDateForPensionOnlyBatch(Long invoiceGroupId);
 }

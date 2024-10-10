@@ -1727,9 +1727,4 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			commonDao.saveAPILog(methodName, "ComputeNotifierException", "Exception Message : " + ExceptionUtils.getStackTrace(e), userId);
 		}
 	}
-
-	@Override
-	public Map<String, Object> getBatchTypeAndisReadyToPrintByInvoiceGroupId(Long invoiceGroupId) throws Exception {
-		return this.batchDao.getBatchTypeAndisReadyToPrintByInvoiceGroupId(invoiceGroupId) ;
-	}
 }
