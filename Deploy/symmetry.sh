@@ -1,8 +1,7 @@
 #!/bin/sh
 # symmetry.sh - Set Symmetry Upgrade
 #
-#[ -f "/opt/symmetry/ste.zip" ] && sudo unzip -o /opt/symmetry/ste.zip -d /opt/
-sudo cp -f -r /opt/symmetry/ste /opt/
+[ -f "/opt/symmetry/ste.zip" ] && sudo unzip -o /opt/symmetry/ste.zip -d /opt/
 sudo cp /opt/ste/ste-interface-files/java/*.jar /opt/tomcat/lib/
 sudo cp /opt/ste/ste-shared-libraries/*.so /opt/tomcat/lib/
 sudo cp /opt/ste/ste-shared-libraries/*.so /usr/local/lib/
