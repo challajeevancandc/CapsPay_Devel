@@ -532,16 +532,16 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		}
 	},
 
-	onPayPeriodStartDateChange : function(datefield, newValue, oldValue, eOpts) {
-		var me = this;
-		if (newValue != null && newValue != '' && newValue != undefined) {
-			me.lookupReference('payPeriodStartDateDisplay').setValue(me.getDay(newValue));
-		}
-	},
-
-	getDay(date) {
-		var day = date.getDay();
-		var days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-		return days[day];
-	}
+	// onPayPeriodStartDateChange : function(datefield, newValue, oldValue, eOpts) {
+	// 	var me = this;
+	// 	if (newValue != null && newValue != '' && newValue != undefined) {
+	// 		me.lookupReference('payPeriodStartDateDisplay').setValue(me.getDay(newValue));
+	// 	}
+	// },
+	//
+	// getDay(date) {
+	// 	var day = date.getDay();
+	// 	var days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+	// 	return days[day];
+	// }
 });
