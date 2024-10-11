@@ -26,7 +26,7 @@ BEGIN
  --  check parameters
       --  ---------------------------
       IF isnull((@P_Aggregate_By), '') = ''
-        SET @Paggregateby= 'Category'
+        SET @P_Aggregate_By= 'Category'
 
 
     SET @V_Eor_Name =
