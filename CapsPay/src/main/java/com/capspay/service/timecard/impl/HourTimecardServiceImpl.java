@@ -940,7 +940,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 										BigDecimal payAmount =  calcRate.multiply(timecardGrossDto.getScale().multiply(hourTimecardGross.getPayUnits())).setScale(6, RoundingMode.HALF_UP);
 										totalGrossLineAmount = totalGrossLineAmount.add(payAmount);
 										BigDecimal diff = timecardHeaderDto.getPaidGross().subtract(totalGrossLineAmount).setScale(6, RoundingMode.HALF_UP);
-										if (diff.compareTo(BigDecimal.ZERO) > 0 && diff.compareTo(BigDecimal.ONE) < 0) {
+										if ((diff.compareTo(BigDecimal.ZERO) > 0 && diff.compareTo(BigDecimal.ONE) < 0) || (diff.compareTo(BigDecimal.ZERO) < 0)) {
 											timecardGross.setGross(payAmount.add(diff));
 										} else {
 											timecardGross.setGross(payAmount);
