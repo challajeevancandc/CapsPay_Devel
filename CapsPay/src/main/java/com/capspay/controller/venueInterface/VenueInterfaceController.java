@@ -83,6 +83,12 @@ public class VenueInterfaceController extends ErrorHandlingController {
 		payrollInput.setPayrollInputType("VENUEINTERFACE");
 		payrollInput.setIsErrored(0);
 		payrollInput.setIsProcessed(0);
+		Long interfaceBatchId = Long.valueOf(batchId.trim());
+		venueInterfaceBatchDto = VenueInterfaceBatchService.getVenueInterfaceBatch(interfaceBatchId);
+		payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, CommonUtil.nullCheck(venueInterfaceBatchDto.getUpdateUser()));
+		if(venueInterfaceBatchDto!=null){
+			commonDao.saveAPILog("venueInterfaceProcess", "getVenueInterfaceBatch", "getVenueInterfaceBatch clientId: " + venueInterfaceBatchDto.getClientId() + "Interface Batch Id : " + interfaceBatchId, venueInterfaceBatchDto.getUserId());
+		}
 		List<VenueInterfaceTimecardDto> venueInterfaceTimecardsList = null;
 		try {
 			batchId = encodeClass(String.class, batchId);
@@ -94,7 +100,6 @@ public class VenueInterfaceController extends ErrorHandlingController {
 			if (batchId.isEmpty()) {
 				return "Error - Batch Id is null";
 			}
-			Long interfaceBatchId = Long.valueOf(batchId.trim());
 			try {
 				venueInterfaceTimecardsList = venueInterfaceTimecardService.getVenueInterfaceTimecardListForBatch(interfaceBatchId);
 				if (venueInterfaceTimecardsList == null || venueInterfaceTimecardsList.isEmpty()) {
@@ -112,12 +117,8 @@ public class VenueInterfaceController extends ErrorHandlingController {
 				return e.getMessage();
 			}
 			try {
-				venueInterfaceBatchDto = VenueInterfaceBatchService.getVenueInterfaceBatch(interfaceBatchId);
 				if(CommonUtil.nullCheck(venueInterfaceBatchDto.getUpdateUser())==0){
 					throw new Exception("UserId is null or zero");
-				}
-				if(venueInterfaceBatchDto!=null){
-					commonDao.saveAPILog("venueInterfaceProcess", "getVenueInterfaceBatch", "getVenueInterfaceBatch clientId: " + venueInterfaceBatchDto.getClientId() + "Interface Batch Id : " + interfaceBatchId, venueInterfaceBatchDto.getUserId());
 				}
 			} catch (Exception e) {
 				venueInterfaceAuditDto = new VenueInterfaceAuditDto();
