@@ -83,6 +83,7 @@ public class VenueInterfaceController extends ErrorHandlingController {
 		payrollInput.setPayrollInputType("VENUEINTERFACE");
 		payrollInput.setIsErrored(0);
 		payrollInput.setIsProcessed(0);
+		payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, CommonUtil.nullCheck(venueInterfaceBatchDto.getUpdateUser()));
 		List<VenueInterfaceTimecardDto> venueInterfaceTimecardsList = null;
 		try {
 			batchId = encodeClass(String.class, batchId);
