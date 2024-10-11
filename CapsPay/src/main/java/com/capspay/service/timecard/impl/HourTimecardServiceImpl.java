@@ -620,6 +620,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardDay.setContractUnionScheduleOccupationId(hourTimecardGross.getContractUnionScheduleOccupationId());
 							timecardDay.setSickOrVacationHours(hourTimecardGross.getSickTimeHours()); 
 							timecardDay.setProjectLocationId(hourTimecardGross.getProjectLocationId());
+							timecardDay.setLocationId(hourTimecardGross.getLocationId());
 							timecardDay.setUpdateDatetime(timecardHeader.getUpdateDatetime());
 							timecardDay.setUpdateUser(timecardHeader.getUpdateUser());
 							
