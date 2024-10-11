@@ -8,8 +8,8 @@ GO
 CREATE PROCEDURE [CapsPay].[usp_htg_tc_employee_fringe_to_tc_gross_insert] @P_Batch_Id           BIGINT,
                                                                            @P_Timecard_Header_Id BIGINT,
                                                                            @P_User_Id            INT
-AS
-  BEGIN
+AS  
+BEGIN
       SET Nocount ON;
 
       BEGIN TRY
@@ -144,7 +144,7 @@ AS
                                                                          AND sched.is_deleted = 0
                         INNER JOIN Capspay.Cl_Project_Location proj_loc (NOLOCK) ON proj_loc.project_location_id = COALESCE(tcg.project_location_id, tcd.project_location_id, tch.project_location_id)
                                                                                     AND proj_loc.is_deleted = 0
-                        INNER JOIN Capspay.Su_Location loc (NOLOCK) ON loc.location_id = COALESCE(proj_loc.location_id, tcd.location_id)
+                        INNER JOIN Capspay.Su_Location loc (NOLOCK) ON loc.location_id = COALESCE(tcg.Location_Id,proj_loc.location_id, tcd.location_id)
                                                                        AND loc.is_deleted = 0
                         INNER JOIN Capspay.Hg_Contract cont (NOLOCK) ON cont.contract_id = Isnull(tcg.contract_id, tch.contract_id)
                                                                         AND cont.is_deleted = 0
@@ -441,7 +441,7 @@ AS
              IF Object_id('tempdpb..#tmp_batch_pcg_inserts') IS NOT NULL
             DROP TABLE #tmp_batch_pcg_inserts;
 
-          WITH Tc_gross(timecard_day_id, pay_type_code, multiplier, timecard_gross_id, pay_units, calc_rate, pay_amount, actual_work)
+          WITH Tc_gross(timecard_day_id, pay_type_code, multiplier, timecard_gross_id, pay_units, calc_rate, pay_amount, actual_work,Location_Id)
                AS (SELECT DISTINCT Tcg.timecard_day_id,
                                    Tcg.pay_type_code,
                                    Tcg.multiplier,
@@ -450,6 +450,7 @@ AS
                                    Tcg.calc_rate AS calc_rate,
                                    Tcg.pay_amount AS pay_amount,
                                    0 AS Actual_work
+								                  ,Tcg.Location_Id AS Location_Id
                    FROM   Capspay.Tc_Timecard_Header Tch
                           INNER JOIN Capspay.Tc_Timecard_Day Tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
                                                                     AND Tcd.is_deleted = 0
@@ -585,7 +586,7 @@ AS
           Rate.union_local_id,
           Tch.hire_location_id,
           Tch.voucher_number,
-          Tcd.location_id,
+          Tcg.Location_Id,
           Tcd.project_location_id,
           COALESCE(Rate.occupation_id, Occ.occupation_id) AS Occupation_id,
           COALESCE(Rate.schedule_occupation_id, Sched_occ.schedule_occupation_id, Tcd.schedule_occupation_id, Occ.schedule_occupation_id) AS Scheduleoccupation_id,
@@ -806,9 +807,9 @@ AS
                  --                                              AND Cl_emp.is_deleted = 0
                  INNER JOIN Capspay.Hg_Schedule sched ON Proj_emp.schedule_id = Sched.schedule_id
                                                          AND 0 = Sched.is_deleted
-                 LEFT JOIN Capspay.Su_Location loc ON Isnull(Tcd.location_id, tch.Location_Id) = Loc.location_id
+                 LEFT JOIN Capspay.Su_Location loc ON COALESCE(tcg.Location_Id,Tcd.location_id, tch.Location_Id) = Loc.location_id
                                                       AND 0 = Loc.is_deleted
-                 LEFT JOIN Capspay.Cl_Project_Location proj_loc ON Isnull(Tcd.location_id, tch.Location_Id) = Proj_loc.location_id
+                 LEFT JOIN Capspay.Cl_Project_Location proj_loc ON COALESCE(tcg.Location_Id,Tcd.location_id, tch.Location_Id) = Proj_loc.location_id
                                                                    AND Proj.project_id = Proj_loc.project_id
                                                                    AND 0 = Proj_loc.is_deleted
                                                                    AND ( COALESCE(Tcd.project_location_id, Tch.project_location_id, '') = ''
@@ -900,7 +901,7 @@ AS
           Rate.union_local_id,
           Tch.hire_location_id,
           Tch.voucher_number,
-          Tcd.location_id,
+          Tcg.Location_Id,
           Tcd.project_location_id,
           COALESCE(Rate.occupation_id, Occ.occupation_id),
           COALESCE(Rate.schedule_occupation_id, Sched_occ.schedule_occupation_id, Tcd.schedule_occupation_id, Occ.schedule_occupation_id),
@@ -1263,7 +1264,8 @@ AS
                  contract_id = t1.contract_id,
                  union_local_id = t1.union_local_id,
                  union_id = t1.union_id,
-                 project_location_id = t1.project_location_id
+                 project_location_id = t1.project_location_id,
+				        Location_Id=t1.Location_Id
           FROM   #tmp_batch_pcg_inserts t1
                  JOIN CapsPay.tc_timecard_gross tcg ON t1.timecard_gross_id = tcg.timecard_gross_id
                                                        AND tcg.is_deleted = 0
@@ -1333,7 +1335,8 @@ AS
                  contract_id = t1.contract_id,
                  union_local_id = t1.union_local_id,
                  union_id = t1.union_id,
-                 project_location_id = t1.project_location_id
+                 project_location_id = t1.project_location_id,
+				        Location_Id=t1.Location_Id
           FROM   #tmp_batch_pcg_inserts t1
                  JOIN CapsPay.tc_timecard_gross tcg ON t1.timecard_gross_id = tcg.timecard_gross_id
                                                        AND tcg.is_deleted = 0
