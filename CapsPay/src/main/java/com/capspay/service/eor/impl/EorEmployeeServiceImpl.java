@@ -1273,9 +1273,6 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			if (eorEmployeeDeduction.getIsRestrictToClientParent() == null || eorEmployeeDeduction.getIsRestrictToClientParent() == 0) {
 				eorEmployeeDeduction.setIsRestrictToClientParent(0);
 			}
-			if(eorEmployeeDeduction.getDescription() != null && eorEmployeeDeduction.getDescription().substring(0, 4).equalsIgnoreCase("WIRE") && "".equals(CommonUtil.nullCheck(eorEmployeeDeduction.getWireTemplateId()))) {
-			throw new Exception("Wire Template is required for Wire Transfer Deduction.");
-			}
 			eorEmployeeDeduction = this.eorEmployeeDao.saveOrUpdateEorEmployeeDeduction(eorEmployeeDeduction);
 			BeanUtils.copyProperties(eorEmployeeDeduction, eorEmployeeDeductionDto);
 	

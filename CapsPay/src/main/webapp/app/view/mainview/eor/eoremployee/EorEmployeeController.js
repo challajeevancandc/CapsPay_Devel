@@ -3715,7 +3715,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.lookupReference('nfCapCheckAmount').setValue(deductionType.get('capCheckAmount'));
 			me.isBillableDeduction = deductionType.get('isBillableDeduction') ? true : false;
 			var isRestrictToClient = deductionType.get('isRestrictToClient');
+			deductionType.get('description').startsWith('WIRE') ? me.lookupReference('wireTemplateId').show() : me.lookupReference('wireTemplateId').hide();
+		}else{
+			me.lookupReference('wireTemplateId').hide();
 		}
+
 		if (me.isBillableDeduction) {
 			clientCombo.show();
 			me.lookupReference('lblBillableDeduction').show();
