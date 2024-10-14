@@ -8,8 +8,8 @@ GO
 CREATE PROCEDURE [CapsPay].[usp_htg_tc_employee_fringe_to_tc_gross_insert] @P_Batch_Id           BIGINT,
                                                                            @P_Timecard_Header_Id BIGINT,
                                                                            @P_User_Id            INT
-AS  
-BEGIN
+AS
+  BEGIN
       SET Nocount ON;
 
       BEGIN TRY
@@ -144,7 +144,7 @@ BEGIN
                                                                          AND sched.is_deleted = 0
                         INNER JOIN Capspay.Cl_Project_Location proj_loc (NOLOCK) ON proj_loc.project_location_id = COALESCE(tcg.project_location_id, tcd.project_location_id, tch.project_location_id)
                                                                                     AND proj_loc.is_deleted = 0
-                        INNER JOIN Capspay.Su_Location loc (NOLOCK) ON loc.location_id = COALESCE(tcg.Location_Id,proj_loc.location_id, tcd.location_id)
+                        INNER JOIN Capspay.Su_Location loc (NOLOCK) ON loc.location_id = COALESCE(proj_loc.location_id, tcd.location_id)
                                                                        AND loc.is_deleted = 0
                         INNER JOIN Capspay.Hg_Contract cont (NOLOCK) ON cont.contract_id = Isnull(tcg.contract_id, tch.contract_id)
                                                                         AND cont.is_deleted = 0
@@ -437,8 +437,7 @@ BEGIN
                         OR Tch.timecard_header_id = @P_Timecard_Header_Id )
                  AND ( @P_Timecard_Header_Id IS NOT NULL
                         OR Isnull(Tch.timecard_type_id, 0) != 5 ) --'HRC'
-
-             IF Object_id('tempdpb..#tmp_batch_pcg_inserts') IS NOT NULL
+          IF Object_id('tempdpb..#tmp_batch_pcg_inserts') IS NOT NULL
             DROP TABLE #tmp_batch_pcg_inserts;
 
           WITH Tc_gross(timecard_day_id, pay_type_code, multiplier, timecard_gross_id, pay_units, calc_rate, pay_amount, actual_work,Location_Id)
@@ -1264,8 +1263,7 @@ BEGIN
                  contract_id = t1.contract_id,
                  union_local_id = t1.union_local_id,
                  union_id = t1.union_id,
-                 project_location_id = t1.project_location_id,
-				        Location_Id=t1.Location_Id
+                 project_location_id = t1.project_location_id
           FROM   #tmp_batch_pcg_inserts t1
                  JOIN CapsPay.tc_timecard_gross tcg ON t1.timecard_gross_id = tcg.timecard_gross_id
                                                        AND tcg.is_deleted = 0
@@ -1335,8 +1333,7 @@ BEGIN
                  contract_id = t1.contract_id,
                  union_local_id = t1.union_local_id,
                  union_id = t1.union_id,
-                 project_location_id = t1.project_location_id,
-				        Location_Id=t1.Location_Id
+                 project_location_id = t1.project_location_id
           FROM   #tmp_batch_pcg_inserts t1
                  JOIN CapsPay.tc_timecard_gross tcg ON t1.timecard_gross_id = tcg.timecard_gross_id
                                                        AND tcg.is_deleted = 0
