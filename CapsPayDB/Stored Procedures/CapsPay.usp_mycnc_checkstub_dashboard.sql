@@ -1,3 +1,4 @@
+
 CREATE PROCEDURE CapsPay.usp_mycnc_checkstub_dashboard @P_SSN VARCHAR(9), @P_START_Date DATE, @P_End_Date DATE
 AS
   BEGIN
@@ -67,8 +68,8 @@ AS
 					   ps.ECAD as checkEffectiveDate,
 					   ps.file_reference_id,
 					   IIF(pp.Payment_Type='D','Y',(CASE WHEN EXISTS(SELECT 1 FROM CapsPay.Ps_Payment cpp WHERE pp.Check_Number=cpp.Check_Number
-					   AND ISNULL(pp.Payment_Type,'')='D' AND cpp.Is_Deleted=0 AND ISNULL(cpp.Amount,0)>0
-					   AND ISNULL(cpp.Payment_Status,'V')!='V') THEN 'Y' ELSE 'N' END)) AS IsCheckDD
+					   AND ISNULL(cpp.Payment_Type,'')='D' AND cpp.Is_Deleted=0 AND ISNULL(cpp.Amount,0)>0
+					   AND ISNULL(cpp.Payment_Status,'')!='V') THEN 'Y' ELSE 'N' END)) AS IsCheckDD
             FROM       CapsPay.Pr_Invoice_Group ig
             INNER JOIN CapsPay.Ps_Pay_Sheet AS ps WITH (INDEX (IX_Ps_Pay_Sheet_Ssn_Is_Deleted)) ON ps.invoice_group_id = ig.invoice_group_id
             INNER JOIN CapsPay.Ps_Payment pp ON ps.pay_sheet_id = pp.pay_sheet_id
