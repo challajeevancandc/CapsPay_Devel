@@ -675,9 +675,9 @@ public class ConsumerProcessService {
 		List<Long> invoiceGroupIds = new ArrayList<Long>();
 		StringBuilder duplicateCheckNumberErrorMessage = new StringBuilder();
 		String batchType = timecardService.getBatchTypeByInvoiceGroupId(printJobs.get(0).getInvoiceGroupId());
-		commonDao.saveAPILog(methodName, "QueueCheck", "Entered into checks prting into method " + printJobs.get(0).getIsAutoMode()+","+invoiceGroupData.getStatus(), null);
+		commonDao.saveAPILog(methodName, "QueueCheck", "Entered into checks prting into method " + printJobs.get(0).getIsAutoMode()+","+invoiceGroupData.getStatus()+","+invoiceGroupData.getIsAutoMode(), null);
 		if (PENSION_BATCH.equalsIgnoreCase(batchType)) {
-			if (invoiceGroupData != null && ("Y").equalsIgnoreCase(printJobs.get(0).getIsAutoMode()) && !("READY TO PRINT").equalsIgnoreCase(invoiceGroupData.getStatus())){
+			if ((invoiceGroupData != null && ("Y").equalsIgnoreCase(printJobs.get(0).getIsAutoMode()) &&  (!("READY TO PRINT").equalsIgnoreCase(invoiceGroupData.getStatus()) && !"1".equals(invoiceGroupData.getIsAutoMode()+"")))){
 				commonDao.saveAPILog(methodName, "QueueCheck", "Pension Batch is in Ready to Print status for invoice group "+ printJobs.get(0).getInvoiceGroupId(), null);
 				invoiceGroupData.setStatus("READY TO PRINT");
 				invoiceGroupData.setIsAutoMode(1);
