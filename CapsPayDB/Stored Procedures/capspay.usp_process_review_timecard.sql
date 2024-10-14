@@ -18,7 +18,7 @@ BEGIN
             WHERE Payroll_Input_Id = @P_Payroll_Input_Id
 			AND Is_Deleted=0
 					AND Batch_Status = 'Submitted-ING'
-						  AND ISNULL(@P_Comments,'') != ''
+					AND @P_Comments IN ('Corrupted File Received', 'File Size (550 MB) is beyond the allowed limit (500 MB)')
 			)
 			BEGIN
 			    IF NOT EXISTS
