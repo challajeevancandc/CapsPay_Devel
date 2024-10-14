@@ -43,7 +43,7 @@ Ext.define('CapsPay.view.adminview.system.zipcodes.ZipCodesForm', {
             fieldLabel: 'Location Code',
             allowBlank: false,
             bind: {
-                store: '{locationCodeList}'
+                store: '{locationFormCodeList}'
             },
             valueField: 'locationId',
             displayField: 'locationName',

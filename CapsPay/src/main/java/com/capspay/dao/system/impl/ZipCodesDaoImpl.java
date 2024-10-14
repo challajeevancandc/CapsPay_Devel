@@ -31,4 +31,10 @@ public class ZipCodesDaoImpl implements ZipCodesDao {
         zipCode = entityManager.merge(zipCode);
         return zipCode;
     }
+
+    @Override
+    public String checkExistingZipCode (String zipCode) {
+        String existingLocation = this.sessionTemplate.selectOne("zipCodesSqlMap.checkExistingZipCode", zipCode);
+        return existingLocation != null ? existingLocation : "";
+    }
 }

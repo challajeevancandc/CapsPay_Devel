@@ -38,9 +38,14 @@ Ext.define('CapsPay.view.adminview.system.zipcodes.ZipCodesController', {
 		me.lookupReference('locationStateCodeCombo').clearValue();
 		if (stateCombo.getValue()) {
 			// To populate the  based on contractID
-			locationCodeStore.load(function(records, operation, success) {
-				if (success) {
-					locationCodeStore.filter('state', stateCombo.getValue());
+			locationCodeStore.load({
+				params:{
+					filterParam : stateCombo.selection.data.iso
+				},
+				callback: function(records, operation, success) {
+					if (success) {
+						locationCodeStore.filter('state', stateCombo.getValue());
+					}
 				}
 			});
 		}
