@@ -691,10 +691,10 @@ public class ConsumerProcessService {
 					invoiceGroupData.setPayDate(DateUtil.getCurrentDate());
 					invoiceGroupData.setUpdateUser(printJobs.get(0).getUserId());
 					invoiceGroupData.setUpdatedOn(new Date());
-					preInvoiceAuditService.saveOrUpdateInvoiceGroup(invoiceGroupData);
-					commonDao.saveAPILog(methodName, "UpdatePayDate", "PayDate updated Completed for " + invoiceGroupData.getInvoiceGroupId(), null);
 				}
 			}
+			preInvoiceAuditService.saveOrUpdateInvoiceGroup(invoiceGroupData);
+			commonDao.saveAPILog(methodName, "UpdatePayDate", "PayDate updated Completed for " + invoiceGroupData.getInvoiceGroupId(), null);
 			return;
 		}
 
