@@ -233,6 +233,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 			} else {
 				// Save/Update/Delete
 				projectEmployeeDto.setHireLocationId((projectEmployeeDto.getHireLocationId() == null || projectEmployeeDto.getHireLocationId() == 0) ? null : projectEmployeeDto.getHireLocationId());
+				projectEmployeeDto.setClientEmployeeId(CommonUtil.nullCheck(projectEmployeeDto.getClientEmployeeId()) > 0 ? projectEmployeeDto.getClientEmployeeId() : projectEmployee.getClientEmployeeId());
 				BeanUtils.copyProperties(projectEmployeeDto, projectEmployee);
 
 				Integer employeeId = null;

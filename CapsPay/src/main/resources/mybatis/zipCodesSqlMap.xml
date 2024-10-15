@@ -12,10 +12,9 @@
 			   sul.loc_name AS locationName,
 			   sul.Loc_State AS locationState,
 			   zc.Is_Deleted AS deleted,
-			   zc.Created_On AS createDatetime,
 			   zc.Update_Count AS updateCount,
-			   zc.Updated_On AS updateDatetime,
-			   zc.Updated_By AS updateUser,
+			   ISNULL(zc.Updated_On, zc.Created_On) AS updateDatetime,
+			   ISNULL(zc.Updated_By, zc.Created_By) AS updateUser,
 			   su.User_Id AS userId
 		FROM capspay.Zip_Codes zc
 				 LEFT JOIN capspay.Su_Location sul ON sul.Location_Id = zc.Location_Id AND sul.Is_Deleted = 0
@@ -23,5 +22,13 @@
 		WHERE zc.Location_Id = #{locationId}
 		  AND zc.Is_Deleted = 0
     </select>
+
+	<select id="checkExistingZipCode" parameterType="java.lang.String" resultType="java.lang.String">
+		SELECT sul.Loc_State AS state
+		FROM   CapsPay.Zip_Codes zc WITH (Nolock)
+		  JOIN CapsPay.Su_Location sul ON sul.Location_Id = zc.Location_Id AND sul.Is_Deleted = 0
+		WHERE  zc.Zip_Code = #{zipCode}
+		   AND zc.Is_Deleted = 0
+	</select>
 
 </mapper>

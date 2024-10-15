@@ -668,23 +668,33 @@ public class ConsumerProcessService {
 	
 	public void printChecks(List<PrintJobDto> printJobs) throws Exception {
 		//logger.debug("Entered into checks prting into method " + printJobs.get(0).getInvoiceGroupId());
+		InvoiceGroup invoiceGroupData = null;
+		invoiceGroupData = commonDao.getEntityById(InvoiceGroup.class, printJobs.get(0).getInvoiceGroupId());
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName, "QueueCheck", "Entered into checks prting into method " + printJobs.get(0).getInvoiceGroupId(), null);
 		List<Long> invoiceGroupIds = new ArrayList<Long>();
 		StringBuilder duplicateCheckNumberErrorMessage = new StringBuilder();
 		String batchType = timecardService.getBatchTypeByInvoiceGroupId(printJobs.get(0).getInvoiceGroupId());
+		commonDao.saveAPILog(methodName, "QueueCheck", "Entered into checks prting into method " + printJobs.get(0).getIsAutoMode()+","+invoiceGroupData.getStatus()+","+invoiceGroupData.getIsAutoMode(), null);
 		if (PENSION_BATCH.equalsIgnoreCase(batchType)) {
-			commonDao.saveAPILog(methodName, "UpdatePayDate", "Update PayDate for " + printJobs.get(0).getInvoiceGroupId(), null);
-			gtnCalculationService.setChecksPrinted(printJobs.get(0).getInvoiceGroupId());
-			InvoiceGroup invoiceGroupData = null;
-			invoiceGroupData = commonDao.getEntityById(InvoiceGroup.class, printJobs.get(0).getInvoiceGroupId());
-			if (invoiceGroupData != null) {
-				invoiceGroupData.setPayDate(DateUtil.getCurrentDate());
-				invoiceGroupData.setUpdateUser(printJobs.get(0).getUserId());
-				invoiceGroupData.setUpdatedOn(new Date());
-				preInvoiceAuditService.saveOrUpdateInvoiceGroup(invoiceGroupData);
-				commonDao.saveAPILog(methodName, "UpdatePayDate", "PayDate updated Completed for " + invoiceGroupData.getInvoiceGroupId(), null);
+			if ((invoiceGroupData != null && ("Y").equalsIgnoreCase(printJobs.get(0).getIsAutoMode()) &&  (!("READY TO PRINT").equalsIgnoreCase(invoiceGroupData.getStatus()) && !"1".equals(invoiceGroupData.getIsAutoMode()+"")))){
+				commonDao.saveAPILog(methodName, "QueueCheck", "Pension Batch is in Ready to Print status for invoice group "+ printJobs.get(0).getInvoiceGroupId(), null);
+				invoiceGroupData.setStatus("READY TO PRINT");
+				invoiceGroupData.setIsAutoMode(1);
+				gtnCalculationService.setIsReadyToPrint(printJobs.get(0).getInvoiceGroupId(), printJobs.get(0).getBankId());
+				commonDao.saveAPILog(methodName, "QueueCheck", "Pension Batch is in Ready to Print status for invoice group "+ printJobs.get(0).getInvoiceGroupId(), null);
+			}else {
+				gtnCalculationService.updateInvoiceGroupStatus(printJobs.get(0).getInvoiceGroupId(), GtnConstants.PROCESSED);
+				commonDao.saveAPILog(methodName, "UpdatePayDate", "Update PayDate for " + printJobs.get(0).getInvoiceGroupId(), null);
+				gtnCalculationService.setChecksPrinted(printJobs.get(0).getInvoiceGroupId());
+				if (invoiceGroupData != null) {
+					invoiceGroupData.setPayDate(DateUtil.getCurrentDate());
+					invoiceGroupData.setUpdateUser(printJobs.get(0).getUserId());
+					invoiceGroupData.setUpdatedOn(new Date());
+				}
 			}
+			preInvoiceAuditService.saveOrUpdateInvoiceGroup(invoiceGroupData);
+			commonDao.saveAPILog(methodName, "UpdatePayDate", "PayDate updated Completed for " + invoiceGroupData.getInvoiceGroupId(), null);
 			return;
 		}
 
