@@ -145,7 +145,7 @@ public interface GtnCalculationService {
 	
 	void updatePayDateInPaySheet(List<GtnCheckPrintingDto> checkPrintingDtos) throws Exception;
 
-	BigDecimal getEorEmployeeCheckAmount(Long invoiceGroupId, Integer eorEmployeeId,Long paySheetId);
+	BigDecimal getEorEmployeeCheckAmount(Long invoiceGroupId, Integer eorEmployeeId);
 
 	void updateEorEmployeeCheckAmount(Long invoiceGroupId, Integer eorEmployeeId, BigDecimal diffAmount);
 
@@ -180,6 +180,4 @@ public interface GtnCalculationService {
 	List<TaxOverrideAmountDto> getTaxOverrideAmountList(Long invoiceGroupId);
 	
 	List<GtnCalculatedTaxData> taxOverrideChanges (GtnGrossData gtnData, Long invoiceGroupId);
-
-	int setChecksPrintedDateAndPayDateForPensionOnlyBatch(Long invoiceGroupId);
 }

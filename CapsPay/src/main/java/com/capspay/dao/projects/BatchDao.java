@@ -136,6 +136,4 @@ public interface BatchDao {
 	List<TimecardPaidGrossHeaderDto> checkForExistingTimecards(Long batchId);
 
 	Integer isWhiteListed(Integer projectId);
-
-	Map<String,Object> getBatchTypeAndisReadyToPrintByInvoiceGroupId(Long invoiceGroupId) throws Exception;
 }

@@ -123,9 +123,9 @@ public class PaymentTypeServiceImpl extends ConcurrencyControllServiceUtility im
 			
 			for (Filter filter : filterList) {
 				if ("description".equals(filter.getProperty())) {
-					filterParams.append(" AND (t1.description LIKE '" + filter.getValue() + "%' OR t1.description LIKE '%" + filter.getValue() + "%')");	
+					filterParams.append(" AND (t1.description LIKE '").append(filter.getValue()).append("%' OR t1.description LIKE '%").append(filter.getValue()).append("%')");
 				} else if ("paymentType".equals(filter.getProperty())) {
-					filterParams.append(" AND t1.pay_type LIKE '" + filter.getValue() + "%'");	
+					filterParams.append(" AND t1.pay_type LIKE '").append(filter.getValue()).append("%'");
 				}
 			}
 		} else {

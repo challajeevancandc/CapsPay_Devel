@@ -211,9 +211,6 @@ public class Batch implements Serializable {
 	@Column(name = "Is_Combine_To_One_Line")
 	private Integer isCombineToOneLine;
 
-	@Column(name = "Has_Pay_Period")
-	private Integer hasPayPeriod;
-
 
 	public Long getBatchId() {
 		return batchId;
@@ -728,11 +725,4 @@ public class Batch implements Serializable {
 		this.isCombineToOneLine = isCombineToOneLine;
 	}
 
-	public Integer getHasPayPeriod() {
-		return hasPayPeriod;
-	}
-
-	public void setHasPayPeriod(Integer hasPayPeriod) {
-		this.hasPayPeriod = hasPayPeriod;
-	}
 }

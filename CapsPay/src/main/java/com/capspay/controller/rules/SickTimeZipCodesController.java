@@ -78,7 +78,7 @@ public class SickTimeZipCodesController  extends ErrorHandlingController {
 	public @ResponseBody
 	void downloadSample(HttpServletResponse response) throws Exception {
 		logger.info("sickTimeZipCodesController -> downloadSample");
-
+		InputStream inputStream = null;
 		try {
 			String filename = System.getProperty("java.io.tmpdir") + "SickTimeZipCode.xls" ;
 			HSSFWorkbook workbook = new HSSFWorkbook();
@@ -91,31 +91,38 @@ public class SickTimeZipCodesController  extends ErrorHandlingController {
 				filename = sanitizePathTraversal(filename);
 			}
 			File file= new File(filename);
-			
+			FileOutputStream fileOut = null;
 			try {
 				if (!file.isDirectory()) {
 					if (!file.exists()) {
-						FileOutputStream fileOut = new FileOutputStream(file.getCanonicalPath());
+						fileOut = new FileOutputStream(file.getCanonicalPath());
 						workbook.write(fileOut);
-						fileOut.close();
+
 					}
 				}
 			} catch (Exception e) {
 				logger.debug("File does not exist");
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			}finally {
+				if(fileOut != null) {
+					fileOut.close();
+				}
 			}
-			InputStream inputStream = new FileInputStream(file.getCanonicalPath());
+			inputStream = new FileInputStream(file.getCanonicalPath());
 			response.setContentType("APPLICATION/OCTET-STREAM");   
 			response.setHeader("Content-Disposition", "attachment; filename="+"SickTimeZipCode_Sample.xls" ); 
 			IOUtils.copy(inputStream, response.getOutputStream());
 			response.flushBuffer();
-			inputStream.close();
 			commonDao.saveAPILog("downloadSample","Downloaded Sample Excel", "Your excel file has been generated!", null);
 			workbook.close();
 		} catch ( Exception ex ) {
 			logger.error("Exception in Class : "+ex.getStackTrace()[1].getClassName()+" and Method : "+ex.getStackTrace()[1].getMethodName()+" : "+ex.getMessage());
 			System.out.println(ex);
 			throw ex;
+		}finally {
+			if(inputStream != null) {
+				inputStream.close();
+			}
 		}
 	}
 

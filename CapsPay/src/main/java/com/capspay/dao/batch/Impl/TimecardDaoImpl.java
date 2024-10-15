@@ -361,7 +361,7 @@ public class TimecardDaoImpl implements TimecardDao {
 			StringBuilder sbldr = new StringBuilder(); 
 			sbldr.append( " UPDATE Batch " );
 			sbldr.append( " SET BatchStatus = 'Open' " ); 
-			sbldr.append( " WHERE CapsPayBatchID = "+batchId); 
+			sbldr.append( " WHERE CapsPayBatchID = ").append(batchId);
 			stmt.executeUpdate(sbldr.toString());
 			//get project admin and timecard approver emails 
 			StringBuilder strBuild = new  StringBuilder();

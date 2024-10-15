@@ -38,16 +38,24 @@ public class ZipCodesServiceImpl extends ConcurrencyControllServiceUtility imple
             if (CommonUtil.nullCheck(zipCodesDto.getZipCodeId()) > 0) {
                 zipCode = getEntityById(ZipCodes.class, zipCodesDto.getZipCodeId());
                 checkConcurrencyControl(zipCode.getUpdateCount(), zipCodesDto.getUpdateCount());
+            } else {
+                String existingLocation = zipCodesDao.checkExistingZipCode(zipCodesDto.getZipCode());
+                if (!existingLocation.isEmpty()) {
+                    throw new Exception("Zip code already exists for this state - " + existingLocation);
+                }
             }
             BeanUtils.copyProperties(zipCodesDto, zipCode);
-            if (CommonUtil.nullCheck(zipCode.getZipCodeId()) <= 0) {
-                zipCode.setZipCodeId(null);
-                zipCode.setUpdateCount(0);
-            } else {
+            if (CommonUtil.nullCheck(zipCode.getZipCodeId()) > 0) {
+                zipCode.setUpdateUser(zipCodesDto.getUpdateUser());
+                zipCode.setUpdateDatetime(new Date());
                 zipCode.setUpdateCount(CommonUtil.nullCheck(zipCodesDto.getUpdateCount()) + 1);
+            } else {
+                zipCode.setCreatedUser(zipCodesDto.getUpdateUser());
+                zipCode.setCreateDatetime(new Date());
+                zipCode.setUpdateCount(0);
+                zipCode.setUpdateUser(null);
             }
             zipCode.setDeleted(CommonUtil.nullCheck(zipCodesDto.getDeleted()));
-            zipCode.setUpdateDatetime(new Date());
             zipCode = this.zipCodesDao.saveOrUpdateZipCodes(zipCode);
             BeanUtils.copyProperties(zipCode, zipCodesDto);
             return zipCodesDto;

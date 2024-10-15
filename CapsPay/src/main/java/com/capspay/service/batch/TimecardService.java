@@ -118,6 +118,4 @@ public interface TimecardService {
 	void updateTimeCardStatusFirst(TimecardPaidGrossHeaderDto timecardHeaderDto, Integer queueStatus) throws Exception;
 
 	void computeBatchNotifier (List<Long> timecardHeaderIds, Integer updateUser, Integer projectId) throws  Exception;
-
-	Map<String,Object> getBatchTypeAndisReadyToPrintByInvoiceGroupId(Long invoiceGroupId) throws Exception;
 }

@@ -238,7 +238,7 @@ Ext.define('CapsPay.model.client.Clients', {
 		name : 'payPeriodStartDate',
 		type : 'string'
 	},{
-		name : 'payPeriod',
+		name : 'payPeriodSOW',
 		type : 'string'
 	},{
 		name : 'hasPayPeriod',

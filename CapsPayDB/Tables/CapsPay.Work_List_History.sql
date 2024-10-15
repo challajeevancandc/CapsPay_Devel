@@ -27,8 +27,7 @@ CREATE TABLE [CapsPay].[Work_List_History]
 [Is_Client_Approved] [bit] NULL,
 [Client_Approved_On] [date] NULL,
 [Client_Approved_Updated_On] [datetime] NULL,
-[Audit_Sent_Time] [varchar] (10) NULL,
-[Has_Pay_Period] [BIT] NULL
+[Audit_Sent_Time] [varchar] (10) NULL
 ) ON [PRIMARY]
 GO
 

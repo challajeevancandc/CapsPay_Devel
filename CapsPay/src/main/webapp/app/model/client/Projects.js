@@ -361,11 +361,5 @@ Ext.define('CapsPay.model.client.Projects', {
 	}, {
 		name : 'source',
 		type : 'string'
-	},{
-		name : 'hasPayPeriod',
-		type : 'int'
-	},{
-		name : 'clientHasPayPeriod',
-		type : 'int'
 	}]
 });

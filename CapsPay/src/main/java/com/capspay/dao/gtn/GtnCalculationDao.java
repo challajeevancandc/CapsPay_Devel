@@ -209,7 +209,7 @@ public interface GtnCalculationDao {
 	
 	void taxReliefInsert(Long invoiceGroupId, Integer updateUser);
 
-	BigDecimal getEorEmployeeCheckAmount(Long invoiceGroupId, Integer eorEmployeeId,Long paySheetId);
+	BigDecimal getEorEmployeeCheckAmount(Long invoiceGroupId, Integer eorEmployeeId);
 
 	void updateEorEmployeeCheckAmount(Long invoiceGroupId, Integer eorEmployeeId, BigDecimal diffAmount);
 
@@ -241,5 +241,4 @@ public interface GtnCalculationDao {
 
 	Integer updateInvoiceTotalForNonSymmetry(Long invoiceGroupId, Integer updateUser, BigDecimal invoiceTotal);
 
-	int setChecksPrintedDateAndPayDateForPensionOnlyBatch(Long invoiceGroupId);
 }

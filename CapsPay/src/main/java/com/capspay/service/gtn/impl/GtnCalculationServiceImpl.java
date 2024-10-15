@@ -946,7 +946,8 @@ import com.symmetry.ste.FederalFilingStatus;
 					tax.setAmountCalculatedOn(eorTax.getTaxSubjectWages());
 					
 					if (eorTax.getTaxId().contains("-SIT-") && (eorTax.getIsCourtesyTax() != null && eorTax.getIsCourtesyTax() == 1)) {
-						tax.setAmountCalculatedOn(eorTax.getTaxGrossSubjectWages());
+						tax.setAmountCalculatedOn(eorTax.getTaxGrossWages());
+						tax.setTaxableAmount(eorTax.getTaxGrossWages());
 					}
 
 					if (eorTax.getTaxAmount().compareTo(BigDecimal.ZERO) == 0 && eorTax.getTaxGrossSubjectWages().compareTo(BigDecimal.ZERO) == 0 && eorTax.getTaxId().contains("-SIT-")) {
@@ -1382,9 +1383,9 @@ import com.symmetry.ste.FederalFilingStatus;
 	}
 
 	@Override
-	public BigDecimal getEorEmployeeCheckAmount(Long invoiceGroupId,Integer eorEmployeeId,Long paySheetId) {
+	public BigDecimal getEorEmployeeCheckAmount(Long invoiceGroupId,Integer eorEmployeeId) {
 		logger.info("getEorEmployeeCheckAmount");
-		return gtnCalculationDao.getEorEmployeeCheckAmount(invoiceGroupId,eorEmployeeId,paySheetId);
+		return gtnCalculationDao.getEorEmployeeCheckAmount(invoiceGroupId,eorEmployeeId);
 
 	}
 
@@ -1505,9 +1506,5 @@ import com.symmetry.ste.FederalFilingStatus;
 		return calculatedTaxes;
 	}
 
-	@Override
-	public int setChecksPrintedDateAndPayDateForPensionOnlyBatch(Long invoiceGroupId){
-		return gtnCalculationDao.setChecksPrintedDateAndPayDateForPensionOnlyBatch(invoiceGroupId);
-	}
 }
 

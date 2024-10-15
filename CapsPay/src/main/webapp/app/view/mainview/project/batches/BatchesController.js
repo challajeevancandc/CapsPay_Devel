@@ -869,12 +869,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		if(Helper.getCurrentProjectData().reportGroupId != null && Helper.getCurrentProjectData().reportGroupId > 0){
 			me.lookupReference('reportGroupCmb').setValue(Helper.getCurrentProjectData().reportGroupId);
 		}
-		if(Helper.getCurrentClientData().hasPayPeriod!=null &&  Helper.getCurrentClientData().hasPayPeriod==1 &&  Helper.getCurrentProjectData().hasPayPeriod != null && Helper.getCurrentProjectData().hasPayPeriod==1){
-			me.lookupReference('hasPayPeriod').setValue(Helper.getCurrentProjectData().hasPayPeriod);
-			me.lookupReference('hasPayPeriod').enable();
-		}else{
-			me.lookupReference('hasPayPeriod').disable();
-		}
 	},
 
 	setDefaultOffice : function() {

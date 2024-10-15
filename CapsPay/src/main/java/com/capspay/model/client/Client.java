@@ -229,7 +229,7 @@ public class Client implements Serializable {
 	private Integer parentClientOrgId;
 	@Column(name = "Has_Pay_Period")
 	private Integer hasPayPeriod;
-
+	
 	@Column(name = "Pay_Period_SOW")
 	private String payPeriodSOW;
 	
@@ -277,9 +277,6 @@ public class Client implements Serializable {
 
 	@Column(name = "Is_Sage_Export")
 	private Integer isSageExport;
-
-	@Column(name = "Pay_Period")
-	private String payPeriod;
 
 	public Integer getClientId() {
 		return clientId;
@@ -833,6 +830,14 @@ public class Client implements Serializable {
 		this.hasPayPeriod = hasPayPeriod;
 	}
 
+	public String getPayPeriodSOW() {
+		return payPeriodSOW;
+	}
+
+	public void setPayPeriodSOW(String payPeriodSOW) {
+		this.payPeriodSOW = payPeriodSOW;
+	}
+
 	public String getPayPeriodStartDate() {
 		return payPeriodStartDate;
 	}
@@ -951,21 +956,5 @@ public class Client implements Serializable {
 
 	public void setIsSageExport(Integer isSageExport) {
 		this.isSageExport = isSageExport;
-	}
-
-	public String getPayPeriod() {
-		return payPeriod;
-	}
-
-	public void setPayPeriod(String payPeriod) {
-		this.payPeriod = payPeriod;
-	}
-
-	public String getPayPeriodSOW() {
-		return payPeriodSOW;
-	}
-
-	public void setPayPeriodSOW(String payPeriodSOW) {
-		this.payPeriodSOW = payPeriodSOW;
 	}
 }

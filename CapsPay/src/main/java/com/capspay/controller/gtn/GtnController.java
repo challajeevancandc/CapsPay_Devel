@@ -542,8 +542,6 @@ public class GtnController  extends ErrorHandlingController {
 				for(PrintJobDto prntJbs:printJobs) {
 					if(grpIds==prntJbs.getInvoiceGroupId())
 					{
-						prntJbs.setPayDate(DateUtil.getCurrentDate());
-						commonDao.saveAPILog(methodName, step, "Setting up paydate to current date for autocheck for invoice group "+grpIds,printJobs.get(0).getUserId()+"");
 						printJobs2.add(prntJbs);
 					}
 				}
@@ -566,7 +564,7 @@ public class GtnController  extends ErrorHandlingController {
 					if(gtnCheckPrintService.isBankMappingValid(printJob.getInvoiceGroupId())){
 						String batchType = timecardService.getBatchTypeByInvoiceGroupId(printJob.getInvoiceGroupId());
 						if(batchType.equalsIgnoreCase(PENSION_BATCH)) {
-							gtnCalculationService.setChecksPrintedDateAndPayDateForPensionOnlyBatch(printJob.getInvoiceGroupId());
+							gtnCalculationService.setAutoChecksPrinted(printJob.getInvoiceGroupId());
 							continue;
 						}
 						commonDao.saveAPILog(methodName, step, "IsBankMappingValid Condition is True for invoice group "+printJob.getInvoiceGroupId(),printJob.getUserId()+"");

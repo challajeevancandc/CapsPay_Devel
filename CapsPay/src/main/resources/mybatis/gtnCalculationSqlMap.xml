@@ -818,7 +818,6 @@
 				       AND ps.Eor_Employee_Id = #{eorEmployeeId}
 				       AND pay.Is_Deleted = 0 
 				       AND ISNULL(pay.Payment_Status, '') != 'V'
-				       AND ps.pay_sheet_id=#{paySheetId}
 		        ]]>
 	</select>
 	
@@ -839,7 +838,7 @@
 		                                AND pay.Is_Deleted = 0
 		                                AND ISNULL(pay.Payment_Status, '') != 'V'
 		                         ORDER  BY pay.Amount DESC,
-		                                   pay.Payment_Number)
+		                                   pay.Payment_Number) 
 	</update>
 	
 	<update id="updateInvoiceProcesStatus" parameterType="java.util.Map">
@@ -934,8 +933,4 @@
 		EXEC CapsPay.insert_non_symmnetry_taxes_calc_on_invoice_total #{invoiceGroupId},#{updateUser},#{invoiceTotal};
 	</select>
 
-	<update id="updateChecksPrintedDateAndPayDateForPensionOnlyBatch" parameterType="java.lang.Long">
-		UPDATE capspay.pr_invoice_group SET Is_Checks_Printed=1, Check_Print_Date=convert(date,sysdatetime()),pay_date=convert(date,sysdatetime()), Is_Ready_To_Print=0
-		WHERE Invoice_Group_Id= #{invoiceGroupId}
-	</update>
 </mapper>

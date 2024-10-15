@@ -2,8 +2,7 @@ package com.capspay.controller.batch;
 
 import static com.capspay.utils.HtgConstants.HOMESTATE;
 
-import java.io.File;
-import java.io.FileOutputStream;
+import java.io.*;
 import java.math.BigDecimal;
 import java.net.URL;
 import java.nio.channels.Channels;
@@ -772,7 +771,7 @@ public class TimecardController extends ErrorHandlingController {
 						if (crewTimecardDto.getIsNegativeAdjustment() != 1) {
 							// Calculate fringes
 							Integer result = -1;
-							if (crewTimecardDto.getBatchType() == "ACCR-PAYOUT") {
+							if ("ACCR-PAYOUT".equalsIgnoreCase(crewTimecardDto.getBatchType())) {
 								result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, false,htgLog);
 								if (result < 0) {
 									isErrored = true;
@@ -1037,7 +1036,7 @@ public class TimecardController extends ErrorHandlingController {
 	@ResponseBody 
 	public JSONObject uploadReviewTimecardFile(@RequestParam("fileList") MultipartFile file, HttpServletResponse response, @RequestParam("batchId") Long batchId, @RequestParam("createdBy") Integer createdBy,@RequestParam("iteration") Integer iteration) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		commonDao.saveAPILog(methodName, "URTF","UploadReviewTimecardFile : " +batchId , createdBy.toString());
+		commonDao.saveAPILog(methodName, "URTF","UploadReviewTimecardFile : " +batchId , CommonUtil.nullCheck(createdBy).toString());
 		final JSONObject jsonVo = new JSONObject();
 		String fileName = file.getOriginalFilename();
 		fileName = escapeHtml(fileName);
@@ -1051,20 +1050,34 @@ public class TimecardController extends ErrorHandlingController {
 			newFileName += "_" + batchId + "_" + rndchars;
 		}
 		try {
-			commonDao.saveAPILog(methodName, "URTF","File Initiated : " +newFileName , createdBy.toString());
+			commonDao.saveAPILog(methodName, "URTF","File Initiated : " +newFileName , CommonUtil.nullCheck(createdBy).toString());
 			timecardService.uploadReviewTimecardFile(newFileName, batchId, createdBy, ApplicationConstants.EMPTY_STRING);
 			String pattern = ".*[a-zA-Z].*";
 			if(!newFileName.matches(pattern)){
 				throw new Exception("Invalid File name");
 			}
 			final File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), newFileName + ".pdf");
-			resultFile.createNewFile();
-			final FileOutputStream fos = new FileOutputStream(resultFile);
-			fos.write(file.getBytes());
-			fos.close();
+			// Ensure the file is created
+			if (!resultFile.createNewFile()) {
+				throw new IOException("Failed to create new file: " + resultFile.getAbsolutePath());
+			}
+			try (InputStream inputStream = file.getInputStream();
+				 FileOutputStream fos = new FileOutputStream(resultFile);
+				 BufferedOutputStream bos = new BufferedOutputStream(fos)) {
+				 byte[] buffer = new byte[262144]; // 256 KB buffer
+				 int bytesRead;
+				 while ((bytesRead = inputStream.read(buffer)) != -1) {
+					 bos.write(buffer, 0, bytesRead);
+				 }
+				 bos.flush(); // Ensure all data is written to disk
+			} catch (IOException e) {
+				// Handle exceptions
+				commonDao.saveAPILog(methodName, "Input Stream","Error while input stream : " + e.getMessage(), CommonUtil.nullCheck(createdBy).toString());
+				throw e;
+			}
 			automationTimecardService.updatedReviewLogByFileName(newFileName,
 					FileStatusEnum.UploadedToCapspay.getStatus(), batchId, createdBy);
-			commonDao.saveAPILog(methodName, "URTF","File uploaded to CapsPay : " +newFileName , createdBy.toString());
+			commonDao.saveAPILog(methodName, "URTF","File uploaded to CapsPay : " +newFileName , CommonUtil.nullCheck(createdBy).toString());
 			jsonVo.put("status", "Success");
 			jsonVo.put("msg", "Files uploaded successfully for BatchId " + batchId);
 			ClientUserEmailDto clientUserEmailDto = new ClientUserEmailDto();

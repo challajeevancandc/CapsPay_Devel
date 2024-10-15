@@ -98,8 +98,7 @@ ECAD DATE NULL,
 [Report_Group_Id] [smallint] NULL,
 [Work_End_Date] [DATE] NULL,
 [Is_Exclude_Weekends] BIT  NULL CONSTRAINT [DF_Pa_Batch_Is_Exclude _Weekends] DEFAULT ((0)),
-[Is_Combine_To_One_Line]BIT NULL CONSTRAINT [DF_Pa_Batch_Is_Combine_To_One_Line] DEFAULT ((0)),
-[Has_Pay_Period] [BIT]  NULL CONSTRAINT [DF_Pa_Batch_Has_Pay_Period] DEFAULT ((0))
+[Is_Combine_To_One_Line]BIT NULL CONSTRAINT [DF_Pa_Batch_Is_Combine_To_One_Line] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pa_Batch] ADD CONSTRAINT [PK_Pa_Batch] PRIMARY KEY CLUSTERED  ([Batch_Id]) ON [PRIMARY]
@@ -144,8 +143,7 @@ AS
 				   Is_Client_Approved,
 				   Client_Approved_On,
 				   Client_Approved_Updated_On,
-				   Audit_Sent_Time,
-				   Has_Pay_Period)
+				   Audit_Sent_Time)
       SELECT     dd.Batch_Id,
 				 dd.Is_Master_Filed,
 				 dd.Master_Filed_Updated_By,
@@ -172,8 +170,7 @@ AS
 				 dd.Is_Client_Approved,
 				 dd.Client_Approved_On,
 				 dd.Client_Approved_Updated_On,
-				 dd.Audit_Sent_Time,
-				 dd.Has_Pay_Period
+				 dd.Audit_Sent_Time
       FROM       Inserted id
       INNER JOIN Deleted dd ON id.Batch_Id = dd.Batch_Id
 	  WHERE (
@@ -198,7 +195,6 @@ AS
               OR ISNULL(dd.Client_Approved_On, '') != ISNULL(id.Client_Approved_On, '')
               OR ISNULL(dd.Client_Approved_Updated_On, '') != ISNULL(id.Client_Approved_Updated_On, '')
               OR ISNULL(dd.Audit_Sent_Time, '') != ISNULL(id.Audit_Sent_Time, '')
-			  OR ISNULL(dd.Has_Pay_Period, 0) != ISNULL(id.Has_Pay_Period, 0)
           );
 		   INSERT INTO CAps_Pay_Payroll_History.HIST.Pa_Batch
     (
@@ -299,8 +295,7 @@ AS
 		Report_Group_Id,
 		Work_End_Date,
         Is_Exclude_Weekends,
-        Is_Combine_To_One_Line,
-		Has_Pay_Period
+        Is_Combine_To_One_Line
 
     )
     SELECT dd.Batch_Id,
@@ -400,8 +395,7 @@ AS
 		   dd.Report_Group_Id,
 		   dd.Work_End_Date,
            dd.Is_Exclude_Weekends,
-           dd.Is_Combine_To_One_Line,
-		   dd.Has_Pay_Period
+           dd.Is_Combine_To_One_Line
     FROM Inserted id
         INNER JOIN Deleted dd
             ON id.Batch_Id = dd.Batch_Id
@@ -511,7 +505,6 @@ AS
 			  OR ISNULL(dd.Work_End_Date, '') != ISNULL(id.Work_End_Date, '')
               OR ISNULL(dd.Is_Exclude_Weekends, 0) != ISNULL(id.Is_Exclude_Weekends, 0)
 			  OR ISNULL(dd.Is_Combine_To_One_Line, 0) != ISNULL(id.Is_Combine_To_One_Line, 0)
-			  OR ISNULL(dd.Has_Pay_Period, 0) != ISNULL(id.Has_Pay_Period, 0)
 
           );
   END 

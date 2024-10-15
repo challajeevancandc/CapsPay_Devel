@@ -508,7 +508,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					name : 'hasPayPeriod',
 					reference : 'hasPayPeriod',
 					listeners : {
-						change : 'onHasPayPeriodChecked'
+						click : 'onHasPayPeriodChecked'
 					}
 				},{
 					xtype : 'checkbox',
@@ -542,74 +542,43 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					{
 				xtype : 'combo',
 				selectOnFocus : true,
-				valueField : 'payPeriod',
-				displayField : 'payPeriod',
-				reference : 'payPeriodCombo',
+				valueField : 'payPeriodSOW',
+				displayField : 'payPeriodSOW',
+				reference : 'payPeriodSOWCombo',
 				queryMode : 'local',
-				fieldLabel : " Pay Period",
+				fieldLabel : " Pay Period SOW",
 				maxWidth : 250,
-				name : 'payPeriod',
+				name : 'payPeriodSOW',
 				bind : {
-					store : "{payPeriodList}",
+					store : "{payPeriodSOWList}",
 					disabled : '{!hasPayPeriod.checked}'
 				}
 			},
-					// #11507 new AICP_Member field
-					{
-						xtype: 'checkbox',
-						fieldLabel: 'AICP Member',
-						inputValue: 1,
-						uncheckedValue: 0,
-						flex: 1,
-						margin: '0 0 0 20',
-						name: 'isAICPMember',
-						reference: 'isAICPMember',
-						listeners: {
-							click: 'onAICPMemberChecked'
-						},
-					}]
-			},
-				{
-
-					xtype : 'container',
-					width : '100%',
-					maxWidth : 470,
-					layout : {
-						type : 'hbox',
-						align : 'stretch',
-						pack : 'start'
-					},
-					defaults : {
-						labelWidth : 140,
-						width : '50%'
-					},
-					items : [
-						{
-							xtype : 'datefield',
-							fieldLabel : 'Pay Period Start Date',
-							name : 'payPeriodStartDate',
-							reference : 'payPeriodStartDate',
-							bind : {
-								disabled : '{!hasPayPeriod.checked}'
-							},
-							maxWidth : 250,
-							width: '250',
-							format : 'm/d/Y',
-							margin : '3 0 0 0',
-							listeners: {
-								change: 'onPayPeriodStartDateChange'
-							}
-						},{
-							xtype : 'displayfield',
-							margin : '6 0 0 10',
-							width : 100,
-							submitValue : false,
-							fieldCls : 'displayfield-hourcard',
-							reference : 'payPeriodStartDateDisplay',
-							name : 'payPeriodStartDateDisplay'
-						}
-						]
-				},{
+				// #11507 new AICP_Member field
+			{
+				xtype : 'checkbox',
+				fieldLabel : 'AICP Member',
+				inputValue : 1,
+				uncheckedValue : 0,
+				flex : 1,
+				margin : '0 0 0 20',
+				name : 'isAICPMember',
+				reference : 'isAICPMember',
+				listeners : {
+				click : 'onAICPMemberChecked'
+				}
+			}]
+			},{
+				xtype : 'datefield',
+				fieldLabel : 'Pay Period Start Date',
+				name : 'payPeriodStartDate',
+				reference : 'payPeriodStartDate',
+				bind : {
+					disabled : '{!hasPayPeriod.checked}'
+				},
+				maxWidth : 250,
+				format : 'm/d/Y'
+			},{
 				xtype : 'checkbox',
 				fieldLabel : 'Sage Intacct Export',
 				inputValue : 1,

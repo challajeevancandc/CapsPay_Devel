@@ -253,14 +253,5 @@ Ext.define('CapsPay.model.project.Batches', {
 	},{
 		name : 'reportGroupId',
 		type : 'int'
-	},{
-		name : 'hasPayPeriod',
-		type : 'int'
-	},{
-		name : 'projectHasPayPeriod',
-		type : 'int'
-	},{
-		name : 'clientHasPayPeriod',
-		type : 'int'
 	}]
 });

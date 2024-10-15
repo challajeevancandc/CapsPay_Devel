@@ -94,14 +94,14 @@ public class AgentMaintenanceServiceImpl extends ConcurrencyControllServiceUtili
 			List<Filter> filterList  = JsonUtil.getJsonFilterObject(filterParam);
 			
 			for (Filter filter : filterList) {
-				if ("agentNumber".equals(filter.getProperty())) {
-					filterParams.append(" AND t1.agent_num LIKE '%" + filter.getValue() + "%'");	
-				} else if ("agentName".equals(filter.getProperty())) {
-					filterParams.append(" AND t1.agent_name LIKE '%" + filter.getValue() + "%'");	
-				} else if ("city".equals(filter.getProperty())) {
-					filterParams.append(" AND t1.city LIKE '%" + filter.getValue() + "%'");	
-				} else if ("zip".equals(filter.getProperty())) {
-					filterParams.append(" AND t1.zip LIKE '%" + filter.getValue() + "%'");	
+				if ("agentNumber".equalsIgnoreCase(filter.getProperty())) {
+					filterParams.append(" AND t1.agent_num LIKE '%").append(filter.getValue()).append("%'");
+				} else if ("agentName".equalsIgnoreCase(filter.getProperty())) {
+					filterParams.append(" AND t1.agent_name LIKE '%").append(filter.getValue()).append("%'");
+				} else if ("city".equalsIgnoreCase(filter.getProperty())) {
+					filterParams.append(" AND t1.city LIKE '%").append(filter.getValue()).append("%'");
+				} else if ("zip".equalsIgnoreCase(filter.getProperty())) {
+					filterParams.append(" AND t1.zip LIKE '%").append(filter.getValue()).append("%'");
 				}
 			}
 		} else {

@@ -48,8 +48,7 @@ AS
            updatecount         INT,
            wagebaseperclient   BIT,
            reportGroupId       INT,
-		   projectType         VARCHAR(30),
-		   hasPayPeriod        BIT
+		   projectType         VARCHAR(30)
 		    
         )
 
@@ -73,9 +72,10 @@ AS
                  Billpool.pool_name AS Billingpoolname,
                  Pb.update_count AS Updatecount,
                  Cl.is_wage_base_per_client AS Wagebaseperclient,
+
                  pb.Report_Group_Id AS reportGroupId,				 
-				 hgcon.Contract_Type AS projectType,
-				 pb.Has_Pay_Period AS hasPayPeriod
+
+				 hgcon.Contract_Type AS projectType
       FROM       Capspay.Pa_Batch pb
       INNER JOIN Capspay.Ax_Office ofc ON Ofc.office_id = Pb.office_id
                                           AND Ofc.is_deleted = 0
@@ -132,7 +132,8 @@ AS
       SELECT '' AS Clientname,
              0 AS Clientid,
              '' AS Projectname,
-             0 AS Projectid,			
+             0 AS Projectid,
+			 '' AS projectType,
              0 AS Batchid,
              '' AS Batchtype,
              '' AS Batchdescription,
@@ -147,11 +148,9 @@ AS
              '' AS Billingpoolname,
              0 AS Updatecount,
              0 AS Wagebaseperclient,
-			 0 AS reportGroupId,
-			 '' AS projectType,
-			 0 AS hasPayPeriod,
-             COUNT(*) AS offsetRecordCount,            
-             '02-Totals' AS Detail_type	
+             COUNT(*) AS offsetRecordCount,
+             0 AS reportGroupId,
+             '02-Totals' AS Detail_type
       FROM   #tmp_pre_result
 
       BEGIN
@@ -181,7 +180,7 @@ AS
           LEFT OUTER JOIN Appr_batch_tc_count atc ON Atc.batch_id = tmpr.batchid
           LEFT OUTER JOIN Batch_notes_count bnc ON Bnc.batch_id = tmpr.batchid
           ORDER           BY
-		  id
+            id
 
           IF OBJECT_ID('tempdb..#tmp_result') IS NOT NULL
             DROP TABLE #tmp_result;

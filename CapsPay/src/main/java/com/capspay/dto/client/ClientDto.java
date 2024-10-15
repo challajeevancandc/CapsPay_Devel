@@ -82,7 +82,7 @@ public class ClientDto implements Serializable {
 	private String trainingTrustLimitMetList;
 	private List<ClientTrainingTrustLimitMetDto> clientTrainingTrustLimitMetDtoList;
 	private Integer hasPayPeriod;
-	private String payPeriod;
+	private String payPeriodSOW;
 	private String payPeriodStartDate;
 	private Integer isAICPMember;
 	private Integer isOnboardedToStudioPlus;
@@ -697,6 +697,14 @@ public class ClientDto implements Serializable {
 		this.hasPayPeriod = hasPayPeriod;
 	}
 
+	public String getPayPeriodSOW() {
+		return payPeriodSOW;
+	}
+
+	public void setPayPeriodSOW(String payPeriodSOW) {
+		this.payPeriodSOW = payPeriodSOW;
+	}
+
 	public String getPayPeriodStartDate() {
 		return payPeriodStartDate;
 	}
@@ -903,13 +911,5 @@ public class ClientDto implements Serializable {
 
 	public void setIsSageExport(Integer isSageExport) {
 		this.isSageExport = isSageExport;
-	}
-
-	public String getPayPeriod() {
-		return payPeriod;
-	}
-
-	public void setPayPeriod(String payPeriod) {
-		this.payPeriod = payPeriod;
 	}
 }

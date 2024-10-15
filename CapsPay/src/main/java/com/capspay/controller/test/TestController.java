@@ -30,6 +30,7 @@ import java.util.Date;
 import java.util.ResourceBundle;
 
 import com.symmetry.ste.STEException;
+import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
@@ -37,6 +38,12 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.controller.common.CommonController;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 import org.apache.http.entity.StringEntity;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDDocumentCatalog;
+import org.apache.pdfbox.pdmodel.PDDocumentNameDictionary;
+import org.apache.pdfbox.pdmodel.PDEmbeddedFilesNameTreeNode;
+import org.apache.pdfbox.pdmodel.common.filespecification.PDComplexFileSpecification;
+import org.apache.pdfbox.pdmodel.common.filespecification.PDEmbeddedFile;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
@@ -672,6 +679,32 @@ public class TestController extends ErrorHandlingController {
 
         } catch (Exception e) {
             commonDao.saveAPILog(methodName, "deleteFile", "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(), null);
+        }
+    }
+    @RequestMapping(value = "/testController/pdfStripper", method = RequestMethod.POST, headers = "Accept=application/json")
+    public void pdfStripper1(@RequestParam String reportName) throws Exception {
+        String methodName = "strippingPdfFile";
+        File resultFile = new File(environment.getProperty("FILESERVER_TMPPATH"), reportName + ".pdf");
+        try {
+            PDDocumentCatalog z= PDDocument.load(resultFile).getDocumentCatalog();
+            PDDocumentNameDictionary names = new PDDocumentNameDictionary(z);
+            PDEmbeddedFilesNameTreeNode efTree = names.getEmbeddedFiles();
+            if(efTree == null){
+                commonDao.saveAPILog(methodName, "strippingPdfFile", "embedded files are null " , null);
+            }else{
+                Map<String, PDComplexFileSpecification> existedNames = efTree.getNames();
+                System.out.println(existedNames);
+                System.out.println("Total attachments: " + existedNames.size());
+                for (Map.Entry<String, PDComplexFileSpecification> entry : existedNames.entrySet()) {
+                    PDComplexFileSpecification fileSpec = entry.getValue();
+                    PDEmbeddedFile embeddedFile = fileSpec.getEmbeddedFile();
+                    byte[] fileBytes = IOUtils.toByteArray(embeddedFile.createInputStream());
+                    String outputFileName = String.valueOf(fileSpec.getFile());
+                    commonDao.saveAPILog(methodName, "strippingPdfFile", "Extracted: " + outputFileName+ " filebytes "+fileBytes.length, null);
+                }
+            }
+        } catch (Exception e) {
+            throw new Exception("Error while stripping the pdf file" + ExceptionUtils.getStackTrace(e));
         }
     }
 

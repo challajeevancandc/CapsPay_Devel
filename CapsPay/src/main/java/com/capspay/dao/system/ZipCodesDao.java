@@ -8,6 +8,6 @@ import java.util.List;
 public interface ZipCodesDao {
 
     List<ZipCodesDto> getZipCodesList(Integer locationId);
-
     ZipCodes saveOrUpdateZipCodes(ZipCodes zipCode);
+    String checkExistingZipCode (String zipCode);
 }

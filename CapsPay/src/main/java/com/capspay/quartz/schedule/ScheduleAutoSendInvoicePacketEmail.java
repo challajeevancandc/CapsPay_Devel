@@ -24,6 +24,7 @@ public class ScheduleAutoSendInvoicePacketEmail extends QuartzJobBean{
 			 try {
 				Thread.sleep(10000);
 			} catch (InterruptedException e) {
+				 Thread.currentThread().interrupt();
 				logger.error("Error message : " + e.getStackTrace());
 			}
 		}	

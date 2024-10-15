@@ -355,21 +355,31 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsModel', {
 				"trainingTrustLimitMet" : "2050"
 			}]
 		},
-		payPeriodList : {
-			fields : ['payPeriodId', 'payPeriod'],
+		payPeriodSOWList : {
+			fields : ['payPeriodSOWId', 'payPeriodSOW'],
 			data : [{
-				"payPeriodId" : "W",
-				"payPeriod" : "Weekly"
+				"payPeriodSOWId" : "0",
+				"payPeriodSOW" : "Sunday"
 			}, {
-				"payPeriodId" : "BW",
-				"payPeriod" : "Biweekly"
+				"payPeriodSOWId" : "1",
+				"payPeriodSOW" : "Monday"
 			}, {
-				"payPeriodId" : "SM",
-				"payPeriod" : "Semi-monthly"
+				"payPeriodSOWId" : "2",
+				"payPeriodSOW" : "Tuesday"
 			}, {
-				"payPeriodId" : "M",
-				"payPeriod" : "Monthly"
+				"payPeriodSOWId" : "3",
+				"payPeriodSOW" : "Wednesday"
+			}, {
+				"payPeriodSOWId" : "4",
+				"payPeriodSOW" : "Thursday"
+			}, {
+				"payPeriodSOWId" : "5",
+				"payPeriodSOW" : "Friday"
+			}, {
+				"payPeriodSOWId" : "6",
+				"payPeriodSOW" : "Saturday"
 			}
+			// ...
 			]
 		},
 		projectCategoryList : {

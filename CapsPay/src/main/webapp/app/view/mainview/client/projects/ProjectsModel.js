@@ -431,23 +431,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsModel', {
 				"assessmentTypeId" : "2",
 				"assessmentTypeDesc" : "Timecard Review"
 			}]	
-		},
-		projectPayPeriodList : {
-			fields : ['payPeriodId', 'payPeriod'],
-			data : [{
-				"payPeriodId" : "W",
-				"payPeriod" : "Weekly"
-			}, {
-				"payPeriodId" : "BW",
-				"payPeriod" : "Biweekly"
-			}, {
-				"payPeriodId" : "SM",
-				"payPeriod" : "Semi-monthly"
-			}, {
-				"payPeriodId" : "M",
-				"payPeriod" : "Monthly"
-			}
-			]
 		}
-	},
+	}
+
 });

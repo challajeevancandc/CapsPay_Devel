@@ -184,7 +184,7 @@ public class AutomateFundsReceivedInvoicesService {
 		Date date = new Date();
 		StringBuilder message = new StringBuilder();
 		message.append("Hi,\n\n"
-				).append("Please find attached unprocessed invoice list as of "+format.format(date)+".\n\n");
+				).append("Please find attached unprocessed invoice list as of ").append(format.format(date)).append(".\n\n");
 		ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
 		String environmentName = resource.getString("serverEnvironment");
 		if(environmentName != null && (!"PROD".equals(environmentName))){

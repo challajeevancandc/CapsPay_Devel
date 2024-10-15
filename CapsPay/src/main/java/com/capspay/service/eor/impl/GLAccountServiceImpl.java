@@ -71,9 +71,9 @@ public class GLAccountServiceImpl extends ConcurrencyControllServiceUtility
 		
 		for (Filter filter : filterList) {
 			if ("glAccount".equals(filter.getProperty())) {
-				filterParams.append(" AND t1.gl_acct LIKE '%" + filter.getValue() + "%'");	
+				filterParams.append(" AND t1.gl_acct LIKE '%").append(filter.getValue()).append("%'");
 			} else if ("description".equals(filter.getProperty())) {
-				filterParams.append(" AND t1.description LIKE '%" + filter.getValue() + "%'");	
+				filterParams.append(" AND t1.description LIKE '%").append(filter.getValue()).append("%'");
 			}
 		}
 	} else {

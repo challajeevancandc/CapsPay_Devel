@@ -1,5 +1,6 @@
 package com.capspay.utils;
 
+import java.util.HashMap;
 import java.util.Hashtable;
 import java.util.Iterator;
 import java.util.Map;
@@ -10,8 +11,8 @@ import java.util.Map.Entry;
 public class StringUtils
 {
 
-	static Map<String,String> html_specialchars_table = new Hashtable<String,String>();
-	static Map<String,String> encode_specialchars_table = new Hashtable<String,String>();
+	static Map<String,String> html_specialchars_table = new HashMap<String, String>();
+	static Map<String,String> encode_specialchars_table = new HashMap<String, String>();
 	static {
 		html_specialchars_table.put("&lt;","<");
 		html_specialchars_table.put("&gt;",">");

@@ -131,7 +131,7 @@ public class AutomateSendCODClientEmailService {
 		 
 		if(toAddress != null && !toAddress.isEmpty() && !checkEmailAddress) {
 			String[]emailAddress = toAddress.split(",");
-			StringBuffer email = new StringBuffer();
+			StringBuilder email = new StringBuilder();
 			final String PATTERN = "^[_A-Za-z0-9-\\+]+(\\.[_A-Za-z0-9-]+)*@[A-Za-z0-9-]+(\\.[A-Za-z0-9]+)*(\\.[A-Za-z]{2,})$";
 			Pattern pattern = Pattern.compile(PATTERN);
 			for(int i=0; i<=emailAddress.length-1; i++) {

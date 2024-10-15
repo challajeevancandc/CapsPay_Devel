@@ -51,6 +51,7 @@ BEGIN
     DROP TABLE IF EXISTS #tmp_Client_Prod_Job_Num_Id;
     DROP TABLE IF EXISTS #tmp_Work_States;
     DROP TABLE IF EXISTS #tmpDeleteRerunningRecords;
+    DROP TABLE IF EXISTS #tmp_result;
     DROP TABLE IF EXISTS #consolidated;
 
 
@@ -1534,121 +1535,134 @@ BEGIN
 
 
 
-    ----
-    ----Batch Fees
-    ----
-    --SELECT DISTINCT
-    --       tch.Batch_Id AS idbatch
-    --INTO #tmpkeysbatch
-    --FROM #tmpkeys tmp
-    --    JOIN CapsPay.Tc_Timecard_Header tch
-    --        ON tmp.idtimecard_header = tch.Timecard_Header_Id
-    --           AND tch.Is_Deleted = 0;
+    --
+    --Batch Fees
+    --
+    SELECT DISTINCT
+           tch.Batch_Id,
+           tmp.idclient_prod_job_num,
+           tmp.idtimecard_header,
+           tmp.idScheduleOccupation,
+           tmp.min_work_date,
+           tmp.Location_Id
+    INTO #tmpkeysbatch
+    FROM #tmpkeys tmp
+        JOIN CapsPay.Tc_Timecard_Header tch
+            ON tmp.idtimecard_header = tch.Timecard_Header_Id
+               AND tch.Is_Deleted = 0;
+
+    SELECT tch.Timecard_Header_Id,
+           proj.Client_Id AS idclient,
+           batch.Invoice_Id AS idinvoice,
+           cliProd.Client_Prod_Job_Num_Id AS idclient_prod_job_num,
+           feeType.Fee_Type AS fee_type,
+           feeType.Description AS fee_description,
+           SUM(   CASE
+                      WHEN ISNULL(OHType.Overhead_Type, 'OTHER') = 'FICA' THEN
+                          ISNULL(batchfee.Amount, 0)
+                      ELSE
+                          0
+                  END
+              ) AS tax_FICA,
+           SUM(   CASE
+                      WHEN ISNULL(OHType.Overhead_Type, 'OTHER') = 'MED' THEN
+                          ISNULL(batchfee.Amount, 0)
+                      ELSE
+                          0
+                  END
+              ) AS tax_MEDI,
+           SUM(   CASE
+                      WHEN ISNULL(OHType.Overhead_Type, 'OTHER') = 'FUI' THEN
+                          ISNULL(batchfee.Amount, 0)
+                      ELSE
+                          0
+                  END
+              ) AS tax_FUI,
+           SUM(   CASE
+                      WHEN ISNULL(OHType.Overhead_Type, 'OTHER') = 'SUI' THEN
+                          ISNULL(batchfee.Amount, 0)
+                      ELSE
+                          0
+                  END
+              ) AS tax_SUI,
+           0 AS tax_other,
+           SUM(   CASE
+                      WHEN ISNULL(OHType.Overhead_Type, 'OTHER') = 'WC' THEN
+                          ISNULL(batchfee.Amount, 0)
+                      ELSE
+                          0
+                  END
+              ) AS fee_wcomp,
+           SUM(   CASE
+                      WHEN ISNULL(OHType.Overhead_Type, 'OTHER') = 'PW' THEN
+                          ISNULL(batchfee.Amount, 0)
+                      ELSE
+                          0
+                  END
+              ) AS fee_phw,
+           SUM(   CASE
+                      WHEN ISNULL(OHType.Overhead_Type, 'OTHER') = 'VAC' THEN
+                          ISNULL(batchfee.Amount, 0)
+                      ELSE
+                          0
+                  END
+              ) AS fee_vac,
+           0 AS fee_adv,
+           SUM(   CASE
+                      WHEN NOT (ISNULL(OHType.Overhead_Type, 'OTHER') IN ( 'FICA', 'MED', 'FUI', 'SUI', 'WC', 'PW',
+                                                                           'VAC', 'HAND'
+                                                                         )
+                               ) THEN
+                          ISNULL(batchfee.Amount, 0)
+                      ELSE
+                          0
+                  END
+              ) AS fee_other,
+           SUM(   CASE
+                      WHEN ISNULL(OHType.Overhead_Type, 'OTHER') = 'HAND' THEN
+                          ISNULL(batchfee.Amount, 0)
+                      ELSE
+                          0
+                  END
+              ) AS fee_handling
+    INTO #tmpbatchfees
+    FROM #tmpkeysbatch
+        INNER JOIN CapsPay.Pa_Batch batch
+            ON #tmpkeysbatch.Batch_Id = batch.Batch_Id
+               AND batch.Is_Deleted = 0
+               AND batch.Location_Id = #tmpkeysbatch.Location_Id
+        INNER JOIN CapsPay.Tc_Timecard_Header tch
+            ON tch.Batch_Id = batch.Batch_Id
+               AND tch.Location_Id = batch.Location_Id
+               AND tch.Is_Deleted = 0
+        INNER JOIN CapsPay.Pr_Invoice inv
+            ON batch.Invoice_Id = inv.Invoice_Id
+               AND inv.Is_Deleted = 0
+        INNER JOIN CapsPay.Pr_Invoice_Group inv_grp
+            ON inv.Invoice_Group_Id = inv_grp.Invoice_Group_Id
+               AND inv_grp.Is_Deleted = 0
+        INNER JOIN CapsPay.Cl_Project proj
+            ON batch.Project_Id = proj.Project_Id
+        INNER JOIN CapsPay.Pa_Batch_Billing batchfee
+            ON batch.Batch_Id = batchfee.Batch_Id
+               AND batchfee.Is_Deleted = 0
+        INNER JOIN CapsPay.Cf_Fee_Type feeType
+            ON batchfee.Fee_Type_Id = feeType.Fee_Type_Id
+        INNER JOIN CapsPay.Cc_Overhead_Type OHType
+            ON feeType.Overhead_Type_Id = OHType.Overhead_Type_Id
+        LEFT JOIN CapsPay.Cl_Client_Prod_Job_Num cliProd
+            ON COALESCE(batch.Client_Prod_Job_Num_Id, proj.Client_Prod_Job_Num_Id, 0) = cliProd.Client_Prod_Job_Num_Id
+               AND cliProd.Is_Deleted = 0
+    GROUP BY proj.Client_Id,
+             batch.Invoice_Id,
+             cliProd.Client_Prod_Job_Num_Id,
+             feeType.Fee_Type,
+             feeType.Description,
+             tch.Timecard_Header_Id;
 
 
 
 
-    --SELECT proj.Client_Id AS idclient,
-    --       batch.Invoice_Id AS idinvoice,
-    --       cliProd.Client_Prod_Job_Num_Id AS idclient_prod_job_num,
-    --       feeType.Fee_Type AS fee_type,
-    --       feeType.Description AS fee_description,
-    --       SUM(   CASE
-    --                  WHEN ISNULL(OHType.Overhead_Type, 'OTHER') = 'FICA' THEN
-    --                      ISNULL(batchfee.Amount, 0)
-    --                  ELSE
-    --                      0
-    --              END
-    --          ) AS tax_FICA,
-    --       SUM(   CASE
-    --                  WHEN ISNULL(OHType.Overhead_Type, 'OTHER') = 'MED' THEN
-    --                      ISNULL(batchfee.Amount, 0)
-    --                  ELSE
-    --                      0
-    --              END
-    --          ) AS tax_MEDI,
-    --       SUM(   CASE
-    --                  WHEN ISNULL(OHType.Overhead_Type, 'OTHER') = 'FUI' THEN
-    --                      ISNULL(batchfee.Amount, 0)
-    --                  ELSE
-    --                      0
-    --              END
-    --          ) AS tax_FUI,
-    --       SUM(   CASE
-    --                  WHEN ISNULL(OHType.Overhead_Type, 'OTHER') = 'SUI' THEN
-    --                      ISNULL(batchfee.Amount, 0)
-    --                  ELSE
-    --                      0
-    --              END
-    --          ) AS tax_SUI,
-    --       0 AS tax_other,
-    --       SUM(   CASE
-    --                  WHEN ISNULL(OHType.Overhead_Type, 'OTHER') = 'WC' THEN
-    --                      ISNULL(batchfee.Amount, 0)
-    --                  ELSE
-    --                      0
-    --              END
-    --          ) AS fee_wcomp,
-    --       SUM(   CASE
-    --                  WHEN ISNULL(OHType.Overhead_Type, 'OTHER') = 'PW' THEN
-    --                      ISNULL(batchfee.Amount, 0)
-    --                  ELSE
-    --                      0
-    --              END
-    --          ) AS fee_phw,
-    --       SUM(   CASE
-    --                  WHEN ISNULL(OHType.Overhead_Type, 'OTHER') = 'VAC' THEN
-    --                      ISNULL(batchfee.Amount, 0)
-    --                  ELSE
-    --                      0
-    --              END
-    --          ) AS fee_vac,
-    --       0 AS fee_adv,
-    --       SUM(   CASE
-    --                  WHEN NOT (ISNULL(OHType.Overhead_Type, 'OTHER') IN ( 'FICA', 'MED', 'FUI', 'SUI', 'WC', 'PW',
-    --                                                                       'VAC', 'HAND'
-    --                                                                     )
-    --                           ) THEN
-    --                      ISNULL(batchfee.Amount, 0)
-    --                  ELSE
-    --                      0
-    --              END
-    --          ) AS fee_other,
-    --       SUM(   CASE
-    --                  WHEN ISNULL(OHType.Overhead_Type, 'OTHER') = 'HAND' THEN
-    --                      ISNULL(batchfee.Amount, 0)
-    --                  ELSE
-    --                      0
-    --              END
-    --          ) AS fee_handling
-    --INTO #tmpbatchfees
-    --FROM #tmpkeysbatch
-    --    INNER JOIN CapsPay.Pa_Batch batch
-    --        ON #tmpkeysbatch.idbatch = batch.Batch_Id
-    --           AND batch.Is_Deleted = 0
-    --    INNER JOIN CapsPay.Pr_Invoice inv
-    --        ON batch.Invoice_Id = inv.Invoice_Id
-    --           AND inv.Is_Deleted = 0
-    --    INNER JOIN CapsPay.Pr_Invoice_Group inv_grp
-    --        ON inv.Invoice_Group_Id = inv_grp.Invoice_Group_Id
-    --           AND inv_grp.Is_Deleted = 0
-    --    INNER JOIN CapsPay.Cl_Project proj
-    --        ON batch.Project_Id = proj.Project_Id
-    --    INNER JOIN CapsPay.Pa_Batch_Billing batchfee
-    --        ON batch.Batch_Id = batchfee.Batch_Id
-    --           AND batchfee.Is_Deleted = 0
-    --    INNER JOIN CapsPay.Cf_Fee_Type feeType
-    --        ON batchfee.Fee_Type_Id = feeType.Fee_Type_Id
-    --    INNER JOIN CapsPay.Cc_Overhead_Type OHType
-    --        ON feeType.Overhead_Type_Id = OHType.Overhead_Type_Id
-    --    LEFT JOIN CapsPay.Cl_Client_Prod_Job_Num cliProd
-    --        ON COALESCE(batch.Client_Prod_Job_Num_Id, proj.Client_Prod_Job_Num_Id, 0) = cliProd.Client_Prod_Job_Num_Id
-    --           AND cliProd.Is_Deleted = 0
-    --GROUP BY proj.Client_Id,
-    --         batch.Invoice_Id,
-    --         cliProd.Client_Prod_Job_Num_Id,
-    --         feeType.Fee_Type,
-    --         feeType.Description;
 
 
 
@@ -1747,25 +1761,29 @@ BEGIN
 
 
     ----------------------------------------------------------
-    --SELECT billing.idinvoice,
-    --       billing.idclient_prod_job_num,
-    --       billing.fee_description,
-    --       SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_FICA, 0))) AS tax_FICA,
-    --       SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_MEDI, 0))) AS tax_MEDI,
-    --       SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_FUI, 0))) AS tax_FUI,
-    --       SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_SUI, 0))) AS tax_SUI,
-    --       SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_wcomp, 0))) AS fee_wcomp,
-    --       SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_phw, 0))) AS fee_phw,
-    --       SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_vac, 0))) AS fee_vac,
-    --       SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_adv, 0))) AS fee_adv,
-    --       SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_other, 0)))
-    --       + SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_other, 0))) AS fee_other,
-    --       SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_handling, 0))) AS fee_handling
-    --INTO #temp_3
-    --FROM #tmpbatchfees billing
-    --GROUP BY billing.idinvoice,
-    --         billing.idclient_prod_job_num,
-    --         billing.fee_description;
+    SELECT billing.idinvoice,
+           billing.idclient_prod_job_num,
+           billing.fee_description,
+           billing.Timecard_Header_Id,
+           SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_FICA, 0))) AS batchtaxFICA,
+           SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_MEDI, 0))) AS batchtaxMEDI,
+           SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_FUI, 0))) AS batchtaxFUI,
+           SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_SUI, 0))) AS batchtaxSUI,
+           SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_wcomp, 0))) AS batchWComp,
+           SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_phw, 0))) AS batchPHW,
+           SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_vac, 0))) AS batchVAC,
+           SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_adv, 0))) AS batchADV,
+           SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_other, 0)) + ISNULL(billing.tax_other, 0)) AS batchOther,
+           SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_handling, 0))) AS batchHandling
+    INTO #temp_3
+    FROM #tmpbatchfees billing
+    GROUP BY billing.idinvoice,
+             billing.idclient_prod_job_num,
+             billing.fee_description,
+             billing.Timecard_Header_Id;
+
+
+
 
 
 
@@ -1837,12 +1855,108 @@ BEGIN
                AND ISNULL(billing.Tk9_Val, '') = ISNULL(tgross.Tk9_Val, '')
                AND ISNULL(billing.Tk10_Val, '') = ISNULL(tgross.Tk10_Val, '');
 
-    --LEFT JOIN #temp_3 batchfee
-    --ON isnull(batchfee.idclient_prod_job_num,0) = isnull(billing.idclient_prod_job_num,0)
-    --AND 
+
+    --  ------------------
+    --  output table
+    --  ------------------
+    CREATE TABLE #tmp_result
+    (
+        [idclient_prod_job_num] BIGINT,
+        [idtimecard_header] BIGINT,
+        [idScheduleOccupation] INT,
+        [min_work_date] DATE,
+        [max_work_date] DATE,
+        [Location_Id] INT,
+        [Work_State] VARCHAR(50),
+        [country] VARCHAR(50),
+        [state] VARCHAR(50),
+        [Tk1_Val] VARCHAR(20),
+        [Tk2_Val] VARCHAR(20),
+        [Tk3_Val] VARCHAR(20),
+        [Tk4_Val] VARCHAR(20),
+        [Tk5_Val] VARCHAR(20),
+        [Tk6_Val] VARCHAR(20),
+        [Tk7_Val] VARCHAR(20),
+        [Tk8_Val] VARCHAR(20),
+        [Tk9_Val] VARCHAR(20),
+        [Tk10_Val] VARCHAR(20),
+        [taxable_gross] DECIMAL(38, 2),
+        [nontaxable_gross] DECIMAL(38, 2),
+        [corp_gross] DECIMAL(38, 2),
+        [vac_gross] DECIMAL(38, 2),
+        [total_gross] DECIMAL(38, 2),
+        [tax_FICA] DECIMAL(38, 2),
+        [tax_MEDI] DECIMAL(38, 2),
+        [tax_FUI] DECIMAL(38, 2),
+        [tax_SUI] DECIMAL(38, 2),
+        [fee_wcomp] DECIMAL(38, 2),
+        [fee_phw] DECIMAL(38, 2),
+        [fee_vac] DECIMAL(38, 2),
+        [fee_adv] DECIMAL(38, 2),
+        [fee_other] DECIMAL(38, 2),
+        [fee_handling] DECIMAL(38, 2),
+        batchtaxFICA DECIMAL(38, 2)
+            DEFAULT 0.00,
+        batchtaxMEDI DECIMAL(38, 2)
+            DEFAULT 0.00,
+        batchtaxFUI DECIMAL(38, 2)
+            DEFAULT 0.00,
+        batchtaxSUI DECIMAL(38, 2)
+            DEFAULT 0.00,
+        batchWComp DECIMAL(38, 2)
+            DEFAULT 0.00,
+        batchPHW DECIMAL(38, 2)
+            DEFAULT 0.00,
+        batchVAC DECIMAL(38, 2)
+            DEFAULT 0.00,
+        batchADV DECIMAL(38, 2)
+            DEFAULT 0.00,
+        batchOther DECIMAL(38, 2)
+            DEFAULT 0.00,
+        batchHandling DECIMAL(38, 2)
+            DEFAULT 0.00
+    );
 
 
-    DROP TABLE IF EXISTS #tmp_result;
+
+
+    INSERT INTO #tmp_result
+    (
+        idclient_prod_job_num,
+        idtimecard_header,
+        idScheduleOccupation,
+        min_work_date,
+        max_work_date,
+        Location_Id,
+        Work_State,
+        country,
+        state,
+        Tk1_Val,
+        Tk2_Val,
+        Tk3_Val,
+        Tk4_Val,
+        Tk5_Val,
+        Tk6_Val,
+        Tk7_Val,
+        Tk8_Val,
+        Tk9_Val,
+        Tk10_Val,
+        taxable_gross,
+        nontaxable_gross,
+        corp_gross,
+        vac_gross,
+        total_gross,
+        tax_FICA,
+        tax_MEDI,
+        tax_FUI,
+        tax_SUI,
+        fee_wcomp,
+        fee_phw,
+        fee_vac,
+        fee_adv,
+        fee_other,
+        fee_handling
+    )
     SELECT idclient_prod_job_num,
            idtimecard_header,
            idScheduleOccupation,
@@ -1877,7 +1991,6 @@ BEGIN
            SUM(ISNULL(fee_adv, 0.00)) AS fee_adv,
            SUM(ISNULL(fee_other, 0.00)) AS fee_other,
            SUM(ISNULL(fee_handling, 0.00)) AS fee_handling
-    INTO #tmp_result
     FROM #final_result
     GROUP BY idclient_prod_job_num,
              idtimecard_header,
@@ -1899,7 +2012,21 @@ BEGIN
              Tk9_Val,
              Tk10_Val;
 
-
+    ---update billing feees---
+    UPDATE t
+    SET t.batchtaxFICA = ISNULL(tt.batchtaxFICA, 0.00),
+        t.batchtaxMEDI = ISNULL(tt.batchtaxMEDI, 0.00),
+        t.batchtaxFUI = ISNULL(tt.batchtaxFUI, 0.00),
+        t.batchtaxSUI = ISNULL(tt.batchtaxSUI, 0.00),
+        t.batchWComp = ISNULL(tt.batchWComp, 0.00),
+        t.batchPHW = ISNULL(tt.batchPHW, 0.00),
+        t.batchVAC = ISNULL(tt.batchVAC, 0.00),
+        t.batchADV = ISNULL(tt.batchADV, 0.00),
+        t.batchOther = ISNULL(tt.batchOther, 0.00),
+        t.batchHandling = ISNULL(tt.batchHandling, 0.00)
+    FROM #tmp_result t
+        JOIN #temp_3 tt
+            ON t.idtimecard_header = tt.Timecard_Header_Id;
 
     DROP TABLE IF EXISTS #consolidated;
     SELECT idclient_prod_job_num,
@@ -1920,8 +2047,10 @@ BEGIN
            result.Tk9_Val,
            result.Tk10_Val,
            taxable_gross,
-           SUM(total_gross + tax_FICA + tax_MEDI + tax_FUI + tax_SUI + fee_wcomp + fee_phw + fee_vac + fee_adv
-               + fee_other + fee_handling
+           SUM(total_gross + tax_FICA + tax_MEDI + tax_FUI + tax_SUI + fee_wcomp + fee_phw + vac_gross + fee_vac
+               + fee_adv + fee_other + fee_handling
+              --+ batchtaxFICA + batchtaxMEDI + batchtaxFUI + batchtaxSUI + batchWComp
+              --         + batchPHW + batchVAC + batchADV + batchOther + batchHandling
               ) AS amount_billed_on,
            result.country,
            result.state
@@ -2053,11 +2182,11 @@ BEGIN
            result.min_work_date AS Work_Date,
            result.Work_State AS Work_State,
            0 AS Is_Flat,
-           result.amount_billed_on AS Amount_Billed_On,
-           result.taxable_gross AS Taxable_Amount,
+           ISNULL(result.amount_billed_on, 0.00) AS Amount_Billed_On,
+           ISNULL(result.taxable_gross, 0.00) AS Taxable_Amount,
            nsf.Tax_Rate AS Tax_Rate,
            IIF(nsf.Calc_By LIKE 'p%', '%', nsf.Calc_By) AS Calc_By,
-           (result.amount_billed_on * nsf.Tax_Rate) / 100 AS Amount,
+           ISNULL((result.amount_billed_on * nsf.Tax_Rate) / 100, 0.00) AS Amount,
            nsf.Description AS Description,
            result.country AS Country,
            result.state AS State,

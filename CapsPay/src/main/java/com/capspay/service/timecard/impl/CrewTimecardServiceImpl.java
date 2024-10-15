@@ -664,8 +664,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						crewTimecardDto.getStartOfWeek(), dayRange,crewTimecardDto.getEmployeeId());
 				
 				if (overlappingDays != null && !overlappingDays.isEmpty()) {
-					StringBuffer msgText = new StringBuffer();
-					StringBuffer batchIds = new StringBuffer();
+					StringBuilder msgText = new StringBuilder();
+					StringBuilder batchIds = new StringBuilder();
 	
 					int isAcrossProjectsCount = 0;
 					for (OverlapingDaysDto obj : overlappingDays) {

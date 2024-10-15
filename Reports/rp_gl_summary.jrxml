@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Final" language="groovy" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="d75067f9-b525-4901-a9f8-24cff72273fc">
+	<property name="ireport.zoom" value="1.5"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="pInvoiceGroup_id" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="Paggregateby" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="peor" class="java.lang.Long">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pUserId" class="java.lang.Long">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[EXEC capspay.rp_gl_summary
+$P{pInvoiceGroup_id},
+$P{Paggregateby},
+$P{peor},
+$P{pUserId}
+;]]>
+	</queryString>
+	<field name="Client_Number" class="java.lang.String"/>
+	<field name="Invoice_Num" class="java.lang.Long"/>
+	<field name="Category" class="java.lang.String"/>
+	<field name="Cost_Code" class="java.lang.String"/>
+	<field name="amount" class="java.math.BigDecimal"/>
+	<field name="Eor_Name" class="java.lang.String"/>
+	<field name="Logo_Path" class="java.lang.String"/>
+	<field name="User_Name" class="java.lang.String"/>
+	<field name="Description" class="java.lang.String"/>
+	<variable name="V_Amt" class="java.lang.Double" resetType="Group" resetGroup="catt" calculation="Sum">
+		<variableExpression><![CDATA[$F{amount}]]></variableExpression>
+	</variable>
+	<variable name="V_Final" class="java.lang.Double" calculation="Sum">
+		<variableExpression><![CDATA[$F{amount}]]></variableExpression>
+	</variable>
+	<group name="client">
+		<groupExpression><![CDATA[$F{Client_Number}]]></groupExpression>
+	</group>
+	<group name="Invoice">
+		<groupExpression><![CDATA[$F{Client_Number}]]></groupExpression>
+	</group>
+	<group name="category">
+		<groupExpression><![CDATA[$F{Client_Number}]]></groupExpression>
+	</group>
+	<group name="cat">
+		<groupExpression><![CDATA[$F{Client_Number}]]></groupExpression>
+	</group>
+	<group name="catt">
+		<groupExpression><![CDATA[$F{Category}]]></groupExpression>
+		<groupHeader>
+			<band height="20">
+				<textField>
+					<reportElement uuid="a9e96ec2-f055-44c5-bf00-b957bb0ae0b7" x="100" y="0" width="100" height="18"/>
+					<textElement>
+						<font fontName="Calibri" size="8"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{Invoice_Num}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement uuid="1ca890f7-0d95-47cc-a495-46b3d724e4eb" x="200" y="0" width="145" height="18"/>
+					<textElement>
+						<font fontName="Calibri" size="8"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{Category}]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement uuid="b3271aec-392b-42ec-a284-11894e9ae129" x="0" y="0" width="100" height="18"/>
+					<textElement>
+						<font fontName="Calibri" size="8"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{Client_Number}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="22">
+				<textField pattern="#,##0.00;-#,##0.00">
+					<reportElement uuid="b6e450ab-56dd-4b73-8bdc-9f20061c586e" x="455" y="0" width="74" height="22"/>
+					<textElement>
+						<font fontName="Calibri" size="8"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{V_Amt}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement uuid="28ed2801-48b5-4c9c-b842-d8c60ca59ab9" x="394" y="0" width="61" height="22"/>
+					<textElement>
+						<font fontName="Calibri" size="8"/>
+					</textElement>
+					<text><![CDATA[TOTAL]]></text>
+				</staticText>
+			</band>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="61" splitType="Stretch">
+			<textField>
+				<reportElement uuid="62e80efa-0120-4767-ae03-1d375c5112ea" x="533" y="0" width="20" height="20"/>
+				<textElement textAlignment="Right">
+					<font fontName="Calibri" size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<image>
+				<reportElement uuid="9d177e23-4ba0-45ad-84c7-d3fdc5d13aa0" x="0" y="0" width="100" height="43"/>
+				<imageExpression><![CDATA["D:\\My Projects\\Dev2\\CAPSPay\\Reports\\CAPSUniversallogo.jpg"]]></imageExpression>
+			</image>
+			<textField pattern="HH:mm:ss">
+				<reportElement uuid="c195f019-ab94-44b0-8e20-5fc4a58880f8" x="453" y="41" width="100" height="20"/>
+				<textElement textAlignment="Right">
+					<font fontName="Calibri" size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="996c2f28-a8e7-4310-9996-8559e09f9fb4" x="453" y="20" width="100" height="20"/>
+				<textElement textAlignment="Right">
+					<font fontName="Calibri" size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new SimpleDateFormat("MM/dd/yy").format(new java.util.Date())]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="d333d89c-21e4-4b0b-93f5-457f1223651d" x="118" y="12" width="301" height="28"/>
+				<textElement textAlignment="Center">
+					<font fontName="Calibri" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[GL Summary Report]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="d0869f5e-3609-46e3-a2b0-2dfd3a2c54b2" x="488" y="0" width="45" height="20"/>
+				<textElement textAlignment="Right">
+					<font fontName="Calibri" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[PAGE]]></text>
+			</staticText>
+			<line>
+				<reportElement uuid="c6b453db-fb02-45ef-8683-f28885208890" x="0" y="0" width="553" height="1"/>
+			</line>
+		</band>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch">
+			<line>
+				<reportElement uuid="aa850607-c15f-4596-a7d7-4b1d3e820423" x="0" y="-2" width="553" height="2"/>
+			</line>
+		</band>
+	</pageHeader>
+	<columnHeader>
+		<band height="27" splitType="Stretch">
+			<staticText>
+				<reportElement uuid="76f2578a-0ef0-460e-93bb-5cbd376136ba" x="453" y="0" width="72" height="25"/>
+				<textElement>
+					<font fontName="Calibri" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Amount]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="a33f6987-fb93-4fe7-aed3-e71d69bb6be3" x="0" y="0" width="100" height="25"/>
+				<textElement>
+					<font fontName="Calibri" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Client]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="cb46c7fd-6cad-4596-bf28-fb72401e825c" x="200" y="0" width="155" height="25"/>
+				<textElement>
+					<font fontName="Calibri" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Category]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="fa75572d-bcef-4758-98d0-f1df4c000dcb" x="353" y="0" width="100" height="25"/>
+				<textElement>
+					<font fontName="Calibri" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Cost Code]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="0c5cf550-153d-4a25-8694-ed41aaabcb41" x="100" y="0" width="100" height="25"/>
+				<textElement>
+					<font fontName="Calibri" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Inv #]]></text>
+			</staticText>
+			<line>
+				<reportElement uuid="6de9d01e-b8da-4c79-8857-660427984eba" x="0" y="25" width="553" height="1"/>
+			</line>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="25" splitType="Stretch">
+			<textField>
+				<reportElement uuid="93cd6add-6911-41e7-9bba-54a37ecbb828" x="355" y="0" width="100" height="23"/>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Cost_Code}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00;-#,##0.00">
+				<reportElement uuid="ad8ca859-e3dd-4ce8-931c-211200cc0cd5" x="455" y="0" width="74" height="23"/>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{amount}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band height="50" splitType="Stretch">
+			<staticText>
+				<reportElement uuid="92c83dfa-db37-40db-8894-fb9375ad7446" x="394" y="0" width="61" height="23"/>
+				<textElement textAlignment="Justified">
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<text><![CDATA[FINAL TOTALS]]></text>
+			</staticText>
+			<textField pattern="#,##0.00;-#,##0.00">
+				<reportElement uuid="26ade633-04ac-4cd3-b0a0-a9d1db52445e" x="455" y="22" width="74" height="20"/>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{V_Final}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="d58bd11c-d51a-4045-979b-aa00a6282011" x="0" y="30" width="204" height="20"/>
+				<textElement>
+					<font fontName="Calibri" size="8" isBold="false"/>
+				</textElement>
+				<text><![CDATA[****END OF REPORT****]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="ddca3e07-7e0d-4b4d-bb4e-2e63297b4bdd" x="394" y="23" width="61" height="19"/>
+				<textElement>
+					<font fontName="Calibri" size="8"/>
+				</textElement>
+				<text><![CDATA[TOTAL]]></text>
+			</staticText>
+		</band>
+	</summary>
+</jasperReport>

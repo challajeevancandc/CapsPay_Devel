@@ -4,6 +4,7 @@ import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
+import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileInputStream;
@@ -12,6 +13,9 @@ import java.io.FileOutputStream;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.StringReader;
+import java.io.StringWriter;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -21,6 +25,7 @@ import java.nio.file.StandardCopyOption;
 import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
 import java.sql.Time;
 import java.sql.Types;
 import java.text.SimpleDateFormat;
@@ -49,7 +54,11 @@ import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.ibatis.mapping.ParameterMap;
+import org.apache.poi.hssf.usermodel.HSSFWorkbook;
+import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.joda.time.DateTime;
@@ -1434,9 +1443,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		String storedProcedure = report.getStoreProcedureName(); 
 		ReportEvent callSproc = new ReportEvent("'" + storedProcedure + "' CALL");
 		reportEvents.add(callSproc);
-		StringBuffer call = new StringBuffer();
+		StringBuilder call = new StringBuilder();
 /*		call.append("{call ").append("CapsPay." + storedProcedure).append("(");*/
-		call.append("Exec ").append("CapsPay." + storedProcedure+" ");
+		call.append("Exec ").append("CapsPay.").append(storedProcedure).append(" ");
 		List<String> paramKeys = new ArrayList<String>();
 		Iterator<String> keyItr = paramsCopy.keySet().iterator();
 		String comma = "";
@@ -1583,8 +1592,51 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					}
 					workbook.write(out);
 					workbook.close();
-				}
-				else {
+				} else if ("XLS".equalsIgnoreCase(reportFormat) && rs != null) {
+					try {
+						Workbook workbook = new HSSFWorkbook();
+						Sheet sheet = workbook.createSheet(uniqueFilename);
+						int rowIndex = 0;
+						int columnCount = rs.getMetaData().getColumnCount();
+						int skipColumnIndex = 2;
+						Row headerRow = sheet.createRow(rowIndex++);
+						int headerColIndex = 0;
+						for (int colIndex = 1; colIndex <= columnCount; colIndex++) {
+							if (colIndex == skipColumnIndex) {
+								continue; // Skip this column
+							}
+							Cell cell = headerRow.createCell(headerColIndex++);
+							cell.setCellValue(rs.getMetaData().getColumnName(colIndex));
+						}
+						while (rs.next()) {
+							Row row = sheet.createRow(rowIndex++);
+							int dataColIndex = 0;
+							for (int colIndex = 1; colIndex <= columnCount; colIndex++) {
+								if (colIndex == skipColumnIndex) {
+									continue;
+								}
+								Cell cell = row.createCell(dataColIndex++);
+								String value = rs.getString(colIndex);
+								cell.setCellValue(value != null ? value : "");
+							}
+						}
+						FileOutputStream fileOut = new FileOutputStream(
+								new File(environment.getProperty("FILESERVER_OUTPATH")+"/"+printFile));
+						commonDao.saveAPILog(methodName,"BuildStoredProcedureReport", printFile+" Report placed in the path : "+fileOut , report.getUserId());
+						if(report.getReportCode()!=null && report.getReportCode().contains("TELEMAX")) {
+							FileOutputStream outDir = new FileOutputStream(
+									new File(baseDir+"/"+printFile));
+							workbook.write(outDir);
+							commonDao.saveAPILog(methodName,"BuildStoredProcedureReport", printFile+"Telemax report placed in the path : "+outDir , report.getUserId());
+						}
+						workbook.write(fileOut);
+						commonDao.saveAPILog(methodName,"BuildStoredProcedureReport", "Check report format : "+reportFormat , report.getUserId());
+						workbook.close();
+					} catch (IOException e) {
+						e.printStackTrace();
+						throw new IOException("Error while writing to XLS file: " + e.getMessage());
+					}
+				} else {
 					commonDao.saveAPILog(methodName,"BuildStoredProcedureReport", "Check report format : "+reportFormat , report.getUserId());
 					while (rs.next()) {
 						bfw.write("CSV".equalsIgnoreCase(reportFormat) ? removeTrailingSpaces(rs.getString(1)) : rs.getString(1));
@@ -1618,7 +1670,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			results.put("reportAuditId", auditRow.getReportAuditId() + EMPTY_STRING);
 			results.put("fileExt", paramsCopy.get("fileExt"));
 
-			}
+		}
 		  catch (Exception e) {
 			buildStart.setEndTime();
 			commonDao.saveAPILog(methodName,"Exception", "Exception Occured due to : "+e.getMessage(),report.getUserId());
@@ -1644,9 +1696,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 			IOUtils.closeQuietly(bfw);
 		}
-
 		return results;
-		
 	 }
 
 	private static String removeTrailingSpaces(String input) {
@@ -2114,8 +2164,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							cpjnList = gtnCalculationService.fetchCpjnRowsForInvoiceGroup(invoiceGroupId);
 						}
 						
-						List<ReportGroupAutomationDetailDto> invoiceGroupReports = new LinkedList<ReportGroupAutomationDetailDto>();
-						List<ReportGroupAutomationDetailDto> batchEntryAuditReports  = new LinkedList<ReportGroupAutomationDetailDto>();
+						List<ReportGroupAutomationDetailDto> invoiceGroupReports = new ArrayList<ReportGroupAutomationDetailDto>();
+						List<ReportGroupAutomationDetailDto> batchEntryAuditReports  = new ArrayList<ReportGroupAutomationDetailDto>();
 						
 						int groupCopies = automationDetail.get(0).getIsGroupInvoiceCopies();
 						String diskFormat="";
@@ -2597,7 +2647,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							cpjnList = gtnCalculationService.fetchCpjnRowsForInvoiceGroup(invoiceGroupId);
 						}
 						
-						List<ReportGroupAutomationDetailDto> invoiceGroupReports = new LinkedList<ReportGroupAutomationDetailDto>();						
+						List<ReportGroupAutomationDetailDto> invoiceGroupReports = new ArrayList<ReportGroupAutomationDetailDto>();
 						int groupCopies = automationDetail.get(0).getIsGroupInvoiceCopies();
 
 						// Iterate through all reports
@@ -3598,7 +3648,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		BodyPart messageBodyPart = new MimeBodyPart();
 		multipart.addBodyPart(messageBodyPart);
 
-		StringBuffer message = new StringBuffer("The following reports are attached:");
+		StringBuilder message = new StringBuilder("The following reports are attached:");
 		
 		List<FileAttachmentDto> fileList = new ArrayList<FileAttachmentDto>();
 		for (PrintJobDto job : printJobs) {
@@ -3707,7 +3757,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		
 		ReportEvent callSproc = new ReportEvent("'" + storedProcedure + "' CALL");
 		reportEvents.add(callSproc);
-		StringBuffer call = new StringBuffer();
+		StringBuilder call = new StringBuilder();
 		
 		call.append("Exec ").append("CapsPay." + storedProcedure+" ");
 		List<String> paramKeys = new ArrayList<String>();
