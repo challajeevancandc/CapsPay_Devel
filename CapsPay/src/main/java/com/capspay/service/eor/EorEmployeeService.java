@@ -31,6 +31,7 @@ import com.capspay.dto.eor.MinorTrustFundComboDto;
 import com.capspay.dto.eor.OnboardingDirectDepositDetailsDto;
 import com.capspay.dto.eor.OnboardingEmployeeDirectDepositFormDto;
 import com.capspay.model.client.ClientEmployee;
+import com.capspay.model.eor.EorEmployeeClientRehire;
 import com.capspay.model.eor.EorEmployeeMailingAddress;
 
 public interface EorEmployeeService {
@@ -178,4 +179,6 @@ public interface EorEmployeeService {
 	Integer checkDeductionInUse(EorEmployeeDeductionDto eorEmployeeDeductionDto) throws Exception;
 
 	EorEmployeeMailingAddress saveOrUpdateEorEmployeeMailingAddressByAutomation (EorEmployeeMailingAddress eorEmployeeMailingAddress) throws Exception;
+
+	public EorEmployeeClientRehire getEorEmployeeClientRehireData(Integer clientId, Integer eorEmployeeId);
 }
