@@ -456,7 +456,7 @@ BEGIN
             hour_nontaxable_units,
             is_negative_adjustment
         )
-        SELECT 0,
+        SELECT tcg.Pay_Sheet_Id,
                'PAY' AS tx_type,
                pt.Description AS tx_item,
                tcg.Work_State,
@@ -606,7 +606,8 @@ BEGIN
                                    ''
                            END
                        ),
-                 tcha.Is_Negative_Adjustment
+                 tcha.Is_Negative_Adjustment,
+                 tcg.Pay_Sheet_Id
         ORDER BY pt.Sort_Order,
                  pt.Description,
                  tcg.Work_State,
