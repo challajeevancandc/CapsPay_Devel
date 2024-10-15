@@ -1029,7 +1029,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 						<font fontName="Arial" size="7" isBold="true" pdfFontName="Helvetica"/>
 						<paragraph rightIndent="2"/>
 					</textElement>
-					<text><![CDATA[Ytd Amount]]></text>
+					<text><![CDATA[YTD Amount]]></text>
 				</staticText>
 			</band>
 		</groupHeader>

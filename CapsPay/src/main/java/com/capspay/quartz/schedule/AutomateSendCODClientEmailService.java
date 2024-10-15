@@ -137,7 +137,7 @@ public class AutomateSendCODClientEmailService {
 			for(int i=0; i<=emailAddress.length-1; i++) {
 				Matcher matcher = pattern.matcher(emailAddress[i].trim());
 				if(matcher.matches()){
-					email.append(i==0 ? emailAddress[i] : ","+emailAddress[i]);
+					email.append(i==0 ? emailAddress[i] : ",").append(emailAddress[i]);
 				  }
 			}
 			if(email.toString().isEmpty()) {

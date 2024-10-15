@@ -54,6 +54,7 @@ import com.capspay.dto.symmetry.TaxIDListRequestWrapper;
 import com.capspay.dto.system.WorkZoneDto;
 import com.capspay.dto.timecard.*;
 import com.capspay.model.common.Country;
+import com.capspay.model.eor.EorEmployeeClientRehire;
 import com.capspay.model.eor.EorEmployeeMailingAddress;
 import com.capspay.model.gtn.InvoiceGroupTotals;
 import com.capspay.model.projects.PayrollInput;
@@ -1980,7 +1981,7 @@ public class ExternalController extends ErrorHandlingController {
                                             StringBuilder msg = new StringBuilder();
                                             for(ClientCoordinatorDto coordinator : coordinatorList) {
                                                 String subject = "File review completed for batch - "+batchId;
-                                                msg.append("Hi "+coordinator.getClientCoordinatorName()+",\n\nReview of timecards for batch "+batchId+" is completed.");
+                                                msg.append("Hi ").append(coordinator.getClientCoordinatorName()).append(",\n\nReview of timecards for batch ").append(batchId).append(" is completed.");
                                                 msg.append(" Please perform the needful updates.").append("\n" );
                                                 msg.append("\n\nThanks,\nCapsPay Team");
                                                 automationTimecardService.sendEmail(coordinator.getEmail(), subject, msg.toString());
@@ -3555,7 +3556,7 @@ public class ExternalController extends ErrorHandlingController {
         }
         for (ProjectLocationResponse response : responseListVo) {
             if (response.getIsSuccess() == 0) {
-                exceptionMsg.append(response.getMessage() + "\n");
+                exceptionMsg.append(response.getMessage()).append( "\n");
             }
         }
         if (exceptionMsg.length() > 0) {
@@ -4431,11 +4432,11 @@ public class ExternalController extends ErrorHandlingController {
             }
 
             for (int i = 0; i < timecardHeaderIds.size(); i++) {
-                timecards.append(i == 0 ? timecardHeaderIds.get(i) : ", " + timecardHeaderIds.get(i));
+                timecards.append(i == 0 ? timecardHeaderIds.get(i) : ", ").append(timecardHeaderIds.get(i));
             }
 
             String validation = timecardService.validateMoveTimecards(targetBatchId, sourceBatchId, timecardHeaderIds);
-            if (!"".equals(CommonUtil.nullCheck(validation))) {
+            if (!"".equalsIgnoreCase(CommonUtil.nullCheck(validation))) {
                 throw new Exception(validation);
             }
             timecardDao.moveTimecardsToOtherBatch(timecards.toString(), targetBatchId, updateUser);
@@ -4620,7 +4621,7 @@ public class ExternalController extends ErrorHandlingController {
             }
 
             for (int i = 0; i < timecardHeaderIds.size(); i++) {
-                timecards.append(i == 0 ? timecardHeaderIds.get(i) : ", " + timecardHeaderIds.get(i));
+                timecards.append(i == 0 ? timecardHeaderIds.get(i) : ", ").append(timecardHeaderIds.get(i));
             }
             if (userService.isExternalUser(updateUser, null, null) != 1) {
                 throw new Exception("Invalid User");
@@ -7527,6 +7528,62 @@ public class ExternalController extends ErrorHandlingController {
             return currentBatchStatus;
         } catch (Exception e) {
             commonDao.saveAPILog("getBatchStatus", "getBatchStatus", ExceptionUtils.getStackTrace(e), "");
+            throw e;
+        }
+    }
+
+    @RequestMapping(value = "/externalController/saveOrUpdateEorEmployeeClientRehire", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody
+    EorEmployeeClientRehire saveOrUpdateEorEmployeeClientRehire(@RequestBody Map<String, Object> input) throws Exception {
+        EorEmployeeClientRehire eorEmployeeClientRehire = new EorEmployeeClientRehire();
+        PayrollInput payrollInputData = new PayrollInput();
+        Map<String, Object> response = new HashMap<>();
+        ObjectMapper mapper = new ObjectMapper();
+        try {
+            if("".equals(CommonUtil.nullCheck((String) input.get("source"))) || input.get("clientId")==null || input.get("eorEmployeeId")==null || input.get("terminationDate")==null || input.get("updateUser")==null){
+                throw new Exception("Invalid request parameters");
+            }else {
+                if (!SourceUtil.checkSource((String) input.get("source"))) {
+                    throw new Exception("Invalid Source");
+                }
+                eorEmployeeClientRehire = eorEmployeeService.getEorEmployeeClientRehireData((Integer) input.get("clientId"), (Integer) input.get("eorEmployeeId"));
+                payrollInputData.setPayrollInputSource(CommonUtil.nullCheck(eorEmployeeClientRehire.getSource()));
+                payrollInputData.setPayrollInputType("saveOrUpdateEorEmployeeClientRehire");
+                payrollInputData.setIsErrored(0);
+                payrollInputData.setIsProcessed(0);
+
+                if (eorEmployeeClientRehire.getEorEmployeeClientRehireId() != null){
+                    if (eorEmployeeClientRehire.getClientTermDate1() == null) {
+                        eorEmployeeClientRehire.setClientTermDate1((String) input.get("terminationDate"));
+                    } else if (eorEmployeeClientRehire.getClientTermDate2() == null) {
+                        eorEmployeeClientRehire.setClientTermDate2((String) input.get("terminationDate"));
+                    }
+                } else {
+                    eorEmployeeClientRehire.setClientId((Integer) input.get("clientId"));
+                    eorEmployeeClientRehire.setEorEmployeeId((Integer) input.get("eorEmployeeId"));
+                    eorEmployeeClientRehire.setClientTermDate1((String) input.get("terminationDate"));
+                }
+                eorEmployeeClientRehire.setUpdateDatetime(new Date());
+                eorEmployeeClientRehire.setDeleted(0);
+                eorEmployeeClientRehire.setSource((String) input.get("source"));
+                eorEmployeeClientRehire.setUpdateUser((Integer) input.get("updateUser"));
+                payrollInputData.setPayrollInput(mapper.writeValueAsString(eorEmployeeClientRehire));
+                payrollInputData.setPayrollInputSource(CommonUtil.nullCheck(eorEmployeeClientRehire.getSource()));
+                payrollInputData = payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, CommonUtil.nullCheck(eorEmployeeClientRehire.getUpdateUser()));
+                eorEmployeeClientRehire = eorEmployeeDao.saveOrUpdateEorEmployeeClientRehire(eorEmployeeClientRehire);
+                response.put("isSuccess", 1);
+                response.put("message", "Eor Employee Client Rehire data successfully ");
+                payrollInputData.setIsProcessed(1);
+                payrollInputData.setPayrollInputSent(mapper.writeValueAsString(response));
+                payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, (Integer) input.get("updateUser"));
+                return eorEmployeeClientRehire;
+            }
+        } catch (Exception e) {
+            response.put("isSuccess", 0);
+            response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+            payrollInputData.setIsErrored(1);
+            payrollInputData.setPayrollInputSent(mapper.writeValueAsString(response));
+            payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, (Integer) input.get("updateUser"));
             throw e;
         }
     }

@@ -669,7 +669,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	
 					int isAcrossProjectsCount = 0;
 					for (OverlapingDaysDto obj : overlappingDays) {
-						batchIds.append(obj.getBatchId() + ", ");
+						batchIds.append(obj.getBatchId()).append(", ");
 						if(obj.getIsAcrossProjects() == 1) {
 							isAcrossProjectsCount ++;
 						}	
@@ -2950,24 +2950,24 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			subject = environmentName+"COI EXPIRED for "+amCustomerNumber+" and batch "+batchId;
 			ClientCOIDetailsDto coiDet = crewTimecardDao.getDetailsForClientCOIExpired(timecardHeaderId, batchId, clientId);
 			if (coiDet != null) {
-				message.append("<b>Client Name	: </b>").append(coiDet.getClientName() + "</br></br>");
-				message.append("<b>Project Name : </b>").append(coiDet.getProjectName() + "</br></br>");
-				message.append("<b>Product Line : </b>").append(coiDet.getProductLine() + "</br></br>");
-				message.append("<b>Org Type : </b>").append(coiDet.getClientOrgId() + "</br></br>");
+				message.append("<b>Client Name	: </b>").append(coiDet.getClientName()).append("</br></br>");
+				message.append("<b>Project Name : </b>").append(coiDet.getProjectName()).append("</br></br>");
+				message.append("<b>Product Line : </b>").append(coiDet.getProductLine()).append("</br></br>");
+				message.append("<b>Org Type : </b>").append(coiDet.getClientOrgId()).append("</br></br>");
 				SimpleDateFormat formatter = new SimpleDateFormat("MM/dd/yyyy");
 				String createdDateOn = formatter.format(coiDet.getCreatedOn());
-				message.append("<b>Created On : </b>").append(createdDateOn + "</br></br>");
-				message.append("<b>Last Crew Batch Invoice  Date : </b>").append(coiDet.getLastCrewInvoiceDate() + "</br></br>");
-				message.append("<b>Batch Number : </b>").append(coiDet.getBatchId() + "</br></br>");
-				message.append("<b>Batch Type : </b>").append(coiDet.getBatchType() + "</br></br>");
-				message.append("<b>Batch Description : </b>").append(coiDet.getBatchDescription() + "</br></br>");
-				message.append("<b>Work Dates (Batch Level) : </b>").append(coiDet.getWorkStartDate() + "</br></br>");
-				message.append("<b>COI Dates : </b></br>").append("GL : " + coiDet.getGlExpirationDates() + "</br>");
-				message.append("AUTO : " + coiDet.getAutoExpirationDates() + "</br>");
-				message.append("UMBRELLA : " + coiDet.getUmbrellaExpirationDates() + "</br>");
-				message.append("WC : " + coiDet.getWCompExpirationDates() + " </br>");
+				message.append("<b>Created On : </b>").append(createdDateOn).append("</br></br>");
+				message.append("<b>Last Crew Batch Invoice  Date : </b>").append(coiDet.getLastCrewInvoiceDate()).append("</br></br>");
+				message.append("<b>Batch Number : </b>").append(coiDet.getBatchId()).append("</br></br>");
+				message.append("<b>Batch Type : </b>").append(coiDet.getBatchType()).append("</br></br>");
+				message.append("<b>Batch Description : </b>").append(coiDet.getBatchDescription()).append("</br></br>");
+				message.append("<b>Work Dates (Batch Level) : </b>").append(coiDet.getWorkStartDate()).append("</br></br>");
+				message.append("<b>COI Dates : </b></br>").append("GL : ").append(coiDet.getGlExpirationDates()).append("</br>");
+				message.append("AUTO : ").append(coiDet.getAutoExpirationDates()).append("</br>");
+				message.append("UMBRELLA : ").append(coiDet.getUmbrellaExpirationDates()).append("</br>");
+				message.append("WC : ").append(coiDet.getWCompExpirationDates()).append(" </br>");
 				message.append("</b>");
-				message.append("</br><b>Policy Holder/Broker : </b>"+"</br>");
+				message.append("</br><b>Policy Holder/Broker : </b>").append("</br>");
 				message.append(coiDet.getPolicyHolderBroker() != null ? coiDet.getPolicyHolderBroker() : " " + "</br></br>");
 				message.append("</br></br>");
 				message.append("</br><b>Client Billing Contact : </b>"+"</br>");
@@ -3209,7 +3209,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				tch.setIsSucces(0);
 				tch.getMessageList().add(new MessageDto(0, "Error - Please verify the Work Location, Union and Job Title, then enter a Hire Location in the field provided."));
 				for (int i = 0; i < contractIds.size(); i++) {
-					ids.append(i == 0 ? contractIds.get(i) : ", " + contractIds.get(i));
+					ids.append(i == 0 ? contractIds.get(i) : ", ").append(contractIds.get(i));
 				}
 				contractHireLocationList = contractHireLocationDao.getContractHireLocationsByContractIds(ids.toString());
 				for(ContractHireLocationDto contractHireLocation: contractHireLocationList){

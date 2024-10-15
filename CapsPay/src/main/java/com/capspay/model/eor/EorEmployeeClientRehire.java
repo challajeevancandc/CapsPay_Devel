@@ -48,6 +48,9 @@ public class EorEmployeeClientRehire implements Serializable {
 	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
+	@Column(name = "Source")
+	private String source;
+
 	public Integer getEorEmployeeClientRehireId() {
 		return eorEmployeeClientRehireId;
 	}
@@ -126,6 +129,14 @@ public class EorEmployeeClientRehire implements Serializable {
 
 	public void setUpdateDatetime(Date updateDatetime) {
 		this.updateDatetime = updateDatetime;
+	}
+
+	public String getSource() {
+		return source;
+	}
+
+	public void setSource(String source) {
+		this.source = source;
 	}
 
 }

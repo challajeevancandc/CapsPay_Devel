@@ -1582,11 +1582,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					}
 					logger.info("Row count in metadata : " +rowCount);
 					FileOutputStream out = new FileOutputStream(
-							new File(environment.getProperty("FILESERVER_OUTPATH")+"/"+printFile));
+							new File(environment.getProperty("FILESERVER_OUTPATH")+File.separator+printFile));
 					commonDao.saveAPILog(methodName,"BuildStoredProcedureReport", printFile+" Report placed in the path : "+out , report.getUserId());
 					if(report.getReportCode()!=null && report.getReportCode().contains("TELEMAX")) {
 						FileOutputStream outDir = new FileOutputStream(
-								new File(baseDir+"/"+printFile));
+								new File(baseDir+File.separator+printFile));
 						workbook.write(outDir);
 						commonDao.saveAPILog(methodName,"BuildStoredProcedureReport", printFile+"Telemax report placed in the path : "+outDir , report.getUserId());
 					}
@@ -1621,11 +1621,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							}
 						}
 						FileOutputStream fileOut = new FileOutputStream(
-								new File(environment.getProperty("FILESERVER_OUTPATH")+"/"+printFile));
+								new File(environment.getProperty("FILESERVER_OUTPATH")+File.separator+printFile));
 						commonDao.saveAPILog(methodName,"BuildStoredProcedureReport", printFile+" Report placed in the path : "+fileOut , report.getUserId());
 						if(report.getReportCode()!=null && report.getReportCode().contains("TELEMAX")) {
 							FileOutputStream outDir = new FileOutputStream(
-									new File(baseDir+"/"+printFile));
+									new File(baseDir+File.separator+printFile));
 							workbook.write(outDir);
 							commonDao.saveAPILog(methodName,"BuildStoredProcedureReport", printFile+"Telemax report placed in the path : "+outDir , report.getUserId());
 						}
@@ -1633,7 +1633,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						commonDao.saveAPILog(methodName,"BuildStoredProcedureReport", "Check report format : "+reportFormat , report.getUserId());
 						workbook.close();
 					} catch (IOException e) {
-						e.printStackTrace();
+						ExceptionUtils.getStackTrace(e);
 						throw new IOException("Error while writing to XLS file: " + e.getMessage());
 					}
 				} else {
@@ -2395,9 +2395,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							PdfCopy pdfCopy = new PdfCopy(collatedPDF, bos);
 							collatedPDF.open();
 							for (int gc = 0; gc < groupCopies; gc++) {
-								for (String keyName : finalReports.keySet()) {
-									ReportGroupAutomationDetailDto autoRpt = finalReports.get(keyName);
-									String rptFileName = keyName.substring(4);
+								for(Map.Entry<String, ReportGroupAutomationDetailDto> entry : finalReports.entrySet()){
+									ReportGroupAutomationDetailDto autoRpt = entry.getValue();
+									String rptFileName = entry.getKey().substring(4);
 									fis = new FileInputStream(environment.getProperty("FILESERVER_TMPPATH") + rptFileName);
 									PdfReader pdfReader = new PdfReader(new BufferedInputStream(fis));
 									int copies = (isEdit ? (autoRpt.getIsEditCopies()) : autoRpt.getIsInvoiceCopies());
@@ -2804,9 +2804,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							PdfCopy pdfCopy = new PdfCopy(collatedPDF, bos);
 							collatedPDF.open();
 							for (int gc = 0; gc < groupCopies; gc++) {
-								for (String keyName : finalReports.keySet()) {
-									ReportGroupAutomationDetailDto autoRpt = finalReports.get(keyName);
-									String rptFileName = keyName.substring(4);
+								for (Map.Entry<String, ReportGroupAutomationDetailDto> entry : finalReports.entrySet()) {
+									ReportGroupAutomationDetailDto autoRpt = entry.getValue();
+									String rptFileName = entry.getKey().substring(4);
 									fis = new FileInputStream(environment.getProperty("FILESERVER_TMPPATH") + rptFileName);
 									PdfReader pdfReader = new PdfReader(new BufferedInputStream(fis));
 									int copies = autoRpt.getIsInvoiceCopies();
@@ -3279,22 +3279,31 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	public File pointZeroReport(int batchId, HttpServletResponse response) {
 		logger.info("SubmitReportServiceImpl -> pointZeroReport");
 		File pointZeroFile = null;
+		FileOutputStream outputStream = null;
 		try {
 			String fileName = "pointzero_batch_" + batchId + ".csv";
 			String filePath = environment.getProperty("FILESERVER_TMPPATH");
 			List<PointZeroDto> pointZeroDtoList = submitReportDao.getPointZeroData(batchId);
 			if (pointZeroDtoList != null && pointZeroDtoList.size() > 0) {
 				pointZeroFile = new File(filePath, fileName);
-				FileOutputStream outputStream = new FileOutputStream(pointZeroFile.getCanonicalPath());
+				outputStream = new FileOutputStream(pointZeroFile.getCanonicalPath());
 				for (PointZeroDto pointZeroDto : pointZeroDtoList) {
 					String line = "\"" + pointZeroDto.getAicpCode() + "\",\"" + pointZeroDto.getEmployeeName() + "\",\"" + pointZeroDto.getPo() + "\",\"" + pointZeroDto.getPAndW() + "\"," + pointZeroDto.getOtBasedOnHrs() + "," + pointZeroDto.getNumDays() + "," + pointZeroDto.getDailyRate() + "," + pointZeroDto.getOt150Hrs() + "," + pointZeroDto.getOt200Hrs() + "," + pointZeroDto.getOt300Hrs() + "," + pointZeroDto.getMiscTax() + "," + pointZeroDto.getMiscNonTax() + "\n";
 					outputStream.write(line.getBytes());
 				}
-				outputStream.close();
+
 			}
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			logger.error(e.getLocalizedMessage());
+		}finally {
+			if(outputStream != null) {
+				try {
+					outputStream.close();
+				} catch (IOException e) {
+					logger.error(e.getLocalizedMessage());
+				}
+			}
 		}
 		return pointZeroFile;
 	}
@@ -3368,8 +3377,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	<K, V> Map<K, V> copyMap(Map<K, V> map) {
 		try {
 			Map<K, V> copy = (Map<K, V>) map.getClass().newInstance();
-			for (K k : map.keySet()) {
-				copy.put(k, map.get(k));
+			for(Map.Entry<K, V> entry : map.entrySet()) {
+				copy.put(entry.getKey(), entry.getValue());
 			}
 			return copy;
 		} catch (InstantiationException e) {
@@ -3572,69 +3581,71 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			} else {
 				map = this.getReportAuditIdByFuzzyNameForInvoice(job.getInvoiceList(), job.getBatchList(), (int)job.getInvoiceGroupId(),job.getInvoiceRptName());
 			}
+			if(map != null && !map.isEmpty()) {
 				File reportFile = displayReport(map.get("REPORT_NAME").toString(), job.getUserId(), response);
 				File clientAuditReportFile = null;
 				File clientBatchEntryAuditReportFile = null;
-				
-				if(isPreInvoice != null && isPreInvoice) {
-					if(reportFile.getAbsolutePath().contains("PREINVOICE")) {
+
+				if (isPreInvoice != null && isPreInvoice) {
+					if (reportFile.getAbsolutePath().contains("PREINVOICE")) {
 						String clientBatchEntry = reportFile.getAbsolutePath().replace("PREINVOICE", "CLIENTAUDIT");
 						String batchAudit = reportFile.getAbsolutePath().replace("PREINVOICE", "BATCHAUDIT");
 						clientAuditReportFile = new File(clientBatchEntry);
 						clientBatchEntryAuditReportFile = new File(batchAudit);
-					} else if(reportFile.getAbsolutePath().contains("INVOICE")) {
+					} else if (reportFile.getAbsolutePath().contains("INVOICE")) {
 						String clientBatchEntry = reportFile.getAbsolutePath().replace("INVOICE", "CLIENTAUDIT");
 						String batchAudit = reportFile.getAbsolutePath().replace("INVOICE", "BATCHAUDIT");
 						clientAuditReportFile = new File(clientBatchEntry);
 						clientBatchEntryAuditReportFile = new File(batchAudit);
 					}
-					
+
 				}
 				if (reportFile != null && reportFile.canRead()) {
-					List<String> invoiceList  = submitReportDao.getInvoiceNumberByIg(job.getInvoiceGroupId());
+					List<String> invoiceList = submitReportDao.getInvoiceNumberByIg(job.getInvoiceGroupId());
 					try {
 						File dir = null;
-						if(userName != null) {
-							userName =  sanitizePathTraversal(userName);
+						if (userName != null) {
+							userName = sanitizePathTraversal(userName);
 						}
 						String invoice = null;
 						String clientAuditReportFileName = null;
 						String clientBatchEntryAuditReportFileName = null;
-						if(!(invoiceList.isEmpty()) && invoiceList.get(0) != null) {
-							 invoice = sanitizePathTraversal(invoiceList.get(0));
+						if (!(invoiceList.isEmpty()) && invoiceList.get(0) != null) {
+							invoice = sanitizePathTraversal(invoiceList.get(0));
 						}
-						if(clientAuditReportFile != null && clientAuditReportFile.canRead()) {
-							 clientAuditReportFileName = sanitizePathTraversal(clientAuditReportFile.getName());
+						if (clientAuditReportFile != null && clientAuditReportFile.canRead()) {
+							clientAuditReportFileName = sanitizePathTraversal(clientAuditReportFile.getName());
 						}
-						if(clientBatchEntryAuditReportFile != null && clientBatchEntryAuditReportFile.canRead()) {
-							 clientBatchEntryAuditReportFileName = sanitizePathTraversal(clientBatchEntryAuditReportFile.getName());
+						if (clientBatchEntryAuditReportFile != null && clientBatchEntryAuditReportFile.canRead()) {
+							clientBatchEntryAuditReportFileName = sanitizePathTraversal(clientBatchEntryAuditReportFile.getName());
 						}
 						if (job.getEorId() == 1) {
-							dir = new File(environment.getProperty("MOUNT_PATH")+"caps/" + userName);		
+							dir = new File(environment.getProperty("MOUNT_PATH") + "caps/" + userName);
 						} else {
-							dir = new File(environment.getProperty("MOUNT_PATH")+"pai/" + userName);
+							dir = new File(environment.getProperty("MOUNT_PATH") + "pai/" + userName);
 						}
 						if (dir != null && !dir.exists()) {
 							dir.mkdirs();
 						}
-						if(isPreInvoice != null && isPreInvoice) {
-							Files.copy(reportFile.toPath(),  (new File(dir.getCanonicalPath() + "/" + reportFile.getName())).toPath(), StandardCopyOption.REPLACE_EXISTING);
+						if (isPreInvoice != null && isPreInvoice) {
+							Files.copy(reportFile.toPath(), (new File(dir.getCanonicalPath() + File.separator + reportFile.getName())).toPath(), StandardCopyOption.REPLACE_EXISTING);
 						} else {
-							Files.copy(reportFile.toPath(),  (new File(dir.getCanonicalPath() + "/" + invoice + ".pdf")).toPath(), StandardCopyOption.REPLACE_EXISTING);
+							Files.copy(reportFile.toPath(), (new File(dir.getCanonicalPath() + File.separator + invoice + ".pdf")).toPath(), StandardCopyOption.REPLACE_EXISTING);
 						}
-						
+
 						if (clientAuditReportFile != null && clientAuditReportFile.canRead()) {
-							Files.copy(clientAuditReportFile.toPath(),  (new File(dir.getCanonicalPath() + "/" + clientAuditReportFileName)).toPath(), StandardCopyOption.REPLACE_EXISTING);
+							Files.copy(clientAuditReportFile.toPath(), (new File(dir.getCanonicalPath() + File.separator + clientAuditReportFileName)).toPath(), StandardCopyOption.REPLACE_EXISTING);
 						}
-						
+
 						if (clientBatchEntryAuditReportFile != null && clientBatchEntryAuditReportFile.canRead()) {
-							Files.copy(clientBatchEntryAuditReportFile.toPath(),  (new File(dir.getCanonicalPath() + "/" + clientBatchEntryAuditReportFileName)).toPath(), StandardCopyOption.REPLACE_EXISTING);
+							Files.copy(clientBatchEntryAuditReportFile.toPath(), (new File(dir.getCanonicalPath() + File.separator + clientBatchEntryAuditReportFileName)).toPath(), StandardCopyOption.REPLACE_EXISTING);
 						}
-						
+
 					} catch (IOException e) {
-						logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+						logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 					}
 				}
+			}
 		}
 		
 	}
@@ -3658,31 +3669,31 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			} else {
 				map = this.getReportAuditIdByFuzzyNameForInvoice(job.getInvoiceList(), job.getBatchList(), (int)job.getInvoiceGroupId(),job.getInvoiceRptName());
 			}
-			
+			if(map != null && !map.isEmpty()) {
 				File reportFile = displayReport(map.get("REPORT_NAME").toString(), job.getUserId(), response);
 				File clientBatchEntryAuditReportFile = null;
 				File batchAuditReportFile = null;
-				if(isPreInvoice != null && isPreInvoice) {
-					if(reportFile.getAbsolutePath().contains("PREINVOICE")) {
+				if (isPreInvoice != null && isPreInvoice) {
+					if (reportFile.getAbsolutePath().contains("PREINVOICE")) {
 						String clientBatchEntry = reportFile.getAbsolutePath().replace("PREINVOICE", "CLIENTAUDIT");
 						String batchAudit = reportFile.getAbsolutePath().replace("PREINVOICE", "BATCHAUDIT");
 						clientBatchEntryAuditReportFile = new File(clientBatchEntry);
 						batchAuditReportFile = new File(batchAudit);
-					} else if(reportFile.getAbsolutePath().contains("INVOICE")) {
+					} else if (reportFile.getAbsolutePath().contains("INVOICE")) {
 						String clientBatchEntry = reportFile.getAbsolutePath().replace("INVOICE", "CLIENTAUDIT");
 						String batchAudit = reportFile.getAbsolutePath().replace("INVOICE", "BATCHAUDIT");
 						clientBatchEntryAuditReportFile = new File(clientBatchEntry);
 						batchAuditReportFile = new File(batchAudit);
 					}
-					
+
 				}
-				
+
 				logger.debug("Report file name :::::::::::   " + reportFile.getName());
 				if (reportFile != null && reportFile.canRead()) {
-					
-					List<String> invoiceList  = submitReportDao.getInvoiceNumberByIg(job.getInvoiceGroupId());
+
+					List<String> invoiceList = submitReportDao.getInvoiceNumberByIg(job.getInvoiceGroupId());
 					FileAttachmentDto attachementDto = new FileAttachmentDto();
-					if(isPreInvoice != null && isPreInvoice) {
+					if (isPreInvoice != null && isPreInvoice) {
 						attachementDto.setFileName(reportFile.getName());
 						attachementDto.setFile(reportFile);
 						fileList.add(attachementDto);
@@ -3701,7 +3712,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						fileList.add(clientBatchAttachementDto);
 						message.append("\n\t ").append(clientBatchAttachementDto.getFileName());
 					}
-					
+
 					if (batchAuditReportFile != null && batchAuditReportFile.canRead()) {
 						FileAttachmentDto batchEntryAttachementDto = new FileAttachmentDto();
 						batchEntryAttachementDto.setFileName(batchAuditReportFile.getName());
@@ -3710,6 +3721,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						message.append("\n\t ").append(batchEntryAttachementDto.getFileName());
 					}
 				}
+			}
 		}
 		
 		if (fileList != null && !fileList.isEmpty()) {
@@ -4010,24 +4022,31 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	@Override
 	public String zipAllReportFiles(boolean isPreinvoice, String userId, List<String> files) throws Exception {
 		String zipFileName = EMPTY_STRING;
+		FileOutputStream fos = null;
+		ZipOutputStream zos = null;
 		try {
 			if (!isPreinvoice) {
 				zipFileName = "Invoice_"+ userId + "_" + DateTime.now().toString("yyyyMMddHHmmss") +".zip";
 			} else {
 				zipFileName = "Pre-Invoice_"+ userId + "_" + DateTime.now().toString("yyyyMMddHHmmss") +".zip";
 			}
-			FileOutputStream fos = new FileOutputStream(environment.getProperty("FILESERVER_OUTPATH") + zipFileName);
-			ZipOutputStream zos = new ZipOutputStream(fos);
+			fos = new FileOutputStream(environment.getProperty("FILESERVER_OUTPATH") + zipFileName);
+			zos = new ZipOutputStream(fos);
 			for (int i = 0; i < files.size(); i++) {
 				if(files.get(i) != null && !files.get(i).isEmpty()) {
 					File file = new File(environment.getProperty("FILESERVER_OUTPATH"), files.get(i));
 					CommonUtil.addReportsToZipFile(files.get(i), file, zos);
 				}
 			}
-			zos.close();
-			fos.close();
 		} catch (Exception e) {
 			throw new Exception("Error while uploading file");
+		}finally {
+			if(zos != null) {
+				zos.close();
+			}
+			if(fos != null) {
+				fos.close();
+			}
 		}
 		return zipFileName;
 	}
