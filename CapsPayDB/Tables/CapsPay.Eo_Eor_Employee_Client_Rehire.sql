@@ -11,7 +11,8 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Client_Rehire]
 [is_apply_sick_time] [bit] NOT NULL CONSTRAINT [DF__Eo_Eor_Em__is_ap__405F4C18] DEFAULT ((1)),
 [Max_Accrual_Per_Year] [int] NOT NULL CONSTRAINT [DF__Eo_Eor_Em__Max_A__4247948A] DEFAULT ((0)),
 [Client_Term_Date_1] [date] NULL CONSTRAINT [DF__Eo_Eor_Em__Clien__6B69A5AE] DEFAULT (NULL),
-[Client_Term_Date_2] [date] NULL CONSTRAINT [DF__Eo_Eor_Em__Clien__6C5DC9E7] DEFAULT (NULL)
+[Client_Term_Date_2] [date] NULL CONSTRAINT [DF__Eo_Eor_Em__Clien__6C5DC9E7] DEFAULT (NULL),
+[Source] VARCHAR(20) NULL
 --[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 --[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
  CONSTRAINT [PK_Eo_Eor_Employee_Client_Rehire] PRIMARY KEY CLUSTERED 
@@ -57,7 +58,8 @@ SET NOCOUNT ON
         is_apply_sick_time,
         Max_Accrual_Per_Year,
         Client_Term_Date_1,
-        Client_Term_Date_2
+        Client_Term_Date_2,
+		Source
     )
     SELECT dd.Eor_Employee_Client_Rehire_Id,
            dd.Eor_Employee_Id,
@@ -70,7 +72,8 @@ SET NOCOUNT ON
            dd.is_apply_sick_time,
            dd.Max_Accrual_Per_Year,
            dd.Client_Term_Date_1,
-           dd.Client_Term_Date_2
+           dd.Client_Term_Date_2,
+		   dd.Source
     FROM Inserted id
         INNER JOIN Deleted dd
             ON id.Eor_Employee_Client_Rehire_Id = dd.Eor_Employee_Client_Rehire_Id
@@ -86,6 +89,7 @@ SET NOCOUNT ON
               OR ISNULL(id.Max_Accrual_Per_Year, 0) != ISNULL(dd.Max_Accrual_Per_Year, 0)
               OR ISNULL(id.Client_Term_Date_1, '') != ISNULL(dd.Client_Term_Date_1, '')
               OR ISNULL(id.Client_Term_Date_2, '') != ISNULL(dd.Client_Term_Date_2, '')
+			  OR ISNULL(id.Source, '') != ISNULL(id.Source, '')
           );
 END;
 
