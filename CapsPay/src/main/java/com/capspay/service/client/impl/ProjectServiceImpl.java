@@ -1131,7 +1131,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 
 			if (CommonUtil.nullCheck(projectDto.getIsExternalUser()) == 1) {
 				if(!projectDto.getIsDataMigration()){
-					if (CommonUtil.nullCheck(projectDto.getProjectId()) == 0 && projectDto.getProjectCoordinatorList() == null) {
+					if (CommonUtil.nullCheck(projectDto.getProjectId()) == 0 && (projectDto.getProjectCoordinatorList() == null || projectDto.getProjectCoordinatorList().isEmpty())) {
 						message = "Found empty Project Coordinators request";
 						return message;
 					} else if ((projectDto.getProjectCoordinatorList() != null
