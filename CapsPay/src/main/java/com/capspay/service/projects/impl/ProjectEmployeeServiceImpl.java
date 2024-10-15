@@ -201,6 +201,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 			// Concurrency Control
 			if (projectEmployeeDto.getProjectEmployeeId() != null && projectEmployeeDto.getProjectEmployeeId() > 0) {
 				projectEmployee = getEntityById(ProjectEmployee.class, projectEmployeeDto.getProjectEmployeeId());
+                projectEmployeeDto.setUpdateCount(CommonUtil.nullCheck(projectEmployeeDto.getUpdateCount()) == 0 ? projectEmployee.getUpdateCount() : projectEmployeeDto.getUpdateCount());
 				if(projectEmployee.getUpdateCount() != null) {
 					checkConcurrencyControl(projectEmployee.getUpdateCount(), projectEmployeeDto.getUpdateCount());
 				}
@@ -430,7 +431,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 								/*if (projectEmployee.getDepartmentId() == null || projectEmployee.getDepartmentId() == 0) {
 									projectEmployee.setDepartmentId(null);
 								}*/
-								projectEmployee.setSource(ApplicationConstants.PROJEMP);
+								projectEmployee.setSource(isExternalProjEmp == 0 ? ApplicationConstants.PROJEMP : projectEmployeeDto.getSource());
 								projectEmployee = this.projectEmployeeDao.saveOrUpdateProjectEmployee(projectEmployee);
 							}
 						}
@@ -487,7 +488,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 										}
 									}
 									if (okToUpdate) {
-										projectEmployeeOccupation.setUpdateCount(occupationDto.getUpdateCount() + 1);
+										projectEmployeeOccupation.setUpdateCount(CommonUtil.nullCheck(occupationDto.getUpdateCount()) + 1);
 										projectEmployeeOccupation.setUpdateDatetime(new Date());
 										projectEmployeeOccupation.setUpdateUser(projectEmployeeDto.getUpdateUser());
 										projectEmployeeOccupation.setEffectiveDate(DateUtil.getCurrentDate());
