@@ -1089,6 +1089,12 @@ BEGIN
         INNER JOIN CapsPay.Pr_Invoice_Group ig
             ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
                AND ig.Is_Deleted = 0
+        INNER JOIN CapsPay.Cl_Project proj
+            ON ig.Project_Id = proj.Project_Id
+               AND proj.Is_Deleted = 0
+        INNER JOIN CapsPay.Cl_Client cl
+            ON ig.Client_Id = cl.Client_Id
+               AND cl.Is_Deleted = 0
         INNER JOIN CapsPay.Pr_Tax_Type taxType
             ON tax.Tax_Type_Id = taxType.Tax_Type_Id
                AND taxType.Is_Deleted = 0
@@ -1109,6 +1115,24 @@ BEGIN
               OR (ps.Pay_Sheet_Id = sheet.Pay_Sheet_Id)
                  AND ISNULL(ps.Pay_Sheet_Reprint_Id, 0) <> ISNULL(sheet.Pay_Sheet_Id, 0)
           )
+          AND
+          (
+              @P_Client_Id IS NULL
+              OR (cl.Client_Id IN
+                  (
+                      SELECT * FROM #tmp_client_id
+                  )
+                 )
+          )
+          AND
+          (
+              @P_Project_Id IS NULL
+              OR (proj.Project_Id IN
+                  (
+                      SELECT * FROM #tmp_project_id
+                  )
+                 )
+          )
     GROUP BY keys.pay_sheet_id,
              CASE
                  WHEN COALESCE(tax.State, '') != '' THEN
@@ -1118,8 +1142,10 @@ BEGIN
              END,
              taxType.Sort_Order,
              tcadj.Is_Negative_Adjustment
-    ORDER BY taxType.Sort_Order,
-             tx_item;
+    ORDER BY keys.pay_sheet_id,
+             taxType.Sort_Order,
+             tx_item,
+             tcadj.Is_Negative_Adjustment ASC;
 
     --  Deductions - regular
     INSERT INTO #tmpcrtx
@@ -1191,6 +1217,12 @@ BEGIN
         INNER JOIN CapsPay.Pr_Invoice_Group ig
             ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
                AND ig.Is_Deleted = 0
+        INNER JOIN CapsPay.Cl_Project proj
+            ON ig.Project_Id = proj.Project_Id
+               AND proj.Is_Deleted = 0
+        INNER JOIN CapsPay.Cl_Client cl
+            ON ig.Client_Id = cl.Client_Id
+               AND cl.Is_Deleted = 0
         INNER JOIN CapsPay.Pr_Deduction_Type dedType
             ON dedType.Deduction_Type_Id = ded.Deduction_Type_Id
                AND dedType.Is_Deleted = 0
@@ -1210,10 +1242,30 @@ BEGIN
               OR (ps.Pay_Sheet_Id = sheet.Pay_Sheet_Id)
                  AND ISNULL(ps.Pay_Sheet_Reprint_Id, 0) <> ISNULL(sheet.Pay_Sheet_Id, 0)
           )
+          AND
+          (
+              @P_Client_Id IS NULL
+              OR (cl.Client_Id IN
+                  (
+                      SELECT * FROM #tmp_client_id
+                  )
+                 )
+          )
+          AND
+          (
+              @P_Project_Id IS NULL
+              OR (proj.Project_Id IN
+                  (
+                      SELECT * FROM #tmp_project_id
+                  )
+                 )
+          )
     GROUP BY keys.pay_sheet_id,
              dedType.Description,
              tcadj.Is_Negative_Adjustment
-    ORDER BY dedType.Description;
+    ORDER BY keys.pay_sheet_id,
+             dedType.Description,
+             tcadj.Is_Negative_Adjustment ASC;
 
     --  Deductions - garnishments
     INSERT INTO #tmpcrtx
@@ -1350,6 +1402,12 @@ BEGIN
         INNER JOIN CapsPay.Pr_Invoice_Group ig
             ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
                AND ig.Is_Deleted = 0
+        INNER JOIN CapsPay.Cl_Project proj
+            ON ig.Project_Id = proj.Project_Id
+               AND proj.Is_Deleted = 0
+        INNER JOIN CapsPay.Cl_Client cl
+            ON ig.Client_Id = cl.Client_Id
+               AND cl.Is_Deleted = 0
         INNER JOIN CapsPay.Eo_Eor_Employee_Garnishment eor_garn
             ON eor_garn.Eor_Employee_Garnishment_Id = ded.Eor_Employee_Garnishment_Id
         LEFT OUTER JOIN CapsPay.Pr_Garnishment_Type garn_type
@@ -1372,12 +1430,31 @@ BEGIN
               OR (ps.Pay_Sheet_Id = sheet.Pay_Sheet_Id)
                  AND ISNULL(ps.Pay_Sheet_Reprint_Id, 0) <> ISNULL(sheet.Pay_Sheet_Id, 0)
           )
+          AND
+          (
+              @P_Client_Id IS NULL
+              OR (cl.Client_Id IN
+                  (
+                      SELECT * FROM #tmp_client_id
+                  )
+                 )
+          )
+          AND
+          (
+              @P_Project_Id IS NULL
+              OR (proj.Project_Id IN
+                  (
+                      SELECT * FROM #tmp_project_id
+                  )
+                 )
+          )
     GROUP BY keys.pay_sheet_id,
              eor_garn.Case_Identifier,
              eor_garn.Identifier,
              eor_garn.Order_Identifier,
              garn_type.Garnishment_Type
-    ORDER BY garn_type.Garnishment_Type;
+    ORDER BY keys.pay_sheet_id,
+             pay_type_code;
 
 
 
@@ -1520,7 +1597,8 @@ BEGIN
                              )
                    ),
              vendor.Vendor_Name
-    ORDER BY vendor.Vendor_Name;
+    ORDER BY keys.pay_sheet_id,
+             pay_type_code;
 
     --  cross-tab
     DELETE FROM #tmpcrtx
@@ -1604,7 +1682,8 @@ BEGIN
              overhead_type,
              overhead_type_id,
              fringe_line_updated
-    ORDER BY tx_item;
+    ORDER BY MIN(table_id);
+
     UPDATE #tmpcrytdtx
     SET rownum = t2.rowNumber
     FROM #tmpcrytdtx t1
