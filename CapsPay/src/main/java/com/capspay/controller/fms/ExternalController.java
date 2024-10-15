@@ -7563,6 +7563,12 @@ public class ExternalController extends ErrorHandlingController {
                     eorEmployeeClientRehire.setEorEmployeeId((Integer) input.get("eorEmployeeId"));
                     eorEmployeeClientRehire.setClientTermDate1((String) input.get("terminationDate"));
                 }
+                if(!"".equals(CommonUtil.nullCheck((String) input.get("rehireDate")))){
+                    eorEmployeeClientRehire.setRehireDate((String) input.get("rehireDate"));
+                }
+                if(!"".equals(CommonUtil.nullCheck((String) input.get("clientHireDate")))){
+                    eorEmployeeClientRehire.setClientHireDate((String) input.get("clientHireDate"));
+                }
                 eorEmployeeClientRehire.setUpdateDatetime(new Date());
                 eorEmployeeClientRehire.setDeleted(0);
                 eorEmployeeClientRehire.setSource((String) input.get("source"));
