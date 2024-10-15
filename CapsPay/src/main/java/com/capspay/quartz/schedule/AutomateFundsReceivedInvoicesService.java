@@ -77,6 +77,7 @@ public class AutomateFundsReceivedInvoicesService {
 	PreInvoiceAuditDao preInvoiceAuditDao;
 
 	public String processFundsReceivedInvoicesAutomation() {
+		XSSFWorkbook workbook = null;
 		try {
 			int isCheckIntervalEnabled = 0;
 			String scheduleStatus = environment.getProperty("AUTO_FUNDS_REC_INV_JOB");
@@ -118,7 +119,7 @@ public class AutomateFundsReceivedInvoicesService {
 				if(!unMatchedList.isEmpty()) {
 					logger.info("Started Generating file for unmatched invoice List data " + format.format(date));
 					String filename = "fundsReceivedUnmatchedList"+"_"+DateUtil.getCurrentDateByFormat("yyyy_MM_dd_hh_mm_ss")+".xlsx" ;
-					XSSFWorkbook workbook = new XSSFWorkbook();
+					workbook = new XSSFWorkbook();
 					XSSFSheet sheet = workbook.createSheet("fundsReceivedUnmatchedList");
 					int rowCount = 0;
 					Row header = sheet.createRow(0);
@@ -132,9 +133,8 @@ public class AutomateFundsReceivedInvoicesService {
 						dataRow.createCell(2).setCellValue(rowData.getInvoiceAmount().doubleValue());
 					}
 					FileOutputStream out = new FileOutputStream(
-							new File(environment.getProperty("FILESERVER_OUTPATH")+"/"+filename));
+							new File(environment.getProperty("FILESERVER_OUTPATH")+File.separator+filename));
 					workbook.write(out);
-					workbook.close();
 					logger.info("Completed Generating file for unmatched invoice List data " + format.format(date));
 					sendMailUnprocessedFile(filename);
 				}
@@ -168,6 +168,15 @@ public class AutomateFundsReceivedInvoicesService {
 			emailService.sendEmail(toAddresses, null, subject,
 					"Schedule job failed due to Error : " + e.getLocalizedMessage());
 
+		}finally {
+			if(workbook != null) {
+				try {
+					workbook.close();
+				} catch (Exception e) {
+					logger.error("Error occurred in closing the workbook");
+					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				}
+			}
 		}
 		return null;
 	}
@@ -175,7 +184,7 @@ public class AutomateFundsReceivedInvoicesService {
 	private void sendMailUnprocessedFile(String filename) {
 		FileAttachmentDto fileAttachDto = new FileAttachmentDto();
 		fileAttachDto.setFileName(filename);
-		fileAttachDto.setFile(new File(environment.getProperty("FILESERVER_OUTPATH")+"/"+filename));
+		fileAttachDto.setFile(new File(environment.getProperty("FILESERVER_OUTPATH")+File.separator+filename));
 		List<FileAttachmentDto> fileAttachList = new ArrayList<FileAttachmentDto>();
 		fileAttachList.add(fileAttachDto);
 		String subject = EMPTY_STRING;

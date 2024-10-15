@@ -1980,7 +1980,7 @@ public class ExternalController extends ErrorHandlingController {
                                             StringBuilder msg = new StringBuilder();
                                             for(ClientCoordinatorDto coordinator : coordinatorList) {
                                                 String subject = "File review completed for batch - "+batchId;
-                                                msg.append("Hi "+coordinator.getClientCoordinatorName()+",\n\nReview of timecards for batch "+batchId+" is completed.");
+                                                msg.append("Hi ").append(coordinator.getClientCoordinatorName()).append(",\n\nReview of timecards for batch ").append(batchId).append(" is completed.");
                                                 msg.append(" Please perform the needful updates.").append("\n" );
                                                 msg.append("\n\nThanks,\nCapsPay Team");
                                                 automationTimecardService.sendEmail(coordinator.getEmail(), subject, msg.toString());
@@ -3555,7 +3555,7 @@ public class ExternalController extends ErrorHandlingController {
         }
         for (ProjectLocationResponse response : responseListVo) {
             if (response.getIsSuccess() == 0) {
-                exceptionMsg.append(response.getMessage() + "\n");
+                exceptionMsg.append(response.getMessage()).append( "\n");
             }
         }
         if (exceptionMsg.length() > 0) {
@@ -4431,11 +4431,11 @@ public class ExternalController extends ErrorHandlingController {
             }
 
             for (int i = 0; i < timecardHeaderIds.size(); i++) {
-                timecards.append(i == 0 ? timecardHeaderIds.get(i) : ", " + timecardHeaderIds.get(i));
+                timecards.append(i == 0 ? timecardHeaderIds.get(i) : ", ").append(timecardHeaderIds.get(i));
             }
 
             String validation = timecardService.validateMoveTimecards(targetBatchId, sourceBatchId, timecardHeaderIds);
-            if (!"".equals(CommonUtil.nullCheck(validation))) {
+            if (!"".equalsIgnoreCase(CommonUtil.nullCheck(validation))) {
                 throw new Exception(validation);
             }
             timecardDao.moveTimecardsToOtherBatch(timecards.toString(), targetBatchId, updateUser);
@@ -4620,7 +4620,7 @@ public class ExternalController extends ErrorHandlingController {
             }
 
             for (int i = 0; i < timecardHeaderIds.size(); i++) {
-                timecards.append(i == 0 ? timecardHeaderIds.get(i) : ", " + timecardHeaderIds.get(i));
+                timecards.append(i == 0 ? timecardHeaderIds.get(i) : ", ").append(timecardHeaderIds.get(i));
             }
             if (userService.isExternalUser(updateUser, null, null) != 1) {
                 throw new Exception("Invalid User");

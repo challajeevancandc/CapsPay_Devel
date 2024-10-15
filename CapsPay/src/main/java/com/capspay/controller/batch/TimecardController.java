@@ -1085,12 +1085,12 @@ public class TimecardController extends ErrorHandlingController {
 				clientUserEmailDto = timecardDao.getBatchDetailsForClientAdmin(batchId,createdBy);
 				if(clientUserEmailDto!=null) {
 					subject = "Payroll uploaded on external portal for " + batchId;
-					msg.append("Hello,\n\nThe client administrator for project " + clientUserEmailDto.getProjectName() + " has uploaded payroll for following batch").append("\n\n");
-					msg.append("Client: " + clientUserEmailDto.getClientName()).append("\n\n");
-					msg.append("Client ID: " + clientUserEmailDto.getClientId()).append("\n\n");
-					msg.append("Batch Submitted By: " + clientUserEmailDto.getUserId()).append("\n\n");
-					msg.append("Batch Description: " + clientUserEmailDto.getBatchDescription()).append("\n\n");
-					msg.append("Batch Number: " + batchId).append("\n\n");
+					msg.append("Hello,\n\nThe client administrator for project ").append(clientUserEmailDto.getProjectName()).append(" has uploaded payroll for following batch").append("\n\n");
+					msg.append("Client: ").append(clientUserEmailDto.getClientName()).append("\n\n");
+					msg.append("Client ID: ").append(clientUserEmailDto.getClientId()).append("\n\n");
+					msg.append("Batch Submitted By: ").append(clientUserEmailDto.getUserId()).append("\n\n");
+					msg.append("Batch Description: ").append(clientUserEmailDto.getBatchDescription()).append("\n\n");
+					msg.append("Batch Number: ").append(batchId).append("\n\n");
 					msg.append("\nThanks\nCapsPay Team");
 					coordList = coordinatorDao.getClientCoordinatorListForClient(clientUserEmailDto.getClientId());
                     if (coordList != null && !coordList.isEmpty()) {
