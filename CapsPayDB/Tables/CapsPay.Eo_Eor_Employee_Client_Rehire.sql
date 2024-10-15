@@ -89,7 +89,7 @@ SET NOCOUNT ON
               OR ISNULL(id.Max_Accrual_Per_Year, 0) != ISNULL(dd.Max_Accrual_Per_Year, 0)
               OR ISNULL(id.Client_Term_Date_1, '') != ISNULL(dd.Client_Term_Date_1, '')
               OR ISNULL(id.Client_Term_Date_2, '') != ISNULL(dd.Client_Term_Date_2, '')
-			  OR ISNULL(id.Source, '') != ISNULL(id.Source, '')
+			  OR ISNULL(id.Source, '') != ISNULL(dd.Source, '')
           );
 END;
 
