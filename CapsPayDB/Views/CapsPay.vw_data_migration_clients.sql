@@ -1,10 +1,7 @@
---SELECT * FROM CapsPay.vw_data_migration_clients where production_comp = 6463 --and Client_Id = 14009
---SELECT * FROM CapsPay.vw_data_migration_clients where org_company_id like 'ESPN%'
---select Client_Id, Client_Name, Am_Customer_Num, Is_Deleted, Parent_Client_Org_Id, Client_Parent_Id, Is_Active from capspay.Cl_Client where Am_Customer_Num IN ('TEST01','ANON01','CMSP02','HUNG01','PULC01','RADM01','RSAU01')
---SELECT production_comp, count(*) FROM [CapsPay].[vw_data_migration_clients] 
---group by production_comp
---having count(*) > 1
-
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE OR ALTER VIEW [CapsPay].[vw_data_migration_clients]
 AS
@@ -22,7 +19,7 @@ WITH CTE AS (
 	NULL as county_code,
 	B.State as [state],
 	B.Zip as zip_code,
-	ISNULL(B.Contact_Last_Name,'') + ',' + ISNULL(B.Contact_First_Name,'') as attention,  
+	LEFT(ISNULL(B.Contact_Last_Name,'') + ',' + ISNULL(B.Contact_First_Name,''), 30) as attention,  
 	CASE
 		WHEN LEN(ISNULL(COALESCE(B.Phone1, B.Phone2), '')) = 10 THEN CONCAT('(',SUBSTRING(ISNULL(COALESCE(B.Phone1, B.Phone2), ''),1,3),') ', SUBSTRING(ISNULL(COALESCE(B.Phone1, B.Phone2), ''),4,3),'-', SUBSTRING(ISNULL(COALESCE(B.Phone1, B.Phone2), ''),7,4)) 
 		WHEN LEN(ISNULL(COALESCE(B.Phone1, B.Phone2), '')) BETWEEN 4 AND 9 THEN ISNULL(COALESCE(B.Phone1, B.Phone2), '')
@@ -33,7 +30,7 @@ WITH CTE AS (
 		WHEN LEN(ISNULL(B.Fax, '')) BETWEEN 4 AND 9 THEN ISNULL(B.Fax, '')
 		ELSE ''
 	END as fax_number,
-	ISNULL(B.Contact_Last_Name,'') + ',' + ISNULL(B.Contact_First_Name,'') as ar_contact,
+	LEFT(ISNULL(B.Contact_Last_Name,'') + ',' + ISNULL(B.Contact_First_Name,''), 30) as ar_contact,
 	CASE
 		WHEN LEN(ISNULL(COALESCE(B.Phone1, B.Phone2), '')) = 10 THEN CONCAT('(',SUBSTRING(ISNULL(COALESCE(B.Phone1, B.Phone2), ''),1,3),') ', SUBSTRING(ISNULL(COALESCE(B.Phone1, B.Phone2), ''),4,3),'-', SUBSTRING(ISNULL(COALESCE(B.Phone1, B.Phone2), ''),7,4)) 
 		WHEN LEN(ISNULL(COALESCE(B.Phone1, B.Phone2), '')) BETWEEN 4 AND 9 THEN ISNULL(COALESCE(B.Phone1, B.Phone2), '')
@@ -44,18 +41,18 @@ WITH CTE AS (
 		WHEN LEN(ISNULL(B.Fax, '')) BETWEEN 4 AND 9 THEN ISNULL(B.Fax, '')
 		ELSE ''
 	END as ar_fax_number,
-	NULL as production_type,
+	CASE WHEN P.Product_Line_Id = 2 THEN 'CT' WHEN P.Product_Line_Id = 6 THEN 'TOUR' END as production_type,		--TTCO migration: Music Tour = TOUR, Commercial = CT
 	IIF(LEN(ISNULL(C.Fein_Number, '')) > 2, CONCAT(LEFT(C.Fein_Number, 2), '-', RIGHT(C.Fein_Number, 7)), C.Fein_Number) as federal_tax_id,
 	NULL as cl_employer_id,
-	NULL as is_cle,
+	'N' as is_cle,		--TTCO migration
 	NULL as fringe_table_id,
 	NULL as agreement_number,
-	NULL as fee_schedule,
-	NULL as inv_form_code,
+	'1General' as fee_schedule,		--TTCO migration
+	'MCA' as inv_form_code,
 	NULL as standard_reports,
-	NULL as std_reports_text,
+	'fringe,ckstub' as std_reports_text,	--TTCO migration
 	NULL as edit_reports,
-	NULL as edit_reports_txt,
+	'fringe,tcverdne' as edit_reports_txt,	--TTCO migration
 	NULL as billing_office,
 	NULL as billing_company,
 	NULL as print_location,
@@ -96,16 +93,16 @@ WITH CTE AS (
 		WHEN C.Credit_Terms = 'PREPY DRDN' THEN 'Pre-Payment'
 		ELSE 'N/A'
 	END as payment_terms,
-	'A' as client_status,
+	'P' as client_status,		-- 'P' for TTCO migration, 'A' for Caps migration to PRUS
 	NULL as client_prod_num,
 	'N' as dead_beat,
-	NULL as collapse_project,
+	'N' as collapse_project,	--TTCO migration
 	'N' as combine_checks,
 	NULL as labor_relations,
 	NULL as account_mask,
 	NULL as last_project_num,
 	'N' as accrue_vacation,
-	NULL as accrue_holiday,
+	'Y' as accrue_holiday,
 	NULL as accrue_vh_nonaff,
 	NULL as use_rec_rate,
 	NULL as market_remarks,
@@ -143,7 +140,7 @@ WITH CTE AS (
 	NULL as check_name,
 	NULL as resid_agreement,
 	NULL as pslone_agreement,
-	NULL as must_key_clprdnm,
+	'N' as must_key_clprdnm,
 	NULL as work_comp_policy,
 	D.GL_Expiration_Date as gen_liab_exp_dt,
 	D.GL_Expiration_Start_Date as gen_liab_eff_dt,
@@ -357,7 +354,7 @@ WITH CTE AS (
 	NULL as ff7_digits,
 	NULL as ff8_digits,
 	NULL as occlist_id,
-	NULL as ach_dest_code,
+	'BOA' as ach_dest_code,
 	NULL as rt_number_8,
 	NULL as rt_chk_digit,
 	NULL as acct_number,
@@ -371,11 +368,12 @@ WITH CTE AS (
 	C.Am_Customer_Num as org_company_id,
 	NULL as ach_cons_email,
 	NULL as pr_priority_ovrd,
+	'NONE' as sales_client_id,
 	ROW_NUMBER() OVER (PARTITION BY C.Client_Id ORDER BY S.Effective_Date desc) AS Seq  --if there are 2 sales people select the latest one 
 	FROM CapsPay.Cl_Client C WITH (NOLOCK)  
 	LEFT JOIN CapsPay.Cl_Client_Billing_Contact B WITH (NOLOCK) ON B.Client_Id = C.Client_Id and B.Is_Deleted = 0 AND B.Addr_Type = 'P' 
 	LEFT JOIN CapsPay.Cl_Client_Coi D WITH (NOLOCK) ON D.Client_Id = C.Client_Id and D.Is_Deleted = 0
-	INNER JOIN Capspay.Pr_Invoice_Group I WITH (NOLOCK) ON I.Client_Id = C.Client_Id AND I.Is_Deleted = 0 AND I.Is_Sent_To_Accounting = 1 AND YEAR(I.Pay_Date) >= 2024
+	--INNER JOIN Capspay.Pr_Invoice_Group I WITH (NOLOCK) ON I.Client_Id = C.Client_Id AND I.Is_Deleted = 0 AND I.Is_Sent_To_Accounting = 1 AND YEAR(I.Pay_Date) >= 2024   --comment this for TTCO migration, uncomment for Caps migration to PRUS
 	INNER JOIN CapsPay.Aa_Tca_Hierarchy T WITH (NOLOCK) ON T.cc_prodco = C.cc_prodco and T.Is_Deleted = 0
 	INNER JOIN CapsPay.Ax_Product_Line P WITH (NOLOCK) ON P.Product_Line_Id = C.Product_Line_Id AND P.Is_Deleted = 0
 	LEFT JOIN Capspay.Cl_Client C1 WITH (NOLOCK) ON C1.Client_ID = C.Client_Parent_ID AND C1.Is_Deleted = 0  -- child clients
@@ -384,6 +382,8 @@ WITH CTE AS (
 	WHERE 1=1
 	AND C.Is_Deleted = 0
 	AND C.Is_Active = 1
+	AND T.Org_Type = 'TEAM'
+	/* reusing the view for TTCO migration, uncomment these for Caps to PRUS migration
 	AND P.Product_Line IN ('ff','tv','ott')	-- FTVS clients only
 	--Exclude these parent clients and their child clients 
 	AND ISNULL(C1.Am_Customer_Num, C.Am_Customer_Num) NOT IN ('TEST01','ANON01','CMSP02','HUNG01','PULC01','RADM01','RSAU01')
@@ -396,6 +396,7 @@ WITH CTE AS (
 	AND C.Am_Customer_Num NOT LIKE ('RSAU%')
 	AND C.Am_Customer_Num NOT LIKE ('RADM%')
 	AND C.Am_Customer_Num NOT LIKE ('LERY%')
+	*/
 )
 
 SELECT [Client_Id]
@@ -706,6 +707,7 @@ SELECT [Client_Id]
       ,[org_company_id]
       ,[ach_cons_email]
       ,[pr_priority_ovrd]
+	  ,[sales_client_id]
 FROM CTE WITH (NOLOCK) 
 WHERE Seq = 1
 
