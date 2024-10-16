@@ -15,4 +15,5 @@ public interface ClientEmployeeService {
 	
 	public List<EorClientEmployeeDto> getClientEmployeeSearchList(Integer clientId, Integer projectId, String lastName, String firstName, String sscn, Integer eorId) throws Exception;
 
+	EorClientEmployeeDto getEorEmployeeTypeDetails(Integer eorEmployeeId, Integer clientId) throws Exception;
 }

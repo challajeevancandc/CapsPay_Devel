@@ -598,5 +598,14 @@
 		   			OR usr.Is_External_For_All_Clients = 1
 				)
 	</select>
+
+	<select id="getUserNameByUserId" parameterType="java.lang.Integer" resultType="java.lang.String">
+		SELECT
+			usr.User_Id as userName
+		FROM CapsPay.Sys_Security_User usr WITH (NOLOCK)
+		WHERE usr.Is_Deleted = 0
+		  AND usr.Is_Active = 1
+		  AND usr.Security_User_Id = #{securityUserId}
+	</select>
 </mapper>
 

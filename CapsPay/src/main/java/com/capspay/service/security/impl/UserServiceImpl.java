@@ -221,13 +221,14 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 				}
 			}
 
-			if (securityUserDto.getIsExternalUser() == 1  && CommonUtil.nullCheck(securityUserDto.getSecurityUserId()) == 0) {
-				sendMailForExternalUser(securityUserDto.getUserId(), securityUserDto.getClientId(), securityUserDto.getProjectId(), securityUserDto.getEmail());
-
-			}
-			// Sending mail
-			if (otp != null) {
-				sendResetPassword(securityUserDto.getEmail(), ApplicationConstants.EMPTY_STRING, securityUserDto.getUserId(), otp, securityUserDto.getClientId(), securityUserDto.getIsOktaExternal());
+			if(!securityUserDto.getIsDataMigration()){
+				if (securityUserDto.getIsExternalUser() == 1  && CommonUtil.nullCheck(securityUserDto.getSecurityUserId()) == 0) {
+					sendMailForExternalUser(securityUserDto.getUserId(), securityUserDto.getClientId(), securityUserDto.getProjectId(), securityUserDto.getEmail());
+				}
+				// Sending OTP mail
+				if (otp != null) {
+					sendResetPassword(securityUserDto.getEmail(), ApplicationConstants.EMPTY_STRING, securityUserDto.getUserId(), otp, securityUserDto.getClientId(), securityUserDto.getIsOktaExternal());
+				}
 			}
 
 			BeanUtils.copyProperties(user, securityUserDto);
@@ -516,7 +517,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 	}
 		
 	@Override
-	public Integer isExternalUser(Integer securityUserId, Integer clientId, Integer projectId) {
+	public Integer isExternalUser(Integer securityUserId, Integer clientId, Integer projectId) throws Exception {
 		Integer isExternalUser;
 		if(clientId==null && projectId!=null){
 			Map<String, Object> clientDetails = projectDao.getClientDetailsByProjectId(projectId);
@@ -524,7 +525,18 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 				clientId = (Integer) clientDetails.get("clientId");
 			}
 		}
+
 		isExternalUser = userDao.isExternalUser(securityUserId, clientId, projectId);
+		if(isExternalUser == null){
+			throw new Exception("Invalid User");
+		}
 		return CommonUtil.nullCheck(isExternalUser);
+	}
+
+	@Override
+	public String getUserNameByUserId(Integer securityUserId) throws Exception {
+		String userName = null;
+		userName = userDao.getUserNameByUserId(securityUserId);
+		return userName;
 	}
 }

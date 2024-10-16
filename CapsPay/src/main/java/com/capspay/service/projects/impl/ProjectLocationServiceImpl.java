@@ -369,7 +369,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 	
 	@Override
 	public AddressVerificationData getSymmetryAddress(AddressVerificationData avd) throws STEException {
-		return addressVerificationService.geoCodeAddress(avd);
+		return addressVerificationService.geoCodeAddressNew(avd);
 	}
 	
 	
@@ -404,8 +404,8 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 		if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectLocation.getAddress1())) && CommonUtil.nullCheck(projectLocation.getAddress1()).length() > 40) {
 			message = message + (message.length() > 0 ? " | " : "") + "Address1 cannot exceed 40 characters";
 		}
-		if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectLocation.getZip())) && CommonUtil.nullCheck(projectLocation.getZip()).length() > 5) {
-			message = message + (message.length() > 0 ? " | " : "") + "Zip cannot exceed 5 characters";
+		if (!ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(projectLocation.getZip())) && CommonUtil.nullCheck(projectLocation.getZip()).length() > 10) {
+			message = message + (message.length() > 0 ? " | " : "") + "Zip cannot exceed 10 characters";
 		}
 		return message;
 	}
@@ -508,4 +508,10 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 		}
 		return responseListVo;
 	}
+
+	@Override
+	public void addAllLocationAsProjectLocation (Integer projectId, Integer updateUser) throws Exception{
+		projectLocationDao.insertAllLocations(projectId,updateUser);
+	}
+
 }

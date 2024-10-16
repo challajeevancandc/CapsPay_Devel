@@ -46,6 +46,8 @@ public class AddressVerificationData implements Serializable {
 	
 	String pSDCode;	
 	String pSDRate;
+
+	String locationCodeFull;
 	
 	public String getOriginalAddress() {
 		return originalAddress;
@@ -317,6 +319,14 @@ public class AddressVerificationData implements Serializable {
 
 	public void setpSDRate(String pSDRate) {
 		this.pSDRate = pSDRate;
+	}
+
+	public String getLocationCodeFull() {
+		return locationCodeFull;
+	}
+
+	public void setLocationCodeFull(String locationCodeFull) {
+		this.locationCodeFull = locationCodeFull;
 	}
 
 }

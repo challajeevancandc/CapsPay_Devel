@@ -129,7 +129,7 @@
 	        LEFT OUTER JOIN capspay.cl_department dpt WITH ( NOLOCK ) ON dpt.department_id = t1.department_id AND dpt.is_deleted=0
 	WHERE   t1.is_deleted = 0
 	        AND t1.client_id = #{clientId}
-			AND (t3.Client_Id IS NULL OR t3.Client_Id=t1.Client_Id)
+			AND (t3.Client_Id IS NULL OR t3.Client_Id=t1.Client_Id OR t3.Is_External_For_All_Clients=1)
 			AND EXISTS (SELECT 1 FROM CapsPay.Sys_Security_User WHERE Security_User_Id=#{userId}
 						AND Is_Deleted=0 AND Is_Active=1);
 	        

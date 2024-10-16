@@ -3161,7 +3161,7 @@ SELECT     '02-feedtot' AS record_type,
                       AND frl.is_incl_gross = 0), 1, 0) AS is_dga,
                  fr_type.fringe_sub_type,
                  fr_type.description AS fringe_type_desc,
-				 CONVERT(DECIMAL(16,2),iif(tcf.calc_by = '%',tcf.fringe_rate * 100,tcf.fringe_rate)) AS display_rate,
+				 CONVERT(DECIMAL(16,4),iif(tcf.calc_by = '%',tcf.fringe_rate * 100,tcf.fringe_rate)) AS display_rate,
                  isnull(lkp.description, tcf.calc_by) AS display_rate_type,
                  0 AS emp_days,
                  iif(isnull(lkp.description, tcf.calc_by) = 'Per Day', tcf.fringe_quantity, 0) AS pension_days,
@@ -3185,7 +3185,7 @@ SELECT     '02-feedtot' AS record_type,
 				 tcf.Timecard_Header_Id,
 				 tcf.Timecard_Day_Id,
 				 pb.Batch_Id AS batchid,
-				 CONVERT(DECIMAL(16,2),IIF(tcf.calc_by = '%',tcf.Er_Match_Max_Percent * 100, tcf.Er_Match_Max_Percent)) AS Er_Match_Max_Percent,
+				 CONVERT(DECIMAL(16,4),IIF(tcf.calc_by = '%',tcf.Er_Match_Max_Percent * 100, tcf.Er_Match_Max_Percent)) AS Er_Match_Max_Percent,
 				 fr_type.Is_401K
 				INTO  #tmp_fringe_results_details_sub1
 FROM       #tmp_tch_keys tchk

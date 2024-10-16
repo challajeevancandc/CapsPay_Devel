@@ -5165,11 +5165,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				Helper.showMessage('Info', "SSN must be 9 digits.", null, Ext.MessageBox.INFO);
 				return;
 			}
-			if(me.isExternalUser == 0 || me.crewTimecardData.payrollSourceId == 10 ){
-				if(crewTimecardData.isPEDraft == 0 && crewTimecardData.isCEDraft == 0){
-					crewTimecardData.ssn = me.lookupReference('ssnField').getValue();
-					crewTimecardData.lastName = me.lookupReference('lastNameField').getValue();
-					if(crewTimecardData.lastName!=null)
+			if(crewTimecardData.isPEDraft == 0 && crewTimecardData.isCEDraft == 0){
+				crewTimecardData.ssn = me.lookupReference('ssnField').getValue();
+				crewTimecardData.lastName = me.lookupReference('lastNameField').getValue();
+				if(crewTimecardData.lastName!=null)
 					{
 						crewTimecardData.lastName=crewTimecardData.lastName.trim();
 					}
@@ -5194,11 +5193,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					}
 					crewTimecardData.occupationId = null;
 				}
-				crewTimecardData.ssn = me.lookupReference('ssnField').getValue();
-				if (me.isExternalUser == 0) {
+				/*crewTimecardData.ssn = me.lookupReference('ssnField').getValue();
 					crewTimecardData.lastName = me.lookupReference('lastNameField').getValue();
-					crewTimecardData.firstName = me.lookupReference('firstNameField').getValue();
-				}
+					crewTimecardData.firstName = me.lookupReference('firstNameField').getValue();*/
 				if(crewTimecardData.isPEDraft == 1 || crewTimecardData.isCEDraft == 1){
 					crewTimecardData.ssn = me.lookupReference('ssnField').getValue();
 					crewTimecardData.lastName = me.lookupReference('lastNameField').getValue();
@@ -5226,7 +5223,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						return;
 					}
 				}
-			}
 
 			var isForcePremOtBased10 = me.lookupReference('jobTitleCombo').selection.data.isForcePremOtBased10;
 			var isClientIgnorePremiumOt = me.lookupReference('jobTitleCombo').selection.data.ignorePremiumOt;

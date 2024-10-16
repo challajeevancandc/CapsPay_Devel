@@ -10,6 +10,7 @@ public class AutomationInput {
 	private Integer payrollInputType;
 	private Integer ipcpUser;
 	private String emptyFileKey;
+	private String comments;
 	
 
 	public AutomationInput() {}
@@ -77,5 +78,12 @@ public class AutomationInput {
 	public void setEmptyFileKey(String emptyFileKey) {
 		this.emptyFileKey = emptyFileKey;
 	}
-	
+
+	public String getComments() {
+		return comments;
+	}
+
+	public void setComments(String comments) {
+		this.comments = comments;
+	}
 }

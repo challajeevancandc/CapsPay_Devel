@@ -80,7 +80,7 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 					+ ApplicationConstants.STR_COMMA_SPACE
 					+ locationDto.getZip());
 
-			avd = addressVerificationService.geoCodeAddress(avd);
+			avd = addressVerificationService.geoCodeAddressNew(avd);
 
 			if (avd.isGeoCoded()) {
 				locationDto.setAddress1(avd.getNormalizedAddress1());

@@ -43,6 +43,7 @@ import com.capspay.dto.timecard.*;
 import com.capspay.model.client.Project;
 import com.capspay.model.common.Country;
 import com.capspay.model.eor.EorEmployeeData;
+import com.capspay.model.eor.EorEmployeeMailingAddress;
 import com.capspay.model.gtn.InvoiceGroupTotals;
 import com.capspay.model.projects.PayrollInput;
 import com.capspay.model.projects.ProjectLocation;
@@ -55,6 +56,7 @@ import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.queue.rabbit.ConsumerProcessService;
 import com.capspay.service.awsS3.S3Service;
 import com.capspay.service.batch.TimecardService;
+import com.capspay.service.client.ClientEmployeeService;
 import com.capspay.service.client.ClientService;
 import com.capspay.service.client.ProjectService;
 import com.capspay.service.common.NoteService;
@@ -64,6 +66,7 @@ import com.capspay.service.eor.impl.EmployeeType;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnService;
 import com.capspay.service.projects.BatchService;
+import com.capspay.service.projects.ProjectEmployeeService;
 import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.service.security.UserService;
@@ -283,6 +286,12 @@ public class ExternalController extends ErrorHandlingController {
 
  	@Autowired
     ClientCoordinatorDao coordinatorDao;
+
+    @Autowired
+    private ClientEmployeeService clientEmployeeService;
+
+    @Autowired
+    private ProjectEmployeeService projectEmployeeService;
 
     @RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -507,18 +516,24 @@ public class ExternalController extends ErrorHandlingController {
         String methodName = new Throwable().getStackTrace()[0].getMethodName();
         PayrollInput payrollInput = new PayrollInput();
         ObjectMapper mapper = new ObjectMapper();
+        Long lastPayrollInputId = null;
+        Boolean isDataMigration = eorEmployeeDataDto.getIsDataMigration();
+
         payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeDataDto));
         payrollInput.setPayrollInputSource(eorEmployeeDataDto.getSource());
         payrollInput.setPayrollInputType("EorEmployeeData");
+        payrollInput.setIsErrored(0);
+        payrollInput.setIsProcessed(0);
         try {
-            payrollInput.setIsErrored(0);
-            payrollInput.setIsProcessed(1);
-            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());
-            Long lastPayrollInputId = payrollInput.getPayrollInputId();
+            if(!isDataMigration){
+                payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());
+                lastPayrollInputId = payrollInput.getPayrollInputId();
+                eorEmployeeDataDto.setLastPayrollInputId(lastPayrollInputId);
+            }
+
             eorEmployeeDataDto.setFirstName(eorEmployeeDataDto.getFirstName().toUpperCase());
             eorEmployeeDataDto.setLastName(eorEmployeeDataDto.getLastName().toUpperCase());
             eorEmployeeDataDto.setIsFMSRequest(1);
-            eorEmployeeDataDto.setLastPayrollInputId(lastPayrollInputId);
             if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getSource()))) {
                 throw new Exception(ApplicationConstants.EmptySource);
             }
@@ -816,9 +831,10 @@ public class ExternalController extends ErrorHandlingController {
                     eorEmployeeDataDto.setMessage("Success");
                 }
                 payrollInput.setPayrollInputSent(new Gson().toJson(eorEmployeeDataDto));
-                payrollInput.setIsErrored(0);
                 payrollInput.setIsProcessed(1);
-                payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());
+                if(!isDataMigration){
+                    payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());
+                }
                 return eorEmployeeDataDto;
             } else {
                 if (eorEmployeeDataDto.getEorId() == null && eorEmployeeDataDto.getProjectId() != null && eorEmployeeDataDto.getProjectId() > 0) {
@@ -919,20 +935,22 @@ public class ExternalController extends ErrorHandlingController {
             }
             eorEmployeeDataDto = this.eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
             payrollInput.setPayrollInputSent(new Gson().toJson(eorEmployeeDataDto));
-            payrollInput.setIsErrored(0);
             payrollInput.setIsProcessed(1);
-            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());
-            return eorEmployeeDataDto;
         } catch (Exception e) {
             //	payrollInput.setException(e.getLocalizedMessage());
             String errorMessage = "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + e.getMessage();
             payrollInput.setException(ExceptionUtils.getStackTrace(e));
             payrollInput.setIsErrored(1);
-            payrollInput.setIsProcessed(0);
-            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());
+            if(!isDataMigration){
+                payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());
+            }
             //	commonDao.saveAPILog(methodName,"Exception", "Exception Message : "+e.getMessage()+" eorEmployeeDataDto User ID", eorEmployeeDataDto.getUpdateUser().toString());
             throw e;
         }
+        if(!isDataMigration){
+            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());
+        }
+        return eorEmployeeDataDto;
     }
 
     private EorEmployeeCorporationDto verifyAndUpdateCorpStateDetails(EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
@@ -1012,17 +1030,22 @@ public class ExternalController extends ErrorHandlingController {
         String methodName = new Throwable().getStackTrace()[0].getMethodName();
         PayrollInput payrollInput = new PayrollInput();
         ObjectMapper mapper = new ObjectMapper();
+        Boolean isDataMigration = false;
+
+        eorEmployeeW4StateList = encodeClassList(new TypeReference<List<EorEmployeeW4StateParamDto>>() {}, eorEmployeeW4StateList);
+
         payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeW4StateList));
         payrollInput.setPayrollInputSource(eorEmployeeW4StateList.get(0).getUpdateUser() + "");
         payrollInput.setPayrollInputType("EorEmployeeW4State");
+        payrollInput.setIsErrored(0);
+        payrollInput.setIsProcessed(0);
         try {
-            payrollInput.setIsErrored(0);
-            payrollInput.setIsProcessed(1);
-            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeW4StateList.get(0).getUpdateUser());
-            Long lastPayrollInputId = payrollInput.getPayrollInputId();
-            eorEmployeeW4StateList.forEach(lastPayrollInput -> lastPayrollInput.setLastPayrollInputId(lastPayrollInputId));
-            eorEmployeeW4StateList = encodeClassList(new TypeReference<List<EorEmployeeW4StateParamDto>>() {
-            }, eorEmployeeW4StateList);
+            isDataMigration = eorEmployeeW4StateList.stream().anyMatch(e -> e.getIsDataMigration());
+            if(!isDataMigration){
+                payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeW4StateList.get(0).getUpdateUser());
+                Long lastPayrollInputId = payrollInput.getPayrollInputId();
+                eorEmployeeW4StateList.forEach(lastPayrollInput -> lastPayrollInput.setLastPayrollInputId(lastPayrollInputId));
+            }
             eorEmployeeW4StateList = this.eorEmployeeService.saveOrUpdateEorEmployeeW4State(eorEmployeeW4StateList);
             if (eorEmployeeW4StateList != null && !eorEmployeeW4StateList.isEmpty()) {
                 boolean currentW4 = false;
@@ -1043,20 +1066,22 @@ public class ExternalController extends ErrorHandlingController {
                 }
             }
             payrollInput.setPayrollInputSent(new Gson().toJson(eorEmployeeW4StateList));
-            payrollInput.setIsErrored(0);
             payrollInput.setIsProcessed(1);
-            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeW4StateList.get(0).getUpdateUser());
-            return eorEmployeeW4StateList;
         } catch (Exception e) {
             //payrollInput.setException(e.getLocalizedMessage());
             String errorMessage = "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + e.getMessage();
             payrollInput.setException(ExceptionUtils.getStackTrace(e));
             payrollInput.setIsErrored(1);
-            payrollInput.setIsProcessed(0);
-            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeW4StateList.get(0).getUpdateUser());
+            if(!isDataMigration){
+                payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeW4StateList.get(0).getUpdateUser());
+            }
             //commonDao.saveAPILog(methodName,"Exception", "Exception Message : "+e.getMessage()+" eorEmployeeDataDto User ID", eorEmployeeW4StateList.get(0).getUpdateUser()+"");
             throw e;
         }
+        if(!isDataMigration){
+            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeW4StateList.get(0).getUpdateUser());
+        }
+        return eorEmployeeW4StateList;
     }
 
     @RequestMapping(value = "/fmsController/saveOrUpdateEorEmployeeDeduction", method = RequestMethod.POST, headers = "Accept=application/json")
@@ -1107,17 +1132,23 @@ public class ExternalController extends ErrorHandlingController {
         String methodName = new Throwable().getStackTrace()[0].getMethodName();
         PayrollInput payrollInput = new PayrollInput();
         ObjectMapper mapper = new ObjectMapper();
+        Long lastPayrollInputId = null;
+        String errorMessage = "";
+        Boolean isDataMigration = false;
+
+        eorEmployeeDirectDepositDto = encodeClassList(new TypeReference<List<EorEmployeeDirectDepositDto>>() {}, eorEmployeeDirectDepositDto);
+
         payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeDirectDepositDto));
         payrollInput.setPayrollInputSource(eorEmployeeDirectDepositDto.get(0).getUpdateUser() + "");
         payrollInput.setPayrollInputType("EorEmployeeDD");
+        payrollInput.setIsErrored(0);
+        payrollInput.setIsProcessed(0);
         try {
-            payrollInput.setIsErrored(0);
-            payrollInput.setIsProcessed(1);
-            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
-            Long lastPayrollInputId = payrollInput.getPayrollInputId();
-            String errorMessage = "";
-            eorEmployeeDirectDepositDto = encodeClassList(new TypeReference<List<EorEmployeeDirectDepositDto>>() {
-            }, eorEmployeeDirectDepositDto);
+            isDataMigration = eorEmployeeDirectDepositDto.stream().anyMatch(e -> e.getIsDataMigration());
+            if(!isDataMigration){
+                payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
+                lastPayrollInputId = payrollInput.getPayrollInputId();
+            }
             errorMessage = this.eorEmployeeService.validateEorEmployeeDirectDepositData(eorEmployeeDirectDepositDto);
             if (StringUtils.isEmpty(errorMessage)) {
                 if (eorEmployeeDirectDepositDto.get(0).getEorEmployeePaymentId() == null || eorEmployeeDirectDepositDto.get(0).getEorEmployeePaymentId() < 1) {
@@ -1130,25 +1161,28 @@ public class ExternalController extends ErrorHandlingController {
                         break;
                     }
                 }
-                eorEmployeeDirectDepositDto.forEach(lastPayrollInput -> lastPayrollInput.setLastPayrollInputId(lastPayrollInputId));
+                Long finalLastPayrollInputId = lastPayrollInputId;
+                eorEmployeeDirectDepositDto.forEach(lastPayrollInput -> lastPayrollInput.setLastPayrollInputId(finalLastPayrollInputId));
                 eorEmployeeService.saveOrUpdateEorEmployeeDirectDeposit(eorEmployeeDirectDepositDto);
                 payrollInput.setPayrollInputSent(new Gson().toJson(eorEmployeeDirectDepositDto));
-                payrollInput.setIsErrored(0);
                 payrollInput.setIsProcessed(1);
-                payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
                 errorMessage = "Direct Deposit information updated successfully";
             }
-            return errorMessage;
         } catch (Exception e) {
             //payrollInput.setException(e.getLocalizedMessage());
-            String errorMessage = "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + e.getMessage();
+            errorMessage = "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + e.getMessage();
             payrollInput.setException(ExceptionUtils.getStackTrace(e));
             payrollInput.setIsErrored(1);
-            payrollInput.setIsProcessed(0);
-            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
+            if(!isDataMigration) {
+                payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
+            }
             //	commonDao.saveAPILog(methodName,"Exception", "Exception Message : "+e.getMessage()+" eorEmployeeDataDto User ID", eorEmployeeDirectDepositDto.get(0).getUpdateUser().toString());
             throw e;
         }
+        if(!isDataMigration) {
+            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDirectDepositDto.get(0).getUpdateUser());
+        }
+        return escapeHtml(errorMessage);
     }
 
     @RequestMapping(value = "/fmsController/getEorEmployeeSearchByParams", method = RequestMethod.GET, headers = "Accept=application/json")
@@ -1277,6 +1311,7 @@ public class ExternalController extends ErrorHandlingController {
     @ResponseBody
     public Integer updateAutomationTimecards(@RequestBody AutomationInput inputJson) {
         logger.debug("fmsController -> updateAutomationTimecards");
+        String methodName = new Throwable().getStackTrace()[0].getMethodName();
         AutomationInput input = null;
         ObjectMapper mapper = new ObjectMapper();
         Long payrollInputId = 0L;
@@ -1289,6 +1324,7 @@ public class ExternalController extends ErrorHandlingController {
 
         } catch (Exception e) {
             logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+            commonDao.saveAPILog(methodName,"processReviewTimecards", "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + ExceptionUtils.getStackTrace(e), CommonUtil.nullCheck(input.getIpcpUser()).toString());
         } finally {
             return payrollInputId > 0 ? 1 : 0;
         }
@@ -1978,6 +2014,7 @@ public class ExternalController extends ErrorHandlingController {
         ObjectMapper mapper = new ObjectMapper();
         String step = "CreateProject";
         Integer isNewProject = 0;
+        Boolean isDataMigration = projectDto.getIsDataMigration();
         try {
             if (CommonUtil.nullCheck(projectDto.getDeleted()) == 1) {
                 step = "DeleteProject";
@@ -1990,15 +2027,16 @@ public class ExternalController extends ErrorHandlingController {
             Gson gson = new Gson();
 
             String projectPayload = gson.toJson(projectDto);
-            payrollInput.setPayrollInput(projectPayload);
-            payrollInput.setPackageTrackingId(null);
-            payrollInput.setChildPackageTrackingId(null);
-            payrollInput.setPayrollInputSource(source);
-            payrollInput.setPayrollInputType(step);
-            payrollInput.setIsErrored(0);
-            payrollInput.setIsProcessed(0);
-
-            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectDto.getUpdateUser());
+            if(!isDataMigration){
+                payrollInput.setPayrollInput(projectPayload);
+                payrollInput.setPackageTrackingId(null);
+                payrollInput.setChildPackageTrackingId(null);
+                payrollInput.setPayrollInputSource(source);
+                payrollInput.setPayrollInputType(step);
+                payrollInput.setIsErrored(0);
+                payrollInput.setIsProcessed(0);
+                payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectDto.getUpdateUser());
+            }
 
             if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(source))
                     || CommonUtil.nullCheck(projectDto.getUpdateUser()) == 0
@@ -2024,7 +2062,9 @@ public class ExternalController extends ErrorHandlingController {
                 } else {
                     throw new Exception(isDeletd);
                 }
-                payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectDto.getUpdateUser());
+                if(!isDataMigration){
+                    payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectDto.getUpdateUser());
+                }
 
                 Integer projectId = projectDto.getProjectId();
                 if (projectId != null && projectId > 0) {
@@ -2109,71 +2149,66 @@ public class ExternalController extends ErrorHandlingController {
             List<SecurityUserDto> projectUser2 = new ArrayList<SecurityUserDto>();
             List<CoordinatorDto> projectCoordinatorList = projectDto.getProjectCoordinatorList();
 
-            if (isNewProject == 1 && CollectionUtils.isEmpty(projectDto.getProjectCoordinatorList())) {
-                responseVo.setIsSuccess(0);
-                responseVo.setMessage("Project should have atleast 1 coordinator.");
-                responseList.add(responseVo);
-                responseListVo.setProjectCoordinatorResponseList(responseList);
-                throw new Exception("An error occurred. Please see details.");
-            }
-            if (projectDto.getProjectCoordinatorList() != null && CommonUtil.nullCheck(projectDto.getIsExternalUser()) == 1) {
-                if (!projectDto.getProjectCoordinatorList().isEmpty()) {
-                    if ("".equals(CommonUtil.nullCheck(projectCoordinatorList.get(0).getEmail()))) {
+            if(!projectDto.getIsDataMigration()){
+                if (projectDto.getProjectCoordinatorList() != null && CommonUtil.nullCheck(projectDto.getIsExternalUser()) == 1) {
+                    if (!projectDto.getProjectCoordinatorList().isEmpty()) {
+                        if ("".equals(CommonUtil.nullCheck(projectCoordinatorList.get(0).getEmail()))) {
 
-                        responseVo.setIsSuccess(0);
-                        responseVo.setMessage(CommonUtil.invalidParams.getMessage());
-                        responseVo.setEmail(projectCoordinatorList.get(0).getEmail());
-                        responseList.add(responseVo);
-                        responseListVo.setProjectCoordinatorResponseList(responseList);
-                        throw new Exception("An error occurred. Please see details.");
-                    }
-                    if (projectCoordinatorList.size() == 2) {
-                        if (projectCoordinatorList.get(0).getEmail().equalsIgnoreCase(projectCoordinatorList.get(1).getEmail())) {
                             responseVo.setIsSuccess(0);
-                            responseVo.setMessage("Email cannot be duplicated.");
-                            responseVo.setEmail(projectCoordinatorList.get(0).getEmail());
-                            responseList.add(responseVo);
-                            responseListVo.setProjectCoordinatorResponseList(responseList);
-                            throw new Exception("An error occurred. Please see details.");
-
-                        }
-                    }
-                    if (projectCoordinatorList.size() > 2) {
-                        if (projectCoordinatorList.get(0).getEmail().equalsIgnoreCase(projectCoordinatorList.get(1).getEmail())) {
-                            responseVo.setIsSuccess(0);
-                            responseVo.setMessage("Only 2 Project Coordinators are allowed.");
+                            responseVo.setMessage(CommonUtil.invalidParams.getMessage());
                             responseVo.setEmail(projectCoordinatorList.get(0).getEmail());
                             responseList.add(responseVo);
                             responseListVo.setProjectCoordinatorResponseList(responseList);
                             throw new Exception("An error occurred. Please see details.");
                         }
-                    }
-                    for (CoordinatorDto list : projectDto.getProjectCoordinatorList()) {
-                        SecurityUserDto user = new SecurityUserDto();
-                        BeanUtils.copyProperties(list, user);
-                        projectUser.add(user);
-                    }
-                    // project Coordinator validation
-                    for (SecurityUserDto user : projectUser) {
-                        user.setDeleted(CommonUtil.nullCheck(user.getDeleted()));
-                        if ("".equals(CommonUtil.nullCheck(user.getIsActive() + ""))) {
-                            user.setIsActive(1);
+                        if (projectCoordinatorList.size() == 2) {
+                            if (projectCoordinatorList.get(0).getEmail().equalsIgnoreCase(projectCoordinatorList.get(1).getEmail())) {
+                                responseVo.setIsSuccess(0);
+                                responseVo.setMessage("Email cannot be duplicated.");
+                                responseVo.setEmail(projectCoordinatorList.get(0).getEmail());
+                                responseList.add(responseVo);
+                                responseListVo.setProjectCoordinatorResponseList(responseList);
+                                throw new Exception("An error occurred. Please see details.");
+
+                            }
                         }
-                        user.setUpdateUser(projectDto.getUpdateUser());
-                        user.setProjectId(projectDto.getProjectId());
-                        user.setSource(projectDto.getSource());
-                        ProjectCoordinatorResponse response = new ProjectCoordinatorResponse();
-                        String projectCoordinatorValidations = ApplicationConstants.EMPTY_STRING;
-                        projectCoordinatorValidations = projectService.projectCoordinatorValidations(user);
-                        if (!ApplicationConstants.EMPTY_STRING.equals(projectCoordinatorValidations)) {
-                            response.setIsSuccess(0);
-                            response.setMessage(projectCoordinatorValidations);
-                            response.setEmail(user.getEmail());
-                            responseList.add(response);
-                            responseListVo.setProjectCoordinatorResponseList(responseList);
-                            throw new Exception("An error occurred. Please see details.");
-                        } else {
-                            projectUser2.add(user);
+                        if (projectCoordinatorList.size() > 2) {
+                            if (projectCoordinatorList.get(0).getEmail().equalsIgnoreCase(projectCoordinatorList.get(1).getEmail())) {
+                                responseVo.setIsSuccess(0);
+                                responseVo.setMessage("Only 2 Project Coordinators are allowed.");
+                                responseVo.setEmail(projectCoordinatorList.get(0).getEmail());
+                                responseList.add(responseVo);
+                                responseListVo.setProjectCoordinatorResponseList(responseList);
+                                throw new Exception("An error occurred. Please see details.");
+                            }
+                        }
+                        for (CoordinatorDto list : projectDto.getProjectCoordinatorList()) {
+                            SecurityUserDto user = new SecurityUserDto();
+                            BeanUtils.copyProperties(list, user);
+                            projectUser.add(user);
+                        }
+                        // project Coordinator validation
+                        for (SecurityUserDto user : projectUser) {
+                            user.setDeleted(CommonUtil.nullCheck(user.getDeleted()));
+                            if ("".equals(CommonUtil.nullCheck(user.getIsActive() + ""))) {
+                                user.setIsActive(1);
+                            }
+                            user.setUpdateUser(projectDto.getUpdateUser());
+                            user.setProjectId(projectDto.getProjectId());
+                            user.setSource(projectDto.getSource());
+                            ProjectCoordinatorResponse response = new ProjectCoordinatorResponse();
+                            String projectCoordinatorValidations = ApplicationConstants.EMPTY_STRING;
+                            projectCoordinatorValidations = projectService.projectCoordinatorValidations(user);
+                            if (!ApplicationConstants.EMPTY_STRING.equals(projectCoordinatorValidations)) {
+                                response.setIsSuccess(0);
+                                response.setMessage(projectCoordinatorValidations);
+                                response.setEmail(user.getEmail());
+                                responseList.add(response);
+                                responseListVo.setProjectCoordinatorResponseList(responseList);
+                                throw new Exception("An error occurred. Please see details.");
+                            } else {
+                                projectUser2.add(user);
+                            }
                         }
                     }
                 }
@@ -2195,10 +2230,11 @@ public class ExternalController extends ErrorHandlingController {
                 payrollInput.setException(new Gson().toJson(responseListVo));
             }
         }
-        payrollInput.setPayrollInputSent(new Gson().toJson(responseListVo));
-        payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectDto.getUpdateUser());
-
-        if (responseListVo.getIsSuccess() == 1) {
+        if(!isDataMigration){
+            payrollInput.setPayrollInputSent(new Gson().toJson(responseListVo));
+            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectDto.getUpdateUser());
+        }
+            if (responseListVo.getIsSuccess() == 1) {
             final Integer newProject = isNewProject;
             final ProjectDto stdioProjectDto = projectDto;
             CompletableFuture.runAsync(() -> {
@@ -2494,7 +2530,7 @@ public class ExternalController extends ErrorHandlingController {
             try {
                 if (eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US")) {
                     AddressVerificationData avd = getAddressVerificationData(eorEmployeeDataDto);
-                    avd = addressVerificationService.geoCodeAddress(avd);
+                    avd = addressVerificationService.geoCodeAddressNew(avd);
                     if (avd.isGeoCoded()) {
                         eorEmployeeDataDto.setpAddressLine1(avd.getNormalizedAddress1());
                         eorEmployeeDataDto.setpCity(avd.getNormalizedCity());
@@ -2620,7 +2656,6 @@ public class ExternalController extends ErrorHandlingController {
         logger.info("fmsController -> i9EmployeeDataMapping");
         I9FormDto i9FormData = employeeFormDataDto.getI9FormDto();
         //W4FormDto w4FormData = employeeFormDataDto.getW4FormDto();
-        W9FormDto w9FormData = employeeFormDataDto.getW9FormDto();
         PackageTrackingDetailsDto trackingDetailsData = employeeFormDataDto.getPackageTrackingDetailsDto();
         String capspayTrackingId = trackingDetailsData == null ? ApplicationConstants.EMPTY_STRING : trackingDetailsData.getCapspayTrackingId() == null ? ApplicationConstants.EMPTY_STRING : trackingDetailsData.getCapspayTrackingId();
         NoteDto noteDto = new NoteDto();
@@ -2629,6 +2664,7 @@ public class ExternalController extends ErrorHandlingController {
         // Get the date today using Calendar object.
         Date today = Calendar.getInstance().getTime();
         String effectiveDate = df.format(today);
+        Integer checkAddressFlag = 0;
         String errMsg = ApplicationConstants.EMPTY_STRING, emptyString = ApplicationConstants.EMPTY_STRING, errorMessage = ApplicationConstants.EMPTY_STRING;
         List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(i9FormData.getEorId(), i9FormData.getEorEmployeeId());
         if (!eorEmployeeDataDtos.isEmpty()) {
@@ -2726,7 +2762,7 @@ public class ExternalController extends ErrorHandlingController {
                     eorEmployeeDataDto.setEmployeeStatus("A");
                     eorEmployeeDataDto.setIsCompletedI9Received(1);
                 }
-                if (i9FormData != null || w9FormData != null) {
+                if (i9FormData != null) {
                     if ((eorEmployeeDataDto.getCitizenStatus().equalsIgnoreCase("C") || eorEmployeeDataDto.getCitizenStatus().equalsIgnoreCase("G")) && eorEmployeeDataDto.getIsCompletedI9Received() == 1) {
                         eorEmployeeDataDto.setEmployeeStatus("A");
                     } else if (eorEmployeeDataDto.getCitizenStatus().equalsIgnoreCase("A") || eorEmployeeDataDto.getCitizenStatus().equalsIgnoreCase("N")) {
@@ -2737,7 +2773,7 @@ public class ExternalController extends ErrorHandlingController {
                 try {
                     if (eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US")) {
                         AddressVerificationData avd = getAddressVerificationData(eorEmployeeDataDto);
-                        avd = addressVerificationService.geoCodeAddress(avd);
+                        avd = addressVerificationService.geoCodeAddressNew(avd);
                         if (avd.isGeoCoded()) {
                             eorEmployeeDataDto.setpAddressLine1(avd.getNormalizedAddress1());
                             eorEmployeeDataDto.setpCity(avd.getNormalizedCity());
@@ -2822,8 +2858,7 @@ public class ExternalController extends ErrorHandlingController {
                     eorEmployeeDataDto.setpState(emptyString.equals(CommonUtil.nullCheck(i9FormData.getState())) ? "" : i9FormData.getState());
                     eorEmployeeDataDto.setpZip(emptyString.equals(CommonUtil.nullCheck(i9FormData.getZip())) ? "" : i9FormData.getZip());
                     eorEmployeeDataDto.setPermanentAddressIsLatest(1);
-                    String noteMsg = "The Address has been modified in the batch : " + capspayTrackingId;
-                    this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), noteMsg);
+                    checkAddressFlag = 1;
                 }
                 //Checking I9 Employee Validation
                 if (i9FormData != null) {
@@ -2834,8 +2869,13 @@ public class ExternalController extends ErrorHandlingController {
                         eorEmployeeDataDto.setIsCompletedI9Received(0);
                         eorEmployeeDataDto.setMessage(errMsg);
                     } else if (eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("A")) {
-                        throw new Exception("Validation Failed : " + errMsg + " | " + capspayTrackingId + " | I9-A");
+                        //throw new Exception("Validation Failed : " + errMsg + " | " + capspayTrackingId + " | I9-A");
+                        eorEmployeeDataDto.setMessage(errMsg);
                     }
+                }
+                if(emptyString.equals(errMsg.trim()) && checkAddressFlag == 1){
+                    String noteMsg = CommonUtil.nullCheck(i9FormData.getSource()).equalsIgnoreCase("IPCP") ? "The Address has been modified by " +i9FormData.getSource()+" in the batch : " + capspayTrackingId : "The Address has been modified by " +i9FormData.getSource();
+                    this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), noteMsg);
                 }
                 if (eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("D")) {
                     eorEmployeeDataDto.setIsCompletedI9Received(0);
@@ -2847,7 +2887,7 @@ public class ExternalController extends ErrorHandlingController {
         return eorEmployeeDataDto;
     }
 
-    public EorEmployeeDataDto w4EmployeeDataMapping(EmployeeFormDataDto employeeFormDataDto, Integer fileInputId, String employeeFormType) throws Exception {
+    public EorEmployeeDataDto w4EmployeeDataMapping(EmployeeFormDataDto employeeFormDataDto, Integer fileInputId, String employeeFormType, Long payrollInputId) throws Exception {
         logger.info("fmsController -> w4EmployeeDataMapping");
         String methodName = new Throwable().getStackTrace()[0].getMethodName();
         I9FormDto i9FormData = employeeFormDataDto.getI9FormDto();
@@ -2891,85 +2931,105 @@ public class ExternalController extends ErrorHandlingController {
             }
 
             if (!eorEmployeeDataDtos.isEmpty()) {
-                AddressVerificationData avd = new AddressVerificationData();
-                avd.setOriginalAddress1(w4FormData.getAddressLine1());
-                avd.setOriginalAddress2(ApplicationConstants.EMPTY_STRING);
-                avd.setOriginalCity(w4FormData.getCity());
-                avd.setOriginalState(w4FormData.getState());
-                avd.setOriginalZip(w4FormData.getZip());
-                avd.setOriginalAddress(w4FormData.getAddressLine1()
-                        + ApplicationConstants.STR_COMMA_SPACE + ApplicationConstants.EMPTY_STRING
-                        + ApplicationConstants.STR_COMMA_SPACE + w4FormData.getCity()
-                        + ApplicationConstants.STR_COMMA_SPACE + w4FormData.getState()
-                        + ApplicationConstants.STR_COMMA_SPACE + w4FormData.getZip());
-
-                avd = addressVerificationService.geoCodeAddress(avd);
-                if (avd.isGeoCoded()) {
-                    w4FormData.setAddressLine1(avd.getNormalizedAddress1());
-                    w4FormData.setCity(avd.getNormalizedCity());
-                    w4FormData.setState(avd.getNormalizedState());
-                    w4FormData.setZip(avd.getNormalizedZip());
-                } else {
-                    String noteMsg = "Not able to geocode address. While W4 mailing address |" + w4FormData.getAddressLine1() + "|" + w4FormData.getCity() + "|" + w4FormData.getState() + "|" + eorEmployeeDataDto.getMailingCountry() + "|" + w4FormData.getZip() + "|";
-                    this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), noteMsg);
-                    throw new Exception("Not able to geocode address for W4. Please verify");
-                }
-                // Comparing Existing With Payload Values For Mailing Address
-                if (CommonUtil.nullCheck(eorEmployeeDataDto.getMailingAddressLine1()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getAddressLine1()))
-                        && CommonUtil.nullCheck(eorEmployeeDataDto.getMailingAddressLine2()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getAddressLine2()))
-                        && CommonUtil.nullCheck(eorEmployeeDataDto.getMailingCity()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCity()))
-                        && CommonUtil.nullCheck(eorEmployeeDataDto.getMailingState()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getState()))
-                        && CommonUtil.nullCheck(eorEmployeeDataDto.getMailingCountry()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCountry()))
-                        && CommonUtil.nullCheck(eorEmployeeDataDto.getMailingZip()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getZip()))) {
+                // Checking IsSameAsPermanentAddress for Mailing Address
+                if (CommonUtil.nullCheck(w4FormData.getIsSameAsPermanentAddress()) == 1) {
+                    if (eorEmployeeDataDto.getMailingEorEmployeeAddressId() != null) {
+                        EorEmployeeMailingAddress mailingAdd = new EorEmployeeMailingAddress();
+                        try {
+                            mailingAdd = commonDao.getEntityById(EorEmployeeMailingAddress.class, eorEmployeeDataDto.getMailingEorEmployeeAddressId());
+                            mailingAdd.setMailingUpdateDatetime(today);
+                            mailingAdd.setMailingUpdateUser(w4FormData.getUpdateUser());
+                            mailingAdd.setMailingUpdateCount(CommonUtil.nullCheck(mailingAdd.getMailingUpdateCount()) + 1);
+                            mailingAdd.setMailingIsLatest(0);
+                            mailingAdd.setLastPayrollInputId(payrollInputId);
+                            eorEmployeeService.saveOrUpdateEorEmployeeMailingAddressByAutomation(mailingAdd);
+                        } catch (Exception e) {
+                            eorEmployeeDataDto.setMailingAddressIsLatest(0);
+                            commonDao.saveAPILog(methodName, "Update_W4_Employee", "Updating mailing address 'is_latest' column | "+e.getMessage() +" | "+ w4FormData.getFirstName() +" | " + w4FormData.getLastName(), CommonUtil.nullCheck(w4FormData.getUpdateUser()).toString());
+                        }
+                    }
                     eorEmployeeDataDto.setMailingAddressIsLatest(0);
                 } else {
-                    if (emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingAddressLine1()))
-                            && emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingCity()))
-                            && emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingState()))
-                            && emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingCountry()))
-                            && emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingZip()))) {
-                        if (CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase("US")) {
-                            if (!(CommonUtil.nullCheck(eorEmployeeDataDto.getpAddressLine1()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getAddressLine1())) &&
-                                    CommonUtil.nullCheck(eorEmployeeDataDto.getpCity()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCity())) &&
-                                    CommonUtil.nullCheck(eorEmployeeDataDto.getpState()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getState())) &&
-                                    CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCountry())) &&
-                                    CommonUtil.nullCheck(eorEmployeeDataDto.getpZip()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getZip())))) {
-                                eorEmployeeDataDto.setMailingAddressLine1(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine1())) ? "" : w4FormData.getAddressLine1());
-                                eorEmployeeDataDto.setMailingAddressLine2(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine2())) ? "" : w4FormData.getAddressLine2());
-                                eorEmployeeDataDto.setMailingAddressType("M");
-                                eorEmployeeDataDto.setMailingCity(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCity())) ? "" : w4FormData.getCity());
-                                eorEmployeeDataDto.setMailingCountry(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCountry())) ? "" : w4FormData.getCountry());
-                                eorEmployeeDataDto.setMailingState(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getState())) ? "" : w4FormData.getState());
-                                eorEmployeeDataDto.setMailingZip(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getZip())) ? "" : w4FormData.getZip());
-                                eorEmployeeDataDto.setMailingIsMailingActive(1);
-                                eorEmployeeDataDto.setMailingAddressIsLatest(1);
-                            }
-                        } else if (!CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase("US")) {
-                            if (!(CommonUtil.nullCheck(eorEmployeeDataDto.getpAddressLine1()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getAddressLine1())) &&
-                                    CommonUtil.nullCheck(eorEmployeeDataDto.getpCity()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCity())) &&
-                                    CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCountry())) &&
-                                    CommonUtil.nullCheck(eorEmployeeDataDto.getpZip()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getZip())))) {
-                                eorEmployeeDataDto.setMailingAddressLine1(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine1())) ? "" : w4FormData.getAddressLine1());
-                                eorEmployeeDataDto.setMailingAddressLine2(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine2())) ? "" : w4FormData.getAddressLine2());
-                                eorEmployeeDataDto.setMailingAddressType("M");
-                                eorEmployeeDataDto.setMailingCity(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCity())) ? "" : w4FormData.getCity());
-                                eorEmployeeDataDto.setMailingCountry(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCountry())) ? "" : w4FormData.getCountry());
-                                eorEmployeeDataDto.setMailingState(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getState())) ? "" : w4FormData.getState());
-                                eorEmployeeDataDto.setMailingZip(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getZip())) ? "" : w4FormData.getZip());
-                                eorEmployeeDataDto.setMailingIsMailingActive(1);
-                                eorEmployeeDataDto.setMailingAddressIsLatest(1);
-                            }
-                        }
+                    AddressVerificationData avd = new AddressVerificationData();
+                    avd.setOriginalAddress1(w4FormData.getAddressLine1());
+                    avd.setOriginalAddress2(ApplicationConstants.EMPTY_STRING);
+                    avd.setOriginalCity(w4FormData.getCity());
+                    avd.setOriginalState(w4FormData.getState());
+                    avd.setOriginalZip(w4FormData.getZip());
+                    avd.setOriginalAddress(w4FormData.getAddressLine1()
+                            + ApplicationConstants.STR_COMMA_SPACE + ApplicationConstants.EMPTY_STRING
+                            + ApplicationConstants.STR_COMMA_SPACE + w4FormData.getCity()
+                            + ApplicationConstants.STR_COMMA_SPACE + w4FormData.getState()
+                            + ApplicationConstants.STR_COMMA_SPACE + w4FormData.getZip());
+
+                    avd = addressVerificationService.geoCodeAddressNew(avd);
+                    if (avd.isGeoCoded()) {
+                        w4FormData.setAddressLine1(avd.getNormalizedAddress1());
+                        w4FormData.setCity(avd.getNormalizedCity());
+                        w4FormData.setState(avd.getNormalizedState());
+                        w4FormData.setZip(avd.getNormalizedZip());
                     } else {
-                        eorEmployeeDataDto.setMailingAddressLine1(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine1())) ? "" : w4FormData.getAddressLine1());
-                        eorEmployeeDataDto.setMailingAddressLine2(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine2())) ? "" : w4FormData.getAddressLine2());
-                        eorEmployeeDataDto.setMailingAddressType("M");
-                        eorEmployeeDataDto.setMailingCity(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCity())) ? "" : w4FormData.getCity());
-                        eorEmployeeDataDto.setMailingCountry(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCountry())) ? "" : w4FormData.getCountry());
-                        eorEmployeeDataDto.setMailingState(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getState())) ? "" : w4FormData.getState());
-                        eorEmployeeDataDto.setMailingZip(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getZip())) ? "" : w4FormData.getZip());
-                        eorEmployeeDataDto.setMailingIsMailingActive(1);
-                        eorEmployeeDataDto.setMailingAddressIsLatest(1);
+                        String noteMsg = "Not able to geocode address. While W4 mailing address |" + w4FormData.getAddressLine1() + "|" + w4FormData.getCity() + "|" + w4FormData.getState() + "|" + eorEmployeeDataDto.getMailingCountry() + "|" + w4FormData.getZip() + "|";
+                        this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), noteMsg);
+                        throw new Exception("Not able to geocode address for W4. Please verify");
+                    }
+                    // Comparing Existing With Payload Values For Mailing Address
+                    if (CommonUtil.nullCheck(eorEmployeeDataDto.getMailingAddressLine1()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getAddressLine1()))
+                            && CommonUtil.nullCheck(eorEmployeeDataDto.getMailingAddressLine2()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getAddressLine2()))
+                            && CommonUtil.nullCheck(eorEmployeeDataDto.getMailingCity()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCity()))
+                            && CommonUtil.nullCheck(eorEmployeeDataDto.getMailingState()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getState()))
+                            && CommonUtil.nullCheck(eorEmployeeDataDto.getMailingCountry()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCountry()))
+                            && CommonUtil.nullCheck(eorEmployeeDataDto.getMailingZip()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getZip()))) {
+                        eorEmployeeDataDto.setMailingAddressIsLatest(0);
+                    } else {
+                        if (emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingAddressLine1()))
+                                && emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingCity()))
+                                && emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingState()))
+                                && emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingCountry()))
+                                && emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingZip()))) {
+                            if (CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase("US")) {
+                                if (!(CommonUtil.nullCheck(eorEmployeeDataDto.getpAddressLine1()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getAddressLine1())) &&
+                                        CommonUtil.nullCheck(eorEmployeeDataDto.getpCity()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCity())) &&
+                                        CommonUtil.nullCheck(eorEmployeeDataDto.getpState()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getState())) &&
+                                        CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCountry())) &&
+                                        CommonUtil.nullCheck(eorEmployeeDataDto.getpZip()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getZip())))) {
+                                    eorEmployeeDataDto.setMailingAddressLine1(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine1())) ? "" : w4FormData.getAddressLine1());
+                                    eorEmployeeDataDto.setMailingAddressLine2(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine2())) ? "" : w4FormData.getAddressLine2());
+                                    eorEmployeeDataDto.setMailingAddressType("M");
+                                    eorEmployeeDataDto.setMailingCity(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCity())) ? "" : w4FormData.getCity());
+                                    eorEmployeeDataDto.setMailingCountry(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCountry())) ? "" : w4FormData.getCountry());
+                                    eorEmployeeDataDto.setMailingState(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getState())) ? "" : w4FormData.getState());
+                                    eorEmployeeDataDto.setMailingZip(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getZip())) ? "" : w4FormData.getZip());
+                                    eorEmployeeDataDto.setMailingIsMailingActive(1);
+                                    eorEmployeeDataDto.setMailingAddressIsLatest(1);
+                                }
+                            } else if (!CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase("US")) {
+                                if (!(CommonUtil.nullCheck(eorEmployeeDataDto.getpAddressLine1()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getAddressLine1())) &&
+                                        CommonUtil.nullCheck(eorEmployeeDataDto.getpCity()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCity())) &&
+                                        CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getCountry())) &&
+                                        CommonUtil.nullCheck(eorEmployeeDataDto.getpZip()).equalsIgnoreCase(CommonUtil.nullCheck(w4FormData.getZip())))) {
+                                    eorEmployeeDataDto.setMailingAddressLine1(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine1())) ? "" : w4FormData.getAddressLine1());
+                                    eorEmployeeDataDto.setMailingAddressLine2(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine2())) ? "" : w4FormData.getAddressLine2());
+                                    eorEmployeeDataDto.setMailingAddressType("M");
+                                    eorEmployeeDataDto.setMailingCity(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCity())) ? "" : w4FormData.getCity());
+                                    eorEmployeeDataDto.setMailingCountry(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCountry())) ? "" : w4FormData.getCountry());
+                                    eorEmployeeDataDto.setMailingState(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getState())) ? "" : w4FormData.getState());
+                                    eorEmployeeDataDto.setMailingZip(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getZip())) ? "" : w4FormData.getZip());
+                                    eorEmployeeDataDto.setMailingIsMailingActive(1);
+                                    eorEmployeeDataDto.setMailingAddressIsLatest(1);
+                                }
+                            }
+                        } else {
+                            eorEmployeeDataDto.setMailingAddressLine1(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine1())) ? "" : w4FormData.getAddressLine1());
+                            eorEmployeeDataDto.setMailingAddressLine2(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine2())) ? "" : w4FormData.getAddressLine2());
+                            eorEmployeeDataDto.setMailingAddressType("M");
+                            eorEmployeeDataDto.setMailingCity(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCity())) ? "" : w4FormData.getCity());
+                            eorEmployeeDataDto.setMailingCountry(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCountry())) ? "" : w4FormData.getCountry());
+                            eorEmployeeDataDto.setMailingState(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getState())) ? "" : w4FormData.getState());
+                            eorEmployeeDataDto.setMailingZip(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getZip())) ? "" : w4FormData.getZip());
+                            eorEmployeeDataDto.setMailingIsMailingActive(1);
+                            eorEmployeeDataDto.setMailingAddressIsLatest(1);
+                        }
                     }
                 }
                 // Checking IRS Lock for updating W4 Fed
@@ -3017,22 +3077,21 @@ public class ExternalController extends ErrorHandlingController {
                 eorEmployeeDataDto.setSource(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getSource())) ? eorEmployeeDataDto.getSource() : w4FormData.getSource());
                 eorEmployeeDataDto.setUpdateUser(CommonUtil.nullCheck(w4FormData.getUpdateUser()));
                 //W4 Employee Validation
-                if (w4FormData != null) {
-                    errMsg = eorEmployeeService.w4EmployeeValidation(eorEmployeeDataDto);
-                }
+                errMsg = eorEmployeeService.w4EmployeeValidation(eorEmployeeDataDto);
                 if (!ApplicationConstants.EMPTY_STRING.equals(errMsg.trim())) {
                     if (eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("D")) {
                         eorEmployeeDataDto.setIsCompletedI9Received(0);
                         eorEmployeeDataDto.setMessage(errMsg);
                     } else if (eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("A")) {
-                        throw new Exception("Validation Failed : " + errMsg + " | " + capspayTrackingId + " | W4-A");
+                        //throw new Exception("Validation Failed : " + errMsg + " | " + capspayTrackingId + " | W4-A");
+                        eorEmployeeDataDto.setMessage(errMsg);
                     }
                 }
             }
         } catch (Exception e) {
             // TODO: handle exception
             if (e.getMessage().contains("SSN")) {
-                commonDao.saveAPILog(methodName, "Create_W4_Employee", e.getMessage() + w4FormData.getFirstName() + w4FormData.getLastName(), w4FormData.getUpdateUser().toString());
+                commonDao.saveAPILog(methodName, "Create_W4_Employee", e.getMessage() + w4FormData.getFirstName() + w4FormData.getLastName(), CommonUtil.nullCheck(w4FormData.getUpdateUser()).toString());
                 if (w4FormData.getEmployeeTypeId().equals(3)) {
                     eorEmployeeDataDto.setCurrentW4FederalFilingStatus("4");
                 }
@@ -3048,15 +3107,19 @@ public class ExternalController extends ErrorHandlingController {
                     eorEmployeeDataDto.setMiddleInitial(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getMiddleInitial())) ? "" : w4FormData.getMiddleInitial().toUpperCase());
                     eorEmployeeDataDto.setLastName(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getLastName())) ? "" : w4FormData.getLastName().toUpperCase());
                     eorEmployeeDataDto.setIsCompletedI9Received(0);
-                    eorEmployeeDataDto.setMailingAddressLine1(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine1())) ? "" : w4FormData.getAddressLine1());
-                    eorEmployeeDataDto.setMailingAddressLine2(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine2())) ? "" : w4FormData.getAddressLine2());
-                    eorEmployeeDataDto.setMailingAddressType("M");
-                    eorEmployeeDataDto.setMailingCity(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCity())) ? "" : w4FormData.getCity());
-                    eorEmployeeDataDto.setMailingCountry(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCountry())) ? "" : w4FormData.getCountry());
-                    eorEmployeeDataDto.setMailingZip(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getZip())) ? "" : w4FormData.getZip());
-                    eorEmployeeDataDto.setMailingState(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getState())) ? "" : w4FormData.getState());
-                    eorEmployeeDataDto.setMailingIsMailingActive(1);
-                    eorEmployeeDataDto.setMailingAddressIsLatest(1);
+                    if (CommonUtil.nullCheck(w4FormData.getIsSameAsPermanentAddress()) == 0) {
+                        eorEmployeeDataDto.setMailingAddressLine1(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine1())) ? "" : w4FormData.getAddressLine1());
+                        eorEmployeeDataDto.setMailingAddressLine2(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getAddressLine2())) ? "" : w4FormData.getAddressLine2());
+                        eorEmployeeDataDto.setMailingAddressType("M");
+                        eorEmployeeDataDto.setMailingCity(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCity())) ? "" : w4FormData.getCity());
+                        eorEmployeeDataDto.setMailingCountry(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getCountry())) ? "" : w4FormData.getCountry());
+                        eorEmployeeDataDto.setMailingZip(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getZip())) ? "" : w4FormData.getZip());
+                        eorEmployeeDataDto.setMailingState(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getState())) ? "" : w4FormData.getState());
+                        eorEmployeeDataDto.setMailingIsMailingActive(1);
+                        eorEmployeeDataDto.setMailingAddressIsLatest(1);
+                    } else {
+                        eorEmployeeDataDto.setMailingAddressIsLatest(0);
+                    }
                     eorEmployeeDataDto.setSource(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getSource())) ? "" : w4FormData.getSource());
                     eorEmployeeDataDto.setUpdateUser(w4FormData.getUpdateUser());
                     eorEmployeeDataDto.setDeleted(0);
@@ -3082,19 +3145,14 @@ public class ExternalController extends ErrorHandlingController {
                         eorEmployeeDataDto.setCurrentW4FederalExemptExpiry(strDate);
                     }
                     //New W4 Employee Validation
-                    if (w4FormData != null) {
-                        errMsg = eorEmployeeService.w4EmployeeValidation(eorEmployeeDataDto);
-                    }
+                    errMsg = eorEmployeeService.w4EmployeeValidation(eorEmployeeDataDto);
                     if (!ApplicationConstants.EMPTY_STRING.equals(errMsg.trim())) {
                         eorEmployeeDataDto.setIsCompletedI9Received(0);
                         eorEmployeeDataDto.setMessage(errMsg);
                     }
                 }
-            } else if (e.getMessage().contains("W4-A")) {
-                commonDao.saveAPILog(methodName, "Update_W4_Employee", e.getMessage() + w4FormData.getEorEmployeeId(), w4FormData.getUpdateUser().toString());
-                throw new Exception(e.getMessage());
             } else if (e.getMessage().contains("Not able to geocode address for W4")) {
-                commonDao.saveAPILog(methodName, "Update_W4_Employee", e.getMessage() + w4FormData.getEorEmployeeId(), w4FormData.getUpdateUser().toString());
+                commonDao.saveAPILog(methodName, "Update_W4_Employee", e.getMessage() +" | "+ w4FormData.getEorEmployeeId(), CommonUtil.nullCheck(w4FormData.getUpdateUser()).toString());
                 throw new Exception(e.getMessage());
             }
         }
@@ -4803,7 +4861,17 @@ public class ExternalController extends ErrorHandlingController {
                             batchDao.saveFileReviewLog(fileInputId, "I9 Create Started" + " | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
                         }
                         eorEmployeeDataDto = i9EmployeeDataMapping(employeeFormDataDto, fileInputId);
-                        if(CommonUtil.nullCheck(source).equals("IPCP") && eorEmployeeDataDto.getMessage() != null && eorEmployeeDataDto.getMessage().contains("has the same name and address")){
+                        if (CommonUtil.nullCheck(source).equals("IPCP") && !CommonUtil.nullCheck(eorEmployeeDataDto.getMessage()).isEmpty()) {
+                            if (!CommonUtil.nullCheck(fileInputId).equals(0)) {
+                                batchDao.saveFileReviewLog(fileInputId, "I9 Create Validation : | "+ eorEmployeeDataDto.getMessage() + " | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
+                            }
+                            commonDao.saveAPILog(methodName, "I9 Create Validation | " + capspayTrackingId, eorEmployeeDataDto.getMessage(), user.toString());
+                        } else if (!CommonUtil.nullCheck(source).equals("IPCP") && !CommonUtil.nullCheck(eorEmployeeDataDto.getMessage()).isEmpty()) {
+                            eorEmpMappingDto.setExceptionMessage("I9 Create Validation : " + eorEmployeeDataDto.getMessage());
+                            commonDao.saveAPILog(methodName, "I9 Create Validation", eorEmployeeDataDto.getMessage(), user.toString());
+                            return eorEmpMappingDto;
+                        }
+                        if (CommonUtil.nullCheck(source).equals("IPCP") && eorEmployeeDataDto.getMessage() != null && eorEmployeeDataDto.getMessage().contains("has the same name and address")) {
                             if (!CommonUtil.nullCheck(fileInputId).equals(0)) {
                                 batchDao.saveFileReviewLog(fileInputId, "I9 Create Validation : Possible duplicate to be verified (same address) " + " | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
                             }
@@ -4818,7 +4886,7 @@ public class ExternalController extends ErrorHandlingController {
                         if (!CommonUtil.nullCheck(fileInputId).equals(0)) {
                             batchDao.saveFileReviewLog(fileInputId, "I9 Create Completed" + " | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
                         }
-                        if(CommonUtil.nullCheck(source).equals("IPCP")){
+                        if (CommonUtil.nullCheck(source).equals("IPCP")) {
                             this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), "EOR created from Batch - "+capspayTrackingId);
                         }
                         if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getBirthDate()))) {
@@ -4847,13 +4915,16 @@ public class ExternalController extends ErrorHandlingController {
             } catch (Exception e) {
                 if (e.getMessage() == null || e.getMessage().isEmpty()) {
                     eorEmpMappingDto.setExceptionMessage(e.getMessage());
-                    commonDao.saveAPILog(methodName, "UPDATE_EMPLOYEE_I9" + capspayTrackingId, "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(), user.toString());
+                    if (!CommonUtil.nullCheck(fileInputId).equals(0)) {
+                        batchDao.saveFileReviewLog(fileInputId, "I9 Create Failed" + " | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
+                    }
+                    commonDao.saveAPILog(methodName, "Create I9 Employee | " + capspayTrackingId, "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage() + ExceptionUtils.getStackTrace(e), user.toString());
                     return eorEmpMappingDto;
                 }
                 String addMsg = eorEmployeeDataDto.getMessage();
                 if (eorEmployeeDataDto.getAddressMessage().contains("Error in Permanent Address")) {
                     if (!CommonUtil.nullCheck(fileInputId).equals(0)) {
-                        batchDao.saveFileReviewLog(fileInputId, employeeFormType + ": Error in Permanent Address" + " | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
+                        batchDao.saveFileReviewLog(fileInputId, "I9 Create Validation : Error in Permanent Address" + " | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
                     }
                     if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getBirthDate()))) {
                         String msg = "DOB invalid or not provided in Batch:" + capspayTrackingId;
@@ -4870,9 +4941,10 @@ public class ExternalController extends ErrorHandlingController {
                         this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);
                     }
                     eorEmployeeService.insertPermanentAddress(eorEmployeeDataDto);
+                    eorEmployeeService.insertW4Fed(eorEmployeeDataDto);
                 } else if (eorEmployeeDataDto.getAddressMessage().contains("Error in Mailing Address")) {
                     if (!CommonUtil.nullCheck(fileInputId).equals(0)) {
-                        batchDao.saveFileReviewLog(fileInputId, employeeFormType + ": Error in Mailing Address" + " | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
+                        batchDao.saveFileReviewLog(fileInputId, "I9 Create Validation : Error in Mailing Address" + " | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
                     }
                     if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getBirthDate()))) {
                         String msg = "DOB invalid or not provided in Batch:" + capspayTrackingId;
@@ -4889,19 +4961,17 @@ public class ExternalController extends ErrorHandlingController {
                         this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);
                     }
                     eorEmployeeService.insertMailingAddress(eorEmployeeDataDto);
-                }
-                if (!e.getMessage().contains("Symmetry")) {
-                    eorEmpMappingDto.setExceptionMessage(e.getMessage());
-                    commonDao.saveAPILog(methodName, "UPDATE_EMPLOYEE_I9" + capspayTrackingId, "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(), user.toString());
-                    return eorEmpMappingDto;
+                    eorEmployeeService.insertW4Fed(eorEmployeeDataDto);
                 }
                 if (e.getMessage().contains("Symmetry")) {
                     eorEmployeeService.insertPermanentAddress(eorEmployeeDataDto);
+                    eorEmployeeService.insertW4Fed(eorEmployeeDataDto);
                     eorEmployeeDataDto.setMessage(addMsg + " | " + e.getMessage());
                 } else {
-                    eorEmployeeDataDto.setMessage(addMsg + " | Not able to geocode address. Please verify");
+                    eorEmpMappingDto.setExceptionMessage(e.getMessage());
+                    commonDao.saveAPILog(methodName, "Create I9 Employee | " + capspayTrackingId, "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage()+ ExceptionUtils.getStackTrace(e), user.toString());
+                    return eorEmpMappingDto;
                 }
-                eorEmployeeService.insertW4Fed(eorEmployeeDataDto);
             }
             try {
                 if (w4FormData != null) {
@@ -4909,13 +4979,23 @@ public class ExternalController extends ErrorHandlingController {
                         if (!CommonUtil.nullCheck(fileInputId).equals(0)) {
                             batchDao.saveFileReviewLog(fileInputId, "W4 Create Started" + " | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
                         }
-                        eorEmployeeDataDto = w4EmployeeDataMapping(employeeFormDataDto, fileInputId, employeeFormType);
+                        eorEmployeeDataDto = w4EmployeeDataMapping(employeeFormDataDto, fileInputId, employeeFormType, payrollInput.getPayrollInputId());
+                        if (CommonUtil.nullCheck(source).equals("IPCP") && !CommonUtil.nullCheck(eorEmployeeDataDto.getMessage()).isEmpty()) {
+                            if (!CommonUtil.nullCheck(fileInputId).equals(0)) {
+                                batchDao.saveFileReviewLog(fileInputId, "W4 Create Validation : | "+ eorEmployeeDataDto.getMessage() + " | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
+                            }
+                            commonDao.saveAPILog(methodName, "W4 Create Validation | " + capspayTrackingId, eorEmployeeDataDto.getMessage(), user.toString());
+                        } else if (!CommonUtil.nullCheck(source).equals("IPCP") && !CommonUtil.nullCheck(eorEmployeeDataDto.getMessage()).isEmpty()) {
+                            eorEmpMappingDto.setExceptionMessage("W4 Create Validation : " + eorEmployeeDataDto.getMessage());
+                            commonDao.saveAPILog(methodName, "W4 Create Validation", eorEmployeeDataDto.getMessage(), user.toString());
+                            return eorEmpMappingDto;
+                        }
                         eorEmployeeDataDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
                         eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
                         if (!CommonUtil.nullCheck(fileInputId).equals(0)) {
                             batchDao.saveFileReviewLog(fileInputId, "W4 Create Completed" + " | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
                         }
-                        if(CommonUtil.nullCheck(source).equals("IPCP")){
+                        if (CommonUtil.nullCheck(source).equals("IPCP")) {
                             this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), "EOR created from Batch - "+capspayTrackingId);
                         }
                     } else {
@@ -4931,27 +5011,27 @@ public class ExternalController extends ErrorHandlingController {
                 EorEmployeeMappingDataDto exceptionMappingDto = new EorEmployeeMappingDataDto();
                 if (e.getMessage() == null || e.getMessage().isEmpty()) {
                     exceptionMappingDto.setExceptionMessage(e.getMessage());
-                    commonDao.saveAPILog(methodName, "UPDATE_EMPLOYEE_I9" + capspayTrackingId, "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(), user.toString());
+                    commonDao.saveAPILog(methodName, "Create W4 Employee | " + capspayTrackingId, "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(), user.toString());
                     return exceptionMappingDto;
                 }
                 String addMsg = eorEmployeeDataDto.getMessage();
                 if (eorEmployeeDataDto.getAddressMessage().contains("Error in Permanent Address")) {
                     if (!CommonUtil.nullCheck(fileInputId).equals(0)) {
-                        batchDao.saveFileReviewLog(fileInputId, employeeFormType + ": Error in Permanent Address" + " | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
+                        batchDao.saveFileReviewLog(fileInputId, "W4 Create Validation : Error in Permanent Address" + " | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
                     }
                     eorEmployeeService.insertPermanentAddress(eorEmployeeDataDto);
                 } else if (eorEmployeeDataDto.getAddressMessage().contains("Error in Mailing Address")) {
                     if (!CommonUtil.nullCheck(fileInputId).equals(0)) {
-                        batchDao.saveFileReviewLog(fileInputId, employeeFormType + ": Error in Mailing Address" + " | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
+                        batchDao.saveFileReviewLog(fileInputId, "W4 Create Validation : Error in Mailing Address" + " | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
                     }
                     eorEmployeeService.insertMailingAddress(eorEmployeeDataDto);
                 }
                 if (e.getMessage().contains("I9 & W4 SSN Not Matched")) {
-                    commonDao.saveAPILog(methodName, "CREATE_W4_EMPLOYEE", "I9 & W4 SSN Not Matched", user.toString());
+                    commonDao.saveAPILog(methodName, employeeFormType, "I9 & W4 SSN Not Matched", user.toString());
                     exceptionMappingDto.setExceptionMessage(e.getMessage());
                     return exceptionMappingDto;
                 } else if (e.getMessage().contains("SSN")) {
-                    commonDao.saveAPILog(methodName, "CREATE_W4_EMPLOYEE", e.getMessage() + "", user.toString());
+                    commonDao.saveAPILog(methodName, employeeFormType, e.getMessage() + "", user.toString());
                     exceptionMappingDto.setExceptionMessage(e.getMessage());
                     return exceptionMappingDto;
                 }
@@ -4960,6 +5040,7 @@ public class ExternalController extends ErrorHandlingController {
                     eorEmployeeService.insertW4Fed(eorEmployeeDataDto);
                 } else {
                     exceptionMappingDto.setExceptionMessage(e.getMessage());
+                    commonDao.saveAPILog(methodName, employeeFormType, e.getMessage() + "", user.toString());
                     return exceptionMappingDto;
                 }
             }
@@ -5007,15 +5088,6 @@ public class ExternalController extends ErrorHandlingController {
             commonDao.saveAPILog(methodName, "UPDATE_EMPLOYEE", ssnValidation + " | " + eorEmployeeId, user.toString());
             return eorEmpMappingDto;
         }
-//			 try {
-//					if(ddFormDto != null) {
-//						String message = this.saveOrUpdateDDByForm(ddFormDto, payrollInput);
-//						eorEmpMappingDto.setExceptionMessage(message);
-//						return eorEmpMappingDto;
-//					}
-//			 } catch (Exception e) {
-//				// TODO: handle exception
-//			 }
         EorEmployeeMappingDataDto employeeMappingDto = new EorEmployeeMappingDataDto();
         employeeMappingDto = eorEmployeeService.getEorEmployeeMappingData(ssn, eorId, employeeTypeId);
         if (employeeMappingDto != null && CommonUtil.nullCheck(employeeMappingDto.getEorEmployeeMasterId()) == 0) {
@@ -5060,6 +5132,21 @@ public class ExternalController extends ErrorHandlingController {
                             batchDao.saveFileReviewLog(fileInputId, "I9 Update Started : | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
                         }
                         eorEmployeeDataDto = i9EmployeeDataMapping(employeeFormDataDto, fileInputId);
+                        if (!CommonUtil.nullCheck(eorEmployeeDataDto.getMessage()).isEmpty() && eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("A")) {
+                            if (!CommonUtil.nullCheck(fileInputId).equals(0)) {
+                                batchDao.saveFileReviewLog(fileInputId, "I9 Update Validation : | "+ eorEmployeeDataDto.getMessage() + " | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
+                            }
+                            this.insertingMessageIntoNotes(eorEmployeeId.longValue(), "EOREM", effectiveDate, user, eorEmployeeDataDto.getMessage());
+                            commonDao.saveAPILog(methodName, "I9 Update Validation", eorEmployeeDataDto.getMessage(), user.toString());
+                            eorEmpMappingDto.setExceptionMessage("I9 Update Validation : " + eorEmployeeDataDto.getMessage());
+                            return eorEmpMappingDto;
+                        } else if (!CommonUtil.nullCheck(eorEmployeeDataDto.getMessage()).isEmpty() && eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("D")) {
+                            if (!CommonUtil.nullCheck(fileInputId).equals(0)) {
+                                batchDao.saveFileReviewLog(fileInputId, "I9 Update Validation : | "+ eorEmployeeDataDto.getMessage() + " | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
+                            }
+                            this.insertingMessageIntoNotes(eorEmployeeId.longValue(), "EOREM", effectiveDate, user, eorEmployeeDataDto.getMessage());
+                            commonDao.saveAPILog(methodName, "I9 Update Validation" , eorEmployeeDataDto.getMessage(), user.toString());
+                        }
                         eorEmployeeDataDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
                         eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
                         if (!CommonUtil.nullCheck(fileInputId).equals(0)) {
@@ -5105,25 +5192,10 @@ public class ExternalController extends ErrorHandlingController {
                         eorEmployeeService.insertMailingAddress(eorEmployeeDataDto);
                     }
                 }
-                if (e.getMessage().contains("I9-A")) {
-                    noteDto.setParentTable("EOREM");
-                    noteDto.setParentKey(eorEmployeeId.longValue());
-                    noteDto.setNote(e.getMessage());
-                    noteDto.setUpdateDatetime(effectiveDate);
-                    noteDto.setUpdateUser(user);
-                    noteDto.setDeleted(0);
-                    saveOrUpdateNote(noteDto);
-                    eorEmpMappingDto.setExceptionMessage(e.getMessage());
-                    return eorEmpMappingDto;
-                }
-                noteDto.setParentTable("EOREM");
-                noteDto.setParentKey(eorEmployeeId.longValue());
-                noteDto.setNote(noteMsg);
-                noteDto.setUpdateDatetime(effectiveDate);
-                noteDto.setUpdateUser(user);
-                noteDto.setDeleted(0);
-                saveOrUpdateNote(noteDto);
-                eorEmployeeDataDto.setMessage(" Not able to geocode address. Please verify");
+                noteMsg = noteMsg.isEmpty() ? e.getMessage() : noteMsg;
+                this.insertingMessageIntoNotes(eorEmployeeId.longValue(), "EOREM", effectiveDate, user, noteMsg);
+                eorEmpMappingDto.setExceptionMessage(e.getMessage());
+                return eorEmpMappingDto;
             }
 
             try {
@@ -5132,7 +5204,22 @@ public class ExternalController extends ErrorHandlingController {
                         if (!CommonUtil.nullCheck(fileInputId).equals(0)) {
                             batchDao.saveFileReviewLog(fileInputId, "W4 Update Started : | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
                         }
-                        eorEmployeeDataDto = w4EmployeeDataMapping(employeeFormDataDto, fileInputId, employeeFormType);
+                        eorEmployeeDataDto = w4EmployeeDataMapping(employeeFormDataDto, fileInputId, employeeFormType, payrollInput.getPayrollInputId());
+                        if (!CommonUtil.nullCheck(eorEmployeeDataDto.getMessage()).isEmpty() && eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("A")) {
+                            if (!CommonUtil.nullCheck(fileInputId).equals(0)) {
+                                batchDao.saveFileReviewLog(fileInputId, "W4 Update Validation : | "+ eorEmployeeDataDto.getMessage() + " | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
+                            }
+                            this.insertingMessageIntoNotes(eorEmployeeId.longValue(), "EOREM", effectiveDate, user, eorEmployeeDataDto.getMessage());
+                            commonDao.saveAPILog(methodName, "W4 Update Validation", eorEmployeeDataDto.getMessage(), user.toString());
+                            eorEmpMappingDto.setExceptionMessage("W4 Update Validation : " + eorEmployeeDataDto.getMessage());
+                            return eorEmpMappingDto;
+                        } else if (!CommonUtil.nullCheck(eorEmployeeDataDto.getMessage()).isEmpty() && eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("D")) {
+                            if (!CommonUtil.nullCheck(fileInputId).equals(0)) {
+                                batchDao.saveFileReviewLog(fileInputId, "W4 Update Validation : | "+ eorEmployeeDataDto.getMessage() + " | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
+                            }
+                            this.insertingMessageIntoNotes(eorEmployeeId.longValue(), "EOREM", effectiveDate, user, eorEmployeeDataDto.getMessage());
+                            commonDao.saveAPILog(methodName, "W4 Update Validation " , eorEmployeeDataDto.getMessage(), user.toString());
+                        }
                         eorEmployeeDataDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
                         eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
                         if (!CommonUtil.nullCheck(fileInputId).equals(0)) {
@@ -5180,27 +5267,11 @@ public class ExternalController extends ErrorHandlingController {
                 if (e.getMessage().contains("SSN")) {
                     eorEmpMappingDto.setExceptionMessage(e.getMessage());
                     return eorEmpMappingDto;
-                } else if (e.getMessage().contains("W4-A")) {
-                    noteDto.setParentTable("EOREM");
-                    noteDto.setParentKey(eorEmployeeId.longValue());
-                    noteDto.setNote(e.getMessage());
-                    noteDto.setUpdateDatetime(effectiveDate);
-                    noteDto.setUpdateUser(user);
-                    noteDto.setDeleted(0);
-                    saveOrUpdateNote(noteDto);
-                    eorEmpMappingDto.setExceptionMessage(e.getMessage());
-                    return eorEmpMappingDto;
                 } else if (e.getMessage().contains("Not able to geocode address for W4")) {
                     eorEmpMappingDto.setExceptionMessage(e.getMessage());
                     return eorEmpMappingDto;
                 }
-                noteDto.setParentTable("EOREM");
-                noteDto.setParentKey(eorEmployeeId.longValue());
-                noteDto.setNote(noteMsg);
-                noteDto.setUpdateDatetime(effectiveDate);
-                noteDto.setUpdateUser(user);
-                noteDto.setDeleted(0);
-                saveOrUpdateNote(noteDto);
+                this.insertingMessageIntoNotes(eorEmployeeId.longValue(), "EOREM", effectiveDate, user, noteMsg);
                 eorEmployeeDataDto.setMessage(" Not able to geocode address. Please verify");
                 if (eorEmployeeDataDto.getEorEmployeeCurrentW4FederalId() != null) {
                     this.eorEmployeeDao.updateEorEmployeeCurrentW4Federal(eorEmployeeDataDto.getEorEmployeeId());
@@ -6640,5 +6711,187 @@ public class ExternalController extends ErrorHandlingController {
             projectCoordinatorResponse.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
         }
         return projectCoordinatorResponse;
+    }
+	@RequestMapping(value = "/externalController/getBatchStatus", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody String getBatchStatus(@RequestBody Long batchId) throws Exception {
+        logger.info("getBatchStatus started for the batch : " + batchId);
+        commonDao.saveAPILog("getBatchStatus", "getBatchStatus", "getBatchStatus started for the batch : " + batchId, "");
+        String currentBatchStatus = ApplicationConstants.EMPTY_STRING;
+        try {
+            currentBatchStatus = batchService.getBatchStatusByBatchId(batchId);
+            if (currentBatchStatus.isEmpty()) {
+                throw new Exception("No batch status found for this batchId : " + batchId);
+            }
+            return currentBatchStatus;
+        } catch (Exception e) {
+            commonDao.saveAPILog("getBatchStatus", "getBatchStatus", ExceptionUtils.getStackTrace(e), "");
+            throw e;
+        }
+    }
+
+    @RequestMapping(value = "/externalController/addAllLocationAsProjectLocation", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody Map<String, Object> addAllLocationAsProjectLocation(@RequestBody Map<String, Object> projectLocationRequest) throws Exception {
+        PayrollInput payrollInput = new PayrollInput();
+        ObjectMapper mapper = new ObjectMapper();
+        String errorMessage = null;
+        AddAllLocationAsProjectLocation[] valEnums = AddAllLocationAsProjectLocation.values();
+
+        Map<String, Object> response = new HashMap<>();
+        Integer projectId = null;
+        String source = null;
+        Integer updateUser = null;
+        Boolean isDataMigration = false;
+        Map<String, Object> projectDetails = new HashMap<String, Object>();
+
+        try {
+            validateInputParams(projectLocationRequest, valEnums);
+            if (errorMessage == null) {
+                try {
+                    projectId = ((Integer) projectLocationRequest.get(AddAllLocationAsProjectLocation.projectId.toString()));
+                    updateUser = (Integer) projectLocationRequest.get(AddAllLocationAsProjectLocation.updateUser.toString());
+                    source = projectLocationRequest.get(AddAllLocationAsProjectLocation.source.toString()).toString();
+                    if(projectLocationRequest.containsKey(AddAllLocationAsProjectLocation.isDataMigration.toString()) && projectLocationRequest.get(AddAllLocationAsProjectLocation.isDataMigration.toString()) != null) {
+                        isDataMigration = (Boolean) projectLocationRequest.get(AddAllLocationAsProjectLocation.isDataMigration.toString());
+                    }
+                } catch (Exception e) {
+                    errorMessage = "Invalid request parameters";
+                }
+            }
+
+            if(!isDataMigration){
+                payrollInput.setPayrollInput(mapper.writeValueAsString(projectLocationRequest));
+                payrollInput.setPayrollInputSource(source);
+                payrollInput.setPayrollInputType("AddAllLocation");
+                payrollInput.setIsErrored(0);
+                payrollInput.setIsProcessed(0);
+                payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+            }
+
+            if (errorMessage != null) {
+                throw new Exception(errorMessage);
+            }
+
+            if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
+                throw new Exception("Invalid request parameters");
+            }
+            if (userService.isExternalUser(updateUser, null, null) == 1) {
+                if(!TTCO_USER.equalsIgnoreCase(userService.getUserNameByUserId(updateUser))) {
+                    throw new Exception("Invalid User");
+                }
+            }
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid Source");
+            }
+            projectDetails = projectDao.checkProjectId(projectId);
+            if (projectDetails == null || ((Integer) projectDetails.get("isActive") == 0)) {
+                throw new Exception("Invalid Project");
+            }
+            projectLocationService.addAllLocationAsProjectLocation(projectId, updateUser);
+            response.put("isSuccess", 1);
+            response.put("message", "Locations added successfully ");
+            payrollInput.setIsProcessed(1);
+            payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
+        } catch (Exception e) {
+            response.put("isSuccess", 0);
+            response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+            payrollInput.setIsErrored(1);
+            payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
+        }
+        if(!isDataMigration){
+            payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+        }
+        return response;
+    }
+
+    @RequestMapping(value = "/externalController/saveOrUpdateProjectEmployee", method = RequestMethod.POST, headers = "Accept=application/json")
+    public List<Map<String, Object>> saveOrUpdateProjectEmployee(@RequestBody List<ProjectEmployeeDto> projectEmployeeDtoList) throws Exception {
+        List<Map<String, Object>> response = new ArrayList<>();
+        Map<String, Object> responseParams = null;
+        if (projectEmployeeDtoList == null || projectEmployeeDtoList.isEmpty()) {
+            responseParams = new LinkedHashMap<String, Object>();
+            responseParams.put("isSuccess", 0);
+            responseParams.put("message", "No input data found to create project employee");
+            response.add(responseParams);
+            return response;
+        } else {
+            for ( ProjectEmployeeDto projectEmployeeDto : projectEmployeeDtoList) {
+                projectEmployeeDto = encodeClass(ProjectEmployeeDto.class, projectEmployeeDto);
+                responseParams = new LinkedHashMap<String, Object>();
+                PayrollInput payrollInputData = new PayrollInput();
+                ObjectMapper mapper = new ObjectMapper();
+                payrollInputData.setPayrollInputSource(CommonUtil.nullCheck(projectEmployeeDto.getSource()));
+                payrollInputData.setPayrollInputType("saveOrUpdateProjectEmployee");
+                payrollInputData.setIsErrored(0);
+                payrollInputData.setIsProcessed(0);
+                try {
+                    if(!projectEmployeeDto.getIsDataMigration()){
+                        payrollInputData.setPayrollInput(mapper.writeValueAsString(projectEmployeeDto));
+                        payrollInputData = payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, CommonUtil.nullCheck(projectEmployeeDto.getUpdateUser()));
+                    }
+
+                    if (CommonUtil.nullCheck(projectEmployeeDto.getEorEmployeeId()) != 0) {
+                        if (CommonUtil.nullCheck(projectEmployeeDto.getClientId()) == 0) {
+                            throw new Exception("ClientId is required");
+                        }
+                        EorClientEmployeeDto getEorEmployeeTypeDetails = clientEmployeeService.getEorEmployeeTypeDetails(projectEmployeeDto.getEorEmployeeId(), projectEmployeeDto.getClientId());
+                        if (getEorEmployeeTypeDetails != null) {
+                            projectEmployeeDto.setEorId(getEorEmployeeTypeDetails.getEorId());
+                            projectEmployeeDto.setLastName(getEorEmployeeTypeDetails.getLastName());
+                            projectEmployeeDto.setFirstName(getEorEmployeeTypeDetails.getFirstName());
+                            projectEmployeeDto.setSsn(getEorEmployeeTypeDetails.getSscn());
+                            projectEmployeeDto.setEmployeeType(getEorEmployeeTypeDetails.getEmployeeType());
+                            projectEmployeeDto.setEmployeeTypeId(getEorEmployeeTypeDetails.getEmployeeTypeId());
+                            projectEmployeeDto.setClientEmployeeId(CommonUtil.nullCheck(getEorEmployeeTypeDetails.getClientEmployeeId()) != 0 ? getEorEmployeeTypeDetails.getClientEmployeeId() : projectEmployeeDto.getClientEmployeeId());
+                        } else {
+                            throw new Exception("No Employee details found for this 'eorEmployeeId' : | "+ projectEmployeeDto.getEorEmployeeId().toString());
+                        }
+                    } else if (CommonUtil.nullCheck(projectEmployeeDto.getEorEmployeeId()) == 0) {
+                        String errMsg = ApplicationConstants.EMPTY_STRING;
+                        String lastName = escapeHtml(projectEmployeeDto.getLastName());
+                        String firstName = escapeHtml(projectEmployeeDto.getFirstName());
+                        String ssn = escapeHtml(projectEmployeeDto.getSsn());
+                        errMsg = CommonUtil.checkSSNIsValidOrNot(ssn);
+                        if (!errMsg.isEmpty()) {
+                            throw new Exception(errMsg);
+                        }
+                        List<EorClientEmployeeDto> clientEmployeeSearchList = clientEmployeeService.getClientEmployeeSearchList(projectEmployeeDto.getClientId(), projectEmployeeDto.getProjectId(), lastName, firstName, ssn, projectEmployeeDto.getEorId());
+                        if (!clientEmployeeSearchList.isEmpty() && clientEmployeeSearchList.size() > 0) {
+                            projectEmployeeDto.setClientEmployeeId(clientEmployeeSearchList.get(0).getClientEmployeeId());
+                            projectEmployeeDto.setEorEmployeeId(clientEmployeeSearchList.get(0).getEorEmployeeId());
+                            projectEmployeeDto.setEmployeeType(clientEmployeeSearchList.get(0).getEmployeeType());
+                            projectEmployeeDto.setEmployeeTypeId(clientEmployeeSearchList.get(0).getEmployeeTypeId());
+                        }
+                    }
+                    projectEmployeeDto.setDeleted(0);
+                    projectEmployeeDto.setIsActive(1);
+                    // Validation Check For Project Employee
+                    projectEmployeeService.validateProjectEmployeeDetails(projectEmployeeDto);
+                    projectEmployeeDto = projectEmployeeService.saveOrUpdateProjectEmployee(projectEmployeeDto, 1);
+                    if (!CommonUtil.nullCheck(projectEmployeeDto.getMessage()).isEmpty()) {
+                        responseParams.put("isSuccess", 0);
+                        responseParams.put("message", "The project employee was not saved due to the following error: | " + projectEmployeeDto.getMessage());
+                        response.add(responseParams);
+                        payrollInputData.setIsErrored(1);
+                        payrollInputData.setException(projectEmployeeDto.getMessage());
+                    } else {
+                        responseParams.put("isSuccess", 1);
+                        responseParams.put("message", "Project Employee created successfully, with projectEmployeeId : | "+projectEmployeeDto.getProjectEmployeeId().toString());
+                        response.add(responseParams);
+                        payrollInputData.setIsProcessed(1);
+                    }
+                } catch (Exception e) {
+                    responseParams.put("isSuccess", 0);
+                    responseParams.put("message","Project Employee creation failed due to : "+ e.getMessage());
+                    response.add(responseParams);
+                    payrollInputData.setIsErrored(1);
+                    payrollInputData.setException(e.getMessage());
+                }
+                if(!projectEmployeeDto.getIsDataMigration()){
+                    payrollInputData.setPayrollInputSent(mapper.writeValueAsString(responseParams));
+                    payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, CommonUtil.nullCheck(projectEmployeeDto.getUpdateUser()));
+                }
+            }
+        }
+        return response;
     }
 }

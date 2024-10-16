@@ -525,7 +525,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		PayrollInput payrollIp = null;
 		Map<String, Map<Integer, String>> enumMap = this.getEnumMap();
 		AutomationPayrollInputDto inputDto;
-		Long batchId;
+		Long batchId, payrollInputId = 0L;
 		if(StringUtils.isEmpty(input.getEmptyFileKey())) {
 			inputDto = mapper.readValue(input.getPayrollInputStr(), AutomationPayrollInputDto.class);
 			batchId=inputDto.getCapspayTimecards().get(0).getBatchId();
@@ -544,6 +544,8 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		List<FileInputDto> fileInputIds=payrollInputDao.getFileInputIdsForRefIds(inputDto.getFileKeys());
 		Integer clientId = Integer.parseInt(input.getProject().split("\\|")[1]);
 		Integer projectId = Integer.parseInt(input.getProject().split("\\|")[2]);
+		String comments = CommonUtil.nullCheck(input.getComments());
+
 		List<ClientCoordinatorDto> coordList=null;
 		String subject="";
 		StringBuilder msg = new StringBuilder();
@@ -560,8 +562,11 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 				for(FileInputDto fileInputDto : fileInputIds) {
 					batchDao.saveFileReviewLog(fileInputDto.getFileInputId(), FileStatusEnum.Received_from_IPCP.getStatus(), 
 							batchId, FileStatusEnum.Batch.getStatus(), input.getIpcpUser());
+					if(!comments.isEmpty()){
+						batchDao.saveFileReviewLog(fileInputDto.getFileInputId(), "Comments Received from IPCP : "+ comments, batchId, FileStatusEnum.Batch.getStatus(), input.getIpcpUser());
+					}
 				}
-				res=payrollInputDao.processReviewTimecards(payrollIp.getPayrollInputId(), input.getIpcpUser());
+				res=payrollInputDao.processReviewTimecards(payrollIp.getPayrollInputId(), input.getIpcpUser(), comments);
 				commonDao.saveAPILog(methodName,"processReviewTimecards : "+batchId, "process review timecard response - " +res, input.getIpcpUser().toString());
 				if(CommonUtil.nullCheck(res)>0) {
 					if (res==4) {
@@ -587,7 +592,9 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 			//logger.error(batchId+" - Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
-		return payrollIp==null ? 0 : payrollIp.getPayrollInputId();
+		payrollInputId = payrollIp == null ? 0 : payrollIp.getPayrollInputId();
+		commonDao.saveAPILog(methodName,"updateReviewedPayload : "+batchId, "PayrollInputId is " + payrollInputId, input.getIpcpUser().toString());
+		return payrollInputId;
 	}
 	
 	

@@ -42,6 +42,7 @@ public class W4FormDto implements Serializable {
 	private String zip;
 	private Integer isReviewRequired = 0;
 	private Integer isSkipped = 0;
+	private Integer isSameAsPermanentAddress = 0;
 	
 	
 	public Integer getEorId() {
@@ -230,4 +231,8 @@ public class W4FormDto implements Serializable {
 	public void setIsSkipped(Integer isSkipped) {
 		this.isSkipped = isSkipped;
 	}
+
+	public Integer getIsSameAsPermanentAddress() {return isSameAsPermanentAddress;}
+
+	public void setIsSameAsPermanentAddress(Integer isSameAsPermanentAddress) {this.isSameAsPermanentAddress = isSameAsPermanentAddress;}
 }

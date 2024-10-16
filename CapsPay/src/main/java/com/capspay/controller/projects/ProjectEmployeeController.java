@@ -121,7 +121,7 @@ public class ProjectEmployeeController extends ErrorHandlingController {
 				if (projectEmployeeDto.getProjectEmployeeId() != null && projectEmployeeDto.getProjectEmployeeId() > 0) {
 					action = "Update";
 				}
-				projectEmployeeDto = projectEmployeeService.saveOrUpdateProjectEmployee(projectEmployeeDtoList.get(0));
+				projectEmployeeDto = projectEmployeeService.saveOrUpdateProjectEmployee(projectEmployeeDtoList.get(0), 0);
 				Map<String, Object> input = new HashMap<String, Object>();
 				input.put("proj_employee_id", projectEmployeeDto.getProjectEmployeeId().longValue());
 				input.put("userId", projectEmployeeDto.getUpdateUser());

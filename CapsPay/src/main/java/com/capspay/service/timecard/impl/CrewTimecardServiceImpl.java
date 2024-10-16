@@ -520,12 +520,31 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	public CrewTimecardHeaderDto saveOrUpdateCrewTimecard(CrewTimecardHeaderDto crewTimecardDto) throws Exception {
 
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+
+		Integer updateUser = 0;
 		String updatedUser =crewTimecardDto.getUpdateUser()+"";
 		commonDao.saveAPILog(methodName, "Computing CrewTimecard", "CrewTimecardServiceImpl -> saveOrUpdateCrewTimecard for TCHeaderId - " +crewTimecardDto.getTimecardHeaderId(),updatedUser);
 		logger.info("CrewTimecardServiceImpl -> saveOrUpdateCrewTimecard");
 		crewTimecardDto.setIsSucces(1);
 		HomeStateDto homeStateDto = new HomeStateDto();
 		try {
+			/*Carried JS Validation - Start*/
+			updateUser = crewTimecardDto.getUpdateUser() == 0 ?
+					CommonUtil.nullCheck(Integer.parseInt(crewTimecardDto.getUserId())) == 0 ? null :
+							Integer.parseInt(crewTimecardDto.getUserId()) : crewTimecardDto.getUpdateUser();
+
+			Integer isExternalUser = userService.isExternalUser(Integer.valueOf(updateUser), null, null) ;
+			if(!"".equals(crewTimecardDto) && !"".equals(CommonUtil.nullCheck(crewTimecardDto.getBatchStatus())) && !crewTimecardDto.getBatchStatus().equalsIgnoreCase(Open.getStatus())
+					&& (isExternalUser==0 && (!crewTimecardDto.getBatchStatus().equalsIgnoreCase(CompletedING.getStatus()) && !crewTimecardDto.getBatchStatus().equalsIgnoreCase(InReview.getStatus()) && !crewTimecardDto.getBatchStatus().equalsIgnoreCase(Submitted.getStatus())))) {
+				throw new Exception("The Batch is not in an 'Open' Status - No changes allowed.");
+			}
+		if (isExternalUser==0) {
+				crewTimecardDto.setIsDeductionCalculated(1);
+		}else{
+				crewTimecardDto.setIsDeductionCalculated(0);
+		}
+			/*Carried JS Validation - End*/
+
 			if (crewTimecardDto.getIsHomeState() == 1) {
 				HomeStateDto homeState = new HomeStateDto();
 				homeState.setBatchId(crewTimecardDto.getBatchId());

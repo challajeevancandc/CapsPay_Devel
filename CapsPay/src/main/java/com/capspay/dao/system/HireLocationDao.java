@@ -15,4 +15,6 @@ public interface HireLocationDao {
 	List<HireLocation> getHireLocationComboList(String filterParam);
 	
 	List<HireLocationComboDto> getHireLocationComboListForTimecard(Integer clientId, Integer projectId, Integer locationId, String unionId);
+
+	Integer checkHireLocationById(Integer hireLocationId);
 }

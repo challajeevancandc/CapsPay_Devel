@@ -940,7 +940,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 										BigDecimal payAmount =  calcRate.multiply(timecardGrossDto.getScale().multiply(hourTimecardGross.getPayUnits())).setScale(6, RoundingMode.HALF_UP);
 										totalGrossLineAmount = totalGrossLineAmount.add(payAmount);
 										BigDecimal diff = timecardHeaderDto.getPaidGross().subtract(totalGrossLineAmount).setScale(6, RoundingMode.HALF_UP);
-										if (diff.compareTo(BigDecimal.ZERO) < 0) {
+										if ((diff.compareTo(BigDecimal.ZERO) > 0 && diff.compareTo(BigDecimal.ONE) < 0) || (diff.compareTo(BigDecimal.ZERO) < 0)) {
 											timecardGross.setGross(payAmount.add(diff));
 										} else {
 											timecardGross.setGross(payAmount);
@@ -1952,5 +1952,19 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 		}
 		return homeState;
+	}
+
+	public void saveOrUpdateTaxOverrideAmount (List<Map<String, String>> results, Long timecardHeaderId, String ssn) throws Exception{
+		TaxOverride taxOverride  = new TaxOverride();
+		for (Map<String, String> resultMap : results) {
+			if (resultMap.get("ssn").equalsIgnoreCase(ssn)) {
+				taxOverride.setTaxTypeId(Integer.parseInt(resultMap.get("taxTypeId")));
+				taxOverride.setTimecardHeaderId(timecardHeaderId);
+				taxOverride.setTaxOverrideAmount(new BigDecimal(resultMap.get("taxOverrideAmount")));
+				taxOverride.setUpdateUser(Integer.parseInt(resultMap.get("updatedBy")));
+				taxOverride.setIsDeleted(0);
+				hourTimecardDao.saveOrUpdateTaxOverrideAmount(taxOverride);
+			}
+		}
 	}
 }

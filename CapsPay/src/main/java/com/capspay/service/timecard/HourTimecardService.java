@@ -45,4 +45,6 @@ public interface HourTimecardService {
     List<TimecardHeaderStatusDto> getTimeCardHeaderStatusData(String timecardHeaderId);
 
 	public HomeStateForBDDto validateHomeStateForBatchDefault(HomeStateForBDDto homeStateDto) throws Exception;
+
+	void saveOrUpdateTaxOverrideAmount (List<Map<String, String>> results, Long timecardHeaderId, String ssn)  throws Exception;
 }

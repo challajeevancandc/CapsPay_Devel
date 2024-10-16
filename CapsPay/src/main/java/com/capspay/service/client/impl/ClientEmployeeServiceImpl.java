@@ -115,4 +115,16 @@ public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility
 		this.clientEmployeeDao = clientEmployeeDao;
 	}
 
+	@Override
+	public EorClientEmployeeDto getEorEmployeeTypeDetails(Integer eorEmployeeId, Integer clientId) throws Exception {
+		EorClientEmployeeDto empTypeDetails = new EorClientEmployeeDto();
+		try {
+			empTypeDetails = this.clientEmployeeDao.getEorEmployeeTypeDetails(eorEmployeeId, clientId);
+			return empTypeDetails;
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+	}
+
 }
