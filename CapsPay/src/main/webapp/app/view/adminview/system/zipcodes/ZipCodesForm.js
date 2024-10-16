@@ -38,21 +38,12 @@ Ext.define('CapsPay.view.adminview.system.zipcodes.ZipCodesForm', {
         },
         /* eof the hidden field */
         {
-            xtype: 'combo',
-            selectOnFocus: true,
-            fieldLabel: 'Location Code',
-            allowBlank: false,
-            bind: {
-                store: '{locationFormCodeList}'
-            },
-            valueField: 'locationId',
-            displayField: 'locationName',
-            queryMode: 'local',
+            xtype: 'displayfield',
+            fieldLabel: 'Location Name',
             width: '35%',
             maxWidth: 300,
-            tpl: Ext.create('Ext.XTemplate', '<tpl for=".">', '<div class="x-boundlist-item">', '{state} - {locationName}', '</div>', '</tpl>'),
-            name: 'locationId',
-            reference: 'locationStateComboList'
+            name: 'locationName',
+            reference: 'locationStateDisplay'
         }, {
             xtype: 'customtextfield',
             fieldLabel: 'Zip',
@@ -68,7 +59,7 @@ Ext.define('CapsPay.view.adminview.system.zipcodes.ZipCodesForm', {
             padding: '5 5 0 0',
             items: [{
                 xtype: 'displayfield',
-                labelWidth: 120,
+                labelWidth: 100,
                 fieldLabel: 'Last updated By'
             }, {
                 xtype: 'displayfield',
@@ -81,7 +72,7 @@ Ext.define('CapsPay.view.adminview.system.zipcodes.ZipCodesForm', {
                 fieldLabel: ' @ '
             }, {
                 xtype: 'displayfield',
-                margin: '0 0 0 10',
+                margin: '0 0 0 5',
                 name: 'updateDatetime'
             }]
         }]
