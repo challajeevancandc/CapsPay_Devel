@@ -986,7 +986,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				flat = flat.add(deductionDto.getCalculatedDeduction());
 				preTaxDeductions.put(deductionDto.getDeductionType(), flat);
 				gtnData.setIsPreTaxDeductionApplied(1);
-				if("401KC".equalsIgnoreCase(deductionDto.getStrdeductionType())){
+				if("401K CATCH-UP".equalsIgnoreCase(deductionDto.getDescription())){
 					isCatchUp = true;
 				}
 			}
