@@ -716,6 +716,10 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 								timecardDay.setLocationId(hourTimecardDto.getHomeStateLocationId());
 								timecardDay.setProjectLocationId(hourTimecardDto.getHomeStateProjectLocationId());
 							}
+
+							if(hourTimecardGross.getLocationId()!=null && hourTimecardGross.getLocationId().compareTo(0) == 0){
+								timecardDay.setLocationId(null);
+							}
 							
 							//timecardDay.setDeleted(hourTimecardGross.getDeleted());
 							timecardDay = hourTimecardDao.saveOrUpdateTimecardDay(timecardDay);
