@@ -329,23 +329,6 @@ Ext.define('CapsPay.view.adminview.system.zipcodes.ZipCodesModel', {
 					rootProperty : ''
 				}
 			}
-		},
-
-		// Location Form Code List
-		locationFormCodeList : {
-			model : 'CapsPay.model.system.Location',
-			autoLoad : true,
-			proxy : {
-				type : 'ajax',
-				url : 'locationController/getLocationComboList',
-				extraParams : {
-					filterParam : 'US'
-				},
-				reader : {
-					type : 'json',
-					rootProperty : 'd'
-				}
-			}
 		}
 	}
 });
