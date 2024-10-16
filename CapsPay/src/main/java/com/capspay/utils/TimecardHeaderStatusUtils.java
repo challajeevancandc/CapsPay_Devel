@@ -4,8 +4,8 @@ public enum TimecardHeaderStatusUtils {
     QUEUE(1),
     RUNNING(2),
     PROCESSED(3),
-    ERRORED(4);
-
+    ERRORED(4),
+    HTGHOMEERROR(5);
     private final Integer timecardHeaderStatus;
 
     TimecardHeaderStatusUtils(Integer timecardHeaderStatus) {

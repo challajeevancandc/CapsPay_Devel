@@ -347,16 +347,24 @@ public class BatchController extends ErrorHandlingController {
 	@RequestMapping(value = "/batchController/saveOrUpdateBatchDefaultDetail", method = RequestMethod.POST,headers = "Accept=application/json")
 	public @ResponseBody
 	List<BatchGrossDefaultHeaderDto> saveOrUpdateBatchDefaultDetail(@RequestBody List<BatchGrossDefaultsDto> batchGrossDefaultsDto) throws Exception {
-		batchService.saveOrUpdateBatchDefaultDetail(batchGrossDefaultsDto);
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		if (!batchGrossDefaultsDto.isEmpty() && batchGrossDefaultsDto != null) {
+			commonDao.saveAPILog(methodName, "saveOrUpdateBatchDefaultDetail", "Saving Batch defaults with batchId" + batchGrossDefaultsDto.get(0).getBatchId(), batchGrossDefaultsDto.get(0).getUpdatedBy().toString());
+		}
 		List<BatchGrossDefaultHeaderDto> batchDefaultsDto = new ArrayList<BatchGrossDefaultHeaderDto>();
-
-		batchDefaultsDto = batchService.getBatchGrossDefaultList(batchGrossDefaultsDto.get(0).getBatchId());
-		List<TimecardPaidGrossHeaderDto> timecardPaidGrossHeaderDtos = batchService.checkForExistingTimecards(batchGrossDefaultsDto.get(0).getBatchId());
-		if(timecardPaidGrossHeaderDtos!=null && !timecardPaidGrossHeaderDtos.isEmpty()) {
-			for (TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto: timecardPaidGrossHeaderDtos) {
-				timecardPaidGrossHeaderDto.setUpdateUser(batchGrossDefaultsDto.get(0).getUpdatedBy());
+		try {
+			batchService.saveOrUpdateBatchDefaultDetail(batchGrossDefaultsDto);
+			batchDefaultsDto = batchService.getBatchGrossDefaultList(batchGrossDefaultsDto.get(0).getBatchId());
+			List<TimecardPaidGrossHeaderDto> timecardPaidGrossHeaderDtos = batchService.checkForExistingTimecards(batchGrossDefaultsDto.get(0).getBatchId());
+			if (timecardPaidGrossHeaderDtos != null && !timecardPaidGrossHeaderDtos.isEmpty()) {
+				for (TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto : timecardPaidGrossHeaderDtos) {
+					timecardPaidGrossHeaderDto.setUpdateUser(batchGrossDefaultsDto.get(0).getUpdatedBy());
+				}
+				batchDefaultsDto.get(0).setTimecardPaidGrossHeaderDtos(timecardPaidGrossHeaderDtos);
 			}
-			batchDefaultsDto.get(0).setTimecardPaidGrossHeaderDtos(timecardPaidGrossHeaderDtos);
+		} catch (Exception e) {
+			commonDao.saveAPILog(methodName, "saveOrUpdateBatchDefaultDetail", "Error occurred in batch Defaults Create/Update for the " + batchGrossDefaultsDto.get(0).getBatchId(), batchGrossDefaultsDto.get(0).getUpdatedBy().toString());
+			throw new Exception("Error occurred in batch Defaults Create/Update");
 		}
 		return batchDefaultsDto;
 	}
@@ -364,20 +372,38 @@ public class BatchController extends ErrorHandlingController {
 	@RequestMapping(value = "/batchController/deleteBatchDefaultDetail", method = RequestMethod.POST,headers = "Accept=application/json")
 	public @ResponseBody
 	List<BatchGrossDefaultsDto> deleteBatchGrossDefaultDetail(@RequestBody List<BatchGrossDefaultsDto> batchGrossDefaultsDto) throws Exception {
-		batchService.deleteBatchGrossDefaults(batchGrossDefaultsDto);
-		List<BatchGrossDefaultHeaderDto> batchDefaultsDto = batchService.getBatchGrossDefaultList(batchGrossDefaultsDto.get(0).getBatchId());
-		if(batchDefaultsDto.isEmpty()) {
-			List<TimecardPaidGrossHeaderDto> timecardPaidGrossHeaderDtoList = batchDao.checkForExistingTimecards(batchGrossDefaultsDto.get(0).getBatchId());
-			for (TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto : timecardPaidGrossHeaderDtoList) {
-				timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, 6);
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		if (!batchGrossDefaultsDto.isEmpty() && batchGrossDefaultsDto != null) {
+			commonDao.saveAPILog(methodName, "deleteBatchDefaultDetail", "Deleting Batch defaults with batchId" + batchGrossDefaultsDto.get(0).getBatchId(), batchGrossDefaultsDto.get(0).getUpdatedBy().toString());
+		}
+		try {
+			batchService.deleteBatchGrossDefaults(batchGrossDefaultsDto);
+			List<BatchGrossDefaultHeaderDto> batchDefaultsDto = batchService.getBatchGrossDefaultList(batchGrossDefaultsDto.get(0).getBatchId());
+			if (batchDefaultsDto.isEmpty()) {
+				List<TimecardPaidGrossHeaderDto> timecardPaidGrossHeaderDtoList = batchDao.checkForExistingTimecards(batchGrossDefaultsDto.get(0).getBatchId());
+				for (TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto : timecardPaidGrossHeaderDtoList) {
+					timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, 6);
+				}
 			}
+		} catch (Exception e) {
+			commonDao.saveAPILog(methodName, "deleteBatchDefaultDetail", "Error occurred in batch Defaults Delete for the " + batchGrossDefaultsDto.get(0).getBatchId(), batchGrossDefaultsDto.get(0).getUpdatedBy().toString());
+			throw new Exception("Error occurred in batch Defaults Delete");
 		}
 		return batchGrossDefaultsDto;
 	}
 
 	@RequestMapping(value = "/batchController/updatePaidGrossForTimecards", method = RequestMethod.POST,headers = "Accept=application/json")
 	public @ResponseBody List<TimecardPaidGrossHeaderDto> updatePaidGrossForTimecards(@RequestBody List<TimecardPaidGrossHeaderDto> timecardPaidGrossHeaderDtos) throws Exception {
-		batchService.updatePaidGrossForTimecards(timecardPaidGrossHeaderDtos);
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		if (!timecardPaidGrossHeaderDtos.isEmpty() && timecardPaidGrossHeaderDtos != null) {
+			commonDao.saveAPILog(methodName, "updatePaidGrossForTimecards", "Updating Timecards after regenrating the batch default" + timecardPaidGrossHeaderDtos.get(0).getBatchId(), "");
+		}
+		try {
+			batchService.updatePaidGrossForTimecards(timecardPaidGrossHeaderDtos);
+		} catch (Exception e) {
+			commonDao.saveAPILog(methodName, "updatePaidGrossForTimecards", "Error occurred in updating Timecards after regenrating the batch default" + timecardPaidGrossHeaderDtos.get(0).getBatchId(), "");
+			throw new Exception("Error occurred in updating Timecards after regenrating the batch default");
+		}
 		return timecardPaidGrossHeaderDtos;
 	}
 }
