@@ -16,15 +16,15 @@
 			   ISNULL(zc.Updated_On, zc.Created_On) AS updateDatetime,
 			   ISNULL(zc.Updated_By, zc.Created_By) AS updateUser,
 			   su.User_Id AS userId
-		FROM capspay.Zip_Codes zc
+		FROM capspay.Zip_Codes zc WITH (Nolock)
 				 LEFT JOIN capspay.Su_Location sul ON sul.Location_Id = zc.Location_Id AND sul.Is_Deleted = 0
-				 LEFT OUTER JOIN capspay.sys_security_user su ON su.security_user_id = zc.updated_by AND su.is_deleted = 0
+				 LEFT OUTER JOIN capspay.sys_security_user su ON su.security_user_id = COALESCE(zc.Updated_By, zc.Created_By) AND su.is_deleted = 0
 		WHERE zc.Location_Id = #{locationId}
 		  AND zc.Is_Deleted = 0
     </select>
 
 	<select id="checkExistingZipCode" parameterType="java.lang.String" resultType="java.lang.String">
-		SELECT sul.Loc_State AS state
+		SELECT sul.Loc_Code as locationCode
 		FROM   CapsPay.Zip_Codes zc WITH (Nolock)
 		  JOIN CapsPay.Su_Location sul ON sul.Location_Id = zc.Location_Id AND sul.Is_Deleted = 0
 		WHERE  zc.Zip_Code = #{zipCode}

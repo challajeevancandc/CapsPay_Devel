@@ -55,6 +55,7 @@ Ext.define('CapsPay.view.adminview.system.zipcodes.ZipCodesController', {
 		var me = this;
 		me.resetFormFields(me.lookupReference('zipCodesForm'));
 		me.loadZipCodesList(true);
+		me.lookupReference('locationStateDisplay').setValue(me.lookupReference('locationStateCodeCombo').getRawValue());
 	},
 	loadZipCodesList : function(isGridListReload) {
 		var me = this;
@@ -88,6 +89,7 @@ Ext.define('CapsPay.view.adminview.system.zipcodes.ZipCodesController', {
 		me.currentForm = me.lookupReference('zipCodesForm');
 		me.currentGrid = me.lookupReference('zipCodesGrid');
 		var formFieldValues = me.currentForm.getValues();
+		formFieldValues.locationId = me.lookupReference('locationStateCodeCombo').getValue();
 		formFieldValues.updateUser = Helper.getLoginUserId();
 		formFieldValues.deleted = 0;
 		me.showProgressWindow('Updating, please wait...', 'Updating...');
@@ -128,6 +130,7 @@ Ext.define('CapsPay.view.adminview.system.zipcodes.ZipCodesController', {
 	onClearBtnClick : function(btn) {
 		var me = this;
 		me.resetFormFields(me.lookupReference('zipCodesForm'));
+		me.lookupReference('locationStateDisplay').setValue(me.lookupReference('locationStateCodeCombo').getRawValue());
 	},
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
@@ -141,6 +144,7 @@ Ext.define('CapsPay.view.adminview.system.zipcodes.ZipCodesController', {
 		me.currentForm = me.lookupReference('zipCodesForm');
 		me.currentGrid = me.lookupReference('zipCodesGrid');
 		var formFieldValues = me.currentForm.getValues();
+		formFieldValues.locationId = me.lookupReference('locationStateCodeCombo').getValue();
 		formFieldValues.updateUser = Helper.getLoginUserId();
 		formFieldValues.deleted = 1;
 		me.showProgressWindow('Deleting, please wait...', 'Deleting...');
