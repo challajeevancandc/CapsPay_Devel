@@ -3393,6 +3393,22 @@ public class ExternalController extends ErrorHandlingController {
         }
 
         if (projectLocationDtoList != null && projectLocationDtoList.getLocationList().size() > 0 && projectLocationDtoList.getLocationList().size() < 5) {
+            List<LocationDto> locationList = projectLocationDtoList.getLocationList();
+            Map<String, List<LocationDto>> groupedByAttributes = locationList.stream()
+                    .collect(Collectors.groupingBy(dto -> dto.getLocationId() + ":" + dto.getZip()));
+
+            Boolean isDuplicateFound = groupedByAttributes.values().stream().anyMatch(list -> list.size() > 1);
+
+            if (isDuplicateFound) {
+                ProjectLocationResponse responseVo = new ProjectLocationResponse();
+                responseVo.setIsSuccess(0);
+                responseVo.setMessage("Duplicate Location found");
+                responseListVo.add(responseVo);
+                payrollInput.setPayrollInputSent(new Gson().toJson(responseListVo));
+                payrollInput.setIsErrored(1);
+                payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectLocationDtoList.getUpdateUser());
+                return responseListVo;
+            }
             for (LocationDto projLocationDto : projectLocationDtoList.getLocationList()) {
                 ProjectLocationResponse responseVo = new ProjectLocationResponse();
                 Integer projectLocationId = 0;
