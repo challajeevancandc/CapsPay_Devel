@@ -2205,6 +2205,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							for (ReportGroupAutomationDetailDto invoiceGroupReport : invoiceGroupReports) {
 								String fileName = "";
 								parameters.put("pAggregateBy", null);
+								if("TJ_CHKREGISTER_YTD".equalsIgnoreCase(CommonUtil.nullCheck(invoiceGroupReport.getReportCode()))){
+									parameters.put("pAggregateBy", "Invoice");
+								}
+
 								if ((invoiceGroupReport.getIsCheck() == 0) && (!splitReportsByCPJN || (invoiceGroupReport.getIsRunByCPJN() == 0))) {
 
 									// if(report.getIsCrystal()==1){
