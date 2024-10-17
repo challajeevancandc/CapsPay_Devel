@@ -505,6 +505,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					fieldLabel : 'Has Pay Period',
 					inputValue : 1,
 					uncheckedValue : 0,
+					checked : true,
 					name : 'hasPayPeriod',
 					reference : 'hasPayPeriod',
 					listeners : {
@@ -546,7 +547,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 				displayField : 'payPeriodSOW',
 				reference : 'payPeriodSOWCombo',
 				queryMode : 'local',
-				fieldLabel : 'Pay Period SOW',
+				fieldLabel : ' Pay Period',
 				maxWidth : 250,
 				name : 'payPeriodSOW',
 				bind : {
