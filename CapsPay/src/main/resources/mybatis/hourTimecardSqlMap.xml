@@ -548,8 +548,8 @@
 				  ISNULL(cpl.Country, addrs.country) AS country,
 				  ISNULL(cpl.Geocode, addrs.Addr_Geocode) As geoCode,
 				  ISNULL(cpl.zip, addrs.Zip) As zip
-		FROM      CapsPay.Eo_Eor_Employee_Address addrs
-					  INNER JOIN CapsPay.Cl_Project_Location cpl ON SUBSTRING(addrs.zip, 0, 6) = ISNULL(cpl.zip, 0)
+		FROM      CapsPay.Eo_Eor_Employee_Address addrs WITH (NOLOCK)
+					  INNER JOIN CapsPay.Cl_Project_Location cpl WITH (Nolock) ON SUBSTRING(addrs.zip, 0, 6) = ISNULL(cpl.zip, 0)
 			AND cpl.project_id = #{projectId}
 			AND cpl.is_deleted = 0
 		WHERE     addrs.eor_employee_id = #{eorEmployeeId}

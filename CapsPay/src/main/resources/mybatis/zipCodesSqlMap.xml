@@ -26,7 +26,7 @@
 	<select id="checkExistingZipCode" parameterType="java.lang.String" resultType="java.lang.String">
 		SELECT sul.Loc_Code as locationCode
 		FROM   CapsPay.Zip_Codes zc WITH (Nolock)
-		  JOIN CapsPay.Su_Location sul ON sul.Location_Id = zc.Location_Id AND sul.Is_Deleted = 0
+		  JOIN CapsPay.Su_Location sul WITH (Nolock) ON sul.Location_Id = zc.Location_Id AND sul.Is_Deleted = 0
 		WHERE  zc.Zip_Code = #{zipCode}
 		   AND zc.Is_Deleted = 0
 	</select>
