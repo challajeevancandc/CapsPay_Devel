@@ -19,6 +19,7 @@ import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.queue.CommonProducer;
 import com.capspay.queue.Priority;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.TimecardHeaderStatusUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.json.simple.JSONObject;
 import org.slf4j.Logger;
@@ -125,6 +126,7 @@ public class HourTimecardController extends ErrorHandlingController {
 	HourTimecardDto saveOrUpdateHourTimecard(@RequestBody HourTimecardDto hourTimecardDto) throws Exception {
 		Map<String,TcHtgLog> htgLog=new LinkedHashMap<String, TcHtgLog>();
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+        commonDao.saveAPILog(methodName, "saveOrUpdateHourTimecard", "saveOrUpdateHourTimecard for the Timecard Header Id " + hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser().toString());
 		TcHtgLog logsHtg=new TcHtgLog();
 		logsHtg.setBatchId(hourTimecardDto.getBatchId());
 		logsHtg.setFirstName(CommonUtil.nullCheck(hourTimecardDto.getFirstName()));
@@ -286,7 +288,7 @@ public class HourTimecardController extends ErrorHandlingController {
 			TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
 			timecardPaidGrossHeaderDto.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
 			timecardPaidGrossHeaderDto.setUpdateUser(hourTimecardDto.getUpdateUser());
-			timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, 4);
+			timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, TimecardHeaderStatusUtils.getStatusValue("ERRORED"));
 			commonDao.saveAPILog(methodName, "UpdateHourtimecard", "Exception occurred for Timecard :"+hourTimecardDto.getTimecardHeaderId()+ " " +ExceptionUtils.getStackTrace(e), hourTimecardDto.getUpdateUser() + "");
 
 			TcHtgLog logsE=new TcHtgLog();

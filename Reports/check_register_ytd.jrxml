@@ -3,7 +3,7 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.052632472922828"/>
-	<property name="ireport.x" value="655"/>
+	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="41"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
@@ -394,7 +394,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 			<band height="17">
 				<printWhenExpression><![CDATA[($P{pAggregateBy} != null && $P{pAggregateBy}.equals("Invoice"))]]></printWhenExpression>
 				<staticText>
-					<reportElement uuid="97a8320e-c5a1-456c-bc6b-c5493ac3fa05" key="staticText-37" mode="Opaque" x="3" y="0" width="45" height="13" backcolor="#FFFF99"/>
+					<reportElement uuid="97a8320e-c5a1-456c-bc6b-c5493ac3fa05" key="staticText-37" mode="Opaque" x="6" y="0" width="45" height="13" backcolor="#FFFF99"/>
 					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 						<pen lineWidth="0.25" lineColor="#999900"/>
 						<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -816,7 +816,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 			</band>
 			<band height="22">
 				<textField isBlankWhenNull="true">
-					<reportElement uuid="6364f387-e2ac-4f2d-9b3f-3fe40d8e0ccd" x="507" y="0" width="32" height="12">
+					<reportElement uuid="6364f387-e2ac-4f2d-9b3f-3fe40d8e0ccd" x="505" y="0" width="32" height="12">
 						<printWhenExpression><![CDATA[$F{pay_date}.getYear()<2020]]></printWhenExpression>
 					</reportElement>
 					<textElement verticalAlignment="Middle">
@@ -825,7 +825,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textFieldExpression><![CDATA[$F{num_allowances}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement uuid="6b3397f1-2cf0-4673-a8e1-38b4202e85fd" x="456" y="0" width="47" height="12"/>
+					<reportElement uuid="6b3397f1-2cf0-4673-a8e1-38b4202e85fd" x="454" y="0" width="47" height="12"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
@@ -839,7 +839,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textFieldExpression><![CDATA[$F{unionLocal}]]></textFieldExpression>
 				</textField>
 				<textField isBlankWhenNull="true">
-					<reportElement uuid="5ebe84c0-4e0d-4ae1-9fc7-5ece9e062c69" x="570" y="0" width="71" height="12"/>
+					<reportElement uuid="5ebe84c0-4e0d-4ae1-9fc7-5ece9e062c69" x="601" y="0" width="29" height="12"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>
@@ -853,11 +853,11 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textFieldExpression><![CDATA[$F{occ_description}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement uuid="1b154db3-64fe-488b-b8a1-44e7cbaafcf1" x="529" y="0" width="37" height="12"/>
+					<reportElement uuid="1b154db3-64fe-488b-b8a1-44e7cbaafcf1" x="536" y="0" width="65" height="12"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
-					<text><![CDATA[Pay Freq:]]></text>
+					<text><![CDATA[Withholding Period:]]></text>
 				</staticText>
 				<staticText>
 					<reportElement uuid="10e09534-9fd7-4876-8c7d-ec88de024d53" x="630" y="0" width="50" height="12"/>

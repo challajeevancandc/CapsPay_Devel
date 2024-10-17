@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.adminview.system.zipcodes.ZipCodes', {
 	items : [{
 		region : 'center',
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		// this model name property is used to add column level filter based upon model data type
 		modelName : 'CapsPay.model.system.ZipCodes',
 		reference : 'zipCodesGrid',
@@ -54,7 +55,7 @@ Ext.define('CapsPay.view.adminview.system.zipcodes.ZipCodes', {
 		},{
 			xtype : 'combo',
 			selectOnFocus : true,
-			fieldLabel : 'Location Code',
+			fieldLabel : 'Location Name',
 			emptyText : 'Select Location Code...',
 			bind : {
 				store : '{locationCodeList}'
@@ -87,11 +88,13 @@ Ext.define('CapsPay.view.adminview.system.zipcodes.ZipCodes', {
 			text : 'Zip Code',
 			minWidth : 70,
 			flex : 1,
+			filterField : true,
 			dataIndex : 'zipCode'
 		}, {
 			text : 'Loc Code',
 			minWidth : 200,
 			flex : 1,
+			filterField : true,
 			dataIndex : 'locationCode'
 		}, {
 			text : 'Loc Name',

@@ -542,12 +542,12 @@ public class ConsumerProcessService {
 					TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
 					timecardPaidGrossHeaderDto.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
 					timecardPaidGrossHeaderDto.setUpdateUser(hourTimecardDto.getUpdateUser());
-					timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, 3);
+					timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, TimecardHeaderStatusUtils.getStatusValue("PROCESSED"));
 				} else {
 					TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
 					timecardPaidGrossHeaderDto.setTimecardHeaderId(timecardHeaderId);
 					timecardPaidGrossHeaderDto.setUpdateUser(Integer.parseInt(updatedUser));
-					timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, 4);
+					timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, TimecardHeaderStatusUtils.getStatusValue("ERRORED"));
 				}
 			}
 			if(message != null) {
