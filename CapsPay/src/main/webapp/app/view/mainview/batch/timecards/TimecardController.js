@@ -3052,8 +3052,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					preInvoiceBtn.show();
 					if (batchType.toUpperCase() == "Reissue-Checks".toUpperCase() || batchType.toUpperCase() == "PensionOnly".toUpperCase() || me.isPensionAdjustment == 1) {
 						preInvoiceBtn.setText('Invoice');
-						approveOrPreInvoiceBtn.setText('Approve/Invoice Batch');
-						
 					} else {
 						preInvoiceBtn.setText('Pre-Invoice');
 					}
