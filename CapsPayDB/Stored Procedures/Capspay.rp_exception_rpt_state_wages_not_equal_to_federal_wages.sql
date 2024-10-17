@@ -1,5 +1,11 @@
+SET ANSI_NULLS ON
+GO
 
-CREATE PROC Capspay.rp_exception_rpt_state_wages_not_equal_to_federal_wages
+SET QUOTED_IDENTIFIER ON
+GO
+
+
+CREATE PROC [CapsPay].[rp_exception_rpt_state_wages_not_equal_to_federal_wages]
 AS
 		/*
 		rp_state_wages_not_equal_to_federal_wages.sql
@@ -403,7 +409,7 @@ BEGIN
 			tcg.Work_End_Date,
 			tcg.G_Hours,
 			CASE 
-				WHEN tcg.work_start_date != work_end_date AND tcg.g_hours = 1  AND (pt.Is_Regular_Pay = 1 or pt.Is_Overtime_Pay = 1) THEN (DATEDIFF(d, tcg.Work_Start_Date, tcg.work_end_date) + 1) * 8
+				WHEN tcg.work_start_date != tcg.work_end_date AND tcg.g_hours = 1  AND (pt.Is_Regular_Pay = 1 or pt.Is_Overtime_Pay = 1) THEN (DATEDIFF(d, tcg.Work_Start_Date, tcg.work_end_date) + 1) * 8
 				WHEN tcg.Work_Start_Date = tcg.Work_End_Date AND tch.Rate_Units = 'W' AND  tcg.g_hours = 1 AND (pt.Is_Regular_Pay = 1) THEN 8
 				WHEN tcg.Work_Start_Date = tcg.Work_End_Date AND tch.Rate_Units = 'D' AND  tcg.g_hours = 1 AND (pt.Is_Regular_Pay = 1) THEN 8
 				ELSE tcg.g_hours
@@ -661,7 +667,7 @@ BEGIN
 			tcg.Work_End_Date,
 			tcg.G_Hours,
 			CASE 
-				WHEN tcg.work_start_date != work_end_date AND tcg.g_hours = 1  AND (pt.Is_Regular_Pay = 1 or pt.Is_Overtime_Pay = 1) THEN (DATEDIFF(d, tcg.Work_Start_Date, tcg.work_end_date) + 1) * 8
+				WHEN tcg.work_start_date != tcg.work_end_date AND tcg.g_hours = 1  AND (pt.Is_Regular_Pay = 1 or pt.Is_Overtime_Pay = 1) THEN (DATEDIFF(d, tcg.Work_Start_Date, tcg.work_end_date) + 1) * 8
 				WHEN tcg.Work_Start_Date = tcg.Work_End_Date AND tch.Rate_Units = 'W' AND  tcg.g_hours = 1 AND (pt.Is_Regular_Pay = 1) THEN 8
 				WHEN tcg.Work_Start_Date = tcg.Work_End_Date AND tch.Rate_Units = 'D' AND  tcg.g_hours = 1 AND (pt.Is_Regular_Pay = 1) THEN 8
 				ELSE tcg.g_hours
@@ -1081,41 +1087,41 @@ INSERT INTO @tfinal
 			 -- select * from @tfinal where Eor_Employee_Id = 1817383
 			 -- select * from @tempstate where Eor_Employee_Id = 1817383
 
-			 update tc
-			 set federal_liability_taxable_wages = agg.amount_calculated_on
-			 from @tc_taxable_wages tc
-			 join (select ps.pay_sheet_id, SUM(amount_calculated_on) amount_calculated_on, SUM(taxable_amount) taxable_amount, tax_type
-			 from capspay.ps_pay_sheet ps (nolock)
-			 join capspay.tc_timecard_header tch (nolock)
-			 on ps.pay_sheet_id = tch.pay_sheet_id
-			 and ps.is_deleted = 0
-			 and tch.is_deleted = 0
-			 join capspay.ps_eor_tax tax (nolock)
-			 on tch.timecard_header_id = tax.Timecard_Header_Id
-			 and tax.is_deleted = 0
-			 and tax.Is_Employee_Tax = 1
-			 and tax.Tax_Type like '%-FIT-%'
-			 group by ps.Pay_Sheet_Id, tax_type
+			 UPDATE tc
+			 SET federal_liability_taxable_wages = agg.amount_calculated_on
+			 FROM @tc_taxable_wages tc
+			 JOIN (SELECT ps.pay_sheet_id, SUM(amount_calculated_on) amount_calculated_on, SUM(taxable_amount) taxable_amount, tax_type
+			 FROM capspay.ps_pay_sheet ps (NOLOCK)
+			 JOIN capspay.tc_timecard_header tch (NOLOCK)
+			 ON ps.pay_sheet_id = tch.pay_sheet_id
+			 AND ps.is_deleted = 0
+			 AND tch.is_deleted = 0
+			 JOIN capspay.ps_eor_tax tax (NOLOCK)
+			 ON tch.timecard_header_id = tax.Timecard_Header_Id
+			 AND tax.is_deleted = 0
+			 AND tax.Is_Employee_Tax = 1
+			 AND tax.Tax_Type LIKE '%-FIT-%'
+			 GROUP BY ps.Pay_Sheet_Id, tax_type
 			 )  agg
-			 on tc.Pay_Sheet_Id = agg.Pay_Sheet_Id
+			 ON tc.Pay_Sheet_Id = agg.Pay_Sheet_Id
 
-			 update tc
-			 set state_liability_taxable_wages = agg.amount_calculated_on
-			 from @tc_taxable_wages tc
-			 join (select ps.pay_sheet_id, SUM(amount_calculated_on) amount_calculated_on, SUM(taxable_amount) taxable_amount, tax_type
-			 from capspay.ps_pay_sheet ps (nolock)
-			 join capspay.tc_timecard_header tch (nolock)
-			 on ps.pay_sheet_id = tch.pay_sheet_id
-			 and ps.is_deleted = 0
-			 and tch.is_deleted = 0
-			 join capspay.ps_eor_tax tax (nolock)
-			 on tch.timecard_header_id = tax.Timecard_Header_Id
-			 and tax.is_deleted = 0
-			 and tax.Is_Employee_Tax = 1
-			 and tax.Tax_Type like '%-SIT-%'
-			 group by ps.Pay_Sheet_Id, tax_type
+			 UPDATE tc
+			 SET state_liability_taxable_wages = agg.amount_calculated_on
+			 FROM @tc_taxable_wages tc
+			 JOIN (SELECT ps.pay_sheet_id, SUM(amount_calculated_on) amount_calculated_on, SUM(taxable_amount) taxable_amount, tax_type
+			 FROM capspay.ps_pay_sheet ps (NOLOCK)
+			 JOIN capspay.tc_timecard_header tch (NOLOCK)
+			 ON ps.pay_sheet_id = tch.pay_sheet_id
+			 AND ps.is_deleted = 0
+			 AND tch.is_deleted = 0
+			 JOIN capspay.ps_eor_tax tax (NOLOCK)
+			 ON tch.timecard_header_id = tax.Timecard_Header_Id
+			 AND tax.is_deleted = 0
+			 AND tax.Is_Employee_Tax = 1
+			 AND tax.Tax_Type LIKE '%-SIT-%'
+			 GROUP BY ps.Pay_Sheet_Id, tax_type
 			 )  agg
-			 on tc.Pay_Sheet_Id = agg.Pay_Sheet_Id
+			 ON tc.Pay_Sheet_Id = agg.Pay_Sheet_Id
 			 /*
 			 select distinct *
 			 from (
@@ -1143,5 +1149,8 @@ INSERT INTO @tfinal
 			 order by list.Pay_Date, list.Batch_Id, list.Check_Number
 			 */
 END
+
+
+GO
 
 
