@@ -43,6 +43,10 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 			Helper.showMessage('Warning', 'Please select files before upload', null, Ext.MessageBox.WARNING);
 			return;
 		}
+		//Sorting the files based on the file size
+		var sortedFiles = fileList.sort((a, b) => {
+			return b.data.file.size - a.data.file.size;
+		});
 		var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
 		var timecardListStore = timecardView.viewModel.data.timecardList.data.items;
 		for(var i=0; i<timecardListStore.length; i++){
@@ -57,17 +61,16 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 			Ext.Msg.alert('Info', 'File upload to Studio+ initiated and scheduled to upload in sometime');
 		}
 		uploadTimecardBtn.disable();
-	    for(var i=0; i<fileList.length; i++){
+	    for(var i=0; i<sortedFiles.length; i++){
 			var xhr = new XMLHttpRequest();
 	        var fd = new FormData();
 	        xhr.open("POST", 'timecardController/uploadReviewTimecardFile', true);
 	      	//xhr.setRequestHeader('Content-Type', 'multipart/form-data');
 	      	//xhr.setRequestHeader('Accept', 'application/json');
-	        fd.append('fileList', fileList[i].data.file);
+	        fd.append('fileList', sortedFiles[i].data.file);
 	        fd.append('batchId', batchId);
 	        fd.append('createdBy', Helper.getLoginUserId());
 	        fd.append('iteration', i);
-			console.log("File upload started at time" + new Date() +" for this file : " + fileList[i].data.file.name);
 	        xhr.onreadystatechange = function () {
             try {
                 if ((xhr.readyState === 4 || xhr.readyState === 2) && xhr.status === 200) {						
