@@ -44,7 +44,7 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 			return;
 		}
 		//Sorting the files based on the file size
-		var sortedFiles = fileList.sort((a, b) => {
+		var sortedFiles = fileList.sort(function(a, b) {
 			return b.data.file.size - a.data.file.size;
 		});
 		var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
