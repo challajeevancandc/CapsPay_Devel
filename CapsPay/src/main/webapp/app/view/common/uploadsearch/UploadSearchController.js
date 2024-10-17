@@ -67,13 +67,12 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 	        fd.append('batchId', batchId);
 	        fd.append('createdBy', Helper.getLoginUserId());
 	        fd.append('iteration', i);
-			console.log("File upload started at time" + new Date() +" for this file : " + file.data.file.fileName);
+			console.log("File upload started at time" + new Date() +" for this file : " + fileList[i].data.file.name);
 	        xhr.onreadystatechange = function () {
             try {
                 if ((xhr.readyState === 4 || xhr.readyState === 2) && xhr.status === 200) {						
                     //handle the answer, in order to detect any server side error
                     if (xhr.responseText) {
-						console.log("File upload completed at time" + new Date() +" for this file : " + file.data.file.fileName);
 						var tcReviewLogBtn = Ext.ComponentQuery.query('#tcReviewLogBtn')[0];
                         var response = Ext.decode(xhr.responseText);
                         if (response && response.status == "Success") {
