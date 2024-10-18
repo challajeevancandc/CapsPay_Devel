@@ -2719,12 +2719,12 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 	private void loadStateMiscellaneousParams(STEPayrollCalculator ste, GtnGrossData gtnData, final String stateCode) throws STEException {
 
 		List<GtnStateW4Dto> stateParmsList = gtnData.getStateW4InfoList().get(stateCode);
-		if(stateCode !=null && stateCode.equals("15")) {
-			GtnStateW4Dto stateW4Dto = new GtnStateW4Dto();
-			stateW4Dto.setInternalParmName("PREMIUM_COST");
-			stateW4Dto.setParmValue("0");
-			stateParmsList.add(stateW4Dto);
-		}
+//		if(stateCode !=null && stateCode.equals("15")) {
+//			GtnStateW4Dto stateW4Dto = new GtnStateW4Dto();
+//			stateW4Dto.setInternalParmName("PREMIUM_COST");
+//			stateW4Dto.setParmValue("0");
+//			stateParmsList.add(stateW4Dto);
+//		}
 		if(stateCode !=null && stateCode.equals("13")) {
 			GtnStateW4Dto stateW4Dto = new GtnStateW4Dto();
 			stateW4Dto.setInternalParmName("INCLUDE_SURCHARGE_AT_MIN_MAX");
@@ -2740,6 +2740,13 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			stateW4Dto.setParmValue("0.11");
 			stateParmsList.add(stateW4Dto);
 
+		}
+		if(stateCode !=null && stateCode.equals("15")) {
+			GtnStateW4Dto stateW4Dto = new GtnStateW4Dto();
+			stateW4Dto.setInternalParmName("INCLUDE_SURCHARGE_AT_MIN_MAX");
+			stateW4Dto.setuTaxId("15-000-0000-ER_SUTA_SC-012");
+			stateW4Dto.setParmValue("True");
+			stateParmsList.add(stateW4Dto);
 		}
 		if (stateParmsList != null && !stateParmsList.isEmpty()) {
 
