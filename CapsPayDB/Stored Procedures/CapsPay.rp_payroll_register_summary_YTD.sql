@@ -1069,7 +1069,7 @@ BEGIN
                  tx_order,
                  tx_item,
                  sort_order
-        ORDER BY tx_item;
+        ORDER BY MIN(table_id);
 
         --  cross-tab
         --  work-around for issue with referencing temp table more than once in same query: clone the table
