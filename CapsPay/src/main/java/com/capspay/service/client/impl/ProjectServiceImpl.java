@@ -362,6 +362,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					project.setProjectId(null);
 					project.setUpdateCount(0);
 					project.setUpdateDatetime(new Date());
+					project.setIsPaySheetPerTimecard(CommonUtil.nullCheck(project.getIsPaySheetPerTimecard()));
 					whileListProject(projectDto, project);
 					project = this.projectDao.saveOrUpdateProject(project);
 
@@ -429,6 +430,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						project.setUpdateCount(CommonUtil.nullCheck(project.getUpdateCount()));
 						project.setIsCFWTExempt(CommonUtil.nullCheck(project.getIsCFWTExempt()));
 						project.setIsSickTimeAccrual(CommonUtil.nullCheck(project.getIsSickTimeAccrual()));
+						project.setIsPaySheetPerTimecard(CommonUtil.nullCheck(project.getIsPaySheetPerTimecard()));
 						whileListProject(projectDto, project);
 						project = this.projectDao.saveOrUpdateProject(project);
 
@@ -1932,7 +1934,11 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					projectDto.setIsDefaultOnProd(CommonUtil.nullCheck(projectDto.getIsDefaultOnProd()));
 					projectDto.setIsDefaultSUIOnResident(CommonUtil.nullCheck(projectDto.getIsDefaultSUIOnResident()));
 					projectDto.setIsDefaultWCOnResident(CommonUtil.nullCheck(projectDto.getIsDefaultWCOnResident()));
-
+				if (CommonUtil.nullCheck(defaultValues.getIsPaySheetPerTimecard()) == 1) {
+					projectDto.setIsPaySheetPerTimecard(1);
+				} else {
+					projectDto.setIsPaySheetPerTimecard(0);
+				}
 			} else {
 				existingProjectDto = clientDao.getEntityById(Project.class, projectDto.getProjectId());
 				//set default values for existing projet
@@ -1959,6 +1965,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				projectDto.setIsForceZeroScale(existingProjectDto.getIsForceZeroScale());
 				projectDto.setIsAllowPayBelowScale(existingProjectDto.getIsAllowPayBelowScale());
 				projectDto.setUpdateCount(existingProjectDto.getUpdateCount());
+				projectDto.setIsPaySheetPerTimecard(CommonUtil.nullCheck(existingProjectDto.getIsPaySheetPerTimecard()));
 				if (defaultValues.getIsOnboardedToStudioPlus() == 1 || defaultValues.getIsEnabledForAutomation() == 1) {
 					projectDto.setIsOnboardedToStudioPlus(1);
 				} else {

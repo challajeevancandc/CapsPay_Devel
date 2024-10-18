@@ -11,6 +11,7 @@ import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.timecard.HtgCalculationDao;
+import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.combo.HireLocationComboDto;
 import com.capspay.dto.common.ClientCOIDetailsDto;
 import com.capspay.dto.common.ComputeTimecardDetailsDto;
@@ -72,7 +73,6 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -1620,6 +1620,18 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						}
 					}
 
+				}
+			}
+
+			List<TimecardDto> timecardList = timecardService.getTimecardsList(tch.getBatchId(), "%", null, null, null,
+					0, " lastName", " ASC", 0, 200, "");
+			if (timecardList != null && !timecardList.isEmpty()) {
+				timecardList.remove(timecardList.size() - 1);
+				if(timecardList != null && !timecardList.isEmpty()){
+					List<TimecardDto> duplicateTimecardList = timecardList.stream().filter(data -> data.getEorEmployeeId().compareTo(tch.getEorEmployeeId()) == 0 && DateUtil.getFormatDate(data.getStartOfWeek()).equals(tch.getStartOfWeek())).collect(Collectors.toList());
+					if (duplicateTimecardList != null && !duplicateTimecardList.isEmpty()) {
+						throw new Exception("Another timecard exists in the batch for the same employee in the same work week, this will create multiple checks printed for this employee. Combine the two timecards or uncheck “Check per Timecard” for this batch to prevent multiple check.");
+					}
 				}
 			}
 		if (crewTimeCardHtgDetails.getIsExemptIndicator() == 1 && "CREW2".equalsIgnoreCase(tch.getTimecardType()) && "W".equalsIgnoreCase(tch.getRateUnit())) {

@@ -869,6 +869,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		if(Helper.getCurrentProjectData().reportGroupId != null && Helper.getCurrentProjectData().reportGroupId > 0){
 			me.lookupReference('reportGroupCmb').setValue(Helper.getCurrentProjectData().reportGroupId);
 		}
+		if (Helper.getCurrentClientData().isPaySheetPerTimecard != null && Helper.getCurrentProjectData().isPaySheetPerTimecard != null && Helper.getCurrentClientData().isPaySheetPerTimecard == 1 && Helper.getCurrentProjectData().isPaySheetPerTimecard == 1) {
+			me.lookupReference('isPaySheetPerTimecard').setValue(true);
+			me.lookupReference('isPaySheetPerTimecard').setDisabled(false);
+		} else {
+			me.lookupReference('isPaySheetPerTimecard').setValue(false);
+			me.lookupReference('isPaySheetPerTimecard').setDisabled(true);
+		}
 	},
 
 	setDefaultOffice : function() {

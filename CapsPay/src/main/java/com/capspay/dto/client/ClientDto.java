@@ -112,6 +112,8 @@ public class ClientDto implements Serializable {
 
 	private Integer isSageExport;
 
+	private Integer isPaySheetPerTimecard;
+
 	public Integer getClientId() {
 		return clientId;
 	}
@@ -911,5 +913,13 @@ public class ClientDto implements Serializable {
 
 	public void setIsSageExport(Integer isSageExport) {
 		this.isSageExport = isSageExport;
+	}
+
+	public Integer getIsPaySheetPerTimecard() {
+		return isPaySheetPerTimecard;
+	}
+
+	public void setIsPaySheetPerTimecard(Integer isPaySheetPerTimecard) {
+		this.isPaySheetPerTimecard = isPaySheetPerTimecard;
 	}
 }

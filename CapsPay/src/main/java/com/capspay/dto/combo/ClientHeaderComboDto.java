@@ -2,6 +2,7 @@ package com.capspay.dto.combo;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import javax.persistence.Column;
 
 public class ClientHeaderComboDto implements Serializable {
 
@@ -79,6 +80,8 @@ public class ClientHeaderComboDto implements Serializable {
 	private Integer projectCategoryId;
 	private Integer isEnabledForAutomation;
 	private Integer isUseNondiscretionaryPaycodes;
+
+	private Integer isPaySheetPerTimecard;
 	
 	public Integer getIsAllowSpecialCharacterTKValues() {
 		return isAllowSpecialCharacterTKValues;
@@ -652,5 +655,13 @@ public class ClientHeaderComboDto implements Serializable {
 	}
 	public void setIsUseNondiscretionaryPaycodes(Integer isUseNondiscretionaryPaycodes) {
 		this.isUseNondiscretionaryPaycodes = isUseNondiscretionaryPaycodes;
+	}
+
+	public Integer getIsPaySheetPerTimecard() {
+		return isPaySheetPerTimecard;
+	}
+
+	public void setIsPaySheetPerTimecard(Integer isPaySheetPerTimecard) {
+		this.isPaySheetPerTimecard = isPaySheetPerTimecard;
 	}
 }

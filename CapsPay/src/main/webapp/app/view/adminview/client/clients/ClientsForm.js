@@ -609,6 +609,16 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 				}]
 			}, ,{
 				xtype : 'checkbox',
+				fieldLabel : 'Check per Timecard',
+				inputValue : 1,
+				uncheckedValue : 0,
+				flex : 1,
+				checked : true,
+				margin : '0 0 0 0',
+				name : 'isPaySheetPerTimecard',
+				reference : 'isPaySheetPerTimecard'
+			},{
+				xtype : 'checkbox',
 				fieldLabel : 'Sage Intacct Export',
 				inputValue : 1,
 				uncheckedValue : 0,
