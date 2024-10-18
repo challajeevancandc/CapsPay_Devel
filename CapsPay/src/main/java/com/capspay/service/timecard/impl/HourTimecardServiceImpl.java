@@ -2055,7 +2055,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							homeState.setState(eorEmployeeData.getpState());
 							homeState.setCity(eorEmployeeData.getpCity());
 							homeState.setCountry(eorEmployeeData.getpCountry());
-							homeState.setZip(eorEmployeeData.getpZip());
+							homeState.setZip(eorEmployeeData.getpZip().substring(0, 5));
 							homeState.setGeoCode(eorEmployeeData.getpAddressGeocode());
 							homeState.setIsError(0);
 						}
