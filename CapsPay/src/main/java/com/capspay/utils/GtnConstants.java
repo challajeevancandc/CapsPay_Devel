@@ -91,4 +91,9 @@ public class GtnConstants {
 	public static final String DUPLICATE = "Duplicate";
 	
 	public static final String PENSION_BATCH = "PensionOnly";
+
+	public static final long XOR_KEY = 0xCA10347L;
+	public static final String CANADA_FEDERAL_LOC_CODE = "80-000-0000";
+	public static final String CANADA_FEDERAL_TAX_ID = "80-000-0000-FIT-000";
+	public static final String ANNUALIZED = "Annualized";
 }

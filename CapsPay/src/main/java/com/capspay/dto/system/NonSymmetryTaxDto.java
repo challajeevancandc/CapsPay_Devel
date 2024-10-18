@@ -78,12 +78,19 @@ public class NonSymmetryTaxDto implements Serializable {
 
 	private List<NonSymmetryTaxEmployeeTypeDto> nonSymmetryTaxEmployeeTypeDtoList;
 	private List<NonSymmetryTaxClientDto> nonSymmetryTaxClientDtoList;
+	private List<NonSymmetryTaxCitizenStatusDto> nonSymmetryTaxCitizenStatusDtoList;
 	
 	private Integer isTaxRelief;
 	private BigDecimal taxReliefRate;
 	private String taxReliefEffectiveDate;
 	private Integer isCalcOnHandlingFee;
 	private Integer isTaxIncentiveOnly;
+
+	private String citizenStatus;
+
+	private String citizenStatusList;
+
+	private String citizenStatusDescList;
 
 	public BigDecimal getFlatCapDaily() {
 		return flatCapDaily;
@@ -639,5 +646,36 @@ public class NonSymmetryTaxDto implements Serializable {
 	public void setIsTaxIncentiveOnly(Integer isTaxIncentiveOnly) {
 		this.isTaxIncentiveOnly = isTaxIncentiveOnly;
 	}
-	
+
+	public String getCitizenStatus() {
+		return citizenStatus;
+	}
+
+	public void setCitizenStatus(String citizenStatus) {
+		this.citizenStatus = citizenStatus;
+	}
+
+	public List<NonSymmetryTaxCitizenStatusDto> getNonSymmetryTaxCitizenStatusDtoList() {
+		return nonSymmetryTaxCitizenStatusDtoList;
+	}
+
+	public void setNonSymmetryTaxCitizenStatusDtoList(List<NonSymmetryTaxCitizenStatusDto> nonSymmetryTaxCitizenStatusDtoList) {
+		this.nonSymmetryTaxCitizenStatusDtoList = nonSymmetryTaxCitizenStatusDtoList;
+	}
+
+	public String getCitizenStatusList() {
+		return citizenStatusList;
+	}
+
+	public void setCitizenStatusList(String citizenStatusList) {
+		this.citizenStatusList = citizenStatusList;
+	}
+
+	public String getCitizenStatusDescList() {
+		return citizenStatusDescList;
+	}
+
+	public void setCitizenStatusDescList(String citizenStatusDescList) {
+		this.citizenStatusDescList = citizenStatusDescList;
+	}
 }

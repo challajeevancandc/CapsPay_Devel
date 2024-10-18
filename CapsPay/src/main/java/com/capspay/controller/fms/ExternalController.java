@@ -38,6 +38,9 @@ import com.capspay.dto.gtn.GtnInvoiceGroupTotalsDto;
 import com.capspay.dto.projects.*;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.setup.UnionOccupationDetailsComboDto;
+import com.capspay.dto.symmetry.PayCalcRequestWrapper;
+import com.capspay.dto.symmetry.PayCalcResponseDto;
+import com.capspay.dto.symmetry.TaxIDListRequestWrapper;
 import com.capspay.dto.system.WorkZoneDto;
 import com.capspay.dto.timecard.*;
 import com.capspay.model.client.Project;
@@ -72,7 +75,9 @@ import com.capspay.service.reports.SubmitReportService;
 import com.capspay.service.security.UserService;
 import com.capspay.service.setup.ContractService;
 import com.capspay.service.setup.ContractUnionScheduleOccupationScaleService;
+import com.capspay.service.symmetry.PayCalcService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
+import com.capspay.service.symmetry.TaxIdListService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.capspay.service.system.WorkStatusService;
 import com.capspay.service.system.WorkZoneService;
@@ -82,6 +87,7 @@ import com.capspay.utils.ResponseList;
 import com.capspay.utils.ParamsEnum.*;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
 import com.google.gson.Gson;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang.StringUtils;
@@ -91,7 +97,13 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.client.RestTemplate;
 import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
@@ -271,6 +283,10 @@ public class ExternalController extends ErrorHandlingController {
 
     @Autowired
     PayrollModificationsNotifierDao payrollModificationsNotifierDao;
+	@Autowired
+    private PayCalcService payCalcService;
+    @Autowired
+    TaxIdListService taxIdListService;
 
     @Autowired(required=true)
     CreateOrgServiceV2 createOrgServiceV2;
@@ -3300,13 +3316,6 @@ public class ExternalController extends ErrorHandlingController {
                 }
                 //Save or Update Project Coordinator
                 responseListVo = projectService.saveOrUpdateProjectUser(projectUser);
-                if (responseListVo.get(0).getIsSuccess() == 1) {
-                    String contactEmail = projectUser.get(0).getEmail();
-                    String contactName = CommonUtil.nullCheck(projectUser.get(0).getFirstName()) + " " + CommonUtil.nullCheck(projectUser.get(0).getLastName());
-                    String contactPhone = CommonUtil.nullCheck(projectUser.get(0).getPhone());
-                    // Updating Contact Info for UI
-                    projectDao.updateContactInfo(contactName.trim(), contactEmail, contactPhone.trim(), projectUserList.getProjectId());
-                }
             } else {
                 throw new Exception("Found empty Project Coordinator request.");
             }
@@ -3384,6 +3393,22 @@ public class ExternalController extends ErrorHandlingController {
         }
 
         if (projectLocationDtoList != null && projectLocationDtoList.getLocationList().size() > 0 && projectLocationDtoList.getLocationList().size() < 5) {
+            List<LocationDto> locationList = projectLocationDtoList.getLocationList();
+            Map<String, List<LocationDto>> groupedByAttributes = locationList.stream()
+                    .collect(Collectors.groupingBy(dto -> dto.getLocationId() + ":" + dto.getZip()));
+
+            Boolean isDuplicateFound = groupedByAttributes.values().stream().anyMatch(list -> list.size() > 1);
+
+            if (isDuplicateFound) {
+                ProjectLocationResponse responseVo = new ProjectLocationResponse();
+                responseVo.setIsSuccess(0);
+                responseVo.setMessage("Duplicate Location found");
+                responseListVo.add(responseVo);
+                payrollInput.setPayrollInputSent(new Gson().toJson(responseListVo));
+                payrollInput.setIsErrored(1);
+                payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectLocationDtoList.getUpdateUser());
+                return responseListVo;
+            }
             for (LocationDto projLocationDto : projectLocationDtoList.getLocationList()) {
                 ProjectLocationResponse responseVo = new ProjectLocationResponse();
                 Integer projectLocationId = 0;
@@ -6250,20 +6275,25 @@ public class ExternalController extends ErrorHandlingController {
 
     @RequestMapping(value = "/externalController/getBatchDetailsByBatchId", method = RequestMethod.POST, headers = "Accept=application/json")
     public Map<String, Object> getBatchDetailsByBatchId(@RequestBody Map<String, Object> batchInput) throws Exception {
+        GetBatchDetailsByBatchIdsParams[] validParams = GetBatchDetailsByBatchIdsParams.values();
+        validateInputParams(batchInput, validParams);
+        Long batchId = null;
+        Long projectId = null;
         Map<String, Object> responseParams = new HashMap<String, Object>();
         Map<String, Object> response = new HashMap<String, Object>();
 
         try {
-            if ("".equals(CommonUtil.nullCheck(batchInput.get("batchId") + ""))) {
+            try{
+                batchId = Long.valueOf(batchInput.get(GetBatchDetailsByBatchIdsParams.batchId.toString()).toString());
+                projectId = Long.valueOf(batchInput.get(GetBatchDetailsByBatchIdsParams.projectId.toString()).toString());
+            }catch (Exception e){
                 throw CommonUtil.invalidParams;
             }
-            if ("".equals(CommonUtil.nullCheck(batchInput.get("projectId") + ""))) {
+            if(CommonUtil.nullCheck(batchId) == 0 || CommonUtil.nullCheck(projectId) == 0){
                 throw CommonUtil.invalidParams;
             }
-            Long batchId = Long.valueOf(batchInput.get("batchId") + "");
-            Long projectId = Long.valueOf(batchInput.get("projectId") + "");
 
-            response = batchDao.getBatchDetails(batchId, projectId);
+            response = batchService.getBatchDetailsByBatchId(batchId, projectId);
 
             if (response == null) {
                 responseParams = new HashMap<String, Object>();
@@ -6712,6 +6742,101 @@ public class ExternalController extends ErrorHandlingController {
         }
         return projectCoordinatorResponse;
     }
+
+    @RequestMapping(value = "/externalController/payCalc", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody String generatePayCalc(@RequestBody PayCalcRequestWrapper payCalcRequestWrapper) {
+        ResponseEntity<String> response = null;
+        String jsonString = "";
+        try {
+            String apiUrl = environment.getProperty("STE_ENDPOINT_URL");
+            String apiKey = environment.getProperty("STE_API_KEY");
+            if (apiUrl == null || apiUrl.isEmpty() || apiKey == null || apiKey.isEmpty()) {
+                throw new Exception("STE_ENDPOINT_URL or STE_API_KEY is not set in login.properties");
+            }
+            apiUrl = apiUrl + "payCalc";
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            headers.set("Authorization", apiKey);
+
+            ObjectMapper objectMapper = new ObjectMapper();
+            objectMapper.configure(SerializationFeature.WRAP_ROOT_VALUE, true);
+
+            jsonString = objectMapper.writeValueAsString(payCalcRequestWrapper);
+            System.out.println("JSOn Request String == " + jsonString);
+
+            HttpEntity<PayCalcRequestWrapper> payCalcrequest = new HttpEntity<>(payCalcRequestWrapper, headers);
+            RestTemplate restTemplate = new RestTemplate();
+            response = restTemplate.exchange(apiUrl, org.springframework.http.HttpMethod.POST, payCalcrequest, String.class);
+            logger.info("STE PayCalc Response : " + response.getBody());
+            PayCalcResponseDto payCalcResponseDto = new PayCalcResponseDto();
+            payCalcResponseDto = objectMapper.readValue(response.getBody(), PayCalcResponseDto.class);
+            //payCalcService.processPayCalcResponse(payCalcResponseDto);
+        } catch (Exception e) {
+            logger.info("Exception in getPayCalc : " + e.getMessage());
+            commonDao.saveAPILog("ExternalController --> generatePayCalc", "Exception at generatePayCalc", "Exception occurred at generatePayCalc: " + e.getStackTrace(), "");
+        }
+        return response.getBody();
+    }
+    @RequestMapping(value = "/externalController/saveTaxIdList", method = RequestMethod.POST, headers = "Accept=application/json")
+    public ResponseEntity<String> saveTaxItems(@RequestBody String taxIDListRequest) {
+        ResponseEntity<String> response = null;
+        String jsonString = "";
+        String returnMessage = "";
+        try {
+            if (taxIDListRequest == null) {
+                throw new IllegalArgumentException("Received null object in request body");
+            }
+            String apiUrl = environment.getProperty("STE_ENDPOINT_URLV2");
+            String apiKey = environment.getProperty("STE_API_KEY");
+            if (apiUrl == null || apiUrl.isEmpty() || apiKey == null || apiKey.isEmpty()) {
+                throw new Exception("STE_ENDPOINT_URL or STE_API_KEY is not set in login.properties");
+            }
+            apiUrl = apiUrl + "taxIdList";
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            headers.set("Authorization", apiKey);
+
+            ObjectMapper objectMapper = new ObjectMapper();
+            objectMapper.configure(SerializationFeature.WRAP_ROOT_VALUE, true);
+
+            jsonString = objectMapper.writeValueAsString(taxIDListRequest);
+            System.out.println("JSOn Request String == " + jsonString);
+
+            HttpEntity<String> taxIdrequest = new HttpEntity<>(taxIDListRequest, headers);
+            RestTemplate restTemplate = new RestTemplate();
+            response = restTemplate.exchange(apiUrl, org.springframework.http.HttpMethod.POST, taxIdrequest, String.class);
+            logger.info("STE TaxId Response : " + response.getBody());
+
+            TaxIDListRequestWrapper taxIDListResponse = new TaxIDListRequestWrapper();
+            taxIDListResponse = objectMapper.readValue(response.getBody(), TaxIDListRequestWrapper.class);
+            if (taxIDListResponse != null && taxIDListResponse.getTaxIDListResponse() != null) {
+
+                if (taxIDListResponse.getTaxIDListResponse().getTaxItem() != null && taxIDListResponse.getTaxIDListResponse().getTaxItem().size() > 0) {
+                    if (taxIdListService.saveTaxItems(taxIDListResponse.getTaxIDListResponse())) {
+                        returnMessage = "Tax items saved successfully";
+                    } else {
+                        returnMessage = "Tax items has issue not saved to the table";
+                    }
+
+                } else {
+                    logger.info("No Tax Items found in the response");
+                    commonDao.saveAPILog("saveTaxItems", "No Tax items found in the response", "Response Error message is = " + taxIDListResponse.getTaxIDListResponse().getErrorStatus().getErrorMessage(), "");
+                    returnMessage = "Response Error message is = " + taxIDListResponse.getTaxIDListResponse().getErrorStatus().getErrorMessage();
+                }
+            } else {
+                logger.info("Invalid response received.");
+                commonDao.saveAPILog("saveTaxItems", "Invalid response received.", "The Response of the saveTaxItems is invalid.", "");
+                returnMessage = "Invalid response received.";
+            }
+
+        } catch (Exception e) {
+            logger.info("Exception in saveTaxIdList : " + e.getMessage());
+            commonDao.saveAPILog("saveTaxItems", "Exception at saveTaxItems", "Exception occurred at saveTaxItems: " + e.getStackTrace(), "");
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+        }
+        return ResponseEntity.ok(returnMessage);
+    }
+
 	@RequestMapping(value = "/externalController/getBatchStatus", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody String getBatchStatus(@RequestBody Long batchId) throws Exception {
         logger.info("getBatchStatus started for the batch : " + batchId);
@@ -6727,80 +6852,6 @@ public class ExternalController extends ErrorHandlingController {
             commonDao.saveAPILog("getBatchStatus", "getBatchStatus", ExceptionUtils.getStackTrace(e), "");
             throw e;
         }
-    }
-
-    @RequestMapping(value = "/externalController/addAllLocationAsProjectLocation", method = RequestMethod.POST, headers = "Accept=application/json")
-    public @ResponseBody Map<String, Object> addAllLocationAsProjectLocation(@RequestBody Map<String, Object> projectLocationRequest) throws Exception {
-        PayrollInput payrollInput = new PayrollInput();
-        ObjectMapper mapper = new ObjectMapper();
-        String errorMessage = null;
-        AddAllLocationAsProjectLocation[] valEnums = AddAllLocationAsProjectLocation.values();
-
-        Map<String, Object> response = new HashMap<>();
-        Integer projectId = null;
-        String source = null;
-        Integer updateUser = null;
-        Boolean isDataMigration = false;
-        Map<String, Object> projectDetails = new HashMap<String, Object>();
-
-        try {
-            validateInputParams(projectLocationRequest, valEnums);
-            if (errorMessage == null) {
-                try {
-                    projectId = ((Integer) projectLocationRequest.get(AddAllLocationAsProjectLocation.projectId.toString()));
-                    updateUser = (Integer) projectLocationRequest.get(AddAllLocationAsProjectLocation.updateUser.toString());
-                    source = projectLocationRequest.get(AddAllLocationAsProjectLocation.source.toString()).toString();
-                    if(projectLocationRequest.containsKey(AddAllLocationAsProjectLocation.isDataMigration.toString()) && projectLocationRequest.get(AddAllLocationAsProjectLocation.isDataMigration.toString()) != null) {
-                        isDataMigration = (Boolean) projectLocationRequest.get(AddAllLocationAsProjectLocation.isDataMigration.toString());
-                    }
-                } catch (Exception e) {
-                    errorMessage = "Invalid request parameters";
-                }
-            }
-
-            if(!isDataMigration){
-                payrollInput.setPayrollInput(mapper.writeValueAsString(projectLocationRequest));
-                payrollInput.setPayrollInputSource(source);
-                payrollInput.setPayrollInputType("AddAllLocation");
-                payrollInput.setIsErrored(0);
-                payrollInput.setIsProcessed(0);
-                payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
-            }
-
-            if (errorMessage != null) {
-                throw new Exception(errorMessage);
-            }
-
-            if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
-                throw new Exception("Invalid request parameters");
-            }
-            if (userService.isExternalUser(updateUser, null, null) == 1) {
-                if(!TTCO_USER.equalsIgnoreCase(userService.getUserNameByUserId(updateUser))) {
-                    throw new Exception("Invalid User");
-                }
-            }
-            if (!SourceUtil.checkSource(source)) {
-                throw new Exception("Invalid Source");
-            }
-            projectDetails = projectDao.checkProjectId(projectId);
-            if (projectDetails == null || ((Integer) projectDetails.get("isActive") == 0)) {
-                throw new Exception("Invalid Project");
-            }
-            projectLocationService.addAllLocationAsProjectLocation(projectId, updateUser);
-            response.put("isSuccess", 1);
-            response.put("message", "Locations added successfully ");
-            payrollInput.setIsProcessed(1);
-            payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
-        } catch (Exception e) {
-            response.put("isSuccess", 0);
-            response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
-            payrollInput.setIsErrored(1);
-            payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
-        }
-        if(!isDataMigration){
-            payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
-        }
-        return response;
     }
 
     @RequestMapping(value = "/externalController/saveOrUpdateProjectEmployee", method = RequestMethod.POST, headers = "Accept=application/json")
@@ -6894,4 +6945,79 @@ public class ExternalController extends ErrorHandlingController {
         }
         return response;
     }
+
+    @RequestMapping(value = "/externalController/addAllLocationAsProjectLocation", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody Map<String, Object> addAllLocationAsProjectLocation(@RequestBody Map<String, Object> projectLocationRequest) throws Exception {
+        PayrollInput payrollInput = new PayrollInput();
+        ObjectMapper mapper = new ObjectMapper();
+        String errorMessage = null;
+        AddAllLocationAsProjectLocation[] valEnums = AddAllLocationAsProjectLocation.values();
+
+        Map<String, Object> response = new HashMap<>();
+        Integer projectId = null;
+        String source = null;
+        Integer updateUser = null;
+        Boolean isDataMigration = false;
+        Map<String, Object> projectDetails = new HashMap<String, Object>();
+
+        try {
+            validateInputParams(projectLocationRequest, valEnums);
+            if (errorMessage == null) {
+                try {
+                    projectId = ((Integer) projectLocationRequest.get(AddAllLocationAsProjectLocation.projectId.toString()));
+                    updateUser = (Integer) projectLocationRequest.get(AddAllLocationAsProjectLocation.updateUser.toString());
+                    source = projectLocationRequest.get(AddAllLocationAsProjectLocation.source.toString()).toString();
+                    if(projectLocationRequest.containsKey(AddAllLocationAsProjectLocation.isDataMigration.toString()) && projectLocationRequest.get(AddAllLocationAsProjectLocation.isDataMigration.toString()) != null) {
+                        isDataMigration = (Boolean) projectLocationRequest.get(AddAllLocationAsProjectLocation.isDataMigration.toString());
+                    }
+                } catch (Exception e) {
+                    errorMessage = "Invalid request parameters";
+                }
+            }
+
+            if(!isDataMigration){
+                payrollInput.setPayrollInput(mapper.writeValueAsString(projectLocationRequest));
+                payrollInput.setPayrollInputSource(source);
+                payrollInput.setPayrollInputType("AddAllLocation");
+                payrollInput.setIsErrored(0);
+                payrollInput.setIsProcessed(0);
+                payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+            }
+
+            if (errorMessage != null) {
+                throw new Exception(errorMessage);
+            }
+
+            if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(updateUser) == 0) {
+                throw new Exception("Invalid request parameters");
+            }
+            if (userService.isExternalUser(updateUser, null, null) == 1) {
+                if(!TTCO_USER.equalsIgnoreCase(userService.getUserNameByUserId(updateUser))) {
+                    throw new Exception("Invalid User");
+                }
+            }
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid Source");
+            }
+            projectDetails = projectDao.checkProjectId(projectId);
+            if (projectDetails == null || ((Integer) projectDetails.get("isActive") == 0)) {
+                throw new Exception("Invalid Project");
+            }
+            projectLocationService.addAllLocationAsProjectLocation(projectId, updateUser);
+            response.put("isSuccess", 1);
+            response.put("message", "Locations added successfully ");
+            payrollInput.setIsProcessed(1);
+            payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
+        } catch (Exception e) {
+            response.put("isSuccess", 0);
+            response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+            payrollInput.setIsErrored(1);
+            payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
+        }
+        if(!isDataMigration){
+            payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+        }
+        return response;
+    }
+
 }

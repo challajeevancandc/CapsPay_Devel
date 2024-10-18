@@ -19,7 +19,6 @@ BEGIN
 			AND Is_Deleted=0
 					AND Batch_Status = 'Submitted-ING'
 					AND @P_Comments IN ('Corrupted File Received', 'File Size (550 MB) is beyond the allowed limit (500 MB)')
-
 			)
 			BEGIN
 			    IF NOT EXISTS

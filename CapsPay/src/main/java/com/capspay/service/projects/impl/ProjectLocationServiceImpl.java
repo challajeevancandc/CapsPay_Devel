@@ -1,6 +1,7 @@
 package com.capspay.service.projects.impl;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 import com.capspay.dto.common.ProjectLocationResponse;
 import com.capspay.dto.projects.LocationDto;
@@ -414,6 +415,18 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 	public List<ProjectLocationResponse> saveOrUpdateProjectLocations(ProjectLocationDataDto projectLocationDtoList) {
 		List<ProjectLocationResponse> responseListVo = new ArrayList<ProjectLocationResponse>();
 		if (projectLocationDtoList != null && projectLocationDtoList.getLocationList().size() > 0 && projectLocationDtoList.getLocationList().size() < 5) {
+			List<LocationDto> locationList = projectLocationDtoList.getLocationList();
+			Map<String, List<LocationDto>> groupedByAttributes = locationList.stream()
+					.collect(Collectors.groupingBy(dto -> dto.getLocationId() + ":" + dto.getZip()));
+
+			Boolean isDuplicateFound = groupedByAttributes.values().stream().anyMatch(list -> list.size() > 1);
+			if (isDuplicateFound) {
+				ProjectLocationResponse responseVo = new ProjectLocationResponse();
+				responseVo.setIsSuccess(0);
+				responseVo.setMessage("Duplicate Location found");
+				responseListVo.add(responseVo);
+				return responseListVo;
+			}
 			for (LocationDto projLocationDto : projectLocationDtoList.getLocationList()) {
 				ProjectLocationResponse responseVo = new ProjectLocationResponse();
 				Integer projectLocationId = 0;

@@ -187,5 +187,8 @@ Ext.define('CapsPay.model.eor.EorEmployeeDeduction', {
 	}, {
 		name: 'isRestrictToClientParent',
 		type : 'int'
+	},{
+		name: 'wireTemplateId',
+		type : 'string'
 	}]
 });
