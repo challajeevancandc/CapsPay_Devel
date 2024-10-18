@@ -359,7 +359,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			//me.showProgressWindow('Updating, please wait...', 'Updating...');
 		} else {
 			// Showing the progress bar
-			 //me.showProgressWindow('Saving, please wait...', 'Saving...');
+			 me.showProgressWindow('Saving, please wait...', 'Saving...');
 		}
 		// code to save record(create/update operation)
 		me.submitFormDetails(Helper.CREATE_OPERATION, currentGrid, currentForm, formFieldValues, isGridListRefresh, isNew);
