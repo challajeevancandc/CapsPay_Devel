@@ -1116,12 +1116,12 @@ public class TimecardController extends ErrorHandlingController {
 			try (InputStream inputStream = file.getInputStream();
 				 FileOutputStream fos = new FileOutputStream(resultFile);
 				 BufferedOutputStream bos = new BufferedOutputStream(fos)) {
-				byte[] buffer = new byte[262144]; // 256 KB buffer
-				int bytesRead;
-				while ((bytesRead = inputStream.read(buffer)) != -1) {
-					bos.write(buffer, 0, bytesRead);
-				}
-				bos.flush(); // Ensure all data is written to disk
+				 byte[] buffer = new byte[262144]; // 256 KB buffer
+				 int bytesRead;
+				 while ((bytesRead = inputStream.read(buffer)) != -1) {
+					 bos.write(buffer, 0, bytesRead);
+				 }
+				 bos.flush(); // Ensure all data is written to disk
 			} catch (IOException e) {
 				// Handle exceptions
 				commonDao.saveAPILog(methodName, "Input Stream","Error while input stream : " + e.getMessage(), CommonUtil.nullCheck(createdBy).toString());

@@ -1,0 +1,1 @@
+update capspay.Canada_Jurisdiction_Data set Is_Optional=0 where  Parameter_Name in ('FEDERAL_TOTAL_CLAIM_AMOUNT','PROVINCIAL_TOTAL_CLAIM_AMOUNT') and Is_Optional=1;

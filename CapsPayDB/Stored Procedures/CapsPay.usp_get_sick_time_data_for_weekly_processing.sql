@@ -52,6 +52,39 @@ AS
          AND @P_Rerun_End_Date != ''
         SET @P_End_Date = CONVERT(DATE, @P_Rerun_End_Date);
 
+		DROP TABLE IF EXISTS #tmpexcludebmpcorp
+		CREATE TABLE #tmpexcludebmpcorp
+		(Eor_Employee_Id INT)
+
+
+		INSERT INTO #tmpexcludebmpcorp
+		(
+		    Eor_Employee_Id
+		)
+		SELECT 1972564
+		UNION ALL 
+		SELECT 1905418
+		UNION ALL
+		SELECT 1731126
+		UNION ALL
+		SELECT 1862110
+		UNION ALL
+		SELECT 1748564
+		UNION ALL
+		SELECT 1977868
+		UNION ALL
+		SELECT 1896047
+		UNION ALL
+		SELECT 1883270
+		UNION ALL
+		SELECT 1695729
+		UNION ALL
+		SELECT 1839159
+		UNION ALL
+		SELECT 1859845
+	
+
+
       IF OBJECT_ID('tempdb..#zz_hourly_cards_list') IS NOT NULL
         DROP TABLE #zz_hourly_cards_list;
 
@@ -66,7 +99,7 @@ AS
                  tcg.work_end_date,
                  tcg.schedule_occupation_id,
                  tcg.pay_type_code,
-                 tcg.actual_work_hours,
+				 tcg.actual_work_hours,
                  CASE
                    WHEN EXISTS(SELECT 1
                                FROM   #tmp_sick_accrual_rule sickRule
@@ -236,7 +269,7 @@ AS
                  NULL AS Pool_Sick_Time_Accrual_Rule_Id,
                  NULL AS rehired_days,
                  NULL AS is_carry_on_rehire,
-                 isnull(tcha.is_negative_adjustment, 0) AS is_void,
+                 ISNULL(tcha.is_negative_adjustment, 0) AS is_void,
                  tch.timecard_header_adjusted_from_id,
                  tcg.timecard_gross_id
       FROM       #tmp_paysheet sheet
@@ -1268,6 +1301,15 @@ AS
                      client_sick_time_pool_id
               FROM   #tmp_weekly_final_data t1) AS a
 
+UPDATE w
+SET w.worked_hours=0.000000
+	FROM #tmp_sick_time_accrual_caps_weekly_data w
+		JOIN #tmpexcludebmpcorp e
+			ON e.Eor_Employee_Id = w.Eor_Employee_Id
+	WHERE w.Client_Sick_Time_Pool_Id = 5;
+	  
+
+    
       INSERT INTO CapsPay.Sick_Time_Accrual_Caps_Weekly_Data
                   (client_id,
                    eor_employee_id,

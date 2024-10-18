@@ -1756,7 +1756,8 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					}
 				}
 				// Updating Contact Info for UI
-				if (coordinatorResponseListVo1 != null && !coordinatorResponseListVo1.isEmpty() &&!ApplicationConstants.EMPTY_STRING.equals(coordinatorResponseListVo1.get(0).getMessage())) {
+				if (isNewProject == 1 && coordinatorResponseListVo1 != null && !coordinatorResponseListVo1.isEmpty()
+						&& !ApplicationConstants.EMPTY_STRING.equals(coordinatorResponseListVo1.get(0).getMessage())) {
 					projectDao.updateContactInfo(contactName.trim(), contactEmail, contactPhone.trim(), projectDto.getProjectId());
 				}
 			}

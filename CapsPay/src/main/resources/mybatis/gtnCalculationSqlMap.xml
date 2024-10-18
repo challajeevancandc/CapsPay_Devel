@@ -321,6 +321,7 @@
 			report.is_check AS isCheck,
 			report.child_report_code AS childReportCode,
 			report.is_generic_disk_export AS isGenericDiskExport,
+			report.Report_Code AS reportCode,
 			CASE
 			  WHEN reportGroup.is_break_on_cpjn = 1 THEN
 			    report.is_run_by_cpjn

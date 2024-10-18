@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="payCalcSqlMap">
+
+    <select id="getCanadaTaxableGrossList" parameterType="java.util.Map" resultType="com.capspay.dto.symmetry.PayCalcGrossWagesDTO">
+        EXEC CapsPay.usp_get_canada_tax_wages #{invoiceGroupId};
+    </select>
+
+    <select id="getCanadaMonthlyGrossList" parameterType="java.util.Map" resultType="com.capspay.dto.symmetry.PayCalcGrossWagesDTO">
+        EXEC CapsPay.usp_get_canada_tax_wages_month_list #{invoiceGroupId};
+    </select>
+
+    <select id="getCanadaQuarterlyGrossList" parameterType="java.util.Map" resultType="com.capspay.dto.symmetry.PayCalcGrossWagesDTO">
+        EXEC CapsPay.usp_get_canada_tax_wages_quarter_list #{invoiceGroupId};
+    </select>
+
+    <select id="getCanadaYearlyGrossList" parameterType="java.util.Map" resultType="com.capspay.dto.symmetry.PayCalcGrossWagesDTO">
+        EXEC CapsPay.usp_get_canada_tax_wages_ytd_list #{invoiceGroupId};
+    </select>
+
+    <select id="getCurrencyExchangeRate" parameterType="java.lang.String"
+            resultType="com.capspay.dto.symmetry.CurrencyExchangeRateDTO">
+        SELECT cer.Currency_Type                AS currencyType,
+               cer.Exchange_Rate                AS exchangeRate,
+               1                                AS versusCountryExchangeRate,
+               cer.Versus_Country_Currency_Type AS versusCountryCurrencyType
+        FROM capspay.Currency_Exchange_Rates cer WITH (NOLOCK)
+        JOIN CapsPay.Sys_Iso_Country cnt
+        WITH (NOLOCK)
+        ON cnt.Iso_Country_Id = cer.Iso_Country_Id
+        WHERE cnt.Country_Code=#{countryCode};
+    </select>
+
+    <select id="getFedaralTaxTypeId" resultType="java.lang.Integer">
+        select tax_type_id as taxTypeId from capspay.Pr_Tax_Type  with (nolock)  where tax_type='80-000-0000-FIT-000' and country='CA';
+    </select>
+
+
+
+</mapper>

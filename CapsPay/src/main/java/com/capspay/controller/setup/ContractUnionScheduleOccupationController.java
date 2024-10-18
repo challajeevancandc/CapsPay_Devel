@@ -2,6 +2,7 @@ package com.capspay.controller.setup;
 
 import java.util.List;
 
+import com.capspay.utils.CommonUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,6 +44,10 @@ public class ContractUnionScheduleOccupationController extends ErrorHandlingCont
 	ContractUnionScheduleOccupationDto saveOrUpdateContractUnionScheduleOccupation(@RequestBody ContractUnionScheduleOccupationDto contractUnionScheduleOccupationDto) throws Exception {
 		logger.info("ContractUnionScheduleOccupationController -> saveOrUpdateContractUnionScheduleOccupation");
 		contractUnionScheduleOccupationDto = encodeClass(ContractUnionScheduleOccupationDto.class, contractUnionScheduleOccupationDto);
+		contractUnionScheduleOccupationDto.setOccupationCode(CommonUtil.nullCheck(contractUnionScheduleOccupationDto.getOccupationCode()));
+		contractUnionScheduleOccupationDto.setDescription(CommonUtil.nullCheck(contractUnionScheduleOccupationDto.getDescription()));
+		contractUnionScheduleOccupationDto.setUnionOccupationCode(CommonUtil.nullCheck(contractUnionScheduleOccupationDto.getUnionOccupationCode()));
+		contractUnionScheduleOccupationDto.setEeo1Code(CommonUtil.nullCheck(contractUnionScheduleOccupationDto.getEeo1Code()));
 		return contractUnionScheduleOccupationService.saveOrUpdateContractUnionScheduleOccupation(contractUnionScheduleOccupationDto);
 	}
 

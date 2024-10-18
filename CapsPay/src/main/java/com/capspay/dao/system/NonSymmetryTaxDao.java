@@ -6,6 +6,7 @@ import com.capspay.dto.combo.HeadTaxComboDto;
 import com.capspay.dto.system.NonSymmetryTaxClientDto;
 import com.capspay.dto.system.NonSymmetryTaxDto;
 import com.capspay.model.system.NonSymmetryTax;
+import com.capspay.model.system.NonSymmetryTaxCitizenStatus;
 import com.capspay.model.system.NonSymmetryTaxClient;
 import com.capspay.model.system.NonSymmetryTaxEmployeeType;
 
@@ -26,4 +27,8 @@ public interface NonSymmetryTaxDao {
 	NonSymmetryTaxEmployeeType saveNonSymmetryTaxEmployeeType(NonSymmetryTaxEmployeeType nonSymmetryTaxEmployeeType);
 	
 	List<HeadTaxComboDto> getHeadTaxComboList();
+
+	NonSymmetryTaxCitizenStatus saveNonSymmetryTaxCitizenStatus(NonSymmetryTaxCitizenStatus nonSymmetryTaxCitizenStatus);
+
+	List<NonSymmetryTaxCitizenStatus> getNonSymmCitizenList(Integer nonSymmetryTaxId);
 }

@@ -743,6 +743,16 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					reference : 'txtVendorName',
 					name : 'vendorName'
 				}]
+			},{
+				xtype : 'textfield',
+				fieldLabel : 'Wire Template ID',
+				labelWidth : 150,
+				minWidth : 120,
+				name : 'wireTemplateId',
+				reference : 'wireTemplateId',
+				maxLength : 10,
+				maskRe : /^[a-zA-Z0-9]+$/,
+				dataIndex : 'wireTemplateId'
 			}, {
 				xtype : 'container',
 				layout : 'hbox',
