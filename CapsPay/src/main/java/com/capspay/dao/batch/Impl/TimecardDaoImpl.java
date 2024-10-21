@@ -713,4 +713,10 @@ public class TimecardDaoImpl implements TimecardDao {
 	public List<Map<String, Object>> getTimecardHedaerIdList(Long batchId) throws Exception{
 		return sessionTemplate.selectList("timecardSqlMap.getTimecardHedaerIdList", batchId);
 	}
+
+	@Override
+	public Map<String, Integer> checkTimecardsComputed(Long batchId) throws Exception{
+		Map<String, Integer> result = sessionTemplate.selectOne("timecardSqlMap.checkTimecardsComputed", batchId);
+		return result;
+	}
 }

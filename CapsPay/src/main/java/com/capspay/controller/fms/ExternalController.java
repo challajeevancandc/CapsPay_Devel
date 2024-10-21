@@ -5971,6 +5971,7 @@ public class ExternalController extends ErrorHandlingController {
         ObjectMapper mapper = new ObjectMapper();
         PayrollInput payrollInput = new PayrollInput();
         Map<String, Object> timecardResponse;
+        TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
 
         Long timecardHeaderId = null;
         String source = null;
@@ -6006,7 +6007,15 @@ public class ExternalController extends ErrorHandlingController {
                     payrollInput.setIsErrored(0);
                     payrollInput.setIsProcessed(1);
                     payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+
+                    if(!CapsPayOneSource.equalsIgnoreCase(source)){
+                        timecardPaidGrossHeaderDto.setTimecardHeaderId(timecardHeaderId);
+                        timecardPaidGrossHeaderDto.setUpdateUser(updateUser);
+                        timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, TimecardHeaderStatusUtils.getStatusValue("RUNNING"));
+                    }
+
                     timecardHeaderDto = crewTimecardController.saveOrUpdateCrewTimecard(timecardHeaderDto);
+
                     timecardResponse = new HashMap<String, Object>();
                     Long tchId = timecardHeaderDto.getTimecardHeaderId() != null ? (long) timecardHeaderDto.getTimecardHeaderId() : 0;
                     String errorMessages = timecardHeaderDto.getErrorMessage() != null ? timecardHeaderDto.getErrorMessage().toString() : null;
@@ -6048,6 +6057,13 @@ public class ExternalController extends ErrorHandlingController {
                     timecardResponses.add(timecardResponse);
                     payrollInput.setPayrollInputSent(mapper.writeValueAsString(timecardResponses));
                     payrollInput.setIsProcessed(1);
+                    if( !CapsPayOneSource.equalsIgnoreCase(source)){
+                        if(isSuccess){
+                            timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, TimecardHeaderStatusUtils.getStatusValue("PROCESSED"));
+                        }else{
+                            timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, TimecardHeaderStatusUtils.getStatusValue("ERRORED"));
+                        }
+                    }
                 } else {
                     if (timecardHeaderDto != null && !timecardHeaderDto.getMessageList().isEmpty()) {
                         for (MessageDto messages : timecardHeaderDto.getMessageList()) {

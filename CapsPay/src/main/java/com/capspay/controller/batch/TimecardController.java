@@ -1287,7 +1287,6 @@ public class TimecardController extends ErrorHandlingController {
 					try {
 						timecardService.updateTimeCardStatus(timecardHeaderDto, TimecardHeaderStatusUtils.getStatusValue("QUEUE"));
 						timecardService.computeBatchNotifier(timecardHeaderId, userId, (Integer) tch.get("projectId"));
-						timecardService.updateTimeCardStatus(timecardHeaderDto, TimecardHeaderStatusUtils.getStatusValue("RUNNING"));
 					} catch (Exception e) {
 						try {
 							timecardService.updateTimeCardStatus(timecardHeaderDto, TimecardHeaderStatusUtils.getStatusValue("ERRORED"));
@@ -1301,12 +1300,39 @@ public class TimecardController extends ErrorHandlingController {
 
 				});
 			}else {
+				timecardService.updateBatchStatus(batchId, userId, "Open");
 				commonDao.saveAPILog("computeBatchNotifier","computeBatch","No Timecard Founf for batch "+batchId,userId+"");
 			}
 			return timecardHeaderList;
 		} catch (Exception e) {
 			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 			commonDao.saveAPILog("computeBatchNotifier","computeBatch","Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(),userId+"");
+			throw e;
+		}
+	}
+
+	@RequestMapping(value = "timecardController/checkTimecardsComputed", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody Map<String, String> checkTimecardsComputed(Long batchId) throws Exception {
+		try {
+			Map<String, String> response = new HashMap<>();
+			String batchErrorStatus = "";
+
+			Map<String, Integer> result = timecardService.checkTimecardsComputed(batchId);
+			Integer errored = CommonUtil.nullCheck(result.get("errored"));
+
+			if(errored > 0){
+				List<TimeCardMessageDto> batchErrorList = timecardService.getErrorsListForBatch(batchId);
+				if(batchErrorList.isEmpty()){
+					batchErrorStatus = "Errored";
+				}
+			}
+
+			response.put("batchErrorStatus", batchErrorStatus);
+
+			return response;
+
+		} catch (Exception e) {
+			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 			throw e;
 		}
 	}
