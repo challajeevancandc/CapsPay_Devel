@@ -218,6 +218,8 @@ const
 	ste_OPTION_Use_2024_R5_TaxIdSearchString_Behavior = 44;
 	ste_OPTION_Prevent_Negative_Ytd_Wage_Adustment = 45;
 	ste_OPTION_Report_Subject_Wage_On_Wage_Base = 46;
+	ste_OPTION_Allow_Non_Elective_Additional_Contribution = 47;
+	ste_OPTION_Use_Higher_Benefit_Catch_Up_Limit = 48;
 
 	ste_CUSTOM_Regular_Wage 			= 1;
 	ste_CUSTOM_Supplemental_Wage 		= 2;
