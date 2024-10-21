@@ -689,6 +689,19 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 			}
 
+			if(CommonUtil.nullCheck(crewTimecardDto.getIsPaySheetPerTimecard())==1){
+				List<TimecardDto> timecardList = timecardService.getTimecardsList(crewTimecardDto.getBatchId(), "%", null, null, null,
+						0, " lastName", " ASC", 0, 200, "");
+				if (timecardList != null && !timecardList.isEmpty()) {
+					timecardList.remove(timecardList.size() - 1);
+					if(timecardList != null && !timecardList.isEmpty()){
+						List<TimecardDto> duplicateTimecardList = timecardList.stream().filter(data -> data.getTimecardHeaderId().compareTo(crewTimecardDto.getTimecardHeaderId())!=0 &&  data.getEorEmployeeId().compareTo(crewTimecardDto.getEorEmployeeId()) == 0 && DateUtil.getFormatDate(data.getStartOfWeek()).equals(crewTimecardDto.getStartOfWeek())).collect(Collectors.toList());
+						if (duplicateTimecardList != null && !duplicateTimecardList.isEmpty()) {
+							crewTimecardDto.getMessageList().add(new MessageDto(0, "Another timecard exists in the batch for the same employee in the same work week, this will create multiple checks printed for this employee. Combine the two timecards or uncheck “Check per Timecard” for this batch to prevent multiple check."));
+						}
+					}
+				}
+			}
 		}
 
 
@@ -1622,19 +1635,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 				}
 			}
-            if(CommonUtil.nullCheck(tch.getIsPaySheetPerTimecard())==1){
-				List<TimecardDto> timecardList = timecardService.getTimecardsList(tch.getBatchId(), "%", null, null, null,
-						0, " lastName", " ASC", 0, 200, "");
-				if (timecardList != null && !timecardList.isEmpty()) {
-					timecardList.remove(timecardList.size() - 1);
-					if(timecardList != null && !timecardList.isEmpty()){
-						List<TimecardDto> duplicateTimecardList = timecardList.stream().filter(data -> data.getTimecardHeaderId().compareTo(tch.getTimecardHeaderId())!=0 &&  data.getEorEmployeeId().compareTo(tch.getEorEmployeeId()) == 0 && DateUtil.getFormatDate(data.getStartOfWeek()).equals(tch.getStartOfWeek())).collect(Collectors.toList());
-						if (duplicateTimecardList != null && !duplicateTimecardList.isEmpty()) {
-							throw new Exception("Another timecard exists in the batch for the same employee in the same work week, this will create multiple checks printed for this employee. Combine the two timecards or uncheck “Check per Timecard” for this batch to prevent multiple check.");
-						}
-					}
-				}
-			}
+
 		if (crewTimeCardHtgDetails.getIsExemptIndicator() == 1 && "CREW2".equalsIgnoreCase(tch.getTimecardType()) && "W".equalsIgnoreCase(tch.getRateUnit())) {
 			int local = 0;
 			int distant = 0;
