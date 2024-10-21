@@ -130,6 +130,9 @@ public class TimecardDeduction implements Serializable {
 	@Column(name = "Updated_By")
 	private Integer updateUser;
 
+	@Column(name = "Wire_Template_Id")
+	private String wireTemplateId;
+
 	public Long getTimecardDeductionId() {
 		return timecardDeductionId;
 	}
@@ -417,5 +420,8 @@ public class TimecardDeduction implements Serializable {
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
-	
+
+	public String getWireTemplateId() {return wireTemplateId;}
+
+	public void setWireTemplateId(String wireTemplateId) {this.wireTemplateId = wireTemplateId;}
 }

@@ -115,6 +115,7 @@ public class DeductionDto implements Serializable {
 	private String deductionTypes;
 	private String effectiveDate;
 	private int isLastCanadaDeduction;
+	private String wireTemplateId;
 	List<EmployeeTotalsForPeriodDto> employeeTotalsForPeriodList;
 	
 	public TreeMap<String, DeductionDto> preTaxDeductions;
@@ -953,4 +954,7 @@ public class DeductionDto implements Serializable {
 		this.isCalculatedOnPresumedSalary = isCalculatedOnPresumedSalary;
 	}
 
+	public String getWireTemplateId() {return wireTemplateId;}
+
+	public void setWireTemplateId(String wireTemplateId) {this.wireTemplateId = wireTemplateId;}
 }
