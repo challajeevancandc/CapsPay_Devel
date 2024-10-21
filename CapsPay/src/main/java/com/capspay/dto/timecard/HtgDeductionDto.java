@@ -91,6 +91,8 @@ public class HtgDeductionDto implements Serializable {
 	private String effectiveDate;
 	private String errorMessage;
 	private int isLastCanadaDeduction;
+
+	private String wireTemplateId;
 	
 	public String getDeductionType() {
 		return deductionType;
@@ -755,5 +757,8 @@ public class HtgDeductionDto implements Serializable {
 	public void setIsLastCanadaDeduction(int isLastCanadaDeduction) {
 		this.isLastCanadaDeduction = isLastCanadaDeduction;
 	}
-	
+
+	public String getWireTemplateId() {return wireTemplateId;}
+
+	public void setWireTemplateId(String wireTemplateId) {this.wireTemplateId = wireTemplateId;}
 }

@@ -314,7 +314,8 @@ AS
                                         1
                                       ELSE
                                         0
-                                    END) AS isDateRangeUsed
+                                    END) AS isDateRangeUsed,
+									emp_ded.Wire_Template_Id As wireTemplateId
                 INTO            #tmp_final_eor_deductions
                 FROM            #tmp t
                 INNER JOIN      Capspay.Eo_Eor_Employee_Deduction emp_ded ON t.eor_employee_id = emp_ded.eor_employee_id
@@ -364,7 +365,8 @@ AS
 				  t.pay_date,
 				  t.Birth_Date,
 				  t.employee_type_id,
-				  t.workPeriod
+				  t.workPeriod,
+				  emp_ded.Wire_Template_Id
 
                 IF OBJECT_ID('tempdb..#tmp_final_union_deductions') IS NOT NULL
                   DROP TABLE #tmp_final_union_deductions
@@ -720,7 +722,8 @@ AS
                                 t1.isdaterangeused AS isDateRangeUsed,
                                 NULL AS note,
                                 NULL AS workStartDate,
-                                NULL AS effectiveDate
+                                NULL AS effectiveDate,
+								t1.wireTemplateId 
                 FROM            #tmp_final_eor_deductions t1
                 INNER JOIN      Capspay.Eo_Eor_Employee_Deduction emp_ded ON emp_ded.eor_employee_deduction_id = t1.eoremployeedeductionid
                                                                              AND emp_ded.is_deleted = 0
@@ -871,7 +874,8 @@ AS
                                 t1.isdaterangeused,
                                 NULL AS note,
                                 t1.work_start_date AS workStartDate,
-                                (t1.effectivedate) AS effectiveDate
+                                (t1.effectivedate) AS effectiveDate,
+								NULL AS wireTemplateId
                 FROM            #tmp_final_union_deductions t1
                 INNER JOIN      Capspay.Hg_Union_Contract_Deduction emp_ded ON emp_ded.union_contract_deduction_id = t1.contractuniondeductionid
                                                                                AND emp_ded.is_deleted = 0
@@ -965,7 +969,8 @@ AS
                                 t1.isdaterangeused,
                                 NULL AS note,
                                 NULL AS workStartDate,
-                                NULL AS effectiveDate
+                                NULL AS effectiveDate,
+								NULL AS wireTemplateId
                 FROM            #zz_final_batch_deductions t1
                 INNER JOIN      Capspay.Pa_Batch_Deduction emp_ded ON emp_ded.batch_deduction_id = t1.batchdeductionid
                                                                       AND emp_ded.is_deleted = 0
@@ -1057,7 +1062,8 @@ AS
                                 t1.isdaterangeused,
                                 emp_ded.note AS note,
                                 NULL AS workStartDate,
-                                NULL AS effectiveDate
+                                NULL AS effectiveDate,
+								NULL AS wireTemplateId
                 FROM            #zz_final_onetime_deductions t1
                 INNER JOIN      Capspay.Tc_Timecard_Deduction emp_ded ON emp_ded.timecard_deduction_id = t1.timecarddeductionid
                                                                          AND emp_ded.is_deleted = 0
