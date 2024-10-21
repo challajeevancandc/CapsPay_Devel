@@ -792,7 +792,8 @@ BEGIN
                        emp_type.Employee_Type_Id AS employeeTypeId,
                        NULL AS note,
                        NULL AS workStartDate,
-                       NULL AS effectiveDate
+                       NULL AS effectiveDate,
+					   emp_ded.Wire_Template_Id AS wireTemplateId
                 FROM #tmp_gross_lines tcg
                     INNER JOIN CapsPay.Tc_Timecard_Header tch
                         ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
@@ -1096,7 +1097,8 @@ BEGIN
                        emp_type.Employee_Type_Id AS employeeTypeId,
                        NULL AS note,
                        #tmp_union_deds.work_start_date AS workStartDate,
-                       un_ded.Effective_Date AS effectiveDate
+                       un_ded.Effective_Date AS effectiveDate,
+					   NULL AS wireTemplateId
                 FROM #tmp_gross_lines tcg
                     INNER JOIN CapsPay.Tc_Timecard_Header tch
                         ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
@@ -1300,7 +1302,8 @@ BEGIN
                        emp_type.Employee_Type_Id AS employeeTypeId,
                        NULL AS note,
                        NULL AS workStartDate,
-                       NULL AS effectiveDate
+                       NULL AS effectiveDate,
+					   NULL AS wireTemplateId
                 FROM #tmp_gross_lines tcg
                     INNER JOIN CapsPay.Tc_Timecard_Header tch
                         ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
@@ -1732,7 +1735,8 @@ BEGIN
                        emp_type.Employee_Type_Id AS employeeTypeId,
                        one_Ded.Note AS note,
                        NULL AS workStartDate,
-                       NULL AS effectiveDate
+                       NULL AS effectiveDate,
+					   NULL AS wireTemplateId
                 FROM #tmp_gross_lines tcg
                     INNER JOIN CapsPay.Tc_Timecard_Header tch
                         ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
