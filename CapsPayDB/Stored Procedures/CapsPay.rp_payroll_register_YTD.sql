@@ -3,7 +3,6 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
-
 CREATE PROCEDURE [CapsPay].[rp_payroll_register_YTD]
     @P_Office TINYINT,
     @P_Client_Id VARCHAR(MAX),
@@ -126,7 +125,7 @@ BEGIN
         rownum BIGINT,
         pay_type_code VARCHAR(50),
         pay_sort_order VARCHAR(10),
-        pay_cost_code VARCHAR(100),
+        --pay_cost_code VARCHAR(100),
         pay_work_state VARCHAR(20),
         pay_units DECIMAL(18, 4),
         hour_units DECIMAL(18, 4),
@@ -139,12 +138,13 @@ BEGIN
         hour_taxable_units DECIMAL(18, 2),
         hour_nontaxable_units DECIMAL(18, 2),
         ded_type_code VARCHAR(255),
-        ded_cost_code VARCHAR(100),
+        --ded_cost_code VARCHAR(100),
         ded_curr_amount DECIMAL(18, 2),
         ded_Ytd_amount DECIMAL(18, 2),
         fr_type_code VARCHAR(255),
-        fr_cost_code VARCHAR(100),
+        --fr_cost_code VARCHAR(100),
         fr_amount DECIMAL(18, 2),
+		is_negative BIT NOT null DEFAULT((0)),
         PRIMARY KEY (table_id)
     );
 
@@ -173,7 +173,7 @@ BEGIN
         hour_units DECIMAL(18, 4),
         tx_rate DECIMAL(18, 4),
         sort_order VARCHAR(20),
-        cost_code VARCHAR(100),
+        --cost_code VARCHAR(100),
         curr_ded_amt DECIMAL(18, 2),
         Ytd_ded_amt DECIMAL(18, 2),
         pay_taxable_gross DECIMAL(18, 2),
@@ -187,7 +187,9 @@ BEGIN
         overhead_type VARCHAR(10),
         overhead_type_id BIGINT,
         fringe_line_updated TINYINT
-            DEFAULT 0
+            DEFAULT 0,
+		is_negative BIT NOT NULL DEFAULT((0)),
+		is_ytd BIT not NULL DEFAULT((0))
             PRIMARY KEY (table_id)
     );
 
@@ -208,7 +210,7 @@ BEGIN
         hour_units DECIMAL(18, 4),
         tx_rate DECIMAL(18, 4),
         sort_order VARCHAR(20),
-        cost_code VARCHAR(100),
+        --cost_code VARCHAR(100),
         curr_ded_amt DECIMAL(18, 2),
         Ytd_ded_amt DECIMAL(18, 2),
         pay_taxable_gross DECIMAL(18, 2),
@@ -222,7 +224,8 @@ BEGIN
         overhead_type VARCHAR(10),
         overhead_type_id BIGINT,
         fringe_line_updated TINYINT
-            DEFAULT 0
+            DEFAULT 0,
+		is_negative BIT NOT NULL DEFAULT((0)),
             PRIMARY KEY (id)
     );
     CREATE TABLE #tmpcrkeys
@@ -588,11 +591,11 @@ BEGIN
                NULL AS Timecard_Expense_Id,
                NULL AS Timecard_Other_Pay_Id,
                tcg.Pay_Type_Id,
-               COALESCE(tcg.Tk1_Val, tcd.Tk1_Val, tch_tk.Tk1_Val) AS tk1_val,
-               COALESCE(tcg.Tk2_Val, tcd.Tk2_Val, tch_tk.Tk2_Val) AS tk2_val,
-               COALESCE(tcg.Tk3_Val, tcd.Tk3_Val, tch_tk.Tk3_Val) AS tk3_val,
-               COALESCE(tcg.Tk4_Val, tcd.Tk4_Val, tch_tk.Tk4_Val) AS tk4_val,
-               COALESCE(tcg.Tk5_Val, tcd.Tk5_Val, tch_tk.Tk5_Val) AS tk5_val,
+               --COALESCE(tcg.Tk1_Val, tcd.Tk1_Val, tch_tk.Tk1_Val) AS tk1_val,
+               --COALESCE(tcg.Tk2_Val, tcd.Tk2_Val, tch_tk.Tk2_Val) AS tk2_val,
+               --COALESCE(tcg.Tk3_Val, tcd.Tk3_Val, tch_tk.Tk3_Val) AS tk3_val,
+               --COALESCE(tcg.Tk4_Val, tcd.Tk4_Val, tch_tk.Tk4_Val) AS tk4_val,
+               --COALESCE(tcg.Tk5_Val, tcd.Tk5_Val, tch_tk.Tk5_Val) AS tk5_val,
                tcg.G_Calc_Pay_Rate AS calc_rate,
                tcg.G_Hours AS pay_units,
                tcg.G_Gross AS pay_amount,
@@ -602,7 +605,8 @@ BEGIN
                un.Description union_description,
                loc.Loc_Code,
                proj.Proj_Name,
-               proj.Job_Number
+               proj.Job_Number,
+			   ISNULL(tcha.Is_Negative_Adjustment,0) AS is_negative
         FROM CapsPay.Tc_Timecard_Header tch
             INNER JOIN CapsPay.Tc_Timecard_Day tcd
                 ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
@@ -643,6 +647,7 @@ BEGIN
             INNER JOIN CapsPay.Ax_Union_Local un
                 ON un.Union_Local_Id = ISNULL(tcg.Union_Local_Id, tch.Union_Local_Id)
                    AND un.Is_Deleted = 0
+			LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
         WHERE tch.Is_Deleted = 0
         UNION ALL
         --Hour card expenses with no timecard day
@@ -655,11 +660,11 @@ BEGIN
                NULL AS Timecard_Expense_Id,
                NULL AS Timecard_Other_Pay_Id,
                tcg.Pay_Type_Id,
-               COALESCE(tcg.Tk1_Val, tch_tk.Tk1_Val) AS tk1_val,
-               COALESCE(tcg.Tk2_Val, tch_tk.Tk2_Val) AS tk2_val,
-               COALESCE(tcg.Tk3_Val, tch_tk.Tk3_Val) AS tk3_val,
-               COALESCE(tcg.Tk4_Val, tch_tk.Tk4_Val) AS tk4_val,
-               COALESCE(tcg.Tk5_Val, tch_tk.Tk5_Val) AS tk5_val,
+               --COALESCE(tcg.Tk1_Val, tch_tk.Tk1_Val) AS tk1_val,
+               --COALESCE(tcg.Tk2_Val, tch_tk.Tk2_Val) AS tk2_val,
+               --COALESCE(tcg.Tk3_Val, tch_tk.Tk3_Val) AS tk3_val,
+               --COALESCE(tcg.Tk4_Val, tch_tk.Tk4_Val) AS tk4_val,
+               --COALESCE(tcg.Tk5_Val, tch_tk.Tk5_Val) AS tk5_val,
                tcg.G_Calc_Pay_Rate AS calc_rate,
                tcg.G_Hours AS pay_units,
                tcg.G_Gross AS pay_amount,
@@ -669,7 +674,8 @@ BEGIN
                un.Description union_description,
                loc.Loc_Code,
                proj.Proj_Name,
-               proj.Job_Number
+               proj.Job_Number,
+			   ISNULL(tcha.Is_Negative_Adjustment,0) AS is_negative
         FROM CapsPay.Tc_Timecard_Header tch
             INNER JOIN CapsPay.vw_Tc_Timecard_Gross tcg
                 ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
@@ -706,6 +712,7 @@ BEGIN
             INNER JOIN CapsPay.Ax_Union_Local un
                 ON un.Union_Local_Id = ISNULL(tcg.Union_Local_Id, tch.Union_Local_Id)
                    AND un.Is_Deleted = 0
+			LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
         WHERE tch.Is_Deleted = 0
               AND tcg.Timecard_Day_Id IS NULL
         --Expenses
@@ -719,11 +726,11 @@ BEGIN
                tce.Timecard_Expense_Id,
                NULL AS timecard_other_pay_id,
                tce.Pay_Type_Id,
-               COALESCE(tce.Tk1_Val, tch_tk.Tk1_Val) AS tk1_val,
-               COALESCE(tce.Tk2_Val, tch_tk.Tk2_Val) AS tk2_val,
-               COALESCE(tce.Tk3_Val, tch_tk.Tk3_Val) AS tk3_val,
-               COALESCE(tce.Tk4_Val, tch_tk.Tk4_Val) AS tk4_val,
-               COALESCE(tce.Tk5_Val, tch_tk.Tk5_Val) AS tk5_val,
+               --COALESCE(tce.Tk1_Val, tch_tk.Tk1_Val) AS tk1_val,
+               --COALESCE(tce.Tk2_Val, tch_tk.Tk2_Val) AS tk2_val,
+               --COALESCE(tce.Tk3_Val, tch_tk.Tk3_Val) AS tk3_val,
+               --COALESCE(tce.Tk4_Val, tch_tk.Tk4_Val) AS tk4_val,
+               --COALESCE(tce.Tk5_Val, tch_tk.Tk5_Val) AS tk5_val,
                tce.Expense_Rate AS calc_rate,
                tce.Expense_Quantity AS pay_units,
                tce.Expense_Amount AS pay_amount,
@@ -733,7 +740,8 @@ BEGIN
                un.Description union_description,
                loc.Loc_Code,
                proj.Proj_Name,
-               proj.Job_Number
+               proj.Job_Number,
+			   ISNULL(tcha.Is_Negative_Adjustment,0) AS is_negative
         FROM CapsPay.Tc_Timecard_Header tch
             INNER JOIN CapsPay.vw_Tc_Expense tce
                 ON tce.Timecard_Header_Id = tch.Timecard_Header_Id
@@ -769,6 +777,7 @@ BEGIN
             INNER JOIN CapsPay.Ax_Union_Local un
                 ON un.Union_Local_Id = tch.Union_Local_Id
                    AND un.Is_Deleted = 0
+			LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
         WHERE tch.Is_Deleted = 0
               AND ISNULL(tch.Timecard_Type_Id, 0) != 5
         --Other Pay
@@ -782,11 +791,11 @@ BEGIN
                NULL AS Timecard_Expense_Id,
                tco.Timecard_Other_Pay_Id AS timecard_other_pay_id,
                tco.Pay_Type_Id,
-               COALESCE(tco.Tk1_Val, tch_tk.Tk1_Val) AS tk1_val,
-               COALESCE(tco.Tk2_Val, tch_tk.Tk2_Val) AS tk2_val,
-               COALESCE(tco.Tk3_Val, tch_tk.Tk3_Val) AS tk3_val,
-               COALESCE(tco.Tk4_Val, tch_tk.Tk4_Val) AS tk4_val,
-               COALESCE(tco.Tk5_Val, tch_tk.Tk5_Val) AS tk5_val,
+               --COALESCE(tco.Tk1_Val, tch_tk.Tk1_Val) AS tk1_val,
+               --COALESCE(tco.Tk2_Val, tch_tk.Tk2_Val) AS tk2_val,
+               --COALESCE(tco.Tk3_Val, tch_tk.Tk3_Val) AS tk3_val,
+               --COALESCE(tco.Tk4_Val, tch_tk.Tk4_Val) AS tk4_val,
+               --COALESCE(tco.Tk5_Val, tch_tk.Tk5_Val) AS tk5_val,
                tco.Other_Pay_Rate AS calc_rate,
                tco.Other_Pay_Quantity AS pay_units,
                tco.Other_Pay_Total_Gross AS pay_amount,
@@ -796,7 +805,8 @@ BEGIN
                un.Description union_description,
                loc.Loc_Code,
                proj.Proj_Name,
-               proj.Job_Number
+               proj.Job_Number,
+			   ISNULL(tcha.Is_Negative_Adjustment,0) AS is_negative
         FROM CapsPay.Tc_Timecard_Header tch
             INNER JOIN CapsPay.vw_Tc_Other_Pay tco
                 ON tco.Timecard_Header_Id = tch.Timecard_Header_Id
@@ -835,6 +845,7 @@ BEGIN
             INNER JOIN CapsPay.As_Other_Pay_Definition other_pay_def
                 ON other_pay_def.Other_Pay_Definition_Id = tco.Other_Pay_Definition_Id
                    AND other_pay_def.Is_Deleted = 0
+			LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
         WHERE tch.Is_Deleted = 0
               AND ISNULL(tch.Timecard_Type_Id, 0) != 5
     ) AS a;
@@ -851,14 +862,16 @@ BEGIN
         hour_units,
         tx_rate,
         sort_order,
-        cost_code,
+        --cost_code,
         curr_ded_amt,
         pay_taxable_gross,
         pay_nontaxable_gross,
         pay_taxable_units,
         pay_nontaxable_units,
         hour_taxable_units,
-        hour_nontaxable_units
+        hour_nontaxable_units,
+		is_negative,
+		is_ytd
     )
     SELECT #tmpcrkeys.pay_sheet_id,
            'PAY' AS tx_type,
@@ -868,7 +881,7 @@ BEGIN
            SUM(IIF(pt.Is_Show_Hours = 1, ISNULL(COALESCE(tcga.Split_Hours, tcg.pay_units), 0), 0)) AS hour_units,
            tcg.calc_rate AS tx_rate,
            pt.Sort_Order AS sort_order,
-           CONCAT(
+           /*CONCAT(
                      COALESCE(tcga.Tk3_Val, tcg.tk3_val, ''),
                      CASE
                          WHEN COALESCE(tcga.Tk2_Val, tcg.tk2_val, '') > '' THEN
@@ -894,7 +907,7 @@ BEGIN
                          ELSE
                              ''
                      END
-                 ) AS cost_code,
+                 ) AS cost_code,*/
            SUM(COALESCE(tcga.Split_Gross, tcg.pay_amount)) AS curr_ded_amt,
            SUM(   CASE
                       WHEN ISNULL(tcg.Is_Taxable, 1) = 1 THEN
@@ -945,7 +958,9 @@ BEGIN
                               0
                       END,
                       0)
-              ) AS hour_nontaxable_units
+              ) AS hour_nontaxable_units,
+			ISNULL(tcha.Is_Negative_Adjustment,0) AS is_negative,
+			0
     FROM #tmpcrkeys
         INNER JOIN #tmp_gross_lines tcg
             ON #tmpcrkeys.pay_sheet_id = tcg.Pay_Sheet_Id
@@ -960,7 +975,7 @@ BEGIN
              pt.Description,
              tcg.Work_State,
              tcg.calc_rate,
-             pt.Sort_Order,
+             pt.Sort_Order,/*
              CONCAT(
                        COALESCE(tcga.Tk3_Val, tcg.tk3_val, ''),
                        CASE
@@ -987,14 +1002,14 @@ BEGIN
                            ELSE
                                ''
                        END
-                   ),
+                   ),*/
              tcha.Is_Negative_Adjustment
     ORDER BY #tmpcrkeys.pay_sheet_id,
              pt.Sort_Order,
              pt.Description,
              tcg.Work_State,
              tcg.calc_rate,
-             tcha.Is_Negative_Adjustment ASC;
+			 ISNULL(tcha.Is_Negative_Adjustment,0);
 
     --    --  Employee Deductions
     --    --  Deductions - employee tax
@@ -1005,7 +1020,9 @@ BEGIN
         tx_item,
         sort_order,
         curr_ded_amt,
-        Ytd_ded_amt
+        Ytd_ded_amt,
+		is_negative,
+		is_ytd
     )
     SELECT #tmpcrkeys.pay_sheet_id,
            'DED',
@@ -1017,7 +1034,9 @@ BEGIN
            END AS tx_item,
            NULL AS sort_order,
            SUM(ISNULL(emp_tax.Amount, 0)) AS curr_ded_amt,
-           0 AS Ytd_ded_amt
+           0 AS Ytd_ded_amt,
+		   ISNULL(tcha.Is_Negative_Adjustment,0) AS is_negative,
+		   0
     FROM #tmpcrkeys
         INNER JOIN CapsPay.Ps_Pay_Sheet ps
             ON #tmpcrkeys.pay_sheet_id = ps.Pay_Sheet_Id
@@ -1048,7 +1067,7 @@ BEGIN
     ORDER BY #tmpcrkeys.pay_sheet_id,
              taxType.Sort_Order,
              tx_item,
-             tcha.Is_Negative_Adjustment ASC;
+			 ISNULL(tcha.Is_Negative_Adjustment,0);
 
     INSERT INTO #tmpcrtx
     (
@@ -1057,7 +1076,9 @@ BEGIN
         tx_item,
         sort_order,
         curr_ded_amt,
-        Ytd_ded_amt
+        Ytd_ded_amt,
+		is_negative,
+		is_ytd
     )
     SELECT keys.pay_sheet_id,
            'DED',
@@ -1069,11 +1090,17 @@ BEGIN
            END AS tx_item,
            NULL AS sort_order,
            0 AS curr_ded_amt,
-           SUM(ISNULL(tax.Amount, 0)) AS ytd_ded_amt
+           SUM(ISNULL(tax.Amount, 0)) AS ytd_ded_amt,
+		   ISNULL(tcha.Is_Negative_Adjustment,0) AS is_negative,
+		   1
     FROM #tmpcrkeys keys
+	
         JOIN CapsPay.Ps_Pay_Sheet sheet
             ON sheet.Eor_Employee_Id = keys.eor_employee_id
                AND sheet.Is_Deleted = 0
+        INNER JOIN CapsPay.Pr_Invoice_Group sheet_ig
+            ON sheet_ig.Invoice_Group_Id = sheet.Invoice_Group_Id
+               AND sheet_ig.Is_Deleted = 0
         JOIN CapsPay.Tc_Timecard_Header tch
             ON tch.Pay_Sheet_Id = sheet.Pay_Sheet_Id
                AND tch.Is_Deleted = 0
@@ -1083,24 +1110,21 @@ BEGIN
         INNER JOIN CapsPay.Ps_Pay_Sheet ps
             ON keys.pay_sheet_id = ps.Pay_Sheet_Id
                AND ps.Is_Deleted = 0
-        INNER JOIN CapsPay.Pr_Invoice_Group sheet_ig
-            ON sheet_ig.Invoice_Group_Id = ps.Invoice_Group_Id
-               AND sheet_ig.Is_Deleted = 0
         INNER JOIN CapsPay.Pr_Invoice_Group ig
-            ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
+            ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
                AND ig.Is_Deleted = 0
         INNER JOIN CapsPay.Cl_Project proj
-            ON ig.Project_Id = proj.Project_Id
+            ON sheet_ig.Project_Id = proj.Project_Id
                AND proj.Is_Deleted = 0
         INNER JOIN CapsPay.Cl_Client cl
-            ON ig.Client_Id = cl.Client_Id
+            ON sheet_ig.Client_Id = cl.Client_Id
                AND cl.Is_Deleted = 0
         INNER JOIN CapsPay.Pr_Tax_Type taxType
             ON tax.Tax_Type_Id = taxType.Tax_Type_Id
                AND taxType.Is_Deleted = 0
-        LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Adjustment tcadj
-            ON tcadj.Timecard_Header_Id = tch.Timecard_Header_Id
-               AND tcadj.Is_Deleted = 0
+        LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha
+            ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
+               AND tcha.Is_Deleted = 0
     WHERE tax.Is_Deleted = 0
           AND tax.Is_Employee_Tax = 1
           AND
@@ -1108,12 +1132,12 @@ BEGIN
               (
                   ps.Pay_Sheet_Id <> sheet.Pay_Sheet_Id
                   AND sheet_ig.Is_Finalized = 1
-                  AND sheet_ig.Finalized_Date >= ig.Finalized_Date
-                  AND YEAR(ig.Finalized_Date) = YEAR(sheet_ig.Finalized_Date)
+                  AND sheet_ig.Finalized_Date<=ig.Finalized_Date
+				  AND YEAR(sheet_ig.Finalized_Date)=YEAR(ig.Finalized_Date)
                   AND ps.Pay_Date >= sheet.Pay_Date
               )
-              OR (ps.Pay_Sheet_Id = sheet.Pay_Sheet_Id)
-                 AND ISNULL(ps.Pay_Sheet_Reprint_Id, 0) <> ISNULL(sheet.Pay_Sheet_Id, 0)
+              OR (ps.Pay_Sheet_Id = sheet.Pay_Sheet_Id
+                 AND ISNULL(ps.Pay_Sheet_Reprint_Id, 0) <> ISNULL(sheet.Pay_Sheet_Id, 0))
           )
           AND
           (
@@ -1141,11 +1165,11 @@ BEGIN
                      taxType.Description
              END,
              taxType.Sort_Order,
-             tcadj.Is_Negative_Adjustment
+             ISNULL(tcha.Is_Negative_Adjustment,0)
     ORDER BY keys.pay_sheet_id,
              taxType.Sort_Order,
              tx_item,
-             tcadj.Is_Negative_Adjustment ASC;
+             ISNULL(tcha.Is_Negative_Adjustment,0);
 
     --  Deductions - regular
     INSERT INTO #tmpcrtx
@@ -1155,14 +1179,18 @@ BEGIN
         tx_item,
         sort_order,
         curr_ded_amt,
-        Ytd_ded_amt
+        Ytd_ded_amt,
+		is_negative,
+		is_ytd
     )
     SELECT #tmpcrkeys.pay_sheet_id,
            'DED',
            ded_type.Description,
            200000,
            SUM(ISNULL(ded.Amount, 0)) AS curr_ded_amt,
-           0 AS Ytd_ded_amt
+           0 AS Ytd_ded_amt,
+		   ISNULL(tcha.Is_Negative_Adjustment,0) AS is_negative,
+		   0
     FROM #tmpcrkeys
         INNER JOIN CapsPay.Tc_Timecard_Header tch
             ON #tmpcrkeys.pay_sheet_id = tch.Pay_Sheet_Id
@@ -1178,10 +1206,10 @@ BEGIN
             ON ded.Deduction_Type_Id = ded_type.Deduction_Type_Id
     GROUP BY #tmpcrkeys.pay_sheet_id,
              ded_type.Description,
-             tcha.Is_Negative_Adjustment
+             ISNULL(tcha.Is_Negative_Adjustment,0)
     ORDER BY #tmpcrkeys.pay_sheet_id,
              ded_type.Description,
-             tcha.Is_Negative_Adjustment ASC;
+             ISNULL(tcha.Is_Negative_Adjustment,0)
 
     INSERT INTO #tmpcrtx
     (
@@ -1190,14 +1218,18 @@ BEGIN
         tx_item,
         sort_order,
         curr_ded_amt,
-        Ytd_ded_amt
+        Ytd_ded_amt,
+		is_negative,
+		is_ytd
     )
     SELECT keys.pay_sheet_id,
            'DED',
            dedType.Description,
            200000,
            0 AS curr_ded_amt,
-           SUM(ISNULL(ded.Amount, 0)) AS Ytd_ded_amt
+           SUM(ISNULL(ded.Amount, 0)) AS Ytd_ded_amt,
+		   ISNULL(tcha.Is_Negative_Adjustment,0) AS is_negative,
+		   1
     FROM #tmpcrkeys keys
         JOIN CapsPay.Ps_Pay_Sheet sheet
             ON sheet.Eor_Employee_Id = keys.eor_employee_id
@@ -1212,10 +1244,10 @@ BEGIN
             ON keys.pay_sheet_id = ps.Pay_Sheet_Id
                AND ps.Is_Deleted = 0
         INNER JOIN CapsPay.Pr_Invoice_Group sheet_ig
-            ON sheet_ig.Invoice_Group_Id = ps.Invoice_Group_Id
+            ON sheet_ig.Invoice_Group_Id = sheet.Invoice_Group_Id
                AND sheet_ig.Is_Deleted = 0
         INNER JOIN CapsPay.Pr_Invoice_Group ig
-            ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
+            ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
                AND ig.Is_Deleted = 0
         INNER JOIN CapsPay.Cl_Project proj
             ON ig.Project_Id = proj.Project_Id
@@ -1226,21 +1258,21 @@ BEGIN
         INNER JOIN CapsPay.Pr_Deduction_Type dedType
             ON dedType.Deduction_Type_Id = ded.Deduction_Type_Id
                AND dedType.Is_Deleted = 0
-        LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Adjustment tcadj
-            ON tcadj.Timecard_Header_Id = tch.Timecard_Header_Id
-               AND tcadj.Is_Deleted = 0
+        LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha
+            ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
+               AND tcha.Is_Deleted = 0
     WHERE ded.Is_Deleted = 0
           AND
           (
               (
                   ps.Pay_Sheet_Id <> sheet.Pay_Sheet_Id
                   AND sheet_ig.Is_Finalized = 1
-                  AND sheet_ig.Finalized_Date >= ig.Finalized_Date
+                  AND sheet_ig.Finalized_Date <= ig.Finalized_Date
                   AND YEAR(ig.Finalized_Date) = YEAR(sheet_ig.Finalized_Date)
                   AND ps.Pay_Date >= sheet.Pay_Date
               )
-              OR (ps.Pay_Sheet_Id = sheet.Pay_Sheet_Id)
-                 AND ISNULL(ps.Pay_Sheet_Reprint_Id, 0) <> ISNULL(sheet.Pay_Sheet_Id, 0)
+              OR (ps.Pay_Sheet_Id = sheet.Pay_Sheet_Id
+                 AND ISNULL(ps.Pay_Sheet_Reprint_Id, 0) <> ISNULL(sheet.Pay_Sheet_Id, 0))
           )
           AND
           (
@@ -1262,10 +1294,10 @@ BEGIN
           )
     GROUP BY keys.pay_sheet_id,
              dedType.Description,
-             tcadj.Is_Negative_Adjustment
+             ISNULL(tcha.Is_Negative_Adjustment,0) 
     ORDER BY keys.pay_sheet_id,
              dedType.Description,
-             tcadj.Is_Negative_Adjustment ASC;
+             ISNULL(tcha.Is_Negative_Adjustment,0) 
 
     --  Deductions - garnishments
     INSERT INTO #tmpcrtx
@@ -1275,7 +1307,9 @@ BEGIN
         tx_item,
         sort_order,
         curr_ded_amt,
-        Ytd_ded_amt
+        Ytd_ded_amt,
+		is_negative,
+		is_ytd
     )
     SELECT #tmpcrkeys.pay_sheet_id,
            'DED' AS tx_type,
@@ -1307,7 +1341,9 @@ BEGIN
                  ) AS pay_type_code,
            300000 AS sort_order,
            SUM(ISNULL(garn.Amount, 0)) AS curr_ded_amt,
-           0 AS Ytd_ded_amt
+           0 AS Ytd_ded_amt,
+		   0 AS is_negative,
+		   0
     FROM #tmpcrkeys
         INNER JOIN CapsPay.Ps_Deduction garn
             ON #tmpcrkeys.pay_sheet_id = garn.Pay_Sheet_Id
@@ -1342,7 +1378,7 @@ BEGIN
                     ''
                    )
     ORDER BY #tmpcrkeys.pay_sheet_id,
-             pay_type_code;
+             pay_type_code
     INSERT INTO #tmpcrtx
     (
         pay_sheet_id,
@@ -1350,7 +1386,9 @@ BEGIN
         tx_item,
         sort_order,
         curr_ded_amt,
-        Ytd_ded_amt
+        Ytd_ded_amt,
+		is_negative,
+		is_ytd
     )
     SELECT keys.pay_sheet_id,
            'DED' AS tx_type,
@@ -1382,7 +1420,9 @@ BEGIN
                  ) AS pay_type_code,
            300000 AS sort_order,
            0 AS curr_ded_amt,
-           SUM(ISNULL(ded.Amount, 0)) AS Ytd_ded_amt
+           SUM(ISNULL(ded.Amount, 0)) AS Ytd_ded_amt,
+		   ISNULL(tcha.Is_Negative_Adjustment,0) AS is_negative,
+		   1
     FROM #tmpcrkeys keys
         JOIN CapsPay.Ps_Pay_Sheet sheet
             ON sheet.Eor_Employee_Id = keys.eor_employee_id
@@ -1397,10 +1437,10 @@ BEGIN
             ON keys.pay_sheet_id = ps.Pay_Sheet_Id
                AND ps.Is_Deleted = 0
         INNER JOIN CapsPay.Pr_Invoice_Group sheet_ig
-            ON sheet_ig.Invoice_Group_Id = ps.Invoice_Group_Id
+            ON sheet_ig.Invoice_Group_Id = sheet.Invoice_Group_Id
                AND sheet_ig.Is_Deleted = 0
         INNER JOIN CapsPay.Pr_Invoice_Group ig
-            ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
+            ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
                AND ig.Is_Deleted = 0
         INNER JOIN CapsPay.Cl_Project proj
             ON ig.Project_Id = proj.Project_Id
@@ -1413,9 +1453,9 @@ BEGIN
         LEFT OUTER JOIN CapsPay.Pr_Garnishment_Type garn_type
             ON garn_type.Garnishment_Type_Id = eor_garn.Garnishment_Type_Id
                AND garn_type.Is_Deleted = 0
-        LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Adjustment tcadj
-            ON tcadj.Timecard_Header_Id = tch.Timecard_Header_Id
-               AND tcadj.Is_Deleted = 0
+        LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha
+            ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
+               AND tcha.Is_Deleted = 0
     WHERE ded.Eor_Employee_Garnishment_Id IS NOT NULL
           AND ded.Is_Deleted = 0
           AND
@@ -1423,12 +1463,12 @@ BEGIN
               (
                   ps.Pay_Sheet_Id <> sheet.Pay_Sheet_Id
                   AND sheet_ig.Is_Finalized = 1
-                  AND sheet_ig.Finalized_Date >= ig.Finalized_Date
+                  AND sheet_ig.Finalized_Date <= ig.Finalized_Date
                   AND YEAR(ig.Finalized_Date) = YEAR(sheet_ig.Finalized_Date)
                   AND ps.Pay_Date >= sheet.Pay_Date
               )
-              OR (ps.Pay_Sheet_Id = sheet.Pay_Sheet_Id)
-                 AND ISNULL(ps.Pay_Sheet_Reprint_Id, 0) <> ISNULL(sheet.Pay_Sheet_Id, 0)
+              OR (ps.Pay_Sheet_Id = sheet.Pay_Sheet_Id
+                 AND ISNULL(ps.Pay_Sheet_Reprint_Id, 0) <> ISNULL(sheet.Pay_Sheet_Id, 0))
           )
           AND
           (
@@ -1452,7 +1492,8 @@ BEGIN
              eor_garn.Case_Identifier,
              eor_garn.Identifier,
              eor_garn.Order_Identifier,
-             garn_type.Garnishment_Type
+             garn_type.Garnishment_Type,
+			 ISNULL(tcha.Is_Negative_Adjustment,0) 
     ORDER BY keys.pay_sheet_id,
              pay_type_code;
 
@@ -1466,7 +1507,9 @@ BEGIN
         tx_item,
         sort_order,
         curr_ded_amt,
-        Ytd_ded_amt
+        Ytd_ded_amt,
+		is_negative,
+		is_ytd
     )
     SELECT #tmpcrkeys.pay_sheet_id,
            'DED' AS tx_type,
@@ -1485,7 +1528,9 @@ BEGIN
                  ) AS pay_type_code,
            400000 AS sort_order,
            SUM(ISNULL(trust.Amount, 0)) AS curr_ded_amt,
-           0 AS Ytd_ded_amt
+           0 AS Ytd_ded_amt,
+		   0,
+		   0
     FROM #tmpcrkeys
         INNER JOIN CapsPay.Ps_Deduction trust
             ON #tmpcrkeys.pay_sheet_id = trust.Pay_Sheet_Id
@@ -1520,7 +1565,9 @@ BEGIN
         tx_item,
         sort_order,
         curr_ded_amt,
-        Ytd_ded_amt
+        Ytd_ded_amt,
+		is_negative,
+		is_ytd
     )
     SELECT keys.pay_sheet_id,
            'DED' AS tx_type,
@@ -1538,8 +1585,10 @@ BEGIN
                            )
                  ) AS pay_type_code,
            400000 AS sort_order,
-           SUM(ISNULL(trust.Amount, 0)) AS curr_ded_amt,
-           0 AS Ytd_ded_amt
+           0 AS curr_ded_amt,
+           SUM(ISNULL(trust.Amount, 0)) AS Ytd_ded_amt,
+		   ISNULL(tcha.Is_Negative_Adjustment,0) AS is_negative,
+		   0
     FROM #tmpcrkeys keys
         JOIN CapsPay.Ps_Pay_Sheet sheet
             ON sheet.Eor_Employee_Id = keys.eor_employee_id
@@ -1554,10 +1603,10 @@ BEGIN
             ON keys.pay_sheet_id = ps.Pay_Sheet_Id
                AND ps.Is_Deleted = 0
         INNER JOIN CapsPay.Pr_Invoice_Group sheet_ig
-            ON sheet_ig.Invoice_Group_Id = ps.Invoice_Group_Id
+            ON sheet_ig.Invoice_Group_Id = sheet.Invoice_Group_Id
                AND sheet_ig.Is_Deleted = 0
         INNER JOIN CapsPay.Pr_Invoice_Group ig
-            ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
+            ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
                AND ig.Is_Deleted = 0
         INNER JOIN CapsPay.Eo_Eor_Employee_Minor_Trust_Fund eor_mtf
             ON eor_mtf.Eor_Employee_Minor_Trust_Fund_Id = trust.Eor_Employee_Minor_Trust_Fund_Id
@@ -1565,9 +1614,9 @@ BEGIN
             ON eor_mtf.Pr_Vendor_Id = vendor.Pr_Vendor_Id
         LEFT JOIN CapsPay.Pr_Vendor vendor2
             ON eor_mtf.Pr_Vendor2_Id = vendor2.Pr_Vendor_Id
-        LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Adjustment tcadj
-            ON tcadj.Timecard_Header_Id = tch.Timecard_Header_Id
-               AND tcadj.Is_Deleted = 0
+        LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha
+            ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
+               AND tcha.Is_Deleted = 0
     WHERE trust.Eor_Employee_Minor_Trust_Fund_Id IS NOT NULL
           AND trust.Is_Deleted = 0
           AND
@@ -1579,8 +1628,8 @@ BEGIN
                   AND YEAR(ig.Finalized_Date) = YEAR(sheet_ig.Finalized_Date)
                   AND ps.Pay_Date >= sheet.Pay_Date
               )
-              OR (ps.Pay_Sheet_Id = sheet.Pay_Sheet_Id)
-                 AND ISNULL(ps.Pay_Sheet_Reprint_Id, 0) <> ISNULL(sheet.Pay_Sheet_Id, 0)
+              OR (ps.Pay_Sheet_Id = sheet.Pay_Sheet_Id
+                 AND ISNULL(ps.Pay_Sheet_Reprint_Id, 0) <> ISNULL(sheet.Pay_Sheet_Id, 0))
           )
     GROUP BY keys.pay_sheet_id,
              CONCAT(
@@ -1596,14 +1645,32 @@ BEGIN
                               ''
                              )
                    ),
-             vendor.Vendor_Name
+             vendor.Vendor_Name,
+			 ISNULL(tcha.Is_Negative_Adjustment,0)
     ORDER BY keys.pay_sheet_id,
              pay_type_code;
-
+			 
     --  cross-tab
     DELETE FROM #tmpcrtx
     WHERE curr_ded_amt = 0
           AND Ytd_ded_amt = 0;
+
+    UPDATE t1
+    SET rownum = t2.rowNumber
+    FROM #tmpcrtx t1
+        INNER JOIN
+        (
+            SELECT ROW_NUMBER() OVER (PARTITION BY is_ytd,pay_sheet_id, tx_type,is_negative ORDER BY table_id) rowNumber,
+                   pay_sheet_id,
+                   tx_type,
+                   table_id,
+				   is_negative
+            FROM #tmpcrtx
+        ) t2
+            ON t1.pay_sheet_id = t2.pay_sheet_id
+               AND t1.tx_type = t2.tx_type
+               AND t1.table_id = t2.table_id
+			   AND t2.is_negative=t1.is_negative;
 
     INSERT INTO #tmpcrytdtx
     (
@@ -1618,7 +1685,7 @@ BEGIN
         hour_units,
         tx_rate,
         sort_order,
-        cost_code,
+        --cost_code,
         curr_ded_amt,
         Ytd_ded_amt,
         pay_taxable_gross,
@@ -1631,7 +1698,8 @@ BEGIN
         fringe_type,
         overhead_type,
         overhead_type_id,
-        fringe_line_updated
+        fringe_line_updated,
+		is_negative
     )
     SELECT pay_sheet_id,
            pay_sheet_id_dummy,
@@ -1644,9 +1712,11 @@ BEGIN
            hour_units,
            tx_rate,
            sort_order,
-           cost_code,
-           SUM(curr_ded_amt) AS curr_ded_amt,
-           SUM(Ytd_ded_amt) AS Ytd_ded_amt,
+           --cost_code,
+           --SUM(curr_ded_amt) AS curr_ded_amt,
+           --SUM(Ytd_ded_amt) AS Ytd_ded_amt,
+		    curr_ded_amt,
+            Ytd_ded_amt,
            pay_taxable_gross,
            pay_nontaxable_gross,
            pay_taxable_units,
@@ -1657,71 +1727,34 @@ BEGIN
            fringe_type,
            overhead_type,
            overhead_type_id,
-           fringe_line_updated
+           fringe_line_updated,
+		   is_negative
     FROM #tmpcrtx
-    GROUP BY pay_sheet_id,
-             pay_sheet_id_dummy,
-             tx_type,
-             tx_order,
-             rownum,
-             tx_item,
-             work_state,
-             pay_units,
-             hour_units,
-             tx_rate,
-             sort_order,
-             cost_code,
-             pay_taxable_gross,
-             pay_nontaxable_gross,
-             pay_taxable_units,
-             pay_nontaxable_units,
-             hour_taxable_units,
-             hour_nontaxable_units,
-             client_id,
-             fringe_type,
-             overhead_type,
-             overhead_type_id,
-             fringe_line_updated
-    ORDER BY MIN(table_id);
+	WHERE is_ytd=1
 
-    UPDATE #tmpcrytdtx
-    SET rownum = t2.rowNumber
-    FROM #tmpcrytdtx t1
-        INNER JOIN
-        (
-            SELECT ROW_NUMBER() OVER (PARTITION BY pay_sheet_id, tx_type ORDER BY id) rowNumber,
-                   pay_sheet_id,
-                   tx_type,
-                   id
-            FROM #tmpcrytdtx
-        ) t2
-            ON t1.pay_sheet_id = t2.pay_sheet_id
-               AND t1.tx_type = t2.tx_type
-               AND t1.id = t2.id;
 
-    SELECT *
-    INTO #tmpcrtx2
-    FROM #tmpcrytdtx;
 
     --  create cross-tab result set (Pay, Ded and Billing items side-by-side)
     INSERT #tmpcrctab
     (
         pay_sheet_id,
-        rownum
+        rownum,
+		is_negative
     )
-    SELECT t1.pay_sheet_id,
-           COALESCE(t1.rownum, t2.rownum) AS sequence
-    FROM #tmpcrytdtx t1
-        LEFT JOIN #tmpcrtx2 t2
-            ON t1.pay_sheet_id = t2.pay_sheet_id
-               AND t1.rownum = t2.rownum
-    GROUP BY t1.pay_sheet_id,
-             COALESCE(t1.rownum, t2.rownum);
+    SELECT DISTINCT t1.pay_sheet_id,
+           ISNULL(t2.rownum, t1.rownum) AS sequence,
+		   ISNULL(t2.is_negative,t1.is_negative)
+    FROM #tmpcrtx t1
+	LEFT JOIN #tmpcrytdtx t2
+	ON t2.pay_sheet_id = t1.pay_sheet_id
+	AND t1.is_negative=t2.is_negative
+	AND t1.is_ytd=1
+
 
     UPDATE tr
     SET pay_type_code = t1.tx_item,
         pay_work_state = t1.work_state,
-        pay_cost_code = t1.cost_code,
+        --pay_cost_code = t1.cost_code,
         pay_units = t1.pay_units,
         hour_units = t1.hour_units,
         pay_rate = t1.tx_rate,
@@ -1733,21 +1766,34 @@ BEGIN
         hour_taxable_units = t1.hour_taxable_units,
         hour_nontaxable_units = t1.hour_nontaxable_units
     FROM #tmpcrctab tr
-        INNER JOIN #tmpcrytdtx t1
+        INNER JOIN #tmpcrtx t1
             ON tr.pay_sheet_id = t1.pay_sheet_id
                AND tr.rownum = t1.rownum
-    WHERE t1.tx_type = 'PAY';
+			   and tr.is_negative=t1.is_negative
+    WHERE t1.tx_type = 'PAY'
+	AND t1.is_ytd=0;
 
     UPDATE tr
     SET ded_type_code = t1.tx_item,
-        ded_cost_code = t1.cost_code,
-        ded_curr_amount = t1.curr_ded_amt,
-        ded_Ytd_amount = t1.Ytd_ded_amt
+        --ded_cost_code = t1.cost_code,
+        ded_curr_amount = t1.curr_ded_amt
+    FROM #tmpcrctab tr
+        INNER JOIN #tmpcrtx t1
+            ON tr.pay_sheet_id = t1.pay_sheet_id
+               AND tr.rownum = t1.rownum
+			   AND tr.is_negative=t1.is_negative
+    WHERE t1.tx_type = 'DED'
+	AND t1.is_ytd=0;
+
+    UPDATE tr
+    SET ded_type_code = t1.tx_item,
+        tr.ded_Ytd_amount = t1.Ytd_ded_amt
     FROM #tmpcrctab tr
         INNER JOIN #tmpcrytdtx t1
             ON tr.pay_sheet_id = t1.pay_sheet_id
                AND tr.rownum = t1.rownum
-    WHERE t1.tx_type = 'DED';
+			   AND tr.is_negative=t1.is_negative
+    WHERE t1.tx_type = 'DED'
 
     --	allowances for res state, work states
     IF OBJECT_ID('tempdb..#tmp_ig_employee_states') IS NOT NULL
@@ -2528,7 +2574,7 @@ BEGIN
            #tmpcrregister.UserName AS UserName,
            #tmpcrctab.pay_type_code,
            #tmpcrctab.pay_work_state,
-           #tmpcrctab.pay_cost_code,
+           '' AS pay_cost_code,
            #tmpcrctab.pay_units,
            #tmpcrctab.hour_units,
            #tmpcrctab.pay_rate,
@@ -2540,11 +2586,12 @@ BEGIN
            #tmpcrctab.hour_taxable_units,
            #tmpcrctab.hour_nontaxable_units,
            #tmpcrctab.ded_type_code,
-           #tmpcrctab.ded_cost_code,
+           '' AS ded_cost_code,
            #tmpcrctab.ded_curr_amount,
-           #tmpcrctab.ded_Ytd_amount,
+           ISNULL(#tmpcrctab.ded_Ytd_amount,0) as ded_Ytd_amount,
            @V_Print_Params AS Params
     FROM #tmpcrregister
+	
         LEFT JOIN #tmpcrctab
             ON #tmpcrregister.Pay_Sheet_Id = #tmpcrctab.pay_sheet_id
                AND #tmpcrregister.eor_employee_id != 0
@@ -2583,9 +2630,4 @@ BEGIN
     DROP TABLE IF EXISTS #tmp_check_dd_amount;
     DROP TABLE IF EXISTS #tmp_ps_work_dates;
     DROP TABLE IF EXISTS #tmpcrytdtx;
-
 END;
-
-
-
-
