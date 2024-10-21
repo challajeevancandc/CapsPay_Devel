@@ -627,7 +627,8 @@ AS
                                        emp_type.employee_type_id AS employeeTypeId,
                                        NULL AS note,
                                        NULL AS workStartDate,
-                                       NULL AS effectiveDate
+                                       NULL AS effectiveDate,
+					                   emp_ded.Wire_Template_Id AS wireTemplateId
                        FROM            Capspay.Tc_Timecard_Header tch
                        INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                               AND pb.is_deleted = 0
@@ -874,7 +875,8 @@ AS
                                        emp_type.employee_type_id AS employeeTypeId,
                                        NULL AS note,
                                        #tmp_Union_Deds.work_start_date AS workStartDate,
-                                       un_ded.effective_date AS effectiveDate
+                                       un_ded.effective_date AS effectiveDate,
+					                    NULL AS wireTemplateId
                        FROM            Capspay.Tc_Timecard_Header tch
                        INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                               AND pb.is_deleted = 0
@@ -1059,7 +1061,8 @@ AS
                                        emp_type.employee_type_id AS employeeTypeId,
                                        NULL AS note,
                                        NULL AS workStartDate,
-                                       NULL AS effectiveDate
+                                       NULL AS effectiveDate,
+					                   NULL AS wireTemplateId
                        FROM            Capspay.Tc_Timecard_Header tch
                        INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                               AND pb.is_deleted = 0
@@ -1463,7 +1466,8 @@ AS
                                         emp_type.employee_type_id AS employeeTypeId,
                                         one_Ded.note AS note,
                                         NULL AS workStartDate,
-                                        NULL AS effectiveDate
+                                        NULL AS effectiveDate,
+					                     NULL AS wireTemplateId
                         FROM            Capspay.Tc_Timecard_Header tch
                         INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                                AND pb.is_deleted = 0
