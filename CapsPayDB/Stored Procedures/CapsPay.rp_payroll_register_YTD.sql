@@ -1093,9 +1093,14 @@ BEGIN
 		   ISNULL(tcha.Is_Negative_Adjustment,0) AS is_negative,
 		   1
     FROM #tmpcrkeys keys
+	
         JOIN CapsPay.Ps_Pay_Sheet sheet
             ON sheet.Eor_Employee_Id = keys.eor_employee_id
                AND sheet.Is_Deleted = 0
+			   AND sheet.Pay_Sheet_Id != keys.pay_sheet_id
+        INNER JOIN CapsPay.Pr_Invoice_Group sheet_ig
+            ON sheet_ig.Invoice_Group_Id = sheet.Invoice_Group_Id
+               AND sheet_ig.Is_Deleted = 0
         JOIN CapsPay.Tc_Timecard_Header tch
             ON tch.Pay_Sheet_Id = sheet.Pay_Sheet_Id
                AND tch.Is_Deleted = 0
@@ -1105,17 +1110,14 @@ BEGIN
         INNER JOIN CapsPay.Ps_Pay_Sheet ps
             ON keys.pay_sheet_id = ps.Pay_Sheet_Id
                AND ps.Is_Deleted = 0
-        INNER JOIN CapsPay.Pr_Invoice_Group sheet_ig
-            ON sheet_ig.Invoice_Group_Id = ps.Invoice_Group_Id
-               AND sheet_ig.Is_Deleted = 0
         INNER JOIN CapsPay.Pr_Invoice_Group ig
-            ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
+            ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
                AND ig.Is_Deleted = 0
         INNER JOIN CapsPay.Cl_Project proj
-            ON ig.Project_Id = proj.Project_Id
+            ON sheet_ig.Project_Id = proj.Project_Id
                AND proj.Is_Deleted = 0
         INNER JOIN CapsPay.Cl_Client cl
-            ON ig.Client_Id = cl.Client_Id
+            ON sheet_ig.Client_Id = cl.Client_Id
                AND cl.Is_Deleted = 0
         INNER JOIN CapsPay.Pr_Tax_Type taxType
             ON tax.Tax_Type_Id = taxType.Tax_Type_Id
@@ -1130,7 +1132,7 @@ BEGIN
               (
                   ps.Pay_Sheet_Id <> sheet.Pay_Sheet_Id
                   AND sheet_ig.Is_Finalized = 1
-                  AND sheet_ig.Finalized_Date >= ig.Finalized_Date
+                  AND sheet_ig.Finalized_Date <= ig.Finalized_Date
                   AND YEAR(ig.Finalized_Date) = YEAR(sheet_ig.Finalized_Date)
                   AND ps.Pay_Date >= sheet.Pay_Date
               )
@@ -1242,10 +1244,10 @@ BEGIN
             ON keys.pay_sheet_id = ps.Pay_Sheet_Id
                AND ps.Is_Deleted = 0
         INNER JOIN CapsPay.Pr_Invoice_Group sheet_ig
-            ON sheet_ig.Invoice_Group_Id = ps.Invoice_Group_Id
+            ON sheet_ig.Invoice_Group_Id = sheet.Invoice_Group_Id
                AND sheet_ig.Is_Deleted = 0
         INNER JOIN CapsPay.Pr_Invoice_Group ig
-            ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
+            ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
                AND ig.Is_Deleted = 0
         INNER JOIN CapsPay.Cl_Project proj
             ON ig.Project_Id = proj.Project_Id
@@ -1265,7 +1267,7 @@ BEGIN
               (
                   ps.Pay_Sheet_Id <> sheet.Pay_Sheet_Id
                   AND sheet_ig.Is_Finalized = 1
-                  AND sheet_ig.Finalized_Date >= ig.Finalized_Date
+                  AND sheet_ig.Finalized_Date <= ig.Finalized_Date
                   AND YEAR(ig.Finalized_Date) = YEAR(sheet_ig.Finalized_Date)
                   AND ps.Pay_Date >= sheet.Pay_Date
               )
@@ -1435,10 +1437,10 @@ BEGIN
             ON keys.pay_sheet_id = ps.Pay_Sheet_Id
                AND ps.Is_Deleted = 0
         INNER JOIN CapsPay.Pr_Invoice_Group sheet_ig
-            ON sheet_ig.Invoice_Group_Id = ps.Invoice_Group_Id
+            ON sheet_ig.Invoice_Group_Id = sheet.Invoice_Group_Id
                AND sheet_ig.Is_Deleted = 0
         INNER JOIN CapsPay.Pr_Invoice_Group ig
-            ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
+            ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
                AND ig.Is_Deleted = 0
         INNER JOIN CapsPay.Cl_Project proj
             ON ig.Project_Id = proj.Project_Id
@@ -1461,7 +1463,7 @@ BEGIN
               (
                   ps.Pay_Sheet_Id <> sheet.Pay_Sheet_Id
                   AND sheet_ig.Is_Finalized = 1
-                  AND sheet_ig.Finalized_Date >= ig.Finalized_Date
+                  AND sheet_ig.Finalized_Date <= ig.Finalized_Date
                   AND YEAR(ig.Finalized_Date) = YEAR(sheet_ig.Finalized_Date)
                   AND ps.Pay_Date >= sheet.Pay_Date
               )
@@ -1583,8 +1585,8 @@ BEGIN
                            )
                  ) AS pay_type_code,
            400000 AS sort_order,
-           SUM(ISNULL(trust.Amount, 0)) AS curr_ded_amt,
-           0 AS Ytd_ded_amt,
+           0 AS curr_ded_amt,
+           SUM(ISNULL(trust.Amount, 0)) AS Ytd_ded_amt,
 		   ISNULL(tcha.Is_Negative_Adjustment,0) AS is_negative,
 		   0
     FROM #tmpcrkeys keys
@@ -1601,10 +1603,10 @@ BEGIN
             ON keys.pay_sheet_id = ps.Pay_Sheet_Id
                AND ps.Is_Deleted = 0
         INNER JOIN CapsPay.Pr_Invoice_Group sheet_ig
-            ON sheet_ig.Invoice_Group_Id = ps.Invoice_Group_Id
+            ON sheet_ig.Invoice_Group_Id = sheet.Invoice_Group_Id
                AND sheet_ig.Is_Deleted = 0
         INNER JOIN CapsPay.Pr_Invoice_Group ig
-            ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
+            ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
                AND ig.Is_Deleted = 0
         INNER JOIN CapsPay.Eo_Eor_Employee_Minor_Trust_Fund eor_mtf
             ON eor_mtf.Eor_Employee_Minor_Trust_Fund_Id = trust.Eor_Employee_Minor_Trust_Fund_Id
@@ -1658,15 +1660,17 @@ BEGIN
     FROM #tmpcrtx t1
         INNER JOIN
         (
-            SELECT ROW_NUMBER() OVER (PARTITION BY is_ytd,pay_sheet_id, tx_type ORDER BY table_id) rowNumber,
+            SELECT ROW_NUMBER() OVER (PARTITION BY is_ytd,pay_sheet_id, tx_type,is_negative ORDER BY table_id) rowNumber,
                    pay_sheet_id,
                    tx_type,
-                   table_id
+                   table_id,
+				   is_negative
             FROM #tmpcrtx
         ) t2
             ON t1.pay_sheet_id = t2.pay_sheet_id
                AND t1.tx_type = t2.tx_type
-               AND t1.table_id = t2.table_id;
+               AND t1.table_id = t2.table_id
+			   AND t2.is_negative=t1.is_negative;
 
     INSERT INTO #tmpcrytdtx
     (
@@ -2624,5 +2628,4 @@ BEGIN
     DROP TABLE IF EXISTS #tmp_check_dd_amount;
     DROP TABLE IF EXISTS #tmp_ps_work_dates;
     DROP TABLE IF EXISTS #tmpcrytdtx;
-END
-GO
+END;
