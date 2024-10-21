@@ -144,6 +144,7 @@ BEGIN
         fr_type_code VARCHAR(255),
         --fr_cost_code VARCHAR(100),
         fr_amount DECIMAL(18, 2),
+		is_negative BIT NOT null DEFAULT((0)),
         PRIMARY KEY (table_id)
     );
 
@@ -1097,7 +1098,6 @@ BEGIN
         JOIN CapsPay.Ps_Pay_Sheet sheet
             ON sheet.Eor_Employee_Id = keys.eor_employee_id
                AND sheet.Is_Deleted = 0
-			   AND sheet.Pay_Sheet_Id != keys.pay_sheet_id
         INNER JOIN CapsPay.Pr_Invoice_Group sheet_ig
             ON sheet_ig.Invoice_Group_Id = sheet.Invoice_Group_Id
                AND sheet_ig.Is_Deleted = 0
@@ -1132,12 +1132,12 @@ BEGIN
               (
                   ps.Pay_Sheet_Id <> sheet.Pay_Sheet_Id
                   AND sheet_ig.Is_Finalized = 1
-                  AND sheet_ig.Finalized_Date <= ig.Finalized_Date
-                  AND YEAR(ig.Finalized_Date) = YEAR(sheet_ig.Finalized_Date)
+                  AND sheet_ig.Finalized_Date<=ig.Finalized_Date
+				  AND YEAR(sheet_ig.Finalized_Date)=YEAR(ig.Finalized_Date)
                   AND ps.Pay_Date >= sheet.Pay_Date
               )
-              OR (ps.Pay_Sheet_Id = sheet.Pay_Sheet_Id)
-                 AND ISNULL(ps.Pay_Sheet_Reprint_Id, 0) <> ISNULL(sheet.Pay_Sheet_Id, 0)
+              OR (ps.Pay_Sheet_Id = sheet.Pay_Sheet_Id
+                 AND ISNULL(ps.Pay_Sheet_Reprint_Id, 0) <> ISNULL(sheet.Pay_Sheet_Id, 0))
           )
           AND
           (
@@ -1271,8 +1271,8 @@ BEGIN
                   AND YEAR(ig.Finalized_Date) = YEAR(sheet_ig.Finalized_Date)
                   AND ps.Pay_Date >= sheet.Pay_Date
               )
-              OR (ps.Pay_Sheet_Id = sheet.Pay_Sheet_Id)
-                 AND ISNULL(ps.Pay_Sheet_Reprint_Id, 0) <> ISNULL(sheet.Pay_Sheet_Id, 0)
+              OR (ps.Pay_Sheet_Id = sheet.Pay_Sheet_Id
+                 AND ISNULL(ps.Pay_Sheet_Reprint_Id, 0) <> ISNULL(sheet.Pay_Sheet_Id, 0))
           )
           AND
           (
@@ -1467,8 +1467,8 @@ BEGIN
                   AND YEAR(ig.Finalized_Date) = YEAR(sheet_ig.Finalized_Date)
                   AND ps.Pay_Date >= sheet.Pay_Date
               )
-              OR (ps.Pay_Sheet_Id = sheet.Pay_Sheet_Id)
-                 AND ISNULL(ps.Pay_Sheet_Reprint_Id, 0) <> ISNULL(sheet.Pay_Sheet_Id, 0)
+              OR (ps.Pay_Sheet_Id = sheet.Pay_Sheet_Id
+                 AND ISNULL(ps.Pay_Sheet_Reprint_Id, 0) <> ISNULL(sheet.Pay_Sheet_Id, 0))
           )
           AND
           (
@@ -1628,8 +1628,8 @@ BEGIN
                   AND YEAR(ig.Finalized_Date) = YEAR(sheet_ig.Finalized_Date)
                   AND ps.Pay_Date >= sheet.Pay_Date
               )
-              OR (ps.Pay_Sheet_Id = sheet.Pay_Sheet_Id)
-                 AND ISNULL(ps.Pay_Sheet_Reprint_Id, 0) <> ISNULL(sheet.Pay_Sheet_Id, 0)
+              OR (ps.Pay_Sheet_Id = sheet.Pay_Sheet_Id
+                 AND ISNULL(ps.Pay_Sheet_Reprint_Id, 0) <> ISNULL(sheet.Pay_Sheet_Id, 0))
           )
     GROUP BY keys.pay_sheet_id,
              CONCAT(
@@ -1732,19 +1732,18 @@ BEGIN
     FROM #tmpcrtx
 	WHERE is_ytd=1
 
-    SELECT *
-    INTO #tmpcrtx2
-    FROM #tmpcrytdtx;
 
 
     --  create cross-tab result set (Pay, Ded and Billing items side-by-side)
     INSERT #tmpcrctab
     (
         pay_sheet_id,
-        rownum
+        rownum,
+		is_negative
     )
     SELECT DISTINCT t1.pay_sheet_id,
-           COALESCE(t2.rownum, t1.rownum) AS sequence
+           ISNULL(t2.rownum, t1.rownum) AS sequence,
+		   ISNULL(t2.is_negative,t1.is_negative)
     FROM #tmpcrtx t1
 	LEFT JOIN #tmpcrytdtx t2
 	ON t2.pay_sheet_id = t1.pay_sheet_id
@@ -1770,6 +1769,7 @@ BEGIN
         INNER JOIN #tmpcrtx t1
             ON tr.pay_sheet_id = t1.pay_sheet_id
                AND tr.rownum = t1.rownum
+			   and tr.is_negative=t1.is_negative
     WHERE t1.tx_type = 'PAY'
 	AND t1.is_ytd=0;
 
@@ -1781,6 +1781,7 @@ BEGIN
         INNER JOIN #tmpcrtx t1
             ON tr.pay_sheet_id = t1.pay_sheet_id
                AND tr.rownum = t1.rownum
+			   AND tr.is_negative=t1.is_negative
     WHERE t1.tx_type = 'DED'
 	AND t1.is_ytd=0;
 
@@ -1791,6 +1792,7 @@ BEGIN
         INNER JOIN #tmpcrytdtx t1
             ON tr.pay_sheet_id = t1.pay_sheet_id
                AND tr.rownum = t1.rownum
+			   AND tr.is_negative=t1.is_negative
     WHERE t1.tx_type = 'DED'
 
     --	allowances for res state, work states
