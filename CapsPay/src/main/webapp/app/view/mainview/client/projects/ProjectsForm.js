@@ -909,6 +909,17 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				},
 				reference : 'projectSpecialRuleCb',
 				name : 'projectSpecialRuleId'
+			},{
+				xtype : 'checkbox',
+				fieldLabel : 'Check per Timecard',
+				inputValue : 1,
+				uncheckedValue : 0,
+				flex : 1,
+				checked : true,
+				width : '20%',
+				margin : '0 0 0 10',
+				name : 'isPaySheetPerTimecard',
+				reference : 'isPaySheetPerTimecard'
 			}]
 		}, {
 			xtype : 'fieldcontainer',

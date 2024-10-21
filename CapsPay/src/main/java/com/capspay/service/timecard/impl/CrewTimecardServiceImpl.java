@@ -11,6 +11,7 @@ import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.timecard.HtgCalculationDao;
+import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.combo.HireLocationComboDto;
 import com.capspay.dto.common.ClientCOIDetailsDto;
 import com.capspay.dto.common.KeyValuePairDto;
@@ -75,7 +76,6 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -669,6 +669,19 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					}
 					msgText.append(batchIds.toString());
 					crewTimecardDto.getMessageList().add(new MessageDto(0, msgText.toString().substring(0, msgText.toString().length() - 2)));
+				}
+			}
+			if(CommonUtil.nullCheck(crewTimecardDto.getIsPaySheetPerTimecard())==1){
+				List<TimecardDto> timecardList = timecardService.getTimecardsList(crewTimecardDto.getBatchId(), "%", null, null, null,
+						0, " lastName", " ASC", 0, 200, "");
+				if (timecardList != null && !timecardList.isEmpty()) {
+					timecardList.remove(timecardList.size() - 1);
+					if(timecardList != null && !timecardList.isEmpty()){
+						List<TimecardDto> duplicateTimecardList = timecardList.stream().filter(data -> data.getTimecardHeaderId().compareTo(crewTimecardDto.getTimecardHeaderId())!=0 &&  data.getEorEmployeeId().compareTo(crewTimecardDto.getEorEmployeeId()) == 0 && DateUtil.getFormatDate(data.getStartOfWeek()).equals(crewTimecardDto.getStartOfWeek())).collect(Collectors.toList());
+						if (duplicateTimecardList != null && !duplicateTimecardList.isEmpty()) {
+							crewTimecardDto.getMessageList().add(new MessageDto(0, "Another timecard exists in the batch for the same employee in the same work week, this will create multiple checks printed for this employee. Combine the two timecards or uncheck “Check per Timecard” for this batch to prevent multiple check."));
+						}
+					}
 				}
 			}
 		}

@@ -1370,9 +1370,9 @@ import com.capspay.dao.common.CommonDao;
 	}
 
 	@Override
-	public BigDecimal getEorEmployeeCheckAmount(Long invoiceGroupId,Integer eorEmployeeId) {
-		logger.info("GtnCalculationServiceImpl -> getEorEmployeeCheckAmount");
-		return gtnCalculationDao.getEorEmployeeCheckAmount(invoiceGroupId,eorEmployeeId);
+	public BigDecimal getEorEmployeeCheckAmount(Long invoiceGroupId,Integer eorEmployeeId,Long paySheetId) {		logger.info("getEorEmployeeCheckAmount");
+		return gtnCalculationDao.getEorEmployeeCheckAmount(invoiceGroupId,eorEmployeeId,paySheetId);
+
 
 	}
 

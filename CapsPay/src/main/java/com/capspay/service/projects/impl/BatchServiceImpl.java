@@ -323,6 +323,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					batch.setCreateDatetime(new Date());
 					batch.setCreatedUser(batchDto.getCreatedUser());
 					batch.setisDoNotDisplayChecks(0);
+					batch.setIsPaySheetPerTimecard(CommonUtil.nullCheck(batch.getIsPaySheetPerTimecard()));
 					batch = batchDao.saveOrUpdateBatch(batch);
 					batchDao.updateBatchArrivalDate(batch.getBatchId(), batch.getArrivalDate(), batch.getArrivalTime());
 					
@@ -667,6 +668,11 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					defaults.setIsGraceWrap(CommonUtil.nullCheck(defaults.getIsGraceWrap()));
 				}
 			}
+			if (CommonUtil.nullCheck(details.getIsPaySheetPerTimecard()) == 1) {
+				batchDto.setIsPaySheetPerTimecard(1);
+			} else {
+				batchDto.setIsPaySheetPerTimecard(0);
+			}
 		}else{
 			BatchDto batchDtoDb = new BatchDto();
 			Batch batch = commonDao.getEntityById(Batch.class, batchDto.getBatchId());
@@ -677,7 +683,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			batchDtoDb.setBatchDescription(batchDto.getBatchDescription());
 			batchDtoDb.setWorkStartDate(batchDto.getWorkStartDate());
 			batchDtoDb.setUpdateUser(batchDto.getUpdateUser());
-
+			batchDtoDb.setIsPaySheetPerTimecard(CommonUtil.nullCheck(batchDto.getIsPaySheetPerTimecard()));
 			List<BatchDefaultDto> batchDefault = batchDao.getBatchDefaultList(batch.getBatchId());
 			if(batchDefault != null) {
 				batchDefault.stream().forEach( p -> p.setShootDate(p.getsDate()));

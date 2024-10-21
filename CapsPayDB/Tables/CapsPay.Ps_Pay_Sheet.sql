@@ -47,7 +47,8 @@ CREATE TABLE [CapsPay].[Ps_Pay_Sheet]
 [Is_Override] [bit] NULL CONSTRAINT [DF_Ps_Pay_Sheet_Is_Override] DEFAULT ((0)),
 [FMS_Upload_Initiated_On]  [datetime] NULL,
 [Report_Id] [int] NULL,
-[Report_Group_Id] [smallint]  NULL
+[Report_Group_Id] [smallint]  NULL,
+[Timecard_Header_Id] [bigint] NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Ps_Pay_Sheet] ADD CONSTRAINT [PK_Ps_Pay_Sheet] PRIMARY KEY CLUSTERED  ([Pay_Sheet_Id]) ON [PRIMARY]
@@ -106,7 +107,8 @@ BEGIN
         Is_Override,
         FMS_Upload_Initiated_On,
         Report_Id,
-        Report_Group_Id
+        Report_Group_Id,
+		Timecard_Header_Id
     )
     SELECT dd.Pay_Sheet_Id,
            dd.Invoice_Group_Id,
@@ -155,7 +157,8 @@ BEGIN
            dd.Is_Override,
            dd.FMS_Upload_Initiated_On,
            dd.Report_Id,
-           dd.Report_Group_Id
+           dd.Report_Group_Id,
+		   dd.Timecard_Header_Id
     FROM Inserted id
         INNER JOIN Deleted dd
             ON id.Pay_Sheet_Id = dd.Pay_Sheet_Id
@@ -207,6 +210,7 @@ BEGIN
               OR ISNULL(dd.FMS_Upload_Initiated_On, '') != ISNULL(id.FMS_Upload_Initiated_On, '')
               OR ISNULL(dd.Report_Id, 0) != ISNULL(id.Report_Id, 0)
               OR ISNULL(dd.Report_Group_Id, 0) != ISNULL(id.Report_Group_Id, 0)
+			  OR ISNULL(id.Timecard_Header_Id, 0) != ISNULL(dd.Timecard_Header_Id, 0)
           );
 END;
 GO

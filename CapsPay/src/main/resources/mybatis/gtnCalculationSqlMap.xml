@@ -802,6 +802,7 @@
 				       AND ps.Eor_Employee_Id = #{eorEmployeeId}
 				       AND pay.Is_Deleted = 0 
 				       AND ISNULL(pay.Payment_Status, '') != 'V'
+				       AND ps.pay_sheet_id=#{paySheetId}
 		        ]]>
 	</select>
 	

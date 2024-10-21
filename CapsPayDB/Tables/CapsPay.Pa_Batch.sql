@@ -97,7 +97,8 @@ ECAD DATE NULL,
 [Report_Group_Id] [smallint] NULL,
 [Work_End_Date] [DATE] NULL,
 [Is_Exclude_Weekends] BIT  NULL CONSTRAINT [DF_Pa_Batch_Is_Exclude _Weekends] DEFAULT ((0)),
-[Is_Combine_To_One_Line]BIT NULL CONSTRAINT [DF_Pa_Batch_Is_Combine_To_One_Line] DEFAULT ((0))
+[Is_Combine_To_One_Line]BIT NULL CONSTRAINT [DF_Pa_Batch_Is_Combine_To_One_Line] DEFAULT ((0)),
+[Is_Pay_Sheet_Per_Timecard] [BIT] NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pa_Batch] ADD CONSTRAINT [PK_Pa_Batch] PRIMARY KEY CLUSTERED  ([Batch_Id]) ON [PRIMARY]
@@ -290,7 +291,11 @@ AS
         Arrival_Time,
         Audit_Sent_Time,
         Payroll_Input_Id,
-		Report_Group_Id
+		Report_Group_Id,
+		Work_End_Date,
+        Is_Exclude_Weekends,
+        Is_Combine_To_One_Line,
+        Is_Pay_Sheet_Per_Timecard
     )
     SELECT dd.Batch_Id,
            dd.Project_Id,
@@ -386,7 +391,12 @@ AS
            dd.Arrival_Time,
            dd.Audit_Sent_Time,
            dd.Payroll_Input_Id,
-		   dd.Report_Group_Id
+
+		   dd.Report_Group_Id,
+		   dd.Work_End_Date,
+           dd.Is_Exclude_Weekends,
+           dd.Is_Combine_To_One_Line,
+		   dd.Is_Pay_Sheet_Per_Timecard
     FROM Inserted id
         INNER JOIN Deleted dd
             ON id.Batch_Id = dd.Batch_Id
@@ -492,6 +502,10 @@ AS
               OR ISNULL(dd.Audit_Sent_Time, '') != ISNULL(id.Audit_Sent_Time, '')
               OR ISNULL(dd.Payroll_Input_Id, 0) != ISNULL(id.Payroll_Input_Id, 0)
 			  OR ISNULL(dd.Report_Group_Id, 0) != ISNULL(id.Report_Group_Id, 0)
+			  OR ISNULL(dd.Work_End_Date, '') != ISNULL(id.Work_End_Date, '')
+              OR ISNULL(dd.Is_Exclude_Weekends, 0) != ISNULL(id.Is_Exclude_Weekends, 0)
+			  OR ISNULL(dd.Is_Combine_To_One_Line, 0) != ISNULL(id.Is_Combine_To_One_Line, 0)
+			  OR ISNULL(dd.Is_Pay_Sheet_Per_Timecard, 0) != ISNULL(id.Is_Pay_Sheet_Per_Timecard, 0)
           );
   END 
 
