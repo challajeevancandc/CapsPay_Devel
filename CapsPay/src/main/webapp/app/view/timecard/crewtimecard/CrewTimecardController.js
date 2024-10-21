@@ -5271,6 +5271,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				crewTimecardData.batchId = batchRecord.batchId;
 				crewTimecardData.batchStatus = batchRecord.batchStatus;
 				crewTimecardData.batchType = Helper.getBatchType();
+				crewTimecardData.isPaySheetPerTimecard=batchRecord.isPaySheetPerTimecard;
 			}
 
 			// projectLocation Info

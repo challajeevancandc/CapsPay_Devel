@@ -85,7 +85,7 @@ SET TRAN ISOLATION LEVEL READ UNCOMMITTED
            t1.Parent_Client_Org_Id AS parentClientOrgId,
            ISNULL(t1.Is_Enabled_For_Automation, 0) AS isEnabledForAutomation,
            ISNULL(t1.Is_Studio_Plus_Folder_Created, 0) AS isOnboardedToStudioPlus,
-		   ISNULL(t1.Is_Pay_Sheet_Per_Timecard, 0) AS checkPerTimecard
+		   ISNULL(t1.Is_Pay_Sheet_Per_Timecard, 0) AS isPaySheetPerTimecard
     FROM CapsPay.Cl_Client t1 WITH (NOLOCK)
         LEFT JOIN CapsPay.Cl_Client_Type clt WITH (NOLOCK)
             ON clt.Client_Type_Id = t1.Client_Type_Id

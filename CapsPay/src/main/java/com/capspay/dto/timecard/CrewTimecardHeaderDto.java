@@ -501,6 +501,8 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	private Integer isHtgCaluculate;
 
+	private Integer isPaySheetPerTimecard;
+
 
 	public int getIsMinWageError() {
 		return isMinWageError;
@@ -2412,5 +2414,13 @@ public void setStateMinCallHours(BigDecimal stateMinCallHours) {
 
 	public void setIsHtgCaluculate(Integer isHtgCaluculate) {
 		this.isHtgCaluculate = isHtgCaluculate;
+	}
+
+	public Integer getIsPaySheetPerTimecard() {
+		return isPaySheetPerTimecard;
+	}
+
+	public void setIsPaySheetPerTimecard(Integer isPaySheetPerTimecard) {
+		this.isPaySheetPerTimecard = isPaySheetPerTimecard;
 	}
 }

@@ -462,7 +462,8 @@ AS
 								COALESCE(empag.Zip, '')
 							)) AS agentAddress,
 							tch.Rounded_Gross AS roundedGross,
-							tch.Source AS source
+							tch.Source AS source,
+							ISNULL(pb.Is_Pay_Sheet_Per_Timecard,0) AS isPaySheetPerTimecard
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                  AND pb.is_deleted = 0
@@ -869,7 +870,8 @@ AS
 								COALESCE(empag.Zip, '')
 							)) AS agentAddress,
 							tch.Rounded_Gross AS roundedGross,
-							tch.Source AS source
+							tch.Source AS source,
+							ISNULL(pb.Is_Pay_Sheet_Per_Timecard,0) AS isPaySheetPerTimecard
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                  AND pb.is_deleted = 0

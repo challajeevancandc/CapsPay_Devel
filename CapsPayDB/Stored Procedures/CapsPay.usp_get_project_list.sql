@@ -191,7 +191,7 @@ AS
 					  ISNULL(t1.Is_Use_Nondiscretionary_Paycodes, 0) AS isUseNondiscretionaryPaycodes,
 					  t1.Tenant_Id AS tenantId,
 					  t1.source AS source,
-					  ISNULL(t1.Is_Pay_Sheet_Per_Timecard, 0) AS checkPerTimecard
+					  ISNULL(t1.Is_Pay_Sheet_Per_Timecard, 0) AS isPaySheetPerTimecard
       INTO            #project_list
       FROM            Capspay.Cl_Project t1 WITH ( Nolock )
       LEFT JOIN       Capspay.Cl_Project_Special_Rule psr WITH ( Nolock ) ON t1.project_special_rule_id = psr.project_special_rule_id
@@ -575,7 +575,7 @@ AS
 			 0 AS isUseNondiscretionaryPaycodes,
 			 0 AS tenantId,
 			 '' AS source,
-			 0 AS checkPerTimecard
+			 0 AS isPaySheetPerTimecard
       FROM   #tmp_pre_results;
 
       SELECT *
