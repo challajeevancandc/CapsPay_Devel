@@ -3237,14 +3237,20 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var timecardHeaderId = me.timecardHeaderId;
 		var batchStatus = me.batchStatus;
 		var selectedRecord = me.lookupReference('hourcardGrid').getSelection();
-		for(var i=0; i<selectedRecord.length; i++){
-		   if(selectedRecord[i].data.workStartDate != selectedRecord[i].data.workEndDate ){
-			   Ext.Msg.alert('Warning', 'Please select records with same start and end date.');
-			   return;
-		    }
+		for(var i=0;i<selectedRecord.length;i++){
+			if(selectedRecord[i].data.workStartDate != selectedRecord[i].data.workEndDate){
+				Helper.showMessage('Warning', "Please select records with same start and end date.", null, Ext.MessageBox.WARNING);
+				return;
+			}
 		}
-		if(selectedRecord.length > 10){
-			Ext.Msg.alert('Warning', 'Please select Only 10 records at a time.');
+		for(var i=0;i<selectedRecord.length;i++){
+			if(Ext.util.Format.date(selectedRecord[0].data.workStartDate,'Y-m-d') != Ext.util.Format.date(selectedRecord[i].data.workStartDate,'Y-m-d') ){
+				Helper.showMessage('Warning', "All records must have same start date.", null, Ext.MessageBox.WARNING);
+				return;
+			}
+		}
+		if(selectedRecord.length > 10) {
+			Helper.showMessage('Warning', "Please select 10 or less records.", null, Ext.MessageBox.WARNING);
 			return;
 		}
 		var copyEntriesWindow = Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.CopyEntries');
@@ -3257,15 +3263,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var copyEntriesStartDate = me.lookupReference('ceWorkStartDateField').getValue();
 		var copyEntriesEndDate = me.lookupReference('ceWorkEndDateField').getValue();
 
-		if (Ext.Date.diff(copyEntriesStartDate, copyEntriesEndDate, 'd') > 90) {
-			Ext.Msg.alert('Warning', 'Please select a date range less than 90 days.');
+		if (Ext.Date.diff(new Date(copyEntriesStartDate), new Date(copyEntriesEndDate), 'd') > 90) {
+			Helper.showMessage('Warning', "Please select a start date within 90 days in the past or future.", null, Ext.MessageBox.WARNING);
 			return;
 		}
-		if(Ext.Date.diff(copyEntriesStartDate,new Date()) > 90){
-			Ext.Msg.alert('Warning', 'Please select a start date within 90 days in the past or future.');
+		if(Ext.Date.diff(new Date(copyEntriesStartDate),new Date()) > 90){
+			Helper.showMessage('Warning', "Please select a start date within 90 days in the past or future.", null, Ext.MessageBox.WARNING);
 			return;
 		}
-
+		var list = [];
 		selectedRecords.forEach(function (eachRecord) {
 			var currentDate = Ext.Date.clone(copyEntriesStartDate);
 			while (currentDate <= copyEntriesEndDate) {
@@ -3273,34 +3279,46 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					var isUpdate = me.isRecordUpdated(currentDate);
 					if (isUpdate) {
 						me.duplicateGrossLine(eachRecord, currentDate);
-					}else{// chcek this functionality again
-						Ext.Msg.show({
-							title : "Hour-card",
-							msg : "This has the same start date and pay type as a row already in the list. Please click 'Confirm' to add this row to the list otherwise 'Cancel'",
-							buttons : Ext.Msg.OKCANCEL,
-							buttonText : {
-								ok : 'Confirm'
-							},
-							icon : Ext.Msg.QUESTION,
-							fn : function(btn) {
-								if (btn === 'ok') {
-									me.duplicateGrossLine(eachRecord, currentDate);
-								}
-							}
-						});
+					}else{
+						var record = {};
+						record.workStartDate = currentDate;
+						record.eachRecord = eachRecord;
+						list.push(record);
 					}
 				}
 				currentDate = Ext.Date.add(currentDate, Ext.Date.DAY, 1);
 			}
 		});
-		me.getView().close();
+		if(list.length != 0){
+			Ext.Msg.show({
+				title : "Hour-card",
+				msg : "This has the same start date and pay type as a row already in the list. Please click 'Confirm' to add this row to the list otherwise 'Cancel'",
+				buttons : Ext.Msg.OKCANCEL,
+				buttonText : {
+					ok : 'Confirm'
+				},
+				icon : Ext.Msg.QUESTION,
+				fn : function(btn) {
+					if (btn === 'ok') {
+						for(var i=0;i<list.length;i++){
+							me.duplicateGrossLine(list[i].eachRecord, list[i].workStartDate)
+						}
+						me.getView().close();
+					}else{
+						me.getView().close();
+					}
+				}
+			});
+		}else {
+			me.getView().close();
+		}
 	},
 	isRecordUpdated: function (currentDate) {
 		var me = this;
 		var hourcardGrid = Ext.ComponentQuery.query('#hourcardGrid')[0];
 		for(var i =0; i<hourcardGrid.getStore().getData().items.length;i++){
 			var d = new Date(hourcardGrid.getStore().getData().items[i].data.workStartDate);//Ext.Date.parse(hourcardGrid.getStore().getData().items[i].data.workStartDate, 'D m/d/Y') !=  undefined ? Ext.Date.parse(hourcardGrid.getStore().getData().items[i].data.workStartDate, 'D m/d/Y') : Ext.Date.parse(hourcardGrid.getStore().getData().items[i].data.workStartDate, 'Y-m-d')
-			if(d.getDate() == currentDate.getDate() && d.getMonth() == currentDate.getMonth() && d.getFullYear() == currentDate.getFullYear()){
+			if(d.getDate() == currentDate.getDate() && d.getMonth() == currentDate.getMonth() && d.getFullYear() == currentDate.getFullYear() && hourcardGrid.getStore().getData().items[i].data.payTypeId == hourcardGrid.getSelection()[0].data.payTypeId){
 				return false;
 			}
 		}
