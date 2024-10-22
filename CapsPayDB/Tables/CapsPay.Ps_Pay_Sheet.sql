@@ -112,7 +112,8 @@ SET NOCOUNT ON
         Is_Override,
         FMS_Upload_Initiated_On,
         Report_Id,
-        Report_Group_Id
+        Report_Group_Id,
+        Timecard_Header_Id
     )
     SELECT dd.Pay_Sheet_Id,
            dd.Invoice_Group_Id,
@@ -161,7 +162,8 @@ SET NOCOUNT ON
            dd.Is_Override,
            dd.FMS_Upload_Initiated_On,
            dd.Report_Id,
-           dd.Report_Group_Id
+           dd.Report_Group_Id,
+           dd.Timecard_Header_Id
     FROM Inserted id
         INNER JOIN Deleted dd
             ON id.Pay_Sheet_Id = dd.Pay_Sheet_Id
@@ -213,6 +215,7 @@ SET NOCOUNT ON
               OR ISNULL(id.FMS_Upload_Initiated_On, '') != ISNULL(dd.FMS_Upload_Initiated_On, '')
               OR ISNULL(id.Report_Id, 0) != ISNULL(dd.Report_Id, 0)
               OR ISNULL(id.Report_Group_Id, 0) != ISNULL(dd.Report_Group_Id, 0)
+              OR ISNULL(id.Timecard_Header_Id, 0) != ISNULL(dd.Timecard_Header_Id, 0)
           );
 END;
 GO
