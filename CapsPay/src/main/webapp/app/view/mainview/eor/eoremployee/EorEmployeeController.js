@@ -3453,11 +3453,17 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			w9Received.show();
 			lastW9VerifiedDate.show();
 			corpType.show();
+			corpType.allowBlank = false;
+			corpType.forceSelection = true;
+			corpType.validate();
 			loiFields.show();
 		} else {
 			w9Received.hide();
 			lastW9VerifiedDate.hide();
 			corpType.hide();
+			corpType.allowBlank = true;
+			corpType.forceSelection = false;
+			corpType.validate();
 			loiFields.hide();
 		}
 	},
