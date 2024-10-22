@@ -34,7 +34,8 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Deduction]
 [Created_On] [datetime] NULL,
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
-[Is_Split] [bit] SPARSE NULL
+[Is_Split] [bit] SPARSE NULL,
+[Wire_Template_Id] [varchar] (10) NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Deduction] ADD CONSTRAINT [PK_Tc_Timecard_Deduction] PRIMARY KEY CLUSTERED  ([Timecard_Deduction_Id]) ON [PRIMARY]
