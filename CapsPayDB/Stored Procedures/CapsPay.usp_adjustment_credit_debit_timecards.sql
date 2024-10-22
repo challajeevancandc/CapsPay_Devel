@@ -1165,7 +1165,8 @@ AS
                    created_on,
                    updated_on,
                    updated_by,
-                   is_split)
+                   is_split,
+			   Wire_Template_Id)
       SELECT     DISTINCT
                  tch_new.timecard_header_id,
                  tc_ded.deduction_type_id,
@@ -1202,7 +1203,8 @@ AS
                  GETDATE() AS Created_On,
                  GETDATE() AS Updated_On,
                  @P_User_Id AS Updated_By,
-                 0 AS Is_Split
+                 0 AS Is_Split,
+			 emp_ded.Wire_Template_Id
       FROM       Capspay.Tc_Timecard_Deduction tc_ded
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tc_ded.timecard_header_id
                                                    AND tch.is_deleted = 0
@@ -1211,6 +1213,8 @@ AS
                                                        AND tch_new.is_deleted = 0
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                AND tcha.is_deleted = 0
+      LEFT JOIN CapsPay.Eo_Eor_Employee_Deduction emp_ded ON emp_ded.Eor_Employee_Deduction_Id = tc_ded.Eor_Employee_Deduction_Id
+								     AND emp_ded.Is_Deleted =0 AND emp_ded.Is_Active =1
       WHERE      tc_ded.is_deleted = 0
                  AND ISNULL(tcha.is_negative_adjustment, 0) = 0
 
@@ -2320,7 +2324,8 @@ AS
                    created_on,
                    updated_on,
                    updated_by,
-                   is_split)
+                   is_split,
+			  Wire_Template_Id)
       SELECT     DISTINCT
                  tch_new.timecard_header_id,
                  tc_ded.deduction_type_id,
@@ -2357,7 +2362,8 @@ AS
                  GETDATE() AS Created_On,
                  GETDATE() AS Updated_On,
                  @P_User_Id AS Updated_By,
-                 0 AS Is_Split
+                 0 AS Is_Split,
+			 tc_ded.Wire_Template_Id
       FROM       Capspay.Tc_Timecard_Deduction tc_ded
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tc_ded.timecard_header_id
                                                    AND tch.is_deleted = 0
