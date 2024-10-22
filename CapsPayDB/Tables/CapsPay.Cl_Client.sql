@@ -173,8 +173,6 @@ ALTER TABLE [CapsPay].[Cl_Client] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Trac
 GO
 ALTER TABLE [CapsPay].[Cl_Client] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Wc_Group_Id_Cf_Wc_Group] FOREIGN KEY ([Wc_Group_Id]) REFERENCES [CapsPay].[Cf_Wc_Group] ([Wc_Group_Id])
 GO 
-<<<<<<< HEAD
-=======
 SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
@@ -270,8 +268,7 @@ SET NOCOUNT ON
         Is_Enabled_For_Automation,
         Project_Category_Id,
         Is_AICP_401K,
-        Is_Use_Nondiscretionary_Paycodes,
-		Is_Pay_Sheet_Per_Timecard
+        Is_Use_Nondiscretionary_Paycodes
     )
     SELECT dd.Client_Id,
            dd.Client_Name,
@@ -356,8 +353,7 @@ SET NOCOUNT ON
            dd.Is_Enabled_For_Automation,
            dd.Project_Category_Id,
            dd.Is_AICP_401K,
-           dd.Is_Use_Nondiscretionary_Paycodes,
-		   dd.Is_Pay_Sheet_Per_Timecard
+           dd.Is_Use_Nondiscretionary_Paycodes
     FROM Inserted id
         INNER JOIN Deleted dd
             ON id.Client_Id = dd.Client_Id
@@ -451,11 +447,9 @@ SET NOCOUNT ON
               OR ISNULL(id.Project_Category_Id, 0) != ISNULL(dd.Project_Category_Id, 0)
               OR ISNULL(id.Is_AICP_401K, 0) != ISNULL(dd.Is_AICP_401K, 0)
               OR ISNULL(id.Is_Use_Nondiscretionary_Paycodes, 0) != ISNULL(dd.Is_Use_Nondiscretionary_Paycodes, 0)
-			  OR ISNULL(id.Is_Pay_Sheet_Per_Timecard, 0) != ISNULL(dd.Is_Pay_Sheet_Per_Timecard, 0)
           );
 END;
 GO
->>>>>>> 6e0a3234b8 (Merged PR 13902: #CPAY-1500- Implementation for Print checks for each timecard in a batch)
 
 
 
