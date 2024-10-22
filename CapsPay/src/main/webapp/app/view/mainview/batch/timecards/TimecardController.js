@@ -4443,7 +4443,8 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 	checkTimecardsComputed: function(batchId, myMask) {
 		var me = this;
 		var paramsObject = {
-			batchId : batchId
+			'batchId' : batchId,
+			'userId' : Helper.getLoginUserId()
 		};
 		Ext.Ajax.setTimeout(360000);
 		Ext.Ajax.request({

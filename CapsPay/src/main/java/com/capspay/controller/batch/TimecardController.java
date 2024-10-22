@@ -1312,7 +1312,7 @@ public class TimecardController extends ErrorHandlingController {
 	}
 
 	@RequestMapping(value = "timecardController/checkTimecardsComputed", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody Map<String, String> checkTimecardsComputed(Long batchId) throws Exception {
+	public @ResponseBody Map<String, String> checkTimecardsComputed(Long batchId, Integer userId) throws Exception {
 		try {
 			Map<String, String> response = new HashMap<>();
 			String batchErrorStatus = "";
@@ -1328,6 +1328,12 @@ public class TimecardController extends ErrorHandlingController {
 			}
 
 			response.put("batchErrorStatus", batchErrorStatus);
+			if("Errored".equals(batchErrorStatus)){
+					timecardService.updateBatchStatus(batchId, userId, "Errored");
+			}else{
+				timecardService.updateBatchStatus(batchId, userId, "Open");
+			}
+
 
 			return response;
 

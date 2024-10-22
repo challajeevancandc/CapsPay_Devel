@@ -15,9 +15,6 @@ import java.net.URLEncoder;
 import java.text.ParseException;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -204,8 +201,6 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 
 	@Autowired
 	FringeDao fringeDao;
-
-	private static final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
 
 	@Override
 	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize, String filter) throws Exception {
@@ -1736,20 +1731,23 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	@Override
 	public Map<String, Integer> checkTimecardsComputed(Long batchId) throws Exception{
 		try{
-			Map<String, Integer> result = timecardDao.checkTimecardsComputed(batchId);
-			Integer queued = CommonUtil.nullCheck(result.get("queued"));
-			Integer running = CommonUtil.nullCheck(result.get("running"));
+			int counter = 0;
+			while (true) {
+				Map<String, Integer> result = timecardDao.checkTimecardsComputed(batchId);
+				Integer queued = CommonUtil.nullCheck(result.get("queued"));
+				Integer running = CommonUtil.nullCheck(result.get("running"));
 
-			if (queued > 0 || running > 0) {
-				scheduler.schedule(() -> {
-					try {
-						this.checkTimecardsComputed(batchId);
-					} catch (Exception e) {
-						throw new RuntimeException(e);
-					}
-				}, 3, TimeUnit.SECONDS);
+				if (counter == 10 || (queued == 0 && running == 0)) {
+					return result;
+				}
+
+				counter++;
+
+				// Sleep for 3 seconds before checking again
+				Thread.sleep(3000);
 			}
-			return result;
+
+
 		}catch (Exception e){
 			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 			throw e;
