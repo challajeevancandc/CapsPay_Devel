@@ -335,7 +335,8 @@ AS
 		   mp1_units INT,
 		   mp2_units INT,
 		   Pay_Type_Code VARCHAR(50),
-		   Is_Show_MP_Table  BIT
+		   Is_Show_MP_Table  BIT,
+		   zip VARCHAR(10)
         );
 
       CREATE INDEX Ix_tworking
@@ -488,7 +489,8 @@ AS
 		           mp1_units,
 		           mp2_units,
 		           Pay_Type_Code,
-				   Is_Show_MP_Table)	   
+				   Is_Show_MP_Table,
+				   zip)	   
       SELECT     tcg.pay_sheet_id,
                  tcg.timecard_gross_id,
 				 clb.Description AS prod_job_description,
@@ -496,7 +498,7 @@ AS
                  tcg.work_end_date,
                  tcg.union_id AS Union_number,
                  loc.loc_code AS Work_state,
-                 szip.city AS City,
+                 '' AS City,
                  pt.sort_order,
                  CONCAT(RTRIM(tcg.occ_desc), '-', pt.description) AS Earnings_description,
                  '' AS Tk1_name,
@@ -519,7 +521,8 @@ AS
 		         tcg.mp1_units,
 		         tcg.mp2_units,
 		         tcg.Pay_Type_Code,
-				 tcg.Is_Show_MP_Table
+				 tcg.Is_Show_MP_Table,
+				 Ploc.zip
       FROM       #tmp_gross_lineserf tcg
       INNER JOIN Capspay.Pa_Batch ON Pa_Batch.batch_id = tcg.batch_id
                                      AND Pa_Batch.is_deleted = 0
@@ -543,9 +546,9 @@ AS
       LEFT JOIN  Capspay.Cl_Project_Location Ploc ON Ploc.project_id = proj.project_id
                                                      AND Ploc.project_location_id = tcg.project_location_id
                                                      AND ploc.is_deleted = 0
-      LEFT JOIN  Capspay.Sick_Time_City_Zip_Code_Mapping Szip ON Szip.state = Ploc.state
-                                                                 AND Ploc.zip BETWEEN Szip.zip_from AND Szip.zip_to
-																 AND szip.is_deleted=0
+      --LEFT JOIN  #Sick_Time_City_Zip_Code_Mapping Szip ON Szip.state = Ploc.state
+      --                                                           AND Ploc.zip BETWEEN Szip.zip_from AND Szip.zip_to
+																
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment Tcha ON Tcha.timecard_header_id = Tcg.timecard_header_id
 	  LEFT JOIN CapsPay.Cl_Client_Prod_Job_Num clb ON clb.Client_Prod_Job_Num_Id = ISNULL(Pa_Batch.Client_Prod_Job_Num_Id,'')
 														AND clb.Is_Deleted=0
@@ -585,7 +588,25 @@ AS
 				 tcg.mp1_units,
 				 tcg.mp2_units,
 				 tcg.Pay_Type_Code,
-				 tcg.Is_Show_MP_Table;
+				 tcg.Is_Show_MP_Table,
+				 Ploc.zip;
+
+
+UPDATE  t 
+
+SET t.city=zip.city
+FROM #tworking1 t
+
+JOIN  CapsPay.Sick_Time_Accrual_Rule sr ON sr.state=t.work_state
+
+AND sr.Is_Deleted=0  AND sr.Is_Active=1
+
+JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping zip ON zip.sick_rule_id=sr.Rule_Id
+
+AND zip.is_deleted=0 AND t.zip between zip.zip_from AND zip.zip_to
+
+
+
 
       IF EXISTS (SELECT 1
                  FROM   #tWorkingerf
