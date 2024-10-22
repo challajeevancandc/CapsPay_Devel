@@ -1556,4 +1556,4 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		return;
 	}
 });
->>>>>>> 6e0a3234b8 (Merged PR 13902: #CPAY-1500- Implementation for Print checks for each timecard in a batch)
+
