@@ -53,12 +53,17 @@ CREATE TABLE [CapsPay].[Ps_Pay_Sheet]
 GO
 ALTER TABLE [CapsPay].[Ps_Pay_Sheet] ADD CONSTRAINT [PK_Ps_Pay_Sheet] PRIMARY KEY CLUSTERED  ([Pay_Sheet_Id]) ON [PRIMARY]
 GO
-CREATE TRIGGER [CapsPay].[utrig_ps_pay_sheet]
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE TRIGGER [CapsPay].[utrig_Ps_Pay_Sheet]
 ON [CapsPay].[Ps_Pay_Sheet]
 AFTER UPDATE
 AS
 BEGIN
-    INSERT INTO [HIST].[Ps_Pay_Sheet]
+SET NOCOUNT ON 
+    INSERT INTO HIST.Ps_Pay_Sheet
     (
         Pay_Sheet_Id,
         Invoice_Group_Id,
@@ -107,8 +112,7 @@ BEGIN
         Is_Override,
         FMS_Upload_Initiated_On,
         Report_Id,
-        Report_Group_Id,
-		Timecard_Header_Id
+        Report_Group_Id
     )
     SELECT dd.Pay_Sheet_Id,
            dd.Invoice_Group_Id,
@@ -157,60 +161,58 @@ BEGIN
            dd.Is_Override,
            dd.FMS_Upload_Initiated_On,
            dd.Report_Id,
-           dd.Report_Group_Id,
-		   dd.Timecard_Header_Id
+           dd.Report_Group_Id
     FROM Inserted id
         INNER JOIN Deleted dd
             ON id.Pay_Sheet_Id = dd.Pay_Sheet_Id
     WHERE (
-              ISNULL(dd.Invoice_Group_Id, 0) != ISNULL(id.Invoice_Group_Id, 0)
-              OR ISNULL(dd.Eor_Employee_Id, 0) != ISNULL(id.Eor_Employee_Id, 0)
-              OR ISNULL(dd.Employee_Type_Id, 0) != ISNULL(id.Employee_Type_Id, 0)
-              OR ISNULL(dd.Pay_Sheet_Reprint_Id, 0) != ISNULL(id.Pay_Sheet_Reprint_Id, 0)
-              OR ISNULL(dd.Pay_Date, '') != ISNULL(id.Pay_Date, '')
-              OR ISNULL(dd.State_W4_Effective_Date, '') != ISNULL(id.State_W4_Effective_Date, '')
-              OR ISNULL(dd.Pay_Year, 0) != ISNULL(id.Pay_Year, 0)
-              OR ISNULL(dd.Pay_Year_Month, 0) != ISNULL(id.Pay_Year_Month, 0)
-              OR ISNULL(dd.Pay_Period_D, 0) != ISNULL(id.Pay_Period_D, 0)
-              OR ISNULL(dd.Pay_Period_W, 0) != ISNULL(id.Pay_Period_W, 0)
-              OR ISNULL(dd.Pay_Period_Bw, 0) != ISNULL(id.Pay_Period_Bw, 0)
-              OR ISNULL(dd.Pay_Period_Sm, 0) != ISNULL(id.Pay_Period_Sm, 0)
-              OR ISNULL(dd.Pay_Period_M, 0) != ISNULL(id.Pay_Period_M, 0)
-              OR ISNULL(dd.Pay_Period_Q, 0) != ISNULL(id.Pay_Period_Q, 0)
-              OR ISNULL(dd.Pay_Period_Sa, 0) != ISNULL(id.Pay_Period_Sa, 0)
-              OR ISNULL(dd.Project_Employee_Id, 0) != ISNULL(id.Project_Employee_Id, 0)
-              OR ISNULL(dd.Ssn, '') != ISNULL(id.Ssn, '')
-              OR ISNULL(dd.Eor_Loan_Out_Corp_Id, 0) != ISNULL(id.Eor_Loan_Out_Corp_Id, 0)
-              OR ISNULL(dd.Is_Pay_To_Agent, 0) != ISNULL(id.Is_Pay_To_Agent, 0)
-              OR ISNULL(dd.Agent_Id, 0) != ISNULL(id.Agent_Id, 0)
-              OR ISNULL(dd.Pay_Frequency, '') != ISNULL(id.Pay_Frequency, '')
-              OR ISNULL(dd.Last_Name, '') != ISNULL(id.Last_Name, '')
-              OR ISNULL(dd.First_Name, '') != ISNULL(id.First_Name, '')
-              OR ISNULL(dd.Middle_Initial, '') != ISNULL(id.Middle_Initial, '')
-              OR ISNULL(dd.Payee, '') != ISNULL(id.Payee, '')
-              OR ISNULL(dd.Eor_Employee_Address_Res_Id, 0) != ISNULL(id.Eor_Employee_Address_Res_Id, 0)
-              OR ISNULL(dd.Eor_Employee_Address_Mail_Id, 0) != ISNULL(id.Eor_Employee_Address_Mail_Id, 0)
-              OR ISNULL(dd.Eor_Employee_W4_Fed_Id, 0) != ISNULL(id.Eor_Employee_W4_Fed_Id, 0)
-              OR ISNULL(dd.Net_Amount, 0) != ISNULL(id.Net_Amount, 0)
-              OR ISNULL(dd.Expense_Check_Number, 0) != ISNULL(id.Expense_Check_Number, 0)
-              OR ISNULL(dd.Check_Number, 0) != ISNULL(id.Check_Number, 0)
-              OR ISNULL(dd.Is_Error, 0) != ISNULL(id.Is_Error, 0)
-              OR ISNULL(dd.Is_Deleted, 0) != ISNULL(id.Is_Deleted, 0)
-              OR ISNULL(dd.Update_Count, 0) != ISNULL(id.Update_Count, 0)
-              OR ISNULL(dd.Created_On, '') != ISNULL(id.Created_On, '')
-              OR ISNULL(dd.Updated_On, '') != ISNULL(id.Updated_On, '')
-              OR ISNULL(dd.Updated_By, 0) != ISNULL(id.Updated_By, 0)
-              OR ISNULL(dd.Is_Paper_Less, 0) != ISNULL(id.Is_Paper_Less, 0)
-              OR ISNULL(dd.Check_Memo, '') != ISNULL(id.Check_Memo, '')
-              OR ISNULL(dd.Is_Do_Not_Display_Checks, 0) != ISNULL(id.Is_Do_Not_Display_Checks, 0)
-              OR ISNULL(dd.ECAD, '') != ISNULL(id.ECAD, '')
-              OR ISNULL(dd.File_Reference_Id, 0) != ISNULL(id.File_Reference_Id, 0)
-              OR ISNULL(dd.Fms_File_Uploaded_On, '') != ISNULL(id.Fms_File_Uploaded_On, '')
-              OR ISNULL(dd.Is_Override, 0) != ISNULL(id.Is_Override, 0)
-              OR ISNULL(dd.FMS_Upload_Initiated_On, '') != ISNULL(id.FMS_Upload_Initiated_On, '')
-              OR ISNULL(dd.Report_Id, 0) != ISNULL(id.Report_Id, 0)
-              OR ISNULL(dd.Report_Group_Id, 0) != ISNULL(id.Report_Group_Id, 0)
-			  OR ISNULL(id.Timecard_Header_Id, 0) != ISNULL(dd.Timecard_Header_Id, 0)
+              ISNULL(id.Invoice_Group_Id, 0) != ISNULL(dd.Invoice_Group_Id, 0)
+              OR ISNULL(id.Eor_Employee_Id, 0) != ISNULL(dd.Eor_Employee_Id, 0)
+              OR ISNULL(id.Employee_Type_Id, 0) != ISNULL(dd.Employee_Type_Id, 0)
+              OR ISNULL(id.Pay_Sheet_Reprint_Id, 0) != ISNULL(dd.Pay_Sheet_Reprint_Id, 0)
+              OR ISNULL(id.Pay_Date, '') != ISNULL(dd.Pay_Date, '')
+              OR ISNULL(id.State_W4_Effective_Date, '') != ISNULL(dd.State_W4_Effective_Date, '')
+              OR ISNULL(id.Pay_Year, 0) != ISNULL(dd.Pay_Year, 0)
+              OR ISNULL(id.Pay_Year_Month, 0) != ISNULL(dd.Pay_Year_Month, 0)
+              OR ISNULL(id.Pay_Period_D, 0) != ISNULL(dd.Pay_Period_D, 0)
+              OR ISNULL(id.Pay_Period_W, 0) != ISNULL(dd.Pay_Period_W, 0)
+              OR ISNULL(id.Pay_Period_Bw, 0) != ISNULL(dd.Pay_Period_Bw, 0)
+              OR ISNULL(id.Pay_Period_Sm, 0) != ISNULL(dd.Pay_Period_Sm, 0)
+              OR ISNULL(id.Pay_Period_M, 0) != ISNULL(dd.Pay_Period_M, 0)
+              OR ISNULL(id.Pay_Period_Q, 0) != ISNULL(dd.Pay_Period_Q, 0)
+              OR ISNULL(id.Pay_Period_Sa, 0) != ISNULL(dd.Pay_Period_Sa, 0)
+              OR ISNULL(id.Project_Employee_Id, 0) != ISNULL(dd.Project_Employee_Id, 0)
+              OR ISNULL(id.Ssn, '') != ISNULL(dd.Ssn, '')
+              OR ISNULL(id.Eor_Loan_Out_Corp_Id, 0) != ISNULL(dd.Eor_Loan_Out_Corp_Id, 0)
+              OR ISNULL(id.Is_Pay_To_Agent, 0) != ISNULL(dd.Is_Pay_To_Agent, 0)
+              OR ISNULL(id.Agent_Id, 0) != ISNULL(dd.Agent_Id, 0)
+              OR ISNULL(id.Pay_Frequency, '') != ISNULL(dd.Pay_Frequency, '')
+              OR ISNULL(id.Last_Name, '') != ISNULL(dd.Last_Name, '')
+              OR ISNULL(id.First_Name, '') != ISNULL(dd.First_Name, '')
+              OR ISNULL(id.Middle_Initial, '') != ISNULL(dd.Middle_Initial, '')
+              OR ISNULL(id.Payee, '') != ISNULL(dd.Payee, '')
+              OR ISNULL(id.Eor_Employee_Address_Res_Id, 0) != ISNULL(dd.Eor_Employee_Address_Res_Id, 0)
+              OR ISNULL(id.Eor_Employee_Address_Mail_Id, 0) != ISNULL(dd.Eor_Employee_Address_Mail_Id, 0)
+              OR ISNULL(id.Eor_Employee_W4_Fed_Id, 0) != ISNULL(dd.Eor_Employee_W4_Fed_Id, 0)
+              OR ISNULL(id.Net_Amount, 0) != ISNULL(dd.Net_Amount, 0)
+              OR ISNULL(id.Expense_Check_Number, 0) != ISNULL(dd.Expense_Check_Number, 0)
+              OR ISNULL(id.Check_Number, 0) != ISNULL(dd.Check_Number, 0)
+              OR ISNULL(id.Is_Error, 0) != ISNULL(dd.Is_Error, 0)
+              OR ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
+              OR ISNULL(id.Update_Count, 0) != ISNULL(dd.Update_Count, 0)
+              OR ISNULL(id.Created_On, '') != ISNULL(dd.Created_On, '')
+              OR ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
+              OR ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
+              OR ISNULL(id.Is_Paper_Less, 0) != ISNULL(dd.Is_Paper_Less, 0)
+              OR ISNULL(id.Check_Memo, '') != ISNULL(dd.Check_Memo, '')
+              OR ISNULL(id.Is_Do_Not_Display_Checks, 0) != ISNULL(dd.Is_Do_Not_Display_Checks, 0)
+              OR ISNULL(id.ECAD, '') != ISNULL(dd.ECAD, '')
+              OR ISNULL(id.File_Reference_Id, '') != ISNULL(dd.File_Reference_Id, '')
+              OR ISNULL(id.Fms_File_Uploaded_On, '') != ISNULL(dd.Fms_File_Uploaded_On, '')
+              OR ISNULL(id.Is_Override, 0) != ISNULL(dd.Is_Override, 0)
+              OR ISNULL(id.FMS_Upload_Initiated_On, '') != ISNULL(dd.FMS_Upload_Initiated_On, '')
+              OR ISNULL(id.Report_Id, 0) != ISNULL(dd.Report_Id, 0)
+              OR ISNULL(id.Report_Group_Id, 0) != ISNULL(dd.Report_Group_Id, 0)
           );
 END;
 GO
