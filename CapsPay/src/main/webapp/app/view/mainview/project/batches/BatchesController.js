@@ -1550,8 +1550,14 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 
 	onFileImportClick : function(btn) {
 		var me = this;
-		var url = new URL('https://www.google.com');
-		window.open(url, '_blank');
+		var clientId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
+		var projectId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
+
+		var encodedParams = btoa(JSON.stringify({ clientId: clientId, projectId: projectId }));
+
+		var url = new URL('https://dev.capspayone.dev.aws.castandcrew.com/app/admin/utilities');
+
+		window.open(url + "?params=" + encodedParams, "_blank");
 		return;
 	}
 });
