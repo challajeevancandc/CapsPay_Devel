@@ -231,8 +231,14 @@ public class HourTimecardController extends ErrorHandlingController {
 				if (hourTimecardDto.getCalcError() == null) {
 					hourTimecardDto.setCalcError(0);
 				}
-				if (hourTimecardDto.getBatchType() != "ACCR-PAYOUT" && hourTimecardDto.getCalcError() != 1) {
-					this.recalculateFringes(hourTimecardDto.getBatchId().intValue(), hourTimecardDto.getTimecardHeaderId().intValue(), hourTimecardDto.getUpdateUser(), true);
+				if (!"ACCR-PAYOUT".equalsIgnoreCase(hourTimecardDto.getBatchType())) {
+					result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), calculateEmployeeFringes, true);
+					if (result < 0) {
+						hourTimecardDto.setFringeStatus("fringeError");
+					} else {
+						hourTimecardDto.setFringeStatus(result == 0 ? "fringeWarnings" : hourTimecardDto.getFringeStatus());
+						timecardIoService.updatePayCodes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getBatchId());
+					}
 				}
 				if ((error != null && !error.isEmpty())) {
 					hourTimecardDto.setMessage(error);

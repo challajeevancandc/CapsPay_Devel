@@ -459,35 +459,8 @@
 	   AND cpinp.Payroll_Input_Type='UPDATE_W4_EMPLOYEE' 
 	</select>
 	
-	<select id="getBatchDetails" parameterType="java.util.Map" resultType = "java.util.Map">
-		SELECT DISTINCT
-			pb.batch_description   AS batchDescription,
-			pb.Project_Location_id AS projectLocationId,
-			pb.Work_Start_Date     AS workStartDate,
-			CASE
-				WHEN pb.Batch_Status LIKE '%-ING' THEN
-					'Submitted'
-				WHEN Ig.is_finalized IS NULL THEN
-					Pb.batch_status
-				WHEN Ig.is_finalized = 0 THEN
-					'Pre-Invoiced'
-				WHEN Ig.is_sent_to_accounting = 1 THEN
-					'Sent to GL'
-				WHEN ig.is_ready_to_print =1 THEN
-					'READY TO PRINT'
-				WHEN Ig.is_checks_printed = 1 THEN
-					'Invoiced-cp'
-				WHEN Ig.is_finalized = 1 THEN
-					'Invoiced'
-				ELSE
-					Ig.status
-			END                 AS Batchstatus,
-			pb.Is_Deleted       AS isDeleted
-		FROM CapsPay.Pa_Batch pb WITH(NOLOCK)
-    	LEFT OUTER JOIN Capspay.Pr_Invoice inv ON Pb.invoice_id = Inv.invoice_id AND Inv.is_deleted = 0
-		LEFT OUTER JOIN Capspay.Pr_Invoice_Group ig ON Ig.invoice_group_id = Inv.invoice_group_id AND ig.Is_Deleted = 0
-		WHERE pb.batch_id=#{batchId}
-		  AND pb.project_id=#{projectId};
+	<select id="getBatchDetailsByBatchId" parameterType="java.util.Map" resultType = "java.util.Map">
+		EXEC CapsPay.usp_get_batch_details_by_batchId #{batchId}, #{projectId}, #{outputId};
 	</select>
 
 	<select id="updateBatchValidation" parameterType="java.lang.Long" resultType="java.util.Map">

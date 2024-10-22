@@ -622,6 +622,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardDay.setContractUnionScheduleOccupationId(hourTimecardGross.getContractUnionScheduleOccupationId());
 							timecardDay.setSickOrVacationHours(hourTimecardGross.getSickTimeHours()); 
 							timecardDay.setProjectLocationId(hourTimecardGross.getProjectLocationId());
+							timecardDay.setLocationId(hourTimecardGross.getLocationId());
 							timecardDay.setUpdateDatetime(timecardHeader.getUpdateDatetime());
 							timecardDay.setUpdateUser(timecardHeader.getUpdateUser());
 							
@@ -714,6 +715,10 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							if (hourTimecardGross.getLocationCode() != null && hourTimecardGross.getLocationCode().equals(HOMESTATE) && hourTimecardDto.getHomeStateLocationId() != null) {
 								timecardDay.setLocationId(hourTimecardDto.getHomeStateLocationId());
 								timecardDay.setProjectLocationId(hourTimecardDto.getHomeStateProjectLocationId());
+							}
+
+							if(hourTimecardGross.getLocationId()!=null && hourTimecardGross.getLocationId().compareTo(0) == 0){
+								timecardDay.setLocationId(null);
 							}
 							
 							//timecardDay.setDeleted(hourTimecardGross.getDeleted());
