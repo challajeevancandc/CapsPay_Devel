@@ -546,7 +546,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 				displayField : 'payPeriodSOW',
 				reference : 'payPeriodSOWCombo',
 				queryMode : 'local',
-				fieldLabel : " Pay Period SOW",
+				fieldLabel : 'Pay Period SOW',
 				maxWidth : 250,
 				name : 'payPeriodSOW',
 				bind : {
@@ -568,7 +568,15 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 				click : 'onAICPMemberChecked'
 				}
 			}]
-			},
+			},{
+				xtype : 'fieldcontainer',
+				margin : '3 0 0 0',
+				layout : {
+					type : 'hbox',
+					align : 'stretch',
+					pack : 'start',
+					labelSeparator : ''
+				},
 				items: [{
 					xtype : 'datefield',
 					fieldLabel : 'Pay Period Start Date',
@@ -598,7 +606,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					style: 'color: blue',
 					reference: 'payPeriodStartDateDay',
 				}]
-			}, ,{
+			},{
 				xtype : 'checkbox',
 				fieldLabel : 'Check per Timecard',
 				inputValue : 1,
