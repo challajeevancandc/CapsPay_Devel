@@ -1527,6 +1527,7 @@ AS
           CREATE NONCLUSTERED INDEX IX_#employee_work_days_Timecard_Header_Id_Work_Start_Date_Work_End_Date
             ON [dbo].[#employee_work_days] ([timecard_header_id], [work_start_date], [work_end_date])
 
+			 /*
           DECLARE @yeprocess BIT = 0;
 
           SET @yeprocess=CASE
@@ -1744,6 +1745,7 @@ AS
             ---------------------------------------------------------------Pool Sick Time End---------------------------------------------------------------------------------------------------------------------------------
             ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
             END;
+*/
 
           INSERT INTO #tmp_tch_id
           SELECT DISTINCT
