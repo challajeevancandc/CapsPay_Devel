@@ -222,7 +222,31 @@ BEGIN
                                                  NULL,
                                                  NULL,
                                                  @P_Pay_Date;
+												 
+												 
+	
+    DECLARE @emp_fed_id_latest TABLE
+    (
+        Eor_Employee_W4_Fed_Id BIGINT,
+        Eor_Employee_Id BIGINT,
+        Effective_DATE DATE
+    );
 
+    INSERT INTO @emp_fed_id_latest
+    (
+        Eor_Employee_W4_Fed_Id,
+        Eor_Employee_Id,
+        Effective_DATE
+    )											 
+select 
+     max(Eor_Employee_W4_Fed_Id) as Eor_Employee_W4_Fed_Id,
+        Eor_Employee_Id,
+        Effective_DATE as Effective_DATE 
+		from @emp_fed_id
+		group by 
+		  Eor_Employee_Id,
+		  Effective_DATE
+		  
     ;WITH eorEmployee
     AS (SELECT DISTINCT
                tch.Eor_Employee_Id,
@@ -452,7 +476,7 @@ WHERE ig.Is_Deleted = 0
                 ON paddr.Eor_Employee_Id = emp.Eor_Employee_Id
             LEFT JOIN employeeMailAddress maddr
                 ON maddr.Eor_Employee_Id = emp.Eor_Employee_Id
-            LEFT JOIN @emp_fed_id emp_w4_fed
+            LEFT JOIN @emp_fed_id_latest emp_w4_fed
                 ON emp_w4_fed.Eor_Employee_Id = emp.Eor_Employee_Id
             INNER JOIN @tmp_employee_pf emppf
                 ON emppf.Eor_Employee_Id = emp.Eor_Employee_Id
