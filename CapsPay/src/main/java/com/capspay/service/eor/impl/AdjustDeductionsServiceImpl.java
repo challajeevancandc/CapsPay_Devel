@@ -132,6 +132,7 @@ public class AdjustDeductionsServiceImpl extends ConcurrencyControllServiceUtili
 					if (timecardDeduction.getVendorId() == null || timecardDeduction.getVendorId() == 0) {
 						timecardDeduction.setVendorId(null);
 					}
+					timecardDeduction.setWireTemplateId(tcDed.getWireTemplateId());
 					timecardDeduction.setUpdateDatetime(new Date());
 					adjustDeductionsDao.updatePostTaxDeductions(timecardDeduction);
 					adjustDeductionsDao.updatePostTaxAdjustBillingDeductions(timecardDeduction.getDeductionTypeId(), timecardDeduction.getTimecardHeaderId(), timecardDeduction.getAmount().negate(), updateUser);
