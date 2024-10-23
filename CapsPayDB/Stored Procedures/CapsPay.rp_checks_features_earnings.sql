@@ -570,7 +570,7 @@ AS
                  tcg.work_end_date,
                  tcg.union_id,
                  loc.loc_code,
-                 szip.city,
+              --   szip.city,
                  pt.sort_order,
                  CONCAT(RTRIM(tcg.occ_desc), '-', pt.description),
                  (CASE
@@ -595,7 +595,7 @@ AS
 UPDATE  t 
 
 SET t.city=zip.city
-FROM #tworking1 t
+FROM #tWorkingerf t
 
 JOIN  CapsPay.Sick_Time_Accrual_Rule sr ON sr.state=t.work_state
 
@@ -642,12 +642,39 @@ AND zip.is_deleted=0 AND t.zip between zip.zip_from AND zip.zip_to
 				END;
 
       INSERT INTO #tWorkingerft
-      SELECT NULL,
+      SELECT 
+	         NULL,
              LAG(work_end_date)
                OVER (
                  PARTITION BY pay_sheet_id,union_number, work_state, earnings_description, rate, is_negative_adjustment
                  ORDER BY work_start_date, work_end_date, timecard_gross_id ) Prev_work_end_date,
-				*
+				 pay_sheet_id,             
+           timecard_gross_id,        
+		   prod_job_description ,    
+           work_start_date,         
+           work_end_date,         
+           union_number,         
+           work_state,          
+           city,                    
+           sort_order,               
+           earnings_description,    
+           tk1_name ,                
+           tk1_val,                 
+           units  ,                  
+           pen_units,                
+           rate ,                    
+           is_hide_rate,             
+           earnings_amount,          
+           client_check_stub_detail, 
+           eor_id,                   
+           cost_group_id,            
+           pay_card_gross_tk1_val,   
+           is_negative_adjustment , 
+		   mp1_units ,
+		   mp2_units ,
+		   Pay_Type_Code ,
+		   Is_Show_MP_Table
+		   
       FROM   #tWorkingerf
       ORDER  BY
         work_start_date,
