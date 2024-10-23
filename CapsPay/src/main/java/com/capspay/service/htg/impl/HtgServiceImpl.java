@@ -60,6 +60,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import com.capspay.dao.common.CommonDao;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -100,6 +101,9 @@ public class HtgServiceImpl implements HtgService
 	
 	@Autowired
 	private HtgCalculationDao htgCalculationDao;
+
+	@Autowired
+	CommonDao commonDao;
 	
 	int overrideMultiplier = 0;
 	
@@ -2191,6 +2195,7 @@ public class HtgServiceImpl implements HtgService
 	// Calculates Meal penalties based on rule setup 
 	public int calcMealPenalties(HtgTimecardHeaderDto tch,  HtgMpRule mpRule, HtgOtRule otRule, int mealDetailIndex, HtgTimecardDayDto tcd, BigDecimal hoursSincePriorMeal, int mealsWithPenalties, 
 			int mealNumber, BigDecimal runningTime, int isPayPremiumOt, int isSecondHalfMP, CrewTimeCardHtgDetails crewTimeCardHtgDetails) {
+		commonDao.saveAPILog("calcMealPenalties", "HtgServiceImpl : calcMealPenalties method starts with ", "tch:"+tch.getTimecardHeaderId()+" " , "");
 		BigDecimal temp = BigDecimal.ZERO;
 		HtgMpRuleDetail mealDetail=null;
 		List<HtgMpRuleDetail> dailyRuleDetails = mpRule.getMealDetailList().stream()
@@ -2208,23 +2213,27 @@ public class HtgServiceImpl implements HtgService
 		BigDecimal currentTime = BigDecimal.ZERO;
 		if(totalWeeklyMPs>0 && weeklyRuleDetails.size()>0 && weeklyMps.compareTo(weeklyRuleDetails.get(2).getElapsedMinMPs())>=0
 				&& weeklyMps.compareTo(weeklyRuleDetails.get(2).getElapsedMaxMPs())<=0) {
+			commonDao.saveAPILog("calcMealPenalties", "HtgServiceImpl : calcMealPenalties method with weekluRuleDetails 2 ", "tch:"+tch.getTimecardHeaderId()+" " , "");
 			mealDetail = weeklyRuleDetails.get(2);
 			excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours());
 			currentTime = runningTime.subtract(excess);
 			isWeeklyMeal3DetailsSet=1;
 		}else if(totalWeeklyMPs>0 && weeklyRuleDetails.size()>0 && weeklyMps.compareTo(weeklyRuleDetails.get(1).getElapsedMinMPs())>=0
 				&& weeklyMps.compareTo(weeklyRuleDetails.get(1).getElapsedMaxMPs())<=0){
+			commonDao.saveAPILog("calcMealPenalties", "HtgServiceImpl : calcMealPenalties method with weekluRuleDetails 1 ", "tch:"+tch.getTimecardHeaderId()+" " , "");
 			mealDetail = weeklyRuleDetails.get(1);
 			excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours());
 			currentTime = runningTime.subtract(excess);
 			isWeeklyMeal2DetailsSet=1;
 		}else if (totalWeeklyMPs>0 && weeklyRuleDetails.size()>0 && weeklyMps.compareTo(weeklyRuleDetails.get(0).getElapsedMinMPs())>=0
 				&& weeklyMps.compareTo(weeklyRuleDetails.get(0).getElapsedMaxMPs())<=0) {
+			commonDao.saveAPILog("calcMealPenalties", "HtgServiceImpl : calcMealPenalties method with weekluRuleDetails 0 ", "tch:"+tch.getTimecardHeaderId()+" " , "");
 			mealDetail = weeklyRuleDetails.get(0);
 			excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours());
 			currentTime = runningTime.subtract(excess);
 			isWeeklyMeal1DetailsSet=1;
 		}else {
+			commonDao.saveAPILog("calcMealPenalties", "HtgServiceImpl : calcMealPenalties method with weekluRuleDetails else block ", "tch:"+tch.getTimecardHeaderId()+" " , "");
 			mealDetail = dailyRuleDetails.get(mealDetailIndex);
 			excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours());
 			currentTime = runningTime.subtract(excess);
@@ -2281,6 +2290,7 @@ public class HtgServiceImpl implements HtgService
 						&& (new BigDecimal(elaspedMealPenalties+1).compareTo(weeklyRuleDetails.get(2).getElapsedMinMPs())>=0 
 								&& new BigDecimal(elaspedMealPenalties).compareTo(weeklyRuleDetails.get(2).getElapsedMaxMPs())<=0)
 						&& isWeeklyMeal3DetailsSet==0) {
+					commonDao.saveAPILog("calcMealPenalties", "HtgServiceImpl : calcMealPenalties method with excess weekluRuleDetails 2 ", "tch:"+tch.getTimecardHeaderId()+" " , "");
 					mealDetail = weeklyRuleDetails.get(2);
 					intervalList = mealDetail.getIntervalList();
 					excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours())
@@ -2295,6 +2305,7 @@ public class HtgServiceImpl implements HtgService
 						&& (new BigDecimal(elaspedMealPenalties+1).compareTo(weeklyRuleDetails.get(1).getElapsedMinMPs())>=0 
 								&& new BigDecimal(elaspedMealPenalties).compareTo(weeklyRuleDetails.get(1).getElapsedMaxMPs())<=0)
 						&& isWeeklyMeal2DetailsSet==0) {
+					commonDao.saveAPILog("calcMealPenalties", "HtgServiceImpl : calcMealPenalties method with excess weekluRuleDetails 1 ", "tch:"+tch.getTimecardHeaderId()+" " , "");
 					mealDetail = weeklyRuleDetails.get(1);
 					intervalList = mealDetail.getIntervalList();
 					excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours())
@@ -2309,6 +2320,7 @@ public class HtgServiceImpl implements HtgService
 						&& (new BigDecimal(elaspedMealPenalties+1).compareTo(weeklyRuleDetails.get(0).getElapsedMinMPs())>=0 
 								&& new BigDecimal(elaspedMealPenalties).compareTo(weeklyRuleDetails.get(0).getElapsedMaxMPs())<=0)
 						&& isWeeklyMeal1DetailsSet==0) {
+					commonDao.saveAPILog("calcMealPenalties", "HtgServiceImpl : calcMealPenalties method with excess weekluRuleDetails 0 ", "tch:"+tch.getTimecardHeaderId()+" " , "");
 					mealDetail = weeklyRuleDetails.get(0);
 					intervalList = mealDetail.getIntervalList();
 					excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours())
@@ -2343,10 +2355,10 @@ public class HtgServiceImpl implements HtgService
 				meal2Numbers++;
 				elaspedMealPenalties++;
 			}
-			
+			commonDao.saveAPILog("calcMealPenalties", "HtgServiceImpl : calcMealPenalties method with intervalList " + intervalList, "tch:"+tch.getTimecardHeaderId()+" " , "");
 			excess = excess.subtract(interval);
 			String intervalCode = intervalList.get(k).getIntervalCode();
-			
+			commonDao.saveAPILog("calcMealPenalties", "HtgServiceImpl : calcMealPenalties method with mealDetail.getNumIntervals() " + mealDetail.getNumIntervals(), "tch:"+tch.getTimecardHeaderId()+" " , "");
 			if (isFirstInterval) {
 				isFirstInterval = false;
 				
