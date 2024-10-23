@@ -1229,7 +1229,8 @@ BEGIN
             pay_nontaxable_units,
             hour_taxable_units,
             hour_nontaxable_units,
-            is_negative_adjustment
+            is_negative_adjustment,
+            rownum
         )
         SELECT #tmptx.pay_sheet_id,
                tx_type,
@@ -1245,7 +1246,8 @@ BEGIN
                pay_nontaxable_units,
                hour_taxable_units,
                hour_nontaxable_units,
-               is_negative_adjustment
+               is_negative_adjustment,
+               rownum
         FROM #tmptx
             JOIN
             (SELECT DISTINCT Pay_Sheet_Id FROM #tmp_gross_lines) tcg
@@ -1383,8 +1385,8 @@ BEGIN
         UPDATE tr
         SET ded_type_code = T1.tx_item,
             --  ded_cost_code = T1.cost_code,
-            Curr_ded_amount = T1.Current_deduction_amount,
-            Ytd_ded_amount = T1.Ytd_deduction_amount
+            Curr_ded_amount = T1.Current_deduction_amount
+        -- Ytd_ded_amount = T1.Ytd_deduction_amount
         FROM #tmpctab tr
             INNER JOIN #tmptx T1
                 ON tr.pay_sheet_id = T1.pay_sheet_id
@@ -1433,7 +1435,7 @@ BEGIN
                ERROR_MESSAGE();
     END CATCH;
 
-    --  temp tables and variables
+--  temp tables and variables
 
     DROP TABLE IF EXISTS #tmpkeys;
     DROP TABLE IF EXISTS Tmpkeys2;
