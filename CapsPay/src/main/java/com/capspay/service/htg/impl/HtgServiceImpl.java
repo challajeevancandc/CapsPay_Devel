@@ -61,6 +61,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import com.capspay.dao.common.CommonDao;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -99,6 +100,9 @@ public class HtgServiceImpl implements HtgService
 	
 	@Autowired
 	private HtgCalculationDao htgCalculationDao;
+
+	@Autowired
+	CommonDao commonDao;
 	
 	int overrideMultiplier = 0;
 	
@@ -2100,6 +2104,7 @@ public class HtgServiceImpl implements HtgService
 	// Calculates Meal penalties based on rule setup 
 	public int calcMealPenalties(HtgTimecardHeaderDto tch,  HtgMpRule mpRule, HtgOtRule otRule, int mealDetailIndex, HtgTimecardDayDto tcd, BigDecimal hoursSincePriorMeal, int mealsWithPenalties,
 			int mealNumber, BigDecimal runningTime, int isPayPremiumOt, int isSecondHalfMP,CrewTimeCardHtgDetails crewTimeCardHtgDetails) {
+		commonDao.saveAPILog("calcMealPenalties", "HtgServiceImpl : calcMealPenalties method starts with ", "tch:"+tch.getTimecardHeaderId()+" " , "");
 		BigDecimal temp = BigDecimal.ZERO;
 		HtgMpRuleDetail mealDetail=null;
 		List<HtgMpRuleDetail> dailyRuleDetails = mpRule.getMealDetailList().stream()
@@ -2117,23 +2122,27 @@ public class HtgServiceImpl implements HtgService
 		BigDecimal currentTime = BigDecimal.ZERO;
 		if(totalWeeklyMPs>0 && weeklyRuleDetails.size()>0 && weeklyMps.compareTo(weeklyRuleDetails.get(2).getElapsedMinMPs())>=0
 				&& weeklyMps.compareTo(weeklyRuleDetails.get(2).getElapsedMaxMPs())<=0) {
+			commonDao.saveAPILog("calcMealPenalties", "HtgServiceImpl : calcMealPenalties method with weekluRuleDetails 2 ", "tch:"+tch.getTimecardHeaderId()+" " , "");
 			mealDetail = weeklyRuleDetails.get(2);
 			excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours());
 			currentTime = runningTime.subtract(excess);
 			isWeeklyMeal3DetailsSet=1;
 		}else if(totalWeeklyMPs>0 && weeklyRuleDetails.size()>0 && weeklyMps.compareTo(weeklyRuleDetails.get(1).getElapsedMinMPs())>=0
 				&& weeklyMps.compareTo(weeklyRuleDetails.get(1).getElapsedMaxMPs())<=0){
+			commonDao.saveAPILog("calcMealPenalties", "HtgServiceImpl : calcMealPenalties method with weekluRuleDetails 1 ", "tch:"+tch.getTimecardHeaderId()+" " , "");
 			mealDetail = weeklyRuleDetails.get(1);
 			excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours());
 			currentTime = runningTime.subtract(excess);
 			isWeeklyMeal2DetailsSet=1;
 		}else if (totalWeeklyMPs>0 && weeklyRuleDetails.size()>0 && weeklyMps.compareTo(weeklyRuleDetails.get(0).getElapsedMinMPs())>=0
 				&& weeklyMps.compareTo(weeklyRuleDetails.get(0).getElapsedMaxMPs())<=0) {
+			commonDao.saveAPILog("calcMealPenalties", "HtgServiceImpl : calcMealPenalties method with weekluRuleDetails 0 ", "tch:"+tch.getTimecardHeaderId()+" " , "");
 			mealDetail = weeklyRuleDetails.get(0);
 			excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours());
 			currentTime = runningTime.subtract(excess);
 			isWeeklyMeal1DetailsSet=1;
 		}else {
+			commonDao.saveAPILog("calcMealPenalties", "HtgServiceImpl : calcMealPenalties method with weekluRuleDetails else block ", "tch:"+tch.getTimecardHeaderId()+" " , "");
 			mealDetail = dailyRuleDetails.get(mealDetailIndex);
 			excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours());
 			currentTime = runningTime.subtract(excess);
@@ -2185,48 +2194,51 @@ public class HtgServiceImpl implements HtgService
 			goldTime=goldHours;
 		}
 		while (excess.compareTo(BigDecimal.ZERO) > 0) {
-			if(weeklyRuleDetails!=null && weeklyRuleDetails.size()>0) {
-				if(weeklyRuleDetails.get(2).getElapsedMinHours().compareTo(BigDecimal.ZERO)>0 && elaspedMealPenalties>totalWeeklyMPs
-						&& (new BigDecimal(elaspedMealPenalties+1).compareTo(weeklyRuleDetails.get(2).getElapsedMinMPs())>=0 
-								&& new BigDecimal(elaspedMealPenalties).compareTo(weeklyRuleDetails.get(2).getElapsedMaxMPs())<=0)
-						&& isWeeklyMeal3DetailsSet==0) {
+			if (weeklyRuleDetails != null && weeklyRuleDetails.size() > 0) {
+				if (weeklyRuleDetails.get(2).getElapsedMinHours().compareTo(BigDecimal.ZERO) > 0 && elaspedMealPenalties > totalWeeklyMPs
+						&& (new BigDecimal(elaspedMealPenalties + 1).compareTo(weeklyRuleDetails.get(2).getElapsedMinMPs()) >= 0
+						&& new BigDecimal(elaspedMealPenalties).compareTo(weeklyRuleDetails.get(2).getElapsedMaxMPs()) <= 0)
+						&& isWeeklyMeal3DetailsSet == 0) {
+					commonDao.saveAPILog("calcMealPenalties", "HtgServiceImpl : calcMealPenalties method with excess weekluRuleDetails 2 ", "tch:"+tch.getTimecardHeaderId()+" " , "");
 					mealDetail = weeklyRuleDetails.get(2);
 					intervalList = mealDetail.getIntervalList();
 					excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours())
-							.subtract(new BigDecimal(elaspedMealPenalties-totalWeeklyMPs).multiply(interval));
+							.subtract(new BigDecimal(elaspedMealPenalties - totalWeeklyMPs).multiply(interval));
 					currentTime = runningTime.subtract(excess);
 					invadedTime = excess;
-					meal1UsedInterals=0;
+					meal1UsedInterals = 0;
 					k = 0;
-					isWeeklyMeal3DetailsSet=1;
-					
-				}else if(weeklyRuleDetails.get(1).getElapsedMinHours().compareTo(BigDecimal.ZERO)>0 && elaspedMealPenalties>totalWeeklyMPs
-						&& (new BigDecimal(elaspedMealPenalties+1).compareTo(weeklyRuleDetails.get(1).getElapsedMinMPs())>=0 
-								&& new BigDecimal(elaspedMealPenalties).compareTo(weeklyRuleDetails.get(1).getElapsedMaxMPs())<=0)
-						&& isWeeklyMeal2DetailsSet==0) {
+					isWeeklyMeal3DetailsSet = 1;
+
+				} else if (weeklyRuleDetails.get(1).getElapsedMinHours().compareTo(BigDecimal.ZERO) > 0 && elaspedMealPenalties > totalWeeklyMPs
+						&& (new BigDecimal(elaspedMealPenalties + 1).compareTo(weeklyRuleDetails.get(1).getElapsedMinMPs()) >= 0
+						&& new BigDecimal(elaspedMealPenalties).compareTo(weeklyRuleDetails.get(1).getElapsedMaxMPs()) <= 0)
+						&& isWeeklyMeal2DetailsSet == 0) {
+					commonDao.saveAPILog("calcMealPenalties", "HtgServiceImpl : calcMealPenalties method with excess weekluRuleDetails 1 ", "tch:"+tch.getTimecardHeaderId()+" " , "");
 					mealDetail = weeklyRuleDetails.get(1);
 					intervalList = mealDetail.getIntervalList();
 					excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours())
-							.subtract(new BigDecimal(elaspedMealPenalties-totalWeeklyMPs).multiply(interval));
+							.subtract(new BigDecimal(elaspedMealPenalties - totalWeeklyMPs).multiply(interval));
 					currentTime = runningTime.subtract(excess);
 					invadedTime = excess;
-					meal2UsedInterals=0;
+					meal2UsedInterals = 0;
 					k = 0;
-					isWeeklyMeal2DetailsSet=1;
-					
-				}else if (weeklyRuleDetails.get(0).getElapsedMinHours().compareTo(BigDecimal.ZERO)>0 && elaspedMealPenalties>totalWeeklyMPs
-						&& (new BigDecimal(elaspedMealPenalties+1).compareTo(weeklyRuleDetails.get(0).getElapsedMinMPs())>=0 
-								&& new BigDecimal(elaspedMealPenalties).compareTo(weeklyRuleDetails.get(0).getElapsedMaxMPs())<=0)
-						&& isWeeklyMeal1DetailsSet==0) {
+					isWeeklyMeal2DetailsSet = 1;
+
+				} else if (weeklyRuleDetails.get(0).getElapsedMinHours().compareTo(BigDecimal.ZERO) > 0 && elaspedMealPenalties > totalWeeklyMPs
+						&& (new BigDecimal(elaspedMealPenalties + 1).compareTo(weeklyRuleDetails.get(0).getElapsedMinMPs()) >= 0
+						&& new BigDecimal(elaspedMealPenalties).compareTo(weeklyRuleDetails.get(0).getElapsedMaxMPs()) <= 0)
+						&& isWeeklyMeal1DetailsSet == 0) {
+					commonDao.saveAPILog("calcMealPenalties", "HtgServiceImpl : calcMealPenalties method with excess weekluRuleDetails 0 ", "tch:"+tch.getTimecardHeaderId()+" " , "");
 					mealDetail = weeklyRuleDetails.get(0);
 					intervalList = mealDetail.getIntervalList();
 					excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours())
-							.subtract(new BigDecimal(elaspedMealPenalties-totalWeeklyMPs).multiply(interval));
+							.subtract(new BigDecimal(elaspedMealPenalties - totalWeeklyMPs).multiply(interval));
 					currentTime = runningTime.subtract(excess);
 					invadedTime = excess;
-					meal1UsedInterals=0;
+					meal1UsedInterals = 0;
 					k = 0;
-					isWeeklyMeal1DetailsSet=1;
+					isWeeklyMeal1DetailsSet = 1;
 				}
 			}
 
@@ -2244,7 +2256,7 @@ public class HtgServiceImpl implements HtgService
 					break;
 				}
 			}
-			
+
 			if (mealNumber == 0) {
 				meal1Numbers++;
 				elaspedMealPenalties++;
@@ -2252,24 +2264,24 @@ public class HtgServiceImpl implements HtgService
 				meal2Numbers++;
 				elaspedMealPenalties++;
 			}
-			
+			commonDao.saveAPILog("calcMealPenalties", "HtgServiceImpl : calcMealPenalties method with intervalList " + intervalList, "tch:"+tch.getTimecardHeaderId()+" " , "");
 			excess = excess.subtract(interval);
 			String intervalCode = intervalList.get(k).getIntervalCode();
-			
+			commonDao.saveAPILog("calcMealPenalties", "HtgServiceImpl : calcMealPenalties method with mealDetail.getNumIntervals() " + mealDetail.getNumIntervals(), "tch:"+tch.getTimecardHeaderId()+" " , "");
 			if (isFirstInterval) {
 				isFirstInterval = false;
-				
+
 				if (interval2.compareTo(BigDecimal.ZERO) > 0) {
 					interval = interval2;
 				}
 			}
-			
+
 			// For Flat penalty
 			if ("F".equals(intervalCode)) {
 				mpAmount = mpAmount.add(intervalList.get(k).getIntervalAmount());
 			} else {
 				BigDecimal rate = tcd.getHourlyPayRate();
-				
+
 				if (intervalCode.startsWith("PAY")) {
 					// Pay1X, Pay2X, Pay3X, PAY15
 
@@ -2288,26 +2300,26 @@ public class HtgServiceImpl implements HtgService
 				} else {
 					// PR - Prevailing Rate - Find the OT grid rate for the hour worked.
 					// Get multiplier at this time
-					if(isSecondHalfMP==1
-						&& crewTimeCardHtgDetails.getIsGoldTimeSupported() == 1
-						&& otRule.getIsGoldOnElapsed() == 1
-						&& otRule.getGoldTimeAfterHours().compareTo(BigDecimal.ZERO) > 0
-						&& crewTimeCardHtgDetails.getTotalHours().compareTo(otRule.getGoldTimeAfterHours()) > 0) {
-						if(goldTime.compareTo(BigDecimal.ZERO)>0){
-							currentMultiplier = otRule.getOtRuleMultiplierDetailList().get(otRule.getOtRuleMultiplierDetailList().size()-1).getRuleMultiplier();
-						}else{
+					if (isSecondHalfMP == 1
+							&& crewTimeCardHtgDetails.getIsGoldTimeSupported() == 1
+							&& otRule.getIsGoldOnElapsed() == 1
+							&& otRule.getGoldTimeAfterHours().compareTo(BigDecimal.ZERO) > 0
+							&& crewTimeCardHtgDetails.getTotalHours().compareTo(otRule.getGoldTimeAfterHours()) > 0) {
+						if (goldTime.compareTo(BigDecimal.ZERO) > 0) {
+							currentMultiplier = otRule.getOtRuleMultiplierDetailList().get(otRule.getOtRuleMultiplierDetailList().size() - 1).getRuleMultiplier();
+						} else {
 							currentMultiplier = getCurrentMultiplier(currentTime, otRule, crewTimeCardHtgDetails);
 						}
-					}else {
+					} else {
 						currentMultiplier = getCurrentMultiplier(currentTime, otRule, crewTimeCardHtgDetails);
 					}
 					// Check for OT Premium multiplier
-					if(crewTimeCardHtgDetails.getOtPremiumMultiplierList()!=null && !crewTimeCardHtgDetails.getOtPremiumMultiplierList().isEmpty()) {
+					if (crewTimeCardHtgDetails.getOtPremiumMultiplierList() != null && !crewTimeCardHtgDetails.getOtPremiumMultiplierList().isEmpty()) {
 						for (HtgOtPremiumMultiplierDto htgOtPremiumMultiplierDto : crewTimeCardHtgDetails.getOtPremiumMultiplierList()) {
 							if (currentMultiplier.compareTo(htgOtPremiumMultiplierDto.getMultiplier()) == 0) {
-								if(tch.getGuaranteeHours().compareTo(currentTime)==-1 || tch.getGuaranteeHours().compareTo(currentTime)==0) {
+								if (tch.getGuaranteeHours().compareTo(currentTime) == -1 || tch.getGuaranteeHours().compareTo(currentTime) == 0) {
 									currentMultiplier = htgOtPremiumMultiplierDto.getOtPremiumMultiplier();
-								}else if((tch.getGuaranteeHours().compareTo(currentTime)==1) && (tcd.getGridConsecutiveDay()==6 || tcd.getGridConsecutiveDay()==7)){
+								} else if ((tch.getGuaranteeHours().compareTo(currentTime) == 1) && (tcd.getGridConsecutiveDay() == 6 || tcd.getGridConsecutiveDay() == 7)) {
 									currentMultiplier = htgOtPremiumMultiplierDto.getOtPremiumMultiplier();
 								}
 							}
@@ -2315,37 +2327,37 @@ public class HtgServiceImpl implements HtgService
 					}
 					if (intervalCode.startsWith("PR")) {
 						if (intervalCode.endsWith(STR_X)) {
-							currentMultiplier  = currentMultiplier.divide(MULTIPLIER_100X, 6, RoundingMode.HALF_UP);
+							currentMultiplier = currentMultiplier.divide(MULTIPLIER_100X, 6, RoundingMode.HALF_UP);
 							temp = rate.multiply(new BigDecimal(intervalCode.substring(2, intervalCode.indexOf(STR_X))));
 							temp = temp.multiply(currentMultiplier);
 						} else if (intervalCode.endsWith("XP")) {
 							if (tch.getGuaranteeHours().compareTo(BigDecimal.ZERO) == 0 || tch.getRateUnit().equals(RATE_UNIT_HOUR)) {
 								// Assuming hourly rate
 								temp = tch.getNegotiationRate();
-								
+
 								// Make it as premium pay if not selected.
 								temp = temp.multiply(new BigDecimal("1.1"));
 							} else {
 								temp = tch.getNegotiationRate().divide(tch.getGuaranteeHours(), 6, RoundingMode.HALF_UP);
 							}
-							
+
 							temp = temp.multiply(new BigDecimal("3"));
-							
-						} else {							
+
+						} else {
 							// PR -- >1X
-							currentMultiplier  = currentMultiplier.divide(MULTIPLIER_100X, 6, RoundingMode.HALF_UP);
+							currentMultiplier = currentMultiplier.divide(MULTIPLIER_100X, 6, RoundingMode.HALF_UP);
 							temp = rate.multiply(currentMultiplier);
 						}
-						
+
 						// Prevailing Rate + Fixed Amount
 						if (intervalCode.endsWith("+F")) {
 							// Flat
 							temp = temp.add(intervalList.get(k).getIntervalAmount());
 						}
 					}
-					
+
 				}
-				
+
 				if (intervalList.get(k).getIsPayHour() == 1) {
 					//Pay is for a "Full" Hour/Amount per Interval
 					mpAmount = mpAmount.add(temp);
@@ -2355,15 +2367,16 @@ public class HtgServiceImpl implements HtgService
 					mpAmount = mpAmount.add(temp);
 				}
 			}
-		
+
 
 			if(goldTime.compareTo(BigDecimal.ZERO)<=0){
 				currentTime = currentTime.add(interval);
 			}
+
 			goldTime=goldTime.subtract(interval);
 			//Once the Last Interval has been reached, continue to use it
 			if ((k+1) < mealDetail.getNumIntervals()) {
-				 k++;
+				 	k++;
 			}
 		}
 		
