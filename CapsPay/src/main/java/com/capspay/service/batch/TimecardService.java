@@ -46,7 +46,7 @@ public interface TimecardService {
 
 	void saveOrUpdateLookupEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId, Long timecardHeaderId, String checkMemo, Integer updateUser, Integer contractId, Integer unionLocalId, Integer eorEmployeeId, Integer timecardTypeId, Integer isSickTimeAccrual) throws Exception;
 
-	List<CrewTimecardHeaderDto> getCrewTimecardDtoList(Long batchId, Integer userId, Boolean onlyFlaggedTc) throws Exception;
+	List<CrewTimecardHeaderDto> getCrewTimecardDtoList(Long batchId, Integer userId, Boolean onlyFlaggedTc, String batchStatus) throws Exception;
 
 	public void updateBatchStatus(Long batchId, Integer updateUserId, String batchStatus);
 
@@ -119,7 +119,7 @@ public interface TimecardService {
 
 	void updateTimeCardStatusFirst(TimecardPaidGrossHeaderDto timecardHeaderDto, Integer queueStatus) throws Exception;
 
-	void computeBatchNotifier(List<Long> timecardHeaderIds, Integer updateUser, Integer projectId) throws Exception;
+	Boolean computeBatchNotifier(List<Long> timecardHeaderIds, Integer updateUser, Integer projectId) throws Exception;
 
 	Map<String, Integer> checkTimecardsComputed(Long batchId) throws Exception;
 }

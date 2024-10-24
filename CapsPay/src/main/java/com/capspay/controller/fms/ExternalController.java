@@ -5985,6 +5985,9 @@ public class ExternalController extends ErrorHandlingController {
         PayrollInput payrollInput = new PayrollInput();
         Map<String, Object> timecardResponse;
         TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
+        boolean isErrored = false;
+        List<TimeCardMessageDto> messageList = new ArrayList<TimeCardMessageDto>();
+        List<MessageDto> htgMessageList = new ArrayList<MessageDto>();
 
         Long timecardHeaderId = null;
         String source = null;
@@ -6071,6 +6074,39 @@ public class ExternalController extends ErrorHandlingController {
                     payrollInput.setPayrollInputSent(mapper.writeValueAsString(timecardResponses));
                     payrollInput.setIsProcessed(1);
                     if( !CapsPayOneSource.equalsIgnoreCase(source)){
+                        if (timecardHeaderDto.getMessageList() != null && !timecardHeaderDto.getMessageList().isEmpty()) {
+                            // read HTG messages
+                            htgMessageList = timecardHeaderDto.getMessageList();
+                            TimeCardMessageDto htgDto;
+                            for (MessageDto htgMessage : htgMessageList) {
+                                if(htgMessage.getMessage().contains("Client COI is expired")) {
+                                    continue;
+                                }
+                                htgDto = new TimeCardMessageDto();
+                                htgDto.setBatchId(timecardHeaderDto.getBatchId());
+                                htgDto.setTimecardHeaderId(timecardHeaderId);
+                                htgDto.setSSN(timecardHeaderDto.getSsn());
+                                htgDto.setCreatedOn(new Date());
+                                htgDto.setProcessType("HTG");
+                                if (htgMessage.getIsError() == 1 || timecardHeaderDto.getIsSucces() == 0) {
+                                    htgDto.setSeverity("E");
+                                    isErrored = true;
+                                } else {
+                                    htgDto.setSeverity("W");
+                                }
+                                if(htgMessage.getMessage().contains("is expired. Please select another job title")) {
+                                    continue;
+                                }else {
+                                    htgDto.setComputeMessage(timecardHeaderDto.getFirstName() + " " + timecardHeaderDto.getLastName() + " FOR " + timecardHeaderDto.getStartOfWeek() + " - " + htgMessage.getMessage());
+                                }
+                                htgDto.setDeleted(0);
+                                htgDto.setUpdateUser(updateUser);
+                                if(!(htgMessage.getMessage().equalsIgnoreCase(ApplicationConstants.HOME_PLAN_CONTRACT))) {
+                                    messageList.add(htgDto);
+                                }
+                            }
+                            timecardService.insertHtgMessages(messageList);
+                        }
                         if(isSuccess){
                             timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, TimecardHeaderStatusUtils.getStatusValue("PROCESSED"));
                         }else{
@@ -6098,6 +6134,10 @@ public class ExternalController extends ErrorHandlingController {
             payrollInput.setIsErrored(1);
             payrollInput.setIsProcessed(0);
             payrollInput.setException(e.getMessage());
+
+            if(!CapsPayOneSource.equalsIgnoreCase(source)){
+                timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, TimecardHeaderStatusUtils.getStatusValue("ERRORED"));
+            }
         }
         if(CommonUtil.nullCheck(payrollInput.getPayrollInputId())!=0) {
             payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
@@ -7346,10 +7386,11 @@ public class ExternalController extends ErrorHandlingController {
 
     @RequestMapping(value = "/externalController/computeBatch", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
-    List<Map<String, Object>>  computeBatch(Long batchId, Integer userId) throws Exception {
+    List<Map<String, Object>>  computeBatch(Long batchId, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, Integer isClientUser, Integer pageSize, Integer userId, Boolean onlyFlaggedTc, String batchStatus) throws Exception {
         List<Map<String, Object>> response = new ArrayList<>();
         try {
-            response =  timecardController.computeBatchNotifier(batchId, userId);
+            response = timecardController.computeBatchNotifier(batchId, isShowFlagged, isShowErrored, isShowNotes, startIndex, isClientUser, pageSize,
+                    userId, onlyFlaggedTc, batchStatus);
         } catch (Exception e) {
             throw e;
         }

@@ -372,21 +372,23 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				var isShowFlagged = me.lookupReference('cbFlagged').getValue();
 				var isShowErrored = me.lookupReference('cbErrors').getValue();
 				var isShowNotes = me.lookupReference('cbNotes').getValue();
+				var batchStatus = me.batchStatus;
 
 				var paramsObject = {
 					'batchId' : headerBatchId,
 					'userId' : Helper.getLoginUserId(),
-					// 'isShowFlagged' : isShowFlagged == false ? null : 1,
-					// 'isShowErrored' : isShowErrored == false ? null : 1,
-					// 'isShowNotes' : isShowNotes == false ? null : 1,
-					// 'isClientUser' : Helper.isClientUser() == false ? 0 : 1,
-					// 'onlyFlaggedTc' : me.lookupReference('cbFlagged').getValue() ? 1 : 0,
-					// 'startIndex' : 0,
-					// 'pageSize' : 100
+					'isShowFlagged' : isShowFlagged == false ? null : 1,
+					'isShowErrored' : isShowErrored == false ? null : 1,
+					'isShowNotes' : isShowNotes == false ? null : 1,
+					'isClientUser' : Helper.isClientUser() == false ? 0 : 1,
+					'onlyFlaggedTc' : me.lookupReference('cbFlagged').getValue() ? 1 : 0,
+					'startIndex' : 0,
+					'pageSize' : 100,
+					'batchStatus' : batchStatus
 				};
 				if (me.getStore('timecardList').getCount() > 0) {
 					me.lookupReference('titleInfo').setText(batchType + " Batch " + headerBatchId + " Computing");
-					me.sendAjaxRequestForComputeBatch('timecardController/computeBatchNotifier', paramsObject);
+					me.sendAjaxRequestForComputeBatch('timecardController/computeBatchNotifier', paramsObject,batchStatus);
 				} else {
 					Helper.showMessage('Error', "There are no timecards in this batch - cannot compute.", null, Ext.MessageBox.ERROR);
 				}
@@ -518,7 +520,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		});
 	},*/
 
-	sendAjaxRequestForComputeBatch : function(serviceUrl, paramsObject) {
+	sendAjaxRequestForComputeBatch : function(serviceUrl, paramsObject, batchStatus) {
 		var me = this;
 		var loadMsg = 'calculating batch ' + paramsObject.batchId + ', please wait...';
 		me.myMask = new Ext.LoadMask({
@@ -534,7 +536,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			method : 'POST',
 			params : paramsObject,
 			success : function(response) {
-				me.checkTimecardsComputed(headerBatchId,me.myMask);
+				me.checkTimecardsComputed(headerBatchId,me.myMask, batchStatus);
 			},
 			failure : function(response) {
 				if (response.responseText) {
@@ -4440,16 +4442,17 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 		}, 10000);
 	},
 
-	checkTimecardsComputed: function(batchId, myMask) {
+	checkTimecardsComputed: function(batchId, myMask, batchStatus) {
 		var me = this;
 		var paramsObject = {
 			'batchId' : batchId,
-			'userId' : Helper.getLoginUserId()
+			'userId' : Helper.getLoginUserId(),
+			'batchStatus' : batchStatus
 		};
-		Ext.Ajax.setTimeout(360000);
+		Ext.Ajax.setTimeout(300000);
 		Ext.Ajax.request({
 			url : 'timecardController/checkTimecardsComputed',
-			timeout : 360000, // 120 seconds
+			timeout : 300000, // 5 minutes
 			method : 'POST',
 			params : paramsObject,
 			success : function(response) {

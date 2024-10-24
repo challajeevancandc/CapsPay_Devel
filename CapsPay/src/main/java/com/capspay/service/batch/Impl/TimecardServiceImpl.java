@@ -897,10 +897,12 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	 */
 
 	@Override
-	public List<CrewTimecardHeaderDto> getCrewTimecardDtoList(Long batchId, Integer userId, Boolean onlyFlaggedTc) throws Exception {
+	public List<CrewTimecardHeaderDto> getCrewTimecardDtoList(Long batchId, Integer userId, Boolean onlyFlaggedTc, String batchStatus) throws Exception {
 		List<CrewTimecardHeaderDto> crewTimecardDtoList = new ArrayList<CrewTimecardHeaderDto>();
 		try {
-			String batchStatus = batchDao.getBatchStatus(batchId);
+			if("".equalsIgnoreCase(CommonUtil.nullCheck(batchStatus))){
+				batchStatus = batchDao.getBatchStatus(batchId);
+			}
 			if (batchStatus.equals("Open") || batchStatus.equals("Submitted") || batchStatus.equals("Completed-ING")) {
 				crewTimecardDtoList = crewTimecardDao.getCrewTimecardHeaderDetailListByBatch(batchId);
 			}
@@ -1655,10 +1657,11 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	}
 
 	@Override
-	public void computeBatchNotifier (List<Long> timecardHeaderIds, Integer updateUser, Integer projectId) throws Exception{
+	public Boolean computeBatchNotifier (List<Long> timecardHeaderIds, Integer updateUser, Integer projectId) throws Exception{
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		String userId = updateUser+"";
 		String response= "";
+		Boolean isSent = false;
 		try {
 			logger.info("computeBatchNotification - Started");
 			String apiUrl = environment.getProperty("COMPUTE_BATCH_URL");
@@ -1717,7 +1720,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				response = restTemplate.exchange(apiUrlWithParams, HttpMethod.POST, requestEntity, String.class).getBody();
 				logger.info("callNotifierApi - response : " + response);
 				commonDao.saveAPILog(methodName, "Response", "response =" + response, userId);
-
+				if (response != null && !response.isEmpty()) {
+					isSent = true;
+				}
 			}else{
 				commonDao.saveAPILog(methodName, "ComputeNotifierException", "API KEY "+apiKey == null ? "NOT FOUND" : "FOUND" + "API URL "+ apiUrl == null ? "NOT FOUND" : "FOUND" , userId);
 			}
@@ -1726,28 +1731,23 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 			commonDao.saveAPILog(methodName, "ComputeNotifierException", "Exception Message : " + ExceptionUtils.getStackTrace(e), userId);
 		}
+		return isSent;
 	}
 
 	@Override
 	public Map<String, Integer> checkTimecardsComputed(Long batchId) throws Exception{
 		try{
-			int counter = 0;
 			while (true) {
 				Map<String, Integer> result = timecardDao.checkTimecardsComputed(batchId);
 				Integer queued = CommonUtil.nullCheck(result.get("queued"));
 				Integer running = CommonUtil.nullCheck(result.get("running"));
 
-				if (counter == 10 || (queued == 0 && running == 0)) {
+				if (queued == 0 && running == 0) {
 					return result;
 				}
-
-				counter++;
-
-				// Sleep for 3 seconds before checking again
-				Thread.sleep(3000);
+				// Sleep for 2 seconds before checking again
+				Thread.sleep(2000);
 			}
-
-
 		}catch (Exception e){
 			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 			throw e;
