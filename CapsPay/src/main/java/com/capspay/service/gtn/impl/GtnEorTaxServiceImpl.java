@@ -496,17 +496,19 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 								for (int i = 0; i < gtnData.getCalculatedTaxList().size(); i ++) {
 
 									GtnCalculatedTaxData calculatedTaxData = gtnData.getCalculatedTaxList().get(i);
-									// FEDERAL TAXES
-									if ("00-000-0000-FIT-000".equalsIgnoreCase(calculatedTaxData.getTaxId()) && !calculatedTaxData.getTaxPayType().equalsIgnoreCase("SUPPLEMENTAL")) {
-										fitPosition = i;
-                                        boolean includeGtlIncomeInFIT = certificatesList.get(0).getIncludeGTLIncomeInFIT() == 1;
-									    //ste.setOption(OptionType.INCLUDE_GTL_INCOME_IN_FIT, includeGtlIncomeInFIT);
-									}
-									// STATE TAXES
-									if (calculatedTaxData.getTaxId() != null
-											&& gtnData.getResLocationCode() != null && calculatedTaxData.getTaxId().subSequence(0, 2).equals(gtnData.getResStateCode())
-											&&	calculatedTaxData.getTaxId().contains("-SIT-") && !calculatedTaxData.getTaxPayType().equalsIgnoreCase("SUPPLEMENTAL")) {
-										sitPosition = i;
+									if(calculatedTaxData!=null){
+										// FEDERAL TAXES
+										if ("00-000-0000-FIT-000".equalsIgnoreCase(calculatedTaxData.getTaxId()) && !calculatedTaxData.getTaxPayType().equalsIgnoreCase("SUPPLEMENTAL")) {
+											fitPosition = i;
+											boolean includeGtlIncomeInFIT = certificatesList.get(0).getIncludeGTLIncomeInFIT() == 1;
+											//ste.setOption(OptionType.INCLUDE_GTL_INCOME_IN_FIT, includeGtlIncomeInFIT);
+										}
+										// STATE TAXES
+										if (calculatedTaxData.getTaxId() != null
+												&& gtnData.getResLocationCode() != null && calculatedTaxData.getTaxId().subSequence(0, 2).equals(gtnData.getResStateCode())
+												&& calculatedTaxData.getTaxId().contains("-SIT-") && !calculatedTaxData.getTaxPayType().equalsIgnoreCase("SUPPLEMENTAL")) {
+											sitPosition = i;
+										}
 									}
 								}
 							}

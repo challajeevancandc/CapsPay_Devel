@@ -593,10 +593,11 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				throw e;
 			}
 			if(!crewTimecardDto.getMessageList().isEmpty()) {
-			if(crewTimecardDto.getMessageList().get(0).getMessage().equals("PLEASE ENTER IN/OUT TIMES FOR NON EXEMPT EMPLOYEES")) {
-				return crewTimecardDto;
+				MessageDto MessageList = crewTimecardDto.getMessageList().get(0);
+				if (MessageList != null && ("PLEASE ENTER IN/OUT TIMES FOR NON EXEMPT EMPLOYEES").equalsIgnoreCase(MessageList.getMessage())) {
+					return crewTimecardDto;
+				}
 			}
-		}
 		String isAdjustmentBatch = timecardDao.checkBatchIsAdjustment(crewTimecardDto.getBatchId()); 
 		String inActiveExpenses = null;
 		if(isAdjustmentBatch == null) {

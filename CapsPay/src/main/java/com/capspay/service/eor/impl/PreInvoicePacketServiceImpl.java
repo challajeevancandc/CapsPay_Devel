@@ -219,7 +219,8 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 
 					//If files not available on Capspay-directory then below process will re-generate them
 					if(reportFilesMap.keySet()!=null) {
-						for(String batchFile : reportFilesMap.keySet()) {
+						for(Map.Entry<String, String> entry : reportFilesMap.entrySet()) {
+							String batchFile = entry.getKey();
 
 							File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), reportFilesMap.get(batchFile) + ".pdf");
 							if (!resultFile.exists()) {

@@ -1018,9 +1018,10 @@ public class GtnController  extends ErrorHandlingController {
 		if (!fileName.matches(regex)) {
 			throw new Exception("In valid File");
 		}
+		InputStream inputStream = null;
 		try { 
 			File file = new File(environment.getProperty("FILESERVER_OUTPATH"), escapeHtml(fileName));
-			InputStream inputStream = new FileInputStream(file);
+			inputStream = new FileInputStream(file);
 			if (fileName.contains(".zip")) {
 				response.setContentType("application/zip");
 			} else {
@@ -1029,13 +1030,16 @@ public class GtnController  extends ErrorHandlingController {
 			response.setHeader("Content-Disposition", "attachment; filename=" + fileName);
 			IOUtils.copy(inputStream, response.getOutputStream());
 			response.flushBuffer();
-			inputStream.close();
 			if (fileName.contains(".zip")) {
 				file.delete();
 			}
 			logger.debug("Your file has been generated!");
 		} catch (Exception e) {
 			throw new Exception("Error while uploading file");
+		}finally {
+			if(inputStream != null) {
+				inputStream.close();
+			}
 		}
 	}
 	

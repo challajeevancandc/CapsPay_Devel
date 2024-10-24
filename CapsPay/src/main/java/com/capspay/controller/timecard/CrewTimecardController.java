@@ -149,9 +149,12 @@ public class CrewTimecardController extends ErrorHandlingController  {
 				hourTimecardService.deleteTimecardMessages(params);	
 			}
 			crewTimecardHeaderDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardHeaderDto,htgLog);
-			if(!crewTimecardHeaderDto.getMessageList().isEmpty()) {
-				if(crewTimecardHeaderDto.getMessageList().get(0).getMessage().equals("PLEASE ENTER IN/OUT TIMES FOR NON EXEMPT EMPLOYEES")) {
-					return crewTimecardHeaderDto;
+			if(crewTimecardHeaderDto!=null && crewTimecardHeaderDto.getMessageList()!=null) {
+				if(!crewTimecardHeaderDto.getMessageList().isEmpty()) {
+				MessageDto MessageList=	crewTimecardHeaderDto.getMessageList().get(0);
+					if (MessageList!=null && ("PLEASE ENTER IN/OUT TIMES FOR NON EXEMPT EMPLOYEES").equalsIgnoreCase(MessageList.getMessage())) {
+						return crewTimecardHeaderDto;
+					}
 				}
 			}
 			Map<String, Object> input = new HashMap<String, Object>();

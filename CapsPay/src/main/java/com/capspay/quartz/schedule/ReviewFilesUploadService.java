@@ -175,7 +175,8 @@ public class ReviewFilesUploadService {
 			commonDao.saveAPILog(methodName, step,uploadCount+" Batch(es) Timecard started to Send to IPCP", updateUser.toString());
 			uploadCount=0;
 			failCount=0;
-			for(long batchId : batchMap.keySet()) {
+			for(Map.Entry<Long, Integer> entry : batchMap.entrySet() ) {
+				Long batchId=entry.getKey();
 				try {
 					if(batchMap.get(batchId)==1) {
 						obj = payrollInputDao.getJsonforBatchTimecarsds(batchId);
