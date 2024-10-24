@@ -136,5 +136,5 @@ public interface TimecardDao {
 
 	List<Map<String, Object>> getTimecardHedaerIdList(Long batchId) throws Exception;
 
-	Map<String, Integer> checkTimecardsComputed(Long batchId) throws Exception;
+	Map<String, Integer> checkTimecardsComputed(Long batchId, int count) throws Exception;
 }
