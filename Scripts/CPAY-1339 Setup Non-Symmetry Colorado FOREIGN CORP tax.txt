@@ -1,7 +1,7 @@
 IF NOT EXISTS ( SELECT 1
 			FROM CapsPay.Pr_Tax_Type
 			WHERE Tax_Type = '08-000-0000-SIT-CORP'
-				AND Description = 'COLORADO FOREIGN CORP TAX'
+				AND Description = 'Colorado Foreign Corp Tax'
 				AND Is_Deleted = 0 )
 BEGIN
 
@@ -37,7 +37,7 @@ BEGIN
   )
   VALUES
   (N'08-000-0000-SIT-CORP',
-   N'COLORADO FOREIGN CORP TAX',
+   N'Colorado Foreign Corp Tax',
    -1,
    N'OTHER',
    N'OTHER',
