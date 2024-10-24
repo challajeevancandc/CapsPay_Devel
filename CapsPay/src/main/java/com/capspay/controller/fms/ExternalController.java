@@ -387,10 +387,11 @@ public class ExternalController extends ErrorHandlingController {
         }
         if(status.isEmpty()){
             this.eorEmployeeDao.updatePaperlessW2OptIn(paperlessW2);
+            status = ApplicationConstants.UPDATE_MSG;
             payrollInput.setIsErrored(0);
             payrollInput.setIsProcessed(1);
+            payrollInput.setPayrollInputSent(status);
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, CommonUtil.nullCheck(paperlessW2.getUserId()));
-            status = ApplicationConstants.UPDATE_MSG;
         }
       }catch (Exception e) {
         payrollInput.setIsErrored(1);

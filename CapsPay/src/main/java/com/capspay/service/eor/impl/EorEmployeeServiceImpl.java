@@ -2015,17 +2015,17 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			if (eorEmployeeDataDto.getpEorEmployeeAddressId() == null || eorEmployeeDataDto.getpEorEmployeeAddressId() < 1) {
 				
 				EorEmployeePermanentAddress eorEmployeePermanentAddress = new EorEmployeePermanentAddress();
-				if (StringUtils.isBlank(eorEmployeeDataDto.getpState()) && (eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US"))) {
+				if (StringUtils.isBlank(eorEmployeeDataDto.getpState()) && ("US".equalsIgnoreCase(eorEmployeeDataDto.getMailingCountry()))) {
 					throw new Exception("State must not be blank");
 				}
-				if (StringUtils.isBlank(eorEmployeeDataDto.getpZip()) && (eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US"))) {
+				if (StringUtils.isBlank(eorEmployeeDataDto.getpZip()) && ("US".equalsIgnoreCase(eorEmployeeDataDto.getMailingCountry()))) {
 					throw new Exception("Zip Code must not be blank");
 				}
-				if (eorEmployeeDataDto.getpZip().length() < 5 && (eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US"))) {
+				if (CommonUtil.nullCheck(eorEmployeeDataDto.getpZip().length()) < 5 && ("US".equalsIgnoreCase(eorEmployeeDataDto.getMailingCountry()))) {
 					throw new Exception("Zip code should be at least of 5 digits");
 				}
 				boolean isGeoCodeSuccess = true;
-				if (eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US") && eorEmployeeDataDto.getDeleted() == 0) {
+				if ("US".equalsIgnoreCase(eorEmployeeDataDto.getMailingCountry()) && CommonUtil.nullCheck(eorEmployeeDataDto.getDeleted()) == 0) {
 					
 					AddressVerificationData avd = new AddressVerificationData();
 					avd.setOriginalAddress1(eorEmployeeDataDto.getpAddressLine1());
@@ -2143,17 +2143,17 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			// Mailing Address
 			if (eorEmployeeDataDto.getMailingEorEmployeeAddressId() == null || eorEmployeeDataDto.getMailingEorEmployeeAddressId() < 1) {
 				EorEmployeeMailingAddress eorEmployeeMailingAddress = new EorEmployeeMailingAddress();
-				if (StringUtils.isBlank(eorEmployeeDataDto.getMailingState()) && (eorEmployeeDataDto.getMailingCountry().equalsIgnoreCase("US"))) {
+				if (StringUtils.isBlank(eorEmployeeDataDto.getMailingState()) && ("US".equalsIgnoreCase(eorEmployeeDataDto.getMailingCountry()))) {
 					throw new Exception("Mailing Address : State must not be blank");
 				}
-				if (StringUtils.isBlank(eorEmployeeDataDto.getMailingZip()) && (eorEmployeeDataDto.getMailingCountry().equalsIgnoreCase("US"))) {
+				if (StringUtils.isBlank(eorEmployeeDataDto.getMailingZip()) && ("US".equalsIgnoreCase(eorEmployeeDataDto.getMailingCountry()))) {
 					throw new Exception("Mailing Address : Zip Code must not be blank");
 				}
-				if (eorEmployeeDataDto.getMailingZip().length() < 5 && (eorEmployeeDataDto.getMailingCountry().equalsIgnoreCase("US"))) {
+				if (eorEmployeeDataDto.getMailingZip().length() < 5 && ("US".equalsIgnoreCase(eorEmployeeDataDto.getMailingCountry()))) {
 					throw new Exception("Mailing Address : Zip code should be at least of 5 digits");
 				}
 
-				if (eorEmployeeDataDto.getMailingCountry().equalsIgnoreCase("US") && eorEmployeeDataDto.getDeleted() == 0) {
+				if ("US".equalsIgnoreCase(eorEmployeeDataDto.getMailingCountry()) && CommonUtil.nullCheck(eorEmployeeDataDto.getDeleted()) == 0) {
 					AddressVerificationData avd = new AddressVerificationData();
 					avd.setOriginalAddress1(eorEmployeeDataDto.getMailingAddressLine1());
 					avd.setOriginalAddress2(EMPTY_STRING);
@@ -2229,7 +2229,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			if (eorEmployeeDataDto.getEorEmployeeId() != null && eorEmployeeDataDto.getEorEmployeeId() > 0) {
 				Map<String, Object> input = new HashMap<String, Object>();
 				input.put("employee_id", eorEmployeeDataDto.getEorEmployeeId());
-				input.put("action", action.equals("") ? "Update" : action);
+				input.put("action", "".equalsIgnoreCase(action) ? "Update" : action);
 				input.put("userId", eorEmployeeDataDto.getUpdateUser());
 				CompletableFuture.runAsync(() -> {
 					try {
