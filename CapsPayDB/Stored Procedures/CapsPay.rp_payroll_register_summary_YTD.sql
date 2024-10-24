@@ -1352,7 +1352,7 @@ BEGIN
                COALESCE(t1.rownum, t2.rownum) AS sequence,
                COALESCE(t2.is_negative_adjustment, t1.is_negative_adjustment, 0)
         FROM #tmptx t1
-            LEFT JOIN #tmptxagg t2
+            JOIN #tmptxagg t2
                 ON t1.pay_sheet_id = t2.pay_sheet_id
                    AND t1.is_negative_adjustment = t2.is_negative_adjustment
                    AND t1.is_ytd = 1;
@@ -1435,7 +1435,7 @@ BEGIN
                ERROR_MESSAGE();
     END CATCH;
 
---  temp tables and variables
+    --  temp tables and variables
 
     DROP TABLE IF EXISTS #tmpkeys;
     DROP TABLE IF EXISTS Tmpkeys2;
