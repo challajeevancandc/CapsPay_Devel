@@ -715,11 +715,8 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 
 	@Override
-	public Map<String, Integer> checkTimecardsComputed(Long batchId, int count) throws Exception{
-		Map<String, Object> param = new HashMap<String, Object>();
-		param.put("batchId",batchId);
-		param.put("count",count);
-		Map<String, Integer> result = sessionTemplate.selectOne("timecardSqlMap.checkTimecardsComputed", param);
+	public Map<String, Integer> checkTimecardsComputed(Long batchId) throws Exception{
+		Map<String, Integer> result = sessionTemplate.selectOne("timecardSqlMap.checkTimecardsComputed", batchId);
 		return result;
 	}
 }

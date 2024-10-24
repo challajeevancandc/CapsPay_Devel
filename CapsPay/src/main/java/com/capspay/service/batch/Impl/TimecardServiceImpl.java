@@ -1737,9 +1737,8 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	@Override
 	public Map<String, Integer> checkTimecardsComputed(Long batchId) throws Exception{
 		try{
-			int count = 0;
 			while (true) {
-				Map<String, Integer> result = timecardDao.checkTimecardsComputed(batchId, count);
+				Map<String, Integer> result = timecardDao.checkTimecardsComputed(batchId);
 				Integer queued = CommonUtil.nullCheck(result.get("queued"));
 				Integer running = CommonUtil.nullCheck(result.get("running"));
 
@@ -1748,7 +1747,6 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				}
 				// Sleep for 2 seconds before checking again
 				Thread.sleep(2000);
-				count++;
 			}
 		}catch (Exception e){
 			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
