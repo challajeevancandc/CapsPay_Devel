@@ -4444,6 +4444,7 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 
 	checkTimecardsComputed: function(batchId, myMask, batchStatus) {
 		var me = this;
+		var headerBatchId = batchId;
 		var paramsObject = {
 			'batchId' : batchId,
 			'userId' : Helper.getLoginUserId(),
@@ -4502,7 +4503,6 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 						});
 						batchErrorStore.load();
 					} else {
-						var batchId = headerBatchId;
 						me.getBatchWarningMessage(batchId);
 
 						Ext.Msg.show({

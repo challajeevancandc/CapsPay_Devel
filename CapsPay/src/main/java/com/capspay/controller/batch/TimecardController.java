@@ -1377,11 +1377,10 @@ public class TimecardController extends ErrorHandlingController {
 			Map<String, Integer> result = timecardService.checkTimecardsComputed(batchId);
 			Integer errored = CommonUtil.nullCheck(result.get("errored"));
 
-			if(errored > 0){
-				List<TimeCardMessageDto> batchErrorList = timecardService.getErrorsListForBatch(batchId);
-				if(batchErrorList.isEmpty()){
-					batchErrorStatus = "Errored";
-				}
+			List<TimeCardMessageDto> batchErrorList = timecardService.getErrorsListForBatch(batchId);
+
+			if(errored > 0 || !batchErrorList.isEmpty()){
+				batchErrorStatus = "Errored";
 			}
 
 			response.put("batchErrorStatus", batchErrorStatus);
