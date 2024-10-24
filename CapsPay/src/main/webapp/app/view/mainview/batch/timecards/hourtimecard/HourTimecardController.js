@@ -3356,7 +3356,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var me = this;
 		var hourcardGrid = Ext.ComponentQuery.query('#hourcardGrid')[0];
 		var selectedRecords = hourcardGrid.getSelection();
-		var copyEntriesStartDate = selectedRecords[0].data.workStartDate;
 		var copyEntriesStartDate = me.lookupReference('ceWorkStartDateField').getValue();
 		var copyEntriesEndDate = me.lookupReference('ceWorkEndDateField').getValue();
 
@@ -3364,8 +3363,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			Helper.showMessage('Warning', "Please select a start date within 90 days in the past or future.", null, Ext.MessageBox.WARNING);
 			return;
 		}
-		if(Ext.Date.diff(new Date(copyEntriesStartDate),new Date()) > 90){
+		if(Ext.Date.diff(new Date(copyEntriesStartDate),new Date()), 'd'> 90){
 			Helper.showMessage('Warning', "Please select a start date within 90 days in the past or future.", null, Ext.MessageBox.WARNING);
+			return;
+		}
+		if(copyEntriesStartDate > copyEntriesEndDate){
+			Helper.showMessage('Warning', "Please select a start date less than or equal to end date.", null, Ext.MessageBox.WARNING);
 			return;
 		}
 		var list = [];
@@ -3373,7 +3376,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			var currentDate = Ext.Date.clone(copyEntriesStartDate);
 			while (currentDate <= copyEntriesEndDate) {
 				if (!me.lookupReference('isExcludeWeekends').getValue() || !me.isWeekend(currentDate)) {
-					var isUpdate = me.isRecordUpdated(currentDate);
+					var isUpdate = me.isRecordUpdated(currentDate,eachRecord.data.payTypeId);
 					if (isUpdate) {
 						me.duplicateGrossLine(eachRecord, currentDate);
 					}else{
@@ -3410,12 +3413,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			me.getView().close();
 		}
 	},
-	isRecordUpdated: function (currentDate) {
+	isRecordUpdated: function (currentDate,payTypeId) {
 		var me = this;
 		var hourcardGrid = Ext.ComponentQuery.query('#hourcardGrid')[0];
 		for(var i =0; i<hourcardGrid.getStore().getData().items.length;i++){
 			var d = new Date(hourcardGrid.getStore().getData().items[i].data.workStartDate);//Ext.Date.parse(hourcardGrid.getStore().getData().items[i].data.workStartDate, 'D m/d/Y') !=  undefined ? Ext.Date.parse(hourcardGrid.getStore().getData().items[i].data.workStartDate, 'D m/d/Y') : Ext.Date.parse(hourcardGrid.getStore().getData().items[i].data.workStartDate, 'Y-m-d')
-			if(d.getDate() == currentDate.getDate() && d.getMonth() == currentDate.getMonth() && d.getFullYear() == currentDate.getFullYear() && hourcardGrid.getStore().getData().items[i].data.payTypeId == hourcardGrid.getSelection()[0].data.payTypeId){
+			if(d.getDate() == currentDate.getDate() && d.getMonth() == currentDate.getMonth() && d.getFullYear() == currentDate.getFullYear() && payTypeId== hourcardGrid.getSelection()[0].data.payTypeId){
 				return false;
 			}
 		}
