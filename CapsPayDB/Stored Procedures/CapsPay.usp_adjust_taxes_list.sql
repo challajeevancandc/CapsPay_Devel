@@ -68,7 +68,8 @@ AS
 				  eor_tax.Is_Pending AS isPending,
 				  eor_tax.Is_Supplemental_Pay AS isSupplementalPay,
 				  eor_tax.Orig_Pay_Year_Month AS originalPayYearMonth,
-				  eor_tax.Tax_Rate AS taxRate
+				  eor_tax.Tax_Rate AS taxRate,
+				  recdemp_ded.Wire_Template_Id AS wireTemplateId
       FROM            Capspay.Ps_Eor_Tax eor_tax
       LEFT JOIN       Capspay.Sys_Security_User usr ON usr.security_user_id = eor_tax.updated_by
                                                        AND usr.is_deleted = 0
@@ -87,7 +88,8 @@ AS
                                  ps.pay_sheet_id,
                                  emp_ded.cap_lifetime_amt AS amount,
                                  emp_ded.eor_employee_deduction_id AS eor_employee_deduction_id,
-                                 tc_ded.timecard_deduction_id AS timecard_deduction_id
+                                 tc_ded.timecard_deduction_id AS timecard_deduction_id,
+								                 emp_ded.Wire_Template_Id
                       FROM       Capspay.Ps_Pay_Sheet ps
                       INNER JOIN Capspay.Eo_Eor_Employee_Deduction emp_ded ON ps.eor_employee_id = emp_ded.eor_employee_id
                                                                               AND emp_ded.is_deleted = 0

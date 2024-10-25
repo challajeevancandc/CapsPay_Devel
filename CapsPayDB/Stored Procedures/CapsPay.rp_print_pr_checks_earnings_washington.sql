@@ -221,7 +221,7 @@ AS
                               Tch.pay_sheet_id,
                               0 AS Is_hide_rate
              FROM            CapsPay.Ps_Pay_Sheet ps 
-			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
+			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id AND tch.is_deleted=0
               INNER JOIN      CapsPay.vw_Tc_Other_Pay tco ( NOLOCK ) ON Tco.timecard_header_id = Tch.timecard_header_id
                                                                      AND Tco.is_deleted = 0
               INNER JOIN      Capspay.Em_Occupation occ ( NOLOCK ) ON Occ.occupation_id = Tch.occupation_id
@@ -389,7 +389,7 @@ AS
                               Tch.pay_sheet_id,
                               0 AS Is_hide_rate
              FROM            CapsPay.Ps_Pay_Sheet ps 
-			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
+			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id AND tch.is_deleted=0
               INNER JOIN      CapsPay.vw_Tc_Other_Pay tco ( NOLOCK ) ON Tco.timecard_header_id = Tch.timecard_header_id
                                                                      AND Tco.is_deleted = 0
               INNER JOIN      Capspay.Em_Occupation occ ( NOLOCK ) ON Occ.occupation_id = Tch.occupation_id
@@ -453,7 +453,8 @@ AS
            taken_hours3              DECIMAL(8, 2),
 		   Is_Show_Last_Pay_Period_Balance1 BIT NULL DEFAULT ((0)),
 		   Is_Show_Last_Pay_Period_Balance2 BIT NULL DEFAULT ((0)),
-		   Is_Show_Last_Pay_Period_Balance3 BIT NULL DEFAULT ((0))
+		   Is_Show_Last_Pay_Period_Balance3 BIT NULL DEFAULT ((0)),
+		   zip VARCHAR(10)
         )
 
       CREATE TABLE #taccrual
@@ -526,15 +527,16 @@ AS
                    eor_id,
                    cost_group_id,
                    pay_card_gross_tk1_val,
-                   is_hide_rate)
+                   is_hide_rate,
+				   zip)
       SELECT     Tcg.pay_sheet_id,
                  Tcg.timecard_gross_id,
                  Tcg.work_start_date,
                  Tcg.work_end_date,
                  Tcg.union_id AS Union_number,
                  Loc.loc_code AS Work_state,
-                 Szip.city AS City,
-                 concat(RTRIM(Tcg.occ_desc), '-', Pt.description) AS Earnings_description,
+                 ''  AS City,
+                 CONCAT(RTRIM(Tcg.occ_desc), '-', Pt.description) AS Earnings_description,
                  '' AS Tk1_name,
                  '' AS Tk1_val,
                  Tcg.pay_units AS Units,
@@ -550,7 +552,8 @@ AS
                  Ig.eor_id,
                  Cl.cost_group_id,
                  Tcg.tk1_val AS Pay_card_gross_tk1_val,
-                 Tcg.is_hide_rate
+                 Tcg.is_hide_rate,
+				 ploc.zip
       FROM       #tmp_gross_lines1 tcg
       INNER JOIN Capspay.Pa_Batch ON Pa_Batch.batch_id = Tcg.batch_id
                                      AND Pa_Batch.is_deleted = 0
@@ -570,9 +573,9 @@ AS
       LEFT JOIN  Capspay.Cl_Project_Location ploc ON Ploc.project_id = proj.project_id
                                                      AND Ploc.project_location_id = Tcg.project_location_id
                                                      AND Ploc.is_deleted = 0
-      LEFT JOIN  Capspay.Sick_Time_City_Zip_Code_Mapping szip ON Szip.state = Ploc.state
-                                                                 AND Ploc.zip BETWEEN Szip.zip_from AND Szip.zip_to
-																 AND szip.is_deleted=0
+      --LEFT JOIN  #Sick_Time_City_Zip_Code_Mapping szip ON Szip.state = Ploc.state
+      --                                                           AND Ploc.zip BETWEEN Szip.zip_from AND Szip.zip_to
+																 
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tcg.timecard_header_id
       WHERE      (@V_Void_Status IS NULL
                        OR @V_Void_Status = isnull(Tcha.is_void_check, 0))
@@ -583,6 +586,22 @@ AS
                        OR (@V_Is_Separate_Expense_Check = 0
                            AND NOT (Tcg.is_expense = 1
                                     AND Tcg.is_taxable = 0)))
+
+
+
+UPDATE  t 
+
+SET t.city=zip.city
+FROM #tworking1 t
+
+JOIN  CapsPay.Sick_Time_Accrual_Rule sr ON sr.state=t.work_state
+
+AND sr.Is_Deleted=0  AND sr.Is_Active=1
+
+JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping zip ON zip.sick_rule_id=sr.Rule_Id
+
+AND zip.is_deleted=0 AND t.zip between zip.zip_from AND zip.zip_to
+
 
       IF EXISTS(SELECT 1
                 FROM   #tworking1
