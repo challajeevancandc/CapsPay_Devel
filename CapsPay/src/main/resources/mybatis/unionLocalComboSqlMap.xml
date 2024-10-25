@@ -97,5 +97,8 @@
 			t2.Description;
 	</select>
 
+	<select id="getAllUnionsByParams" parameterType="java.util.Map" resultType="java.util.Map">
+		EXEC CapsPay.usp_unions_by_params #{startIndex}, #{rowCount}, #{filter}
+	</select>
 </mapper>
 

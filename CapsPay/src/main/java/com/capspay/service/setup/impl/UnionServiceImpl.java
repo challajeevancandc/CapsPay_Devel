@@ -1,7 +1,9 @@
 package com.capspay.service.setup.impl;
 
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.transaction.annotation.Transactional;
 import org.slf4j.Logger;
@@ -126,6 +128,11 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
+	}
+
+	@Override
+	public List<Map<String, Object>> getAllUnionsByParams(String filter, Integer rowCount, Integer startIndex) throws Exception {
+		return unionDao.getAllUnionsByParams(filter, rowCount, startIndex);
 	}
 
 	public void setUnionDao(UnionDao unionDao) {
