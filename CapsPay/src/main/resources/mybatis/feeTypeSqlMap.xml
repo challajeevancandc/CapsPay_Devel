@@ -10,7 +10,7 @@
             ,t1.work_comp_type AS workersCompensationType
             ,t1.update_count AS updateCount
       FROM 
-           capspay.cf_fee_wcomp t1
+           capspay.cf_fee_wcomp t1 WITH(NOLOCK)
       WHERE
           t1.is_deleted = 0
       AND t1.fee_type_id = #{feeTypeId}
@@ -25,7 +25,7 @@
     </update>
     
     <select id="getFeeTypeList" parameterType ="java.util.Map" resultType="com.capspay.dto.setup.FeeTypeDto">
-    
+
 		SELECT  t1.fee_type_id AS feeTypeId,
 				t1.fee_type AS feeType,
 				t1.description AS description,
@@ -82,14 +82,16 @@
 				t1.rebate_debit_glacct_id AS rebateDebitGLAccountId,
 				t1.rebate_credit_glacct_id AS rebateCreditGLAccountId,
 				t1.Tech_Fee_Rate AS techFeeRate,
-    			t1.Is_Tech_Fee AS isTechFee
-		FROM 	capspay.cf_fee_type t1
-				LEFT OUTER JOIN capspay.sys_security_user t2 ON t1.updated_by = t2.security_user_id
-				LEFT OUTER JOIN capspay.Pr_Gl_Acct gl ON t1.Glacct_Id = gl.Glacct_Id
-				LEFT OUTER JOIN capspay.cc_overhead_type t4 ON t1.overhead_type_id = t4.overhead_type_id AND t4.is_deleted = 0
-				LEFT OUTER JOIN capspay.cc_overhead_type t5 ON t1.overhead_type_cc_id = t5.overhead_type_id AND t5.is_deleted = 0
-				LEFT OUTER JOIN capspay.cc_overhead_type t6 ON t1.overhead_type_uf_id = t6.overhead_type_id AND t6.is_deleted = 0
-				LEFT OUTER JOIN capspay.hg_contract t3 ON t3.contract_id = t1.contract_id
+    			t1.Is_Tech_Fee AS isTechFee,
+				ISNULL(t1.Is_Send_To_AP,0) AS isSendToAP,
+				ISNULL(t1.Is_Send_To_AR,0) AS isSendToAR
+		FROM 	capspay.cf_fee_type t1 WITH(NOLOCK)
+				LEFT OUTER JOIN capspay.sys_security_user t2 WITH(NOLOCK) ON t1.updated_by = t2.security_user_id
+				LEFT OUTER JOIN capspay.Pr_Gl_Acct gl        WITH(NOLOCK) ON t1.Glacct_Id = gl.Glacct_Id
+				LEFT OUTER JOIN capspay.cc_overhead_type t4  WITH(NOLOCK) ON t1.overhead_type_id = t4.overhead_type_id AND t4.is_deleted = 0
+				LEFT OUTER JOIN capspay.cc_overhead_type t5  WITH(NOLOCK) ON t1.overhead_type_cc_id = t5.overhead_type_id AND t5.is_deleted = 0
+				LEFT OUTER JOIN capspay.cc_overhead_type t6  WITH(NOLOCK) ON t1.overhead_type_uf_id = t6.overhead_type_id AND t6.is_deleted = 0
+				LEFT OUTER JOIN capspay.hg_contract t3       WITH(NOLOCK) ON t3.contract_id = t1.contract_id
 		WHERE t1.is_deleted = 0
 			  AND (t3.is_active IS NULL OR t3.is_active = 1)
 			  ${filterParams}
@@ -99,7 +101,7 @@
     </select>
     <select id="getTotalFeeType" parameterType ="java.util.Map" resultType="java.lang.Integer">
     	SELECT  COUNT(t1.fee_type_id)
-		FROM    capspay.cf_fee_type t1
+		FROM    capspay.cf_fee_type t1 WITH(NOLOCK)
 		WHERE   t1.is_deleted = 0
 				${filterParams}
     </select>

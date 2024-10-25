@@ -1,5 +1,6 @@
 package com.capspay.service.setup.impl;
 
+import com.capspay.utils.CommonUtil;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -89,7 +90,7 @@ public class FeeTypeServiceImpl extends ConcurrencyControllServiceUtility implem
 
 	@Override
 	public FeeTypeDto saveOrUpdateFeeType(FeeTypeDto feeTypeDto) throws Exception {
-		logger.info("FeeTypeServiceImpl -> saveOrUpdateFeeType");
+		logger.info("FeeTypeServiceImpl -> saveOrUpdateFeeType feeTypeId:" +feeTypeDto.getFeeTypeId());
 
 		try {
 			FeeType feeType = new FeeType();
@@ -147,7 +148,8 @@ public class FeeTypeServiceImpl extends ConcurrencyControllServiceUtility implem
 			feeType.setIsReplaceBillingTaxes(0);
 			feeType.setIsGlBreakdown(0);
 			feeType.setUpdateDatetime(new Date());
-			
+			feeType.setIsSendToAP(CommonUtil.nullCheck(feeType.getIsSendToAP()));
+			feeType.setIsSendToAR(CommonUtil.nullCheck(feeType.getIsSendToAR()));
 			feeType = this.feeTypeDao.saveOrUpdateFeeType(feeType);
 
 			BeanUtils.copyProperties(feeType, feeTypeDto);

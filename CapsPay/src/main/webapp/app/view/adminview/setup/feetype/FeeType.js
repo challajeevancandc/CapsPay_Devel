@@ -277,6 +277,16 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeType', {
 			dataIndex : 'techFeeRate'
 			
 		
+		}, {
+			text : 'Send to AP',
+			minWidth : 130,
+			hidden : true,
+			dataIndex : 'isSendToAP'
+		}, {
+			text : 'Send to AR',
+			minWidth : 130,
+			hidden : true,
+			dataIndex : 'isSendToAR'
 		}],
 		bind : {
 			store : '{setupFeeTypeList}'

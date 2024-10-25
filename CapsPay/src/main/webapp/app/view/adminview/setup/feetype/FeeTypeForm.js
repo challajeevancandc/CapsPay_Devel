@@ -462,16 +462,34 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 						reference : 'isCalculateOnFringes',
 						name : 'isCalculateOnFringes'
 					}]
-				}, {
-					xtype : 'checkbox',
-					fieldLabel : 'Allow for Batch',
-					maxWidth : 200,
-					labelWidth : 160,
-					inputValue : 1,
-					width : '50%',
-					uncheckedValue : 0,
-					reference : 'isAllowForBatch',
-					name : 'isAllowForBatch'
+				},{
+					xtype : 'container',
+					margin : '0 0 5 0',
+					layout : 'hbox',
+					anchor : '100%',
+					defaults : {
+						labelWidth : 160,
+						maxWidth : 200,
+						inputValue : 1,
+						width : '50%',
+						uncheckedValue : 0
+					},
+					items : [{
+						xtype : 'checkbox',
+						fieldLabel : 'Allow for Batch',
+						reference : 'isAllowForBatch',
+						name : 'isAllowForBatch'
+					}, {
+						xtype : 'checkbox',
+						fieldLabel : 'Send to AP',
+						reference : 'isSendToAP',
+						name : 'isSendToAP'
+					}, {
+						xtype : 'checkbox',
+						fieldLabel : 'Send to AR',
+						reference : 'isSendToAR',
+						name : 'isSendToAR'
+					}]
 				}, {
 					xtype : 'fieldcontainer',
 					layout : 'hbox',
