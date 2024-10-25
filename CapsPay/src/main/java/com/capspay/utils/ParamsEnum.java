@@ -95,4 +95,8 @@ public enum ParamsEnum {
 	public enum GetAllLocationsByParams{
 		startIndex,rowCount,filter
 	}
+
+	public enum GetAllUnionsByParams{
+		startIndex,rowCount,filter
+	}
 }

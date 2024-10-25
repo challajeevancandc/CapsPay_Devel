@@ -1,6 +1,7 @@
 package com.capspay.dao.setup;
 
 import java.util.List;
+import java.util.Map;
 
 import com.capspay.dto.combo.UnionComboDto;
 import com.capspay.dto.setup.UnionDto;
@@ -23,5 +24,7 @@ public interface UnionDao {
 	List<UnionComboDto> getUnionLocalComboListForTimecard(Integer clientId, Integer projectId, Integer locationId, String contractType, Integer isHRCSchedules);
 
 	List<UnionComboDto> getUnionLocalComboListByParams(Integer clientId, Integer projectId, Integer locationId, String contractType, Integer isHRCSchedules);
+
+	List<Map<String, Object>> getAllUnionsByParams(String filter, Integer rowCount, Integer startIndex) throws Exception;
 
 }
