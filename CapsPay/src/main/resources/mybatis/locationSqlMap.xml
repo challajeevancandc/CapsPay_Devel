@@ -66,6 +66,10 @@
 		       AND t1.Country = #{country}
 		       ORDER BY locationCode ASC
     </select>
+
+	<select id="getAllLocationsByParams" parameterType="java.util.Map" resultType="java.util.Map">
+		EXEC CapsPay.usp_locations_by_params #{startIndex}, #{rowCount}, #{filter}
+	</select>
     
     
 </mapper>
