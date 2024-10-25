@@ -650,6 +650,8 @@ public class ExternalController extends ErrorHandlingController {
                                 List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorEmployeeDataDto.getEorId(), eorEmployeeDto.getEorEmployeeId());
                                 EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);
                                 eorEmployeeDataDto.setEorEmployeeMasterId(eorEmployeeData.getEorEmployeeMasterId());
+                                // Setting Existing source without changing the source CPAY - 1575
+                                eorEmployeeDataDto.setSource(eorEmployeeData.getSource());
                                 eorEmployeeDataDto.getEorEmployeeCorporationDto().setDeleted(0);
                                 eorEmployeeDataDto.setDeleted(0);
                                 eorEmployeeDataDto.setUpdateCount(eorEmployeeData.getUpdateCount());
@@ -672,6 +674,8 @@ public class ExternalController extends ErrorHandlingController {
                                     List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorEmployeeDataDto.getEorId(), eorEmployeeDto.getEorEmployeeId());
                                     EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);
                                     eorEmployeeData.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
+                                    // Setting Existing source without changing the source CPAY - 1575
+                                    eorEmployeeDataDto.setSource(eorEmployeeData.getSource());
                                     eorEmployeeData.setLoiUserId(eorEmployeeDataDto.getUpdateUser().toString());
                                     eorEmployeeData.setLastPayrollInputId(lastPayrollInputId);
                                     EorEmployeeDataDto inActiveEorEmployeeDataDto = new EorEmployeeDataDto();
@@ -708,6 +712,7 @@ public class ExternalController extends ErrorHandlingController {
                                     eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsActive(1);
                                     eorEmployeeDataDto.getEorEmployeeCorporationDto().setUpdateCount(1);
                                     eorEmployeeDataDto.setUpdateCount(eorEmployeeData.getUpdateCount());
+                                    eorEmployeeDataDto.setSource(eorEmployeeData.getSource());
                                     eorEmployeeDataDto.setLoiUserId(eorEmployeeDataDto.getUpdateUser().toString());
                                     eorEmployeeDataDto.setDeleted(0);
                                 }
@@ -759,6 +764,7 @@ public class ExternalController extends ErrorHandlingController {
                             eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsActive(1);
                             eorEmployeeDataDto.getEorEmployeeCorporationDto().setUpdateCount(1);
                             eorEmployeeDataDto.setUpdateCount(eorEmployeeData.getUpdateCount());
+                            eorEmployeeDataDto.setSource(eorEmployeeData.getSource());
                         }
                         eorEmployeeService.validateEorEmployeeData(eorEmployeeDataDto);
                         eorEmployeeDataDto = this.eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
@@ -902,6 +908,7 @@ public class ExternalController extends ErrorHandlingController {
                             verifyAndUpdateCorpStateDetails(eorEmployeeDataDto);
 
                         }
+                        eorEmployeeDataDto.setSource(eorEmpMappingDto.getSource());
                         /*addressId mapping*/
                         if (CommonUtil.nullCheck(eorEmpMappingDto.getEorEmployeeId()).equals(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeId()))) {
                             if (CommonUtil.nullCheck(eorEmployeeDataDto.getpEorEmployeeAddressId()) == 0) {
@@ -949,6 +956,7 @@ public class ExternalController extends ErrorHandlingController {
             if (eorEmployeeDataDto.getUpdateCount() == null) {
                 eorEmployeeDataDto.setUpdateCount(0);
             }
+
             eorEmployeeDataDto = this.eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
             payrollInput.setPayrollInputSent(new Gson().toJson(eorEmployeeDataDto));
             payrollInput.setIsProcessed(1);
@@ -2709,7 +2717,7 @@ public class ExternalController extends ErrorHandlingController {
             eorEmployeeDataDto.setNraExpiryDate(emptyString.equals(CommonUtil.nullCheck(i9FormData.getNraExpiryDate())) ? "" : i9FormData.getNraExpiryDate());
             eorEmployeeDataDto.setpEffectiveDate(effectiveDate);
             eorEmployeeDataDto.setPhone2(i9FormData.getPhone2());
-            eorEmployeeDataDto.setSource(emptyString.equals(CommonUtil.nullCheck(i9FormData.getSource())) ? "" : i9FormData.getSource());
+
             eorEmployeeDataDto.setSsn(i9FormData.getSsn());
             eorEmployeeDataDto.setUpdateUser(i9FormData.getUpdateUser());
             eorEmployeeDataDto.setDeleted(0);
@@ -2738,7 +2746,7 @@ public class ExternalController extends ErrorHandlingController {
                 eorEmployeeDataDto.setCurrentW4FederalExemptExpiry(null);
                 eorEmployeeDataDto.setCurrentW4FederalIsLatest(1);
                 eorEmployeeDataDto.setCurrentW4FederalEffectiveDate(null);
-
+                eorEmployeeDataDto.setSource(emptyString.equals(CommonUtil.nullCheck(i9FormData.getSource())) ? "" : i9FormData.getSource());
                 if (!emptyString.equalsIgnoreCase(CommonUtil.nullCheck(i9FormData.getAddressLine1())) ||
                         !emptyString.equalsIgnoreCase(CommonUtil.nullCheck(i9FormData.getCity())) ||
                         !emptyString.equalsIgnoreCase(CommonUtil.nullCheck(i9FormData.getState())) ||
@@ -2822,6 +2830,8 @@ public class ExternalController extends ErrorHandlingController {
                 }
 
             } else if (!eorEmployeeDataDtos.isEmpty()) {
+                String existingSource = eorEmployeeDataDto.getSource();
+                eorEmployeeDataDto.setSource(emptyString.equals(CommonUtil.nullCheck(i9FormData.getSource())) ? "" : i9FormData.getSource());
                 eorEmployeeDataDto.setPayFrequency(emptyString.equals(CommonUtil.nullCheck(i9FormData.getPayFrequency())) ? eorEmployeeDataDto.getPayFrequency() : i9FormData.getPayFrequency());
                 if (!eorEmployeeDataDto.getSource().equals("TTCO")) {
                     eorEmployeeDataDto.setEorHireDate(emptyString.equals(CommonUtil.nullCheck(i9FormData.getEorHireDate())) ? effectiveDate : i9FormData.getEorHireDate());
@@ -2848,6 +2858,8 @@ public class ExternalController extends ErrorHandlingController {
                         this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), errorMessage);
                     }
                 }
+                // Setting Existing source without changing the source CPAY - 1575
+                eorEmployeeDataDto.setSource(existingSource);
                 // Validating Citizen Status
                 if (!eorEmployeeDataDto.getCitizenStatus().isEmpty()) {
                     eorEmployeeDataDto = validateCitizenStatus(eorEmployeeDataDto);
@@ -3089,8 +3101,8 @@ public class ExternalController extends ErrorHandlingController {
                     String noteMsg = "Received Fed W4 update through onboarding automation batch : |'" + capspayTrackingId + "'|- Not updated due to Locked IRS status.";
                     this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, w4FormData.getUpdateUser(), noteMsg);
                 }
-
-                eorEmployeeDataDto.setSource(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getSource())) ? eorEmployeeDataDto.getSource() : w4FormData.getSource());
+                // Setting Existing source without changing the source CPAY - 1575
+                eorEmployeeDataDto.setSource(eorEmployeeDataDto.getSource());
                 eorEmployeeDataDto.setUpdateUser(CommonUtil.nullCheck(w4FormData.getUpdateUser()));
                 //W4 Employee Validation
                 errMsg = eorEmployeeService.w4EmployeeValidation(eorEmployeeDataDto);
