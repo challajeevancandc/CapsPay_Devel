@@ -3,6 +3,7 @@ package com.capspay.service.system.impl;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -139,6 +140,11 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
+	}
+
+	@Override
+	public List<Map<String, Object>> getAllLocationsByParams(String filter, Integer rowCount, Integer startIndex) throws Exception {
+		return locationDao.getAllLocationsByParams(filter, rowCount, startIndex);
 	}
 
 	public void setLocationDao(LocationDao locationDao) {
