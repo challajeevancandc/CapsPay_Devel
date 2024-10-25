@@ -68,6 +68,8 @@ public class FeeTypeDto implements Serializable {
 	private Integer rebateCreditGLAccountId;
 	private Integer isTechFee;
 	private BigDecimal techFeeRate;
+	private Integer isSendToAP;
+	private Integer isSendToAR;
 
 	public Integer getFeeTypeId() {
 		return feeTypeId;
@@ -541,5 +543,21 @@ public class FeeTypeDto implements Serializable {
 
 	public void setTechFeeRate(BigDecimal techFeeRate) {
 		this.techFeeRate = techFeeRate;
-	}	
+	}
+
+	public Integer getIsSendToAP() {
+		return isSendToAP;
+	}
+
+	public void setIsSendToAP(Integer isSendToAP) {
+		this.isSendToAP = isSendToAP;
+	}
+
+	public Integer getIsSendToAR() {
+		return isSendToAR;
+	}
+
+	public void setIsSendToAR(Integer isSendToAR) {
+		this.isSendToAR = isSendToAR;
+	}
 }
