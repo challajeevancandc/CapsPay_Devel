@@ -418,7 +418,7 @@ FROM #tmp_Pool_employee_sick_accrual_rule cerle
         JOIN #tmp_sick_accrual_rule sr
             ON sr.Record_type = 'Standard'
                AND sr.Rule_Id = sp.Rule_Id
-        LEFT JOIN #tmp_sick_accrual_rule csr
+        INNER JOIN #tmp_sick_accrual_rule csr
             ON csr.Record_type = 'Pool'
                AND csr.Pool_Sick_Time_Rule_Id = sp.pool_Sick_Time_Rule_Id
     WHERE sp.Days_Gap > COALESCE(
@@ -540,7 +540,7 @@ FROM #tmp_Pool_employee_sick_accrual_rule cerle
         JOIN #tmp_sick_accrual_rule sr
             ON sr.Record_type = 'Standard'
                AND sr.Rule_Id = sd.Rule_Id
-        LEFT JOIN #tmp_sick_accrual_rule csr
+        INNER JOIN #tmp_sick_accrual_rule csr
             ON csr.Record_type = 'Pool'
                AND csr.Pool_Sick_Time_Rule_Id = sd.pool_Sick_Time_Rule_Id
     WHERE sd.sumworkdays >= COALESCE(csr.Employee_Min_Work_Days, sr.Employee_Min_Work_Days);
@@ -578,7 +578,7 @@ FROM #tmp_Pool_employee_sick_accrual_rule cerle
         JOIN #tmp_sick_accrual_rule sr
             ON sr.Record_type = 'Standard'
                AND sr.Rule_Id = a.Rule_Id
-        LEFT JOIN #tmp_sick_accrual_rule csr
+        INNER JOIN #tmp_sick_accrual_rule csr
             ON csr.Record_type = 'Pool'
                AND csr.Pool_Sick_Time_Rule_Id = a.pool_Sick_Time_Rule_Id
     WHERE a.Total_Worked_Hours >= COALESCE(csr.Employee_Min_Work_Hours, sr.Employee_Min_Work_Hours);
@@ -621,7 +621,7 @@ FROM #tmp_Pool_employee_sick_accrual_rule cerle
         JOIN #tmp_sick_accrual_rule sr
             ON sr.Record_type = 'Standard'
                AND std.Rule_Id = sr.Rule_Id
-        LEFT JOIN #tmp_sick_accrual_rule csr
+        INNER JOIN #tmp_sick_accrual_rule csr
             ON csr.Record_type = 'Pool'
                AND csr.Pool_Sick_Time_Rule_Id = std.pool_Sick_Time_Rule_Id
     WHERE DATEDIFF(DAY, std.Work_Start_Date, GETDATE()) >= COALESCE(csr.Wait_Period_Days, sr.Wait_Period_Days);
@@ -725,7 +725,7 @@ FROM #tmp_Pool_employee_sick_accrual_rule cerle
         JOIN #tmp_sick_accrual_rule sr
             ON sr.Rule_Id = sh.Rule_Id
                AND sr.Record_type = 'Standard'
-        LEFT JOIN #tmp_sick_accrual_rule csr
+        INNER JOIN #tmp_sick_accrual_rule csr
             ON csr.Record_type = 'Pool'
                AND csr.Pool_Sick_Time_Rule_Id = sh.pool_Sick_Time_Rule_Id
                        LEFT JOIN #tmp_sick_accrual_rule cesr
@@ -817,7 +817,7 @@ FROM #tmp_Pool_employee_sick_accrual_rule cerle
             ON ach.Client_Sick_Time_Pool_Id = sh.Client_Sick_Time_Pool_Id
                AND ach.Eor_Employee_Id = sh.Eor_Employee_Id
                AND ach.Rule_Id = sr.Rule_Id
-        LEFT JOIN #tmp_sick_accrual_rule csr
+        INNER JOIN #tmp_sick_accrual_rule csr
             ON csr.Record_type = 'Pool'
                AND csr.Pool_Sick_Time_Rule_Id = sh.pool_Sick_Time_Rule_Id
         LEFT JOIN #tmp_sick_accrual_rule cesr
@@ -885,7 +885,7 @@ FROM #tmp_Pool_employee_sick_accrual_rule cerle
         JOIN #tmp_sick_accrual_rule sr
             ON sr.Rule_Id = sh.Rule_Id
                AND sr.Record_type = 'Standard'
-        LEFT JOIN #tmp_sick_accrual_rule csr
+        INNER JOIN #tmp_sick_accrual_rule csr
             ON csr.Record_type = 'Pool'
                AND csr.Pool_Sick_Time_Rule_Id = sh.pool_Sick_Time_Rule_Id
         LEFT JOIN #tmp_sick_accrual_rule cesr
