@@ -1004,9 +1004,15 @@
 	</select>
 
 	<select id="getTimecardHedaerIdList" parameterType = "java.lang.Long" resultType="java.util.Map">
+		UPDATE CapsPay.Tc_Timecard_Header
+			set Status = null
+		WHERE Batch_Id = #{batchId}
+		  AND Is_Deleted = 0
+
 		SELECT
 			tch.Timecard_Header_id AS timecardHeaderId,
-			proj.project_Id AS projectId
+			proj.project_Id AS projectId,
+			tch.Start_Of_Week AS startOfWeek
 		FROM CapsPay.Tc_Timecard_Header tch WITH(NOLOCK)
 			JOIN CapsPay.Pa_Batch pb WITH(NOLOCK)
 			    ON pb.Batch_Id = tch.Batch_Id AND pb.Is_Deleted = 0
@@ -1014,6 +1020,64 @@
 			    ON pb.Project_Id = proj.Project_Id AND proj.Is_Deleted = 0
 		WHERE tch.Batch_Id = #{batchId}
 		  AND tch.Is_Deleted = 0
+		  AND tch.Timecard_Type_Id = 3
+		ORDER BY startOfWeek ASC
+	</select>
+
+
+	<select id="checkTimecardsComputed" parameterType = "java.lang.Long" resultType="java.util.Map">
+
+		;WITH queued
+				  AS
+
+				  (SELECT	count(*) AS queued
+				   FROM CapsPay.Tc_Timecard_Header WITH(NOLOCK)
+		 WHERE Batch_Id = #{batchId}
+		   AND (Status = 1 or ISNULL(status,0) = 0)
+		   AND Is_Deleted = 0),
+
+			 running AS
+
+
+			 (SELECT
+			 count(*)  AS running
+		 FROM CapsPay.Tc_Timecard_Header WITH(NOLOCK)
+		 WHERE Batch_Id = #{batchId}
+		   AND Status = 2
+		   AND Is_Deleted = 0),
+
+			 processed AS
+
+			 (SELECT
+			 count(*)  AS processed
+		 FROM CapsPay.Tc_Timecard_Header WITH(NOLOCK)
+		 WHERE Batch_Id = #{batchId}
+		   AND Status = 3
+		   AND Is_Deleted = 0),
+
+
+
+			 errored as
+
+			 (SELECT
+			 count(*)  AS errored
+		 FROM CapsPay.Tc_Timecard_Header WITH(NOLOCK)
+		 WHERE Batch_Id = #{batchId}
+		   AND (Status = 4 or Is_Calc_Error = 1)
+		   AND Is_Deleted = 0)
+
+
+		Select
+			r.running,
+			p.processed,
+			q.queued,
+			e.errored
+
+		FROM queued q
+				 Full OUTER JOIN running r on 1=1
+				 FULL OUTER JOIN processed p on 1=1
+				 FULL OUTER JOIN errored e on 1=1
+
 	</select>
 
 

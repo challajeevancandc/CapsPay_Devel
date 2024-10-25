@@ -479,7 +479,9 @@
 			   COALESCE(pr.Is_Cfwt_Exempt, 0)                                                             AS isCfwtExempt,
 			   IIF((ISNULL(cl.Ignore_Premium_Ot, 0) = 1 OR ISNULL(pr.Is_Ignore_Premium_Ot, 0) = 1), 1,
 				   0)                                                                                     AS isIgnorePremiumOT,
-			   COALESCE(pr.Report_Group_Id, cl.Report_Group_Id)                                           AS reportGroupId
+			   COALESCE(pr.Report_Group_Id, cl.Report_Group_Id)                                           AS reportGroupId,
+			   IIF((ISNULL(cl.Is_Pay_Sheet_Per_Timecard, 0) = 1 AND ISNULL(pr.Is_Pay_Sheet_Per_Timecard, 0) = 1), 1,
+				   0)                                                                                     AS isPaySheetPerTimecard
 		FROM CapsPay.Sys_Security_User usr WITH (NOLOCK)
 		JOIN CapsPay.Cl_Project pr WITH (NOLOCK)
 				ON 1=1 AND pr.Is_Deleted=0 AND pr.Is_Active=1 AND pr.Project_Id=#{projectId}
@@ -508,7 +510,9 @@
 			   COALESCE(pr.Is_Cfwt_Exempt, 0)                                                             AS isCfwtExempt,
 			   IIF((ISNULL(cl.Ignore_Premium_Ot, 0) = 1 OR ISNULL(pr.Is_Ignore_Premium_Ot, 0) = 1), 1,
 				   0)                                                                                     AS isIgnorePremiumOT,
-			   COALESCE(pr.Report_Group_Id, cl.Report_Group_Id)                                           AS reportGroupId
+			   COALESCE(pr.Report_Group_Id, cl.Report_Group_Id)                                           AS reportGroupId,
+			   IIF((ISNULL(cl.Is_Pay_Sheet_Per_Timecard, 0) = 1 AND ISNULL(pr.Is_Pay_Sheet_Per_Timecard, 0) = 1), 1,
+				   0)                                                                                     AS isPaySheetPerTimecard
 		FROM CapsPay.Sys_Security_User usr WITH (NOLOCK)
 		JOIN CapsPay.Cl_Client cl WITH (NOLOCK)
 				ON cl.Client_Id=usr.Client_Id AND cl.Is_Deleted=0 AND cl.Is_Active=1

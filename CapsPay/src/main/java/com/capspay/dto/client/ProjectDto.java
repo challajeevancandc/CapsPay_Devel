@@ -183,6 +183,8 @@ public class ProjectDto implements Serializable {
 
 	private Boolean isDataMigration = false;
 
+	private Integer isPaySheetPerTimecard;
+
 	public Integer getProjectId() {
 		return projectId;
 	}
@@ -1389,5 +1391,13 @@ public class ProjectDto implements Serializable {
 
 	public void setIsDataMigration(Boolean isDataMigration) {
 		this.isDataMigration = isDataMigration;
+	}
+
+	public Integer getIsPaySheetPerTimecard() {
+		return isPaySheetPerTimecard;
+	}
+
+	public void setIsPaySheetPerTimecard(Integer isPaySheetPerTimecard) {
+		this.isPaySheetPerTimecard = isPaySheetPerTimecard;
 	}
 }

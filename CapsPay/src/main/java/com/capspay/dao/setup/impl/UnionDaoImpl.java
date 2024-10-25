@@ -1,6 +1,7 @@
 package com.capspay.dao.setup.impl;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -112,5 +113,14 @@ public class UnionDaoImpl implements UnionDao {
 		parameterMap.put("isHRCSchedules", isHRCSchedules);
 		unionLocalComboList = externalRSessionTemplate.selectList("unionLocalComboSqlMap.getUnionLocalComboListByParams", parameterMap);
 		return unionLocalComboList;
+	}
+
+	@Override
+	public List<Map<String, Object>> getAllUnionsByParams(String filter, Integer rowCount, Integer startIndex) throws Exception {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("filter", filter);
+		params.put("rowCount", rowCount);
+		params.put("startIndex", startIndex);
+		return externalRSessionTemplate.selectList("unionLocalComboSqlMap.getAllUnionsByParams", params);
 	}
 }

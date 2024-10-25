@@ -396,6 +396,10 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			text : 'Allow Sage Export',
 			hidden : true,
 			dataIndex : 'isSageExport'
+		},{
+			text : 'Check per Timecard',
+			hidden : true,
+			dataIndex : 'isPaySheetPerTimecard'
 		}],
 		bind : {
 			store : '{clientList}'

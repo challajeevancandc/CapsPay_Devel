@@ -112,6 +112,8 @@ public class BatchDto implements Serializable {
 	private Integer isExcludeWeekends;
 	private Integer isCombinedToOneLine;
 
+	private Integer isPaySheetPerTimecard;
+
 
 	public Long getBatchId() {
 		return batchId;
@@ -834,4 +836,11 @@ public class BatchDto implements Serializable {
 		this.isCombinedToOneLine = isCombinedToOneLine;
 	}
 
+	public Integer getIsPaySheetPerTimecard() {
+		return isPaySheetPerTimecard;
+	}
+
+	public void setIsPaySheetPerTimecard(Integer isPaySheetPerTimecard) {
+		this.isPaySheetPerTimecard = isPaySheetPerTimecard;
+	}
 }

@@ -88,9 +88,7 @@ AS
 		 [mp1_units] INT,
 		 [mp2_units] INT,
 		 [Pay_Type_Code] VARCHAR(50),
-		 [Is_Show_MP_Table]  BIT,
-		 [Is_Meal_Penalty]  BIT
-
+		 [Is_Show_MP_Table]  BIT
 		 );
 
       --SELECT *
@@ -124,8 +122,7 @@ AS
 							 Isnull(tcg.G_Mp1units,0) AS mp1_units,
 							 Isnull(tcg.G_Mp2units,0) AS mp2_units,
 							 tcg.Pay_Type_Code,
-							 IIF(un.Union_Id='399' AND IAC.Contract_Id IS NOT NULL ,1,0) AS Is_Show_MP_Table,
-							 tcg.Is_Meal_Penalty 
+							 IIF(un.Union_Id='399' AND IAC.Contract_Id IS NOT NULL ,1,0) AS Is_Show_MP_Table
              FROM            CapsPay.Ps_Pay_Sheet ps
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
              INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
@@ -175,8 +172,7 @@ AS
 							 Isnull(tcg.G_Mp1units,0) AS mp1_units,
 							 Isnull(tcg.G_Mp2units,0) AS mp2_units,
 							 tcg.Pay_Type_Code,
-							 IIF(un.Union_Id='399' AND IAC.Contract_Id IS NOT NULL ,1,0) AS Is_Show_MP_Table,
-							  0 AS Is_Meal_Penalty
+							 IIF(un.Union_Id='399' AND IAC.Contract_Id IS NOT NULL ,1,0) AS Is_Show_MP_Table
              FROM            CapsPay.Ps_Pay_Sheet ps
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
              INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
@@ -225,8 +221,7 @@ AS
 							 0 AS mp1_units,
 							 0 AS mp2_units,
 							 0 AS Pay_Type_Code,
-							 0 AS Is_Show_MP_Table,
-							 0 AS Is_Meal_Penalty
+							 0 AS Is_Show_MP_Table
              FROM            CapsPay.Ps_Pay_Sheet ps
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
              INNER JOIN      CapsPay.vw_tc_expense tce ( NOLOCK ) ON tce.timecard_header_id = tch.timecard_header_id
@@ -275,8 +270,7 @@ AS
 							  0 AS mp1_units,
 							  0 AS mp2_units,
 							  0 AS Pay_Type_Code,
-							  0 AS Is_Show_MP_Table,
-							  0 AS Is_Meal_Penalty
+							 0 AS Is_Show_MP_Table
              FROM            CapsPay.Ps_Pay_Sheet ps
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
               INNER JOIN      CapsPay.vw_Tc_Other_Pay tco ( NOLOCK ) ON tco.timecard_header_id = tch.timecard_header_id
@@ -312,26 +306,7 @@ AS
       CREATE INDEX Ix_#tmp_gross_lineserf_pay_sheet_id
         ON #tmp_gross_lineserf ( pay_sheet_id );
 
-  DROP TABLE IF EXISTS #Sick_Time_City_Zip_Code_Mapping;
-    SELECT DISTINCT
-           szip.State,
-           szip.City,
-           szip.County,
-           szip.zip_from,
-           szip.zip_to
-    INTO #Sick_Time_City_Zip_Code_Mapping
-    FROM #tmp_gross_lineserf tcg
-        JOIN CapsPay.Pa_Batch pb
-            ON pb.Batch_Id = tcg.batch_id
-               AND pb.Is_Deleted = 0
-        JOIN CapsPay.Cl_Project_Location projloc
-            ON projloc.Project_Location_Id = pb.Project_Location_Id
-               AND projloc.Is_Deleted = 0
-        LEFT JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping szip
-            ON szip.State = projloc.State
-               AND projloc.Zip
-               BETWEEN szip.zip_from AND szip.zip_to
-               AND szip.is_deleted = 0;
+
       CREATE TABLE #tWorkingerf
         (
            pay_sheet_id             BIGINT,
@@ -360,7 +335,7 @@ AS
 		   mp2_units INT,
 		   Pay_Type_Code VARCHAR(50),
 		   Is_Show_MP_Table  BIT,
-		   Is_Meal_Penalty BIT
+		   zip VARCHAR(10)
         );
 
       CREATE INDEX Ix_tworking
@@ -397,8 +372,7 @@ AS
 		   mp1_units INT,
 		   mp2_units INT,
 		   Pay_Type_Code VARCHAR(50),
-		   Is_Show_MP_Table  BIT,
-		   Is_Meal_Penalty BIT
+		   Is_Show_MP_Table  BIT
         );
 
       CREATE INDEX Ix_tworkingt
@@ -462,8 +436,7 @@ AS
 		   mp1_units INT,
 		   mp2_units INT,
 		   Pay_Type_Code VARCHAR(50),
-		   Is_Show_MP_Table  BIT,
-		   Is_Meal_Penalty BIT
+		   Is_Show_MP_Table  BIT
         );
 
       CREATE INDEX Ix_tworkingcons
@@ -516,7 +489,7 @@ AS
 		           mp2_units,
 		           Pay_Type_Code,
 				   Is_Show_MP_Table,
-				   Is_Meal_Penalty)	   
+				   zip)	   
       SELECT     tcg.pay_sheet_id,
                  tcg.timecard_gross_id,
 				 clb.Description AS prod_job_description,
@@ -524,7 +497,7 @@ AS
                  tcg.work_end_date,
                  tcg.union_id AS Union_number,
                  loc.loc_code AS Work_state,
-                 szip.city AS City,
+                 '' AS City,
                  pt.sort_order,
                  CONCAT(RTRIM(tcg.occ_desc), '-', pt.description) AS Earnings_description,
                  '' AS Tk1_name,
@@ -548,7 +521,7 @@ AS
 		         tcg.mp2_units,
 		         tcg.Pay_Type_Code,
 				 tcg.Is_Show_MP_Table,
-				 tcg.Is_Meal_Penalty
+				 Ploc.zip
       FROM       #tmp_gross_lineserf tcg
       INNER JOIN Capspay.Pa_Batch ON Pa_Batch.batch_id = tcg.batch_id
                                      AND Pa_Batch.is_deleted = 0
@@ -572,8 +545,8 @@ AS
       LEFT JOIN  Capspay.Cl_Project_Location Ploc ON Ploc.project_id = proj.project_id
                                                      AND Ploc.project_location_id = tcg.project_location_id
                                                      AND ploc.is_deleted = 0
-      LEFT JOIN  #Sick_Time_City_Zip_Code_Mapping Szip ON Szip.state = Ploc.state
-                                                                 AND Ploc.zip BETWEEN Szip.zip_from AND Szip.zip_to
+      --LEFT JOIN  #Sick_Time_City_Zip_Code_Mapping Szip ON Szip.state = Ploc.state
+      --                                                           AND Ploc.zip BETWEEN Szip.zip_from AND Szip.zip_to
 																
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment Tcha ON Tcha.timecard_header_id = Tcg.timecard_header_id
 	  LEFT JOIN CapsPay.Cl_Client_Prod_Job_Num clb ON clb.Client_Prod_Job_Num_Id = ISNULL(Pa_Batch.Client_Prod_Job_Num_Id,'')
@@ -596,7 +569,7 @@ AS
                  tcg.work_end_date,
                  tcg.union_id,
                  loc.loc_code,
-                 szip.city,
+              --   szip.city,
                  pt.sort_order,
                  CONCAT(RTRIM(tcg.occ_desc), '-', pt.description),
                  (CASE
@@ -615,7 +588,24 @@ AS
 				 tcg.mp2_units,
 				 tcg.Pay_Type_Code,
 				 tcg.Is_Show_MP_Table,
-				 tcg.Is_Meal_Penalty;
+				 Ploc.zip;
+
+
+UPDATE  t 
+
+SET t.city=zip.city
+FROM #tWorkingerf t
+
+JOIN  CapsPay.Sick_Time_Accrual_Rule sr ON sr.state=t.work_state
+
+AND sr.Is_Deleted=0  AND sr.Is_Active=1
+
+JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping zip ON zip.sick_rule_id=sr.Rule_Id
+
+AND zip.is_deleted=0 AND t.zip between zip.zip_from AND zip.zip_to
+
+
+
 
       IF EXISTS (SELECT 1
                  FROM   #tWorkingerf
@@ -651,12 +641,39 @@ AS
 				END;
 
       INSERT INTO #tWorkingerft
-      SELECT NULL,
+      SELECT 
+	         NULL,
              LAG(work_end_date)
                OVER (
                  PARTITION BY pay_sheet_id,union_number, work_state, earnings_description, rate, is_negative_adjustment
                  ORDER BY work_start_date, work_end_date, timecard_gross_id ) Prev_work_end_date,
-				*
+				 pay_sheet_id,             
+           timecard_gross_id,        
+		   prod_job_description ,    
+           work_start_date,         
+           work_end_date,         
+           union_number,         
+           work_state,          
+           city,                    
+           sort_order,               
+           earnings_description,    
+           tk1_name ,                
+           tk1_val,                 
+           units  ,                  
+           pen_units,                
+           rate ,                    
+           is_hide_rate,             
+           earnings_amount,          
+           client_check_stub_detail, 
+           eor_id,                   
+           cost_group_id,            
+           pay_card_gross_tk1_val,   
+           is_negative_adjustment , 
+		   mp1_units ,
+		   mp2_units ,
+		   Pay_Type_Code ,
+		   Is_Show_MP_Table
+		   
       FROM   #tWorkingerf
       ORDER  BY
         work_start_date,
@@ -804,8 +821,7 @@ AS
 		           mp1_units,
 		           mp2_units,
 		           Pay_Type_Code,
-				   Is_Show_MP_Table,
-				   Is_Meal_Penalty)
+				   Is_Show_MP_Table)
       SELECT     t1.consecutive_group_id,
                  t1.pay_sheet_id,
                  timecard_gross_id,
@@ -829,8 +845,7 @@ AS
 		         mp1_units,
 		         mp2_units,
 		         Pay_Type_Code,
-				 t1.Is_Show_MP_Table,
-				 t1.Is_Meal_Penalty
+				 t1.Is_Show_MP_Table
       FROM       #tWorkingerft t1
       INNER JOIN (SELECT pay_sheet_id,
                          MIN(work_start_date) AS work_start_date,
@@ -893,8 +908,7 @@ AS
 		   mp1_units INT,
 		   mp2_units INT,
 		   Pay_Type_Code VARCHAR(50),
-		   Is_Show_MP_Table  BIT,
-		   Is_Meal_Penalty BIT
+		   Is_Show_MP_Table  BIT   
         );
 
       INSERT INTO #tresultserf
@@ -935,8 +949,7 @@ AS
 		     mp1_units,
 		     mp2_units,
 		     Pay_Type_Code,
-			 Is_Show_MP_Table,
-			 Is_Meal_Penalty
+			 Is_Show_MP_Table
       FROM   #tWorkingerfcons
       GROUP  BY
         union_number,
@@ -970,8 +983,7 @@ AS
 			 mp1_units,
 		     mp2_units,
 		     Pay_Type_Code,
-			 Is_Show_MP_Table,
-			 Is_Meal_Penalty
+			 Is_Show_MP_Table
 			
       ORDER  BY pay_sheet_id,
         IIF(Is_Covid_Sick_Time=1,99, is_accrual),

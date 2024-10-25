@@ -869,6 +869,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		if(Helper.getCurrentProjectData().reportGroupId != null && Helper.getCurrentProjectData().reportGroupId > 0){
 			me.lookupReference('reportGroupCmb').setValue(Helper.getCurrentProjectData().reportGroupId);
 		}
+		if (Helper.getCurrentClientData().isPaySheetPerTimecard != null && Helper.getCurrentProjectData().isPaySheetPerTimecard != null && Helper.getCurrentClientData().isPaySheetPerTimecard == 1 && Helper.getCurrentProjectData().isPaySheetPerTimecard == 1) {
+			me.lookupReference('isPaySheetPerTimecard').setValue(true);
+			me.lookupReference('isPaySheetPerTimecard').setDisabled(false);
+		} else {
+			me.lookupReference('isPaySheetPerTimecard').setValue(false);
+			me.lookupReference('isPaySheetPerTimecard').setDisabled(true);
+		}
 	},
 
 	setDefaultOffice : function() {
@@ -1543,8 +1550,14 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 
 	onFileImportClick : function(btn) {
 		var me = this;
-		var url = new URL('https://www.google.com');
-		window.open(url, '_blank');
+		var clientId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
+		var projectId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
+
+		var encodedParams = btoa(JSON.stringify({ clientId: clientId, projectId: projectId }));
+
+		var url = new URL('https://dev.capspayone.dev.aws.castandcrew.com/app/admin/utilities');
+
+		window.open(url + "?params=" + encodedParams, "_blank");
 		return;
 	}
 });

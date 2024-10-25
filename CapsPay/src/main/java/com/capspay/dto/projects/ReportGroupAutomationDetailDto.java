@@ -10,6 +10,7 @@ public class ReportGroupAutomationDetailDto implements Serializable {
 	private Long reportGroupId;
 	private Long projectId;
 	private String reportName;
+	private String reportCode;
 	private String fileName;
 	private int isCrystal;
 
@@ -193,5 +194,13 @@ public class ReportGroupAutomationDetailDto implements Serializable {
 
 	public void setStatus(String status) {
 		this.status = status;
+	}
+
+	public String getReportCode() {
+		return reportCode;
+	}
+
+	public void setReportCode(String reportCode) {
+		this.reportCode = reportCode;
 	}
 }

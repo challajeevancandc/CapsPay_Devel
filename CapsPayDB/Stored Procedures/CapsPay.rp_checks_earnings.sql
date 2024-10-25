@@ -520,7 +520,8 @@ AS
 		   mp2_units INT,
 		   Pay_Type_Code VARCHAR(50),
 		   Is_Show_MP_Table BIT,
-		   Is_Meal_Penalty BIT
+		   Is_Meal_Penalty BIT,
+		   zip VARCHAR(10)
         )
 
       -- We need this here because when running report, crystal does a database verify
@@ -588,7 +589,8 @@ AS
 				   mp2_units,
 				   Pay_Type_Code,
 				   Is_Show_MP_Table,
-				   Is_Meal_Penalty
+				   Is_Meal_Penalty,
+				   zip
 				   )
       SELECT     Tcg.pay_sheet_id,
                  Tcg.timecard_gross_id,
@@ -597,7 +599,9 @@ AS
                  Tcg.work_end_date,
                  Tcg.union_id AS Union_number,
                  Loc.loc_code AS Work_state,
-                 Szip.city AS City,
+                 --Szip.city AS City,
+				 '' AS city,
+				 
                  CONCAT(RTRIM(Tcg.occ_desc), '-', Pt.description) AS Earnings_description,
                  '' AS Tk1_name,
                  '' AS Tk1_val,
@@ -619,7 +623,8 @@ AS
 				 tcg.mp2_units,
 				 tcg.Pay_Type_Code,
 				 tcg.Is_Show_MP_Table,
-				 tcg.Is_Meal_Penalty
+				 tcg.Is_Meal_Penalty,
+				 ploc.zip
       FROM       #tmp_gross_lines1 tcg
       INNER JOIN Capspay.Pa_Batch ON Pa_Batch.batch_id = Tcg.batch_id
                                      AND Pa_Batch.is_deleted = 0
@@ -639,8 +644,8 @@ AS
       LEFT JOIN  Capspay.Cl_Project_Location ploc ON Ploc.project_id = proj.project_id
                                                      AND Ploc.project_location_id = Tcg.project_location_id
                                                      AND Ploc.is_deleted = 0
-      LEFT JOIN  #Sick_Time_City_Zip_Code_Mapping szip ON Szip.state = Ploc.state
-                                                                 AND Ploc.zip BETWEEN Szip.zip_from AND Szip.zip_to
+      --LEFT JOIN  #Sick_Time_City_Zip_Code_Mapping szip ON Szip.state = Ploc.state
+      --                                                           AND Ploc.zip BETWEEN Szip.zip_from AND Szip.zip_to
 																 
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tcg.timecard_header_id
 	  LEFT JOIN CapsPay.Cl_Client_Prod_Job_Num clb
@@ -656,6 +661,22 @@ AS
                        OR (@V_Is_Separate_Expense_Check = 0
                            AND NOT (Tcg.is_expense = 1
                                     AND Tcg.is_taxable = 0)))
+
+
+UPDATE  t 
+
+SET t.city=zip.city
+FROM #tworking1 t
+
+JOIN  CapsPay.Sick_Time_Accrual_Rule sr ON sr.state=t.work_state
+
+AND sr.Is_Deleted=0  AND sr.Is_Active=1
+
+JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping zip ON zip.sick_rule_id=sr.Rule_Id
+
+AND zip.is_deleted=0 AND t.zip between zip.zip_from AND zip.zip_to
+
+
 
       IF EXISTS(SELECT 1
                 FROM   #tworking1

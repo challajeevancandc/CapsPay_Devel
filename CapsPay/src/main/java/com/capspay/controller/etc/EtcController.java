@@ -7,6 +7,7 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.net.URI;
 import java.net.URL;
@@ -265,7 +266,10 @@ public class EtcController extends ErrorHandlingController {
 				}
 			} 
 		}else {
-            try { 
+		   FileOutputStream fos = null;
+		   CloseableHttpClient client= null;
+		   ReadableByteChannel chh = null;
+            try {
             	commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "Fetching report from S3 fileRefId is: "+fileRefID);
 
             	AuthResponse authResponse = commonController.fmsAuthentication("ETC");
@@ -273,7 +277,7 @@ public class EtcController extends ErrorHandlingController {
             	ResponseData responseData = null;
             	Object[] res = null;
             	LinkedHashMap<String,Object> result=new LinkedHashMap<String,Object>();
-				CloseableHttpClient client = HttpClients.createDefault();
+				client = HttpClients.createDefault();
 				HttpPost httpPost = new HttpPost(environment.getProperty("FMS_BASE_URL") + URLConstants.EMPLOYEE_CHECK_IMG_INFO);
 			    URI uri = new URIBuilder(httpPost.getURI()).build();
 			    httpPost.setURI(uri);
@@ -299,17 +303,14 @@ public class EtcController extends ErrorHandlingController {
 				String fileLink = (String) result.get("filePath");		
 				if(fileLink != null) {
 				URL link = new URL(fileLink);			      
-			    ReadableByteChannel chh = Channels.newChannel(link.openStream());
+			    chh = Channels.newChannel(link.openStream());
 			    File resFile = new File(environment.getProperty("FILESERVER_OUTPATH")+escapeHtml(etcReportParams.getCheckNumber())+".pdf");
 				String resFilePath = resFile.getCanonicalPath();
 				if(!resFile.getCanonicalPath().startsWith(resFilePath)) {
 					throw new IOException("Invalid file path: " + resFile.getCanonicalPath());
 				}
-				FileOutputStream fos = new FileOutputStream(resFile);
+				fos = new FileOutputStream(resFile);
 				fos.getChannel().transferFrom(chh, 0, Long.MAX_VALUE);
-				fos.close();
-				chh.close();
-				client.close();
 				if (resFile != null && resFile.canRead()) {
 					commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "report exist in s3 bucket");
 					return getBytesFromFile(resFile);
@@ -327,6 +328,16 @@ public class EtcController extends ErrorHandlingController {
 			} catch (Exception e) {
 				commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", e.getMessage().substring(0,e.getMessage().length()>99?99:e.getMessage().length()));
 				throw new Exception("Error occurred in API : " + e.getMessage());
+			}finally {
+				if(fos != null) {
+					fos.close();
+				}
+				if(client != null) {
+					client.close();
+				}
+				if(chh != null) {
+					chh.close();
+				}
 			}
 		} 
 		

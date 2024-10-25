@@ -1582,6 +1582,12 @@
 				},
 				"reportSubjectWageOnWageBase": {
 					"type": "boolean"
+				},
+				"allowNonElectiveAdditionalContribution": {
+					"type": "boolean"
+				},
+				"useHigherBenefitCatchUpLimit": {
+					"type": "boolean"
 				}
 			},
 			"additionalProperties": false

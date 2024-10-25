@@ -82,10 +82,12 @@ import com.capspay.service.reports.SubmitReportService;
 import com.capspay.service.security.UserService;
 import com.capspay.service.setup.ContractService;
 import com.capspay.service.setup.ContractUnionScheduleOccupationScaleService;
+import com.capspay.service.setup.UnionService;
 import com.capspay.service.symmetry.PayCalcService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.TaxIdListService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
+import com.capspay.service.system.LocationService;
 import com.capspay.service.system.WorkStatusService;
 import com.capspay.service.system.WorkZoneService;
 import com.capspay.service.timecard.*;
@@ -308,8 +310,10 @@ public class ExternalController extends ErrorHandlingController {
 
     @Autowired
     PayrollModificationsNotifierDao payrollModificationsNotifierDao;
+
     @Autowired
     private PayCalcService payCalcService;
+
     @Autowired
     TaxIdListService taxIdListService;
 
@@ -321,6 +325,12 @@ public class ExternalController extends ErrorHandlingController {
 
     @Autowired
     private ProjectEmployeeService projectEmployeeService;
+
+    @Autowired
+    private LocationService  locationService;
+
+    @Autowired
+    private UnionService unionService;
 
     @RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -387,10 +397,11 @@ public class ExternalController extends ErrorHandlingController {
         }
         if(status.isEmpty()){
             this.eorEmployeeDao.updatePaperlessW2OptIn(paperlessW2);
+            status = ApplicationConstants.UPDATE_MSG;
             payrollInput.setIsErrored(0);
             payrollInput.setIsProcessed(1);
+            payrollInput.setPayrollInputSent(status);
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, CommonUtil.nullCheck(paperlessW2.getUserId()));
-            status = ApplicationConstants.UPDATE_MSG;
         }
       }catch (Exception e) {
         payrollInput.setIsErrored(1);
@@ -660,6 +671,8 @@ public class ExternalController extends ErrorHandlingController {
                                 List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorEmployeeDataDto.getEorId(), eorEmployeeDto.getEorEmployeeId());
                                 EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);
                                 eorEmployeeDataDto.setEorEmployeeMasterId(eorEmployeeData.getEorEmployeeMasterId());
+                                // Setting Existing source without changing the source CPAY - 1575
+                                eorEmployeeDataDto.setSource(eorEmployeeData.getSource());
                                 eorEmployeeDataDto.getEorEmployeeCorporationDto().setDeleted(0);
                                 eorEmployeeDataDto.setDeleted(0);
                                 eorEmployeeDataDto.setUpdateCount(eorEmployeeData.getUpdateCount());
@@ -682,6 +695,8 @@ public class ExternalController extends ErrorHandlingController {
                                     List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorEmployeeDataDto.getEorId(), eorEmployeeDto.getEorEmployeeId());
                                     EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);
                                     eorEmployeeData.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
+                                    // Setting Existing source without changing the source CPAY - 1575
+                                    eorEmployeeDataDto.setSource(eorEmployeeData.getSource());
                                     eorEmployeeData.setLoiUserId(eorEmployeeDataDto.getUpdateUser().toString());
                                     eorEmployeeData.setLastPayrollInputId(lastPayrollInputId);
                                     EorEmployeeDataDto inActiveEorEmployeeDataDto = new EorEmployeeDataDto();
@@ -718,6 +733,7 @@ public class ExternalController extends ErrorHandlingController {
                                     eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsActive(1);
                                     eorEmployeeDataDto.getEorEmployeeCorporationDto().setUpdateCount(1);
                                     eorEmployeeDataDto.setUpdateCount(eorEmployeeData.getUpdateCount());
+                                    eorEmployeeDataDto.setSource(eorEmployeeData.getSource());
                                     eorEmployeeDataDto.setLoiUserId(eorEmployeeDataDto.getUpdateUser().toString());
                                     eorEmployeeDataDto.setDeleted(0);
                                 }
@@ -769,6 +785,7 @@ public class ExternalController extends ErrorHandlingController {
                             eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsActive(1);
                             eorEmployeeDataDto.getEorEmployeeCorporationDto().setUpdateCount(1);
                             eorEmployeeDataDto.setUpdateCount(eorEmployeeData.getUpdateCount());
+                            eorEmployeeDataDto.setSource(eorEmployeeData.getSource());
                         }
                         eorEmployeeService.validateEorEmployeeData(eorEmployeeDataDto);
                         eorEmployeeDataDto = this.eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
@@ -912,6 +929,7 @@ public class ExternalController extends ErrorHandlingController {
                             verifyAndUpdateCorpStateDetails(eorEmployeeDataDto);
 
                         }
+                        eorEmployeeDataDto.setSource(eorEmpMappingDto.getSource());
                         /*addressId mapping*/
                         if (CommonUtil.nullCheck(eorEmpMappingDto.getEorEmployeeId()).equals(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeId()))) {
                             if (CommonUtil.nullCheck(eorEmployeeDataDto.getpEorEmployeeAddressId()) == 0) {
@@ -959,6 +977,7 @@ public class ExternalController extends ErrorHandlingController {
             if (eorEmployeeDataDto.getUpdateCount() == null) {
                 eorEmployeeDataDto.setUpdateCount(0);
             }
+
             eorEmployeeDataDto = this.eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
             payrollInput.setPayrollInputSent(new Gson().toJson(eorEmployeeDataDto));
             payrollInput.setIsProcessed(1);
@@ -2741,7 +2760,7 @@ public class ExternalController extends ErrorHandlingController {
             eorEmployeeDataDto.setNraExpiryDate(emptyString.equals(CommonUtil.nullCheck(i9FormData.getNraExpiryDate())) ? "" : i9FormData.getNraExpiryDate());
             eorEmployeeDataDto.setpEffectiveDate(effectiveDate);
             eorEmployeeDataDto.setPhone2(i9FormData.getPhone2());
-            eorEmployeeDataDto.setSource(emptyString.equals(CommonUtil.nullCheck(i9FormData.getSource())) ? "" : i9FormData.getSource());
+
             eorEmployeeDataDto.setSsn(i9FormData.getSsn());
             eorEmployeeDataDto.setUpdateUser(i9FormData.getUpdateUser());
             eorEmployeeDataDto.setDeleted(0);
@@ -2770,7 +2789,7 @@ public class ExternalController extends ErrorHandlingController {
                 eorEmployeeDataDto.setCurrentW4FederalExemptExpiry(null);
                 eorEmployeeDataDto.setCurrentW4FederalIsLatest(1);
                 eorEmployeeDataDto.setCurrentW4FederalEffectiveDate(null);
-
+                eorEmployeeDataDto.setSource(emptyString.equals(CommonUtil.nullCheck(i9FormData.getSource())) ? "" : i9FormData.getSource());
                 if (!emptyString.equalsIgnoreCase(CommonUtil.nullCheck(i9FormData.getAddressLine1())) ||
                         !emptyString.equalsIgnoreCase(CommonUtil.nullCheck(i9FormData.getCity())) ||
                         !emptyString.equalsIgnoreCase(CommonUtil.nullCheck(i9FormData.getState())) ||
@@ -2854,6 +2873,8 @@ public class ExternalController extends ErrorHandlingController {
                 }
 
             } else if (!eorEmployeeDataDtos.isEmpty()) {
+                String existingSource = eorEmployeeDataDto.getSource();
+                eorEmployeeDataDto.setSource(emptyString.equals(CommonUtil.nullCheck(i9FormData.getSource())) ? "" : i9FormData.getSource());
                 eorEmployeeDataDto.setPayFrequency(emptyString.equals(CommonUtil.nullCheck(i9FormData.getPayFrequency())) ? eorEmployeeDataDto.getPayFrequency() : i9FormData.getPayFrequency());
                 if (!eorEmployeeDataDto.getSource().equals("TTCO")) {
                     eorEmployeeDataDto.setEorHireDate(emptyString.equals(CommonUtil.nullCheck(i9FormData.getEorHireDate())) ? effectiveDate : i9FormData.getEorHireDate());
@@ -2880,6 +2901,8 @@ public class ExternalController extends ErrorHandlingController {
                         this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), errorMessage);
                     }
                 }
+                // Setting Existing source without changing the source CPAY - 1575
+                eorEmployeeDataDto.setSource(existingSource);
                 // Validating Citizen Status
                 if (!eorEmployeeDataDto.getCitizenStatus().isEmpty()) {
                     eorEmployeeDataDto = validateCitizenStatus(eorEmployeeDataDto);
@@ -3121,8 +3144,8 @@ public class ExternalController extends ErrorHandlingController {
                     String noteMsg = "Received Fed W4 update through onboarding automation batch : |'" + capspayTrackingId + "'|- Not updated due to Locked IRS status.";
                     this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, w4FormData.getUpdateUser(), noteMsg);
                 }
-
-                eorEmployeeDataDto.setSource(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(w4FormData.getSource())) ? eorEmployeeDataDto.getSource() : w4FormData.getSource());
+                // Setting Existing source without changing the source CPAY - 1575
+                eorEmployeeDataDto.setSource(eorEmployeeDataDto.getSource());
                 eorEmployeeDataDto.setUpdateUser(CommonUtil.nullCheck(w4FormData.getUpdateUser()));
                 //W4 Employee Validation
                 errMsg = eorEmployeeService.w4EmployeeValidation(eorEmployeeDataDto);
@@ -5971,6 +5994,10 @@ public class ExternalController extends ErrorHandlingController {
         ObjectMapper mapper = new ObjectMapper();
         PayrollInput payrollInput = new PayrollInput();
         Map<String, Object> timecardResponse;
+        TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
+        boolean isErrored = false;
+        List<TimeCardMessageDto> messageList = new ArrayList<TimeCardMessageDto>();
+        List<MessageDto> htgMessageList = new ArrayList<MessageDto>();
 
         Long timecardHeaderId = null;
         String source = null;
@@ -6006,7 +6033,15 @@ public class ExternalController extends ErrorHandlingController {
                     payrollInput.setIsErrored(0);
                     payrollInput.setIsProcessed(1);
                     payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+
+                    if(!CapsPayOneSource.equalsIgnoreCase(source)){
+                        timecardPaidGrossHeaderDto.setTimecardHeaderId(timecardHeaderId);
+                        timecardPaidGrossHeaderDto.setUpdateUser(updateUser);
+                        timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, TimecardHeaderStatusUtils.getStatusValue("RUNNING"));
+                    }
+
                     timecardHeaderDto = crewTimecardController.saveOrUpdateCrewTimecard(timecardHeaderDto);
+
                     timecardResponse = new HashMap<String, Object>();
                     Long tchId = timecardHeaderDto.getTimecardHeaderId() != null ? (long) timecardHeaderDto.getTimecardHeaderId() : 0;
                     String errorMessages = timecardHeaderDto.getErrorMessage() != null ? timecardHeaderDto.getErrorMessage().toString() : null;
@@ -6048,6 +6083,46 @@ public class ExternalController extends ErrorHandlingController {
                     timecardResponses.add(timecardResponse);
                     payrollInput.setPayrollInputSent(mapper.writeValueAsString(timecardResponses));
                     payrollInput.setIsProcessed(1);
+                    if( !CapsPayOneSource.equalsIgnoreCase(source)){
+                        if (timecardHeaderDto.getMessageList() != null && !timecardHeaderDto.getMessageList().isEmpty()) {
+                            // read HTG messages
+                            htgMessageList = timecardHeaderDto.getMessageList();
+                            TimeCardMessageDto htgDto;
+                            for (MessageDto htgMessage : htgMessageList) {
+                                if(htgMessage.getMessage().contains("Client COI is expired")) {
+                                    continue;
+                                }
+                                htgDto = new TimeCardMessageDto();
+                                htgDto.setBatchId(timecardHeaderDto.getBatchId());
+                                htgDto.setTimecardHeaderId(timecardHeaderId);
+                                htgDto.setSSN(timecardHeaderDto.getSsn());
+                                htgDto.setCreatedOn(new Date());
+                                htgDto.setProcessType("HTG");
+                                if (htgMessage.getIsError() == 1 || timecardHeaderDto.getIsSucces() == 0) {
+                                    htgDto.setSeverity("E");
+                                    isErrored = true;
+                                } else {
+                                    htgDto.setSeverity("W");
+                                }
+                                if(htgMessage.getMessage().contains("is expired. Please select another job title")) {
+                                    continue;
+                                }else {
+                                    htgDto.setComputeMessage(timecardHeaderDto.getFirstName() + " " + timecardHeaderDto.getLastName() + " FOR " + timecardHeaderDto.getStartOfWeek() + " - " + htgMessage.getMessage());
+                                }
+                                htgDto.setDeleted(0);
+                                htgDto.setUpdateUser(updateUser);
+                                if(!(htgMessage.getMessage().equalsIgnoreCase(ApplicationConstants.HOME_PLAN_CONTRACT))) {
+                                    messageList.add(htgDto);
+                                }
+                            }
+                            timecardService.insertHtgMessages(messageList);
+                        }
+                        if(isSuccess){
+                            timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, TimecardHeaderStatusUtils.getStatusValue("PROCESSED"));
+                        }else{
+                            timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, TimecardHeaderStatusUtils.getStatusValue("ERRORED"));
+                        }
+                    }
                 } else {
                     if (timecardHeaderDto != null && !timecardHeaderDto.getMessageList().isEmpty()) {
                         for (MessageDto messages : timecardHeaderDto.getMessageList()) {
@@ -6069,6 +6144,10 @@ public class ExternalController extends ErrorHandlingController {
             payrollInput.setIsErrored(1);
             payrollInput.setIsProcessed(0);
             payrollInput.setException(e.getMessage());
+
+            if(!CapsPayOneSource.equalsIgnoreCase(source)){
+                timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, TimecardHeaderStatusUtils.getStatusValue("ERRORED"));
+            }
         }
         if(CommonUtil.nullCheck(payrollInput.getPayrollInputId())!=0) {
             payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
@@ -7317,10 +7396,11 @@ public class ExternalController extends ErrorHandlingController {
 
     @RequestMapping(value = "/externalController/computeBatch", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
-    List<Map<String, Object>>  computeBatch(Long batchId, Integer userId) throws Exception {
+    List<Map<String, Object>>  computeBatch(Long batchId, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, Integer isClientUser, Integer pageSize, Integer userId, Boolean onlyFlaggedTc, String batchStatus) throws Exception {
         List<Map<String, Object>> response = new ArrayList<>();
         try {
-            response =  timecardController.computeBatchNotifier(batchId, userId);
+            response = timecardController.computeBatchNotifier(batchId, isShowFlagged, isShowErrored, isShowNotes, startIndex, isClientUser, pageSize,
+                    userId, onlyFlaggedTc, batchStatus);
         } catch (Exception e) {
             throw e;
         }
@@ -7609,4 +7689,97 @@ public class ExternalController extends ErrorHandlingController {
             throw e;
         }
     }
+
+    @RequestMapping(value = "/externalController/getAllLocationsByParams", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody Map<String, Object> getAllLocationsByParams(@RequestBody Map<String, Object> locationParams) throws Exception {
+        Map<String, Object> locationResponse = new HashMap<String, Object>();
+        List<Map<String, Object>> resultLocations = new ArrayList<Map<String, Object>>();
+        GetAllLocationsByParams[] valEnums = GetAllLocationsByParams.values();
+        String filter = null;
+        Integer rowCount = null;
+        Integer startIndex = null;
+
+        try {
+            validateInputParams(locationParams, valEnums);
+
+                try {
+                    if(locationParams.get(GetAllLocationsByParams.filter.toString()) != null){
+                        filter = locationParams.get(GetAllLocationsByParams.filter.toString()).toString();
+                    }
+                    if(locationParams.get(GetAllLocationsByParams.rowCount.toString()) != null){
+                        rowCount = ((Integer) locationParams.get(GetAllLocationsByParams.rowCount.toString()));
+                    }
+                    if(locationParams.get(GetAllLocationsByParams.startIndex.toString()) != null){
+                        startIndex = ((Integer) locationParams.get(GetAllLocationsByParams.startIndex.toString()));
+                    }
+                } catch (Exception e) {
+                    throw new Exception("Invalid request parameters");
+                }
+
+
+            if (CommonUtil.nullCheck(rowCount) < 0 || CommonUtil.nullCheck(startIndex) < 0) {
+                throw new Exception("negative numbers are not allowed");
+            }
+
+            resultLocations = locationService.getAllLocationsByParams(filter, rowCount, startIndex);
+
+            if (resultLocations.isEmpty()) {
+                throw new Exception("No Location found for this combination");
+            }
+            locationResponse.put("isSuccess", 1);
+            locationResponse.put("Locations", resultLocations);
+            locationResponse.put("message", "Location list retrieved successfully ");
+        } catch (Exception e) {
+            locationResponse.put("isSuccess", 0);
+            locationResponse.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+        }
+        return locationResponse;
+    }
+
+    @RequestMapping(value = "/externalController/getAllUnionsByParams", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody Map<String, Object> getAllUnionsByParams(@RequestBody Map<String, Object> unionParams) throws Exception {
+        Map<String, Object> unionResponse = new HashMap<String, Object>();
+        List<Map<String, Object>> resultUnions = new ArrayList<Map<String, Object>>();
+        GetAllUnionsByParams[] valEnums = GetAllUnionsByParams.values();
+        String filter = null;
+        Integer rowCount = null;
+        Integer startIndex = null;
+
+        try {
+            validateInputParams(unionParams, valEnums);
+
+            try {
+                if(unionParams.get(GetAllUnionsByParams.filter.toString()) != null){
+                    filter = unionParams.get(GetAllUnionsByParams.filter.toString()).toString();
+                }
+                if(unionParams.get(GetAllUnionsByParams.rowCount.toString()) != null){
+                    rowCount = ((Integer) unionParams.get(GetAllUnionsByParams.rowCount.toString()));
+                }
+                if(unionParams.get(GetAllUnionsByParams.startIndex.toString()) != null){
+                    startIndex = ((Integer) unionParams.get(GetAllUnionsByParams.startIndex.toString()));
+                }
+            } catch (Exception e) {
+                throw new Exception("Invalid request parameters");
+            }
+
+
+            if (CommonUtil.nullCheck(rowCount) < 0 || CommonUtil.nullCheck(startIndex) < 0) {
+                throw new Exception("negative numbers are not allowed");
+            }
+
+            resultUnions = unionService.getAllUnionsByParams(filter, rowCount, startIndex);
+
+            if (resultUnions.isEmpty()) {
+                throw new Exception("No Union found for this combination");
+            }
+            unionResponse.put("isSuccess", 1);
+            unionResponse.put("projectCoordinator", resultUnions);
+            unionResponse.put("message", "Union list retrieved successfully ");
+        } catch (Exception e) {
+            unionResponse.put("isSuccess", 0);
+            unionResponse.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+        }
+        return unionResponse;
+    }
+
 }

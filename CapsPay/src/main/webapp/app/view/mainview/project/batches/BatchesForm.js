@@ -767,6 +767,18 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 					},
 					reference : 'officeInvoiceCmb',
 					name : 'officeInvoiceId'
+				},{
+					xtype : 'checkbox',
+					fieldLabel : 'Check per Timecard',
+					inputValue : 1,
+					uncheckedValue : 0,
+					flex : 1,
+					checked : true,
+					labelWidth : 120,
+					width : 290,
+					margin : '0 0 0 10',
+					name : 'isPaySheetPerTimecard',
+					reference : 'isPaySheetPerTimecard'
 				}]
 			}, {
 				xtype : 'fieldcontainer',

@@ -93,7 +93,8 @@ public class AdjustDeductionsServiceImpl extends ConcurrencyControllServiceUtili
 				paySheetList.put(postTaxDeductionRow.getPaySheetId(), taxRows);
 			}
 		}
-		for (Long paySheetId : paySheetList.keySet()) {
+		for (Map.Entry<Long, List<AdjustDeductionTaxDto>> entry : paySheetList.entrySet()) {
+			Long paySheetId = entry.getKey();
 			try {
 				PaySheetDto paySheet = adjustTaxesDao.getPaysheetDetailsById(paySheetId);
 				Long invoiceGroupId = paySheet.getInvoiceGroupId();
@@ -133,6 +134,7 @@ public class AdjustDeductionsServiceImpl extends ConcurrencyControllServiceUtili
 					if (timecardDeduction.getVendorId() == null || timecardDeduction.getVendorId() == 0) {
 						timecardDeduction.setVendorId(null);
 					}
+					timecardDeduction.setWireTemplateId(tcDed.getWireTemplateId());
 					timecardDeduction.setUpdateDatetime(new Date());
 					adjustDeductionsDao.updatePostTaxDeductions(timecardDeduction);
 					adjustDeductionsDao.updatePostTaxAdjustBillingDeductions(timecardDeduction.getDeductionTypeId(), timecardDeduction.getTimecardHeaderId(), timecardDeduction.getAmount().negate(), updateUser);
@@ -270,7 +272,7 @@ public class AdjustDeductionsServiceImpl extends ConcurrencyControllServiceUtili
 				logger.info("saveEmployeeCheck - Completed");
 			}
 		}
-		BigDecimal checkAmount = gtnCalculationDao.getEorEmployeeCheckAmount(invoiceGroupId,eorEmployeeId);
+		BigDecimal checkAmount = gtnCalculationDao.getEorEmployeeCheckAmount(invoiceGroupId,eorEmployeeId,paySheetId);
 		if (totalNet.compareTo(checkAmount) != 0) {
 			BigDecimal diffAmount = totalNet.subtract(checkAmount);
 			gtnCalculationDao.updateEorEmployeeCheckAmount(invoiceGroupId,eorEmployeeId,diffAmount);

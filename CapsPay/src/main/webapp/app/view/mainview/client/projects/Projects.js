@@ -609,6 +609,11 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 			dataIndex : 'isUseNondiscretionaryPaycodes',
 			minWidth : 100,
 			hidden : true
+		}, {
+			text : 'Check per Timecard',
+			dataIndex : 'isPaySheetPerTimecard',
+			minWidth : 100,
+			hidden : true
 		}
 		],
 		bind : {

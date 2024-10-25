@@ -323,7 +323,10 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 				formFieldValues.isUseNondiscretionaryPaycodes=1;
 			}
 		}
-
+		if (formFieldValues.hasPayPeriod === 1 && (Ext.isEmpty(formFieldValues.payPeriodSOW) || Ext.isEmpty(formFieldValues.payPeriodStartDate))) {
+			Ext.Msg.alert('Warning', '\'Pay Period SOW\' and \'Pay Period Start Date\' are required fields');
+			return;
+		}
 		if (me.currentForm.isValid() && me.isValidContent()) {
 			if (formFieldValues.clientId != null && formFieldValues.clientId != '') { // update the record
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, false, true);

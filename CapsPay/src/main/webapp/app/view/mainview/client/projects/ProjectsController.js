@@ -359,7 +359,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			//me.showProgressWindow('Updating, please wait...', 'Updating...');
 		} else {
 			// Showing the progress bar
-			 //me.showProgressWindow('Saving, please wait...', 'Saving...');
+			 me.showProgressWindow('Saving, please wait...', 'Saving...');
 		}
 		// code to save record(create/update operation)
 		me.submitFormDetails(Helper.CREATE_OPERATION, currentGrid, currentForm, formFieldValues, isGridListRefresh, isNew);
@@ -944,6 +944,14 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			me.lookupReference('isUseNondiscretionaryPaycodes').setValue(true);
 		} else {
 			me.lookupReference('isUseNondiscretionaryPaycodes').setValue(false);
+		}
+
+		if (Helper.getCurrentClientData().isPaySheetPerTimecard != null && Helper.getCurrentClientData().isPaySheetPerTimecard == 1) {
+			me.lookupReference('isPaySheetPerTimecard').setValue(true);
+			me.lookupReference('isPaySheetPerTimecard').setDisabled(false);
+		} else {
+			me.lookupReference('isPaySheetPerTimecard').setValue(false);
+			me.lookupReference('isPaySheetPerTimecard').setDisabled(true);
 		}
 	},
 

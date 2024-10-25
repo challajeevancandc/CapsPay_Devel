@@ -244,14 +244,25 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		var status = true;
 		var batchInformation = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord();
 		if (batchInformation != null) {
-			var batchStatus = me.batchStatus;
-			if (Helper.isClientUser() && batchStatus != "Completed") {
+			var record = Helper.getCurrentBatchDetailByBatchId(batchInformation.data.batchId);
+			var batchStatus = record[0].batchStatus;
+			if (batchStatus != "Completed") {
 				status = false;
-				Helper.showMessage("Error", "This action is not valid - the batch status is not 'completed'", null, Ext.MessageBox.ERROR);
+				Ext.Msg.show({
+					title : 'Error',
+					msg : "This action is not valid - the batch status is already 'Submitted'",
+					buttons : Ext.Msg.OK,
+					icon : Ext.MessageBox.ERROR,
+					closable: false,
+					fn : function(btn) {
+						if (btn === 'ok') {
+							me.onRefreshBtnClick();
+						}
+					}
+				});
 			}
 			return status;
 		}
-
 	},
 	// Check status to approve.
 	checkStatusToApprove : function() {
@@ -372,29 +383,30 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				var isShowFlagged = me.lookupReference('cbFlagged').getValue();
 				var isShowErrored = me.lookupReference('cbErrors').getValue();
 				var isShowNotes = me.lookupReference('cbNotes').getValue();
+				var batchStatus = me.batchStatus;
 
 				var paramsObject = {
 					'batchId' : headerBatchId,
+					'userId' : Helper.getLoginUserId(),
 					'isShowFlagged' : isShowFlagged == false ? null : 1,
 					'isShowErrored' : isShowErrored == false ? null : 1,
 					'isShowNotes' : isShowNotes == false ? null : 1,
 					'isClientUser' : Helper.isClientUser() == false ? 0 : 1,
-					'userId' : Helper.getLoginUserId(),
 					'onlyFlaggedTc' : me.lookupReference('cbFlagged').getValue() ? 1 : 0,
 					'startIndex' : 0,
-					'pageSize' : 100
+					'pageSize' : 100,
+					'batchStatus' : batchStatus
 				};
 				if (me.getStore('timecardList').getCount() > 0) {
 					me.lookupReference('titleInfo').setText(batchType + " Batch " + headerBatchId + " Computing");
-					me.sendAjaxRequestForComputeBatch('timecardController/computeBatch', paramsObject);
+					me.sendAjaxRequestForComputeBatch('timecardController/computeBatchNotifier', paramsObject,batchStatus);
 				} else {
 					Helper.showMessage('Error', "There are no timecards in this batch - cannot compute.", null, Ext.MessageBox.ERROR);
 				}
 			}
 		}
 	},
-
-	sendAjaxRequestForComputeBatch : function(serviceUrl, paramsObject) {
+	/*sendAjaxRequestForComputeBatch : function(serviceUrl, paramsObject) {
 		var me = this;
 		var loadMsg = 'calculating batch ' + paramsObject.batchId + ', please wait...';
 		me.myMask = new Ext.LoadMask({
@@ -458,7 +470,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					} else {
 						var batchId = headerBatchId;
 						me.getBatchWarningMessage(batchId);
-						
+
 						Ext.Msg.show({
 							title : 'Success',
 							msg : 'The batch compute completed successfully.',
@@ -508,6 +520,34 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
 					}
 				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					// Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
+	},*/
+
+	sendAjaxRequestForComputeBatch : function(serviceUrl, paramsObject, batchStatus) {
+		var me = this;
+		var loadMsg = 'calculating batch ' + paramsObject.batchId + ', please wait...';
+		me.myMask = new Ext.LoadMask({
+			msg : loadMsg,
+			target : Ext.ComponentQuery.query('batch-timecard')[0]
+		});
+		me.myMask.show();
+		var headerBatchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+		Ext.Ajax.setTimeout(1500000);
+		Ext.Ajax.request({
+			url : serviceUrl,
+			timeout : 1500000,
+			method : 'POST',
+			params : paramsObject,
+			success : function(response) {
+				me.checkTimecardsComputed(headerBatchId,me.myMask, batchStatus);
 			},
 			failure : function(response) {
 				if (response.responseText) {
@@ -3052,8 +3092,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					preInvoiceBtn.show();
 					if (batchType.toUpperCase() == "Reissue-Checks".toUpperCase() || batchType.toUpperCase() == "PensionOnly".toUpperCase() || me.isPensionAdjustment == 1) {
 						preInvoiceBtn.setText('Invoice');
-						approveOrPreInvoiceBtn.setText('Approve/Invoice Batch');
-						
 					} else {
 						preInvoiceBtn.setText('Pre-Invoice');
 					}
@@ -4413,5 +4451,127 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 		setTimeout(function() {
 			me.checkTimecardsProcessed(timecardHeaderId);
 		}, 10000);
+	},
+
+	checkTimecardsComputed: function(batchId, myMask, batchStatus) {
+		var me = this;
+		var headerBatchId = batchId;
+		var paramsObject = {
+			'batchId' : batchId,
+			'userId' : Helper.getLoginUserId(),
+			'batchStatus' : batchStatus
+		};
+		Ext.Ajax.setTimeout(300000);
+		Ext.Ajax.request({
+			url : 'timecardController/checkTimecardsComputed',
+			timeout : 300000, // 5 minutes
+			method : 'POST',
+			params : paramsObject,
+			success : function(response) {
+				try {
+					var result = Ext.decode(response.responseText);
+					if(me.myMask != null){
+						me.myMask.hide();
+						me.myMask = null;
+					}
+					if (result.batchErrorStatus != undefined && result.batchErrorStatus == 'Errored') {
+						// refresh TC screen
+						var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
+						var currentBatchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+						me.getCurrentBatchDetail(headerBatchId);
+						if (headerBatchId == currentBatchId) {
+							if (timecardView != undefined) {
+								var timecardController = timecardView.getController();
+								timecardController.getTimecardList();
+								Ext.MessageBox.hide();
+								timecardController.setButtonsDisabled();
+							}
+						}
+						var batchesView = Ext.ComponentQuery.query('project-batches')[0];
+						if (batchesView != undefined) {
+							var batchesController = batchesView.getController();
+							Ext.MessageBox.hide();
+							batchesController.refreshGrid();
+						}
+						//Refreshing worklist data
+						var workListView = Ext.ComponentQuery.query('eor-worklist')[0];
+						if (workListView != undefined) {
+							var workListController = workListView.getController();
+							if (workListController.getStore('workListDetails').getCount() > 0) {
+								var wlIndex = workListController.getStore('workListDetails').findExact('batchId', Helper.getBatchId());
+								if (wlIndex >= 0) {
+									workListController.onRefreshBtnClick();
+								}
+							}
+						}
+						// load Error message Window
+						var batchErrorWindow = Ext.create('CapsPay.view.mainview.batch.timecards.batcherror.BatchErrorWindow');
+						var batchErrorViewController = batchErrorWindow.getController();
+
+						var batchErrorStore = batchErrorViewController.getStore('batchErrorList');
+						batchErrorStore.getProxy().setExtraParams({
+							'batchId': headerBatchId
+						});
+						batchErrorStore.load();
+					} else {
+						me.getBatchWarningMessage(batchId);
+
+						Ext.Msg.show({
+							title: 'Success',
+							msg: 'The batch compute completed successfully.',
+							buttons: Ext.Msg.OK,
+							icon: null,
+							fn: function (btn) {
+								if (btn === 'ok') {
+									var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
+									var currentBatchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+									me.getCurrentBatchDetail(headerBatchId);
+									if (headerBatchId == currentBatchId) {
+										if (timecardView != undefined) {
+											var timecardController = timecardView.getController();
+											timecardController.getTimecardList();
+											Ext.MessageBox.hide();
+											timecardController.setButtonsDisabled();
+										}
+									}
+
+									var batchesView = Ext.ComponentQuery.query('project-batches')[0];
+									if (batchesView != undefined) {
+										var batchesController = batchesView.getController();
+										Ext.MessageBox.hide();
+										batchesController.refreshGrid();
+									}
+								//Refreshing worklist data
+									var workListView = Ext.ComponentQuery.query('eor-worklist')[0];
+									if (workListView != undefined) {
+										var workListController = workListView.getController();
+										if (workListController.getStore('workListDetails').getCount() > 0) {
+											var wlIndex = workListController.getStore('workListDetails').findExact('batchId', Helper.getBatchId());
+											if (wlIndex >= 0) {
+											workListController.onRefreshBtnClick();
+											}
+										}
+									}
+								} else {
+									return;
+								}
+							}
+						});
+					}
+				} catch(ex){
+					// Hide the progress bar upon
+					// success of operation
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		});
 	}
 });

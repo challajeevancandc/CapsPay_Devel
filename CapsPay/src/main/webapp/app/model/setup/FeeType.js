@@ -182,5 +182,11 @@ Ext.define('CapsPay.model.setup.FeeType', {
 		name : 'techFeeRate',
 		type : 'float'
 	
+	}, {
+		name : 'isSendToAP',
+		type : 'int'
+	},{
+		name : 'isSendToAR',
+		type : 'int'
 	}]
 });

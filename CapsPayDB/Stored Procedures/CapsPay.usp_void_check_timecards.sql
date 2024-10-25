@@ -1141,7 +1141,8 @@ AS
                    created_on,
                    updated_on,
                    updated_by,
-                   is_split)
+                   is_split,
+		     Wire_Template_Id)
       SELECT     DISTINCT
                  tch_new.timecard_header_id,
                  tc_ded.deduction_type_id,
@@ -1176,7 +1177,8 @@ AS
                  GETDATE() AS Created_On,
                  GETDATE() AS Updated_On,
                  @P_User_Id AS Updated_By,
-                 0 AS Is_Split
+                 0 AS Is_Split,
+		   tc_ded.Wire_Template_Id
       FROM       Capspay.Tc_Timecard_Deduction tc_ded
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tc_ded.timecard_header_id
                                                    AND tch.is_deleted = 0

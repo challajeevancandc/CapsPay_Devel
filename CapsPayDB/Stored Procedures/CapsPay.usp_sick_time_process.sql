@@ -29,6 +29,31 @@ AS
 					'1' --1 for regular, 2 for hollywood, 3 for general
       );
 
+	  DECLARE @currentDate DATE = GETDATE();
+      DECLARE @sevenDaysAgo DATE = DATEADD(DAY, -DATEPART(dw,GETDATE()), @currentDate);
+
+
+IF YEAR(@currentDate) <> YEAR(@sevenDaysAgo)
+BEGIN
+INSERT INTO CapsPay.API_Log
+(
+    Method_Name,
+    Step,
+    Msg,
+    Created_On,
+    Created_By
+)
+VALUES
+(   'usp_sick_time_process', -- Method_Name - varchar(1000)
+    '1', -- Step - varchar(1000)
+    CONCAT('Sick not run due to year difference ',' usp_sick_time_process', ' ',@P_Rerun_Start_Date,' ',@P_Rerun_End_Date,' ',@currentDate,' ',@sevenDaysAgo ), -- Msg - varchar(max)
+    GETDATE(), -- Created_On - datetime
+    10347  -- Created_By - varchar(50)
+    )
+
+   RETURN
+END
+
       BEGIN TRY
           IF OBJECT_ID('tempdb..#tmp_emp_weekly_work_details') IS NOT NULL
             DROP TABLE #tmp_emp_weekly_work_details;
@@ -1527,6 +1552,7 @@ AS
           CREATE NONCLUSTERED INDEX IX_#employee_work_days_Timecard_Header_Id_Work_Start_Date_Work_End_Date
             ON [dbo].[#employee_work_days] ([timecard_header_id], [work_start_date], [work_end_date])
 
+			 /*
           DECLARE @yeprocess BIT = 0;
 
           SET @yeprocess=CASE
@@ -1744,6 +1770,7 @@ AS
             ---------------------------------------------------------------Pool Sick Time End---------------------------------------------------------------------------------------------------------------------------------
             ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
             END;
+*/
 
           INSERT INTO #tmp_tch_id
           SELECT DISTINCT

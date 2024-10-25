@@ -527,7 +527,7 @@ public class TimecardController extends ErrorHandlingController {
 	}
 	
 	@RequestMapping(value = "/timecardController/computeBatch", method = RequestMethod.POST, headers = "Accept=application/json")
-	public ComputeBatchDto computeBatch(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize, Integer userId, Boolean onlyFlaggedTc) throws Exception {
+	public ComputeBatchDto computeBatch(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize, Integer userId, Boolean onlyFlaggedTc, String batchStatus) throws Exception {
 		logger.info("TimecardController -> computeBatch");
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		String updatedUser = userId+"";
@@ -541,70 +541,106 @@ public class TimecardController extends ErrorHandlingController {
 		Map<String,TcHtgLog> htgLog=new LinkedHashMap<String, TcHtgLog>();
 		TcHtgLog logHtg=new TcHtgLog();
 		try {
-		logHtg.setBatchId(batchId);
-		logHtg.setFirstName("");
-		logHtg.setHeaderId(null);
-		logHtg.setLast4Ssn(null);
-		logHtg.setLastName(lastName);
-		logHtg.setMessage("HTG-ComputeBatch starts");
-		logHtg.setCreatedBy(userId!=null?userId.longValue():null);
-		logHtg.setStep(methodName+"-starts");
-		logHtg.setCreatedOn(new Date());
-		htgLog.put(logHtg.getStep(),logHtg);
-		
-	
+			logHtg.setBatchId(batchId);
+			logHtg.setFirstName("");
+			logHtg.setHeaderId(null);
+			logHtg.setLast4Ssn(null);
+			logHtg.setLastName(lastName);
+			logHtg.setMessage("HTG-ComputeBatch starts");
+			logHtg.setCreatedBy(userId != null ? userId.longValue() : null);
+			logHtg.setStep(methodName + "-starts");
+			logHtg.setCreatedOn(new Date());
+			htgLog.put(logHtg.getStep(), logHtg);
+
+
 			lastName = escapeHtml(lastName);
 			sortColumn = escapeHtml(sortColumn);
 			sortOrder = escapeHtml(sortOrder);
-			List<CrewTimecardHeaderDto> crewTimecardDtoList = timecardService.getCrewTimecardDtoList(batchId, userId, onlyFlaggedTc);
+			List<CrewTimecardHeaderDto> crewTimecardDtoList = timecardService.getCrewTimecardDtoList(batchId, userId, onlyFlaggedTc, batchStatus);
 			if (crewTimecardDtoList.size() > 0) {
-				
-				String batchStatus = crewTimecardDtoList.get(0).getBatchStatus();
+
+				//String batchStatus = crewTimecardDtoList.get(0).getBatchStatus();
 				// Update batch status to block multiple batch compute.
 				timecardService.updateBatchStatus(batchId, userId, "Running");
 				Long timecardHeaderId = null;
 				for (CrewTimecardHeaderDto crewTimecardDto : crewTimecardDtoList) {
-					TcHtgLog logHtgStart=new TcHtgLog();
-					logHtgStart.setBatchId(crewTimecardDto.getBatchId());
-					logHtgStart.setFirstName(CommonUtil.nullCheck(crewTimecardDto.getFirstName()));
-					logHtgStart.setHeaderId(crewTimecardDto.getTimecardHeaderId());
-					logHtgStart.setLast4Ssn(CommonUtil.nullCheck(crewTimecardDto.getSsn().substring(crewTimecardDto.getSsn().length()-4,crewTimecardDto.getSsn().length())));
-					logHtgStart.setLastName(CommonUtil.nullCheck(crewTimecardDto.getLastName()));
-					logHtgStart.setMessage("ComputeBatch Starts");
-					logHtgStart.setCreatedBy(Long.valueOf(crewTimecardDto.getUpdateUser()));
-					logHtgStart.setStep(methodName+"-"+crewTimecardDto.getTimecardHeaderId()+"-starts");
-					logHtgStart.setCreatedOn(new Date());
-					htgLog.put(logHtgStart.getStep(),logHtgStart);
-					timecardHeaderId = crewTimecardDto.getTimecardHeaderId();
-					if (crewTimecardDto.getIsNegativeAdjustment() != 1) {
-						if (crewTimecardDto.getIsHomeState() == 1) {
-							crewTimecardDto.setLocationCode(HOMESTATE);
-						}
-						if (crewTimecardDto.getTimecardType() != null && crewTimecardDto.getTimecardType().equals("HRC")) {
-							Integer isHomePlanContract = timecardService.isHomePlanContract(crewTimecardDto.getContractId());
-							if (isHomePlanContract !=null && isHomePlanContract == 0) {
-								Integer isHomePlanPaid = timecardService.getHomePlanContract(crewTimecardDto.getUnionLocalId(),
-										crewTimecardDto.getEorEmployeeId());
-								if (isHomePlanPaid !=null && isHomePlanPaid == 1) {
-									timecardIoService.insertTimecardMessage(crewTimecardDto.getBatchId(),crewTimecardDto.getSsn(),crewTimecardDto.getTimecardHeaderId(),crewTimecardDto.getUpdateUser());
-								}
+					if ("CREW".equalsIgnoreCase(crewTimecardDto.getTimecardType()))
+						continue;
+
+					TimecardPaidGrossHeaderDto timecardHeader = new TimecardPaidGrossHeaderDto();
+					try {
+						TcHtgLog logHtgStart = new TcHtgLog();
+						logHtgStart.setBatchId(crewTimecardDto.getBatchId());
+						logHtgStart.setFirstName(CommonUtil.nullCheck(crewTimecardDto.getFirstName()));
+						logHtgStart.setHeaderId(crewTimecardDto.getTimecardHeaderId());
+						logHtgStart.setLast4Ssn(CommonUtil.nullCheck(crewTimecardDto.getSsn().substring(crewTimecardDto.getSsn().length() - 4, crewTimecardDto.getSsn().length())));
+						logHtgStart.setLastName(CommonUtil.nullCheck(crewTimecardDto.getLastName()));
+						logHtgStart.setMessage("ComputeBatch Starts");
+						logHtgStart.setCreatedBy(Long.valueOf(crewTimecardDto.getUpdateUser()));
+						logHtgStart.setStep(methodName + "-" + crewTimecardDto.getTimecardHeaderId() + "-starts");
+						logHtgStart.setCreatedOn(new Date());
+						htgLog.put(logHtgStart.getStep(), logHtgStart);
+						timecardHeaderId = crewTimecardDto.getTimecardHeaderId();
+
+						timecardHeader.setTimecardHeaderId(timecardHeaderId);
+						timecardHeader.setUpdateUser(crewTimecardDto.getUpdateUser());
+
+
+						if (crewTimecardDto.getIsNegativeAdjustment() != 1) {
+							if (crewTimecardDto.getIsHomeState() == 1) {
+								crewTimecardDto.setLocationCode(HOMESTATE);
 							}
-							
-						}
-						// should not compute negative timecards
-						// No need to compute hour cards
-						crewTimecardDto.setIsCalcError(0);
-						if (!crewTimecardDto.getTimecardType().equals("HRC")) {
-							resultCrewTimecardDto = new CrewTimecardHeaderDto();
-							if (onlyFlaggedTc) {
-								if (crewTimecardDto.getIsFlagged() == 1) {
+							if (crewTimecardDto.getTimecardType() != null && crewTimecardDto.getTimecardType().equals("HRC")) {
+								Integer isHomePlanContract = timecardService.isHomePlanContract(crewTimecardDto.getContractId());
+								if (isHomePlanContract != null && isHomePlanContract == 0) {
+									Integer isHomePlanPaid = timecardService.getHomePlanContract(crewTimecardDto.getUnionLocalId(),
+											crewTimecardDto.getEorEmployeeId());
+									if (isHomePlanPaid != null && isHomePlanPaid == 1) {
+										timecardIoService.insertTimecardMessage(crewTimecardDto.getBatchId(), crewTimecardDto.getSsn(), crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser());
+									}
+								}
+
+							}
+							// should not compute negative timecards
+							// No need to compute hour cards
+							crewTimecardDto.setIsCalcError(0);
+							if (!crewTimecardDto.getTimecardType().equals("HRC")) {
+								resultCrewTimecardDto = new CrewTimecardHeaderDto();
+								if (onlyFlaggedTc) {
+									if (crewTimecardDto.getIsFlagged() == 1) {
+										timecardService.processCrewTimecard(userId, crewTimecardDto);
+										if (crewTimecardDto.getTimecardType().equals("1DSAG") || crewTimecardDto.getTimecardTypeId() == 1) {
+											timecardService.updateTimeCardStatus(timecardHeader, TimecardHeaderStatusUtils.getStatusValue("RUNNING"));
+											resultCrewTimecardDto = oneDaySagTimecardService.saveOrUpdateOneDaySagTc(crewTimecardDto, htgLog);
+											resultCrewTimecardDto = oneDaySagTimecardService.coiWarningMessage(resultCrewTimecardDto);
+										} else {
+											timecardService.updateTimeCardStatus(timecardHeader, TimecardHeaderStatusUtils.getStatusValue("RUNNING"));
+											resultCrewTimecardDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardDto, htgLog);
+											if (resultCrewTimecardDto.getMessageList().isEmpty()) {
+												Map<String, Object> input = new HashMap<String, Object>();
+												input.put("timecardHeaderId", resultCrewTimecardDto.getTimecardHeaderId());
+												input.put("action", "Update");
+												CompletableFuture.runAsync(() -> {
+													try {
+														payrollModificationsNotifierDao.payrollModificationsNotifier(input);
+													} catch (Exception e) {
+														logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+													}
+												});
+											}
+										}
+									}
+								} else {
 									timecardService.processCrewTimecard(userId, crewTimecardDto);
 									if (crewTimecardDto.getTimecardType().equals("1DSAG") || crewTimecardDto.getTimecardTypeId() == 1) {
-										resultCrewTimecardDto = oneDaySagTimecardService.saveOrUpdateOneDaySagTc(crewTimecardDto,htgLog);
-										resultCrewTimecardDto=oneDaySagTimecardService.coiWarningMessage(resultCrewTimecardDto);
+										timecardService.updateTimeCardStatus(timecardHeader, TimecardHeaderStatusUtils.getStatusValue("RUNNING"));
+										resultCrewTimecardDto = oneDaySagTimecardService.saveOrUpdateOneDaySagTc(crewTimecardDto, htgLog);
+										resultCrewTimecardDto = oneDaySagTimecardService.coiWarningMessage(resultCrewTimecardDto);
+										timecardIoService.updatePayCodes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getBatchId());
 									} else {
-										resultCrewTimecardDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardDto,htgLog);
-										if(resultCrewTimecardDto.getMessageList().isEmpty()) {
+										timecardService.updateTimeCardStatus(timecardHeader, TimecardHeaderStatusUtils.getStatusValue("RUNNING"));
+										resultCrewTimecardDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardDto, htgLog);
+										if (resultCrewTimecardDto.getMessageList().isEmpty()) {
 											Map<String, Object> input = new HashMap<String, Object>();
 											input.put("timecardHeaderId", resultCrewTimecardDto.getTimecardHeaderId());
 											input.put("action", "Update");
@@ -617,199 +653,197 @@ public class TimecardController extends ErrorHandlingController {
 											});
 										}
 									}
+									//Calculating Non-Discretionary Gross for MP
+									crewTimecardService.calculateNonDiscretionaryGross(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser());
+									//Calculating Non-Discretionary Gross for OT
+									crewTimecardService.calculateNonDiscretionaryGrossforOverTime(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser());
+								}
+
+								if (resultCrewTimecardDto.getMessageList() != null && !resultCrewTimecardDto.getMessageList().isEmpty()) {
+									// read HTG messages
+									htgMessageList = resultCrewTimecardDto.getMessageList();
+									TimeCardMessageDto htgDto;
+									for (MessageDto htgMessage : htgMessageList) {
+										if (htgMessage.getMessage().contains("Client COI is expired")) {
+											continue;
+										}
+										htgDto = new TimeCardMessageDto();
+										htgDto.setBatchId(batchId);
+										htgDto.setTimecardHeaderId(timecardHeaderId);
+										htgDto.setSSN(crewTimecardDto.getSsn());
+										htgDto.setCreatedOn(new Date());
+										htgDto.setProcessType("HTG");
+										if (htgMessage.getIsError() == 1 || crewTimecardDto.getIsSucces() == 0) {
+											htgDto.setSeverity("E");
+											isErrored = true;
+										} else {
+											htgDto.setSeverity("W");
+										}
+										if (htgMessage.getMessage().contains("is expired. Please select another job title")) {
+											continue;
+										} else {
+											htgDto.setComputeMessage(crewTimecardDto.getFirstName() + " " + crewTimecardDto.getLastName() + " FOR " + crewTimecardDto.getStartOfWeek() + " - " + htgMessage.getMessage());
+										}
+										htgDto.setDeleted(0);
+										htgDto.setUpdateUser(crewTimecardDto.getUpdateUser());
+										if (!(htgMessage.getMessage().equalsIgnoreCase(ApplicationConstants.HOME_PLAN_CONTRACT))) {
+											messageList.add(htgDto);
+										}
+									}
 								}
 							} else {
-								timecardService.processCrewTimecard(userId, crewTimecardDto);
-								if (crewTimecardDto.getTimecardType().equals("1DSAG") || crewTimecardDto.getTimecardTypeId() == 1) {
-									resultCrewTimecardDto = oneDaySagTimecardService.saveOrUpdateOneDaySagTc(crewTimecardDto,htgLog);
-									resultCrewTimecardDto=oneDaySagTimecardService.coiWarningMessage(resultCrewTimecardDto);
-									timecardIoService.updatePayCodes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getBatchId());
-								} else {
-									resultCrewTimecardDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardDto,htgLog);
-									if(resultCrewTimecardDto.getMessageList().isEmpty()) {
-										Map<String, Object> input = new HashMap<String, Object>();
-										input.put("timecardHeaderId", resultCrewTimecardDto.getTimecardHeaderId());
-										input.put("action", "Update");
-										CompletableFuture.runAsync(() -> {
-											try {
-												payrollModificationsNotifierDao.payrollModificationsNotifier(input);
-											} catch (Exception e) {
-												logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+								Map<String, Object> params = new HashMap<String, Object>();
+								params = new HashMap<String, Object>();
+								params.put("timecardHeaderId", crewTimecardDto.getTimecardHeaderId());
+								hourTimecardService.deleteTimecardMessages(params);
+
+								timecardService.updateTimeCardStatus(timecardHeader, TimecardHeaderStatusUtils.getStatusValue("RUNNING"));
+
+								commonDao.saveAPILog(methodName, "Compute Batch", "Computing Hour Timecard Only for COI Warning Message, TCHeaderId : -" + crewTimecardDto.getTimecardHeaderId(), updatedUser);
+								Map<String, String> result = new HashMap<String, String>();
+								result = crewTimecardDao.getClientCOIErrorMessage(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getBatchId());
+								if (result != null) {
+									String coiWarningMsg = CommonUtil.nullCheck(result.get("coiWarningMsg").toString());
+									Integer coiEmailSentOn = Integer.valueOf(CommonUtil.nullCheck(String.valueOf(result.get("coiExpireEmailSent"))));
+									String amCustomerNumb = CommonUtil.nullCheck(result.get("amCustomerNum").toString());
+									if (!"".equalsIgnoreCase(coiWarningMsg)) {
+										commonDao.saveAPILog(methodName, "Compute Batch", "Client COI expired for TCHeaderId : -" + crewTimecardDto.getTimecardHeaderId(), updatedUser);
+										if (0 == coiEmailSentOn) {
+											commonDao.saveAPILog(methodName, "Computing Batch", "Sending COI expire email will sent on TCHeaderId" + crewTimecardDto.getTimecardHeaderId(), updatedUser);
+											String emailStatus = crewTimecardService.sendCOIErrorEmail(crewTimecardDto.getClientId(), crewTimecardDto.getBatchId(), amCustomerNumb, crewTimecardDto.getTimecardHeaderId());
+											if (emailStatus.contains("successfully")) {
+												crewTimecardDao.updateCOIExpireMailSentOn(crewTimecardDto.getTimecardHeaderId());
+												commonDao.saveAPILog(methodName, "Computing Batch", "mail sent and TCHeader table updated fro TCHeaderId" + crewTimecardDto.getTimecardHeaderId(), updatedUser);
 											}
-										});
+
+										}
+
+										TimeCardMessageDto htgDto = new TimeCardMessageDto();
+										htgDto.setBatchId(crewTimecardDto.getBatchId());
+										htgDto.setComputeMessage(coiWarningMsg);
+										htgDto.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
+										htgDto.setSeverity("W");
+										htgDto.setUpdateUser(crewTimecardDto.getUpdateUser());
+										htgDto.setDeleted(0);
+										htgDto.setCreatedOn(DateUtil.getFullDate());
+										htgDto.setProcessType("HTG");
+										messageList.add(htgDto);
+
 									}
 								}
-								//Calculating Non-Discretionary Gross for MP
-								crewTimecardService.calculateNonDiscretionaryGross(crewTimecardDto.getTimecardHeaderId(),crewTimecardDto.getUpdateUser());
-								//Calculating Non-Discretionary Gross for OT
-								crewTimecardService.calculateNonDiscretionaryGrossforOverTime(crewTimecardDto.getTimecardHeaderId(),crewTimecardDto.getUpdateUser());
-							}
-							
-							if (resultCrewTimecardDto.getMessageList() != null && !resultCrewTimecardDto.getMessageList().isEmpty()) {
-								// read HTG messages
-								htgMessageList = resultCrewTimecardDto.getMessageList();
-								TimeCardMessageDto htgDto;
-								for (MessageDto htgMessage : htgMessageList) {
-									if(htgMessage.getMessage().contains("Client COI is expired")) {
-										continue;
-									}	
-									htgDto = new TimeCardMessageDto();
-									htgDto.setBatchId(batchId);
-									htgDto.setTimecardHeaderId(timecardHeaderId);
-									htgDto.setSSN(crewTimecardDto.getSsn());
-									htgDto.setCreatedOn(new Date());
-									htgDto.setProcessType("HTG");
-									if (htgMessage.getIsError() == 1 || crewTimecardDto.getIsSucces() == 0) {
-										htgDto.setSeverity("E");
+
+								TimecardHeaderDto timecardHeaderDto = hourTimecardService.getHourTimecardHeaderDetail(crewTimecardDto.getTimecardHeaderId(), false);
+								HourTimecardDto hourTimecardDto = new HourTimecardDto();
+								if (timecardHeaderDto != null) {
+									timecardHeaderDto.setIsMinWageError(hourTimecardDto.getIsMinWageError());
+									org.springframework.beans.BeanUtils.copyProperties(timecardHeaderDto, hourTimecardDto);
+								}
+								hourTimecardDto = hourTimecardService.calculateHourlyPayRateForHourTimecard(hourTimecardDto);
+								if (!hourTimecardDto.getMessageList().isEmpty()) {
+									for (MessageDto messageDto : hourTimecardDto.getMessageList()) {
+										String message = "";
+										message = hourTimecardDto.getFirstName() + " " + hourTimecardDto.getLastName() + " - " + messageDto.getMessage();
+										TimeCardMessageDto htgDto = new TimeCardMessageDto();
 										isErrored = true;
-									} else {
-										htgDto.setSeverity("W");
-									}
-									if(htgMessage.getMessage().contains("is expired. Please select another job title")) {
-										continue;
-									}else {
-									  htgDto.setComputeMessage(crewTimecardDto.getFirstName() + " " + crewTimecardDto.getLastName() + " FOR " + crewTimecardDto.getStartOfWeek() + " - " + htgMessage.getMessage());
-									}
-									htgDto.setDeleted(0);
-									htgDto.setUpdateUser(crewTimecardDto.getUpdateUser());
-									if(!(htgMessage.getMessage().equalsIgnoreCase(ApplicationConstants.HOME_PLAN_CONTRACT))) {
+										htgDto.setBatchId(crewTimecardDto.getBatchId());
+										htgDto.setComputeMessage(message);
+										htgDto.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
+										htgDto.setSeverity("E");
+										htgDto.setSSN(hourTimecardDto.getSsn());
+										htgDto.setUpdateUser(crewTimecardDto.getUpdateUser());
+										htgDto.setDeleted(0);
+										htgDto.setCreatedOn(DateUtil.getFullDate());
+										htgDto.setProcessType("HTG");
 										messageList.add(htgDto);
 									}
 								}
 							}
-						}else {
-							Map<String, Object> params = new HashMap<String, Object>();
-							params = new HashMap<String, Object>();
-							params.put("timecardHeaderId", crewTimecardDto.getTimecardHeaderId());
-							hourTimecardService.deleteTimecardMessages(params);
-
-							commonDao.saveAPILog(methodName, "Compute Batch", "Computing Hour Timecard Only for COI Warning Message, TCHeaderId : -" +crewTimecardDto.getTimecardHeaderId(),updatedUser);
-							Map<String,String> result = new HashMap<String,String>();
-							result = crewTimecardDao.getClientCOIErrorMessage(crewTimecardDto.getTimecardHeaderId(),crewTimecardDto.getBatchId());
-							if(result != null) {
-								String coiWarningMsg = CommonUtil.nullCheck(result.get("coiWarningMsg").toString());
-								Integer coiEmailSentOn = Integer.valueOf(CommonUtil.nullCheck(String.valueOf(result.get("coiExpireEmailSent"))));
-								String amCustomerNumb = CommonUtil.nullCheck(result.get("amCustomerNum").toString());
-								if(!"".equalsIgnoreCase(coiWarningMsg)) {
-									commonDao.saveAPILog(methodName, "Compute Batch", "Client COI expired for TCHeaderId : -" +crewTimecardDto.getTimecardHeaderId(),updatedUser);
-									if(0==coiEmailSentOn){
-										commonDao.saveAPILog(methodName, "Computing Batch", "Sending COI expire email will sent on TCHeaderId" +crewTimecardDto.getTimecardHeaderId(),updatedUser);
-										String emailStatus = crewTimecardService.sendCOIErrorEmail(crewTimecardDto.getClientId(), crewTimecardDto.getBatchId(),amCustomerNumb, crewTimecardDto.getTimecardHeaderId());
-										if(emailStatus.contains("successfully")) {
-											crewTimecardDao.updateCOIExpireMailSentOn(crewTimecardDto.getTimecardHeaderId());
-											commonDao.saveAPILog(methodName, "Computing Batch", "mail sent and TCHeader table updated fro TCHeaderId" +crewTimecardDto.getTimecardHeaderId(),updatedUser);
-										}
-
-									}
-
-									TimeCardMessageDto htgDto = new TimeCardMessageDto();
-									isErrored = true;
-									htgDto.setBatchId(crewTimecardDto.getBatchId());
-									htgDto.setComputeMessage(coiWarningMsg);
-									htgDto.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
-									htgDto.setSeverity("W");
-									htgDto.setUpdateUser(crewTimecardDto.getUpdateUser());
-									htgDto.setDeleted(0);
-									htgDto.setCreatedOn(DateUtil.getFullDate());
-									htgDto.setProcessType("HTG");
-									messageList.add(htgDto);
-
-								}
-							}
-
-							TimecardHeaderDto timecardHeaderDto = hourTimecardService.getHourTimecardHeaderDetail(crewTimecardDto.getTimecardHeaderId(), false);
-							HourTimecardDto hourTimecardDto = new HourTimecardDto();
-							if (timecardHeaderDto != null) {
-								timecardHeaderDto.setIsMinWageError(hourTimecardDto.getIsMinWageError());
-								org.springframework.beans.BeanUtils.copyProperties(timecardHeaderDto, hourTimecardDto);
-							}
-							hourTimecardDto = hourTimecardService.calculateHourlyPayRateForHourTimecard(hourTimecardDto);
-							if (!hourTimecardDto.getMessageList().isEmpty()) {
-								for (MessageDto messageDto : hourTimecardDto.getMessageList()) {
-									String message = "";
-									message = hourTimecardDto.getFirstName() + " " + hourTimecardDto.getLastName() + " - " + messageDto.getMessage();
-									TimeCardMessageDto htgDto = new TimeCardMessageDto();
-									isErrored = true;
-									htgDto.setBatchId(crewTimecardDto.getBatchId());
-									htgDto.setComputeMessage(message);
-									htgDto.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
-									htgDto.setSeverity("E");
-									htgDto.setSSN(hourTimecardDto.getSsn());
-									htgDto.setUpdateUser(crewTimecardDto.getUpdateUser());
-									htgDto.setDeleted(0);
-									htgDto.setCreatedOn(DateUtil.getFullDate());
-									htgDto.setProcessType("HTG");
-									messageList.add(htgDto);
-								}
-							}
 						}
-					}
-					TcHtgLog logHtgEnd= new TcHtgLog();
-					String ssnE=CommonUtil.nullCheck(crewTimecardDto.getSsn());
-					if(!"".equals(ssnE)) {
-						logHtgEnd.setLast4Ssn(CommonUtil.nullCheck(crewTimecardDto.getSsn().substring(crewTimecardDto.getSsn().length()-4,crewTimecardDto.getSsn().length())));
-							}
-					logHtgEnd.setBatchId(crewTimecardDto.getBatchId());
-					logHtgEnd.setFirstName(CommonUtil.nullCheck(crewTimecardDto.getFirstName()));
-					logHtgEnd.setHeaderId(crewTimecardDto.getTimecardHeaderId());
-					logHtgEnd.setLastName(CommonUtil.nullCheck(crewTimecardDto.getLastName()));
-					logHtgEnd.setMessage("ComputeBatch Ends");
-					logHtgEnd.setCreatedBy(Long.valueOf(crewTimecardDto.getUpdateUser()));
-					logHtgEnd.setStep(methodName+"-"+crewTimecardDto.getTimecardHeaderId()+"-ends");
-					logHtgEnd.setCreatedOn(new Date());
-					htgLog.put(logHtgEnd.getStep(),logHtgEnd);
-				}
 
+						if (isErrored) {
+							timecardService.updateTimeCardStatus(timecardHeader, TimecardHeaderStatusUtils.getStatusValue("ERRORED"));
+						} else {
+							timecardService.updateTimeCardStatus(timecardHeader, TimecardHeaderStatusUtils.getStatusValue("PROCESSED"));
+						}
+
+
+						TcHtgLog logHtgEnd = new TcHtgLog();
+						String ssnE = CommonUtil.nullCheck(crewTimecardDto.getSsn());
+						if (!"".equals(ssnE)) {
+							logHtgEnd.setLast4Ssn(CommonUtil.nullCheck(crewTimecardDto.getSsn().substring(crewTimecardDto.getSsn().length() - 4, crewTimecardDto.getSsn().length())));
+						}
+						logHtgEnd.setBatchId(crewTimecardDto.getBatchId());
+						logHtgEnd.setFirstName(CommonUtil.nullCheck(crewTimecardDto.getFirstName()));
+						logHtgEnd.setHeaderId(crewTimecardDto.getTimecardHeaderId());
+						logHtgEnd.setLastName(CommonUtil.nullCheck(crewTimecardDto.getLastName()));
+						logHtgEnd.setMessage("ComputeBatch Ends");
+						logHtgEnd.setCreatedBy(Long.valueOf(crewTimecardDto.getUpdateUser()));
+						logHtgEnd.setStep(methodName + "-" + crewTimecardDto.getTimecardHeaderId() + "-ends");
+						logHtgEnd.setCreatedOn(new Date());
+						htgLog.put(logHtgEnd.getStep(), logHtgEnd);
+					} catch (Exception e) {
+						for (CrewTimecardHeaderDto errorCrewTimecardDto : crewTimecardDtoList) {
+							if ("CREW".equalsIgnoreCase(crewTimecardDto.getTimecardType()))
+								continue;
+
+							TimecardPaidGrossHeaderDto errorTimecardHeader = new TimecardPaidGrossHeaderDto();
+							errorTimecardHeader.setTimecardHeaderId(errorCrewTimecardDto.getTimecardHeaderId());
+							errorTimecardHeader.setUpdateUser(errorCrewTimecardDto.getUpdateUser());
+							timecardService.updateTimeCardStatus(timecardHeader, TimecardHeaderStatusUtils.getStatusValue("ERRORED"));
+						}
+						throw e;
+					}
+				}
 
 				// save HTG messages
 				if (messageList != null && !messageList.isEmpty()) {
 					timecardService.insertHtgMessages(messageList);
 				}
-				
+
 				for (CrewTimecardHeaderDto crewTimecardDto : crewTimecardDtoList) {
 					if (crewTimecardDto.getIsSucces() == 1 || crewTimecardDto.getTimecardType().equals("HRC")) {
 						if (crewTimecardDto.getIsNegativeAdjustment() != 1) {
 							// Calculate fringes
 							Integer result = -1;
 							if ("ACCR-PAYOUT".equalsIgnoreCase(crewTimecardDto.getBatchType())) {
-								result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, false,htgLog);
+								result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, false, htgLog);
 								if (result < 0) {
 									isErrored = true;
 								}
 							} else {
-								result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, true,htgLog);
+								result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, true, htgLog);
 								if (result < 0) {
 									isErrored = true;
 								}
 							}
-							
+
 							if (result >= 0) {
 								timecardIoService.updatePayCodes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getBatchId());
 							}
-							
+
 							// Calculate Deductions  
 							HourTimecardDto hourTimecardDto = new HourTimecardDto();
 							BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 							BeanUtils.copyProperties(hourTimecardDto, crewTimecardDto);
 							hourTimecardDto.setTotalGross(crewTimecardDto.getTotalEmployeeGross());
-							htgDeductionService.calculateHtgDeductions(hourTimecardDto,htgLog);
+							htgDeductionService.calculateHtgDeductions(hourTimecardDto, htgLog);
 							// get call for employee 401K deductions rate
 							if (!crewTimecardDto.getBatchType().equals("ACCR-PAYOUT")) {
-								result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, true,htgLog);
+								result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, true, htgLog);
 								if (result >= 0) {
 									timecardIoService.updatePayCodes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getBatchId());
-								}else {
+								} else {
 									isErrored = true;
 								}
 							}
 						}
-					} 
+					}
 				}
-				timecardService.updateBatchStatus(batchId, userId, batchStatus);
+				//timecardService.updateBatchStatus(batchId, userId, batchStatus);
 
 			}
 			for (Entry<String, TcHtgLog> entry : htgLog.entrySet()) {
-				TcHtgLog log=entry.getValue();
+				TcHtgLog log = entry.getValue();
 				this.crewTimecardDao.saveHtgLog(log);
 			}
 		} catch (Exception e) {
@@ -1201,6 +1235,9 @@ public class TimecardController extends ErrorHandlingController {
 		if(!directory.exists()) {
 		   directory.mkdir();
 		}
+		FileOutputStream fos = null;
+		ZipOutputStream zos = null;
+		ReadableByteChannel chh = null;
 		try {
 			List<FileInputDto> filesList = new ArrayList<>();
 			// Fetching File List by passing batchId
@@ -1219,12 +1256,11 @@ public class TimecardController extends ErrorHandlingController {
 				}
 
 				URL linkFile = new URL(result);
-			    ReadableByteChannel chh = Channels.newChannel(linkFile.openStream());
+			    chh = Channels.newChannel(linkFile.openStream());
 			    File resFile = new File(directory,fileCreate.getUploadFileName() + ".pdf");
-				FileOutputStream fos = new FileOutputStream(resFile);
+				fos = new FileOutputStream(resFile);
 				fos.getChannel().transferFrom(chh, 0, Long.MAX_VALUE);
-				fos.close();
-				chh.close();
+
 			}
 			if (filesList.size() > 0) {
 			    zipFileName = "TCReview_"+batchId+"_"+ userId + "_" + DateTime.now().toString("yyyyMMddHHmmss") +".zip";
@@ -1232,17 +1268,15 @@ public class TimecardController extends ErrorHandlingController {
 				if(!zipFileName.matches(pattern)){
 					throw new Exception("Invalid File name");
 				}
-				FileOutputStream fos = new FileOutputStream(escapeHtml(environment.getProperty("FILESERVER_OUTPATH")) + zipFileName);
-				ZipOutputStream zos = new ZipOutputStream(fos);
+				fos = new FileOutputStream(escapeHtml(environment.getProperty("FILESERVER_OUTPATH")) + zipFileName);
+				zos = new ZipOutputStream(fos);
 				for (int i = 0; i < filesList.size(); i++) {
 					String uploadFileName = filesList.get(i).getUploadFileName()+".pdf";			
 					File file = new File(directory, uploadFileName);
 					// ZIP Creation
 					CommonUtil.addReportsToZipFile(uploadFileName, file, zos);
 					file.delete();		
-				}				
-				zos.close();
-				fos.close();
+				}
 			}
 			FileUtils.deleteDirectory(directory);		
 			return zipFileName;
@@ -1253,6 +1287,16 @@ public class TimecardController extends ErrorHandlingController {
 				throw new Exception(e.getMessage());
 			}else
 			throw new Exception("Error while downloading file");
+		}finally {
+			if(fos != null) {
+				fos.close();
+			}
+			if(zos != null) {
+				zos.close();
+			}
+			if(chh != null) {
+				chh.close();
+			}
 		}
 	}
 	@RequestMapping(value = "/timecardController/saveAPILog", method = RequestMethod.GET,headers = "Accept=application/json")
@@ -1271,23 +1315,35 @@ public class TimecardController extends ErrorHandlingController {
 	}
 
     @RequestMapping(value = "timecardController/computeBatchNotifier", method = RequestMethod.POST, headers = "Accept=application/json")
-    public @ResponseBody  List<Map<String, Object>> computeBatchNotifier(Long batchId, Integer userId) throws Exception {
-		try {
-			timecardService.updateBatchStatus(batchId, userId, "Running");
+    public @ResponseBody  List<Map<String, Object>> computeBatchNotifier(Long batchId, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, Integer isClientUser, Integer pageSize, Integer userId, Boolean onlyFlaggedTc, String batchStatus) throws Exception {
 
-			List<Map<String, Object>> timecardHeaderList = timecardDao.getTimecardHedaerIdList(batchId);
+		List<Map<String, Object>> timecardHeaderList = timecardDao.getTimecardHedaerIdList(batchId);
+
+		CompletableFuture.runAsync(() -> {
+			try {
+				this.computeBatch(batchId, null,isShowFlagged, isShowErrored, isShowNotes, startIndex, null, null, isClientUser, pageSize, userId, onlyFlaggedTc, batchStatus);
+			} catch (Exception e) {
+				logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+			}
+		});
+		try {
 			if (timecardHeaderList != null && timecardHeaderList.size() > 0) {
+				timecardService.updateBatchStatus(batchId, userId, "Running");
 				timecardHeaderList.stream().forEach(tch -> {
 					TimecardPaidGrossHeaderDto timecardHeaderDto = new TimecardPaidGrossHeaderDto();
 					List<Long> timecardHeaderId = new ArrayList<>();
+					Boolean isSent = false;
+
 					timecardHeaderId.add((Long) tch.get("timecardHeaderId"));
 					timecardHeaderDto.setTimecardHeaderId(timecardHeaderId.get(0));
 					timecardHeaderDto.setUpdateUser(userId);
 
 					try {
 						timecardService.updateTimeCardStatus(timecardHeaderDto, TimecardHeaderStatusUtils.getStatusValue("QUEUE"));
-						timecardService.computeBatchNotifier(timecardHeaderId, userId, (Integer) tch.get("projectId"));
-						timecardService.updateTimeCardStatus(timecardHeaderDto, TimecardHeaderStatusUtils.getStatusValue("RUNNING"));
+						isSent = timecardService.computeBatchNotifier(timecardHeaderId, userId, (Integer) tch.get("projectId"));
+						if (!isSent) {
+							timecardService.updateTimeCardStatus(timecardHeaderDto, TimecardHeaderStatusUtils.getStatusValue("ERRORED"));
+						}
 					} catch (Exception e) {
 						try {
 							timecardService.updateTimeCardStatus(timecardHeaderDto, TimecardHeaderStatusUtils.getStatusValue("ERRORED"));
@@ -1301,12 +1357,40 @@ public class TimecardController extends ErrorHandlingController {
 
 				});
 			}else {
+				timecardService.updateBatchStatus(batchId, userId, "Open");
 				commonDao.saveAPILog("computeBatchNotifier","computeBatch","No Timecard Founf for batch "+batchId,userId+"");
 			}
 			return timecardHeaderList;
 		} catch (Exception e) {
 			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 			commonDao.saveAPILog("computeBatchNotifier","computeBatch","Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(),userId+"");
+			throw e;
+		}
+	}
+
+	@RequestMapping(value = "timecardController/checkTimecardsComputed", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody Map<String, String> checkTimecardsComputed(Long batchId, Integer userId, String batchStatus) throws Exception {
+		try {
+			Map<String, String> response = new HashMap<>();
+			String batchErrorStatus = "";
+
+			Map<String, Integer> result = timecardService.checkTimecardsComputed(batchId);
+			Integer errored = CommonUtil.nullCheck(result.get("errored"));
+
+			List<TimeCardMessageDto> batchErrorList = timecardService.getErrorsListForBatch(batchId);
+
+			if(errored > 0 || !batchErrorList.isEmpty()){
+				batchErrorStatus = "Errored";
+			}
+
+			response.put("batchErrorStatus", batchErrorStatus);
+
+			timecardService.updateBatchStatus(batchId, userId, batchStatus);
+
+			return response;
+
+		} catch (Exception e) {
+			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 			throw e;
 		}
 	}

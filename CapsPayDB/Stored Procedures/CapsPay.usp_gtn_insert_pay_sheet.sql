@@ -7,6 +7,15 @@ SET QUOTED_IDENTIFIER ON;
 GO
 
 -- =============================================
+-- Author:		PatilSET ANSI_NULLS ON;
+
+GO
+
+SET QUOTED_IDENTIFIER ON;
+
+GO
+
+-- =============================================
 -- Author:		Patil
 -- Create date: <4/27/2016
 -- Description:	Insert PS_PAY_SHEET AND PR_INVOICE_SHEET
@@ -16,11 +25,51 @@ CREATE PROCEDURE [CapsPay].[usp_gtn_insert_pay_sheet]
     @P_Invoice_Group_Id BIGINT,
     @P_Pay_Date DATE,
     @P_User_Id INT
-AS
+	as
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+ create table #insertPaySheet
+          (
+                invoiceGroupId BIGINT,
+                eorEmployeeId int ,
+               employee_type_id smallint,
+               Pay_Date date,
+               Effective_DATE date,
+              pay_year int,
+               payYearMonth int,
+               payPeriodDay int,
+               payPeriodWeek int,
+               payPeriodBw int,
+              payPeriodSm int,
+               payPeriodMonth int,
+               payPeriodQ int,
+              payPeriodSa int,
+             projectEmployeeId int,
+               SSN VARCHAR(10),
+               Eor_Loan_Out_Corp_Id int,
+               Is_Pay_To_Agent BIT,
+               Agent_Id int,
+               pay_frequency VARCHAR(2),
+               Last_Name VARCHAR(50),
+               First_Name VARCHAR(50),
+               Middle_Initial VARCHAR(2),
+               payee VARCHAR(200),
+              eor_employee_address_res_id bigint,
+               eor_employee_address_mail_id bigint,
+               Eor_Employee_W4_Fed_Id bigint,
+               is_deleted BIT,
+               updated_count int,
+               created_on DATETIME,
+               updated_on DATETIME,
+               updated_by int,
+               is_paer_less BIT,
+               Check_Memo VARCHAR(150),
+			   Report_Group_Id smallint,
+			   Report_Id int,
+               Timecard_Header_Id BIGINT
 
+          )
     IF EXISTS
     (
         SELECT 1
@@ -173,7 +222,31 @@ BEGIN
                                                  NULL,
                                                  NULL,
                                                  @P_Pay_Date;
+												 
+												 
+	
+    DECLARE @emp_fed_id_latest TABLE
+    (
+        Eor_Employee_W4_Fed_Id BIGINT,
+        Eor_Employee_Id BIGINT,
+        Effective_DATE DATE
+    );
 
+    INSERT INTO @emp_fed_id_latest
+    (
+        Eor_Employee_W4_Fed_Id,
+        Eor_Employee_Id,
+        Effective_DATE
+    )											 
+select 
+     max(Eor_Employee_W4_Fed_Id) as Eor_Employee_W4_Fed_Id,
+        Eor_Employee_Id,
+        Effective_DATE as Effective_DATE 
+		from @emp_fed_id
+		group by 
+		  Eor_Employee_Id,
+		  Effective_DATE
+		  
     ;WITH eorEmployee
     AS (SELECT DISTINCT
                tch.Eor_Employee_Id,
@@ -198,7 +271,8 @@ BEGIN
                    CONCAT(emp_m.First_Name, ' ', emp_m.Middle_Initial, ' ', emp_m.Last_Name)) AS payee,
                emp.Check_Memo,
                pb.Batch_Type,
-			   inv.Invoice_Group_Id
+			   inv.Invoice_Group_Id,
+               IIF(ISNULL(pb.Is_Pay_Sheet_Per_Timecard, 0)=1, tch.Timecard_Header_Id,NULL) AS Timecard_Header_Id
         FROM CapsPay.Pr_Invoice inv WITH (NOLOCK)
             JOIN CapsPay.Pa_Batch pb WITH (NOLOCK)
                 ON pb.Invoice_Id = inv.Invoice_Id
@@ -292,9 +366,46 @@ FROM CapsPay.Pr_Invoice_Group ig
            AND rpt.Is_Deleted = 0
            AND rpt.Is_Check = 1
 WHERE ig.Is_Deleted = 0
-      AND ig.Invoice_Group_Id  = @P_Invoice_Group_Id),
-          insertPaySheet
-    AS (SELECT DISTINCT
+      AND ig.Invoice_Group_Id  = @P_Invoice_Group_Id)
+         
+    INSERT INTO #insertPaySheet(invoiceGroupId,
+                                eorEmployeeId,
+                                employee_type_id,
+                                Pay_Date,
+                                Effective_DATE,
+                                pay_year,
+                                payYearMonth,
+                                payPeriodDay,
+                                payPeriodWeek,
+                                payPeriodBw,
+                                payPeriodSm,
+                                payPeriodMonth,
+                                payPeriodQ,
+                                payPeriodSa,
+                                projectEmployeeId,
+                                SSN,
+                                Eor_Loan_Out_Corp_Id,
+                                Is_Pay_To_Agent,
+                                Agent_Id,
+                                pay_frequency,
+                                Last_Name,
+                                First_Name,
+                                Middle_Initial,
+                                payee,
+                                eor_employee_address_res_id,
+                                eor_employee_address_mail_id,
+                                Eor_Employee_W4_Fed_Id,
+                                is_deleted,
+                                updated_count,
+                                created_on,
+                                updated_on,
+                                updated_by,
+                                is_paer_less,
+                                Check_Memo,
+                                 Report_Group_Id,
+			   Report_Id,
+               Timecard_Header_Id)
+            SELECT DISTINCT
                @P_Invoice_Group_Id AS invoiceGroupId,
                emp.Eor_Employee_Id AS eorEmployeeId,
                emp.Employee_Type_Id AS employee_type_id,
@@ -358,18 +469,19 @@ WHERE ig.Is_Deleted = 0
                0 is_paer_less,
                emp.Check_Memo,
 			   rg.Report_Group_Id,
-			   rg.Report_Id
+			   rg.Report_Id,
+               emp.Timecard_Header_Id
         FROM eorEmployee emp
             LEFT JOIN employeePermAddress paddr
                 ON paddr.Eor_Employee_Id = emp.Eor_Employee_Id
             LEFT JOIN employeeMailAddress maddr
                 ON maddr.Eor_Employee_Id = emp.Eor_Employee_Id
-            LEFT JOIN @emp_fed_id emp_w4_fed
+            LEFT JOIN @emp_fed_id_latest emp_w4_fed
                 ON emp_w4_fed.Eor_Employee_Id = emp.Eor_Employee_Id
             INNER JOIN @tmp_employee_pf emppf
                 ON emppf.Eor_Employee_Id = emp.Eor_Employee_Id
 		    INNER JOIN reportgroup rg
-				ON rg.Invoice_Group_Id = emp.Invoice_Group_Id )
+				ON rg.Invoice_Group_Id = emp.Invoice_Group_Id 
 			
     INSERT INTO CapsPay.Ps_Pay_Sheet
     (
@@ -408,7 +520,8 @@ WHERE ig.Is_Deleted = 0
         Is_Paper_Less,
         Check_Memo,
 		Report_Group_Id,
-		Report_Id
+		Report_Id,
+        Timecard_Header_Id
     )
     SELECT invoiceGroupId,
            eorEmployeeId,
@@ -445,8 +558,9 @@ WHERE ig.Is_Deleted = 0
            is_paer_less,
            Check_Memo,
 		   insertPaySheet.Report_Group_Id,
-		   insertPaySheet.Report_Id
-    FROM insertPaySheet;
+		   insertPaySheet.Report_Id,
+           Timecard_Header_Id
+    FROM #insertPaySheet as insertPaySheet;
     WITH insertPRInvoiceSheet
     AS (SELECT inv.Invoice_Id AS invoiceId,
                @P_Pay_Date AS PayDate,
@@ -512,7 +626,13 @@ WHERE ig.Is_Deleted = 0
            insertPRInvoiceSheet.updated_on,
            insertPRInvoiceSheet.updated_by
     FROM insertPRInvoiceSheet;
-
+	
+    update tch 
+    set tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+    from CapsPay.Tc_Timecard_Header tch
+    join CapsPay.Ps_Pay_Sheet ps on tch.Timecard_Header_Id = ps.Timecard_Header_Id AND ps.Is_Deleted=0
+    where ps.Invoice_Group_Id = @P_Invoice_Group_Id and tch.Is_Deleted = 0;
+	
     ;WITH tchPaySheet
     AS (SELECT DISTINCT
                tch.Timecard_Header_Id,
@@ -532,14 +652,17 @@ WHERE ig.Is_Deleted = 0
               AND inv.Is_Deleted = 0
               AND pb.Is_Deleted = 0
               AND tch.Is_Deleted = 0
-              AND ig.Invoice_Group_Id = @P_Invoice_Group_Id)
+              AND ig.Invoice_Group_Id = @P_Invoice_Group_Id
+              AND tch.Pay_Sheet_Id IS NULL)
 
     -- Update TC_HEADER TABLE 
     UPDATE tch
     SET Pay_Sheet_Id = tchps.Pay_Sheet_Id
     FROM tchPaySheet tchps
         INNER JOIN CapsPay.Tc_Timecard_Header tch
-            ON tch.Timecard_Header_Id = tchps.Timecard_Header_Id;
+            ON tch.Timecard_Header_Id = tchps.Timecard_Header_Id
+                AND tch.Is_Deleted = 0
+                AND tch.Pay_Sheet_Id IS NULL;
 
     ;WITH expensePayTypeFlags
     AS (SELECT tce.Timecard_Expense_Id,
@@ -660,4 +783,5 @@ WHERE ig.Is_Deleted = 0
     FROM otherPayPayTypeFlags opptf
         INNER JOIN CapsPay.Tc_Other_Pay tco
             ON opptf.Timecard_Other_Pay_Id = tco.Timecard_Other_Pay_Id;
+			
 END;

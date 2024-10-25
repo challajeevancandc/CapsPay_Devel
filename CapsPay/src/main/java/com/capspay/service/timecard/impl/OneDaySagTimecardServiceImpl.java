@@ -603,44 +603,47 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 								if (tcd.getNpDetails().containsKey(npDetail.getNightPremiumDetailId())) {
 									
 									List<HtgDayPunchData> calculatedPunchList = tcd.getNpDetails().get(npDetail.getNightPremiumDetailId());
-									
-									for (HtgDayPunchData punchData : calculatedPunchList) {
-										
-										BigDecimal start = BigDecimal.ZERO;
-										BigDecimal end = BigDecimal.ZERO;
-										BigDecimal percentage = npDetail.getPremiumPercentage().add(MULTIPLIER_100X);
-										BigDecimal temp = BigDecimal.ZERO;
-										BigDecimal diff = BigDecimal.ZERO;
-										
-										if (punchData.getStartTime().compareTo(npDetail.getWorkDayStartBegin()) >= 0) {
-											start = punchData.getStartTime();
-										} else {
-											start = npDetail.getWorkDayStartBegin();
-										}
-										
-										if (punchData.getEndTime().compareTo(npDetail.getWorkDayStartEnd()) >= 0) {
-											end = npDetail.getWorkDayStartEnd();
-										} else {
-											end = punchData.getEndTime();
-										}
-										
-										temp = end.subtract(start);
-										
-										if (temp.compareTo(BigDecimal.ZERO) > 0) {
-											if (npDetail.getIsPayAt1xOnly() == 0) {
-												temp = temp.multiply(punchData.getMultiplier()); 
-												temp = temp.divide(MULTIPLIER_100X, 4, RoundingMode.HALF_UP);
+									if(calculatedPunchList != null && !calculatedPunchList.isEmpty()) {
+										for (HtgDayPunchData punchData : calculatedPunchList) {
+											if (punchData != null) {
+
+												BigDecimal start = BigDecimal.ZERO;
+												BigDecimal end = BigDecimal.ZERO;
+												BigDecimal percentage = npDetail.getPremiumPercentage().add(MULTIPLIER_100X);
+												BigDecimal temp = BigDecimal.ZERO;
+												BigDecimal diff = BigDecimal.ZERO;
+
+												if (punchData.getStartTime().compareTo(npDetail.getWorkDayStartBegin()) >= 0) {
+													start = punchData.getStartTime();
+												} else {
+													start = npDetail.getWorkDayStartBegin();
+												}
+
+												if (punchData.getEndTime().compareTo(npDetail.getWorkDayStartEnd()) >= 0) {
+													end = npDetail.getWorkDayStartEnd();
+												} else {
+													end = punchData.getEndTime();
+												}
+
+												temp = end.subtract(start);
+
+												if (temp.compareTo(BigDecimal.ZERO) > 0) {
+													if (npDetail.getIsPayAt1xOnly() == 0) {
+														temp = temp.multiply(punchData.getMultiplier());
+														temp = temp.divide(MULTIPLIER_100X, 4, RoundingMode.HALF_UP);
+													}
+												}
+
+												temp = temp.multiply(hourlyPayRate);
+
+												diff = temp.multiply(percentage).divide(MULTIPLIER_100X, 4, RoundingMode.HALF_UP);
+												diff = diff.subtract(temp);
+												tempGross = tempGross.add(diff);
+
+												if (punchData.getMultiplier().compareTo(MULTIPLIER_100X) == 0) {
+													tcd.setNp1xAmount(tcd.getNp1xAmount().add(diff));
+												}
 											}
-										}
-										
-										temp = temp.multiply(hourlyPayRate);
-										
-										diff = temp.multiply(percentage).divide(MULTIPLIER_100X, 4, RoundingMode.HALF_UP);
-										diff = diff.subtract(temp);
-										tempGross = tempGross.add(diff);
-										
-										if (punchData.getMultiplier().compareTo(MULTIPLIER_100X) == 0) {
-											tcd.setNp1xAmount(tcd.getNp1xAmount().add(diff));
 										}
 									}
 								}

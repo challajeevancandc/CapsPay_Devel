@@ -278,6 +278,9 @@ public class Client implements Serializable {
 	@Column(name = "Is_Sage_Export")
 	private Integer isSageExport;
 
+	@Column(name = "Is_Pay_Sheet_Per_Timecard")
+	private Integer isPaySheetPerTimecard;
+
 	public Integer getClientId() {
 		return clientId;
 	}
@@ -956,5 +959,13 @@ public class Client implements Serializable {
 
 	public void setIsSageExport(Integer isSageExport) {
 		this.isSageExport = isSageExport;
+	}
+
+	public Integer getIsPaySheetPerTimecard() {
+		return isPaySheetPerTimecard;
+	}
+
+	public void setIsPaySheetPerTimecard(Integer isPaySheetPerTimecard) {
+		this.isPaySheetPerTimecard = isPaySheetPerTimecard;
 	}
 }

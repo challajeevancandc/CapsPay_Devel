@@ -282,5 +282,8 @@ Ext.define('CapsPay.model.client.Clients', {
 	},{
 		name : 'isSageExport',
 		type : 'int'
+	},{
+		name : 'isPaySheetPerTimecard',
+		type : 'int'
 	}]
 });

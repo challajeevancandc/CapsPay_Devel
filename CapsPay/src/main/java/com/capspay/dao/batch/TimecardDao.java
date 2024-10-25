@@ -135,4 +135,6 @@ public interface TimecardDao {
 	Integer getFileInputIdByFileName(String fileName) throws  Exception;
 
 	List<Map<String, Object>> getTimecardHedaerIdList(Long batchId) throws Exception;
+
+	Map<String, Integer> checkTimecardsComputed(Long batchId) throws Exception;
 }

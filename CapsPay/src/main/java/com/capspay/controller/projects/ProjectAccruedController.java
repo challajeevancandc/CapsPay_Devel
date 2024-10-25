@@ -83,6 +83,7 @@ public class ProjectAccruedController extends ErrorHandlingController {
 			HttpServletResponse response ) throws Exception {
 		logger.info("ProjectAccruedController -> exportCostCodeDetails");
 		List<ProjectAccruedDto> ProjectAccruedDtoList = new ArrayList<ProjectAccruedDto>();
+		InputStream inputStream = null;
 		try {
 			String filename = "ProjectAccruedDetails"+"_"+DateUtil.getCurrentDateByFormat("yyyy_MM_dd_hh_mm_ss")+".xls" ;
 
@@ -186,18 +187,21 @@ public class ProjectAccruedController extends ErrorHandlingController {
 				}
 			}
 
-			InputStream inputStream = new FileInputStream(excelFile);
+			inputStream = new FileInputStream(excelFile);
 			response.setContentType("APPLICATION/OCTET-STREAM");
 			response.setHeader("Content-Disposition", "attachment; filename="+filename );
 			IOUtils.copy(inputStream, response.getOutputStream());
 			excelFile.delete();
 			response.flushBuffer();
-			inputStream.close();
 			logger.debug("Your excel file has been generated!");
 			workbook.close();
 		} catch ( Exception ex ) {
 			logger.error("Exception in Class : "+ex.getStackTrace()[1].getClassName()+" and Method : "+ex.getStackTrace()[1].getMethodName()+" : "+ex.getMessage());
 			throw ex;
+		}finally {
+			if(inputStream != null) {
+				inputStream.close();
+			}
 		}
 	}
 

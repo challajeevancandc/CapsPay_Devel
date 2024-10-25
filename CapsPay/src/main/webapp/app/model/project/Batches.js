@@ -253,5 +253,8 @@ Ext.define('CapsPay.model.project.Batches', {
 	},{
 		name : 'reportGroupId',
 		type : 'int'
+	},{
+		name : 'isPaySheetPerTimecard',
+		type : 'int'
 	}]
 });

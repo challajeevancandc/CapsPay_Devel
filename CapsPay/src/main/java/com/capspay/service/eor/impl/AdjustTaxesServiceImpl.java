@@ -313,7 +313,7 @@ public class AdjustTaxesServiceImpl  extends ConcurrencyControllServiceUtility i
 				logger.debug("saveEmployeeCheck - Completed");
 			}
 		}
-		BigDecimal checkAmount = gtnCalculationDao.getEorEmployeeCheckAmount(invoiceGroupId,eorEmployeeId);
+		BigDecimal checkAmount = gtnCalculationDao.getEorEmployeeCheckAmount(invoiceGroupId,eorEmployeeId,paySheetId);
 		if(checkAmount == null) {
 			throw new Exception("This change would create a Negative Net Total which is not allowed!");
 		}
