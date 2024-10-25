@@ -826,7 +826,8 @@ FROM #tmp_client_employee_sick_accrual_rule cerle
         LEFT JOIN #tmp_sick_accrual_rule cesr
             ON cesr.Record_type = 'Client_Employee'
                AND cesr.Client_Employee_Sick_Time_Accrual_Id = sh.Client_Employee_Sick_Time_Accrual_Id
-    WHERE  sp.is_deleted=0;
+    WHERE  sp.is_deleted=0
+	AND (csr.Client_Sick_Time_Rule_Id IS NOT NULL OR cesr.Client_Employee_Sick_Time_Accrual_Id IS NOT NULL);
 
 
     INSERT INTO CapsPay.Sick_Time_Accrual_Processed_Data
@@ -921,8 +922,10 @@ FROM #tmp_client_employee_sick_accrual_rule cerle
                    AND sh.Eor_Employee_Id = sp.Eor_Employee_Id
                    AND sp.rule_id = sr.Rule_Id
 				   AND sp.is_deleted=0
-    );
+    )
+	AND (csr.Client_Sick_Time_Rule_Id IS NOT NULL OR cesr.Client_Employee_Sick_Time_Accrual_Id IS NOT NULL);
 
+	
     INSERT INTO CapsPay.Sick_Time_Accrual_Processed_History_Data
     (
         Client_Id,
