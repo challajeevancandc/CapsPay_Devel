@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import com.capspay.utils.ApplicationConstants;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
 import org.apache.http.auth.AuthenticationException;
@@ -351,5 +352,27 @@ public class CreateOrgServiceV2 {
 		}
 		commonDao.saveAPILog(paramId,jobType, "getOrganizationsByExternalId from FMS ended for externalId: "+externalId,updatedBy);
 		return getOrganizationsVOs;
+	}
+
+	public void deleteOrganizationsByOrgId(Integer organizationId, String token, String paramId, String jobType, String updatedBy){
+
+		commonDao.saveAPILog(paramId,jobType, "Delete OrganizationsByOrgId FMS starts at :"+new Timestamp(new Date().getTime())+"",updatedBy);
+		Map<String, String> headers = new HashMap<String,String>();
+		StringEntity input = null;
+		input=new StringEntity("{\"id\":" + organizationId+ " }","UTF-8");
+		try {
+			headers.put("Authorization", "Bearer " + URLEncoder.encode(token));
+			HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.DELETE_ORGANIZATION_BY_ORG_ID, input, headers);
+			HttpEntity responseEntity = httpResponse.getEntity();
+			ObjectMapper objectMapper = new ObjectMapper();
+			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+			if (httpResponse.getStatusLine().getStatusCode() == 200) {
+				commonDao.saveAPILog(paramId,jobType, "Organization has been deleted",updatedBy);
+			} else {
+				commonDao.saveAPILog(paramId,jobType, "failed to delete Organization and reason :"+httpResponse.getStatusLine().getReasonPhrase(),updatedBy);
+			}
+		}catch(Exception e){
+			commonDao.saveAPILog(paramId,jobType, "Exception in deleting Organization and Exception  :"+ ExceptionUtils.getStackTrace(e),updatedBy);
+		}
 	}
 }
