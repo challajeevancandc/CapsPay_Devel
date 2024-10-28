@@ -56,6 +56,8 @@ import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.ibatis.mapping.ParameterMap;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellStyle;
+import org.apache.poi.ss.usermodel.DataFormat;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -1596,6 +1598,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					try {
 						Workbook workbook = new HSSFWorkbook();
 						Sheet sheet = workbook.createSheet(uniqueFilename);
+						CellStyle decimalStyle = workbook.createCellStyle();
+						DataFormat format = workbook.createDataFormat();
+						decimalStyle.setDataFormat(format.getFormat("0.00##"));
 						int rowIndex = 0;
 						int columnCount = rs.getMetaData().getColumnCount();
 						int skipColumnIndex = 2;
@@ -1616,8 +1621,13 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 									continue;
 								}
 								Cell cell = row.createCell(dataColIndex++);
-								String value = rs.getString(colIndex);
-								cell.setCellValue(value != null ? value : "");
+								if (colIndex == 13) {
+									cell.setCellValue(Double.parseDouble(rs.getString(colIndex)));
+									cell.setCellStyle(decimalStyle);
+								} else {
+									String value = rs.getString(colIndex);
+									cell.setCellValue(value != null ? value : "");
+								}
 							}
 						}
 						FileOutputStream fileOut = new FileOutputStream(
