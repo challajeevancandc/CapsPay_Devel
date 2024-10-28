@@ -27,7 +27,7 @@ CREATE PROCEDURE [CapsPay].[rp_print_pr_checks_static_payperiod] @P_Eor_Id      
 
 /*
 @P_Report_Id = 1 Payroll Check Generic - Static Pay Period
-@P_Report_Id = 2 Payroll Check Generic -Semi-monthly --- or Paycheck_features - Semi-Monthly
+@P_Report_Id = 2 Payroll Check Generic -Semi-monthly 
 @P_Report_Id = 3 Payroll Check Generic - Biweekly (Sun-sat)
 @P_Report_Id = 4 Payroll Check Generic - Weekly (Mon-Sun)
 @P_Report_Id = 5 Payroll Check Generic - Biweekly (Sun-sat)
@@ -229,7 +229,7 @@ BEGIN
 END;
 
 --@P_Report_Id = 2 Payroll Check Generic -Semi-monthly
-IF (@P_Report_Id = 2 OR @P_Report_Id = 12)
+IF (@P_Report_Id = 2 )
 BEGIN
 UPDATE #tworking_pp
 SET pay_period_start = CASE
