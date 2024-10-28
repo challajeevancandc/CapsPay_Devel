@@ -3302,11 +3302,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var copyEntriesStartDate = me.lookupReference('ceWorkStartDateField').getValue();
 		var copyEntriesEndDate = me.lookupReference('ceWorkEndDateField').getValue();
 
-		if (Ext.Date.diff(new Date(copyEntriesStartDate), new Date(copyEntriesEndDate), 'd') > 90) {
+		if (Math.abs(Ext.Date.diff(new Date(copyEntriesStartDate), new Date(copyEntriesEndDate), 'd')) > 90) {
 			Helper.showMessage('Warning', "Please select a start date within 90 days in the past or future.", null, Ext.MessageBox.WARNING);
 			return;
 		}
-		if(Ext.Date.diff(new Date(copyEntriesStartDate),new Date()), 'd'> 90){
+		if(Math.abs(Ext.Date.diff(new Date(copyEntriesStartDate), new Date(),'d') )> 90){
 			Helper.showMessage('Warning', "Please select a start date within 90 days in the past or future.", null, Ext.MessageBox.WARNING);
 			return;
 		}
@@ -3314,25 +3314,30 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			Helper.showMessage('Warning', "Please select a start date less than or equal to end date.", null, Ext.MessageBox.WARNING);
 			return;
 		}
+		var erroList = [];
 		var list = [];
 		selectedRecords.forEach(function (eachRecord) {
 			var currentDate = Ext.Date.clone(copyEntriesStartDate);
 			while (currentDate <= copyEntriesEndDate) {
 				if (!me.lookupReference('isExcludeWeekends').getValue() || !me.isWeekend(currentDate)) {
+					var record = {};
 					var isUpdate = me.isRecordUpdated(currentDate,eachRecord.data.payTypeId);
 					if (isUpdate) {
-						me.duplicateGrossLine(eachRecord, currentDate);
-					}else{
-						var record = {};
 						record.workStartDate = currentDate;
 						record.eachRecord = eachRecord;
 						list.push(record);
+						//me.duplicateGrossLine(eachRecord, currentDate);
+					}else{
+
+						record.workStartDate = currentDate;
+						record.eachRecord = eachRecord;
+						erroList.push(record);
 					}
 				}
 				currentDate = Ext.Date.add(currentDate, Ext.Date.DAY, 1);
 			}
 		});
-		if(list.length != 0){
+		if(erroList.length != 0){
 			Ext.Msg.show({
 				title : "Hour-card",
 				msg : "This has the same start date and pay type as a row already in the list. Please click 'Confirm' to add this row to the list otherwise 'Cancel'",
@@ -3346,6 +3351,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						for(var i=0;i<list.length;i++){
 							me.duplicateGrossLine(list[i].eachRecord, list[i].workStartDate)
 						}
+						for(var j=0;j < erroList.length;j++){
+							me.duplicateGrossLine(erroList[j].eachRecord, erroList[j].workStartDate)
+						}
 						me.getView().close();
 					}else{
 						me.getView().close();
@@ -3353,6 +3361,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				}
 			});
 		}else {
+			for(var i=0;i<list.length;i++){
+				me.duplicateGrossLine(list[i].eachRecord, list[i].workStartDate)
+			}
 			me.getView().close();
 		}
 	},
