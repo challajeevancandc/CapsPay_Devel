@@ -90,6 +90,7 @@ public class FileDataVO {
 
 	private boolean isProjectRequest=false;
 
+	private Integer isDeleted=0;
 
 	public String getFileName() {
 		return fileName;
@@ -532,4 +533,11 @@ public class FileDataVO {
 		this.isProjectRequest = isProjectRequest;
 	}
 
+	public Integer getIsDeleted() {
+		return isDeleted;
+	}
+
+	public void setIsDeleted(Integer isDeleted) {
+		this.isDeleted = isDeleted;
+	}
 }
