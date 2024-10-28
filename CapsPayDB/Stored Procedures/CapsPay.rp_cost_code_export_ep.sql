@@ -4,7 +4,7 @@ SET ANSI_NULLS ON;
 GO
 
 
-ALTER PROCEDURE [CapsPay].[rp_cost_code_export_ep]
+CREATE PROCEDURE [CapsPay].[rp_cost_code_export_ep]
     @P_Invoice_Number_From VARCHAR(50),
     @P_Invoice_Number_To VARCHAR(50),
     @P_Rpt_Format VARCHAR(50),
