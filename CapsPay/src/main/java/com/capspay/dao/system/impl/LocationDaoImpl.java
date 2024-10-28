@@ -1,7 +1,9 @@
 package com.capspay.dao.system.impl;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -34,6 +36,9 @@ public class LocationDaoImpl implements LocationDao {
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
 
+	@Autowired
+	private SqlSessionTemplate externalRSessionTemplate;
+
 	@Override
 	public List<LocationDto> getAllLocationDetails() {
 		logger.info("LocationDaoImpl -> getAllLocationDetails");
@@ -61,10 +66,19 @@ public class LocationDaoImpl implements LocationDao {
 		}
 		return arrayLocationComboList;
 	}
-	
+
 	public List<Location> getLocationComboListByCountry(String country) {
 		logger.info("LocationDaoImpl -> getLocationComboListByCountry");
 		return sessionTemplate.selectList("locationSqlMap.getLocationByCountry", country);
+	}
+
+	@Override
+	public List<Map<String, Object>> getAllLocationsByParams(String filter, Integer rowCount, Integer startIndex) throws Exception {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("filter", filter);
+		params.put("rowCount", rowCount);
+		params.put("startIndex", startIndex);
+		return externalRSessionTemplate.selectList("locationSqlMap.getAllLocationsByParams", params);
 	}
 	
 

@@ -75,10 +75,12 @@ import com.capspay.service.reports.SubmitReportService;
 import com.capspay.service.security.UserService;
 import com.capspay.service.setup.ContractService;
 import com.capspay.service.setup.ContractUnionScheduleOccupationScaleService;
+import com.capspay.service.setup.UnionService;
 import com.capspay.service.symmetry.PayCalcService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.TaxIdListService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
+import com.capspay.service.system.LocationService;
 import com.capspay.service.system.WorkStatusService;
 import com.capspay.service.system.WorkZoneService;
 import com.capspay.service.timecard.*;
@@ -308,6 +310,12 @@ public class ExternalController extends ErrorHandlingController {
 
     @Autowired
     private ProjectEmployeeService projectEmployeeService;
+
+    @Autowired
+    private LocationService  locationService;
+
+    @Autowired
+    private UnionService unionService;
 
     @RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -7019,6 +7027,99 @@ public class ExternalController extends ErrorHandlingController {
             payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
         }
         return response;
+    }
+
+
+    @RequestMapping(value = "/externalController/getAllLocationsByParams", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody Map<String, Object> getAllLocationsByParams(@RequestBody Map<String, Object> locationParams) throws Exception {
+        Map<String, Object> locationResponse = new HashMap<String, Object>();
+        List<Map<String, Object>> resultLocations = new ArrayList<Map<String, Object>>();
+        GetAllLocationsByParams[] valEnums = GetAllLocationsByParams.values();
+        String filter = null;
+        Integer rowCount = null;
+        Integer startIndex = null;
+
+        try {
+            validateInputParams(locationParams, valEnums);
+
+                try {
+                    if(locationParams.get(GetAllLocationsByParams.filter.toString()) != null){
+                        filter = locationParams.get(GetAllLocationsByParams.filter.toString()).toString();
+                    }
+                    if(locationParams.get(GetAllLocationsByParams.rowCount.toString()) != null){
+                        rowCount = ((Integer) locationParams.get(GetAllLocationsByParams.rowCount.toString()));
+                    }
+                    if(locationParams.get(GetAllLocationsByParams.startIndex.toString()) != null){
+                        startIndex = ((Integer) locationParams.get(GetAllLocationsByParams.startIndex.toString()));
+                    }
+                } catch (Exception e) {
+                    throw new Exception("Invalid request parameters");
+                }
+
+
+            if (CommonUtil.nullCheck(rowCount) < 0 || CommonUtil.nullCheck(startIndex) < 0) {
+                throw new Exception("negative numbers are not allowed");
+            }
+
+            resultLocations = locationService.getAllLocationsByParams(filter, rowCount, startIndex);
+
+            if (resultLocations.isEmpty()) {
+                throw new Exception("No Location found for this combination");
+            }
+            locationResponse.put("isSuccess", 1);
+            locationResponse.put("Locations", resultLocations);
+            locationResponse.put("message", "Location list retrieved successfully ");
+        } catch (Exception e) {
+            locationResponse.put("isSuccess", 0);
+            locationResponse.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+        }
+        return locationResponse;
+    }
+
+    @RequestMapping(value = "/externalController/getAllUnionsByParams", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody Map<String, Object> getAllUnionsByParams(@RequestBody Map<String, Object> unionParams) throws Exception {
+        Map<String, Object> unionResponse = new HashMap<String, Object>();
+        List<Map<String, Object>> resultUnions = new ArrayList<Map<String, Object>>();
+        GetAllUnionsByParams[] valEnums = GetAllUnionsByParams.values();
+        String filter = null;
+        Integer rowCount = null;
+        Integer startIndex = null;
+
+        try {
+            validateInputParams(unionParams, valEnums);
+
+            try {
+                if(unionParams.get(GetAllUnionsByParams.filter.toString()) != null){
+                    filter = unionParams.get(GetAllUnionsByParams.filter.toString()).toString();
+                }
+                if(unionParams.get(GetAllUnionsByParams.rowCount.toString()) != null){
+                    rowCount = ((Integer) unionParams.get(GetAllUnionsByParams.rowCount.toString()));
+                }
+                if(unionParams.get(GetAllUnionsByParams.startIndex.toString()) != null){
+                    startIndex = ((Integer) unionParams.get(GetAllUnionsByParams.startIndex.toString()));
+                }
+            } catch (Exception e) {
+                throw new Exception("Invalid request parameters");
+            }
+
+
+            if (CommonUtil.nullCheck(rowCount) < 0 || CommonUtil.nullCheck(startIndex) < 0) {
+                throw new Exception("negative numbers are not allowed");
+            }
+
+            resultUnions = unionService.getAllUnionsByParams(filter, rowCount, startIndex);
+
+            if (resultUnions.isEmpty()) {
+                throw new Exception("No Union found for this combination");
+            }
+            unionResponse.put("isSuccess", 1);
+            unionResponse.put("projectCoordinator", resultUnions);
+            unionResponse.put("message", "Union list retrieved successfully ");
+        } catch (Exception e) {
+            unionResponse.put("isSuccess", 0);
+            unionResponse.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+        }
+        return unionResponse;
     }
 
 }

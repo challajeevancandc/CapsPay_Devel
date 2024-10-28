@@ -1,6 +1,7 @@
 package com.capspay.dao.system;
 
 import java.util.List;
+import java.util.Map;
 
 import com.capspay.dto.system.LocationDto;
 import com.capspay.model.system.Location;
@@ -12,4 +13,6 @@ public interface LocationDao {
 	Location saveOrUpdateLocation(Location location);
 
 	List<Location> getLocationComboList(String filterParam);
+
+	List<Map<String, Object>> getAllLocationsByParams(String filter, Integer rowCount, Integer startIndex) throws Exception;
 }
