@@ -13,10 +13,15 @@ import java.util.stream.Collectors;
 import com.capspay.utils.ApplicationConstants;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.http.HttpEntity;
+import org.apache.http.HttpHeaders;
 import org.apache.http.HttpResponse;
 import org.apache.http.auth.AuthenticationException;
 import org.apache.http.client.ClientProtocolException;
+import org.apache.http.client.methods.HttpUriRequest;
+import org.apache.http.client.methods.RequestBuilder;
 import org.apache.http.entity.StringEntity;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClients;
 import org.joda.time.DateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -357,15 +362,15 @@ public class CreateOrgServiceV2 {
 	public void deleteOrganizationsByOrgId(Integer organizationId, String token, String paramId, String jobType, String updatedBy){
 
 		commonDao.saveAPILog(paramId,jobType, "Delete OrganizationsByOrgId FMS starts at :"+new Timestamp(new Date().getTime())+"",updatedBy);
-		Map<String, String> headers = new HashMap<String,String>();
-		StringEntity input = null;
-		input=new StringEntity("{\"id\":" + organizationId+ " }","UTF-8");
-		try {
-			headers.put("Authorization", "Bearer " + URLEncoder.encode(token));
-			HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.DELETE_ORGANIZATION_BY_ORG_ID, input, headers);
-			HttpEntity responseEntity = httpResponse.getEntity();
-			ObjectMapper objectMapper = new ObjectMapper();
-			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+		try (CloseableHttpClient httpclient = HttpClients.createDefault()) {
+			HttpUriRequest request = RequestBuilder.delete()
+					.setUri(environment.getProperty("FMS_BASE_URL") + URLConstants.DELETE_ORGANIZATION_BY_ORG_ID+ "?id="+organizationId)
+					.setHeader(HttpHeaders.CONTENT_TYPE, "application/json")
+					.setHeader("Authorization", "Bearer " + URLEncoder.encode(token))
+					.build();
+
+			HttpResponse httpResponse = httpclient.execute(request);
+
 			if (httpResponse.getStatusLine().getStatusCode() == 200) {
 				commonDao.saveAPILog(paramId,jobType, "Organization has been deleted",updatedBy);
 			} else {
