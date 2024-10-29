@@ -3017,6 +3017,8 @@ public class ExternalController extends ErrorHandlingController {
                             eorEmployeeService.saveOrUpdateEorEmployeeMailingAddressByAutomation(mailingAdd);
 
                             // creating an inactive mailing address row when  mailing address is Same as permanent address
+                            mailingSameAsPermanentAdd.setMailingEorEmployeeId(w4FormData.getEorEmployeeId());
+                            mailingSameAsPermanentAdd.setMailingCreateDatetime(today);
                             mailingSameAsPermanentAdd.setMailingAddressLine1(w4FormData.getAddressLine1());
                             mailingSameAsPermanentAdd.setMailingAddressLine2(w4FormData.getAddressLine2());
                             mailingSameAsPermanentAdd.setMailingCity(w4FormData.getCity());
