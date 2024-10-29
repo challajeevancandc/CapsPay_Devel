@@ -11,13 +11,21 @@
 		       pv.View_Name AS viewName,
 		       pv.Page_View_Type AS pageViewType,
 		       pv.Page_View_Columns AS pageViewColumns,
-		       pv.Update_Count AS updateCount
-		FROM   CapsPay.User_Preference_Page_View pv
+		       Max(pv.Update_Count) AS updateCount
+		FROM   CapsPay.User_Preference_Page_View pv  WITH (NOLOCK)
 		WHERE  pv.Eor_Id = #{eorId}
 		       AND pv.Is_Default = #{isDefault}
 		       AND pv.Updated_By = #{updateUser}
 		       AND pv.Page_View_Type = #{pageViewType}
-		       AND pv.Is_Deleted = 0;
+		       AND pv.Is_Deleted = 0
+		GROUP BY
+			pv.User_Preference_Page_View_Id,
+			pv.Eor_Id,
+			pv.Updated_By,
+			pv.Is_Default,
+			pv.View_Name,
+			pv.Page_View_Type,
+			pv.Page_View_Columns;
     </select>
     
     <update id="deleteUserPreferenceGridColumnsView" parameterType="java.util.Map">
