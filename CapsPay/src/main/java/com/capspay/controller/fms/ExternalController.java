@@ -2983,6 +2983,7 @@ public class ExternalController extends ErrorHandlingController {
                             eorEmployeeService.saveOrUpdateEorEmployeeMailingAddressByAutomation(mailingAdd);
                             commonDao.saveAPILog(methodName, "Update_W4_Employee", "Updating is latest zero to current mailing address :"+CommonUtil.nullCheck(w4FormData.getIsSameAsPermanentAddress())+" &&&& "+eorEmployeeDataDto.getMailingEorEmployeeAddressId()+" &&& **** last payroll inp: "+payrollInputId , CommonUtil.nullCheck(w4FormData.getUpdateUser()).toString());
                             // creating an inactive mailing address row when  mailing address is Same as permanent address
+                            mailingSameAsPermanentAdd.setMailingEorEmployeeId(w4FormData.getEorEmployeeId());
                             mailingSameAsPermanentAdd.setMailingAddressLine1(w4FormData.getAddressLine1());
                             mailingSameAsPermanentAdd.setMailingAddressLine2(w4FormData.getAddressLine2());
                             mailingSameAsPermanentAdd.setMailingCity(w4FormData.getCity());
