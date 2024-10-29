@@ -2,7 +2,7 @@
 Create Table CapsPay.Fr_Fringe_Line_Detail_Welfare_Days
 (
     Fringe_Line_Detail_Welfare_Day_Id INT IDENTITY(1,1) NOT FOR REPLICATION,
-    Fr_Fringe_Line_Detail_Id INT NOT NULL ,
+    Fr_Fringe_Line_Detail_Id INT NOT NULL,
     Partial_Shifts_In_Week INT NOT NULL CONSTRAINT [DF_Fr_Fringe_Line_Detail_Welfare_Days_Partial_Shifts_In_Week] DEFAULT ((0)),
     Welfare_Days INT NOT NULL CONSTRAINT [DF_Fr_Fringe_Line_Detail_Welfare_Days_Welfare_Days] DEFAULT ((0)),
     [Is_Deleted] [bit] NULL,
@@ -10,7 +10,7 @@ Create Table CapsPay.Fr_Fringe_Line_Detail_Welfare_Days
 	[Created_On] [datetime] NULL,
 	[Update_Count] [int] NULL,
 	[Updated_On] [datetime] NULL,
-	[Updated_By] [int] NULL,
+	[Updated_By] [int] NULL
  CONSTRAINT PK_Fr_Fringe_Line_Detail_Welfare_Days PRIMARY KEY CLUSTERED
 (
     [Fringe_Line_Detail_Welfare_Day_Id] ASC
