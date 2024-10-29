@@ -25,7 +25,11 @@ CREATE TABLE [CapsPay].[Fr_Fringe_Line_Detail]
 [Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
 [Er_Match_Max_Percent] [decimal] (11, 6)  NULL CONSTRAINT [DF_Fr_Fringe_Line_Detail_Er_Match_Max_Percent] DEFAULT ((0.0000)),
 [Max_Units_Weekly] [decimal] (9, 4) NULL CONSTRAINT [DF_Fr_Fringe_Line_Detail_Max_Units_Weekly] DEFAULT ((0.0000)),
-Is_Show_On_Check_Stub BIT NOT NULL  CONSTRAINT DF_Fr_Fringe_Line_Detail_Is_Show_On_Check_Stub DEFAULT((0))
+Is_Show_On_Check_Stub BIT NOT NULL  CONSTRAINT DF_Fr_Fringe_Line_Detail_Is_Show_On_Check_Stub DEFAULT((0)),
+Full_Shift_Hours_From TINYINT NULL,
+Full_Shift_Hours_Upto TINYINT NULL,
+Partial_Shift_Hours_From TINYINT NULL,
+Partial_Shift_Hours_Upto TINYINT NULL
 
  CONSTRAINT [PK_Fr_Fringe_Line_Detail] PRIMARY KEY CLUSTERED 
 (
