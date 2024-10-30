@@ -118,6 +118,7 @@ BEGIN
     DROP TABLE IF EXISTS #tmp_ps_work_dates;
     DROP TABLE IF EXISTS #tmpcrytdtx;
 
+
     CREATE TABLE #tmpcrctab
     (
         table_id BIGINT IDENTITY,
@@ -147,6 +148,69 @@ BEGIN
         is_negative BIT NOT NULL
             DEFAULT ((0)),
         PRIMARY KEY (table_id)
+    );
+
+    CREATE TABLE #tmpcrregister
+    (
+        [table_id] INT,
+        [Pay_Sheet_Id] BIGINT,
+        [is_feature] SMALLINT,
+        [Process_Center_Name] VARCHAR(45),
+        [Addr_Line_1] VARCHAR(45),
+        [Addr_Line_2] VARCHAR(45),
+        [Addr_City] VARCHAR(45),
+        [Addr_State] VARCHAR(15),
+        [Addr_Zip] VARCHAR(10),
+        [Addr_Country] VARCHAR(25),
+        [phone] VARCHAR(20),
+        [am_customer_num] VARCHAR(15),
+        [client_id] INT,
+        [Client_Name] VARCHAR(100),
+        [client_type] VARCHAR(30),
+        [Proj_Name] NVARCHAR(MAX),
+        [job_number] NVARCHAR(MAX),
+        [project_id] INT,
+        [project_employee_id] INT,
+        [eor_employee_id] INT,
+        [SSN] VARCHAR(10),
+        [SSN_masked] VARCHAR(11),
+        [payee] VARCHAR(105),
+        [emp_address] VARCHAR(171),
+        [agent_name] VARCHAR(40),
+        [agent_address] VARCHAR(167),
+        [corp_name] VARCHAR(45),
+        [fed_id] VARCHAR(11),
+        [corp_address] VARCHAR(207),
+        [is_corp] INT,
+        [res_state] VARCHAR(2),
+        [filing_status] VARCHAR(255),
+        [num_allowances] SMALLINT,
+        [res_stateTaxFiling] VARCHAR(MAX),
+        [other_stateTaxFiling] NVARCHAR(MAX),
+        [check_date] DATE,
+        [pay_date] DATE,
+        [invoice_group_id] BIGINT,
+        [invoices] NVARCHAR(MAX),
+        [batches] NVARCHAR(MAX),
+        [occ_description] NVARCHAR(MAX),
+        [pay_frequency] VARCHAR(2),
+        [unionLocal] NVARCHAR(MAX),
+        [work_states] NVARCHAR(MAX),
+        [min_work_date] DATE,
+        [max_work_date] DATE,
+        [Work_days] NVARCHAR(MAX),
+        [payment_number] BIGINT,
+        [payment_type] CHAR(1),
+        [check_number] CHAR(40),
+        [check_status] CHAR(1),
+        [check_amount] DECIMAL(38, 2),
+        [dd_amount] DECIMAL(38, 2),
+        [aggregate_by] BIGINT,
+        [order_by_1] VARCHAR(105),
+        [order_by_2] VARCHAR(105),
+        [eor_name] VARCHAR(45),
+        [logo_path] VARCHAR(200),
+        [UserName] VARCHAR(100)
     );
 
     CREATE INDEX Ix_tmpcrctab_pay_sheet_id ON #tmpcrctab (pay_sheet_id);
@@ -1163,11 +1227,14 @@ BEGIN
         INNER JOIN CapsPay.Pr_Invoice_Group ig
             ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
                AND ig.Is_Deleted = 0
+        INNER JOIN CapsPay.Pa_Batch pb
+            ON pb.Batch_Id = tch.Batch_Id
+               AND pb.Is_Deleted = 0
         INNER JOIN CapsPay.Cl_Project proj
-            ON sheet_ig.Project_Id = proj.Project_Id
+            ON proj.Project_Id = pb.Project_Id
                AND proj.Is_Deleted = 0
         INNER JOIN CapsPay.Cl_Client cl
-            ON sheet_ig.Client_Id = cl.Client_Id
+            ON cl.Client_Id = proj.Client_Id
                AND cl.Is_Deleted = 0
         INNER JOIN CapsPay.Pr_Tax_Type taxType
             ON tax.Tax_Type_Id = taxType.Tax_Type_Id
@@ -1305,11 +1372,14 @@ BEGIN
         INNER JOIN CapsPay.Pr_Invoice_Group ig
             ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
                AND ig.Is_Deleted = 0
+        INNER JOIN CapsPay.Pa_Batch pb
+            ON pb.Batch_Id = tch.Batch_Id
+               AND pb.Is_Deleted = 0
         INNER JOIN CapsPay.Cl_Project proj
-            ON ig.Project_Id = proj.Project_Id
+            ON proj.Project_Id = pb.Project_Id
                AND proj.Is_Deleted = 0
         INNER JOIN CapsPay.Cl_Client cl
-            ON ig.Client_Id = cl.Client_Id
+            ON cl.Client_Id = proj.Client_Id
                AND cl.Is_Deleted = 0
         INNER JOIN CapsPay.Pr_Deduction_Type dedType
             ON dedType.Deduction_Type_Id = ded.Deduction_Type_Id
@@ -1328,7 +1398,6 @@ BEGIN
                   AND ps.Pay_Date >= sheet.Pay_Date
               )
               OR (ps.Pay_Sheet_Id = sheet.Pay_Sheet_Id)
-          --    AND ISNULL(ps.Pay_Sheet_Reprint_Id, 0) <> ISNULL(sheet.Pay_Sheet_Id, 0)
           )
           AND
           (
@@ -1499,11 +1568,17 @@ BEGIN
         INNER JOIN CapsPay.Pr_Invoice_Group ig
             ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
                AND ig.Is_Deleted = 0
+        INNER JOIN CapsPay.Tc_Timecard_Header tch
+            ON tch.Pay_Sheet_Id = ded_ps.Pay_Sheet_Id
+               AND tch.Is_Deleted = 0
+        INNER JOIN CapsPay.Pa_Batch pb
+            ON pb.Batch_Id = tch.Batch_Id
+               AND pb.Is_Deleted = 0
         INNER JOIN CapsPay.Cl_Project proj
-            ON ig.Project_Id = proj.Project_Id
+            ON proj.Project_Id = pb.Project_Id
                AND proj.Is_Deleted = 0
         INNER JOIN CapsPay.Cl_Client cl
-            ON ig.Client_Id = cl.Client_Id
+            ON cl.Client_Id = proj.Client_Id
                AND cl.Is_Deleted = 0
         INNER JOIN CapsPay.Eo_Eor_Employee_Garnishment eor_garn
             ON eor_garn.Eor_Employee_Garnishment_Id = ded.Eor_Employee_Garnishment_Id
@@ -1665,6 +1740,15 @@ BEGIN
         INNER JOIN CapsPay.Pr_Invoice_Group ig
             ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
                AND ig.Is_Deleted = 0
+        INNER JOIN CapsPay.Pa_Batch pb
+            ON pb.Batch_Id = tch.Batch_Id
+               AND pb.Is_Deleted = 0
+        INNER JOIN CapsPay.Cl_Project proj
+            ON proj.Project_Id = pb.Project_Id
+               AND proj.Is_Deleted = 0
+        INNER JOIN CapsPay.Cl_Client cl
+            ON cl.Client_Id = proj.Client_Id
+               AND cl.Is_Deleted = 0
         INNER JOIN CapsPay.Eo_Eor_Employee_Minor_Trust_Fund eor_mtf
             ON eor_mtf.Eor_Employee_Minor_Trust_Fund_Id = trust.Eor_Employee_Minor_Trust_Fund_Id
         LEFT JOIN CapsPay.Pr_Vendor vendor
@@ -1687,7 +1771,24 @@ BEGIN
               )
               OR (ps.Pay_Sheet_Id = sheet.Pay_Sheet_Id)
           )
-    --   AND ISNULL(ps.Pay_Sheet_Reprint_Id, 0) <> ISNULL(sheet.Pay_Sheet_Id, 0))
+          AND
+          (
+              @P_Client_Id IS NULL
+              OR (cl.Client_Id IN
+                  (
+                      SELECT * FROM #tmp_client_id
+                  )
+                 )
+          )
+          AND
+          (
+              @P_Project_Id IS NULL
+              OR (proj.Project_Id IN
+                  (
+                      SELECT * FROM #tmp_project_id
+                  )
+                 )
+          )
     GROUP BY keys.pay_sheet_id,
              CONCAT(
                        'Trust Fund',
@@ -2121,6 +2222,69 @@ BEGIN
             ON tcg.Pay_Sheet_Id = #tmpcrkeys.pay_sheet_id
     GROUP BY #tmpcrkeys.pay_sheet_id;
 
+    INSERT INTO #tmpcrregister
+    (
+        [table_id],
+        [Pay_Sheet_Id],
+        [is_feature],
+        [Process_Center_Name],
+        [Addr_Line_1],
+        [Addr_Line_2],
+        [Addr_City],
+        [Addr_State],
+        [Addr_Zip],
+        [Addr_Country],
+        [phone],
+        [am_customer_num],
+        [client_id],
+        [Client_Name],
+        [client_type],
+        [Proj_Name],
+        [job_number],
+        [project_id],
+        [project_employee_id],
+        [eor_employee_id],
+        [SSN],
+        [SSN_masked],
+        [payee],
+        [emp_address],
+        [agent_name],
+        [agent_address],
+        [corp_name],
+        [fed_id],
+        [corp_address],
+        [is_corp],
+        [res_state],
+        [filing_status],
+        [num_allowances],
+        [res_stateTaxFiling],
+        [other_stateTaxFiling],
+        [check_date],
+        [pay_date],
+        [invoice_group_id],
+        [invoices],
+        [batches],
+        [occ_description],
+        [pay_frequency],
+        [unionLocal],
+        [work_states],
+        [min_work_date],
+        [max_work_date],
+        [Work_days],
+        [payment_number],
+        [payment_type],
+        [check_number],
+        [check_status],
+        [check_amount],
+        [dd_amount],
+        [aggregate_by],
+        [order_by_1],
+        [order_by_2],
+        [eor_name],
+        [logo_path],
+        [UserName]
+    )
+
     --  pay sheet header data
     SELECT DISTINCT
            NULL AS table_id,
@@ -2370,7 +2534,6 @@ BEGIN
            @V_Eor_Name AS eor_name,
            @V_Logo_Path AS logo_path,
            @V_User_Name AS UserName
-    INTO #tmpcrregister
     FROM #tmpcrkeys
         INNER JOIN CapsPay.Ps_Pay_Sheet ps
             ON #tmpcrkeys.pay_sheet_id = ps.Pay_Sheet_Id
