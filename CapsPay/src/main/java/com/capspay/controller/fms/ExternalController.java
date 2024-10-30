@@ -7803,4 +7803,10 @@ public class ExternalController extends ErrorHandlingController {
         return unionResponse;
     }
 
+    @RequestMapping(value = "/externalController/saveOrUpdateCrewTimecard", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody CrewTimecardHeaderDto saveOrUpdateCrewTimecard(@RequestBody CrewTimecardHeaderDto crewTimecardHeaderDto) throws Exception {
+        return crewTimecardController.saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
+    }
+
+
 }
