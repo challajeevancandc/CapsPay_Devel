@@ -11,11 +11,16 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import com.capspay.utils.ApplicationConstants;
+import org.apache.commons.lang.exception.ExceptionUtils;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
 import org.apache.http.auth.AuthenticationException;
 import org.apache.http.client.ClientProtocolException;
+import org.apache.http.client.methods.HttpUriRequest;
+import org.apache.http.client.methods.RequestBuilder;
 import org.apache.http.entity.StringEntity;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClients;
 import org.joda.time.DateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -346,6 +351,37 @@ public class CreateOrgServiceV2 {
 		}
 		commonDao.saveAPILog(paramId,jobType, "getOrganizationsByExternalId from FMS ended for externalId: "+externalId,updatedBy);
 		return getOrganizationsVOs;
+	}
+
+	public void deleteOrganizationsByOrgId(Integer organizationId, String token, String paramId, String jobType, String updatedBy){
+		commonDao.saveAPILog(paramId,jobType, "Delete OrganizationsByOrgId FMS starts at :"+new Timestamp(new Date().getTime())+"",updatedBy);
+		ResponseVO responseVO = null;
+		jobType="delete-projectOrg";
+		commonDao.saveAPILog(paramId,jobType, "Delete OrganizationsByOrgId FMS starts for project-"+paramId+"  at :"+new Timestamp(new Date().getTime())+"",updatedBy);
+		try (CloseableHttpClient httpclient = HttpClients.createDefault()) {
+			HttpUriRequest request = RequestBuilder.delete()
+					.setUri(environment.getProperty("FMS_BASE_URL") + URLConstants.DELETE_ORGANIZATION_BY_ORG_ID+ "?id="+organizationId)
+					.build();
+			HttpResponse httpResponse = httpclient.execute(request);
+			HttpEntity responseEntity  = httpResponse.getEntity();
+			ObjectMapper objectMapper = new ObjectMapper();
+			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
+			if (httpResponse.getStatusLine().getStatusCode() == 200) {
+				commonDao.saveAPILog(paramId,jobType, "Organization has been deleted",updatedBy);
+				commonDao.saveAPILog(paramId,jobType, "Organization has been deleted for project-"+paramId+" ",updatedBy);
+			} else {
+				commonDao.saveAPILog(paramId,jobType, "failed to delete Organization and reason :"+httpResponse.getStatusLine().getReasonPhrase(),updatedBy);
+				if(responseVO !=null && responseVO.getError()!=null){
+					commonDao.saveAPILog(paramId,jobType, "failed to delete Organization for project-"+paramId+" and reason :"+responseVO.getError().getMessage(),updatedBy);
+				}
+				else{
+					commonDao.saveAPILog(paramId,jobType, "failed to delete Organization for project-"+paramId+" and reason :"+httpResponse.getStatusLine().getReasonPhrase(),updatedBy);
+				}
+			}
+		}catch(Exception e){
+			commonDao.saveAPILog(paramId,jobType, "Exception in deleting Organizationfor project-"+paramId+"  and Exception  :"+ ExceptionUtils.getStackTrace(e),updatedBy);
+		}
 	}
 
 }
