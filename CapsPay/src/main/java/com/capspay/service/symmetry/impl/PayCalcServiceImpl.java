@@ -449,16 +449,7 @@ public class PayCalcServiceImpl implements PayCalcService {
                         gtnCalculationDao.saveOrUpdateEorTaxes(eorTax);
                     });
                 });
-                     String errorMessage =   payCalcDAO.getUpdateUsTaxforCanada(invGrpId, userId);
-                     if (errorMessage == null) {
-                         logger.error("US Fed and State tax has been updated successfully for Canada");
-                         commonDao.saveAPILog("processPayCalcResponse", "Updating US tax for Canada", "US Fed and State tax has been updated successfully for Canada", userId+"");
-                     }else {
-                         logger.error("Error in updating US tax for Canada");
-                         commonDao.saveAPILog("processPayCalcResponse", "Error in updating US tax for Canada", "Error in updating US tax for Canada", userId+"");
-                         gtnCalculationService.saveInvoiceMessage(invGrpId, "GTN-Canada Tax Calculation PayCalc response processing", ApplicationConstants.ERROR,  userId, "Error in updating US tax for Canada");
-                         return false;
-                     }
+
             } else {
                 logger.info("No PayCalc data found in the response.");
                 commonDao.saveAPILog("processPayCalcResponse", "No PayCalc data found in the response", "Response Error message is = "+response.getErrorStatus().getErrorMessage(), userId + "");
@@ -489,5 +480,17 @@ public class PayCalcServiceImpl implements PayCalcService {
         return obfuscatedEmployeeId ^ GtnConstants.XOR_KEY;
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public String updateUSTaxForCanada(Long invGrpId, Integer userId) {
+        try {
+            payCalcDAO.getUpdateUsTaxforCanada(invGrpId, userId);
+            logger.info("US Fed and State tax has been updated successfully for Canada");
+            commonDao.saveAPILog("processPayCalcResponse", "Updating US tax for Canada", "US Fed and State tax has been updated successfully for Canada", userId+"");
+        } catch (Exception e) {
+            logger.error("Exception in updateUSTaxForCanada : " + e.getMessage(), e);
+            commonDao.saveAPILog("updateUSTaxForCanada", "Exception in updateUSTaxForCanada", "Exception occurred in updateUSTaxForCanada " + ExceptionUtils.getStackTrace(e), userId + "");
+        }
+        return null;
+    }
 
 }

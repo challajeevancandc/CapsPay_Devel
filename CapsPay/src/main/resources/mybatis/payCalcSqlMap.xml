@@ -37,9 +37,11 @@
         select tax_type_id as taxTypeId from capspay.Pr_Tax_Type  with (nolock)  where tax_type='80-000-0000-FIT-000' and country='CA';
     </select>
 
-    <select id="getUpdateUsTaxforCanada" parameterType="java.util.Map" resultType="java.lang.String">
-        EXEC CapsPay.usp_gtn_update_us_tax_for_canada #{invoiceGroupId}, #{updateUser};
-    </select>
+    <update id="getUpdateUsTaxforCanada" parameterType="java.util.Map" >
+
+        EXEC CapsPay.usp_gtn_update_us_tax_for_canada #{invoiceGroupId}, #{updateUser}
+
+    </update>
 
 
 </mapper>
