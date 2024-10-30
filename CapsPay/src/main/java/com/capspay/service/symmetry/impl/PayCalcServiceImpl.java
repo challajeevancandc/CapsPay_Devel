@@ -481,16 +481,15 @@ public class PayCalcServiceImpl implements PayCalcService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public String updateUSTaxForCanada(Long invGrpId, Integer userId) {
+    public void updateUSTaxForCanada(Long invGrpId, Integer userId) {
         try {
+            commonDao.saveAPILog("updateUSTaxForCanada", "Started Updating US tax for Canada", "", userId+"");
             payCalcDAO.reduceUsTaxforCanada(invGrpId, userId);
-            logger.info("US Fed and State tax has been updated successfully for Canada");
-            commonDao.saveAPILog("processPayCalcResponse", "Updating US tax for Canada", "US Fed and State tax has been updated successfully for Canada", userId+"");
+            commonDao.saveAPILog("processPayCalcResponse", "Updating US tax for Canada", "US Fed and State tax has been updated successfully for Invoice Group = "+invGrpId, userId+"");
         } catch (Exception e) {
             logger.error("Exception in updateUSTaxForCanada : " + e.getMessage(), e);
-            commonDao.saveAPILog("updateUSTaxForCanada", "Exception in updateUSTaxForCanada", "Exception occurred in updateUSTaxForCanada " + ExceptionUtils.getStackTrace(e), userId + "");
+            commonDao.saveAPILog("updateUSTaxForCanada", "Exception in updateUSTaxForCanadafor Invoice Group = "+invGrpId, "Exception occurred in updateUSTaxForCanada " + ExceptionUtils.getStackTrace(e), userId + "");
         }
-        return null;
     }
 
 }
