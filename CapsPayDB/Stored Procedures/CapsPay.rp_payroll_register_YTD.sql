@@ -1227,11 +1227,14 @@ BEGIN
         INNER JOIN CapsPay.Pr_Invoice_Group ig
             ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
                AND ig.Is_Deleted = 0
+        INNER JOIN CapsPay.Pa_Batch pb
+            ON pb.Batch_Id = tch.Batch_Id
+               AND pb.Is_Deleted = 0
         INNER JOIN CapsPay.Cl_Project proj
-            ON sheet_ig.Project_Id = proj.Project_Id
+            ON proj.Project_Id = pb.Project_Id
                AND proj.Is_Deleted = 0
         INNER JOIN CapsPay.Cl_Client cl
-            ON sheet_ig.Client_Id = cl.Client_Id
+            ON cl.Client_Id = proj.Client_Id
                AND cl.Is_Deleted = 0
         INNER JOIN CapsPay.Pr_Tax_Type taxType
             ON tax.Tax_Type_Id = taxType.Tax_Type_Id
@@ -1369,11 +1372,14 @@ BEGIN
         INNER JOIN CapsPay.Pr_Invoice_Group ig
             ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
                AND ig.Is_Deleted = 0
+        INNER JOIN CapsPay.Pa_Batch pb
+            ON pb.Batch_Id = tch.Batch_Id
+               AND pb.Is_Deleted = 0
         INNER JOIN CapsPay.Cl_Project proj
-            ON ig.Project_Id = proj.Project_Id
+            ON proj.Project_Id = pb.Project_Id
                AND proj.Is_Deleted = 0
         INNER JOIN CapsPay.Cl_Client cl
-            ON ig.Client_Id = cl.Client_Id
+            ON cl.Client_Id = proj.Client_Id
                AND cl.Is_Deleted = 0
         INNER JOIN CapsPay.Pr_Deduction_Type dedType
             ON dedType.Deduction_Type_Id = ded.Deduction_Type_Id
@@ -1392,7 +1398,6 @@ BEGIN
                   AND ps.Pay_Date >= sheet.Pay_Date
               )
               OR (ps.Pay_Sheet_Id = sheet.Pay_Sheet_Id)
-          --    AND ISNULL(ps.Pay_Sheet_Reprint_Id, 0) <> ISNULL(sheet.Pay_Sheet_Id, 0)
           )
           AND
           (
@@ -1563,11 +1568,17 @@ BEGIN
         INNER JOIN CapsPay.Pr_Invoice_Group ig
             ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
                AND ig.Is_Deleted = 0
+        INNER JOIN CapsPay.Tc_Timecard_Header tch
+            ON tch.Pay_Sheet_Id = ded_ps.Pay_Sheet_Id
+               AND tch.Is_Deleted = 0
+        INNER JOIN CapsPay.Pa_Batch pb
+            ON pb.Batch_Id = tch.Batch_Id
+               AND pb.Is_Deleted = 0
         INNER JOIN CapsPay.Cl_Project proj
-            ON ig.Project_Id = proj.Project_Id
+            ON proj.Project_Id = pb.Project_Id
                AND proj.Is_Deleted = 0
         INNER JOIN CapsPay.Cl_Client cl
-            ON ig.Client_Id = cl.Client_Id
+            ON cl.Client_Id = proj.Client_Id
                AND cl.Is_Deleted = 0
         INNER JOIN CapsPay.Eo_Eor_Employee_Garnishment eor_garn
             ON eor_garn.Eor_Employee_Garnishment_Id = ded.Eor_Employee_Garnishment_Id
@@ -1729,6 +1740,15 @@ BEGIN
         INNER JOIN CapsPay.Pr_Invoice_Group ig
             ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
                AND ig.Is_Deleted = 0
+        INNER JOIN CapsPay.Pa_Batch pb
+            ON pb.Batch_Id = tch.Batch_Id
+               AND pb.Is_Deleted = 0
+        INNER JOIN CapsPay.Cl_Project proj
+            ON proj.Project_Id = pb.Project_Id
+               AND proj.Is_Deleted = 0
+        INNER JOIN CapsPay.Cl_Client cl
+            ON cl.Client_Id = proj.Client_Id
+               AND cl.Is_Deleted = 0
         INNER JOIN CapsPay.Eo_Eor_Employee_Minor_Trust_Fund eor_mtf
             ON eor_mtf.Eor_Employee_Minor_Trust_Fund_Id = trust.Eor_Employee_Minor_Trust_Fund_Id
         LEFT JOIN CapsPay.Pr_Vendor vendor
@@ -1751,7 +1771,24 @@ BEGIN
               )
               OR (ps.Pay_Sheet_Id = sheet.Pay_Sheet_Id)
           )
-    --   AND ISNULL(ps.Pay_Sheet_Reprint_Id, 0) <> ISNULL(sheet.Pay_Sheet_Id, 0))
+          AND
+          (
+              @P_Client_Id IS NULL
+              OR (cl.Client_Id IN
+                  (
+                      SELECT * FROM #tmp_client_id
+                  )
+                 )
+          )
+          AND
+          (
+              @P_Project_Id IS NULL
+              OR (proj.Project_Id IN
+                  (
+                      SELECT * FROM #tmp_project_id
+                  )
+                 )
+          )
     GROUP BY keys.pay_sheet_id,
              CONCAT(
                        'Trust Fund',
@@ -2746,7 +2783,7 @@ BEGIN
              #tmpcrregister.Pay_Sheet_Id,
              #tmpcrregister.payment_number,
              #tmpcrctab.rownum;
----cleanup
+    ---cleanup
     DROP TABLE IF EXISTS #tmpcrkeys;
     DROP TABLE IF EXISTS #tmpcrtx;
     DROP TABLE IF EXISTS #tmpcrtx2;
