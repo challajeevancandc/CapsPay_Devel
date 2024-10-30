@@ -110,8 +110,8 @@ $P{pUserId}
 	<title>
 		<band height="54" splitType="Stretch">
 			<staticText>
-				<reportElement uuid="2cf3e821-874d-48fa-bc57-ac6791af5498" x="139" y="12" width="301" height="20"/>
-				<textElement textAlignment="Center">
+				<reportElement uuid="2cf3e821-874d-48fa-bc57-ac6791af5498" x="135" y="30" width="301" height="20"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[GL Detail Report]]></text>
@@ -130,10 +130,6 @@ $P{pUserId}
 				</textElement>
 				<textFieldExpression><![CDATA[new Date()]]></textFieldExpression>
 			</textField>
-			<image>
-				<reportElement uuid="1c0c865b-e81f-4640-b2b6-91b1037c7180" x="0" y="0" width="93" height="32"/>
-				<imageExpression><![CDATA["D:\\My Projects\\Dev2\\CAPSPay\\Reports\\CAPSUniversallogo.jpg"]]></imageExpression>
-			</image>
 			<textField pattern="HH:mm:ss">
 				<reportElement uuid="fd0f1102-2269-4501-b219-8a6e585473f0" x="505" y="42" width="50" height="12"/>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
@@ -151,6 +147,21 @@ $P{pUserId}
 			<line>
 				<reportElement uuid="b67cc078-3e4f-4475-9049-3ad1a6e60d71" x="0" y="0" width="555" height="1"/>
 			</line>
+			<image scaleImage="RetainShape">
+				<reportElement uuid="1bc4edc5-22b4-4f99-b976-6070e4066dbb" x="-1" y="8" width="80" height="46">
+					<printWhenExpression><![CDATA[!($F{logo_path}.equals(""))]]></printWhenExpression>
+				</reportElement>
+				<imageExpression><![CDATA[$F{logo_path}]]></imageExpression>
+			</image>
+			<textField isStretchWithOverflow="true">
+				<reportElement uuid="d5d6ea72-476a-4fd6-90ba-5b471b32582a" x="0" y="18" width="83" height="36">
+					<printWhenExpression><![CDATA[$F{logo_path}.equals("")]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font fontName="Arial" size="12"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{eor_name}]]></textFieldExpression>
+			</textField>
 		</band>
 	</title>
 	<pageHeader>
