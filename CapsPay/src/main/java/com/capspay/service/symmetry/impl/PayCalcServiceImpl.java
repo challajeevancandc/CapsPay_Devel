@@ -483,7 +483,7 @@ public class PayCalcServiceImpl implements PayCalcService {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public String updateUSTaxForCanada(Long invGrpId, Integer userId) {
         try {
-            payCalcDAO.getUpdateUsTaxforCanada(invGrpId, userId);
+            payCalcDAO.reduceUsTaxforCanada(invGrpId, userId);
             logger.info("US Fed and State tax has been updated successfully for Canada");
             commonDao.saveAPILog("processPayCalcResponse", "Updating US tax for Canada", "US Fed and State tax has been updated successfully for Canada", userId+"");
         } catch (Exception e) {
