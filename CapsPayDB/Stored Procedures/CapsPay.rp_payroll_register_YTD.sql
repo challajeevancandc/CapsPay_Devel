@@ -198,7 +198,7 @@ BEGIN
         [work_states] NVARCHAR(MAX),
         [min_work_date] DATE,
         [max_work_date] DATE,
-        [Work_days] NVARCHAR(MAX),
+       -- [Work_days] NVARCHAR(MAX),
         [payment_number] BIGINT,
         [payment_type] CHAR(1),
         [check_number] CHAR(40),
@@ -2085,6 +2085,7 @@ BEGIN
     INTO #tmp_concated_fields
     FROM #tmpcrkeys O_icr_keys;
 
+    /*
     SELECT Pay_Sheet_Id,
            Work_Start_Date AS min_work_date,
            Work_End_Date AS max_work_date,
@@ -2198,6 +2199,7 @@ BEGIN
                 ) AS returnval
     INTO #generic_dates_stuff4
     FROM #generic_dates_stuff3 t2;
+	*/
 
     --check and dd amount
     SELECT payment.Pay_Sheet_Id,
@@ -2270,7 +2272,7 @@ BEGIN
         [work_states],
         [min_work_date],
         [max_work_date],
-        [Work_days],
+        --[Work_days],
         [payment_number],
         [payment_type],
         [check_number],
@@ -2486,7 +2488,7 @@ BEGIN
            #tmp_concated_fields.Work_states AS work_states,
            #tmp_ps_work_dates.Min_work_date AS min_work_date,
            #tmp_ps_work_dates.Max_work_date AS max_work_date,
-           work_days.returnval AS Work_days,
+           --  work_days.returnval AS Work_days,
            CAST(NULL AS BIGINT) AS payment_number,
            CAST(NULL AS CHAR(1)) AS payment_type,
            CAST(NULL AS CHAR(40)) AS check_number,
@@ -2599,8 +2601,8 @@ BEGIN
             ON ps.Agent_Id = agent.Agent_Id
                AND ps.Is_Pay_To_Agent = 1
                AND agent.Is_Deleted = 0
-        LEFT JOIN #generic_dates_stuff4 work_days
-            ON work_days.pay_sheet_id = #tmpcrkeys.pay_sheet_id
+        --LEFT JOIN #generic_dates_stuff4 work_days
+        --    ON work_days.pay_sheet_id = #tmpcrkeys.pay_sheet_id
         LEFT JOIN #tmp_check_dd_amount
             ON #tmp_check_dd_amount.Pay_Sheet_Id = #tmpcrkeys.pay_sheet_id
         LEFT JOIN #tmp_ps_work_dates
@@ -2687,6 +2689,149 @@ BEGIN
            check_amount
     FROM #tmpcrpayments;
 
+/*
+
+    DROP TABLE IF EXISTS #generic_dates_stuff_11;
+    SELECT DISTINCT
+           Pay_Sheet_Id,
+           Work_Start_Date,
+           DAY(Work_Start_Date) AS dt,
+           MONTH(Work_Start_Date) AS dm,
+           YEAR(Work_Start_Date) AS dy
+    INTO #generic_dates_stuff_11
+    FROM #tmp_gross_lines
+    WHERE Work_Start_Date = Work_End_Date
+    ORDER BY Work_Start_Date;
+
+
+
+    SELECT Pay_Sheet_Id,
+           Work_Start_Date AS min_work_date,
+           Work_End_Date AS max_work_date,
+           ROW_NUMBER() OVER (ORDER BY Pay_Sheet_Id) AS rownum
+    INTO #tmp_pay_sheet_emp_work_dates
+    FROM #tmp_gross_lines
+    WHERE Work_Start_Date <> Work_End_Date;
+
+    DROP TABLE IF EXISTS #generic_dates_stuff_22;
+    CREATE TABLE #generic_dates_stuff_22
+    (
+        pay_sheet_id BIGINT,
+        work_start_date DATE,
+        dt INT,
+        dm INT,
+        dy INT
+    );
+
+    SET @V_Pay_Sheets =
+    (
+        SELECT COUNT(*)FROM #tmp_pay_sheet_emp_work_dates
+    );
+
+    WHILE @J <= @V_Pay_Sheets
+    BEGIN
+        SELECT @V_Min_Work_Date = min_work_date,
+               @V_Max_Work_Date = max_work_date
+        FROM #tmp_pay_sheet_emp_work_dates
+        WHERE rownum = @J;
+
+        SET @V_Date_Diff = DATEDIFF(DAY, @V_Min_Work_Date, @V_Max_Work_Date);
+
+        WHILE @I <= @V_Date_Diff
+        BEGIN
+            INSERT INTO #generic_dates_stuff_22
+            SELECT DISTINCT
+                   Pay_Sheet_Id,
+                   DATEADD(DAY, @I, @V_Min_Work_Date) AS Work_Start_Date,
+                   DATENAME(DAY, DATEADD(DAY, @I, @V_Min_Work_Date)) AS dt,
+                   MONTH(DATEADD(DAY, @I, @V_Min_Work_Date)) AS dm,
+                   YEAR(DATEADD(DAY, @I, @V_Min_Work_Date)) AS dy
+            FROM #tmp_pay_sheet_emp_work_dates
+            WHERE rownum = @J;
+
+            SET @I = @I + 1;
+        END;
+
+        SET @I = 0;
+        SET @J = @J + 1;
+    END;
+    WITH cte
+    AS (SELECT *
+        FROM #generic_dates_stuff_11
+        UNION
+        SELECT *
+        FROM #generic_dates_stuff_22)
+    SELECT *
+    INTO #generic_dates_stuff
+    FROM cte;
+
+    SELECT DISTINCT
+           t2.Pay_Sheet_Id,
+           DENSE_RANK() OVER (ORDER BY dy, dm) AS rk,
+           dy,
+           CONCAT(' ',
+                  dm,
+                  '/',
+                  STUFF(
+                  (
+                      SELECT CONCAT(', ', dt)
+                      FROM #generic_dates_stuff AS t1
+                      WHERE t1.Pay_Sheet_Id = t2.Pay_Sheet_Id
+                            AND t1.dm = t2.dm
+                            AND t1.dy = t2.dy
+                      GROUP BY dt
+                      ORDER BY CONVERT(INT, dt)
+                      FOR XML PATH('')
+                  ),
+                  1,
+                  1,
+                  ''
+                       )
+                 ) AS returnval
+    INTO #generic_dates_stuff2
+    FROM #generic_dates_stuff AS t2;
+
+    SELECT DISTINCT
+           Pay_Sheet_Id,
+           DENSE_RANK() OVER (ORDER BY dy) AS rk,
+           CONCAT(STUFF(
+                  (
+                      SELECT CONCAT(',', t1.returnval)
+                      FROM #generic_dates_stuff2 t1
+                      WHERE t1.Pay_Sheet_Id = t2.Pay_Sheet_Id
+                            AND t1.dy = t2.dy
+                      ORDER BY rk
+                      FOR XML PATH('')
+                  ),
+                  1,
+                  1,
+                  ''
+                       ),
+                  '/',
+                  dy
+                 ) AS returnval
+    INTO #generic_dates_stuff3
+    FROM #generic_dates_stuff2 t2;
+
+    DROP TABLE IF EXISTS #tmp_WorkDays;
+    SELECT DISTINCT
+           t2.Pay_Sheet_Id,
+           STUFF(
+           (
+               SELECT CONCAT(',', t1.returnval)
+               FROM #generic_dates_stuff3 t1
+               WHERE t1.Pay_Sheet_Id = t2.Pay_Sheet_Id
+               ORDER BY rk
+               FOR XML PATH('')
+           ),
+           1,
+           1,
+           ''
+                ) AS work_days
+    INTO #tmp_WorkDays
+    FROM #generic_dates_stuff3 t2;
+    */
+
     --  final resultset
     SELECT #tmpcrregister.table_id AS idTable,
            #tmpcrregister.Pay_Sheet_Id AS idpay_sheet,
@@ -2734,7 +2879,7 @@ BEGIN
            #tmpcrregister.work_states AS work_states,
            #tmpcrregister.min_work_date AS min_work_date,
            #tmpcrregister.max_work_date AS max_work_date,
-           #tmpcrregister.Work_days AS work_days,
+          --- t.Work_days AS work_days,
            #tmpcrregister.payment_number AS payment_number,
            #tmpcrregister.payment_type AS payment_type,
            #tmpcrregister.check_number AS check_number,
@@ -2766,6 +2911,7 @@ BEGIN
            #tmpcrctab.ded_Ytd_amount,
            @V_Print_Params AS Params
     FROM #tmpcrregister
+	---	JOIN #tmp_WorkDays t ON t.Pay_Sheet_Id=#tmpcrregister.pay_sheet_id
         LEFT JOIN #tmpcrctab
             ON #tmpcrregister.Pay_Sheet_Id = #tmpcrctab.pay_sheet_id
                AND #tmpcrregister.eor_employee_id != 0
