@@ -10,6 +10,30 @@ BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
+    IF NOT EXISTS
+    (
+        SELECT 1
+        FROM CapsPay.Ps_Pay_Sheet ps
+            JOIN CapsPay.Tc_Timecard_Header tch
+                ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+                   AND tch.Is_Deleted = 0
+            JOIN CapsPay.Ps_Eor_Tax tax
+                ON tax.Timecard_Header_Id = tch.Timecard_Header_Id
+                   AND tax.Is_Deleted = 0
+            JOIN CapsPay.Pr_Tax_Type pt
+                ON pt.Tax_Type_Id = tax.Tax_Type_Id
+                   AND pt.Is_Deleted = 0
+        WHERE ps.Invoice_Group_Id = @P_Invoice_Group_Id
+              AND ps.Is_Deleted = 0
+              AND tax.Is_Employee_Tax = 1
+              AND pt.Country = 'CA'
+    )
+    BEGIN
+        RETURN;
+    END;
+
+
+
     DECLARE @V_Case TINYINT = 0,
             @V_Canada_PIT DECIMAL(20, 2) = 0,
             @V_US_SIT DECIMAL(20, 2) = 0,
@@ -72,6 +96,32 @@ BEGIN
               AND ps.Is_Deleted = 0
               AND ps.Eor_Employee_Id = @V_Eor_Employee_Id
               AND tax.Is_Employee_Tax = 1;
+
+        DROP TABLE IF EXISTS #tmp_apilog;
+        SELECT *
+        INTO #tmp_apilog
+        FROM #tmpded
+        WHERE (
+                  Tax_Type LIKE '%-SIT-%'
+                  OR Tax_Type = '00-000-0000-FIT-000'
+              );
+
+        INSERT INTO CapsPay.API_Log
+        (
+            Method_Name,
+            Step,
+            Msg,
+            Created_On,
+            Created_By
+        )
+        SELECT 'usp_gtn_reduce_us_taxes_based_on_canada_taxes' AS Method_Name,
+               'Invoice_Group_Id: ' + CAST(@P_Invoice_Group_Id AS VARCHAR(50)) AS Step,
+               'Description: ' + Description + ', Amount: ' + CAST(Amount AS VARCHAR(50)) + +', Tax_Type_Id: '
+               + CAST(Tax_Type_Id AS VARCHAR(50)) + ', Tax_Type: ' + Tax_Type + ', Eor_Employee_Id: '
+               + CAST(Eor_Employee_Id AS VARCHAR(50)) + ', Ps_Eor_Tax_Id: ' + CAST(Ps_Eor_Tax_Id AS VARCHAR(50)) Msg,
+               GETDATE() AS Created_On,
+               @P_User_Id AS Created_By
+        FROM #tmp_apilog;
 
         UPDATE tax
         SET tax.Amount = IIF(tax.Amount > canfed.Amount, tax.Amount - canfed.Amount, 0)
