@@ -13,6 +13,7 @@ import java.util.stream.Collectors;
 import com.capspay.utils.ApplicationConstants;
 import org.apache.commons.lang.exception.ExceptionUtils;
 import org.apache.http.HttpEntity;
+import org.apache.http.HttpHeaders;
 import org.apache.http.HttpResponse;
 import org.apache.http.auth.AuthenticationException;
 import org.apache.http.client.ClientProtocolException;
@@ -361,6 +362,8 @@ public class CreateOrgServiceV2 {
 		try (CloseableHttpClient httpclient = HttpClients.createDefault()) {
 			HttpUriRequest request = RequestBuilder.delete()
 					.setUri(environment.getProperty("FMS_BASE_URL") + URLConstants.DELETE_ORGANIZATION_BY_ORG_ID+ "?id="+organizationId)
+					.setHeader(HttpHeaders.CONTENT_TYPE, "application/json")
+					.setHeader("Authorization", "Bearer " + URLEncoder.encode(token))
 					.build();
 			HttpResponse httpResponse = httpclient.execute(request);
 			HttpEntity responseEntity  = httpResponse.getEntity();
@@ -371,7 +374,7 @@ public class CreateOrgServiceV2 {
 				commonDao.saveAPILog(paramId,jobType, "Organization has been deleted",updatedBy);
 				commonDao.saveAPILog(paramId,jobType, "Organization has been deleted for project-"+paramId+" ",updatedBy);
 			} else {
-				commonDao.saveAPILog(paramId,jobType, "failed to delete Organization and reason :"+httpResponse.getStatusLine().getReasonPhrase(),updatedBy);
+
 				if(responseVO !=null && responseVO.getError()!=null){
 					commonDao.saveAPILog(paramId,jobType, "failed to delete Organization for project-"+paramId+" and reason :"+responseVO.getError().getMessage(),updatedBy);
 				}
