@@ -355,7 +355,6 @@ public class CreateOrgServiceV2 {
 	}
 
 	public void deleteOrganizationsByOrgId(Integer organizationId, String token, String paramId, String jobType, String updatedBy){
-		commonDao.saveAPILog(paramId,jobType, "Delete OrganizationsByOrgId FMS starts at :"+new Timestamp(new Date().getTime())+"",updatedBy);
 		ResponseVO responseVO = null;
 		jobType="delete-projectOrg";
 		commonDao.saveAPILog(paramId,jobType, "Delete OrganizationsByOrgId FMS starts for project-"+paramId+"  at :"+new Timestamp(new Date().getTime())+"",updatedBy);
@@ -371,7 +370,6 @@ public class CreateOrgServiceV2 {
 			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
 			if (httpResponse.getStatusLine().getStatusCode() == 200) {
-				commonDao.saveAPILog(paramId,jobType, "Organization has been deleted",updatedBy);
 				commonDao.saveAPILog(paramId,jobType, "Organization has been deleted for project-"+paramId+" ",updatedBy);
 			} else {
 
