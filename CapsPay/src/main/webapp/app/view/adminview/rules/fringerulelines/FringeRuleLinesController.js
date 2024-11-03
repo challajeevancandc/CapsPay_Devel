@@ -12,11 +12,13 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	 */
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
 
-	requires : ['CapsPay.view.adminview.rules.fringerulelines.FringeVendorSearchWindow', 'CapsPay.model.rules.FringeRuleLineDetail'],
+	requires : ['CapsPay.view.adminview.rules.fringerulelines.FringeVendorSearchWindow', 'CapsPay.model.rules.FringeRuleLineDetail','CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWindow'],
 
 	formFieldValues : '',
 	fringeLineId : null,
 	currentEffectiveDate : null,
+	fringeLineDetailWelfareDaysList : [],
+	welfareDaysHeaderData : {},
 
 	onFringeRuleSelect : function(cmb, rec, eOpts) {
 		// reset the view fields
@@ -223,6 +225,11 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		var expiryDate = me.lookupReference('expiryDate').getRawValue();
 		fringeRuleLineDetails.effectiveDate = effectiveDate;
 		fringeRuleLineDetails.expiryDate = expiryDate;
+		fringeRuleLineDetails.fullShiftInHoursFrom = me.welfareDaysHeaderData.fullShiftInHoursFrom;
+		fringeRuleLineDetails.fullShiftInHoursUpto =  me.welfareDaysHeaderData.fullShiftHoursUpto;
+		fringeRuleLineDetails.partialShiftInHoursFrom = me.welfareDaysHeaderData.partialShiftInHoursFrom;
+		fringeRuleLineDetails.partialShiftInHoursUpto = me.welfareDaysHeaderData.partialShiftInHoursUpto;
+		fringeRuleLineDetails.fringeLineDetailWelfareDaysDto = me.fringeLineDetailWelfareDaysList;
 		var fringeRuleLineDetailsList = [];
 		fringeRuleLineDetailsList.push(fringeRuleLineDetails);
 		fringeRuleLine.fringeRuleLineDetailDto = fringeRuleLineDetailsList;
@@ -548,5 +555,22 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 			me.lookupReference('erMatchMaxPercentField').disable();
 			me.lookupReference('showOnCheckStub').disable();
 		}
+	},
+	onAddShiftBtnClick : function (btn) {
+		var me = this;
+	me.shiftsWindow = Ext.create('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWindow');
+	},
+	onSaveShiftsBtnClick : function (btn) {
+		var me = this;
+		var shiftRecords = me.lookupReference('fringeRuleLinesShiftsGrid').getStore().data.items;
+		//me.fringeLineDetailWelfareDaysList = [];
+		for(var i=0;i<shiftRecords.length;i++){
+			me.fringeLineDetailWelfareDaysList.push(shiftRecords[i].data);
+		}
+		//me.welfareDaysHeaderData = {};
+		me.welfareDaysHeaderData.fullShiftInHoursFrom = me.lookupReference('fullShiftDurationInHoursFrom').getValue();
+		me.welfareDaysHeaderData.fullShiftInHoursUpto = me.lookupReference('fullShiftDurationInHoursUpto').getValue();
+		me.welfareDaysHeaderData.partialShiftInHoursFrom = me.lookupReference('partialShiftDurationInHoursFrom').getValue();
+		me.welfareDaysHeaderData.partialShiftInHoursUpto = me.lookupReference('partialShiftDurationInHoursUpto').getValue();
 	}
 });

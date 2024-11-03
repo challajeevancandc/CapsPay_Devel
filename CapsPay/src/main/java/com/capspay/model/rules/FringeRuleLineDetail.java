@@ -91,6 +91,18 @@ public class FringeRuleLineDetail implements Serializable {
 	@Column(name = "Is_Show_On_Check_Stub")
 	private Integer isShowOnCheckStub;
 
+	@Column(name = "Full_Shift_Hours_From")
+	private Integer fullShiftInHoursFrom;
+
+	@Column(name = "Full_Shift_Hours_Upto")
+	private Integer fullShiftInHoursUpto;
+
+	@Column(name = "Partial_Shift_Hours_From")
+	private Integer partialShiftInHoursFrom;
+
+	@Column(name = "Partial_Shift_Hours_Upto")
+	private Integer partialShiftInHoursUpto;
+
 	public Integer getFringeLineDetailId() {
 		return fringeLineDetailId;
 	}
@@ -281,5 +293,37 @@ public class FringeRuleLineDetail implements Serializable {
 
 	public void setIsShowOnCheckStub(Integer isShowOnCheckStub) {
 		this.isShowOnCheckStub = isShowOnCheckStub;
+	}
+
+	public Integer getFullShiftInHoursFrom() {
+		return fullShiftInHoursFrom;
+	}
+
+	public void setFullShiftInHoursFrom(Integer fullShiftInHoursFrom) {
+		this.fullShiftInHoursFrom = fullShiftInHoursFrom;
+	}
+
+	public Integer getFullShiftInHoursUpto() {
+		return fullShiftInHoursUpto;
+	}
+
+	public void setFullShiftInHoursUpto(Integer fullShiftInHoursUpto) {
+		this.fullShiftInHoursUpto = fullShiftInHoursUpto;
+	}
+
+	public Integer getPartialShiftInHoursFrom() {
+		return partialShiftInHoursFrom;
+	}
+
+	public void setPartialShiftInHoursFrom(Integer partialShiftInHoursFrom) {
+		this.partialShiftInHoursFrom = partialShiftInHoursFrom;
+	}
+
+	public Integer getPartialShiftInHoursUpto() {
+		return partialShiftInHoursUpto;
+	}
+
+	public void setPartialShiftInHoursUpto(Integer partialShiftInHoursUpto) {
+		this.partialShiftInHoursUpto = partialShiftInHoursUpto;
 	}
 }

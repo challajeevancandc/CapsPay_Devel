@@ -46,6 +46,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 	permissionType : '',
 	//Used to add securable for toolbar buttons
 	permissionTypeForButtons : '',
+	isShiftsWindow : false,
 	initComponent : function() {
 		// checking permisstion to show buttons
 		var me = this;
@@ -271,6 +272,14 @@ Ext.define('CapsPay.view.common.CustomForm', {
 				hidden : !isPermitable,
 				handler : 'onShowMostRecent',
 				reference : 'showMostRecent'
+			});
+		}
+		if(me.isShiftsWindow){
+			tbarItems.push({
+				xtype : 'button',
+				text : 'Add Shift',
+				handler : 'onAddShiftBtnClick',
+				reference : 'addShiftBtn'
 			});
 		}
 		me.dockedItems = [{
