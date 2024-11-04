@@ -3,7 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
-CREATE  PROCEDURE [CapsPay].[rp_wire_transaction]
+CREATE PROCEDURE [CapsPay].[rp_wire_transaction]
 (
     @P_Office VARCHAR(45),
     @P_Client_Id VARCHAR(MAX),
@@ -48,6 +48,10 @@ BEGIN
     --  temp tables and variables
     SET @P_Sortby = '1';
     SET @V_Param_String = '';
+
+	  IF @P_Is_Gtn_Process IS NULL
+		SET @P_Is_Gtn_Process = 0 
+
 
     IF @P_Office IS NOT NULL
         SET @V_Param_String = CONCAT(   @V_Param_String,
