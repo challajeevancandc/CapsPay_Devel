@@ -234,6 +234,11 @@ public class ProjectController extends ErrorHandlingController {
 			//throw new Exception("error in getting project details for project "+paramId);
 		}
 		fileDataVO.setJobType(jobType);
+		Integer projectOrgId=fileDataVO.getProjectOrganizationId();
+		if(fileDataVO.getIsDeleted()==1 && CommonUtil.nullCheck(projectOrgId)>0){
+			createOrgServiceV2.deleteOrganizationsByOrgId(projectOrgId,authResp.getAccessToken(),paramId,jobType, String.valueOf(String.valueOf(fileDataVO.getCreatedBy())));
+			return;
+		}
 		if(CommonUtil.nullCheck(fileDataVO.getClientOrganizationId())>0) {
 			fileDataVO.setIsProjectRequest(true);
 		}

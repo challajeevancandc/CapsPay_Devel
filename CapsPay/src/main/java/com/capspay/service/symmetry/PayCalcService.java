@@ -14,5 +14,6 @@ public interface PayCalcService {
     String generatePayCalc(PayCalcRequestWrapper payCalcRequestWrapper, Integer userId, Long invGrpId) throws Exception;
     Boolean processPayCalcResponse(PayCalcResponseDto responseDto, List<PayCalcGrossWagesDTO> grossList, Integer userId, BigDecimal exchangeRate, Long invGrpId) throws Exception;
     Boolean calculateCanadaTaxes(Long invGrpId, Integer userId)throws Exception;
+    void updateUSTaxForCanada(Long invGrpId, Integer userId)throws Exception;
 
 }

@@ -244,14 +244,25 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		var status = true;
 		var batchInformation = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord();
 		if (batchInformation != null) {
-			var batchStatus = me.batchStatus;
-			if (Helper.isClientUser() && batchStatus != "Completed") {
+			var record = Helper.getCurrentBatchDetailByBatchId(batchInformation.data.batchId);
+			var batchStatus = record[0].batchStatus;
+			if (batchStatus != "Completed") {
 				status = false;
-				Helper.showMessage("Error", "This action is not valid - the batch status is not 'completed'", null, Ext.MessageBox.ERROR);
+				Ext.Msg.show({
+					title : 'Error',
+					msg : "This action is not valid - the batch status is already 'Submitted'",
+					buttons : Ext.Msg.OK,
+					icon : Ext.MessageBox.ERROR,
+					closable: false,
+					fn : function(btn) {
+						if (btn === 'ok') {
+							me.onRefreshBtnClick();
+						}
+					}
+				});
 			}
 			return status;
 		}
-
 	},
 	// Check status to approve.
 	checkStatusToApprove : function() {
@@ -4444,6 +4455,7 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 
 	checkTimecardsComputed: function(batchId, myMask, batchStatus) {
 		var me = this;
+		var headerBatchId = batchId;
 		var paramsObject = {
 			'batchId' : batchId,
 			'userId' : Helper.getLoginUserId(),
@@ -4502,7 +4514,6 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 						});
 						batchErrorStore.load();
 					} else {
-						var batchId = headerBatchId;
 						me.getBatchWarningMessage(batchId);
 
 						Ext.Msg.show({

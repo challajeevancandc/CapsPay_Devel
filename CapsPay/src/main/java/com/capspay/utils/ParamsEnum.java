@@ -91,4 +91,12 @@ public enum ParamsEnum {
 	public enum GetBatchDetailsByBatchIdsParams {
 		batchId, projectId, updateUser, source;
 	}
+
+	public enum GetAllLocationsByParams{
+		startIndex,rowCount,filter
+	}
+
+	public enum GetAllUnionsByParams{
+		startIndex,rowCount,filter
+	}
 }

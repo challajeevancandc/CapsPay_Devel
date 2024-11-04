@@ -972,6 +972,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			// Update Tax Id for PS_EOR_TAX AND TC_TIMECARD_BILLING_TAX
 			gtnService.updateTaxIdsByInvoiceGroup(invoiceGroupId, updateUser, invGrpDetails);
 
+			// Update US Fed and State tax for Canada
+			payCalcService.updateUSTaxForCanada(invoiceGroupId, updateUser);
+
 			// Delete old employee payments if any
 			gtnService.deleteEmployeeCheckPayments(invoiceGroupId);
 

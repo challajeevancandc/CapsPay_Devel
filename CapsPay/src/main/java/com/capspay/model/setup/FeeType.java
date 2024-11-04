@@ -175,6 +175,12 @@ public class FeeType implements Serializable {
 	@Column(name = "Tech_Fee_Rate")
 	private BigDecimal techFeeRate;
 
+    @Column(name = "Is_Send_To_AP")
+	private Integer isSendToAP;
+
+	@Column(name = "Is_Send_To_AR")
+	private Integer isSendToAR;
+
 	public Integer getFeeTypeId() {
 		return feeTypeId;
 	}
@@ -602,5 +608,20 @@ public class FeeType implements Serializable {
 	public void setTechFeeRate(BigDecimal techFeeRate) {
 		this.techFeeRate = techFeeRate;
 	}
-	
+
+	public Integer getIsSendToAP() {
+		return isSendToAP;
+	}
+
+	public void setIsSendToAP(Integer isSendToAP) {
+		this.isSendToAP = isSendToAP;
+	}
+
+	public Integer getIsSendToAR() {
+		return isSendToAR;
+	}
+
+	public void setIsSendToAR(Integer isSendToAR) {
+		this.isSendToAR = isSendToAR;
+	}
 }

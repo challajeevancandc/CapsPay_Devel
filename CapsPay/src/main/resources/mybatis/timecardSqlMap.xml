@@ -1030,7 +1030,7 @@
 		;WITH queued
 				  AS
 
-				  (SELECT	count(Status) AS queued
+				  (SELECT	count(*) AS queued
 				   FROM CapsPay.Tc_Timecard_Header WITH(NOLOCK)
 		 WHERE Batch_Id = #{batchId}
 		   AND (Status = 1 or ISNULL(status,0) = 0)
@@ -1040,7 +1040,7 @@
 
 
 			 (SELECT
-			 count(Status)  AS running
+			 count(*)  AS running
 		 FROM CapsPay.Tc_Timecard_Header WITH(NOLOCK)
 		 WHERE Batch_Id = #{batchId}
 		   AND Status = 2
@@ -1049,7 +1049,7 @@
 			 processed AS
 
 			 (SELECT
-			 count(Status)  AS processed
+			 count(*)  AS processed
 		 FROM CapsPay.Tc_Timecard_Header WITH(NOLOCK)
 		 WHERE Batch_Id = #{batchId}
 		   AND Status = 3
@@ -1060,7 +1060,7 @@
 			 errored as
 
 			 (SELECT
-			 count(Status)  AS errored
+			 count(*)  AS errored
 		 FROM CapsPay.Tc_Timecard_Header WITH(NOLOCK)
 		 WHERE Batch_Id = #{batchId}
 		   AND (Status = 4 or Is_Calc_Error = 1)

@@ -1,5 +1,6 @@
 package com.capspay.controller.timecard;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dto.timecard.*;
 import com.capspay.model.eor.EorEmployeeDeduction;
 import com.capspay.service.security.UserService;
@@ -14,6 +15,7 @@ import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
 
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.json.simple.JSONObject;
@@ -79,6 +81,8 @@ public class CrewTimecardController extends ErrorHandlingController  {
 	@Autowired
 	private UserService userService;
 
+	@Autowired
+	private CommonDao commonDao;
 
 	@RequestMapping(value = "/crewTimecardController/getCrewTimecardHeaderDetail", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
@@ -113,7 +117,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 	CrewTimecardHeaderDto saveOrUpdateCrewTimecard(@RequestBody CrewTimecardHeaderDto crewTimecardHeaderDto) throws Exception {
 		Map<String,TcHtgLog> htgLog=new LinkedHashMap<String, TcHtgLog>();
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-
+		ObjectMapper mapper = new ObjectMapper();
 		HourTimecardDto hourTimecardDto = new HourTimecardDto();
 		boolean isFirstCompute = false;
 		boolean isFringeError = false;
@@ -148,6 +152,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 				params.put("updateUser", crewTimecardHeaderDto.getUpdateUser());
 				hourTimecardService.deleteTimecardMessages(params);	
 			}
+			commonDao.saveAPILog(methodName, "Print CrewTimecard", "CrewTimecard payload- " + mapper.writeValueAsString(crewTimecardHeaderDto),crewTimecardHeaderDto.getUpdateUser().toString());
 			crewTimecardHeaderDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardHeaderDto,htgLog);
 			if(crewTimecardHeaderDto!=null && crewTimecardHeaderDto.getMessageList()!=null) {
 				if(!crewTimecardHeaderDto.getMessageList().isEmpty()) {

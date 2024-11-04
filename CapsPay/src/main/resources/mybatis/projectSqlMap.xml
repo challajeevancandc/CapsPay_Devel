@@ -386,7 +386,8 @@ select CASE WHEN Client_Id IS NOT NULL THEN 1 ELSE 0 END AS isClientUser FROM ca
 		SELECT proj.Project_Id projectId,
 			   proj.Proj_Name projectName,
 			   proj.Project_Org_Id projectOrganizationId,
-			   cl.Client_Org_Id clientOrganizationId
+			   cl.Client_Org_Id clientOrganizationId,
+			   proj.is_deleted isDeleted
 		FROM CapsPay.Cl_Project proj WITH (NOLOCK)
     JOIN CapsPay.Cl_Client cl WITH (NOLOCK)
 		ON cl.Client_Id = proj.Client_Id
@@ -406,6 +407,19 @@ select CASE WHEN Client_Id IS NOT NULL THEN 1 ELSE 0 END AS isClientUser FROM ca
 		FROM CapsPay.Cl_Project cp WITH (NOLOCK)
 		JOIN CapsPay.Cl_Client cl ON cl.Client_Id = cp.Client_Id AND cl.Is_Deleted=0
 		WHERE cp.Is_Deleted=0
+	</select>
+	<select id="getDeletedProjectFMSOrgDetailsByProjectId" parameterType="java.lang.Integer" resultType="com.capspay.quartz.schedule.vo.FileDataVO">
+		SELECT proj.Project_Id projectId,
+			   proj.Proj_Name projectName,
+			   proj.Project_Org_Id projectOrganizationId,
+			   cl.Client_Org_Id clientOrganizationId,
+			   proj.is_deleted isDeleted
+		FROM CapsPay.Cl_Project proj WITH (NOLOCK)
+    JOIN CapsPay.Cl_Client cl WITH (NOLOCK)
+		ON cl.Client_Id = proj.Client_Id
+			AND cl.Is_Deleted = 0
+		WHERE proj.Project_Id = #{projectId}
+		  AND proj.Is_Deleted = 1;
 	</select>
 </mapper>
 

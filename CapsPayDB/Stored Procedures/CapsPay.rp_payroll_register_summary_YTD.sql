@@ -36,7 +36,6 @@ BEGIN
         --  temp tables and variables
 
         DROP TABLE IF EXISTS #tmpkeys;
-        DROP TABLE IF EXISTS Tmpkeys2;
         DROP TABLE IF EXISTS #tmptx;
         DROP TABLE IF EXISTS #tmptxagg;
         DROP TABLE IF EXISTS #tmptxagg2;
@@ -81,6 +80,35 @@ BEGIN
         );
 
         CREATE TABLE #tmptx
+        (
+            table_id BIGINT IDENTITY,
+            pay_sheet_id BIGINT,
+            tx_type VARCHAR(10),
+            tx_order BIGINT,
+            rownum BIGINT NULL,
+            tx_item VARCHAR(100),
+            work_state VARCHAR(20),
+            pay_units DECIMAL(18, 4),
+            hour_units DECIMAL(18, 4),
+            tx_rate DECIMAL(18, 4),
+            sort_order INT,
+            --cost_code VARCHAR(100),
+            Current_deduction_amount DECIMAL(18, 2),
+            Ytd_deduction_amount DECIMAL(18, 2),
+            pay_taxable_gross DECIMAL(18, 2),
+            pay_nontaxable_gross DECIMAL(18, 2),
+            pay_taxable_units DECIMAL(18, 2),
+            pay_nontaxable_units DECIMAL(18, 2),
+            hour_taxable_units DECIMAL(18, 2),
+            hour_nontaxable_units DECIMAL(18, 2),
+            is_negative_adjustment TINYINT,
+            is_ytd BIT NOT NULL
+                DEFAULT ((0))
+                PRIMARY KEY (table_id)
+        );
+
+        DROP TABLE IF EXISTS #tmpytd;
+        CREATE TABLE #tmpytd
         (
             table_id BIGINT IDENTITY,
             pay_sheet_id BIGINT,
@@ -468,6 +496,7 @@ BEGIN
             sort_order,
             --  cost_code,
             Current_deduction_amount,
+            Ytd_deduction_amount,
             pay_taxable_gross,
             pay_nontaxable_gross,
             pay_taxable_units,
@@ -524,6 +553,7 @@ BEGIN
                          END
                      ) AS cost_code,*/
                SUM(tcg.pay_amount) AS Current_deduction_amount,
+               0 AS ytd_deduction_amount,
                SUM(   CASE
                           WHEN ISNULL(tcg.Is_Taxable, 1) = 1 THEN
                               tcg.pay_amount
@@ -646,9 +676,7 @@ BEGIN
             tx_item,
             sort_order,
             Current_deduction_amount,
-            Ytd_deduction_amount,
-            is_negative_adjustment,
-            is_ytd
+            is_negative_adjustment
         )
         SELECT #tmpkeys.pay_sheet_id,
                'DED',
@@ -660,9 +688,7 @@ BEGIN
                END AS tx_item,
                taxType.Sort_Order AS sort_order,
                SUM(ISNULL(emp_tax.Amount, 0)) AS Current_deduction_amount,
-               0 AS Ytd_deduction_amount,
-               ISNULL(tcha.Is_Negative_Adjustment, 0) AS is_negative_adjustment,
-               0
+               ISNULL(tcha.Is_Negative_Adjustment, 0) AS is_negative_adjustment
         FROM #tmpkeys
             INNER JOIN CapsPay.Tc_Timecard_Header tch
                 ON tch.Pay_Sheet_Id = #tmpkeys.pay_sheet_id
@@ -692,13 +718,12 @@ BEGIN
 
 
 
-        INSERT INTO #tmptx
+        INSERT INTO #tmpytd
         (
             pay_sheet_id,
             tx_type,
             tx_item,
             sort_order,
-            Current_deduction_amount,
             Ytd_deduction_amount,
             is_negative_adjustment,
             is_ytd
@@ -712,7 +737,6 @@ BEGIN
                        taxType.Description
                END AS tx_item,
                taxType.Sort_Order AS sort_order,
-               0 AS Current_deduction_amount,
                SUM(ISNULL(tax.Amount, 0)) AS Ytd_deduction_amount,
                ISNULL(tcha.Is_Negative_Adjustment, 0) AS is_negative_adjustment,
                CASE
@@ -740,11 +764,14 @@ BEGIN
             INNER JOIN CapsPay.Pr_Invoice_Group ig
                 ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
                    AND ig.Is_Deleted = 0
+            INNER JOIN CapsPay.Pa_Batch pb
+                ON pb.Batch_Id = tch.Batch_Id
+                   AND pb.Is_Deleted = 0
             INNER JOIN CapsPay.Cl_Project proj
-                ON sheet_ig.Project_Id = proj.Project_Id
+                ON proj.Project_Id = pb.Project_Id
                    AND proj.Is_Deleted = 0
             INNER JOIN CapsPay.Cl_Client cl
-                ON sheet_ig.Client_Id = cl.Client_Id
+                ON cl.Client_Id = proj.Client_Id
                    AND cl.Is_Deleted = 0
             INNER JOIN CapsPay.Pr_Tax_Type taxType
                 ON tax.Tax_Type_Id = taxType.Tax_Type_Id
@@ -810,18 +837,14 @@ BEGIN
             tx_item,
             sort_order,
             Current_deduction_amount,
-            Ytd_deduction_amount,
-            is_negative_adjustment,
-            is_ytd
+            is_negative_adjustment
         )
         SELECT #tmpkeys.pay_sheet_id,
                'DED',
                ded_type.Description,
                10000,
                SUM(ISNULL(ded.Amount, 0)) AS Current_deduction_amount,
-               0 AS Ytd_deduction_amount,
-               ISNULL(tcha.Is_Negative_Adjustment, 0) AS is_negative_adjustment,
-               0
+               ISNULL(tcha.Is_Negative_Adjustment, 0) AS is_negative_adjustment
         FROM #tmpkeys
             INNER JOIN CapsPay.Tc_Timecard_Header tch
                 ON #tmpkeys.pay_sheet_id = tch.Pay_Sheet_Id
@@ -841,13 +864,12 @@ BEGIN
         ORDER BY ded_type.Description,
                  ISNULL(tcha.Is_Negative_Adjustment, 0);
 
-        INSERT INTO #tmptx
+        INSERT INTO #tmpytd
         (
             pay_sheet_id,
             tx_type,
             tx_item,
             sort_order,
-            Current_deduction_amount,
             Ytd_deduction_amount,
             is_negative_adjustment,
             is_ytd
@@ -856,7 +878,6 @@ BEGIN
                'DED',
                dedType.Description,
                10000,
-               0 AS Current_deduction_amount,
                SUM(ISNULL(ded.Amount, 0)) AS Ytd_deduction_amount,
                ISNULL(tcha.Is_Negative_Adjustment, 0) AS is_negative_adjustment,
                CASE
@@ -884,11 +905,14 @@ BEGIN
             INNER JOIN CapsPay.Pr_Invoice_Group ig
                 ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
                    AND ig.Is_Deleted = 0
+            INNER JOIN CapsPay.Pa_Batch pb
+                ON pb.Batch_Id = tch.Batch_Id
+                   AND pb.Is_Deleted = 0
             INNER JOIN CapsPay.Cl_Project proj
-                ON ig.Project_Id = proj.Project_Id
+                ON proj.Project_Id = pb.Project_Id
                    AND proj.Is_Deleted = 0
             INNER JOIN CapsPay.Cl_Client cl
-                ON ig.Client_Id = cl.Client_Id
+                ON cl.Client_Id = proj.Client_Id
                    AND cl.Is_Deleted = 0
             INNER JOIN CapsPay.Pr_Deduction_Type dedType
                 ON dedType.Deduction_Type_Id = ded.Deduction_Type_Id
@@ -950,18 +974,14 @@ BEGIN
             tx_item,
             sort_order,
             Current_deduction_amount,
-            Ytd_deduction_amount,
-            is_negative_adjustment,
-            is_ytd
+            is_negative_adjustment
         )
         SELECT #tmpkeys.pay_sheet_id,
                'DED' AS tx_type,
                garn_type.Garnishment_Type,
                100000 AS sort_order,
                SUM(ISNULL(garn.Amount, 0)) AS Current_deduction_amount,
-               0 AS Ytd_deduction_amount,
-               0 AS is_negative_adjustment,
-               0
+               0 AS is_negative_adjustment
         FROM #tmpkeys
             INNER JOIN CapsPay.Ps_Deduction garn
                 ON #tmpkeys.pay_sheet_id = garn.Pay_Sheet_Id
@@ -975,13 +995,12 @@ BEGIN
                  garn_type.Garnishment_Type
         ORDER BY garn_type.Garnishment_Type;
 
-        INSERT INTO #tmptx
+        INSERT INTO #tmpytd
         (
             pay_sheet_id,
             tx_type,
             tx_item,
             sort_order,
-            Current_deduction_amount,
             Ytd_deduction_amount,
             --is_negative_adjustment,
             is_ytd
@@ -990,9 +1009,8 @@ BEGIN
                'DED',
                garn_type.Garnishment_Type,
                100000 AS sort_order,
-               0 AS Current_deduction_amount,
                SUM(ISNULL(ded.Amount, 0)) AS Ytd_deduction_amount,
-               --tcadj.Is_Negative_Adjustment AS is_negative_adjustment
+               --tcadj.Is_Negative_Adjustment AS is_negative_adjustment,
                CASE
                    WHEN ISNULL(ded.Amount, 0) != 0 THEN
                        1
@@ -1015,11 +1033,17 @@ BEGIN
             INNER JOIN CapsPay.Pr_Invoice_Group ig
                 ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
                    AND ig.Is_Deleted = 0
+            INNER JOIN CapsPay.Tc_Timecard_Header tch
+                ON tch.Pay_Sheet_Id = ded_ps.Pay_Sheet_Id
+                   AND tch.Is_Deleted = 0
+            INNER JOIN CapsPay.Pa_Batch pb
+                ON pb.Batch_Id = tch.Batch_Id
+                   AND pb.Is_Deleted = 0
             INNER JOIN CapsPay.Cl_Project proj
-                ON ig.Project_Id = proj.Project_Id
+                ON proj.Project_Id = pb.Project_Id
                    AND proj.Is_Deleted = 0
             INNER JOIN CapsPay.Cl_Client cl
-                ON ig.Client_Id = cl.Client_Id
+                ON cl.Client_Id = proj.Client_Id
                    AND cl.Is_Deleted = 0
             INNER JOIN CapsPay.Eo_Eor_Employee_Garnishment eor_garn
                 ON eor_garn.Eor_Employee_Garnishment_Id = ded.Eor_Employee_Garnishment_Id
@@ -1077,18 +1101,14 @@ BEGIN
             tx_item,
             sort_order,
             Current_deduction_amount,
-            Ytd_deduction_amount,
-            is_negative_adjustment,
-            is_ytd
+            is_negative_adjustment
         )
         SELECT #tmpkeys.pay_sheet_id,
                'DED' AS tx_type,
                COALESCE(vendor.Vendor_Name, 'Trust Fund'),
                400000 AS sort_order,
                SUM(ISNULL(trust.Amount, 0)) AS Current_deduction_amount,
-               0 AS Ytd_deduction_amount,
-               0 AS is_negative_adjustment,
-               0
+               0 AS is_negative_adjustment
         FROM #tmpkeys
             INNER JOIN CapsPay.Ps_Deduction trust
                 ON #tmpkeys.pay_sheet_id = trust.Pay_Sheet_Id
@@ -1101,13 +1121,12 @@ BEGIN
                  vendor.Vendor_Name
         ORDER BY vendor.Vendor_Name;
 
-        INSERT INTO #tmptx
+        INSERT INTO #tmpytd
         (
             pay_sheet_id,
             tx_type,
             tx_item,
             sort_order,
-            Current_deduction_amount,
             Ytd_deduction_amount,
             is_negative_adjustment,
             is_ytd
@@ -1116,7 +1135,6 @@ BEGIN
                'DED',
                COALESCE(vendor.Vendor_Name, 'Trust Fund'),
                100000 AS sort_order,
-               0 AS Current_deduction_amount,
                SUM(ISNULL(trust.Amount, 0)) AS Ytd_deduction_amount,
                ISNULL(tcha.Is_Negative_Adjustment, 0) AS is_negative_adjustment,
                CASE
@@ -1144,6 +1162,15 @@ BEGIN
             INNER JOIN CapsPay.Pr_Invoice_Group ig
                 ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
                    AND ig.Is_Deleted = 0
+            INNER JOIN CapsPay.Pa_Batch pb
+                ON pb.Batch_Id = tch.Batch_Id
+                   AND pb.Is_Deleted = 0
+            INNER JOIN CapsPay.Cl_Project proj
+                ON proj.Project_Id = pb.Project_Id
+                   AND proj.Is_Deleted = 0
+            INNER JOIN CapsPay.Cl_Client cl
+                ON cl.Client_Id = proj.Client_Id
+                   AND cl.Is_Deleted = 0
             INNER JOIN CapsPay.Eo_Eor_Employee_Minor_Trust_Fund eor_mtf
                 ON eor_mtf.Eor_Employee_Minor_Trust_Fund_Id = trust.Eor_Employee_Minor_Trust_Fund_Id
             LEFT JOIN CapsPay.Pr_Vendor vendor
@@ -1166,6 +1193,24 @@ BEGIN
                   )
                   OR (ps.Pay_Sheet_Id = sheet.Pay_Sheet_Id)
               )
+              AND
+              (
+                  @P_Client_Id IS NULL
+                  OR (cl.Client_Id IN
+                      (
+                          SELECT * FROM #tmp_client_id
+                      )
+                     )
+              )
+              AND
+              (
+                  @P_Project_Id IS NULL
+                  OR (proj.Project_Id IN
+                      (
+                          SELECT * FROM #tmp_project_id
+                      )
+                     )
+              )
         GROUP BY keys.pay_sheet_id,
                  vendor.Vendor_Name,
                  ISNULL(tcha.Is_Negative_Adjustment, 0),
@@ -1182,180 +1227,56 @@ BEGIN
         --  remove rows with 0 amount
 
         DELETE FROM #tmptx
-        WHERE Current_deduction_amount = 0
+        WHERE Current_deduction_amount = 0;
+
+        DELETE FROM #tmpytd
+        WHERE Ytd_deduction_amount = 0
               AND is_ytd = 0;
 
+        UPDATE crtx
+        SET crtx.Ytd_deduction_amount = ytd.Ytd_deduction_amount
+        FROM #tmptx crtx
+            JOIN #tmpytd ytd
+                ON ytd.pay_sheet_id = crtx.pay_sheet_id
+                   AND ytd.tx_item = crtx.tx_item
+                   AND ytd.tx_type = crtx.tx_type;
 
 
 
-
-        UPDATE t1
+        UPDATE #tmptx
         SET rownum = t2.rowNumber
         FROM #tmptx t1
             INNER JOIN
             (
-                SELECT ROW_NUMBER() OVER (PARTITION BY is_ytd,
-                                                       pay_sheet_id,
-                                                       tx_type,
-                                                       is_negative_adjustment
-                                          ORDER BY table_id
-                                         ) rowNumber,
+                SELECT ROW_NUMBER() OVER (PARTITION BY pay_sheet_id, tx_type ORDER BY table_id) rowNumber,
                        pay_sheet_id,
                        tx_type,
-                       table_id,
-                       is_negative_adjustment
+                       table_id
                 FROM #tmptx
             ) t2
                 ON t1.pay_sheet_id = t2.pay_sheet_id
                    AND t1.tx_type = t2.tx_type
-                   AND t1.table_id = t2.table_id
-                   AND ISNULL(t2.is_negative_adjustment, 0) = ISNULL(t1.is_negative_adjustment, 0);
+                   AND t1.table_id = t2.table_id;
 
+        DROP TABLE IF EXISTS #tmptx2;
+        SELECT *
+        INTO #tmptx2
+        FROM #tmptx;
 
-
-        INSERT INTO #tmptxagg
-        (
-            pay_sheet_id,
-            tx_type,
-            tx_item,
-            pay_units,
-            hour_units,
-            sort_order,
-            Current_deduction_amount,
-            Ytd_deduction_amount,
-            pay_taxable_gross,
-            pay_nontaxable_gross,
-            pay_taxable_units,
-            pay_nontaxable_units,
-            hour_taxable_units,
-            hour_nontaxable_units,
-            is_negative_adjustment,
-            rownum
-        )
-        SELECT #tmptx.pay_sheet_id,
-               tx_type,
-               tx_item,
-               pay_units,
-               hour_units,
-               sort_order,
-               Current_deduction_amount,
-               Ytd_deduction_amount,
-               pay_taxable_gross,
-               pay_nontaxable_gross,
-               pay_taxable_units,
-               pay_nontaxable_units,
-               hour_taxable_units,
-               hour_nontaxable_units,
-               is_negative_adjustment,
-               rownum
-        FROM #tmptx
-            JOIN
-            (SELECT DISTINCT Pay_Sheet_Id FROM #tmp_gross_lines) tcg
-                ON tcg.Pay_Sheet_Id = #tmptx.pay_sheet_id
-        WHERE is_ytd = 1;
-        --GROUP BY #tmptx.pay_sheet_id,
-        --         tx_type,
-        --         tx_order,
-        --         tx_item,
-        --         sort_order
-        --ORDER BY MIN(table_id);
-
-
-
-
-        ----  cross-tab
-        ----  work-around for issue with referencing temp table more than once in same query: clone the table
-        --SELECT TOP 0
-        --       *
-        --INTO #tmptxagg2
-        --FROM #tmptxagg;
-        ----SET IDENTITY_INSERT #tmptxagg2 ON
-
-        --INSERT INTO #tmptxagg2
-        --(
-        --    pay_sheet_id,
-        --    tx_type,
-        --    tx_order,
-        --    rownum,
-        --    tx_item,
-        --    work_state,
-        --    pay_units,
-        --    hour_units,
-        --    tx_rate,
-        --    sort_order,
-        --    cost_code,
-        --    Current_deduction_amount,
-        --    Ytd_deduction_amount,
-        --    pay_taxable_gross,
-        --    pay_nontaxable_gross,
-        --    pay_taxable_units,
-        --    pay_nontaxable_units,
-        --    hour_taxable_units,
-        --    hour_nontaxable_units
-        --)
-        --SELECT pay_sheet_id,
-        --       tx_type,
-        --       tx_order,
-        --       rownum,
-        --       tx_item,
-        --       work_state,
-        --       pay_units,
-        --       hour_units,
-        --       tx_rate,
-        --       sort_order,
-        --       cost_code,
-        --       Current_deduction_amount,
-        --       Ytd_deduction_amount,
-        --       pay_taxable_gross,
-        --       pay_nontaxable_gross,
-        --       pay_taxable_units,
-        --       pay_nontaxable_units,
-        --       hour_taxable_units,
-        --       hour_nontaxable_units
-        --FROM #tmptxagg;
-
-        --SET IDENTITY_INSERT #tmptxagg2 OFF;
-
-        ----  now we can create a sequence number within the pay sheet
-        --UPDATE #tmptxagg
-        --SET rownum = tmp2.rno
-        --FROM #tmptxagg
-        --    INNER JOIN
-        --    (
-        --        SELECT id AS id,
-        --               ROW_NUMBER() OVER (PARTITION BY pay_sheet_id, tx_type ORDER BY id) AS rno
-        --        FROM #tmptxagg2
-        --    ) tmp2
-        --        ON tmp2.id = #tmptxagg.id;
-
-        --UPDATE #tmptxagg2
-        --SET rownum = tmp2.rno
-        --FROM #tmptxagg2
-        --    INNER JOIN
-        --    (
-        --        SELECT id AS id,
-        --               ROW_NUMBER() OVER (PARTITION BY pay_sheet_id, tx_type ORDER BY id) AS rno
-        --        FROM #tmptxagg
-        --    ) tmp2
-        --        ON tmp2.id = #tmptxagg2.id;
-
-        --  create cross-tab result set (Pay and Ded items side-by-side)
-
+        --  create cross-tab result set (Pay, Ded and Billing items side-by-side)
         INSERT #tmpctab
         (
             pay_sheet_id,
-            rownum,
-            is_negative
+            rownum
         )
-        SELECT DISTINCT
-               t1.pay_sheet_id,
-               COALESCE(t1.rownum, t2.rownum) AS sequence,
-               COALESCE(t2.is_negative_adjustment, t1.is_negative_adjustment, 0)
+        SELECT t1.pay_sheet_id,
+               COALESCE(t1.rownum, t2.rownum) AS sequence
         FROM #tmptx t1
-            LEFT JOIN #tmptxagg t2
+            LEFT JOIN #tmptx2 t2
                 ON t1.pay_sheet_id = t2.pay_sheet_id
-                   AND t1.is_negative_adjustment = t2.is_negative_adjustment
-                   AND t1.is_ytd = 1;
+                   AND t1.rownum = t2.rownum
+        GROUP BY t1.pay_sheet_id,
+                 COALESCE(t1.rownum, t2.rownum);
 
 
 
@@ -1379,31 +1300,18 @@ BEGIN
                 ON tr.pay_sheet_id = t1.pay_sheet_id
                    AND tr.rownum = t1.rownum
                    AND tr.is_negative = t1.is_negative_adjustment
-        WHERE t1.tx_type = 'PAY'
-              AND t1.is_ytd = 0;
+        WHERE t1.tx_type = 'PAY';
 
         UPDATE tr
         SET ded_type_code = T1.tx_item,
             --  ded_cost_code = T1.cost_code,
-            Curr_ded_amount = T1.Current_deduction_amount
-        -- Ytd_ded_amount = T1.Ytd_deduction_amount
+            Curr_ded_amount = T1.Current_deduction_amount,
+            Ytd_ded_amount = T1.Ytd_deduction_amount
         FROM #tmpctab tr
             INNER JOIN #tmptx T1
                 ON tr.pay_sheet_id = T1.pay_sheet_id
                    AND tr.rownum = T1.rownum
-                   AND tr.is_negative = T1.is_negative_adjustment
-        WHERE T1.tx_type = 'DED'
-              AND T1.is_ytd = 0;
-
-        UPDATE tr
-        SET ded_type_code = t1.tx_item,
-            tr.Ytd_ded_amount = t1.Ytd_deduction_amount
-        FROM #tmpctab tr
-            INNER JOIN #tmptxagg t1
-                ON tr.pay_sheet_id = t1.pay_sheet_id
-                   AND tr.rownum = t1.rownum
-                   AND tr.is_negative = t1.is_negative_adjustment
-        WHERE t1.tx_type = 'DED';
+        WHERE T1.tx_type = 'DED';
 
 
 
@@ -1424,8 +1332,8 @@ BEGIN
                #tmpctab.hour_nontaxable_units,
                #tmpctab.ded_type_code,
                '' AS ded_cost_code,
-               ISNULL(#tmpctab.Curr_ded_amount, 0) AS Curr_ded_amount,
-               ISNULL(Ytd_ded_amount, 0) AS Ytd_ded_amount
+               #tmpctab.Curr_ded_amount AS Curr_ded_amount,
+               #tmpctab.Ytd_ded_amount AS Ytd_ded_amount
         FROM #tmpctab
         ORDER BY #tmpctab.rownum;
 
@@ -1435,10 +1343,9 @@ BEGIN
                ERROR_MESSAGE();
     END CATCH;
 
---  temp tables and variables
+    --  temp tables and variables
 
     DROP TABLE IF EXISTS #tmpkeys;
-    DROP TABLE IF EXISTS Tmpkeys2;
     DROP TABLE IF EXISTS #tmptx;
     DROP TABLE IF EXISTS #tmptxagg;
     DROP TABLE IF EXISTS #tmptxagg2;

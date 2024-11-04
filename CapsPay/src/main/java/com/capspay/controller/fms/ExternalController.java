@@ -82,10 +82,12 @@ import com.capspay.service.reports.SubmitReportService;
 import com.capspay.service.security.UserService;
 import com.capspay.service.setup.ContractService;
 import com.capspay.service.setup.ContractUnionScheduleOccupationScaleService;
+import com.capspay.service.setup.UnionService;
 import com.capspay.service.symmetry.PayCalcService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.TaxIdListService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
+import com.capspay.service.system.LocationService;
 import com.capspay.service.system.WorkStatusService;
 import com.capspay.service.system.WorkZoneService;
 import com.capspay.service.timecard.*;
@@ -308,8 +310,10 @@ public class ExternalController extends ErrorHandlingController {
 
     @Autowired
     PayrollModificationsNotifierDao payrollModificationsNotifierDao;
+
     @Autowired
     private PayCalcService payCalcService;
+
     @Autowired
     TaxIdListService taxIdListService;
 
@@ -321,6 +325,12 @@ public class ExternalController extends ErrorHandlingController {
 
     @Autowired
     private ProjectEmployeeService projectEmployeeService;
+
+    @Autowired
+    private LocationService  locationService;
+
+    @Autowired
+    private UnionService unionService;
 
     @RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -2996,6 +3006,7 @@ public class ExternalController extends ErrorHandlingController {
                 if (CommonUtil.nullCheck(w4FormData.getIsSameAsPermanentAddress()) == 1) {
                     if (eorEmployeeDataDto.getMailingEorEmployeeAddressId() != null) {
                         EorEmployeeMailingAddress mailingAdd = new EorEmployeeMailingAddress();
+                        EorEmployeeMailingAddress mailingSameAsPermanentAdd = new EorEmployeeMailingAddress();
                         try {
                             mailingAdd = commonDao.getEntityById(EorEmployeeMailingAddress.class, eorEmployeeDataDto.getMailingEorEmployeeAddressId());
                             mailingAdd.setMailingUpdateDatetime(today);
@@ -3004,6 +3015,26 @@ public class ExternalController extends ErrorHandlingController {
                             mailingAdd.setMailingIsLatest(0);
                             mailingAdd.setLastPayrollInputId(payrollInputId);
                             eorEmployeeService.saveOrUpdateEorEmployeeMailingAddressByAutomation(mailingAdd);
+
+                            // creating an inactive mailing address row when  mailing address is Same as permanent address
+                            mailingSameAsPermanentAdd.setMailingEorEmployeeId(w4FormData.getEorEmployeeId());
+                            mailingSameAsPermanentAdd.setMailingCreateDatetime(today);
+                            mailingSameAsPermanentAdd.setMailingAddressLine1(w4FormData.getAddressLine1());
+                            mailingSameAsPermanentAdd.setMailingAddressLine2(w4FormData.getAddressLine2());
+                            mailingSameAsPermanentAdd.setMailingCity(w4FormData.getCity());
+                            mailingSameAsPermanentAdd.setMailingState(w4FormData.getState());
+                            mailingSameAsPermanentAdd.setMailingCountry(w4FormData.getCountry());
+                            mailingSameAsPermanentAdd.setMailingZip(w4FormData.getZip());
+                            mailingSameAsPermanentAdd.setMailingUpdateUser(w4FormData.getUpdateUser());
+                            mailingSameAsPermanentAdd.setMailingIsLatest(0);
+                            mailingSameAsPermanentAdd.setMailingEffectiveDate(DateUtil.getCurrentDate());
+                            mailingSameAsPermanentAdd.setMailingDeleted(0);
+                            mailingSameAsPermanentAdd.setMailingUpdateDatetime(today);
+                            mailingSameAsPermanentAdd.setMailingUpdateCount(1);
+                            mailingSameAsPermanentAdd.setMailingAddressType("M");
+                            mailingSameAsPermanentAdd.setMailingIsMailingActive(1);
+                            mailingSameAsPermanentAdd.setLastPayrollInputId(payrollInputId);
+                            eorEmployeeService.saveOrUpdateEorEmployeeMailingAddressByAutomation(mailingSameAsPermanentAdd);
                         } catch (Exception e) {
                             eorEmployeeDataDto.setMailingAddressIsLatest(0);
                             commonDao.saveAPILog(methodName, "Update_W4_Employee", "Updating mailing address 'is_latest' column | "+e.getMessage() +" | "+ w4FormData.getFirstName() +" | " + w4FormData.getLastName(), CommonUtil.nullCheck(w4FormData.getUpdateUser()).toString());
@@ -7679,4 +7710,103 @@ public class ExternalController extends ErrorHandlingController {
             throw e;
         }
     }
+
+    @RequestMapping(value = "/externalController/getAllLocationsByParams", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody Map<String, Object> getAllLocationsByParams(@RequestBody Map<String, Object> locationParams) throws Exception {
+        Map<String, Object> locationResponse = new HashMap<String, Object>();
+        List<Map<String, Object>> resultLocations = new ArrayList<Map<String, Object>>();
+        GetAllLocationsByParams[] valEnums = GetAllLocationsByParams.values();
+        String filter = null;
+        Integer rowCount = null;
+        Integer startIndex = null;
+
+        try {
+            validateInputParams(locationParams, valEnums);
+
+                try {
+                    if(locationParams.get(GetAllLocationsByParams.filter.toString()) != null){
+                        filter = locationParams.get(GetAllLocationsByParams.filter.toString()).toString();
+                    }
+                    if(locationParams.get(GetAllLocationsByParams.rowCount.toString()) != null){
+                        rowCount = ((Integer) locationParams.get(GetAllLocationsByParams.rowCount.toString()));
+                    }
+                    if(locationParams.get(GetAllLocationsByParams.startIndex.toString()) != null){
+                        startIndex = ((Integer) locationParams.get(GetAllLocationsByParams.startIndex.toString()));
+                    }
+                } catch (Exception e) {
+                    throw new Exception("Invalid request parameters");
+                }
+
+
+            if (CommonUtil.nullCheck(rowCount) < 0 || CommonUtil.nullCheck(startIndex) < 0) {
+                throw new Exception("negative numbers are not allowed");
+            }
+
+            resultLocations = locationService.getAllLocationsByParams(filter, rowCount, startIndex);
+
+            if (resultLocations.isEmpty()) {
+                throw new Exception("No Location found for this combination");
+            }
+            locationResponse.put("isSuccess", 1);
+            locationResponse.put("Locations", resultLocations);
+            locationResponse.put("message", "Location list retrieved successfully ");
+        } catch (Exception e) {
+            locationResponse.put("isSuccess", 0);
+            locationResponse.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+        }
+        return locationResponse;
+    }
+
+    @RequestMapping(value = "/externalController/getAllUnionsByParams", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody Map<String, Object> getAllUnionsByParams(@RequestBody Map<String, Object> unionParams) throws Exception {
+        Map<String, Object> unionResponse = new HashMap<String, Object>();
+        List<Map<String, Object>> resultUnions = new ArrayList<Map<String, Object>>();
+        GetAllUnionsByParams[] valEnums = GetAllUnionsByParams.values();
+        String filter = null;
+        Integer rowCount = null;
+        Integer startIndex = null;
+
+        try {
+            validateInputParams(unionParams, valEnums);
+
+            try {
+                if(unionParams.get(GetAllUnionsByParams.filter.toString()) != null){
+                    filter = unionParams.get(GetAllUnionsByParams.filter.toString()).toString();
+                }
+                if(unionParams.get(GetAllUnionsByParams.rowCount.toString()) != null){
+                    rowCount = ((Integer) unionParams.get(GetAllUnionsByParams.rowCount.toString()));
+                }
+                if(unionParams.get(GetAllUnionsByParams.startIndex.toString()) != null){
+                    startIndex = ((Integer) unionParams.get(GetAllUnionsByParams.startIndex.toString()));
+                }
+            } catch (Exception e) {
+                throw new Exception("Invalid request parameters");
+            }
+
+
+            if (CommonUtil.nullCheck(rowCount) < 0 || CommonUtil.nullCheck(startIndex) < 0) {
+                throw new Exception("negative numbers are not allowed");
+            }
+
+            resultUnions = unionService.getAllUnionsByParams(filter, rowCount, startIndex);
+
+            if (resultUnions.isEmpty()) {
+                throw new Exception("No Union found for this combination");
+            }
+            unionResponse.put("isSuccess", 1);
+            unionResponse.put("projectCoordinator", resultUnions);
+            unionResponse.put("message", "Union list retrieved successfully ");
+        } catch (Exception e) {
+            unionResponse.put("isSuccess", 0);
+            unionResponse.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+        }
+        return unionResponse;
+    }
+
+    @RequestMapping(value = "/externalController/saveOrUpdateCrewTimecard", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody CrewTimecardHeaderDto saveOrUpdateCrewTimecard(@RequestBody CrewTimecardHeaderDto crewTimecardHeaderDto) throws Exception {
+        return crewTimecardController.saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
+    }
+
+
 }

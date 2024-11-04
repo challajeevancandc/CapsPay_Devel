@@ -47,18 +47,18 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 public class TimecardDaoImpl implements TimecardDao {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(TimecardDaoImpl.class);
-	
+
 	@PersistenceContext
 	EntityManager entityManager;
-	
+
 	@Autowired
 	SqlSessionTemplate sessionTemplate;
-	
+
 	@Autowired
 	Environment environment;
-	
+
 	@Autowired
 	CommonDao commonDao;
 
@@ -68,52 +68,52 @@ public class TimecardDaoImpl implements TimecardDao {
 	@Override
 	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize, String filterParams) {
 		logger.info("TimecardDaoImpl -> getTimecardsList");
-		
+
 		List<TimecardDto> tcList = new ArrayList<TimecardDto>();
 		String orderCols = ApplicationConstants.EMPTY_STRING;
 		Map<String, Object> params = new HashMap<String, Object>();
-		
+
 		if ((sortColumn == null) || (sortColumn.length() < 1)) {
 			sortColumn = " lastName";
 		}
 		if ((sortOrder == null) || (sortOrder.length() < 1)) {
 			sortOrder = " ASC";
 		}
-		
+
 		if ("firstName".equalsIgnoreCase(sortColumn)) {
-			orderCols = "firstName "+ sortOrder +", lastName, ssn, startOfWeek"; 
-		} 
+			orderCols = "firstName " + sortOrder + ", lastName, ssn, startOfWeek";
+		}
 		if ("lastName".equalsIgnoreCase(sortColumn)) {
-			orderCols = "lastName "+ sortOrder +", firstName, ssn, startOfWeek";
+			orderCols = "lastName " + sortOrder + ", firstName, ssn, startOfWeek";
 		}
 		if ("ssn".equalsIgnoreCase(sortColumn)) {
-			orderCols = "ssn "+sortOrder+", lastName, firstName, startOfWeek";
+			orderCols = "ssn " + sortOrder + ", lastName, firstName, startOfWeek";
 		}
 		if ("unions".equalsIgnoreCase(sortColumn)) {
-			orderCols = "unions "+sortOrder+", lastName, firstName, ssn, startOfWeek";
+			orderCols = "unions " + sortOrder + ", lastName, firstName, ssn, startOfWeek";
 		}
 		if ("occupationCode".equalsIgnoreCase(sortColumn)) {
-			orderCols = "occupationCode "+sortOrder+", lastName, firstName, ssn, startOfWeek";
+			orderCols = "occupationCode " + sortOrder + ", lastName, firstName, ssn, startOfWeek";
 		}
 		if ("jobTitle".equalsIgnoreCase(sortColumn)) {
-			orderCols = "jobTitle "+sortOrder+", lastName, firstName, ssn, startOfWeek";
+			orderCols = "jobTitle " + sortOrder + ", lastName, firstName, ssn, startOfWeek";
 		}
 		if ("totalgross".equalsIgnoreCase(sortColumn)) {
-			orderCols = "totalgross "+sortOrder+", lastName, firstName, ssn, startOfWeek";
+			orderCols = "totalgross " + sortOrder + ", lastName, firstName, ssn, startOfWeek";
 		}
 		if (sortColumn.equalsIgnoreCase("timecardHeaderId")) {
-			orderCols = "timecardHeaderId "+ sortOrder +",firstName, lastName, ssn, startOfWeek";
+			orderCols = "timecardHeaderId " + sortOrder + ",firstName, lastName, ssn, startOfWeek";
 		}
 		if (orderCols.isEmpty()) {
-			orderCols = "lastName "+sortOrder+", firstName, ssn, startOfWeek";
+			orderCols = "lastName " + sortOrder + ", firstName, ssn, startOfWeek";
 		}
-		
+
 		if (lastName == null) {
-		    lastName = "%";
+			lastName = "%";
 		} else {
-		    lastName = lastName + "%";
+			lastName = lastName + "%";
 		}
-		
+
 		params.put("batchId", batchId);
 		params.put("lastName", lastName);
 		params.put("isShowFlagged", isShowFlagged);
@@ -126,7 +126,7 @@ public class TimecardDaoImpl implements TimecardDao {
 		params.put("pageSize", pageSize);
 		params.put("isClientUser", isClientUser);
 		params.put("filterParams", filterParams);
-		
+
 		tcList = sessionTemplate.selectList("timecardSqlMap.getTimecardsList", params);
 		return tcList;
 	}
@@ -178,7 +178,7 @@ public class TimecardDaoImpl implements TimecardDao {
 		params.put("updateUser", updateUser);
 		return sessionTemplate.update("timecardSqlMap.submitBatch", params);
 	}
-	
+
 	@Override
 	public Integer submitInternalBatch(Long batchId, Integer updateUser) {
 		logger.info("TimecardDaoImpl -> submitInternalBatch");
@@ -187,7 +187,7 @@ public class TimecardDaoImpl implements TimecardDao {
 		params.put("updateUser", updateUser);
 		return sessionTemplate.update("timecardSqlMap.submitInternalBatch", params);
 	}
-	
+
 	@Override
 	public Integer completeBatch(Long batchId, Integer updateUser) {
 		logger.info("TimecardDaoImpl -> completeBatch");
@@ -196,7 +196,7 @@ public class TimecardDaoImpl implements TimecardDao {
 		params.put("updateUser", updateUser);
 		return sessionTemplate.update("timecardSqlMap.completeBatch", params);
 	}
-	
+
 	@Override
 	public Integer reviewBatch(Long batchId, Integer updateUser) {
 		logger.info("TimecardDaoImpl -> reviewBatch");
@@ -227,15 +227,14 @@ public class TimecardDaoImpl implements TimecardDao {
 	public TimecardHeader saveOrUpdateTimecardHeader(TimecardHeader timecardHeader) {
 		logger.info("TimecardDaoImpl -> saveOrUpdateTimecardHeader");
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		commonDao.saveAPILog(methodName, "TIMECARD", "saveOrUpdateTimecardHeader",timecardHeader.getUpdateUser().toString());
+		commonDao.saveAPILog(methodName, "TIMECARD", "saveOrUpdateTimecardHeader", timecardHeader.getUpdateUser().toString());
 		try {
 			TimecardHeader timecardHeader1 = entityManager.merge(timecardHeader);
 			entityManager.flush();
 			return timecardHeader1;
-		}
-		catch(Exception e) {
-			 commonDao.saveAPILog(methodName, "TIMECARD", "Exception Message : "+e.getStackTrace(), timecardHeader.getUpdateUser().toString());
-			 throw e;
+		} catch (Exception e) {
+			commonDao.saveAPILog(methodName, "TIMECARD", "Exception Message : " + e.getStackTrace(), timecardHeader.getUpdateUser().toString());
+			throw e;
 		}
 	}
 
@@ -268,7 +267,7 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 
 	@Override
-	public List<BatchComboDto> getTargetBatchList(Integer isClientUser,Integer projectId, String batchType, Long batchId) {
+	public List<BatchComboDto> getTargetBatchList(Integer isClientUser, Integer projectId, String batchType, Long batchId) {
 		logger.info("TimecardDaoImpl -> getTargetBatchList");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("isClientUser", isClientUser);
@@ -288,7 +287,7 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 
 	@Override
-	public void changeLocation(String timecardHeaderIds, Integer targetLocationId , Integer targetProjectLocationId, String targetWorkState, Integer updateUser) {
+	public void changeLocation(String timecardHeaderIds, Integer targetLocationId, Integer targetProjectLocationId, String targetWorkState, Integer updateUser) {
 		logger.info("TimecardDaoImpl -> changeLocation");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("timecardHeaderIds", timecardHeaderIds);
@@ -309,7 +308,7 @@ public class TimecardDaoImpl implements TimecardDao {
 		params.put("lastName", lastName);
 		params.put("firstName", firstName);
 		params.put("projectId", projectId);
-		
+
 		if (isVenue == 1) {
 			params.put("ssn", sscn + ApplicationConstants.PERCENT);
 			employeeSearchList = sessionTemplate.selectList("timecardSqlMap.getLookupEmployeeSearchListForVenue", params);
@@ -319,7 +318,7 @@ public class TimecardDaoImpl implements TimecardDao {
 		}
 		return employeeSearchList;
 	}
-	
+
 	@Override
 	public List<TimecardDto> getBatchStatus(Long batchId) {
 		logger.info("TimecardDaoImpl -> getBatchStatus");
@@ -346,7 +345,7 @@ public class TimecardDaoImpl implements TimecardDao {
 		sessionTemplate.update("timecardSqlMap.rejectEtcBatch", params);
 		return getProjectAdminDataDtoList(batchId);
 	}
-	
+
 	private List<ETCProjectAdminDataDto> getProjectAdminDataDtoList(Long batchId) throws Exception {
 		List<ETCProjectAdminDataDto> projectdto = new ArrayList<ETCProjectAdminDataDto>();
 		Connection con = getEtcDBConnection();
@@ -358,29 +357,29 @@ public class TimecardDaoImpl implements TimecardDao {
 		try {
 			//update ETC Batch Status
 			stmt = con.createStatement();
-			StringBuilder sbldr = new StringBuilder(); 
-			sbldr.append( " UPDATE Batch " );
-			sbldr.append( " SET BatchStatus = 'Open' " ); 
-			sbldr.append( " WHERE CapsPayBatchID = ").append(batchId);
+			StringBuilder sbldr = new StringBuilder();
+			sbldr.append(" UPDATE Batch ");
+			sbldr.append(" SET BatchStatus = 'Open' ");
+			sbldr.append(" WHERE CapsPayBatchID = ").append(batchId);
 			stmt.executeUpdate(sbldr.toString());
 			//get project admin and timecard approver emails 
-			StringBuilder strBuild = new  StringBuilder();
+			StringBuilder strBuild = new StringBuilder();
 			strBuild.append("select BatchId from Batch where CapsPayBatchID = ").append(batchId);
 			String nonProdRejectEtcBatchEmail = environment.getProperty("NON_PROD_REJECT_ETC_BATCH_EMAIL");
 			if (nonProdRejectEtcBatchEmail != null
 					|| StringUtils.isNotBlank(nonProdRejectEtcBatchEmail)) {
 				ETCProjectAdminDataDto etcProjectAdminDataDto = new ETCProjectAdminDataDto();
 				etcProjectAdminDataDto.setProjectadminemail(nonProdRejectEtcBatchEmail);
-				 resultSet =stmt.executeQuery(strBuild.toString());
-				while(resultSet.next()) {
+				resultSet = stmt.executeQuery(strBuild.toString());
+				while (resultSet.next()) {
 					etcProjectAdminDataDto.setEtcBatchId(resultSet.getLong("BatchId"));
 				}
 				projectdto.add(etcProjectAdminDataDto);
 			} else {
-				String sql = "{call dbo.usp_getBatchWorkFlowApprovers (?)}"; 
-				  cstmt = con.prepareCall(sql);
-				 			cstmt.setLong(1, batchId);
-				 resultSet =cstmt.executeQuery();
+				String sql = "{call dbo.usp_getBatchWorkFlowApprovers (?)}";
+				cstmt = con.prepareCall(sql);
+				cstmt.setLong(1, batchId);
+				resultSet = cstmt.executeQuery();
 				while (resultSet.next()) {
 					ETCProjectAdminDataDto etcProjectAdminDataDto = new ETCProjectAdminDataDto();
 					etcProjectAdminDataDto.setProjectadminemail(resultSet.getString("ApproverEmail"));
@@ -388,56 +387,56 @@ public class TimecardDaoImpl implements TimecardDao {
 					projectdto.add(etcProjectAdminDataDto);
 				}
 			}
-			
-			if(!(projectdto.isEmpty())) {
-				if(environmentName != null && (environmentName.equalsIgnoreCase("TEST") || 
-						environmentName.equalsIgnoreCase("DEV")||
-						environmentName.equalsIgnoreCase("STAGE")||
-						environmentName.equalsIgnoreCase("UAT"))||
-						environmentName.equalsIgnoreCase("INT-UAT")){
-					projectdto.get(0).setSubject("in " +environmentName);
-				}else {
+
+			if (!(projectdto.isEmpty())) {
+				if (environmentName != null && (environmentName.equalsIgnoreCase("TEST") ||
+						environmentName.equalsIgnoreCase("DEV") ||
+						environmentName.equalsIgnoreCase("STAGE") ||
+						environmentName.equalsIgnoreCase("UAT")) ||
+						environmentName.equalsIgnoreCase("INT-UAT")) {
+					projectdto.get(0).setSubject("in " + environmentName);
+				} else {
 					projectdto.get(0).setSubject("");
 				}
-			}	
+			}
 		} catch (SQLException e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 			throw e;
-		}finally {
+		} finally {
 			try {
-				if(resultSet != null) {
+				if (resultSet != null) {
 					resultSet.close();
 				}
-				if(stmt != null) {
+				if (stmt != null) {
 					stmt.close();
 				}
-				if(cstmt != null) {
+				if (cstmt != null) {
 					cstmt.close();
 				}
-				if(con != null) {
+				if (con != null) {
 					con.close();
 				}
 			} catch (SQLException e) {
-				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 			}
 		}
 		return projectdto;
 	}
 
-	private  Connection getEtcDBConnection() throws Exception {
+	private Connection getEtcDBConnection() throws Exception {
 		Connection conn = null;
 		try {
-			String dburl = "jdbc:jtds:sqlserver://"+environment.getProperty("ETC_DB_URL");
+			String dburl = "jdbc:jtds:sqlserver://" + environment.getProperty("ETC_DB_URL");
 			Class.forName(environment.getProperty("JDBC_DRIVER"));
 			conn = DriverManager.getConnection(dburl, environment.getProperty("ETC_USER"),
 					environment.getProperty("ETC_PASS"));
 		} catch (Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 			throw new Exception(ApplicationConstants.ETC_DB_ERROR);
 		}
 		return conn;
 	}
-	
+
 	@Override
 	public Integer getTimecardsWithNullEorEmployee(Long batchId) {
 		logger.info("TimecardDaoImpl -> getTimecardsWithNullEorEmployee");
@@ -447,14 +446,14 @@ public class TimecardDaoImpl implements TimecardDao {
 	@Override
 	public void updateTchOccupation(Integer occupationId, Integer updateUser, Long timecardHeaderId) {
 		logger.info("TimecardDaoImpl -> updateTchOccupation");
-		
+
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("occupationId", occupationId);
 		params.put("updateUser", updateUser);
 		params.put("timecardHeaderId", timecardHeaderId);
 		sessionTemplate.update("timecardSqlMap.updateTchOccupation", params);
 	}
-	
+
 	@Override
 	public List<TimeCardMessageDto> getMessagesOrWarnings(Long invoiceGroupId, Long batchId) {
 		logger.info("TimecardDaoImpl -> getMessagesOrWarnings");
@@ -463,19 +462,19 @@ public class TimecardDaoImpl implements TimecardDao {
 		params.put("invoiceGroupId", invoiceGroupId);
 		return sessionTemplate.selectList("timecardSqlMap.getMessagesOrWarnings", params);
 	}
-	
+
 	@Override
 	public List<TimeCardMessageDto> getErrorsListForBatch(Long batchId) {
 		logger.info("TimecardDaoImpl -> getErrorsListForBatch");
 		return sessionTemplate.selectList("timecardSqlMap.getErrorsListForBatch", batchId);
 	}
-	
+
 	@Override
 	public List<TimeCardMessageDto> getWarningListForBatch(Long batchId) {
 		logger.info("TimecardDaoImpl -> getWarningListForBatch");
 		return sessionTemplate.selectList("timecardSqlMap.getWarningListForBatch", batchId);
 	}
-	
+
 	@Override
 	public ClientUserEmailDto getBatchDetails(Long batchId) {
 		logger.info("TimecardDaoImpl -> getBatchDetails");
@@ -489,7 +488,7 @@ public class TimecardDaoImpl implements TimecardDao {
 		params.put("userId", userId);
 		return sessionTemplate.selectOne("timecardSqlMap.getBatchDetailsForClientAdmin", params);
 	}
-	
+
 	@Override
 	public List<ApproveBatchDto> getBatchErrors(Long batchId) {
 		logger.info("TimecardDaoImpl -> getBatchDetails");
@@ -499,7 +498,7 @@ public class TimecardDaoImpl implements TimecardDao {
 		errorList = sessionTemplate.selectList("timecardSqlMap.getBatchErrors", params);
 		return errorList;
 	}
-	
+
 	@Override
 	public void updateSubmittedDateInBatch(Long batchId) {
 		logger.info("TimecardDaoImpl -> updateSubmittedDateInBatch");
@@ -516,7 +515,7 @@ public class TimecardDaoImpl implements TimecardDao {
 		eorEmployeeCloneSSNList = sessionTemplate.selectList("timecardSqlMap.getSSNListForCloneTimecards", params);
 		return eorEmployeeCloneSSNList;
 	}
-	
+
 	@Override
 	public String cloneTimecards(Long timecardHeaderId, String eorEmployeeIds, Integer updateUser) {
 		logger.info("TimecardDaoImpl -> getSSNListForCloneTimecards");
@@ -528,7 +527,7 @@ public class TimecardDaoImpl implements TimecardDao {
 		String msg = sessionTemplate.selectOne("timecardSqlMap.cloneTimecards", params);
 		return msg;
 	}
-	
+
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
@@ -551,13 +550,13 @@ public class TimecardDaoImpl implements TimecardDao {
 		params.put("contractId", contractId);
 		return sessionTemplate.selectOne("timecardSqlMap.isHomePlanContract", params);
 	}
-	
+
 	@Override
-	public String  checkBatchIsAdjustment(Long batchId) {
+	public String checkBatchIsAdjustment(Long batchId) {
 		logger.info("TimecardDaoImpl -> checkBatchIsAdjustment");
 		return sessionTemplate.selectOne("timecardSqlMap.checkBatchIsAdjustment", batchId);
 	}
-	
+
 	@Override
 	public void updatePayrollSourceForETCBatch(Long batchId) {
 		logger.info("TimecardDaoImpl -> updatePayrollSourceForETCBatch");
@@ -569,15 +568,15 @@ public class TimecardDaoImpl implements TimecardDao {
 		logger.info("TimecardDaoImpl -> getPayrollSourcePackageId");
 		return sessionTemplate.selectOne("timecardSqlMap.getPayrollSourcePackageId", batchId);
 	}
-	
+
 	@Override
 	public List<AutomationInput> getUnprocessedPayrollIds() {
 		logger.info("TimecardDaoImpl -> getUnprocessedPayrollIds");
 		return sessionTemplate.selectList("timecardSqlMap.getUnprocessedPayrollIds");
 	}
-	
+
 	@Override
-	public Integer uploadReviewTimecardFile(String newFileName, Long batchId, Integer createdBy, String fileType, String sourceType, String processType,String exceptionMessage) {		
+	public Integer uploadReviewTimecardFile(String newFileName, Long batchId, Integer createdBy, String fileType, String sourceType, String processType, String exceptionMessage) {
 		logger.info("TimecardDaoImpl -> uploadReviewTimecardFile" + batchId);
 		Integer fileInputId;
 		Map<String, Object> params = new HashMap<String, Object>();
@@ -592,7 +591,7 @@ public class TimecardDaoImpl implements TimecardDao {
 		fileInputId = sessionTemplate.selectOne("timecardSqlMap.uploadReviewTimecardFile", params);
 		return fileInputId;
 	}
-	
+
 	@Override
 	public Integer reOpenCancelledBatch(Long batchId, Integer updateUser) {
 		logger.info("TimecardDaoImpl -> reOpenCancelledBatch");
@@ -617,25 +616,25 @@ public class TimecardDaoImpl implements TimecardDao {
 		params.put("fileKeys", fileKeys);
 		sessionTemplate.selectOne("timecardSqlMap.updatingIsCalcError", params);
 	}
-	
+
 	@Override
 	public List<CrewTimecardHeaderDto> checkJobTitleExpiry(Long timecardHeaderId) {
 		return sessionTemplate.selectList("timecardSqlMap.checkJobTitleExpiry", timecardHeaderId);
 	}
-	
+
 	@Override
 	public List<CrewTimecardHeaderDto> checkJobTitleExpiryForHourCard(Long timecardHeaderId) {
 		return sessionTemplate.selectList("timecardSqlMap.checkJobTitleExpiryForHourCard", timecardHeaderId);
 	}
-	
+
 	@Override
 	@Transactional(propagation = Propagation.REQUIRED)
 	public void updateIsCalcError(Long timecardHeaderId) {
 		sessionTemplate.update("timecardSqlMap.updateIsCalcError", timecardHeaderId);
 	}
-	
+
 	@Override
-	public Map<String, Integer>isBatchesValid(Long targetBatchId, Long sourceBatchId, String timecardHeaderIds) {
+	public Map<String, Integer> isBatchesValid(Long targetBatchId, Long sourceBatchId, String timecardHeaderIds) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		Map<String, Integer> result = new HashMap<String, Integer>();
 		params.put("targetBatchId", targetBatchId);
@@ -644,42 +643,42 @@ public class TimecardDaoImpl implements TimecardDao {
 		result = sessionTemplate.selectOne("timecardSqlMap.isValidTargetBatch", params);
 		return result;
 	}
-	
+
 	@Override
-	public List<Map<String, Object>> getTimcardDetails(Long batchId, Long timecardHeaderId,Integer outputId) {
+	public List<Map<String, Object>> getTimcardDetails(Long batchId, Long timecardHeaderId, Integer outputId) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		List<Map<String, Object>> tcDetails = new ArrayList<Map<String, Object>>();
 		params.put("batchId", batchId);
-		params.put("timecardHeaderId",timecardHeaderId);
-		params.put("outputId",outputId);
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("outputId", outputId);
 		tcDetails = sessionTemplate.selectList("timecardSqlMap.getTimcardDetails", params);
 		return tcDetails;
 	}
 
 	@Override
-	public Integer getTimecardCountByTimecardHeaderId(Long batchId, String timecardHedaerIds){
+	public Integer getTimecardCountByTimecardHeaderId(Long batchId, String timecardHedaerIds) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("batchId", batchId);
-		params.put("timecardHedaerIds",timecardHedaerIds);
+		params.put("timecardHedaerIds", timecardHedaerIds);
 		return sessionTemplate.selectOne("timecardSqlMap.getTimecardCountByTimecardHeaderId", params);
 
 	}
 
 	@Override
-	public Integer validateTimecardHeaderId(Long timecardHeaderId){
+	public Integer validateTimecardHeaderId(Long timecardHeaderId) {
 		Map<String, Object> param = new HashMap<String, Object>();
-		param.put("timecardHeaderId",timecardHeaderId);
+		param.put("timecardHeaderId", timecardHeaderId);
 		return sessionTemplate.selectOne("timecardSqlMap.validateTimecardHeaderId", param);
 
 	}
 
 	@Override
-	public List<Map<String, Object>> getTimecardDetailsByBatchId(Long batchId, Long timecardHeaderId,Integer outputId) {
+	public List<Map<String, Object>> getTimecardDetailsByBatchId(Long batchId, Long timecardHeaderId, Integer outputId) {
 		List<Map<String, Object>> tcDetails = new ArrayList<Map<String, Object>>();
 		Map<String, Object> param = new HashMap<String, Object>();
-		param.put("timecardHeaderId",timecardHeaderId);
-		param.put("batchId",batchId);
-		param.put("outputId",outputId);
+		param.put("timecardHeaderId", timecardHeaderId);
+		param.put("batchId", batchId);
+		param.put("outputId", outputId);
 		tcDetails = externalRSessionTemplate.selectList("timecardSqlMap.getTimecardDetailsByBatchId", param);
 		return tcDetails;
 	}
@@ -694,29 +693,40 @@ public class TimecardDaoImpl implements TimecardDao {
 	public void saveTimecardHeader(TimecardHeader timecardHeader) {
 		entityManager.merge(timecardHeader);
 	}
+
 	@Override
-	public Integer getGrossOccupationId(Long timecardHeaderId,Long timecardGrossId){
+	public Integer getGrossOccupationId(Long timecardHeaderId, Long timecardGrossId) {
 		Map<String, Object> param = new HashMap<String, Object>();
-		param.put("timecardHeaderId",timecardHeaderId);
-		param.put("timecardGrossId",timecardGrossId);
-		Integer occupationId = sessionTemplate.selectOne("timecardSqlMap.getGrossOccupationId",param);
+		param.put("timecardHeaderId", timecardHeaderId);
+		param.put("timecardGrossId", timecardGrossId);
+		Integer occupationId = sessionTemplate.selectOne("timecardSqlMap.getGrossOccupationId", param);
 		return occupationId;
 	}
 
 	@Override
-	public Integer getFileInputIdByFileName(String fileName) throws Exception{
-		logger.info("TimecardDaoImpl -> getFileInputIdByFileName"+fileName);
+	public Integer getFileInputIdByFileName(String fileName) throws Exception {
+		logger.info("TimecardDaoImpl -> getFileInputIdByFileName" + fileName);
 		return sessionTemplate.selectOne("timecardSqlMap.getFileInputIdByFileName", fileName);
 	}
 
 	@Override
-	public List<Map<String, Object>> getTimecardHedaerIdList(Long batchId) throws Exception{
+	public List<Map<String, Object>> getTimecardHedaerIdList(Long batchId) throws Exception {
 		return sessionTemplate.selectList("timecardSqlMap.getTimecardHedaerIdList", batchId);
 	}
 
 	@Override
-	public Map<String, Integer> checkTimecardsComputed(Long batchId) throws Exception{
-		Map<String, Integer> result = sessionTemplate.selectOne("timecardSqlMap.checkTimecardsComputed", batchId);
-		return result;
+	public Map<String, Integer> checkTimecardsComputed(Long batchId) throws Exception {
+		Map<String, Integer> result = new HashMap<String, Integer>();
+		try {
+			result = sessionTemplate.selectOne("timecardSqlMap.checkTimecardsComputed", batchId);
+			return result;
+		} catch (Exception e) {
+			logger.error("TimecardDaoImpl -> checkTimecardsComputed" + e.getMessage());
+			throw e;
+		} finally {
+			if(sessionTemplate != null) {
+				sessionTemplate.clearCache();
+			}
+		}
 	}
 }
