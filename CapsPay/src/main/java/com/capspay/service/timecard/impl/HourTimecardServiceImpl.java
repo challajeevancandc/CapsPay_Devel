@@ -1408,7 +1408,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 			Map<String, Object> paramsObj = new HashMap<String, Object>();
 			paramsObj = new HashMap<String, Object>();
-			paramsObj.put("timecardHeaderId", hourTimecardDto.getTimecardHeaderId());
+			paramsObj.put("timecardHeaderId", timecardHeaderDto.getTimecardHeaderId());
 			deleteTimecardMessages(paramsObj);
 
 			List<HourTimecardGrossDto> hourTimecardGrossList = new ArrayList<>();
