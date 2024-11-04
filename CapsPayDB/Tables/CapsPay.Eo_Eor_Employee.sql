@@ -78,6 +78,8 @@ CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Status_Is_Deleted_Eor_Employee_Id]
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Eor_Id_Status_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee] ([Eor_Id], [Status], [Is_Deleted]) INCLUDE ([Employee_Type_Id], [Eor_Employee_Master_Id]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Is_Deleted_Eor_Employee_Master_Id] ON [CapsPay].[Eo_Eor_Employee] ([Is_Deleted], [Eor_Employee_Master_Id]) INCLUDE ([Eor_Employee_Id], [status], [Is_Direct_Deposit], [Employee_Type_Id]) ON [PRIMARY]
+GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Agent_Id_Ax_Agent] FOREIGN KEY ([Agent_Id]) REFERENCES [CapsPay].[Ax_Agent] ([Agent_Id])
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Employee_Type_Id_Aa_Employee_Type] FOREIGN KEY ([Employee_Type_Id]) REFERENCES [CapsPay].[Aa_Employee_Type] ([Employee_Type_Id])

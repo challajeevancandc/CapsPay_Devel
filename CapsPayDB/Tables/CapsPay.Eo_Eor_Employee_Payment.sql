@@ -42,5 +42,7 @@ CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Payment_Is_Deleted_Is_Paperless_Ch
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Payment_Is_Deleted_Eor_Employee_Payment_Id] ON [CapsPay].[Eo_Eor_Employee_Payment] ([Is_Deleted],[Eor_Employee_Payment_Id]) INCLUDE ([Eor_Employee_Id], [Bank_Acct]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Payment_Eor_Employee_Id_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_Payment] ([Eor_Employee_Id], [Is_Deleted]) INCLUDE ([Is_Paperless_Check_Stub], Split_By, Limit_Amount, Bank_Name, Bank_Route, Acct_Type, Bank_Acct, Sequence, Percent_Amount) ON [PRIMARY]
+GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_Payment] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Payment_Eor_Employee_Id_Eo_Eor_Employee] FOREIGN KEY ([Eor_Employee_Id]) REFERENCES [CapsPay].[Eo_Eor_Employee] ([Eor_Employee_Id])
 GO
