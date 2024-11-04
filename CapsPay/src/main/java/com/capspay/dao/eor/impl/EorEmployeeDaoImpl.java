@@ -7,7 +7,7 @@ import com.capspay.dto.combo.StateW4ComboDto;
 import com.capspay.dto.eor.*;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.eor.*;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -420,7 +420,7 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		    rowList.add(row);
 		    added.add(row.getAbbreviation());
 		}
-		if (rowList.size() > 0) {
+		if (!rowList.isEmpty()) {
 		    // Add in a separator
 		    StateW4ComboDto row = new StateW4ComboDto();
 		    row.setAbbreviation("---");

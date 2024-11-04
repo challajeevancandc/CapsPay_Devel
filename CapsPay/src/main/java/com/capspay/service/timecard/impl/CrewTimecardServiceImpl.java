@@ -89,9 +89,9 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
-import org.apache.commons.lang.StringUtils;
-import org.apache.commons.lang.exception.ExceptionUtils;
-import org.apache.commons.lang.time.DateUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.apache.commons.lang3.time.DateUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -574,13 +574,24 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			throw e;
 		}
 
-		CrewTimeCardHtgDetails crewTimeCardHtgDetails = computeTimecard(crewTimecardDto);
-		if(!crewTimecardDto.getMessageList().isEmpty()) {
-			if(crewTimecardDto.getMessageList().get(0).getMessage().equals("PLEASE ENTER IN/OUT TIMES FOR NON EXEMPT EMPLOYEES")) {
-				return crewTimecardDto;
+
+
+			CrewTimeCardHtgDetails crewTimeCardHtgDetails = new CrewTimeCardHtgDetails();
+            try{
+				 crewTimeCardHtgDetails = computeTimecard(crewTimecardDto);
+			}catch (Exception e) {
+				commonDao.saveAPILog(methodName, "Computing CrewTimecard", "Exception - "+e.getMessage()+" for TCHeaderId - " +crewTimecardDto.getTimecardHeaderId(),updatedUser);
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				throw e;
 			}
-		}
-		String isAdjustmentBatch = timecardDao.checkBatchIsAdjustment(crewTimecardDto.getBatchId());
+			if(!crewTimecardDto.getMessageList().isEmpty()) {
+				MessageDto MessageList = crewTimecardDto.getMessageList().get(0);
+				if (MessageList != null && ("PLEASE ENTER IN/OUT TIMES FOR NON EXEMPT EMPLOYEES").equalsIgnoreCase(MessageList.getMessage())) {
+					return crewTimecardDto;
+				}
+			}
+		String isAdjustmentBatch = timecardDao.checkBatchIsAdjustment(crewTimecardDto.getBatchId()); 
+
 		String inActiveExpenses = null;
 		if(isAdjustmentBatch == null) {
 			if (crewTimecardDto.getExpenseList() != null) {
@@ -2390,7 +2401,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					for(CrewTimecardDayDto day : crewTimecardHeaderDto.getTimecardDayList()) {
 						if(tc.getGridDate().equals(day.getGridDate())) {
 
-							logger.debug("copying properties to timeCardDay -"+day.getGridDate()+"|"+day.getTimecardDayId());
+							logger.info("copying properties to timeCardDay -"+day.getGridDate()+"|"+day.getTimecardDayId());
+
 							commonDao.saveAPILog(methodName, "AUTOMATION TIMECARD CREATION","copying properties to timeCardDay -"+day.getGridDate()+"|"+day.getTimecardDayId(),userId.toString());
 							org.springframework.beans.BeanUtils.copyProperties(tc, day);
 							day.setDistantProdFeeCap(tc.getDayDistantProdFeeCap());

@@ -1,33 +1,10 @@
 package com.capspay.service.projects.impl;
 
-import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
-import java.math.BigDecimal;
-import java.net.URLEncoder;
-import java.text.DateFormat;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.time.LocalDate;
-import java.util.*;
-import java.util.stream.Collectors;
 import com.capspay.controller.common.CommonController;
 import com.capspay.controller.timecard.HourTimecardController;
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ClientCoordinatorDao;
 import com.capspay.dao.client.ProjectDao;
-import com.capspay.dto.projects.*;
-import com.capspay.model.projects.BatchGrossDefaults;
-import com.capspay.service.security.UserService;
-import com.capspay.utils.SourceUtil;
-import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang.StringUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.security.UserDao;
@@ -37,26 +14,58 @@ import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.PayrollSourceDto;
 import com.capspay.dto.combo.ProjectLocationComboDto;
 import com.capspay.dto.eor.UploadBatchFMSDto;
+import com.capspay.dto.projects.BatchDefaultDto;
+import com.capspay.dto.projects.BatchDto;
+import com.capspay.dto.projects.BatchGrossDefaultDetailDto;
+import com.capspay.dto.projects.BatchGrossDefaultHeaderDto;
+import com.capspay.dto.projects.BatchGrossDefaultsDto;
+import com.capspay.dto.projects.BatchLastUpdatedByDto;
 import com.capspay.dto.timecard.BatchFileUploadDto;
 import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
 import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.BatchDefault;
 import com.capspay.model.projects.BatchGrossDefaults;
 import com.capspay.model.timecard.TimecardHeader;
-import com.capspay.quartz.schedule.vo.*;
+import com.capspay.quartz.schedule.vo.AuthResponse;
+import com.capspay.quartz.schedule.vo.FMSUploadUtilVO;
+import com.capspay.quartz.schedule.vo.FileDataVO;
+import com.capspay.quartz.schedule.vo.GeneratePreSignedURLResponseVO;
+import com.capspay.quartz.schedule.vo.MetadataResponseVO;
+import com.capspay.quartz.schedule.vo.ResponseVO;
 import com.capspay.service.common.CommonService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.service.security.UserService;
 import com.capspay.service.timecard.AutomationTimecardService;
-import com.capspay.utils.*;
+import com.capspay.utils.ApplicationConstants;
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import com.capspay.utils.BatchStatus;
+import com.capspay.utils.CommonUtil;
+import com.capspay.utils.EmailService;
+import com.capspay.utils.FileStatusEnum;
+import com.capspay.utils.HttpClientUtil;
+import com.capspay.utils.ReviewFileUploadUtilEnum;
+import com.capspay.utils.SourceUtil;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.math.BigDecimal;
+import java.net.URLEncoder;
+import java.text.DateFormat;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.ResourceBundle;
+import java.util.stream.Collectors;
 import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang.StringEscapeUtils;
-import org.apache.commons.lang.StringUtils;
-import org.apache.commons.lang.exception.ExceptionUtils;
+import org.apache.commons.lang3.StringEscapeUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.http.HttpResponse;
 import org.json.simple.JSONObject;
 import org.slf4j.Logger;
@@ -67,20 +76,6 @@ import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.math.BigDecimal;
-import java.net.URLEncoder;
-import java.text.DateFormat;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.time.LocalDate;
-import java.util.*;
-import java.util.stream.Collectors;
-
-import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
-import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.BatchStatus;
-import com.capspay.utils.CommonUtil;
 
 
 @Service(value = "batchService")
@@ -257,35 +252,35 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					batchDto.setPayrollInputId(null);
 				}
 				
-				if (StringUtils.isBlank(batchDto.getDueDate())) {
+				if (batchDto.getDueDate()!=null && batchDto.getDueDate().isEmpty()) {
 					batchDto.setDueDate(null);
 				}
 				
-				if (StringUtils.isBlank(batchDto.getWorkStartDate())) {
+				if (batchDto.getWorkStartDate()==null || batchDto.getWorkStartDate().isEmpty()) {
 					batchDto.setWorkStartDate(null);
 				}
-				if (StringUtils.isBlank(batchDto.geteCAD())) {
+				if (batchDto.geteCAD()==null || batchDto.geteCAD().isEmpty()) {
 					batchDto.seteCAD(null);
 				}
-				if (StringUtils.isBlank(batchDto.getFrenchHoursDay1())) {
+				if (batchDto.getFrenchHoursDay1()==null || batchDto.getFrenchHoursDay1().isEmpty()) {
 					batchDto.setFrenchHoursDay1(null);
 				}
-				if (StringUtils.isBlank(batchDto.getFrenchHoursDay2())) {
+				if (batchDto.getFrenchHoursDay2()==null || batchDto.getFrenchHoursDay2().isEmpty()) {
 					batchDto.setFrenchHoursDay2(null);
 				}
-				if (StringUtils.isBlank(batchDto.getFrenchHoursDay3())) {
+				if (batchDto.getFrenchHoursDay3()!=null && batchDto.getFrenchHoursDay3().isEmpty()) {
 					batchDto.setFrenchHoursDay3(null);
 				}
-				if (StringUtils.isBlank(batchDto.getFrenchHoursDay4())) {
+				if (batchDto.getFrenchHoursDay4()!=null && batchDto.getFrenchHoursDay4().isEmpty()) {
 					batchDto.setFrenchHoursDay4(null);
 				}
-				if (StringUtils.isBlank(batchDto.getFrenchHoursDay5())) {
+				if (batchDto.getFrenchHoursDay5()!=null && batchDto.getFrenchHoursDay5().isEmpty()) {
 					batchDto.setFrenchHoursDay5(null);
 				}
-				if (StringUtils.isBlank(batchDto.getFrenchHoursDay6())) {
+				if (batchDto.getFrenchHoursDay6()!=null && batchDto.getFrenchHoursDay6().isEmpty()) {
 					batchDto.setFrenchHoursDay6(null);
 				}
-				if (StringUtils.isBlank(batchDto.getFrenchHoursDay7())) {
+				if (batchDto.getFrenchHoursDay7()!=null && batchDto.getFrenchHoursDay7().isEmpty()) {
 					batchDto.setFrenchHoursDay7(null);
 				}
 				
@@ -296,13 +291,13 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				if (batchDto.getInvoiceId() == null || batchDto.getInvoiceId() == 0) {
 					batchDto.setInvoiceId(null);
 				}
-				if (StringUtils.isBlank(batchDto.getSubmittedDate())) {
+				if (batchDto.getSubmittedDate()!=null && batchDto.getSubmittedDate().isEmpty()) {
 					batchDto.setSubmittedDate(null);
 				}
-				if (StringUtils.isBlank(batchDto.getArrivalDate())) {
+				if (batchDto.getArrivalDate()!=null && batchDto.getArrivalDate().isEmpty()) {
 					batchDto.setArrivalDate(null);
 				}
-				if (batchDto.getArrivalTime() != null && StringUtils.isBlank(batchDto.getArrivalTime())) {
+				if (batchDto.getArrivalTime() != null && batchDto.getArrivalTime().isEmpty()) {
 					batchDto.setArrivalTime(null);
 				}
 				BeanUtils.copyProperties(batchDto, batch);
@@ -379,7 +374,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					}
 					
 					if (okToUpdate) {
-						if (StringUtils.isBlank(batchDto.getBatchStatus())) {
+						if (batchDto.getBatchStatus()!=null && batchDto.getBatchStatus().isEmpty()) {
 							batch.setBatchStatus("Open");
 						}
 						if (ApplicationConstants.EMPTY_STRING.equalsIgnoreCase(CommonUtil.nullCheck(batch.getSource())) && (batch.getIsEtcBatch() == null || batch.getIsEtcBatch() == 0)) {
@@ -527,7 +522,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		cal.add(Calendar.DATE, days);
 		batchDto.setDueDate(sdf.format(cal.getTime()));
 		commonDao.saveAPILog(methodName, "Save/Update Batch", "getAutomateBatchDetails : "+batchDto.getBatchId() ,userId.toString());
-		if(StringUtils.isEmpty(batchDto.getErrorMessage())) {
+		if(batchDto.getErrorMessage()!=null && batchDto.getErrorMessage().isEmpty()) {
 			batchDto.setLiveChecksOnly(0);
 			batchDto.setBatchStatus(ApplicationConstants.STATUS_OPEN);
 			batchDto=saveOrUpdateBatch(batchDto);
@@ -713,8 +708,8 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		commonDao.saveAPILog(methodName, step, "Batch Screen Validations ", CommonUtil.nullCheck(batchDto.getUpdateUser()) == 0 ? null : batchDto.getUpdateUser().toString());
 		if (CommonUtil.nullCheck(batchDto.getProjectId()) == 0
 				|| CommonUtil.nullCheck(batchDto.getUpdateUser()) == 0
-				|| (StringUtils.isBlank(CommonUtil.nullCheck(batchDto.getBatchDescription())) && !BatchStatus.Unclaimed.getStatus().equalsIgnoreCase(CommonUtil.nullCheck(batchDto.getBatchStatus())))
-				|| StringUtils.isBlank(CommonUtil.nullCheck(batchDto.getWorkStartDate()))
+				|| (CommonUtil.nullCheck(batchDto.getBatchDescription()).isEmpty() && !BatchStatus.Unclaimed.getStatus().equalsIgnoreCase(CommonUtil.nullCheck(batchDto.getBatchStatus())))
+				|| CommonUtil.nullCheck(batchDto.getWorkStartDate()).isEmpty()
 				|| CommonUtil.nullCheck(batchDto.getProjectLocationId()) == 0
 				|| ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(batchDto.getSource()))) {
 			return CommonUtil.invalidParams.getMessage();
@@ -795,7 +790,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				return "Only 10 Shoot days are allowed";
 			} else if (!batchDefaultDtoList.isEmpty()) {
 				for (BatchDefaultDto defaults : batchDefaultDtoList) {
-					if (StringUtils.isBlank(CommonUtil.nullCheck(defaults.getShootDate()))) {
+					if (CommonUtil.nullCheck(defaults.getShootDate()).isEmpty()) {
 						return "You must select a Shoot Date for each shoot day";
 					}
 					Date date = null;
@@ -807,7 +802,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					} catch (ParseException e) {
 						return "Invalid Shoot Date";
 					}
-					if (StringUtils.isBlank(CommonUtil.nullCheck(defaults.getWorkZone()))) {
+					if (CommonUtil.nullCheck(defaults.getWorkZone()).isEmpty()) {
 						return "You must select a Work Zone for each shoot days";
 					}
 					List<String> WorkZoneList = batchDao.validateContractType(batchDto.getProjectId()).stream()
@@ -829,7 +824,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		StringBuilder timecards = new StringBuilder();
 
 		for (int i = 0; i < timecardHeaderIds.size(); i++) {
-			timecards.append(i == 0 ? timecardHeaderIds.get(i) : ", " + timecardHeaderIds.get(i));
+			timecards.append(i == 0 ? timecardHeaderIds.get(i) : ", ".concat(timecardHeaderIds.get(i).toString()) );
 		}
 		Integer count = timecardDao.getTimecardCountByTimecardHeaderId(batchId, timecards.toString());
 		if (count != timecardHeaderIds.size()) {
@@ -991,8 +986,8 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	public JSONObject uploadToFMSPayrollBackupTemplate(BatchFileUploadDto batchFileUploadDto ) throws Exception {
 		JSONObject jsonVo = new JSONObject();
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		String params= StringEscapeUtils.escapeHtml(batchFileUploadDto.getBatchId()+"");
-		String jobType=StringEscapeUtils.escapeHtml("PRBKP");
+		String params= StringEscapeUtils.escapeHtml4(batchFileUploadDto.getBatchId()+"");
+		String jobType=StringEscapeUtils.escapeHtml4("PRBKP");
 		Integer isWhiteListed =batchDao.isWhiteListed(batchFileUploadDto.getProjectId());
 		try {
 			Integer fileInputId;
@@ -1032,8 +1027,8 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			fileDataVO.setBatchId(uploadBatchFMSDto.getBatch());
 			fileDataVO.setClientOrganizationId(uploadBatchFMSDto.getClientOrgId());
 			fileDataVO.setDestinationSourceId(0);
-			fileDataVO.setProjectName(StringEscapeUtils.escapeHtml(uploadBatchFMSDto.getProjectName()));
-			fileDataVO.setClientName(StringEscapeUtils.escapeHtml(uploadBatchFMSDto.getClientName()));
+			fileDataVO.setProjectName(StringEscapeUtils.escapeHtml4(uploadBatchFMSDto.getProjectName()));
+			fileDataVO.setClientName(StringEscapeUtils.escapeHtml4(uploadBatchFMSDto.getClientName()));
 			fileDataVO.setClientId(uploadBatchFMSDto.getClientId());
 			fileDataVO.setProjectOrganizationId(uploadBatchFMSDto.getProjectOrgId());
 			fileDataVO.setDefaultOrganizationId(String.valueOf(uploadBatchFMSDto.getProjectOrgId()));
@@ -1043,7 +1038,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			fileDataVO.setIsProjectRequest(true);
 			fileDataVO.setCreatedBy(batchFileUploadDto.getUpdateUser());
 			fileDataVO.setToken(token);
-			GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = this.commoncontroller.uploadStep1API(token, "SDE".equals(jobType)?"SDE": StringEscapeUtils.escapeHtml("payRollBackUPUpload"),jobType,params);
+			GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = this.commoncontroller.uploadStep1API(token, "SDE".equals(jobType)?"SDE": StringEscapeUtils.escapeHtml4("payRollBackUPUpload"),jobType,params);
 			fileDataVO.setFileRefId(getPreSignedURLResponseVO.getFileKey());
 			ObjectMapper objectMapper = new ObjectMapper();
 			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);

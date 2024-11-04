@@ -58,7 +58,8 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 		
 		Connection connection = null;
 		Map<String, String> results = new HashMap<String, String>();
-		int dbConnectionNumber = 0;// report.getIsDatabaseConnection(); CHANGE
+		//int dbConnectionNumber = 0;// report.getIsDatabaseConnection(); CHANGE
+		int dbConnectionNumber = report!=null ? report.getIsDatabaseConnection():0;
 		Object contextConnection = null;
 
 		try {
@@ -167,7 +168,8 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 
 		Connection connection = null;
 		Map<String, String> results = new HashMap<String, String>();
-		int dbConnectionNumber = 0;// report.getIsDatabaseConnection(); CHANGE
+		//int dbConnectionNumber = 0;// report.getIsDatabaseConnection(); CHANGE
+		int dbConnectionNumber = report!=null ? report.getIsDatabaseConnection() : 0;
 		Object contextConnection = null;
 
 		try {
@@ -213,7 +215,8 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 		
 		Connection connection = null;
 		Map<String, String> results = new HashMap<String, String>();
-		int dbConnectionNumber = 0;// report.getIsDatabaseConnection(); CHANGE
+		//int dbConnectionNumber = 0;// report.getIsDatabaseConnection(); CHANGE
+		int dbConnectionNumber = report!=null ? report.getIsDatabaseConnection() : 0;
 									// IT
 		Object contextConnection = null;
 		

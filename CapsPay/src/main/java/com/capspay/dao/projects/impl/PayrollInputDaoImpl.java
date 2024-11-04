@@ -72,20 +72,20 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 
 	@Override
 	public String getJsonforBatchTimecarsds(Long batchId) {
-		logger.debug("PayrollInputDaoImpl -> getJsonforBatchTimecarsds" + batchId);
+		logger.info("PayrollInputDaoImpl -> getJsonforBatchTimecarsds" + batchId);
 		//String str=sessionTemplate.selectOne("batchSqlMap.getJsonforBatchTimecarsds", batchId);
 		return sessionTemplate.selectOne("batchSqlMap.getJsonforBatchTimecarsds", batchId);
 	}
 
 	@Override
 	public List<Integer> getFileInputIdsForBatch(Long batchId) {
-		logger.debug("PayrollInputDaoImpl -> getFileInputIdsForBatch" + batchId);
+		logger.info("PayrollInputDaoImpl -> getFileInputIdsForBatch" + batchId);
 		return sessionTemplate.selectList("batchSqlMap.getFileInputIdsForBatch", batchId);
 	}
 	
 	@Override
 	public List<FileInputDto> getFileInputIdsForRefIds(List<String> fileIds) {
-		logger.debug("PayrollInputDaoImpl -> getFileInputIdsForRefIds");
+		logger.info("PayrollInputDaoImpl -> getFileInputIdsForRefIds");
 		List<FileInputDto> fileinputList=new ArrayList<FileInputDto>();
 		FileInputDto inputDto=null;
 		/*
@@ -125,7 +125,7 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 	
 	@Override
 	public Integer getReviewLogIdForFile(Long batchId, String fileName) {
-		logger.debug("PayrollInputDaoImpl -> getReviewLogIdForFile" + batchId);
+		logger.info("PayrollInputDaoImpl -> getReviewLogIdForFile" + batchId);
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("batchId", batchId);
 		params.put("fileName", fileName);
@@ -134,7 +134,7 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 	
 	@Override
 	public Integer updateStatusForFile(Integer fileInputId, Integer updateUser) {
-		logger.debug("PayrollInputDaoImpl -> updateStatusForFile" + fileInputId);
+		logger.info("PayrollInputDaoImpl -> updateStatusForFile" + fileInputId);
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("fileInputId", fileInputId);
 		params.put("updateUser", updateUser);

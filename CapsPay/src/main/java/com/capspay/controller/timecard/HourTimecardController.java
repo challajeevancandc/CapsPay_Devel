@@ -15,9 +15,11 @@ import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.queue.CommonProducer;
 import com.capspay.queue.Priority;
 import com.capspay.utils.ApplicationConstants;
+
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.TimecardHeaderStatusUtils;
-import org.apache.commons.lang.exception.ExceptionUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
+
 import org.json.simple.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -204,7 +206,8 @@ public class HourTimecardController extends ErrorHandlingController {
 				 //calculateEmployeeFringes = true;
 				 Boolean calculateEmployeeFringes = hourTimecardDto.getIsEnableFringes() == 1 ? false : true;
 				//Calculating Fringes
-				if (hourTimecardDto.getBatchType() == "ACCR-PAYOUT") {
+
+				if ("ACCR-PAYOUT".equalsIgnoreCase(hourTimecardDto.getBatchType())) {
 					result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), calculateEmployeeFringes, false);
 					if (result < 0) {
 						hourTimecardDto.setFringeStatus("fringeError");
@@ -269,7 +272,7 @@ public class HourTimecardController extends ErrorHandlingController {
 				// update TCH  calc Error to 0
 				tchId = (long) timecardHeaderId;
 				fringeService.updateTimecardHeaderErrorFlag(tchId, false);
-				timecardIoService.updatePayCodes(new Long(timecardHeaderId), new Long(batchId));
+				timecardIoService.updatePayCodes(Long.valueOf(timecardHeaderId),  Long.valueOf(batchId));
 			}
 			return result;
 		} catch (Exception e) {

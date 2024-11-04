@@ -21,7 +21,6 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dto.client.CodClientEmailDto;
-import com.capspay.dto.eor.BatchAuditEntryDto;
 import com.capspay.dto.eor.FundsReceiveDto;
 import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;

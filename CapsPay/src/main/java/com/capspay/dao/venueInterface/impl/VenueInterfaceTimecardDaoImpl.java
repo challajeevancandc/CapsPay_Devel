@@ -8,7 +8,7 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
 import com.capspay.utils.CommonUtil;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -72,8 +72,8 @@ public class VenueInterfaceTimecardDaoImpl implements VenueInterfaceTimecardDao 
 	public List<PayTypeDto> getPayTypeListForPayTypes(List<String> payTypeData) {
 
 		String payType = null;
-		payType = StringUtils.join(payTypeData, ',');
-		String payTypes = payType.substring(0, payType.length()).replaceAll(",", "','");
+		payType=String.join(",", payTypeData);
+		String payTypes = payType.replaceAll(",", "','");
 		return sessionTemplate.selectList("venueInterfaceTimecardSqlMap.getPayTypeListForPayTypes", "('" + payTypes + "')");
 	}
 

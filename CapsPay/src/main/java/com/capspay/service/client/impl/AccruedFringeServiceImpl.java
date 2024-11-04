@@ -51,9 +51,9 @@ public class AccruedFringeServiceImpl implements AccruedFringeService {
 			List<Filter> filterList = JsonUtil.getJsonFilterObject(filterParam);
 			for (Filter filter : filterList) {
 				if ("clientName".equals(filter.getProperty())) {
-					filterParams.append(" AND clientName LIKE '%" + filter.getValue() + "%'");
+					filterParams.append(" AND clientName LIKE '%").append(filter.getValue()).append("%'");
 				} else if ("projectName".equals(filter.getProperty())) {
-					filterParams.append(" AND projectName LIKE '%" + filter.getValue() + "%'");
+					filterParams.append(" AND projectName LIKE '%").append(filter.getValue()).append("%'");
 				}
 			}
 		} else {

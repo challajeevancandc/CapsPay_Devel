@@ -11,7 +11,10 @@ import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.concurrent.CompletableFuture;
 
-import org.apache.commons.lang.RandomStringUtils;
+
+import com.capspay.dao.client.ProjectDao;
+import org.apache.commons.lang3.RandomStringUtils;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -337,21 +340,21 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 			List<Filter> filterList = JsonUtil.getJsonFilterObject(filterParam);
 			for (Filter filter : filterList) {
 				if ("userId".equals(filter.getProperty())) {
-					filterParams.append(" AND userId LIKE '%" + filter.getValue() + "%'");
+					filterParams.append(" AND userId LIKE '%" ).append(filter.getValue()).append("%'");
 				} else if ("lastName".equals(filter.getProperty())) {
-					filterParams.append(" AND lastName LIKE '%" + filter.getValue() + "%'");
+					filterParams.append(" AND lastName LIKE '%" ).append(filter.getValue()).append("%'");
 				} else if ("firstName".equals(filter.getProperty())) {
-					filterParams.append(" AND firstName LIKE '%" + filter.getValue() + "%'");
+					filterParams.append(" AND firstName LIKE '%" ).append(filter.getValue()).append("%'");
 				} else if ("email".equals(filter.getProperty())) {
-					filterParams.append(" AND email LIKE '%" + filter.getValue() + "%'");
+					filterParams.append(" AND email LIKE '%" ).append(filter.getValue()).append("%'");
 				} else if ("clientName".equals(filter.getProperty())) {
-					filterParams.append(" AND clientName LIKE '%" + filter.getValue() + "%'");
+					filterParams.append(" AND clientName LIKE '%" ).append(filter.getValue()).append("%'");
 				} else if ("projectName".equals(filter.getProperty())) {
-					filterParams.append(" AND projectName LIKE '%" + filter.getValue() + "%'");
+					filterParams.append(" AND projectName LIKE '%" ).append(filter.getValue()).append("%'");
 				} else if ("isActive".equals(filter.getProperty())) {
-					filterParams.append(" AND isActive LIKE '%" + filter.getValue() + "%'");
+					filterParams.append(" AND isActive LIKE '%" ).append(filter.getValue()).append("%'");
 				} else if ("isClientCoordinator".equals(filter.getProperty())) {
-					filterParams.append(" AND isClientCoordinator LIKE '%" + filter.getValue() + "%'");
+					filterParams.append(" AND isClientCoordinator LIKE '%" ).append(filter.getValue()).append("%'");
 				}
 			}
 		} else {

@@ -92,7 +92,8 @@ public class AdjustDeductionsServiceImpl extends ConcurrencyControllServiceUtili
 				paySheetList.put(postTaxDeductionRow.getPaySheetId(), taxRows);
 			}
 		}
-		for (Long paySheetId : paySheetList.keySet()) {
+		for (Map.Entry<Long, List<AdjustDeductionTaxDto>> entry : paySheetList.entrySet()) {
+			Long paySheetId = entry.getKey();
 			try {
 				PaySheetDto paySheet = adjustTaxesDao.getPaysheetDetailsById(paySheetId);
 				Long invoiceGroupId = paySheet.getInvoiceGroupId();

@@ -26,12 +26,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.*;
 import javax.servlet.ServletContext;
 import javax.servlet.http.HttpServletRequest;
+
 import org.apache.commons.fileupload.FileItem;
 import org.apache.commons.fileupload.FileItemFactory;
 import org.apache.commons.fileupload.disk.DiskFileItem;
 import org.apache.commons.fileupload.disk.DiskFileItemFactory;
 import org.apache.commons.fileupload.servlet.ServletFileUpload;
-import org.apache.commons.lang.exception.ExceptionUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,9 +40,11 @@ import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StreamUtils;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.multipart.commons.CommonsMultipartFile;
 
-import java.net.URLEncoder;
+
+
+import java.io.File;
+
 import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -185,7 +188,8 @@ public class ReviewFilesUploadService {
 			commonDao.saveAPILog(methodName, step,uploadCount+" Batch(es) Timecard started to Send to IPCP", updateUser.toString());
 			uploadCount=0;
 			failCount=0;
-			for(long batchId : batchMap.keySet()) {
+			for(Map.Entry<Long, Integer> entry : batchMap.entrySet() ) {
+				Long batchId=entry.getKey();
 				try {
 					if(batchMap.get(batchId)==1) {
 						obj = payrollInputDao.getJsonforBatchTimecarsds(batchId);
