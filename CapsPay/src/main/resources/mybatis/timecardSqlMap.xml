@@ -980,7 +980,7 @@
 	</select>
 
 	<select id="getTimecardDetailsByBatchId" parameterType = "java.util.Map" resultType = "java.util.Map">
-		EXEC CapsPay.usp_get_process_payroll_details #{batchId}, #{timecardHeaderId}, #{outputId};
+		EXEC CapsPay.usp_get_timecard_details_by_batchId #{batchId}, #{timecardHeaderId}, #{outputId};
 	</select>
 
 	<select id="isFileUploaded" parameterType = "java.lang.Long" resultType = "java.lang.Integer">
