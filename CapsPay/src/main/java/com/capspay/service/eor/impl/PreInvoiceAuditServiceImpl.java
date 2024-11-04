@@ -967,7 +967,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		
 
 			// Update US Fed and State tax for Canada
-			payCalcService.updateUSTaxForCanada(invoiceGroupId, updateUser);
+			payCalcService.reduceUSTaxBasedOnCanada(invoiceGroupId, updateUser);
 
 			// Delete old employee payments if any
 			gtnService.deleteEmployeeCheckPayments(invoiceGroupId);

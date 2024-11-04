@@ -69,12 +69,12 @@ public class PayCalcDAOImpl implements PayCalcDAO {
         return sessionTemplate.selectOne("payCalcSqlMap.getFedaralTaxTypeId");
     }
 
-    public void reduceUsTaxforCanada (Long invoiceGroupId, Integer updateUser){
+    public void reduceUSTaxBasedOnCanada (Long invoiceGroupId, Integer updateUser){
         logger.info("PayCalcDAOImpl -> reduceUsTaxforCanada");
         Map<String, Object> params = new HashMap<String, Object>();
         params.put("invoiceGroupId", invoiceGroupId);
         params.put("updateUser", updateUser);
-        sessionTemplate.update("payCalcSqlMap.reduceUsTaxforCanada", params);
+        sessionTemplate.update("payCalcSqlMap.reduceUSTaxBasedOnCanada", params);
     }
 
 }
