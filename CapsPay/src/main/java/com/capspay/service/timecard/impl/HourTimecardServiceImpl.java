@@ -1655,9 +1655,10 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				commonDao.saveAPILog(methodName, "getUpdatedTimecardGross", "No Active Batch default found for this  timecard: "+ hourTimecardDto.getTimecardHeaderId()  +" kindly check the batch default configuration", hourTimecardDto.getUpdateUser() + "");
 			}
 
-			if (isEscapeHourtimecard != 1)
+			if (isEscapeHourtimecard != 1) {
 				hourTimecardDto.setWorkedHoursTotal(hourTimecardDto.getPaidGross());
 				hourTimecardDto.setHourTimecardGrossList(hourTimecardGrossList);
+			}
 			return hourTimecardDto;
 		} catch (Exception e) {
 			TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();

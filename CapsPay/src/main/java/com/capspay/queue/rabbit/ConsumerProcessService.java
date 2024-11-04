@@ -540,7 +540,7 @@ public class ConsumerProcessService {
 				TimecardPaidGrossHeaderDto timecardHeaderDto = mapper.readValue(messageData, TimecardPaidGrossHeaderDto.class);
 				hourTimecardDto = hourTimecardService.getUpdatedTimecardGross(timecardHeaderDto);
 				hourTimecardDto.setIsPaidGrossFlow(1);
-				if(hourTimecardDto.getHourTimecardGrossList() != null && !hourTimecardDto.getHourTimecardGrossList().isEmpty()) {
+				if(CommonUtil.nullCheck(hourTimecardDto.getCalcError()) == 0 && hourTimecardDto.getHourTimecardGrossList() != null && !hourTimecardDto.getHourTimecardGrossList().isEmpty()) {
 					hourTimecardDto = hourTimecardController.saveOrUpdateHourTimecard(hourTimecardDto);
 					TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
 					timecardPaidGrossHeaderDto.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
