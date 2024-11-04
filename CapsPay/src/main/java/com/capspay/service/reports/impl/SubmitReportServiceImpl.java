@@ -1598,14 +1598,17 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						Sheet sheet = workbook.createSheet(uniqueFilename);
 						CellStyle decimalStyle = workbook.createCellStyle();
 						DataFormat format = workbook.createDataFormat();
-						decimalStyle.setDataFormat(format.getFormat("0.00##"));
+						if(auditRow.getReportNameId().equalsIgnoreCase("Cost_Code_Export__EP_XLS_")) {
+							decimalStyle.setDataFormat(format.getFormat("0.00##"));
+						}
 						int rowIndex = 0;
 						int columnCount = rs.getMetaData().getColumnCount();
 						int skipColumnIndex = 2;
 						Row headerRow = sheet.createRow(rowIndex++);
 						int headerColIndex = 0;
 						for (int colIndex = 1; colIndex <= columnCount; colIndex++) {
-							if (colIndex == skipColumnIndex) {
+
+							if (colIndex == skipColumnIndex && auditRow.getReportNameId().equalsIgnoreCase("Cost_Code_Export__EP_XLS_")) {
 								continue; // Skip this column
 							}
 							Cell cell = headerRow.createCell(headerColIndex++);
@@ -1615,11 +1618,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							Row row = sheet.createRow(rowIndex++);
 							int dataColIndex = 0;
 							for (int colIndex = 1; colIndex <= columnCount; colIndex++) {
-								if (colIndex == skipColumnIndex) {
+								if (colIndex == skipColumnIndex && auditRow.getReportNameId().equalsIgnoreCase("Cost_Code_Export__EP_XLS_")	) {
 									continue;
 								}
 								Cell cell = row.createCell(dataColIndex++);
-								if (colIndex == 13) {
+								if (colIndex == 13 && auditRow.getReportNameId().equalsIgnoreCase("Cost_Code_Export__EP_XLS_")) {
 									cell.setCellValue(Double.parseDouble(rs.getString(colIndex)));
 									cell.setCellStyle(decimalStyle);
 								} else {
