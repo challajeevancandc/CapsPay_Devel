@@ -49,6 +49,7 @@ Ext.define('CapsPay.view.adminview.system.zipcodes.ZipCodesForm', {
             fieldLabel: 'Zip',
             width: '25%',
             maxWidth: 200,
+            allowBlank: false,
             //labelWidth: 30,
             maxLength: 10,
             name: 'zipCode',
