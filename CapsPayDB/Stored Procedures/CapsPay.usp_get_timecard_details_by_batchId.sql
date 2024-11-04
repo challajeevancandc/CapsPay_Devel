@@ -3,7 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
-CREATE PROCEDURE CapsPay.usp_get_process_payroll_details
+CREATE PROCEDURE CapsPay.usp_get_timecard_details_by_batchId
     @P_Batch_Id BIGINT,
     @P_Timecard_Header_Id BIGINT,
     @P_Output_Id TINYINT
@@ -49,14 +49,14 @@ BEGIN
                tch.Start_Of_Week AS startOfWeek,
                tch.Eor_Employee_Id AS eorEmployeeId,
                emp_type.Employee_Type_Id AS employeeTypeId,
-			   sched_occ_header.Description AS occDesc,
+               sched_occ_header.Description AS occDesc,
                sched_occ_header.Occ_Code AS occCode,
                sched_occ.Description AS dayOccDesc,
                sched_occ.Occ_Code AS dayOccCode,
                stxt.Comment AS notes,
                tch.Rate_Units AS rateUnit,
-               tcg.Union_Local_Id AS unionLocalId,
-               tcg.Union_Id AS unionId,
+               --tcg.Union_Local_Id AS unionLocalId,
+               --tcg.Union_Id AS unionId,
                un.Description AS unionDescription,
                tcd.G_Guarantee_Hours AS dayGuaranteeHours,
                tcd.G_Is_Apply_Grace_Period_1 AS isApplyGracePeriod1,
@@ -66,8 +66,8 @@ BEGIN
                tcd.G_Is_Ndb AS isNdb,
                tcd.G_Time_Ndb_In AS ndbIn,
                tcd.G_Time_Ndb_Out AS ndbOut,
-               G_Is_Walking_M1 AS isWalkingMeal1,
-               G_Is_Walking_M2 AS isWalkingMeal2,
+               tcd.G_Is_Walking_M1 AS isWalkingMeal1,
+               tcd.G_Is_Walking_M2 AS isWalkingMeal2,
                tcd.Tk1_Val AS tk1Value,
                tcd.Tk2_Val AS tk2Value,
                tcd.Tk3_Val AS tk3Value,
@@ -84,7 +84,7 @@ BEGIN
                tch.Project_Location_Id AS projectLocationId,
                loc_tch.Loc_Name AS projectLocationName,
                tcd.Project_Location_Id AS dayProjectLocationId,
-               tcg.Work_State AS dayworkLocation,
+               ISNULL(proj_loc.State, loc.Loc_State) AS dayworkLocation,
                loc.Loc_Name AS dayProjectLocationName,
                tcd.G_Time_In AS timeIn,
                tcd.G_Time_Out AS [timeOut],
@@ -111,19 +111,16 @@ BEGIN
             INNER JOIN CapsPay.Tc_Timecard_Day tcd
                 ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
                    AND tcd.Is_Deleted = 0
-            INNER JOIN CapsPay.Tc_Timecard_Gross tcg
-                ON tcg.Timecard_Header_Id = tcd.Timecard_Header_Id
-                   AND tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
-                   AND tcg.Is_Deleted = 0
             INNER JOIN CapsPay.Cl_Project proj
                 ON pb.Project_Id = proj.Project_Id
                    AND proj.Is_Deleted = 0
-            INNER JOIN CapsPay.Cl_Project_Location proj_loc
-                ON proj_loc.Project_Location_Id = tcg.Project_Location_Id
-                   AND proj_loc.Is_Deleted = 0
-            INNER JOIN CapsPay.Su_Location loc
-                ON loc.Location_Id = tcg.Location_Id
+            LEFT JOIN CapsPay.Su_Location loc
+                ON loc.Location_Id = tcd.Location_Id
                    AND loc.Is_Deleted = 0
+            LEFT JOIN CapsPay.Cl_Project_Location proj_loc
+                ON proj_loc.Project_Location_Id = tcd.Project_Location_Id
+                   AND proj_loc.Is_Deleted = 0
+                   AND proj_loc.Project_Id = proj.Project_Id
             INNER JOIN CapsPay.Su_Location loc_tch
                 ON loc_tch.Location_Id = tch.Location_Id
                    AND loc_tch.Is_Deleted = 0
@@ -133,20 +130,17 @@ BEGIN
             INNER JOIN CapsPay.Aa_Employee_Type emp_type
                 ON emp_type.Employee_Type_Id = emp.Employee_Type_Id
                    AND emp_type.Is_Deleted = 0
-            INNER JOIN CapsPay.Em_Occupation occ
-                ON tcg.Occupation_Id = occ.Occupation_Id
-                   AND occ.Is_Deleted = 0
             INNER JOIN CapsPay.Em_Occupation occ_header
                 ON tch.Occupation_Id = occ_header.Occupation_Id
                    AND occ_header.Is_Deleted = 0
             INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ
-                ON occ.Schedule_Occupation_Id = sched_occ.Schedule_Occupation_Id
+                ON tcd.Schedule_Occupation_Id = sched_occ.Schedule_Occupation_Id
                    AND sched_occ.Is_Deleted = 0
             INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ_header
                 ON occ_header.Schedule_Occupation_Id = sched_occ_header.Schedule_Occupation_Id
                    AND sched_occ_header.Is_Deleted = 0
             INNER JOIN CapsPay.Ax_Union_Local un
-                ON un.Union_Local_Id = tcg.Union_Local_Id
+                ON un.Union_Local_Id = tch.Union_Local_Id
                    AND un.Is_Deleted = 0
             LEFT JOIN CapsPay.Su_Hire_Location hire_loc
                 ON hire_loc.Hire_Location_Id = tch.Hire_Location_Id
