@@ -37,7 +37,7 @@
         select tax_type_id as taxTypeId from capspay.Pr_Tax_Type  with (nolock)  where tax_type='80-000-0000-FIT-000' and country='CA';
     </select>
 
-    <update id="reduceUsTaxforCanada" parameterType="java.util.Map" >
+    <update id="reduceUSTaxBasedOnCanada" parameterType="java.util.Map" >
 
         EXEC CapsPay.usp_gtn_reduce_us_taxes_based_on_canada_taxes #{invoiceGroupId}, #{updateUser}
 
