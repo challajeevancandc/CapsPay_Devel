@@ -100,4 +100,6 @@ public interface CrewTimecardDao {
 	void calculateNonDiscretionaryGrossforOverTime(Long timecardHeaderId,Integer updatedUser);
 
 	Map<Object, Object> getIgnorePremiumOt(Long batchId);
+
+	int checkTimecardModified(Long timecardHeaderId, String updateDatetime);
 }

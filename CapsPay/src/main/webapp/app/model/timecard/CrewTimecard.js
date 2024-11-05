@@ -220,5 +220,8 @@ Ext.define('CapsPay.model.timecard.CrewTimecard', {
 	}, {
 		name: 'source',
 		type: 'string'
+	}, {
+		name: 'updateDatetime',
+		type: 'string'
 	}]
 });
