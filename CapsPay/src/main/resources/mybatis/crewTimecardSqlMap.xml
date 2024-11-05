@@ -571,5 +571,14 @@
 		JOIN CapsPay.Cl_Client cl WITH (NOLOCK) ON cl.Client_Id = cp.Client_Id
 		WHERE pb.Batch_Id=#{batchId}
 	</select>
+	<select id="checkTimecardModified" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT
+			iif(Updated_On > #{updateDatetime}, 1, 0) AS isTimecardModifed
+		FROM
+			CapsPay.Tc_Timecard_Header with (NOLOCK)
+		WHERE
+			Timecard_Header_Id = #{timecardHeaderId}
+		  and Is_Deleted = 0
+	</select>
 
 </mapper>

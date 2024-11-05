@@ -5481,6 +5481,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				}
 
 				crewTimecardData.timecardDayList = timecardDayList;
+				crewTimecardData.updateDatetime =me.crewTimecardData.updateDatetime;
 				//console.log(timecardDayList);
 				var change = false;
 				for (var i = 0; i < timecardDayList.length; i++ ) {
@@ -5770,6 +5771,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						me.isStartOfWeekChanged = 0;
 						me.crewTimecardData = responseObj;
 						me.timecardHeaderId = me.crewTimecardData.timecardHeaderId;
+						//me.crewTimecardData.updateDatetime = responseObj.updateDatetime;
+
 					//	Helper.saveAPILog('SaveOrUpdateCrewTimecard', 'Success',"TimecardHeaderId: " + me.timecardHeaderId ,Helper._loginData!==undefined?Helper._loginData.userId:"");
 						if (Helper.isClientUser() && Helper.isCommercialClient()) {
 							me.showTotalFlag = 0;
