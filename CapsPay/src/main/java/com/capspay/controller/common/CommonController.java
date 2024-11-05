@@ -357,10 +357,10 @@ public class CommonController extends ErrorHandlingController {
 		else if("printedCheckUpload".equalsIgnoreCase(templateName)){
 			url=environment.getProperty("FMS_BASE_URL") + URLConstants.GET_PRE_SIGNED_URL_FOR_CHECK+"?sourceAppName="+appName;
 		}
-
-		 else if("payRollBackUPUpload".equalsIgnoreCase(templateName)){
-	url=environment.getProperty("FMS_BASE_URL") + URLConstants.GET_PRE_SIGNED_URL_FOR_PAYROLLBACKUP+"?sourceAppName="+appName;
+		else if("payRollBackUPUpload".equalsIgnoreCase(templateName)){
+			url=environment.getProperty("FMS_BASE_URL") + URLConstants.GET_PRE_SIGNED_URL_FOR_PAYROLLBACKUP+"?sourceAppName="+appName;
 		}
+		commonDao.saveScheduleJobLog(params,jobType, params+": uploadStep1API URL :"+url);
 		try {
 			headers.put("Authorization", "Bearer " + token);
 			headers.put("Accept", "application/json");
@@ -371,12 +371,21 @@ public class CommonController extends ErrorHandlingController {
 			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
 			logger.debug(objectMapper.writeValueAsString(responseVO));
-			generatePreSignedURLResponseVO = objectMapper.convertValue(responseVO.getResult(), GeneratePreSignedURLResponseVO.class);
-			Map<String, String> headersFromFms = this.getFMSHeaders(httpResponse.getAllHeaders(),jobType,params);
-			generatePreSignedURLResponseVO.setHeaders(headersFromFms);
-			
+			if (httpResponse.getStatusLine().getStatusCode() == 200) {
+				generatePreSignedURLResponseVO = objectMapper.convertValue(responseVO.getResult(), GeneratePreSignedURLResponseVO.class);
+				Map<String, String> headersFromFms = this.getFMSHeaders(httpResponse.getAllHeaders(), jobType, params);
+				generatePreSignedURLResponseVO.setHeaders(headersFromFms);
+				commonDao.saveScheduleJobLog(params,jobType, params+": PreSignedURL generated successfully"+""+generatePreSignedURLResponseVO.getPresignedUrl());
+			}else {
+				if(responseVO !=null && responseVO.getError()!=null){
+					commonDao.saveScheduleJobLog(params,jobType, params+": Failed to get PreSignedURL in FMS- Reason: "+responseVO.getError().getMessage());
+				}
+				else{
+					commonDao.saveScheduleJobLog(params,jobType, params+": Failed to get PreSignedURL in FMS- Reason: "+httpResponse.getStatusLine().getReasonPhrase());
+				}
+			}
 		} catch (Exception e) {
-			commonDao.saveScheduleJobLog(params,jobType, "Error in generating presignedURL  :"+e.getMessage());
+			commonDao.saveScheduleJobLog(params,jobType, params+": Error in generating presignedURL  :"+e.getMessage());
 			throw e;
 		}
 		return generatePreSignedURLResponseVO;
