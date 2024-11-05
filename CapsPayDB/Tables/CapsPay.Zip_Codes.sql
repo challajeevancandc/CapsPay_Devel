@@ -24,5 +24,5 @@ SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Zip_Codes] )
 GO
 
 ALTER TABLE [CapsPay].[Zip_Codes] WITH NOCHECK ADD CONSTRAINT [FK_Zip_Codes_Location_Id_Su_Location] FOREIGN KEY ([Location_Id]) REFERENCES [CapsPay].[Su_Location] ([Location_Id])
-GO
+
 GO
