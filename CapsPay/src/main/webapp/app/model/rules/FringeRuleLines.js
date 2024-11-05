@@ -161,5 +161,17 @@ Ext.define('CapsPay.model.rules.FringeRuleLines', {
 	},{
 		name : 'isShowOnCheckStub',
 		type : 'int'
+	}, {
+		name : 'fullShiftInHoursFrom',
+		type : 'int'
+	}, {
+		name : 'fullShiftHoursUpto',
+		type : 'int'
+	}, {
+		name : 'partialShiftInHoursFrom',
+		type : 'int'
+	}, {
+		name : 'partialShiftHoursUpto',
+		type : 'int'
 	}]
 });
