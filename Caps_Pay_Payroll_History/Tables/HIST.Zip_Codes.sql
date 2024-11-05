@@ -12,6 +12,7 @@ CREATE TABLE [HIST].[Zip_Codes]
 [Created_By] [int] NULL,
 [Update_Count] [int] NULL,
 [Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL
+[Updated_By] [int] NULL,
+[Record_Inserted_Date] [datetime] NOT NULL CONSTRAINT [DF_Zip_Codes_Record_Inserted_Date]  DEFAULT (getdate())
 ) ON [PRIMARY]
 GO
