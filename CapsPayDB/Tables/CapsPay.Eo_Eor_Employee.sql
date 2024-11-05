@@ -70,7 +70,7 @@ CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Eor_Loan_Out_Corp_Id_Status_Is_Del
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee] ([Is_Deleted]) INCLUDE ([Agent_Id], [Employee_Type_Id], [Eor_Employee_Id], [Eor_Employee_Master_Id], [Eor_Hire_Date], [Eor_Id], [Eor_Loan_Out_Corp_Id], [Is_Pay_To_Agent], [Pay_Frequency], [Status], [Is_Expense_On_Sep_Check],[Is_Direct_Deposit]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Is_Deleted_Eor_Employee_Master_Id] ON [CapsPay].[Eo_Eor_Employee] ([Is_Deleted], [Eor_Employee_Master_Id]) INCLUDE ([Eor_Employee_Id]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Is_Deleted_Eor_Employee_Master_Id] ON [CapsPay].[Eo_Eor_Employee] ([Is_Deleted], [Eor_Employee_Master_Id]) INCLUDE ([Eor_Employee_Id], [status], [Is_Direct_Deposit], [Employee_Type_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Is_Direct_Deposit_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee] ([Is_Direct_Deposit], [Is_Deleted]) INCLUDE ([Eor_Employee_Id]) ON [PRIMARY]
 GO
