@@ -116,7 +116,7 @@ BEGIN
             ON cti.Country = COALESCE(proj_loc.Country, loc.Country)
                AND loc.Loc_State = cti.Province_Abbreviation
         INNER JOIN CapsPay.Pr_Tax_Type tax
-            ON tax.country = loc.Country
+            ON tax.Country = loc.Country
                AND tax.State = loc.Loc_State
     WHERE ps.Is_Deleted = 0
           AND tcg.Is_Taxable = 1
@@ -182,6 +182,7 @@ BEGIN
             ON cti.Country = COALESCE(proj_loc.Country, loc.Country)
         INNER JOIN CapsPay.Ps_Eor_Tax tax
             ON tax.Timecard_Header_Id = tch.Timecard_Header_Id
+               AND tax.Country = cti.Country
                AND tax.Is_Deleted = 0
     WHERE ps.Is_Deleted = 0
           AND tce.Is_Taxable = 1
@@ -247,6 +248,7 @@ BEGIN
             ON cti.Country = COALESCE(proj_loc.Country, loc.Country)
         INNER JOIN CapsPay.Ps_Eor_Tax tax
             ON tax.Timecard_Header_Id = tch.Timecard_Header_Id
+               AND tax.Country = cti.Country
                AND tax.Is_Deleted = 0
     WHERE ps.Is_Deleted = 0
           AND tco.Is_Taxable = 1
