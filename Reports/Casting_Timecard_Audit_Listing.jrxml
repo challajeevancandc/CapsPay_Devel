@@ -313,7 +313,7 @@ $P{pUserId}]]>
 		</groupFooter>
 	</group>
 	<group name="cssn">
-		<groupExpression><![CDATA[$F{cssn}]]></groupExpression>
+		<groupExpression><![CDATA[$F{cssn}+$F{cempname}]]></groupExpression>
 		<groupHeader>
 			<band/>
 		</groupHeader>
@@ -426,7 +426,7 @@ $P{pUserId}]]>
 				<textFieldExpression><![CDATA[$F{cempname}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="f4fa8d0b-7eb6-419d-a0e7-9ae203cf52b6" isPrintRepeatedValues="false" x="118" y="0" width="55" height="11"/>
+				<reportElement uuid="f4fa8d0b-7eb6-419d-a0e7-9ae203cf52b6" x="118" y="0" width="55" height="11"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>

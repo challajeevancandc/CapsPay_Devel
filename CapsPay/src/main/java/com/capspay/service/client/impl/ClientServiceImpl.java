@@ -3,17 +3,13 @@ package com.capspay.service.client.impl;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 import java.util.*;
-import java.util.stream.Collectors;
-
-import com.capspay.dao.projects.PayrollInputDao;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.client.ClientDao;
@@ -478,19 +474,19 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			
 			for (Filter filter : filterList) {
 				if ("clientName".equals(filter.getProperty())) {
-					filterParams.append(" AND (t1.client_name LIKE '%" + filter.getValue() + "%' OR t1.am_customer_num LIKE '%" + filter.getValue() + "%')");	
+					filterParams.append(" AND (t1.client_name LIKE '%" ).append(filter.getValue()).append("%' OR t1.aka_name LIKE '%").append(filter.getValue()).append("%')");
 				} else if ("clientType".equals(filter.getProperty())) {
-					filterParams.append(" AND clt.client_type LIKE '%" + filter.getValue() + "%'");	
+					filterParams.append(" AND clt.client_type LIKE '%" ).append(filter.getValue()).append("%'");
 				} else if ("amDepartment".equals(filter.getProperty())) {
-					filterParams.append(" AND dpt.department_name LIKE '%" + filter.getValue() + "%'");	
+					filterParams.append(" AND dpt.department_name LIKE '%" ).append(filter.getValue()).append("%'");
 				} else if ("userIdPrefix".equals(filter.getProperty())) {
-					filterParams.append(" AND t1.user_id_prefix LIKE '%" + filter.getValue() + "%'");	
+					filterParams.append(" AND t1.user_id_prefix LIKE '%" ).append(filter.getValue()).append("%'");
 				} else if ("amCustomerNum".equals(filter.getProperty())) {
-					filterParams.append(" AND t1.am_customer_num LIKE '%" + filter.getValue() + "%'");	
+					filterParams.append(" AND t1.am_customer_num LIKE '%" ).append(filter.getValue()).append("%'");
 				} else if ("clientParent".equals(filter.getProperty())) {
-					filterParams.append(" AND pcl.Am_Customer_Num LIKE '%" + filter.getValue() + "%'");	
+					filterParams.append(" AND pcl.Am_Customer_Num LIKE '%" ).append(filter.getValue()).append("%'");
 				} else if ("akaName".equals(filter.getProperty())) {
-					filterParams.append(" AND t1.aka_name LIKE '%" + filter.getValue() + "%'");	
+					filterParams.append(" AND t1.aka_name LIKE '%" ).append(filter.getValue()).append("%'");
 				}
 			}
 		} else {

@@ -30,8 +30,11 @@ import com.capspay.dto.timecard.TimecardHeaderDto;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.io.FileUtils;
-import org.apache.commons.lang.RandomStringUtils;
-import org.apache.commons.lang.StringUtils;
+
+import org.apache.commons.lang3.RandomStringUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
+
 import org.joda.time.DateTime;
 import org.json.simple.JSONObject;
 import org.slf4j.Logger;
@@ -1172,6 +1175,9 @@ public class TimecardController extends ErrorHandlingController {
 		if(!directory.exists()) {
 		   directory.mkdir();
 		}
+		FileOutputStream fos = null;
+		ZipOutputStream zos = null;
+		ReadableByteChannel chh = null;
 		try {
 			List<FileInputDto> filesList = new ArrayList<>();
 			// Fetching File List by passing batchId
@@ -1185,26 +1191,28 @@ public class TimecardController extends ErrorHandlingController {
 					throw new Exception("File not avaliable in IPCP");
 				}
 				URL linkFile = new URL(result);
-			    ReadableByteChannel chh = Channels.newChannel(linkFile.openStream());
+			    chh = Channels.newChannel(linkFile.openStream());
 			    File resFile = new File(directory,fileCreate.getUploadFileName() + ".pdf");
-				FileOutputStream fos = new FileOutputStream(resFile);
+				fos = new FileOutputStream(resFile);
 				fos.getChannel().transferFrom(chh, 0, Long.MAX_VALUE);
-				fos.close();
-				chh.close();
+
 			}
 			if (filesList.size() > 0) {
 			    zipFileName = "TCReview_"+batchId+"_"+ userId + "_" + DateTime.now().toString("yyyyMMddHHmmss") +".zip";
-				FileOutputStream fos = new FileOutputStream(environment.getProperty("FILESERVER_OUTPATH") + zipFileName);
-				ZipOutputStream zos = new ZipOutputStream(fos);
+
+				String pattern = ".*[a-zA-Z].*";
+				if(!zipFileName.matches(pattern)){
+					throw new Exception("Invalid File name");
+				}
+				fos = new FileOutputStream(escapeHtml(environment.getProperty("FILESERVER_OUTPATH")) + zipFileName);
+				zos = new ZipOutputStream(fos);
 				for (int i = 0; i < filesList.size(); i++) {
 					String uploadFileName = filesList.get(i).getUploadFileName()+".pdf";			
 					File file = new File(directory, uploadFileName);
 					// ZIP Creation
 					CommonUtil.addReportsToZipFile(uploadFileName, file, zos);
 					file.delete();		
-				}				
-				zos.close();
-				fos.close();
+				}
 			}
 			FileUtils.deleteDirectory(directory);		
 			return zipFileName;
@@ -1215,6 +1223,16 @@ public class TimecardController extends ErrorHandlingController {
 				throw new Exception(e.getMessage());
 			}else
 			throw new Exception("Error while downloading file");
+		}finally {
+			if(fos != null) {
+				fos.close();
+			}
+			if(zos != null) {
+				zos.close();
+			}
+			if(chh != null) {
+				chh.close();
+			}
 		}
 	}
 	@RequestMapping(value = "/timecardController/saveAPILog", method = RequestMethod.GET,headers = "Accept=application/json")

@@ -30,7 +30,7 @@ import com.capspay.utils.SourceUtil;
 import com.capspay.utils.VenueInterfaceStatusEnum;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -471,6 +471,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
                 }
                 // Caclulate fringes
                 Integer result = -1;
+
                 if ("ACCR-PAYOUT".equalsIgnoreCase(hourTimecardDto.getBatchType())) {
                     result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), true, false);
                     if (result < 0) {

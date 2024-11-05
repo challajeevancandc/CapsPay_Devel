@@ -20,7 +20,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
-import org.apache.commons.lang.exception.ExceptionUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -449,6 +449,7 @@ public class PayCalcServiceImpl implements PayCalcService {
                         gtnCalculationDao.saveOrUpdateEorTaxes(eorTax);
                     });
                 });
+
             } else {
                 logger.info("No PayCalc data found in the response.");
                 commonDao.saveAPILog("processPayCalcResponse", "No PayCalc data found in the response", "Response Error message is = "+response.getErrorStatus().getErrorMessage(), userId + "");
@@ -479,5 +480,16 @@ public class PayCalcServiceImpl implements PayCalcService {
         return obfuscatedEmployeeId ^ GtnConstants.XOR_KEY;
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void reduceUSTaxBasedOnCanada(Long invGrpId, Integer userId) {
+        try {
+            commonDao.saveAPILog("updateUSTaxForCanada", "Started Updating US tax for Canada", "", userId+"");
+            payCalcDAO.reduceUSTaxBasedOnCanada(invGrpId, userId);
+            commonDao.saveAPILog("processPayCalcResponse", "Updating US tax for Canada", "US Fed and State tax has been updated successfully for Invoice Group = "+invGrpId, userId+"");
+        } catch (Exception e) {
+            logger.error("Exception in updateUSTaxForCanada : " + e.getMessage(), e);
+            commonDao.saveAPILog("updateUSTaxForCanada", "Exception in updateUSTaxForCanadafor Invoice Group = "+invGrpId, "Exception occurred in updateUSTaxForCanada " + ExceptionUtils.getStackTrace(e), userId + "");
+        }
+    }
 
 }

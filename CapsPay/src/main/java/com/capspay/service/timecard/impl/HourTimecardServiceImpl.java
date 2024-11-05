@@ -1,20 +1,10 @@
 package com.capspay.service.timecard.impl;
 
-import static com.capspay.utils.HtgConstants.HOMESTATE;
-
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Collections;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
-import com.businessobjects.report.web.json.JSONArray;
 import com.capspay.controller.timecard.HourTimecardController;
+import com.capspay.dao.batch.TimecardDao;
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.EorEmployeeDao;
+import com.capspay.dao.eor.TimecardMessageDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.ProjectEmployeeDao;
 import com.capspay.dao.setup.ContractUnionDao;
@@ -22,14 +12,31 @@ import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.timecard.HtgCalculationDao;
-import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.combo.ContractUnionComboDto;
+import com.capspay.dto.common.MessageDto;
+import com.capspay.dto.eor.EorEmployeeDataDto;
+import com.capspay.dto.htg.HtgStateMinimumWage;
+import com.capspay.dto.projects.BatchDefaultsDto;
 import com.capspay.dto.projects.BatchGrossDefaultHeaderDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
 import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.system.LocationDto;
-import com.capspay.dto.timecard.*;
+import com.capspay.dto.timecard.CrewTimecardHeaderDto;
+import com.capspay.dto.timecard.HomeStateDto;
+import com.capspay.dto.timecard.HomeStateForBDDto;
+import com.capspay.dto.timecard.HourTimecardDto;
+import com.capspay.dto.timecard.HourTimecardGrossDto;
+import com.capspay.dto.timecard.HourTimecardTrackingKeysDto;
+import com.capspay.dto.timecard.ModifiedTimecardTrackingKeysDto;
+import com.capspay.dto.timecard.ProjectEmployeeForTimecardDto;
+import com.capspay.dto.timecard.TaxOverrideDto;
+import com.capspay.dto.timecard.TimecardDayDto;
+import com.capspay.dto.timecard.TimecardGrossDto;
+import com.capspay.dto.timecard.TimecardHeaderDto;
+import com.capspay.dto.timecard.TimecardHeaderStatusDto;
+import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
+import com.capspay.dto.timecard.TimecardTrackingKeysDto;
 import com.capspay.model.batch.TaxOverride;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.eor.TimecardMessage;
@@ -39,33 +46,6 @@ import com.capspay.model.projects.ProjectEmployeeOccupation;
 import com.capspay.model.setup.Contract;
 import com.capspay.model.setup.ContractUnionSchedule;
 import com.capspay.model.setup.PaymentType;
-import com.capspay.utils.TimecardHeaderStatusUtils;
-import org.apache.commons.lang.exception.ExceptionUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.env.Environment;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-
-import com.capspay.dao.batch.TimecardDao;
-import com.capspay.dao.common.CommonDao;
-import com.capspay.dao.eor.TimecardMessageDao;
-import com.capspay.dao.timecard.CrewTimecardDao;
-import com.capspay.dao.timecard.HourTimecardDao;
-import com.capspay.dao.timecard.HtgCalculationDao;
-import com.capspay.dto.common.MessageDto;
-import com.capspay.dto.htg.HtgStateMinimumWage;
-import com.capspay.dto.projects.BatchDefaultsDto;
-import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
-import com.capspay.dto.timecard.*;
-import com.capspay.model.batch.TaxOverride;
-import com.capspay.model.client.ClientEmployee;
-import com.capspay.model.eor.TimecardMessage;
-import com.capspay.model.projects.ProjectEmployee;
-import com.capspay.model.projects.ProjectEmployeeOccupation;
 import com.capspay.model.timecard.TimecardDay;
 import com.capspay.model.timecard.TimecardGross;
 import com.capspay.model.timecard.TimecardHeader;
@@ -75,30 +55,35 @@ import com.capspay.service.htg.HtgService;
 import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.HourTimecardService;
-import com.capspay.utils.*;
+import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.CommonUtil;
+import com.capspay.utils.DateUtil;
+import com.capspay.utils.EmailService;
+import static com.capspay.utils.HtgConstants.HOMESTATE;
+import com.capspay.utils.SourceUtil;
+import com.capspay.utils.TimecardHeaderStatusUtils;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.apache.poi.ss.formula.atp.Switch;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Collections;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import org.apache.commons.lang.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.text.SimpleDateFormat;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.util.*;
-import java.util.stream.Collectors;
-
-import static com.capspay.utils.HtgConstants.HOMESTATE;
 
 @Service(value = "hourTimecardService")
 @Transactional
@@ -1375,7 +1360,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 			Map<String, Object> paramsObj = new HashMap<String, Object>();
 			paramsObj = new HashMap<String, Object>();
-			paramsObj.put("timecardHeaderId", hourTimecardDto.getTimecardHeaderId());
+			paramsObj.put("timecardHeaderId", timecardHeaderDto.getTimecardHeaderId());
 			deleteTimecardMessages(paramsObj);
 
 			List<HourTimecardGrossDto> hourTimecardGrossList = new ArrayList<>();
@@ -1636,9 +1621,10 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				commonDao.saveAPILog(methodName, "getUpdatedTimecardGross", "No Active Batch default found for this  timecard: "+ hourTimecardDto.getTimecardHeaderId()  +" kindly check the batch default configuration", hourTimecardDto.getUpdateUser() + "");
 			}
 
-			if (isEscapeHourtimecard != 1)
+			if (isEscapeHourtimecard != 1) {
 				hourTimecardDto.setWorkedHoursTotal(hourTimecardDto.getPaidGross());
 				hourTimecardDto.setHourTimecardGrossList(hourTimecardGrossList);
+			}
 			return hourTimecardDto;
 		} catch (Exception e) {
 			TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();

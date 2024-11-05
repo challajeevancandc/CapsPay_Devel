@@ -221,9 +221,9 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 							if(addMemberToOrgResponse == null || addMemberToOrgResponse.getErrors() != null){
 								message.setLength(0);
 								message.append(addMemberToOrgResponse == null ? "Error contacting Studio+. 400 Error."
-										: "Error while adding coordinators to folders of the client "+clientName+" for below reason\n");
+										: "Error while adding coordinators to folders of the client ".concat(clientName).concat(" for below reason \n"));
 								for(int i=0; i<addMemberToOrgResponse.getErrors().length; i++) {
-									message.append("-  "+addMemberToOrgResponse.getErrors()[i].getMessage()+"\n");
+									message.append("-  ").append(addMemberToOrgResponse.getErrors()[i].getMessage()).append("\n");
 									logger.info(addMemberToOrgResponse.getErrors()[i].getMessage());
 								}
 								commonDao.saveAPILog(methodName, "Studio", "Coordinator Not Added to "+project.getProjectName(), updateUser.toString());
@@ -266,9 +266,9 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 							if(removeMemberToOrgResponse == null || removeMemberToOrgResponse.getErrors()!=null) {
 								message.setLength(0);
 								message.append(removeMemberToOrgResponse == null ? "Error contacting Studio+. 400 Error."
-										: "Error while removing coordinators from folders of the client "+clientName+" for below reason \n");
+										: "Error while removing coordinators from folders of the client ".concat(clientName).concat(" for below reason \n"));
 								for(int i=0; i<removeMemberToOrgResponse.getErrors().length; i++) {
-									message.append("-  "+removeMemberToOrgResponse.getErrors()[i].getMessage()+"\n");
+									message.append("-  ").append(removeMemberToOrgResponse.getErrors()[i].getMessage()).append("\n");
 									logger.info(removeMemberToOrgResponse.getErrors()[i].getMessage());
 								}
 								commonDao.saveAPILog(methodName, "Studio", "Coordinator Not Removed from "+project.getProjectName(), updateUser.toString());

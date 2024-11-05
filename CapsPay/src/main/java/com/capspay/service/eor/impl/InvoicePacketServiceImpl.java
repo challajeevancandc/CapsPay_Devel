@@ -2,6 +2,7 @@ package com.capspay.service.eor.impl;
 
 
 import java.io.File;
+import java.net.URLEncoder;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -12,8 +13,8 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.beanutils.BeanUtils;
-import org.apache.commons.io.CopyUtils;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringEscapeUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.json.simple.parser.JSONParser;
 import org.json.simple.parser.ParseException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,7 +33,6 @@ import com.capspay.dao.reports.ReportGroupDetailDao;
 import com.capspay.dao.reports.SubmitReportDao;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.combo.ReportComboDto;
-import com.capspay.dto.eor.BatchAuditEntryDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.quartz.schedule.CreateOrgServiceV2;
@@ -446,8 +446,9 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			}
 			if(obj.get("BatchId") != null) {
 				map.put(obj.get("BatchId").toString(), preInvoiceAuditDto.getBatchList());
-					studioPlusMap.put("MetaAttributes", metaAttributes);
-			}if(obj.get("Batch") != null) {
+				studioPlusMap.put("MetaAttributes", metaAttributes);
+			}
+			if(obj.get("Batch") != null) {
 				map.put(obj.get("Batch").toString(), preInvoiceAuditDto.getBatchId());
 			}
 			if(obj.get("OfficeId") != null) {
@@ -541,7 +542,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 	private String getReportName(Integer projectId, Integer reportGroupId, Long invoiceGroupId, String clName, String projectName) throws Exception {
 		String collatedName = null;
 		List<ReportGroupAutomationDetailDto> automationDetail = gtnCalculationService.getReportGroupAutomationDetailList(projectId, reportGroupId);
-		if (automationDetail.size() == 0) {
+		if (automationDetail.isEmpty()) {
 			// If not reports set up under report group
 			String errorMessage = "No reports are configured for idProject " + projectId + " - idReportGroup " + reportGroupId;
 			commonDao.saveScheduleJobLog(invoiceGroupId+"", jobType, errorMessage);
@@ -552,14 +553,14 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				String clientName = this.prepareClientName(dataFromDbForReports);
 				projectName = this.prepareProjectName(dataFromDbForReports);
 				PreInvoiceAuditDto dataFromDbForReport  = null;
-				if(!dataFromDbForReports.isEmpty()) {
+				if(dataFromDbForReports!=null && !dataFromDbForReports.isEmpty()) {
 					dataFromDbForReport  = dataFromDbForReports.get(0);
 					if(dataFromDbForReports.size() > 1) {
 						dataFromDbForReport.setBatchList(",");
 					}
 				}
 
-				collatedName = ReportUtil.getCollatedNameNew(clientName, projectName, dataFromDbForReport.getInvoiceList(), false, dataFromDbForReport.getBatchList(), invoiceGroupId);
+				collatedName = ReportUtil.getCollatedNameNew(clientName, projectName, dataFromDbForReport!=null ? dataFromDbForReport.getInvoiceList(): "", false, dataFromDbForReport!=null?dataFromDbForReport.getBatchList():"", invoiceGroupId);
 			} else {
 				collatedName = ReportUtil.getCollatedName(automationDetail.get(0).getProjectName(), invoiceGroupId, true);
 			}
@@ -618,7 +619,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 					
 			fileName = reportName + "_"+batchId+"_"+fileDetails.getInvoiceGroupId();
 			String pattern = ".*\\d+.*";
-			if(!fileName.toString().matches(pattern)){
+			if(!fileName.matches(pattern)){
 				throw new Exception("Invalid file name");
 			}
 			Map<String, String> parameters = new LinkedHashMap<String, String>();
@@ -635,17 +636,25 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			submitReportService.buildReport(parameters);
 			
 			preInvoiceAuditDto.setRpName(fileName);
-			fileDetails.setFileName(fileName);
+
+			fileDetails.setFileName(StringEscapeUtils.escapeHtml4(fileName));
+
 			preInvoiceAuditDto.setClientId(Integer.parseInt(clientId));
 			preInvoiceAuditDto.setProjectId(Integer.parseInt(projectId));
 			commonDao.saveScheduleJobLog(paramId, jobType,"prepare meta deta for project "+preInvoiceAuditDto.getProjectId()+" for batch "+batchId);
 			this.prepareUploadMetaData(preInvoiceAuditDto, fileDetails);
 			
+
 			commonDao.saveScheduleJobLog(paramId, jobType, fileName+"Upload Started for batch "+batchId);
 			responseMap = uploadAPIService.uploadCall(fileDetails, fileDetails.getInvoiceAuditMetadataMap(), responseMap, authResponse);
+			commonDao.saveScheduleJobLog(paramId, jobType, URLEncoder.encode(fileName)+StringEscapeUtils.escapeHtml4("Upload Started for batch ")+StringEscapeUtils.escapeHtml4(batchId));			responseMap = uploadAPIService.uploadCall(fileDetails, fileDetails.getInvoiceAuditMetadataMap(), responseMap, authResponse);
 			if(responseMap != null) {
-				commonDao.saveScheduleJobLog(paramId, jobType, fileName+"Upload Completed for batch "+batchId);
-				commonDao.uploadReportFileReference(fileDetails.getInvoiceGroupId().longValue(),responseMap.get("FileRefId").getFileRefId(),reportID,fileName,Integer.parseInt(environment.getProperty("CAPSPAY_SCHEDULER").trim()));
+				commonDao.saveScheduleJobLog(paramId, jobType, StringEscapeUtils.escapeHtml4(fileName)+"Upload Completed for batch "+batchId);
+				String scheduler=environment.getProperty("CAPSPAY_SCHEDULER");
+				if(scheduler==null || scheduler.isEmpty()){
+					throw new IllegalArgumentException("CAPSPAY_SCHEDULER is not configured in environment properties file.");
+				}
+				commonDao.uploadReportFileReference(fileDetails.getInvoiceGroupId().longValue(),responseMap.get("FileRefId").getFileRefId(),reportID,fileName,Integer.parseInt(scheduler.trim()));
 			}
 
 			commonDao.saveScheduleJobLog(paramId, jobType,reportName+" for batch "+batchId+ "Finished");

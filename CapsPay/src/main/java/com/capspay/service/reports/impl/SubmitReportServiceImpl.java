@@ -4,6 +4,7 @@ import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
+import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileInputStream;
@@ -12,6 +13,9 @@ import java.io.FileOutputStream;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.StringReader;
+import java.io.StringWriter;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -21,6 +25,7 @@ import java.nio.file.StandardCopyOption;
 import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
 import java.sql.Time;
 import java.sql.Types;
 import java.text.SimpleDateFormat;
@@ -45,11 +50,17 @@ import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.io.IOUtils;
-import org.apache.commons.lang.StringEscapeUtils;
-import org.apache.commons.lang.StringUtils;
-import org.apache.commons.lang.exception.ExceptionUtils;
+import org.apache.commons.lang3.StringEscapeUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.ibatis.mapping.ParameterMap;
+import org.apache.poi.hssf.usermodel.HSSFWorkbook;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellStyle;
+import org.apache.poi.ss.usermodel.DataFormat;
 import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.joda.time.DateTime;
@@ -1595,10 +1606,62 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						commonDao.saveAPILog(methodName,"BuildStoredProcedureReport", printFile+"Telemax report placed in the path : "+outDir , report.getUserId());
 					}
 					workbook.write(out);
-					workbook.close();					
-					
-				}
-				else {
+					workbook.close();
+				} else if ("XLS".equalsIgnoreCase(reportFormat) && rs != null) {
+					try {
+						Workbook workbook = new HSSFWorkbook();
+						Sheet sheet = workbook.createSheet(uniqueFilename);
+						CellStyle decimalStyle = workbook.createCellStyle();
+						DataFormat format = workbook.createDataFormat();
+						if(auditRow.getReportNameId().equalsIgnoreCase("Cost_Code_Export__EP_XLS_")) {
+							decimalStyle.setDataFormat(format.getFormat("0.00##"));
+						}
+						int rowIndex = 0;
+						int columnCount = rs.getMetaData().getColumnCount();
+						int skipColumnIndex = 2;
+						Row headerRow = sheet.createRow(rowIndex++);
+						int headerColIndex = 0;
+						for (int colIndex = 1; colIndex <= columnCount; colIndex++) {
+							if (colIndex == skipColumnIndex && auditRow.getReportNameId().equalsIgnoreCase("Cost_Code_Export__EP_XLS_")) {
+								continue; // Skip this column
+							}
+							Cell cell = headerRow.createCell(headerColIndex++);
+							cell.setCellValue(rs.getMetaData().getColumnName(colIndex));
+						}
+						while (rs.next()) {
+							Row row = sheet.createRow(rowIndex++);
+							int dataColIndex = 0;
+							for (int colIndex = 1; colIndex <= columnCount; colIndex++) {
+								if (colIndex == skipColumnIndex && auditRow.getReportNameId().equalsIgnoreCase("Cost_Code_Export__EP_XLS_")	) {
+									continue;
+								}
+								Cell cell = row.createCell(dataColIndex++);
+								if (colIndex == 13 && auditRow.getReportNameId().equalsIgnoreCase("Cost_Code_Export__EP_XLS_")) {
+									cell.setCellValue(Double.parseDouble(rs.getString(colIndex)));
+									cell.setCellStyle(decimalStyle);
+								} else {
+									String value = rs.getString(colIndex);
+									cell.setCellValue(value != null ? value : "");
+								}
+							}
+						}
+						FileOutputStream fileOut = new FileOutputStream(
+								new File(environment.getProperty("FILESERVER_OUTPATH")+"/"+printFile));
+						commonDao.saveAPILog(methodName,"BuildStoredProcedureReport", printFile+" Report placed in the path : "+fileOut , report.getUserId());
+						if(report.getReportCode()!=null && report.getReportCode().contains("TELEMAX")) {
+							FileOutputStream outDir = new FileOutputStream(
+									new File(baseDir+"/"+printFile));
+							workbook.write(outDir);
+							commonDao.saveAPILog(methodName,"BuildStoredProcedureReport", printFile+"Telemax report placed in the path : "+outDir , report.getUserId());
+						}
+						workbook.write(fileOut);
+						commonDao.saveAPILog(methodName,"BuildStoredProcedureReport", "Check report format : "+reportFormat , report.getUserId());
+						workbook.close();
+					} catch (IOException e) {
+						e.printStackTrace();
+						throw new IOException("Error while writing to XLS file: " + e.getMessage());
+					}
+				} else {
 					commonDao.saveAPILog(methodName,"BuildStoredProcedureReport", "Check report format : "+reportFormat , report.getUserId());
 					while (rs.next()) {
 						bfw.write("CSV".equalsIgnoreCase(reportFormat) ? removeTrailingSpaces(rs.getString(1)) : rs.getString(1));
@@ -1633,7 +1696,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			results.put("reportAuditId", auditRow.getReportAuditId() + EMPTY_STRING);
 			results.put("fileExt", paramsCopy.get("fileExt"));
 
-			}
+		}
 		  catch (Exception e) {
 			buildStart.setEndTime();
 			//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
@@ -1660,9 +1723,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 			IOUtils.closeQuietly(bfw);
 		}
-
 		return results;
-		
 	 }
 
 	private static String removeTrailingSpaces(String input) {
@@ -1755,7 +1816,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Override
 	public File displayReportNew(String tcReportName, Integer userId, String reportName,  HttpServletResponse response) {
-		reportName = StringEscapeUtils.escapeHtml(reportName);
+		reportName = StringEscapeUtils.escapeHtml4(reportName);
 		logger.info("Entry into displayReportNew " , reportName);
 		Deque<ReportEvent> reportEvents = new ArrayDeque<ReportEvent>();
 		SubmitReportAuditDto auditRow = new SubmitReportAuditDto();

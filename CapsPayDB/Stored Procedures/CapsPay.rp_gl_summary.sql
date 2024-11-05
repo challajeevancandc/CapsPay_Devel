@@ -3,10 +3,12 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 CREATE PROCEDURE [CapsPay].[rp_gl_summary]
-    @P_Invoice_Group_Id BIGINT,
-    @P_Eor_Id TINYINT,
-    @P_User_Id INT,
-	@P_Aggregate_By VARCHAR(50)
+    @P_Invoice_Group_From BIGINT,
+    @P_Invoice_Group_To BIGINT,
+    @P_Invoice_From BIGINT,
+    @P_Invoice_To BIGINT,
+    @P_Eor TINYINT,
+    @P_User_Id INT
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -15,31 +17,31 @@ BEGIN
     DECLARE @V_User_Name VARCHAR(8000);
     DECLARE @V_Eor_Name VARCHAR(8000);
     DECLARE @V_Logo_Path VARCHAR(8000);
-    DECLARE @V_Print_Params VARCHAR(MAX);
+    DECLARE @V_Param_String VARCHAR(MAX);
     DECLARE @Report_name VARCHAR(10);
-	DECLARE @ParamStr VARCHAR(8000);
+    
 
-	IF @P_Invoice_Group_Id = ''
-        SET @P_Invoice_Group_Id = NULL;
+    --IF @P_Invoice_Group_Id = ''
+    --    SET @P_Invoice_Group_Id = NULL;
 
- --  check parameters
-      --  ---------------------------
-      IF isnull((@P_Aggregate_By), '') = ''
-        SET @P_Aggregate_By= 'Category'
+    ----  check parameters
+    ----  ---------------------------
+    --IF ISNULL((@P_Aggregate_By), '') = ''
+    --    SET @P_Aggregate_By = 'Category';
 
 
     SET @V_Eor_Name =
     (
         SELECT Corp_Name
         FROM CapsPay.Aa_Eor
-        WHERE Eor_Id = @P_Eor_Id
+        WHERE Eor_Id = @P_Eor
               AND Is_Deleted = 0
     );
     SET @V_Logo_Path =
     (
         SELECT ISNULL(CONVERT(VARCHAR, Logo_Path), '')
         FROM CapsPay.Aa_Eor
-        WHERE Eor_Id = @P_Eor_Id
+        WHERE Eor_Id = @P_Eor
               AND Is_Deleted = 0
     );
     SET @V_User_Name =
@@ -50,49 +52,65 @@ BEGIN
               AND usr.Is_Deleted = 0
     );
 
-    IF @P_Invoice_Group_Id IS NOT NULL
-    BEGIN
-        SET @V_Print_Params = CONCAT(@V_Print_Params, 'Invoice Group : ', CONVERT(VARCHAR, @P_Invoice_Group_Id));
-    END;
-    ELSE
-        SET @V_Print_Params = CONCAT(@V_Print_Params, ';    ');
 
+    IF @P_Invoice_Group_From IS NOT NULL
+    BEGIN
+        SET @V_Param_String = CONCAT(@V_Param_String, 'Invoice Group: ', @P_Invoice_Group_From);
+
+        IF @P_Invoice_Group_From IS NOT NULL
+           AND @P_Invoice_Group_To != @P_Invoice_Group_From
+            SET @V_Param_String = CONCAT(@V_Param_String, ' to ', @P_Invoice_Group_From, ';    ');
+        ELSE
+            SET @V_Param_String = CONCAT(@V_Param_String, ';    ');
+    END;
+
+    IF @P_Invoice_From IS NOT NULL
+    BEGIN
+        SET @V_Param_String = CONCAT(@V_Param_String, 'Invoice Number: ', @P_Invoice_From);
+
+        IF @P_Invoice_To IS NOT NULL
+           AND @P_Invoice_To != @P_Invoice_From
+            SET @V_Param_String = CONCAT(@V_Param_String, ' to ', @P_Invoice_To, ';    ');
+        ELSE
+            SET @V_Param_String = CONCAT(@V_Param_String, ';    ');
+    END;
 
     DROP TABLE IF EXISTS #details;
 
     CREATE TABLE #details
     (
-        Client_Number VARCHAR(15),
-        Invoice_Num BIGINT,
-        Category VARCHAR(50),
-        Cost_Code VARCHAR(20),
-        Amount DECIMAL(20, 6),
-        Description VARCHAR(100),
-        Eor_Name VARCHAR(50),
-        Logo_Path VARCHAR(200),
-        User_Name VARCHAR(300)
+        client_number VARCHAR(15),
+        invoice_num BIGINT,
+        category VARCHAR(50),
+        cost_code VARCHAR(20),
+        amount DECIMAL(20, 6),
+        eor_name VARCHAR(50),
+        logo_path VARCHAR(200),
+        user_name VARCHAR(300),
+        description VARCHAR(100)
     );
     INSERT INTO #details
     (
-        Client_Number,
-        Invoice_Num,
-        Category,
-        Cost_Code,
-        Amount,
-        Eor_Name,
-        Logo_Path,
-        User_Name,
-        Description
+        client_number,
+        invoice_num,
+        category,
+        cost_code,
+        amount,
+        eor_name,
+        logo_path,
+        user_name,
+        description
     )
     SELECT cl.Am_Customer_Num,
            inv.Invoice_Num,
-           CONCAT(ct.Cat_Type, '-', ct.Description) Category,
+           --CONCAT(ct.Cat_Type, '-', ct.Description)
+           ct.Cat_Type Category,
            tcg.Tk1_Val,
            tcg.G_Gross,
            @V_Eor_Name AS Eor_Name,
            @V_Logo_Path AS logo_path,
            @V_User_Name AS User_Name,
-           'Gross'
+           payty.Description
     FROM CapsPay.Pr_Invoice_Group ig
         INNER JOIN CapsPay.Pr_Invoice inv
             ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
@@ -106,6 +124,8 @@ BEGIN
         INNER JOIN CapsPay.Tc_Timecard_Gross tcg
             ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
                AND tcg.Is_Deleted = 0
+        INNER JOIN CapsPay.Pr_Pay_Type payty
+            ON tcg.Pay_Type_Id = payty.Pay_Type_Id
         INNER JOIN CapsPay.Cl_Project proj
             ON pb.Project_Id = proj.Project_Id
                AND proj.Is_Deleted = 0
@@ -127,31 +147,49 @@ BEGIN
             ON cgd.Cat_Type_Id = ct.Cat_Type_Id
                AND cl.Eor_Id = ct.Eor_Id
                AND ct.Is_Deleted = 0
-    WHERE ig.Invoice_Group_Id = @P_Invoice_Group_Id
-          AND ig.Is_Deleted = 0;
+    WHERE ig.Is_Deleted = 0
+          AND ig.Eor_Id = @P_Eor
+          AND
+          (
+              @P_Invoice_Group_From IS NULL
+              OR
+              (
+                  ig.Invoice_Group_Id >= @P_Invoice_Group_From
+                  AND ig.Invoice_Group_Id <= @P_Invoice_Group_To
+              )
+          )
+          AND
+          (
+              @P_Invoice_From IS NULL
+              OR
+              (
+                  inv.Invoice_Num >= @P_Invoice_From
+                  AND inv.Invoice_Num <= @P_Invoice_To
+              )
+          );
 
 
     INSERT INTO #details
     (
-        Client_Number,
-        Invoice_Num,
-        Category,
-        Cost_Code,
-        Amount,
-        Eor_Name,
-        Logo_Path,
-        User_Name,
-        Description
+        client_number,
+        invoice_num,
+        category,
+        cost_code,
+        amount,
+        eor_name,
+        logo_path,
+        user_name,
+        description
     )
     SELECT cl.Am_Customer_Num,
            inv.Invoice_Num,
-           CONCAT(ct.Cat_Type, '-', ct.Description) Category,
+           ct.Cat_Type Category,
            tcg.Tk1_Val,
            tcg.Expense_Amount,
            @V_Eor_Name AS Eor_Name,
            @V_Logo_Path AS logo_path,
            @V_User_Name AS User_Name,
-           'Gross'
+           payty.Description
     FROM CapsPay.Pr_Invoice_Group ig
         INNER JOIN CapsPay.Pr_Invoice inv
             ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
@@ -165,6 +203,8 @@ BEGIN
         INNER JOIN CapsPay.Tc_Expense tcg
             ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
                AND tcg.Is_Deleted = 0
+        INNER JOIN CapsPay.Pr_Pay_Type payty
+            ON tcg.Pay_Type_Id = payty.Pay_Type_Id
         INNER JOIN CapsPay.Cl_Project proj
             ON pb.Project_Id = proj.Project_Id
                AND proj.Is_Deleted = 0
@@ -186,30 +226,48 @@ BEGIN
             ON cgd.Cat_Type_Id = ct.Cat_Type_Id
                AND cl.Eor_Id = ct.Eor_Id
                AND ct.Is_Deleted = 0
-    WHERE ig.Invoice_Group_Id = @P_Invoice_Group_Id
-          AND ig.Is_Deleted = 0;
+    WHERE ig.Is_Deleted = 0
+          AND ig.Eor_Id = @P_Eor
+          AND
+          (
+              @P_Invoice_Group_From IS NULL
+              OR
+              (
+                  ig.Invoice_Group_Id >= @P_Invoice_Group_From
+                  AND ig.Invoice_Group_Id <= @P_Invoice_Group_To
+              )
+          )
+          AND
+          (
+              @P_Invoice_From IS NULL
+              OR
+              (
+                  inv.Invoice_Num >= @P_Invoice_From
+                  AND inv.Invoice_Num <= @P_Invoice_To
+              )
+          );
 
     INSERT INTO #details
     (
-        Client_Number,
-        Invoice_Num,
-        Category,
-        Cost_Code,
-        Amount,
-        Eor_Name,
-        Logo_Path,
-        User_Name,
-        Description
+        client_number,
+        invoice_num,
+        category,
+        cost_code,
+        amount,
+        eor_name,
+        logo_path,
+        user_name,
+        description
     )
     SELECT cl.Am_Customer_Num,
            inv.Invoice_Num,
-           CONCAT(ct.Cat_Type, '-', ct.Description) Category,
+           ct.Cat_Type Category,
            tcg.Tk1_Val,
            tcg.Other_Pay_Total_Gross,
            @V_Eor_Name AS Eor_Name,
            @V_Logo_Path AS logo_path,
            @V_User_Name AS User_Name,
-           'Gross'
+           payty.Description
     FROM CapsPay.Pr_Invoice_Group ig
         INNER JOIN CapsPay.Pr_Invoice inv
             ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
@@ -223,6 +281,8 @@ BEGIN
         INNER JOIN CapsPay.Tc_Other_Pay tcg
             ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
                AND tcg.Is_Deleted = 0
+        INNER JOIN CapsPay.Pr_Pay_Type payty
+            ON tcg.Pay_Type_Id = payty.Pay_Type_Id
         INNER JOIN CapsPay.Cl_Project proj
             ON pb.Project_Id = proj.Project_Id
                AND proj.Is_Deleted = 0
@@ -244,30 +304,48 @@ BEGIN
             ON cgd.Cat_Type_Id = ct.Cat_Type_Id
                AND cl.Eor_Id = ct.Eor_Id
                AND ct.Is_Deleted = 0
-    WHERE ig.Invoice_Group_Id = @P_Invoice_Group_Id
-          AND ig.Is_Deleted = 0;
+    WHERE ig.Is_Deleted = 0
+          AND ig.Eor_Id = @P_Eor
+          AND
+          (
+              @P_Invoice_Group_From IS NULL
+              OR
+              (
+                  ig.Invoice_Group_Id >= @P_Invoice_Group_From
+                  AND ig.Invoice_Group_Id <= @P_Invoice_Group_To
+              )
+          )
+          AND
+          (
+              @P_Invoice_From IS NULL
+              OR
+              (
+                  inv.Invoice_Num >= @P_Invoice_From
+                  AND inv.Invoice_Num <= @P_Invoice_To
+              )
+          );
 
     INSERT INTO #details
     (
-        Client_Number,
-        Invoice_Num,
-        Category,
-        Cost_Code,
-        Amount,
-        Eor_Name,
-        Logo_Path,
-        User_Name,
-        Description
+        client_number,
+        invoice_num,
+        category,
+        cost_code,
+        amount,
+        eor_name,
+        logo_path,
+        user_name,
+        description
     )
     SELECT cl.Am_Customer_Num,
            inv.Invoice_Num,
-           CONCAT(ct.Cat_Type, '-', ct.Description) Category,
+           ct.Cat_Type Category,
            tcg.Tk1_Val_Fringe,
            tcg.Amount,
            @V_Eor_Name AS Eor_Name,
            @V_Logo_Path AS logo_path,
            @V_User_Name AS User_Name,
-           'Miscellaneous & Advances'
+           dedty.Deduction_Type
     FROM CapsPay.Pr_Invoice_Group ig
         INNER JOIN CapsPay.Pr_Invoice inv
             ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
@@ -281,6 +359,8 @@ BEGIN
         INNER JOIN CapsPay.Tc_Timecard_Billing_Deduction tcg
             ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
                AND tcg.Is_Deleted = 0
+        INNER JOIN CapsPay.Pr_Deduction_Type dedty (NOLOCK)
+            ON tcg.Deduction_Type_Id = dedty.Deduction_Type_Id
         INNER JOIN CapsPay.Cl_Project proj
             ON pb.Project_Id = proj.Project_Id
                AND proj.Is_Deleted = 0
@@ -302,31 +382,49 @@ BEGIN
             ON cgd.Cat_Type_Id = ct.Cat_Type_Id
                AND cl.Eor_Id = ct.Eor_Id
                AND ct.Is_Deleted = 0
-    WHERE ig.Invoice_Group_Id = @P_Invoice_Group_Id
-          AND ig.Is_Deleted = 0;
+    WHERE ig.Is_Deleted = 0
+          AND ig.Eor_Id = @P_Eor
+          AND
+          (
+              @P_Invoice_Group_From IS NULL
+              OR
+              (
+                  ig.Invoice_Group_Id >= @P_Invoice_Group_From
+                  AND ig.Invoice_Group_Id <= @P_Invoice_Group_To
+              )
+          )
+          AND
+          (
+              @P_Invoice_From IS NULL
+              OR
+              (
+                  inv.Invoice_Num >= @P_Invoice_From
+                  AND inv.Invoice_Num <= @P_Invoice_To
+              )
+          );
 
 
     INSERT INTO #details
     (
-        Client_Number,
-        Invoice_Num,
-        Category,
-        Cost_Code,
-        Amount,
-        Eor_Name,
-        Logo_Path,
-        User_Name,
-        Description
+        client_number,
+        invoice_num,
+        category,
+        cost_code,
+        amount,
+        eor_name,
+        logo_path,
+        user_name,
+        description
     )
     SELECT cl.Am_Customer_Num,
            inv.Invoice_Num,
-           CONCAT(ct.Cat_Type, '-', ct.Description) Category,
-           tcg.Tk1_Val_fringe,
+           ct.Cat_Type Category,
+           tcg.Tk1_Val_Fringe,
            tcg.Fringe_Amount,
            @V_Eor_Name AS Eor_Name,
            @V_Logo_Path AS logo_path,
            @V_User_Name AS User_Name,
-           'Union Fringes'
+           fty.Fringe_Type
     FROM CapsPay.Pr_Invoice_Group ig
         INNER JOIN CapsPay.Pr_Invoice inv
             ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
@@ -340,6 +438,11 @@ BEGIN
         INNER JOIN CapsPay.Tc_Fringe tcg
             ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
                AND tcg.Is_Deleted = 0
+        INNER JOIN CapsPay.Fr_Fringe_Line fln
+            ON tcg.Fr_Fringe_Line_Id = fln.Fr_Fringe_Line_Id
+               AND fln.Is_Bill_To_Client = 1
+        INNER JOIN CapsPay.Fr_Fringe_Type fty
+            ON fln.Fr_Fringe_Type_Id = fty.Fr_Fringe_Type_Id
         INNER JOIN CapsPay.Cl_Project proj
             ON pb.Project_Id = proj.Project_Id
                AND proj.Is_Deleted = 0
@@ -361,30 +464,48 @@ BEGIN
             ON cgd.Cat_Type_Id = ct.Cat_Type_Id
                AND cl.Eor_Id = ct.Eor_Id
                AND ct.Is_Deleted = 0
-    WHERE ig.Invoice_Group_Id = @P_Invoice_Group_Id
-          AND ig.Is_Deleted = 0;
+    WHERE ig.Is_Deleted = 0
+          AND ig.Eor_Id = @P_Eor
+          AND
+          (
+              @P_Invoice_Group_From IS NULL
+              OR
+              (
+                  ig.Invoice_Group_Id >= @P_Invoice_Group_From
+                  AND ig.Invoice_Group_Id <= @P_Invoice_Group_To
+              )
+          )
+          AND
+          (
+              @P_Invoice_From IS NULL
+              OR
+              (
+                  inv.Invoice_Num >= @P_Invoice_From
+                  AND inv.Invoice_Num <= @P_Invoice_To
+              )
+          );
 
     INSERT INTO #details
     (
-        Client_Number,
-        Invoice_Num,
-        Category,
-        Cost_Code,
-        Amount,
-        Eor_Name,
-        Logo_Path,
-        User_Name,
-        Description
+        client_number,
+        invoice_num,
+        category,
+        cost_code,
+        amount,
+        eor_name,
+        logo_path,
+        user_name,
+        description
     )
     SELECT cl.Am_Customer_Num,
            inv.Invoice_Num,
-           CONCAT(ct.Cat_Type, '-', ct.Description) Category,
+           ct.Cat_Type Category,
            tcg.Tk1_Val_Fringe,
            tcg.Amount,
            @V_Eor_Name AS Eor_Name,
            @V_Logo_Path AS logo_path,
            @V_User_Name AS User_Name,
-           'Employer Taxes'
+           taxty.Overhead_Type
     FROM CapsPay.Pr_Invoice_Group ig
         INNER JOIN CapsPay.Pr_Invoice inv
             ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
@@ -397,7 +518,9 @@ BEGIN
                AND tch.Is_Deleted = 0
         INNER JOIN CapsPay.Tc_Timecard_Billing_Tax tcg
             ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
-            AND tcg.Is_Deleted = 0
+               AND tcg.Is_Deleted = 0
+        LEFT JOIN CapsPay.Pr_Tax_Type taxty
+            ON tcg.Tax_Type_Id = taxty.Tax_Type_Id
         INNER JOIN CapsPay.Cl_Project proj
             ON pb.Project_Id = proj.Project_Id
                AND proj.Is_Deleted = 0
@@ -419,31 +542,48 @@ BEGIN
             ON cgd.Cat_Type_Id = ct.Cat_Type_Id
                AND cl.Eor_Id = ct.Eor_Id
                AND ct.Is_Deleted = 0
-
-    WHERE ig.Invoice_Group_Id = @P_Invoice_Group_Id
-          AND ig.Is_Deleted = 0;
+    WHERE ig.Is_Deleted = 0
+          AND ig.Eor_Id = @P_Eor
+          AND
+          (
+              @P_Invoice_Group_From IS NULL
+              OR
+              (
+                  ig.Invoice_Group_Id >= @P_Invoice_Group_From
+                  AND ig.Invoice_Group_Id <= @P_Invoice_Group_To
+              )
+          )
+          AND
+          (
+              @P_Invoice_From IS NULL
+              OR
+              (
+                  inv.Invoice_Num >= @P_Invoice_From
+                  AND inv.Invoice_Num <= @P_Invoice_To
+              )
+          );
 
     INSERT INTO #details
     (
-        Client_Number,
-        Invoice_Num,
-        Category,
-        Cost_Code,
-        Amount,
-        Eor_Name,
-        Logo_Path,
-        User_Name,
-        Description
+        client_number,
+        invoice_num,
+        category,
+        cost_code,
+        amount,
+        eor_name,
+        logo_path,
+        user_name,
+        description
     )
     SELECT cl.Am_Customer_Num,
            inv.Invoice_Num,
-           CONCAT(ct.Cat_Type, '-', ct.Description) Category,
+           ct.Cat_Type Category,
            tcg.Tk1_Val_Fringe,
            tcg.Amount,
            @V_Eor_Name AS Eor_Name,
            @V_Logo_Path AS logo_path,
            @V_User_Name AS User_Name,
-           'Handling Fees'
+           feeType.Description
     FROM CapsPay.Pr_Invoice_Group ig
         INNER JOIN CapsPay.Pr_Invoice inv
             ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
@@ -457,6 +597,8 @@ BEGIN
         INNER JOIN CapsPay.Tc_Timecard_Billing_Fee tcg
             ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
                AND tcg.Is_Deleted = 0
+        INNER JOIN CapsPay.Cf_Fee_Type feeType
+            ON tcg.Fee_Type_Id = feeType.Fee_Type_Id
         INNER JOIN CapsPay.Cl_Project proj
             ON pb.Project_Id = proj.Project_Id
                AND proj.Is_Deleted = 0
@@ -478,24 +620,42 @@ BEGIN
             ON cgd.Cat_Type_Id = ct.Cat_Type_Id
                AND cl.Eor_Id = ct.Eor_Id
                AND ct.Is_Deleted = 0
-    WHERE ig.Invoice_Group_Id = @P_Invoice_Group_Id
-          AND ig.Is_Deleted = 0;
+    WHERE ig.Is_Deleted = 0
+          AND ig.Eor_Id = @P_Eor
+          AND
+          (
+              @P_Invoice_Group_From IS NULL
+              OR
+              (
+                  ig.Invoice_Group_Id >= @P_Invoice_Group_From
+                  AND ig.Invoice_Group_Id <= @P_Invoice_Group_To
+              )
+          )
+          AND
+          (
+              @P_Invoice_From IS NULL
+              OR
+              (
+                  inv.Invoice_Num >= @P_Invoice_From
+                  AND inv.Invoice_Num <= @P_Invoice_To
+              )
+          );
 
     INSERT INTO #details
     (
-        Client_Number,
-        Invoice_Num,
-        Category,
-        Cost_Code,
-        Amount,
-        Eor_Name,
-        Logo_Path,
-        User_Name,
-        Description
+        client_number,
+        invoice_num,
+        category,
+        cost_code,
+        amount,
+        eor_name,
+        logo_path,
+        user_name,
+        description
     )
     SELECT cl.Am_Customer_Num,
            inv.Invoice_Num,
-           CONCAT(ct.Cat_Type, '-', ct.Description) Category,
+           ct.Cat_Type Category,
            tcg.Tk1_Val_Fringe,
            tcg.Amount,
            @V_Eor_Name AS Eor_Name,
@@ -536,22 +696,49 @@ BEGIN
             ON cgd.Cat_Type_Id = ct.Cat_Type_Id
                AND cl.Eor_Id = ct.Eor_Id
                AND ct.Is_Deleted = 0
-    WHERE ig.Invoice_Group_Id = @P_Invoice_Group_Id
-          AND ig.Is_Deleted = 0;
+    WHERE ig.Is_Deleted = 0
+          AND ig.Eor_Id = @P_Eor
+          AND
+          (
+              @P_Invoice_Group_From IS NULL
+              OR
+              (
+                  ig.Invoice_Group_Id >= @P_Invoice_Group_From
+                  AND ig.Invoice_Group_Id <= @P_Invoice_Group_To
+              )
+          )
+          AND
+          (
+              @P_Invoice_From IS NULL
+              OR
+              (
+                  inv.Invoice_Num >= @P_Invoice_From
+                  AND inv.Invoice_Num <= @P_Invoice_To
+              )
+          );
 
-    SELECT Client_Number AS clientNumber,
-           Invoice_Num invoiceNumber,
-           Category AS  category,
-           Cost_Code AS costCode,
-           Amount AS amount,
-           Eor_Name AS eorName,
-           Logo_Path AS logoPath,
-           User_Name AS userName,
-		   Description AS description
-    FROM #details;
+    SELECT client_number,
+           invoice_num,
+           category,
+           cost_code,
+           SUM(amount) Amount,
+           eor_name,
+           logo_path,
+           user_name
+    FROM #details
+    GROUP BY client_number,
+             invoice_num,
+             category,
+             cost_code,
+             eor_name,
+             logo_path,
+             user_name;
+
 
 END;
 GO
+
+
 
 
 

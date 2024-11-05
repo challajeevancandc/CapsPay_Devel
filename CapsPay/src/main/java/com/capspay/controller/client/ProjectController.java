@@ -10,8 +10,6 @@ import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import javax.annotation.Nullable;
 
 import com.capspay.quartz.schedule.vo.FileDataVO;
-import org.apache.commons.beanutils.BeanUtils;
-import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -232,6 +230,11 @@ public class ProjectController extends ErrorHandlingController {
 			//throw new Exception("error in getting project details for project "+paramId);
 		}
 		fileDataVO.setJobType(jobType);
+		Integer projectOrgId=fileDataVO.getProjectOrganizationId();
+		if(fileDataVO.getIsDeleted()==1 && CommonUtil.nullCheck(projectOrgId)>0){
+			createOrgServiceV2.deleteOrganizationsByOrgId(projectOrgId,authResp.getAccessToken(),paramId,jobType, String.valueOf(String.valueOf(fileDataVO.getCreatedBy())));
+			return;
+		}
 		if(CommonUtil.nullCheck(fileDataVO.getClientOrganizationId())>0) {
 			fileDataVO.setIsProjectRequest(true);
 		}

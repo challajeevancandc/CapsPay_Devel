@@ -2964,19 +2964,24 @@ SELECT     tcf.timecard_header_id,
                                AND d.is_dga = gross.is_dga_vacation
                                AND isnull(d.fringe_effective_date, '') = isnull(gross.fringe_effective_date, '');
 
+							   DROP TABLE IF EXISTS #tmp_GROSS_fringe_quantity
+							   CREATE TABLE #tmp_GROSS_fringe_quantity
+							   (timecard_header_id BIGINT,
+							   schedule_occupation_id BIGINT,
+							   GROSS_fringe_quantity DECIMAL(20,6))
 
-      SELECT timecard_header_id,
-             schedule_occupation_id,
-             is_dga,
-             MAX(gross_fringe_quantity) AS GROSS_fringe_quantity
-      INTO   #tmp_fr_quantity_GROSS
-      FROM   (SELECT     tcf.timecard_header_id,
+
+							   INSERT INTO #tmp_GROSS_fringe_quantity
+							   (
+							       timecard_header_id,
+							       schedule_occupation_id,
+							       GROSS_fringe_quantity
+							   )							  
+							   SELECT     tcf.timecard_header_id,
                          tcf.schedule_occupation_id,
                          --tcd.Timecard_Day_Id ,
-                         iif((frl.is_incl_vacation = 1
-                              AND frl.is_incl_holiday = 0
-                              AND frl.is_incl_gross = 0), 1, 0) AS is_dga,
                          SUM(ISNULL(tcf.fringe_quantity,0)) AS GROSS_fringe_quantity
+						
               FROM       CapsPay.Tc_Fringe tcf
               JOIN       (SELECT DISTINCT
                                  timecard_header_id
@@ -2994,6 +2999,9 @@ SELECT     tcf.timecard_header_id,
                                                       AND fr.is_deleted = 0
               WHERE      tcf.is_deleted = 0
               AND tcf.multiplier_code IN('GROSS','SCHWG','GROSSPEN')
+			  AND   iif((frl.is_incl_vacation = 1
+                              AND frl.is_incl_holiday = 0
+                              AND frl.is_incl_gross = 0), 1, 0)=0
               GROUP      BY
                description,
                tcf.fr_fringe_line_id,
@@ -3005,16 +3013,51 @@ SELECT     tcf.timecard_header_id,
                tcf.multiplier_code,
                tcf.fringe_rate,
                tcf.schedule_occupation_id,
-               tcf.timecard_header_id,
-               iif((frl.is_incl_vacation = 1
-                    AND frl.is_incl_holiday = 0
-                    AND frl.is_incl_gross = 0), 1, 0)) AS a
+               tcf.timecard_header_id
+
+							   DROP TABLE IF EXISTS #tmp_fr_quantity_GROSS
+
+			   CREATE TABLE #tmp_fr_quantity_GROSS
+							   (timecard_header_id BIGINT,
+							   schedule_occupation_id BIGINT,
+							   GROSS_fringe_quantity DECIMAL(20,6))
+INSERT INTO #tmp_fr_quantity_GROSS
+(
+    timecard_header_id,
+    schedule_occupation_id,
+    GROSS_fringe_quantity
+)
+SELECT  timecard_header_id,
+             schedule_occupation_id,           
+			 MAX(gross_fringe_quantity) AS GROSS_fringe_quantity 
+			FROM  (
+      SELECT timecard_header_id,
+             schedule_occupation_id,           
+			 gross_fringe_quantity AS GROSS_fringe_quantity    
+      FROM   #tmp_GROSS_fringe_quantity 
+	  WHERE gross_fringe_quantity>0) AS a
       GROUP  BY
         timecard_header_id,
-        schedule_occupation_id,
-        is_dga;
-		
-		
+        schedule_occupation_id
+
+INSERT INTO #tmp_fr_quantity_GROSS
+(
+    timecard_header_id,
+    schedule_occupation_id,
+    GROSS_fringe_quantity
+)
+SELECT  timecard_header_id,
+             schedule_occupation_id,           
+			 MIN(gross_fringe_quantity) AS GROSS_fringe_quantity 
+			FROM  (
+      SELECT timecard_header_id,
+             schedule_occupation_id,           
+			 gross_fringe_quantity AS GROSS_fringe_quantity    
+      FROM   #tmp_GROSS_fringe_quantity 
+	  WHERE gross_fringe_quantity<=0) AS a
+      GROUP  BY
+        timecard_header_id,
+        schedule_occupation_id		
       UPDATE Tcg
       SET    pay_amount = iif(isnull(tf.gross_fringe_quantity, 0) != 0, tf.gross_fringe_quantity, Tcg.pay_amount)
       FROM   #tmp_gross_results tcg
@@ -3022,7 +3065,7 @@ SELECT     tcf.timecard_header_id,
                                 schedule_occupation_id,
                                 MAX(gross_fringe_quantity) AS gross_fringe_quantity
                          FROM   #tmp_fr_quantity_GROSS
-                         WHERE  is_dga = 0
+                         --WHERE  is_dga = 0
                          GROUP  BY
                            timecard_header_id,
                            schedule_occupation_id
@@ -3033,7 +3076,7 @@ SELECT     tcf.timecard_header_id,
                                 schedule_occupation_id,
                                 MIN(gross_fringe_quantity) AS gross_fringe_quantity
                          FROM   #tmp_fr_quantity_GROSS
-                         WHERE  is_dga = 0
+                         --WHERE  is_dga = 0
                          GROUP  BY
                            timecard_header_id,
                            schedule_occupation_id

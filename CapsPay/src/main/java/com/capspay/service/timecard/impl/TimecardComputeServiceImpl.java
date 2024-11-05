@@ -1,67 +1,7 @@
 package com.capspay.service.timecard.impl;
 
-import static com.capspay.utils.ApplicationConstants.DATE_FORMAT;
-import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
-import static com.capspay.utils.ApplicationConstants.STR_NONE;
-import static com.capspay.utils.HtgConstants.ALL;
-import static com.capspay.utils.HtgConstants.ALL_WORKING_DAY;
-import static com.capspay.utils.HtgConstants.CLIENT_TYPE_COMMERCIAL;
-import static com.capspay.utils.HtgConstants.CLIENT_TYPE_FEATURE;
-import static com.capspay.utils.HtgConstants.HOURS_24;
-import static com.capspay.utils.HtgConstants.HOURS_40;
-import static com.capspay.utils.HtgConstants.HOURS_12;
-import static com.capspay.utils.HtgConstants.MINUTES_IN_HOUR;
-import static com.capspay.utils.HtgConstants.NUMBER_100;
-import static com.capspay.utils.HtgConstants.NUMBER_2;
-import static com.capspay.utils.HtgConstants.NUMBER_99;
-import static com.capspay.utils.HtgConstants.NUMBER_999;
-import static com.capspay.utils.HtgConstants.PAY_CODE_FLATG;
-import static com.capspay.utils.HtgConstants.PAY_CODE_GUAR;
-import static com.capspay.utils.HtgConstants.PAY_CODE_HALF;
-import static com.capspay.utils.HtgConstants.PAY_CODE_MCALL;
-import static com.capspay.utils.HtgConstants.PAY_CODE_WORKG;
-import static com.capspay.utils.HtgConstants.PAY_TYPE_OREG_CODE;
-import static com.capspay.utils.HtgConstants.PAY_TYPE_REG_CODE;
-import static com.capspay.utils.HtgConstants.RATE_UNIT_DAY;
-import static com.capspay.utils.HtgConstants.RATE_UNIT_HOUR;
-import static com.capspay.utils.HtgConstants.RATE_UNIT_WEEK;
-import static com.capspay.utils.HtgConstants.RULE_CALCULATIOCN_SAG7D;
-import static com.capspay.utils.HtgConstants.RULE_PAYMENT_DAILY_PREV;
-import static com.capspay.utils.HtgConstants.SATURDAY;
-import static com.capspay.utils.HtgConstants.SUNDAY;
-import static com.capspay.utils.HtgConstants.TC_STATUS_DOWN;
-import static com.capspay.utils.HtgConstants.TC_STATUS_HOA;
-import static com.capspay.utils.HtgConstants.TC_STATUS_HOL;
-import static com.capspay.utils.HtgConstants.TC_STATUS_HOL_NO_PAY;
-import static com.capspay.utils.HtgConstants.TC_STATUS_HOL_PAY;
-import static com.capspay.utils.HtgConstants.TC_STATUS_IDLE;
-import static com.capspay.utils.HtgConstants.TC_STATUS_TRAVEL;
-import static com.capspay.utils.HtgConstants.TC_STATUS_WORK;
-import static com.capspay.utils.HtgConstants.TC_TYPE_7DAY_SAG;
-import static com.capspay.utils.HtgConstants.TC_TYPE_VENUE;
-
-import java.lang.reflect.InvocationTargetException;
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 
 import com.capspay.dao.common.CommonDao;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import org.apache.commons.beanutils.BeanUtils;
-import org.apache.commons.beanutils.BeanUtilsBean;
-import org.apache.commons.lang.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import com.capspay.dao.setup.ContractDao;
 import com.capspay.dao.system.PayTypeMappingDao;
 import com.capspay.dao.timecard.HtgCalculationDao;
@@ -81,25 +21,47 @@ import com.capspay.dto.htg.HtgStateMinimumWage;
 import com.capspay.dto.htg.HtgTimecardDayDto;
 import com.capspay.dto.htg.HtgTimecardHeaderDto;
 import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
-import com.capspay.dto.setup.PaymentTypeDto;
-import com.capspay.dto.system.PayTypeMappingDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.OverlapingDaysDto;
 import com.capspay.dto.timecard.TimecardGrossDto;
-import com.capspay.model.rules.SOHRule;
-import com.capspay.model.system.PayTypeMapping;
 import com.capspay.service.htg.HtgService;
 import com.capspay.service.timecard.TimecardComputeService;
 import com.capspay.utils.ApplicationConstants;
+import static com.capspay.utils.ApplicationConstants.DATE_FORMAT;
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.ApplicationConstants.STR_NONE;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.HtgConstants;
+import static com.capspay.utils.HtgConstants.PAY_TYPE_REG_CODE;
+import static com.capspay.utils.HtgConstants.RATE_UNIT_WEEK;
+import static com.capspay.utils.HtgConstants.TC_STATUS_TRAVEL;
 import com.capspay.utils.HtgServiceHelper;
-
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.lang.reflect.InvocationTargetException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.apache.commons.beanutils.BeanUtils;
+import org.apache.commons.beanutils.BeanUtilsBean;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import static com.capspay.utils.HtgConstants.*;
 @Transactional(readOnly = true)
 @Service
 public class TimecardComputeServiceImpl implements TimecardComputeService {
@@ -119,6 +81,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 	String rulePaymentDaily = EMPTY_STRING;
 	String flat = EMPTY_STRING;
 	String band = EMPTY_STRING;
+
+	public static String SUNDAY = "SUN";
+	public static String SATURDAY = "SAT";
 	private BigDecimal weeklyBandLegth = BigDecimal.ZERO;
 
 	@Autowired
@@ -327,7 +292,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			String scaleRateWarning = "This contract has conditions for employees being paid at scale. Please be sure to adhere to these conditions or reach out to System Support if needed.";
 			Boolean isScaleRateWarning = false;
 
-			if (tch.getRateUnit().equals(HtgConstants.RATE_UNIT_DAY) || tch.getRateUnit().equals(HtgConstants.RATE_UNIT_WEEK)) {
+			if (tch.getRateUnit().equals(HtgConstants.RATE_UNIT_DAY) || tch.getRateUnit().equals(RATE_UNIT_WEEK)) {
 				payType = (timecardDay.getHourlyPayRate().compareTo(BigDecimal.ZERO) > 0) ? "TD" : "TH";
 			} else if (tch.getRateUnit().equals(HtgConstants.RATE_UNIT_HOUR)) {
 				payType = (timecardDay.getPayRate().compareTo(BigDecimal.ZERO) > 0) ? "TD" : "TH";
@@ -688,8 +653,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					|| (tcd.getIsHoliday() == 1 && cdRule != null && STR_NONE.equalsIgnoreCase(cdRule.getPayCode()))) {
 
 				if (tcd.getWorkStatus() == null) {
-					tcd.setWorkStatus(ApplicationConstants.EMPTY_STRING);
-					tcd.setWorkStatusDescription(ApplicationConstants.EMPTY_STRING);
+					tcd.setWorkStatus(EMPTY_STRING);
+					tcd.setWorkStatusDescription(EMPTY_STRING);
 				}
 				//Load state minimum call hours
 				tcd.setStateMinimumCallHours(getStateMinCallHours(tch.getUnionLocalId(),
@@ -1689,7 +1654,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							}
 						}
 					}
-					if (originalTch.getRateUnit().equals(HtgConstants.RATE_UNIT_DAY) || originalTch.getRateUnit().equals(HtgConstants.RATE_UNIT_WEEK)) {
+					if (originalTch.getRateUnit().equals(HtgConstants.RATE_UNIT_DAY) || originalTch.getRateUnit().equals(RATE_UNIT_WEEK)) {
 						dailyPayRate = (timecardDay.getHourlyPayRate().compareTo(BigDecimal.ZERO) > 0) ? timecardDay.getHourlyPayRate() : originalTch.getHourlyPayRate();
 						payType = (timecardDay.getHourlyPayRate().compareTo(BigDecimal.ZERO) > 0) ? "TD" : "TH";
 					} else if (originalTch.getRateUnit().equals(HtgConstants.RATE_UNIT_HOUR)) {
@@ -1814,7 +1779,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 		params.put("dayType", dayType);
 		params.put("detailDayType", detailDayType);
-		params.put("dayNumber", tcd.getGridConsecutiveDay() + ApplicationConstants.EMPTY_STRING);
+		params.put("dayNumber", tcd.getGridConsecutiveDay() + EMPTY_STRING);
 		params.put("dayOfWeek", dayOfWeek);
 		params.put("contractId", tch.getContractId());
 		params.put("unionId", tch.getUnionId());
@@ -1934,7 +1899,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 		Map<String, Object> params = new HashMap<String, Object>();
 
-		params.put("dayNumber", tcd.getGridConsecutiveDay() + ApplicationConstants.EMPTY_STRING);
+		params.put("dayNumber", tcd.getGridConsecutiveDay() + EMPTY_STRING);
 		params.put("dayOfWeek", dayOfWeek);
 		params.put("contractId", tch.getContractId());
 		params.put("unionId", tch.getUnionId());
@@ -2006,7 +1971,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 		Map<String, Object> params = new HashMap<String, Object>();
 
-		params.put("dayNumber", tcd.getGridConsecutiveDay() + ApplicationConstants.EMPTY_STRING);
+		params.put("dayNumber", tcd.getGridConsecutiveDay() + EMPTY_STRING);
 		params.put("dayOfWeek", dayOfWeek);
 		params.put("contractId", tch.getContractId());
 		params.put("unionId", tch.getUnionId());
@@ -2185,15 +2150,15 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 		rvRule.setDailyBand1(NUMBER_99);
 		rvRule.setPaymentDaily1(STR_NONE);
-		rvRule.setDurationDaily1(ApplicationConstants.EMPTY_STRING);
+		rvRule.setDurationDaily1(EMPTY_STRING);
 
 		rvRule.setDailyBand2(BigDecimal.ZERO);
 		rvRule.setPaymentDaily2(STR_NONE);
-		rvRule.setDurationDaily2(ApplicationConstants.EMPTY_STRING);
+		rvRule.setDurationDaily2(EMPTY_STRING);
 
 		rvRule.setDailyBand3(BigDecimal.ZERO);
 		rvRule.setPaymentDaily3(STR_NONE);
-		rvRule.setDurationDaily3(ApplicationConstants.EMPTY_STRING);
+		rvRule.setDurationDaily3(EMPTY_STRING);
 
 		return rvRule;
 	}

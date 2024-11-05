@@ -55,7 +55,7 @@ public class GLAccountServiceImpl extends ConcurrencyControllServiceUtility
 		sortParams = "t1.gl_acct " + sortDirection;
 	    }
 	    StringBuilder filterParams = getFilterParams(filter);
-	    return glAccountDao.getGLAccountList(page, startIndex, pageSize, sortParams.toString(), filterParams.toString());
+	    return glAccountDao.getGLAccountList(page, startIndex, pageSize, sortParams, filterParams.toString());
 	} catch (Exception e) {
 	    logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 	    throw e;

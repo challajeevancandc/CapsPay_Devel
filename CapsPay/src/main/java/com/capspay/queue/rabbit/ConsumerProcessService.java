@@ -21,12 +21,13 @@ import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.utils.*;
+
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
 import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.service.timecard.HourTimecardService;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -508,7 +509,7 @@ public class ConsumerProcessService {
 				TimecardPaidGrossHeaderDto timecardHeaderDto = mapper.readValue(messageData, TimecardPaidGrossHeaderDto.class);
 				hourTimecardDto = hourTimecardService.getUpdatedTimecardGross(timecardHeaderDto);
 				hourTimecardDto.setIsPaidGrossFlow(1);
-				if(hourTimecardDto.getHourTimecardGrossList() != null && !hourTimecardDto.getHourTimecardGrossList().isEmpty()) {
+				if(CommonUtil.nullCheck(hourTimecardDto.getCalcError()) == 0 && hourTimecardDto.getHourTimecardGrossList() != null && !hourTimecardDto.getHourTimecardGrossList().isEmpty()) {
 					hourTimecardDto = hourTimecardController.saveOrUpdateHourTimecard(hourTimecardDto);
 					TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
 					timecardPaidGrossHeaderDto.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
@@ -556,7 +557,7 @@ public class ConsumerProcessService {
 				emailService.sendEmail(toAddresses, ccAddresses, subject, msg.toString());
 			}else if(e.getMessage() != null && !e.getMessage().isEmpty()&& !(type.equalsIgnoreCase("TIMECARD")) && !(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_PAIDGROSS))) {
 					String toAddresses = environment.getProperty("BANK_LOCK_EMAIL");
-					if(e.getMessage().contains("has been locked") && e.getMessage().contains("while generating the next check sequence") && environment.getProperty("BANK_LOCK_EMAIL") != null && environment.getProperty("BANK_LOCK_EMAIL") != "") {
+					if(e.getMessage().contains("has been locked") && e.getMessage().contains("while generating the next check sequence") && environment.getProperty("BANK_LOCK_EMAIL") != null && !environment.getProperty("BANK_LOCK_EMAIL").isEmpty()) {
 						toAddresses = environment.getProperty("BANK_LOCK_EMAIL")  ;					        
 					}
 					String ccAddresses = EMPTY_STRING;

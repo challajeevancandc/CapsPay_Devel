@@ -57,4 +57,6 @@ public interface URLConstants {
 	String GET_ORG_LIST="/api/services/app/OrganizationUnit/GetOrganizationUnits";
 
 	String GET_CHILD_ORG_LIST_BY_PARENTID="/api/services/app/OrganizationUnit/GetOrganizationUnitsByParentId";
+
+	String DELETE_ORGANIZATION_BY_ORG_ID ="/api/services/app/OrganizationUnit/DeleteOrganizationUnitByID";
 }

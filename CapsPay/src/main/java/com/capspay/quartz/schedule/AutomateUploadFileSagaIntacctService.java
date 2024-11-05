@@ -7,7 +7,7 @@ import com.capspay.dto.eor.InvoiceNumberSageExportDto;
 import com.capspay.service.common.CommonService;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
-import org.apache.commons.lang.StringEscapeUtils;
+import org.apache.commons.lang3.StringEscapeUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -79,7 +79,7 @@ public class AutomateUploadFileSagaIntacctService {
                         orgnlMountFilePath = originalPathForPAI;
                     }
                     String destinationPath = environment.getProperty("MOUNT_PATH") + "sageExportFiles/";
-                    String destinationFileName = StringEscapeUtils.escapeHtml(invcDtls.getInvoiceNum() + "");
+                    String destinationFileName = StringEscapeUtils.escapeHtml4(invcDtls.getInvoiceNum() + "");
                     File sourceFolder = new File(orgnlMountFilePath + "CLIENTDISK/");
                     if (sourceFolder.isDirectory()) {
                         File[] files = sourceFolder.listFiles();

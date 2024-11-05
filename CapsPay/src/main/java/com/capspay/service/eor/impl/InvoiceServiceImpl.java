@@ -1,31 +1,5 @@
 package com.capspay.service.eor.impl;
 
-import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
-import static com.capspay.utils.ApplicationConstants.ERROR;
-import static com.capspay.utils.ApplicationConstants.STR_COMMA_SPACE;
-
-import java.io.File;
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.ResourceBundle;
-
-import javax.persistence.EntityManager;
-
-import org.apache.commons.lang.StringEscapeUtils;
-import org.apache.commons.lang.StringUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.context.annotation.Lazy;
-import org.springframework.core.env.Environment;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.InvoiceBalanceDao;
 import com.capspay.dao.eor.InvoiceDao;
@@ -36,7 +10,6 @@ import com.capspay.dto.eor.UnfinalizeInvoiceDto;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.projects.ClientCoordinatorEmailDto;
-import com.capspay.dto.setup.InvoiceDataVO;
 import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.model.gtn.InvoiceMessage;
 import com.capspay.queue.CommonProducer;
@@ -47,6 +20,27 @@ import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.ProcessTypeEnum;
+import org.apache.commons.lang3.StringEscapeUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.core.env.Environment;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.io.File;
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.ResourceBundle;
+
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.ApplicationConstants.STR_COMMA_SPACE;
 
 
 @Transactional
@@ -146,7 +140,7 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 
 			for (UnfinalizeInvoiceDto invoice : unfinalizeInvoiceList) {
 				try {
-					String fileName = StringEscapeUtils.escapeHtml(invoice.getInvoiceGroupId() + "_Checks.pdf");
+					String fileName = StringEscapeUtils.escapeHtml4(invoice.getInvoiceGroupId() + "_Checks.pdf");
 
 					File fxsPrintedCheck = new File(environment.getProperty("MOUNT_PATH") + "printedChecks/", fileName);
 					File tempChecks = new File(environment.getProperty("FILESERVER_CHK_OUTPATH"), fileName);

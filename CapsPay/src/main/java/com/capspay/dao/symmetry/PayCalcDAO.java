@@ -12,4 +12,6 @@ public interface PayCalcDAO {
 
     Integer getFedaralTaxTypeId ();
 
+    void reduceUSTaxBasedOnCanada (Long invoiceGroupId, Integer updateUser);
+
 }

@@ -65,7 +65,7 @@ public class AutomateTimecardCreationService {
 					
 					String attributes = input.getProject()+"_"+input.getPackageTrackingId();
 					try {
-						logger.debug("inserting into queue, payroll Id - "+input.getPayrollInputId());
+						logger.info("inserting into queue, payroll Id - "+input.getPayrollInputId());
 						gtnProducer.sendToQueue(input.getPayrollInputId()+"", ApplicationConstants.QUEUE_TYPE_TIMECARD, Priority.VERYHIGH, attributes, "");
 					} catch (Exception e) {
 						logger.error("Error message : " + e.getStackTrace());
