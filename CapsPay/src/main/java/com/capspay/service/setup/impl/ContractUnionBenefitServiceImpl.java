@@ -3,6 +3,7 @@ package com.capspay.service.setup.impl;
 import java.util.Date;
 import java.util.List;
 
+import com.capspay.utils.CommonUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -64,6 +65,16 @@ public class ContractUnionBenefitServiceImpl extends ConcurrencyControllServiceU
 			if (contractUnionBenefit.getContractUnionId() == null || contractUnionBenefit.getContractUnionId() == 0) {
 				contractUnionBenefit.setContractUnionId(null);
 			}
+			if ("".equals(CommonUtil.nullCheck(contractUnionBenefit.getRateGroup()))) {
+				contractUnionBenefit.setRateGroup(null);
+			}
+			if ("".equals(CommonUtil.nullCheck(contractUnionBenefit.getUnionCode()))) {
+				contractUnionBenefit.setUnionCode(null);
+			}
+			if ("".equals(CommonUtil.nullCheck(contractUnionBenefit.getProductionCode()))) {
+				contractUnionBenefit.setProductionCode(null);
+			}
+
 			contractUnionBenefit.setUpdateDatetime(new Date());
 			contractUnionBenefit = this.contractUnionBenefitDao.saveOrUpdateContractUnionBenefit(contractUnionBenefit);
 			BeanUtils.copyProperties(contractUnionBenefit, contractUnionBenefitDto);
