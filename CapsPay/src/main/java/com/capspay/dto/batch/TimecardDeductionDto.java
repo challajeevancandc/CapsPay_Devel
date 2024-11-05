@@ -449,5 +449,5 @@ public class TimecardDeductionDto implements Serializable {
     }
     public void setWireTemplateId(String wireTemplateId) {
         this.wireTemplateId = wireTemplateId;
-    })
+    }
 }
