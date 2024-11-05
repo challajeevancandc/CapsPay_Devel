@@ -1,3 +1,4 @@
+
 CREATE TABLE [CapsPay].[Zip_Codes]
 (
 [Zip_Code_Id] [smallint] NOT NULL IDENTITY(1,1) NOT FOR REPLICATION,
