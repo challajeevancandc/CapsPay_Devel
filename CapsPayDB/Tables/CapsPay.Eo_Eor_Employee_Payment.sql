@@ -34,7 +34,7 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Payment]
 --GO
 --ALTER TABLE [CapsPay].[Eo_Eor_Employee_Payment] ADD CONSTRAINT [PK_Eo_Eor_Employee_Payment] PRIMARY KEY CLUSTERED ([Eor_Employee_Payment_Id]) ON [PRIMARY]
 --GO
-CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Payment_Eor_Employee_Id_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_Payment] ([Eor_Employee_Id], [Is_Deleted]) INCLUDE ([Is_Paperless_Check_Stub]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Payment_Eor_Employee_Id_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_Payment] ([Eor_Employee_Id], [Is_Deleted]) INCLUDE ([Is_Paperless_Check_Stub], Split_By, Limit_Amount, Bank_Name, Bank_Route, Acct_Type, Bank_Acct, Sequence, Percent_Amount) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Payment_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_Payment] ([Is_Deleted]) INCLUDE ([Eor_Employee_Id], [Is_Paperless_Check_Stub]) ON [PRIMARY]
 GO
