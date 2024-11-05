@@ -172,8 +172,8 @@ BEGIN
             ON cti.Country = COALESCE(proj_loc.Country, loc.Country)
         INNER JOIN CapsPay.Ps_Eor_Tax tax
             ON tax.Timecard_Header_Id = tch.Timecard_Header_Id
-               AND tax.Is_Deleted = 0
                AND tax.Country = cti.Country
+               AND tax.Is_Deleted = 0
     WHERE ps.Is_Deleted = 0
           AND ps.Invoice_Group_Id = @P_Invoice_Group_Id
           AND tce.Is_Taxable = 1
