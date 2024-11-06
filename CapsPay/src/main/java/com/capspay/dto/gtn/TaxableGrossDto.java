@@ -83,6 +83,8 @@ public class TaxableGrossDto implements Serializable {
 
 	private BigDecimal overTimeWageHours;
 
+	private Integer isPaySheetPerTimecard;
+
 	public BigDecimal getOverTimeWageHours() {
 		return overTimeWageHours;
 	}
@@ -634,5 +636,13 @@ public class TaxableGrossDto implements Serializable {
 
 	public void setSumCanadaTaxableAmount(BigDecimal sumCanadaTaxableAmount) {
 		this.sumCanadaTaxableAmount = sumCanadaTaxableAmount;
+	}
+
+	public Integer getIsPaySheetPerTimecard() {
+		return isPaySheetPerTimecard;
+	}
+
+	public void setIsPaySheetPerTimecard(Integer isPaySheetPerTimecard) {
+		this.isPaySheetPerTimecard = isPaySheetPerTimecard;
 	}
 }

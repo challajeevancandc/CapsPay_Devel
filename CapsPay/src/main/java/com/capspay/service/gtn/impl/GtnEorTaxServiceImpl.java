@@ -83,6 +83,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 			int prevWorkPeriod = 0;
 			int prevWorkLocation = 0;
 			int firstWorkPeriod = 0;
+			Long prevTimecardHeaderId = null;
 			
 			// Load FCR
 			List<GtnFcrData> eorFcrList = gtnCalculationService.getEorFcrList(payDate);
@@ -93,7 +94,12 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 			
 			// Tax Override List
 			List<TaxOverrideAmountDto> taxOverrideAmountDetails = gtnCalculationService.getTaxOverrideAmountList(invoiceGroupId);
-			
+
+			//Retrieve check per timecard details
+			Integer checkPerTimecard = null;
+			if(grossList!=null && !grossList.isEmpty()) {
+				checkPerTimecard = grossList.get(0).getIsPaySheetPerTimecard();
+			}
 			if (grossList != null && !grossList.isEmpty()) {
 
 				Iterator<TaxableGrossDto> listIteror = grossList.iterator();
@@ -285,9 +291,10 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 						
 						while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId()) {
 							prevWorkPeriod = grossRow.getWorkPeriod();
+							prevTimecardHeaderId = grossRow.getTimecardHeaderId();
 							gtnData.setCalculatedTaxList(new ArrayList<GtnCalculatedTaxData>());
 							
-							while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() && prevWorkPeriod == grossRow.getWorkPeriod()) {
+							while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() && prevWorkPeriod == grossRow.getWorkPeriod()  && (prevTimecardHeaderId!=null && grossRow.getTimecardHeaderId()!=null && checkPerTimecard!=null && prevTimecardHeaderId.compareTo(grossRow.getTimecardHeaderId()) == 0 && checkPerTimecard.compareTo(1)==0)) {
 								
 								gtnData.setTimecardHeaderId(grossRow.getTimecardHeaderId());
 								gtnData.setWcCode(grossRow.getWcCode());
@@ -389,9 +396,9 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 							
 							prevWorkPeriod = grossRow.getWorkPeriod();
 							prevWorkLocation = grossRow.getLocationId();
-							
+							prevTimecardHeaderId = grossRow.getTimecardHeaderId();
 							resetData(gtnData);							
-							while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() && prevWorkPeriod == grossRow.getWorkPeriod()) {
+							while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() && prevWorkPeriod == grossRow.getWorkPeriod() && (prevTimecardHeaderId!=null && grossRow.getTimecardHeaderId()!=null && checkPerTimecard!=null && prevTimecardHeaderId.compareTo(grossRow.getTimecardHeaderId()) == 0 && checkPerTimecard.compareTo(1)==0)) {
 								List<TaxOverrideAmountDto> taxOverrideAmountDetails1 = new ArrayList<TaxOverrideAmountDto>();
 								for(TaxOverrideAmountDto taxOvrr : taxOverrideAmountDetails) {
 									if(taxOvrr.getEorEmployeeId().equals(grossRow.getEorEmployeeId()) && taxOvrr.getWorkPeriod().equals(grossRow.getWorkPeriod())) {
