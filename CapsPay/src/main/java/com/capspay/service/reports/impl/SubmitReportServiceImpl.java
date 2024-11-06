@@ -1630,6 +1630,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						}
 						while (rs.next()) {
 							Row row = sheet.createRow(rowIndex++);
+							commonDao.saveAPILog(methodName,"BuildStoredProcedureReport", printFile+" row value : "+row , report.getUserId());
 							int dataColIndex = 0;
 							commonDao.saveAPILog(methodName,"BuildStoredProcedureReportXLS", printFile+"with row index : "+rowIndex, report.getUserId());
 							for (int colIndex = 1; colIndex <= columnCount; colIndex++) {
@@ -1648,6 +1649,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						}
 						FileOutputStream fileOut = new FileOutputStream(
 								new File(environment.getProperty("FILESERVER_OUTPATH")+"/"+printFile));
+						commonDao.saveAPILog(methodName,"BuildStoredProcedureReport", printFile+" environment.getProperty(\"FILESERVER_OUTPATH\") : "+environment.getProperty("FILESERVER_OUTPATH") , report.getUserId());
 						commonDao.saveAPILog(methodName,"BuildStoredProcedureReport", printFile+" Report placed in the path : "+fileOut , report.getUserId());
 						if(report.getReportCode()!=null && report.getReportCode().contains("TELEMAX")) {
 							FileOutputStream outDir = new FileOutputStream(
