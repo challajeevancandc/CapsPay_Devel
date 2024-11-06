@@ -1645,10 +1645,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 								}
 							}
 						}
-						FileOutputStream fileOut = new FileOutputStream(
-								new File(environment.getProperty("FILESERVER_OUTPATH")+"/"+printFile));
+						int userViewable = Integer.parseInt("".equalsIgnoreCase(CommonUtil.nullCheck(paramsCopy.get("userViewable"))) ? "1" : paramsCopy.get("userViewable"));
+
+						FileOutputStream fileOut = new FileOutputStream(new File(environment.getProperty("FILESERVER_OUTPATH")+"/"+printFile));
 						commonDao.saveAPILog(methodName,"BuildStoredProcedureReport", printFile+" Report placed in the path : "+fileOut , report.getUserId());
-						if(report.getReportCode()!=null && report.getReportCode().contains("TELEMAX")) {
+						if(report.getReportCode()!=null && report.getReportCode().contains("TELEMAX") || userViewable == 0) {
 							FileOutputStream outDir = new FileOutputStream(
 									new File(baseDir+"/"+printFile));
 							workbook.write(outDir);
