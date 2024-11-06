@@ -53,7 +53,7 @@ AFTER UPDATE
 AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO Caps_Pay_Payroll_History.HIST.Em_Project_Employee
+    INSERT INTO HIST.Em_Project_Employee
     (
         Project_Employee_Id,
         Project_Id,
