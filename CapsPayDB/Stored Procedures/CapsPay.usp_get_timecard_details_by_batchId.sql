@@ -114,12 +114,13 @@ BEGIN
             INNER JOIN CapsPay.Cl_Project proj
                 ON pb.Project_Id = proj.Project_Id
                    AND proj.Is_Deleted = 0
-            LEFT JOIN CapsPay.Su_Location loc
-                ON loc.Location_Id = tcd.Location_Id
-                   AND loc.Is_Deleted = 0
             LEFT JOIN CapsPay.Cl_Project_Location proj_loc
                 ON proj_loc.Project_Location_Id = tcd.Project_Location_Id
                    AND proj_loc.Is_Deleted = 0
+            LEFT JOIN CapsPay.Su_Location loc
+                --  ON loc.Location_Id = tcd.Location_Id
+                ON proj_loc.Location_Id = loc.Location_Id
+                   AND loc.Is_Deleted = 0
                    AND proj_loc.Project_Id = proj.Project_Id
             INNER JOIN CapsPay.Su_Location loc_tch
                 ON loc_tch.Location_Id = tch.Location_Id
