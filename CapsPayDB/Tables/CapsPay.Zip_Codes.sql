@@ -5,9 +5,6 @@ CREATE TABLE [CapsPay].[Zip_Codes]
 [Is_Deleted] [bit] NULL CONSTRAINT [DF_Zip_Codes_Is_Deleted] DEFAULT ((0)),
 [Created_On] [datetime] NOT NULL CONSTRAINT [DF_Zip_Codes_Created_On] DEFAULT ((GETDATE())),
 [Created_By] [int] NOT NULL,
-[Update_Count] [int] NULL,
-[Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL,
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 [Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
 CONSTRAINT [PK_Zip_Codes] PRIMARY KEY CLUSTERED
