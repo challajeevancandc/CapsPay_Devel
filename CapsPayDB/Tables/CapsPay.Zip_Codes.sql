@@ -1,8 +1,7 @@
 CREATE TABLE [CapsPay].[Zip_Codes]
 (
 [Zip_Code_Id] [smallint] NOT NULL IDENTITY(1,1) NOT FOR REPLICATION,
-[Zip_Code] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Location_Id] [smallint] NOT NULL,
+[Zip_Code] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL UNIQUE,
 [Is_Deleted] [bit] NULL CONSTRAINT [DF_Zip_Codes_Is_Deleted] DEFAULT ((0)),
 [Created_On] [datetime] NOT NULL CONSTRAINT [DF_Zip_Codes_Created_On] DEFAULT ((GETDATE())),
 [Created_By] [int] NOT NULL,
@@ -14,6 +13,7 @@ CONSTRAINT [PK_Zip_Codes] PRIMARY KEY CLUSTERED
 	[Zip_Code_Id] ASC
 )
 ) ON [PRIMARY]
+
 
 ALTER TABLE [CapsPay].[Zip_Codes] WITH NOCHECK ADD CONSTRAINT [FK_Zip_Codes_Location_Id_Su_Location] FOREIGN KEY ([Location_Id]) REFERENCES [CapsPay].[Su_Location] ([Location_Id])
 
@@ -58,3 +58,4 @@ SET NOCOUNT ON
                OR   ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0));
 END;
 GO
+
