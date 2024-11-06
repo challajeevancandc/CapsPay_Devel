@@ -90,7 +90,7 @@ AFTER UPDATE
 AS
 BEGIN
 SET NOCOUNT ON
-    INSERT INTO Caps_Pay_Payroll_History.HIST.Em_Occupation
+    INSERT INTO HIST.Em_Occupation
     (
         Occupation_Id,
         Project_Employee_Id,
