@@ -216,6 +216,7 @@
 		SELECT COUNT(Security_User_Id) AS maximumIds
 		FROM CapsPay.Sys_Security_User WITH(NOLOCK)
 		WHERE Is_Deleted = 0
+		  AND Is_Active = 1
 		  AND User_Id = #{userId}
 		  AND Security_User_Id != #{securityUserId};
     </select>
