@@ -1,0 +1,31 @@
+
+select top 1000 Payroll_Input_Id,Exception,* 
+from capspay.payroll_input
+where Exception is not null
+and Exception not like '%not found%'
+and Exception not like '%Invalid%SSN%'
+and Exception not like '%Invalid User%'
+and Exception not like '%already used%'
+and Exception not like '%Unauthorized%'
+and Exception not like '%is not matching%'
+and Exception not like '%location is used%'
+and Exception not like '%Client is Inactive%'
+and Exception not like '%is a required field%'
+and Exception not like '%Invalid Client User%'
+and Exception not like '%no timecards were found%'
+and Exception not like '%Not able to geocode address%'
+and Exception not like '%Invalid bank routing number%'
+and Exception not like '%BankAccount Number is Invalid%'
+and Exception not like '%Job number cannot be duplicated%'
+and Exception not like '%does not contain all the timecards%'
+and Exception not like '%Only 4 Project Locations are allowed%'
+and Exception not like '%An error occurred. Please see details%'
+and Exception not like '%project name has been used on another row%'
+and Exception not like '%Percentage Amount should be greater than 0%'
+and Exception not like '%should not contain 000/666 at 1-3 position%'
+and Exception not like '%Employee cannot be saved with SSN starts with 9%'
+and Exception not like '%can not allow to save more than 3 order of payments'
+and Exception not like '%Job Number can not accept these special characters%'
+and Exception not like '%Please make sure the percentage amounts add up to 100%'
+and Exception not like '%You must enter a Crew Call Time on the Batch screen if there is NDB%'
+order by 1 desc;
