@@ -2500,11 +2500,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		
 		//Validation for corp
 		if(!StringUtils.isBlank(eorEmployeeDataDto.getEmployeeType()) && eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("CORP") && eorEmployeeDataDto.getEorEmployeeCorporationDto()!=null) {
-			if (!StringUtils.isBlank(eorEmployeeDataDto.getCorpType())) {
-				this.validateEorEmployeeCorpData(eorEmployeeDataDto.getEorEmployeeCorporationDto());
-			} else {
-				errorMsg += errorMsg.length()>0 ? " | 'Corporation type is required for Loan Outs" : "'Corporation type is required for Loan Outs" ;
-			}
+			this.validateEorEmployeeCorpData(eorEmployeeDataDto.getEorEmployeeCorporationDto());
 		}
 		
 		//Emergency contact validation
