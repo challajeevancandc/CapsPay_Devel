@@ -1,3 +1,4 @@
+
 SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
@@ -3850,7 +3851,7 @@ JOIN CapsPay.Em_Project_Employee proj_emp
                    a.expenseRate Expense_Rate,
                    a.locationId AS Location_Id,
                    ISNULL(a.expenseQuantity,1) AS Expense_Quantity,
-                   (ISNULL(a.expenseRate,0)*ISNULL(a.expenseQuantity,0))  AS Expense_Amount,
+                   ROUND((ISNULL(a.expenseRate,0.00)*ISNULL(a.expenseQuantity,0.00)),2)  AS Expense_Amount,
                    ISNULL(a.isdeleted,0) AS Is_Deleted,
                    1 AS Update_Count,
                    GETDATE() AS Updated_On,
@@ -3922,7 +3923,7 @@ JOIN CapsPay.Em_Project_Employee proj_emp
                 tce.Updated_On = GETDATE(),
                 tce.Updated_By = @P_User_Id,
                 tce.Project_Location_Id = a.projectLocationID,
-				tce.Expense_Amount = (ISNULL(a.expenseRate,0)*ISNULL(a.expenseQuantity,0))
+				tce.Expense_Amount = ROUND((ISNULL(a.expenseRate,0.00)*ISNULL(a.expenseQuantity,0.00)),2)
             FROM #earnings a
                 JOIN CapsPay.Tc_Expense tce
                       ON  tce.Timecard_Expense_Id = a.timecardExpenseId
