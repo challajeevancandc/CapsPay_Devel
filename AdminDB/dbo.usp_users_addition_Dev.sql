@@ -81,6 +81,10 @@ UNION ALL
 SELECT 'harish.dommeti@castandcrew.com' AS email,'HARISH_DOMMETI' AS User_Id,'HARISH' AS First_Name,'DOMMETI' AS Last_Name
 UNION ALL  
 SELECT 'lakshmi.bezavada@castandcrew.com' AS email,'ANUSHA_EXT' AS User_Id,'BEZAVADA' AS First_Name,'LAKSHMI' AS Last_Name
+UNION ALL  
+SELECT 'sasealu@capspayroll.com' AS email,'sasealu' AS User_Id,'asealu' AS First_Name,'sampath' AS Last_Name
+UNION ALL  
+SELECT 'sasealu@capspayroll.com' AS email,'DAST_ADMIN' AS User_Id,'ADMIN' AS First_Name,'DAST' AS Last_Name
 
 
 drop table if exists #tmpusers;  
@@ -200,4 +204,4 @@ AND userrol.Security_User_Role_Id=13357
 UPDATE userrol SET userrol.Is_Deleted=0  
 FROM Caps_Pay_Payroll_Dev_Redesign.CapsPay.Sys_Security_User_Role userrol  
 WHERE userrol.Security_User_Id=42713  
-END  
+END
