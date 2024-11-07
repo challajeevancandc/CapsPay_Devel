@@ -616,7 +616,7 @@ public class EtcController extends ErrorHandlingController {
 					crewTimecardHeaderDto.setTotalList(crewTimecardService.getTotalWindowData(crewTimecardHeaderDto.getTimecardHeaderId()));
 				}
 				
-				if (crewTimecardHeaderDto != null && crewTimecardHeaderDto.getBatchStatus().equalsIgnoreCase(STATUS_OPEN)) {
+				if (crewTimecardHeaderDto != null && "Open".equalsIgnoreCase(crewTimecardHeaderDto.getBatchStatus())) {
 					// Re-Calculate Deductions  
 					BeanUtils.copyProperties(hourTimecardDto, crewTimecardHeaderDto);
 					hourTimecardDto.setTotalGross(crewTimecardHeaderDto.getTotalEmployeeGross());
