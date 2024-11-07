@@ -1207,8 +1207,7 @@
         fed.Eor_Employee_W4_Fed_Id AS eorEmployeeW4FederalId ,
         emergcont.Eor_Employee_Emergency_Contact_Id AS eorEmployeeEmergencyContactId,
 		maddr.Eor_Employee_Address_Id AS mailingEorEmployeeAddressId,
-        empm.SSN AS ssn,
-		emp.Source As source
+        empm.SSN AS ssn
 	FROM
         CapsPay.Eo_Eor_Employee_Master            empm WITH (NOLOCK)
     JOIN
