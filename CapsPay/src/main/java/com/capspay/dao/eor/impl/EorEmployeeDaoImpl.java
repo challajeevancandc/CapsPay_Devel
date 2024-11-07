@@ -612,7 +612,7 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	@Override
     public Integer getEorId(Integer projectId) {
 		logger.info("EorEmployeeDaoImpl -> getEorId");
-		int projId;
+		Integer projId;
 		projId = sessionTemplate.selectOne("eorEmployeeSqlMap.getEorId", projectId);
 		return projId;
     }
