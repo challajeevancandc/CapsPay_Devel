@@ -108,6 +108,9 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
 			me.enableButtonsOnRecordSelection(me.currentForm);
+			if(selectedRecord.data.payPeriodSOW == '' || electedRecord.data.payPeriodSOW == null){
+				me.lookupReference('payPeriodSOWCombo').setValue('Weekly');
+			}
 		}
 	},
 	// Refreshing the grid data
@@ -141,6 +144,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		var me = this;
 		me.resetFormFields(me.lookupReference('clientsForm'));
 		me.loadDefaultClientParentList();
+		me.lookupReference('payPeriodSOWCombo').setValue('Weekly');
 	},
 	onClienTypeSelect : function(cmb, rec, eOpts) {
 		var me = this;
@@ -323,9 +327,17 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 				formFieldValues.isUseNondiscretionaryPaycodes=1;
 			}
 		}
-		if (formFieldValues.hasPayPeriod === 1 && (Ext.isEmpty(formFieldValues.payPeriodSOW) || Ext.isEmpty(formFieldValues.payPeriodStartDate))) {
-			Ext.Msg.alert('Warning', '\'Pay Period SOW\' and \'Pay Period Start Date\' are required fields');
-			return;
+		if (formFieldValues.hasPayPeriod === 1 ) {
+			if((Ext.isEmpty(formFieldValues.payPeriodSOW) && Ext.isEmpty(formFieldValues.payPeriodStartDate))){
+				Ext.Msg.alert('Warning', '\'Pay Period \' and \'Pay Period Start Date\' are required fields');
+				return;
+			}
+			else if(Ext.isEmpty(formFieldValues.payPeriodSOW) || Ext.isEmpty(formFieldValues.payPeriodStartDate)){
+				var msg = '';
+				Ext.isEmpty(formFieldValues.payPeriodSOW) ? msg ='Pay Period ' : Ext.isEmpty(formFieldValues.payPeriodStartDate) ? msg = 'Pay Period Start Date' : '';
+				Ext.Msg.alert('Warning', msg + 'is a required field');
+				return;
+			}
 		}
 		if (me.currentForm.isValid() && me.isValidContent()) {
 			if (formFieldValues.clientId != null && formFieldValues.clientId != '') { // update the record
