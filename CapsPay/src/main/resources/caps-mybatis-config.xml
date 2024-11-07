@@ -211,7 +211,7 @@
 		<mapper resource="mybatis/payCalcSqlMap.xml"/>
 		<mapper resource="mybatis/taxIdListSqlMap.xml"/>
 		<mapper resource="mybatis/testSqlMap.xml"/>
-		<mapper resource="mybatis/zipCodesSqlMap.xml"/>
+		<mapper resource="mybatis/zipCodesLocationMappingSqlMap.xml"/>
 	</mappers>
 	
 </configuration>

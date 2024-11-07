@@ -100,7 +100,7 @@ public interface HourTimecardDao {
 
     HomeStateForBDDto getHomeStateLocationIdforBD(Integer projectId, Integer eorEmployeeId);
 
-	Integer getLocationIdByZipCode (String zipCode);
+	List<Integer> getLocationIdByZipCode (String zipCode);
 
 	List<LocationDto> getLocationDetailsByState (String state);
 

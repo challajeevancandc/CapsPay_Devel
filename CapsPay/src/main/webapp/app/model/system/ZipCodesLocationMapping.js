@@ -4,12 +4,15 @@
  * @author Sh@un
  */
 
-Ext.define('CapsPay.model.system.ZipCodes', {
+Ext.define('CapsPay.model.system.ZipCodesLocationMapping', {
     extend : 'Ext.data.Model',
-    idProperty : 'zipCodeId',
+    idProperty : 'zipCodesLocationId',
     fields : [{
-        name : 'zipCodeId',
+        name : 'zipCodesLocationId',
         defaultValue : 0,
+        type : 'int'
+    }, {
+        name : 'zipCodeId',
         type : 'int'
     }, {
         name : 'state',

@@ -1,20 +1,29 @@
 package com.capspay.dto.system;
 
-public class ZipCodesDto {
+public class ZipCodesLocationMappingDto {
 
+    private Integer zipCodesLocationId;
     private Integer zipCodeId;
     private String zipCode;
     private Integer locationId;
     private String locationCode;
     private String locationName;
     private String locationState;
+    private String country;
     private Integer deleted;
     private String createDatetime;
-//    private Integer createdUser;
     private Integer updateCount;
     private String updateDatetime;
     private Integer updateUser;
     private String userId;
+
+    public Integer getZipCodesLocationId() {
+        return zipCodesLocationId;
+    }
+
+    public void setZipCodesLocationId(Integer zipCodesLocationId) {
+        this.zipCodesLocationId = zipCodesLocationId;
+    }
 
     public Integer getZipCodeId() {
         return zipCodeId;
@@ -62,6 +71,14 @@ public class ZipCodesDto {
 
     public void setLocationState(String locationState) {
         this.locationState = locationState;
+    }
+
+    public String getCountry() {
+        return country;
+    }
+
+    public void setCountry(String country) {
+        this.country = country;
     }
 
     public Integer getDeleted() {

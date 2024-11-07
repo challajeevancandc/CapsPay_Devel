@@ -369,9 +369,9 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	}
 
 	@Override
-	public Integer getLocationIdByZipCode (String zipCode) {
-		Integer locationId = this.sessionTemplate.selectOne("hourTimecardSqlMap.getLocationIdByZipCode", zipCode);
-		return locationId == null ? 0 : locationId;
+	public List<Integer> getLocationIdByZipCode (String zipCode) {
+		List<Integer> locationId = this.sessionTemplate.selectList("hourTimecardSqlMap.getLocationIdByZipCode", zipCode);
+		return locationId;
 	}
 
 	@Override
