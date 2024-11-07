@@ -1,23 +1,23 @@
 /**
- * Admin's system - Zip Codes detail view
+ * Admin's system - Zip Codes Location Mapping detail view
  * @author Sh@un
  */
 
-Ext.define('CapsPay.view.adminview.system.zipcodes.ZipCodes', {
+Ext.define('CapsPay.view.adminview.system.zipcodes.ZipCodesLocationMapping', {
 	extend : 'Ext.form.Panel',
-	xtype : 'system-zipcodes',
-	title : 'Zip Codes',
+	xtype : 'system-zipcodeslocationmapping',
+	title : 'Zip Codes Location Mapping',
 	requires : ['Ext.container.Container', 'Ext.form.Panel',
-				'CapsPay.view.adminview.system.zipcodes.ZipCodesModel',
-				'CapsPay.view.adminview.system.zipcodes.ZipCodesController',
-				'CapsPay.view.adminview.system.zipcodes.ZipCodesForm'],
-	controller : 'system-zipcodes-viewctrl',
+				'CapsPay.view.adminview.system.zipcodes.ZipCodesLocationMappingModel',
+				'CapsPay.view.adminview.system.zipcodes.ZipCodesLocationMappingController',
+				'CapsPay.view.adminview.system.zipcodes.ZipCodesLocationMappingForm'],
+	controller : 'system-zipcodeslocationmapping-viewctrl',
 	viewModel : {
-		type : 'system-zipcodes-viewmodel'
+		type : 'system-zipcodeslocationmapping-viewmodel'
 	},
 	// added property to get the grid object and form dynamically
-	gridReference : 'zipCodesGrid',
-	formReference : 'zipCodesForm',
+	gridReference : 'zipCodesLocationMappingGrid',
+	formReference : 'zipCodesLocationMappingForm',
 	// End
 	layout : {
 		type : 'border',
@@ -29,8 +29,8 @@ Ext.define('CapsPay.view.adminview.system.zipcodes.ZipCodes', {
 		xtype : 'customgrid',
 		enableGridFilter : true,
 		// this model name property is used to add column level filter based upon model data type
-		modelName : 'CapsPay.model.system.ZipCodes',
-		reference : 'zipCodesGrid',
+		modelName : 'CapsPay.model.system.ZipCodesLocationMapping',
+		reference : 'zipCodesLocationMappingGrid',
 		tbar : [{
 			xtype : 'combo',
 			selectOnFocus : true,
@@ -132,12 +132,12 @@ Ext.define('CapsPay.view.adminview.system.zipcodes.ZipCodes', {
 			dataIndex : 'updateDatetime'
 		}],
 		bind : {
-			store : '{zipCodesGridList}'
+			store : '{zipCodesGridLocationMappingList}'
 		},
 		flex : 1
 	}, {
-		xtype : 'system-zipcodesform',
-		url : 'zipCodesController/saveOrUpdateZipCodes',
+		xtype : 'system-zipcodeslocationmappingform',
+		url : 'zipCodesLocationMappingController/saveOrUpdateZipCodesLocation',
 		region : 'south',
 		flex : 1.7,
 		split : true,
@@ -145,7 +145,7 @@ Ext.define('CapsPay.view.adminview.system.zipcodes.ZipCodes', {
 		hideCollapseTool : true,
 		header : false,
 		permissionType : 'ZipCodes',
-		reference : 'zipCodesForm'
+		reference : 'zipCodesLocationMappingForm'
 	}]
 	// listeners : {
 	// 	afterrender : 'afterViewRender'

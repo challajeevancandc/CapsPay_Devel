@@ -2030,15 +2030,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 											homeState.setIsError(0);
 											projectLocationValueExists = 1;
 										} else {
-											homeState.setLocationId(projectLocationDto.get(0).getLocationId());
-											homeState.setProjectLocationId(projectLocationDto.get(0).getProjectLocationId());
-											homeState.setCity(projectLocationDto.get(0).getCity());
-											homeState.setState(projectLocationDto.get(0).getState());
-											homeState.setGeoCode(projectLocationDto.get(0).getGeocode());
-											homeState.setCountry(projectLocationDto.get(0).getCountry());
-											homeState.setZip(projectLocationDto.get(0).getZip());
-											homeState.setIsError(0);
-											projectLocationValueExists = 1;
+											homeState.setIsError(1);
+											homeState.setErrorMessage("There are multiple project locations for this zip : " + locationDto.get(0).getZip());
 										}
 									} else {
 										homeState.setState(locationDto.get(0).getLocationState());
@@ -2067,34 +2060,44 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							homeState.setIsError(0);
 						}
 						if (CommonUtil.nullCheck(homeState.getIsError()) == 0 && projectLocationValueExists == 0) {
-							Integer locationId = CommonUtil.nullCheck(homeState.getLocationId()) > 0 ? homeState.getLocationId() : hourTimecardDao.getLocationIdByZipCode(homeState.getZip());
+							List<Integer> locationId = new ArrayList<>();
+							if (CommonUtil.nullCheck(homeState.getLocationId()) > 0) {
+								locationId.add(homeState.getLocationId());
+							} else {
+								locationId = hourTimecardDao.getLocationIdByZipCode(homeState.getZip());
+							}
 							// Saving Project Location
-							if (locationId > 0) {
-								ProjectLocationDto projectLocationDto = new ProjectLocationDto();
-								projectLocationDto.setState(homeState.getState());
-								projectLocationDto.setCity(homeState.getCity());
-								projectLocationDto.setLocationId(locationId);
-								projectLocationDto.setCountry(homeState.getCountry());
-								projectLocationDto.setZip(homeState.getZip());
-								projectLocationDto.setProjectId(homeState.getProjectId());
-								projectLocationDto.setUpdateUser(homeState.getUpdateUser());
-								projectLocationDto.setSource(SourceUtil.getSourceByValue(11));
-								projectLocationDto.setDeleted(0);
-								projectLocationDto = projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
-								projectLocationCreatedDto = projectLocationDto;
-								commonDao.saveAPILog("validateHomeStateForBatchDefault", "Validate HomeState", "Project location created "+ projectLocationDto.getProjectLocationId(), homeState.getUpdateUser().toString());
-								if (!CommonUtil.nullCheck(projectLocationDto.getMessage()).isEmpty()) {
-									homeState.setIsError(1);
-									homeState.setErrorMessage(projectLocationDto.getMessage());
+							if (!locationId.isEmpty()) {
+								if (locationId.size() == 1) {
+									ProjectLocationDto projectLocationDto = new ProjectLocationDto();
+									projectLocationDto.setState(homeState.getState());
+									projectLocationDto.setCity(homeState.getCity());
+									projectLocationDto.setLocationId(locationId.get(0));
+									projectLocationDto.setCountry(homeState.getCountry());
+									projectLocationDto.setZip(homeState.getZip());
+									projectLocationDto.setProjectId(homeState.getProjectId());
+									projectLocationDto.setUpdateUser(homeState.getUpdateUser());
+									projectLocationDto.setSource(SourceUtil.getSourceByValue(11));
+									projectLocationDto.setDeleted(0);
+									projectLocationDto = projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
+									projectLocationCreatedDto = projectLocationDto;
+									commonDao.saveAPILog("validateHomeStateForBatchDefault", "Validate HomeState", "Project location created "+ projectLocationDto.getProjectLocationId(), homeState.getUpdateUser().toString());
+									if (!CommonUtil.nullCheck(projectLocationDto.getMessage()).isEmpty()) {
+										homeState.setIsError(1);
+										homeState.setErrorMessage(projectLocationDto.getMessage());
+									} else {
+										homeState.setLocationId(projectLocationDto.getLocationId());
+										homeState.setProjectLocationId(projectLocationDto.getProjectLocationId());
+										homeState.setState(projectLocationDto.getState());
+										homeState.setGeoCode(projectLocationDto.getGeocode());
+										homeState.setCountry(projectLocationDto.getCountry());
+										homeState.setZip(projectLocationDto.getZip());
+										homeState.setIsError(0);
+										isProjectLocationCreated = 1;
+									}
 								} else {
-									homeState.setLocationId(projectLocationDto.getLocationId());
-									homeState.setProjectLocationId(projectLocationDto.getProjectLocationId());
-									homeState.setState(projectLocationDto.getState());
-									homeState.setGeoCode(projectLocationDto.getGeocode());
-									homeState.setCountry(projectLocationDto.getCountry());
-									homeState.setZip(projectLocationDto.getZip());
-									homeState.setIsError(0);
-									isProjectLocationCreated = 1;
+									homeState.setIsError(1);
+									homeState.setErrorMessage("There are multiple location Ids for this zip : " + homeState.getZip());
 								}
 							} else {
 								homeState.setIsError(1);

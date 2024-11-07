@@ -4,10 +4,10 @@
  * @author Sh@un
  */
 
-Ext.define('CapsPay.view.adminview.system.zipcodes.ZipCodesForm', {
+Ext.define('CapsPay.view.adminview.system.zipcodes.ZipCodesLocationMappingForm', {
     extend: 'CapsPay.view.common.CustomForm',
     requires: ['CapsPay.view.common.CustomForm', 'CapsPay.view.common.CustomCombo'],
-    xtype: 'system-zipcodesform',
+    xtype: 'system-zipcodeslocationmappingform',
     bodyPadding: '5 0 5 10',
     autoScroll: true,
     layout: {
@@ -24,6 +24,12 @@ Ext.define('CapsPay.view.adminview.system.zipcodes.ZipCodesForm', {
     items: [
         /* hidden field is used to save the form */
         {
+            xtype: 'customtextfield',
+            fieldLabel: 'Zip Codes Location Id',
+            hidden: true,
+            name: 'zipCodesLocationId',
+            anchor: '70%'
+        }, {
             xtype: 'customtextfield',
             fieldLabel: 'Zip Code Id',
             hidden: true,
@@ -50,7 +56,6 @@ Ext.define('CapsPay.view.adminview.system.zipcodes.ZipCodesForm', {
             width: '25%',
             maxWidth: 200,
             allowBlank: false,
-            //labelWidth: 30,
             maxLength: 10,
             name: 'zipCode',
             reference: 'txtZip'

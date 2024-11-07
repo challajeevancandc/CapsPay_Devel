@@ -17,9 +17,6 @@ public class ZipCodes implements Serializable {
     @Column(name = "Zip_Code")
     private String zipCode;
 
-    @Column(name = "Location_Id")
-    private Integer locationId;
-
     @Column(name = "Is_Deleted")
     private Integer deleted;
 
@@ -28,15 +25,6 @@ public class ZipCodes implements Serializable {
 
     @Column(name = "Created_By")
     private Integer createdUser;
-
-    @Column(name = "Update_Count")
-    private Integer updateCount;
-
-    @Column(name = "Updated_On")
-    private Date updateDatetime;
-
-    @Column(name = "Updated_By")
-    private Integer updateUser;
 
     public Integer getZipCodeId() {
         return zipCodeId;
@@ -52,14 +40,6 @@ public class ZipCodes implements Serializable {
 
     public void setZipCode(String zipCode) {
         this.zipCode = zipCode;
-    }
-
-    public Integer getLocationId() {
-        return locationId;
-    }
-
-    public void setLocationId(Integer locationId) {
-        this.locationId = locationId;
     }
 
     public Integer getDeleted() {
@@ -84,29 +64,5 @@ public class ZipCodes implements Serializable {
 
     public void setCreatedUser(Integer createdUser) {
         this.createdUser = createdUser;
-    }
-
-    public Integer getUpdateCount() {
-        return updateCount;
-    }
-
-    public void setUpdateCount(Integer updateCount) {
-        this.updateCount = updateCount;
-    }
-
-    public Date getUpdateDatetime() {
-        return updateDatetime;
-    }
-
-    public void setUpdateDatetime(Date updateDatetime) {
-        this.updateDatetime = updateDatetime;
-    }
-
-    public Integer getUpdateUser() {
-        return updateUser;
-    }
-
-    public void setUpdateUser(Integer updateUser) {
-        this.updateUser = updateUser;
     }
 }

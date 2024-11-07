@@ -562,10 +562,12 @@
 	</select>
 
 	<select id="getLocationIdByZipCode" parameterType="java.lang.String" resultType="java.lang.Integer">
-		SELECT  zc.Location_Id AS locationId
-		FROM    CapsPay.Zip_Codes zc WITH (Nolock)
-		WHERE   zc.Zip_Code = #{zipCode}
-		    AND zc.Is_Deleted = 0
+		SELECT DISTINCT
+			   zcl.Location_Id AS locationId
+		FROM   Capspay.Zip_Codes_Location zcl WITH (Nolock)
+				 JOIN capspay.Zip_Codes zc WITH (Nolock) ON zc.Zip_Code_id = zcl.Zip_Code_id AND zc.Is_Deleted = 0
+		WHERE  zc.Zip_Code = #{zipCode}
+		   AND zcl.Is_Deleted = 0
 	</select>
 
 	<select id="getLocationDetailsByState" parameterType="java.lang.String" resultType="com.capspay.dto.system.LocationDto">

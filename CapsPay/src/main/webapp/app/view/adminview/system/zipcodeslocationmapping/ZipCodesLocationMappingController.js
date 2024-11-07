@@ -1,14 +1,14 @@
 /**
- * view controller of system's Zip Codes view
+ * view controller of system's Zip Codes Location Mapping view
  * 
  * @author Sh@un
  */
 
-Ext.define('CapsPay.view.adminview.system.zipcodes.ZipCodesController', {
+Ext.define('CapsPay.view.adminview.system.zipcodes.ZipCodesLocationMappingController', {
 	extend : 'Ext.app.ViewController',
 	/* this mixin provides the save/delete/update/clear/refresh functionality on respective button click */
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
-	alias : 'controller.system-zipcodes-viewctrl',
+	alias : 'controller.system-zipcodeslocationmapping-viewctrl',
 
 	initViewModel : function(viewModel) {
 		var me = this;
@@ -21,7 +21,7 @@ Ext.define('CapsPay.view.adminview.system.zipcodes.ZipCodesController', {
 		if (selectedRecord != undefined) {
 			var me = this;
 			// Getting the current form object
-			me.currentForm = me.lookupReference('zipCodesForm');
+			me.currentForm = me.lookupReference('zipCodesLocationMappingForm');
 			// load record in form
 			me.currentForm.loadRecord(selectedRecord);
 			// calling this mixin function to enable the toolbar
@@ -53,7 +53,7 @@ Ext.define('CapsPay.view.adminview.system.zipcodes.ZipCodesController', {
 
 	onLocationCodeSelect : function(cmb, rec, eOpts) {
 		var me = this;
-		me.resetFormFields(me.lookupReference('zipCodesForm'));
+		me.resetFormFields(me.lookupReference('zipCodesLocationMappingForm'));
 		me.loadZipCodesList(true);
 		me.lookupReference('locationStateDisplay').setValue(me.lookupReference('locationStateCodeCombo').getRawValue());
 	},
@@ -61,7 +61,7 @@ Ext.define('CapsPay.view.adminview.system.zipcodes.ZipCodesController', {
 		var me = this;
 		//me.clearComboStore(true, true, true, true);
 		var locationComboList = me.lookupReference('locationStateCodeCombo');
-		var store = me.getStore('zipCodesGridList');
+		var store = me.getStore('zipCodesGridLocationMappingList');
 		if (locationComboList.getValue()) {
 			if (isGridListReload) {
 				store.removeAll();
@@ -86,10 +86,11 @@ Ext.define('CapsPay.view.adminview.system.zipcodes.ZipCodesController', {
 	// // saving/updating the form
 	onSaveBtnClick : function(btn) {
 		var me = this;
-		me.currentForm = me.lookupReference('zipCodesForm');
-		me.currentGrid = me.lookupReference('zipCodesGrid');
+		me.currentForm = me.lookupReference('zipCodesLocationMappingForm');
+		me.currentGrid = me.lookupReference('zipCodesLocationMappingGrid');
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.locationId = me.lookupReference('locationStateCodeCombo').getValue();
+		formFieldValues.country = me.lookupReference('stateCombo').displayTplData[0].iso;
 		formFieldValues.updateUser = Helper.getLoginUserId();
 		formFieldValues.deleted = 0;
 		me.showProgressWindow('Updating, please wait...', 'Updating...');
@@ -101,7 +102,7 @@ Ext.define('CapsPay.view.adminview.system.zipcodes.ZipCodesController', {
 	crudForZipCodes : function(formFieldValues) {
 		var me = this;
 		Ext.Ajax.request({
-			url: 'zipCodesController/saveOrUpdateZipCodes',
+			url: 'zipCodesLocationMappingController/saveOrUpdateZipCodesLocation',
 			timeout : 6000000, // 120 seconds
 			method : 'POST',
 			jsonData : formFieldValues,
@@ -129,20 +130,21 @@ Ext.define('CapsPay.view.adminview.system.zipcodes.ZipCodesController', {
 	// Clearing the form
 	onClearBtnClick : function(btn) {
 		var me = this;
-		me.resetFormFields(me.lookupReference('zipCodesForm'));
+		me.resetFormFields(me.lookupReference('zipCodesLocationMappingForm'));
 		me.lookupReference('locationStateDisplay').setValue(me.lookupReference('locationStateCodeCombo').getRawValue());
 	},
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
 		var me = this;
-		me.reloadGrid(me.lookupReference('zipCodesGrid'), me.lookupReference('zipCodesForm'));
+		me.reloadGrid(me.lookupReference('zipCodesLocationMappingGrid'), me.lookupReference('zipCodesLocationMappingForm'));
+		me.lookupReference('locationStateDisplay').setValue(me.lookupReference('locationStateCodeCombo').getRawValue());
 	},
 
 	// Deleting the record
 	onDeleteBtnClick : function(btn) {
 		var me = this;
-		me.currentForm = me.lookupReference('zipCodesForm');
-		me.currentGrid = me.lookupReference('zipCodesGrid');
+		me.currentForm = me.lookupReference('zipCodesLocationMappingForm');
+		me.currentGrid = me.lookupReference('zipCodesLocationMappingGrid');
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.locationId = me.lookupReference('locationStateCodeCombo').getValue();
 		formFieldValues.updateUser = Helper.getLoginUserId();

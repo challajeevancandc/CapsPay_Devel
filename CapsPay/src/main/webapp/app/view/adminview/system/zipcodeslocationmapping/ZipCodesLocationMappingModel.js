@@ -1,13 +1,13 @@
 /**
- * This class is the view model for the Zip Codes detail view of system section in admin app.
+ * This class is the view model for the Zip Codes Location Mapping detail view of system section in admin app.
  * 
  * @author Sh@un
  */
 
-Ext.define('CapsPay.view.adminview.system.zipcodes.ZipCodesModel', {
+Ext.define('CapsPay.view.adminview.system.zipcodes.ZipCodesLocationMappingModel', {
 	extend : 'Ext.app.ViewModel',
-	alias : 'viewmodel.system-zipcodes-viewmodel',
-	requires : ['CapsPay.model.system.ZipCodes'],
+	alias : 'viewmodel.system-zipcodeslocationmapping-viewmodel',
+	requires : ['CapsPay.model.system.ZipCodesLocationMapping'],
 	stores : {
 		// for State combo list
 		stateComboList : {
@@ -317,13 +317,13 @@ Ext.define('CapsPay.view.adminview.system.zipcodes.ZipCodesModel', {
 				}
 			}
 		},
-		zipCodesGridList : {
-			model : 'CapsPay.model.system.ZipCodes',
+		zipCodesGridLocationMappingList : {
+			model : 'CapsPay.model.system.ZipCodesLocationMapping',
 			autoLoad : false,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'zipCodesController/getZipCodesList',
+				url : 'zipCodesLocationMappingController/getZipCodesLocationList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
