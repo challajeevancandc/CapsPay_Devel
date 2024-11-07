@@ -553,7 +553,11 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 				bind : {
 					store : "{payPeriodSOWList}",
 					disabled : '{!hasPayPeriod.checked}'
-				}
+				},
+				listeners: {
+					afterRender: function (field) {
+						field.setValue('Weekly');
+					}
 			},
 				// #11507 new AICP_Member field
 			{
