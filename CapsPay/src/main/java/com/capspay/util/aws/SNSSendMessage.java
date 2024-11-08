@@ -75,6 +75,11 @@ public class SNSSendMessage extends CommonProducer {
 				messageAttributeHeaderValue.setDataType(String.class.getSimpleName());
 				messageAttributeHeaderValue.setStringValue(timecardHeaderId);
 				messageAttributes.put(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE_PAIDGROSS, messageAttributeHeaderValue);
+			} else if(ApplicationConstants.QUEUE_TYPE_SUBMIT_REPORT.equals(type)) {
+				MessageAttributeValue messageAttributeHeaderValue = new MessageAttributeValue();
+				messageAttributeHeaderValue.setDataType(String.class.getSimpleName());
+				messageAttributeHeaderValue.setStringValue(invoiceGroupId);
+				messageAttributes.put(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE_SUBMITREPORT, messageAttributeHeaderValue);
 			} else {
 				MessageAttributeValue messageAttributeValueInvGrp = new MessageAttributeValue();
 				messageAttributeValueInvGrp.setDataType(String.class.getSimpleName());
