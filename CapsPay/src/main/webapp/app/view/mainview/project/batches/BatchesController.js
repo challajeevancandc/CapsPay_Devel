@@ -774,9 +774,15 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			}
 		}
 	},
-
-
-
+	workLocationRenderer : function(value, metaData, record, rowIndex, colIndex, store, view) {
+		var me = this;
+		var workLocationList = me.getStore('workLocationComboList');
+		var workIndex = workLocationList.findExact('projectLocationId', value);
+		if (workIndex >= 0) {
+			return workLocationList.getAt(workIndex).get('locationCode');
+		}
+		return "";
+	},
 	onUseFrenchHoursChecked : function(checkbox, newValue, oldValue, eOpts) {
 		var me = this;
 		if (newValue) {
