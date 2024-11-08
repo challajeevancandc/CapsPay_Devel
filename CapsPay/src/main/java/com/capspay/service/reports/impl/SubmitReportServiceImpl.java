@@ -45,6 +45,7 @@ import javax.naming.InitialContext;
 import javax.servlet.http.HttpServletResponse;
 import javax.sql.DataSource;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.io.FileUtils;
@@ -983,6 +984,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				if (connection != null && !connection.isClosed()) {
 					connection.close();
 				}
+				results.put("fileName", uniqueFilename);
 			} catch (Exception e) {
 				logger.error(e.getMessage());
 				logger.error(ExceptionUtils.getStackTrace(e));

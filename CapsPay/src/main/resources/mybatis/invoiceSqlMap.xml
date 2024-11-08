@@ -510,4 +510,34 @@
 	<select id="getBatchAuditEntryDetails" parameterType="java.util.Map" resultType="com.capspay.dto.eor.BatchAuditEntryDto">
 	EXEC CapsPay.usp_batch_audit_entry_packet_metadata_fms #{limit};
 	</select>
+
+	<select id="getInvoicegroupForWiredDeductions" parameterType="java.util.Map" resultType="com.capspay.dto.eor.InvoiceGroupDataDto">
+		DECLARE @P_Invoice_Group_Id VARCHAR(MAX) = #{invoiceGroups};
+		DECLARE @sql NVARCHAR(MAX);
+		DROP TABLE IF EXISTS #tmp_Invoice_Group_Id;
+		CREATE TABLE #tmp_Invoice_Group_Id(Invoice_Group_Id INT);
+		SET @sql = N'INSERT INTO #tmp_Invoice_Group_Id Select ' + REPLACE(@P_Invoice_Group_Id, ',', ' UNION ALL Select ');
+		EXEC sp_executesql @sql;
+		SELECT DISTINCT ps.Invoice_Group_Id AS invoiceGroupId, pi.Invoice_Num AS invoiceNumber
+		FROM CapsPay.Ps_Pay_Sheet ps
+                 JOIN CapsPay.Tc_Timecard_Header tch
+                      ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+                          AND tch.Is_Deleted = 0
+                 JOIN CapsPay.Tc_Timecard_Deduction ded
+                      ON ded.Timecard_Header_Id = tch.Timecard_Header_Id
+                          AND ded.Is_Deleted = 0
+                 JOIN CapsPay.Pr_Deduction_Type ded_type
+                      ON ded_type.Deduction_Type_Id = ded.Deduction_Type_Id
+                          AND ded_type.Is_Deleted = 0
+                 JOIN Capspay.Pr_Invoice_Group ig
+                      ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
+                          AND ig.Is_Deleted = 0
+                 JOIN Capspay.pr_invoice pi
+                      ON pi.Invoice_Group_Id = ig.Invoice_Group_Id
+                          AND pi.Is_Deleted = 0
+			WHERE ps.Is_Deleted = 0 AND ded_type.Deduction_Type LIKE '%wire%'
+			  AND ps.Invoice_Group_Id IN (SELECT Invoice_Group_Id FROM #tmp_Invoice_Group_Id)
+			ORDER BY ps.Invoice_Group_Id DESC;
+
+	</select>
 </mapper>
