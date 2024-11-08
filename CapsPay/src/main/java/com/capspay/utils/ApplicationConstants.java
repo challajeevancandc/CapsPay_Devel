@@ -213,4 +213,8 @@ public class ApplicationConstants {
 	public static final String HOUR_TIME_SECOUND_FORMATE = "MM/dd/yyyy HH:mm:ss";
 
 	public static final String TTCO_USER = "TTCOUSER";
+
+	public static final String QUEUE_TYPE_SUBMIT_REPORT = "SUBMITREPORT";
+
+	public static final String QUEUE_MESSAGE_ATTRIBUTE_SUBMITREPORT = "submit_report";
 }
