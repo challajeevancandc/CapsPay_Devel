@@ -224,7 +224,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 								+ STR_COMMA_SPACE + eorEmployeeDataDto.getpZip());
 						avd = addressVerificationService.geoCodeAddressNew(avd);
 						if(!avd.isGeoCoded()){
-							eorEmployeeDataDto.setAddressMessage("Error in "+ eorEmployeeDataDto.getpAddressLine1() != null ? "Permanent" : "Mailing"+" Address");
+							eorEmployeeDataDto.setAddressMessage("Error in "+ (eorEmployeeDataDto.getpAddressLine1() != null ? "Permanent" : "Mailing")+" Address");
 							throw new Exception(ApplicationConstants.GEOCODE_ADDRESS_VALIDATION);
 						}
 				}
