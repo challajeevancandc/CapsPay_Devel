@@ -215,7 +215,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		resetPasswordDetails.setChangePwrd(Boolean.parseBoolean(strPasswordDetails.getIsChangePwrd()));
 		resetPasswordDetails.setChangeSecurityQuestions(Boolean.parseBoolean(strPasswordDetails.getIsChangeSecurityQuestions()));
 		
-		if (strPasswordDetails.getIsChangeSecurityQuestions() == "true") {
+		if ("true".equalsIgnoreCase(strPasswordDetails.getIsChangeSecurityQuestions())) {
 			resetPasswordDetails.setSecurityQuestionId1(Integer.parseInt(strPasswordDetails.getSecurityQuestionId1()));
 			resetPasswordDetails.setSecurityQuestionId2(Integer.parseInt(strPasswordDetails.getSecurityQuestionId2()));
 			resetPasswordDetails.setSecurityQuestionId3(Integer.parseInt(strPasswordDetails.getSecurityQuestionId3()));

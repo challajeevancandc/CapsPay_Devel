@@ -285,6 +285,9 @@ public class Project implements Serializable {
 	
 	@Column(name="Tenant_Id")
 	private Integer tenantId;
+
+	@Column(name = "Is_Pay_Sheet_Per_Timecard")
+	private Integer isPaySheetPerTimecard;
 	
 
 	public Integer getExtrasProjectTypeId() {
@@ -1001,5 +1004,13 @@ public class Project implements Serializable {
 
 	public Long getcCproject() {
 		return cCproject;
+	}
+
+	public Integer getIsPaySheetPerTimecard() {
+		return isPaySheetPerTimecard;
+	}
+
+	public void setIsPaySheetPerTimecard(Integer isPaySheetPerTimecard) {
+		this.isPaySheetPerTimecard = isPaySheetPerTimecard;
 	}
 }

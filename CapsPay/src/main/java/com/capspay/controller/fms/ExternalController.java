@@ -18,7 +18,6 @@ import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dao.projects.ProjectLocationDao;
-import com.capspay.dao.security.RedisDAO;
 import com.capspay.dao.security.UserDao;
 import com.capspay.dao.setup.ContractUnionScheduleOccupationDao;
 import com.capspay.dao.setup.UnionDao;
@@ -31,21 +30,68 @@ import com.capspay.dto.batch.UpdateBatchDto;
 import com.capspay.dto.client.ClientCoordinatorDto;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.ProjectsSubDto;
-import com.capspay.dto.combo.*;
-import com.capspay.dto.common.*;
-import com.capspay.dto.eor.*;
+import com.capspay.dto.combo.ContractTypeComboDto;
+import com.capspay.dto.combo.EorClientEmployeeDto;
+import com.capspay.dto.combo.LocationComboDto;
+import com.capspay.dto.combo.TCWorkStatusComboDto;
+import com.capspay.dto.combo.TkOneSearchDto;
+import com.capspay.dto.combo.TrackingKey;
+import com.capspay.dto.combo.TrackingkeysDto;
+import com.capspay.dto.combo.UnionComboDto;
+import com.capspay.dto.common.BatchResponse;
+import com.capspay.dto.common.DeleteTimecardResponseDto;
+import com.capspay.dto.common.MessageDto;
+import com.capspay.dto.common.MoveTimecardResponseDto;
+import com.capspay.dto.common.NoteDto;
+import com.capspay.dto.common.ProjectCoordinatorResponse;
+import com.capspay.dto.common.ProjectLocationResponse;
+import com.capspay.dto.common.ProjectResponse;
+import com.capspay.dto.common.ProjectSettingResponseDto;
+import com.capspay.dto.common.TimecardCreationDto;
+import com.capspay.dto.eor.EmployeeFormDataDto;
+import com.capspay.dto.eor.EorEmployeeCorporationDto;
+import com.capspay.dto.eor.EorEmployeeCorporationStateDto;
+import com.capspay.dto.eor.EorEmployeeDataDto;
+import com.capspay.dto.eor.EorEmployeeDeductionDto;
+import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
+import com.capspay.dto.eor.EorEmployeeMappingDataDto;
+import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
+import com.capspay.dto.eor.EorEmployeeSearchDto;
+import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
+import com.capspay.dto.eor.ExternalDirectDepositDto;
+import com.capspay.dto.eor.FMSW4StateParamDto;
+import com.capspay.dto.eor.I9FormDto;
+import com.capspay.dto.eor.OnboardingDirectDepositDetailsDto;
+import com.capspay.dto.eor.OnboardingEmployeeDirectDepositFormDto;
+import com.capspay.dto.eor.PackageTrackingDetailsDto;
+import com.capspay.dto.eor.PaperlessW2Dto;
+import com.capspay.dto.eor.PayrollInputDataDto;
+import com.capspay.dto.eor.PerformGtnNewBatchDto;
+import com.capspay.dto.eor.PreInvoiceAuditDto;
+import com.capspay.dto.eor.SearchEmployeeDetailsDto;
+import com.capspay.dto.eor.SearchProjectEmployeeDto;
+import com.capspay.dto.eor.W4FormDto;
+import com.capspay.dto.eor.W9FormDto;
 import com.capspay.dto.gtn.GtnInvoiceGroupTotalsDto;
-import com.capspay.dto.projects.*;
+import com.capspay.dto.projects.BatchDto;
+import com.capspay.dto.projects.CoordinatorDto;
+import com.capspay.dto.projects.LocationDto;
+import com.capspay.dto.projects.ProjectCoordinatorDataDto;
+import com.capspay.dto.projects.ProjectEmployeeDto;
+import com.capspay.dto.projects.ProjectLocationDataDto;
+import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.setup.UnionOccupationDetailsComboDto;
 import com.capspay.dto.symmetry.PayCalcRequestWrapper;
 import com.capspay.dto.symmetry.PayCalcResponseDto;
 import com.capspay.dto.symmetry.TaxIDListRequestWrapper;
 import com.capspay.dto.system.WorkZoneDto;
-import com.capspay.dto.timecard.*;
-import com.capspay.model.client.Project;
+import com.capspay.dto.timecard.AutomationInput;
+import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
+import com.capspay.dto.timecard.CrewTimecardHeaderDto;
+import com.capspay.dto.timecard.PayrollInputDto;
+import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.model.common.Country;
-import com.capspay.model.eor.EorEmployeeData;
 import com.capspay.model.eor.EorEmployeeMailingAddress;
 import com.capspay.model.gtn.InvoiceGroupTotals;
 import com.capspay.model.projects.PayrollInput;
@@ -54,8 +100,6 @@ import com.capspay.model.security.User;
 import com.capspay.quartz.schedule.CreateOrgServiceV2;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.quartz.schedule.UploadFileDetailsDto;
-import com.capspay.quartz.schedule.vo.AuthResponse;
-import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.queue.rabbit.ConsumerProcessService;
 import com.capspay.service.awsS3.S3Service;
 import com.capspay.service.batch.TimecardService;
@@ -83,51 +127,101 @@ import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.capspay.service.system.LocationService;
 import com.capspay.service.system.WorkStatusService;
 import com.capspay.service.system.WorkZoneService;
-import com.capspay.service.timecard.*;
-import com.capspay.utils.*;
+import com.capspay.service.timecard.AutomationTimecardService;
+import com.capspay.service.timecard.CrewTimecardService;
+import com.capspay.service.timecard.ExpenseService;
+import com.capspay.service.timecard.FringeService;
+import com.capspay.service.timecard.HourTimecardService;
+import com.capspay.service.timecard.HtgDeductionService;
+import com.capspay.service.timecard.TimecardIoService;
+import com.capspay.utils.ApplicationConstants;
+import static com.capspay.utils.ApplicationConstants.CapsPayOneSource;
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.ApplicationConstants.INTERNAL_ERROR;
+import static com.capspay.utils.ApplicationConstants.INVALID_USER;
+import static com.capspay.utils.ApplicationConstants.TTCO_USER;
+import com.capspay.utils.BatchStatus;
+import com.capspay.utils.CommonUtil;
+import com.capspay.utils.DateUtil;
+import com.capspay.utils.EmailService;
+import com.capspay.utils.FileStatusEnum;
+import com.capspay.utils.ParamsEnum.AddAllLocationAsProjectLocation;
+import com.capspay.utils.ParamsEnum.CalculateTimecardParams;
+import com.capspay.utils.ParamsEnum.ContractTypeParams;
+import com.capspay.utils.ParamsEnum.DeleteBatchParams;
+import com.capspay.utils.ParamsEnum.DeleteTimecardsParams;
+import com.capspay.utils.ParamsEnum.GetAllLocationsByParams;
+import com.capspay.utils.ParamsEnum.GetAllUnionsByParams;
+import com.capspay.utils.ParamsEnum.GetBatchDetailsByBatchIdsParams;
+import com.capspay.utils.ParamsEnum.GetClientDetailsByClientIdParams;
+import com.capspay.utils.ParamsEnum.GetHireLocationsParams;
+import com.capspay.utils.ParamsEnum.GetProjectCoordinatorListParams;
+import com.capspay.utils.ParamsEnum.GetProjectDetailsByProjectIdParams;
+import com.capspay.utils.ParamsEnum.GetReimbursementParams;
+import com.capspay.utils.ParamsEnum.GetTimecardDetailsByBatchIdParams;
+import com.capspay.utils.ParamsEnum.GetTimecardDetailsParams;
+import com.capspay.utils.ParamsEnum.GetWorkZoneWorkStatusParams;
+import com.capspay.utils.ParamsEnum.MoveTimecardsParams;
+import com.capspay.utils.ParamsEnum.ReOpenBatchParams;
+import com.capspay.utils.ParamsEnum.UnconsolidateParams;
+import com.capspay.utils.ParamsEnum.getContractAndScheduleInformationParams;
+import com.capspay.utils.ParamsEnum.getContractExpenseScaleRate;
+import com.capspay.utils.ParamsEnum.getReportsParams;
+import com.capspay.utils.ParamsEnum.pointZerovalidParams;
+import com.capspay.utils.ParamsEnum.tcrFileValidParams;
 import com.capspay.utils.ResponseList;
-import com.capspay.utils.ParamsEnum.*;
+import com.capspay.utils.SourceUtil;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.google.gson.Gson;
-import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang.StringUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.env.Environment;
-import org.springframework.http.ResponseEntity;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.MediaType;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.client.RestTemplate;
-import org.springframework.web.context.request.RequestAttributes;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
-
-import javax.annotation.Nullable;
-import javax.servlet.http.HttpServletResponse;
 import java.io.File;
 import java.math.BigDecimal;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executors;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import java.util.concurrent.CompletableFuture;
-
-
-import static com.capspay.utils.ApplicationConstants.*;
-import org.apache.commons.lang.exception.ExceptionUtils;
+import javax.annotation.Nullable;
+import javax.servlet.http.HttpServletResponse;
+import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.web.context.request.RequestAttributes;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 @RestController
 public class ExternalController extends ErrorHandlingController {
@@ -1323,8 +1417,10 @@ public class ExternalController extends ErrorHandlingController {
                     break;
             }
         } catch (Exception e) {
-            if (input.getPayrollInputType() == 1) {
-                automationTimecardService.createDefaultBatch(input, payrollInputId);
+            if(input!=null && input.getPayrollInputType()!=null) {
+                if (input.getPayrollInputType().equals(1)) {
+                    automationTimecardService.createDefaultBatch(input, payrollInputId);
+                }
             }
             logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
         } finally {
@@ -1343,8 +1439,8 @@ public class ExternalController extends ErrorHandlingController {
 
         try {
             input = encodeClass(AutomationInput.class, inputJson);
-            logger.debug(inputJson.getPayrollInputStr());
-            logger.debug(inputJson.getPayrollInputStr().length() + "");
+            logger.info(inputJson.getPayrollInputStr());
+            logger.info(inputJson.getPayrollInputStr().length() + "");
             payrollInputId = automationTimecardService.updateReviewedPayload(input);
 
         } catch (Exception e) {
@@ -2960,6 +3056,7 @@ public class ExternalController extends ErrorHandlingController {
                 if (CommonUtil.nullCheck(w4FormData.getIsSameAsPermanentAddress()) == 1) {
                     if (eorEmployeeDataDto.getMailingEorEmployeeAddressId() != null) {
                         EorEmployeeMailingAddress mailingAdd = new EorEmployeeMailingAddress();
+                        EorEmployeeMailingAddress mailingSameAsPermanentAdd = new EorEmployeeMailingAddress();
                         try {
                             mailingAdd = commonDao.getEntityById(EorEmployeeMailingAddress.class, eorEmployeeDataDto.getMailingEorEmployeeAddressId());
                             mailingAdd.setMailingUpdateDatetime(today);
@@ -2968,6 +3065,27 @@ public class ExternalController extends ErrorHandlingController {
                             mailingAdd.setMailingIsLatest(0);
                             mailingAdd.setLastPayrollInputId(payrollInputId);
                             eorEmployeeService.saveOrUpdateEorEmployeeMailingAddressByAutomation(mailingAdd);
+
+                            // creating an inactive mailing address row when  mailing address is Same as permanent address
+                            mailingSameAsPermanentAdd.setMailingEorEmployeeId(w4FormData.getEorEmployeeId());
+                            mailingSameAsPermanentAdd.setMailingCreateDatetime(today);
+                            mailingSameAsPermanentAdd.setMailingAddressLine1(w4FormData.getAddressLine1());
+                            mailingSameAsPermanentAdd.setMailingAddressLine2(w4FormData.getAddressLine2());
+                            mailingSameAsPermanentAdd.setMailingCity(w4FormData.getCity());
+                            mailingSameAsPermanentAdd.setMailingState(w4FormData.getState());
+                            mailingSameAsPermanentAdd.setMailingCountry(w4FormData.getCountry());
+                            mailingSameAsPermanentAdd.setMailingZip(w4FormData.getZip());
+                            mailingSameAsPermanentAdd.setMailingUpdateUser(w4FormData.getUpdateUser());
+                            mailingSameAsPermanentAdd.setMailingIsLatest(0);
+                            mailingSameAsPermanentAdd.setMailingEffectiveDate(DateUtil.getCurrentDate());
+                            mailingSameAsPermanentAdd.setMailingDeleted(0);
+                            mailingSameAsPermanentAdd.setMailingUpdateDatetime(today);
+                            mailingSameAsPermanentAdd.setMailingUpdateCount(1);
+                            mailingSameAsPermanentAdd.setMailingAddressType("M");
+                            mailingSameAsPermanentAdd.setMailingIsMailingActive(1);
+                            mailingSameAsPermanentAdd.setLastPayrollInputId(payrollInputId);
+                            eorEmployeeService.saveOrUpdateEorEmployeeMailingAddressByAutomation(mailingSameAsPermanentAdd);
+
                         } catch (Exception e) {
                             eorEmployeeDataDto.setMailingAddressIsLatest(0);
                             commonDao.saveAPILog(methodName, "Update_W4_Employee", "Updating mailing address 'is_latest' column | "+e.getMessage() +" | "+ w4FormData.getFirstName() +" | " + w4FormData.getLastName(), CommonUtil.nullCheck(w4FormData.getUpdateUser()).toString());
@@ -3751,6 +3869,69 @@ public class ExternalController extends ErrorHandlingController {
         }
         return response;
     }
+
+
+   // @SuppressWarnings("unchecked")
+//    @RequestMapping(value = "/fmsController/testMediaweb", method = RequestMethod.GET, headers = "Accept=application/json")
+//    @ResponseBody
+//    public List<BankDTO> getMediawebBankList() throws Exception {
+//        logger.info("/fmsController/testMediaweb -> getMediaweb");
+//
+//
+//        //	 List<String> bankdatalist=null;
+//        List<BankDTO> bandetails = null;
+//        HttpHeaders headers = new HttpHeaders();
+//
+//        try {
+//            //call mediplus authentication
+//            String cookievalue = mwsAuthentication();
+//
+//            //call mediplus url by adding cookie
+//            headers.set("Accept", "*/*");
+//            headers.set("Cookie", cookievalue);
+//            HttpEntity<String> entity1 = new HttpEntity<>(headers);
+//            //   ResponseEntity<List<BankDTO>> response2 = restTemplate.exchange(environment.getProperty("MW_BASE_URL")+URLConstants.MW_Bank_URL,HttpMethod.GET,entity1,new ParameterizedTypeReference<List<BankDTO>>(){});
+//            //	 bandetails = response2.getBody();
+//
+//        } catch (Exception e) {
+//            ExceptionUtils.getStackTrace(e);
+//        }
+//        //get result into mediplus dto and return
+//        return bandetails;
+//    }
+
+    private String mwsAuthentication() {
+        // TODO Auto-generated method stub
+
+
+        ResponseEntity<String> response1 = null;
+        String element2 = null;
+        HttpHeaders headers = new HttpHeaders();
+        try {
+            headers.set("Content-Type", MediaType.APPLICATION_JSON_VALUE);
+            headers.set("Accept", MediaType.APPLICATION_JSON_VALUE);
+            String input = "{\"username\":\"" + environment.getProperty("MW_USER_NAME") + "\", \"password\":\"" + environment.getProperty("MW_USER_PWD") + "\"}";
+            HttpEntity<String> entity = new HttpEntity<>(input, headers);
+            // ResponseEntity <String> response1 = restTemplate.exchange(environment.getProperty("MW_BASE_URL")+URLConstants.MW_LOGIN_URL, HttpMethod.POST, entity, String.class);
+            Map<String, List<String>> headers1 = response1.getHeaders();
+            String cookieheader = "Set-Cookie";
+            String cookieheader1 = ".MW_ASPXAUTH";
+            List<String> value = null;
+            if (headers1.containsKey(cookieheader)) {
+                value = headers1.get(cookieheader);
+            }
+            for (String element : value) {
+                if (element.contains(cookieheader1)) {
+                    element2 = element;
+                    System.out.println(element);
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return element2;
+    }
+
 
     public void insertingMessageIntoNotes(Long eorEmployeeId, String parentTable, String effectiveDate, Integer updateUser, String message) throws Exception {
         NoteDto noteDto = new NoteDto();
@@ -4626,7 +4807,7 @@ public class ExternalController extends ErrorHandlingController {
                     try {
                         preInvoiceAuditService.unconsolidateInvoiceGroup(ig.longValue(), updateUser, 0, "unConsolidate", true);
                     } catch (Exception e) {
-                        e.printStackTrace();
+                        ExceptionUtils.getStackTrace(e);
                         resultsMap.put("Error", e.getLocalizedMessage());
                         results.add(resultsMap);
                     }
@@ -6592,6 +6773,51 @@ public class ExternalController extends ErrorHandlingController {
         return responseParams;
     }
 
+    @RequestMapping (value = "/externalController/sendtoNotifierApiTest", method = RequestMethod.POST, headers = "Accept=application/json")
+    public Map<String, Object>  sendtoNotifierApiTest(@RequestBody Map<String, Object> payrolModifyDetails)throws Exception {
+        Map<String, Object> apiResponse = new LinkedHashMap<>();
+        String response = "";
+        try {
+            logger.info("callNotifierApi - Started");
+            String apiUrl = environment.getProperty("PMN_API_URL");
+            String apiKey = environment.getProperty("PMN_API_KEY");
+            // Build requestBody
+            String requestBody = "{\"PayrollId\":\"" + payrolModifyDetails.get("payrollId") + "\", \"ExternalReferenceId\":\"" + payrolModifyDetails.get("externalReferenceId") + "\", \"PayrollUserId\":\"" + payrolModifyDetails.get("payrollUserId") + "\"}";
+
+            // Build apiUrlWithParams
+            String apiUrlWithParams = apiUrl + "?Entity=" + payrolModifyDetails.get("entity") +
+                    "&Action=" + payrolModifyDetails.get("action") +
+                    "&TenantId=" + payrolModifyDetails.get("tenantId");
+            commonDao.saveAPILog("sendtoNotifierApi ", "PayrollModificationsNotifierImplTest", "requestBody =" + requestBody, "");
+            commonDao.saveAPILog("sendtoNotifierApi ", "PayrollModificationsNotifierImplTest", "apiUrlWithParams =" + apiUrlWithParams, "");
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            headers.set("x-api-key", apiKey);
+
+            HttpEntity<String> requestEntity = new HttpEntity<>(requestBody, headers);
+
+            RestTemplate restTemplate = new RestTemplate();
+            response = restTemplate.exchange(apiUrlWithParams, org.springframework.http.HttpMethod.POST, requestEntity, String.class).getBody();
+            logger.info("callNotifierApi - response : " + response);
+            apiResponse.put("isSuccess", 1);
+            apiResponse.put("Message", "Notification sent successfully");
+            commonDao.saveAPILog("sendtoNotifierApi ", "PayrollModificationsNotifierImplTest", "response =" + response, "");
+            //save API LOg
+            ObjectMapper objectMapper = new ObjectMapper();
+            String requestDetails = objectMapper.writeValueAsString(payrolModifyDetails);
+            commonDao.saveAPILog("sendtoNotifierApi", "PayrollModificationsNotifierImplTest", "Request : " + requestDetails + ", Response :" + response, "");
+
+        } catch (Exception e) {
+            ExceptionUtils.getStackTrace(e);
+            logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+            commonDao.saveAPILog(e.getStackTrace()[1].getMethodName(), "PayrollModificationsNotifierImplTest", "Exception Message : " + e.getStackTrace()[1].getClassName() + ":" + e.getMessage(), "");
+            apiResponse.put("isSuccess", 0);
+            apiResponse.put("Message", e.getMessage());
+        }
+        return apiResponse;
+    }
+
     @RequestMapping(value = "/externalController/deleteBatch", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody Map<String, Object> deleteBatch(@RequestBody Map<String, Object> deleteBatch) throws Exception {
         PayrollInput payrollInput = new PayrollInput();
@@ -7029,6 +7255,103 @@ public class ExternalController extends ErrorHandlingController {
         return response;
     }
 
+
+    @RequestMapping(value = "/externalController/getAllLocationsByParams", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody Map<String, Object> getAllLocationsByParams(@RequestBody Map<String, Object> locationParams) throws Exception {
+        Map<String, Object> locationResponse = new HashMap<String, Object>();
+        List<Map<String, Object>> resultLocations = new ArrayList<Map<String, Object>>();
+        GetAllLocationsByParams[] valEnums = GetAllLocationsByParams.values();
+        String filter = null;
+        Integer rowCount = null;
+        Integer startIndex = null;
+
+        try {
+            validateInputParams(locationParams, valEnums);
+
+                try {
+                    if(locationParams.get(GetAllLocationsByParams.filter.toString()) != null){
+                        filter = locationParams.get(GetAllLocationsByParams.filter.toString()).toString();
+                    }
+                    if(locationParams.get(GetAllLocationsByParams.rowCount.toString()) != null){
+                        rowCount = ((Integer) locationParams.get(GetAllLocationsByParams.rowCount.toString()));
+                    }
+                    if(locationParams.get(GetAllLocationsByParams.startIndex.toString()) != null){
+                        startIndex = ((Integer) locationParams.get(GetAllLocationsByParams.startIndex.toString()));
+                    }
+                } catch (Exception e) {
+                    throw new Exception("Invalid request parameters");
+                }
+
+
+            if (CommonUtil.nullCheck(rowCount) < 0 || CommonUtil.nullCheck(startIndex) < 0) {
+                throw new Exception("negative numbers are not allowed");
+            }
+
+            resultLocations = locationService.getAllLocationsByParams(filter, rowCount, startIndex);
+
+            if (resultLocations.isEmpty()) {
+                throw new Exception("No Location found for this combination");
+            }
+            locationResponse.put("isSuccess", 1);
+            locationResponse.put("Locations", resultLocations);
+            locationResponse.put("message", "Location list retrieved successfully ");
+        } catch (Exception e) {
+            locationResponse.put("isSuccess", 0);
+            locationResponse.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+        }
+        return locationResponse;
+    }
+
+    @RequestMapping(value = "/externalController/getAllUnionsByParams", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody Map<String, Object> getAllUnionsByParams(@RequestBody Map<String, Object> unionParams) throws Exception {
+        Map<String, Object> unionResponse = new HashMap<String, Object>();
+        List<Map<String, Object>> resultUnions = new ArrayList<Map<String, Object>>();
+        GetAllUnionsByParams[] valEnums = GetAllUnionsByParams.values();
+        String filter = null;
+        Integer rowCount = null;
+        Integer startIndex = null;
+
+        try {
+            validateInputParams(unionParams, valEnums);
+
+            try {
+                if(unionParams.get(GetAllUnionsByParams.filter.toString()) != null){
+                    filter = unionParams.get(GetAllUnionsByParams.filter.toString()).toString();
+                }
+                if(unionParams.get(GetAllUnionsByParams.rowCount.toString()) != null){
+                    rowCount = ((Integer) unionParams.get(GetAllUnionsByParams.rowCount.toString()));
+                }
+                if(unionParams.get(GetAllUnionsByParams.startIndex.toString()) != null){
+                    startIndex = ((Integer) unionParams.get(GetAllUnionsByParams.startIndex.toString()));
+                }
+            } catch (Exception e) {
+                throw new Exception("Invalid request parameters");
+            }
+
+
+            if (CommonUtil.nullCheck(rowCount) < 0 || CommonUtil.nullCheck(startIndex) < 0) {
+                throw new Exception("negative numbers are not allowed");
+            }
+
+            resultUnions = unionService.getAllUnionsByParams(filter, rowCount, startIndex);
+
+            if (resultUnions.isEmpty()) {
+                throw new Exception("No Union found for this combination");
+            }
+            unionResponse.put("isSuccess", 1);
+            unionResponse.put("projectCoordinator", resultUnions);
+            unionResponse.put("message", "Union list retrieved successfully ");
+        } catch (Exception e) {
+            unionResponse.put("isSuccess", 0);
+            unionResponse.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+        }
+        return unionResponse;
+    }
+
+    @RequestMapping(value = "/externalController/saveOrUpdateCrewTimecard", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody CrewTimecardHeaderDto saveOrUpdateCrewTimecard(@RequestBody CrewTimecardHeaderDto crewTimecardHeaderDto) throws Exception {
+       return crewTimecardController.saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
+    }
 
     @RequestMapping(value = "/externalController/getAllLocationsByParams", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody Map<String, Object> getAllLocationsByParams(@RequestBody Map<String, Object> locationParams) throws Exception {

@@ -48,6 +48,7 @@ CREATE TABLE [HIST].[Ps_Pay_Sheet]
 [FMS_Upload_Initiated_On]  [datetime] NULL,
 [Report_Id] [int] NULL,
 [Report_Group_Id] [smallint]  NULL,
-[Record_Inserted_Date] [DATETIME] NOT NULL CONSTRAINT [DF_Ps_Pay_Sheet_Record_Inserted_Date] DEFAULT ((GETDATE()))
+[Record_Inserted_Date] [DATETIME] NOT NULL CONSTRAINT [DF_Ps_Pay_Sheet_Record_Inserted_Date] DEFAULT ((GETDATE())),
+[Timecard_Header_Id] [bit] NULL
 ) 
 GO	

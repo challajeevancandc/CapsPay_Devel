@@ -5,8 +5,8 @@ import com.capspay.dao.venueInterface.VenueInterfaceEmployeeDao;
 import com.capspay.dto.client.ClientEmployeeDto;
 import com.capspay.dto.venueInterface.VenueInterfaceEmployeeDto;
 import com.capspay.utils.VenueInterfaceStatusEnum;
-import org.apache.commons.lang.StringUtils;
-import org.apache.commons.lang.exception.ExceptionUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -54,7 +54,7 @@ public class VenueInterfaceEmployeeDaoImpl implements VenueInterfaceEmployeeDao 
 	
 	public List<ClientEmployeeDto> getClientEmployeeBySsn(Integer clientId, List<String> sscns) {
 		String ssn = null;
-		ssn = StringUtils.join(sscns, ',');
+		ssn =String.join(",", sscns);
 		String employeeSsn= ssn.replaceAll(",","','");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("clientId", clientId);

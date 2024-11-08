@@ -23,6 +23,8 @@ public class HomeStateForBDDto implements Serializable {
 	private String country;
 	private String geoCode;
 	private String zip;
+	private Integer eorId;
+	private String city;
 	
 	public Integer getProjectLocationId() {
 		return projectLocationId;
@@ -125,5 +127,21 @@ public class HomeStateForBDDto implements Serializable {
 
 	public void setZip(String zip) {
 		this.zip = zip;
+	}
+
+	public Integer getEorId() {
+		return eorId;
+	}
+
+	public void setEorId(Integer eorId) {
+		this.eorId = eorId;
+	}
+
+	public String getCity() {
+		return city;
+	}
+
+	public void setCity(String city) {
+		this.city = city;
 	}
 }

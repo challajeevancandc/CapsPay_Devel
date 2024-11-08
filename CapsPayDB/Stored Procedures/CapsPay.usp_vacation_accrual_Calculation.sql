@@ -302,17 +302,17 @@ AS
                 vacemp.Last_Paysheet_Id = cal.Pay_Sheet_Id,
                 vacemp.Worked_Hours = vacemp.Worked_Hours + ISNULL(cal.workedHours, 0),
                 vacemp.Vacation_Accrued = CASE
-                                              WHEN (vacemp.Vacation_Accrued + ISNULL(cal.accruedbalance, 0)) > cal.MaxAccrualHours
+                                              WHEN ((vacemp.Vacation_Accrued + ISNULL(cal.accruedbalance, 0))) > cal.MaxAccrualHours+cal.vacctaken+vacemp.Vacation_Taken
                                                   THEN
-                                                  cal.MaxAccrualHours
-                                              WHEN (ISNULL(cal.accruedbalance, 0)) > cal.MaxAccrualHours
+                                                  cal.MaxAccrualHours+cal.vacctaken+vacemp.Vacation_Taken
+                                              WHEN (ISNULL(cal.accruedbalance, 0)) > cal.MaxAccrualHours+cal.vacctaken+vacemp.Vacation_Taken
                                                   THEN
-                                                  cal.MaxAccrualHours
-                                              WHEN (ISNULL(vacemp.Vacation_Accrued, 0)) > cal.MaxAccrualHours
+                                                  cal.MaxAccrualHours+cal.vacctaken+vacemp.Vacation_Taken
+                                              WHEN (ISNULL(vacemp.Vacation_Accrued, 0)) > cal.MaxAccrualHours+cal.vacctaken+vacemp.Vacation_Taken
                                                   THEN
-                                                  cal.MaxAccrualHours
+                                                  cal.MaxAccrualHours+cal.vacctaken+vacemp.Vacation_Taken
                                               ELSE
-                (vacemp.Vacation_Accrued + ISNULL(cal.accruedbalance, 0))
+                                                 (vacemp.Vacation_Accrued + ISNULL(cal.accruedbalance, 0))
                                           END,
                 vacemp.Vacation_Taken = vacemp.Vacation_Taken + cal.vacctaken,
                 vacemp.Paysheet_Hours = cal.workedHours,

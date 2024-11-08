@@ -12,20 +12,15 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import org.apache.commons.io.FileUtils;
-
-import org.apache.commons.lang.StringEscapeUtils;
+import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.http.Header;
 import org.apache.http.HttpEntity;
 import java.util.stream.Collectors;
 import org.apache.http.HttpResponse;
-import org.apache.http.auth.AuthenticationException;
-import org.apache.http.client.ClientProtocolException;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpPut;
 import org.apache.http.client.utils.URIBuilder;
@@ -55,7 +50,9 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dao.client.ClientDao;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
-import com.capspay.dto.combo.ClientHeaderComboDto;
+
+import com.capspay.dao.security.RedisDAO;
+
 import com.capspay.dto.combo.DeductionClassComboDto;
 import com.capspay.dto.combo.EmployeeTypeComboDto;
 import com.capspay.dto.common.CountryDto;
@@ -63,13 +60,14 @@ import com.capspay.dto.common.StateDto;
 import com.capspay.dto.eor.OriginalCheckFMSDto;
 import com.capspay.dto.eor.UploadBatchFMSDto;
 import com.capspay.model.common.ExternalAppProperties;
-import com.capspay.quartz.schedule.GetOrganizationsVO;
 import com.capspay.quartz.schedule.vo.AuthResponse;
+
 
 import com.capspay.dao.client.ClientDao;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.quartz.schedule.vo.CreateOrgResponse;
+
 import com.capspay.quartz.schedule.vo.FMSMeta;
 import com.capspay.quartz.schedule.vo.FMSUploadUtilVO;
 import com.capspay.quartz.schedule.vo.FileDataVO;
@@ -87,7 +85,6 @@ import com.capspay.utils.SourceUtil;
 import com.capspay.utils.URLConstants;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.capspay.utils.ApplicationConstants;
@@ -245,7 +242,8 @@ public class CommonController extends ErrorHandlingController {
 			if(externalAppProperties==null || (resultToken==null || expiryTime==null || (expiryTime!=null && date.after(expiryTime)))) {
 					String token="";
 			try {
-				if(jobType=="chkStub" || jobType=="PCHK") {
+
+				if("chkStub".equals(jobType) || "PCHK".equals(jobType)) {
 					Thread.sleep(120000);
 					externalAppProperties =commonDao.getAuthToken(appName,appId);
 					commonDao.saveAPILog("fmsAuthentication",jobType ,"wait completed", null);
@@ -357,7 +355,8 @@ public class CommonController extends ErrorHandlingController {
 		else if("printedCheckUpload".equalsIgnoreCase(templateName)){
 			url=environment.getProperty("FMS_BASE_URL") + URLConstants.GET_PRE_SIGNED_URL_FOR_CHECK+"?sourceAppName="+appName;
 		}
-		else if("payRollBackUPUpload".equalsIgnoreCase(templateName)){
+
+		 else if("payRollBackUPUpload".equalsIgnoreCase(templateName)  || "SDE".equalsIgnoreCase(jobType)){
 			url=environment.getProperty("FMS_BASE_URL") + URLConstants.GET_PRE_SIGNED_URL_FOR_PAYROLLBACKUP+"?sourceAppName="+appName;
 		}
 		commonDao.saveScheduleJobLog(params,jobType, params+": uploadStep1API URL :"+url);
@@ -370,7 +369,7 @@ public class CommonController extends ErrorHandlingController {
 			ObjectMapper objectMapper = new ObjectMapper(); 
 			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
-			logger.debug(objectMapper.writeValueAsString(responseVO));
+			logger.info(objectMapper.writeValueAsString(responseVO));
 			if (httpResponse.getStatusLine().getStatusCode() == 200) {
 				generatePreSignedURLResponseVO = objectMapper.convertValue(responseVO.getResult(), GeneratePreSignedURLResponseVO.class);
 				Map<String, String> headersFromFms = this.getFMSHeaders(httpResponse.getAllHeaders(), jobType, params);
@@ -411,7 +410,7 @@ public class CommonController extends ErrorHandlingController {
 
 	public boolean uploadFileToS3(GeneratePreSignedURLResponseVO generatePreSignedURLResponseVO, File file, FileDataVO fileDataVO,String jobType,String params) throws Exception {
 			try {
-				commonDao.saveScheduleJobLog(params, "uploadFileToS3","uploading File To S3 "+StringEscapeUtils.escapeHtml(fileDataVO.getFileName())+" , size of the file in bytes :"+FileUtils.readFileToByteArray(file).length);
+				commonDao.saveScheduleJobLog(params, "uploadFileToS3","uploading File To S3 "+StringEscapeUtils.escapeHtml4(fileDataVO.getFileName())+" , size of the file in bytes :"+FileUtils.readFileToByteArray(file).length);
 				if(generatePreSignedURLResponseVO.getPresignedUrl() != null && !generatePreSignedURLResponseVO.getPresignedUrl().isEmpty()) {
 					URL url = new URL(generatePreSignedURLResponseVO.getPresignedUrl());
 					// Create the connection and use it to upload the new object using the pre-signed URL.
@@ -578,12 +577,16 @@ public class CommonController extends ErrorHandlingController {
 				{
 					uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_PRINTED_CHECKS_URL);
 				}
+				else if("SDE".equalsIgnoreCase(jobType))
+				{
+					uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_PAYROLLBACKUP_FILES_URL);
+				}
 				else {
 					uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_CHECK_URL);
 				}
 			uriBuilder.setParameter("displayName", fileDataVO.getFileName())
 			.setParameter("organizationId", fileDataVO.getDefaultOrganizationId())
-			.setParameter("fileState",environment.getProperty("FILE_STATE") )
+			.setParameter("fileState","SDE".equalsIgnoreCase(jobType)?"6":environment.getProperty("FILE_STATE") )
 			.addParameter("templateId", fileDataVO.getTemplateId())
 			.addParameter("filekey", fileDataVO.getFileRefId())
 			.addParameter("fileMetadata", fileDataVO.getMetadata())
@@ -835,7 +838,7 @@ public class CommonController extends ErrorHandlingController {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		Map<String, String> headers = new HashMap<String,String>();
 		ResponseVO responseVO = null;
-		AuthResponse authResponse = null;
+		AuthResponse authResponse = new AuthResponse();
 		Integer appId=SourceUtil.getValueBySource("IPCP");
 		String appName=SourceUtil.getSourceByValue(appId);
 		String resultToken="";

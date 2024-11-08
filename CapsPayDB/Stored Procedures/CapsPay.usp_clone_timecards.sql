@@ -1171,7 +1171,7 @@ AS
                                                                         AND tcg.Contract_Id = empd.Clone_Contract_Id
                                                                         AND uncont.Union_Local_Id = tcg.Union_Local_Id
                                                                         --AND tcg.Location_Id = tcd.Location_Id
-                                                                        AND tcg.Project_Location_Id = tcd.Project_Location_Id
+                                                                        --AND tcg.Project_Location_Id = tcd.Project_Location_Id
 								INNER JOIN CapsPay.Ax_Union_Local ax  ON ax.Union_Local_Id = ISNULL(tcg.Union_Local_Id,tch.Union_Local_Id)
 																		AND ax.Is_Deleted=0
                         WHERE  tch.Is_Deleted = 0

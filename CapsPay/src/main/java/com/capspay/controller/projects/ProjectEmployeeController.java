@@ -114,7 +114,9 @@ public class ProjectEmployeeController extends ErrorHandlingController {
 					projectEmployeeService.createOrUpdateTimeCardFromProjEmployee(projectEmployeeDto);
 					projList.add(projectEmployeeDto);
 				}
-			}  else if (projectEmployeeDtoList.size() == 1) {
+
+			} else if (projectEmployeeDtoList!=null && projectEmployeeDtoList.size() == 1) {
+
 				ProjectEmployeeDto projectEmployeeDto = projectEmployeeDtoList.get(0);
 				projectEmployeeDto = encodeClass(ProjectEmployeeDto.class, projectEmployeeDto);
 				String action = "Add";

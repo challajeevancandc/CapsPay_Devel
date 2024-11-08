@@ -50,9 +50,9 @@ CREATE TABLE [CapsPay].[Pa_Batch]
 [Is_Cfwt_Exempt] [BIT] NULL CONSTRAINT [DF_Pa_Batch_Is_Cfwt_Exempt] DEFAULT ((0)),
 [Project_Special_Rule_Id] [SMALLINT] NULL,
 [Source] [VARCHAR] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Arrival_Date_Time] [DATETIME] NULL CONSTRAINT [DF__Pa_Batch__Arriva__472C4538] DEFAULT (NULL),
-[Submitted_Date_Time] [DATETIME] NULL CONSTRAINT [DF__Pa_Batch__Submit__48206971] DEFAULT (NULL),
-[Created_By] [INT] NULL CONSTRAINT [DF__Pa_Batch__Create__6A758175] DEFAULT (NULL),
+[Arrival_Date_Time] [DATETIME] NULL CONSTRAINT [DF_Pa_Batch_Arrival_Date_Time] DEFAULT (NULL),
+[Submitted_Date_Time] [DATETIME] NULL CONSTRAINT [DF_Pa_Batch_Submitted_Date_Time] DEFAULT (NULL),
+[Created_By] [INT] NULL CONSTRAINT [DF_Pa_Batch_Created_By] DEFAULT (NULL),
 [First_PreInvoiced_Date_Time] [DATETIME] NULL,
 [Payroll_Soruce_Id] [TINYINT] NULL,
 [Is_Do_Not_Display_Checks] [BIT] NOT NULL CONSTRAINT [DF_Pa_Batch_Is_Do_Not_Display_Checks] DEFAULT ((0)),
@@ -97,7 +97,8 @@ ECAD DATE NULL,
 [Report_Group_Id] [smallint] NULL,
 [Work_End_Date] [DATE] NULL,
 [Is_Exclude_Weekends] BIT  NULL CONSTRAINT [DF_Pa_Batch_Is_Exclude _Weekends] DEFAULT ((0)),
-[Is_Combine_To_One_Line]BIT NULL CONSTRAINT [DF_Pa_Batch_Is_Combine_To_One_Line] DEFAULT ((0))
+[Is_Combine_To_One_Line]BIT NULL CONSTRAINT [DF_Pa_Batch_Is_Combine_To_One_Line] DEFAULT ((0)),
+[Is_Pay_Sheet_Per_Timecard] [BIT] NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pa_Batch] ADD CONSTRAINT [PK_Pa_Batch] PRIMARY KEY CLUSTERED  ([Batch_Id]) ON [PRIMARY]
@@ -114,6 +115,7 @@ ON [CapsPay].[Pa_Batch]
 AFTER UPDATE
 AS
   BEGIN
+  SET NOCOUNT ON
       INSERT INTO CapsPay.Work_List_History
                   (batch_Id,
                    Is_Master_Filed,
@@ -290,7 +292,10 @@ AS
         Arrival_Time,
         Audit_Sent_Time,
         Payroll_Input_Id,
-		Report_Group_Id
+		Report_Group_Id,
+		Work_End_Date,
+        Is_Exclude_Weekends,
+        Is_Combine_To_One_Line
     )
     SELECT dd.Batch_Id,
            dd.Project_Id,
@@ -386,7 +391,10 @@ AS
            dd.Arrival_Time,
            dd.Audit_Sent_Time,
            dd.Payroll_Input_Id,
-		   dd.Report_Group_Id
+		   dd.Report_Group_Id,
+		   dd.Work_End_Date,
+           dd.Is_Exclude_Weekends,
+           dd.Is_Combine_To_One_Line
     FROM Inserted id
         INNER JOIN Deleted dd
             ON id.Batch_Id = dd.Batch_Id
@@ -492,6 +500,10 @@ AS
               OR ISNULL(dd.Audit_Sent_Time, '') != ISNULL(id.Audit_Sent_Time, '')
               OR ISNULL(dd.Payroll_Input_Id, 0) != ISNULL(id.Payroll_Input_Id, 0)
 			  OR ISNULL(dd.Report_Group_Id, 0) != ISNULL(id.Report_Group_Id, 0)
+
+			  OR ISNULL(dd.Work_End_Date, '') != ISNULL(id.Work_End_Date, '')
+              OR ISNULL(dd.Is_Exclude_Weekends, 0) != ISNULL(id.Is_Exclude_Weekends, 0)
+			  OR ISNULL(dd.Is_Combine_To_One_Line, 0) != ISNULL(id.Is_Combine_To_One_Line, 0)
           );
   END 
 
@@ -538,7 +550,7 @@ CREATE NONCLUSTERED INDEX [IX_Pa_Batch_Office_Id_Is_Deleted] ON [CapsPay].[Pa_Ba
 GO
 CREATE NONCLUSTERED INDEX [IX_Pa_Batch_Project_Id_Is_Deleted_Batch_Status] ON [CapsPay].[Pa_Batch] ([Project_Id], [Is_Deleted],[Batch_Status]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Pa_Batch_Is_Deleted_Due_Date] ON [CapsPay].[Pa_Batch] ([Is_Deleted],[Due_Date]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Pa_Batch_Is_Deleted_Due_Date] ON [CapsPay].[Pa_Batch] ([Is_Deleted],[Due_Date]) INCLUDE(Invoice_Id) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Pa_Batch_Batch_Type_Is_Deleted_Created_On] ON [CapsPay].[Pa_Batch] ([Batch_Type], [Is_Deleted],[Created_On]) INCLUDE ([Project_Id], [Office_Id], [Invoice_Id], [Batch_Status], [Due_Date], [Is_Rxd_From_Client], [Updated_By], [Created_By]) ON [PRIMARY]
 GO

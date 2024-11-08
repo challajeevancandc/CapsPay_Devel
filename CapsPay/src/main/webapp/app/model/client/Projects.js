@@ -361,5 +361,8 @@ Ext.define('CapsPay.model.client.Projects', {
 	}, {
 		name : 'source',
 		type : 'string'
+	}, {
+		name : 'isPaySheetPerTimecard',
+		type : 'int'
 	}]
 });

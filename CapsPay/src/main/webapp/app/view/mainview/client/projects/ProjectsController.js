@@ -934,6 +934,14 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		} else {
 			me.lookupReference('isUseNondiscretionaryPaycodes').setValue(false);
 		}
+
+		if (Helper.getCurrentClientData().isPaySheetPerTimecard != null && Helper.getCurrentClientData().isPaySheetPerTimecard == 1) {
+			me.lookupReference('isPaySheetPerTimecard').setValue(true);
+			me.lookupReference('isPaySheetPerTimecard').setDisabled(false);
+		} else {
+			me.lookupReference('isPaySheetPerTimecard').setValue(false);
+			me.lookupReference('isPaySheetPerTimecard').setDisabled(true);
+		}
 	},
 
 	clearFields : function() {

@@ -358,26 +358,11 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsModel', {
 		payPeriodSOWList : {
 			fields : ['payPeriodSOWId', 'payPeriodSOW'],
 			data : [{
-				"payPeriodSOWId" : "0",
-				"payPeriodSOW" : "Sunday"
+				"payPeriodSOWId" : "W",
+				"payPeriodSOW" : "Weekly"
 			}, {
-				"payPeriodSOWId" : "1",
-				"payPeriodSOW" : "Monday"
-			}, {
-				"payPeriodSOWId" : "2",
-				"payPeriodSOW" : "Tuesday"
-			}, {
-				"payPeriodSOWId" : "3",
-				"payPeriodSOW" : "Wednesday"
-			}, {
-				"payPeriodSOWId" : "4",
-				"payPeriodSOW" : "Thursday"
-			}, {
-				"payPeriodSOWId" : "5",
-				"payPeriodSOW" : "Friday"
-			}, {
-				"payPeriodSOWId" : "6",
-				"payPeriodSOW" : "Saturday"
+				"payPeriodSOWId" : "BW",
+				"payPeriodSOW" : "Biweekly"
 			}
 			// ...
 			]

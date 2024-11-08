@@ -148,7 +148,7 @@ public class CostGroupServiceImpl extends ConcurrencyControllServiceUtility impl
 			if (costGroup == null) {
 				costGroup = ApplicationConstants.EMPTY_STRING;
 			} else {
-				costGroup.trim();
+				costGroup = costGroup.trim();
 			}
 			if (costGroupId == null) {
 				costGroupId = 0;

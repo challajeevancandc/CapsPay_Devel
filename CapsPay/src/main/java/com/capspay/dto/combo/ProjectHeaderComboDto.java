@@ -103,6 +103,8 @@ public class ProjectHeaderComboDto implements Serializable {
 	private Integer isTaxIncentiveProject;
 	private Integer isOnboardedToStudioPlus;
 	private Integer isWhiteListedForVerification;
+
+	private Integer isPaySheetPerTimecard;
 	
 	public String getDescription() {
 		return description;
@@ -871,6 +873,12 @@ public class ProjectHeaderComboDto implements Serializable {
 	public void setIsWhiteListedForVerification(Integer isWhiteListedForVerification) {
 		this.isWhiteListedForVerification = isWhiteListedForVerification;
 	}
-	
-	
+
+	public Integer getIsPaySheetPerTimecard() {
+		return isPaySheetPerTimecard;
+	}
+
+	public void setIsPaySheetPerTimecard(Integer isPaySheetPerTimecard) {
+		this.isPaySheetPerTimecard = isPaySheetPerTimecard;
+	}
 }

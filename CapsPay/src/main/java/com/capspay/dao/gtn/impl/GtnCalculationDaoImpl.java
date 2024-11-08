@@ -10,7 +10,7 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
 import com.capspay.utils.DateUtil;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -869,11 +869,12 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	}
 
 	@Override
-	public BigDecimal getEorEmployeeCheckAmount(Long invoiceGroupId,Integer eorEmployeeId) {
+	public BigDecimal getEorEmployeeCheckAmount(Long invoiceGroupId,Integer eorEmployeeId,Long paySheetId) {
 		logger.info("GtnCalculationDaoImpl -> getEorEmployeeCheckAmount");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroupId", invoiceGroupId);
-		params.put("eorEmployeeId", eorEmployeeId);	
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("paySheetId", paySheetId);
 		return sessionTemplate.selectOne("gtnCalculationSqlMap.getEorEmployeeCheckAmount", params);
 	}
 

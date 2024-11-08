@@ -21,8 +21,8 @@ import java.util.Map;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
-import org.apache.commons.lang.StringUtils;
-import org.apache.commons.lang.exception.ExceptionUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -940,7 +940,8 @@ import com.capspay.dao.common.CommonDao;
 					tax.setAmountCalculatedOn(eorTax.getTaxSubjectWages());
 					
 					if (eorTax.getTaxId().contains("-SIT-") && (eorTax.getIsCourtesyTax() != null && eorTax.getIsCourtesyTax() == 1)) {
-						tax.setAmountCalculatedOn(eorTax.getTaxGrossWages());
+						tax.setTaxableAmount(eorTax.getTaxId().contains("22")?eorTax.getTaxGrossSubjectWages(): eorTax.getTaxGrossWages());
+						tax.setAmountCalculatedOn(eorTax.getTaxId().contains("22")?eorTax.getTaxGrossSubjectWages():eorTax.getTaxGrossWages());
 					}
 
 					if (eorTax.getTaxAmount().compareTo(BigDecimal.ZERO) == 0 && eorTax.getTaxGrossSubjectWages().compareTo(BigDecimal.ZERO) == 0 && eorTax.getTaxId().contains("-SIT-")) {
@@ -1158,7 +1159,7 @@ import com.capspay.dao.common.CommonDao;
 		BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 		BeanUtils.copyProperties(reportAudit, auditRowDto);
 		logger.info("reportAudit.getReportAuditId() : " + reportAudit.getReportAuditId());
-		
+
 		commonDao.saveAPILog(methodName,"ReportAuditRow", "ReportAuditRow Group Id "+auditRowDto.getReportAuditId()+"and ReportId is"+auditRowDto.getReportId(),null);
 		if (reportAudit.getBatchId() == null || reportAudit.getBatchId() == 0) {
 			reportAudit.setBatchId(null);
@@ -1370,9 +1371,9 @@ import com.capspay.dao.common.CommonDao;
 	}
 
 	@Override
-	public BigDecimal getEorEmployeeCheckAmount(Long invoiceGroupId,Integer eorEmployeeId) {
-		logger.info("GtnCalculationServiceImpl -> getEorEmployeeCheckAmount");
-		return gtnCalculationDao.getEorEmployeeCheckAmount(invoiceGroupId,eorEmployeeId);
+	public BigDecimal getEorEmployeeCheckAmount(Long invoiceGroupId,Integer eorEmployeeId,Long paySheetId) {		logger.info("getEorEmployeeCheckAmount");
+		return gtnCalculationDao.getEorEmployeeCheckAmount(invoiceGroupId,eorEmployeeId,paySheetId);
+
 
 	}
 
@@ -1470,7 +1471,7 @@ import com.capspay.dao.common.CommonDao;
 							hourTimecardDao.saveOrUpdateTaxOverrideAmount(taxOverrideTable);
 						} catch (Exception e) {
 							// TODO Auto-generated catch block
-							e.printStackTrace();
+							ExceptionUtils.getStackTrace(e);
 						}
 					}					
 					if(CommonUtil.nullCheck(eorTaxList.getTaxId()).equals("42-000-0000-SIT-000")) {

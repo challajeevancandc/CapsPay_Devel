@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.beanutils.BeanUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -178,8 +179,10 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 				Integer result = -1;
 				if (oneDaySagHeaderDto.getTimecardHeaderId() != null && oneDaySagHeaderDto.getTimecardHeaderId() > 0) {
 					// Calculate Fringes
-					if (oneDaySagHeaderDto.getBatchType() == "ACCR-PAYOUT") {
+
+					if ("ACCR-PAYOUT".equalsIgnoreCase(oneDaySagHeaderDto.getBatchType())) {
 						result = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), true, false);
+
 						if (result < 0) {
 							isFringeError = true;
 						}

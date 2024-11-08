@@ -112,6 +112,8 @@ public class ClientDto implements Serializable {
 	private Integer isAllowProjectCreationOnExtPortal;
 	private boolean isUpdateFMSOrg;
 
+	private Integer isPaySheetPerTimecard;
+
 	public Integer getClientId() {
 		return clientId;
 	}
@@ -912,4 +914,14 @@ public class ClientDto implements Serializable {
 	public void setIsUpdateFMSOrg(boolean isUpdateFMSOrg) {
 		this.isUpdateFMSOrg = isUpdateFMSOrg;
 	}
+
+
+	public Integer getIsPaySheetPerTimecard() {
+		return isPaySheetPerTimecard;
+	}
+
+	public void setIsPaySheetPerTimecard(Integer isPaySheetPerTimecard) {
+		this.isPaySheetPerTimecard = isPaySheetPerTimecard;
+	}
+
 }

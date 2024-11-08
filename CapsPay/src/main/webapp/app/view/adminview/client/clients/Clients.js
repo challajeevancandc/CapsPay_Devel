@@ -392,6 +392,10 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			text : 'Use nondiscretionary paycodes for MP and OT rules',
 			hidden : true,
 			dataIndex : 'isUseNondiscretionaryPaycodes'
+		},{
+			text : 'Check per Timecard',
+			hidden : true,
+			dataIndex : 'isPaySheetPerTimecard'
 		}],
 		bind : {
 			store : '{clientList}'

@@ -548,8 +548,8 @@
 				  ISNULL(cpl.Country, addrs.country) AS country,
 				  ISNULL(cpl.Geocode, addrs.Addr_Geocode) As geoCode,
 				  ISNULL(cpl.zip, addrs.Zip) As zip
-		FROM      CapsPay.Eo_Eor_Employee_Address addrs
-					  INNER JOIN CapsPay.Cl_Project_Location cpl ON SUBSTRING(addrs.zip, 0, 6) = ISNULL(cpl.zip, 0)
+		FROM      CapsPay.Eo_Eor_Employee_Address addrs WITH (NOLOCK)
+					  INNER JOIN CapsPay.Cl_Project_Location cpl WITH (Nolock) ON SUBSTRING(addrs.zip, 0, 6) = ISNULL(cpl.zip, 0)
 			AND cpl.project_id = #{projectId}
 			AND cpl.is_deleted = 0
 		WHERE     addrs.eor_employee_id = #{eorEmployeeId}
@@ -558,5 +558,40 @@
 		  AND addrs.is_latest = 1
 		ORDER     BY
 			zip;
+	</select>
+
+	<select id="getLocationIdByZipCode" parameterType="java.lang.String" resultType="java.lang.Integer">
+		SELECT DISTINCT
+			   zcl.Location_Id AS locationId
+		FROM   Capspay.Zip_Codes_Location zcl WITH (Nolock)
+				 JOIN capspay.Zip_Codes zc WITH (Nolock) ON zc.Zip_Code_id = zcl.Zip_Code_id AND zc.Is_Deleted = 0
+		WHERE  zc.Zip_Code = #{zipCode}
+		   AND zcl.Is_Deleted = 0
+	</select>
+
+	<select id="getLocationDetailsByState" parameterType="java.lang.String" resultType="com.capspay.dto.system.LocationDto">
+		Select su.Zip AS zip,
+			   su.Location_Id AS locationId,
+			   su.Loc_State AS state,
+			   su.Country AS country,
+			   su.Geocode AS geocode
+		from CapsPay.Su_Location su WITH (Nolock)
+		where su.Loc_Code = #{state}
+		  and su.Country = 'US'
+		  and su.Is_Deleted = 0
+	</select>
+
+	<select id="getProjectLocationIdByZipCode" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ProjectLocationDto">
+		SELECT  cpl.Project_Location_Id AS projectLocationId,
+				cpl.Location_Id AS locationId,
+				cpl.City AS city,
+				cpl.State AS state,
+				cpl.Country AS country,
+				cpl.Zip AS zip,
+				cpl.Geocode AS geocode
+		FROM    CapsPay.Cl_Project_Location cpl WITH (NOLOCK)
+		WHERE   cpl.Project_Id = #{projectId}
+		  	AND cpl.Zip = #{zip}
+		  	AND cpl.Is_Deleted = 0;
 	</select>
     </mapper>
