@@ -16,8 +16,8 @@ AS SPROC:
 /*
 --TESTING
 DECLARE @RC int
-DECLARE @P_Invoice_Number_From bigint=1001246665
-DECLARE @P_Invoice_Number_To bigint=1001246665
+DECLARE @P_Invoice_Number_From bigint=1001284817
+DECLARE @P_Invoice_Number_To bigint=1001284817
 DECLARE @P_Rpt_Format varchar(50)='CSV'
 DECLARE @P_User_Id int=707
 DECLARE @P_Eor_Id tinyint=1
@@ -268,8 +268,8 @@ BEGIN
         NULL,
         @P_Eor_Id
 
-	--TESTING
-	--SELECT '#tWorking', * FROM #tWorking --where idEor_Employee = 1937832 --1786026
+		--TESTING
+		--SELECT '#tWorking 1', * FROM #tWorking --where idEor_Employee = 1937832 --1786026
 
 	  UPDATE #tworking SET overhead_type = 'EARNINGS', fringe_code='EARNINGS' WHERE LTRIM(RTRIM(ISNULL(overhead_type, ''))) = '' AND ((ISNULL(earnings_amount,0) != 0) OR (ISNULL(vacation_paid,0) != 0) OR (ISNULL(holiday_paid,0) != 0) OR record_type = 'EARNINGS')
 	  UPDATE #tworking SET overhead_type = 'TAX' WHERE LTRIM(RTRIM(ISNULL(overhead_type, ''))) = '' AND ( (ISNULL(fica,0) + ISNULL(medicare,0) + ISNULL(fui,0) + ISNULL(sui,0) + ISNULL(other_tax,0) != 0) OR fringe_code in ('FICA', 'FUI', 'SUI', 'MED'))
@@ -291,7 +291,7 @@ BEGIN
 	  UPDATE #tWorking SET payment_type_description = CONCAT('', check_number, '') where record_type IN ('FRINGE', 'BILLING') AND overhead_type in ('HAND', 'WC', 'PHW');
 
 	  --TESTING
-      --SELECT '#tWorking after', * FROM #tWorking where idEor_Employee = 1937832 --1786026
+      --SELECT '#tWorking 2', * FROM #tWorking --where idEor_Employee = 1937832 --1786026
 
 	  SELECT DISTINCT ideor, idpay_sheet, idEor_employee AS Eor_Employee_Id,  employee_name, employee_last_name, employee_first_name, employee_middle_initial, 
 	  employee_address1, employee_address2, employee_city, employee_state, employee_zip, masked_social_security, social_security, check_number, check_date,
@@ -301,7 +301,7 @@ BEGIN
 
 
 	  drop table if exists #t_net_pay
-	  SELECT tch.pay_sheet_id, ps.net_amount, chk.payment_type, 
+	  SELECT ps.pay_sheet_id, ps.net_amount, chk.payment_type, 
 	  chk.check_number,
 	  SUM(chk.amount) amount, 
 	  chk.payment_number, ps.ssn, ps.Last_Name, ps.first_name, ps.Payee, ps.pay_date, ps.Eor_Employee_Id, 'NET_PAY' as record_type,
@@ -309,16 +309,16 @@ BEGIN
 	  'NET_PAY' as fringe_code, 'NET_PAY' as overhead_type
 	  INTO #t_net_pay
 	  FROM  (select distinct idPay_sheet FROM #tWorking) w
-	  JOIN capspay.tc_timecard_header tch 
-	  on w.idpay_sheet = tch.pay_sheet_id
-	  and tch.is_deleted = 0
+	  --JOIN capspay.tc_timecard_header tch		-- CPAY-1706: this causes duplication if a paysheet has multiple timecards
+	  --on w.idpay_sheet = tch.pay_sheet_id
+	  --and tch.is_deleted = 0
 	  JOIN capspay.ps_pay_sheet ps
-	  on tch.pay_sheet_id = ps.pay_sheet_id
+	  on w.idpay_sheet = ps.pay_sheet_id
 	  and ps.is_deleted = 0
 	  join capspay.ps_payment chk
 	  on ps.pay_sheet_id = chk.pay_sheet_id
 	  and chk.is_deleted = 0
-	  group by  tch.pay_sheet_id, chk.payment_type, chk.check_number, chk.payment_number, ps.net_amount, ps.ssn, ps.Last_Name, ps.first_name, ps.Payee, ps.pay_date, ps.Eor_Employee_Id;
+	  group by  ps.pay_sheet_id, chk.payment_type, chk.check_number, chk.payment_number, ps.net_amount, ps.ssn, ps.Last_Name, ps.first_name, ps.Payee, ps.pay_date, ps.Eor_Employee_Id;
 
 
 	  UPDATE #t_net_pay
@@ -360,7 +360,8 @@ BEGIN
 	  on ps.pay_sheet_id = chk.pay_sheet_id
 	  and chk.is_deleted = 0;
 
-	  --select * from #t_ee_taxes
+	  --TESTING
+	  --select '#t_ee_taxes', * from #t_ee_taxes
 
 --	  UPDATE #t_ee_taxes
 --	  SET payment_type_description = 'PayChex Taxpay'
@@ -420,12 +421,11 @@ BEGIN
 	  and chk.is_deleted = 0
 
 	  --TESTING
-	  --SELECT '#t_ee_deductions', * FROM #t_ee_deductions WHERE eor_employee_id = 1868100
+	  --SELECT '#t_ee_deductions', * FROM #t_ee_deductions --WHERE eor_employee_id = 1868100
 
 	  UPDATE #t_ee_deductions
 	  SET payment_type_description = 'PayChex Taxpay'
 	  WHERE Payment_Type = 'D';
-
 
 
 	  INSERT INTO #tWorking (idEor_employee, idpay_sheet, other_amount, record_type, transaction_amount, check_number, payment_type, payment_type_description, fringe_code, overhead_type)
@@ -439,6 +439,9 @@ BEGIN
 	  INSERT INTO #tWorking (idEor_employee, idpay_sheet, other_amount, record_type, transaction_amount, check_number, payment_type, payment_type_description, fringe_code, overhead_type)
 	  SELECT eor_employee_id, pay_sheet_id, total_ee_deductions, record_type, total_ee_deductions, check_number, payment_type, payment_type_description, fringe_code, overhead_type
 	  FROM #t_ee_deductions
+
+
+	  
 
 
 	  	  /* hard coding these
@@ -781,9 +784,11 @@ BEGIN
 		cvouchno,
 		grouping_level,
 		project_name
---		select * from #tWORKING
---		select * from #tresult
---		select * from #tresultfinal
+
+		--testing
+		--select '#tWORKING', * from #tWORKING
+		--select '#tresult', * from #tresult
+		--select '#tresultfinal', * from #tresultfinal
 
 		UPDATE f
 		SET f.payment_type_description = CONCAT('', check_number, '')
@@ -825,6 +830,9 @@ BEGIN
  		    -- select invoice_number,  CASE WHEN ISNULL(project_name, '') = 'STAFF' THEN concat(cvouchno, 'OH') WHEN ISNULL(project_name, '') = 'OVERHEAD' THEN concat(cvouchno, 'OH') WHEN ISNULL(project_name, '') = 'OH' THEN concat(cvouchno, project_name) WHEN ISNULL(po_number, '') = '' THEN 'X' ELSE concat(cvouchno, '',po_number ) END as Project, CASE WHEN ISNULL(po_number, '') = '' THEN '' ELSE '01' END as [Project Task], CONCAT(CASE WHEN ISNULL(po_number, '') = '' THEN '' ELSE '0' END, cattype, tk1_val) AS [Cost Code], employee_name AS [Transaction Description], transaction_amount as  [Debit Amount],  0 as [Credit Amount], gl_code_debit AS [Account], sequence from #tResultFinal
 			if ISNULL(@Debug_On, 0) = 1
 				SELECT * from #tResultFinal;
+
+			--testing
+			--select '#tResultFinal', * from #tResultFinal
 
 			select invoice_number,  invoice_date, check_number,
 						[Cost Code],
@@ -995,7 +1003,7 @@ BEGIN
         --record_order
 
 
-	  DROP TABLE IF EXISTS #t_ee_info;
+	 DROP TABLE IF EXISTS #t_ee_info;
 	  DROP TABLE IF EXISTS #t_ee_taxes;
 	  DROP TABLE IF EXISTS #t_net_pay;
 	  DROP TABLE IF EXISTS #tResult;

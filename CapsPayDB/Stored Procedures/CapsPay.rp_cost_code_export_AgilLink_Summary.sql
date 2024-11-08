@@ -298,7 +298,7 @@ GO
 
 
 	  drop table if exists #t_net_pay
-	  SELECT tch.pay_sheet_id, ps.net_amount, chk.payment_type, 
+	  SELECT ps.pay_sheet_id, ps.net_amount, chk.payment_type, 
 	  chk.check_number,
 	  SUM(chk.amount) amount, 
 	  chk.payment_number, ps.ssn, ps.Last_Name, ps.first_name, ps.Payee, ps.pay_date, ps.Eor_Employee_Id, 'NET_PAY' as record_type,
@@ -306,16 +306,16 @@ GO
 	  'NET_PAY' as fringe_code, 'NET_PAY' as overhead_type
 	  INTO #t_net_pay
 	  FROM  (select distinct idPay_sheet FROM #tWorking) w
-	  JOIN capspay.tc_timecard_header tch 
-	  on w.idpay_sheet = tch.pay_sheet_id
-	  and tch.is_deleted = 0
+	  --JOIN capspay.tc_timecard_header tch 	-- CPAY-1706: this causes duplication if a paysheet has multiple timecards
+	  --on w.idpay_sheet = tch.pay_sheet_id
+	  --and tch.is_deleted = 0
 	  JOIN capspay.ps_pay_sheet ps
-	  on tch.pay_sheet_id = ps.pay_sheet_id
+	  on w.idpay_sheet = ps.pay_sheet_id
 	  and ps.is_deleted = 0
 	  join capspay.ps_payment chk
 	  on ps.pay_sheet_id = chk.pay_sheet_id
 	  and chk.is_deleted = 0
-	  group by  tch.pay_sheet_id, chk.payment_type, chk.check_number, chk.payment_number, ps.net_amount, ps.ssn, ps.Last_Name, ps.first_name, ps.Payee, ps.pay_date, ps.Eor_Employee_Id;
+	  group by  ps.pay_sheet_id, chk.payment_type, chk.check_number, chk.payment_number, ps.net_amount, ps.ssn, ps.Last_Name, ps.first_name, ps.Payee, ps.pay_date, ps.Eor_Employee_Id;
 
 
 	  UPDATE #t_net_pay
