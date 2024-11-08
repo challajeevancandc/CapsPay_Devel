@@ -121,13 +121,6 @@ public class VenueInterfaceController extends ErrorHandlingController {
 				if(CommonUtil.nullCheck(venueInterfaceBatchDto.getUpdateUser())==0){
 					throw new Exception("UserId is null or zero");
 				}
-
-				payrollInput.setIsProcessed(1);
-				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, CommonUtil.nullCheck(venueInterfaceBatchDto.getUpdateUser()));
-				if(venueInterfaceBatchDto!=null){
-					commonDao.saveAPILog("venueInterfaceProcess", "getVenueInterfaceBatch", "getVenueInterfaceBatch clientId: " + venueInterfaceBatchDto.getClientId() + "Interface Batch Id : " + interfaceBatchId, venueInterfaceBatchDto.getUserId());
-				}
-
 			} catch (Exception e) {
 				venueInterfaceAuditDto = new VenueInterfaceAuditDto();
 				venueInterfaceAuditDto.setStatus(ReturnStatus.FAIL_SUBMISSION.name());
