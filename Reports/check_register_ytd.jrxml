@@ -178,6 +178,7 @@ $P{pUserId}]]>
 	<field name="work_states" class="java.lang.String"/>
 	<field name="min_work_date" class="java.sql.Date"/>
 	<field name="max_work_date" class="java.sql.Date"/>
+	<field name="work_days" class="java.lang.String"/>
 	<field name="payment_number" class="java.lang.Long"/>
 	<field name="payment_type" class="java.lang.String"/>
 	<field name="check_number" class="java.lang.String"/>
