@@ -335,7 +335,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 			else if(Ext.isEmpty(formFieldValues.payPeriodSOW) || Ext.isEmpty(formFieldValues.payPeriodStartDate)){
 				var msg = '';
 				Ext.isEmpty(formFieldValues.payPeriodSOW) ? msg ='Pay Period ' : Ext.isEmpty(formFieldValues.payPeriodStartDate) ? msg = 'Pay Period Start Date' : '';
-				Ext.Msg.alert('Warning', msg + 'is a required field');
+				Ext.Msg.alert('Warning', msg + ' is a required field');
 				return;
 			}
 		}
