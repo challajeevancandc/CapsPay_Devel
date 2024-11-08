@@ -940,11 +940,11 @@ import com.capspay.dao.common.CommonDao;
 					tax.setAmountCalculatedOn(eorTax.getTaxSubjectWages());
 					
 					if (eorTax.getTaxId().contains("-SIT-") && (eorTax.getIsCourtesyTax() != null && eorTax.getIsCourtesyTax() == 1)) {
-						tax.setTaxableAmount(eorTax.getTaxGrossWages());
 						tax.setAmountCalculatedOn(eorTax.getTaxGrossWages());
 					}
 
 					if (eorTax.getTaxAmount().compareTo(BigDecimal.ZERO) == 0 && eorTax.getTaxGrossSubjectWages().compareTo(BigDecimal.ZERO) == 0 && eorTax.getTaxId().contains("-SIT-")) {
+						tax.setTaxableAmount(eorTax.getTaxGrossWages());
 						tax.setAmountCalculatedOn(eorTax.getTaxGrossWages());
 					}
 					
