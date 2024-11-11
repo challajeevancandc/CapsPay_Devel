@@ -768,11 +768,15 @@ public class ConsumerProcessService {
 		String batchType = timecardService.getBatchTypeByInvoiceGroupId(printJobs.get(0).getInvoiceGroupId());
 		commonDao.saveAPILog(methodName, "QueueCheck", "Entered into checks prting into method " + printJobs.get(0).getIsAutoMode()+","+invoiceGroupData.getStatus()+","+invoiceGroupData.getIsAutoMode(), null);
 		if (PENSION_BATCH.equalsIgnoreCase(batchType)) {
-			if ((invoiceGroupData != null && ("Y").equalsIgnoreCase(printJobs.get(0).getIsAutoMode()) &&  (!("READY TO PRINT").equalsIgnoreCase(invoiceGroupData.getStatus()) && !"1".equals(invoiceGroupData.getIsAutoMode()+"")))){
+			if (invoiceGroupData != null && ("Y").equalsIgnoreCase(printJobs.get(0).getIsAutoMode())){
 				commonDao.saveAPILog(methodName, "QueueCheck", "Pension Batch is in Ready to Print status for invoice group "+ printJobs.get(0).getInvoiceGroupId(), null);
 				invoiceGroupData.setStatus("READY TO PRINT");
 				invoiceGroupData.setIsAutoMode(1);
 				gtnCalculationService.setIsReadyToPrint(printJobs.get(0).getInvoiceGroupId(), printJobs.get(0).getBankId());
+				invoiceGroupData.setPayDate(printJobs.get(0).getCheckPrintDate());
+				invoiceGroupData.setCheckPrintDate(DateUtil.parseDate(printJobs.get(0).getCheckPrintDate()));
+				invoiceGroupData.setUpdateUser(printJobs.get(0).getUserId());
+				invoiceGroupData.setUpdatedOn(new Date());
 				commonDao.saveAPILog(methodName, "QueueCheck", "Pension Batch is in Ready to Print status for invoice group "+ printJobs.get(0).getInvoiceGroupId(), null);
 			}else {
 				gtnCalculationService.updateInvoiceGroupStatus(printJobs.get(0).getInvoiceGroupId(), GtnConstants.PROCESSED);
