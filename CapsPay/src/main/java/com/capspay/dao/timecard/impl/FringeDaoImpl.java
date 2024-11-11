@@ -97,7 +97,7 @@ public class FringeDaoImpl implements FringeDao {
 	public boolean getContractCalculateFringes(long timecardHeaderId) {
 		logger.info("FringeDaoImpl -> getContractCalculateFringes");
 		boolean result = true;
-		int contractCalculateFringes = 0;
+		Integer contractCalculateFringes = 0;
 		contractCalculateFringes = sessionTemplate.selectOne("fringeSqlMap.getContractCalculateFringes", timecardHeaderId);
 		if(contractCalculateFringes != 1){
 			result = false;

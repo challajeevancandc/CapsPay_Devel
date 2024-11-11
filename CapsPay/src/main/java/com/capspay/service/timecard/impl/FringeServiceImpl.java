@@ -2242,7 +2242,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 						fringeDetails.setUpdateUser(userId);
 
 						TimecardHeaderDto timecard = fringeDao.fetchTimecardHeaderDataById(timecardHeaderId);
-						if (timecard.getTimecardTypeId() == 5) {
+						if ("5".equals(CommonUtil.nullCheck(timecard.getTimecardTypeId()))) {
 							//Write "Pay To Employee" Fringe Rows to Pay Card Gross using tc_employee_fringe_to_pc_pay_card_gross_insert
 							fringeDao.insertPayCardGrossForEmployeeFringe(fringeDetails);
 							fringeDao.refreshTimecardHeader(timecard);

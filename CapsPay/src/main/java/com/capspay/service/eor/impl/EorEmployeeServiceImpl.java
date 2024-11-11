@@ -2002,17 +2002,19 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			if (eorEmployeeDataDto.getpEorEmployeeAddressId() == null || eorEmployeeDataDto.getpEorEmployeeAddressId() < 1) {
 				
 				EorEmployeePermanentAddress eorEmployeePermanentAddress = new EorEmployeePermanentAddress();
-				if (StringUtils.isBlank(eorEmployeeDataDto.getpState()) && ("US".equalsIgnoreCase(eorEmployeeDataDto.getMailingCountry()))) {
+				if (StringUtils.isBlank(eorEmployeeDataDto.getpState()) && ("US".equalsIgnoreCase(eorEmployeeDataDto.getpCountry()))) {
 					throw new Exception("State must not be blank");
 				}
-				if (StringUtils.isBlank(eorEmployeeDataDto.getpZip()) && ("US".equalsIgnoreCase(eorEmployeeDataDto.getMailingCountry()))) {
+				if (StringUtils.isBlank(eorEmployeeDataDto.getpZip()) && ("US".equalsIgnoreCase(eorEmployeeDataDto.getpCountry()))) {
 					throw new Exception("Zip Code must not be blank");
 				}
-				if (CommonUtil.nullCheck(eorEmployeeDataDto.getpZip().length()) < 5 && ("US".equalsIgnoreCase(eorEmployeeDataDto.getMailingCountry()))) {
-					throw new Exception("Zip code should be at least of 5 digits");
+				if(!"".equals(CommonUtil.nullCheck(eorEmployeeDataDto.getpZip()))){
+					if (CommonUtil.nullCheck(eorEmployeeDataDto.getpZip().length()) < 5 && ("US".equalsIgnoreCase(eorEmployeeDataDto.getpCountry()))) {
+						throw new Exception("Zip code should be at least of 5 digits");
+					}
 				}
 				boolean isGeoCodeSuccess = true;
-				if ("US".equalsIgnoreCase(eorEmployeeDataDto.getMailingCountry()) && CommonUtil.nullCheck(eorEmployeeDataDto.getDeleted()) == 0) {
+				if ("US".equalsIgnoreCase(eorEmployeeDataDto.getpCountry()) && CommonUtil.nullCheck(eorEmployeeDataDto.getDeleted()) == 0) {
 					
 					AddressVerificationData avd = new AddressVerificationData();
 					avd.setOriginalAddress1(eorEmployeeDataDto.getpAddressLine1());
@@ -2136,8 +2138,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				if (StringUtils.isBlank(eorEmployeeDataDto.getMailingZip()) && ("US".equalsIgnoreCase(eorEmployeeDataDto.getMailingCountry()))) {
 					throw new Exception("Mailing Address : Zip Code must not be blank");
 				}
-				if (eorEmployeeDataDto.getMailingZip().length() < 5 && ("US".equalsIgnoreCase(eorEmployeeDataDto.getMailingCountry()))) {
-					throw new Exception("Mailing Address : Zip code should be at least of 5 digits");
+				if(!"".equals(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingZip()))) {
+					if (eorEmployeeDataDto.getMailingZip().length() < 5 && ("US".equalsIgnoreCase(eorEmployeeDataDto.getMailingCountry()))) {
+						throw new Exception("Mailing Address : Zip code should be at least of 5 digits");
+					}
 				}
 
 				if ("US".equalsIgnoreCase(eorEmployeeDataDto.getMailingCountry()) && CommonUtil.nullCheck(eorEmployeeDataDto.getDeleted()) == 0) {
