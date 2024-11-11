@@ -34,6 +34,14 @@ public class EmailService {
 	public void sendEmail(String toAddresses, String ccAddresses, String subject, String message) {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		try {
+			toAddresses = toAddresses.replaceAll(";", ",");
+			toAddresses = toAddresses.endsWith(",") ? toAddresses.substring(0, toAddresses.length() - 1) : toAddresses;
+			toAddresses = toAddresses.startsWith(",") ? toAddresses.substring(1) : toAddresses;
+
+			ccAddresses = ccAddresses.replaceAll(";", ",");
+			ccAddresses = ccAddresses.endsWith(",") ? ccAddresses.substring(0, ccAddresses.length() - 1) : ccAddresses;
+			ccAddresses = ccAddresses.startsWith(",") ? ccAddresses.substring(1) : ccAddresses;
+
 			commonDao.saveAPILog(methodName, "Start", "To: " + toAddresses + ", CC: " + ccAddresses + " Subject: " + subject, null);
 
 			if (subject.contains("- UAT") && !subject.contains("INT-UAT")) {
