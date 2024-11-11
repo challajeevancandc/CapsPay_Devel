@@ -29,7 +29,6 @@ public class SubmitReportSQSConsumer {
         System.out.println("****************************Inside Submit report listener*****************************************");
 
         Session session = connection.createSession(false, Session.CLIENT_ACKNOWLEDGE);
-        System.out.println("Queue Name : "+queueName);
         MessageConsumer messageConsumer = session.createConsumer(session.createQueue(queueName));
         messageConsumer.setMessageListener(new JMSMessageListener(consumerProcessService));
         connection.start();
