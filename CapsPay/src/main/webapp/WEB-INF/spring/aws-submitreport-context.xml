@@ -8,7 +8,7 @@
 	<!-- AWS configuration -->
 	<bean id="ProviderConfigurationSubmitReport"
 		  class="com.amazon.sqs.javamessaging.ProviderConfiguration">
-		<property name="numberOfMessagesToPrefetch" value="${QUEUE_PREFETCH_COUNT_WIRETRANSACTION}" />
+		<property name="numberOfMessagesToPrefetch" value="${QUEUE_PREFETCH_COUNT_SUBMIT_REPORT}" />
 	</bean>
 
 	<bean id="ConnectionFactorySubmitReport"
@@ -25,7 +25,7 @@
 		  class="com.capspay.util.aws.SubmitReportSQSConsumer"
 		  init-method="processConsumer"  destroy-method="close"  >
 		<property name="connection" ref="submitReportConnection" />
-		<property name="queueName" value="${WIRETRANSACTION_QUEUE_NAME}" />
+		<property name="queueName" value="${SUBMIT_REPORT_QUEUE_NAME}" />
 		<property name="consumerProcessService"
 				  ref="consumerProcessService" />
 	</bean>
