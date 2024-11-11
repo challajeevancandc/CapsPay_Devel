@@ -6,6 +6,7 @@ import java.util.ResourceBundle;
 import javax.mail.internet.MimeMessage;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -85,9 +86,9 @@ public class EmailService {
 			}
 			
 			mailSender.send(message);
-			commonDao.saveScheduleJobLog("", "sendEmailWithAttachments", "Email has been sent: "+subject);				
+			commonDao.saveAPILog(methodName, "End", "Email has been sent: "+subject, null);
 		} catch (Exception e) {
-			commonDao.saveScheduleJobLog("", "sendEmailWithAttachments", "Failed to send email | "+subject+" | Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage());
+			commonDao.saveAPILog(methodName, "Exception", "Failed to send email | "+subject+" | Exception Message : "+ ExceptionUtils.getStackTrace(e),null);
 		}
 		
 	}

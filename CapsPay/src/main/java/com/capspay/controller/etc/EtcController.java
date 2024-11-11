@@ -253,14 +253,14 @@ public class EtcController extends ErrorHandlingController {
 		Map<String, String> map = submitReportService.fetchFileReferenceIdByCheckNum(etcReportParams.getCheckNumber());
         String fileRefID = map.get("file_reference_id");
         String ssn = map.get("Ssn");
-        commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "fileRefId is: "+fileRefID);
+		commonDao.saveAPILog("getEmpoyeeCheck", "fileRefId", "fileRefId is: "+fileRefID, etcReportParams.getUserId());
        if(fileRefID == null) {
-			commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "Generate new report frm capspay,fileRefId is: "+fileRefID);
+			commonDao.saveAPILog("getEmpoyeeCheck", "fileRefId", "Generate new report frm capspay,fileRefId is: "+fileRefID, etcReportParams.getUserId());
 			Map<String, String> resultParam = this.submitReportService.buildReport(params);
 			// Get PDF file.
 			if (resultParam != null) {
 				File report = submitReportService.displaySubmitReport(null, Integer.parseInt(resultParam.get("reportAuditId")), 4, response);
-				commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "report generated from capspay");
+				commonDao.saveAPILog("getEmpoyeeCheck", "report generation", "report generated from capspay", etcReportParams.getUserId());
 				if (report != null && report.canRead()) {
 					return getBytesFromFile(report);
 				}
@@ -270,8 +270,7 @@ public class EtcController extends ErrorHandlingController {
 		   CloseableHttpClient client= null;
 		   ReadableByteChannel chh = null;
             try {
-            	commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "Fetching report from S3 fileRefId is: "+fileRefID);
-
+                commonDao.saveAPILog("getEmpoyeeCheck", "fileRefId", "Fetching report from S3 fileRefId is: "+fileRefID, etcReportParams.getUserId());
             	AuthResponse authResponse = commonController.fmsAuthentication("ETC");
 
             	ResponseData responseData = null;
@@ -293,10 +292,10 @@ public class EtcController extends ErrorHandlingController {
 				ObjectMapper objectMapper = new ObjectMapper(); 
 				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 				responseData = objectMapper.readValue(responseEntity.getContent(), ResponseData.class);
-				commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "ResponseData Success Status:"+responseData.getSuccess());
+				commonDao.saveAPILog("getEmpoyeeCheck", "ResponseData", "ResponseData Success Status:"+responseData.getSuccess(), etcReportParams.getUserId());
 				res =objectMapper.convertValue(responseData.getResult(),Object[].class);
 				if(res != null || !ObjectUtils.isEmpty(res)) {
-					commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "retrieving data from res object");
+					commonDao.saveAPILog("getEmpoyeeCheck", "ResponseData", "retrieving data from res object:"+etcReportParams.getCheckNumber(), etcReportParams.getUserId());
 					for(Object obj:res) {
 					result.putAll((Map<String,Object>)obj);					
 				}
@@ -312,21 +311,21 @@ public class EtcController extends ErrorHandlingController {
 				fos = new FileOutputStream(resFile);
 				fos.getChannel().transferFrom(chh, 0, Long.MAX_VALUE);
 				if (resFile != null && resFile.canRead()) {
-					commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "report exist in s3 bucket");
+					commonDao.saveAPILog("getEmpoyeeCheck", "reading S3 filePath ", "report exist in s3 bucket", etcReportParams.getUserId());
 					return getBytesFromFile(resFile);
 				}			   
 				}else {
-					commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "S3 filePath is null");
+					commonDao.saveAPILog("getEmpoyeeCheck", "S3 filePath", "S3 filePath is null", etcReportParams.getUserId());
 					throw new Exception("Unable to read the report from S3" ); 
 				}
 				}else {
-					commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "Unsuccessful Response");
+					commonDao.saveAPILog("getEmpoyeeCheck", "ResponseData", "ResponseData is null", etcReportParams.getUserId());
 					if(responseData.getError()!=null) {
-						commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "Response Error msg:"+responseData.getError().getMessage().substring(0,responseData.getError().getMessage().length()>99?99:responseData.getError().getMessage().length()));
+						commonDao.saveAPILog("getEmpoyeeCheck", "ResponseData", "Response Error msg:"+responseData.getError().getMessage(), etcReportParams.getUserId());
 					}
 				}
 			} catch (Exception e) {
-				commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", e.getMessage().substring(0,e.getMessage().length()>99?99:e.getMessage().length()));
+				commonDao.saveAPILog("getEmpoyeeCheck", "Exception", "Exception in getEmpoyeeCheck : "+ExceptionUtils.getStackTrace(e), etcReportParams.getUserId());
 				throw new Exception("Error occurred in API : " + e.getMessage());
 			}finally {
 				if(fos != null) {
