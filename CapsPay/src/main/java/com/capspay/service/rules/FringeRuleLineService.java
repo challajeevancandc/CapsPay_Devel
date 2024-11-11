@@ -1,10 +1,11 @@
 package com.capspay.service.rules;
 
-import java.util.List;
-
 import com.capspay.dto.combo.RulesEffectiveDateComboDto;
+import com.capspay.dto.rules.FringeLineDetailWelfareDaysDto;
 import com.capspay.dto.rules.FringeRuleLineDetailDto;
 import com.capspay.dto.rules.FringeRuleLineDto;
+
+import java.util.List;
 
 public interface FringeRuleLineService {
 
@@ -20,6 +21,6 @@ public interface FringeRuleLineService {
 	
 	List<FringeRuleLineDto> getFringeRuleLines(Integer fringeRuleId) throws Exception;
 	
-	
+	List<FringeLineDetailWelfareDaysDto> getFringeLineDetailWelfareDays(Integer fringeLineDetailId) throws Exception;
 
 }

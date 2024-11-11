@@ -565,6 +565,10 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		var shiftRecords = me.lookupReference('fringeRuleLinesShiftsGrid').getStore().data.items;
 		//me.fringeLineDetailWelfareDaysList = [];
 		for(var i=0;i<shiftRecords.length;i++){
+			shiftRecords[i].data.fringeLineDetailId = Ext.ComponentQuery.query('#fringeRuleLinesGridItemId')[0].getSelection()[0].data.fringeLineDetailId;
+			shiftRecords[i].data.isDeleted = 0;
+			shiftRecords[i].data.updatedBy = Helper.getLoginUserId();
+			shiftRecords[i].data.updatedDatetime = new Date();
 			me.fringeLineDetailWelfareDaysList.push(shiftRecords[i].data);
 		}
 		//me.welfareDaysHeaderData = {};
@@ -572,5 +576,45 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		me.welfareDaysHeaderData.fullShiftInHoursUpto = me.lookupReference('fullShiftDurationInHoursUpto').getValue();
 		me.welfareDaysHeaderData.partialShiftInHoursFrom = me.lookupReference('partialShiftDurationInHoursFrom').getValue();
 		me.welfareDaysHeaderData.partialShiftInHoursUpto = me.lookupReference('partialShiftDurationInHoursUpto').getValue();
+	},
+	onShiftsAfterRender : function (grid) {
+		var me = this;
+		var firngeGirdItem = Ext.ComponentQuery.query('#fringeRuleLinesGridItemId')[0].getSelection()[0].data;
+		me.lookupReference('fullShiftDurationInHoursFrom').setValue(firngeGirdItem.fullShiftInHoursFrom);
+		me.lookupReference('fullShiftDurationInHoursUpto').setValue(firngeGirdItem.fullShiftInHoursUpto);
+		me.lookupReference('partialShiftDurationInHoursFrom').setValue(firngeGirdItem.partialShiftInHoursFrom);
+		me.lookupReference('partialShiftDurationInHoursUpto').setValue(firngeGirdItem.partialShiftInHoursUpto);
+		var welfareDaysStore = me.getStore('getFringeLineDetailWelfareDays');
+
+		Helper.getStoreObject('fringeRuleLinesController/getFringeLineDetailWelfareDays', 'CapsPay.model.rules.FringeLineDetailWelfareDays', {
+			'fringeLineDetailId' : firngeGirdItem.fringeLineDetailId
+		}, false).load(function(records, operation, success) {
+			if (success) {
+				if (records.length != 0) {
+					me.lookupReference('fringeRuleLinesShiftsGrid').getStore().loadData(records);
+				} else {
+					// insert 5 empty rows if there is no welfare days data available
+					for (var i = 0; i < 5; i++) {
+						me.lookupReference('fringeRuleLinesShiftsGrid').getStore().insert(i, Ext.create('CapsPay.model.rules.FringeLineDetailWelfareDays'));
+					}
+				}
+			} else {
+				Ext.Msg.alert('Error', 'Error while fetching welfare days');
+			}
+		});
+	/*	welfareDaysStore.load(function(records, operation, success) {
+			if (success) {
+				if(records.length != 0 ){
+					me.lookupReference('fringeRuleLinesShiftsGrid').getStore().loadData(records);
+				}else{
+					// insert 5 empty rows if there is no welfare days data available
+					for(var i=0;i<5;i++){
+						me.lookupReference('fringeRuleLinesShiftsGrid').getStore().insert(i, Ext.create('CapsPay.model.rules.FringeLineDetailWelfareDays'));
+					}
+				}
+			}else{
+				Ext.Msg.alert('Error', 'Error while fetching welfare days');
+			}
+		});*/
 	}
 });
