@@ -13,6 +13,7 @@ import com.capspay.dto.setup.InvoiceDataVO;
 import com.capspay.dto.system.LocationDto;
 import com.capspay.dto.timecard.*;
 import com.capspay.model.batch.PaySheet;
+import com.capspay.utils.CommonUtil;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -409,5 +410,16 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 		params.put("zip", zip);
 		List<ProjectLocationDto> projectLocationDetails = this.sessionTemplate.selectList("hourTimecardSqlMap.getProjectLocationIdByZipCode", params);
 		return projectLocationDetails;
+	}
+	@Override
+	public void deletingExistingTchNotes(Long parentKey,String userId) {
+		List<Note> noteList= this.sessionTemplate.selectList("hourTimecardSqlMap.deletingExistingTchNotes", parentKey);
+		for(Note note:noteList) {
+			Note extNote =note;
+			extNote.setDeleted(1);
+			extNote.setUpdateUser(!"".equals(CommonUtil.nullCheck(userId))?Integer.parseInt(userId):0);
+			extNote.setUpdateDatetime(new Date());
+			entityManager.merge(extNote);
+		}
 	}
 }

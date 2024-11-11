@@ -595,4 +595,19 @@
 		  	AND cpl.Zip = #{zip}
 		  	AND cpl.Is_Deleted = 0;
 	</select>
+	<select id="deletingExistingTchNotes" parameterType="java.lang.Long" resultType="com.capspay.model.common.Note" >
+	SELECT sut.Text_Id AS textId,
+		sut.Parent_Table AS parentTable,
+		sut.Parent_Key AS parentKey,
+		sut.Updated_On AS updateDatetime,
+		sut.Comment AS comment,
+		sut.Is_Show_On_Invoice AS isShowOnInvoice,
+		sut.Is_Deleted AS deleted,
+		sut.Update_Count AS updateCount,
+		sut.Updated_By AS updateUser
+	FROM CapsPay.Su_Text sut WITH (NOLOCK)
+		WHERE sut.Parent_Table = 'TCH'
+	AND sut.Parent_Key=#{parentKey}
+	AND sut.Is_Deleted = 0
+</select>
     </mapper>

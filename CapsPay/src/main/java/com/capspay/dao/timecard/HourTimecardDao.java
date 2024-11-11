@@ -105,5 +105,7 @@ public interface HourTimecardDao {
 	List<LocationDto> getLocationDetailsByState (String state);
 
 	List<ProjectLocationDto> getProjectLocationIdByZipCode (Integer projectId, String zip);
+
+	void deletingExistingTchNotes(Long ParentKey,String userId);
 }
  

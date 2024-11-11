@@ -873,6 +873,10 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 			noteDto.setUpdateCount(timecardHeader.getUpdateCount());
 			noteDto.setUpdateUser(crewTimecardDto.getUpdateUser());
 			noteDto.setDeleted(timecardHeader.getDeleted());
+			if(CommonUtil.nullCheck(noteDto.getParentKey()) > 0){
+				timecardDao.deletingExistingTchNotes(noteDto.getParentKey(),noteDto.getUserId());
+				noteDto.setTextId(null);
+			}
 			saveOrUpdateTimecardNotes(noteDto);
 		}
 		
