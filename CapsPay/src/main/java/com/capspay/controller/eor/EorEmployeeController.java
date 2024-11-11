@@ -102,9 +102,11 @@ public class EorEmployeeController extends ErrorHandlingController {
 			List<EorEmployeeSearchDto> employeeSearchList = new ArrayList<EorEmployeeSearchDto>();
 			EorEmployeeSearchDto eorEmployeeSearchDto = new EorEmployeeSearchDto();
 			employeeSearchList = eorEmployeeService.getEorEmployeeSearchByParams(eorId, searchType, searchBy, page, startIndex, pageSize, sortColumn, sortDirection);
-			eorEmployeeSearchDto = employeeSearchList.get(employeeSearchList.size() - 1);
-			employeeSearchList.remove(employeeSearchList.size() - 1);
-			totalRecords = eorEmployeeSearchDto.getTotalCount();
+			if (!employeeSearchList.isEmpty()) {
+				eorEmployeeSearchDto = employeeSearchList.get(employeeSearchList.size() - 1);
+				employeeSearchList.remove(employeeSearchList.size() - 1);
+				totalRecords = eorEmployeeSearchDto.getTotalCount();
+			}
 			ResponseList<List<EorEmployeeSearchDto>> responseEorEmployeeList = new ResponseList<List<EorEmployeeSearchDto>>(employeeSearchList, totalRecords, null);
 			return responseEorEmployeeList;
 		} catch (Exception e) {
