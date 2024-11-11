@@ -7233,7 +7233,7 @@ public class ExternalController extends ErrorHandlingController {
                 throw new Exception("No Union found for this combination");
             }
             unionResponse.put("isSuccess", 1);
-            unionResponse.put("projectCoordinator", resultUnions);
+            unionResponse.put("Unions", resultUnions);
             unionResponse.put("message", "Union list retrieved successfully ");
         } catch (Exception e) {
             unionResponse.put("isSuccess", 0);
