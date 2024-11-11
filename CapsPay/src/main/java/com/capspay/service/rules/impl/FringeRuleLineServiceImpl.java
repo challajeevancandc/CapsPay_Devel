@@ -1,6 +1,6 @@
 package com.capspay.service.rules.impl;
 
-import com.capspay.dto.rules.fringeLineDetailWelfareDaysDto;
+import com.capspay.dto.rules.FringeLineDetailWelfareDaysDto;
 import com.capspay.model.rules.FringeLineDetailWelfareDays;
 import com.capspay.utils.CommonUtil;
 import java.util.Date;
@@ -134,20 +134,24 @@ public class FringeRuleLineServiceImpl extends ConcurrencyControllServiceUtility
 					fringeRuleLineDetail.setPartialShiftInHoursFrom(CommonUtil.nullCheck(fringeRuleLineDto.getFringeRuleLineDetailDto().get(0).getPartialShiftInHoursFrom()));
 					fringeRuleLineDetail = this.fringeRuleLineDao.saveOrUpdateFringeRuleLineDetail(fringeRuleLineDetail);
 					FringeLineDetailWelfareDays fringeLineDetailWelfareDays = new FringeLineDetailWelfareDays();
-					List<fringeLineDetailWelfareDaysDto> fringeLineDetailWelfareDaysDto = fringeRuleLineDto.getFringeRuleLineDetailDto().get(0).getFringeLineDetailWelfareDaysDto();
+					List<FringeLineDetailWelfareDaysDto> fringeLineDetailWelfareDaysDto = fringeRuleLineDto.getFringeRuleLineDetailDto().get(0).getFringeLineDetailWelfareDaysDto();
 					for(int i=0;i<fringeLineDetailWelfareDaysDto.size();i++){
 						if (fringeLineDetailWelfareDaysDto.get(i).getFringeLineDetailWelfareDayId() == null || fringeLineDetailWelfareDaysDto.get(i).getFringeLineDetailWelfareDayId() <= 0) {
 							fringeLineDetailWelfareDays.setCreatedBy(fringeRuleLineDto.getUpdateUser());
 							fringeLineDetailWelfareDays.setCreatedOn(new Date());
+							fringeLineDetailWelfareDays.setUpdateCount(1);
 						} else {
 							fringeLineDetailWelfareDays = getEntityById(FringeLineDetailWelfareDays.class, fringeLineDetailWelfareDaysDto.get(i).getFringeLineDetailWelfareDayId());
+							// Councurrency should be handled here
 							fringeLineDetailWelfareDays.setUpdatedBy(fringeRuleLineDto.getUpdateUser());
 							fringeLineDetailWelfareDays.setUpdatedOn(new Date());
+							fringeLineDetailWelfareDays.setUpdateCount(fringeLineDetailWelfareDaysDto.get(i).getUpdateCount() + 1);
 						}
 						fringeLineDetailWelfareDays.setTotalFringe(fringeLineDetailWelfareDaysDto.get(i).getTotalFringe());
+						fringeLineDetailWelfareDays.setFringeLineDetailId(fringeLineDetailWelfareDaysDto.get(0).getFringeLineDetailId());
 						fringeLineDetailWelfareDays.setPartialShiftsInWeek(fringeLineDetailWelfareDaysDto.get(i).getTotalPartialShiftsInWeek());
 						fringeLineDetailWelfareDays.setIsDeleted(fringeLineDetailWelfareDaysDto.get(i).getIsDeleted());
- 						fringeLineDetailWelfareDays.setUpdateCount(1000);
+						fringeRuleLineDao.saveOrUpdateFringeRuleLineWelfareDays(fringeLineDetailWelfareDays);
 					}
 					BeanUtils.copyProperties(fringeRuleLineDetail, fringeRuleLineDetailDto);
 				}
@@ -188,8 +192,16 @@ public class FringeRuleLineServiceImpl extends ConcurrencyControllServiceUtility
 		return fringeRuleLineDao.getFringeRuleLines(fringeRuleId);
 	}
 
+	@Override
+	public List<FringeLineDetailWelfareDaysDto> getFringeLineDetailWelfareDays(Integer fringeLineDetailId) throws Exception {
+		logger.info("FringeRuleLineServiceImpl -> getFringeLineDetailWelfareDays "+fringeLineDetailId);
+		return fringeRuleLineDao.getFringeLineDetailWelfareDays(fringeLineDetailId);
+
+	}
+
 	public void setFringeRuleLineDao(FringeRuleLineDao fringeRuleLineDao) {
 		this.fringeRuleLineDao = fringeRuleLineDao;
 	}
+
 
 }

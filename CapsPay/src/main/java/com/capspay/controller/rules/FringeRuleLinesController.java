@@ -1,7 +1,11 @@
 package com.capspay.controller.rules;
 
-import java.util.List;
-
+import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.combo.RulesEffectiveDateComboDto;
+import com.capspay.dto.rules.FringeLineDetailWelfareDaysDto;
+import com.capspay.dto.rules.FringeRuleLineDetailDto;
+import com.capspay.dto.rules.FringeRuleLineDto;
+import com.capspay.service.rules.FringeRuleLineService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,11 +15,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.capspay.controller.ErrorHandlingController;
-import com.capspay.dto.combo.RulesEffectiveDateComboDto;
-import com.capspay.dto.rules.FringeRuleLineDetailDto;
-import com.capspay.dto.rules.FringeRuleLineDto;
-import com.capspay.service.rules.FringeRuleLineService;
+import java.util.List;
 
 @RestController
 public class FringeRuleLinesController extends ErrorHandlingController {
@@ -57,6 +57,13 @@ public class FringeRuleLinesController extends ErrorHandlingController {
 
 	public void setFringeRuleLineService(FringeRuleLineService fringeRuleLineService) {
 		this.fringeRuleLineService = fringeRuleLineService;
+	}
+
+	@RequestMapping(value = "/fringeRuleLinesController/getFringeLineDetailWelfareDays",method = RequestMethod.GET,headers = "Accept=application/json")
+	public @ResponseBody
+	List<FringeLineDetailWelfareDaysDto> getFringeLineDetailWelfareDays(Integer fringeLineDetailId) throws Exception {
+		logger.info("FringeRuleLinesController -> getFringeLineDetailWelfareDays fringeLineDetailId : "+fringeLineDetailId);
+		return fringeRuleLineService.getFringeLineDetailWelfareDays(fringeLineDetailId);
 	}
 		
 }
