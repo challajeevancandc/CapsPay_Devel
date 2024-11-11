@@ -2,6 +2,8 @@ package com.capspay.model.rules;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
 import java.io.Serializable;
@@ -10,14 +12,16 @@ import java.util.Date;
 @Entity
 @Table(name = "Fr_Fringe_Line_Detail_Welfare_Days")
 public class FringeLineDetailWelfareDays implements Serializable {
+
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "Fringe_Line_Detail_Welfare_Day_Id ")
     private Integer fringeLineDetailWelfareDayId;
     @Column(name = "Fr_Fringe_Line_Detail_Id")
     private Integer fringeLineDetailId;
     @Column(name = "Partial_Shifts_In_Week")
     private Integer partialShiftsInWeek;
-    @Column(name = "Total_Fringe")
+    @Column(name = "Welfare_Days")
     private Integer totalFringe;
     @Column(name = "Is_Deleted")
    private Integer isDeleted;

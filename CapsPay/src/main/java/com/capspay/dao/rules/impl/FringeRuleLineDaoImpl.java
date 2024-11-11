@@ -9,6 +9,8 @@ import java.util.Map;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.capspay.dto.rules.FringeLineDetailWelfareDaysDto;
+import com.capspay.model.rules.FringeLineDetailWelfareDays;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -80,6 +82,19 @@ public class FringeRuleLineDaoImpl implements FringeRuleLineDao {
 		logger.info("FringeRuleLineDaoImpl -> getFringeRuleLines "+fringeRuleId);
 		return sessionTemplate.selectList("fringeRuleLineSqlMap.getFringeRuleLines", fringeRuleId);
 	}
+
+	@Override
+	public List<FringeLineDetailWelfareDaysDto> getFringeLineDetailWelfareDays(Integer fringeLineDetailId) throws Exception {
+		return sessionTemplate.selectList("fringeRuleLineSqlMap.getFringeLineDetailWelfareDays", fringeLineDetailId);
+	}
+
+	@Override
+	public void saveOrUpdateFringeRuleLineWelfareDays(FringeLineDetailWelfareDays fringeLineDetailWelfareDays) {
+		logger.info("FringeRuleLineDaoImpl -> saveOrUpdateFringeRuleLine "+fringeLineDetailWelfareDays.getFringeLineDetailWelfareDayId());
+		entityManager.merge(fringeLineDetailWelfareDays);
+		entityManager.flush();
+	}
+
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;

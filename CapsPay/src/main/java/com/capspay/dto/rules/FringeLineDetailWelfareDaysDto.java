@@ -1,6 +1,6 @@
 package com.capspay.dto.rules;
 
-public class fringeLineDetailWelfareDaysDto {
+public class FringeLineDetailWelfareDaysDto {
     private Integer fringeLineDetailWelfareDayId;
     private Integer fringeLineDetailId;
     private Integer totalPartialShiftsInWeek;

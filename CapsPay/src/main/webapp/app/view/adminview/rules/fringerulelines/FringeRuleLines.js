@@ -25,6 +25,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLines', {
 	items : [{
 		region : 'center',
 		xtype : 'customgrid',
+		itemId : 'fringeRuleLinesGridItemId',
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.rules.FringeRuleLines',

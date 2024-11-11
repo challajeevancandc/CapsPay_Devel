@@ -6,7 +6,7 @@
  */
 Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : ['CapsPay.model.rules.FringeRuleLines'],
+	requires : ['CapsPay.model.rules.FringeRuleLines','CapsPay.model.rules.FringeLineDetailWelfareDays'],
 	alias : 'viewmodel.rules-fringerulelines-viewmodel',
 	stores : {
 		/* FringeRuleLines store declaration */
@@ -141,6 +141,19 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesModel', 
 			}
 			// ...
 			]
+		},
+		getFringeLineDetailWelfareDays : {
+			model : 'CapsPay.model.rules.FringeLineDetailWelfareDays',
+			autoLoad : false,
+			//autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'fringeRuleLinesController/getFringeLineDetailWelfareDays',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
 		}
 	/* declaration end */
 	}
