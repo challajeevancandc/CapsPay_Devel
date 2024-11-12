@@ -226,6 +226,7 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.adminview.system.systemprinters.SystemPrinter',
               'CapsPay.view.adminview.system.taxstates.TaxStates',
 			  'CapsPay.view.adminview.system.zipcodes.ZipCodesLocationMapping',
+		      'CapsPay.view.adminview.system.currencyexchange.CurrencyExchange',
 			   /*Reports views*/
               'CapsPay.view.adminview.reports.reportgroup.ReportGroup',
               'CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetail',
