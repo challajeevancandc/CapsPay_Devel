@@ -269,6 +269,7 @@ BEGIN
            state,
            country
     FROM #tmp_results
+    WHERE ISNULL(grossWages, 0.00) > 0.00
     GROUP BY employeeId,
              locationCode,
              wageType,

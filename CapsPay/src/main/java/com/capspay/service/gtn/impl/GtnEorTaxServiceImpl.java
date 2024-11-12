@@ -6,8 +6,16 @@ import java.util.stream.Collectors;
 
 import com.capspay.dao.gtn.InvoiceMessageDao;
 import com.capspay.model.gtn.InvoiceMessage;
-import org.apache.commons.lang.StringUtils;
-import org.apache.commons.lang.exception.ExceptionUtils;
+
+import com.capspay.service.gtn.GtnCalculationService;
+import com.capspay.service.gtn.GtnEorTaxService;
+import com.capspay.service.symmetry.SymmetryTaxCalculationService;
+import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.GtnConstants;
+import com.symmetry.ste.*;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -100,6 +108,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 			int prevWorkPeriod = 0;
 			int prevWorkLocation = 0;
 			int firstWorkPeriod = 0;
+			Long prevTimecardHeaderId = null;
 			
 			// Load FCR
 			List<GtnFcrData> eorFcrList = gtnCalculationService.getEorFcrList(payDate);
@@ -110,8 +119,13 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 			
 			// Tax Override List
 			List<TaxOverrideAmountDto> taxOverrideAmountDetails = gtnCalculationService.getTaxOverrideAmountList(invoiceGroupId);
-			
-			if (grossList != null && !grossList.isEmpty()) {								
+
+			//Retrieve check per timecard details
+			Integer checkPerTimecard = null;
+			if(grossList!=null && !grossList.isEmpty()) {
+				checkPerTimecard = grossList.get(0).getIsPaySheetPerTimecard();
+			}
+			if (grossList != null && !grossList.isEmpty()) {
 				Iterator<TaxableGrossDto> listIteror = grossList.iterator();
 				
 				TaxableGrossDto grossRow = listIteror.next();
@@ -302,9 +316,10 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 						
 						while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId()) {
 							prevWorkPeriod = grossRow.getWorkPeriod();
+							prevTimecardHeaderId = grossRow.getTimecardHeaderId();
 							gtnData.setCalculatedTaxList(new ArrayList<GtnCalculatedTaxData>());
-							
-							while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() && prevWorkPeriod == grossRow.getWorkPeriod()) {
+
+							while ((checkPerTimecard != null && checkPerTimecard.compareTo(1) == 0) ? (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() && prevWorkPeriod == grossRow.getWorkPeriod() && (prevTimecardHeaderId != null && grossRow.getTimecardHeaderId() != null  && prevTimecardHeaderId.compareTo(grossRow.getTimecardHeaderId()) == 0)) : (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() && prevWorkPeriod == grossRow.getWorkPeriod())) {
 								
 								gtnData.setTimecardHeaderId(grossRow.getTimecardHeaderId());
 								gtnData.setWcCode(grossRow.getWcCode());
@@ -406,9 +421,9 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 							
 							prevWorkPeriod = grossRow.getWorkPeriod();
 							prevWorkLocation = grossRow.getLocationId();
-							
-							resetData(gtnData);							
-							while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() && prevWorkPeriod == grossRow.getWorkPeriod()) {
+							prevTimecardHeaderId = grossRow.getTimecardHeaderId();
+							resetData(gtnData);
+							while ((checkPerTimecard != null && checkPerTimecard.compareTo(1) == 0) ? (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() && prevWorkPeriod == grossRow.getWorkPeriod() && (prevTimecardHeaderId != null && grossRow.getTimecardHeaderId() != null  && prevTimecardHeaderId.compareTo(grossRow.getTimecardHeaderId()) == 0)) : (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() && prevWorkPeriod == grossRow.getWorkPeriod())) {
 								List<TaxOverrideAmountDto> taxOverrideAmountDetails1 = new ArrayList<TaxOverrideAmountDto>();
 								for(TaxOverrideAmountDto taxOvrr : taxOverrideAmountDetails) {
 									if(taxOvrr.getEorEmployeeId().equals(grossRow.getEorEmployeeId()) && taxOvrr.getWorkPeriod().equals(grossRow.getWorkPeriod())) {
@@ -510,18 +525,24 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 							
 							//List<GtnCalculatedTaxData> calculatedTaxes = gtnData.getCalculatedTaxList();
 							
-							for (int i = 0; i < gtnData.getCalculatedTaxList().size(); i ++) {
-								
-								GtnCalculatedTaxData calculatedTaxData = gtnData.getCalculatedTaxList().get(i);
-								// FEDERAL TAXES
-								if (calculatedTaxData.getTaxId().equals("00-000-0000-FIT-000") && !calculatedTaxData.getTaxPayType().equals("SUPPLEMENTAL")) {
-									fitPosition = i;
-								}
-								// STATE TAXES
-								if (calculatedTaxData.getTaxId() != null
-										&& gtnData.getResLocationCode() != null && calculatedTaxData.getTaxId().subSequence(0, 2).equals(gtnData.getResStateCode())
-										&&	calculatedTaxData.getTaxId().contains("-SIT-") && !calculatedTaxData.getTaxPayType().equals("SUPPLEMENTAL")) {
-									sitPosition = i;
+							if(gtnData.getCalculatedTaxList() != null) {
+								for (int i = 0; i < gtnData.getCalculatedTaxList().size(); i ++) {
+
+									GtnCalculatedTaxData calculatedTaxData = gtnData.getCalculatedTaxList().get(i);
+									if(calculatedTaxData!=null){
+										// FEDERAL TAXES
+										if ("00-000-0000-FIT-000".equalsIgnoreCase(calculatedTaxData.getTaxId()) && !calculatedTaxData.getTaxPayType().equalsIgnoreCase("SUPPLEMENTAL")) {
+											fitPosition = i;
+											//boolean includeGtlIncomeInFIT = certificatesList.get(0).getIncludeGTLIncomeInFIT() == 1;
+											//ste.setOption(OptionType.INCLUDE_GTL_INCOME_IN_FIT, includeGtlIncomeInFIT);
+										}
+										// STATE TAXES
+										if (calculatedTaxData.getTaxId() != null
+												&& gtnData.getResLocationCode() != null && calculatedTaxData.getTaxId().subSequence(0, 2).equals(gtnData.getResStateCode())
+												&& calculatedTaxData.getTaxId().contains("-SIT-") && !calculatedTaxData.getTaxPayType().equalsIgnoreCase("SUPPLEMENTAL")) {
+											sitPosition = i;
+										}
+									}
 								}
 							}
 							
@@ -656,6 +677,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 		}
 		invoiceMessage.setCreatedDatetime(new Date());
 		this.invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
-		logger.debug(invoiceMessage.getMessage());
+		logger.info(invoiceMessage.getMessage());
 	}
+
 }

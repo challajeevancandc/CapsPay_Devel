@@ -505,6 +505,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					fieldLabel : 'Has Pay Period',
 					inputValue : 1,
 					uncheckedValue : 0,
+					checked : true,
 					name : 'hasPayPeriod',
 					reference : 'hasPayPeriod',
 					listeners : {
@@ -546,12 +547,17 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 				displayField : 'payPeriodSOW',
 				reference : 'payPeriodSOWCombo',
 				queryMode : 'local',
-				fieldLabel : " Pay Period SOW",
+				fieldLabel : ' Pay Period',
 				maxWidth : 250,
 				name : 'payPeriodSOW',
 				bind : {
 					store : "{payPeriodSOWList}",
 					disabled : '{!hasPayPeriod.checked}'
+				},
+				listeners: {
+					afterRender: function (field) {
+						field.setValue('Weekly');
+					}
 				}
 			},
 				// #11507 new AICP_Member field
@@ -569,15 +575,53 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 				}
 			}]
 			},{
-				xtype : 'datefield',
-				fieldLabel : 'Pay Period Start Date',
-				name : 'payPeriodStartDate',
-				reference : 'payPeriodStartDate',
-				bind : {
-					disabled : '{!hasPayPeriod.checked}'
+				xtype : 'fieldcontainer',
+				margin : '3 0 0 0',
+				layout : {
+					type : 'hbox',
+					align : 'stretch',
+					pack : 'start',
+					labelSeparator : ''
 				},
-				maxWidth : 250,
-				format : 'm/d/Y'
+				items: [{
+					xtype : 'datefield',
+					fieldLabel : 'Pay Period Start Date',
+					name : 'payPeriodStartDate',
+					reference : 'payPeriodStartDate',
+					bind : {
+						disabled : '{!hasPayPeriod.checked}'
+					},
+					listeners : {
+						change : function (field, newValue, oldValue, eOpts) {
+							if (newValue) {
+								var day = Ext.Date.format(newValue, 'D');
+								field.up('form').down('[reference=payPeriodStartDateDay]').setValue(day);
+							}else{
+								field.up('form').down('[reference=payPeriodStartDateDay]').setValue('');
+							}
+						}
+					},
+					maxWidth : 250,
+					format : 'm/d/Y'
+				},{
+					xtype: 'displayfield',
+					maxWidth: 30,
+					flex: 1,
+					margin: '0 0 0 10',
+
+					style: 'color: blue',
+					reference: 'payPeriodStartDateDay',
+				}]
+			},{
+				xtype : 'checkbox',
+				fieldLabel : 'Check per Timecard',
+				inputValue : 1,
+				uncheckedValue : 0,
+				flex : 1,
+				checked : true,
+				margin : '0 0 0 0',
+				name : 'isPaySheetPerTimecard',
+				reference : 'isPaySheetPerTimecard'
 			}, {
 				xtype : 'form',
 				border : false,

@@ -5,7 +5,8 @@ import java.util.ResourceBundle;
 
 import javax.mail.internet.MimeMessage;
 
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,6 +34,14 @@ public class EmailService {
 	public void sendEmail(String toAddresses, String ccAddresses, String subject, String message) {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		try {
+			toAddresses = toAddresses.replaceAll(";", ",");
+			toAddresses = toAddresses.endsWith(",") ? toAddresses.substring(0, toAddresses.length() - 1) : toAddresses;
+			toAddresses = toAddresses.startsWith(",") ? toAddresses.substring(1) : toAddresses;
+
+			ccAddresses = ccAddresses.replaceAll(";", ",");
+			ccAddresses = ccAddresses.endsWith(",") ? ccAddresses.substring(0, ccAddresses.length() - 1) : ccAddresses;
+			ccAddresses = ccAddresses.startsWith(",") ? ccAddresses.substring(1) : ccAddresses;
+
 			commonDao.saveAPILog(methodName, "Start", "To: " + toAddresses + ", CC: " + ccAddresses + " Subject: " + subject, null);
 
 			if (subject.contains("- UAT") && !subject.contains("INT-UAT")) {
@@ -85,9 +94,9 @@ public class EmailService {
 			}
 			
 			mailSender.send(message);
-			commonDao.saveScheduleJobLog("", "sendEmailWithAttachments", "Email has been sent: "+subject);				
+			commonDao.saveAPILog(methodName, "End", "Email has been sent: "+subject, null);
 		} catch (Exception e) {
-			commonDao.saveScheduleJobLog("", "sendEmailWithAttachments", "Failed to send email | "+subject+" | Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage());
+			commonDao.saveAPILog(methodName, "Exception", "Failed to send email | "+subject+" | Exception Message : "+ ExceptionUtils.getStackTrace(e),null);
 		}
 		
 	}

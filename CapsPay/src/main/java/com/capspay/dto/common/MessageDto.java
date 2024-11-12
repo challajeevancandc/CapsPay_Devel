@@ -9,6 +9,8 @@ public class MessageDto implements Serializable {
 	private int isError;
 	private String message;
 
+	public MessageDto() {
+	}
 	public MessageDto(Integer isError, String message) {
 		this.isError = isError;
 		this.message = message;

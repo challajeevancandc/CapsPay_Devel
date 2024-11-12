@@ -19,8 +19,8 @@ import com.capspay.utils.CommonUtil;
 import com.capspay.utils.VenueInterfaceStatusEnum;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.beanutils.BeanUtils;
-import org.apache.commons.lang.StringUtils;
-import org.apache.commons.lang.exception.ExceptionUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -97,6 +97,7 @@ public class VenueInterfaceController extends ErrorHandlingController {
 			ClientHeaderComboDto clientHeaderComboDto = null;
 			ProjectHeaderComboDto projectHeaderComboDto = new ProjectHeaderComboDto();
 			ProjectDto projectDto = null;
+
 			if (batchId.isEmpty()) {
 				return "Error - Batch Id is null";
 			}

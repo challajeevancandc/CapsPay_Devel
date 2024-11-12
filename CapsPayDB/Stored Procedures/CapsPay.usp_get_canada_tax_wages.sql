@@ -266,6 +266,7 @@ BEGIN
            country,
            MAX(@P_Pay_Date) AS payDate
     FROM #tmp_results
+    WHERE ISNULL(grossWages, 0.00) > 0.00
     GROUP BY employeeId,
              timecardHeaderId,
              locationCode,

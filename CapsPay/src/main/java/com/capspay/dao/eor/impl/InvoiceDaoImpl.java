@@ -21,7 +21,6 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dto.client.CodClientEmailDto;
-import com.capspay.dto.eor.BatchAuditEntryDto;
 import com.capspay.dto.eor.FundsReceiveDto;
 import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
@@ -159,13 +158,11 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	@Override
 	public InvoiceGroupDto getInvoiceGroupById(Long invoiceGroupId) {
 		//logger.info("InvoiceDaoImpl -> getInvoiceGroupById");
-
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName, "GTN", "getInvoiceGroupById: "+invoiceGroupId,null);
 		try {
-		InvoiceGroupDto invoiceGroup = sessionTemplate.selectOne("invoiceSqlMap.getInvoiceGroupById", invoiceGroupId);
-		commonDao.saveAPILog(methodName, "GTN", "After getInvoiceGroupById: "+invoiceGroup.getInvoiceGroupId()+" with status: "+invoiceGroup.getStatus(),null);
-		return invoiceGroup;
+			InvoiceGroupDto invoiceGroup = sessionTemplate.selectOne("invoiceSqlMap.getInvoiceGroupById", invoiceGroupId);
+			return invoiceGroup;
 		}catch(Exception e) {
 			commonDao.saveAPILog(methodName, "Exception", "Exception Message for "+invoiceGroupId+" due to "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), null);
 			throw e;

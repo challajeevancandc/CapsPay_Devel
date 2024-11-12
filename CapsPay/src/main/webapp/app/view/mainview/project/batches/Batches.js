@@ -399,6 +399,11 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 			text : '',
 			dataIndex : '',
 			minWidth : 70
+		},{
+			text : 'Check per Timecard',
+			dataIndex : 'isPaySheetPerTimecard',
+			minWidth : 30,
+			hidden : true
 		}],
 		bind : {
 			store : '{batchesList}'

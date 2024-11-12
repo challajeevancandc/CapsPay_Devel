@@ -50,9 +50,9 @@ import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.io.IOUtils;
-import org.apache.commons.lang.StringEscapeUtils;
-import org.apache.commons.lang.StringUtils;
-import org.apache.commons.lang.exception.ExceptionUtils;
+import org.apache.commons.lang3.StringEscapeUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.ibatis.mapping.ParameterMap;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.ss.usermodel.Cell;
@@ -1631,7 +1631,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						while (rs.next()) {
 							Row row = sheet.createRow(rowIndex++);
 							int dataColIndex = 0;
-							commonDao.saveAPILog(methodName,"BuildStoredProcedureReportXLS", printFile+"with row index : "+rowIndex, report.getUserId());
 							for (int colIndex = 1; colIndex <= columnCount; colIndex++) {
 								if (colIndex == skipColumnIndex && auditRow.getReportNameId().equalsIgnoreCase("Cost_Code_Export__EP_XLS_")	) {
 									continue;
@@ -1646,16 +1645,14 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 								}
 							}
 						}
-						FileOutputStream fileOut = new FileOutputStream(
-								new File(environment.getProperty("FILESERVER_OUTPATH")+"/"+printFile));
+						int userViewable = Integer.parseInt("".equalsIgnoreCase(CommonUtil.nullCheck(paramsCopy.get("userViewable"))) ? "1" : paramsCopy.get("userViewable"));
+
+						FileOutputStream fileOut = new FileOutputStream(new File(environment.getProperty("FILESERVER_OUTPATH")+"/"+printFile));
 						commonDao.saveAPILog(methodName,"BuildStoredProcedureReport", printFile+" Report placed in the path : "+fileOut , report.getUserId());
-						if(report.getReportCode()!=null && report.getReportCode().contains("TELEMAX")) {
+						if(report.getReportCode()!=null && report.getReportCode().contains("TELEMAX") || userViewable == 0) {
 							FileOutputStream outDir = new FileOutputStream(
 									new File(baseDir+"/"+printFile));
-							commonDao.saveAPILog(methodName,"BuildStoredProcedureReportXLS", printFile+"with outDir and uniqueFilename  : "+outDir + " "+ uniqueFilename, report.getUserId());
 							workbook.write(outDir);
-
-							commonDao.saveAPILog(methodName,"BuildStoredProcedureReportXLS", printFile+"with uniqueFilename  : "+uniqueFilename, report.getUserId());
 							commonDao.saveAPILog(methodName,"BuildStoredProcedureReport", printFile+"Telemax report placed in the path : "+outDir , report.getUserId());
 						}
 						workbook.write(fileOut);
@@ -1820,7 +1817,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Override
 	public File displayReportNew(String tcReportName, Integer userId, String reportName,  HttpServletResponse response) {
-		reportName = StringEscapeUtils.escapeHtml(reportName);
+		reportName = StringEscapeUtils.escapeHtml4(reportName);
 		logger.info("Entry into displayReportNew " , reportName);
 		Deque<ReportEvent> reportEvents = new ArrayDeque<ReportEvent>();
 		SubmitReportAuditDto auditRow = new SubmitReportAuditDto();

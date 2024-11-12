@@ -530,8 +530,10 @@ public class ProjectDaoImpl implements ProjectDao {
 	public FileDataVO getProjectFMSOrgDetailsByProjectId(Integer projectId) {
 		FileDataVO	fileDataVO=null;
 		fileDataVO = sessionTemplate.selectOne("projectSqlMap.getProjectFMSOrgDetailsByProjectId",projectId);
+		if(fileDataVO==null){
+			fileDataVO = sessionTemplate.selectOne("projectSqlMap.getDeletedProjectFMSOrgDetailsByProjectId",projectId);
+		}
 		return fileDataVO;
-
 	}
 
 	@Override

@@ -27,6 +27,8 @@ public class BatchHeaderComboDto implements Serializable {
 	private Integer isClientOnboardedToStudioPlus;
 	private Integer isWhiteListedForVerification;
 
+	private Integer isPaySheetPerTimecard;
+
 	public Long getBatchId() {
 		return batchId;
 	}
@@ -186,5 +188,12 @@ public class BatchHeaderComboDto implements Serializable {
 	public void setIsWhiteListedForVerification(Integer isWhiteListedForVerification) {
 		this.isWhiteListedForVerification = isWhiteListedForVerification;
 	}
-	
+
+	public Integer getIsPaySheetPerTimecard() {
+		return isPaySheetPerTimecard;
+	}
+
+	public void setIsPaySheetPerTimecard(Integer isPaySheetPerTimecard) {
+		this.isPaySheetPerTimecard = isPaySheetPerTimecard;
+	}
 }

@@ -1,5 +1,6 @@
 package com.capspay.controller.timecard;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dto.timecard.*;
 import com.capspay.service.security.UserService;
 import java.math.BigDecimal;
@@ -10,7 +11,13 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.beanutils.BeanUtils;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+
+import org.apache.commons.lang3.exception.ExceptionUtils;
+
 import org.json.simple.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -73,6 +80,8 @@ public class CrewTimecardController extends ErrorHandlingController  {
 	@Autowired
 	private UserService userService;
 
+	@Autowired
+	private CommonDao commonDao;
 
 	@RequestMapping(value = "/crewTimecardController/getCrewTimecardHeaderDetail", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
@@ -106,7 +115,8 @@ public class CrewTimecardController extends ErrorHandlingController  {
 	public @ResponseBody
 	CrewTimecardHeaderDto saveOrUpdateCrewTimecard(@RequestBody CrewTimecardHeaderDto crewTimecardHeaderDto) throws Exception {
 		logger.info("CrewTimecardController -> saveOrUpdateCrewTimecard");
-		
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		ObjectMapper mapper = new ObjectMapper();
 		HourTimecardDto hourTimecardDto = new HourTimecardDto();
 		boolean isFirstCompute = false;
 		boolean isFringeError = false;
@@ -124,10 +134,14 @@ public class CrewTimecardController extends ErrorHandlingController  {
 				params.put("updateUser", crewTimecardHeaderDto.getUpdateUser());
 				hourTimecardService.deleteTimecardMessages(params);	
 			}
+			commonDao.saveAPILog(methodName, "Print CrewTimecard", "CrewTimecard payload- " + mapper.writeValueAsString(crewTimecardHeaderDto),crewTimecardHeaderDto.getUpdateUser().toString());
 			crewTimecardHeaderDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
-			if(!crewTimecardHeaderDto.getMessageList().isEmpty()) {
-				if(crewTimecardHeaderDto.getMessageList().get(0).getMessage().equals("PLEASE ENTER IN/OUT TIMES FOR NON EXEMPT EMPLOYEES")) {
-					return crewTimecardHeaderDto;
+			if(crewTimecardHeaderDto!=null && crewTimecardHeaderDto.getMessageList()!=null) {
+				if(!crewTimecardHeaderDto.getMessageList().isEmpty()) {
+				MessageDto MessageList=	crewTimecardHeaderDto.getMessageList().get(0);
+					if (MessageList!=null && ("PLEASE ENTER IN/OUT TIMES FOR NON EXEMPT EMPLOYEES").equalsIgnoreCase(MessageList.getMessage())) {
+						return crewTimecardHeaderDto;
+					}
 				}
 			}
 			Map<String, Object> input = new HashMap<String, Object>();
@@ -245,8 +259,10 @@ public class CrewTimecardController extends ErrorHandlingController  {
 				//recalcFringeDto.setFringeSuccess(false);
 				recalcFringeDto.setErrorMessage("Timecard has errored before. Please compute it again.");
 			} else {
+
 				recalcFringeDto.setFringeSuccess(fringeService.calculateTimeCardFringes(timecardHeaderId, userId, calculateAccruals, calculateAccruals) >= 0 ? true : false);
-				timecardIoService.updatePayCodes(new Long(timecardHeaderId), new Long(batchId));
+				timecardIoService.updatePayCodes(Long.valueOf(timecardHeaderId), Long.valueOf(batchId));
+
 				
 				if (recalcFringeDto.isFringeSuccess()) {
 					recalcFringeDto.setTotalList(crewTimecardService.getTotalWindowData(tchId));

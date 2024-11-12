@@ -1,3 +1,4 @@
+
 /**
  * view controller of Batches view
  *
@@ -783,6 +784,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		}
 		return "";
 	},
+
+
 	onUseFrenchHoursChecked : function(checkbox, newValue, oldValue, eOpts) {
 		var me = this;
 		if (newValue) {
@@ -874,6 +877,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		}
 		if(Helper.getCurrentProjectData().reportGroupId != null && Helper.getCurrentProjectData().reportGroupId > 0){
 			me.lookupReference('reportGroupCmb').setValue(Helper.getCurrentProjectData().reportGroupId);
+		}
+		if (Helper.getCurrentClientData().isPaySheetPerTimecard != null && Helper.getCurrentProjectData().isPaySheetPerTimecard != null && Helper.getCurrentClientData().isPaySheetPerTimecard == 1 && Helper.getCurrentProjectData().isPaySheetPerTimecard == 1) {
+			me.lookupReference('isPaySheetPerTimecard').setValue(true);
+			me.lookupReference('isPaySheetPerTimecard').setDisabled(false);
+		} else {
+			me.lookupReference('isPaySheetPerTimecard').setValue(false);
+			me.lookupReference('isPaySheetPerTimecard').setDisabled(true);
 		}
 	},
 
@@ -1036,6 +1046,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			} else {
 				me.lookupReference('txtSubmittedDate').disable();
 			}
+		
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
 			Ext.MessageBox.hide();
@@ -1544,5 +1555,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 	onBatchesDefaultBtnClick: function (btn) {
 		var me = this;
 		var batchDefaultWindow = Ext.create('CapsPay.view.mainview.project.batches.BatchDefaults');
+	},
+
+	onFileImportClick : function(btn) {
+		var me = this;
+		var url = new URL('https://www.google.com');
+		window.open(url, '_blank');
+		return;
 	}
 });
+

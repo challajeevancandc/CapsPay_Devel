@@ -86,7 +86,8 @@ CREATE TABLE [CapsPay].[Cl_Client]
 	[Project_Category_Id] [tinyint] NULL,
 	[Is_AICP_401K] [BIT] NOT NULL CONSTRAINT [DF_Cl_Client_Is_AICP_401K] DEFAULT((0)),
 	[Is_Use_Nondiscretionary_Paycodes] [BIT] NOT NULL CONSTRAINT [DF_Cl_Client_Is_Use_Nondiscretionary_Paycodes] DEFAULT((1)),
-    [Is_Sage_Export] BIT NOT NULL CONSTRAINT [DF_Cl_Client_Is_Sage_Export] DEFAULT((0))
+	[Is_Sage_Export] BIT NOT NULL CONSTRAINT [DF_Cl_Client_Is_Sage_Export] DEFAULT((0)),
+	[Is_Pay_Sheet_Per_Timecard] [bit] NULL CONSTRAINT [DF_Cl_Client_Is_Pay_Sheet_Per_Timecard] DEFAULT ((1))
  CONSTRAINT [PK_Cl_Client] PRIMARY KEY CLUSTERED 
 (
 	[Client_Id] ASC
@@ -172,6 +173,7 @@ ALTER TABLE [CapsPay].[Cl_Client] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Trac
 GO
 ALTER TABLE [CapsPay].[Cl_Client] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Wc_Group_Id_Cf_Wc_Group] FOREIGN KEY ([Wc_Group_Id]) REFERENCES [CapsPay].[Cf_Wc_Group] ([Wc_Group_Id])
 GO 
+
 
 
 

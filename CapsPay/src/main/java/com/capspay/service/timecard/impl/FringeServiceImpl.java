@@ -21,7 +21,7 @@ import com.capspay.utils.CommonUtil;
 
 import com.capspay.dao.common.CommonDao;
 import com.capspay.model.eor.EorEmployeeDeduction;
-import org.apache.commons.lang.exception.ExceptionUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -2235,14 +2235,14 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					}
 
 					if (result >= 0 && isFringeWritten) {
-						hourTimecardDao.updatePayCodesForFringes(timecardHeaderId ,new Long(batchId));
+						hourTimecardDao.updatePayCodesForFringes(timecardHeaderId ,Long.valueOf(batchId));
 						TimecardFringeDto fringeDetails = new TimecardFringeDto();
 						fringeDetails.setBatchId(batchId);
 						fringeDetails.setTimecardHeaderId(timecardHeaderId);
 						fringeDetails.setUpdateUser(userId);
 
 						TimecardHeaderDto timecard = fringeDao.fetchTimecardHeaderDataById(timecardHeaderId);
-						if (timecard.getTimecardTypeId() == 5) {
+						if ("5".equals(CommonUtil.nullCheck(timecard.getTimecardTypeId()))) {
 							//Write "Pay To Employee" Fringe Rows to Pay Card Gross using tc_employee_fringe_to_pc_pay_card_gross_insert
 							fringeDao.insertPayCardGrossForEmployeeFringe(fringeDetails);
 							fringeDao.refreshTimecardHeader(timecard);

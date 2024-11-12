@@ -80,7 +80,7 @@ AS
                pay_units             DECIMAL(18, 4),
                hour_units            DECIMAL(18, 4),
                pay_rate              DECIMAL(18, 4),
-               pay_amount            DECIMAL(18, 2),
+               pay_amount            DECIMAL(20,6),
                pay_taxable_gross     DECIMAL(18, 2),
                pay_nontaxable_gross  DECIMAL(18, 2),
                pay_taxable_units     DECIMAL(18, 2),

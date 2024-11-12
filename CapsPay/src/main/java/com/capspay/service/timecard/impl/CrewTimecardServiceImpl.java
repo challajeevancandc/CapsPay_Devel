@@ -11,7 +11,9 @@ import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.timecard.HtgCalculationDao;
+import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.combo.HireLocationComboDto;
+import com.capspay.dto.combo.TCWorkStatusComboDto;
 import com.capspay.dto.common.ClientCOIDetailsDto;
 import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.common.MessageDto;
@@ -50,6 +52,7 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.htg.HtgService;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.security.UserService;
+import com.capspay.service.system.WorkStatusService;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.TimecardComputeService;
@@ -75,9 +78,9 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -89,9 +92,9 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
-import org.apache.commons.lang.StringUtils;
-import org.apache.commons.lang.exception.ExceptionUtils;
-import org.apache.commons.lang.time.DateUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.apache.commons.lang3.time.DateUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -167,6 +170,12 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 	@Autowired
 	private BatchService batchService;
+
+	@Autowired
+	private ProjectDao projectDao;
+
+	@Autowired
+	private WorkStatusService workStatusService;
 
 	@Override
 	public CrewTimecardHeaderDto getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId,
@@ -538,12 +547,46 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					&& (isExternalUser==0 && (!crewTimecardDto.getBatchStatus().equalsIgnoreCase(CompletedING.getStatus()) && !crewTimecardDto.getBatchStatus().equalsIgnoreCase(InReview.getStatus()) && !crewTimecardDto.getBatchStatus().equalsIgnoreCase(Submitted.getStatus())))) {
 				throw new Exception("The Batch is not in an 'Open' Status - No changes allowed.");
 			}
-		if (isExternalUser==0) {
+			if (isExternalUser==0) {
 				crewTimecardDto.setIsDeductionCalculated(1);
-		}else{
+			}else{
 				crewTimecardDto.setIsDeductionCalculated(0);
-		}
+			}
+
 			/*Carried JS Validation - End*/
+			List<TCWorkStatusComboDto> result = null;
+			List<CrewTimecardDayDto> dayList = crewTimecardDto.getTimecardDayList();
+			Boolean isExcuted = false;
+
+			for(int i = 0; i < dayList.size(); i++){
+				if("".equalsIgnoreCase(CommonUtil.nullCheck(dayList.get(i).getWorkStatusDescription()))
+						&& CommonUtil.nullCheck(dayList.get(i).getTimeOut()!=null && dayList.get(i).getTimeOut().compareTo(BigDecimal.ZERO) == 0 ? null :dayList.get(i).getTimeOut()) != BigDecimal.ZERO.setScale(2)) {
+					if (!isExcuted){
+						String contractType = projectDao.getContractTypeByProjectId(crewTimecardDto.getProjectId());
+						List<TCWorkStatusComboDto> workStatusComboList = workStatusService.getWorkStatusComboListByUnionId(contractType, CommonUtil.nullCheck(crewTimecardDto.getUnionId()), 1);
+
+						if(!workStatusComboList.isEmpty()){
+							List<TCWorkStatusComboDto> filteredList = workStatusComboList.stream()
+									.filter(dto -> "WORK".equalsIgnoreCase(dto.getWorkStatus()))
+									.sorted(Comparator.comparingInt(TCWorkStatusComboDto::getWorkStatusOrder))
+									.collect(Collectors.toList());
+
+							if(!filteredList.isEmpty()){
+								int lowestOrder = filteredList.isEmpty() ? Integer.MAX_VALUE : filteredList.get(0).getWorkStatusOrder();
+
+								result = filteredList.stream()
+										.filter(dto -> dto.getWorkStatusOrder() == lowestOrder)
+										.collect(Collectors.toList());
+							}
+						}
+						isExcuted = true;
+					}
+					if(!result.isEmpty()){
+						dayList.get(i).setWorkStatus(result.get(0).getWorkStatus());
+						dayList.get(i).setWorkStatusDescription(result.get(0).getWorkStatusDescription());
+					}
+				}
+			}
 
 			if (crewTimecardDto.getIsHomeState() == 1) {
 				HomeStateDto homeState = new HomeStateDto();
@@ -574,13 +617,24 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			throw e;
 		}
 
-		CrewTimeCardHtgDetails crewTimeCardHtgDetails = computeTimecard(crewTimecardDto);
-		if(!crewTimecardDto.getMessageList().isEmpty()) {
-			if(crewTimecardDto.getMessageList().get(0).getMessage().equals("PLEASE ENTER IN/OUT TIMES FOR NON EXEMPT EMPLOYEES")) {
-				return crewTimecardDto;
+
+
+			CrewTimeCardHtgDetails crewTimeCardHtgDetails = new CrewTimeCardHtgDetails();
+            try{
+				 crewTimeCardHtgDetails = computeTimecard(crewTimecardDto);
+			}catch (Exception e) {
+				commonDao.saveAPILog(methodName, "Computing CrewTimecard", "Exception - "+e.getMessage()+" for TCHeaderId - " +crewTimecardDto.getTimecardHeaderId(),updatedUser);
+				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				throw e;
 			}
-		}
-		String isAdjustmentBatch = timecardDao.checkBatchIsAdjustment(crewTimecardDto.getBatchId());
+			if(!crewTimecardDto.getMessageList().isEmpty()) {
+				MessageDto MessageList = crewTimecardDto.getMessageList().get(0);
+				if (MessageList != null && ("PLEASE ENTER IN/OUT TIMES FOR NON EXEMPT EMPLOYEES").equalsIgnoreCase(MessageList.getMessage())) {
+					return crewTimecardDto;
+				}
+			}
+		String isAdjustmentBatch = timecardDao.checkBatchIsAdjustment(crewTimecardDto.getBatchId()); 
+
 		String inActiveExpenses = null;
 		if(isAdjustmentBatch == null) {
 			if (crewTimecardDto.getExpenseList() != null) {
@@ -669,6 +723,19 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					}
 					msgText.append(batchIds.toString());
 					crewTimecardDto.getMessageList().add(new MessageDto(0, msgText.toString().substring(0, msgText.toString().length() - 2)));
+				}
+			}
+			if(CommonUtil.nullCheck(crewTimecardDto.getIsPaySheetPerTimecard())==1){
+				List<TimecardDto> timecardList = timecardService.getTimecardsList(crewTimecardDto.getBatchId(), "%", null, null, null,
+						0, " lastName", " ASC", 0, 200, "");
+				if (timecardList != null && !timecardList.isEmpty()) {
+					timecardList.remove(timecardList.size() - 1);
+					if(timecardList != null && !timecardList.isEmpty()){
+						List<TimecardDto> duplicateTimecardList = timecardList.stream().filter(data -> data.getTimecardHeaderId().compareTo(crewTimecardDto.getTimecardHeaderId())!=0 &&  data.getEorEmployeeId().compareTo(crewTimecardDto.getEorEmployeeId()) == 0 && DateUtil.getFormatDate(data.getStartOfWeek()).equals(crewTimecardDto.getStartOfWeek())).collect(Collectors.toList());
+						if (duplicateTimecardList != null && !duplicateTimecardList.isEmpty()) {
+							crewTimecardDto.getMessageList().add(new MessageDto(0, "Another timecard exists in the batch for the same employee in the same work week, this will create multiple checks printed for this employee. Combine the two timecards or uncheck “Check per Timecard” for this batch to prevent multiple check."));
+						}
+					}
 				}
 			}
 		}
@@ -2377,7 +2444,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					for(CrewTimecardDayDto day : crewTimecardHeaderDto.getTimecardDayList()) {
 						if(tc.getGridDate().equals(day.getGridDate())) {
 
-							logger.debug("copying properties to timeCardDay -"+day.getGridDate()+"|"+day.getTimecardDayId());
+							logger.info("copying properties to timeCardDay -"+day.getGridDate()+"|"+day.getTimecardDayId());
+
 							commonDao.saveAPILog(methodName, "AUTOMATION TIMECARD CREATION","copying properties to timeCardDay -"+day.getGridDate()+"|"+day.getTimecardDayId(),userId.toString());
 							org.springframework.beans.BeanUtils.copyProperties(tc, day);
 							day.setDistantProdFeeCap(tc.getDayDistantProdFeeCap());

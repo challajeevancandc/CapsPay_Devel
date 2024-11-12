@@ -210,6 +210,10 @@ public class Batch implements Serializable {
 	@Column(name = "Is_Combine_To_One_Line")
 	private Integer isCombineToOneLine;
 
+
+	@Column(name = "Is_Pay_Sheet_Per_Timecard")
+	private Integer isPaySheetPerTimecard;
+
 	public Long getBatchId() {
 		return batchId;
 	}
@@ -713,4 +717,14 @@ public class Batch implements Serializable {
 	public void setIsCombineToOneLine(Integer isCombineToOneLine) {
 		this.isCombineToOneLine = isCombineToOneLine;
 	}
+
+
+	public Integer getIsPaySheetPerTimecard() {
+		return isPaySheetPerTimecard;
+	}
+
+	public void setIsPaySheetPerTimecard(Integer isPaySheetPerTimecard) {
+		this.isPaySheetPerTimecard = isPaySheetPerTimecard;
+	}
+
 }

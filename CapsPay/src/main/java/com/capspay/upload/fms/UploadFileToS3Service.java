@@ -12,6 +12,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 import org.apache.commons.io.FileUtils;
+
+import org.apache.commons.lang.StringEscapeUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.http.Header;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
@@ -146,7 +149,7 @@ public class UploadFileToS3Service {
 	    }
 	    catch (IOException ioException)
 	    {
-	    	ioException.printStackTrace();
+			ExceptionUtils.getStackTrace(ioException);
 	    }
 	    if(fileType == null) {
 	    	fileType = "text/plain";

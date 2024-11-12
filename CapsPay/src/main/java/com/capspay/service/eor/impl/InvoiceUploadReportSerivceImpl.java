@@ -9,7 +9,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringEscapeUtils;
+import org.apache.commons.lang3.StringUtils;
+
 import org.json.simple.parser.JSONParser;
 import org.json.simple.parser.ParseException;
 import org.slf4j.Logger;
@@ -45,7 +47,6 @@ import com.capspay.service.reports.SubmitReportService;
 import com.capspay.upload.studioplus.StudioPlusOrganizationService;
 import com.capspay.upload.studioplus.vo.CreateOrgResponse;
 import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.EmailService;
 import com.capspay.utils.FileUploadDestinationEnum;
 
 import net.sf.jasperreports.engine.JasperExportManager;
@@ -105,9 +106,10 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 	@Autowired
 	CommonController commonController;
 	
-	String jobType = "UploadRpt";
-	
-	
+
+	String jobType = StringEscapeUtils.escapeHtml4("UploadRpt");
+
+
 	@Override
 	public Map<String, FMSDataVO> processInvoicePacket(PreInvoiceAuditDto preInvoiceAuditDto, AuthResponse authResponse,
 			Map<String, FMSDataVO> responseMap) throws Exception {
@@ -269,7 +271,9 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 	}
 	private Map<String, FMSDataVO> uploadToFMS(PreInvoiceAuditDto preInvoiceAuditDto, AuthResponse authResponse, Map<String, FMSDataVO> responseMap, FileDataVO fileDetailsVo,UploadReportDto reports) throws Exception {
 		String errorMsg ="";
-		String paramId = preInvoiceAuditDto.getInvoiceGroupId().toString();
+
+		String paramId = StringEscapeUtils.escapeHtml4(preInvoiceAuditDto.getInvoiceGroupId().toString());
+
 		try {
 			String reportName = reports == null ? "Cost Code Export" : reports.getReportName();
 			commonDao.saveScheduleJobLog(paramId, jobType,"Property setup for "+reportName);
@@ -318,8 +322,14 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 				commonDao.saveScheduleJobLog(paramId, jobType,"FMS Org Started");
 				fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo, authResponse);
 				commonDao.saveScheduleJobLog(paramId, jobType,"FMS Org Completed");
-				
-				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), fileName + ".pdf");
+
+
+				String regex = ".*[a-zA-Z].*";
+				if (!fileName.matches(regex)) {
+					throw new Exception("In valid File");
+				}
+
+				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), StringEscapeUtils.escapeHtml4(fileName) + ".pdf");
 
 				// If report not found in directory generating again
 				if (!resultFile.exists() && !fileName.contains("Batch_Cover_Sheet") && reports != null) {
@@ -360,11 +370,16 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 				 * invoiceDao.updateInvoiceGroupForFMS(preInvoiceAuditDto.getInvoiceGroupId(),
 				 * responseMap.get("FileRefId").getFileRefId()); }
 				 */
-				commonDao.uploadReportFileReference(fileDetailsVo.getInvoiceGroupId().longValue(),responseMap.get("FileRefId").getFileRefId(),reportId,fileName,Integer.parseInt(environment.getProperty("CAPSPAY_SCHEDULER").trim()));
+
+				String scheduler = environment.getProperty("CAPSPAY_SCHEDULER");
+				if(scheduler==null || scheduler.isEmpty()) {
+					throw new Exception("CAPSPAY_SCHEDULER is not configured in this environment property file");
+				}
+				commonDao.uploadReportFileReference(fileDetailsVo.getInvoiceGroupId().longValue(),responseMap.get("FileRefId").getFileRefId(),reportId,fileName,Integer.parseInt(scheduler.trim()));
 				commonDao.saveScheduleJobLog(paramId, jobType,"Upload File Completed");
 				try {
 					String status = environment.getProperty("PROD_JOB_SERVER");
-					logger.debug("Status " + status);
+					logger.info("Status " + status);
 					if (status != null && status.equals("Y")) {
 						logger.debug("before deleting all files");
 						if (resultFile.exists()) {
@@ -376,7 +391,7 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 				}
 
 			} else {
-				logger.debug("FMS Configuration is not available in this environment");
+				logger.info("FMS Configuration is not available in this environment");
 			}
 
 		} catch (Exception e) {

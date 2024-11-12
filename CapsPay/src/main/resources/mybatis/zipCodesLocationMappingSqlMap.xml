@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="zipCodesLocationMappingSqlMap">
+    
+    <select id="getZipCodesList" parameterType="java.lang.Integer" resultType="com.capspay.dto.system.ZipCodesLocationMappingDto">
+		SELECT zcl.Zip_Codes_Location_Id AS zipCodesLocationId,
+		       zc.Zip_Code_Id AS zipCodeId,
+			   zc.Zip_Code AS zipCode,
+			   zcl.Location_Id AS locationId,
+			   sul.Loc_Code AS locationCode,
+			   sul.loc_name AS locationName,
+			   sul.Loc_State AS locationState,
+			   zcl.Is_Deleted AS deleted,
+			   zcl.Update_Count AS updateCount,
+			   ISNULL(zcl.Updated_On, zcl.Created_On) AS updateDatetime,
+			   ISNULL(zcl.Updated_By, zcl.Created_By) AS updateUser,
+			   su.User_Id AS userId
+		FROM capspay.Zip_Codes_Location zcl WITH (Nolock)
+				 LEFT JOIN capspay.Zip_Codes zc WITH (Nolock) ON zc.Zip_Code_Id = zcl.Zip_Code_Id AND zc.Is_Deleted = 0
+			LEFT JOIN capspay.Su_Location sul WITH (Nolock) ON sul.Location_Id = zcl.Location_Id AND sul.Is_Deleted = 0
+			LEFT OUTER JOIN capspay.sys_security_user su WITH (Nolock) ON su.security_user_id = COALESCE(zcl.Updated_By, zcl.Created_By) AND su.is_deleted = 0
+		WHERE zcl.Location_Id = #{locationId}
+		  AND zcl.Is_Deleted = 0
+    </select>
+
+	<select id="checkExistingZipCodeId" parameterType="java.lang.String" resultType="java.lang.Integer">
+		SELECT zc.Zip_Code_Id as zipCodeId
+		FROM   CapsPay.Zip_Codes zc WITH (Nolock)
+		WHERE  zc.Zip_Code = #{zipCode}
+		   AND zc.Is_Deleted = 0
+	</select>
+
+</mapper>

@@ -30,7 +30,10 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
-import org.apache.commons.lang.StringUtils;
+
+import com.capspay.dao.common.PayrollModificationsNotifierDao;
+import org.apache.commons.lang3.StringUtils;
+
 import org.apache.poi.util.IOUtils;
 import org.json.simple.JSONObject;
 import org.slf4j.Logger;
@@ -498,6 +501,9 @@ public class GtnController  extends ErrorHandlingController {
 				commonDao.saveAPILog(methodName, step, "Sending to Queue for InvoiceGroup "+PrintJobDto.getInvoiceGroupId()+" for check Print",PrintJobDto.getUserId()+"");
 				boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(updatedPrintJobs), ApplicationConstants.QUEUE_TYPE_CHKPRINT, Priority.VERYHIGH, PrintJobDto.getInvoiceGroupId()+"", "");
 				commonDao.saveAPILog(methodName, step, "Status from Queue for InvoiceGroup "+PrintJobDto.getInvoiceGroupId()+" is "+status,PrintJobDto.getUserId()+"");
+
+				logger.info("The Message Send Status : " + status);
+
 				if (!status) {
 					commonDao.saveAPILog(methodName, step, "Sending for print check when queue fail for InvoiceGroup "+PrintJobDto.getInvoiceGroupId()+" is "+status,PrintJobDto.getUserId()+"");
 					return this.printChecksWhenQueueFail(updatedPrintJobs, queueStatus);
@@ -715,7 +721,9 @@ public class GtnController  extends ErrorHandlingController {
 			
 			Map<String, Object> map = submitReportService.getReportAuditIdByFuzzyNameForInvoice(job.getInvoiceList(), job.getBatchList(), (int)job.getInvoiceGroupId(),job.getInvoiceRptName());
 				File reportFile = submitReportService.displayReport(map.get("REPORT_NAME").toString(), job.getUserId(), response);
-			//	logger.info("Report file name :::::::::::   " + reportFile.getName());
+
+				logger.info("Report file name :::::::::::   " + reportFile.getName());
+
 				if (reportFile != null && reportFile.canRead()) {
 					checkPrintService.printInvoiceReports(job, reportFile);
 				}
@@ -922,7 +930,9 @@ public class GtnController  extends ErrorHandlingController {
 			uploadVO.setInvoiceGroupId(Integer.parseInt(strArr[0].trim()));
 			uploadVO.setBatches(strArr[1]);
 			uploadVO.setReportName(strArr[2]);
-		//	logger.info("upload start - "+uploadVO.getInvoiceGroupId());
+
+			logger.info("upload start - "+uploadVO.getInvoiceGroupId());
+
 			if(StringUtils.isBlank(strArr[0].trim())) {
 				throw new Exception("Invalid request");
 			}else {
@@ -1001,13 +1011,13 @@ public class GtnController  extends ErrorHandlingController {
 	@RequestMapping(value = "/gtnController/downloadReportToDrive", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
 	void downloadFileInDisk(String fileName, HttpServletResponse response) throws Exception {
-	//	logger.info("Inside  downloadFileInDrive");
 		if(fileName == null || fileName.isEmpty()) {
 			throw new Exception("Invalid request");
-		}	
+		}
+		InputStream inputStream = null;
 		try { 
-			File file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileName);
-			InputStream inputStream = new FileInputStream(file);
+			File file = new File(environment.getProperty("FILESERVER_OUTPATH"), escapeHtml(fileName));
+			 inputStream = new FileInputStream(file);
 			if (fileName.contains(".zip")) {
 				response.setContentType("application/zip");
 			} else {
@@ -1016,22 +1026,27 @@ public class GtnController  extends ErrorHandlingController {
 			response.setHeader("Content-Disposition", "attachment; filename=" + fileName);
 			IOUtils.copy(inputStream, response.getOutputStream());
 			response.flushBuffer();
-			inputStream.close();
 			if (fileName.contains(".zip")) {
 				file.delete();
 			}
 	//		logger.info("Your file has been generated!");
 		} catch (Exception e) {
 			throw new Exception("Error while uploading file");
+		}finally {
+			if(inputStream != null) {
+				inputStream.close();
+			}
 		}
 	}
-	
+
 	@RequestMapping(value = "/gtnController/logout", method = RequestMethod.GET, headers = "Accept=application/json")
 	@ResponseBody
 	public void logout(HttpServletResponse response, HttpServletRequest request) throws Exception {
 		logger.info("GtnController -> logout");
 		HttpSession session= request.getSession(false);
-	//	logger.info("Session from logout : " + session);
+
+		logger.info("Session from logout : " + session);
+
 		if(session != null) {
 			session.invalidate();
 		}
@@ -1080,12 +1095,12 @@ public class GtnController  extends ErrorHandlingController {
 		DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
 		LocalDate date = LocalDate.now();
 		
-		if ( checkPrintDate == null && approvalStatus == null && autoMode == "Y") {
+		if ( checkPrintDate == null && approvalStatus == null && "Y".equalsIgnoreCase(autoMode)) {
 			throw new Exception("Invoice group or Check Print Date or approval Status is required");
 		}
 
 		Date chkPrintDate = null;
-		if(checkPrintDate != null && checkPrintDate != "") {
+		if(checkPrintDate != null && !checkPrintDate.isEmpty()) {
 		chkPrintDate = formatter.parse(checkPrintDate);
 		this.validateDate(chkPrintDate);
 		}
@@ -1181,7 +1196,7 @@ public class GtnController  extends ErrorHandlingController {
 				
 				if (preInvoiceAuditDto.getInvoiceGroupId() == null && preInvoiceAuditDto.getCheckPrintDate() == null && preInvoiceAuditDto.getApprovalStatus() == null) {
 					throw new Exception("Invoice group or Check Print Date or approval Status is required");
-				}else if(preInvoiceAuditDto.getCheckPrintDate() != null && preInvoiceAuditDto.getCheckPrintDate() != "") {					
+				}else if(preInvoiceAuditDto.getCheckPrintDate() != null && !preInvoiceAuditDto.getCheckPrintDate().isEmpty()) {
 					Date chkPrintDate = null;
 					chkPrintDate = formatter.parse(invoiceGroupList.get(0).getCheckPrintDate());
 					this.validateDate(chkPrintDate);
