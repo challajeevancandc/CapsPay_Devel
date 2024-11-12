@@ -3,7 +3,7 @@ package com.capspay.dto.rules;
 public class FringeLineDetailWelfareDaysDto {
     private Integer fringeLineDetailWelfareDayId;
     private Integer fringeLineDetailId;
-    private Integer totalPartialShiftsInWeek;
+    private Integer partialShiftsInWeek;
     private Integer totalFringe;
     private Integer isDeleted;
     private Integer createdBy;
@@ -28,12 +28,12 @@ public class FringeLineDetailWelfareDaysDto {
         this.fringeLineDetailId = fringeLineDetailId;
     }
 
-    public Integer getTotalPartialShiftsInWeek() {
-        return totalPartialShiftsInWeek;
+    public Integer getPartialShiftsInWeek() {
+        return partialShiftsInWeek;
     }
 
-    public void setTotalPartialShiftsInWeek(Integer totalPartialShiftsInWeek) {
-        this.totalPartialShiftsInWeek = totalPartialShiftsInWeek;
+    public void setPartialShiftsInWeek(Integer totalPartialShiftsInWeek) {
+        this.partialShiftsInWeek = totalPartialShiftsInWeek;
     }
 
     public Integer getTotalFringe() {
