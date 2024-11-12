@@ -1,10 +1,9 @@
 Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWindow',{
-    extend: 'Ext.window.Window',
+    extend : 'Ext.window.Window',
     // alias: 'widget.fringerulelinesform',
-    recquires: ['Ext.window.Window','CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesController', 'Ext.grid.filters.Filters','Ext.grid.plugin.CellEditing'],
+    recquires: ['Ext.window.Window','CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesModel','CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesController', 'Ext.grid.filters.Filters','Ext.grid.plugin.CellEditing'],
     title: 'Lets name it later',
     controller : 'rules-fringerulelines-viewctrl',
-
     layout: 'border',
     modal: true,
     autoShow: true,
@@ -101,6 +100,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
         enableCellEditing: true,
         columnLines: true,
         autoScroll: true,
+        
         plugins : [{
             ptype : 'cellediting',
             clicksToEdit : 1,
@@ -135,19 +135,11 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
                 allowNegative: false,
                 maxValue: 99999999.99,
                 maxLength: 10,
-
             }
         }],
-        bind: {
+        bind : {
             store : {
-                data : [
-                    {fringeLineDetailWelfareDayId:0,fringeLineDetailId:0,totalPartialShiftsInWeek:1,totalFringe:1,isDeleted :0,createdBy:null,updatedBy:null,updatedDate:null,updateCount:0},
-                    {fringeLineDetailWelfareDayId:0,fringeLineDetailId:0,totalPartialShiftsInWeek:2,totalFringe:2,isDeleted :0,createdBy:null,updatedBy:null,updatedDate:null,updateCount:0},
-                    {fringeLineDetailWelfareDayId:0,fringeLineDetailId:0,totalPartialShiftsInWeek:3,totalFringe:3,isDeleted :0,createdBy:null,updatedBy:null,updatedDate:null,updateCount:0},
-                    {fringeLineDetailWelfareDayId:0,fringeLineDetailId:0,totalPartialShiftsInWeek:4,totalFringe:4,isDeleted :0,createdBy:null,updatedBy:null,updatedDate:null,updateCount:0},
-                    {fringeLineDetailWelfareDayId:0,fringeLineDetailId:0,totalPartialShiftsInWeek:5,totalFringe:5,isDeleted :0,createdBy:null,updatedBy:null,updatedDate:null,updateCount:0},
-                    {fringeLineDetailWelfareDayId:0,fringeLineDetailId:0,totalPartialShiftsInWeek:5,totalFringe:5,isDeleted :0,createdBy:null,updatedBy:null,updatedDate:null,updateCount:0}
-                ]
+                data : {fringeLineDetailWelfareDayId : 0,fringeLineDetailId : 0,totalPartialShiftsInWeek : 0,totalFringe : 0,isDeleted : 0, createdBy : null,createdDate : null,updatedBy : 0,updatedDate : 0,updateCount : 0}
             }
         }
     },{
@@ -175,5 +167,8 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
             iconCls: 'delete-icon',
             handler: 'onDeleteShiftsBtnClick'
         }]
-    }]
+    }],
+    listeners : {
+        afterRender : 'onShiftsAfterRender'
+    }
 });
