@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="currencyExchangeSqlMap">
+    <select id="getCurrencyExchangRateComboList" resultType="com.capspay.dto.system.CurrencyExchangeDto">
+        SELECT cer.Currency_Exchange_Rate_Id AS currencyExchangeRateId,
+               cer.Iso_Country_Id AS isoCountryId,
+               cou.Country AS isoCountry,
+               cer.Currency_Type AS currencyType,
+               cer.Exchange_Rate AS exchangeRate,
+               cer.Versus_Iso_Country_Id AS versusIsoCountryId,
+               vercou.country AS versusIsoCountry,
+               cer.Versus_Country_Currency_Type AS versusCountryCurrencyType,
+               cer.updated_By AS updateUser,
+               sysuser.User_Id AS userId,
+               cer.Updated_On AS updateDatetime
+
+        FROM CapsPay.Currency_Exchange_Rates cer
+                 JOIN CapsPay.Sys_Iso_Country cou
+                      ON cer.Iso_Country_Id = cou.Iso_Country_Id
+                 JOIN CapsPay.Sys_Iso_Country vercou
+                      ON cer.Versus_Iso_Country_Id = vercou.Iso_Country_Id
+                 JOIN CapsPay.Sys_Security_User sysuser
+                      ON cer.Updated_By = sysuser.Security_User_Id
+    </select>
+
+    <select id="getCountryComboList" resultType="com.capspay.dto.system.IsoCountry">
+        SELECT Iso_Country_Id AS isoCountryId,
+               Country        AS isoCountry,
+               Country_Code   AS currencyType
+        FROM CapsPay.Sys_Iso_Country
+
+    </select>
+    <select id="checkDuplicateCurrencyExchange" parameterType="java.util.Map" resultType="java.lang.Integer">
+        SELECT DISTINCT 1
+        FROM CapsPay.Currency_Exchange_Rates
+        WHERE Iso_Country_Id = #{isoCountryId}
+        AND Versus_Iso_Country_Id = #{versusIsoCountryId}
+        AND (Currency_Exchange_Rate_Id !=  #{currencyExchangeRateId} or #{currencyExchangeRateId} IS NULL)
+    </select>
+
+</mapper>
