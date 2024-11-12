@@ -173,5 +173,8 @@ Ext.define('CapsPay.model.rules.FringeRuleLines', {
 	}, {
 		name : 'partialShiftHoursUpto',
 		type : 'int'
-	}]
+	},{
+		name : 'isShift',
+		type : 'int'
+		}]
 });
