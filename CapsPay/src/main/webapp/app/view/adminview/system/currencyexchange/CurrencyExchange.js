@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.adminview.system.currencyexchange.CurrencyExchange', {
     extend: 'Ext.form.Panel',
     xtype: 'system-currencyexchange',
-    title: 'CurrencyExchange',
+    title: 'Currency Exchange',
     requires: ['Ext.container.Container', 'Ext.form.Panel', 'CapsPay.view.adminview.system.currencyexchange.CurrencyExchangeController', 'CapsPay.view.adminview.system.currencyexchange.CurrencyExchangeModel'],
     controller: 'system-currencyexchange-viewctrl',
     viewModel: {
