@@ -3078,7 +3078,7 @@ public class ExternalController extends ErrorHandlingController {
                             mailingSameAsPermanentAdd.setMailingZip(w4FormData.getZip());
                             mailingSameAsPermanentAdd.setMailingUpdateUser(w4FormData.getUpdateUser());
                             mailingSameAsPermanentAdd.setMailingIsLatest(0);
-                            mailingSameAsPermanentAdd.setMailingEffectiveDate(DateUtil.getCurrentDate());
+                            mailingSameAsPermanentAdd.setMailingEffectiveDate(effectiveDate);
                             mailingSameAsPermanentAdd.setMailingDeleted(0);
                             mailingSameAsPermanentAdd.setMailingUpdateDatetime(today);
                             mailingSameAsPermanentAdd.setMailingUpdateCount(1);
