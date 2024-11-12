@@ -229,6 +229,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		fringeRuleLineDetails.fullShiftInHoursUpto =  me.welfareDaysHeaderData.fullShiftHoursUpto;
 		fringeRuleLineDetails.partialShiftInHoursFrom = me.welfareDaysHeaderData.partialShiftInHoursFrom;
 		fringeRuleLineDetails.partialShiftInHoursUpto = me.welfareDaysHeaderData.partialShiftInHoursUpto;
+		fringeRuleLineDetails.isShift = me.lookupReference('isShift').getValue() ? 1 : 0;
 		fringeRuleLineDetails.fringeLineDetailWelfareDaysDto = me.fringeLineDetailWelfareDaysList;
 		var fringeRuleLineDetailsList = [];
 		fringeRuleLineDetailsList.push(fringeRuleLineDetails);

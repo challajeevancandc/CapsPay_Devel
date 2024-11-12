@@ -41,6 +41,7 @@ public class FringeRuleLineDetailDto implements Serializable {
 	private Integer fullShiftInHoursUpto;
 	private Integer partialShiftInHoursUpto;
 	private Integer partialShiftInHoursFrom;
+	private Integer isShift;
 
 	private List<FringeLineDetailWelfareDaysDto> fringeLineDetailWelfareDaysDto;
 	
@@ -291,6 +292,14 @@ public class FringeRuleLineDetailDto implements Serializable {
 
 	public void setPartialShiftInHoursFrom(Integer partialShiftInHoursFrom) {
 		this.partialShiftInHoursFrom = partialShiftInHoursFrom;
+	}
+
+	public Integer getIsShift() {
+		return isShift;
+	}
+
+	public void setIsShift(Integer isShift) {
+		this.isShift = isShift;
 	}
 
 	public List<FringeLineDetailWelfareDaysDto> getFringeLineDetailWelfareDaysDto() {
