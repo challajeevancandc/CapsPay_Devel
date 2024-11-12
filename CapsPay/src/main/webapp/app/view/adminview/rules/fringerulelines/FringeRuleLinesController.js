@@ -593,11 +593,6 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 			if (success) {
 				if (records.length != 0) {
 					me.lookupReference('fringeRuleLinesShiftsGrid').getStore().loadData(records);
-				} else {
-					// insert 5 empty rows if there is no welfare days data available
-					for (var i = 0; i < 5; i++) {
-						me.lookupReference('fringeRuleLinesShiftsGrid').getStore().insert(i, Ext.create('CapsPay.model.rules.FringeLineDetailWelfareDays'));
-					}
 				}
 			} else {
 				Ext.Msg.alert('Error', 'Error while fetching welfare days');
