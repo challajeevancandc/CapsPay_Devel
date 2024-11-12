@@ -10,7 +10,8 @@ Create Table CapsPay.Fr_Fringe_Line_Detail_Welfare_Days
 	[Created_On] [datetime] NULL,
 	[Update_Count] [int] NULL,
 	[Updated_On] [datetime] NULL,
-	[Updated_By] [int] NULL
+	[Updated_By] [int] NULL,
+	[Is_Shift] [BIT] NULL CONSTRAINT [DF_Fr_Fringe_Line_Detail_Welfare_Days_Is_Shift] DEFAULT ((0))
  CONSTRAINT PK_Fr_Fringe_Line_Detail_Welfare_Days PRIMARY KEY CLUSTERED
 (
     [Fringe_Line_Detail_Welfare_Day_Id] ASC

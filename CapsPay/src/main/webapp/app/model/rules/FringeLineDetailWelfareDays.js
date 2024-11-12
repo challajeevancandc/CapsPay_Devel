@@ -1,12 +1,7 @@
-/**
- * Fringe Rule Lines model
- *
- * @author svangara
- */
 
 Ext.define('CapsPay.model.rules.FringeLineDetailWelfareDays', {
     extend : 'Ext.data.Model',
-    idProperty : 'fringeLineId',
+    idProperty : 'fringeLineDetailWelfareDayId',
     fields : [{
         name : 'fringeLineDetailWelfareDayId',
         type : 'int'
@@ -37,6 +32,5 @@ Ext.define('CapsPay.model.rules.FringeLineDetailWelfareDays', {
     },{
         name : 'updateCount',
         type : 'int'
-    }
-    ]
+    }]
 });
