@@ -103,6 +103,9 @@ public class FringeRuleLineDetail implements Serializable {
 	@Column(name = "Partial_Shift_Hours_Upto")
 	private Integer partialShiftInHoursUpto;
 
+	@Column(name = "Is_Shift")
+	private Integer isShift;
+
 	public Integer getFringeLineDetailId() {
 		return fringeLineDetailId;
 	}
@@ -313,6 +316,14 @@ public class FringeRuleLineDetail implements Serializable {
 
 	public Integer getPartialShiftInHoursFrom() {
 		return partialShiftInHoursFrom;
+	}
+
+	public Integer getIsShift() {
+		return isShift;
+	}
+
+	public void setIsShift(Integer isShift) {
+		this.isShift = isShift;
 	}
 
 	public void setPartialShiftInHoursFrom(Integer partialShiftInHoursFrom) {
