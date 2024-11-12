@@ -22,7 +22,6 @@ CREATE PROCEDURE [CapsPay].[rp_wire_transaction]
     @P_Check_Date_To DATE,
     @P_Sortby VARCHAR(50),
     @P_Printparams BIT,
-    @P_Show_full_Ssn BIT,
     @P_Eor TINYINT,
     @P_User_Id INT,
     @P_Is_Gtn_Process BIT
@@ -254,7 +253,7 @@ BEGIN
     IF (@P_Is_Gtn_Process = 1)
     BEGIN
         INSERT INTO #tmpkeys
-        SELECT IIF(@P_Show_full_Ssn = 1, ps.Ssn, CONCAT('xxx-xx-', RIGHT(ps.Ssn, 4))) ssn,
+        SELECT CONCAT('xxx-xx-', RIGHT(ps.Ssn, 4)) ssn,
                ps.Last_Name,
                ps.First_Name,
                ps.Pay_Date,
@@ -303,7 +302,7 @@ BEGIN
     BEGIN
 
         INSERT INTO #tmpkeys
-        SELECT IIF(@P_Show_full_Ssn = 1, ps.Ssn, CONCAT('xxx-xx-', RIGHT(ps.Ssn, 4))) ssn,
+        SELECT CONCAT('xxx-xx-', RIGHT(ps.Ssn, 4)) ssn,
                ps.Last_Name,
                ps.First_Name,
                ps.Pay_Date,
