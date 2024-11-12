@@ -93,5 +93,8 @@ Ext.define('CapsPay.view.adminview.system.currencyexchange.CurrencyExchange', {
         header : false,
         permissionType : 'SysCurrencyExchange',
         reference : 'currencyExchangeForm'
-    }]
+    }],
+    listeners : {
+        afterrender : 'afterViewRender'
+    }
     });

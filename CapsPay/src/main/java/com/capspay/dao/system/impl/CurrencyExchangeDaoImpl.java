@@ -49,6 +49,7 @@ public class CurrencyExchangeDaoImpl implements CurrencyExchangeDao {
         Map<String, Object> params = new HashMap<String, Object>();
         params.put("isoCountryId", isoCountryId);
         params.put("versusIsoCountryId", versusIsoCountryId);
+        params.put("currencyExchangeRateId", currencyExchangeRateId);
         return sessionTemplate.selectOne("currencyExchangeSqlMap.checkDuplicateCurrencyExchange", params);
     }
 }

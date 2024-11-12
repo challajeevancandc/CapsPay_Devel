@@ -21,7 +21,6 @@ Ext.define('CapsPay.view.adminview.system.currencyexchange.CurrencyExchangeContr
         var me = this;
         me.lookupReference('versusCountryCurrencyType').setValue(rec.data.currencyType);
     },
-
     onSaveBtnClick : function(btn) {
         var me = this;
         me.currentForm = me.lookupReference('currencyExchangeForm');
@@ -41,4 +40,9 @@ Ext.define('CapsPay.view.adminview.system.currencyexchange.CurrencyExchangeContr
             }
         }
     },
+    afterViewRender : function() {
+        var me = this;
+        var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', me.lookupReference('currencyExchangeForm'))[0];
+        deleteBtn.hide();
+    }
 });
