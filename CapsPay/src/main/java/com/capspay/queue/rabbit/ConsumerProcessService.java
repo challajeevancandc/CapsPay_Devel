@@ -5,28 +5,37 @@ import static com.capspay.utils.GtnConstants.PENSION_BATCH;
 import static com.capspay.utils.GtnConstants.PROCESSED;
 import static com.capspay.utils.GtnConstants.RUNNING;
 
+import java.io.File;
 import java.util.*;
 
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ThreadPoolExecutor;
+import java.util.stream.Collectors;
 
 import javax.jms.Message;
 import javax.jms.TextMessage;
 
+import com.capspay.controller.reports.SubmitReportController;
 import com.capspay.controller.timecard.HourTimecardController;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
+import com.capspay.dao.eor.InvoiceDao;
+import com.capspay.dto.eor.InvoiceGroupDataDto;
+import com.capspay.dto.eor.SubmitReportDataDto;
+import com.capspay.dto.gtn.FileAttachmentDto;
+import com.capspay.dto.reports.ReportAuditDto;
+import com.capspay.dto.reports.ReportParamSubmitReport;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.utils.*;
-
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
 import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.service.timecard.HourTimecardService;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import org.apache.commons.lang3.StringUtils;
 import org.json.JSONObject;
 import org.slf4j.Logger;
@@ -100,8 +109,13 @@ public class ConsumerProcessService {
 	
 	@Autowired
 	GtnCalculationService gtnCalculationService;
-	
-	
+
+	@Autowired
+	ExecutorService customExecuterServicePaidGross;
+
+	@Autowired
+	ExecutorService customExecuterServiceSubmitReport;
+
 	/***
 	 * Custom thread pool for parallel message process
 	 */
@@ -177,8 +191,10 @@ public class ConsumerProcessService {
 	@Autowired
 	PayrollModificationsNotifierDao payrollModificationsNotifierDao;
 
+	InvoiceDao invoiceDao;
+
 	@Autowired
-	ExecutorService customExecuterServicePaidGross;
+	SubmitReportController submitReportController;
 
 	public void processConsumer(String type, String messageStr, Message message, String invoiceGroupId, int retryCount)throws Exception  {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
@@ -282,6 +298,8 @@ public class ConsumerProcessService {
 			threadPoolExecutor = (ThreadPoolExecutor)this.customExecuterServiceTimecard;
 		}  else if(type.equals(ApplicationConstants.QUEUE_TYPE_PAIDGROSS)) {
 			threadPoolExecutor = (ThreadPoolExecutor)this.customExecuterServicePaidGross;
+		} else if(type.equals(ApplicationConstants.QUEUE_TYPE_SUBMIT_REPORT)) {
+			threadPoolExecutor = (ThreadPoolExecutor)this.customExecuterServiceSubmitReport;
 		}
 		return threadPoolExecutor;
 	}
@@ -324,7 +342,7 @@ public class ConsumerProcessService {
 		}
 		
 		try {
-			if((invGrpDto!=null && invGrpDto.getStatus()!=null && invGrpDto.getStatus().equalsIgnoreCase(GtnConstants.QUEUE)) || type.equals(ApplicationConstants.QUEUE_TYPE_TIMECARD) || type.equals(ApplicationConstants.QUEUE_TYPE_PAIDGROSS)) {
+			if((invGrpDto!=null && invGrpDto.getStatus()!=null && invGrpDto.getStatus().equalsIgnoreCase(GtnConstants.QUEUE)) || type.equals(ApplicationConstants.QUEUE_TYPE_TIMECARD) || type.equals(ApplicationConstants.QUEUE_TYPE_PAIDGROSS) || type.equals(ApplicationConstants.QUEUE_TYPE_SUBMIT_REPORT)) {
 			if(type.equals(ApplicationConstants.QUEUE_TYPE_GTN)) {
 				PreInvoiceBatchDataVO preInvoiceBatchDataVO = mapper.readValue(messageData, PreInvoiceBatchDataVO.class);
 				invoiceGroupId = preInvoiceBatchDataVO.getResult().getInvoiceGroupId();				
@@ -520,6 +538,74 @@ public class ConsumerProcessService {
 					timecardPaidGrossHeaderDto.setTimecardHeaderId(timecardHeaderId);
 					timecardPaidGrossHeaderDto.setUpdateUser(Integer.parseInt(updatedUser));
 					timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, TimecardHeaderStatusUtils.getStatusValue("ERRORED"));
+				}
+			}  else if(type.equals(ApplicationConstants.QUEUE_TYPE_SUBMIT_REPORT)) {
+				SubmitReportDataDto submitReportDataDto = mapper.readValue(messageData, SubmitReportDataDto.class);
+				List<InvoiceGroupDataDto> wiredDeductionInvGroudps = invoiceDao.getInvoicegroupForWiredDeductions(submitReportDataDto.getInvoiceGroupIds());
+				commonDao.saveAPILog(methodName, "SubmitReportQueue", "Process Started for Submit report " ,submitReportDataDto.getUpdatedBy().toString());
+				for (InvoiceGroupDataDto objIter : wiredDeductionInvGroudps) {
+					ReportParamSubmitReport reportParams = new ReportParamSubmitReport();
+					reportParams.setPOffice(null);
+					reportParams.setPClient_from(null);
+					reportParams.setPProject_from(null);
+					reportParams.setPInvoiceGroup_from(null);
+					reportParams.setPInvoiceGroup_to(null);
+					reportParams.setPInvoice_from(objIter.getInvoiceNumber());
+					reportParams.setPInvoice_to(objIter.getInvoiceNumber());
+					reportParams.setPCPJob_from(null);
+					reportParams.setPBatch_from(null);
+					reportParams.setPBatch_to(null);
+					reportParams.setPWorkState_from(null);
+					reportParams.setPResState(null);
+					reportParams.setPInvoiceDate_from(null);
+					reportParams.setPInvoiceDate_to(null);
+					reportParams.setPWorkDate_from(null);
+					reportParams.setPWorkDate_to(null);
+					reportParams.setPAggregateBy("Invoice");
+					reportParams.setPPrintParams("false");
+					reportParams.setPRptFmt("CSV");
+					reportParams.setReportId(1130);
+					reportParams.setIsCrystal(0);
+					reportParams.setPdfOnly(0);
+					reportParams.setUserViewable(1);
+					reportParams.setPUserId(submitReportDataDto.getUpdatedBy());
+					reportParams.setUserName("KHALEEQ");
+					reportParams.setPeor(1);
+					reportParams.setReportSubmitType("UserSubmitted");
+					ObjectMapper objectMapper = new ObjectMapper();
+					try {
+						commonDao.saveAPILog(methodName, "SubmitReportQueue", "Submit report found Wire transactions for Invoice Number "+ objIter.getInvoiceNumber() ,submitReportDataDto.getUpdatedBy().toString());
+						String jsonString = objectMapper.writeValueAsString(reportParams);
+						Map<String, String> reportDetaisl = submitReportController.submitReport(jsonString);
+						// Send mail with Attachment
+
+						String fileName = reportDetaisl.get("fileName");
+
+
+						FileAttachmentDto fileAttachDto = new FileAttachmentDto();
+						fileAttachDto.setFileName(fileName);
+						fileAttachDto.setFile(new File(environment.getProperty("FILESERVER_OUTPATH")+File.separator+fileName + ".pdf"));
+						List<FileAttachmentDto> fileAttachList = new ArrayList<FileAttachmentDto>();
+						fileAttachList.add(fileAttachDto);
+						String toAddresses = environment.getProperty("BANK_LOCK_EMAIL");
+						String ccAddresses = EMPTY_STRING;
+						StringBuilder msg = new StringBuilder();
+						ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+						String serverEnvironment = resource.getString("serverEnvironment");
+						String environmentName = "";
+						if (!"PROD".equals(serverEnvironment)) {
+							environmentName = " in "+serverEnvironment;
+						}
+						String subject = "Wire Transaction Report for Invoice Number: " + objIter.getInvoiceNumber() ;
+						msg.append("Hi,\n\nWire Transaction Report " ).append("\n" );
+						msg.append("\n\nThanks\nCapsPay Team");
+						commonDao.saveAPILog(methodName, "SubmitReportQueue", "Sending mail with submit report for Wire transactions with Invoice Number "+ objIter.getInvoiceNumber() ,submitReportDataDto.getUpdatedBy().toString());
+						emailService.sendEmailWithAttachments(toAddresses, null, subject, msg.toString(), fileAttachList);
+						commonDao.saveAPILog(methodName, "SubmitReportQueue", "Mail sent with submit report for Wire transactions with Invoice Number "+ objIter.getInvoiceNumber() ,submitReportDataDto.getUpdatedBy().toString());
+					} catch (JsonProcessingException e) {
+						commonDao.saveAPILog(methodName, "SubmitReportQueue", "Exception for invoice Number "+objIter.getInvoiceNumber() + " due to : "+e.getMessage(), submitReportDataDto.getUpdatedBy().toString());
+						e.printStackTrace();
+					}
 				}
 			}
 			if(message != null) {

@@ -13,11 +13,25 @@ import java.util.stream.Collectors;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import com.capspay.controller.reports.SubmitReportController;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
+import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.projects.BatchDao;
+import com.capspay.dto.eor.InvoiceGroupDataDto;
+import com.capspay.dto.eor.SubmitReportDataDto;
+import com.capspay.dto.reports.ReportParamSubmitReport;
+import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
+import com.capspay.queue.CommonProducer;
+import com.capspay.queue.Priority;
+import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.CommonUtil;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -76,6 +90,17 @@ public class InvoiceController extends ErrorHandlingController {
 
 	@Autowired
 	PayrollModificationsNotifierDao payrollModificationsNotifierDao;
+
+	@Autowired
+	SubmitReportController submitReportController;
+
+	@Autowired
+	InvoiceDao invoiceDao;
+
+	@Autowired
+	@Lazy
+	@Qualifier("snsSendMessage")
+	CommonProducer gtnProducer;
 	
 	@RequestMapping(value = "/invoiceController/getInvoiceList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
@@ -106,11 +131,17 @@ public class InvoiceController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/invoiceController/updateInvoiceGroupOnHold", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	Integer updateInvoiceGroupOnHold(@RequestParam String invoiceGroupIds, @RequestParam Integer isOnHold) throws Exception {
+	Integer updateInvoiceGroupOnHold(@RequestParam String invoiceGroupIds, @RequestParam Integer isOnHold, @RequestParam Integer updatedBy) throws Exception {
 		logger.info("InvoiceController -> updateInvoiceGroupOnHold");
 		invoiceGroupIds = escapeHtml(invoiceGroupIds);
 		int result = invoiceService.updateInvoiceGroupOnHold(invoiceGroupIds, isOnHold);
-
+		SubmitReportDataDto submitReportDataDto = new SubmitReportDataDto();
+		submitReportDataDto.setUpdatedBy(updatedBy);
+		submitReportDataDto.setInvoiceGroupIds(invoiceGroupIds);
+		submitReportDataDto = encodeClass(SubmitReportDataDto.class, submitReportDataDto);
+		logger.info("Before Send To Queue Invoice GroupIds " +invoiceGroupIds);
+		boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(submitReportDataDto), ApplicationConstants.QUEUE_TYPE_SUBMIT_REPORT, Priority.HIGH, invoiceGroupIds, invoiceGroupIds);
+		logger.info("After Send To Queue Invoice GroupIds: " +invoiceGroupIds);
 		List<Long> igs = Arrays.stream(invoiceGroupIds.split(","))
 				.map(Long::parseLong)
 				.collect(Collectors.toList());
