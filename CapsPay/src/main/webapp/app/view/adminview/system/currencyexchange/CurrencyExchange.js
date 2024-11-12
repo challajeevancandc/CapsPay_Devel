@@ -83,7 +83,7 @@ Ext.define('CapsPay.view.adminview.system.currencyexchange.CurrencyExchange', {
         flex : 1,
         split : true
     }, {
-        xtype : 'system-currencyExchangeForm',
+        xtype : 'system-currencyexchangeform',
         url : 'currencyExchangeController/saveOrUpdateCurrencyExchange',
         region : 'south',
         flex : 1.7,

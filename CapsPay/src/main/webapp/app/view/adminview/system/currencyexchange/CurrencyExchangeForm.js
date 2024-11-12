@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.adminview.system.currencyexchange.CurrencyExchangeForm', {
     extend : 'CapsPay.view.common.CustomForm',
     requires : ['CapsPay.view.common.CustomForm', 'CapsPay.view.common.CustomCombo'],
-    xtype : 'system-currencyExchangeForm',
+    xtype : 'system-currencyexchangeform',
     autoScroll : true,
     bodyPadding : 10,
     defaults : {
