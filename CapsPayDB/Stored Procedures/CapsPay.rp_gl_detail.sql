@@ -2,11 +2,9 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE PROCEDURE [CapsPay].[rp_gl_detail]
-    @P_Invoice_Group_From BIGINT,
-    @P_Invoice_Group_To BIGINT,
-    @P_Invoice_From BIGINT,
-    @P_Invoice_To BIGINT,
+create PROCEDURE [CapsPay].[rp_gl_detail]
+    @P_Invoice_Group_Id BIGINT,
+    @P_Invoice_Id BIGINT,
     @P_Eor TINYINT,
     @P_User_Id INT
 AS
@@ -19,16 +17,6 @@ BEGIN
     DECLARE @V_Logo_Path VARCHAR(8000);
     DECLARE @V_Param_String VARCHAR(MAX);
     DECLARE @Report_name VARCHAR(10);
-    
-
-    --IF @P_Invoice_Group_Id = ''
-    --    SET @P_Invoice_Group_Id = NULL;
-
-    ----  check parameters
-    ----  ---------------------------
-    --IF ISNULL((@P_Aggregate_By), '') = ''
-    --    SET @P_Aggregate_By = 'Category';
-
 
     SET @V_Eor_Name =
     (
@@ -52,29 +40,22 @@ BEGIN
               AND usr.Is_Deleted = 0
     );
 
-
-    IF @P_Invoice_Group_From IS NOT NULL
+	 IF @P_Invoice_Group_Id IS NOT NULL
     BEGIN
-        SET @V_Param_String = CONCAT(@V_Param_String, 'Invoice Group: ', @P_Invoice_Group_From);
-
-        IF @P_Invoice_Group_From IS NOT NULL
-           AND @P_Invoice_Group_To != @P_Invoice_Group_From
-            SET @V_Param_String = CONCAT(@V_Param_String, ' to ', @P_Invoice_Group_From, ';    ');
-        ELSE
-            SET @V_Param_String = CONCAT(@V_Param_String, ';    ');
+        SET @V_Param_String = CONCAT(@V_Param_String, 'Invoice Group : ', CONVERT(VARCHAR(100), @P_Invoice_Group_Id));
     END;
+    ELSE
+        SET @V_Param_String = CONCAT(@V_Param_String, ';    ');
 
-    IF @P_Invoice_From IS NOT NULL
+
+ IF @P_Invoice_Id IS NOT NULL
     BEGIN
-        SET @V_Param_String = CONCAT(@V_Param_String, 'Invoice Number: ', @P_Invoice_From);
-
-        IF @P_Invoice_To IS NOT NULL
-           AND @P_Invoice_To != @P_Invoice_From
-            SET @V_Param_String = CONCAT(@V_Param_String, ' to ', @P_Invoice_To, ';    ');
-        ELSE
-            SET @V_Param_String = CONCAT(@V_Param_String, ';    ');
+        SET @V_Param_String = CONCAT(@V_Param_String, 'Invoice Number : ', CONVERT(VARCHAR(100), @P_Invoice_Id));
     END;
+    ELSE
+        SET @V_Param_String = CONCAT(@V_Param_String, ';    ');
 
+  
     DROP TABLE IF EXISTS #details;
 
     CREATE TABLE #details
@@ -103,7 +84,6 @@ BEGIN
     )
     SELECT cl.Am_Customer_Num,
            inv.Invoice_Num,
-           --CONCAT(ct.Cat_Type, '-', ct.Description)
            ct.Cat_Type Category,
            tcg.Tk1_Val,
            tcg.G_Gross,
@@ -151,22 +131,19 @@ BEGIN
           AND ig.Eor_Id = @P_Eor
           AND
           (
-              @P_Invoice_Group_From IS NULL
+              @P_Invoice_Group_Id IS NULL
               OR
-              (
-                  ig.Invoice_Group_Id >= @P_Invoice_Group_From
-                  AND ig.Invoice_Group_Id <= @P_Invoice_Group_To
-              )
+              ig.Invoice_Group_Id = @P_Invoice_Group_Id
+                
           )
           AND
           (
-              @P_Invoice_From IS NULL
-              OR
-              (
-                  inv.Invoice_Num >= @P_Invoice_From
-                  AND inv.Invoice_Num <= @P_Invoice_To
+              @P_Invoice_Id IS NULL
+              OR            
+              inv.Invoice_Num = @P_Invoice_Id
+                 
               )
-          );
+          
 
 
     INSERT INTO #details
@@ -228,24 +205,20 @@ BEGIN
                AND ct.Is_Deleted = 0
     WHERE ig.Is_Deleted = 0
           AND ig.Eor_Id = @P_Eor
-          AND
+           AND
           (
-              @P_Invoice_Group_From IS NULL
+              @P_Invoice_Group_Id IS NULL
               OR
-              (
-                  ig.Invoice_Group_Id >= @P_Invoice_Group_From
-                  AND ig.Invoice_Group_Id <= @P_Invoice_Group_To
-              )
+              ig.Invoice_Group_Id = @P_Invoice_Group_Id
+                
           )
           AND
           (
-              @P_Invoice_From IS NULL
-              OR
-              (
-                  inv.Invoice_Num >= @P_Invoice_From
-                  AND inv.Invoice_Num <= @P_Invoice_To
+              @P_Invoice_Id IS NULL
+              OR            
+              inv.Invoice_Num = @P_Invoice_Id
+                 
               )
-          );
 
     INSERT INTO #details
     (
@@ -308,22 +281,18 @@ BEGIN
           AND ig.Eor_Id = @P_Eor
           AND
           (
-              @P_Invoice_Group_From IS NULL
+              @P_Invoice_Group_Id IS NULL
               OR
-              (
-                  ig.Invoice_Group_Id >= @P_Invoice_Group_From
-                  AND ig.Invoice_Group_Id <= @P_Invoice_Group_To
-              )
+              ig.Invoice_Group_Id = @P_Invoice_Group_Id
+                
           )
           AND
           (
-              @P_Invoice_From IS NULL
-              OR
-              (
-                  inv.Invoice_Num >= @P_Invoice_From
-                  AND inv.Invoice_Num <= @P_Invoice_To
+              @P_Invoice_Id IS NULL
+              OR            
+              inv.Invoice_Num = @P_Invoice_Id
+                 
               )
-          );
 
     INSERT INTO #details
     (
@@ -384,24 +353,20 @@ BEGIN
                AND ct.Is_Deleted = 0
     WHERE ig.Is_Deleted = 0
           AND ig.Eor_Id = @P_Eor
-          AND
+           AND
           (
-              @P_Invoice_Group_From IS NULL
+              @P_Invoice_Group_Id IS NULL
               OR
-              (
-                  ig.Invoice_Group_Id >= @P_Invoice_Group_From
-                  AND ig.Invoice_Group_Id <= @P_Invoice_Group_To
-              )
+              ig.Invoice_Group_Id = @P_Invoice_Group_Id
+                
           )
           AND
           (
-              @P_Invoice_From IS NULL
-              OR
-              (
-                  inv.Invoice_Num >= @P_Invoice_From
-                  AND inv.Invoice_Num <= @P_Invoice_To
+              @P_Invoice_Id IS NULL
+              OR            
+              inv.Invoice_Num = @P_Invoice_Id
+                 
               )
-          );
 
 
     INSERT INTO #details
@@ -468,22 +433,18 @@ BEGIN
           AND ig.Eor_Id = @P_Eor
           AND
           (
-              @P_Invoice_Group_From IS NULL
+              @P_Invoice_Group_Id IS NULL
               OR
-              (
-                  ig.Invoice_Group_Id >= @P_Invoice_Group_From
-                  AND ig.Invoice_Group_Id <= @P_Invoice_Group_To
-              )
+              ig.Invoice_Group_Id = @P_Invoice_Group_Id
+                
           )
           AND
           (
-              @P_Invoice_From IS NULL
-              OR
-              (
-                  inv.Invoice_Num >= @P_Invoice_From
-                  AND inv.Invoice_Num <= @P_Invoice_To
+              @P_Invoice_Id IS NULL
+              OR            
+              inv.Invoice_Num = @P_Invoice_Id
+                 
               )
-          );
 
     INSERT INTO #details
     (
@@ -544,24 +505,20 @@ BEGIN
                AND ct.Is_Deleted = 0
     WHERE ig.Is_Deleted = 0
           AND ig.Eor_Id = @P_Eor
-          AND
+           AND
           (
-              @P_Invoice_Group_From IS NULL
+              @P_Invoice_Group_Id IS NULL
               OR
-              (
-                  ig.Invoice_Group_Id >= @P_Invoice_Group_From
-                  AND ig.Invoice_Group_Id <= @P_Invoice_Group_To
-              )
+              ig.Invoice_Group_Id = @P_Invoice_Group_Id
+                
           )
           AND
           (
-              @P_Invoice_From IS NULL
-              OR
-              (
-                  inv.Invoice_Num >= @P_Invoice_From
-                  AND inv.Invoice_Num <= @P_Invoice_To
+              @P_Invoice_Id IS NULL
+              OR            
+              inv.Invoice_Num = @P_Invoice_Id
+                 
               )
-          );
 
     INSERT INTO #details
     (
@@ -624,22 +581,18 @@ BEGIN
           AND ig.Eor_Id = @P_Eor
           AND
           (
-              @P_Invoice_Group_From IS NULL
+              @P_Invoice_Group_Id IS NULL
               OR
-              (
-                  ig.Invoice_Group_Id >= @P_Invoice_Group_From
-                  AND ig.Invoice_Group_Id <= @P_Invoice_Group_To
-              )
+              ig.Invoice_Group_Id = @P_Invoice_Group_Id
+                
           )
           AND
           (
-              @P_Invoice_From IS NULL
-              OR
-              (
-                  inv.Invoice_Num >= @P_Invoice_From
-                  AND inv.Invoice_Num <= @P_Invoice_To
+              @P_Invoice_Id IS NULL
+              OR            
+              inv.Invoice_Num = @P_Invoice_Id
+                 
               )
-          );
 
     INSERT INTO #details
     (
@@ -700,22 +653,18 @@ BEGIN
           AND ig.Eor_Id = @P_Eor
           AND
           (
-              @P_Invoice_Group_From IS NULL
+              @P_Invoice_Group_Id IS NULL
               OR
-              (
-                  ig.Invoice_Group_Id >= @P_Invoice_Group_From
-                  AND ig.Invoice_Group_Id <= @P_Invoice_Group_To
-              )
+              ig.Invoice_Group_Id = @P_Invoice_Group_Id
+                
           )
           AND
           (
-              @P_Invoice_From IS NULL
-              OR
-              (
-                  inv.Invoice_Num >= @P_Invoice_From
-                  AND inv.Invoice_Num <= @P_Invoice_To
+              @P_Invoice_Id IS NULL
+              OR            
+              inv.Invoice_Num = @P_Invoice_Id
+                 
               )
-          );
 
     SELECT client_number,
            invoice_num,
