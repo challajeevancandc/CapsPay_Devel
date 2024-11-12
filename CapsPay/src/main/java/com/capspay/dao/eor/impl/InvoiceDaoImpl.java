@@ -9,6 +9,7 @@ import java.util.Map;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.capspay.dto.eor.InvoiceGroupDataDto;
 import org.apache.commons.lang.StringUtils;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -591,8 +592,15 @@ public class InvoiceDaoImpl implements InvoiceDao {
 
 	@Override                                          
 	public void saveApproved(InvoiceGroup invoiceGroup) {
-		
 		entityManager.merge(invoiceGroup);
 	}
-	
+
+	@Override
+	public List<InvoiceGroupDataDto> getInvoicegroupForWiredDeductions(String invoiceGroups) {
+		List<InvoiceGroupDataDto> result;
+		Map<String, Object> parameters = new HashMap<String, Object>();
+		parameters.put("invoiceGroups", invoiceGroups);
+		result = sessionTemplate.selectList("invoiceSqlMap.getInvoicegroupForWiredDeductions", parameters);
+		return result;
+	}
 }

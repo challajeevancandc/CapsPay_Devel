@@ -215,4 +215,7 @@ public class ApplicationConstants {
 	public static final String TTCO_USER = "TTCOUSER";
 	public static final Integer	EXTRAS_CONTRACT_TYPE_ID = 7;
 
+	public static final String QUEUE_TYPE_SUBMIT_REPORT = "SUBMITREPORT";
+
+	public static final String QUEUE_MESSAGE_ATTRIBUTE_SUBMITREPORT = "submit_report";
 }
