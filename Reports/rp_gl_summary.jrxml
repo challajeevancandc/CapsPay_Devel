@@ -99,7 +99,7 @@ $P{pUserId}
 		<band splitType="Stretch"/>
 	</background>
 	<title>
-		<band height="45" splitType="Stretch">
+		<band height="81" splitType="Stretch">
 			<textField>
 				<reportElement uuid="532d2d16-07b4-46b8-8650-a6abe6d02450" x="525" y="0" width="30" height="20"/>
 				<textElement textAlignment="Right">
@@ -108,15 +108,15 @@ $P{pUserId}
 				<textFieldExpression><![CDATA[$V{PAGE_NUMBER}]]></textFieldExpression>
 			</textField>
 			<textField pattern="HH:mm:ss">
-				<reportElement uuid="2ead25e5-5ad1-490c-bdf2-b7392ae8b322" x="506" y="32" width="49" height="12"/>
-				<textElement textAlignment="Right" verticalAlignment="Middle">
+				<reportElement uuid="2ead25e5-5ad1-490c-bdf2-b7392ae8b322" x="0" y="54" width="49" height="12"/>
+				<textElement verticalAlignment="Middle">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[new Date()]]></textFieldExpression>
 			</textField>
 			<textField pattern="MM/dd/yy">
-				<reportElement uuid="2d6d84e1-8a12-4f08-bb5c-1ae914e7e687" x="506" y="20" width="49" height="12"/>
-				<textElement textAlignment="Right" verticalAlignment="Middle">
+				<reportElement uuid="2d6d84e1-8a12-4f08-bb5c-1ae914e7e687" x="0" y="44" width="49" height="12"/>
+				<textElement verticalAlignment="Middle">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[new Date()]]></textFieldExpression>
@@ -152,6 +152,15 @@ $P{pUserId}
 					<font fontName="Arial" size="12"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{eor_name}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="f9b588ac-9a11-4941-bc0b-a0e42447edd1" x="0" y="68" width="142" height="12">
+					<printWhenExpression><![CDATA[$F{user_name}!=null && !$F{user_name}.isEmpty()]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Printed By: " + $F{user_name}]]></textFieldExpression>
 			</textField>
 		</band>
 	</title>
