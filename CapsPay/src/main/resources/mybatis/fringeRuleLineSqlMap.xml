@@ -144,6 +144,7 @@
 				t1.Updated_On AS updatedOn,
 				t1.Update_Count AS updateCount
 	    FROM    CapsPay.Fr_Fringe_Line_Detail_Welfare_Days t1 where fr_fringe_Line_Detail_Id = #{fringeLineDetailId}
+		and  t1.Is_Deleted = 0
 	</select>
     
 </mapper>

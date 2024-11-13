@@ -513,8 +513,10 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 								margin : '0 0 0 10',
 								width : '20%',
 								reference: 'isShift',
-								name: 'isShift',
-								//handler: 'onShiftCheckBoxChange'
+								//name: 'isShift',
+								listeners: {
+									change: 'onShiftChange'
+								}
 
 							}]
 						}]

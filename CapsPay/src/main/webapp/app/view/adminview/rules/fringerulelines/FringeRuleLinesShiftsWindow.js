@@ -1,12 +1,20 @@
-Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWindow',{
+/**
+ * Vendor Search window view
+ *
+ * @author svangara
+ */
+
+Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWindow', {
     extend : 'Ext.window.Window',
-    // alias: 'widget.fringerulelinesform',
-    recquires: ['Ext.window.Window','CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesModel','CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesController', 'Ext.grid.filters.Filters','Ext.grid.plugin.CellEditing'],
+    recquires : ['Ext.window.Window','CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWindowModel','CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWindowController','Ext.grid.filters.Filters','Ext.grid.plugin.CellEditing'],
     title: 'Lets name it later',
-    controller : 'rules-fringerulelines-viewctrl',
+    controller : 'rules-fringerulelinesShifts-viewctrl',
+    viewModel : {
+        type : 'rules-fringerulelinesShifts-viewmodel'
+    },
     layout: 'border',
     modal: true,
-    autoShow: true,
+    autoShow: false,
     closable: true,
     isShiftsWindow: true,
     width: 440,
@@ -95,12 +103,13 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
     },{
         xtype: 'grid',
         region: 'center',
-        modelName : 'CapsPay.model.rules.FringeLineDetailWelfareDays',
+        queryMode : 'local',
+        // modelName : 'CapsPay.model.rules.FringeLineDetailWelfareDays',
         reference: 'fringeRuleLinesShiftsGrid',
         enableCellEditing: true,
         columnLines: true,
         autoScroll: true,
-        
+
         plugins : [{
             ptype : 'cellediting',
             clicksToEdit : 1,
@@ -138,9 +147,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
             }
         }],
         bind : {
-            store : {
-                data : {fringeLineDetailWelfareDayId : 0,fringeLineDetailId : 0,totalPartialShiftsInWeek : 0,totalFringe : 0,isDeleted : 0, createdBy : null,createdDate : null,updatedBy : 0,updatedDate : 0,updateCount : 0}
-            }
+            store : '{getFringeLineDetailWelfareDays}'
         }
     },{
         region: 'south',
@@ -155,7 +162,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
             xtype: 'button',
             text: 'Clear',
             iconCls: 'cancel-icon',
-            handler: 'onCancelShiftsBtnClick'
+            handler: 'onClrBtnClick'
         },{
             xtype: 'button',
             text: 'Add Row',
