@@ -95,8 +95,8 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
     },{
         xtype: 'grid',
         region: 'center',
+        modelName : 'CapsPay.model.rules.FringeLineDetailWelfareDays',
         reference: 'fringeRuleLinesShiftsGrid',
-        border: true,
         enableCellEditing: true,
         columnLines: true,
         autoScroll: true,
@@ -112,7 +112,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
 
         columns: [{
             text: 'Total partial shifts in a week',
-            dataIndex: 'totalPartialShiftsInWeek',
+            dataIndex: 'partialShiftsInWeek',
             width: 175,
             editor: {
                 xtype: 'numberfield',
@@ -153,7 +153,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
             handler: 'onSaveShiftsBtnClick'
         }, {
             xtype: 'button',
-            text: 'Cancel',
+            text: 'Clear',
             iconCls: 'cancel-icon',
             handler: 'onCancelShiftsBtnClick'
         },{
@@ -161,11 +161,6 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
             text: 'Add Row',
             iconCls: 'add-icon',
             handler: 'onAddRowBtnClick'
-        },{
-            xtype: 'button',
-            text: 'Delete',
-            iconCls: 'delete-icon',
-            handler: 'onDeleteShiftsBtnClick'
         }]
     }],
     listeners : {
