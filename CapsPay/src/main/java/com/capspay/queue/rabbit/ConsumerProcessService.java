@@ -112,9 +112,9 @@ public class ConsumerProcessService {
 
 	@Autowired
 	ExecutorService customExecuterServicePaidGross;
-
-	@Autowired
-	ExecutorService customExecuterServiceSubmitReport;
+//
+//	@Autowired
+//	ExecutorService customExecuterServiceSubmitReport;
 
 	/***
 	 * Custom thread pool for parallel message process
@@ -298,9 +298,10 @@ public class ConsumerProcessService {
 			threadPoolExecutor = (ThreadPoolExecutor)this.customExecuterServiceTimecard;
 		}  else if(type.equals(ApplicationConstants.QUEUE_TYPE_PAIDGROSS)) {
 			threadPoolExecutor = (ThreadPoolExecutor)this.customExecuterServicePaidGross;
-		} else if(type.equals(ApplicationConstants.QUEUE_TYPE_SUBMIT_REPORT)) {
-			threadPoolExecutor = (ThreadPoolExecutor)this.customExecuterServiceSubmitReport;
 		}
+		/*else if(type.equals(ApplicationConstants.QUEUE_TYPE_SUBMIT_REPORT)) {
+			threadPoolExecutor = (ThreadPoolExecutor)this.customExecuterServiceSubmitReport;
+		}*/
 		return threadPoolExecutor;
 	}
 
