@@ -2,7 +2,6 @@ package com.capspay.dao.timecard.impl;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -289,4 +288,38 @@ public class FringeDaoImpl implements FringeDao {
 		return result;
 	}
 
+	@Override
+	public Integer checkFringeableForPayType(String payTypeCode) {
+		Integer result = 0;
+		result = sessionTemplate.selectOne("fringeSqlMap.checkFringeableForPayType", payTypeCode);
+		return result;
+	}
+
+	@Override
+	public Map<String,Object> getFringeDetailId(Integer fringeLineId, String workStartDate){
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("fringeLineId", fringeLineId);
+		params.put("workStartDate", workStartDate);
+		Map<String,Object> result = sessionTemplate.selectOne("fringeSqlMap.getFringeDetailId", params);
+		return result;
+	}
+
+	@Override
+	public Map<String, Integer> getPartialShiftsByTimecard(Integer timecardHeaderId,Integer fringeLineDetailId){
+		Map<String, Integer> result = new HashMap<String, Integer>();
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("fringeLineDetailId", fringeLineDetailId);
+		params.put("timecardHeaderId", timecardHeaderId);
+		result = sessionTemplate.selectOne("fringeSqlMap.getPartialShiftsByTimecard", params);
+		return result;
+	}
+
+	@Override
+	public Integer getNoOfWelfareDaysByPartialShifts(Integer fringeLineDetailId, BigDecimal noOfPartialShifts){
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("fringeLineDetailId", fringeLineDetailId);
+		params.put("noOfPartialShifts", noOfPartialShifts);
+		Integer result = sessionTemplate.selectOne("fringeSqlMap.getNoOfWelfareDaysByPartialShifts", params);
+		return result;
+	}
 }
