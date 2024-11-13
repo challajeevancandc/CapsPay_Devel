@@ -532,4 +532,30 @@
 	<select id="calculateFringesFor401k" parameterType="java.util.Map" resultType="java.lang.Integer">
 		EXEC capspay.usp_get_401k_setup_employee_fringe #{timecardHeaderId}, #{eorEmployeeId};
 	</select>
+
+	<select id="checkFringeableForPayType" parameterType="java.lang.String" resultType="java.lang.Integer">
+		SELECT Is_Fringeable,* FROM CapsPay.Pr_Pay_Type
+		WHERE Description=#{payTypeCode};
+	</select>
+
+	<select id="getFringeDetailId" parameterType="java.util.Map" resultType="java.util.Map">
+		SELECT DISTINCT(fld.Fr_Fringe_Line_Detail_Id) AS fringeLineDetailId,fld.Is_Shift AS isShift
+		FROM CapsPay.Fr_Fringe_Line_Detail fld
+		JOIN CapsPay.Fr_Fringe_Line_Detail_Welfare_Days fwd ON fld.Fr_Fringe_Line_Detail_Id = fwd.Fr_Fringe_Line_Detail_Id
+		WHERE fld.Fr_Fringe_Line_Id=#{fringeLineId} AND fld.Is_Deleted=0
+		AND fld.Multiplier_Code='DAY'
+		AND fld.Effective_Date <![CDATA[<=]]> #{workStartDate}
+		AND (fld.Expiry_Date IS NULL OR fld.Expiry_Date > GETDATE())
+	</select>
+
+	<select id="getPartialShiftsByTimecard" parameterType="java.lang.Integer" resultType="java.util.Map">
+		EXEC capspay.usp_get_partial_shifts_by_timecard #{timecardHeaderId},#{fringeLineDetailId};
+	</select>
+
+	<select id="getNoOfWelfareDaysByPartialShifts" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT Welfare_Days AS welfareDays
+		FROM CapsPay.Fr_Fringe_Line_Detail_Welfare_Days
+		WHERE Fr_Fringe_Line_Detail_Id=#{fringeLineDetailId} AND Partial_Shifts_In_Week=#{noOfPartialShifts}
+	</select>
+
 </mapper>

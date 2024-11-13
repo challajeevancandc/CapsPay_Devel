@@ -6,19 +6,20 @@ import static com.capspay.utils.HtgConstants.RATE_UNIT_WEEK;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.text.DateFormat;
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
+import java.util.Optional;
 
 import com.capspay.dao.common.CommonDao;
-import com.capspay.model.eor.EorEmployeeDeduction;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,7 +29,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.amazonaws.services.mediastore.model.MethodName;
 import com.capspay.dao.eor.TimecardMessageDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.FringeDao;
@@ -286,7 +286,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		return result;
 	}
 
-	public Integer processResultSet(int pass, long timecardHeaderId, int userId, FringeRuleDetailDto previousFringeRuleDetails, BigDecimal currentEmployeeFringeTotal, int calculateAccruals, BigDecimal deduction401KAmount) {
+	public Integer processResultSet(int pass, long timecardHeaderId, int userId, FringeRuleDetailDto previousFringeRuleDetails, BigDecimal currentEmployeeFringeTotal, int calculateAccruals, BigDecimal deduction401KAmount) throws ParseException {
 		logger.info("FringeServiceImpl -> processResultSet");
 		Integer result = 1; //1-success, 0- Has Warnings, -1-Errored
 
@@ -452,7 +452,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					    && (previousFringeRuleDetails.getMultiplierCode().equalsIgnoreCase("GROSS")
 							||previousFringeRuleDetails.getMultiplierCode().equalsIgnoreCase("TTGROSS")) )) {
 
-	        			computeFringe(previousFringeRuleDetails, BigDecimal.ZERO, deduction401KAmount);
+	        			computeFringe(previousFringeRuleDetails, BigDecimal.ZERO, deduction401KAmount, fringeDetailList);
 		        		postCalc(previousFringeRuleDetails);
 						previousFringeRuleDetails.setUpdateUser(userId);
 
@@ -484,7 +484,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		    				if (timecardTotalFringeHours.compareTo(previousFringeRuleDetails.getMinimumUnits()) < 0) {
 
 		    					//Min for TC not reached - override hours and write additional row
-			        			computeFringe(previousFringeRuleDetails, previousFringeRuleDetails.getMinimumUnits().subtract(timecardTotalFringeHours), deduction401KAmount);
+			        			computeFringe(previousFringeRuleDetails, previousFringeRuleDetails.getMinimumUnits().subtract(timecardTotalFringeHours), deduction401KAmount, fringeDetailList);
 				        		postCalc(previousFringeRuleDetails);
 				        		previousFringeRuleDetails.setUpdateUser(userId);
 
@@ -1061,7 +1061,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		previousFringeDetails.setIs401kFringeType(CommonUtil.nullCheck(fringeDetails.getIs401kFringeType()));
 	}
 	
-	public void computeFringe(FringeRuleDetailDto fringeDetails, BigDecimal additionalHours, BigDecimal deduction401KAmount) {
+	public void computeFringe(FringeRuleDetailDto fringeDetails, BigDecimal additionalHours, BigDecimal deduction401KAmount, List<FringeRuleDetailDto> fringeDetailList) throws ParseException {
 		
 		/* Valid Options
 				{ "NONE",        "None" },
@@ -1186,14 +1186,33 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			
 			//Payment based on a Day 
 			fringeDetails.setFringeQuantity(new BigDecimal("1"));
-			fringeDetails.setFringeAmount(new BigDecimal("1").multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP));
+			int isFringeable = fringeDao.checkFringeableForPayType(fringeDetails.getPayTypeCode());
+			Map<String,Object> fringeShiftDetails = fringeDao.getFringeDetailId(fringeDetails.getFringeLineId(),fringeDetails.getWorkStartDate());
+			Integer res = 0;
+			Integer fringeLineDetailId = (Integer) fringeShiftDetails.get("fringeLineDetailId");
+			Boolean isShift = (Boolean) fringeShiftDetails.get("isShift");
+			if(fringeDetails.getTimecardType().equalsIgnoreCase("HRC") && CommonUtil.nullCheck(isFringeable)==1 && isShift) {
+
+				Map<String,Integer> result = fringeDao.getPartialShiftsByTimecard(fringeDetails.getTimecardHeaderId().intValue(),fringeLineDetailId);
+				if(result != null && result.get("partialShifts") != null) {
+					res =  result.get("partialShifts");
+					BigDecimal noOfPartialShifts = new BigDecimal(res);
+					Integer welfareDays = fringeDao.getNoOfWelfareDaysByPartialShifts(fringeLineDetailId, noOfPartialShifts);
+					BigDecimal noOfWelfareDays = new BigDecimal(CommonUtil.nullCheck(welfareDays));
+					BigDecimal fringeAmount = fringeDetails.getFringeAmount();
+					fringeDetails.setFringeAmount(fringeAmount.add(noOfWelfareDays.multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP)));
+                }
+			}
+
+			else {
+				fringeDetails.setFringeAmount(new BigDecimal("1").multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP));
+			}
 			fringeDetails.setFringeRate(fringeDetails.getMultiplierAmount().setScale(6, RoundingMode.HALF_UP));
 			fringeDetails.setDayProcessed(true);
 			fringeDetails.setCalculatedBy("FLATD");
 			return;
-			
 		}
-		
+
 		if (fringeDetails.getMultiplierCode().equalsIgnoreCase("1/5GGROSS")) {
 			
 			if ((fringeDetails.getPayRate().compareTo(BigDecimal.ZERO) > 0)
@@ -1748,7 +1767,6 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			fringeDetails.setCalculatedBy("%");
 			return;
 		}
-		
 	}
 	public void postCalc(FringeRuleDetailDto fringeDetails) { 
 		 
