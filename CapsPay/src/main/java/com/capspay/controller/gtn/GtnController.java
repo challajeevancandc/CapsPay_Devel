@@ -568,11 +568,12 @@ public class GtnController  extends ErrorHandlingController {
 							invoiceGroupData = commonDao.getEntityById(InvoiceGroup.class, printJobs.get(0).getInvoiceGroupId());
 							commonDao.saveAPILog(methodName, "UpdatePayDate", "Update PayDate & checkPrintDate starts in autoChekcPrint for " + printJobs.get(0).getInvoiceGroupId(), null);
 							if (invoiceGroupData != null) {
-								invoiceGroupData.setPayDate(printJobs.get(0).getCheckPrintDate());
+								String payDate=checkDateCompare(DateUtil.getCurrentDate(),printJobs.get(0).getPayDate())?printJobs.get(0).getPayDate():DateUtil.getCurrentDate();
+								invoiceGroupData.setPayDate(payDate);
 								invoiceGroupData.setCheckPrintDate(DateUtil.parseDate(printJobs.get(0).getCheckPrintDate()));
 								invoiceGroupData.setUpdateUser(printJobs.get(0).getUserId());
 								invoiceGroupData.setStatus(GtnConstants.PROCESSED);
-								invoiceGroupData.isChecksPrinted(1)
+								invoiceGroupData.isChecksPrinted(1);
 								invoiceGroupData.isReadyToPrint(0);
 								invoiceGroupData.setUpdatedOn(new Date());
 							}
