@@ -512,59 +512,13 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 								uncheckedValue : 0,
 								margin : '0 0 0 10',
 								width : '20%',
-								reference: 'shiftCheckBox',
+								reference: 'isShift',
 								name: 'isShift',
-								handler: 'onShiftCheckBoxChange'
+								//handler: 'onShiftCheckBoxChange'
 
 							}]
 						}]
 
-				},{
-					xtype: 'fieldcontainer',
-					layout: 'vbox',
-					width: '30%',
-					border: true,
-					items: [{
-						xtype: 'fieldcontainer',
-						layout: 'vbox',
-
-						items: [{
-							xtype: 'fieldcontainer',
-							layout: 'hbox',
-							defaults: {
-								labelSeparator: ''
-							},
-						}]
-					},{
-						xtype: 'grid',
-						reference: 'shiftGrid',
-						hidden: true,
-						//width: '30%',
-						columnLines: true,
-						border: true,
-						columns: [{
-							text: 'Total partial shifts in a week',
-							dataIndex: 'totalPartialShifts',
-							width: 200
-						}, {
-							text: 'Total fringe',
-							dataIndex: 'totalFringe',
-							width: 200
-						},],
-						bind: {
-							store: {
-								data: [
-									{ totalPartialShifts: '1', totalFringe: '1' },
-									{ totalPartialShifts: '2', totalFringe: '2' },
-									{ totalPartialShifts: '3', totalFringe: '3' },
-									{ totalPartialShifts: '4', totalFringe: '4' },
-									{ totalPartialShifts: '5', totalFringe: '5' },
-									{ totalPartialShifts: '6', totalFringe: '6' },
-									{ totalPartialShifts: '7', totalFringe: '7' },
-								]
-							}
-						}
-					}]
 				}]
 			}]
 	}, {

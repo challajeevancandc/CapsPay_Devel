@@ -37,3 +37,20 @@ AND Exception NOT LIKE '%saveOrUpdateEorEmployeeData:More than one Corporation w
 AND Exception NOT LIKE '%There are timecards with zero gross, please compute before submit batch to CAPS.%'
 AND Exception NOT LIKE '%No timecard found under this batch, please save and compute timecard before submit to CAPS.%'
 order by 1 desc;
+
+
+SELECT Msg,COUNT(*)
+FROM CapsPay.API_Log WITH (NOLOCK)
+WHERE  Created_On>='11/07/2024 22:00:00'
+AND step!='PayrollNotifications Exception'
+--AND Method_Name!='handleAllException'
+AND Msg LIKE '%NullPointerException%'
+GROUP BY Msg
+
+ 
+SELECT Method_Name,Step,COUNT(*)
+FROM CapsPay.API_Log WITH (NOLOCK)
+WHERE (Method_Name='handleAllException' OR Msg LIKE '%Exception%')
+AND Created_On>='11/07/2024 22:00:00'
+AND step!='PayrollNotifications Exception'
+AND Method_Name!='handleAllException'

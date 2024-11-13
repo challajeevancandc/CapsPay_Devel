@@ -3096,42 +3096,45 @@ public class ExternalController extends ErrorHandlingController {
 
             if (!eorEmployeeDataDtos.isEmpty()) {
                 // Checking IsSameAsPermanentAddress for Mailing Address
+                // Checking IsSameAsPermanentAddress for Mailing Address
+                commonDao.saveAPILog(methodName, "Update_W4_Employee", "Updating mailing address :"+CommonUtil.nullCheck(w4FormData.getIsSameAsPermanentAddress())+" &&&& "+eorEmployeeDataDto.getMailingEorEmployeeAddressId() , CommonUtil.nullCheck(w4FormData.getUpdateUser()).toString());
                 if (CommonUtil.nullCheck(w4FormData.getIsSameAsPermanentAddress()) == 1) {
                     if (eorEmployeeDataDto.getMailingEorEmployeeAddressId() != null) {
                         EorEmployeeMailingAddress mailingAdd = new EorEmployeeMailingAddress();
                         EorEmployeeMailingAddress mailingSameAsPermanentAdd = new EorEmployeeMailingAddress();
                         try {
-                            mailingAdd = commonDao.getEntityById(EorEmployeeMailingAddress.class, eorEmployeeDataDto.getMailingEorEmployeeAddressId());
-                            mailingAdd.setMailingUpdateDatetime(today);
-                            mailingAdd.setMailingUpdateUser(w4FormData.getUpdateUser());
-                            mailingAdd.setMailingUpdateCount(CommonUtil.nullCheck(mailingAdd.getMailingUpdateCount()) + 1);
-                            mailingAdd.setMailingIsLatest(0);
-                            mailingAdd.setLastPayrollInputId(payrollInputId);
-                            eorEmployeeService.saveOrUpdateEorEmployeeMailingAddressByAutomation(mailingAdd);
-
-                            // creating an inactive mailing address row when  mailing address is Same as permanent address
-                            mailingSameAsPermanentAdd.setMailingEorEmployeeId(w4FormData.getEorEmployeeId());
-                            mailingSameAsPermanentAdd.setMailingCreateDatetime(today);
-                            mailingSameAsPermanentAdd.setMailingAddressLine1(w4FormData.getAddressLine1());
-                            mailingSameAsPermanentAdd.setMailingAddressLine2(w4FormData.getAddressLine2());
-                            mailingSameAsPermanentAdd.setMailingCity(w4FormData.getCity());
-                            mailingSameAsPermanentAdd.setMailingState(w4FormData.getState());
-                            mailingSameAsPermanentAdd.setMailingCountry(w4FormData.getCountry());
-                            mailingSameAsPermanentAdd.setMailingZip(w4FormData.getZip());
-                            mailingSameAsPermanentAdd.setMailingUpdateUser(w4FormData.getUpdateUser());
-                            mailingSameAsPermanentAdd.setMailingIsLatest(0);
-                            mailingSameAsPermanentAdd.setMailingEffectiveDate(DateUtil.getCurrentDate());
-                            mailingSameAsPermanentAdd.setMailingDeleted(0);
-                            mailingSameAsPermanentAdd.setMailingUpdateDatetime(today);
-                            mailingSameAsPermanentAdd.setMailingUpdateCount(1);
-                            mailingSameAsPermanentAdd.setMailingAddressType("M");
-                            mailingSameAsPermanentAdd.setMailingIsMailingActive(1);
-                            mailingSameAsPermanentAdd.setLastPayrollInputId(payrollInputId);
-                            eorEmployeeService.saveOrUpdateEorEmployeeMailingAddressByAutomation(mailingSameAsPermanentAdd);
-                        } catch (Exception e) {
-                            eorEmployeeDataDto.setMailingAddressIsLatest(0);
-                            commonDao.saveAPILog(methodName, "Update_W4_Employee", "Updating mailing address 'is_latest' column | "+e.getMessage() +" | "+ w4FormData.getFirstName() +" | " + w4FormData.getLastName(), CommonUtil.nullCheck(w4FormData.getUpdateUser()).toString());
-                        }
+                                mailingAdd = commonDao.getEntityById(EorEmployeeMailingAddress.class, eorEmployeeDataDto.getMailingEorEmployeeAddressId());
+                                mailingAdd.setMailingUpdateDatetime(today);
+                                mailingAdd.setMailingUpdateUser(w4FormData.getUpdateUser());
+                                mailingAdd.setMailingUpdateCount(CommonUtil.nullCheck(mailingAdd.getMailingUpdateCount()) + 1);
+                                mailingAdd.setMailingIsLatest(0);
+                                mailingAdd.setLastPayrollInputId(payrollInputId);
+                                eorEmployeeService.saveOrUpdateEorEmployeeMailingAddressByAutomation(mailingAdd);
+                                commonDao.saveAPILog(methodName, "Update_W4_Employee", "Updating is latest zero to current mailing address :"+CommonUtil.nullCheck(w4FormData.getIsSameAsPermanentAddress())+" &&&& "+eorEmployeeDataDto.getMailingEorEmployeeAddressId()+" &&& **** last payroll inp: "+payrollInputId , CommonUtil.nullCheck(w4FormData.getUpdateUser()).toString());
+                                // creating an inactive mailing address row when  mailing address is Same as permanent address
+                                mailingSameAsPermanentAdd.setMailingEorEmployeeId(w4FormData.getEorEmployeeId());
+                                mailingSameAsPermanentAdd.setMailingCreateDatetime(today);
+                                mailingSameAsPermanentAdd.setMailingAddressLine1(w4FormData.getAddressLine1());
+                                mailingSameAsPermanentAdd.setMailingAddressLine2(w4FormData.getAddressLine2());
+                                mailingSameAsPermanentAdd.setMailingCity(w4FormData.getCity());
+                                mailingSameAsPermanentAdd.setMailingState(w4FormData.getState());
+                                mailingSameAsPermanentAdd.setMailingCountry(w4FormData.getCountry());
+                                mailingSameAsPermanentAdd.setMailingZip(w4FormData.getZip());
+                                mailingSameAsPermanentAdd.setMailingUpdateUser(w4FormData.getUpdateUser());
+                                mailingSameAsPermanentAdd.setMailingIsLatest(0);
+                                mailingSameAsPermanentAdd.setMailingEffectiveDate(effectiveDate);
+                                mailingSameAsPermanentAdd.setMailingDeleted(0);
+                                mailingSameAsPermanentAdd.setMailingUpdateDatetime(today);
+                                mailingSameAsPermanentAdd.setMailingUpdateCount(1);
+                                mailingSameAsPermanentAdd.setMailingAddressType("M");
+                                mailingSameAsPermanentAdd.setMailingIsMailingActive(1);
+                                mailingSameAsPermanentAdd.setLastPayrollInputId(payrollInputId);
+                                eorEmployeeService.saveOrUpdateEorEmployeeMailingAddressByAutomation(mailingSameAsPermanentAdd);
+                                commonDao.saveAPILog(methodName, "Update_W4_Employee", "adding new row as mailing address with perminant :"+CommonUtil.nullCheck(w4FormData.getIsSameAsPermanentAddress())+" &&&& "+eorEmployeeDataDto.getMailingEorEmployeeAddressId()+" &&& **** last payroll inp: "+payrollInputId , CommonUtil.nullCheck(w4FormData.getUpdateUser()).toString());
+                            } catch (Exception e) {
+                                eorEmployeeDataDto.setMailingAddressIsLatest(0);
+                                commonDao.saveAPILog(methodName, "Update_W4_Employee", "Updating mailing address 'is_latest' column | "+e.getMessage() +" | "+ w4FormData.getFirstName() +" | " + w4FormData.getLastName(), CommonUtil.nullCheck(w4FormData.getUpdateUser()).toString());
+                            }
                     }
                     eorEmployeeDataDto.setMailingAddressIsLatest(0);
                 } else {

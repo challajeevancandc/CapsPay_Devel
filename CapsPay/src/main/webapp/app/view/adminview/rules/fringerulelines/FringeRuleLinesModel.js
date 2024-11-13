@@ -145,7 +145,6 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesModel', 
 		getFringeLineDetailWelfareDays : {
 			model : 'CapsPay.model.rules.FringeLineDetailWelfareDays',
 			autoLoad : false,
-			//autoDestroy : true,
 			proxy : {
 				type : 'ajax',
 				url : 'fringeRuleLinesController/getFringeLineDetailWelfareDays',

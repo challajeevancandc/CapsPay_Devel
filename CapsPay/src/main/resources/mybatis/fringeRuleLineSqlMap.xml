@@ -38,10 +38,11 @@
 			t3.is_401k as is401k,
 			t1.Max_Units_Weekly AS maxUnitsPerWeek,
 			t1.Is_Show_On_Check_Stub AS isShowOnCheckStub,
-			t1.Full_Shift_Hours_From AS fullShiftHoursFrom,
-			t1.Full_Shift_Hours_Upto AS fullShiftHoursUpto,
-			t1.Partial_Shift_Hours_From AS partialShiftHoursFrom,
-			t1.Partial_Shift_Hours_Upto AS partialShiftHoursUpto
+			t1.Full_Shift_Hours_From AS fullShiftInHoursFrom,
+			t1.Full_Shift_Hours_Upto AS fullShiftInHoursUpto,
+			t1.Partial_Shift_Hours_From AS partialShiftInHoursFrom,
+			t1.Partial_Shift_Hours_Upto AS partialShiftInHoursUpto,
+			t1.Is_Shift AS isShift
 		FROM	CapsPay.Fr_Fringe_Line t4 WITH (NOLOCK)
 		  INNER JOIN      CapsPay.Fr_Fringe_Type t3 WITH (NOLOCK) ON t4.fr_fringe_type_id = t3.fr_fringe_type_id
           INNER JOIN      CapsPay.Fr_Fringe_Line_Detail t1 WITH (NOLOCK) ON t4.fr_fringe_line_id = t1.fr_fringe_line_id

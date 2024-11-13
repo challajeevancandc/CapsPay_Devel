@@ -14,6 +14,7 @@ import java.util.stream.Collectors;
 
 import javax.jms.Message;
 import javax.jms.TextMessage;
+import javax.servlet.http.HttpServletResponse;
 
 import com.capspay.controller.reports.SubmitReportController;
 import com.capspay.controller.timecard.HourTimecardController;
@@ -37,6 +38,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.client.ProjectDao;
@@ -72,6 +75,8 @@ import com.capspay.service.timecard.AutomationTimecardService;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 @Service
 public class ConsumerProcessService {
@@ -333,7 +338,7 @@ public class ConsumerProcessService {
 		if(type.equals(ApplicationConstants.QUEUE_TYPE_TIMECARD)) {
 			payrolInptId = Long.parseLong(messageData.trim());			
 		}
-		commonDao.saveAPILog(methodName, type, "Message Id in the consumer Process for id: "+(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? payrolInptId.toString() : type.equals(ApplicationConstants.QUEUE_TYPE_PAIDGROSS) ? timecardHeaderId : invoiceGroupId)+" is: "+ message.getJMSMessageID(), (type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? user+"" : updatedUser+""));
+		//commonDao.saveAPILog(methodName, type, "Message Id in the consumer Process for id: "+(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? payrolInptId.toString() : invoiceGroupId)+" is: "+ message.getJMSMessageID(), (type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? user+"" : updatedUser+""));
 		if(invoiceGroupId!=null) {
 			invGrpDto = gtnCalculationService.getInvoiceGroupById(invoiceGroupId);
 			commonDao.saveAPILog(methodName, type, "Invoice Group Id "+invGrpDto.getInvoiceGroupId()+ " with status "+invGrpDto.getStatus() , invGrpDto.getUpdatedBy()+"");
@@ -602,7 +607,6 @@ public class ConsumerProcessService {
 					reportParams.setPdfOnly(0);
 					reportParams.setUserViewable(1);
 					reportParams.setPUserId(submitReportDataDto.getUpdatedBy());
-					reportParams.setUserName("KHALEEQ");
 					reportParams.setPeor(1);
 					reportParams.setReportSubmitType("UserSubmitted");
 					ObjectMapper objectMapper = new ObjectMapper();
@@ -613,8 +617,7 @@ public class ConsumerProcessService {
 						// Send mail with Attachment
 
 						String fileName = reportDetaisl.get("fileName");
-
-
+						// ResponseEntity<FileSystemResource> fileSystemResource = submitReportController.openFileWiredTransForSubmitReport(fileName);
 						FileAttachmentDto fileAttachDto = new FileAttachmentDto();
 						fileAttachDto.setFileName(fileName);
 						fileAttachDto.setFile(new File(environment.getProperty("FILESERVER_OUTPATH")+File.separator+fileName + ".pdf"));
