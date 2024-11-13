@@ -648,15 +648,15 @@ AS
 				AND t.G_Hours>0
 
 				
-				UPDATE t SET t.IsCalculated=1,T.Sick_Time_Hours=TR.G_Hours
+				UPDATE t SET t.IsCalculated=1,T.Sick_Time_Hours=TR.sick_time_hours
 				FROM #tmp t 
 				JOIN #tmp_emp_greater_1_pay_range tr ON t.Timecard_Gross_Id=tr.Timecard_Gross_Id
 
                 UPDATE tcg
-                SET    tcg.Sick_Time_Hours = i.G_Hours
+                SET    tcg.Sick_Time_Hours = i.sick_time_hours
                 FROM   CapsPay.tc_timecard_gross tcg
 					   JOIN #tmp_emp_greater_1_pay_range i ON i.Timecard_Header_Id = tcg.Timecard_Header_Id
-                WHERE  tcg.sick_time_hours != i.G_Hours
+                WHERE  tcg.sick_time_hours != i.sick_time_hours
 
                 -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 

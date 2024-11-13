@@ -52,9 +52,6 @@ AS
          AND @P_Rerun_End_Date != ''
         SET @P_End_Date = CONVERT(DATE, @P_Rerun_End_Date);
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
 		DROP TABLE IF EXISTS #tmpexcludebmpcorp
 		CREATE TABLE #tmpexcludebmpcorp
 		(Eor_Employee_Id INT)
@@ -87,24 +84,6 @@ AS
 		SELECT 1859845
 	
 
-=======
-=======
->>>>>>> 91c809dfa6 (#18539 Sp changes for exclude and include psl sick time)
-		DROP TABLE IF EXISTS #tmp_exculde_zip
-		SELECT DISTINCT sr.Rule_Id
-		INTO #tmp_exculde_zip
-		FROM CapsPay.Sick_Time_Accrual_Rule sr 
-		WHERE sr.Is_Deleted=0 AND sr.Is_Active=1 
-		AND sr.Rule_Name IN ('IL CHICAGO PAID LEAVE','IL CHICAGO PAID SICK LEAVE')
-
-=======
-		
->>>>>>> 2c023df40b (Merged PR 13167: #18539 Duplicate zip codes fix)
-
-<<<<<<< HEAD
->>>>>>> 91c809dfa6 (#18539 Sp changes for exclude and include psl sick time)
-=======
->>>>>>> 91c809dfa6 (#18539 Sp changes for exclude and include psl sick time)
 
       IF OBJECT_ID('tempdb..#zz_hourly_cards_list') IS NOT NULL
         DROP TABLE #zz_hourly_cards_list;
@@ -121,32 +100,7 @@ AS
                  tcg.schedule_occupation_id,
                  tcg.pay_type_code,
 				 tcg.actual_work_hours,
-<<<<<<< HEAD
-                 CASE
-                   WHEN EXISTS(SELECT 1
-                               FROM   #tmp_sick_accrual_rule sickRule
-							   LEFT JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping sickzip ON sickzip.sick_rule_id=sickRule.rule_id AND sickzip.is_deleted=0
-                               WHERE  sickRule.state = tcg.work_state
-                                      AND sickRule.is_deleted = 0
-                                      AND sickrule.is_active = 1
-                                      AND (sickzip.Sick_Time_City_Zip_Code_Mapping_Id IS NULL OR sickRule.city = COALESCE(map.city, ''))
-                                      AND ((sheet.client_id = sickrule.clientid
-                                            AND sickrule.pool_sick_time_accrual_rule_id IS NOT NULL)
-                                            OR (sheet.eor_employee_id = sickRule.eoremployeeid
-                                                AND sheet.client_id = sickRule.clientid
-                                                AND sickRule.client_employee_sick_time_accrual_id IS NOT NULL) -- Client emp sick rule
-                                            OR (sheet.client_id = sickRule.clientid
-                                                AND sickRule.client_sick_time_rule_id IS NOT NULL) -- Client sick rule
-                                            OR (sickRule.eoremployeeid IS NULL
-                                                AND sickRule.clientid IS NULL))
-                                      AND tcg.work_start_date >= sickRule.effective_date) THEN
-                     tcg.sick_time_hours
-                   ELSE
-                     0
-                 END AS worked_hours,
-=======
                  tcg.sick_time_hours AS worked_hours,
->>>>>>> 2c023df40b (Merged PR 13167: #18539 Duplicate zip codes fix)
                  --CASE
                  --  WHEN (tcg.work_start_date >= sickRule.effective_date) THEN
                  --    tcg.sick_time_hours
