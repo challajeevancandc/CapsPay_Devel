@@ -1622,25 +1622,29 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	@Override
 	@Transactional(propagation = Propagation.REQUIRED)
 	public void updateTimeCardStatus(TimecardPaidGrossHeaderDto timecardHeaderDto, Integer queueStatus) throws Exception {
-		TimecardHeader timecardHeader = getEntityById(TimecardHeader.class, timecardHeaderDto.getTimecardHeaderId());
-		if (queueStatus == 6)  {
-			timecardHeader.setUpdateDatetime(new Date());
-			timecardHeader.setIsBatchDefault(0);
-			timecardHeader.setStatus(3);
-		} else if (queueStatus == 5) {
-			timecardHeader.setCalcError(1);
-			timecardHeader.setStatus(4);
-		} else {
-			timecardHeader.setStatus(queueStatus);
+		if(timecardHeaderDto != null) {
+			TimecardHeader timecardHeader = getEntityById(TimecardHeader.class, timecardHeaderDto.getTimecardHeaderId());
+			if(timecardHeader != null && queueStatus != null) {
+				if (queueStatus == 6) {
+					timecardHeader.setUpdateDatetime(new Date());
+					timecardHeader.setIsBatchDefault(0);
+					timecardHeader.setStatus(3);
+				} else if (queueStatus == 5) {
+					timecardHeader.setCalcError(1);
+					timecardHeader.setStatus(4);
+				} else {
+					timecardHeader.setStatus(queueStatus);
+				}
+				if (timecardHeaderDto.getUpdateUser() != null) {
+					timecardHeader.setUpdateUser(timecardHeaderDto.getUpdateUser());
+				}
+				timecardHeader.setUpdateDatetime(new Date());
+				if (timecardHeader.getPaidGross() == null) {
+					timecardHeader.setPaidGross(new BigDecimal(0));
+				}
+				timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+			}
 		}
-		if (timecardHeaderDto.getUpdateUser() != null) {
-			timecardHeader.setUpdateUser(timecardHeaderDto.getUpdateUser());
-		}
-		timecardHeader.setUpdateDatetime(new Date());
-		if (timecardHeader.getPaidGross() == null) {
-			timecardHeader.setPaidGross(new BigDecimal(0));
-		}
-		timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 	}
 
 	@Override
