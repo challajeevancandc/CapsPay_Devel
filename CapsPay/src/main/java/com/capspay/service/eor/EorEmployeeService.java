@@ -5,34 +5,11 @@ import java.util.Map;
 
 import com.capspay.dto.combo.EorEmployeeI9DocumentCombo;
 import com.capspay.dto.combo.StateW4ComboDto;
-import com.capspay.dto.eor.CnCAddressDto;
-import com.capspay.dto.eor.EorEmployeeAlternateClientDto;
-import com.capspay.dto.eor.EorEmployeeClientDto;
-import com.capspay.dto.eor.EorEmployeeClientRehireDto;
-import com.capspay.dto.eor.EorEmployeeCorporationDto;
-import com.capspay.dto.eor.EorEmployeeCorporationStateDto;
-import com.capspay.dto.eor.EorEmployeeCustomerNumDto;
-import com.capspay.dto.eor.EorEmployeeDataDto;
-import com.capspay.dto.eor.EorEmployeeDeductionDto;
-import com.capspay.dto.eor.EorEmployeeDeleteResultDto;
-import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
-import com.capspay.dto.eor.EorEmployeeDto;
-import com.capspay.dto.eor.EorEmployeeEmergencyContactDto;
-import com.capspay.dto.eor.EorEmployeeGarnishmentDto;
-import com.capspay.dto.eor.EorEmployeeHeadTaxOptOutDto;
-import com.capspay.dto.eor.EorEmployeeI9Dto;
-import com.capspay.dto.eor.EorEmployeeMappingDataDto;
-import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
-import com.capspay.dto.eor.EorEmployeeSearchDto;
-import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
-import com.capspay.dto.eor.FMSW4StateParamDto;
-import com.capspay.dto.eor.GarnishmentTypeDto;
-import com.capspay.dto.eor.MinorTrustFundComboDto;
-import com.capspay.dto.eor.OnboardingDirectDepositDetailsDto;
-import com.capspay.dto.eor.OnboardingEmployeeDirectDepositFormDto;
+import com.capspay.dto.eor.*;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.eor.EorEmployeeClientRehire;
 import com.capspay.model.eor.EorEmployeeMailingAddress;
+import com.capspay.model.projects.PayrollInput;
 
 public interface EorEmployeeService {
 
@@ -181,4 +158,14 @@ public interface EorEmployeeService {
 	EorEmployeeMailingAddress saveOrUpdateEorEmployeeMailingAddressByAutomation (EorEmployeeMailingAddress eorEmployeeMailingAddress) throws Exception;
 
 	public EorEmployeeClientRehire getEorEmployeeClientRehireData(Integer clientId, Integer eorEmployeeId);
+
+	EorEmployeeMappingDataDto createEmployee(EmployeeFormDataDto employeeFormDataDto, PayrollInput payrollInput, String isDraft) throws Exception;
+
+	EorEmployeeMappingDataDto updateEmployee(EmployeeFormDataDto employeeFormDataDto, PayrollInput payrollInput) throws Exception;
+
+	void createW9Employee(W9FormDto w9FormData, EmployeeFormDataDto employeeFormDataDto, Integer fileInputId, Long batchId, PayrollInput w9PayrollInput, PayrollInput i9PayrollInput) throws Exception;
+
+	void updateW9Employee(W9FormDto w9FormData, Integer fileInputId, Long batchId, PayrollInput w9PayrollInput, I9FormDto i9FormData) throws Exception;
+
+	String saveOrUpdateDDByForm(OnboardingEmployeeDirectDepositFormDto onBoardingDirectDepositDto, PayrollInput payrollInput) throws Exception;
 }
