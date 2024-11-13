@@ -1,3 +1,4 @@
+
 SET QUOTED_IDENTIFIER ON
 
 GO
@@ -26,7 +27,7 @@ AS
 
       /*Consolidate Approved Batches List*/
       DECLARE @Sql NVARCHAR(4000);
-
+	  DROP TABLE IF EXISTS #tmp_pre_result
       CREATE TABLE #tmp_pre_result
         (
            clientname          VARCHAR(100),
@@ -48,8 +49,8 @@ AS
            updatecount         INT,
            wagebaseperclient   BIT,
            reportGroupId       INT,
-		   projectType         VARCHAR(30)
-		    
+		   isPaySheetPerTimecard BIT,
+		   projectType         VARCHAR(30) 
         )
 
       INSERT INTO #tmp_pre_result
@@ -72,7 +73,9 @@ AS
                  Billpool.pool_name AS Billingpoolname,
                  Pb.update_count AS Updatecount,
                  Cl.is_wage_base_per_client AS Wagebaseperclient,
-                 pb.Report_Group_Id AS reportGroupId,
+
+                 pb.Report_Group_Id AS reportGroupId,				 
+				 ISNULL(pb.is_pay_sheet_per_timecard,0) AS isPaySheetPerTimecard,
 				 hgcon.Contract_Type AS projectType
       FROM       Capspay.Pa_Batch pb
       INNER JOIN Capspay.Ax_Office ofc ON Ofc.office_id = Pb.office_id
@@ -106,6 +109,7 @@ AS
                  AND (@P_Batch_Due_Date_From IS NULL
                        OR Pb.due_date BETWEEN @P_Batch_Due_Date_From AND @P_Batch_Due_Date_To)
 
+      DROP TABLE IF EXISTS #tmp_result
       SELECT TOP 0 *,
                    NULL AS offsetRecordCount,
                    '01-details' AS Detail_type
@@ -148,6 +152,8 @@ AS
              0 AS Wagebaseperclient,
              COUNT(*) AS offsetRecordCount,
              0 AS reportGroupId,
+
+			 0 AS isPaySheetPerTimecard,
              '02-Totals' AS Detail_type
       FROM   #tmp_pre_result
 
@@ -189,3 +195,6 @@ AS
   END
 
 GO 
+
+
+
