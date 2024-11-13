@@ -325,6 +325,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			} else if (action.equalsIgnoreCase("submitF")) {
 				//Received by CAPS
 				timecardDao.submitInternalBatch(batchId, updateUser);
+				timecardDao.updateSubmittedDateInBatch(batchId);
 			}else if (action.equalsIgnoreCase("complete") || action.equalsIgnoreCase("completeF")) {
 				timecardDao.completeBatch(batchId, updateUser);
 				timecardDao.updateSubmittedDateInBatch(batchId);

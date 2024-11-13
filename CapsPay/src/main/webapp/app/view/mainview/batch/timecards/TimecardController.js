@@ -3081,7 +3081,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				}
 
 				if (batchStatus == "Completed") {
-					if (Helper.isClientUser() && !Helper.isProjectUser()) {
+					if (!Helper.isProjectUser()) {
 						receivedByCapsBtn.show();	
 						reOpenBatchBtn.show();
 					}
