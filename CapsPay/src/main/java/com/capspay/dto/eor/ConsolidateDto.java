@@ -30,6 +30,8 @@ public class ConsolidateDto implements Serializable {
 	private Integer reportGroupId;
 	private String ProjectType;
 
+	private Integer isPaySheetPerTimecard;
+
 	public String getProjectType() {
 		return ProjectType;
 	}
@@ -216,7 +218,11 @@ public class ConsolidateDto implements Serializable {
 	}
 
 
+	public Integer getIsPaySheetPerTimecard() {
+		return isPaySheetPerTimecard;
+	}
 
-
-
+	public void setIsPaySheetPerTimecard(Integer isPaySheetPerTimecard) {
+		this.isPaySheetPerTimecard = isPaySheetPerTimecard;
+	}
 }
