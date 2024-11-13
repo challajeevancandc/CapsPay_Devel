@@ -154,7 +154,6 @@ public class InvoiceController extends ErrorHandlingController {
 		SubmitReportDataDto submitReportDataDto = new SubmitReportDataDto();
 		submitReportDataDto.setUpdatedBy(updatedBy);
 		submitReportDataDto.setInvoiceGroupIds(invoiceGroupIds);
-		submitReportDataDto.setSource("releaseHold");
 		submitReportDataDto = encodeClass(SubmitReportDataDto.class, submitReportDataDto);
 		logger.info("Before Send To Queue Invoice GroupIds " +invoiceGroupIds);
 		boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(submitReportDataDto), ApplicationConstants.QUEUE_TYPE_SUBMIT_REPORT, Priority.HIGH, invoiceGroupIds, invoiceGroupIds);
