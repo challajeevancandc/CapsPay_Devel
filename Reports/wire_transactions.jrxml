@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="report12" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="0d9dcc08-d5b0-4329-bd18-4d45a407ceec">
-	<property name="ireport.zoom" value="2.0"/>
+	<property name="ireport.zoom" value="3.0"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="pOffice" class="java.lang.String" isForPrompting="false">
@@ -174,28 +174,28 @@
 				<text><![CDATA[Wire Ded Amt]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="bff05828-4431-40c8-949f-b42091f5cf4a" x="178" y="0" width="108" height="15"/>
+				<reportElement uuid="bff05828-4431-40c8-949f-b42091f5cf4a" x="178" y="0" width="124" height="15"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8" isBold="true" isUnderline="true"/>
 				</textElement>
 				<text><![CDATA[First Name]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="1e4d217a-fcff-49a3-abe5-1d5901edaa0e" x="0" y="0" width="70" height="15"/>
+				<reportElement uuid="1e4d217a-fcff-49a3-abe5-1d5901edaa0e" x="0" y="0" width="59" height="15"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8" isBold="true" isUnderline="true"/>
 				</textElement>
 				<text><![CDATA[SSN]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="f5ee1bd6-c704-45e2-b51d-1cc6c156f856" x="70" y="0" width="108" height="15"/>
+				<reportElement uuid="f5ee1bd6-c704-45e2-b51d-1cc6c156f856" x="59" y="0" width="119" height="15"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8" isBold="true" isUnderline="true"/>
 				</textElement>
 				<text><![CDATA[Last Name]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="7cde6b27-2119-4be2-bd32-0c578c2eecdd" x="286" y="0" width="63" height="15"/>
+				<reportElement uuid="7cde6b27-2119-4be2-bd32-0c578c2eecdd" x="302" y="0" width="47" height="15"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8" isBold="true" isUnderline="true"/>
 				</textElement>
@@ -220,28 +220,28 @@
 	<detail>
 		<band height="21" splitType="Stretch">
 			<textField>
-				<reportElement uuid="45a923ae-557c-48ca-92da-e33a6c6a2e64" x="0" y="1" width="70" height="18"/>
+				<reportElement uuid="45a923ae-557c-48ca-92da-e33a6c6a2e64" x="0" y="1" width="59" height="18"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{ssn}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="a27b758e-1cb4-405d-b4dc-924cab89ee05" x="70" y="0" width="108" height="19"/>
+				<reportElement uuid="a27b758e-1cb4-405d-b4dc-924cab89ee05" x="59" y="0" width="119" height="19"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{last_name}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="038c29e1-c404-4cd7-9b2c-688838ad0225" x="178" y="1" width="108" height="18"/>
+				<reportElement uuid="038c29e1-c404-4cd7-9b2c-688838ad0225" x="178" y="1" width="124" height="18"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{first_name}]]></textFieldExpression>
 			</textField>
 			<textField pattern="MM/dd/yyyy">
-				<reportElement uuid="eeb5a47b-6a82-479d-868b-4df5ead5552d" x="286" y="1" width="63" height="18"/>
+				<reportElement uuid="eeb5a47b-6a82-479d-868b-4df5ead5552d" x="302" y="1" width="47" height="18"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8" isBold="false"/>
 				</textElement>
