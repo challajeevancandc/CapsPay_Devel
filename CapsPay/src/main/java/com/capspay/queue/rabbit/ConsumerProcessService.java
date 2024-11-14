@@ -577,7 +577,7 @@ public class ConsumerProcessService {
 					timecardPaidGrossHeaderDto.setUpdateUser(Integer.parseInt(updatedUser));
 					timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, TimecardHeaderStatusUtils.getStatusValue("ERRORED"));
 				}
-			}  else if(type.equals(ApplicationConstants.QUEUE_TYPE_SUBMIT_REPORT)) {
+			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_SUBMIT_REPORT)) {
 				SubmitReportDataDto submitReportDataDto = mapper.readValue(messageData, SubmitReportDataDto.class);
 				List<InvoiceGroupDataDto> wiredDeductionInvGroudps = invoiceDao.getInvoicegroupForWiredDeductions(submitReportDataDto.getInvoiceGroupIds());
 				commonDao.saveAPILog(methodName, "SubmitReportQueue", "Process Started for Submit report " ,submitReportDataDto.getUpdatedBy().toString());
@@ -617,13 +617,15 @@ public class ConsumerProcessService {
 						// Send mail with Attachment
 
 						String fileName = reportDetaisl.get("fileName");
-						// ResponseEntity<FileSystemResource> fileSystemResource = submitReportController.openFileWiredTransForSubmitReport(fileName);
 						FileAttachmentDto fileAttachDto = new FileAttachmentDto();
 						fileAttachDto.setFileName(fileName);
 						fileAttachDto.setFile(new File(environment.getProperty("FILESERVER_OUTPATH")+File.separator+fileName + ".pdf"));
 						List<FileAttachmentDto> fileAttachList = new ArrayList<FileAttachmentDto>();
 						fileAttachList.add(fileAttachDto);
-						String toAddresses = environment.getProperty("BANK_LOCK_EMAIL");
+						String toAddresses = EMPTY_STRING;
+						if(submitReportDataDto.getSource().equalsIgnoreCase("releaseHold")) {
+							toAddresses = environment.getProperty("WIRE_TRANSACTION_SUBMIT_REPORT_EMAIL");
+						}
 						String ccAddresses = EMPTY_STRING;
 						StringBuilder msg = new StringBuilder();
 						ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
