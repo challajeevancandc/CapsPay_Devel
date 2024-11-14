@@ -47,7 +47,7 @@ BEGIN
     -- Check if the difference exceeds more than an year
     IF @DateDifference > 366
     BEGIN
-        THROW 50000, 'The date range should not exceed more than an year range', 1;
+        THROW 50000, 'The date range should not exceed more than an year', 1;
     END;
 
 
