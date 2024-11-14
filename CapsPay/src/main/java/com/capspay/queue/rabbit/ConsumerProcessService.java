@@ -784,7 +784,7 @@ public class ConsumerProcessService {
 			}else {
 				commonDao.saveAPILog(methodName, "UpdatePayDate", "Update PayDate for " + printJobs.get(0).getInvoiceGroupId(), null);
 					if (invoiceGroupData != null) {
-					String payDate=checkDateCompare(DateUtil.getCurrentDate(),printJobs.get(0).getPayDate())?printJobs.get(0).getPayDate():DateUtil.getCurrentDate();
+					String payDate=DateUtil.checkDateCompare(DateUtil.getCurrentDate(),printJobs.get(0).getPayDate())?printJobs.get(0).getPayDate():DateUtil.getCurrentDate();
 					invoiceGroupData.setPayDate(payDate);
 					invoiceGroupData.setCheckPrintDate(DateUtil.parseDate(DateUtil.getCurrentDate()));
 					invoiceGroupData.setUpdateUser(printJobs.get(0).getUserId());
