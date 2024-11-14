@@ -6,19 +6,20 @@ CREATE OR ALTER PROCEDURE [CapsPay].[rp_invoice_ledger_condensed]
     @P_Client_Id VARCHAR(MAX),
     @P_Invoice_Date_From DATE,
     @P_Invoice_Date_To DATE,
+    @P_Rpt_Fmt VARCHAR(50) = 'csv',
     @P_User_Id BIGINT,
     @P_Eor BIGINT
 AS
 
-----EXEC [CapsPay].[rp_invoice_ledger_Condensed] 8289,'2024-01-03','2024-10-03',1,1
+----EXEC [CapsPay].[rp_invoice_ledger_Condensed] 8289,'2023-10-03','2024-10-03','csv',1,1
 
---DECLARE 
---        @P_Client_Id VARCHAR(MAX) = 8289,
---        @P_Invoice_Date_From DATE = '2024-01-01',
---        @P_Invoice_Date_To DATE = '2024-07-03',
---       --- @P_Rpt_Fmt VARCHAR(50) = 'csv',
+--DECLARE @P_Client_Id VARCHAR(MAX) = 8289,
+--        @P_Invoice_Date_From DATE = '2024-01-03',
+--        @P_Invoice_Date_To DATE = '2024-10-03',
+--        @P_Rpt_Fmt VARCHAR(50) = 'csv',
 --        @P_Eor BIGINT = 1,
 --        @P_User_Id BIGINT;
+
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -26,6 +27,9 @@ BEGIN
     DECLARE @ParamStr VARCHAR(8000);
     DECLARE @Username VARCHAR(8000);
     DECLARE @Sql NVARCHAR(MAX);
+
+    --INSERT INTO ClientInvoices (Client_Id, Invoice_Date_From, Invoice_Date_To, Rpt_Fmt, User_Id, Eor)
+    --VALUES (@P_Client_Id, @P_Invoice_Date_From, @P_Invoice_Date_To, @P_Rpt_Fmt, @P_User_Id, @P_Eor);
 
 
     IF (
@@ -40,10 +44,10 @@ BEGIN
 
     SET @DateDifference = DATEDIFF(DAY, @P_Invoice_Date_From, @P_Invoice_Date_To);
 
-    -- Check if the difference exceeds 366 days
+    -- Check if the difference exceeds more than an year
     IF @DateDifference > 366
     BEGIN
-        RETURN;
+        THROW 50000, 'The date range should not exceed more than an year range', 1;
     END;
 
 
@@ -89,15 +93,6 @@ BEGIN
     );
 
     SET @ParamStr = '';
-
-    --IF @P_Corp IS NOT NULL
-    --    SET @ParamStr = CONCAT(   @ParamStr,
-    --                              'Corp: ',
-    --                    (
-    --                        SELECT Corp_Name FROM CapsPay.Aa_Eor WHERE Eor_Id = @P_Corp
-    --                    ),
-    --                              ','
-    --                          );
 
     IF @P_Client_Id IS NOT NULL
     BEGIN
@@ -177,15 +172,10 @@ BEGIN
         idclient_prod_job_num BIGINT,
         idtimecard_header BIGINT,
         idunionlocal BIGINT,
-        --idScheduleOccupation  INT,
         min_work_date DATE,
-        max_work_date DATE,
-        idproject_employee BIGINT,
-        ideor_employee BIGINT,
-        ssn VARCHAR(20),
-        payee VARCHAR(255),
-        ideor_loan_out_corp BIGINT
+        max_work_date DATE
     );
+
 
     CREATE INDEX ix_tmpKeys_idInvoice ON #tmpkeys (idinvoice);
 
@@ -199,16 +189,6 @@ BEGIN
            batch.Batch_Id AS idbatch,
            tcHed.Timecard_Header_Id AS idtimecard_header,
            tcHed.Union_Local_Id AS idunionlocal,
-           --gross.schedule_occupation_id AS idScheduleOccupation,
-           tcHed.Project_Employee_Id AS idproject_employee,
-           sheet.Eor_Employee_Id AS ideor_employee,
-           sheet.Ssn AS SSN,
-           CONCAT(
-                     ISNULL(CONCAT(sheet.Last_Name, ', '), ''),
-                     ISNULL(sheet.First_Name, ''),
-                     ISNULL(CONCAT(' ', sheet.Middle_Initial), '')
-                 ) AS payee,
-           sheet.Eor_Loan_Out_Corp_Id AS ideor_loan_out_corp,
            batch.Client_Prod_Job_Num_Id AS batch_Client_Prod_Job_Num_Id,
            proj.Client_Prod_Job_Num_Id AS project_Client_Prod_Job_Num_Id
     INTO #tmp_consolidated
@@ -256,6 +236,7 @@ BEGIN
           BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To
           );
 
+
     INSERT #tmpkeys
     (
         idclient,
@@ -265,12 +246,7 @@ BEGIN
         idtimecard_header,
         idunionlocal,
         min_work_date,
-        max_work_date,
-        idproject_employee,
-        ideor_employee,
-        ssn,
-        payee,
-        ideor_loan_out_corp
+        max_work_date
     )
     SELECT tmp.idclient,
            tmp.idInvoice,
@@ -278,14 +254,8 @@ BEGIN
            ISNULL(cliProd.Client_Prod_Job_Num_Id, 0) AS idclient_prod_job_num,
            tmp.idtimecard_header,
            tmp.idunionlocal,
-           --gross.schedule_occupation_id AS idScheduleOccupation,
            MIN(IIF(tcAdjust.Is_Negative_Adjustment = 1, NULL, gross.Work_Start_Date)) AS min_work_date,
-           MAX(IIF(tcAdjust.Is_Negative_Adjustment = 1, NULL, gross.Work_End_Date)) AS max_work_date,
-           tmp.idproject_employee,
-           tmp.ideor_employee,
-           tmp.SSN,
-           tmp.payee,
-           tmp.ideor_loan_out_corp
+           MAX(IIF(tcAdjust.Is_Negative_Adjustment = 1, NULL, gross.Work_End_Date)) AS max_work_date
     FROM #tmp_consolidated tmp
         INNER JOIN CapsPay.Tc_Timecard_Gross gross
             ON tmp.idtimecard_header = gross.Timecard_Header_Id
@@ -307,14 +277,7 @@ BEGIN
              tmp.idbatch,
              ISNULL(cliProd.Client_Prod_Job_Num_Id, 0),
              tmp.idtimecard_header,
-             tmp.idunionlocal,
-             --gross.schedule_occupation_id AS idScheduleOccupation,
-             tmp.idproject_employee,
-             tmp.ideor_employee,
-             tmp.SSN,
-             tmp.payee,
-             tmp.ideor_loan_out_corp;
-
+             tmp.idunionlocal;
 
 
     --Expenses
@@ -327,12 +290,7 @@ BEGIN
         idtimecard_header,
         idunionlocal,
         min_work_date,
-        max_work_date,
-        idproject_employee,
-        ideor_employee,
-        ssn,
-        payee,
-        ideor_loan_out_corp
+        max_work_date
     )
     SELECT tmp.idclient,
            tmp.idInvoice,
@@ -340,14 +298,8 @@ BEGIN
            ISNULL(cliProd.Client_Prod_Job_Num_Id, 0) AS idclient_prod_job_num,
            tmp.idtimecard_header,
            tmp.idunionlocal,
-           --expense.schedule_occupation_id AS idScheduleOccupation,
            MIN(IIF(tcAdjust.Is_Negative_Adjustment = 1, NULL, expense.Expense_Date)) AS min_work_date,
-           MAX(IIF(tcAdjust.Is_Negative_Adjustment = 1, NULL, expense.Expense_Date)) AS max_work_date,
-           tmp.idproject_employee,
-           tmp.ideor_employee,
-           tmp.SSN,
-           tmp.payee,
-           tmp.ideor_loan_out_corp
+           MAX(IIF(tcAdjust.Is_Negative_Adjustment = 1, NULL, expense.Expense_Date)) AS max_work_date
     FROM #tmp_consolidated tmp
         INNER JOIN CapsPay.Tc_Expense expense
             ON tmp.idtimecard_header = expense.Timecard_Header_Id
@@ -368,13 +320,8 @@ BEGIN
              tmp.idbatch,
              ISNULL(cliProd.Client_Prod_Job_Num_Id, 0),
              tmp.idtimecard_header,
-             tmp.idunionlocal,
-             --expense.schedule_occupation_id,
-             tmp.idproject_employee,
-             tmp.ideor_employee,
-             tmp.SSN,
-             tmp.payee,
-             tmp.ideor_loan_out_corp;
+             tmp.idunionlocal;
+
 
 
 
@@ -389,12 +336,7 @@ BEGIN
         idtimecard_header,
         idunionlocal,
         min_work_date,
-        max_work_date,
-        idproject_employee,
-        ideor_employee,
-        ssn,
-        payee,
-        ideor_loan_out_corp
+        max_work_date
     )
     SELECT tmp.idclient,
            tmp.idInvoice,
@@ -402,14 +344,8 @@ BEGIN
            '' AS idclient_prod_job_num,
            tmp.idtimecard_header,
            tmp.idunionlocal,
-           --other.schedule_occupation_id AS idScheduleOccupation,
            MIN(IIF(tcAdjust.Is_Negative_Adjustment = 1, NULL, other.Other_Pay_Date)) AS min_work_date,
-           MAX(IIF(tcAdjust.Is_Negative_Adjustment = 1, NULL, other.Other_Pay_Date)) AS max_work_date,
-           tmp.idproject_employee,
-           tmp.ideor_employee,
-           tmp.SSN,
-           tmp.payee,
-           tmp.ideor_loan_out_corp
+           MAX(IIF(tcAdjust.Is_Negative_Adjustment = 1, NULL, other.Other_Pay_Date)) AS max_work_date
     FROM #tmp_consolidated tmp
         INNER JOIN CapsPay.Tc_Other_Pay other
             ON tmp.idtimecard_header = other.Timecard_Header_Id
@@ -425,13 +361,8 @@ BEGIN
              tmp.idbatch,
              ISNULL(cliProd.Client_Prod_Job_Num_Id, 0),
              tmp.idtimecard_header,
-             tmp.idunionlocal,
-             --other.schedule_occupation_id,
-             tmp.idproject_employee,
-             tmp.ideor_employee,
-             tmp.SSN,
-             tmp.payee,
-             tmp.ideor_loan_out_corp;
+             tmp.idunionlocal;
+
 
     --fee only batches
 
@@ -444,12 +375,7 @@ BEGIN
         idtimecard_header,
         idunionlocal,
         min_work_date,
-        max_work_date,
-        idproject_employee,
-        ideor_employee,
-        ssn,
-        payee,
-        ideor_loan_out_corp
+        max_work_date
     )
     SELECT clc.Client_Id AS idclient,
            inv.Invoice_Id AS idInvoice,
@@ -457,14 +383,8 @@ BEGIN
            ISNULL(cliProd.Client_Prod_Job_Num_Id, 0) AS idclient_prod_job_num,
            NULL AS idtimecard_header,
            NULL AS idunionlocal,
-           --NULL AS idScheduleOccupation,
            NULL AS min_work_date,
-           NULL AS max_work_date,
-           NULL AS idproject_employee,
-           NULL AS ideor_employee,
-           NULL AS ssn,
-           NULL AS payee,
-           NULL AS ideor_loan_out_corp
+           NULL AS max_work_date
     FROM CapsPay.Pr_Invoice_Group inv_grp
         INNER JOIN CapsPay.Pr_Invoice inv
             ON inv_grp.Invoice_Group_Id = inv.Invoice_Group_Id
@@ -507,84 +427,18 @@ BEGIN
               AND inv_grp.Is_Deleted = 0
           );
 
-    UPDATE tk
-    SET tk.payee = CONCAT(tk.payee, '*', '')
-    FROM #tmpkeys tk
-        JOIN CapsPay.Eo_Eor_Employee emp
-            ON tk.ideor_employee = emp.Eor_Employee_Id
-               AND emp.Is_Deleted = 0
-        JOIN CapsPay.Eo_Eor_Employee_Payment pay
-            ON pay.Eor_Employee_Id = emp.Eor_Employee_Id
-               AND pay.Is_Deleted = 0
-    WHERE ISNULL(emp.Is_Direct_Deposit, 0) = 1
-          AND ISNULL(pay.Is_Paperless_Check_Stub, 0) = 1;
 
 
-
-    -- ------------------------------------
-    -- Work Dates
-    -- ------------------------------------
-
-    --INSERT #tmpGross
-    --SELECT idinvoice,
-    -- MIN(work_start_date) AS Work_Start_Date,
-    -- MAX(Work_End_Date) AS Work_End_Date
-    --FROM			 
-    --(
-    --SELECT #tmpKeys.idInvoice,
-    --          MIN(tcGross.work_start_date) AS work_start_date,
-    --          MAX(tcGross.work_end_date) AS work_end_date
-    --   FROM   #tmpKeys
-    --INNER JOIN CapsPay.Pa_Batch batch		on #tmpKeys.idinvoice = batch.Invoice_Id
-    --								and batch.Is_Deleted = 0
-    --INNER JOIN CapsPay.Tc_Timecard_Header tcHed	on batch.Batch_Id = tcHed.Batch_Id
-    --										and tcHed.Is_Deleted = 0
-    --   INNER JOIN CapsPay.tc_timecard_gross tcGross	on tcHed.Timecard_Header_Id = tcGross.Timecard_Header_Id
-    --										AND tcGross.Is_Deleted = 0
-    --GROUP BY #tmpKeys.idInvoice
-    --UNION ALL 
-    --SELECT #tmpKeys.idInvoice,
-    --          MIN(Expense.Expense_Date) AS work_start_date,
-    --          MAX(Expense.Expense_Date) AS work_end_date
-    --   FROM   #tmpKeys
-    --INNER JOIN CapsPay.Pa_Batch batch		on #tmpKeys.idinvoice = batch.Invoice_Id
-    --								and batch.Is_Deleted = 0
-    --INNER JOIN CapsPay.Tc_Timecard_Header tcHed	on batch.Batch_Id = tcHed.Batch_Id
-    --										and tcHed.Is_Deleted = 0
-    --   INNER JOIN CapsPay.tc_expense Expense	on tcHed.Timecard_Header_Id = Expense.Timecard_Header_Id
-    --										AND Expense.Is_Deleted = 0
-    --GROUP BY #tmpKeys.idInvoice
-    --UNION ALL 
-    --SELECT #tmpKeys.idInvoice,
-    --          MIN(Other.Other_Pay_Date) AS work_start_date,
-    --          MAX(Other.Other_Pay_Date) AS work_end_date
-    --   FROM   #tmpKeys
-    --INNER JOIN CapsPay.Pa_Batch batch		on #tmpKeys.idinvoice = batch.Invoice_Id
-    --								and batch.Is_Deleted = 0
-    --INNER JOIN CapsPay.Tc_Timecard_Header tcHed	on batch.Batch_Id = tcHed.Batch_Id
-    --										and tcHed.Is_Deleted = 0
-    --   INNER JOIN CapsPay.Tc_Other_Pay Other	on tcHed.Timecard_Header_Id = Other.Timecard_Header_Id
-    --										AND Other.Is_Deleted = 0
-    --GROUP BY #tmpKeys.idInvoice)zz
-    --GROUP BY idinvoice
-
-
-
-
-    --  -----------------------------------
-    --  Invoice Details
-    --  -----------------------------------
-    --
     -- -------------------------------------
     --  gross wages (excl misc)
     -- -------------------------------------
 
     DROP TABLE IF EXISTS #tmpgross;
+
     SELECT idinvoice,
            idtimecard_header,
            idclient_prod_job_num,
            idunionlocal,
-           --idScheduleOccupation,
            min_work_date,
            max_work_date,
            SUM(CONVERT(   DECIMAL(18, 2),
@@ -657,7 +511,6 @@ BEGIN
                #tmpkeys.idtimecard_header,
                COALESCE(tcgross.Client_Prod_Job_Num_Id, #tmpkeys.idclient_prod_job_num, 0) AS idclient_prod_job_num,
                #tmpkeys.idunionlocal,
-               --tcgross.Schedule_Occupation_Id AS idScheduleOccupation,
                #tmpkeys.min_work_date,
                #tmpkeys.max_work_date,
                IIF(eor.Employee_Type_Id = 2, 1, 0) AS is_corp,
@@ -684,25 +537,15 @@ BEGIN
                                                                                proj.Client_Prod_Job_Num_Id,
                                                                                0
                                                                            )
-                   --AND ISNULL(#tmpkeys.idScheduleOccupation,0)=ISNULL(tcgross.Schedule_Occupation_Id,0)
-                   AND tcgross.Is_Deleted = 0
             INNER JOIN CapsPay.Eo_Eor_Employee eor
                 ON tched.Eor_Employee_Id = eor.Eor_Employee_Id
                    AND eor.Is_Deleted = 0
             LEFT JOIN CapsPay.Pr_Pay_Type payType
                 ON tcgross.Pay_Type_Id = payType.Pay_Type_Id
-        --WHERE (
-        --          @P_Work_State IS NULL
-        --          OR tcgross.Work_State IN
-        --             (
-        --                 SELECT * FROM #tmp_work_states
-        --             )
-        --      )
         GROUP BY #tmpkeys.idinvoice,
                  #tmpkeys.idtimecard_header,
                  COALESCE(tcgross.Client_Prod_Job_Num_Id, #tmpkeys.idclient_prod_job_num, 0),
                  #tmpkeys.idunionlocal,
-                 --tcgross.Schedule_Occupation_Id,
                  #tmpkeys.min_work_date,
                  #tmpkeys.max_work_date,
                  IIF(eor.Employee_Type_Id = 2, 1, 0),
@@ -714,7 +557,6 @@ BEGIN
                #tmpkeys.idtimecard_header,
                ISNULL(#tmpkeys.idclient_prod_job_num, 0) AS idclient_prod_job_num,
                #tmpkeys.idunionlocal,
-               --tce.Schedule_Occupation_Id AS idScheduleOccupation,
                #tmpkeys.min_work_date,
                #tmpkeys.max_work_date,
                IIF(eor.Employee_Type_Id = 2, 1, 0) AS is_corp,
@@ -729,23 +571,14 @@ BEGIN
             LEFT JOIN CapsPay.vw_Tc_Expense tce
                 ON #tmpkeys.idtimecard_header = tce.Timecard_Header_Id
                    AND ISNULL(#tmpkeys.idclient_prod_job_num, 0) = ISNULL(tce.Client_Prod_Job_Num_Id, 0)
-                   --AND ISNULL(#tmpkeys.idScheduleOccupation,0)=ISNULL(tce.Schedule_Occupation_Id,0)
                    AND tce.Is_Deleted = 0
             INNER JOIN CapsPay.Eo_Eor_Employee eor
                 ON tched.Eor_Employee_Id = eor.Eor_Employee_Id
                    AND eor.Is_Deleted = 0
-        --WHERE (
-        --          @P_Work_State IS NULL
-        --          OR tce.Work_State IN
-        --             (
-        --                 SELECT * FROM #tmp_work_states
-        --             )
-        --      )
         GROUP BY #tmpkeys.idinvoice,
                  #tmpkeys.idtimecard_header,
                  ISNULL(#tmpkeys.idclient_prod_job_num, 0),
                  #tmpkeys.idunionlocal,
-                 --tce.Schedule_Occupation_Id,
                  #tmpkeys.min_work_date,
                  #tmpkeys.max_work_date,
                  IIF(eor.Employee_Type_Id = 2, 1, 0),
@@ -757,7 +590,6 @@ BEGIN
                #tmpkeys.idtimecard_header,
                ISNULL(#tmpkeys.idclient_prod_job_num, 0) AS idclient_prod_job_num,
                #tmpkeys.idunionlocal,
-               --tco.Schedule_Occupation_Id AS idScheduleOccupation,
                #tmpkeys.min_work_date,
                #tmpkeys.max_work_date,
                IIF(eor.Employee_Type_Id = 2, 1, 0) AS is_corp,
@@ -772,7 +604,6 @@ BEGIN
             LEFT JOIN CapsPay.vw_Tc_Other_Pay tco
                 ON #tmpkeys.idtimecard_header = tco.Timecard_Header_Id
                    AND ISNULL(#tmpkeys.idclient_prod_job_num, 0) = ISNULL(tched.Client_Prod_Job_Num_Id, 0)
-                   --AND ISNULL(#tmpkeys.idScheduleOccupation,0)=ISNULL(tco.Schedule_Occupation_Id,0)
                    AND tco.Is_Deleted = 0
             INNER JOIN CapsPay.Eo_Eor_Employee eor
                 ON tched.Eor_Employee_Id = eor.Eor_Employee_Id
@@ -781,7 +612,6 @@ BEGIN
                  #tmpkeys.idtimecard_header,
                  ISNULL(#tmpkeys.idclient_prod_job_num, 0),
                  #tmpkeys.idunionlocal,
-                 --tco.Schedule_Occupation_Id,
                  #tmpkeys.min_work_date,
                  #tmpkeys.max_work_date,
                  IIF(eor.Employee_Type_Id = 2, 1, 0),
@@ -793,9 +623,9 @@ BEGIN
              idtimecard_header,
              idclient_prod_job_num,
              idunionlocal,
-             --idScheduleOccupation,
              min_work_date,
              max_work_date;
+
 
 
 
@@ -822,7 +652,6 @@ BEGIN
         fee_handling
     )
     SELECT #tmpkeys.idtimecard_header,
-           --   COALESCE(taxes.Client_Prod_Job_Num_Id, #tmpkeys.idclient_prod_job_num, 0) AS idclient_prod_job_num,
            #tmpkeys.idunionlocal,
            CASE
                WHEN taxes.Tk_Work_State != '' THEN
@@ -909,13 +738,11 @@ BEGIN
     INSERT #tmpbilling
     (
         idtimecard_header,
-        --idclient_prod_job_num,
         idunionlocal,
         billing_state,
         fee_wcomp
     )
     SELECT #tmpkeys.idtimecard_header,
-           --COALESCE(wc.Client_Prod_Job_Num_Id, #tmpkeys.idclient_prod_job_num, 0) AS idclient_prod_job_num,
            #tmpkeys.idunionlocal,
            CASE
                WHEN wc.Tk_Work_State != '' THEN
@@ -963,13 +790,11 @@ BEGIN
     INSERT #tmpbilling
     (
         idtimecard_header,
-        -- idclient_prod_job_num,
         idunionlocal,
         billing_state,
         fee_adv
     )
     SELECT #tmpkeys.idtimecard_header,
-           -- COALESCE(ded.Client_Prod_Job_Num_Id, #tmpkeys.idclient_prod_job_num, 0) AS idclient_prod_job_num,
            #tmpkeys.idunionlocal AS idUnionLocal,
            CASE
                WHEN ded.Tk_Work_State != '' THEN
@@ -1013,7 +838,6 @@ BEGIN
     INSERT #tmpbilling
     (
         idtimecard_header,
-        -- idclient_prod_job_num,
         idunionlocal,
         billing_state,
         tax_fica,
@@ -1029,7 +853,6 @@ BEGIN
         fee_handling
     )
     SELECT #tmpkeys.idtimecard_header,
-           --   COALESCE(fee.Client_Prod_Job_Num_Id, #tmpkeys.idclient_prod_job_num, 0) AS idclient_prod_job_num,
            #tmpkeys.idunionlocal,
            CASE
                WHEN fee.Tk_Work_State != '' THEN
@@ -1080,7 +903,7 @@ BEGIN
             ON feeType.Overhead_Type_Id = OHType.Overhead_Type_Id
     WHERE ISNULL(OHType.Overhead_Type, 'SDI') != 'SDI'
     GROUP BY #tmpkeys.idtimecard_header,
-             --     COALESCE(fee.Client_Prod_Job_Num_Id, #tmpkeys.idclient_prod_job_num, 0),
+             COALESCE(fee.Client_Prod_Job_Num_Id, #tmpkeys.idclient_prod_job_num, 0),
              #tmpkeys.idunionlocal,
              CASE
                  WHEN fee.Tk_Work_State != '' THEN
@@ -1103,14 +926,12 @@ BEGIN
     INSERT #tmpbilling
     (
         idtimecard_header,
-        --  idclient_prod_job_num,
         idunionlocal,
         billing_state,
         fee_phw,
         fee_vac
     )
     SELECT #tmpkeys.idtimecard_header,
-           -- COALESCE(fringe.Client_Prod_Job_Num_Id, #tmpkeys.idclient_prod_job_num, 0) AS idclient_prod_job_num,
            #tmpkeys.idunionlocal,
            loc.Loc_State,
            SUM(   CASE
@@ -1149,7 +970,7 @@ BEGIN
             ON ISNULL(tcDay.Location_Id, tcHed.Location_Id) = loc.Location_Id
                AND loc.Is_Deleted = 0
     GROUP BY #tmpkeys.idtimecard_header,
-             -- COALESCE(fringe.Client_Prod_Job_Num_Id, #tmpkeys.idclient_prod_job_num, 0),
+             COALESCE(fringe.Client_Prod_Job_Num_Id, #tmpkeys.idclient_prod_job_num, 0),
              #tmpkeys.idunionlocal,
              loc.Loc_State;
 
@@ -1165,7 +986,6 @@ BEGIN
     DROP TABLE IF EXISTS #tmpkeysbatch;
     SELECT DISTINCT
            idbatch
-    --idclient_prod_job_num
     INTO #tmpkeysbatch
     FROM #tmpkeys;
 
@@ -1277,6 +1097,7 @@ BEGIN
 
 
     DROP TABLE IF EXISTS #fragg;
+
     SELECT cli.Client_Id,
            CASE
                WHEN ISNULL(clAddr.Production_Company, '') != '' THEN
@@ -1286,33 +1107,7 @@ BEGIN
            END AS Client_Name,
            ISNULL(cli.Am_Customer_Num, '') AS am_customer_num,
            CAST(inv.Invoice_Num AS VARCHAR(20)) AS Invoice_Num,
-           STUFF(
-           (
-               SELECT DISTINCT
-                      ',' + hType.Contract_Type
-               FROM CapsPay.Cl_Project proj2
-                   INNER JOIN CapsPay.Hg_Contract_Type hType
-                       ON proj2.Contract_Type_Id = hType.Contract_Type_Id
-               WHERE MAX(batch.Project_Id) = proj2.Project_Id
-               FOR XML PATH('')
-           ),
-           1,
-           1,
-           ''
-                ) AS client_type,
            '' AS Proj_Name,
-           STUFF(
-           (
-               SELECT DISTINCT
-                      ',' + Job_Number
-               FROM CapsPay.Cl_Project proj2
-               WHERE MAX(batch.Project_Id) = proj2.Project_Id
-               FOR XML PATH('')
-           ),
-           1,
-           1,
-           ''
-                ) AS job_number,
            CapsPay.fn_group_concat_invoices(MAX(inv_grp.Invoice_Group_Id)) AS invoice_numbers,
            CapsPay.fn_group_concat_batches(MAX(inv_grp.Invoice_Group_Id)) AS batches,
            MIN(#tmpkeys.min_work_date) AS min_work_date,
@@ -1349,6 +1144,7 @@ BEGIN
              ISNULL(cli.Am_Customer_Num, ''),
              CAST(inv.Invoice_Num AS VARCHAR(20))
     ORDER BY CAST(inv.Invoice_Num AS VARCHAR(20));
+
 
 
 
@@ -1430,45 +1226,45 @@ BEGIN
     --  ------------------
     --  output table
     --  ------------------
+
     DROP TABLE IF EXISTS #tresult;
     CREATE TABLE #tresult
     (
-        [Invoice_Num] VARCHAR(20),
-        [process_center_name] VARCHAR(45),
-        [Addr_Line_1] VARCHAR(30),
-        [Addr_Line_2] VARCHAR(30),
-        [Addr_City] VARCHAR(45),
-        [Addr_State] VARCHAR(15),
-        [Addr_Zip] VARCHAR(10),
-        [Addr_Country] VARCHAR(25),
-        [phone] VARCHAR(30),
-        [Client_Id] INT,
-        [am_customer_num] VARCHAR(15),
+        [Invoice_Num] VARCHAR(50),
+        [process_center_name] VARCHAR(50),
+        [Addr_Line_1] VARCHAR(50),
+        [Addr_Line_2] VARCHAR(50),
+        [Addr_City] VARCHAR(50),
+        [Addr_State] VARCHAR(50),
+        [Addr_Zip] VARCHAR(50),
+        [Addr_Country] VARCHAR(50),
+        [phone] VARCHAR(50),
+        [Client_Id] BIGINT,
+        [am_customer_num] VARCHAR(50),
         [Client_Name] VARCHAR(100),
-        [job_number] NVARCHAR(MAX),
-        [batches] VARCHAR(MAX),
+        [batches] VARCHAR(3000),
         [idInvoice_group] BIGINT,
         [pay_date] DATE,
-        [invoice_numbers] VARCHAR(MAX),
-        [taxable_gross] DECIMAL(38, 2),
-        [nontaxable_gross] DECIMAL(38, 2),
-        [corp_gross] DECIMAL(38, 2),
-        [total_gross] DECIMAL(38, 2),
-        [tax_FICA] DECIMAL(38, 2),
-        [tax_MEDI] DECIMAL(38, 2),
-        [tax_FUI] DECIMAL(38, 2),
-        [tax_SUI] DECIMAL(38, 2),
-        [fee_wcomp] DECIMAL(38, 2),
-        [fee_phw] DECIMAL(38, 2),
-        [fee_vac] DECIMAL(38, 2),
-        [fee_adv] DECIMAL(38, 2),
-        [fee_other] DECIMAL(38, 2),
-        [tax_other] DECIMAL(38, 2),
-        [fee_handling] DECIMAL(38, 2),
-        [UserName] VARCHAR(8000),
-        [order_by_1] VARCHAR(20),
-        [eor_name] VARCHAR(45),
-        [logo_path] VARCHAR(200)
+        [invoice_numbers] VARCHAR(3000),
+        [taxable_gross] DECIMAL(18, 2),
+        [nontaxable_gross] DECIMAL(18, 2),
+        [corp_gross] DECIMAL(18, 2),
+        [total_gross] DECIMAL(18, 2),
+        [tax_FICA] DECIMAL(18, 2),
+        [tax_MEDI] DECIMAL(18, 2),
+        [tax_FUI] DECIMAL(18, 2),
+        [tax_SUI] DECIMAL(18, 2),
+        [fee_wcomp] DECIMAL(18, 2),
+        [fee_phw] DECIMAL(18, 2),
+        [fee_vac] DECIMAL(18, 2),
+        [fee_adv] DECIMAL(18, 2),
+        [fee_other] DECIMAL(18, 2),
+        [tax_other] DECIMAL(18, 2),
+        [fee_handling] DECIMAL(18, 2),
+        [UserName] VARCHAR(150),
+        [order_by_1] VARCHAR(150),
+        [eor_name] VARCHAR(150),
+        [logo_path] VARCHAR(8000)
     );
 
 
@@ -1478,7 +1274,7 @@ BEGIN
            MAX(office.Process_Center_Name) AS process_center_name,
            MAX(ISNULL(CONVERT(VARCHAR, office.Addr_Line_1), '')) AS Addr_Line_1,
            MAX(ISNULL(CONVERT(VARCHAR, office.Addr_Line_2), '')) AS Addr_Line_2,
-           MAX(ISNULL((office.Addr_City), '')) AS Addr_City,
+           MAX(ISNULL(office.Addr_City, '')) AS Addr_City,
            MAX(ISNULL(office.Addr_State, '')) AS Addr_State,
            MAX(ISNULL(office.Addr_Zip, '')) AS Addr_Zip,
            MAX(ISNULL(office.Addr_Country, '')) AS Addr_Country,
@@ -1486,14 +1282,6 @@ BEGIN
            #fragg.Client_Id,
            #fragg.am_customer_num,
            #fragg.Client_Name,
-           --ISNULL(projnames.Proj_Name, '') AS proj_name,
-           #fragg.job_number,
-           --#tmpkeys.ideor_employee,
-           --#tmpkeys.ssn,
-           --CONCAT('x-', SUBSTRING(#tmpkeys.ssn, 6, 4)) AS SSN_masked,
-           --#tmpkeys.payee,
-           --loan_out.Corp_Name,
-           --loan_out.Fed_Id AS corp_number,
            #fragg.batches,
            MIN(inv_grp.Invoice_Group_Id) AS idInvoice_group,
            MIN(inv_grp.Pay_Date) AS pay_date,
@@ -1553,15 +1341,10 @@ BEGIN
                AND unionlocal.Is_Deleted = 0
         LEFT JOIN #temp_1 billing
             ON #tmpkeys.idtimecard_header = billing.idtimecard_header
-               --AND ISNULL(#tmpkeys.idclient_prod_job_num, 0) = ISNULL(billing.idclient_prod_job_num, 0)
                AND ISNULL(#tmpkeys.idunionlocal, 0) = ISNULL(billing.idunionlocal, 0)
         LEFT JOIN #temp_2 pcGross
             ON #tmpkeys.idtimecard_header = pcGross.idtimecard_header
-               --AND ISNULL(#tmpkeys.idclient_prod_job_num, 0) = ISNULL(pcGross.idclient_prod_job_num, 0)
                AND ISNULL(#tmpkeys.idunionlocal, 0) = ISNULL(pcGross.idunionlocal, 0)
-        --AND ISNULL(#tmpkeys.idScheduleOccupation,0) = ISNULL(pcGross.idScheduleOccupation,0)
-        LEFT JOIN CapsPay.Eo_Eor_Loan_Out_Corp loan_out
-            ON #tmpkeys.ideor_loan_out_corp = loan_out.Eor_Loan_Out_Corp_Id
         INNER JOIN #tmpinvoice
             ON inv.Invoice_Id = #tmpinvoice.idinvoice
         LEFT JOIN #fragg
@@ -1571,18 +1354,7 @@ BEGIN
              #fragg.Client_Id,
              #fragg.am_customer_num,
              #fragg.Client_Name,
-             #fragg.client_type,
-             --ISNULL(projnames.Proj_Name, ''),
-             #fragg.job_number,
-             #tmpkeys.ideor_employee,
-             #tmpkeys.ssn,
-             CONCAT('x-', SUBSTRING(#tmpkeys.ssn, 6, 4)),
-             #tmpkeys.payee,
-             loan_out.Corp_Name,
-             loan_out.Fed_Id,
              #fragg.batches,
-             --IIF(@P_Aggregate_By = 'CPJN', ISNULL(cliProd.Prod_Job_Num, ''), ''),
-             --IIF(@P_Aggregate_By = 'CPJN', ISNULL(cliProd.Description, ''), ''),
              cli.Client_Id;
 
 
@@ -1600,24 +1372,10 @@ BEGIN
            #fragg.Client_Id,
            #fragg.am_customer_num,
            #fragg.Client_Name,
-           --#fragg.client_type,
-           --ISNULL(projnames.Proj_Name, '') AS proj_name,
-           #fragg.job_number,
-           --MIN(#fragg.min_work_date) AS inv_min_work_date,
-           --MAX(#fragg.max_work_date) AS inv_max_work_date,
-           --0 AS ideor_employee,
-           --NULL AS SSN,
-           --NULL AS SSN_masked,
-           -- billing.fee_description,
-           --NULL AS corp_name,
-           --NULL AS corp_number,
            #fragg.batches,
            inv_grp.Invoice_Group_Id AS idInvoice_group,
            inv_grp.Pay_Date AS pay_date,
            #fragg.invoice_numbers,
-           --NULL AS union_id,
-           --MIN(#fragg.min_work_date) AS min_work_date,
-           --MAX(#fragg.max_work_date) AS max_work_date,
            0 AS taxable_gross,
            0 AS nontaxable_gross,
            0 AS corp_gross,
@@ -1635,7 +1393,6 @@ BEGIN
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_handling, 0))) AS fee_handling,
            @Username AS UserName,
            billing.Invoice_Num AS order_by_1,
-           --  'ZZZZ' AS order_by_2,
            eor.Corp_Name AS eor_name,
            CASE
                WHEN eor.Logo_Path IS NULL
@@ -1655,15 +1412,9 @@ BEGIN
             ON inv_grp.Invoice_Office_Id = office.Office_Id
         INNER JOIN CapsPay.Aa_Eor eor
             ON inv_grp.Eor_Id = eor.Eor_Id
-        --LEFT JOIN CapsPay.Cl_Client_Prod_Job_Num cliProd
-        --    ON billing.idclient_prod_job_num = cliProd.Client_Prod_Job_Num_Id
-        --       AND cliProd.Is_Deleted = 0
         INNER JOIN #fragg
             ON inv_grp.Client_Id = #fragg.Client_Id
                AND billing.Invoice_Num = #fragg.Invoice_Num
-    --LEFT JOIN #projnames projnames
-    --    ON projnames.aggregate_by_value = #fragg.aggregate_by_value
-    --       AND projnames.idclient = #fragg.idclient
     GROUP BY billing.Invoice_Num,
              office.Process_Center_Name,
              ISNULL(office.Addr_Line_1, ''),
@@ -1676,26 +1427,10 @@ BEGIN
              #fragg.Client_Id,
              #fragg.am_customer_num,
              #fragg.Client_Name,
-             --#fragg.client_type,
-             --ISNULL(projnames.Proj_Name, ''),
-             #fragg.job_number,
-             billing.fee_description,
              #fragg.batches,
              inv_grp.Invoice_Group_Id,
              inv_grp.Pay_Date,
              #fragg.invoice_numbers,
-             --CASE
-             --    WHEN @P_Aggregate_By = 'CPJN' THEN
-             --        ISNULL(CONVERT(VARCHAR, cliProd.Prod_Job_Num), '')
-             --    ELSE
-             --        ''
-             --END,
-             --CASE
-             --    WHEN @P_Aggregate_By = 'CPJN' THEN
-             --        ISNULL(CONVERT(VARCHAR, cliProd.Description), '')
-             --    ELSE
-             --        ''
-             --END,
              eor.Corp_Name,
              CASE
                  WHEN eor.Logo_Path IS NULL
@@ -1718,10 +1453,9 @@ BEGIN
            Addr_Zip,
            Addr_Country,
            phone,
-           Client_Id,
+           Client_Id AS idclient,
            am_customer_num,
            Client_Name,
-           job_number,
            batches,
            idInvoice_group,
            pay_date,
@@ -1763,7 +1497,6 @@ BEGIN
              Client_Id,
              am_customer_num,
              Client_Name,
-             job_number,
              batches,
              idInvoice_group,
              pay_date,
@@ -1774,7 +1507,8 @@ BEGIN
              logo_path
     ORDER BY pay_date DESC,
              Invoice_Num DESC;
-/*
+
+
 ----------------------------------------------------------------------------------------------------
 ---- Drop temporary tables if they exist
 --DROP TABLE IF EXISTS #tmpKeys;
@@ -1783,7 +1517,7 @@ BEGIN
 --DROP TABLE IF EXISTS #tmpExport;
 --DROP TABLE IF EXISTS #tmp_client_id;
 ----------------------------------------------------------------------------------------------------
-*/
+
 
 END;
 
