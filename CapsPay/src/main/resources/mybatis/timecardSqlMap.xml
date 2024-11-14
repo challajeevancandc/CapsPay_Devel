@@ -164,7 +164,8 @@
 			UPDATE  CapsPay.pa_batch
 			SET     batch_status = 'Open',
 			        updated_on = GETDATE(),
-			        updated_by = #{updateUser}
+			        updated_by = #{updateUser},
+					Submitted_Date_Time = null
 			WHERE   batch_id = #{batchId}
 			        AND ( batch_status IN ( 'Approved', 'Completed', 'Submitted' )
 			              OR batch_status NOT IN ( 'Invoiced' )
@@ -178,7 +179,8 @@
 			SET     batch_status = 'Open',
 				    is_rxd_from_client = 0,
 			        updated_on = GETDATE(),
-			        updated_by = #{updateUser}
+			        updated_by = #{updateUser},
+					Submitted_Date_Time = null
 			WHERE   batch_id = #{batchId}
 			        AND batch_status NOT IN ( 'Invoiced' ); 
 			        
@@ -191,7 +193,8 @@
 				    is_rxd_from_client = 0,
 			        updated_on = GETDATE(),
 			        updated_by = #{updateUser},
-			        is_reviewed = 0
+			        is_reviewed = 0,
+					Submitted_Date_Time = null
 			WHERE   batch_id = #{batchId}
 			        AND batch_status NOT IN ( 'Invoiced' ); 
   	</update>
@@ -237,7 +240,8 @@
 		SET     batch_status = 'Completed',
 		        is_rxd_from_client = 0,
 		        updated_on = GETDATE(),
-		        updated_by = #{updateUser}
+		        updated_by = #{updateUser},
+				payroll_soruce_id = 1
 		WHERE   batch_id = #{batchId}; 
 		     
      </update>
@@ -714,13 +718,9 @@
 	 
 	 <update id="updateSubmittedDateInBatch" parameterType = "java.lang.Long">
 	 	UPDATE pa
-		SET    pa.Submitted_Date_Time = (SELECT MAX(tch.created_on)
-		                                 FROM   CapsPay.Tc_Timecard_Header tch
-		                                 WHERE  tch.is_deleted = 0
-		                                        AND tch.batch_id = #{batchId})
+		SET    pa.Submitted_Date_Time = GETDATE()
 		FROM   CapsPay.Pa_Batch pa
 		WHERE  pa.batch_id = #{batchId}
-		       AND pa.submitted_date_time IS NULL 
 	 </update>
 	 
 	 <select id="getSSNListForCloneTimecards" parameterType="java.util.Map" resultType = "com.capspay.dto.eor.EorEmployeeCloneSSNListDto">
