@@ -1416,12 +1416,48 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.currentForm = me.lookupReference('hourcardForm');
 		me.currentGrid = me.lookupReference('hourcardGrid');
 		var hourcardGrossSelection = me.lookupReference('hourcardGrid').getSelection();
+		var totalGrossCountInGrid = 0;
+		var totalFringeCountInGrid = 0;
+		var deleteGrossCount = 0;
+		var deleteFringeCount = 0;
 		if (hourcardGrossSelection != null) {
 			// me.isNew = false;
 			// Remove the hourcard gross
 			var hourcardGrossStore = me.lookupReference('hourcardGrid').getStore();
+			var totalGridLength = hourcardGrossStore.data.length;
+			for(var k=0; k < totalGridLength; k++){
+				var isFringe = me.fringeRecord(hourcardGrossStore.data.items[k].data);
+				if(me.isEnableFringes){
+					if (isFringe == true) {
+						totalFringeCountInGrid ++;
+					}else{
+						totalGrossCountInGrid ++;
+					}
+				}else {
+					if(isFringe == true) {
+						totalGrossCountInGrid++;
+					}else{
+						totalFringeCountInGrid++;
+					}
+
+				}
+			}
 			for (var i = 0; i < hourcardGrossSelection.length; i++) {
 				var hourcardGross = hourcardGrossSelection[i];
+				var isFringe = me.fringeRecord(hourcardGross.data);
+				if(me.isEnableFringes){
+					if (isFringe == true) {
+						deleteFringeCount ++;
+					}else{
+						deleteGrossCount ++;
+					}
+				}else {
+					if(isFringe == true) {
+						deleteGrossCount++;
+					}else{
+						deleteFringeCount++;
+					}
+				}
 				var recordIndex = hourcardGrossStore.indexOf(hourcardGross);
 				if (hourcardGross.get('timecardGrossId') > 0) {
 					hourcardGross.set('deleted', 1);
@@ -1449,8 +1485,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					}
 				}
 			}
-			var count = hourcardGrossStore.getCount();
-			count > 0 ? me.lookupReference('saveHourcardButton').enable() : me.lookupReference('saveHourcardButton').disable();
+			var totalCount = totalGrossCountInGrid-deleteGrossCount;
+			totalCount >0 ? me.lookupReference('saveHourcardButton').enable() : me.lookupReference('saveHourcardButton').disable();
 			me.setDefaultValues(false, false);
 			me.setTotals(hourcardGrossStore, true);
 			me.renderColor();
