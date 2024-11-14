@@ -1,5 +1,6 @@
 package com.capspay.controller.gtn;
 
+import com.capspay.model.gtn.InvoiceGroup;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.GtnConstants.PENSION_BATCH;
 import static com.capspay.utils.GtnConstants.PROCESSED;
@@ -573,8 +574,8 @@ public class GtnController  extends ErrorHandlingController {
 								invoiceGroupData.setCheckPrintDate(DateUtil.parseDate(printJobs.get(0).getCheckPrintDate()));
 								invoiceGroupData.setUpdateUser(printJobs.get(0).getUserId());
 								invoiceGroupData.setStatus(GtnConstants.PROCESSED);
-								invoiceGroupData.isChecksPrinted(1);
-								invoiceGroupData.isReadyToPrint(0);
+								invoiceGroupData.setIsChecksPrinted(1);
+								invoiceGroupData.setIsReadyToPrint(0);
 								invoiceGroupData.setUpdatedOn(new Date());
 							}
 							preInvoiceAuditService.saveOrUpdateInvoiceGroup(invoiceGroupData);

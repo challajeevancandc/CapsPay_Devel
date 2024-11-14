@@ -789,8 +789,8 @@ public class ConsumerProcessService {
 					invoiceGroupData.setCheckPrintDate(DateUtil.parseDate(DateUtil.getCurrentDate()));
 					invoiceGroupData.setUpdateUser(printJobs.get(0).getUserId());
 					invoiceGroupData.setStatus(GtnConstants.PROCESSED);
-					invoiceGroupData.isChecksPrinted(1);
-					invoiceGroupData.isReadyToPrint(0);
+					invoiceGroupData.setIsChecksPrinted(1);
+					invoiceGroupData.setIsReadyToPrint(0);
 					invoiceGroupData.setUpdatedOn(new Date());
 				}
 			}
