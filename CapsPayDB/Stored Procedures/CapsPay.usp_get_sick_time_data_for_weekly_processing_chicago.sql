@@ -26,7 +26,7 @@ AS
       IF OBJECT_ID('tempdb..#tmp_final_rows') IS NOT NULL
         DROP TABLE #tmp_final_rows
 
-      IF ISNULL(@P_Invoice_Group_Ids, '0') = '0'
+      IF isnull(@P_Invoice_Group_Ids, '0') = '0'
           OR @P_Invoice_Group_Ids = ''
         SET @P_Invoice_Group_Ids = NULL;
 
@@ -64,7 +64,7 @@ AS
                  tcg.work_end_date,
                  tcg.schedule_occupation_id,
                  tcg.pay_type_code,
-                 tcg.actual_work_hours,
+				 tcg.actual_work_hours,
                  CASE
                    WHEN EXISTS(SELECT 1
                                FROM   #tmp_sick_accrual_rule sickRule
@@ -135,14 +135,14 @@ AS
       LEFT JOIN  CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                AND tcha.is_deleted = 0
       INNER JOIN CapsPay.tc_timecard_gross tcg WITH ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
-                                                                  AND tcg.is_deleted = 0 --AND tcg.Work_State='CA'
+                                                                  AND tcg.is_deleted = 0
       INNER JOIN CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                         AND pb.is_deleted = 0
       INNER JOIN CapsPay.Cl_Project cpl ON cpl.project_id = pb.project_id
                                            AND cpl.is_deleted = 0
       INNER JOIN CapsPay.Cl_Project_Location loc WITH ( NOLOCK ) ON loc.project_location_id = COALESCE(tcg.project_location_id, tch.project_location_id)
                                                                     AND loc.is_deleted = 0
-	INNER JOIN CapsPay.Su_Location suloc ON suloc.Location_Id = loc.Location_Id AND suloc.Is_Deleted=0
+	  INNER JOIN CapsPay.Su_Location suloc ON suloc.Location_Id = loc.Location_Id AND suloc.Is_Deleted=0
 	--AND suloc.Loc_Code='CA-WEHO'
       INNER JOIN CapsPay.Pr_Pay_Type pt WITH ( NOLOCK ) ON pt.pay_type_id = tcg.pay_type_id
                                                            AND pt.is_deleted = 0
@@ -250,7 +250,7 @@ AS
       LEFT JOIN  CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                AND tcha.is_deleted = 0
       INNER JOIN CapsPay.tc_timecard_gross tcg WITH ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
-                                                                  AND tcg.is_deleted = 0 --AND tcg.Work_State='CA'
+                                                                  AND tcg.is_deleted = 0
                                                                   AND YEAR(tcg.work_start_date) = (SELECT CASE
                                                                                                             WHEN iteration = 1
                                                                                                                  AND prev_data = 1 THEN
@@ -265,7 +265,7 @@ AS
                                            AND cpl.is_deleted = 0
       INNER JOIN CapsPay.Cl_Project_Location loc WITH ( NOLOCK ) ON loc.project_location_id = COALESCE(tcg.project_location_id, tch.project_location_id)
                                                                     AND loc.is_deleted = 0
-	INNER JOIN CapsPay.Su_Location suloc ON suloc.Location_Id = loc.Location_Id AND suloc.Is_Deleted=0
+	  INNER JOIN CapsPay.Su_Location suloc ON suloc.Location_Id = loc.Location_Id AND suloc.Is_Deleted=0
 	--AND suloc.Loc_Code='CA-WEHO'
       INNER JOIN CapsPay.Pr_Pay_Type pt WITH ( NOLOCK ) ON pt.pay_type_id = tcg.pay_type_id
                                                            AND pt.is_deleted = 0
@@ -296,7 +296,8 @@ AS
                                           state
                                    FROM   #tmp_sick_accrual_rule
                                    WHERE  is_active = 1
-                                          AND is_deleted = 0);
+                                          AND is_deleted = 0)
+                 AND pt.pay_type NOT IN ('SICK', '91', '432', '328', '004');
 
       INSERT INTO #zz_hourly_cards_list
       SELECT     tcg.timecard_header_id,
@@ -375,14 +376,14 @@ AS
       LEFT JOIN  CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                AND tcha.is_deleted = 0
       INNER JOIN CapsPay.tc_timecard_gross tcg WITH ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
-                                                                  AND tcg.is_deleted = 0 --AND tcg.Work_State='CA'
+                                                                  AND tcg.is_deleted = 0
       INNER JOIN CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                         AND pb.is_deleted = 0
       INNER JOIN CapsPay.Cl_Project cpl ON cpl.project_id = pb.project_id
                                            AND cpl.is_deleted = 0
       INNER JOIN CapsPay.Cl_Project_Location loc WITH ( NOLOCK ) ON loc.project_location_id = COALESCE(tcg.project_location_id, tch.project_location_id)
                                                                     AND loc.is_deleted = 0
-	INNER JOIN CapsPay.Su_Location suloc ON suloc.Location_Id = loc.Location_Id AND suloc.Is_Deleted=0
+	  INNER JOIN CapsPay.Su_Location suloc ON suloc.Location_Id = loc.Location_Id AND suloc.Is_Deleted=0
 	--AND suloc.Loc_Code='CA-WEHO'
       INNER JOIN CapsPay.Pr_Pay_Type pt WITH ( NOLOCK ) ON pt.pay_type_id = tcg.pay_type_id
                                                            AND pt.is_deleted = 0
@@ -446,8 +447,8 @@ AS
                                                 AND sickRule.clientid IS NULL))
                                       AND tcg.work_start_date >= sickRule.effective_date) THEN
                      tcg.sick_time_hours
-                   ELSE
-                     0
+											   ELSE
+												   0
                  END AS worked_hours,
                  --CASE
                  --  WHEN (tcg.work_start_date >= sickRule.effective_date) THEN
@@ -527,7 +528,7 @@ AS
                                                              preyear
                                                            ELSE
                                                              curyear
-                                                         END
+										   END
                                                   FROM   #tmpyear)
                  AND loc.state IN (SELECT DISTINCT
                                           state
@@ -912,14 +913,14 @@ DROP TABLE IF EXISTS #tmp_sick_rule_effective_date
         tcg.work_start_date,
         tcg.work_end_date;
 
- UPDATE Tcg
+          UPDATE Tcg
           SET    tcg.rule_id = sickrule.rule_id,
                  tcg.client_sick_time_rule_id = COALESCE(tcg.client_sick_time_rule_id,client.client_sick_time_rule_id),
                  tcg.client_employee_sick_time_accrual_id = COALESCE(tcg.client_employee_sick_time_accrual_id,clientemployee.client_employee_sick_time_accrual_id),
                  tcg.pool_sick_time_accrual_rule_id = COALESCE(tcg.pool_sick_time_accrual_rule_id,sickpool.pool_sick_time_accrual_rule_id),
                  tcg.rehired_days = COALESCE(tcg.rehired_days,sickpool.Rehired_Days,clientemployee.Rehired_Days,client.Rehired_Days,sickrule.rehired_days),
                  tcg.is_carry_on_rehire = COALESCE(tcg.is_carry_on_rehire,sickpool.Is_Carry_On_Rehire,clientemployee.Is_Carry_On_Rehire,client.Is_Carry_On_Rehire,sickrule.is_carry_on_rehire)
-	  FROM   #zz_hourly_cards_list tcg
+          FROM   #zz_hourly_cards_list tcg
                  INNER JOIN #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.work_state
                                                                AND sickRule.is_deleted = 0
                                                                AND sickrule.is_active = 1
@@ -953,14 +954,14 @@ DROP TABLE IF EXISTS #tmp_sick_rule_effective_date
                                                                         AND EXISTS (SELECT 1
 																		FROM  #tmp_main_sick_accrual_rule sr
 																		WHERE sickRule.rule_id=sr.rule_id AND sr.rule_name='IL CHICAGO PAID LEAVE')
- UPDATE Tcg
+          UPDATE Tcg
           SET    tcg.rule_id = sickrule.rule_id,
                  tcg.client_sick_time_rule_id = COALESCE(tcg.client_sick_time_rule_id,client.client_sick_time_rule_id),
                  tcg.client_employee_sick_time_accrual_id = COALESCE(tcg.client_employee_sick_time_accrual_id,clientemployee.client_employee_sick_time_accrual_id),
                  tcg.pool_sick_time_accrual_rule_id = COALESCE(tcg.pool_sick_time_accrual_rule_id,sickpool.pool_sick_time_accrual_rule_id),
                  tcg.rehired_days = COALESCE(tcg.rehired_days,sickpool.Rehired_Days,clientemployee.Rehired_Days,client.Rehired_Days,sickrule.rehired_days),
                  tcg.is_carry_on_rehire = COALESCE(tcg.is_carry_on_rehire,sickpool.Is_Carry_On_Rehire,clientemployee.Is_Carry_On_Rehire,client.Is_Carry_On_Rehire,sickrule.is_carry_on_rehire)
-	  FROM   #zz_hourly_cards_list tcg
+      FROM   #zz_hourly_cards_list tcg
                  INNER JOIN #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.work_state
                                                                AND sickRule.is_deleted = 0
                                                                AND sickrule.is_active = 1
@@ -1036,7 +1037,7 @@ DROP TABLE IF EXISTS #tmp_sick_rule_effective_date
 															   AND EXISTS (SELECT 1
 																		FROM  #tmp_main_sick_accrual_rule sr
 																		WHERE sickRule.rule_id=sr.rule_id AND sr.rule_name='IL CHICAGO PAID LEAVE')
-       UPDATE Tcg
+      UPDATE Tcg
           SET    tcg.rule_id = sickrule.rule_id,
                  tcg.client_sick_time_rule_id = COALESCE(tcg.client_sick_time_rule_id,client.client_sick_time_rule_id),
                  tcg.client_employee_sick_time_accrual_id = COALESCE(tcg.client_employee_sick_time_accrual_id,clientemployee.client_employee_sick_time_accrual_id),
