@@ -2069,31 +2069,45 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							// Saving Project Location
 							if (!locationId.isEmpty()) {
 								if (locationId.size() == 1) {
-									ProjectLocationDto projectLocationDto = new ProjectLocationDto();
-									projectLocationDto.setState(homeState.getState());
-									projectLocationDto.setCity(homeState.getCity());
-									projectLocationDto.setLocationId(locationId.get(0));
-									projectLocationDto.setCountry(homeState.getCountry());
-									projectLocationDto.setZip(homeState.getZip());
-									projectLocationDto.setProjectId(homeState.getProjectId());
-									projectLocationDto.setUpdateUser(homeState.getUpdateUser());
-									projectLocationDto.setSource(SourceUtil.getSourceByValue(11));
-									projectLocationDto.setDeleted(0);
-									projectLocationDto = projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
-									projectLocationCreatedDto = projectLocationDto;
-									commonDao.saveAPILog("validateHomeStateForBatchDefault", "Validate HomeState", "Project location created "+ projectLocationDto.getProjectLocationId(), homeState.getUpdateUser().toString());
-									if (!CommonUtil.nullCheck(projectLocationDto.getMessage()).isEmpty()) {
-										homeState.setIsError(1);
-										homeState.setErrorMessage(projectLocationDto.getMessage());
+									// Checking if location exists in contract work location
+									Map<String, Object> isLocationExistsInContractWorkLocation = hourTimecardDao.isLocationExistsInContractWorkLocation(homeState.getProjectId(), locationId.get(0));
+									if (isLocationExistsInContractWorkLocation != null && !isLocationExistsInContractWorkLocation.isEmpty()) {
+										Integer setupExists = (Integer) isLocationExistsInContractWorkLocation.get("setupExists");
+										String locationCode = (String) isLocationExistsInContractWorkLocation.get("locationCode");
+										if (setupExists == 0) {
+											homeState.setIsError(1);
+											homeState.setErrorMessage("This Location '"+locationCode+"' is not part of Contract Work Location");
+										} else {
+											ProjectLocationDto projectLocationDto = new ProjectLocationDto();
+											projectLocationDto.setState(homeState.getState());
+											projectLocationDto.setCity(homeState.getCity());
+											projectLocationDto.setLocationId(locationId.get(0));
+											projectLocationDto.setCountry(homeState.getCountry());
+											projectLocationDto.setZip(homeState.getZip());
+											projectLocationDto.setProjectId(homeState.getProjectId());
+											projectLocationDto.setUpdateUser(homeState.getUpdateUser());
+											projectLocationDto.setSource(SourceUtil.getSourceByValue(11));
+											projectLocationDto.setDeleted(0);
+											projectLocationDto = projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
+											projectLocationCreatedDto = projectLocationDto;
+											commonDao.saveAPILog("validateHomeStateForBatchDefault", "Validate HomeState", "Project location created "+ projectLocationDto.getProjectLocationId(), homeState.getUpdateUser().toString());
+											if (!CommonUtil.nullCheck(projectLocationDto.getMessage()).isEmpty()) {
+												homeState.setIsError(1);
+												homeState.setErrorMessage(projectLocationDto.getMessage());
+											} else {
+												homeState.setLocationId(projectLocationDto.getLocationId());
+												homeState.setProjectLocationId(projectLocationDto.getProjectLocationId());
+												homeState.setState(projectLocationDto.getState());
+												homeState.setGeoCode(projectLocationDto.getGeocode());
+												homeState.setCountry(projectLocationDto.getCountry());
+												homeState.setZip(projectLocationDto.getZip());
+												homeState.setIsError(0);
+												isProjectLocationCreated = 1;
+											}
+										}
 									} else {
-										homeState.setLocationId(projectLocationDto.getLocationId());
-										homeState.setProjectLocationId(projectLocationDto.getProjectLocationId());
-										homeState.setState(projectLocationDto.getState());
-										homeState.setGeoCode(projectLocationDto.getGeocode());
-										homeState.setCountry(projectLocationDto.getCountry());
-										homeState.setZip(projectLocationDto.getZip());
-										homeState.setIsError(0);
-										isProjectLocationCreated = 1;
+										homeState.setIsError(1);
+										homeState.setErrorMessage("No Contract Work Location found for this project : " + homeState.getProjectId());
 									}
 								} else {
 									homeState.setIsError(1);
