@@ -612,13 +612,12 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					style: 'color: blue',
 					reference: 'payPeriodStartDateDay',
 				}]
-			},{
+		},{
 				xtype : 'checkbox',
 				fieldLabel : 'Check per Timecard',
 				inputValue : 1,
 				uncheckedValue : 0,
 				flex : 1,
-				checked : true,
 				margin : '0 0 0 0',
 				name : 'isPaySheetPerTimecard',
 				reference : 'isPaySheetPerTimecard'
