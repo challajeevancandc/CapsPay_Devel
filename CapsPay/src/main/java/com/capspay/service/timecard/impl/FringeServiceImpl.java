@@ -2279,13 +2279,16 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 						fringeDetails.setUpdateUser(userId);
 
 						TimecardHeaderDto timecard = fringeDao.fetchTimecardHeaderDataById(timecardHeaderId);
-						if (timecard.getTimecardTypeId() == 5) {
-							//Write "Pay To Employee" Fringe Rows to Pay Card Gross using tc_employee_fringe_to_pc_pay_card_gross_insert
-							fringeDao.insertPayCardGrossForEmployeeFringe(fringeDetails);
-							fringeDao.refreshTimecardHeader(timecard);
-						} else {
-							//Write "Pay To Employee" Fringe Rows to Pay Card Gross using sp_accept_batch
-							//sqlMapper.insert("TcFringeSqlMap.insertPayCardGross", fringeDetails);
+						if(timecard!=null) {
+							if ("5".equals(CommonUtil.nullCheck(timecard.getTimecardTypeId()))) {
+								//Write "Pay To Employee" Fringe Rows to Pay Card Gross using tc_employee_fringe_to_pc_pay_card_gross_insert
+								fringeDao.insertPayCardGrossForEmployeeFringe(fringeDetails);
+								fringeDao.refreshTimecardHeader(timecard);
+							} else {
+								//Write "Pay To Employee" Fringe Rows to Pay Card Gross using sp_accept_batch
+								//sqlMapper.insert("TcFringeSqlMap.insertPayCardGross", fringeDetails);
+								commonDao.saveAPILog(methodName,"calculateFringes" + timecardHeaderId, "Timecard details are not found", String.valueOf(userId));
+							}
 						}
 					}
 				}

@@ -66,6 +66,7 @@ public class AuditReportUtil {
 		if(!"".equalsIgnoreCase(CommonUtil.nullCheck(parameters.get("userViewable")))){
 			auditRow.setUserViewable(parameters.get("userViewable").equals("1"));
 		}
+		auditRow.setReportParams(buildParametersToSV(parameters, parameters.keySet()));
 		auditRow.setCreatedOn(new Date());
 		auditRow.setViewedCount(0);
 

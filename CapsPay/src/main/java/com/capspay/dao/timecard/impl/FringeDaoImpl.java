@@ -10,6 +10,7 @@ import java.util.Map;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.capspay.utils.CommonUtil;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -97,9 +98,12 @@ public class FringeDaoImpl implements FringeDao {
 	public boolean getContractCalculateFringes(long timecardHeaderId) {
 		logger.info("FringeDaoImpl -> getContractCalculateFringes");
 		boolean result = true;
-		int contractCalculateFringes = 0;
+		Integer contractCalculateFringes = 0;
 		contractCalculateFringes = sessionTemplate.selectOne("fringeSqlMap.getContractCalculateFringes", timecardHeaderId);
-		if(contractCalculateFringes != 1){
+		if(contractCalculateFringes == null){
+			contractCalculateFringes=0;
+		}
+		if(CommonUtil.nullCheck(contractCalculateFringes) != 1){
 			result = false;
 		}
 		return result;

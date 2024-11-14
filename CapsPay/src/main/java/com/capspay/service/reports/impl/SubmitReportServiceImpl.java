@@ -684,7 +684,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 		// Insert initial row in the database
 		ReportAuditDto auditRow = AuditReportUtil.buildInitialAuditRow(parameters);
-		auditRow = AuditReportUtil.buildParametersToAuditRow(parameters);
 		if (useOutPath && auditRow != null) {
 			SubmitReportAuditDto reportAudit = new SubmitReportAuditDto();
 			BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
@@ -1042,7 +1041,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 		// Insert initial row in the database
 		ReportAuditDto auditRow = AuditReportUtil.buildInitialAuditRow(parameters);
-		auditRow = AuditReportUtil.buildParametersToAuditRow(parameters);
 		auditRow.setFileExt(reportFormatParameter.toLowerCase());
 		if (useOutPath && auditRow != null) {
 			SubmitReportAuditDto reportAudit = new SubmitReportAuditDto();
