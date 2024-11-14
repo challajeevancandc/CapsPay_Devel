@@ -357,18 +357,18 @@ AS
                        'WEHO (SICK)' WHEN sick.Rule_Name='CA WEST HOLLYWOOD COMPENSATED PTO' THEN
 					    'WEHO (PTO)' WHEN sick.Rule_Name='CA WEST HOLLYWOOD UNCOMPENSATED LEAVE'
 						THEN 'WEHO (UCL)' ELSE s_data.city END AS city ,
-                        s_data.total_worked_hours AS workedHours ,
-                        s_data.total_sick_time_availble AS totalHoursAccrued ,
-                        IIF(( ( s_data.prev_year_sick_time_available
+                        ISNULL(s_data.total_worked_hours,0.00) AS workedHours ,
+                        ISNULL(s_data.total_sick_time_availble,0.00) AS totalHoursAccrued ,
+                        ISNULL(IIF(( ( s_data.prev_year_sick_time_available
                                 + s_data.total_sick_time_availble ) > COALESCE(sick.available_balance_cap,
                                                               0.00)
                               AND COALESCE(sick.available_balance_cap, 0.00) != 0
                             ), COALESCE(sick.available_balance_cap, 0.00)
                         - s_data.total_sick_time_taken, s_data.prev_year_sick_time_available
                         + s_data.total_sick_time_availble
-                        - s_data.total_sick_time_taken) AS totalSickTimeAvailable ,
-                        s_data.total_sick_time_taken AS totalSickTimeTaken ,
-                        s_data.prev_year_sick_time_available AS remainingSickTime ,
+                        - s_data.total_sick_time_taken),0.00) AS totalSickTimeAvailable ,
+                        ISNULL(s_data.total_sick_time_taken,0.00) AS totalSickTimeTaken ,
+                        ISNULL(s_data.prev_year_sick_time_available,0.00) AS remainingSickTime ,
                         emp_master.Last_Name AS lastName ,
                         emp_master.First_Name AS firstName ,
                         cl.Client_Name AS clientName ,
@@ -407,18 +407,18 @@ AS
                        'WEHO (SICK)' WHEN sick.Rule_Name='CA WEST HOLLYWOOD COMPENSATED PTO' THEN
 					    'WEHO (PTO)' WHEN sick.Rule_Name='CA WEST HOLLYWOOD UNCOMPENSATED LEAVE'
 						THEN 'WEHO (UCL)' ELSE s_data.city END AS city ,
-                        s_data.total_worked_hours AS workedHours ,
-                        s_data.total_sick_time_availble AS totalHoursAccrued ,
-                        IIF(( ( s_data.prev_year_sick_time_available
+                        ISNULL(s_data.total_worked_hours,0.00) AS workedHours ,
+                        ISNULL(s_data.total_sick_time_availble,0.00) AS totalHoursAccrued ,
+                        ISNULL(IIF(( ( s_data.prev_year_sick_time_available
                                 + s_data.total_sick_time_availble ) > COALESCE(sick.available_balance_cap,
                                                               0.00)
                               AND COALESCE(sick.available_balance_cap, 0.00) != 0
                             ), COALESCE(sick.available_balance_cap, 0.00)
                         - s_data.total_sick_time_taken, s_data.prev_year_sick_time_available
                         + s_data.total_sick_time_availble
-                        - s_data.total_sick_time_taken) AS totalSickTimeAvailable ,
+                        - s_data.total_sick_time_taken),0.00) AS totalSickTimeAvailable ,
                         s_data.total_sick_time_taken AS totalSickTimeTaken ,
-                        s_data.prev_year_sick_time_available AS remainingSickTime ,
+                        ISNULL(s_data.prev_year_sick_time_available,0.00) AS remainingSickTime ,
                         emp_master.Last_Name AS lastName ,
                         emp_master.First_Name AS firstName ,
                         cl_sick_pool.Pool_Name AS clientName ,
