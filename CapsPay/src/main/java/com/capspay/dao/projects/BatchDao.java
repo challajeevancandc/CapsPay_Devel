@@ -131,6 +131,6 @@ public interface BatchDao {
 
 	List<TimecardPaidGrossHeaderDto> checkForExistingTimecards(Long batchId);
 
-	Integer isWhiteListed(Integer projectId);
+	Integer isProjectWhiteListed(Integer projectId);
 
 }

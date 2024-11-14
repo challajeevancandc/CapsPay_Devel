@@ -620,9 +620,9 @@ public class BatchDaoImpl implements BatchDao {
 
 
 	@Override
-	public Integer isWhiteListed(Integer projectId) {
+	public Integer isProjectWhiteListed(Integer projectId) {
 		logger.info("BatchDaoImpl -> isWhiteListed projectId: "+projectId);
-		return sessionTemplate.selectOne("batchSqlMap.isWhiteListed", projectId);
+		return sessionTemplate.selectOne("batchSqlMap.isProjectWhiteListed", projectId);
 	}
 
 }
