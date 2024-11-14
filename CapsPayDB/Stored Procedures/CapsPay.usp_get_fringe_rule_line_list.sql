@@ -68,7 +68,8 @@ AS
 						 t1.Is_HNW_Do_Not_Calculate AS IsHNWDoNotCalculate,
 						 t3.max_units_weekly AS maxUnitsPerWeek,
 						 t1.Is_Info_Only AS isInfoOnly,
-                         t3.is_show_on_check_stub AS isShowOnCheckStub
+                         t3.is_show_on_check_stub AS isShowOnCheckStub,
+						 t3.Is_Shift AS isShift
           FROM            CapsPay.Fr_Fringe_Line t1 WITH (NOLOCK)
           INNER JOIN      CapsPay.Fr_Fringe_Type t2 WITH (NOLOCK) ON t1.fr_fringe_type_id = t2.fr_fringe_type_id
           INNER JOIN      CapsPay.Fr_Fringe_Line_Detail t3 WITH (NOLOCK) ON t3.fr_fringe_line_id = t1.fr_fringe_line_id

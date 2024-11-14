@@ -1,4 +1,3 @@
-
 Ext.define('CapsPay.model.rules.FringeLineDetailWelfareDays', {
     extend : 'Ext.data.Model',
     idProperty : 'fringeLineDetailWelfareDayId',
