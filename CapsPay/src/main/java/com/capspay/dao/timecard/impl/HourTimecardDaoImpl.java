@@ -388,4 +388,13 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 		List<ProjectLocationDto> projectLocationDetails = this.sessionTemplate.selectList("hourTimecardSqlMap.getProjectLocationIdByZipCode", params);
 		return projectLocationDetails;
 	}
+
+	@Override
+	public Map<String, Object> isLocationExistsInContractWorkLocation (Integer projectId, Integer locationId) {
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("projectId", projectId);
+		params.put("locationId", locationId);
+		Map<String, Object> exists = this.sessionTemplate.selectOne("hourTimecardSqlMap.isLocationExistsInContractWorkLocation", params);
+		return exists;
+	}
 }

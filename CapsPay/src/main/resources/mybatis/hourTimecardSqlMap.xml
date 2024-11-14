@@ -594,4 +594,45 @@
 		  	AND cpl.Zip = #{zip}
 		  	AND cpl.Is_Deleted = 0;
 	</select>
-    </mapper>
+	<select id="isLocationExistsInContractWorkLocation" parameterType="java.util.Map" resultType="java.util.Map">
+		;WITH locationSetup
+				  AS (   SELECT
+							 1 AS LocSetup
+		 WHERE
+			 EXISTS
+			 (
+				 SELECT
+				 1
+				 FROM
+						 CapsPay.Cl_Project proj WITH(NOLOCK)
+				 JOIN
+						 CapsPay.Cl_Client_Contract clcont WITH(NOLOCK)
+						 ON proj.Client_Id = clcont.Client_Id
+					   AND clcont.Is_Deleted = 0
+				 JOIN
+						 CapsPay.Hg_Contract cont WITH(NOLOCK)
+						 ON clcont.Contract_Id = cont.Contract_Id
+					   AND cont.Is_Deleted = 0
+					   AND proj.Contract_Type_Id = cont.Contract_Type_Id
+				 JOIN
+						 CapsPay.Hg_Contract_Work_Location contwl WITH(NOLOCK)
+						 ON contwl.Contract_Id = cont.Contract_Id
+					   AND contwl.Is_Deleted = 0
+				 WHERE
+						 proj.Project_Id = #{projectId}
+					   AND contwl.Location_Id = #{locationId}
+					   AND proj.Is_Deleted = 0
+			 ))
+		SELECT
+				loc.Loc_Code AS locationCode,
+				ISNULL(setup.LocSetup, 0) AS setupExists
+		FROM
+				CapsPay.Su_Location loc WITH(NOLOCK)
+					LEFT JOIN
+				locationSetup       setup
+				ON 1 = 1
+		WHERE
+				loc.Is_Deleted = 0
+			  AND loc.Location_Id = #{locationId}
+	</select>
+</mapper>
