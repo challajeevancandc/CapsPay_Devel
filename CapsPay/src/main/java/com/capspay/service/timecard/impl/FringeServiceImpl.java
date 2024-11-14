@@ -2250,7 +2250,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 							} else {
 								//Write "Pay To Employee" Fringe Rows to Pay Card Gross using sp_accept_batch
 								//sqlMapper.insert("TcFringeSqlMap.insertPayCardGross", fringeDetails);
-								commonDao.saveAPILog(methodName,"calculateFringes" + timecardHeaderId, "Inserting Pay Card Gross for Employee Fringe", String.valueOf(userId));
+								commonDao.saveAPILog(methodName,"calculateFringes" + timecardHeaderId, "Timecard details are not found", String.valueOf(userId));
 							}
 						}
 					}
