@@ -112,9 +112,9 @@ public class ConsumerProcessService {
 
 	@Autowired
 	ExecutorService customExecuterServicePaidGross;
-//
-//	@Autowired
-//	ExecutorService customExecuterServiceSubmitReport;
+
+	@Autowired
+	ExecutorService customExecuterServiceSubmitReport;
 
 	/***
 	 * Custom thread pool for parallel message process
@@ -191,6 +191,7 @@ public class ConsumerProcessService {
 	@Autowired
 	PayrollModificationsNotifierDao payrollModificationsNotifierDao;
 
+	@Autowired
 	InvoiceDao invoiceDao;
 
 	@Autowired
@@ -299,9 +300,9 @@ public class ConsumerProcessService {
 		}  else if(type.equals(ApplicationConstants.QUEUE_TYPE_PAIDGROSS)) {
 			threadPoolExecutor = (ThreadPoolExecutor)this.customExecuterServicePaidGross;
 		}
-		/*else if(type.equals(ApplicationConstants.QUEUE_TYPE_SUBMIT_REPORT)) {
+		else if(type.equals(ApplicationConstants.QUEUE_TYPE_SUBMIT_REPORT)) {
 			threadPoolExecutor = (ThreadPoolExecutor)this.customExecuterServiceSubmitReport;
-		}*/
+		}
 		return threadPoolExecutor;
 	}
 
