@@ -1623,6 +1623,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	@Override
 	@Transactional(propagation = Propagation.REQUIRED)
 	public void updateTimeCardStatus(TimecardPaidGrossHeaderDto timecardHeaderDto, Integer queueStatus) throws Exception {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		if(timecardHeaderDto != null) {
 			TimecardHeader timecardHeader = getEntityById(TimecardHeader.class, timecardHeaderDto.getTimecardHeaderId());
 			if(timecardHeader != null && queueStatus != null) {
@@ -1644,7 +1645,11 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 					timecardHeader.setPaidGross(new BigDecimal(0));
 				}
 				timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+			} else {
+				commonDao.saveAPILog(methodName, "UpdateTimecardStatus", "For Update Timecard Status  timecardHeader or queue Status is Empty", timecardHeaderDto.getUpdateUser()+"");
 			}
+		} else {
+			commonDao.saveAPILog(methodName, "UpdateTimecardStatus", "For Update Timecard Status  timecardHeaderDto is Empty", "");
 		}
 	}
 
