@@ -3,6 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
+
 CREATE PROCEDURE [CapsPay].[rp_wire_transaction]
 (
     @P_Office VARCHAR(45),
@@ -42,10 +43,8 @@ BEGIN
     DECLARE @Sql NVARCHAR(MAX);
     DECLARE @V_Param_String VARCHAR(8000);
 
-
-
     --  temp tables and variables
-    SET @P_Sortby = '1';
+   -- SET @P_Sortby =IIF(@P_Sortby='Employee','1','2') 
     SET @V_Param_String = '';
 
 	  IF @P_Is_Gtn_Process IS NULL
@@ -472,16 +471,20 @@ BEGIN
              user_name,
              parameters
     ORDER BY CASE
-                 WHEN @P_Sortby = 1 THEN
+                 WHEN @P_Sortby = 'Employee' THEN
                      tmp.last_name
                  ELSE
-                     NULL
-             END ASC,
+                     CONVERT(VARCHAR(100),tmp.Check_Number)
+             END ,
              CASE
-                 WHEN @P_Sortby = 1 THEN
+                 WHEN @P_Sortby = 'Employee' THEN
                      tmp.first_name
                  ELSE
-                     NULL
-             END ASC;
+                      CONVERT(VARCHAR(100),tmp.Check_Number)
+             END ;
 
 END;
+
+
+
+
