@@ -5325,15 +5325,15 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						//throw new Exception("Validation Failed : " + errMsg + " | " + capspayTrackingId + " | I9-A");
 						eorEmployeeDataDto.setMessage(errMsg);
 					}
+				} else if (eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("D")) {
+					eorEmployeeDataDto.setEmployeeStatus("A");
+					eorEmployeeDataDto.setIsCompletedI9Received(1);
+				} else if (eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("A")) {
+					eorEmployeeDataDto.setIsCompletedI9Received(1);
 				}
 				if(emptyString.equals(errMsg.trim()) && checkAddressFlag == 1){
 					String noteMsg = CommonUtil.nullCheck(i9FormData.getSource()).equalsIgnoreCase("IPCP") ? "The Address has been modified by " +i9FormData.getSource()+" in the batch : " + capspayTrackingId : "The Address has been modified by " +i9FormData.getSource();
 					this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), noteMsg);
-				}
-				if (eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("D")) {
-					eorEmployeeDataDto.setIsCompletedI9Received(0);
-				} else if (eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("A")) {
-					eorEmployeeDataDto.setIsCompletedI9Received(1);
 				}
 			}
 		}
