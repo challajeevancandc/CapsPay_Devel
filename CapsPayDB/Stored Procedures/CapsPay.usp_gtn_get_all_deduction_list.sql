@@ -3186,14 +3186,6 @@ BEGIN
                        AND a.workPeriod = t.workPeriod;
 
 
-            INSERT CapsPay.API_Log
-            (
-                Method_Name,
-                Step,
-                Created_On
-            )
-            VALUES
-            ('usp_gtn_get_all_deduction_list_Performance1', 5.1, GETDATE());
 
             IF EXISTS (SELECT 1 FROM #tmp_results WHERE description LIKE 'CANADA%')
             BEGIN
@@ -3228,15 +3220,6 @@ BEGIN
             END;
         END;
 
-
-        INSERT CapsPay.API_Log
-        (
-            Method_Name,
-            Step,
-            Created_On
-        )
-        VALUES
-        ('usp_gtn_get_all_deduction_list_Performance1', 6, GETDATE());
     END TRY
     BEGIN CATCH
         THROW;
