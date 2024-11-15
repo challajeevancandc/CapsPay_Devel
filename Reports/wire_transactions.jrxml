@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="report12" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="0d9dcc08-d5b0-4329-bd18-4d45a407ceec">
-	<property name="ireport.zoom" value="2.0"/>
+	<property name="ireport.zoom" value="3.0"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="pOffice" class="java.lang.String" isForPrompting="false">
@@ -24,10 +24,10 @@
 	<parameter name="pInvoice_to" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pBatch_from" class="java.lang.String" isForPrompting="false">
+	<parameter name="pBatch_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pBatch_to" class="java.lang.String" isForPrompting="false">
+	<parameter name="pBatch_to" class="java.lang.String">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pSSN_from" class="java.lang.String" isForPrompting="false">
@@ -42,13 +42,13 @@
 	<parameter name="pInvoiceDate_to" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pCheckDate_from" class="java.lang.String">
+	<parameter name="pCheckDate_from" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pCheckDate_to" class="java.lang.String">
+	<parameter name="pCheckDate_to" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pSortBy" class="java.lang.String">
+	<parameter name="pSortBy" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pPrintParams" class="java.lang.String" isForPrompting="false">
@@ -233,13 +233,6 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{last_name}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement uuid="038c29e1-c404-4cd7-9b2c-688838ad0225" x="178" y="1" width="124" height="18"/>
-				<textElement>
-					<font fontName="Times New Roman" size="8" isBold="false"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{first_name}]]></textFieldExpression>
-			</textField>
 			<textField pattern="MM/dd/yyyy">
 				<reportElement uuid="eeb5a47b-6a82-479d-868b-4df5ead5552d" x="302" y="1" width="47" height="18"/>
 				<textElement>
@@ -267,6 +260,13 @@
 					<font fontName="Times New Roman" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{Check_Number}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="93b16260-044e-4058-a745-2498365f054e" x="178" y="0" width="124" height="19"/>
+				<textElement>
+					<font fontName="Times New Roman" size="8" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{first_name}]]></textFieldExpression>
 			</textField>
 		</band>
 	</detail>
