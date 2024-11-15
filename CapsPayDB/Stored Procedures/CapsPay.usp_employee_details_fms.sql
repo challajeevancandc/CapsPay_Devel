@@ -24,6 +24,10 @@ AS
                 CapsPay.Eo_Eor_Employee        emp
                     ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id
                        AND emp.Is_Deleted = 0
+            JOIN
+                CapsPay.Aa_Eor                 eor
+                    ON eor.Eor_Id = emp.Eor_Id
+                       AND eor.Is_Deleted = 0
         WHERE
                 empm.SSN = @P_SSN
                 AND
@@ -115,40 +119,21 @@ AS
 
         SELECT  DISTINCT
                 fed.Eor_Employee_Id,
+                emp.Eor_Id,
                 fed.Eor_Employee_W4_Fed_Id,
-                ISNULL(fed.Is_Irs_Status_Lock, 0) AS isIrsStatusLock,
-                NULL                              AS fedid
+                ISNULL(fed.Is_Irs_Status_Lock, 0) AS isIrsStatusLock
         FROM
                 #employeebyssn                 emp
-            JOIN
-                CapsPay.Eo_Eor_Employee_W4_Fed fed
-                    ON fed.Eor_Employee_Id = emp.Eor_Employee_Id
-                       AND fed.Is_Deleted = 0
-                       AND fed.Is_Latest = 1
-                       AND fed.Is_Current_W4_Federal = 1
-        UNION ALL
-        SELECT  DISTINCT
-                fed.Eor_Employee_Id,
-                fed.Eor_Employee_W4_Fed_Id,
-                ISNULL(fed.Is_Irs_Status_Lock, 0) AS isIrsStatusLock,
-                loc.Fed_Id
-        FROM
-                #employeebyssn                 emp
-            JOIN
-                CapsPay.Eo_Eor_Loan_Out_Corp   loc
-                    ON loc.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id
-                       AND loc.Is_Deleted = 0
-                       AND loc.Is_Active = 1
             JOIN
                 CapsPay.Eo_Eor_Employee_W4_Fed fed
                     ON fed.Eor_Employee_Id = emp.Eor_Employee_Id
                        AND fed.Is_Deleted = 0
                        AND fed.Is_Latest = 1
                        AND fed.Is_Current_W4_Federal = 1;
-
         SELECT
                 addr.Eor_Employee_Address_Id,
                 addr.Eor_Employee_Id,
+                emp.Eor_Id,
                 addr.Effective_Date,
                 addr.Addr_Type,
                 addr.Addr_Line_1,
@@ -177,6 +162,7 @@ AS
         SELECT  DISTINCT
                 emerg_cont.Eor_Employee_Emergency_Contact_Id,
                 emerg_cont.Eor_Employee_Id,
+                emp.Eor_Id,
                 emerg_cont.Addr_Line_1,
                 emerg_cont.Addr_Line_2,
                 emerg_cont.City,
@@ -201,6 +187,19 @@ AS
                     ON emerg_cont.Eor_Employee_Id = emp.Eor_Employee_Id
         WHERE
                 emerg_cont.Is_Deleted = 0;
+
+
+        SELECT  DISTINCT
+                emp.Eor_Employee_Id,
+                emp.Eor_Id,
+                loc.Eor_Loan_Out_Corp_Id,
+                loc.Fed_Id AS fedid
+        FROM
+                #employeebyssn               emp
+            JOIN
+                CapsPay.Eo_Eor_Loan_Out_Corp loc
+                    ON loc.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id
+                       AND loc.Is_Deleted = 0;
 
         DROP TABLE IF EXISTS #masterdata;
         DROP TABLE IF EXISTS #employeebyssn;
