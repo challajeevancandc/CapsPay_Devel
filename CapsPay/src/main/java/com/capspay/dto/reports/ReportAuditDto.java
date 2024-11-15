@@ -62,6 +62,8 @@ public class ReportAuditDto implements Serializable {
 	
 	private boolean isError;
 
+	private String exception;
+
 	public Integer getReportAuditId() {
 		return reportAuditId;
 	}
@@ -252,5 +254,13 @@ public class ReportAuditDto implements Serializable {
 
 	public void setError(boolean isError) {
 		this.isError = isError;
+	}
+
+	public String getException() {
+		return exception;
+	}
+
+	public void setException(String exception) {
+		this.exception = exception;
 	}
 }
