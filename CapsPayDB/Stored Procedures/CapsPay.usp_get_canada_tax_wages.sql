@@ -252,7 +252,7 @@ BEGIN
           AND ISNULL(emp.Employee_Type_Id, 0) != 2;
 
     SELECT employeeId,
-           timecardHeaderId,
+           MAX(timecardHeaderId) AS timecardHeaderId,
            locationCode,
            wageType,
            calcMethodRegularWages,
@@ -268,7 +268,6 @@ BEGIN
     FROM #tmp_results
     WHERE ISNULL(grossWages, 0.00) > 0.00
     GROUP BY employeeId,
-             timecardHeaderId,
              locationCode,
              wageType,
              calcMethodRegularWages,
