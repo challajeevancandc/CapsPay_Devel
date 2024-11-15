@@ -443,6 +443,13 @@ END
           WHERE  am_customer_num = 'warn23'
                  AND 1 = 2
 
+			 DROP TABLE IF EXISTS #tmp_migrated_employee
+			SELECT DISTINCT msg.Eor_Employee_Id,msg.Client_Id,msg.Rule_Id
+			INTO #tmp_migrated_employee
+			FROM CapsPay.Migrated_Employees_Sick_Time_Eligibility_Data msg
+			JOIN #tmp_paysheet ps ON ps.Eor_Employee_Id = msg.Eor_Employee_Id
+			WHERE  msg.Is_Rehire=0 AND 1=2
+
 			DROP TABLE IF EXISTS #Sick_Time_City_Zip_Code_Mapping
 			CREATE TABLE #Sick_Time_City_Zip_Code_Mapping
 			(State VARCHAR(2),	
@@ -1172,7 +1179,7 @@ END
                  a.timecard_header_adjusted_from_id,
                  a.is_negative_line,
                  a.timecard_header_adjusted_to_id,
-                 sr.Rule_Id AS Rule_Id,
+                 NULL AS Rule_Id,
                  NULL AS Pool_Sick_Time_Accrual_Rule_Id,
                  NULL AS client_employee_sick_time_accrual_id,
                  NULL AS client_sick_time_rule_id,
@@ -1247,8 +1254,7 @@ END
             a.city,
             a.timecard_header_adjusted_from_id,
             a.is_negative_line,
-            a.timecard_header_adjusted_to_id,
-			sr.Rule_Id;
+            a.timecard_header_adjusted_to_id
           CREATE INDEX IX_#employee_work_days_work_state
             ON #employee_work_days(work_state)
             INCLUDE(city)
