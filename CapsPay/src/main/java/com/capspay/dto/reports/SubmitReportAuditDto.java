@@ -55,6 +55,8 @@ public class SubmitReportAuditDto implements Serializable {
 	
 	private boolean isError;
 
+	private String exception;
+
 	public Integer getReportAuditId() {
 		return reportAuditId;
 	}
@@ -275,5 +277,11 @@ public class SubmitReportAuditDto implements Serializable {
 				", batchId=" + batchId +
 				", isError=" + isError +
 				'}';
+	}
+	public String getException() {
+		return exception;
+	}
+	public void setException(String exception) {
+		this.exception = exception;
 	}
 }

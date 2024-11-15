@@ -1042,8 +1042,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		// Insert initial row in the database
 		ReportAuditDto auditRow = AuditReportUtil.buildInitialAuditRow(parameters);
 		auditRow.setFileExt(reportFormatParameter.toLowerCase());
+		SubmitReportAuditDto reportAudit = new SubmitReportAuditDto();
 		if (useOutPath && auditRow != null) {
-			SubmitReportAuditDto reportAudit = new SubmitReportAuditDto();
 			BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 			BeanUtils.copyProperties(reportAudit, auditRow);
 			reportAudit = gtnCalculationService.saveSubmitReportAuditRow(reportAudit);
@@ -1082,6 +1082,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					contextConnection = context.lookup("java:comp/env/jdbc/capspaySubmitReport" + dbConnectionNumber);
 				} catch (Exception e) {
 					dbConnectionNumber = 0;
+					if (auditRow != null && auditRow.getReportAuditId() != null) {
+						// BWAuditReport.persistAuditRowError(e.getMessage(), auditRow);
+						auditRow.setException(ExceptionUtils.getStackTrace(e));
+						auditRow.setError(true);
+					}
 				}
 			}
 			if ((dbConnectionNumber == 0) || (contextConnection == null)) {
@@ -1093,8 +1098,18 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			connection.setTransactionIsolation(Connection.TRANSACTION_READ_UNCOMMITTED);
 			connection.setReadOnly(true);
 			String schema = connection.getMetaData().getURL();
+			commonDao.saveAPILog(methodName, "getAttributes", "Connecting to database schema: " +schema,  null);
 			String databaseName = schema.substring(schema.indexOf("DatabaseName"),schema.length());
-			databaseName=databaseName.substring(databaseName.indexOf("=")+1,databaseName.indexOf(";"));
+			commonDao.saveAPILog(methodName, "getAttributes", "Build Crystal Report with databaseName: " +databaseName,  null);
+			try {
+				databaseName=databaseName.substring(databaseName.indexOf("=")+1,databaseName.indexOf(";"));
+			}catch (Exception e) {
+				if (auditRow != null && auditRow.getReportAuditId() != null) {
+					// BWAuditReport.persistAuditRowError(e.getMessage(), auditRow);
+					auditRow.setException(ExceptionUtils.getStackTrace(e));
+					auditRow.setError(true);
+				}
+			}
 			commonDao.saveAPILog(methodName, "getAttributes", "Build Crystal Report with Schema: " +schema+" databaseName: "+databaseName ,  null);
 			ReportClientDocument reportClientDocument = null;
 
@@ -1234,7 +1249,12 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					logger.error("\t Param Name: \t" + pName);
 					logger.error("\t Param Value: \t" + val);
 					logger.error("\t Param Type: \t" + param.getType());
-					
+					if (auditRow != null && auditRow.getReportAuditId() != null) {
+						// BWAuditReport.persistAuditRowError(e.getMessage(), auditRow);
+						auditRow.setException(ExceptionUtils.getStackTrace(e));
+						auditRow.setError(true);
+					}
+
 					try {
 						parameterFieldController.setCurrentValue("", pName, "");
 					} catch (Exception ex) {
@@ -1242,6 +1262,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							parameterFieldController.setCurrentValue("", pName, " ");
 						} catch (Exception exc) {
 							logger.error("Exception in Class : "+ex.getStackTrace()[1].getClassName()+" and Method : "+ex.getStackTrace()[1].getMethodName()+" : "+ex.getMessage());
+							if (auditRow != null && auditRow.getReportAuditId() != null) {
+								// BWAuditReport.persistAuditRowError(e.getMessage(), auditRow);
+								auditRow.setException(ExceptionUtils.getStackTrace(e));
+								auditRow.setError(true);
+							}
 						}
 							
 					}
@@ -1331,6 +1356,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			reportEvents.add(reportError);
 			if (auditRow != null && auditRow.getReportAuditId() != null) {
 				// BWAuditReport.persistAuditRowError(e.getMessage(), auditRow);
+				auditRow.setException(ExceptionUtils.getStackTrace(e));
+				auditRow.setError(true);
 			}
 			logger.error(e.toString(), e);
 			results.put("ERROR", e.getMessage());
@@ -1344,6 +1371,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			reportEvents.add(reportError);
 			if (auditRow != null && auditRow.getReportAuditId() != null) {
 				// BWAuditReport.persistAuditRowError(e.getMessage(), auditRow);
+				auditRow.setException(ExceptionUtils.getStackTrace(e));
+				auditRow.setError(true);
 			}
 			logger.error(e.getLocalizedMessage());
 			results.put("ERROR", e.getMessage());
@@ -1356,6 +1385,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				logger.error(e.getMessage());
 				logger.error(ExceptionUtils.getStackTrace(e));
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				if (auditRow != null && auditRow.getReportAuditId() != null) {
+					// BWAuditReport.persistAuditRowError(e.getMessage(), auditRow);
+					auditRow.setException(ExceptionUtils.getStackTrace(e));
+					auditRow.setError(true);
+				}
 			}
 			IOUtils.closeQuietly(inputStream);
 			IOUtils.closeQuietly(fos);
@@ -1368,6 +1402,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				logger.debug("******************* END BWJasperReport.buildReport EVENTS");
 			}
 		}
+		reportAudit.setException(auditRow.getException());
+		reportAudit = gtnCalculationService.saveSubmitReportAuditRow(reportAudit);
 		commonDao.saveAPILog(methodName, "End", "Build Crystal Report Completed for: "+report.getReportName() ,  null);
 		return results;
 	}

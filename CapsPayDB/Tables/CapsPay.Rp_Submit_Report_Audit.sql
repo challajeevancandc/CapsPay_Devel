@@ -23,7 +23,8 @@ CREATE TABLE [CapsPay].[Rp_Submit_Report_Audit]
 [Report_Group_Id] [smallint] NULL,
 [Project_Id] [int] NULL,
 [Batch_Id] [bigint] NULL,
-[Is_Error] [bit] NULL
+[Is_Error] [bit] NULL,
+[Exception] VARCHAR(MAX) NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Rp_Submit_Report_Audit] ADD CONSTRAINT [PK__Rp_Submi__CABD3412257B016A] PRIMARY KEY CLUSTERED  ([Report_Audit_Id]) ON [PRIMARY]
