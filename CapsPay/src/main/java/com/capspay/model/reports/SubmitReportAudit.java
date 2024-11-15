@@ -90,6 +90,10 @@ public class SubmitReportAudit implements Serializable {
 	@Column(name = "Is_Error")
 	private boolean isError;
 
+
+	@Column(name = "Exception")
+	private String exception;
+
 	public Integer getReportAuditId() {
 		return reportAuditId;
 	}
@@ -280,6 +284,14 @@ public class SubmitReportAudit implements Serializable {
 
 	public void setError(boolean isError) {
 		this.isError = isError;
+	}
+
+	public String getException() {
+		return exception;
+	}
+
+	public void setException(String exception) {
+		this.exception = exception;
 	}
 	
 }
