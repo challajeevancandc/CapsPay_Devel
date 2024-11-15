@@ -5,7 +5,7 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 
-CREATE  PROCEDURE [CapsPay].[rp_cost_code_fringe_1]
+CREATE PROCEDURE [CapsPay].[rp_cost_code_fringe_1]
     @pOffice VARCHAR(50),
     @pClient_from VARCHAR(50),
     @pClient_to VARCHAR(50),
@@ -385,8 +385,8 @@ exec rp_cost_code_fringe
               contract_type VARCHAR(20),
               idproject_employee BIGINT,
               ideor_employee BIGINT,
-              eor_employee_last_name VARCHAR(45),
-              eor_employee_first_name VARCHAR(45),
+              eor_employee_last_name VARCHAR(100),
+              eor_employee_first_name VARCHAR(100),
               eor_employee_middle_initial VARCHAR(2),
               eor_employee_ssn VARCHAR(10),
               eor_loan_out_corp_name VARCHAR(45),
@@ -494,8 +494,8 @@ exec rp_cost_code_fringe
               idproject_employee BIGINT,
               ideor_employee BIGINT,
               pay_card_is_corp SMALLINT,
-              eor_employee_last_name VARCHAR(45),
-              eor_employee_first_name VARCHAR(45),
+              eor_employee_last_name VARCHAR(100),
+              eor_employee_first_name VARCHAR(100),
               eor_employee_middle_initial VARCHAR(2),
               eor_employee_ssn VARCHAR(10),
               eor_loan_out_corp_name VARCHAR(45),
@@ -576,8 +576,8 @@ exec rp_cost_code_fringe
               idproject_employee BIGINT,
               ideor_employee BIGINT,
               pay_card_is_corp SMALLINT,
-              eor_employee_last_name VARCHAR(45),
-              eor_employee_first_name VARCHAR(45),
+              eor_employee_last_name VARCHAR(100),
+              eor_employee_first_name VARCHAR(100),
               eor_employee_middle_initial VARCHAR(2),
               eor_employee_ssn VARCHAR(10),
               eor_loan_out_corp_name VARCHAR(45),
