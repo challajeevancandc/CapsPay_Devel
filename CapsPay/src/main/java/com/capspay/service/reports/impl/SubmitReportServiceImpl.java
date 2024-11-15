@@ -1104,11 +1104,16 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			connection.setTransactionIsolation(Connection.TRANSACTION_READ_UNCOMMITTED);
 			connection.setReadOnly(true);
 			String schema = connection.getMetaData().getURL();
+			commonDao.saveAPILog(methodName, "getAttributes", "Connecting to database schema: " +schema,  null);
 			String databaseName = schema.substring(schema.indexOf("DatabaseName"),schema.length());
-			databaseName=databaseName.substring(databaseName.indexOf("=")+1,databaseName.indexOf(";"));
+			commonDao.saveAPILog(methodName, "getAttributes", "Build Crystal Report with databaseName: " +databaseName,  null);
+			try {
+				databaseName=databaseName.substring(databaseName.indexOf("=")+1,databaseName.indexOf(";"));
+			}catch (Exception e) {
+				commonDao.saveAPILog(methodName, "getAttributes", "Error in getting databaseName: " +ExceptionUtils.getStackTrace(e),  null);
+			}
 			commonDao.saveAPILog(methodName, "getAttributes", "Build Crystal Report with Schema: " +schema+" databaseName: "+databaseName ,  null);
 			ReportClientDocument reportClientDocument = null;
-
 			reportClientDocument = new ReportClientDocument();
 			reportClientDocument.setReportAppServer(ReportClientDocument.inprocConnectionString);
 			reportClientDocument.open(sourceFile.getAbsolutePath(), OpenReportOptions._openAsReadOnly);
