@@ -64,7 +64,7 @@ public interface FringeDao {
 
 	Integer checkFringeableForPayType(String payTypeCode);
 
-	Map<String,Object> getFringeDetailId(Integer fringeLineId, String workStartDate);
+	Integer getFringeDetailId(Integer fringeLineId, String workStartDate);
 
 	Map<String, Integer> getPartialShiftsByTimecard(Integer timecardHeaderId, Integer fringeLineDetailId);
 

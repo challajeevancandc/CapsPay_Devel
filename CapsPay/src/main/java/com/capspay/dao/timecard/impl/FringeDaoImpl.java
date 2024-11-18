@@ -289,11 +289,11 @@ public class FringeDaoImpl implements FringeDao {
 	}
 
 	@Override
-	public Map<String,Object> getFringeDetailId(Integer fringeLineId, String workStartDate){
+	public Integer getFringeDetailId(Integer fringeLineId, String workStartDate){
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("fringeLineId", fringeLineId);
 		params.put("workStartDate", workStartDate);
-		Map<String,Object> result = sessionTemplate.selectOne("fringeSqlMap.getFringeDetailId", params);
+		Integer result = sessionTemplate.selectOne("fringeSqlMap.getFringeDetailId", params);
 		return result;
 	}
 
