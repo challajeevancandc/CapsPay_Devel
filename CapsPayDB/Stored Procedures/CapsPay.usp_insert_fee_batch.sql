@@ -6,8 +6,9 @@ GO
 CREATE PROCEDURE [CapsPay].[usp_insert_fee_batch] @P_Batch_Id INT,
                                                   @P_User_Id  INT
 AS
-  BEGIN
-      SET Nocount ON;
+BEGIN
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
       BEGIN Try
           IF @P_Batch_Id IS NULL

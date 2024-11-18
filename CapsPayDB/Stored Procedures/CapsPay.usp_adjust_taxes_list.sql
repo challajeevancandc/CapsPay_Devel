@@ -4,7 +4,8 @@ SET ANSI_NULLS ON
 GO
 CREATE PROCEDURE [CapsPay].[usp_adjust_taxes_list] @P_Invoice_Group_Id BIGINT,@P_Eor_Employee_Id INT
 AS
-    SET Nocount ON;
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
   BEGIN
       SELECT          eor_tax.ps_eor_tax_id AS eorTaxId,
                       eor_tax.timecard_header_id AS timecardHeaderId,

@@ -7,7 +7,8 @@ CREATE PROCEDURE [CapsPay].[usp_adjust_post_tax_deductions_list]
     @P_Invoice_Group_Id BIGINT,
     @P_Eor_Employee_Id INT
 AS
-    SET NOCOUNT ON;
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
     BEGIN
         SELECT   tc_ded.Timecard_Deduction_Id AS timecardDeductionId,
 				 tc_ded.Timecard_Header_Id AS timecardHeaderId,

@@ -8,7 +8,8 @@ CREATE PROCEDURE [CapsPay].[usp_gtn_get_sum_garnishment_taken_since_668d_list] @
                                                                                @P_Pay_Date                    DATE
 AS
   BEGIN
-      SET Nocount ON;
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
       BEGIN Try
           IF @P_Eor_Employee_Garnishment_Id IS NULL

@@ -10,7 +10,8 @@ CREATE PROCEDURE [CapsPay].[usp_htg_tc_employee_fringe_to_tc_gross_insert] @P_Ba
                                                                            @P_User_Id            INT
 AS
   BEGIN
-      SET Nocount ON;
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
       BEGIN TRY
           IF @P_Batch_Id IS NULL

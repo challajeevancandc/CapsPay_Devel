@@ -10,7 +10,8 @@ CREATE PROCEDURE [CapsPay].[usp_update_invoice_group_on_hold]
     @P_Invoice_Group_Ids VARCHAR(MAX),
     @P_Is_On_Hold BIT
 AS
-    SET NOCOUNT ON;
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
     BEGIN
 

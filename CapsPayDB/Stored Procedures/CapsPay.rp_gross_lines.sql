@@ -6,7 +6,11 @@ GO
 CREATE PROCEDURE [CapsPay].[rp_gross_lines](@P_Timecard_Header_Id AS Capspay.[utp_tbl_id] READONLY)
 AS
   BEGIN
-  DECLARE @V_Tbl_Timecard_Header_Id AS CapsPay.utp_tbl_id
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+  DROP TABLE IF EXISTS #tmp_TimecardHeaderId
+  CREATE TABLE #tmp_TimecardHeaderId
+    (id BIGINT)
 
   INSERT INTO @V_Tbl_Timecard_Header_Id
   SELECT id FROM @P_Timecard_Header_Id

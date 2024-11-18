@@ -6,6 +6,8 @@ GO
 CREATE PROCEDURE [CapsPay].[rp_consecutive_day_grouping]
 AS
   BEGIN
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
       DECLARE @Var_Sets_Count INT =(SELECT COUNT(DISTINCT consecutive_sets_id)
         FROM   #working_table)
       DECLARE @Var_Consecutive_Sets_Id INT=1
