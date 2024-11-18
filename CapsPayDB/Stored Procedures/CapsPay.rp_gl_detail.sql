@@ -11,11 +11,7 @@ AS
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-    /*
-        
-        EXECUTE CapsPay.rp_gl_detail null, 1001300228,1,10347
-        
-        */
+ 
     BEGIN TRY
         IF (@P_Invoice_Group_Id IS NULL AND @P_Invoice_Num IS NULL)
         BEGIN
