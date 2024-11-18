@@ -1,6 +1,7 @@
 CREATE PROCEDURE CapsPay.usp_get_partial_shifts_by_timecard
 (
-@P_Timecard_Header_Id BIGINT
+@P_Timecard_Header_Id BIGINT,
+@P_Fr_Fringe_Line_Detail_Id INTEGER
 )
 AS 
 BEGIN
@@ -20,9 +21,14 @@ WHERE tch.Is_Deleted=0 AND tch.Timecard_Header_Id=@P_Timecard_Header_Id AND tcg.
 AND ISNULL(cl.Pay_Period_SOW,'') != '' AND ISNULL(cl.Pay_Period_Start_Date,'')!=''
 GROUP BY tcg.Work_Start_Date , tcg.Work_End_Date 
 
+DECLARE @partialShiftLimit INT;
+SELECT @partialShiftLimit=Partial_Shift_Hours_Upto
+ FROM CapsPay.Fr_Fringe_Line_Detail WHERE Fr_Fringe_Line_Detail_Id=@P_Fr_Fringe_Line_Detail_Id
+
 SELECT 
 1 AS weekNumber, 
-SUM(IIF(t.units<8,1,0)) AS partialShifts
+SUM(IIF(t.units<@partialShiftLimit,1,0)) AS partialShifts
 FROM #temp t 
+
 END
 
