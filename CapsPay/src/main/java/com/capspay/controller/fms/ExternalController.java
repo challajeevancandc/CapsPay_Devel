@@ -4758,7 +4758,7 @@ public class ExternalController extends ErrorHandlingController {
                     try {
                         preInvoiceAuditService.unconsolidateInvoiceGroup(ig.longValue(), updateUser, 0, "unConsolidate", true);
                     } catch (Exception e) {
-                        ExceptionUtils.getStackTrace(e);
+                        commonDao.saveAPILog("unconsolidate", "UNCONSOLIDATE", "Exception in Class : " + ExceptionUtils.getStackTrace(e), updateUser.toString());
                         resultsMap.put("Error", e.getLocalizedMessage());
                         results.add(resultsMap);
                     }

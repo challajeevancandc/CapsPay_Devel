@@ -71,9 +71,8 @@ public class PayrollModificationsNotifierServiceImpl implements PayrollModificat
             String requestDetails = objectMapper.writeValueAsString(payrolModifyDetails);
             commonDao.saveAPILog("sendtoNotifierApi","RequestDetails", "RequestDetails : "+requestDetails, "");
         } catch (Exception e) {
-            ExceptionUtils.getStackTrace(e);
             logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-            commonDao.saveAPILog(e.getStackTrace()[1].getMethodName(), "PayrollModificationsNotifierImpl", "Exception Message : " + e.getStackTrace()[1].getClassName() + ":" + e.getMessage(), "");
+            commonDao.saveAPILog(e.getStackTrace()[1].getMethodName(), "PayrollModificationsNotifierImpl", "Exception Message : " +ExceptionUtils.getStackTrace(e), "");
         }
     }
 }
