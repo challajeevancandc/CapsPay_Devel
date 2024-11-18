@@ -61,5 +61,19 @@
 		WHERE   t1.is_deleted = 0
 				${filterParams};
     </select>
+
+	<select id="isPaymentTypeInUse"  parameterType="java.lang.Integer" resultType="java.lang.Integer">
+		    SELECT 1 AS paytype
+			WHERE EXISTS
+              (
+                 SELECT 1
+                 FROM CapsPay.Tc_Timecard_Gross tcg WITH(NOLOCK)
+                 INNER JOIN CapsPay.pr_pay_type pr WITH(NOLOCK)
+                   ON tcg.pay_type_id = pr.pay_type_id
+                 WHERE tcg.is_deleted = 0
+                   AND pr.is_deleted = 0
+                   AND tcg.Pay_Type_Id = #{payTypeId}
+			);
+	</select>
 </mapper>
 
