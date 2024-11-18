@@ -8,6 +8,8 @@ CREATE PROCEDURE [CapsPay].[usp_copy_report_group] @P_Report_Group_Id_Old SMALLI
                                                    @P_User_Id             INT
 AS
   BEGIN
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
       BEGIN Try
           IF @P_Report_Group_Id_Old IS NULL
               OR @P_Report_Group_Id_New IS NULL

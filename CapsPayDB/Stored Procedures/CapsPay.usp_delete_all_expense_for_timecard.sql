@@ -4,6 +4,8 @@ CREATE PROCEDURE CapsPay.usp_delete_all_expense_for_timecard
     @P_Exp_Code VARCHAR(MAX)
 AS
 BEGIN
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
     DROP TABLE IF EXISTS #tmp_expcode;
     CREATE TABLE #tmp_expcode
     (

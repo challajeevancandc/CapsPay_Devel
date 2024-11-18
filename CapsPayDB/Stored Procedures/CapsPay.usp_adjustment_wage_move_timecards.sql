@@ -12,7 +12,8 @@ CREATE PROCEDURE [CapsPay].[usp_adjustment_wage_move_timecards] (@P_Original_Pay
                                                                  @P_Customer_Notes        VARCHAR(255),
                                                                  @P_Eor_Employee_Id_To    INT)
 AS
-    SET NOCOUNT ON;
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
   BEGIN
       BEGIN TRY

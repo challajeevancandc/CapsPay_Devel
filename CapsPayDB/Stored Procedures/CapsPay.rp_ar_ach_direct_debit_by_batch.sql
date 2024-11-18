@@ -12,7 +12,8 @@ CREATE PROCEDURE [CapsPay].[rp_ar_ach_direct_debit_by_batch]
 ) 
 AS 
 BEGIN 
-
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 -- exec capspay.rp_ar_ach_direct_debit_by_batch        @P_Start_Date = '2023-04-21', @P_End_Date='2023-04-21', @P_Invoice_Payment_Batch_Id = null , @P_Eor_Id  = null
 -- exec capspay.rp_ar_ach_direct_debit_by_batch        @P_Start_Date = '2023-04-20', @P_End_Date='2023-04-20', @P_Invoice_Payment_Batch_Id = null , @P_Eor_Id  = null
 

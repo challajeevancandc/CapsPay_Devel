@@ -6,6 +6,8 @@ GO
 CREATE PROCEDURE [CapsPay].[rp_gross_lines](@P_Timecard_Header_Id AS Capspay.[utp_tbl_id] READONLY)
 AS
   BEGIN
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
   DROP TABLE IF EXISTS #tmp_TimecardHeaderId
   CREATE TABLE #tmp_TimecardHeaderId
     (id BIGINT)

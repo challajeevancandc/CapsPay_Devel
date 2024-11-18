@@ -13,6 +13,8 @@ CREATE PROCEDURE [CapsPay].[usp_employee_search] (@P_Filter_Type VARCHAR(50),
 												 @P_Client_Id INT)
 AS
   BEGIN
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
       IF OBJECT_ID('tempdb..#tmp_Eor_employee_master_id') IS NOT NULL
         DROP TABLE #tmp_eor_employee_master_id
 

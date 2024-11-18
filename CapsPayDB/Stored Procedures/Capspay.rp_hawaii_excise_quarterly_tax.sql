@@ -7,7 +7,8 @@ GO
 CREATE PROC [CapsPay].[rp_hawaii_excise_quarterly_tax]
 AS
 BEGIN
-
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 DECLARE @start_date DATE , @end_date DATE , @cut_off DATE
 DECLARE @TempTable TABLE

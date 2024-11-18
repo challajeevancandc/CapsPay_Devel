@@ -8,6 +8,8 @@ CREATE PROCEDURE [CapsPay].[usp_copy_costcode] @P_Contract_Group_Id_Old INT,
                                                @P_User_Id               INT
 AS
   BEGIN
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
       INSERT INTO Capspay.Cc_Cost_Group_Detail
                   (cost_group_id,
                    cost_code_id,

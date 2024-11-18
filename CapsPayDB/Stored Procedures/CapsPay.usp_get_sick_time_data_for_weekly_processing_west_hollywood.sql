@@ -10,7 +10,8 @@ CREATE PROCEDURE [CapsPay].[usp_get_sick_time_data_for_weekly_processing_west_ho
                                                                          @P_Rerun_Start_Date  VARCHAR(100),
                                                                          @P_Rerun_End_Date    VARCHAR(100)
 AS
-    SET NOCOUNT ON;
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
   BEGIN
       IF OBJECT_ID('tempdb..#tmp_processed_data') IS NOT NULL

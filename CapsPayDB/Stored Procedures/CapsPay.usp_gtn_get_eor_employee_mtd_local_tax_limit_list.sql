@@ -10,6 +10,8 @@ CREATE PROCEDURE [CapsPay].[Usp_gtn_get_eor_employee_mtd_local_tax_limit_list] @
                                                                               @P_Eor_Id           TINYINT
 AS
   BEGIN
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
       IF Object_id('tempdb..#tmp_gross_lines') IS NOT NULL
         DROP TABLE #tmp_gross_lines
 

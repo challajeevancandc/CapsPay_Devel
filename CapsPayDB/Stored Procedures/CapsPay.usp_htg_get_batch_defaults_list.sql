@@ -6,6 +6,8 @@ GO
 CREATE PROCEDURE [CapsPay].[usp_htg_get_batch_defaults_list] @P_Batch_Id BIGINT
 AS
   BEGIN
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
       BEGIN Try
           IF @P_Batch_Id = 0
             RETURN

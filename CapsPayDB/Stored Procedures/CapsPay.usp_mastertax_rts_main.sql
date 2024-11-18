@@ -11,6 +11,8 @@ CREATE PROCEDURE [CapsPay].[usp_mastertax_rts_main]
 )
 AS
 BEGIN
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 /*
 select * from zz_tables.sui_601;
 DECLARE @RC int

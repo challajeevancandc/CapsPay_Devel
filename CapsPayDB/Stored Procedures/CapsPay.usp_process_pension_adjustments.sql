@@ -6,7 +6,8 @@ CREATE PROCEDURE [CapsPay].[usp_process_pension_adjustments] (@P_Invoice_Group_I
                                                               @P_Pay_Date         DATE,
                                                               @P_User_Id          INT)
 AS
-    SET NOCOUNT ON;
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
   BEGIN
       IF @P_Invoice_Group_Id IS NULL

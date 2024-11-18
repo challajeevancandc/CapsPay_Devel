@@ -13,6 +13,8 @@ CREATE procedure CapsPay.insert_non_symmnetry_taxes_calc_on_invoice_total
 )
 AS
 BEGIN
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
     BEGIN TRY
         DECLARE @Taxable_Amount DECIMAL(20, 6);
 

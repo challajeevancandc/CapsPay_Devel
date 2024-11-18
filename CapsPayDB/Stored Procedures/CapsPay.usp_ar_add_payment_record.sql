@@ -7,6 +7,8 @@ CREATE PROCEDURE CapsPay.usp_ar_add_payment_record
 )
 AS
 BEGIN
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 DECLARE @P_Invoice_Payment_Batch_Id BIGINT;
 
 INSERT INTO [CapsPay].[Pr_Invoice_Payment_Batch]

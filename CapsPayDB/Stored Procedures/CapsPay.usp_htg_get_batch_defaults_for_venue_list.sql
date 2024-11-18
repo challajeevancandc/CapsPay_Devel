@@ -7,6 +7,8 @@ CREATE PROCEDURE [CapsPay].[usp_htg_get_batch_defaults_for_venue_list] @P_Batch_
                                                                        @P_Occupation_Id INT
 AS
   BEGIN
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
       BEGIN Try
           IF @P_Batch_Id IS NULL
               OR @P_Occupation_Id IS NULL

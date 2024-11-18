@@ -6,6 +6,8 @@ GO
 CREATE PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_eft_detail] @P_Eor_Employee_Id INT
 AS
   BEGIN
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
       BEGIN Try
           SELECT     DISTINCT pp.bank_acct AS accountNumber,
                      pp.bank_route AS routingNumber,
