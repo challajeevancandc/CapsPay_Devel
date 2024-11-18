@@ -14,7 +14,8 @@ CREATE PROCEDURE [CapsPay].[usp_post_gtn_by_invg] @P_Invoice_Group_Id       BIGI
                                                   @P_Is_Check_Printing      INT = 0,
                                                   @P_IsAdjust_Taxes_Billing INT = 0
 AS
-    SET NOCOUNT ON;
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
   BEGIN
       DECLARE @V_Missing_Workers_Comp_Tc_Count INT= 0;
       DECLARE @V_Missing_Handling_Fee_Tc_Count INT= 0;

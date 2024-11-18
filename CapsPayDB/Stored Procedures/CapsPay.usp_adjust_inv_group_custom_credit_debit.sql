@@ -9,7 +9,8 @@ CREATE PROCEDURE [CapsPay].[usp_adjust_inv_group_custom_credit_debit]
       @P_User_Id INT
     )
 AS
-    SET NOCOUNT ON;
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
     BEGIN
         IF @P_Invoice_Group_Id IS NULL

@@ -5,6 +5,8 @@ GO
 CREATE PROCEDURE CapsPay.usp_gtn_get_invoice_amount_work_location_wise_for_HI_GET @P_Invoice_Group_Id BIGINT
 AS
 BEGIN
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
     DROP TABLE IF EXISTS #tmp_invoice_group_id;
     CREATE TABLE #tmp_invoice_group_id
     (

@@ -27,7 +27,8 @@ CREATE PROCEDURE [fmsplus].[fms_rp_payroll_tax_data_mart] (
 												   ) 
 AS
    BEGIN
-
+   SET NOCOUNT ON;
+   SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
    EXEC [CapsPay].[rp_payroll_tax_data_mart] @P_Office_Id_From,
                                                    @P_Client_Name_From,
                                                    @P_Client_Name_To,

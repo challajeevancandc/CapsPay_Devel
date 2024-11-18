@@ -6,7 +6,8 @@ CREATE PROCEDURE [CapsPay].[usp_adjust_negative_mtf_garnishments] (@P_Invoice_Gr
                                                                @P_User_Id          INT)
 AS
   BEGIN
-
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
       --Negative pay_sheets
       SELECT     ps.pay_sheet_id,
                  tch_adj_from.pay_sheet_id AS orig_pay_sheet_id,

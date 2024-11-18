@@ -4,7 +4,9 @@ SET QUOTED_IDENTIFIER ON
 GO
 Create Procedure [fmsplus].[fms_rp_ripc01_quarterly_or_sick_time_rpt]
 As
-Begin
+BEGIN
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 --Droping Temp Tabels 
 IF OBJECT_ID('tempdb..#h') IS NOT NULL
 DROP TABLE #h

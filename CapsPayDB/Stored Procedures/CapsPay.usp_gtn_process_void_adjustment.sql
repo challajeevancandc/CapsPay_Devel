@@ -11,7 +11,8 @@ CREATE PROCEDURE [CapsPay].[usp_gtn_process_void_adjustment]
       @P_Net_Returned BIT
     )
 AS
-    SET NOCOUNT ON;
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
     BEGIN  
         IF OBJECT_ID('tempdb..#zz_pay_sheets') IS NOT NULL
             DROP TABLE #zz_pay_sheets;

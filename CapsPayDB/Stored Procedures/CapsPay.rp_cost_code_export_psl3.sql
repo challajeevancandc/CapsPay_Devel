@@ -12,6 +12,8 @@ AS
     SPROC:
 
   BEGIN
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
       /*      
       EXEC [CapsPay].[rp_cost_code_export_psl3]
         @P_Invoice_Number_From = '1000573276',

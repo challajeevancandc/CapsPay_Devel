@@ -7,6 +7,8 @@ CREATE PROCEDURE [CapsPay].[usp_copy_contract_work_locations]
     @P_User_Id INT
 AS
     BEGIN
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
         BEGIN TRY
             IF @P_Contract_Id = 0
                 OR @P_User_Id = 0

@@ -6,6 +6,8 @@ CREATE PROCEDURE [CapsPay].[usp_get_previous_week_max_consecutive_day]
 )
 AS
 BEGIN
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
     DECLARE @Project_id INT;
     SELECT @Project_id = Project_Id

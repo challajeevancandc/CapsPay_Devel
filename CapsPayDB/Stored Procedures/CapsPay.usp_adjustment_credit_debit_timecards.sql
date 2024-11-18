@@ -32,7 +32,8 @@ CREATE PROCEDURE [CapsPay].[usp_adjustment_credit_debit_timecards] (@P_Cred_Debt
 																	@P_Is_Do_Not_ReCalculate_Handling_Fees	BIT,
 																	@P_Adj_Reason                           VARCHAR(20))
 AS
-    SET NOCOUNT ON;
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
   BEGIN
       IF NOT EXISTS(SELECT 1

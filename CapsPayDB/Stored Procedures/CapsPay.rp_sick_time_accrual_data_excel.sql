@@ -21,7 +21,8 @@ CREATE PROCEDURE [CapsPay].[rp_sick_time_accrual_data_excel]
 	
 AS
     BEGIN
-
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
         IF OBJECT_ID('tempdb..#tmp_employee_sick_time_data') IS NOT NULL
             DROP TABLE #tmp_employee_sick_time_data;
 

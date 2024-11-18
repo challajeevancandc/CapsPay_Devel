@@ -15,6 +15,8 @@ CREATE PROCEDURE [CapsPay].[rp_cost_code_export_psl3_we]
     SPROC:
 
 BEGIN
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
       DECLARE @Swgv_Field_Delimiter VARCHAR(8000)
       DECLARE @Swgv_Rcount VARCHAR(8000)
 	  DECLARE @P_Field_Delimiter VARCHAR(8000);

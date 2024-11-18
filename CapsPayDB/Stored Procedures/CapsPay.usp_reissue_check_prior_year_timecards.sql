@@ -10,7 +10,8 @@ CREATE PROCEDURE [CapsPay].[usp_reissue_check_prior_year_timecards] (@P_Reissue_
                                                           @P_Is_Pension_Adjustment BIT,
 														  @P_Adj_Reason                 VARCHAR(20))
 AS
-    SET NOCOUNT ON;
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
   BEGIN
       IF NOT EXISTS(SELECT 1

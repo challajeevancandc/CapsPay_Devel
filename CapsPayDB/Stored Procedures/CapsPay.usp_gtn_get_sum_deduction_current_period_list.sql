@@ -11,7 +11,8 @@ CREATE PROCEDURE [CapsPay].[usp_gtn_get_sum_deduction_current_period_list] @P_In
                                                                            @P_Pay_Date                    DATE
 AS
   BEGIN
-      SET Nocount ON;
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
       BEGIN Try
           IF @P_Eor_Employee_Id IS NULL

@@ -9,7 +9,8 @@ CREATE PROCEDURE [CapsPay].[usp_copy_contract] @P_Contract_Id_Old INT,
                                                @P_Contract_Id_New INT,
                                                @P_User_Id  INT
 AS
-    SET Nocount ON;
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
   BEGIN
       BEGIN TRY

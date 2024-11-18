@@ -13,6 +13,8 @@ CREATE PROCEDURE [CapsPay].[usp_get_monthly_wage_count] (@P_Eor_Id          TINY
                                                          @P_Work_State      VARCHAR(2))
 AS
   BEGIN
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
       IF @P_Eor_Id IS NULL
         RETURN;
 
