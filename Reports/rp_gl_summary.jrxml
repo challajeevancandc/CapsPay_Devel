@@ -3,10 +3,10 @@
 	<property name="ireport.zoom" value="2.0"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
-	<parameter name="pInvoiceGroup_from" class="java.lang.String">
+	<parameter name="pInvoice_Group" class="java.lang.String">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoice_from" class="java.lang.String">
+	<parameter name="pInvoice" class="java.lang.String">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<parameter name="peor" class="java.lang.Long">
@@ -17,8 +17,8 @@
 	</parameter>
 	<queryString>
 		<![CDATA[EXEC capspay.rp_gl_summary
-$P{pInvoiceGroup_from},
-$P{pInvoice_from},
+$P{pInvoice_Group},
+$P{pInvoice},
 $P{peor},
 $P{pUserId}
 ;]]>
