@@ -6,7 +6,7 @@
 	<parameter name="pInvoice_Group" class="java.lang.String">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoice" class="java.lang.String">
+	<parameter name="pInvoice_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<parameter name="peor" class="java.lang.Long">
@@ -18,7 +18,7 @@
 	<queryString>
 		<![CDATA[EXEC capspay.rp_gl_summary
 $P{pInvoice_Group},
-$P{pInvoice},
+$P{pInvoice_from},
 $P{peor},
 $P{pUserId}
 ;]]>
