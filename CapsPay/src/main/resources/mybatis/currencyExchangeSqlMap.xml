@@ -7,11 +7,11 @@
         SELECT cer.Currency_Exchange_Rate_Id AS currencyExchangeRateId,
                cer.Iso_Country_Id AS isoCountryId,
                cou.Country AS isoCountry,
-               cer.Currency_Type AS currencyType,
+               cou.Currency_Code AS currencyType,
                cer.Exchange_Rate AS exchangeRate,
                cer.Versus_Iso_Country_Id AS versusIsoCountryId,
                vercou.country AS versusIsoCountry,
-               cer.Versus_Country_Currency_Type AS versusCountryCurrencyType,
+               vercou.cou AS versusCountryCurrencyType,
                cer.updated_By AS updateUser,
                sysuser.User_Id AS userId,
                cer.Updated_On AS updateDatetime

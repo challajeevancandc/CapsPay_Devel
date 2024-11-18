@@ -17,17 +17,11 @@ public class CurrencyExchange {
     @Column(name = "Iso_Country_Id")
     private Integer isoCountryId;
 
-    @Column(name = "Currency_Type")
-    private String currencyType;
-
     @Column(name = "Exchange_Rate", precision = 5, scale = 2)
     private BigDecimal exchangeRate;
 
     @Column(name = "Versus_Iso_Country_Id")
     private Integer versusIsoCountryId;
-
-    @Column(name = "Versus_Country_Currency_Type")
-    private String versusCountryCurrencyType;
 
     @Column(name = "updated_on")
     private Date updatedOn;
@@ -51,14 +45,6 @@ public class CurrencyExchange {
         this.isoCountryId = isoCountryId;
     }
 
-    public String getCurrencyType() {
-        return currencyType;
-    }
-
-    public void setCurrencyType(String currencyType) {
-        this.currencyType = currencyType;
-    }
-
     public BigDecimal getExchangeRate() {
         return exchangeRate;
     }
@@ -73,14 +59,6 @@ public class CurrencyExchange {
 
     public void setVersusIsoCountryId(Integer versusIsoCountryId) {
         this.versusIsoCountryId = versusIsoCountryId;
-    }
-
-    public String getVersusCountryCurrencyType() {
-        return versusCountryCurrencyType;
-    }
-
-    public void setVersusCountryCurrencyType(String versusCountryCurrencyType) {
-        this.versusCountryCurrencyType = versusCountryCurrencyType;
     }
 
     public Integer getUpdateUser() {
