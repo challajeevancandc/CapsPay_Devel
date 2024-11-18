@@ -57,6 +57,12 @@ public class PaymentTypeDaoImpl implements PaymentTypeDao {
 
 	}
 
+	@Override
+	public Integer isPaymentTypeInUse(Integer payTypeId) {
+		logger.info("PaymentTypeDaoImpl -> isPaymentTypeInUse payTypeId: " + payTypeId);
+		return sessionTemplate.selectOne("paymentTypeSqlMap.isPaymentTypeInUse", payTypeId);
+	}
+
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
