@@ -219,9 +219,8 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 					try {
 						userService.updateRedisDataBySecurable(userDto);
 					} catch (Exception e) {
-						ExceptionUtils.getStackTrace(e);
 						logger.info("From Redis - "+e.getMessage()+"|"+e.getLocalizedMessage());
-						commonDao.saveAPILog("getAuthorizationStatus", "updating redis by using sceurable","From Redis - "+e.getMessage()+"|"+e.getLocalizedMessage(),userDto.getUserId());
+						commonDao.saveAPILog("getAuthorizationStatus", "updating redis by using sceurable","From Redis - "+ExceptionUtils.getStackTrace(e),userDto.getUserId());
 					}
 					
 				});
@@ -229,12 +228,11 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			}
 
 		} catch (Exception e) {
-			ExceptionUtils.getStackTrace(e);
 			//If Redis services down or any error from Redis it will use below flow
 			status = userService.authorizeUser(userDto.getSecurables(), shortURL, userDto.getSecurityUserId());
 			//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());		
 			logger.info(e.getMessage()+"|"+e.getLocalizedMessage());
-			commonDao.saveAPILog("getAuthorizationStatus", "Checking Access from Redis",e.getMessage()+"|"+e.getLocalizedMessage(),userDto.getUserId());
+			commonDao.saveAPILog("getAuthorizationStatus", "Checking Access from Redis",ExceptionUtils.getStackTrace(e),userDto.getUserId());
 		}
 		if(status == null) {
 			logger.info("Auth user status - "+status+"|"+userDto.getUserId());

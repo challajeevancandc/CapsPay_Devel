@@ -1480,7 +1480,7 @@ import com.symmetry.ste.FederalFilingStatus;
 							hourTimecardDao.saveOrUpdateTaxOverrideAmount(taxOverrideTable);
 						} catch (Exception e) {
 							// TODO Auto-generated catch block
-							ExceptionUtils.getStackTrace(e);
+							commonDao.saveAPILog("GtnCalculationServiceImpl", "GTN", "Exception Message : "+ExceptionUtils.getStackTrace(e) ,null);
 						}
 					}					
 					if(CommonUtil.nullCheck(eorTaxList.getTaxId()).equals("42-000-0000-SIT-000")) {
