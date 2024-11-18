@@ -11,7 +11,7 @@
                cer.Exchange_Rate AS exchangeRate,
                cer.Versus_Iso_Country_Id AS versusIsoCountryId,
                vercou.country AS versusIsoCountry,
-               vercou.cou AS versusCountryCurrencyType,
+               vercou.Currency_Code AS versusCountryCurrencyType,
                cer.updated_By AS updateUser,
                sysuser.User_Id AS userId,
                cer.Updated_On AS updateDatetime
