@@ -14,6 +14,7 @@ import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import com.capspay.dao.common.CommonDao;
 import org.apache.commons.lang.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,6 +39,9 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 
 	@Autowired
 	UserService userService;
+
+	@Autowired
+	CommonDao commonDao;
 
 	public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
 		boolean validRequest = true;
@@ -216,7 +220,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 					try {
 						userService.updateRedisDataBySecurable(userDto);
 					} catch (Exception e) {
-						ExceptionUtils.getStackTrace(e);
+						commonDao.saveAPILog("getAuthorizationStatus","AuthenticationTokenProcessingInterceptor", "Exception in updateRedisDataBySecurable : "+ExceptionUtils.getStackTrace(e), "");
 						logger.info("From Redis - "+e.getMessage()+"|"+e.getLocalizedMessage());
 					}
 					
@@ -225,7 +229,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			}
 
 		} catch (Exception e) {
-			ExceptionUtils.getStackTrace(e);
+			commonDao.saveAPILog("getAuthorizationStatus","AuthenticationTokenProcessingInterceptor", "Exception in getAuthorizationStatus : "+ExceptionUtils.getStackTrace(e), "");
 			//If Redis services down or any error from Redis it will use below flow
 			status = userService.authorizeUser(userDto.getSecurables(), shortURL, userDto.getSecurityUserId());
 			//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());		
