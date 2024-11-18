@@ -1155,11 +1155,9 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			//Payment based on a Day 
 			fringeDetails.setFringeQuantity(new BigDecimal("1"));
 			int isFringeable = fringeDao.checkFringeableForPayType(fringeDetails.getPayTypeCode());
-			Map<String,Object> fringeShiftDetails = fringeDao.getFringeDetailId(fringeDetails.getFringeLineId(),fringeDetails.getWorkStartDate());
+			Integer fringeLineDetailId = fringeDao.getFringeDetailId(fringeDetails.getFringeLineId(),fringeDetails.getWorkStartDate());
 			Integer res = 0;
-			Integer fringeLineDetailId = (Integer) fringeShiftDetails.get("fringeLineDetailId");
-			Boolean isShift = (Boolean) fringeShiftDetails.get("isShift");
-			if(fringeDetails.getTimecardType().equalsIgnoreCase("HRC") && CommonUtil.nullCheck(isFringeable)==1 && isShift) {
+			if(fringeDetails.getTimecardType().equalsIgnoreCase("HRC") && CommonUtil.nullCheck(isFringeable)==1) {
 
 				Map<String,Integer> result = fringeDao.getPartialShiftsByTimecard(fringeDetails.getTimecardHeaderId().intValue(),fringeLineDetailId);
 				if(result != null && result.get("partialShifts") != null) {
