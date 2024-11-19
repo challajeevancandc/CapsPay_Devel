@@ -1377,37 +1377,45 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				txtDueDate.focus();
 				return false;
 			}
-			if (txtArrivalDate.getRawValue().length < 8 || txtArrivalTime.getRawValue().length <= 0) {
-				Helper.showMessage('Error', 'This batch can not be saved without an arrival date and time', null, Ext.MessageBox.ERROR);
-				txtArrivalDate.focus();
-				return false;
-			}
-			var isValid = /^([0-1]?[0-9]|2[0-3]):[0-5]?[0-9]$/.test(txtArrivalTime.getRawValue());
 
-			if(!isValid){
-				Helper.showMessage('Error', 'Invalid arrival time. Please follow format HH:MM', null, Ext.MessageBox.ERROR);
+			if (!Ext.isEmpty(txtArrivalDate.getRawValue()) && Ext.isEmpty(txtArrivalTime.getRawValue())){
+				Helper.showMessage('Error', 'You must enter Arrival Time', null, Ext.MessageBox.ERROR);
 				txtArrivalTime.focus();
-				return false;
-			}
-			/*#14519 - Add Additional Batch Arrival Date & Time Validations - Ticket Changes*/
-			var nowDate = new Date();
-			var past = new Date(txtArrivalDate.getRawValue());
-			var dayCount = 0;
-			while (nowDate >= past) {
-				dayCount++;
-				past.setDate(past.getDate() + 1);
-			}
-			if(dayCount>10){
-				Helper.showMessage('Error', 'Arrival Date cannot be more than 10 days prior of current date.', null, Ext.MessageBox.ERROR);
+				return false
+
+			}else if(Ext.isEmpty(txtArrivalDate.getRawValue()) && !Ext.isEmpty(txtArrivalTime.getRawValue())) {
+				Helper.showMessage('Error', 'You must enter Arrival Date', null, Ext.MessageBox.ERROR);
 				txtArrivalDate.focus();
 				return false;
+			}else if (!Ext.isEmpty(txtArrivalDate.getRawValue()) && !Ext.isEmpty(txtArrivalTime.getRawValue())) {
+				var isValid = /^([0-1]?[0-9]|2[0-3]):[0-5]?[0-9]$/.test(txtArrivalTime.getRawValue());
+
+				if (!isValid) {
+					Helper.showMessage('Error', 'Invalid arrival time. Please follow format HH:MM', null, Ext.MessageBox.ERROR);
+					txtArrivalTime.focus();
+					return false;
+				}
+				/*#14519 - Add Additional Batch Arrival Date & Time Validations - Ticket Changes*/
+				var nowDate = new Date();
+				var past = new Date(txtArrivalDate.getRawValue());
+				var dayCount = 0;
+				while (nowDate >= past) {
+					dayCount++;
+					past.setDate(past.getDate() + 1);
+				}
+				if (dayCount > 10) {
+					Helper.showMessage('Error', 'Arrival Date cannot be more than 10 days prior of current date.', null, Ext.MessageBox.ERROR);
+					txtArrivalDate.focus();
+					return false;
+				}
+				if ((txtArrivalDate.getRawValue() > Ext.Date.format(timestamp, 'Y-m-d')) ||
+					(txtArrivalDate.getRawValue() == Ext.Date.format(timestamp, 'Y-m-d') && arrivalTime > Ext.Date.format(timestamp, 'H:i'))) {
+					Helper.showMessage('Error', 'The Arrival Date and Time entered cannot be future date and/or time', null, Ext.MessageBox.ERROR);
+					txtArrivalDate.focus();
+					return false;
+				}
 			}
-			if ((txtArrivalDate.getRawValue() > Ext.Date.format(timestamp ,'Y-m-d')) ||
-				(txtArrivalDate.getRawValue() == Ext.Date.format(timestamp ,'Y-m-d') && arrivalTime > Ext.Date.format(timestamp ,'H:i'))){
-				Helper.showMessage('Error', 'The Arrival Date and Time entered cannot be future date and/or time', null, Ext.MessageBox.ERROR);
-				txtArrivalDate.focus();
-				return false;
-			}
+
 
 			if (batchTypeCmb.getRawValue().length < 1) {
 				Helper.showMessage('Error', 'You must select a batch-type', null, Ext.MessageBox.ERROR);
