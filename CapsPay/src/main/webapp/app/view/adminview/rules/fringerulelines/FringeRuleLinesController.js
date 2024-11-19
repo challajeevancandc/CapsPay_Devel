@@ -567,6 +567,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		shiftsController.FringeRuleLinesController = me;
 		shiftsController.effectiveDate = me.lookupReference('fringleLineEffectiveForm').getValues().effectiveDate;
 		shiftsController.fringeLineId = me.lookupReference('fringeRuleLinesGrid').getSelection()[0].get('fringeLineId')
+		shiftsController.isShift = me.lookupReference('fringeRuleLinesGrid').getSelection()[0].get('isShift')
 		shiftsWindow.show();
 	},
 	onShiftChange : function (cmb, record, eOpts) {
