@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWindow', {
     extend : 'Ext.window.Window',
-    requires : ['CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWindowController', 'CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWindowModel'],
+    requires : ['Ext.window.Window','CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWindowController', 'CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWindowModel'],
     controller : 'rules-fringerulelines-fringerulelinesshiftswindow-viewctrl',
     viewModel : {
         type : 'rules-fringerulelines-fringerulelinesShifts-viewmodel'

@@ -2,7 +2,7 @@
 Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWindowController', {
     extend : 'Ext.app.ViewController',
     alias : 'controller.rules-fringerulelinesshiftswindow-viewctrl',
-    requires : ['CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWindow'],
+   // requires : ['CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWindow'],
     FringeRuleLinesController : null,
     fringeLineId : null,
     effectiveDate : null,
