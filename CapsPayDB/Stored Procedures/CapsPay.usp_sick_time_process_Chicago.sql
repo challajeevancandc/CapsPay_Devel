@@ -1179,7 +1179,7 @@ END
                  a.timecard_header_adjusted_from_id,
                  a.is_negative_line,
                  a.timecard_header_adjusted_to_id,
-                 NULL AS Rule_Id,
+                 sr.Rule_Id AS Rule_Id,
                  NULL AS Pool_Sick_Time_Accrual_Rule_Id,
                  NULL AS client_employee_sick_time_accrual_id,
                  NULL AS client_sick_time_rule_id,
@@ -1239,7 +1239,9 @@ END
                   JOIN   CapsPay.Sick_Time_Accrual_Caps_Weekly_Data sp ON sp.eor_employee_id = empd2.eor_employee_id
                                                                           AND empd2.client_id = sp.client_id
                                                                           AND sp.work_state = empd2.work_state
-                                                                          AND sp.city = empd2.city) AS a
+                                                                          AND sp.city = empd2.city
+																		  ) AS a
+				 JOIN #tmp_sick_accrual_rule sr ON sr.State=a.work_state AND sr.City = a.city
           GROUP  BY
             a.client_id,
             a.client_sick_time_pool_id,
@@ -1254,7 +1256,8 @@ END
             a.city,
             a.timecard_header_adjusted_from_id,
             a.is_negative_line,
-            a.timecard_header_adjusted_to_id
+            a.timecard_header_adjusted_to_id,
+			sr.Rule_Id
           CREATE INDEX IX_#employee_work_days_work_state
             ON #employee_work_days(work_state)
             INCLUDE(city)
