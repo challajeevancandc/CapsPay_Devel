@@ -6,15 +6,17 @@
 
 Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWindow', {
     extend : 'Ext.window.Window',
-    recquires : ['Ext.window.Window','CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWindowModel','CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWindowController','Ext.grid.filters.Filters','Ext.grid.plugin.CellEditing'],
-    title: 'Lets name it later',
-    controller : 'rules-fringerulelinesshiftswindow-viewctrl',
+    requires : ['CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWindowController', 'CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWindowModel'],
+    controller : 'rules-fringerulelines-fringerulelinesshiftswindow-viewctrl',
     viewModel : {
-        type : 'rules-fringerulelinesShifts-viewmodel'
+        type : 'rules-fringerulelines-fringerulelinesShifts-viewmodel'
     },
+    // parentViewController : null,
+    xtype : 'fringerulelinesShiftsWindow',
+    gridReference : 'fringerulelinesShiftsWindowGrid',
     layout: 'border',
     modal: true,
-    autoShow: false,
+    autoShow: true,
     closable: true,
     isShiftsWindow: true,
     width: 440,
