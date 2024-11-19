@@ -174,7 +174,7 @@ public class RedisDAOImpl implements RedisDAO {
 				}
 			}
         }catch (RedisConnectionFailureException e){
-            logger.debug("Connection closed already");
+            logger.info("Connection closed already");
         }
     }
 

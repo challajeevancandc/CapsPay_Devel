@@ -441,7 +441,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			//commonDao.saveAPILog(methodName,"invoiceGrpId : "+job.getInvoiceGroupId()+" , printerName : "+job.getPrinter().getPrinterName(), "TO check the printer used to print the checks ",String.valueOf(job.getUserId()));
 			try {
 				if (job.getIsAutoMode().equalsIgnoreCase("Y") || (!"Y".equalsIgnoreCase(environment.getProperty("SKIP_CHECK_PRINT")) && (!checkNumberDto.isNoNewChecksInBatch()) && !"NULLPRINTER".equalsIgnoreCase(job.getPrinter().getPrinterName().toString()))) {
-					logger.debug("build check report started");
+					logger.info("build check report started");
 					checkPrintParams.put("pPrintCheck", "true");
 					if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Static Pay Period")) {
 						checkPrintParams.put("pReportId", "1");
@@ -502,7 +502,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 						if (job.getIsReprintChecks() == 0) {
 							gtnService.saveInvoiceLog(job.getInvoiceGroupId(), job.getUserId(), "ChkPrintEnd", invGrpDetails);
 						}
-						logger.debug("printing job");
+						logger.info("printing job");
 						if (job.getPrintStatus() != null && !job.getPrintStatus().equals(PrintStatus.ERRORED)) {
 							isErrored = false;
 							gtnCalculationService.setChecksPrinted(job.getInvoiceGroupId());
@@ -814,7 +814,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			}
 			IOUtils.closeQuietly(fileInputStream);
 			//FileUtils.deleteQuietly(fillFile);
-			logger.debug("******************* ReportAutomatedService.buildJasperPDF EVENTS");
+			logger.info("******************* ReportAutomatedService.buildJasperPDF EVENTS");
 		}
 		logger.info("buildJasperCheckPDF - Completed");
 		return outputFile;
@@ -880,7 +880,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 		}
 		this.updateChecksPrintedDate(invoiceGroupIds);
 		printJobs = this.printChecks(printJobs);
-		logger.debug("Re-generating Reports after checks printed");
+		logger.info("Re-generating Reports after checks printed");
 		for (PrintJobDto job : printJobs) {
 			if (job.getIsReprintChecks() != 1 && StringUtils.isBlank(job.getErrorMessage())) {
 				PreInvoiceAuditDto invoiceData = new PreInvoiceAuditDto();

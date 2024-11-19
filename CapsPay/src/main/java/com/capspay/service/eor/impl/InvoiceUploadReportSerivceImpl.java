@@ -312,7 +312,7 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 					errorMsg = errorMsg+"Client not onboarded on studio Plus. Reports upload not initiated";
 				}
 			}else {
-					logger.debug("Studio Plus Properties are not configured");
+					logger.info("Studio Plus Properties are not configured");
 			}
 
 			if (StringUtils.isNotEmpty(FmsUrl) && StringUtils.isNotEmpty(userName)&& StringUtils.isNotEmpty(pasword)) {
@@ -380,7 +380,7 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 					String status = environment.getProperty("PROD_JOB_SERVER");
 					logger.info("Status " + status);
 					if (status != null && status.equals("Y")) {
-						logger.debug("before deleting all files");
+						logger.info("before deleting all files");
 						if (resultFile.exists()) {
 								resultFile.delete();
 						}
@@ -570,7 +570,7 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 			if (jprintFile.exists()) {
 				jprintFile.delete();
 			}else {
-				logger.debug("File not exist");
+				logger.info("File not exist");
 			}
 		} catch (Exception e) {
 			logger.error("File delete failed");

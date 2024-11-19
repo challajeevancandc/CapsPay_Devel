@@ -206,7 +206,7 @@ public class WorkersCompensationBillingServiceImpl implements WorkersCompensatio
 				}
 			}
 		}
-		logger.debug("WorkersCompensationBillingServiceImpl -> processEmployees - Completed");
+		logger.info("WorkersCompensationBillingServiceImpl -> processEmployees - Completed");
 		return result;
 	}
 }

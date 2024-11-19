@@ -339,7 +339,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 			request.getSession().setAttribute(ApplicationConstants.USER_INFO, userDto);
 			// updateLastLoginTime(userDto.getSecurityUserId());
 		} else {
-			logger.debug("Error in request");
+			logger.info("Error in request");
 		}
 	}
 	

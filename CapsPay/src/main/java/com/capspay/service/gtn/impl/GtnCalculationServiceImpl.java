@@ -511,10 +511,10 @@ import com.symmetry.ste.FederalFilingStatus;
 		//get Current 2020 w4 federal data
 		if (gtnData.getIsCurrentW4Federal() == 1) {
 			List<GtnStateW4Dto> currentFedW4List = null;
-			logger.debug("loadCurrentFederalW4Info - Started");
+			logger.info("loadCurrentFederalW4Info - Started");
 			currentFedW4List = gtnCalculationDao.getCurrentFedW4Info(gtnData.getEorEmployeeId(), gtnData.getPayDate());
 			gtnData.getStateW4InfoList().put("00", currentFedW4List);
-			logger.debug("loadCurrentFederalW4Info - Completed");
+			logger.info("loadCurrentFederalW4Info - Completed");
 		}
 		loadStateW4Info(gtnData, gtnData.getResLocationCode().substring(0, 2), gtnData.getResState(), empStateW4List); // can be moved out of loop
 		logger.info("loadEmployeeInfo - Completed");

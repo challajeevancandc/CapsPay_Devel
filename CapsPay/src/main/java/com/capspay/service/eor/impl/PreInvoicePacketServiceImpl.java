@@ -196,7 +196,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 						CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDetailsVo);
 						if(createOrgResponse.getErrors() == null) {
 							projectDao.updateStudioPlusOrgStatus(fileDetailsVo.getProjectId(), 1);
-							logger.debug("Folder creation done");
+							logger.info("Folder creation done");
 							List<StudioPlusClientCoordinatorDto> coordinatorList = clientService.getclientCoordinatorList(fileDetailsVo.getClientId());
 							for(StudioPlusClientCoordinatorDto coordinator : coordinatorList ) {
 								studioPlusUserService.addUserToOrgProcess(fileDetailsVo, coordinator);

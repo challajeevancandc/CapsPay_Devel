@@ -532,7 +532,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 					fileDataVO.setProjectId(project.getProjectId());
 					fileDataVO.setProjectName(project.getProjectName());
 					
-					logger.debug("Create folder structure on Studio+");
+					logger.info("Create folder structure on Studio+");
 					if(counter%30 == 0) {
 						fileDataVO.setStudioPlusToken(null);
 					}

@@ -60,7 +60,7 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 
 	@Override
 	public PayrollInput getDetailsByTrackingId(String packageTrackingId) {
-		logger.debug("PayrollInputDaoImpl -> getDetailsByTrackingId");
+		logger.info("PayrollInputDaoImpl -> getDetailsByTrackingId");
 		Long inputId=sessionTemplate.selectOne("batchSqlMap.getInputIdForTrackingId", packageTrackingId);
 		logger.info("Package Tracking Id - "+packageTrackingId+"| Input Id - "+inputId);
 		if(inputId==null) {
@@ -105,7 +105,7 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 
 	@Override
 	public Integer processReviewTimecards(Long payrollInputId, Integer userId, String comments) {
-		logger.debug("PayrollInputDaoImpl -> processReviewTimecards");
+		logger.info("PayrollInputDaoImpl -> processReviewTimecards");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("payrollInputId", payrollInputId);
 		params.put("userId", userId);
@@ -115,7 +115,7 @@ public class PayrollInputDaoImpl implements PayrollInputDao {
 	
 	@Override
 	public void updateIsEmptyInput(Long batchId, String fileRefId, Integer isEmpty) {
-		logger.debug("PayrollInputDaoImpl -> updateIsEmptyInput");
+		logger.info("PayrollInputDaoImpl -> updateIsEmptyInput");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("batchId", batchId);
 		params.put("fileRefId", fileRefId);

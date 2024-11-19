@@ -1064,7 +1064,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		}
 		invoiceMessage.setCreatedDatetime(new Date());
 		this.invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
-		logger.debug(invoiceMessage.getMessage());
+		logger.info(invoiceMessage.getMessage());
 	}
 	
 	@Override

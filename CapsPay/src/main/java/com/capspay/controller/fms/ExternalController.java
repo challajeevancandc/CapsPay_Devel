@@ -1314,7 +1314,7 @@ public class ExternalController extends ErrorHandlingController {
     @ResponseBody
     public Integer processAutomationPayload(@RequestBody AutomationInput inputJson) {
 
-        logger.debug("Porcess start for TC creation");
+        logger.info("Porcess start for TC creation");
         logger.info("fmsController -> processIpcpPayload");
         AutomationInput input = null;
         ObjectMapper mapper = new ObjectMapper();
@@ -1357,7 +1357,7 @@ public class ExternalController extends ErrorHandlingController {
     @RequestMapping(value = "/fmsController/updateAutomationTimecards", method = RequestMethod.POST, headers = "Accept=application/json")
     @ResponseBody
     public Integer updateAutomationTimecards(@RequestBody AutomationInput inputJson) {
-        logger.debug("fmsController -> updateAutomationTimecards");
+        logger.info("fmsController -> updateAutomationTimecards");
         String methodName = new Throwable().getStackTrace()[0].getMethodName();
         AutomationInput input = null;
         ObjectMapper mapper = new ObjectMapper();

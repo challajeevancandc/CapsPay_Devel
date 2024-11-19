@@ -299,7 +299,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 			}
 		} catch (Exception ex) {
-			logger.debug(ex.getLocalizedMessage());
+			logger.info(ex.getLocalizedMessage());
 			logger.error("Exception in Class : "+ex.getStackTrace()[1].getClassName()+" and Method : "+ex.getStackTrace()[1].getMethodName()+" : "+ex.getMessage());
 		}
 
@@ -314,7 +314,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			isAutomated = true;
 		}
 		
-		logger.debug("*********\n\t Received request for report '" + parameters.get("reportName") + "'");
+		logger.info("*********\n\t Received request for report '" + parameters.get("reportName") + "'");
 
 		Map<String, String> results = new HashMap<String, String>();
 
@@ -488,7 +488,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	@Override
 	@Transactional (propagation = Propagation.REQUIRED, timeout = 3600)
 	public Map<String, String> buildReportForFMS(Map<String, String> parameters) throws Exception {
-		logger.debug("*********buildReportForFMS '" + parameters.get("reportName") + "'");
+		logger.info("*********buildReportForFMS '" + parameters.get("reportName") + "'");
 
 		Map<String, String> results = new HashMap<String, String>();
 
@@ -990,11 +990,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 			IOUtils.closeQuietly(inputStream);
 			if (logger.isDebugEnabled()) {
-				logger.debug("******************* BWJasperReport.buildReport EVENTS");
+				logger.info("******************* BWJasperReport.buildReport EVENTS");
 				for (ReportEvent event : reportEvents) {
-					logger.debug(event.getEventDescription() + " elapsed time = " + event.elapsed());
+					logger.info(event.getEventDescription() + " elapsed time = " + event.elapsed());
 				}
-				logger.debug("******************* END BWJasperReport.buildReport EVENTS");
+				logger.info("******************* END BWJasperReport.buildReport EVENTS");
 			}
 		}
 
@@ -1231,10 +1231,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 				if (val != null) {
 					val = val.equalsIgnoreCase("true") ? "1" : val.equalsIgnoreCase("false") ? "0" : val;
-					logger.debug(val + ", -- " + pName);
+					logger.info(val + ", -- " + pName);
 				} else {
 					val = null;
-					logger.debug("null, -- " + pName);
+					logger.info("null, -- " + pName);
 				}
 				/**
 				 * NOTE: see xi4_rasjava_apiRef_en/index.html. If setting the
@@ -1395,11 +1395,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			IOUtils.closeQuietly(fos);
 			IOUtils.closeQuietly(bis);
 			if (logger.isDebugEnabled()) {
-				logger.debug("******************* BWJasperReport.buildReport EVENTS");
+				logger.info("******************* BWJasperReport.buildReport EVENTS");
 				for (ReportEvent event : reportEvents) {
-					logger.debug(event.getEventDescription() + " elapsed time = " + event.elapsed());
+					logger.info(event.getEventDescription() + " elapsed time = " + event.elapsed());
 				}
-				logger.debug("******************* END BWJasperReport.buildReport EVENTS");
+				logger.info("******************* END BWJasperReport.buildReport EVENTS");
 			}
 		}
 		reportAudit.setException(auditRow.getException());
@@ -1770,7 +1770,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				auditRow.setFileExt("pdf");
 			}
 			
-			logger.debug("inputFilename ::  " + inputFilename);
+			logger.info("inputFilename ::  " + inputFilename);
 
 			// Export all .jprint files to PDF if they don't already exist
 			if (auditRow.getFileExt().equals("jprint")) {

@@ -257,7 +257,7 @@ public class StudioPlusOrganizationService {
 			HttpEntity entity = GraphQLUtil.callPutAPI(uploadUrl, file, fileDataVO.getFileName()+extn);
 
 			if(entity != null) {
-				logger.debug("Uploaded file to presigned url");
+				logger.info("Uploaded file to presigned url");
 				ObjectMapper objectMapper = CommonUtil.mapper;
 				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 				entityContent=EntityUtils.toString(entity);
@@ -402,7 +402,7 @@ public class StudioPlusOrganizationService {
 					throw new Exception(errorMsg);
 				}	
 			}else {
-				logger.debug("Studio Plus Properties are not configured");
+				logger.info("Studio Plus Properties are not configured");
 			}
 		}catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());

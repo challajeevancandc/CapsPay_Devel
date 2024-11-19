@@ -310,7 +310,7 @@ public class AdjustTaxesServiceImpl  extends ConcurrencyControllServiceUtility i
 					payment.setPaymentVoidFromId(null);
 				}
 				gtnCalculationDao.savePayment(payment);
-				logger.debug("saveEmployeeCheck - Completed");
+				logger.info("saveEmployeeCheck - Completed");
 			}
 		}
 		BigDecimal checkAmount = gtnCalculationDao.getEorEmployeeCheckAmount(invoiceGroupId,eorEmployeeId,paySheetId);

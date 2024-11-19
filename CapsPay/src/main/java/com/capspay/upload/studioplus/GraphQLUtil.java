@@ -51,7 +51,7 @@ public class GraphQLUtil {
 		httpPost.addHeader("Authorization", "Basic " + token);
 		UrlEncodedFormEntity entity  = new UrlEncodedFormEntity(postParameters, Charset.defaultCharset());
 		httpPost.setEntity(entity);
-		logger.debug(url);
+		logger.info(url);
 		CloseableHttpResponse response = client.execute(httpPost);
 		//String responseq =  EntityUtils.toString();
 		logger.info("status - "+response.getStatusLine().getStatusCode()); 
@@ -76,7 +76,7 @@ public class GraphQLUtil {
 		request.addHeader(new BasicHeader(Headers.CONTENT_TYPE, Files.probeContentType(file.toPath()) ));
 		request.addHeader(new BasicHeader("Accept", "*/*"));
 	    request.setEntity(entity);
-	    logger.debug(urlString);
+	    logger.info(urlString);
 	    CloseableHttpClient client = HttpClients.createDefault();
 	    HttpResponse response = client.execute(request);
 		logger.info("Status - "+response.getStatusLine().getStatusCode());

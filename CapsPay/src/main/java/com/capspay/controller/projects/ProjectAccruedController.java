@@ -178,7 +178,7 @@ public class ProjectAccruedController extends ErrorHandlingController {
 					}
 				}
 			} catch (Exception e) {
-				logger.debug("File does not exist");
+				logger.info("File does not exist");
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			}
 			finally {
@@ -193,7 +193,7 @@ public class ProjectAccruedController extends ErrorHandlingController {
 			IOUtils.copy(inputStream, response.getOutputStream());
 			excelFile.delete();
 			response.flushBuffer();
-			logger.debug("Your excel file has been generated!");
+			logger.info("Your excel file has been generated!");
 			workbook.close();
 		} catch ( Exception ex ) {
 			logger.error("Exception in Class : "+ex.getStackTrace()[1].getClassName()+" and Method : "+ex.getStackTrace()[1].getMethodName()+" : "+ex.getMessage());

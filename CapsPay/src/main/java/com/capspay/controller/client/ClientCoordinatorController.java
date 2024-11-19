@@ -105,7 +105,7 @@ public class ClientCoordinatorController extends ErrorHandlingController {
 					
 					clientCoordinatorDto = clientCoordinatorService.saveOrUpdaeStudioPlusCoordinators(clientCoordinatorDto.getClientId(), clientCoordinatorDto.getClientName(), clientCoordinatorDto.getUpdateUser(), clientCoordinatorDto, currentCoordinator);
 				}else {
-				logger.debug("Studio Plus Properties are not configured");
+				logger.info("Studio Plus Properties are not configured");
 				}
 				return clientCoordinatorDto;
 			}

@@ -167,14 +167,14 @@ public class AutomateInvoiceUploadReportsService {
 	private void purgeDirectoryFiles() {
 		File dir = new File(environment.getProperty("FILESERVER_OUTPATH"));
 		if (dir.listFiles() != null) {
-			logger.debug("Number of files to delete: " + dir.listFiles().length);
+			logger.info("Number of files to delete: " + dir.listFiles().length);
 		    for (File file: dir.listFiles()) {
 		        if (!file.isDirectory()) {
 		            file.delete();
 		        }
 		    }
 	    } else {
-	    	logger.debug("Number of files to delete: 0");
+	    	logger.info("Number of files to delete: 0");
 	    }
 	}
 

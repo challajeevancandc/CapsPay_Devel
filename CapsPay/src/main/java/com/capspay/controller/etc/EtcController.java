@@ -511,7 +511,7 @@ public class EtcController extends ErrorHandlingController {
 		
 		try {
 			byte[] tcReport = timecardService.generateTcReportForEtc(parameters);
-			logger.debug("Timecard Report has been generated");
+			logger.info("Timecard Report has been generated");
 			return tcReport;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());

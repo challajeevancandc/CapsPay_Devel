@@ -79,9 +79,9 @@ public class ClientBillingPoolDaoImpl implements ClientBillingPoolDao {
 	params.put("updateUser", updateUser);
 	if (clientIds != null && !clientIds.isEmpty()) {
 	    sessionTemplate.update("clientBillingPoolSqlMap.removeClientBillingPoolFromClientList", params);
-	    logger.debug("ClientBillingPoolDaoImpl -> removeClientBillingPoolFromClientList");
+	    logger.info("ClientBillingPoolDaoImpl -> removeClientBillingPoolFromClientList");
 	    sessionTemplate.update("clientBillingPoolSqlMap.updateClientBillingPoolFromClientList", params);
-	    logger.debug("ClientBillingPoolDaoImpl -> updateClientBillingPoolFromClientList");
+	    logger.info("ClientBillingPoolDaoImpl -> updateClientBillingPoolFromClientList");
 	}
     }
 

@@ -284,7 +284,7 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 		}
 		
 		if (jasperPrint == null) {
-			logger.debug("Jasper report is null");
+			logger.info("Jasper report is null");
 			return "Error: the filled report was null.".getBytes();
 		}
 
@@ -292,7 +292,7 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 		try {
 			// export report to pdf and stream back to browser
 			byte[] pdfasbytes = JasperExportManager.exportReportToPdf(jasperPrint);
-			logger.debug("Exported jasper report to Pdf");
+			logger.info("Exported jasper report to Pdf");
 			return pdfasbytes;
 		} catch (JRException e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());

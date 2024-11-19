@@ -152,7 +152,7 @@ public class ClientController extends ErrorHandlingController {
 				}
 			}
 		} else {
-			logger.debug("Studio Plus Properties are not configured");
+			logger.info("Studio Plus Properties are not configured");
 		}
 		clientDto = this.clientService.saveOrUpdateClient(clientDto);
 		/*if(studioClientDto!=null) {

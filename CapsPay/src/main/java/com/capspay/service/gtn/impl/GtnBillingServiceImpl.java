@@ -129,7 +129,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 					gtnTimecardBillingDto.setFeeTypePersonPeriodFee(BigDecimal.ZERO);
 					gtnTimecardBillingDto.setFeeTypePersonDayFee(BigDecimal.ZERO);
 					
-					logger.debug("===================================================");
+					logger.info("===================================================");
 					//logger.info("Fees for Employee #: " + gtnTimecardBillingListDto.getSsn());
 					logger.info("===================================================");
 					
@@ -615,10 +615,10 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public boolean processFeeOnFringes(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) {
-		logger.debug("GtnBillingServiceImpl -> processFeeOnFringes");
-		logger.debug("======================================================");
-		logger.debug("GTN Fringes Billing Fees Started ");
-		logger.debug("======================================================");
+		logger.info("GtnBillingServiceImpl -> processFeeOnFringes");
+		logger.info("======================================================");
+		logger.info("GTN Fringes Billing Fees Started ");
+		logger.info("======================================================");
 		
 		int clientPayrollWeeks = 0;
 		Integer previousFeeTypeId = -1;
@@ -950,16 +950,16 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 				}
 			}
 		}
-		logger.debug("======================================================");
-		logger.debug("GTN Fringes Billing Fees End ");
-		logger.debug("======================================================");
+		logger.info("======================================================");
+		logger.info("GTN Fringes Billing Fees End ");
+		logger.info("======================================================");
 		return true;
 	}
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public boolean processFeeOnTaxes(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) {
-		logger.debug("processFeeOnTaxes - Started");
+		logger.info("processFeeOnTaxes - Started");
 		int clientPayrollWeeks = 0;
 		Integer previousFeeTypeId = -1;
 		String previousWorkStartDate = EMPTY_STRING;
@@ -991,9 +991,9 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 			
 			while (taxBillingListDto != null) {
 				
-				logger.debug("===================================================");
+				logger.info("===================================================");
 				//logger.info("Tax Fees - Fee Type ID: " + taxBillingListDto.getFeeTypeId() + " Employee #: " + taxBillingListDto.getSsn());
-				logger.debug("===================================================");
+				logger.info("===================================================");
 				
 				previousEorEmployeeId  = taxBillingListDto.getEorEmployeeId();
 				
@@ -1288,7 +1288,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 				}
 			}
 		}
-		logger.debug("processFeeOnTaxes Completed"); 
+		logger.info("processFeeOnTaxes Completed");
 		
 		return true;
 	}
@@ -1296,7 +1296,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public boolean processBatchLevelFee(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) {
-		logger.debug("processBatchLevelFee started"); 
+		logger.info("processBatchLevelFee started");
 		
 		Integer clientPayrollWeeks = 0;
 		Integer previousFeeTypeId = -1;
@@ -1455,14 +1455,14 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 				}
 			}
 		}
-		logger.debug("processBatchLevelFee Completed"); 
+		logger.info("processBatchLevelFee Completed");
 		return true;
 	}
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public boolean processFeesOnWComp(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) {
-		logger.debug("processFeesOnWComp Started"); 
+		logger.info("processFeesOnWComp Started");
 		
 		Integer clientPayrollWeeks = 0;
 		Integer previousFeeTypeId = -1;

@@ -43,20 +43,20 @@ public class ClientProtocolsDaoImpl implements ClientProtcolsDao {
 
 	@Override
 	public List<ClientProtocolsDto> getClientProtocolsList(Long clientId) {
-		logger.debug("Entry into  getClientProtocolsList");
+		logger.info("Entry into  getClientProtocolsList");
 		return sessionTemplate.selectList("clientProtocolsSqlMap.getClientProtocolsList", clientId);
 	}
 
 	@Override
 	public ClientProtocols saveClientProtocols(ClientProtocols clientProtocols) {
-		logger.debug("Entry into  saveClientProtocols");
+		logger.info("Entry into  saveClientProtocols");
 		clientProtocols = entityManager.merge(clientProtocols);
 		return clientProtocols;
 	}
 	
 	@Override
 	public Integer getExistingClientProtocol(Integer clientId) {
-		logger.debug("Entry into  getExistingClientProtocol");		 
+		logger.info("Entry into  getExistingClientProtocol");
 	    return  sessionTemplate.selectOne("clientProtocolsSqlMap.getExistingClientProtocol", clientId);
 	}
 

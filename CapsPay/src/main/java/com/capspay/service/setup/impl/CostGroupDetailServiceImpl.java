@@ -121,7 +121,7 @@ ConcurrencyControllServiceUtility implements CostGroupDetailService {
 			if (costGroupDetailDto.getCostGroupDetailId() != null && costGroupDetailDto.getCostGroupDetailId() > 0  ) {
 				costGroupDetail = getEntityById(CostGroupDetail.class, costGroupDetailDto.getCostGroupDetailId());
 				if(costGroupDetailDto.getMessage() != null && costGroupDetailDto.getMessage().equals("file")) {
-					logger.debug("Data coming from file");
+					logger.info("Data coming from file");
 				} else {
 					checkConcurrencyControl(costGroupDetail.getUpdateCount(), costGroupDetailDto.getUpdateCount());
 				}
@@ -144,7 +144,7 @@ ConcurrencyControllServiceUtility implements CostGroupDetailService {
 					code.setDeleted(0);
 					code.setUpdateCount(0);
 					code.setUpdateDatetime(new Date());
-					logger.debug("CostGroupServiceImpl -> saveOrUpdateCostCode");
+					logger.info("CostGroupServiceImpl -> saveOrUpdateCostCode");
 
 					System.out.println(mapper.writeValueAsString(code));
 					code = this.costGroupDetailDao.saveOrUpdateCostCode(code);
@@ -155,7 +155,7 @@ ConcurrencyControllServiceUtility implements CostGroupDetailService {
 					costCodeId = costCodeDto.getCostCodeId();
 				}
 			}
-			logger.debug("CostGroupServiceImpl -> saveOrUpdateCostGroup");
+			logger.info("CostGroupServiceImpl -> saveOrUpdateCostGroup");
 			Integer cnt = 0;
 
 			if (costGroupDetail.getCostGroupDetailId() == null || costGroupDetail.getCostGroupDetailId() <= 0) {
