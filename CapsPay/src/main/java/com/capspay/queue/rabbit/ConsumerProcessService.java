@@ -25,6 +25,7 @@ import com.capspay.dto.eor.SubmitReportDataDto;
 import com.capspay.dto.gtn.FileAttachmentDto;
 import com.capspay.dto.reports.ReportAuditDto;
 import com.capspay.dto.reports.ReportParamSubmitReport;
+import com.capspay.dto.reports.ReportParamsDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
@@ -602,7 +603,13 @@ public class ConsumerProcessService {
 					reportParams.setPAggregateBy("Invoice");
 					reportParams.setPPrintParams("false");
 					reportParams.setPRptFmt("CSV");
-					reportParams.setReportId(1130);
+					String reportName = "TJ_WIRETRANSACTION";
+					List<ReportParamsDto> ReportParamsDtos = submitReportController.getSubmitReportParams(reportName);
+					int reportId = 0;
+					if(ReportParamsDtos!=null && !ReportParamsDtos.isEmpty()) {
+						reportId = ReportParamsDtos.get(0).getReportId();
+					}
+					reportParams.setReportId(reportId);
 					reportParams.setIsCrystal(0);
 					reportParams.setPdfOnly(0);
 					reportParams.setUserViewable(1);
@@ -611,7 +618,7 @@ public class ConsumerProcessService {
 					reportParams.setReportSubmitType("UserSubmitted");
 					ObjectMapper objectMapper = new ObjectMapper();
 					try {
-						commonDao.saveAPILog(methodName, "SubmitReportQueue", "Submit report found Wire transactions for Invoice Number "+ objIter.getInvoiceNumber() ,submitReportDataDto.getUpdatedBy().toString());
+
 						String jsonString = objectMapper.writeValueAsString(reportParams);
 						Map<String, String> reportDetaisl = submitReportController.submitReport(jsonString);
 						// Send mail with Attachment
@@ -619,6 +626,7 @@ public class ConsumerProcessService {
 						String fileName = reportDetaisl.get("fileName");
 						FileAttachmentDto fileAttachDto = new FileAttachmentDto();
 						fileAttachDto.setFileName(fileName);
+						commonDao.saveAPILog(methodName, "SubmitReportQueue", "Submit report found Wire transactions for Invoice Number and File Name"+ objIter.getInvoiceNumber()  + fileName ,submitReportDataDto.getUpdatedBy().toString());
 						fileAttachDto.setFile(new File(environment.getProperty("FILESERVER_OUTPATH")+File.separator+fileName + ".pdf"));
 						List<FileAttachmentDto> fileAttachList = new ArrayList<FileAttachmentDto>();
 						fileAttachList.add(fileAttachDto);
