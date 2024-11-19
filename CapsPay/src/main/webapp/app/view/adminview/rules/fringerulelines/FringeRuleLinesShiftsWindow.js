@@ -198,9 +198,6 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
             handler: 'onAddRowBtnClick',
 
         },{
-            xtype: 'button',
-            text;
-        },{
             xtype : 'container',
             layout : 'hbox',
             maxWidth: 700,
