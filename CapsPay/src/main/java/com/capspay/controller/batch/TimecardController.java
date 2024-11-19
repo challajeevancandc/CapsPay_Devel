@@ -1224,14 +1224,14 @@ public class TimecardController extends ErrorHandlingController {
 			}else
 			throw new Exception("Error while downloading file");
 		}finally {
-			if(fos != null) {
-				fos.close();
-			}
 			if(zos != null) {
 				zos.close();
 			}
 			if(chh != null) {
 				chh.close();
+			}
+			if(fos != null) {
+				fos.close();
 			}
 		}
 	}
