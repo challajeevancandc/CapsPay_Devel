@@ -145,6 +145,38 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
                 maxValue: 99999999.99,
                 maxLength: 10,
             }
+        }, {
+            xtype: 'actioncolumn',
+            width: 20,
+            items: [{
+                iconCls: 'x-fa fa-trash',
+                tooltip: 'Delete Row',
+                handler: 'onDelRowBtnClick',
+                style: {
+                    background: 'white',
+                    borderColor: 'white',
+                    color: 'red',
+                    cursor: 'pointer'
+                }
+            }],
+
+            // text: 'Delete',
+            // forceSelection: true,
+            // selectOnFocus: true,
+            // editor: {
+            //     xtype: 'button',
+            //     selectOnFocus: true,
+            //     iconCls: 'x-fa fa-trash',
+            //     tooltip: 'Delete Row',
+            //     width: 20,
+            //     height: 20,
+            //     style: {
+            //         background: 'white',
+            //         borderColor: 'white',
+            //         color: 'red',
+            //         cursor: 'pointer'
+            //     }
+            // }
         }],
         bind : {
             store : '{getFringeLineDetailWelfareDays}'
@@ -157,20 +189,51 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
             xtype: 'button',
             text: 'Save',
             iconCls: 'save-icon',
-            handler: 'onSaveShiftsBtnClick'
-        }, {
-            xtype: 'button',
-            text: 'Clear',
-            iconCls: 'cancel-icon',
-            handler: 'onClrBtnClick'
+            handler: 'onSaveShiftsBtnClick',
+
         },{
             xtype: 'button',
             text: 'Add Row',
             iconCls: 'add-icon',
-            handler: 'onAddRowBtnClick'
+            handler: 'onAddRowBtnClick',
+
+        },{
+            xtype: 'button',
+            text;
+        },{
+            xtype : 'container',
+            layout : 'hbox',
+            maxWidth: 700,
+            width: 700,
+            height: 20,
+            margin: '0 0 0 0',
+            items: [{
+                xtype : 'displayfield',
+                fieldLabel : 'Last updated By',
+                labelWidth : 100
+            }, {
+                xtype : 'displayfield',
+                name : 'lastUpdatedBy',
+                reference: 'lastUpdatedBy'
+
+            }, {
+                xtype : 'displayfield',
+                labelSeparator : '',
+                margin : '0 0 0 10',
+                labelWidth : 15,
+                fieldLabel : ' @'
+            }, {
+                xtype : 'displayfield',
+                margin : '0 0 0 10',
+                maxWidth: 300,
+                name : 'updateDatetime',
+                reference: 'updateDatetime'
+            }]
         }]
     }],
     listeners : {
-        afterRender : 'onShiftsAfterRender'
+        afterRender : 'onShiftsAfterRender',
+        beforeClose: 'onBeforeClose'
+
     }
 });
