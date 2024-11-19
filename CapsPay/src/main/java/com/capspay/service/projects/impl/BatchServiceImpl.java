@@ -951,7 +951,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		String params= StringEscapeUtils.escapeHtml4(batchFileUploadDto.getBatchId()+"");
 		String jobType=StringEscapeUtils.escapeHtml4("PRBKP");
-		Integer isWhiteListed =batchDao.isWhiteListed(batchFileUploadDto.getProjectId());
+		Integer isWhiteListed =batchDao.isProjectWhiteListed(batchFileUploadDto.getProjectId());
 		try {
 			Integer fileInputId;
 			if(batchFileUploadDto.isFMSUpload() == true){
@@ -979,7 +979,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 
 			FMSUploadUtilVO fMSUploadUtilVO;
 			ResponseVO responseVO = null;
-			if(isWhiteListed==0){
+			if(isWhiteListed==null){
 				fileDataVO.setTemplateId(environment.getProperty("SDE_TEMPLATE_ID"));
 				jobType="SDE";
 			}else{
