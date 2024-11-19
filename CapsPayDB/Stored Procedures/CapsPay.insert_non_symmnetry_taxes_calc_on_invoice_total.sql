@@ -271,7 +271,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                    AND pt.Is_Deleted = 0
         WHERE ig.Invoice_Group_Id = @p_invoice_group_id
               AND ig.Is_Deleted = 0
-              AND nonsym.Is_Calc_On_Invoice_Amount = 1;
+             -- AND nonsym.Is_Calc_On_Invoice_Amount = 1;
         SELECT 1 AS isSuccess;
     END TRY
     BEGIN CATCH
