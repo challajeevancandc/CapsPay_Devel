@@ -1206,7 +1206,23 @@ AND
             RETURN;
         END;
 
-     
+      INSERT INTO @V_Error_Msg
+      SELECT 'Cannot approve batch. Batch cannot be empty for Submitted Date and Time fields' AS error_message,
+             0
+      FROM   CapsPay.Pa_Batch pa
+      WHERE  pa.is_deleted = 0
+             AND pa.batch_id = @P_Batch_Id
+             AND pa.submitted_date_time IS NULL;
+
+      IF EXISTS (SELECT 1
+                 FROM   @V_Error_Msg
+                 WHERE  iswarning = 0)
+        BEGIN
+            SELECT error_message
+            FROM   @V_Error_Msg;
+
+            RETURN;
+        END;
 
       INSERT INTO @V_Error_Msg
       SELECT 'Cannot approve batch. Batch cannot be empty for Payroll Source field' AS error_message,
