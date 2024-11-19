@@ -1166,18 +1166,15 @@ public class TimecardController extends ErrorHandlingController {
 	@RequestMapping(value = "/timecardController/tcReviewBatchFilesToZip", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	String tcReviewBatchFilesToZip(Long batchId, String userId, Integer securityUserId) throws Exception {
-		String methodName = new Throwable().getStackTrace()[0].getMethodName();		
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		String zipFileName = ApplicationConstants.EMPTY_STRING;
 		userId = escapeHtml(userId);
 		commonDao.saveAPILog(methodName, "TcReviewBatchZip", "timecardController -> tcReviewBatchFilesToZip: "+batchId,securityUserId.toString());
 		String downloadFilePath =environment.getProperty("FILESERVER_OUTPATH")+batchId;
 		File directory = new File(downloadFilePath);
 		if(!directory.exists()) {
-		   directory.mkdir();
+			directory.mkdir();
 		}
-		FileOutputStream fos = null;
-		ZipOutputStream zos = null;
-		ReadableByteChannel chh = null;
 		try {
 			List<FileInputDto> filesList = new ArrayList<>();
 			// Fetching File List by passing batchId
@@ -1190,31 +1187,37 @@ public class TimecardController extends ErrorHandlingController {
 				if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(result))) {
 					throw new Exception("File not avaliable in IPCP");
 				}
+				String pattern = ".*[a-zA-Z].*";
+				if(!result.toString().matches(pattern)){
+					throw new Exception("Invalid file name");
+				}
 				URL linkFile = new URL(result);
-			    chh = Channels.newChannel(linkFile.openStream());
-			    File resFile = new File(directory,fileCreate.getUploadFileName() + ".pdf");
-				fos = new FileOutputStream(resFile);
+				ReadableByteChannel chh = Channels.newChannel(linkFile.openStream());
+				File resFile = new File(directory,fileCreate.getUploadFileName() + ".pdf");
+				FileOutputStream fos = new FileOutputStream(resFile);
 				fos.getChannel().transferFrom(chh, 0, Long.MAX_VALUE);
-
+				fos.close();
+				chh.close();
 			}
 			if (filesList.size() > 0) {
-			    zipFileName = "TCReview_"+batchId+"_"+ userId + "_" + DateTime.now().toString("yyyyMMddHHmmss") +".zip";
-
+				zipFileName = "TCReview_"+batchId+"_"+ userId + "_" + DateTime.now().toString("yyyyMMddHHmmss") +".zip";
 				String pattern = ".*[a-zA-Z].*";
 				if(!zipFileName.matches(pattern)){
 					throw new Exception("Invalid File name");
 				}
-				fos = new FileOutputStream(escapeHtml(environment.getProperty("FILESERVER_OUTPATH")) + zipFileName);
-				zos = new ZipOutputStream(fos);
+				FileOutputStream fos = new FileOutputStream(environment.getProperty("FILESERVER_OUTPATH") + zipFileName);
+				ZipOutputStream zos = new ZipOutputStream(fos);
 				for (int i = 0; i < filesList.size(); i++) {
-					String uploadFileName = filesList.get(i).getUploadFileName()+".pdf";			
+					String uploadFileName = filesList.get(i).getUploadFileName()+".pdf";
 					File file = new File(directory, uploadFileName);
 					// ZIP Creation
 					CommonUtil.addReportsToZipFile(uploadFileName, file, zos);
-					file.delete();		
+					file.delete();
 				}
+				zos.close();
+				fos.close();
 			}
-			FileUtils.deleteDirectory(directory);		
+			FileUtils.deleteDirectory(directory);
 			return zipFileName;
 		} catch (Exception e) {
 			commonDao.saveAPILog(methodName, "TcReviewBatchZip", "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(),securityUserId.toString());
@@ -1222,17 +1225,7 @@ public class TimecardController extends ErrorHandlingController {
 			if(e.getMessage() != null && e.getMessage().contains("File not avaliable in IPCP")) {
 				throw new Exception(e.getMessage());
 			}else
-			throw new Exception("Error while downloading file");
-		}finally {
-			if(zos != null) {
-				zos.close();
-			}
-			if(chh != null) {
-				chh.close();
-			}
-			if(fos != null) {
-				fos.close();
-			}
+				throw new Exception("Error while downloading file");
 		}
 	}
 	@RequestMapping(value = "/timecardController/saveAPILog", method = RequestMethod.GET,headers = "Accept=application/json")
