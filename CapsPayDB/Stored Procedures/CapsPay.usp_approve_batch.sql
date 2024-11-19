@@ -1207,12 +1207,13 @@ AND
         END;
 
       INSERT INTO @V_Error_Msg
-      SELECT 'Cannot approve batch. Batch cannot be empty for Submitted Date and Time fields' AS error_message,
+      SELECT 'Cannot approve batch. Batch cannot be empty for Submitted Date and Time OR Arrival Date and Time fields' AS error_message,
              0
       FROM   CapsPay.Pa_Batch pa
       WHERE  pa.is_deleted = 0
              AND pa.batch_id = @P_Batch_Id
-             AND pa.submitted_date_time IS NULL;
+             AND (pa.submitted_date_time IS NULL
+                  AND pa.arrival_date_time IS NULL);
 
       IF EXISTS (SELECT 1
                  FROM   @V_Error_Msg
@@ -1371,7 +1372,25 @@ AND
             RETURN;
         END;
 		
-		
+		-- Arrival date time validation
+		INSERT INTO @V_Error_Msg
+		SELECT 'Cannot approve batch without an arrival date and time' AS error_message,
+			   0
+		FROM   CapsPay.Pa_Batch pb
+		WHERE  pb.is_deleted = 0
+			   AND pb.batch_id = @P_Batch_Id
+			   AND ( Isnull(pb.Arrival_Time, '') = ''
+					  OR Isnull(pb.Arrival_Date_Time, '') = '' )
+
+		IF EXISTS (SELECT 1
+				   FROM   @V_Error_Msg
+				   WHERE  iswarning = 0)
+		  BEGIN
+			  SELECT error_message
+			  FROM   @V_Error_Msg;
+
+			  RETURN;
+		  END; 
 
 	 INSERT INTO #corpEmployees
 	     (
@@ -1394,6 +1413,7 @@ AND
 	 FROM #corpEmployees corp
 	 JOIN activeCorpEmployees ace ON ace.eor_employee_id = corp.eor_employee_id
 
+		-- Arrival date time validation
 		INSERT INTO @V_Error_Msg
 		SELECT 'Employee XXX-XX-'+corp.last4SSN+' has no active Corporation' AS error_message,
 			   0
