@@ -3,7 +3,7 @@ CREATE PROCEDURE [CapsPay].[usp_gtn_apply_check_numbers_to_ps] (@P_Invoice_Group
                                                                 @P_Sort_Order       VARCHAR(20))
 AS
   BEGIN
-SET NOCOUNT ON;
+/*SET NOCOUNT ON;*/--java needs row count output so set nocount on should not be used in this sp
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
       SELECT pay_sheet_id,
              last_Name,
