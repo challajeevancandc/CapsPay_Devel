@@ -569,16 +569,5 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		shiftsController.fringeLineId = me.lookupReference('fringeRuleLinesGrid').getSelection()[0].get('fringeLineId')
 		shiftsController.isShift = me.lookupReference('fringeRuleLinesGrid').getSelection()[0].get('isShift')
 		shiftsWindow.show();
-	},
-	onShiftChange : function (cmb, record, eOpts) {
-		var me = this;
-		if(me.lookupReference('isShift').getValue()){
-			shiftsWindow = Ext.create('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWindow');
-			var shiftsController = shiftsWindow.getController();
-			shiftsController.FringeRuleLinesController = me;
-			shiftsController.effectiveDate = me.lookupReference('fringleLineEffectiveForm').getValues().effectiveDate;
-			shiftsController.fringeLineId = me.lookupReference('fringeRuleLinesGrid').getSelection()[0].get('fringeLineId')
-			shiftsWindow.show();
-		}
 	}
 });
