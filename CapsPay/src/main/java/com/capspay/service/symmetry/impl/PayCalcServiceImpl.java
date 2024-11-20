@@ -98,7 +98,7 @@ public class PayCalcServiceImpl implements PayCalcService {
                     return false;
                 }
 
-                CurrencyExchangeRateDTO currencyExchangeRateDTO = payCalcDAO.getCurrencyExchangeRate("CAN");
+                CurrencyExchangeRateDTO currencyExchangeRateDTO = payCalcDAO.getCurrencyExchangeRate("CAD", "USD");
 
                 exchangeRate = currencyExchangeRateDTO != null ? currencyExchangeRateDTO.getExchangeRate() : BigDecimal.ONE;
 
