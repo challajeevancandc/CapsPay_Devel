@@ -20,17 +20,21 @@
         EXEC CapsPay.usp_get_canada_tax_wages_ytd_list #{invoiceGroupId};
     </select>
 
-    <select id="getCurrencyExchangeRate" parameterType="java.lang.String"
+    <select id="getCurrencyExchangeRate" parameterType="java.util.Map"
             resultType="com.capspay.dto.symmetry.CurrencyExchangeRateDTO">
-        SELECT cer.Currency_Type                AS currencyType,
-               cer.Exchange_Rate                AS exchangeRate,
-               1                                AS versusCountryExchangeRate,
-               cer.Versus_Country_Currency_Type AS versusCountryCurrencyType
+        SELECT cnt.Currency_Code    AS currencyType,
+               cer.Exchange_Rate    AS exchangeRate,
+               1                    AS versusCountryExchangeRate,
+               vercnt.Currency_Code AS versusCountryCurrencyType
         FROM capspay.Currency_Exchange_Rates cer WITH (NOLOCK)
         JOIN CapsPay.Sys_Iso_Country cnt
         WITH (NOLOCK)
         ON cnt.Iso_Country_Id = cer.Iso_Country_Id
-        WHERE cnt.Country_Code=#{countryCode};
+            JOIN CapsPay.Sys_Iso_Country vercnt
+        WITH (NOLOCK)
+        ON vercnt.Iso_Country_Id = cer.Versus_Iso_Country_Id
+        WHERE cnt.Currency_Code=#{currencyCode}
+          and vercnt.Currency_Code=#{versusCurrencyCode};
     </select>
 
     <select id="getFedaralTaxTypeId" resultType="java.lang.Integer">

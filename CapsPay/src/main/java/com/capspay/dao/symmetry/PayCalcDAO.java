@@ -8,7 +8,7 @@ import java.util.List;
 public interface PayCalcDAO {
     List<PayCalcGrossWagesDTO> getCanadaTaxableGrossList(Long invoiceGroupId);
 
-    CurrencyExchangeRateDTO getCurrencyExchangeRate(String countryCode);
+    CurrencyExchangeRateDTO getCurrencyExchangeRate(String currencyCode, String versusCurrencyCode);
 
     Integer getFedaralTaxTypeId ();
 
