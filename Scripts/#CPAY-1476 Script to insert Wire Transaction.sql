@@ -74,23 +74,7 @@ SELECT       (SELECT Report_Id FROM CapsPay.rp_report WHERE report_code = 'TJ_WI
 FROM CapsPay.Rp_Param AS rrp
 WHERE Param_Id =2
 
-UNION ALL
 
-SELECT       (SELECT Report_Id FROM CapsPay.rp_report WHERE report_code = 'TJ_WIRETRANSACTION'),
-             [Param_Id],
-             1,
-              rrp.Param_Prompt AS [param_code],
-             [param_prompt],
-             [source_sql],
-             [default_sql],
-             0 AS [is_required],
-             [Is_Ignore_If_Empty],
-             0,
-             0,
-             GETDATE(),
-             10347
-FROM CapsPay.Rp_Param AS rrp
-WHERE Param_Id =3
 
 UNION ALL
 
