@@ -14,8 +14,8 @@
 ----EXEC [CapsPay].[rp_invoice_ledger_Condensed] 8289,'2023-10-03','2024-10-03','csv',1,1
 
 DECLARE @P_Client_Id VARCHAR(MAX) = 8289,
-        @P_Invoice_Num_From VARCHAR(50),
-        @P_Invoice_Num_To VARCHAR(50),
+        @P_Invoice_Num_From VARCHAR(50) = 1001299177,
+        @P_Invoice_Num_To VARCHAR(50) = 1001299177,
         @P_Invoice_Date_From DATE = '2024-01-03',
         @P_Invoice_Date_To DATE = '2024-10-03',
         @P_Union_Local_Id VARCHAR(MAX),
@@ -209,7 +209,10 @@ BEGIN
         checkNumber [INT] NULL,
         pay_sheet_id BIGINT,
         project_name VARCHAR(1000),
-        payee VARCHAR(255)
+        payee VARCHAR(255),
+        ideor_loan_out_corp BIGINT,
+        Pay_Type_Id INT,
+        residentState VARCHAR(20)
     );
 
     DROP TABLE IF EXISTS #tmp_keys_ps;
@@ -225,7 +228,8 @@ BEGIN
     --  -----------------------------------
 
     DROP TABLE IF EXISTS #tmp_consolidated;
-    SELECT cl.Client_Id AS idclient,
+    SELECT DISTINCT
+           cl.Client_Id AS idclient,
            proj.Project_Id,
            inv.Invoice_Id AS idInvoice,
            pb.Batch_Id AS idbatch,
@@ -241,7 +245,9 @@ BEGIN
                      ISNULL(CONCAT(ps.Last_Name, ', '), ''),
                      ISNULL(ps.First_Name, ''),
                      ISNULL(CONCAT(' ', ps.Middle_Initial), '')
-                 ) AS payee
+                 ) AS payee,
+           ps.Eor_Loan_Out_Corp_Id AS ideor_loan_out_corp,
+           eor_emp_addr.State AS residentState
     INTO #tmp_consolidated
     FROM CapsPay.Pr_Invoice_Group ig
         INNER JOIN CapsPay.Pr_Invoice inv
@@ -291,9 +297,24 @@ BEGIN
           )
           AND
           (
+              @P_Invoice_Num_From IS NULL
+              OR inv.Invoice_Num
+          BETWEEN @P_Invoice_Num_From AND @P_Invoice_Num_To
+          )
+          AND
+          (
               @P_Invoice_Date_From IS NULL
               OR ig.Pay_Date
           BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To
+          )
+          AND
+          (
+              ig.Is_Sent_To_Accounting = 1
+              OR
+              (
+                  @P_Invoice_Num_From IS NOT NULL
+                  AND @P_Invoice_Num_From = @P_Invoice_Num_To
+              )
           );
 
 
@@ -312,7 +333,10 @@ BEGIN
         checkNumber,
         pay_sheet_id,
         project_name,
-        payee
+        payee,
+        ideor_loan_out_corp,
+        --Pay_Type_Id,
+        residentState
     )
     SELECT tmp.idclient,
            tmp.Project_Id,
@@ -327,7 +351,10 @@ BEGIN
            tmp.checkNumber,
            tmp.Pay_Sheet_Id,
            tmp.project_name,
-           tmp.payee
+           tmp.payee,
+           tmp.ideor_loan_out_corp,
+           -- tcg.Pay_Type_Id,
+           tmp.residentState
     FROM #tmp_consolidated tmp
         INNER JOIN CapsPay.Tc_Timecard_Gross tcg
             ON tmp.idtimecard_header = tcg.Timecard_Header_Id
@@ -355,7 +382,12 @@ BEGIN
              tmp.checkNumber,
              tmp.Pay_Sheet_Id,
              tmp.project_name,
-             tmp.payee;
+             tmp.payee,
+             tmp.ideor_loan_out_corp,
+             -- tcg.Pay_Type_Id,
+             tmp.residentState;
+
+
 
 
     --Expenses
@@ -374,7 +406,10 @@ BEGIN
         checkNumber,
         pay_sheet_id,
         project_name,
-        payee
+        payee,
+        ideor_loan_out_corp,
+        Pay_Type_Id,
+        residentState
     )
     SELECT tmp.idclient,
            tmp.Project_Id,
@@ -389,7 +424,10 @@ BEGIN
            tmp.checkNumber,
            tmp.Pay_Sheet_Id,
            tmp.project_name,
-           tmp.payee
+           tmp.payee,
+           tmp.ideor_loan_out_corp,
+           tce.Pay_Type_Id,
+           tmp.residentState
     FROM #tmp_consolidated tmp
         INNER JOIN CapsPay.Tc_Expense tce
             ON tmp.idtimecard_header = tce.Timecard_Header_Id
@@ -416,7 +454,10 @@ BEGIN
              tmp.checkNumber,
              tmp.Pay_Sheet_Id,
              tmp.project_name,
-             tmp.payee;
+             tmp.payee,
+             tmp.ideor_loan_out_corp,
+             tce.Pay_Type_Id,
+             tmp.residentState;
 
 
 
@@ -438,7 +479,10 @@ BEGIN
         checkNumber,
         pay_sheet_id,
         project_name,
-        payee
+        payee,
+        ideor_loan_out_corp,
+        Pay_Type_Id,
+        residentState
     )
     SELECT tmp.idclient,
            tmp.Project_Id,
@@ -453,7 +497,10 @@ BEGIN
            tmp.checkNumber,
            tmp.Pay_Sheet_Id,
            tmp.project_name,
-           tmp.payee
+           tmp.payee,
+           tmp.ideor_loan_out_corp,
+           tco.Pay_Type_Id,
+           tmp.residentState
     FROM #tmp_consolidated tmp
         INNER JOIN CapsPay.Tc_Other_Pay tco
             ON tmp.idtimecard_header = tco.Timecard_Header_Id
@@ -475,7 +522,10 @@ BEGIN
              tmp.checkNumber,
              tmp.Pay_Sheet_Id,
              tmp.project_name,
-             tmp.payee;
+             tmp.payee,
+             tmp.ideor_loan_out_corp,
+             tco.Pay_Type_Id,
+             tmp.residentState;
 
 
     --fee only batches
@@ -495,7 +545,10 @@ BEGIN
         checkNumber,
         pay_sheet_id,
         project_name,
-        payee
+        payee,
+        ideor_loan_out_corp,
+        Pay_Type_Id,
+        residentState
     )
     SELECT cl.Client_Id AS idclient,
            proj.Project_Id,
@@ -510,7 +563,10 @@ BEGIN
            NULL AS checkNumber,
            NULL AS pay_sheet_id,
            proj.Proj_Name AS project_name,
-           NULL AS payee
+           NULL AS payee,
+           NULL AS ideor_loan_out_corp,
+           NULL AS Pay_Type_Id,
+           NULL AS residentState
     FROM CapsPay.Pr_Invoice_Group ig
         INNER JOIN CapsPay.Pr_Invoice inv
             ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
@@ -551,6 +607,16 @@ BEGIN
                   )
               )
               AND ig.Is_Deleted = 0
+              AND
+              (
+                  ig.Is_Sent_To_Accounting = 1
+                  OR
+                  (
+                      @P_Invoice_Num_From IS NOT NULL
+                      AND @P_Invoice_Num_From = @P_Invoice_Num_To
+                  )
+              )
+              AND tch.Timecard_Header_Id IS NULL
           );
 
 
@@ -570,11 +636,16 @@ BEGIN
           AND ISNULL(pay.Is_Paperless_Check_Stub, 0) = 1;
 
 
+
     -- -------------------------------------
     --  gross wages (excl misc)
     -- -------------------------------------
 
+
+
     DROP TABLE IF EXISTS #tmpgross;
+
+
 
     SELECT idinvoice,
            idtimecard_header,
@@ -587,6 +658,7 @@ BEGIN
            tmp.pay_sheet_id,
            project_name,
            project_id,
+           --Pay_Type_Id,
            SUM(CONVERT(   DECIMAL(18, 2),
                           CASE
                               WHEN ISNULL(is_corp, 0) = 0
@@ -665,6 +737,7 @@ BEGIN
                #tmpkeys.project_name,
                #tmpkeys.project_id,
                IIF(eor.Employee_Type_Id = 2, 1, 0) AS is_corp,
+               tcg.Pay_Type_Id,
                pt.Is_Holiday,
                pt.Is_Vacation,
                pt.Is_Taxable,
@@ -693,6 +766,7 @@ BEGIN
                    AND eor.Is_Deleted = 0
             LEFT JOIN CapsPay.Pr_Pay_Type pt
                 ON tcg.Pay_Type_Id = pt.Pay_Type_Id
+                   AND pt.Is_Deleted = 0
         GROUP BY #tmpkeys.idinvoice,
                  #tmpkeys.idtimecard_header,
                  COALESCE(tcg.Client_Prod_Job_Num_Id, #tmpkeys.idclient_prod_job_num, 0),
@@ -705,6 +779,7 @@ BEGIN
                  #tmpkeys.project_name,
                  #tmpkeys.project_id,
                  IIF(eor.Employee_Type_Id = 2, 1, 0),
+                 tcg.Pay_Type_Id,
                  pt.Is_Holiday,
                  pt.Is_Vacation,
                  pt.Is_Taxable
@@ -721,6 +796,7 @@ BEGIN
                #tmpkeys.project_name,
                project_id,
                IIF(eor.Employee_Type_Id = 2, 1, 0) AS is_corp,
+               tce.Pay_Type_Id,
                tce.Is_Holiday,
                tce.Is_Vacation,
                tce.Is_Taxable,
@@ -748,6 +824,7 @@ BEGIN
                  #tmpkeys.project_name,
                  project_id,
                  IIF(eor.Employee_Type_Id = 2, 1, 0),
+                 tce.Pay_Type_Id,
                  tce.Is_Holiday,
                  tce.Is_Vacation,
                  tce.Is_Taxable
@@ -764,6 +841,7 @@ BEGIN
                #tmpkeys.project_name,
                project_id,
                IIF(eor.Employee_Type_Id = 2, 1, 0) AS is_corp,
+               tco.Pay_Type_Id,
                tco.Is_Holiday,
                tco.Is_Vacation,
                tco.Is_Taxable,
@@ -791,6 +869,7 @@ BEGIN
                  #tmpkeys.project_name,
                  project_id,
                  IIF(eor.Employee_Type_Id = 2, 1, 0),
+                 tco.Pay_Type_Id,
                  tco.Is_Holiday,
                  tco.Is_Vacation,
                  tco.Is_Taxable
@@ -806,10 +885,13 @@ BEGIN
              tmp.pay_sheet_id,
              project_name,
              project_id;
+    -- Pay_Type_Id;
 
+    SELECT TOP 222
+           *
+    FROM #tmpgross;
 
-
-
+/*
 
     ---- -------------------------------------
     --  --  Taxes
@@ -1296,15 +1378,19 @@ BEGIN
            #tmpkeys.payDate,
            #tmpkeys.checkNumber,
            pay_sheet_id,
+           Pt.[Description],
            project_name,
            #tmpkeys.project_id,
            proj.Job_Number,
-           payee
+           payee,residentState
     INTO #fragg
     FROM #tmpkeys
         INNER JOIN CapsPay.Pa_Batch pb
             ON #tmpkeys.idbatch = pb.Batch_Id
                AND pb.Is_Deleted = 0
+        INNER JOIN CapsPay.Pr_Pay_Type Pt
+            ON #tmpkeys.Pay_Type_Id = Pt.Pay_Type_Id
+               AND Pt.Is_Deleted = 0
         LEFT JOIN CapsPay.Pr_Invoice inv
             ON pb.Invoice_Id = inv.Invoice_Id
                AND inv.Is_Deleted = 0
@@ -1334,10 +1420,11 @@ BEGIN
              payDate,
              checkNumber,
              pay_sheet_id,
+             Pt.[Description],
              project_name,
              #tmpkeys.project_id,
              proj.Job_Number,
-             payee
+             payee,residentState
     ORDER BY CAST(inv.Invoice_Num AS VARCHAR(20));
 
 
@@ -1434,6 +1521,7 @@ BEGIN
         [Addr_Zip] VARCHAR(50),
         [Addr_Country] VARCHAR(50),
         [phone] VARCHAR(50),
+		residentState VARCHAR(20),
         [Client_Id] BIGINT,
         [project_Id] BIGINT,
         [am_customer_num] VARCHAR(50),
@@ -1442,9 +1530,12 @@ BEGIN
         [batches] VARCHAR(3000),
         [idInvoice_group] BIGINT,
         payee VARCHAR(150),
+        corp_name VARCHAR(150),
+        corp_number VARCHAR(20),
         [pay_date] DATE,
         [checkNumber] [INT] NULL,
         pay_sheet_id BIGINT,
+        pay_type_description VARCHAR(50),
         project_name VARCHAR(1000),
         [net_check ] DECIMAL(20, 2),
         [invoice_numbers] VARCHAR(3000),
@@ -1484,6 +1575,7 @@ BEGIN
            MAX(ISNULL(office.Addr_Zip, '')) AS Addr_Zip,
            MAX(ISNULL(office.Addr_Country, '')) AS Addr_Country,
            MAX(ISNULL(CONVERT(VARCHAR, office.Phone), '')) AS phone,
+		   MAX(ISNULL(#fragg.residentState, '')) AS residentState,
            #fragg.Client_Id,
            #fragg.project_id,
            #fragg.am_customer_num,
@@ -1492,9 +1584,12 @@ BEGIN
            #fragg.batches,
            MIN(ig.Invoice_Group_Id) AS idInvoice_group,
            #tmpkeys.payee,
+           loan_out.Corp_Name,
+           loan_out.Fed_Id AS corp_number,
            #fragg.payDate AS pay_date,
            #fragg.checkNumber,
            #fragg.pay_sheet_id,
+           #fragg.Description,
            #fragg.project_name,
            ISNULL(pp.amount, 0) AS net_check,
            MAX(#fragg.invoice_numbers) AS invoice_numbers,
@@ -1545,6 +1640,9 @@ BEGIN
             ON ISNULL(ig.Invoice_Office_Id, pb.Invoice_Office_Id) = office.Office_Id
         INNER JOIN CapsPay.Aa_Eor eor
             ON ig.Eor_Id = eor.Eor_Id
+        INNER JOIN CapsPay.Pr_Pay_Type Pt
+            ON #tmpkeys.Pay_Type_Id = Pt.Pay_Type_Id
+               AND Pt.Is_Deleted = 0
         LEFT JOIN CapsPay.Cl_Client_Prod_Job_Num cliProd
             ON #tmpkeys.idclient_prod_job_num = cliProd.Client_Prod_Job_Num_Id
                AND cliProd.Is_Deleted = 0
@@ -1557,6 +1655,8 @@ BEGIN
         LEFT JOIN #temp_2 pcGross
             ON #tmpkeys.idtimecard_header = pcGross.idtimecard_header
                AND ISNULL(#tmpkeys.idunionlocal, 0) = ISNULL(pcGross.idunionlocal, 0)
+        LEFT JOIN CapsPay.Eo_Eor_Loan_Out_Corp loan_out
+            ON #tmpkeys.ideor_loan_out_corp = loan_out.Eor_Loan_Out_Corp_Id
         INNER JOIN #tmpinvoice
             ON inv.Invoice_Id = #tmpinvoice.idinvoice
         LEFT JOIN #fragg
@@ -1584,9 +1684,12 @@ BEGIN
              #fragg.payDate,
              #fragg.checkNumber,
              #fragg.pay_sheet_id,
+             #fragg.Description,
              #fragg.project_name,
              ISNULL(pp.amount, 0),
-             #tmpkeys.payee;
+             #tmpkeys.payee,
+             loan_out.Corp_Name,
+             loan_out.Fed_Id;
 
 
 
@@ -1600,6 +1703,7 @@ BEGIN
            MAX(ISNULL(office.Addr_Zip, '')) AS Addr_Zip,
            MAX(ISNULL(office.Addr_Country, '')) AS Addr_Country,
            MAX(ISNULL(office.Phone, '')) AS phone,
+		   MAX(ISNULL(#fragg.residentState, '')) AS residentState,
            #fragg.Client_Id,
            #fragg.project_id,
            #fragg.am_customer_num,
@@ -1608,9 +1712,12 @@ BEGIN
            #fragg.batches,
            ig.Invoice_Group_Id AS idInvoice_group,
            payee,
+           NULL AS corp_name,
+           NULL AS corp_number,
            #fragg.payDate AS pay_date,
            #fragg.checkNumber,
            #fragg.pay_sheet_id,
+           #fragg.Description,
            #fragg.project_name,
            0 AS net_check,
            #fragg.invoice_numbers,
@@ -1655,13 +1762,13 @@ BEGIN
                AND billing.Invoice_Num = #fragg.Invoice_Num
     GROUP BY billing.Invoice_Num,
              office.Process_Center_Name,
-             ISNULL(office.Addr_Line_1, ''),
-             ISNULL(office.Addr_Line_2, ''),
-             ISNULL(office.Addr_City, ''),
-             ISNULL(office.Addr_State, ''),
-             ISNULL(office.Addr_Zip, ''),
-             ISNULL(office.Addr_Country, ''),
-             ISNULL(office.Phone, ''),
+             --ISNULL(office.Addr_Line_1, ''),
+             --ISNULL(office.Addr_Line_2, ''),
+             --ISNULL(office.Addr_City, ''),
+             --ISNULL(office.Addr_State, ''),
+             --ISNULL(office.Addr_Zip, ''),
+             --ISNULL(office.Addr_Country, ''),
+             --ISNULL(office.Phone, ''),
              #fragg.Client_Id,
              #fragg.project_id,
              #fragg.am_customer_num,
@@ -1672,6 +1779,7 @@ BEGIN
              #fragg.payDate,
              #fragg.checkNumber,
              #fragg.pay_sheet_id,
+             #fragg.Description,
              #fragg.project_name,
              #fragg.invoice_numbers,
              eor.Corp_Name,
@@ -1697,6 +1805,7 @@ BEGIN
            Addr_Zip,
            Addr_Country,
            phone,
+		   residentState,
            Client_Id AS idclient,
            project_Id,
            am_customer_num,
@@ -1705,9 +1814,17 @@ BEGIN
            batches,
            idInvoice_group,
            payee,
+           corp_name AS fsoName,
+           CASE
+               WHEN corp_number IS NULL THEN
+                   ''
+               ELSE
+                   CONCAT('xxxxx', SUBSTRING(corp_number, 6, 4))
+           END fSONumber,
            pay_date,
            checkNumber,
            pay_sheet_id,
+           --pay_type_description,
            net_check,
            project_name,
            invoice_numbers,
@@ -1745,6 +1862,7 @@ BEGIN
              Addr_Zip,
              Addr_Country,
              phone,
+			 residentState,
              Client_Id,
              project_Id,
              am_customer_num,
@@ -1755,6 +1873,7 @@ BEGIN
              pay_date,
              checkNumber,
              pay_sheet_id,
+             --pay_type_description,
              project_name,
              [net_check ],
              invoice_numbers,
@@ -1762,7 +1881,14 @@ BEGIN
              order_by_1,
              eor_name,
              logo_path,
-             payee
+             payee,
+             corp_name,
+             CASE
+                 WHEN corp_number IS NULL THEN
+                     ''
+                 ELSE
+                     CONCAT('xxxxx', SUBSTRING(corp_number, 6, 4))
+             END
     ORDER BY pay_date DESC,
              Invoice_Num DESC;
 
@@ -1776,7 +1902,7 @@ BEGIN
 --DROP TABLE IF EXISTS #tmp_client_id;
 ----------------------------------------------------------------------------------------------------
 
-
+*/
 END;
 
 
