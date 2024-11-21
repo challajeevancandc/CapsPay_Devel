@@ -1187,22 +1187,23 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			//Payment based on a Day 
 			fringeDetails.setFringeQuantity(new BigDecimal("1"));
 			int isFringeable = fringeDao.checkFringeableForPayType(fringeDetails.getPayTypeCode());
-			Integer fringeLineDetailId = fringeDao.getFringeDetailId(fringeDetails.getFringeLineId(),fringeDetails.getWorkStartDate());
-			Integer res = 0;
-			if(fringeDetails.getTimecardType().equalsIgnoreCase("HRC") && CommonUtil.nullCheck(isFringeable)==1) {
-
-				Map<String,Integer> result = fringeDao.getPartialShiftsByTimecard(fringeDetails.getTimecardHeaderId().intValue(),fringeLineDetailId);
-				if(result != null && result.get("partialShifts") != null) {
-					res =  result.get("partialShifts");
-					BigDecimal noOfPartialShifts = new BigDecimal(res);
-					Integer welfareDays = fringeDao.getNoOfWelfareDaysByPartialShifts(fringeLineDetailId, noOfPartialShifts);
-					BigDecimal noOfWelfareDays = new BigDecimal(CommonUtil.nullCheck(welfareDays));
-					BigDecimal fringeAmount = fringeDetails.getFringeAmount();
-					fringeDetails.setFringeAmount(fringeAmount.add(noOfWelfareDays.multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP)));
-                }
-			}
-
-			else {
+			List<Map<String, Object>> result = fringeDao.getPartialShiftsByTimecard(fringeDetails.getTimecardHeaderId().intValue(),fringeDetails.getFringeLineId());
+			if(result!=null && !result.isEmpty()) {
+				fringeDetails.setFringeAmount(BigDecimal.ZERO);
+				for (Map<String, Object> shiftDays : result) {
+					if (fringeDetails.getTimecardType().equalsIgnoreCase("HRC") && CommonUtil.nullCheck(isFringeable) == 1 && result != null &&
+							shiftDays.get("workStartDate").equals(fringeDetails.getWorkStartDate())) {
+						BigDecimal welfareDays = new BigDecimal(String.valueOf(shiftDays.get("welfareDays")));
+						if (CommonUtil.nullCheck((String) shiftDays.get("category")).equals("Partial-Shifts")) {
+							fringeDetails.setFringeAmount(welfareDays.multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP));
+							fringeDetails.setFringeQuantity(welfareDays);
+						} else if (CommonUtil.nullCheck((String) shiftDays.get("category")).equals("Full-Shifts")) {
+							fringeDetails.setFringeAmount(welfareDays.multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP));
+							fringeDetails.setFringeQuantity(welfareDays);
+						}
+					}
+				}
+			}else {
 				fringeDetails.setFringeAmount(new BigDecimal("1").multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP));
 			}
 			fringeDetails.setFringeRate(fringeDetails.getMultiplierAmount().setScale(6, RoundingMode.HALF_UP));
