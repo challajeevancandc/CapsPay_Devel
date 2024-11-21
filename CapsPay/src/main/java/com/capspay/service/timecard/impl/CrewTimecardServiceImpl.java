@@ -683,7 +683,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					crewTimecardDto.getMessageList().add(new MessageDto(0, msgText.toString().substring(0, msgText.toString().length() - 2)));
 				}
 			}
-			if(CommonUtil.nullCheck(crewTimecardDto.getIsPaySheetPerTimecard())==1){
+			/*if(CommonUtil.nullCheck(crewTimecardDto.getIsPaySheetPerTimecard())==1){
 				List<TimecardDto> timecardList = timecardService.getTimecardsList(crewTimecardDto.getBatchId(), "%", null, null, null,
 						0, " lastName", " ASC", 0, 200, "");
 				if (timecardList != null && !timecardList.isEmpty()) {
@@ -695,7 +695,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						}
 					}
 				}
-			}
+			}*/
 		}
 
 		if (homeStateDto != null && homeStateDto.getIsError() == 1 && crewTimecardDto.getIsSucces() == 1) {
