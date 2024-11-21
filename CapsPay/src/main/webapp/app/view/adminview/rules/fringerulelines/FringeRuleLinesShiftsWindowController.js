@@ -5,7 +5,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
    // requires : ['CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWindow'],
     FringeRuleLinesController : null,
     welfareDaysHeaderData : null,
-    deletedRecords : [],
+    deletedRecords : null,
     FringeRuleLineDetailDto : null,
 
     onSaveShiftsBtnClick: function (btn) {
@@ -56,8 +56,8 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
             method: 'POST',
             jsonData: fringeRuleLineDetailDto,
             success: function (response, opts) {
-                var me = this;
-                me.deletedRecords.length = 0;
+                //var me = this;
+                me.onShiftsAfterRender();
                 Ext.MessageBox.hide();
             }, failure: function (response) {
                 Ext.MessageBox.hide();
@@ -81,7 +81,6 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
                 if (records.length != 0) {
                     me.lookupReference('fringeRuleLinesShiftsGrid').getStore().loadData(records);
                     me.lookupReference('lastUpdatedBy').setValue(records[0].data.UpdatedUser);
-                   // me.lookupReference('lastUpdatedDate').setValue(records[0].data.updatedOn);
                 }else{
                     me.lookupReference('fringeRuleLinesShiftsGrid').getStore().add(Ext.create('CapsPay.model.rules.FringeLineDetailWelfareDays'));
                 }
@@ -95,27 +94,20 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
         var gridStore = me.lookupReference('fringeRuleLinesShiftsGrid').getStore();
         // grid length should not be more than 7  records.
         var record = Ext.create('CapsPay.model.rules.FringeLineDetailWelfareDays');
-        /*,{
-            fringeLineDetailWelfareDayId : 0,
-            fringeLineDetailId : me.fringeLineDetailId,
-            totalPartialShiftsInWeek : 0,
-            totalFringe : 0,
-            isDeleted : 0,
-            createdBy : Helper.getLoginUserId(),
-            createdDate : new Date(),
-            updatedBy : Helper.getLoginUserId(),
-            updatedDate : new Date(),
-        }*/
+        record.data.fringeLineDetailWelfareDayId = 0;
         gridStore.add(record);
     },
     onDelRowBtnClick: function (btn, rowIndex) {
         var me = this;
+        me.deletedRecords = me.deletedRecords || [];
         var gridStore = me.lookupReference('fringeRuleLinesShiftsGrid').getStore();
         var record = gridStore.getAt(rowIndex);
-        var delRec = Ext.create('CapsPay.model.rules.FringeLineDetailWelfareDays');
-        Ext.apply(delRec.data, record.data);
-        delRec.data.isDeleted = 1;
-        me.deletedRecords.push(delRec);
+        if(record.data.fringeLineDetailId != undefined && record.data.fringeLineDetailId !=0){
+            var delRec = Ext.create('CapsPay.model.rules.FringeLineDetailWelfareDays');
+            Ext.apply(delRec.data, record.data);
+            delRec.data.isDeleted = 1;
+            me.deletedRecords.push(delRec);
+        }
         gridStore.remove(record);
     },
     onBeforeClose : function (win) {

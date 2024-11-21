@@ -215,9 +215,9 @@ public class FringeRuleLineServiceImpl extends ConcurrencyControllServiceUtility
 			fringeRuleLineDetail.setPartialShiftInHoursUpto(fringeRuleLineDetailDto.getPartialShiftInHoursUpto());
 			this.fringeRuleLineDao.saveOrUpdateFringeRuleLineDetail(fringeRuleLineDetail);
 		}
-		FringeLineDetailWelfareDays fringeLineDetailWelfareDays = new FringeLineDetailWelfareDays();
 		List<FringeLineDetailWelfareDaysDto> fringeLineDetailWelfareDaysDto = fringeRuleLineDetailDto.getFringeLineDetailWelfareDaysDto();
 		for(int i=0;i<fringeLineDetailWelfareDaysDto.size();i++){
+			FringeLineDetailWelfareDays fringeLineDetailWelfareDays = new FringeLineDetailWelfareDays();
 			if (fringeLineDetailWelfareDaysDto.get(i).getFringeLineDetailWelfareDayId() == null || fringeLineDetailWelfareDaysDto.get(i).getFringeLineDetailWelfareDayId() <= 0) {
 				fringeLineDetailWelfareDays.setCreatedBy(fringeLineDetailWelfareDaysDto.get(i).getUpdatedBy());
 				fringeLineDetailWelfareDays.setCreatedOn(new Date());
