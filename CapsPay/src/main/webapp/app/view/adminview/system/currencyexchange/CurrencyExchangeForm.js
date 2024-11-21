@@ -57,7 +57,25 @@ Ext.define('CapsPay.view.adminview.system.currencyexchange.CurrencyExchangeForm'
         fieldLabel : 'Exchange Rate',
         name : 'exchangeRate',
         allowBlank : false,
-        emptyText : 'Exchange Rate'
+        emptyText : 'Exchange Rate',
+        maskRe : /[0-9.]/,
+        regex :/^\d{1,5}\.\d{1,2}$/,
+        regexText : 'Only numeric and decimal values are allowed.',
+        listeners: {
+            blur: function(field) {
+                var value = field.getValue();
+                var regex = /^\d{1,5}$/;
+                if (regex.test(value)) {
+                    field.setValue(value + '.00');
+                }
+            }
+        },
+        validator: function(value) {
+            if (value === '0.00') {
+                return 'Exchange Rate cannot be 0.00';
+            }
+            return true;
+        }
     },{
         xtype : 'combobox',
         fieldLabel : 'Versus Country',
