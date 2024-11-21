@@ -3,7 +3,7 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.1961500000000007"/>
-	<property name="ireport.x" value="310"/>
+	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="22"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
@@ -847,7 +847,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textFieldExpression><![CDATA[$F{unionLocal}]]></textFieldExpression>
 				</textField>
 				<textField isBlankWhenNull="true">
-					<reportElement uuid="cf125276-57e6-4aa1-ad5b-ea5b0076732f" x="570" y="0" width="71" height="12"/>
+					<reportElement uuid="cf125276-57e6-4aa1-ad5b-ea5b0076732f" x="601" y="0" width="40" height="12"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>
@@ -861,11 +861,11 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textFieldExpression><![CDATA[$F{occ_description}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement uuid="706fe827-e063-4491-9fe5-33156d512997" x="529" y="0" width="37" height="12"/>
+					<reportElement uuid="706fe827-e063-4491-9fe5-33156d512997" x="529" y="0" width="72" height="12"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
-					<text><![CDATA[Pay Freq:]]></text>
+					<text><![CDATA[Withholding Period:]]></text>
 				</staticText>
 				<staticText>
 					<reportElement uuid="3bbabe08-5d91-438c-93b8-cd877182dc49" x="630" y="0" width="50" height="12"/>
