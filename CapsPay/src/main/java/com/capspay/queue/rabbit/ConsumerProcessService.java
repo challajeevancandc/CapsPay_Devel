@@ -609,8 +609,8 @@ public class ConsumerProcessService {
 								environmentName = " in "+serverEnvironment;
 							}
 							String subject = "Wire Transaction Report for Invoice Number: " + objIter.getInvoiceNumber() ;
-							msg.append("Hi,\n\nWire Transaction Report " ).append("\n" );
-							msg.append("\n\nThanks\nCapsPay Team");
+							msg.append("Please find the attached PDF document for Invoice Number: " + objIter.getInvoiceNumber()).append("\n" );
+							msg.append("\nThanks\nCapsPay Team");
 							commonDao.saveAPILog(methodName, "SubmitReportQueue", "Sending mail with submit report for Wire transactions with Invoice Number "+ objIter.getInvoiceNumber() ,submitReportDataDto.getUpdatedBy().toString());
 							emailService.sendEmailWithAttachments(toAddresses, null, subject, msg.toString(), fileAttachList);
 							commonDao.saveAPILog(methodName, "SubmitReportQueue", "Mail sent with submit report for Wire transactions with Invoice Number "+ objIter.getInvoiceNumber() ,submitReportDataDto.getUpdatedBy().toString());
