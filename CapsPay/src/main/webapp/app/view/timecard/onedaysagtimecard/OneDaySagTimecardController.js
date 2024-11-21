@@ -77,6 +77,9 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 						me.lookupReference('oneDaySagVoucherForm').enable();
 						var sagTimecardData = records[0].data;
 						me.sagTimecardData = sagTimecardData;
+						if(sagTimecardData.garnishmentExists){
+							sagTimecardData.taxFrequency='W';
+						}
 						// load crew timecard
 						me.loadTimecard(sagTimecardData, 'Read');
 					}

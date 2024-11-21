@@ -1,5 +1,7 @@
 package com.capspay.controller.timecard;
 
+import com.capspay.dto.eor.EorEmployeeGarnishmentDto;
+import com.capspay.service.eor.EorEmployeeService;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 import java.math.BigDecimal;
@@ -10,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
+import java.util.Optional;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
@@ -92,6 +95,9 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 	@Autowired
 	CrewTimecardService crewTimecardService;
 
+	@Autowired
+	private EorEmployeeService eorEmployeeService;
+
 	@RequestMapping(value = "/oneDaySagTimecardController/getTimecardDefaultsSettingBySsn", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	OneDaySagHeaderDto getTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId, Long batchId, String sscn, Integer eorEmployeeId, Long timecardHeaderId, String timecardType, Integer isInternalUser) throws Exception {
@@ -110,6 +116,7 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 			oneDaySagHeaderDto.setUnionLocalList(unionComboDtoList);
 			occupationList = this.contractUnionScheduleOccupationService.getOccupationComboListForTimecard(clientId, projectId, oneDaySagHeaderDto.getUnionId(), oneDaySagHeaderDto.getLocationId(), oneDaySagHeaderDto.getContractType(), 0);
 			oneDaySagHeaderDto.setOccupationList(occupationList);
+			oneDaySagHeaderDto.setGarnishmentExists(eorEmployeeService.getEorEmployeeGarnishmentListByEorEmployeeId(eorEmployeeId).stream().anyMatch(data-> Optional.ofNullable(data.getIsActive()).isPresent() && data.getIsActive().compareTo(1)==0));
 			return oneDaySagHeaderDto;
 		} catch (Exception e) {
 			throw e;
