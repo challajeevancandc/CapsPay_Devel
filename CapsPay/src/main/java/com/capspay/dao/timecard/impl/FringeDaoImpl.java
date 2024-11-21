@@ -302,12 +302,12 @@ public class FringeDaoImpl implements FringeDao {
 	}
 
 	@Override
-	public Map<String, Integer> getPartialShiftsByTimecard(Integer timecardHeaderId,Integer fringeLineDetailId){
-		Map<String, Integer> result = new HashMap<String, Integer>();
+	public List<Map<String, Object>> getPartialShiftsByTimecard(Integer timecardHeaderId, Integer fringeLineId){
+		List<Map<String, Object>> result = new ArrayList<Map<String, Object>>();
 		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("fringeLineDetailId", fringeLineDetailId);
+		params.put("fringeLineId", fringeLineId);
 		params.put("timecardHeaderId", timecardHeaderId);
-		result = sessionTemplate.selectOne("fringeSqlMap.getPartialShiftsByTimecard", params);
+		result = sessionTemplate.selectList("fringeSqlMap.getPartialShiftsByTimecard", params);
 		return result;
 	}
 

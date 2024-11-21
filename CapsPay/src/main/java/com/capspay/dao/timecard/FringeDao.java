@@ -66,7 +66,7 @@ public interface FringeDao {
 
 	Integer getFringeDetailId(Integer fringeLineId, String workStartDate);
 
-	Map<String, Integer> getPartialShiftsByTimecard(Integer timecardHeaderId, Integer fringeLineDetailId);
+	List<Map<String, Object>> getPartialShiftsByTimecard(Integer timecardHeaderId, Integer fringeLineId);
 
 	Integer getNoOfWelfareDaysByPartialShifts(Integer fringeLineDetailId, BigDecimal noOfPartialShifts);
 

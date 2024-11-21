@@ -550,7 +550,7 @@
 	</select>
 
 	<select id="getPartialShiftsByTimecard" parameterType="java.util.Map" resultType="java.util.Map">
-		EXEC capspay.usp_get_partial_shifts_by_timecard #{timecardHeaderId},#{fringeLineDetailId};
+		EXEC capspay.usp_get_welfare_days_by_timecard_header_id #{timecardHeaderId},#{fringeLineId};
 	</select>
 
 	<select id="getNoOfWelfareDaysByPartialShifts" parameterType="java.util.Map" resultType="java.lang.Integer">
