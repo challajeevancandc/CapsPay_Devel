@@ -1045,7 +1045,7 @@ public class GtnController  extends ErrorHandlingController {
 		logger.info("GtnController -> logout");
 		HttpSession session= request.getSession(false);
 
-		logger.info("Session from logout : " + session);
+		//logger.info("Session from logout : " + session);
 
 		if(session != null) {
 			session.invalidate();
