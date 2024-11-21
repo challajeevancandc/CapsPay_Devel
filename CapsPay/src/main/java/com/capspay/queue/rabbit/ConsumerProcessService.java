@@ -592,7 +592,7 @@ public class ConsumerProcessService {
 							commonDao.saveAPILog(methodName, "SubmitReportQueue", "Submit report found Wire transactions for Invoice Number "+ objIter.getInvoiceNumber() ,submitReportDataDto.getUpdatedBy().toString());
 							String fileName = reportDetaisl.get("fileName");
 							FileAttachmentDto fileAttachDto = new FileAttachmentDto();
-							fileAttachDto.setFileName(fileName);
+							fileAttachDto.setFileName(fileName + ".pdf");
 							fileAttachDto.setFile(new File(environment.getProperty("FILESERVER_OUTPATH")+File.separator+fileName + ".pdf"));
 							List<FileAttachmentDto> fileAttachList = new ArrayList<FileAttachmentDto>();
 							fileAttachList.add(fileAttachDto);
