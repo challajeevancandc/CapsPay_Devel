@@ -177,11 +177,15 @@ BEGIN
             DEFAULT '0.00' NOT NULL,
         tax_sui DECIMAL(18, 2)
             DEFAULT '0.00' NOT NULL,
+        tax_sdi DECIMAL(18, 2)
+            DEFAULT '0.00' NOT NULL,
         tax_other DECIMAL(18, 2)
             DEFAULT '0.00' NOT NULL,
         fee_wcomp DECIMAL(18, 2)
             DEFAULT '0.00' NOT NULL,
         fee_phw DECIMAL(18, 2)
+            DEFAULT '0.00' NOT NULL,
+        fee_pension DECIMAL(18, 2)
             DEFAULT '0.00' NOT NULL,
         fee_vac DECIMAL(18, 2)
             DEFAULT '0.00' NOT NULL,
@@ -335,7 +339,7 @@ BEGIN
         project_name,
         payee,
         ideor_loan_out_corp,
-        --Pay_Type_Id,
+        --   Pay_Type_Id,
         residentState
     )
     SELECT tmp.idclient,
@@ -353,7 +357,7 @@ BEGIN
            tmp.project_name,
            tmp.payee,
            tmp.ideor_loan_out_corp,
-           -- tcg.Pay_Type_Id,
+           --     tcg.Pay_Type_Id,
            tmp.residentState
     FROM #tmp_consolidated tmp
         INNER JOIN CapsPay.Tc_Timecard_Gross tcg
@@ -408,7 +412,7 @@ BEGIN
         project_name,
         payee,
         ideor_loan_out_corp,
-        Pay_Type_Id,
+        -- Pay_Type_Id,
         residentState
     )
     SELECT tmp.idclient,
@@ -426,7 +430,7 @@ BEGIN
            tmp.project_name,
            tmp.payee,
            tmp.ideor_loan_out_corp,
-           tce.Pay_Type_Id,
+           --  tce.Pay_Type_Id,
            tmp.residentState
     FROM #tmp_consolidated tmp
         INNER JOIN CapsPay.Tc_Expense tce
@@ -456,7 +460,7 @@ BEGIN
              tmp.project_name,
              tmp.payee,
              tmp.ideor_loan_out_corp,
-             tce.Pay_Type_Id,
+             --tce.Pay_Type_Id,
              tmp.residentState;
 
 
@@ -481,7 +485,7 @@ BEGIN
         project_name,
         payee,
         ideor_loan_out_corp,
-        Pay_Type_Id,
+        --  Pay_Type_Id,
         residentState
     )
     SELECT tmp.idclient,
@@ -499,7 +503,7 @@ BEGIN
            tmp.project_name,
            tmp.payee,
            tmp.ideor_loan_out_corp,
-           tco.Pay_Type_Id,
+           -- tco.Pay_Type_Id,
            tmp.residentState
     FROM #tmp_consolidated tmp
         INNER JOIN CapsPay.Tc_Other_Pay tco
@@ -524,7 +528,7 @@ BEGIN
              tmp.project_name,
              tmp.payee,
              tmp.ideor_loan_out_corp,
-             tco.Pay_Type_Id,
+             -- tco.Pay_Type_Id,
              tmp.residentState;
 
 
@@ -547,7 +551,7 @@ BEGIN
         project_name,
         payee,
         ideor_loan_out_corp,
-        Pay_Type_Id,
+        -- Pay_Type_Id,
         residentState
     )
     SELECT cl.Client_Id AS idclient,
@@ -565,7 +569,7 @@ BEGIN
            proj.Proj_Name AS project_name,
            NULL AS payee,
            NULL AS ideor_loan_out_corp,
-           NULL AS Pay_Type_Id,
+           --  NULL AS Pay_Type_Id,
            NULL AS residentState
     FROM CapsPay.Pr_Invoice_Group ig
         INNER JOIN CapsPay.Pr_Invoice inv
@@ -607,6 +611,12 @@ BEGIN
                   )
               )
               AND ig.Is_Deleted = 0
+              AND
+              (
+                  @P_Invoice_Num_From IS NULL
+                  OR inv.Invoice_Num
+          BETWEEN @P_Invoice_Num_From AND @P_Invoice_Num_To
+              )
               AND
               (
                   ig.Is_Sent_To_Accounting = 1
@@ -658,7 +668,7 @@ BEGIN
            tmp.pay_sheet_id,
            project_name,
            project_id,
-           --Pay_Type_Id,
+           --  Pay_Type_Id,
            SUM(CONVERT(   DECIMAL(18, 2),
                           CASE
                               WHEN ISNULL(is_corp, 0) = 0
@@ -673,6 +683,21 @@ BEGIN
                           END
                       )
               ) AS taxable_gross,
+           SUM(CONVERT(   DECIMAL(18, 2),
+                          CASE
+                              WHEN ISNULL(is_corp, 0) = 0
+                                   AND ISNULL(Is_Taxable, 1) = 1
+                                   AND ISNULL(tmp.Is_Expense, 1) = 1
+                                   AND NOT (
+                                               ISNULL(Is_Holiday, 0) = 1
+                                               OR ISNULL(Is_Vacation, 0) = 1
+                                           ) THEN
+                                  ISNULL(pay_amount, 0)
+                              ELSE
+                                  0
+                          END
+                      )
+              ) AS taxable_reimbursements_gross,
            SUM(CONVERT(   DECIMAL(18, 2),
                           CASE
                               WHEN ISNULL(Is_Taxable, 1) = 0
@@ -721,7 +746,8 @@ BEGIN
                                   0
                           END
                       )
-              ) AS total_gross
+              ) AS total_gross,
+           actual_work_hours
     INTO #tmpgross
     FROM
     (
@@ -741,7 +767,20 @@ BEGIN
                pt.Is_Holiday,
                pt.Is_Vacation,
                pt.Is_Taxable,
-               SUM(tcg.G_Gross) pay_amount
+               pt.Is_Expense,
+               SUM(tcg.G_Gross) pay_amount,
+               SUM(   CASE
+                          WHEN ISNULL(Is_Actual_Work, 0) != 0 THEN
+                              Actual_Work_Hours
+                          ELSE
+                              CASE
+                                  WHEN Rate_Units = 'H' THEN
+                                      ISNULL(tcg.G_Hours, 0)
+                                  ELSE
+                                      0
+                              END
+                      END
+                  ) AS actual_work_hours
         FROM #tmpkeys
             INNER JOIN CapsPay.Tc_Timecard_Header tch
                 ON #tmpkeys.idtimecard_header = tch.Timecard_Header_Id
@@ -779,10 +818,12 @@ BEGIN
                  #tmpkeys.project_name,
                  #tmpkeys.project_id,
                  IIF(eor.Employee_Type_Id = 2, 1, 0),
+                 --#tmpkeys.Pay_Type_Id,
                  tcg.Pay_Type_Id,
                  pt.Is_Holiday,
                  pt.Is_Vacation,
-                 pt.Is_Taxable
+                 pt.Is_Taxable,
+                 pt.Is_Expense
         UNION ALL
         SELECT #tmpkeys.idinvoice,
                #tmpkeys.idtimecard_header,
@@ -800,7 +841,9 @@ BEGIN
                tce.Is_Holiday,
                tce.Is_Vacation,
                tce.Is_Taxable,
-               SUM(tce.Expense_Amount) pay_amount
+               tce.Is_Expense,
+               SUM(tce.Expense_Amount) pay_amount,
+               0 AS actual_work_hours
         FROM #tmpkeys
             INNER JOIN CapsPay.Tc_Timecard_Header tch
                 ON #tmpkeys.idtimecard_header = tch.Timecard_Header_Id
@@ -827,7 +870,8 @@ BEGIN
                  tce.Pay_Type_Id,
                  tce.Is_Holiday,
                  tce.Is_Vacation,
-                 tce.Is_Taxable
+                 tce.Is_Taxable,
+                 tce.Is_Expense
         UNION ALL
         SELECT #tmpkeys.idinvoice,
                #tmpkeys.idtimecard_header,
@@ -845,7 +889,9 @@ BEGIN
                tco.Is_Holiday,
                tco.Is_Vacation,
                tco.Is_Taxable,
-               SUM(tco.Other_Pay_Total_Gross) pay_amount
+               tco.Is_Expense,
+               SUM(tco.Other_Pay_Total_Gross) pay_amount,
+               0 AS actual_work_hours
         FROM #tmpkeys
             INNER JOIN CapsPay.Tc_Timecard_Header tch
                 ON #tmpkeys.idtimecard_header = tch.Timecard_Header_Id
@@ -872,7 +918,8 @@ BEGIN
                  tco.Pay_Type_Id,
                  tco.Is_Holiday,
                  tco.Is_Vacation,
-                 tco.Is_Taxable
+                 tco.Is_Taxable,
+                 tco.Is_Expense
     ) tmp
     GROUP BY idinvoice,
              idtimecard_header,
@@ -884,14 +931,12 @@ BEGIN
              tmp.checkNumber,
              tmp.pay_sheet_id,
              project_name,
-             project_id;
-    -- Pay_Type_Id;
+             project_id,
+             Pay_Type_Id,
+             tmp.actual_work_hours;
 
-    SELECT TOP 222
-           *
-    FROM #tmpgross;
 
-/*
+
 
     ---- -------------------------------------
     --  --  Taxes
@@ -906,9 +951,11 @@ BEGIN
         tax_medi,
         tax_fui,
         tax_sui,
+        tax_sdi,
         tax_other,
         fee_wcomp,
         fee_phw,
+        fee_pension,
         fee_vac,
         fee_adv,
         fee_other,
@@ -957,7 +1004,14 @@ BEGIN
                   END
               ) AS tax_SUI,
            SUM(   CASE
-                      WHEN NOT (ISNULL(taxType.Overhead_Type, 'OTHER') IN ( 'FICA', 'MED', 'FUI', 'SUI' )) THEN
+                      WHEN ISNULL(taxType.Overhead_Type, 'OTHER') = 'SDI' THEN
+                          ISNULL(taxes.Amount, 0)
+                      ELSE
+                          0
+                  END
+              ) AS tax_SDI,
+           SUM(   CASE
+                      WHEN NOT (ISNULL(taxType.Overhead_Type, 'OTHER') IN ( 'FICA', 'MED', 'FUI', 'SUI', 'SDI' )) THEN
                           ISNULL(taxes.Amount, 0)
                       ELSE
                           0
@@ -965,6 +1019,7 @@ BEGIN
               ) AS tax_OTHER,
            0 AS fee_wcomp,
            0 AS fee_phw,
+           0 AS fee_pension,
            0 AS fee_vac,
            0 AS fee_adv,
            0 AS fee_other,
@@ -976,10 +1031,12 @@ BEGIN
                AND taxes.Is_Deleted = 0
         INNER JOIN CapsPay.Pr_Tax_Type taxType
             ON taxes.Tax_Type_Id = taxType.Tax_Type_Id
-    WHERE ISNULL(taxType.Overhead_Type, 'SDI') != 'SDI'
     GROUP BY #tmpkeys.idtimecard_header,
              COALESCE(taxes.Client_Prod_Job_Num_Id, #tmpkeys.idclient_prod_job_num, 0),
              #tmpkeys.idunionlocal,
+             #tmpkeys.Pay_Type_Id,
+             #tmpkeys.min_work_date,
+             #tmpkeys.max_work_date,
              CASE
                  WHEN taxes.Tk_Work_State != '' THEN
                      taxes.Tk_Work_State
@@ -992,6 +1049,9 @@ BEGIN
               END
              )
              END;
+
+
+
 
 
     -- -------------------------------------
@@ -1107,9 +1167,11 @@ BEGIN
         tax_medi,
         tax_fui,
         tax_sui,
+        tax_sdi,
         tax_other,
         fee_wcomp,
         fee_phw,
+        fee_pension,
         fee_vac,
         fee_adv,
         fee_other,
@@ -1133,14 +1195,16 @@ BEGIN
            0 AS tax_MEDI,
            0 AS tax_FUI,
            0 AS tax_SUI,
+           0 AS tax_SDI,
            0 AS tax_other,
            0 AS fee_wcomp,
            0 AS fee_phw,
+           0 AS fee_pension,
            0 AS fee_vac,
            0 AS fee_adv,
            SUM(   CASE
                       WHEN NOT (ISNULL(OHType.Overhead_Type, 'OTHER') IN ( 'FICA', 'MED', 'FUI', 'SUI', 'WC', 'PW',
-                                                                           'VAC', 'HAND'
+                                                                           'VAC', 'HAND', 'SDI'
                                                                          )
                                ) THEN
                           ISNULL(fee.Amount, 0)
@@ -1164,7 +1228,6 @@ BEGIN
             ON fee.Fee_Type_Id = feeType.Fee_Type_Id
         INNER JOIN CapsPay.Cc_Overhead_Type OHType
             ON feeType.Overhead_Type_Id = OHType.Overhead_Type_Id
-    WHERE ISNULL(OHType.Overhead_Type, 'SDI') != 'SDI'
     GROUP BY #tmpkeys.idtimecard_header,
              COALESCE(fee.Client_Prod_Job_Num_Id, #tmpkeys.idclient_prod_job_num, 0),
              #tmpkeys.idunionlocal,
@@ -1192,40 +1255,51 @@ BEGIN
         idunionlocal,
         billing_state,
         fee_phw,
+        fee_pension,
         fee_vac
     )
     SELECT #tmpkeys.idtimecard_header,
            #tmpkeys.idunionlocal,
            loc.Loc_State,
-           SUM(   CASE
-                      WHEN
-                      (
-                          frType.Is_Vacation = 0
-                          AND frType.Is_Holiday = 0
-                      ) THEN
-                          ISNULL(fringe.Fringe_Amount, 0)
-                      ELSE
-                          0
-                  END
-              ) AS fee_phw,
+           ISNULL(SUM(   CASE
+                             WHEN fty.Fringe_Sub_Type = 'CSATF'
+                                  OR fty.Fringe_Sub_Type LIKE '%IAP%'
+                                  OR fty.Fringe_Sub_Type LIKE '%AHP%'
+                                  OR fty.Fringe_Sub_Type LIKE '%RHP%' THEN
+                                 tcf.Fringe_Amount
+                             ELSE
+                                 0
+                         END
+                     ),
+                  0
+                 ) fee_phw,
+           ISNULL(SUM(   CASE
+                             WHEN fty.Fringe_Sub_Type <> 'CSATF'
+                                  AND fty.Fringe_Sub_Type NOT LIKE '%IAP%'
+                                  AND fty.Fringe_Sub_Type NOT LIKE '%AHP%'
+                                  AND fty.Fringe_Sub_Type NOT LIKE '%RHP%' THEN
+                                 tcf.Fringe_Amount
+                             ELSE
+                                 0
+                         END
+                     ),
+                  0
+                 ) fee_pension,
            0 AS fee_vac
     FROM #tmpkeys
         INNER JOIN CapsPay.Tc_Timecard_Day tcDay
             ON #tmpkeys.idtimecard_header = tcDay.Timecard_Header_Id
-        INNER JOIN CapsPay.Tc_Fringe fringe
-            ON tcDay.Timecard_Header_Id = fringe.Timecard_Header_Id
-               AND #tmpkeys.idclient_prod_job_num = COALESCE(
-                                                                fringe.Client_Prod_Job_Num_Id,
-                                                                #tmpkeys.idclient_prod_job_num
-                                                            )
-               AND fringe.Timecard_Day_Id = tcDay.Timecard_Day_Id
-               AND fringe.Is_Deleted = 0
+        INNER JOIN CapsPay.Tc_Fringe tcf
+            ON tcDay.Timecard_Header_Id = tcf.Timecard_Header_Id
+               AND #tmpkeys.idclient_prod_job_num = COALESCE(tcf.Client_Prod_Job_Num_Id, #tmpkeys.idclient_prod_job_num)
+               AND tcf.Timecard_Day_Id = tcDay.Timecard_Day_Id
+               AND tcf.Is_Deleted = 0
         INNER JOIN CapsPay.Fr_Fringe_Line frLine
-            ON fringe.Fr_Fringe_Line_Id = frLine.Fr_Fringe_Line_Id
+            ON tcf.Fr_Fringe_Line_Id = frLine.Fr_Fringe_Line_Id
                AND frLine.Is_Bill_To_Client = 1
                AND frLine.Is_Info_Only = 0
-        INNER JOIN CapsPay.Fr_Fringe_Type frType
-            ON frLine.Fr_Fringe_Type_Id = frType.Fr_Fringe_Type_Id
+        INNER JOIN CapsPay.Fr_Fringe_Type fty
+            ON frLine.Fr_Fringe_Type_Id = fty.Fr_Fringe_Type_Id
         INNER JOIN CapsPay.Tc_Timecard_Header tcHed
             ON #tmpkeys.idtimecard_header = tcHed.Timecard_Header_Id
                AND tcHed.Is_Deleted = 0
@@ -1233,14 +1307,10 @@ BEGIN
             ON ISNULL(tcDay.Location_Id, tcHed.Location_Id) = loc.Location_Id
                AND loc.Is_Deleted = 0
     GROUP BY #tmpkeys.idtimecard_header,
-             COALESCE(fringe.Client_Prod_Job_Num_Id, #tmpkeys.idclient_prod_job_num, 0),
+             COALESCE(tcf.Client_Prod_Job_Num_Id, #tmpkeys.idclient_prod_job_num, 0),
              #tmpkeys.idunionlocal,
              loc.Loc_State;
 
-
-
-    -- ORDER BY NULL
-    -- SQLWAYS NOTE: YOU MAY NOT USE ORDER BY NULL IN MS SQL SERVER.
     -- -------------------------------------
     --  Batch Fees
     -- -------------------------------------
@@ -1286,6 +1356,13 @@ BEGIN
                           0
                   END
               ) AS tax_SUI,
+           SUM(   CASE
+                      WHEN ISNULL(OHType.Overhead_Type, 'OTHER') = 'SDI' THEN
+                          ISNULL(batchfee.Amount, 0)
+                      ELSE
+                          0
+                  END
+              ) AS tax_SDI,
            0 AS tax_other,
            SUM(   CASE
                       WHEN ISNULL(OHType.Overhead_Type, 'OTHER') = 'WC' THEN
@@ -1302,6 +1379,13 @@ BEGIN
                   END
               ) AS fee_phw,
            SUM(   CASE
+                      WHEN ISNULL(OHType.Overhead_Type, 'OTHER') = 'PEN' THEN
+                          ISNULL(batchfee.Amount, 0)
+                      ELSE
+                          0
+                  END
+              ) AS fee_pension,
+           SUM(   CASE
                       WHEN ISNULL(OHType.Overhead_Type, 'OTHER') = 'VAC' THEN
                           ISNULL(batchfee.Amount, 0)
                       ELSE
@@ -1311,7 +1395,7 @@ BEGIN
            0 AS fee_adv,
            SUM(   CASE
                       WHEN NOT (ISNULL(OHType.Overhead_Type, 'OTHER') IN ( 'FICA', 'MED', 'FUI', 'SUI', 'WC', 'PW',
-                                                                           'VAC', 'HAND'
+                                                                           'VAC', 'HAND', 'SDI', 'PEN'
                                                                          )
                                ) THEN
                           ISNULL(batchfee.Amount, 0)
@@ -1349,7 +1433,6 @@ BEGIN
         LEFT JOIN CapsPay.Cl_Client_Prod_Job_Num cliProd
             ON COALESCE(pb.Client_Prod_Job_Num_Id, proj.Client_Prod_Job_Num_Id, 0) = cliProd.Client_Prod_Job_Num_Id
                AND cliProd.Is_Deleted = 0
-    WHERE ISNULL(OHType.Overhead_Type, 'SDI') != 'SDI'
     GROUP BY proj.Client_Id,
              pb.Invoice_Id,
              feeType.Fee_Type,
@@ -1378,19 +1461,17 @@ BEGIN
            #tmpkeys.payDate,
            #tmpkeys.checkNumber,
            pay_sheet_id,
-           Pt.[Description],
+           --Pt.[Description],
            project_name,
            #tmpkeys.project_id,
            proj.Job_Number,
-           payee,residentState
+           payee,
+           residentState
     INTO #fragg
     FROM #tmpkeys
         INNER JOIN CapsPay.Pa_Batch pb
             ON #tmpkeys.idbatch = pb.Batch_Id
                AND pb.Is_Deleted = 0
-        INNER JOIN CapsPay.Pr_Pay_Type Pt
-            ON #tmpkeys.Pay_Type_Id = Pt.Pay_Type_Id
-               AND Pt.Is_Deleted = 0
         LEFT JOIN CapsPay.Pr_Invoice inv
             ON pb.Invoice_Id = inv.Invoice_Id
                AND inv.Is_Deleted = 0
@@ -1420,13 +1501,13 @@ BEGIN
              payDate,
              checkNumber,
              pay_sheet_id,
-             Pt.[Description],
+             --Pt.[Description],
              project_name,
              #tmpkeys.project_id,
              proj.Job_Number,
-             payee,residentState
+             payee,
+             residentState
     ORDER BY CAST(inv.Invoice_Num AS VARCHAR(20));
-
 
 
 
@@ -1439,8 +1520,10 @@ BEGIN
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_medi, 0))) AS tax_MEDI,
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_fui, 0))) AS tax_FUI,
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_sui, 0))) AS tax_SUI,
+           SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_sdi, 0))) AS tax_SDI,
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_wcomp, 0))) AS fee_wcomp,
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_phw, 0))) AS fee_phw,
+           SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_pension, 0))) AS fee_pension,
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_vac, 0))) AS fee_vac,
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_adv, 0))) AS fee_adv,
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_other, 0))) AS fee_other,
@@ -1454,6 +1537,7 @@ BEGIN
 
 
 
+
     DROP TABLE IF EXISTS #temp_2;
 
     SELECT pcGross.idtimecard_header,
@@ -1462,6 +1546,7 @@ BEGIN
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(pcGross.taxable_gross, 0))) AS taxable_gross,
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(pcGross.nontaxable_gross, 0))) AS nontaxable_gross,
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(pcGross.corp_gross, 0))) AS corp_gross,
+           SUM(CONVERT(DECIMAL(18, 2), ISNULL(pcGross.taxable_reimbursements_gross, 0))) AS taxablereimbursements_gross,
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(pcGross.vac_gross, 0))) AS vac_gross,
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(pcGross.total_gross, 0))) AS total_gross
     INTO #temp_2
@@ -1483,8 +1568,10 @@ BEGIN
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_MEDI, 0))) AS tax_MEDI,
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_FUI, 0))) AS tax_FUI,
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_SUI, 0))) AS tax_SUI,
+           SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_SDI, 0))) AS tax_SDI,
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_wcomp, 0))) AS fee_wcomp,
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_phw, 0))) AS fee_phw,
+           SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_pension, 0))) AS fee_pension,
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_vac, 0))) AS fee_vac,
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_adv, 0))) AS fee_adv,
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_other, 0))) AS fee_other,
@@ -1495,6 +1582,7 @@ BEGIN
     GROUP BY billing.idinvoice,
              billing.fee_description,
              billing.Invoice_Num;
+
 
     DROP TABLE IF EXISTS #tmpinvoice;
     SELECT idinvoice,
@@ -1521,7 +1609,7 @@ BEGIN
         [Addr_Zip] VARCHAR(50),
         [Addr_Country] VARCHAR(50),
         [phone] VARCHAR(50),
-		residentState VARCHAR(20),
+        residentState VARCHAR(20),
         [Client_Id] BIGINT,
         [project_Id] BIGINT,
         [am_customer_num] VARCHAR(50),
@@ -1529,26 +1617,31 @@ BEGIN
         [Client_Name] VARCHAR(100),
         [batches] VARCHAR(3000),
         [idInvoice_group] BIGINT,
+        min_work_date DATE,
+        max_work_date DATE,
         payee VARCHAR(150),
         corp_name VARCHAR(150),
         corp_number VARCHAR(20),
         [pay_date] DATE,
         [checkNumber] [INT] NULL,
         pay_sheet_id BIGINT,
-        pay_type_description VARCHAR(50),
+        --     pay_type_description VARCHAR(50),
         project_name VARCHAR(1000),
         [net_check ] DECIMAL(20, 2),
         [invoice_numbers] VARCHAR(3000),
         [taxable_gross] DECIMAL(18, 2),
         [nontaxable_gross] DECIMAL(18, 2),
+        [taxablereimbursements_gross] DECIMAL(18, 2),
         [corp_gross] DECIMAL(18, 2),
         [total_gross] DECIMAL(18, 2),
         [tax_FICA] DECIMAL(18, 2),
         [tax_MEDI] DECIMAL(18, 2),
         [tax_FUI] DECIMAL(18, 2),
         [tax_SUI] DECIMAL(18, 2),
+        [tax_SDI] DECIMAL(18, 2),
         [fee_wcomp] DECIMAL(18, 2),
         [fee_phw] DECIMAL(18, 2),
+        [fee_pension] DECIMAL(18, 2),
         [fee_vac] DECIMAL(18, 2),
         [fee_adv] DECIMAL(18, 2),
         [fee_other] DECIMAL(18, 2),
@@ -1575,7 +1668,7 @@ BEGIN
            MAX(ISNULL(office.Addr_Zip, '')) AS Addr_Zip,
            MAX(ISNULL(office.Addr_Country, '')) AS Addr_Country,
            MAX(ISNULL(CONVERT(VARCHAR, office.Phone), '')) AS phone,
-		   MAX(ISNULL(#fragg.residentState, '')) AS residentState,
+           MAX(ISNULL(#fragg.residentState, '')) AS residentState,
            #fragg.Client_Id,
            #fragg.project_id,
            #fragg.am_customer_num,
@@ -1583,26 +1676,31 @@ BEGIN
            #fragg.Client_Name,
            #fragg.batches,
            MIN(ig.Invoice_Group_Id) AS idInvoice_group,
+           MIN(#fragg.min_work_date) AS min_work_date,
+           MAX(#fragg.max_work_date) AS max_work_date,
            #tmpkeys.payee,
            loan_out.Corp_Name,
            loan_out.Fed_Id AS corp_number,
            #fragg.payDate AS pay_date,
            #fragg.checkNumber,
            #fragg.pay_sheet_id,
-           #fragg.Description,
+           -- #fragg.Description,
            #fragg.project_name,
            ISNULL(pp.amount, 0) AS net_check,
            MAX(#fragg.invoice_numbers) AS invoice_numbers,
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(pcGross.taxable_gross, 0))) AS taxable_gross,
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(pcGross.nontaxable_gross, 0))) AS nontaxable_gross,
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(pcGross.corp_gross, 0))) AS corp_gross,
+           SUM(CONVERT(DECIMAL(18, 2), ISNULL(pcGross.taxablereimbursements_gross, 0))) AS taxablereimbursements_gross,
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(pcGross.total_gross, 0))) AS total_gross,
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_FICA, 0))) AS tax_FICA,
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_MEDI, 0))) AS tax_MEDI,
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_FUI, 0))) AS tax_FUI,
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_SUI, 0))) AS tax_SUI,
+           SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_SDI, 0))) AS tax_SDI,
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_wcomp, 0))) AS fee_wcomp,
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_phw, 0))) AS fee_phw,
+           SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_pension, 0))) AS fee_pension,
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(pcGross.vac_gross, 0)))
            + SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_vac, 0))) AS fee_vac,
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_adv, 0))) AS fee_adv,
@@ -1640,9 +1738,9 @@ BEGIN
             ON ISNULL(ig.Invoice_Office_Id, pb.Invoice_Office_Id) = office.Office_Id
         INNER JOIN CapsPay.Aa_Eor eor
             ON ig.Eor_Id = eor.Eor_Id
-        INNER JOIN CapsPay.Pr_Pay_Type Pt
-            ON #tmpkeys.Pay_Type_Id = Pt.Pay_Type_Id
-               AND Pt.Is_Deleted = 0
+        --INNER JOIN CapsPay.Pr_Pay_Type Pt
+        --    ON #tmpkeys.Pay_Type_Id = Pt.Pay_Type_Id
+        --       AND Pt.Is_Deleted = 0
         LEFT JOIN CapsPay.Cl_Client_Prod_Job_Num cliProd
             ON #tmpkeys.idclient_prod_job_num = cliProd.Client_Prod_Job_Num_Id
                AND cliProd.Is_Deleted = 0
@@ -1684,12 +1782,13 @@ BEGIN
              #fragg.payDate,
              #fragg.checkNumber,
              #fragg.pay_sheet_id,
-             #fragg.Description,
+             -- #fragg.Description,
              #fragg.project_name,
              ISNULL(pp.amount, 0),
              #tmpkeys.payee,
              loan_out.Corp_Name,
              loan_out.Fed_Id;
+
 
 
 
@@ -1703,7 +1802,7 @@ BEGIN
            MAX(ISNULL(office.Addr_Zip, '')) AS Addr_Zip,
            MAX(ISNULL(office.Addr_Country, '')) AS Addr_Country,
            MAX(ISNULL(office.Phone, '')) AS phone,
-		   MAX(ISNULL(#fragg.residentState, '')) AS residentState,
+           MAX(ISNULL(#fragg.residentState, '')) AS residentState,
            #fragg.Client_Id,
            #fragg.project_id,
            #fragg.am_customer_num,
@@ -1711,26 +1810,31 @@ BEGIN
            #fragg.Client_Name,
            #fragg.batches,
            ig.Invoice_Group_Id AS idInvoice_group,
+           MIN(#fragg.min_work_date) AS min_work_date,
+           MAX(#fragg.max_work_date) AS max_work_date,
            payee,
            NULL AS corp_name,
            NULL AS corp_number,
            #fragg.payDate AS pay_date,
            #fragg.checkNumber,
            #fragg.pay_sheet_id,
-           #fragg.Description,
+           --    #fragg.Description,
            #fragg.project_name,
            0 AS net_check,
            #fragg.invoice_numbers,
            0 AS taxable_gross,
            0 AS nontaxable_gross,
+           0 AS taxablereimbursements_gross,
            0 AS corp_gross,
            0 AS total_gross,
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_FICA, 0))) AS tax_FICA,
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_MEDI, 0))) AS tax_MEDI,
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_FUI, 0))) AS tax_FUI,
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_SUI, 0))) AS tax_SUI,
+           SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_SDI, 0))) AS tax_SDI,
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_wcomp, 0))) AS fee_wcomp,
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_phw, 0))) AS fee_phw,
+           SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_pension, 0))) AS fee_pension,
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_vac, 0))) AS fee_vac,
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_adv, 0))) AS fee_adv,
            SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_other, 0))) AS fee_other,
@@ -1779,7 +1883,7 @@ BEGIN
              #fragg.payDate,
              #fragg.checkNumber,
              #fragg.pay_sheet_id,
-             #fragg.Description,
+             --  #fragg.Description,
              #fragg.project_name,
              #fragg.invoice_numbers,
              eor.Corp_Name,
@@ -1805,7 +1909,7 @@ BEGIN
            Addr_Zip,
            Addr_Country,
            phone,
-		   residentState,
+           residentState,
            Client_Id AS idclient,
            project_Id,
            am_customer_num,
@@ -1813,6 +1917,8 @@ BEGIN
            Client_Name,
            batches,
            idInvoice_group,
+           min_work_date AS firstWorkDate,
+           max_work_date AS lastWorkDate,
            payee,
            corp_name AS fsoName,
            CASE
@@ -1830,22 +1936,26 @@ BEGIN
            invoice_numbers,
            SUM(ISNULL(taxable_gross, 0)) AS taxable_gross,
            SUM(ISNULL(nontaxable_gross, 0)) AS nontaxable_gross,
+           SUM(ISNULL(taxablereimbursements_gross, 0)) AS taxablereimbursements_gross,
            SUM(ISNULL(corp_gross, 0)) AS corp_gross,
            SUM(ISNULL(total_gross, 0)) AS wages,
            SUM(ISNULL(tax_FICA, 0)) AS tax_FICA,
            SUM(ISNULL(tax_MEDI, 0)) AS tax_MEDI,
            SUM(ISNULL(tax_FUI, 0)) AS tax_FUI,
            SUM(ISNULL(tax_SUI, 0)) AS tax_SUI,
+           SUM(ISNULL(tax_SDI, 0)) AS tax_SDI,
            SUM(ISNULL(tax_other, 0)) AS tax_other,
            SUM(ISNULL(fee_wcomp, 0)) AS fee_wcomp,
            SUM(ISNULL(fee_phw, 0)) AS fee_phw,
+           SUM(ISNULL(fee_pension, 0)) AS fee_pension,
            SUM(ISNULL(fee_vac, 0)) AS fee_vac,
            SUM(ISNULL(fee_adv, 0)) AS fee_adv,
            SUM(ISNULL(fee_other, 0)) AS fee_other,
            SUM(ISNULL(fee_handling, 0)) AS fee_handling,
            SUM(ISNULL(total_gross, 0) + ISNULL(tax_FICA, 0) + ISNULL(tax_MEDI, 0) + ISNULL(tax_FUI, 0)
-               + ISNULL(tax_SUI, 0) + ISNULL(tax_other, 0) + ISNULL(fee_wcomp, 0) + ISNULL(fee_phw, 0)
-               + ISNULL(fee_vac, 0) + ISNULL(fee_adv, 0) + ISNULL(fee_other, 0) + ISNULL(fee_handling, 0)
+               + ISNULL(tax_SUI, 0) + ISNULL(tax_SDI, 0) + ISNULL(tax_other, 0) + ISNULL(fee_wcomp, 0)
+               + ISNULL(fee_phw, 0) + ISNULL(fee_pension, 0) + ISNULL(fee_vac, 0) + ISNULL(fee_adv, 0)
+               + ISNULL(fee_other, 0) + ISNULL(fee_handling, 0)
               ) AS invoice_total,
            UserName,
            order_by_1,
@@ -1862,7 +1972,7 @@ BEGIN
              Addr_Zip,
              Addr_Country,
              phone,
-			 residentState,
+             residentState,
              Client_Id,
              project_Id,
              am_customer_num,
@@ -1870,6 +1980,8 @@ BEGIN
              Client_Name,
              batches,
              idInvoice_group,
+             min_work_date,
+             max_work_date,
              pay_date,
              checkNumber,
              pay_sheet_id,
@@ -1893,6 +2005,7 @@ BEGIN
              Invoice_Num DESC;
 
 
+
 ----------------------------------------------------------------------------------------------------
 ---- Drop temporary tables if they exist
 --DROP TABLE IF EXISTS #tmpKeys;
@@ -1902,7 +2015,7 @@ BEGIN
 --DROP TABLE IF EXISTS #tmp_client_id;
 ----------------------------------------------------------------------------------------------------
 
-*/
+
 END;
 
 
