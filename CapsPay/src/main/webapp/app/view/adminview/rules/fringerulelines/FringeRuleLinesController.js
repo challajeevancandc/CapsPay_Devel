@@ -116,6 +116,13 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 							me.lookupReference('fringleLineEffectiveForm').loadRecord(fringeRuleLineDetailModel);
 							me.lookupReference('fringeLineRuleDetailForm').loadRecord(fringeRuleLineDetailModel);
 							me.lookupReference('isShift').setRawValue(fringeRuleLineDetailModel.get('isShift') == 1 ? true : false);
+							// enable add shit button if ringeRuleLineDetailModel.get('isShift') == 1 or disable if ringeRuleLineDetailModel.get('isShift') == 0
+							me.lookupReference('addShiftBtn').setDisabled(fringeRuleLineDetailModel.get('isShift') != 1 )
+							me.welfareDaysHeaderData.fullShiftInHoursFrom = fringeRuleLineDetailData[i].data.fullShiftInHoursFrom;
+							me.welfareDaysHeaderData.fullShiftInHoursUpto =  fringeRuleLineDetailData[i].data.fullShiftInHoursUpto;
+							me.welfareDaysHeaderData.partialShiftInHoursUpto =  fringeRuleLineDetailData[i].data.partialShiftInHoursUpto;
+							me.welfareDaysHeaderData.partialShiftInHoursFrom =  fringeRuleLineDetailData[i].data.partialShiftInHoursFrom;
+							me.welfareDaysHeaderData.fringeLineDetailId = fringeRuleLineDetailData[i].data.fringeLineDetailId;
 						}
 					}
 				}
@@ -363,6 +370,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		me.lookupReference('fringeRuleLinesForm').reset();
 		me.lookupReference('erMatchMaxPercentField').disable();
 		me.lookupReference('showOnCheckStub').disable();
+		me.lookupReference('addShiftBtn').disable();
 	},
 
 	onRefreshBtnClick : function(btn) {
@@ -565,9 +573,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		shiftsWindow = Ext.create('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWindow');
 		var shiftsController = shiftsWindow.getController();
 		shiftsController.FringeRuleLinesController = me;
-		shiftsController.effectiveDate = me.lookupReference('fringleLineEffectiveForm').getValues().effectiveDate;
-		shiftsController.fringeLineId = me.lookupReference('fringeRuleLinesGrid').getSelection()[0].get('fringeLineId')
-		shiftsController.isShift = me.lookupReference('fringeRuleLinesGrid').getSelection()[0].get('isShift')
+		shiftsController.welfareDaysHeaderData = me.welfareDaysHeaderData;
 		shiftsWindow.show();
 	}
 });
