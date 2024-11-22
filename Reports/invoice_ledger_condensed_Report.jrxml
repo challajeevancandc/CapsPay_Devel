@@ -3,7 +3,7 @@
 	<property name="ireport.zoom" value="2.0"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
-	<parameter name="pClient_id" class="java.lang.Integer">
+	<parameter name="pClient_from" class="java.lang.Integer">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pInvoiceDate_from" class="java.lang.String">
@@ -24,7 +24,7 @@
 	</parameter>
 	<queryString>
 		<![CDATA[exec [CapsPay].[rp_invoice_ledger_condensed]
-$P{pClient_id} ,
+$P{pClient_from} ,
 $P{pInvoiceDate_from},
 $P{pInvoiceDate_to} ,
 $P{pUserId},
