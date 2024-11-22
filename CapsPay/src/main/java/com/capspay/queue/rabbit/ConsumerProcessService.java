@@ -565,8 +565,8 @@ public class ConsumerProcessService {
 					reportParams.setPWorkDate_from(null);
 					reportParams.setPWorkDate_to(null);
 					reportParams.setPAggregateBy("Invoice");
-					reportParams.setPPrintParams("false");
-					reportParams.setPRptFmt("CSV");
+					reportParams.setPPrintParams("true");
+					reportParams.setPRptFmt("PDF");
 					String reportName = "TJ_WIRETRANSACTION";
 					List<ReportParamsDto> ReportParamsDtos = submitReportController.getSubmitReportParams(reportName);
 					int reportId = 0;
