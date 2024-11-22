@@ -7,6 +7,8 @@ CREATE PROCEDURE [CapsPay].[rp_caps_tc_expense_alloc]
     @P_Timecard_Header_Id BIGINT
 AS
     BEGIN
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
         SELECT  tce.timecard_expense_id AS expense_id,
                 tce.expense_date AS g_date,
                 tce.expense_rate AS pay_rate,

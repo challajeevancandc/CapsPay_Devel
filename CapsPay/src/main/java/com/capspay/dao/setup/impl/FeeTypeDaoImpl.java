@@ -56,7 +56,7 @@ public class FeeTypeDaoImpl implements FeeTypeDao {
 
 	@Override
 	public FeeType saveOrUpdateFeeType(FeeType feeType) {
-		logger.info("FeeTypeDaoImpl -> saveOrUpdateFeeType");
+		logger.info("FeeTypeDaoImpl -> saveOrUpdateFeeType feeTypeId: " + feeType.getFeeTypeId());
 		feeType = entityManager.merge(feeType);
 		return feeType;
 	}

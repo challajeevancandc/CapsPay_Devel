@@ -29,7 +29,8 @@ CREATE PROCEDURE [CapsPay].[usp_adjustment_wrong_employee_move_timecards] (@P_Cr
                                                                            @P_Is_Pension_Adjustment      BIT,
 																		   @P_Adj_Reason                 VARCHAR(20))
 AS
-    SET NOCOUNT ON;
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
   BEGIN
       BEGIN TRY

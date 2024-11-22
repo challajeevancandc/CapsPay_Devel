@@ -143,7 +143,15 @@ BEGIN
         EXEC sp_executesql @sql;
 		RETURN;
     END
-    ELSE
+	ELSE IF(@P_Parameter_Id=76)
+	BEGIN
+		SET @sql
+            = N'Select Distinct isnull(' + @sourceDisplayValue + N','''') as sourceDisplayValue, isnull(' + @sourceReportValue
+              + N','''') as sourceReportValue From CapsPay.' + @sourceTable + @where+' AND ' + isnull(@sourceDisplayValue,'''')+'!=''''' + @orderBy;
+		EXEC sp_executesql @sql;
+		RETURN;
+    END;
+	ELSE
     BEGIN
 	
         SET @sql

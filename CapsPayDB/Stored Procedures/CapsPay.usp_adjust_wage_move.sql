@@ -14,7 +14,8 @@ CREATE PROCEDURE [CapsPay].[usp_adjust_wage_move] @P_Pay_Sheet_Id           INT,
                                                   @P_Message                VARCHAR(255) OUTPUT
 AS
   BEGIN
-      SET NOCOUNT ON;
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
       DECLARE @V_Error INT
       DECLARE @V_Error_Msg NVARCHAR(4000)

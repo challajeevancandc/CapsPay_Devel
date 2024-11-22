@@ -7,6 +7,8 @@ CREATE PROCEDURE [CapsPay].[usp_gtn_get_eor_employee_ytd_for_adjustments_list] @
                                                                                @P_Pay_Date         DATE
 AS
   BEGIN
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
       DECLARE @V_Client_Id INT
       DECLARE @V_Client_Billing_Pool_Id SMALLINT
 

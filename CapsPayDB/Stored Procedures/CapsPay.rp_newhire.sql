@@ -12,6 +12,8 @@ CREATE PROCEDURE Capspay.rp_newhire @Pstatecoderange_From VARCHAR(2),
                                     @Peor                 BIGINT
 AS
   BEGIN 
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
       IF isnull(CONVERT(VARCHAR, @Peor), '') = ''
         BEGIN
             SET @Peor = '57'

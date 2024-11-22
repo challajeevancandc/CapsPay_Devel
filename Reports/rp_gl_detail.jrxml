@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="report15" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="f51a677c-9790-44bc-bfa6-638eb67298f7">
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="GL Detail" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="f51a677c-9790-44bc-bfa6-638eb67298f7">
 	<property name="ireport.zoom" value="2.0"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
@@ -9,16 +9,16 @@
 	<parameter name="pUserId" class="java.lang.Long">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceGroup_Id" class="java.lang.String">
+	<parameter name="pInvoice_Group" class="java.lang.String">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoice_Id" class="java.lang.String">
+	<parameter name="pInvoice_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<queryString>
 		<![CDATA[EXEC capspay.rp_gl_detail
-$P{pInvoiceGroup_Id},
-$P{pInvoice_Id},
+$P{pInvoice_Group},
+$P{pInvoice_from},
 $P{peor},
 $P{pUserId}
 ;]]>
@@ -100,7 +100,7 @@ $P{pUserId}
 		<band splitType="Stretch"/>
 	</background>
 	<title>
-		<band height="54" splitType="Stretch">
+		<band height="90" splitType="Stretch">
 			<staticText>
 				<reportElement uuid="2cf3e821-874d-48fa-bc57-ac6791af5498" x="135" y="30" width="301" height="20"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
@@ -116,15 +116,15 @@ $P{pUserId}
 				<text><![CDATA[PAGE]]></text>
 			</staticText>
 			<textField pattern="MM/dd/yy">
-				<reportElement uuid="4892ac9c-adb0-4530-887b-68feee979d67" x="505" y="30" width="50" height="12"/>
-				<textElement textAlignment="Right" verticalAlignment="Middle">
+				<reportElement uuid="4892ac9c-adb0-4530-887b-68feee979d67" x="0" y="54" width="50" height="12"/>
+				<textElement verticalAlignment="Middle">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[new Date()]]></textFieldExpression>
 			</textField>
 			<textField pattern="HH:mm:ss">
-				<reportElement uuid="fd0f1102-2269-4501-b219-8a6e585473f0" x="505" y="42" width="50" height="12"/>
-				<textElement textAlignment="Right" verticalAlignment="Middle">
+				<reportElement uuid="fd0f1102-2269-4501-b219-8a6e585473f0" x="0" y="66" width="50" height="12"/>
+				<textElement verticalAlignment="Middle">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[new Date()]]></textFieldExpression>
@@ -153,6 +153,15 @@ $P{pUserId}
 					<font fontName="Arial" size="12"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{eor_name}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="128fda10-527a-4f6b-9ea0-0be40b685a44" x="0" y="78" width="142" height="12">
+					<printWhenExpression><![CDATA[$F{user_name}!=null && !$F{user_name}.isEmpty()]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Printed By: " + $F{user_name}]]></textFieldExpression>
 			</textField>
 		</band>
 	</title>
@@ -263,7 +272,7 @@ $P{pUserId}
 				<text><![CDATA[FINAL TOTALS]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="b7e5d24e-60ad-4856-b92d-02becc2c7cdc" x="0" y="79" width="204" height="21"/>
+				<reportElement uuid="b7e5d24e-60ad-4856-b92d-02becc2c7cdc" x="0" y="69" width="204" height="21"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8" isBold="false"/>
 				</textElement>

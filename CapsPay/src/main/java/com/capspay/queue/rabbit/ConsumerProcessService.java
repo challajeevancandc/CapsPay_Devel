@@ -25,6 +25,7 @@ import com.capspay.dto.eor.SubmitReportDataDto;
 import com.capspay.dto.gtn.FileAttachmentDto;
 import com.capspay.dto.reports.ReportAuditDto;
 import com.capspay.dto.reports.ReportParamSubmitReport;
+import com.capspay.dto.reports.ReportParamsDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.model.gtn.InvoiceGroup;
@@ -112,9 +113,9 @@ public class ConsumerProcessService {
 
 	@Autowired
 	ExecutorService customExecuterServicePaidGross;
-//
-//	@Autowired
-//	ExecutorService customExecuterServiceSubmitReport;
+
+	@Autowired
+	ExecutorService customExecuterServiceSubmitReport;
 
 	/***
 	 * Custom thread pool for parallel message process
@@ -191,6 +192,7 @@ public class ConsumerProcessService {
 	@Autowired
 	PayrollModificationsNotifierDao payrollModificationsNotifierDao;
 
+	@Autowired
 	InvoiceDao invoiceDao;
 
 	@Autowired
@@ -299,9 +301,9 @@ public class ConsumerProcessService {
 		}  else if(type.equals(ApplicationConstants.QUEUE_TYPE_PAIDGROSS)) {
 			threadPoolExecutor = (ThreadPoolExecutor)this.customExecuterServicePaidGross;
 		}
-		/*else if(type.equals(ApplicationConstants.QUEUE_TYPE_SUBMIT_REPORT)) {
+		else if(type.equals(ApplicationConstants.QUEUE_TYPE_SUBMIT_REPORT)) {
 			threadPoolExecutor = (ThreadPoolExecutor)this.customExecuterServiceSubmitReport;
-		}*/
+		}
 		return threadPoolExecutor;
 	}
 
@@ -565,12 +567,17 @@ public class ConsumerProcessService {
 					reportParams.setPAggregateBy("Invoice");
 					reportParams.setPPrintParams("false");
 					reportParams.setPRptFmt("CSV");
-					reportParams.setReportId(1130);
+					String reportName = "TJ_WIRETRANSACTION";
+					List<ReportParamsDto> ReportParamsDtos = submitReportController.getSubmitReportParams(reportName);
+					int reportId = 0;
+					if(ReportParamsDtos!=null && !ReportParamsDtos.isEmpty()) {
+						reportId = ReportParamsDtos.get(0).getReportId();
+					}
+					reportParams.setReportId(reportId);
 					reportParams.setIsCrystal(0);
 					reportParams.setPdfOnly(0);
 					reportParams.setUserViewable(1);
 					reportParams.setPUserId(submitReportDataDto.getUpdatedBy());
-					reportParams.setUserName("KHALEEQ");
 					reportParams.setPeor(1);
 					reportParams.setReportSubmitType("UserSubmitted");
 					ObjectMapper objectMapper = new ObjectMapper();
@@ -578,31 +585,39 @@ public class ConsumerProcessService {
 						commonDao.saveAPILog(methodName, "SubmitReportQueue", "Submit report found Wire transactions for Invoice Number "+ objIter.getInvoiceNumber() ,submitReportDataDto.getUpdatedBy().toString());
 						String jsonString = objectMapper.writeValueAsString(reportParams);
 						Map<String, String> reportDetaisl = submitReportController.submitReport(jsonString);
-						// Send mail with Attachment
-
-						String fileName = reportDetaisl.get("fileName");
-
-
-						FileAttachmentDto fileAttachDto = new FileAttachmentDto();
-						fileAttachDto.setFileName(fileName);
-						fileAttachDto.setFile(new File(environment.getProperty("FILESERVER_OUTPATH")+File.separator+fileName + ".pdf"));
-						List<FileAttachmentDto> fileAttachList = new ArrayList<FileAttachmentDto>();
-						fileAttachList.add(fileAttachDto);
-						String toAddresses = environment.getProperty("BANK_LOCK_EMAIL");
-						String ccAddresses = EMPTY_STRING;
-						StringBuilder msg = new StringBuilder();
-						ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
-						String serverEnvironment = resource.getString("serverEnvironment");
-						String environmentName = "";
-						if (!"PROD".equals(serverEnvironment)) {
-							environmentName = " in "+serverEnvironment;
+						boolean hasErrorKey = reportDetaisl.keySet().stream().anyMatch(key -> key.toLowerCase().contains("error"));
+						if (hasErrorKey) {
+							commonDao.saveAPILog(methodName, "SubmitReportQueue", "Submit report has issue with the error "+ reportDetaisl.get("ERROR"),submitReportDataDto.getUpdatedBy().toString());
+						} else {
+							commonDao.saveAPILog(methodName, "SubmitReportQueue", "Submit report found Wire transactions for Invoice Number "+ objIter.getInvoiceNumber() ,submitReportDataDto.getUpdatedBy().toString());
+							String fileName = reportDetaisl.get("fileName");
+							FileAttachmentDto fileAttachDto = new FileAttachmentDto();
+							fileAttachDto.setFileName(fileName + ".pdf");
+							fileAttachDto.setFile(new File(environment.getProperty("FILESERVER_OUTPATH")+File.separator+fileName + ".pdf"));
+							List<FileAttachmentDto> fileAttachList = new ArrayList<FileAttachmentDto>();
+							fileAttachList.add(fileAttachDto);
+							String toAddresses = EMPTY_STRING;
+							if(submitReportDataDto.getSource().equalsIgnoreCase("releaseHold")) {
+								toAddresses = environment.getProperty("WIRE_TRANSACTION_SUBMIT_REPORT_EMAIL");
+							}
+							String ccAddresses = EMPTY_STRING;
+							StringBuilder msg = new StringBuilder();
+							ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+							String serverEnvironment = resource.getString("serverEnvironment");
+							String environmentName = "";
+							if (!"PROD".equals(serverEnvironment)) {
+								environmentName = " in "+serverEnvironment;
+							}
+							String subject = "Wire Transaction Report for Invoice Number: " + objIter.getInvoiceNumber() ;
+							msg.append("Please find the attached PDF document for Invoice Number: " + objIter.getInvoiceNumber()).append("\n" );
+							msg.append("\nThanks\nCapsPay Team");
+							commonDao.saveAPILog(methodName, "SubmitReportQueue", "Sending mail with submit report for Wire transactions with Invoice Number "+ objIter.getInvoiceNumber() ,submitReportDataDto.getUpdatedBy().toString());
+							emailService.sendEmailWithAttachments(toAddresses, null, subject, msg.toString(), fileAttachList);
+							commonDao.saveAPILog(methodName, "SubmitReportQueue", "Mail sent with submit report for Wire transactions with Invoice Number "+ objIter.getInvoiceNumber() ,submitReportDataDto.getUpdatedBy().toString());
 						}
-						String subject = "Wire Transaction Report for Invoice Number: " + objIter.getInvoiceNumber() ;
-						msg.append("Hi,\n\nWire Transaction Report " ).append("\n" );
-						msg.append("\n\nThanks\nCapsPay Team");
-						commonDao.saveAPILog(methodName, "SubmitReportQueue", "Sending mail with submit report for Wire transactions with Invoice Number "+ objIter.getInvoiceNumber() ,submitReportDataDto.getUpdatedBy().toString());
-						emailService.sendEmailWithAttachments(toAddresses, null, subject, msg.toString(), fileAttachList);
-						commonDao.saveAPILog(methodName, "SubmitReportQueue", "Mail sent with submit report for Wire transactions with Invoice Number "+ objIter.getInvoiceNumber() ,submitReportDataDto.getUpdatedBy().toString());
+
+
+
 					} catch (JsonProcessingException e) {
 						commonDao.saveAPILog(methodName, "SubmitReportQueue", "Exception for invoice Number "+objIter.getInvoiceNumber() + " due to : "+e.getMessage(), submitReportDataDto.getUpdatedBy().toString());
 						e.printStackTrace();

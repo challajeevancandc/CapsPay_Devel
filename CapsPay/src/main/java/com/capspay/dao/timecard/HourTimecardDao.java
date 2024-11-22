@@ -1,6 +1,7 @@
 package com.capspay.dao.timecard;
 
 import java.util.List;
+import java.util.Map;
 
 import com.capspay.dto.projects.BatchDefaultsDto;
 import com.capspay.dto.projects.ProjectEmployeeDto;
@@ -105,5 +106,7 @@ public interface HourTimecardDao {
 	List<LocationDto> getLocationDetailsByState (String state);
 
 	List<ProjectLocationDto> getProjectLocationIdByZipCode (Integer projectId, String zip);
+
+	Map<String, Object> isLocationExistsInContractWorkLocation (Integer projectId, Integer locationId);
 }
  

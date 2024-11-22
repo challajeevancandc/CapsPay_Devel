@@ -13,6 +13,8 @@ CREATE PROCEDURE [CapsPay].[usp_undelete_timecard] (@P_Tch_Id   VARCHAR(1000),
                                                   @Return     INT Output)
 AS
   BEGIN
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
       DECLARE @V_Error INT
       DECLARE @V_Error_Msg NVARCHAR(4000)
       DECLARE @V_Tch_Id_Sql VARCHAR(8000)

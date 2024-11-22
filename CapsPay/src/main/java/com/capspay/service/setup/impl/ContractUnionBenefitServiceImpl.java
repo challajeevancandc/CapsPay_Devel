@@ -16,6 +16,7 @@ import com.capspay.model.setup.BenefitGroup;
 import com.capspay.model.setup.ContractUnionBenefit;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.ContractUnionBenefitService;
+import com.capspay.utils.CommonUtil;
 
 @Service(value = "contractUnionBenefitService")
 @Transactional
@@ -64,6 +65,16 @@ public class ContractUnionBenefitServiceImpl extends ConcurrencyControllServiceU
 			if (contractUnionBenefit.getContractUnionId() == null || contractUnionBenefit.getContractUnionId() == 0) {
 				contractUnionBenefit.setContractUnionId(null);
 			}
+			if ("".equals(CommonUtil.nullCheck(contractUnionBenefit.getRateGroup()))) {
+				contractUnionBenefit.setRateGroup(null);
+			}
+			if ("".equals(CommonUtil.nullCheck(contractUnionBenefit.getUnionCode()))) {
+				contractUnionBenefit.setUnionCode(null);
+			}
+			if ("".equals(CommonUtil.nullCheck(contractUnionBenefit.getProductionCode()))) {
+				contractUnionBenefit.setProductionCode(null);
+			}
+
 			contractUnionBenefit.setUpdateDatetime(new Date());
 			contractUnionBenefit = this.contractUnionBenefitDao.saveOrUpdateContractUnionBenefit(contractUnionBenefit);
 			BeanUtils.copyProperties(contractUnionBenefit, contractUnionBenefitDto);

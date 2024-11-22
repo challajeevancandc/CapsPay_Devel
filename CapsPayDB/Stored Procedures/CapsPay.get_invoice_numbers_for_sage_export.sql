@@ -2,6 +2,8 @@ CREATE PROCEDURE CapsPay.get_invoice_numbers_for_sage_export
     (@P_Limit INT)
 AS
     BEGIN
+	SET NOCOUNT ON;
+	SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
         SELECT
                 inv.Invoice_Num AS invoiceNum,
                 ig.Eor_Id       AS eorId,

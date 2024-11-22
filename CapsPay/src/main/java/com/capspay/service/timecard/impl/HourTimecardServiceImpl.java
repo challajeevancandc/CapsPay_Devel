@@ -1939,7 +1939,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		logger.info("HourTimecardServiceImpl -> validateHomeState");
 		commonDao.saveAPILog("validateHomeStateForBatchDefault", "Validate HomeState", "Method Started "+ homeState.getEorEmployeeId(), homeState.getUpdateUser().toString());
 		HomeStateForBDDto homeStateDto = new HomeStateForBDDto();
-		Integer projectLocationValueExists = 1;
+		Integer projectLocationValueExists = 0;
 		try {
 			if (CommonUtil.nullCheck(homeState.getEorEmployeeId()) > 0) {
 				homeStateDto = hourTimecardDao.getHomeStateLocationIdforBD(homeState.getProjectId(), homeState.getEorEmployeeId());
@@ -1954,7 +1954,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					homeState.setCountry(homeStateDto.getCountry());
 					homeState.setZip(homeStateDto.getZip());
 					homeState.setIsError(0);
-				} else if (projectLocationValueExists == 0) {
+				} else {
 					List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeDao.getEorEmployeeDataDetails(homeState.getEorId(), homeState.getEorEmployeeId());
 					if (!eorEmployeeDataDtos.isEmpty() && isProjectLocationCreated == 0) {
 						EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);
@@ -2022,31 +2022,45 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							// Saving Project Location
 							if (!locationId.isEmpty()) {
 								if (locationId.size() == 1) {
-									ProjectLocationDto projectLocationDto = new ProjectLocationDto();
-									projectLocationDto.setState(homeState.getState());
-									projectLocationDto.setCity(homeState.getCity());
-									projectLocationDto.setLocationId(locationId.get(0));
-									projectLocationDto.setCountry(homeState.getCountry());
-									projectLocationDto.setZip(homeState.getZip());
-									projectLocationDto.setProjectId(homeState.getProjectId());
-									projectLocationDto.setUpdateUser(homeState.getUpdateUser());
-									projectLocationDto.setSource(SourceUtil.getSourceByValue(11));
-									projectLocationDto.setDeleted(0);
-									projectLocationDto = projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
-									projectLocationCreatedDto = projectLocationDto;
-									commonDao.saveAPILog("validateHomeStateForBatchDefault", "Validate HomeState", "Project location created "+ projectLocationDto.getProjectLocationId(), homeState.getUpdateUser().toString());
-									if (!CommonUtil.nullCheck(projectLocationDto.getMessage()).isEmpty()) {
-										homeState.setIsError(1);
-										homeState.setErrorMessage(projectLocationDto.getMessage());
+									// Checking if location exists in contract work location
+									Map<String, Object> isLocationExistsInContractWorkLocation = hourTimecardDao.isLocationExistsInContractWorkLocation(homeState.getProjectId(), locationId.get(0));
+									if (isLocationExistsInContractWorkLocation != null && !isLocationExistsInContractWorkLocation.isEmpty()) {
+										Integer setupExists = (Integer) isLocationExistsInContractWorkLocation.get("setupExists");
+										String locationCode = (String) isLocationExistsInContractWorkLocation.get("locationCode");
+										if (setupExists == 0) {
+											homeState.setIsError(1);
+											homeState.setErrorMessage("This Location '"+locationCode+"' is not part of Contract Work Location");
+										} else {
+											ProjectLocationDto projectLocationDto = new ProjectLocationDto();
+											projectLocationDto.setState(homeState.getState());
+											projectLocationDto.setCity(homeState.getCity());
+											projectLocationDto.setLocationId(locationId.get(0));
+											projectLocationDto.setCountry(homeState.getCountry());
+											projectLocationDto.setZip(homeState.getZip());
+											projectLocationDto.setProjectId(homeState.getProjectId());
+											projectLocationDto.setUpdateUser(homeState.getUpdateUser());
+											projectLocationDto.setSource(SourceUtil.getSourceByValue(11));
+											projectLocationDto.setDeleted(0);
+											projectLocationDto = projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
+											projectLocationCreatedDto = projectLocationDto;
+											commonDao.saveAPILog("validateHomeStateForBatchDefault", "Validate HomeState", "Project location created "+ projectLocationDto.getProjectLocationId(), homeState.getUpdateUser().toString());
+											if (!CommonUtil.nullCheck(projectLocationDto.getMessage()).isEmpty()) {
+												homeState.setIsError(1);
+												homeState.setErrorMessage(projectLocationDto.getMessage());
+											} else {
+												homeState.setLocationId(projectLocationDto.getLocationId());
+												homeState.setProjectLocationId(projectLocationDto.getProjectLocationId());
+												homeState.setState(projectLocationDto.getState());
+												homeState.setGeoCode(projectLocationDto.getGeocode());
+												homeState.setCountry(projectLocationDto.getCountry());
+												homeState.setZip(projectLocationDto.getZip());
+												homeState.setIsError(0);
+												isProjectLocationCreated = 1;
+											}
+										}
 									} else {
-										homeState.setLocationId(projectLocationDto.getLocationId());
-										homeState.setProjectLocationId(projectLocationDto.getProjectLocationId());
-										homeState.setState(projectLocationDto.getState());
-										homeState.setGeoCode(projectLocationDto.getGeocode());
-										homeState.setCountry(projectLocationDto.getCountry());
-										homeState.setZip(projectLocationDto.getZip());
-										homeState.setIsError(0);
-										isProjectLocationCreated = 1;
+										homeState.setIsError(1);
+										homeState.setErrorMessage("No Contract Work Location found for this project : " + homeState.getProjectId());
 									}
 								} else {
 									homeState.setIsError(1);
@@ -2068,13 +2082,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						homeState.setCountry(projectLocationCreatedDto.getCountry());
 						homeState.setZip(projectLocationCreatedDto.getZip());
 						homeState.setIsError(0);
-					}
-				} else {
-					homeState.setIsError(1);
-					if (homeStateDto != null) {
-						homeState.setErrorMessage("Home State location " + homeStateDto.getEmployeeLocation() + " does not exist. Please add the Project Location.");
-					} else {
-						homeState.setErrorMessage("EOR Employee does not exist to match Home state location.");
 					}
 				}
 			} else {

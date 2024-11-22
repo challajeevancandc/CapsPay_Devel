@@ -8,4 +8,5 @@ import lombok.Setter;
 public class SubmitReportDataDto {
     private Integer updatedBy;
     private String invoiceGroupIds;
+    private String source;
 }
