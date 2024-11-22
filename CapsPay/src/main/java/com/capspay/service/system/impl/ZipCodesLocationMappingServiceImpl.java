@@ -39,19 +39,18 @@ public class ZipCodesLocationMappingServiceImpl extends ConcurrencyControllServi
             if (CommonUtil.nullCheck(zipCodesLocationMappingDto.getZipCodesLocationId()) > 0) {
                 zipCodesLocation = getEntityById(ZipCodesLocation.class, zipCodesLocationMappingDto.getZipCodesLocationId());
                 checkConcurrencyControl(zipCodesLocation.getUpdateCount(), zipCodesLocationMappingDto.getUpdateCount());
+            }
+            Integer existingZipCodeId = zipCodesLocationMappingDao.checkExistingZipCodeId(zipCodesLocationMappingDto.getZipCode());
+            if (existingZipCodeId > 0) {
+                zipCodesLocationMappingDto.setZipCodeId(existingZipCodeId);
             } else {
-                Integer existingZipCodeId = zipCodesLocationMappingDao.checkExistingZipCodeId(zipCodesLocationMappingDto.getZipCode());
-                if (existingZipCodeId > 0) {
-                    zipCodesLocationMappingDto.setZipCodeId(existingZipCodeId);
-                } else {
-                    ZipCodes zipCodes = new ZipCodes();
-                    zipCodes.setZipCode(zipCodesLocationMappingDto.getZipCode());
-                    zipCodes.setCreatedUser(zipCodesLocationMappingDto.getUpdateUser());
-                    zipCodes.setCreateDatetime(new Date());
-                    zipCodes.setDeleted(0);
-                    zipCodes = zipCodesLocationMappingDao.saveOrUpdateZipCodes(zipCodes);
-                    zipCodesLocationMappingDto.setZipCodeId(zipCodes.getZipCodeId());
-                }
+                ZipCodes zipCodes = new ZipCodes();
+                zipCodes.setZipCode(zipCodesLocationMappingDto.getZipCode());
+                zipCodes.setCreatedUser(zipCodesLocationMappingDto.getUpdateUser());
+                zipCodes.setCreateDatetime(new Date());
+                zipCodes.setDeleted(0);
+                zipCodes = zipCodesLocationMappingDao.saveOrUpdateZipCodes(zipCodes);
+                zipCodesLocationMappingDto.setZipCodeId(zipCodes.getZipCodeId());
             }
             BeanUtils.copyProperties(zipCodesLocationMappingDto, zipCodesLocation);
             if (CommonUtil.nullCheck(zipCodesLocation.getZipCodesLocationId()) > 0) {
