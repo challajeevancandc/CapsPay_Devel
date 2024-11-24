@@ -279,7 +279,8 @@ Ext.define('CapsPay.view.common.CustomForm', {
 				xtype : 'button',
 				text : 'Add Shift',
 				handler : 'onAddShiftBtnClick',
-				reference : 'addShiftBtn'
+				reference : 'addShiftBtn',
+				disabled : true
 			});
 		}
 		me.dockedItems = [{
