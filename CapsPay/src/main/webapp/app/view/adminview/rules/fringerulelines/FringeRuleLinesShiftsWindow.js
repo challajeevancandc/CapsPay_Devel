@@ -31,13 +31,16 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
             xtype: 'container',
             layout: 'form',
             columnWidth: 0.5,
-            padding: '0 10 0 0'
+            padding: '0 10 0 0',
+            maxWidth: 450,
+            maxHeight: 100,
         },
         items: [{
             xtype: 'numberfield',
             fieldLabel: 'Full shift duration in hours from',
             reference: 'fullShiftDurationInHoursFrom',
             selectOnFocus : true,
+            allowDecimals: false,
             minValue : 0,
             maxValue : 99,
             maxLength : 2,
@@ -47,16 +50,17 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
             value : 0,
             forcePrecision : false,
             decimalPrecision : 0,
-            labelWidth: 150,
-            width: 180,
-            fieldStyle: 'width: 20px;',
+            labelWidth: 200,
+            maxWidth: 230,
         }, {
             xtype: 'numberfield',
             fieldLabel: 'Up To',
+            margin: '0 0 0 20',
             reference: 'fullShiftDurationInHoursUpto',
             selectOnFocus : true,
+            allowDecimals: false,
             minValue : 0,
-            maxValue : 99,
+            //maxValue : 99,
             maxLength : 2,
             hideTrigger : true,
             keyNavEnabled : false,
@@ -64,14 +68,15 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
             value : 0,
             forcePrecision : false,
             decimalPrecision : 0,
-            labelWidth: 30,
-            width: 50,
-            fieldStyle: 'width: 20px;',
+            labelWidth: 45,
+            maxWidth: 85,
         },{
             xtype: 'numberfield',
-            fieldLabel: 'partial shift duration in hours from',
+            margin: '5 0 0 0',
+            fieldLabel: 'Partial shift duration in hours from',
             reference: 'partialShiftDurationInHoursFrom',
             selectOnFocus : true,
+            allowDecimals: false,
             minValue : 0,
             maxValue : 99,
             maxLength : 2,
@@ -81,14 +86,16 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
             value : 0,
             forcePrecision : false,
             decimalPrecision : 0,
-            labelWidth: 150,
-            width: 180,
-            fieldStyle: 'width: 20px;',
+            labelWidth: 200,
+            maxWidth: 230,
+
         }, {
             xtype: 'numberfield',
             fieldLabel: 'Up To',
+            margin: '5 0 0 20',
             reference: 'partialShiftDurationInHoursUpto',
             selectOnFocus : true,
+            allowDecimals: false,
             minValue : 0,
             maxValue : 99,
             maxLength : 2,
@@ -98,9 +105,37 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
             value : 0,
             forcePrecision : false,
             decimalPrecision : 0,
-            labelWidth: 30,
-            width: 50,
-            fieldStyle: 'width: 20px;',
+            labelWidth: 45,
+            maxWidth: 85,
+        },{
+            xtype : 'container',
+            layout : 'hbox',
+            maxWidth: 450,
+            margin : '10 0 0 0',
+            defualts : {
+                labelSeparator : ''
+            },
+            items : [{
+                xtype : 'displayfield',
+                labelWidth : 120,
+                fieldLabel : 'Last updated By',
+            }, {
+                xtype : 'displayfield',
+                name : 'userId',
+                reference : 'lastUpdatedBy'
+            }, {
+                xtype : 'displayfield',
+                labelSeparator : '',
+                margin : '0 0 0 5',
+                labelWidth : 15,
+                fieldLabel : ' @ '
+            }, {
+                xtype : 'displayfield',
+                margin : '0 0 0 5',
+                name : 'updateDatetime',
+                reference: 'updateDatetime',
+                maxWidth: 250
+            }]
         }]
     },{
         xtype: 'grid',
@@ -111,7 +146,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
         enableCellEditing: true,
         columnLines: true,
         autoScroll: true,
-
+        frame: true,
         plugins : [{
             ptype : 'cellediting',
             clicksToEdit : 1,
@@ -157,24 +192,6 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
                     cursor: 'pointer'
                 }
             }],
-
-            // text: 'Delete',
-            // forceSelection: true,
-            // selectOnFocus: true,
-            // editor: {
-            //     xtype: 'button',
-            //     selectOnFocus: true,
-            //     iconCls: 'x-fa fa-trash',
-            //     tooltip: 'Delete Row',
-            //     width: 20,
-            //     height: 20,
-            //     style: {
-            //         background: 'white',
-            //         borderColor: 'white',
-            //         color: 'red',
-            //         cursor: 'pointer'
-            //     }
-            // }
         }],
         bind : {
             store : '{getFringeLineDetailWelfareDays}'
@@ -187,12 +204,14 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
             xtype: 'button',
             text: 'Save',
             iconCls: 'save-icon',
+            reference: 'saveShiftsBtn',
             handler: 'onSaveShiftsBtnClick',
 
         },{
             xtype: 'button',
             text: 'Add Row',
             iconCls: 'add-icon',
+            reference: 'addRowBtn',
             handler: 'onAddRowBtnClick',
 
         },{

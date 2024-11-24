@@ -117,7 +117,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 							me.lookupReference('fringeLineRuleDetailForm').loadRecord(fringeRuleLineDetailModel);
 							me.lookupReference('isShift').setRawValue(fringeRuleLineDetailModel.get('isShift') == 1 ? true : false);
 							// enable add shit button if ringeRuleLineDetailModel.get('isShift') == 1 or disable if ringeRuleLineDetailModel.get('isShift') == 0
-							me.lookupReference('addShiftBtn').setDisabled(fringeRuleLineDetailModel.get('isShift') != 1 )
+							fringeRuleLineDetailModel.get('isShift') == 1  ? me.lookupReference('addShiftBtn').enable() : me.lookupReference('addShiftBtn').disable();
 							me.welfareDaysHeaderData.fullShiftInHoursFrom = fringeRuleLineDetailData[i].data.fullShiftInHoursFrom;
 							me.welfareDaysHeaderData.fullShiftInHoursUpto =  fringeRuleLineDetailData[i].data.fullShiftInHoursUpto;
 							me.welfareDaysHeaderData.partialShiftInHoursUpto =  fringeRuleLineDetailData[i].data.partialShiftInHoursUpto;
@@ -570,7 +570,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	},
 	onAddShiftBtnClick : function (btn) {
 		var me = this;
-		shiftsWindow = Ext.create('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWindow');
+		var shiftsWindow = Ext.create('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWindow');
 		var shiftsController = shiftsWindow.getController();
 		shiftsController.FringeRuleLinesController = me;
 		shiftsController.welfareDaysHeaderData = me.welfareDaysHeaderData;

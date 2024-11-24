@@ -11,8 +11,12 @@ public class FringeLineDetailWelfareDaysDto {
     private Integer updatedBy;
     private String updatedOn;
     private Integer updateCount;
-
     private String UpdatedUser;
+
+    private Integer fullShiftInHoursFrom;
+    private Integer fullShiftInHoursUpto;
+    private Integer partialShiftInHoursUpto;
+    private Integer partialShiftInHoursFrom;
 
     public Integer getFringeLineDetailWelfareDayId() {
         return fringeLineDetailWelfareDayId;
@@ -100,5 +104,37 @@ public class FringeLineDetailWelfareDaysDto {
 
     public void setUpdatedUser(String UpdatedUser) {
         this.UpdatedUser = UpdatedUser;
+    }
+
+    public Integer getFullShiftInHoursFrom() {
+        return fullShiftInHoursFrom;
+    }
+
+    public void setFullShiftInHoursFrom(Integer fullShiftInHoursFrom) {
+        this.fullShiftInHoursFrom = fullShiftInHoursFrom;
+    }
+
+    public Integer getFullShiftInHoursUpto() {
+        return fullShiftInHoursUpto;
+    }
+
+    public void setFullShiftInHoursUpto(Integer fullShiftInHoursUpto) {
+        this.fullShiftInHoursUpto = fullShiftInHoursUpto;
+    }
+
+    public Integer getPartialShiftInHoursUpto() {
+        return partialShiftInHoursUpto;
+    }
+
+    public void setPartialShiftInHoursUpto(Integer partialShiftInHoursUpto) {
+        this.partialShiftInHoursUpto = partialShiftInHoursUpto;
+    }
+
+    public Integer getPartialShiftInHoursFrom() {
+        return partialShiftInHoursFrom;
+    }
+
+    public void setPartialShiftInHoursFrom(Integer partialShiftInHoursFrom) {
+        this.partialShiftInHoursFrom = partialShiftInHoursFrom;
     }
 }
