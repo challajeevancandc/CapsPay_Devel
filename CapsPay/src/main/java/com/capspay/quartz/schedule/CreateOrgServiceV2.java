@@ -366,7 +366,7 @@ public class CreateOrgServiceV2 {
 		commonDao.saveAPILog(paramId,jobType, "Delete OrganizationsByOrgId FMS starts for project-"+paramId+"  at :"+new Timestamp(new Date().getTime())+"",updatedBy);
 		try (CloseableHttpClient httpclient = HttpClients.createDefault()) {
 			HttpUriRequest request = RequestBuilder.delete()
-					.setUri(environment.getProperty("FMS_BASE_URL") + URLConstants.DELETE_ORGANIZATION_BY_ORG_ID+ "?id="+organizationId)
+					.setUri(environment.getProperty("FMS_BASE_URL") + URLConstants.DELETE_ORGANIZATION_BY_ORG_ID+ "?id="+organizationId+"&externalId="+paramId)
 					.setHeader(HttpHeaders.CONTENT_TYPE, "application/json")
 					.setHeader("Authorization", "Bearer " + URLEncoder.encode(token))
 					.build();
