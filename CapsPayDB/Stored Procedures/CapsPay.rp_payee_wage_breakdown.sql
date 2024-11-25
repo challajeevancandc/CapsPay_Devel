@@ -1,27 +1,30 @@
---SET QUOTED_IDENTIFIER ON;
---GO
---SET ANSI_NULLS ON;
---GO
---CREATE OR ALTER PROCEDURE [CapsPay].[rp_payee_wage_breakdown]
---    @P_Client_Id VARCHAR(MAX),
---    @P_Invoice_Date_From DATE,
---    @P_Invoice_Date_To DATE,
---    @P_Rpt_Fmt VARCHAR(50) = 'csv',
---    @P_User_Id BIGINT,
---    @P_Eor BIGINT
---AS
+SET QUOTED_IDENTIFIER ON;
+GO
+SET ANSI_NULLS ON;
+GO
+CREATE PROCEDURE [CapsPay].[rp_payee_wage_breakdown]
+    @P_Client_Id VARCHAR(MAX),
+    @P_Invoice_Num_From VARCHAR(50),
+    @P_Invoice_Num_To VARCHAR(50),
+    @P_Invoice_Date_From DATE,
+    @P_Invoice_Date_To DATE,
+    @P_Union_Local_Id VARCHAR(MAX),
+    @P_Rpt_Fmt VARCHAR(50) = 'csv',
+    @P_User_Id BIGINT,
+    @P_Eor BIGINT
+AS
 
-----EXEC [CapsPay].[rp_invoice_ledger_Condensed] 8289,'2023-10-03','2024-10-03','csv',1,1
+----EXEC [CapsPay].[rp_payee_wage_breakdown] 8289,1001299177,1001299177,'2024-01-03','2024-10-03',null,'csv',1,1
 
-DECLARE @P_Client_Id VARCHAR(MAX) = 8289,
-        @P_Invoice_Num_From VARCHAR(50) = 1001299177,
-        @P_Invoice_Num_To VARCHAR(50) = 1001299177,
-        @P_Invoice_Date_From DATE = '2024-01-03',
-        @P_Invoice_Date_To DATE = '2024-10-03',
-        @P_Union_Local_Id VARCHAR(MAX),
-        @P_Rpt_Fmt VARCHAR(50) = 'csv',
-        @P_Eor BIGINT = 1,
-        @P_User_Id BIGINT;
+--DECLARE @P_Client_Id VARCHAR(MAX) = 8289,
+--        @P_Invoice_Num_From VARCHAR(50) = 1001299177,
+--        @P_Invoice_Num_To VARCHAR(50) = 1001299177,
+--        @P_Invoice_Date_From DATE = '2024-01-03',
+--        @P_Invoice_Date_To DATE = '2024-10-03',
+--        @P_Union_Local_Id VARCHAR(MAX),
+--        @P_Rpt_Fmt VARCHAR(50) = 'csv',
+--        @P_Eor BIGINT = 1,
+--        @P_User_Id BIGINT;
 
 BEGIN
     SET NOCOUNT ON;
