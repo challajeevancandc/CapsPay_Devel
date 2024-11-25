@@ -1,4 +1,5 @@
-DECLARE @datetime DATETIME='11/21/2024 22:00:00'
+DECLARE @datetime DATETIME='01/01/2024 22:00:00'
+DECLARE @enddatetime DATETIME='12/05/2024 22:00:00'
 DECLARE @lastHowManyMonths INT=3
 DECLARE @latencyCriteria INT=30
 
@@ -42,34 +43,63 @@ AND Exception NOT LIKE '%There are timecards with zero gross, please compute bef
 AND Exception NOT LIKE '%No timecard found under this batch, please save and compute timecard before submit to CAPS.%'
 AND Exception NOT LIKE '%Invalid Project%'
 AND Exception NOT LIKE '%does not exist in capspay, with out that eor id can not be retrieved%'
+AND Exception NOT LIKE '%User is not associated with the given client%'
+AND Exception NOT LIKE '%UserId is null or zero%'
+AND Exception NOT LIKE '%State must not be blank%'
+AND Exception NOT LIKE '%Zip Code must not be blank%'
+AND Exception NOT LIKE '%Some other user modified the data, Please refresh and save again.%'
+AND Exception NOT LIKE '%ContractId is not valid for the given ClientId%'
+AND Exception NOT LIKE '%Can not create Inactive Project%'
+AND Exception NOT LIKE '%Zip code should be at least of 5 digits%'
+AND Exception NOT LIKE '%Rate units must be Hourly when Guaranteed hours is less than%'
+AND Exception NOT LIKE '%Rate units cannot be Weekly when Guaranteed hours are less than%'
+AND Exception NOT LIKE '%Source can not be empty or null%'
+AND Exception NOT LIKE '%Location already exists%'
+AND Exception NOT LIKE '%Cannot change project type and save Project - Batches are processed and sent to GL%'
+AND Exception NOT LIKE '%Error: The project employee with SSN : ___________,already exists as:%'
+and Exception NOT LIKE '%You must provide PayPremiumOTBasedOn value when Pay Premium OT is %'
+AND Exception NOT LIKE '%You must not provide PayPremiumOTBasedOn value when Pay Premium OT is%'
+AND Exception NOT LIKE '%Gender cannot be empty%'
+AND Exception NOT LIKE '%Found empty Project Coordinators request%'
+AND Exception NOT LIKE '%Invalid Contract Type%'
+AND Exception NOT LIKE '%Invalid ''citizenStatus''%'
+AND Exception NOT LIKE '%Payment Error, The last payment must accept the available balance. Please indicate%'
 AND Created_On>=@datetime
+AND (@enddatetime IS NULL OR Created_On<=@enddatetime)
 GROUP BY Exception
-order by 2 desc;
+order by 3 desc;
+
+
+
 
 SELECT 'null pointer' AS category,Msg,COUNT(*)
 FROM CapsPay.API_Log WITH (NOLOCK)
 WHERE  Created_On>=@datetime
+AND (@enddatetime IS NULL OR Created_On<=@enddatetime)
 AND step!='PayrollNotifications Exception'
 --AND Method_Name!='handleAllException'
 AND Msg LIKE '%NullPointerException%'
 GROUP BY Msg
 ORDER BY 3 DESC
 
- 
+
 SELECT 'all other' AS category,Method_Name,Step,COUNT(*)
 FROM CapsPay.API_Log WITH (NOLOCK)
 WHERE  Msg LIKE '%Exception%'
 AND Created_On>=@datetime
+AND (@enddatetime IS NULL OR Created_On<=@enddatetime)
 AND step!='PayrollNotifications Exception'
 AND Method_Name!='handleAllException'
 GROUP BY Method_Name,Step
 ORDER BY 4 DESC
 
 
+
 SELECT 'all other' AS category, Msg,COUNT(*)
 FROM CapsPay.API_Log WITH (NOLOCK)
 WHERE Msg LIKE '%Exception%'
 AND Created_On>=@datetime
+AND (@enddatetime IS NULL OR Created_On<=@enddatetime)
 AND step!='PayrollNotifications Exception'
 AND Method_Name!='handleAllException'
 AND Msg NOT LIKE '%PRE GTN Error%'
@@ -98,6 +128,7 @@ SELECT 'No enum constant' AS category,Msg,COUNT(*)
 FROM CapsPay.API_Log WITH (NOLOCK)
 WHERE (Method_Name='handleAllException' OR Msg LIKE '%Exception%')
 AND Created_On>=@datetime
+AND (@enddatetime IS NULL OR Created_On<=@enddatetime)
 AND step!='PayrollNotifications Exception'
 AND Method_Name!='handleAllException'
 AND Msg LIKE '%No enum constant%'
@@ -108,7 +139,8 @@ ORDER BY 3 DESC
 
 SELECT 'RedisDAOImpl' AS category,Msg,COUNT(*)
 FROM CapsPay.API_Log WITH (NOLOCK)
-WHERE Created_On>='11/07/2024 22:00:00'
+WHERE Created_On>=@datetime
+AND (@enddatetime IS NULL OR Created_On<=@enddatetime)
 AND step!='PayrollNotifications Exception'
 AND Method_Name!='handleAllException'
 AND Msg LIKE '%RedisDAOImpl%'
