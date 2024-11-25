@@ -601,8 +601,8 @@ public class ConsumerProcessService {
 					reportParams.setPWorkDate_from(null);
 					reportParams.setPWorkDate_to(null);
 					reportParams.setPAggregateBy("Invoice");
-					reportParams.setPPrintParams("false");
-					reportParams.setPRptFmt("CSV");
+					reportParams.setPPrintParams("true");
+					reportParams.setPRptFmt("PDF");
 					String reportName = "TJ_WIRETRANSACTION";
 					List<ReportParamsDto> ReportParamsDtos = submitReportController.getSubmitReportParams(reportName);
 					int reportId = 0;
@@ -625,7 +625,7 @@ public class ConsumerProcessService {
 
 						String fileName = reportDetaisl.get("fileName");
 						FileAttachmentDto fileAttachDto = new FileAttachmentDto();
-						fileAttachDto.setFileName(fileName);
+						fileAttachDto.setFileName(fileName + ".pdf");
 						commonDao.saveAPILog(methodName, "SubmitReportQueue", "Submit report found Wire transactions for Invoice Number and File Name"+ objIter.getInvoiceNumber()  + fileName ,submitReportDataDto.getUpdatedBy().toString());
 						fileAttachDto.setFile(new File(environment.getProperty("FILESERVER_OUTPATH")+File.separator+fileName + ".pdf"));
 						List<FileAttachmentDto> fileAttachList = new ArrayList<FileAttachmentDto>();
@@ -642,9 +642,9 @@ public class ConsumerProcessService {
 						if (!"PROD".equals(serverEnvironment)) {
 							environmentName = " in "+serverEnvironment;
 						}
-						String subject = "Wire Transaction Report for Invoice Number: " + objIter.getInvoiceNumber() ;
-						msg.append("Hi,\n\nWire Transaction Report " ).append("\n" );
-						msg.append("\n\nThanks\nCapsPay Team");
+						String subject = "Wire Transaction Report for Invoice Number: " + objIter.getInvoiceNumber() + " - " + environmentName ;
+						msg.append("Please find the attached PDF document for Invoice Number: " + objIter.getInvoiceNumber()).append("\n" );
+						msg.append("\nThanks\nCapsPay Team");
 						commonDao.saveAPILog(methodName, "SubmitReportQueue", "Sending mail with submit report for Wire transactions with Invoice Number "+ objIter.getInvoiceNumber() ,submitReportDataDto.getUpdatedBy().toString());
 						emailService.sendEmailWithAttachments(toAddresses, null, subject, msg.toString(), fileAttachList);
 						commonDao.saveAPILog(methodName, "SubmitReportQueue", "Mail sent with submit report for Wire transactions with Invoice Number "+ objIter.getInvoiceNumber() ,submitReportDataDto.getUpdatedBy().toString());
