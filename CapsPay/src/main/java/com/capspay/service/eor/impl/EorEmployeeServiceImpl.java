@@ -4129,4 +4129,11 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		eorEmployeeMailingAddress = eorEmployeeDao.saveOrUpdateEorEmployeeMailingAddress(eorEmployeeMailingAddress);
 		return eorEmployeeMailingAddress;
 	}
+
+	@Override
+	public EorEmployeeMaster getEmployeeNameDetailsBySsn(String ssn) throws Exception {
+		EorEmployeeMaster employeeNameDetails = new EorEmployeeMaster();
+		employeeNameDetails = eorEmployeeDao.getEmployeeNameDetailsBySsn(ssn);
+		return employeeNameDetails;
+	}
 }
