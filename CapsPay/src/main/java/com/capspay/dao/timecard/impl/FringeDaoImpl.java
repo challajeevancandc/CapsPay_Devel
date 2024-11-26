@@ -293,15 +293,6 @@ public class FringeDaoImpl implements FringeDao {
 	}
 
 	@Override
-	public Integer getFringeDetailId(Integer fringeLineId, String workStartDate){
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("fringeLineId", fringeLineId);
-		params.put("workStartDate", workStartDate);
-		Integer result = sessionTemplate.selectOne("fringeSqlMap.getFringeDetailId", params);
-		return result;
-	}
-
-	@Override
 	public List<Map<String, Object>> getPartialShiftsByTimecard(Integer timecardHeaderId, Integer fringeLineId){
 		List<Map<String, Object>> result = new ArrayList<Map<String, Object>>();
 		Map<String, Object> params = new HashMap<String, Object>();
@@ -311,12 +302,4 @@ public class FringeDaoImpl implements FringeDao {
 		return result;
 	}
 
-	@Override
-	public Integer getNoOfWelfareDaysByPartialShifts(Integer fringeLineDetailId, BigDecimal noOfPartialShifts){
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("fringeLineDetailId", fringeLineDetailId);
-		params.put("noOfPartialShifts", noOfPartialShifts);
-		Integer result = sessionTemplate.selectOne("fringeSqlMap.getNoOfWelfareDaysByPartialShifts", params);
-		return result;
-	}
 }
