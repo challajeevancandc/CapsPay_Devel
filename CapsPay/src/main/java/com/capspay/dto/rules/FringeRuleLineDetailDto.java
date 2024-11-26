@@ -3,6 +3,7 @@ package com.capspay.dto.rules;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 public class FringeRuleLineDetailDto implements Serializable {
 
@@ -29,7 +30,6 @@ public class FringeRuleLineDetailDto implements Serializable {
 	private int updateCount = 0;
 	private Date updateDatetime = new Date();
 	private Integer updateUser;
-	
 	private String vendorName;
 	private String vendorNumber;
 	private BigDecimal minAmtDaily;
@@ -37,6 +37,12 @@ public class FringeRuleLineDetailDto implements Serializable {
 	private Integer is401k;
 	private BigDecimal maxUnitsPerWeek;
 	private Integer isShowOnCheckStub;
+	private Integer fullShiftInHoursFrom;
+	private Integer fullShiftInHoursUpto;
+	private Integer partialShiftInHoursUpto;
+	private Integer partialShiftInHoursFrom;
+
+	private List<fringeLineDetailWelfareDaysDto> fringeLineDetailWelfareDaysDto;
 	
 
 	public Integer getFringeLineDetailId() {
@@ -253,5 +259,45 @@ public class FringeRuleLineDetailDto implements Serializable {
 
 	public void setIsShowOnCheckStub(Integer isShowOnCheckStub) {
 		this.isShowOnCheckStub = isShowOnCheckStub;
+	}
+
+	public Integer getFullShiftInHoursFrom() {
+		return fullShiftInHoursFrom;
+	}
+
+	public void setFullShiftInHoursFrom(Integer fullShiftInHoursFrom) {
+		this.fullShiftInHoursFrom = fullShiftInHoursFrom;
+	}
+
+	public Integer getFullShiftInHoursUpto() {
+		return fullShiftInHoursUpto;
+	}
+
+	public void setFullShiftInHoursUpto(Integer fullShiftInHoursUpto) {
+		this.fullShiftInHoursUpto = fullShiftInHoursUpto;
+	}
+
+	public Integer getPartialShiftInHoursUpto() {
+		return partialShiftInHoursUpto;
+	}
+
+	public void setPartialShiftInHoursUpto(Integer partialShiftInHoursUpto) {
+		this.partialShiftInHoursUpto = partialShiftInHoursUpto;
+	}
+
+	public Integer getPartialShiftInHoursFrom() {
+		return partialShiftInHoursFrom;
+	}
+
+	public void setPartialShiftInHoursFrom(Integer partialShiftInHoursFrom) {
+		this.partialShiftInHoursFrom = partialShiftInHoursFrom;
+	}
+
+	public List<com.capspay.dto.rules.fringeLineDetailWelfareDaysDto> getFringeLineDetailWelfareDaysDto() {
+		return fringeLineDetailWelfareDaysDto;
+	}
+
+	public void setFringeLineDetailWelfareDaysDto(List<com.capspay.dto.rules.fringeLineDetailWelfareDaysDto> fringeLineDetailWelfareDaysDto) {
+		this.fringeLineDetailWelfareDaysDto = fringeLineDetailWelfareDaysDto;
 	}
 }
