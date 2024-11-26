@@ -4272,17 +4272,17 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		EorEmployeeMappingDataDto eorEmpMappingDto1 = new EorEmployeeMappingDataDto();
 		if (CommonUtil.nullCheck(source).equals("IPCP")) {
 			List<Map<String, Object>> eorEmployeeDetails = this.getEorEmployeeDetailsForAutomation(eorId, lastName, firstName, ssnCheck, employeeTypeId, null, null, null, null, null);
-			if(eorEmployeeDetails != null && eorEmployeeDetails.size() > 0) {
+			if (eorEmployeeDetails != null && eorEmployeeDetails.size() > 0) {
 				for ( Map<String, Object> eorEmployeeData : eorEmployeeDetails ) {
-					if(eorEmployeeData.get("Status").equals("A") && employeeStatus.equals("A")){ //Active Employee
+					if ("A".equals(eorEmployeeData.get("Status")) && "A".equalsIgnoreCase(employeeStatus)) { //Active Employee
 						isEmployeeExists = true;
 						eorEmpMappingDto1 = this.updateEmployee(employeeFormDataDto, payrollInput);
 						return eorEmpMappingDto1;
-					}else{
+					} else {
 						isEmployeeExists = false;
 					}
 				}
-				if(!isEmployeeExists){
+				if (!isEmployeeExists){
 					if (!CommonUtil.nullCheck(fileInputId).equals(0)) {
 						batchDao.saveFileReviewLog(fileInputId, employeeFormType + ": Possible duplicate to be verified " + " | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
 					}
@@ -4291,7 +4291,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					return eorEmpMappingDto1;
 				}
 			}
-		}else {
+		} else {
 			ssnCount = this.eorEmployeeDao.isSSNValid(ssnCheck);
 			eorEmpMappingDto1 = this.getEorEmployeeMappingData(ssnCheck, eorId, employeeTypeId);
 			if (CommonUtil.nullCheck(ssnCount) == 1 && eorEmpMappingDto1 != null) {
@@ -4831,164 +4831,173 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		Date today = Calendar.getInstance().getTime();
 		String effectiveDate = df.format(today), emptyString = ApplicationConstants.EMPTY_STRING;
 		I9FormDto i9FormData = employeeFormDataDto.getI9FormDto();
-		EorEmployeeDataDto eorEmployeeDataDto = new EorEmployeeDataDto();
-		List<Map<String, Object>> eorEmployeeDetails = this.getEorEmployeeDetailsForAutomation(w9FormData.getEorId(), w9FormData.getLastName().toUpperCase(), w9FormData.getFirstName().toUpperCase(), w9FormData.getSsn(), w9FormData.getEmployeeTypeId(), null, null, null, null, null);
-		if(eorEmployeeDetails != null && eorEmployeeDetails.size() > 0) {
-			// Corp employee already exists.
-			for ( Map<String, Object> eorEmployeeData : eorEmployeeDetails ) {
-				if(eorEmployeeData.get("Status").equals("A") && w9FormData.getEmployeeStatus().equals("A")){ //Active Employee
-					this.updateW9Employee(w9FormData, fileInputId, batchId, w9PayrollInput, i9FormData);
-					return;
+		try {
+			String firstName = w9FormData.getFirstName() != null ? w9FormData.getFirstName() : i9FormData.getFirstName();
+			String lastName = w9FormData.getLastName() != null ? w9FormData.getLastName() : i9FormData.getLastName();
+			String middleName = w9FormData.getMiddleInitial() != null ? w9FormData.getMiddleInitial() : i9FormData.getMiddleInitial();
+			if (CommonUtil.nullCheck(firstName).isEmpty() || CommonUtil.nullCheck(lastName).isEmpty()) {
+				// get call for employee name details
+				EorEmployeeMaster employeeNameDetails = this.getEmployeeNameDetailsBySsn(w9FormData.getSsn());
+				if (employeeNameDetails != null) {
+					firstName = employeeNameDetails.getFirstName();
+					lastName = employeeNameDetails.getLastName();
+					middleName = employeeNameDetails.getMiddleInitial();
 				}
 			}
-			batchDao.saveFileReviewLog(fileInputId, "W9 Create Validation : Possible duplicate to be verified" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
-			return;
-		}else {
-			// Create CORP Employee
-			eorEmployeeDataDto.setEmployeeStatus(emptyString.equals(CommonUtil.nullCheck(w9FormData.getEmployeeStatus())) ? "" : w9FormData.getEmployeeStatus());
-			eorEmployeeDataDto.setCorpType(emptyString.equals(CommonUtil.nullCheck(w9FormData.getCorpTypeCombined())) ? "" : w9FormData.getCorpTypeCombined());
-			if ((eorEmployeeDataDto.getCorpType().equalsIgnoreCase("C") || eorEmployeeDataDto.getCorpType().equalsIgnoreCase("S") || eorEmployeeDataDto.getCorpType().equalsIgnoreCase("I")) && CommonUtil.nullCheck(w9FormData.getCorpTypeW9()).equalsIgnoreCase("I")) {
-				if (CommonUtil.nullCheck(w9FormData.getIsIRSReceived()) == 1) {
-					eorEmployeeDataDto.setEmployeeStatus("P");
-					if (eorEmployeeDataDto.getCorpType().equalsIgnoreCase("I") && CommonUtil.nullCheck(w9FormData.getCorpTypeW9()).equalsIgnoreCase("I")) {
-						eorEmployeeDataDto.setCorpType(null);
-					}
-				} else if (CommonUtil.nullCheck(w9FormData.getIsIRSReceived()) == 0) {
-					batchDao.saveFileReviewLog(fileInputId, "W9 Create Validation: Creating W2 draft employee, no IRS form received." + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
-					String isDraft = "D";
-//		    			 i9FormData.setEmployeeStatus("D");
-//			    		 employeeFormDataDto.setI9FormDto(i9FormData);
-					this.createEmployee(employeeFormDataDto, i9PayrollInput, isDraft);
-					return;
-				}
-			} else if (w9FormData.getCorpTypeCombined().equalsIgnoreCase("P") || w9FormData.getCorpTypeCombined().equalsIgnoreCase("K")) {
-				if (w9FormData.getIs1065TRFReceived() == 1) {
-					eorEmployeeDataDto.setEmployeeStatus("P");
-				} else if (w9FormData.getIs1065TRFReceived() == 0) {
-					batchDao.saveFileReviewLog(fileInputId, "W9 Create Validation: Creating W2 draft employee, no 1065TRF form received " + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
-					String isDraft = "D";
-//		    			 i9FormData.setEmployeeStatus("D");
-//			    		 employeeFormDataDto.setI9FormDto(i9FormData);
-					this.createEmployee(employeeFormDataDto, i9PayrollInput, isDraft);
-					return;
-				}
-			} else if (!Pattern.matches("C|S|L|K|P", w9FormData.getCorpTypeCombined())) {
-				batchDao.saveFileReviewLog(fileInputId, "W9 Create Validation: Invalid Corp Type" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
-				return;
-			}
-			eorEmployeeDataDto.setIsFMSRequest(1);
-			eorEmployeeDataDto.setSsn(w9FormData.getSsn());
-			eorEmployeeDataDto.setEorId(w9FormData.getEorId());
-			eorEmployeeDataDto.setCitizenStatus(emptyString.equals(CommonUtil.nullCheck(i9FormData.getCitizenStatus())) ? "" : i9FormData.getCitizenStatus());
-			eorEmployeeDataDto.setBirthDate(emptyString.equals(CommonUtil.nullCheck(i9FormData.getBirthDate())) ? "" : i9FormData.getBirthDate());
-			eorEmployeeDataDto.setEmail(emptyString.equals(CommonUtil.nullCheck(i9FormData.getEmail())) ? "" : i9FormData.getEmail());
-			eorEmployeeDataDto.setPhone1(emptyString.equals(CommonUtil.nullCheck(i9FormData.getPhone1())) ? "" : i9FormData.getPhone1());
-			eorEmployeeDataDto.setPhone2(emptyString.equals(CommonUtil.nullCheck(i9FormData.getPhone2())) ? "" : i9FormData.getPhone2());
-			eorEmployeeDataDto.setEmployeeType(emptyString.equals(CommonUtil.nullCheck(w9FormData.getEmployeeType())) ? "CORP" : w9FormData.getEmployeeType());
-			eorEmployeeDataDto.setEmployeeTypeId(CommonUtil.nullCheck(w9FormData.getEmployeeTypeId()) == 0 ? 2 : w9FormData.getEmployeeTypeId());
-			eorEmployeeDataDto.setEorHireDate(emptyString.equals(CommonUtil.nullCheck(i9FormData.getEorHireDate())) ? effectiveDate : i9FormData.getEorHireDate());
-			eorEmployeeDataDto.setFirstName(w9FormData.getFirstName().toUpperCase());
-			eorEmployeeDataDto.setMiddleInitial(w9FormData.getMiddleInitial().toUpperCase());
-			eorEmployeeDataDto.setLastName(w9FormData.getLastName().toUpperCase());
-			eorEmployeeDataDto.setGender(emptyString.equals(CommonUtil.nullCheck(i9FormData.getGender())) ? "N" : i9FormData.getGender());
-			eorEmployeeDataDto.setPayFrequency("W");
-			eorEmployeeDataDto.setpAddressLine1(i9FormData.getAddressLine1());
-			eorEmployeeDataDto.setpAddressLine2(i9FormData.getAddressLine2());
-			eorEmployeeDataDto.setpCity(i9FormData.getCity());
-			eorEmployeeDataDto.setpState(i9FormData.getState());
-			eorEmployeeDataDto.setpCountry(i9FormData.getCountry());
-			eorEmployeeDataDto.setpZip(i9FormData.getZip());
-			eorEmployeeDataDto.setpAddressType("P");
-			eorEmployeeDataDto.setPermanentAddressIsLatest(1);
-			// Checking country if it is more than 2 characters
-			if (CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).length() > 2) {
-				String iso = eorEmployeeDao.getIsoByCountry(eorEmployeeDataDto.getpCountry());
-				if (iso != null) {
-					eorEmployeeDataDto.setpCountry(iso);
-				}
-			}
-			if (emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getpAddressLine1())) ||
-					emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getpCity())) ||
-					emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getpState())) ||
-					emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry())) ||
-					emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getpZip()))) {
-				eorEmployeeDataDto.setEmployeeStatus("P");
-				batchDao.saveFileReviewLog(fileInputId, "W9 Create Validation: CORP employee status changed to pending due to incomplete I9 address" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
-			}
-			try {
-				if (eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US")) {
-					AddressVerificationData avd = getAddressVerificationData(eorEmployeeDataDto);
-					avd = addressVerificationService.geoCodeAddressNew(avd);
-					if (avd.isGeoCoded()) {
-						eorEmployeeDataDto.setpAddressLine1(avd.getNormalizedAddress1());
-						eorEmployeeDataDto.setpCity(avd.getNormalizedCity());
-						eorEmployeeDataDto.setpState(avd.getNormalizedState());
-						eorEmployeeDataDto.setpZip(avd.getNormalizedZip());
-						List<Map<String, Object>> eorEmployeeAddressDetails = this.getEorEmployeeDetailsForAutomation(eorEmployeeDataDto.getEorId(), eorEmployeeDataDto.getLastName(), eorEmployeeDataDto.getFirstName(), eorEmployeeDataDto.getSsn(), eorEmployeeDataDto.getEmployeeTypeId(), eorEmployeeDataDto.getpAddressLine1(), eorEmployeeDataDto.getpCity(), eorEmployeeDataDto.getpState(), eorEmployeeDataDto.getpZip(), eorEmployeeDataDto.getpCountry());
-						if(eorEmployeeAddressDetails != null && eorEmployeeAddressDetails.size() > 0) {
-							batchDao.saveFileReviewLog(fileInputId, "W9 Create Validation: Possible duplicate to be verified (same address)" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
-							return;
-						}
-					} else if (!avd.isGeoCoded()) {
-						eorEmployeeDataDto.setEmployeeStatus("P");
-					}
-				}else{
-					List<Map<String, Object>> eorEmployeeAddressDetails = this.getEorEmployeeDetailsForAutomation(eorEmployeeDataDto.getEorId(), eorEmployeeDataDto.getLastName(), eorEmployeeDataDto.getFirstName(), eorEmployeeDataDto.getSsn(), eorEmployeeDataDto.getEmployeeTypeId(), eorEmployeeDataDto.getpAddressLine1(), eorEmployeeDataDto.getpCity(), eorEmployeeDataDto.getpState(), eorEmployeeDataDto.getpZip(), eorEmployeeDataDto.getpCountry());
-					if(eorEmployeeAddressDetails != null && eorEmployeeAddressDetails.size() > 0) {
-						batchDao.saveFileReviewLog(fileInputId, "W9 Create Validation: Possible duplicate to be verified " + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
+			EorEmployeeDataDto eorEmployeeDataDto = new EorEmployeeDataDto();
+			List<Map<String, Object>> eorEmployeeDetails = this.getEorEmployeeDetailsForAutomation(w9FormData.getEorId(), lastName, firstName, w9FormData.getSsn(), w9FormData.getEmployeeTypeId(), null, null, null, null, null);
+			if (eorEmployeeDetails != null && eorEmployeeDetails.size() > 0) {
+				// Corp employee already exists.
+				for ( Map<String, Object> eorEmployeeData : eorEmployeeDetails ) {
+					if("A".equals(eorEmployeeData.get("Status")) && "A".equalsIgnoreCase(w9FormData.getEmployeeStatus())){ //Active Employee
+						this.updateW9Employee(w9FormData, fileInputId, batchId, w9PayrollInput, i9FormData);
 						return;
 					}
 				}
-			} catch (Exception e) {
-				// TODO: handle exception
-				eorEmployeeDataDto.setEmployeeStatus("P");
-			}
-			eorEmployeeDataDto.setIsW9Received(1);
-			eorEmployeeDataDto.setLastW9VerifiedDate(effectiveDate);
-			eorEmployeeDataDto.setIsCompletedI9Received(i9FormData.getIsCompletedI9Received());
-			eorEmployeeDataDto.setDeleted(0);
-			eorEmployeeDataDto.setUpdateUser(w9FormData.getUpdateUser());
-			eorEmployeeDataDto.setSource(w9FormData.getSource());
-			if (w9FormData.getOnboardingEorEmployeeCorporationDto() != null) {
-				EorEmployeeCorporationDto eorEmployeeCorporationDto = new EorEmployeeCorporationDto();
-				eorEmployeeCorporationDto.setIsActive(1);
-				eorEmployeeCorporationDto.setDeleted(0);
-				eorEmployeeCorporationDto.setFedId(w9FormData.getOnboardingEorEmployeeCorporationDto().getFedId());
-				eorEmployeeCorporationDto.setCorpName(w9FormData.getOnboardingEorEmployeeCorporationDto().getCorpName());
-				eorEmployeeCorporationDto.setAddress1(emptyString.equals(CommonUtil.nullCheck(w9FormData.getOnboardingEorEmployeeCorporationDto().getAddress1())) ? "" : w9FormData.getOnboardingEorEmployeeCorporationDto().getAddress1());
-				eorEmployeeCorporationDto.setAddress2(emptyString.equals(CommonUtil.nullCheck(w9FormData.getOnboardingEorEmployeeCorporationDto().getAddress2())) ? "" : w9FormData.getOnboardingEorEmployeeCorporationDto().getAddress2());
-				eorEmployeeCorporationDto.setCity(emptyString.equals(CommonUtil.nullCheck(w9FormData.getOnboardingEorEmployeeCorporationDto().getCity())) ? "" : w9FormData.getOnboardingEorEmployeeCorporationDto().getCity());
-				eorEmployeeCorporationDto.setState(emptyString.equals(CommonUtil.nullCheck(w9FormData.getOnboardingEorEmployeeCorporationDto().getState())) ? "" : w9FormData.getOnboardingEorEmployeeCorporationDto().getState());
-				eorEmployeeCorporationDto.setCountry(w9FormData.getOnboardingEorEmployeeCorporationDto().getCountry());
-				eorEmployeeCorporationDto.setZip(emptyString.equals(CommonUtil.nullCheck(w9FormData.getOnboardingEorEmployeeCorporationDto().getZip())) ? "" : w9FormData.getOnboardingEorEmployeeCorporationDto().getZip());
-				if (emptyString.equalsIgnoreCase(eorEmployeeCorporationDto.getAddress1())
-						|| emptyString.equalsIgnoreCase(eorEmployeeCorporationDto.getState())
-						|| emptyString.equalsIgnoreCase(eorEmployeeCorporationDto.getCity())
-						|| emptyString.equalsIgnoreCase(eorEmployeeCorporationDto.getZip())) {
-					eorEmployeeDataDto.setEmployeeStatus("P");
-					batchDao.saveFileReviewLog(fileInputId, "W9 Create Validation: W9 employee status changed to pending due to incomplete CORP address" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
-				}
-				eorEmployeeCorporationDto.setEorEmployeeCorporationStateDtoList(w9FormData.getOnboardingEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList());
-				eorEmployeeCorporationDto.setUpdateUser(w9FormData.getUpdateUser());
-				eorEmployeeCorporationDto.setIsSameAsMailingAddress(0);
-				eorEmployeeCorporationDto.setIsSameAsPermanentAddress(0);
-				eorEmployeeDataDto.setEorEmployeeCorporationDto(eorEmployeeCorporationDto);
-			} else {
-				batchDao.saveFileReviewLog(fileInputId, "W9 Create Validation: CORP employee is skipped due to, there was no CORP information provided" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
+				batchDao.saveFileReviewLog(fileInputId, "W9 Create Validation : Possible duplicate to be verified" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
 				return;
-			}
-			if (w9FormData.getIsLOIReceived() == 1) {
-				Calendar cal = Calendar.getInstance();
-				eorEmployeeDataDto.setLoiUpdateDatetime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(cal.getTime()));
-				eorEmployeeDataDto.setIsLOIReceivedDate(new SimpleDateFormat("yyyy-MM-dd").format(cal.getTime()));
-				cal.add(Calendar.YEAR, 1);
-				eorEmployeeDataDto.setIsLOIExpiryDate(new SimpleDateFormat("yyyy-MM-dd").format(cal.getTime()));
-				eorEmployeeDataDto.setIsLOIReceived(1);
+			} else {
+				// Create CORP Employee
+				eorEmployeeDataDto.setEmployeeStatus(emptyString.equals(CommonUtil.nullCheck(w9FormData.getEmployeeStatus())) ? "P" : w9FormData.getEmployeeStatus());
+				eorEmployeeDataDto.setCorpType(emptyString.equals(CommonUtil.nullCheck(w9FormData.getCorpTypeCombined())) ? "" : w9FormData.getCorpTypeCombined());
+				if ((eorEmployeeDataDto.getCorpType().equalsIgnoreCase("C") || eorEmployeeDataDto.getCorpType().equalsIgnoreCase("S") || eorEmployeeDataDto.getCorpType().equalsIgnoreCase("I")) && CommonUtil.nullCheck(w9FormData.getCorpTypeW9()).equalsIgnoreCase("I")) {
+					if (CommonUtil.nullCheck(w9FormData.getIsIRSReceived()) == 1) {
+						eorEmployeeDataDto.setEmployeeStatus("P");
+						if (eorEmployeeDataDto.getCorpType().equalsIgnoreCase("I") && CommonUtil.nullCheck(w9FormData.getCorpTypeW9()).equalsIgnoreCase("I")) {
+							eorEmployeeDataDto.setCorpType(null);
+						}
+					} else if (CommonUtil.nullCheck(w9FormData.getIsIRSReceived()) == 0) {
+						batchDao.saveFileReviewLog(fileInputId, "W9 Create Validation: Creating W2 draft employee, no IRS form received." + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
+						String isDraft = "D";
+						this.createEmployee(employeeFormDataDto, i9PayrollInput, isDraft);
+						return;
+					}
+				} else if (w9FormData.getCorpTypeCombined().equalsIgnoreCase("P") || w9FormData.getCorpTypeCombined().equalsIgnoreCase("K")) {
+					if (w9FormData.getIs1065TRFReceived() == 1) {
+						eorEmployeeDataDto.setEmployeeStatus("P");
+					} else if (w9FormData.getIs1065TRFReceived() == 0) {
+						batchDao.saveFileReviewLog(fileInputId, "W9 Create Validation: Creating W2 draft employee, no 1065TRF form received " + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
+						String isDraft = "D";
+						this.createEmployee(employeeFormDataDto, i9PayrollInput, isDraft);
+						return;
+					}
+				} else if (!Pattern.matches("C|S|L|K|P", w9FormData.getCorpTypeCombined())) {
+					batchDao.saveFileReviewLog(fileInputId, "W9 Create Validation: Invalid Corp Type" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
+					return;
+				}
+				eorEmployeeDataDto.setIsFMSRequest(1);
+				eorEmployeeDataDto.setSsn(w9FormData.getSsn());
+				eorEmployeeDataDto.setEorId(w9FormData.getEorId());
+				eorEmployeeDataDto.setCitizenStatus(emptyString.equals(CommonUtil.nullCheck(i9FormData.getCitizenStatus())) ? "" : i9FormData.getCitizenStatus());
+				eorEmployeeDataDto.setBirthDate(emptyString.equals(CommonUtil.nullCheck(i9FormData.getBirthDate())) ? "" : i9FormData.getBirthDate());
+				eorEmployeeDataDto.setEmail(emptyString.equals(CommonUtil.nullCheck(i9FormData.getEmail())) ? "" : i9FormData.getEmail());
+				eorEmployeeDataDto.setPhone1(emptyString.equals(CommonUtil.nullCheck(i9FormData.getPhone1())) ? "" : i9FormData.getPhone1());
+				eorEmployeeDataDto.setPhone2(emptyString.equals(CommonUtil.nullCheck(i9FormData.getPhone2())) ? "" : i9FormData.getPhone2());
+				eorEmployeeDataDto.setEmployeeType(emptyString.equals(CommonUtil.nullCheck(w9FormData.getEmployeeType())) ? "CORP" : w9FormData.getEmployeeType());
+				eorEmployeeDataDto.setEmployeeTypeId(CommonUtil.nullCheck(w9FormData.getEmployeeTypeId()) == 0 ? 2 : w9FormData.getEmployeeTypeId());
+				eorEmployeeDataDto.setEorHireDate(emptyString.equals(CommonUtil.nullCheck(i9FormData.getEorHireDate())) ? effectiveDate : i9FormData.getEorHireDate());
+				eorEmployeeDataDto.setFirstName(CommonUtil.nullCheck(firstName).toUpperCase());
+				eorEmployeeDataDto.setMiddleInitial(CommonUtil.nullCheck(middleName).toUpperCase());
+				eorEmployeeDataDto.setLastName(CommonUtil.nullCheck(lastName).toUpperCase());
+				eorEmployeeDataDto.setGender(emptyString.equals(CommonUtil.nullCheck(i9FormData.getGender())) ? "N" : i9FormData.getGender());
+				eorEmployeeDataDto.setPayFrequency("W");
+				eorEmployeeDataDto.setpAddressLine1(i9FormData.getAddressLine1());
+				eorEmployeeDataDto.setpAddressLine2(i9FormData.getAddressLine2());
+				eorEmployeeDataDto.setpCity(i9FormData.getCity());
+				eorEmployeeDataDto.setpState(i9FormData.getState());
+				eorEmployeeDataDto.setpCountry(i9FormData.getCountry());
+				eorEmployeeDataDto.setpZip(i9FormData.getZip());
+				eorEmployeeDataDto.setpAddressType("P");
+				eorEmployeeDataDto.setPermanentAddressIsLatest(1);
+				// Checking country if it is more than 2 characters
+				if (CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()).length() > 2) {
+					String iso = eorEmployeeDao.getIsoByCountry(eorEmployeeDataDto.getpCountry());
+					if (iso != null) {
+						eorEmployeeDataDto.setpCountry(iso);
+					}
+				}
+				if (emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getpAddressLine1())) ||
+						emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getpCity())) ||
+						emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getpState())) ||
+						emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry())) ||
+						emptyString.equalsIgnoreCase(CommonUtil.nullCheck(eorEmployeeDataDto.getpZip()))) {
+					eorEmployeeDataDto.setEmployeeStatus("P");
+					batchDao.saveFileReviewLog(fileInputId, "W9 Create Validation: CORP employee status changed to pending due to incomplete I9 address" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
+				}
+				try {
+					if (eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US")) {
+						AddressVerificationData avd = getAddressVerificationData(eorEmployeeDataDto);
+						avd = addressVerificationService.geoCodeAddressNew(avd);
+						if (avd.isGeoCoded()) {
+							eorEmployeeDataDto.setpAddressLine1(avd.getNormalizedAddress1());
+							eorEmployeeDataDto.setpCity(avd.getNormalizedCity());
+							eorEmployeeDataDto.setpState(avd.getNormalizedState());
+							eorEmployeeDataDto.setpZip(avd.getNormalizedZip());
+							List<Map<String, Object>> eorEmployeeAddressDetails = this.getEorEmployeeDetailsForAutomation(eorEmployeeDataDto.getEorId(), eorEmployeeDataDto.getLastName(), eorEmployeeDataDto.getFirstName(), eorEmployeeDataDto.getSsn(), eorEmployeeDataDto.getEmployeeTypeId(), eorEmployeeDataDto.getpAddressLine1(), eorEmployeeDataDto.getpCity(), eorEmployeeDataDto.getpState(), eorEmployeeDataDto.getpZip(), eorEmployeeDataDto.getpCountry());
+							if (eorEmployeeAddressDetails != null && eorEmployeeAddressDetails.size() > 0) {
+								batchDao.saveFileReviewLog(fileInputId, "W9 Create Validation: Possible duplicate to be verified (same address)" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
+								return;
+							}
+						} else if (!avd.isGeoCoded()) {
+							eorEmployeeDataDto.setEmployeeStatus("P");
+						}
+					} else {
+						List<Map<String, Object>> eorEmployeeAddressDetails = this.getEorEmployeeDetailsForAutomation(eorEmployeeDataDto.getEorId(), eorEmployeeDataDto.getLastName(), eorEmployeeDataDto.getFirstName(), eorEmployeeDataDto.getSsn(), eorEmployeeDataDto.getEmployeeTypeId(), eorEmployeeDataDto.getpAddressLine1(), eorEmployeeDataDto.getpCity(), eorEmployeeDataDto.getpState(), eorEmployeeDataDto.getpZip(), eorEmployeeDataDto.getpCountry());
+						if (eorEmployeeAddressDetails != null && eorEmployeeAddressDetails.size() > 0) {
+							batchDao.saveFileReviewLog(fileInputId, "W9 Create Validation: Possible duplicate to be verified " + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
+							return;
+						}
+					}
+				} catch (Exception e) {
+					// TODO: handle exception
+					eorEmployeeDataDto.setEmployeeStatus("P");
+				}
 				eorEmployeeDataDto.setIsW9Received(1);
 				eorEmployeeDataDto.setLastW9VerifiedDate(effectiveDate);
-				eorEmployeeDataDto.setLoiUserId(w9FormData.getUpdateUser().toString());
-			}
-			try {
+				eorEmployeeDataDto.setIsCompletedI9Received(i9FormData.getIsCompletedI9Received());
+				eorEmployeeDataDto.setDeleted(0);
+				eorEmployeeDataDto.setUpdateUser(w9FormData.getUpdateUser());
+				eorEmployeeDataDto.setSource(w9FormData.getSource());
+				if (w9FormData.getOnboardingEorEmployeeCorporationDto() != null) {
+					EorEmployeeCorporationDto eorEmployeeCorporationDto = new EorEmployeeCorporationDto();
+					eorEmployeeCorporationDto.setIsActive(1);
+					eorEmployeeCorporationDto.setDeleted(0);
+					eorEmployeeCorporationDto.setFedId(w9FormData.getOnboardingEorEmployeeCorporationDto().getFedId());
+					eorEmployeeCorporationDto.setCorpName(w9FormData.getOnboardingEorEmployeeCorporationDto().getCorpName());
+					eorEmployeeCorporationDto.setAddress1(emptyString.equals(CommonUtil.nullCheck(w9FormData.getOnboardingEorEmployeeCorporationDto().getAddress1())) ? "" : w9FormData.getOnboardingEorEmployeeCorporationDto().getAddress1());
+					eorEmployeeCorporationDto.setAddress2(emptyString.equals(CommonUtil.nullCheck(w9FormData.getOnboardingEorEmployeeCorporationDto().getAddress2())) ? "" : w9FormData.getOnboardingEorEmployeeCorporationDto().getAddress2());
+					eorEmployeeCorporationDto.setCity(emptyString.equals(CommonUtil.nullCheck(w9FormData.getOnboardingEorEmployeeCorporationDto().getCity())) ? "" : w9FormData.getOnboardingEorEmployeeCorporationDto().getCity());
+					eorEmployeeCorporationDto.setState(emptyString.equals(CommonUtil.nullCheck(w9FormData.getOnboardingEorEmployeeCorporationDto().getState())) ? "" : w9FormData.getOnboardingEorEmployeeCorporationDto().getState());
+					eorEmployeeCorporationDto.setCountry(w9FormData.getOnboardingEorEmployeeCorporationDto().getCountry());
+					eorEmployeeCorporationDto.setZip(emptyString.equals(CommonUtil.nullCheck(w9FormData.getOnboardingEorEmployeeCorporationDto().getZip())) ? "" : w9FormData.getOnboardingEorEmployeeCorporationDto().getZip());
+					if (emptyString.equalsIgnoreCase(eorEmployeeCorporationDto.getAddress1())
+							|| emptyString.equalsIgnoreCase(eorEmployeeCorporationDto.getState())
+							|| emptyString.equalsIgnoreCase(eorEmployeeCorporationDto.getCity())
+							|| emptyString.equalsIgnoreCase(eorEmployeeCorporationDto.getZip())) {
+						eorEmployeeDataDto.setEmployeeStatus("P");
+						batchDao.saveFileReviewLog(fileInputId, "W9 Create Validation: W9 employee status changed to pending due to incomplete CORP address" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
+					}
+					eorEmployeeCorporationDto.setEorEmployeeCorporationStateDtoList(w9FormData.getOnboardingEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList());
+					eorEmployeeCorporationDto.setUpdateUser(w9FormData.getUpdateUser());
+					eorEmployeeCorporationDto.setIsSameAsMailingAddress(0);
+					eorEmployeeCorporationDto.setIsSameAsPermanentAddress(0);
+					eorEmployeeDataDto.setEorEmployeeCorporationDto(eorEmployeeCorporationDto);
+				} else {
+					batchDao.saveFileReviewLog(fileInputId, "W9 Create Validation: CORP employee is skipped due to, there was no CORP information provided" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
+					return;
+				}
+				if (w9FormData.getIsLOIReceived() == 1) {
+					Calendar cal = Calendar.getInstance();
+					eorEmployeeDataDto.setLoiUpdateDatetime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(cal.getTime()));
+					eorEmployeeDataDto.setIsLOIReceivedDate(new SimpleDateFormat("yyyy-MM-dd").format(cal.getTime()));
+					cal.add(Calendar.YEAR, 1);
+					eorEmployeeDataDto.setIsLOIExpiryDate(new SimpleDateFormat("yyyy-MM-dd").format(cal.getTime()));
+					eorEmployeeDataDto.setIsLOIReceived(1);
+					eorEmployeeDataDto.setIsW9Received(1);
+					eorEmployeeDataDto.setLastW9VerifiedDate(effectiveDate);
+					eorEmployeeDataDto.setLoiUserId(w9FormData.getUpdateUser().toString());
+				}
+
 				String errorMessage = this.w9EmployeeValidation(eorEmployeeDataDto);
 				if (!emptyString.equals(errorMessage)) {
 					batchDao.saveFileReviewLog(fileInputId, "W9 Create Validation: |" + errorMessage + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
@@ -4997,14 +5006,14 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				eorEmployeeDataDto.setLastPayrollInputId(w9PayrollInput.getPayrollInputId());
 				this.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
 				batchDao.saveFileReviewLog(fileInputId, "W9 Create Completed:" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
-				this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), "EOR created from Batch - "+batchId);
-			} catch (Exception e) {
-				// TODO: handle exception
-				String errorMessage = "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage();
-				commonDao.saveAPILog(methodName, "Create W9 Employee", "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage() + ExceptionUtils.getStackTrace(e), w9FormData.getUpdateUser().toString());
-				w9PayrollInput.setException(errorMessage);
-				payrollInputDao.saveOrUpdatePayrollInput(w9PayrollInput, w9FormData.getUpdateUser());
+				this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), "EOR created from Batch - " + batchId);
 			}
+		} catch (Exception e) {
+			// TODO: handle exception
+			String errorMessage = "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage();
+			w9PayrollInput.setException(errorMessage);
+			payrollInputDao.saveOrUpdatePayrollInput(w9PayrollInput, w9FormData.getUpdateUser());
+			commonDao.saveAPILog(methodName, "Create W9 Employee", "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(), w9FormData.getUpdateUser().toString());
 		}
 	}
 
@@ -5756,5 +5765,12 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				+ ApplicationConstants.STR_COMMA_SPACE + eorEmployeeDataDto.getpState()
 				+ ApplicationConstants.STR_COMMA_SPACE + eorEmployeeDataDto.getpZip());
 		return avd;
+	}
+
+	@Override
+	public EorEmployeeMaster getEmployeeNameDetailsBySsn(String ssn) throws Exception {
+		EorEmployeeMaster employeeNameDetails = new EorEmployeeMaster();
+		employeeNameDetails = eorEmployeeDao.getEmployeeNameDetailsBySsn(ssn);
+		return employeeNameDetails;
 	}
 }

@@ -9,6 +9,7 @@ import com.capspay.dto.eor.*;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.eor.EorEmployeeClientRehire;
 import com.capspay.model.eor.EorEmployeeMailingAddress;
+import com.capspay.model.eor.EorEmployeeMaster;
 import com.capspay.model.projects.PayrollInput;
 
 public interface EorEmployeeService {
@@ -168,4 +169,6 @@ public interface EorEmployeeService {
 	void updateW9Employee(W9FormDto w9FormData, Integer fileInputId, Long batchId, PayrollInput w9PayrollInput, I9FormDto i9FormData) throws Exception;
 
 	String saveOrUpdateDDByForm(OnboardingEmployeeDirectDepositFormDto onBoardingDirectDepositDto, PayrollInput payrollInput) throws Exception;
+
+	public EorEmployeeMaster getEmployeeNameDetailsBySsn(String ssn) throws Exception;
 }
