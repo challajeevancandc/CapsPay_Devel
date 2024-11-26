@@ -8,6 +8,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
     deletedRecords : null,
     FringeRuleLineDetailDto : null,
     dataOnLoad : null,
+    isForceClose : false,
 
     onSaveShiftsBtnClick: function (btn) {
         var me = this;
@@ -25,6 +26,16 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
             }
             if(shiftRecords[i].data.totalPartialShiftsInWeek == 0 ){
                 Ext.Msg.alert('Error', 'Partial shifts in week should be greater than 0');
+                return;
+            }
+            if(me.lookupReference('fullShiftDurationInHoursFrom').getValue() == 0){
+                Ext.Msg.alert('Error', 'Full shift duration in hours from should be greater than 0');
+                return;
+            }else if(me.lookupReference('fullShiftDurationInHoursUpto').getValue() ==0 ){
+                Ext.Msg.alert('Error', 'Full shift duration in hours upto should be greater than 0');
+                return;
+            }else if(me.lookupReference('partialShiftDurationInHoursUpto').getValue() == 0){
+                Ext.Msg.alert('Error', 'Partial shift duration in hours upto should be greater than 0');
                 return;
             }
             partialShiftsInWeek.push(shiftRecords[i].data.totalPartialShiftsInWeek);
@@ -82,25 +93,43 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
     },
     onShiftsAfterRender : function (grid) {
         var me = this;
-
+        var selectedFringeLine = Ext.ComponentQuery.query('#fringeRuleLinesGridItemId')[0].getSelection()[0].data;
+        me.welfareDaysHeaderData = {};
+        me.welfareDaysHeaderData.fringeLineDetailId = selectedFringeLine.fringeLineDetailId;
+        me.welfareDaysHeaderData.fullShiftInHoursFrom = selectedFringeLine.fullShiftInHoursFrom;
+        me.welfareDaysHeaderData.fullShiftInHoursUpto = selectedFringeLine.fullShiftInHoursUpto;
+        me.welfareDaysHeaderData.partialShiftInHoursFrom = selectedFringeLine.partialShiftInHoursFrom;
+        me.welfareDaysHeaderData.partialShiftInHoursUpto = selectedFringeLine.partialShiftInHoursUpto;
         var gridStore = me.getStore('getFringeLineDetailWelfareDays');
         gridStore.getProxy().setExtraParams({
             fringeLineDetailId : me.welfareDaysHeaderData.fringeLineDetailId
         });
         gridStore.load(function (records, operation, success) {
             if (success) {
-                gridStore.loadData(records);
-                me.lookupReference('fullShiftDurationInHoursFrom').setValue(records[0].data.fullShiftInHoursFrom);
-                me.lookupReference('fullShiftDurationInHoursUpto').setValue(records[0].data.fullShiftInHoursUpto);
-                me.lookupReference('partialShiftDurationInHoursFrom').setValue(records[0].data.partialShiftInHoursFrom);
-                me.lookupReference('partialShiftDurationInHoursUpto').setValue(records[0].data.partialShiftInHoursUpto);
-                me.lookupReference('lastUpdatedBy').setValue(records[0].data.updatedUser);
-                me.lookupReference('updateDatetime').setValue(records[0].data.updatedOn);
-                me.dataOnLoad = records;
-                me.dataOnLoad.fullShiftInHoursFrom = records[0].data.fullShiftInHoursFrom;
-                me.dataOnLoad.fullShiftInHoursUpto = records[0].data.fullShiftInHoursUpto;
-                me.dataOnLoad.partialShiftInHoursFrom = records[0].data.partialShiftInHoursFrom;
-                me.dataOnLoad.partialShiftInHoursUpto = records[0].data.partialShiftInHoursUpto;
+                if(records.length != 0){
+                    gridStore.loadData(records);
+                    me.lookupReference('fullShiftDurationInHoursFrom').setValue(records[0].data.fullShiftInHoursFrom);
+                    me.lookupReference('fullShiftDurationInHoursUpto').setValue(records[0].data.fullShiftInHoursUpto);
+                    me.lookupReference('partialShiftDurationInHoursFrom').setValue(records[0].data.partialShiftInHoursFrom);
+                    me.lookupReference('partialShiftDurationInHoursUpto').setValue(records[0].data.partialShiftInHoursUpto);
+                    me.lookupReference('lastUpdatedBy').setValue(records[0].data.updatedUser);
+                    me.lookupReference('updateDatetime').setValue(records[0].data.updatedOn);
+                    me.dataOnLoad = [];
+                    records.forEach(function (record) {
+                        var tempRec = Ext.create('CapsPay.model.rules.FringeLineDetailWelfareDays');
+                        Ext.apply(tempRec.data, record.data);
+                        me.dataOnLoad.push(tempRec);
+                    });
+                    me.dataOnLoad.fullShiftInHoursFrom = records[0].data.fullShiftInHoursFrom;
+                    me.dataOnLoad.fullShiftInHoursUpto = records[0].data.fullShiftInHoursUpto;
+                    me.dataOnLoad.partialShiftInHoursFrom = records[0].data.partialShiftInHoursFrom;
+                    me.dataOnLoad.partialShiftInHoursUpto = records[0].data.partialShiftInHoursUpto;
+                }else{
+                    me.dataOnLoad = [];
+                    var record = Ext.create('CapsPay.model.rules.FringeLineDetailWelfareDays');
+                    record.data.fringeLineDetailWelfareDayId = 0;
+                    gridStore.add(record);
+                }
             }
         })
     },
@@ -143,11 +172,23 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
     },
     onBeforeClose : function (win) {
         var me = this;
-        var gridStore = me.lookupReference('fringeRuleLinesShiftsGrid').getStore();
+        if(me.isForceClose != undefined && me.isForceClose){
+            return true;
+        }else{
+            var gridStore = me.lookupReference('fringeRuleLinesShiftsGrid').getStore();
+            if(me.isHasUnsavedData()){
+                Ext.Msg.confirm('Confirm', 'Do you want to close without saving the changes?', function (btn) {
+                    if (btn == 'yes') {
+                        me.isForceClose = true;
+                        win.close();
+                    }
+                });
+                return false;
+            } else {
+                return true;
+            }
+        }
 
-        // if(me.isHasUnsavedData()){
-        //     // yet to be implemented
-        // }
     },
     onRefreshBtnClick : function (btn) {
         var me = this;
@@ -165,8 +206,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
             return true;
         }
         for (var i = 0; i < gridData.length; i++) {
-            me.dataOnLoad[i].data.id = gridData.getAt(i).data.id;
-            if (!Ext.Object.equals(gridData.getAt(i).data, me.records[i].data)) {
+            if (!Ext.Object.equals(gridData[i].data, me.dataOnLoad[i].data)) {
                 return true;
                 break;
             }

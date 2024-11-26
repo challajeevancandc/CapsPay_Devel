@@ -13,6 +13,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
     },
     // parentViewController : null,
     xtype : 'fringerulelinesShiftsWindow',
+    Title : 'Shifts',
     gridReference : 'fringerulelinesShiftsWindowGrid',
     layout: 'border',
     modal: true,
