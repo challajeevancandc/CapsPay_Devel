@@ -1004,4 +1004,11 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		Integer isDeductionInUse = sessionTemplate.selectOne("eorEmployeeSqlMap.checkDeductionInUse", params);
 		return isDeductionInUse;
 	}
+
+	@Override
+	public EorEmployeeMaster getEmployeeNameDetailsBySsn(String ssn) {
+		EorEmployeeMaster employeeNameDetails = new EorEmployeeMaster();
+		employeeNameDetails = sessionTemplate.selectOne("eorEmployeeSqlMap.getEmployeeNameDetailsBySsn", ssn);
+		return employeeNameDetails;
+	}
 }
