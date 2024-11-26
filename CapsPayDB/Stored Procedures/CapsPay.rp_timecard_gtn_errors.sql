@@ -62,8 +62,9 @@ AS
            client_prod_job_num_id VARCHAR(15)
         )
 
-      SET @Sql='INSERT INTO #tmp_Client_Prod_Job_Num_Id Select '
-               + REPLACE(@P_Client_Prod_Job_Num_Id, ',', ' UNION ALL Select ')
+    SET @Sql = N'INSERT INTO #tmp_Client_Prod_Job_Num_Id Select '''   
+              + REPLACE(@P_Client_Prod_Job_Num_Id, ',', ''' UNION ALL Select ''')   
+              + '''';
 
       EXEC sp_executesql
         @Sql
