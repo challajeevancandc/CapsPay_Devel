@@ -30,7 +30,7 @@ Full_Shift_Hours_From TINYINT NULL,
 Full_Shift_Hours_Upto TINYINT NULL,
 Partial_Shift_Hours_From TINYINT NULL,
 Partial_Shift_Hours_Upto TINYINT NULL,
-[Is_Shift] [BIT] NULL CONSTRAINT [DF_Fr_Fringe_Line_Detail_Welfare_Days_Is_Shift] DEFAULT ((0))
+[Is_Shift] [BIT] NULL CONSTRAINT [DF_Fr_Fringe_Line_Detail_Is_Shift] DEFAULT ((0))
 
  CONSTRAINT [PK_Fr_Fringe_Line_Detail] PRIMARY KEY CLUSTERED 
 (
