@@ -100,7 +100,7 @@ $P{pUserId}
 		<band splitType="Stretch"/>
 	</background>
 	<title>
-		<band height="90" splitType="Stretch">
+		<band height="112" splitType="Stretch">
 			<staticText>
 				<reportElement uuid="2cf3e821-874d-48fa-bc57-ac6791af5498" x="135" y="30" width="301" height="20"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
@@ -116,14 +116,14 @@ $P{pUserId}
 				<text><![CDATA[PAGE]]></text>
 			</staticText>
 			<textField pattern="MM/dd/yy">
-				<reportElement uuid="4892ac9c-adb0-4530-887b-68feee979d67" x="0" y="54" width="50" height="12"/>
+				<reportElement uuid="4892ac9c-adb0-4530-887b-68feee979d67" x="0" y="76" width="50" height="12"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[new Date()]]></textFieldExpression>
 			</textField>
 			<textField pattern="HH:mm:ss">
-				<reportElement uuid="fd0f1102-2269-4501-b219-8a6e585473f0" x="0" y="66" width="50" height="12"/>
+				<reportElement uuid="fd0f1102-2269-4501-b219-8a6e585473f0" x="0" y="88" width="50" height="12"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
@@ -146,7 +146,7 @@ $P{pUserId}
 				<imageExpression><![CDATA[$F{logo_path}]]></imageExpression>
 			</image>
 			<textField isStretchWithOverflow="true">
-				<reportElement uuid="d5d6ea72-476a-4fd6-90ba-5b471b32582a" x="0" y="18" width="83" height="36">
+				<reportElement uuid="d5d6ea72-476a-4fd6-90ba-5b471b32582a" x="0" y="12" width="81" height="63">
 					<printWhenExpression><![CDATA[$F{logo_path}.equals("")]]></printWhenExpression>
 				</reportElement>
 				<textElement>
@@ -155,7 +155,7 @@ $P{pUserId}
 				<textFieldExpression><![CDATA[$F{eor_name}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="128fda10-527a-4f6b-9ea0-0be40b685a44" x="0" y="78" width="142" height="12">
+				<reportElement uuid="128fda10-527a-4f6b-9ea0-0be40b685a44" x="0" y="100" width="142" height="12">
 					<printWhenExpression><![CDATA[$F{user_name}!=null && !$F{user_name}.isEmpty()]]></printWhenExpression>
 				</reportElement>
 				<textElement>
