@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.adminview.system.currencyexchange.CurrencyExchangeForm'
         layout : 'anchor'
     },
     fieldDefaults : {
-        labelWidth : 150,
+        labelWidth : 170,
         anchor : '30%',
         labelSeparator : ''
     },
@@ -27,80 +27,75 @@ Ext.define('CapsPay.view.adminview.system.currencyexchange.CurrencyExchangeForm'
         value : 0,
         reference : 'currencyExchangeRateId',
         name : 'currencyExchangeRateId'
-    }, {
-        xtype : 'combobox',
-        fieldLabel : 'Country',
-        name : 'isoCountryId',
-        displayField : 'isoCountry',
-        valueField : 'isoCountryId',
-        queryMode : 'local',
-        forceSelection : true,
-        reference: 'isoCountryId',
-        dataIndex : 'isoCountryId',
-        allowBlank : false,
-        emptyText : 'Select Country...',
-        bind : {
-            store : '{countryComboList}'
-        },
-        listeners : {
-            select : 'onIsoCountrySelect'
-        }
     },{
-        xtype : 'customtextfield',
-        fieldLabel : 'Currency Type',
-        name : 'currencyType',
-        reference: 'currencyType',
-        allowBlank : false,
-        editable : false
-    }, {
-        xtype : 'customtextfield',
-        fieldLabel : 'Exchange Rate',
-        name : 'exchangeRate',
-        allowBlank : false,
-        emptyText : 'Exchange Rate',
-        maskRe : /[0-9.]/,
-        regex :/^\d{1,5}\.\d{1,2}$/,
-        regexText : 'Only numeric and decimal values are allowed.',
-        listeners: {
-            blur: function(field) {
-                var value = field.getValue();
-                var regex = /^\d{1,5}$/;
-                if (regex.test(value)) {
-                    field.setValue(value + '.00');
+        xtype : 'container',
+        layout : 'hbox',
+        padding : '5 5 0 0',
+        items : [{
+            xtype : 'displayfield',
+            fieldLabel : 'One US Dollar is equivalent to $',
+            /*maxWidth : 420,
+            maxLength : 30,
+            hidden : true,
+            value : 0,
+            reference : 'currencyExchangeRateId',
+            name : 'currencyExchangeRateId'*/
+        },{
+            xtype : 'customtextfield',
+            name : 'exchangeRate',
+            margin : '0 0 0 10',
+            allowBlank : false,
+            width : 110,
+            emptyText : 'Exchange Rate',
+            maskRe : /[0-9.]/,
+            regex :/^\d{1,5}\.\d{1,2}$/,
+            regexText : 'Only numeric and decimal values are allowed.',
+            listeners: {
+                blur: function(field) {
+                    var value = field.getValue();
+                    var regex = /^\d{1,5}$/;
+                    if (regex.test(value)) {
+                        field.setValue(value + '.00');
+                    }
                 }
+            },
+            validator: function(value) {
+                if (value === '0.00') {
+                    return 'Exchange Rate cannot be 0.00';
+                }
+                return true;
             }
-        },
-        validator: function(value) {
-            if (value === '0.00') {
-                return 'Exchange Rate cannot be 0.00';
+        },{
+            xtype : 'displayfield',
+            name : 'versusCountryCurrencyType',
+            reference: 'versusCountryCurrencyType',
+            margin : '0 0 10 10',
+            allowBlank : false,
+            editable : false
+        },{
+            xtype : 'displayfield',
+            fieldLabel : 'in',
+            labelWidth : 10,
+            margin : '0 0 0 10',
+        },{
+            xtype : 'combobox',
+            name : 'versusIsoCountryId',
+            reference: 'versusIsoCountryId',
+            margin : '0 0 10 10',
+            displayField : 'isoCountry',
+            valueField : 'isoCountryId',
+            queryMode : 'local',
+            dataIndex : 'isoCountryId',
+            forceSelection : true,
+            allowBlank : false,
+            emptyText : 'Select Country...',
+            bind : {
+                store : '{countryComboList}'
+            },
+            listeners : {
+                select : 'onVersusIsoCountrSelect'
             }
-            return true;
-        }
-    },{
-        xtype : 'combobox',
-        fieldLabel : 'Versus Country',
-        name : 'versusIsoCountryId',
-        reference: 'versusIsoCountryId',
-        displayField : 'isoCountry',
-        valueField : 'isoCountryId',
-        queryMode : 'local',
-        dataIndex : 'isoCountryId',
-        forceSelection : true,
-        allowBlank : false,
-        emptyText : 'Select Versus Country...',
-        bind : {
-            store : '{countryComboList}'
-        },
-        listeners : {
-            select : 'onVersusIsoCountrSelect'
-        }
-    },{
-        xtype : 'customtextfield',
-        fieldLabel : 'Versus Currency Type',
-        name : 'versusCountryCurrencyType',
-        reference: 'versusCountryCurrencyType',
-        allowBlank : false,
-        editable : false
+        }]
     },{
         xtype : 'container',
         layout : 'hbox',
