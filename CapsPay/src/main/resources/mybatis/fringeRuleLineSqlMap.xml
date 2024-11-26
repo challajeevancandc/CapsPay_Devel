@@ -133,18 +133,20 @@
 
 	<select id="getFringeLineDetailWelfareDays" parameterType="java.lang.Integer" resultType="com.capspay.dto.rules.FringeLineDetailWelfareDaysDto">
 		select
-				t1.Fringe_Line_Detail_Welfare_Day_Id AS fringeLineDetailWelfareDayId,
-				t1.Fr_Fringe_Line_Detail_Id AS fringeLineDetailId,
-				t1.Partial_Shifts_In_Week AS partialShiftsInWeek,
-				t1.Welfare_Days AS totalFringe,
-				t1.Is_Deleted AS Is_Deleted,
-				t1.Created_By AS createdBy,
-				t1.Created_On AS createdOn,
-				t1.Updated_By AS updatedBy,
-				t1.Updated_On AS updatedOn,
-				t1.Update_Count AS updateCount
-	    FROM    CapsPay.Fr_Fringe_Line_Detail_Welfare_Days t1 where fr_fringe_Line_Detail_Id = #{fringeLineDetailId}
-		and  t1.Is_Deleted = 0
+			t1.Fringe_Line_Detail_Welfare_Day_Id AS fringeLineDetailWelfareDayId,
+			t1.Fr_Fringe_Line_Detail_Id AS fringeLineDetailId,
+			t1.Partial_Shifts_In_Week AS totalPartialShiftsInWeek,
+			t1.Welfare_Days AS totalFringe,
+			t1.Is_Deleted AS Is_Deleted,
+			t1.Created_By AS createdBy,
+			t1.Created_On AS createdOn,
+			t1.Updated_By AS updatedBy,
+			t1.Updated_On AS updatedOn,
+			t1.Update_Count AS updateCount
+		FROM    CapsPay.Fr_Fringe_Line_Detail_Welfare_Days t1 WITH (NOLOCK)
+		where fr_fringe_Line_Detail_Id = #{fringeLineDetailId}
+		  and  t1.Is_Deleted = 0
+		order by t1.Partial_Shifts_In_Week ASC
 	</select>
     
 </mapper>

@@ -16,10 +16,10 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
     gridReference : 'fringerulelinesShiftsWindowGrid',
     layout: 'border',
     modal: true,
-    autoShow: true,
+    autoShow: false,
     closable: true,
     isShiftsWindow: true,
-    width: 440,
+    width: 500,
     height: 500,
     reference: 'fringeRuleLinesShiftsWindow',
     items: [{
@@ -117,13 +117,9 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
             clicksToEdit : 1,
             pluginId : 'cellediting',
         }],
-        selModel: {
-            type: 'checkboxmodel',
-        },
-
         columns: [{
             text: 'Total partial shifts in a week',
-            dataIndex: 'partialShiftsInWeek',
+            dataIndex: 'totalPartialShiftsInWeek',
             width: 175,
             editor: {
                 xtype: 'numberfield',
@@ -200,37 +196,10 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
             handler: 'onAddRowBtnClick',
 
         },{
-            xtype: 'button',
-            text;
-        ,{
-            xtype : 'container',
-            layout : 'hbox',
-            maxWidth: 700,
-            width: 700,
-            height: 20,
-            margin: '0 0 0 0',
-            items: [{
-                xtype : 'displayfield',
-                fieldLabel : 'Last updated By',
-                labelWidth : 100
-            }, {
-                xtype : 'displayfield',
-                name : 'lastUpdatedBy',
-                reference: 'lastUpdatedBy'
-
-            }, {
-                xtype : 'displayfield',
-                labelSeparator : '',
-                margin : '0 0 0 10',
-                labelWidth : 15,
-                fieldLabel : ' @'
-            }, {
-                xtype : 'displayfield',
-                margin : '0 0 0 10',
-                maxWidth: 300,
-                name : 'updateDatetime',
-                reference: 'updateDatetime'
-            }]
+             xtype: 'button',
+            text: 'Refresh',
+            iconCls: 'refresh-icon',
+            handler: 'onRefreshBtnClick'
         }]
     }],
     listeners : {

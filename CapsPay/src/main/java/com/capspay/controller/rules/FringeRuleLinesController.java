@@ -64,10 +64,9 @@ public class FringeRuleLinesController extends ErrorHandlingController {
 		logger.info("FringeRuleLinesController -> getFringeLineDetailWelfareDays fringeLineDetailId : "+fringeLineDetailId);
 		return fringeRuleLineService.getFringeLineDetailWelfareDays(fringeLineDetailId);
 	}
-	@RequestMapping(value = "/fringeRuleLinesController/saveOrUpdateWelfareDays",method = RequestMethod.GET,headers = "Accept=application/json")
-	public @ResponseBody
-	FringeRuleLineDetailDto saveOrUpdateWelfareDays(FringeRuleLineDetailDto fringeRuleLineDetailDto) throws Exception {
-		logger.info("FringeRuleLinesController -> getFringeLineDetailWelfareDays fringeLineDetailId : "+fringeRuleLineDetailDto.getFringeLineDetailId());
+	@RequestMapping(value = "/fringeRuleLinesController/saveOrUpdateWelfareDays",method = RequestMethod.POST,headers = "Accept=application/json")
+	public
+	FringeRuleLineDetailDto saveOrUpdateWelfareDays(@RequestBody FringeRuleLineDetailDto fringeRuleLineDetailDto) throws Exception {
 		return fringeRuleLineService.saveOrUpdateWelfareDays(fringeRuleLineDetailDto);
 	}
 		
