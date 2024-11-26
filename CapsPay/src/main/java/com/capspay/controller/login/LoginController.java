@@ -346,39 +346,42 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	@RequestMapping(value = "/loginController/getUserDetailsForgotPwd", method = RequestMethod.GET,headers = "Accept=application/json")
 	public ForgotPasswordDto getUserDetailsForUpdatePwd(String data, HttpServletRequest request,HttpSession httpSession) throws Exception {
 		logger.info("LoginController -> getUserDetailsForUpdatePwd : start");
-			if("".equalsIgnoreCase(CommonUtil.nullCheck(data)))
-			{
-				logger.info("LoginController -> getUserDetailsForUpdatePwd : empty data parameter");
-				throw new Exception("Link expired");
-			}
-			String encodedString = URLEncoder.encode(data, StandardCharsets.UTF_8.displayName());
-			String decoded = URLDecoder.decode(encodedString, StandardCharsets.UTF_8.displayName());
-			CryptoAESDetailsVO cryptoAESDetailsVO = userService.getPwdDetils(decoded);
-			if(cryptoAESDetailsVO == null) {
-				throw new Exception("Link expired"); 
-			}
-			String decrypteData = AES.decrypt(data,  cryptoAESDetailsVO.getKeySalt());
-			String userId = decrypteData.split("#")[0];
-			//String email = decrypteData.split("#")[1];
-			UserDto userDto = userService.getUserByUserName(userId,null);
-			if(userDto.getIsForgotPwdLinkExpired() != null && userDto.getIsForgotPwdLinkExpired() > 0) {
-				throw new Exception("Link expired");
-			}
-			String time = decrypteData.split("#")[2];
-			//System.out.println(decrypteData);
-			long currenttime =  Calendar.getInstance().getTimeInMillis();
-			long timeDiff = currenttime - Long.parseLong(time);
-			long hours = TimeUnit.MILLISECONDS.toHours(timeDiff);
-			if(hours >= 72L) {
-				throw new Exception("Link expired");
-			}
-			ForgotPasswordDto dto = new ForgotPasswordDto();
-			SystemSecurityQuestionDto SystemSecurityQuestionDto = loginService.getSecurityQuestionsForUser(userId);
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		if("".equalsIgnoreCase(CommonUtil.nullCheck(data))) {
+			logger.info("LoginController -> getUserDetailsForUpdatePwd : empty data parameter");
+			throw new Exception("Link expired");
+		}
+		String encodedString = URLEncoder.encode(data, StandardCharsets.UTF_8.displayName());
+		String decoded = URLDecoder.decode(encodedString, StandardCharsets.UTF_8.displayName());
+		CryptoAESDetailsVO cryptoAESDetailsVO = userService.getPwdDetils(decoded);
+		if(cryptoAESDetailsVO == null) {
+			throw new Exception("Link expired");
+		}
+		String decrypteData = AES.decrypt(data,  cryptoAESDetailsVO.getKeySalt());
+		String userId = decrypteData.split("#")[0];
+		//String email = decrypteData.split("#")[1];
+		UserDto userDto = userService.getUserByUserName(userId,null);
+		if(userDto.getIsForgotPwdLinkExpired() != null && userDto.getIsForgotPwdLinkExpired() > 0) {
+			throw new Exception("Link expired");
+		}
+		String time = decrypteData.split("#")[2];
+		//System.out.println(decrypteData);
+		long currenttime =  Calendar.getInstance().getTimeInMillis();
+		long timeDiff = currenttime - Long.parseLong(time);
+		long hours = TimeUnit.MILLISECONDS.toHours(timeDiff);
+		if(hours >= 72L) {
+			throw new Exception("Link expired");
+		}
+		ForgotPasswordDto dto = new ForgotPasswordDto();
+		commonDao.saveAPILog(methodName, "getUserDetailsForUpdatePwd", "LoginController -> getUserDetailsForUpdatePwd for User Id " + userId , userId+"");
+		SystemSecurityQuestionDto SystemSecurityQuestionDto = loginService.getSecurityQuestionsForUser(userId);
+		if (SystemSecurityQuestionDto != null) {
 			dto.setSecurityQuestion(SystemSecurityQuestionDto.getSecurityQuestion());
 			dto.setSecurityQuestionId(SystemSecurityQuestionDto.getSecurityQuestionId());
-			dto.setUserId(userId);
-			logger.info("LoginController -> getUserDetailsForUpdatePwd : end");
-			return dto;
+		}
+		dto.setUserId(userId);
+		logger.info("LoginController -> getUserDetailsForUpdatePwd : end");
+		return dto;
 	}
 	
 	@RequestMapping(value = "/loginController/getPwnedPassword", method = RequestMethod.GET,headers = "Accept=application/json")
