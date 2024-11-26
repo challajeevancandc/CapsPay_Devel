@@ -123,8 +123,8 @@ AS
 
       IF @V_Client_Prod_Job_Num_Id != ''
         BEGIN
-            SET @Sql='INSERT INTO #tmp_Client_Prod_Job_Num_Id Select '
-                     + REPLACE(@V_Client_Prod_Job_Num_Id, ',', ' UNION ALL Select ')
+				SET @Sql =  N'INSERT INTO #tmp_Client_Prod_Job_Num_Id Select '''
+							+ REPLACE(@V_Client_Prod_Job_Num_Id, ',', ''' UNION ALL Select ''') + '''';
 
             EXEC sp_executesql
               @Sql
