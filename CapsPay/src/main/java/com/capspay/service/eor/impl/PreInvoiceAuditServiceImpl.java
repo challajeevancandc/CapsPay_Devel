@@ -167,7 +167,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			}
 			InvoiceGroupDto invoiceGroupDto = invoiceDao.getInvoiceGroupById(invoiceGroupId);
 			
-			if(invoiceGroupDto.getStatus() != null && invoiceGroupDto.getStatus().equals(RUNNING)) {
+			if(invoiceGroupDto.getStatus() != null && RUNNING.equalsIgnoreCase(invoiceGroupDto.getStatus())) {
 				commonDao.saveAPILog("unconsolidateInvoiceGroup","Unconsolidate batch" ," status is Running and unable to unconsolidate."+invoiceGroupId, updateUser.toString());
 				throw new Exception("Invoice " + invoiceGroupId + " status is Running and unable to unconsolidate.");
 			}
