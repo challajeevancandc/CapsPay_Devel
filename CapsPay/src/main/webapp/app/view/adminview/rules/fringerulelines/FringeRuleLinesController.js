@@ -1,6 +1,6 @@
 /**
  * Admin's rules - Fringe Rule Lines view controller
- * 
+ *
  * @author svangara
  */
 
@@ -12,11 +12,13 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	 */
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
 
-	requires : ['CapsPay.view.adminview.rules.fringerulelines.FringeVendorSearchWindow', 'CapsPay.model.rules.FringeRuleLineDetail'],
+	requires : ['CapsPay.view.adminview.rules.fringerulelines.FringeVendorSearchWindow', 'CapsPay.model.rules.FringeRuleLineDetail','CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWindow'],
 
 	formFieldValues : '',
 	fringeLineId : null,
 	currentEffectiveDate : null,
+	fringeLineDetailWelfareDaysList : [],
+	welfareDaysHeaderData : {},
 
 	onFringeRuleSelect : function(cmb, rec, eOpts) {
 		// reset the view fields
@@ -70,7 +72,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 					}
 				}
 			});
-		}		
+		}
 	},
 
 	fetchFringeRuleLineDetail : function(fringeLineId, effectiveDate) {
@@ -113,6 +115,14 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 							}
 							me.lookupReference('fringleLineEffectiveForm').loadRecord(fringeRuleLineDetailModel);
 							me.lookupReference('fringeLineRuleDetailForm').loadRecord(fringeRuleLineDetailModel);
+							me.lookupReference('isShift').setRawValue(fringeRuleLineDetailModel.get('isShift') == 1 ? true : false);
+							// enable add shit button if ringeRuleLineDetailModel.get('isShift') == 1 or disable if ringeRuleLineDetailModel.get('isShift') == 0
+							fringeRuleLineDetailModel.get('isShift') == 1  ? me.lookupReference('addShiftBtn').enable() : me.lookupReference('addShiftBtn').disable();
+							me.welfareDaysHeaderData.fullShiftInHoursFrom = fringeRuleLineDetailData[i].data.fullShiftInHoursFrom;
+							me.welfareDaysHeaderData.fullShiftInHoursUpto =  fringeRuleLineDetailData[i].data.fullShiftInHoursUpto;
+							me.welfareDaysHeaderData.partialShiftInHoursUpto =  fringeRuleLineDetailData[i].data.partialShiftInHoursUpto;
+							me.welfareDaysHeaderData.partialShiftInHoursFrom =  fringeRuleLineDetailData[i].data.partialShiftInHoursFrom;
+							me.welfareDaysHeaderData.fringeLineDetailId = fringeRuleLineDetailData[i].data.fringeLineDetailId;
 						}
 					}
 				}
@@ -223,14 +233,22 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		var expiryDate = me.lookupReference('expiryDate').getRawValue();
 		fringeRuleLineDetails.effectiveDate = effectiveDate;
 		fringeRuleLineDetails.expiryDate = expiryDate;
+		fringeRuleLineDetails.fullShiftInHoursFrom = me.welfareDaysHeaderData.fullShiftInHoursFrom;
+		fringeRuleLineDetails.fullShiftInHoursUpto =  me.welfareDaysHeaderData.fullShiftInHoursUpto;
+		fringeRuleLineDetails.partialShiftInHoursFrom = me.welfareDaysHeaderData.partialShiftInHoursFrom;
+		fringeRuleLineDetails.partialShiftInHoursUpto = me.welfareDaysHeaderData.partialShiftInHoursUpto;
+		fringeRuleLineDetails.isShift = me.lookupReference('isShift').getValue() ? 1 : 0;
+		fringeRuleLineDetails.fringeLineDetailWelfareDaysDto = me.fringeLineDetailWelfareDaysList;
 		var fringeRuleLineDetailsList = [];
 		fringeRuleLineDetailsList.push(fringeRuleLineDetails);
 		fringeRuleLine.fringeRuleLineDetailDto = fringeRuleLineDetailsList;
 		me.formFieldValues = fringeRuleLine;
+		me.fringeLineDetailWelfareDaysList = [];
+		me.welfareDaysHeaderData = {};
 		return me.formFieldValues;
 	},
 
-	
+
 	onDuplicateBtnClick : function(btn) {
 		var me = this;
 		// prepare request object
@@ -273,7 +291,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	save : function(controller) {
 		var me = controller;
 		if (me.currentForm.isValid()) {
-			
+
 			// update the record
 			if (me.formFieldValues.fringeLineId != null && me.formFieldValues.fringeLineId != '') {
 				me.saveFormDetails(me.currentGrid, me.currentForm, me.formFieldValues, true);
@@ -284,7 +302,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 			me.lookupReference('effectiveDateList').getStore().removeAll();
 		}
 	},
-	
+
 	submitFormDetails : function(operation, currentGrid, currentForm, formValues, isGridListRefresh) {
 		// add login user id
 		formValues.updateUser = Helper.getLoginUserId();
@@ -352,6 +370,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		me.lookupReference('fringeRuleLinesForm').reset();
 		me.lookupReference('erMatchMaxPercentField').disable();
 		me.lookupReference('showOnCheckStub').disable();
+		me.lookupReference('addShiftBtn').disable();
 	},
 
 	onRefreshBtnClick : function(btn) {
@@ -360,17 +379,17 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		me.reloadGrid(me.lookupReference('fringeRuleLinesGrid'), me.lookupReference('fringeRuleLinesForm'));
 	},
 	onDeleteBtnClick : function(btn) {
-	       var me = this;
-	       me.currentForm = me.lookupReference(me.getView().formReference);
-	       me.currentGrid = me.lookupReference(me.getView().gridReference);
-	       var selectedRecord = me.currentGrid.getSelectionModel().getSelection()[0].data;
-	       selectedRecord.updateDatetime = null;         
-	       if (selectedRecord.inUse == 1) {
-	              Helper.showMessage('Error', 'Selected Fringe Rule Line is in use, Cannot delete', null, Ext.MessageBox.ERROR);
-	              return;
-	       } else {
-	              me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
-	       }
+		var me = this;
+		me.currentForm = me.lookupReference(me.getView().formReference);
+		me.currentGrid = me.lookupReference(me.getView().gridReference);
+		var selectedRecord = me.currentGrid.getSelectionModel().getSelection()[0].data;
+		selectedRecord.updateDatetime = null;
+		if (selectedRecord.inUse == 1) {
+			Helper.showMessage('Error', 'Selected Fringe Rule Line is in use, Cannot delete', null, Ext.MessageBox.ERROR);
+			return;
+		} else {
+			me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
+		}
 	},
 
 	onVendorNumberChange : function(field, newValue, oldValue) {
@@ -381,21 +400,21 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 			me.lookupReference('txtVendorNumber').setValue('');
 		}
 	},
-	
+
 	isIncludePensionGrossChange : function(field, newValue, oldValue) {
 		var me = this;
 		if (newValue) {
 			me.lookupReference('includePUCheckBox').setValue(false);
 		}
 	},
-	
+
 	isIncludePensionUnitsChange : function(field, newValue, oldValue) {
 		var me = this;
 		if (newValue) {
 			me.lookupReference('includePGCheckBox').setValue(false);
 		}
 	},
-	
+
 	onFindVendorBtnClick : function(btn) {
 		// To Open the vendor search window and populate vendor list
 		var me = this;
@@ -510,18 +529,18 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 			refreshBtn.setDisabled(isEnabled);
 		}
 	},
-	
+
 	onBillToClientSelected : function(field, newValue, oldValue) {
 		var me = this;
 		me.checkErMatchMaxPercent();
 	},
 
-    onMultiplierCodeChange: function (cmb, record, eOpts) {
-        var me = this;
-        if(cmb.getSelectedRecord() != null){
+	onMultiplierCodeChange: function (cmb, record, eOpts) {
+		var me = this;
+		if(cmb.getSelectedRecord() != null){
 			me.checkErMatchMaxPercent();
 		}
-    },
+	},
 
 	onFringeTypeChange : function(cmb, record, eOpts) {
 		var me = this;
@@ -548,5 +567,13 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 			me.lookupReference('erMatchMaxPercentField').disable();
 			me.lookupReference('showOnCheckStub').disable();
 		}
+	},
+	onAddShiftBtnClick : function (btn) {
+		var me = this;
+		var shiftsWindow = Ext.create('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWindow');
+		var shiftsController = shiftsWindow.getController();
+		shiftsController.FringeRuleLinesController = me;
+		shiftsController.welfareDaysHeaderData = me.welfareDaysHeaderData;
+		shiftsWindow.show();
 	}
 });

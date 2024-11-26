@@ -11,6 +11,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 	bodyPadding : '5 0 5 10',
 	autoScroll : true,
 	isDuplicateBtn : true,
+	isShiftsWindow : true,
 	layout : {
 		type : 'anchor',
 		align : 'stretch',
@@ -378,125 +379,145 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 				}
 				]
 		},
-		/* 5th row */
-		{
-			xtype : 'fieldcontainer',
-			layout : 'hbox',
-			defaults : {
-				labelWidth : 120,
-			},
-			items : [{
-				xtype : 'customnumberfield',
-				fieldLabel : 'Min Units per TC',
-				width : '30%',
-				maxWidth : 120,
-				decimalPrecision : 4,
-				name : 'minimumUnits'
-			}, {
-				xtype : 'customnumberfield',
-				fieldLabel : 'Max Units per TC',
-				width : '30%',
-				maxWidth : 120,
-				decimalPrecision : 4,
-				margin : '0 0 0 10',
-				name : 'maximumUnits'
-			}, {
-				xtype : 'customnumberfield',
-				fieldLabel : 'Max Units per Day',
-				width : '30%',
-				maxWidth : 120,
-				decimalPrecision : 4,
-				margin : '0 0 0 10',
-				name : 'maximumUnitsDaily'
-			}, {
-				xtype : 'customnumberfield',
-				fieldLabel : 'Max Units Per Week',
-				width : '30%',
-				maxWidth : 120,
-				decimalPrecision : 4,
-				margin : '0 0 0 10',
-				name : 'maxUnitsPerWeek'
-			}, {
-				xtype : 'customtextfield',
-				fieldLabel : 'Vendor Number',
-				width : '30%',
-				maxWidth : 120,
-				margin : '0 0 0 10',
-				reference : 'txtVendorNumber',
-				name : 'vendorNumber',
-				listeners : {
-					change : 'onVendorNumberChange',
-					specialkey : 'onVendorNumberEnterClick'
-				}
-			}, {
-				xtype : 'button',
-				iconCls : 'magnifier-icon',
-				cls : 'searchButton',
-				tooltip : 'Find Vendor',
-				margin : '26 10 0 10',
-				listeners : {
-					click : 'onFindVendorBtnClick'
-				}
-			}, {
-				xtype : 'displayfield',
-				fieldLabel : 'Vendor Name',
-				margin : '0 0 0 10',
-				reference : 'txtVendorName',
-				name : 'vendorName'
-			}
+			{
+				xtype : 'fieldcontainer',
+				layout : 'hbox',
+				defaults : {
+					labelSeparator : ''
+				},
+				items: [{
+					xtype: 'fieldcontainer',
+					layout: 'vbox',
+					width: '70%',
+					items: [{
+						xtype : 'fieldcontainer',
+						layout : 'hbox',
+						defaults : {
+							labelWidth : 120,
+						},
+						items : [{
+							xtype : 'customnumberfield',
+							fieldLabel : 'Min Units per TC',
+							width : '30%',
+							maxWidth : 120,
+							decimalPrecision : 4,
+							name : 'minimumUnits'
+						}, {
+							xtype : 'customnumberfield',
+							fieldLabel : 'Max Units per TC',
+							width : '30%',
+							maxWidth : 120,
+							decimalPrecision : 4,
+							margin : '0 0 0 10',
+							name : 'maximumUnits'
+						}, {
+							xtype : 'customnumberfield',
+							fieldLabel : 'Max Units per Day',
+							width : '30%',
+							maxWidth : 120,
+							decimalPrecision : 4,
+							margin : '0 0 0 10',
+							name : 'maximumUnitsDaily'
+						}, {
+							xtype : 'customnumberfield',
+							fieldLabel : 'Max Units Per Week',
+							width : '30%',
+							maxWidth : 120,
+							decimalPrecision : 4,
+							margin : '0 0 0 10',
+							name : 'maxUnitsPerWeek'
+						}, {
+							xtype : 'customtextfield',
+							fieldLabel : 'Vendor Number',
+							width : '30%',
+							maxWidth : 120,
+							margin : '0 0 0 10',
+							reference : 'txtVendorNumber',
+							name : 'vendorNumber',
+							listeners : {
+								change : 'onVendorNumberChange',
+								specialkey : 'onVendorNumberEnterClick'
+							}
+						}, {
+							xtype : 'button',
+							iconCls : 'magnifier-icon',
+							cls : 'searchButton',
+							tooltip : 'Find Vendor',
+							margin : '26 10 0 10',
+							listeners : {
+								click : 'onFindVendorBtnClick'
+							}
+						}, {
+							xtype : 'displayfield',
+							fieldLabel : 'Vendor Name',
+							margin : '0 0 0 10',
+							reference : 'txtVendorName',
+							name : 'vendorName'
+						}
 
-			]
-		},
-		/* 6th row */
-		{
-			xtype : 'fieldcontainer',
-			layout : 'hbox',
-			defaults : {
-				labelSeparator : ''
-			},
-			items : [{
-				xtype : 'customnumberfield',
-				fieldLabel : 'Cap Daily',
-				width : '20%',
-				maxWidth : 120,
-				name : 'capDaily'
-			}, {
-				xtype : 'customnumberfield',
-				fieldLabel : 'Cap Episode',
-				width : '20%',
-				maxWidth : 120,
-				margin : '0 0 0 10',
-				name : 'capEpisode'
-			}, {
-				xtype : 'customnumberfield',
-				fieldLabel : 'Cap Project',
-				width : '20%',
-				maxWidth : 120,
-				margin : '0 0 0 10',
-				name : 'capProject'
-			}, {
-				xtype : 'customnumberfield',
-				fieldLabel : 'Cap Annual',
-				width : '20%',
-				maxWidth : 120,
-				margin : '0 0 0 10',
-				name : 'capAnnual'
-			}, {
-				xtype : 'customnumberfield',
-				fieldLabel : 'Cap Annual per Client',
-				width : '20%',
-				maxWidth : 130,
-				margin : '0 0 0 10',
-				name : 'capAnnualPerClient'
-			}, {
-				xtype : 'customnumberfield',
-				fieldLabel : 'Min Amt Daily',
-				width : '20%',
-				maxWidth : 120,
-				margin : '0 0 0 10',
-				name : 'minAmtDaily'
+						]
+					},
+						/* 6th row */
+						{
+							xtype : 'fieldcontainer',
+							layout : 'hbox',
+							defaults : {
+								labelSeparator : ''
+							},
+							items : [{
+								xtype : 'customnumberfield',
+								fieldLabel : 'Cap Daily',
+								width : '20%',
+								maxWidth : 120,
+								name : 'capDaily'
+							}, {
+								xtype : 'customnumberfield',
+								fieldLabel : 'Cap Episode',
+								width : '20%',
+								maxWidth : 120,
+								margin : '0 0 0 10',
+								name : 'capEpisode'
+							}, {
+								xtype : 'customnumberfield',
+								fieldLabel : 'Cap Project',
+								width : '20%',
+								maxWidth : 120,
+								margin : '0 0 0 10',
+								name : 'capProject'
+							}, {
+								xtype : 'customnumberfield',
+								fieldLabel : 'Cap Annual',
+								width : '20%',
+								maxWidth : 120,
+								margin : '0 0 0 10',
+								name : 'capAnnual'
+							}, {
+								xtype : 'customnumberfield',
+								fieldLabel : 'Cap Annual per Client',
+								width : '20%',
+								maxWidth : 130,
+								margin : '0 0 0 10',
+								name : 'capAnnualPerClient'
+							}, {
+								xtype : 'customnumberfield',
+								fieldLabel : 'Min Amt Daily',
+								width : '20%',
+								maxWidth : 120,
+								margin : '0 0 0 10',
+								name : 'minAmtDaily'
+							},{
+								xtype : 'checkbox',
+								fieldLabel: 'Shift',
+								inputValue : 1,
+								uncheckedValue : 0,
+								margin : '0 0 0 10',
+								width : '20%',
+								reference: 'isShift'
+							}]
+						}]
+
+				}]
 			}]
-		}]
 	}, {
 		xtype : 'container',
 		layout : 'hbox',

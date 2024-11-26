@@ -6,7 +6,7 @@
  */
 Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : ['CapsPay.model.rules.FringeRuleLines'],
+	requires : ['CapsPay.model.rules.FringeRuleLines','CapsPay.model.rules.FringeLineDetailWelfareDays'],
 	alias : 'viewmodel.rules-fringerulelines-viewmodel',
 	stores : {
 		/* FringeRuleLines store declaration */
