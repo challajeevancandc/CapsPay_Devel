@@ -1473,4 +1473,13 @@
 			t1.client_hire_date ASC,
 			t1.rehire_date ASC;
 	</select>
+	<select id ="getEmployeeNameDetailsBySsn" parameterType="java.lang.String" resultType="com.capspay.model.eor.EorEmployeeMaster">
+		SELECT TOP 1
+       		   Last_Name AS lastName,
+				First_Name AS firstName,
+			   Middle_Initial AS middleInitial
+		FROM Capspay.Eo_Eor_Employee_Master WITH (NOLOCK)
+		WHERE SSN = #{ssn}
+		  AND Is_Deleted = 0;
+	</select>
 </mapper>

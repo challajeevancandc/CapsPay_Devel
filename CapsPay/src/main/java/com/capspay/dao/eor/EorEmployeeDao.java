@@ -229,4 +229,6 @@ public interface EorEmployeeDao {
 
 	EorEmployeeClientRehire getEorEmployeeClientRehireData(Integer clientId, Integer eorEmployeeId);
 
+	public EorEmployeeMaster getEmployeeNameDetailsBySsn(String ssn);
+
 }

@@ -1021,4 +1021,11 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 			return list.get(0);
 		}
 	}
+
+	@Override
+	public EorEmployeeMaster getEmployeeNameDetailsBySsn(String ssn) {
+		EorEmployeeMaster employeeNameDetails = new EorEmployeeMaster();
+		employeeNameDetails = sessionTemplate.selectOne("eorEmployeeSqlMap.getEmployeeNameDetailsBySsn", ssn);
+		return employeeNameDetails;
+	}
 }
