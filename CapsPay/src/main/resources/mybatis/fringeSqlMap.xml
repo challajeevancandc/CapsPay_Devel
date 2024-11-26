@@ -538,25 +538,8 @@
 		WHERE Description=#{payTypeCode};
 	</select>
 
-	<select id="getFringeDetailId" parameterType="java.util.Map" resultType="java.lang.Integer">
-		SELECT DISTINCT(fld.Fr_Fringe_Line_Detail_Id) AS fringeLineDetailId
-		FROM CapsPay.Fr_Fringe_Line_Detail fld WITH (NOLOCK)
-		JOIN CapsPay.Fr_Fringe_Line_Detail_Welfare_Days fwd ON fld.Fr_Fringe_Line_Detail_Id = fwd.Fr_Fringe_Line_Detail_Id
-		WHERE fld.Fr_Fringe_Line_Id=#{fringeLineId} AND fld.Is_Deleted=0
-		AND fld.Multiplier_Code='DAY'
-		AND fld.Is_Shift=1
-		AND fld.Effective_Date <![CDATA[<=]]> #{workStartDate}
-		AND (fld.Expiry_Date IS NULL OR fld.Expiry_Date > GETDATE())
-	</select>
-
 	<select id="getPartialShiftsByTimecard" parameterType="java.util.Map" resultType="java.util.Map">
 		EXEC capspay.usp_get_welfare_days_by_timecard_header_id #{timecardHeaderId},#{fringeLineId};
-	</select>
-
-	<select id="getNoOfWelfareDaysByPartialShifts" parameterType="java.util.Map" resultType="java.lang.Integer">
-		SELECT Welfare_Days AS welfareDays
-		FROM CapsPay.Fr_Fringe_Line_Detail_Welfare_Days WITH (NOLOCK)
-		WHERE Fr_Fringe_Line_Detail_Id=#{fringeLineDetailId} AND Partial_Shifts_In_Week=#{noOfPartialShifts}
 	</select>
 
 </mapper>

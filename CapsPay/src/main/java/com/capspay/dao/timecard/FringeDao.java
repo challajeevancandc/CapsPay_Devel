@@ -64,10 +64,6 @@ public interface FringeDao {
 
 	Integer checkFringeableForPayType(String payTypeCode);
 
-	Integer getFringeDetailId(Integer fringeLineId, String workStartDate);
-
 	List<Map<String, Object>> getPartialShiftsByTimecard(Integer timecardHeaderId, Integer fringeLineId);
-
-	Integer getNoOfWelfareDaysByPartialShifts(Integer fringeLineDetailId, BigDecimal noOfPartialShifts);
 
 }
