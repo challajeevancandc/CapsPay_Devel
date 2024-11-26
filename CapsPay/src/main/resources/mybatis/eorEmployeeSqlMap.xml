@@ -1449,7 +1449,7 @@
        		   Last_Name AS lastName,
 			   First_Name AS firstName,
 			   Middle_Initial AS middleInitial
-		FROM Capspay.Eo_Eor_Employee_Master
+		FROM Capspay.Eo_Eor_Employee_Master WITH (NOLOCK)
 		WHERE SSN = #{ssn}
 		  AND Is_Deleted = 0;
 	</select>
