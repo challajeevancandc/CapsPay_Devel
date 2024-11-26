@@ -609,6 +609,42 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 						fieldCls : 'displayfield-hourcard',
 						reference : 'payTypeDescription',
 						name : 'payTypeDescription'
+					},{
+						xtype : 'fieldcontainer',
+						layout : 'hbox',
+						defaults : {
+							labelSeparator: '',
+							labelAlign: 'top'
+						},
+						items : [{
+							xtype : 'numberfield',
+							name : 'mp1Units',
+							hideTrigger : true,
+							keyNavEnabled : false,
+							mouseWheelEnabled : false,
+							allowNegative : false,
+							allowDecimals : false,
+							maxValue : 99,
+							value : '',
+							width : 35,
+							reference : 'mp1Units',
+							fieldLabel : 'AM'
+
+						}, {
+							xtype : 'numberfield',
+							name : 'mp2Units',
+							reference : 'mp2Units',
+							//margin : '0 0 0 10',
+							hideTrigger : true,
+							keyNavEnabled : false,
+							mouseWheelEnabled : false,
+							allowNegative : false,
+							allowDecimals : false,
+							maxValue : 99,
+							value : '',
+							width : 35,
+							fieldLabel : '/ PM'
+						}]
 					}, {
 						xtype : 'hiddenfield',
 						name : 'payTypeCodeDescription',// 'payTypeCode',

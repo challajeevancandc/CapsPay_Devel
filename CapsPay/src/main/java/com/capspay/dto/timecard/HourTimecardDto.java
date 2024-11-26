@@ -189,6 +189,10 @@ public class HourTimecardDto implements Serializable {
 
 	private Integer isBatchDefault;
 
+	private Integer mp1Units;
+
+	private Integer mp2Units;
+
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
@@ -1362,4 +1366,21 @@ public class HourTimecardDto implements Serializable {
 	public void setIsBatchDefault(Integer isBatchDefault) {
 		this.isBatchDefault = isBatchDefault;
 	}
+
+	public Integer getMp1Units() {
+		return mp1Units;
+	}
+
+	public void setMp1Units(Integer mp1Units) {
+		this.mp1Units = mp1Units;
+	}
+
+	public Integer getMp2Units() {
+		return mp2Units;
+	}
+
+	public void setMp2Units(Integer mp2Units) {
+		this.mp2Units = mp2Units;
+	}
+
 }
