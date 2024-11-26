@@ -2,7 +2,6 @@ package com.capspay.dao.timecard.impl;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -286,6 +285,23 @@ public class FringeDaoImpl implements FringeDao {
 		params.put("eorEmployeeId", eorEmployeeId);
 		params.put("timecardHeaderId", timecardHeaderId);
 		result = sessionTemplate.selectOne("fringeSqlMap.calculateFringesFor401k", params);
+		return result;
+	}
+
+	@Override
+	public Integer checkFringeableForPayType(String payTypeCode) {
+		Integer result = 0;
+		result = sessionTemplate.selectOne("fringeSqlMap.checkFringeableForPayType", payTypeCode);
+		return result;
+	}
+
+	@Override
+	public List<Map<String, Object>> getPartialShiftsByTimecard(Integer timecardHeaderId, Integer fringeLineId){
+		List<Map<String, Object>> result = new ArrayList<Map<String, Object>>();
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("fringeLineId", fringeLineId);
+		params.put("timecardHeaderId", timecardHeaderId);
+		result = sessionTemplate.selectList("fringeSqlMap.getPartialShiftsByTimecard", params);
 		return result;
 	}
 
