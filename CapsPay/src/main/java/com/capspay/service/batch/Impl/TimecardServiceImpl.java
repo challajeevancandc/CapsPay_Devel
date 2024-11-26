@@ -1687,4 +1687,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 	}
 
+	@Override
+	public Integer getGrossOccupationId(Long timecardHeaderId,Long timecardGrossId)  {
+		Integer occupationId=timecardDao.getGrossOccupationId(timecardHeaderId,timecardGrossId);
+		return occupationId;
+	}
 }

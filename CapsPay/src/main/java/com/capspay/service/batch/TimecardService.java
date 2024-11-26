@@ -119,4 +119,6 @@ public interface TimecardService {
 	void updateTimeCardStatus(TimecardPaidGrossHeaderDto timecardHeaderDto, Integer queueStatus) throws Exception;
 
 	void updateTimeCardStatusFirst(TimecardPaidGrossHeaderDto timecardHeaderDto, Integer queueStatus) throws Exception;
+
+	Integer getGrossOccupationId(Long timecardHeaderId,Long timecardGrossId);
 }

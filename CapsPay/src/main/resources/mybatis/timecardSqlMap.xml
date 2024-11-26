@@ -995,4 +995,12 @@
 		Where Upload_File_Name = #{fileName} and File_Type = 'Payroll_Backup' and Is_Deleted = 0
 	</select>
 
+	<select id="getGrossOccupationId" parameterType = "java.util.Map" resultType="java.lang.Integer">
+		SELECT tcg.Occupation_Id AS occupationId
+		FROM CapsPay.Tc_Timecard_Gross tcg WITH (NOLOCK)
+		WHERE tcg.Timecard_Header_Id = #{timecardHeaderId}
+		  AND tcg.Timecard_Gross_Id!=  #{timecardGrossId}
+		  AND tcg.Is_Deleted=0
+		ORDER BY tcg.Timecard_Gross_Id DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY
+	</select>
 </mapper>
