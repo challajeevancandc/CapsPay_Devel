@@ -130,4 +130,6 @@ public interface TimecardDao {
 
 	Integer getFileInputIdByFileName(String fileName) throws  Exception;
 	void saveTimecardHeader(TimecardHeader timecardHeader);
+
+	Integer getGrossOccupationId(Long timecardHeaderId,Long timecardGrossId);
 }
