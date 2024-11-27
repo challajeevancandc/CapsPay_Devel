@@ -1007,8 +1007,11 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 
 	@Override
 	public EorEmployeeMaster getEmployeeNameDetailsBySsn(String ssn) {
-		EorEmployeeMaster employeeNameDetails = new EorEmployeeMaster();
-		employeeNameDetails = sessionTemplate.selectOne("eorEmployeeSqlMap.getEmployeeNameDetailsBySsn", ssn);
-		return employeeNameDetails;
-	}
+		List<EorEmployeeMaster> employeeNameDetails = new ArrayList<>();
+		employeeNameDetails = sessionTemplate.selectList("eorEmployeeSqlMap.getEmployeeNameDetailsBySsn", ssn);
+		if (employeeNameDetails != null && !employeeNameDetails.isEmpty()) {
+			return employeeNameDetails.get(0);
+		}
+        return null;
+    }
 }
