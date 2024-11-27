@@ -273,6 +273,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			}
 			return crewTimecardHeaderDto;
 		} catch (Exception e) {
+			commonDao.saveAPILog(methodName, "saveOrUpdateCrewTimecard - "+crewTimecardHeaderDto.getTimecardHeaderId(), "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + ExceptionUtils.getStackTrace(e), CommonUtil.nullCheck(crewTimecardHeaderDto.getUpdateUser()).toString());
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			logger.error(e.getMessage());
 				TcHtgLog logs=new TcHtgLog();
@@ -322,37 +323,42 @@ public class CrewTimecardController extends ErrorHandlingController  {
 	public @ResponseBody
 	RecalcFringeDto recalculateFringes(Integer batchId, Integer timecardHeaderId, Integer userId , boolean calculateAccruals) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName, "recalculateFringes - "+ timecardHeaderId, "Recalculating Fringes for the timecardHeaderId - "+timecardHeaderId, CommonUtil.nullCheck(userId).toString());
 		RecalcFringeDto recalcFringeDto = new RecalcFringeDto();
 		Long tchId = 0L;
 		Integer isErrored =  0;
-		
 		Map<String,TcHtgLog> htgLog=new HashMap<String, TcHtgLog>();
 		TcHtgLog logHtg=new TcHtgLog();
 		try {
-		logHtg.setBatchId(Long.valueOf(batchId));
-		logHtg.setHeaderId(Long.valueOf(timecardHeaderId));
-		logHtg.setLast4Ssn(null);
-		logHtg.setLastName(null);
-		logHtg.setMessage("recalculateFringes starts");
-		logHtg.setCreatedBy(userId!=null?Long.valueOf(userId):null);
-		logHtg.setStep(methodName);
-		logHtg.setCreatedOn(new Date());
-		htgLog.put(logHtg.getStep(),logHtg);
-				
-			tchId = Long.valueOf(timecardHeaderId.longValue());			isErrored =  fringeService.checkTimecardIsErrored(tchId);
-			if (isErrored == 1) {
-				//recalcFringeDto.setFringeSuccess(false);
-				recalcFringeDto.setErrorMessage("Timecard has errored before. Please compute it again.");
-			} else {
-				recalcFringeDto.setFringeSuccess(fringeService.calculateTimeCardFringes(timecardHeaderId, userId, calculateAccruals, calculateAccruals,htgLog) >= 0 ? true : false);
-				timecardIoService.updatePayCodes(Long.valueOf(timecardHeaderId), Long.valueOf(batchId));
-				
-				if (recalcFringeDto.isFringeSuccess()) {
-					recalcFringeDto.setTotalList(crewTimecardService.getTotalWindowData(tchId));
+			logHtg.setBatchId(Long.valueOf(batchId));
+			logHtg.setHeaderId(Long.valueOf(timecardHeaderId));
+			logHtg.setLast4Ssn(null);
+			logHtg.setLastName(null);
+			logHtg.setMessage("recalculateFringes starts");
+			logHtg.setCreatedBy(userId!=null?Long.valueOf(userId):null);
+			logHtg.setStep(methodName);
+			logHtg.setCreatedOn(new Date());
+			htgLog.put(logHtg.getStep(),logHtg);
+			if (CommonUtil.nullCheck(timecardHeaderId) > 0) {
+				tchId = Long.valueOf(timecardHeaderId);
+				isErrored =  fringeService.checkTimecardIsErrored(tchId);
+				if (isErrored == 1) {
+					//recalcFringeDto.setFringeSuccess(false);
+					recalcFringeDto.setErrorMessage("Timecard has errored before. Please compute it again.");
+				} else {
+					recalcFringeDto.setFringeSuccess(fringeService.calculateTimeCardFringes(timecardHeaderId, userId, calculateAccruals, calculateAccruals,htgLog) >= 0 ? true : false);
+					timecardIoService.updatePayCodes(Long.valueOf(timecardHeaderId), Long.valueOf(batchId));
+
+					if (recalcFringeDto.isFringeSuccess()) {
+						recalcFringeDto.setTotalList(crewTimecardService.getTotalWindowData(tchId));
+					}
 				}
+				return recalcFringeDto;
+			} else {
+				throw new Exception("Timecard Header Id is required for calculating fringes");
 			}
-			return recalcFringeDto;
 		} catch (Exception e) {
+			commonDao.saveAPILog(methodName, "recalculateFringes - "+timecardHeaderId, "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + ExceptionUtils.getStackTrace(e), CommonUtil.nullCheck(userId).toString());
 			TcHtgLog logs=new TcHtgLog();
 			TcHtgLog logsE=new TcHtgLog();
 			logs.setBatchId(Long.valueOf(batchId));
