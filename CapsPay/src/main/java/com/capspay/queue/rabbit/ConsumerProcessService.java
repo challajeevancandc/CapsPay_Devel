@@ -655,9 +655,9 @@ public class ConsumerProcessService {
 				}
 			}
 			if(message != null) {
-				commonDao.saveAPILog(methodName, "GTN", "Message Id before acknowledging in processconsumer by type for id: "+(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? "payrollInptId:"+payrolInptId.toString() : invoiceGroupId == null ? "timecardHeaderId:"+timecardHeaderId : "invoiceGroupId:"+invoiceGroupId )+" "+ message.getJMSMessageID() ,null);
-				//logger.debug("Message Id before acknowledging in processconsumer by type" + message.getJMSMessageID());
 				message.acknowledge();
+				commonDao.saveAPILog(methodName, "messageAcknowledge", "Message Id before acknowledging in processconsumer by type for "+type+" queuefor id: "+(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? "payrollInptId:"+payrolInptId.toString() : (type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_PAIDGROSS) ? "timecardHeaderId:"+timecardHeaderId :  "invoiceGroupId:"+invoiceGroupId ))+" "+ message.getJMSMessageID(),null);
+				//logger.debug("Message Id before acknowledging in processconsumer by type" + message.getJMSMessageID());
 			}
 			}
 			else {
@@ -667,10 +667,10 @@ public class ConsumerProcessService {
 			}
 		} catch (Exception e) {
 			if(message != null) {
-				commonDao.saveAPILog(methodName, "EXCEPTION", "Exception for id "+(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? payrolInptId.toString() : invoiceGroupId) +" due to : "+e.getMessage(), null);
-				//logger.debug("Message Id before acknowledging in processconsumer by type exception" + message.getJMSMessageID());
-				commonDao.saveAPILog(methodName, "EXCEPTION", "Message Id before acknowledging in processconsumer by type for id: "+(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? payrolInptId.toString() : invoiceGroupId)+" is "+ message.getJMSMessageID() ,null);
 				message.acknowledge();
+				commonDao.saveAPILog(methodName, "EXCEPTION", "Exception in "+type+" queue process for id "+(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? "payrollInptId:"+payrolInptId.toString() : (type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_PAIDGROSS) ? "timecardHeaderId:"+timecardHeaderId :  "invoiceGroupId:"+invoiceGroupId )) +" due to : "+e.getMessage(), null);
+				//logger.debug("Message Id before acknowledging in processconsumer by type exception" + message.getJMSMessageID());
+				commonDao.saveAPILog(methodName, "EXCEPTION", "Message Id before acknowledging in processconsumer by type in "+type+" queue process for id: "+(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? "payrollInptId:"+payrolInptId.toString() : (type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_PAIDGROSS) ? "timecardHeaderId:"+timecardHeaderId :  "invoiceGroupId:"+invoiceGroupId ))+" is "+ message.getJMSMessageID() ,null);
 			}
 			if(e.getMessage() != null && !e.getMessage().isEmpty() && type.equalsIgnoreCase("TIMECARD")) {
 				String toAddresses = environment.getProperty("CAPSPAY_DEV_EMAIL");
@@ -730,7 +730,7 @@ public class ConsumerProcessService {
 				gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.ERRORED);
 			} else {
 				//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-				 commonDao.saveAPILog(methodName, "GTN", "Exception in Class for id: "+(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? payrolInptId.toString() : invoiceGroupId)+" is "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), null);
+				 commonDao.saveAPILog(methodName, type, "Exception in Class for id: "+(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? "payrollInptId:"+payrolInptId.toString() : (type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_PAIDGROSS) ? "timecardHeaderId:"+timecardHeaderId :  "invoiceGroupId:"+invoiceGroupId ))+" is "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), null);
 			}
 		}
 		
