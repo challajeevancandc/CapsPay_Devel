@@ -337,30 +337,33 @@ public class ExternalController extends ErrorHandlingController {
     EorEmployeeDataDto saveEorEmployeeDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
         logger.info("ExternalController -> saveEorEmployeeDraftData"+CommonUtil.nullCheck(eorEmployeeDataDto.getUpdateUser()));
         String source = CommonUtil.nullCheck(eorEmployeeDataDto.getSource());
-        if(source.isEmpty()){
-            source = CommonUtil.nullCheck(eorEmployeeDataDto.getUserId());
-            if(source.isEmpty()){
-                throw new Exception(EMPTY_STRING);
-            }
+        if (source.isEmpty()) {
+            source = CommonUtil.nullCheck(eorEmployeeDataDto.getUpdateUser())+"";
         }
+
         ObjectMapper mapper = new ObjectMapper();
         PayrollInput payrollInput = new PayrollInput();
         payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeDataDto));
         payrollInput.setPayrollInputSource(source);
         payrollInput.setPayrollInputType("DraftData");
+        payrollInput.setIsErrored(0);
+        payrollInput.setIsProcessed(0);
         try {
+            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());
+            if (CommonUtil.nullCheck(eorEmployeeDataDto.getSource()).isEmpty()) {
+                throw new Exception(ApplicationConstants.EmptySource);
+            }
+
             eorEmployeeDataDto.setFirstName(eorEmployeeDataDto.getFirstName().toUpperCase());
             eorEmployeeDataDto.setLastName(eorEmployeeDataDto.getLastName().toUpperCase());
             eorEmployeeDataDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
             eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);
             eorEmployeeDataDto = this.eorEmployeeService.saveEorEmployeeDraftData(eorEmployeeDataDto);
-            payrollInput.setIsErrored(0);
             payrollInput.setIsProcessed(1);
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());
             return eorEmployeeDataDto;
         } catch (Exception e) {
             payrollInput.setIsErrored(1);
-            payrollInput.setIsProcessed(0);
             payrollInput.setException(ExceptionUtils.getStackTrace(e));
             payrollInput=payrollInputDao.saveOrUpdatePayrollInput(payrollInput, CommonUtil.nullCheck(eorEmployeeDataDto.getUpdateUser()));
             throw e;
