@@ -536,6 +536,7 @@
 			JOIN Capspay.pr_invoice pi  ON pi.Invoice_Group_Id = tempInv.Invoice_Group_Id
 			AND pi.Is_Deleted = 0
 		WHERE ded_type.Deduction_Type LIKE '%wire%'
+		AND  isnull(ded.Wire_Template_Id,'')  != ''
 		ORDER BY ps.Invoice_Group_Id DESC;
 
 	</select>
