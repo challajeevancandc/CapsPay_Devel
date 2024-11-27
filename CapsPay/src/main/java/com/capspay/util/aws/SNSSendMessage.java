@@ -48,7 +48,7 @@ public class SNSSendMessage extends CommonProducer {
 			String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		try {
 			//logger.debug("Sent To Queue has started ");
-			commonDao.saveAPILog(methodName, "queue_type", "Sent To Queue has started for inv grp id:"+invoiceGroupId, null);
+			commonDao.saveAPILog(methodName, type, "Sent To Queue has started for inv grp id:"+invoiceGroupId, null);
 			Map<String, MessageAttributeValue> messageAttributes = new HashMap<>();
 			MessageAttributeValue messageAttributeValue = new MessageAttributeValue();
 			messageAttributeValue.setDataType(String.class.getSimpleName());
@@ -56,18 +56,18 @@ public class SNSSendMessage extends CommonProducer {
 			
 			messageAttributes.put(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE, messageAttributeValue);
 			//logger.debug("The Message Attribute Value :" + messageAttributeValue);
-			commonDao.saveAPILog(methodName, "queue_type", "The Message Attribute Value for inv grp id: "+invoiceGroupId+" is: "+ messageAttributeValue, "");
+			commonDao.saveAPILog(methodName, type, "The Message Attribute Value for inv grp id: "+invoiceGroupId+" is: "+ messageAttributeValue, "");
 			if(ApplicationConstants.QUEUE_TYPE_TIMECARD.equals(type) && invoiceGroupId.contains("_")) {
 				MessageAttributeValue msgAttrProject = new MessageAttributeValue();
 				msgAttrProject.setDataType(String.class.getSimpleName());
 				msgAttrProject.setStringValue(invoiceGroupId.split("_")[0]);
 				//logger.debug("The Message Attribute Project :" + msgAttrProject);
-				commonDao.saveAPILog(methodName, "queue_type", "The Message Attribute Project for inv grp id: "+invoiceGroupId+" is: "+msgAttrProject, null);
+				commonDao.saveAPILog(methodName, type, "The Message Attribute Project for inv grp id: "+invoiceGroupId+" is: "+msgAttrProject, null);
 				MessageAttributeValue msgAttrPackageTrackingId = new MessageAttributeValue();
 				msgAttrPackageTrackingId.setDataType(String.class.getSimpleName());
 				msgAttrPackageTrackingId.setStringValue(invoiceGroupId.split("_")[1]);
 				//logger.debug("The Message Attribute Package ID :" + msgAttrPackageTrackingId);
-				commonDao.saveAPILog(methodName, "queue_type", "The Message Attribute Package ID  for inv grp id: "+invoiceGroupId+" is: "+msgAttrPackageTrackingId, null);
+				commonDao.saveAPILog(methodName, type, "The Message Attribute Package ID  for inv grp id: "+invoiceGroupId+" is: "+msgAttrPackageTrackingId, null);
 				messageAttributes.put(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE_PROJECT, msgAttrProject);
 				messageAttributes.put(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE_PACKAGE_ID, msgAttrPackageTrackingId);
 			} else if(ApplicationConstants.QUEUE_TYPE_PAIDGROSS.equals(type)) {
@@ -85,13 +85,13 @@ public class SNSSendMessage extends CommonProducer {
 				messageAttributeValueInvGrp.setDataType(String.class.getSimpleName());
 				messageAttributeValueInvGrp.setStringValue(invoiceGroupId);
 				//logger.debug("The Message Attribute Invoice Group :" + messageAttributeValueInvGrp);
-				commonDao.saveAPILog(methodName, "inv_grp", "The Message Attribute Invoice Group :" + messageAttributeValueInvGrp.getStringValue(), null);
+				commonDao.saveAPILog(methodName, type, "The Message Attribute Invoice Group :" + messageAttributeValueInvGrp.getStringValue(), null);
 				messageAttributes.put(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE_INVGRP, messageAttributeValueInvGrp);		
 			}
 			
 			Regions regions = Regions.fromName(region);
 			//logger.debug("Region :" + regions);
-			commonDao.saveAPILog(methodName, "inv_grp", "Region for inv grp id: "+invoiceGroupId +" is: "+ regions, null);
+			commonDao.saveAPILog(methodName, type, "Region for inv grp id: "+invoiceGroupId +" is: "+ regions, null);
 			AmazonSNS awsSNS = AmazonSNSClientBuilder.standard().withCredentials(new DefaultAWSCredentialsProviderChain())
 					.withRegion(regions)
 					.build();
@@ -108,7 +108,7 @@ public class SNSSendMessage extends CommonProducer {
 			return true;
 		} catch (Exception e) {
 			//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			commonDao.saveAPILog(methodName, "inv_grp", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
+			commonDao.saveAPILog(methodName, type, "Exception Message for id: "+(invoiceGroupId==null?timecardHeaderId:invoiceGroupId)+": "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
 			return false;
 		}
 	}
