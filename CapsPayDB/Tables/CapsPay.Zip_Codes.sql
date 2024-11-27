@@ -1,6 +1,6 @@
 CREATE TABLE [CapsPay].[Zip_Codes]
 (
-[Zip_Code_Id] [smallint] NOT NULL IDENTITY(1,1) NOT FOR REPLICATION,
+[Zip_Code_Id] [int] NOT NULL IDENTITY(1,1) NOT FOR REPLICATION,
 [Zip_Code] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL UNIQUE,
 [Is_Deleted] [bit] NULL CONSTRAINT [DF_Zip_Codes_Is_Deleted] DEFAULT ((0)),
 [Created_On] [datetime] NOT NULL CONSTRAINT [DF_Zip_Codes_Created_On] DEFAULT ((GETDATE())),
