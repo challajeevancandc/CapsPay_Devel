@@ -98,7 +98,7 @@ public class PayCalcServiceImpl implements PayCalcService {
                     return false;
                 }
 
-                CurrencyExchangeRateDTO currencyExchangeRateDTO = payCalcDAO.getCurrencyExchangeRate("CAD", "USD");
+                CurrencyExchangeRateDTO currencyExchangeRateDTO = payCalcDAO.getCurrencyExchangeRate("USD", "CAD");
 
                 exchangeRate = currencyExchangeRateDTO != null ? currencyExchangeRateDTO.getExchangeRate() : BigDecimal.ONE;
 
@@ -180,10 +180,10 @@ public class PayCalcServiceImpl implements PayCalcService {
                             wage1.setCalcMethodSupplementalWages("None");
                             wage1.setHasNexus(false);
                             wage1.setHours(grossRow.getHours());
-                            wage1.setGrossWages(grossRow.getGrossWages().divide(exchangeRate, 2, BigDecimal.ROUND_HALF_UP));
-                            wage1.setMtdWages(grossRow.getMonthlyGrossWages().divide(exchangeRate, 2, BigDecimal.ROUND_HALF_UP));
-                            wage1.setQtdWages(grossRow.getQuarterlyGrossWages().divide(exchangeRate, 2, BigDecimal.ROUND_HALF_UP));
-                            wage1.setYtdWages(grossRow.getYearlyGrossWages().divide(exchangeRate, 2, BigDecimal.ROUND_HALF_UP));
+                            wage1.setGrossWages(grossRow.getGrossWages().multiply(exchangeRate));
+                            wage1.setMtdWages(grossRow.getMonthlyGrossWages().multiply(exchangeRate));
+                            wage1.setQtdWages(grossRow.getQuarterlyGrossWages().multiply(exchangeRate));
+                            wage1.setYtdWages(grossRow.getYearlyGrossWages().multiply(exchangeRate));
                             wages.add(wage1);
 
                             //For CanadaTaXItem
@@ -194,10 +194,10 @@ public class PayCalcServiceImpl implements PayCalcService {
                             wage.setCalcMethodSupplementalWages("None");
                             wage.setHasNexus(false);
                             wage.setHours(grossRow.getHours());
-                            wage.setGrossWages(grossRow.getGrossWages().divide(exchangeRate, 2, BigDecimal.ROUND_HALF_UP));
-                            wage.setMtdWages(grossRow.getMonthlyGrossWages().divide(exchangeRate, 2, BigDecimal.ROUND_HALF_UP));
-                            wage.setQtdWages(grossRow.getQuarterlyGrossWages().divide(exchangeRate, 2, BigDecimal.ROUND_HALF_UP));
-                            wage.setYtdWages(grossRow.getYearlyGrossWages().divide(exchangeRate, 2, BigDecimal.ROUND_HALF_UP));
+                            wage.setGrossWages(grossRow.getGrossWages().multiply(exchangeRate));
+                            wage.setMtdWages(grossRow.getMonthlyGrossWages().multiply(exchangeRate));
+                            wage.setQtdWages(grossRow.getQuarterlyGrossWages().multiply(exchangeRate));
+                            wage.setYtdWages(grossRow.getYearlyGrossWages().multiply(exchangeRate));
                             wages.add(wage);
                             payCalc.setWages(wages);
 
@@ -269,14 +269,14 @@ public class PayCalcServiceImpl implements PayCalcService {
                             wage.setHasNexus(false);
                             wage.setHours(grossRow.getHours());
                             payCalc.getWages().get(0).setHours(payCalc.getWages().get(0).getHours().add(grossRow.getHours())); // Add hours to Federal wage
-                            wage.setGrossWages(grossRow.getGrossWages().divide(exchangeRate, 2, BigDecimal.ROUND_HALF_UP));
-                            payCalc.getWages().get(0).setGrossWages(payCalc.getWages().get(0).getGrossWages().add(grossRow.getGrossWages().divide(exchangeRate, 2, BigDecimal.ROUND_HALF_UP))); // Add gross wages to Federal wage
-                            wage.setMtdWages(grossRow.getMonthlyGrossWages().divide(exchangeRate, 2, BigDecimal.ROUND_HALF_UP));
-                            payCalc.getWages().get(0).setMtdWages(payCalc.getWages().get(0).getMtdWages().add(grossRow.getMonthlyGrossWages().divide(exchangeRate, 2, BigDecimal.ROUND_HALF_UP))); // Add Monthly wages to Federal wage
-                            wage.setQtdWages(grossRow.getQuarterlyGrossWages().divide(exchangeRate, 2, BigDecimal.ROUND_HALF_UP));
-                            payCalc.getWages().get(0).setQtdWages(payCalc.getWages().get(0).getQtdWages().add(grossRow.getQuarterlyGrossWages().divide(exchangeRate, 2, BigDecimal.ROUND_HALF_UP))); // Add Quarterly wages to Federal wage
-                            wage.setYtdWages(grossRow.getYearlyGrossWages().divide(exchangeRate, 2, BigDecimal.ROUND_HALF_UP));
-                            payCalc.getWages().get(0).setYtdWages(payCalc.getWages().get(0).getYtdWages().add(grossRow.getYearlyGrossWages().divide(exchangeRate, 2, BigDecimal.ROUND_HALF_UP))); // Add Yearly wages to Federal wage
+                            wage.setGrossWages(grossRow.getGrossWages().multiply(exchangeRate));
+                            payCalc.getWages().get(0).setGrossWages(payCalc.getWages().get(0).getGrossWages().add(grossRow.getGrossWages().multiply(exchangeRate))); // Add gross wages to Federal wage
+                            wage.setMtdWages(grossRow.getMonthlyGrossWages().multiply(exchangeRate));
+                            payCalc.getWages().get(0).setMtdWages(payCalc.getWages().get(0).getMtdWages().add(grossRow.getMonthlyGrossWages().multiply(exchangeRate))); // Add Monthly wages to Federal wage
+                            wage.setQtdWages(grossRow.getQuarterlyGrossWages().multiply(exchangeRate));
+                            payCalc.getWages().get(0).setQtdWages(payCalc.getWages().get(0).getQtdWages().add(grossRow.getQuarterlyGrossWages().multiply(exchangeRate))); // Add Quarterly wages to Federal wage
+                            wage.setYtdWages(grossRow.getYearlyGrossWages().multiply(exchangeRate));
+                            payCalc.getWages().get(0).setYtdWages(payCalc.getWages().get(0).getYtdWages().add(grossRow.getYearlyGrossWages().multiply(exchangeRate))); // Add Yearly wages to Federal wage
                             payCalc.getWages().add(wage);
 
                             //For CanadaTaXItem
@@ -418,10 +418,10 @@ public class PayCalcServiceImpl implements PayCalcService {
                         logger.info("Tax Amount: " + taxCalculation.getTaxAmount());
 
                         EorTax eorTax = new EorTax();
-                        eorTax.setAmount(taxCalculation.getTaxAmount().multiply(exchangeRate));
-                        eorTax.setTaxableAmount(taxCalculation.getSubjectWages().multiply(exchangeRate));
-                        eorTax.setAmountCalculatedOn(taxCalculation.getGrossWages().multiply(exchangeRate));
-                        eorTax.setTaxRate(taxCalculation.getRate().multiply(exchangeRate));
+                        eorTax.setAmount(taxCalculation.getTaxAmount().divide(exchangeRate, 2, BigDecimal.ROUND_HALF_UP));
+                        eorTax.setTaxableAmount(taxCalculation.getSubjectWages().divide(exchangeRate, 2, BigDecimal.ROUND_HALF_UP));
+                        eorTax.setAmountCalculatedOn(taxCalculation.getGrossWages().divide(exchangeRate, 2, BigDecimal.ROUND_HALF_UP));
+                        eorTax.setTaxRate(taxCalculation.getRate().divide(exchangeRate, 2, BigDecimal.ROUND_HALF_UP));
                         eorTax.setGeoCode("00-000-0000");
                         eorTax.setPayYearMonth(Integer.parseInt(grossList.get(0).getPayDate().substring(0, 7).replace("-", "")));
                         //eorTax.setOriginalPayYearMonth(Integer.parseInt(grossList.get(0).getPayDate().substring(0, 7).replace("-", "")));
