@@ -5,6 +5,7 @@ CREATE TABLE [CapsPay].[Sys_Iso_Country]
 [Iso] [varchar] (2) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Country] [varchar] (128) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Country_Code] [VARCHAR](3) NULL,
+[Currency_Code] [VARCHAR](3) NULL,
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 [Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
 CONSTRAINT [PK_Sys_Iso_Country] PRIMARY KEY CLUSTERED
