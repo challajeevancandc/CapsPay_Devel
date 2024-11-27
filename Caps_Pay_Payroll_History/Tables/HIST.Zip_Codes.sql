@@ -4,7 +4,7 @@ SET QUOTED_IDENTIFIER ON
 GO
 CREATE TABLE [HIST].[Zip_Codes]
 (
-[Zip_Code_Id] [smallint] NULL,
+[Zip_Code_Id] [int] NULL,
 [Zip_Code] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Location_Id] [smallint] NULL,
 [Is_Deleted] [bit] NULL,

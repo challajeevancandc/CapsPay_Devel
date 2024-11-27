@@ -1,7 +1,7 @@
 CREATE  TABLE [CapsPay].[Zip_Codes_Location]
 (
 [Zip_Codes_Location_Id] [smallint] NOT NULL IDENTITY(1,1) NOT FOR REPLICATION,
-[Zip_Code_Id] [smallint] NOT NULL,
+[Zip_Code_Id] [int] NOT NULL,
 [Location_Id] [smallint] NOT NULL,
 [Is_Deleted] [bit] NULL CONSTRAINT [DF_Zip_Codes_Location_Is_Deleted] DEFAULT ((0)),
 [Created_On] [datetime] NOT NULL CONSTRAINT [DF_Zip_Codes_Location_Created_On] DEFAULT ((GETDATE())),
