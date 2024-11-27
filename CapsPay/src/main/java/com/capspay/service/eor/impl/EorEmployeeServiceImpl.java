@@ -2002,6 +2002,14 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			if (eorEmployeeDataDto.getpEorEmployeeAddressId() == null || eorEmployeeDataDto.getpEorEmployeeAddressId() < 1) {
 				
 				EorEmployeePermanentAddress eorEmployeePermanentAddress = new EorEmployeePermanentAddress();
+				if(!EMPTY_STRING.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getpCountry()))){
+					if(eorEmployeeDataDto.getpCountry().length() <= 1 || eorEmployeeDataDto.getpCountry().length() > 2){
+						throw new Exception("Country must be of 2 digits");
+					}
+				}else {
+					throw new Exception("Country must not be blank");
+				}
+
 				if (StringUtils.isBlank(eorEmployeeDataDto.getpState()) && ("US".equalsIgnoreCase(eorEmployeeDataDto.getpCountry()))) {
 					throw new Exception("State must not be blank");
 				}
@@ -2011,6 +2019,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				if(!"".equals(CommonUtil.nullCheck(eorEmployeeDataDto.getpZip()))){
 					if (CommonUtil.nullCheck(eorEmployeeDataDto.getpZip().length()) < 5 && ("US".equalsIgnoreCase(eorEmployeeDataDto.getpCountry()))) {
 						throw new Exception("Zip code should be at least of 5 digits");
+					}else if(eorEmployeeDataDto.getpZip().length() > 10) {
+						throw new Exception("Zip code should not be more than 10 digits");
 					}
 				}
 				boolean isGeoCodeSuccess = true;
@@ -2132,6 +2142,13 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			// Mailing Address
 			if (eorEmployeeDataDto.getMailingEorEmployeeAddressId() == null || eorEmployeeDataDto.getMailingEorEmployeeAddressId() < 1) {
 				EorEmployeeMailingAddress eorEmployeeMailingAddress = new EorEmployeeMailingAddress();
+				if(!EMPTY_STRING.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingCountry()))){
+					if(eorEmployeeDataDto.getMailingCountry().length() <= 1 || eorEmployeeDataDto.getMailingCountry().length() > 2){
+						throw new Exception("Country must be of 2 digits");
+					}
+				}else {
+					throw new Exception("Country must not be blank");
+				}
 				if (StringUtils.isBlank(eorEmployeeDataDto.getMailingState()) && ("US".equalsIgnoreCase(eorEmployeeDataDto.getMailingCountry()))) {
 					throw new Exception("Mailing Address : State must not be blank");
 				}
@@ -2141,6 +2158,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				if(!"".equals(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingZip()))) {
 					if (eorEmployeeDataDto.getMailingZip().length() < 5 && ("US".equalsIgnoreCase(eorEmployeeDataDto.getMailingCountry()))) {
 						throw new Exception("Mailing Address : Zip code should be at least of 5 digits");
+					}else if(eorEmployeeDataDto.getMailingZip().length() > 10) {
+						throw new Exception("Mailing Address : Zip code should not be more than 10 digits");
 					}
 				}
 

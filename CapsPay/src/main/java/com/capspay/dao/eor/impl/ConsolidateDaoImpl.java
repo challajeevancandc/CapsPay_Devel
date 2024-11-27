@@ -8,6 +8,7 @@ import java.util.Map;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.capspay.utils.CommonUtil;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,8 +41,8 @@ public class ConsolidateDaoImpl implements ConsolidateDao {
 		params.put("clientParentId", clientParentId);
 		params.put("billingPoolId", billingPoolId);
 		params.put("userId", userId);
-		params.put("batchDueDateFrom", batchDueDateFrom.equals(ApplicationConstants.EMPTY_STRING) ? null : batchDueDateFrom);
-		params.put("batchDueDateTo", batchDueDateTo.equals(ApplicationConstants.EMPTY_STRING) ? null : batchDueDateTo);
+		params.put("batchDueDateFrom",ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(batchDueDateFrom))  ? null : batchDueDateFrom);
+		params.put("batchDueDateTo", ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(batchDueDateTo)) ? null : batchDueDateTo);
 		params.put("pageOffset", pageOffset);
 		params.put("orderBy", sortColumn + " " + sortOrder);
 		params.put("pageLimit", pageLimit);
