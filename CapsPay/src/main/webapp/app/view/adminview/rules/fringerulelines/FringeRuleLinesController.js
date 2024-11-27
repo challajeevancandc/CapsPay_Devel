@@ -573,7 +573,6 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		shiftsWindow = Ext.create('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWindow');
 		var shiftsController = shiftsWindow.getController();
 		shiftsController.FringeRuleLinesController = me;
-		shiftsController.welfareDaysHeaderData = me.welfareDaysHeaderData;
 		shiftsWindow.show();
 	}
 });
