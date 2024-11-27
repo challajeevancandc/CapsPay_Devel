@@ -655,7 +655,7 @@ public class ConsumerProcessService {
 				}
 			}
 			if(message != null) {
-				commonDao.saveAPILog(methodName, "GTN", "Message Id before acknowledging in processconsumer by type for id: "+(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? payrolInptId.toString() : invoiceGroupId)+" "+ message.getJMSMessageID() ,null);
+				commonDao.saveAPILog(methodName, "GTN", "Message Id before acknowledging in processconsumer by type for id: "+(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? "payrollInptId:"+payrolInptId.toString() : invoiceGroupId == null ? "timecardHeaderId:"+timecardHeaderId : "invoiceGroupId:"+invoiceGroupId )+" "+ message.getJMSMessageID() ,null);
 				//logger.debug("Message Id before acknowledging in processconsumer by type" + message.getJMSMessageID());
 				message.acknowledge();
 			}
