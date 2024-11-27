@@ -2391,15 +2391,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 				commonDao.saveAPILog(methodName, "AUTOMATION TIMECARD CREATION","copying properties to timeCardHeader - "+crewTimecardHeaderDto.getTimecardHeaderId(),userId.toString());
 				org.springframework.beans.BeanUtils.copyProperties(timecardList.get(0), crewTimecardHeaderDto, "timecardDayList");
-				String notes="";
-				if (timecardList.get(0).getNotes() != null) {
-					notes = CommonUtil.nullCheck(timecardList.get(0).getNotes());
-				}
-				if(StringUtils.isNotBlank(notes)) {
-					crewTimecardHeaderDto.setNotes("Timecard page number " + timecardList.get(0).getTcDocumentPageNumbers() + " in payroll file");
-				}else{
-					crewTimecardHeaderDto.setNotes("");
-				}
+				crewTimecardHeaderDto.setNotes("Timecard page number "+timecardList.get(0).getTcDocumentPageNumbers()+" in payroll file");
 				crewTimecardHeaderDto.setCreatedOn(strDate);
 				crewTimecardHeaderDto.setUpdateDatetime(strDate);
 				//crewTimecardHeaderDto.setUnionLocalId(621);
