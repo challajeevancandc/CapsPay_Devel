@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="report12" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="0d9dcc08-d5b0-4329-bd18-4d45a407ceec">
-	<property name="ireport.zoom" value="3.0"/>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="report12" pageWidth="595" pageHeight="842" whenNoDataType="NoDataSection" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="0d9dcc08-d5b0-4329-bd18-4d45a407ceec">
+	<property name="ireport.zoom" value="2.0"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="pOffice" class="java.lang.String" isForPrompting="false">
@@ -12,10 +12,10 @@
 	<parameter name="pProject_from" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceGroup_from" class="java.lang.String" isForPrompting="false">
+	<parameter name="pInvoiceGroup_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceGroup_to" class="java.lang.String" isForPrompting="false">
+	<parameter name="pInvoiceGroup_to" class="java.lang.String">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pInvoice_from" class="java.lang.String" isForPrompting="false">
@@ -24,10 +24,10 @@
 	<parameter name="pInvoice_to" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pBatch_from" class="java.lang.String">
+	<parameter name="pBatch_from" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pBatch_to" class="java.lang.String">
+	<parameter name="pBatch_to" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pSSN_from" class="java.lang.String" isForPrompting="false">
@@ -36,16 +36,16 @@
 	<parameter name="pSSN_to" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceDate_from" class="java.lang.String" isForPrompting="false">
+	<parameter name="pInvoiceDate_from" class="java.util.Date" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceDate_to" class="java.lang.String" isForPrompting="false">
+	<parameter name="pInvoiceDate_to" class="java.util.Date" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pCheckDate_from" class="java.lang.String" isForPrompting="false">
+	<parameter name="pCheckDate_from" class="java.util.Date">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pCheckDate_to" class="java.lang.String" isForPrompting="false">
+	<parameter name="pCheckDate_to" class="java.util.Date">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pSortBy" class="java.lang.String" isForPrompting="false">
@@ -98,6 +98,130 @@
 	<field name="Amount" class="java.math.BigDecimal"/>
 	<variable name="DedAmt" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{Amount}]]></variableExpression>
+	</variable>
+	<variable name="Var_data" class="java.lang.String">
+		<variableExpression><![CDATA[(
+    (   $P{pOffice} == null ? "" :
+            ("Office: <b>" + $P{pOffice} + "</b>;   "))
++
+    (
+        $P{pClient_from} == null ? "" :
+        ("Client: <b>" + $P{pClient_from} + "</b>   ")
+     )
++
+    (
+        $P{pProject_from} == null ? "" :
+        ("Project: <b>" + $P{pProject_from} + "</b>   ")
+    )
+
++
+    (
+        $P{pInvoiceGroup_from} == null ? "" :
+        ("Invoice Group: <b>" + $P{pInvoiceGroup_from} + "</b>   " + ($P{pInvoiceGroup_to}.equals($P{pInvoiceGroup_from}) ? "" : " to <b>" + $P{pInvoiceGroup_to} + "</b>;   "))
+    )
++
+    (
+        $P{pInvoice_from} == null ? "" :
+        ("Invoice : <b>" + $P{pInvoice_from} + "</b>   " + ($P{pInvoice_to}.equals($P{pInvoice_from}) ? "" : " to <b>" + $P{pInvoice_to} + "</b>;   "))
+    )
++
+    (
+        $P{pBatch_from} == null ? "" :
+        ("Batch: <b>" + $P{pBatch_from} + "</b>   " + ($P{pBatch_to}.equals($P{pBatch_from}) ? "" : " to <b>" + $P{pBatch_to} + "</b>;   "))
+    )
++
+    (
+        $P{pSSN_from} == null ? "" :
+        ("SSN: <b>" + $P{pSSN_from} + "</b>   " + ($P{pSSN_to}.equals($P{pSSN_from}) ? "" : " to <b>" + $P{pSSN_to} + "</b>;   "))
+    )
+
++
+    ($P{pInvoiceDate_from} == null ? "" :
+        (
+            ("Invoice Date: <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pInvoiceDate_from}) + "</b>   ")
+            +
+            (" through <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pInvoiceDate_to}) + "</b>;   ")
+         ))
+
++
+    ($P{pCheckDate_from} == null ? "" :
+        (
+            ("Check Date: <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pCheckDate_from}) + "</b>   ")
+            +
+            (" through <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pCheckDate_to}) + "</b>;   ")
+         ))
+
++
+    ($P{pSortBy} == null ? "" :
+        ("Sort By: <b>" + $P{pSortBy} + "</b>;   "))
+
++
+    ($P{pPrintParams} == null ? "" :
+        ("Aggregated By: <b>" + $P{pPrintParams} + "</b>;   "))
+
+
+)]]></variableExpression>
+		<initialValueExpression><![CDATA[(
+    (   $P{pOffice} == null ? "" :
+            ("Office: <b>" + $P{pOffice} + "</b>;   "))
++
+    (
+        $P{pClient_from} == null ? "" :
+        ("Client: <b>" + $P{pClient_from} + "</b>   ")
+     )
++
+    (
+        $P{pProject_from} == null ? "" :
+        ("Project: <b>" + $P{pProject_from} + "</b>   ")
+    )
+
++
+    (
+        $P{pInvoiceGroup_from} == null ? "" :
+        ("Invoice Group: <b>" + $P{pInvoiceGroup_from} + "</b>   " + ($P{pInvoiceGroup_to}.equals($P{pInvoiceGroup_from}) ? "" : " to <b>" + $P{pInvoiceGroup_to} + "</b>;   "))
+    )
++
+    (
+        $P{pInvoice_from} == null ? "" :
+        ("Invoice : <b>" + $P{pInvoice_from} + "</b>   " + ($P{pInvoice_to}.equals($P{pInvoice_from}) ? "" : " to <b>" + $P{pInvoice_to} + "</b>;   "))
+    )
++
+    (
+        $P{pBatch_from} == null ? "" :
+        ("Batch: <b>" + $P{pBatch_from} + "</b>   " + ($P{pBatch_to}.equals($P{pBatch_from}) ? "" : " to <b>" + $P{pBatch_to} + "</b>;   "))
+    )
++
+    (
+        $P{pSSN_from} == null ? "" :
+        ("SSN: <b>" + $P{pSSN_from} + "</b>   " + ($P{pSSN_to}.equals($P{pSSN_from}) ? "" : " to <b>" + $P{pSSN_to} + "</b>;   "))
+    )
+
++
+    ($P{pInvoiceDate_from} == null ? "" :
+        (
+            ("Invoice Date: <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pInvoiceDate_from}) + "</b>   ")
+            +
+            (" through <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pInvoiceDate_to}) + "</b>;   ")
+         ))
+
++
+    ($P{pCheckDate_from} == null ? "" :
+        (
+            ("Check Date: <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pCheckDate_from}) + "</b>   ")
+            +
+            (" through <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pCheckDate_to}) + "</b>;   ")
+         ))
+
++
+    ($P{pSortBy} == null ? "" :
+        ("Sort By: <b>" + $P{pSortBy} + "</b>;   "))
+
++
+    ($P{pPrintParams} == null ? "" :
+        ("Aggregated By: <b>" + $P{pPrintParams} + "</b>;   "))
+
+
+)]]></initialValueExpression>
 	</variable>
 	<background>
 		<band splitType="Stretch"/>
@@ -340,4 +464,15 @@
 			</staticText>
 		</band>
 	</summary>
+	<noData>
+		<band height="50">
+			<staticText>
+				<reportElement uuid="c9fa7f5f-b0d5-4c22-9f52-9b20de1341f4" mode="Opaque" x="126" y="0" width="296" height="22" forecolor="#000000" backcolor="#FFFFFF"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font fontName="Times New Roman" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[No data found for the parameters entered]]></text>
+			</staticText>
+		</band>
+	</noData>
 </jasperReport>
