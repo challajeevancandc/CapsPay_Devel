@@ -3997,10 +3997,6 @@ JOIN CapsPay.Em_Project_Employee proj_emp
             WHERE isErrored = 1
                   OR isexpense = 1;
 
-				  IF EXISTS (SELECT 1 FROM 
-					 #timecard_details tc
-		where isNUll(tc.comment,'')!='')
-		BEGIN
 		    INSERT INTO CapsPay.Su_Text
             (
                 Parent_Table,
@@ -4022,8 +4018,9 @@ JOIN CapsPay.Em_Project_Employee proj_emp
                    0,
                    ISNULL(tc.updateUser, @P_User_Id)
             FROM #timecard_details tc
-            WHERE isErrored = 1;
-			END
+            WHERE isErrored = 1
+			AND isNUll(tc.comment,'')!='';
+		
             COMMIT TRANSACTION defaultmessages;
         END TRY
         BEGIN CATCH
@@ -4043,10 +4040,6 @@ JOIN CapsPay.Em_Project_Employee proj_emp
 			ON tc.timecardHeaderId = txt.Parent_Key AND txt.Is_Deleted =0
 		 END
 		 ELSE
-		 BEGIN
-		 IF EXISTS (SELECT 1 FROM 
-		 #timecard_details tc
-		 where isNUll(tc.comment,'')!='')
 		 BEGIN
 			INSERT INTO CapsPay.Su_Text
             (
@@ -4068,8 +4061,8 @@ JOIN CapsPay.Em_Project_Employee proj_emp
                    0,
                    0,
                    ISNULL(tc.updateUser, @P_User_Id)
-            FROM #timecard_details tc;
-			END
+            FROM #timecard_details tc
+			where isNUll(tc.comment,'')!='';
 			END
         BEGIN TRY
             BEGIN TRANSACTION worklistcheckbox;
