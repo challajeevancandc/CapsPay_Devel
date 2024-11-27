@@ -218,4 +218,5 @@ public class ApplicationConstants {
 	public static final String QUEUE_TYPE_SUBMIT_REPORT = "SUBMITREPORT";
 
 	public static final String QUEUE_MESSAGE_ATTRIBUTE_SUBMITREPORT = "submit_report";
+	public static final Integer USA_COUNTRY_ID = 226;
 }
