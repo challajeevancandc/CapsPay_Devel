@@ -3998,8 +3998,10 @@ JOIN CapsPay.Em_Project_Employee proj_emp
             WHERE isErrored = 1
                   OR isexpense = 1;
 
-
-            INSERT INTO CapsPay.Su_Text
+				  IF EXISTS (SELECT 1 FROM 
+					 #timecard_details tc
+		where isNUll(tc.comment,'')!='')
+		    INSERT INTO CapsPay.Su_Text
             (
                 Parent_Table,
                 Parent_Key,
@@ -4042,6 +4044,9 @@ JOIN CapsPay.Em_Project_Employee proj_emp
 		 END
 		 ELSE
 		 BEGIN
+		 IF EXISTS (SELECT 1 FROM 
+		 #timecard_details tc
+		 where isNUll(tc.comment,'')!='')
 			INSERT INTO CapsPay.Su_Text
             (
                 Parent_Table,
