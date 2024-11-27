@@ -79,7 +79,6 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
                 maxWidth: 350,
                 items: [{
                     xtype: 'numberfield',
-                   // margin: '5 0 0 0',
                     fieldLabel: 'Partial shift duration in hours from',
                     reference: 'partialShiftDurationInHoursFrom',
                     selectOnFocus : true,
