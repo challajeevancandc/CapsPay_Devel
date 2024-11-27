@@ -1,4 +1,3 @@
-
 SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
@@ -3998,8 +3997,11 @@ JOIN CapsPay.Em_Project_Employee proj_emp
             WHERE isErrored = 1
                   OR isexpense = 1;
 
-
-            INSERT INTO CapsPay.Su_Text
+				  IF EXISTS (SELECT 1 FROM 
+					 #timecard_details tc
+		where isNUll(tc.comment,'')!='')
+		BEGIN
+		    INSERT INTO CapsPay.Su_Text
             (
                 Parent_Table,
                 Parent_Key,
@@ -4021,7 +4023,7 @@ JOIN CapsPay.Em_Project_Employee proj_emp
                    ISNULL(tc.updateUser, @P_User_Id)
             FROM #timecard_details tc
             WHERE isErrored = 1;
-
+			END
             COMMIT TRANSACTION defaultmessages;
         END TRY
         BEGIN CATCH
@@ -4041,6 +4043,10 @@ JOIN CapsPay.Em_Project_Employee proj_emp
 			ON tc.timecardHeaderId = txt.Parent_Key AND txt.Is_Deleted =0
 		 END
 		 ELSE
+		 BEGIN
+		 IF EXISTS (SELECT 1 FROM 
+		 #timecard_details tc
+		 where isNUll(tc.comment,'')!='')
 		 BEGIN
 			INSERT INTO CapsPay.Su_Text
             (
@@ -4063,6 +4069,7 @@ JOIN CapsPay.Em_Project_Employee proj_emp
                    0,
                    ISNULL(tc.updateUser, @P_User_Id)
             FROM #timecard_details tc;
+			END
 			END
         BEGIN TRY
             BEGIN TRANSACTION worklistcheckbox;
