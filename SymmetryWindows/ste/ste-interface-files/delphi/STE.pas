@@ -421,7 +421,9 @@ type
 	ste_JEDD_East_Union_Twp_Apple_Creek_JEDD_II = 154,
 	ste_JEDD_Violet_Township_Canal_Winchester = 155,
 	ste_JEDD_Violet_Township_Lancaster = 156,
-	ste_JEDD_Marengo_Bennington_Township = 157
+	ste_JEDD_Marengo_Bennington_Township = 157,
+	ste_JEDD_Orange_Township = 158,
+	ste_JEDD_Zanesville_Perry_Township = 159
 );
 
 	ste_imputed = (
