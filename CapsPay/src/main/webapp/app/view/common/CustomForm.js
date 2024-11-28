@@ -277,7 +277,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 		if(me.isShiftsWindow){
 			tbarItems.push({
 				xtype : 'button',
-				text : 'Add Shift',
+				text : 'Configure shifts',
 				handler : 'onAddShiftBtnClick',
 				reference : 'addShiftBtn',
 				disabled : true
