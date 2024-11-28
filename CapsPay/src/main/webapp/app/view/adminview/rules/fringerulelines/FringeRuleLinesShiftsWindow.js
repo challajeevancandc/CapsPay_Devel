@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
     autoShow: false,
     closable: true,
     isShiftsWindow: true,
-    width: 450,
+    width: 420,
     height: 400,
     reference: 'fringeRuleLinesShiftsWindow',
     items: [{
@@ -31,16 +31,18 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
         items: [{
             xtype: 'fieldcontainer',
             maxWidth: 400,
-            margin: '5 0 0 5',
+            margin: '5 0 0 15',
             layout: 'vbox',
             items: [{
                 xtype: 'fieldcontainer',
                 layout: 'hbox',
                 maxWidth: 350,
+                margin: '5 0 0 10',
                 items: [{
                     xtype: 'numberfield',
                     fieldLabel: 'Full shift duration in hours from',
                     reference: 'fullShiftDurationInHoursFrom',
+                    allowBlank: false,
                     selectOnFocus : true,
                     allowDecimals: false,
                     minValue : 0,
@@ -56,9 +58,10 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
                     maxWidth: 230,
                 }, {
                     xtype: 'numberfield',
-                    fieldLabel: 'Up To',
+                    fieldLabel: 'Upto',
                     margin: '0 0 0 20',
                     reference: 'fullShiftDurationInHoursUpto',
+                    allowBlank: false,
                     selectOnFocus : true,
                     allowDecimals: false,
                     minValue : 0,
@@ -77,10 +80,12 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
                 xtype: 'fieldcontainer',
                 layout: 'hbox',
                 maxWidth: 350,
+                margin: '10 0 0 10',
                 items: [{
                     xtype: 'numberfield',
                     fieldLabel: 'Partial shift duration in hours from',
                     reference: 'partialShiftDurationInHoursFrom',
+                    allowBlank: false,
                     selectOnFocus : true,
                     allowDecimals: false,
                     minValue : 0,
@@ -97,9 +102,10 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
 
                 }, {
                     xtype: 'numberfield',
-                    fieldLabel: 'Up To',
+                    fieldLabel: 'Upto',
                     margin: '0 0 0 20',
                     reference: 'partialShiftDurationInHoursUpto',
+                    allowBlank: false,
                     selectOnFocus : true,
                     allowDecimals: false,
                     minValue : 0,
@@ -119,13 +125,13 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
             xtype : 'container',
             layout : 'hbox',
             maxWidth: 400,
-            margin : '5 0 0 5',
+            margin : '15 0 0 15',
             defualts : {
                 labelSeparator : ''
             },
             items : [{
                 xtype : 'displayfield',
-                labelWidth : 100,
+                //labelWidth : 100,
                 fieldLabel : 'Last updated By',
             }, {
                 xtype : 'displayfield',
@@ -142,7 +148,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
                 margin : '0 0 0 5',
                 name : 'updateDatetime',
                 reference: 'updateDatetime',
-                maxWidth: 250
+                //maxWidth: 250
             }]
         }]
     },{
@@ -163,7 +169,8 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
         columns: [{
             text: 'Total partial shifts in a week',
             dataIndex: 'totalPartialShiftsInWeek',
-            width: 175,
+            textAligh: 'center',
+            width: 200,
             editor: {
                 xtype: 'numberfield',
                 hideTrigger: true,
@@ -175,8 +182,9 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
             }
         }, {
             text: 'Total fringe',
+            textAligh: 'center',
             dataIndex: 'totalFringe',
-            width: 150,
+            width: 160,
             editor: {
                 xtype: 'numberfield',
                 hideTrigger: true,
