@@ -1,9 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="report1" pageWidth="1800" pageHeight="842" columnWidth="1760" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="715e50db-bd45-4a91-aa42-9833543fdf1b">
-	<property name="ireport.zoom" value="1.5"/>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Payee Wage Breakdown Report" pageWidth="2200" pageHeight="842" columnWidth="2160" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="182414df-5c7d-47b2-8b4a-6555f0408696">
+	<property name="ireport.zoom" value="2.0"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
-	<parameter name="pClient_id" class="java.lang.String">
+	<parameter name="pInvoiceDate_from" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pInvoiceDate_to" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pUserId" class="java.lang.Long">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="peor" class="java.lang.Long">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pPrintParams" class="java.lang.Boolean">
+		<parameterDescription><![CDATA[Print list of parameters at bottom of report?]]></parameterDescription>
+		<defaultValueExpression><![CDATA[false]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pClient_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pInvoice_Num_From" class="java.lang.String">
@@ -12,27 +28,15 @@
 	<parameter name="pInvoice_Num_To" class="java.lang.String">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceDate_from" class="java.lang.String">
-		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
-	</parameter>
-	<parameter name="pInvoiceDate_to" class="java.lang.String">
-		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
-	</parameter>
 	<parameter name="pUnion_Local_Id" class="java.lang.String">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pRpt_Fmt" class="java.lang.String">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pUserId" class="java.lang.String">
-		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
-	</parameter>
-	<parameter name="peor" class="java.lang.String">
-		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
-	</parameter>
 	<queryString>
 		<![CDATA[exec [CapsPay].[rp_payee_wage_breakdown]
-    $P{pClient_id},
+    $P{pClient_from},
     $P{pInvoice_Num_From},
     $P{pInvoice_Num_To},
     $P{pInvoiceDate_from},
@@ -42,129 +46,132 @@
     $P{pUserId},
     $P{peor}]]>
 	</queryString>
-	<field name="Invoice_Num" class="java.lang.String"/>
-	<field name="process_center_name" class="java.lang.String"/>
-	<field name="Addr_Line_1" class="java.lang.String"/>
-	<field name="Addr_Line_2" class="java.lang.String"/>
-	<field name="Addr_City" class="java.lang.String"/>
-	<field name="Addr_State" class="java.lang.String"/>
-	<field name="Addr_Zip" class="java.lang.String"/>
-	<field name="Addr_Country" class="java.lang.String"/>
-	<field name="phone" class="java.lang.String"/>
+	<field name="InvoiceNumber" class="java.lang.Long"/>
+	<field name="invoiceDate" class="java.util.Date"/>
+	<field name="checkDate" class="java.util.Date"/>
+	<field name="checkNumber" class="java.lang.Integer"/>
+	<field name="checkNetAmount" class="java.math.BigDecimal"/>
+	<field name="projectId" class="java.lang.Integer"/>
+	<field name="projectName" class="java.lang.String"/>
+	<field name="jobNumber" class="java.lang.String"/>
+	<field name="payeeNumber" class="java.lang.String"/>
+	<field name="payeeName" class="java.lang.String"/>
+	<field name="fsoName" class="java.lang.String"/>
+	<field name="fsoNumber" class="java.lang.String"/>
+	<field name="occupation" class="java.lang.String"/>
+	<field name="payType" class="java.lang.String"/>
 	<field name="residentState" class="java.lang.String"/>
-	<field name="idclient" class="java.lang.Long"/>
-	<field name="project_Id" class="java.lang.Long"/>
-	<field name="am_customer_num" class="java.lang.String"/>
-	<field name="Job_Number" class="java.lang.String"/>
-	<field name="Client_Name" class="java.lang.String"/>
-	<field name="batches" class="java.lang.String"/>
-	<field name="idInvoice_group" class="java.lang.Long"/>
 	<field name="firstWorkDate" class="java.util.Date"/>
 	<field name="lastWorkDate" class="java.util.Date"/>
-	<field name="payee" class="java.lang.String"/>
-	<field name="fsoName" class="java.lang.String"/>
-	<field name="fSONumber" class="java.lang.String"/>
-	<field name="pay_date" class="java.util.Date"/>
-	<field name="checkNumber" class="java.lang.Integer"/>
-	<field name="pay_sheet_id" class="java.lang.Long"/>
-	<field name="net_check" class="java.math.BigDecimal"/>
-	<field name="project_name" class="java.lang.String"/>
-	<field name="invoice_numbers" class="java.lang.String"/>
-	<field name="taxable_gross" class="java.math.BigDecimal"/>
-	<field name="nontaxable_gross" class="java.math.BigDecimal"/>
-	<field name="taxablereimbursements_gross" class="java.math.BigDecimal"/>
-	<field name="corp_gross" class="java.math.BigDecimal"/>
-	<field name="wages" class="java.math.BigDecimal"/>
-	<field name="tax_FICA" class="java.math.BigDecimal"/>
-	<field name="tax_MEDI" class="java.math.BigDecimal"/>
-	<field name="tax_FUI" class="java.math.BigDecimal"/>
-	<field name="tax_SUI" class="java.math.BigDecimal"/>
-	<field name="tax_SDI" class="java.math.BigDecimal"/>
-	<field name="tax_other" class="java.math.BigDecimal"/>
-	<field name="fee_wcomp" class="java.math.BigDecimal"/>
-	<field name="fee_phw" class="java.math.BigDecimal"/>
-	<field name="fee_pension" class="java.math.BigDecimal"/>
-	<field name="fee_vac" class="java.math.BigDecimal"/>
-	<field name="fee_adv" class="java.math.BigDecimal"/>
-	<field name="fee_other" class="java.math.BigDecimal"/>
-	<field name="fee_handling" class="java.math.BigDecimal"/>
-	<field name="invoice_total" class="java.math.BigDecimal"/>
-	<field name="UserName" class="java.lang.String"/>
-	<field name="order_by_1" class="java.lang.String"/>
+	<field name="hoursWorked" class="java.math.BigDecimal"/>
+	<field name="taxableWages" class="java.math.BigDecimal"/>
+	<field name="corpWages" class="java.math.BigDecimal"/>
+	<field name="reimbursements" class="java.math.BigDecimal"/>
+	<field name="FICACharge" class="java.math.BigDecimal"/>
+	<field name="FUTACharge" class="java.math.BigDecimal"/>
+	<field name="MEDICharge" class="java.math.BigDecimal"/>
+	<field name="SUICharge" class="java.math.BigDecimal"/>
+	<field name="SDICharge" class="java.math.BigDecimal"/>
+	<field name="otherTaxCharge" class="java.math.BigDecimal"/>
+	<field name="workerCompCharge" class="java.math.BigDecimal"/>
+	<field name="totalTaxCharge" class="java.math.BigDecimal"/>
+	<field name="pensionCharge" class="java.math.BigDecimal"/>
+	<field name="phwCharge" class="java.math.BigDecimal"/>
+	<field name="totalHandlingFees" class="java.math.BigDecimal"/>
+	<field name="deductionAmount" class="java.math.BigDecimal"/>
+	<field name="vacHolPay" class="java.math.BigDecimal"/>
+	<field name="nontaxWages" class="java.math.BigDecimal"/>
+	<field name="clientName" class="java.lang.String"/>
+	<field name="lastName" class="java.lang.String"/>
+	<field name="firstName" class="java.lang.String"/>
+	<field name="processCenterName" class="java.lang.String"/>
+	<field name="addrLine1" class="java.lang.String"/>
+	<field name="addrLine2" class="java.lang.String"/>
+	<field name="addrCity" class="java.lang.String"/>
+	<field name="addrState" class="java.lang.String"/>
+	<field name="addrZip" class="java.lang.String"/>
+	<field name="addrCountry" class="java.lang.String"/>
+	<field name="phone" class="java.lang.String"/>
 	<field name="eor_name" class="java.lang.String"/>
-	<field name="logo_path" class="java.lang.String"/>
+	<field name="logoPath" class="java.lang.String"/>
+	<field name="userName" class="java.lang.String"/>
 	<field name="params" class="java.lang.String"/>
-	<variable name="Var_ChkAmt" class="java.math.BigDecimal" calculation="Sum">
-		<variableExpression><![CDATA[$F{net_check}]]></variableExpression>
+	<variable name="Wages" class="java.lang.Double" calculation="Sum"/>
+	<variable name="var_ChkNetAmt" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{checkNetAmount}]]></variableExpression>
 	</variable>
-	<variable name="Var_Tax" class="java.math.BigDecimal" calculation="Sum">
-		<variableExpression><![CDATA[$F{taxable_gross}]]></variableExpression>
+	<variable name="Var_FICA" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{FICACharge}]]></variableExpression>
+		<initialValueExpression><![CDATA[]]></initialValueExpression>
 	</variable>
-	<variable name="Var_Corp" class="java.math.BigDecimal" calculation="Sum">
-		<variableExpression><![CDATA[$F{corp_gross}]]></variableExpression>
+	<variable name="Var_FUI" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{FUTACharge}]]></variableExpression>
 	</variable>
-	<variable name="Var_reimb" class="java.math.BigDecimal" calculation="Sum">
-		<variableExpression><![CDATA[$F{taxablereimbursements_gross}]]></variableExpression>
+	<variable name="Var_MED" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{MEDICharge}]]></variableExpression>
 	</variable>
-	<variable name="Var_Fica" class="java.math.BigDecimal" calculation="Sum">
-		<variableExpression><![CDATA[$F{tax_FICA}]]></variableExpression>
+	<variable name="Var_SUI" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{SUICharge}]]></variableExpression>
 	</variable>
-	<variable name="Var_Hrs" class="java.math.BigDecimal" calculation="Sum">
-		<variableExpression><![CDATA[$F{taxable_gross}]]></variableExpression>
+	<variable name="Var_WCOMP" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{workerCompCharge}]]></variableExpression>
 	</variable>
-	<variable name="Var_futa" class="java.math.BigDecimal" calculation="Sum">
-		<variableExpression><![CDATA[$F{tax_FUI}]]></variableExpression>
-	</variable>
-	<variable name="Var_med" class="java.math.BigDecimal" calculation="Sum">
-		<variableExpression><![CDATA[$F{tax_MEDI}]]></variableExpression>
-	</variable>
-	<variable name="Var_sui" class="java.math.BigDecimal" calculation="Sum">
-		<variableExpression><![CDATA[$F{tax_SUI}]]></variableExpression>
-	</variable>
-	<variable name="Var_sdi" class="java.math.BigDecimal" calculation="Sum">
-		<variableExpression><![CDATA[$F{tax_SDI}]]></variableExpression>
-	</variable>
-	<variable name="Var_other_tx" class="java.math.BigDecimal" calculation="Sum">
-		<variableExpression><![CDATA[$F{tax_other}]]></variableExpression>
-	</variable>
-	<variable name="Var_wc" class="java.math.BigDecimal" calculation="Sum">
-		<variableExpression><![CDATA[$F{fee_wcomp}]]></variableExpression>
-	</variable>
-	<variable name="Var_ttl_tax" class="java.math.BigDecimal" calculation="Sum">
-		<variableExpression><![CDATA[$F{tax_other}]]></variableExpression>
-	</variable>
-	<variable name="Var_Pen" class="java.math.BigDecimal" calculation="Sum">
-		<variableExpression><![CDATA[$F{fee_pension}]]></variableExpression>
-	</variable>
-	<variable name="Var_phw" class="java.math.BigDecimal" calculation="Sum">
-		<variableExpression><![CDATA[$F{fee_phw}]]></variableExpression>
+	<variable name="Var_Other" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{otherTaxCharge}]]></variableExpression>
 	</variable>
 	<variable name="Var_Hand" class="java.math.BigDecimal" calculation="Sum">
-		<variableExpression><![CDATA[$F{fee_handling}]]></variableExpression>
+		<variableExpression><![CDATA[$F{totalHandlingFees}]]></variableExpression>
 	</variable>
-	<variable name="Var_dedAmt" class="java.math.BigDecimal" calculation="Sum">
-		<variableExpression><![CDATA[$F{fee_adv}]]></variableExpression>
+	<variable name="Var_Hrs" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{hoursWorked}]]></variableExpression>
+	</variable>
+	<variable name="Var_tax" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{taxableWages}]]></variableExpression>
+	</variable>
+	<variable name="Var_corp" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{corpWages}]]></variableExpression>
+	</variable>
+	<variable name="Var_Reimb" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{reimbursements}]]></variableExpression>
+	</variable>
+	<variable name="Var_SDI" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{SDICharge}]]></variableExpression>
+	</variable>
+	<variable name="Var_TotalTx" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{totalTaxCharge}]]></variableExpression>
+	</variable>
+	<variable name="Var_pen" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{pensionCharge}]]></variableExpression>
+	</variable>
+	<variable name="Var_phw" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{phwCharge}]]></variableExpression>
 	</variable>
 	<variable name="Var_Vac" class="java.math.BigDecimal" calculation="Sum">
-		<variableExpression><![CDATA[$F{fee_vac}]]></variableExpression>
+		<variableExpression><![CDATA[$F{vacHolPay}]]></variableExpression>
 	</variable>
+	<variable name="Var_DedAmt" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{deductionAmount}]]></variableExpression>
+	</variable>
+	<group name="rpg">
+		<groupExpression><![CDATA[$F{InvoiceNumber}]]></groupExpression>
+	</group>
 	<background>
 		<band splitType="Stretch"/>
 	</background>
 	<title>
-		<band height="1" splitType="Stretch"/>
+		<band splitType="Stretch"/>
 	</title>
 	<pageHeader>
-		<band height="36" splitType="Stretch">
+		<band height="38" splitType="Stretch">
 			<image scaleImage="RetainShape">
-				<reportElement uuid="d0818e6b-2063-44d2-b1c0-4b825f075a30" x="0" y="-10" width="80" height="46">
-					<printWhenExpression><![CDATA[!($F{logo_path}.equals(""))]]></printWhenExpression>
+				<reportElement uuid="718d2232-8c14-4c7f-917d-c543cd9cf886" x="0" y="-10" width="80" height="46">
+					<printWhenExpression><![CDATA[!($F{logoPath}.equals(""))]]></printWhenExpression>
 				</reportElement>
-				<imageExpression><![CDATA[$F{logo_path}]]></imageExpression>
+				<imageExpression><![CDATA[$F{logoPath}]]></imageExpression>
 			</image>
 			<textField isStretchWithOverflow="true">
-				<reportElement uuid="583e7aa2-33f4-46b0-8a94-1c2b5c782a63" x="0" y="0" width="80" height="36">
-					<printWhenExpression><![CDATA[$F{logo_path}.equals("")]]></printWhenExpression>
+				<reportElement uuid="49e5aefb-3f07-4a5e-bb34-beb3d2c1c4bf" x="0" y="0" width="83" height="36">
+					<printWhenExpression><![CDATA[$F{logoPath}.equals("")]]></printWhenExpression>
 				</reportElement>
 				<textElement>
 					<font fontName="Arial" size="12"/>
@@ -172,34 +179,34 @@
 				<textFieldExpression><![CDATA[$F{eor_name}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="153acb87-88aa-4012-8256-6ff218bcc38f" mode="Opaque" x="80" y="2" width="74" height="8"/>
-				<box leftPadding="6"/>
-				<textElement verticalAlignment="Bottom" markup="none">
-					<font fontName="SansSerif" size="5" isBold="true"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{process_center_name}]]></textFieldExpression>
-			</textField>
-			<textField>
-				<reportElement uuid="abcacb90-2983-46dc-8567-838d969733a0" mode="Opaque" x="80" y="10" width="74" height="26"/>
+				<reportElement uuid="6b583609-1698-4c0f-a53e-ff571392394f" mode="Opaque" x="80" y="10" width="74" height="26"/>
 				<box leftPadding="6"/>
 				<textElement verticalAlignment="Top" markup="none">
 					<font fontName="SansSerif" size="5" isItalic="true"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{Addr_Line_1}.trim() + ($F{Addr_Line_2} != null && !$F{Addr_Line_2}.trim().isEmpty() ? "\n" + $F{Addr_Line_2}.trim() : "") + "\n" +
-$F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
+				<textFieldExpression><![CDATA[$F{addrLine1}.trim() + ($F{addrLine2} != null && !$F{addrLine2}.trim().isEmpty() ? "\n" + $F{addrLine2}.trim() : "") + "\n" +
+$F{addrCity} + " " + $F{addrState} + " " + $F{addrZip} + "\n" +
 ($F{phone} == null ? "" : $F{phone})]]></textFieldExpression>
 			</textField>
+			<textField>
+				<reportElement uuid="6ff9488f-5d31-4835-a1f4-fbc0b799f209" mode="Opaque" x="80" y="2" width="74" height="8"/>
+				<box leftPadding="6"/>
+				<textElement verticalAlignment="Bottom" markup="none">
+					<font fontName="SansSerif" size="5" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{processCenterName}]]></textFieldExpression>
+			</textField>
 			<staticText>
-				<reportElement uuid="b774c99a-2ed9-4648-8830-b72ef5c79d6a" key="staticText-35" mode="Opaque" x="170" y="0" width="1590" height="16" forecolor="#FFFFFF" backcolor="#333333"/>
+				<reportElement uuid="196a87f0-78b9-46a6-b6e4-7349e979cf37" key="staticText-35" mode="Opaque" x="154" y="14" width="2006" height="14" forecolor="#FFFFFF" backcolor="#333333"/>
 				<box rightPadding="4"/>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
+				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font size="10" isBold="true" pdfFontName="Helvetica-Bold"/>
 					<paragraph lineSpacing="Single"/>
 				</textElement>
 				<text><![CDATA[]]></text>
 			</staticText>
 			<textField>
-				<reportElement uuid="dc453d66-98bb-4f4b-8a50-71391dad26ec" key="staticText-35" mode="Transparent" x="170" y="0" width="1590" height="16" forecolor="#FFFFFF" backcolor="#FFFFFF"/>
+				<reportElement uuid="a7035096-3e77-400d-a284-ae914cc39183" key="staticText-35" mode="Transparent" x="154" y="14" width="2006" height="14" forecolor="#FFFFFF" backcolor="#FFFFFF"/>
 				<box rightPadding="4"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
 					<font fontName="Arial" size="10" isBold="true" pdfFontName="Helvetica-Bold"/>
@@ -210,9 +217,9 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 		</band>
 	</pageHeader>
 	<columnHeader>
-		<band height="28" splitType="Stretch">
+		<band height="16" splitType="Stretch">
 			<staticText>
-				<reportElement uuid="bc8b9740-5134-4c68-9b5f-22d2aefb66df" key="staticText-37" mode="Opaque" x="258" y="0" width="54" height="14" backcolor="#FFFF99"/>
+				<reportElement uuid="2bead05d-54fd-4678-84e6-ec2d5ac21fb4" key="staticText-37" mode="Opaque" x="0" y="2" width="69" height="14" backcolor="#FFFF99"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.25" lineColor="#999900"/>
 					<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -221,133 +228,13 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 					<rightPen lineWidth="0.25" lineColor="#999900"/>
 				</box>
 				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Arial" size="7"/>
-					<paragraph rightIndent="2"/>
-				</textElement>
-				<text><![CDATA[Project #]]></text>
-			</staticText>
-			<staticText>
-				<reportElement uuid="e1f5ee49-02e5-4db6-8b96-fd5cdd6dcf08" key="staticText-37" mode="Opaque" x="312" y="0" width="54" height="14" backcolor="#FFFF99"/>
-				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
-					<pen lineWidth="0.25" lineColor="#999900"/>
-					<topPen lineWidth="0.25" lineColor="#999900"/>
-					<leftPen lineWidth="0.25" lineColor="#999900"/>
-					<bottomPen lineWidth="0.25" lineColor="#999900"/>
-					<rightPen lineWidth="0.25" lineColor="#999900"/>
-				</box>
-				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Arial" size="7"/>
-					<paragraph rightIndent="2"/>
-				</textElement>
-				<text><![CDATA[Project]]></text>
-			</staticText>
-			<staticText>
-				<reportElement uuid="3a660e70-451e-4a85-a660-351f020ee8a9" key="staticText-37" mode="Opaque" x="504" y="0" width="54" height="14" backcolor="#FFFF99"/>
-				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
-					<pen lineWidth="0.25" lineColor="#999900"/>
-					<topPen lineWidth="0.25" lineColor="#999900"/>
-					<leftPen lineWidth="0.25" lineColor="#999900"/>
-					<bottomPen lineWidth="0.25" lineColor="#999900"/>
-					<rightPen lineWidth="0.25" lineColor="#999900"/>
-				</box>
-				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Arial" size="7"/>
-					<paragraph rightIndent="2"/>
-				</textElement>
-				<text><![CDATA[FSO #]]></text>
-			</staticText>
-			<staticText>
-				<reportElement uuid="25dbe026-a1e9-4b8e-b2f3-40c5f514ca3d" key="staticText-37" mode="Opaque" x="420" y="0" width="54" height="14" backcolor="#FFFF99"/>
-				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
-					<pen lineWidth="0.25" lineColor="#999900"/>
-					<topPen lineWidth="0.25" lineColor="#999900"/>
-					<leftPen lineWidth="0.25" lineColor="#999900"/>
-					<bottomPen lineWidth="0.25" lineColor="#999900"/>
-					<rightPen lineWidth="0.25" lineColor="#999900"/>
-				</box>
-				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Arial" size="7"/>
-					<paragraph rightIndent="2"/>
-				</textElement>
-				<text><![CDATA[Payee #]]></text>
-			</staticText>
-			<staticText>
-				<reportElement uuid="dcd818d1-d6d9-45ee-8818-ed977e46c29f" key="staticText-37" mode="Opaque" x="366" y="0" width="54" height="14" backcolor="#FFFF99"/>
-				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
-					<pen lineWidth="0.25" lineColor="#999900"/>
-					<topPen lineWidth="0.25" lineColor="#999900"/>
-					<leftPen lineWidth="0.25" lineColor="#999900"/>
-					<bottomPen lineWidth="0.25" lineColor="#999900"/>
-					<rightPen lineWidth="0.25" lineColor="#999900"/>
-				</box>
-				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Arial" size="7"/>
-					<paragraph rightIndent="2"/>
-				</textElement>
-				<text><![CDATA[Job #]]></text>
-			</staticText>
-			<staticText>
-				<reportElement uuid="a3022a16-8c09-4bf9-983c-c8ddb2387ca7" key="staticText-37" mode="Opaque" x="57" y="0" width="54" height="14" backcolor="#FFFF99"/>
-				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
-					<pen lineWidth="0.25" lineColor="#999900"/>
-					<topPen lineWidth="0.25" lineColor="#999900"/>
-					<leftPen lineWidth="0.25" lineColor="#999900"/>
-					<bottomPen lineWidth="0.25" lineColor="#999900"/>
-					<rightPen lineWidth="0.25" lineColor="#999900"/>
-				</box>
-				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Arial" size="7"/>
-					<paragraph rightIndent="2"/>
-				</textElement>
-				<text><![CDATA[Invoice Date]]></text>
-			</staticText>
-			<staticText>
-				<reportElement uuid="faeb832b-9e30-47a3-a53a-388cb8041d9d" key="staticText-37" mode="Opaque" x="612" y="0" width="54" height="14" backcolor="#FFFF99"/>
-				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
-					<pen lineWidth="0.25" lineColor="#999900"/>
-					<topPen lineWidth="0.25" lineColor="#999900"/>
-					<leftPen lineWidth="0.25" lineColor="#999900"/>
-					<bottomPen lineWidth="0.25" lineColor="#999900"/>
-					<rightPen lineWidth="0.25" lineColor="#999900"/>
-				</box>
-				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Arial" size="7"/>
-					<paragraph rightIndent="2"/>
-				</textElement>
-				<text><![CDATA[Occupation]]></text>
-			</staticText>
-			<staticText>
-				<reportElement uuid="061a156a-6820-45a8-b76f-017f26f92338" key="staticText-37" mode="Opaque" x="219" y="0" width="39" height="27" backcolor="#FFFF99"/>
-				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
-					<pen lineWidth="0.25" lineColor="#999900"/>
-					<topPen lineWidth="0.25" lineColor="#999900"/>
-					<leftPen lineWidth="0.25" lineColor="#999900"/>
-					<bottomPen lineWidth="0.25" lineColor="#999900"/>
-					<rightPen lineWidth="0.25" lineColor="#999900"/>
-				</box>
-				<textElement textAlignment="Center" verticalAlignment="Top">
-					<font fontName="Arial" size="7"/>
-					<paragraph rightIndent="2"/>
-				</textElement>
-				<text><![CDATA[Check Net Amt]]></text>
-			</staticText>
-			<staticText>
-				<reportElement uuid="5fb84de4-ac77-4aa8-8caf-aed753bb561d" key="staticText-37" mode="Opaque" x="0" y="0" width="57" height="14" backcolor="#FFFF99"/>
-				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
-					<pen lineWidth="0.25" lineColor="#999900"/>
-					<topPen lineWidth="0.25" lineColor="#999900"/>
-					<leftPen lineWidth="0.25" lineColor="#999900"/>
-					<bottomPen lineWidth="0.25" lineColor="#999900"/>
-					<rightPen lineWidth="0.25" lineColor="#999900"/>
-				</box>
-				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Arial" size="7"/>
+					<font fontName="Times New Roman" size="8"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[Invoice #]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="d2d59a74-c5ff-4943-bcf8-d310a72f1630" key="staticText-37" mode="Opaque" x="111" y="0" width="54" height="14" backcolor="#FFFF99"/>
+				<reportElement uuid="26cf8759-1071-4970-9ca2-832a8fd1c0bc" key="staticText-37" mode="Opaque" x="117" y="2" width="48" height="14" backcolor="#FFFF99"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.25" lineColor="#999900"/>
 					<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -356,13 +243,13 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 					<rightPen lineWidth="0.25" lineColor="#999900"/>
 				</box>
 				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Arial" size="7"/>
+					<font fontName="Times New Roman" size="8"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[Check Date]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="9d5ad912-3857-473b-96fd-f4ca1bc31df0" key="staticText-37" mode="Opaque" x="558" y="0" width="54" height="14" backcolor="#FFFF99"/>
+				<reportElement uuid="f66aa754-1656-410d-961a-e475b8e62a2c" key="staticText-37" mode="Opaque" x="165" y="2" width="64" height="14" backcolor="#FFFF99"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.25" lineColor="#999900"/>
 					<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -371,28 +258,13 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 					<rightPen lineWidth="0.25" lineColor="#999900"/>
 				</box>
 				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Arial" size="7"/>
-					<paragraph rightIndent="2"/>
-				</textElement>
-				<text><![CDATA[FSO Name]]></text>
-			</staticText>
-			<staticText>
-				<reportElement uuid="d4041a9e-c638-4ed1-bb0b-f71ac011b460" key="staticText-37" mode="Opaque" x="165" y="0" width="54" height="14" backcolor="#FFFF99"/>
-				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
-					<pen lineWidth="0.25" lineColor="#999900"/>
-					<topPen lineWidth="0.25" lineColor="#999900"/>
-					<leftPen lineWidth="0.25" lineColor="#999900"/>
-					<bottomPen lineWidth="0.25" lineColor="#999900"/>
-					<rightPen lineWidth="0.25" lineColor="#999900"/>
-				</box>
-				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Arial" size="7"/>
+					<font fontName="Times New Roman" size="8"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[Check  #]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="edc836ce-7a92-4d24-ad8a-ca540a9cac92" key="staticText-37" mode="Opaque" x="474" y="0" width="30" height="27" backcolor="#FFFF99"/>
+				<reportElement uuid="3bf9a150-344e-4c61-b5eb-63e16b22c0a7" key="staticText-37" mode="Opaque" x="229" y="2" width="61" height="14" backcolor="#FFFF99"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.25" lineColor="#999900"/>
 					<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -400,14 +272,74 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 					<bottomPen lineWidth="0.25" lineColor="#999900"/>
 					<rightPen lineWidth="0.25" lineColor="#999900"/>
 				</box>
-				<textElement textAlignment="Center" verticalAlignment="Top">
-					<font fontName="Arial" size="7"/>
+				<textElement textAlignment="Center" verticalAlignment="Bottom">
+					<font fontName="Times New Roman" size="8"/>
+					<paragraph rightIndent="2"/>
+				</textElement>
+				<text><![CDATA[Check Net Amt]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="bab1b3ed-f973-4f89-9a1c-1d43135197b2" key="staticText-37" mode="Opaque" x="290" y="2" width="59" height="14" backcolor="#FFFF99"/>
+				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+					<pen lineWidth="0.25" lineColor="#999900"/>
+					<topPen lineWidth="0.25" lineColor="#999900"/>
+					<leftPen lineWidth="0.25" lineColor="#999900"/>
+					<bottomPen lineWidth="0.25" lineColor="#999900"/>
+					<rightPen lineWidth="0.25" lineColor="#999900"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Bottom">
+					<font fontName="Times New Roman" size="8"/>
+					<paragraph rightIndent="2"/>
+				</textElement>
+				<text><![CDATA[Project #]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="53be37b2-b6ab-4be9-aa94-dd417130bdf7" key="staticText-37" mode="Opaque" x="349" y="2" width="98" height="14" backcolor="#FFFF99"/>
+				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+					<pen lineWidth="0.25" lineColor="#999900"/>
+					<topPen lineWidth="0.25" lineColor="#999900"/>
+					<leftPen lineWidth="0.25" lineColor="#999900"/>
+					<bottomPen lineWidth="0.25" lineColor="#999900"/>
+					<rightPen lineWidth="0.25" lineColor="#999900"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Bottom">
+					<font fontName="Times New Roman" size="8"/>
+					<paragraph rightIndent="2"/>
+				</textElement>
+				<text><![CDATA[Project]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="d02c66c0-e435-4b6e-8195-39a606a443ad" key="staticText-37" mode="Opaque" x="515" y="2" width="63" height="14" backcolor="#FFFF99"/>
+				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+					<pen lineWidth="0.25" lineColor="#999900"/>
+					<topPen lineWidth="0.25" lineColor="#999900"/>
+					<leftPen lineWidth="0.25" lineColor="#999900"/>
+					<bottomPen lineWidth="0.25" lineColor="#999900"/>
+					<rightPen lineWidth="0.25" lineColor="#999900"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Bottom">
+					<font fontName="Times New Roman" size="8"/>
+					<paragraph rightIndent="2"/>
+				</textElement>
+				<text><![CDATA[Payee #]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="b5c37c4a-0cd6-468b-992b-6ac4ad2709be" key="staticText-37" mode="Opaque" x="578" y="2" width="103" height="14" backcolor="#FFFF99"/>
+				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+					<pen lineWidth="0.25" lineColor="#999900"/>
+					<topPen lineWidth="0.25" lineColor="#999900"/>
+					<leftPen lineWidth="0.25" lineColor="#999900"/>
+					<bottomPen lineWidth="0.25" lineColor="#999900"/>
+					<rightPen lineWidth="0.25" lineColor="#999900"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Bottom">
+					<font fontName="Times New Roman" size="8"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[Payee Name]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="68fbe3a2-30f4-4696-ab3a-dcf50d486950" key="staticText-37" mode="Opaque" x="666" y="0" width="54" height="14" backcolor="#FFFF99"/>
+				<reportElement uuid="76774053-ed3c-4b25-95e9-9794578d14c2" key="staticText-37" mode="Opaque" x="792" y="2" width="55" height="14" backcolor="#FFFF99"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.25" lineColor="#999900"/>
 					<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -416,13 +348,13 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 					<rightPen lineWidth="0.25" lineColor="#999900"/>
 				</box>
 				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Arial" size="7"/>
+					<font fontName="Times New Roman" size="8"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
-				<text><![CDATA[Pay Type]]></text>
+				<text><![CDATA[FSO #]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="10d74d8e-5417-4613-91bb-46bb1dde4610" key="staticText-37" mode="Opaque" x="720" y="0" width="39" height="27" backcolor="#FFFF99"/>
+				<reportElement uuid="92c3c193-53bd-45bf-b3c5-f81e5155792a" key="staticText-37" mode="Opaque" x="447" y="2" width="68" height="14" backcolor="#FFFF99"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.25" lineColor="#999900"/>
 					<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -431,13 +363,13 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 					<rightPen lineWidth="0.25" lineColor="#999900"/>
 				</box>
 				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Arial" size="7"/>
+					<font fontName="Times New Roman" size="8"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
-				<text><![CDATA[Resident State]]></text>
+				<text><![CDATA[Job #]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="99eb8a3d-1831-4d1e-98df-51a762fb0f5d" key="staticText-37" mode="Opaque" x="759" y="0" width="47" height="27" backcolor="#FFFF99"/>
+				<reportElement uuid="0f95a0ed-11b0-4880-a5b7-538eec5c4b60" key="staticText-37" mode="Opaque" x="681" y="2" width="111" height="14" backcolor="#FFFF99"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.25" lineColor="#999900"/>
 					<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -445,14 +377,44 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 					<bottomPen lineWidth="0.25" lineColor="#999900"/>
 					<rightPen lineWidth="0.25" lineColor="#999900"/>
 				</box>
-				<textElement textAlignment="Center" verticalAlignment="Top">
-					<font fontName="Arial" size="7"/>
+				<textElement textAlignment="Center" verticalAlignment="Bottom">
+					<font fontName="Times New Roman" size="8"/>
+					<paragraph rightIndent="2"/>
+				</textElement>
+				<text><![CDATA[FSO Name]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="b2f3b96c-4145-4a7a-ba3a-7c88aa848d96" key="staticText-37" mode="Opaque" x="69" y="2" width="48" height="14" backcolor="#FFFF99"/>
+				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+					<pen lineWidth="0.25" lineColor="#999900"/>
+					<topPen lineWidth="0.25" lineColor="#999900"/>
+					<leftPen lineWidth="0.25" lineColor="#999900"/>
+					<bottomPen lineWidth="0.25" lineColor="#999900"/>
+					<rightPen lineWidth="0.25" lineColor="#999900"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Bottom">
+					<font fontName="Times New Roman" size="8"/>
+					<paragraph rightIndent="2"/>
+				</textElement>
+				<text><![CDATA[Invoice Date]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="1e7e6a0b-5683-4860-8ce8-abaf9348f6a3" key="staticText-37" mode="Opaque" x="1081" y="2" width="66" height="14" backcolor="#FFFF99"/>
+				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+					<pen lineWidth="0.25" lineColor="#999900"/>
+					<topPen lineWidth="0.25" lineColor="#999900"/>
+					<leftPen lineWidth="0.25" lineColor="#999900"/>
+					<bottomPen lineWidth="0.25" lineColor="#999900"/>
+					<rightPen lineWidth="0.25" lineColor="#999900"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Bottom">
+					<font fontName="Times New Roman" size="8"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[First Work Date]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="f3bcb490-b810-45c4-96d1-245abd89df39" key="staticText-37" mode="Opaque" x="806" y="0" width="42" height="27" backcolor="#FFFF99"/>
+				<reportElement uuid="75a1697e-5b11-4ccd-9c3e-57197dcc55f7" key="staticText-37" mode="Opaque" x="1147" y="2" width="60" height="14" backcolor="#FFFF99"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.25" lineColor="#999900"/>
 					<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -461,13 +423,13 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 					<rightPen lineWidth="0.25" lineColor="#999900"/>
 				</box>
 				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Arial" size="7"/>
+					<font fontName="Times New Roman" size="8"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[Last Work Date]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="f2e50ed6-ad61-47d7-80ab-14b8dbf50d2c" key="staticText-37" mode="Opaque" x="848" y="0" width="42" height="27" backcolor="#FFFF99"/>
+				<reportElement uuid="3c079c0b-0639-47f9-baba-6d4aff866201" key="staticText-37" mode="Opaque" x="1271" y="2" width="55" height="14" backcolor="#FFFF99"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.25" lineColor="#999900"/>
 					<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -476,28 +438,13 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 					<rightPen lineWidth="0.25" lineColor="#999900"/>
 				</box>
 				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Arial" size="7"/>
-					<paragraph rightIndent="2"/>
-				</textElement>
-				<text><![CDATA[Hours worked]]></text>
-			</staticText>
-			<staticText>
-				<reportElement uuid="b214b3d9-2226-4718-911d-b383f8d36c3d" key="staticText-37" mode="Opaque" x="890" y="0" width="42" height="27" backcolor="#FFFF99"/>
-				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
-					<pen lineWidth="0.25" lineColor="#999900"/>
-					<topPen lineWidth="0.25" lineColor="#999900"/>
-					<leftPen lineWidth="0.25" lineColor="#999900"/>
-					<bottomPen lineWidth="0.25" lineColor="#999900"/>
-					<rightPen lineWidth="0.25" lineColor="#999900"/>
-				</box>
-				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Arial" size="7"/>
+					<font fontName="Times New Roman" size="8"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[Taxable Wages]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="2a47a527-943a-40cd-bf01-eb73e849660c" key="staticText-37" mode="Opaque" x="932" y="0" width="39" height="27" backcolor="#FFFF99"/>
+				<reportElement uuid="c10fa2d5-e5a6-46e8-94bd-197cb0704b74" key="staticText-37" mode="Opaque" x="1326" y="2" width="55" height="14" backcolor="#FFFF99"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.25" lineColor="#999900"/>
 					<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -506,13 +453,13 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 					<rightPen lineWidth="0.25" lineColor="#999900"/>
 				</box>
 				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Arial" size="7"/>
+					<font fontName="Times New Roman" size="8"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[Corp Wages]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="86d2f1f5-f541-4566-a028-bec5f96b3915" key="staticText-37" mode="Opaque" x="971" y="0" width="43" height="27" backcolor="#FFFF99"/>
+				<reportElement uuid="dccde115-098b-4951-9a37-a906cfbd5753" key="staticText-37" mode="Opaque" x="1381" y="2" width="55" height="14" backcolor="#FFFF99"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.25" lineColor="#999900"/>
 					<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -521,13 +468,13 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 					<rightPen lineWidth="0.25" lineColor="#999900"/>
 				</box>
 				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Arial" size="7"/>
+					<font fontName="Times New Roman" size="8"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[Reimbursements]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="bc765e59-5f15-40c5-b65b-09d6e130045d" key="staticText-37" mode="Opaque" x="1014" y="0" width="42" height="27" backcolor="#FFFF99"/>
+				<reportElement uuid="1200d98a-ccc4-4683-9132-0cda69662b1d" key="staticText-37" mode="Opaque" x="1436" y="2" width="55" height="14" backcolor="#FFFF99"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.25" lineColor="#999900"/>
 					<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -536,13 +483,13 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 					<rightPen lineWidth="0.25" lineColor="#999900"/>
 				</box>
 				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Arial" size="7"/>
+					<font fontName="Times New Roman" size="8"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[FICA Charge]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="b0933459-a1c9-4d5c-a902-f09e0e8c2870" key="staticText-37" mode="Opaque" x="1056" y="0" width="42" height="27" backcolor="#FFFF99"/>
+				<reportElement uuid="3dd34f3b-340b-4e9f-b84a-383b02720621" key="staticText-37" mode="Opaque" x="1491" y="2" width="55" height="14" backcolor="#FFFF99"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.25" lineColor="#999900"/>
 					<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -551,13 +498,13 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 					<rightPen lineWidth="0.25" lineColor="#999900"/>
 				</box>
 				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Arial" size="7"/>
+					<font fontName="Times New Roman" size="8"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[FUTA Charge]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="a3252585-b34d-487e-bf6a-95670addbfe8" key="staticText-37" mode="Opaque" x="1098" y="0" width="42" height="27" backcolor="#FFFF99"/>
+				<reportElement uuid="7917f951-fab6-4fd2-8900-950346f26653" key="staticText-37" mode="Opaque" x="1546" y="2" width="55" height="14" backcolor="#FFFF99"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.25" lineColor="#999900"/>
 					<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -566,13 +513,13 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 					<rightPen lineWidth="0.25" lineColor="#999900"/>
 				</box>
 				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Arial" size="7"/>
+					<font fontName="Times New Roman" size="8"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[Medicare Charge]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="c3244b32-9001-4e77-b02f-a5d6d766d900" key="staticText-37" mode="Opaque" x="1140" y="0" width="42" height="27" backcolor="#FFFF99"/>
+				<reportElement uuid="b6cf6096-55ec-405f-bded-e717d9e8188d" key="staticText-37" mode="Opaque" x="1601" y="2" width="55" height="14" backcolor="#FFFF99"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.25" lineColor="#999900"/>
 					<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -581,13 +528,13 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 					<rightPen lineWidth="0.25" lineColor="#999900"/>
 				</box>
 				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Arial" size="7"/>
+					<font fontName="Times New Roman" size="8"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[SUI Charge]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="6d056809-1490-47e5-8767-73b7197cf888" key="staticText-37" mode="Opaque" x="1179" y="0" width="42" height="27" backcolor="#FFFF99"/>
+				<reportElement uuid="3c452889-6097-42dd-8427-525fb353031c" key="staticText-37" mode="Opaque" x="1655" y="2" width="55" height="14" backcolor="#FFFF99"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.25" lineColor="#999900"/>
 					<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -596,13 +543,13 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 					<rightPen lineWidth="0.25" lineColor="#999900"/>
 				</box>
 				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Arial" size="7"/>
+					<font fontName="Times New Roman" size="8"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[SDI Charge]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="42367ae4-3d43-47a1-9673-0d648ab05f22" key="staticText-37" mode="Opaque" x="1221" y="0" width="42" height="27" backcolor="#FFFF99"/>
+				<reportElement uuid="0cfc0700-c9e8-49fb-9693-eefd1053fa84" key="staticText-37" mode="Opaque" x="1709" y="2" width="55" height="14" backcolor="#FFFF99"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.25" lineColor="#999900"/>
 					<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -611,28 +558,13 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 					<rightPen lineWidth="0.25" lineColor="#999900"/>
 				</box>
 				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Arial" size="7"/>
+					<font fontName="Times New Roman" size="8"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[Other Tax Charge]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="c7719c07-be0b-4453-93b6-c6c90bc775e5" key="staticText-37" mode="Opaque" x="1263" y="0" width="42" height="28" backcolor="#FFFF99"/>
-				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
-					<pen lineWidth="0.25" lineColor="#999900"/>
-					<topPen lineWidth="0.25" lineColor="#999900"/>
-					<leftPen lineWidth="0.25" lineColor="#999900"/>
-					<bottomPen lineWidth="0.25" lineColor="#999900"/>
-					<rightPen lineWidth="0.25" lineColor="#999900"/>
-				</box>
-				<textElement textAlignment="Center" verticalAlignment="Top">
-					<font fontName="Arial" size="7"/>
-					<paragraph rightIndent="2"/>
-				</textElement>
-				<text><![CDATA[Worker Comp Charge]]></text>
-			</staticText>
-			<staticText>
-				<reportElement uuid="e97f9ce0-ac1f-4e0b-9d45-d87bfb26077a" key="staticText-37" mode="Opaque" x="1305" y="0" width="42" height="27" backcolor="#FFFF99"/>
+				<reportElement uuid="dd8157af-dc0a-4cb6-901d-19fb87714775" key="staticText-37" mode="Opaque" x="1819" y="2" width="55" height="14" backcolor="#FFFF99"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.25" lineColor="#999900"/>
 					<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -641,13 +573,13 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 					<rightPen lineWidth="0.25" lineColor="#999900"/>
 				</box>
 				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Arial" size="7"/>
+					<font fontName="Times New Roman" size="8"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[Total Tax Charges]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="57b8b097-0014-4eaa-be10-bada7ea979b0" key="staticText-37" mode="Opaque" x="1347" y="0" width="42" height="27" backcolor="#FFFF99"/>
+				<reportElement uuid="755c8e4e-3ce2-41f9-9b36-c26cf73c5468" key="staticText-37" mode="Opaque" x="1875" y="2" width="55" height="14" backcolor="#FFFF99"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.25" lineColor="#999900"/>
 					<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -656,13 +588,13 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 					<rightPen lineWidth="0.25" lineColor="#999900"/>
 				</box>
 				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Arial" size="7"/>
+					<font fontName="Times New Roman" size="7"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[Pension Charge]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="a3cf36a2-e530-408d-971d-38b4c9c2bc89" key="staticText-37" mode="Opaque" x="1389" y="0" width="42" height="27" backcolor="#FFFF99"/>
+				<reportElement uuid="fa099393-906a-45f6-ae5c-c2a83c8057c9" key="staticText-37" mode="Opaque" x="1930" y="2" width="55" height="14" backcolor="#FFFF99"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.25" lineColor="#999900"/>
 					<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -671,13 +603,13 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 					<rightPen lineWidth="0.25" lineColor="#999900"/>
 				</box>
 				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Arial" size="7"/>
+					<font fontName="Times New Roman" size="7"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[PH&W Charge]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="673840fa-1fad-4aa6-9cc5-e60ae85f6ef1" key="staticText-37" mode="Opaque" x="1431" y="0" width="52" height="27" backcolor="#FFFF99"/>
+				<reportElement uuid="d86a24f1-fa28-434e-8de2-640a5e5c377c" key="staticText-37" mode="Opaque" x="1985" y="2" width="56" height="13" backcolor="#FFFF99"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.25" lineColor="#999900"/>
 					<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -686,13 +618,13 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 					<rightPen lineWidth="0.25" lineColor="#999900"/>
 				</box>
 				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Arial" size="7"/>
+					<font fontName="Times New Roman" size="7"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
-				<text><![CDATA[Total HandlingFees]]></text>
+				<text><![CDATA[HandlingFees]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="36b90586-becc-4572-91f2-1c8c8768168d" key="staticText-37" mode="Opaque" x="1483" y="0" width="54" height="27" backcolor="#FFFF99"/>
+				<reportElement uuid="fc785de3-4eb4-4d26-a0ca-548c59273c03" key="staticText-37" mode="Opaque" x="2041" y="2" width="55" height="14" backcolor="#FFFF99"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.25" lineColor="#999900"/>
 					<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -701,13 +633,13 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 					<rightPen lineWidth="0.25" lineColor="#999900"/>
 				</box>
 				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Arial" size="7"/>
+					<font fontName="Times New Roman" size="7"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
-				<text><![CDATA[Deduction Amount]]></text>
+				<text><![CDATA[Deduction Amt]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="03d1f8fa-969d-4a8a-9df1-216c10544f7a" key="staticText-37" mode="Opaque" x="1537" y="0" width="57" height="27" backcolor="#FFFF99"/>
+				<reportElement uuid="2f706c3b-b6b7-470e-934b-d9384e07a20d" key="staticText-37" mode="Opaque" x="2096" y="2" width="55" height="14" backcolor="#FFFF99"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.25" lineColor="#999900"/>
 					<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -716,189 +648,332 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 					<rightPen lineWidth="0.25" lineColor="#999900"/>
 				</box>
 				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Arial" size="7"/>
+					<font fontName="Times New Roman" size="7"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[Vac/Hol Pay]]></text>
 			</staticText>
+			<staticText>
+				<reportElement uuid="62702146-4b81-462d-af63-45161f365afa" key="staticText-37" mode="Opaque" x="847" y="2" width="126" height="14" backcolor="#FFFF99"/>
+				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+					<pen lineWidth="0.25" lineColor="#999900"/>
+					<topPen lineWidth="0.25" lineColor="#999900"/>
+					<leftPen lineWidth="0.25" lineColor="#999900"/>
+					<bottomPen lineWidth="0.25" lineColor="#999900"/>
+					<rightPen lineWidth="0.25" lineColor="#999900"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Bottom">
+					<font fontName="Times New Roman" size="8"/>
+					<paragraph rightIndent="2"/>
+				</textElement>
+				<text><![CDATA[Occupation]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="49c41e33-1487-483e-aa90-a2ba9697cf48" key="staticText-37" mode="Opaque" x="973" y="2" width="54" height="14" backcolor="#FFFF99"/>
+				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+					<pen lineWidth="0.25" lineColor="#999900"/>
+					<topPen lineWidth="0.25" lineColor="#999900"/>
+					<leftPen lineWidth="0.25" lineColor="#999900"/>
+					<bottomPen lineWidth="0.25" lineColor="#999900"/>
+					<rightPen lineWidth="0.25" lineColor="#999900"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Bottom">
+					<font fontName="Times New Roman" size="8"/>
+					<paragraph rightIndent="2"/>
+				</textElement>
+				<text><![CDATA[Pay Type]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="6a689d20-d80f-42bd-a17c-c7e1fa9d3133" key="staticText-37" mode="Opaque" x="1027" y="2" width="54" height="14" backcolor="#FFFF99"/>
+				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+					<pen lineWidth="0.25" lineColor="#999900"/>
+					<topPen lineWidth="0.25" lineColor="#999900"/>
+					<leftPen lineWidth="0.25" lineColor="#999900"/>
+					<bottomPen lineWidth="0.25" lineColor="#999900"/>
+					<rightPen lineWidth="0.25" lineColor="#999900"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Bottom">
+					<font fontName="Times New Roman" size="8"/>
+					<paragraph rightIndent="2"/>
+				</textElement>
+				<text><![CDATA[Resident State]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="5bb76c1b-a19c-4a27-9f8a-e284f3632f31" key="staticText-37" mode="Opaque" x="1207" y="2" width="64" height="14" backcolor="#FFFF99"/>
+				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+					<pen lineWidth="0.25" lineColor="#999900"/>
+					<topPen lineWidth="0.25" lineColor="#999900"/>
+					<leftPen lineWidth="0.25" lineColor="#999900"/>
+					<bottomPen lineWidth="0.25" lineColor="#999900"/>
+					<rightPen lineWidth="0.25" lineColor="#999900"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Bottom">
+					<font fontName="Times New Roman" size="8"/>
+					<paragraph rightIndent="2"/>
+				</textElement>
+				<text><![CDATA[Hours Worked]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="696b39a5-2129-4a0d-849e-9826efb2b639" key="staticText-37" mode="Opaque" x="1764" y="2" width="55" height="14" backcolor="#FFFF99"/>
+				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+					<pen lineWidth="0.25" lineColor="#999900"/>
+					<topPen lineWidth="0.25" lineColor="#999900"/>
+					<leftPen lineWidth="0.25" lineColor="#999900"/>
+					<bottomPen lineWidth="0.25" lineColor="#999900"/>
+					<rightPen lineWidth="0.25" lineColor="#999900"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Bottom">
+					<font fontName="Times New Roman" size="8"/>
+					<paragraph rightIndent="2"/>
+				</textElement>
+				<text><![CDATA[W/C]]></text>
+			</staticText>
 		</band>
 	</columnHeader>
 	<detail>
-		<band height="20" splitType="Stretch">
-			<textField>
-				<reportElement uuid="7b9e335d-9aeb-4266-9de8-7b282d4963a9" x="0" y="0" width="54" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$F{Invoice_Num}]]></textFieldExpression>
+		<band height="17" splitType="Stretch">
+			<textField pattern="###0">
+				<reportElement uuid="d6ca0ca3-fc6b-495f-9d26-c221e0d90f43" x="0" y="0" width="69" height="17"/>
+				<textElement textAlignment="Center">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{InvoiceNumber}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement uuid="ed3e031a-6fff-427c-95aa-07929fb66fc2" x="162" y="0" width="54" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$F{checkNumber}]]></textFieldExpression>
+			<textField pattern="###0">
+				<reportElement uuid="3ce53b34-0db0-49fe-b8d9-0895f7234420" x="290" y="0" width="59" height="17"/>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{projectId}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00">
-				<reportElement uuid="f6a4c573-fc95-4aca-bf96-750108c87256" x="216" y="0" width="42" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$F{checkNumber}]]></textFieldExpression>
+				<reportElement uuid="58e16f6f-4950-45e1-9974-7e621ce5f734" x="349" y="0" width="98" height="17"/>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{projectName}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement uuid="d69997d4-7309-4bc6-ba61-36f2773a921a" x="258" y="0" width="51" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$F{project_name}]]></textFieldExpression>
+			<textField pattern="###0">
+				<reportElement uuid="3c6c6ab9-c81c-43d3-a90e-5204a49ee7e8" x="447" y="0" width="68" height="17"/>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{jobNumber}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement uuid="143dcaba-c3d6-46ee-8e48-f363ab19381b" x="309" y="0" width="54" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$F{project_name}]]></textFieldExpression>
+			<textField pattern="###0">
+				<reportElement uuid="d6a408c0-e894-4987-9962-838e61526fd7" x="515" y="0" width="63" height="17"/>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{payeeNumber}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement uuid="a31ea7ee-1a86-41d2-a4da-1ddce4498416" x="363" y="0" width="57" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$F{Job_Number}]]></textFieldExpression>
+			<textField pattern="#,##0.00" isBlankWhenNull="true">
+				<reportElement uuid="dbae2259-e3f0-4fa2-b146-d6aed5b60583" x="578" y="0" width="103" height="17"/>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{payeeName}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement uuid="82ba5a4d-a118-4955-90ea-5fa94c05c3ca" x="420" y="0" width="51" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$F{process_center_name}]]></textFieldExpression>
-			</textField>
-			<textField>
-				<reportElement uuid="ac1bcb40-41d3-4b31-b15b-29f0d0d0284a" x="471" y="0" width="39" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$F{payee}]]></textFieldExpression>
-			</textField>
-			<textField>
-				<reportElement uuid="d8ef5ab0-c1a6-458c-bc00-fe79509503f4" x="510" y="0" width="45" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$F{fSONumber}]]></textFieldExpression>
-			</textField>
-			<textField>
-				<reportElement uuid="503694e8-a1b8-4a53-9d54-2d381cb846b5" x="555" y="0" width="54" height="20"/>
-				<textElement textAlignment="Center"/>
+			<textField pattern="#,##0.00">
+				<reportElement uuid="5d9df1d3-6741-4177-81fb-2bd9c54b9089" x="681" y="0" width="91" height="17"/>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
 				<textFieldExpression><![CDATA[$F{fsoName}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement uuid="0496462f-55fb-4944-b605-668b488b8600" x="663" y="0" width="54" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$F{payee}]]></textFieldExpression>
-			</textField>
-			<textField>
-				<reportElement uuid="d7dc1743-4064-4fd4-8c5e-a8bba2e13734" x="717" y="0" width="39" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$F{Addr_State}]]></textFieldExpression>
+			<textField pattern="#,##0.00" isBlankWhenNull="false">
+				<reportElement uuid="7fe2e4d2-21f4-432d-9c6e-1c030c90175a" x="229" y="0" width="61" height="17"/>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{checkNetAmount}]]></textFieldExpression>
 			</textField>
 			<textField pattern="MM/dd/yyyy">
-				<reportElement uuid="abfb7056-a68a-44e2-b110-adffba7b8c45" x="803" y="0" width="42" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$F{lastWorkDate}]]></textFieldExpression>
+				<reportElement uuid="b0cb079e-576a-4570-8cbe-9e8f2aae9e00" x="117" y="0" width="48" height="17"/>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{checkDate}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement uuid="ae7e6369-30bf-41d9-b45a-5b70192c65d4" x="845" y="0" width="42" height="20"/>
-				<textElement textAlignment="Center"/>
+			<textField pattern="MM/dd/yyyy">
+				<reportElement uuid="99a9ec17-72a0-4248-9b8d-a358a93e50f3" x="69" y="0" width="48" height="17"/>
+				<textElement textAlignment="Center">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{invoiceDate}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0" isBlankWhenNull="true">
+				<reportElement uuid="1563f7a3-dc57-4bdd-9830-bbc443eee602" x="165" y="0" width="64" height="17"/>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
 				<textFieldExpression><![CDATA[$F{checkNumber}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00">
-				<reportElement uuid="3b68091a-0003-4b2a-94b3-9bb30e4356d4" x="887" y="0" width="42" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$F{taxable_gross}]]></textFieldExpression>
-			</textField>
-			<textField pattern="#,##0.00">
-				<reportElement uuid="f2ac2170-2332-475b-b25e-23d68da652f7" x="929" y="0" width="42" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$F{corp_gross}]]></textFieldExpression>
-			</textField>
-			<textField pattern="#,##0.00">
-				<reportElement uuid="d831bc06-6275-457e-9516-daecc7266f8b" x="1012" y="0" width="42" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$F{tax_FICA}]]></textFieldExpression>
-			</textField>
-			<textField pattern="#,##0.00">
-				<reportElement uuid="f859c18f-f003-40b4-8355-b6758f72277e" x="1054" y="0" width="42" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$F{tax_FICA}]]></textFieldExpression>
-			</textField>
-			<textField pattern="#,##0.00">
-				<reportElement uuid="78452252-a63d-4a60-8c72-5bf4aefa9d16" x="1096" y="0" width="42" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$F{tax_MEDI}]]></textFieldExpression>
-			</textField>
-			<textField pattern="#,##0.00">
-				<reportElement uuid="2a1cd707-7ddf-41b9-87db-89c719769f2f" x="1138" y="0" width="42" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$F{tax_SUI}]]></textFieldExpression>
-			</textField>
-			<textField pattern="#,##0.00">
-				<reportElement uuid="4fc0696b-89fc-46cc-b993-aa7f76741f15" x="1225" y="0" width="42" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$F{tax_other}]]></textFieldExpression>
-			</textField>
-			<textField pattern="#,##0.00">
-				<reportElement uuid="724fc29d-d2c4-4d0a-9348-6035b28b35e5" x="1267" y="0" width="42" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$F{fee_wcomp}]]></textFieldExpression>
-			</textField>
-			<textField pattern="#,##0.00">
-				<reportElement uuid="c2b9954c-25f9-4745-8545-52c4a60ac993" x="1309" y="0" width="42" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$F{tax_other}]]></textFieldExpression>
-			</textField>
-			<textField pattern="#,##0.00">
-				<reportElement uuid="1c6bc240-c368-4e38-9685-049c0a2db3fb" x="1393" y="0" width="42" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$F{fee_phw}]]></textFieldExpression>
-			</textField>
-			<textField pattern="#,##0.00">
-				<reportElement uuid="c5df13e4-c478-4280-9638-72f634009def" x="1435" y="0" width="52" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$F{fee_handling}]]></textFieldExpression>
-			</textField>
-			<textField pattern="#,##0.00">
-				<reportElement uuid="e645a920-0a0c-42cf-9ad4-7dcaeb94c003" x="1487" y="0" width="54" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$F{fee_adv}]]></textFieldExpression>
-			</textField>
-			<textField pattern="#,##0.00">
-				<reportElement uuid="8d76ef77-2f54-4c08-b412-27e91022aa6a" x="1541" y="0" width="54" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$F{fee_vac}]]></textFieldExpression>
+				<reportElement uuid="ee515b45-d621-4fe2-bca8-a58d01587daa" x="1027" y="0" width="54" height="17"/>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{residentState}]]></textFieldExpression>
 			</textField>
 			<textField pattern="MM/dd/yyyy">
-				<reportElement uuid="9b26db0e-346f-4ac6-a9cf-799d33fe2049" x="54" y="0" width="54" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$F{pay_date}]]></textFieldExpression>
-			</textField>
-			<textField pattern="MM/dd/yyyy">
-				<reportElement uuid="35191363-7a2e-4b58-93e2-705b08300c06" x="108" y="0" width="54" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$F{pay_date}]]></textFieldExpression>
-			</textField>
-			<textField>
-				<reportElement uuid="31a955fc-8026-4553-86f7-1583b55f27e7" x="609" y="0" width="54" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$F{Job_Number}]]></textFieldExpression>
-			</textField>
-			<textField pattern="MM/dd/yyyy">
-				<reportElement uuid="fb4d7463-c86b-4454-9881-0c117afcbb1a" x="756" y="0" width="47" height="20"/>
-				<textElement textAlignment="Center"/>
+				<reportElement uuid="da317354-9332-46c9-84c0-bb9a3bfbeb4f" x="1081" y="0" width="66" height="17"/>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
 				<textFieldExpression><![CDATA[$F{firstWorkDate}]]></textFieldExpression>
 			</textField>
-			<textField pattern="#,##0.00">
-				<reportElement uuid="4ab33ad0-4cdc-47ff-b547-988f3cd90c63" x="970" y="0" width="42" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$F{taxablereimbursements_gross}]]></textFieldExpression>
+			<textField pattern="MM/dd/yyyy">
+				<reportElement uuid="8d720907-20af-4562-8f92-9aaefb67d6d6" x="1147" y="0" width="60" height="17"/>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{lastWorkDate}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00">
-				<reportElement uuid="55883427-9094-42eb-bc2d-a8254e13dc7e" x="1180" y="0" width="45" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$F{tax_SDI}]]></textFieldExpression>
+				<reportElement uuid="9c9c99bd-9720-4757-9349-cc0d8035b694" x="1271" y="0" width="55" height="17"/>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{taxableWages}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00">
-				<reportElement uuid="2eed81d7-b89d-437b-9f95-6ebe76fd9c1d" x="1351" y="0" width="42" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$F{fee_pension}]]></textFieldExpression>
+				<reportElement uuid="2337993c-0b04-4c9c-be5e-944f690794b2" x="1326" y="0" width="55" height="16"/>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{corpWages}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00">
+				<reportElement uuid="e90c0196-bd2c-4fe2-8f18-b7691223777d" x="1381" y="0" width="55" height="16"/>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{reimbursements}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00">
+				<reportElement uuid="5a652530-6da8-4959-b40e-dd7c4807fff0" x="1436" y="0" width="55" height="16"/>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{FICACharge}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00">
+				<reportElement uuid="40f4a89e-d17e-45d2-87e6-59bc9ccd7151" x="1491" y="0" width="55" height="16"/>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{FUTACharge}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00">
+				<reportElement uuid="d7c380ad-dca3-4e09-9b18-639adc49cfaf" x="1546" y="0" width="55" height="16"/>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{MEDICharge}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00">
+				<reportElement uuid="eeb428e4-3d93-496f-8675-4803177574ce" x="1601" y="0" width="55" height="16"/>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SUICharge}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00">
+				<reportElement uuid="4654bba5-479b-4fdb-a5a8-cb1cd0677aa6" x="1655" y="0" width="55" height="16"/>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{SDICharge}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00">
+				<reportElement uuid="6356e59f-1e07-4ea3-a937-c48f1d2cddb0" x="1930" y="0" width="55" height="16"/>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{phwCharge}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00">
+				<reportElement uuid="8364c0ee-ea52-4a56-ba99-f037b52025e6" x="1709" y="0" width="55" height="16"/>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{otherTaxCharge}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00">
+				<reportElement uuid="9af3907d-d2c0-44c3-ba21-eb3351155c82" x="1819" y="-1" width="56" height="17"/>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{totalTaxCharge}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00">
+				<reportElement uuid="f11d8855-36ce-4d4d-adca-ae5babc0c362" x="2096" y="0" width="55" height="16"/>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{vacHolPay}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00">
+				<reportElement uuid="b4a883f2-98a9-4af8-8459-f5e381a2783d" x="2041" y="0" width="55" height="16"/>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{deductionAmount}]]></textFieldExpression>
+			</textField>
+			<textField pattern="###0">
+				<reportElement uuid="ff85abb1-f312-45c2-bf4d-a891a4023c7b" x="792" y="0" width="55" height="17"/>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{fsoNumber}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00">
+				<reportElement uuid="af99db79-e9cf-4bd0-87ef-fa5cfd4edc01" x="847" y="1" width="126" height="16"/>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{occupation}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00">
+				<reportElement uuid="d22d56c2-fb87-4f13-acad-6ed26e9d1574" x="973" y="0" width="54" height="17"/>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{payType}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00">
+				<reportElement uuid="418b697d-7954-4067-b6a2-c902bd727d42" x="1207" y="0" width="64" height="17"/>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{hoursWorked}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00">
+				<reportElement uuid="1629c9d2-30f8-49a2-96be-faa9a8c2fb51" x="1764" y="-1" width="55" height="17"/>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{workerCompCharge}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00">
+				<reportElement uuid="e7f27b4e-68e8-4738-9ebe-18ceaf5992dc" x="1876" y="0" width="54" height="17"/>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{pensionCharge}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00">
+				<reportElement uuid="cd35d975-3825-4de3-b0bb-e1942e275b72" x="1984" y="0" width="57" height="16"/>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{totalHandlingFees}]]></textFieldExpression>
 			</textField>
 		</band>
-		<band height="2">
+		<band height="1">
 			<line>
-				<reportElement uuid="045bcb26-a35e-4bff-9a31-b85e7a1f5315" key="line-21" x="0" y="0" width="1594" height="1" forecolor="#999999"/>
+				<reportElement uuid="3fe1d1e2-9e09-44fa-b9f0-57792d3da7d3" key="line-21" x="0" y="0" width="2128" height="1" forecolor="#999999"/>
 				<graphicElement>
 					<pen lineWidth="0.5" lineStyle="Dotted"/>
 				</graphicElement>
@@ -912,119 +987,160 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 		<band splitType="Stretch"/>
 	</pageFooter>
 	<summary>
-		<band height="96" splitType="Stretch">
+		<band height="277" splitType="Stretch">
+			<textField pattern="#,##0.00">
+				<reportElement uuid="27b049e4-b2ca-4e6c-99dd-10070b645b9c" x="1271" y="0" width="57" height="20"/>
+				<textElement textAlignment="Center">
+					<font fontName="Times New Roman" size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{Var_tax}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00">
+				<reportElement uuid="5dc626d5-235d-43e3-9d96-afbc378aad6b" x="1329" y="0" width="54" height="20"/>
+				<textElement textAlignment="Center">
+					<font fontName="Times New Roman" size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{Var_corp}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00">
+				<reportElement uuid="3dc983d3-776d-457e-a23c-1976f14bded1" x="1384" y="0" width="54" height="20"/>
+				<textElement textAlignment="Center">
+					<font fontName="Times New Roman" size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{Var_Reimb}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00">
+				<reportElement uuid="5b50e3e5-68f9-4369-8e73-5c669dd98477" x="1548" y="0" width="55" height="20"/>
+				<textElement textAlignment="Center">
+					<font fontName="Times New Roman" size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{Var_MED}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00">
+				<reportElement uuid="38a191a8-09d4-48f7-81e9-23053ba2f93a" x="1604" y="0" width="54" height="20"/>
+				<textElement textAlignment="Center">
+					<font fontName="Times New Roman" size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{Var_SUI}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00">
+				<reportElement uuid="d52f8082-011c-4c29-9cde-f0976e73eba6" x="1712" y="0" width="54" height="20"/>
+				<textElement textAlignment="Center">
+					<font fontName="Times New Roman" size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{Var_Other}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00">
+				<reportElement uuid="ead3db2b-a6e9-4b93-8b66-50e0846858da" x="1767" y="0" width="54" height="20"/>
+				<textElement textAlignment="Center">
+					<font fontName="Times New Roman" size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{Var_WCOMP}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00">
+				<reportElement uuid="f4efb2e8-3090-408f-b396-761bc671fc9d" x="1494" y="0" width="54" height="20"/>
+				<textElement textAlignment="Center">
+					<font fontName="Times New Roman" size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{Var_FUI}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00">
+				<reportElement uuid="8dc557ae-d816-4a01-9640-6a8015faab08" x="1658" y="0" width="54" height="20"/>
+				<textElement textAlignment="Center">
+					<font fontName="Times New Roman" size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{Var_SDI}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00">
+				<reportElement uuid="6d74ad7c-72b8-47c9-83f4-2d11b0581c35" x="1821" y="0" width="56" height="20"/>
+				<textElement textAlignment="Center">
+					<font fontName="Times New Roman" size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{Var_TotalTx}]]></textFieldExpression>
+			</textField>
 			<staticText>
-				<reportElement uuid="37a03487-f116-4e35-ad2a-e9502c9fe07e" x="0" y="11" width="68" height="20"/>
+				<reportElement uuid="40c08d6f-5dfd-4577-a7d0-f3b0161e1ba6" x="1" y="0" width="68" height="20"/>
 				<textElement>
 					<font fontName="Arial" size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Report Total:]]></text>
 			</staticText>
-			<textField pattern="#,##0.00">
-				<reportElement uuid="c13cc7e1-74be-4dbd-aa4c-3d7ed35f58e8" x="216" y="0" width="43" height="20"/>
-				<textElement/>
-				<textFieldExpression><![CDATA[$V{Var_ChkAmt}]]></textFieldExpression>
-			</textField>
-			<textField pattern="#,##0.00">
-				<reportElement uuid="1003e748-8aea-42f3-91ff-c973bc8f96a3" x="887" y="0" width="42" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$V{Var_Tax}]]></textFieldExpression>
-			</textField>
-			<textField pattern="#,##0.00">
-				<reportElement uuid="c1aa08f5-914c-498f-9aeb-896dbcd0bbcd" x="929" y="0" width="42" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$V{Var_Corp}]]></textFieldExpression>
-			</textField>
-			<textField pattern="#,##0.00">
-				<reportElement uuid="1fe8cacf-02df-4029-83fd-5c77bd47ed2d" x="971" y="0" width="41" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$V{Var_reimb}]]></textFieldExpression>
-			</textField>
-			<textField pattern="#,##0.00">
-				<reportElement uuid="aee5398a-36a1-40bc-82af-399e0cab42d8" x="1012" y="0" width="42" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$V{Var_Fica}]]></textFieldExpression>
-			</textField>
-			<textField pattern="#,##0.00">
-				<reportElement uuid="3f4c107c-83a1-4d24-8265-cb78b9d5fbcf" x="1054" y="0" width="42" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$V{Var_futa}]]></textFieldExpression>
-			</textField>
-			<textField pattern="#,##0.00">
-				<reportElement uuid="08c05c51-18ff-4a13-aa0b-000cc718f1d2" x="1096" y="0" width="42" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$V{Var_med}]]></textFieldExpression>
-			</textField>
-			<textField pattern="#,##0.00">
-				<reportElement uuid="fe5be7d7-65dd-4ea4-853f-61ebdbfd1b5c" x="1138" y="0" width="42" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$V{Var_sui}]]></textFieldExpression>
-			</textField>
-			<textField pattern="#,##0.00">
-				<reportElement uuid="1c39d2de-ce1b-4b28-80ca-dd389b90e721" x="1179" y="0" width="46" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$V{Var_sdi}]]></textFieldExpression>
-			</textField>
-			<textField pattern="#,##0.00">
-				<reportElement uuid="97ab83f5-21b0-4ed3-988a-080071206c32" x="1225" y="0" width="42" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$V{Var_other_tx}]]></textFieldExpression>
-			</textField>
-			<textField pattern="#,##0.00">
-				<reportElement uuid="c0887840-ae8b-47ee-b8b5-8ba8354f1bd3" x="1267" y="0" width="42" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$V{Var_wc}]]></textFieldExpression>
-			</textField>
-			<textField pattern="#,##0.00">
-				<reportElement uuid="3b6324c9-f7b4-4f8c-a861-152d0004e96e" x="1309" y="0" width="42" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$V{Var_ttl_tax}]]></textFieldExpression>
-			</textField>
-			<textField pattern="#,##0.00">
-				<reportElement uuid="afb7107f-fcbc-45bb-89e6-4b77dca53204" x="1351" y="0" width="42" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$V{Var_Pen}]]></textFieldExpression>
-			</textField>
-			<textField pattern="#,##0.00">
-				<reportElement uuid="a3aac2a8-7378-4775-b4f9-46ddaa3d7d6e" x="1393" y="0" width="42" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$V{Var_phw}]]></textFieldExpression>
-			</textField>
-			<textField pattern="#,##0.00">
-				<reportElement uuid="4ae66a17-942d-493f-aae1-620876df4203" x="1435" y="0" width="52" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$V{Var_Hand}]]></textFieldExpression>
-			</textField>
-			<textField pattern="#,##0.00">
-				<reportElement uuid="003d8582-c71c-49a0-a8ea-1827ad41046f" x="1487" y="0" width="54" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$V{Var_dedAmt}]]></textFieldExpression>
-			</textField>
-			<textField pattern="#,##0.00">
-				<reportElement uuid="37cac408-6809-4abf-908e-6154bc7d39c1" x="1541" y="0" width="54" height="20"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$V{Var_Vac}]]></textFieldExpression>
-			</textField>
 			<textField evaluationTime="Report" pattern="MM/dd/yyyy hh:mm a" isBlankWhenNull="false">
-				<reportElement uuid="1b1a524b-d7ba-4a23-beb1-5eff85a3e4ef" key="textField" x="1" y="46" width="153" height="13" forecolor="#000000"/>
+				<reportElement uuid="ed7f7dbe-73f9-46c5-a60a-09ed006f2022" key="textField" x="1" y="30" width="153" height="13" forecolor="#000000"/>
 				<textElement verticalAlignment="Middle">
 					<font size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
 			</textField>
+			<textField>
+				<reportElement uuid="5586ced2-3342-4e92-b818-5751d4a989cf" x="117" y="63" width="493" height="20"/>
+				<textElement>
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{params}]]></textFieldExpression>
+			</textField>
 			<staticText>
-				<reportElement uuid="ffd75101-f45f-4e04-91d2-e4583bdee736" x="0" y="76" width="202" height="20"/>
+				<reportElement uuid="75b3b35e-3cfb-4a9b-ae34-1c0e49b4ba4e" x="0" y="63" width="202" height="20"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<text><![CDATA[Parameters used to run this report:]]></text>
 			</staticText>
-			<textField>
-				<reportElement uuid="70f5629d-5231-4ddf-88da-f3f3bbaf4cb9" x="138" y="76" width="493" height="20"/>
-				<textElement>
-					<font fontName="Times New Roman" size="8"/>
+			<textField pattern="#,##0.00">
+				<reportElement uuid="dd36b806-ad2d-472c-81e8-0859a54a8b40" x="1439" y="0" width="54" height="20"/>
+				<textElement textAlignment="Center">
+					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{params}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$V{Var_FICA}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00">
+				<reportElement uuid="36eacee8-0518-4e90-a015-d7808ec95915" x="229" y="0" width="61" height="20"/>
+				<textElement textAlignment="Center">
+					<font fontName="Times New Roman" size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{var_ChkNetAmt}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00">
+				<reportElement uuid="eaef4788-5a49-4a90-80ba-129da9a269a2" x="1207" y="0" width="64" height="20"/>
+				<textElement textAlignment="Center">
+					<font fontName="Times New Roman" size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{Var_Hrs}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00">
+				<reportElement uuid="108e1f27-cf9e-4b53-ad1a-5045be1a3876" x="2093" y="0" width="58" height="20"/>
+				<textElement textAlignment="Center">
+					<font fontName="Times New Roman" size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{Var_Vac}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00">
+				<reportElement uuid="3cad73fc-9345-4eed-bf16-fb3cc724c330" x="1929" y="0" width="56" height="20"/>
+				<textElement textAlignment="Center">
+					<font fontName="Times New Roman" size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{Var_phw}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00">
+				<reportElement uuid="23a404a4-a479-49eb-9aa5-831398dd0e0e" x="1985" y="0" width="55" height="20"/>
+				<textElement textAlignment="Center">
+					<font fontName="Times New Roman" size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{Var_Hand}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00">
+				<reportElement uuid="e3953ec2-f343-42bd-b210-c5a4f374e5c4" x="1877" y="0" width="52" height="20"/>
+				<textElement textAlignment="Center">
+					<font fontName="Times New Roman" size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{Var_pen}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00">
+				<reportElement uuid="7cc8d49d-a3f7-4dc7-91c8-86109711df3f" x="2040" y="0" width="53" height="20"/>
+				<textElement textAlignment="Center">
+					<font fontName="Times New Roman" size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{Var_DedAmt}]]></textFieldExpression>
 			</textField>
 		</band>
 	</summary>
