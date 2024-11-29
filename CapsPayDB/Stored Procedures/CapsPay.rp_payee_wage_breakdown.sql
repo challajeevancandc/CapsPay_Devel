@@ -646,7 +646,7 @@ BEGIN
            proj.Project_Id AS projectId,
            proj.Proj_Name AS projectName,
            proj.Job_Number AS jobNumber,
-           CONCAT('xxx-xx-', RIGHT(ps.Ssn, 4)) PayeeNumber,
+           CONCAT('xxx-xx-', RIGHT(ps.Ssn, 4)) payeeNumber,
            ps.Payee AS payeeName,
            ISNULL(corp.Corp_Name, '') fsoName,
            CASE
@@ -691,6 +691,8 @@ BEGIN
            MAX(ISNULL(office.Addr_State, '')) AS addrState,
            MAX(ISNULL(office.Addr_Zip, '')) AS addrZip,
            MAX(ISNULL(office.Addr_Country, '')) AS addrCountry,
+           MAX(ISNULL(office.Phone, '')) AS phone,
+           MAX(ISNULL(Aa_Eor.Corp_Name, '')) AS eor_name,
            CASE
                WHEN MAX(Aa_Eor.Logo_Path) IS NULL
                     OR MAX(Aa_Eor.Logo_Path) = '' THEN
