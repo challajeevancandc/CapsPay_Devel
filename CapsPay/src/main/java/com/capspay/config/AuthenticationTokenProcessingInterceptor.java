@@ -232,11 +232,11 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			status = userService.authorizeUser(userDto.getSecurables(), shortURL, userDto.getSecurityUserId());
 			//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());		
 			logger.info(e.getMessage()+"|"+e.getLocalizedMessage());
-			commonDao.saveAPILog("getAuthorizationStatus", "Checking Access from Redis",ExceptionUtils.getStackTrace(e),userDto.getUserId());
+			//commonDao.saveAPILog("getAuthorizationStatus", "Checking Access from Redis",ExceptionUtils.getStackTrace(e),userDto.getUserId());
 		}
 		if(status == null) {
 			logger.info("Auth user status - "+status+"|"+userDto.getUserId());
-			commonDao.saveAPILog("getAuthorizationStatus", "status is null","Auth user status - "+status+"|"+userDto.getUserId(),userDto.getUserId());
+			//commonDao.saveAPILog("getAuthorizationStatus", "status is null","Auth user status - "+status+"|"+userDto.getUserId(),userDto.getUserId());
 			return false;
 		}
 		return status;
