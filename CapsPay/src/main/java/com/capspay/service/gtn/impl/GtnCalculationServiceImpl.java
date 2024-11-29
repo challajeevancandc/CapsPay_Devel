@@ -269,8 +269,8 @@ import com.symmetry.ste.FederalFilingStatus;
 				}
 			}
 		} else {
-			saveInvoiceMessage(gtnData.getInvoiceGroupId(), "GTN-EORTAX", ApplicationConstants.ERROR, gtnData.getUpdateUser(), "No address found for eor employee Id " + eorEmployeeId + " SSN : " + gtnData.getSsn());
-			throw new Exception("No address found for eor employee Id " + eorEmployeeId + " SSN : " + gtnData.getSsn());
+			saveInvoiceMessage(gtnData.getInvoiceGroupId(), "GTN-EORTAX", ApplicationConstants.ERROR, gtnData.getUpdateUser(), "No address found for eor employee Id " + eorEmployeeId);
+			throw new Exception("No address found for eor employee Id " + eorEmployeeId);
 		}
 		logger.info("loadEmployeeAddress Completed");
 	}
