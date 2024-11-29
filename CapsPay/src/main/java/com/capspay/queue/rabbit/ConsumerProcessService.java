@@ -580,6 +580,7 @@ public class ConsumerProcessService {
 				}
 			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_SUBMIT_REPORT)) {
 				SubmitReportDataDto submitReportDataDto = mapper.readValue(messageData, SubmitReportDataDto.class);
+				invoiceGroupId = Long.parseLong(submitReportDataDto.getInvoiceGroupIds());
 				List<InvoiceGroupDataDto> wiredDeductionInvGroudps = invoiceDao.getInvoicegroupForWiredDeductions(submitReportDataDto.getInvoiceGroupIds());
 				commonDao.saveAPILog(methodName, "SubmitReportQueue", "Process Started for Submit report ", submitReportDataDto.getUpdatedBy().toString());
 				if (wiredDeductionInvGroudps != null && !wiredDeductionInvGroudps.isEmpty()) {
