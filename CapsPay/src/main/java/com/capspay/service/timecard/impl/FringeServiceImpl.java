@@ -598,6 +598,9 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	        tcf.setUpdateUser(fringeDetails.getUpdateUser());
 	        tcf.setUpdateDatetime(new Date());
 			tcf.setErMatchMaxPercentRate(fringeDetails.getErMatchMaxPercentRate());
+			tcf.setFrFringeLineDetailId(fringeDetails.getFrFringeLineDetailId());
+			tcf.setIsWelfareDayFringe(fringeDetails.getIsWelfareDayFringe());
+			tcf.setPayPeriodWeekNumber(fringeDetails.getPayPeriodWeekNumber());
 	        TimecardFringe fringe = new TimecardFringe();
 	    	//Insert/Update Fringe Data
 	        BeanUtils.copyProperties(tcf, fringe);
@@ -1059,6 +1062,9 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		previousFringeDetails.setPensionHours(previousFringeDetails.getPensionHours().add(fringeDetails.getPensionHours()));
 		previousFringeDetails.setErMatchMaxPercentRate(BigDecimal.ZERO);
 		previousFringeDetails.setIs401kFringeType(CommonUtil.nullCheck(fringeDetails.getIs401kFringeType()));
+		previousFringeDetails.setIsWelfareDayFringe(0);
+		previousFringeDetails.setPayPeriodWeekNumber(null);
+		previousFringeDetails.setFrFringeLineDetailId(null);
 	}
 	
 	public void computeFringe(FringeRuleDetailDto fringeDetails, BigDecimal additionalHours, BigDecimal deduction401KAmount, List<FringeRuleDetailDto> fringeDetailList) throws ParseException {
@@ -1186,24 +1192,31 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			
 			//Payment based on a Day 
 			fringeDetails.setFringeQuantity(new BigDecimal("1"));
-			int isFringeable = fringeDao.checkFringeableForPayType(fringeDetails.getPayTypeCode());
-			List<Map<String, Object>> result = fringeDao.getPartialShiftsByTimecard(fringeDetails.getTimecardHeaderId().intValue(),fringeDetails.getFringeLineId());
+			List<Map<String, Object>> result = fringeDao.getWelfareDaysByTimecard(fringeDetails.getTimecardHeaderId().intValue(),fringeDetails.getFringeLineId());
 			if(result!=null && !result.isEmpty()) {
 				fringeDetails.setFringeAmount(BigDecimal.ZERO);
 				for (Map<String, Object> shiftDays : result) {
-					if (fringeDetails.getTimecardType().equalsIgnoreCase("HRC") && CommonUtil.nullCheck(isFringeable) == 1 && result != null &&
+					if (fringeDetails.getFringeableAmount().compareTo(BigDecimal.ZERO) == 1 && result != null &&
 							shiftDays.get("workStartDate").equals(fringeDetails.getWorkStartDate())) {
 						BigDecimal welfareDays = new BigDecimal(String.valueOf(shiftDays.get("welfareDays")));
+						Integer frFringeLineDetailId = (Integer) shiftDays.get("frFringeLineDetailId");
+						BigDecimal payPeriodWeekNumber = new BigDecimal(String.valueOf(shiftDays.get("payPeriodWeekNumber")));
 						if (CommonUtil.nullCheck((String) shiftDays.get("category")).equals("Partial-Shifts")) {
 							fringeDetails.setFringeAmount(welfareDays.multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP));
 							fringeDetails.setFringeQuantity(welfareDays);
+							fringeDetails.setFrFringeLineDetailId(frFringeLineDetailId);
+							fringeDetails.setIsWelfareDayFringe(1);
+							fringeDetails.setPayPeriodWeekNumber(payPeriodWeekNumber);
 						} else if (CommonUtil.nullCheck((String) shiftDays.get("category")).equals("Full-Shifts")) {
 							fringeDetails.setFringeAmount(welfareDays.multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP));
 							fringeDetails.setFringeQuantity(welfareDays);
+							fringeDetails.setFrFringeLineDetailId(frFringeLineDetailId);
+							fringeDetails.setIsWelfareDayFringe(1);
+							fringeDetails.setPayPeriodWeekNumber(payPeriodWeekNumber);
 						}
 					}
 				}
-			}else {
+			} else {
 				fringeDetails.setFringeAmount(new BigDecimal("1").multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP));
 			}
 			fringeDetails.setFringeRate(fringeDetails.getMultiplierAmount().setScale(6, RoundingMode.HALF_UP));

@@ -51,6 +51,9 @@ public class TimecardFringeDto implements Serializable {
 	private Integer payoutPending;
 	private Date updateDatetime;
 	private BigDecimal erMatchMaxPercentRate;
+	private Integer frFringeLineDetailId;
+	private Integer isWelfareDayFringe = 0;
+	private BigDecimal payPeriodWeekNumber;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -283,5 +286,29 @@ public class TimecardFringeDto implements Serializable {
 
 	public void setErMatchMaxPercentRate(BigDecimal erMatchMaxPercentRate) {
 		this.erMatchMaxPercentRate = erMatchMaxPercentRate;
+	}
+
+	public Integer getFrFringeLineDetailId() {
+		return frFringeLineDetailId;
+	}
+
+	public void setFrFringeLineDetailId(Integer frFringeLineDetailId) {
+		this.frFringeLineDetailId = frFringeLineDetailId;
+	}
+
+	public Integer getIsWelfareDayFringe() {
+		return isWelfareDayFringe;
+	}
+
+	public void setIsWelfareDayFringe(Integer isWelfareDayFringe) {
+		this.isWelfareDayFringe = isWelfareDayFringe;
+	}
+
+	public BigDecimal getPayPeriodWeekNumber() {
+		return payPeriodWeekNumber;
+	}
+
+	public void setPayPeriodWeekNumber(BigDecimal payPeriodWeekNumber) {
+		this.payPeriodWeekNumber = payPeriodWeekNumber;
 	}
 }
