@@ -311,6 +311,7 @@ public class ConsumerProcessService {
 		ObjectMapper mapper = new ObjectMapper();
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		Long invoiceGroupId = null;
+		String invoiceGroupIdsSubmitRpt = "";
 		InvoiceGroupDto invGrpDto = new InvoiceGroupDto();
 		Long batchId = null;
 		Long payrolInptId = 0L;
@@ -544,7 +545,7 @@ public class ConsumerProcessService {
 				}
 			}  else if(type.equals(ApplicationConstants.QUEUE_TYPE_SUBMIT_REPORT)) {
 				SubmitReportDataDto submitReportDataDto = mapper.readValue(messageData, SubmitReportDataDto.class);
-				invoiceGroupId = Long.parseLong(submitReportDataDto.getInvoiceGroupIds());
+				invoiceGroupIdsSubmitRpt = submitReportDataDto.getInvoiceGroupIds();
 				List<InvoiceGroupDataDto> wiredDeductionInvGroudps = invoiceDao.getInvoicegroupForWiredDeductions(submitReportDataDto.getInvoiceGroupIds());
 				commonDao.saveAPILog(methodName, "SubmitReportQueue", "Process Started for Submit report " ,submitReportDataDto.getUpdatedBy().toString());
 				if (wiredDeductionInvGroudps != null && !wiredDeductionInvGroudps.isEmpty()) {
@@ -632,7 +633,9 @@ public class ConsumerProcessService {
 			}
 			if(message != null) {
 				message.acknowledge();
-				commonDao.saveAPILog(methodName, "messageAcknowledge", "Message Id before acknowledging in processconsumer by type for "+type+" queuefor id: "+(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? "payrollInptId:"+payrolInptId.toString() : (type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_PAIDGROSS) ? "timecardHeaderId:"+timecardHeaderId :  "invoiceGroupId:"+invoiceGroupId ))+" "+ message.getJMSMessageID(),null);
+				commonDao.saveAPILog(methodName, "messageAcknowledge", "Message Id before acknowledging in processconsumer by type for "+type+" queuefor id: "+(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? "payrollInptId:"+payrolInptId.toString() : (type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_PAIDGROSS) ? "timecardHeaderId:"+timecardHeaderId : type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_SUBMIT_REPORT)
+						? "Invoice group Ids:" + invoiceGroupIdsSubmitRpt
+						:  "invoiceGroupId:"+invoiceGroupId ))+" "+ message.getJMSMessageID(),null);
 				//logger.debug("Message Id before acknowledging in processconsumer by type" + message.getJMSMessageID());
 			}
 			}
@@ -644,9 +647,21 @@ public class ConsumerProcessService {
 		} catch (Exception e) {
 			if(message != null) {
 				message.acknowledge();
-				commonDao.saveAPILog(methodName, "EXCEPTION", "Exception in "+type+" queue process for id "+(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? "payrollInptId:"+payrolInptId.toString() : (type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_PAIDGROSS) ? "timecardHeaderId:"+timecardHeaderId :  "invoiceGroupId:"+invoiceGroupId )) +" due to : "+e.getMessage(), null);
+				commonDao.saveAPILog(methodName, "EXCEPTION", "Exception in "+type+" queue process for id "+ (type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD)
+						? "payrollInptId:" + payrolInptId.toString()
+						: type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_PAIDGROSS)
+						? "timecardHeaderId:" + timecardHeaderId
+						: type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_SUBMIT_REPORT)
+						? "Invoice group Ids:" + invoiceGroupIdsSubmitRpt
+						: "invoiceGroupId:" + invoiceGroupId) +" due to : "+e.getMessage() + e.getClass().getName(), null);
 				//logger.debug("Message Id before acknowledging in processconsumer by type exception" + message.getJMSMessageID());
-				commonDao.saveAPILog(methodName, "EXCEPTION", "Message Id before acknowledging in processconsumer by type in "+type+" queue process for id: "+(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? "payrollInptId:"+payrolInptId.toString() : (type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_PAIDGROSS) ? "timecardHeaderId:"+timecardHeaderId :  "invoiceGroupId:"+invoiceGroupId ))+" is "+ message.getJMSMessageID() ,null);
+				commonDao.saveAPILog(methodName, "EXCEPTION", "Message Id before acknowledging in processconsumer by type in "+type+" queue process for id: "+(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD)
+						? "payrollInptId:" + payrolInptId.toString()
+						: type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_PAIDGROSS)
+						? "timecardHeaderId:" + timecardHeaderId
+						: type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_SUBMIT_REPORT)
+						? "Invoice group Ids:" + invoiceGroupIdsSubmitRpt
+						: "invoiceGroupId:" + invoiceGroupId)+" is "+ message.getJMSMessageID() ,null);
 			}
 			if(e.getMessage() != null && !e.getMessage().isEmpty() && type.equalsIgnoreCase("TIMECARD")) {
 				String toAddresses = environment.getProperty("CAPSPAY_DEV_EMAIL");
@@ -676,7 +691,8 @@ public class ConsumerProcessService {
 					if (!"PROD".equals(serverEnvironment)) {
 						environmentName = " in "+serverEnvironment;
 					}
-					String subject = "Invoice Group Id " + invoiceGroupId + " Errored "+environmentName;
+					String subject = "Invoice Group Id " + invoiceGroupId != null ? invoiceGroupId.toString() : type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_SUBMIT_REPORT)
+							? "Invoice group Ids:" + invoiceGroupIdsSubmitRpt : ""  + " Errored "+environmentName;
 			        if (e.getMessage().contains("has been locked") && e.getMessage().contains("while generating the next check sequence")) {
 						subject = "Invoice Group Id " + invoiceGroupId + " Errored (Bank Locked) "  + environmentName;
 					}
@@ -685,28 +701,13 @@ public class ConsumerProcessService {
 					msg.append("\n\nThanks\nCapsPay Team");
 					emailService.sendEmail(toAddresses, ccAddresses, subject, msg.toString());
 				}
-//			else if(e.getMessage() != null && !e.getMessage().isEmpty() && type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_PAIDGROSS)) {
-//					String toAddresses = environment.getProperty("CAPSPAY_DEV_EMAIL");
-//					String ccAddresses = EMPTY_STRING;
-//					StringBuilder msg = new StringBuilder();
-//					ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
-//					String serverEnvironment = resource.getString("serverEnvironment");
-//					String environmentName = "";
-//					if (!"PROD".equals(serverEnvironment)) {
-//						environmentName = " in "+serverEnvironment;
-//					}
-//					String subject = "Timecard Header Id " + timecardHeaderId + " Errored "+environmentName;
-//					msg.append("Hi,\n\nTimecard Header Id " ).append( timecardHeaderId ) .append(" is Errored in ").append( type ).append(" Process" ).append("\n" );
-//					msg.append(e.getMessage()).append(" \n");
-//					msg.append(e).append(" \n");
-//					msg.append("\n\nThanks\nCapsPay Team");
-//					emailService.sendEmail(toAddresses, ccAddresses, subject, msg.toString());
-//				}
 			if(invoiceGroupId != null) {
 				gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.ERRORED);
 			} else {
 				//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-				 commonDao.saveAPILog(methodName, type, "Exception in Class for id: "+(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? "payrollInptId:"+payrolInptId.toString() : (type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_PAIDGROSS) ? "timecardHeaderId:"+timecardHeaderId :  "invoiceGroupId:"+invoiceGroupId ))+" is "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), null);
+				 commonDao.saveAPILog(methodName, type, "Exception in Class for id: "+(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? "payrollInptId:"+payrolInptId.toString() : (type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_PAIDGROSS) ? "timecardHeaderId:"+timecardHeaderId : type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_SUBMIT_REPORT)
+						 ? "Invoice group Ids:" + invoiceGroupIdsSubmitRpt
+						 : "invoiceGroupId:"+invoiceGroupId ))+" is "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), null);
 			}
 		}
 		
