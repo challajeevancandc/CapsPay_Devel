@@ -177,6 +177,9 @@ public class BatchController extends ErrorHandlingController {
 				return batchDto;
 			}
 			batchDto = batchService.saveOrUpdateBatch(batchDto);
+			if(batchDto.getDeleted()==1){
+				action="Delete";
+			}
 			Map<String, Object> input = new HashMap<String, Object>();
 			input.put("batchId", batchDto.getBatchId());
 			input.put("action", action);
