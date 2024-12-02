@@ -973,6 +973,34 @@ DECLARE @json NVARCHAR(MAX)='[
     {
         "country": "Zimbabwe",
         "currency_code": "ZWD"
+    },
+    {
+        "country": "France, Metropolitan",
+        "currency_code": "EUR"
+    },
+    {
+        "country": "Pitcairn",
+        "currency_code": "NZD"
+    },
+    {
+        "country": "Taiwan, Province of China",
+        "currency_code": "TWD"
+    },
+    {
+        "country": "Yugoslavia",
+        "currency_code": "YUM"
+    },
+    {
+        "country": "Zaire",
+        "currency_code": "ZRN"
+    },
+    {
+        "country": "Kosovo",
+        "currency_code": "EUR"
+    },
+    {
+        "country": "Saint Barthelemy",
+        "currency_code": "EUR"
     }
 ]'
  
@@ -1968,6 +1996,34 @@ DECLARE @json NVARCHAR(MAX)='[
     {
         "country": "Zimbabwe",
         "abbreviation": "ZW"
+    },
+    {
+        "country": "France, Metropolitan",
+        "abbreviation": "FX"
+    },
+    {
+        "country": "Macau",
+        "abbreviation": "MO"
+    },
+    {
+        "country": "Taiwan, Province of China",
+        "abbreviation": "TW"
+    },
+    {
+        "country": "Yugoslavia",
+        "abbreviation": "YU"
+    },
+    {
+        "country": "Zaire",
+        "abbreviation": "ZR"
+    },
+    {
+        "country": "Kosovo",
+        "abbreviation": "XK"
+    },
+    {
+        "country": "Saint Barthelemy",
+        "abbreviation": "BL"
     }
 ]'
  
