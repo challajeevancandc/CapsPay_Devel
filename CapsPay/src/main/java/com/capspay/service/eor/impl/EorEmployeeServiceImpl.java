@@ -4844,7 +4844,6 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 
 	public void createW9Employee(W9FormDto w9FormData, EmployeeFormDataDto employeeFormDataDto, Integer fileInputId, Long batchId, PayrollInput w9PayrollInput, PayrollInput i9PayrollInput) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		batchDao.saveFileReviewLog(fileInputId, "W9 Create Started:" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
 		DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
 		// Get the date today using Calendar object.
 		Date today = Calendar.getInstance().getTime();
@@ -4863,6 +4862,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					middleName = employeeNameDetails.getMiddleInitial();
 				}
 			}
+			batchDao.saveFileReviewLog(fileInputId, "W9 Create Started:" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
 			EorEmployeeDataDto eorEmployeeDataDto = new EorEmployeeDataDto();
 			List<Map<String, Object>> eorEmployeeDetails = this.getEorEmployeeDetailsForAutomation(w9FormData.getEorId(), lastName, firstName, w9FormData.getSsn(), w9FormData.getEmployeeTypeId(), null, null, null, null, null);
 			if (eorEmployeeDetails != null && eorEmployeeDetails.size() > 0) {
