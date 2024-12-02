@@ -83,7 +83,7 @@ GROUP BY Msg
 ORDER BY 3 DESC
 
 
-SELECT 'all other' AS category,Method_Name,Step,COUNT(*)
+SELECT 'all other(excl hae)' AS category,Method_Name,Step,COUNT(*)
 FROM CapsPay.API_Log WITH (NOLOCK)
 WHERE  Msg LIKE '%Exception%'
 AND Created_On>=@datetime
@@ -95,7 +95,7 @@ ORDER BY 4 DESC
 
 
 
-SELECT 'all other' AS category, Msg,COUNT(*)
+SELECT 'all other(excl hae)' AS category, Msg,COUNT(*)
 FROM CapsPay.API_Log WITH (NOLOCK)
 WHERE Msg LIKE '%Exception%'
 AND Created_On>=@datetime
@@ -116,8 +116,82 @@ AND Msg NOT LIKE '%File not avaliable in IPCP%'
 and Msg NOT LIKE '%cannot be processed because no timecards were found in the staging tables%'
 AND Msg NOT LIKE '%RedisDAOImpl.java:65%'
 AND Msg NOT LIKE '%NullPointerException%'
+AND Msg NOT LIKE '%ExpiredJwtException: JWT expired at%'
+AND Msg NOT LIKE '%Address Validation error: the Location is for the state of%'
+AND Msg NOT LIKE '%ArrayIndexOutOfBoundsException%'
+AND Msg NOT LIKE '%Client is neither Onboarded to Studio+ nor Enabled for Automation for project id%'
+AND Msg NOT LIKE '%cannot be processed because no timecards were found in the staging tables.%'
 GROUP BY Msg
 ORDER BY 3 DESC
+
+
+SELECT 'Expired tokens' AS category, Msg,COUNT(*)
+FROM CapsPay.API_Log WITH (NOLOCK)
+WHERE Msg LIKE '%Exception%'
+AND Created_On>=@datetime
+AND (@enddatetime IS NULL OR Created_On<=@enddatetime)
+AND Msg LIKE '%ExpiredJwtException: JWT expired at%'
+GROUP BY Msg
+ORDER BY 3 DESC
+
+SELECT 'Symmetry service is down' AS category, Msg,COUNT(*)
+FROM CapsPay.API_Log WITH (NOLOCK)
+WHERE Msg LIKE '%Exception%'
+AND Created_On>=@datetime
+AND (@enddatetime IS NULL OR Created_On<=@enddatetime)
+AND Msg LIKE '%Symmetry service is down%'
+GROUP BY Msg
+ORDER BY 3 DESC
+
+SELECT 'ArrayIndexOutOfBoundsException' AS category, Msg,COUNT(*)
+FROM CapsPay.API_Log WITH (NOLOCK)
+WHERE Msg LIKE '%Exception%'
+AND Created_On>=@datetime
+AND (@enddatetime IS NULL OR Created_On<=@enddatetime)
+AND Msg LIKE '%ArrayIndexOutOfBoundsException%'
+GROUP BY Msg
+ORDER BY 3 DESC
+
+SELECT 'StringIndexOutOfBoundsException' AS category, Msg,COUNT(*)
+FROM CapsPay.API_Log WITH (NOLOCK)
+WHERE Msg LIKE '%Exception%'
+AND Created_On>=@datetime
+AND (@enddatetime IS NULL OR Created_On<=@enddatetime)
+AND Msg LIKE '%StringIndexOutOfBoundsException%'
+GROUP BY Msg
+ORDER BY 3 DESC
+
+
+DECLARE @datetime DATETIME='01/01/2024 22:00:00'
+DECLARE @enddatetime DATETIME='12/05/2024 22:00:00'
+DECLARE @lastHowManyMonths INT=3
+DECLARE @latencyCriteria INT=30
+
+SELECT 'truncated' AS category, Msg,COUNT(*)
+FROM CapsPay.API_Log WITH (NOLOCK)
+WHERE Msg LIKE '%Exception%'
+AND Created_On>=@datetime
+AND (@enddatetime IS NULL OR Created_On<=@enddatetime)
+AND Msg LIKE '%truncated%'
+GROUP BY Msg
+ORDER BY 3 DESC
+
+
+DECLARE @datetime DATETIME='01/01/2024 22:00:00'
+DECLARE @enddatetime DATETIME='12/05/2024 22:00:00'
+DECLARE @lastHowManyMonths INT=3
+DECLARE @latencyCriteria INT=30
+
+SELECT 'TooManyResultsException' AS category, Msg,COUNT(*)
+FROM CapsPay.API_Log WITH (NOLOCK)
+WHERE Msg LIKE '%Exception%'
+AND Created_On>=@datetime
+AND (@enddatetime IS NULL OR Created_On<=@enddatetime)
+AND Msg LIKE '%TooManyResultsException%'
+GROUP BY Msg
+ORDER BY 3 DESC
+
+
 
 
 --Connection has already been closed
@@ -165,3 +239,16 @@ AND DATEDIFF(SECOND,pinp.Created_On,pinp.Updated_On)>=@latencyCriteria
 AND pinp.Payroll_Input_Source NOT IN ('IPCP','40299')
 AND pinp.Payroll_Input_Type!='TIMECARD_REVIEW'
 ORDER BY pinp.Payroll_Input_Type,pinp.Payroll_Input_Source ASC, elapsedtimeinsec DESC
+
+
+
+
+SELECT *
+FROM CapsPay.API_Log WITH (NOLOCK)
+WHERE Msg LIKE '%StringIndexOutOfBoundsException%'
+
+
+SELECT *
+FROM CapsPay.API_Log WITH (NOLOCK)
+WHERE API_Log_Id<=72244859
+and API_Log_Id>=72244859-50
