@@ -488,8 +488,15 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		isDeleted = timecardDao.deleteTimecards(updateUser, timecardHeaderIds, isOverriden);
 		if (isDeleted != null && isDeleted == 1) {
 			timecardDto.setErrorMessage("deleted");
+		} else {
+			timecardDto.setErrorMessage("Cannot be deleted");
+		}
+		List<Long> timCardIdList = Arrays.stream(timecardHeaderIds.split(","))
+				.map(s -> Long.parseLong(s.replaceAll("'", "").trim()))
+				.collect(Collectors.toList());
+		for (Long timeCard : timCardIdList) {
 			Map<String, Object> input = new HashMap<String, Object>();
-			input.put("timecardHeaderId", timecardHeaderIds);
+			input.put("timecardHeaderId", timeCard);
 			input.put("action", "Delete");
 			CompletableFuture.runAsync(() -> {
 				try {
@@ -498,8 +505,6 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 					logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 				}
 			});
-		} else {
-			timecardDto.setErrorMessage("Cannot be deleted");
 		}
 		return timecardDto;
 	}
