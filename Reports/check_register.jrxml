@@ -847,7 +847,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textFieldExpression><![CDATA[$F{unionLocal}]]></textFieldExpression>
 				</textField>
 				<textField isBlankWhenNull="true">
-					<reportElement uuid="cf125276-57e6-4aa1-ad5b-ea5b0076732f" x="601" y="0" width="40" height="12"/>
+					<reportElement uuid="cf125276-57e6-4aa1-ad5b-ea5b0076732f" x="604" y="0" width="37" height="12"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>
