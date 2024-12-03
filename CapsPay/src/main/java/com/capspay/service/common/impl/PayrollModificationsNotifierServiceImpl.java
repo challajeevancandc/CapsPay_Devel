@@ -64,9 +64,8 @@ public class PayrollModificationsNotifierServiceImpl implements PayrollModificat
             RestTemplate restTemplate = new RestTemplate();
             response = restTemplate.exchange(apiUrlWithParams, HttpMethod.POST, requestEntity, String.class).getBody();
             logger.info("callNotifierApi - response : " + response);
-            commonDao.saveAPILog("sendtoNotifierApi ","Response for "+payrolModifyDetails.get("action")+" - "+payrolModifyDetails.get("entity"), "response ="+response , payrolModifyDetails.get("payrollUserId")+"");
             //save API LOg
-            commonDao.saveAPILog("sendtoNotifierApi","Notification sent for "+payrolModifyDetails.get("action")+" - "+payrolModifyDetails.get("entity"), "RequestParams : "+apiUrlWithParams+", requestBody ="+requestBody, payrolModifyDetails.get("payrollUserId")+"");
+            commonDao.saveAPILog("sendtoNotifierApi","Notification sent for "+payrolModifyDetails.get("action")+" - "+payrolModifyDetails.get("entity"), "RequestParams : "+apiUrlWithParams+", requestBody ="+requestBody+", response ="+response, payrolModifyDetails.get("payrollUserId")+"");
         } catch (Exception e) {
             logger.error("Exception in Class : " + e.getStackTrace()[0].getClassName() + " and Method : " + e.getStackTrace()[0].getMethodName() + " : " + e.getMessage());
             commonDao.saveAPILog(e.getStackTrace()[0].getMethodName(), "Exception in PayrollModificationsNotifierImpl", "Exception Message : " + ExceptionUtils.getStackTrace(e), payrolModifyDetails.get("payrollUserId")+"");
