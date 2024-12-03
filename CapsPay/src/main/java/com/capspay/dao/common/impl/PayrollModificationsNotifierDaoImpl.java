@@ -80,7 +80,11 @@ public class PayrollModificationsNotifierDaoImpl implements PayrollModifications
                     commonDao.saveAPILog("payrollModificationsNotifier ", "PayrollNotifications Client", "ProjectLocation SouceDetails = " + payrolModifySouceDetails, "");
                 } else if (payrolModifyDetails.containsKey("timecardHeaderId") && !"".equals(payrolModifyDetails.get("timecardHeaderId") + "")) {
                     entityId = (Long) payrolModifyDetails.get("timecardHeaderId");
+                    if(payrolModifyDetails.containsKey("action") && payrolModifyDetails.get("action").equals("Delete")){
+                        payrolModifySouceDetails = this.getEntityUpdates(entityId, "TimecardDelete");
+                    }else{
                     payrolModifySouceDetails = this.getEntityUpdates(entityId, "Timecard");
+                    }
                     if (payrolModifySouceDetails != null && payrolModifySouceDetails.size() > 0) {
                         payrolModifySouceDetails.put("entity", "Timecard");
                     }
@@ -111,7 +115,6 @@ public class PayrollModificationsNotifierDaoImpl implements PayrollModifications
                     }
                     commonDao.saveAPILog("payrollModificationsNotifier ", "PayrollNotifications ClientEmployee", "ClientEmployee SouceDetails = " + payrolModifySouceDetails, "");
                 }
-                commonDao.saveAPILog("payrollModificationsNotifier ", "PayrollNotifications", " Size = " + payrolModifySouceDetails.size(), "");
 
                 //integrate capspayOne notification method here
                 if (payrolModifySouceDetails != null && payrolModifySouceDetails.size() > 0) {
@@ -122,7 +125,7 @@ public class PayrollModificationsNotifierDaoImpl implements PayrollModifications
             }
         } catch (Exception e) {
             logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-            commonDao.saveAPILog(e.getStackTrace()[1].getMethodName(), "PayrollNotifications Exception", "Exception Message : " + e.getStackTrace()[1].getClassName() + ":" + e.getMessage(), "");
+            commonDao.saveAPILog(e.getStackTrace()[0].getMethodName(), "PayrollNotifications Exception", "Exception Message : " + e.getStackTrace()[0].getClassName() + ":" + e.getMessage(), "");
         }
 
     }

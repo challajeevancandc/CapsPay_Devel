@@ -33,6 +33,14 @@
         WHERE tch.Timecard_Header_Id=#{tcHeaderId} AND proj.source='capspayone'  AND proj.Tenant_ID IS NOT NULL
     </select>
 
+    <select id="getTimecardDeleteUpdates" parameterType = "java.lang.Long" resultType = "java.util.Map">
+        SELECT pb.Project_Id AS projectId ,proj.proj_name AS projectName,proj.Tenant_ID AS tenantId,tch.Timecard_Header_Id AS payrollId,pb.Batch_Status AS batchStatus, tch.Tc_Automation_Tracking_Id as externalReferenceId, tch.Updated_By as payrollUserId
+        FROM CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+				 JOIN CapsPay.Pa_Batch pb WITH (NOLOCK) ON pb.Batch_Id = tch.Batch_Id AND pb.Is_Deleted=0
+            JOIN CapsPay.Cl_Project proj WITH (NOLOCK) ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
+        WHERE tch.Timecard_Header_Id=#{tcHeaderId} AND proj.source='capspayone'  and tch.is_Deleted=1   AND proj.Tenant_ID IS NOT NULL
+    </select>
+
     <select id="getProjectLocationUpdates" parameterType = "java.lang.Long" resultType = "java.util.Map">
         SELECT pl.Project_Id AS projectId,proj.proj_name AS projectName,proj.Tenant_ID AS tenantId,pl.Project_location_id AS payrollId, proj.Tenant_ID AS externalReferenceId
         FROM CapsPay.Cl_Project_Location pl WITH (NOLOCK)
