@@ -2365,7 +2365,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 												fileName = buildJasperPDF(report, cpjnParams, cpjn, isAutomated, false);
 												finalReports.put(reportOrder + fileName, invoiceGroupReport);
 											} catch (Exception e) {
-												logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 												logger.info(e.getLocalizedMessage());
 												commonDao.saveAPILog(new Throwable().getStackTrace()[0].getMethodName(),"InvoiceGroupReport",preInvoiceAudit.getInvoiceGroupId()+" : Report generation failed"+ExceptionUtils.getStackTrace(e),null);
 												continue;
@@ -2412,9 +2411,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 										fileName = buildJasperPDF(report, parameters, null, isAutomated, false);
 										finalReports.put(reportOrder + fileName, invoiceGroupReport);
 									} catch (Exception e) {
-										logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 										logger.info(e.getLocalizedMessage());
-										commonDao.saveAPILog(new Throwable().getStackTrace()[0].getMethodName(),"InvoiceGroupReport",preInvoiceAudit.getInvoiceGroupId()+" : Report generation failed",null);
+										commonDao.saveAPILog(methodName,"InvoiceGroupReport",preInvoiceAudit.getInvoiceGroupId()+" : Report generation failed"+ExceptionUtils.getStackTrace(e),preInvoiceAudit.getUpdateUser()+"");
 										continue;
 									}
 									reportOrder++;
@@ -2817,9 +2815,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 										fileName = buildJasperPDF(report, parameters, null, isAutomated, false);
 										finalReports.put(reportOrder + fileName, invoiceGroupReport);
 									} catch (Exception e) {
-										logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 										logger.info(e.getLocalizedMessage());
-										commonDao.saveAPILog(methodName,step,preInvoiceAudit.getInvoiceGroupId()+" : Report generation failed because of reason "+e.getMessage(),updateUser);
+										commonDao.saveAPILog(methodName,step,preInvoiceAudit.getInvoiceGroupId()+" : Report generation failed because of reason "+ExceptionUtils.getStackTrace(e),updateUser);
 										continue;
 									}
 									reportOrder++;
@@ -3081,10 +3078,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			try {
 				JasperFillManager.fillReportToFile(sourceFile.getAbsolutePath(), environment.getProperty("FILESERVER_TMPPATH") + printFile, fillParams, con);
 			} catch (Exception e) {
-				String msg = e.toString() + " during JasperFillManager.fillReportToFile() for report " + report.getReportName() + " in idReportGroup " + report.getReportGroupId();
+				String msg = e + " during JasperFillManager.fillReportToFile() for report " + report.getReportName() + " in idReportGroup " + report.getReportGroupId();
 				logger.error("************************* JASPER FILL MANAGER ERROR !!! ****************************");
 				logger.error(msg);
-				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				commonDao.saveAPILog(methodName,"",ExceptionUtils.getStackTrace(e),null);
 				throw new RuntimeException(msg);
 			}
 
@@ -3148,7 +3145,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			} catch (Exception e) {
 				logger.error(e.getMessage());
 				logger.error(ExceptionUtils.getStackTrace(e));
-				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				commonDao.saveAPILog(methodName,"Generate Reports",ExceptionUtils.getStackTrace(e),null);
 			}
 
 			buildStart.setEndTime();
