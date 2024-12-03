@@ -53,7 +53,7 @@ public class PayrollModificationsNotifierServiceImpl implements PayrollModificat
             String apiUrlWithParams = apiUrl + "?Entity=" + payrolModifyDetails.get("entity") +
                     "&Action="+ payrolModifyDetails.get("action") +
                     "&TenantId=" + payrolModifyDetails.get("tenantId");
-            commonDao.saveAPILog("sendtoNotifierApi ","RequestBody & apiUrlWithParams for "+payrolModifyDetails.get("action")+" - "+payrolModifyDetails.get("entity"), "apiUrlWithParams ="+apiUrlWithParams+", requestBody ="+requestBody , "");
+            commonDao.saveAPILog("sendtoNotifierApi ","RequestBody & apiUrlWithParams for "+payrolModifyDetails.get("action")+" - "+payrolModifyDetails.get("entity"), "apiUrlWithParams ="+apiUrlWithParams+", requestBody ="+requestBody , payrolModifyDetails.get("payrollUserId")+"");
 
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
@@ -64,12 +64,12 @@ public class PayrollModificationsNotifierServiceImpl implements PayrollModificat
             RestTemplate restTemplate = new RestTemplate();
             response = restTemplate.exchange(apiUrlWithParams, HttpMethod.POST, requestEntity, String.class).getBody();
             logger.info("callNotifierApi - response : " + response);
-            commonDao.saveAPILog("sendtoNotifierApi ","Response for "+payrolModifyDetails.get("action")+" - "+payrolModifyDetails.get("entity"), "response ="+response , "");
+            commonDao.saveAPILog("sendtoNotifierApi ","Response for "+payrolModifyDetails.get("action")+" - "+payrolModifyDetails.get("entity"), "response ="+response , payrolModifyDetails.get("payrollUserId")+"");
             //save API LOg
-            commonDao.saveAPILog("sendtoNotifierApi","Notification sent for "+payrolModifyDetails.get("action")+" - "+payrolModifyDetails.get("entity"), "RequestParams : "+apiUrlWithParams+", requestBody ="+requestBody, "");
+            commonDao.saveAPILog("sendtoNotifierApi","Notification sent for "+payrolModifyDetails.get("action")+" - "+payrolModifyDetails.get("entity"), "RequestParams : "+apiUrlWithParams+", requestBody ="+requestBody, payrolModifyDetails.get("payrollUserId")+"");
         } catch (Exception e) {
             logger.error("Exception in Class : " + e.getStackTrace()[0].getClassName() + " and Method : " + e.getStackTrace()[0].getMethodName() + " : " + e.getMessage());
-            commonDao.saveAPILog(e.getStackTrace()[0].getMethodName(), "Exception in PayrollModificationsNotifierImpl", "Exception Message : " + ExceptionUtils.getStackTrace(e), "");
+            commonDao.saveAPILog(e.getStackTrace()[0].getMethodName(), "Exception in PayrollModificationsNotifierImpl", "Exception Message : " + ExceptionUtils.getStackTrace(e), payrolModifyDetails.get("payrollUserId")+"");
         }
     }
 }
