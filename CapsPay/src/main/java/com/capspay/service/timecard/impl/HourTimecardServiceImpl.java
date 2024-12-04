@@ -1550,6 +1550,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							homeStateDto.setProjectId(hourTimecardDto.getProjectId());
 							homeStateDto.setEorEmployeeId(hourTimecardDto.getEorEmployeeId());
 							homeStateDto.setEorId(timecardHeaderDto.getEorId());
+							homeStateDto.setContractId(contract.getContractId());
 							homeStateDto.setUpdateUser(CommonUtil.nullCheck(timecardHeaderDto.getUpdateUser()));
 							homeStateDto = validateHomeStateForBatchDefault(homeStateDto);
 							if (homeStateDto.getIsError() == 1) {
@@ -2023,7 +2024,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							if (!locationId.isEmpty()) {
 								if (locationId.size() == 1) {
 									// Checking if location exists in contract work location
-									Map<String, Object> isLocationExistsInContractWorkLocation = hourTimecardDao.isLocationExistsInContractWorkLocation(homeState.getProjectId(), locationId.get(0));
+									Map<String, Object> isLocationExistsInContractWorkLocation = hourTimecardDao.isLocationExistsInContractWorkLocation(homeState.getProjectId(), homeState.getContractId(), locationId.get(0));
 									if (isLocationExistsInContractWorkLocation != null && !isLocationExistsInContractWorkLocation.isEmpty()) {
 										Integer setupExists = (Integer) isLocationExistsInContractWorkLocation.get("setupExists");
 										String locationCode = (String) isLocationExistsInContractWorkLocation.get("locationCode");
