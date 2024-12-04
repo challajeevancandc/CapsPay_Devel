@@ -25,6 +25,7 @@ public class HomeStateForBDDto implements Serializable {
 	private String zip;
 	private Integer eorId;
 	private String city;
+	private Integer contractId;
 	
 	public Integer getProjectLocationId() {
 		return projectLocationId;
@@ -143,5 +144,13 @@ public class HomeStateForBDDto implements Serializable {
 
 	public void setCity(String city) {
 		this.city = city;
+	}
+
+	public Integer getContractId() {
+		return contractId;
+	}
+
+	public void setContractId(Integer contractId) {
+		this.contractId = contractId;
 	}
 }
