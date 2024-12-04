@@ -678,7 +678,6 @@ public class ConsumerProcessService {
 				message.acknowledge();
 				commonDao.saveAPILog(methodName, "EXCEPTION", "Exception in "+type+" queue process for id "+(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? "payrollInptId:"+payrolInptId.toString() : (type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_PAIDGROSS) ? "timecardHeaderId:"+timecardHeaderId :  "invoiceGroupId:"+invoiceGroupId )) +" due to : "+e.getMessage(), null);
 				//logger.debug("Message Id before acknowledging in processconsumer by type exception" + message.getJMSMessageID());
-				commonDao.saveAPILog(methodName, "EXCEPTION", "Message Id before acknowledging in processconsumer by type in "+type+" queue process for id: "+(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? "payrollInptId:"+payrolInptId.toString() : (type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_PAIDGROSS) ? "timecardHeaderId:"+timecardHeaderId :  "invoiceGroupId:"+invoiceGroupId ))+" is "+ message.getJMSMessageID() ,null);
 			}
 			if(e.getMessage() != null && !e.getMessage().isEmpty() && type.equalsIgnoreCase("TIMECARD")) {
 				String toAddresses = environment.getProperty("CAPSPAY_DEV_EMAIL");
