@@ -2764,7 +2764,7 @@ WHERE tc.firstName IS NULL AND tc.isfirstlastname=0
 		-- Assuming @P_User_Id is a parameter you pass in
 		
 		UPDATE occ
-		SET occ.Pay_Rate = tc.dmnegotiationRate,
+		SET occ.Pay_Rate = ISNULL(tc.dmnegotiationRate,tc.negotiationRate),
 		    occ.Distant_Pay_Rate = 0,
 		    occ.Rate_Units = tc.rateUnit,
 		    occ.Hourly_Pay_Rate = tc.hourlyPayRate,
@@ -3491,7 +3491,7 @@ JOIN CapsPay.Em_Project_Employee proj_emp
                    tc.gridIndex AS G_Day_Of_Week,
                    NULL AS G_Work_Day_Num,
                    tc.workStatus AS Work_Status,
-                   tc.dmnegotiationRate AS Pay_Rate,
+                   ISNULL(tc.dmnegotiationRate,tc.negotiationRate) AS Pay_Rate,
                    hourlyPayRate AS Hourly_Pay_Rate,
                    NULL AS Ot_Premium_Based_On,
                    hourlyOTRate AS Hourly_Ot_Rate,
@@ -3637,7 +3637,7 @@ JOIN CapsPay.Em_Project_Employee proj_emp
                 tcd.G_Day_Of_Week = tk.gridIndex,
 				tcd.Work_Status = tk.workStatus,
 				tcd.G_Work_Zone = tk.workZone,
-                tcd.Pay_Rate = dmnegotiationRate,
+                tcd.Pay_Rate = ISNULL(tk.dmnegotiationRate,tk.negotiationRate),
              --   tcd.Hourly_Pay_Rate = hourlyPayRate,
             --    tcd.Hourly_Ot_Rate = hourlyOTRate,
                 tcd.G_Guarantee_Hours = ISNULL(tk.dmguaranteeHours,tk.guaranteeHours),
