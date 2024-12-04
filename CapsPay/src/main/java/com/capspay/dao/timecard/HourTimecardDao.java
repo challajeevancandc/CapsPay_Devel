@@ -109,6 +109,6 @@ public interface HourTimecardDao {
 
 	void deletingExistingTchNotes(Long ParentKey,String userId);
 
-	Map<String, Object> isLocationExistsInContractWorkLocation (Integer projectId, Integer locationId);
+	Map<String, Object> isLocationExistsInContractWorkLocation (Integer projectId, Integer contractId, Integer locationId);
 }
  
