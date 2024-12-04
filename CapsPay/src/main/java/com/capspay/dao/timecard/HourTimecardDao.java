@@ -107,6 +107,6 @@ public interface HourTimecardDao {
 
 	List<ProjectLocationDto> getProjectLocationIdByZipCode (Integer projectId, String zip);
 
-	Map<String, Object> isLocationExistsInContractWorkLocation (Integer projectId, Integer locationId);
+	Map<String, Object> isLocationExistsInContractWorkLocation (Integer projectId, Integer contractId, Integer locationId);
 }
  
