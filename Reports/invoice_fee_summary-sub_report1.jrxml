@@ -281,9 +281,7 @@ new BigDecimal(0)
 				<textFieldExpression><![CDATA[$F{state}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="68bb3dfd-b7a6-479b-a09c-c6114708fc6e" x="428" y="1" width="33" height="10">
-					<printWhenExpression><![CDATA[$F{item_description}.equals("POSTAGE") || $F{rate_count}.compareTo(new Long(1)) != 0 ? false : true]]></printWhenExpression>
-				</reportElement>
+				<reportElement uuid="68bb3dfd-b7a6-479b-a09c-c6114708fc6e" x="428" y="1" width="33" height="10"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="5"/>
 				</textElement>
