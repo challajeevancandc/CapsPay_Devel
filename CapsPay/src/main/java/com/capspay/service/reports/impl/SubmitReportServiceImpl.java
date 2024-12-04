@@ -2528,24 +2528,27 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						if (preInvoiceAudit.getIsSubmitReport() == 0) {
 							gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.PROCESSED);
 						}
-					
 						try {
 							// Client disk export 
 							if (StringUtils.isNotBlank(clientDiskFromat) && invoiceGroup.getIsFinalized() == 1 && invoiceGroup.getIsCheckNumbersAssigned() == 1) {
 								List<String> invoiceList  = submitReportDao.getInvoiceNumberByIg(invoiceGroup.getInvoiceGroupId());
 								ReportComboDto clientDiskReport = submitReportDao.getReportByDiskFormat(clientDiskFromat);
-								commonDao.saveAPILog(methodName,"SubmitReportServiceImpl", "Client Disk Report with Format : "+clientDiskReport.getReportFormats() , clientDiskReport.getUserId());	
-								File eorExportDir = new File(exportDirectory);
-								File baseDir;
-								baseDir = new File(eorExportDir,clientDiskReport.getExportDirectory());
-								clientDiskReport.setDiskExport(true);
-								for (String invoiceNumber : invoiceList) {
-									parameters.put("pInvoice_from", invoiceNumber);
-									parameters.put("pInvoice_to", invoiceNumber);
-									parameters.put("reportFormat", clientDiskReport.getReportFormats());
-									parameters.put("pRptFmt", clientDiskReport.getReportFormats());
-									commonDao.saveAPILog(methodName,"SubmitReportServiceImpl", "Entered into buildStoredProcedureReport : "+invoiceGroupId , preInvoiceAudit.getUserId());
-									buildStoredProcedureReport(parameters, clientDiskReport, baseDir, exportDirectory, true);
+								if(clientDiskReport != null){
+									commonDao.saveAPILog(methodName,"SubmitReportServiceImpl", "Client Disk Report with Format : "+clientDiskReport.getReportFormats() , clientDiskReport.getUserId());
+									File eorExportDir = new File(exportDirectory);
+									File baseDir;
+									baseDir = new File(eorExportDir,clientDiskReport.getExportDirectory());
+									clientDiskReport.setDiskExport(true);
+									for (String invoiceNumber : invoiceList) {
+										parameters.put("pInvoice_from", invoiceNumber);
+										parameters.put("pInvoice_to", invoiceNumber);
+										parameters.put("reportFormat", clientDiskReport.getReportFormats());
+										parameters.put("pRptFmt", clientDiskReport.getReportFormats());
+										commonDao.saveAPILog(methodName,"SubmitReportServiceImpl", "Entered into buildStoredProcedureReport : "+invoiceGroupId , preInvoiceAudit.getUserId());
+										buildStoredProcedureReport(parameters, clientDiskReport, baseDir, exportDirectory, true);
+									}
+								}else{
+									commonDao.saveAPILog(methodName,"SubmitReportServiceImpl", "Client Disk Report not found for Client Disk Fromat : "+clientDiskFromat,preInvoiceAudit.getUserId());
 								}
 							}
 						} catch (Exception e) {
