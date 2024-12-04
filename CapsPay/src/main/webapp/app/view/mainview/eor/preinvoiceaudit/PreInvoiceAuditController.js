@@ -887,7 +887,8 @@ onSaveAutoClick : function() {
 						var currentDay = today.getFullYear() + '-' + ((today.getMonth() + 1) < 10 ? '0' + (today.getMonth() + 1) : (today.getMonth() + 1)) + '-' + (today.getDate() < 10 ? '0' + today.getDate() : today.getDate());
 						var status = selectRecord.get('invoiceGroupStatus').toUpperCase();
 						if ((status != 'ERRORED') && (checkPrintDate == '' || checkPrintDate == currentDay ) && isAutoMode == 'Y'  && invoiceGroupId != null){
-							isFinalized = Helper.getInvoiceGroupFinalizeStatus(invoiceGroupId);
+							//isFinalized = Helper.getInvoiceGroupFinalizeStatus(invoiceGroupId);
+							isFinalized = 0;
 							if (isFinalized == 1){
 								//var record = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0];
 								selectRecord = invoiceListStore.getAt(index);
