@@ -36,7 +36,6 @@ AS
 	  DECLARE @V_Paysheet_Rows INT
 	  --DECLARE @V_inv_total INT
 
-			--BEGIN TRANSACTION UNFINALIZED;
       BEGIN Try
           IF @P_Invoice_Group_Id IS NULL
               OR @P_User_Id IS NULL
@@ -298,19 +297,16 @@ FROM
     WHERE pb.Batch_Type = 'PensionOnly'
 )
 BEGIN
-PRINT 1
 
-    --DECLARE @P_Row_Count_Op INT;
-    --EXEC CapsPay.usp_unconsol_invoice_group @P_Invoice_Group_Id = @P_Invoice_Group_Id, -- bigint
-    --                                        @P_User_Id = @P_User_Id,                   -- int
-    --                                        @P_Row_Count_Op = @P_Row_Count_Op OUTPUT;  -- int
+    DECLARE @P_Row_Count_Op INT;
+    EXEC CapsPay.usp_unconsol_invoice_group @P_Invoice_Group_Id = @P_Invoice_Group_Id, -- bigint
+                                            @P_User_Id = @P_User_Id,                   -- int
+                                            @P_Row_Count_Op = @P_Row_Count_Op OUTPUT;  -- int
 END;
---COMMIT TRANSACTION UNFINALIZED;
  END Try
 
-       BEGIN CATCH       
-        --ROLLBACK TRANSACTION UNFINALIZED;
-		THROW;
+      BEGIN Catch
+          THROW 1, @V_Error_Msg, 1;
       END Catch;
   END
 
