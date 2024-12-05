@@ -346,12 +346,7 @@
 	</select>
 	
 	<update id="updatingReportIdAndReportGroupId" parameterType="java.util.Map">
-		UPDATE ps
-		SET ps.Report_Id = #{reportId},
-		    ps.Report_Group_Id = #{reportGroupId}
-		FROM CapsPay.Ps_Pay_Sheet ps
-		WHERE ps.Invoice_Group_Id = #{invoiceGroupId}
-		      AND ps.Is_Deleted = 0;
+		EXEC CapsPay.usp_update_check_report_ids_in_pay_sheet #{invoiceGroupId},#{reportId},#{reportGroupId};
 	</update>
 
 	<update id="vacationAccrualCalculation" parameterType="java.util.Map">
