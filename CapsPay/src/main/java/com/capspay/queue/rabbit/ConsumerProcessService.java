@@ -564,6 +564,8 @@ public class ConsumerProcessService {
 			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_PAIDGROSS)) {
 				HourTimecardDto hourTimecardDto = new HourTimecardDto();
 				TimecardPaidGrossHeaderDto timecardHeaderDto = mapper.readValue(messageData, TimecardPaidGrossHeaderDto.class);
+				timecardHeaderId = timecardHeaderDto.getTimecardHeaderId();
+				updatedUser = timecardHeaderDto.getUpdateUser()+"";
 				hourTimecardDto = hourTimecardService.getUpdatedTimecardGross(timecardHeaderDto);
 				hourTimecardDto.setIsPaidGrossFlow(1);
 				if(CommonUtil.nullCheck(hourTimecardDto.getCalcError()) == 0 && hourTimecardDto.getHourTimecardGrossList() != null && !hourTimecardDto.getHourTimecardGrossList().isEmpty()) {
