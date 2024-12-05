@@ -23,7 +23,8 @@ CREATE TABLE [CapsPay].[Rp_Report_Audit]
 [Report_Group_Id] [smallint] NULL,
 [Project_Id] [int] NULL,
 [Batch_Id] [bigint] NULL,
-[Is_Error] [bit] NULL CONSTRAINT [DF_Rp_Report_Audit_Is_Error] DEFAULT ((0))
+[Is_Error] [bit] NULL CONSTRAINT [DF_Rp_Report_Audit_Is_Error] DEFAULT ((0)),
+[Exception] [VARCHAR](MAX) NULL
 ) ON [PRIMARY]
 GO
 
