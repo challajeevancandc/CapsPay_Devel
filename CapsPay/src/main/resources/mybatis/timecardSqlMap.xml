@@ -997,10 +997,13 @@
 
 	<select id="getGrossOccupationId" parameterType = "java.util.Map" resultType="java.lang.Integer">
 		SELECT tcg.Occupation_Id AS occupationId
-		FROM CapsPay.Tc_Timecard_Gross tcg WITH (NOLOCK)
-		WHERE tcg.Timecard_Header_Id = #{timecardHeaderId}
-		  AND tcg.Timecard_Gross_Id!=  #{timecardGrossId}
-		  AND tcg.Is_Deleted=0
-		ORDER BY tcg.Timecard_Gross_Id DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY
+		FROM capspay.tc_timecard_day  tcd WITH (NOLOCK)
+		JOIN capspay.Tc_Timecard_Gross tcg WITH (NOLOCK)  ON tcg.Timecard_Header_Id=tcd.Timecard_Header_Id
+			AND tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
+			AND tcg.Is_Deleted=0
+		WHERE tcd.is_deleted=0
+		  AND tcg.timecard_header_id=#{timecardHeaderId}
+		  AND tcg.Timecard_Gross_Id not in(${timecardGrossId})
+		ORDER BY tcd.Timecard_Day_Id DESC,tcg.Timecard_Gross_Id DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY
 	</select>
 </mapper>
