@@ -1,4 +1,3 @@
-
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -7,6 +6,7 @@ GO
 CREATE PROCEDURE [CapsPay].[usp_checkstub_sick_time]
 (@P_Pay_Sheet_Id BIGINT)
 AS
+
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
@@ -180,21 +180,10 @@ BEGIN
 
     );
 
-    INSERT INTO #tworking1
-    (
-        pay_sheet_id,
-        work_state,
-        city,
-        Is_Covid_Sick_Time
-    )
-    SELECT DISTINCT @V_Pay_Sheet_Id,
-           loc.Loc_State AS Work_state,
-           szip.City AS City,
-           0
-    FROM CapsPay.Ps_Pay_Sheet ps
-        INNER JOIN CapsPay.Tc_Timecard_Header tch (NOLOCK)
-            ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
-               AND tch.Is_Deleted = 0
+	;WITH grossworkstates
+	AS
+    (SELECT DISTINCT tch.Pay_Sheet_Id,ISNULL(proj_loc.State, loc.Loc_State) AS Work_State,proj_loc.Zip
+	    FROM CapsPay.Tc_Timecard_Header tch (NOLOCK)
         INNER JOIN CapsPay.tc_timecard_gross tcg (NOLOCK)
             ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
                AND tcg.Is_Deleted = 0
@@ -203,14 +192,71 @@ BEGIN
         INNER JOIN CapsPay.Su_Location loc (NOLOCK)
             ON loc.Location_Id = proj_loc.Location_Id
                AND loc.Is_Deleted = 0
-        LEFT JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping szip
-            ON szip.State = ISNULL(proj_loc.State, loc.Loc_State)
-               AND proj_loc.Zip
-               BETWEEN szip.zip_from AND szip.zip_to
-               AND szip.is_deleted = 0
-    WHERE ps.Is_Deleted = 0
-          AND ps.Pay_Sheet_Id = @V_Pay_Sheet_Id;
+    WHERE tch.Is_Deleted = 0
+          AND tch.Pay_Sheet_Id = @V_Pay_Sheet_Id),
+	expensestates
+	AS(SELECT DISTINCT tch.Pay_Sheet_Id,
+           ISNULL(proj_loc.State, loc.Loc_State) AS Work_state,
+           proj_loc.Zip
+    FROM CapsPay.Tc_Timecard_Header tch (NOLOCK)
+        INNER JOIN CapsPay.tc_expense tce (NOLOCK)
+            ON tce.Timecard_Header_Id = tch.Timecard_Header_Id
+               AND tce.Is_Deleted = 0
+        INNER JOIN CapsPay.Cl_Project_Location proj_loc (NOLOCK)
+            ON proj_loc.Project_Location_Id = tce.Project_Location_Id
+        INNER JOIN CapsPay.Su_Location loc (NOLOCK)
+            ON loc.Location_Id = ISNULL(proj_loc.Location_Id,tce.Location_Id)
+               AND loc.Is_Deleted = 0
+    WHERE tch.Is_Deleted = 0
+          AND tch.Pay_Sheet_Id = @V_Pay_Sheet_Id),
+	otherpaystates
+	AS(SELECT DISTINCT tch.Pay_Sheet_Id,
+           ISNULL(proj_loc.State, loc.Loc_State) AS Work_state,
+           proj_loc.Zip
+    FROM CapsPay.Tc_Timecard_Header tch (NOLOCK)
+        INNER JOIN CapsPay.Tc_Other_Pay tce (NOLOCK)
+            ON tce.Timecard_Header_Id = tch.Timecard_Header_Id
+               AND tce.Is_Deleted = 0
+        INNER JOIN CapsPay.Cl_Project_Location proj_loc (NOLOCK)
+            ON proj_loc.Project_Location_Id = tch.Project_Location_Id
+        INNER JOIN CapsPay.Su_Location loc (NOLOCK)
+            ON loc.Location_Id = proj_loc.Location_Id
+               AND loc.Is_Deleted = 0
+    WHERE tch.Is_Deleted = 0
+          AND tch.Pay_Sheet_Id = @V_Pay_Sheet_Id),
+		zipcity
+		AS
+        (SELECT DISTINCT ws.Pay_Sheet_Id,ws.Work_State,zip.City
+		FROM grossworkstates ws 
+		LEFT JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping zip ON ws.Zip BETWEEN zip.zip_from AND zip.zip_to
+		AND ws.Work_State=zip.State
+		and zip.is_deleted=0
+		UNION ALL
+		SELECT DISTINCT ws.Pay_Sheet_Id,ws.Work_State,zip.City
+		FROM expensestates ws 
+		LEFT JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping zip ON ws.Zip BETWEEN zip.zip_from AND zip.zip_to
+		AND ws.Work_State=zip.State
+		and zip.is_deleted=0
+		UNION ALL
+		SELECT DISTINCT ws.Pay_Sheet_Id,ws.Work_State,zip.City
+		FROM otherpaystates ws 
+		LEFT JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping zip ON ws.Zip BETWEEN zip.zip_from AND zip.zip_to
+		AND ws.Work_State=zip.State
+		and zip.is_deleted=0)
 
+    INSERT INTO #tworking1
+    (
+        pay_sheet_id,
+        work_state,
+        city,
+        Is_Covid_Sick_Time
+    )
+    SELECT DISTINCT @V_Pay_Sheet_Id,
+           zipcity.Work_State AS Work_state,
+           zipcity.City AS City,
+           0
+    FROM zipcity;
+	/*
     INSERT INTO #tworking1
     (
         pay_sheet_id,
@@ -274,7 +320,7 @@ BEGIN
                AND szip.is_deleted = 0
     WHERE ps.Is_Deleted = 0
           AND ps.Pay_Sheet_Id = @V_Pay_Sheet_Id;
-
+		  */
     INSERT INTO #accrued_hours
     SELECT psph.Client_Id,
            psph.Eor_Employee_Id,
