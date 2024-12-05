@@ -100,7 +100,7 @@ SET NOCOUNT ON
                OR   ISNULL(id.Is_Deleted, 0) != ISNULL(dd.Is_Deleted, 0)
                OR   ISNULL(id.Updated_By, 0) != ISNULL(dd.Updated_By, 0)
                OR   ISNULL(id.Updated_On, '') != ISNULL(dd.Updated_On, '')
-			   OR   ISNULL(id.Is_Exclude_From_Calculation, '') != ISNULL(dd.Is_Exclude_From_Calculation, ''));
+			   OR   ISNULL(id.Is_Exclude_From_Calculation, 0) != ISNULL(dd.Is_Exclude_From_Calculation, 0));
 END;
 
 GO
