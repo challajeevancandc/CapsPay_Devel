@@ -229,12 +229,12 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			}
 
 		} catch (Exception e) {
-			commonDao.saveAPILog("getAuthorizationStatus","AuthenticationTokenProcessingInterceptor", "Exception in getAuthorizationStatus : "+ExceptionUtils.getStackTrace(e), "");
+			//commonDao.saveAPILog("getAuthorizationStatus","AuthenticationTokenProcessingInterceptor", "Exception in getAuthorizationStatus : "+ExceptionUtils.getStackTrace(e), "");
 			//If Redis services down or any error from Redis it will use below flow
 			status = userService.authorizeUser(userDto.getSecurables(), shortURL, userDto.getSecurityUserId());
 			//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());		
 			logger.info(e.getMessage()+"|"+e.getLocalizedMessage());
-		}
+        }
 		if(status == null) {
 			logger.info("Auth user status - "+status+"|"+userDto.getUserId());
 			return false;
