@@ -113,7 +113,7 @@ public interface TimecardService {
 
 	void isFileUploaded(Long batchId) throws Exception;
 
-	Integer getGrossOccupationId(Long timecardHeaderId, Long timecardGrossId);
+	Integer getGrossOccupationId(Long timecardHeaderId, List<Long> timecardGrossId);
 
 	void updateTimeCardStatus(TimecardPaidGrossHeaderDto timecardHeaderDto, Integer queueStatus) throws Exception;
 
