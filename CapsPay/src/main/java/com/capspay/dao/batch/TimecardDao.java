@@ -126,7 +126,8 @@ public interface TimecardDao {
 
 	public ClientUserEmailDto getBatchDetailsForClientAdmin(Long batchId, Integer userId);
 
-	Integer isFileUploaded(Long batchId);
+
+    Integer getGrossOccupationId(Long timecardHeaderId,List<Long> timecardGrossId);
 
 	Integer getFileInputIdByFileName(String fileName) throws  Exception;
 	void saveTimecardHeader(TimecardHeader timecardHeader);

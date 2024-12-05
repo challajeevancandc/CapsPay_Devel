@@ -1639,6 +1639,13 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			throw new Exception("File is already uploaded for this batch");
 		}
 	}
+
+	@Override
+	public Integer getGrossOccupationId(Long timecardHeaderId,List<Long> timecardGrossId)  {
+		Integer occupationId=timecardDao.getGrossOccupationId(timecardHeaderId,timecardGrossId);
+		return occupationId;
+	}
+
 	@Override
 	@Transactional(propagation = Propagation.REQUIRED)
 	public void updateTimeCardStatus(TimecardPaidGrossHeaderDto timecardHeaderDto, Integer queueStatus) throws Exception {
