@@ -3096,12 +3096,12 @@ public class ExternalController extends ErrorHandlingController {
                             // creating an inactive mailing address row when  mailing address is Same as permanent address
                             mailingSameAsPermanentAdd.setMailingEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
                             mailingSameAsPermanentAdd.setMailingCreateDatetime(today);
-                            mailingSameAsPermanentAdd.setMailingAddressLine1(eorEmployeeDataDto.getAddressLine1());
-                            mailingSameAsPermanentAdd.setMailingAddressLine2(eorEmployeeDataDto.getAddressLine2());
-                            mailingSameAsPermanentAdd.setMailingCity(eorEmployeeDataDto.getCity());
-                            mailingSameAsPermanentAdd.setMailingState(eorEmployeeDataDto.getState());
-                            mailingSameAsPermanentAdd.setMailingCountry(eorEmployeeDataDto.getCountry());
-                            mailingSameAsPermanentAdd.setMailingZip(eorEmployeeDataDto.getZip());
+                            mailingSameAsPermanentAdd.setMailingAddressLine1(eorEmployeeDataDto.getpAddressLine1());
+                            mailingSameAsPermanentAdd.setMailingAddressLine2(eorEmployeeDataDto.getpAddressLine2());
+                            mailingSameAsPermanentAdd.setMailingCity(eorEmployeeDataDto.getpCity());
+                            mailingSameAsPermanentAdd.setMailingState(eorEmployeeDataDto.getpState());
+                            mailingSameAsPermanentAdd.setMailingCountry(eorEmployeeDataDto.getpCountry());
+                            mailingSameAsPermanentAdd.setMailingZip(eorEmployeeDataDto.getpZip());
                             mailingSameAsPermanentAdd.setMailingUpdateUser(w4FormData.getUpdateUser());
                             mailingSameAsPermanentAdd.setMailingIsLatest(0);
                             mailingSameAsPermanentAdd.setMailingEffectiveDate(effectiveDate);
