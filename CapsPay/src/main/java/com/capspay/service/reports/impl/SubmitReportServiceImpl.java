@@ -1008,6 +1008,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 		}
 		reportAudit.setException(auditRow.getException());
+		reportAudit.setError(auditRow.isError());
 		reportAudit = gtnCalculationService.saveSubmitReportAuditRow(reportAudit);
 		return results;
 
@@ -1409,6 +1410,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 		}
 		reportAudit.setException(auditRow.getException());
+		reportAudit.setError(auditRow.isError());
 		reportAudit = gtnCalculationService.saveSubmitReportAuditRow(reportAudit);
 		commonDao.saveAPILog(methodName, "End", "Build Crystal Report Completed for: "+report.getReportName() ,  null);
 		return results;
@@ -1768,6 +1770,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			IOUtils.closeQuietly(bfw);
 		}
 		reportAudit.setException(auditRow.getException());
+		reportAudit.setError(auditRow.isError());
 		reportAudit = gtnCalculationService.saveSubmitReportAuditRow(reportAudit);
 		return results;
 	 }
