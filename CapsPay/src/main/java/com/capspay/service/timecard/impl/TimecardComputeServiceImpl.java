@@ -2906,14 +2906,15 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}
 		if(crewTimeCardHtgDetails.getPrevWorkDate()!= null) {
-			Calendar currentCal = Calendar.getInstance();
-			currentCal.setTime(currentWorkDate);
-			Calendar prevCal = Calendar.getInstance();
-			prevCal.setTime(crewTimeCardHtgDetails.getPrevWorkDate());
-			int diff=currentCal.get(Calendar.DATE) - prevCal.get(Calendar.DATE);
-			diff--;
-			restTime = restTime.add(BigDecimal.valueOf(diff*24));
-            commonDao.saveAPILog(methodName,"Rest Violations", " restTime After calculating previousworkdate  "+restTime,tcd.getUpdatedBy()+"");
+			long difference_In_Time = currentWorkDate.getTime() - crewTimeCardHtgDetails.getPrevWorkDate().getTime();
+			long difference_In_Hours = ((difference_In_Time / (1000 * 60 * 60))-24);
+			restTime = restTime.add(BigDecimal.valueOf(difference_In_Hours));
+			commonDao.saveAPILog(methodName,"Rest violations", " current Work Date's time "+currentWorkDate.getTime(),tcd.getUpdatedBy()+"");
+			commonDao.saveAPILog(methodName,"Rest Violations", " previous Work Date's time "+crewTimeCardHtgDetails.getPrevWorkDate().getTime(),tcd.getUpdatedBy()+"");
+			commonDao.saveAPILog(methodName,"Rest Violations", " previousWork date "+crewTimeCardHtgDetails.getPrevWorkDate(),tcd.getUpdatedBy()+"");
+			commonDao.saveAPILog(methodName,"Rest Violations", " difference_In_Time "+difference_In_Time,tcd.getUpdatedBy()+"");
+			commonDao.saveAPILog(methodName,"Rest Violations", " difference_In_Hours "+difference_In_Hours,tcd.getUpdatedBy()+"");
+			commonDao.saveAPILog(methodName,"Rest Violations", " restTime After calculating previousworkdate  "+restTime,tcd.getUpdatedBy()+"");
 		}
 		boolean isWeeklyBandApplied = false;
 		//Check week start date and weekly band setup available then get weekly band details from below method
