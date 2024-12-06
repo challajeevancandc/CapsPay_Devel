@@ -125,13 +125,17 @@
 	
 	<select id="getEorFcrList" parameterType="java.lang.String" resultType="com.capspay.dto.gtn.GtnFcrData">
 		<![CDATA[	;WITH W2_Period_Last_Work_Date
-			AS (SELECT TOP 1
-           W2_Period_Last_Work_Date
-    		FROM CapsPay.Aa_Eor_Status
-    		WHERE (
-              Eor_Status = 'Pre-Close'
-              OR Eor_Status = 'PreClose'
-          ))
+			AS (SELECT
+					W2_Period_Last_Work_Date
+				FROM
+					CapsPay.Aa_Eor_Status
+				WHERE
+					(
+						Eor_Status = 'Pre-Close'
+							OR Eor_Status = 'PreClose'
+						)
+				ORDER BY
+					Updated_On DESC OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY)
 		SELECT State_Num AS state,
        Rate AS rateFCR
 		FROM CapsPay.Pr_Futa_Credit_Reduction_Billing pfcrb WITH (NOLOCK)
