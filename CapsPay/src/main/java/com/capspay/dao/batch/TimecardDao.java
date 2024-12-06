@@ -126,6 +126,7 @@ public interface TimecardDao {
 
 	public ClientUserEmailDto getBatchDetailsForClientAdmin(Long batchId, Integer userId);
 
+	Integer isFileUploaded(Long batchId);
 
     Integer getGrossOccupationId(Long timecardHeaderId,List<Long> timecardGrossId);
 
