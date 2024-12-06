@@ -345,12 +345,10 @@
 		EXEC CapsPay.usp_invoice_group_bank_validation #{invoiceGroupId}
 	</select>
 	
-	<select id="getPaysheetIdByInvoiceGroupId" parameterType="java.lang.Long" resultType="java.lang.Long">
-		SELECT ps.Pay_Sheet_Id
-		FROM CapsPay.Ps_Pay_Sheet ps
-		WHERE ps.Invoice_Group_Id = #{invoiceGroupId}
-		  AND ps.Is_Deleted = 0;
-	</select>
+
+	<update id="updatingReportIdAndReportGroupId" parameterType="java.util.Map">
+		EXEC CapsPay.usp_update_check_report_ids_in_pay_sheet #{invoiceGroupId},#{reportId},#{reportGroupId};
+	</update>
 
 	<update id="vacationAccrualCalculation" parameterType="java.util.Map">
 		EXEC capspay.usp_vacation_Accrual_Calculation #{invoiceGroupId}, #{updatedBy};

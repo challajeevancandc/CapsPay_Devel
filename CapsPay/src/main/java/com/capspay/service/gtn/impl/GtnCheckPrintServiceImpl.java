@@ -469,15 +469,19 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 						checkPrintParams.put("pReportId","13");
 					}
 					checkPrintParams.put("isReprint", job.getIsReprintChecks()+"");
-					//Updating reportId & reportGroupId into Ps_Pay_Sheet table 
-					checkPrintDao.updatingReportIdAndReportGroupId(job.getInvoiceGroupId(), report.getReportId(), report.getReportGroupId(), job.getUserId());
+
+					//Updating reportId & reportGroupId into Ps_Pay_Sheet table
+					checkPrintDao.updatingReportIdAndReportGroupId(job.getInvoiceGroupId(), report.getReportId(), report.getReportGroupId());
+					gtnService.saveInvoiceLog(job.getInvoiceGroupId(), job.getUserId(), "ChkRPTStart", invGrpDetails);
 					File reportFile = buildJasperCheckPdf(report, checkPrintParams, fileServerReportPath, fileServerOutPath, job.getInvoiceGroupId()+"");
-					logger.info("after buildJasperCheckPdf" + job.getInvoiceGroupId());
+					gtnService.saveInvoiceLog(job.getInvoiceGroupId(), job.getUserId(), "ChkRPTEnd", invGrpDetails);
+					//logger.info("after buildJasperCheckPdf" + job.getInvoiceGroupId());
 					if(reportFile.exists()) {
 						
 						gtnService.saveInvoiceLog(job.getInvoiceGroupId(), job.getUserId(), "ChkFileCreated", invGrpDetails);
 					}else {
-						logger.error("Check File not created"+"-"+job.getInvoiceGroupId());
+
+						gtnService.saveInvoiceLog(job.getInvoiceGroupId(), job.getUserId(), "ChkFileNotExist", invGrpDetails);
 					}
 					
 					logger.info("build check report completed"+"-"+job.getInvoiceGroupId());
