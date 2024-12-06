@@ -143,6 +143,22 @@ public class HourTimecardController extends ErrorHandlingController {
 			if (hourTimecardDto.getIsOverride() == 1) {
 				timecardService.deleteTimecards(hourTimecardDto.getUpdateUser(), hourTimecardDto.getTimecardHeaderOverridenFromId().toString(), hourTimecardDto.getIsOverride());
 			}
+			//set latest occupation to Timecard Header on gross delete
+			List<Long> dltdGrossIds = new ArrayList<Long>();
+			if (!hourTimecardDto.getHourTimecardGrossList().isEmpty()) {
+				for (HourTimecardGrossDto htgDto : hourTimecardDto.getHourTimecardGrossList()) {
+					if (htgDto !=null && htgDto.getDeleted() == 1
+							&& hourTimecardDto.getContractUnionScheduleOccupationId() != htgDto.getContractUnionScheduleOccupationId()) {
+						dltdGrossIds.add(htgDto.getTimecardGrossId());
+					}
+				}
+			}
+			if(!dltdGrossIds.isEmpty()){
+				Integer occupationId = timecardService.getGrossOccupationId(hourTimecardDto.getTimecardHeaderId(), dltdGrossIds);
+				if (CommonUtil.nullCheck(occupationId) > 0) {
+					hourTimecardDto.setOccupationId(occupationId);
+				}
+			}
 			// #6580 Changes
 			if (hourTimecardDto.getIsHomeState() == 1) {
 				HomeStateDto homeState = new HomeStateDto();

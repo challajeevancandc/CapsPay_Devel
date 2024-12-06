@@ -2,16 +2,15 @@ SET QUOTED_IDENTIFIER ON;
 GO
 SET ANSI_NULLS ON;
 GO
-CREATE OR ALTER PROCEDURE [CapsPay].[rp_invoice_ledger_condensed]
+CREATE PROCEDURE [CapsPay].[rp_invoice_ledger_condensed]
     @P_Client_Id VARCHAR(MAX),
     @P_Invoice_Date_From DATE,
-    @P_Invoice_Date_To DATE,
-    @P_Rpt_Fmt VARCHAR(50) = 'csv',
+    @P_Invoice_Date_To DATE, 
     @P_User_Id BIGINT,
     @P_Eor BIGINT
 AS
 
-----EXEC [CapsPay].[rp_invoice_ledger_Condensed] 8289,'2023-10-03','2024-10-03','csv',1,1
+----EXEC [CapsPay].[rp_invoice_ledger_Condensed] 8289,'2024-11-01','2024-11-03',10347,1
 
 --DECLARE @P_Client_Id VARCHAR(MAX) = 8289,
 --        @P_Invoice_Date_From DATE = '2024-01-03',
@@ -67,7 +66,7 @@ BEGIN
     DROP TABLE IF EXISTS #tmpExport;
     DROP TABLE IF EXISTS #tmp_client_id;
 
-    ----------------------------------------------------------------------------------------------------
+     ----------------------------------------------------------------------------------------------------
 
     -- --------------------------------------
     -- Find Clients 
@@ -1107,7 +1106,7 @@ BEGIN
            END AS Client_Name,
            ISNULL(cl.Am_Customer_Num, '') AS am_customer_num,
            CAST(inv.Invoice_Num AS VARCHAR(20)) AS Invoice_Num,
-           '' AS Proj_Name,
+           proj.proj_name AS Proj_Name,
            CapsPay.fn_group_concat_invoices(MAX(ig.Invoice_Group_Id)) AS invoice_numbers,
            CapsPay.fn_group_concat_batches(MAX(ig.Invoice_Group_Id)) AS batches,
            MIN(#tmpkeys.min_work_date) AS min_work_date,
@@ -1135,6 +1134,7 @@ BEGIN
             ON #tmpkeys.idclient_prod_job_num = cliProd.Client_Prod_Job_Num_Id
                AND cliProd.Is_Deleted = 0
     GROUP BY cl.Client_Id,
+	         proj.proj_name,
              CASE
                  WHEN ISNULL(clAddr.Production_Company, '') != '' THEN
                      clAddr.Production_Company
@@ -1242,6 +1242,7 @@ BEGIN
         [Client_Id] BIGINT,
         [am_customer_num] VARCHAR(50),
         [Client_Name] VARCHAR(100),
+		[Proj_Name] VARCHAR(100),
         [batches] VARCHAR(3000),
         [idInvoice_group] BIGINT,
         [pay_date] DATE,
@@ -1282,6 +1283,7 @@ BEGIN
            #fragg.Client_Id,
            #fragg.am_customer_num,
            #fragg.Client_Name,
+		   proj.proj_name,
            #fragg.batches,
            MIN(ig.Invoice_Group_Id) AS idInvoice_group,
            MIN(ig.Pay_Date) AS pay_date,
@@ -1355,7 +1357,8 @@ BEGIN
              #fragg.am_customer_num,
              #fragg.Client_Name,
              #fragg.batches,
-             cli.Client_Id;
+             cli.Client_Id,
+			 proj.proj_name;
 
 
 
@@ -1372,6 +1375,7 @@ BEGIN
            #fragg.Client_Id,
            #fragg.am_customer_num,
            #fragg.Client_Name,
+		   #fragg.Proj_Name,
            #fragg.batches,
            ig.Invoice_Group_Id AS idInvoice_group,
            ig.Pay_Date AS pay_date,
@@ -1427,6 +1431,7 @@ BEGIN
              #fragg.Client_Id,
              #fragg.am_customer_num,
              #fragg.Client_Name,
+			 #fragg.Proj_Name,
              #fragg.batches,
              ig.Invoice_Group_Id,
              ig.Pay_Date,
@@ -1456,6 +1461,7 @@ BEGIN
            Client_Id AS idclient,
            am_customer_num,
            Client_Name,
+		   proj_name,
            batches,
            idInvoice_group,
            pay_date,
@@ -1469,6 +1475,7 @@ BEGIN
            SUM(ISNULL(tax_FUI, 0)) AS tax_FUI,
            SUM(ISNULL(tax_SUI, 0)) AS tax_SUI,
            SUM(ISNULL(tax_other, 0)) AS tax_other,
+		   SUM(ISNULL(tax_FICA, 0)+ISNULL(tax_MEDI, 0)+ISNULL(tax_FUI, 0)+ISNULL(tax_SUI, 0)+ISNULL(tax_other, 0)) AS Total_Taxes,
            SUM(ISNULL(fee_wcomp, 0)) AS fee_wcomp,
            SUM(ISNULL(fee_phw, 0)) AS fee_phw,
            SUM(ISNULL(fee_vac, 0)) AS fee_vac,
@@ -1497,6 +1504,7 @@ BEGIN
              Client_Id,
              am_customer_num,
              Client_Name,
+			 proj_name,
              batches,
              idInvoice_group,
              pay_date,
@@ -1507,16 +1515,6 @@ BEGIN
              logo_path
     ORDER BY pay_date DESC,
              Invoice_Num DESC;
-
-
-----------------------------------------------------------------------------------------------------
----- Drop temporary tables if they exist
---DROP TABLE IF EXISTS #tmpKeys;
---DROP TABLE IF EXISTS #tmpTx;
---DROP TABLE IF EXISTS #tmpTxresult;
---DROP TABLE IF EXISTS #tmpExport;
---DROP TABLE IF EXISTS #tmp_client_id;
-----------------------------------------------------------------------------------------------------
 
 
 END;

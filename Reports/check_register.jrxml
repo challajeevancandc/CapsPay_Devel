@@ -847,7 +847,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textFieldExpression><![CDATA[$F{unionLocal}]]></textFieldExpression>
 				</textField>
 				<textField isBlankWhenNull="true">
-					<reportElement uuid="cf125276-57e6-4aa1-ad5b-ea5b0076732f" x="601" y="0" width="40" height="12"/>
+					<reportElement uuid="cf125276-57e6-4aa1-ad5b-ea5b0076732f" x="601" y="0" width="35" height="12"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>
@@ -861,8 +861,8 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textFieldExpression><![CDATA[$F{occ_description}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement uuid="706fe827-e063-4491-9fe5-33156d512997" x="529" y="0" width="72" height="12"/>
-					<textElement textAlignment="Right" verticalAlignment="Middle">
+					<reportElement uuid="706fe827-e063-4491-9fe5-33156d512997" x="529" y="0" width="75" height="12"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
 					<text><![CDATA[Withholding Period:]]></text>

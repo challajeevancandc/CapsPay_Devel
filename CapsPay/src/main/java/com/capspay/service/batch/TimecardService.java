@@ -116,7 +116,11 @@ public interface TimecardService {
 	String getTimecardDetailsByBatchId(Long batchId, Long timecardHeaderId)throws Exception;
 	void isFileUploaded(Long batchId) throws Exception;
 
+
+	Integer getGrossOccupationId(Long timecardHeaderId, List<Long> timecardGrossId);
+
 	void updateTimeCardStatus(TimecardPaidGrossHeaderDto timecardHeaderDto, Integer queueStatus) throws Exception;
 
 	void updateTimeCardStatusFirst(TimecardPaidGrossHeaderDto timecardHeaderDto, Integer queueStatus) throws Exception;
+
 }

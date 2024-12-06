@@ -417,31 +417,33 @@ public class ExternalController extends ErrorHandlingController {
     EorEmployeeDataDto saveEorEmployeeDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
         logger.info("ExternalController -> saveEorEmployeeDraftData"+CommonUtil.nullCheck(eorEmployeeDataDto.getUpdateUser()));
         String source = CommonUtil.nullCheck(eorEmployeeDataDto.getSource());
-        if(source.isEmpty()){
-            source = CommonUtil.nullCheck(eorEmployeeDataDto.getUserId());
-            if(source.isEmpty()){
-                throw new Exception(EMPTY_STRING);
-            }
-
+        if (source.isEmpty()) {
+            source = CommonUtil.nullCheck(eorEmployeeDataDto.getUpdateUser())+"";
         }
+
         ObjectMapper mapper = new ObjectMapper();
         PayrollInput payrollInput = new PayrollInput();
         payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeDataDto));
         payrollInput.setPayrollInputSource(source);
         payrollInput.setPayrollInputType("DraftData");
+        payrollInput.setIsErrored(0);
+        payrollInput.setIsProcessed(0);
         try {
+            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());
+            if (CommonUtil.nullCheck(eorEmployeeDataDto.getSource()).isEmpty()) {
+                throw new Exception(ApplicationConstants.EmptySource);
+            }
+
             eorEmployeeDataDto.setFirstName(eorEmployeeDataDto.getFirstName().toUpperCase());
             eorEmployeeDataDto.setLastName(eorEmployeeDataDto.getLastName().toUpperCase());
             eorEmployeeDataDto.setLastPayrollInputId(payrollInput.getPayrollInputId());
             eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);
             eorEmployeeDataDto = this.eorEmployeeService.saveEorEmployeeDraftData(eorEmployeeDataDto);
-            payrollInput.setIsErrored(0);
             payrollInput.setIsProcessed(1);
             payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeDataDto.getUpdateUser());
             return eorEmployeeDataDto;
         } catch (Exception e) {
             payrollInput.setIsErrored(1);
-            payrollInput.setIsProcessed(0);
             payrollInput.setException(ExceptionUtils.getStackTrace(e));
             payrollInput=payrollInputDao.saveOrUpdatePayrollInput(payrollInput, CommonUtil.nullCheck(eorEmployeeDataDto.getUpdateUser()));
             throw e;
@@ -3092,14 +3094,14 @@ public class ExternalController extends ErrorHandlingController {
                             eorEmployeeService.saveOrUpdateEorEmployeeMailingAddressByAutomation(mailingAdd);
                             commonDao.saveAPILog(methodName, "Update_W4_Employee", "Updating is latest zero to current mailing address :"+CommonUtil.nullCheck(w4FormData.getIsSameAsPermanentAddress())+" &&&& "+eorEmployeeDataDto.getMailingEorEmployeeAddressId()+" &&& **** last payroll inp: "+payrollInputId , CommonUtil.nullCheck(w4FormData.getUpdateUser()).toString());
                             // creating an inactive mailing address row when  mailing address is Same as permanent address
-                            mailingSameAsPermanentAdd.setMailingEorEmployeeId(w4FormData.getEorEmployeeId());
+                            mailingSameAsPermanentAdd.setMailingEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
                             mailingSameAsPermanentAdd.setMailingCreateDatetime(today);
-                            mailingSameAsPermanentAdd.setMailingAddressLine1(w4FormData.getAddressLine1());
-                            mailingSameAsPermanentAdd.setMailingAddressLine2(w4FormData.getAddressLine2());
-                            mailingSameAsPermanentAdd.setMailingCity(w4FormData.getCity());
-                            mailingSameAsPermanentAdd.setMailingState(w4FormData.getState());
-                            mailingSameAsPermanentAdd.setMailingCountry(w4FormData.getCountry());
-                            mailingSameAsPermanentAdd.setMailingZip(w4FormData.getZip());
+                            mailingSameAsPermanentAdd.setMailingAddressLine1(eorEmployeeDataDto.getpAddressLine1());
+                            mailingSameAsPermanentAdd.setMailingAddressLine2(eorEmployeeDataDto.getpAddressLine2());
+                            mailingSameAsPermanentAdd.setMailingCity(eorEmployeeDataDto.getpCity());
+                            mailingSameAsPermanentAdd.setMailingState(eorEmployeeDataDto.getpState());
+                            mailingSameAsPermanentAdd.setMailingCountry(eorEmployeeDataDto.getpCountry());
+                            mailingSameAsPermanentAdd.setMailingZip(eorEmployeeDataDto.getpZip());
                             mailingSameAsPermanentAdd.setMailingUpdateUser(w4FormData.getUpdateUser());
                             mailingSameAsPermanentAdd.setMailingIsLatest(0);
                             mailingSameAsPermanentAdd.setMailingEffectiveDate(effectiveDate);
@@ -3113,7 +3115,7 @@ public class ExternalController extends ErrorHandlingController {
                             commonDao.saveAPILog(methodName, "Update_W4_Employee", "adding new row as mailing address with perminant :"+CommonUtil.nullCheck(w4FormData.getIsSameAsPermanentAddress())+" &&&& "+eorEmployeeDataDto.getMailingEorEmployeeAddressId()+" &&& **** last payroll inp: "+payrollInputId , CommonUtil.nullCheck(w4FormData.getUpdateUser()).toString());
                         } catch (Exception e) {
                             eorEmployeeDataDto.setMailingAddressIsLatest(0);
-                            commonDao.saveAPILog(methodName, "Update_W4_Employee", "Updating mailing address 'is_latest' column | "+e.getMessage() +" | "+ w4FormData.getFirstName() +" | " + w4FormData.getLastName(), CommonUtil.nullCheck(w4FormData.getUpdateUser()).toString());
+                            commonDao.saveAPILog(methodName, "Update_W4_Employee", "Updating mailing address 'is_latest' column | "+ExceptionUtils.getStackTrace(e)+" | "+ w4FormData.getFirstName() +" | " + w4FormData.getLastName(), CommonUtil.nullCheck(w4FormData.getUpdateUser()).toString());
                         }
                     }
                     eorEmployeeDataDto.setMailingAddressIsLatest(0);

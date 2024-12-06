@@ -128,6 +128,9 @@ public interface TimecardDao {
 
 	Integer isFileUploaded(Long batchId);
 
+    Integer getGrossOccupationId(Long timecardHeaderId,List<Long> timecardGrossId);
+
 	Integer getFileInputIdByFileName(String fileName) throws  Exception;
 	void saveTimecardHeader(TimecardHeader timecardHeader);
+
 }

@@ -741,7 +741,7 @@ AS
           ELSE
             #tmpkeys.proj_name
         END,
-        sheet.ssn,
+        concat('xxx-xx-',RIGHT(sheet.ssn,4)),
         loan_out.fed_id
 
       --  -----------------------------------

@@ -1,8 +1,8 @@
 package com.capspay.dao.timecard;
 
 import java.math.BigDecimal;
-import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 import com.capspay.dto.timecard.FringeDto;
 import com.capspay.dto.timecard.FringeRuleDetailDto;
@@ -61,5 +61,9 @@ public interface FringeDao {
 	public TimecardFringeDayDataDto getFringeDayData(long timecardHeaderId, String workDate, Integer clientId, Integer fringeLineId);
 
 	Integer calculateFringesFor401k(Integer eorEmployeeId, Long timecardHeaderId);
+
+	Integer checkFringeableForPayType(String payTypeCode);
+
+	List<Map<String, Object>> getPartialShiftsByTimecard(Integer timecardHeaderId, Integer fringeLineId);
 
 }

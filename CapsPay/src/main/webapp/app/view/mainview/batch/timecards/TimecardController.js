@@ -211,19 +211,29 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		var isOpen = true;
 		var batchInformation = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord();
 		if (batchInformation != null) {
-			var batchStatus = me.batchStatus;
+			var batchStatus = Helper.getBatchStatusByBatchId(batchInformation.data.batchId);
 			var batchType = batchInformation.get('batchType');
 			if (!Helper.isOpen(batchStatus) || Helper.isAccrualPayoutBatch(batchType)) {
 				isOpen = false;
 				if (Helper.isAccrualPayoutBatch(batchType)) {
 					Helper.showMessage("Error", "This action is not valid for an accrual payout batch", null, Ext.MessageBox.ERROR);
 				} else {
-					Helper.showMessage("Error", "This action is not valid - the batch status is not 'open'", null, Ext.MessageBox.ERROR);
+					Ext.Msg.show({
+						title : 'Error',
+						msg : "This action is not valid - the batch status is not 'open'",
+						buttons : Ext.Msg.OK,
+						icon : Ext.MessageBox.ERROR,
+						closable: false,
+						fn : function(btn) {
+							if (btn === 'ok') {
+								me.onRefreshBtnClick();
+							}
+						}
+					});
 				}
 			}
 			return isOpen;
 		}
-
 	},
 	checkStatusOpenOnly : function() {
 		var me = this;
@@ -244,14 +254,38 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		var status = true;
 		var batchInformation = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord();
 		if (batchInformation != null) {
-			var batchStatus = me.batchStatus;
-			if (Helper.isClientUser() && batchStatus != "Completed") {
+			var batchStatus = Helper.getBatchStatusByBatchId(batchInformation.data.batchId);
+			if (Helper.isClientUser() && batchStatus.toLowerCase() != "completed") {
 				status = false;
-				Helper.showMessage("Error", "This action is not valid - the batch status is not 'completed'", null, Ext.MessageBox.ERROR);
+				Ext.Msg.show({
+					title : 'Error',
+					msg : "This action is not valid - the batch status is already 'Submitted'",
+					buttons : Ext.Msg.OK,
+					icon : Ext.MessageBox.ERROR,
+					closable: false,
+					fn : function(btn) {
+						if (btn === 'ok') {
+							me.onRefreshBtnClick();
+						}
+					}
+				});
+			} else if (!Helper.isClientUser() && batchStatus.toLowerCase() != "open") {
+				status = false;
+				Ext.Msg.show({
+					title : 'Error',
+					msg : "This action is not valid - the batch status is already 'Submitted'",
+					buttons : Ext.Msg.OK,
+					icon : Ext.MessageBox.ERROR,
+					closable: false,
+					fn : function(btn) {
+						if (btn === 'ok') {
+							me.onRefreshBtnClick();
+						}
+					}
+				});
 			}
 			return status;
 		}
-
 	},
 	// Check status to approve.
 	checkStatusToApprove : function() {
@@ -1532,7 +1566,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			var msg = "";
 			var process = "submit";
 			if (me.checkStatusToSubmit()) {
-
 				if (Helper.isClientUser()) {
 					Ext.create('Ext.window.Window', {
 						title: 'Submit batch to CAPS',
@@ -1953,18 +1986,35 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		if (me.checkBatchSelectedOrNot()) {
 			// Close timecard window if exists
 			me.closeTimecardScreenIfExists();
-			if (Helper.getBatchType().toUpperCase() == "FeeOnly".toUpperCase()) {
-				Helper.showMessage("Error", "Timecards are not allowed in Batch Type - Fee Only.", btn, Ext.MessageBox.ERROR);
-			} else {
-				if (Helper.getBatchType().toUpperCase() == "EXTRAS") {
-					me.openTimecard("-1", "-1", Helper.getBatchId(), "1DSAG", "", 0);
+			var batchInformation = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord();
+			var batchStatus = Helper.getBatchStatusByBatchId(batchInformation.data.batchId);
+			if (Helper.isOpen(batchStatus)) {
+				if (Helper.getBatchType().toUpperCase() == "FeeOnly".toUpperCase()) {
+					Helper.showMessage("Error", "Timecards are not allowed in Batch Type - Fee Only.", btn, Ext.MessageBox.ERROR);
 				} else {
-					if (Helper.isVenueClient()) {
-						me.openTimecard("-1", "-1", Helper.getBatchId(), "VENUE", "", 0);
+					if (Helper.getBatchType().toUpperCase() == "EXTRAS") {
+						me.openTimecard("-1", "-1", Helper.getBatchId(), "1DSAG", "", 0);
 					} else {
-						me.openTimecard("-1", "-1", Helper.getBatchId(), "CREW", "", 0);
+						if (Helper.isVenueClient()) {
+							me.openTimecard("-1", "-1", Helper.getBatchId(), "VENUE", "", 0);
+						} else {
+							me.openTimecard("-1", "-1", Helper.getBatchId(), "CREW", "", 0);
+						}
 					}
 				}
+			} else {
+				Ext.Msg.show({
+					title : 'Error',
+					msg : "Timecards are not allowed in Batch Status - " + batchStatus,
+					buttons : Ext.Msg.OK,
+					icon : Ext.MessageBox.ERROR,
+					closable: false,
+					fn : function(btn) {
+						if (btn === 'ok') {
+							me.onRefreshBtnClick();
+						}
+					}
+				});
 			}
 		}
 	},
@@ -2221,16 +2271,32 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		// write code for new hour card
 		var me = this;
 		if (me.checkBatchSelectedOrNot()) {
-			if (Helper.getBatchType().toUpperCase() == "FeeOnly".toUpperCase()) {
-				Helper.showMessage("Error", "Hourcards are not allowed in Batch Type - Fee Only.", btn, Ext.MessageBox.ERROR);
+			var batchInformation = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord();
+			var batchStatus = Helper.getBatchStatusByBatchId(batchInformation.data.batchId);
+			if (Helper.isOpen(batchStatus)) {
+				if (Helper.getBatchType().toUpperCase() == "FeeOnly".toUpperCase()) {
+					Helper.showMessage("Error", "Hourcards are not allowed in Batch Type - Fee Only.", btn, Ext.MessageBox.ERROR);
+				} else {
+					// Close timecard window if exists
+					me.closeTimecardScreenIfExists();
+					// open hourcard view
+					me.openTimecard("-1", "-1", Helper.getBatchId(), "HRC", "", 0);
+				}
 			} else {
-				// Close timecard window if exists
-				me.closeTimecardScreenIfExists();
-				// open hourcard view
-				me.openTimecard("-1", "-1", Helper.getBatchId(), "HRC", "", 0);
+				Ext.Msg.show({
+					title : 'Error',
+					msg : "Timecards are not allowed in Batch Status - " + batchStatus,
+					buttons : Ext.Msg.OK,
+					icon : Ext.MessageBox.ERROR,
+					closable: false,
+					fn : function(btn) {
+						if (btn === 'ok') {
+							me.onRefreshBtnClick();
+						}
+					}
+				});
 			}
 		}
-
 	},
 	onEditTimecardBtnClick : function(btn) {
 		// write code for edit timecard
@@ -4110,25 +4176,19 @@ sendAjaxRequestforAutomationTimecardReport : function(serviceUrl, paramsObject) 
 			success : function(response) {
 				try {
 					var record = Ext.util.JSON.decode(response.responseText);
-					
 					if(record.length == 1){
 						if(record[0].url == '' || record[0].url == null){
 							Ext.Msg.alert('Error','File not avaliable in IPCP for batch '+ paramsObject.batchId);	
 						}else{
-							
 							var tcUrlResult = record[0].url;
 								Helper.openURLInNewWindow(tcUrlResult);
-						}	
-						
+						}
 					}else if(record.length > 1){
 						var payrollBatchFileSelectionWindow = Ext.create('CapsPay.view.common.tcreviewbatchfileselection.TcReviewBatchFileSelection');
 						var tcReviewFileNameField = Ext.ComponentQuery.query('#tcReviewBatchFileGrid')[0];
 						var fileReviewStore = tcReviewFileNameField.getStore();
 						fileReviewStore.loadData(record);
 					}
-					
-					
-						
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();

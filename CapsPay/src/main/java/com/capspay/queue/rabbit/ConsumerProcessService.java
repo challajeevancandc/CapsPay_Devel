@@ -547,8 +547,10 @@ public class ConsumerProcessService {
 				SubmitReportDataDto submitReportDataDto = mapper.readValue(messageData, SubmitReportDataDto.class);
 				invoiceGroupIdsSubmitRpt = submitReportDataDto.getInvoiceGroupIds();
 				List<InvoiceGroupDataDto> wiredDeductionInvGroudps = invoiceDao.getInvoicegroupForWiredDeductions(submitReportDataDto.getInvoiceGroupIds());
-				commonDao.saveAPILog(methodName, "SubmitReportQueue", "Process Started for Submit report " ,submitReportDataDto.getUpdatedBy().toString());
+				commonDao.saveAPILog(methodName, "SubmitReportQueue", "Process Started for Submit report ", submitReportDataDto.getUpdatedBy().toString());
 				if (wiredDeductionInvGroudps != null && !wiredDeductionInvGroudps.isEmpty()) {
+					for (InvoiceGroupDataDto objIter : wiredDeductionInvGroudps) {
+
 					for (InvoiceGroupDataDto objIter : wiredDeductionInvGroudps) {
 						ReportParamSubmitReport reportParams = new ReportParamSubmitReport();
 						reportParams.setPOffice(null);
@@ -573,7 +575,8 @@ public class ConsumerProcessService {
 						String reportName = "TJ_WIRETRANSACTION";
 						List<ReportParamsDto> ReportParamsDtos = submitReportController.getSubmitReportParams(reportName);
 						int reportId = 0;
-						if(ReportParamsDtos!=null && !ReportParamsDtos.isEmpty()) {
+
+						if (ReportParamsDtos != null && !ReportParamsDtos.isEmpty()) {
 							reportId = ReportParamsDtos.get(0).getReportId();
 						}
 						reportParams.setReportId(reportId);
@@ -619,16 +622,16 @@ public class ConsumerProcessService {
 								commonDao.saveAPILog(methodName, "SubmitReportQueue", "Mail sent with submit report for Wire transactions with Invoice Number " + objIter.getInvoiceNumber(), submitReportDataDto.getUpdatedBy().toString());
 							}
 
-
-
-
 						} catch (JsonProcessingException e) {
-							commonDao.saveAPILog(methodName, "SubmitReportQueue", "Exception for invoice Number "+objIter.getInvoiceNumber() + " due to : "+e.getMessage(), submitReportDataDto.getUpdatedBy().toString());
+
+							commonDao.saveAPILog(methodName, "SubmitReportQueue", "Exception for invoice Number " + objIter.getInvoiceNumber() + " due to : " + e.getMessage(), submitReportDataDto.getUpdatedBy().toString());
+
 							e.printStackTrace();
 						}
 					}
 				} else {
 					commonDao.saveAPILog(methodName, "SubmitReportQueue", "No Transactions reports Available for this Invoice GroupIds " + submitReportDataDto.getInvoiceGroupIds(), submitReportDataDto.getUpdatedBy().toString());
+				}
 				}
 			}
 			if(message != null) {
