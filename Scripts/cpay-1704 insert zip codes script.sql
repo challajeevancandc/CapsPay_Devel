@@ -220768,91 +220768,114 @@ BEGIN
     BEGIN TRY
         DROP TABLE IF EXISTS #ziplocation;
         CREATE TABLE #ziplocation
-            (
-                locationid INT,
-                zip        VARCHAR(20)
-            );
+        (
+            locationid INT,
+            zip VARCHAR(20)
+        );
 
         INSERT INTO #ziplocation
+        (
+            locationid,
+            zip
+        )
+        SELECT locationId,
+               zip
+        FROM
+            OPENJSON(@json)
+            WITH
             (
-                locationid,
-                zip
+                record NVARCHAR(MAX) '$.record' AS JSON
             )
-                    SELECT
-                        locationId,
-                        zip
-                    FROM
-                        OPENJSON(@json)
-                            WITH
-                                (
-                                    record NVARCHAR(MAX) '$.record' AS JSON
-                                )
-                        --CROSS JOIN OPENJSON(record)
-                        --WITH (
-                        --locationId INT '$.record.locationId',
-                        --zip VARCHAR(20) '$.record.zip'
+            --CROSS JOIN OPENJSON(record)
+            --WITH (
+            --locationId INT '$.record.locationId',
+            --zip VARCHAR(20) '$.record.zip'
 
-                        --)
-                        OUTER APPLY
-                        OPENJSON(record)
-                            WITH
-                                (
-                                    locationId INT '$.locationId',
-                                    zip VARCHAR(20) '$.zip'
-                                );
+            --)
+            OUTER APPLY
+            OPENJSON(record)
+            WITH
+            (
+                locationId INT '$.locationId',
+                zip VARCHAR(20) '$.zip'
+            );
 
 
         BEGIN TRAN insertZip;
         INSERT INTO CapsPay.Zip_Codes
-            (
-                Zip_Code,
-                Is_Deleted,
-                Created_On,
-                Created_By
-            )
-                    SELECT DISTINCT
-                           CONCAT(
-                                     IIF(LEN(zip) = 5,
-                                         zip,
-                                         IIF(LEN(zip) = 4,
-                                          '0',
-                                          IIF(LEN(zip) = 3,
-                                              '00',
-                                              IIF(LEN(zip) = 2, '000', IIF(LEN(zip) = 1, '0000', zip))))), zip
-                                 ),
-                           0      AS is_deleted,
-                           GETDATE(),
-                           10347
-                    FROM
-                           #ziplocation
-                    ORDER BY
-                           1;
+        (
+            Zip_Code,
+            Is_Deleted,
+            Created_On,
+            Created_By
+        )
+        SELECT DISTINCT
+               CONCAT(
+                         IIF(LEN(zip) = 5,
+                             '',
+                             IIF(LEN(zip) = 4,
+                              '0',
+                              IIF(LEN(zip) = 3, '00', IIF(LEN(zip) = 2, '000', IIF(LEN(zip) = 1, '0000', ''))))),
+                         zip
+                     ) AS zip,
+               0 AS is_deleted,
+               GETDATE(),
+               10347
+        FROM #ziplocation zl
+        WHERE NOT EXISTS
+        (
+            SELECT 1
+            FROM CapsPay.Zip_Codes zip
+            WHERE CONCAT(
+                            IIF(LEN(zl.zip) = 4,
+                                '0',
+                                IIF(LEN(zl.zip) = 3,
+                                    '00',
+                                    IIF(LEN(zl.zip) = 2, '000', IIF(LEN(zl.zip) = 1, '0000', '')))),
+                            zl.zip
+                        ) = zip.Zip_Code
+                  AND zip.Is_Deleted = 0
+        )
+        ORDER BY 1;
 
         INSERT INTO CapsPay.Zip_Codes_Location
-            (
-                Zip_Code_Id,
-                Location_Id,
-                Is_Deleted,
-                Created_On,
-                Created_By,
-                Update_Count,
-                Updated_On,
-                Updated_By
-            )
-                    SELECT  DISTINCT
-                            zip.Zip_Code_Id,
-                            zipt.locationid,
-                            0         AS Is_Deleted,
-                            GETDATE() AS Created_On,
-                            10347     AS Created_By,
-                            0         AS Update_Count,
-                            NULL      AS Updated_On,
-                            NULL      AS Updated_By
-                    FROM
-                            #ziplocation      zipt
-                        JOIN
-                            CapsPay.Zip_Codes zip
-                                ON zip.Zip_Code = zipt.zip;
+        (
+            Zip_Code_Id,
+            Location_Id,
+            Is_Deleted,
+            Created_On,
+            Created_By,
+            Update_Count,
+            Updated_On,
+            Updated_By
+        )
+        SELECT DISTINCT
+               zip.Zip_Code_Id,
+               zipt.locationid,
+               0 AS Is_Deleted,
+               GETDATE() AS Created_On,
+               10347 AS Created_By,
+               0 AS Update_Count,
+               NULL AS Updated_On,
+               NULL AS Updated_By
+        FROM #ziplocation zipt
+            JOIN CapsPay.Zip_Codes zip
+                ON zip.Zip_Code = zipt.zip
+        WHERE NOT EXISTS
+        (
+            SELECT 1
+            FROM CapsPay.Zip_Codes_Location zipl
+            WHERE zipt.locationid = zipl.Location_Id
+                  AND zip.Zip_Code_Id = zipl.Zip_Code_Id
+                  AND zipl.Is_Deleted = 0
+        )
+              AND EXISTS
+        (
+            SELECT 1
+            FROM CapsPay.Su_Location su
+            WHERE su.Location_Id = zipt.locationid
+                  AND su.Is_Deleted = 0
+        );
 
         COMMIT TRAN insertZip;
     END TRY
