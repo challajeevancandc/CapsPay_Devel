@@ -211,8 +211,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		var isOpen = true;
 		var batchInformation = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord();
 		if (batchInformation != null) {
-			var record = Helper.getCurrentBatchDetailByBatchId(batchInformation.data.batchId);
-			var batchStatus = record[0].batchStatus;
+			var batchStatus = Helper.getBatchStatusByBatchId(batchInformation.data.batchId);
 			var batchType = batchInformation.get('batchType');
 			if (!Helper.isOpen(batchStatus) || Helper.isAccrualPayoutBatch(batchType)) {
 				isOpen = false;
@@ -255,8 +254,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		var status = true;
 		var batchInformation = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord();
 		if (batchInformation != null) {
-			var record = Helper.getCurrentBatchDetailByBatchId(batchInformation.data.batchId);
-			var batchStatus = record[0].batchStatus;
+			var batchStatus = Helper.getBatchStatusByBatchId(batchInformation.data.batchId);
 			if (Helper.isClientUser() && batchStatus.toLowerCase() != "completed") {
 				status = false;
 				Ext.Msg.show({
@@ -2014,8 +2012,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			// Close timecard window if exists
 			me.closeTimecardScreenIfExists();
 			var batchInformation = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord();
-			var record = Helper.getCurrentBatchDetailByBatchId(batchInformation.data.batchId);
-			var batchStatus = record[0].batchStatus;
+			var batchStatus = Helper.getBatchStatusByBatchId(batchInformation.data.batchId);
 			if (Helper.isOpen(batchStatus)) {
 				if (Helper.getBatchType().toUpperCase() == "FeeOnly".toUpperCase()) {
 					Helper.showMessage("Error", "Timecards are not allowed in Batch Type - Fee Only.", btn, Ext.MessageBox.ERROR);
@@ -2300,8 +2297,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		var me = this;
 		if (me.checkBatchSelectedOrNot()) {
 			var batchInformation = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord();
-			var record = Helper.getCurrentBatchDetailByBatchId(batchInformation.data.batchId);
-			var batchStatus = record[0].batchStatus;
+			var batchStatus = Helper.getBatchStatusByBatchId(batchInformation.data.batchId);
 			if (Helper.isOpen(batchStatus)) {
 				if (Helper.getBatchType().toUpperCase() == "FeeOnly".toUpperCase()) {
 					Helper.showMessage("Error", "Hourcards are not allowed in Batch Type - Fee Only.", btn, Ext.MessageBox.ERROR);
