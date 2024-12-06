@@ -88,11 +88,11 @@ IF NOT EXISTS
     WHERE Tax_Type = '10-000-0000-FLI-000'
 )
 BEGIN
-    DECLARE @max_symmetry_id_1 INT =
+    DECLARE @max_symmetry_id_2 INT =
             (
                 SELECT MAX(Symmetry_Id)FROM CapsPay.Pr_Tax_Type
             );
-    DECLARE @max_sort_order_1 INT =
+    DECLARE @max_sort_order_2 INT =
             (
                 SELECT MAX(Sort_Order)FROM CapsPay.Pr_Tax_Type
             );
@@ -130,7 +130,7 @@ BEGIN
     VALUES
     (   '10-000-0000-FLI-000', -- Tax_Type - varchar(50)
         'Delaware Employee Paid Family and Medical Leave',   -- Description - varchar(255)
-        @max_symmetry_id_1 + 1, -- Symmetry_Id - bigint
+        @max_symmetry_id_2 + 1, -- Symmetry_Id - bigint
         NULL,                   -- Overhead_Type - varchar(10)
         NULL,                   -- Overhead_Type_Cc - varchar(10)
         NULL,                   -- Overhead_Type_Uf - varchar(10)
@@ -143,7 +143,7 @@ BEGIN
         0,                      -- Is_Rate_Available - bit
         0,                      -- Is_Exclude_Billing - bit
         0,                      -- Is_Exclude_Eor - bit
-        @max_sort_order_1 + 1,  -- Sort_Order - smallint
+        @max_sort_order_2 + 1,  -- Sort_Order - smallint
         '4270-00-00',           -- Rev_Gl_Acct - varchar(30)
         '5710-00-00',           -- Exp_Gl_Acct - varchar(30)
         '2490-DE-00',           -- Lia_Gl_Acct - varchar(30)
@@ -164,11 +164,11 @@ IF NOT EXISTS
     WHERE Tax_Type = '23-000-0000-ER_FLI-000'
 )
 BEGIN
-    DECLARE @max_symmetry_id_1 INT =
+    DECLARE @max_symmetry_id_3 INT =
             (
                 SELECT MAX(Symmetry_Id)FROM CapsPay.Pr_Tax_Type
             );
-    DECLARE @max_sort_order_1 INT =
+    DECLARE @max_sort_order_3 INT =
             (
                 SELECT MAX(Sort_Order)FROM CapsPay.Pr_Tax_Type
             );
@@ -206,7 +206,7 @@ BEGIN
     VALUES
     (   '23-000-0000-ER_FLI-000', -- Tax_Type - varchar(50)
         'Maine Employer Paid Family and Medical Leave',   -- Description - varchar(255)
-        @max_symmetry_id_1 + 1, -- Symmetry_Id - bigint
+        @max_symmetry_id_3 + 1, -- Symmetry_Id - bigint
         NULL,                   -- Overhead_Type - varchar(10)
         NULL,                   -- Overhead_Type_Cc - varchar(10)
         NULL,                   -- Overhead_Type_Uf - varchar(10)
@@ -219,7 +219,7 @@ BEGIN
         0,                      -- Is_Rate_Available - bit
         0,                      -- Is_Exclude_Billing - bit
         0,                      -- Is_Exclude_Eor - bit
-        @max_sort_order_1 + 1,  -- Sort_Order - smallint
+        @max_sort_order_3 + 1,  -- Sort_Order - smallint
         '4270-00-00',           -- Rev_Gl_Acct - varchar(30)
         '5710-00-00',           -- Exp_Gl_Acct - varchar(30)
         '2460-ME-00',           -- Lia_Gl_Acct - varchar(30)
@@ -240,11 +240,11 @@ IF NOT EXISTS
     WHERE Tax_Type = '23-000-0000-FLI-000'
 )
 BEGIN
-    DECLARE @max_symmetry_id_1 INT =
+    DECLARE @max_symmetry_id_4 INT =
             (
                 SELECT MAX(Symmetry_Id)FROM CapsPay.Pr_Tax_Type
             );
-    DECLARE @max_sort_order_1 INT =
+    DECLARE @max_sort_order_4 INT =
             (
                 SELECT MAX(Sort_Order)FROM CapsPay.Pr_Tax_Type
             );
@@ -282,7 +282,7 @@ BEGIN
     VALUES
     (   '23-000-0000-FLI-000', -- Tax_Type - varchar(50)
         'Maine Employee Paid Family and Medical Leave',   -- Description - varchar(255)
-        @max_symmetry_id_1 + 1, -- Symmetry_Id - bigint
+        @max_symmetry_id_4 + 1, -- Symmetry_Id - bigint
         NULL,                   -- Overhead_Type - varchar(10)
         NULL,                   -- Overhead_Type_Cc - varchar(10)
         NULL,                   -- Overhead_Type_Uf - varchar(10)
@@ -295,7 +295,7 @@ BEGIN
         0,                      -- Is_Rate_Available - bit
         0,                      -- Is_Exclude_Billing - bit
         0,                      -- Is_Exclude_Eor - bit
-        @max_sort_order_1 + 1,  -- Sort_Order - smallint
+        @max_sort_order_4 + 1,  -- Sort_Order - smallint
         '4270-00-00',           -- Rev_Gl_Acct - varchar(30)
         '5710-00-00',           -- Exp_Gl_Acct - varchar(30)
         '2460-ME-00',           -- Lia_Gl_Acct - varchar(30)
