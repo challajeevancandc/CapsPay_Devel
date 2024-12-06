@@ -550,8 +550,6 @@ public class ConsumerProcessService {
 				commonDao.saveAPILog(methodName, "SubmitReportQueue", "Process Started for Submit report ", submitReportDataDto.getUpdatedBy().toString());
 				if (wiredDeductionInvGroudps != null && !wiredDeductionInvGroudps.isEmpty()) {
 					for (InvoiceGroupDataDto objIter : wiredDeductionInvGroudps) {
-
-					for (InvoiceGroupDataDto objIter : wiredDeductionInvGroudps) {
 						ReportParamSubmitReport reportParams = new ReportParamSubmitReport();
 						reportParams.setPOffice(null);
 						reportParams.setPClient_from(null);
@@ -631,7 +629,6 @@ public class ConsumerProcessService {
 					}
 				} else {
 					commonDao.saveAPILog(methodName, "SubmitReportQueue", "No Transactions reports Available for this Invoice GroupIds " + submitReportDataDto.getInvoiceGroupIds(), submitReportDataDto.getUpdatedBy().toString());
-				}
 				}
 			}
 			if(message != null) {
