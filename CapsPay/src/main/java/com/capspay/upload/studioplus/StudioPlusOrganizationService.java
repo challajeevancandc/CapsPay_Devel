@@ -17,6 +17,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.http.HttpEntity;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.util.EntityUtils;
@@ -224,7 +225,7 @@ public class StudioPlusOrganizationService {
 				commonDao.saveAPILog(methodName, "Studio", "No response received from Studio+ while uploading file "+ fileDataVO.getFileName() +" for this batchId | "+fileDataVO.getBatchId() ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 			}
 		} catch (Exception e) {
-			commonDao.saveAPILog(methodName, "Studio", "Exception message:" +e.getStackTrace() +" for batchId | "+fileDataVO.getBatchId(),CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
+			commonDao.saveAPILog(methodName, "Studio", "Exception message:" + ExceptionUtils.getStackTrace(e) +" for batchId | "+fileDataVO.getBatchId(),CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 			throw new Exception(e.getMessage());
 		}
 		return fileUploadFinishResponse;
