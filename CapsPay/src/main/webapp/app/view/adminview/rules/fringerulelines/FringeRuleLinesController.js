@@ -237,7 +237,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		fringeRuleLineDetails.fullShiftInHoursUpto =  me.welfareDaysHeaderData.fullShiftInHoursUpto;
 		fringeRuleLineDetails.partialShiftInHoursFrom = me.welfareDaysHeaderData.partialShiftInHoursFrom;
 		fringeRuleLineDetails.partialShiftInHoursUpto = me.welfareDaysHeaderData.partialShiftInHoursUpto;
-		fringeRuleLineDetails.isShift = me.lookupReference('isShift').getValue() ? 1 : 0;
+		fringeRuleLineDetails.isShift = me.lookupReference('isShift').isDisabled() ? 0 : me.lookupReference('isShift').getValue() ? 1 : 0;
 		fringeRuleLineDetails.fringeLineDetailWelfareDaysDto = me.fringeLineDetailWelfareDaysList;
 		var fringeRuleLineDetailsList = [];
 		fringeRuleLineDetailsList.push(fringeRuleLineDetails);
@@ -567,6 +567,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 			me.lookupReference('erMatchMaxPercentField').disable();
 			me.lookupReference('showOnCheckStub').disable();
 		}
+		multiplierCode == 'DAY' ? me.lookupReference('isShift').enable() : me.lookupReference('isShift').disable();
 	},
 	onAddShiftBtnClick : function (btn) {
 		var me = this;
