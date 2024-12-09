@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="customer_employee_listing" pageWidth="612" pageHeight="792" columnWidth="572" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="08e8897f-6633-4423-baa7-8c0d052b7942">
-	<property name="ireport.zoom" value="3.0"/>
+	<property name="ireport.zoom" value="2.0"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="138"/>
+	<property name="ireport.y" value="0"/>
 	<parameter name="pWorkState_from" class="java.lang.String" isForPrompting="false"/>
 	<parameter name="pResState" class="java.lang.String" isForPrompting="false"/>
 	<parameter name="pOffice" class="java.lang.String" isForPrompting="false"/>
@@ -224,7 +224,7 @@ $P{pUserId}]]>
 				</textElement>
 				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
 			</textField>
-			<textField pattern="dd/MM/yyyy">
+			<textField pattern="MM/dd/yyyy" isBlankWhenNull="true">
 				<reportElement uuid="1f72069d-2eeb-495b-be58-272f69bb0c4b" x="0" y="0" width="56" height="13"/>
 				<textElement>
 					<font fontName="Times New Roman" size="10"/>
