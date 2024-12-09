@@ -164,12 +164,7 @@ public class HourTimecardController extends ErrorHandlingController {
 					}
 				}
 			}
-			if(!dltdGrossIds.isEmpty()){
-				Integer occupationId = timecardService.getGrossOccupationId(hourTimecardDto.getTimecardHeaderId(), dltdGrossIds);
-				if (CommonUtil.nullCheck(occupationId) > 0) {
-					hourTimecardDto.setOccupationId(occupationId);
-				}
-			}
+
 			// #6580 Changes
 			if (hourTimecardDto.getIsHomeState() == 1) {
 				HomeStateDto homeState = new HomeStateDto();
@@ -199,7 +194,13 @@ public class HourTimecardController extends ErrorHandlingController {
 			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto, htgLog);
 			hourTimecardService.updateTimecardDay(hourTimecardDto.getTimecardHeaderId());
 			hourTimecardService.updateTimecardDayOccupation(hourTimecardDto.getTimecardHeaderId());
-			
+			if(!dltdGrossIds.isEmpty()){
+				Integer occupationId = timecardService.getGrossOccupationId(hourTimecardDto.getTimecardHeaderId(), dltdGrossIds);
+				if (CommonUtil.nullCheck(occupationId) > 0) {
+					hourTimecardDto.setOccupationId(occupationId);
+					timecardService.updateTchOccupation(hourTimecardDto.getTimecardHeaderId(),occupationId);
+				}
+			}
 			if (homeStateDto != null && homeStateDto.getErrorMessage() != null) {
 				List<TimeCardMessageDto> timecardMessageList = new ArrayList<TimeCardMessageDto>();
 				TimeCardMessageDto timecardMessage = new TimeCardMessageDto();

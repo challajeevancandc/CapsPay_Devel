@@ -122,4 +122,6 @@ public interface TimecardService {
 	Boolean computeBatchNotifier(List<Long> timecardHeaderIds, Integer updateUser, Integer projectId) throws Exception;
 
 	Map<String, Integer> checkTimecardsComputed(Long batchId) throws Exception;
+
+	public  void updateTchOccupation (Long timecardHeaderId, Integer occupationId) throws Exception;
 }

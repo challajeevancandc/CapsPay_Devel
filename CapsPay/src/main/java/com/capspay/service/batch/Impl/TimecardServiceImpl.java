@@ -1768,4 +1768,8 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			throw e;
 		}
 	}
+	@Override
+	public void updateTchOccupation(Long timecardHeaderId, Integer occupationId) throws Exception {
+		timecardDao.updateTchOccupation(timecardHeaderId, occupationId);
+	}
 }
