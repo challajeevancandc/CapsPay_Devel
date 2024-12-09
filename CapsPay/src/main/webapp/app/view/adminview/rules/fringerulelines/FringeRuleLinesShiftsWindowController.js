@@ -124,6 +124,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
                     me.dataOnLoad.fullShiftInHoursUpto = records[0].data.fullShiftInHoursUpto;
                     me.dataOnLoad.partialShiftInHoursFrom = records[0].data.partialShiftInHoursFrom;
                     me.dataOnLoad.partialShiftInHoursUpto = records[0].data.partialShiftInHoursUpto;
+                    records.length > 6 ? me.lookupReference('addRowBtn').setDisabled(true) : me.lookupReference('addRowBtn').enable();
                 }else{
                     me.dataOnLoad = [];
                     var record = Ext.create('CapsPay.model.rules.FringeLineDetailWelfareDays');
