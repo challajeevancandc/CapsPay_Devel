@@ -144,21 +144,6 @@ public class HourTimecardController extends ErrorHandlingController {
 				timecardService.deleteTimecards(hourTimecardDto.getUpdateUser(), hourTimecardDto.getTimecardHeaderOverridenFromId().toString(), hourTimecardDto.getIsOverride());
 			}
 			//set latest occupation to Timecard Header on gross delete
-			List<Long> dltdGrossIds = new ArrayList<Long>();
-			if (!hourTimecardDto.getHourTimecardGrossList().isEmpty()) {
-				for (HourTimecardGrossDto htgDto : hourTimecardDto.getHourTimecardGrossList()) {
-					if (htgDto !=null && htgDto.getDeleted() == 1
-							&& hourTimecardDto.getContractUnionScheduleOccupationId() != htgDto.getContractUnionScheduleOccupationId()) {
-						dltdGrossIds.add(htgDto.getTimecardGrossId());
-					}
-				}
-			}
-			if(!dltdGrossIds.isEmpty()){
-				Integer occupationId = timecardService.getGrossOccupationId(hourTimecardDto.getTimecardHeaderId(), dltdGrossIds);
-				if (CommonUtil.nullCheck(occupationId) > 0) {
-					hourTimecardDto.setOccupationId(occupationId);
-				}
-			}
 			// #6580 Changes
 			if (hourTimecardDto.getIsHomeState() == 1) {
 				HomeStateDto homeState = new HomeStateDto();
@@ -188,7 +173,11 @@ public class HourTimecardController extends ErrorHandlingController {
 			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
 			hourTimecardService.updateTimecardDay(hourTimecardDto.getTimecardHeaderId());
 			hourTimecardService.updateTimecardDayOccupation(hourTimecardDto.getTimecardHeaderId());
-			
+			Integer occupationId = timecardService.getGrossOccupationId(hourTimecardDto.getTimecardHeaderId());
+			if (CommonUtil.nullCheck(occupationId) > 0) {
+				hourTimecardDto.setOccupationId(occupationId);
+				timecardService.updateTchOccupationId(hourTimecardDto.getTimecardHeaderId(),occupationId);
+			}
 			if (homeStateDto != null && homeStateDto.getErrorMessage() != null) {
 				List<TimeCardMessageDto> timecardMessageList = new ArrayList<TimeCardMessageDto>();
 				TimeCardMessageDto timecardMessage = new TimeCardMessageDto();
