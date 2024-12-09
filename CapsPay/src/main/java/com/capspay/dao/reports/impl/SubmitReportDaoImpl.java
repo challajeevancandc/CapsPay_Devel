@@ -508,4 +508,12 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 		checkDetails = sessionTemplate.selectList("reportSqlMap.getCheckNumbersBasedOnParams", params);
 		return checkDetails;
 	}
+
+	public Integer isDiskFormatAvailable(final Integer clientId,final Integer projectId) {
+		logger.info("SubmitReportDaoImpl -> isDiskFormatAvailable clientId : "+clientId+" projectId : "+projectId);
+		Map<String,Object> params=new HashMap<>();
+		params.put("clientId", clientId);
+		params.put("projectId", projectId);
+		return sessionTemplate.selectOne("paymentTypeSqlMap.isPaymentTypeInUse", params);
+	}
 }

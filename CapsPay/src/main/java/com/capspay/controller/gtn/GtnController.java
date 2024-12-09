@@ -35,6 +35,7 @@ import javax.servlet.http.HttpSession;
 
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.poi.util.IOUtils;
 import org.jfree.util.Log;
 import org.json.simple.JSONObject;
@@ -426,7 +427,7 @@ public class GtnController  extends ErrorHandlingController {
 		if(reportName != null && !reportName.isEmpty()) {
 			 report = submitReportService.displayReportNew(null, userId, reportName, response);
 		} else {
-			 report = submitReportService.displayReport(null, userId, response);
+			 report = submitReportService.displayReport(null, userId,null,null, response);
 		}
 		if(report.getPath().contains("InvalidFile")) {
 			throw new Exception(report.getPath());
@@ -722,7 +723,7 @@ public class GtnController  extends ErrorHandlingController {
 			job.setPrintType(PrintType.REPORT);
 			
 			Map<String, Object> map = submitReportService.getReportAuditIdByFuzzyNameForInvoice(job.getInvoiceList(), job.getBatchList(), (int)job.getInvoiceGroupId(),job.getInvoiceRptName());
-				File reportFile = submitReportService.displayReport(map.get("REPORT_NAME").toString(), job.getUserId(), response);
+				File reportFile = submitReportService.displayReport(map.get("REPORT_NAME").toString(), job.getUserId(),null,null, response);
 				logger.info("Report file name :::::::::::   " + reportFile.getName());
 				if (reportFile != null && reportFile.canRead()) {
 					checkPrintService.printInvoiceReports(job, reportFile);
@@ -1011,12 +1012,15 @@ public class GtnController  extends ErrorHandlingController {
 			if (files.size() == 1 && (files.get(0) != null && !files.get(0).isEmpty())) {
 				fileName = files.get(0);
 			} else if (files.size() > 1) {
-				String zipFileName = submitReportService.zipAllReportFiles(isPreinvoice, userId, files);				
+				String zipFileName = submitReportService.zipAllReportFiles(isPreinvoice, userId, files);
 				fileName = zipFileName;
 			}
 			return escapeHtml(fileName);
+		} catch (RuntimeException e) {
+			commonDao.saveAPILog("generateFiles", "Exception", "Exception in Class : " + ExceptionUtils.getStackTrace(e), userId);
+			throw new Exception(e.getMessage());
 		} catch (Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 			throw new Exception("Error while uploading file");
 		}
 	}
@@ -1034,8 +1038,13 @@ public class GtnController  extends ErrorHandlingController {
 			throw new Exception("In valid File");
 		}
 		InputStream inputStream = null;
-		try { 
-			File file = new File(environment.getProperty("FILESERVER_OUTPATH"), escapeHtml(fileName));
+		try {
+			File file;
+			if(fileName!=null && fileName.endsWith(".csv")) {
+				 file = new File(environment.getProperty("MOUNT_PATH")+"/caps/CLIENTDISK", escapeHtml(fileName));
+			}else{
+				file= new File(environment.getProperty("FILESERVER_OUTPATH"), escapeHtml(fileName));
+			}
 			inputStream = new FileInputStream(file);
 			if (fileName.contains(".zip")) {
 				response.setContentType("application/zip");

@@ -419,7 +419,7 @@ public class TimecardController extends ErrorHandlingController {
 		logger.info("TimecardController -> displayReport");
 		reportName = escapeHtml(reportName);
 		reportName = unescapeHtml(reportName);
-		File report = submitReportService.displayReport(reportName, userId, response);
+		File report = submitReportService.displayReport(reportName, userId,null,null, response);
 		return new FileSystemResource(report);
 	}
 	
@@ -429,7 +429,7 @@ public class TimecardController extends ErrorHandlingController {
 		logger.info("TimecardController -> auditReport");
 		Map<String, String> result = timecardService.auditReport(batchId, isOnlyFlagged);
 		if(!result.containsKey("ERROR") && result.containsKey("reportName")) {
-			File report = submitReportService.displayReport(result.get("reportName"), userId, response);
+			File report = submitReportService.displayReport(result.get("reportName"), userId,null,null, response);
 			return new FileSystemResource(report);
 		} else {
 			throw new Exception("Error generating Audit Report : " + result.get("ERROR"));

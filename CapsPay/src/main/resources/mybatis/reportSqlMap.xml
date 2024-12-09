@@ -386,4 +386,29 @@ SELECT
 		  AND (#{clientParentId} is null or cl.client_parent_id = #{clientParentId} )
 			order by 1;
 	</select>
+
+	<select id="isDiskFormatAvailable"  parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT
+			1
+			WHERE
+    (
+        EXISTS
+    (
+        SELECT
+                1
+        FROM
+              CapsPay.Cl_client cl WITH (NOLOCK)
+			  where cl.is_deleted=0
+			  and cl.client_id=#{clientId}
+			  and cl.disk_format_id is not null
+    )
+
+	OR EXISTS
+	(select 1
+	from Capspay.cl_project cl WITH (NOLOCK)
+	  where cl.is_deleted=0
+			  and cl.client_id=#{projectId}
+			  and cl.disk_format_id is not null
+    ))
+	</select>
 </mapper>
