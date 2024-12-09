@@ -3650,7 +3650,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	public String i9EmployeeValidation(EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
 		logger.info("EorEmployeeServiceImpl -> employeeValidationCheck");
 		String errorMsg = "";
-		Boolean dobCheck = eorEmployeeDataDto.getEorEmployeeId() == null ? true : eorEmployeeDataDto.getSource().equals("IPCP") ? false  : true;
+		Boolean dobCheck = eorEmployeeDataDto.getEorEmployeeId() == null ? true : "IPCP".equalsIgnoreCase(eorEmployeeDataDto.getSource()) ? false  : true;
 		
 		errorMsg = CommonUtil.checkSSNIsValidOrNot(eorEmployeeDataDto.getSsn());
 		
@@ -5052,7 +5052,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
                 if (!corporationDtoList.isEmpty()) {
                     EorEmployeeCorporationDto employeeCorporationDto = corporationDtoList.get(0);
                     eorEmployeeDataDto.setEorEmployeeCorporationDto(employeeCorporationDto);
-                    if ((eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("A") || eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("P")) && corporationDtoList.get(0).getIsActive() == 1 && corporationDtoList.get(0).getFedId().equals(w9FormData.getOnboardingEorEmployeeCorporationDto().getFedId())) {
+                    if (("A".equalsIgnoreCase(eorEmployeeDataDto.getEmployeeStatus()) || "P".equalsIgnoreCase(eorEmployeeDataDto.getEmployeeStatus())) && corporationDtoList.get(0).getIsActive() == 1 && corporationDtoList.get(0).getFedId().equals(w9FormData.getOnboardingEorEmployeeCorporationDto().getFedId())) {
                         // Comparing Existing Values With Payload Values For CORP Address
                         if (!CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeCorporationDto().getAddress1()).equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getOnboardingEorEmployeeCorporationDto().getAddress1()))
                                 || !CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeCorporationDto().getCity()).equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getOnboardingEorEmployeeCorporationDto().getCity()))
@@ -5106,6 +5106,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
                                 eorEmployeeDataDto.setPermanentAddressIsLatest(1);
                             }
                         }
+						eorEmployeeDataDto.setSource(CommonUtil.nullCheck(w9FormData.getSource()));
                         String errorMessage = this.w9EmployeeValidation(eorEmployeeDataDto);
                         if (!emptyString.equals(errorMessage)) {
                             batchDao.saveFileReviewLog(fileInputId, "W9 Update Validation:| " + errorMessage + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
