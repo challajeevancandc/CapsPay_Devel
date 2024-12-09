@@ -130,7 +130,7 @@ public interface TimecardDao {
 	void saveTimecardHeader(TimecardHeader timecardHeader);
 	public ClientUserEmailDto getBatchDetailsForClientAdmin(Long batchId, Integer userId);
 
-    Integer getGrossOccupationId(Long timecardHeaderId,List<Long> timecardGrossId);
+    Integer getGrossOccupationId(Long timecardHeaderId);
 
 	Integer getFileInputIdByFileName(String fileName) throws  Exception;
 
