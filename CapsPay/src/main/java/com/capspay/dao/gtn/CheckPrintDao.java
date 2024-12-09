@@ -61,8 +61,8 @@ public interface CheckPrintDao {
 	String getLockNotificationEmail(int bankId);
 	
 	Integer isBankMappingValid(Long invoiceGroupId);
-	
-	void updatingReportIdAndReportGroupId(Long invoiceGroupId, Long reportId, Long reportGroupId, Integer updateUser) throws Exception;
+
+	void updatingReportIdAndReportGroupId(Long invoiceGroupId, Long reportId, Long reportGroupId);
 
 	void vacationAccrualCalculation(Long invoiceGroupId, Integer updateBy);
 

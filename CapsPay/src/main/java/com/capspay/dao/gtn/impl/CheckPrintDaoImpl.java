@@ -215,25 +215,14 @@ public class CheckPrintDaoImpl implements CheckPrintDao {
 		
 		return  sessionTemplate.selectOne("checkPrintSqlMap.isBankMappingValid", invoiceGroupId);
 	}
-	
+
 	@Override
-	public void updatingReportIdAndReportGroupId(Long invoiceGroupId, Long reportId, Long reportGroupId, Integer updateUser) throws Exception {
-		//Get PaysheetId By InvoiceGroupId
-		try{
-			List<Long> paySheetIds = sessionTemplate.selectList("checkPrintSqlMap.getPaysheetIdByInvoiceGroupId", invoiceGroupId);
-			if(paySheetIds != null && paySheetIds.size() > 0) {
-				for ( Long paySheetId : paySheetIds) {
-					PaySheet paySheet = commonDao.getEntityById(PaySheet.class, paySheetId);
-					paySheet.setReportId(Math.toIntExact(reportId));
-					paySheet.setReportGroupId(Math.toIntExact(reportGroupId));
-					paySheet.setUpdateUser(CommonUtil.nullCheck(updateUser) == 0 ? paySheet.getUpdateUser() : updateUser);
-					paySheet.setUpdateDatetime(new Date());
-					hourTimecardDao.saveNetAmount(paySheet);
-				}
-			}
-		} catch (Exception e) {
-			throw e;
-		}
+	public void updatingReportIdAndReportGroupId(Long invoiceGroupId, Long reportId, Long reportGroupId) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("reportId", reportId);
+		params.put("reportGroupId", reportGroupId);
+		sessionTemplate.update("checkPrintSqlMap.updatingReportIdAndReportGroupId", params);
 	}
 
 	@Override
