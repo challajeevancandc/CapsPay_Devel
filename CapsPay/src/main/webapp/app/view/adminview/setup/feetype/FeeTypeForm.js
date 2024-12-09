@@ -483,12 +483,14 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 						xtype : 'checkbox',
 						fieldLabel : 'Send to AP',
 						reference : 'isSendToAP',
-						name : 'isSendToAP'
+						name : 'isSendToAP',
+						checked : true
 					}, {
 						xtype : 'checkbox',
 						fieldLabel : 'Send to AR',
 						reference : 'isSendToAR',
-						name : 'isSendToAR'
+						name : 'isSendToAR',
+						checked : true
 					}]
 				}, {
 					xtype : 'fieldcontainer',
