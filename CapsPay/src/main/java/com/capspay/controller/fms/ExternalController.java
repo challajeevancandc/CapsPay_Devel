@@ -3081,18 +3081,19 @@ public class ExternalController extends ErrorHandlingController {
                 // Checking IsSameAsPermanentAddress for Mailing Address
                 commonDao.saveAPILog(methodName, "Update_W4_Employee", "Updating mailing address :"+CommonUtil.nullCheck(w4FormData.getIsSameAsPermanentAddress())+" &&&& "+eorEmployeeDataDto.getMailingEorEmployeeAddressId() , CommonUtil.nullCheck(w4FormData.getUpdateUser()).toString());
                 if (CommonUtil.nullCheck(w4FormData.getIsSameAsPermanentAddress()) == 1) {
-                    if (eorEmployeeDataDto.getMailingEorEmployeeAddressId() != null) {
                         EorEmployeeMailingAddress mailingAdd = new EorEmployeeMailingAddress();
                         EorEmployeeMailingAddress mailingSameAsPermanentAdd = new EorEmployeeMailingAddress();
                         try {
-                            mailingAdd = commonDao.getEntityById(EorEmployeeMailingAddress.class, eorEmployeeDataDto.getMailingEorEmployeeAddressId());
-                            mailingAdd.setMailingUpdateDatetime(today);
-                            mailingAdd.setMailingUpdateUser(w4FormData.getUpdateUser());
-                            mailingAdd.setMailingUpdateCount(CommonUtil.nullCheck(mailingAdd.getMailingUpdateCount()) + 1);
-                            mailingAdd.setMailingIsLatest(0);
-                            mailingAdd.setLastPayrollInputId(payrollInputId);
-                            eorEmployeeService.saveOrUpdateEorEmployeeMailingAddressByAutomation(mailingAdd);
-                            commonDao.saveAPILog(methodName, "Update_W4_Employee", "Updating is latest zero to current mailing address :"+CommonUtil.nullCheck(w4FormData.getIsSameAsPermanentAddress())+" &&&& "+eorEmployeeDataDto.getMailingEorEmployeeAddressId()+" &&& **** last payroll inp: "+payrollInputId , CommonUtil.nullCheck(w4FormData.getUpdateUser()).toString());
+                            if (eorEmployeeDataDto.getMailingEorEmployeeAddressId() != null) {
+                                mailingAdd = commonDao.getEntityById(EorEmployeeMailingAddress.class, eorEmployeeDataDto.getMailingEorEmployeeAddressId());
+                                mailingAdd.setMailingUpdateDatetime(today);
+                                mailingAdd.setMailingUpdateUser(w4FormData.getUpdateUser());
+                                mailingAdd.setMailingUpdateCount(CommonUtil.nullCheck(mailingAdd.getMailingUpdateCount()) + 1);
+                                mailingAdd.setMailingIsLatest(0);
+                                mailingAdd.setLastPayrollInputId(payrollInputId);
+                                eorEmployeeService.saveOrUpdateEorEmployeeMailingAddressByAutomation(mailingAdd);
+                                commonDao.saveAPILog(methodName, "Update_W4_Employee", "Updating is latest zero to current mailing address :" + CommonUtil.nullCheck(w4FormData.getIsSameAsPermanentAddress()) + " &&&& " + eorEmployeeDataDto.getMailingEorEmployeeAddressId() + " &&& **** last payroll inp: " + payrollInputId, CommonUtil.nullCheck(w4FormData.getUpdateUser()).toString());
+                            }
                             // creating an inactive mailing address row when  mailing address is Same as permanent address
                             mailingSameAsPermanentAdd.setMailingEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
                             mailingSameAsPermanentAdd.setMailingCreateDatetime(today);
@@ -3117,7 +3118,6 @@ public class ExternalController extends ErrorHandlingController {
                             eorEmployeeDataDto.setMailingAddressIsLatest(0);
                             commonDao.saveAPILog(methodName, "Update_W4_Employee", "Updating mailing address 'is_latest' column | "+ExceptionUtils.getStackTrace(e)+" | "+ w4FormData.getFirstName() +" | " + w4FormData.getLastName(), CommonUtil.nullCheck(w4FormData.getUpdateUser()).toString());
                         }
-                    }
                     eorEmployeeDataDto.setMailingAddressIsLatest(0);
                 } else {
                     AddressVerificationData avd = new AddressVerificationData();
