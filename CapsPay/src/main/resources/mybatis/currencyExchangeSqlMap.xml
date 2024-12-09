@@ -28,7 +28,7 @@
     <select id="getCountryComboList" resultType="com.capspay.dto.system.IsoCountry">
         SELECT Iso_Country_Id AS isoCountryId,
                Country        AS isoCountry,
-               Country_Code   AS currencyType
+               Currency_Code   AS currencyType
         FROM CapsPay.Sys_Iso_Country
 
     </select>

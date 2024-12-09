@@ -59,9 +59,12 @@ public class PayCalcDAOImpl implements PayCalcDAO {
         return grossWagesList;
     }
 
-    public CurrencyExchangeRateDTO getCurrencyExchangeRate(String countryCode){
+    public CurrencyExchangeRateDTO getCurrencyExchangeRate(String currencyCode, String versusCurrencyCode){
         logger.info("PayCalcDAOImpl -> getCurrencyExchangeRate");
-        return sessionTemplate.selectOne("payCalcSqlMap.getCurrencyExchangeRate", countryCode);
+        Map<String, String> params = new HashMap<String, String>();
+        params.put("currencyCode", currencyCode);
+        params.put("versusCurrencyCode", versusCurrencyCode);
+        return sessionTemplate.selectOne("payCalcSqlMap.getCurrencyExchangeRate", params);
     }
 
     public Integer getFedaralTaxTypeId (){
