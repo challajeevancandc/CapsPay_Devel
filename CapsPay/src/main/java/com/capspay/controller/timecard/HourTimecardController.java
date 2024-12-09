@@ -187,7 +187,7 @@ public class HourTimecardController extends ErrorHandlingController {
 				Integer occupationId = timecardService.getGrossOccupationId(hourTimecardDto.getTimecardHeaderId());
 				if (CommonUtil.nullCheck(occupationId) > 0) {
 					hourTimecardDto.setOccupationId(occupationId);
-					timecardService.updateTchOccupation(hourTimecardDto.getTimecardHeaderId(),occupationId);
+					timecardService.updateTchOccupationId(hourTimecardDto.getTimecardHeaderId(),occupationId);
 				}
 			if (homeStateDto != null && homeStateDto.getErrorMessage() != null) {
 				List<TimeCardMessageDto> timecardMessageList = new ArrayList<TimeCardMessageDto>();

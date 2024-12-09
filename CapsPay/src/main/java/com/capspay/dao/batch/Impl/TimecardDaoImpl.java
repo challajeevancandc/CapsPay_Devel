@@ -729,7 +729,7 @@ public class TimecardDaoImpl implements TimecardDao {
 		}
 	}
 	@Override
-	public void updateTchOccupation(Long timecardHeaderId, Integer occupationId) {
+	public void updateTchOccupationId(Long timecardHeaderId, Integer occupationId) {
 		TimecardHeader timecardHeader = entityManager.find(TimecardHeader.class, timecardHeaderId);
 		timecardHeader.setOccupationId(occupationId);
 		entityManager.merge(timecardHeader);

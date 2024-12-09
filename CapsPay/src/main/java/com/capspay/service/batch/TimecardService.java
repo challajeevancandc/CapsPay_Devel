@@ -123,5 +123,5 @@ public interface TimecardService {
 
 	Map<String, Integer> checkTimecardsComputed(Long batchId) throws Exception;
 
-	public  void updateTchOccupation (Long timecardHeaderId, Integer occupationId) throws Exception;
+	public  void updateTchOccupationId (Long timecardHeaderId, Integer occupationId) throws Exception;
 }
