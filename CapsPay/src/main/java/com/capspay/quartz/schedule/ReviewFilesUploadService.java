@@ -299,14 +299,14 @@ public class ReviewFilesUploadService {
 						List<FileInput> fileInputList = batchDao.getFileInputData(batchFileUploadDto.getBatchId());
 						for (FileInput data : fileInputList) {
 							String file = data.getUploadFileName();
-							commonDao.saveAPILog(methodName, step, "File Input Data " + batchFileUploadDto.getBatchId() + "|" + file, updateUser + "");
+							commonDao.saveAPILog(methodName, step, "File Input Data " + batchFileUploadDto.getBatchId() + "|" + file+" file Name:"+batchFileUploadDto.getFileName()+" file length:"+batchFileUploadDto.getFileName().length(), updateUser + "");
 							File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), file + ".pdf");
 							MultipartFile multipartFile1=convertUsingFileUpload(resultFile,request);
 							logger.info("File Name : " + multipartFile1.getOriginalFilename()+ " | File Size : " + multipartFile1.getSize() + " | File Type : " + multipartFile1.getContentType() + " | File : " + multipartFile1);
 							commonDao.saveAPILog(methodName, step, "File Name : " + multipartFile1.getOriginalFilename()+ " | File Size : " + multipartFile1.getSize() + " | File Type : " + multipartFile1.getContentType() + " | File : " + multipartFile1, updateUser + "");
 							BatchFileUploadDto batchFileUploadDto1 = new BatchFileUploadDto();
 							batchFileUploadDto1.setFile(multipartFile1);
-							batchFileUploadDto1.setFileName(file.substring(0,batchFileUploadDto.getFileName().length()-17)+".pdf");
+							batchFileUploadDto1.setFileName((batchFileUploadDto.getFileName().length()>=17?batchFileUploadDto.getFileName().substring(0,batchFileUploadDto.getFileName().length()-17):batchFileUploadDto.getFileName())+".pdf");
 							batchFileUploadDto1.setCreatedBy(updateUser);
 							batchFileUploadDto1.setBatchId(data.getBatchId());
 							batchFileUploadDto1.setFMSUpload(true);
@@ -323,7 +323,7 @@ public class ReviewFilesUploadService {
 				}
 			} catch (final Exception e) {
 				logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-				commonDao.saveAPILog("uploadFilesToFMSTemplate", step, "File uploaded failed to FMS for Batch " + uploadBatchLst.stream().map(BatchFileUploadDto::getBatchId).collect(Collectors.toList()) + "Reason -" + ExceptionUtils.getStackTrace(e), updateUser + "");
+				commonDao.saveAPILog("uploadFilesToFMSTemplate", step, "File uploaded failed to FMS for Batch " + uploadBatchLst.stream().map(BatchFileUploadDto::getBatchId).distinct().collect(Collectors.toList()) + "Reason -" + ExceptionUtils.getStackTrace(e), updateUser + "");
 			}
 
 		}
