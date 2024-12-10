@@ -106,6 +106,14 @@ public class TimecardFringe implements Serializable {
 	@Column(name = "Er_Match_Max_Percent")
 	private BigDecimal erMatchMaxPercentRate;
 
+	@Column(name = "Fr_Fringe_Line_Detail_Id")
+	private Integer frFringeLineDetailId;
+
+	@Column(name = "Is_Welfare_Day_Fringe")
+	private Integer isWelfareDayFringe;
+
+	@Column(name = "Pay_Period_Week_Number")
+	private Integer payPeriodWeekNumber;
 
 	public Long getAccruedFringeId() {
 		return accruedFringeId;
@@ -337,5 +345,29 @@ public class TimecardFringe implements Serializable {
 
 	public void setErMatchMaxPercentRate(BigDecimal erMatchMaxPercentRate) {
 		this.erMatchMaxPercentRate = erMatchMaxPercentRate;
+	}
+
+	public Integer getFrFringeLineDetailId() {
+		return frFringeLineDetailId;
+	}
+
+	public void setFrFringeLineDetailId(Integer frFringeLineDetailId) {
+		this.frFringeLineDetailId = frFringeLineDetailId;
+	}
+
+	public Integer getIsWelfareDayFringe() {
+		return isWelfareDayFringe;
+	}
+
+	public void setIsWelfareDayFringe(Integer isWelfareDayFringe) {
+		this.isWelfareDayFringe = isWelfareDayFringe;
+	}
+
+	public Integer getPayPeriodWeekNumber() {
+		return payPeriodWeekNumber;
+	}
+
+	public void setPayPeriodWeekNumber(Integer payPeriodWeekNumber) {
+		this.payPeriodWeekNumber = payPeriodWeekNumber;
 	}
 }

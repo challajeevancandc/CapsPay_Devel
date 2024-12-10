@@ -289,19 +289,12 @@ public class FringeDaoImpl implements FringeDao {
 	}
 
 	@Override
-	public Integer checkFringeableForPayType(String payTypeCode) {
-		Integer result = 0;
-		result = sessionTemplate.selectOne("fringeSqlMap.checkFringeableForPayType", payTypeCode);
-		return result;
-	}
-
-	@Override
-	public List<Map<String, Object>> getPartialShiftsByTimecard(Integer timecardHeaderId, Integer fringeLineId){
+	public List<Map<String, Object>> getWelfareDaysByTimecard (Integer timecardHeaderId, Integer fringeLineId){
 		List<Map<String, Object>> result = new ArrayList<Map<String, Object>>();
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("fringeLineId", fringeLineId);
 		params.put("timecardHeaderId", timecardHeaderId);
-		result = sessionTemplate.selectList("fringeSqlMap.getPartialShiftsByTimecard", params);
+		result = sessionTemplate.selectList("fringeSqlMap.getWelfareDaysByTimecard", params);
 		return result;
 	}
 
