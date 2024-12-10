@@ -113,7 +113,7 @@ public class TimecardFringe implements Serializable {
 	private Integer isWelfareDayFringe;
 
 	@Column(name = "Pay_Period_Week_Number")
-	private BigDecimal payPeriodWeekNumber;
+	private Integer payPeriodWeekNumber;
 
 	public Long getAccruedFringeId() {
 		return accruedFringeId;
@@ -363,11 +363,11 @@ public class TimecardFringe implements Serializable {
 		this.isWelfareDayFringe = isWelfareDayFringe;
 	}
 
-	public BigDecimal getPayPeriodWeekNumber() {
+	public Integer getPayPeriodWeekNumber() {
 		return payPeriodWeekNumber;
 	}
 
-	public void setPayPeriodWeekNumber(BigDecimal payPeriodWeekNumber) {
+	public void setPayPeriodWeekNumber(Integer payPeriodWeekNumber) {
 		this.payPeriodWeekNumber = payPeriodWeekNumber;
 	}
 }

@@ -159,7 +159,7 @@ public class FringeRuleDetailDto implements Serializable {
 	private Integer is401kFringeType = 0;
 	private Integer frFringeLineDetailId;
 	private Integer isWelfareDayFringe = 0;
-	private BigDecimal payPeriodWeekNumber;
+	private Integer payPeriodWeekNumber;
 
 	public Integer getContractId() {
 		return contractId;
@@ -1281,11 +1281,11 @@ public class FringeRuleDetailDto implements Serializable {
 		this.isWelfareDayFringe = isWelfareDayFringe;
 	}
 
-	public BigDecimal getPayPeriodWeekNumber() {
+	public Integer getPayPeriodWeekNumber() {
 		return payPeriodWeekNumber;
 	}
 
-	public void setPayPeriodWeekNumber(BigDecimal payPeriodWeekNumber) {
+	public void setPayPeriodWeekNumber(Integer payPeriodWeekNumber) {
 		this.payPeriodWeekNumber = payPeriodWeekNumber;
 	}
 }

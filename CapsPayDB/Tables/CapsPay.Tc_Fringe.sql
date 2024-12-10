@@ -32,7 +32,7 @@ CREATE TABLE [CapsPay].[Tc_Fringe]
 [Er_Match_Max_Percent] [decimal] (11, 6)  NULL CONSTRAINT [DF_Tc_Fringe_Er_Match_Max_Percent] DEFAULT ((0.0000)),
 [Fr_Fringe_Line_Detail_Id] [int] NULL,
 [Is_Welfare_Day_Fringe] [bit] NULL CONSTRAINT [DF_Tc_Fringe_Is_Welfare_Day_Fringe] DEFAULT ((0)),
-[Pay_Period_Week_Number] [decimal] (3, 1) NULL
+[Pay_Period_Week_Number] [int] NULL
  CONSTRAINT [PK_Tc_Fringe] PRIMARY KEY NONCLUSTERED
 ( [Tc_Fringe_Id] ASC,[Updated_On] ASC )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [Partition_By_Year_PS]([Updated_On])
@@ -148,7 +148,7 @@ SET NOCOUNT ON
 			   OR   ISNULL(id.Er_Match_Max_Percent, 0.00) != ISNULL(dd.Er_Match_Max_Percent, 0.00))
 			   OR   ISNULL(id.Fr_Fringe_Line_Detail_Id, 0) != ISNULL(dd.Fr_Fringe_Line_Detail_Id, 0)
 			   OR   ISNULL(id.Is_Welfare_Day_Fringe, 0) != ISNULL(dd.Is_Welfare_Day_Fringe, 0)
-			   OR   ISNULL(id.Pay_Period_Week_Number, 0.00) != ISNULL(dd.Pay_Period_Week_Number, 0.00));
+			   OR   ISNULL(id.Pay_Period_Week_Number, 0) != ISNULL(dd.Pay_Period_Week_Number, 0));
 END;
 
 GO

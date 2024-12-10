@@ -53,7 +53,7 @@ public class TimecardFringeDto implements Serializable {
 	private BigDecimal erMatchMaxPercentRate;
 	private Integer frFringeLineDetailId;
 	private Integer isWelfareDayFringe = 0;
-	private BigDecimal payPeriodWeekNumber;
+	private Integer payPeriodWeekNumber;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -304,11 +304,11 @@ public class TimecardFringeDto implements Serializable {
 		this.isWelfareDayFringe = isWelfareDayFringe;
 	}
 
-	public BigDecimal getPayPeriodWeekNumber() {
+	public Integer getPayPeriodWeekNumber() {
 		return payPeriodWeekNumber;
 	}
 
-	public void setPayPeriodWeekNumber(BigDecimal payPeriodWeekNumber) {
+	public void setPayPeriodWeekNumber(Integer payPeriodWeekNumber) {
 		this.payPeriodWeekNumber = payPeriodWeekNumber;
 	}
 }
