@@ -19,6 +19,19 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
         var partialShiftsInWeek = [];
         var fringeLineDetailWelfareDaysList = [];
         // to save grid data
+        if(me.lookupReference('fullShiftDurationInHoursFrom').getValue() == 0){
+            Ext.Msg.alert('Error', 'Full shift duration in hours from should be greater than 0');
+            return;
+        }else if(isNaN(me.lookupReference('fullShiftDurationInHoursUpto').getValue()) || me.lookupReference('fullShiftDurationInHoursUpto').getValue() == null || me.lookupReference('fullShiftDurationInHoursUpto').getValue() > 99){
+            Ext.Msg.alert('Error', 'Please enter valid data');
+            return;
+        }else if(me.lookupReference('fullShiftDurationInHoursUpto').getValue() ==0 ){
+            Ext.Msg.alert('Error', 'Full shift duration in hours upto should be greater than 0');
+            return;
+        }else if(me.lookupReference('partialShiftDurationInHoursUpto').getValue() == 0){
+            Ext.Msg.alert('Error', 'Partial shift duration in hours upto should be greater than 0');
+            return;
+        }
         for (var i = 0; i < shiftRecords.length; i++) {
             if (partialShiftsInWeek.indexOf(shiftRecords[i].data.totalPartialShiftsInWeek) != -1) {
                 Ext.Msg.alert('Error', 'Partial shifts in week should be unique');
@@ -28,28 +41,20 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
                 Ext.Msg.alert('Error', 'Partial shifts in week should be greater than 0');
                 return;
             }
-            if(me.lookupReference('fullShiftDurationInHoursFrom').getValue() == 0){
-                Ext.Msg.alert('Error', 'Full shift duration in hours from should be greater than 0');
-                return;
-            }else if(me.lookupReference('fullShiftDurationInHoursUpto').getValue() ==0 ){
-                Ext.Msg.alert('Error', 'Full shift duration in hours upto should be greater than 0');
-                return;
-            }else if(me.lookupReference('partialShiftDurationInHoursUpto').getValue() == 0){
-                Ext.Msg.alert('Error', 'Partial shift duration in hours upto should be greater than 0');
-                return;
-            }
+
             partialShiftsInWeek.push(shiftRecords[i].data.totalPartialShiftsInWeek);
             shiftRecords[i].data.fringeLineDetailId = selectedFringeLine.fringeLineDetailId;
+            shiftRecords[i].data.fringeLineDetailWelfareDayId = isNaN(shiftRecords[i].data.fringeLineDetailWelfareDayId) ?  0 : shiftRecords[i].data.fringeLineDetailWelfareDayId;
             shiftRecords[i].data.isDeleted = 0;
             shiftRecords[i].data.updatedBy = Helper.getLoginUserId();
-            shiftRecords[i].data.updatedDatetime = new Date();
+            shiftRecords[i].data.updatedOn = new Date();
             fringeLineDetailWelfareDaysList.push(shiftRecords[i].data);
         }
         // to save deleted records
         if(me.deletedRecords != null){
             for (var i = 0; i < me.deletedRecords.length; i++) {
                 me.deletedRecords[i].data.updatedBy = Helper.getLoginUserId();
-                me.deletedRecords[i].data.updatedDatetime = new Date();
+                me.deletedRecords[i].data.updatedOn = new Date();
                 me.deletedRecords[i].data.fringeLineDetailId = me.welfareDaysHeaderData.fringeLineDetailId;
                 fringeLineDetailWelfareDaysList.push(me.deletedRecords[i].data);
             }
@@ -207,6 +212,10 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
             return true;
         }
         for (var i = 0; i < gridData.length; i++) {
+            if ( isNaN(gridData[i].data.fringeLineDetailWelfareDayId)) {
+                return true;
+                break;
+            }
             if (!Ext.Object.equals(gridData[i].data, me.dataOnLoad[i].data)) {
                 return true;
                 break;
