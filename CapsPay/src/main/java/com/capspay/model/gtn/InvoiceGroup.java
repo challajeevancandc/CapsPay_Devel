@@ -139,8 +139,13 @@ public class InvoiceGroup implements Serializable {
 	
 	@Column(name = "Batch_Entry_Rpt_Name")
 	private String batchEntryRpName = ApplicationConstants.EMPTY_STRING;
-	
-	
+
+	@Column(name = "Is_Auto_Mode")
+	private Integer isAutoMode;
+
+	@Column(name = "Check_Print_Date")
+	private Date checkPrintDate;
+
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
 	}
@@ -459,5 +464,20 @@ public class InvoiceGroup implements Serializable {
 	public void setApprovedOn(Date approvedOn) {
 		this.approvedOn = approvedOn;
 	}
-	
+
+	public Integer getIsAutoMode() {
+		return isAutoMode;
+	}
+
+	public Date getCheckPrintDate() {
+		return checkPrintDate;
+	}
+
+	public void setCheckPrintDate(Date checkPrintDate) {
+		this.checkPrintDate = checkPrintDate;
+	}
+
+	public void setIsAutoMode(Integer isAutoMode) {
+		this.isAutoMode = isAutoMode;
+	}
 }
