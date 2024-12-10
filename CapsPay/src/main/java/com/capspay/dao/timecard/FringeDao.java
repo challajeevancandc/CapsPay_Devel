@@ -62,8 +62,6 @@ public interface FringeDao {
 
 	Integer calculateFringesFor401k(Integer eorEmployeeId, Long timecardHeaderId);
 
-	Integer checkFringeableForPayType(String payTypeCode);
-
-	List<Map<String, Object>> getPartialShiftsByTimecard(Integer timecardHeaderId, Integer fringeLineId);
+	List<Map<String, Object>> getWelfareDaysByTimecard(Integer timecardHeaderId, Integer fringeLineId);
 
 }

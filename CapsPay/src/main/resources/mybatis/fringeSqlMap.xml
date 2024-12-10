@@ -533,12 +533,7 @@
 		EXEC capspay.usp_get_401k_setup_employee_fringe #{timecardHeaderId}, #{eorEmployeeId};
 	</select>
 
-	<select id="checkFringeableForPayType" parameterType="java.lang.String" resultType="java.lang.Integer">
-		SELECT Is_Fringeable FROM CapsPay.Pr_Pay_Type
-		WHERE Description=#{payTypeCode};
-	</select>
-
-	<select id="getPartialShiftsByTimecard" parameterType="java.util.Map" resultType="java.util.Map">
+	<select id="getWelfareDaysByTimecard" parameterType="java.util.Map" resultType="java.util.Map">
 		EXEC capspay.usp_get_welfare_days_by_timecard_header_id #{timecardHeaderId},#{fringeLineId};
 	</select>
 

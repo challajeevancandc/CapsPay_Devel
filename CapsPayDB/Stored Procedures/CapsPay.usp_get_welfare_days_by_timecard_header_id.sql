@@ -10,25 +10,29 @@ BEGIN
     DECLARE @counter INT = 0;
     DECLARE @weekNumber INT = 1;
 
-    DROP TABLE IF EXISTS #workWeekDetails2;
+    DROP TABLE IF EXISTS #weeklyHours;
 
     ;WITH workWeekDetails
     AS (   SELECT
                    ROW_NUMBER() OVER (ORDER BY
                                           tcg.Work_Start_Date
-                                     )                                                                                   AS rownum,
-                   tcg.Work_Start_Date                                                                                   AS workStartDate,
-                   tcg.Work_End_Date                                                                                     AS workEndDate,
-                   tcg.G_Hours                                                                                           AS units,
-                   DATENAME(WEEKDAY, tcg.Work_Start_Date)                                                                AS dayName,
-                   DATEPART(WEEKDAY, tcg.Work_Start_Date)                                                                AS weekDayNum,
-                   --ROW_NUMBER() OVER (ORDER BY
-                   --                       tcg.Work_Start_Date
-                   --                  )                                                                                   AS workStartDate,
-                   DATENAME(WEEKDAY, cl.Pay_Period_Start_Date)                                                           AS dayNamePerClientPayPeriod,
-                   IIF(((7 - DATEPART(WEEKDAY, cl.Pay_Period_Start_Date) + DATEPART(WEEKDAY, tcg.Work_Start_Date)) + 1) > 7,
-                       ((7 - DATEPART(WEEKDAY, cl.Pay_Period_Start_Date) + DATEPART(WEEKDAY, tcg.Work_Start_Date)) + 1) - 7,
-                       ((7 - DATEPART(WEEKDAY, cl.Pay_Period_Start_Date) + DATEPART(WEEKDAY, tcg.Work_Start_Date)) + 1)) weekDayNumPerClientPayPeriod
+                                     )                    AS rownum,
+                   tcg.Work_Start_Date                    AS workStartDate,
+                   tcg.Work_End_Date                      AS workEndDate,
+                   tcg.G_Hours                            AS units,
+                   DATENAME(WEEKDAY, tcg.Work_Start_Date) AS dayName,
+                   CONCAT(
+                             YEAR(tcg.Work_Start_Date),
+                             FORMAT(
+                                       DATEPART(
+                                                   WEEK,
+                                                   DATEADD(
+                                                              DAY, -DATEPART(WEEKDAY, tcg.Work_Start_Date),
+                                                              tcg.Work_Start_Date
+                                                          )
+                                               ), '00'
+                                   )
+                         )                                AS weekNumber
            FROM
                    CapsPay.Tc_Timecard_Header tch
                JOIN
@@ -60,51 +64,13 @@ BEGIN
                    AND ISNULL(cl.Pay_Period_SOW, '') != ''
                    AND ISNULL(cl.Pay_Period_Start_Date, '') != '')
     SELECT
-         w.*,
-         IIF(w.weekDayNumPerClientPayPeriod < LAG(w.weekDayNumPerClientPayPeriod) OVER (ORDER BY w.workStartDate), 1, 0) AS addWeek,
-         0                                                                                                               AS weekNumber
-    INTO #workWeekDetails2
-    FROM
-         workWeekDetails w;
-
-    SELECT
-        @counter = COUNT(*)
-    FROM
-        #workWeekDetails2;
-
-
-
-    WHILE (@i <= @counter)
-        BEGIN
-
-
-            SELECT
-                @weekNumber = @weekNumber + w.addWeek
-            FROM
-                #workWeekDetails2 w
-            WHERE
-                w.rownum = @i;
-
-            UPDATE
-                w
-            SET
-                w.weekNumber = @weekNumber
-            FROM
-                #workWeekDetails2 w
-            WHERE
-                rownum = @i;
-
-            SET @i = @i + 1;
-        END;
-    DROP TABLE IF EXISTS #weeklyHours;
-    SELECT
          workStartDate,
          workEndDate,
-         SUM(units)   AS hoursWorked,
-         weekNumber
+         SUM(units) AS hoursWorked,
+         weekNumber AS weekNumber
     INTO #weeklyHours
     FROM
-         #workWeekDetails2
+         workWeekDetails
     GROUP BY
          workStartDate,
          workEndDate,
@@ -112,7 +78,10 @@ BEGIN
 
     DROP TABLE IF EXISTS #weeklyHoursWithShift;
     SELECT  DISTINCT
-            flh.*,
+            flh.workStartDate,
+            flh.workEndDate,
+            flh.hoursWorked,
+            flh.weekNumber,
             frld.Partial_Shift_Hours_From,
             frld.Partial_Shift_Hours_Upto,
             frld.Full_Shift_Hours_From,
@@ -147,8 +116,6 @@ BEGIN
         )
     ORDER BY
             frld.Fr_Fringe_Line_Detail_Id;
-
-    --SELECT * FROM #weeklyHoursWithShift
     ;
     WITH shiftsCount
     AS (   SELECT
@@ -177,35 +144,47 @@ BEGIN
                weekNumber,
                Fr_Fringe_Line_Detail_Id)
     SELECT
-        sh.*,
-        ISNULL(
-            (
-                SELECT
-                    frlwd.Welfare_Days
-                FROM
-                    CapsPay.Fr_Fringe_Line_Detail_Welfare_Days frlwd
-                WHERE
-                    frlwd.Fr_Fringe_Line_Detail_Id = sh.Fr_Fringe_Line_Detail_Id
-                    AND frlwd.Is_Deleted = 0
-                    AND sh.partialShiftsCount = frlwd.Partial_Shifts_In_Week
-            ), 0
-              )          AS welfareDays,
-        'Partial-Shifts' AS category
+        a.Fr_Fringe_Line_Detail_Id AS frFringeLineDetailId,
+        a.workStartDate,
+        a.weekNumber               AS payPeriodWeekNumber,
+        SUM(a.welfareDays)         AS welfareDays
     FROM
-        shiftsCount sh
-    UNION ALL
-    SELECT
-        Fr_Fringe_Line_Detail_Id,
-        workStartDate,
-        weekNumber,
-        0,
-        0,
-        1,
-        'Full-Shifts' AS category
-    FROM
-        #weeklyHoursWithShift
-    WHERE
-        isFullShift = 1
-	ORDER BY sh.Fr_Fringe_Line_Detail_Id,sh.workStartDate
+        (
+            SELECT
+                sh.Fr_Fringe_Line_Detail_Id,
+                sh.workStartDate,
+                sh.weekNumber,
+                ISNULL(
+                    (
+                        SELECT
+                            frlwd.Welfare_Days
+                        FROM
+                            CapsPay.Fr_Fringe_Line_Detail_Welfare_Days frlwd
+                        WHERE
+                            frlwd.Fr_Fringe_Line_Detail_Id = sh.Fr_Fringe_Line_Detail_Id
+                            AND frlwd.Is_Deleted = 0
+                            AND sh.partialShiftsCount = frlwd.Partial_Shifts_In_Week
+                    ), 0
+                      ) AS welfareDays
+            FROM
+                shiftsCount sh
+            UNION ALL
+            SELECT
+                Fr_Fringe_Line_Detail_Id,
+                workStartDate,
+                weekNumber,
+                1
+            FROM
+                #weeklyHoursWithShift
+            WHERE
+                isFullShift = 1
+        ) AS a
+    GROUP BY
+        a.Fr_Fringe_Line_Detail_Id,
+        a.workStartDate,
+        a.weekNumber
+    ORDER BY
+        frFringeLineDetailId,
+        a.workStartDate;
 END;
 GO
