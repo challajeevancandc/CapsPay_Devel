@@ -12,6 +12,7 @@ import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Repository;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 @Repository
 public class PayrollModificationsNotifierDaoImpl implements PayrollModificationsNotifierDao {
@@ -29,8 +30,13 @@ public class PayrollModificationsNotifierDaoImpl implements PayrollModifications
     @Autowired
     CommonDao commonDao;
 
-    public Map<String, Object> getEntityUpdates(Long batchId, String entity) {
-        return sessionTemplate.selectOne("PayrollModificationsNotifierSqlMap.get" + entity + "Updates", batchId);
+    public Map<String, Object> getEntityUpdates(Long entityId, String entity) {
+        List<Map<String, Object>> entityDetails = null;
+        entityDetails =  sessionTemplate.selectList("PayrollModificationsNotifierSqlMap.get" + entity + "Updates", entityId);
+        if(entityDetails != null && entityDetails.size() > 0) {
+            commonDao.saveAPILog("getEntityUpdates ", "getEntityUpdates Parameters", "getEntityUpdates Details = " + entityId != null ? entityId.toString() : "" + " entity :" + entity != null ? entity.toString() : "" , "");
+        }
+        return entityDetails!= null ? entityDetails.get(0) : null;
     }
 
     @Override
