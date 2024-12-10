@@ -38,11 +38,11 @@
 			t3.is_401k as is401k,
 			t1.Max_Units_Weekly AS maxUnitsPerWeek,
 			t1.Is_Show_On_Check_Stub AS isShowOnCheckStub,
-			t1.Full_Shift_Hours_From AS fullShiftInHoursFrom,
-			t1.Full_Shift_Hours_Upto AS fullShiftInHoursUpto,
-			t1.Partial_Shift_Hours_From AS partialShiftInHoursFrom,
-			t1.Partial_Shift_Hours_Upto AS partialShiftInHoursUpto,
-			t1.Is_Shift AS isShift
+			ISNULL(t1.Full_Shift_Hours_From,0) AS fullShiftInHoursFrom,
+			iSNULL(t1.Full_Shift_Hours_Upto,0) AS fullShiftInHoursUpto,
+			ISUNULL(t1.Partial_Shift_Hours_From,0) AS partialShiftInHoursFrom,
+			ISNULL(t1.Partial_Shift_Hours_Upto,0) AS partialShiftInHoursUpto,
+			ISNULL(t1.Is_Shift,0) AS isShift
 		FROM	CapsPay.Fr_Fringe_Line t4 WITH (NOLOCK)
 		  INNER JOIN      CapsPay.Fr_Fringe_Type t3 WITH (NOLOCK) ON t4.fr_fringe_type_id = t3.fr_fringe_type_id
           INNER JOIN      CapsPay.Fr_Fringe_Line_Detail t1 WITH (NOLOCK) ON t4.fr_fringe_line_id = t1.fr_fringe_line_id
@@ -133,27 +133,27 @@
 
 	<select id="getFringeLineDetailWelfareDays" parameterType="java.lang.Integer" resultType="com.capspay.dto.rules.FringeLineDetailWelfareDaysDto">
 		select
-			t1.Fringe_Line_Detail_Welfare_Day_Id AS fringeLineDetailWelfareDayId,
-			t1.Fr_Fringe_Line_Detail_Id AS fringeLineDetailId,
-			t1.Partial_Shifts_In_Week AS totalPartialShiftsInWeek,
-			t1.Welfare_Days AS totalFringe,
-			t1.Is_Deleted AS Is_Deleted,
-			t1.Created_By AS createdBy,
-			t1.Created_On AS createdOn,
-			t1.Updated_By AS updatedBy,
-			t1.Updated_On AS updatedOn,
-			t1.Update_Count AS updateCount,
-			t3.Full_Shift_Hours_From AS fullShiftInHoursFrom,
-			t3.Full_Shift_Hours_Upto AS fullShiftInHoursUpto,
-			t3.Partial_Shift_Hours_From AS partialShiftInHoursFrom,
-			t3.Partial_Shift_Hours_Upto AS partialShiftInHoursUpto,
-			IIF(t1.Updated_By Is Not Null,t2.User_Id,'')  AS UpdatedUser
-		FROM    CapsPay.Fr_Fringe_Line_Detail_Welfare_Days t1 WITH (NOLOCK)
-		Join capspay.sys_security_user t2 on IsNull( t1.Updated_By,t1.created_by) = t2.Security_User_Id
-			Join capspay.Fr_Fringe_Line_Detail t3 on t3.Fr_Fringe_Line_Detail_Id = t1.Fr_Fringe_Line_Detail_Id
-		where t1.fr_fringe_Line_Detail_Id = #{fringeLineDetailId}
-		  and  t1.Is_Deleted = 0
-		order by t1.Partial_Shifts_In_Week ASC
+			flwd.Fringe_Line_Detail_Welfare_Day_Id AS fringeLineDetailWelfareDayId,
+			flwd.Fr_Fringe_Line_Detail_Id AS fringeLineDetailId,
+			flwd.Partial_Shifts_In_Week AS totalPartialShiftsInWeek,
+			flwd.Welfare_Days AS totalFringe,
+			flwd.Is_Deleted AS Is_Deleted,
+			flwd.Created_By AS createdBy,
+			flwd.Created_On AS createdOn,
+			flwd.Updated_By AS updatedBy,
+			IIF(flwd.Updated_On IS NULL,flwd.Created_On,flwd.Updated_On) AS updatedOn,
+			flwd.Update_Count AS updateCount,
+			fld.Full_Shift_Hours_From AS fullShiftInHoursFrom,
+			fld.Full_Shift_Hours_Upto AS fullShiftInHoursUpto,
+			fld.Partial_Shift_Hours_From AS partialShiftInHoursFrom,
+			fld.Partial_Shift_Hours_Upto AS partialShiftInHoursUpto,
+			usr.User_Id  AS updatedUser
+		FROM    CapsPay.Fr_Fringe_Line_Detail_Welfare_Days flwd WITH (NOLOCK)
+		Join capspay.sys_security_user usr WITH (NOLOCK) on IsNull( flwd.Updated_By,flwd.created_by) = usr.Security_User_Id
+			Join capspay.Fr_Fringe_Line_Detail fld WITH (NOLOCK) on fld.Fr_Fringe_Line_Detail_Id = flwd.Fr_Fringe_Line_Detail_Id
+		where flwd.fr_fringe_Line_Detail_Id = #{fringeLineDetailId}
+		  and  flwd.Is_Deleted = 0
+		order by flwd.Partial_Shifts_In_Week ASC
 	</select>
     
 </mapper>
