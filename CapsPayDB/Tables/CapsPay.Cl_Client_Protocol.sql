@@ -42,7 +42,15 @@ CREATE TABLE [CapsPay].[Cl_Client_Protocol]
 [FR_Follow_Up_Hours] [SMALLINT] NOT NULL CONSTRAINT [Cl_Client_Protocol_FR_Follow_Up_Hours] DEFAULT ((48)),
 --[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
 --[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
-[Client_Services_Notes] [VARCHAR](1000) NULL
+[Client_Services_Notes] [VARCHAR](1000) NULL,
+[Caps_Ext_Timecards] [BIT] NULL CONSTRAINT [Cl_Client_Protocol_Caps_Ext_Timecards] DEFAULT ((0)),
+[Caps_Ext_Onboarding] [BIT] NULL CONSTRAINT [Cl_Client_Protocol_Caps_Ext_Onboarding] DEFAULT ((0)),
+[Etc_Timecards] [BIT] NULL CONSTRAINT [Cl_Client_Protocol_Etc_Timecards] DEFAULT ((0)),
+[Etc_Onboarding] [BIT] NULL CONSTRAINT [Cl_Client_Protocol_Etc_Onboarding] DEFAULT ((0)),
+[Fps_Timecards] [BIT] NULL CONSTRAINT [Cl_Client_Protocol_Fps_Timecards] DEFAULT ((0)),
+[Fps_Onboarding] [BIT] NULL CONSTRAINT [Cl_Client_Protocol_Fps_Onboarding] DEFAULT ((0)),
+[Ttco_Timecards] [BIT] NULL CONSTRAINT [Cl_Client_Protocol_Ttco_Timecards] DEFAULT ((0)),
+[Ttco_Onboarding] [BIT] NULL CONSTRAINT [Cl_Client_Protocol_Ttco_Onboarding] DEFAULT ((0))
  CONSTRAINT [PK_Cl_Client_Protocol] PRIMARY KEY CLUSTERED 
 (
 	[Client_Protocol_Id] ASC
