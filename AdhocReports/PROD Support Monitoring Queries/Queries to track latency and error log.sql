@@ -1,3 +1,7 @@
+/*
+1941
+*/
+
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
@@ -7,31 +11,31 @@ DECLARE @lastHowManyMonths INT=3
 DECLARE @latencyCriteria INT=30
 
 SELECT 'external(payroll input)' AS category,Exception,COUNT(*) AS c
-from capspay.payroll_input
-where Exception is not null
-and Exception not like '%Invalid%SSN%'
-and Exception not like '%Invalid User%'
-and Exception not like '%already used%'
-and Exception not like '%Unauthorized%'
-and Exception not like '%is not matching%'
-and Exception not like '%location is used%'
-and Exception not like '%Client is Inactive%'
-and Exception not like '%is a required field%'
-and Exception not like '%Invalid Client User%'
-and Exception not like '%no timecards were found%'
+FROM capspay.payroll_input
+WHERE Exception IS NOT NULL
+AND Exception NOT LIKE '%Invalid%SSN%'
+AND Exception NOT LIKE '%Invalid User%'
+AND Exception NOT LIKE '%already used%'
+AND Exception NOT LIKE '%Unauthorized%'
+AND Exception NOT LIKE '%is not matching%'
+AND Exception NOT LIKE '%location is used%'
+AND Exception NOT LIKE '%Client is Inactive%'
+AND Exception NOT LIKE '%is a required field%'
+AND Exception NOT LIKE '%Invalid Client User%'
+AND Exception NOT LIKE '%no timecards were found%'
 AND Exception NOT LIKE '%Invalid Project Location %'
 AND Exception NOT LIKE '%Batch is not in Open status%'
-and Exception not like '%Not able to geocode address%'
-and Exception not like '%Invalid bank routing number%'
-and Exception not like '%BankAccount Number is Invalid%'
-and Exception not like '%Job number cannot be duplicated%'
-and Exception not like '%does not contain all the timecards%'
-and Exception not like '%Only 4 Project Locations are allowed%'
-and Exception not like '%An error occurred. Please see details%'
+AND Exception NOT LIKE '%Not able to geocode address%'
+AND Exception NOT LIKE '%Invalid bank routing number%'
+AND Exception NOT LIKE '%BankAccount Number is Invalid%'
+AND Exception NOT LIKE '%Job number cannot be duplicated%'
+AND Exception NOT LIKE '%does not contain all the timecards%'
+AND Exception NOT LIKE '%Only 4 Project Locations are allowed%'
+AND Exception NOT LIKE '%An error occurred. Please see details%'
 AND Exception NOT LIKE '%employeeTypeId is invalid/not existing%'
-and Exception not like '%project name has been used on another row%'
-and Exception not like '%Percentage Amount should be greater than 0%'
-and Exception not like '%should not contain 000/666 at 1-3 position%'
+AND Exception NOT LIKE '%project name has been used on another row%'
+AND Exception NOT LIKE '%Percentage Amount should be greater than 0%'
+AND Exception NOT LIKE '%should not contain 000/666 at 1-3 position%'
 AND Exception NOT LIKE '%''lastName'' can accept only characters A-Z %'
 AND Exception  NOT LIKE '%Fail, Employee with SSN ___________ not found%'
 and Exception not like '%Employee cannot be saved with SSN starts with 9%'
@@ -75,22 +79,40 @@ GROUP BY Exception
 order by 3 desc;
 
 
+/*
+1941
+1868
+*/
+
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 DECLARE @datetime DATETIME='12/05/2024 22:00:00'
 DECLARE @enddatetime DATETIME='12/19/2024 22:00:00'
 DECLARE @lastHowManyMonths INT=3
 DECLARE @latencyCriteria INT=30
-SELECT 'null pointer' AS category,Msg,COUNT(*)
+SELECT 'automation' AS category,Method_Name,Step, Msg,COUNT(*)
 FROM CapsPay.API_Log WITH (NOLOCK)
-WHERE  Created_On>=@datetime
+WHERE Msg LIKE '%Exception%'
+AND Created_On>=@datetime
 AND (@enddatetime IS NULL OR Created_On<=@enddatetime)
 AND step!='PayrollNotifications Exception'
---AND Method_Name!='handleAllException'
-AND Msg LIKE '%NullPointerException%'
-GROUP BY Msg
-ORDER BY 3 DESC
+AND Step LIKE '%%UPDATE_EMPLOYEE_%%'
+GROUP BY Msg,Method_Name,Step
+ORDER BY 5 DESC
 
 
+/*
+1907 - Exception in HTGPAIDGROSS queue process for id timecardHeaderId:0 due to : nulljava.lang.NumberFormatException
+
+? - Exception Occured due to : Procedure or function rp_cost_code_export has too many arguments specified.
+
+saveOrUpdateTimecardHeader	TIMECARD	Exception Message : [Ljava.lang.StackTraceElement;@74f1182f
+
+*/
+
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 DECLARE @datetime DATETIME='12/05/2024 22:00:00'
 DECLARE @enddatetime DATETIME='12/19/2024 22:00:00'
@@ -124,153 +146,114 @@ AND Msg NOT LIKE '%Client is neither Onboarded to Studio+ nor Enabled for Automa
 AND Msg NOT LIKE '%cannot be processed because no timecards were found in the staging tables.%'
 AND MSG NOT LIKE '%You must enter a Crew Call Time on the Batch screen if there is NDB for TCHeaderId%'
 AND MSG NOT LIKE '%Client number already exists. Please enter another Client%'
+AND Step NOT LIKE '%%UPDATE_EMPLOYEE_%%'
 GROUP BY Msg,Method_Name,Step
 ORDER BY 5 DESC
 
 
-DECLARE @datetime DATETIME='12/05/2024 22:00:00'
-DECLARE @enddatetime DATETIME='12/19/2024 22:00:00'
-DECLARE @lastHowManyMonths INT=3
-DECLARE @latencyCriteria INT=30
-SELECT 'Expired tokens' AS category, Msg,COUNT(*)
-FROM CapsPay.API_Log WITH (NOLOCK)
-WHERE Msg LIKE '%Exception%'
-AND Created_On>=@datetime
-AND (@enddatetime IS NULL OR Created_On<=@enddatetime)
-AND Msg LIKE '%ExpiredJwtException: JWT expired at%'
-GROUP BY Msg
-ORDER BY 3 DESC
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-DECLARE @datetime DATETIME='12/05/2024 22:00:00'
+DECLARE @datetime DATETIME='01/01/2024 22:00:00'
 DECLARE @enddatetime DATETIME='12/19/2024 22:00:00'
 DECLARE @lastHowManyMonths INT=3
 DECLARE @latencyCriteria INT=30
-SELECT 'Symmetry service is down' AS category, Msg,COUNT(*)
+SELECT 'Symmetry service is down' AS category,Created_On, Msg,COUNT(*)
 FROM CapsPay.API_Log WITH (NOLOCK)
 WHERE Msg LIKE '%Exception%'
 AND Created_On>=@datetime
 AND (@enddatetime IS NULL OR Created_On<=@enddatetime)
 AND Msg LIKE '%Symmetry service is down%'
-GROUP BY Msg
+GROUP BY Msg,Created_On
 ORDER BY 3 DESC
 
+
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 DECLARE @datetime DATETIME='12/05/2024 22:00:00'
 DECLARE @enddatetime DATETIME='12/19/2024 22:00:00'
 DECLARE @lastHowManyMonths INT=3
 DECLARE @latencyCriteria INT=30
-SELECT 'ArrayIndexOutOfBoundsException' AS category, Msg,COUNT(*)
+SELECT 'ArrayIndexOutOfBoundsException' AS category,Method_Name,Step, Msg,COUNT(*)
 FROM CapsPay.API_Log WITH (NOLOCK)
 WHERE Msg LIKE '%Exception%'
 AND Created_On>=@datetime
 AND (@enddatetime IS NULL OR Created_On<=@enddatetime)
 AND Msg LIKE '%ArrayIndexOutOfBoundsException%'
-GROUP BY Msg
+GROUP BY Msg,Method_Name,Step
 ORDER BY 3 DESC
 
-
+/*
+1892 - in stage
+*/
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 DECLARE @datetime DATETIME='12/05/2024 22:00:00'
 DECLARE @enddatetime DATETIME='12/19/2024 22:00:00'
 DECLARE @lastHowManyMonths INT=3
 DECLARE @latencyCriteria INT=30
-SELECT 'StringIndexOutOfBoundsException' AS category, Msg,COUNT(*)
+SELECT 'StringIndexOutOfBoundsException' AS category,Method_Name,Step, Msg,COUNT(*)
 FROM CapsPay.API_Log WITH (NOLOCK)
 WHERE Msg LIKE '%Exception%'
 AND Created_On>=@datetime
 AND (@enddatetime IS NULL OR Created_On<=@enddatetime)
 AND Msg LIKE '%StringIndexOutOfBoundsException%'
-GROUP BY Msg
+GROUP BY Msg,Method_Name,Step
 ORDER BY 3 DESC
 
 
-
-
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 DECLARE @datetime DATETIME='12/05/2024 22:00:00'
 DECLARE @enddatetime DATETIME='12/19/2024 22:00:00'
 DECLARE @lastHowManyMonths INT=3
 DECLARE @latencyCriteria INT=30
-SELECT 'truncated' AS category, Msg,COUNT(*)
+SELECT 'Expired tokens' AS category,Method_Name,Step, LEFT(Msg,87) AS msg,COUNT(*)
+FROM CapsPay.API_Log WITH (NOLOCK)
+WHERE Msg LIKE '%Exception%'
+AND Created_On>=@datetime
+AND (@enddatetime IS NULL OR Created_On<=@enddatetime)
+AND Msg LIKE '%ExpiredJwtException: JWT expired at%'
+GROUP BY Method_Name,Step,LEFT(Msg,87) 
+ORDER BY 3 DESC
+
+
+
+/*
+1942
+*/
+
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+DECLARE @datetime DATETIME='12/05/2024 22:00:00'
+DECLARE @enddatetime DATETIME='12/19/2024 22:00:00'
+DECLARE @lastHowManyMonths INT=3
+DECLARE @latencyCriteria INT=30
+SELECT 'truncated' AS category,Method_Name,Step, Msg,COUNT(*)
 FROM CapsPay.API_Log WITH (NOLOCK)
 WHERE Msg LIKE '%Exception%'
 AND Created_On>=@datetime
 AND (@enddatetime IS NULL OR Created_On<=@enddatetime)
 AND Msg LIKE '%truncated%'
-GROUP BY Msg
+GROUP BY Msg,Method_Name,Step
 ORDER BY 3 DESC
 
 
+/*
+1952
+*/
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 DECLARE @datetime DATETIME='12/05/2024 22:00:00'
 DECLARE @enddatetime DATETIME='12/19/2024 22:00:00'
 DECLARE @lastHowManyMonths INT=3
 DECLARE @latencyCriteria INT=30
 
-SELECT 'TooManyResultsException' AS category, Msg,COUNT(*)
+SELECT 'TooManyResultsException' AS category,Method_Name,Step, Msg,COUNT(*)
 FROM CapsPay.API_Log WITH (NOLOCK)
 WHERE Msg LIKE '%Exception%'
 AND Created_On>=@datetime
 AND (@enddatetime IS NULL OR Created_On<=@enddatetime)
 AND Msg LIKE '%TooManyResultsException%'
-GROUP BY Msg
+GROUP BY Msg,Method_Name,Step
 ORDER BY 3 DESC
-
-
-
-
---Connection has already been closed
---copyTo:Could not parse mail
---Cannot construct instance of `com.capspay.dto.common.MessageDto`
-DECLARE @datetime DATETIME='12/05/2024 22:00:00'
-DECLARE @enddatetime DATETIME='12/19/2024 22:00:00'
-DECLARE @lastHowManyMonths INT=3
-DECLARE @latencyCriteria INT=30
-SELECT 'No enum constant' AS category,Msg,COUNT(*)
-FROM CapsPay.API_Log WITH (NOLOCK)
-WHERE (Method_Name='handleAllException' OR Msg LIKE '%Exception%')
-AND Created_On>=@datetime
-AND (@enddatetime IS NULL OR Created_On<=@enddatetime)
-AND step!='PayrollNotifications Exception'
-AND Method_Name!='handleAllException'
-AND Msg LIKE '%No enum constant%'
-AND Msg NOT LIKE '%NullPointerException%'
-GROUP BY Msg
-ORDER BY 3 DESC
-
-DECLARE @datetime DATETIME='12/05/2024 22:00:00'
-DECLARE @enddatetime DATETIME='12/19/2024 22:00:00'
-DECLARE @lastHowManyMonths INT=3
-DECLARE @latencyCriteria INT=30
-SELECT 'RedisDAOImpl' AS category,Msg,COUNT(*)
-FROM CapsPay.API_Log WITH (NOLOCK)
-WHERE Created_On>=@datetime
-AND (@enddatetime IS NULL OR Created_On<=@enddatetime)
-AND step!='PayrollNotifications Exception'
-AND Method_Name!='handleAllException'
-AND Msg LIKE '%RedisDAOImpl%'
-GROUP BY Msg
-ORDER BY 3 DESC
-
-
-DECLARE @datetime DATETIME='12/05/2024 22:00:00'
-DECLARE @enddatetime DATETIME='12/19/2024 22:00:00'
-DECLARE @lastHowManyMonths INT=3
-DECLARE @latencyCriteria INT=30
-SELECT 'last 3 months requests with latency(PIP) summary' AS category, pinp.Payroll_Input_Type,pinp.Payroll_Input_Source,AVG(DATEDIFF(SECOND,pinp.Created_On,pinp.Updated_On)) AS avgElapsedTime,COUNT(*) AS c
-FROM CapsPay.Payroll_Input pinp
-WHERE pinp.Created_On>=DATEADD(MONTH,-@lastHowManyMonths,GETDATE())
-AND DATEDIFF(SECOND,pinp.Created_On,pinp.Updated_On)>=@latencyCriteria
-AND pinp.Payroll_Input_Source NOT IN ('IPCP','40299')
-AND pinp.Payroll_Input_Type!='TIMECARD_REVIEW'
-GROUP BY pinp.Payroll_Input_Type,pinp.Payroll_Input_Source
-ORDER BY c DESC
-
-
-DECLARE @datetime DATETIME='12/05/2024 22:00:00'
-DECLARE @enddatetime DATETIME='12/19/2024 22:00:00'
-DECLARE @lastHowManyMonths INT=3
-DECLARE @latencyCriteria INT=30
-SELECT 'last 3 months requests with latency(PIP)' AS category,  pinp.Payroll_Input_Type,pinp.Payroll_Input_Source,pinp.Created_On,pinp.Updated_On,DATEDIFF(SECOND,pinp.Created_On,pinp.Updated_On) AS elapsedtimeinsec,DATEDIFF(MINUTE,pinp.Created_On,pinp.Updated_On) AS elapsedtimeinmin
-FROM CapsPay.Payroll_Input pinp
-WHERE pinp.Created_On>=DATEADD(MONTH,-@lastHowManyMonths,GETDATE())
-AND DATEDIFF(SECOND,pinp.Created_On,pinp.Updated_On)>=@latencyCriteria
-AND pinp.Payroll_Input_Source NOT IN ('IPCP','40299')
-AND pinp.Payroll_Input_Type!='TIMECARD_REVIEW'
-ORDER BY pinp.Payroll_Input_Type,pinp.Payroll_Input_Source ASC, elapsedtimeinsec DESC
