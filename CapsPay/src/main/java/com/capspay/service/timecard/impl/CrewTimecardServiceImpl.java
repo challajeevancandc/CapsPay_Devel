@@ -1776,20 +1776,32 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				return crewTimeCardHtgDetails;
 			}
 
-			if (contractInfoList.size() > 1) {
-				// This happens for Feature clients, get contract information by loading project employee's schedule Id
-				params.put("projectEmployeeId", tch.getProjectEmployeeId());
-				crewTimeCardHtgDetails = htgCalculationDao.getFeatureContractInformation(params);
-			} else {
-				crewTimeCardHtgDetails = contractInfoList.get(0);
+			if(contractInfoList!=null) {
+				if (contractInfoList.size() > 1) {
+					// This happens for Feature clients, get contract information by loading project employee's schedule Id
+					params.put("projectEmployeeId", tch.getProjectEmployeeId());
+					crewTimeCardHtgDetails = htgCalculationDao.getFeatureContractInformation(params);
+					if (crewTimeCardHtgDetails == null) {
+						throw new Exception("Error - No Active Contract Found, check the Work / Hire Location / Union Id / Job combination or contact System Support - Compute cancelled.");
+					}
+				} else {
+					crewTimeCardHtgDetails = contractInfoList.get(0);
+				}
 			}
-
-			tch.setUnionLocalId(crewTimeCardHtgDetails.getUnionLocalId());
-			tch.setContractId(contractIds.get(0));
-			tch.setScheduleId(crewTimeCardHtgDetails.getScheduleId());
-			tch.setContractUnionScheduleOccupationId(crewTimeCardHtgDetails.getScheduleOccupationId());
-			tch.setContractUnionId(crewTimeCardHtgDetails.getUnionContractId());
-
+			if (crewTimeCardHtgDetails != null) {
+				if (crewTimeCardHtgDetails.getScheduleId() == 0 || crewTimeCardHtgDetails.getUnionLocalId() == 0 || crewTimeCardHtgDetails.getScheduleOccupationId() == 0 || crewTimeCardHtgDetails.getUnionContractId() == 0) {
+					tch.setIsSucces(0);
+					tch.getMessageList().add(new MessageDto(0, "Error - No Active Contract Found, check the Work / Hire Location / Union Id / Job combination or contact System Support - Compute cancelled."));
+					return crewTimeCardHtgDetails;
+				}
+				if (tch != null) {
+					tch.setUnionLocalId(CommonUtil.nullCheck(crewTimeCardHtgDetails.getUnionLocalId()));
+					tch.setContractId(contractIds.get(0));
+					tch.setScheduleId(CommonUtil.nullCheck(crewTimeCardHtgDetails.getScheduleId()));
+					tch.setContractUnionScheduleOccupationId(CommonUtil.nullCheck(crewTimeCardHtgDetails.getScheduleOccupationId()));
+					tch.setContractUnionId(CommonUtil.nullCheck(crewTimeCardHtgDetails.getUnionContractId()));
+				}
+			}
 
 
 			if (crewTimeCardHtgDetails.getHourlyScaleOtRate() != null && crewTimeCardHtgDetails.getHourlyScaleOtRate().compareTo(BigDecimal.ZERO) > 0) {
