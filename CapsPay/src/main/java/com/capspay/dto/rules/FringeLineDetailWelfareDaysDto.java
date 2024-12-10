@@ -11,7 +11,7 @@ public class FringeLineDetailWelfareDaysDto {
     private Integer updatedBy;
     private String updatedOn;
     private Integer updateCount;
-    private String UpdatedUser;
+    private String updatedUser;
 
     private Integer fullShiftInHoursFrom;
     private Integer fullShiftInHoursUpto;
@@ -99,11 +99,11 @@ public class FringeLineDetailWelfareDaysDto {
     }
 
     public String getUpdatedUser() {
-        return UpdatedUser;
+        return updatedUser;
     }
 
-    public void setUpdatedUser(String UpdatedUser) {
-        this.UpdatedUser = UpdatedUser;
+    public void setUpdatedUser(String updatedUser) {
+        this.updatedUser = updatedUser;
     }
 
     public Integer getFullShiftInHoursFrom() {

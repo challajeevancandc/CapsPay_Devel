@@ -11,49 +11,49 @@
     
     <select id="getFringeRuleLineDetails" parameterType="java.util.Map" resultType="com.capspay.dto.rules.FringeRuleLineDetailDto">
 		SELECT    
-			FLD.fr_fringe_line_detail_id AS fringeLineDetailId,
-			FLD.fr_fringe_line_id AS fringeLineId,
-			FLD.effective_date AS effectiveDate,
-			FLD.expiry_date AS expiryDate,
-			FLD.pr_vendor_id AS vendorId,
-			FLD.amount AS amount,
-			FLD.multiplier_code AS multiplierCode,
-			FLD.rounding_code AS roundingCode,
-			FLD.min_units AS minimumUnits,
-			FLD.max_units AS maximumUnits,
-			FLD.max_units_daily AS maximumUnitsDaily,
-			FLD.cap_daily AS capDaily,
-			FLD.cap_episode AS capEpisode,
-			FLD.cap_project AS capProject,
-			FLD.cap_annual AS capAnnual,
-			FLD.cap_annual_per_client AS capAnnualPerClient,
-			FLD.is_deleted AS deleted,
-			FLD.update_count AS updateCount,
-			FLD.updated_on AS updateDatetime,
-			FLD.updated_by AS  updateUser,
-			FLD.er_match_max_percent AS erMatchMaxPercent,
-			COALESCE(PV.vendor_name, '') AS vendorName,
-			COALESCE(PV.am_vendor_no, '') AS vendorNumber,
-			iif(FLD.Min_Amt_Daily IS NULL, 0, FLD.Min_Amt_Daily) AS minAmtDaily,
-			FLT.is_401k as is401k,
-			FLD.Max_Units_Weekly AS maxUnitsPerWeek,
-			FLD.Is_Show_On_Check_Stub AS isShowOnCheckStub,
-			ISNULL(FLD.Full_Shift_Hours_From,0) AS fullShiftInHoursFrom,
-			ISNULL(FLD.Full_Shift_Hours_Upto,0) AS fullShiftInHoursUpto,
-			ISNULL(FLD.Partial_Shift_Hours_From,0) AS partialShiftInHoursFrom,
-			ISNULL(FLD.Partial_Shift_Hours_Upto,0) AS partialShiftInHoursUpto,
-			ISNULL(FLD.Is_Shift,0) AS isShift
-		FROM	CapsPay.Fr_Fringe_Line FL WITH (NOLOCK)
-		  INNER JOIN      CapsPay.Fr_Fringe_Type FLT WITH (NOLOCK) ON FL.fr_fringe_type_id = FLT.fr_fringe_type_id
-          INNER JOIN      CapsPay.Fr_Fringe_Line_Detail FLD WITH (NOLOCK) ON FL.fr_fringe_line_id = FLD.fr_fringe_line_id
-		LEFT JOIN capspay.pr_vendor PV WITH (NOLOCK) ON FLD.pr_vendor_id = PV.pr_vendor_id
-		WHERE     FLD.is_deleted = 0
-		          AND FLD.fr_fringe_line_id =  #{fringeLineId}
-		          AND FLD.effective_date =  <![CDATA[  (SELECT MAX(FLT.effective_date)
-		                                   FROM   capspay.fr_fringe_line_detail FLT
-		                                   WHERE  FLT.is_deleted = 0
-		                                          AND FLT.fr_fringe_line_id =  #{fringeLineId}
-		                                          AND FLT.effective_date <=  #{effectiveDate}) ]]>
+			t1.fr_fringe_line_detail_id AS fringeLineDetailId,
+			t1.fr_fringe_line_id AS fringeLineId,
+			t1.effective_date AS effectiveDate,
+			t1.expiry_date AS expiryDate,
+			t1.pr_vendor_id AS vendorId,
+			t1.amount AS amount,
+			t1.multiplier_code AS multiplierCode,
+			t1.rounding_code AS roundingCode,
+			t1.min_units AS minimumUnits,
+			t1.max_units AS maximumUnits,
+			t1.max_units_daily AS maximumUnitsDaily,
+			t1.cap_daily AS capDaily,
+			t1.cap_episode AS capEpisode,
+			t1.cap_project AS capProject,
+			t1.cap_annual AS capAnnual,
+			t1.cap_annual_per_client AS capAnnualPerClient,
+			t1.is_deleted AS deleted,
+			t1.update_count AS updateCount,
+			t1.updated_on AS updateDatetime,
+			t1.updated_by AS  updateUser,
+			t1.er_match_max_percent AS erMatchMaxPercent,
+			COALESCE(t2.vendor_name, '') AS vendorName,
+			COALESCE(t2.am_vendor_no, '') AS vendorNumber,
+			iif(t1.Min_Amt_Daily IS NULL, 0, t1.Min_Amt_Daily) AS minAmtDaily,
+			t3.is_401k as is401k,
+			t1.Max_Units_Weekly AS maxUnitsPerWeek,
+			t1.Is_Show_On_Check_Stub AS isShowOnCheckStub,
+			ISNULL(t1.Full_Shift_Hours_From,0) AS fullShiftInHoursFrom,
+			ISNULL(t1.Full_Shift_Hours_Upto,0) AS fullShiftInHoursUpto,
+			ISNULL(t1.Partial_Shift_Hours_From,0) AS partialShiftInHoursFrom,
+			ISNULL(t1.Partial_Shift_Hours_Upto,0) AS partialShiftInHoursUpto,
+			ISNULL(t1.Is_Shift,0) AS isShift
+		FROM	CapsPay.Fr_Fringe_Line t4 WITH (NOLOCK)
+		  INNER JOIN      CapsPay.Fr_Fringe_Type t3 WITH (NOLOCK) ON t4.fr_fringe_type_id = t3.fr_fringe_type_id
+          INNER JOIN      CapsPay.Fr_Fringe_Line_Detail t1 WITH (NOLOCK) ON t4.fr_fringe_line_id = t1.fr_fringe_line_id
+		LEFT JOIN capspay.pr_vendor t2 WITH (NOLOCK) ON t1.pr_vendor_id = t2.pr_vendor_id
+		WHERE     t1.is_deleted = 0
+		          AND t1.fr_fringe_line_id =  #{fringeLineId}
+		          AND t1.effective_date =  <![CDATA[  (SELECT MAX(t3.effective_date)
+		                                   FROM   capspay.fr_fringe_line_detail t3
+		                                   WHERE  t3.is_deleted = 0
+		                                          AND t3.fr_fringe_line_id =  #{fringeLineId}
+		                                          AND t3.effective_date <=  #{effectiveDate}) ]]>
 
     </select>
     
@@ -133,27 +133,27 @@
 
 	<select id="getFringeLineDetailWelfareDays" parameterType="java.lang.Integer" resultType="com.capspay.dto.rules.FringeLineDetailWelfareDaysDto">
 		select
-			FLDWD.Fringe_Line_Detail_Welfare_Day_Id AS fringeLineDetailWelfareDayId,
-			FLDWD.Fr_Fringe_Line_Detail_Id AS fringeLineDetailId,
-			FLDWD.Partial_Shifts_In_Week AS totalPartialShiftsInWeek,
-			FLDWD.Welfare_Days AS totalFringe,
-			FLDWD.Is_Deleted AS Is_Deleted,
-			FLDWD.Created_By AS createdBy,
-			FLDWD.Created_On AS createdOn,
-			FLDWD.Updated_By AS updatedBy,
-			FLDWD.Updated_On AS updatedOn,
-			FLDWD.Update_Count AS updateCount,
-			ISNULL(FLD.Full_Shift_Hours_From,0) AS fullShiftInHoursFrom,
-			ISNULL(FLD.Full_Shift_Hours_Upto,0) AS fullShiftInHoursUpto,
-			ISNULL(FLD.Partial_Shift_Hours_From,0) AS partialShiftInHoursFrom,
-			ISNULL(FLD.Partial_Shift_Hours_Upto,0) AS partialShiftInHoursUpto,
-			IIF(FLDWD.Updated_By Is Not Null,usr.User_Id,'')  AS UpdatedUser
-		FROM    CapsPay.Fr_Fringe_Line_Detail_Welfare_Days FLDWD WITH (NOLOCK)
-		Join capspay.sys_security_user usr on IsNull( FLDWD.Updated_By,FLDWD.created_by) = usr.Security_User_Id
-			Join capspay.Fr_Fringe_Line_Detail FLD on FLD.Fr_Fringe_Line_Detail_Id = FLDWD.Fr_Fringe_Line_Detail_Id
-		where FLDWD.fr_fringe_Line_Detail_Id = #{fringeLineDetailId}
-		  and  FLDWD.Is_Deleted = 0
-		order by FLDWD.Partial_Shifts_In_Week ASC
+			flwd.Fringe_Line_Detail_Welfare_Day_Id AS fringeLineDetailWelfareDayId,
+			flwd.Fr_Fringe_Line_Detail_Id AS fringeLineDetailId,
+			flwd.Partial_Shifts_In_Week AS totalPartialShiftsInWeek,
+			flwd.Welfare_Days AS totalFringe,
+			flwd.Is_Deleted AS Is_Deleted,
+			flwd.Created_By AS createdBy,
+			flwd.Created_On AS createdOn,
+			flwd.Updated_By AS updatedBy,
+			IIF(flwd.Updated_On IS NULL,flwd.Created_On,flwd.Updated_On) AS updatedOn,
+			flwd.Update_Count AS updateCount,
+			fld.Full_Shift_Hours_From AS fullShiftInHoursFrom,
+			fld.Full_Shift_Hours_Upto AS fullShiftInHoursUpto,
+			fld.Partial_Shift_Hours_From AS partialShiftInHoursFrom,
+			fld.Partial_Shift_Hours_Upto AS partialShiftInHoursUpto,
+			usr.User_Id  AS updatedUser
+		FROM    CapsPay.Fr_Fringe_Line_Detail_Welfare_Days flwd WITH (NOLOCK)
+		Join capspay.sys_security_user usr WITH (NOLOCK) on IsNull( flwd.Updated_By,flwd.created_by) = usr.Security_User_Id
+			Join capspay.Fr_Fringe_Line_Detail fld WITH (NOLOCK) on fld.Fr_Fringe_Line_Detail_Id = flwd.Fr_Fringe_Line_Detail_Id
+		where flwd.fr_fringe_Line_Detail_Id = #{fringeLineDetailId}
+		  and  flwd.Is_Deleted = 0
+		order by flwd.Partial_Shifts_In_Week ASC
 	</select>
     
 </mapper>
