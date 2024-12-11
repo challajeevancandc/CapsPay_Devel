@@ -13,19 +13,6 @@ CREATE PROCEDURE [CapsPay].[rp_payee_wage_breakdown]
     @P_User_Id BIGINT,
     @P_Eor BIGINT
 AS
-
-----EXEC [CapsPay].[rp_payee_wage_breakdown] 8289,null,null,'2024-01-09','2024-10-09',null,'csv',1,1
-
---DECLARE @P_Client_Id VARCHAR(MAX) = 8289,
---        @P_Invoice_Num_From VARCHAR(50) = NULL,
---        @P_Invoice_Num_To VARCHAR(50) = NULL,
---        @P_Invoice_Date_From DATE = '2024-01-09',
---        @P_Invoice_Date_To DATE = '2024-10-09',
---        @P_Union_Local_Id VARCHAR(MAX),
---        @P_Rpt_Fmt VARCHAR(50) = 'csv',
---        @P_Eor BIGINT = 1,
---        @P_User_Id BIGINT;
-
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -44,15 +31,15 @@ BEGIN
     SET @DateDifference = DATEDIFF(DAY, @P_Invoice_Date_From, @P_Invoice_Date_To);
 
 
-    -- Check if the difference exceeds more than an year
+     --Check if the difference exceeds more than an year
     IF @DateDifference > 366
     BEGIN
         THROW 50000, 'The date range should not exceed more than an year', 1;
     END;
 
-    --  -----------------------------------
-    --  check for valid parameters
-    --  -----------------------------------
+      -----------------------------------
+      --check for valid parameters
+      -----------------------------------
 
     IF ISNULL(CONVERT(VARCHAR, @P_Eor), '') = '' -- running from dev IDE, not Application
         SET @P_Eor = '1';
@@ -67,9 +54,9 @@ BEGIN
     DECLARE @Username VARCHAR(8000);
     DECLARE @Sql NVARCHAR(MAX);
 
-    -- --------------------------------------
-    -- Find Clients 
-    -- --------------------------------------
+     --------------------------------------
+     --Find Clients 
+     --------------------------------------
     DROP TABLE IF EXISTS #tmp_client_id;
     CREATE TABLE #tmp_client_id
     (
@@ -86,10 +73,10 @@ BEGIN
     );
 
     SET @Sql = N'INSERT INTO #tmp_union_local_id Select ' + REPLACE(@P_Union_Local_Id, ',', ' UNION ALL Select ');
-
-    --  -----------------------------------
-    --  Parameter/criteria string
-    --  -----------------------------------
+	EXEC sp_executesql @Sql;
+      -----------------------------------
+      --Parameter/criteria string
+      -----------------------------------
 
     SET @Username =
     (
@@ -123,8 +110,30 @@ BEGIN
                                   ';    '
                               );
     END;
-
-
+	---added---------------
+	IF @P_Union_Local_Id IS NOT NULL
+    BEGIN
+        SET @ParamStr = CONCAT(   @ParamStr,
+                                  'union : ',
+                        (
+                            SELECT STUFF(
+                                   (
+                                       SELECT DISTINCT
+                                              CONCAT(';', ul.union_id)
+                                       FROM CapsPay.Ax_Union_Local ul
+                                           JOIN #tmp_union_local_id
+                                               ON #tmp_union_local_id.Union_Local_Id = ul.Union_Local_Id
+                                       ORDER BY CONCAT(';', ul.union_id)
+                                       FOR XML PATH('')
+                                   ),
+                                   1,
+                                   1,
+                                   ''
+                                        ) AS Union_Name
+                        ),
+                                  ';    '
+                              );
+    END;
 
     IF @P_Invoice_Date_From IS NOT NULL
     BEGIN
@@ -155,7 +164,7 @@ BEGIN
 
 
 
-    -- Drop Temp Tables
+     --Drop Temp Tables
     IF OBJECT_ID('tempdb..#temp') IS NOT NULL
         DROP TABLE #temp;
     IF OBJECT_ID('tempdb..#tax') IS NOT NULL
@@ -168,6 +177,7 @@ BEGIN
         DROP TABLE #hf;
     IF OBJECT_ID('tempdb..#adv') IS NOT NULL
         DROP TABLE #adv;
+
     DECLARE @P_Start_Date DATETIME = '2023-01-01',
             @V_Start DATETIME = '2023-01-01',
             @V_End DATE,
@@ -176,7 +186,7 @@ BEGIN
             @V_Client VARCHAR(10);
 
 
-    -- ER TAXES
+     --ER TAXES
     SELECT ps.Eor_Employee_Id,
            tax.Schedule_Occupation_Id,
            ig.Project_Id,
@@ -266,13 +276,13 @@ BEGIN
                   AND @P_Invoice_Num_From = @P_Invoice_Num_To
               )
           )
-          AND cl.Am_Customer_Num IN
-              (
-                  SELECT icl.Am_Customer_Num
-                  FROM CapsPay.Cl_Client icl
-                      JOIN #tmp_client_id
-                          ON #tmp_client_id.client_id = icl.Client_Id
-                             AND icl.Is_Deleted = 0
+          AND (
+                  @P_Client_Id IS NULL
+                  OR (cl.Client_Id IN
+                      (
+                          SELECT * FROM #tmp_client_id
+                      )
+                     )
               )
           AND
           (
@@ -280,12 +290,13 @@ BEGIN
               OR inv.Invoice_Num
           BETWEEN @P_Invoice_Num_From AND @P_Invoice_Num_To
           )
-          AND
+          and
           (
               @P_Union_Local_Id IS NULL
+
               OR (un.Union_Local_Id IN
                   (
-                      SELECT union_local_id FROM #tmp_union_local_id
+                      SELECT *  FROM #tmp_union_local_id
                   )
                  )
           )
@@ -293,7 +304,6 @@ BEGIN
              tax.Schedule_Occupation_Id,
              ig.Project_Id,
              ig.Invoice_Group_Id;
-
 
 
 
@@ -325,7 +335,7 @@ BEGIN
             ON un.Union_Local_Id = tch.Union_Local_Id
                AND un.Is_Deleted = 0
     WHERE ig.Is_Deleted = 0
-          AND
+     AND
           (
               @P_Invoice_Date_From IS NULL
               OR ig.Pay_Date
@@ -340,13 +350,13 @@ BEGIN
                   AND @P_Invoice_Num_From = @P_Invoice_Num_To
               )
           )
-          AND cl.Am_Customer_Num IN
-              (
-                  SELECT icl.Am_Customer_Num
-                  FROM CapsPay.Cl_Client icl
-                      JOIN #tmp_client_id
-                          ON #tmp_client_id.client_id = icl.Client_Id
-                             AND icl.Is_Deleted = 0
+          AND (
+                  @P_Client_Id IS NULL
+                  OR (cl.Client_Id IN
+                      (
+                          SELECT * FROM #tmp_client_id
+                      )
+                     )
               )
           AND
           (
@@ -354,12 +364,13 @@ BEGIN
               OR inv.Invoice_Num
           BETWEEN @P_Invoice_Num_From AND @P_Invoice_Num_To
           )
-          AND
+          and
           (
               @P_Union_Local_Id IS NULL
+
               OR (un.Union_Local_Id IN
                   (
-                      SELECT union_local_id FROM #tmp_union_local_id
+                      SELECT *  FROM #tmp_union_local_id
                   )
                  )
           )
@@ -427,7 +438,7 @@ BEGIN
             ON un.Union_Local_Id = tch.Union_Local_Id
                AND un.Is_Deleted = 0
     WHERE ig.Is_Deleted = 0
-          AND
+   AND
           (
               @P_Invoice_Date_From IS NULL
               OR ig.Pay_Date
@@ -442,13 +453,13 @@ BEGIN
                   AND @P_Invoice_Num_From = @P_Invoice_Num_To
               )
           )
-          AND cl.Am_Customer_Num IN
-              (
-                  SELECT icl.Am_Customer_Num
-                  FROM CapsPay.Cl_Client icl
-                      JOIN #tmp_client_id
-                          ON #tmp_client_id.client_id = icl.Client_Id
-                             AND icl.Is_Deleted = 0
+          AND (
+                  @P_Client_Id IS NULL
+                  OR (cl.Client_Id IN
+                      (
+                          SELECT * FROM #tmp_client_id
+                      )
+                     )
               )
           AND
           (
@@ -456,12 +467,13 @@ BEGIN
               OR inv.Invoice_Num
           BETWEEN @P_Invoice_Num_From AND @P_Invoice_Num_To
           )
-          AND
+          and
           (
               @P_Union_Local_Id IS NULL
+
               OR (un.Union_Local_Id IN
                   (
-                      SELECT union_local_id FROM #tmp_union_local_id
+                      SELECT *  FROM #tmp_union_local_id
                   )
                  )
           )
@@ -512,7 +524,7 @@ BEGIN
             ON un.Union_Local_Id = tch.Union_Local_Id
                AND un.Is_Deleted = 0
     WHERE ig.Is_Deleted = 0
-          AND
+     AND
           (
               @P_Invoice_Date_From IS NULL
               OR ig.Pay_Date
@@ -527,13 +539,13 @@ BEGIN
                   AND @P_Invoice_Num_From = @P_Invoice_Num_To
               )
           )
-          AND cl.Am_Customer_Num IN
-              (
-                  SELECT icl.Am_Customer_Num
-                  FROM CapsPay.Cl_Client icl
-                      JOIN #tmp_client_id
-                          ON #tmp_client_id.client_id = icl.Client_Id
-                             AND icl.Is_Deleted = 0
+          AND (
+                  @P_Client_Id IS NULL
+                  OR (cl.Client_Id IN
+                      (
+                          SELECT * FROM #tmp_client_id
+                      )
+                     )
               )
           AND
           (
@@ -541,19 +553,15 @@ BEGIN
               OR inv.Invoice_Num
           BETWEEN @P_Invoice_Num_From AND @P_Invoice_Num_To
           )
-          AND
+          and
           (
               @P_Union_Local_Id IS NULL
+
               OR (un.Union_Local_Id IN
                   (
-                      SELECT union_local_id FROM #tmp_union_local_id
+                      SELECT *  FROM #tmp_union_local_id
                   )
                  )
-          )
-          AND
-          (
-              fee.Description LIKE 'hand%'
-              OR fee.Description LIKE '%post%'
           )
     GROUP BY ps.Eor_Employee_Id,
              fee.Schedule_Occupation_Id,
@@ -592,7 +600,7 @@ BEGIN
             ON un.Union_Local_Id = tch.Union_Local_Id
                AND un.Is_Deleted = 0
     WHERE ig.Is_Deleted = 0
-          AND
+    AND
           (
               @P_Invoice_Date_From IS NULL
               OR ig.Pay_Date
@@ -607,13 +615,13 @@ BEGIN
                   AND @P_Invoice_Num_From = @P_Invoice_Num_To
               )
           )
-          AND cl.Am_Customer_Num IN
-              (
-                  SELECT icl.Am_Customer_Num
-                  FROM CapsPay.Cl_Client icl
-                      JOIN #tmp_client_id
-                          ON #tmp_client_id.client_id = icl.Client_Id
-                             AND icl.Is_Deleted = 0
+          AND (
+                  @P_Client_Id IS NULL
+                  OR (cl.Client_Id IN
+                      (
+                          SELECT * FROM #tmp_client_id
+                      )
+                     )
               )
           AND
           (
@@ -621,12 +629,13 @@ BEGIN
               OR inv.Invoice_Num
           BETWEEN @P_Invoice_Num_From AND @P_Invoice_Num_To
           )
-          AND
+          and
           (
               @P_Union_Local_Id IS NULL
+
               OR (un.Union_Local_Id IN
                   (
-                      SELECT union_local_id FROM #tmp_union_local_id
+                      SELECT *  FROM #tmp_union_local_id
                   )
                  )
           )
@@ -810,44 +819,45 @@ BEGIN
                 ON un.Union_Local_Id = ISNULL(tcg.Union_Local_Id, tch.Union_Local_Id)
                    AND un.Is_Deleted = 0
         WHERE ig.Is_Deleted = 0
-              AND
+         AND
+          (
+              @P_Invoice_Date_From IS NULL
+              OR ig.Pay_Date
+          BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To
+          )
+          AND
+          (
+              ig.Is_Sent_To_Accounting = 1
+              OR
               (
-                  @P_Invoice_Date_From IS NULL
-                  OR ig.Pay_Date
-              BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To
+                  @P_Invoice_Num_From IS NOT NULL
+                  AND @P_Invoice_Num_From = @P_Invoice_Num_To
               )
-              AND
-              (
-                  ig.Is_Sent_To_Accounting = 1
-                  OR
-                  (
-                      @P_Invoice_Num_From IS NOT NULL
-                      AND @P_Invoice_Num_From = @P_Invoice_Num_To
-                  )
-              )
-              AND cl.Am_Customer_Num IN
-                  (
-                      SELECT icl.Am_Customer_Num
-                      FROM CapsPay.Cl_Client icl
-                          JOIN #tmp_client_id
-                              ON #tmp_client_id.client_id = icl.Client_Id
-                                 AND icl.Is_Deleted = 0
-                  )
-              AND
-              (
-                  @P_Invoice_Num_From IS NULL
-                  OR inv.Invoice_Num
-              BETWEEN @P_Invoice_Num_From AND @P_Invoice_Num_To
-              )
-              AND
-              (
-                  @P_Union_Local_Id IS NULL
-                  OR (un.Union_Local_Id IN
+          )
+          AND (
+                  @P_Client_Id IS NULL
+                  OR (cl.Client_Id IN
                       (
-                          SELECT union_local_id FROM #tmp_union_local_id
+                          SELECT * FROM #tmp_client_id
                       )
                      )
               )
+          AND
+          (
+              @P_Invoice_Num_From IS NULL
+              OR inv.Invoice_Num
+          BETWEEN @P_Invoice_Num_From AND @P_Invoice_Num_To
+          )
+          and
+          (
+              @P_Union_Local_Id IS NULL
+
+              OR (un.Union_Local_Id IN
+                  (
+                      SELECT *  FROM #tmp_union_local_id
+                  )
+                 )
+          )
         GROUP BY ps.Eor_Employee_Id,
                  tcg.Schedule_Occupation_Id,
                  ig.Project_Id,
@@ -944,44 +954,45 @@ BEGIN
                 ON un.Union_Local_Id = tch.Union_Local_Id
                    AND un.Is_Deleted = 0
         WHERE ig.Is_Deleted = 0
-              AND
+          AND
+          (
+              @P_Invoice_Date_From IS NULL
+              OR ig.Pay_Date
+          BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To
+          )
+          AND
+          (
+              ig.Is_Sent_To_Accounting = 1
+              OR
               (
-                  @P_Invoice_Date_From IS NULL
-                  OR ig.Pay_Date
-              BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To
+                  @P_Invoice_Num_From IS NOT NULL
+                  AND @P_Invoice_Num_From = @P_Invoice_Num_To
               )
-              AND
-              (
-                  ig.Is_Sent_To_Accounting = 1
-                  OR
-                  (
-                      @P_Invoice_Num_From IS NOT NULL
-                      AND @P_Invoice_Num_From = @P_Invoice_Num_To
-                  )
-              )
-              AND cl.Am_Customer_Num IN
-                  (
-                      SELECT icl.Am_Customer_Num
-                      FROM CapsPay.Cl_Client icl
-                          JOIN #tmp_client_id
-                              ON #tmp_client_id.client_id = icl.Client_Id
-                                 AND icl.Is_Deleted = 0
-                  )
-              AND
-              (
-                  @P_Invoice_Num_From IS NULL
-                  OR inv.Invoice_Num
-              BETWEEN @P_Invoice_Num_From AND @P_Invoice_Num_To
-              )
-              AND
-              (
-                  @P_Union_Local_Id IS NULL
-                  OR (un.Union_Local_Id IN
+          )
+          AND (
+                  @P_Client_Id IS NULL
+                  OR (cl.Client_Id IN
                       (
-                          SELECT union_local_id FROM #tmp_union_local_id
+                          SELECT * FROM #tmp_client_id
                       )
                      )
               )
+          AND
+          (
+              @P_Invoice_Num_From IS NULL
+              OR inv.Invoice_Num
+          BETWEEN @P_Invoice_Num_From AND @P_Invoice_Num_To
+          )
+          and
+          (
+              @P_Union_Local_Id IS NULL
+
+              OR (un.Union_Local_Id IN
+                  (
+                      SELECT *  FROM #tmp_union_local_id
+                  )
+                 )
+          )
         GROUP BY ps.Eor_Employee_Id,
                  tce.Schedule_Occupation_Id,
                  ig.Project_Id,
@@ -1078,44 +1089,45 @@ BEGIN
                 ON un.Union_Local_Id = tch.Union_Local_Id
                    AND un.Is_Deleted = 0
         WHERE ig.Is_Deleted = 0
-              AND
+    AND
+          (
+              @P_Invoice_Date_From IS NULL
+              OR ig.Pay_Date
+          BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To
+          )
+          AND
+          (
+              ig.Is_Sent_To_Accounting = 1
+              OR
               (
-                  @P_Invoice_Date_From IS NULL
-                  OR ig.Pay_Date
-              BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To
+                  @P_Invoice_Num_From IS NOT NULL
+                  AND @P_Invoice_Num_From = @P_Invoice_Num_To
               )
-              AND
-              (
-                  ig.Is_Sent_To_Accounting = 1
-                  OR
-                  (
-                      @P_Invoice_Num_From IS NOT NULL
-                      AND @P_Invoice_Num_From = @P_Invoice_Num_To
-                  )
-              )
-              AND cl.Am_Customer_Num IN
-                  (
-                      SELECT icl.Am_Customer_Num
-                      FROM CapsPay.Cl_Client icl
-                          JOIN #tmp_client_id
-                              ON #tmp_client_id.client_id = icl.Client_Id
-                                 AND icl.Is_Deleted = 0
-                  )
-              AND
-              (
-                  @P_Invoice_Num_From IS NULL
-                  OR inv.Invoice_Num
-              BETWEEN @P_Invoice_Num_From AND @P_Invoice_Num_To
-              )
-              AND
-              (
-                  @P_Union_Local_Id IS NULL
-                  OR (un.Union_Local_Id IN
+          )
+          AND (
+                  @P_Client_Id IS NULL
+                  OR (cl.Client_Id IN
                       (
-                          SELECT union_local_id FROM #tmp_union_local_id
+                          SELECT * FROM #tmp_client_id
                       )
                      )
               )
+          AND
+          (
+              @P_Invoice_Num_From IS NULL
+              OR inv.Invoice_Num
+          BETWEEN @P_Invoice_Num_From AND @P_Invoice_Num_To
+          )
+          and
+          (
+              @P_Union_Local_Id IS NULL
+
+              OR (un.Union_Local_Id IN
+                  (
+                      SELECT *  FROM #tmp_union_local_id
+                  )
+                 )
+          )
         GROUP BY ps.Eor_Employee_Id,
                  tco.Schedule_Occupation_Id,
                  ig.Project_Id,
