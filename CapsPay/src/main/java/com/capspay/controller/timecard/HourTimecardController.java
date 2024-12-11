@@ -184,11 +184,6 @@ public class HourTimecardController extends ErrorHandlingController {
 			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto, htgLog);
 			hourTimecardService.updateTimecardDay(hourTimecardDto.getTimecardHeaderId());
 			hourTimecardService.updateTimecardDayOccupation(hourTimecardDto.getTimecardHeaderId());
-				Integer occupationId = timecardService.getGrossOccupationId(hourTimecardDto.getTimecardHeaderId());
-				if (CommonUtil.nullCheck(occupationId) > 0) {
-					hourTimecardDto.setOccupationId(occupationId);
-					timecardService.updateTchOccupationId(hourTimecardDto.getTimecardHeaderId(),occupationId);
-				}
 			if (homeStateDto != null && homeStateDto.getErrorMessage() != null) {
 				List<TimeCardMessageDto> timecardMessageList = new ArrayList<TimeCardMessageDto>();
 				TimeCardMessageDto timecardMessage = new TimeCardMessageDto();
@@ -260,6 +255,11 @@ public class HourTimecardController extends ErrorHandlingController {
 				} else if (homeStateDto != null && homeStateDto.getErrorMessage() != null) {
 					hourTimecardDto.setMessage(homeStateDto.getErrorMessage());
 				}
+			}
+			Integer occupationId = timecardService.getGrossOccupationId(hourTimecardDto.getTimecardHeaderId());
+			if (CommonUtil.nullCheck(occupationId) > 0) {
+				hourTimecardDto.setOccupationId(occupationId);
+				timecardService.updateTchOccupationId(hourTimecardDto.getTimecardHeaderId(),occupationId);
 			}
 			TcHtgLog logsHtgE=new TcHtgLog();
 			logsHtgE.setBatchId(hourTimecardDto.getBatchId());
