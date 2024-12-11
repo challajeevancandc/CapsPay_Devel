@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Payee Wage Breakdown Report" pageWidth="2200" pageHeight="842" columnWidth="2160" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="182414df-5c7d-47b2-8b4a-6555f0408696">
 	<property name="ireport.zoom" value="2.0"/>
-	<property name="ireport.x" value="0"/>
+	<property name="ireport.x" value="2543"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="pInvoiceDate_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
@@ -459,7 +459,7 @@ $F{addrCity} + " " + $F{addrState} + " " + $F{addrZip} + "\n" +
 				<text><![CDATA[Corp Wages]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="dccde115-098b-4951-9a37-a906cfbd5753" key="staticText-37" mode="Opaque" x="1381" y="2" width="55" height="14" backcolor="#FFFF99"/>
+				<reportElement uuid="dccde115-098b-4951-9a37-a906cfbd5753" key="staticText-37" mode="Opaque" x="1381" y="2" width="65" height="14" backcolor="#FFFF99"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.25" lineColor="#999900"/>
 					<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -474,7 +474,7 @@ $F{addrCity} + " " + $F{addrState} + " " + $F{addrZip} + "\n" +
 				<text><![CDATA[Reimbursements]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="1200d98a-ccc4-4683-9132-0cda69662b1d" key="staticText-37" mode="Opaque" x="1436" y="2" width="55" height="14" backcolor="#FFFF99"/>
+				<reportElement uuid="1200d98a-ccc4-4683-9132-0cda69662b1d" key="staticText-37" mode="Opaque" x="1446" y="2" width="45" height="14" backcolor="#FFFF99"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.25" lineColor="#999900"/>
 					<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -486,7 +486,7 @@ $F{addrCity} + " " + $F{addrState} + " " + $F{addrZip} + "\n" +
 					<font fontName="Times New Roman" size="8"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
-				<text><![CDATA[FICA Charge]]></text>
+				<text><![CDATA[FICA ]]></text>
 			</staticText>
 			<staticText>
 				<reportElement uuid="3dd34f3b-340b-4e9f-b84a-383b02720621" key="staticText-37" mode="Opaque" x="1491" y="2" width="55" height="14" backcolor="#FFFF99"/>
@@ -501,7 +501,7 @@ $F{addrCity} + " " + $F{addrState} + " " + $F{addrZip} + "\n" +
 					<font fontName="Times New Roman" size="8"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
-				<text><![CDATA[FUTA Charge]]></text>
+				<text><![CDATA[FUTA ]]></text>
 			</staticText>
 			<staticText>
 				<reportElement uuid="7917f951-fab6-4fd2-8900-950346f26653" key="staticText-37" mode="Opaque" x="1546" y="2" width="55" height="14" backcolor="#FFFF99"/>
@@ -516,10 +516,10 @@ $F{addrCity} + " " + $F{addrState} + " " + $F{addrZip} + "\n" +
 					<font fontName="Times New Roman" size="8"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
-				<text><![CDATA[Medicare Charge]]></text>
+				<text><![CDATA[Medi]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="b6cf6096-55ec-405f-bded-e717d9e8188d" key="staticText-37" mode="Opaque" x="1601" y="2" width="55" height="14" backcolor="#FFFF99"/>
+				<reportElement uuid="b6cf6096-55ec-405f-bded-e717d9e8188d" key="staticText-37" mode="Opaque" x="1601" y="2" width="54" height="14" backcolor="#FFFF99"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.25" lineColor="#999900"/>
 					<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -531,22 +531,7 @@ $F{addrCity} + " " + $F{addrState} + " " + $F{addrZip} + "\n" +
 					<font fontName="Times New Roman" size="8"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
-				<text><![CDATA[SUI Charge]]></text>
-			</staticText>
-			<staticText>
-				<reportElement uuid="3c452889-6097-42dd-8427-525fb353031c" key="staticText-37" mode="Opaque" x="1655" y="2" width="55" height="14" backcolor="#FFFF99"/>
-				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
-					<pen lineWidth="0.25" lineColor="#999900"/>
-					<topPen lineWidth="0.25" lineColor="#999900"/>
-					<leftPen lineWidth="0.25" lineColor="#999900"/>
-					<bottomPen lineWidth="0.25" lineColor="#999900"/>
-					<rightPen lineWidth="0.25" lineColor="#999900"/>
-				</box>
-				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Times New Roman" size="8"/>
-					<paragraph rightIndent="2"/>
-				</textElement>
-				<text><![CDATA[SDI Charge]]></text>
+				<text><![CDATA[SUI ]]></text>
 			</staticText>
 			<staticText>
 				<reportElement uuid="0cfc0700-c9e8-49fb-9693-eefd1053fa84" key="staticText-37" mode="Opaque" x="1709" y="2" width="55" height="14" backcolor="#FFFF99"/>
@@ -561,22 +546,7 @@ $F{addrCity} + " " + $F{addrState} + " " + $F{addrZip} + "\n" +
 					<font fontName="Times New Roman" size="8"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
-				<text><![CDATA[Other Tax Charge]]></text>
-			</staticText>
-			<staticText>
-				<reportElement uuid="dd8157af-dc0a-4cb6-901d-19fb87714775" key="staticText-37" mode="Opaque" x="1819" y="2" width="55" height="14" backcolor="#FFFF99"/>
-				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
-					<pen lineWidth="0.25" lineColor="#999900"/>
-					<topPen lineWidth="0.25" lineColor="#999900"/>
-					<leftPen lineWidth="0.25" lineColor="#999900"/>
-					<bottomPen lineWidth="0.25" lineColor="#999900"/>
-					<rightPen lineWidth="0.25" lineColor="#999900"/>
-				</box>
-				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Times New Roman" size="8"/>
-					<paragraph rightIndent="2"/>
-				</textElement>
-				<text><![CDATA[Total Tax Charges]]></text>
+				<text><![CDATA[Other Tax ]]></text>
 			</staticText>
 			<staticText>
 				<reportElement uuid="755c8e4e-3ce2-41f9-9b36-c26cf73c5468" key="staticText-37" mode="Opaque" x="1874" y="2" width="56" height="14" backcolor="#FFFF99"/>
@@ -606,7 +576,7 @@ $F{addrCity} + " " + $F{addrState} + " " + $F{addrZip} + "\n" +
 					<font fontName="Times New Roman" size="7"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
-				<text><![CDATA[PH&W Charge]]></text>
+				<text><![CDATA[PH&W ]]></text>
 			</staticText>
 			<staticText>
 				<reportElement uuid="d86a24f1-fa28-434e-8de2-640a5e5c377c" key="staticText-37" mode="Opaque" x="1985" y="2" width="55" height="14" backcolor="#FFFF99"/>
@@ -699,6 +669,51 @@ $F{addrCity} + " " + $F{addrState} + " " + $F{addrZip} + "\n" +
 				<text><![CDATA[Resident State]]></text>
 			</staticText>
 			<staticText>
+				<reportElement uuid="41257cac-43d8-4e7e-944c-39ad349b4278" key="staticText-37" mode="Opaque" x="1655" y="2" width="54" height="14" backcolor="#FFFF99"/>
+				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+					<pen lineWidth="0.25" lineColor="#999900"/>
+					<topPen lineWidth="0.25" lineColor="#999900"/>
+					<leftPen lineWidth="0.25" lineColor="#999900"/>
+					<bottomPen lineWidth="0.25" lineColor="#999900"/>
+					<rightPen lineWidth="0.25" lineColor="#999900"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Bottom">
+					<font fontName="Times New Roman" size="8"/>
+					<paragraph rightIndent="2"/>
+				</textElement>
+				<text><![CDATA[SDI]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="5a093336-54a7-44ac-ae6d-cb60e28666c2" key="staticText-37" mode="Opaque" x="1764" y="2" width="55" height="14" backcolor="#FFFF99"/>
+				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+					<pen lineWidth="0.25" lineColor="#999900"/>
+					<topPen lineWidth="0.25" lineColor="#999900"/>
+					<leftPen lineWidth="0.25" lineColor="#999900"/>
+					<bottomPen lineWidth="0.25" lineColor="#999900"/>
+					<rightPen lineWidth="0.25" lineColor="#999900"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Bottom">
+					<font fontName="Times New Roman" size="8"/>
+					<paragraph rightIndent="2"/>
+				</textElement>
+				<text><![CDATA[W/C]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="96e5c83d-fc26-4919-b48b-f6f8969cb900" key="staticText-37" mode="Opaque" x="1819" y="2" width="55" height="14" backcolor="#FFFF99"/>
+				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+					<pen lineWidth="0.25" lineColor="#999900"/>
+					<topPen lineWidth="0.25" lineColor="#999900"/>
+					<leftPen lineWidth="0.25" lineColor="#999900"/>
+					<bottomPen lineWidth="0.25" lineColor="#999900"/>
+					<rightPen lineWidth="0.25" lineColor="#999900"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Bottom">
+					<font fontName="Times New Roman" size="8"/>
+					<paragraph rightIndent="2"/>
+				</textElement>
+				<text><![CDATA[Total Tax ]]></text>
+			</staticText>
+			<staticText>
 				<reportElement uuid="5bb76c1b-a19c-4a27-9f8a-e284f3632f31" key="staticText-37" mode="Opaque" x="1207" y="2" width="64" height="14" backcolor="#FFFF99"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.25" lineColor="#999900"/>
@@ -712,21 +727,6 @@ $F{addrCity} + " " + $F{addrState} + " " + $F{addrZip} + "\n" +
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[Hours Worked]]></text>
-			</staticText>
-			<staticText>
-				<reportElement uuid="696b39a5-2129-4a0d-849e-9826efb2b639" key="staticText-37" mode="Opaque" x="1764" y="2" width="55" height="14" backcolor="#FFFF99"/>
-				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
-					<pen lineWidth="0.25" lineColor="#999900"/>
-					<topPen lineWidth="0.25" lineColor="#999900"/>
-					<leftPen lineWidth="0.25" lineColor="#999900"/>
-					<bottomPen lineWidth="0.25" lineColor="#999900"/>
-					<rightPen lineWidth="0.25" lineColor="#999900"/>
-				</box>
-				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Times New Roman" size="8"/>
-					<paragraph rightIndent="2"/>
-				</textElement>
-				<text><![CDATA[W/C]]></text>
 			</staticText>
 		</band>
 	</columnHeader>
@@ -845,14 +845,14 @@ $F{addrCity} + " " + $F{addrState} + " " + $F{addrZip} + "\n" +
 				<textFieldExpression><![CDATA[$F{corpWages}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00">
-				<reportElement uuid="e90c0196-bd2c-4fe2-8f18-b7691223777d" x="1381" y="0" width="55" height="17"/>
+				<reportElement uuid="e90c0196-bd2c-4fe2-8f18-b7691223777d" x="1381" y="0" width="65" height="17"/>
 				<textElement textAlignment="Center" verticalAlignment="Top">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{reimbursements}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00">
-				<reportElement uuid="5a652530-6da8-4959-b40e-dd7c4807fff0" x="1436" y="0" width="55" height="17"/>
+				<reportElement uuid="5a652530-6da8-4959-b40e-dd7c4807fff0" x="1446" y="0" width="45" height="17"/>
 				<textElement textAlignment="Center" verticalAlignment="Top">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
@@ -1003,7 +1003,7 @@ $F{addrCity} + " " + $F{addrState} + " " + $F{addrZip} + "\n" +
 				<textFieldExpression><![CDATA[$V{Var_corp}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00">
-				<reportElement uuid="3dc983d3-776d-457e-a23c-1976f14bded1" x="1381" y="0" width="55" height="20"/>
+				<reportElement uuid="3dc983d3-776d-457e-a23c-1976f14bded1" x="1381" y="0" width="65" height="20"/>
 				<textElement textAlignment="Center">
 					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
@@ -1087,7 +1087,7 @@ $F{addrCity} + " " + $F{addrState} + " " + $F{addrZip} + "\n" +
 				<text><![CDATA[Parameters used to run this report:]]></text>
 			</staticText>
 			<textField pattern="#,##0.00">
-				<reportElement uuid="dd36b806-ad2d-472c-81e8-0859a54a8b40" x="1436" y="0" width="55" height="20"/>
+				<reportElement uuid="dd36b806-ad2d-472c-81e8-0859a54a8b40" x="1446" y="0" width="45" height="20"/>
 				<textElement textAlignment="Center">
 					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
