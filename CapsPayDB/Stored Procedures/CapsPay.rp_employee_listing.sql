@@ -689,7 +689,7 @@ AS
                    ELSE
                      ''
                  END AS description,
-				 concat('xxx-xx-',RIGHT(sheet.ssn,4)),
+                 sheet.ssn,
                  concat((isnull(concat(MAX(sheet.last_name), ', '), '')), isnull(MAX(sheet.first_name), ''), (isnull(concat(' ', MAX(sheet.middle_initial)), ''))) AS employee_name,
                  MAX(mast.gender),
                  MAX(mast.email),
@@ -741,7 +741,7 @@ AS
           ELSE
             #tmpkeys.proj_name
         END,
-        concat('xxx-xx-',RIGHT(sheet.ssn,4)),
+        sheet.ssn,
         loan_out.fed_id
 
       --  -----------------------------------
