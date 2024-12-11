@@ -2947,7 +2947,7 @@ public class ExternalController extends ErrorHandlingController {
                 }
 
             } else if (!eorEmployeeDataDtos.isEmpty()) {
-                String existingSource = eorEmployeeDataDto.getSource();
+                String existingSource = emptyString.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getSource())) ? i9FormData.getSource() : eorEmployeeDataDto.getSource();
                 eorEmployeeDataDto.setSource(emptyString.equals(CommonUtil.nullCheck(i9FormData.getSource())) ? "" : i9FormData.getSource());
                 eorEmployeeDataDto.setPayFrequency(emptyString.equals(CommonUtil.nullCheck(i9FormData.getPayFrequency())) ? eorEmployeeDataDto.getPayFrequency() : i9FormData.getPayFrequency());
                 if (!eorEmployeeDataDto.getSource().equals("TTCO")) {
@@ -3242,7 +3242,7 @@ public class ExternalController extends ErrorHandlingController {
                     this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, w4FormData.getUpdateUser(), noteMsg);
                 }
                 // Setting Existing source without changing the source CPAY - 1575
-                eorEmployeeDataDto.setSource(eorEmployeeDataDto.getSource());
+                eorEmployeeDataDto.setSource(emptyString.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getSource())) ? w4FormData.getSource() : eorEmployeeDataDto.getSource());
                 eorEmployeeDataDto.setUpdateUser(CommonUtil.nullCheck(w4FormData.getUpdateUser()));
                 //W4 Employee Validation
                 errMsg = eorEmployeeService.w4EmployeeValidation(eorEmployeeDataDto);
@@ -4851,7 +4851,7 @@ public class ExternalController extends ErrorHandlingController {
                 if (!corporationDtoList.isEmpty()) {
                     EorEmployeeCorporationDto employeeCorporationDto = corporationDtoList.get(0);
                     eorEmployeeDataDto.setEorEmployeeCorporationDto(employeeCorporationDto);
-                    if ((eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("A") || eorEmployeeDataDto.getEmployeeStatus().equalsIgnoreCase("P")) && corporationDtoList.get(0).getIsActive() == 1 && corporationDtoList.get(0).getFedId().equals(w9FormData.getOnboardingEorEmployeeCorporationDto().getFedId())) {
+                    if (("A".equalsIgnoreCase(eorEmployeeDataDto.getEmployeeStatus()) || "P".equalsIgnoreCase(eorEmployeeDataDto.getEmployeeStatus())) && corporationDtoList.get(0).getIsActive() == 1 && CommonUtil.nullCheck(corporationDtoList.get(0).getFedId()).equals(w9FormData.getOnboardingEorEmployeeCorporationDto().getFedId())) {
                         // Comparing Existing Values With Payload Values For CORP Address
                         if (!CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeCorporationDto().getAddress1()).equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getOnboardingEorEmployeeCorporationDto().getAddress1()))
                                 || !CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeCorporationDto().getCity()).equalsIgnoreCase(CommonUtil.nullCheck(w9FormData.getOnboardingEorEmployeeCorporationDto().getCity()))
@@ -4905,6 +4905,7 @@ public class ExternalController extends ErrorHandlingController {
                                 eorEmployeeDataDto.setPermanentAddressIsLatest(1);
                             }
                         }
+                        eorEmployeeDataDto.setSource(emptyString.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getSource())) ? w9FormData.getSource() : eorEmployeeDataDto.getSource());
                         String errorMessage = eorEmployeeService.w9EmployeeValidation(eorEmployeeDataDto);
                         if (!emptyString.equals(errorMessage)) {
                             batchDao.saveFileReviewLog(fileInputId, "W9 Update Validation:| " + errorMessage + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), batchId, FileStatusEnum.Batch.getStatus(), w9FormData.getUpdateUser());
@@ -4948,7 +4949,7 @@ public class ExternalController extends ErrorHandlingController {
             ssnCheck = i9FormData != null ? i9FormData.getSsn() : w4FormData.getSsn();
             employeeType = i9FormData != null ? i9FormData.getEmployeeType() : w4FormData.getEmployeeType();
             eorId = i9FormData != null ? i9FormData.getEorId() : w4FormData.getEorId();
-            user = i9FormData != null ? i9FormData.getUpdateUser() : w4FormData.getUpdateUser();
+            user = i9FormData != null ? CommonUtil.nullCheck(i9FormData.getUpdateUser()) : CommonUtil.nullCheck(w4FormData.getUpdateUser());
             employeeTypeId = i9FormData != null ? i9FormData.getEmployeeTypeId() : w4FormData.getEmployeeTypeId();
             employeeStatus = i9FormData != null ? CommonUtil.nullCheck(i9FormData.getEmployeeStatus()) : "";
             if (i9FormData != null) {
@@ -5090,12 +5091,13 @@ public class ExternalController extends ErrorHandlingController {
                     }
                 }
             } catch (Exception e) {
+                String errorDuringI9Create = "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage() + ":" + ExceptionUtils.getStackTrace(e);
                 if (e.getMessage() == null || e.getMessage().isEmpty()) {
                     eorEmpMappingDto.setExceptionMessage(e.getMessage());
                     if (!CommonUtil.nullCheck(fileInputId).equals(0)) {
                         batchDao.saveFileReviewLog(fileInputId, "I9 Create Failed" + " | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, Long.valueOf(capspayTrackingId), FileStatusEnum.Batch.getStatus(), user);
                     }
-                    commonDao.saveAPILog(methodName, "Create I9 Employee | " + capspayTrackingId, "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage() + ExceptionUtils.getStackTrace(e), user.toString());
+                    commonDao.saveAPILog(methodName, "Create I9 Employee | SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName +" | batchId : " + capspayTrackingId, errorDuringI9Create, user.toString());
                     return eorEmpMappingDto;
                 }
                 String addMsg = eorEmployeeDataDto.getMessage();
@@ -5146,7 +5148,7 @@ public class ExternalController extends ErrorHandlingController {
                     eorEmployeeDataDto.setMessage(addMsg + " | " + e.getMessage());
                 } else {
                     eorEmpMappingDto.setExceptionMessage(e.getMessage());
-                    commonDao.saveAPILog(methodName, "Create I9 Employee | " + capspayTrackingId, "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage()+ ExceptionUtils.getStackTrace(e), user.toString());
+                    commonDao.saveAPILog(methodName, "Create I9 Employee | " + capspayTrackingId, errorDuringI9Create, user.toString());
                     return eorEmpMappingDto;
                 }
             }
@@ -5185,10 +5187,11 @@ public class ExternalController extends ErrorHandlingController {
                     }
                 }
             } catch (Exception e) {
+                String errorDuringW4Create = "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage() + ":" + ExceptionUtils.getStackTrace(e);
                 EorEmployeeMappingDataDto exceptionMappingDto = new EorEmployeeMappingDataDto();
                 if (e.getMessage() == null || e.getMessage().isEmpty()) {
                     exceptionMappingDto.setExceptionMessage(e.getMessage());
-                    commonDao.saveAPILog(methodName, "Create W4 Employee | " + capspayTrackingId, "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(), user.toString());
+                    commonDao.saveAPILog(methodName, "Create W4 Employee | SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName +" | batchId : " + capspayTrackingId, errorDuringW4Create, user.toString());
                     return exceptionMappingDto;
                 }
                 String addMsg = eorEmployeeDataDto.getMessage();
@@ -5217,7 +5220,7 @@ public class ExternalController extends ErrorHandlingController {
                     eorEmployeeService.insertW4Fed(eorEmployeeDataDto);
                 } else {
                     exceptionMappingDto.setExceptionMessage(e.getMessage());
-                    commonDao.saveAPILog(methodName, employeeFormType, e.getMessage() + "", user.toString());
+                    commonDao.saveAPILog(methodName, employeeFormType, errorDuringW4Create, user.toString());
                     return exceptionMappingDto;
                 }
             }
@@ -5242,9 +5245,9 @@ public class ExternalController extends ErrorHandlingController {
             source = i9FormData != null ? i9FormData.getSource() : w4FormData.getSource();
             ssn = i9FormData != null ? i9FormData.getSsn() : w4FormData.getSsn();
             eorId = i9FormData != null ? i9FormData.getEorId() : w4FormData.getEorId();
-            firstName = i9FormData != null ? i9FormData.getFirstName().toUpperCase() : w4FormData.getFirstName().toUpperCase();
-            lastName = i9FormData != null ? i9FormData.getLastName().toUpperCase() : w4FormData.getLastName().toUpperCase();
-            user = i9FormData != null ? i9FormData.getUpdateUser() : w4FormData.getUpdateUser();
+            firstName = i9FormData != null ? CommonUtil.nullCheck(i9FormData.getFirstName()).toUpperCase() : CommonUtil.nullCheck(w4FormData.getFirstName()).toUpperCase();
+            lastName = i9FormData != null ? CommonUtil.nullCheck(i9FormData.getLastName()).toUpperCase() : CommonUtil.nullCheck(w4FormData.getLastName()).toUpperCase();
+            user = i9FormData != null ? CommonUtil.nullCheck(i9FormData.getUpdateUser()) : CommonUtil.nullCheck(w4FormData.getUpdateUser());
             employeeTypeId = i9FormData != null ? i9FormData.getEmployeeTypeId() : w4FormData.getEmployeeTypeId();
             eorEmployeeId = i9FormData != null ? i9FormData.getEorEmployeeId() : w4FormData.getEorEmployeeId();
             employeeFormType = i9FormData != null ? "Update I9 Employee" : "Update W4 Employee";
@@ -5341,9 +5344,10 @@ public class ExternalController extends ErrorHandlingController {
 
             } catch (Exception e) {
                 String noteMsg = "";
+                String errorDuringI9Update = "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage() + ":" + ExceptionUtils.getStackTrace(e);
                 if (e.getMessage() == null || e.getMessage().isEmpty()) {
                     eorEmpMappingDto.setExceptionMessage(e.getMessage());
-                    commonDao.saveAPILog(methodName, "UPDATE_EMPLOYEE_I9" + capspayTrackingId, "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(), user.toString());
+                    commonDao.saveAPILog(methodName, "UPDATE_EMPLOYEE_I9 | SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName + " | batchId :" + capspayTrackingId, errorDuringI9Update, user.toString());
                     return eorEmpMappingDto;
                 }
                 if (e.getMessage().contains("Symmetry")) {
@@ -5413,9 +5417,10 @@ public class ExternalController extends ErrorHandlingController {
                 }
             } catch (Exception e) {
                 String noteMsg = "";
+                String errorDuringW4Update = "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage() + ":" + ExceptionUtils.getStackTrace(e);
                 if (e.getMessage() == null || e.getMessage().isEmpty()) {
                     eorEmpMappingDto.setExceptionMessage(e.getMessage());
-                    commonDao.saveAPILog(methodName, "UPDATE_EMPLOYEE_W4" + capspayTrackingId, "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(), w4FormData.getUpdateUser().toString());
+                    commonDao.saveAPILog(methodName, "UPDATE_EMPLOYEE_W4 | SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName + " | batchId :" + capspayTrackingId, errorDuringW4Update, user.toString());
                     return eorEmpMappingDto;
                 }
                 if (e.getMessage().contains("Symmetry")) {

@@ -2990,7 +2990,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	public String i9EmployeeValidation(EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
 		logger.info("EorEmployeeServiceImpl -> employeeValidationCheck");
 		String errorMsg = "";
-		Boolean dobCheck = eorEmployeeDataDto.getEorEmployeeId() == null ? true : eorEmployeeDataDto.getSource().equals("IPCP") ? false  : true;
+		Boolean dobCheck = eorEmployeeDataDto.getEorEmployeeId() == null ? true : "IPCP".equalsIgnoreCase(eorEmployeeDataDto.getSource()) ? false  : true;
 		
 		errorMsg = CommonUtil.checkSSNIsValidOrNot(eorEmployeeDataDto.getSsn());
 		
