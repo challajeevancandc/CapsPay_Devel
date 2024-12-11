@@ -17,7 +17,8 @@ CREATE PROCEDURE [CapsPay].[rp_employee_listing]@P_Work_State             VARCHA
                                                 @P_Order_By               VARCHAR(50),
                                                 @P_Printparams            SMALLINT,
                                                 @P_Eor_Id                 TINYINT,
-                                                @P_User_Id                BIGINT
+                                                @P_User_Id                BIGINT,
+												@P_pShowPII BIT
 AS
     SPROC:
 
@@ -129,6 +130,7 @@ AS
       --      EXEC sp_executesql
       --        @Sql
       --  END
+	  DROP TABLE IF EXISTS #tmp_client_prod_job_num_id
       CREATE TABLE #tmp_client_prod_job_num_id
         (
            client_prod_job_num_id VARCHAR(15)
@@ -689,7 +691,13 @@ AS
                    ELSE
                      ''
                  END AS description,
-				 concat('xxx-xx-',RIGHT(sheet.ssn,4)),
+                 CASE WHEN ISNULL(@P_pShowPII, 0) = 0
+                             THEN 'xxx-xx-'
+                                  + CONVERT(VARCHAR(4), RIGHT(sheet.SSN,
+                                                              4))
+                             ELSE sheet.SSN
+                        END AS cssn, 
+				-- concat('xxx-xx-',RIGHT(sheet.ssn,4)),
                  concat((isnull(concat(MAX(sheet.last_name), ', '), '')), isnull(MAX(sheet.first_name), ''), (isnull(concat(' ', MAX(sheet.middle_initial)), ''))) AS employee_name,
                  MAX(mast.gender),
                  MAX(mast.email),
@@ -741,7 +749,13 @@ AS
           ELSE
             #tmpkeys.proj_name
         END,
-        concat('xxx-xx-',RIGHT(sheet.ssn,4)),
+        --concat('xxx-xx-',RIGHT(sheet.ssn,4)),
+		CASE WHEN ISNULL(@P_pShowPII, 0) = 0
+                             THEN 'xxx-xx-'
+                                  + CONVERT(VARCHAR(4), RIGHT(sheet.SSN,
+                                                              4))
+                             ELSE sheet.SSN
+                        END ,
         loan_out.fed_id
 
       --  -----------------------------------
@@ -764,7 +778,7 @@ AS
         cfedid
 
       IF OBJECT_ID('tempdb..#tmpKeysTC') IS NOT NULL
-        DROP TABLE #tmpkeystc
+      DROP TABLE #tmpkeystc
 
       IF OBJECT_ID('tempdb..#tmpKeys') IS NOT NULL
         DROP TABLE #tmpkeys
@@ -773,17 +787,17 @@ AS
         DROP TABLE #tresult
 
       IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
-        DROP TABLE #tmp_client_id
+      DROP TABLE #tmp_client_id
 
       IF OBJECT_ID('tempdb..#tmp_office_id') IS NOT NULL
-        DROP TABLE #tmp_office_id
+      DROP TABLE #tmp_office_id
 
       IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
-        DROP TABLE #tmp_project_id
+      DROP TABLE #tmp_project_id
 
       IF OBJECT_ID('tempdb..#tmp_state_code') IS NOT NULL
-        DROP TABLE #tmp_state_code
+      DROP TABLE #tmp_state_code
 
       IF OBJECT_ID('tempdb..#tmp_res_code') IS NOT NULL
-        DROP TABLE #tmp_res_code
+      DROP TABLE #tmp_res_code
   END 
