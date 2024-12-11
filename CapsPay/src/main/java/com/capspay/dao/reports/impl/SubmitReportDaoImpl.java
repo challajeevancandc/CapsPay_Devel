@@ -514,6 +514,6 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 		Map<String,Object> params=new HashMap<>();
 		params.put("clientId", clientId);
 		params.put("projectId", projectId);
-		return sessionTemplate.selectOne("paymentTypeSqlMap.isPaymentTypeInUse", params);
+		return sessionTemplate.selectOne("reportSqlMap.isDiskFormatAvailable", params);
 	}
 }

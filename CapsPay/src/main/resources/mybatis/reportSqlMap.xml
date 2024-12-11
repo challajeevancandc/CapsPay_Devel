@@ -407,7 +407,7 @@ SELECT
 	(select 1
 	from Capspay.cl_project cl WITH (NOLOCK)
 	  where cl.is_deleted=0
-			  and cl.client_id=#{projectId}
+			  and cl.project_id=#{projectId}
 			  and cl.disk_format_id is not null
     ))
 	</select>
