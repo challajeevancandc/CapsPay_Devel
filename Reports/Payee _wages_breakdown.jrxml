@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Payee Wage Breakdown Report" pageWidth="2200" pageHeight="842" columnWidth="2160" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="182414df-5c7d-47b2-8b4a-6555f0408696">
 	<property name="ireport.zoom" value="3.0"/>
-	<property name="ireport.x" value="4729"/>
+	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="pInvoiceDate_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
@@ -731,7 +731,7 @@ $F{addrCity} + " " + $F{addrState} + " " + $F{addrZip} + "\n" +
 		</band>
 	</columnHeader>
 	<detail>
-		<band height="22" splitType="Stretch">
+		<band height="17" splitType="Stretch">
 			<textField pattern="###0">
 				<reportElement uuid="d6ca0ca3-fc6b-495f-9d26-c221e0d90f43" x="0" y="0" width="69" height="17"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
@@ -775,7 +775,7 @@ $F{addrCity} + " " + $F{addrState} + " " + $F{addrZip} + "\n" +
 				<textFieldExpression><![CDATA[$F{projectId}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00">
-				<reportElement uuid="58e16f6f-4950-45e1-9974-7e621ce5f734" x="349" y="0" width="98" height="22"/>
+				<reportElement uuid="58e16f6f-4950-45e1-9974-7e621ce5f734" x="349" y="0" width="98" height="17"/>
 				<textElement verticalAlignment="Top">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
@@ -796,14 +796,14 @@ $F{addrCity} + " " + $F{addrState} + " " + $F{addrZip} + "\n" +
 				<textFieldExpression><![CDATA[$F{payeeNumber}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="dbae2259-e3f0-4fa2-b146-d6aed5b60583" x="578" y="0" width="103" height="22"/>
+				<reportElement uuid="dbae2259-e3f0-4fa2-b146-d6aed5b60583" x="578" y="0" width="103" height="17"/>
 				<textElement verticalAlignment="Top">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{payeeName}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00">
-				<reportElement uuid="5d9df1d3-6741-4177-81fb-2bd9c54b9089" x="681" y="0" width="111" height="22"/>
+				<reportElement uuid="5d9df1d3-6741-4177-81fb-2bd9c54b9089" x="681" y="0" width="111" height="17"/>
 				<textElement verticalAlignment="Top">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
@@ -817,7 +817,7 @@ $F{addrCity} + " " + $F{addrState} + " " + $F{addrZip} + "\n" +
 				<textFieldExpression><![CDATA[$F{fsoNumber}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00">
-				<reportElement uuid="af99db79-e9cf-4bd0-87ef-fa5cfd4edc01" x="847" y="0" width="126" height="22"/>
+				<reportElement uuid="af99db79-e9cf-4bd0-87ef-fa5cfd4edc01" x="847" y="0" width="126" height="17"/>
 				<textElement verticalAlignment="Top">
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
@@ -971,10 +971,9 @@ $F{addrCity} + " " + $F{addrState} + " " + $F{addrZip} + "\n" +
 				<textFieldExpression><![CDATA[$F{vacHolPay}]]></textFieldExpression>
 			</textField>
 		</band>
-		<band height="1">
-			<printWhenExpression><![CDATA[false]]></printWhenExpression>
+		<band height="3">
 			<line>
-				<reportElement uuid="3fe1d1e2-9e09-44fa-b9f0-57792d3da7d3" key="line-21" x="0" y="0" width="2128" height="1" forecolor="#999999"/>
+				<reportElement uuid="3fe1d1e2-9e09-44fa-b9f0-57792d3da7d3" key="line-21" x="0" y="1" width="2128" height="1" forecolor="#999999"/>
 				<graphicElement>
 					<pen lineWidth="0.5" lineStyle="Dotted"/>
 				</graphicElement>
