@@ -40,7 +40,7 @@ BEGIN
             ON PI.Invoice_Group_Id = tempInv.invoice_group_id
                AND PI.Is_Deleted = 0
     WHERE ded_type.Deduction_Type LIKE 'wire%'
-          AND dedtype.Deduction_Type != 'WIREFEE'
+          AND ded_type.Deduction_Type != 'WIREFEE'
     ORDER BY ps.Invoice_Group_Id DESC;
 
 END;
