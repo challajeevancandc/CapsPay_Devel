@@ -280,10 +280,26 @@ public class TimecardController extends ErrorHandlingController {
 		logger.info("TimecardController -> displayReport");
 		reportName = escapeHtml(reportName);
 		reportName = unescapeHtml(reportName);
-		File report = submitReportService.displayReport(reportName, userId,null,null, response);
+		File report = submitReportService.displayReport(reportName, userId,null,null,null, response);
 		return new FileSystemResource(report);
 	}
 	
+<<<<<<< HEAD
+=======
+	@RequestMapping(produces = "application/pdf", value = "/timecardController/auditReport", method = RequestMethod.GET)
+	@ResponseBody
+	public FileSystemResource auditReport(int batchId, int isOnlyFlagged, int userId, HttpServletResponse response) throws Exception {
+		logger.info("TimecardController -> auditReport");
+		Map<String, String> result = timecardService.auditReport(batchId, isOnlyFlagged);
+		if(!result.containsKey("ERROR") && result.containsKey("reportName")) {
+			File report = submitReportService.displayReport(result.get("reportName"), userId,null,null,null, response);
+			return new FileSystemResource(report);
+		} else {
+			throw new Exception("Error generating Audit Report : " + result.get("ERROR"));
+		}
+	}
+	
+>>>>>>> 639df1082d (Merged PR 15212: #CPAY-105 - Added New feature in Invoice screen)
 	@RequestMapping(produces = "application/xls", value = "/timecardController/pointZeroReport", method = RequestMethod.GET)
 	@ResponseBody
 	public FileSystemResource pointZeroReport(int batchId, HttpServletResponse response) throws Exception {

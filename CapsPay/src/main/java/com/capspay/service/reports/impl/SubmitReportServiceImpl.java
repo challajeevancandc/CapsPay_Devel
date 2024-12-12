@@ -1769,7 +1769,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 
 	@Override
-	public File displayReport(String reportName, Integer userId,Long invoiceNumber ,String requestFrom,HttpServletResponse response) {
+	public File displayReport(String reportName, Integer userId,Long invoiceNumber ,String requestFrom,Long eorId,HttpServletResponse response) {
 		logger.info("SubmitReportServiceImpl -> displayReport" + reportName);
 		Deque<ReportEvent> reportEvents = new ArrayDeque<ReportEvent>();
 		SubmitReportAuditDto auditRow = new SubmitReportAuditDto();
@@ -1803,7 +1803,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			} else {
 				String contentDisposition = "attachment";
 				if (requestFrom != null && "btnExportPayrollUploads".equalsIgnoreCase(requestFrom)) {
-					resultFile = new File(environment.getProperty("MOUNT_PATH")+"/caps/CLIENTDISK", invoiceNumber+".csv");
+					resultFile = new File(environment.getProperty("MOUNT_PATH")+ (eorId!=null && eorId.compareTo(1l)==0? "caps":"pai") +"/CLIENTDISK", invoiceNumber+".csv");
 					auditRow.setFileExt("csv");
 				}else{
 					resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), inputFilename+ ".pdf");
@@ -3641,7 +3641,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 
 			if(map != null && !map.isEmpty()) {
-				File reportFile = displayReport(map.get("REPORT_NAME").toString(), job.getUserId(),job.getInvoiceNumber(),job.getRequestFrom(), response);
+				File reportFile = displayReport(map.get("REPORT_NAME").toString(), job.getUserId(),job.getInvoiceNumber(),job.getRequestFrom(),job.getEorId(), response);
 				File clientAuditReportFile = null;
 				File clientBatchEntryAuditReportFile = null;
 				
@@ -3748,8 +3748,12 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				File reportFile = displayReport(map.get("REPORT_NAME").toString(), job.getUserId(), response);
 =======
 			if(map != null && !map.isEmpty()) {
+<<<<<<< HEAD
 				File reportFile = displayReport(map.get("REPORT_NAME").toString(), job.getUserId(),job.getInvoiceNumber(),job.getRequestFrom(), response);
 >>>>>>> c17480a02c (Merged PR 15072: #CPAY-105 - Added New Feature Export Payroll Uploads in the Invoice Screen)
+=======
+				File reportFile = displayReport(map.get("REPORT_NAME").toString(), job.getUserId(),job.getInvoiceNumber(),job.getRequestFrom(),job.getEorId(), response);
+>>>>>>> 639df1082d (Merged PR 15212: #CPAY-105 - Added New feature in Invoice screen)
 				File clientBatchEntryAuditReportFile = null;
 				File batchAuditReportFile = null;
 				if(isPreInvoice != null && isPreInvoice) {
@@ -4086,7 +4090,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				File resultFile;
 				if (printJobDto.getRequestFrom() != null && "btnExportPayrollUploads".equalsIgnoreCase(printJobDto.getRequestFrom())) {
 					isDiskFormatAvailable(printJobDto.getClientId(),printJobDto.getProjectId());
-					resultFile = new File(environment.getProperty("MOUNT_PATH") + "/caps/CLIENTDISK", printJobDto.getInvoiceNumber() + ".csv");
+					resultFile = new File(environment.getProperty("MOUNT_PATH") + (printJobDto.getEorId() ==1? "caps":"pai")+"/CLIENTDISK", printJobDto.getInvoiceNumber() + ".csv");
 				} else {
 					resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), reportName + ".pdf");
 					// If report not found in directory generating again
@@ -4110,7 +4114,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 	
 	@Override
-	public String zipAllReportFiles(boolean isPreinvoice, String userId, List<String> files) throws Exception {
+	public String zipAllReportFiles(boolean isPreinvoice, String userId, List<String> files,String requestFrom,Long eorId) throws Exception {
 		String zipFileName = EMPTY_STRING;
 		try {
 			if (!isPreinvoice) {
@@ -4118,11 +4122,22 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			} else {
 				zipFileName = "Pre-Invoice_"+ userId + "_" + DateTime.now().toString("yyyyMMddHHmmss") +".zip";
 			}
+<<<<<<< HEAD
 			FileOutputStream fos = new FileOutputStream(environment.getProperty("FILESERVER_OUTPATH") + zipFileName);
 			ZipOutputStream zos = new ZipOutputStream(fos);
+=======
+			String path="";
+			if(!isPreinvoice && "btnExportPayrollUploads".equalsIgnoreCase(requestFrom)) {
+				path=environment.getProperty("MOUNT_PATH") + (eorId!=null && eorId.compareTo(1l)==0? "caps":"pai")+"/CLIENTDISK/";
+			}else{
+				path=environment.getProperty("FILESERVER_OUTPATH");
+			}
+			fos = new FileOutputStream(path + zipFileName);
+			zos = new ZipOutputStream(fos);
+>>>>>>> 639df1082d (Merged PR 15212: #CPAY-105 - Added New feature in Invoice screen)
 			for (int i = 0; i < files.size(); i++) {
 				if(files.get(i) != null && !files.get(i).isEmpty()) {
-					File file = new File(environment.getProperty("FILESERVER_OUTPATH"), files.get(i));
+					File file = new File(path, files.get(i));
 					CommonUtil.addReportsToZipFile(files.get(i), file, zos);
 				}
 			}
