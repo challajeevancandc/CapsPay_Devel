@@ -151,13 +151,16 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			} else if (count == 0) {
 				me.enableDisablebuttons(null);
 				me.lookupReference('approvebtn').disable();
+				me.lookupReference('btnExportPayrollUploads').disable();
 			} else {
 				var invoiceGroupStatus = me.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().invoiceGroupStatus;
 				me.lookupReference('uploadFileRef').disable();
 				if (invoiceGroupStatus == 'Sent to GL') {
 					me.lookupReference('btnUnFinalize').disable();
+					me.lookupReference('btnExportPayrollUploads').enable();
 				} else {
 					me.lookupReference('btnUnFinalize').enable();
+					me.lookupReference('btnExportPayrollUploads').disable();
 				}
 				me.lookupReference('approvebtn').enable();
 				me.lookupReference('btnRegenerateReports').enable();
@@ -560,9 +563,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				me.lookupReference('btnNotes').disable();
 				me.lookupReference('holdFromGLBtn').enable();
 				me.lookupReference('btnAddDDEffectiveDate').disable();
+				me.lookupReference('btnExportPayrollUploads').enable();
 			}
 		} else {
 			me.enableDisablebuttons(null);
+			me.lookupReference('btnExportPayrollUploads').disable();
 		}
 	},
 
@@ -622,6 +627,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		});
 		me.getStore('invoiceList');
 		me.checkRunningStatusInvoices();
+		me.lookupReference('btnExportPayrollUploads').disable();
 	},
 	populateCheckPrinter : function() {
 		var me = this;

@@ -25,7 +25,7 @@ public interface SubmitReportService {
 
 	Map<String, String> buildReport(Map<String, String> parameters) throws Exception;
 
-	File displayReport(String tcReportName, Integer userId,Long invoiceNumber,String requestFrom, HttpServletResponse response);
+	File displayReport(String tcReportName, Integer userId,Long invoiceNumber,String requestFrom,Long eorId, HttpServletResponse response);
 	
 	File displaySubmitReport(String tcReportName, Integer auditReportId, Integer userId, HttpServletResponse response);
 
@@ -78,7 +78,7 @@ public interface SubmitReportService {
 	
 	List<String> getFilesByInvoiceIds(List<PrintJobDto> printJobs);
 	
-	String zipAllReportFiles(boolean isPreinvoice, String userId, List<String> files) throws Exception;
+	String zipAllReportFiles(boolean isPreinvoice, String userId, List<String> files,String requestFrom,Long eorId) throws Exception;
 
 	Map<String, Object> checkReportFileExistOrNot(String invoiceNumber, String batchNumber,
 			Integer invoiceGroupId, String reportName) throws Exception;

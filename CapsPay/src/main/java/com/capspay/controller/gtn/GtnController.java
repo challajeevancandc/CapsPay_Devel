@@ -427,7 +427,7 @@ public class GtnController  extends ErrorHandlingController {
 		if(reportName != null && !reportName.isEmpty()) {
 			 report = submitReportService.displayReportNew(null, userId, reportName, response);
 		} else {
-			 report = submitReportService.displayReport(null, userId,null,null, response);
+			 report = submitReportService.displayReport(null, userId,null,null,null, response);
 		}
 		if(report.getPath().contains("InvalidFile")) {
 			throw new Exception(report.getPath());
@@ -723,7 +723,7 @@ public class GtnController  extends ErrorHandlingController {
 			job.setPrintType(PrintType.REPORT);
 			
 			Map<String, Object> map = submitReportService.getReportAuditIdByFuzzyNameForInvoice(job.getInvoiceList(), job.getBatchList(), (int)job.getInvoiceGroupId(),job.getInvoiceRptName());
-				File reportFile = submitReportService.displayReport(map.get("REPORT_NAME").toString(), job.getUserId(),null,null, response);
+				File reportFile = submitReportService.displayReport(map.get("REPORT_NAME").toString(), job.getUserId(),null,null,null, response);
 				logger.info("Report file name :::::::::::   " + reportFile.getName());
 				if (reportFile != null && reportFile.canRead()) {
 					checkPrintService.printInvoiceReports(job, reportFile);
@@ -1012,7 +1012,7 @@ public class GtnController  extends ErrorHandlingController {
 			if (files.size() == 1 && (files.get(0) != null && !files.get(0).isEmpty())) {
 				fileName = files.get(0);
 			} else if (files.size() > 1) {
-				String zipFileName = submitReportService.zipAllReportFiles(isPreinvoice, userId, files);
+				String zipFileName = submitReportService.zipAllReportFiles(isPreinvoice, userId, files,printJobs.get(0).getRequestFrom(),printJobs.get(0).getEorId());
 				fileName = zipFileName;
 			}
 			return escapeHtml(fileName);
@@ -1027,7 +1027,7 @@ public class GtnController  extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/gtnController/downloadReportToDrive", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
-	void downloadFileInDisk(String fileName, HttpServletResponse response) throws Exception {
+	void downloadFileInDisk(String fileName,String requestFrom ,Long eorId,HttpServletResponse response) throws Exception {
 		logger.info("Inside  downloadFileInDrive");
 
 		if(fileName == null || fileName.isEmpty()) {
@@ -1040,8 +1040,8 @@ public class GtnController  extends ErrorHandlingController {
 		InputStream inputStream = null;
 		try {
 			File file;
-			if(fileName!=null && fileName.endsWith(".csv")) {
-				 file = new File(environment.getProperty("MOUNT_PATH")+"/caps/CLIENTDISK", escapeHtml(fileName));
+			if(fileName!=null && fileName.endsWith(".csv") || "btnExportPayrollUploads".equalsIgnoreCase(requestFrom)) {
+				 file = new File(environment.getProperty("MOUNT_PATH")+(eorId!=null && eorId.compareTo(1l) ==0? "caps":"pai")+"/CLIENTDISK", escapeHtml(fileName));
 			}else{
 				file= new File(environment.getProperty("FILESERVER_OUTPATH"), escapeHtml(fileName));
 			}
