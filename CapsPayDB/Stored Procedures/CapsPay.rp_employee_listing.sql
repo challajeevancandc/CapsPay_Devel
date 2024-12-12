@@ -18,7 +18,7 @@ CREATE PROCEDURE [CapsPay].[rp_employee_listing]@P_Work_State             VARCHA
                                                 @P_Printparams            SMALLINT,
                                                 @P_Eor_Id                 TINYINT,
                                                 @P_User_Id                BIGINT,
-												@P_pShowPII BIT
+												@P_ShowPII BIT=0
 AS
     SPROC:
 
@@ -691,7 +691,7 @@ AS
                    ELSE
                      ''
                  END AS description,
-                 CASE WHEN ISNULL(@P_pShowPII, 0) = 0
+                 CASE WHEN ISNULL(@P_ShowPII, 0) = 0
                              THEN 'xxx-xx-'
                                   + CONVERT(VARCHAR(4), RIGHT(sheet.SSN,
                                                               4))
@@ -750,7 +750,7 @@ AS
             #tmpkeys.proj_name
         END,
         --concat('xxx-xx-',RIGHT(sheet.ssn,4)),
-		CASE WHEN ISNULL(@P_pShowPII, 0) = 0
+		CASE WHEN ISNULL(@P_ShowPII, 0) = 0
                              THEN 'xxx-xx-'
                                   + CONVERT(VARCHAR(4), RIGHT(sheet.SSN,
                                                               4))
