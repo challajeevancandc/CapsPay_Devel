@@ -922,11 +922,10 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			return ERRORED;
 			}
 
-			/*//Disabling Canada tax calculation for now
 		   // Calculate Canada Taxes
 			if (!payCalcService.calculateCanadaTaxes(invoiceGroupId, updateUser)){
 				return ERRORED;
-			}*/
+			}
 
 			// Calculate Billing Taxes
 			if (!gtnService.calculatedBillingTaxes(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser, invGrpDetails)) {
@@ -967,10 +966,8 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			// Update Tax Id for PS_EOR_TAX AND TC_TIMECARD_BILLING_TAX
 			gtnService.updateTaxIdsByInvoiceGroup(invoiceGroupId, updateUser, invGrpDetails);
 
-			/*//Disabling Canada tax calculation for now
 			// Update US Fed and State tax for Canada
 			payCalcService.reduceUSTaxBasedOnCanada(invoiceGroupId, updateUser);
-			*/
 
 			// Delete old employee payments if any
 			gtnService.deleteEmployeeCheckPayments(invoiceGroupId);
