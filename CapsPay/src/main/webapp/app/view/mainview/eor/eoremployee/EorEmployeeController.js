@@ -4531,8 +4531,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			return true;
 		}
 	},
-	
-	onSaveEorEmployeeDirectDeposit : function(currentGrid, currentForm, eorEmployeeDirectDepositDto) {
+
+	saveEorEmployeeDirectDeposit : function(currentGrid, currentForm, eorEmployeeDirectDepositDto) {
 		var me = this;
 		// Showing the progress bar
 //		me.showProgressWindow('Saving, please wait...', 'Saving...');
