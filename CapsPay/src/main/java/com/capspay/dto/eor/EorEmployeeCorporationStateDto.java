@@ -16,6 +16,9 @@ public class EorEmployeeCorporationStateDto implements Serializable {
 	private Integer updateCount;
 	private Date updateDatetime;
 	private Integer updateUser;
+	private String eddRegistrationNumber;
+
+	//add it here
 
 	public Integer getEorEmployeeCorporationStateId() {
 		return eorEmployeeCorporationStateId;
@@ -89,4 +92,11 @@ public class EorEmployeeCorporationStateDto implements Serializable {
 		this.updateUser = updateUser;
 	}
 
+	public String getEddRegistrationNumber() {
+		return eddRegistrationNumber;
+	}
+
+	public void setEddRegistrationNumber(String eddRegistrationNumber) {
+		this.eddRegistrationNumber = eddRegistrationNumber;
+	}
 }

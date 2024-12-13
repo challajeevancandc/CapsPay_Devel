@@ -1465,6 +1465,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 										me.lookupReference('corpStateCombo' + i).setValue(corpStateListStore.getAt(i).data.state);
 										me.lookupReference('corpStateRegistrationTxt' + i).setValue(corpStateListStore.getAt(i).data.stateRegistrationId);
 										me.lookupReference('corpStatusCombo' + i).setValue(corpStateListStore.getAt(i).data.status);
+										me.lookupReference('eddRegistrationNumber' + i).setValue(corpStateListStore.getAt(i).data.eddRegistrationNumber);
 									}
 								}
 							}
@@ -2287,6 +2288,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				var corpStateArr = [];
 				for (var i = 0; i < 10; i++ ) {
 					var eorEmployeeCorporationStateForm = me.lookupReference('eorEmployeeCorporationStateForm' + i).getValues();
+					if(eorEmployeeCorporationStateForm.eddRegistrationNumber.length > 10){
+						Helper.showMessage('Corporation Data Error', "EDD Registration Number should not exceed 10 characters", null, Ext.MessageBox.INFO);
+						return false;
+					}
 					eorEmployeeCorporationStateForm.deleted = 0;
 					if (eorEmployeeCorporationStateForm.state != '' && eorEmployeeCorporationStateForm.state != null) {
 						eorEmployeeCorporationStateDtoList.push(eorEmployeeCorporationStateForm);
@@ -3236,13 +3241,37 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					minWidth : 200
 				},
 				reference : 'corpStateCombo' + i,
-				name : 'state'
+				name : 'state',
+				listeners : {
+					change: function (combo, newValue, oldValue, eOpts) {
+							if(newValue == 'CA'){
+								this.up('panel').items.getAt(4).enable();
+							}else{
+								this.up('panel').items.getAt(4).setValue('');
+								this.up('panel').items.getAt(4).disable();
+							}
+					}
+				}
 			}, {
 				xtype : 'customtextfield',
 				margin : '0 0 0 15',
 				width : 200,
 				reference : 'corpStateRegistrationTxt' + i,
 				name : 'stateRegistrationId'
+			},{
+				xtype : 'textfield',
+				width : 180,
+				name : 'eddRegistrationNumber',
+				reference : 'eddRegistrationNumber'+ i,
+				maxLength : 10,
+				maskRe : /^[a-zA-Z0-9]+$/,
+				emptyText: 'Enter EDD Registration Number',
+				dataIndex : 'eddRegistrationNumber',
+				bind : {
+					disabled : function () {
+						return this.up('panel').items.getAt(2).getValue() != 'CA';
+					}
+				}
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -4424,7 +4453,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		}
 		me.onClearEorEmployeeDirectDepositBtnClick();
 	},
-	onSaveEorEmployeeDirectDepositBtnClick : function(btn) {
+	EorEmployeeDirectDepositBtnClick : function(btn) {
 		var me = this;
 		me.currentForm = me.lookupReference('eorEmployeeDirectDepositForm');
 		me.currentGrid = me.lookupReference('eorEmployeeDirectDepositGrid');
