@@ -2,6 +2,7 @@ package com.capspay.service.eor.impl;
 
 import com.capspay.dao.client.ClientEmployeeDao;
 import com.capspay.dao.client.ProjectDao;
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dto.client.ClientEmployeeDto;
@@ -79,6 +80,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 
 	@Autowired
 	PayrollModificationsNotifierDao payrollModificationsNotifierDao;
+
+	@Autowired
+	CommonDao commonDao;
 
 	@Override
 	public List<EorEmployeeDto> getEorEmpolyeeSearchList(Integer eorId, String searchType, String sscn, String lastName,
