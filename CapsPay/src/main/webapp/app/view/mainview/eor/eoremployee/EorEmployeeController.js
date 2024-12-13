@@ -4453,7 +4453,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		}
 		me.onClearEorEmployeeDirectDepositBtnClick();
 	},
-	EorEmployeeDirectDepositBtnClick : function(btn) {
+	onSaveEorEmployeeDirectDepositBtnClick : function(btn) {
 		var me = this;
 		me.currentForm = me.lookupReference('eorEmployeeDirectDepositForm');
 		me.currentGrid = me.lookupReference('eorEmployeeDirectDepositGrid');
@@ -4532,7 +4532,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		}
 	},
 	
-	saveEorEmployeeDirectDeposit : function(currentGrid, currentForm, eorEmployeeDirectDepositDto) {
+	onSaveEorEmployeeDirectDeposit : function(currentGrid, currentForm, eorEmployeeDirectDepositDto) {
 		var me = this;
 		// Showing the progress bar
 //		me.showProgressWindow('Saving, please wait...', 'Saving...');
