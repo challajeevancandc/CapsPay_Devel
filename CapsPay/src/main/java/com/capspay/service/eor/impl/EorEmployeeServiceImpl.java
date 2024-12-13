@@ -2180,14 +2180,6 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					if(eorEmployeeDataDto.getMailingCountry().length() <= 1 || eorEmployeeDataDto.getMailingCountry().length() > 2){
 						throw new Exception("Country must be of 2 digits");
 					}
-				}else {
-					throw new Exception("Country must not be blank");
-				}
-				if (StringUtils.isBlank(eorEmployeeDataDto.getMailingState()) && ("US".equalsIgnoreCase(eorEmployeeDataDto.getMailingCountry()))) {
-					throw new Exception("Mailing Address : State must not be blank");
-				}
-				if (StringUtils.isBlank(eorEmployeeDataDto.getMailingZip()) && ("US".equalsIgnoreCase(eorEmployeeDataDto.getMailingCountry()))) {
-					throw new Exception("Mailing Address : Zip Code must not be blank");
 				}
 				if(!"".equals(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingZip()))) {
 					if (eorEmployeeDataDto.getMailingZip().length() < 5 && ("US".equalsIgnoreCase(eorEmployeeDataDto.getMailingCountry()))) {
@@ -2266,9 +2258,17 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				eorEmployeeMailingAddress.setMailingAddressLine2(getFormattedAddress(eorEmployeeMailingAddress.getMailingAddressLine2()));
 				
 				eorEmployeeMailingAddress.setMailingEorEmployeeAddressId(null);
-				eorEmployeeMailingAddress = this.eorEmployeeDao.saveOrUpdateEorEmployeeMailingAddress(eorEmployeeMailingAddress);
-				
-				BeanUtils.copyProperties(eorEmployeeMailingAddress, eorEmployeeDataDto);
+				if (!"".equals(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingAddressLine1())) ||
+						!"".equals(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingCity())) ||
+						!"".equals(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingState())) ||
+						!"".equals(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingZip())) ||
+						!"".equals(CommonUtil.nullCheck(eorEmployeeDataDto.getMailingCountry()))) {
+					eorEmployeeMailingAddress = this.eorEmployeeDao.saveOrUpdateEorEmployeeMailingAddress(eorEmployeeMailingAddress);
+					BeanUtils.copyProperties(eorEmployeeMailingAddress, eorEmployeeDataDto);
+
+				}else{
+					commonDao.saveAPILog("EorEmployeeServiceImpl", "saveEorEmployeeDraftData", "Mailing Address is not saved due to empty fields"+CommonUtil.nullCheck(eorEmployeeDataDto.getFirstName())+","+CommonUtil.nullCheck(eorEmployeeDataDto.getLastName())+","+eorEmployeeDataDto.getSsn().substring(eorEmployeeDataDto.getSsn().length()-4), CommonUtil.nullCheck(eorEmployeeDataDto.getUpdateUser().toString()));
+				}
 			}
 			if (eorEmployeeDataDto.getEorEmployeeId() != null && eorEmployeeDataDto.getEorEmployeeId() > 0) {
 				Map<String, Object> input = new HashMap<String, Object>();
