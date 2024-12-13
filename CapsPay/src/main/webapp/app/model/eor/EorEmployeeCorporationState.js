@@ -37,5 +37,8 @@ Ext.define('CapsPay.model.eor.EorEmployeeCorporationState', {
 	}, {
 		name : 'updateUser',
 		type : 'int'
+	},{
+		name : 'eddRegistrationNumber',
+		type : 'string'
 	}]
 });

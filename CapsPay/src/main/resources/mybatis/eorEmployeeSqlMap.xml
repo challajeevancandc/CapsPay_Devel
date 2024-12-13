@@ -655,7 +655,8 @@
 		          eor_ln_corp_state.update_count AS updateCount,
 		          eor_ln_corp_state.updated_on AS updateDatetime,
 		          eor_ln_corp_state.updated_by AS updateUser,
-		          usr.user_id AS userId
+		          usr.user_id AS userId,
+				  eor_ln_corp_state.EDD_Registration_Number AS eddRegistrationNumber
 		FROM      capspay.eo_eor_loan_out_corp_state eor_ln_corp_state WITH (NOLOCK)
 		LEFT JOIN capspay.sys_security_user usr WITH (NOLOCK) ON usr.security_user_id = eor_ln_corp_state.updated_by
 		WHERE     eor_ln_corp_state.is_deleted = 0
