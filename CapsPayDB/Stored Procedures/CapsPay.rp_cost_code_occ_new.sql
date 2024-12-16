@@ -24,7 +24,7 @@ CREATE PROCEDURE [CapsPay].[rp_cost_code_occ_new] ( @P_Office_Id        INT,
                                            @P_Print_Params          VARCHAR(1),
                                            @P_Eor_Id                TINYINT,
                                            @P_User_Id               INT,
-                                           @P_Report_Id             TINYINT,
+                                           @P_Report_Id             SMALLINT,
 										   @P_Is_Gtn_Process          BIT,
 										   @P_Is_Gtn				BIT)
 AS
@@ -53,7 +53,7 @@ AS
             @V_Print_Params          VARCHAR(1),
             @V_Eor_Id                TINYINT,
             @V_User_Id               INT,
-            @V_Report_Id             TINYINT,
+            @V_Report_Id             SMALLINT,
 			@V_Is_Gtn_Process          BIT
        DECLARE @Show_Proj_Name BIT = IIF(
                                   (
