@@ -334,28 +334,42 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 				|| request.getRequestURL().toString().contains("/projectLocationController/UpdateProjectLocation")
 				|| request.getRequestURL().toString().contains("/fmsController/")
 				|| request.getRequestURL().toString().contains("/externalController/")
-		        || request.getRequestURL().toString().contains("/testController/")){
+		        || request.getRequestURL().toString().contains("/testController/")) {
 			String authHeader = request.getHeader("Authorization");
 			Date date = null;
-			if(authHeader == null) {
-				response.sendError(400, ApplicationConstants.INVALID_REQUEST);
-				return false;
+			if (authHeader == null) {
+				return sendErrorResponse(response);
 			}
-			String token = authHeader.split(" ")[1];
-			String decoded = Base64Util.decode(token);
-			String dateStr = decoded.split(ApplicationConstants.TK_SEPERATOR)[1];
-			SimpleDateFormat formatter =new SimpleDateFormat("E MMM dd yyyy HH:mm:ss");  
-			date = formatter.parse(dateStr);
-			long minutes = com.capspay.utils.DateUtil.differenceTwoDatesInMinutes(new Date(), date);
-			if(minutes >= 240) {
-				response.sendError(401, ApplicationConstants.SESSOIN_TIME_OUT);
-				return false;
-			} else {
-				return true;
+			// Split the authorization header to extract the token
+			String[] authParts = authHeader.split(" ");
+
+			// Check if the authorization header is missing or in an invalid format
+			if (authParts.length != 2) {
+				return sendErrorResponse(response);
 			}
-		} 
+
+			// Extract the token from the split array
+			String token = authParts[1];
+			if (token != null) {
+				String decoded = Base64Util.decode(token);
+				String dateStr = decoded.split(ApplicationConstants.TK_SEPERATOR)[1];
+				SimpleDateFormat formatter = new SimpleDateFormat("E MMM dd yyyy HH:mm:ss");
+				date = formatter.parse(dateStr);
+				long minutes = com.capspay.utils.DateUtil.differenceTwoDatesInMinutes(new Date(), date);
+				if (minutes >= 240) {
+					response.sendError(401, ApplicationConstants.SESSOIN_TIME_OUT);
+					return false;
+				} else {
+					return true;
+				}
+			}else{
+				return sendErrorResponse(response);
+			}
+		}
 		return null;
 	}
+
+
 
 	private static List<String> commonURLs = new ArrayList<String>(){
 		/**
@@ -379,5 +393,9 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 		}
 
 	};
+	private boolean sendErrorResponse(HttpServletResponse response) throws IOException {
+		response.sendError(400, ApplicationConstants.INVALID_REQUEST);
+		return false;
+	}
 
 }
