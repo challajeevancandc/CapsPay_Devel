@@ -1,7 +1,0 @@
-UPDATE [CapsPay].[Cf_Fee_Type]
-SET Is_Send_To_AR = 1,
-Is_Send_To_AP=0,
-    Updated_By = 10347,
-    Updated_On = GETDATE()
-WHERE Is_Deleted = 0
-      AND ISNULL(Is_Send_To_AR, 0) = 0;
