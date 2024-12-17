@@ -160,6 +160,11 @@ public class FringeRuleDetailDto implements Serializable {
 	private Integer frFringeLineDetailId;
 	private Integer isWelfareDayFringe = 0;
 	private Integer payPeriodWeekNumber;
+	private Integer isShiftFringes;
+	private Integer timecardTypeId;
+	private Integer hasPayPeriod;
+	private String payPeriodSOW;
+	private String payPeriodStartDate;
 
 	public Integer getContractId() {
 		return contractId;
@@ -1287,5 +1292,45 @@ public class FringeRuleDetailDto implements Serializable {
 
 	public void setPayPeriodWeekNumber(Integer payPeriodWeekNumber) {
 		this.payPeriodWeekNumber = payPeriodWeekNumber;
+	}
+
+	public Integer getIsShiftFringes() {
+		return isShiftFringes;
+	}
+
+	public void setIsShiftFringes(Integer isShiftFringes) {
+		this.isShiftFringes = isShiftFringes;
+	}
+
+	public Integer getTimecardTypeId() {
+		return timecardTypeId;
+	}
+
+	public void setTimecardTypeId(Integer timecardTypeId) {
+		this.timecardTypeId = timecardTypeId;
+	}
+
+	public Integer getHasPayPeriod() {
+		return hasPayPeriod;
+	}
+
+	public void setHasPayPeriod(Integer hasPayPeriod) {
+		this.hasPayPeriod = hasPayPeriod;
+	}
+
+	public String getPayPeriodSOW() {
+		return payPeriodSOW;
+	}
+
+	public void setPayPeriodSOW(String payPeriodSOW) {
+		this.payPeriodSOW = payPeriodSOW;
+	}
+
+	public String getPayPeriodStartDate() {
+		return payPeriodStartDate;
+	}
+
+	public void setPayPeriodStartDate(String payPeriodStartDate) {
+		this.payPeriodStartDate = payPeriodStartDate;
 	}
 }
