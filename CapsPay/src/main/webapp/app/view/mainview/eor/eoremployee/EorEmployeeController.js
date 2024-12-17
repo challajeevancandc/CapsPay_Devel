@@ -2353,7 +2353,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				var corpStateArr = [];
 				for (var i = 0; i < 10; i++ ) {
 					var eorEmployeeCorporationStateForm = me.lookupReference('eorEmployeeCorporationStateForm' + i).getValues();
-					if(eorEmployeeCorporationStateForm.eddRegistrationNumber.length > 10){
+					if(eorEmployeeCorporationStateForm.eddRegistrationNumber != undefined && eorEmployeeCorporationStateForm.eddRegistrationNumber.length > 10){
 						Helper.showMessage('Corporation Data Error', "EDD Registration Number should not exceed 10 characters", null, Ext.MessageBox.INFO);
 						return false;
 					}
