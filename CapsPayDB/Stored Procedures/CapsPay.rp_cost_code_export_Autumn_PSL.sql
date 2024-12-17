@@ -16,6 +16,11 @@ CREATE PROCEDURE [CapsPay].[rp_cost_code_export_Autumn_PSL]
 AS
 sproc:
 BEGIN
+    --DECLARE @P_Invoice_From VARCHAR(50) = 1001275865,
+    --        @P_Invoice_To VARCHAR(50) = 1001275865,
+    --        @P_RptFmt VARCHAR(50),
+    --        @P_User_Id BIGINT,
+    --        @P_Eor BIGINT;
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
@@ -91,7 +96,20 @@ BEGIN
         [Work_End_Date] DATE,
         [Pay_Type_Code] VARCHAR(50),
         [Amount] DECIMAL(20, 6),
-        [primary_Id] BIGINT
+        [primary_Id] BIGINT,
+        [sort_order] [TINYINT] NULL
+    );
+
+    DROP TABLE IF EXISTS #laborclearing;
+    CREATE TABLE #laborclearing
+    (
+        [Timecard_Header_Id] BIGINT,
+        [Tk1_Val] VARCHAR(20),
+        [date] VARCHAR(100),
+        [Pay_Type_Code] VARCHAR(50),
+        [Amount] DECIMAL(38, 6),
+        [sort_order] INT,
+        Eor_Employee_Id INT
     );
 
     INSERT INTO #amount
@@ -103,7 +121,8 @@ BEGIN
         Work_End_Date,
         Pay_Type_Code,
         Amount,
-        primary_Id
+        primary_Id,
+        sort_order
     )
     SELECT t.Timecard_Header_Id,
            tcg.Tk1_Val,
@@ -112,7 +131,8 @@ BEGIN
            tcg.Work_End_Date,
            tcg.Pay_Type_Code,
            tcg.G_Gross,
-           tcg.Timecard_Gross_Id
+           tcg.Timecard_Gross_Id,
+           1 AS sort_order
     FROM #timecards t
         JOIN CapsPay.vw_Tc_Timecard_Gross tcg
             ON tcg.Timecard_Header_Id = t.Timecard_Header_Id
@@ -127,7 +147,8 @@ BEGIN
         Work_End_Date,
         Pay_Type_Code,
         Amount,
-        primary_Id
+        primary_Id,
+        sort_order
     )
     SELECT t.Timecard_Header_Id,
            tce.Tk1_Val,
@@ -136,7 +157,8 @@ BEGIN
            tce.Expense_Date,
            pt.Pay_Type,
            tce.Expense_Amount,
-           tce.Timecard_Expense_Id
+           tce.Timecard_Expense_Id,
+           2 AS sort_order
     FROM #timecards t
         JOIN CapsPay.vw_Tc_Expense tce
             ON tce.Timecard_Header_Id = t.Timecard_Header_Id
@@ -155,7 +177,8 @@ BEGIN
         Work_End_Date,
         Pay_Type_Code,
         Amount,
-        primary_Id
+        primary_Id,
+        sort_order
     )
     SELECT t.Timecard_Header_Id,
            tco.Tk1_Val,
@@ -164,7 +187,8 @@ BEGIN
            tco.Other_Pay_Date,
            pt.Pay_Type,
            tco.Other_Pay_Total_Gross,
-           tco.Timecard_Other_Pay_Id
+           tco.Timecard_Other_Pay_Id,
+           3 AS sort_order
     FROM #timecards t
         JOIN CapsPay.vw_Tc_Other_Pay tco
             ON tco.Timecard_Header_Id = t.Timecard_Header_Id
@@ -184,7 +208,8 @@ BEGIN
         Work_End_Date,
         Pay_Type_Code,
         Amount,
-        primary_Id
+        primary_Id,
+        sort_order
     )
     SELECT DISTINCT
            t.Timecard_Header_Id,
@@ -195,7 +220,8 @@ BEGIN
            tcd.G_Date,
            ot.Overhead_Type,
            tcf.Fringe_Amount,
-           tcf.Tc_Fringe_Id
+           tcf.Tc_Fringe_Id,
+           4 AS sort_order
     FROM #timecards t
         JOIN CapsPay.Tc_Fringe tcf
             ON tcf.Timecard_Header_Id = t.Timecard_Header_Id
@@ -242,7 +268,8 @@ BEGIN
         Work_End_Date,
         Pay_Type_Code,
         Amount,
-        primary_Id
+        primary_Id,
+        sort_order
     )
     SELECT DISTINCT
            t.Timecard_Header_Id,
@@ -253,7 +280,8 @@ BEGIN
            billing.Work_Date,
            ot.Overhead_Type,
            billing.Amount,
-           billing.Timecard_Billing_Tax_Id
+           billing.Timecard_Billing_Tax_Id,
+           5 AS sort_order
     FROM #timecards t
         JOIN CapsPay.Tc_Timecard_Billing_Tax billing
             ON billing.Timecard_Header_Id = t.Timecard_Header_Id
@@ -307,22 +335,18 @@ BEGIN
         Work_End_Date,
         Pay_Type_Code,
         Amount,
-        primary_Id
+        primary_Id,
+        sort_order
     )
     SELECT t.Timecard_Header_Id,
            ISNULL(ded.Tk1_Val_Fringe, ded.Tk1_Val) AS Tk1_Val,
-           --CASE
-           --             WHEN #tmpcrkeys.is_feature = 1 THEN
-           --               COALESCE(billing.tk1_val, '')
-           --             ELSE
-           --               ''
-           --           END AS cost_code,
            ded.Schedule_Occupation_Id,
            ded.Work_Date,
            ded.Work_Date,
            ot.Overhead_Type,
            ded.Amount,
-           ded.Timecard_Billing_Deduction_Id
+           ded.Timecard_Billing_Deduction_Id,
+           6 AS sort_order
     FROM #timecards t
         JOIN CapsPay.Tc_Timecard_Billing_Deduction ded
             ON ded.Timecard_Header_Id = t.Timecard_Header_Id
@@ -359,7 +383,8 @@ BEGIN
         Work_End_Date,
         Pay_Type_Code,
         Amount,
-        primary_Id
+        primary_Id,
+        sort_order
     )
     SELECT t.Timecard_Header_Id,
            ISNULL(fee.Tk1_Val_Fringe, fee.Tk1_Val) AS Tk1_Val,
@@ -368,7 +393,8 @@ BEGIN
            fee.Work_Date,
            'fee',
            fee.Amount,
-           fee.Timecard_Billing_Fee_Id
+           fee.Timecard_Billing_Fee_Id,
+           7 AS sort_order
     FROM #timecards t
         JOIN CapsPay.Tc_Timecard_Billing_Fee fee
             ON fee.Timecard_Header_Id = t.Timecard_Header_Id
@@ -413,7 +439,8 @@ BEGIN
         Work_End_Date,
         Pay_Type_Code,
         Amount,
-        primary_Id
+        primary_Id,
+        sort_order
     )
     SELECT t.Timecard_Header_Id,
            ISNULL(wc.Tk1_Val_Fringe, wc.Tk1_Val) AS Tk1_Val,
@@ -422,7 +449,8 @@ BEGIN
            wc.Work_Date,
            ot.Overhead_Type,
            wc.Amount,
-           wc.Timecard_Billing_Workers_Comp_Id
+           wc.Timecard_Billing_Workers_Comp_Id,
+           8 AS sort_order
     FROM #timecards t
         JOIN CapsPay.Tc_Timecard_Billing_Workers_Comp wc
             ON wc.Timecard_Header_Id = t.Timecard_Header_Id
@@ -451,7 +479,51 @@ BEGIN
 
 
 
+    DROP TABLE IF EXISTS #tresult;
 
+    CREATE TABLE #tresult
+    (
+        [budgetCode] VARCHAR(20),
+        [clientName] VARCHAR(100),
+        [clientId] INT,
+        [InvoiceNumber] BIGINT,
+        [invoiceDate] DATE,
+        [projectCode] VARCHAR(20),
+        [projectTitle] VARCHAR(45),
+        [employeeName] VARCHAR(150),
+        [ssn] VARCHAR(20),
+        [occ] VARCHAR(20),
+        [occDescription] VARCHAR(255),
+        [Work_Start_Date] DATE,
+        [Work_End_Date] DATE,
+        [date] VARCHAR(96),
+        [PayTypeCode] VARCHAR(200),
+        [Amount] DECIMAL(38, 6),
+        [sort_order] TINYINT,
+        Eor_Employee_Id BIGINT
+    );
+
+    INSERT INTO #tresult
+    (
+        [budgetCode],
+        [clientName],
+        [clientId],
+        [InvoiceNumber],
+        [invoiceDate],
+        [projectCode],
+        [projectTitle],
+        [employeeName],
+        [ssn],
+        [occ],
+        [occDescription],
+        [Work_Start_Date],
+        [Work_End_Date],
+        [date],
+        [PayTypeCode],
+        [Amount],
+        [sort_order],
+        Eor_Employee_Id
+    )
     SELECT DISTINCT
            zz.Tk1_Val AS budgetCode,
            tmp.Client_Name AS clientName,
@@ -470,12 +542,15 @@ BEGIN
                      'PAY PERIOD: ',
                      '',
                      DATEADD(DAY, - (DATEPART(WEEKDAY, tmp.Pay_Date) - 1), tmp.Pay_Date),
+                     ' ',
                      '-',
+                     ' ',
                      DATEADD(DAY, 6 - DATEPART(WEEKDAY, tmp.Pay_Date), tmp.Pay_Date)
                  ) AS date,
-           zz.Pay_Type_Code,
-           zz.Amount
-    --    ,zz.Schedule_Occupation_Id
+           CONCAT(tmp.Last_Name, ', ', tmp.First_Name, ', ', tmp.Middle_Initial, ' ', zz.Pay_Type_Code) AS PayTypeCode,
+           zz.Amount,
+           zz.sort_order,
+           zz.Eor_Employee_Id
     FROM
     (
         SELECT t.Eor_Employee_Id,
@@ -487,7 +562,8 @@ BEGIN
                a.Pay_Type_Code,
                SUM(a.Amount) AS Amount,
                occ.Occ_Code AS occ,
-               occ.Description AS occDescription
+               occ.Description AS occDescription,
+               a.sort_order
         FROM #amount a
             INNER JOIN #timecards t
                 ON t.Timecard_Header_Id = a.Timecard_Header_Id
@@ -502,11 +578,170 @@ BEGIN
                  a.Work_End_Date,
                  a.Pay_Type_Code,
                  occ.Occ_Code,
-                 occ.Description
+                 occ.Description,
+                 a.sort_order
     ) zz
         JOIN #tmp_keys tmp
             ON zz.Eor_Employee_Id = tmp.Eor_Employee_Id
-    ORDER BY zz.Pay_Type_Code DESC;
+    ORDER BY zz.sort_order ASC;
 
+
+    INSERT INTO #laborclearing
+    (
+        Timecard_Header_Id,
+        Tk1_Val,
+        date,
+        Pay_Type_Code,
+        Amount,
+        sort_order,
+        Eor_Employee_Id
+    )
+    SELECT DISTINCT
+           a.Timecard_Header_Id,
+           '070-01' AS Tk1_Val,
+           CONCAT(
+                     'PAY PERIOD: ',
+                     '',
+                     DATEADD(DAY, - (DATEPART(WEEKDAY, tmp.Pay_Date) - 1), tmp.Pay_Date),
+                     ' ',
+                     '-',
+                     ' ',
+                     DATEADD(DAY, 6 - DATEPART(WEEKDAY, tmp.Pay_Date), tmp.Pay_Date)
+                 ) AS date,
+           'LABOR CLEARING, INCLUDES NON-TAX ITEMS' AS Pay_Type_Code,
+           SUM(Amount) AS amount,
+           9 AS sort_order,
+           t.Eor_Employee_Id
+    FROM #amount a
+        JOIN #timecards t
+            ON t.Timecard_Header_Id = a.Timecard_Header_Id
+        JOIN #tmp_keys tmp
+            ON t.Eor_Employee_Id = tmp.Eor_Employee_Id
+    WHERE sort_order IN ( 1, 2, 3 )
+    GROUP BY a.Timecard_Header_Id,
+             CONCAT(
+                       'PAY PERIOD: ',
+                       '',
+                       DATEADD(DAY, - (DATEPART(WEEKDAY, tmp.Pay_Date) - 1), tmp.Pay_Date),
+                       ' ',
+                       '-',
+                       ' ',
+                       DATEADD(DAY, 6 - DATEPART(WEEKDAY, tmp.Pay_Date), tmp.Pay_Date)
+                   ),
+             t.Eor_Employee_Id;
+
+
+    INSERT INTO #laborclearing
+    (
+        Timecard_Header_Id,
+        Tk1_Val,
+        date,
+        Pay_Type_Code,
+        Amount,
+        sort_order,
+        Eor_Employee_Id
+    )
+    SELECT DISTINCT
+           a.Timecard_Header_Id,
+           '070-02' AS Tk1_Val,
+           CONCAT(
+                     'PAY PERIOD: ',
+                     '',
+                     DATEADD(DAY, - (DATEPART(WEEKDAY, tmp.Pay_Date) - 1), tmp.Pay_Date),
+                     ' ',
+                     '-',
+                     ' ',
+                     DATEADD(DAY, 6 - DATEPART(WEEKDAY, tmp.Pay_Date), tmp.Pay_Date)
+                 ) AS date,
+           'FRINGE CLEARING' AS Pay_Type_Code,
+           SUM(Amount) AS amount,
+           9 AS sort_order,
+           t.Eor_Employee_Id
+    FROM #amount a
+        JOIN #timecards t
+            ON t.Timecard_Header_Id = a.Timecard_Header_Id
+        JOIN #tmp_keys tmp
+            ON t.Eor_Employee_Id = tmp.Eor_Employee_Id
+    WHERE sort_order NOT IN ( 1, 2, 3 )
+    GROUP BY a.Timecard_Header_Id,
+             CONCAT(
+                       'PAY PERIOD: ',
+                       '',
+                       DATEADD(DAY, - (DATEPART(WEEKDAY, tmp.Pay_Date) - 1), tmp.Pay_Date),
+                       ' ',
+                       '-',
+                       ' ',
+                       DATEADD(DAY, 6 - DATEPART(WEEKDAY, tmp.Pay_Date), tmp.Pay_Date)
+                   ),
+             t.Eor_Employee_Id;
+
+
+
+    INSERT INTO #tresult
+    (
+        [budgetCode],
+        [clientName],
+        [clientId],
+        [InvoiceNumber],
+        [invoiceDate],
+        [projectCode],
+        [projectTitle],
+        [employeeName],
+        [ssn],
+        [occ],
+        [occDescription],
+        [Work_Start_Date],
+        [Work_End_Date],
+        [date],
+        [PayTypeCode],
+        [Amount],
+        [sort_order]
+    )
+    SELECT DISTINCT
+           t.Tk1_Val AS budgetCode,
+           clientName,
+           clientId,
+           InvoiceNumber,
+           invoiceDate,
+           projectCode,
+           projectTitle,
+           NULL AS employeeName,
+           NULL AS ssn,
+           NULL AS occ,
+           NULL AS occDescription,
+           NULL AS Work_Start_Date,
+           NULL AS Work_End_Date,
+           t.date,
+           t.Pay_Type_Code,
+           (CASE
+                WHEN t.Amount > 0 THEN
+                    -t.Amount
+                ELSE
+                    t.Amount
+            END
+           ) AS [AMOUNT],
+           t.sort_order
+    FROM #tresult
+        INNER JOIN #laborclearing t
+            ON t.Eor_Employee_Id = #tresult.Eor_Employee_Id;
+
+    SELECT budgetCode AS [Budget Code],
+           clientName AS [Client Name],
+           clientId AS [Client],
+           InvoiceNumber AS [Inv #],
+           invoiceDate AS [Inv Date],
+           projectCode AS [Proj. Cd],
+           projectTitle AS [Proj Title],
+           employeeName AS [Employee Name],
+           ssn AS [SSN],
+           occ AS [Occ],
+           occDescription AS [Occ Description],
+           Work_Start_Date AS [Work From],
+           Work_End_Date AS [Work To],
+           date AS [Date],
+           PayTypeCode AS [Description],
+           Amount AS [AMOUNT]
+    FROM #tresult
+    ORDER BY sort_order ASC;
 
 END;
