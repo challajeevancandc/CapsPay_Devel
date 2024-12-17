@@ -802,6 +802,7 @@ STE_API(uint16_t) STE_STDCALL ste_set_emst(const ste_handle *ste, const char *lo
 STE_API(uint16_t) STE_STDCALL ste_set_pa_emst(const ste_handle *ste, const char *locationCode, const char *municipalityCode, const char *schoolID, bool isExempt, bool isResident, uint16_t method, double municipalWithheldYTD, double schoolWithheldYTD, bool isLastCheck );
 STE_API(uint16_t) STE_STDCALL ste_set_gross_up(const ste_handle *ste, double netPay, double regularWages, const uint16_t wageType, double hours, double mtdWages, double qtdWages, double ytdWages, double supplementalHours, double supplementalMtdWages, double supplementalQtdWages, double supplementalYtdWages );
 STE_API(uint16_t) STE_STDCALL ste_ca_set_gross_up(const ste_handle *ste, double netPay, const uint16_t wageType, double hours, double mtdWages, double qtdWages, double ytdWages);
+STE_API(uint16_t) STE_STDCALL ste_set_override_subject_wages_ytd(const ste_handle *ste, const char *uniqueTaxID, double subjectWagesYTD ); 
 
 STE_API(uint16_t) STE_STDCALL ste_calculate(const ste_handle *ste );
 STE_API(double)   STE_STDCALL ste_get_federal(const ste_handle *ste, double *fitCTD, double *supplementalCTD);

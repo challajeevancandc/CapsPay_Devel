@@ -1,4 +1,4 @@
-STE Version: 2.110.13.0-2024-R12b
+STE Version: 2.112.13.0-2025-R1
 .NET Assemblies: 1.51.0.0
 checks.dll: 1.1.1
 curl.dll: 1.0.0
