@@ -1,9 +1,11 @@
 package com.capspay.controller.system;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dto.system.CurrencyExchangeDto;
 import com.capspay.dto.system.IsoCountry;
 import com.capspay.service.system.CurrencyExchangeService;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,6 +21,9 @@ public class CurrencyExchangeController extends ErrorHandlingController {
     @Autowired
     private CurrencyExchangeService currencyExchangeService;
 
+    @Autowired
+    CommonDao commonDao;
+
     public void setCurrencyExchangeService(CurrencyExchangeService currencyExchangeService) {
         this.currencyExchangeService = currencyExchangeService;
     }
@@ -30,7 +35,7 @@ public class CurrencyExchangeController extends ErrorHandlingController {
         try {
             currencyExchangeList = currencyExchangeService.getCurrencyExchangRateComboList();
         } catch (Exception e) {
-            e.printStackTrace();
+            commonDao.saveAPILog("currencyExchangRateComboList","Exception", ExceptionUtils.getStackTrace(e), null );
         }
         return currencyExchangeList;
     }
@@ -42,7 +47,7 @@ public class CurrencyExchangeController extends ErrorHandlingController {
         try {
             isoCountryList=  currencyExchangeService.getCountryComboList();
         } catch (Exception e) {
-            e.printStackTrace();
+            commonDao.saveAPILog("countryComboList","Exception", ExceptionUtils.getStackTrace(e), null);
         }
         return isoCountryList;
     }

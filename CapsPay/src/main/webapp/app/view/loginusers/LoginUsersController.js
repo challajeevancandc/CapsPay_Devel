@@ -128,7 +128,6 @@ Ext.define('CapsPay.view.loginusers.LoginUsersController', {
 			method : 'GET',
 			success : function(response) {
 				var result = Ext.decode(response.responseText);
-				console.log('checksession success');
 				if(result.securedToken != null){
 					status =  true;
 				}
@@ -164,11 +163,9 @@ Ext.define('CapsPay.view.loginusers.LoginUsersController', {
 							headers : {
 								'Access-Control-Allow-Origin': "*"
 							},
-							success : function(response) {							
-								console.log("internal okta logout");
+							success : function(response) {
 							},
 							failure : function(response) {
-								console.error("Failed internalOktaSessionCloseUrl");
 							}
 						});
 						
@@ -183,10 +180,8 @@ Ext.define('CapsPay.view.loginusers.LoginUsersController', {
 							},
 							cors : true,
 							success : function(response) {
-								console.log('external logout success');
 							},
 							failure : function(response) {
-								console.error("error occurred external session close");
 							}
 						});
 						Ext.Ajax.request({
@@ -194,17 +189,14 @@ Ext.define('CapsPay.view.loginusers.LoginUsersController', {
 							timeout : 360000,
 							method : 'GET',
 							async : false,
-							success : function(response) {	
-								console.log("capspay  logout");
+							success : function(response) {
 								Helper.otherServicesLogout();
 								
 								var authClient= window.authClient;
 								authClient.signOut()
 								.then(function() {
-									console.log('successfully logged out');
 								})
 								.fail(function(err) {
-									console.error(err);
 								});
 								//window.localStorage.clear();
 								//location.href = oktaLoginUrl+"?fromURI="+window.currentHost;
@@ -212,7 +204,6 @@ Ext.define('CapsPay.view.loginusers.LoginUsersController', {
 							},
 							failure : function(response) {
 								Helper.otherServicesLogout();
-								console.log("capspay  logout fail");
 							}
 						});
 					}
@@ -230,8 +221,7 @@ Ext.define('CapsPay.view.loginusers.LoginUsersController', {
 					    url : 'loginController/logout',
 						timeout : 360000,
 						method : 'GET',
-						success : function(response) {							
-							console.log("Timedout  logout");
+						success : function(response) {
 							window.myvar='';
 							Helper.otherServicesLogout();
 							console.clear();
@@ -262,7 +252,6 @@ Ext.define('CapsPay.view.loginusers.LoginUsersController', {
 				}
 			},
 			failure : function(response){
-				console.log('fail check session from gtn');
 				status = false;
 			}
 		});	

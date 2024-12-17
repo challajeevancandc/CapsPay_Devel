@@ -30,10 +30,8 @@ Ext.define('CapsPay.view.header.HeaderController', {
 							timeout : 360000,
 							method : 'GET',
 							success : function(response) {							
-								console.log("external  logout");
 								window.myvar='';
 								Helper.otherServicesLogout();
-								console.clear();
 								window.localStorage.clear();
 							//	window.location.reload();
 								
@@ -70,15 +68,13 @@ Ext.define('CapsPay.view.header.HeaderController', {
 							headers : {
 								'Access-Control-Allow-Origin': "*"
 							},
-							success : function(response) {							
-								console.log("internal okta logout");
+							success : function(response) {
 							},
 							failure : function(response) {
-								console.error("Failed internalOktaSessionCloseUrl");
 							}
 						});
-						
-						
+
+
 						Ext.Ajax.request({
 						    url : externalOktaSessionCloseUrl,
 							timeout : 360000,
@@ -89,10 +85,8 @@ Ext.define('CapsPay.view.header.HeaderController', {
 							},
 							cors : true,
 							success : function(response) {
-								console.log('external logout success');
 							},
 							failure : function(response) {
-								console.error("error occurred external session close");
 							}
 						});
 						Ext.Ajax.request({
@@ -100,17 +94,14 @@ Ext.define('CapsPay.view.header.HeaderController', {
 							timeout : 360000,
 							method : 'GET',
 							async : false,
-							success : function(response) {	
-								console.log("capspay  logout");
+							success : function(response) {
 								Helper.otherServicesLogout();
-								
+
 								var authClient= window.authClient;
 								authClient.signOut()
 								.then(function() {
-									console.log('successfully logged out');
 								})
 								.fail(function(err) {
-									console.error(err);
 								});
 								//window.localStorage.clear();
 								location.href = oktaLoginUrl+"?fromURI="+window.currentHost;
@@ -118,7 +109,6 @@ Ext.define('CapsPay.view.header.HeaderController', {
 							},
 							failure : function(response) {
 								Helper.otherServicesLogout();
-								console.log("capspay  logout fail");
 							}
 						});
 					}

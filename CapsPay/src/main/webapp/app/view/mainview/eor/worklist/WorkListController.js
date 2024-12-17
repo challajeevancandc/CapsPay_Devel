@@ -516,7 +516,6 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 				me.getStore('workListDetails').load();
 			},
 			failure : function(response) {
-				console.log('failure');
 			}
 		});
 	},

@@ -657,7 +657,7 @@ public class ConsumerProcessService {
 							}
 						} catch (JsonProcessingException e) {
 							commonDao.saveAPILog(methodName, "SubmitReportQueue", "Exception for invoice Number " + objIter.getInvoiceNumber() + " due to : " + e.getMessage(), submitReportDataDto.getUpdatedBy().toString());
-							e.printStackTrace();
+
 						}
 					}
 				} else {

@@ -234,7 +234,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjustdeductions.AdjustDeduction
 				me.reloadGrid(me.lookupReference('postTaxDeductionsListGrid'), me.lookupReference('adjustDeductionsForm'));
 			},
 			failure : function(response) {
-				console.log('failure');
 			}
 		});
 	},
