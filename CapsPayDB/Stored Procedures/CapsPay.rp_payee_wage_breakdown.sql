@@ -191,6 +191,7 @@ BEGIN
            tax.Schedule_Occupation_Id,
            ig.Project_Id,
            ig.Invoice_Group_Id,
+		   ps.Pay_Sheet_Id,
            SUM(   CASE
                       WHEN pt.Overhead_Type = 'FICA' THEN
                           tax.Amount
@@ -280,7 +281,7 @@ BEGIN
                   @P_Client_Id IS NULL
                   OR (cl.Client_Id IN
                       (
-                          SELECT * FROM #tmp_client_id
+                          SELECT Client_Id FROM #tmp_client_id
                       )
                      )
               )
@@ -296,14 +297,16 @@ BEGIN
 
               OR (un.Union_Local_Id IN
                   (
-                      SELECT *  FROM #tmp_union_local_id
+                      SELECT union_local_id  FROM #tmp_union_local_id
                   )
                  )
           )
     GROUP BY ps.Eor_Employee_Id,
              tax.Schedule_Occupation_Id,
              ig.Project_Id,
-             ig.Invoice_Group_Id;
+             ig.Invoice_Group_Id,
+			 ps.Pay_Sheet_Id
+			 ;
 
 
 
@@ -312,6 +315,7 @@ BEGIN
            wc.Schedule_Occupation_Id,
            ig.Project_Id,
            ig.Invoice_Group_Id,
+		   ps.Pay_Sheet_Id,
            SUM(wc.Amount) wc
     INTO #wc
     FROM CapsPay.Pr_Invoice_Group ig
@@ -354,7 +358,7 @@ BEGIN
                   @P_Client_Id IS NULL
                   OR (cl.Client_Id IN
                       (
-                          SELECT * FROM #tmp_client_id
+                          SELECT Client_Id FROM #tmp_client_id
                       )
                      )
               )
@@ -370,14 +374,15 @@ BEGIN
 
               OR (un.Union_Local_Id IN
                   (
-                      SELECT *  FROM #tmp_union_local_id
+                      SELECT union_local_id  FROM #tmp_union_local_id
                   )
                  )
           )
     GROUP BY ps.Eor_Employee_Id,
              wc.Schedule_Occupation_Id,
              ig.Project_Id,
-             ig.Invoice_Group_Id;
+             ig.Invoice_Group_Id,
+			 ps.Pay_Sheet_Id;
 
 
     -- PH&amp;W and Training
@@ -385,6 +390,7 @@ BEGIN
            tcf.Schedule_Occupation_Id,
            ig.Project_Id,
            ig.Invoice_Group_Id,
+		   ps.Pay_Sheet_Id,
            ISNULL(
                      SUM(   CASE
                                 WHEN fty.Fringe_Sub_Type = 'CSATF'
@@ -457,7 +463,7 @@ BEGIN
                   @P_Client_Id IS NULL
                   OR (cl.Client_Id IN
                       (
-                          SELECT * FROM #tmp_client_id
+                          SELECT Client_Id FROM #tmp_client_id
                       )
                      )
               )
@@ -473,14 +479,15 @@ BEGIN
 
               OR (un.Union_Local_Id IN
                   (
-                      SELECT *  FROM #tmp_union_local_id
+                      SELECT union_local_id  FROM #tmp_union_local_id
                   )
                  )
           )
     GROUP BY ps.Eor_Employee_Id,
              tcf.Schedule_Occupation_Id,
              ig.Project_Id,
-             ig.Invoice_Group_Id;
+             ig.Invoice_Group_Id,
+			 ps.Pay_Sheet_Id;
 
 
     -- HF
@@ -488,6 +495,7 @@ BEGIN
            fee.Schedule_Occupation_Id,
            ig.Project_Id,
            ig.Invoice_Group_Id,
+		   ps.Pay_Sheet_Id,
            SUM(   CASE
                       WHEN fee.Description LIKE 'hand%' THEN
                           fee.Amount
@@ -543,7 +551,7 @@ BEGIN
                   @P_Client_Id IS NULL
                   OR (cl.Client_Id IN
                       (
-                          SELECT * FROM #tmp_client_id
+                          SELECT Client_Id FROM #tmp_client_id
                       )
                      )
               )
@@ -559,14 +567,21 @@ BEGIN
 
               OR (un.Union_Local_Id IN
                   (
-                      SELECT *  FROM #tmp_union_local_id
+                      SELECT union_local_id  FROM #tmp_union_local_id
                   )
                  )
+          )
+
+		   AND
+          (
+              fee.Description LIKE 'hand%'
+              OR fee.Description LIKE '%post%'
           )
     GROUP BY ps.Eor_Employee_Id,
              fee.Schedule_Occupation_Id,
              ig.Project_Id,
-             ig.Invoice_Group_Id;
+             ig.Invoice_Group_Id,
+			 ps.Pay_Sheet_Id;
 
 
     -- ADV
@@ -574,6 +589,7 @@ BEGIN
            ded.Schedule_Occupation_Id,
            ig.Project_Id,
            ig.Invoice_Group_Id,
+		   ps.Pay_Sheet_Id,
            SUM(ded.Amount) deductionAmount
     INTO #adv
     FROM CapsPay.Pr_Invoice_Group ig
@@ -619,7 +635,7 @@ BEGIN
                   @P_Client_Id IS NULL
                   OR (cl.Client_Id IN
                       (
-                          SELECT * FROM #tmp_client_id
+                          SELECT Client_Id FROM #tmp_client_id
                       )
                      )
               )
@@ -635,7 +651,7 @@ BEGIN
 
               OR (un.Union_Local_Id IN
                   (
-                      SELECT *  FROM #tmp_union_local_id
+                      SELECT union_local_id  FROM #tmp_union_local_id
                   )
                  )
           )
@@ -643,7 +659,8 @@ BEGIN
     GROUP BY ps.Eor_Employee_Id,
              ded.Schedule_Occupation_Id,
              ig.Project_Id,
-             ig.Invoice_Group_Id;
+             ig.Invoice_Group_Id,
+			 ps.Pay_Sheet_Id;
 
 
     -- WAGES/Final Query
@@ -838,7 +855,7 @@ BEGIN
                   @P_Client_Id IS NULL
                   OR (cl.Client_Id IN
                       (
-                          SELECT * FROM #tmp_client_id
+                          SELECT Client_Id FROM #tmp_client_id
                       )
                      )
               )
@@ -854,7 +871,7 @@ BEGIN
 
               OR (un.Union_Local_Id IN
                   (
-                      SELECT *  FROM #tmp_union_local_id
+                      SELECT union_local_id  FROM #tmp_union_local_id
                   )
                  )
           )
@@ -973,7 +990,7 @@ BEGIN
                   @P_Client_Id IS NULL
                   OR (cl.Client_Id IN
                       (
-                          SELECT * FROM #tmp_client_id
+                          SELECT Client_Id FROM #tmp_client_id
                       )
                      )
               )
@@ -989,7 +1006,7 @@ BEGIN
 
               OR (un.Union_Local_Id IN
                   (
-                      SELECT *  FROM #tmp_union_local_id
+                      SELECT union_local_id  FROM #tmp_union_local_id
                   )
                  )
           )
@@ -1108,7 +1125,7 @@ BEGIN
                   @P_Client_Id IS NULL
                   OR (cl.Client_Id IN
                       (
-                          SELECT * FROM #tmp_client_id
+                          SELECT Client_Id FROM #tmp_client_id
                       )
                      )
               )
@@ -1124,7 +1141,7 @@ BEGIN
 
               OR (un.Union_Local_Id IN
                   (
-                      SELECT *  FROM #tmp_union_local_id
+                      SELECT union_local_id  FROM #tmp_union_local_id
                   )
                  )
           )
@@ -1178,26 +1195,35 @@ BEGIN
                AND zz.Schedule_Occupation_Id = t.Schedule_Occupation_Id
                AND zz.Project_Id = t.Project_Id
                AND zz.Invoice_Group_Id = t.Invoice_Group_Id
+			   AND zz.Pay_Sheet_Id=t.Pay_Sheet_Id
         LEFT JOIN #wc wc
             ON zz.Eor_Employee_Id = wc.Eor_Employee_Id
                AND zz.Schedule_Occupation_Id = wc.Schedule_Occupation_Id
                AND zz.Project_Id = wc.Project_Id
                AND zz.Invoice_Group_Id = wc.Invoice_Group_Id
+			   AND zz.Pay_Sheet_Id=wc.Pay_Sheet_Id
         LEFT JOIN #phw phw
             ON zz.Eor_Employee_Id = phw.Eor_Employee_Id
                AND zz.Schedule_Occupation_Id = phw.Schedule_Occupation_Id
                AND zz.Project_Id = phw.Project_Id
                AND zz.Invoice_Group_Id = phw.Invoice_Group_Id
+			   AND zz.Pay_Sheet_Id=phw.Pay_Sheet_Id
+
         LEFT JOIN #hf hf
             ON zz.Eor_Employee_Id = hf.Eor_Employee_Id
                AND zz.Schedule_Occupation_Id = hf.Schedule_Occupation_Id
                AND zz.Project_Id = hf.Project_Id
                AND zz.Invoice_Group_Id = hf.Invoice_Group_Id
+			   AND zz.Pay_Sheet_Id=hf.Pay_Sheet_Id
+
         LEFT JOIN #adv adv
             ON zz.Eor_Employee_Id = adv.Eor_Employee_Id
                AND zz.Schedule_Occupation_Id = adv.Schedule_Occupation_Id
                AND zz.Project_Id = adv.Project_Id
                AND zz.Invoice_Group_Id = adv.Invoice_Group_Id
+			   AND zz.Pay_Sheet_Id=adv.Pay_Sheet_Id
+
+
     GROUP BY inv.Invoice_Num,
              ig.Pay_Date,
              ps.Pay_Date,
