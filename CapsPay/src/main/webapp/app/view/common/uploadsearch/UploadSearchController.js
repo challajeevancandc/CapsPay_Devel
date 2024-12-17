@@ -76,7 +76,7 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 
 		if (invalidFiles.length > 0) {
 			// Show validation message if any files have special characters
-			Helper.showMessage('Warning', 'The following files contain special characters:<br>' + invalidFiles.join('<br>'),Ext.MessageBox.OK,null, Ext.MessageBox.WARNING);
+			Helper.showMessage('Warning', 'The following files have special characters. Please remove them and upload the files again:<br>' + invalidFiles.join('<br>'),Ext.MessageBox.OK,null, Ext.MessageBox.WARNING);
 			return;
 		}
 
