@@ -16,11 +16,11 @@ CREATE PROCEDURE [CapsPay].[rp_cost_code_export_Autumn_PSL]
 AS
 sproc:
 BEGIN
-    DECLARE @P_Invoice_From VARCHAR(50) = 1001275865,
-            @P_Invoice_To VARCHAR(50) = 1001275865,
-            @P_RptFmt VARCHAR(50),
-            @P_User_Id BIGINT,
-            @P_Eor BIGINT;
+    --DECLARE @P_Invoice_From VARCHAR(50) = 1001275865,
+    --        @P_Invoice_To VARCHAR(50) = 1001275865,
+    --        @P_RptFmt VARCHAR(50),
+    --        @P_User_Id BIGINT,
+    --        @P_Eor BIGINT;
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
@@ -104,10 +104,9 @@ BEGIN
     CREATE TABLE #laborclearing
     (
         [Timecard_Header_Id] BIGINT,
-        [Tk1_Val] VARCHAR(6),
-        [Schedule_Occupation_Id] INT,
-        [date] VARCHAR(94),
-        [Pay_Type_Code] VARCHAR(38),
+        [Tk1_Val] VARCHAR(20),
+        [date] VARCHAR(100),
+        [Pay_Type_Code] VARCHAR(50),
         [Amount] DECIMAL(38, 6),
         [sort_order] INT,
         Eor_Employee_Id INT
@@ -341,12 +340,6 @@ BEGIN
     )
     SELECT t.Timecard_Header_Id,
            ISNULL(ded.Tk1_Val_Fringe, ded.Tk1_Val) AS Tk1_Val,
-           --CASE
-           --             WHEN #tmpcrkeys.is_feature = 1 THEN
-           --               COALESCE(billing.tk1_val, '')
-           --             ELSE
-           --               ''
-           --           END AS cost_code,
            ded.Schedule_Occupation_Id,
            ded.Work_Date,
            ded.Work_Date,
@@ -497,14 +490,14 @@ BEGIN
         [invoiceDate] DATE,
         [projectCode] VARCHAR(20),
         [projectTitle] VARCHAR(45),
-        [employeeName] VARCHAR(106),
-        [ssn] VARCHAR(11),
+        [employeeName] VARCHAR(150),
+        [ssn] VARCHAR(20),
         [occ] VARCHAR(20),
         [occDescription] VARCHAR(255),
         [Work_Start_Date] DATE,
         [Work_End_Date] DATE,
         [date] VARCHAR(96),
-        [PayTypeCode] VARCHAR(157),
+        [PayTypeCode] VARCHAR(200),
         [Amount] DECIMAL(38, 6),
         [sort_order] TINYINT,
         Eor_Employee_Id BIGINT
@@ -597,7 +590,6 @@ BEGIN
     (
         Timecard_Header_Id,
         Tk1_Val,
-        Schedule_Occupation_Id,
         date,
         Pay_Type_Code,
         Amount,
@@ -607,7 +599,6 @@ BEGIN
     SELECT DISTINCT
            a.Timecard_Header_Id,
            '070-01' AS Tk1_Val,
-           Schedule_Occupation_Id,
            CONCAT(
                      'PAY PERIOD: ',
                      '',
@@ -628,7 +619,6 @@ BEGIN
             ON t.Eor_Employee_Id = tmp.Eor_Employee_Id
     WHERE sort_order IN ( 1, 2, 3 )
     GROUP BY a.Timecard_Header_Id,
-             Schedule_Occupation_Id,
              CONCAT(
                        'PAY PERIOD: ',
                        '',
@@ -645,7 +635,6 @@ BEGIN
     (
         Timecard_Header_Id,
         Tk1_Val,
-        Schedule_Occupation_Id,
         date,
         Pay_Type_Code,
         Amount,
@@ -655,7 +644,6 @@ BEGIN
     SELECT DISTINCT
            a.Timecard_Header_Id,
            '070-02' AS Tk1_Val,
-           Schedule_Occupation_Id,
            CONCAT(
                      'PAY PERIOD: ',
                      '',
@@ -676,7 +664,6 @@ BEGIN
             ON t.Eor_Employee_Id = tmp.Eor_Employee_Id
     WHERE sort_order NOT IN ( 1, 2, 3 )
     GROUP BY a.Timecard_Header_Id,
-             Schedule_Occupation_Id,
              CONCAT(
                        'PAY PERIOD: ',
                        '',
@@ -726,7 +713,13 @@ BEGIN
            NULL AS Work_End_Date,
            t.date,
            t.Pay_Type_Code,
-           t.Amount,
+           (CASE
+                WHEN t.Amount > 0 THEN
+                    -t.Amount
+                ELSE
+                    t.Amount
+            END
+           ) AS [AMOUNT],
            t.sort_order
     FROM #tresult
         INNER JOIN #laborclearing t
@@ -751,12 +744,4 @@ BEGIN
     FROM #tresult
     ORDER BY sort_order ASC;
 
-/*
-
-SELECT 
-       *
-FROM #laborclearing 
-
- 
-*/
 END;
