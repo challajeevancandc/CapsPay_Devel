@@ -80,6 +80,9 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryModel', {
 			},{
 				"yearId" : "2024",
 				"yearValue" : "2024"
+			},{
+				"yearId" : "2025",
+				"yearValue" : "2025"
 			}]
 		},
 		taxDeductionList : {
