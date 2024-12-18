@@ -706,16 +706,16 @@ BEGIN
             ON 1 = 1;
 
     SELECT budgetCode AS [Budget Code],
-           clientName AS [Client Name],
+           UPPER(clientName) AS [Client Name],
            clientId AS [Client],
            InvoiceNumber AS [Inv #],
            FORMAT(invoiceDate, 'yyyy/MM/dd') AS [Inv Date],
-           projectCode AS [Proj. Cd],
-           projectTitle AS [Proj Title],
-           employeeName AS [Employee Name],
+           UPPER(projectCode) AS [Proj. Cd],
+           UPPER(projectTitle) AS [Proj Title],
+           UPPER(employeeName) AS [Employee Name],
            ssn AS [SSN],
-           occ AS [Occ],
-           occDescription AS [Occ Description],
+           UPPER(occ) AS [Occ],
+           UPPER(occDescription) AS [Occ Description],
            CASE
                WHEN ISNULL(Work_Start_Date, '') = '' THEN
                    ''
@@ -729,7 +729,7 @@ BEGIN
                    FORMAT(Work_End_Date, 'yyyy/MM/dd')
            END AS [Work To],
            date AS [Date],
-           PayTypeCode AS [Description],
+           UPPER(PayTypeCode) AS [Description],
            Amount AS [AMOUNT]
     FROM #tresult
     ORDER BY sort_order ASC;
