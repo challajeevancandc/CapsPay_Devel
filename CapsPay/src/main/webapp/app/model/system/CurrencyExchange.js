@@ -22,7 +22,10 @@ Ext.define('CapsPay.model.system.CurrencyExchange', {
         type : 'string'
     }, {
         name : 'exchangeRate',
-        type : 'float'
+        type : 'float',
+        convert: function(value) {
+            return parseFloat(value).toFixed(2);
+        }
     },{
         name : 'versusIsoCountryId',
         type : 'int'
