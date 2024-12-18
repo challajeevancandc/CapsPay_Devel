@@ -27,24 +27,6 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
             Ext.Msg.alert('Error', 'Please enter valid data for Full shift duration in hours upto');
             return;
         }else if(isNaN(fullShiftDurationInHoursFrom) || fullShiftDurationInHoursFrom == null || fullShiftDurationInHoursFrom == 0  || fullShiftDurationInHoursFrom > 99){
-            Ext.Msg.alert('Error', 'Please enter valid data for Full shift duration in hours upto');
-            return;
-        }else if(isNaN(partialShiftDurationInHoursUpto) || partialShiftDurationInHoursUpto == 0 || partialShiftDurationInHoursUpto == null || partialShiftDurationInHoursUpto > 99){
-            Ext.Msg.alert('Error', 'Please enter valid data for Partial shift duration in hours upto');
-            return;
-        }else if(isNaN(partialShiftDurationInHoursFrom)  || partialShiftDurationInHoursFrom == null || partialShiftDurationInHoursFrom > 99){
-            Ext.Msg.alert('Error', 'Please enter valid data for Partial shift duration in hours from');
-            return;
-        }else if((fullShiftDurationInHoursUpto < fullShiftDurationInHoursFrom)){
-            Ext.Msg.alert('Error', 'Full shift duration in hours upto should be greater than full shift duration in hours from');
-            return;
-        } else if(partialShiftDurationInHoursUpto < partialShiftDurationInHoursFrom){
-            Ext.Msg.alert('Error', 'Partial shift duration in hours upto should be greater than partial shift duration in hours from');
-            return;
-        }if(isNaN(fullShiftDurationInHoursUpto) || fullShiftDurationInHoursUpto == null || fullShiftDurationInHoursUpto == 0  || fullShiftDurationInHoursUpto > 99){
-            Ext.Msg.alert('Error', 'Please enter valid data for Full shift duration in hours upto');
-            return;
-        }else if(isNaN(fullShiftDurationInHoursFrom) || fullShiftDurationInHoursFrom == null || fullShiftDurationInHoursFrom == 0  || fullShiftDurationInHoursFrom > 99){
             Ext.Msg.alert('Error', 'Please enter valid data for Full shift duration in hours from');
             return;
         }else if(isNaN(partialShiftDurationInHoursUpto) || partialShiftDurationInHoursUpto == 0 || partialShiftDurationInHoursUpto == null || partialShiftDurationInHoursUpto > 99){
@@ -54,13 +36,13 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
             Ext.Msg.alert('Error', 'Please enter valid data for Partial shift duration in hours from');
             return;
         }else if((fullShiftDurationInHoursUpto < fullShiftDurationInHoursFrom)){
-            Ext.Msg.alert('Error', 'Full shift duration in hours upto should be greater than full shift duration in hours from');
+            Ext.Msg.alert('Error', 'Full shift duration in hours upto should be greater than or equal to full shift duration in hours from');
             return;
         } else if(partialShiftDurationInHoursUpto < partialShiftDurationInHoursFrom){
-            Ext.Msg.alert('Error', 'Partial shift duration in hours upto should be greater than partial shift duration in hours from');
+            Ext.Msg.alert('Error', 'Partial shift duration in hours upto should be greater than or equal to partial shift duration in hours from');
             return;
-        } else if(partialShiftDurationInHoursUpto > fullShiftDurationInHoursFrom){
-            Ext.Msg.alert('Error', 'Partial shift duration in hours upto should be less than full shift duration in hours from');
+        }else if(partialShiftDurationInHoursUpto > fullShiftDurationInHoursFrom){
+            Ext.Msg.alert('Error', 'Partial shift duration in hours upto should be less than or equal to full shift duration in hours from');
             return;
         }
         for (var i = 0; i < shiftRecords.length; i++) {
