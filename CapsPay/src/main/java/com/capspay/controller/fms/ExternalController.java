@@ -3090,7 +3090,7 @@ public class ExternalController extends ErrorHandlingController {
                                 mailingAdd.setMailingUpdateUser(w4FormData.getUpdateUser());
                                 mailingAdd.setMailingUpdateCount(CommonUtil.nullCheck(mailingAdd.getMailingUpdateCount()) + 1);
                                 mailingAdd.setMailingIsLatest(0);
-                                mailingAdd.setLastPayrollInputId(payrollInputId);
+                               // mailingAdd.setLastPayrollInputId(payrollInputId);
                                 eorEmployeeService.saveOrUpdateEorEmployeeMailingAddressByAutomation(mailingAdd);
                                 commonDao.saveAPILog(methodName, "Update_W4_Employee", "Updating is latest zero to current mailing address :" + CommonUtil.nullCheck(w4FormData.getIsSameAsPermanentAddress()) + " &&&& " + eorEmployeeDataDto.getMailingEorEmployeeAddressId() + " &&& **** last payroll inp: " + payrollInputId, CommonUtil.nullCheck(w4FormData.getUpdateUser()).toString());
                             }
