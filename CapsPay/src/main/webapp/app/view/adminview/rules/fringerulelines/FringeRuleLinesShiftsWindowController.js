@@ -24,7 +24,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
         var partialShiftDurationInHoursFrom = me.lookupReference('partialShiftDurationInHoursFrom').getValue();
 
         if(isNaN(fullShiftDurationInHoursUpto) || fullShiftDurationInHoursUpto == null || fullShiftDurationInHoursUpto == 0  || fullShiftDurationInHoursUpto > 99){
-            Ext.Msg.alert('Error', 'Please enter valid data for Full shift duration in ours upto');
+            Ext.Msg.alert('Error', 'Please enter valid data for Full shift duration in hours upto');
             return;
         }else if(isNaN(fullShiftDurationInHoursFrom) || fullShiftDurationInHoursFrom == null || fullShiftDurationInHoursFrom == 0  || fullShiftDurationInHoursFrom > 99){
             Ext.Msg.alert('Error', 'Please enter valid data for Full shift duration in hours upto');
