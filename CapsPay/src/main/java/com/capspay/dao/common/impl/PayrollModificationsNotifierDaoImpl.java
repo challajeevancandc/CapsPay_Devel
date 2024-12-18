@@ -29,8 +29,12 @@ public class PayrollModificationsNotifierDaoImpl implements PayrollModifications
     @Autowired
     CommonDao commonDao;
 
-    public Map<String, Object> getEntityUpdates(Long batchId, String entity) {
-        return sessionTemplate.selectOne("PayrollModificationsNotifierSqlMap.get" + entity + "Updates", batchId);
+
+    public Map<String, Object> getEntityUpdates(Long entityId, String entity) {
+        List<Map<String, Object>> entityDetails = null;
+        entityDetails =  sessionTemplate.selectList("PayrollModificationsNotifierSqlMap.get" + entity + "Updates", entityId);
+        
+        return entityDetails!= null && entityDetails.size() > 0 ? entityDetails.get(0) : null;
     }
 
     @Override

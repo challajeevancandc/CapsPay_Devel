@@ -121,20 +121,22 @@ public class ProjectEmployeeController extends ErrorHandlingController {
 				projectEmployeeDto = encodeClass(ProjectEmployeeDto.class, projectEmployeeDto);
 				String action = "Add";
 				if (projectEmployeeDto.getProjectEmployeeId() != null && projectEmployeeDto.getProjectEmployeeId() > 0) {
-					action = "Update";
+					action = projectEmployeeDto.getDeleted() ==1 ?  "Delete" : "Update";
 				}
 				projectEmployeeDto = projectEmployeeService.saveOrUpdateProjectEmployee(projectEmployeeDtoList.get(0), 0);
-				Map<String, Object> input = new HashMap<String, Object>();
-				input.put("proj_employee_id", projectEmployeeDto.getProjectEmployeeId().longValue());
-				input.put("userId", projectEmployeeDto.getUpdateUser());
-				input.put("action", action);
-				CompletableFuture.runAsync(() -> {
-					try {
-						payrollModificationsNotifierDao.payrollModificationsNotifier(input);
-					} catch (Exception e) {
-						logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-					}
-				});
+				if (projectEmployeeDto.getUpdateCount() > 0 || "Add".equals(action) ) {
+					Map<String, Object> input = new HashMap<String, Object>();
+					input.put("proj_employee_id", projectEmployeeDto.getProjectEmployeeId().longValue());
+					input.put("userId", projectEmployeeDto.getUpdateUser());
+					input.put("action", action);
+					CompletableFuture.runAsync(() -> {
+						try {
+							payrollModificationsNotifierDao.payrollModificationsNotifier(input);
+						} catch (Exception e) {
+							logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+						}
+					});
+				}
 				projList.add(projectEmployeeDto);
 				return projList;
 			}
