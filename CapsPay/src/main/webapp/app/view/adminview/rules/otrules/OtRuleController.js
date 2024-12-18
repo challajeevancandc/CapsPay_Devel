@@ -11,7 +11,6 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 	currentEffectiveDate : null,
 
 	init : function(view) {
-		console.log('init-otrule');
 		this.createInitialDetailRecord();
 	},
 

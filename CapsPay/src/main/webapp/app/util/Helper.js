@@ -730,39 +730,35 @@ Ext.define('CapsPay.util.Helper', {
 			url : 'loginController/logout',
 			timeout : 360000,
 			method : 'GET',
-			success : function(response) {							
-				console.log("capspay  logout");
+			success : function(response) {	
 				//console.clear();
 				//window.localStorage.clear();
 				//	window.location.reload();
 
 			},
 			failure : function(response) {
-				console.log("capspay  logout fail");
 				//window.localStorage.clear();
 				//window.location.reload();
 			}
 		});
 	},
-	
-	
-	
-	
-	
+
+
+
+
+
 	otherServicesLogout : function() {
 		Ext.Ajax.request({
 			url : 'gtnController/logout',
 			method : 'GET',
 			success : function(conn, response, options, eOpts) {
-				console.log('logout from gtn');
 			}
 		});
-	
+
 		Ext.Ajax.request({
 			url : 'submitReportController/logout',
 			method : 'GET',
 			success : function(conn, response, options, eOpts) {
-				console.log('logout from reports');
 			}
 		});
 	},
@@ -773,15 +769,12 @@ Ext.define('CapsPay.util.Helper', {
 			method : 'GET',
 			success : function(response) {
 				var result = Ext.decode(response.responseText);
-				console.log('success');
 				if(result.securedToken != null){
 					status =  true;
 				}
 				window.myvar = result.securedToken;
-				
 			},
 			failure : function(response){
-				console.log('fail check session from gtn');
 				status = false;
 			}
 		});
@@ -855,10 +848,8 @@ Ext.define('CapsPay.util.Helper', {
 				"Content-Type" : "application/json"
 			},
 			success : function(response) {
-				console.log("Successfuly updated user info");
 			},
 			failure : function(response){
-				console.log('fail check session from gtn');
 				status = false;
 			}
 		});
@@ -898,7 +889,6 @@ Ext.define('CapsPay.util.Helper', {
 		yesterday.setDate(yesterday.getDate()-1);
 		yesterday.setHours(16);
 		yesterday.setMinutes(30);
-		
 		var today = new Date();
 		var achDebitDate = new Date(date);
 
@@ -934,7 +924,7 @@ checkTimeBefore5pm : function(dt) {
            return true;
      }
         return false;
-	},	
+	}, 
 /*getInvoiceStatus : function(invoiceGroupId) {
 		var status = '';
 		var paramsObject = {
@@ -967,8 +957,7 @@ checkTimeBefore5pm : function(dt) {
 			}
 		});
 		return status;
-	},*/	
-	
+	},*/  
 	getInvoicesStatus : function(invoiceGroupIds) {
 		var status = {};
 		var paramsObject = {
@@ -985,7 +974,6 @@ checkTimeBefore5pm : function(dt) {
 					status = Ext.util.JSON.decode(response.responseText)
 					return status;
 				} catch (ex) {
-					console.log("Errro in helper : " + ex.Message);
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					if (ex.Message) {
@@ -1001,7 +989,7 @@ checkTimeBefore5pm : function(dt) {
 		});
 		return status;
 	},
-	
+   
 	getBankId : function(officeId, eorId, invoiceGroupId) {
 		var status = '';
 		var paramsObject = {
@@ -1021,7 +1009,6 @@ checkTimeBefore5pm : function(dt) {
 					status =json;
 					return status;
 				} catch (ex) {
-					console.log("Errro in helper : " + ex.Message);
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					if (ex.Message) {
@@ -1037,7 +1024,7 @@ checkTimeBefore5pm : function(dt) {
 		});
 		return status;
 	},
-	
+	 
 	getInvoiceGroupFinalizeStatus : function(invoiceGroupId){
 		var isFinalized = 0;
 		var paramsObject = {
@@ -1054,7 +1041,6 @@ checkTimeBefore5pm : function(dt) {
 					isFinalized = Ext.util.JSON.decode(response.responseText);
 					return isFinalized;
 				} catch(ex) {
-					console.log("Errro in helper : " + ex.Message);
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					if (ex.Message) {
@@ -1070,7 +1056,7 @@ checkTimeBefore5pm : function(dt) {
 		});
 		return isFinalized;
 	},
-	
+ 
 	getFileFormatsByCategory : function(category){
 		var res;
 		var paramsObject = {
@@ -1087,7 +1073,6 @@ checkTimeBefore5pm : function(dt) {
 					res = Ext.util.JSON.decode(response.responseText);
 					return res;
 				} catch(ex) {
-					console.log("Errro in helper : " + ex.Message);
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					if (ex.Message) {
@@ -1103,13 +1088,13 @@ checkTimeBefore5pm : function(dt) {
 		});
 		return res;
 	},
-	
+ 
 	openURLInNewWindow : function(serviceUrl) {
 		var me = this;
 		window.open(serviceUrl);
 		return;
 	},
-	
+ 
 	getCurrentBatchDetailByBatchId : function(batchId){
 		var record = "";
 		var paramsObject = {
@@ -1126,7 +1111,6 @@ checkTimeBefore5pm : function(dt) {
 					record = Ext.util.JSON.decode(response.responseText);
 					return record;
 				} catch(ex) {
-					console.log("Errro in helper : " + ex.Message);
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					if (ex.Message) {
@@ -1158,7 +1142,6 @@ checkTimeBefore5pm : function(dt) {
 					isFinalized = Ext.util.JSON.decode(response.responseText);
 					return isFinalized;
 				} catch(ex) {
-					console.log("Errro in helper : " + ex.Message);
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					if (ex.Message) {
@@ -1206,7 +1189,6 @@ checkTimeBefore5pm : function(dt) {
 					batchStatus = response.responseText;
 					return batchStatus;
 				} catch(ex) {
-					console.log("Errro in helper : " + ex.Message);
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					if (ex.Message) {
@@ -1233,10 +1215,8 @@ checkTimeBefore5pm : function(dt) {
 			 async : false,
 			 params : paramsObject,
 			success: function (response) {
-				console.log("Api  successfully completed");
 			},
 			failure: function (response) {
-				console.log("Api failed");
 			}
 		});
 	},
@@ -1257,7 +1237,6 @@ checkTimeBefore5pm : function(dt) {
 					status = Ext.util.JSON.decode(response.responseText)
 					return status;
 				} catch (ex) {
-					console.log("Errro in helper : " + ex.Message);
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					if (ex.Message) {

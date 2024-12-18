@@ -84,7 +84,6 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManagerController'
 				pForm[0].submit();
 			}, 100);
 		} catch (err) {
-			console.log(err);
 		}
 	},
 	sendAjaxRequestforDisplayReport : function(serviceUrl, paramsObject) {

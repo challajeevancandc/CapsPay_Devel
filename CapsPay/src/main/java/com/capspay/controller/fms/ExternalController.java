@@ -3233,7 +3233,7 @@ public class ExternalController extends ErrorHandlingController {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            commonDao.saveAPILog("mwsAuthentication", "Exception",ExceptionUtils.getStackTrace(e),null);
         }
         return element2;
     }

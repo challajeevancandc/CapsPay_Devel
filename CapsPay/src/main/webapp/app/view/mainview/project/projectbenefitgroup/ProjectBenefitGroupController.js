@@ -64,7 +64,6 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 
 				if (projectBenefitGroupListStore.getData().length >= 0) {
 					projectBenefitGroupListStore.each(function(record,idx){
-						console.log(record.get('xmlContractTypeId')); 
 						if(record.get('xmlContractTypeId') != 0) {projBenefitGrpArray.push(record.get('xmlContractTypeId'));}
 
 					});

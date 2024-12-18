@@ -5161,7 +5161,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				pForm[0].submit();
 			}, 100);
 		} catch (err) {
-			console.log(err);
 		}
 	},
 

@@ -5756,7 +5756,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					fields = me.createNumberFieldForTotalExempt(paramsList[i], i);
 					break;
 				default:
-					console.log('REPORT PARAMETER NOT FOUND!');
 					break;
 			}
 			if (fields != null)

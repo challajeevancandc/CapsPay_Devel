@@ -905,7 +905,6 @@ onSaveAutoClick : function() {
     	} catch (e) {
 				console.clear();
 				//console.log("Error occurred while running inv trigger "+invoiceGrpId);
-				console.log(e.message);
     		}
 		if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
 			setTimeout(function() {
@@ -1359,7 +1358,6 @@ onSaveAutoClick : function() {
 				pForm[0].submit();
 			}, 100);
 		} catch (err) {
-			console.log(err);
 		}
 	},
 
@@ -1748,7 +1746,6 @@ onSaveAutoClick : function() {
 				}
 			}
 		} catch (e) {
-			console.log("Error occurred while running preinv trigger");
 		}
 		
 		setTimeout(function() {
