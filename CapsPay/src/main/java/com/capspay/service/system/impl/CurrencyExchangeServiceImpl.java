@@ -5,7 +5,6 @@ import com.capspay.dto.system.CurrencyExchangeDto;
 import com.capspay.dto.system.IsoCountry;
 import com.capspay.model.system.CurrencyExchange;
 import com.capspay.service.system.CurrencyExchangeService;
-import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,7 +46,6 @@ public class CurrencyExchangeServiceImpl implements CurrencyExchangeService {
         if(CommonUtil.nullCheck(currencyExchange.getCurrencyExchangeRateId())==0){
             currencyExchange.setCurrencyExchangeRateId(null);
         }
-        currencyExchange.setIsoCountryId(ApplicationConstants.USA_COUNTRY_ID);
         currencyExchange.setUpdatedOn(new Date());
         currencyExchange = currencyExchangeDao.saveOrUpdateCurrencyExchange(currencyExchange);
         BeanUtils.copyProperties(currencyExchange, currencyExchangeDto);

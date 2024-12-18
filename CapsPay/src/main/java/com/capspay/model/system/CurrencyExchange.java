@@ -17,7 +17,7 @@ public class CurrencyExchange {
     @Column(name = "Iso_Country_Id")
     private Integer isoCountryId;
 
-    @Column(name = "Exchange_Rate", precision = 5, scale = 2)
+    @Column(name = "Exchange_Rate")
     private BigDecimal exchangeRate;
 
     @Column(name = "Versus_Iso_Country_Id")
