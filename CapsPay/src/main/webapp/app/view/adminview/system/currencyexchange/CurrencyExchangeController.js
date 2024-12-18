@@ -10,12 +10,7 @@ Ext.define('CapsPay.view.adminview.system.currencyexchange.CurrencyExchangeContr
             var formFieldValues = me.currentForm.getValues();
             me.currentForm.loadRecord(selectedRecord);
             me.lookupReference('isoCountryId').setValue(selectedRecord.data.isoCountryId);
-            me.lookupReference('versusIsoCountryId').setValue(selectedRecord.data.versusIsoCountryId);
         }
-    },
-    onIsoCountrySelect : function(cmb, rec, eOpts){
-        var me = this;
-        me.lookupReference('currencyType').setValue(rec.data.currencyType);
     },
     onVersusIsoCountrSelect : function(cmb, rec, eOpts){
         var me = this;
@@ -26,6 +21,7 @@ Ext.define('CapsPay.view.adminview.system.currencyexchange.CurrencyExchangeContr
         me.currentForm = me.lookupReference('currencyExchangeForm');
         me.currentGrid = me.lookupReference('currencyExchangeGrid');
         var formFieldValues = me.currentForm.getValues();
+        formFieldValues.isoCountryId = 226; // defaulting isoCountryId to 226 (USA)
         if(formFieldValues.isoCountryId == formFieldValues.versusIsoCountryId){
             Helper.showMessage('Error', 'Please select different countries', null, Ext.MessageBox.ERROR);
             return;

@@ -48,12 +48,12 @@ Ext.define('CapsPay.view.adminview.system.currencyexchange.CurrencyExchangeForm'
             width : 110,
             emptyText : 'Exchange Rate',
             maskRe : /[0-9.]/,
-            regex :/^\d{1,5}\.\d{1,2}$/,
+            regex :/^\d{1,3}\.\d{1,2}$/,
             regexText : 'Only numeric and decimal values are allowed.',
             listeners: {
                 blur: function(field) {
                     var value = field.getValue();
-                    var regex = /^\d{1,5}$/;
+                    var regex = /^\d{1,3}$/;
                     if (regex.test(value)) {
                         field.setValue(value + '.00');
                     }
