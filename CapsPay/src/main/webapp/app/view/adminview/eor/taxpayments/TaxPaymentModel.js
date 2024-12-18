@@ -277,9 +277,6 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentModel', {
 			},{
 				"taxYear" : "2024",
 				"year" : ""
-			},{
-				"taxYear" : "2025",
-				"year" : ""
 			}]
 		}
 	}
