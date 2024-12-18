@@ -33,7 +33,6 @@ public class PayrollModificationsNotifierDaoImpl implements PayrollModifications
     public Map<String, Object> getEntityUpdates(Long entityId, String entity) {
         List<Map<String, Object>> entityDetails = null;
         entityDetails =  sessionTemplate.selectList("PayrollModificationsNotifierSqlMap.get" + entity + "Updates", entityId);
-        
         return entityDetails!= null && entityDetails.size() > 0 ? entityDetails.get(0) : null;
     }
 
