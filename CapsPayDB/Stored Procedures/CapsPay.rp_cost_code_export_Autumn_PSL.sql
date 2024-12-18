@@ -16,8 +16,8 @@ CREATE PROCEDURE [CapsPay].[rp_cost_code_export_Autumn_PSL]
 AS
 sproc:
 BEGIN
-    --DECLARE @P_Invoice_From VARCHAR(50) = 1001275865,
-    --        @P_Invoice_To VARCHAR(50) = 1001275865,
+    --DECLARE @P_Invoice_From VARCHAR(50) = 1001262993,
+    --        @P_Invoice_To VARCHAR(50) = 1001262993,
     --        @P_RptFmt VARCHAR(50),
     --        @P_User_Id BIGINT,
     --        @P_Eor BIGINT;
@@ -103,13 +103,13 @@ BEGIN
     DROP TABLE IF EXISTS #laborclearing;
     CREATE TABLE #laborclearing
     (
-        [Timecard_Header_Id] BIGINT,
+        --[Timecard_Header_Id] BIGINT,
         [Tk1_Val] VARCHAR(20),
         [date] VARCHAR(100),
         [Pay_Type_Code] VARCHAR(50),
         [Amount] DECIMAL(38, 6),
-        [sort_order] INT,
-        Eor_Employee_Id INT
+        [sort_order] INT
+    --Eor_Employee_Id INT
     );
 
     INSERT INTO #amount
@@ -540,12 +540,11 @@ BEGIN
            zz.Work_End_Date,
            CONCAT(
                      'PAY PERIOD: ',
-                     '',
-                     DATEADD(DAY, - (DATEPART(WEEKDAY, tmp.Pay_Date) - 1), tmp.Pay_Date),
+                     FORMAT(DATEADD(DAY, - (DATEPART(WEEKDAY, tmp.Pay_Date) - 1), tmp.Pay_Date), 'MM/dd/yy'),
                      ' ',
                      '-',
                      ' ',
-                     DATEADD(DAY, 6 - DATEPART(WEEKDAY, tmp.Pay_Date), tmp.Pay_Date)
+                     FORMAT(DATEADD(DAY, 6 - DATEPART(WEEKDAY, tmp.Pay_Date), tmp.Pay_Date), 'MM/dd/yy')
                  ) AS date,
            CONCAT(tmp.Last_Name, ', ', tmp.First_Name, ', ', tmp.Middle_Initial, ' ', zz.Pay_Type_Code) AS PayTypeCode,
            zz.Amount,
@@ -588,93 +587,80 @@ BEGIN
 
     INSERT INTO #laborclearing
     (
-        Timecard_Header_Id,
+        --Timecard_Header_Id,
         Tk1_Val,
         date,
         Pay_Type_Code,
         Amount,
-        sort_order,
-        Eor_Employee_Id
+        sort_order
+    --Eor_Employee_Id
     )
     SELECT DISTINCT
-           a.Timecard_Header_Id,
            '070-01' AS Tk1_Val,
            CONCAT(
                      'PAY PERIOD: ',
-                     '',
-                     DATEADD(DAY, - (DATEPART(WEEKDAY, tmp.Pay_Date) - 1), tmp.Pay_Date),
+                     FORMAT(DATEADD(DAY, - (DATEPART(WEEKDAY, tmp.Pay_Date) - 1), tmp.Pay_Date), 'MM/dd/yy'),
                      ' ',
                      '-',
                      ' ',
-                     DATEADD(DAY, 6 - DATEPART(WEEKDAY, tmp.Pay_Date), tmp.Pay_Date)
+                     FORMAT(DATEADD(DAY, 6 - DATEPART(WEEKDAY, tmp.Pay_Date), tmp.Pay_Date), 'MM/dd/yy')
                  ) AS date,
            'LABOR CLEARING, INCLUDES NON-TAX ITEMS' AS Pay_Type_Code,
-           SUM(Amount) AS amount,
-           9 AS sort_order,
-           t.Eor_Employee_Id
+           0.00 AS amount,
+           9 AS sort_order
     FROM #amount a
         JOIN #timecards t
             ON t.Timecard_Header_Id = a.Timecard_Header_Id
         JOIN #tmp_keys tmp
             ON t.Eor_Employee_Id = tmp.Eor_Employee_Id
     WHERE sort_order IN ( 1, 2, 3 )
-    GROUP BY a.Timecard_Header_Id,
-             CONCAT(
+    GROUP BY CONCAT(
                        'PAY PERIOD: ',
-                       '',
-                       DATEADD(DAY, - (DATEPART(WEEKDAY, tmp.Pay_Date) - 1), tmp.Pay_Date),
+                       FORMAT(DATEADD(DAY, - (DATEPART(WEEKDAY, tmp.Pay_Date) - 1), tmp.Pay_Date), 'MM/dd/yy'),
                        ' ',
                        '-',
                        ' ',
-                       DATEADD(DAY, 6 - DATEPART(WEEKDAY, tmp.Pay_Date), tmp.Pay_Date)
-                   ),
-             t.Eor_Employee_Id;
+                       FORMAT(DATEADD(DAY, 6 - DATEPART(WEEKDAY, tmp.Pay_Date), tmp.Pay_Date), 'MM/dd/yy')
+                   );
 
 
     INSERT INTO #laborclearing
     (
-        Timecard_Header_Id,
+        --Timecard_Header_Id,
         Tk1_Val,
         date,
         Pay_Type_Code,
         Amount,
-        sort_order,
-        Eor_Employee_Id
+        sort_order
+    --Eor_Employee_Id
     )
     SELECT DISTINCT
-           a.Timecard_Header_Id,
            '070-02' AS Tk1_Val,
            CONCAT(
                      'PAY PERIOD: ',
-                     '',
-                     DATEADD(DAY, - (DATEPART(WEEKDAY, tmp.Pay_Date) - 1), tmp.Pay_Date),
+                     FORMAT(DATEADD(DAY, - (DATEPART(WEEKDAY, tmp.Pay_Date) - 1), tmp.Pay_Date), 'MM/dd/yy'),
                      ' ',
                      '-',
                      ' ',
-                     DATEADD(DAY, 6 - DATEPART(WEEKDAY, tmp.Pay_Date), tmp.Pay_Date)
+                     FORMAT(DATEADD(DAY, 6 - DATEPART(WEEKDAY, tmp.Pay_Date), tmp.Pay_Date), 'MM/dd/yy')
                  ) AS date,
            'FRINGE CLEARING' AS Pay_Type_Code,
-           SUM(Amount) AS amount,
-           9 AS sort_order,
-           t.Eor_Employee_Id
+           0.00 AS amount,
+           9 AS sort_order
     FROM #amount a
         JOIN #timecards t
             ON t.Timecard_Header_Id = a.Timecard_Header_Id
         JOIN #tmp_keys tmp
             ON t.Eor_Employee_Id = tmp.Eor_Employee_Id
     WHERE sort_order NOT IN ( 1, 2, 3 )
-    GROUP BY a.Timecard_Header_Id,
-             CONCAT(
+    GROUP BY CONCAT(
                        'PAY PERIOD: ',
-                       '',
-                       DATEADD(DAY, - (DATEPART(WEEKDAY, tmp.Pay_Date) - 1), tmp.Pay_Date),
+                       FORMAT(DATEADD(DAY, - (DATEPART(WEEKDAY, tmp.Pay_Date) - 1), tmp.Pay_Date), 'MM/dd/yy'),
                        ' ',
                        '-',
                        ' ',
-                       DATEADD(DAY, 6 - DATEPART(WEEKDAY, tmp.Pay_Date), tmp.Pay_Date)
-                   ),
-             t.Eor_Employee_Id;
-
+                       FORMAT(DATEADD(DAY, 6 - DATEPART(WEEKDAY, tmp.Pay_Date), tmp.Pay_Date), 'MM/dd/yy')
+                   );
 
 
     INSERT INTO #tresult
@@ -705,39 +691,43 @@ BEGIN
            invoiceDate,
            projectCode,
            projectTitle,
-           NULL AS employeeName,
-           NULL AS ssn,
-           NULL AS occ,
-           NULL AS occDescription,
-           NULL AS Work_Start_Date,
-           NULL AS Work_End_Date,
+           '' AS employeeName,
+           '' AS ssn,
+           '' AS occ,
+           '' AS occDescription,
+           '' AS Work_Start_Date,
+           '' AS Work_End_Date,
            t.date,
            t.Pay_Type_Code,
-           (CASE
-                WHEN t.Amount > 0 THEN
-                    -t.Amount
-                ELSE
-                    t.Amount
-            END
-           ) AS [AMOUNT],
+           t.Amount AS [AMOUNT],
            t.sort_order
     FROM #tresult
         INNER JOIN #laborclearing t
-            ON t.Eor_Employee_Id = #tresult.Eor_Employee_Id;
+            ON 1 = 1;
 
     SELECT budgetCode AS [Budget Code],
            clientName AS [Client Name],
            clientId AS [Client],
            InvoiceNumber AS [Inv #],
-           invoiceDate AS [Inv Date],
+           FORMAT(invoiceDate, 'yyyy/MM/dd') AS [Inv Date],
            projectCode AS [Proj. Cd],
            projectTitle AS [Proj Title],
            employeeName AS [Employee Name],
            ssn AS [SSN],
            occ AS [Occ],
            occDescription AS [Occ Description],
-           Work_Start_Date AS [Work From],
-           Work_End_Date AS [Work To],
+           CASE
+               WHEN ISNULL(Work_Start_Date, '') = '' THEN
+                   ''
+               ELSE
+                   FORMAT(Work_Start_Date, 'yyyy/MM/dd')
+           END AS [Work From],
+           CASE
+               WHEN ISNULL(Work_End_Date, '') = '' THEN
+                   ''
+               ELSE
+                   FORMAT(Work_End_Date, 'yyyy/MM/dd')
+           END AS [Work To],
            date AS [Date],
            PayTypeCode AS [Description],
            Amount AS [AMOUNT]
