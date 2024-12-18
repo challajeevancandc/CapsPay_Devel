@@ -49,7 +49,8 @@ BEGIN
         Update_Count,
         Created_On,
         Updated_On,
-        Updated_By
+        Updated_By,
+		Country
     )
     VALUES
     (   '10-000-0000-ER_FLI-000', -- Tax_Type - varchar(50)
@@ -77,7 +78,8 @@ BEGIN
         0,                      -- Update_Count - int
         GETDATE(),              -- Created_On - datetime
         GETDATE(),              -- Updated_On - datetime
-        10347                   -- Updated_By - int
+        10347,                   -- Updated_By - int
+		'US'					-- Country -varchar
         );
 END;
 -----------------------------------------------------------------------------------------------------------------------------------
@@ -125,7 +127,8 @@ BEGIN
         Update_Count,
         Created_On,
         Updated_On,
-        Updated_By
+        Updated_By,
+		Country
     )
     VALUES
     (   '10-000-0000-FLI-000', -- Tax_Type - varchar(50)
@@ -153,7 +156,8 @@ BEGIN
         0,                      -- Update_Count - int
         GETDATE(),              -- Created_On - datetime
         GETDATE(),              -- Updated_On - datetime
-        10347                   -- Updated_By - int
+        10347,                   -- Updated_By - int
+		'US'					-- Country -varchar
         );
 END;
 -----------------------------------------------------------------------------------------------------------------------------------
@@ -201,7 +205,8 @@ BEGIN
         Update_Count,
         Created_On,
         Updated_On,
-        Updated_By
+        Updated_By,
+		Country
     )
     VALUES
     (   '23-000-0000-ER_FLI-000', -- Tax_Type - varchar(50)
@@ -229,7 +234,8 @@ BEGIN
         0,                      -- Update_Count - int
         GETDATE(),              -- Created_On - datetime
         GETDATE(),              -- Updated_On - datetime
-        10347                   -- Updated_By - int
+        10347,                   -- Updated_By - int
+		'US'					-- Country -varchar
         );
 END;
 ---------------------------------------------------------------------------------------------------------------------------
@@ -277,7 +283,8 @@ BEGIN
         Update_Count,
         Created_On,
         Updated_On,
-        Updated_By
+        Updated_By,
+		Country
     )
     VALUES
     (   '23-000-0000-FLI-000', -- Tax_Type - varchar(50)
@@ -305,7 +312,8 @@ BEGIN
         0,                      -- Update_Count - int
         GETDATE(),              -- Created_On - datetime
         GETDATE(),              -- Updated_On - datetime
-        10347                   -- Updated_By - int
+        10347,                   -- Updated_By - int
+		'US'					-- Country -varchar
         );
 END;
 -----------------------------------------------------------------------------------------------------------------------------------
