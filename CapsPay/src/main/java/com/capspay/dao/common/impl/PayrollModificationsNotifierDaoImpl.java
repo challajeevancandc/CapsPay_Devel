@@ -36,7 +36,7 @@ public class PayrollModificationsNotifierDaoImpl implements PayrollModifications
         if(entityDetails != null && entityDetails.size() > 0) {
             commonDao.saveAPILog("getEntityUpdates ", "getEntityUpdates Parameters", "getEntityUpdates Details = " + entityId != null ? entityId.toString() : "" + " entity :" + entity != null ? entity.toString() : "" , "");
         }
-        return entityDetails!= null ? entityDetails.get(0) : null;
+        return entityDetails!= null && entityDetails.size() > 0 ? entityDetails.get(0) : null;
     }
 
     @Override

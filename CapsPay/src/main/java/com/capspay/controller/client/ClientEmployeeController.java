@@ -59,20 +59,22 @@ private static final Logger logger = LoggerFactory.getLogger(ClientEmployeeContr
 		clientEmployeeDto = encodeClass(ClientEmployeeDto.class, clientEmployeeDto);
 		String action = "Add";
 		if (clientEmployeeDto.getClientEmployeeId() != null && clientEmployeeDto.getClientEmployeeId() > 0) {
-			action = "Update";
+			action = clientEmployeeDto.getDeleted() ==1 ?  "Delete" : "Update";
 		}
 		clientEmployeeDto = this.clientEmployeeService.saveOrUpdateClientEmployee(clientEmployeeDto);
-		Map<String, Object> input = new HashMap<String, Object>();
-		input.put("client_employee_id", clientEmployeeDto.getClientEmployeeId().longValue());
-		input.put("userId", clientEmployeeDto.getUpdateUser());
-		input.put("action", action);
-		CompletableFuture.runAsync(() -> {
-			try {
-				payrollModificationsNotifierDao.payrollModificationsNotifier(input);
-			} catch (Exception e) {
-				logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-			}
-		});
+		if (clientEmployeeDto.getUpdateCount() > 0 || "Add".equals(action) ) {
+			Map<String, Object> input = new HashMap<String, Object>();
+			input.put("client_employee_id", clientEmployeeDto.getClientEmployeeId().longValue());
+			input.put("userId", clientEmployeeDto.getUpdateUser());
+			input.put("action", action);
+			CompletableFuture.runAsync(() -> {
+				try {
+					payrollModificationsNotifierDao.payrollModificationsNotifier(input);
+				} catch (Exception e) {
+					logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+				}
+			});
+		}
 		return clientEmployeeDto;
 	}
 
