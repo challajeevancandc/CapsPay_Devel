@@ -73,6 +73,9 @@ AND Exception NOT LIKE '%Invalid ''citizenStatus''%'
 AND Exception NOT LIKE '%Payment Error, The last payment must accept the available balance. Please indicate%'
 AND Exception NOT LIKE '%Work Start Date should only be on SUNDAY%'
 AND EXCEPTION NOT LIKE '%Corporation type is required for Loan Outs%'
+AND Exception NOT LIKE '%Country must not be blank%'
+AND Exception NOT LIKE '%Country must be of 2 digits%'
+AND Exception NOT LIKE '%Zip code should not be more than 10 digits%'
 AND Created_On>=@datetime
 AND (@enddatetime IS NULL OR Created_On<=@enddatetime)
 GROUP BY Exception
@@ -97,9 +100,10 @@ WHERE Msg LIKE '%Exception%'
 AND Created_On>=@datetime
 AND (@enddatetime IS NULL OR Created_On<=@enddatetime)
 AND step!='PayrollNotifications Exception'
-AND Step LIKE '%%UPDATE_EMPLOYEE_%%'
+AND (Step LIKE '%create_EMPLOYEE_%' or Step LIKE '%UPDATE_EMPLOYEE_%')
 GROUP BY Msg,Method_Name,Step
 ORDER BY 5 DESC
+
 
 
 /*
@@ -167,6 +171,9 @@ AND Msg LIKE '%Symmetry service is down%'
 GROUP BY Msg,Created_On
 ORDER BY 3 DESC
 
+/*
+2012
+*/
 
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
