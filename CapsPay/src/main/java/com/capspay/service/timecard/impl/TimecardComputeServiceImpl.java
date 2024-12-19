@@ -1324,7 +1324,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			}
 		} catch (Exception e) {
 			tch.setIsSucces(0);
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			commonDao.saveAPILog("HtgService", "In Catch Block", "Exception"+ExceptionUtils.getStackTrace(e), originalTch.getUpdateUser()+"");
 			TcHtgLog logHtgDE=new TcHtgLog();
 			logHtgDE.setBatchId(originalTch.getBatchId());
 			logHtgDE.setFirstName(CommonUtil.nullCheck(originalTch.getFirstName()));
