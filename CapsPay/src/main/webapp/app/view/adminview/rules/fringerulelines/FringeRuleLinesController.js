@@ -470,6 +470,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		var includeGross = me.lookupReference('includeGrossCheckBox').getValue() ? 1 : 0;
 		var fringeAmountField = me.lookupReference('fringeAmountField');
 		var txtVendorNumber = me.lookupReference('txtVendorNumber');
+		var payTypeCodeField = me.lookupReference('payTypeCodeField');
 
 		if ((payToEmployee != 1) && ((txtVendorNumber.getRawValue().length > 0) && (me.lookupReference('txtVendorId').getValue() < 1))) {
 			Helper.showMessage('Error', "You must select a valid Vendor Number", null, Ext.MessageBox.ERROR);
@@ -504,6 +505,12 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		if ((payToEmployee == 1) && (billToClient == 1)) {
 			Helper.showMessage('Error', "You cannot check both 'pay to employee' and 'bill to client'", null, Ext.MessageBox.ERROR);
 			fringeTypeCombo.focus();
+			return false;
+		}
+
+		if(payTypeCodeField.getValue().length > 15){
+			Helper.showMessage('Error', 'Pay Type Code should not exceed 15 characters.', null, Ext.MessageBox.ERROR);
+			payTypeCodeField.focus();
 			return false;
 		}
 
