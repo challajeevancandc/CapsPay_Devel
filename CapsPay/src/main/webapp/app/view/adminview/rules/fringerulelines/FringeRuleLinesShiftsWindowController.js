@@ -18,18 +18,31 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
         // check for duplicte partialShiftsInWeek
         var partialShiftsInWeek = [];
         var fringeLineDetailWelfareDaysList = [];
-        // to save grid data
-        if(me.lookupReference('fullShiftDurationInHoursFrom').getValue() == 0){
-            Ext.Msg.alert('Error', 'Full shift duration in hours from should be greater than 0');
+        var fullShiftDurationInHoursUpto =  me.lookupReference('fullShiftDurationInHoursUpto').getValue();
+        var fullShiftDurationInHoursFrom  = me.lookupReference('fullShiftDurationInHoursFrom').getValue();
+        var partialShiftDurationInHoursUpto  = me.lookupReference('partialShiftDurationInHoursUpto').getValue();
+        var partialShiftDurationInHoursFrom = me.lookupReference('partialShiftDurationInHoursFrom').getValue();
+
+        if(isNaN(fullShiftDurationInHoursUpto) || fullShiftDurationInHoursUpto == null || fullShiftDurationInHoursUpto == 0  || fullShiftDurationInHoursUpto > 99){
+            Ext.Msg.alert('Error', 'Please enter valid data for Full shift duration in hours upto');
             return;
-        }else if(isNaN(me.lookupReference('fullShiftDurationInHoursUpto').getValue()) || me.lookupReference('fullShiftDurationInHoursUpto').getValue() == null || me.lookupReference('fullShiftDurationInHoursUpto').getValue() > 99){
-            Ext.Msg.alert('Error', 'Please enter valid data');
+        }else if(isNaN(fullShiftDurationInHoursFrom) || fullShiftDurationInHoursFrom == null || fullShiftDurationInHoursFrom == 0  || fullShiftDurationInHoursFrom > 99){
+            Ext.Msg.alert('Error', 'Please enter valid data for Full shift duration in hours from');
             return;
-        }else if(me.lookupReference('fullShiftDurationInHoursUpto').getValue() ==0 ){
-            Ext.Msg.alert('Error', 'Full shift duration in hours upto should be greater than 0');
+        }else if(isNaN(partialShiftDurationInHoursUpto) || partialShiftDurationInHoursUpto == 0 || partialShiftDurationInHoursUpto == null || partialShiftDurationInHoursUpto > 99){
+            Ext.Msg.alert('Error', 'Please enter valid data for Partial shift duration in hours upto');
             return;
-        }else if(me.lookupReference('partialShiftDurationInHoursUpto').getValue() == 0){
-            Ext.Msg.alert('Error', 'Partial shift duration in hours upto should be greater than 0');
+        }else if(isNaN(partialShiftDurationInHoursFrom)  || partialShiftDurationInHoursFrom == null || partialShiftDurationInHoursFrom > 99){
+            Ext.Msg.alert('Error', 'Please enter valid data for Partial shift duration in hours from');
+            return;
+        }else if((fullShiftDurationInHoursUpto < fullShiftDurationInHoursFrom)){
+            Ext.Msg.alert('Error', 'Full shift duration in hours upto should be greater than or equal to full shift duration in hours from');
+            return;
+        } else if(partialShiftDurationInHoursUpto < partialShiftDurationInHoursFrom){
+            Ext.Msg.alert('Error', 'Partial shift duration in hours upto should be greater than or equal to partial shift duration in hours from');
+            return;
+        }else if(partialShiftDurationInHoursUpto > fullShiftDurationInHoursFrom){
+            Ext.Msg.alert('Error', 'Partial shift duration in hours upto should be less than or equal to full shift duration in hours from');
             return;
         }
         for (var i = 0; i < shiftRecords.length; i++) {
@@ -143,9 +156,9 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
         var me = this;
         var gridStore = me.lookupReference('fringeRuleLinesShiftsGrid').getStore();
         if (gridStore.data.length < 7) {
-                var record = Ext.create('CapsPay.model.rules.FringeLineDetailWelfareDays');
-                record.data.fringeLineDetailWelfareDayId = 0;
-                gridStore.add(record);
+            var record = Ext.create('CapsPay.model.rules.FringeLineDetailWelfareDays');
+            record.data.fringeLineDetailWelfareDayId = 0;
+            gridStore.add(record);
             gridStore.data.length == 7 ? me.lookupReference('addRowBtn').setDisabled(true) : me.lookupReference('addRowBtn').enable();
         }else {
             me.lookupReference('addRowBtn').setDisabled(true);
@@ -208,11 +221,11 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
         var gridData = gridStore.data.items;
         var isUnsavedData = false;
         if(me.dataOnLoad.fullShiftInHoursFrom != me.lookupReference('fullShiftDurationInHoursFrom').getValue() || me.dataOnLoad.fullShiftInHoursUpto != me.lookupReference('fullShiftDurationInHoursUpto').getValue() ||
-        me.dataOnLoad.partialShiftInHoursFrom != me.lookupReference('partialShiftDurationInHoursFrom').getValue() || me.dataOnLoad.partialShiftInHoursUpto != me.lookupReference('partialShiftDurationInHoursUpto').getValue()){
+            me.dataOnLoad.partialShiftInHoursFrom != me.lookupReference('partialShiftDurationInHoursFrom').getValue() || me.dataOnLoad.partialShiftInHoursUpto != me.lookupReference('partialShiftDurationInHoursUpto').getValue()){
             return true;
         }
         for (var i = 0; i < gridData.length; i++) {
-            if ( isNaN(gridData[i].data.fringeLineDetailWelfareDayId)) {
+            if (gridData[i].data.fringeLineDetailWelfareDayId == 0) {
                 return true;
                 break;
             }

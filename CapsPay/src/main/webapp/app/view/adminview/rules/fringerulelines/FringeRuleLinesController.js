@@ -117,7 +117,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 							me.lookupReference('fringeLineRuleDetailForm').loadRecord(fringeRuleLineDetailModel);
 							me.lookupReference('isShift').setRawValue(fringeRuleLineDetailModel.get('isShift') == 1 ? true : false);
 							// enable add shit button if ringeRuleLineDetailModel.get('isShift') == 1 or disable if ringeRuleLineDetailModel.get('isShift') == 0
-							me.lookupReference('addShiftBtn').setDisabled(fringeRuleLineDetailModel.get('isShift') != 1 )
+							fringeRuleLineDetailModel.get('isShift') == 1  ? me.lookupReference('addShiftBtn').enable() : me.lookupReference('addShiftBtn').disable();
 							me.welfareDaysHeaderData.fullShiftInHoursFrom = fringeRuleLineDetailData[i].data.fullShiftInHoursFrom;
 							me.welfareDaysHeaderData.fullShiftInHoursUpto =  fringeRuleLineDetailData[i].data.fullShiftInHoursUpto;
 							me.welfareDaysHeaderData.partialShiftInHoursUpto =  fringeRuleLineDetailData[i].data.partialShiftInHoursUpto;
@@ -470,6 +470,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		var includeGross = me.lookupReference('includeGrossCheckBox').getValue() ? 1 : 0;
 		var fringeAmountField = me.lookupReference('fringeAmountField');
 		var txtVendorNumber = me.lookupReference('txtVendorNumber');
+		var payTypeCodeField = me.lookupReference('payTypeCodeField');
 
 		if ((payToEmployee != 1) && ((txtVendorNumber.getRawValue().length > 0) && (me.lookupReference('txtVendorId').getValue() < 1))) {
 			Helper.showMessage('Error', "You must select a valid Vendor Number", null, Ext.MessageBox.ERROR);
@@ -504,6 +505,12 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		if ((payToEmployee == 1) && (billToClient == 1)) {
 			Helper.showMessage('Error', "You cannot check both 'pay to employee' and 'bill to client'", null, Ext.MessageBox.ERROR);
 			fringeTypeCombo.focus();
+			return false;
+		}
+
+		if(payTypeCodeField.getValue().length > 15){
+			Helper.showMessage('Error', 'Pay Type Code should not exceed 15 characters.', null, Ext.MessageBox.ERROR);
+			payTypeCodeField.focus();
 			return false;
 		}
 
@@ -571,7 +578,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	},
 	onAddShiftBtnClick : function (btn) {
 		var me = this;
-		shiftsWindow = Ext.create('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWindow');
+		var shiftsWindow = Ext.create('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWindow');
 		var shiftsController = shiftsWindow.getController();
 		shiftsController.FringeRuleLinesController = me;
 		shiftsWindow.show();
