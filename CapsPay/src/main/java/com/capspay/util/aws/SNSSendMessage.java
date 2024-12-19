@@ -48,7 +48,11 @@ public class SNSSendMessage extends CommonProducer {
 			String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		try {
 			//logger.debug("Sent To Queue has started ");
-			commonDao.saveAPILog(methodName, type, "Sent To Queue has started for inv grp id:"+invoiceGroupId, null);
+			if (ApplicationConstants.QUEUE_TYPE_PAIDGROSS.equalsIgnoreCase(type)) {
+				commonDao.saveAPILog(methodName, type, "Sent To Queue has started for Timecard HeaderId:" + timecardHeaderId, null);
+			} else {
+				commonDao.saveAPILog(methodName, type, "Sent To Queue has started for inv grp id:" + invoiceGroupId, null);
+			}
 			Map<String, MessageAttributeValue> messageAttributes = new HashMap<>();
 			MessageAttributeValue messageAttributeValue = new MessageAttributeValue();
 			messageAttributeValue.setDataType(String.class.getSimpleName());
@@ -56,18 +60,22 @@ public class SNSSendMessage extends CommonProducer {
 			
 			messageAttributes.put(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE, messageAttributeValue);
 			//logger.debug("The Message Attribute Value :" + messageAttributeValue);
-			commonDao.saveAPILog(methodName, type, "The Message Attribute Value for inv grp id: "+invoiceGroupId+" is: "+ messageAttributeValue, "");
+			if (ApplicationConstants.QUEUE_TYPE_PAIDGROSS.equalsIgnoreCase(type)) {
+				commonDao.saveAPILog(methodName, type, "The Message Attribute Value for Timecard HeaderId: "+ timecardHeaderId +" is: "+ messageAttributeValue, null);
+			} else {
+				commonDao.saveAPILog(methodName, type, "The Message Attribute Value for inv grp id: "+ invoiceGroupId +" is: "+ messageAttributeValue, "");
+			}
 			if(ApplicationConstants.QUEUE_TYPE_TIMECARD.equals(type) && invoiceGroupId.contains("_")) {
 				MessageAttributeValue msgAttrProject = new MessageAttributeValue();
 				msgAttrProject.setDataType(String.class.getSimpleName());
 				msgAttrProject.setStringValue(invoiceGroupId.split("_")[0]);
 				//logger.debug("The Message Attribute Project :" + msgAttrProject);
-				commonDao.saveAPILog(methodName, type, "The Message Attribute Project for inv grp id: "+invoiceGroupId+" is: "+msgAttrProject, null);
+				commonDao.saveAPILog(methodName, type, "The Message Attribute Project for inv grp id: "+ invoiceGroupId +" is: "+msgAttrProject, null);
 				MessageAttributeValue msgAttrPackageTrackingId = new MessageAttributeValue();
 				msgAttrPackageTrackingId.setDataType(String.class.getSimpleName());
 				msgAttrPackageTrackingId.setStringValue(invoiceGroupId.split("_")[1]);
 				//logger.debug("The Message Attribute Package ID :" + msgAttrPackageTrackingId);
-				commonDao.saveAPILog(methodName, type, "The Message Attribute Package ID  for inv grp id: "+invoiceGroupId+" is: "+msgAttrPackageTrackingId, null);
+				commonDao.saveAPILog(methodName, type, "The Message Attribute Package ID  for inv grp id: "+ invoiceGroupId +" is: "+msgAttrPackageTrackingId, null);
 				messageAttributes.put(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE_PROJECT, msgAttrProject);
 				messageAttributes.put(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE_PACKAGE_ID, msgAttrPackageTrackingId);
 			} else if(ApplicationConstants.QUEUE_TYPE_PAIDGROSS.equals(type)) {
@@ -91,7 +99,11 @@ public class SNSSendMessage extends CommonProducer {
 			
 			Regions regions = Regions.fromName(region);
 			//logger.debug("Region :" + regions);
-			commonDao.saveAPILog(methodName, type, "Region for inv grp id: "+invoiceGroupId +" is: "+ regions, null);
+			if (ApplicationConstants.QUEUE_TYPE_PAIDGROSS.equalsIgnoreCase(type)) {
+				commonDao.saveAPILog(methodName, type, "The Region for Timecard for TimecardHeaderid: "+timecardHeaderId +" is: "+ regions, null);
+			} else {
+				commonDao.saveAPILog(methodName, type, "The Region for Invoice Group for inv grp id: "+invoiceGroupId +" is: "+ regions, null);
+			}
 			AmazonSNS awsSNS = AmazonSNSClientBuilder.standard().withCredentials(new DefaultAWSCredentialsProviderChain())
 					.withRegion(regions)
 					.build();
@@ -101,14 +113,23 @@ public class SNSSendMessage extends CommonProducer {
 			PublishRequest publishReq = new PublishRequest()
 					.withTopicArn(topicArn)
 					.withMessage(obj).withMessageAttributes(messageAttributes);
-			commonDao.saveAPILog(methodName, "PublishMessage", "The publish request for inv grp id: "+invoiceGroupId +" is: "+ publishReq, null);
+			if (ApplicationConstants.QUEUE_TYPE_PAIDGROSS.equalsIgnoreCase(type)) {
+				commonDao.saveAPILog(methodName, "PublishMessage", "The publish request for Timecard HeaderId: "+timecardHeaderId +" is: "+ publishReq, null);
+			} else {
+				commonDao.saveAPILog(methodName, "PublishMessage", "The publish request for inv grp id: "+invoiceGroupId +" is: "+ publishReq, null);
+			}
+
 			PublishResult publishResult = awsSNS.publish(publishReq);
-			//logger.debug("The publish request :" + publishReq);
-			commonDao.saveAPILog(methodName, "PublishResponse", "The message id for inv grp id: "+invoiceGroupId +" is: "+ publishResult.getMessageId(), null);
+			if (ApplicationConstants.QUEUE_TYPE_PAIDGROSS.equalsIgnoreCase(type)) {
+				commonDao.saveAPILog(methodName, "PublishResponse", "The message id for Timecard HeaderId: "+timecardHeaderId +" is: "+ publishResult.getMessageId(), null);
+			} else {
+				commonDao.saveAPILog(methodName, "PublishResponse", "The message id for inv grp id: "+invoiceGroupId +" is: "+ publishResult.getMessageId(), null);
+			}
+
 			return true;
 		} catch (Exception e) {
 			//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			commonDao.saveAPILog(methodName, type, "Exception Message for id: "+(invoiceGroupId==null?timecardHeaderId:invoiceGroupId)+": "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
+			commonDao.saveAPILog(methodName, type, "Exception Message for id: "+(invoiceGroupId == null ? timecardHeaderId : invoiceGroupId)+": "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
 			return false;
 		}
 	}
