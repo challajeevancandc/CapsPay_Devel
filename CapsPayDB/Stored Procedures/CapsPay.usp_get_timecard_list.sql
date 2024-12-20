@@ -1,10 +1,7 @@
 SET ANSI_NULLS ON;
 GO
-
 SET QUOTED_IDENTIFIER ON;
 GO
-
-
 CREATE PROCEDURE [CapsPay].[usp_get_timecard_list]
     (
         @P_Batch_Id       BIGINT,
@@ -98,7 +95,8 @@ AS
                 isErrored                       INT            NULL,
                 payrollSourceId                 TINYINT,
 				isBatchDefault 					BIT            NULL,
-				timecardStatus							VARCHAR(100)   NULL
+				timecardStatus					VARCHAR(100)   NULL,
+				corpName                        VARCHAR(50)   NULL
             );
 
         --scale rate check for schedule occupation based on effective date
@@ -472,7 +470,8 @@ AS
 							tch.Is_Batch_Default 														   			   AS isBatchDefault,
 							IIF(ISNULL(tch.status,0)=0,'',IIF(tch.Status=1,'QUEUE',
 							IIF(tch.Status=2,'RUNNING', IIF(tch.Status=3,'PROCESSED',
-							IIF(tch.Status=4,'ERRORED',''))))) AS status
+							IIF(tch.Status=4,'ERRORED',''))))) AS status,
+							ISNULL(eorcorp.corp_name,'') AS corpName
                     --INTO            #tc_list
                     FROM
                             CapsPay.Tc_Timecard_Header            tch
@@ -509,6 +508,12 @@ AS
                                 ON emp.Eor_Employee_Id                         = cl_emp.Eor_Employee_Id
                                    AND  emp.Is_Deleted                         = 0
                                    AND  emp.[Status]                           = 'A'
+                      LEFT OUTER JOIN
+                            CapsPay.Eo_Eor_Loan_Out_Corp               eorcorp
+                                ON eorcorp.Eor_Loan_Out_Corp_Id                         = emp.Eor_Loan_Out_Corp_Id
+                                   AND  eorcorp.Is_Deleted                         = 0
+                                  
+
                         LEFT OUTER JOIN
                             CapsPay.Pr_Invoice                    inv
                                 ON inv.Invoice_Id                              = pb.Invoice_Id
@@ -751,7 +756,8 @@ AS
 							tch.Is_Batch_Default 														               AS isBatchDefault,
 							IIF(ISNULL(tch.status,0)=0,'',IIF(tch.Status=1,'QUEUE',
 							IIF(tch.Status=2,'Running', IIF(tch.Status=3,'Processed',
-							IIF(tch.Status=4,'Errored',''))))) AS status
+							IIF(tch.Status=4,'Errored',''))))) AS status,
+							ISNULL(eorcorp.corp_name,'') AS corpName
                     FROM
                             CapsPay.Tc_Timecard_Header            tch
                         LEFT JOIN
@@ -787,6 +793,13 @@ AS
                                 ON emp.Eor_Employee_Id                         = cl_emp.Eor_Employee_Id
                                    AND  emp.Is_Deleted                         = 0
                                    AND  emp.[Status]                           = 'A'
+
+                        LEFT OUTER JOIN
+                            CapsPay.Eo_Eor_Loan_Out_Corp               eorcorp
+                                ON eorcorp.Eor_Loan_Out_Corp_Id                         = emp.Eor_Loan_Out_Corp_Id
+                                   AND  eorcorp.Is_Deleted                         = 0
+                                  
+
                         LEFT OUTER JOIN
                             CapsPay.Pr_Invoice                    inv
                                 ON inv.Invoice_Id                              = pb.Invoice_Id
@@ -936,7 +949,8 @@ AS
                         0           AS isErrored,
                         0           AS payrollSourceId,
 						0 			AS isBatchDefault,
-						''          AS status
+						''          AS status,
+						''          AS corpName
                     FROM
                         #tc_list;
 
@@ -952,7 +966,4 @@ AS
 
 
 GO
-
-
-
 
