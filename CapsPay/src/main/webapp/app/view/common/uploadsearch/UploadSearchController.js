@@ -71,9 +71,12 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 			}
 		}
 
+
 		if (invalidFiles.length > 0) {
 			// Show validation message if any files have special characters
-			Helper.showMessage('Warning', 'The following files have special characters. Please remove them and upload the files again:<br>' + invalidFiles.join('<br>'),Ext.MessageBox.OK,null, Ext.MessageBox.WARNING);
+			Helper.showMessage('Warning', 'The following files have special characters.Only A-Z, a-z, 0-9, "_", "-", and "." are allowed. Please remove them and upload the files again::<br><ul>' + invalidFiles.map(function(file) {return '<li>' + file + '</li>'}).join('')+'</ul>',Ext.MessageBox.OK,null, Ext.MessageBox.WARNING);
+			me.onCancelClicked();
+			uploadTimecardBtn.enable();
 			return;
 		}
 
