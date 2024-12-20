@@ -12,6 +12,7 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 
+import com.capspay.dto.eor.InvoiceGroupStatusDto;
 import com.capspay.utils.CommonUtil;
 import org.apache.commons.lang3.StringUtils;
 import org.mybatis.spring.SqlSessionTemplate;
@@ -488,5 +489,14 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		logger.info("PreInvoiceAuditDaoImpl -> getInvoiceGroupFinalizeStatusWithBatchId");
 		Integer isFinalized = sessionTemplate.selectOne("preInvoiceAuditSqlMap.getInvoiceGroupFinalizeStatusByBatchId", batchId);
 		return CommonUtil.nullCheck(isFinalized);
+	}
+
+	@Override
+	public List<InvoiceGroupStatusDto> checkForFinalizeAndApprovalStatus(String invoiceGroups) {
+		logger.info("PreInvoiceAuditDaoImpl -> checkForFinalizeAndApprovalStatus" + " Invoice Group Ids " + invoiceGroups);
+		commonDao.saveAPILog("PreInvoiceAuditDaoImpl -> checkForFinalizeAndApprovalStatus", "checkForFinalizeAndApprovalStatus", "check For Finalize And ApprovalStatus", null);
+		List<InvoiceGroupStatusDto> invoiceGroupStatusList = new ArrayList<InvoiceGroupStatusDto>();
+		invoiceGroupStatusList = sessionTemplate.selectList("preInvoiceAuditSqlMap.checkForAutoModeAndApprovalStatus", invoiceGroups);
+		return invoiceGroupStatusList;
 	}
 }
