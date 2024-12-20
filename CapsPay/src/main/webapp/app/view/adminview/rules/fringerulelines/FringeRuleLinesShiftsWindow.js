@@ -1,8 +1,3 @@
-/**
- * Vendor Search window view
- *
- * @author svangara
- */
 
 Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWindow', {
     extend : 'Ext.window.Window',
@@ -52,7 +47,6 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
                     allowDecimals: false,
                     minValue : 0,
                     maxValue : 99,
-                    maxLength : 2,
                     hideTrigger : true,
                     keyNavEnabled : false,
                     mouseWheelEnabled : false,
@@ -63,15 +57,14 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
                     maxWidth: 230,
                 }, {
                     xtype: 'numberfield',
-                    fieldLabel: 'Upto',
+                    fieldLabel: 'up to',
                     margin: '0 0 0 20',
                     reference: 'fullShiftDurationInHoursUpto',
                     allowBlank: false,
                     selectOnFocus : true,
                     allowDecimals: false,
                     minValue : 0,
-                    //maxValue : 99,
-                    maxLength : 2,
+                    maxValue : 99,
                     hideTrigger : true,
                     keyNavEnabled : false,
                     mouseWheelEnabled : false,
@@ -88,7 +81,6 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
                 margin: '10 0 0 10',
                 items: [{
                     xtype: 'numberfield',
-                    // margin: '5 0 0 0',
                     fieldLabel: 'Partial shift duration in hours from',
                     reference: 'partialShiftDurationInHoursFrom',
                     allowBlank: false,
@@ -96,7 +88,6 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
                     allowDecimals: false,
                     minValue : 0,
                     maxValue : 99,
-                    maxLength : 2,
                     hideTrigger : true,
                     keyNavEnabled : false,
                     mouseWheelEnabled : false,
@@ -108,7 +99,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
 
                 }, {
                     xtype: 'numberfield',
-                    fieldLabel: 'Upto',
+                    fieldLabel: 'up to',
                     margin: '0 0 0 20',
                     reference: 'partialShiftDurationInHoursUpto',
                     allowBlank: false,
@@ -116,7 +107,6 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
                     allowDecimals: false,
                     minValue : 0,
                     maxValue : 99,
-                    maxLength : 2,
                     hideTrigger : true,
                     keyNavEnabled : false,
                     mouseWheelEnabled : false,
