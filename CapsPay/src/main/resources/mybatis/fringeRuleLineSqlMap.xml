@@ -40,7 +40,7 @@
 			t1.Is_Show_On_Check_Stub AS isShowOnCheckStub,
 			ISNULL(t1.Full_Shift_Hours_From,0) AS fullShiftInHoursFrom,
 			iSNULL(t1.Full_Shift_Hours_Upto,0) AS fullShiftInHoursUpto,
-			ISUNULL(t1.Partial_Shift_Hours_From,0) AS partialShiftInHoursFrom,
+			ISNULL(t1.Partial_Shift_Hours_From,0) AS partialShiftInHoursFrom,
 			ISNULL(t1.Partial_Shift_Hours_Upto,0) AS partialShiftInHoursUpto,
 			ISNULL(t1.Is_Shift,0) AS isShift
 		FROM	CapsPay.Fr_Fringe_Line t4 WITH (NOLOCK)

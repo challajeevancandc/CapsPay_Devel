@@ -376,6 +376,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	onRefreshBtnClick : function(btn) {
 		var me = this;
 		me.lookupReference('effectiveDateList').getStore().removeAll();
+		me.lookupReference('addShiftBtn').disable();
 		me.reloadGrid(me.lookupReference('fringeRuleLinesGrid'), me.lookupReference('fringeRuleLinesForm'));
 	},
 	onDeleteBtnClick : function(btn) {

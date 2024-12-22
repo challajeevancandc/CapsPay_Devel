@@ -36,9 +36,11 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
             if (partialShiftsInWeek.indexOf(shiftRecords[i].data.totalPartialShiftsInWeek) != -1) {
                 Ext.Msg.alert('Error', 'Partial shifts in week should be unique');
                 return;
-            }
-            if(shiftRecords[i].data.totalPartialShiftsInWeek == 0 ){
+            }else if(shiftRecords[i].data.totalPartialShiftsInWeek == 0 ){
                 Ext.Msg.alert('Error', 'Partial shifts in week should be greater than 0');
+                return;
+            }else if(shiftRecords[i].data.totalFringe > shiftRecords[i].data.totalPartialShiftsInWeek ){
+                Ext.Msg.alert('Error', 'Partial shifts in week should be less than or equal to total shifts in week');
                 return;
             }
 
