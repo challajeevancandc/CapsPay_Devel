@@ -512,6 +512,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 								uncheckedValue : 0,
 								margin : '0 0 0 10',
 								width : '20%',
+								maxWidth : 40,
 								reference: 'isShift'
 							}]
 						}]
