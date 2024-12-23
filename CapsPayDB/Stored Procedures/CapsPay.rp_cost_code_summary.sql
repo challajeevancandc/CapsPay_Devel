@@ -598,7 +598,7 @@ AS
                  MIN(pcGross.work_start_date) AS tx_work_start,
                  MAX(pcGross.work_end_date) AS tx_work_end,
                  payType.description AS tx_description,
-                 SUM(pcGross.actual_work_hours) AS tx_units,
+                 SUM(pcGross.pay_units) AS tx_units,
                  pcGross.calc_rate AS tx_rate,
                  NULL AS tx_rate_type,
                  (CONVERT(DECIMAL, pcGross.multiplier) / 100) AS tx_scale,
