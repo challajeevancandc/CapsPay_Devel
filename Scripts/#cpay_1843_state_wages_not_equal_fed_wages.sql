@@ -1,6 +1,4 @@
-DECLARE @ssn VARCHAR(20);
-
---SET @ssn='548686277'
+DECLARE @ssn VARCHAR(20)
 
 DROP TABLE IF EXISTS #hasnoswtstates;
 SELECT
@@ -22,13 +20,19 @@ SELECT
         ps.First_Name,
         ps.Last_Name,
         ps.Eor_Employee_Id,
+        ps.Employee_Type_Id,
         ps.Check_Number,
         ps.Pay_Date,
         ps.Pay_Sheet_Id,
         addr.State AS res_state,
         addr.Country,
         ps.Invoice_Group_Id,
-        ig.Eor_Id
+        ig.Eor_Id,
+        0 AS stateFedWageMatch,
+        CONVERT(DECIMAL(36,2),0.00) AS fed_wages,
+        CONVERT(DECIMAL(36,2),0.00) AS state_wages,
+        CONVERT(DECIMAL(36,2),0.00) AS wages401k,
+        CONVERT(DECIMAL(36,2),0.00) AS s125_wages
 INTO    #employees
 FROM
         CapsPay.Ps_Pay_Sheet            ps
@@ -544,15 +548,13 @@ INSERT INTO #401ks125
 CREATE INDEX ixstate
     ON #401ks125 (timecard_header_id, pay_sheet_id);
 
-
-DROP TABLE IF EXISTS #results;
-
-WITH overallgross
-AS (   SELECT
+    DROP TABLE IF EXISTS #grossbycheck
+    SELECT
                e.Eor_Employee_Id,
                g.pay_sheet_id,
                e.Check_Number,
                SUM(gross) AS g
+               INTO #grossbycheck
        FROM
                #gross     g
            JOIN
@@ -562,13 +564,17 @@ AS (   SELECT
                e.Eor_Employee_Id,
                g.pay_sheet_id,
                g.pay_sheet_id,
-               e.Check_Number),
-     overallfed
-AS (   SELECT
+               e.Check_Number
+
+
+               DROP TABLE IF EXISTS #fedbycheck
+
+               SELECT
                e.Eor_Employee_Id,
                f.Pay_Sheet_Id,
                e.Check_Number,
                SUM(fedwages) AS f
+               INTO #fedbycheck
        FROM
                #fedwages  f
            JOIN
@@ -577,13 +583,16 @@ AS (   SELECT
        GROUP BY
                e.Eor_Employee_Id,
                f.Pay_Sheet_Id,
-               e.Check_Number),
-     overallstate
-AS (   SELECT
+               e.Check_Number
+
+               DROP TABLE IF EXISTS #statebycheck
+        SELECT
                e.Eor_Employee_Id,
                s.Pay_Sheet_Id,
                e.Check_Number,
+               CASE WHEN s.State IN ('PA','NJ') THEN 1 ELSE 0 END isstatenotreduce401k,
                SUM(stagewages) AS s
+               INTO #statebycheck
        FROM
                #statewages s
            JOIN
@@ -592,13 +601,16 @@ AS (   SELECT
        GROUP BY
                e.Eor_Employee_Id,
                s.Pay_Sheet_Id,
-               e.Check_Number),
-     overall401k
-AS (   SELECT
+               e.Check_Number,
+               CASE WHEN s.State IN ('PA','NJ') THEN 1 ELSE 0 END
+
+               DROP TABLE IF EXISTS #401kbycheck
+                SELECT
                e.Eor_Employee_Id,
                fs.pay_sheet_id,
                e.Check_Number,
                SUM(fs.amount) AS fs
+               INTO #401kbycheck
        FROM
                #401ks125  fs
            JOIN
@@ -609,13 +621,15 @@ AS (   SELECT
        GROUP BY
                e.Eor_Employee_Id,
                fs.pay_sheet_id,
-               e.Check_Number),
-     overalls125
-AS (   SELECT
+               e.Check_Number
+
+               DROP TABLE IF EXISTS #s125bycheck
+ SELECT
                e.Eor_Employee_Id,
                fs.pay_sheet_id,
                e.Check_Number,
                SUM(fs.amount) AS fs125
+               INTO #s125bycheck
        FROM
                #401ks125  fs
            JOIN
@@ -626,7 +640,58 @@ AS (   SELECT
        GROUP BY
                e.Eor_Employee_Id,
                fs.pay_sheet_id,
-               e.Check_Number)
+               e.Check_Number
+
+
+               DROP TABLE IF EXISTS #reducedstatewages
+SELECT os.Eor_Employee_Id,
+          os.Pay_Sheet_Id,
+          os.Check_Number,
+          SUM(CASE WHEN os.isstatenotreduce401k=1 AND ISNULL(o4.fs,0.00)!=0.00 THEN os.s ELSE os.s-ISNULL(o4.fs,0.00) END) AS s
+          INTO #reducedstatewages
+FROM #statebycheck os
+LEFT JOIN #401kbycheck o4 ON o4.pay_sheet_id = os.Pay_Sheet_Id
+GROUP BY os.Eor_Employee_Id,
+          os.Pay_Sheet_Id,
+          os.Check_Number
+
+          DROP TABLE IF EXISTS #statebycheck2
+          SELECT Eor_Employee_Id,Pay_Sheet_Id,Check_Number,SUM(s) AS statewages
+          INTO #statebycheck2
+          FROM #statebycheck
+          GROUP BY Eor_Employee_Id,Pay_Sheet_Id,Check_Number
+
+UPDATE emp SET emp.fed_wages=ISNULL(fed.f,0.00)
+FROM #employees emp
+JOIN #fedbycheck fed ON emp.Pay_Sheet_Id=fed.Pay_Sheet_Id
+
+UPDATE emp SET emp.state_wages=ISNULL(fed.statewages,0.00)
+FROM #employees emp
+JOIN #statebycheck2 fed ON emp.Pay_Sheet_Id=fed.Pay_Sheet_Id
+
+UPDATE emp SET emp.wages401k=ISNULL(fed.fs,0.00)
+FROM #employees emp
+JOIN #401kbycheck fed ON emp.Pay_Sheet_Id=fed.Pay_Sheet_Id
+
+UPDATE emp SET emp.s125_wages=ISNULL(fed.fs125,0.00)
+FROM #employees emp
+JOIN #s125bycheck fed ON emp.Pay_Sheet_Id=fed.Pay_Sheet_Id
+          
+--stateFedWageMatch
+UPDATE emp SET emp.stateFedWageMatch=1
+FROM #employees emp
+JOIN #fedbycheck fed ON emp.Pay_Sheet_Id=fed.Pay_Sheet_Id
+JOIN #statebycheck2 statewage ON statewage.Pay_Sheet_Id = fed.Pay_Sheet_Id
+WHERE ISNULL(fed.f,0.00)=ISNULL(statewage.statewages,0.00)
+
+
+
+
+/*
+DROP TABLE IF EXISTS #results;
+
+
+
 SELECT
         emp.Ssn,
         emp.Last_Name,
@@ -645,27 +710,77 @@ INTO    #results
 FROM
         #employees   emp
     JOIN
-        overallgross g
+        #grossbycheck g
             ON g.pay_sheet_id = emp.Pay_Sheet_Id
     LEFT JOIN
-        overallstate s
+        #statebycheck s
             ON s.Eor_Employee_Id = g.Eor_Employee_Id
                AND s.Pay_Sheet_Id = g.pay_sheet_id
     LEFT JOIN
-        overallfed   f
+        #fedbycheck   f
             ON f.Eor_Employee_Id = g.Eor_Employee_Id
                AND f.Pay_Sheet_Id = g.pay_sheet_id
     LEFT JOIN
-        overall401k  fs
+        #401kbycheck  fs
             ON fs.Eor_Employee_Id = g.Eor_Employee_Id
                AND fs.pay_sheet_id = g.pay_sheet_id
     LEFT JOIN
-        overalls125  fs125
+        #s125bycheck  fs125
             ON fs125.Eor_Employee_Id = g.Eor_Employee_Id
                AND fs125.pay_sheet_id = g.pay_sheet_id
-WHERE
-        f.f - s.s != 0;
+WHERE emp.stateFedWageMatch=0 and
+        ISNULL(f.f,0.00) - ISNULL(s.s,0.00) != 0;
+        
+        DROP TABLE IF EXISTS #results_copy
+    SELECT *
+    INTO #results_copy
+    FROM #results
 
+    SELECT *
+    FROM #results
+*/
+
+
+/*
+--match these two
+    SELECT *,IIF(fed_wages=(state_wages-wages401k-s125_wages),'Yes','NO') AS matchesafterpretaxwages
+    FROM #employees
+    WHERE stateFedWageMatch=0
+    --AND Eor_Id=1
+    AND state_wages=0
+    AND IIF(fed_wages=(state_wages-wages401k-s125_wages),'Yes','NO')='NO'
+
+
+
+    SELECT *,IIF(fed_wages=(state_wages-wages401k-s125_wages),'Yes','NO') AS matchesafterpretaxwages
+    FROM #employees
+    WHERE stateFedWageMatch=0
+    --AND Eor_Id=1
+    
+    AND IIF(fed_wages=(state_wages-wages401k-s125_wages),'Yes','NO')='Yes'
+
+    */
+    
+
+     
+    
+/*
+DECLARE @check_number BIGINT;
+SET @check_number=500876258;
+
+SELECT 'gross',*
+FROM #gross g
+WHERE g.check_number=@check_number
+
+SELECT 'state',*
+FROM #statewages g
+WHERE g.check_number=@check_number
+
+SELECT 'fed',*
+FROM #fedwages g
+WHERE g.check_number=@check_number
+*/
+/*
 DROP TABLE IF EXISTS #onlyingrossnontaxable;
 SELECT
         g.pay_sheet_id,
@@ -1009,3 +1124,4 @@ LEFT JOIN #statewages st ON st.Check_Number = emp.Check_Number
 AND st.Ssn = emp.Ssn
 WHERE ISNULL(fed.Tax_Type_Id,0)!=0 AND  ISNULL(st.stagewages,0)!=0
 AND ISNULL(fed.Tax_Type_Id,0)< ISNULL(st.stagewages,0)*/
+*/
