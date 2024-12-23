@@ -20,6 +20,7 @@ import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import com.capspay.dto.eor.InvoiceGroupStatusDto;
 import com.capspay.service.symmetry.PayCalcService;
 import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.service.timecard.FringeService;
@@ -1164,5 +1165,23 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	public InvoiceGroup saveOrUpdateInvoiceGroup(InvoiceGroup invoiceGroup) throws Exception{
 		commonDao.saveAPILog("saveOrUpdateInvoiceGroup","Saving Invoice Group" ,"Save Invoice Group "+invoiceGroup.getInvoiceGroupId(), "");
 		return preInvoiceAuditDao.saveOrUpdateInvoiceGroup(invoiceGroup);
+	}
+
+	@Override
+	public List<InvoiceGroupStatusDto> checkForFinalizeAndApprovalStatus(List<PreInvoiceAuditDto> invoiceGroupList) {
+		List<InvoiceGroupStatusDto> invoiceGroupStatusList = new ArrayList<InvoiceGroupStatusDto>();
+		try {
+			List<String> invoiceGroupValues = invoiceGroupList.stream()
+					.map(obj -> String.valueOf(obj.getInvoiceGroupId()))
+					.collect(Collectors.toList());
+			String invoiceGroups = String.join(",", invoiceGroupValues);
+			commonDao.saveAPILog("checkForFinalizeAndApprovalStatus", "CheckStatus", "Check statuses of InvoiceGroupIds " + invoiceGroups, "");
+			invoiceGroupStatusList = preInvoiceAuditDao.checkForFinalizeAndApprovalStatus(invoiceGroups);
+
+		} catch (Exception e) {
+			commonDao.saveAPILog("checkForFinalizeAndApprovalStatus", "Exception", "Exception Occured due to : "+ ExceptionUtils.getStackTrace(e), "");
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+ExceptionUtils.getMessage(e));
+		}
+		return invoiceGroupStatusList;
 	}
 }

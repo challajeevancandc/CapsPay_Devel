@@ -4,6 +4,7 @@ import java.util.Date;
 import java.util.List;
 
 import com.capspay.dto.common.NoteDto;
+import com.capspay.dto.eor.InvoiceGroupStatusDto;
 import com.capspay.dto.eor.NetCalcDetailsDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
@@ -59,4 +60,5 @@ public interface PreInvoiceAuditService {
 
 	InvoiceGroup saveOrUpdateInvoiceGroup(InvoiceGroup invoiceGroup) throws Exception;
 
-	}
+    List<InvoiceGroupStatusDto> checkForFinalizeAndApprovalStatus(List<PreInvoiceAuditDto> invoiceGroupList);
+}
