@@ -16,11 +16,11 @@ CREATE PROCEDURE [CapsPay].[rp_cost_code_export_Autumn_PSL]
 AS
 sproc:
 BEGIN
-    --DECLARE @P_Invoice_From VARCHAR(50) = 1001262993,
-    --        @P_Invoice_To VARCHAR(50) = 1001262993,
-    --        @P_RptFmt VARCHAR(50),
-    --        @P_User_Id BIGINT,
-    --        @P_Eor BIGINT;
+    --DECLARE @P_Invoice_From VARCHAR(50) = 1001276009,
+         --   @P_Invoice_To VARCHAR(50) = 1001276009,
+         --   @P_RptFmt VARCHAR(50),
+          --  @P_User_Id BIGINT,
+           -- @P_Eor BIGINT;
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
@@ -38,7 +38,8 @@ BEGIN
            ps.Last_Name,
            ps.First_Name,
            ps.Middle_Initial,
-           ig.Eor_Id
+           ig.Eor_Id,
+           proj.Project_Id
     INTO #tmp_keys
     FROM CapsPay.Pr_Invoice inv
         JOIN CapsPay.Ps_Pay_Sheet ps
@@ -107,7 +108,7 @@ BEGIN
         [Tk1_Val] VARCHAR(20),
         [date] VARCHAR(100),
         [Pay_Type_Code] VARCHAR(50),
-        [Amount] DECIMAL(38, 6),
+        [Amount] DECIMAL(20, 6),
         [sort_order] INT
     --Eor_Employee_Id INT
     );
@@ -300,7 +301,7 @@ BEGIN
             ON cl.Cost_Group_Id = ccgd.Cost_Group_Id
                AND cl.Client_Id = #tmp_keys.Client_Id
                AND cl.Is_Deleted = 0
-        INNER JOIN CapsPay.Cc_Cost_Group_Overhead cgo
+        JOIN CapsPay.Cc_Cost_Group_Overhead cgo
             ON ccgd.Cat_Type_Id = cgo.Cat_Type_Id
                AND cgo.Cost_Group_Id = ccgd.Cost_Group_Id
                AND cgo.Is_Deleted = 0
@@ -606,7 +607,7 @@ BEGIN
                      FORMAT(DATEADD(DAY, 6 - DATEPART(WEEKDAY, tmp.Pay_Date), tmp.Pay_Date), 'MM/dd/yy')
                  ) AS date,
            'LABOR CLEARING, INCLUDES NON-TAX ITEMS' AS Pay_Type_Code,
-           0.00 AS amount,
+           SUM(a.Amount) AS amount,
            9 AS sort_order
     FROM #amount a
         JOIN #timecards t
@@ -645,7 +646,7 @@ BEGIN
                      FORMAT(DATEADD(DAY, 6 - DATEPART(WEEKDAY, tmp.Pay_Date), tmp.Pay_Date), 'MM/dd/yy')
                  ) AS date,
            'FRINGE CLEARING' AS Pay_Type_Code,
-           0.00 AS amount,
+           SUM(a.Amount) AS amount,
            9 AS sort_order
     FROM #amount a
         JOIN #timecards t
@@ -699,7 +700,13 @@ BEGIN
            '' AS Work_End_Date,
            t.date,
            t.Pay_Type_Code,
-           t.Amount AS [AMOUNT],
+           (CASE
+                WHEN t.Amount > 0 THEN
+                    -t.Amount
+                ELSE
+                    t.Amount
+            END
+           ) AS [AMOUNT],
            t.sort_order
     FROM #tresult
         INNER JOIN #laborclearing t
@@ -733,5 +740,4 @@ BEGIN
            Amount AS [AMOUNT]
     FROM #tresult
     ORDER BY sort_order ASC;
-
 END;
