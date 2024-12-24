@@ -40,7 +40,7 @@ INSERT INTO [CapsPay].[Rp_Report]
            ,'Payee _wages_breakdown.jasper'
            ,0
            ,0
-           ,'XLSX,CSV'
+           ,'XLSX'
            ,NULL)
 GO
 
