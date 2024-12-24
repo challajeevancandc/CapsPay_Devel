@@ -1112,8 +1112,16 @@ public class GtnController  extends ErrorHandlingController {
 		chkPrintDate = formatter.parse(checkPrintDate);
 		this.validateDate(chkPrintDate);
 		}
-		
-	//	logger.info("gtnController -> saving Auto Fields");
+
+		List<InvoiceGroupStatusDto> invoiceStatuses = preInvoiceAuditService.checkForFinalizeAndApprovalStatus(invoiceGroupList);
+
+		boolean savedInvoiceGroups =
+				invoiceStatuses.stream().
+						anyMatch(invoiceStatus -> invoiceStatus.getIsSentToAccounting() == 1 || invoiceStatus.getIsCheckPrinted() == 1 || invoiceStatus.getIsReadyToPrint() == 1);
+
+		if (savedInvoiceGroups) {
+			throw new Exception("The Invoice GroupId "+ invoiceGroupList.get(0).getInvoiceGroupId() +" is Already Processed to check print. Please select another Invoice Group.");
+		}
 		preInvoiceAuditService.updateInvoiceGroupAutoSave(invoiceGroupList);
 		
 		//Inserting into checks print queue
@@ -1155,7 +1163,6 @@ public class GtnController  extends ErrorHandlingController {
 						logger.info("gtnController -> after setting msg in the loop");
 					}
 				}
-			
 		}		
 		
 		return "Success";
@@ -1187,7 +1194,7 @@ public class GtnController  extends ErrorHandlingController {
 		if (!savedInvoiceGroups.isEmpty()) {
 			throw new Exception("The Invoice GroupId "+ savedInvoiceGroups.get(0).getInvoiceGroupId() +" is Already Finalized. Please select another Invoice Group.");
 		}
-		
+
 		if (!invoiceGroupList.isEmpty()) {
 			preInvoiceAuditService.updateInvoiceGroupAutoSave(invoiceGroupList);
 

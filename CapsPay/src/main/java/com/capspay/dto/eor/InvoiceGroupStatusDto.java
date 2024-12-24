@@ -7,4 +7,7 @@ public class InvoiceGroupStatusDto {
     private Long invoiceGroupId;
     private String invoiceGroupStatus;
     private Long isFinalized;
+    private Long isSentToAccounting;
+    private Long isCheckPrinted;
+    private Long isReadyToPrint;
 }
