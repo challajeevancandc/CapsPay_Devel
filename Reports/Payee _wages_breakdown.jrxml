@@ -1039,7 +1039,7 @@
 				<textFieldExpression><![CDATA[$V{Var_Hand}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="40c08d6f-5dfd-4577-a7d0-f3b0161e1ba6" x="1" y="0" width="68" height="20"/>
+				<reportElement uuid="40c08d6f-5dfd-4577-a7d0-f3b0161e1ba6" x="0" y="0" width="69" height="20"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
