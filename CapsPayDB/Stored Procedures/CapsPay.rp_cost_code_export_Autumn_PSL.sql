@@ -16,11 +16,11 @@ CREATE PROCEDURE [CapsPay].[rp_cost_code_export_Autumn_PSL]
 AS
 sproc:
 BEGIN
-    --DECLARE @P_Invoice_From VARCHAR(50) = 1001276009,
-         --   @P_Invoice_To VARCHAR(50) = 1001276009,
-         --   @P_RptFmt VARCHAR(50),
-          --  @P_User_Id BIGINT,
-           -- @P_Eor BIGINT;
+    --DECLARE @P_Invoice_From VARCHAR(50) = 1001276025,
+    --        @P_Invoice_To VARCHAR(50) = 1001276025,
+    --        @P_RptFmt VARCHAR(50),
+    --        @P_User_Id BIGINT,
+    --        @P_Eor BIGINT;
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
@@ -545,7 +545,7 @@ BEGIN
                      ' ',
                      '-',
                      ' ',
-                     FORMAT(DATEADD(DAY, 6 - DATEPART(WEEKDAY, tmp.Pay_Date), tmp.Pay_Date), 'MM/dd/yy')
+                     FORMAT(DATEADD(DAY, 7 - DATEPART(WEEKDAY, tmp.Pay_Date), tmp.Pay_Date), 'MM/dd/yy')
                  ) AS date,
            CONCAT(tmp.Last_Name, ', ', tmp.First_Name, ', ', tmp.Middle_Initial, ' ', zz.Pay_Type_Code) AS PayTypeCode,
            zz.Amount,
@@ -604,7 +604,7 @@ BEGIN
                      ' ',
                      '-',
                      ' ',
-                     FORMAT(DATEADD(DAY, 6 - DATEPART(WEEKDAY, tmp.Pay_Date), tmp.Pay_Date), 'MM/dd/yy')
+                     FORMAT(DATEADD(DAY, 7 - DATEPART(WEEKDAY, tmp.Pay_Date), tmp.Pay_Date), 'MM/dd/yy')
                  ) AS date,
            'LABOR CLEARING, INCLUDES NON-TAX ITEMS' AS Pay_Type_Code,
            SUM(a.Amount) AS amount,
@@ -621,7 +621,7 @@ BEGIN
                        ' ',
                        '-',
                        ' ',
-                       FORMAT(DATEADD(DAY, 6 - DATEPART(WEEKDAY, tmp.Pay_Date), tmp.Pay_Date), 'MM/dd/yy')
+                       FORMAT(DATEADD(DAY, 7 - DATEPART(WEEKDAY, tmp.Pay_Date), tmp.Pay_Date), 'MM/dd/yy')
                    );
 
 
@@ -643,7 +643,7 @@ BEGIN
                      ' ',
                      '-',
                      ' ',
-                     FORMAT(DATEADD(DAY, 6 - DATEPART(WEEKDAY, tmp.Pay_Date), tmp.Pay_Date), 'MM/dd/yy')
+                     FORMAT(DATEADD(DAY, 7 - DATEPART(WEEKDAY, tmp.Pay_Date), tmp.Pay_Date), 'MM/dd/yy')
                  ) AS date,
            'FRINGE CLEARING' AS Pay_Type_Code,
            SUM(a.Amount) AS amount,
@@ -660,7 +660,7 @@ BEGIN
                        ' ',
                        '-',
                        ' ',
-                       FORMAT(DATEADD(DAY, 6 - DATEPART(WEEKDAY, tmp.Pay_Date), tmp.Pay_Date), 'MM/dd/yy')
+                       FORMAT(DATEADD(DAY, 7 - DATEPART(WEEKDAY, tmp.Pay_Date), tmp.Pay_Date), 'MM/dd/yy')
                    );
 
 
