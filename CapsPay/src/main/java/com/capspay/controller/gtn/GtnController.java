@@ -1180,14 +1180,6 @@ public class GtnController  extends ErrorHandlingController {
 
 		List<InvoiceGroupStatusDto> invoiceStatuses = preInvoiceAuditService.checkForFinalizeAndApprovalStatus(invoiceGroupList);
 
-		List<InvoiceGroupStatusDto> statusOfInvoiceGroups =
-				invoiceStatuses.stream().
-						filter(invoiceStatus -> "Processed".equalsIgnoreCase(invoiceStatus.getInvoiceGroupStatus()))
-						.collect(Collectors.toList());
-		if (!statusOfInvoiceGroups.isEmpty()) {
-			throw new Exception("The Invoice GroupId "+ statusOfInvoiceGroups.get(0).getInvoiceGroupId() +" is not Processed. Please hold until it is processed.");
-		}
-
 		List<InvoiceGroupStatusDto> savedInvoiceGroups =
 				invoiceStatuses.stream().
 						filter(invoiceStatus -> invoiceStatus.getIsFinalized() == 1)
@@ -1195,13 +1187,7 @@ public class GtnController  extends ErrorHandlingController {
 		if (!savedInvoiceGroups.isEmpty()) {
 			throw new Exception("The Invoice GroupId "+ savedInvoiceGroups.get(0).getInvoiceGroupId() +" is Already Finalized. Please select another Invoice Group.");
 		}
-		/*Set<Long> invoiceGroupIds1 = savedInvoiceGroups.stream()
-				.map(InvoiceGroupStatusDto::getInvoiceGroupId)
-				.collect(Collectors.toSet());
-
-		invoiceGroupList.removeIf(obj -> invoiceGroupIds1.contains(obj.getInvoiceGroupId()));*/
-
-
+		
 		if (!invoiceGroupList.isEmpty()) {
 			preInvoiceAuditService.updateInvoiceGroupAutoSave(invoiceGroupList);
 
