@@ -20,7 +20,7 @@ SELECT
         ps.First_Name,
         ps.Last_Name,
         ps.Eor_Employee_Id,
-        ps.Employee_Type_Id,
+		ps.Employee_Type_Id,
         ps.Check_Number,
         ps.Pay_Date,
         ps.Pay_Sheet_Id,
@@ -28,11 +28,11 @@ SELECT
         addr.Country,
         ps.Invoice_Group_Id,
         ig.Eor_Id,
-        0 AS stateFedWageMatch,
-        CONVERT(DECIMAL(36,2),0.00) AS fed_wages,
-        CONVERT(DECIMAL(36,2),0.00) AS state_wages,
-        CONVERT(DECIMAL(36,2),0.00) AS wages401k,
-        CONVERT(DECIMAL(36,2),0.00) AS s125_wages
+		0 AS stateFedWageMatch,
+		CONVERT(DECIMAL(36,2),0.00) AS fed_wages,
+		CONVERT(DECIMAL(36,2),0.00) AS state_wages,
+		CONVERT(DECIMAL(36,2),0.00) AS wages401k,
+		CONVERT(DECIMAL(36,2),0.00) AS s125_wages
 INTO    #employees
 FROM
         CapsPay.Ps_Pay_Sheet            ps
@@ -548,13 +548,13 @@ INSERT INTO #401ks125
 CREATE INDEX ixstate
     ON #401ks125 (timecard_header_id, pay_sheet_id);
 
-    DROP TABLE IF EXISTS #grossbycheck
-    SELECT
+	DROP TABLE IF EXISTS #grossbycheck
+	SELECT
                e.Eor_Employee_Id,
                g.pay_sheet_id,
                e.Check_Number,
                SUM(gross) AS g
-               INTO #grossbycheck
+			   INTO #grossbycheck
        FROM
                #gross     g
            JOIN
@@ -567,14 +567,14 @@ CREATE INDEX ixstate
                e.Check_Number
 
 
-               DROP TABLE IF EXISTS #fedbycheck
+			   DROP TABLE IF EXISTS #fedbycheck
 
-               SELECT
+			   SELECT
                e.Eor_Employee_Id,
                f.Pay_Sheet_Id,
                e.Check_Number,
                SUM(fedwages) AS f
-               INTO #fedbycheck
+			   INTO #fedbycheck
        FROM
                #fedwages  f
            JOIN
@@ -585,14 +585,14 @@ CREATE INDEX ixstate
                f.Pay_Sheet_Id,
                e.Check_Number
 
-               DROP TABLE IF EXISTS #statebycheck
-        SELECT
+			   DROP TABLE IF EXISTS #statebycheck
+		SELECT
                e.Eor_Employee_Id,
                s.Pay_Sheet_Id,
                e.Check_Number,
-               CASE WHEN s.State IN ('PA','NJ') THEN 1 ELSE 0 END isstatenotreduce401k,
+			   CASE WHEN s.State IN ('PA','NJ') THEN 1 ELSE 0 END isstatenotreduce401k,
                SUM(stagewages) AS s
-               INTO #statebycheck
+			   INTO #statebycheck
        FROM
                #statewages s
            JOIN
@@ -602,15 +602,15 @@ CREATE INDEX ixstate
                e.Eor_Employee_Id,
                s.Pay_Sheet_Id,
                e.Check_Number,
-               CASE WHEN s.State IN ('PA','NJ') THEN 1 ELSE 0 END
+			   CASE WHEN s.State IN ('PA','NJ') THEN 1 ELSE 0 END
 
-               DROP TABLE IF EXISTS #401kbycheck
-                SELECT
+			   DROP TABLE IF EXISTS #401kbycheck
+			    SELECT
                e.Eor_Employee_Id,
                fs.pay_sheet_id,
                e.Check_Number,
                SUM(fs.amount) AS fs
-               INTO #401kbycheck
+			   INTO #401kbycheck
        FROM
                #401ks125  fs
            JOIN
@@ -623,13 +623,13 @@ CREATE INDEX ixstate
                fs.pay_sheet_id,
                e.Check_Number
 
-               DROP TABLE IF EXISTS #s125bycheck
+			   DROP TABLE IF EXISTS #s125bycheck
  SELECT
                e.Eor_Employee_Id,
                fs.pay_sheet_id,
                e.Check_Number,
                SUM(fs.amount) AS fs125
-               INTO #s125bycheck
+			   INTO #s125bycheck
        FROM
                #401ks125  fs
            JOIN
@@ -643,23 +643,23 @@ CREATE INDEX ixstate
                e.Check_Number
 
 
-               DROP TABLE IF EXISTS #reducedstatewages
+			   DROP TABLE IF EXISTS #reducedstatewages
 SELECT os.Eor_Employee_Id,
           os.Pay_Sheet_Id,
           os.Check_Number,
           SUM(CASE WHEN os.isstatenotreduce401k=1 AND ISNULL(o4.fs,0.00)!=0.00 THEN os.s ELSE os.s-ISNULL(o4.fs,0.00) END) AS s
-          INTO #reducedstatewages
+		  INTO #reducedstatewages
 FROM #statebycheck os
 LEFT JOIN #401kbycheck o4 ON o4.pay_sheet_id = os.Pay_Sheet_Id
 GROUP BY os.Eor_Employee_Id,
           os.Pay_Sheet_Id,
           os.Check_Number
 
-          DROP TABLE IF EXISTS #statebycheck2
-          SELECT Eor_Employee_Id,Pay_Sheet_Id,Check_Number,SUM(s) AS statewages
-          INTO #statebycheck2
-          FROM #statebycheck
-          GROUP BY Eor_Employee_Id,Pay_Sheet_Id,Check_Number
+		  DROP TABLE IF EXISTS #statebycheck2
+		  SELECT Eor_Employee_Id,Pay_Sheet_Id,Check_Number,SUM(s) AS statewages
+		  INTO #statebycheck2
+		  FROM #statebycheck
+		  GROUP BY Eor_Employee_Id,Pay_Sheet_Id,Check_Number
 
 UPDATE emp SET emp.fed_wages=ISNULL(fed.f,0.00)
 FROM #employees emp
@@ -676,7 +676,7 @@ JOIN #401kbycheck fed ON emp.Pay_Sheet_Id=fed.Pay_Sheet_Id
 UPDATE emp SET emp.s125_wages=ISNULL(fed.fs125,0.00)
 FROM #employees emp
 JOIN #s125bycheck fed ON emp.Pay_Sheet_Id=fed.Pay_Sheet_Id
-          
+		  
 --stateFedWageMatch
 UPDATE emp SET emp.stateFedWageMatch=1
 FROM #employees emp
@@ -685,88 +685,359 @@ JOIN #statebycheck2 statewage ON statewage.Pay_Sheet_Id = fed.Pay_Sheet_Id
 WHERE ISNULL(fed.f,0.00)=ISNULL(statewage.statewages,0.00)
 
 
+UPDATE emp SET emp.stateFedWageMatch=1
+FROM #employees emp
+WHERE ISNULL(emp.fed_wages,0.00)=ISNULL(emp.state_wages,0.00)
+AND stateFedWageMatch=0
 
 
 /*
-DROP TABLE IF EXISTS #results;
+--oustanding notmatching checks
+	SELECT count(*)
+	FROM #employees
+	WHERE stateFedWageMatch=0
 
 
-
-SELECT
-        emp.Ssn,
-        emp.Last_Name,
-        emp.First_Name,
-        emp.Eor_Employee_Id,
-        emp.Eor_Id,
-        emp.res_state,
-        g.Check_Number,
-        g.pay_sheet_id,
-        g.g                       AS gross,
-        f.f                       AS fedwage,
-        s.s                       AS statewage,
-        ISNULL(fs.fs, 0.00)       AS "401k",
-        ISNULL(fs125.fs125, 0.00) AS "s125"
-INTO    #results
-FROM
-        #employees   emp
-    JOIN
-        #grossbycheck g
-            ON g.pay_sheet_id = emp.Pay_Sheet_Id
-    LEFT JOIN
-        #statebycheck s
-            ON s.Eor_Employee_Id = g.Eor_Employee_Id
-               AND s.Pay_Sheet_Id = g.pay_sheet_id
-    LEFT JOIN
-        #fedbycheck   f
-            ON f.Eor_Employee_Id = g.Eor_Employee_Id
-               AND f.Pay_Sheet_Id = g.pay_sheet_id
-    LEFT JOIN
-        #401kbycheck  fs
-            ON fs.Eor_Employee_Id = g.Eor_Employee_Id
-               AND fs.pay_sheet_id = g.pay_sheet_id
-    LEFT JOIN
-        #s125bycheck  fs125
-            ON fs125.Eor_Employee_Id = g.Eor_Employee_Id
-               AND fs125.pay_sheet_id = g.pay_sheet_id
-WHERE emp.stateFedWageMatch=0 and
-        ISNULL(f.f,0.00) - ISNULL(s.s,0.00) != 0;
-        
-        DROP TABLE IF EXISTS #results_copy
-    SELECT *
-    INTO #results_copy
-    FROM #results
-
-    SELECT *
-    FROM #results
 */
 
+DROP TABLE IF EXISTS #ps_eor_tax
+CREATE TABLE #ps_eor_tax
+(pay_sheet_id BIGINT,
+timecard_header_id BIGINT,
+amount_calculated_on DECIMAL(36,2),
+tax_type_id INT,
+tax_type VARCHAR(1000),
+work_state VARCHAR(2))
+
+
+
+
+/*
+--fedwages zero and state wages not equals to zero
+
+	SELECT count(*)
+	FROM #employees
+	WHERE stateFedWageMatch=0
+	AND fed_wages=0 AND state_wages!=0
+
+*/
+;WITH fedzerostatenotzero
+AS(	SELECT *
+	FROM #employees
+	WHERE stateFedWageMatch=0
+	AND fed_wages=0 AND state_wages!=0),
+
+	fedzstnzmatch
+	AS(
+
+	SELECT emp.*,g.timecard_header_id,g.gross,g.work_state
+	FROM fedzerostatenotzero fedzstatenz
+	JOIN #employees emp ON emp.Pay_Sheet_Id = fedzstatenz.Pay_Sheet_Id
+	JOIN #gross g ON g.pay_sheet_id = emp.Pay_Sheet_Id
+	WHERE NOT EXISTS(SELECT 1
+	FROM #statewages sw
+	JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = sw.Pay_Sheet_Id AND tch.Is_Deleted=0
+	JOIN CapsPay.Ps_Eor_Tax tax ON tax.Timecard_Header_Id = tch.Timecard_Header_Id AND tax.Is_Deleted=0
+	WHERE g.pay_sheet_id=sw.Pay_Sheet_Id AND tax.Tax_Type LIKE '%-SIT-%'
+	and g.timecard_header_id=tax.Timecard_Header_Id)
+	AND emp.state_wages=g.gross*-1)
+	
+	INSERT #ps_eor_tax
+	    (
+	        pay_sheet_id,
+	        timecard_header_id,
+	        amount_calculated_on,
+	        tax_type_id,
+	        tax_type,
+			work_state
+	    )
+	SELECT fs.Pay_Sheet_Id,fs.timecard_header_id,fs.gross,pt.Tax_Type_Id,pt.Tax_Type,fs.work_state
+	--pt.Tax_Type_Id,fs.gross,pt.Tax_Type,fs.timecard_header_id,fs.Pay_Sheet_Id
+	FROM fedzstnzmatch fs
+	JOIN CapsPay.Pr_Tax_Type pt ON fs.work_state=pt.State
+	AND pt.Tax_Type LIKE '%-SIT-%' AND pt.Symmetry_Id>0
+
+
+	INSERT INTO CapsPay.Ps_Eor_Tax
+	    (
+	        Timecard_Header_Id,
+	        Tax_Type_Id,
+	        State_W4_Effective_Date,
+	        Is_Employee_Tax,
+	        Is_Supplemental_Pay,
+	        Is_Pending,
+	        Country,
+	        State,
+	        Amount,
+	        Amount_Calculated_On,
+	        Taxable_Amount,
+	        Tax_Rate,
+	        Geocode,
+	        Pay_Year_Month,
+	        Orig_Pay_Year_Month,
+	        Tax_Type,
+	        Is_Deleted,
+	        Update_Count,
+	        Created_On,
+	        Updated_On,
+	        Updated_By,
+	        Timecard_Header_Void_Id,
+	        Is_Courtesy_Tax,
+	        Is_Tax_Relief
+	    )
+
+SELECT DISTINCT tax.Timecard_Header_Id,
+	        tax.Tax_Type_Id,
+	        NULL AS State_W4_Effective_Date,
+	        1 AS Is_Employee_Tax,
+	        0 AS Is_Supplemental_Pay,
+	        0 AS Is_Pending,
+	        'US' AS Country,
+	        tax.work_state State,
+	        0 AS Amount,
+	        tax.amount_calculated_on Amount_Calculated_On,
+	        0 AS Taxable_Amount,
+	        0 AS Tax_Rate,
+	        NULL AS Geocode,
+	        ps.Pay_Year_Month AS Pay_Year_Month,
+	        ps.Pay_Year_Month AS Orig_Pay_Year_Month,
+	        tax.tax_type AS Tax_Type,
+	        0 AS Is_Deleted,
+	        0 AS Update_Count,
+	        GETDATE() AS Created_On,
+	        GETDATE() AS Updated_On,
+	        10347 AS Updated_By,
+	        NULL AS Timecard_Header_Void_Id,
+	        0 AS Is_Courtesy_Tax,
+	        0 AS Is_Tax_Relief
+FROM #ps_eor_tax tax
+JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tax.pay_sheet_id and ps.Is_Deleted=0
+JOIN #employees emp ON tax.pay_sheet_id=emp.Pay_Sheet_Id AND emp.stateFedWageMatch=0
+	
+	UPDATE emp SET emp.stateFedWageMatch=1
+	FROM #ps_eor_tax tax
+JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tax.pay_sheet_id and ps.Is_Deleted=0
+JOIN #employees emp ON tax.pay_sheet_id=emp.Pay_Sheet_Id AND emp.stateFedWageMatch=0
 
 /*
 --match these two
-    SELECT *,IIF(fed_wages=(state_wages-wages401k-s125_wages),'Yes','NO') AS matchesafterpretaxwages
-    FROM #employees
-    WHERE stateFedWageMatch=0
-    --AND Eor_Id=1
-    AND state_wages=0
-    AND IIF(fed_wages=(state_wages-wages401k-s125_wages),'Yes','NO')='NO'
+	SELECT *--,IIF(fed_wages=(state_wages-wages401k-s125_wages),'Yes','NO') AS matchesafterpretaxwages
+	FROM #employees
+	WHERE stateFedWageMatch=0
+
+
+	AND IIF(fed_wages=(state_wages-wages401k-s125_wages),'Yes','NO')='Yes'
+
+*/
+
+	;WITH reducedstatewages
+	AS(	SELECT *
+	FROM #employees
+	WHERE stateFedWageMatch=0
+	AND IIF(fed_wages=(state_wages-wages401k-s125_wages),'Yes','NO')='Yes'),
+	singlestatereducedstatewages
+	AS(
+	SELECT reswg.Pay_Sheet_Id
+	FROM reducedstatewages reswg
+	JOIN #statewages sw ON sw.Pay_Sheet_Id = reswg.Pay_Sheet_Id
+	GROUP BY reswg.Pay_Sheet_Id
+	HAVING COUNT(DISTINCT sw.State)=1),
+	statewagereducedbypaysheetid
+	AS(
+	SELECT emp.Pay_Sheet_Id,emp.state_wages,emp.state_wages-ISNULL(emp.wages401k,0.00)-ISNULL(emp.s125_wages,0.00) AS amount_calculated_on
+	FROM singlestatereducedstatewages swrswg
+	JOIN #employees emp ON emp.Pay_Sheet_Id = swrswg.Pay_Sheet_Id)
+
+	INSERT INTO #ps_eor_tax
+	    (
+	        pay_sheet_id,
+	        timecard_header_id,
+	        amount_calculated_on,
+	        tax_type_id,
+	        tax_type,
+	        work_state
+	    )
+
+	SELECT DISTINCT g.pay_sheet_id,g.timecard_header_id,swgp.amount_calculated_on,pt.Tax_Type_Id,pt.Tax_Type,g.work_state	
+	FROM #gross g
+	JOIN statewagereducedbypaysheetid swgp ON swgp.Pay_Sheet_Id = g.pay_sheet_id
+	JOIN #statewages sw ON sw.Pay_Sheet_Id = g.pay_sheet_id
+	JOIN CapsPay.Pr_Tax_Type pt ON pt.State = sw.State AND pt.Tax_Type LIKE '%-SIT-%'
+	WHERE g.work_state=sw.State
+
+	INSERT INTO CapsPay.Ps_Eor_Tax
+	    (
+	        Timecard_Header_Id,
+	        Tax_Type_Id,
+	        State_W4_Effective_Date,
+	        Is_Employee_Tax,
+	        Is_Supplemental_Pay,
+	        Is_Pending,
+	        Country,
+	        State,
+	        Amount,
+	        Amount_Calculated_On,
+	        Taxable_Amount,
+	        Tax_Rate,
+	        Geocode,
+	        Pay_Year_Month,
+	        Orig_Pay_Year_Month,
+	        Tax_Type,
+	        Is_Deleted,
+	        Update_Count,
+	        Created_On,
+	        Updated_On,
+	        Updated_By,
+	        Timecard_Header_Void_Id,
+	        Is_Courtesy_Tax,
+	        Is_Tax_Relief
+	    )
+
+SELECT DISTINCT tax.Timecard_Header_Id,
+	        tax.Tax_Type_Id,
+	        NULL AS State_W4_Effective_Date,
+	        1 AS Is_Employee_Tax,
+	        0 AS Is_Supplemental_Pay,
+	        0 AS Is_Pending,
+	        'US' AS Country,
+	        tax.work_state State,
+	        0 AS Amount,
+	        tax.amount_calculated_on Amount_Calculated_On,
+	        0 AS Taxable_Amount,
+	        0 AS Tax_Rate,
+	        NULL AS Geocode,
+	        ps.Pay_Year_Month AS Pay_Year_Month,
+	        ps.Pay_Year_Month AS Orig_Pay_Year_Month,
+	        tax.tax_type AS Tax_Type,
+	        0 AS Is_Deleted,
+	        0 AS Update_Count,
+	        GETDATE() AS Created_On,
+	        GETDATE() AS Updated_On,
+	        10347 AS Updated_By,
+	        NULL AS Timecard_Header_Void_Id,
+	        0 AS Is_Courtesy_Tax,
+	        0 AS Is_Tax_Relief
+FROM #ps_eor_tax tax
+JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tax.pay_sheet_id and ps.Is_Deleted=0
+JOIN #employees emp ON tax.pay_sheet_id=emp.Pay_Sheet_Id AND emp.stateFedWageMatch=0
+	
+	UPDATE emp SET emp.stateFedWageMatch=1
+	FROM #ps_eor_tax tax
+JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tax.pay_sheet_id and ps.Is_Deleted=0
+JOIN #employees emp ON tax.pay_sheet_id=emp.Pay_Sheet_Id AND emp.stateFedWageMatch=0
 
 
 
-    SELECT *,IIF(fed_wages=(state_wages-wages401k-s125_wages),'Yes','NO') AS matchesafterpretaxwages
-    FROM #employees
-    WHERE stateFedWageMatch=0
-    --AND Eor_Id=1
-    
-    AND IIF(fed_wages=(state_wages-wages401k-s125_wages),'Yes','NO')='Yes'
 
-    */
-    
+/*
+SELECT *
+FROM #employees
+WHERE stateFedWageMatch=0 AND Eor_Id=1
+AND wages401k=0 AND s125_wages=0 AND state_wages=0
 
-     
-    
+*/
+
+
+
+
+;WITH scenariothree
+as
+(SELECT *
+FROM #employees
+WHERE stateFedWageMatch=0 AND Eor_Id=1
+AND wages401k=0 AND s125_wages=0 AND state_wages=0)
+INSERT INTO #ps_eor_tax
+    (
+        pay_sheet_id,
+        timecard_header_id,
+        amount_calculated_on,
+        tax_type_id,
+        tax_type,
+        work_state
+    )
+SELECT DISTINCT g.pay_sheet_id,g.timecard_header_id,g.gross AS amount_calculated_on,pt.Tax_Type_Id,pt.Tax_Type,g.work_state
+FROM #gross g
+JOIN scenariothree s3 ON g.pay_sheet_id=s3.pay_sheet_id
+JOIN CapsPay.Pr_Tax_Type pt ON g.work_state=pt.State AND pt.Tax_Type LIKE '%-SIT-%'
+
+	INSERT INTO CapsPay.Ps_Eor_Tax
+	    (
+	        Timecard_Header_Id,
+	        Tax_Type_Id,
+	        State_W4_Effective_Date,
+	        Is_Employee_Tax,
+	        Is_Supplemental_Pay,
+	        Is_Pending,
+	        Country,
+	        State,
+	        Amount,
+	        Amount_Calculated_On,
+	        Taxable_Amount,
+	        Tax_Rate,
+	        Geocode,
+	        Pay_Year_Month,
+	        Orig_Pay_Year_Month,
+	        Tax_Type,
+	        Is_Deleted,
+	        Update_Count,
+	        Created_On,
+	        Updated_On,
+	        Updated_By,
+	        Timecard_Header_Void_Id,
+	        Is_Courtesy_Tax,
+	        Is_Tax_Relief
+	    )
+
+SELECT DISTINCT tax.Timecard_Header_Id,
+	        tax.Tax_Type_Id,
+	        NULL AS State_W4_Effective_Date,
+	        1 AS Is_Employee_Tax,
+	        0 AS Is_Supplemental_Pay,
+	        0 AS Is_Pending,
+	        'US' AS Country,
+	        tax.work_state State,
+	        0 AS Amount,
+	        tax.amount_calculated_on Amount_Calculated_On,
+	        0 AS Taxable_Amount,
+	        0 AS Tax_Rate,
+	        NULL AS Geocode,
+	        ps.Pay_Year_Month AS Pay_Year_Month,
+	        ps.Pay_Year_Month AS Orig_Pay_Year_Month,
+	        tax.tax_type AS Tax_Type,
+	        0 AS Is_Deleted,
+	        0 AS Update_Count,
+	        GETDATE() AS Created_On,
+	        GETDATE() AS Updated_On,
+	        10347 AS Updated_By,
+	        NULL AS Timecard_Header_Void_Id,
+	        0 AS Is_Courtesy_Tax,
+	        0 AS Is_Tax_Relief
+FROM #ps_eor_tax tax
+JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tax.pay_sheet_id and ps.Is_Deleted=0
+JOIN #employees emp ON tax.pay_sheet_id=emp.Pay_Sheet_Id AND emp.stateFedWageMatch=0
+	
+	UPDATE emp SET emp.stateFedWageMatch=1
+	FROM #ps_eor_tax tax
+JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tax.pay_sheet_id and ps.Is_Deleted=0
+JOIN #employees emp ON tax.pay_sheet_id=emp.Pay_Sheet_Id AND emp.stateFedWageMatch=0
+
+
+
+	/*
+	SELECT *,IIF(fed_wages=(state_wages-wages401k-s125_wages),'Yes','NO') AS matchesafterpretaxwages
+	FROM #employees
+	WHERE stateFedWageMatch=0
+	AND Eor_Id=1
+	
+	AND IIF(fed_wages=(state_wages-wages401k-s125_wages),'Yes','NO')='Yes'
+	*/
+
+
+	 
+	
 /*
 DECLARE @check_number BIGINT;
-SET @check_number=500876258;
+SET @check_number=607654912;
 
 SELECT 'gross',*
 FROM #gross g
@@ -779,349 +1050,16 @@ WHERE g.check_number=@check_number
 SELECT 'fed',*
 FROM #fedwages g
 WHERE g.check_number=@check_number
-*/
-/*
-DROP TABLE IF EXISTS #onlyingrossnontaxable;
-SELECT
-        g.pay_sheet_id,
-        g.work_state,
-        g.check_number,
-        emp.res_state,
-        SUM(g.gross) AS gross
-INTO    #onlyingrossnontaxable
-FROM
-        #gross          g
-    JOIN
-        #hasnoswtstates hs
-            ON g.work_state = hs.State_Code
-    JOIN
-        #employees      emp
-            ON emp.Pay_Sheet_Id = g.pay_sheet_id
-WHERE
-        NOT EXISTS
-    (
-        SELECT
-            1
-        FROM
-            #statewages sw
-        WHERE
-            g.pay_sheet_id = sw.Pay_Sheet_Id
-            AND sw.State = g.work_state
-    )
-        AND NOT EXISTS
-    (
-        SELECT
-            1
-        FROM
-            #results r
-        WHERE
-            r.pay_sheet_id = g.pay_sheet_id
-    )
-GROUP BY
-        g.pay_sheet_id,
-        g.work_state,
-        g.check_number,
-        emp.res_state;
 
+SELECT tax.*
+FROM CapsPay.Ps_Pay_Sheet ps
+JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
+JOIN CapsPay.Ps_Eor_Tax tax ON tax.Timecard_Header_Id = tch.Timecard_Header_Id AND tax.Is_Deleted=0
+WHERE ps.Check_Number=@check_number AND tax.Tax_Type LIKE '%-sit-%'
 
-
-DROP TABLE IF EXISTS #onlyworkedinnontaxablestates;
-SELECT
-     pay_sheet_id
-INTO #onlyworkedinnontaxablestates
-FROM
-     #onlyingrossnontaxable
-GROUP BY
-     pay_sheet_id
-HAVING
-     COUNT(DISTINCT work_state) = 1;
-
-/*delete only worked in non taxable states*/
-DELETE FROM
-#onlyingrossnontaxable
-WHERE
-    pay_sheet_id IN
-        (
-            SELECT
-                pay_sheet_id
-            FROM
-                #onlyworkedinnontaxablestates
-        );
-WITH ostp
-AS (   SELECT
-               o.pay_sheet_id,
-               SUM(o.gross)                  AS gross,
-               SUM(ISNULL(sw.stagewages, 0)) AS statewages
-       FROM
-               #onlyingrossnontaxable o
-           LEFT JOIN
-               #statewages            sw
-                   ON sw.Pay_Sheet_Id = o.pay_sheet_id
-                      AND o.work_state = sw.State
-       GROUP BY
-               o.pay_sheet_id)
-INSERT INTO #results
-    (
-        Ssn,
-        Last_Name,
-        First_Name,
-        Eor_Employee_Id,
-        Eor_Id,
-        res_state,
-        Check_Number,
-        pay_sheet_id,
-        gross,
-        fedwage,
-        statewage,
-        [401k],
-        s125
-    )
-            SELECT  DISTINCT
-                    emp.Ssn,
-                    emp.Last_Name,
-                    emp.First_Name,
-                    emp.Eor_Employee_Id,
-                    emp.Eor_Id,
-                    emp.res_state,
-                    emp.Check_Number,
-                    emp.Pay_Sheet_Id,
-                    os.gross                  AS gross,
-                    fed.fedwages              AS fedwage,
-                    os.statewages             AS statewage,
-                    ISNULL(fks.amount, 0.00)  AS "401k",
-                    ISNULL(s125.amount, 0.00) AS "s125"
-            FROM
-                    #employees emp
-                JOIN
-                    ostp       os
-                        ON os.pay_sheet_id = emp.Pay_Sheet_Id
-                LEFT JOIN
-                    #fedwages  fed
-                        ON fed.Pay_Sheet_Id = os.pay_sheet_id
-                LEFT JOIN
-                    #401ks125  fks
-                        ON fks.pay_sheet_id = os.pay_sheet_id
-                           AND fks.is_401k = 1
-                LEFT JOIN
-                    #401ks125  s125
-                        ON s125.pay_sheet_id = os.pay_sheet_id
-                           AND fks.is_s125 = 1
-            WHERE
-                    NOT EXISTS
-                (
-                    SELECT
-                        1
-                    FROM
-                        #results r
-                    WHERE
-                        r.pay_sheet_id = os.pay_sheet_id
-                );
-
-
-
-
-
-/*oregon res state contains non-res work states wages, exclude this list from difference*/
-DELETE FROM
-#results
-WHERE
-    pay_sheet_id IN
-        (
-            SELECT
-                r.pay_sheet_id
-            FROM
-                #results r
-            WHERE
-                r.res_state = 'OR'
-                AND r.fedwage * 2 = r.statewage
-        );
-
-
-
-
-DROP TABLE IF EXISTS #singleworkstate;
-
-SELECT
-     g.pay_sheet_id
-INTO #singleworkstate
-FROM
-     #gross g
-WHERE
-     EXISTS
-    (
-        SELECT
-            1
-        FROM
-            #results r
-        WHERE
-            r.pay_sheet_id = g.pay_sheet_id
-    )
-GROUP BY
-     g.pay_sheet_id
-HAVING
-     COUNT(DISTINCT g.work_state) = 1;
-
-DELETE FROM
-#results
-WHERE
-    pay_sheet_id IN
-        (
-            SELECT
-                    g.pay_sheet_id
-            FROM
-                    #singleworkstate sw
-                JOIN
-                    #gross           g
-                        ON g.pay_sheet_id = sw.pay_sheet_id
-                JOIN
-                    #hasnoswtstates  hsw
-                        ON g.work_state = hsw.State_Code
-        );
-
-
-SELECT
-    *
-FROM
-    #results;
-
-
-
-/*
-
-        SELECT DISTINCT dcla.Description AS deduction_class, dt.Description, '401k' deduction_type
-        FROM CapsPay.Pr_Deduction_Type dt 
-             INNER JOIN CapsPay.Pr_Deduction_Class dcla ON dt.Deduction_Class_Id = dcla.Deduction_Class_Id
-                                                    AND dcla.is_deleted = 0
-            WHERE dt.Is_deleted = 0
-                                                    and dt.Description like '%401%'
-                                                    AND dt.description NOT LIKE '%LOAN%'
-
-
-        SELECT DISTINCT dcla.Description AS deduction_class, dt.Description, 'S125'
-        FROM CapsPay.Pr_Deduction_Type dt 
-             INNER JOIN CapsPay.Pr_Deduction_Class dcla ON dt.Deduction_Class_Id = dcla.Deduction_Class_Id
-                                                    AND dcla.is_deleted = 0
-                                                    AND ISNULL(dcla.symmetry_tax_id, 0) > 0
-            WHERE dt.Is_deleted = 0
-                                                    and dt.Description not like '%401%'
-                                                    AND dt.description NOT LIKE '%LOAN%'
-
-*/
-
-
-/*
-/*no state wages*/
-SELECT 'no state wages' AS category,
-g.timecard_header_id,
-       g.pay_sheet_id,
-       ISNULL(IIF(g.work_state='',NULL,g.work_state),g.res_state) AS work_state,
-       g.res_state,
-       g.check_number,
-       g.is_non_taxable_state,g.is_foreign_resident,g.is_foreign_work_location,
-       g.gross,s.Check_Number,s.stagewages
-FROM #gross g
-LEFT JOIN #statewages s ON s.Pay_Sheet_Id = g.pay_sheet_id
-AND ISNULL(IIF(g.work_state='' OR g.is_foreign_work_location=1,NULL,g.work_state),g.res_state)=s.State
-WHERE s.stagewages IS NULL
-
-*/
-
-/*
-DECLARE @pay_sheet_id BIGINT=13160275
-SELECT TOP 10 * FROM #gross
-WHERE Pay_Sheet_Id=@pay_sheet_id
-SELECT TOP 10 * FROM #fedwages
-WHERE Pay_Sheet_Id=@pay_sheet_id
-SELECT TOP 10 * FROM #statewages
-WHERE Pay_Sheet_Id=@pay_sheet_id
-
-SELECT TOP 10 * FROM #401ks125
-WHERE Pay_Sheet_Id=@pay_sheet_id
-
-SELECT * FROM #gross_aggregated
-WHERE pay_sheet_id=@pay_sheet_id
-
-SELECT g.timecard_header_id,
-       g.pay_sheet_id,
-       g.work_state,s.Check_Number,
-       g.gross,s.stagewages,f.fedwages
-FROM #gross g
-LEFT JOIN #fedwages f ON f.Pay_Sheet_Id = g.pay_sheet_id
-LEFT JOIN #statewages s ON s.Pay_Sheet_Id = g.pay_sheet_id
-AND s.State=g.work_state
-WHERE g.pay_sheet_id=@pay_sheet_id
-
-
-*/
-
-/*
-
-DROP TABLE IF EXISTS #nofedstate
-SELECT DISTINCT emp.*,fed.fedwages,st.stagewages
-INTO #nofedstate
-FROM #employees emp
-LEFT JOIN #fedwages fed ON fed.Check_Number = emp.Check_Number
-AND fed.Ssn = emp.Ssn
-LEFT JOIN #statewages st ON st.Check_Number = emp.Check_Number
-AND st.Ssn = emp.Ssn
-WHERE fed.Tax_Type_Id IS NULL AND st.stagewages IS NULL
-
-
-DROP TABLE IF EXISTS #nofedstatechecks
-SELECT nost.Check_Number,nost.Ssn,nost.Pay_Sheet_Id
-INTO #nofedstatechecks
-FROM #nofedstate nost
-WHERE EXISTS(SELECT 1
-FROM #gross g
-WHERE nost.Pay_Sheet_Id=g.pay_sheet_id
-AND g.gross!=0)
-
-GROUP BY nost.Check_Number,nost.Ssn,nost.Pay_Sheet_Id
-
-
-
-
-DROP TABLE IF EXISTS #onlyfed
-SELECT DISTINCT emp.*,fed.fedwages,st.stagewages
-INTO #onlyfed
-FROM #employees emp
-LEFT JOIN #fedwages fed ON fed.Check_Number = emp.Check_Number
-AND fed.Ssn = emp.Ssn
-LEFT JOIN #statewages st ON st.Check_Number = emp.Check_Number
-AND st.Ssn = emp.Ssn
-WHERE fed.Tax_Type_Id IS NOT NULL AND st.stagewages IS NULL
-
-
-DROP TABLE IF EXISTS #onlystate
-SELECT DISTINCT emp.*,fed.fedwages,st.stagewages
-INTO #onlystate
-FROM #employees emp
-LEFT JOIN #fedwages fed ON fed.Check_Number = emp.Check_Number
-AND fed.Ssn = emp.Ssn
-LEFT JOIN #statewages st ON st.Check_Number = emp.Check_Number
-AND st.Ssn = emp.Ssn
-WHERE ISNULL(fed.Tax_Type_Id,0)=0 AND ISNULL(st.stagewages,0)!=0
-
-DROP TABLE IF EXISTS #fedmore
-SELECT DISTINCT emp.*,fed.fedwages,st.stagewages
-INTO #fedmore
-FROM #employees emp
-LEFT JOIN #fedwages fed ON fed.Check_Number = emp.Check_Number
-AND fed.Ssn = emp.Ssn
-LEFT JOIN #statewages st ON st.Check_Number = emp.Check_Number
-AND st.Ssn = emp.Ssn
-WHERE ISNULL(fed.Tax_Type_Id,0)!=0 AND  ISNULL(st.stagewages,0)!=0
-AND ISNULL(fed.Tax_Type_Id,0)> ISNULL(st.stagewages,0)
-
-
-DROP TABLE IF EXISTS #statemore
-SELECT DISTINCT emp.*,fed.fedwages,st.stagewages
-INTO #statemore
-FROM #employees emp
-LEFT JOIN #fedwages fed ON fed.Check_Number = emp.Check_Number
-AND fed.Ssn = emp.Ssn
-LEFT JOIN #statewages st ON st.Check_Number = emp.Check_Number
-AND st.Ssn = emp.Ssn
-WHERE ISNULL(fed.Tax_Type_Id,0)!=0 AND  ISNULL(st.stagewages,0)!=0
-AND ISNULL(fed.Tax_Type_Id,0)< ISNULL(st.stagewages,0)*/
+SELECT tax.Is_Supplemental_Pay,tax.*
+FROM CapsPay.Ps_Pay_Sheet ps
+JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
+JOIN CapsPay.Tc_Timecard_Gross tax ON tax.Timecard_Header_Id = tch.Timecard_Header_Id AND tax.Is_Deleted=0
+WHERE ps.Check_Number=@check_number  AND tax.Is_Taxable=1
 */
