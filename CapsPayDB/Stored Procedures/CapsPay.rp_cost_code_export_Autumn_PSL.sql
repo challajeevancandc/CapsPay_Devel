@@ -4,7 +4,7 @@ SET ANSI_NULLS ON;
 GO
 
 
---exec [CapsPay].[rp_cost_code_export_Autumn_PSL] 1001275865,NULL,NULL,NULL,1
+--exec [CapsPay].[rp_cost_code_export_Autumn_PSL] 1001276009,NULL,NULL,NULL,1
 
 
 CREATE PROCEDURE [CapsPay].[rp_cost_code_export_Autumn_PSL]
@@ -75,7 +75,8 @@ BEGIN
         Timecard_Header_Id,
         Eor_Employee_Id
     )
-    SELECT tch.Timecard_Header_Id,
+    SELECT DISTINCT
+           tch.Timecard_Header_Id,
            tch.Eor_Employee_Id
     FROM CapsPay.Pr_Invoice inv
         JOIN CapsPay.Pa_Batch pb
@@ -125,7 +126,8 @@ BEGIN
         primary_Id,
         sort_order
     )
-    SELECT t.Timecard_Header_Id,
+    SELECT DISTINCT
+           t.Timecard_Header_Id,
            tcg.Tk1_Val,
            tcg.Schedule_Occupation_Id,
            tcg.Work_Start_Date,
@@ -151,7 +153,8 @@ BEGIN
         primary_Id,
         sort_order
     )
-    SELECT t.Timecard_Header_Id,
+    SELECT DISTINCT
+           t.Timecard_Header_Id,
            tce.Tk1_Val,
            tce.Schedule_Occupation_Id,
            tce.Expense_Date,
@@ -181,7 +184,8 @@ BEGIN
         primary_Id,
         sort_order
     )
-    SELECT t.Timecard_Header_Id,
+    SELECT DISTINCT
+           t.Timecard_Header_Id,
            tco.Tk1_Val,
            tco.Schedule_Occupation_Id,
            tco.Other_Pay_Date,
@@ -196,7 +200,6 @@ BEGIN
                AND tco.Is_Deleted = 0
         JOIN CapsPay.Pr_Pay_Type pt
             ON pt.Pay_Type_Id = tco.Pay_Type_Id;
-
 
 
 
@@ -219,7 +222,7 @@ BEGIN
            tcf.Schedule_Occupation_Id,
            tcd.G_Date,
            tcd.G_Date,
-           ot.Overhead_Type,
+           coh.Overhead_Type,
            tcf.Fringe_Amount,
            tcf.Tc_Fringe_Id,
            4 AS sort_order
@@ -238,25 +241,29 @@ BEGIN
                AND frt.Is_Deleted = 0
         INNER JOIN #tmp_keys
             ON #tmp_keys.Eor_Employee_Id = t.Eor_Employee_Id
-        INNER JOIN CapsPay.Cc_Cost_Code cc
-            ON cc.Tk1_Val = ISNULL(tcf.Tk1_Val_Fringe, tcf.Tk1_Val)
-               AND cc.Is_Deleted = 0
-        INNER JOIN CapsPay.Cc_Cost_Group_Detail ccgd
-            ON ccgd.Cost_Code_Id = cc.Cost_Code_Id
-               AND ccgd.Is_Deleted = 0
+        INNER JOIN CapsPay.Cl_Project proj
+            ON proj.Project_Id = #tmp_keys.Project_Id
         INNER JOIN CapsPay.Cl_Client cl
-            ON cl.Cost_Group_Id = ccgd.Cost_Group_Id
-               AND cl.Client_Id = #tmp_keys.Client_Id
-               AND cl.Is_Deleted = 0
-        INNER JOIN CapsPay.Cc_Cost_Group_Overhead cgo
-            ON ccgd.Cat_Type_Id = cgo.Cat_Type_Id
-               AND cgo.Cost_Group_Id = ccgd.Cost_Group_Id
+            ON cl.Client_Id = #tmp_keys.Client_Id
+        INNER JOIN CapsPay.Cc_Overhead_Type coh
+            ON coh.Eor_Id = cl.Eor_Id
+               AND coh.Overhead_Type IN ( 'FRINGE', 'PEN', 'OTHER' )
+               AND coh.Is_Deleted = 0
+        JOIN CapsPay.Cc_Cost_Group_Overhead cgo
+            ON cgo.Eor_Id = cl.Eor_Id
+               AND cgo.Cost_Group_Id = COALESCE(proj.Cost_Group_Id, cl.Cost_Group_Id)
+               AND coh.Overhead_Type_Id = cgo.Overhead_Type_Id
                AND cgo.Is_Deleted = 0
-        INNER JOIN CapsPay.Cc_Overhead_Type ot
-            ON ot.Overhead_Type_Id = cgo.Overhead_Type_Id
-               AND ot.Eor_Id = #tmp_keys.Eor_Id
-               AND ot.Is_Deleted = 0
-               AND LOWER(ot.Description) = 'other';
+        INNER JOIN CapsPay.Cc_Cost_Group_Detail cgd
+            ON cgd.Cost_Group_Id = cgo.Cost_Group_Id
+               AND cgo.Cat_Type_Id = cgd.Cat_Type_Id
+               AND cgd.Is_Deleted = 0
+        INNER JOIN CapsPay.Cc_Cost_Code cc
+            ON cl.Eor_Id = cc.Eor_Id
+               AND cc.Is_Deleted = 0
+               AND cc.Tk1_Val = ISNULL(tcf.Tk1_Val, '')
+               AND cc.Cost_Code_Id = cgd.Cost_Code_Id
+    WHERE tcf.Is_Deleted = 0;
 
 
 
@@ -279,7 +286,7 @@ BEGIN
            billing.Schedule_Occupation_Id,
            billing.Work_Date,
            billing.Work_Date,
-           ot.Overhead_Type,
+           coh.Overhead_Type,
            billing.Amount,
            billing.Timecard_Billing_Tax_Id,
            5 AS sort_order
@@ -289,40 +296,35 @@ BEGIN
                AND billing.Is_Deleted = 0
         INNER JOIN #tmp_keys
             ON #tmp_keys.Eor_Employee_Id = t.Eor_Employee_Id
-        INNER JOIN CapsPay.Cc_Cost_Code cc
-            ON cc.Tk1_Val = ISNULL(billing.Tk1_Val_Fringe, billing.Tk1_Val)
-               AND cc.Is_Deleted = 0
-        INNER JOIN CapsPay.Pr_Tax_Type taxType
-            ON billing.Tax_Type_Id = taxType.Tax_Type_Id
-        INNER JOIN CapsPay.Cc_Cost_Group_Detail ccgd
-            ON ccgd.Cost_Code_Id = cc.Cost_Code_Id
-               AND ccgd.Is_Deleted = 0
+        INNER JOIN CapsPay.Cl_Project proj
+            ON proj.Project_Id = #tmp_keys.Project_Id
         INNER JOIN CapsPay.Cl_Client cl
-            ON cl.Cost_Group_Id = ccgd.Cost_Group_Id
-               AND cl.Client_Id = #tmp_keys.Client_Id
-               AND cl.Is_Deleted = 0
+            ON cl.Client_Id = #tmp_keys.Client_Id
+        LEFT OUTER JOIN CapsPay.Pr_Tax_Type tt
+            ON billing.Tax_Type_Id = tt.Tax_Type_Id
+        INNER JOIN CapsPay.Cc_Overhead_Type coh
+            ON coh.Eor_Id = cl.Eor_Id
+               AND coh.Overhead_Type = COALESCE(tt.Overhead_Type, 'other')
+               --OR (tcb.line_type = 'W'
+               --    AND coh.overhead_type = 'WC')
+               --OR (tcb.line_type IN ('F', 'R')
+               --    AND coh.overhead_type = 'HAND')
+               --OR (tcb.line_type = 'D'
+               --    AND coh.overhead_type = 'OTHER'))
+               AND coh.Is_Deleted = 0
         JOIN CapsPay.Cc_Cost_Group_Overhead cgo
-            ON ccgd.Cat_Type_Id = cgo.Cat_Type_Id
-               AND cgo.Cost_Group_Id = ccgd.Cost_Group_Id
+            ON cgo.Eor_Id = cl.Eor_Id
+               AND cgo.Cost_Group_Id = COALESCE(proj.Cost_Group_Id, cl.Cost_Group_Id)
+               AND coh.Overhead_Type_Id = cgo.Overhead_Type_Id
                AND cgo.Is_Deleted = 0
-        INNER JOIN CapsPay.Cc_Overhead_Type ot
-            ON ot.Overhead_Type_Id = cgo.Overhead_Type_Id
-               AND ot.Eor_Id = #tmp_keys.Eor_Id
-               AND ot.Is_Deleted = 0
-               AND taxType.Overhead_Type = (CASE
-                                                WHEN taxType.Overhead_Type IS NOT NULL THEN
-                                                    ot.Overhead_Type
-                                                ELSE
-                                                    taxType.Overhead_Type
-                                            END
-                                           )
-               AND 'other' = (CASE
-                                  WHEN taxType.Overhead_Type IS NULL THEN
-                                      LOWER(ot.Description)
-                                  ELSE
-                                      'other'
-                              END
-                             );
+        INNER JOIN CapsPay.Cc_Cost_Code cc
+            ON cl.Eor_Id = cc.Eor_Id
+               AND cc.Is_Deleted = 0
+               AND cc.Tk1_Val = COALESCE(billing.Tk1_Val, '')
+    WHERE billing.Is_Deleted = 0;
+
+
+
 
 
 
@@ -339,12 +341,13 @@ BEGIN
         primary_Id,
         sort_order
     )
-    SELECT t.Timecard_Header_Id,
+    SELECT DISTINCT
+           t.Timecard_Header_Id,
            ISNULL(ded.Tk1_Val_Fringe, ded.Tk1_Val) AS Tk1_Val,
            ded.Schedule_Occupation_Id,
            ded.Work_Date,
            ded.Work_Date,
-           ot.Overhead_Type,
+           coh.Overhead_Type,
            ded.Amount,
            ded.Timecard_Billing_Deduction_Id,
            6 AS sort_order
@@ -354,25 +357,26 @@ BEGIN
                AND ded.Is_Deleted = 0
         INNER JOIN #tmp_keys
             ON #tmp_keys.Eor_Employee_Id = t.Eor_Employee_Id
-        INNER JOIN CapsPay.Cc_Cost_Code cc
-            ON cc.Tk1_Val = ISNULL(ded.Tk1_Val_Fringe, ded.Tk1_Val)
-               AND cc.Is_Deleted = 0
-        INNER JOIN CapsPay.Cc_Cost_Group_Detail ccgd --
-            ON ccgd.Cost_Code_Id = cc.Cost_Code_Id
-               AND ccgd.Is_Deleted = 0
+        INNER JOIN CapsPay.Cl_Project proj
+            ON proj.Project_Id = #tmp_keys.Project_Id
         INNER JOIN CapsPay.Cl_Client cl
-            ON cl.Cost_Group_Id = ccgd.Cost_Group_Id
-               AND cl.Client_Id = #tmp_keys.Client_Id
-               AND cl.Is_Deleted = 0
+            ON cl.Client_Id = #tmp_keys.Client_Id
+        INNER JOIN CapsPay.Cc_Overhead_Type coh
+            ON coh.Eor_Id = cl.Eor_Id
+               AND coh.Overhead_Type = 'OTHER'
+               AND coh.Is_Deleted = 0
         INNER JOIN CapsPay.Cc_Cost_Group_Overhead cgo
-            ON ccgd.Cat_Type_Id = cgo.Cat_Type_Id
-               AND cgo.Cost_Group_Id = ccgd.Cost_Group_Id
+            ON cgo.Eor_Id = cl.Eor_Id
+               AND cgo.Cost_Group_Id = COALESCE(proj.Cost_Group_Id, cl.Cost_Group_Id)
+               AND coh.Overhead_Type_Id = cgo.Overhead_Type_Id
                AND cgo.Is_Deleted = 0
-        INNER JOIN CapsPay.Cc_Overhead_Type ot
-            ON ot.Overhead_Type_Id = cgo.Overhead_Type_Id
-               AND ot.Eor_Id = #tmp_keys.Eor_Id
-               AND ot.Is_Deleted = 0
-               AND UPPER(ot.Description) = 'DEDUCTION';
+        INNER JOIN CapsPay.Cc_Cost_Code cc
+            ON cl.Eor_Id = cc.Eor_Id
+               AND cc.Is_Deleted = 0
+               AND cc.Tk1_Val = ISNULL(ded.Tk1_Val, '')
+    WHERE ded.Is_Deleted = 0;
+
+
 
 
     INSERT INTO #amount
@@ -387,7 +391,8 @@ BEGIN
         primary_Id,
         sort_order
     )
-    SELECT t.Timecard_Header_Id,
+    SELECT DISTINCT
+           t.Timecard_Header_Id,
            ISNULL(fee.Tk1_Val_Fringe, fee.Tk1_Val) AS Tk1_Val,
            fee.Schedule_Occupation_Id,
            fee.Work_Date,
@@ -403,7 +408,7 @@ BEGIN
     --INNER JOIN #tmp_keys
     --    ON #tmp_keys.Eor_Employee_Id = t.Eor_Employee_Id
     --INNER JOIN CapsPay.Cc_Cost_Code cc
-    --    ON cc.Tk1_Val = ISNULL(fee.Tk1_Val_Fringe, fee.Tk1_Val)
+    --    ON cc.Tk1_Val = ISNULL(fee.Tk1_Val,'')
     --       AND cc.Is_Deleted = 0
     ----INNER JOIN CapsPay.Pr_Tax_Type taxType
     ----    ON fee.Tax_Type_Id = taxType.Tax_Type_Id
@@ -431,6 +436,8 @@ BEGIN
     --                                                             WHERE  LOWER(ot.description) = 'other')
     --                                                        END)
 
+
+
     INSERT INTO #amount
     (
         Timecard_Header_Id,
@@ -443,12 +450,13 @@ BEGIN
         primary_Id,
         sort_order
     )
-    SELECT t.Timecard_Header_Id,
+    SELECT DISTINCT
+           t.Timecard_Header_Id,
            ISNULL(wc.Tk1_Val_Fringe, wc.Tk1_Val) AS Tk1_Val,
            wc.Schedule_Occupation_Id,
            wc.Work_Date,
            wc.Work_Date,
-           ot.Overhead_Type,
+           coh.Overhead_Type,
            wc.Amount,
            wc.Timecard_Billing_Workers_Comp_Id,
            8 AS sort_order
@@ -458,25 +466,27 @@ BEGIN
                AND wc.Is_Deleted = 0
         INNER JOIN #tmp_keys
             ON #tmp_keys.Eor_Employee_Id = t.Eor_Employee_Id
-        INNER JOIN CapsPay.Cc_Cost_Code cc
-            ON cc.Tk1_Val = ISNULL(wc.Tk1_Val_Fringe, wc.Tk1_Val)
-               AND cc.Is_Deleted = 0
-        INNER JOIN CapsPay.Cc_Cost_Group_Detail ccgd
-            ON ccgd.Cost_Code_Id = cc.Cost_Code_Id
-               AND ccgd.Is_Deleted = 0
+        INNER JOIN CapsPay.Cl_Project proj
+            ON proj.Project_Id = #tmp_keys.Project_Id
         INNER JOIN CapsPay.Cl_Client cl
-            ON cl.Cost_Group_Id = ccgd.Cost_Group_Id
-               AND cl.Client_Id = #tmp_keys.Client_Id
-               AND cl.Is_Deleted = 0
+            ON cl.Client_Id = #tmp_keys.Client_Id
+        INNER JOIN CapsPay.Cc_Overhead_Type coh
+            ON coh.Eor_Id = cl.Eor_Id
+               AND coh.Overhead_Type = 'WC'
+               AND coh.Is_Deleted = 0
         INNER JOIN CapsPay.Cc_Cost_Group_Overhead cgo
-            ON ccgd.Cat_Type_Id = cgo.Cat_Type_Id
-               AND cgo.Cost_Group_Id = ccgd.Cost_Group_Id
+            ON cgo.Eor_Id = cl.Eor_Id
+               AND cgo.Cost_Group_Id = COALESCE(proj.Cost_Group_Id, cl.Cost_Group_Id)
+               AND coh.Overhead_Type_Id = cgo.Overhead_Type_Id
                AND cgo.Is_Deleted = 0
-        INNER JOIN CapsPay.Cc_Overhead_Type ot
-            ON ot.Overhead_Type_Id = cgo.Overhead_Type_Id
-               AND ot.Eor_Id = #tmp_keys.Eor_Id
-               AND ot.Is_Deleted = 0
-               AND UPPER(ot.Overhead_Type) = 'WC';
+        INNER JOIN CapsPay.Cc_Cost_Code cc
+            ON cl.Eor_Id = cc.Eor_Id
+               AND cc.Is_Deleted = 0
+               AND cc.Tk1_Val = ISNULL(wc.Tk1_Val, '')
+    WHERE wc.Is_Deleted = 0;
+
+
+
 
 
 
@@ -490,7 +500,7 @@ BEGIN
         [InvoiceNumber] BIGINT,
         [invoiceDate] DATE,
         [projectCode] VARCHAR(20),
-        [projectTitle] VARCHAR(45),
+        [projectTitle] VARCHAR(250),
         [employeeName] VARCHAR(150),
         [ssn] VARCHAR(20),
         [occ] VARCHAR(20),
@@ -585,6 +595,19 @@ BEGIN
             ON zz.Eor_Employee_Id = tmp.Eor_Employee_Id
     ORDER BY zz.sort_order ASC;
 
+    DECLARE @Pay_Date DATE;
+
+    SET @Pay_Date =
+    (
+        SELECT DISTINCT
+               ig.Pay_Date
+        FROM CapsPay.Pr_Invoice inv
+            JOIN CapsPay.Pr_Invoice_Group ig
+                ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
+                   AND ig.Is_Deleted = 0
+        WHERE inv.Invoice_Num = @P_Invoice_From
+              AND inv.Is_Deleted = 0
+    );
 
     INSERT INTO #laborclearing
     (
@@ -600,11 +623,11 @@ BEGIN
            '070-01' AS Tk1_Val,
            CONCAT(
                      'PAY PERIOD: ',
-                     FORMAT(DATEADD(DAY, - (DATEPART(WEEKDAY, tmp.Pay_Date) - 1), tmp.Pay_Date), 'MM/dd/yy'),
+                     FORMAT(DATEADD(DAY, - (DATEPART(WEEKDAY, @Pay_Date) - 1), @Pay_Date), 'MM/dd/yy'),
                      ' ',
                      '-',
                      ' ',
-                     FORMAT(DATEADD(DAY, 7 - DATEPART(WEEKDAY, tmp.Pay_Date), tmp.Pay_Date), 'MM/dd/yy')
+                     FORMAT(DATEADD(DAY, 7 - DATEPART(WEEKDAY, @Pay_Date), @Pay_Date), 'MM/dd/yy')
                  ) AS date,
            'LABOR CLEARING, INCLUDES NON-TAX ITEMS' AS Pay_Type_Code,
            SUM(a.Amount) AS amount,
@@ -612,17 +635,18 @@ BEGIN
     FROM #amount a
         JOIN #timecards t
             ON t.Timecard_Header_Id = a.Timecard_Header_Id
-        JOIN #tmp_keys tmp
-            ON t.Eor_Employee_Id = tmp.Eor_Employee_Id
-    WHERE sort_order IN ( 1, 2, 3 )
-    GROUP BY CONCAT(
-                       'PAY PERIOD: ',
-                       FORMAT(DATEADD(DAY, - (DATEPART(WEEKDAY, tmp.Pay_Date) - 1), tmp.Pay_Date), 'MM/dd/yy'),
-                       ' ',
-                       '-',
-                       ' ',
-                       FORMAT(DATEADD(DAY, 7 - DATEPART(WEEKDAY, tmp.Pay_Date), tmp.Pay_Date), 'MM/dd/yy')
-                   );
+    --JOIN #tmp_keys tmp
+    --    ON t.Eor_Employee_Id = tmp.Eor_Employee_Id
+    WHERE sort_order IN ( 1, 2, 3 );
+    --GROUP BY CONCAT(
+    --                   'PAY PERIOD: ',
+    --                   FORMAT(DATEADD(DAY, - (DATEPART(WEEKDAY, @Pay_Date) - 1), @Pay_Date), 'MM/dd/yy'),
+    --                   ' ',
+    --                   '-',
+    --                   ' ',
+    --                   FORMAT(DATEADD(DAY, 7 - DATEPART(WEEKDAY, @Pay_Date), @Pay_Date), 'MM/dd/yy')
+    --               );
+
 
 
     INSERT INTO #laborclearing
@@ -639,11 +663,11 @@ BEGIN
            '070-02' AS Tk1_Val,
            CONCAT(
                      'PAY PERIOD: ',
-                     FORMAT(DATEADD(DAY, - (DATEPART(WEEKDAY, tmp.Pay_Date) - 1), tmp.Pay_Date), 'MM/dd/yy'),
+                     FORMAT(DATEADD(DAY, - (DATEPART(WEEKDAY, @Pay_Date) - 1), @Pay_Date), 'MM/dd/yy'),
                      ' ',
                      '-',
                      ' ',
-                     FORMAT(DATEADD(DAY, 7 - DATEPART(WEEKDAY, tmp.Pay_Date), tmp.Pay_Date), 'MM/dd/yy')
+                     FORMAT(DATEADD(DAY, 7 - DATEPART(WEEKDAY, @Pay_Date), @Pay_Date), 'MM/dd/yy')
                  ) AS date,
            'FRINGE CLEARING' AS Pay_Type_Code,
            SUM(a.Amount) AS amount,
@@ -651,17 +675,17 @@ BEGIN
     FROM #amount a
         JOIN #timecards t
             ON t.Timecard_Header_Id = a.Timecard_Header_Id
-        JOIN #tmp_keys tmp
-            ON t.Eor_Employee_Id = tmp.Eor_Employee_Id
-    WHERE sort_order NOT IN ( 1, 2, 3 )
-    GROUP BY CONCAT(
-                       'PAY PERIOD: ',
-                       FORMAT(DATEADD(DAY, - (DATEPART(WEEKDAY, tmp.Pay_Date) - 1), tmp.Pay_Date), 'MM/dd/yy'),
-                       ' ',
-                       '-',
-                       ' ',
-                       FORMAT(DATEADD(DAY, 7 - DATEPART(WEEKDAY, tmp.Pay_Date), tmp.Pay_Date), 'MM/dd/yy')
-                   );
+    --JOIN #tmp_keys tmp
+    --    ON t.Eor_Employee_Id = tmp.Eor_Employee_Id
+    WHERE sort_order NOT IN ( 1, 2, 3 );
+    --GROUP BY CONCAT(
+    --                   'PAY PERIOD: ',
+    --                   FORMAT(DATEADD(DAY, - (DATEPART(WEEKDAY, @Pay_Date) - 1), @Pay_Date), 'MM/dd/yy'),
+    --                   ' ',
+    --                   '-',
+    --                   ' ',
+    --                   FORMAT(DATEADD(DAY, 7 - DATEPART(WEEKDAY, @Pay_Date), @Pay_Date), 'MM/dd/yy')
+    --               );
 
 
     INSERT INTO #tresult
@@ -691,7 +715,7 @@ BEGIN
            InvoiceNumber,
            invoiceDate,
            projectCode,
-           projectTitle,
+           NULL AS projectTitle,
            '' AS employeeName,
            '' AS ssn,
            '' AS occ,
@@ -711,6 +735,26 @@ BEGIN
     FROM #tresult
         INNER JOIN #laborclearing t
             ON 1 = 1;
+
+    DROP TABLE IF EXISTS #concatenatedProjectTitles;
+    SELECT DISTINCT
+           RE.projectTitle AS concatenatedProjectTitles
+    INTO #concatenatedProjectTitles
+    FROM #tresult RE
+        JOIN #tmp_keys tk
+            ON tk.Eor_Employee_Id = RE.Eor_Employee_Id;
+
+    UPDATE res
+    SET res.projectTitle = con.concatenatedProjectTitles
+    FROM #tresult res
+        JOIN
+        (
+            SELECT DISTINCT
+                   STRING_AGG(concatenatedProjectTitles, ', ') AS concatenatedProjectTitles
+            FROM #concatenatedProjectTitles
+        ) con
+            ON 1 = 1
+    WHERE res.budgetCode IN ( '070-01', '070-02' );
 
     SELECT budgetCode AS [Budget Code],
            UPPER(clientName) AS [Client Name],
