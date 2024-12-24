@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Payee Wage Breakdown Report" pageWidth="2200" pageHeight="842" columnWidth="2160" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="182414df-5c7d-47b2-8b4a-6555f0408696">
-	<property name="ireport.zoom" value="2.0"/>
+	<property name="ireport.zoom" value="3.0"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="pInvoiceDate_from" class="java.lang.String">
@@ -161,61 +161,6 @@
 	<title>
 		<band splitType="Stretch"/>
 	</title>
-	<pageHeader>
-		<band height="38" splitType="Stretch">
-			<image scaleImage="RetainShape">
-				<reportElement uuid="718d2232-8c14-4c7f-917d-c543cd9cf886" x="0" y="-10" width="80" height="46">
-					<printWhenExpression><![CDATA[!($F{logoPath}.equals(""))]]></printWhenExpression>
-				</reportElement>
-				<imageExpression><![CDATA[$F{logoPath}]]></imageExpression>
-			</image>
-			<textField isStretchWithOverflow="true">
-				<reportElement uuid="49e5aefb-3f07-4a5e-bb34-beb3d2c1c4bf" x="0" y="0" width="83" height="36">
-					<printWhenExpression><![CDATA[$F{logoPath}.equals("")]]></printWhenExpression>
-				</reportElement>
-				<textElement>
-					<font fontName="Arial" size="12"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{eor_name}]]></textFieldExpression>
-			</textField>
-			<textField>
-				<reportElement uuid="6b583609-1698-4c0f-a53e-ff571392394f" mode="Opaque" x="80" y="10" width="74" height="26"/>
-				<box leftPadding="6"/>
-				<textElement verticalAlignment="Top" markup="none">
-					<font fontName="SansSerif" size="5" isItalic="true"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{addrLine1}.trim() + ($F{addrLine2} != null && !$F{addrLine2}.trim().isEmpty() ? "\n" + $F{addrLine2}.trim() : "") + "\n" +
-$F{addrCity} + " " + $F{addrState} + " " + $F{addrZip} + "\n" +
-($F{phone} == null ? "" : $F{phone})]]></textFieldExpression>
-			</textField>
-			<textField>
-				<reportElement uuid="6ff9488f-5d31-4835-a1f4-fbc0b799f209" mode="Opaque" x="80" y="2" width="74" height="8"/>
-				<box leftPadding="6"/>
-				<textElement verticalAlignment="Bottom" markup="none">
-					<font fontName="SansSerif" size="5" isBold="true"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{processCenterName}]]></textFieldExpression>
-			</textField>
-			<staticText>
-				<reportElement uuid="196a87f0-78b9-46a6-b6e4-7349e979cf37" key="staticText-35" mode="Opaque" x="154" y="14" width="2006" height="14" forecolor="#FFFFFF" backcolor="#333333"/>
-				<box rightPadding="4"/>
-				<textElement textAlignment="Right" verticalAlignment="Middle">
-					<font size="10" isBold="true" pdfFontName="Helvetica-Bold"/>
-					<paragraph lineSpacing="Single"/>
-				</textElement>
-				<text><![CDATA[]]></text>
-			</staticText>
-			<textField>
-				<reportElement uuid="a7035096-3e77-400d-a284-ae914cc39183" key="staticText-35" mode="Transparent" x="154" y="14" width="2006" height="14" forecolor="#FFFFFF" backcolor="#FFFFFF"/>
-				<box rightPadding="4"/>
-				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
-					<font fontName="Times New Roman" size="10" isBold="true" pdfFontName="Helvetica-Bold"/>
-					<paragraph lineSpacing="Single"/>
-				</textElement>
-				<textFieldExpression><![CDATA["Payee Wage Breakdown Report"]]></textFieldExpression>
-			</textField>
-		</band>
-	</pageHeader>
 	<columnHeader>
 		<band height="16" splitType="Stretch">
 			<staticText>
@@ -1100,13 +1045,6 @@ $F{addrCity} + " " + $F{addrState} + " " + $F{addrZip} + "\n" +
 				</textElement>
 				<text><![CDATA[Report Total:]]></text>
 			</staticText>
-			<textField evaluationTime="Report" pattern="MM/dd/yyyy hh:mm a" isBlankWhenNull="false">
-				<reportElement uuid="ed7f7dbe-73f9-46c5-a60a-09ed006f2022" key="textField" x="1" y="30" width="153" height="13" forecolor="#000000"/>
-				<textElement verticalAlignment="Middle">
-					<font fontName="Times New Roman" size="8"/>
-				</textElement>
-				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
-			</textField>
 			<textField pattern="#,##0.00">
 				<reportElement uuid="36eacee8-0518-4e90-a015-d7808ec95915" x="229" y="0" width="61" height="20"/>
 				<textElement textAlignment="Center">
