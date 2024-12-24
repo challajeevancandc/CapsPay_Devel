@@ -60,8 +60,8 @@ Ext.define('CapsPay.view.adminview.system.currencyexchange.CurrencyExchangeForm'
                 }
             },
             validator: function(value) {
-                if (value === '0.00') {
-                    return 'Exchange Rate cannot be 0.00';
+                if (value === '0.00' || value === '0.0') {
+                    return 'Exchange Rate cannot be ZERO';
                 }
                 return true;
             }
