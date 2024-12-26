@@ -2,7 +2,7 @@ IF NOT EXISTS
 (
     SELECT 1
     FROM CapsPay.Rp_Report
-    WHERE Report_Name IN ( 'Cost Code Export - Autumn-PSL' )
+    WHERE Report_Name IN ( 'Cost Code Export (Autumn-PSL)' )
           AND Report_Code IN ( 'TJ_COST_CODE_EXPORT_Autumn_PSL' )
           AND Is_Deleted = 0
 )
@@ -31,7 +31,7 @@ IF NOT EXISTS
         [Sproc]
     )
     VALUES
-    ('TJ_COST_CODE_EXPORT_Autumn_PSL', 'Cost Code Export - Autumn-PSL', 0, 0, 'CLIENTDISK', NULL, 0, 0, 0, 0, 0, 0, 0,
+    ('TJ_COST_CODE_EXPORT_Autumn_PSL', 'Cost Code Export (Autumn-PSL)', 0, 0, 'CLIENTDISK', NULL, 0, 0, 0, 0, 0, 0, 0,
      GETDATE(), 10347, 0, '', 0, 0, 'XLSX', 'rp_cost_code_export_Autumn_PSL');
 GO
 
