@@ -355,6 +355,9 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					}
 					timecardMessage.setCreatedOn(new Date());
 					timecardMessageDao.insertTimecardMessageData(timecardMessage);
+					if(fringeDetails.getIsShiftFringes().equals(1) && fringeDetails.getTimecardTypeId().equals(5)){
+						fringeDao.setTimecardHeaderErrorFlag(fringeDetails.getTimecardHeaderId());
+					}
 					result = -1;
 				}
 
@@ -1221,6 +1224,8 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 						fringeDetails.setFringeAmount(new BigDecimal("1").multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP));
 					}
 				} else {
+					fringeDao.setTimecardHeaderErrorFlag(fringeDetails.getTimecardHeaderId());
+					timecardMessage.setBatchId(fringeDetails.getBatchId());
 					throw new Exception("This contract requires pay period setup at the client level, please contact system support to add pay period.");
 				}
 			} else {
