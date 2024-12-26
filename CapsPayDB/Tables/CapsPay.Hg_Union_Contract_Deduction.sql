@@ -155,7 +155,7 @@ SET NOCOUNT ON
               OR ISNULL(id.Is_Calc_On_Presumed_Sal, 0) != ISNULL(dd.Is_Calc_On_Presumed_Sal, 0)
           );
 END;
-GO
+
 --WITH
 --(
 --SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Hg_Union_Contract_Deduction] )
