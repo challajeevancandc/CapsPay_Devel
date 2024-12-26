@@ -456,6 +456,7 @@ FROM
                AND tax.Is_Deleted = 0
 WHERE
         tax.Tax_Type LIKE '%-SIT-%'
+		and tax.Tax_Type NOT LIKE '%-SIT-CORP%'
 GROUP BY
         tch.Check_Number,
         tch.Ssn,
@@ -756,6 +757,7 @@ AS(	SELECT *
 	FROM fedzstnzmatch fs
 	JOIN CapsPay.Pr_Tax_Type pt ON fs.work_state=pt.State
 	AND pt.Tax_Type LIKE '%-SIT-%' AND pt.Symmetry_Id>0
+	and pt.Tax_Type NOT LIKE '%-SIT-CORP%'
 
 
 	INSERT INTO CapsPay.Ps_Eor_Tax
@@ -862,7 +864,7 @@ JOIN #employees emp ON tax.pay_sheet_id=emp.Pay_Sheet_Id AND emp.stateFedWageMat
 	FROM #gross g
 	JOIN statewagereducedbypaysheetid swgp ON swgp.Pay_Sheet_Id = g.pay_sheet_id
 	JOIN #statewages sw ON sw.Pay_Sheet_Id = g.pay_sheet_id
-	JOIN CapsPay.Pr_Tax_Type pt ON pt.State = sw.State AND pt.Tax_Type LIKE '%-SIT-%'
+	JOIN CapsPay.Pr_Tax_Type pt ON pt.State = sw.State AND pt.Tax_Type LIKE '%-SIT-%' AND pt.Symmetry_Id>0
 	WHERE g.work_state=sw.State
 
 	INSERT INTO CapsPay.Ps_Eor_Tax
@@ -928,7 +930,6 @@ JOIN #employees emp ON tax.pay_sheet_id=emp.Pay_Sheet_Id AND emp.stateFedWageMat
 
 
 
-
 /*
 SELECT *
 FROM #employees
@@ -959,6 +960,7 @@ SELECT DISTINCT g.pay_sheet_id,g.timecard_header_id,g.gross AS amount_calculated
 FROM #gross g
 JOIN scenariothree s3 ON g.pay_sheet_id=s3.pay_sheet_id
 JOIN CapsPay.Pr_Tax_Type pt ON g.work_state=pt.State AND pt.Tax_Type LIKE '%-SIT-%'
+AND pt.Symmetry_Id>0
 
 	INSERT INTO CapsPay.Ps_Eor_Tax
 	    (
@@ -1020,7 +1022,6 @@ JOIN #employees emp ON tax.pay_sheet_id=emp.Pay_Sheet_Id AND emp.stateFedWageMat
 	FROM #ps_eor_tax tax
 JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tax.pay_sheet_id and ps.Is_Deleted=0
 JOIN #employees emp ON tax.pay_sheet_id=emp.Pay_Sheet_Id AND emp.stateFedWageMatch=0
-
 
 
 	/*
