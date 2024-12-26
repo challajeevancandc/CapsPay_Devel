@@ -1115,6 +1115,14 @@ public class GtnController  extends ErrorHandlingController {
 
 		List<InvoiceGroupStatusDto> invoiceStatuses = preInvoiceAuditService.checkForFinalizeAndApprovalStatus(invoiceGroupList);
 
+		boolean getInvoiceGroupStatus =
+				invoiceStatuses.stream().
+						anyMatch(invoiceStatus -> "RUNNING".equalsIgnoreCase(invoiceStatus.getInvoiceGroupStatus()) && invoiceStatus.getIsReadyToPrint() == 0);
+
+		if (getInvoiceGroupStatus) {
+			throw new Exception("The Invoice GroupId "+ invoiceGroupList.get(0).getInvoiceGroupId() +" is in Running Status to Ready To Print. Please select another Invoice Group.");
+		}
+
 		boolean savedInvoiceGroups =
 				invoiceStatuses.stream().
 						anyMatch(invoiceStatus -> invoiceStatus.getIsSentToAccounting() == 1 || invoiceStatus.getIsCheckPrinted() == 1 || invoiceStatus.getIsReadyToPrint() == 1);
