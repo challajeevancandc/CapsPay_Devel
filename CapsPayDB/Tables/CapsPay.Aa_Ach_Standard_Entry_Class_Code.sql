@@ -7,31 +7,3 @@ CREATE TABLE [CapsPay].[Aa_Ach_Standard_Entry_Class_Code]
 GO
 ALTER TABLE [CapsPay].[Aa_Ach_Standard_Entry_Class_Code] ADD CONSTRAINT [PK_Aa_Ach_Standard_Entry_Class_Code] PRIMARY KEY CLUSTERED  ([Ach_Standard_Entry_Class_Code_Id]) ON [PRIMARY]
 GO
-SET ANSI_NULLS ON;
-GO
-SET QUOTED_IDENTIFIER ON;
-GO
-CREATE TRIGGER [CapsPay].[utrig_Aa_Ach_Standard_Entry_Class_Code]
-ON [CapsPay].[Aa_Ach_Standard_Entry_Class_Code]
-AFTER UPDATE
-AS
-BEGIN
-SET NOCOUNT ON
-    INSERT INTO Caps_Pay_Payroll_History.HIST.Aa_Ach_Standard_Entry_Class_Code
-    (
-        Ach_Standard_Entry_Class_Code_Id,
-        Standard_Entry_Class_Code,
-        Description
-    )
-    SELECT dd.Ach_Standard_Entry_Class_Code_Id,
-           dd.Standard_Entry_Class_Code,
-           dd.Description
-    FROM Inserted id
-        INNER JOIN Deleted dd
-            ON id.Ach_Standard_Entry_Class_Code_Id = dd.Ach_Standard_Entry_Class_Code_Id
-    WHERE (
-              ISNULL(id.Standard_Entry_Class_Code, '') != ISNULL(dd.Standard_Entry_Class_Code, '')
-              OR ISNULL(id.Description, '') != ISNULL(dd.Description, '')
-          );
-END;
-GO
