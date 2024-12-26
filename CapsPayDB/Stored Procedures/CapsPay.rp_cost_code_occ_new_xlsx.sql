@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_cost_code_occ_new_XLSX] ( @P_Office_Id        INT,
+CREATE PROCEDURE [CapsPay].[rp_cost_code_occ_new_xlsx] ( @P_Office_Id        INT,
                                            @P_Client_Id        VARCHAR(MAX),
                                            @P_Project_Id       VARCHAR(MAX),
                                            @P_Invoice_Group_Id_From INT,
