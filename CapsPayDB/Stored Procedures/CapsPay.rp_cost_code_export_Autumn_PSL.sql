@@ -16,8 +16,8 @@ CREATE PROCEDURE [CapsPay].[rp_cost_code_export_Autumn_PSL]
 AS
 sproc:
 BEGIN
-    --DECLARE @P_Invoice_From VARCHAR(50) = 1001276025,
-    --        @P_Invoice_To VARCHAR(50) = 1001276025,
+    --DECLARE @P_Invoice_From VARCHAR(50) = 1001276083,
+    --        @P_Invoice_To VARCHAR(50) = 1001276083,
     --        @P_RptFmt VARCHAR(50),
     --        @P_User_Id BIGINT,
     --        @P_Eor BIGINT;
@@ -263,7 +263,8 @@ BEGIN
                AND cc.Is_Deleted = 0
                AND cc.Tk1_Val = ISNULL(tcf.Tk1_Val, '')
                AND cc.Cost_Code_Id = cgd.Cost_Code_Id
-    WHERE tcf.Is_Deleted = 0;
+    WHERE tcf.Is_Deleted = 0
+          AND ISNULL(tcf.Fringe_Amount, 0) != 0;
 
 
 
@@ -321,7 +322,8 @@ BEGIN
             ON cl.Eor_Id = cc.Eor_Id
                AND cc.Is_Deleted = 0
                AND cc.Tk1_Val = COALESCE(billing.Tk1_Val, '')
-    WHERE billing.Is_Deleted = 0;
+    WHERE billing.Is_Deleted = 0
+          AND ISNULL(billing.Amount, 0) != 0;
 
 
 
@@ -374,7 +376,8 @@ BEGIN
             ON cl.Eor_Id = cc.Eor_Id
                AND cc.Is_Deleted = 0
                AND cc.Tk1_Val = ISNULL(ded.Tk1_Val, '')
-    WHERE ded.Is_Deleted = 0;
+    WHERE ded.Is_Deleted = 0
+          AND ISNULL(ded.Amount, 0) != 0;
 
 
 
@@ -483,7 +486,8 @@ BEGIN
             ON cl.Eor_Id = cc.Eor_Id
                AND cc.Is_Deleted = 0
                AND cc.Tk1_Val = ISNULL(wc.Tk1_Val, '')
-    WHERE wc.Is_Deleted = 0;
+    WHERE wc.Is_Deleted = 0
+          AND ISNULL(wc.Amount, 0) != 0;
 
 
 
@@ -570,7 +574,7 @@ BEGIN
                a.Work_Start_Date,
                a.Work_End_Date,
                a.Pay_Type_Code,
-               SUM(a.Amount) AS Amount,
+               SUM(ISNULL(a.Amount, 0.00)) AS Amount,
                occ.Occ_Code AS occ,
                occ.Description AS occDescription,
                a.sort_order
@@ -630,11 +634,11 @@ BEGIN
                      FORMAT(DATEADD(DAY, 7 - DATEPART(WEEKDAY, @Pay_Date), @Pay_Date), 'MM/dd/yy')
                  ) AS date,
            'LABOR CLEARING, INCLUDES NON-TAX ITEMS' AS Pay_Type_Code,
-           SUM(a.Amount) AS amount,
+           SUM(ISNULL(a.Amount, 0.00)) AS amount,
            9 AS sort_order
     FROM #amount a
-        JOIN #timecards t
-            ON t.Timecard_Header_Id = a.Timecard_Header_Id
+    --JOIN #timecards t
+    --    ON t.Timecard_Header_Id = a.Timecard_Header_Id
     --JOIN #tmp_keys tmp
     --    ON t.Eor_Employee_Id = tmp.Eor_Employee_Id
     WHERE sort_order IN ( 1, 2, 3 );
@@ -647,37 +651,38 @@ BEGIN
     --                   FORMAT(DATEADD(DAY, 7 - DATEPART(WEEKDAY, @Pay_Date), @Pay_Date), 'MM/dd/yy')
     --               );
 
+    IF EXISTS (SELECT 1 FROM #amount WHERE sort_order NOT IN ( 1, 2, 3 ))
+    BEGIN
 
-
-    INSERT INTO #laborclearing
-    (
-        --Timecard_Header_Id,
-        Tk1_Val,
-        date,
-        Pay_Type_Code,
-        Amount,
-        sort_order
-    --Eor_Employee_Id
-    )
-    SELECT DISTINCT
-           '070-02' AS Tk1_Val,
-           CONCAT(
-                     'PAY PERIOD: ',
-                     FORMAT(DATEADD(DAY, - (DATEPART(WEEKDAY, @Pay_Date) - 1), @Pay_Date), 'MM/dd/yy'),
-                     ' ',
-                     '-',
-                     ' ',
-                     FORMAT(DATEADD(DAY, 7 - DATEPART(WEEKDAY, @Pay_Date), @Pay_Date), 'MM/dd/yy')
-                 ) AS date,
-           'FRINGE CLEARING' AS Pay_Type_Code,
-           SUM(a.Amount) AS amount,
-           9 AS sort_order
-    FROM #amount a
-        JOIN #timecards t
-            ON t.Timecard_Header_Id = a.Timecard_Header_Id
-    --JOIN #tmp_keys tmp
-    --    ON t.Eor_Employee_Id = tmp.Eor_Employee_Id
-    WHERE sort_order NOT IN ( 1, 2, 3 );
+        INSERT INTO #laborclearing
+        (
+            --Timecard_Header_Id,
+            Tk1_Val,
+            date,
+            Pay_Type_Code,
+            Amount,
+            sort_order
+        --Eor_Employee_Id
+        )
+        SELECT DISTINCT
+               '070-02' AS Tk1_Val,
+               CONCAT(
+                         'PAY PERIOD: ',
+                         FORMAT(DATEADD(DAY, - (DATEPART(WEEKDAY, @Pay_Date) - 1), @Pay_Date), 'MM/dd/yy'),
+                         ' ',
+                         '-',
+                         ' ',
+                         FORMAT(DATEADD(DAY, 7 - DATEPART(WEEKDAY, @Pay_Date), @Pay_Date), 'MM/dd/yy')
+                     ) AS date,
+               'FRINGE CLEARING' AS Pay_Type_Code,
+               SUM(ISNULL(a.Amount, 0.00)) AS amount,
+               9 AS sort_order
+        FROM #amount a
+        --JOIN #timecards t
+        --    ON t.Timecard_Header_Id = a.Timecard_Header_Id
+        --JOIN #tmp_keys tmp
+        --    ON t.Eor_Employee_Id = tmp.Eor_Employee_Id
+        WHERE sort_order NOT IN ( 1, 2, 3 );
     --GROUP BY CONCAT(
     --                   'PAY PERIOD: ',
     --                   FORMAT(DATEADD(DAY, - (DATEPART(WEEKDAY, @Pay_Date) - 1), @Pay_Date), 'MM/dd/yy'),
@@ -686,7 +691,7 @@ BEGIN
     --                   ' ',
     --                   FORMAT(DATEADD(DAY, 7 - DATEPART(WEEKDAY, @Pay_Date), @Pay_Date), 'MM/dd/yy')
     --               );
-
+    END;
 
     INSERT INTO #tresult
     (
@@ -781,7 +786,7 @@ BEGIN
            END AS [Work To],
            date AS [Date],
            UPPER(PayTypeCode) AS [Description],
-           Amount AS [AMOUNT]
+           ISNULL(Amount, 0.00) AS [AMOUNT]
     FROM #tresult
     ORDER BY sort_order ASC;
 END;
