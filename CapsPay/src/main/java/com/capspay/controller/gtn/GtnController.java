@@ -39,7 +39,6 @@ import javax.servlet.http.HttpSession;
 
 
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
-import com.capspay.utils.DateUtil;
 import org.apache.commons.lang3.StringUtils;
 
 import org.apache.poi.util.IOUtils;
@@ -1186,7 +1185,6 @@ public class GtnController  extends ErrorHandlingController {
 		DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
 		LocalDate date = LocalDate.now();
 		String invGroups = "";
-		String payDate = "";
 		for (PreInvoiceAuditDto invoiceGroupDto : invoiceGroupList) {
 			invGroups += invoiceGroupDto.getInvoiceGroupId() + ",";
 		}
@@ -1247,10 +1245,6 @@ public class GtnController  extends ErrorHandlingController {
 					)) {
 						logger.info("gtnController -> inside queue loop before updating status to QUEUE");
 						invGroupIds.add(preInvoiceAuditDto.getInvoiceGroupId());
-						if (StringUtils.isBlank(preInvoiceAuditDto.getPayDate()) || DateUtil.parseDate(preInvoiceAuditDto.getPayDate()).before(DateUtil.getFullDate())) {
-							payDate = DateUtil.getCurrentDate();
-						}
-						preInvoiceAuditDto.setPayDate(payDate);
 						submitReportService.updateInvoiceStatusAsQueue(invGroupIds, false, invoiceGroupList.get(0).getUpdateUser(), ProcessTypeEnum.INVOICE);
 						invGroupIds.clear();
 						gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, preInvoiceAuditDto.getInvoiceGroupId() + "", "");
