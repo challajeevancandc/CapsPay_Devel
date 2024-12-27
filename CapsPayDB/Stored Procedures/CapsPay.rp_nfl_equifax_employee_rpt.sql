@@ -8,7 +8,11 @@ Begin
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED; 
 
---Droping Temp Tabels 
+-- EMPLOYEE INFORMATION
+
+--exec Capspay.rp_nfl_equifax_employee_rpt
+
+--Droping Temp Tables 
 IF OBJECT_ID('tempdb..#projinfo') IS NOT NULL
 DROP TABLE #projinfo
 IF OBJECT_ID('tempdb..#empinfo') IS NOT NULL
@@ -25,8 +29,6 @@ IF OBJECT_ID('tempdb..#tt') IS NOT NULL
 DROP TABLE #tt
 IF OBJECT_ID('tempdb..#Jt') IS NOT NULL
 DROP TABLE #jt
-
--- EMPLOYEE INFORMATION
 
 SELECT
 	ssn
@@ -56,7 +58,7 @@ SELECT
 INTO #empinfo
 FROM
 (
-SELECT DISTINCT
+	SELECT DISTINCT
 	ps_ps.Eor_Employee_Id
 	,mast.SSN
 	,CASE
@@ -372,19 +374,19 @@ INNER JOIN
 		AND pr_ig.is_error = 0
 		AND pr_ig.is_sent_to_accounting = 1
 INNER JOIN
-	CapsPay.Tc_Timecard_Header tched	ON ps_ps.Pay_Sheet_id = tched.Pay_Sheet_Id
+	CapsPay.Tc_Timecard_Header tched ON ps_ps.Pay_Sheet_id = tched.Pay_Sheet_Id
 										and tched.Is_Deleted = 0
 INNER JOIN
-	CapsPay.vw_tc_timecard_gross tcgross	ON tched.Timecard_Header_Id = tcgross.Timecard_Header_Id
+	CapsPay.vw_tc_timecard_gross tcgross ON tched.Timecard_Header_Id = tcgross.Timecard_Header_Id
 										and tcgross.is_deleted = 0
 INNER JOIN
-	CapsPay.Cl_Client cl_c				ON pr_ig.Client_Id = cl_c.Client_Id
+	CapsPay.Cl_Client cl_c ON pr_ig.Client_Id = cl_c.Client_Id
 INNER JOIN
-	CapsPay.Cl_Project cl_p				ON pr_ig.Project_Id = cl_p.Project_Id
+	CapsPay.Cl_Project cl_p ON pr_ig.Project_Id = cl_p.Project_Id
 INNER JOIN
 	CapsPay.Eo_Eor_Employee eo_emp ON ps_ps.Eor_Employee_Id = eo_emp.Eor_Employee_Id
 INNER JOIN	
-	CapsPay.Eo_Eor_Employee_Master mast		on eo_emp.Eor_Employee_Master_Id = mast.Eor_Employee_Master_Id
+	CapsPay.Eo_Eor_Employee_Master mast ON eo_emp.Eor_Employee_Master_Id = mast.Eor_Employee_Master_Id
 INNER JOIN
 	#enddate ON ps_ps.Eor_Employee_Id = #enddate.Eor_Employee_Id
 		AND tcgross.work_end_date = #enddate.wrkendd
@@ -424,7 +426,7 @@ SELECT
 	,#calcrate.payrate
 	,#calcrate.paytype
 	,#empinfo.pay_frequency
-	,replace(#empinfo.Addr_Line_1,',','') address_1
+	,replace(#empinfo.Addr_Line_1,',','') as address_1
 	,#empinfo.Addr_Line_1 as address_2
 	,#empinfo.city
 	,#empinfo.state
@@ -464,12 +466,13 @@ delete from #finalemployee where row = 2
 
 
 set nocount on
+
 -- CSV FORMATTING
 SELECT distinct
 	'119' AS 'COCODE'
 	--,'CAPS' AS 'DataSource'
-	,'320047964' AS 'FEIN' -- Equifax to provide code
 	,ssn AS 'SSN'
+	,'320047964' AS 'FEIN' -- Equifax to provide code
 	,ideor_employee AS 'EmployeeID'
 	--,'' AS 'AssignmentId'
 	--,billingcode AS 'BillingCode'
@@ -482,7 +485,7 @@ SELECT distinct
 	,first_name AS 'FirstName'	
 	,last_name AS 'LastName'
 	,middle_initial AS 'MiddleName'
-	,left(payrate,5) AS 'PayRate'
+	,payrate AS 'PayRate'  --left(payrate,5) 
 	,paytype AS 'PayType'
 	,pay_frequency AS 'PayCycleFrequency'
 	,address_1 AS 'HomeAddressLine1'
@@ -492,7 +495,7 @@ SELECT distinct
 	,zip AS 'HomeAddressZIP'
 	,country AS 'HomeAddressCountry'
 	,email AS 'NotificationEmail'
-	,birth_date AS 'DateOfBirth'
+	,convert(varchar(10),birth_date,101) AS 'DateOfBirth'
 	,gender AS 'Gender'
 	,union_id AS 'UnionAffiliation'
 	,'Part Time' AS 'EmployeeClassCode'
@@ -526,7 +529,7 @@ FROM
 	join #jt on #finalemployee.ideor_employee=#jt.Eor_Employee_Id
 
 
---Droping Temp Tabels 
+--Droping Temp Tables 
 IF OBJECT_ID('tempdb..#projinfo') IS NOT NULL
 DROP TABLE #projinfo
 IF OBJECT_ID('tempdb..#empinfo') IS NOT NULL
