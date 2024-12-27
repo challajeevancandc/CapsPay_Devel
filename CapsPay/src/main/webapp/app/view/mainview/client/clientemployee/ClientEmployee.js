@@ -185,6 +185,9 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployee', {
 										var str='';
 										if(view1.getRecord(tip.triggerElement).get('amEmployeeNumber')!==null && view1.getRecord(tip.triggerElement).get('amEmployeeNumber')!=='' && view1.getRecord(tip.triggerElement).get('amEmployeeNumber')!==undefined){
 											str=view1.getRecord(tip.triggerElement).get('amEmployeeNumber');
+											if(str!=='' && str!==null && str!==undefined && str.includes('X')){
+												str=view1.getRecord(tip.triggerElement).get('tempAmEmployeeNumber');
+											}
 											while (pos < str.length) {
 												ostr = ostr + String.fromCharCode(key ^ str.charCodeAt(pos));
 												pos += 1;

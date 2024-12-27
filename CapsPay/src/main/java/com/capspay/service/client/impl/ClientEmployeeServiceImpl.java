@@ -66,7 +66,10 @@ public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility
 		try {
 			ClientEmployee clientEmployee = new ClientEmployee();
 			Long inUseBatchId = 0L;
-		
+			clientEmployeeDto.setSscn(CommonUtil.Decrypt(clientEmployeeDto.getSscn()));
+			if(clientEmployeeDto.getAmEmployeeNumber()!=null && !clientEmployeeDto.getAmEmployeeNumber().isEmpty()) {
+				clientEmployeeDto.setAmEmployeeNumber(CommonUtil.Decrypt(clientEmployeeDto.getAmEmployeeNumber()));
+			}
 			// Concurrency Control
 			if (clientEmployeeDto.getClientEmployeeId() != null && clientEmployeeDto.getClientEmployeeId() > 0) {
 				clientEmployee = getEntityById(ClientEmployee.class, clientEmployeeDto.getClientEmployeeId());

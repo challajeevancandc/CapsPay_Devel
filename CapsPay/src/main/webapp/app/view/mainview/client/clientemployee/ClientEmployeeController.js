@@ -14,6 +14,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 	originalAmEmployeeNumber:'',
 	amSsnCursorPosition:-1,
     isregexFlag:false,
+	isSsnValid: false,
 	populateClientEmployeeListBasedUponClient : function(component, eOpts) {
 		var me = this;
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
@@ -66,11 +67,10 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 		formFieldValues.clientId = clientHeaderCmb.getValue();
 		formFieldValues.userId = Helper.getLoginData().userId;
 		if (me.clientEmployeeValid()) {
-			me.sscn=me.originalSsn;
-			formFieldValues.sscn = me.sscn;
+			formFieldValues.sscn = me.encryptData(me.originalSsn);
 			formFieldValues.ssn='';
 			if(formFieldValues.amEmployeeNumber!=null && formFieldValues.amEmployeeNumber!=''){
-				formFieldValues.amEmployeeNumber=me.originalAmEmployeeNumber;
+				formFieldValues.amEmployeeNumber=me.encryptData(me.originalAmEmployeeNumber);
 			}else if(formFieldValues.amEmployeeNumber==null || formFieldValues.amEmployeeNumber==''){
 				formFieldValues.amEmployeeNumber='';
 			}
@@ -127,12 +127,10 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 				selectedRecord.data.sscn=selectedRecord.data.maskedSsn;
 			}
 
-			if(selectedRecord.data.amEmployeeNumber!=undefined && selectedRecord.data.amEmployeeNumber!='' && selectedRecord.data.amEmployeeNumber.includes('X')){
-				selectedRecord.data.amEmployeeNumber=selectedRecord.data.maskedAmEmployeeNumber;
-			}else{
+			if(selectedRecord.data.amEmployeeNumber === undefined || selectedRecord.data.amEmployeeNumber ==='' || !selectedRecord.data.amEmployeeNumber.includes('X')){
 				selectedRecord.data.tempAmEmployeeNumber=selectedRecord.data.amEmployeeNumber;
-				selectedRecord.data.amEmployeeNumber=selectedRecord.data.maskedAmEmployeeNumber;
 			}
+			selectedRecord.data.amEmployeeNumber=selectedRecord.data.maskedAmEmployeeNumber.length==11 ?selectedRecord.data.maskedAmEmployeeNumber :"";
 			currentForm.loadRecord(selectedRecord);
 		} else {
 			eorEmployeeBn.disable();
@@ -222,6 +220,9 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 			var index = match.index + 1;
 			me.originalSsn=me.originalSsn.slice(0, index) + number+me.originalSsn.slice(index+1);
 			me.isregexFlag=true;
+		}else if(match==null && /^\d/.test(myString.at(0))){
+			me.originalSsn=myString.at(0)+me.originalSsn.slice(1);
+			me.isregexFlag=true;
 		}else{
 			me.isregexFlag=false;
 		}
@@ -252,6 +253,9 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 				 me.cursorPosition=me.cursorPosition-2;
 			 }
 			 me.originalSsn=me.originalSsn.slice(0, me.cursorPosition-1) + field.actualValue.slice(-1)+me.originalSsn.slice(me.cursorPosition);
+			 if(field.rawValue.length==11){
+				 field.setRawValue(field.rawValue.replace(field.rawValue.at(7),me.originalSsn.at(5)));
+			 }
 		}
 	},
 	getCursorPosition: function (event) {
@@ -268,6 +272,20 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 	},
 	amSsnChange : function (field, newValue, oldValue) {
 		const me=this;
+		var myString = field.rawValue.substring(0, 8).replaceAll('-', '');
+		var regex = /X(\d+)X/g;
+		var match = regex.exec(myString);
+		if (match) {
+			var number = match[1];
+			var index = match.index + 1;
+			me.originalAmEmployeeNumber=me.originalAmEmployeeNumber.slice(0, index) + number+me.originalAmEmployeeNumber.slice(index+1);
+			me.isSsnValid=true;
+		}else if(match==null && /^\d/.test(myString.at(0))){
+			me.originalAmEmployeeNumber=myString.at(0)+me.originalAmEmployeeNumber.slice(1);
+			me.isSsnValid=true;
+		}else{
+			me.isSsnValid=false;
+		}
 		if (field.rawValue.length == 3 || field.rawValue.length == 6) {
 			me.lookupReference('amEmployeeNumber').setValue(field.rawValue + '-');
 		}
@@ -285,10 +303,10 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 		var me=this;
 		me.getDeletedIndex1(field);
 		field.originalValue = field.getValue().replace(/\D/g, ''); // Update original SSN on keyup
-		if(field.originalValue!='' && field.originalValue.length==4){
+		if(!me.isSsnValid && field.originalValue!='' && field.originalValue.length==4){
 			me.originalAmEmployeeNumber=me.originalAmEmployeeNumber.substring(0,5)+field.originalValue;
 		}
-		else if(field.actualValue!='' && field.rawValue.length<=7){
+		else if(!me.isSsnValid && field.actualValue!='' && field.rawValue.length<=7){
 			if(me.amSsnCursorPosition==4 || me.amSsnCursorPosition==5){
 				me.amSsnCursorPosition=me.amSsnCursorPosition-1;
 			}else if(me.amSsnCursorPosition==7){

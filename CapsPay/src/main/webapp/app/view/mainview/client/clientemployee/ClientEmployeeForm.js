@@ -34,18 +34,6 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeForm', {
 		hidden : true,
 		name : 'updateCount'
 	},
-		{
-		xtype: 'customtextfield',
-		fieldLabel: 'originalSsn',
-		hidden: true,
-		name: 'originalSsn'
-		},
-		{
-		xtype: 'customtextfield',
-		fieldLabel: 'originalAmEmployeeNumber',
-		hidden: true,
-		name: 'originalAmEmployeeNumber'
-		},
 	/* end */
 	{
 		xtype : 'customtextfield',
