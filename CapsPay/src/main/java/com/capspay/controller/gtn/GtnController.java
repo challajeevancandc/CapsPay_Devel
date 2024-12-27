@@ -580,6 +580,7 @@ public class GtnController  extends ErrorHandlingController {
 								invoiceGroupData.setStatus(GtnConstants.PROCESSED);
 								invoiceGroupData.setIsChecksPrinted(1);
 								invoiceGroupData.setIsReadyToPrint(0);
+								invoiceGroupData.setOfficeId(printJobs.get(0).getOfficeId());
 								invoiceGroupData.setUpdatedOn(new Date());
 							}
 							preInvoiceAuditService.saveOrUpdateInvoiceGroup(invoiceGroupData);
