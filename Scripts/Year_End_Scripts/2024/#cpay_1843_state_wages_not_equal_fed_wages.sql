@@ -465,6 +465,31 @@ CREATE INDEX ixfed
     ON #fedwages (Check_Number, Ssn, Pay_Sheet_Id);
 
 
+DROP TABLE IF EXISTS #statewagesbytimecard;
+SELECT
+        tch.Check_Number,
+        tch.Ssn,
+        tax.State,
+		tax.Timecard_Header_Id,
+        SUM(tax.Amount_Calculated_On) AS stagewages,
+        tch.Pay_Sheet_Id
+INTO    #statewagesbytimecard
+FROM
+        #tch               tch
+    JOIN
+        CapsPay.Ps_Eor_Tax tax
+            ON tax.Timecard_Header_Id = tch.Timecard_Header_Id
+               AND tax.Is_Deleted = 0
+WHERE
+        tax.Tax_Type LIKE '%-SIT-%'
+        AND tax.Tax_Type NOT LIKE '%-SIT-CORP%'
+GROUP BY
+        tch.Check_Number,
+        tch.Ssn,
+        tch.Pay_Sheet_Id,tax.Timecard_Header_Id,
+        tax.State;
+
+
 DROP TABLE IF EXISTS #statewages;
 SELECT
         tch.Check_Number,
@@ -1159,8 +1184,9 @@ AS (   SELECT  DISTINCT
                #gross      g
                    ON g.pay_sheet_id = e.Pay_Sheet_Id
            LEFT JOIN
-               #statewages s
+               #statewagesbytimecard s
                    ON s.Pay_Sheet_Id = g.pay_sheet_id
+				   and s.Timecard_Header_Id=g.timecard_header_id
                       AND g.work_state = s.State
 			LEFT JOIN #401ks125 wg401s ON wg401s.pay_sheet_id = g.pay_sheet_id
 			AND wg401s.timecard_header_id = g.timecard_header_id
@@ -1225,8 +1251,6 @@ FROM
 
 
 			   /*
-
-
 INSERT INTO CapsPay.Ps_Eor_Tax
     (
         Timecard_Header_Id,
