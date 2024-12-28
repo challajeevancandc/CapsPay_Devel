@@ -111,7 +111,6 @@ CREATE TABLE #gross
         is_foreign_work_location BIT
     );
 
-
 DROP TABLE IF EXISTS #gross_details;
 CREATE TABLE #gross_details
     (
@@ -384,7 +383,6 @@ CREATE INDEX ixgrossstate
     ON #gross (timecard_header_id, pay_sheet_id, work_state)
     INCLUDE (gross);
 
-
 INSERT INTO #gross_aggregated
     (
         timecard_header_id,
@@ -434,7 +432,25 @@ CREATE INDEX ixgrossstate
     ON #gross_aggregated (timecard_header_id, pay_sheet_id, work_state)
     INCLUDE (gross);
 
-
+DROP TABLE IF EXISTS #gross_aggregated_by_timecard;
+CREATE TABLE #gross_aggregated_by_timecard
+    (
+        timecard_header_id   BIGINT,
+        pay_sheet_id         BIGINT,
+        gross                DECIMAL(36, 2),
+        check_number         BIGINT
+    );
+	
+INSERT INTO #gross_aggregated_by_timecard
+    (
+        timecard_header_id,
+        pay_sheet_id,
+        gross,
+        check_number
+    )
+SELECT timecard_header_id,pay_sheet_id,SUM(gross) AS timecardGross,check_number
+FROM #gross_aggregated
+GROUP BY timecard_header_id,pay_sheet_id,check_number
 
 DROP TABLE IF EXISTS #fedwages;
 SELECT
@@ -1171,27 +1187,31 @@ INSERT INTO #ps_eor_tax
                            AND pt.Tax_Type LIKE '%-SIT-%'
                            AND pt.Symmetry_Id > 0;
 						
-;WITH scenario4
-AS (   SELECT  DISTINCT
+;WITH 
+scenario4
+AS (    SELECT  DISTINCT
                g.pay_sheet_id,
                g.timecard_header_id,
                g.work_state,
-			   
-               (g.gross-ISNULL((CASE WHEN g.work_state NOT IN('PA','NJ') and wg401s.is_401k=1 THEN wg401s.amount ELSE 0 END),0)-ISNULL((CASE WHEN is_s125=1 THEN wg401s.amount ELSE 0 END),0))-ISNULL(s.stagewages,0) AS amount_calculated_on
+               (g.gross-(g.gross/gt.gross)*ISNULL((CASE WHEN g.work_state NOT IN('PA','NJ') and wg401s.is_401k=1 THEN wg401s.amount ELSE 0 END),0)-ISNULL((CASE WHEN s125.is_s125=1 THEN s125.amount ELSE 0 END),0))-ISNULL(s.stagewages,0) AS amount_calculated_on
        FROM
                #employees  e
            JOIN
                #gross      g
                    ON g.pay_sheet_id = e.Pay_Sheet_Id
+			join #gross_aggregated_by_timecard gt ON gt.timecard_header_id = g.timecard_header_id
            LEFT JOIN
                #statewagesbytimecard s
                    ON s.Pay_Sheet_Id = g.pay_sheet_id
-				   and s.Timecard_Header_Id=g.timecard_header_id
                       AND g.work_state = s.State
+					  and s.Timecard_Header_Id=g.timecard_header_id
 			LEFT JOIN #401ks125 wg401s ON wg401s.pay_sheet_id = g.pay_sheet_id
-			AND wg401s.timecard_header_id = g.timecard_header_id
+			AND wg401s.timecard_header_id = g.timecard_header_id AND wg401s.is_401k=1
+			LEFT JOIN #401ks125 s125 ON s125.pay_sheet_id = g.pay_sheet_id
+			AND s125.timecard_header_id = g.timecard_header_id
+			 AND s125.is_s125=1
        WHERE
-               e.stateFedWageMatch = 0
+               e.stateFedWageMatch = 0 
                AND e.fed_wages != e.state_wages)
 INSERT INTO #ps_eor_tax
     (
@@ -1251,6 +1271,8 @@ FROM
 
 
 			   /*
+
+
 INSERT INTO CapsPay.Ps_Eor_Tax
     (
         Timecard_Header_Id,
