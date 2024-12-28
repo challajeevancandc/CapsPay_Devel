@@ -8,7 +8,8 @@ CREATE TABLE #ps_eor_tax
         amount_calculated_on DECIMAL(36, 2),
         tax_type_id          INT,
         tax_type             VARCHAR(1000),
-        work_state           VARCHAR(2)
+        work_state           VARCHAR(2),
+        rownum               INT
     );
 
 DROP TABLE IF EXISTS #hasnoswtstates;
@@ -839,7 +840,8 @@ FROM
         #statebycheck2 statewage
             ON statewage.Pay_Sheet_Id = fed.Pay_Sheet_Id
 WHERE
-        ISNULL(fed.f, 0.00) = ISNULL(statewage.statewages, 0.00);
+        ISNULL(fed.f, 0.00) = ISNULL(statewage.statewages, 0.00)
+        AND stateFedWageMatch = 0;
 
 
 UPDATE
@@ -928,14 +930,7 @@ INSERT #ps_eor_tax
        WHERE
                fedWageMatch = 0
                AND emp.taxable_wages != 0
-               AND emp.isfedwithholded = 1
-               /*excluded below check as s125 wages are in negative*/
-               AND emp.taxable_wages >= ISNULL(emp.taxable_wages, 0.00)
-                                        - IIF(emp.work_states LIKE '%PA%' OR emp.work_states LIKE '%NJ%',
-                                          0.00,
-                                          ISNULL(wages401k, 0.00)) - ISNULL(s125_wages, 0.00)
-
-
+               AND NOT (emp.s125_wages < 0)
 
 /*
 --oustanding notmatching checks
@@ -945,10 +940,6 @@ INSERT #ps_eor_tax
 
 
 */
-
-
-
-
 
 
 /*
@@ -1031,68 +1022,7 @@ INSERT #ps_eor_tax
                       AND pt.Symmetry_Id > 0
                       AND pt.Tax_Type NOT LIKE '%-SIT-CORP%'
 
-/*
-INSERT INTO CapsPay.Ps_Eor_Tax
-    (
-        Timecard_Header_Id,
-        Tax_Type_Id,
-        State_W4_Effective_Date,
-        Is_Employee_Tax,
-        Is_Supplemental_Pay,
-        Is_Pending,
-        Country,
-        State,
-        Amount,
-        Amount_Calculated_On,
-        Taxable_Amount,
-        Tax_Rate,
-        Geocode,
-        Pay_Year_Month,
-        Orig_Pay_Year_Month,
-        Tax_Type,
-        Is_Deleted,
-        Update_Count,
-        Created_On,
-        Updated_On,
-        Updated_By,
-        Timecard_Header_Void_Id,
-        Is_Courtesy_Tax,
-        Is_Tax_Relief
-    )
 
-SELECT DISTINCT tax.Timecard_Header_Id,
-        tax.Tax_Type_Id,
-        NULL AS State_W4_Effective_Date,
-        1 AS Is_Employee_Tax,
-        0 AS Is_Supplemental_Pay,
-        0 AS Is_Pending,
-        'US' AS Country,
-        tax.work_state State,
-        0 AS Amount,
-        tax.amount_calculated_on Amount_Calculated_On,
-        0 AS Taxable_Amount,
-        0 AS Tax_Rate,
-        NULL AS Geocode,
-        ps.Pay_Year_Month AS Pay_Year_Month,
-        ps.Pay_Year_Month AS Orig_Pay_Year_Month,
-        tax.tax_type AS Tax_Type,
-        0 AS Is_Deleted,
-        0 AS Update_Count,
-        GETDATE() AS Created_On,
-        GETDATE() AS Updated_On,
-        10347 AS Updated_By,
-        NULL AS Timecard_Header_Void_Id,
-        0 AS Is_Courtesy_Tax,
-        0 AS Is_Tax_Relief
-FROM #ps_eor_tax tax
-JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tax.pay_sheet_id and ps.Is_Deleted=0
-JOIN #employees emp ON tax.pay_sheet_id=emp.Pay_Sheet_Id AND emp.stateFedWageMatch=0
-
-UPDATE emp SET emp.stateFedWageMatch=1
-FROM #ps_eor_tax tax
-JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tax.pay_sheet_id and ps.Is_Deleted=0
-JOIN #employees emp ON tax.pay_sheet_id=emp.Pay_Sheet_Id AND emp.stateFedWageMatch=0
-*/
 /*
 --match these two
     SELECT *--,IIF(fed_wages=(state_wages-wages401k-s125_wages),'Yes','NO') AS matchesafterpretaxwages
@@ -1167,69 +1097,6 @@ INSERT INTO #ps_eor_tax
             WHERE
                     g.work_state = sw.State
 
-/*
-INSERT INTO CapsPay.Ps_Eor_Tax
-    (
-        Timecard_Header_Id,
-        Tax_Type_Id,
-        State_W4_Effective_Date,
-        Is_Employee_Tax,
-        Is_Supplemental_Pay,
-        Is_Pending,
-        Country,
-        State,
-        Amount,
-        Amount_Calculated_On,
-        Taxable_Amount,
-        Tax_Rate,
-        Geocode,
-        Pay_Year_Month,
-        Orig_Pay_Year_Month,
-        Tax_Type,
-        Is_Deleted,
-        Update_Count,
-        Created_On,
-        Updated_On,
-        Updated_By,
-        Timecard_Header_Void_Id,
-        Is_Courtesy_Tax,
-        Is_Tax_Relief
-    )
-
-SELECT DISTINCT tax.Timecard_Header_Id,
-        tax.Tax_Type_Id,
-        NULL AS State_W4_Effective_Date,
-        1 AS Is_Employee_Tax,
-        0 AS Is_Supplemental_Pay,
-        0 AS Is_Pending,
-        'US' AS Country,
-        tax.work_state State,
-        0 AS Amount,
-        tax.amount_calculated_on Amount_Calculated_On,
-        0 AS Taxable_Amount,
-        0 AS Tax_Rate,
-        NULL AS Geocode,
-        ps.Pay_Year_Month AS Pay_Year_Month,
-        ps.Pay_Year_Month AS Orig_Pay_Year_Month,
-        tax.tax_type AS Tax_Type,
-        0 AS Is_Deleted,
-        0 AS Update_Count,
-        GETDATE() AS Created_On,
-        GETDATE() AS Updated_On,
-        10347 AS Updated_By,
-        NULL AS Timecard_Header_Void_Id,
-        0 AS Is_Courtesy_Tax,
-        0 AS Is_Tax_Relief
-FROM #ps_eor_tax tax
-JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tax.pay_sheet_id and ps.Is_Deleted=0
-JOIN #employees emp ON tax.pay_sheet_id=emp.Pay_Sheet_Id AND emp.stateFedWageMatch=0
-
-UPDATE emp SET emp.stateFedWageMatch=1
-FROM #ps_eor_tax tax
-JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tax.pay_sheet_id and ps.Is_Deleted=0
-JOIN #employees emp ON tax.pay_sheet_id=emp.Pay_Sheet_Id AND emp.stateFedWageMatch=0
-*/
-
 
 /*
 SELECT *
@@ -1242,15 +1109,13 @@ AND wages401k=0 AND s125_wages=0 AND state_wages=0
 
 
 
-;
-WITH scenario3
+;WITH scenario3
 AS (   SELECT
            *
        FROM
            #employees
        WHERE
            stateFedWageMatch = 0
-           AND Eor_Id = 1
            AND wages401k = 0
            AND s125_wages = 0
            AND state_wages = 0)
@@ -1279,9 +1144,89 @@ INSERT INTO #ps_eor_tax
                     CapsPay.Pr_Tax_Type pt
                         ON g.work_state = pt.State
                            AND pt.Tax_Type LIKE '%-SIT-%'
-                           AND pt.Symmetry_Id > 0
+                           AND pt.Symmetry_Id > 0;
+						
+;WITH scenario4
+AS (   SELECT  DISTINCT
+               g.pay_sheet_id,
+               g.timecard_header_id,
+               g.work_state,
+			   
+               (g.gross-ISNULL((CASE WHEN g.work_state NOT IN('PA','NJ') and wg401s.is_401k=1 THEN wg401s.amount ELSE 0 END),0)-ISNULL((CASE WHEN is_s125=1 THEN wg401s.amount ELSE 0 END),0))-ISNULL(s.stagewages,0) AS amount_calculated_on
+       FROM
+               #employees  e
+           JOIN
+               #gross      g
+                   ON g.pay_sheet_id = e.Pay_Sheet_Id
+           LEFT JOIN
+               #statewages s
+                   ON s.Pay_Sheet_Id = g.pay_sheet_id
+                      AND g.work_state = s.State
+			LEFT JOIN #401ks125 wg401s ON wg401s.pay_sheet_id = g.pay_sheet_id
+			AND wg401s.timecard_header_id = g.timecard_header_id
+       WHERE
+               e.stateFedWageMatch = 0
+               AND e.fed_wages != e.state_wages)
+INSERT INTO #ps_eor_tax
+    (
+        pay_sheet_id,
+        timecard_header_id,
+        amount_calculated_on,
+        tax_type_id,
+        tax_type,
+        work_state
+    )
+            SELECT  DISTINCT
+                    s3.pay_sheet_id,
+                    s3.timecard_header_id,
+                    s3.amount_calculated_on AS amount_calculated_on,
+                    pt.Tax_Type_Id,
+                    pt.Tax_Type,
+                    s3.work_state
+            FROM
+                    scenario4           s3
+                JOIN
+                    CapsPay.Pr_Tax_Type pt
+                        ON s3.work_state = pt.State
+                           AND pt.Tax_Type LIKE '%-SIT-%'
+                           AND pt.Symmetry_Id > 0;
 
-/*
+
+WITH rownum
+AS (   SELECT
+           tax.pay_sheet_id,
+           tax.timecard_header_id,
+           tax.amount_calculated_on,
+           tax.tax_type_id,
+           tax.tax_type,
+           tax.work_state,
+           ROW_NUMBER() OVER (PARTITION BY
+                                  pay_sheet_id,
+                                  timecard_header_id,
+                                  tax_type_id,
+                                  work_state
+                              ORDER BY
+                                  tax.amount_calculated_on
+                             ) AS rownum
+       FROM
+           #ps_eor_tax tax)
+UPDATE
+        tax
+SET
+        tax.rownum = rownum.rownum
+FROM
+        #ps_eor_tax tax
+    JOIN
+        rownum
+            ON rownum.pay_sheet_id = tax.pay_sheet_id
+               AND rownum.tax_type_id = tax.tax_type_id
+               AND rownum.timecard_header_id = tax.timecard_header_id
+               AND rownum.work_state = tax.work_state;
+
+
+			   /*
+
+
 INSERT INTO CapsPay.Ps_Eor_Tax
     (
         Timecard_Header_Id,
@@ -1309,84 +1254,55 @@ INSERT INTO CapsPay.Ps_Eor_Tax
         Is_Courtesy_Tax,
         Is_Tax_Relief
     )
-
-SELECT DISTINCT tax.Timecard_Header_Id,
-        tax.Tax_Type_Id,
-        NULL AS State_W4_Effective_Date,
-        1 AS Is_Employee_Tax,
-        0 AS Is_Supplemental_Pay,
-        0 AS Is_Pending,
-        'US' AS Country,
-        tax.work_state State,
-        0 AS Amount,
-        tax.amount_calculated_on Amount_Calculated_On,
-        0 AS Taxable_Amount,
-        0 AS Tax_Rate,
-        NULL AS Geocode,
-        ps.Pay_Year_Month AS Pay_Year_Month,
-        ps.Pay_Year_Month AS Orig_Pay_Year_Month,
-        tax.tax_type AS Tax_Type,
-        0 AS Is_Deleted,
-        0 AS Update_Count,
-        GETDATE() AS Created_On,
-        GETDATE() AS Updated_On,
-        10347 AS Updated_By,
-        NULL AS Timecard_Header_Void_Id,
-        0 AS Is_Courtesy_Tax,
-        0 AS Is_Tax_Relief
-FROM #ps_eor_tax tax
-JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tax.pay_sheet_id and ps.Is_Deleted=0
-JOIN #employees emp ON tax.pay_sheet_id=emp.Pay_Sheet_Id AND emp.stateFedWageMatch=0
-
-UPDATE emp SET emp.stateFedWageMatch=1
-FROM #ps_eor_tax tax
-JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tax.pay_sheet_id and ps.Is_Deleted=0
-JOIN #employees emp ON tax.pay_sheet_id=emp.Pay_Sheet_Id AND emp.stateFedWageMatch=0
-*/
-
-
-
-
-;
-WITH scenario4
-AS (   SELECT  DISTINCT
-               g.pay_sheet_id,
-               g.timecard_header_id,
-               g.work_state,
-               e.fed_wages - e.state_wages AS amount_calculated_on
-       FROM
-               #employees  e
-           JOIN
-               #gross      g
-                   ON g.pay_sheet_id = e.Pay_Sheet_Id
-           JOIN
-               #statewages s
-                   ON s.Pay_Sheet_Id = g.pay_sheet_id
-                      AND g.work_state = s.State
-       WHERE
-               stateFedWageMatch = 0
-               AND Eor_Id = 1
-               AND fed_wages != state_wages)
-INSERT INTO #ps_eor_tax
-    (
-        pay_sheet_id,
-        timecard_header_id,
-        amount_calculated_on,
-        tax_type_id,
-        tax_type,
-        work_state
-    )
-            SELECT  DISTINCT
-                    s3.pay_sheet_id,
-                    s3.timecard_header_id,
-                    s3.amount_calculated_on AS amount_calculated_on,
-                    pt.Tax_Type_Id,
-                    pt.Tax_Type,
-                    s3.work_state
+            SELECT
+                    MAX(tax.timecard_header_id) AS Timecard_Header_Id,
+                    tax.tax_type_id,
+                    NULL                        AS State_W4_Effective_Date,
+                    1                           AS Is_Employee_Tax,
+                    0                           AS Is_Supplemental_Pay,
+                    0                           AS Is_Pending,
+                    'US'                        AS Country,
+                    tax.work_state              State,
+                    0                           AS Amount,
+                    tax.amount_calculated_on    Amount_Calculated_On,
+                    0                           AS Taxable_Amount,
+                    0                           AS Tax_Rate,
+                    NULL                        AS Geocode,
+                    ps.Pay_Year_Month           AS Pay_Year_Month,
+                    ps.Pay_Year_Month           AS Orig_Pay_Year_Month,
+                    tax.tax_type                AS Tax_Type,
+                    0                           AS Is_Deleted,
+                    0                           AS Update_Count,
+                    GETDATE()                   AS Created_On,
+                    GETDATE()                   AS Updated_On,
+                    10347                       AS Updated_By,
+                    NULL                        AS Timecard_Header_Void_Id,
+                    0                           AS Is_Courtesy_Tax,
+                    0                           AS Is_Tax_Relief
             FROM
-                    scenario4           s3
+                    #ps_eor_tax          tax
                 JOIN
-                    CapsPay.Pr_Tax_Type pt
-                        ON s3.work_state = pt.State
-                           AND pt.Tax_Type LIKE '%-SIT-%'
-                           AND pt.Symmetry_Id > 0;
+                    CapsPay.Ps_Pay_Sheet ps
+                        ON ps.Pay_Sheet_Id = tax.pay_sheet_id
+                           AND ps.Is_Deleted = 0
+                JOIN
+                    #employees           emp
+                        ON tax.pay_sheet_id = emp.Pay_Sheet_Id
+                           AND
+                               (
+                                   emp.fedWageMatch = 0
+                                   OR emp.stateFedWageMatch = 0
+                               )
+            WHERE
+                    tax.rownum = 1
+					and tax.amount_calculated_on!=0
+            GROUP BY
+                    tax.tax_type_id,
+                    tax.work_state,
+                    tax.amount_calculated_on,
+                    ps.Pay_Year_Month,
+                    ps.Pay_Year_Month,
+                    tax.tax_type,
+                    ps.Pay_Sheet_Id;
+					
+					*/
