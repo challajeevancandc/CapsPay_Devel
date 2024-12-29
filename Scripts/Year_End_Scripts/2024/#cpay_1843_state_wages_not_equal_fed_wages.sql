@@ -1193,7 +1193,7 @@ AS (    SELECT  DISTINCT
                g.pay_sheet_id,
                g.timecard_header_id,
                g.work_state,
-               (g.gross-(g.gross/gt.gross)*ISNULL((CASE WHEN g.work_state NOT IN('PA','NJ') and wg401s.is_401k=1 THEN wg401s.amount ELSE 0 END),0)-ISNULL((CASE WHEN s125.is_s125=1 THEN s125.amount ELSE 0 END),0))-ISNULL(s.stagewages,0) AS amount_calculated_on
+               (g.gross-(g.gross/gt.gross)*ISNULL((CASE WHEN g.work_state NOT IN('PA','NJ') and wg401s.is_401k=1 THEN wg401s.amount ELSE 0 END),0)-(g.gross/gt.gross)*ISNULL((CASE WHEN s125.is_s125=1 THEN s125.amount ELSE 0 END),0))-ISNULL(s.stagewages,0) AS amount_calculated_on
        FROM
                #employees  e
            JOIN
