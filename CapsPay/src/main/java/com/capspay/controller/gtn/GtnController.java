@@ -1119,7 +1119,7 @@ public class GtnController  extends ErrorHandlingController {
 						anyMatch(invoiceStatus -> "RUNNING".equalsIgnoreCase(invoiceStatus.getInvoiceGroupStatus()) && invoiceStatus.getIsReadyToPrint() == 0);
 
 		if (getInvoiceGroupStatus) {
-			throw new Exception("The Invoice GroupId "+ invoiceGroupList.get(0).getInvoiceGroupId() +" is in Running Status to Ready To Print. Please select another Invoice Group.");
+			throw new Exception("The Invoice GroupId "+ invoiceGroupList.get(0).getInvoiceGroupId() +" is in Running Status. Please select another Invoice Group.");
 		}
 
 		boolean savedInvoiceGroups =
@@ -1127,7 +1127,7 @@ public class GtnController  extends ErrorHandlingController {
 						anyMatch(invoiceStatus -> invoiceStatus.getIsSentToAccounting() == 1 || invoiceStatus.getIsCheckPrinted() == 1 || invoiceStatus.getIsReadyToPrint() == 1);
 
 		if (savedInvoiceGroups) {
-			throw new Exception("The Invoice GroupId "+ invoiceGroupList.get(0).getInvoiceGroupId() +" is Already Processed to check print. Please select another Invoice Group.");
+			throw new Exception("The Invoice GroupId "+ invoiceGroupList.get(0).getInvoiceGroupId() +" is Already Processed. Please select another Invoice Group.");
 		}
 		preInvoiceAuditService.updateInvoiceGroupAutoSave(invoiceGroupList);
 		
@@ -1198,7 +1198,7 @@ public class GtnController  extends ErrorHandlingController {
 						filter(invoiceStatus -> invoiceStatus.getIsFinalized() == 1)
 						.collect(Collectors.toList());
 		if (!savedInvoiceGroups.isEmpty()) {
-			throw new Exception("The Invoice GroupId "+ savedInvoiceGroups.get(0).getInvoiceGroupId() +" is Already Finalized. Please select another Invoice Group.");
+			throw new Exception("The Invoice GroupId "+ savedInvoiceGroups.get(0).getInvoiceGroupId() +" is already finalized. Please select another Invoice Group.");
 		}
 
 		if (!invoiceGroupList.isEmpty()) {
