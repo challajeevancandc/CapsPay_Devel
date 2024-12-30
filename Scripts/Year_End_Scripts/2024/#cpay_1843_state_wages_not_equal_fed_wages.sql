@@ -9,7 +9,8 @@ CREATE TABLE #ps_eor_tax
         tax_type_id          INT,
         tax_type             VARCHAR(1000),
         work_state           VARCHAR(2),
-        rownum               INT
+        rownum               INT,
+        scenario             TINYINT
     );
 
 DROP TABLE IF EXISTS #hasnoswtstates;
@@ -817,11 +818,11 @@ SELECT
      STUFF(
          (
              SELECT DISTINCT
-                   CONCAT(', ', work_state)
+                    CONCAT(', ', work_state)
              FROM
-                   #gross ig
+                    #gross ig
              WHERE
-                   ig.pay_sheet_id = g.pay_sheet_id
+                    ig.pay_sheet_id = g.pay_sheet_id
              FOR XML PATH('')
          ), 1, 1, ''
           ) AS work_states
@@ -835,11 +836,11 @@ SELECT
      STUFF(
          (
              SELECT DISTINCT
-                    CONCAT(', ', ig.Batch_Id)
+                   CONCAT(', ', ig.Batch_Id)
              FROM
-                    CapsPay.Tc_Timecard_Header ig
+                   CapsPay.Tc_Timecard_Header ig
              WHERE
-                    ig.Pay_Sheet_Id = g.Pay_Sheet_Id
+                   ig.Pay_Sheet_Id = g.Pay_Sheet_Id
              FOR XML PATH('')
          ), 1, 1, ''
           ) AS batch
@@ -902,46 +903,6 @@ FROM
         #s125bycheck fed
             ON emp.Pay_Sheet_Id = fed.pay_sheet_id;
 
---stateFedWageMatch
-UPDATE
-        emp
-SET
-        emp.stateFedWageMatch = 1
-FROM
-        #employees     emp
-    JOIN
-        #fedbycheck    fed
-            ON emp.Pay_Sheet_Id = fed.Pay_Sheet_Id
-    JOIN
-        #statebycheck2 statewage
-            ON statewage.Pay_Sheet_Id = fed.Pay_Sheet_Id
-WHERE
-        ISNULL(fed.f, 0.00) = ISNULL(statewage.statewages, 0.00)
-        AND stateFedWageMatch = 0;
-
-
-UPDATE
-    emp
-SET
-    emp.stateFedWageMatch = 1
-FROM
-    #employees emp
-WHERE
-    ISNULL(emp.fed_wages, 0.00) = ISNULL(emp.state_wages, 0.00)
-    AND stateFedWageMatch = 0;
-
-UPDATE
-    emp
-SET
-    emp.fedWageMatch = 1
-FROM
-    #employees emp
-WHERE
-    ISNULL(emp.taxable_wages, 0.00)
-    - IIF(emp.work_states LIKE '%PA%' OR emp.work_states LIKE '%NJ%', 0.00, ISNULL(wages401k, 0.00))
-    - ISNULL(s125_wages, 0.00) = ISNULL(emp.fed_wages, 0.00)
-    AND fedWageMatch = 0;
-
 UPDATE
         emp
 SET
@@ -978,6 +939,68 @@ FROM
         #fedwages  g
             ON g.Pay_Sheet_Id = emp.Pay_Sheet_Id;
 
+UPDATE
+    emp
+SET
+    emp.fedWageMatch = 1
+FROM
+    #employees emp
+WHERE
+    ISNULL(emp.taxable_wages, 0.00)
+    - IIF(emp.work_states LIKE '%PA%' OR emp.work_states LIKE '%NJ%', 0.00, ISNULL(wages401k, 0.00))
+    - ISNULL(s125_wages, 0.00) = ISNULL(emp.fed_wages, 0.00)
+    AND fedWageMatch = 0;
+
+--stateFedWageMatch
+UPDATE
+        emp
+SET
+        emp.stateFedWageMatch = 1
+FROM
+        #employees     emp
+    JOIN
+        #fedbycheck    fed
+            ON emp.Pay_Sheet_Id = fed.Pay_Sheet_Id
+    JOIN
+        #statebycheck2 statewage
+            ON statewage.Pay_Sheet_Id = fed.Pay_Sheet_Id
+WHERE
+        ISNULL(fed.f, 0.00) = ISNULL(statewage.statewages, 0.00)
+        AND stateFedWageMatch = 0;
+
+UPDATE
+    emp
+SET
+    emp.stateFedWageMatch = 1
+FROM
+    #employees emp
+WHERE
+    ISNULL(emp.fed_wages, 0.00) = ISNULL(emp.state_wages, 0.00)
+    AND stateFedWageMatch = 0;
+
+
+UPDATE
+    emp
+SET
+    emp.stateFedWageMatch = 1
+FROM
+    #employees emp
+WHERE
+    ISNULL(emp.fed_wages, 0.00) = (ISNULL(emp.state_wages, 0.00) - ISNULL(emp.wages401k, 0.00))
+    AND stateFedWageMatch = 0
+    AND EXISTS
+    (
+        SELECT
+            1
+        FROM
+            #gross_work_states gs
+        WHERE
+            gs.pay_sheet_id = emp.Pay_Sheet_Id
+            AND gs.work_state IN (
+                                     'PA', 'NJ'
+                                 )
+    );
+
 
 INSERT #ps_eor_tax
     (
@@ -986,7 +1009,8 @@ INSERT #ps_eor_tax
         amount_calculated_on,
         tax_type_id,
         tax_type,
-        work_state
+        work_state,
+        scenario
     )
        SELECT  DISTINCT
                emp.Pay_Sheet_Id,
@@ -996,7 +1020,8 @@ INSERT #ps_eor_tax
                - ISNULL(s125_wages, 0.00) - emp.fed_wages AS fed_wages_difference,
                4529,
                '00-000-0000-FIT-000',
-               ' '                                        AS work_state
+               ' '                                        AS work_state,
+               0
        FROM
                #employees                 emp
            JOIN
@@ -1079,7 +1104,8 @@ INSERT #ps_eor_tax
         amount_calculated_on,
         tax_type_id,
         tax_type,
-        work_state
+        work_state,
+        scenario
     )
        SELECT
                fs.Pay_Sheet_Id,
@@ -1087,7 +1113,8 @@ INSERT #ps_eor_tax
                fs.gross,
                pt.Tax_Type_Id,
                pt.Tax_Type,
-               fs.work_state
+               fs.work_state,
+               1
        --pt.Tax_Type_Id,fs.gross,pt.Tax_Type,fs.timecard_header_id,fs.Pay_Sheet_Id
        FROM
                scenario1           fs
@@ -1096,8 +1123,7 @@ INSERT #ps_eor_tax
                    ON fs.work_state = pt.State
                       AND pt.Tax_Type LIKE '%-SIT-%'
                       AND pt.Symmetry_Id > 0
-                      AND pt.Tax_Type NOT LIKE '%-SIT-CORP%'
-
+                      AND pt.Tax_Type NOT LIKE '%-SIT-CORP%';
 
 /*
 --match these two
@@ -1115,10 +1141,22 @@ WITH reducedstatewages
 AS (   SELECT
            *
        FROM
-           #employees
+           #employees emp
        WHERE
-           stateFedWageMatch = 0
-           AND IIF(fed_wages = (state_wages - wages401k - s125_wages), 'Yes', 'NO') = 'Yes'),
+           emp.stateFedWageMatch = 0
+           AND IIF(emp.fed_wages = (emp.state_wages - emp.wages401k - emp.s125_wages), 'Yes', 'NO') = 'Yes'
+           AND NOT EXISTS
+           (
+               SELECT
+                   1
+               FROM
+                   #gross_work_states gs
+               WHERE
+                   gs.pay_sheet_id = emp.Pay_Sheet_Id
+                   AND gs.work_state IN (
+                                            'pa', 'NJ'
+                                        )
+           )),
      singlestatereducedstatewages
 AS (   SELECT
                reswg.Pay_Sheet_Id
@@ -1148,7 +1186,8 @@ INSERT INTO #ps_eor_tax
         amount_calculated_on,
         tax_type_id,
         tax_type,
-        work_state
+        work_state,
+        scenario
     )
             SELECT  DISTINCT
                     g.pay_sheet_id,
@@ -1156,7 +1195,8 @@ INSERT INTO #ps_eor_tax
                     swgp.amount_calculated_on,
                     pt.Tax_Type_Id,
                     pt.Tax_Type,
-                    g.work_state
+                    g.work_state,
+                    2
             FROM
                     #gross              g
                 JOIN
@@ -1171,8 +1211,7 @@ INSERT INTO #ps_eor_tax
                            AND pt.Tax_Type LIKE '%-SIT-%'
                            AND pt.Symmetry_Id > 0
             WHERE
-                    g.work_state = sw.State
-
+                    g.work_state = sw.State;
 
 /*
 SELECT *
@@ -1181,9 +1220,6 @@ WHERE stateFedWageMatch=0 AND Eor_Id=1
 AND wages401k=0 AND s125_wages=0 AND state_wages=0
 
 */
-
-
-
 
 ;
 WITH scenario3
@@ -1203,7 +1239,8 @@ INSERT INTO #ps_eor_tax
         amount_calculated_on,
         tax_type_id,
         tax_type,
-        work_state
+        work_state,
+        scenario
     )
             SELECT  DISTINCT
                     g.pay_sheet_id,
@@ -1211,7 +1248,8 @@ INSERT INTO #ps_eor_tax
                     g.gross AS amount_calculated_on,
                     pt.Tax_Type_Id,
                     pt.Tax_Type,
-                    g.work_state
+                    g.work_state,
+                    3
             FROM
                     #gross              g
                 JOIN
@@ -1222,7 +1260,6 @@ INSERT INTO #ps_eor_tax
                         ON g.work_state = pt.State
                            AND pt.Tax_Type LIKE '%-SIT-%'
                            AND pt.Symmetry_Id > 0;
-
 
 ;WITH scenario4
 AS (   SELECT  DISTINCT
@@ -1283,7 +1320,8 @@ INSERT INTO #ps_eor_tax
         amount_calculated_on,
         tax_type_id,
         tax_type,
-        work_state
+        work_state,
+        scenario
     )
             SELECT  DISTINCT
                     s3.pay_sheet_id,
@@ -1291,7 +1329,8 @@ INSERT INTO #ps_eor_tax
                     s3.amount_calculated_on AS amount_calculated_on,
                     pt.Tax_Type_Id,
                     pt.Tax_Type,
-                    s3.work_state
+                    s3.work_state,
+                    4
             FROM
                     scenario4           s3
                 JOIN
@@ -1299,8 +1338,6 @@ INSERT INTO #ps_eor_tax
                         ON s3.work_state = pt.State
                            AND pt.Tax_Type LIKE '%-SIT-%'
                            AND pt.Symmetry_Id > 0;
-
-
 
 ;WITH scenario5
 AS (   SELECT DISTINCT
@@ -1338,7 +1375,8 @@ INSERT INTO #ps_eor_tax
         amount_calculated_on,
         tax_type_id,
         tax_type,
-        work_state
+        work_state,
+        scenario
     )
             SELECT  DISTINCT
                     s3.pay_sheet_id,
@@ -1346,7 +1384,8 @@ INSERT INTO #ps_eor_tax
                     s3.amountcalculatedon AS amount_calculated_on,
                     pt.Tax_Type_Id,
                     pt.Tax_Type,
-                    s3.work_state
+                    s3.work_state,
+                    5
             FROM
                     scenario5results    s3
                 JOIN
@@ -1355,7 +1394,7 @@ INSERT INTO #ps_eor_tax
                            AND pt.Tax_Type LIKE '%-SIT-%'
                            AND pt.Symmetry_Id > 0;
 
-WITH rownum
+;WITH rownum
 AS (   SELECT
            tax.pay_sheet_id,
            tax.timecard_header_id,
@@ -1494,4 +1533,3 @@ FROM
 WHERE
     stateFedWageMatch = 0;
 */
-
