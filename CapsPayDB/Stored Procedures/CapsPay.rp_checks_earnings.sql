@@ -71,7 +71,10 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings] (@P_Invoice_Group_ID BIGINT,
 		 [mp1_units] INT,
 		 [mp2_units] INT,
 		 [Pay_Type_Code] VARCHAR(50),
-		 [Is_Show_MP_Table]  BIT
+		 [Is_Show_MP_Table]  BIT,
+		 [Is_Meal_Penalty] BIT,
+		 [client_prod_job_num_id] INT
+
 		 );
 
 		 
@@ -104,7 +107,11 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings] (@P_Invoice_Group_ID BIGINT,
 							 ISNULL(tcg.G_Mp1units,0) AS mp1_units,
 							 ISNULL(tcg.G_Mp2units,0) AS mp2_units,
 							 tcg.Pay_Type_Code,
-							 IIF(un.Union_Id='399' AND IAC.Contract_Id IS NOT NULL ,1,0) AS Is_Show_MP_Table
+
+							 IIF(un.Union_Id='399' AND IAC.Contract_Id IS NOT NULL ,1,0) AS Is_Show_MP_Table,
+							 tcg.Is_Meal_Penalty,
+							 tcg.Client_Prod_Job_Num_Id
+
              FROM            CapsPay.Ps_Pay_Sheet ps 
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id AND tch.is_deleted=0
              INNER JOIN      Capspay.Tc_Timecard_Day tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
@@ -151,7 +158,11 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings] (@P_Invoice_Group_ID BIGINT,
 							 ISNULL(tcg.G_Mp1units,0) AS mp1_units,
 							 ISNULL(tcg.G_Mp2units,0) AS mp2_units,
 							 tcg.Pay_Type_Code,
-							 IIF(un.Union_Id='399' AND IAC.Contract_Id IS NOT NULL ,1,0) AS Is_Show_MP_Table
+
+							 IIF(un.Union_Id='399' AND IAC.Contract_Id IS NOT NULL ,1,0) AS Is_Show_MP_Table,
+							 tcg.Is_Meal_Penalty,
+							 tcg.Client_Prod_Job_Num_Id
+
              FROM            CapsPay.Ps_Pay_Sheet ps 
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
              INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ( NOLOCK ) ON Tcg.timecard_header_id = Tch.timecard_header_id
@@ -197,7 +208,11 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings] (@P_Invoice_Group_ID BIGINT,
 							 0 AS mp1_units,
 							 0 AS mp2_units,
 							 0 AS Pay_Type_Code,
-							 0 AS Is_Show_MP_Table
+
+							 0 AS Is_Show_MP_Table,
+							 0 AS Is_Meal_Penalty,
+							 tce.Client_Prod_Job_Num_Id
+
              FROM            CapsPay.Ps_Pay_Sheet ps 
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
              INNER JOIN      CapsPay.vw_tc_expense tce ( NOLOCK ) ON Tce.timecard_header_id = Tch.timecard_header_id
@@ -241,7 +256,10 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings] (@P_Invoice_Group_ID BIGINT,
 							 0 AS mp1_units,
 							 0 AS mp2_units,
 							 0 AS Pay_Type_Code,
-							 0 AS Is_Show_MP_Table
+							 0 AS Is_Show_MP_Table,
+							 0 AS Is_Meal_Penalty,
+							 null
+
              FROM            CapsPay.Ps_Pay_Sheet ps 
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id AND tch.is_deleted=0
               INNER JOIN      CapsPay.vw_Tc_Other_Pay tco ( NOLOCK ) ON Tco.timecard_header_id = Tch.timecard_header_id
@@ -290,7 +308,11 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings] (@P_Invoice_Group_ID BIGINT,
 							 Isnull(tcg.G_Mp1units,0) AS mp1_units,
 							 Isnull(tcg.G_Mp2units,0) AS mp2_units, 
 							 tcg.Pay_Type_Code AS Pay_Type_Code,
-							 IIF(un.Union_Id='399' AND IAC.Contract_Id IS NOT NULL ,1,0) AS Is_Show_MP_Table
+
+							 IIF(un.Union_Id='399' AND IAC.Contract_Id IS NOT NULL ,1,0) AS Is_Show_MP_Table,
+							 tcg.Is_Meal_Penalty,
+							 tcg.Client_Prod_Job_Num_Id
+
              FROM            CapsPay.Ps_Pay_Sheet ps 
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
              INNER JOIN      Capspay.Tc_Timecard_Day tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
@@ -338,7 +360,11 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings] (@P_Invoice_Group_ID BIGINT,
 							 Isnull(tcg.G_Mp1units,0) AS mp1_units,
 							 Isnull(tcg.G_Mp2units,0) AS mp2_units,
 							 tcg.Pay_Type_Code AS Pay_Type_Code,
-							 IIF(un.Union_Id='399' AND IAC.Contract_Id IS NOT NULL ,1,0) AS Is_Show_MP_Table
+
+							 IIF(un.Union_Id='399' AND IAC.Contract_Id IS NOT NULL ,1,0) AS Is_Show_MP_Table,
+							 tcg.Is_Meal_Penalty,
+							 tcg.Client_Prod_Job_Num_Id
+
              FROM            CapsPay.Ps_Pay_Sheet ps 
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
              INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ( NOLOCK ) ON Tcg.timecard_header_id = Tch.timecard_header_id
@@ -384,7 +410,11 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings] (@P_Invoice_Group_ID BIGINT,
 							 0 AS mp1_units,
 							 0 AS mp2_units,
 							 0 AS Pay_Type_Code,
-							 0 AS Is_Show_MP_Table
+
+							 0 AS Is_Show_MP_Table,
+							 0 AS Is_Meal_Penalty,
+							 tce.Client_Prod_Job_Num_Id
+
              FROM            CapsPay.Ps_Pay_Sheet ps 
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
              INNER JOIN      CapsPay.vw_tc_expense tce ( NOLOCK ) ON Tce.timecard_header_id = Tch.timecard_header_id
@@ -428,7 +458,11 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings] (@P_Invoice_Group_ID BIGINT,
 							 0 AS mp1_units,
 							 0 AS mp2_units,
 							 0 AS Pay_Type_Code,
-							 0 AS Is_Show_MP_Table
+
+							 0 AS Is_Show_MP_Table,
+							 0 AS Is_Meal_Penalty,
+							 null
+
              FROM            CapsPay.Ps_Pay_Sheet ps 
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id AND tch.is_deleted=0
               INNER JOIN      CapsPay.vw_Tc_Other_Pay tco ( NOLOCK ) ON Tco.timecard_header_id = Tch.timecard_header_id
@@ -619,7 +653,7 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings] (@P_Invoice_Group_ID BIGINT,
 																 
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tcg.timecard_header_id
 	  LEFT JOIN CapsPay.Cl_Client_Prod_Job_Num clb
-										ON clb.Client_Prod_Job_Num_Id = Pa_Batch.Client_Prod_Job_Num_Id
+										ON clb.Client_Prod_Job_Num_Id = ISNULL(tcg.Client_Prod_Job_Num_Id,Pa_Batch.Client_Prod_Job_Num_Id)
 											AND clb.Client_Id = cl.Client_Id
 											AND clb.Is_Deleted=0
       WHERE      (@V_Void_Status IS NULL
