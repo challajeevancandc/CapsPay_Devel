@@ -13,7 +13,9 @@ CREATE TABLE [CapsPay].[File_Input]
 [Is_Deleted] [smallint] NULL,
 [File_Input_Received] VARCHAR(MAX),
 [Is_File_Upload_In_Progress] [bit]  NULL,
-[Is_Received_Empty_Input] [BIT] NULL CONSTRAINT [DF_File_Input_Is_Received_Empty_Input] DEFAULT ((0))
+[Is_Received_Empty_Input] [BIT] NULL CONSTRAINT [DF_File_Input_Is_Received_Empty_Input] DEFAULT ((0)),
+[Project_Id] [int] NULL,
+[Package_Tracking_Id] [VARCHAR] (200) NULL
 )
 GO
 ALTER TABLE [CapsPay].[File_Input] ADD CONSTRAINT [PK_File_Input] PRIMARY KEY CLUSTERED ([File_Input_Id]) ON [PRIMARY]

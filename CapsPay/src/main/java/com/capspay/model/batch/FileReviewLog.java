@@ -26,7 +26,7 @@ public class FileReviewLog implements Serializable{
 	private String SourceType;
 	
 	@Column(name = "Source_Id")
-	private Long SourceId;
+	private String SourceId;
 	
 	@Column(name = "File_Input_Id")
 	private Integer fileInputId;
@@ -61,11 +61,11 @@ public class FileReviewLog implements Serializable{
 		SourceType = sourceType;
 	}
 
-	public Long getSourceId() {
+	public String getSourceId() {
 		return SourceId;
 	}
 
-	public void setSourceId(Long sourceId) {
+	public void setSourceId(String sourceId) {
 		SourceId = sourceId;
 	}
 
