@@ -363,26 +363,14 @@
 		AND fi.Is_Deleted=1 AND fi.Batch_Id=#{batchId} AND fi.file_type='TIMECARD_REVIEW'
 		ORDER BY 1
     </select>
-    
-    <select id="getDDPayrollInputDataByBatchId" parameterType="java.lang.Long" resultType = "com.capspay.dto.eor.PayrollInputDataDto"> 
-	   SELECT cpinp.Payroll_Input_Id AS payrollInputId, 
-	   cpinp.Payroll_Input AS payrollInput 
-	   FROM CapsPay.Pa_Batch pb 
-	   JOIN CapsPay.Payroll_Input pinp ON pinp.Payroll_Input_Id = pb.Payroll_Input_Id 
-	   AND pinp.Is_Deleted=0 JOIN CapsPay.Payroll_Input cpinp ON cpinp.Package_Tracking_Id = pinp.Package_Tracking_Id 
-	   AND cpinp.Child_Package_Tracking_Id IS NOT NULL 
-	   WHERE pb.Batch_Id=#{batchId} 
-	   AND cpinp.Payroll_Input_Type='DD_BY_FORM' 
-	</select>
-	
-	<select id="getFileInputIdByFileReferenceId" parameterType="java.util.Map" resultType="java.lang.Integer">
+
+	<select id="getFileInputIdByFileReferenceId" parameterType="java.lang.String" resultType="java.lang.Integer">
 		SELECT fi.File_Input_Id
 		FROM CapsPay.File_Input fi
 		WHERE fi.File_Reference_Id = #{fileReferenceId}
-		AND fi.Batch_Id=#{batchId}
-		AND fi.Is_Deleted=0
-		ORDER BY 1
-    </select>
+		  AND fi.File_Type = 'TIMECARD_REVIEW'
+		  AND fi.Is_Deleted = 0;
+	</select>
     
     <select id="isUnclaimedBatchExist" parameterType="java.util.Map" resultType="java.lang.Long">
 		SELECT Batch_Id
@@ -393,73 +381,7 @@
 		ORDER BY 1 OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
     </select>
 
-    <select id="getI9DataForCreateRequest" parameterType="java.lang.Long" resultType = "com.capspay.dto.eor.PayrollInputDataDto"> 
-	   SELECT cpinp.Payroll_Input_Id AS payrollInputId, 
-	   cpinp.Payroll_Input AS payrollInput 
-	   FROM CapsPay.Pa_Batch pb 
-	   JOIN CapsPay.Payroll_Input pinp ON pinp.Payroll_Input_Id = pb.Payroll_Input_Id 
-	   AND pinp.Is_Deleted=0 JOIN CapsPay.Payroll_Input cpinp ON cpinp.Package_Tracking_Id = pinp.Package_Tracking_Id 
-	   AND cpinp.Child_Package_Tracking_Id IS NOT NULL 
-	   WHERE pb.Batch_Id=#{batchId} 
-	   AND cpinp.Payroll_Input_Type='CREATE_I9_EMPLOYEE' 
-	</select>
-
-	<select id="getW9DataForCreateRequest" parameterType="java.lang.Long" resultType = "com.capspay.dto.eor.PayrollInputDataDto"> 
-	   SELECT cpinp.Payroll_Input_Id AS payrollInputId, 
-	   cpinp.Payroll_Input AS payrollInput 
-	   FROM CapsPay.Pa_Batch pb 
-	   JOIN CapsPay.Payroll_Input pinp ON pinp.Payroll_Input_Id = pb.Payroll_Input_Id 
-	   AND pinp.Is_Deleted=0 JOIN CapsPay.Payroll_Input cpinp ON cpinp.Package_Tracking_Id = pinp.Package_Tracking_Id 
-	   AND cpinp.Child_Package_Tracking_Id IS NOT NULL 
-	   WHERE pb.Batch_Id=#{batchId} 
-	   AND cpinp.Payroll_Input_Type='CREATE_W9_EMPLOYEE' 
-	</select>
-	
-	<select id="getW9DataForUpdateRequest" parameterType="java.lang.Long" resultType = "com.capspay.dto.eor.PayrollInputDataDto"> 
-	   SELECT cpinp.Payroll_Input_Id AS payrollInputId, 
-	   cpinp.Payroll_Input AS payrollInput 
-	   FROM CapsPay.Pa_Batch pb 
-	   JOIN CapsPay.Payroll_Input pinp ON pinp.Payroll_Input_Id = pb.Payroll_Input_Id 
-	   AND pinp.Is_Deleted=0 JOIN CapsPay.Payroll_Input cpinp ON cpinp.Package_Tracking_Id = pinp.Package_Tracking_Id 
-	   AND cpinp.Child_Package_Tracking_Id IS NOT NULL 
-	   WHERE pb.Batch_Id=#{batchId} 
-	   AND cpinp.Payroll_Input_Type='UPDATE_W9_EMPLOYEE' 
-	</select>
-	
-	<select id="getI9DataForUpdateRequest" parameterType="java.lang.Long" resultType = "com.capspay.dto.eor.PayrollInputDataDto"> 
-	   SELECT cpinp.Payroll_Input_Id AS payrollInputId, 
-	   cpinp.Payroll_Input AS payrollInput 
-	   FROM CapsPay.Pa_Batch pb 
-	   JOIN CapsPay.Payroll_Input pinp ON pinp.Payroll_Input_Id = pb.Payroll_Input_Id 
-	   AND pinp.Is_Deleted=0 JOIN CapsPay.Payroll_Input cpinp ON cpinp.Package_Tracking_Id = pinp.Package_Tracking_Id 
-	   AND cpinp.Child_Package_Tracking_Id IS NOT NULL 
-	   WHERE pb.Batch_Id=#{batchId} 
-	   AND cpinp.Payroll_Input_Type='UPDATE_I9_EMPLOYEE' 
-	</select>
-	
-	<select id="getW4DataForCreateRequest" parameterType="java.lang.Long" resultType = "com.capspay.dto.eor.PayrollInputDataDto"> 
-	   SELECT cpinp.Payroll_Input_Id AS payrollInputId, 
-	   cpinp.Payroll_Input AS payrollInput 
-	   FROM CapsPay.Pa_Batch pb 
-	   JOIN CapsPay.Payroll_Input pinp ON pinp.Payroll_Input_Id = pb.Payroll_Input_Id 
-	   AND pinp.Is_Deleted=0 JOIN CapsPay.Payroll_Input cpinp ON cpinp.Package_Tracking_Id = pinp.Package_Tracking_Id 
-	   AND cpinp.Child_Package_Tracking_Id IS NOT NULL 
-	   WHERE pb.Batch_Id=#{batchId} 
-	   AND cpinp.Payroll_Input_Type='CREATE_W4_EMPLOYEE' 
-	</select>
-	
-	<select id="getW4DataForUpdateRequest" parameterType="java.lang.Long" resultType = "com.capspay.dto.eor.PayrollInputDataDto"> 
-	   SELECT cpinp.Payroll_Input_Id AS payrollInputId, 
-	   cpinp.Payroll_Input AS payrollInput 
-	   FROM CapsPay.Pa_Batch pb 
-	   JOIN CapsPay.Payroll_Input pinp ON pinp.Payroll_Input_Id = pb.Payroll_Input_Id 
-	   AND pinp.Is_Deleted=0 JOIN CapsPay.Payroll_Input cpinp ON cpinp.Package_Tracking_Id = pinp.Package_Tracking_Id 
-	   AND cpinp.Child_Package_Tracking_Id IS NOT NULL 
-	   WHERE pb.Batch_Id=#{batchId} 
-	   AND cpinp.Payroll_Input_Type='UPDATE_W4_EMPLOYEE' 
-	</select>
-	
-	<select id="getBatchDetailsByBatchId" parameterType="java.util.Map" resultType = "java.util.Map">
+    <select id="getBatchDetailsByBatchId" parameterType="java.util.Map" resultType = "java.util.Map">
 		EXEC CapsPay.usp_get_batch_details_by_batchId #{batchId}, #{projectId}, #{outputId};
 	</select>
 
@@ -607,6 +529,10 @@
 
 	<select id="isProjectWhiteListed" parameterType="java.lang.Integer" resultType="java.lang.Integer">
 		SELECT 1 AS isWhiteListed WHERE EXISTS ( SELECT 1 FROM CapsPay.Cl_Project WITH (NOLOCK) WHERE project_id=#{projectId} and Is_Deleted=0 and Is_White_Listed_In_IPCP=1 and IPCP_Assessment_Type=2 );
+	</select>
+
+	<select id="getPayrollInputDataForCreateAndUpdate" parameterType="java.util.Map" resultType = "com.capspay.dto.eor.PayrollInputDataDto">
+		EXEC CapsPay.usp_get_payroll_input_data_for_create_and_update #{batchId}, #{packageTrackingId}, #{payrollInputType};
 	</select>
 
 </mapper>

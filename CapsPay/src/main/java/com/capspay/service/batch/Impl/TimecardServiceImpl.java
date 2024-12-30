@@ -423,7 +423,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			try{
 				List<Integer> fileInputIds=batchDao.getFileInputIds(batchId);
 				for(Integer fiID:fileInputIds) {
-					batchDao.saveFileReviewLog(fiID, action, batchId, "Batch", updateUser);
+					batchDao.saveFileReviewLog(fiID, action, String.valueOf(batchId), "Batch", updateUser);
 				}
 			}catch(Exception e){
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
