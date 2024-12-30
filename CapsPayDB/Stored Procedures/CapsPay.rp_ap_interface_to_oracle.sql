@@ -1720,7 +1720,7 @@ EXECUTE @RC = [CapsPay].[rp_ap_interface_to_oracle]
              type,
              LEFT(isnull(description, SPACE(50)), 50),
 			 LEFT(isnull(contract_name, SPACE(45)), 45),
-             LEFT(isnull(fee_type, SPACE(45)), 45),
+             LEFT(isnull(fee_type, SPACE(15)), 15), --CPAY-2179: fix string truncation error for vendor_no
              state,
              isnull(gl_acct, SPACE(20)) as lia_gl_acct,
              space(1) as exp_gl_acct,
