@@ -818,11 +818,11 @@ SELECT
      STUFF(
          (
              SELECT DISTINCT
-                    CONCAT(', ', work_state)
+                   CONCAT(', ', work_state)
              FROM
-                    #gross ig
+                   #gross ig
              WHERE
-                    ig.pay_sheet_id = g.pay_sheet_id
+                   ig.pay_sheet_id = g.pay_sheet_id
              FOR XML PATH('')
          ), 1, 1, ''
           ) AS work_states
@@ -836,11 +836,11 @@ SELECT
      STUFF(
          (
              SELECT DISTINCT
-                   CONCAT(', ', ig.Batch_Id)
+                    CONCAT(', ', ig.Batch_Id)
              FROM
-                   CapsPay.Tc_Timecard_Header ig
+                    CapsPay.Tc_Timecard_Header ig
              WHERE
-                   ig.Pay_Sheet_Id = g.Pay_Sheet_Id
+                    ig.Pay_Sheet_Id = g.Pay_Sheet_Id
              FOR XML PATH('')
          ), 1, 1, ''
           ) AS batch
@@ -1000,6 +1000,18 @@ WHERE
                                      'PA', 'NJ'
                                  )
     );
+
+
+UPDATE
+    emp
+SET
+    emp.stateFedWageMatch = 1
+FROM
+    #employees emp
+WHERE
+    stateFedWageMatch = 0
+    AND res_state = 'OR'
+    AND state_wages = fed_wages * 2;
 
 
 INSERT #ps_eor_tax
@@ -1261,6 +1273,8 @@ INSERT INTO #ps_eor_tax
                            AND pt.Tax_Type LIKE '%-SIT-%'
                            AND pt.Symmetry_Id > 0;
 
+
+
 ;WITH scenario4
 AS (   SELECT  DISTINCT
                g.pay_sheet_id,
@@ -1455,81 +1469,54 @@ Updated_By,
 Timecard_Header_Void_Id,
 Is_Courtesy_Tax,
 Is_Tax_Relief
-)
+)*/
 SELECT
-     MAX(tax.timecard_header_id) AS Timecard_Header_Id,
-     tax.tax_type_id,
-     NULL                        AS State_W4_Effective_Date,
-     1                           AS Is_Employee_Tax,
-     0                           AS Is_Supplemental_Pay,
-     0                           AS Is_Pending,
-     'US'                        AS Country,
-     tax.work_state              State,
-     0                           AS Amount,
-     tax.amount_calculated_on    Amount_Calculated_On,
-     0                           AS Taxable_Amount,
-     0                           AS Tax_Rate,
-     NULL                        AS Geocode,
-     ps.Pay_Year_Month           AS Pay_Year_Month,
-     ps.Pay_Year_Month           AS Orig_Pay_Year_Month,
-     tax.tax_type                AS Tax_Type,
-     0                           AS Is_Deleted,
-     0                           AS Update_Count,
-     GETDATE()                   AS Created_On,
-     GETDATE()                   AS Updated_On,
-     10347                       AS Updated_By,
-     NULL                        AS Timecard_Header_Void_Id,
-     0                           AS Is_Courtesy_Tax,
-     0                           AS Is_Tax_Relief
+        MAX(tax.timecard_header_id) AS Timecard_Header_Id,
+        tax.tax_type_id,
+        NULL                        AS State_W4_Effective_Date,
+        1                           AS Is_Employee_Tax,
+        0                           AS Is_Supplemental_Pay,
+        0                           AS Is_Pending,
+        'US'                        AS Country,
+        tax.work_state              State,
+        0                           AS Amount,
+        tax.amount_calculated_on    Amount_Calculated_On,
+        0                           AS Taxable_Amount,
+        0                           AS Tax_Rate,
+        NULL                        AS Geocode,
+        ps.Pay_Year_Month           AS Pay_Year_Month,
+        ps.Pay_Year_Month           AS Orig_Pay_Year_Month,
+        tax.tax_type                AS Tax_Type,
+        0                           AS Is_Deleted,
+        0                           AS Update_Count,
+        GETDATE()                   AS Created_On,
+        GETDATE()                   AS Updated_On,
+        10347                       AS Updated_By,
+        NULL                        AS Timecard_Header_Void_Id,
+        0                           AS Is_Courtesy_Tax,
+        0                           AS Is_Tax_Relief
 FROM
-     #ps_eor_tax          tax
- JOIN
-     CapsPay.Ps_Pay_Sheet ps
-         ON ps.Pay_Sheet_Id = tax.pay_sheet_id
-            AND ps.Is_Deleted = 0
- JOIN
-     #employees           emp
-         ON tax.pay_sheet_id = emp.Pay_Sheet_Id
-            AND
-                (
-                    emp.fedWageMatch = 0
-                    OR emp.stateFedWageMatch = 0
-                )
+        #ps_eor_tax          tax
+    JOIN
+        CapsPay.Ps_Pay_Sheet ps
+            ON ps.Pay_Sheet_Id = tax.pay_sheet_id
+               AND ps.Is_Deleted = 0
+    JOIN
+        #employees           emp
+            ON tax.pay_sheet_id = emp.Pay_Sheet_Id
+               AND
+                   (
+                       emp.fedWageMatch = 0
+                       OR emp.stateFedWageMatch = 0
+                   )
 WHERE
-     tax.rownum = 1
-     and tax.amount_calculated_on!=0
+        tax.rownum = 1
+        AND tax.amount_calculated_on != 0
 GROUP BY
-     tax.tax_type_id,
-     tax.work_state,
-     tax.amount_calculated_on,
-     ps.Pay_Year_Month,
-     ps.Pay_Year_Month,
-     tax.tax_type,
-     ps.Pay_Sheet_Id;
-     
-     */
-
-/*
-SELECT
-    *,
-    CASE
-        WHEN EXISTS
-                 (
-                     SELECT
-                         1
-                     FROM
-                         #gross g
-                     WHERE
-                         g.pay_sheet_id = emp.pay_sheet_id
-                         AND g.is_foreign_work_location = 1
-                 )
-            THEN
-            1
-        ELSE
-            0
-    END is_worked_in_foreign_location
-FROM
-    #employees emp
-WHERE
-    stateFedWageMatch = 0;
-*/
+        tax.tax_type_id,
+        tax.work_state,
+        tax.amount_calculated_on,
+        ps.Pay_Year_Month,
+        ps.Pay_Year_Month,
+        tax.tax_type,
+        ps.Pay_Sheet_Id;
