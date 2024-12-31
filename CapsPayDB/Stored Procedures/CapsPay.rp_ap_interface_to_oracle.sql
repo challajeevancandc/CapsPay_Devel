@@ -324,6 +324,69 @@ EXECUTE @RC = [CapsPay].[rp_ap_interface_to_oracle]
               GROUP      BY
                 inv_grp.invoice_group_id,
                 inv.invoice_id) AS TabAl
+			  
+	  --CPAY-1340: include any missing invoices that have not been sent to Oracle since 2024, excluding 0 amount ones, only if not running for any specific batch/invoice group/invoice/etc.
+	  --IF (@P_Office_Id_From is null and @P_Client_Name_From is null and @P_Proj_Name_From is null
+			-- and @P_Invoice_Group_Id_From is null and @P_Invoice_Number_From is null and @P_Batch_Id_From is null and @P_Check_Date_From is null and @P_Invoice_Date_From is null
+			-- and @P_Invoice_State is null and @P_Eor_Id is null)
+	  BEGIN
+		  INSERT INTO #tmpkeys (Invoice_Group_Id, Invoice_Id)
+		  SELECT inv_grp.invoice_group_id,
+				 inv.invoice_id
+		  FROM       [CapsPay].Pr_Invoice_Group inv_grp (Nolock)
+			INNER JOIN [CapsPay].Pr_Invoice inv (Nolock) ON inv_grp.invoice_group_id = inv.invoice_group_id
+														AND inv.is_deleted = 0
+			INNER JOIN [CapsPay].Pa_Batch batch (Nolock) ON inv.invoice_id = batch.invoice_id
+																AND batch.is_deleted = 0
+			INNER JOIN [CapsPay].Cl_Project proj (Nolock) ON batch.project_id = proj.project_id
+																AND proj.is_deleted = 0
+			INNER JOIN [CapsPay].Cl_Client cli (Nolock) ON proj.client_id = cli.client_id
+																AND cli.is_deleted = 0
+			INNER JOIN [CapsPay].Ax_Office office (Nolock) ON batch.office_id = office.office_id
+                                                                AND office.is_deleted = 0
+			LEFT JOIN #tmpkeys ON #tmpkeys.invoice_id = inv.invoice_id
+		  WHERE      (@P_Eor_Id IS NULL
+                           OR inv_grp.eor_id = @P_Eor_Id)
+                         AND (@P_Invoice_Group_Id_From IS NULL
+                               OR (inv_grp.invoice_group_id >= @P_Invoice_Group_Id_From
+                                   AND inv_grp.invoice_group_id <= @P_Invoice_Group_Id_To))
+                         AND (@P_Invoice_Number_From IS NULL
+                               OR (inv.invoice_num >= @P_Invoice_Number_From
+                                   AND inv.invoice_num <= @P_Invoice_Number_To))
+                         AND (@P_Batch_Id_From IS NULL
+                               OR (batch.batch_id >= @P_Batch_Id_From
+                                   AND batch.batch_id <= @P_Batch_Id_To))
+                         AND (@P_Office_Id_From IS NULL
+                               OR (office.process_center_name = @P_Office_Id_From))
+                         AND (@P_Client_Name_From IS NULL
+                               OR (cli.am_customer_num >= @P_Client_Name_From
+                                   AND cli.am_customer_num <= @P_Client_Name_To))
+                         AND (@P_Proj_Name_From IS NULL
+                               OR (proj.proj_name >= @P_Proj_Name_From
+                                   AND proj.proj_name <= @P_Proj_Name_To))
+                         AND (@P_Invoice_Date_From IS NULL
+                               OR (inv_grp.Hold_Release_On >= @P_Invoice_Date_From
+                                   AND inv_grp.Hold_Release_On <= @P_Invoice_Date_To))
+                         AND ((@P_Invoice_State = 0
+                               AND inv_grp.is_sent_to_accounting = 1) -- sent to A/C 
+                               OR (@P_Invoice_State = 1
+                                   AND inv_grp.is_finalized = 1) -- finalized only
+                               OR (@P_Invoice_State = 2
+                                   AND inv_grp.is_finalized = 0) -- unfinalized
+                               OR (isnull(@P_Invoice_State, 3) = 3)-- don't care
+                             )
+                         AND inv_grp.is_deleted = 0
+						 AND inv_grp.Is_Sent_To_Accounting = 1
+						 AND year(inv_grp.pay_date) >= 2024
+						 AND inv_grp.pay_date < CONVERT(DATE, GETDATE())
+						 AND inv_grp.Invoice_Amount <> 0
+						 AND (inv_grp.Posted_to_AR IS NULL)
+						 AND #tmpkeys.invoice_id is NULL -- not already included
+              GROUP      BY
+                inv_grp.invoice_group_id,
+                inv.invoice_id
+
+	  END
 
       SELECT DISTINCT
              #tmpkeys.invoice_id,
@@ -1592,6 +1655,7 @@ EXECUTE @RC = [CapsPay].[rp_ap_interface_to_oracle]
               JOIN   Capspay.Cf_Fee_Type ft (Nolock) ON f.fee_type_id = ft.fee_type_id
                                                         AND ft.is_deleted = 0
                                                         AND ft.description like '%casting%'
+														--AND ft.is_send_to_AR = 1	--CPAY-544
               JOIN   [CapsPay].[Hg_Schedule_Occupation] hsco (Nolock) ON hsco.schedule_occupation_id = f.schedule_occupation_id
                                                                          AND hsco.is_deleted = 0
               JOIN   [CapsPay].[Hg_Schedule] sch (Nolock) ON hsco.schedule_id = sch.schedule_id
@@ -1656,7 +1720,7 @@ EXECUTE @RC = [CapsPay].[rp_ap_interface_to_oracle]
              type,
              LEFT(isnull(description, SPACE(50)), 50),
 			 LEFT(isnull(contract_name, SPACE(45)), 45),
-             LEFT(isnull(fee_type, SPACE(45)), 45),
+             LEFT(isnull(fee_type, SPACE(15)), 15), --CPAY-2179: fix string truncation error for vendor_no
              state,
              isnull(gl_acct, SPACE(20)) as lia_gl_acct,
              space(1) as exp_gl_acct,

@@ -767,6 +767,7 @@ public class ConsumerProcessService {
 				gtnCalculationService.setIsReadyToPrint(printJobs.get(0).getInvoiceGroupId(), printJobs.get(0).getBankId());
 				invoiceGroupData.setPayDate(printJobs.get(0).getCheckPrintDate());
 				invoiceGroupData.setCheckPrintDate(DateUtil.parseDate(printJobs.get(0).getCheckPrintDate()));
+				invoiceGroupData.setBankId(printJobs.get(0).getBankId());
 				invoiceGroupData.setUpdateUser(printJobs.get(0).getUserId());
 				invoiceGroupData.setUpdatedOn(new Date());
 				commonDao.saveAPILog(methodName, "QueueCheck", "Pension Batch is in Ready to Print status for invoice group "+ printJobs.get(0).getInvoiceGroupId(), null);

@@ -1,6 +1,6 @@
 CREATE TABLE [CapsPay].[File_Review_Log]
 (File_Review_Log_Id BIGINT NOT NULL IDENTITY(1,1) NOT FOR REPLICATION,
- Source_Id BIGINT null,
+ Source_Id VARCHAR(200) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
  Source_Type VARCHAR(5) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
  File_Input_Id BIGINT NOT NULL ,
  Process_Type VARCHAR(8000) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,

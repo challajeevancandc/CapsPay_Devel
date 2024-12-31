@@ -17,6 +17,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 	String batchStatus;
 	@JsonProperty("source")
 	String source;
+	@JsonProperty("packageTrackingId")
+	String packageTrackingId;
 	
 	public String getUserId() {
 		return userId;
@@ -42,7 +44,11 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 	public void setSource(String source) {
 		this.source = source;
 	}
-	
-	
-	
+
+	public String getPackageTrackingId() {
+		return packageTrackingId;
+	}
+	public void setPackageTrackingId(String packageTrackingId) {
+		this.packageTrackingId = packageTrackingId;
+	}
 }

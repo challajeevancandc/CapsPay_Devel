@@ -53,15 +53,6 @@ public class ClientProtocolsDto implements Serializable {
 	private String frFirstFollowUpHours;
 	private String frFollowUpHours;
 	private String clientServicesNotes;
-
-	private Integer capsExtTimecards;
-	private Integer capsExtOnboarding;
-	private Integer etcTimecards;
-	private Integer etcOnboarding;
-	private Integer fpsTimecards;
-	private Integer fpsOnboarding;
-	private Integer ttcoTimecards;
-	private Integer ttcoOnboarding;
 	
 	public Integer getClientProtocolId() {
 		return clientProtocolId;
@@ -398,68 +389,7 @@ public class ClientProtocolsDto implements Serializable {
 	public void setClientServicesNotes(String clientServicesNotes) {
 		this.clientServicesNotes = clientServicesNotes;
 	}
+	
+	
 
-	public Integer getCapsExtTimecards() {
-		return capsExtTimecards;
-	}
-
-	public void setCapsExtTimecards(Integer capsExtTimecards) {
-		this.capsExtTimecards = capsExtTimecards;
-	}
-
-	public Integer getCapsExtOnboarding() {
-		return capsExtOnboarding;
-	}
-
-	public void setCapsExtOnboarding(Integer capsExtOnboarding) {
-		this.capsExtOnboarding = capsExtOnboarding;
-	}
-
-	public Integer getEtcTimecards() {
-		return etcTimecards;
-	}
-
-	public void setEtcTimecards(Integer etcTimecards) {
-		this.etcTimecards = etcTimecards;
-	}
-
-	public Integer getEtcOnboarding() {
-		return etcOnboarding;
-	}
-
-	public void setEtcOnboarding(Integer etcOnboarding) {
-		this.etcOnboarding = etcOnboarding;
-	}
-
-	public Integer getFpsTimecards() {
-		return fpsTimecards;
-	}
-
-	public void setFpsTimecards(Integer fpsTimecards) {
-		this.fpsTimecards = fpsTimecards;
-	}
-
-	public Integer getFpsOnboarding() {
-		return fpsOnboarding;
-	}
-
-	public void setFpsOnboarding(Integer fpsOnboarding) {
-		this.fpsOnboarding = fpsOnboarding;
-	}
-
-	public Integer getTtcoTimecards() {
-		return ttcoTimecards;
-	}
-
-	public void setTtcoTimecards(Integer ttcoTimecards) {
-		this.ttcoTimecards = ttcoTimecards;
-	}
-
-	public Integer getTtcoOnboarding() {
-		return ttcoOnboarding;
-	}
-
-	public void setTtcoOnboarding(Integer ttcoOnboarding) {
-		this.ttcoOnboarding = ttcoOnboarding;
-	}
 }
