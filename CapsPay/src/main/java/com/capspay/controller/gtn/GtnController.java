@@ -570,21 +570,23 @@ public class GtnController  extends ErrorHandlingController {
 					if(gtnCheckPrintService.isBankMappingValid(printJob.getInvoiceGroupId())){
 						String batchType = timecardService.getBatchTypeByInvoiceGroupId(printJob.getInvoiceGroupId());
 						if(batchType.equalsIgnoreCase(PENSION_BATCH)) {
+							Long invoiceGrpId=printJob.getInvoiceGroupId();
+							String payDateStr=printJob.getPayDate();
 							InvoiceGroup invoiceGroupData = null;
-							invoiceGroupData = commonDao.getEntityById(InvoiceGroup.class, printJobs.get(0).getInvoiceGroupId());
-							commonDao.saveAPILog(methodName, "UpdatePayDate", "Update PayDate & checkPrintDate starts in autoChekcPrint for " + printJobs.get(0).getInvoiceGroupId(), null);
+							invoiceGroupData = commonDao.getEntityById(InvoiceGroup.class,invoiceGrpId );
+							commonDao.saveAPILog(methodName, "UpdatePayDate", "Update PayDate & checkPrintDate starts in autoChekcPrint for " + invoiceGrpId+" & payDate-"+payDateStr, null);
 							if (invoiceGroupData != null) {
-								String payDate=DateUtil.checkDateCompare(DateUtil.getCurrentDate(),printJobs.get(0).getPayDate())?printJobs.get(0).getPayDate():DateUtil.getCurrentDate();
-								invoiceGroupData.setPayDate(payDate);
-								invoiceGroupData.setCheckPrintDate(DateUtil.parseDate(printJobs.get(0).getCheckPrintDate()));
-								invoiceGroupData.setUpdateUser(printJobs.get(0).getUserId());
+								String newPayDateStr=DateUtil.checkDateCompare(DateUtil.getCurrentDate(),payDateStr)?payDateStr:DateUtil.getCurrentDate();
+								invoiceGroupData.setPayDate(newPayDateStr);
+								invoiceGroupData.setCheckPrintDate(DateUtil.parseDate(printJob.getCheckPrintDate()));
+								invoiceGroupData.setUpdateUser(printJob.getUserId());
 								invoiceGroupData.setStatus(GtnConstants.PROCESSED);
 								invoiceGroupData.setIsChecksPrinted(1);
 								invoiceGroupData.setIsReadyToPrint(0);
 								invoiceGroupData.setUpdatedOn(new Date());
+								preInvoiceAuditService.saveOrUpdateInvoiceGroup(invoiceGroupData);
 							}
-							preInvoiceAuditService.saveOrUpdateInvoiceGroup(invoiceGroupData);
-							commonDao.saveAPILog(methodName, "UpdatePayDate", "Update PayDate & checkPrintDate completed for " + printJobs.get(0).getInvoiceGroupId(), null);
+							commonDao.saveAPILog(methodName, "UpdatePayDate", "Update PayDate & checkPrintDate completed for " + invoiceGrpId, null);
 							continue;
 						}
 						commonDao.saveAPILog(methodName, step, "IsBankMappingValid Condition is True for invoice group "+printJob.getInvoiceGroupId(),printJob.getUserId()+"");
