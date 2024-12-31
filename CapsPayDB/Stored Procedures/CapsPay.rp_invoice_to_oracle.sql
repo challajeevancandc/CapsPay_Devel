@@ -399,8 +399,8 @@ GO
                                OR (proj.proj_name >= @P_Proj_Name_From
                                    AND proj.proj_name <= @P_Proj_Name_To))
                          AND (@P_Invoice_Date_From IS NULL
-                               OR (inv_grp.Hold_Release_On >= @P_Invoice_Date_From
-                                   AND inv_grp.Hold_Release_On <= @P_Invoice_Date_To))
+                               OR (CONVERT(DATE,inv_grp.Hold_Release_On) >= @P_Invoice_Date_From
+                                   AND CONVERT(DATE,inv_grp.Hold_Release_On) <= @P_Invoice_Date_To))
                          AND ((@P_Invoice_State = 0
                                AND inv_grp.is_sent_to_accounting = 1) -- sent to A/C 
                                OR (@P_Invoice_State = 1
