@@ -141,31 +141,6 @@ public class ClientProtocols implements Serializable {
 	@Column(name= "Client_Services_Notes")
 	private String clientServicesNotes;
 
-	@Column(name= "Caps_Ext_Timecards")
-	private Integer capsExtTimecards;
-
-	@Column(name= "Caps_Ext_Onboarding")
-	private Integer capsExtOnboarding;
-
-	@Column(name= "Etc_Timecards")
-	private Integer etcTimecards;
-
-	@Column(name= "Etc_Onboarding")
-	private Integer etcOnboarding;
-
-	@Column(name= "Fps_Timecards")
-	private Integer fpsTimecards;
-
-	@Column(name= "Fps_Onboarding")
-	private Integer fpsOnboarding;
-
-	@Column(name= "Ttco_Timecards")
-	private Integer ttcoTimecards;
-
-	@Column(name= "Ttco_Onboarding")
-	private Integer ttcoOnboarding;
-
-
 	public Integer getClientProtocolId() {
 		return clientProtocolId;
 	}
@@ -494,67 +469,4 @@ public class ClientProtocols implements Serializable {
 		this.clientServicesNotes = clientServicesNotes;
 	}
 
-	public Integer getCapsExtTimecards() {
-		return capsExtTimecards;
-	}
-
-	public void setCapsExtTimecards(Integer capsExtTimecards) {
-		this.capsExtTimecards = capsExtTimecards;
-	}
-
-	public Integer getCapsExtOnboarding() {
-		return capsExtOnboarding;
-	}
-
-	public void setCapsExtOnboarding(Integer capsExtOnboarding) {
-		this.capsExtOnboarding = capsExtOnboarding;
-	}
-
-	public Integer getEtcTimecards() {
-		return etcTimecards;
-	}
-
-	public void setEtcTimecards(Integer etcTimecards) {
-		this.etcTimecards = etcTimecards;
-	}
-
-	public Integer getEtcOnboarding() {
-		return etcOnboarding;
-	}
-
-	public void setEtcOnboarding(Integer etcOnboarding) {
-		this.etcOnboarding = etcOnboarding;
-	}
-
-	public Integer getFpsTimecards() {
-		return fpsTimecards;
-	}
-
-	public void setFpsTimecards(Integer fpsTimecards) {
-		this.fpsTimecards = fpsTimecards;
-	}
-
-	public Integer getFpsOnboarding() {
-		return fpsOnboarding;
-	}
-
-	public void setFpsOnboarding(Integer fpsOnboarding) {
-		this.fpsOnboarding = fpsOnboarding;
-	}
-
-	public Integer getTtcoTimecards() {
-		return ttcoTimecards;
-	}
-
-	public void setTtcoTimecards(Integer ttcoTimecards) {
-		this.ttcoTimecards = ttcoTimecards;
-	}
-
-	public Integer getTtcoOnboarding() {
-		return ttcoOnboarding;
-	}
-
-	public void setTtcoOnboarding(Integer ttcoOnboarding) {
-		this.ttcoOnboarding = ttcoOnboarding;
-	}
 }
