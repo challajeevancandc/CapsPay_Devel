@@ -44,15 +44,7 @@
 				cr.Notes_Processing AS notesProcessing,
 				cr.FR_First_Follow_Up_Hours AS frFirstFollowUpHours,
 				cr.FR_Follow_Up_Hours AS frFollowUpHours,
-				cr.Client_Services_Notes As clientServicesNotes,
-				cr.Caps_Ext_Timecards AS capsExtTimecards,
-				cr.Caps_Ext_Onboarding AS capsExtOnboarding,
-				cr.Etc_Timecards AS etcTimecards,
-				cr.Etc_Onboarding AS etcOnboarding,
-				cr.Fps_Timecards AS fpsTimecards,
-				cr.Fps_Onboarding AS fpsOnboarding,
-				cr.Ttco_Timecards AS ttcoTimecards,
-				cr.Ttco_Onboarding AS ttcoOnboarding
+				cr.Client_Services_Notes As clientServicesNotes
 		FROM    capspay.Cl_Client_Protocol cr
 		        INNER JOIN capspay.sys_security_user sys ON sys.security_user_id = cr.updated_by
 		                                                    AND sys.is_deleted = 0

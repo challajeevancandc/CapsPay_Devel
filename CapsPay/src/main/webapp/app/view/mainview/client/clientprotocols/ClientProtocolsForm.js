@@ -200,8 +200,7 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsForm',{
 					vtype : 'alphaNemericWithSpecialChar',
 					name : 'interfaceFormat',
 					reference : 'interfaceFormat'
-				},
-					/*{
+				}, {
 					xtype : 'radiogroup',
 					fieldLabel: 'Uses Software',
 					margin : '5 0 0 10',
@@ -241,8 +240,7 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsForm',{
 				    	name: 'etcUsedFor',
 				    	inputValue: '3'
 				    }]
-				},*/
-					{
+				}, {
 					xtype : 'radiogroup',
 					fieldLabel: 'Set Work Week?',
 					margin : '5 0 0 10',
@@ -257,144 +255,19 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsForm',{
 				    	name: 'isSetWorkWeek',
 				    	inputValue: '0'
 				    }]
-				},
-					{
-						xtype: 'fieldset',
-						layout: 'hbox',
-						width: 360,
-						height: 250,
-						padding: '15',
-						title: 'Uses Software',
-						defaults: { margin: '0 10 10 0' },
-						items: [
-							{
-								xtype: 'container',
-								layout: 'vbox',
-								defaults: { margin: '0 10 10 0' },
-								items: [
-									{
-										xtype: 'displayfield',
-										value: '',
-										fieldStyle: 'font-weight:bold'
-									},
-									{
-										xtype: 'displayfield',
-										value: 'CAPSPAY Ext',
-										fieldStyle: 'font-weight:bold'
-									},
-									{
-										xtype: 'displayfield',
-										value: 'ETC',
-										fieldStyle: 'font-weight:bold'
-									},
-									{
-										xtype: 'displayfield',
-										value: 'FPS',
-										fieldStyle: 'font-weight:bold'
-									},
-									{
-										xtype: 'displayfield',
-										value: 'TTCO',
-										fieldStyle: 'font-weight:bold'
-									}
-								]
-							},
-							{
-								xtype: 'container',
-								layout: 'vbox',
-								width: 100,
-								defaults: { margin: '0 10 10 0' },
-								items: [
-									{
-										xtype: 'displayfield',
-										value: 'Timecards',
-										fieldStyle: 'font-weight:bold; text-align:center;'
-									},
-									{
-										xtype: 'checkbox',
-										boxLabel: '',
-										name: 'capsExtTimecards',
-										inputValue: 1,
-										uncheckedValue: 0
-									},
-									{
-										xtype: 'checkbox',
-										boxLabel: '',
-										name: 'etcTimecards',
-										inputValue: 1,
-										uncheckedValue: 0
-									},
-									{
-										xtype: 'checkbox',
-										boxLabel: '',
-										name: 'fpsTimecards',
-										inputValue: 1,
-										uncheckedValue: 0
-									},
-									{
-										xtype: 'checkbox',
-										boxLabel: '',
-										name: 'ttcoTimecards',
-										inputValue: 1,
-										uncheckedValue: 0
-									}
-								]
-							},
-							{
-								xtype: 'container',
-								layout: 'vbox',
-								width: 100,
-								defaults: { margin: '0 0 10 0' },
-								items: [
-									{
-										xtype: 'displayfield',
-										value: 'Onboarding',
-										fieldStyle: 'font-weight:bold; text-align:center;'
-									},
-									{
-										xtype: 'checkbox',
-										boxLabel: '',
-										name: 'capsExtOnboarding',
-										disabled: true,
-									},
-									{
-										xtype: 'checkbox',
-										boxLabel: '',
-										name: 'etcOnboarding',
-										inputValue: 1,
-										uncheckedValue: 0
-									},
-									{
-										xtype: 'checkbox',
-										boxLabel: '',
-										name: 'fpsOnboarding',
-										inputValue: 1,
-										uncheckedValue: 0
-									},
-									{
-										xtype: 'checkbox',
-										boxLabel: '',
-										name: 'ttcoOnboarding',
-										inputValue: 1,
-										uncheckedValue: 0
-									}
-								]
-							}
-						]
-					}, {
-						xtype : 'textfield',
-						fieldLabel: 'Work Week Is',
-						width : 360,
-						maxLength : 500,
-						margin : '5 0 0 10',
-						vtype : 'alphaNemericWithSpecialChar',
-						name : 'workWeek',
-						reference : 'workWeek'
-					}]
+				}, {
+					xtype : 'textfield',
+					fieldLabel: 'Work Week Is',
+					width : 360,
+					maxLength : 500,
+					margin : '5 0 0 10',
+					vtype : 'alphaNemericWithSpecialChar',
+					name : 'workWeek',
+					reference : 'workWeek'
+				}]
 			}, {
 				xtype : 'container',
 				layout : 'vbox',
-				margin: '0 0 0 50',
 				layout : {
 					align : 'stretch',
 					pack : 'start'
