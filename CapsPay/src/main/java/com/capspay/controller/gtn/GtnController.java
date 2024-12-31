@@ -578,7 +578,7 @@ public class GtnController  extends ErrorHandlingController {
 							if (invoiceGroupData != null) {
 								String newPayDateStr=DateUtil.checkDateCompare(DateUtil.getCurrentDate(),payDateStr)?payDateStr:DateUtil.getCurrentDate();
 								invoiceGroupData.setPayDate(newPayDateStr);
-								invoiceGroupData.setCheckPrintDate(DateUtil.parseDate(printJob.getCheckPrintDate()));
+								//invoiceGroupData.setCheckPrintDate(DateUtil.parseDate(printJob.getCheckPrintDate()));
 								invoiceGroupData.setUpdateUser(printJob.getUserId());
 								invoiceGroupData.setStatus(GtnConstants.PROCESSED);
 								invoiceGroupData.setIsChecksPrinted(1);
