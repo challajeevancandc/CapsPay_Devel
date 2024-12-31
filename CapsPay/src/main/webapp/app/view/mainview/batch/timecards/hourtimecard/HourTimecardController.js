@@ -1860,9 +1860,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			return;
 		}
 		// Recalculate fringes
-		if (me.hourcardHeaderDetail != null) {
+		if (me.hourcardHeaderDetail != null)
 			me.recalculateFringes(me.hourcardHeaderDetail);
-		}
 	},
 	recalculateFringes : function(hourcardDetail) {
 		// write code here to recalculate fringes
@@ -1890,7 +1889,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					if (hourcardList) {
 						var timecardHeaderId = hourcardList.getAt(0).get('timecardHeaderId');
 						var hourcardDetail = Ext.decode(response.responseText);
-						if (hourcardDetail != null && hourcardDetail == -1) {
+						if (!hourcardDetail) {
 							var fringeErrorWindow = Ext.create('CapsPay.view.timecard.fringe.FringeErrorWindow');
 							var fringeErrorViewController = fringeErrorWindow.getController();
 
