@@ -250,5 +250,5 @@ where wc.Wc_Code in
 '6510',
 '6605',
 '6608')
-and st.effective_date = '2024-01-05'
+and st.effective_date = '2024-01-01'
 order by wgrp.wc_group, wc.wc_code, st.Effective_Date;
