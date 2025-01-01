@@ -204,7 +204,7 @@ select
 st.wc_group_id,
 st.wc_code_id,
 st.state,
-'2025-05-01' as effective_date,
+'2025-01-05' as effective_date,
 GETDATE() AS import_datetime,
 'WAWCRates2025_12272024.xlsx' as import_file_name,
 ISNULL(st.is_based_on_hours, 0) is_based_on_hours,
@@ -250,5 +250,5 @@ where wc.Wc_Code in
 '6510',
 '6605',
 '6608')
-and st.effective_date = '2024-05-01'
+and st.effective_date = '2024-01-05'
 order by wgrp.wc_group, wc.wc_code, st.Effective_Date;
