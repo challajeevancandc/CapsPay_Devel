@@ -250,5 +250,46 @@ where wc.Wc_Code in
 '6510',
 '6605',
 '6608')
-and st.effective_date = '2024-01-05'
+and st.effective_date = '2024-01-01'
 order by wgrp.wc_group, wc.wc_code, st.Effective_Date;
+
+
+
+/*
+/*query to check the results after insert*/
+;WITH wawceffectivedates
+AS (   SELECT
+               wc.Wc_Code,
+               ISNULL(st.Is_Employee_Workers_Comp, 0) AS Is_Employee_Workers_Comp,
+               MAX(st.Effective_Date)                 AS Effective_Date
+       FROM
+               CapsPay.Cf_Wc_State st
+           JOIN
+               CapsPay.Cf_Wc_Code  wc
+                   ON st.Wc_Code_Id = wc.Wc_Code_Id
+       WHERE
+               st.Is_Deleted = 0
+               AND st.Effective_Date = '2025-01-05'
+               AND st.State = 'WA'
+       GROUP BY
+               wc.Wc_Code,
+               ISNULL(st.Is_Employee_Workers_Comp, 0))
+SELECT  DISTINCT
+        wc.Wc_Code,
+        wcs.Effective_Date,
+        ISNULL(wcs.Is_Employee_Workers_Comp, 0) AS Is_Employee_Workers_Comp,
+        wcs.Rate
+FROM
+        wawceffectivedates  wceff
+    JOIN
+        CapsPay.Cf_Wc_Code  wc
+            ON wc.Wc_Code = wceff.Wc_Code
+               AND wc.Is_Deleted = 0
+    JOIN
+        CapsPay.Cf_Wc_State wcs
+            ON wcs.Wc_Code_Id = wc.Wc_Code_Id
+               AND wcs.Is_Deleted = 0
+               AND wcs.Effective_Date = wceff.Effective_Date
+WHERE
+        wcs.State = 'WA';
+*/
