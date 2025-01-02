@@ -130,12 +130,12 @@
 		SELECT  DISTINCT
 		        so.Occ_Code AS occupationCode ,
 		        so.Description AS description ,
-		        so.Description AS jobTitle,
-		        s.Is_Hide_Drive_Time AS isHideDriveTime,
+		        
+				s.Is_Hide_Drive_Time AS isHideDriveTime,
 		        s.Is_Hide_Unpaid_Travel AS isHideUnpaidTravel,
 		        s.Is_Exempt_Ind AS isExemptIndicator,
-		        c.Is_Force_Prem_Ot_Based_10 AS isForcePremOtBased10,
-		        cl.Ignore_Premium_Ot AS ignorePremiumOt,
+		        
+				cl.Ignore_Premium_Ot AS ignorePremiumOt,
 		        cp.Is_Ignore_Premium_Ot AS isIgnorePremium
 		FROM    CapsPay.Hg_Schedule_Occupation so WITH (NOLOCK) 
 		        INNER JOIN CapsPay.Hg_Schedule s  WITH (NOLOCK) ON so.Schedule_Id = s.Schedule_Id AND s.Is_Deleted = 0
