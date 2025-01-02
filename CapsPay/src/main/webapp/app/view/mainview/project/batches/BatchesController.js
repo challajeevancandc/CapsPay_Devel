@@ -1357,6 +1357,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		}
 		minDate.setDate(minDate.getDate() - 180);
 		maxDate.setDate(maxDate.getDate() + 180);
+
+		var batchStatus = Helper.getBatchStatusByBatchId(me.lookupReference('batchNumber').getValue());
 		/*if (workStartDate > maxDate || workStartDate < minDate) {
 			Helper.showMessage('Error', 'Work Start Date is 6 months before/after the current date. Please verify.', null, Ext.MessageBox.ERROR);
 			me.lookupReference('txtWorkStartDate').focus();
@@ -1414,6 +1416,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 					txtArrivalDate.focus();
 					return false;
 				}
+			}else if(batchStatus.toLowerCase() == 'invoiced'){
+				Helper.showMessage('Error', 'The Arrival Date and Time can not be removed after Pre-Invoice.', null, Ext.MessageBox.ERROR);
+				txtArrivalDate.focus();
+				return false;
 			}
 
 

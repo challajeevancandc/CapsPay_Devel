@@ -320,8 +320,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		Note note = new Note();
 		try {
 			Batch batch = getEntityById(Batch.class, batchId);
-			
-			if (action.equalsIgnoreCase("Approve") || action.equalsIgnoreCase("approveF")) {
+			if("".equals(CommonUtil.nullCheck(batch.getArrivalDate())) || "".equals(CommonUtil.nullCheck(batch.getArrivalTime()))){
+				timecardDto.setErrorMessage("Cannot approve batch. Batch cannot be empty for Submitted Date and Time OR Arrival Date and Time fields");
+			}else if (action.equalsIgnoreCase("Approve") || action.equalsIgnoreCase("approveF")) {
 				// Fee only batches approval
 				if (batch.getBatchStatus().equalsIgnoreCase("Open") || batch.getBatchStatus().equalsIgnoreCase("Submitted")) {
 					timecardDao.approveBatch(batchId, updateUser);
