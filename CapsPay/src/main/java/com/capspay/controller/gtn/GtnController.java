@@ -1030,13 +1030,9 @@ public class GtnController  extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/gtnController/downloadReportToDrive", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
-<<<<<<< HEAD
-	void downloadFileInDisk(String fileName, HttpServletResponse response) throws Exception {
-=======
 	void downloadFileInDisk(String fileName,String requestFrom ,Long eorId,HttpServletResponse response) throws Exception {
 		logger.info("Inside  downloadFileInDrive");
 
->>>>>>> 639df1082d (Merged PR 15212: #CPAY-105 - Added New feature in Invoice screen)
 		if(fileName == null || fileName.isEmpty()) {
 			throw new Exception("Invalid request");
 		}

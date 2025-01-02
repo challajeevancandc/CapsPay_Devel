@@ -3633,100 +3633,94 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		String userName = printJobs.get(0).getUserName();
 		for (PrintJobDto job : printJobs) {
 			Map<String, Object> map = null;
-			
-			if(isPreInvoice != null && isPreInvoice == true) {
-				map = this.getReportAuditIdByFuzzyNameForPreinvoice(job.getInvoiceList(), job.getBatchList(), (int)job.getInvoiceGroupId(),job.getInvoiceRptName());
+
+			if (isPreInvoice != null && isPreInvoice == true) {
+				map = this.getReportAuditIdByFuzzyNameForPreinvoice(job.getInvoiceList(), job.getBatchList(), (int) job.getInvoiceGroupId(), job.getInvoiceRptName());
 			} else {
-				map = this.getReportAuditIdByFuzzyNameForInvoice(job.getInvoiceList(), job.getBatchList(), (int)job.getInvoiceGroupId(),job.getInvoiceRptName());
+				map = this.getReportAuditIdByFuzzyNameForInvoice(job.getInvoiceList(), job.getBatchList(), (int) job.getInvoiceGroupId(), job.getInvoiceRptName());
 			}
 
-			if(map != null && !map.isEmpty()) {
-				File reportFile = displayReport(map.get("REPORT_NAME").toString(), job.getUserId(),job.getInvoiceNumber(),job.getRequestFrom(),job.getEorId(), response);
+			if (map != null && !map.isEmpty()) {
+				File reportFile = displayReport(map.get("REPORT_NAME").toString(), job.getUserId(), job.getInvoiceNumber(), job.getRequestFrom(), job.getEorId(), response);
 				File clientAuditReportFile = null;
 				File clientBatchEntryAuditReportFile = null;
-				
-				if(isPreInvoice != null && isPreInvoice) {
-					if(reportFile.getAbsolutePath().contains("PREINVOICE")) {
+
+				if (isPreInvoice != null && isPreInvoice) {
+					if (reportFile.getAbsolutePath().contains("PREINVOICE")) {
 						String clientBatchEntry = reportFile.getAbsolutePath().replace("PREINVOICE", "CLIENTAUDIT");
 						String batchAudit = reportFile.getAbsolutePath().replace("PREINVOICE", "BATCHAUDIT");
 						clientAuditReportFile = new File(clientBatchEntry);
 						clientBatchEntryAuditReportFile = new File(batchAudit);
-					} else if(reportFile.getAbsolutePath().contains("INVOICE")) {
+					} else if (reportFile.getAbsolutePath().contains("INVOICE")) {
 						String clientBatchEntry = reportFile.getAbsolutePath().replace("INVOICE", "CLIENTAUDIT");
 						String batchAudit = reportFile.getAbsolutePath().replace("INVOICE", "BATCHAUDIT");
 						clientAuditReportFile = new File(clientBatchEntry);
 						clientBatchEntryAuditReportFile = new File(batchAudit);
 					}
-					
+
 				}
 				if (reportFile != null && reportFile.canRead()) {
-					List<String> invoiceList  = submitReportDao.getInvoiceNumberByIg(job.getInvoiceGroupId());
+					List<String> invoiceList = submitReportDao.getInvoiceNumberByIg(job.getInvoiceGroupId());
 					try {
 						File dir = null;
-						if(userName != null) {
-							userName =  sanitizePathTraversal(userName);
+						if (userName != null) {
+							userName = sanitizePathTraversal(userName);
 						}
 						String invoice = null;
 						String clientAuditReportFileName = null;
 						String clientBatchEntryAuditReportFileName = null;
-						if(!(invoiceList.isEmpty()) && invoiceList.get(0) != null) {
-							 invoice = sanitizePathTraversal(invoiceList.get(0));
+						if (!(invoiceList.isEmpty()) && invoiceList.get(0) != null) {
+							invoice = sanitizePathTraversal(invoiceList.get(0));
 						}
-						if(clientAuditReportFile != null && clientAuditReportFile.canRead()) {
-							 clientAuditReportFileName = sanitizePathTraversal(clientAuditReportFile.getName());
+						if (clientAuditReportFile != null && clientAuditReportFile.canRead()) {
+							clientAuditReportFileName = sanitizePathTraversal(clientAuditReportFile.getName());
 						}
-						if(clientBatchEntryAuditReportFile != null && clientBatchEntryAuditReportFile.canRead()) {
-							 clientBatchEntryAuditReportFileName = sanitizePathTraversal(clientBatchEntryAuditReportFile.getName());
+						if (clientBatchEntryAuditReportFile != null && clientBatchEntryAuditReportFile.canRead()) {
+							clientBatchEntryAuditReportFileName = sanitizePathTraversal(clientBatchEntryAuditReportFile.getName());
 						}
 						if (job.getEorId() == 1) {
-							dir = new File(environment.getProperty("MOUNT_PATH")+"caps/" + userName);		
+							dir = new File(environment.getProperty("MOUNT_PATH") + "caps/" + userName);
 						} else {
-							dir = new File(environment.getProperty("MOUNT_PATH")+"pai/" + userName);
+							dir = new File(environment.getProperty("MOUNT_PATH") + "pai/" + userName);
 						}
 						if (dir != null && !dir.exists()) {
 							dir.mkdirs();
 						}
-						if(isPreInvoice != null && isPreInvoice) {
-							Files.copy(reportFile.toPath(),  (new File(dir.getCanonicalPath() + "/" + reportFile.getName())).toPath(), StandardCopyOption.REPLACE_EXISTING);
+						if (isPreInvoice != null && isPreInvoice) {
+							Files.copy(reportFile.toPath(), (new File(dir.getCanonicalPath() + "/" + reportFile.getName())).toPath(), StandardCopyOption.REPLACE_EXISTING);
 						} else {
-<<<<<<< HEAD
-							Files.copy(reportFile.toPath(),  (new File(dir.getCanonicalPath() + "/" + invoice + ".pdf")).toPath(), StandardCopyOption.REPLACE_EXISTING);
-=======
-							if("btnExportPayrollUploads".equalsIgnoreCase(job.getRequestFrom())) {
-								isDiskFormatAvailable(job.getClientId(),job.getProjectId());
-								Files.copy(reportFile.toPath(), (new File(dir.getCanonicalPath() + File.separator + invoice +".csv")).toPath(), StandardCopyOption.REPLACE_EXISTING);
-							}else{
+
+							if ("btnExportPayrollUploads".equalsIgnoreCase(job.getRequestFrom())) {
+								isDiskFormatAvailable(job.getClientId(), job.getProjectId());
+								Files.copy(reportFile.toPath(), (new File(dir.getCanonicalPath() + File.separator + invoice + ".csv")).toPath(), StandardCopyOption.REPLACE_EXISTING);
+							} else {
 								Files.copy(reportFile.toPath(), (new File(dir.getCanonicalPath() + File.separator + invoice + ".pdf")).toPath(), StandardCopyOption.REPLACE_EXISTING);
 							}
->>>>>>> c17480a02c (Merged PR 15072: #CPAY-105 - Added New Feature Export Payroll Uploads in the Invoice Screen)
 						}
-						
+
 						if (clientAuditReportFile != null && clientAuditReportFile.canRead()) {
-							Files.copy(clientAuditReportFile.toPath(),  (new File(dir.getCanonicalPath() + "/" + clientAuditReportFileName)).toPath(), StandardCopyOption.REPLACE_EXISTING);
+							Files.copy(clientAuditReportFile.toPath(), (new File(dir.getCanonicalPath() + "/" + clientAuditReportFileName)).toPath(), StandardCopyOption.REPLACE_EXISTING);
 						}
-						
+
 						if (clientBatchEntryAuditReportFile != null && clientBatchEntryAuditReportFile.canRead()) {
-							Files.copy(clientBatchEntryAuditReportFile.toPath(),  (new File(dir.getCanonicalPath() + "/" + clientBatchEntryAuditReportFileName)).toPath(), StandardCopyOption.REPLACE_EXISTING);
+							Files.copy(clientBatchEntryAuditReportFile.toPath(), (new File(dir.getCanonicalPath() + "/" + clientBatchEntryAuditReportFileName)).toPath(), StandardCopyOption.REPLACE_EXISTING);
 						}
-						
+
 					} catch (IOException e) {
-<<<<<<< HEAD
-						logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-=======
-						commonDao.saveAPILog("SubmitReportServiceImpl", "exportReportToClientDisk", "IOException in exportReportToClientDisk : "+ExceptionUtils.getStackTrace(e),job.getUserId()+"");
-					}catch (Exception e) {
-						commonDao.saveAPILog("SubmitReportServiceImpl", "exportReportToClientDisk", "Exception in exportReportToClientDisk : "+ExceptionUtils.getStackTrace(e),job.getUserId()+"");
+						commonDao.saveAPILog("SubmitReportServiceImpl", "exportReportToClientDisk", "IOException in exportReportToClientDisk : " + ExceptionUtils.getStackTrace(e), job.getUserId() + "");
+					} catch (Exception e) {
+						commonDao.saveAPILog("SubmitReportServiceImpl", "exportReportToClientDisk", "Exception in exportReportToClientDisk : " + ExceptionUtils.getStackTrace(e), job.getUserId() + "");
 						throw e;
->>>>>>> c17480a02c (Merged PR 15072: #CPAY-105 - Added New Feature Export Payroll Uploads in the Invoice Screen)
 					}
 				}
+			}
 		}
 		
 	}
 	
 	@Override
 	public void exportReportToEmail(List<PrintJobDto> printJobs, HttpServletResponse response, Boolean isPreInvoice) throws Exception {
-		
+
 		String userName = printJobs.get(0).getUserName();
 
 		Multipart multipart = new MimeMultipart();
@@ -3734,58 +3728,51 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		multipart.addBodyPart(messageBodyPart);
 
 		StringBuffer message = new StringBuffer("The following reports are attached:");
-		
+
 		List<FileAttachmentDto> fileList = new ArrayList<FileAttachmentDto>();
 		for (PrintJobDto job : printJobs) {
 			Map<String, Object> map = null;
-			if(isPreInvoice != null && isPreInvoice == true) {
-				map = this.getReportAuditIdByFuzzyNameForPreinvoice(job.getInvoiceList(), job.getBatchList(), (int)job.getInvoiceGroupId(),job.getInvoiceRptName());
+			if (isPreInvoice != null && isPreInvoice == true) {
+				map = this.getReportAuditIdByFuzzyNameForPreinvoice(job.getInvoiceList(), job.getBatchList(), (int) job.getInvoiceGroupId(), job.getInvoiceRptName());
 			} else {
-				map = this.getReportAuditIdByFuzzyNameForInvoice(job.getInvoiceList(), job.getBatchList(), (int)job.getInvoiceGroupId(),job.getInvoiceRptName());
+				map = this.getReportAuditIdByFuzzyNameForInvoice(job.getInvoiceList(), job.getBatchList(), (int) job.getInvoiceGroupId(), job.getInvoiceRptName());
 			}
-<<<<<<< HEAD
-			
-				File reportFile = displayReport(map.get("REPORT_NAME").toString(), job.getUserId(), response);
-=======
-			if(map != null && !map.isEmpty()) {
-<<<<<<< HEAD
-				File reportFile = displayReport(map.get("REPORT_NAME").toString(), job.getUserId(),job.getInvoiceNumber(),job.getRequestFrom(), response);
->>>>>>> c17480a02c (Merged PR 15072: #CPAY-105 - Added New Feature Export Payroll Uploads in the Invoice Screen)
-=======
-				File reportFile = displayReport(map.get("REPORT_NAME").toString(), job.getUserId(),job.getInvoiceNumber(),job.getRequestFrom(),job.getEorId(), response);
->>>>>>> 639df1082d (Merged PR 15212: #CPAY-105 - Added New feature in Invoice screen)
+
+			if (map != null && !map.isEmpty()) {
+
+				File reportFile = displayReport(map.get("REPORT_NAME").toString(), job.getUserId(), job.getInvoiceNumber(), job.getRequestFrom(), job.getEorId(), response);
 				File clientBatchEntryAuditReportFile = null;
 				File batchAuditReportFile = null;
-				if(isPreInvoice != null && isPreInvoice) {
-					if(reportFile.getAbsolutePath().contains("PREINVOICE")) {
+				if (isPreInvoice != null && isPreInvoice) {
+					if (reportFile.getAbsolutePath().contains("PREINVOICE")) {
 						String clientBatchEntry = reportFile.getAbsolutePath().replace("PREINVOICE", "CLIENTAUDIT");
 						String batchAudit = reportFile.getAbsolutePath().replace("PREINVOICE", "BATCHAUDIT");
 						clientBatchEntryAuditReportFile = new File(clientBatchEntry);
 						batchAuditReportFile = new File(batchAudit);
-					} else if(reportFile.getAbsolutePath().contains("INVOICE")) {
+					} else if (reportFile.getAbsolutePath().contains("INVOICE")) {
 						String clientBatchEntry = reportFile.getAbsolutePath().replace("INVOICE", "CLIENTAUDIT");
 						String batchAudit = reportFile.getAbsolutePath().replace("INVOICE", "BATCHAUDIT");
 						clientBatchEntryAuditReportFile = new File(clientBatchEntry);
 						batchAuditReportFile = new File(batchAudit);
 					}
-					
+
 				}
-				
+
 				logger.info("Report file name :::::::::::   " + reportFile.getName());
 				if (reportFile != null && reportFile.canRead()) {
-					
-					List<String> invoiceList  = submitReportDao.getInvoiceNumberByIg(job.getInvoiceGroupId());
+
+					List<String> invoiceList = submitReportDao.getInvoiceNumberByIg(job.getInvoiceGroupId());
 					FileAttachmentDto attachementDto = new FileAttachmentDto();
-					if(isPreInvoice != null && isPreInvoice) {
+					if (isPreInvoice != null && isPreInvoice) {
 						attachementDto.setFileName(reportFile.getName());
 						attachementDto.setFile(reportFile);
 						fileList.add(attachementDto);
 						message.append("\n\t ").append(attachementDto.getFileName());
 					} else {
-						if("btnExportPayrollUploads".equalsIgnoreCase(job.getRequestFrom())){
-							isDiskFormatAvailable(job.getClientId(),job.getProjectId());
+						if ("btnExportPayrollUploads".equalsIgnoreCase(job.getRequestFrom())) {
+							isDiskFormatAvailable(job.getClientId(), job.getProjectId());
 							attachementDto.setFileName(invoiceList.get(0) + ".xls");
-						}else{
+						} else {
 							attachementDto.setFileName(invoiceList.get(0) + ".pdf");
 						}
 						attachementDto.setFile(reportFile);
@@ -3800,7 +3787,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						fileList.add(clientBatchAttachementDto);
 						message.append("\n\t ").append(clientBatchAttachementDto.getFileName());
 					}
-					
+
 					if (batchAuditReportFile != null && batchAuditReportFile.canRead()) {
 						FileAttachmentDto batchEntryAttachementDto = new FileAttachmentDto();
 						batchEntryAttachementDto.setFileName(batchAuditReportFile.getName());
@@ -3809,10 +3796,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						message.append("\n\t ").append(batchEntryAttachementDto.getFileName());
 					}
 				}
-		}
-		
-		if (fileList != null && !fileList.isEmpty()) {
-			emailService.sendEmailWithAttachments(userName, null, "CapsPay Report Export : " + DateUtil.getCurrentDate(), message.toString(), fileList);
+			}
+
+			if (fileList != null && !fileList.isEmpty()) {
+				emailService.sendEmailWithAttachments(userName, null, "CapsPay Report Export : " + DateUtil.getCurrentDate(), message.toString(), fileList);
+			}
 		}
 	}
 	
@@ -4116,16 +4104,15 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	@Override
 	public String zipAllReportFiles(boolean isPreinvoice, String userId, List<String> files,String requestFrom,Long eorId) throws Exception {
 		String zipFileName = EMPTY_STRING;
+		FileOutputStream fos = null;
+		ZipOutputStream zos = null;
 		try {
 			if (!isPreinvoice) {
 				zipFileName = "Invoice_"+ userId + "_" + DateTime.now().toString("yyyyMMddHHmmss") +".zip";
 			} else {
 				zipFileName = "Pre-Invoice_"+ userId + "_" + DateTime.now().toString("yyyyMMddHHmmss") +".zip";
 			}
-<<<<<<< HEAD
-			FileOutputStream fos = new FileOutputStream(environment.getProperty("FILESERVER_OUTPATH") + zipFileName);
-			ZipOutputStream zos = new ZipOutputStream(fos);
-=======
+
 			String path="";
 			if(!isPreinvoice && "btnExportPayrollUploads".equalsIgnoreCase(requestFrom)) {
 				path=environment.getProperty("MOUNT_PATH") + (eorId!=null && eorId.compareTo(1l)==0? "caps":"pai")+"/CLIENTDISK/";
@@ -4134,7 +4121,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 			fos = new FileOutputStream(path + zipFileName);
 			zos = new ZipOutputStream(fos);
->>>>>>> 639df1082d (Merged PR 15212: #CPAY-105 - Added New feature in Invoice screen)
 			for (int i = 0; i < files.size(); i++) {
 				if(files.get(i) != null && !files.get(i).isEmpty()) {
 					File file = new File(path, files.get(i));
