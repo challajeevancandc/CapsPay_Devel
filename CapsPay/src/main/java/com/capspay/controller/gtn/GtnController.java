@@ -99,6 +99,8 @@ import com.capspay.utils.ProcessTypeEnum;
 import com.capspay.utils.UploadTypeEnum;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.google.gson.annotations.JsonAdapter;
+import com.capspay.model.gtn.InvoiceGroup;
+import com.capspay.utils.DateUtil;
 
 @RestController
 public class GtnController  extends ErrorHandlingController {
@@ -575,7 +577,23 @@ public class GtnController  extends ErrorHandlingController {
 					if(gtnCheckPrintService.isBankMappingValid(printJob.getInvoiceGroupId())){
 						String batchType = timecardService.getBatchTypeByInvoiceGroupId(printJob.getInvoiceGroupId());
 						if(batchType.equalsIgnoreCase(PENSION_BATCH)) {
-							gtnCalculationService.setAutoChecksPrinted(printJob.getInvoiceGroupId());
+							Long invoiceGrpId=printJob.getInvoiceGroupId();
+							String payDateStr=printJob.getPayDate();
+							InvoiceGroup invoiceGroupData = null;
+							invoiceGroupData = commonDao.getEntityById(InvoiceGroup.class,invoiceGrpId );
+							commonDao.saveAPILog(methodName, "UpdatePayDate", "Update PayDate & checkPrintDate starts in autoChekcPrint for " + invoiceGrpId+" & payDate-"+payDateStr, null);
+							if (invoiceGroupData != null) {
+								String newPayDateStr=DateUtil.checkDateCompare(DateUtil.getCurrentDate(),payDateStr)?payDateStr:DateUtil.getCurrentDate();
+								invoiceGroupData.setPayDate(newPayDateStr);
+								//invoiceGroupData.setCheckPrintDate(DateUtil.parseDate(printJob.getCheckPrintDate()));
+								invoiceGroupData.setUpdateUser(printJob.getUserId());
+								invoiceGroupData.setStatus(GtnConstants.PROCESSED);
+								invoiceGroupData.setIsChecksPrinted(1);
+								invoiceGroupData.setIsReadyToPrint(0);
+								invoiceGroupData.setUpdatedOn(new Date());
+								preInvoiceAuditService.saveOrUpdateInvoiceGroup(invoiceGroupData);
+							}
+							commonDao.saveAPILog(methodName, "UpdatePayDate", "Update PayDate & checkPrintDate completed for " + invoiceGrpId, null);
 							continue;
 						}
 						commonDao.saveAPILog(methodName, step, "IsBankMappingValid Condition is True for invoice group "+printJob.getInvoiceGroupId(),printJob.getUserId()+"");

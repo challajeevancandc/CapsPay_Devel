@@ -59,7 +59,6 @@ BEGIN
            WHERE
                    tch.Is_Deleted = 0
                    AND tch.Timecard_Header_Id = @P_Timecard_Header_Id
-				   AND tch.Timecard_Type_Id = 5
                    AND tcg.Is_Pensionable = 1
                    AND cl.Has_Pay_Period = 1
                    AND ISNULL(cl.Pay_Period_SOW, '') != ''
@@ -78,7 +77,6 @@ BEGIN
          weekNumber;
 
     DROP TABLE IF EXISTS #weeklyHoursWithShift;
-
     SELECT  DISTINCT
             flh.workStartDate,
             flh.workEndDate,
@@ -89,8 +87,8 @@ BEGIN
             frld.Full_Shift_Hours_From,
             frld.Full_Shift_Hours_Upto,
             frld.Fr_Fringe_Line_Detail_Id,
-            IIF(flh.hoursWorked >= frld.Partial_Shift_Hours_From AND flh.hoursWorked < frld.Partial_Shift_Hours_Upto, 1, 0) AS isPartialShift,
-            IIF(flh.hoursWorked >= frld.Full_Shift_Hours_From AND flh.hoursWorked < frld.Full_Shift_Hours_Upto, 1, 0)       AS isFullShift
+            IIF(flh.hoursWorked BETWEEN frld.Partial_Shift_Hours_From AND frld.Partial_Shift_Hours_Upto, 1, 0) AS isPartialShift,
+            IIF(flh.hoursWorked BETWEEN frld.Full_Shift_Hours_From AND frld.Full_Shift_Hours_Upto, 1, 0)       AS isFullShift
     INTO    #weeklyHoursWithShift
     FROM
             CapsPay.Fr_Fringe_Line_Detail frld
@@ -119,9 +117,7 @@ BEGIN
     ORDER BY
             frld.Fr_Fringe_Line_Detail_Id;
     ;
-
-
-    WITH partialShiftsCount
+    WITH shiftsCount
     AS (   SELECT
                Fr_Fringe_Line_Detail_Id,
                MAX(workStartDate)      AS workStartDate,
@@ -133,11 +129,17 @@ BEGIN
                           ELSE
                               0
                       END
-                  )                    AS partialShiftsCount
+                  )                    AS partialShiftsCount,
+               SUM(   CASE
+                          WHEN isFullShift = 1
+                              THEN
+                              1
+                          ELSE
+                              0
+                      END
+                  )                    AS fullShiftsCount
            FROM
                #weeklyHoursWithShift
-           WHERE
-               isPartialShift = 1
            GROUP BY
                weekNumber,
                Fr_Fringe_Line_Detail_Id)
@@ -165,7 +167,7 @@ BEGIN
                     ), 0
                       ) AS welfareDays
             FROM
-                partialShiftsCount sh
+                shiftsCount sh
             UNION ALL
             SELECT
                 Fr_Fringe_Line_Detail_Id,

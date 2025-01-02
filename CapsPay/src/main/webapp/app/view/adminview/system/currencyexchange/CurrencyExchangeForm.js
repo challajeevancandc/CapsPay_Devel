@@ -1,7 +1,7 @@
 /**
  * System - Currency Exchange Form
  *
- * @author KHUSAB
+ * @author KHUSAB 
  */
 
 Ext.define('CapsPay.view.adminview.system.currencyexchange.CurrencyExchangeForm', {
@@ -60,7 +60,7 @@ Ext.define('CapsPay.view.adminview.system.currencyexchange.CurrencyExchangeForm'
                 }
             },
             validator: function(value) {
-                if (value === '0.00' || value === '0.0') {
+                if (/^0+(\.0+)?$/.test(value)) {
                     return 'Exchange Rate cannot be ZERO';
                 }
                 return true;

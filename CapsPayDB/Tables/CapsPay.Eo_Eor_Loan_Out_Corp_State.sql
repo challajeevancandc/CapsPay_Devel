@@ -11,7 +11,8 @@ CREATE TABLE [CapsPay].[Eo_Eor_Loan_Out_Corp_State]
 [Updated_By] [int] NULL,
 [Last_Payroll_Input_Id] [bigint] NULL,
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+[EDD_Registration_Number] [varchar] (10) NULL
 CONSTRAINT [PK_Eo_Eor_Loan_Out_Corp_State] PRIMARY KEY CLUSTERED
 (
 	[Eor_Loan_Out_Corp_State_Id] ASC

@@ -156,17 +156,14 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		} catch (Exception e) {
 			logger.info(e.getLocalizedMessage());
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			if (e.getMessage() != null && e.getMessage().contains("This contract requires pay period setup at the client level, please contact system support to add pay period")) {
-				timecardMessage.setComputeMessage("This contract requires pay period setup at the client level, please contact system support to add pay period");
-			} else {
-				timecardMessage.setComputeMessage("Exception during Fringe processing");
-			}
 			timecardMessage.setSeverity("E");
-			timecardMessage.setTimecardHeaderId(timecardHeaderId);
-			timecardMessage.setIsDeleted(0);
-			timecardMessage.setUpdateUser(userId);
-			timecardMessage.setCreatedOn(new Date());
-			timecardMessage.setProcessType(FRINGE);
+			timecardMessage.setComputeMessage("Exception during Fringe processing");
+			if (timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0) {
+				timecardMessage.setBatchId(null);
+			}
+			if (timecardMessage.getTimecardHeaderId() == null || timecardMessage.getTimecardHeaderId() == 0) {
+				timecardMessage.setTimecardHeaderId(null);
+			}
 			timecardMessageDao.insertTimecardMessageData(timecardMessage);
 			//timecardMessage.setComputeMessage(e.toString());
 			//timecardMessageDao.insertTimecardMessageData(timecardMessage);
@@ -255,7 +252,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		return result;
 	}
 
-	public Integer processResultSet(int pass, long timecardHeaderId, int userId, FringeRuleDetailDto previousFringeRuleDetails, BigDecimal currentEmployeeFringeTotal, int calculateAccruals, BigDecimal deduction401KAmount) throws Exception {
+	public Integer processResultSet(int pass, long timecardHeaderId, int userId, FringeRuleDetailDto previousFringeRuleDetails, BigDecimal currentEmployeeFringeTotal, int calculateAccruals, BigDecimal deduction401KAmount) throws ParseException {
 		logger.info("FringeServiceImpl -> processResultSet");
 		Integer result = 1; //1-success, 0- Has Warnings, -1-Errored
 
@@ -1034,16 +1031,11 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		previousFringeDetails.setIsWelfareDayFringe(0);
 		previousFringeDetails.setPayPeriodWeekNumber(null);
 		previousFringeDetails.setFrFringeLineDetailId(null);
-		previousFringeDetails.setIsShiftFringes(CommonUtil.nullCheck(fringeDetails.getIsShiftFringes()));
-		previousFringeDetails.setTimecardTypeId(CommonUtil.nullCheck(fringeDetails.getTimecardTypeId()));
-		previousFringeDetails.setHasPayPeriod(CommonUtil.nullCheck(fringeDetails.getHasPayPeriod()));
-		previousFringeDetails.setPayPeriodSOW(CommonUtil.nullCheck(fringeDetails.getPayPeriodSOW()));
-		previousFringeDetails.setPayPeriodStartDate(CommonUtil.nullCheck(fringeDetails.getPayPeriodStartDate()));
 	}
 
 	
 	
-	public void computeFringe(FringeRuleDetailDto fringeDetails, BigDecimal additionalHours, BigDecimal deduction401KAmount) throws Exception {
+	public void computeFringe(FringeRuleDetailDto fringeDetails, BigDecimal additionalHours, BigDecimal deduction401KAmount) throws ParseException {
 		
 		/* Valid Options
 				{ "NONE",        "None" },
@@ -1167,29 +1159,21 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		if (fringeDetails.getMultiplierCode().equalsIgnoreCase("DAY") && fringeDetails.getPensionHours().compareTo(BigDecimal.ZERO) > 0) {
 			//Payment based on a Day 
 			fringeDetails.setFringeQuantity(new BigDecimal("1"));
-			if (fringeDetails.getIsShiftFringes().equals(1) && fringeDetails.getTimecardTypeId().equals(5)) {
-				if (fringeDetails.getHasPayPeriod().equals(1) && !fringeDetails.getPayPeriodSOW().isEmpty() && !fringeDetails.getPayPeriodStartDate().isEmpty()) {
-					List<Map<String, Object>> result = fringeDao.getWelfareDaysByTimecard(fringeDetails.getTimecardHeaderId().intValue(),fringeDetails.getFringeLineId());
-					if(result!=null && !result.isEmpty()) {
-						fringeDetails.setFringeAmount(BigDecimal.ZERO);
-						for (Map<String, Object> shiftDays : result) {
-							if (fringeDetails.getFringeableAmount().compareTo(BigDecimal.ZERO) == 1 && result != null &&
-									shiftDays.get("workStartDate").equals(fringeDetails.getWorkStartDate())) {
-								BigDecimal welfareDays = new BigDecimal(String.valueOf(shiftDays.get("welfareDays")));
-								Integer frFringeLineDetailId = (Integer) shiftDays.get("frFringeLineDetailId");
-								Integer payPeriodWeekNumber = Integer.parseInt((String) shiftDays.get("payPeriodWeekNumber"));
-								fringeDetails.setFringeAmount(welfareDays.multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP));
-								fringeDetails.setFringeQuantity(welfareDays);
-								fringeDetails.setFrFringeLineDetailId(frFringeLineDetailId);
-								fringeDetails.setIsWelfareDayFringe(1);
-								fringeDetails.setPayPeriodWeekNumber(payPeriodWeekNumber);
-							}
-						}
-					} else {
-						fringeDetails.setFringeAmount(new BigDecimal("1").multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP));
+			List<Map<String, Object>> result = fringeDao.getWelfareDaysByTimecard(fringeDetails.getTimecardHeaderId().intValue(),fringeDetails.getFringeLineId());
+			if(result!=null && !result.isEmpty()) {
+				fringeDetails.setFringeAmount(BigDecimal.ZERO);
+				for (Map<String, Object> shiftDays : result) {
+					if (fringeDetails.getFringeableAmount().compareTo(BigDecimal.ZERO) == 1 && result != null &&
+							shiftDays.get("workStartDate").equals(fringeDetails.getWorkStartDate())) {
+						BigDecimal welfareDays = new BigDecimal(String.valueOf(shiftDays.get("welfareDays")));
+						Integer frFringeLineDetailId = (Integer) shiftDays.get("frFringeLineDetailId");
+						Integer payPeriodWeekNumber = Integer.parseInt((String) shiftDays.get("payPeriodWeekNumber"));
+						fringeDetails.setFringeAmount(welfareDays.multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP));
+						fringeDetails.setFringeQuantity(welfareDays);
+						fringeDetails.setFrFringeLineDetailId(frFringeLineDetailId);
+						fringeDetails.setIsWelfareDayFringe(1);
+						fringeDetails.setPayPeriodWeekNumber(payPeriodWeekNumber);
 					}
-				} else {
-					throw new Exception("This contract requires pay period setup at the client level, please contact system support to add pay period.");
 				}
 			} else {
 				fringeDetails.setFringeAmount(new BigDecimal("1").multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP));
@@ -1624,14 +1608,16 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 			//Er Match Max Calculation
 			BigDecimal frAmount = BigDecimal.ZERO;
-			if(fringeDetails.getErMatchMaxPercent().compareTo(BigDecimal.ZERO) > 0 && deduction401KAmount.compareTo(BigDecimal.ZERO) > 0 && fringeDetails.getIs401kFringeType() == 1){
-				if(quantity.compareTo(BigDecimal.ZERO) > 0){
-					frAmount = this.getFinalFringeRateCalculation(deduction401KAmount, fringeDetails.getErMatchMaxPercent(), quantity.multiply(fringeDetails.getMultiplierAmount()));
-					fringeDetails.setErMatchMaxPercentRate(frAmount.divide(quantity.multiply(fringeDetails.getMultiplierAmount()), 8, RoundingMode.HALF_UP));
+			if (fringeDetails.getIs401kFringeType() == 1) {
+				if(fringeDetails.getErMatchMaxPercent().compareTo(BigDecimal.ZERO) > 0 && deduction401KAmount.compareTo(BigDecimal.ZERO) > 0){
+					if(quantity.compareTo(BigDecimal.ZERO) > 0){
+						frAmount = this.getFinalFringeRateCalculation(deduction401KAmount, fringeDetails.getErMatchMaxPercent(), quantity.multiply(fringeDetails.getMultiplierAmount()));
+						fringeDetails.setErMatchMaxPercentRate(frAmount.divide(quantity.multiply(fringeDetails.getMultiplierAmount()), 8, RoundingMode.HALF_UP));
+					}
+				} else {
+					frAmount = BigDecimal.ZERO;
 				}
-			}else if(fringeDetails.getIs401kFringeType() == 1 && (fringeDetails.getErMatchMaxPercent().compareTo(BigDecimal.ZERO) > 0 && deduction401KAmount.compareTo(BigDecimal.ZERO) == 0) || (fringeDetails.getErMatchMaxPercent().compareTo(BigDecimal.ZERO) == 0 && deduction401KAmount.compareTo(BigDecimal.ZERO) > 0)){
-				frAmount = BigDecimal.ZERO;
-			}else if (fringeDetails.getErMatchMaxPercent().compareTo(BigDecimal.ZERO) == 0 && deduction401KAmount.compareTo(BigDecimal.ZERO) == 0){
+			} else {
 				frAmount = quantity.multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP);
 			}
 			fringeDetails.setFringeQuantity(quantity);
@@ -1738,12 +1724,14 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		if (fringeDetails.getMultiplierCode().equalsIgnoreCase("TTGROSS") && fringeDetails.getTotalGross().compareTo(BigDecimal.ZERO) > 0) {
 			BigDecimal frAmount = BigDecimal.ZERO;
 			fringeDetails.setFringeQuantity(fringeDetails.getTotalGross().add(npAmount));
-			if(fringeDetails.getErMatchMaxPercent().compareTo(BigDecimal.ZERO) > 0 && deduction401KAmount.compareTo(BigDecimal.ZERO) > 0 && fringeDetails.getIs401kFringeType() == 1){
-				frAmount = this.getFinalFringeRateCalculation(deduction401KAmount, fringeDetails.getErMatchMaxPercent(), fringeDetails.getFringeQuantity().multiply(fringeDetails.getMultiplierAmount()));
-				fringeDetails.setErMatchMaxPercentRate(frAmount.divide(fringeDetails.getFringeQuantity().multiply(fringeDetails.getMultiplierAmount()), 8, RoundingMode.HALF_UP));
-			}else if(fringeDetails.getIs401kFringeType() == 1 && (fringeDetails.getErMatchMaxPercent().compareTo(BigDecimal.ZERO) > 0 && deduction401KAmount.compareTo(BigDecimal.ZERO) == 0) || (fringeDetails.getErMatchMaxPercent().compareTo(BigDecimal.ZERO) == 0 && deduction401KAmount.compareTo(BigDecimal.ZERO) > 0)){
-				frAmount = BigDecimal.ZERO;
-			}else if (fringeDetails.getErMatchMaxPercent().compareTo(BigDecimal.ZERO) == 0 && deduction401KAmount.compareTo(BigDecimal.ZERO) == 0){
+			if (fringeDetails.getIs401kFringeType() == 1) {
+				if(fringeDetails.getErMatchMaxPercent().compareTo(BigDecimal.ZERO) > 0 && deduction401KAmount.compareTo(BigDecimal.ZERO) > 0){
+					frAmount = this.getFinalFringeRateCalculation(deduction401KAmount, fringeDetails.getErMatchMaxPercent(), fringeDetails.getFringeQuantity().multiply(fringeDetails.getMultiplierAmount()));
+					fringeDetails.setErMatchMaxPercentRate(frAmount.divide(fringeDetails.getFringeQuantity().multiply(fringeDetails.getMultiplierAmount()), 8, RoundingMode.HALF_UP));
+				} else {
+					frAmount = BigDecimal.ZERO;
+				}
+			} else {
 				frAmount = fringeDetails.getFringeQuantity().multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP);
 			}
 			fringeDetails.setFringeAmount(frAmount);

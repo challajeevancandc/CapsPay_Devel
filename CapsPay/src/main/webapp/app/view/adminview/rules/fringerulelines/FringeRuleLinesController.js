@@ -508,11 +508,11 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 			return false;
 		}
 
-        if(payTypeCodeField.getValue().length > 15){
-            Helper.showMessage('Error', 'Pay Type Code should not exceed 15 characters.', null, Ext.MessageBox.ERROR);
-            payTypeCodeField.focus();
-            return false;
-        }
+		if(payTypeCodeField.getValue().length > 15){
+			Helper.showMessage('Error', 'Pay Type Code should not exceed 15 characters.', null, Ext.MessageBox.ERROR);
+			payTypeCodeField.focus();
+			return false;
+		}
 
 		return true;
 	},

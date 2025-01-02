@@ -4,20 +4,9 @@
 
 <mapper namespace="userPreferencePageViewSqlMap">    
     <select id="getUserPreferenceGridColumnsView" parameterType="java.util.Map" resultType="com.capspay.dto.common.UserPreferencePageViewDto">
-    	SELECT pv.User_Preference_Page_View_Id AS userPreferencePageViewId,
-		       pv.Eor_Id AS eorId,
-		       pv.Updated_By AS updateUser,
-		       pv.Is_Default AS isDefault,
-		       pv.View_Name AS viewName,
-		       pv.Page_View_Type AS pageViewType,
-		       pv.Page_View_Columns AS pageViewColumns,
-		       pv.Update_Count AS updateCount
-		FROM   CapsPay.User_Preference_Page_View pv
-		WHERE  pv.Eor_Id = #{eorId}
-		       AND pv.Is_Default = #{isDefault}
-		       AND pv.Updated_By = #{updateUser}
-		       AND pv.Page_View_Type = #{pageViewType}
-		       AND pv.Is_Deleted = 0;
+
+    	EXEC CapsPay.usp_get_user_preference_grid_column_view #{eorId}, #{isDefault}, #{updateUser}, #{pageViewType}
+
     </select>
     
     <update id="deleteUserPreferenceGridColumnsView" parameterType="java.util.Map">
