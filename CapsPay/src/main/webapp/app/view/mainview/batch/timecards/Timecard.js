@@ -347,6 +347,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			dataIndex : 'firstName',
 			filterField : true
 		}, {
+			text : 'Corporation',
+			minWidth : 100,
+			flex : 1,
+			hidden : true,
+			dataIndex : 'corpName',
+			reference : 'corpNameColumn',
+			filterField : true
+		}, {
 			text : 'SSN',
 			minWidth : 100,
 			flex : 1,

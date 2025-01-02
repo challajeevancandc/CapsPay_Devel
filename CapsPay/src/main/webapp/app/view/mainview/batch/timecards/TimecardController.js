@@ -3350,6 +3350,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		if(Helper.isInternalUser()){
 			me.lookupReference('btnUploadNotesReport').setHidden(false);
 			me.lookupReference('btnUploadSelectTcr').setHidden(false);
+			me.lookupReference('corpNameColumn').setHidden(false);
 		}
 	},
 
