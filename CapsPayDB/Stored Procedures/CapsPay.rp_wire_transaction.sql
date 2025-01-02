@@ -286,10 +286,11 @@ BEGIN
             INNER JOIN CapsPay.Tc_Timecard_Deduction tcded
                 ON tcded.Timecard_Header_Id = tch.Timecard_Header_Id
                    AND tcded.Is_Deleted = 0
-                   AND (tcded.Wire_Template_Id IS NOT NULL AND  tcded.Wire_Template_Id != '')
             JOIN CapsPay.Pr_Deduction_Type dedtype
                 ON dedtype.Deduction_Type_Id = tcded.Deduction_Type_Id
                    AND dedtype.Is_Deleted = 0
+				   AND dedtype.Deduction_Type LIKE 'WIRE%' 
+				   AND dedtype.Deduction_Type!='WIREFEE'
         WHERE ig.Invoice_Group_Id >= @P_Invoice_Group_Id_From
               AND ig.Invoice_Group_Id <= @P_Invoice_Group_Id_To
               AND tch.Is_Deleted = 0;
@@ -338,10 +339,11 @@ BEGIN
             INNER JOIN CapsPay.Tc_Timecard_Deduction tcded
                 ON tcded.Timecard_Header_Id = tch.Timecard_Header_Id
                    AND tcded.Is_Deleted = 0
-                    AND (tcded.Wire_Template_Id IS NOT NULL AND  tcded.Wire_Template_Id != '')
             JOIN CapsPay.Pr_Deduction_Type dedtype
                 ON dedtype.Deduction_Type_Id = tcded.Deduction_Type_Id
                    AND dedtype.Is_Deleted = 0
+				   AND dedtype.Deduction_Type LIKE 'WIRE%' 
+				   AND dedtype.Deduction_Type!='WIREFEE'
         WHERE ig.Eor_Id = @P_Eor
               AND
               (
@@ -482,3 +484,7 @@ BEGIN
              END ;
 
 END;
+
+
+
+
