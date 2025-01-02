@@ -625,4 +625,13 @@
 	<select id="get401KDeductionAmount" parameterType="java.lang.Long" resultType="java.math.BigDecimal">
 		EXEC CapsPay.usp_get_401k_deduction_amount_by_timecard #{timecardHeaderId};
 	</select>
+	<select id="checkTimecardModified" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT
+			iif(Updated_On > #{updateDatetime}, 1, 0) AS isTimecardModifed
+		FROM
+			CapsPay.Tc_Timecard_Header with (NOLOCK)
+		WHERE
+			Timecard_Header_Id = #{timecardHeaderId}
+		  and Is_Deleted = 0
+	</select>
 </mapper>

@@ -119,6 +119,14 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		ObjectMapper mapper = new ObjectMapper();
 		HourTimecardDto hourTimecardDto = new HourTimecardDto();
+		if(crewTimecardHeaderDto != null) {
+			if(crewTimecardHeaderDto.getTimecardHeaderId()!=null && crewTimecardHeaderDto.getUpdateDatetime()!=null){
+				int isTimecardModifed = crewTimecardDao.checkTimecardModified(CommonUtil.nullCheck(crewTimecardHeaderDto.getTimecardHeaderId()),CommonUtil.nullCheck(crewTimecardHeaderDto.getUpdateDatetime()));
+				if(isTimecardModifed>0){
+					throw new Exception("Timecard has been modified by another user. Please refresh the page and try again.");
+				}
+			}
+		}
 		boolean isFirstCompute = false;
 		boolean isFringeError = false;
 		int isMinWageError = 0;

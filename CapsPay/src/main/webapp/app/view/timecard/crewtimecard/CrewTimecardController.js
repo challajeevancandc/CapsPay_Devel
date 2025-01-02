@@ -5470,6 +5470,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				}
 
 				crewTimecardData.timecardDayList = timecardDayList;
+				crewTimecardData.updateDatetime = me.crewTimecardData.updateDatetime;
 				//console.log(timecardDayList);
 				var change = false;
 				for (var i = 0; i < timecardDayList.length; i++ ) {
