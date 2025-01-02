@@ -10,4 +10,5 @@ public class InvoiceGroupStatusDto {
     private Long isSentToAccounting;
     private Long isCheckPrinted;
     private Long isReadyToPrint;
+    private Long approvalStatus;
 }

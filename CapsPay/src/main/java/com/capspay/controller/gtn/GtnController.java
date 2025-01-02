@@ -324,16 +324,24 @@ public class GtnController  extends ErrorHandlingController {
 		logger.info("GtnController -> finalizeInvoiceGroup");
 		invoiceGroupDto = encodeClass(PreInvoiceAuditDto.class, invoiceGroupDto);
 		String queueStatus = environment.getProperty("QUEUE_ENABLED");
-		/*invoiceGroupDto=preInvoiceAuditService.checkNetCalcError(invoiceGroupDto);
-		if(invoiceGroupDto.getIsNetCalcError()==1) {
-			return invoiceGroupDto;
-		}else {*/
-			if (queueStatus != null && queueStatus.equals("true")) {
-				submitReportService.updateInvoiceStatusAsQueue(invoiceGroupDto.getInvoiceGroupId(), false, invoiceGroupDto.getUpdateUser(), ProcessTypeEnum.INVOICE);
-			}
-			invoiceGroupDto = preInvoiceAuditService.finalizeInvoiceGroup(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate());
-			return invoiceGroupDto;
-		//}
+
+		List<PreInvoiceAuditDto> invoiceGroupDtoList = new ArrayList<PreInvoiceAuditDto>();
+		invoiceGroupDtoList.add(invoiceGroupDto);
+		List<InvoiceGroupStatusDto> invoiceStatuses = preInvoiceAuditService.checkForFinalizeAndApprovalStatus(invoiceGroupDtoList);
+
+		List<InvoiceGroupStatusDto> savedInvoiceGroups =
+				invoiceStatuses.stream().
+						filter(invoiceStatus -> invoiceStatus.getIsFinalized() == 1)
+						.collect(Collectors.toList());
+
+		if (savedInvoiceGroups.size() > 0) {
+			throw new Exception("The Invoice GroupId "+ savedInvoiceGroups.get(0).getInvoiceGroupId() +" is already finalized. Please select another Invoice Group.");
+		}
+		if (queueStatus != null && queueStatus.equals("true")) {
+			submitReportService.updateInvoiceStatusAsQueue(invoiceGroupDto.getInvoiceGroupId(), false, invoiceGroupDto.getUpdateUser(), ProcessTypeEnum.INVOICE);
+		}
+		invoiceGroupDto = preInvoiceAuditService.finalizeInvoiceGroup(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate());
+		return invoiceGroupDto;
 	}
 	
 	@RequestMapping(value = "/gtnController/generateReports", method = RequestMethod.POST, headers = "Accept=application/json")

@@ -49,6 +49,12 @@ public class InvoiceDataVO {
 	private String creditTerms;
 	
 	private int warnings;
+
+	private Long isFinalized;
+	private Long isSentToAccounting;
+	private Long isCheckPrinted;
+	private Long isReadyToPrint;
+	private Long approvalStatus;
 	
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
@@ -210,5 +216,43 @@ public class InvoiceDataVO {
 		this.warnings = warnings;
 	}
 
-		
+	public Long getIsFinalized() {
+		return isFinalized;
+	}
+
+	public void setIsFinalized(Long isFinalized) {
+		this.isFinalized = isFinalized;
+	}
+
+	public Long getIsSentToAccounting() {
+		return isSentToAccounting;
+	}
+
+	public void setIsSentToAccounting(Long isSentToAccounting) {
+		this.isSentToAccounting = isSentToAccounting;
+	}
+
+	public Long getIsCheckPrinted() {
+		return isCheckPrinted;
+	}
+
+	public void setIsCheckPrinted(Long isCheckPrinted) {
+		this.isCheckPrinted = isCheckPrinted;
+	}
+
+	public Long getIsReadyToPrint() {
+		return isReadyToPrint;
+	}
+
+	public void setIsReadyToPrint(Long isReadyToPrint) {
+		this.isReadyToPrint = isReadyToPrint;
+	}
+
+	public Long getApprovalStatus() {
+		return approvalStatus;
+	}
+
+	public void setApprovalStatus(Long approvalStatus) {
+		this.approvalStatus = approvalStatus;
+	}
 }
