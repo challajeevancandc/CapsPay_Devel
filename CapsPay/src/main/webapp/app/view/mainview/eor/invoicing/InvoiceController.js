@@ -30,6 +30,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					me.lookupReference('btnAdjustBilling').disable();
 					//me.lookupReference('btnUploadInvoice').disable();
 					me.lookupReference('btnNotes').enable();
+					me.lookupReference('btnExportPayrollUploads').enable();
 					if(Helper.getLoginData() && Helper.getLoginData().invPushToFMS == true){
 						me.lookupReference('uploadFileRef').enable();
 					} else {
@@ -37,7 +38,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					}
 					me.lookupReference('holdFromGLBtn').disable();
 					
+				}else{
+					me.lookupReference('btnExportPayrollUploads').disable();
 				}
+
 				if (invoiceGroupStatus.toUpperCase() == 'RUNNING') {
 					me.enableDisablebuttons(null);
 				}
@@ -522,6 +526,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				me.lookupReference('btnExportReports').enable();
 				me.lookupReference('btnNotes').disable();
 				me.lookupReference('btnAddDDEffectiveDate').enable();
+				me.lookupReference('btnExportPayrollUploads').enable();
 			} else if (holdGL) {
 				me.lookupReference('holdFromGLBtn').setText('Hold from GL');
 				me.lookupReference('holdFromGLBtn').enable();
@@ -695,6 +700,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			me.lookupReference('btnInvSaveAuto').disable();
 			
 			me.lookupReference('ddEffectiveDate').setValue(Ext.Date.add(new Date(), Ext.Date.DAY, 1));
+			//me.lookupReference('btnExportPayrollUploads').disable();
 			if(!Permission.getIsMasterAdmin()){
 				me.lookupReference('achDebitBtnUnclick').hide();
 			} else {
@@ -1582,6 +1588,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		var exportReportWindow = Ext.create('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindow');
 		var exportReportController = exportReportWindow.getController();
 		exportReportController.parentViewController = me;
+		exportReportController.requestFrom = btn.reference;
 	},
 	
 	onHoldfromGLBtnClick : function(btn) {
