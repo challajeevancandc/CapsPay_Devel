@@ -364,9 +364,9 @@ EXECUTE @RC = [CapsPay].[rp_ap_interface_to_oracle]
                          AND (@P_Proj_Name_From IS NULL
                                OR (proj.proj_name >= @P_Proj_Name_From
                                    AND proj.proj_name <= @P_Proj_Name_To))
-                         AND (@P_Invoice_Date_From IS NULL
-                               OR (CONVERT(DATE,inv_grp.Hold_Release_On) >= @P_Invoice_Date_From
-                                   AND CONVERT(DATE,inv_grp.Hold_Release_On) <= @P_Invoice_Date_To))
+                         --AND (@P_Invoice_Date_From IS NULL
+                         --      OR (CONVERT(DATE,inv_grp.Hold_Release_On) >= @P_Invoice_Date_From
+                         --          AND CONVERT(DATE,inv_grp.Hold_Release_On) <= @P_Invoice_Date_To))
                          AND ((@P_Invoice_State = 0
                                AND inv_grp.is_sent_to_accounting = 1) -- sent to A/C 
                                OR (@P_Invoice_State = 1
@@ -377,9 +377,9 @@ EXECUTE @RC = [CapsPay].[rp_ap_interface_to_oracle]
                              )
                          AND inv_grp.is_deleted = 0
 						 AND inv_grp.Is_Sent_To_Accounting = 1
-						 AND year(inv_grp.pay_date) >= 2024
+						  AND inv_grp.pay_date >= '2024-12-31'
 						 AND inv_grp.pay_date < CONVERT(DATE, GETDATE())
-						 AND inv_grp.Invoice_Amount <> 0
+						 --AND inv_grp.Invoice_Amount <> 0
 						 AND (inv_grp.Posted_to_AR IS NULL)
 						 AND #tmpkeys.invoice_id is NULL -- not already included
               GROUP      BY
