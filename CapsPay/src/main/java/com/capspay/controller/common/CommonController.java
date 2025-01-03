@@ -338,15 +338,10 @@ public class CommonController extends ErrorHandlingController {
 				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 				responseVO = objectMapper.readValue(responseEntity.getContent(), MetadataResponseVO.class);
 				}else {
-					if("Unauthorized".equalsIgnoreCase(httpResponse.getStatusLine().getReasonPhrase())){
-						ExternalAppProperties externalAppProperties=commonDao.getEntityById(ExternalAppProperties.class,2);
-						if(externalAppProperties!=null){
-							externalAppProperties.setExpiryDateTime(new Date());
-							entityManager.merge(externalAppProperties);
-														}
-						}
-					commonDao.saveScheduleJobLog(params, jobType, "Failed to getTenantMetadata in FMS- Reason: "+httpResponse.getStatusLine().getReasonPhrase());
-					throw new Exception("Failed to getTenantMetadata in FMS- Reason: "+httpResponse.getStatusLine().getReasonPhrase());
+					String reasonPhrase=httpResponse.getStatusLine().getReasonPhrase();
+					commonDao.saveScheduleJobLog(params, jobType, "Failed to getTenantMetadata in FMS- Reason: "+reasonPhrase);
+					expireUnauthorziedToken(reasonPhrase);
+					throw new Exception("Failed to getTenantMetadata in FMS- Reason: "+reasonPhrase);
 				}
 				} catch (Exception e) {
 					commonDao.saveScheduleJobLog(params,jobType, "Error in generating presignedURL because "+e.getMessage());
@@ -997,5 +992,16 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
+	}
+	public void expireUnauthorziedToken(String reasonPhrase){
+		if(CommonUtil.nullCheck(reasonPhrase).contains("Unauthorized")){
+			ExternalAppProperties externalAppProperties =commonDao.getEntityById(ExternalAppProperties.class,2);
+			if(externalAppProperties != null) {
+				externalAppProperties.setExpiryDateTime(new Date());
+				commonDao.updateAuthToken(externalAppProperties);
+			}
+
+		}
+
 	}
 	}
