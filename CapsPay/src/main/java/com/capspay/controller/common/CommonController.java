@@ -88,7 +88,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.capspay.utils.ApplicationConstants;
-
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
 /**
  * common controller is used to pupulate the combos
  * 
@@ -333,6 +334,13 @@ public class CommonController extends ErrorHandlingController {
 				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 				responseVO = objectMapper.readValue(responseEntity.getContent(), MetadataResponseVO.class);
 				}else {
+					if("Unauthorized".equalsIgnoreCase(httpResponse.getStatusLine().getReasonPhrase())){
+						ExternalAppProperties externalAppProperties=commonDao.getEntityById(2,ExternalAppProperties.class)
+						if(externalAppProperties!=null){
+							externalAppProperties.setExpiryDateTime(new Date());
+							entityManager.merge(externalAppProperties);
+														}
+						}
 					commonDao.saveScheduleJobLog(params, jobType, "Failed to getTenantMetadata in FMS- Reason: "+httpResponse.getStatusLine().getReasonPhrase());
 					throw new Exception("Failed to getTenantMetadata in FMS- Reason: "+httpResponse.getStatusLine().getReasonPhrase());
 				}
