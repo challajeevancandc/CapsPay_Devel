@@ -285,6 +285,7 @@ BEGIN
                    AND inv.Is_Deleted = 0
             INNER JOIN CapsPay.Tc_Timecard_Deduction tcded
                 ON tcded.Timecard_Header_Id = tch.Timecard_Header_Id
+				  AND pb.Batch_Id = tch.Batch_Id
                    AND tcded.Is_Deleted = 0
             JOIN CapsPay.Pr_Deduction_Type dedtype
                 ON dedtype.Deduction_Type_Id = tcded.Deduction_Type_Id
@@ -338,6 +339,7 @@ BEGIN
                    AND tch.Is_Deleted = 0
             INNER JOIN CapsPay.Tc_Timecard_Deduction tcded
                 ON tcded.Timecard_Header_Id = tch.Timecard_Header_Id
+				  AND pb.Batch_Id = tch.Batch_Id
                    AND tcded.Is_Deleted = 0
             JOIN CapsPay.Pr_Deduction_Type dedtype
                 ON dedtype.Deduction_Type_Id = tcded.Deduction_Type_Id
