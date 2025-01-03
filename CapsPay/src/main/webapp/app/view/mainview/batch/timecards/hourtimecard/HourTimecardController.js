@@ -1496,8 +1496,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 //		Helper.showProgressWin('Loading...', 'Please wait...');
 		// write code here to populate the default values
 		var me = this;
-		if (me.isOpen()) {
-			me.lookupReference('saveAsNewButton').enable();
+		if(me.isNegativeTimeCard==false) {
+			if (me.isOpen()) {
+				me.lookupReference('saveAsNewButton').enable();
+			}
 		}
 		me.lookupReference('updateButton').disable();
 		me.lookupReference('deleteButton').disable();
@@ -2640,12 +2642,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						}
 						me.lookupReference('viewDeductionButton').enable();
 						me.lookupReference('viewFringeButton').enable();
-						if(count<=1) {
-							me.lookupReference('updateButton').enable();
-							me.lookupReference('saveAsNewButton').enable();
-						}else{
-							me.lookupReference('updateButton').disable();
-							me.lookupReference('saveAsNewButton').disable();
+						if (me.isNegativeTimeCard == false) {
+							if (count <= 1) {
+								me.lookupReference('updateButton').enable();
+								me.lookupReference('saveAsNewButton').enable();
+							} else {
+								me.lookupReference('updateButton').disable();
+								me.lookupReference('saveAsNewButton').disable();
+							}
 						}
 					}
 					if (hourcardGrossRecord.get('isContractActive') == 0 && !me.isOpen()) {
@@ -3255,15 +3259,17 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	onSelectHourcardGridRow : function(model, record, index, eOpts) {
 		var me = this;
 		selectedRecord = me.lookupReference('hourcardGrid').getSelection();
-		if((me.batchStatus != undefined )&&(me.batchStatus != '') && me.batchStatus.length > 0 && ((me.batchStatus == 'Open' || me.batchStatus == 'Submitted' || me.batchStatus.toLowerCase() == 'inreview' || me.batchStatus.toLowerCase() == 'completed-ing'||Helper.getBatchType() == 'Reissue-Checks'))) {
-			selectedRecord.length  >0 ? me.lookupReference('deleteButton').enable() : me.lookupReference('deleteButton').disable();
-			selectedRecord.length  <1 ? me.lookupReference('saveAsNewButton').enable() : me.lookupReference('saveAsNewButton').disable();
-			selectedRecord.length  <0 ? me.lookupReference('updateButton').enable() : me.lookupReference('updateButton').disable();
-		}else if(me.batchStatus == undefined ) {
-			selectedRecord.length  >0 ? me.lookupReference('deleteButton').enable() : me.lookupReference('deleteButton').disable();
-			selectedRecord.length  <1 ? me.lookupReference('saveAsNewButton').enable() : me.lookupReference('saveAsNewButton').disable();
-			selectedRecord.length  <0 ? me.lookupReference('updateButton').enable() : me.lookupReference('updateButton').disable();
+		if(me.isNegativeTimeCard==false) {
+			if ((me.batchStatus != undefined) && (me.batchStatus != '') && me.batchStatus.length > 0 && ((me.batchStatus == 'Open' || me.batchStatus == 'Submitted' || me.batchStatus.toLowerCase() == 'inreview' || me.batchStatus.toLowerCase() == 'completed-ing' || Helper.getBatchType() == 'Reissue-Checks'))) {
+				selectedRecord.length > 0 ? me.lookupReference('deleteButton').enable() : me.lookupReference('deleteButton').disable();
+				selectedRecord.length < 1 ? me.lookupReference('saveAsNewButton').enable() : me.lookupReference('saveAsNewButton').disable();
+				selectedRecord.length < 0 ? me.lookupReference('updateButton').enable() : me.lookupReference('updateButton').disable();
+			} else if (me.batchStatus == undefined) {
+				selectedRecord.length > 0 ? me.lookupReference('deleteButton').enable() : me.lookupReference('deleteButton').disable();
+				selectedRecord.length < 1 ? me.lookupReference('saveAsNewButton').enable() : me.lookupReference('saveAsNewButton').disable();
+				selectedRecord.length < 0 ? me.lookupReference('updateButton').enable() : me.lookupReference('updateButton').disable();
 
+			}
 		}
 		if (selectedRecord.length == 1 && selectedRecord[0].data.workStartDate == selectedRecord[0].data.workEndDate) {
 			me.lookupReference('copyEntriesButton').enable();
