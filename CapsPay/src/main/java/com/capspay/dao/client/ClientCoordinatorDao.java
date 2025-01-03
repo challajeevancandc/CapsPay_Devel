@@ -1,6 +1,7 @@
 package com.capspay.dao.client;
 
 import java.util.List;
+import java.util.Map;
 
 import com.capspay.dto.client.ClientCoordinatorDto;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
@@ -32,4 +33,6 @@ public interface ClientCoordinatorDao {
 	List<Integer> getStudioPlusCoordinatorsList(Integer clientId);
 	
 	List<ClientCoordinatorDto> getClientCoordinatorListForClient(Integer clientId);
+
+	List<Map<String, Object>> getClientCoordDetails(String clientIds);
 }

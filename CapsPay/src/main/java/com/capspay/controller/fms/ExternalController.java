@@ -2,6 +2,7 @@ package com.capspay.controller.fms;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.controller.batch.TimecardController;
+import com.capspay.controller.client.ClientCoordinatorController;
 import com.capspay.controller.client.ProjectController;
 import com.capspay.controller.common.CommonController;
 import com.capspay.controller.timecard.CrewTimecardController;
@@ -411,6 +412,9 @@ public class ExternalController extends ErrorHandlingController {
 
     @Autowired
     private UnionService unionService;
+
+    @Autowired
+    private ClientCoordinatorController clientCoordinatorController;
 
     @RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -7273,4 +7277,97 @@ public class ExternalController extends ErrorHandlingController {
         return unionResponse;
     }
 
+    @RequestMapping(value = "/externalController/clientCoordinatorOnBoardToStudio", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody
+    Map<String, Object> saveOrUpdateClientCoordinator(@RequestBody List<Map<String, Object>> request) throws Exception {
+        ObjectMapper mapper = new ObjectMapper();
+        Boolean isDataMigration = false;
+        PayrollInput payrollInput = new PayrollInput();
+        Map<String, Object> response = new HashMap<>();
+        List<Map<String, Object>> responseList = new LinkedList<>();
+        Integer clientId = null;
+        String source = null;
+        Integer updateUser = null;
+
+        try{
+            isDataMigration = request.stream().anyMatch(e -> (Boolean) e.get("isDataMigration"));
+            updateUser = request.stream()
+                    .map(map -> (Integer) map.get(ClientCoordinatorOnBoardToStudioParams.updateUser.toString()))
+                    .findFirst()
+                    .orElse(null);
+
+
+            source = request.stream()
+                    .map(map -> map.get(ClientCoordinatorOnBoardToStudioParams.source.toString())
+                    .toString())
+                    .findFirst()
+                    .orElse(null);
+
+
+            if(!isDataMigration){
+                payrollInput.setPayrollInput(mapper.writeValueAsString(request));
+                payrollInput.setPayrollInputSource(source);
+                payrollInput.setPayrollInputType("clientCoordOnBoard");
+                payrollInput.setIsErrored(0);
+                payrollInput.setIsProcessed(0);
+                payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+            }
+
+            if ("".equals(CommonUtil.nullCheck(source))  || CommonUtil.nullCheck(updateUser) == 0) {
+                throw new Exception("Invalid request parameters");
+            }
+            if (userService.isExternalUser(updateUser, null, null) == 0) {
+                if(!TTCO_USER.equalsIgnoreCase(userService.getUserNameByUserId(updateUser))) {
+                    throw new Exception("Invalid User");
+                }
+            }
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid Source");
+            }
+            String clientIds = request.stream()
+                    .map(map -> String.valueOf(map.get("clientId")))
+                    .collect(Collectors.joining(","));
+
+            List<Map<String, Object>> coordDetails = clientCoordinatorDao.getClientCoordDetails(clientIds);
+            try{
+                for(Map<String, Object> coordDetail : coordDetails) {
+                    Map<String, Object> coordResponse = new LinkedHashMap<>();
+                    ClientCoordinatorDto clientCoordinatorDto = new ClientCoordinatorDto();
+                    clientCoordinatorDto.setClientName(coordDetail.get("clientName").toString());
+                    clientCoordinatorDto.setClientId((Integer) coordDetail.get("clientId"));
+                    clientCoordinatorDto.setSecurityUserId((Integer) coordDetail.get("securityUserId"));
+                    clientCoordinatorDto.setUpdateUser(updateUser);
+                    clientCoordinatorDto.setDeleted(0);
+                    clientCoordinatorDto.setIsAddCoordToStudioPlus(1);
+
+                    clientCoordinatorDto = clientCoordinatorController.saveOrUpdateClientCoordinator(clientCoordinatorDto);
+
+                    coordResponse.put("clientId", clientCoordinatorDto.getClientId());
+                    responseList.add(coordResponse);
+                }
+            } catch(Exception ex){
+                throw ex;
+            }
+            response.put("isSuccess",1);
+            response.put("message","Client Coordinator Added Successfully");
+            response.put("coordinatorList",responseList);
+
+            if(!isDataMigration){
+                payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
+                payrollInput.setIsProcessed(1);
+                payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+            }
+
+        }catch(Exception e){
+            response.put("isSuccess",0);
+            response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error": e.getMessage());
+            if(!isDataMigration){
+                payrollInput.setPayrollInputSent(mapper.writeValueAsString(response));
+                payrollInput.setException(e.getMessage());
+                payrollInput.setIsErrored(1);
+                payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
+            }
+        }
+        return response;
+    }
 }
