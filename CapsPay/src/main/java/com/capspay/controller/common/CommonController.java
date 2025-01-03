@@ -121,6 +121,10 @@ public class CommonController extends ErrorHandlingController {
 	
 	@Autowired
 	ProjectDao projectDao;
+
+	@PersistenceContext
+	private EntityManager entityManager;
+
 	@RequestMapping(value = "/commonController/getCountryList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<CountryDto> getCountryList(String filterParam) {
