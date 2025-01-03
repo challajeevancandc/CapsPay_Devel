@@ -263,7 +263,7 @@ BEGIN
         FROM CapsPay.Ps_Pay_Sheet ps (NOLOCK)
             JOIN CapsPay.Tc_Timecard_Header tch (NOLOCK)
                 ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
-                   AND ps.Is_Deleted = 0
+                   AND tch.Is_Deleted = 0
             JOIN CapsPay.Pr_Invoice_Group ig
                 ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
                    AND ig.Is_Deleted = 0
@@ -292,9 +292,9 @@ BEGIN
                    AND dedtype.Is_Deleted = 0
 				   AND dedtype.Deduction_Type LIKE 'WIRE%' 
 				   AND dedtype.Deduction_Type!='WIREFEE'
-        WHERE ig.Invoice_Group_Id >= @P_Invoice_Group_Id_From
-              AND ig.Invoice_Group_Id <= @P_Invoice_Group_Id_To
-              AND tch.Is_Deleted = 0;
+        WHERE ps.Invoice_Group_Id >= @P_Invoice_Group_Id_From
+              AND ps.Invoice_Group_Id <= @P_Invoice_Group_Id_To
+              AND ps.Is_Deleted = 0;
 
     END;
     ELSE IF (@P_Is_Gtn_Process = 0)
@@ -336,10 +336,11 @@ BEGIN
                    AND ofc.Is_Deleted = 0
             INNER JOIN CapsPay.Tc_Timecard_Header tch
                 ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+				   AND pb.Batch_Id = tch.Batch_Id
                    AND tch.Is_Deleted = 0
             INNER JOIN CapsPay.Tc_Timecard_Deduction tcded
                 ON tcded.Timecard_Header_Id = tch.Timecard_Header_Id
-				  AND pb.Batch_Id = tch.Batch_Id
+				  
                    AND tcded.Is_Deleted = 0
             JOIN CapsPay.Pr_Deduction_Type dedtype
                 ON dedtype.Deduction_Type_Id = tcded.Deduction_Type_Id
