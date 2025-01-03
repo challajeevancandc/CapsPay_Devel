@@ -1817,7 +1817,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				pForm[0].submit();
 			}, 100);
 		} catch (err) {
-			console.log(err);
+			//(err);
 		}
 	},
 
@@ -2089,8 +2089,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
     		}
     	} catch (e) {
 				console.clear();
-				//console.log("Error occurred while running inv trigger "+invoiceGrpId);
-				console.log(e.message);
+				////("Error occurred while running inv trigger "+invoiceGrpId);
+				//(e.message);
     		}
 		if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
 			setTimeout(function() {
@@ -2232,8 +2232,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				//Ext.destroy(me.getView());
 			//}
 			console.clear();
-			console.log("Error occurred while running inv trigger "+invoiceGrpId);
-			console.log(e.message);
+			//("Error occurred while running inv trigger "+invoiceGrpId);
+			//(e.message);
 		}
 		if(invoiceGroups && Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
 			setTimeout(function() {
@@ -2321,7 +2321,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					statusResponse = Ext.util.JSON.decode(response.responseText)
 					return statusResponse;
 				} catch (ex) {
-					console.log("Errro in helper : " + ex.Message);
+					//("Errro in helper : " + ex.Message);
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					if (ex.Message) {

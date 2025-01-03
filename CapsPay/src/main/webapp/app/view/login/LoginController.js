@@ -141,7 +141,7 @@ Ext.define('CapsPay.view.login.LoginController', {
 			method : 'GET',
 			success : function(response) {
 				var result = Ext.decode(response.responseText);
-				console.log('checksession success');
+				//('checksession success');
 				if(result.securedToken != null){
 					status =  true;
 				}
@@ -175,7 +175,7 @@ Ext.define('CapsPay.view.login.LoginController', {
 								'Access-Control-Allow-Origin': "*"
 							},
 							success : function(response) {							
-								console.log("internal okta logout");
+								//("internal okta logout");
 							},
 							failure : function(response) {
 								console.error("Failed internalOktaSessionCloseUrl");
@@ -193,7 +193,7 @@ Ext.define('CapsPay.view.login.LoginController', {
 							},
 							cors : true,
 							success : function(response) {
-								console.log('external logout success');
+								//('external logout success');
 							},
 							failure : function(response) {
 								console.error("error occurred external session close");
@@ -205,13 +205,13 @@ Ext.define('CapsPay.view.login.LoginController', {
 							method : 'GET',
 							async : false,
 							success : function(response) {	
-								console.log("capspay  logout");
+								//("capspay  logout");
 								Helper.otherServicesLogout();
 								
 								var authClient= window.authClient;
 								authClient.signOut()
 								.then(function() {
-									console.log('successfully logged out');
+									//('successfully logged out');
 								})
 								.fail(function(err) {
 									console.error(err);
@@ -222,7 +222,7 @@ Ext.define('CapsPay.view.login.LoginController', {
 							},
 							failure : function(response) {
 								Helper.otherServicesLogout();
-								console.log("capspay  logout fail");
+								//("capspay  logout fail");
 							}
 						});
 					}		
@@ -240,7 +240,7 @@ Ext.define('CapsPay.view.login.LoginController', {
 						timeout : 360000,
 						method : 'GET',
 						success : function(response) {							
-							console.log("Timedout  logout");
+							//("Timedout  logout");
 							window.myvar='';
 							Helper.otherServicesLogout();
 							console.clear();
@@ -266,7 +266,7 @@ Ext.define('CapsPay.view.login.LoginController', {
 				}
 			},
 			failure : function(response){
-				console.log('fail check session from gtn');
+				//('fail check session from gtn');
 				status = false;
 			}
 		});
@@ -277,7 +277,7 @@ Ext.define('CapsPay.view.login.LoginController', {
 			method : 'GET',
 			success : function(response) {
 				var result = Ext.decode(response.responseText);
-				console.log('success');
+				//('success');
 				if(result.securedToken != null){
 					status =  true;
 				}
@@ -298,7 +298,7 @@ Ext.define('CapsPay.view.login.LoginController', {
 						timeout : 360000,
 						method : 'GET',
 						success : function(response) {							
-							console.log("Timedout  logout");
+							//("Timedout  logout");
 							window.myvar='';
 							Helper.otherServicesLogout();
 							console.clear();
@@ -330,7 +330,7 @@ Ext.define('CapsPay.view.login.LoginController', {
 				}
 			},
 			failure : function(response){
-				console.log('fail check session from gtn');
+				//('fail check session from gtn');
 				status = false;
 			}
 		});
@@ -486,10 +486,10 @@ Ext.define('CapsPay.view.login.LoginController', {
 			jsonData : {'userId':encryptedUserId},
 			method : 'POST',
 			success : function(conn, response, options, eOpts) {
-				console.log("Email sent");
+				//("Email sent");
 			},
 			failure : function(conn, response, options, eOpts) {
-				console.log("Email sent fail");
+				//("Email sent fail");
 			}
 		});
 	}

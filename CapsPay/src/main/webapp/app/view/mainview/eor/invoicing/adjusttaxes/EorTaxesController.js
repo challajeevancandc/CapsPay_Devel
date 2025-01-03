@@ -244,7 +244,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 				me.reloadGrid(me.lookupReference('eorTaxesListGrid'), me.lookupReference('eorTaxesForm'));
 			},
 			failure : function(response) {
-				console.log('failure');
+				//console.log('failure');
 			}
 		});
 	},

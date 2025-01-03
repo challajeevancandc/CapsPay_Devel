@@ -127,7 +127,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 
 					break;
 				default:
-					console.log('REPORT PARAMETER NOT FOUND!');
+					//console.log('REPORT PARAMETER NOT FOUND!');
 					break;
 
 			}
@@ -1947,7 +1947,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 				pForm[0].submit();
 			}, 100);
 		} catch (err) {
-			console.log(err);
+			//console.log(err);
 		}
 	},
 

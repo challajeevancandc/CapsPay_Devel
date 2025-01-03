@@ -5715,7 +5715,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					break;
 
 				default:
-					console.log('REPORT PARAMETER NOT FOUND!');
+					//console.log('REPORT PARAMETER NOT FOUND!');
 					break;
 			}
 			if (fields != null)

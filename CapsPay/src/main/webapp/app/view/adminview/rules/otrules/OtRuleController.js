@@ -11,7 +11,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 	currentEffectiveDate : null,
 
 	init : function(view) {
-		console.log('init-otrule');
+		//('init-otrule');
 		this.createInitialDetailRecord();
 	},
 
@@ -75,7 +75,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 			me.currentForm = me.lookupReference('otRulesForm');
 			// load record in form
 			me.currentForm.reset();
-			console.log('selectedRecord', selectedRecord);
+			//('selectedRecord', selectedRecord);
 			me.currentForm.loadRecord(selectedRecord);
 			// TODO: Build a custom load method.
 			// calling this mixin function to enable the toolbar
@@ -135,7 +135,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 
 					otRuleHeaderForm.detailRecord = otRuleHeaderDetailData;
 					// populate the header detail
-					console.log(otRuleHeaderDetailData);
+					//(otRuleHeaderDetailData);
 					var otMultiplierForm = me.lookupReference('otMultiplierForm');
 
 					var otRuleDetailModel = Ext.create('CapsPay.model.rules.OtRuleDetail');
@@ -169,14 +169,14 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 						me.lookupReference('dayCodeHForm').reset();
 					}
 
-					console.log('Multipliers Used:', multiplierCount);
+					//('Multipliers Used:', multiplierCount);
 					for (var i = 0; i < otRuleHeaderDetailData.length; i++ ) {
 						var otRuleDetailModel = Ext.create('CapsPay.model.rules.OtRuleDetail');
 						Ext.apply(otRuleDetailModel.data, otRuleHeaderDetailData[i]);
 						var dayCode = otRuleDetailModel.get('dayCode');
 						var dayCodeFormId = 'dayCode' + dayCode + 'Form';
 						var dayCodeForm = me.lookupReference(dayCodeFormId);
-						// console.log(otRuleDetailModel);
+						//(otRuleDetailModel);
 						dayCodeForm.loadRecord(otRuleDetailModel);
 
 						me.toggleOtMultipliers(multiplierCount, dayCodeForm, otMultiplierForm);

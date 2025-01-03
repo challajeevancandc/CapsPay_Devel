@@ -864,7 +864,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				pForm[0].submit();
 			}, 100);
 		} catch (err) {
-			console.log(err);
+			//console.log(err);
 		}
 	},
 
@@ -2083,7 +2083,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			        me.lookupReference('moveCardsBtn').show();
 			}	
 		} catch (e) {
-			console.log(e);
+			//console.log(e);
 		}
 	},
 	
@@ -2121,7 +2121,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				}
 			});
 		} catch (e) {
-			console.log(e);
+			//console.log(e);
 		}
 	},
    
@@ -4049,7 +4049,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				}
 			}
 		} catch (e) {
-			console.log("Error occurred while running tc trigger");
+			//console.log("Error occurred while running tc trigger");
 		}
 		
 		

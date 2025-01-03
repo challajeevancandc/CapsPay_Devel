@@ -81,10 +81,10 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 		formFieldValues.xmlContractTypeId = this.lookupReference('xmlContractTypeCmb').getValue();
 		formFieldValues.xmlContractTypeName = this.lookupReference('xmlContractTypeCmb').getRawValue();
 		var benefitGroupCmb = this.lookupReference('benefitGroupCombo').getRawValue();
-		console.log(benefitGroupCmb);
+		//(benefitGroupCmb);
 		if ((benefitGroupCmb == "SAGPPHP" || benefitGroupCmb == "AFTRA")) {
 			if (Ext.isEmpty(this.lookupReference('xmlContractTypeCmb').getValue())) {
-				console.log("Inside validation");
+				//("Inside validation");
 				Helper.showMessage("Error", "'XML CONTRACT TYPE' must be chosen for SAGPPHP or AFTRA benefit group", null, Ext.MessageBox.ERROR);
 				return false;
 			}
@@ -105,7 +105,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 		var me = this;
 		var benefitGroupCmb = me.lookupReference('benefitGroupCombo').getRawValue();
 		if ((benefitGroupCmb == "SAGPPHP" || benefitGroupCmb == "AFTRA")) {
-			console.log("DDDD : " + me.lookupReference('xmlContractTypeCmb').getValue());
+			//("DDDD : " + me.lookupReference('xmlContractTypeCmb').getValue());
 			if (Ext.isEmpty(me.lookupReference('xmlContractTypeCmb').getValue())) {
 				Helper.showMessage("Error", "'XML CONTRACT TYPE' must be chosen for SAGPPHP or AFTRA benefit group", null, Ext.MessageBox.ERROR);
 				return false;

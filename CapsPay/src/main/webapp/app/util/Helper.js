@@ -731,14 +731,14 @@ Ext.define('CapsPay.util.Helper', {
 			timeout : 360000,
 			method : 'GET',
 			success : function(response) {							
-				console.log("capspay  logout");
+				//("capspay  logout");
 				//console.clear();
 				//window.localStorage.clear();
 				//	window.location.reload();
 
 			},
 			failure : function(response) {
-				console.log("capspay  logout fail");
+				//("capspay  logout fail");
 				//window.localStorage.clear();
 				//window.location.reload();
 			}
@@ -754,7 +754,7 @@ Ext.define('CapsPay.util.Helper', {
 			url : 'gtnController/logout',
 			method : 'GET',
 			success : function(conn, response, options, eOpts) {
-				console.log('logout from gtn');
+				//('logout from gtn');
 			}
 		});
 	
@@ -762,7 +762,7 @@ Ext.define('CapsPay.util.Helper', {
 			url : 'submitReportController/logout',
 			method : 'GET',
 			success : function(conn, response, options, eOpts) {
-				console.log('logout from reports');
+				//('logout from reports');
 			}
 		});
 	},
@@ -773,7 +773,7 @@ Ext.define('CapsPay.util.Helper', {
 			method : 'GET',
 			success : function(response) {
 				var result = Ext.decode(response.responseText);
-				console.log('success');
+				//('success');
 				if(result.securedToken != null){
 					status =  true;
 				}
@@ -781,7 +781,7 @@ Ext.define('CapsPay.util.Helper', {
 				
 			},
 			failure : function(response){
-				console.log('fail check session from gtn');
+				//('fail check session from gtn');
 				status = false;
 			}
 		});
@@ -855,10 +855,10 @@ Ext.define('CapsPay.util.Helper', {
 				"Content-Type" : "application/json"
 			},
 			success : function(response) {
-				console.log("Successfuly updated user info");
+				//("Successfuly updated user info");
 			},
 			failure : function(response){
-				console.log('fail check session from gtn');
+				//('fail check session from gtn');
 				status = false;
 			}
 		});
@@ -952,7 +952,7 @@ checkTimeBefore5pm : function(dt) {
 					status =json.status;
 					return status;
 				} catch (ex) {
-					console.log("Errro in helper : " + ex.Message);
+					//("Errro in helper : " + ex.Message);
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					if (ex.Message) {
@@ -985,7 +985,7 @@ checkTimeBefore5pm : function(dt) {
 					status = Ext.util.JSON.decode(response.responseText)
 					return status;
 				} catch (ex) {
-					console.log("Errro in helper : " + ex.Message);
+					//("Errro in helper : " + ex.Message);
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					if (ex.Message) {
@@ -1021,7 +1021,7 @@ checkTimeBefore5pm : function(dt) {
 					status =json;
 					return status;
 				} catch (ex) {
-					console.log("Errro in helper : " + ex.Message);
+					//("Errro in helper : " + ex.Message);
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					if (ex.Message) {
@@ -1055,7 +1055,7 @@ checkTimeBefore5pm : function(dt) {
 					isFinalized = Ext.util.JSON.decode(response.responseText);
 					return isFinalized;
 				} catch(ex) {
-					console.log("Errro in helper : " + ex.Message);
+					//("Errro in helper : " + ex.Message);
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					if (ex.Message) {
@@ -1088,7 +1088,7 @@ checkTimeBefore5pm : function(dt) {
 					res = Ext.util.JSON.decode(response.responseText);
 					return res;
 				} catch(ex) {
-					console.log("Errro in helper : " + ex.Message);
+					//("Errro in helper : " + ex.Message);
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					if (ex.Message) {
@@ -1127,7 +1127,7 @@ checkTimeBefore5pm : function(dt) {
 					record = Ext.util.JSON.decode(response.responseText);
 					return record;
 				} catch(ex) {
-					console.log("Errro in helper : " + ex.Message);
+					//("Errro in helper : " + ex.Message);
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					if (ex.Message) {
@@ -1159,7 +1159,7 @@ checkTimeBefore5pm : function(dt) {
 					isFinalized = Ext.util.JSON.decode(response.responseText);
 					return isFinalized;
 				} catch(ex) {
-					console.log("Errro in helper : " + ex.Message);
+					//("Errro in helper : " + ex.Message);
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					if (ex.Message) {
@@ -1207,7 +1207,7 @@ checkTimeBefore5pm : function(dt) {
 					batchStatus = response.responseText;
 					return batchStatus;
 				} catch(ex) {
-					console.log("Errro in helper : " + ex.Message);
+					//("Errro in helper : " + ex.Message);
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					if (ex.Message) {
@@ -1234,10 +1234,10 @@ checkTimeBefore5pm : function(dt) {
 			 async : false,
 			 params : paramsObject,
 			success: function (response) {
-				console.log("Api  successfully completed");
+				//("Api  successfully completed");
 			},
 			failure: function (response) {
-				console.log("Api failed");
+				//("Api failed");
 			}
 		});
 	},

@@ -30,7 +30,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 							timeout : 360000,
 							method : 'GET',
 							success : function(response) {							
-								console.log("external  logout");
+								//("external  logout");
 								window.myvar='';
 								Helper.otherServicesLogout();
 								console.clear();
@@ -71,7 +71,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 								'Access-Control-Allow-Origin': "*"
 							},
 							success : function(response) {							
-								console.log("internal okta logout");
+								//("internal okta logout");
 							},
 							failure : function(response) {
 								console.error("Failed internalOktaSessionCloseUrl");
@@ -89,7 +89,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 							},
 							cors : true,
 							success : function(response) {
-								console.log('external logout success');
+								//('external logout success');
 							},
 							failure : function(response) {
 								console.error("error occurred external session close");
@@ -101,13 +101,13 @@ Ext.define('CapsPay.view.header.HeaderController', {
 							method : 'GET',
 							async : false,
 							success : function(response) {	
-								console.log("capspay  logout");
+								//("capspay  logout");
 								Helper.otherServicesLogout();
 								
 								var authClient= window.authClient;
 								authClient.signOut()
 								.then(function() {
-									console.log('successfully logged out');
+									//('successfully logged out');
 								})
 								.fail(function(err) {
 									console.error(err);
@@ -118,7 +118,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 							},
 							failure : function(response) {
 								Helper.otherServicesLogout();
-								console.log("capspay  logout fail");
+								//("capspay  logout fail");
 							}
 						});
 					}
