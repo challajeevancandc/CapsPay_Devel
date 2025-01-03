@@ -378,4 +378,9 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 		params.put("updateDatetime", updateDatetime);
 		return sessionTemplate.selectOne("crewTimecardSqlMap.checkTimecardModified", params);
 	}
+
+	@Override
+	public Map<Object, Object> getIgnorePremiumOt(Long batchId) {
+		return sessionTemplate.selectOne("crewTimecardSqlMap.getIgnorePremiumOt", batchId);
+	}
 }

@@ -96,4 +96,6 @@ public interface CrewTimecardDao {
 	BigDecimal get401KAmount (Long timecardHeaderId) throws Exception;
 
 	int checkTimecardModified(Long timecardHeaderId, String updateDatetime)throws Exception;
+
+	Map<Object, Object> getIgnorePremiumOt(Long batchId);
 }
