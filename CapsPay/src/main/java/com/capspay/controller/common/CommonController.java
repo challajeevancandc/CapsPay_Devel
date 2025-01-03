@@ -335,7 +335,7 @@ public class CommonController extends ErrorHandlingController {
 				responseVO = objectMapper.readValue(responseEntity.getContent(), MetadataResponseVO.class);
 				}else {
 					if("Unauthorized".equalsIgnoreCase(httpResponse.getStatusLine().getReasonPhrase())){
-						ExternalAppProperties externalAppProperties=commonDao.getEntityById(2,ExternalAppProperties.class)
+						ExternalAppProperties externalAppProperties=commonDao.getEntityById(2,ExternalAppProperties.class);
 						if(externalAppProperties!=null){
 							externalAppProperties.setExpiryDateTime(new Date());
 							entityManager.merge(externalAppProperties);
