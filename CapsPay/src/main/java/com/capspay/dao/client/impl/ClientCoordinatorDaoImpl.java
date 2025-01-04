@@ -1,5 +1,6 @@
 package com.capspay.dao.client.impl;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -32,6 +33,9 @@ public class ClientCoordinatorDaoImpl implements ClientCoordinatorDao {
 
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
+
+	@Autowired
+	private SqlSessionTemplate externalRSessionTemplate;
 	
 	
 	/**
@@ -134,6 +138,11 @@ public class ClientCoordinatorDaoImpl implements ClientCoordinatorDao {
 	public List<ClientCoordinatorDto> getClientCoordinatorListForClient(Integer clientId) {
 		logger.info("ClientCoordinatorDaoIpml -> getClientsComboList");
 		return sessionTemplate.selectList("clientCoordinatorSqlMap.getClientCoordinatorListForClient", clientId);
+	}
+
+	@Override
+	public List<Map<String, Object>> getClientCoordDetails(String clientIds) {
+		return externalRSessionTemplate.selectList("clientCoordinatorSqlMap.getClientCoordDetails",clientIds);
 	}
 
 }
