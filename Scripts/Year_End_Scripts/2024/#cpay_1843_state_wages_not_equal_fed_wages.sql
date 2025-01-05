@@ -966,7 +966,7 @@ FROM
             ON statewage.Pay_Sheet_Id = fed.Pay_Sheet_Id
 WHERE
         ISNULL(fed.f, 0.00) = ISNULL(statewage.statewages, 0.00)
-        AND stateFedWageMatch = 0;
+        AND emp.stateFedWageMatch = 0;
 
 UPDATE
     emp
@@ -976,7 +976,7 @@ FROM
     #employees emp
 WHERE
     ISNULL(emp.fed_wages, 0.00) = ISNULL(emp.state_wages, 0.00)
-    AND stateFedWageMatch = 0;
+    AND emp.stateFedWageMatch = 0;
 
 
 UPDATE
@@ -1225,16 +1225,7 @@ INSERT INTO #ps_eor_tax
             WHERE
                     g.work_state = sw.State;
 
-/*
-SELECT *
-FROM #employees
-WHERE stateFedWageMatch=0 AND Eor_Id=1
-AND wages401k=0 AND s125_wages=0 AND state_wages=0
-
-*/
-
-;
-WITH scenario3
+;WITH scenario3
 AS (   SELECT
            *
        FROM
@@ -1408,7 +1399,127 @@ INSERT INTO #ps_eor_tax
                            AND pt.Tax_Type LIKE '%-SIT-%'
                            AND pt.Symmetry_Id > 0;
 
-;WITH rownum
+
+;WITH scenario6
+AS (   SELECT DISTINCT
+              emp.Pay_Sheet_Id
+       FROM
+              #employees emp
+       WHERE
+              emp.stateFedWageMatch = 0
+              AND EXISTS
+           (
+               SELECT
+                   1
+               FROM
+                   #gross g
+               WHERE
+                   g.pay_sheet_id = emp.Pay_Sheet_Id
+                   AND g.is_foreign_work_location = 1
+           )),
+      scenario6gross
+AS (   SELECT
+               g.pay_sheet_id,
+               g.timecard_header_id,
+               SUM(g.gross) AS gross,
+               g.res_state
+       FROM
+               scenario6 six
+           JOIN
+               #gross    g
+                   ON g.pay_sheet_id = six.Pay_Sheet_Id
+       WHERE
+               g.is_foreign_work_location = 1
+       GROUP BY
+               g.pay_sheet_id,
+               g.timecard_header_id,
+               g.res_state),
+      scenario6pretaxded
+AS (   SELECT
+               pretax.timecard_header_id,
+               SUM(pretax.amount) AS amount,
+               pretax.is_401k,
+               pretax.is_s125
+       FROM
+               scenario6 six
+           JOIN
+               #401ks125 pretax
+                   ON pretax.pay_sheet_id = six.Pay_Sheet_Id
+       GROUP BY
+               pretax.timecard_header_id,
+               pretax.is_401k,
+               pretax.is_s125),
+      scenario6results
+AS (   SELECT
+               sixg.pay_sheet_id,
+               sixg.timecard_header_id                                                AS timecard_header_id,
+               sixg.res_state                                                         AS work_state,
+               sixg.gross - (sixg.gross / gt.gross) * (CASE
+                                                           WHEN sixp.is_401k = 1
+                                                               THEN
+               (CASE
+                    WHEN sixg.res_state IN (
+                                               'PA', 'NJ'
+                                           )
+                        THEN
+                        0
+                    ELSE
+                        sixp.amount
+                END
+               )
+                                                           ELSE
+                                                               0
+                                                       END
+                                                      ) - (sixg.gross / gt.gross) * (CASE
+                                                                                         WHEN sixp.is_s125 = 1
+                                                                                             THEN
+                                                                                             sixp.amount
+                                                                                         ELSE
+                                                                                             0
+                                                                                     END
+                                                                                    ) AS amountcalculatedon
+       FROM
+               scenario6                     six
+           JOIN
+               scenario6gross                sixg
+                   ON sixg.pay_sheet_id = six.Pay_Sheet_Id
+           JOIN
+               #gross_aggregated_by_timecard gt
+                   ON gt.timecard_header_id = sixg.timecard_header_id
+           LEFT JOIN
+               scenario6pretaxded            sixp
+                   ON sixp.timecard_header_id = sixg.timecard_header_id)
+
+INSERT INTO #ps_eor_tax
+    (
+        pay_sheet_id,
+        timecard_header_id,
+        amount_calculated_on,
+        tax_type_id,
+        tax_type,
+        work_state,
+        scenario
+    )
+            SELECT  DISTINCT
+                    s3.pay_sheet_id,
+                    s3.timecard_header_id,
+                    s3.amountcalculatedon AS amount_calculated_on,
+                    pt.Tax_Type_Id,
+                    pt.Tax_Type,
+                    s3.work_state,
+                    5
+            FROM
+                    scenario6results    s3
+                JOIN
+                    CapsPay.Pr_Tax_Type pt
+                        ON s3.work_state = pt.State
+                           AND pt.Tax_Type LIKE '%-SIT-%'
+                           AND pt.Symmetry_Id > 0;
+DELETE FROM
+#ps_eor_tax
+WHERE
+    amount_calculated_on = 0.00;
+WITH rownum
 AS (   SELECT
            tax.pay_sheet_id,
            tax.timecard_header_id,
