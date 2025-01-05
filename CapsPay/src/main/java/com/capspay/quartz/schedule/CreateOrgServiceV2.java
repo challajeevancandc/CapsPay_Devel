@@ -249,7 +249,7 @@ public class CreateOrgServiceV2 {
 			return fmsOrganizationId;
 		} else {
 			String reasonPhrase=httpResponse.getStatusLine().getReasonPhrase();
-			commonController.expireUnauthorziedToken(reasonPhrase);
+			commonController.expireUnauthorziedToken(reasonPhrase,ApplicationConstants.FMS_EXTERNAL_APP_PROPERTY_ID);
 			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
 			if(CommonUtil.nullCheck(id)==0) {
 
@@ -346,7 +346,7 @@ public class CreateOrgServiceV2 {
 			} 
 			else {
 				String reasonPhrase=httpResponse.getStatusLine().getReasonPhrase();
-				commonController.expireUnauthorziedToken(reasonPhrase);
+				commonController.expireUnauthorziedToken(reasonPhrase,ApplicationConstants.FMS_EXTERNAL_APP_PROPERTY_ID);
 				commonDao.saveAPILog(paramId,jobType, "Failed to getOrganizationsByExternalId  in FMS for externalId: "+externalId+"- Reason :"+reasonPhrase,updatedBy);
 
 			}
@@ -381,7 +381,7 @@ public class CreateOrgServiceV2 {
 				commonDao.saveAPILog(methodName,jobType, "Organization has been deleted for project-"+paramId+" ",updatedBy);
 			} else {
 				String reasonPhrase=httpResponse.getStatusLine().getReasonPhrase();
-				commonController.expireUnauthorziedToken(reasonPhrase);
+				commonController.expireUnauthorziedToken(reasonPhrase,ApplicationConstants.FMS_EXTERNAL_APP_PROPERTY_ID);
 				if(responseVO !=null && responseVO.getError()!=null){
 					commonDao.saveAPILog(methodName,jobType, "failed to delete Organization for project-"+paramId+" and reason :"+responseVO.getError().getMessage(),updatedBy);
 				}

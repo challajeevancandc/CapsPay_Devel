@@ -340,7 +340,7 @@ public class CommonController extends ErrorHandlingController {
 				}else {
 					String reasonPhrase=httpResponse.getStatusLine().getReasonPhrase();
 					commonDao.saveScheduleJobLog(params, jobType, "Failed to getTenantMetadata in FMS- Reason: "+reasonPhrase);
-					expireUnauthorziedToken(reasonPhrase);
+					expireUnauthorziedToken(reasonPhrase,ApplicationConstants.FMS_EXTERNAL_APP_PROPERTY_ID);
 					throw new Exception("Failed to getTenantMetadata in FMS- Reason: "+reasonPhrase);
 				}
 				} catch (Exception e) {
@@ -993,9 +993,9 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 			throw e;
 		}
 	}
-	public void expireUnauthorziedToken(String reasonPhrase){
+	public void expireUnauthorziedToken(String reasonPhrase,Long externalAppPropetyId){
 		if(CommonUtil.nullCheck(reasonPhrase).contains("Unauthorized")){
-			ExternalAppProperties externalAppProperties =commonDao.getEntityById(ExternalAppProperties.class,2);
+			ExternalAppProperties externalAppProperties =commonDao.getEntityById(ExternalAppProperties.class,externalAppPropetyId);
 			if(externalAppProperties != null) {
 				externalAppProperties.setExpiryDateTime(new Date());
 				commonDao.updateAuthToken(externalAppProperties);
