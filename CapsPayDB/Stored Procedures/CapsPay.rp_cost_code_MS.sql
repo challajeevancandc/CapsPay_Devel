@@ -1205,17 +1205,6 @@ BEGIN
             ON #tmpcrkeys.client_id = client_fee.Client_Id  
                AND tcb.Fee_Type_Id = client_fee.Fee_Type_Id  
                AND client_fee.Is_Deleted = 0
-			 	AND client_fee.Effective_Date=(SELECT MAX(fee.Effective_Date)
-																				FROM CapsPay.Cl_Client_Fee fee
-																				WHERE fee.Client_Fee_Id=client_fee.Client_Fee_Id
-																				AND fee.Effective_Date<ig.Pay_Date
-																				AND (CASE WHEN fee.Expiry_Date IS NOT NULL
-																				THEN
-                                                                                 fee.Expiry_Date
-																				 ELSE
-																				 ig.Pay_Date
-																				 END )>=ig.Pay_Date
-																				AND fee.Is_Deleted=0)
         LEFT JOIN CapsPay.Hg_Schedule_Occupation sched_occ  
             ON tcb.Schedule_Occupation_Id = sched_occ.Schedule_Occupation_Id  
                AND ISNULL(sched_occ.Description, '') = ISNULL(#tmpcrkeys.occ_description, '')  
@@ -1849,18 +1838,7 @@ BEGIN
             ON proj.Client_Id = client_fee.Client_Id  
                AND tcb.Fee_Type_Id = client_fee.Fee_Type_Id  
                AND client_fee.Is_Deleted = 0
-			 	AND client_fee.Effective_Date=(SELECT MAX(fee.Effective_Date)
-										    	FROM CapsPay.Cl_Client_Fee fee
-										    	WHERE fee.Client_Fee_Id=client_fee.Client_Fee_Id
-										    	AND fee.Effective_Date<ig.Pay_Date
-										    	AND (CASE WHEN fee.Expiry_Date IS NOT NULL
-										    	THEN
-                                                 fee.Expiry_Date
-										    	 ELSE
-										    	 ig.Pay_Date
-										    	 END )>=ig.Pay_Date
-										    	AND fee.Is_Deleted=0)
-        GROUP BY #tmpcrkeys.invoice_id,  
+			 	GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
             concat((CASE
                           WHEN isnull(tcb.tk1_val, '') = '' THEN
