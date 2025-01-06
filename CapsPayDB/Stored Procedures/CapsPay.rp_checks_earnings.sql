@@ -45,29 +45,29 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings] (@P_Invoice_Group_ID BIGINT,
       ----------------------------------------------------------------------------------------------------
 		CREATE TABLE #tmp_gross_lines1
 		 (
-		 [timecard_gross_id] bigint,
-		 [batch_id] bigint NULL,
-		 [pay_type_id] int NULL,
-		 [location_id] int,
-		 [project_location_id] int,
-		 [timecard_header_id] bigint,
+		 [timecard_gross_id] BIGINT,
+		 [batch_id] BIGINT NULL,
+		 [pay_type_id] INT NULL,
+		 [location_id] INT,
+		 [project_location_id] INT,
+		 [timecard_header_id] BIGINT,
 		 --[pay_type] varchar(20) NULL,
 		 --[Timecard_Expense_Id] int NULL,
-		 [is_expense] bit NULL,
-		 [is_taxable] bit NULL,
-		 [union_id] varchar(20) NULL,
-		 [occ_desc] varchar(255) NULL,
-		 [Work_Start_Date] date NULL,
-		 [Work_End_Date] date NULL,
-		 [work_state] varchar(20) NULL,
-		 [tk1_val] varchar(20) NULL,
-		 [calc_rate] decimal(16, 6) NULL,
-		 [pay_units] decimal(9, 2) NULL,
-		 [pay_amount] decimal(20, 6) NULL,
-		 [pension_hours] decimal(9, 2) NULL,
-		 [scale] decimal(16, 4) NULL,
-		 [pay_sheet_id] bigint NULL,
-		 [is_hide_rate] bit,
+		 [is_expense] BIT NULL,
+		 [is_taxable] BIT NULL,
+		 [union_id] VARCHAR(20) NULL,
+		 [occ_desc] VARCHAR(255) NULL,
+		 [Work_Start_Date] DATE NULL,
+		 [Work_End_Date] DATE NULL,
+		 [work_state] VARCHAR(20) NULL,
+		 [tk1_val] VARCHAR(20) NULL,
+		 [calc_rate] DECIMAL(16, 6) NULL,
+		 [pay_units] DECIMAL(9, 2) NULL,
+		 [pay_amount] DECIMAL(20, 6) NULL,
+		 [pension_hours] DECIMAL(9, 2) NULL,
+		 [scale] DECIMAL(16, 4) NULL,
+		 [pay_sheet_id] BIGINT NULL,
+		 [is_hide_rate] BIT,
 		 [mp1_units] INT,
 		 [mp2_units] INT,
 		 [Pay_Type_Code] VARCHAR(50),
@@ -545,7 +545,8 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings] (@P_Invoice_Group_ID BIGINT,
 		   mp2_units INT,
 		   Pay_Type_Code VARCHAR(50),
 		   Is_Show_MP_Table BIT,
-		   zip VARCHAR(10)
+		   zip VARCHAR(10),
+		   Is_Meal_Penalty BIT
         )
 
       -- We need this here because when running report, crystal does a database verify
@@ -594,7 +595,8 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings] (@P_Invoice_Group_ID BIGINT,
 				   mp2_units,
 				   Pay_Type_Code,
 				   Is_Show_MP_Table,
-				   zip
+				   zip,
+				   Is_Meal_Penalty
 				   )
       SELECT     Tcg.pay_sheet_id,
                  Tcg.timecard_gross_id,
@@ -627,8 +629,8 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings] (@P_Invoice_Group_ID BIGINT,
 				 tcg.mp2_units,
 				 tcg.Pay_Type_Code,
 				 tcg.Is_Show_MP_Table,
-				 ploc.zip
-
+				 ploc.zip,
+				 tcg.Is_Meal_Penalty
       FROM       #tmp_gross_lines1 tcg
       INNER JOIN Capspay.Pa_Batch ON Pa_Batch.batch_id = Tcg.batch_id
                                      AND Pa_Batch.is_deleted = 0
@@ -769,7 +771,8 @@ AND zip.is_deleted=0 AND t.zip between zip.zip_from AND zip.zip_to
 		   mp1_units INT,
 		   mp2_units INT,
 		   Pay_Type_Code VARCHAR(50),
-		   Is_Show_MP_Table BIT
+		   Is_Show_MP_Table BIT,
+		   Is_Meal_Penalty BIT
         );
 
       INSERT INTO #tresultser
@@ -809,7 +812,8 @@ AND zip.is_deleted=0 AND t.zip between zip.zip_from AND zip.zip_to
 			 mp1_units,
 			 mp2_units,
 			 Pay_Type_Code,
-			 Is_Show_MP_Table
+			 Is_Show_MP_Table,
+			 Is_Meal_Penalty
       FROM   #tworking1
       WHERE  is_accrual = 0
               OR (is_accrual = 1

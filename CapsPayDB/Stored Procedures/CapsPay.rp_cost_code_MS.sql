@@ -1204,7 +1204,7 @@ BEGIN
         LEFT JOIN CapsPay.Cl_Client_Fee client_fee  
             ON #tmpcrkeys.client_id = client_fee.Client_Id  
                AND tcb.Fee_Type_Id = client_fee.Fee_Type_Id  
-               AND client_fee.Is_Deleted = 0  
+               AND client_fee.Is_Deleted = 0
         LEFT JOIN CapsPay.Hg_Schedule_Occupation sched_occ  
             ON tcb.Schedule_Occupation_Id = sched_occ.Schedule_Occupation_Id  
                AND ISNULL(sched_occ.Description, '') = ISNULL(#tmpcrkeys.occ_description, '')  
@@ -1837,8 +1837,8 @@ BEGIN
         LEFT JOIN CapsPay.Cl_Client_Fee client_fee  
             ON proj.Client_Id = client_fee.Client_Id  
                AND tcb.Fee_Type_Id = client_fee.Fee_Type_Id  
-               AND client_fee.Is_Deleted = 0  
-        GROUP BY #tmpcrkeys.invoice_id,  
+               AND client_fee.Is_Deleted = 0
+			 	GROUP BY #tmpcrkeys.invoice_id,  
              #tmpcrkeys.pay_sheet_id,  
             concat((CASE
                           WHEN isnull(tcb.tk1_val, '') = '' THEN
