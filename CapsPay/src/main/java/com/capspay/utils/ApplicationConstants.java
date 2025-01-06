@@ -226,5 +226,5 @@ public class ApplicationConstants {
 	public static final String UPDATE_W4_EMPLOYEE = "UPDATE_W4_EMPLOYEE";
 	public static final String UPDATE_W9_EMPLOYEE = "UPDATE_W9_EMPLOYEE";
 	public static final String DD_BY_FORM = "DD_BY_FORM";
-	public static final Long FMS_EXTERNAL_APP_PROPERTY_ID = 2;
+	public static final Long FMS_EXTERNAL_APP_PROPERTY_ID = 2L;
 }
