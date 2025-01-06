@@ -397,17 +397,6 @@ AS
                                                                                             AND sched_occ.is_deleted = 0
                   INNER JOIN      Capspay.Cl_Client_Fee cl_fee WITH (NOLOCK) ON cl_fee.client_id = cl.client_id
                                                                                 AND cl_fee.is_deleted = 0
-																				AND cl_fee.Effective_Date=(SELECT MAX(fee.Effective_Date)
-																				FROM CapsPay.Cl_Client_Fee fee
-																				WHERE fee.Client_Fee_Id=cl_fee.Client_Fee_Id
-																				AND fee.Effective_Date<ig.Pay_Date
-																				AND (CASE WHEN fee.Expiry_Date IS NOT NULL
-																				THEN
-                                                                                 fee.Expiry_Date
-																				 ELSE
-																				 ig.Pay_Date
-																				 END )>=ig.Pay_Date
-																				AND fee.Is_Deleted=0)
                   LEFT OUTER JOIN Capspay.Pa_Batch_Fee pb_fee WITH (NOLOCK) ON pb.batch_id = pb_fee.batch_id
                                                                                AND cl_fee.fee_type_id = pb_fee.fee_type_id
                                                                                AND pb_fee.is_flat_fee_for_batch = 0
@@ -771,17 +760,6 @@ AS
                                                                                             AND sched_occ.is_deleted = 0
                   INNER JOIN      Capspay.Cl_Client_Fee cl_fee WITH (NOLOCK) ON cl_fee.client_id = cl.client_id
                                                                                 AND cl_fee.is_deleted = 0
-																				AND cl_fee.Effective_Date=(SELECT MAX(fee.Effective_Date)
-																				FROM CapsPay.Cl_Client_Fee fee
-																				WHERE fee.Client_Fee_Id=cl_fee.Client_Fee_Id
-																				AND fee.Effective_Date<ig.Pay_Date
-																				AND (CASE WHEN fee.Expiry_Date IS NOT NULL
-																				THEN
-                                                                                 fee.Expiry_Date
-																				 ELSE
-																				 ig.Pay_Date
-																				 END )>=ig.Pay_Date
-																				AND fee.Is_Deleted=0)
                   LEFT OUTER JOIN Capspay.Pa_Batch_Fee pb_fee WITH (NOLOCK) ON pb.batch_id = pb_fee.batch_id
                                                                                AND cl_fee.fee_type_id = pb_fee.fee_type_id
                                                                                AND pb_fee.is_flat_fee_for_batch = 0
