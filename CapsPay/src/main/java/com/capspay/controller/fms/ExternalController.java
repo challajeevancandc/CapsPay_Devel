@@ -5184,7 +5184,6 @@ public class ExternalController extends ErrorHandlingController {
                     throw new Exception("Invalid request parameters");
                 }
 
-
             if (CommonUtil.nullCheck(rowCount) < 0 || CommonUtil.nullCheck(startIndex) < 0) {
                 throw new Exception("negative numbers are not allowed");
             }
@@ -5196,6 +5195,7 @@ public class ExternalController extends ErrorHandlingController {
             }
             locationResponse.put("isSuccess", 1);
             locationResponse.put("Locations", resultLocations);
+            locationResponse.put("totalCount",resultLocations.size());
             locationResponse.put("message", "Location list retrieved successfully ");
         } catch (Exception e) {
             locationResponse.put("isSuccess", 0);
@@ -5242,6 +5242,7 @@ public class ExternalController extends ErrorHandlingController {
             }
             unionResponse.put("isSuccess", 1);
             unionResponse.put("Unions", resultUnions);
+            unionResponse.put("totalCount", resultUnions.size());
             unionResponse.put("message", "Union list retrieved successfully ");
         } catch (Exception e) {
             unionResponse.put("isSuccess", 0);
