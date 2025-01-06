@@ -456,20 +456,12 @@ AS
 					  loc.Country AS workCountry,
 					  0 AS pensionGross,
 					  0 AS pensionUnits,
-					  CASE
-                        WHEN (
-						 aul.Union_Id = '399'
-                       AND iap.Contract_Id IS NOT NULL AND 
-					   (ISNULL(tcg.G_Mp1units,0)!=0  OR ISNULL(tcg.G_Mp2units,0)!=0))  THEN CONCAT(ISNULL(tcg.G_Mp1units,0),'/',ISNULL(tcg.G_Mp2units,0)) 
-				    	ELSE ' '
-						END AS isMealCon,
+						' ' AS isMealCon,
 						0 AS mp1Units,
 						0 AS mp2Units
       FROM            Capspay.Tc_Timecard_Header tch
       INNER JOIN      CapsPay.vw_tc_expense tce ON Tce.timecard_header_id = Tch.timecard_header_id
                                                 AND Tce.is_deleted = 0
-	  INNER JOIN      CapsPay.Tc_timecard_gross tcg  ON tcg.timecard_header_id = tch.timecard_header_id
-                                                     AND tcg.is_deleted = 0
       LEFT OUTER JOIN Capspay.Cl_Project_Location proj_loc ON Proj_loc.project_location_id = ISNULL(Tce.project_location_id, Tch.project_location_id)
                                                               AND Proj_loc.is_deleted = 0
       LEFT OUTER JOIN Capspay.Su_Location loc ON Loc.location_id = ISNULL(Tce.location_id, Tch.location_id)
@@ -495,8 +487,6 @@ AS
                                                             AND Cont_type.is_deleted = 0
       LEFT OUTER JOIN Capspay.As_Expense_Definition Exp_def ON Exp_def.expense_definition_id = Tce.expense_definition_id
                                                                AND Exp_def.is_deleted = 0
-      LEFT JOIN CapsPay.IAP_MP_Contract iap ON iap.Contract_Id = cont.Contract_Id
-	  AND iap.Is_Deleted=0
       WHERE           Tch.timecard_header_id = @P_Timecard_Header_Id
                       AND Tch.is_deleted = 0
       --Other Pay
@@ -593,23 +583,12 @@ AS
 					  Loc.Country AS workCountry,
 					  0 AS pensionGross,
 					  0 AS pensionUnits,
-					  CASE
-                        WHEN (aul.Union_Id = '399'
-                       AND iap.Contract_Id IS NOT NULL AND 
-						(ISNULL(tcg.G_Mp1units,0)!=0  or ISNULL(tcg.G_Mp2units,0)!=0))  THEN CONCAT(ISNULL(tcg.G_Mp1units,0),'/',ISNULL(tcg.G_Mp2units,0)) 
-						WHEN 
-						 aul.Union_Id = '399'
-                       AND iap.Contract_Id IS NOT NULL 
-					   THEN CONCAT(0,'/',0)
-						ELSE ' '
-						END AS isMealCon,
+					  ' ' AS isMealCon,
 						0 AS mp1Units,
 						0 AS mp2Units
       FROM            Capspay.Tc_Timecard_Header tch
       INNER JOIN      CapsPay.vw_Tc_Other_Pay tco ON Tco.timecard_header_id = Tch.timecard_header_id
                                                   AND tco.is_deleted = 0
-	  INNER JOIN      CapsPay.Tc_timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
-                                                       AND tcg.is_deleted = 0
       LEFT OUTER JOIN Capspay.Cl_Project_Location proj_loc ON Proj_loc.project_location_id = Tch.project_location_id
                                                               AND Proj_loc.is_deleted = 0
       LEFT OUTER JOIN Capspay.Su_Location loc ON Loc.location_id = Tch.location_id
@@ -635,8 +614,6 @@ AS
                                                             AND Cont_type.is_deleted = 0
       LEFT OUTER JOIN Capspay.As_Other_Pay_Definition other_pay_def ON other_pay_def.other_pay_definition_id = Tco.other_pay_definition_id
                                                                        AND other_pay_def.is_deleted = 0
-      LEFT JOIN CapsPay.IAP_MP_Contract iap ON iap.Contract_Id = cont.Contract_Id
-	  AND iap.Is_Deleted=0
       WHERE           Tch.timecard_header_id = @P_Timecard_Header_Id
                       AND Tch.is_deleted = 0
       ORDER           BY
