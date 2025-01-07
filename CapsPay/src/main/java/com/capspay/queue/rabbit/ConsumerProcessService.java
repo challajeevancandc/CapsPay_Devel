@@ -583,7 +583,7 @@ public class ConsumerProcessService {
 						reportParams.setPdfOnly(0);
 						reportParams.setUserViewable(1);
 						reportParams.setPUserId(submitReportDataDto.getUpdatedBy());
-						reportParams.setPeor(1);
+						reportParams.setPeor(objIter.getEorId());
 						reportParams.setReportSubmitType("UserSubmitted");
 						ObjectMapper objectMapper = new ObjectMapper();
 						try {

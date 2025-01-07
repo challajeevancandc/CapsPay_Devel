@@ -10,4 +10,6 @@ public class InvoiceGroupDataDto {
     private  Integer invoiceGroupId;
     private String invoiceGroupIds;
     private String invoiceNumber;
+    private Integer eorId;
+
 }
