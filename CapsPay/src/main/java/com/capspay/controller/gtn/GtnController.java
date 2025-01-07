@@ -527,9 +527,8 @@ public class GtnController  extends ErrorHandlingController {
 	@RequestMapping(value = "/gtnController/autoPrintChecks", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public List<PrintJobDto> autoPrintChecks(@RequestBody List<PrintJobDto> printJobs) throws Exception {
-
 		logger.info("gtnController -> autoPrintChecks");
-	//	logger.info("autoPrintChecks has started " + printJobs.get(0).getInvoiceGroupId());
+		//	logger.info("autoPrintChecks has started " + printJobs.get(0).getInvoiceGroupId());
 
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		String step = "AutoCheck";
@@ -552,41 +551,25 @@ public class GtnController  extends ErrorHandlingController {
 					}
 				}
 			}
-			
+
 		}catch(Exception e){
 			commonDao.saveAPILog(methodName, step, "Exception  "+e.getMessage(),printJobs.get(0).getUserId()+"");
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			//throw e;
 		}
 		if(!"Y".equalsIgnoreCase(environment.getProperty("SKIP_CHECK_PRINT")) && !"NULLPRINTER".equalsIgnoreCase(printJobs.get(0).getPrinter().getPrinterName().toString())) {
-		//	logger.info("Entered Into If Condition" + printJobs.get(0).getInvoiceGroupId());
+			//	logger.info("Entered Into If Condition" + printJobs.get(0).getInvoiceGroupId());
 			commonDao.saveAPILog(methodName, step, "Entered to print checks for filtered printJobs2 invoices",printJobs.get(0).getUserId()+"");
 
 			try {
-			//	logger.info("Entered Into try block");
+				//	logger.info("Entered Into try block");
 				for(PrintJobDto printJob : printJobs2) {
 					commonDao.saveAPILog(methodName, step, "Started for invoice group "+printJob.getInvoiceGroupId(),printJob.getUserId()+"");
-				//	logger.info("Entered Into For Each Loop" + printJob.getInvoiceGroupId());
+					//	logger.info("Entered Into For Each Loop" + printJob.getInvoiceGroupId());
 					if(gtnCheckPrintService.isBankMappingValid(printJob.getInvoiceGroupId())){
 						String batchType = timecardService.getBatchTypeByInvoiceGroupId(printJob.getInvoiceGroupId());
 						if(batchType.equalsIgnoreCase(PENSION_BATCH)) {
-							Long invoiceGrpId=printJob.getInvoiceGroupId();
-							String payDateStr=printJob.getPayDate();
-							InvoiceGroup invoiceGroupData = null;
-							invoiceGroupData = commonDao.getEntityById(InvoiceGroup.class,invoiceGrpId );
-							commonDao.saveAPILog(methodName, "UpdatePayDate", "Update PayDate & checkPrintDate starts in autoChekcPrint for " + invoiceGrpId+" & payDate-"+payDateStr, null);
-							if (invoiceGroupData != null) {
-								String newPayDateStr=DateUtil.checkDateCompare(DateUtil.getCurrentDate(),payDateStr)?payDateStr:DateUtil.getCurrentDate();
-								invoiceGroupData.setPayDate(newPayDateStr);
-								//invoiceGroupData.setCheckPrintDate(DateUtil.parseDate(printJob.getCheckPrintDate()));
-								invoiceGroupData.setUpdateUser(printJob.getUserId());
-								invoiceGroupData.setStatus(GtnConstants.PROCESSED);
-								invoiceGroupData.setIsChecksPrinted(1);
-								invoiceGroupData.setIsReadyToPrint(0);
-								invoiceGroupData.setUpdatedOn(new Date());
-								preInvoiceAuditService.saveOrUpdateInvoiceGroup(invoiceGroupData);
-							}
-							commonDao.saveAPILog(methodName, "UpdatePayDate", "Update PayDate & checkPrintDate completed for " + invoiceGrpId, null);
+							gtnCalculationService.setAutoChecksPrinted(printJob.getInvoiceGroupId());
 							continue;
 						}
 						commonDao.saveAPILog(methodName, step, "IsBankMappingValid Condition is True for invoice group "+printJob.getInvoiceGroupId(),printJob.getUserId()+"");
@@ -602,14 +585,14 @@ public class GtnController  extends ErrorHandlingController {
 						commonDao.saveAPILog(methodName, step,"Bank Account Mapping is incorrectly done for invoice group - " + printJob.getInvoiceGroupId(),printJob.getUserId()+"");
 						logger.error("Bank Account Mapping is incorrectly done for record - " + printJob.getInvoiceGroupId());
 					}
-						
+
 				}
 			}catch (Exception e) {
-			//	logger.info("Entered Into catch block");
+				//	logger.info("Entered Into catch block");
 				commonDao.saveAPILog(methodName, step,"exception "+e.getMessage(),null);
 				throw new Exception(e.getMessage().contains(":") ? e.getMessage().split(":")[1] : e.getMessage());
 			}
-			
+
 		}else {
 
 			logger.info("Entered Into else Condition");
@@ -622,7 +605,7 @@ public class GtnController  extends ErrorHandlingController {
 				gtnCalculationService.updatetFlagsForSkipAutoChecksPrint(invcGrpIds);
 			}
 		}
-	//	logger.info("returning printjobs " + printJobs);
+		//	logger.info("returning printjobs " + printJobs);
 		return printJobs;
 	}
 	
