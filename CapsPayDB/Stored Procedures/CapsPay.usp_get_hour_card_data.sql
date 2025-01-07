@@ -114,7 +114,7 @@ AS
 						sched.Is_Exempt_Ind as isExemptIndicator,
                         @V_isBatchDefault as isBatchDefault,
 			ISNULL(pt.is_worked_hours,0)  AS isWorkedHours,
-					  tcg.Is_Meal_Penalty AS isMealPenalty
+					  tcg.Is_Meal_Penalty AS isMealPenalty,
 					  tcg.G_Mp1units AS mp1Units,
 					  tcg.G_Mp2units AS mp2Units,
 					   CASE

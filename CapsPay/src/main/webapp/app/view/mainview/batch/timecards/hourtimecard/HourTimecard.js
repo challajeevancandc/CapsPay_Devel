@@ -604,7 +604,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 					}, {
 						xtype : 'displayfield',
 						margin : '0 0 0 10',
-						width : 300,
+						width : 100,
 						submitValue : false,
 						fieldCls : 'displayfield-hourcard',
 						reference : 'payTypeDescription',
@@ -1041,6 +1041,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 				text : 'Pay Type',
 				dataIndex : 'payTypeCodeDescription',// 'payTypeCode',
 				width : 140
+			}, {
+				text : 'Meal Penalty',
+				dataIndex : 'isMealCon',// 'isMealPenalty',
+				width : 140,
+				hidden : true,
+				reference : 'mealPenalty'
 			}, {
 				text : 'CPJN',
 				dataIndex : 'productionJobNumberDescription',
