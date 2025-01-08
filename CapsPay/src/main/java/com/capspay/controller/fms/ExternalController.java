@@ -38,16 +38,7 @@ import com.capspay.dto.combo.TkOneSearchDto;
 import com.capspay.dto.combo.TrackingKey;
 import com.capspay.dto.combo.TrackingkeysDto;
 import com.capspay.dto.combo.UnionComboDto;
-import com.capspay.dto.common.BatchResponse;
-import com.capspay.dto.common.DeleteTimecardResponseDto;
-import com.capspay.dto.common.MessageDto;
-import com.capspay.dto.common.MoveTimecardResponseDto;
-import com.capspay.dto.common.NoteDto;
-import com.capspay.dto.common.ProjectCoordinatorResponse;
-import com.capspay.dto.common.ProjectLocationResponse;
-import com.capspay.dto.common.ProjectResponse;
-import com.capspay.dto.common.ProjectSettingResponseDto;
-import com.capspay.dto.common.TimecardCreationDto;
+import com.capspay.dto.common.*;
 import com.capspay.dto.eor.EmployeeFormDataDto;
 import com.capspay.dto.eor.EorEmployeeCorporationDto;
 import com.capspay.dto.eor.EorEmployeeCorporationStateDto;
@@ -102,6 +93,8 @@ import com.capspay.model.security.User;
 import com.capspay.quartz.schedule.CreateOrgServiceV2;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.quartz.schedule.UploadFileDetailsDto;
+import com.capspay.queue.CommonProducer;
+import com.capspay.queue.Priority;
 import com.capspay.queue.rabbit.ConsumerProcessService;
 import com.capspay.service.awsS3.S3Service;
 import com.capspay.service.batch.TimecardService;
@@ -203,6 +196,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -219,6 +214,7 @@ import org.springframework.web.client.RestTemplate;
 import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
+import org.springframework.web.util.HtmlUtils;
 
 import static com.capspay.utils.ApplicationConstants.*;
 
@@ -409,6 +405,11 @@ public class ExternalController extends ErrorHandlingController {
 
     @Autowired
     private UnionService unionService;
+
+    @Autowired
+    @Lazy
+    @Qualifier("snsSendMessage")
+    CommonProducer gtnProducer;
 
     @RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -1491,7 +1492,7 @@ public class ExternalController extends ErrorHandlingController {
         if (updateBatchDto != null) {
             Long batchId = updateBatchDto.getBatchId();
             String batchStatus = updateBatchDto.getBatchStatus();
-            String userId = updateBatchDto.getUserId();
+            String userId = CommonUtil.nullCheck(updateBatchDto.getUserId());
             String rtnStatus = ApplicationConstants.EMPTY_STRING;
             Integer clientId = 0;
             String source = CommonUtil.nullCheck(updateBatchDto.getSource()).isEmpty() ? ApplicationConstants.EMPTY_STRING : updateBatchDto.getSource();
@@ -1504,92 +1505,68 @@ public class ExternalController extends ErrorHandlingController {
             payrollInputData.setPayrollInputType("updateBatchStatus");
             payrollInputData.setIsErrored(0);
             payrollInputData.setIsProcessed(0);
-            payrollInputData = payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, Integer.parseInt(userId.trim()));
+            payrollInputData = payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, Integer.parseInt(userId));
             String errorMessage = "";
-
+            ExternalRequestDto externalRequestDto = new ExternalRequestDto();
+            externalRequestDto.setPayrollInputId(payrollInputData.getPayrollInputId());
+            externalRequestDto.setBatchId(batchId);
+            externalRequestDto.setPackageTrackingId(packageTrackingId);
+            externalRequestDto.setUpdateUser(Integer.parseInt(userId));
             try {
-                if (batchId != null && (batchStatus != null && !batchStatus.isEmpty()) && (userId != null && !userId.isEmpty())) {
-                    Boolean isExisting = false;
-                    BatchStatus[] ingStatus = BatchStatus.values();
-                    for (BatchStatus ibs : ingStatus) {
-                        if (ibs.getStatus().equalsIgnoreCase(batchStatus)) isExisting = true;
-                    }
+                if (batchId != null && (batchStatus != null && !batchStatus.isEmpty()) && !userId.isEmpty()) {
+//                    Boolean isExisting = false;
+//                    BatchStatus[] ingStatus = BatchStatus.values();
+//                    for (BatchStatus ibs : ingStatus) {
+//                        if (ibs.getStatus().equalsIgnoreCase(batchStatus)) isExisting = true;
+//                    }
                     Integer batchCount = timecardService.validateBatch(batchId);
                     if (CommonUtil.nullCheck(batchCount) == 0) {
                         return ApplicationConstants.BatchING_Not_Exist;
                     }
-                    if (isExisting) {
-                        try {
-                            String currentBatchStatus = batchService.getBatchStatusByBatchId(batchId);
-                            if(!currentBatchStatus.isEmpty() && (currentBatchStatus.equalsIgnoreCase("Submitted-ING") || currentBatchStatus.equalsIgnoreCase("In Progress-ING") || currentBatchStatus.equalsIgnoreCase("Completed-ING"))) {
-                                String status = batchStatus.equalsIgnoreCase("Completed-ING") ? FileStatusEnum.Completed.getStatus() : FileStatusEnum.In_Progress.getStatus();
-                                if (currentBatchStatus.equalsIgnoreCase("In Progress-ING") && batchStatus.equalsIgnoreCase("Completed-ING")) {
-                                    eorEmployeeService.autoCreateOrUpdateEmployee(batchId, packageTrackingId);
-
-                                    commonDao.saveAPILog(methodName, "Updating Batch Status", "Entering into 'updateBatchStatus' method: " + batchId, userId);
-                                    timecardService.updateBatchStatus(batchId, Integer.valueOf(userId), batchStatus);
-                                    automationTimecardService.updatedReviewLogForBatchFiles(batchId, status, Integer.parseInt(userId.trim()));
-                                    if (status.equalsIgnoreCase(FileStatusEnum.Completed.getStatus())) {
-                                        Map<String, Object> clientIdDetails = projectDao.getProjectDetailsByBatchId(batchId);
-                                        if (clientIdDetails != null && clientIdDetails.size() > 0) {
-                                            clientId = (Integer) clientIdDetails.get("clientId");
-                                        }
-                                        batchService.updatingIsReviewedAndIsProcessedFlags(batchId, Integer.parseInt(userId.trim()));
-                                        // Updating Is_Master_Filed and Is_Checked_Keyed to 1 for Completed-ING Batches(In Worklist Screen)
-                                        batchService.updatingIsMasterFiledAndIsCheckKeyedFlags(batchId, Integer.parseInt(userId.trim()));
-                                        // Sending email to coordinator
-                                        if (clientId != null && clientId > 0) {
-                                            List<ClientCoordinatorDto> coordinatorList = coordinatorDao.getClientCoordinatorListForClient(clientId);
-                                            if (coordinatorList != null && !coordinatorList.isEmpty()) {
-                                                StringBuilder msg = new StringBuilder();
-                                                for(ClientCoordinatorDto coordinator : coordinatorList) {
-                                                    String subject = "File review completed for batch - "+batchId;
-                                                    msg.append("Hi "+coordinator.getClientCoordinatorName()+",\n\nReview of timecards for batch "+batchId+" is completed.");
-                                                    msg.append(" Please perform the needful updates.").append("\n" );
-                                                    msg.append("\n\nThanks,\nCapsPay Team");
-                                                    automationTimecardService.sendEmail(coordinator.getEmail(), subject, msg.toString());
-                                                    msg.setLength(0);
-                                                }
-                                            }
-                                        }
-                                    }
-                                    rtnStatus = ApplicationConstants.BatchING_Success_Status;
-                                } else if(currentBatchStatus.equalsIgnoreCase("Submitted-ING") && batchStatus.equalsIgnoreCase("In Progress-ING")) {
-                                    commonDao.saveAPILog(methodName, "Updating Batch Status", "Entering into 'updateBatchStatus' method: " + batchId, userId);
-                                    timecardService.updateBatchStatus(batchId, Integer.valueOf(userId), batchStatus);
-                                    automationTimecardService.updatedReviewLogForBatchFiles(batchId, status, Integer.parseInt(userId.trim()));
-                                    rtnStatus = ApplicationConstants.BatchING_Success_Status;
-                                }else {
-                                    return "Batch is in "+currentBatchStatus+" status cannot update to "+batchStatus;
-                                }
-                            }else {
-                                return "Batch is in "+currentBatchStatus+" status cannot update to "+batchStatus;
+                    try {
+                        String currentBatchStatus = batchService.getBatchStatusByBatchId(batchId);
+                        String errMsg = null;
+                        if(!currentBatchStatus.isEmpty() && (currentBatchStatus.equalsIgnoreCase("Submitted-ING") || currentBatchStatus.equalsIgnoreCase("In Progress-ING") || currentBatchStatus.equalsIgnoreCase("Completed-ING"))) {
+                            String status = batchStatus.equalsIgnoreCase("Completed-ING") ? FileStatusEnum.Completed.getStatus() : FileStatusEnum.In_Progress.getStatus();
+                            if (currentBatchStatus.equalsIgnoreCase("In Progress-ING") && batchStatus.equalsIgnoreCase("Completed-ING")) {
+                                externalRequestDto.setBatchStatus(batchStatus);
+                                boolean queueStatus = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(externalRequestDto), ApplicationConstants.QUEUE_TYPE_EXTERNAL_REQUEST, Priority.HIGH, null, null);
+                                rtnStatus = queueStatus ? ApplicationConstants.BatchING_Success_Status : ApplicationConstants.BatchING_Failure_Status;
+                            } else if(currentBatchStatus.equalsIgnoreCase("Submitted-ING") && batchStatus.equalsIgnoreCase("In Progress-ING")) {
+                                commonDao.saveAPILog(methodName, "Updating Batch Status", "Entering into 'updateBatchStatus' method: " + batchId, userId);
+                                timecardService.updateBatchStatus(batchId, Integer.valueOf(userId), batchStatus);
+                                automationTimecardService.updatedReviewLogForBatchFiles(batchId, status, Integer.parseInt(userId.trim()));
+                                rtnStatus = ApplicationConstants.BatchING_Success_Status;
+                            } else {
+                                errMsg =  "Batch is in "+currentBatchStatus+" status cannot update to "+batchStatus;
+                                return HtmlUtils.htmlEscape(errMsg);
                             }
-                        } catch (Exception e) {
-                            commonDao.saveAPILog(methodName, "Updating Batch Status : " + batchId, "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(), null);
-                            // logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-                            throw e;
+                        } else {
+                            errMsg ="Batch is in "+currentBatchStatus+" status cannot update to "+batchStatus;
+                            return HtmlUtils.htmlEscape(errMsg);
                         }
-                        if (!rtnStatus.equals("")) {
-                            Map<String, Object> input = new HashMap<String, Object>();
-                            input.put("batchId", batchId);
-                            input.put("action", "Update");
-                            CompletableFuture.runAsync(() -> {
-                                try {
-                                    payrollModificationsNotifierDao.payrollModificationsNotifier(input);
-                                } catch (Exception e) {
-                                    logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-                                }
-                            });
-                        }
-                    } else
-                        return ApplicationConstants.BatchING_Status_Error;
-
+                    } catch (Exception e) {
+                        commonDao.saveAPILog(methodName, "Updating Batch Status : " + batchId, "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(), null);
+                        // logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+                        throw e;
+                    }
+                    if (!rtnStatus.equals("") && rtnStatus.equalsIgnoreCase(ApplicationConstants.BatchING_Success_Status)) {
+                        Map<String, Object> input = new HashMap<String, Object>();
+                        input.put("batchId", batchId);
+                        input.put("action", "Update");
+                        CompletableFuture.runAsync(() -> {
+                            try {
+                                payrollModificationsNotifierDao.payrollModificationsNotifier(input);
+                            } catch (Exception e) {
+                                logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+                            }
+                        });
+                    }
                 } else if (!CommonUtil.nullCheck(packageTrackingId).isEmpty()) {
-                    eorEmployeeService.autoCreateOrUpdateEmployee(batchId, packageTrackingId);
-                    rtnStatus = ApplicationConstants.BatchING_Success_Status;
+                    boolean queueStatus = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(externalRequestDto), ApplicationConstants.QUEUE_TYPE_EXTERNAL_REQUEST, Priority.HIGH, null, null);
+                    rtnStatus = queueStatus ? ApplicationConstants.BatchING_Success_Status : ApplicationConstants.BatchING_Failure_Status;
                 } else {
-                    return ApplicationConstants.BatchING_Params_NULL;
+                    rtnStatus = ApplicationConstants.BatchING_Params_NULL;
                 }
                 return rtnStatus;
             } catch (Exception e) {
@@ -1601,7 +1578,6 @@ public class ExternalController extends ErrorHandlingController {
         } else {
             return "Invalid Parameters";
         }
-
     }
 
     @RequestMapping(value = "/fmsController/saveOrUpdateProject", method = RequestMethod.POST, headers = "Accept=application/json")

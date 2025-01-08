@@ -6,6 +6,8 @@ package com.capspay.util.aws;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.capspay.dto.common.ExternalRequestDto;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,9 +49,17 @@ public class SNSSendMessage extends CommonProducer {
 	public boolean sendToQueue(String obj, String type, Priority priority, String invoiceGroupId, String timecardHeaderId) throws Exception {
 			String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		try {
+			ObjectMapper mapper = new ObjectMapper();
+			Long payrollInputId = 0L;
+			Integer updateUser = 0;
 			//logger.debug("Sent To Queue has started ");
 			if (ApplicationConstants.QUEUE_TYPE_PAIDGROSS.equalsIgnoreCase(type)) {
 				commonDao.saveAPILog(methodName, type, "Sent To Queue has started for Timecard HeaderId:" + timecardHeaderId, null);
+			} else if (ApplicationConstants.QUEUE_TYPE_EXTERNAL_REQUEST.equalsIgnoreCase(type)) {
+				ExternalRequestDto externalRequestDto = mapper.readValue(obj, ExternalRequestDto.class);
+				payrollInputId = externalRequestDto.getPayrollInputId() != null ? externalRequestDto.getPayrollInputId() : 0L;
+				updateUser = externalRequestDto.getUpdateUser();
+				commonDao.saveAPILog(methodName, type, "Sent To Queue has started for payrollInputId : " +  payrollInputId, updateUser != null ? updateUser.toString() : null);
 			} else {
 				commonDao.saveAPILog(methodName, type, "Sent To Queue has started for inv grp id:" + invoiceGroupId, null);
 			}
@@ -62,6 +72,8 @@ public class SNSSendMessage extends CommonProducer {
 			//logger.debug("The Message Attribute Value :" + messageAttributeValue);
 			if (ApplicationConstants.QUEUE_TYPE_PAIDGROSS.equalsIgnoreCase(type)) {
 				commonDao.saveAPILog(methodName, type, "The Message Attribute Value for Timecard HeaderId: "+ timecardHeaderId +" is: "+ messageAttributeValue, null);
+			} else if (ApplicationConstants.QUEUE_TYPE_EXTERNAL_REQUEST.equalsIgnoreCase(type)) {
+				commonDao.saveAPILog(methodName, type, "The Message Attribute Value for payrollInputId : "+ payrollInputId +" is: "+ messageAttributeValue, updateUser != null ? updateUser.toString() : null);
 			} else {
 				commonDao.saveAPILog(methodName, type, "The Message Attribute Value for inv grp id: "+ invoiceGroupId +" is: "+ messageAttributeValue, "");
 			}
@@ -88,6 +100,11 @@ public class SNSSendMessage extends CommonProducer {
 				messageAttributeHeaderValue.setDataType(String.class.getSimpleName());
 				messageAttributeHeaderValue.setStringValue(invoiceGroupId);
 				messageAttributes.put(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE_SUBMITREPORT, messageAttributeHeaderValue);
+			} else if(ApplicationConstants.QUEUE_TYPE_EXTERNAL_REQUEST.equals(type)) {
+				MessageAttributeValue messageAttributeHeaderValue = new MessageAttributeValue();
+				messageAttributeHeaderValue.setDataType(String.class.getSimpleName());
+				messageAttributeHeaderValue.setStringValue(payrollInputId.toString());
+				messageAttributes.put(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE_EXTERNALREQUEST, messageAttributeHeaderValue);
 			} else {
 				MessageAttributeValue messageAttributeValueInvGrp = new MessageAttributeValue();
 				messageAttributeValueInvGrp.setDataType(String.class.getSimpleName());
@@ -101,6 +118,8 @@ public class SNSSendMessage extends CommonProducer {
 			//logger.debug("Region :" + regions);
 			if (ApplicationConstants.QUEUE_TYPE_PAIDGROSS.equalsIgnoreCase(type)) {
 				commonDao.saveAPILog(methodName, type, "The Region for Timecard for TimecardHeaderid: "+timecardHeaderId +" is: "+ regions, null);
+			} else if (ApplicationConstants.QUEUE_TYPE_EXTERNAL_REQUEST.equalsIgnoreCase(type)) {
+				commonDao.saveAPILog(methodName, type, "The Region for External Request for payrollInputId: "+payrollInputId +" is: "+ regions, updateUser != null ? updateUser.toString() : null);
 			} else {
 				commonDao.saveAPILog(methodName, type, "The Region for Invoice Group for inv grp id: "+invoiceGroupId +" is: "+ regions, null);
 			}
@@ -115,6 +134,8 @@ public class SNSSendMessage extends CommonProducer {
 					.withMessage(obj).withMessageAttributes(messageAttributes);
 			if (ApplicationConstants.QUEUE_TYPE_PAIDGROSS.equalsIgnoreCase(type)) {
 				commonDao.saveAPILog(methodName, "PublishMessage", "The publish request for Timecard HeaderId: "+timecardHeaderId +" is: "+ publishReq, null);
+			} else if (ApplicationConstants.QUEUE_TYPE_EXTERNAL_REQUEST.equalsIgnoreCase(type)) {
+				commonDao.saveAPILog(methodName, "PublishMessage", "The publish request for payrollInputId : "+payrollInputId +" is: "+ publishReq, updateUser != null ? updateUser.toString() : null);
 			} else {
 				commonDao.saveAPILog(methodName, "PublishMessage", "The publish request for inv grp id: "+invoiceGroupId +" is: "+ publishReq, null);
 			}
@@ -122,6 +143,8 @@ public class SNSSendMessage extends CommonProducer {
 			PublishResult publishResult = awsSNS.publish(publishReq);
 			if (ApplicationConstants.QUEUE_TYPE_PAIDGROSS.equalsIgnoreCase(type)) {
 				commonDao.saveAPILog(methodName, "PublishResponse", "The message id for Timecard HeaderId: "+timecardHeaderId +" is: "+ publishResult.getMessageId(), null);
+			} else if (ApplicationConstants.QUEUE_TYPE_EXTERNAL_REQUEST.equalsIgnoreCase(type)) {
+				commonDao.saveAPILog(methodName, "PublishResponse", "The message id for payrollInputId : "+payrollInputId +" is: "+ publishResult.getMessageId(), updateUser != null ? updateUser.toString() : null);
 			} else {
 				commonDao.saveAPILog(methodName, "PublishResponse", "The message id for inv grp id: "+invoiceGroupId +" is: "+ publishResult.getMessageId(), null);
 			}
