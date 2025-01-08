@@ -216,4 +216,8 @@
 		  factory-method="newFixedThreadPool" destroy-method="shutdown">
 		<constructor-arg value="${SQS_CONCURRENCY_COUNT_SUBMIT_REPORT}" />
 	</bean>
+	<bean id="customExecuterServiceExternalRequest" class="java.util.concurrent.Executors"
+		  factory-method="newFixedThreadPool" destroy-method="shutdown">
+		<constructor-arg value="${SQS_CONCURRENCY_COUNT_EXTERNAL_REQUEST}" />
+	</bean>
 </beans>
