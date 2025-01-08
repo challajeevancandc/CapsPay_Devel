@@ -227,4 +227,7 @@ public class ApplicationConstants {
 	public static final String UPDATE_W9_EMPLOYEE = "UPDATE_W9_EMPLOYEE";
 	public static final String DD_BY_FORM = "DD_BY_FORM";
 	public static final Long FMS_EXTERNAL_APP_PROPERTY_ID = 2L;
+	public static final String BatchING_Failure_Status="The batch status update process failed.";
+	public static final String QUEUE_TYPE_EXTERNAL_REQUEST = "EXTERNALREQUEST";
+	public static final String QUEUE_MESSAGE_ATTRIBUTE_EXTERNALREQUEST = "external_request";
 }

@@ -20,6 +20,7 @@ import javax.mail.Transport;
 import javax.mail.internet.InternetAddress;
 import javax.mail.internet.MimeMessage;
 
+import com.capspay.utils.CommonUtil;
 import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -87,23 +88,20 @@ public class JMSMessageListener implements MessageListener {
 	        		JSONObject json = new JSONObject(messageData);
 	        		JSONObject queueAttributes = json.getJSONObject("MessageAttributes");
 	        		String queueAttribute = queueAttributes.getJSONObject("queue_type").getString("Value");
-	        		if(ApplicationConstants.QUEUE_TYPE_TIMECARD.equals(queueAttribute)) {
-	        			logger.info("Message Id before consuming process" + message.getJMSMessageID());
-	        		//	commonDao.saveAPILog(methodName, "msg_listener", "Message Id before consuming process: "+message.getJMSMessageID(), null);
-	        			consumerProcessService.processConsumer(queueAttribute, null, message, "", 0);	
-	        		//	commonDao.saveAPILog(methodName, "msg_listener", "Message Id after consuming process: "+message.getJMSMessageID(), null);	     		       
+					if(ApplicationConstants.QUEUE_TYPE_TIMECARD.equals(queueAttribute)
+						|| ApplicationConstants.QUEUE_TYPE_PAIDGROSS.equals(queueAttribute)
+						|| ApplicationConstants.QUEUE_TYPE_SUBMIT_REPORT.equals(queueAttribute)
+						|| ApplicationConstants.QUEUE_TYPE_EXTERNAL_REQUEST.equals(queueAttribute)) {
+						logger.info("Message Id before consuming process" + message.getJMSMessageID());
+						//	commonDao.saveAPILog(methodName, "msg_listener", "Message Id before consuming process: "+message.getJMSMessageID(), null);
+						consumerProcessService.processConsumer(queueAttribute, null, message, "", 0);
+						//	commonDao.saveAPILog(methodName, "msg_listener", "Message Id after consuming process: "+message.getJMSMessageID(), null);
 						//message.acknowledge();
-	        		} else if(ApplicationConstants.QUEUE_TYPE_PAIDGROSS.equals(queueAttribute)) {
-						consumerProcessService.processConsumer(queueAttribute, null, message, "", 0);
-					} if (ApplicationConstants.QUEUE_TYPE_SUBMIT_REPORT.equals(queueAttribute)) {
-						consumerProcessService.processConsumer(queueAttribute, null, message, "", 0);
 					} else {
 	        			logger.info("Message Id before acknowledging" + message.getJMSMessageID());
 	        		//	commonDao.saveAPILog(methodName, "msg_listener", "Message Id before acknowledging: "+message.getJMSMessageID(), null);	     		       
 	        			message.acknowledge();
 	        		}
-					
-	        		
 				} catch (Exception e ) {
 					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				//	commonDao.saveAPILog(methodName, "Exception", "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), null);
