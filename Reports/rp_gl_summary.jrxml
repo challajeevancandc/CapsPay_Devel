@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="GLSummary Report" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="12c3d998-7f13-43c4-bcdf-897a5cb06409">
-	<property name="ireport.zoom" value="3.0"/>
+	<property name="ireport.zoom" value="2.0"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="pInvoice_Group" class="java.lang.String">
@@ -54,7 +54,7 @@ $P{pUserId}
 		<groupHeader>
 			<band height="20">
 				<textField>
-					<reportElement uuid="600cc87d-ba67-4f83-b6c5-2d51b4afaeb2" x="0" y="0" width="100" height="19"/>
+					<reportElement uuid="600cc87d-ba67-4f83-b6c5-2d51b4afaeb2" x="0" y="0" width="100" height="20"/>
 					<textElement>
 						<font fontName="Times New Roman" size="8"/>
 					</textElement>
@@ -77,16 +77,16 @@ $P{pUserId}
 			</band>
 		</groupHeader>
 		<groupFooter>
-			<band height="25">
+			<band height="20">
 				<staticText>
-					<reportElement uuid="5c13d087-88c5-428c-ab43-e351b2fc8411" x="368" y="1" width="59" height="24"/>
+					<reportElement uuid="5c13d087-88c5-428c-ab43-e351b2fc8411" x="368" y="0" width="59" height="20"/>
 					<textElement>
 						<font fontName="Times New Roman" size="8"/>
 					</textElement>
 					<text><![CDATA[TOTAL]]></text>
 				</staticText>
 				<textField pattern="#,##0.00;-#,##0.00">
-					<reportElement uuid="0d60f73a-de8a-4197-918f-67b6759d311e" x="427" y="1" width="57" height="24"/>
+					<reportElement uuid="0d60f73a-de8a-4197-918f-67b6759d311e" x="427" y="0" width="57" height="20"/>
 					<textElement>
 						<font fontName="Times New Roman" size="8"/>
 					</textElement>
@@ -170,7 +170,7 @@ $P{pUserId}
 	<columnHeader>
 		<band height="21" splitType="Stretch">
 			<staticText>
-				<reportElement uuid="80358cea-98c4-4b9a-9ab2-303682c60004" x="100" y="0" width="100" height="20"/>
+				<reportElement uuid="80358cea-98c4-4b9a-9ab2-303682c60004" x="100" y="1" width="100" height="20"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
@@ -210,7 +210,7 @@ $P{pUserId}
 		</band>
 	</columnHeader>
 	<detail>
-		<band height="33" splitType="Stretch">
+		<band height="20" splitType="Stretch">
 			<textField>
 				<reportElement uuid="c4938ffd-b331-47d1-9d3d-8b4efff6f245" x="327" y="0" width="100" height="20"/>
 				<textElement>
@@ -236,21 +236,21 @@ $P{pUserId}
 	<summary>
 		<band height="63" splitType="Stretch">
 			<staticText>
-				<reportElement uuid="a8f06a48-98df-46c8-b15f-b8afda33cb95" x="368" y="0" width="59" height="23"/>
+				<reportElement uuid="a8f06a48-98df-46c8-b15f-b8afda33cb95" x="368" y="0" width="59" height="20"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<text><![CDATA[FINAL TOTALS]]></text>
 			</staticText>
 			<textField pattern="#,##0.00;-#,##0.00">
-				<reportElement uuid="141ddbb3-e936-4304-acef-264e3c559f54" x="427" y="22" width="57" height="20"/>
+				<reportElement uuid="141ddbb3-e936-4304-acef-264e3c559f54" x="427" y="20" width="57" height="24"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$V{V_Final}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="44a97d4f-780a-4207-90de-86cbaf6143a7" x="368" y="23" width="59" height="19"/>
+				<reportElement uuid="44a97d4f-780a-4207-90de-86cbaf6143a7" x="368" y="20" width="59" height="24"/>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
