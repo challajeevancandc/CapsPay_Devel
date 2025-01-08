@@ -695,9 +695,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		commonDao.saveAPILog(methodName, "BuildReport","Generating the report for report name: "+parameters.get("reportName") ,parameters.get("pUserId"));
 		
 		// Insert initial row in the database
+		SubmitReportAuditDto reportAudit = new SubmitReportAuditDto();
 		ReportAuditDto auditRow = AuditReportUtil.buildInitialAuditRow(parameters);
 		if (useOutPath && auditRow != null) {
-			SubmitReportAuditDto reportAudit = new SubmitReportAuditDto();
 			BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 			BeanUtils.copyProperties(reportAudit, auditRow);
 
@@ -709,6 +709,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				auditRow.setReportAuditId(reportAudit.getReportAuditId());
 			}catch(Exception e) {
 				logger.info("Report Audit Id setting failed");
+				if (auditRow != null && auditRow.getReportAuditId() != null) {
+					auditRow.setException(ExceptionUtils.getStackTrace(e));
+					auditRow.setError(true);
+				}
 				commonDao.saveAPILog(methodName,params, ""+"Report Audit Id setting failed" , "");
 			}
 			
@@ -969,7 +973,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			ReportEvent reportError = new ReportEvent("'" + reportName + "' BUILD ERROR", new DateTime(), new DateTime());
 			reportEvents.add(reportError);
 			if (auditRow != null && auditRow.getReportAuditId() != null) {
-				// BWAuditReport.persistAuditRowError(e.getMessage(), auditRow);
+				auditRow.setException(ExceptionUtils.getStackTrace(e));
+				auditRow.setError(true);
 			}
 			logger.error(e.toString(), e);
 			results.put("ERROR", e.getMessage());
@@ -983,7 +988,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			ReportEvent reportError = new ReportEvent("'" + reportName + "' BUILD ERROR", new DateTime(), new DateTime());
 			reportEvents.add(reportError);
 			if (auditRow != null && auditRow.getReportAuditId() != null) {
-				// BWAuditReport.persistAuditRowError(e.getMessage(), auditRow);
+				auditRow.setException(ExceptionUtils.getStackTrace(e));
+				auditRow.setError(true);
 			}
 			logger.error(e.getLocalizedMessage());
 			results.put("ERROR", e.getMessage());
@@ -996,6 +1002,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			} catch (Exception e) {
 				logger.error(e.getMessage());
 				logger.error(ExceptionUtils.getStackTrace(e));
+				if (auditRow != null && auditRow.getReportAuditId() != null) {
+					auditRow.setException(ExceptionUtils.getStackTrace(e));
+					auditRow.setError(true);
+				}
 				commonDao.saveAPILog(methodName, params ,ExceptionUtils.getStackTrace(e),  null);
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			}
@@ -1008,7 +1018,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				logger.debug("******************* END BWJasperReport.buildReport EVENTS");
 			}
 		}
-
+		reportAudit.setException(auditRow.getException());
+		reportAudit.setError(auditRow.isError());
+		reportAudit = gtnCalculationService.saveSubmitReportAuditRow(reportAudit);
 		return results;
 
 	}
@@ -1116,7 +1128,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				databaseName=databaseName.substring(databaseName.indexOf("=")+1,databaseName.indexOf(";"));
 			}catch (Exception e) {
 				if (auditRow != null && auditRow.getReportAuditId() != null) {
-					// BWAuditReport.persistAuditRowError(e.getMessage(), auditRow);
 					auditRow.setException(ExceptionUtils.getStackTrace(e));
 					auditRow.setError(true);
 				}
@@ -1271,7 +1282,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						} catch (Exception exc) {
 							logger.error("Exception in Class : "+ex.getStackTrace()[1].getClassName()+" and Method : "+ex.getStackTrace()[1].getMethodName()+" : "+ex.getMessage());
 							if (auditRow != null && auditRow.getReportAuditId() != null) {
-								// BWAuditReport.persistAuditRowError(e.getMessage(), auditRow);
 								auditRow.setException(ExceptionUtils.getStackTrace(e));
 								auditRow.setError(true);
 							}
@@ -1345,7 +1355,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				auditRow.setBuildElapTime(elapsedTotalTime);
 
 				if (useOutPath && auditRow.getReportAuditId() != null) {
-					// this.gtnCalculationService.saveReportAuditRow(auditRow);
 					BeanUtils.copyProperties(SubmitReportAuditDto, auditRow);
 					gtnCalculationService.saveSubmitReportAuditRow(SubmitReportAuditDto);
 				}
@@ -1363,7 +1372,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					new DateTime());
 			reportEvents.add(reportError);
 			if (auditRow != null && auditRow.getReportAuditId() != null) {
-				// BWAuditReport.persistAuditRowError(e.getMessage(), auditRow);
 				auditRow.setException(ExceptionUtils.getStackTrace(e));
 				auditRow.setError(true);
 			}
@@ -1394,7 +1402,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				logger.error(ExceptionUtils.getStackTrace(e));
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				if (auditRow != null && auditRow.getReportAuditId() != null) {
-					// BWAuditReport.persistAuditRowError(e.getMessage(), auditRow);
 					auditRow.setException(ExceptionUtils.getStackTrace(e));
 					auditRow.setError(true);
 				}
@@ -1411,6 +1418,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 		}
 		reportAudit.setException(auditRow.getException());
+		reportAudit.setError(auditRow.isError());
 		reportAudit = gtnCalculationService.saveSubmitReportAuditRow(reportAudit);
 		commonDao.saveAPILog(methodName, "End", "Build Crystal Report Completed for: "+report.getReportName() ,  null);
 		return results;
@@ -1469,9 +1477,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		commonDao.saveAPILog(methodName,"BuildStoredProcedureReport", "Print uniqueFilename with format: "+uniqueFilename+"."+fileExt , report.getUserId());
 		
 		// Insert initial row in the database
+		SubmitReportAuditDto reportAudit = new SubmitReportAuditDto();
 		ReportAuditDto auditRow = AuditReportUtil.buildInitialAuditRow(paramsCopy);
 		if (usingOutPath && auditRow != null) {
-			SubmitReportAuditDto reportAudit = new SubmitReportAuditDto();
 			BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 			BeanUtils.copyProperties(reportAudit, auditRow);
 			reportAudit = gtnCalculationService.saveSubmitReportAuditRow(reportAudit);
@@ -1695,6 +1703,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						workbook.close();
 					} catch (IOException e) {
 						e.printStackTrace();
+						commonDao.saveAPILog(methodName,"Exception", "Error while writing to XLS file: "+ExceptionUtils.getStackTrace(e),report.getUserId());
+						if (auditRow != null && auditRow.getReportAuditId() != null) {
+							auditRow.setException(ExceptionUtils.getStackTrace(e));
+							auditRow.setError(true);
+						}
 						throw new IOException("Error while writing to XLS file: " + e.getMessage());
 					}
 				} else {
@@ -1707,6 +1720,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			} catch (Exception e) {
 				commonDao.saveAPILog(methodName,"Exception", "Exception Occured because : "+e.getMessage(),report.getUserId());
 				//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				if (auditRow != null && auditRow.getReportAuditId() != null) {
+					auditRow.setException(ExceptionUtils.getStackTrace(e));
+					auditRow.setError(true);
+				}
+				commonDao.saveAPILog(methodName,"Exception", "Exception Occured because : "+ExceptionUtils.getStackTrace(e),report.getUserId());
 			}
 			fileWrite.setEndTime();
 			buildStart.setEndTime();
@@ -1737,7 +1755,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			buildStart.setEndTime();
 			//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			commonDao.saveAPILog(methodName,"Exception", "Exception Occured due to : "+e.getMessage(),report.getUserId());
-			
+			  if (auditRow != null && auditRow.getReportAuditId() != null) {
+				  auditRow.setException(ExceptionUtils.getStackTrace(e));
+				  auditRow.setError(true);
+			  }
 			ReportEvent reportError = new ReportEvent("'" + rptName + "' BUILD ERROR", new DateTime(), new DateTime());
 			reportEvents.add(reportError);
 			String msg = e.getMessage() == null ? "Error caused by " + e.toString() : e.getMessage();
@@ -1747,6 +1768,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				try {
 					cs.close();
 				} catch (Exception e) {
+					if (auditRow != null && auditRow.getReportAuditId() != null) {
+						auditRow.setException(ExceptionUtils.getStackTrace(e));
+						auditRow.setError(true);
+					}
 					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				}
 			}
@@ -1754,11 +1779,18 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				try {
 					con.close();
 				} catch (Exception e) {
+					if (auditRow != null && auditRow.getReportAuditId() != null) {
+						auditRow.setException(ExceptionUtils.getStackTrace(e));
+						auditRow.setError(true);
+					}
 					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				}
 			}
 			IOUtils.closeQuietly(bfw);
 		}
+		reportAudit.setException(auditRow.getException());
+		reportAudit.setError(auditRow.isError());
+		reportAudit = gtnCalculationService.saveSubmitReportAuditRow(reportAudit);
 		return results;
 	 }
 
@@ -2985,6 +3017,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 	private String buildJasperPDF(ReportGroupAutomationDetailDto report, Map<String, String> parameters, String cpjNum, boolean isAutomated, boolean isConsolidatedAndAdjustmentInvoice) throws Exception {
 		String fileName = report.getFileName(); // file system name xxxx.yyy
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		String uniqFilename = null;
 		if(fileName != null && fileName.toLowerCase().contains("batch") && !isConsolidatedAndAdjustmentInvoice) {
 			uniqFilename = getGroupFilenameForBatchEntry(fileName, parameters.get("idInvoiceGroup"), cpjNum);
@@ -3100,6 +3133,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				logger.error("************************* JASPER FILL MANAGER ERROR !!! ****************************");
 				logger.error(msg);
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				commonDao.saveAPILog(methodName,"",ExceptionUtils.getStackTrace(e),null);
+				if (auditRowDto != null && auditRowDto.getReportAuditId() != null) {
+					auditRowDto.setException(ExceptionUtils.getStackTrace(e));
+					auditRowDto.setError(true);
+				}
 				throw new RuntimeException(msg);
 			}
 
@@ -3155,6 +3193,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			logger.info("Report Generation completed for " + reportName);
 			// auditRowDto = gtnCalculationService.saveReportAuditRow(auditRowDto);
 		} catch (Exception e) {
+			if (auditRowDto != null && auditRowDto.getReportAuditId() != null) {
+				auditRowDto.setException(ExceptionUtils.getStackTrace(e));
+				auditRowDto.setError(true);
+			}
 			throw new RuntimeException(e);
 		} finally {
 
@@ -3166,6 +3208,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				logger.error(e.getMessage());
 				logger.error(ExceptionUtils.getStackTrace(e));
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				if (auditRowDto != null && auditRowDto.getReportAuditId() != null) {
+					auditRowDto.setException(ExceptionUtils.getStackTrace(e));
+					auditRowDto.setError(true);
+				}
+				commonDao.saveAPILog(methodName,"Generate Reports",ExceptionUtils.getStackTrace(e),null);
 			}
 
 			buildStart.setEndTime();
@@ -3189,6 +3236,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 			
 		}
+		auditRowDto = gtnCalculationService.saveReportAuditRow(auditRowDto);
 		return uniqFilename + ".pdf";
 	}
 
@@ -3327,15 +3375,23 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				outputPdf.setEndTime();
 
 			} catch (Exception e) {
+				if (auditRowDto != null && auditRowDto.getReportAuditId() != null) {
+					auditRowDto.setException(ExceptionUtils.getStackTrace(e));
+					auditRowDto.setError(true);
+				}
 				logger.error("Exception in class "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			} finally {
 				IOUtils.closeQuietly(fos);
 			}
 
 		} catch (Exception e) {
+			if (auditRowDto != null && auditRowDto.getReportAuditId() != null) {
+				auditRowDto.setException(ExceptionUtils.getStackTrace(e));
+				auditRowDto.setError(true);
+			}
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 		}
-
+		auditRowDto= gtnCalculationService.saveReportAuditRow(auditRowDto);
 		return uniqFilename + ".pdf";
 	}
 	@Override
@@ -3824,9 +3880,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		paramsCopy.put("fileExt", fileExt);
 
 		// Insert initial row in the database
+		SubmitReportAuditDto reportAudit = new SubmitReportAuditDto();
 		ReportAuditDto auditRow = AuditReportUtil.buildInitialAuditRow(paramsCopy);
 		if (useOutPath && auditRow != null) {
-			SubmitReportAuditDto reportAudit = new SubmitReportAuditDto();
 			BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 			BeanUtils.copyProperties(reportAudit, auditRow);
 			reportAudit = gtnCalculationService.saveSubmitReportAuditRow(reportAudit);
@@ -3971,12 +4027,16 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			results.put("reportAuditId", auditRow.getReportAuditId() + EMPTY_STRING);
 			results.put("fileExt", paramsCopy.get("fileExt"));
 
-			}
-		  catch (Exception e) {
+
+		}catch (Exception e) {
 			buildStart.setEndTime();
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			ReportEvent reportError = new ReportEvent("'" + rptName + "' BUILD ERROR", new DateTime(), new DateTime());
 			reportEvents.add(reportError);
+			if (auditRow != null && auditRow.getReportAuditId() != null) {
+				auditRow.setException(ExceptionUtils.getStackTrace(e));
+				auditRow.setError(true);
+			}
 			String msg = e.getMessage() == null ? "Error caused by " + e.toString() : e.getMessage();
 			results.put("ERROR", msg);
 		} finally {
@@ -3984,6 +4044,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				try {
 					cs.close();
 				} catch (Exception e) {
+					if (auditRow != null && auditRow.getReportAuditId() != null) {
+						auditRow.setException(ExceptionUtils.getStackTrace(e));
+						auditRow.setError(true);
+					}
 					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				}
 			}
@@ -3991,11 +4055,16 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				try {
 					con.close();
 				} catch (Exception e) {
+					if (auditRow != null && auditRow.getReportAuditId() != null) {
+						auditRow.setException(ExceptionUtils.getStackTrace(e));
+						auditRow.setError(true);
+					}
 					logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				}
 			}
 		}
-
+		reportAudit.setException(auditRow.getException());
+		reportAudit = gtnCalculationService.saveSubmitReportAuditRow(reportAudit);
 		return results;
 		
 	}
