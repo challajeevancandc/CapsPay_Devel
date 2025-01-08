@@ -204,6 +204,7 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import javax.servlet.http.HttpServletResponse;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
@@ -6909,40 +6910,6 @@ public class ExternalController extends ErrorHandlingController {
         return projectCoordinatorResponse;
     }
 
-    @RequestMapping(value = "/externalController/payCalc", method = RequestMethod.POST, headers = "Accept=application/json")
-    public @ResponseBody String generatePayCalc(@RequestBody PayCalcRequestWrapper payCalcRequestWrapper) {
-        ResponseEntity<String> response = null;
-        String jsonString = "";
-        try {
-            String apiUrl = environment.getProperty("STE_ENDPOINT_URL");
-            String apiKey = environment.getProperty("STE_API_KEY");
-            if (apiUrl == null || apiUrl.isEmpty() || apiKey == null || apiKey.isEmpty()) {
-                throw new Exception("STE_ENDPOINT_URL or STE_API_KEY is not set in login.properties");
-            }
-            apiUrl = apiUrl + "payCalc";
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.APPLICATION_JSON);
-            headers.set("Authorization", apiKey);
-
-            ObjectMapper objectMapper = new ObjectMapper();
-            objectMapper.configure(SerializationFeature.WRAP_ROOT_VALUE, true);
-
-            jsonString = objectMapper.writeValueAsString(payCalcRequestWrapper);
-            System.out.println("JSOn Request String == " + jsonString);
-
-            HttpEntity<PayCalcRequestWrapper> payCalcrequest = new HttpEntity<>(payCalcRequestWrapper, headers);
-            RestTemplate restTemplate = new RestTemplate();
-            response = restTemplate.exchange(apiUrl, org.springframework.http.HttpMethod.POST, payCalcrequest, String.class);
-            logger.info("STE PayCalc Response : " + response.getBody());
-            PayCalcResponseDto payCalcResponseDto = new PayCalcResponseDto();
-            payCalcResponseDto = objectMapper.readValue(response.getBody(), PayCalcResponseDto.class);
-            //payCalcService.processPayCalcResponse(payCalcResponseDto);
-        } catch (Exception e) {
-            logger.info("Exception in getPayCalc : " + e.getMessage());
-            commonDao.saveAPILog("ExternalController --> generatePayCalc", "Exception at generatePayCalc", "Exception occurred at generatePayCalc: " + e.getStackTrace(), "");
-        }
-        return response.getBody();
-    }
     @RequestMapping(value = "/externalController/saveTaxIdList", method = RequestMethod.POST, headers = "Accept=application/json")
     public ResponseEntity<String> saveTaxItems(@RequestBody String taxIDListRequest) {
         ResponseEntity<String> response = null;
@@ -7000,7 +6967,8 @@ public class ExternalController extends ErrorHandlingController {
             commonDao.saveAPILog("saveTaxItems", "Exception at saveTaxItems", "Exception occurred at saveTaxItems: " + e.getStackTrace(), "");
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
         }
-        return ResponseEntity.ok(returnMessage);
+        String sanitizedResponse = StringEscapeUtils.escapeHtml4(returnMessage);
+        return ResponseEntity.ok(sanitizedResponse);
     }
 
 	@RequestMapping(value = "/externalController/getBatchStatus", method = RequestMethod.POST, headers = "Accept=application/json")
