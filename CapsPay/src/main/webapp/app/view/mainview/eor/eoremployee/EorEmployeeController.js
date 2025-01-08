@@ -2288,7 +2288,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				var corpStateArr = [];
 				for (var i = 0; i < 10; i++ ) {
 					var eorEmployeeCorporationStateForm = me.lookupReference('eorEmployeeCorporationStateForm' + i).getValues();
-					if(eorEmployeeCorporationStateForm.eddRegistrationNumber.length > 10){
+					if(eorEmployeeCorporationStateForm.eddRegistrationNumber != undefined && eorEmployeeCorporationStateForm.eddRegistrationNumber != null && eorEmployeeCorporationStateForm.eddRegistrationNumber.length > 10){
 						Helper.showMessage('Corporation Data Error', "EDD Registration Number should not exceed 10 characters", null, Ext.MessageBox.INFO);
 						return false;
 					}
@@ -3260,12 +3260,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				name : 'stateRegistrationId'
 			},{
 				xtype : 'textfield',
-				width : 180,
+				width : 200,
 				name : 'eddRegistrationNumber',
 				reference : 'eddRegistrationNumber'+ i,
 				maxLength : 10,
 				maskRe : /^[a-zA-Z0-9]+$/,
-				emptyText: 'Enter EDD Registration Number',
+				emptyText: 'Enter CA EDD Registration Number',
 				dataIndex : 'eddRegistrationNumber',
 				bind : {
 					disabled : function () {
