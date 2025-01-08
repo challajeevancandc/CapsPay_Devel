@@ -6,6 +6,7 @@ import com.capspay.dto.combo.PayrollSourceDto;
 import com.capspay.dto.eor.PayrollInputDataDto;
 import com.capspay.dto.projects.*;
 import com.capspay.dto.timecard.BatchFileUploadDto;
+import com.capspay.dto.timecard.TimecardDiffTotalDto;
 import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
 import com.capspay.model.batch.FileInput;
 import com.capspay.model.projects.Batch;
@@ -120,4 +121,6 @@ public interface BatchDao {
 	Integer isProjectWhiteListed(Integer projectId);
 
 	List<PayrollInputDataDto> getPayrollInputDataForCreateAndUpdate(Long batchId, String packageTrackingId, String payrollInputType);
+
+	List<TimecardDiffTotalDto> getRoudingGrossDetails(Long batchId, Integer userId);
 }

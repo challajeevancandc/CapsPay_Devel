@@ -535,4 +535,37 @@
 		EXEC CapsPay.usp_get_payroll_input_data_for_create_and_update #{batchId}, #{packageTrackingId}, #{payrollInputType};
 	</select>
 
+	<select id ="getPaidGrossCalculationDiff" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.TimecardDiffTotalDto">
+		;WITH paidgross
+				  AS (SELECT tch.timecard_header_id AS timecardHeaderId,
+							 tch.paid_gross         AS paidGross,
+							 tch.total_gross        AS totalGross,
+							 tcg.timecard_gross_id  AS timecardGrossId,
+							 tcg.g_gross            AS grossTotal
+					  FROM   capspay.tc_timecard_header tch WITH (nolock)
+			 JOIN capspay.tc_timecard_gross tcg WITH (nolock)
+		 ON tcg.timecard_header_id = tch.timecard_header_id
+			 AND tcg.is_deleted = 0
+			 JOIN capspay.pr_pay_type pt
+			 ON pt.pay_type_id = tcg.pay_type_id
+			 AND pt.is_deleted = 0
+			 AND pt.is_worked_hours = 1
+		 WHERE  tch.batch_id = #{batchId}
+		   AND tch.is_deleted = 0
+		   AND tch.is_batch_default = 1),
+			 maxgrossid
+			 AS (SELECT paidgross.timecardheaderid,
+			 Max(paidgross.timecardgrossid) AS timecardGrossId
+		 FROM   paidgross
+		 GROUP  BY paidgross.timecardheaderid)
+		SELECT mg.timecardgrossid,
+			   pg.paidgross - Sum(pg.grosstotal) AS totalDiff
+		FROM   paidgross pg
+				   JOIN maxgrossid mg
+						ON pg.timecardheaderid = mg.timecardheaderid
+		GROUP  BY pg.timecardheaderid,
+				  pg.paidgross,
+				  pg.totalgross,
+				  mg.timecardgrossid;
+	</select>
 </mapper>
