@@ -1,16 +1,21 @@
 package com.capspay.model.timecard;
 
+
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
 
 import javax.persistence.*;
 
+
+
+
 @Entity
 @Table(name = "Tc_Timecard_Gross")
 public class TimecardGross implements Serializable {
 
 	private static final long serialVersionUID = -6652882208112877879L;
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Timecard_Gross_Id")
@@ -133,10 +138,10 @@ public class TimecardGross implements Serializable {
 	
 	@Column(name = "Benefit_Hourly_Scale_Rate")
 	private BigDecimal benefitHourlyScaleRate;
-	
+
 	@Column(name = "Pay_Type_Id")
 	private Integer payTypeId;
-	
+
 	@Column(name = "Scale")
 	private BigDecimal scale;
 	
@@ -269,6 +274,15 @@ public class TimecardGross implements Serializable {
 	
 	@Column(name = "Location_Id")
 	private Integer locationId;
+
+	@Column(name = "Is_Split")
+	private Integer isSplit;
+
+	@Column(name = "Is_Pay_Type_Sick_Time_Accrual")
+	private Integer isPayTypeSickTimeAccrual;
+
+	@Column(name = "is_worked_hours")
+	private Integer isWorkedHours;
 	
 	@Column(name = "G_Pension_Gross")
 	private BigDecimal pensionGross;
@@ -278,7 +292,19 @@ public class TimecardGross implements Serializable {
 	
 	@Column(name = "Is_Cfwt_Exempt")
     private Integer isCfwtExempt;
-	
+
+	@Column(name = "Created_On")
+	private Date createdOn;
+
+	@Column(name = "Is_Sick_Pay")
+	private Integer isSickPay;
+
+	@Column(name = "Is_Meal_Penalty")
+	private Integer isMealPenalty;
+
+	@Column(name = "Is_Nondiscretionary")
+	private Integer isNondiscretionary;
+
 	public Integer getIsCfwtExempt() {
 		return isCfwtExempt;
 	}
@@ -982,5 +1008,60 @@ public class TimecardGross implements Serializable {
 	public void setPensionUnits(BigDecimal pensionUnits) {
 		this.pensionUnits = pensionUnits;
 	}
-	
+
+	public Integer getIsSplit() {
+		return isSplit;
+	}
+
+	public void setIsSplit(Integer isSplit) {
+		this.isSplit = isSplit;
+	}
+
+	public Integer getIsPayTypeSickTimeAccrual() {
+		return isPayTypeSickTimeAccrual;
+	}
+
+	public void setIsPayTypeSickTimeAccrual(Integer isPayTypeSickTimeAccrual) {
+		this.isPayTypeSickTimeAccrual = isPayTypeSickTimeAccrual;
+	}
+
+	public Integer getIsWorkedHours() {
+		return isWorkedHours;
+	}
+
+	public void setIsWorkedHours(Integer isWorkedHours) {
+		this.isWorkedHours = isWorkedHours;
+	}
+
+	public Date getCreatedOn() {
+		return createdOn;
+	}
+
+	public void setCreatedOn(Date createdOn) {
+		this.createdOn = createdOn;
+	}
+
+	public Integer getIsSickPay() {
+		return isSickPay;
+	}
+
+	public void setIsSickPay(Integer isSickPay) {
+		this.isSickPay = isSickPay;
+	}
+
+	public Integer getIsMealPenalty() {
+		return isMealPenalty;
+	}
+
+	public void setIsMealPenalty(Integer isMealPenalty) {
+		this.isMealPenalty = isMealPenalty;
+	}
+
+	public Integer getIsNondiscretionary() {
+		return isNondiscretionary;
+	}
+
+	public void setIsNondiscretionary(Integer isNondiscretionary) {
+		this.isNondiscretionary = isNondiscretionary;
+	}
 }

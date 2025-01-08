@@ -1,5 +1,6 @@
 package com.capspay.dao.projects.impl;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -10,7 +11,10 @@ import javax.persistence.PersistenceContext;
 
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dto.projects.*;
+import com.capspay.dto.timecard.TimecardDiffTotalDto;
 import com.capspay.model.projects.BatchGrossDefaults;
+import com.capspay.model.rules.OtRule;
+import com.capspay.model.timecard.TimecardGross;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -45,6 +49,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
 import java.util.*;
 
 
@@ -578,5 +583,21 @@ public class BatchDaoImpl implements BatchDao {
 	public Integer isProjectWhiteListed(Integer projectId) {
 		logger.info("BatchDaoImpl -> isWhiteListed projectId: "+projectId);
 		return sessionTemplate.selectOne("batchSqlMap.isProjectWhiteListed", projectId);
+	}
+
+	@Override
+	public List<TimecardDiffTotalDto> getRoudingGrossDetails(Long batchId, Integer userId) {
+	String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		try {
+			Map<String, Object> params = new HashMap<String, Object>();
+			params.put("batchId", batchId);
+			commonDao.saveAPILog(methodName, "getRoudinggrossdetails", "params : "+params.toString(), userId + "");
+			List<TimecardDiffTotalDto> timecardDiffTotalDto = sessionTemplate.selectList("batchSqlMap.getPaidGrossCalculationDiff", params);
+			return timecardDiffTotalDto;
+		} catch (Exception e) {
+			String exception = "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + ExceptionUtils.getStackTrace(e);
+			commonDao.saveAPILog(methodName, "getRoudinggrossdetails", exception, null);
+			throw e;
+		}
 	}
 }
