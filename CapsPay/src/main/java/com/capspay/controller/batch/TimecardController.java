@@ -819,12 +819,12 @@ public class TimecardController extends ErrorHandlingController {
 			throw e;
 		}
 	}
-	
+
 	@RequestMapping(value = "/timecardController/getWarningListForBatch", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<TimeCardMessageDto> getWarningListForBatch(Long batchId) throws Exception {
 		logger.info("TimecardController -> getWarningListForBatch");
-		
+
 		try {
 			return timecardService.getWarningListForBatch(batchId);
 		} catch (Exception e) {
