@@ -138,7 +138,6 @@ public class UploadFileToS3Service {
 		}
 		return headers;
 	}
-	
 
 
 	public String getFileContentType(File file ) {
