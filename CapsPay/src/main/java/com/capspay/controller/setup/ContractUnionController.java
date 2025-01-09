@@ -147,7 +147,7 @@ public class ContractUnionController extends ErrorHandlingController {
 		contractUnionService.checkContractUnionInUse(contractUnionDto);		
 		contractUnionDto = encodeClassList(new TypeReference<List<ContractUnionDto>>(){}, contractUnionDto);
 		String deleteStatus=this.contractUnionService.deleteContractUnion(contractUnionDto);
-		return deleteStatus;
+		return escapeHtml(deleteStatus);
 		
 	}
 

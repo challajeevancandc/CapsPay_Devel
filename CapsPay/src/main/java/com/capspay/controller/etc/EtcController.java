@@ -684,7 +684,7 @@ public class EtcController extends ErrorHandlingController {
 				payrollInput.setPayrollInputSent(new Gson().toJson(eorEmployeeAlternateClientDto));
 				payrollInputDao.saveOrUpdatePayrollInput(payrollInput, eorEmployeeAlternateClientDto.getUpdateUser());
 			}
-			return errorMessage;
+			return escapeHtml(errorMessage);
 		} catch (Exception e) {
 			payrollInput.setIsErrored(1);
 			payrollInput.setIsProcessed(0);

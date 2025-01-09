@@ -56,7 +56,7 @@ public class OTRuleAssignmentController extends ErrorHandlingController {
 		logger.info("OTRuleAssignmentController -> deleteOTRuleAssignment");
 		otRuleAssignmentDto = encodeClassList(new TypeReference<List<OTRuleAssignmentDto>>(){}, otRuleAssignmentDto);
 		String deleteStatus=this.otRuleAssignmentService.deleteOTRuleAssignment(otRuleAssignmentDto);
-		return deleteStatus;
+		return escapeHtml(deleteStatus);
 		
 	}
 }
