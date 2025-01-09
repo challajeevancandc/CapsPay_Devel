@@ -1504,6 +1504,7 @@ public class ExternalController extends ErrorHandlingController {
             payrollInputData.setPayrollInput(mapper.writeValueAsString(updateBatchDto));
             payrollInputData.setPayrollInputSource(source);
             payrollInputData.setPayrollInputType("updateBatchStatus");
+            payrollInputData.setPackageTrackingId(packageTrackingId);
             payrollInputData.setIsErrored(0);
             payrollInputData.setIsProcessed(0);
             payrollInputData = payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, Integer.parseInt(userId));
@@ -1937,17 +1938,17 @@ public class ExternalController extends ErrorHandlingController {
 			 eorEmpMappingDto.setExceptionMessage("Direct Deposit cannot be sent in Create Request");
 			 return eorEmpMappingDto;
 		 }
-        String packageTrackingId = trackingDetailsData != null ? trackingDetailsData.getPackageTrackingId() : ApplicationConstants.EMPTY_STRING;
-        String childPackageTrackingId = trackingDetailsData != null ? trackingDetailsData.getChildPackageTrackingId() : ApplicationConstants.EMPTY_STRING;
-        String batchId = trackingDetailsData != null ? trackingDetailsData.getCapspayTrackingId() : ApplicationConstants.EMPTY_STRING;
-        String fileKeys = trackingDetailsData != null ? trackingDetailsData.getFileKeys() : ApplicationConstants.EMPTY_STRING;
-        Integer projectId = trackingDetailsData != null ? trackingDetailsData.getProjectId() : 0;
+        String packageTrackingId = trackingDetailsData != null ? trackingDetailsData.getPackageTrackingId() : null;
+        String childPackageTrackingId = trackingDetailsData != null ? trackingDetailsData.getChildPackageTrackingId() : null;
+        String batchId = trackingDetailsData != null ? trackingDetailsData.getCapspayTrackingId() : null;
+        String fileKeys = trackingDetailsData != null ? trackingDetailsData.getFileKeys() : null;
+        Integer projectId = trackingDetailsData != null ? trackingDetailsData.getProjectId() : null;
         // convert your data to json
         Gson gson = new Gson();
         String employeeFormDataList = gson.toJson(employeeFormDataDto);
         payrollInput.setPayrollInput(employeeFormDataList);
-        payrollInput.setPackageTrackingId(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(packageTrackingId)) ? "" : packageTrackingId);
-        payrollInput.setChildPackageTrackingId(ApplicationConstants.EMPTY_STRING.equals(childPackageTrackingId) ? "" : childPackageTrackingId);
+        payrollInput.setPackageTrackingId(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(packageTrackingId)) ? null : packageTrackingId);
+        payrollInput.setChildPackageTrackingId(ApplicationConstants.EMPTY_STRING.equals(childPackageTrackingId) ? null : childPackageTrackingId);
         payrollInput.setPayrollInputSource(source);
         payrollInput.setPayrollInputType(payrollInputType);
         payrollInput.setIsErrored(0);
@@ -1957,13 +1958,27 @@ public class ExternalController extends ErrorHandlingController {
         if (source.equalsIgnoreCase("IPCP")) {
             if (CommonUtil.nullCheck(batchId).isEmpty() && !CommonUtil.nullCheck(fileKeys).isEmpty()) {
                 Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(fileKeys);
+                FileInput fileInput = new FileInput();
                 if (CommonUtil.nullCheck(fileInputId) > 0) {
-                    FileInput fileInput = new FileInput();
                     fileInput = commonDao.getEntityById(FileInput.class, Long.valueOf(fileInputId));
                     fileInput.setPackageTrackingId(packageTrackingId);
                     fileInput.setProjectId(projectId);
                     fileInput.setUpdatedBy(user);
                     fileInput.setUpdatedOn(new Date());
+                    commonDao.saveFileInputData(fileInput);
+                } else {
+                    fileInput.setUploadFileName(trackingDetailsData != null ? trackingDetailsData.getFileName() : null);
+                    fileInput.setFileReferenceId(fileKeys);
+                    fileInput.setIsReviewed(0);
+                    fileInput.setFileType(ApplicationConstants.TIMECARD_REVIEW);
+                    fileInput.setFileInputReceived(employeeFormDataList);
+                    fileInput.setIsFileUploadInProgress(0);
+                    fileInput.setIsReceivedEmptyInput(0);
+                    fileInput.setProjectId(projectId);
+                    fileInput.setPackageTrackingId(packageTrackingId);
+                    fileInput.setCreatedBy(user);
+                    fileInput.setCreatedOn(new Date());
+                    fileInput.setIsDeleted(0);
                     commonDao.saveFileInputData(fileInput);
                 }
             }
@@ -2005,18 +2020,18 @@ public class ExternalController extends ErrorHandlingController {
             payrollInputType = "DD_BY_FORM";
         }
         eorEmployeeDataDto.setUpdateUser(user);
-        String packageTrackingId = trackingDetailsData != null ? trackingDetailsData.getPackageTrackingId() : ApplicationConstants.EMPTY_STRING;
-        String childPackageTrackingId = trackingDetailsData != null ? trackingDetailsData.getChildPackageTrackingId() : ApplicationConstants.EMPTY_STRING;
-        String batchId = trackingDetailsData != null ? trackingDetailsData.getCapspayTrackingId() : ApplicationConstants.EMPTY_STRING;
-        String fileKeys = trackingDetailsData != null ? trackingDetailsData.getFileKeys() : ApplicationConstants.EMPTY_STRING;
-        Integer projectId = trackingDetailsData != null ? trackingDetailsData.getProjectId() : 0;
+        String packageTrackingId = trackingDetailsData != null ? trackingDetailsData.getPackageTrackingId() : null;
+        String childPackageTrackingId = trackingDetailsData != null ? trackingDetailsData.getChildPackageTrackingId() : null;
+        String batchId = trackingDetailsData != null ? trackingDetailsData.getCapspayTrackingId() : null;
+        String fileKeys = trackingDetailsData != null ? trackingDetailsData.getFileKeys() : null;
+        Integer projectId = trackingDetailsData != null ? trackingDetailsData.getProjectId() : null;
 //		 Gson gson = new Gson();
         // convert your data to json
         //String employeeFormDataList = gson.toJson(employeeFormDataDto);
         String employeeFormDataList = mapper.writeValueAsString(employeeFormDataDto);
         payrollInput.setPayrollInput(employeeFormDataList);
-        payrollInput.setPackageTrackingId(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(packageTrackingId)) ? "" : packageTrackingId);
-        payrollInput.setChildPackageTrackingId(ApplicationConstants.EMPTY_STRING.equals(childPackageTrackingId) ? "" : childPackageTrackingId);
+        payrollInput.setPackageTrackingId(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(packageTrackingId)) ? null : packageTrackingId);
+        payrollInput.setChildPackageTrackingId(ApplicationConstants.EMPTY_STRING.equals(childPackageTrackingId) ? null : childPackageTrackingId);
         payrollInput.setPayrollInputSource(source);
         payrollInput.setPayrollInputType(payrollInputType);
         payrollInput.setIsErrored(0);
@@ -2026,13 +2041,27 @@ public class ExternalController extends ErrorHandlingController {
         if (source.equalsIgnoreCase("IPCP") || payrollInputType.equalsIgnoreCase("DD_BY_FORM")) {
             if (CommonUtil.nullCheck(batchId).isEmpty() && !CommonUtil.nullCheck(fileKeys).isEmpty()) {
                 Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(fileKeys);
+                FileInput fileInput = new FileInput();
                 if (CommonUtil.nullCheck(fileInputId) > 0) {
-                    FileInput fileInput = new FileInput();
                     fileInput = commonDao.getEntityById(FileInput.class, Long.valueOf(fileInputId));
                     fileInput.setPackageTrackingId(packageTrackingId);
                     fileInput.setProjectId(projectId);
                     fileInput.setUpdatedBy(user);
                     fileInput.setUpdatedOn(new Date());
+                    commonDao.saveFileInputData(fileInput);
+                } else {
+                    fileInput.setUploadFileName(trackingDetailsData != null ? trackingDetailsData.getFileName() : null);
+                    fileInput.setFileReferenceId(fileKeys);
+                    fileInput.setIsReviewed(0);
+                    fileInput.setFileType(ApplicationConstants.TIMECARD_REVIEW);
+                    fileInput.setFileInputReceived(employeeFormDataList);
+                    fileInput.setIsFileUploadInProgress(0);
+                    fileInput.setIsReceivedEmptyInput(0);
+                    fileInput.setProjectId(projectId);
+                    fileInput.setPackageTrackingId(packageTrackingId);
+                    fileInput.setCreatedBy(user);
+                    fileInput.setCreatedOn(new Date());
+                    fileInput.setIsDeleted(0);
                     commonDao.saveFileInputData(fileInput);
                 }
             }
