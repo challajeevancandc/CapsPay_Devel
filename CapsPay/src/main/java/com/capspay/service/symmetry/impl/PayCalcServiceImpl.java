@@ -20,6 +20,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -48,9 +49,6 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestTemplate;
-import org.springframework.web.util.HtmlUtils;
-
-import static org.apache.commons.lang.StringEscapeUtils.escapeHtml;
 
 @Service(value = "PayCalcService")
 @RestController
@@ -385,7 +383,7 @@ public class PayCalcServiceImpl implements PayCalcService {
             gtnCalculationService.saveInvoiceMessage(invGrpId, "GTN-Canada Tax Calculation PayCalc request Calling", ApplicationConstants.ERROR,  userId, "Exception occurred in Canada tax calculation PayCalc request Calling ");
         }
         if (response != null) {
-            String sanitizedResponse = escapeHtml(response.getBody());
+            String sanitizedResponse = StringEscapeUtils.escapeHtml4(response.getBody());
             commonDao.saveAPILog("generatePayCalc", "Response of the PayCalc", sanitizedResponse, userId + "");
             logger.info("STE PayCalc Response : " + sanitizedResponse);
             return sanitizedResponse;
