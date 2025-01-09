@@ -1209,7 +1209,7 @@ public class TimecardController extends ErrorHandlingController {
 				if(!zipFileName.matches(pattern)){
 					throw new Exception("Invalid File name");
 				}
-				FileOutputStream fos = new FileOutputStream(environment.getProperty("FILESERVER_OUTPATH") + escapeHtml(zipFileName));
+				FileOutputStream fos = new FileOutputStream(escapeHtml(environment.getProperty("FILESERVER_OUTPATH")) + escapeHtml(zipFileName));
 				ZipOutputStream zos = new ZipOutputStream(fos);
 				for (int i = 0; i < filesList.size(); i++) {
 					String uploadFileName = filesList.get(i).getUploadFileName()+".pdf";
