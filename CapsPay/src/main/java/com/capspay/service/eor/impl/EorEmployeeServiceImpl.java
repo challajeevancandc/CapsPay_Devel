@@ -1036,7 +1036,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 								}
 								if (!"".equals(CommonUtil.nullCheck(corporationStateDto.getEddRegistrationNumber()))) {
 									if (corporationStateDto.getEddRegistrationNumber().length() > 10) {
-										throw new Exception("Edd Registration Number should not exceed 10 characters");
+										throw new Exception("CA Edd Registration Number should not exceed 10 characters");
 									}
 								}
 								corporationState.setUpdateDatetime(new Date());
