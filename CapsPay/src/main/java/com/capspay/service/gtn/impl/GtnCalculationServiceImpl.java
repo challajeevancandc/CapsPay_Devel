@@ -270,7 +270,7 @@ import com.capspay.dao.common.CommonDao;
 				}
 			}
 		} else {
-			saveInvoiceMessage(gtnData.getInvoiceGroupId(), "GTN-EORTAX", ApplicationConstants.ERROR, gtnData.getUpdateUser(), "No address found for eor employee Id " + eorEmployeeId);
+			saveInvoiceMessage(gtnData.getInvoiceGroupId(), "GTN-EORTAX", ApplicationConstants.ERROR, gtnData.getUpdateUser(), "No address found for eor employee Id " + eorEmployeeId+ " SSN : " + gtnData.getSsn().replace(gtnData.getSsn().substring(0,5), "XXX-XX-")+ " - " + gtnData.getLastName() + ApplicationConstants.STR_COMMA_SPACE + gtnData.getFirstName());
 			throw new Exception("No address found for eor employee Id " + eorEmployeeId);
 		}
 		logger.info("loadEmployeeAddress Completed");
