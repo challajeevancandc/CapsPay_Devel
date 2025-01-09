@@ -22,6 +22,8 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -1016,17 +1018,16 @@ public class GtnController  extends ErrorHandlingController {
 	public @ResponseBody
 	void downloadFileInDisk(String fileName,String requestFrom ,Long eorId,HttpServletResponse response) throws Exception {
 		logger.info("Inside  downloadFileInDrive");
-
 		if(fileName == null || fileName.isEmpty()) {
 			throw new Exception("Invalid request");
 		}
-		InputStream inputStream = null;
-		String pattern = "^[a-zA-Z0-9_-]*$";
-		if (fileName.matches(pattern)) {
-			if (fileName == null) {
-				throw new Exception("valid File");
-			}
+		String regex = ".*\\d+.*";
+		Pattern pattern = Pattern.compile(regex);
+		Matcher matcher = pattern.matcher(fileName);
+		if (!matcher.matches()) {
+			throw new Exception("In valid File");
 		}
+		InputStream inputStream = null;
 		try { 
 			File file = new File(environment.getProperty("FILESERVER_OUTPATH"), escapeHtml(fileName));
 			inputStream = new FileInputStream(file);
