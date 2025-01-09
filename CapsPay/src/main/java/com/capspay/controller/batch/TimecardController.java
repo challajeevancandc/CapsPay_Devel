@@ -1111,7 +1111,11 @@ public class TimecardController extends ErrorHandlingController {
 		try {
 			commonDao.saveAPILog(methodName, "URTF","File Initiated : " +newFileName , CommonUtil.nullCheck(createdBy).toString());
 			timecardService.uploadReviewTimecardFile(newFileName, batchId, createdBy, ApplicationConstants.EMPTY_STRING);
-			final File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), newFileName + ".pdf").getCanonicalFile();;
+			String pattern = "^[a-zA-Z0-9_-]*$";
+			if (!newFileName.matches(pattern)){
+				throw new Exception("File name is not Valid");
+			}
+			final File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), newFileName + ".pdf");
 			// Ensure the file is created
 			if (!resultFile.createNewFile()) {
 				throw new IOException("Failed to create new file: " + resultFile.getAbsolutePath());
