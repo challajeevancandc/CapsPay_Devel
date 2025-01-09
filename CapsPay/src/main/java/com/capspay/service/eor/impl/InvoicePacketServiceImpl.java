@@ -54,6 +54,7 @@ import com.google.gson.Gson;
 
 import net.sf.jasperreports.engine.JasperExportManager;
 
+
 /**
  * 
  * @author vyella
@@ -636,9 +637,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			submitReportService.buildReport(parameters);
 			
 			preInvoiceAuditDto.setRpName(fileName);
-
 			fileDetails.setFileName(StringEscapeUtils.escapeHtml4(fileName));
-
 			preInvoiceAuditDto.setClientId(Integer.parseInt(clientId));
 			preInvoiceAuditDto.setProjectId(Integer.parseInt(projectId));
 			commonDao.saveScheduleJobLog(paramId, jobType,"prepare meta deta for project "+preInvoiceAuditDto.getProjectId()+" for batch "+batchId);
