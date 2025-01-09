@@ -654,7 +654,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				newClientEmployee.setClientEmployeeId(null);
 				newClientEmployee.setSource(ApplicationConstants.MATCH);
 				newClientEmployee = clientEmployeeDao.saveOrUpdateClientEmployee(newClientEmployee);
-				Map<String, Object> input = new HashMap<String, Object>();
+				/*Map<String, Object> input = new HashMap<String, Object>();
 				input.put("client_employee_id", newClientEmployee.getClientEmployeeId().longValue());
 				input.put("userId", newClientEmployee.getUpdateUser());
 				input.put("action", "Add");
@@ -664,7 +664,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 					} catch (Exception e) {
 						logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 					}
-				});
+				});*/
 				newClientEmployeeId = newClientEmployee.getClientEmployeeId();
 				// create only Project Employee and all occupations
 				newProjectEmployeeId = createProjectAndOccupations(newClientEmployeeId, oldProjectEmployeeDto, projectEmployeeOccupationList, updateUser);
