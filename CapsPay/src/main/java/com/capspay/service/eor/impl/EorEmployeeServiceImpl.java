@@ -1034,9 +1034,18 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 								} else {
 									corporationState.setUpdateCount(corporationStateDto.getUpdateCount() + 1);
 								}
+								if (!"".equals(CommonUtil.nullCheck(corporationStateDto.getEddRegistrationNumber()))) {
+									if (corporationStateDto.getEddRegistrationNumber().length() > 10) {
+										throw new Exception("Edd Registration Number should not exceed 10 characters");
+									}
+								}
 								corporationState.setUpdateDatetime(new Date());
 								corporationState.setLastPayrollInputId(eorEmployeeDataDto.getLastPayrollInputId());
-								corporationState.setEddRegistrationNumber("".equals(corporationStateDto.getEddRegistrationNumber()) ? null : corporationStateDto.getEddRegistrationNumber());
+								if("CA".equals(corporationState.getState())){
+									corporationState.setEddRegistrationNumber(("".equals(CommonUtil.nullCheck(corporationStateDto.getEddRegistrationNumber()))) ? null : corporationStateDto.getEddRegistrationNumber());
+								}else{
+									corporationState.setEddRegistrationNumber(null);
+								}
 								corporationState = this.eorEmployeeDao.saveOrUpdateEorEmployeeCorporationState(corporationState);
 								BeanUtils.copyProperties(corporationState, corporationStateDto);
 							}

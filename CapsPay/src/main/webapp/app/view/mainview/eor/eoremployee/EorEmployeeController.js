@@ -1465,7 +1465,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 										me.lookupReference('corpStateCombo' + i).setValue(corpStateListStore.getAt(i).data.state);
 										me.lookupReference('corpStateRegistrationTxt' + i).setValue(corpStateListStore.getAt(i).data.stateRegistrationId);
 										me.lookupReference('corpStatusCombo' + i).setValue(corpStateListStore.getAt(i).data.status);
-										me.lookupReference('eddRegistrationNumber' + i).setValue(corpStateListStore.getAt(i).data.eddRegistrationNumber);
+										if(corpStateListStore.getAt(i).data.eddRegistrationNumber != undefined && corpStateListStore.getAt(i).data.eddRegistrationNumber != '' && corpStateListStore.getAt(i).data.eddRegistrationNumber != null){
+											me.lookupReference('eddRegistrationNumber' + i).enable()
+											me.lookupReference('eddRegistrationNumber' + i).setValue(corpStateListStore.getAt(i).data.eddRegistrationNumber);
+										}else{
+											me.lookupReference('eddRegistrationNumber' + i).disable();
+										}
 									}
 								}
 							}
@@ -2289,7 +2294,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				for (var i = 0; i < 10; i++ ) {
 					var eorEmployeeCorporationStateForm = me.lookupReference('eorEmployeeCorporationStateForm' + i).getValues();
 					if(eorEmployeeCorporationStateForm.eddRegistrationNumber != undefined && eorEmployeeCorporationStateForm.eddRegistrationNumber != null && eorEmployeeCorporationStateForm.eddRegistrationNumber.length > 10){
-						Helper.showMessage('Corporation Data Error', "EDD Registration Number should not exceed 10 characters", null, Ext.MessageBox.INFO);
+						Helper.showMessage('Corporation Data Error', "CA EDD Registration Number should not exceed 10 characters", null, Ext.MessageBox.INFO);
 						return false;
 					}
 					eorEmployeeCorporationStateForm.deleted = 0;
