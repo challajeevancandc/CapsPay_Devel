@@ -1,3 +1,5 @@
+SET TRAN ISOLATION LEVEL READ UNCOMMITTED;
+SET NOCOUNT ON;
 DECLARE @ssn VARCHAR(20);
 
 DROP TABLE IF EXISTS #ps_eor_tax;
@@ -103,6 +105,14 @@ CREATE TABLE #gross
         work_state               VARCHAR(20),
         res_state                VARCHAR(20),
         gross                    DECIMAL(36, 2),
+        state_tax_wages          DECIMAL(36, 2) NOT NULL
+            DEFAULT ((0.00)),
+        gross_wage_percent       DECIMAL(9, 6)  NOT NULL
+            DEFAULT ((0.00)),
+        amount_401k              DECIMAL(36, 2) NOT NULL
+            DEFAULT ((0.00)),
+        s125                     DECIMAL(36, 2) NOT NULL
+            DEFAULT ((0.00)),
         check_number             BIGINT,
         is_non_taxable_state     BIT,
         is_foreign_resident      BIT,
@@ -556,7 +566,6 @@ GROUP BY
 CREATE INDEX ixstate
     ON #statewages (Check_Number, Ssn, Pay_Sheet_Id, State);
 
-
 DROP TABLE IF EXISTS #401ks125;
 CREATE TABLE #401ks125
     (
@@ -652,6 +661,17 @@ GROUP BY
         g.pay_sheet_id,
         g.pay_sheet_id,
         e.Check_Number;
+
+DROP TABLE IF EXISTS #onlypaidinforeignworklocations;
+SELECT DISTINCT
+       pay_sheet_id
+INTO   #onlypaidinforeignworklocations
+FROM
+       #gross
+GROUP BY
+       pay_sheet_id
+HAVING
+       SUM(IIF(is_foreign_work_location = 0, 1, 0)) = 0;
 
 DROP TABLE IF EXISTS #fedbycheck;
 
@@ -783,6 +803,58 @@ GROUP BY
      Eor_Employee_Id,
      Pay_Sheet_Id,
      Check_Number;
+
+UPDATE
+        g
+SET
+        g.state_tax_wages = s.stagewages
+FROM
+        #gross                g
+    JOIN
+        #statewagesbytimecard s
+            ON s.Pay_Sheet_Id = g.pay_sheet_id
+               AND g.timecard_header_id = s.Timecard_Header_Id
+               AND g.work_state = s.State;
+
+UPDATE
+        g
+SET
+        g.gross_wage_percent = ROUND(g.gross / gt.gross, 2)
+FROM
+        #gross                        g
+    JOIN
+        #gross_aggregated_by_timecard gt
+            ON g.timecard_header_id = gt.timecard_header_id;
+
+UPDATE
+        g
+SET
+        g.amount_401k = ROUND(g.gross_wage_percent * w4s.amount, 2)
+FROM
+        #gross    g
+    JOIN
+        #401ks125 w4s
+            ON g.timecard_header_id = w4s.timecard_header_id
+WHERE
+        w4s.is_401k = 1
+        AND ISNULL(is_foreign_work_location, 0) = 0
+        AND g.work_state NOT IN (
+                                    'PA', 'NJ'
+                                );
+
+
+UPDATE
+        g
+SET
+        g.s125 = ROUND(g.gross_wage_percent * w4s.amount, 2)
+FROM
+        #gross    g
+    JOIN
+        #401ks125 w4s
+            ON g.timecard_header_id = w4s.timecard_header_id
+WHERE
+        w4s.is_s125 = 1
+        AND ISNULL(is_foreign_work_location, 0) = 0;
 
 DROP TABLE IF EXISTS #gross_work_states;
 SELECT
@@ -916,6 +988,19 @@ FROM
     JOIN
         #fedwages  g
             ON g.Pay_Sheet_Id = emp.Pay_Sheet_Id;
+
+
+UPDATE
+    emp
+SET
+    emp.fedWageMatch = 1
+FROM
+    #employees emp
+WHERE
+    emp.fedWageMatch = 0
+    AND emp.taxable_wages = 0
+    AND emp.fed_wages = 0
+    AND emp.isfedwithholded = 0;
 
 UPDATE
     emp
@@ -1117,6 +1202,75 @@ WHERE
                                  )
     );
 
+UPDATE
+        emp
+SET
+        emp.stateFedWageMatch = 1
+FROM
+        #employees                      emp
+    JOIN
+        #onlypaidinforeignworklocations og
+            ON og.pay_sheet_id = emp.Pay_Sheet_Id
+WHERE
+        emp.stateFedWageMatch = 0;
+
+;WITH calcstatewages
+AS (   SELECT
+           g.pay_sheet_id,
+           IIF(g.is_foreign_work_location = 1, g.res_state, g.work_state) AS state,
+           SUM(g.gross)                                                   AS gross,
+           SUM(g.state_tax_wages)                                         AS state_tax_wages,
+           SUM(g.gross) - SUM(g.amount_401k) - SUM(g.s125)                AS derived_state_tax_wages
+       FROM
+           #gross g
+       GROUP BY
+           g.pay_sheet_id,
+           IIF(g.is_foreign_work_location = 1, g.res_state, g.work_state))
+UPDATE
+        emp
+SET
+        emp.stateFedWageMatch = 1
+FROM
+        #employees     emp
+    JOIN
+        calcstatewages calc
+            ON calc.pay_sheet_id = emp.Pay_Sheet_Id
+WHERE
+        emp.stateFedWageMatch = 0
+        AND calc.state_tax_wages = calc.derived_state_tax_wages;
+
+INSERT #ps_eor_tax
+    (
+        pay_sheet_id,
+        timecard_header_id,
+        amount_calculated_on,
+        tax_type_id,
+        tax_type,
+        work_state,
+        scenario
+    )
+       SELECT
+               emp.Pay_Sheet_Id,
+               MAX(tch.Timecard_Header_Id) AS Timecard_Header_Id,
+               -1 * emp.fed_wages          AS fed_wages_difference,
+               4529,
+               '00-000-0000-FIT-000',
+               ' '                         AS work_state,
+               0
+       FROM
+               #employees                 emp
+           JOIN
+               CapsPay.Tc_Timecard_Header tch
+                   ON tch.Pay_Sheet_Id = emp.Pay_Sheet_Id
+                      AND tch.Is_Deleted = 0
+       WHERE
+               emp.fedWageMatch = 0
+               AND emp.taxable_wages = 0
+               AND emp.fed_wages != 0
+               AND emp.isfedwithholded = 0
+       GROUP BY
+               emp.Pay_Sheet_Id,
+               emp.fed_wages;
 
 INSERT #ps_eor_tax
     (
@@ -1147,9 +1301,7 @@ INSERT #ps_eor_tax
        WHERE
                fedWageMatch = 0
                AND emp.taxable_wages != 0
-               AND NOT (emp.s125_wages < 0)
-
-;
+               AND NOT (emp.s125_wages < 0);
 WITH fedzerostatenotzero
 AS (   SELECT
            *
@@ -1352,7 +1504,7 @@ INSERT INTO #ps_eor_tax
 AS (   SELECT  DISTINCT
                g.pay_sheet_id,
                g.timecard_header_id,
-               g.work_state,
+               IIF(g.is_foreign_work_location = 1, g.res_state, g.work_state) AS work_state,
                (g.gross - ROUND((g.gross / gt.gross), 2) * ISNULL(   (CASE
                                                                           WHEN g.work_state NOT IN (
                                                                                                        'PA', 'NJ'
@@ -1453,6 +1605,16 @@ AS (   SELECT
                    ON g.pay_sheet_id = e.Pay_Sheet_Id
        WHERE
                e.stateFedWageMatch = 0
+               AND NOT EXISTS
+           (
+               SELECT
+                   1
+               FROM
+                   #ps_eor_tax tax
+               WHERE
+                   g.timecard_header_id = tax.timecard_header_id
+                   AND tax.work_state = g.work_state
+           )
        GROUP BY
                g.pay_sheet_id,
                sc.amountcalculatedon)
@@ -1715,36 +1877,36 @@ FROM
                AND rownum.work_state = tax.work_state;
 
 
+
+
 /*
-
-
 INSERT INTO CapsPay.Ps_Eor_Tax
-(
-Timecard_Header_Id,
-Tax_Type_Id,
-State_W4_Effective_Date,
-Is_Employee_Tax,
-Is_Supplemental_Pay,
-Is_Pending,
-Country,
-State,
-Amount,
-Amount_Calculated_On,
-Taxable_Amount,
-Tax_Rate,
-Geocode,
-Pay_Year_Month,
-Orig_Pay_Year_Month,
-Tax_Type,
-Is_Deleted,
-Update_Count,
-Created_On,
-Updated_On,
-Updated_By,
-Timecard_Header_Void_Id,
-Is_Courtesy_Tax,
-Is_Tax_Relief
-)*/
+    (
+        Timecard_Header_Id,
+        Tax_Type_Id,
+        State_W4_Effective_Date,
+        Is_Employee_Tax,
+        Is_Supplemental_Pay,
+        Is_Pending,
+        Country,
+        State,
+        Amount,
+        Amount_Calculated_On,
+        Taxable_Amount,
+        Tax_Rate,
+        Geocode,
+        Pay_Year_Month,
+        Orig_Pay_Year_Month,
+        Tax_Type,
+        Is_Deleted,
+        Update_Count,
+        Created_On,
+        Updated_On,
+        Updated_By,
+        Timecard_Header_Void_Id,
+        Is_Courtesy_Tax,
+        Is_Tax_Relief
+    )*/
 SELECT
         MAX(tax.timecard_header_id) AS Timecard_Header_Id,
         tax.tax_type_id,
@@ -1795,3 +1957,33 @@ GROUP BY
         ps.Pay_Year_Month,
         tax.tax_type,
         ps.Pay_Sheet_Id;
+
+
+SELECT
+    *,
+    fed_wages - state_wages AS diff,
+    CASE
+        WHEN EXISTS
+                 (
+                     SELECT
+                         1
+                     FROM
+                         #gross g
+                     WHERE
+                         g.pay_sheet_id = e.pay_sheet_id
+                         AND g.is_foreign_work_location = 1
+                 )
+            THEN
+            1
+        ELSE
+            0
+    END                     AS is_paid_in_foreign_work_location
+FROM
+    #employees e
+WHERE
+    stateFedWageMatch = 0
+ORDER BY
+    e.Pay_Sheet_Id;
+--AND CASE WHEN EXISTS(SELECT 1 FROM #gross g WHERE g.pay_sheet_id=e.pay_sheet_id AND g.is_foreign_work_location=1) THEN 1 ELSE 0 END=0
+
+
