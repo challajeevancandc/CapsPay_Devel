@@ -176,9 +176,9 @@ public class AutomateCheckStubService {
 					if(jprintFile.exists()) {
 						jprintFile.delete();
 					}
-					return fileId;
+					return escapeHtml(fileId);
 				} else {
-					return ApplicationConstants.CAPS_FILE + "#" + reportMap.get("reportAuditId");
+					return escapeHtml(ApplicationConstants.CAPS_FILE + "#" + reportMap.get("reportAuditId"));
 				}
 
 			}

@@ -1022,9 +1022,7 @@ public class GtnController  extends ErrorHandlingController {
 			throw new Exception("Invalid request");
 		}
 		String regex = ".*\\d+.*";
-		Pattern pattern = Pattern.compile(regex);
-		Matcher matcher = pattern.matcher(fileName);
-		if (!matcher.matches()) {
+		if (!fileName.matches(regex)) {
 			throw new Exception("In valid File");
 		}
 		InputStream inputStream = null;
