@@ -50,6 +50,8 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.HtmlUtils;
 
+import static org.apache.commons.lang.StringEscapeUtils.escapeHtml;
+
 @Service(value = "PayCalcService")
 @RestController
 @PropertySource("file:///var/capspay/login.properties")
@@ -383,8 +385,8 @@ public class PayCalcServiceImpl implements PayCalcService {
             gtnCalculationService.saveInvoiceMessage(invGrpId, "GTN-Canada Tax Calculation PayCalc request Calling", ApplicationConstants.ERROR,  userId, "Exception occurred in Canada tax calculation PayCalc request Calling ");
         }
         if (response != null) {
-            String sanitizedResponse = HtmlUtils.htmlEscape(response.getBody());
-            commonDao.saveAPILog("generatePayCalc", "Response of the PayCalc", response.getBody(), userId + "");
+            String sanitizedResponse = escapeHtml(response.getBody());
+            commonDao.saveAPILog("generatePayCalc", "Response of the PayCalc", sanitizedResponse, userId + "");
             logger.info("STE PayCalc Response : " + sanitizedResponse);
             return sanitizedResponse;
         } else {
