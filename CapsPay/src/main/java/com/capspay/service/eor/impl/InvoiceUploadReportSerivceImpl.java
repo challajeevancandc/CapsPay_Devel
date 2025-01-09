@@ -1,6 +1,7 @@
 package com.capspay.service.eor.impl;
 
 import java.io.File;
+import java.net.URLEncoder;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.HashMap;
@@ -289,7 +290,7 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 			fileDetailsVo.setProjectOrganizationId(projectInfoVO.getProjectOrgId());
 			fileDetailsVo.setDestinationSourceId(null);
 			fileDetailsVo.setStudioPlusRequest(true);
-			fileDetailsVo.setToken(authResponse.getAccessToken());
+			fileDetailsVo.setToken(URLEncoder.encode(authResponse.getAccessToken()));
 			String fileName = fileDetailsVo.getFileName();
 			
 			String FmsUrl = environment.getProperty("FMS_BASE_URL");
@@ -322,7 +323,6 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 				commonDao.saveScheduleJobLog(paramId, jobType,"FMS Org Started");
 				fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo, authResponse);
 				commonDao.saveScheduleJobLog(paramId, jobType,"FMS Org Completed");
-
 
 				String regex = ".*[a-zA-Z].*";
 				if (!fileName.matches(regex)) {

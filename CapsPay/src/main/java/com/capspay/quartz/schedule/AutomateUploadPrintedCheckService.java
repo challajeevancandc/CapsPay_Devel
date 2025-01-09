@@ -75,6 +75,7 @@ public class AutomateUploadPrintedCheckService {
 				List<OriginalCheckFMSDto> invoiceDetails = commonService.getInvoiceGroupList();
 				//logger.info("invoice list size "+invoiceDetails.size());
 
+
 				for (OriginalCheckFMSDto invcDtls : invoiceDetails) {
 					String params = StringEscapeUtils.escapeHtml4(invcDtls.getInvoiceGroupId() + "");
 					commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId() + "", "PCHK", "Job triggered for - " + invcDtls.getInvoiceGroupId());

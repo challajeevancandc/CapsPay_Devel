@@ -7,7 +7,7 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.UnsupportedEncodingException;
 import java.net.URI;
-import java.net.URL;
+import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -304,7 +304,7 @@ public class SubmitReportController extends ErrorHandlingController {
 				    json.put("SSN", sscn);
 				    HttpEntity e = new StringEntity(json.toString());
 				    httpPost.setEntity(e);
-				    httpPost.setHeader("Authorization", "Bearer " + authResponse.getAccessToken());			    
+				    httpPost.setHeader("Authorization", "Bearer " + URLEncoder.encode(authResponse.getAccessToken()));
 				    httpPost.setHeader("Content-type", "application/json");
 				    CloseableHttpResponse httpResponse = client.execute(httpPost);
 				    HttpEntity responseEntity  = httpResponse.getEntity();			   
