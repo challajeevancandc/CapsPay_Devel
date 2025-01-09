@@ -56,8 +56,8 @@
         SELECT DISTINCT clemp.Eor_Employee_Id  AS payrollId, proj.Tenant_Id as tenantId
         FROM CapsPay.Em_Project_Employee projemp WITH (NOLOCK)
 				 JOIN CapsPay.Cl_Project proj WITH (NOLOCK) ON proj.Project_Id = projemp.Project_Id AND proj.Is_Deleted=0
-            JOIN CapsPay.Em_Employee clemp WITH (NOLOCK) ON clemp.Employee_Id = projemp.Employee_Id AND clemp.Is_Deleted=0
-        WHERE projemp.Is_Deleted=0 AND proj.Tenant_Id IS NOT NULL AND proj.Source='capspayone'
+            JOIN CapsPay.Em_Employee clemp WITH (NOLOCK) ON clemp.Employee_Id = projemp.Employee_Id
+        WHERE proj.Tenant_Id IS NOT NULL AND proj.Source='capspayone'
           AND clemp.Eor_Employee_Id IS NOT NULL
           AND projemp.Project_Employee_Id=#{batchId}
     </select>
@@ -66,7 +66,7 @@
         SELECT DISTINCT clemp.Eor_Employee_Id AS payrollId, proj.Tenant_Id as tenantId
         FROM CapsPay.Em_Employee clemp WITH (NOLOCK)
 				 JOIN CapsPay.Cl_Project proj WITH (NOLOCK) ON proj.Client_Id = clemp.Client_Id AND proj.Is_Deleted=0
-        WHERE clemp.Is_Deleted=0 AND clemp.Employee_Id=#{batchId} AND proj.Source='capspayone'
+        WHERE clemp.Employee_Id=#{batchId} AND proj.Source='capspayone'
           AND clemp.Eor_Employee_Id IS NOT NULL AND proj.Tenant_Id IS NOT NULL
     </select>
 </mapper>
