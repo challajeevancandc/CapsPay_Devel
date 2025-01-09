@@ -272,9 +272,7 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 	}
 	private Map<String, FMSDataVO> uploadToFMS(PreInvoiceAuditDto preInvoiceAuditDto, AuthResponse authResponse, Map<String, FMSDataVO> responseMap, FileDataVO fileDetailsVo,UploadReportDto reports) throws Exception {
 		String errorMsg ="";
-
 		String paramId = StringEscapeUtils.escapeHtml4(preInvoiceAuditDto.getInvoiceGroupId().toString());
-
 		try {
 			String reportName = reports == null ? "Cost Code Export" : reports.getReportName();
 			commonDao.saveScheduleJobLog(paramId, jobType,"Property setup for "+reportName);
