@@ -642,9 +642,8 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			preInvoiceAuditDto.setProjectId(Integer.parseInt(projectId));
 			commonDao.saveScheduleJobLog(paramId, jobType,"prepare meta deta for project "+preInvoiceAuditDto.getProjectId()+" for batch "+batchId);
 			this.prepareUploadMetaData(preInvoiceAuditDto, fileDetails);
-			
 
-			commonDao.saveScheduleJobLog(paramId, jobType, fileName+"Upload Started for batch "+batchId);
+			commonDao.saveScheduleJobLog(paramId, jobType, StringEscapeUtils.escapeHtml4(fileName)+"Upload Started for batch "+batchId);
 			responseMap = uploadAPIService.uploadCall(fileDetails, fileDetails.getInvoiceAuditMetadataMap(), responseMap, authResponse);
 			commonDao.saveScheduleJobLog(paramId, jobType, URLEncoder.encode(fileName)+StringEscapeUtils.escapeHtml4("Upload Started for batch ")+StringEscapeUtils.escapeHtml4(batchId));			responseMap = uploadAPIService.uploadCall(fileDetails, fileDetails.getInvoiceAuditMetadataMap(), responseMap, authResponse);
 			if(responseMap != null) {
