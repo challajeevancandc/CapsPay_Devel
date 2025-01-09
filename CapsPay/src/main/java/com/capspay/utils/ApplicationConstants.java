@@ -230,4 +230,5 @@ public class ApplicationConstants {
 	public static final String BatchING_Failure_Status="The batch status update process failed.";
 	public static final String QUEUE_TYPE_EXTERNAL_REQUEST = "EXTERNALREQUEST";
 	public static final String QUEUE_MESSAGE_ATTRIBUTE_EXTERNALREQUEST = "external_request";
+	public static final String TIMECARD_REVIEW = "TIMECARD_REVIEW";
 }
