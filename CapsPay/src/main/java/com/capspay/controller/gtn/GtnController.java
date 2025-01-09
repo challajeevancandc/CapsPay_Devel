@@ -1020,13 +1020,11 @@ public class GtnController  extends ErrorHandlingController {
 			throw new Exception("Invalid request");
 		}
 		InputStream inputStream = null;
-		try {
-			File file;
-			if(fileName!=null && fileName.endsWith(".csv") || "btnExportPayrollUploads".equalsIgnoreCase(requestFrom)) {
-				 file = new File(environment.getProperty("MOUNT_PATH")+(eorId!=null && eorId.compareTo(1l) ==0? "caps":"pai")+"/CLIENTDISK", escapeHtml(fileName));
-			}else{
-				file= new File(environment.getProperty("FILESERVER_OUTPATH"), escapeHtml(fileName));
-			}
+		String pattern = "^[a-zA-Z0-9_-]*$";
+		if (fileName.matches(pattern)){
+		}
+		try { 
+			File file = new File(environment.getProperty("FILESERVER_OUTPATH"), escapeHtml(fileName));
 			inputStream = new FileInputStream(file);
 			if (fileName.contains(".zip")) {
 				response.setContentType("application/zip");
