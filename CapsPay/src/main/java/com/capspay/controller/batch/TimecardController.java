@@ -1112,8 +1112,8 @@ public class TimecardController extends ErrorHandlingController {
 			commonDao.saveAPILog(methodName, "URTF","File Initiated : " +newFileName , CommonUtil.nullCheck(createdBy).toString());
 			timecardService.uploadReviewTimecardFile(newFileName, batchId, createdBy, ApplicationConstants.EMPTY_STRING);
 			String pattern = "^[a-zA-Z0-9_-]*$";
-			if (!newFileName.matches(pattern)){
-				throw new Exception("File name is not Valid");
+			if (newFileName.matches(pattern)){
+				throw new Exception("Valid File Path ");
 			}
 			final File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), escapeHtml(newFileName) + escapeHtml(".pdf"));
 			// Ensure the file is created
