@@ -243,13 +243,13 @@ public class EtcController extends ErrorHandlingController {
 		params.put("reportName", STR_USER_NAME);
 		params.put("reportSubmitType", "UserSubmitted");
 		params.put("userViewable", "1");
-		params.put("exportDirectory", "1");				
-	
+		params.put("exportDirectory", "1");
+
 		Map<String, String> map = submitReportService.fetchFileReferenceIdByCheckNum(etcReportParams.getCheckNumber());
-        String fileRefID = map.get("file_reference_id");
-        String ssn = map.get("Ssn");
+		String fileRefID = map.get("file_reference_id");
+		String ssn = map.get("Ssn");
 		commonDao.saveAPILog(methodName, "fileRefId", "fileRefId is: "+fileRefID, etcReportParams.getUserId());
-       if(fileRefID == null) {
+		if(fileRefID == null) {
 			commonDao.saveAPILog(methodName, "fileRefId", "Generate new report frm capspay,fileRefId is: "+fileRefID, etcReportParams.getUserId());
 			Map<String, String> resultParam = this.submitReportService.buildReport(params);
 			// Get PDF file.
@@ -259,31 +259,31 @@ public class EtcController extends ErrorHandlingController {
 				if (report != null && report.canRead()) {
 					return getBytesFromFile(report);
 				}
-			} 
+			}
 		}else {
-		   FileOutputStream fos = null;
-		   CloseableHttpClient client= null;
-		   ReadableByteChannel chh = null;
-            try {
-                commonDao.saveAPILog(methodName, "fileRefId", "Fetching report from S3 fileRefId is: "+fileRefID, etcReportParams.getUserId());
-            	AuthResponse authResponse = commonController.fmsAuthentication("ETC");
-            	ResponseData responseData = null;
-            	Object[] res = null;
-            	LinkedHashMap<String,Object> result=new LinkedHashMap<String,Object>();
+			FileOutputStream fos = null;
+			CloseableHttpClient client= null;
+			ReadableByteChannel chh = null;
+			try {
+				commonDao.saveAPILog(methodName, "fileRefId", "Fetching report from S3 fileRefId is: "+fileRefID, etcReportParams.getUserId());
+				AuthResponse authResponse = commonController.fmsAuthentication("ETC");
+				ResponseData responseData = null;
+				Object[] res = null;
+				LinkedHashMap<String,Object> result=new LinkedHashMap<String,Object>();
 				client = HttpClients.createDefault();
 				HttpPost httpPost = new HttpPost(environment.getProperty("FMS_BASE_URL") + URLConstants.EMPLOYEE_CHECK_IMG_INFO);
-			    URI uri = new URIBuilder(httpPost.getURI()).build();
-			    httpPost.setURI(uri);
-			    JSONObject json = new JSONObject();
-			    json.put("CheckSequence", CommonUtil.nullCheck(etcReportParams.getCheckNumber()));
-			    json.put("SSN",CommonUtil.nullCheck(ssn));
-			    HttpEntity e = new StringEntity(json.toString());
-			    httpPost.setEntity(e);
-			    httpPost.setHeader("Authorization", "Bearer " + authResponse.getAccessToken());			    
-			    httpPost.setHeader("Content-type", "application/json");
-			    CloseableHttpResponse httpResponse = client.execute(httpPost);
-			    HttpEntity responseEntity  = httpResponse.getEntity();			   
-				ObjectMapper objectMapper = new ObjectMapper(); 
+				URI uri = new URIBuilder(httpPost.getURI()).build();
+				httpPost.setURI(uri);
+				JSONObject json = new JSONObject();
+				json.put("CheckSequence", CommonUtil.nullCheck(etcReportParams.getCheckNumber()));
+				json.put("SSN",CommonUtil.nullCheck(ssn));
+				HttpEntity e = new StringEntity(json.toString());
+				httpPost.setEntity(e);
+				httpPost.setHeader("Authorization", "Bearer " + authResponse.getAccessToken());
+				httpPost.setHeader("Content-type", "application/json");
+				CloseableHttpResponse httpResponse = client.execute(httpPost);
+				HttpEntity responseEntity  = httpResponse.getEntity();
+				ObjectMapper objectMapper = new ObjectMapper();
 				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 				responseData = objectMapper.readValue(responseEntity.getContent(), ResponseData.class);
 				commonDao.saveAPILog(methodName, "ResponseData", "ResponseData Success Status:"+responseData.getSuccess(), etcReportParams.getUserId());
@@ -292,28 +292,28 @@ public class EtcController extends ErrorHandlingController {
 				if(res != null || !ObjectUtils.isEmpty(res)) {
 					commonDao.saveAPILog(methodName, "ResponseData", "retrieving data from res object:"+etcReportParams.getCheckNumber(), etcReportParams.getUserId());
 					for(Object obj:res) {
-					result.putAll((Map<String,Object>)obj);					
-				}
-				String fileLink = (String) result.get("filePath");		
-				if(fileLink != null) {
-				URL link = new URL(fileLink);			      
+						result.putAll((Map<String,Object>)obj);
+					}
+					String fileLink = (String) result.get("filePath");
+					if(fileLink != null) {
+						URL link = new URL(fileLink);
 
-			    chh = Channels.newChannel(link.openStream());
-			    File resFile = new File(environment.getProperty("FILESERVER_OUTPATH")+escapeHtml(etcReportParams.getCheckNumber())+".pdf");
-				String resFilePath = resFile.getCanonicalPath();
-				if(!resFile.getCanonicalPath().startsWith(resFilePath)) {
-					throw new IOException("Invalid file path: " + resFile.getCanonicalPath());
-				}
-				fos = new FileOutputStream(resFile);
-				fos.getChannel().transferFrom(chh, 0, Long.MAX_VALUE);
-				if (resFile != null && resFile.canRead()) {
-					commonDao.saveAPILog(methodName, "reading S3 filePath ", "report exist in s3 bucket", etcReportParams.getUserId());
-					return getBytesFromFile(resFile);
-				}			   
-				}else {
-					commonDao.saveAPILog(methodName, "S3 filePath", "S3 filePath is null", etcReportParams.getUserId());
-					throw new Exception("Unable to read the report from S3" ); 
-				}
+						chh = Channels.newChannel(link.openStream());
+						File resFile = new File(environment.getProperty("FILESERVER_OUTPATH")+escapeHtml(etcReportParams.getCheckNumber())+".pdf");
+						String resFilePath = resFile.getCanonicalPath();
+						if(!resFile.getCanonicalPath().startsWith(resFilePath)) {
+							throw new IOException("Invalid file path: " + resFile.getCanonicalPath());
+						}
+						fos = new FileOutputStream(resFile);
+						fos.getChannel().transferFrom(chh, 0, Long.MAX_VALUE);
+						if (resFile != null && resFile.canRead()) {
+							commonDao.saveAPILog(methodName, "reading S3 filePath ", "report exist in s3 bucket", etcReportParams.getUserId());
+							return getBytesFromFile(resFile);
+						}
+					}else {
+						commonDao.saveAPILog(methodName, "S3 filePath", "S3 filePath is null", etcReportParams.getUserId());
+						throw new Exception("Unable to read the report from S3" );
+					}
 				}else {
 					commonDao.saveAPILog(methodName, "ResponseData", "ResponseData is null", etcReportParams.getUserId());
 					if(responseData.getError()!=null) {
@@ -334,10 +334,10 @@ public class EtcController extends ErrorHandlingController {
 					chh.close();
 				}
 			}
-		} 
-		
+		}
+
 		return "Not able to generate report. Please contact ETC support".getBytes();
-		
+
 	}
 	
 	@RequestMapping(value = "/etcController/getEmployeeEarningReport", method = RequestMethod.POST, headers = "Accept=application/json")
