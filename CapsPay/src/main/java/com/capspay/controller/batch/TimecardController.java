@@ -1115,7 +1115,7 @@ public class TimecardController extends ErrorHandlingController {
 			if (!newFileName.matches(pattern)){
 				throw new Exception("File name is not Valid");
 			}
-			final File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), newFileName + ".pdf");
+			final File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), escapeHtml(newFileName) + escapeHtml(".pdf"));
 			// Ensure the file is created
 			if (!resultFile.createNewFile()) {
 				throw new IOException("Failed to create new file: " + resultFile.getAbsolutePath());
