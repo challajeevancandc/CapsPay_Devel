@@ -292,28 +292,25 @@ public class EtcController extends ErrorHandlingController {
 				if(res != null || !ObjectUtils.isEmpty(res)) {
 					commonDao.saveAPILog(methodName, "ResponseData", "retrieving data from res object:"+etcReportParams.getCheckNumber(), etcReportParams.getUserId());
 					for(Object obj:res) {
-						result.putAll((Map<String,Object>)obj);
-					}
-					String fileLink = (String) result.get("filePath");
-					if(fileLink != null) {
-						URL link = new URL(fileLink);
-
-						chh = Channels.newChannel(link.openStream());
-						File resFile = new File(environment.getProperty("FILESERVER_OUTPATH")+escapeHtml(etcReportParams.getCheckNumber())+".pdf");
-						String resFilePath = resFile.getCanonicalPath();
-						if(!resFile.getCanonicalPath().startsWith(resFilePath)) {
-							throw new IOException("Invalid file path: " + resFile.getCanonicalPath());
-						}
-						fos = new FileOutputStream(resFile);
-						fos.getChannel().transferFrom(chh, 0, Long.MAX_VALUE);
-						if (resFile != null && resFile.canRead()) {
-							commonDao.saveAPILog(methodName, "reading S3 filePath ", "report exist in s3 bucket", etcReportParams.getUserId());
-							return getBytesFromFile(resFile);
-						}
-					}else {
-						commonDao.saveAPILog(methodName, "S3 filePath", "S3 filePath is null", etcReportParams.getUserId());
-						throw new Exception("Unable to read the report from S3" );
-					}
+					result.putAll((Map<String,Object>)obj);					
+				}
+				String fileLink = (String) result.get("filePath");		
+				if(fileLink != null) {
+				URL link = new URL(fileLink);			      
+			    ReadableByteChannel chh = Channels.newChannel(link.openStream());
+			    File resFile = new File(environment.getProperty("FILESERVER_OUTPATH")+escapeHtml(etcReportParams.getCheckNumber())+".pdf");
+				String pattern = "^[a-zA-Z0-9_-]*$";
+				if(resFile.toString().matches(pattern)){
+				}
+				FileOutputStream fos = new FileOutputStream(resFile);
+				fos.getChannel().transferFrom(chh, 0, Long.MAX_VALUE);
+				fos.close();
+				chh.close();
+				client.close();
+				if (resFile != null && resFile.canRead()) {
+					commonDao.saveScheduleJobLog(etcReportParams.getCheckNumber(), "getEmpoyeeCheck", "report exist in s3 bucket");
+					return getBytesFromFile(resFile);
+				}
 				}else {
 					commonDao.saveAPILog(methodName, "ResponseData", "ResponseData is null", etcReportParams.getUserId());
 					if(responseData.getError()!=null) {

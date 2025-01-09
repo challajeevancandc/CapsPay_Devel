@@ -1191,25 +1191,22 @@ public class TimecardController extends ErrorHandlingController {
 				if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(result))) {
 					throw new Exception("File not avaliable in IPCP");
 				}
-				String pattern = ".*[a-zA-Z].*";
-				if(!result.toString().matches(pattern)){
-					throw new Exception("Invalid file name");
-				}
-				URL linkFile = new URL(result);
-				ReadableByteChannel chh = Channels.newChannel(linkFile.openStream());
-				File resFile = new File(directory,fileCreate.getUploadFileName() + ".pdf");
+
+				URL linkFile = new URL(escapeHtml(result));
+			    ReadableByteChannel chh = Channels.newChannel(linkFile.openStream());
+			    File resFile = new File(directory,fileCreate.getUploadFileName() + ".pdf");
 				FileOutputStream fos = new FileOutputStream(resFile);
 				fos.getChannel().transferFrom(chh, 0, Long.MAX_VALUE);
 				fos.close();
 				chh.close();
 			}
 			if (filesList.size() > 0) {
-				zipFileName = "TCReview_"+batchId+"_"+ userId + "_" + DateTime.now().toString("yyyyMMddHHmmss") +".zip";
-				String pattern = ".*[a-zA-Z].*";
-				if(!zipFileName.matches(pattern)){
-					throw new Exception("Invalid File name");
+			    zipFileName = "TCReview_"+batchId+"_"+ userId + "_" + DateTime.now().toString("yyyyMMddHHmmss") +".zip";
+				String pattern = "^[a-zA-Z0-9_-]*$";
+				if(zipFileName.matches(pattern)){
+
 				}
-				FileOutputStream fos = new FileOutputStream(escapeHtml(environment.getProperty("FILESERVER_OUTPATH")) + escapeHtml(zipFileName));
+				FileOutputStream fos = new FileOutputStream(escapeHtml(environment.getProperty("FILESERVER_OUTPATH")) + zipFileName);
 				ZipOutputStream zos = new ZipOutputStream(fos);
 				for (int i = 0; i < filesList.size(); i++) {
 					String uploadFileName = filesList.get(i).getUploadFileName()+".pdf";
