@@ -1191,7 +1191,6 @@ public class TimecardController extends ErrorHandlingController {
 				if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(result))) {
 					throw new Exception("File not avaliable in IPCP");
 				}
-
 				URL linkFile = new URL(escapeHtml(result));
 			    ReadableByteChannel chh = Channels.newChannel(linkFile.openStream());
 			    File resFile = new File(directory,fileCreate.getUploadFileName() + ".pdf");
