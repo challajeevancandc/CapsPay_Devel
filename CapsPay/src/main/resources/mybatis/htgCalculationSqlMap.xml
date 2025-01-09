@@ -802,6 +802,7 @@
 		LEFT JOIN  Capspay.Cl_project_special_rule cpsr WITH (NOLOCK) ON cpsr.project_special_rule_id = ota.project_special_rule_id
 		WHERE      ota.is_deleted = 0
 			AND ot.is_deleted = 0
+			AND ot.is_Active = 1
 			AND oth.is_deleted = 0
 			AND ota.contract_id = #{contractId}
 		    AND (#{hourlyPayRateFlag} is null OR (ISNULL(ota.hourly_pay_rate,'')='' OR ota.hourly_pay_rate = IIF(#{hourlyPayRateFlag}=1,  'GEMW1.5','LMW1.5')))
