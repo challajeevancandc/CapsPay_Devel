@@ -106,10 +106,8 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 	
 	@Autowired
 	CommonController commonController;
-	
 
 	String jobType = StringEscapeUtils.escapeHtml4("UploadRpt");
-
 
 	@Override
 	public Map<String, FMSDataVO> processInvoicePacket(PreInvoiceAuditDto preInvoiceAuditDto, AuthResponse authResponse,
@@ -355,7 +353,7 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 				// Token timeout last for 24 hrs, hence generating single token per scheduled call
 				if (authResponse == null || authResponse.getAccessToken() == null) {
 					commonDao.saveScheduleJobLog(paramId, jobType, "No Token");
-					authResponse = commonController.fmsAuthentication("uploadToFMS");
+					authResponse = commonController.fmsAuthentication(StringEscapeUtils.escapeHtml4("uploadToFMS"));
 				}
 
 				logger.info("upload file start - " + preInvoiceAuditDto.getInvoiceGroupId());
