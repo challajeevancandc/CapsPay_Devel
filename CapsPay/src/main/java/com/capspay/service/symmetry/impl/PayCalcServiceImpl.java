@@ -20,7 +20,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
-import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -383,10 +382,9 @@ public class PayCalcServiceImpl implements PayCalcService {
             gtnCalculationService.saveInvoiceMessage(invGrpId, "GTN-Canada Tax Calculation PayCalc request Calling", ApplicationConstants.ERROR,  userId, "Exception occurred in Canada tax calculation PayCalc request Calling ");
         }
         if (response != null) {
-            String sanitizedResponse = StringEscapeUtils.escapeHtml4(response.getBody());
-            commonDao.saveAPILog("generatePayCalc", "Response of the PayCalc", sanitizedResponse, userId + "");
-            logger.info("STE PayCalc Response : " + sanitizedResponse);
-            return sanitizedResponse;
+            commonDao.saveAPILog("generatePayCalc", "Response of the PayCalc", response.getBody(), userId + "");
+            logger.info("STE PayCalc Response : " + response.getBody());
+            return response.getBody();
         } else {
             logger.error("Response is null");
             commonDao.saveAPILog("generatePayCalc", "Null Response", "Null Response from the PayCalc API", userId + "");
