@@ -554,7 +554,7 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 		parameterMap.put("peor", String.valueOf(preInvoiceAuditDto.getEorId()));
 		parameterMap.put("reportSubmitType", "0");
 		parameterMap.put("exportDirectory", "UserSubmitted");
-		parameterMap.put("userName", "/var/export_dir");
+		parameterMap.put("userName", environment.getProperty("VAR_EXPORT_DIR"));
 		parameterMap.put("isInvoicePushToFMS", "true");
 		parameterMap.put("reportName", preInvoiceAuditDto.getRpName());
 		return parameterMap;

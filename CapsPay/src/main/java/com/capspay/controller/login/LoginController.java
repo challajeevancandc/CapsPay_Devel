@@ -104,7 +104,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		if(userDto.isLoginSuccess() == true) {
 			logger.info("LoginController -> After Login Success");
 			session = request.getSession(true);
-			session.setAttribute(ApplicationConstants.SECURED_TOKEN, userDto.getSecuredToken());
+			session.setAttribute(ApplicationConstants.SECURED_TOKEN, URLEncoder.encode(userDto.getSecuredToken()));
 			session.setAttribute(ApplicationConstants.USER_INFO, userDto);
 			session.setAttribute(ApplicationConstants.TOKEN_TIME, new Date().getTime());
 			logger.info("LoginController -> Secured Token has been set to the session");
@@ -397,8 +397,8 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		String response = empty;
 	    int count = 0;
 	    
-	    MessageDigest sha1 = MessageDigest.getInstance("SHA-1");
-			 		  sha1.update(hvibenpwned.getBytes("UTF-8"));
+	    MessageDigest sha1 = MessageDigest.getInstance("SHA-256");
+			 		  sha1.update(hvibenpwned.getBytes(StandardCharsets.UTF_8));
 			 		  hex = Hex.encodeHexString(sha1.digest()).toUpperCase();
 			 		  prefixHash = hex.substring(0, 5);
 	 							

@@ -369,7 +369,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 		parameterMap.put("peor", "1");
 		parameterMap.put("reportSubmitType", "0");
 		parameterMap.put("exportDirectory", "UserSubmitted");
-		parameterMap.put("userName", "/var/export_dir");
+		parameterMap.put("userName", environment.getProperty("VAR_EXPORT_DIR"));
 		parameterMap.put("isInvoicePushToFMS", "true");
 		parameterMap.put("batchEntryFileName", preInvoiceAuditDto.getBatchEntryRpName());
 		return parameterMap;
