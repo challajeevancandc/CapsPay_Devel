@@ -31,15 +31,15 @@ BEGIN
     SET @DateDifference = DATEDIFF(DAY, @P_Invoice_Date_From, @P_Invoice_Date_To);
 
 
-     --Check if the difference exceeds more than an year
+    --Check if the difference exceeds more than an year
     IF @DateDifference > 366
     BEGIN
         THROW 50000, 'The date range should not exceed more than an year', 1;
     END;
 
-      -----------------------------------
-      --check for valid parameters
-      -----------------------------------
+    -----------------------------------
+    --check for valid parameters
+    -----------------------------------
 
     IF ISNULL(CONVERT(VARCHAR, @P_Eor), '') = '' -- running from dev IDE, not Application
         SET @P_Eor = '1';
@@ -54,9 +54,10 @@ BEGIN
     DECLARE @Username VARCHAR(8000);
     DECLARE @Sql NVARCHAR(MAX);
 
-     --------------------------------------
-     --Find Clients 
-     --------------------------------------
+    --------------------------------------
+    --Find Clients 
+    --------------------------------------
+
     DROP TABLE IF EXISTS #tmp_client_id;
     CREATE TABLE #tmp_client_id
     (
@@ -73,10 +74,10 @@ BEGIN
     );
 
     SET @Sql = N'INSERT INTO #tmp_union_local_id Select ' + REPLACE(@P_Union_Local_Id, ',', ' UNION ALL Select ');
-	EXEC sp_executesql @Sql;
-      -----------------------------------
-      --Parameter/criteria string
-      -----------------------------------
+    EXEC sp_executesql @Sql;
+    -----------------------------------
+    --Parameter/criteria string
+    -----------------------------------
 
     SET @Username =
     (
@@ -110,8 +111,8 @@ BEGIN
                                   ';    '
                               );
     END;
-	---added---------------
-	IF @P_Union_Local_Id IS NOT NULL
+    ---added---------------
+    IF @P_Union_Local_Id IS NOT NULL
     BEGIN
         SET @ParamStr = CONCAT(   @ParamStr,
                                   'union : ',
@@ -119,11 +120,11 @@ BEGIN
                             SELECT STUFF(
                                    (
                                        SELECT DISTINCT
-                                              CONCAT(';', ul.union_id)
+                                              CONCAT(';', ul.Union_Id)
                                        FROM CapsPay.Ax_Union_Local ul
                                            JOIN #tmp_union_local_id
-                                               ON #tmp_union_local_id.Union_Local_Id = ul.Union_Local_Id
-                                       ORDER BY CONCAT(';', ul.union_id)
+                                               ON #tmp_union_local_id.union_local_id = ul.Union_Local_Id
+                                       ORDER BY CONCAT(';', ul.Union_Id)
                                        FOR XML PATH('')
                                    ),
                                    1,
@@ -164,7 +165,7 @@ BEGIN
 
 
 
-     --Drop Temp Tables
+    --Drop Temp Tables
     IF OBJECT_ID('tempdb..#temp') IS NOT NULL
         DROP TABLE #temp;
     IF OBJECT_ID('tempdb..#tax') IS NOT NULL
@@ -186,12 +187,12 @@ BEGIN
             @V_Client VARCHAR(10);
 
 
-     --ER TAXES
+    --ER TAXES
     SELECT ps.Eor_Employee_Id,
            tax.Schedule_Occupation_Id,
            ig.Project_Id,
            ig.Invoice_Group_Id,
-		   ps.Pay_Sheet_Id,
+           ps.Pay_Sheet_Id,
            SUM(   CASE
                       WHEN pt.Overhead_Type = 'FICA' THEN
                           tax.Amount
@@ -277,27 +278,27 @@ BEGIN
                   AND @P_Invoice_Num_From = @P_Invoice_Num_To
               )
           )
-          AND (
-                  @P_Client_Id IS NULL
-                  OR (cl.Client_Id IN
-                      (
-                          SELECT Client_Id FROM #tmp_client_id
-                      )
-                     )
-              )
+          AND
+          (
+              @P_Client_Id IS NULL
+              OR (cl.Client_Id IN
+                  (
+                      SELECT client_id FROM #tmp_client_id
+                  )
+                 )
+          )
           AND
           (
               @P_Invoice_Num_From IS NULL
               OR inv.Invoice_Num
           BETWEEN @P_Invoice_Num_From AND @P_Invoice_Num_To
           )
-          and
+          AND
           (
               @P_Union_Local_Id IS NULL
-
               OR (un.Union_Local_Id IN
                   (
-                      SELECT union_local_id  FROM #tmp_union_local_id
+                      SELECT union_local_id FROM #tmp_union_local_id
                   )
                  )
           )
@@ -305,8 +306,7 @@ BEGIN
              tax.Schedule_Occupation_Id,
              ig.Project_Id,
              ig.Invoice_Group_Id,
-			 ps.Pay_Sheet_Id
-			 ;
+             ps.Pay_Sheet_Id;
 
 
 
@@ -315,7 +315,7 @@ BEGIN
            wc.Schedule_Occupation_Id,
            ig.Project_Id,
            ig.Invoice_Group_Id,
-		   ps.Pay_Sheet_Id,
+           ps.Pay_Sheet_Id,
            SUM(wc.Amount) wc
     INTO #wc
     FROM CapsPay.Pr_Invoice_Group ig
@@ -339,7 +339,7 @@ BEGIN
             ON un.Union_Local_Id = tch.Union_Local_Id
                AND un.Is_Deleted = 0
     WHERE ig.Is_Deleted = 0
-     AND
+          AND
           (
               @P_Invoice_Date_From IS NULL
               OR ig.Pay_Date
@@ -354,27 +354,27 @@ BEGIN
                   AND @P_Invoice_Num_From = @P_Invoice_Num_To
               )
           )
-          AND (
-                  @P_Client_Id IS NULL
-                  OR (cl.Client_Id IN
-                      (
-                          SELECT Client_Id FROM #tmp_client_id
-                      )
-                     )
-              )
+          AND
+          (
+              @P_Client_Id IS NULL
+              OR (cl.Client_Id IN
+                  (
+                      SELECT client_id FROM #tmp_client_id
+                  )
+                 )
+          )
           AND
           (
               @P_Invoice_Num_From IS NULL
               OR inv.Invoice_Num
           BETWEEN @P_Invoice_Num_From AND @P_Invoice_Num_To
           )
-          and
+          AND
           (
               @P_Union_Local_Id IS NULL
-
               OR (un.Union_Local_Id IN
                   (
-                      SELECT union_local_id  FROM #tmp_union_local_id
+                      SELECT union_local_id FROM #tmp_union_local_id
                   )
                  )
           )
@@ -382,7 +382,7 @@ BEGIN
              wc.Schedule_Occupation_Id,
              ig.Project_Id,
              ig.Invoice_Group_Id,
-			 ps.Pay_Sheet_Id;
+             ps.Pay_Sheet_Id;
 
 
     -- PH&amp;W and Training
@@ -390,7 +390,7 @@ BEGIN
            tcf.Schedule_Occupation_Id,
            ig.Project_Id,
            ig.Invoice_Group_Id,
-		   ps.Pay_Sheet_Id,
+           ps.Pay_Sheet_Id,
            ISNULL(
                      SUM(   CASE
                                 WHEN fty.Fringe_Sub_Type = 'CSATF'
@@ -444,7 +444,7 @@ BEGIN
             ON un.Union_Local_Id = tch.Union_Local_Id
                AND un.Is_Deleted = 0
     WHERE ig.Is_Deleted = 0
-   AND
+          AND
           (
               @P_Invoice_Date_From IS NULL
               OR ig.Pay_Date
@@ -459,27 +459,27 @@ BEGIN
                   AND @P_Invoice_Num_From = @P_Invoice_Num_To
               )
           )
-          AND (
-                  @P_Client_Id IS NULL
-                  OR (cl.Client_Id IN
-                      (
-                          SELECT Client_Id FROM #tmp_client_id
-                      )
-                     )
-              )
+          AND
+          (
+              @P_Client_Id IS NULL
+              OR (cl.Client_Id IN
+                  (
+                      SELECT client_id FROM #tmp_client_id
+                  )
+                 )
+          )
           AND
           (
               @P_Invoice_Num_From IS NULL
               OR inv.Invoice_Num
           BETWEEN @P_Invoice_Num_From AND @P_Invoice_Num_To
           )
-          and
+          AND
           (
               @P_Union_Local_Id IS NULL
-
               OR (un.Union_Local_Id IN
                   (
-                      SELECT union_local_id  FROM #tmp_union_local_id
+                      SELECT union_local_id FROM #tmp_union_local_id
                   )
                  )
           )
@@ -487,7 +487,7 @@ BEGIN
              tcf.Schedule_Occupation_Id,
              ig.Project_Id,
              ig.Invoice_Group_Id,
-			 ps.Pay_Sheet_Id;
+             ps.Pay_Sheet_Id;
 
 
     -- HF
@@ -495,7 +495,7 @@ BEGIN
            fee.Schedule_Occupation_Id,
            ig.Project_Id,
            ig.Invoice_Group_Id,
-		   ps.Pay_Sheet_Id,
+           ps.Pay_Sheet_Id,
            SUM(   CASE
                       WHEN fee.Description LIKE 'hand%' THEN
                           fee.Amount
@@ -532,7 +532,7 @@ BEGIN
             ON un.Union_Local_Id = tch.Union_Local_Id
                AND un.Is_Deleted = 0
     WHERE ig.Is_Deleted = 0
-     AND
+          AND
           (
               @P_Invoice_Date_From IS NULL
               OR ig.Pay_Date
@@ -547,32 +547,31 @@ BEGIN
                   AND @P_Invoice_Num_From = @P_Invoice_Num_To
               )
           )
-          AND (
-                  @P_Client_Id IS NULL
-                  OR (cl.Client_Id IN
-                      (
-                          SELECT Client_Id FROM #tmp_client_id
-                      )
-                     )
-              )
+          AND
+          (
+              @P_Client_Id IS NULL
+              OR (cl.Client_Id IN
+                  (
+                      SELECT client_id FROM #tmp_client_id
+                  )
+                 )
+          )
           AND
           (
               @P_Invoice_Num_From IS NULL
               OR inv.Invoice_Num
           BETWEEN @P_Invoice_Num_From AND @P_Invoice_Num_To
           )
-          and
+          AND
           (
               @P_Union_Local_Id IS NULL
-
               OR (un.Union_Local_Id IN
                   (
-                      SELECT union_local_id  FROM #tmp_union_local_id
+                      SELECT union_local_id FROM #tmp_union_local_id
                   )
                  )
           )
-
-		   AND
+          AND
           (
               fee.Description LIKE 'hand%'
               OR fee.Description LIKE '%post%'
@@ -581,7 +580,7 @@ BEGIN
              fee.Schedule_Occupation_Id,
              ig.Project_Id,
              ig.Invoice_Group_Id,
-			 ps.Pay_Sheet_Id;
+             ps.Pay_Sheet_Id;
 
 
     -- ADV
@@ -589,7 +588,7 @@ BEGIN
            ded.Schedule_Occupation_Id,
            ig.Project_Id,
            ig.Invoice_Group_Id,
-		   ps.Pay_Sheet_Id,
+           ps.Pay_Sheet_Id,
            SUM(ded.Amount) deductionAmount
     INTO #adv
     FROM CapsPay.Pr_Invoice_Group ig
@@ -615,8 +614,14 @@ BEGIN
         INNER JOIN CapsPay.Ax_Union_Local un
             ON un.Union_Local_Id = tch.Union_Local_Id
                AND un.Is_Deleted = 0
+        LEFT JOIN CapsPay.Em_Occupation occ
+            ON occ.Occupation_Id = tch.Occupation_Id
+               AND occ.Is_Deleted = 0
+        LEFT JOIN CapsPay.Hg_Schedule_Occupation hgso
+            ON hgso.Schedule_Occupation_Id = ISNULL(ded.Schedule_Occupation_Id, occ.Schedule_Occupation_Id)
+               AND hgso.Is_Deleted = 0
     WHERE ig.Is_Deleted = 0
-    AND
+          AND
           (
               @P_Invoice_Date_From IS NULL
               OR ig.Pay_Date
@@ -631,181 +636,118 @@ BEGIN
                   AND @P_Invoice_Num_From = @P_Invoice_Num_To
               )
           )
-          AND (
-                  @P_Client_Id IS NULL
-                  OR (cl.Client_Id IN
-                      (
-                          SELECT Client_Id FROM #tmp_client_id
-                      )
-                     )
-              )
+          AND
+          (
+              @P_Client_Id IS NULL
+              OR (cl.Client_Id IN
+                  (
+                      SELECT client_id FROM #tmp_client_id
+                  )
+                 )
+          )
           AND
           (
               @P_Invoice_Num_From IS NULL
               OR inv.Invoice_Num
           BETWEEN @P_Invoice_Num_From AND @P_Invoice_Num_To
           )
-          and
+          AND
           (
               @P_Union_Local_Id IS NULL
-
               OR (un.Union_Local_Id IN
                   (
-                      SELECT union_local_id  FROM #tmp_union_local_id
+                      SELECT union_local_id FROM #tmp_union_local_id
                   )
                  )
           )
-          AND dedty.Description LIKE '%adv%'
     GROUP BY ps.Eor_Employee_Id,
              ded.Schedule_Occupation_Id,
              ig.Project_Id,
              ig.Invoice_Group_Id,
-			 ps.Pay_Sheet_Id;
+             ps.Pay_Sheet_Id;
 
+    DROP TABLE IF EXISTS #temp_zz_detail;
 
-    -- WAGES/Final Query
-    SELECT inv.Invoice_Num AS InvoiceNumber,
-           ig.Pay_Date AS invoiceDate,
-           ps.Pay_Date AS checkDate,
-           ps.Check_Number AS checkNumber,
-           ISNULL(pp.Amount, 0) AS checkNetAmount,
-           proj.Project_Id AS projectId,
-           proj.Proj_Name AS projectName,
-           proj.Job_Number AS jobNumber,
-           CONCAT('xxx-xx-', RIGHT(ps.Ssn, 4)) payeeNumber,
-           ps.Payee AS payeeName,
-           ISNULL(corp.Corp_Name, '') fsoName,
-           CASE
-               WHEN corp.Fed_Id IS NULL
-                    OR corp.Fed_Id = '' THEN
-                   ''
-               ELSE
-                   CONCAT('xxx-xx-', RIGHT(ISNULL(corp.Fed_Id, ''), 4))
-           END AS fsoNumber,
-           occ.Description AS occupation,
-           occ.Wcomp_Type_Code AS payType,
-           eor_emp_addr.State AS residentState,
-           min_work_date AS firstWorkDate,
-           max_work_date AS lastWorkDate,
-           SUM(zz.hr) hoursWorked,
-           SUM(zz.tax) taxableWages,
-           SUM(zz.corp) corpWages,
-           taxable_reimbursements_gross AS reimbursements,
-           ISNULL(t.fica, 0) FICACharge,
-           ISNULL(t.fui, 0) FUTACharge,
-           ISNULL(t.medi, 0) MEDICharge,
-           ISNULL(t.sui, 0) SUICharge,
-           ISNULL(t.sdi, 0) SDICharge,
-           ISNULL(t.other, 0) otherTaxCharge,
-           ISNULL(wc.wc, 0) workerCompCharge,
-           (ISNULL(t.fica, 0) + ISNULL(t.medi, 0) + ISNULL(t.fui, 0) + ISNULL(t.sui, 0) + ISNULL(t.sdi, 0)
-            + ISNULL(t.other, 0) + ISNULL(wc.wc, 0)
-           ) totalTaxCharge,
-           ISNULL(phw.p, 0) pensionCharge,
-           ISNULL(phw.hw, 0) phwCharge,
-           ISNULL(hf.hf, 0) + ISNULL(hf.postage, 0) totalHandlingFees,
-           ISNULL(adv.deductionAmount, 0) deductionAmount,
-           (SUM(zz.vac) + SUM(zz.hol)) AS vacHolPay,
-           SUM(zz.non) AS nontaxWages,
-           cl.Client_Name AS clientName,
-           mas.Last_Name AS lastName,
-           mas.First_Name AS firstName,
-           MAX(office.Process_Center_Name) AS processCenterName,
-           MAX(ISNULL(CONVERT(VARCHAR, office.Addr_Line_1), '')) AS addrLine1,
-           MAX(ISNULL(CONVERT(VARCHAR, office.Addr_Line_2), '')) AS addrLine2,
-           MAX(ISNULL(office.Addr_City, '')) AS addrCity,
-           MAX(ISNULL(office.Addr_State, '')) AS addrState,
-           MAX(ISNULL(office.Addr_Zip, '')) AS addrZip,
-           MAX(ISNULL(office.Addr_Country, '')) AS addrCountry,
-           MAX(ISNULL(office.Phone, '')) AS phone,
-           MAX(ISNULL(Aa_Eor.Corp_Name, '')) AS eor_name,
-           CASE
-               WHEN MAX(Aa_Eor.Logo_Path) IS NULL
-                    OR MAX(Aa_Eor.Logo_Path) = '' THEN
-                   ''
-               ELSE
-                   MAX(Aa_Eor.Logo_Path)
-           END AS logoPath,
-           @Username AS userName,
-           @ParamStr AS params
+    SELECT *
+    INTO #temp_zz_detail
     FROM
     (
-        SELECT MIN(tcg.Work_Start_Date) AS min_work_date,
-               MAX(tcg.Work_End_Date) AS max_work_date,
+        SELECT (tcg.Work_Start_Date) AS min_work_date,
+               (tcg.Work_End_Date) AS max_work_date,
                ps.Eor_Employee_Id,
                tcg.Schedule_Occupation_Id,
                ig.Project_Id,
                ig.Invoice_Group_Id,
                ps.Pay_Sheet_Id,
-               SUM(   CASE
-                          WHEN tcg.Is_Taxable = 1
-                               AND ps.Employee_Type_Id <> 2
-                               AND pt.Is_Vacation = 0
-                               AND pt.Is_Holiday = 0 THEN
-                              tcg.G_Gross
-                          ELSE
-                              0
-                      END
-                  ) tax,
-               SUM(   CASE
-                          WHEN tcg.Is_Taxable = 0
-                               AND pt.Is_Vacation = 0
-                               AND pt.Is_Holiday = 0 THEN
-                              tcg.G_Gross
-                          ELSE
-                              0
-                      END
-                  ) non,
-               SUM(   CASE
-                          WHEN tcg.Is_Taxable = 1
-                               AND ps.Employee_Type_Id = 2
-                               AND pt.Is_Vacation = 0
-                               AND pt.Is_Holiday = 0 THEN
-                              tcg.G_Gross
-                          ELSE
-                              0
-                      END
-                  ) corp,
-               SUM(   CASE
-                          WHEN pt.Is_Vacation = 1
-                               AND pt.Is_Holiday = 0 THEN
-                              tcg.G_Gross
-                          ELSE
-                              0
-                      END
-                  ) vac,
-               SUM(   CASE
-                          WHEN pt.Is_Vacation = 0
-                               AND pt.Is_Holiday = 1 THEN
-                              tcg.G_Gross
-                          ELSE
-                              0
-                      END
-                  ) hol,
-               SUM(   CASE
-                          WHEN sch.Is_Exempt_Ind = 1
-                               AND pt.is_worked_hours = 1 THEN
-                              tcg.G_Hours * 8
-                          WHEN sch.Is_Exempt_Ind = 0
-                               AND pt.is_worked_hours = 1 THEN
-                              tcg.G_Hours
-                          ELSE
-                              0
-                      END
-                  ) hr,
-               SUM(   CASE
-                          WHEN ps.Employee_Type_Id <> 2
-                               AND ISNULL(tcg.Is_Taxable, 1) = 1
-                               AND ISNULL(pt.Is_Expense, 1) = 1
-                               AND NOT (
-                                           ISNULL(pt.Is_Holiday, 0) = 1
-                                           OR ISNULL(pt.Is_Vacation, 0) = 1
-                                       ) THEN
-                              ISNULL(tcg.G_Hours, 0)
-                          ELSE
-                              0
-                      END
-                  ) AS taxable_reimbursements_gross
+               (CASE
+                    WHEN tcg.Is_Taxable = 1
+                         AND ps.Employee_Type_Id <> 2
+                         AND pt.Is_Vacation = 0
+                         AND pt.Is_Holiday = 0 THEN
+                        tcg.G_Gross
+                    ELSE
+                        0
+                END
+               ) tax,
+               (CASE
+                    WHEN tcg.Is_Taxable = 0
+                         AND pt.Is_Vacation = 0
+                         AND pt.Is_Holiday = 0 THEN
+                        tcg.G_Gross
+                    ELSE
+                        0
+                END
+               ) non,
+               (CASE
+                    WHEN tcg.Is_Taxable = 1
+                         AND ps.Employee_Type_Id = 2
+                         AND pt.Is_Vacation = 0
+                         AND pt.Is_Holiday = 0 THEN
+                        tcg.G_Gross
+                    ELSE
+                        0
+                END
+               ) corp,
+               (CASE
+                    WHEN pt.Is_Vacation = 1
+                         AND pt.Is_Holiday = 0 THEN
+                        tcg.G_Gross
+                    ELSE
+                        0
+                END
+               ) vac,
+               (CASE
+                    WHEN pt.Is_Vacation = 0
+                         AND pt.Is_Holiday = 1 THEN
+                        tcg.G_Gross
+                    ELSE
+                        0
+                END
+               ) hol,
+               (CASE
+                    WHEN sch.Is_Exempt_Ind = 1
+                         AND pt.is_worked_hours = 1 THEN
+                        tcg.G_Hours * 8
+                    WHEN sch.Is_Exempt_Ind = 0
+                         AND pt.is_worked_hours = 1 THEN
+                        tcg.G_Hours
+                    ELSE
+                        0
+                END
+               ) hr,
+               (CASE
+                    WHEN ps.Employee_Type_Id <> 2
+                         AND ISNULL(tcg.Is_Taxable, 1) = 1
+                         AND ISNULL(pt.Is_Expense, 1) = 1
+                         AND NOT (
+                                     ISNULL(pt.Is_Holiday, 0) = 1
+                                     OR ISNULL(pt.Is_Vacation, 0) = 1
+                                 ) THEN
+                        ISNULL(tcg.G_Hours, 0)
+                    ELSE
+                        0
+                END
+               ) AS taxable_reimbursements_gross
         FROM CapsPay.Pr_Invoice_Group ig
             INNER JOIN CapsPay.Ps_Pay_Sheet ps
                 ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
@@ -836,117 +778,112 @@ BEGIN
                 ON un.Union_Local_Id = ISNULL(tcg.Union_Local_Id, tch.Union_Local_Id)
                    AND un.Is_Deleted = 0
         WHERE ig.Is_Deleted = 0
-         AND
-          (
-              @P_Invoice_Date_From IS NULL
-              OR ig.Pay_Date
-          BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To
-          )
-          AND
-          (
-              ig.Is_Sent_To_Accounting = 1
-              OR
+              AND
               (
-                  @P_Invoice_Num_From IS NOT NULL
-                  AND @P_Invoice_Num_From = @P_Invoice_Num_To
+                  @P_Invoice_Date_From IS NULL
+                  OR ig.Pay_Date
+              BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To
               )
-          )
-          AND (
+              AND
+              (
+                  ig.Is_Sent_To_Accounting = 1
+                  OR
+                  (
+                      @P_Invoice_Num_From IS NOT NULL
+                      AND @P_Invoice_Num_From = @P_Invoice_Num_To
+                  )
+              )
+              AND
+              (
                   @P_Client_Id IS NULL
                   OR (cl.Client_Id IN
                       (
-                          SELECT Client_Id FROM #tmp_client_id
+                          SELECT client_id FROM #tmp_client_id
                       )
                      )
               )
-          AND
-          (
-              @P_Invoice_Num_From IS NULL
-              OR inv.Invoice_Num
-          BETWEEN @P_Invoice_Num_From AND @P_Invoice_Num_To
-          )
-          and
-          (
-              @P_Union_Local_Id IS NULL
-
-              OR (un.Union_Local_Id IN
-                  (
-                      SELECT union_local_id  FROM #tmp_union_local_id
-                  )
-                 )
-          )
-        GROUP BY ps.Eor_Employee_Id,
-                 tcg.Schedule_Occupation_Id,
-                 ig.Project_Id,
-                 ig.Invoice_Group_Id,
-                 ps.Pay_Sheet_Id
+              AND
+              (
+                  @P_Invoice_Num_From IS NULL
+                  OR inv.Invoice_Num
+              BETWEEN @P_Invoice_Num_From AND @P_Invoice_Num_To
+              )
+              AND
+              (
+                  @P_Union_Local_Id IS NULL
+                  OR (un.Union_Local_Id IN
+                      (
+                          SELECT union_local_id FROM #tmp_union_local_id
+                      )
+                     )
+              )
         UNION ALL
-        SELECT MIN(tce.Expense_Date) AS min_work_date,
-               MAX(tce.Expense_Date) AS max_work_date,
+        SELECT (tce.Expense_Date) AS min_work_date,
+               (tce.Expense_Date) AS max_work_date,
                ps.Eor_Employee_Id,
                tce.Schedule_Occupation_Id,
                ig.Project_Id,
                ig.Invoice_Group_Id,
                ps.Pay_Sheet_Id,
-               SUM(   CASE
-                          WHEN tce.Is_Taxable = 1
-                               AND ps.Employee_Type_Id <> 2
-                               AND pt.Is_Vacation = 0
-                               AND pt.Is_Holiday = 0 THEN
-                              tce.Expense_Amount
-                          ELSE
-                              0
-                      END
-                  ) tax,
-               SUM(   CASE
-                          WHEN tce.Is_Taxable = 0
-                               AND pt.Is_Vacation = 0
-                               AND pt.Is_Holiday = 0 THEN
-                              tce.Expense_Amount
-                          ELSE
-                              0
-                      END
-                  ) non,
-               SUM(   CASE
-                          WHEN tce.Is_Taxable = 1
-                               AND ps.Employee_Type_Id = 2
-                               AND pt.Is_Vacation = 0
-                               AND pt.Is_Holiday = 0 THEN
-                              tce.Expense_Amount
-                          ELSE
-                              0
-                      END
-                  ) corp,
-               SUM(   CASE
-                          WHEN pt.Is_Vacation = 1
-                               AND pt.Is_Holiday = 0 THEN
-                              tce.Expense_Amount
-                          ELSE
-                              0
-                      END
-                  ) vac,
-               SUM(   CASE
-                          WHEN pt.Is_Vacation = 0
-                               AND pt.Is_Holiday = 1 THEN
-                              tce.Expense_Amount
-                          ELSE
-                              0
-                      END
-                  ) hol,
+               (CASE
+                    WHEN tce.Is_Taxable = 1
+                         AND ps.Employee_Type_Id <> 2
+                         AND pt.Is_Vacation = 0
+                         AND pt.Is_Holiday = 0 THEN
+                        tce.Expense_Amount
+                    ELSE
+                        0
+                END
+               ) tax,
+               (CASE
+                    WHEN tce.Is_Taxable = 0
+                         AND pt.Is_Vacation = 0
+                         AND pt.Is_Holiday = 0 THEN
+                        tce.Expense_Amount
+                    ELSE
+                        0
+                END
+               ) non,
+               (CASE
+                    WHEN tce.Is_Taxable = 1
+                         AND ps.Employee_Type_Id = 2
+                         AND pt.Is_Vacation = 0
+                         AND pt.Is_Holiday = 0 THEN
+                        tce.Expense_Amount
+                    ELSE
+                        0
+                END
+               ) corp,
+               (CASE
+                    WHEN pt.Is_Vacation = 1
+                         AND pt.Is_Holiday = 0 THEN
+                        tce.Expense_Amount
+                    ELSE
+                        0
+                END
+               ) vac,
+               (CASE
+                    WHEN pt.Is_Vacation = 0
+                         AND pt.Is_Holiday = 1 THEN
+                        tce.Expense_Amount
+                    ELSE
+                        0
+                END
+               ) hol,
                0 AS hr,
-               SUM(   CASE
-                          WHEN ps.Employee_Type_Id <> 2
-                               AND ISNULL(tce.Is_Taxable, 1) = 1
-                               AND ISNULL(pt.Is_Expense, 1) = 1
-                               AND NOT (
-                                           ISNULL(pt.Is_Holiday, 0) = 1
-                                           OR ISNULL(pt.Is_Vacation, 0) = 1
-                                       ) THEN
-                              ISNULL(tce.Expense_Amount, 0)
-                          ELSE
-                              0
-                      END
-                  ) AS taxable_reimbursements_gross
+               (CASE
+                    WHEN ps.Employee_Type_Id <> 2
+                         AND ISNULL(tce.Is_Taxable, 1) = 1
+                         AND ISNULL(pt.Is_Expense, 1) = 1
+                         AND NOT (
+                                     ISNULL(pt.Is_Holiday, 0) = 1
+                                     OR ISNULL(pt.Is_Vacation, 0) = 1
+                                 ) THEN
+                        ISNULL(tce.Expense_Amount, 0)
+                    ELSE
+                        0
+                END
+               ) AS taxable_reimbursements_gross
         FROM CapsPay.Pr_Invoice_Group ig
             INNER JOIN CapsPay.Ps_Pay_Sheet ps
                 ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
@@ -971,117 +908,112 @@ BEGIN
                 ON un.Union_Local_Id = tch.Union_Local_Id
                    AND un.Is_Deleted = 0
         WHERE ig.Is_Deleted = 0
-          AND
-          (
-              @P_Invoice_Date_From IS NULL
-              OR ig.Pay_Date
-          BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To
-          )
-          AND
-          (
-              ig.Is_Sent_To_Accounting = 1
-              OR
+              AND
               (
-                  @P_Invoice_Num_From IS NOT NULL
-                  AND @P_Invoice_Num_From = @P_Invoice_Num_To
+                  @P_Invoice_Date_From IS NULL
+                  OR ig.Pay_Date
+              BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To
               )
-          )
-          AND (
+              AND
+              (
+                  ig.Is_Sent_To_Accounting = 1
+                  OR
+                  (
+                      @P_Invoice_Num_From IS NOT NULL
+                      AND @P_Invoice_Num_From = @P_Invoice_Num_To
+                  )
+              )
+              AND
+              (
                   @P_Client_Id IS NULL
                   OR (cl.Client_Id IN
                       (
-                          SELECT Client_Id FROM #tmp_client_id
+                          SELECT client_id FROM #tmp_client_id
                       )
                      )
               )
-          AND
-          (
-              @P_Invoice_Num_From IS NULL
-              OR inv.Invoice_Num
-          BETWEEN @P_Invoice_Num_From AND @P_Invoice_Num_To
-          )
-          and
-          (
-              @P_Union_Local_Id IS NULL
-
-              OR (un.Union_Local_Id IN
-                  (
-                      SELECT union_local_id  FROM #tmp_union_local_id
-                  )
-                 )
-          )
-        GROUP BY ps.Eor_Employee_Id,
-                 tce.Schedule_Occupation_Id,
-                 ig.Project_Id,
-                 ig.Invoice_Group_Id,
-                 ps.Pay_Sheet_Id
+              AND
+              (
+                  @P_Invoice_Num_From IS NULL
+                  OR inv.Invoice_Num
+              BETWEEN @P_Invoice_Num_From AND @P_Invoice_Num_To
+              )
+              AND
+              (
+                  @P_Union_Local_Id IS NULL
+                  OR (un.Union_Local_Id IN
+                      (
+                          SELECT union_local_id FROM #tmp_union_local_id
+                      )
+                     )
+              )
         UNION ALL
-        SELECT MIN(tco.Other_Pay_Date) AS min_work_date,
-               MAX(tco.Other_Pay_Date) AS max_work_date,
+        SELECT (tco.Other_Pay_Date) AS min_work_date,
+               (tco.Other_Pay_Date) AS max_work_date,
                ps.Eor_Employee_Id,
                tco.Schedule_Occupation_Id,
                ig.Project_Id,
                ig.Invoice_Group_Id,
                ps.Pay_Sheet_Id,
-               SUM(   CASE
-                          WHEN tco.Is_Taxable = 1
-                               AND ps.Employee_Type_Id <> 2
-                               AND pt.Is_Vacation = 0
-                               AND pt.Is_Holiday = 0 THEN
-                              tco.Other_Pay_Total_Gross
-                          ELSE
-                              0
-                      END
-                  ) tax,
-               SUM(   CASE
-                          WHEN tco.Is_Taxable = 0
-                               AND pt.Is_Vacation = 0
-                               AND pt.Is_Holiday = 0 THEN
-                              tco.Other_Pay_Total_Gross
-                          ELSE
-                              0
-                      END
-                  ) non,
-               SUM(   CASE
-                          WHEN tco.Is_Taxable = 1
-                               AND ps.Employee_Type_Id = 2
-                               AND pt.Is_Vacation = 0
-                               AND pt.Is_Holiday = 0 THEN
-                              tco.Other_Pay_Total_Gross
-                          ELSE
-                              0
-                      END
-                  ) corp,
-               SUM(   CASE
-                          WHEN pt.Is_Vacation = 1
-                               AND pt.Is_Holiday = 0 THEN
-                              tco.Other_Pay_Total_Gross
-                          ELSE
-                              0
-                      END
-                  ) vac,
-               SUM(   CASE
-                          WHEN pt.Is_Vacation = 0
-                               AND pt.Is_Holiday = 1 THEN
-                              tco.Other_Pay_Total_Gross
-                          ELSE
-                              0
-                      END
-                  ) hol,
+               (CASE
+                    WHEN tco.Is_Taxable = 1
+                         AND ps.Employee_Type_Id <> 2
+                         AND pt.Is_Vacation = 0
+                         AND pt.Is_Holiday = 0 THEN
+                        tco.Other_Pay_Total_Gross
+                    ELSE
+                        0
+                END
+               ) tax,
+               (CASE
+                    WHEN tco.Is_Taxable = 0
+                         AND pt.Is_Vacation = 0
+                         AND pt.Is_Holiday = 0 THEN
+                        tco.Other_Pay_Total_Gross
+                    ELSE
+                        0
+                END
+               ) non,
+               (CASE
+                    WHEN tco.Is_Taxable = 1
+                         AND ps.Employee_Type_Id = 2
+                         AND pt.Is_Vacation = 0
+                         AND pt.Is_Holiday = 0 THEN
+                        tco.Other_Pay_Total_Gross
+                    ELSE
+                        0
+                END
+               ) corp,
+               (CASE
+                    WHEN pt.Is_Vacation = 1
+                         AND pt.Is_Holiday = 0 THEN
+                        tco.Other_Pay_Total_Gross
+                    ELSE
+                        0
+                END
+               ) vac,
+               (CASE
+                    WHEN pt.Is_Vacation = 0
+                         AND pt.Is_Holiday = 1 THEN
+                        tco.Other_Pay_Total_Gross
+                    ELSE
+                        0
+                END
+               ) hol,
                0 AS hr,
-               SUM(   CASE
-                          WHEN ps.Employee_Type_Id <> 2
-                               AND ISNULL(tco.Is_Taxable, 1) = 1
-                               AND ISNULL(pt.Is_Expense, 1) = 1
-                               AND NOT (
-                                           ISNULL(pt.Is_Holiday, 0) = 1
-                                           OR ISNULL(pt.Is_Vacation, 0) = 1
-                                       ) THEN
-                              ISNULL(tco.Other_Pay_Total_Gross, 0)
-                          ELSE
-                              0
-                      END
-                  ) AS taxable_reimbursements_gross
+               (CASE
+                    WHEN ps.Employee_Type_Id <> 2
+                         AND ISNULL(tco.Is_Taxable, 1) = 1
+                         AND ISNULL(pt.Is_Expense, 1) = 1
+                         AND NOT (
+                                     ISNULL(pt.Is_Holiday, 0) = 1
+                                     OR ISNULL(pt.Is_Vacation, 0) = 1
+                                 ) THEN
+                        ISNULL(tco.Other_Pay_Total_Gross, 0)
+                    ELSE
+                        0
+                END
+               ) AS taxable_reimbursements_gross
         FROM CapsPay.Pr_Invoice_Group ig
             INNER JOIN CapsPay.Ps_Pay_Sheet ps
                 ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
@@ -1106,51 +1038,137 @@ BEGIN
                 ON un.Union_Local_Id = tch.Union_Local_Id
                    AND un.Is_Deleted = 0
         WHERE ig.Is_Deleted = 0
-    AND
-          (
-              @P_Invoice_Date_From IS NULL
-              OR ig.Pay_Date
-          BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To
-          )
-          AND
-          (
-              ig.Is_Sent_To_Accounting = 1
-              OR
+              AND
               (
-                  @P_Invoice_Num_From IS NOT NULL
-                  AND @P_Invoice_Num_From = @P_Invoice_Num_To
+                  @P_Invoice_Date_From IS NULL
+                  OR ig.Pay_Date
+              BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To
               )
-          )
-          AND (
+              AND
+              (
+                  ig.Is_Sent_To_Accounting = 1
+                  OR
+                  (
+                      @P_Invoice_Num_From IS NOT NULL
+                      AND @P_Invoice_Num_From = @P_Invoice_Num_To
+                  )
+              )
+              AND
+              (
                   @P_Client_Id IS NULL
                   OR (cl.Client_Id IN
                       (
-                          SELECT Client_Id FROM #tmp_client_id
+                          SELECT client_id FROM #tmp_client_id
                       )
                      )
               )
-          AND
-          (
-              @P_Invoice_Num_From IS NULL
-              OR inv.Invoice_Num
-          BETWEEN @P_Invoice_Num_From AND @P_Invoice_Num_To
-          )
-          and
-          (
-              @P_Union_Local_Id IS NULL
+              AND
+              (
+                  @P_Invoice_Num_From IS NULL
+                  OR inv.Invoice_Num
+              BETWEEN @P_Invoice_Num_From AND @P_Invoice_Num_To
+              )
+              AND
+              (
+                  @P_Union_Local_Id IS NULL
+                  OR (un.Union_Local_Id IN
+                      (
+                          SELECT union_local_id FROM #tmp_union_local_id
+                      )
+                     )
+              )
+    ) AS a;
 
-              OR (un.Union_Local_Id IN
-                  (
-                      SELECT union_local_id  FROM #tmp_union_local_id
-                  )
-                 )
-          )
-        GROUP BY ps.Eor_Employee_Id,
-                 tco.Schedule_Occupation_Id,
-                 ig.Project_Id,
-                 ig.Invoice_Group_Id,
-                 ps.Pay_Sheet_Id
-    ) zz
+
+    DROP TABLE IF EXISTS #temp_zz;
+    SELECT MIN(min_work_date) min_work_date,
+           MAX(max_work_date) max_work_date,
+           Eor_Employee_Id,
+           Schedule_Occupation_Id,
+           Project_Id,
+           Invoice_Group_Id,
+           Pay_Sheet_Id,
+           SUM(tax) tax,
+           SUM(non) non,
+           SUM(corp) corp,
+           SUM(vac) vac,
+           SUM(hol) hol,
+           SUM(hr) hr,
+           SUM(taxable_reimbursements_gross) taxable_reimbursements_gross
+    INTO #temp_zz
+    FROM #temp_zz_detail
+    GROUP BY Eor_Employee_Id,
+             Schedule_Occupation_Id,
+             Project_Id,
+             Invoice_Group_Id,
+             Pay_Sheet_Id;
+
+
+    -- WAGES/Final Query
+    SELECT inv.Invoice_Num AS InvoiceNumber,
+           ig.Pay_Date AS invoiceDate,
+           ps.Pay_Date AS checkDate,
+           ps.Check_Number AS checkNumber,
+           SUM(ISNULL(pp.Amount, 0)) AS checkNetAmount,
+           proj.Project_Id AS projectId,
+           proj.Proj_Name AS projectName,
+           proj.Job_Number AS jobNumber,
+           CONCAT('xxx-xx-', RIGHT(ps.Ssn, 4)) payeeNumber,
+           ps.Payee AS payeeName,
+           ISNULL(corp.Corp_Name, '') fsoName,
+           CASE
+               WHEN corp.Fed_Id IS NULL
+                    OR corp.Fed_Id = '' THEN
+                   ''
+               ELSE
+                   CONCAT('xxx-xx-', RIGHT(ISNULL(corp.Fed_Id, ''), 4))
+           END AS fsoNumber,
+           occ.Description AS occupation,
+           occ.Wcomp_Type_Code AS payType,
+           eor_emp_addr.State AS residentState,
+           min_work_date AS firstWorkDate,
+           max_work_date AS lastWorkDate,
+           zz.hr hoursWorked,
+           zz.tax taxableWages,
+           zz.corp corpWages,
+           taxable_reimbursements_gross AS reimbursements,
+           ISNULL(t.fica, 0) FICACharge,
+           ISNULL(t.fui, 0) FUTACharge,
+           ISNULL(t.medi, 0) MEDICharge,
+           ISNULL(t.sui, 0) SUICharge,
+           ISNULL(t.sdi, 0) SDICharge,
+           ISNULL(t.other, 0) otherTaxCharge,
+           ISNULL(wc.wc, 0) workerCompCharge,
+           ISNULL(t.fica, 0) + ISNULL(t.medi, 0) + ISNULL(t.fui, 0) + ISNULL(t.sui, 0) + ISNULL(t.sdi, 0)
+           + ISNULL(t.other, 0) + ISNULL(wc.wc, 0) totalTaxCharge,
+           ISNULL(phw.p, 0) pensionCharge,
+           ISNULL(phw.hw, 0) phwCharge,
+           ISNULL(hf.hf, 0) + ISNULL(hf.postage, 0) totalHandlingFees,
+           ISNULL(adv.deductionAmount, 0) deductionAmount,
+           (zz.vac) + (zz.hol) AS vacHolPay,
+           zz.non AS nontaxWages,
+           cl.Client_Name AS clientName,
+           mas.Last_Name AS lastName,
+           mas.First_Name AS firstName,
+           MAX(office.Process_Center_Name) AS processCenterName,
+           MAX(ISNULL(CONVERT(VARCHAR, office.Addr_Line_1), '')) AS addrLine1,
+           MAX(ISNULL(CONVERT(VARCHAR, office.Addr_Line_2), '')) AS addrLine2,
+           MAX(ISNULL(office.Addr_City, '')) AS addrCity,
+           MAX(ISNULL(office.Addr_State, '')) AS addrState,
+           MAX(ISNULL(office.Addr_Zip, '')) AS addrZip,
+           MAX(ISNULL(office.Addr_Country, '')) AS addrCountry,
+           MAX(ISNULL(office.Phone, '')) AS phone,
+           MAX(ISNULL(Aa_Eor.Corp_Name, '')) AS eor_name,
+           CASE
+               WHEN MAX(Aa_Eor.Logo_Path) IS NULL
+                    OR MAX(Aa_Eor.Logo_Path) = '' THEN
+                   ''
+               ELSE
+                   MAX(Aa_Eor.Logo_Path)
+           END AS logoPath,
+           @Username AS userName,
+           @ParamStr AS params
+    FROM #temp_zz zz
         INNER JOIN CapsPay.Eo_Eor_Employee eor
             ON zz.Eor_Employee_Id = eor.Eor_Employee_Id
                AND eor.Is_Deleted = 0
@@ -1195,35 +1213,30 @@ BEGIN
                AND zz.Schedule_Occupation_Id = t.Schedule_Occupation_Id
                AND zz.Project_Id = t.Project_Id
                AND zz.Invoice_Group_Id = t.Invoice_Group_Id
-			   AND zz.Pay_Sheet_Id=t.Pay_Sheet_Id
+               AND zz.Pay_Sheet_Id = t.Pay_Sheet_Id
         LEFT JOIN #wc wc
             ON zz.Eor_Employee_Id = wc.Eor_Employee_Id
                AND zz.Schedule_Occupation_Id = wc.Schedule_Occupation_Id
                AND zz.Project_Id = wc.Project_Id
                AND zz.Invoice_Group_Id = wc.Invoice_Group_Id
-			   AND zz.Pay_Sheet_Id=wc.Pay_Sheet_Id
+               AND zz.Pay_Sheet_Id = wc.Pay_Sheet_Id
         LEFT JOIN #phw phw
             ON zz.Eor_Employee_Id = phw.Eor_Employee_Id
                AND zz.Schedule_Occupation_Id = phw.Schedule_Occupation_Id
                AND zz.Project_Id = phw.Project_Id
                AND zz.Invoice_Group_Id = phw.Invoice_Group_Id
-			   AND zz.Pay_Sheet_Id=phw.Pay_Sheet_Id
-
+               AND zz.Pay_Sheet_Id = phw.Pay_Sheet_Id
         LEFT JOIN #hf hf
             ON zz.Eor_Employee_Id = hf.Eor_Employee_Id
                AND zz.Schedule_Occupation_Id = hf.Schedule_Occupation_Id
                AND zz.Project_Id = hf.Project_Id
                AND zz.Invoice_Group_Id = hf.Invoice_Group_Id
-			   AND zz.Pay_Sheet_Id=hf.Pay_Sheet_Id
-
+               AND zz.Pay_Sheet_Id = hf.Pay_Sheet_Id
         LEFT JOIN #adv adv
             ON zz.Eor_Employee_Id = adv.Eor_Employee_Id
-               AND zz.Schedule_Occupation_Id = adv.Schedule_Occupation_Id
                AND zz.Project_Id = adv.Project_Id
                AND zz.Invoice_Group_Id = adv.Invoice_Group_Id
-			   AND zz.Pay_Sheet_Id=adv.Pay_Sheet_Id
-
-
+               AND zz.Pay_Sheet_Id = adv.Pay_Sheet_Id
     GROUP BY inv.Invoice_Num,
              ig.Pay_Date,
              ps.Pay_Date,
@@ -1244,27 +1257,30 @@ BEGIN
              ISNULL(corp.Corp_Name, ''),
              occ.Description,
              occ.Wcomp_Type_Code,
+             min_work_date,
+             max_work_date,
+             zz.hr,
+             zz.tax,
+             zz.corp,
+             taxable_reimbursements_gross,
              ISNULL(t.fica, 0),
-             ISNULL(t.medi, 0),
              ISNULL(t.fui, 0),
+             ISNULL(t.medi, 0),
              ISNULL(t.sui, 0),
              ISNULL(t.sdi, 0),
              ISNULL(t.other, 0),
-             (ISNULL(t.fica, 0) + ISNULL(t.medi, 0) + ISNULL(t.fui, 0) + ISNULL(t.sui, 0) + ISNULL(t.sdi, 0)
-              + ISNULL(t.other, 0) + ISNULL(wc.wc, 0)
-             ),
              ISNULL(wc.wc, 0),
+             ISNULL(t.fica, 0) + ISNULL(t.medi, 0) + ISNULL(t.fui, 0) + ISNULL(t.sui, 0) + ISNULL(t.sdi, 0)
+             + ISNULL(t.other, 0) + ISNULL(wc.wc, 0),
              ISNULL(phw.p, 0),
              ISNULL(phw.hw, 0),
+             ISNULL(hf.hf, 0) + ISNULL(hf.postage, 0),
              ISNULL(adv.deductionAmount, 0),
-             ISNULL(hf.hf, 0),
-             ISNULL(hf.postage, 0),
+             (zz.vac) + (zz.hol),
+             zz.non,
              proj.Job_Number,
              ps.Payee,
              eor_emp_addr.State,
-             min_work_date,
-             max_work_date,
-             ISNULL(pp.Amount, 0),
              zz.taxable_reimbursements_gross
     ORDER BY ig.Pay_Date DESC;
 
