@@ -22,7 +22,8 @@ BEGIN
 
     SELECT DISTINCT
            ps.Invoice_Group_Id AS invoiceGroupId,
-           PI.Invoice_Num AS invoiceNumber
+           PI.Invoice_Num AS invoiceNumber,
+		   pri.Eor_Id As eorId
     FROM #tmp_invoice_group_id tempInv
         JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
             ON tempInv.invoice_group_id = ps.Invoice_Group_Id
@@ -39,6 +40,9 @@ BEGIN
         JOIN CapsPay.Pr_Invoice PI
             ON PI.Invoice_Group_Id = tempInv.invoice_group_id
                AND PI.Is_Deleted = 0
+		JOIN CapsPay.Pr_Invoice_Group pri 
+			ON pri.Invoice_Group_Id = tempInv.invoice_group_id
+			AND pri.Is_Deleted = 0		   
     WHERE ded_type.Deduction_Type LIKE 'wire%'
           AND ded_type.Deduction_Type != 'WIREFEE'
     ORDER BY ps.Invoice_Group_Id DESC;
