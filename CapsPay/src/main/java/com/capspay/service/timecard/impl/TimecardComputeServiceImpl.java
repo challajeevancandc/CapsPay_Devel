@@ -1059,7 +1059,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 								//calculateHourlyPayRateForDay(tch, htgDetails, tcd, otRule, cdRule, i);
 								htgService.applyHtgRules(tch, tcd, htgDetails, otRule, htgDetails.getMpRules().get(gridDate), htgDetails.getNpRules().get(gridDate), htgDetails.getCodRules().get(gridDate), i, htgLog);
 
-								if (originalTch.getTimecardTypeId() != null && originalTch.getTimecardTypeId().equals(1)) {
+								if (originalTch.getTimecardTypeId() != null && originalTch.getTimecardTypeId().equals(1) && !tch.getTimecardDayList().isEmpty()) {
 									List<TimecardGrossDto> grossList = tch.getTimecardDayList().get(0).getTimecardGrossList();
 									if (grossList != null && !grossList.isEmpty()) {
 										originalTch.getTimecardDayList().get(0).setTimecardGrossList(grossList);

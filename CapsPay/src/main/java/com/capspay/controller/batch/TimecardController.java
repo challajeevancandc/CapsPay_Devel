@@ -1191,10 +1191,10 @@ public class TimecardController extends ErrorHandlingController {
 				if(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(result))) {
 					throw new Exception("File not avaliable in IPCP");
 				}
-				String pattern = ".*[a-zA-Z].*";
-				if(result.toString().matches(pattern)){
-					throw new Exception("Invalid file name");
-				}
+//				String pattern = ".*[a-zA-Z].*";
+//				if(result.toString().matches(pattern)){
+//					throw new Exception("Invalid file name");
+//				}
 				URL linkFile = new URL(escapeHtml(result));
 			    ReadableByteChannel chh = Channels.newChannel(linkFile.openStream());
 			    File resFile = new File(directory,fileCreate.getUploadFileName() + ".pdf");
