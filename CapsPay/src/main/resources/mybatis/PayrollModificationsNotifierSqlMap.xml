@@ -62,11 +62,11 @@
           AND projemp.Project_Employee_Id=#{batchId}
     </select>
 
-    <select id="getClientEmployeeUpdates" parameterType = "java.lang.Long" resultType = "java.util.Map">
+    <!--<select id="getClientEmployeeUpdates" parameterType = "java.lang.Long" resultType = "java.util.Map">
         SELECT DISTINCT clemp.Eor_Employee_Id AS payrollId, proj.Tenant_Id as tenantId
         FROM CapsPay.Em_Employee clemp WITH (NOLOCK)
 				 JOIN CapsPay.Cl_Project proj WITH (NOLOCK) ON proj.Client_Id = clemp.Client_Id AND proj.Is_Deleted=0
         WHERE clemp.Employee_Id=#{batchId} AND proj.Source='capspayone'
           AND clemp.Eor_Employee_Id IS NOT NULL AND proj.Tenant_Id IS NOT NULL
-    </select>
+    </select>-->
 </mapper>
