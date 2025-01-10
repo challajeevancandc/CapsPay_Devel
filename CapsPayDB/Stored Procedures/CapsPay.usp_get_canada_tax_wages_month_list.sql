@@ -157,23 +157,23 @@ BEGIN
            loc.Loc_State AS state,
            COALESCE(proj_loc.Country, loc.Country) AS country,
            tax.Tax_Type,
-           tcd.G_Date,
+           tce.Expense_Date,
            tce.Pay_Type_Id,
            tce.Timecard_Expense_Id AS timecardGrossId
     FROM CapsPay.Ps_Pay_Sheet ps
         INNER JOIN CapsPay.Tc_Timecard_Header tch
             ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
                AND ps.Is_Deleted = 0
-        INNER JOIN CapsPay.Tc_Timecard_Day tcd
-            ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
-               AND tcd.Is_Deleted = 0
+        -- INNER JOIN CapsPay.Tc_Timecard_Day tcd
+        --     ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
+        --        AND tcd.Is_Deleted = 0
         INNER JOIN CapsPay.vw_Tc_Expense tce
             ON tce.Timecard_Header_Id = tch.Timecard_Header_Id
                AND tce.Is_Deleted = 0
         INNER JOIN #quarter_pay qp
             ON qp.Eor_Employee_Id = ps.Eor_Employee_Id
         INNER JOIN CapsPay.Cl_Project_Location proj_loc
-            ON proj_loc.Project_Location_Id = ISNULL(tcd.Project_Location_Id, tch.Project_Location_Id)
+            ON proj_loc.Project_Location_Id = tch.Project_Location_Id
                AND proj_loc.Is_Deleted = 0
         INNER JOIN CapsPay.Su_Location loc
             ON loc.Location_Id = COALESCE(tce.Location_Id, proj_loc.Location_Id, tch.Location_Id)
@@ -223,23 +223,23 @@ BEGIN
            loc.Loc_State AS state,
            COALESCE(proj_loc.Country, loc.Country) AS country,
            tax.Tax_Type,
-           tcd.G_Date,
+           tco.Other_Pay_Date,
            tco.Pay_Type_Id,
            tco.Timecard_Other_Pay_Id AS timecardGrossId
     FROM CapsPay.Ps_Pay_Sheet ps
         INNER JOIN CapsPay.Tc_Timecard_Header tch
             ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
                AND ps.Is_Deleted = 0
-        INNER JOIN CapsPay.Tc_Timecard_Day tcd
-            ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
-               AND tcd.Is_Deleted = 0
+        -- INNER JOIN CapsPay.Tc_Timecard_Day tcd
+        --     ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
+        --        AND tcd.Is_Deleted = 0
         INNER JOIN CapsPay.vw_Tc_Other_Pay tco
             ON tco.Timecard_Header_Id = tch.Timecard_Header_Id
                AND tco.Is_Deleted = 0
         INNER JOIN #quarter_pay qp
             ON qp.Eor_Employee_Id = ps.Eor_Employee_Id
         INNER JOIN CapsPay.Cl_Project_Location proj_loc
-            ON proj_loc.Project_Location_Id = ISNULL(tcd.Project_Location_Id, tch.Project_Location_Id)
+            ON proj_loc.Project_Location_Id = tch.Project_Location_Id
                AND proj_loc.Is_Deleted = 0
         INNER JOIN CapsPay.Su_Location loc
             ON loc.Location_Id = COALESCE(proj_loc.Location_Id, tch.Location_Id)
