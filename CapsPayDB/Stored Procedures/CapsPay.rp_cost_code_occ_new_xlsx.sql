@@ -5942,39 +5942,39 @@ SET
                 PRINT '@V_Report_Id = 2';
 
             RETURN;
-			
-            SELECT caggregate,
+			Select
+            --caggregate,
                    batch_number,
                    invoice_number,
                     client_name,
-                    tk1_name,
-                    tk2_name,
-                   tk3_name,
-                   tk4_name,
-                   tk5_name,
-                   tk6_name,
-                   tk7_name,
-                   tk8_name,
-                   tk9_name,
-                   tk10_name,
+                   -- tk1_name,
+                   -- tk2_name,
+                   --tk3_name,
+                   --tk4_name,
+                   --tk5_name,
+                   --tk6_name,
+                   --tk7_name,
+                   --tk8_name,
+                   --tk9_name,
+                   --tk10_name,
                    project_name,
                    job_number,
                    invoice_date,
-                   min_invoice_work_date,
-                   max_invoice_work_date,
+                   --min_invoice_work_date,
+                   --max_invoice_work_date,
                    work_date_first,
                    work_date_last,
-                   cost_code,
+                   --cost_code,
                    tk1_val,
                    tk2_val,
-                   tk3_val,
-                   tk4_val,
-                   tk5_val,
-                   tk6_val,
-                   tk7_val,
-                   tk8_val,
-                   tk9_val,
-                   tk10_val,
+                   --tk3_val,
+                   --tk4_val,
+                   --tk5_val,
+                   --tk6_val,
+                   --tk7_val,
+                   --tk8_val,
+                   --tk9_val,
+                   --tk10_val,
                   IIF(REPLACE(occupation,'(',' -') LIKE '% -%' OR occupation LIKE '%- %', SUBSTRING(occupation,0,CHARINDEX(' -', REPLACE(occupation,'(','-'))),occupation)  AS  occupation,
                    union_name,
                    is_corp,
@@ -5995,14 +5995,14 @@ SET
                    wc,
                    other,
                    phw,
-                   vacation,
+                   --vacation,
                    vacation_paid,
-                   holiday,
+                   --holiday,
                    holiday_paid,
-                   is_holiday_accrued,
+                   --is_holiday_accrued,
                    other2,
                    handling_fee,
-                   totalwageshours,
+                   --totalwageshours,
                    totalwagesdollars,
                    totalwageshours2,
                    totalwagesdollars2,
@@ -6019,19 +6019,19 @@ SET
                    cprddesc,
                    ccostdesc,
                    cempyco,
-                   cfedid,
-                   logo_path,
-                   eor_name,
-                   user_name,
-                   process_center_name,
-                   pc_addr_line_1,
-                   pc_addr_line_2,
-                   pc_addr_city,
-                   pc_addr_state,
-                   pc_addr_zip,
-                   pc_country,
-                   pc_phone,
-                   parameters
+                   cfedid
+                   --logo_path,
+                   --eor_name,
+                   --user_name,
+                   ----process_center_name,
+                   --pc_addr_line_1,
+                   --pc_addr_line_2,
+                   --pc_addr_city,
+                   --pc_addr_state,
+                   --pc_addr_zip,
+                   --pc_country,
+                   --pc_phone,
+                   --parameters
             FROM #tresult
             ORDER BY caggregate,
                      batch_number,
@@ -6042,7 +6042,75 @@ SET
         END
             ELSE
              
-                  SELECT *
+                 --SELECT *
+				  SELECT 
+					batch_number,
+					invoice_number,
+					client_name,
+					project_name,
+					job_number,
+					invoice_date,
+                   work_date_first,
+                   work_date_last,
+                   tk1_val,
+                   tk2_val,              
+                  IIF(REPLACE(occupation,'(',' -') LIKE '% -%' OR occupation LIKE '%- %', SUBSTRING(occupation,0,CHARINDEX(' -', REPLACE(occupation,'(','-'))),occupation)  AS  occupation,
+                   union_name,
+                   is_corp,
+                   employee_name,
+                   social_security,
+                   regular_unit,
+                   regular_amount,
+                   overtime_unit,
+                   overtime_amount,
+                   other_unit,
+                   other_amount,
+                   reimbursable_unit,
+                   reimbursable_amount,
+                   fica,
+                   medicare,
+                   fui,
+                   sui,
+                   wc,
+                   other,
+                   phw,
+                   vacation_paid,
+                   holiday_paid,
+                   other2,
+                   handling_fee,
+                   totalwagesdollars,
+                   totalwageshours2,
+                   totalwagesdollars2,
+                   fringetotal,
+                   fringetotal2,
+                   linetotal,
+                   eff_rate_numerator,
+                   eff_rate_denominator,
+                   lbilldedu,
+                   ccattype,
+                   ccatdesc,
+                   cpono,
+                   ccustprdno,
+                   cprddesc,
+                   ccostdesc,
+                   cempyco,
+                   cfedid
+			 
+				  
+					
+				 
+				  
+				
+				  
+								   
+								  
+						   
+										 
+																																														   
+							  
+						   
+								 
+								   
                   FROM   #tresult
                   ORDER  BY
                     caggregate,
