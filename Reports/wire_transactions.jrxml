@@ -12,16 +12,16 @@
 	<parameter name="pProject_from" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceGroup_from" class="java.lang.String">
+	<parameter name="pInvoiceGroup_from" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceGroup_to" class="java.lang.String">
+	<parameter name="pInvoiceGroup_to" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoice_from" class="java.lang.String" isForPrompting="false">
+	<parameter name="pInvoice_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoice_to" class="java.lang.String" isForPrompting="false">
+	<parameter name="pInvoice_to" class="java.lang.String">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pBatch_from" class="java.lang.String" isForPrompting="false">
@@ -42,10 +42,10 @@
 	<parameter name="pInvoiceDate_to" class="java.util.Date" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pCheckDate_from" class="java.util.Date">
+	<parameter name="pCheckDate_from" class="java.util.Date" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pCheckDate_to" class="java.util.Date">
+	<parameter name="pCheckDate_to" class="java.util.Date" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pSortBy" class="java.lang.String" isForPrompting="false">
@@ -60,7 +60,7 @@
 	<parameter name="pUserId" class="java.lang.String">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pIs_Gtn_Process" class="java.lang.Boolean">
+	<parameter name="pIs_Gtn_Process" class="java.lang.Boolean" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<queryString>
@@ -342,7 +342,7 @@
 		</band>
 	</columnHeader>
 	<detail>
-		<band height="21" splitType="Stretch">
+
 			<textField>
 				<reportElement uuid="45a923ae-557c-48ca-92da-e33a6c6a2e64" x="0" y="1" width="59" height="18"/>
 				<textElement>
@@ -351,7 +351,7 @@
 				<textFieldExpression><![CDATA[$F{ssn}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="a27b758e-1cb4-405d-b4dc-924cab89ee05" x="59" y="0" width="119" height="19"/>
+
 				<textElement>
 					<font fontName="Times New Roman" size="8" isBold="false"/>
 				</textElement>
@@ -386,7 +386,7 @@
 				<textFieldExpression><![CDATA[$F{Check_Number}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement uuid="93b16260-044e-4058-a745-2498365f054e" x="178" y="0" width="124" height="19"/>
+
 				<textElement>
 					<font fontName="Times New Roman" size="8" isBold="false"/>
 				</textElement>
