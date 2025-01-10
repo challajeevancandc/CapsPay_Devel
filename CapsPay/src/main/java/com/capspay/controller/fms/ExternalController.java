@@ -216,6 +216,10 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.util.HtmlUtils;
 
+import org.springframework.web.util.HtmlUtils;
+import redis.clients.jedis.Jedis;
+import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
+
 import static com.capspay.utils.ApplicationConstants.*;
 
 @RestController
@@ -1486,7 +1490,7 @@ public class ExternalController extends ErrorHandlingController {
     }
 
 
-    @RequestMapping(value = "/fmsController/updateBatchStatus", method = RequestMethod.POST, headers = "Accept=application/json")
+    @RequestMapping(value = "/fmsController/updateBatchStatus", method = RequestMethod.POST, headers = "Accept=application/json;charset=UTF-8")
     public @ResponseBody String updateBatchStatus(@RequestBody UpdateBatchDto updateBatchDto) throws Exception {
         String methodName = new Throwable().getStackTrace()[0].getMethodName();
         if (updateBatchDto != null) {
@@ -4398,7 +4402,6 @@ public class ExternalController extends ErrorHandlingController {
             }
         }
     }
-
 
     @RequestMapping(value = "/externalController/getBatchDetailsByBatchId", method = RequestMethod.POST, headers = "Accept=application/json")
     public Map<String, Object> getBatchDetailsByBatchId(@RequestBody Map<String, Object> batchInput) throws Exception {
