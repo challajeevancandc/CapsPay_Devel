@@ -80,7 +80,6 @@ public class AutomateUploadPrintedCheckService {
 					String orgnlPrntChkPath = environment.getProperty("FILESERVER_PRNTDCHK_OUTPATH");
 					String fileName = StringEscapeUtils.escapeHtml4(invcDtls.getInvoiceGroupId() + "_Checks.pdf");
 					File checkFile = new File(orgnlPrntChkPath, fileName);
-
 					commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId() + "", "PCHK", "File - " + checkFile.getAbsolutePath() + " exists? : " + checkFile.exists());
 
 					if (checkFile.exists()) {
