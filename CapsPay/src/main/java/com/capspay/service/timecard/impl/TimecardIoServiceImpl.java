@@ -980,7 +980,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 			}
 		projectEmployee = timecardDao.saveOrUpdateProjectEmployee(projectEmployee);
 		crewTimecardDto.setProjectEmployeeId(projectEmployee.getProjectEmployeeId());
-			input = new HashMap<String, Object>();
+		Map<String, Object>	input = new HashMap<String, Object>();
 			input.put("proj_employee_id", projectEmployee.getProjectEmployeeId().longValue());
 			input.put("userId", projectEmployee.getUpdateUser());
 			input.put("action", action);
