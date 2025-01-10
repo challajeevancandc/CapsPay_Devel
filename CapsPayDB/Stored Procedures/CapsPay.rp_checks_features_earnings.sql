@@ -705,7 +705,8 @@ AND zip.is_deleted=0 AND t.zip between zip.zip_from AND zip.zip_to
 		   mp1_units ,
 		   mp2_units ,
 		   Pay_Type_Code ,
-		   Is_Show_MP_Table
+		   Is_Show_MP_Table,
+		   Is_Meal_Penalty
 		   
       FROM   #tWorkingerf
       ORDER  BY
