@@ -123,9 +123,6 @@ public class UploadFileToS3Service {
 		return generatePreSignedURLResponseVO;
 	}
 
-
-
-
 	private Map<String, String> getFMSHeaders(Header[] allHeaders) {
 		Map<String, String> headers = new HashMap<String, String>();
 		for(Header header : allHeaders) {
@@ -138,7 +135,6 @@ public class UploadFileToS3Service {
 		}
 		return headers;
 	}
-
 
 	public String getFileContentType(File file ) {
 	    String fileType = "Undetermined";
