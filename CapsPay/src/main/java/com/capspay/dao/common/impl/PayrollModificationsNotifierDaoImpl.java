@@ -106,7 +106,7 @@ public class PayrollModificationsNotifierDaoImpl implements PayrollModifications
                         commonDao.saveAPILog("payrollModificationsNotifier ", "PayrollNotifications ProjectEmployee", "ProjectEmployee SouceDetails = " + payrolModifySouceDetails, "");
                     }
 
-                } else if (payrolModifyDetails.containsKey("client_employee_id") && !"".equals(payrolModifyDetails.get("client_employee_id") + "")) {
+                } /*else if (payrolModifyDetails.containsKey("client_employee_id") && !"".equals(payrolModifyDetails.get("client_employee_id") + "")) {
                     entityId = (Long) payrolModifyDetails.get("client_employee_id");
                     payrolModifySouceDetails = this.getEntityUpdates(entityId, "ClientEmployee");
                     if (payrolModifySouceDetails != null && payrolModifySouceDetails.size() > 0) {
@@ -115,7 +115,7 @@ public class PayrollModificationsNotifierDaoImpl implements PayrollModifications
                         commonDao.saveAPILog("payrollModificationsNotifier ", "PayrollNotifications ClientEmployee", "ClientEmployee SouceDetails = " + payrolModifySouceDetails, "");
                     }
 
-                }
+                }*/
 
                 //integrate capspayOne notification method here
                 if (payrolModifySouceDetails != null && payrolModifySouceDetails.size() > 0) {
