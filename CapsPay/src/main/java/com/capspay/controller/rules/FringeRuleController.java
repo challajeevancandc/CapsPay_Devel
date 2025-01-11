@@ -103,6 +103,10 @@ public class FringeRuleController extends ErrorHandlingController {
 		
 		fringeRuleDto.setSuccess(true);
 		return fringeRuleDto;
+
+		}catch(Exception e){
+		commonDao.saveAPILog(methodName,"Exception", "Exception Message : "+ExceptionUtils.getStackTrace(e),"");
+		}
 		
 	}
 
