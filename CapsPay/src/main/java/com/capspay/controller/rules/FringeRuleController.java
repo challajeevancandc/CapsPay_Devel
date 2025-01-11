@@ -59,9 +59,12 @@ public class FringeRuleController extends ErrorHandlingController {
 	@RequestMapping(value = "/fringeRuleController/saveOrUpdateFringeRule", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	FringeRuleDto saveOrUpdateFringeRule(@RequestBody FringeRuleDto fringeRuleDto) throws Exception {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		List<FringeRuleLineDto> fringeRuleLineList = new ArrayList<FringeRuleLineDto>();
+		try{
 		logger.info("FringeRuleController -> saveOrUpdateFringeRule fringeRuleId "+fringeRuleDto.getFringeRuleId());
 		
-		List<FringeRuleLineDto> fringeRuleLineList = new ArrayList<FringeRuleLineDto>();
+		
 		int isDuplicate = fringeRuleDto.getIsDuplicate();
 		Integer originalFringeRuleId = fringeRuleDto.getOriginalFringeRuleId();
 		fringeRuleDto = encodeClass(FringeRuleDto.class, fringeRuleDto);
@@ -106,6 +109,7 @@ public class FringeRuleController extends ErrorHandlingController {
 
 		}catch(Exception e){
 		commonDao.saveAPILog(methodName,"Exception", "Exception Message : "+ExceptionUtils.getStackTrace(e),"");
+		throw e;
 		}
 		
 	}
