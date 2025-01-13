@@ -1,3 +1,6 @@
+# Full Path of the parent folder
+$FolderPath = "define path"
+ 
 # Get All Folders from the parent folder
 $Folders = Get-ChildItem -Directory -Path $FolderPath
  
