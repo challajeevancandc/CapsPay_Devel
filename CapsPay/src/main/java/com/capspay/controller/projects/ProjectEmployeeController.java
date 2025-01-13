@@ -124,7 +124,7 @@ public class ProjectEmployeeController extends ErrorHandlingController {
 					action = projectEmployeeDto.getDeleted() ==1 ?  "Delete" : "Update";
 				}
 				projectEmployeeDto = projectEmployeeService.saveOrUpdateProjectEmployee(projectEmployeeDtoList.get(0), 0);
-				if (projectEmployeeDto.getUpdateCount() > 0 || "Add".equals(action) ) {
+				if ((projectEmployeeDto.getUpdateCount() > 0 || "Add".equals(action)) && projectEmployeeDto.getProjectEmployeeId() != null) {
 					Map<String, Object> input = new HashMap<String, Object>();
 					input.put("proj_employee_id", projectEmployeeDto.getProjectEmployeeId().longValue());
 					input.put("userId", projectEmployeeDto.getUpdateUser());
