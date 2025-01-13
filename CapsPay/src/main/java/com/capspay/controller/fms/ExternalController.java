@@ -1651,15 +1651,17 @@ public class ExternalController extends ErrorHandlingController {
                 throw new Exception("Invalid User");
             }
             //Delete Project
+ 			Integer projectId = projectDto.getProjectId();
             if (CommonUtil.nullCheck(projectDto.getDeleted()) == 1) {
                 String isDeletd = ApplicationConstants.EMPTY_STRING;
-                isDeletd = projectService.deleteProject(projectDto.getProjectId(), projectDto.getUpdateUser());
-                responseListVo.setProjectId(projectDto.getProjectId());
+                isDeletd = projectService.deleteProject(projectId, projectDto.getUpdateUser());
+                responseListVo.setProjectId(projectId);
                 if ("Deleted".equals(isDeletd)) {
-                    userService.deleteProjectUser(projectDto.getProjectId(), projectDto.getUpdateUser());
+                    userService.deleteProjectUser(projectId, projectDto.getUpdateUser());
                     responseListVo.setIsSuccess(1);
                     responseListVo.setMessage("Project deleted Successfully");
                     payrollInput.setPayrollInputSent(new Gson().toJson(responseListVo));
+                    projectContoller.createOrUpdateProjectFMSOrg(projectId);
                 } else {
                     throw new Exception(isDeletd);
                 }
@@ -1667,7 +1669,7 @@ public class ExternalController extends ErrorHandlingController {
                     payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, projectDto.getUpdateUser());
                 }
 
-                Integer projectId = projectDto.getProjectId();
+               
                 if (projectId != null && projectId > 0) {
                     Map<String, Object> input = new HashMap<String, Object>();
                     input.put("project_id", projectId);

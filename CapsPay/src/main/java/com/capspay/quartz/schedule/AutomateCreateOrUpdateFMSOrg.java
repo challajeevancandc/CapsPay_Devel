@@ -71,6 +71,20 @@ public class AutomateCreateOrUpdateFMSOrg {
                             commonDao.saveAPILog(methodName, scheduleJob, "Exception in createOrUpdateProjectFMSOrg : " + e.getMessage(), fileDataVO.getCreatedBy()+"");
                         }
                     }
+                    List<FileDataVO> projectFileDataVOS = commonDao.getDeleteProjectFMSOrgDetails();
+                    commonDao.saveAPILog(methodName, scheduleJob, "deleteProjectFMSOrg Size : "+ projectFileDataVOS.size()+" at interval :"+interval, "");
+                    for (FileDataVO fileDataVO : projectFileDataVOS) {
+                        try {
+                            Integer projId=fileDataVO.getProjectId();
+                            fileDataVO.setIsProjectRequest(true);
+                            fileDataVO.setJobType("scheduleDeleteProject");
+                            commonDao.saveAPILog(methodName, scheduleJob, "deleteProjectFMSOrg projId: "+projId , "");
+                            createOrgServiceV2.deleteOrganizationsByOrgId(fileDataVO.getProjectOrganizationId,ar.getAccessToken(),projId,fileDataVO.getJobType(),"");
+                        }catch (Exception e) {
+                            logger.error("Exception in createOrUpdateProjectFMSOrg : " + e.getMessage());
+                            commonDao.saveAPILog(methodName, scheduleJob, "Exception in deleteProjectFMSOrg : " + e.getMessage(), fileDataVO.getCreatedBy()+"");
+                        }
+                    }
                 }
             } catch (Exception e) {
                 logger.error("Exception in createOrUpdateClientAndProjectFMSOrg : " + e.getMessage());

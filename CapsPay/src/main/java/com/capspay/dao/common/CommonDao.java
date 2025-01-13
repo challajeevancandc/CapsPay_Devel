@@ -57,4 +57,6 @@ public interface CommonDao {
 	void jobStartedTime(String scheduleJob);
 
 	List<InvoiceNumberSageExportDto> getInvoiceNumbersForSageExport();
+
+	List<FileDataVO> getDeleteProjectFMSOrgDetails();
 }
