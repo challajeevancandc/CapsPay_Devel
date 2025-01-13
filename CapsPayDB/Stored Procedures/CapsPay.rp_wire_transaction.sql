@@ -157,7 +157,7 @@ BEGIN
     IF @P_Project_Id IS NOT NULL
     BEGIN
         SET @V_Param_String = CONCAT(   @V_Param_String,
-                                        'Client: ',
+                                        'Project: ',
                               (
                                   SELECT STUFF(
                                          (
