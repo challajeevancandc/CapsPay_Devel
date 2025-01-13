@@ -25,14 +25,14 @@ BEGIN
     DROP TABLE IF EXISTS #quarter_pay;
     SELECT DISTINCT
            ps.Eor_Employee_Id,
-           Pay_Date
+           ps.Pay_Date
     INTO #quarter_pay
     FROM CapsPay.Ps_Pay_Sheet ps
         JOIN #Eor_Employee_Id eor
             ON eor.Eor_Employee_Id = ps.Eor_Employee_Id
                AND ps.Is_Deleted = 0
-    WHERE MONTH(Pay_Date) = MONTH(GETDATE())
-          AND YEAR(Pay_Date) = YEAR(GETDATE())
+    WHERE MONTH(ps.Pay_Date) = MONTH(GETDATE())
+          AND YEAR(ps.Pay_Date) = YEAR(GETDATE())
           AND ISNULL(ps.Employee_Type_Id, 0) != 2;
 
 
@@ -90,37 +90,34 @@ BEGIN
            loc.Loc_State AS state,
            COALESCE(proj_loc.Country, loc.Country) AS country,
            tax.Tax_Type,
-           tcd.G_Date,
+           tcg.Work_Start_Date,
            tcg.Pay_Type_Id,
            tcg.Timecard_Gross_Id AS timecardGrossId
     FROM CapsPay.Ps_Pay_Sheet ps
         INNER JOIN CapsPay.Tc_Timecard_Header tch
             ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
                AND tch.Is_Deleted = 0
-        INNER JOIN CapsPay.Tc_Timecard_Day tcd
-            ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
-               AND tcd.Is_Deleted = 0
         INNER JOIN CapsPay.vw_Tc_Timecard_Gross tcg
             ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
-               AND tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
                AND tcg.Is_Deleted = 0
         INNER JOIN #quarter_pay qp
             ON qp.Eor_Employee_Id = ps.Eor_Employee_Id
         INNER JOIN CapsPay.Cl_Project_Location proj_loc
-            ON proj_loc.Project_Location_Id = ISNULL(tcd.Project_Location_Id, tch.Project_Location_Id)
+            ON proj_loc.Project_Location_Id = tcg.Project_Location_Id
                AND proj_loc.Is_Deleted = 0
         INNER JOIN CapsPay.Su_Location loc
-            ON loc.Location_Id = COALESCE(tcg.Location_Id, proj_loc.Location_Id, tch.Location_Id)
+            ON loc.Location_Id = proj_loc.Location_Id
                AND loc.Is_Deleted = 0
         INNER JOIN CapsPay.Canada_Tax_Item cti
-            ON cti.Country = COALESCE(proj_loc.Country, loc.Country)
+            ON cti.Country = ISNULL(proj_loc.Country, loc.Country)
                AND loc.Loc_State = cti.Province_Abbreviation
         INNER JOIN CapsPay.Pr_Tax_Type tax
             ON tax.Country = loc.Country
                AND tax.State = loc.Loc_State
+			   AND tax.Is_Deleted=0
     WHERE ps.Is_Deleted = 0
           AND tcg.Is_Taxable = 1
-          AND COALESCE(proj_loc.Country, loc.Country) = 'CA'
+          AND ISNULL(proj_loc.Country, loc.Country) = 'CA'
           AND COALESCE(tcg.Is_Cfwt_Exempt, tch.Is_Cfwt_Exempt, 0) = 0;
 
 
@@ -164,9 +161,6 @@ BEGIN
         INNER JOIN CapsPay.Tc_Timecard_Header tch
             ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
                AND ps.Is_Deleted = 0
-        -- INNER JOIN CapsPay.Tc_Timecard_Day tcd
-        --     ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
-        --        AND tcd.Is_Deleted = 0
         INNER JOIN CapsPay.vw_Tc_Expense tce
             ON tce.Timecard_Header_Id = tch.Timecard_Header_Id
                AND tce.Is_Deleted = 0
@@ -176,18 +170,18 @@ BEGIN
             ON proj_loc.Project_Location_Id = tch.Project_Location_Id
                AND proj_loc.Is_Deleted = 0
         INNER JOIN CapsPay.Su_Location loc
-            ON loc.Location_Id = COALESCE(tce.Location_Id, proj_loc.Location_Id, tch.Location_Id)
+            ON loc.Location_Id = proj_loc.Location_Id
                AND loc.Is_Deleted = 0
         INNER JOIN CapsPay.Canada_Tax_Item cti
-            ON cti.Country = COALESCE(proj_loc.Country, loc.Country)
-        INNER JOIN CapsPay.Ps_Eor_Tax tax
-            ON tax.Timecard_Header_Id = tch.Timecard_Header_Id
-               AND tax.Country = cti.Country
-               AND tax.Is_Deleted = 0
+            ON cti.Country = ISNULL(proj_loc.Country, loc.Country)
+			AND loc.Loc_State = cti.Province_Abbreviation
+        INNER JOIN CapsPay.Pr_Tax_Type tax
+            ON tax.Country = loc.Country
+               AND tax.State = loc.Loc_State
+			   AND tax.Is_Deleted=0
     WHERE ps.Is_Deleted = 0
           AND tce.Is_Taxable = 1
-          AND COALESCE(proj_loc.Country, loc.Country) = 'CA'
-          AND loc.Loc_State = cti.Province_Abbreviation
+          AND ISNULL(proj_loc.Country, loc.Country) = 'CA'
           AND ISNULL(tch.Is_Cfwt_Exempt, 0) = 0;
 
     INSERT INTO #tmp_results
@@ -230,9 +224,6 @@ BEGIN
         INNER JOIN CapsPay.Tc_Timecard_Header tch
             ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
                AND ps.Is_Deleted = 0
-        -- INNER JOIN CapsPay.Tc_Timecard_Day tcd
-        --     ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
-        --        AND tcd.Is_Deleted = 0
         INNER JOIN CapsPay.vw_Tc_Other_Pay tco
             ON tco.Timecard_Header_Id = tch.Timecard_Header_Id
                AND tco.Is_Deleted = 0
@@ -242,18 +233,18 @@ BEGIN
             ON proj_loc.Project_Location_Id = tch.Project_Location_Id
                AND proj_loc.Is_Deleted = 0
         INNER JOIN CapsPay.Su_Location loc
-            ON loc.Location_Id = COALESCE(proj_loc.Location_Id, tch.Location_Id)
+            ON loc.Location_Id = proj_loc.Location_Id
                AND loc.Is_Deleted = 0
         INNER JOIN CapsPay.Canada_Tax_Item cti
-            ON cti.Country = COALESCE(proj_loc.Country, loc.Country)
-        INNER JOIN CapsPay.Ps_Eor_Tax tax
-            ON tax.Timecard_Header_Id = tch.Timecard_Header_Id
-               AND tax.Country = cti.Country
-               AND tax.Is_Deleted = 0
+            ON cti.Country = ISNULL(proj_loc.Country, loc.Country)
+			AND loc.Loc_State = cti.Province_Abbreviation
+        INNER JOIN CapsPay.Pr_Tax_Type tax
+            ON tax.Country = loc.Country
+               AND tax.State = loc.Loc_State
+			   AND tax.Is_Deleted=0
     WHERE ps.Is_Deleted = 0
           AND tco.Is_Taxable = 1
           AND COALESCE(proj_loc.Country, loc.Country) = 'CA'
-          AND loc.Loc_State = cti.Province_Abbreviation
           AND ISNULL(tch.Is_Cfwt_Exempt, 0) = 0;
 
     SELECT employeeId,
