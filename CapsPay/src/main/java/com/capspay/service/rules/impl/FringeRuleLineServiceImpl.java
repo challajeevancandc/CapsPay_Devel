@@ -136,6 +136,7 @@ public class FringeRuleLineServiceImpl extends ConcurrencyControllServiceUtility
 					fringeRuleLineDetail = this.fringeRuleLineDao.saveOrUpdateFringeRuleLineDetail(fringeRuleLineDetail);
 					FringeLineDetailWelfareDays fringeLineDetailWelfareDays = new FringeLineDetailWelfareDays();
 					List<FringeLineDetailWelfareDaysDto> fringeLineDetailWelfareDaysDto = fringeRuleLineDto.getFringeRuleLineDetailDto().get(0).getFringeLineDetailWelfareDaysDto();
+					if(fringeLineDetailWelfareDaysDto !=null){
 					for(int i=0;i<fringeLineDetailWelfareDaysDto.size();i++){
 						if (fringeLineDetailWelfareDaysDto.get(i).getFringeLineDetailWelfareDayId() == null || fringeLineDetailWelfareDaysDto.get(i).getFringeLineDetailWelfareDayId() <= 0) {
 							fringeLineDetailWelfareDays.setCreatedBy(fringeRuleLineDto.getUpdateUser());
@@ -157,6 +158,7 @@ public class FringeRuleLineServiceImpl extends ConcurrencyControllServiceUtility
 						fringeRuleLineDao.saveOrUpdateFringeRuleLineWelfareDays(fringeLineDetailWelfareDays);
 					}
 					BeanUtils.copyProperties(fringeRuleLineDetail, fringeRuleLineDetailDto);
+				}
 				}
 			}
 			
