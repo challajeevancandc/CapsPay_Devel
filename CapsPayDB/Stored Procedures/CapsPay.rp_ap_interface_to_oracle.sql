@@ -326,9 +326,7 @@ EXECUTE @RC = [CapsPay].[rp_ap_interface_to_oracle]
                 inv.invoice_id) AS TabAl
 			  
 	  --CPAY-1340: include any missing invoices that have not been sent to Oracle since 2024, excluding 0 amount ones, only if not running for any specific batch/invoice group/invoice/etc.
-	  --IF (@P_Office_Id_From is null and @P_Client_Name_From is null and @P_Proj_Name_From is null
-			-- and @P_Invoice_Group_Id_From is null and @P_Invoice_Number_From is null and @P_Batch_Id_From is null and @P_Check_Date_From is null and @P_Invoice_Date_From is null
-			-- and @P_Invoice_State is null and @P_Eor_Id is null)
+	  IF (@P_Invoice_Group_Id_From is null and @P_Invoice_Group_Id_To is null and @P_Invoice_Number_From is null and @P_Invoice_Number_To is null and @P_Batch_Id_From is null and @P_Batch_Id_To is null)
 	  BEGIN
 		  INSERT INTO #tmpkeys (Invoice_Group_Id, Invoice_Id)
 		  SELECT inv_grp.invoice_group_id,
