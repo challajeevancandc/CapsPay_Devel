@@ -92,9 +92,11 @@ BEGIN
             JOIN CapsPay.Pr_Tax_Type pt
                 ON pt.Tax_Type_Id = tax.Tax_Type_Id
                    AND pt.Is_Deleted = 0
+		LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
         WHERE ps.Invoice_Group_Id = @P_Invoice_Group_Id
               AND ps.Is_Deleted = 0
               AND ps.Eor_Employee_Id = @V_Eor_Employee_Id
+			  AND ISNULL(tcha.Is_Negative_Adjustment,0)=0
               AND tax.Is_Employee_Tax = 1;
 
         DROP TABLE IF EXISTS #tmp_apilog;
