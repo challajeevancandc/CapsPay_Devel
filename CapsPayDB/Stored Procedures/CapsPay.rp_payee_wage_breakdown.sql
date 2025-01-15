@@ -743,7 +743,7 @@ BEGIN
                                      ISNULL(pt.Is_Holiday, 0) = 1
                                      OR ISNULL(pt.Is_Vacation, 0) = 1
                                  ) THEN
-                        ISNULL(tcg.G_Hours, 0)
+                        ISNULL(tcg.G_Gross, 0)
                     ELSE
                         0
                 END
