@@ -348,7 +348,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 								if (clientEmployeeDto.getClientEmployeeId() > 0) {
 									employeeId = clientEmployeeDto.getClientEmployeeId();
 									projectEmployee.setClientEmployeeId(employeeId);
-									Map<String, Object> input = new HashMap<String, Object>();
+									/*Map<String, Object> input = new HashMap<String, Object>();
 									input.put("client_employee_id", clientEmployeeDto.getClientEmployeeId().longValue());
 									input.put("userId", clientEmployeeDto.getUpdateUser());
 									input.put("action", "Update");
@@ -358,7 +358,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 										} catch (Exception e) {
 											logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 										}
-									});
+									});*/
 								}
 							} else {
 								projectEmployee.setClientEmployeeId(duplicateClientEmployee.getClientEmployeeId());

@@ -932,7 +932,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		clientEmployee.setSource(ApplicationConstants.CREW);
 		clientEmployee = timecardDao.saveOrUpdateClientEmployee(clientEmployee);
 		crewTimecardDto.setEmployeeId(clientEmployee.getClientEmployeeId());
-			Map<String, Object> input = new HashMap<String, Object>();
+			/*Map<String, Object> input = new HashMap<String, Object>();
 			input.put("client_employee_id", clientEmployee.getClientEmployeeId().longValue());
 			input.put("userId", clientEmployee.getUpdateUser());
 			input.put("action", action);
@@ -943,7 +943,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				} catch (Exception e) {
 					logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 				}
-			});
+			});*/
 
 		// Create Project employee and occupation
 
@@ -980,7 +980,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 			}
 		projectEmployee = timecardDao.saveOrUpdateProjectEmployee(projectEmployee);
 		crewTimecardDto.setProjectEmployeeId(projectEmployee.getProjectEmployeeId());
-			input = new HashMap<String, Object>();
+		Map<String, Object>	input = new HashMap<String, Object>();
 			input.put("proj_employee_id", projectEmployee.getProjectEmployeeId().longValue());
 			input.put("userId", projectEmployee.getUpdateUser());
 			input.put("action", action);
