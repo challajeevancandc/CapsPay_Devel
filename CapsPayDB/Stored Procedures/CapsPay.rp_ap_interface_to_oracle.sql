@@ -326,9 +326,7 @@ EXECUTE @RC = [CapsPay].[rp_ap_interface_to_oracle]
                 inv.invoice_id) AS TabAl
 			  
 	  --CPAY-1340: include any missing invoices that have not been sent to Oracle since 2024, excluding 0 amount ones, only if not running for any specific batch/invoice group/invoice/etc.
-	  --IF (@P_Office_Id_From is null and @P_Client_Name_From is null and @P_Proj_Name_From is null
-			-- and @P_Invoice_Group_Id_From is null and @P_Invoice_Number_From is null and @P_Batch_Id_From is null and @P_Check_Date_From is null and @P_Invoice_Date_From is null
-			-- and @P_Invoice_State is null and @P_Eor_Id is null)
+	  IF (@P_Invoice_Group_Id_From is null and @P_Invoice_Group_Id_To is null and @P_Invoice_Number_From is null and @P_Invoice_Number_To is null and @P_Batch_Id_From is null and @P_Batch_Id_To is null)
 	  BEGIN
 		  INSERT INTO #tmpkeys (Invoice_Group_Id, Invoice_Id)
 		  SELECT inv_grp.invoice_group_id,
@@ -364,9 +362,9 @@ EXECUTE @RC = [CapsPay].[rp_ap_interface_to_oracle]
                          AND (@P_Proj_Name_From IS NULL
                                OR (proj.proj_name >= @P_Proj_Name_From
                                    AND proj.proj_name <= @P_Proj_Name_To))
-                         AND (@P_Invoice_Date_From IS NULL
-                               OR (inv_grp.Hold_Release_On >= @P_Invoice_Date_From
-                                   AND inv_grp.Hold_Release_On <= @P_Invoice_Date_To))
+                         --AND (@P_Invoice_Date_From IS NULL
+                         --      OR (CONVERT(DATE,inv_grp.Hold_Release_On) >= @P_Invoice_Date_From
+                         --          AND CONVERT(DATE,inv_grp.Hold_Release_On) <= @P_Invoice_Date_To))
                          AND ((@P_Invoice_State = 0
                                AND inv_grp.is_sent_to_accounting = 1) -- sent to A/C 
                                OR (@P_Invoice_State = 1
@@ -377,9 +375,9 @@ EXECUTE @RC = [CapsPay].[rp_ap_interface_to_oracle]
                              )
                          AND inv_grp.is_deleted = 0
 						 AND inv_grp.Is_Sent_To_Accounting = 1
-						 AND year(inv_grp.pay_date) >= 2024
+						  AND inv_grp.pay_date >= '2024-12-31'
 						 AND inv_grp.pay_date < CONVERT(DATE, GETDATE())
-						 AND inv_grp.Invoice_Amount <> 0
+						 --AND inv_grp.Invoice_Amount <> 0
 						 AND (inv_grp.Posted_to_AR IS NULL)
 						 AND #tmpkeys.invoice_id is NULL -- not already included
               GROUP      BY
@@ -1720,7 +1718,7 @@ EXECUTE @RC = [CapsPay].[rp_ap_interface_to_oracle]
              type,
              LEFT(isnull(description, SPACE(50)), 50),
 			 LEFT(isnull(contract_name, SPACE(45)), 45),
-             LEFT(isnull(fee_type, SPACE(15)), 15), --CPAY-2179: fix string truncation error for vendor_no
+             LEFT(isnull(fee_type, SPACE(45)), 45),
              state,
              isnull(gl_acct, SPACE(20)) as lia_gl_acct,
              space(1) as exp_gl_acct,
