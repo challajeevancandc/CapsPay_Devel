@@ -369,7 +369,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 		parameterMap.put("peor", "1");
 		parameterMap.put("reportSubmitType", "0");
 		parameterMap.put("exportDirectory", "UserSubmitted");
-		parameterMap.put("userName", environment.getProperty("VAR_EXPORT_DIR"));
+		parameterMap.put("userName", ApplicationConstants.VAR_EXPORT_DIR);
 		parameterMap.put("isInvoicePushToFMS", "true");
 		parameterMap.put("batchEntryFileName", preInvoiceAuditDto.getBatchEntryRpName());
 		return parameterMap;
@@ -642,7 +642,6 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			preInvoiceAuditDto.setProjectId(Integer.parseInt(projectId));
 			commonDao.saveScheduleJobLog(paramId, jobType,"prepare meta deta for project "+preInvoiceAuditDto.getProjectId()+" for batch "+batchId);
 			this.prepareUploadMetaData(preInvoiceAuditDto, fileDetails);
-			commonDao.saveScheduleJobLog(paramId, jobType, StringEscapeUtils.escapeHtml4(fileName)+StringEscapeUtils.escapeHtml4("Upload Started for batch ")+StringEscapeUtils.escapeHtml4(batchId));
 			responseMap = uploadAPIService.uploadCall(fileDetails, fileDetails.getInvoiceAuditMetadataMap(), responseMap, authResponse);
 			commonDao.saveScheduleJobLog(paramId, jobType, URLEncoder.encode(fileName)+StringEscapeUtils.escapeHtml4("Upload Started for batch ")+StringEscapeUtils.escapeHtml4(batchId));			responseMap = uploadAPIService.uploadCall(fileDetails, fileDetails.getInvoiceAuditMetadataMap(), responseMap, authResponse);
 			if(responseMap != null) {

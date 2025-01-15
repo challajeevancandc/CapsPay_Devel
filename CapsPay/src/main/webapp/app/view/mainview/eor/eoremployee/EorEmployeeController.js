@@ -5661,6 +5661,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				case 'PA_RESIDENT_EXEMPTION':
 				case 'DISABLE_PRORATION':
 				case 'PRIMARY_EIT':
+				case 'SPOUSEWORKS':
 					fields = me.createRadioField(paramsList[i], i);
 					break;
 				//Params for Detroit Income Tax
@@ -5671,6 +5672,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					break;
 				case 'TOTALEXEMPTIONS':
 					fields = me.createNumberFieldForTotalExempt(paramsList[i], i);
+					break;
+				case 'TOTAL_ALLOWANCE_VALUE':
+					if(selectedState == "IA" && parameterType == "TOTALALLOWANCES"){
+						displayFieldValues = paramsList[i];
+						fields = me.createDisplayField(paramsList[i], i);
+					} else {
+						fields = me.createNumberField(paramsList[i], i);
+					}
 					break;
 				default:
 					//console.log('REPORT PARAMETER NOT FOUND!');

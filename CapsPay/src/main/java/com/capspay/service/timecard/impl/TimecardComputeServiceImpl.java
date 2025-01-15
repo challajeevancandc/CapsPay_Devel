@@ -1057,7 +1057,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 									calculateHourlyPayRateForWeek(originalTch, tch, htgDetails, tcd, tempOtRule, cdRule, i);
 								}
 								//calculateHourlyPayRateForDay(tch, htgDetails, tcd, otRule, cdRule, i);
-								htgService.applyHtgRules(tch, tcd, htgDetails, otRule, htgDetails.getMpRules().get(gridDate), htgDetails.getNpRules().get(gridDate), htgDetails.getCodRules().get(gridDate), i, htgLog);
+								htgService.applyHtgRules(tch, tcd, htgDetails, otRule, htgDetails.getMpRules().get(gridDate), htgDetails.getNpRules().get(gridDate), htgDetails.getCodRules().get(gridDate), i);
 
 								if (originalTch.getTimecardTypeId() != null && originalTch.getTimecardTypeId().equals(1) && !tch.getTimecardDayList().isEmpty()) {
 									List<TimecardGrossDto> grossList = tch.getTimecardDayList().get(0).getTimecardGrossList();
@@ -1194,22 +1194,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 								originalTch.getTimecardDayList().get(i).setSohRuleName(null);
 							}
 						}
-
-						//update tch data
-
-
-						// reset weekly hours after 7th day
-						if (tcd.getGridDayNumber() == 7) {
-							htgDetails.setPrevious1xWeekHours(BigDecimal.ZERO);
-							htgDetails.setPreviousWeekHours(BigDecimal.ZERO);
-							htgDetails.setPrevious1xWeekWorkHours(BigDecimal.ZERO);
-							htgDetails.setPreviousWeekWorkHours(BigDecimal.ZERO);
-						}
 					}
 				}
-				//update tch data
-
-
 				// reset weekly hours after 7th day
 				if (tcd.getGridDayNumber() == 7) {
 					htgDetails.setPrevious1xWeekHours(BigDecimal.ZERO);
@@ -1433,17 +1419,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 								} else {
 									timecardDay.setGuaranteeHours(originalTch.getTimecardDayList().get(j).getGuaranteeHours());
 								}
-
-							// if Day 6, 7, or a Holiday always use premium rate
-							if (timecardDay.getIsHoliday() == 1 || timecardDay.getGridConsecutiveDay() == 6 || timecardDay.getGridConsecutiveDay() == 7) {
-								timecardDay.setHourlyPayRate(timecardDay.getHourlyOtRate());
-							}
-						} else if (htgDetails.getIsScaleOtIndicator() == 0 || timecardDay.getHourlyOtRate().compareTo(BigDecimal.ZERO) == 0) {
-							timecardDay.setHourlyOtRate(tch.getHourlyPayRate());
-						}
-
-								// timecardDay.setHourlyPayRate(tch.getNegotiationRate().divide(originalTch.getGuaranteeHours(), 6, RoundingMode.HALF_UP));
-
 								BigDecimal dailyPayRate = timecardDay.getPayRate();
 								if ("WG/3".equalsIgnoreCase(dayCdRule.getPayCode())) {
 									dailyPayRate = negotionRate.divide(new BigDecimal("3"), 6, RoundingMode.HALF_UP);

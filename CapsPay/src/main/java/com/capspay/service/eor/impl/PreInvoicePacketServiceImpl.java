@@ -519,7 +519,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 		parameterMap.put("peor", "1");
 		parameterMap.put("reportSubmitType", "0");
 		parameterMap.put("exportDirectory", "UserSubmitted");
-		parameterMap.put("userName", environment.getProperty("VAR_EXPORT_DIR"));
+		parameterMap.put("userName", ApplicationConstants.VAR_EXPORT_DIR);
 		parameterMap.put("isInvoicePushToFMS", "true");
 		parameterMap.put("batchEntryFileName", preInvoiceAuditDto.getClientBatchEntryRpName());
 		return parameterMap;
