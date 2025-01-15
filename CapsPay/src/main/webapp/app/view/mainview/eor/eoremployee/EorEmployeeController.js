@@ -1465,12 +1465,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 										me.lookupReference('corpStateCombo' + i).setValue(corpStateListStore.getAt(i).data.state);
 										me.lookupReference('corpStateRegistrationTxt' + i).setValue(corpStateListStore.getAt(i).data.stateRegistrationId);
 										me.lookupReference('corpStatusCombo' + i).setValue(corpStateListStore.getAt(i).data.status);
-										if(corpStateListStore.getAt(i).data.eddRegistrationNumber != undefined && corpStateListStore.getAt(i).data.eddRegistrationNumber != '' && corpStateListStore.getAt(i).data.eddRegistrationNumber != null){
+										/*if(corpStateListStore.getAt(i).data.state != undefined && corpStateListStore.getAt(i).data.state != '' && corpStateListStore.getAt(i).data.state != null && corpStateListStore.getAt(i).data.state == 'CA'){
 											me.lookupReference('eddRegistrationNumber' + i).enable()
 											me.lookupReference('eddRegistrationNumber' + i).setValue(corpStateListStore.getAt(i).data.eddRegistrationNumber);
 										}else{
 											me.lookupReference('eddRegistrationNumber' + i).disable();
-										}
+										}*/
 									}
 								}
 							}
@@ -2293,10 +2293,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				var corpStateArr = [];
 				for (var i = 0; i < 10; i++ ) {
 					var eorEmployeeCorporationStateForm = me.lookupReference('eorEmployeeCorporationStateForm' + i).getValues();
-					if(eorEmployeeCorporationStateForm.eddRegistrationNumber != undefined && eorEmployeeCorporationStateForm.eddRegistrationNumber != null && eorEmployeeCorporationStateForm.eddRegistrationNumber.length > 10){
+					/*if(eorEmployeeCorporationStateForm.eddRegistrationNumber != undefined && eorEmployeeCorporationStateForm.eddRegistrationNumber != null && eorEmployeeCorporationStateForm.eddRegistrationNumber.length > 10){
 						Helper.showMessage('Corporation Data Error', "CA EDD Registration Number should not exceed 10 characters", null, Ext.MessageBox.INFO);
 						return false;
-					}
+					}*/
 					eorEmployeeCorporationStateForm.deleted = 0;
 					if (eorEmployeeCorporationStateForm.state != '' && eorEmployeeCorporationStateForm.state != null) {
 						eorEmployeeCorporationStateDtoList.push(eorEmployeeCorporationStateForm);
@@ -3246,7 +3246,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					minWidth : 200
 				},
 				reference : 'corpStateCombo' + i,
-				name : 'state',
+				name : 'state'/*,
 				listeners : {
 					change: function (combo, newValue, oldValue, eOpts) {
 							if(newValue == 'CA'){
@@ -3256,14 +3256,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 								this.up('panel').items.getAt(4).disable();
 							}
 					}
-				}
+				}*/
 			}, {
 				xtype : 'customtextfield',
 				margin : '0 0 0 15',
 				width : 200,
 				reference : 'corpStateRegistrationTxt' + i,
 				name : 'stateRegistrationId'
-			},{
+			},/*{
 				xtype : 'textfield',
 				width : 200,
 				name : 'eddRegistrationNumber',
@@ -3283,7 +3283,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 				}
 
-			}, {
+			},*/ {
 				xtype : 'combo',
 				selectOnFocus : true,
 				valueField : 'statusId',
