@@ -360,13 +360,13 @@ GO
                 inv.invoice_id) AS TabAl
 
 	  --CPAY-1340: include any missing invoices that have not been sent to Oracle since 2024, excluding 0 amount ones, only if not running for any specific batch/invoice group/invoice/etc.
-	  --IF (@P_Office_Id_From is null and @P_Client_Name_From is null and @P_Proj_Name_From is null
-			-- and @P_Invoice_Group_Id_From is null and @P_Invoice_Number_From is null and @P_Batch_Id_From is null and @P_Check_Date_From is null and @P_Invoice_Date_From is null
-			-- and @P_Invoice_State is null and @P_Eor_Id is null)
+	  IF (@P_Invoice_Group_Id_From is null and @P_Invoice_Group_Id_To is null and @P_Invoice_Number_From is null and @P_Invoice_Number_To is null and @P_Batch_Id_From is null and @P_Batch_Id_To is null)
 	  BEGIN
-		  INSERT INTO #tmpkeys (Invoice_Group_Id, Invoice_Id)
-		  SELECT inv_grp.invoice_group_id,
-				 inv.invoice_id
+		  INSERT INTO #tmpkeys (Eor_Id, Invoice_Group_Id, Invoice_Id, invoice_id_count)
+		  SELECT inv_grp.eor_id,
+				 inv_grp.invoice_group_id,
+				 inv.invoice_id,
+				 CONVERT(INT, 0) AS invoice_id_count
 		  FROM       [CapsPay].Pr_Invoice_Group inv_grp (Nolock)
 			INNER JOIN [CapsPay].Pr_Invoice inv (Nolock) ON inv_grp.invoice_group_id = inv.invoice_group_id
 														AND inv.is_deleted = 0
@@ -398,9 +398,9 @@ GO
                          AND (@P_Proj_Name_From IS NULL
                                OR (proj.proj_name >= @P_Proj_Name_From
                                    AND proj.proj_name <= @P_Proj_Name_To))
-                         AND (@P_Invoice_Date_From IS NULL
-                               OR (inv_grp.Hold_Release_On >= @P_Invoice_Date_From
-                                   AND inv_grp.Hold_Release_On <= @P_Invoice_Date_To))
+                         --AND (@P_Invoice_Date_From IS NULL
+                         --      OR (CONVERT(DATE,inv_grp.Hold_Release_On) >= @P_Invoice_Date_From
+                         --          AND CONVERT(DATE,inv_grp.Hold_Release_On) <= @P_Invoice_Date_To))
                          AND ((@P_Invoice_State = 0
                                AND inv_grp.is_sent_to_accounting = 1) -- sent to A/C 
                                OR (@P_Invoice_State = 1
@@ -411,12 +411,13 @@ GO
                              )
                          AND inv_grp.is_deleted = 0
 						 AND inv_grp.Is_Sent_To_Accounting = 1
-						 AND year(inv_grp.pay_date) >= 2024
+						  AND inv_grp.pay_date >= '2024-12-31'
 						 AND inv_grp.pay_date < CONVERT(DATE, GETDATE())
-						 AND inv_grp.Invoice_Amount <> 0
+						 --AND inv_grp.Invoice_Amount <> 0
 						 AND (inv_grp.Posted_to_AR IS NULL)
 						 AND #tmpkeys.invoice_id is NULL -- not already included
               GROUP      BY
+				inv_grp.eor_id,
                 inv_grp.invoice_group_id,
                 inv.invoice_id
 
@@ -1022,6 +1023,7 @@ GO
       JOIN      [CapsPay].Tc_Timecard_Header tch (Nolock) ON ps.pay_sheet_id = tch.pay_sheet_id
                                                              AND tch.is_deleted = 0
                                                              AND ba.batch_id = tch.batch_id
+															 AND tch.Timecard_Type_Id <> 5 -- #17409, exclude HRC timecard Tc_Expenses
       JOIN      [CapsPay].vw_Tc_Expense tcb (Nolock) ON tch.timecard_header_id = tcb.timecard_header_id
                                                      AND tcb.is_deleted = 0
       LEFT JOIN [CapsPay].As_Expense_Definition et (Nolock) ON tcb.expense_definition_id = et.expense_definition_id
@@ -2321,9 +2323,22 @@ GO
                                             AND proj.is_deleted = 0
       INNER JOIN [CapsPay].[Pr_Gl_Acct] gl  (NOLOCK) ON feetype.glacct_id = gl.glacct_id
                                               AND gl.is_deleted = 0
+      INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = #tmpkeys.Invoice_Group_Id
+	  AND ig.Is_Deleted=0
       LEFT JOIN  [CapsPay].Cl_Client_Fee clientfee  (NOLOCK) ON proj.client_id = clientfee.client_id
                                                     AND billing.fee_type_id = clientfee.fee_type_id
                                                     AND clientfee.is_deleted = 0
+												    AND clientfee.Effective_Date=(SELECT MAX(fee.Effective_Date)
+														  			                FROM CapsPay.Cl_Client_Fee fee
+														  			                WHERE fee.Client_Fee_Id=clientfee.Client_Fee_Id
+														  			                AND fee.Effective_Date<=ig.Pay_Date
+														  			                AND (CASE WHEN fee.Expiry_Date IS NOT NULL
+														  			                THEN
+                                                                                     fee.Expiry_Date
+														  			                 ELSE
+														  			                 DATEADD(DAY,1,ig.Pay_Date)
+														  			                 END )>ig.Pay_Date
+														  			                AND fee.Is_Deleted=0)
       --WHERE      batch.invoice_id = @P_Invoice_Id
       --           AND batch.is_deleted = 0
       GROUP      BY
@@ -2762,10 +2777,23 @@ GO
 													AND et.is_deleted = 0
       INNER JOIN [CapsPay].Tc_Timecard_Billing_Fee billing  (NOLOCK) ON tch.timecard_header_id = billing.timecard_header_id
                                                             AND billing.is_deleted = 0
+      INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = #tmpkeys.Invoice_Group_Id
+	  AND ig.Is_Deleted=0
       INNER JOIN [CapsPay].cl_client_fee cf  (NOLOCK) ON billing.Fee_Type_Id = cf.Fee_Type_Id
 															AND cf.client_id = proj.Client_Id
                                                             AND cf.is_deleted = 0
 															AND ISNULL(cf.Rebate_Rate, 0) != 0
+														   AND cf.Effective_Date=(SELECT MAX(fee.Effective_Date)
+														  			                FROM CapsPay.Cl_Client_Fee fee
+														  			                WHERE fee.Client_Fee_Id=cf.Client_Fee_Id
+														  			                AND fee.Effective_Date<=ig.Pay_Date
+														  			                AND (CASE WHEN fee.Expiry_Date IS NOT NULL
+														  			                THEN
+                                                                                     fee.Expiry_Date
+														  			                 ELSE
+														  			                 DATEADD(DAY,1,ig.Pay_Date)
+														  			                 END )>ig.Pay_Date
+														  			                AND fee.Is_Deleted=0)
       LEFT JOIN  [CapsPay].Cf_Fee_Type feeType  (NOLOCK) ON billing.fee_type_id = feeType.fee_type_id
                                                 AND feeType.is_deleted = 0
 												--AND feeType.is_send_to_AR = 1	--CPAY-544
@@ -3752,6 +3780,7 @@ GO
       JOIN      [CapsPay].Tc_Timecard_Header tch (Nolock) ON ps.pay_sheet_id = tch.pay_sheet_id
                                                              AND tch.is_deleted = 0
                                                              AND ba.batch_id = tch.batch_id
+															 AND tch.Timecard_Type_Id <> 5 -- #17409, exclude HRC timecard Tc_Expenses
       JOIN      [CapsPay].vw_Tc_Expense tcb (Nolock) ON tch.timecard_header_id = tcb.timecard_header_id
                                                      AND tcb.is_deleted = 0
       LEFT JOIN [CapsPay].As_Expense_Definition et (Nolock) ON tcb.expense_definition_id = et.expense_definition_id
