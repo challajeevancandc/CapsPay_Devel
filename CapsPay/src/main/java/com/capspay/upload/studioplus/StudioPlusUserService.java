@@ -3,6 +3,7 @@ package com.capspay.upload.studioplus;
 
 import static com.capspay.utils.ApplicationConstants.STUDIO_PLUS_CLIENT_PREFIX_RAW;
 
+import java.net.URLEncoder;
 import java.util.Map;
 
 import org.apache.http.HttpEntity;

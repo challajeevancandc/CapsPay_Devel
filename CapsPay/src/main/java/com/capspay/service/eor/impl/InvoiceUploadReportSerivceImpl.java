@@ -1,6 +1,7 @@
 package com.capspay.service.eor.impl;
 
 import java.io.File;
+import java.net.URLEncoder;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.HashMap;
@@ -11,7 +12,6 @@ import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.StringUtils;
-
 import org.json.simple.parser.JSONParser;
 import org.json.simple.parser.ParseException;
 import org.slf4j.Logger;
@@ -50,6 +50,7 @@ import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.FileUploadDestinationEnum;
 
 import net.sf.jasperreports.engine.JasperExportManager;
+
 
 /**
  * 
@@ -105,10 +106,8 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 	
 	@Autowired
 	CommonController commonController;
-	
 
 	String jobType = StringEscapeUtils.escapeHtml4("UploadRpt");
-
 
 	@Override
 	public Map<String, FMSDataVO> processInvoicePacket(PreInvoiceAuditDto preInvoiceAuditDto, AuthResponse authResponse,
@@ -271,9 +270,7 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 	}
 	private Map<String, FMSDataVO> uploadToFMS(PreInvoiceAuditDto preInvoiceAuditDto, AuthResponse authResponse, Map<String, FMSDataVO> responseMap, FileDataVO fileDetailsVo,UploadReportDto reports) throws Exception {
 		String errorMsg ="";
-
 		String paramId = StringEscapeUtils.escapeHtml4(preInvoiceAuditDto.getInvoiceGroupId().toString());
-
 		try {
 			String reportName = reports == null ? "Cost Code Export" : reports.getReportName();
 			commonDao.saveScheduleJobLog(paramId, jobType,"Property setup for "+reportName);
@@ -289,7 +286,7 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 			fileDetailsVo.setProjectOrganizationId(projectInfoVO.getProjectOrgId());
 			fileDetailsVo.setDestinationSourceId(null);
 			fileDetailsVo.setStudioPlusRequest(true);
-			fileDetailsVo.setToken(authResponse.getAccessToken());
+			fileDetailsVo.setToken(URLEncoder.encode(authResponse.getAccessToken()));
 			String fileName = fileDetailsVo.getFileName();
 			
 			String FmsUrl = environment.getProperty("FMS_BASE_URL");
@@ -322,7 +319,6 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 				commonDao.saveScheduleJobLog(paramId, jobType,"FMS Org Started");
 				fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo, authResponse);
 				commonDao.saveScheduleJobLog(paramId, jobType,"FMS Org Completed");
-
 
 				String regex = ".*[a-zA-Z].*";
 				if (!fileName.matches(regex)) {
@@ -357,7 +353,7 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 				// Token timeout last for 24 hrs, hence generating single token per scheduled call
 				if (authResponse == null || authResponse.getAccessToken() == null) {
 					commonDao.saveScheduleJobLog(paramId, jobType, "No Token");
-					authResponse = commonController.fmsAuthentication("uploadToFMS");
+					authResponse = commonController.fmsAuthentication(ApplicationConstants.UPLOAD_TO_FMS);
 				}
 
 				logger.info("upload file start - " + preInvoiceAuditDto.getInvoiceGroupId());
@@ -558,7 +554,7 @@ public class InvoiceUploadReportSerivceImpl implements InvoiceUploadReportServic
 		parameterMap.put("peor", String.valueOf(preInvoiceAuditDto.getEorId()));
 		parameterMap.put("reportSubmitType", "0");
 		parameterMap.put("exportDirectory", "UserSubmitted");
-		parameterMap.put("userName", "/var/export_dir");
+		parameterMap.put("userName", ApplicationConstants.VAR_EXPORT_DIR);
 		parameterMap.put("isInvoicePushToFMS", "true");
 		parameterMap.put("reportName", preInvoiceAuditDto.getRpName());
 		return parameterMap;

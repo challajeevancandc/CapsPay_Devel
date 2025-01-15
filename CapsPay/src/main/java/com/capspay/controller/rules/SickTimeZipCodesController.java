@@ -93,12 +93,13 @@ public class SickTimeZipCodesController  extends ErrorHandlingController {
 			File file= new File(filename);
 			
 			try {
-				if(!file.exists() && !file.isDirectory()) {
-					FileOutputStream fileOut = new FileOutputStream(file.getCanonicalPath());
-					workbook.write(fileOut);
-					fileOut.close();
-				} 
-
+				if (!file.isDirectory()) {
+					if (!file.exists()) {
+						FileOutputStream fileOut = new FileOutputStream(file.getCanonicalPath());
+						workbook.write(fileOut);
+						fileOut.close();
+					}
+				}
 			} catch (Exception e) {
 				logger.info("File does not exist");
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());

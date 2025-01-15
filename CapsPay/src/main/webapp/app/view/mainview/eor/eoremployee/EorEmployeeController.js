@@ -5586,6 +5586,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			var fields = null;
 			switch (parameterType) {
 				case 'FILINGSTATUS':
+				case 'RESIDENT_COUNTY_JAN_1':
 				case 'PERCENTSTATE':
 				case 'SUPPLEMENTAL':
 				case 'WITHHOLDINGCODE':
@@ -5595,15 +5596,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				case 'PREDOMINANT_CITY':
 				case 'PERSONALEXEMPTION':
 				case 'PRINCIPALEMPLOYMENT' :
-					if(selectedState == "IA" && parameterType == "FILINGSTATUS"){
-						filingStatusField = paramsList[i];
-						fields = me.createCombo(paramsList[i], i);
-					}else{
-						fields = me.createCombo(paramsList[i], i);
-					}
+					fields = me.createCombo(paramsList[i], i);
 					break;
-				// Customer Number Field Changes
 				case 'BASICALLOWANCES':
+				case 'DEPENDENTEXEMPTIONS':
+				case 'PERSONALEXEMPTIONS':
+				case 'DEPENDENT_EXEMPTIONS_FIRST_CLAIM':
+				case 'ADOPTION_EXEMPTIONS':
+				case 'MOST_RECENT_WH':
 				case 'ADDITIONALALLOWANCES':
 				case 'TOTALALLOWANCES':
 				case 'REGULARALLOWANCES':
@@ -5611,66 +5611,30 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				case 'DEPENDENTALLOWANCES':
 				case 'TOTALDEPENDENTS':
 				case 'WORKING_IN_NON_RECIPROCAL':
-				case 'TOTALEXEMPTIONAMT':
 				case 'TOTALALLOWANCESNYC':
 				case 'NUMBERDEPENDENTS':
-				case 'ALLOWANCEBASEDONDEDUCTIONSOPTIONAL':
 				case 'AGEANDBLINDNESSEXEMPTIONS':
-				case 'DEPENDENTEXEMPTIONS':
-				case 'PERSONALEXEMPTIONS':
+				case 'ALLOWANCEBASEDONDEDUCTIONSOPTIONAL':
 				case 'PERSONALALLOWANCES':
 				case 'NUM_EMPLOYEES':
-				case 'TOTAL_ALLOWANCE_VALUE':
-					if(selectedState == "IA" && parameterType == "TOTALALLOWANCES"){
-						displayFieldValues = paramsList[i];
-						fields = me.createDisplayField(paramsList[i], i);
-					}else{
-						fields = me.createNumberField(paramsList[i], i);
-					}
+				case 'ADDITIONALCOUNTYWITHHOLDING' :
+					fields = me.createNumberField(paramsList[i], i);
 					break;
-
 				case 'ADDITIONALWITHHOLDING':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
 				case 'REDUCEDWITHHOLDING':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
 				case 'REDUCED_WH_AMT':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
 				case 'ADDITIONALWH-NYC':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
 				case 'ADDITIONALWH-YONKERS':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
 				case 'ADDITIONALWHPERCENTAGE':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
 				case 'COUNTYPERCENT':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
 				case 'NONRESPERCENTAGE':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
 				case 'DEPENDENTS_AMT':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
 				case 'DEDUCTIONS':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
 				case 'OTHER_INCOME':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
 				case 'ANNUAL_WAGES':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
 				case 'HOURLY_RATE':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
 				case 'COMPANY_WAGES_YTD':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
+				case 'TOTALEXEMPTIONAMT':
 				case 'QUARTERLY_GROSS_PAYROLL_AMT':
 					fields = me.createCustomNumberField(paramsList[i], i);
 					break;
@@ -5702,18 +5666,21 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					break;
 				//Params for Detroit Income Tax
 				case 'SELFEXEMPTION':
-					fields = me.createNumberFieldForDetriot(paramsList[i], i);
-					break;
 				case 'SPOUSEEXEMPTION':
-					fields = me.createNumberFieldForDetriot(paramsList[i], i);
-					break;
 				case 'CHILDEXEMPTION':
 					fields = me.createNumberFieldForDetriot(paramsList[i], i);
 					break;
 				case 'TOTALEXEMPTIONS':
 					fields = me.createNumberFieldForTotalExempt(paramsList[i], i);
 					break;
-
+				case 'TOTAL_ALLOWANCE_VALUE':
+					if(selectedState == "IA" && parameterType == "TOTALALLOWANCES"){
+						displayFieldValues = paramsList[i];
+						fields = me.createDisplayField(paramsList[i], i);
+					} else {
+						fields = me.createNumberField(paramsList[i], i);
+					}
+					break;
 				default:
 					//console.log('REPORT PARAMETER NOT FOUND!');
 					break;
