@@ -3,6 +3,7 @@ package com.capspay.controller.rules;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.apache.commons.lang.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
+import com.capspay.dao.common.CommonDao;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.FringeRuleComboDto;
@@ -35,6 +37,8 @@ public class FringeRuleController extends ErrorHandlingController {
 	
 	@Autowired
 	FringeRuleLineService fringeRuleLineService;
+	@Autowired
+	CommonDao CommonDao;
 
 	/**
 	 * get all FringeRule list of setup section
@@ -108,7 +112,7 @@ public class FringeRuleController extends ErrorHandlingController {
 		return fringeRuleDto;
 
 		}catch(Exception e){
-		commonDao.saveAPILog(methodName,"Exception", "Exception Message : "+ExceptionUtils.getStackTrace(e),"");
+		CommonDao.saveAPILog(methodName,"Exception", "Exception Message : "+ ExceptionUtils.getStackTrace(e),"");
 		throw e;
 		}
 		
