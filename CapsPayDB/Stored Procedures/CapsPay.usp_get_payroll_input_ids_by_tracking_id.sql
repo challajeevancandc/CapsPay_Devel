@@ -242,7 +242,8 @@ AS
                 IIF(ISNULL(emp.ssn,'')='',ISNULL(emp.fedId,''),ISNULL(emp.ssn,'')) AS ssn,
                 emp.lastName,
                 emp.firstName,
-                NULL
+                NULL,
+				NULL
             FROM
                 #tmp t
                 CROSS APPLY
