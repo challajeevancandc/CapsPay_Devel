@@ -289,7 +289,7 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		return invoiceNumberSageExportDtos;
 	}
 
-	List<FileDataVO> getDeleteProjectFMSOrgDetails(){
+	public List<FileDataVO> getDeleteProjectFMSOrgDetails(){
 		List<FileDataVO> fileVO=new ArrayList<>();
 		fileVO=sessionTemplate.selectList("invoiceSqlMap.getDeleteProjectFMSOrgDetails");
 		return fileVO;
