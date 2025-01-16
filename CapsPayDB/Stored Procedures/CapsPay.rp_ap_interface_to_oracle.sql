@@ -1653,7 +1653,7 @@ EXECUTE @RC = [CapsPay].[rp_ap_interface_to_oracle]
               JOIN   Capspay.Cf_Fee_Type ft (Nolock) ON f.fee_type_id = ft.fee_type_id
                                                         AND ft.is_deleted = 0
                                                         AND ft.description like '%casting%'
-														--AND ft.is_send_to_AR = 1	--CPAY-544
+														AND ft.is_send_to_AP = 1	--CPAY-544
               JOIN   [CapsPay].[Hg_Schedule_Occupation] hsco (Nolock) ON hsco.schedule_occupation_id = f.schedule_occupation_id
                                                                          AND hsco.is_deleted = 0
               JOIN   [CapsPay].[Hg_Schedule] sch (Nolock) ON hsco.schedule_id = sch.schedule_id
