@@ -57,7 +57,7 @@ public class ContractHireLocationController extends ErrorHandlingController {
 		logger.info("ContractHireLocationController -> deleteContractHireLocation");
 		contractHireLocationDto = encodeClassList(new TypeReference<List<ContractHireLocationDto>>(){}, contractHireLocationDto);
 		String deleteStatus=this.contractHireLocationService.deleteContractHireLocation(contractHireLocationDto);
-		return deleteStatus;
+		return escapeHtml(deleteStatus);
 		
 	}
 

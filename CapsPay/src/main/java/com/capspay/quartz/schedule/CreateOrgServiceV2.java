@@ -217,7 +217,7 @@ public class CreateOrgServiceV2 {
 
 			commonDao.saveAPILog(jobType,paramId, "Update org call to FMS for externalId: "+externalId,updatedBy);
 		}
-			commonDao.saveAPILog(jobType,paramId, "Update org call to FMS starts at :"+new Timestamp(new Date().getTime())+"",updatedBy);
+		commonDao.saveAPILog(jobType,paramId, "Update org call to FMS starts at :"+new Timestamp(new Date().getTime())+"",updatedBy);
 
 		HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.CREATE_UPDATE_ORG_URL, input, headers);
 		HttpEntity responseEntity  = httpResponse.getEntity();
@@ -328,7 +328,6 @@ public class CreateOrgServiceV2 {
 		List<GetOrganizationsVO> getOrganizationsVOs = null;
 		ResponseVO responseVO = null;
 		try {
-
 			commonDao.saveAPILog(paramId,jobType, "getOrganizationsByExternalId FMS FMS starts at :"+new Timestamp(new Date().getTime())+"",updatedBy);
 			headers.put("Authorization", "Bearer " + URLEncoder.encode(token));
 			HttpResponse httpResponse = HttpClientUtil.getAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.GET_ORG_LIST_BY_EXTERNAL_ID + "?ExternalId="+externalId, headers);

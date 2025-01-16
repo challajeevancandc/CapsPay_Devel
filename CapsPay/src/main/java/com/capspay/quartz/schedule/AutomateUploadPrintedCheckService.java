@@ -74,14 +74,12 @@ public class AutomateUploadPrintedCheckService {
 				commonDao.saveScheduleJobLog("", "PCHK", "Job triggered for the interval- " + interval);
 				List<OriginalCheckFMSDto> invoiceDetails = commonService.getInvoiceGroupList();
 				//logger.info("invoice list size "+invoiceDetails.size());
-
 				for (OriginalCheckFMSDto invcDtls : invoiceDetails) {
 					String params = StringEscapeUtils.escapeHtml4(invcDtls.getInvoiceGroupId() + "");
 					commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId() + "", "PCHK", "Job triggered for - " + invcDtls.getInvoiceGroupId());
 					String orgnlPrntChkPath = environment.getProperty("FILESERVER_PRNTDCHK_OUTPATH");
 					String fileName = StringEscapeUtils.escapeHtml4(invcDtls.getInvoiceGroupId() + "_Checks.pdf");
 					File checkFile = new File(orgnlPrntChkPath, fileName);
-
 					commonDao.saveScheduleJobLog(invcDtls.getInvoiceGroupId() + "", "PCHK", "File - " + checkFile.getAbsolutePath() + " exists? : " + checkFile.exists());
 
 					if (checkFile.exists()) {

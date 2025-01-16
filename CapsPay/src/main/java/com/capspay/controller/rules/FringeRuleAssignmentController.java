@@ -60,7 +60,7 @@ public class FringeRuleAssignmentController extends ErrorHandlingController {
 		logger.info("fringeRuleAssignmentController -> deleteFringeRuleAssignment");
 		fringeRuleAssignmentDto = encodeClassList(new TypeReference<List<FringeRuleAssignmentDto>>(){}, fringeRuleAssignmentDto);
 		String deleteStatus=this.fringeRuleAssignmentService.deleteFringeRuleAssignment(fringeRuleAssignmentDto);
-		return deleteStatus;
+		return escapeHtml(deleteStatus);
 		
 	}
 	

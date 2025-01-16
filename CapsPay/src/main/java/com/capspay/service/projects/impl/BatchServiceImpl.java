@@ -9,6 +9,7 @@ import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.security.UserDao;
 import com.capspay.dao.timecard.ExpenseDao;
+import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.PayrollSourceDto;
@@ -21,10 +22,12 @@ import com.capspay.dto.projects.BatchGrossDefaultHeaderDto;
 import com.capspay.dto.projects.BatchGrossDefaultsDto;
 import com.capspay.dto.projects.BatchLastUpdatedByDto;
 import com.capspay.dto.timecard.BatchFileUploadDto;
+import com.capspay.dto.timecard.TimecardDiffTotalDto;
 import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
 import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.BatchDefault;
 import com.capspay.model.projects.BatchGrossDefaults;
+import com.capspay.model.timecard.TimecardGross;
 import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.FMSUploadUtilVO;
@@ -128,6 +131,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 
 	@Autowired
 	private HourTimecardController hourTimecardController;
+
+	@Autowired
+	private HourTimecardDao hourTimecardDao;
 	
 	@Override
 	public List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType, final Integer isClientUser, final Integer userId) throws Exception {
@@ -210,6 +216,23 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				if (status.equalsIgnoreCase("open")) {
 					//new batch row was inserted, now copy details
 					this.batchDao.copyBatch(batchDto.getBatchId(), batchDto.getBatchIdTo(), batchDto.getUpdateUser());
+					// Updating Paid gross calculation for the new batch
+					List<TimecardDiffTotalDto> timecardDiffTotalList = this.batchDao.getRoudingGrossDetails(batchDto.getBatchIdTo(), batchDto.getUpdateUser());
+					for (TimecardDiffTotalDto objIter : timecardDiffTotalList) {
+						if (objIter.getTotalDiff().compareTo(BigDecimal.ZERO) != 0) {
+							TimecardGross timecardGross = commonDao.getEntityById(TimecardGross.class, objIter.getTimecardGrossId());
+							timecardGross.setUpdateUser(batchDto.getUpdateUser());
+							if ((objIter.getTotalDiff().compareTo(BigDecimal.ZERO) > 0 && objIter.getTotalDiff().compareTo(BigDecimal.ONE) < 0) || (objIter.getTotalDiff().compareTo(BigDecimal.ZERO) < 0)) {
+								BigDecimal gross = timecardGross.getGross();
+								BigDecimal adjustedGross = gross.add(objIter.getTotalDiff());
+								timecardGross.setGross(adjustedGross);
+							}
+							timecardGross.setUpdateDatetime(new Date());
+							commonDao.saveAPILog("saveOrUpdateBatch", "saveOrUpdateBatch", "Updating G_gross for the TimecardGross Id : "+objIter.getTimecardGrossId(), batchDto.getUpdateUser() + "");
+							hourTimecardDao.saveOrUpdateTimecardGross(timecardGross);
+						}
+					}
+
 				} else {
 					batchDto.setUpdateCount(-1);
 					batchDto.setMessage("Error: You cannot copy timecards into a batch that is not Open");

@@ -22,6 +22,8 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -35,6 +37,7 @@ import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.poi.util.IOUtils;
+import org.jfree.util.Log;
 import org.json.simple.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -1015,16 +1018,19 @@ public class GtnController  extends ErrorHandlingController {
 	public @ResponseBody
 	void downloadFileInDisk(String fileName,String requestFrom ,Long eorId,HttpServletResponse response) throws Exception {
 		logger.info("Inside  downloadFileInDrive");
-
 		if(fileName == null || fileName.isEmpty()) {
 			throw new Exception("Invalid request");
 		}
+		String regex = ".*\\d+.*";
+		if (!fileName.matches(regex)) {
+			throw new Exception("In valid File");
+		}
 		InputStream inputStream = null;
-		try {
+		try { 
 			File file;
 			if(fileName!=null && fileName.endsWith(".csv") || "btnExportPayrollUploads".equalsIgnoreCase(requestFrom)) {
-				 file = new File(environment.getProperty("MOUNT_PATH")+(eorId!=null && eorId.compareTo(1l) ==0? "caps":"pai")+"/CLIENTDISK", escapeHtml(fileName));
-			}else{
+				file = new File(environment.getProperty("MOUNT_PATH")+(eorId!=null && eorId.compareTo(1l) ==0? "caps":"pai")+"/CLIENTDISK", escapeHtml(fileName));
+			} else {
 				file= new File(environment.getProperty("FILESERVER_OUTPATH"), escapeHtml(fileName));
 			}
 			inputStream = new FileInputStream(file);

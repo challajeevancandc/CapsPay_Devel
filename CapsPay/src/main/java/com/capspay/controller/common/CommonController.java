@@ -496,7 +496,6 @@ public class CommonController extends ErrorHandlingController {
 						putreq.setEntity(entity);
 						CloseableHttpClient httpclient = HttpClients.createDefault();
 						CloseableHttpResponse response = httpclient.execute(putreq);
-
 						int status = response.getStatusLine().getStatusCode();
 						if(status == 200 ) {
 							return true;

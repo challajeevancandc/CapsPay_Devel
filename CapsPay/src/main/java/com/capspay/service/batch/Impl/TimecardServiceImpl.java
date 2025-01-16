@@ -13,6 +13,7 @@ import static com.capspay.utils.HtgConstants.HTG;
 import java.io.File;
 import java.lang.reflect.InvocationTargetException;
 import java.math.BigDecimal;
+import java.net.URLEncoder;
 import java.text.ParseException;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
@@ -1087,7 +1088,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		commonDao.saveAPILog(methodName, "pre-signed url get call", "File ID :"+fileId,"");
 		try {
 			headers.put("Abp.TenantId", environment.getProperty("IPCP_TENANT_ID") );
-			headers.put("Authorization", "Bearer " + authResponse.getAccessToken());
+			headers.put("Authorization", "Bearer " + URLEncoder.encode(authResponse.getAccessToken()));
 			HttpResponse httpResponse = HttpClientUtil.getAPI(environment.getProperty("IPCP_BASE_URL") + URLConstants.GET_IPCP_PRE_SIGNED_URL + "?incomingFileDetailId="+fileId + "&expirationHours=24", headers);
 			if(httpResponse == null) {
 				throw new Exception("IPCP: presignedurl get call response is null");
@@ -1165,7 +1166,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			httpPost.setHeader("Abp.TenantId", environment.getProperty("IPCP_TENANT_ID"));
 			httpPost.setHeader("Accept", "*/*");
 	        httpPost.setHeader("Content-type", "application/json");
-			httpPost.addHeader("Authorization", "Bearer " + authResponse.getAccessToken());
+			httpPost.addHeader("Authorization", "Bearer " + URLEncoder.encode(authResponse.getAccessToken()));
 			
 			JSONObject jsonObj = new JSONObject();
 			jsonObj.put("packageTrackingId", packageTrackingId);
