@@ -290,7 +290,7 @@ BEGIN
                 ON dedtype.Deduction_Type_Id = tcded.Deduction_Type_Id
                    AND dedtype.Is_Deleted = 0
 				   AND dedtype.Deduction_Type LIKE 'WIRE%' 
-				   AND dedtype.Deduction_Type!='WIREFEE'
+				   AND ISNULL(dedtype.Deduction_Type,'')!='WIREFEE'
         WHERE ps.Invoice_Group_Id >= @P_Invoice_Group_Id_From
               AND ps.Invoice_Group_Id <= @P_Invoice_Group_Id_To
               AND ps.Is_Deleted = 0;
@@ -344,7 +344,7 @@ BEGIN
                 ON dedtype.Deduction_Type_Id = tcded.Deduction_Type_Id
                    AND dedtype.Is_Deleted = 0
 				   AND dedtype.Deduction_Type LIKE 'WIRE%' 
-				   AND dedtype.Deduction_Type!='WIREFEE'
+				   AND ISNULL(dedtype.Deduction_Type,'')!='WIREFEE'
         WHERE ig.Eor_Id = @P_Eor
               AND
               (
