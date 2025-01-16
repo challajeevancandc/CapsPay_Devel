@@ -27,6 +27,7 @@ import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.model.timecard.TimecardHeaderTrackingKeys;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -173,6 +174,9 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	@Override
 	public TimecardGross saveOrUpdateTimecardGross(TimecardGross timecardGross) {
 		logger.info("HourTimecardDaoImpl -> saveOrUpdateTimecardGross");
+		if (timecardGross.getCreatedOn() == null) {
+			timecardGross.setCreatedOn(new Date());
+		}
 		timecardGross =  entityManager.merge(timecardGross);
 		entityManager.flush();
 		return timecardGross;
