@@ -750,6 +750,10 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				    	if(tcg.getIsUsage() == null) {
 				    		tcg.setIsUsage(0);
 				    	}
+
+						if(tcg.getCreatedOn() == null) {
+							tcg.setCreatedOn(new Date());
+						}
 						
 				    	if (tcg.getMultiplier() != null && tcg.getMultiplier().compareTo(BigDecimal.ZERO) != 0) {
 				    		tcg = timecardDao.saveOrUpdateTimecardGross(tcg);

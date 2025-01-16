@@ -276,13 +276,13 @@ public class TimecardGross implements Serializable {
 	private Integer locationId;
 
 	@Column(name = "Is_Split")
-	private Integer isSplit;
+	private Integer isSplit = 0;
 
 	@Column(name = "Is_Pay_Type_Sick_Time_Accrual")
-	private Integer isPayTypeSickTimeAccrual;
+	private Integer isPayTypeSickTimeAccrual = 0;
 
 	@Column(name = "is_worked_hours")
-	private Integer isWorkedHours;
+	private Integer isWorkedHours = 0;
 	
 	@Column(name = "G_Pension_Gross")
 	private BigDecimal pensionGross;
@@ -297,13 +297,13 @@ public class TimecardGross implements Serializable {
 	private Date createdOn;
 
 	@Column(name = "Is_Sick_Pay")
-	private Integer isSickPay;
+	private Integer isSickPay = 0;
 
 	@Column(name = "Is_Meal_Penalty")
-	private Integer isMealPenalty;
+	private Integer isMealPenalty = 0;
 
 	@Column(name = "Is_Nondiscretionary")
-	private Integer isNondiscretionary;
+	private Integer isNondiscretionary = 0;
 
 	public Integer getIsCfwtExempt() {
 		return isCfwtExempt;
