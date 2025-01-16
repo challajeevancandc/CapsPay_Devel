@@ -2133,7 +2133,7 @@ GO
                                                             AND billing.is_deleted = 0
       LEFT JOIN  [CapsPay].Cf_Fee_Type feeType  (NOLOCK) ON billing.fee_type_id = feeType.fee_type_id
                                                 AND feeType.is_deleted = 0
-												--AND feeType.is_send_to_AR = 1	--CPAY-544
+												AND feeType.is_send_to_AR = 1	--CPAY-544
       LEFT JOIN  [CapsPay].Pr_Gl_Acct gl  (NOLOCK) ON feeType.glacct_id = gl.glacct_id
                                           AND gl.is_deleted = 0
       LEFT JOIN  [CapsPay].Su_Lookup lu  (NOLOCK) ON lu.lookup_name = 'RATE_TYPE'
@@ -2225,7 +2225,7 @@ GO
                                                             AND billing.is_deleted = 0
       LEFT JOIN  [CapsPay].Cf_Fee_Type feeType  (NOLOCK) ON billing.fee_type_id = feeType.fee_type_id
                                                 AND feeType.is_deleted = 0
-												--AND feeType.is_send_to_AR = 1	--CPAY-544
+												AND feeType.is_send_to_AR = 1	--CPAY-544
       LEFT JOIN  [CapsPay].Pr_Gl_Acct gl  (NOLOCK) ON feeType.glacct_id = gl.glacct_id
                                           AND gl.is_deleted = 0
       LEFT JOIN  [CapsPay].Su_Lookup lu  (NOLOCK) ON lu.lookup_name = 'RATE_TYPE'
@@ -2317,7 +2317,7 @@ GO
                                                      AND billing.is_deleted = 0
       LEFT JOIN  [CapsPay].Cf_Fee_Type feeType  (NOLOCK) ON billing.fee_type_id = feeType.fee_type_id
                                                 AND feeType.is_deleted = 0
-												--AND feeType.is_send_to_AR = 1	--CPAY-544
+												AND feeType.is_send_to_AR = 1	--CPAY-544
       INNER JOIN [CapsPay].Cl_Project proj  (NOLOCK) ON batch.project_id = proj.project_id
                                             AND proj.is_deleted = 0
       INNER JOIN [CapsPay].[Pr_Gl_Acct] gl  (NOLOCK) ON feetype.glacct_id = gl.glacct_id
@@ -2415,7 +2415,7 @@ GO
 									AND tcg.is_deleted = 0
 	  INNER JOIN [CapsPay].Cf_Fee_Type ft (NOLOCK) on f.fee_type_id = ft.fee_type_id
 								    AND ft.is_deleted = 0
-									--AND ft.is_send_to_AR = 1	--CPAY-544
+									AND ft.is_send_to_AR = 1	--CPAY-544
 									AND (ISNULL(ft.caps_sw_rate, 0) != 0 OR ISNULL(ft.pai_sw_rate, 0) != 0)
       INNER JOIN [CapsPay].[Pr_Gl_Acct] gldb  (NOLOCK) ON ft.[Debit_Glacct_Id] = gldb.glacct_id
                                               AND gldb.is_deleted = 0
@@ -2688,7 +2688,7 @@ GO
                                                             AND billing.is_deleted = 0
       LEFT JOIN  [CapsPay].Cf_Fee_Type ft  (NOLOCK) ON billing.fee_type_id = ft.fee_type_id
                                                 AND ft.is_deleted = 0
-												--AND ft.is_send_to_AR = 1	--CPAY-544
+												AND ft.is_send_to_AR = 1	--CPAY-544
       LEFT JOIN  [CapsPay].Pr_Gl_Acct gl  (NOLOCK) ON ft.glacct_id = gl.glacct_id
                                           AND gl.is_deleted = 0
 		LEFT JOIN [CapsPay].Hg_Schedule_Occupation hso (Nolock) ON billing.schedule_occupation_id = hso.schedule_occupation_id
@@ -2769,7 +2769,7 @@ GO
 															AND ISNULL(cf.Rebate_Rate, 0) != 0
       LEFT JOIN  [CapsPay].Cf_Fee_Type feeType  (NOLOCK) ON billing.fee_type_id = feeType.fee_type_id
                                                 AND feeType.is_deleted = 0
-												--AND feeType.is_send_to_AR = 1	--CPAY-544
+												AND feeType.is_send_to_AR = 1	--CPAY-544
       -- LEFT JOIN  [CapsPay].Pr_Gl_Acct gl  (NOLOCK) ON feeType.glacct_id = gl.glacct_id
       --                                    AND gl.is_deleted = 0
       --LEFT JOIN  [CapsPay].Pr_Gl_Acct gl_rebate_debit  (NOLOCK) ON feeType.[Rebate_Debit_Glacct_Id] = gl_rebate_debit.glacct_id
