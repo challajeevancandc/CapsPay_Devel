@@ -203,6 +203,10 @@ public class GtnController  extends ErrorHandlingController {
 	public PreInvoiceAuditDto performPreInvoice(Long batchId, Integer updateUser) throws Exception {
 		// preInvoiceAuditService.updateTimecardGrossDefaults(batchId); 
 		int isPensionAdjustment = 0;
+		boolean checkForArriavlDate = gtnService.arrivalDateValidation(batchId);
+		if(checkForArriavlDate) {
+			throw new Exception("Cannot approve batch. Batch cannot be empty for Submitted Date and Time OR Arrival Date and Time fields");
+		}
 		isPensionAdjustment = preInvoiceAuditService.getPositiveTimecardsByBatch(batchId);
 		PreInvoiceAuditDto preInvoice = null;
 		String batchType = timecardService.getBatchTypeByBatchId(batchId);
@@ -854,7 +858,10 @@ public class GtnController  extends ErrorHandlingController {
 		String batchStatus = timecardService.getBatchStatus(batchId); // batchdto
 		List<ApproveBatchDto> errorList = new ArrayList<ApproveBatchDto>();
 		List<String> returnErrorList = new ArrayList<String>();
-		
+		boolean checkForArriavlDate = gtnService.arrivalDateValidation(batchId);
+		if(checkForArriavlDate) {
+			throw new Exception("Cannot approve batch. Batch cannot be empty for Submitted Date and Time OR Arrival Date and Time fields");
+		}
 		String batchType = timecardService.getBatchTypeByBatchId(batchId);
 		
 		if(batchStatus!=null && batchStatus.equals("Approved")) {
