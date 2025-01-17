@@ -1,7 +1,10 @@
+DROP TABLE IF EXISTS #countrycurrency;
+DROP TABLE IF EXISTS #countrycode;
 --STEP 1
 -- Execute this first query till line no. 984
 
-DECLARE @json NVARCHAR(MAX)='[
+DECLARE @json NVARCHAR(MAX)
+    = N'[
     {
         "country": "Afghanistan",
         "currency_code": "AFN"
@@ -1002,21 +1005,27 @@ DECLARE @json NVARCHAR(MAX)='[
         "country": "Saint Barthelemy",
         "currency_code": "EUR"
     }
-]'
- 
- 
-SELECT *
-INTO countrycurrency
-FROM OPENJSON(@json)
-WITH (country VARCHAR(200) '$.country',
-currencycode VARCHAR(200) '$.currency_code')
+]';
+
+
+SELECT
+     *
+INTO #countrycurrency
+FROM
+     OPENJSON(@json)
+         WITH
+             (
+                 country VARCHAR(200) '$.country',
+                 currencycode VARCHAR(200) '$.currency_code'
+             );
 
 
 
 --STEP 2
 -- Execute this below query till line no. 1979
- 
-DECLARE @json NVARCHAR(MAX)='[
+
+DECLARE @json2 NVARCHAR(MAX)
+    = N'[
     {
         "country": "Afghanistan",
         "abbreviation": "AF"
@@ -2025,23 +2034,44 @@ DECLARE @json NVARCHAR(MAX)='[
         "country": "Saint Barthelemy",
         "abbreviation": "BL"
     }
-]'
- 
- 
-SELECT *
-INTO countrycode
-FROM OPENJSON(@json)
-WITH (country VARCHAR(200) '$.country',
-abbreviation VARCHAR(200) '$.abbreviation')
+]';
+
+
+SELECT
+     *
+INTO #countrycode
+FROM
+     OPENJSON(@json2)
+         WITH
+             (
+                 country VARCHAR(200) '$.country',
+                 abbreviation VARCHAR(200) '$.abbreviation'
+             )
 
 --STEP 3
 -- execute this below query
 
-;WITH cte
-AS(
-SELECT cc.country,cc.currencycode,cd.abbreviation
-FROM countrycurrency cc
-JOIN countrycode cd ON cc.country=cd.country)
-Update isocc SET isocc.Currency_Code = cte.currencyCode
-FROM CapsPay.Sys_Iso_Country isocc
-LEFT JOIN cte ON cte.abbreviation = isocc.Iso 
+;
+WITH cte
+AS (   SELECT
+               cc.country,
+               cc.currencycode,
+               cd.abbreviation
+       FROM
+               #countrycurrency cc
+           JOIN
+               #countrycode     cd
+                   ON cc.country = cd.country)
+--SELECT * FROM cte
+
+--SELECT * FROM #countrycode WHERE country='canada'
+
+UPDATE
+        isocc
+SET
+        isocc.Currency_Code = cte.currencyCode
+FROM
+        CapsPay.Sys_Iso_Country isocc
+    LEFT JOIN
+        cte
+            ON cte.abbreviation = isocc.Iso;
