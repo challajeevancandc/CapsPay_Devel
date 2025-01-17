@@ -228,4 +228,7 @@ public interface EorEmployeeDao {
 	Integer checkDeductionInUse(EorEmployeeDeductionDto eorEmployeeDeductionDto);
 
 	public EorEmployeeMaster getEmployeeNameDetailsBySsn(String ssn);
+
+	EorEmployeeClientRehire getEorEmployeeClientRehireData(Integer clientId, Integer eorEmployeeId);
+
 }

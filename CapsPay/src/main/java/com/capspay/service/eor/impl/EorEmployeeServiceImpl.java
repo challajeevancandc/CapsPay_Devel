@@ -6400,4 +6400,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				+ ApplicationConstants.STR_COMMA_SPACE + eorEmployeeDataDto.getpZip());
 		return avd;
 	}
+
+	@Override
+	public EorEmployeeClientRehire getEorEmployeeClientRehireData(Integer clientId, Integer eorEmployeeId) {
+		EorEmployeeClientRehire eorEmployeeClientRehire = eorEmployeeDao.getEorEmployeeClientRehireData(clientId, eorEmployeeId);
+		return eorEmployeeClientRehire;
+	}
 }

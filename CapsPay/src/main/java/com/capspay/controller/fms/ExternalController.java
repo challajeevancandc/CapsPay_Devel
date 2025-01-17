@@ -5196,4 +5196,65 @@ public class ExternalController extends ErrorHandlingController {
         }
         return unionResponse;
     }
+    @RequestMapping(value = "/externalController/saveOrUpdateEorEmployeeClientRehire", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody
+    EorEmployeeClientRehire saveOrUpdateEorEmployeeClientRehire(@RequestBody Map<String, Object> input) throws Exception {
+        EorEmployeeClientRehire eorEmployeeClientRehire = new EorEmployeeClientRehire();
+        PayrollInput payrollInputData = new PayrollInput();
+        Map<String, Object> response = new HashMap<>();
+        ObjectMapper mapper = new ObjectMapper();
+        try {
+            if("".equals(CommonUtil.nullCheck((String) input.get("source"))) || input.get("clientId")==null || input.get("eorEmployeeId")==null || input.get("terminationDate")==null || input.get("updateUser")==null){
+                throw new Exception("Invalid request parameters");
+            }else {
+                if (!SourceUtil.checkSource((String) input.get("source"))) {
+                    throw new Exception("Invalid Source");
+                }
+                eorEmployeeClientRehire = eorEmployeeService.getEorEmployeeClientRehireData((Integer) input.get("clientId"), (Integer) input.get("eorEmployeeId"));
+                payrollInputData.setPayrollInputSource(CommonUtil.nullCheck(eorEmployeeClientRehire.getSource()));
+                payrollInputData.setPayrollInputType("saveOrUpdateEorEmployeeClientRehire");
+                payrollInputData.setIsErrored(0);
+                payrollInputData.setIsProcessed(0);
+
+                if (eorEmployeeClientRehire.getEorEmployeeClientRehireId() != null){
+                    if (eorEmployeeClientRehire.getClientTermDate1() == null) {
+                        eorEmployeeClientRehire.setClientTermDate1((String) input.get("terminationDate"));
+                    } else if (eorEmployeeClientRehire.getClientTermDate2() == null) {
+                        eorEmployeeClientRehire.setClientTermDate2((String) input.get("terminationDate"));
+                    }
+                } else {
+                    eorEmployeeClientRehire.setClientId((Integer) input.get("clientId"));
+                    eorEmployeeClientRehire.setEorEmployeeId((Integer) input.get("eorEmployeeId"));
+                    eorEmployeeClientRehire.setClientTermDate1((String) input.get("terminationDate"));
+                }
+                if(!"".equals(CommonUtil.nullCheck((String) input.get("rehireDate")))){
+                    eorEmployeeClientRehire.setRehireDate((String) input.get("rehireDate"));
+                }
+                if(!"".equals(CommonUtil.nullCheck((String) input.get("clientHireDate")))){
+                    eorEmployeeClientRehire.setClientHireDate((String) input.get("clientHireDate"));
+                }
+                eorEmployeeClientRehire.setUpdateDatetime(new Date());
+                eorEmployeeClientRehire.setDeleted(0);
+                eorEmployeeClientRehire.setSource((String) input.get("source"));
+                eorEmployeeClientRehire.setUpdateUser((Integer) input.get("updateUser"));
+                payrollInputData.setPayrollInput(mapper.writeValueAsString(eorEmployeeClientRehire));
+                payrollInputData.setPayrollInputSource(CommonUtil.nullCheck(eorEmployeeClientRehire.getSource()));
+                payrollInputData = payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, CommonUtil.nullCheck(eorEmployeeClientRehire.getUpdateUser()));
+                eorEmployeeClientRehire = eorEmployeeDao.saveOrUpdateEorEmployeeClientRehire(eorEmployeeClientRehire);
+                response.put("isSuccess", 1);
+                response.put("message", "Eor Employee Client Rehire data successfully ");
+                payrollInputData.setIsProcessed(1);
+                payrollInputData.setPayrollInputSent(mapper.writeValueAsString(response));
+                payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, (Integer) input.get("updateUser"));
+                return eorEmployeeClientRehire;
+            }
+        } catch (Exception e) {
+            response.put("isSuccess", 0);
+            response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+            payrollInputData.setIsErrored(1);
+            payrollInputData.setPayrollInputSent(mapper.writeValueAsString(response));
+            payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, (Integer) input.get("updateUser"));
+            throw e;
+        }
+    }
 }
