@@ -137,6 +137,4 @@ public interface GtnService {
 	
 	void calculateHandlingFeeByTimecard(Long invoiceGroupId) throws Exception;
 
-
-	boolean arrivalDateValidation(Long batchId) throws Exception;
 }
