@@ -1221,15 +1221,4 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			throw e;
 		}
 	}
-
-	@Override
-	public boolean arrivalDateValidation(Long batchId) throws Exception {
-		Batch batch = getEntityById(Batch.class, batchId);
-		if (batch.getBatchStatus().equalsIgnoreCase("Approved")) {
-			if("".equals(CommonUtil.nullCheck(batch.getArrivalDate())) || "".equals(CommonUtil.nullCheck(batch.getArrivalTime()))){
-				return true;
-			}
-		}
-		return false;
-	}
 }
