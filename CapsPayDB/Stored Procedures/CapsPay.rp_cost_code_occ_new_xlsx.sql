@@ -5944,9 +5944,9 @@ SET
             RETURN;
 			Select
             --caggregate,
-                   batch_number,
-                   invoice_number,
-                    client_name,
+                   ISNULL(batch_number,''),
+                    ISNULL(invoice_number,''),
+                    ISNULL(client_name,''),
                    -- tk1_name,
                    -- tk2_name,
                    --tk3_name,
@@ -5957,16 +5957,16 @@ SET
                    --tk8_name,
                    --tk9_name,
                    --tk10_name,
-                   project_name,
-                   job_number,
+                    ISNULL(project_name,''),
+                    ISNULL(job_number,''),
                    invoice_date,
                    --min_invoice_work_date,
                    --max_invoice_work_date,
                    work_date_first,
                    work_date_last,
                    --cost_code,
-                   tk1_val,
-                   tk2_val,
+                    ISNULL(tk1_val,''),
+                    ISNULL(tk2_val,''),
                    --tk3_val,
                    --tk4_val,
                    --tk5_val,
@@ -5975,11 +5975,11 @@ SET
                    --tk8_val,
                    --tk9_val,
                    --tk10_val,
-                  IIF(REPLACE(occupation,'(',' -') LIKE '% -%' OR occupation LIKE '%- %', SUBSTRING(occupation,0,CHARINDEX(' -', REPLACE(occupation,'(','-'))),occupation)  AS  occupation,
-                   union_name,
-                   is_corp,
-                   employee_name,
-                   social_security,
+                   ISNULL(IIF(REPLACE(occupation,'(',' -') LIKE '% -%' OR occupation LIKE '%- %', SUBSTRING(occupation,0,CHARINDEX(' -', REPLACE(occupation,'(','-'))),occupation) ,'') AS  occupation,
+                    ISNULL(union_name,''),
+                   ISNULL(is_corp,0),
+                   ISNULL(employee_name,''),
+                   ISNULL(social_security,''),
                    regular_unit,
                    regular_amount,
                    overtime_unit,
@@ -6011,15 +6011,15 @@ SET
                    linetotal,
                    eff_rate_numerator,
                    eff_rate_denominator,
-                   lbilldedu,
-                   ccattype,
-                   ccatdesc,
-                   cpono,
-                   ccustprdno,
-                   cprddesc,
-                   ccostdesc,
-                   cempyco,
-                   cfedid
+                   ISNULL(lbilldedu,0),
+                    ISNULL(ccattype,''),
+                    ISNULL(ccatdesc,''),
+                    ISNULL(cpono,''),
+                    ISNULL(ccustprdno,''),
+                    ISNULL(cprddesc,''),
+                    ISNULL(ccostdesc,''),
+                    ISNULL(cempyco,''),
+                    ISNULL(cfedid,'')
                    --logo_path,
                    --eor_name,
                    --user_name,
@@ -6043,22 +6043,22 @@ SET
             ELSE
              
                  --SELECT *
-				  SELECT 
-					batch_number,
-					invoice_number,
-					client_name,
-					project_name,
-					job_number,
+				 SELECT
+					ISNULL(batch_number,''),
+                    ISNULL(invoice_number,''),
+                    ISNULL(client_name,''),
+                    ISNULL(project_name,''),
+                    ISNULL(job_number,''),
 					invoice_date,
                    work_date_first,
                    work_date_last,
-                   tk1_val,
-                   tk2_val,              
-                  IIF(REPLACE(occupation,'(',' -') LIKE '% -%' OR occupation LIKE '%- %', SUBSTRING(occupation,0,CHARINDEX(' -', REPLACE(occupation,'(','-'))),occupation)  AS  occupation,
-                   union_name,
-                   is_corp,
-                   employee_name,
-                   social_security,
+                    ISNULL(tk1_val,''),
+                    ISNULL(tk2_val,''),
+                   ISNULL(IIF(REPLACE(occupation,'(',' -') LIKE '% -%' OR occupation LIKE '%- %', SUBSTRING(occupation,0,CHARINDEX(' -', REPLACE(occupation,'(','-'))),occupation) ,'') AS  occupation,
+                    ISNULL(union_name,''),
+                   ISNULL(is_corp,0),
+                   ISNULL(employee_name,''),
+                   ISNULL(social_security,''),
                    regular_unit,
                    regular_amount,
                    overtime_unit,
@@ -6086,31 +6086,15 @@ SET
                    linetotal,
                    eff_rate_numerator,
                    eff_rate_denominator,
-                   lbilldedu,
-                   ccattype,
-                   ccatdesc,
-                   cpono,
-                   ccustprdno,
-                   cprddesc,
-                   ccostdesc,
-                   cempyco,
-                   cfedid
-			 
-				  
-					
-				 
-				  
-				
-				  
-								   
-								  
-						   
-										 
-																																														   
-							  
-						   
-								 
-								   
+                   ISNULL(lbilldedu,0),
+                    ISNULL(ccattype,''),
+                    ISNULL(ccatdesc,''),
+                    ISNULL(cpono,''),
+                    ISNULL(ccustprdno,''),
+                    ISNULL(cprddesc,''),
+                    ISNULL(ccostdesc,''),
+                    ISNULL(cempyco,''),
+                    ISNULL(cfedid,'')    
                   FROM   #tresult
                   ORDER  BY
                     caggregate,
