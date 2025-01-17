@@ -880,6 +880,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == false){
 					Helper.showMessage(" ", "Pre-invoice run submitted - when processing is completed the batch will appear in the Pre-Invoice screen.", btn, Ext.MessageBox.ALERT);
 				}
+
 				var textTitle = me.lookupReference('titleInfo').html;
 				me.lookupReference('titleInfo').setText(textTitle + "<span class='required-cls'>< / RUNNING</span>");
 				var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchId');
@@ -981,7 +982,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			},
 			failure : function(response) {
 				if (response.responseText) {
+					var titleElement = me.lookupReference('titleInfo');
+					var textTitle = titleElement.html;
+					var updatedText = textTitle.replace(/<span class='required-cls'>.*?<\/span>/, '');
+					titleElement.setHtml(updatedText);
 					Ext.Msg.alert('Error', response.responseText);
+					me.lookupReference('bottomToolbar').setDisabled(false);
+					me.onRefreshBtnClick();
 				} else {
 					// Ext.Msg.alert('Whoops', 'Something wrong happened!');
 				}
@@ -3836,6 +3843,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							Ext.MessageBox.hide();
 							if (ex.Message) {
 								Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+								me.onRefreshBtnClick();
 							}
 
 						}
@@ -3850,7 +3858,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			},
 			failure : function(response) {
 				if (response.responseText) {
+					var titleElement = me.lookupReference('titleInfo');
+					var textTitle = titleElement.html;
+					var updatedText = textTitle.replace(/<span class='required-cls'>.*?<\/span>/, '');
+					titleElement.setHtml(updatedText);
 					Ext.Msg.alert('Error', response.responseText);
+					me.lookupReference('bottomToolbar').setDisabled(false);
 				} else {
 				}
 			}
