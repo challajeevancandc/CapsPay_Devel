@@ -1275,7 +1275,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.lookupReference('totalGrossAmount').setValue(total.toFixed(2));
 		var paidGross = me.lookupReference('paidGrossField').getValue();
 		if (paidGross != null && parseFloat(paidGross) > 0 && isDeletedFlow != true && paidGross == total.toFixed(2)) {
-			me.calcGrossforLine(false);
+			// me.calcGrossforLine(false);
 		}
 	},
 
@@ -3286,7 +3286,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			hourcardGross.set('payRate', calcRate);
 			hourcardGross.set('calcPayRate', calcRate);
 			hourcardGross.set('hourlyPayRate', calcRate);
-			var payAmount = (calcRate * scale * 8).toFixed(4);
+			var payAmount = (calcRate * scale * 8).toFixed(2);
 			hourcardGross.set('payAmount', payAmount);
 			total = total + parseFloat(payAmount);
 			hourcardGross.commit();
@@ -3307,7 +3307,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			var record = hourcardGrossStoreItems[i].data;
 			grossMultiplierScales = grossMultiplierScales + parseFloat(record.scale);
 		}
-		var calcRate = (paidGross / (grossMultiplierScales * 8)).toFixed(4);
+		var calcRate = (paidGross / (grossMultiplierScales * 8)).toFixed(2);
 		return calcRate;
 },onCopyEntrieBtnClick : function (selectedRecord){
 		var me = this;
