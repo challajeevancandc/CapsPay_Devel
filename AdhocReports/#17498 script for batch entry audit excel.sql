@@ -176,7 +176,7 @@ BEGIN
                tcg.G_Gross AS pay_amount,
 			   proj_loc.Zip,
 			   tcg.Pay_Type_Id,
-			   tcg.Union_Id
+			   ax.Union_Id
         FROM CapsPay.Tc_Timecard_Header tch
             INNER JOIN #beakeys
                 ON #beakeys.timecard_header_id = tch.Timecard_Header_Id
@@ -199,6 +199,9 @@ BEGIN
             INNER JOIN CapsPay.Su_Location loc
                 ON loc.Location_Id = COALESCE(tcg.Location_Id, tch.Location_Id)
                    AND loc.Is_Deleted = 0
+           INNER JOIN CapsPay.Ax_Union_Local ax
+		   ON ax.Union_Local_Id = ISNULL(tcg.Union_Local_Id,tch.Union_Local_Id)
+		   and ax.Is_Deleted=0
         WHERE tch.Is_Deleted = 0 
         --Hourcard expenses with timecard day is null
         UNION ALL
@@ -218,7 +221,7 @@ BEGIN
                tcg.G_Gross AS pay_amount,
 			   proj_loc.Zip,
 			   tcg.Pay_Type_Id,
-			   tcg.Union_Id
+			   ax.Union_Id
         FROM CapsPay.Tc_Timecard_Header tch
             INNER JOIN CapsPay.vw_Tc_Timecard_Gross tcg
                 ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
@@ -235,6 +238,9 @@ BEGIN
             INNER JOIN CapsPay.Su_Location loc
                 ON loc.Location_Id = COALESCE(tcg.Location_Id, tch.Location_Id)
                    AND loc.Is_Deleted = 0
+		   INNER JOIN CapsPay.Ax_Union_Local ax
+		   ON ax.Union_Local_Id = ISNULL(tcg.Union_Local_Id,tch.Union_Local_Id)
+		   and ax.Is_Deleted=0
         WHERE tch.Is_Deleted = 0
               AND tcg.Timecard_Day_Id IS NULL
         --Expenses
@@ -378,8 +384,7 @@ BEGIN
              COALESCE(tcga.Tk1_Val, Tcg.Tk1_Val, ''),
              concat(COALESCE(tcg.pay_type_code, pt.pay_type), ' - ', pt.[description]),
 				 COALESCE(tcga.Split_Hours, Tcg.pay_units, 0),
-             Tcg.calc_rate,
-			 Tcg.Union_Id;
+             Tcg.calc_rate
 			 
 
 			UPDATE bkt
