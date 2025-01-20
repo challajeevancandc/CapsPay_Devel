@@ -177,7 +177,7 @@ public class TimecardController extends ErrorHandlingController {
 		logger.info("TimecardController -> auditReport");
 		final Map<String, String> result = timecardService.auditReport(batchId, isOnlyFlagged);
 		if (!result.containsKey("ERROR") && result.containsKey("reportName")) {
-			final File report = submitReportService.displayReport(result.get("reportName"), userId, response);
+			final File report = submitReportService.displayReport(result.get("reportName"), userId,null,null,null, response);
 			return new FileSystemResource(report);
 		}
 		throw new Exception("Error generating Audit Report : " + result.get("ERROR"));
@@ -280,7 +280,7 @@ public class TimecardController extends ErrorHandlingController {
 		logger.info("TimecardController -> displayReport");
 		reportName = escapeHtml(reportName);
 		reportName = unescapeHtml(reportName);
-		File report = submitReportService.displayReport(reportName, userId, response);
+		File report = submitReportService.displayReport(reportName, userId,null,null,null, response);
 		return new FileSystemResource(report);
 	}
 	
@@ -802,7 +802,7 @@ public class TimecardController extends ErrorHandlingController {
 			return null;
 		}
 	}
-@RequestMapping(value = "/timecardController/getPossibleEorEmployeeMatchList", method = RequestMethod.GET,headers = "Accept=application/json")
+	@RequestMapping(value = "/timecardController/getPossibleEorEmployeeMatchList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String sscn, int eorId) throws Exception {
 		logger.info("TimecardController -> getPossibleEorEmployeeMatchList");
@@ -819,12 +819,12 @@ public class TimecardController extends ErrorHandlingController {
 			throw e;
 		}
 	}
-	
+
 	@RequestMapping(value = "/timecardController/getWarningListForBatch", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<TimeCardMessageDto> getWarningListForBatch(Long batchId) throws Exception {
 		logger.info("TimecardController -> getWarningListForBatch");
-		
+
 		try {
 			return timecardService.getWarningListForBatch(batchId);
 		} catch (Exception e) {
@@ -1111,7 +1111,11 @@ public class TimecardController extends ErrorHandlingController {
 		try {
 			commonDao.saveAPILog(methodName, "URTF","File Initiated : " +newFileName , CommonUtil.nullCheck(createdBy).toString());
 			timecardService.uploadReviewTimecardFile(newFileName, batchId, createdBy, ApplicationConstants.EMPTY_STRING);
-			final File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), newFileName + ".pdf");
+			String pattern = "^[a-zA-Z0-9_-]*$";
+			if (!newFileName.matches(pattern)){
+				throw new Exception("File name is not Valid");
+			}
+			final File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), escapeHtml(newFileName) + escapeHtml(".pdf"));
 			// Ensure the file is created
 			if (!resultFile.createNewFile()) {
 				throw new IOException("Failed to create new file: " + resultFile.getAbsolutePath());
@@ -1191,21 +1195,22 @@ public class TimecardController extends ErrorHandlingController {
 				if(!result.toString().matches(pattern)){
 					throw new Exception("Invalid file name");
 				}
+
 				URL linkFile = new URL(result);
-				ReadableByteChannel chh = Channels.newChannel(linkFile.openStream());
-				File resFile = new File(directory,fileCreate.getUploadFileName() + ".pdf");
+			    ReadableByteChannel chh = Channels.newChannel(linkFile.openStream());
+			    File resFile = new File(directory,fileCreate.getUploadFileName() + ".pdf");
 				FileOutputStream fos = new FileOutputStream(resFile);
 				fos.getChannel().transferFrom(chh, 0, Long.MAX_VALUE);
 				fos.close();
 				chh.close();
 			}
 			if (filesList.size() > 0) {
-				zipFileName = "TCReview_"+batchId+"_"+ userId + "_" + DateTime.now().toString("yyyyMMddHHmmss") +".zip";
+			    zipFileName = "TCReview_"+batchId+"_"+ userId + "_" + DateTime.now().toString("yyyyMMddHHmmss") +".zip";
 				String pattern = ".*[a-zA-Z].*";
 				if(!zipFileName.matches(pattern)){
 					throw new Exception("Invalid File name");
 				}
-				FileOutputStream fos = new FileOutputStream(environment.getProperty("FILESERVER_OUTPATH") + zipFileName);
+				FileOutputStream fos = new FileOutputStream(escapeHtml(environment.getProperty("FILESERVER_OUTPATH")) + zipFileName);
 				ZipOutputStream zos = new ZipOutputStream(fos);
 				for (int i = 0; i < filesList.size(); i++) {
 					String uploadFileName = filesList.get(i).getUploadFileName()+".pdf";

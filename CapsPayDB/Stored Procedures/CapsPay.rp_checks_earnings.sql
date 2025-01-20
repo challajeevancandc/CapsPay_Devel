@@ -45,33 +45,36 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings] (@P_Invoice_Group_ID BIGINT,
       ----------------------------------------------------------------------------------------------------
 		CREATE TABLE #tmp_gross_lines1
 		 (
-		 [timecard_gross_id] bigint,
-		 [batch_id] bigint NULL,
-		 [pay_type_id] int NULL,
-		 [location_id] int,
-		 [project_location_id] int,
-		 [timecard_header_id] bigint,
+		 [timecard_gross_id] BIGINT,
+		 [batch_id] BIGINT NULL,
+		 [pay_type_id] INT NULL,
+		 [location_id] INT,
+		 [project_location_id] INT,
+		 [timecard_header_id] BIGINT,
 		 --[pay_type] varchar(20) NULL,
 		 --[Timecard_Expense_Id] int NULL,
-		 [is_expense] bit NULL,
-		 [is_taxable] bit NULL,
-		 [union_id] varchar(20) NULL,
-		 [occ_desc] varchar(255) NULL,
-		 [Work_Start_Date] date NULL,
-		 [Work_End_Date] date NULL,
-		 [work_state] varchar(20) NULL,
-		 [tk1_val] varchar(20) NULL,
-		 [calc_rate] decimal(16, 6) NULL,
-		 [pay_units] decimal(9, 2) NULL,
-		 [pay_amount] decimal(20, 6) NULL,
-		 [pension_hours] decimal(9, 2) NULL,
-		 [scale] decimal(16, 4) NULL,
-		 [pay_sheet_id] bigint NULL,
-		 [is_hide_rate] bit,
+		 [is_expense] BIT NULL,
+		 [is_taxable] BIT NULL,
+		 [union_id] VARCHAR(20) NULL,
+		 [occ_desc] VARCHAR(255) NULL,
+		 [Work_Start_Date] DATE NULL,
+		 [Work_End_Date] DATE NULL,
+		 [work_state] VARCHAR(20) NULL,
+		 [tk1_val] VARCHAR(20) NULL,
+		 [calc_rate] DECIMAL(16, 6) NULL,
+		 [pay_units] DECIMAL(9, 2) NULL,
+		 [pay_amount] DECIMAL(20, 6) NULL,
+		 [pension_hours] DECIMAL(9, 2) NULL,
+		 [scale] DECIMAL(16, 4) NULL,
+		 [pay_sheet_id] BIGINT NULL,
+		 [is_hide_rate] BIT,
 		 [mp1_units] INT,
 		 [mp2_units] INT,
 		 [Pay_Type_Code] VARCHAR(50),
-		 [Is_Show_MP_Table]  BIT
+		 [Is_Show_MP_Table]  BIT,
+		 [Is_Meal_Penalty] BIT,
+		 [client_prod_job_num_id] INT
+
 		 );
 
 		 
@@ -104,7 +107,11 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings] (@P_Invoice_Group_ID BIGINT,
 							 ISNULL(tcg.G_Mp1units,0) AS mp1_units,
 							 ISNULL(tcg.G_Mp2units,0) AS mp2_units,
 							 tcg.Pay_Type_Code,
-							 IIF(un.Union_Id='399' AND IAC.Contract_Id IS NOT NULL ,1,0) AS Is_Show_MP_Table
+
+							 IIF(un.Union_Id='399' AND IAC.Contract_Id IS NOT NULL ,1,0) AS Is_Show_MP_Table,
+							 tcg.Is_Meal_Penalty,
+							 tcg.Client_Prod_Job_Num_Id
+
              FROM            CapsPay.Ps_Pay_Sheet ps 
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id AND tch.is_deleted=0
              INNER JOIN      Capspay.Tc_Timecard_Day tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
@@ -151,7 +158,11 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings] (@P_Invoice_Group_ID BIGINT,
 							 ISNULL(tcg.G_Mp1units,0) AS mp1_units,
 							 ISNULL(tcg.G_Mp2units,0) AS mp2_units,
 							 tcg.Pay_Type_Code,
-							 IIF(un.Union_Id='399' AND IAC.Contract_Id IS NOT NULL ,1,0) AS Is_Show_MP_Table
+
+							 IIF(un.Union_Id='399' AND IAC.Contract_Id IS NOT NULL ,1,0) AS Is_Show_MP_Table,
+							 tcg.Is_Meal_Penalty,
+							 tcg.Client_Prod_Job_Num_Id
+
              FROM            CapsPay.Ps_Pay_Sheet ps 
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
              INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ( NOLOCK ) ON Tcg.timecard_header_id = Tch.timecard_header_id
@@ -197,7 +208,11 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings] (@P_Invoice_Group_ID BIGINT,
 							 0 AS mp1_units,
 							 0 AS mp2_units,
 							 0 AS Pay_Type_Code,
-							 0 AS Is_Show_MP_Table
+
+							 0 AS Is_Show_MP_Table,
+							 0 AS Is_Meal_Penalty,
+							 tce.Client_Prod_Job_Num_Id
+
              FROM            CapsPay.Ps_Pay_Sheet ps 
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
              INNER JOIN      CapsPay.vw_tc_expense tce ( NOLOCK ) ON Tce.timecard_header_id = Tch.timecard_header_id
@@ -241,7 +256,10 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings] (@P_Invoice_Group_ID BIGINT,
 							 0 AS mp1_units,
 							 0 AS mp2_units,
 							 0 AS Pay_Type_Code,
-							 0 AS Is_Show_MP_Table
+							 0 AS Is_Show_MP_Table,
+							 0 AS Is_Meal_Penalty,
+							 null
+
              FROM            CapsPay.Ps_Pay_Sheet ps 
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id AND tch.is_deleted=0
               INNER JOIN      CapsPay.vw_Tc_Other_Pay tco ( NOLOCK ) ON Tco.timecard_header_id = Tch.timecard_header_id
@@ -290,7 +308,11 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings] (@P_Invoice_Group_ID BIGINT,
 							 Isnull(tcg.G_Mp1units,0) AS mp1_units,
 							 Isnull(tcg.G_Mp2units,0) AS mp2_units, 
 							 tcg.Pay_Type_Code AS Pay_Type_Code,
-							 IIF(un.Union_Id='399' AND IAC.Contract_Id IS NOT NULL ,1,0) AS Is_Show_MP_Table
+
+							 IIF(un.Union_Id='399' AND IAC.Contract_Id IS NOT NULL ,1,0) AS Is_Show_MP_Table,
+							 tcg.Is_Meal_Penalty,
+							 tcg.Client_Prod_Job_Num_Id
+
              FROM            CapsPay.Ps_Pay_Sheet ps 
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
              INNER JOIN      Capspay.Tc_Timecard_Day tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
@@ -338,7 +360,11 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings] (@P_Invoice_Group_ID BIGINT,
 							 Isnull(tcg.G_Mp1units,0) AS mp1_units,
 							 Isnull(tcg.G_Mp2units,0) AS mp2_units,
 							 tcg.Pay_Type_Code AS Pay_Type_Code,
-							 IIF(un.Union_Id='399' AND IAC.Contract_Id IS NOT NULL ,1,0) AS Is_Show_MP_Table
+
+							 IIF(un.Union_Id='399' AND IAC.Contract_Id IS NOT NULL ,1,0) AS Is_Show_MP_Table,
+							 tcg.Is_Meal_Penalty,
+							 tcg.Client_Prod_Job_Num_Id
+
              FROM            CapsPay.Ps_Pay_Sheet ps 
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
              INNER JOIN      CapsPay.vw_tc_timecard_gross tcg ( NOLOCK ) ON Tcg.timecard_header_id = Tch.timecard_header_id
@@ -384,7 +410,11 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings] (@P_Invoice_Group_ID BIGINT,
 							 0 AS mp1_units,
 							 0 AS mp2_units,
 							 0 AS Pay_Type_Code,
-							 0 AS Is_Show_MP_Table
+
+							 0 AS Is_Show_MP_Table,
+							 0 AS Is_Meal_Penalty,
+							 tce.Client_Prod_Job_Num_Id
+
              FROM            CapsPay.Ps_Pay_Sheet ps 
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
              INNER JOIN      CapsPay.vw_tc_expense tce ( NOLOCK ) ON Tce.timecard_header_id = Tch.timecard_header_id
@@ -428,7 +458,11 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings] (@P_Invoice_Group_ID BIGINT,
 							 0 AS mp1_units,
 							 0 AS mp2_units,
 							 0 AS Pay_Type_Code,
-							 0 AS Is_Show_MP_Table
+
+							 0 AS Is_Show_MP_Table,
+							 0 AS Is_Meal_Penalty,
+							 null
+
              FROM            CapsPay.Ps_Pay_Sheet ps 
 			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id AND tch.is_deleted=0
               INNER JOIN      CapsPay.vw_Tc_Other_Pay tco ( NOLOCK ) ON Tco.timecard_header_id = Tch.timecard_header_id
@@ -511,7 +545,8 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings] (@P_Invoice_Group_ID BIGINT,
 		   mp2_units INT,
 		   Pay_Type_Code VARCHAR(50),
 		   Is_Show_MP_Table BIT,
-		   zip VARCHAR(10)
+		   zip VARCHAR(10),
+		   Is_Meal_Penalty BIT
         )
 
       -- We need this here because when running report, crystal does a database verify
@@ -534,7 +569,26 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings] (@P_Invoice_Group_ID BIGINT,
 
             RETURN
         END
-
+		DROP TABLE IF EXISTS #Sick_Time_City_Zip_Code_Mapping;
+				SELECT DISTINCT
+					   szip.State,
+					   szip.City,
+					   szip.County,
+					   szip.zip_from,
+					   szip.zip_to
+				INTO #Sick_Time_City_Zip_Code_Mapping
+				FROM #tmp_gross_lines1 tcg
+					JOIN CapsPay.Pa_Batch pb
+						ON pb.Batch_Id = tcg.batch_id
+						   AND pb.Is_Deleted = 0
+					JOIN CapsPay.Cl_Project_Location projloc
+						ON projloc.Project_Location_Id = pb.Project_Location_Id
+						   AND projloc.Is_Deleted = 0
+					LEFT JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping szip
+						ON szip.State = projloc.State
+						   AND projloc.Zip
+						   BETWEEN szip.zip_from AND szip.zip_to
+						   AND szip.is_deleted = 0;
       INSERT INTO #tworking1
                   (pay_sheet_id,
                    timecard_gross_id,
@@ -560,7 +614,8 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings] (@P_Invoice_Group_ID BIGINT,
 				   mp2_units,
 				   Pay_Type_Code,
 				   Is_Show_MP_Table,
-				   zip
+				   zip,
+				   Is_Meal_Penalty
 				   )
       SELECT     Tcg.pay_sheet_id,
                  Tcg.timecard_gross_id,
@@ -593,8 +648,8 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings] (@P_Invoice_Group_ID BIGINT,
 				 tcg.mp2_units,
 				 tcg.Pay_Type_Code,
 				 tcg.Is_Show_MP_Table,
-				 ploc.zip
-
+				 ploc.zip,
+				 tcg.Is_Meal_Penalty
       FROM       #tmp_gross_lines1 tcg
       INNER JOIN Capspay.Pa_Batch ON Pa_Batch.batch_id = Tcg.batch_id
                                      AND Pa_Batch.is_deleted = 0
@@ -614,12 +669,14 @@ CREATE PROCEDURE [CapsPay].[rp_checks_earnings] (@P_Invoice_Group_ID BIGINT,
       LEFT JOIN  Capspay.Cl_Project_Location ploc ON Ploc.project_id = proj.project_id
                                                      AND Ploc.project_location_id = Tcg.project_location_id
                                                      AND Ploc.is_deleted = 0
-      --LEFT JOIN  #Sick_Time_City_Zip_Code_Mapping szip ON Szip.state = Ploc.state
-      --                                                           AND Ploc.zip BETWEEN Szip.zip_from AND Szip.zip_to
+
+      LEFT JOIN  #Sick_Time_City_Zip_Code_Mapping szip ON Szip.state = Ploc.state
+                                                                 AND Ploc.zip BETWEEN Szip.zip_from AND Szip.zip_to
+
 																 
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tcg.timecard_header_id
 	  LEFT JOIN CapsPay.Cl_Client_Prod_Job_Num clb
-										ON clb.Client_Prod_Job_Num_Id = Pa_Batch.Client_Prod_Job_Num_Id
+										ON clb.Client_Prod_Job_Num_Id = ISNULL(tcg.Client_Prod_Job_Num_Id,Pa_Batch.Client_Prod_Job_Num_Id)
 											AND clb.Client_Id = cl.Client_Id
 											AND clb.Is_Deleted=0
       WHERE      (@V_Void_Status IS NULL
@@ -735,7 +792,8 @@ AND zip.is_deleted=0 AND t.zip between zip.zip_from AND zip.zip_to
 		   mp1_units INT,
 		   mp2_units INT,
 		   Pay_Type_Code VARCHAR(50),
-		   Is_Show_MP_Table BIT
+		   Is_Show_MP_Table BIT,
+		   Is_Meal_Penalty BIT
         );
 
       INSERT INTO #tresultser
@@ -775,7 +833,8 @@ AND zip.is_deleted=0 AND t.zip between zip.zip_from AND zip.zip_to
 			 mp1_units,
 			 mp2_units,
 			 Pay_Type_Code,
-			 Is_Show_MP_Table
+			 Is_Show_MP_Table,
+			 Is_Meal_Penalty
       FROM   #tworking1
       WHERE  is_accrual = 0
               OR (is_accrual = 1

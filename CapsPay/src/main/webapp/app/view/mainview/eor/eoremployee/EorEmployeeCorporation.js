@@ -252,7 +252,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 		reference : 'fieldSetCorpState',
 		margin : '0 0 0 60',
 		collapsible : false,
-		maxWidth : 600,
+		maxWidth : 795,
 		width : '100%',
 		cls : 'garnishmentTab',
 		items : [{

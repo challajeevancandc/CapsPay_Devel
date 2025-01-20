@@ -73,5 +73,9 @@ public interface SubmitReportDao {
 	List<ParamsComboDto> populateReportParam(Integer reportId, String searchValue, Integer parameterId, Integer eorId)
 			throws Exception;
 
+
 	List<Map<String, String>> getCheckNumbersBasedOnParams(String sscn, String startDate, String endDate) throws Exception;
+
+	Integer isDiskFormatAvailable(final Integer clientId,final Integer projectId);
+
 }

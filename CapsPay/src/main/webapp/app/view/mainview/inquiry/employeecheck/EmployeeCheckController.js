@@ -130,7 +130,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 				pForm[0].submit();
 			}, 100);
 		} catch (err) {
-			console.log(err);
+			//console.log(err);
 		}
 	},
 	sendAjaxRequestForCheckReportFromFMS : function(serviceUrl, paramsObject) {

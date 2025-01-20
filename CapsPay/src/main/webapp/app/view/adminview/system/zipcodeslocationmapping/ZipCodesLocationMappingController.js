@@ -112,7 +112,7 @@ Ext.define('CapsPay.view.adminview.system.zipcodes.ZipCodesLocationMappingContro
 					Ext.MessageBox.hide();
 					me.onRefreshBtnClick();
 				} catch(ex) {
-					console.log("Errro in Zip Codes Screen : " + ex.Message);
+					//console.log("Errro in Zip Codes Screen : " + ex.Message);
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					if (ex.Message) {

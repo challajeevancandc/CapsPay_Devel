@@ -1,5 +1,6 @@
 package com.capspay.dao.projects.impl;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -8,8 +9,12 @@ import java.util.Map;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.dto.projects.*;
+import com.capspay.dto.timecard.TimecardDiffTotalDto;
 import com.capspay.model.projects.BatchGrossDefaults;
+import com.capspay.model.rules.OtRule;
+import com.capspay.model.timecard.TimecardGross;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,6 +38,7 @@ import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.BatchDefault;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -43,6 +49,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
 import java.util.*;
 
 
@@ -62,6 +69,9 @@ public class BatchDaoImpl implements BatchDao {
 
 	@Autowired
 	private SqlSessionTemplate externalRSessionTemplate;
+
+	@Autowired
+	CommonDao commonDao;
 
 	@Override
 	public List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType, final Integer isClientUser, final Integer userId) {
@@ -361,7 +371,7 @@ public class BatchDaoImpl implements BatchDao {
 	
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	@Override
-	public void saveFileReviewLog(Integer fileInputId, String processType, Long sourceId, String source, Integer updateUser) {
+	public void saveFileReviewLog(Integer fileInputId, String processType, String sourceId, String source, Integer updateUser) {
 		logger.info("BatchDaoImpl->saveFileReviewLog"+"| Status - "+processType+"| Source - "+source+"| sourceId -"+sourceId);
 		FileReviewLog fileReviewLog = new FileReviewLog();
 		fileReviewLog.setFileInputId(fileInputId);
@@ -399,7 +409,7 @@ public class BatchDaoImpl implements BatchDao {
 			fileReviewLog.setFileInputId(fileinputdto.getFileInputId());
 			fileReviewLog.setProcessType(status);
 			fileReviewLog.setSourceType("Batch");
-			fileReviewLog.setSourceId(batchId);
+			fileReviewLog.setSourceId(String.valueOf(batchId));
 			fileReviewLog.setProcessStartTime(DateUtil.getFullDate());
 			fileReviewLog.setUpdateUser(updatedBy);
 			entityManager.merge(fileReviewLog);
@@ -465,62 +475,12 @@ public class BatchDaoImpl implements BatchDao {
 	public List<Integer> getStudioFileInputIds(Long batchId) {
 		return sessionTemplate.selectList("batchSqlMap.getStudioFileInputIds", batchId);
 	}
-	
+
 	@Override
-	public List<PayrollInputDataDto> getDDPayrollInputDataByBatchId(Long batchId) {
-		List<PayrollInputDataDto> employeeFormDDData = new ArrayList<PayrollInputDataDto>();
-		employeeFormDDData = sessionTemplate.selectList("batchSqlMap.getDDPayrollInputDataByBatchId", batchId);
-		return employeeFormDDData;
-	}
-	
-	@Override
-	public Integer getFileInputIdByFileReferenceId (String fileReferenceId, Long batchId) {
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("batchId", batchId);
-		params.put("fileReferenceId", fileReferenceId);
-		return sessionTemplate.selectOne("batchSqlMap.getFileInputIdByFileReferenceId", params);
-	}
-	
-	@Override
-	public List<PayrollInputDataDto> getI9DataForCreateRequest(Long batchId) {
-		List<PayrollInputDataDto> employeeFormDDData = new ArrayList<PayrollInputDataDto>();
-		employeeFormDDData = sessionTemplate.selectList("batchSqlMap.getI9DataForCreateRequest", batchId);
-		return employeeFormDDData;
-	}
-	
-	@Override
-	public List<PayrollInputDataDto> getW9DataForCreateRequest(Long batchId) {
-		List<PayrollInputDataDto> employeeFormDDData = new ArrayList<PayrollInputDataDto>();
-		employeeFormDDData = sessionTemplate.selectList("batchSqlMap.getW9DataForCreateRequest", batchId);
-		return employeeFormDDData;
-	}
-		
-	@Override
-	public List<PayrollInputDataDto> getW9DataForUpdateRequest(Long batchId) {
-		List<PayrollInputDataDto> employeeFormDDData = new ArrayList<PayrollInputDataDto>();
-		employeeFormDDData = sessionTemplate.selectList("batchSqlMap.getW9DataForUpdateRequest", batchId);
-		return employeeFormDDData;
-	}
-	
-	@Override
-	public List<PayrollInputDataDto> getI9DataForUpdateRequest(Long batchId) {
-		List<PayrollInputDataDto> employeeFormDDData = new ArrayList<PayrollInputDataDto>();
-		employeeFormDDData = sessionTemplate.selectList("batchSqlMap.getI9DataForUpdateRequest", batchId);
-		return employeeFormDDData;
-	}
-	
-	@Override
-	public List<PayrollInputDataDto> getW4DataForCreateRequest(Long batchId) {
-		List<PayrollInputDataDto> employeeFormDDData = new ArrayList<PayrollInputDataDto>();
-		employeeFormDDData = sessionTemplate.selectList("batchSqlMap.getW4DataForCreateRequest", batchId);
-		return employeeFormDDData;
-	}
-	
-	@Override
-	public List<PayrollInputDataDto> getW4DataForUpdateRequest(Long batchId) {
-		List<PayrollInputDataDto> employeeFormDDData = new ArrayList<PayrollInputDataDto>();
-		employeeFormDDData = sessionTemplate.selectList("batchSqlMap.getW4DataForUpdateRequest", batchId);
-		return employeeFormDDData;
+	public Integer getFileInputIdByFileReferenceId (String fileReferenceId) {
+		Integer fileInputId = 0;
+		fileInputId =  sessionTemplate.selectOne("batchSqlMap.getFileInputIdByFileReferenceId", fileReferenceId);
+		return fileInputId;
 	}
 	
 	@Override
@@ -625,4 +585,38 @@ public class BatchDaoImpl implements BatchDao {
 		return sessionTemplate.selectOne("batchSqlMap.isProjectWhiteListed", projectId);
 	}
 
+	@Override
+	public List<PayrollInputDataDto> getPayrollInputDataForCreateAndUpdate(Long batchId, String packageTrackingId, String payrollInputType) {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		try {
+			Map<String, Object> params = new HashMap<String, Object>();
+			params.put("batchId", batchId);
+			params.put("packageTrackingId", packageTrackingId);
+			params.put("payrollInputType", payrollInputType);
+			commonDao.saveAPILog(methodName, "getPayrollInputDataForCreateAndUpdate", "params : "+params.toString(), null);
+			List<PayrollInputDataDto> employeePayrollInputData = new ArrayList<PayrollInputDataDto>();
+			employeePayrollInputData = sessionTemplate.selectList("batchSqlMap.getPayrollInputDataForCreateAndUpdate", params);
+			return employeePayrollInputData;
+		} catch (Exception e) {
+			String exception = "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + ExceptionUtils.getStackTrace(e);
+			commonDao.saveAPILog(methodName, "getPayrollInputDataForCreateAndUpdate", exception, null);
+			throw e;
+		}
+	}
+
+	@Override
+	public List<TimecardDiffTotalDto> getRoudingGrossDetails(Long batchId, Integer userId) {
+	String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		try {
+			Map<String, Object> params = new HashMap<String, Object>();
+			params.put("batchId", batchId);
+			commonDao.saveAPILog(methodName, "getRoudinggrossdetails", "params : "+params.toString(), userId + "");
+			List<TimecardDiffTotalDto> timecardDiffTotalDto = sessionTemplate.selectList("batchSqlMap.getPaidGrossCalculationDiff", params);
+			return timecardDiffTotalDto;
+		} catch (Exception e) {
+			String exception = "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + ExceptionUtils.getStackTrace(e);
+			commonDao.saveAPILog(methodName, "getRoudinggrossdetails", exception, null);
+			throw e;
+		}
+	}
 }

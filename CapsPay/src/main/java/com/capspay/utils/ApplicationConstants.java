@@ -135,7 +135,7 @@ public class ApplicationConstants {
 	public static final String DD_BANK_NAME_RANGE="Fail,'Bank Name' should not exceed 78 characters";
 	public static final String DD_ORDER_OF_PAYMENTS="Fail, CapsPay can not allow to save more than 3 order of payments";
 	public static final String BatchING_Status_Error="Status Entered is not either valid or existing";
-	public static final String BatchING_Params_NULL="Either BatchId or UserId or Status is null or empty";
+	public static final String BatchING_Params_NULL="Either BatchId or PackageTrackingId is null or empty";
 	public static final String BatchING_Not_Exist="Batch does not exist";
 	public static final String BatchING_Success_Status="Batch Status updated successfully";
 	public static final String STUDIO_PLUS_CATEGORY_REVIEW="Client Uploads";
@@ -203,7 +203,6 @@ public class ApplicationConstants {
 
 	public static final String QUEUE_TYPE_PAIDGROSS="HTGPAIDGROSS";
 
-
 	public static final String CIRCULAR_REFERENCE_ERROR_MESSAGE = "Circular Parent can not be given, ";
 
 	public static final String CHECK_DED_IN_USE = "This deduction is in use and cannot be deleted";
@@ -218,4 +217,19 @@ public class ApplicationConstants {
 	public static final String QUEUE_TYPE_SUBMIT_REPORT = "SUBMITREPORT";
 
 	public static final String QUEUE_MESSAGE_ATTRIBUTE_SUBMITREPORT = "submit_report";
+
+	public static final String CREATE_I9_EMPLOYEE = "CREATE_I9_EMPLOYEE";
+	public static final String CREATE_W4_EMPLOYEE = "CREATE_W4_EMPLOYEE";
+	public static final String CREATE_W9_EMPLOYEE = "CREATE_W9_EMPLOYEE";
+	public static final String UPDATE_I9_EMPLOYEE = "UPDATE_I9_EMPLOYEE";
+	public static final String UPDATE_W4_EMPLOYEE = "UPDATE_W4_EMPLOYEE";
+	public static final String UPDATE_W9_EMPLOYEE = "UPDATE_W9_EMPLOYEE";
+	public static final String DD_BY_FORM = "DD_BY_FORM";
+	public static final Long FMS_EXTERNAL_APP_PROPERTY_ID = 2L;
+	public static final String BatchING_Failure_Status="The batch status update process failed.";
+	public static final String QUEUE_TYPE_EXTERNAL_REQUEST = "EXTERNALREQUEST";
+	public static final String QUEUE_MESSAGE_ATTRIBUTE_EXTERNALREQUEST = "external_request";
+	public static final String TIMECARD_REVIEW = "TIMECARD_REVIEW";
+	public static final String VAR_EXPORT_DIR = "/var/export_dir";
+	public static final String UPLOAD_TO_FMS = "uploadToFMS";
 }

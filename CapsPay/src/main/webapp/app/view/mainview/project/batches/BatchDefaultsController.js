@@ -15,6 +15,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
     view : null,
     isCloseTimecardScreen : false,
     errorWindow : null,
+    isAmountList : [],
 
     onAddPayType: function (btn) {
         var me = this;
@@ -765,7 +766,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                             }
                             me.loadBatchDefaultGrid();
                         }else{
-                            field.setValue(!newValue);
+                            if(field.fieldLabel == 'Combine to one line' ||  field.fieldLabel == 'Exclude weekends'){
+                                field.setRawValue(!newValue);
+                            }
                         }
                     },field,newValue,oldValue,false);
                 }else{
@@ -855,7 +858,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
         var ExcludeWeekends = field != null && field.reference == 'isExcludeWeekends' ? oldValue : me.lookupReference('isExcludeWeekends').getValue();
         var CombinedToOneLine = field != null && field.reference == 'isCombinedToOneLine' ? oldValue : me.lookupReference('isCombinedToOneLine').getValue();
 
-        if (gridData.length != 0 && me.records.length != 0) {
+        if ( !(gridData.length == 0 && me.records.length == 0)) {
             if (gridData.length != me.records.length) {
                 isHasUnsavedData = true;
                 return isHasUnsavedData;
@@ -865,14 +868,16 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                 return isHasUnsavedData;
             } else {
                 var payTypes = [];
+                var isAmountList = [];
                 for (var i = 1; i < 11; i++) {
                     if (me.lookupReference('payTypeTxtField'.concat(i)).getValue() != "") {
                         payTypes.push(me.lookupReference('payTypeTxtField'.concat(i)).getValue());
+                        isAmountList.push(me.lookupReference('amt'.concat(i)).getValue());
                     }
                 }
                 if (payTypes.length == me.payTypes.length) {
                     for (var i = 0; i < payTypes.length; i++) {
-                        if (payTypes[i] != me.payTypes[i]) {
+                        if (payTypes[i] != me.payTypes[i] || isAmountList[i] != me.isAmountList[i]) {
                             isHasUnsavedData = true;
                             return isHasUnsavedData;
                             break;
@@ -1169,9 +1174,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
         var modifiedRecords = me.lookupReference('batchDefualtsFGrid').getStore().getModifiedRecords();
         me.records = [];
         me.payTypes = [];
+        me.isAmountList = [];
         for(var i=1;i<11;i++){
             if(me.lookupReference('payTypeTxtField'.concat(i)).getValue() != ""){
                 me.payTypes.push(me.lookupReference('payTypeTxtField'.concat(i)).getValue());
+                me.isAmountList.push(me.lookupReference('amt'.concat(i)).getValue());
             }
         }
         for(var i=0;i<modifiedRecords.length; i++){
@@ -1198,7 +1205,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                 deleteRecord.updatedBy = Helper.getLoginUserId();
                 deleteRecord.updatedUserName = Helper.getLoginData().userId;
                 deleteRecord.updatedOn = new Date();
-                deleteRecord.isDeleteAll = selectedRecord.length == me.lookupReference('batchDefualtsFGrid').getStore().data.length ? 1 : 0;
+                deleteRecord.isDeleteAll = (selectedRecord.length == me.lookupReference('batchDefualtsFGrid').getStore().data.length ? 1 : 0);
                 recordsToBeDeleted.push(deleteRecord);
             }
         }if(recordsToBeDeleted.length !=0){
@@ -1209,6 +1216,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                 jsonData: recordsToBeDeleted,
                 success: function (response, opts) {
                     var data = Ext.decode(response.responseText);
+                    var selectedRecord = me.lookupReference('batchDefualtsFGrid').getSelection();
                     data[0].updatedOn != undefined ?  me.lookupReference('updateDatetime').setValue(Ext.Date.format(new Date(data[0].updatedOn),'Y-m-d H:i:s')) : me.lookupReference('updateDatetime').setValue('');
                     data[0].updatedUserName != undefined ? me.lookupReference('lastUpdatedBy').setValue(data[0].updatedUserName) : me.lookupReference('lastUpdatedBy').setValue('');
                     var gridData = me.lookupReference('batchDefualtsFGrid').getStore().data;
@@ -1222,6 +1230,14 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                             me.lookupReference('amt'.concat(i)).setValue(null);
                         }
                         me.dbData = [];
+                        me.records = [];
+                        me.lookupReference('endDate').setValue(null);
+                        me.lookupReference('isCombinedToOneLine').setValue(false);
+                        me.lookupReference('isExcludeWeekends').setValue(false);
+                        var selectedBatchRecord = Ext.ComponentQuery.query('#batchGridItemId')[0].getSelection()[0];
+                        selectedBatchRecord.set('workEndDate', '');
+                        selectedBatchRecord.set('isCombineToOneLine', 0);
+                        selectedBatchRecord.set('isExcludeWeekends', 0);
                     }else{
                         for(var i=0;i<selectedRecord.length;i++){
                             for(var j=0;j<me.dbData.length;j++){
@@ -1233,11 +1249,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                             var index = gridData.indexOf(selectedRecord[i].data);
                             gridData.removeAt(index);
                         }
-                    }
-                    if(data[0].isDeleteAll == 1){
-                        me.lookupReference('endDate').setValue(null);
-                        me.lookupReference('isCombinedToOneLine').setValue(false);
-                        me.lookupReference('isExcludeWeekends').setValue(false);
                     }
                     Ext.MessageBox.hide();
                 }, failure: function (response) {
@@ -1254,8 +1265,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                     me.lookupReference('batchDefualtsFGrid').getStore().data.removeAt(index);
                 }
             }
+            Ext.MessageBox.hide();
         }
-        Ext.MessageBox.hide();
     },
     enableDisableAllFields: function (enable) {
         var me = this;

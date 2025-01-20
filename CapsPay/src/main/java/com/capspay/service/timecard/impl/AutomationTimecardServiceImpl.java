@@ -279,7 +279,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		names.remove(names.size()-1);
 		//names.stream().forEach(str -> ProjEmpDto.setFirstName(ProjEmpDto.getFirstName()+str.trim()));
 		
-		String [] projectArr = packageHeader.getString("Project").split("|");
+		String [] projectArr = packageHeader.getString("Project").split("\\|");
 		ProjEmpDto.setClientId(Integer.parseInt(projectArr[1].trim()));
 		ProjEmpDto.setProjectId(Integer.parseInt(projectArr[2].trim()));
 		ProjEmpDto.setUnion(timecards.getString("Union").trim());
@@ -562,10 +562,10 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 				payrollIp = payrollInputDao.saveOrUpdatePayrollInput(payrollIp, input.getIpcpUser());
 				//Updating file review log
 				for(FileInputDto fileInputDto : fileInputIds) {
-					batchDao.saveFileReviewLog(fileInputDto.getFileInputId(), FileStatusEnum.Received_from_IPCP.getStatus(), 
-							batchId, FileStatusEnum.Batch.getStatus(), input.getIpcpUser());
+					batchDao.saveFileReviewLog(fileInputDto.getFileInputId(), FileStatusEnum.Received_from_IPCP.getStatus(),
+							String.valueOf(batchId), FileStatusEnum.Batch.getStatus(), input.getIpcpUser());
 					if(!comments.isEmpty()){
-						batchDao.saveFileReviewLog(fileInputDto.getFileInputId(), "Comments Received from IPCP : "+ comments, batchId, FileStatusEnum.Batch.getStatus(), input.getIpcpUser());
+						batchDao.saveFileReviewLog(fileInputDto.getFileInputId(), "Comments Received from IPCP : "+ comments, String.valueOf(batchId), FileStatusEnum.Batch.getStatus(), input.getIpcpUser());
 					}
 				}
 				res=payrollInputDao.processReviewTimecards(payrollIp.getPayrollInputId(), input.getIpcpUser(), comments);
@@ -584,8 +584,8 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		} catch (Exception e) {
 			commonDao.saveAPILog(methodName,"updateReviewedPayload : "+batchId, "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), null);
 			for(FileInputDto fileInputDto : fileInputIds) {
-				batchDao.saveFileReviewLog(fileInputDto.getFileInputId(), FileStatusEnum.Errored.getStatus(), 
-						batchId, FileStatusEnum.Batch.getStatus(), input.getIpcpUser());
+				batchDao.saveFileReviewLog(fileInputDto.getFileInputId(), FileStatusEnum.Errored.getStatus(),
+						String.valueOf(batchId), FileStatusEnum.Batch.getStatus(), input.getIpcpUser());
 			}
 			timecardDao.reOpenCancelledBatch(batchId, input.getIpcpUser());
 			batchDao.updateBatchStatus(batchId, BatchStatus.ErrorING.getStatus(), input.getIpcpUser());
@@ -605,7 +605,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		logger.info("AutomationTimercardService -> updatedReviewLogForBatchFiles" + batchId);
 		List<Integer> fileInputIds=payrollInputDao.getFileInputIdsForBatch(batchId);
 		for(Integer id : fileInputIds) {
-			batchDao.saveFileReviewLog(id, status, batchId, FileStatusEnum.Batch.getStatus(), userId);
+			batchDao.saveFileReviewLog(id, status, String.valueOf(batchId), FileStatusEnum.Batch.getStatus(), userId);
 		}	
 	}
 	
@@ -703,7 +703,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 			int cnt = (retryCount==3 ? 1 :(retryCount==2 ? 2 : 3));
 			int fileInputId=payrollInputDao.getReviewLogIdForFile(batchFileUploadDto.getBatchId(), fileDetailsVo.getFileName());
 			batchDao.saveFileReviewLog(fileInputId, "Retrying call to upload file to Studio+, for attempt - "+cnt
-					, batchFileUploadDto.getBatchId(), FileStatusEnum.Batch.getStatus(), batchFileUploadDto.getUpdateUser());
+					, String.valueOf(batchFileUploadDto.getBatchId()), FileStatusEnum.Batch.getStatus(), batchFileUploadDto.getUpdateUser());
 			retryCount-=1;
 			Thread.sleep(10000);
 			if(retryCount==0) {

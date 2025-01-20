@@ -1465,12 +1465,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 										me.lookupReference('corpStateCombo' + i).setValue(corpStateListStore.getAt(i).data.state);
 										me.lookupReference('corpStateRegistrationTxt' + i).setValue(corpStateListStore.getAt(i).data.stateRegistrationId);
 										me.lookupReference('corpStatusCombo' + i).setValue(corpStateListStore.getAt(i).data.status);
-										/*if(corpStateListStore.getAt(i).data.state != undefined && corpStateListStore.getAt(i).data.state != '' && corpStateListStore.getAt(i).data.state != null && corpStateListStore.getAt(i).data.state == 'CA'){
-											me.lookupReference('eddRegistrationNumber' + i).enable()
-											me.lookupReference('eddRegistrationNumber' + i).setValue(corpStateListStore.getAt(i).data.eddRegistrationNumber);
-										}else{
-											me.lookupReference('eddRegistrationNumber' + i).disable();
-										}*/
+										me.lookupReference('eddRegistrationNumber' + i).setValue(corpStateListStore.getAt(i).data.eddRegistrationNumber);
 									}
 								}
 							}
@@ -2293,10 +2288,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				var corpStateArr = [];
 				for (var i = 0; i < 10; i++ ) {
 					var eorEmployeeCorporationStateForm = me.lookupReference('eorEmployeeCorporationStateForm' + i).getValues();
-					/*if(eorEmployeeCorporationStateForm.eddRegistrationNumber != undefined && eorEmployeeCorporationStateForm.eddRegistrationNumber != null && eorEmployeeCorporationStateForm.eddRegistrationNumber.length > 10){
-						Helper.showMessage('Corporation Data Error', "CA EDD Registration Number should not exceed 10 characters", null, Ext.MessageBox.INFO);
+					if(eorEmployeeCorporationStateForm.eddRegistrationNumber != undefined && eorEmployeeCorporationStateForm.eddRegistrationNumber != null && eorEmployeeCorporationStateForm.eddRegistrationNumber.length > 10){
+						Helper.showMessage('Corporation Data Error', "EDD Registration Number should not exceed 10 characters", null, Ext.MessageBox.INFO);
 						return false;
-					}*/
+					}
 					eorEmployeeCorporationStateForm.deleted = 0;
 					if (eorEmployeeCorporationStateForm.state != '' && eorEmployeeCorporationStateForm.state != null) {
 						eorEmployeeCorporationStateDtoList.push(eorEmployeeCorporationStateForm);
@@ -3246,7 +3241,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					minWidth : 200
 				},
 				reference : 'corpStateCombo' + i,
-				name : 'state'/*,
+				name : 'state',
 				listeners : {
 					change: function (combo, newValue, oldValue, eOpts) {
 							if(newValue == 'CA'){
@@ -3256,14 +3251,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 								this.up('panel').items.getAt(4).disable();
 							}
 					}
-				}*/
+				}
 			}, {
 				xtype : 'customtextfield',
 				margin : '0 0 0 15',
 				width : 200,
 				reference : 'corpStateRegistrationTxt' + i,
 				name : 'stateRegistrationId'
-			},/*{
+			},{
 				xtype : 'textfield',
 				width : 200,
 				name : 'eddRegistrationNumber',
@@ -3272,18 +3267,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				maskRe : /^[a-zA-Z0-9]+$/,
 				emptyText: 'Enter CA EDD Registration Number',
 				dataIndex : 'eddRegistrationNumber',
-				disabled : function (combo, newValue, oldValue, eOpts) {
-				// check the value of the state combo, if the value is CA then enable the textfield or else disable
-					if(combo.getValue() == 'CA'){
-						this.up('panel').items.getAt(4).enable();
-					}else{
-						this.up('panel').items.getAt(4).setValue('');
-						this.up('panel').items.getAt(4).disable();
+				bind : {
+					disabled : function () {
+						return this.up('panel').items.getAt(2).getValue() != 'CA';
 					}
-
 				}
-
-			},*/ {
+			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
 				valueField : 'statusId',
@@ -5597,6 +5586,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			var fields = null;
 			switch (parameterType) {
 				case 'FILINGSTATUS':
+				case 'RESIDENT_COUNTY_JAN_1':
 				case 'PERCENTSTATE':
 				case 'SUPPLEMENTAL':
 				case 'WITHHOLDINGCODE':
@@ -5606,15 +5596,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				case 'PREDOMINANT_CITY':
 				case 'PERSONALEXEMPTION':
 				case 'PRINCIPALEMPLOYMENT' :
-					if(selectedState == "IA" && parameterType == "FILINGSTATUS"){
-						filingStatusField = paramsList[i];
-						fields = me.createCombo(paramsList[i], i);
-					}else{
-						fields = me.createCombo(paramsList[i], i);
-					}
+					fields = me.createCombo(paramsList[i], i);
 					break;
-				// Customer Number Field Changes
 				case 'BASICALLOWANCES':
+				case 'DEPENDENTEXEMPTIONS':
+				case 'PERSONALEXEMPTIONS':
+				case 'DEPENDENT_EXEMPTIONS_FIRST_CLAIM':
+				case 'ADOPTION_EXEMPTIONS':
+				case 'MOST_RECENT_WH':
 				case 'ADDITIONALALLOWANCES':
 				case 'TOTALALLOWANCES':
 				case 'REGULARALLOWANCES':
@@ -5622,66 +5611,30 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				case 'DEPENDENTALLOWANCES':
 				case 'TOTALDEPENDENTS':
 				case 'WORKING_IN_NON_RECIPROCAL':
-				case 'TOTALEXEMPTIONAMT':
 				case 'TOTALALLOWANCESNYC':
 				case 'NUMBERDEPENDENTS':
-				case 'ALLOWANCEBASEDONDEDUCTIONSOPTIONAL':
 				case 'AGEANDBLINDNESSEXEMPTIONS':
-				case 'DEPENDENTEXEMPTIONS':
-				case 'PERSONALEXEMPTIONS':
+				case 'ALLOWANCEBASEDONDEDUCTIONSOPTIONAL':
 				case 'PERSONALALLOWANCES':
 				case 'NUM_EMPLOYEES':
-				case 'TOTAL_ALLOWANCE_VALUE':
-					if(selectedState == "IA" && parameterType == "TOTALALLOWANCES"){
-						displayFieldValues = paramsList[i];
-						fields = me.createDisplayField(paramsList[i], i);
-					}else{
-						fields = me.createNumberField(paramsList[i], i);
-					}
+				case 'ADDITIONALCOUNTYWITHHOLDING' :
+					fields = me.createNumberField(paramsList[i], i);
 					break;
-
 				case 'ADDITIONALWITHHOLDING':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
 				case 'REDUCEDWITHHOLDING':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
 				case 'REDUCED_WH_AMT':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
 				case 'ADDITIONALWH-NYC':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
 				case 'ADDITIONALWH-YONKERS':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
 				case 'ADDITIONALWHPERCENTAGE':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
 				case 'COUNTYPERCENT':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
 				case 'NONRESPERCENTAGE':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
 				case 'DEPENDENTS_AMT':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
 				case 'DEDUCTIONS':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
 				case 'OTHER_INCOME':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
 				case 'ANNUAL_WAGES':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
 				case 'HOURLY_RATE':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
 				case 'COMPANY_WAGES_YTD':
-					fields = me.createCustomNumberField(paramsList[i], i);
-					break;
+				case 'TOTALEXEMPTIONAMT':
 				case 'QUARTERLY_GROSS_PAYROLL_AMT':
 					fields = me.createCustomNumberField(paramsList[i], i);
 					break;
@@ -5713,20 +5666,23 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					break;
 				//Params for Detroit Income Tax
 				case 'SELFEXEMPTION':
-					fields = me.createNumberFieldForDetriot(paramsList[i], i);
-					break;
 				case 'SPOUSEEXEMPTION':
-					fields = me.createNumberFieldForDetriot(paramsList[i], i);
-					break;
 				case 'CHILDEXEMPTION':
 					fields = me.createNumberFieldForDetriot(paramsList[i], i);
 					break;
 				case 'TOTALEXEMPTIONS':
 					fields = me.createNumberFieldForTotalExempt(paramsList[i], i);
 					break;
-
+				case 'TOTAL_ALLOWANCE_VALUE':
+					if(selectedState == "IA" && parameterType == "TOTALALLOWANCES"){
+						displayFieldValues = paramsList[i];
+						fields = me.createDisplayField(paramsList[i], i);
+					} else {
+						fields = me.createNumberField(paramsList[i], i);
+					}
+					break;
 				default:
-					console.log('REPORT PARAMETER NOT FOUND!');
+					//console.log('REPORT PARAMETER NOT FOUND!');
 					break;
 			}
 			if (fields != null)

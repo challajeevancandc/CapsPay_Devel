@@ -1516,7 +1516,23 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		CrewTimecardHeaderDto crewTimecardDto = getCrewTimecardDefaultsSettingByBatchId(tch.getBatchId());
 
 		crewTimeCardHtgDetails = assignContractAndScheduleInformation(crewTimeCardHtgDetails, tch);
-
+		Map<Object, Object> ignorePremMap = new HashMap<Object, Object>();
+		ignorePremMap = crewTimecardDao.getIgnorePremiumOt(tch.getBatchId());
+		if(ignorePremMap != null && !ignorePremMap.isEmpty() && tch.getIsPayPremiumOt()==1 && crewTimeCardHtgDetails.getIsForcePremOtBasedOn10()==0){
+			if(ignorePremMap.get("isIgnorePremOtBatch").equals(true)){
+				tch.setIsSucces(0);
+				tch.getMessageList().add(new MessageDto(0, "Batch does not allow premium OT."));
+				return null;
+			}else if(ignorePremMap.get("isIgnorePremOtProject").equals(true)){
+				tch.setIsSucces(0);
+				tch.getMessageList().add(new MessageDto(0, "Project does not allow premium OT."));
+				return null;
+			}else if(ignorePremMap.get("ignorePremOtClient").equals(1)){
+				tch.setIsSucces(0);
+				tch.getMessageList().add(new MessageDto(0, "Client does not allow payment of premium OT."));
+				return null;
+			}
+		}
 		if(crewTimecardDto.getIsOnProducerWeek() == 1 && crewTimeCardHtgDetails.getIsOnProducerWeek() == 1 ) {
 			tch.setIsOnProducerWeek(1);
 		}else {

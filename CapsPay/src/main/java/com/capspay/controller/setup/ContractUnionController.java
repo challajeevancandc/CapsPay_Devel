@@ -54,6 +54,8 @@ public class ContractUnionController extends ErrorHandlingController {
 			session.setAttribute("XSRF-TOKEN", csrfId);
 			
 			Cookie xsrfCookie = new Cookie("XSRF-TOKEN", csrfId);
+			xsrfCookie.setSecure(true);
+			xsrfCookie.getClass().getDeclaredMethod("setHttpOnly", boolean.class).invoke(xsrfCookie, true);
 			response.addCookie(xsrfCookie);
 			
 			return contractUnionDtoList;
@@ -147,7 +149,7 @@ public class ContractUnionController extends ErrorHandlingController {
 		contractUnionService.checkContractUnionInUse(contractUnionDto);		
 		contractUnionDto = encodeClassList(new TypeReference<List<ContractUnionDto>>(){}, contractUnionDto);
 		String deleteStatus=this.contractUnionService.deleteContractUnion(contractUnionDto);
-		return deleteStatus;
+		return escapeHtml(deleteStatus);
 		
 	}
 

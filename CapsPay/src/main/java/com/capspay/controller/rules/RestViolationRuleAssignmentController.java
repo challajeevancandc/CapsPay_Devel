@@ -60,7 +60,7 @@ public class RestViolationRuleAssignmentController extends ErrorHandlingControll
 		logger.info("restViolationRuleAssignmentController -> deleteRestviolRuleAssignment");
 		restViolationRuleAssignmentDto = encodeClassList(new TypeReference<List<RestViolationRuleAssignmentDto>>(){}, restViolationRuleAssignmentDto);
 		String deleteStatus=this.restViolationRuleAssignmentService.deleteRestviolRuleAssignment(restViolationRuleAssignmentDto);
-		return deleteStatus;
+		return escapeHtml(deleteStatus);
 		
 	}
 	

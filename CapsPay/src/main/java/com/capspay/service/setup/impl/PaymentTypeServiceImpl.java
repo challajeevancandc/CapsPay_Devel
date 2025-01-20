@@ -94,7 +94,12 @@ public class PaymentTypeServiceImpl extends ConcurrencyControllServiceUtility im
 				paymentType = getEntityById(PaymentType.class, paymentTypeDto.getPaymentTypeId());
 				checkConcurrencyControl(paymentType.getUpdateCount(), paymentTypeDto.getUpdateCount());
 			}
-			
+			if(paymentType.getPaymentTypeId()!=null && paymentTypeDto.getDeleted()!=null && paymentTypeDto.getDeleted().compareTo(1)==0){
+				Integer payTypeId=paymentTypeDao.isPaymentTypeInUse(paymentType.getPaymentTypeId());
+				if(payTypeId!=null && payTypeId.compareTo(1)==0){
+					throw new Exception("Payment Type is in use, cannot be deleted.");
+				}
+			}
 			// save/Update/Delete PaymentType
 			BeanUtils.copyProperties(paymentTypeDto, paymentType);
 			if (paymentType.getPaymentTypeId() == null || paymentType.getPaymentTypeId() <= 0) {

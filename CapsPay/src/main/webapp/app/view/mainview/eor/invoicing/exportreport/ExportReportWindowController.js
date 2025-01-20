@@ -11,6 +11,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindowC
 
 	parentViewController : null,
 	invoiceGroupId : null,
+	requestFrom : null,
 	
 	onExportToDirectoryBtnClick : function() {
 		var me = this;
@@ -47,6 +48,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindowC
 			}else{
 				jobs.invoiceRptName = "Invoice Report";
 			}
+			jobs.invoiceNumber = selectedRecord[i].get('invoiceNumber');
+			jobs.requestFrom = me.requestFrom;
 			printJobs.push(jobs);
 		}
 		
@@ -125,6 +128,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindowC
 			}else{
 				jobs.invoiceRptName = "Invoice Report";
 			}
+			jobs.invoiceNumber = selectedRecord[i].get('invoiceNumber');
+			jobs.requestFrom = me.requestFrom;
 			printJobs.push(jobs);
 		}
 		me.getView().destroy();
@@ -166,7 +171,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindowC
 		});
 	},
 	
-	onExportToDriveBtnClick : function() {
+	onExportToDriveBtnClick : function(btn) {
 		var me = this;
 
 		var selectedRecord = me.parentViewController.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
@@ -201,6 +206,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindowC
 			}else{
 				jobs.invoiceRptName = "Invoice Report";
 			}
+			jobs.invoiceNumber = selectedRecord[i].get('invoiceNumber');
+			jobs.requestFrom = me.requestFrom;
 			printJobs.push(jobs);
 		}
 		me.getView().destroy();
@@ -228,7 +235,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindowC
 			success : function(response) {
 				try {
 					if(!Ext.isEmpty(response.responseText)) {
-						window.open("gtnController/downloadReportToDrive" + "?fileName=" + response.responseText);
+						window.open("gtnController/downloadReportToDrive" + "?fileName=" + response.responseText+"&requestFrom=" + me.requestFrom+"&eorId="+printJobs[0].eorId);
 					} else {
 						Ext.Msg.ERROR('Status', 'File not found to download');
 					}

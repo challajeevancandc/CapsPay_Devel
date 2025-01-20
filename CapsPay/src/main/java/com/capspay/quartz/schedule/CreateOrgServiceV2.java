@@ -217,7 +217,7 @@ public class CreateOrgServiceV2 {
 
 			commonDao.saveAPILog(jobType,paramId, "Update org call to FMS for externalId: "+externalId,updatedBy);
 		}
-			commonDao.saveAPILog(jobType,paramId, "Update org call to FMS starts at :"+new Timestamp(new Date().getTime())+"",updatedBy);
+		commonDao.saveAPILog(jobType,paramId, "Update org call to FMS starts at :"+new Timestamp(new Date().getTime())+"",updatedBy);
 
 		HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.CREATE_UPDATE_ORG_URL, input, headers);
 		HttpEntity responseEntity  = httpResponse.getEntity();
@@ -238,6 +238,7 @@ public class CreateOrgServiceV2 {
 
 				commonDao.saveAPILog("createOrUpdateOrganization","http client call success","id: "+createOrgResponse.getId()+" DisplayName:"+createOrgResponse.getDisplayName()+" parent id: "+createOrgResponse.getParentId(),updatedBy);
 			}else{
+
 				throw new Exception("Create or update organization API response is null from FMS");
 			}
 			if(CommonUtil.nullCheck(id)==0) {
@@ -247,12 +248,14 @@ public class CreateOrgServiceV2 {
 			}
 			return fmsOrganizationId;
 		} else {
+			String reasonPhrase=httpResponse.getStatusLine().getReasonPhrase();
+			commonController.expireUnauthorziedToken(reasonPhrase,ApplicationConstants.FMS_EXTERNAL_APP_PROPERTY_ID);
 			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
 			if(CommonUtil.nullCheck(id)==0) {
 
-			  commonDao.saveAPILog(jobType,paramId, "error in OrgId creation for externalId "+externalId+" by FMS :"+responseVO.getError().getMessage()+ "& status code :"+httpResponse.getStatusLine().getStatusCode()+"/n Reason: "+httpResponse.getStatusLine().getReasonPhrase(),updatedBy);
+			  commonDao.saveAPILog(jobType,paramId, "error in OrgId creation for externalId "+externalId+" by FMS :"+responseVO.getError().getMessage()+ "& status code :"+httpResponse.getStatusLine().getStatusCode()+"/n Reason: "+reasonPhrase,updatedBy);
 			}else{
-			  commonDao.saveAPILog(jobType,paramId, "error in OrgId updation for externalId "+externalId+" by FMS :"+responseVO.getError().getMessage()+ "& status code :"+httpResponse.getStatusLine().getStatusCode()+"/n Reason: "+httpResponse.getStatusLine().getReasonPhrase(),updatedBy);
+			  commonDao.saveAPILog(jobType,paramId, "error in OrgId updation for externalId "+externalId+" by FMS :"+responseVO.getError().getMessage()+ "& status code :"+httpResponse.getStatusLine().getStatusCode()+"/n Reason: "+reasonPhrase,updatedBy);
 			}
 			if(responseVO != null && responseVO.getError() != null && responseVO.getError().getMessage() != null 
 			/*
@@ -325,7 +328,6 @@ public class CreateOrgServiceV2 {
 		List<GetOrganizationsVO> getOrganizationsVOs = null;
 		ResponseVO responseVO = null;
 		try {
-
 			commonDao.saveAPILog(paramId,jobType, "getOrganizationsByExternalId FMS FMS starts at :"+new Timestamp(new Date().getTime())+"",updatedBy);
 			headers.put("Authorization", "Bearer " + URLEncoder.encode(token));
 			HttpResponse httpResponse = HttpClientUtil.getAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.GET_ORG_LIST_BY_EXTERNAL_ID + "?ExternalId="+externalId, headers);
@@ -342,7 +344,10 @@ public class CreateOrgServiceV2 {
 						new TypeReference<List<GetOrganizationsVO>>() { });
 			} 
 			else {
-				commonDao.saveAPILog(paramId,jobType, "Failed to getOrganizationsByExternalId  in FMS for externalId: "+externalId+"- Reason :"+httpResponse.getStatusLine().getReasonPhrase(),updatedBy);
+				String reasonPhrase=httpResponse.getStatusLine().getReasonPhrase();
+				commonController.expireUnauthorziedToken(reasonPhrase,ApplicationConstants.FMS_EXTERNAL_APP_PROPERTY_ID);
+				commonDao.saveAPILog(paramId,jobType, "Failed to getOrganizationsByExternalId  in FMS for externalId: "+externalId+"- Reason :"+reasonPhrase,updatedBy);
+
 			}
 			
 		} catch (Exception e) {
@@ -374,12 +379,13 @@ public class CreateOrgServiceV2 {
 			if (httpResponse.getStatusLine().getStatusCode() == 200) {
 				commonDao.saveAPILog(methodName,jobType, "Organization has been deleted for project-"+paramId+" ",updatedBy);
 			} else {
-
+				String reasonPhrase=httpResponse.getStatusLine().getReasonPhrase();
+				commonController.expireUnauthorziedToken(reasonPhrase,ApplicationConstants.FMS_EXTERNAL_APP_PROPERTY_ID);
 				if(responseVO !=null && responseVO.getError()!=null){
 					commonDao.saveAPILog(methodName,jobType, "failed to delete Organization for project-"+paramId+" and reason :"+responseVO.getError().getMessage(),updatedBy);
 				}
 				else{
-					commonDao.saveAPILog(methodName,jobType, "failed to delete Organization for project-"+paramId+" and reason :"+httpResponse.getStatusLine().getReasonPhrase(),updatedBy);
+					commonDao.saveAPILog(methodName,jobType, "failed to delete Organization for project-"+paramId+" and reason :"+reasonPhrase,updatedBy);
 				}
 			}
 		}catch(Exception e){

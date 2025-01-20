@@ -61,7 +61,26 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 			Ext.Msg.alert('Info', 'File upload to Studio+ initiated and scheduled to upload in sometime');
 		}
 		uploadTimecardBtn.disable();
-	    for(var i=0; i<sortedFiles.length; i++){
+		var regex = /[^a-zA-Z0-9_\- .]/; // Regex to check for special characters
+		var invalidFiles = [];
+
+		// Loop through each file and check for special characters
+		for (var i = 0; i < sortedFiles.length; i++) {
+			if (regex.test(sortedFiles[i].data.fileName)) {
+				invalidFiles.push(sortedFiles[i].data.fileName);
+			}
+		}
+
+
+		if (invalidFiles.length > 0) {
+			// Show validation message if any files have special characters
+			Helper.showMessage('Error', 'The following files have special characters.Only A-Z, a-z, 0-9, "_", "-", and "." are allowed. Please remove them and upload the files again::<br><ul>' + invalidFiles.map(function(file) {return '<li>' + file + '</li>'}).join('')+'</ul>',Ext.MessageBox.OK,null, Ext.MessageBox.WARNING);
+			me.onCancelClicked();
+			uploadTimecardBtn.enable();
+			return;
+		}
+
+		for(var i=0; i<sortedFiles.length; i++){
 			var xhr = new XMLHttpRequest();
 	        var fd = new FormData();
 	        xhr.open("POST", 'timecardController/uploadReviewTimecardFile', true);

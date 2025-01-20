@@ -381,8 +381,9 @@ AS
       INNER JOIN Capspay.Pa_Batch_Billing bil ON bat.batch_id = bil.batch_id
                                                  AND bil.is_deleted = 0
       LEFT JOIN  Capspay.Cf_Fee_Type fee_type ON bil.fee_type_id = fee_type.fee_type_id
+
       LEFT JOIN  Capspay.Cl_Client_Fee cli_fee ON cli.client_id = cli_fee.client_id
-                                                  AND bil.fee_type_id = cli_fee.fee_type_id
+                                                  AND bil.fee_type_id = cli_fee.fee_type_id																		
       INNER JOIN Capspay.Aa_Eor eor ON cli.eor_id = eor.eor_id
       WHERE      inv_grp.pay_date BETWEEN @P_Check_Date_From AND @P_Check_Date_To
 

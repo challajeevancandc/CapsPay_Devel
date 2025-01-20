@@ -2076,7 +2076,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					// flex : 1,
 					align : 'center',
 					renderer : function(value, metaData) {
-						console.log(value);
+						//console.log(value);
 						if (value != undefined && value > 0) {
 							return "<bold><span style='color:red;'> Y </span></bold>";
 						}

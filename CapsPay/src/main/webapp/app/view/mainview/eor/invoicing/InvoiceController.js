@@ -30,6 +30,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					me.lookupReference('btnAdjustBilling').disable();
 					//me.lookupReference('btnUploadInvoice').disable();
 					me.lookupReference('btnNotes').enable();
+					me.lookupReference('btnExportPayrollUploads').enable();
 					if(Helper.getLoginData() && Helper.getLoginData().invPushToFMS == true){
 						me.lookupReference('uploadFileRef').enable();
 					} else {
@@ -37,7 +38,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					}
 					me.lookupReference('holdFromGLBtn').disable();
 					
+				}else{
+					me.lookupReference('btnExportPayrollUploads').disable();
 				}
+
 				if (invoiceGroupStatus.toUpperCase() == 'RUNNING') {
 					me.enableDisablebuttons(null);
 				}
@@ -147,13 +151,16 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			} else if (count == 0) {
 				me.enableDisablebuttons(null);
 				me.lookupReference('approvebtn').disable();
+				me.lookupReference('btnExportPayrollUploads').disable();
 			} else {
 				var invoiceGroupStatus = me.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().invoiceGroupStatus;
 				me.lookupReference('uploadFileRef').disable();
 				if (invoiceGroupStatus == 'Sent to GL') {
 					me.lookupReference('btnUnFinalize').disable();
+					me.lookupReference('btnExportPayrollUploads').enable();
 				} else {
 					me.lookupReference('btnUnFinalize').enable();
+					me.lookupReference('btnExportPayrollUploads').disable();
 				}
 				me.lookupReference('approvebtn').enable();
 				me.lookupReference('btnRegenerateReports').enable();
@@ -522,6 +529,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				me.lookupReference('btnExportReports').enable();
 				me.lookupReference('btnNotes').disable();
 				me.lookupReference('btnAddDDEffectiveDate').enable();
+				me.lookupReference('btnExportPayrollUploads').enable();
 			} else if (holdGL) {
 				me.lookupReference('holdFromGLBtn').setText('Hold from GL');
 				me.lookupReference('holdFromGLBtn').enable();
@@ -556,9 +564,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				me.lookupReference('btnNotes').disable();
 				me.lookupReference('holdFromGLBtn').enable();
 				me.lookupReference('btnAddDDEffectiveDate').disable();
+				me.lookupReference('btnExportPayrollUploads').enable();
 			}
 		} else {
 			me.enableDisablebuttons(null);
+			me.lookupReference('btnExportPayrollUploads').disable();
 		}
 	},
 
@@ -618,6 +628,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		});
 		me.getStore('invoiceList');
 		me.checkRunningStatusInvoices();
+		me.lookupReference('btnExportPayrollUploads').disable();
 	},
 	populateCheckPrinter : function() {
 		var me = this;
@@ -695,6 +706,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			me.lookupReference('btnInvSaveAuto').disable();
 			
 			me.lookupReference('ddEffectiveDate').setValue(Ext.Date.add(new Date(), Ext.Date.DAY, 1));
+			//me.lookupReference('btnExportPayrollUploads').disable();
 			if(!Permission.getIsMasterAdmin()){
 				me.lookupReference('achDebitBtnUnclick').hide();
 			} else {
@@ -1582,6 +1594,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		var exportReportWindow = Ext.create('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindow');
 		var exportReportController = exportReportWindow.getController();
 		exportReportController.parentViewController = me;
+		exportReportController.requestFrom = btn.reference;
 	},
 	
 	onHoldfromGLBtnClick : function(btn) {
@@ -1804,7 +1817,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				pForm[0].submit();
 			}, 100);
 		} catch (err) {
-			console.log(err);
+			//(err);
 		}
 	},
 
@@ -2076,8 +2089,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
     		}
     	} catch (e) {
 				console.clear();
-				//console.log("Error occurred while running inv trigger "+invoiceGrpId);
-				console.log(e.message);
+				////("Error occurred while running inv trigger "+invoiceGrpId);
+				//(e.message);
     		}
 		if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
 			setTimeout(function() {
@@ -2219,8 +2232,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				//Ext.destroy(me.getView());
 			//}
 			console.clear();
-			console.log("Error occurred while running inv trigger "+invoiceGrpId);
-			console.log(e.message);
+			//("Error occurred while running inv trigger "+invoiceGrpId);
+			//(e.message);
 		}
 		if(invoiceGroups && Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
 			setTimeout(function() {
@@ -2308,7 +2321,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					statusResponse = Ext.util.JSON.decode(response.responseText)
 					return statusResponse;
 				} catch (ex) {
-					console.log("Errro in helper : " + ex.Message);
+					//("Errro in helper : " + ex.Message);
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					if (ex.Message) {

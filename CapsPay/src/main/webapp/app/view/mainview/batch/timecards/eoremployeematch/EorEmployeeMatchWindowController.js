@@ -181,6 +181,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 		} else {
 			Ext.Msg.alert('Error', 'You cant match to same EOR employee');
 		}
+		var crewTimecardView = Ext.ComponentQuery.query('crewtimecard')[0];
+		if (crewTimecardView != undefined) {
+			crewTimecardView.destroy();
+		}
 	},
 
 	sendAjaxRequestForEorEmployeeMatch : function(serviceUrl, paramsObject) {

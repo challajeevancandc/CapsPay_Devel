@@ -282,5 +282,14 @@ Ext.define('CapsPay.model.timecard.HourTimecardGross', {
 	},{
 		 name : 'isWorkedHours',
 		 type : 'int'
+	},{
+		name : 'mp1Units',
+		type : 'int'
+	}, {
+		name : 'mp2Units',
+		type : 'int'
+	}, {
+		name : 'isMealCon',
+		type : 'string'
 	}]
 });

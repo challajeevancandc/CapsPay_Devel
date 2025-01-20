@@ -5133,7 +5133,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				pForm[0].submit();
 			}, 100);
 		} catch (err) {
-			console.log(err);
+			//console.log(err);
 		}
 	},
 
@@ -5224,23 +5224,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					}
 				}
 
-			var isForcePremOtBased10 = me.lookupReference('jobTitleCombo').selection.data.isForcePremOtBased10;
-			var isClientIgnorePremiumOt = me.lookupReference('jobTitleCombo').selection.data.ignorePremiumOt;
-			var isProjectIgnorePremium = me.lookupReference('jobTitleCombo').selection.data.isIgnorePremium;
-			var isBatchIgnorePremium = Helper.getCurrentBatchData().isIgnorePremiumOT;
-			var payPremiumOTCheckBox=me.lookupReference('payPremiumOTCheckBox');
-			if(payPremiumOTCheckBox.getValue() && isForcePremOtBased10 == 0 && isClientIgnorePremiumOt == 1){
-				Helper.showMessage('Error', "Client does not allow payment of premium OT.", null, Ext.MessageBox.ERROR);
-				return;
-			}
-			if(payPremiumOTCheckBox.getValue() && isForcePremOtBased10 == 0 && isProjectIgnorePremium == 1){
-				Helper.showMessage('Error', "Project does not allow premium OT.", null, Ext.MessageBox.ERROR);
-				return;
-			}
-			if(payPremiumOTCheckBox.getValue() && isForcePremOtBased10 == 0 && isBatchIgnorePremium == 1){
-				Helper.showMessage('Error', "Batch does not allow premium OT.", null, Ext.MessageBox.ERROR);
-				return;
-			}
 			crewTimecardData.roundedGross = me.lookupReference('grossRoundValue').getValue();
 			crewTimecardData.textId = me.lookupReference('textIdReference').getValue();
 			if (Helper.isInternalUser()) {
@@ -5470,6 +5453,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				}
 
 				crewTimecardData.timecardDayList = timecardDayList;
+				crewTimecardData.updateDatetime = me.crewTimecardData.updateDatetime;
 				//console.log(timecardDayList);
 				var change = false;
 				for (var i = 0; i < timecardDayList.length; i++ ) {

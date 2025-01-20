@@ -625,4 +625,21 @@
 	<select id="get401KDeductionAmount" parameterType="java.lang.Long" resultType="java.math.BigDecimal">
 		EXEC CapsPay.usp_get_401k_deduction_amount_by_timecard #{timecardHeaderId};
 	</select>
+	<select id="checkTimecardModified" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT
+			iif(Updated_On > #{updateDatetime}, 1, 0) AS isTimecardModifed
+		FROM
+			CapsPay.Tc_Timecard_Header with (NOLOCK)
+		WHERE
+			Timecard_Header_Id = #{timecardHeaderId}
+		  and Is_Deleted = 0
+	</select>
+	<select id="getIgnorePremiumOt" parameterType="java.lang.Long" resultType="java.util.Map">
+		SELECT ISNULL(pb.Is_Ignore_Premium_Ot,0) AS isIgnorePremOtBatch,
+			   ISNULL(cp.Is_Ignore_Premium_Ot,0) AS isIgnorePremOtProject,
+			   cl.Ignore_Premium_Ot AS ignorePremOtClient FROM CapsPay.Pa_Batch pb WITH (NOLOCK)
+        JOIN CapsPay.Cl_Project cp WITH (NOLOCK) ON cp.Project_Id = pb.Project_Id
+			JOIN CapsPay.Cl_Client cl WITH (NOLOCK) ON cl.Client_Id = cp.Client_Id
+		WHERE pb.Batch_Id=#{batchId}
+	</select>
 </mapper>

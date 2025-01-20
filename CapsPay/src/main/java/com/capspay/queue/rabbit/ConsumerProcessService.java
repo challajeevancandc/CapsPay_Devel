@@ -18,8 +18,11 @@ import javax.jms.TextMessage;
 
 import com.capspay.controller.reports.SubmitReportController;
 import com.capspay.controller.timecard.HourTimecardController;
+import com.capspay.dao.client.ClientCoordinatorDao;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dao.eor.InvoiceDao;
+import com.capspay.dto.client.ClientCoordinatorDto;
+import com.capspay.dto.common.ExternalRequestDto;
 import com.capspay.dto.eor.InvoiceGroupDataDto;
 import com.capspay.dto.eor.SubmitReportDataDto;
 import com.capspay.dto.gtn.FileAttachmentDto;
@@ -29,6 +32,8 @@ import com.capspay.dto.reports.ReportParamsDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.model.gtn.InvoiceGroup;
+import com.capspay.model.projects.PayrollInput;
+import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.utils.*;
 import com.capspay.dto.timecard.HourTimecardDto;
@@ -38,6 +43,7 @@ import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.service.timecard.HourTimecardService;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -135,6 +141,9 @@ public class ConsumerProcessService {
 	
 	@Autowired
 	ExecutorService customExecuterServiceTimecard;
+
+	@Autowired
+	ExecutorService customExecuterServiceExternalRequest;
 	
 	@Autowired
 	InvoiceMessageDao invoiceMessageDao;
@@ -199,6 +208,12 @@ public class ConsumerProcessService {
 	@Autowired
 	SubmitReportController submitReportController;
 
+	@Autowired
+	EorEmployeeService eorEmployeeService;
+
+	@Autowired
+	ClientCoordinatorDao clientCoordinatorDao;
+
 	public void processConsumer(String type, String messageStr, Message message, String invoiceGroupId, int retryCount)throws Exception  {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		ObjectMapper mapper = new ObjectMapper();
@@ -227,12 +242,22 @@ public class ConsumerProcessService {
 			TimecardHeaderDto timecardHeaderDto = mapper.readValue(messageStr, TimecardHeaderDto.class);
 			timecardHeaderId = timecardHeaderDto.getTimecardHeaderId();
 			updatedUser = timecardHeaderDto.getUpdateUser()+"";
+		} else if (type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_EXTERNAL_REQUEST)) {
+			ExternalRequestDto externalRequestDto = mapper.readValue(messageStr, ExternalRequestDto.class);
+			payrollInputId = externalRequestDto.getPayrollInputId() != null ? externalRequestDto.getPayrollInputId() : 0L;
+			updatedUser = externalRequestDto.getUpdateUser()+"";
 		}
 		try {
 			ThreadPoolExecutor threadPoolExecutor = this.getThreadPoolExecutor(type);				
 			int activeCount = threadPoolExecutor.getActiveCount();
 			int poolSize = threadPoolExecutor.getCorePoolSize();
-			commonDao.saveAPILog(methodName, methodName, "Message Id in the processConsumer for  "+(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? payrollInputId.toString() : type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_PAIDGROSS) ? timecardHeaderId : invGroupId) +" with activeCount: "+activeCount+" and poolSize: "+poolSize+" is: "+ message.getJMSMessageID(), (type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? userId+"" : updatedUser+""));
+			commonDao.saveAPILog(methodName, methodName, "Message Id in the processConsumer for  "+(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD)
+					? payrollInputId.toString()
+					: type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_PAIDGROSS)
+					? timecardHeaderId
+					: type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_EXTERNAL_REQUEST)
+					? payrollInputId.toString()
+					: invGroupId) +" with activeCount: "+activeCount+" and poolSize: "+poolSize+" is: "+ message.getJMSMessageID(), (type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? userId+"" : updatedUser+""));
 			if(activeCount < poolSize) {
 				threadPoolExecutor.execute(new Runnable() {
 					@Override
@@ -299,11 +324,12 @@ public class ConsumerProcessService {
 			threadPoolExecutor = (ThreadPoolExecutor)this.customExecuterServiceGtn;
 		} else if(type.equals(ApplicationConstants.QUEUE_TYPE_TIMECARD)) {
 			threadPoolExecutor = (ThreadPoolExecutor)this.customExecuterServiceTimecard;
-		}  else if(type.equals(ApplicationConstants.QUEUE_TYPE_PAIDGROSS)) {
+		} else if(type.equals(ApplicationConstants.QUEUE_TYPE_PAIDGROSS)) {
 			threadPoolExecutor = (ThreadPoolExecutor)this.customExecuterServicePaidGross;
-		}
-		else if(type.equals(ApplicationConstants.QUEUE_TYPE_SUBMIT_REPORT)) {
+		} else if(type.equals(ApplicationConstants.QUEUE_TYPE_SUBMIT_REPORT)) {
 			threadPoolExecutor = (ThreadPoolExecutor)this.customExecuterServiceSubmitReport;
+		} else if (type.equals(ApplicationConstants.QUEUE_TYPE_EXTERNAL_REQUEST)) {
+			threadPoolExecutor = (ThreadPoolExecutor)this.customExecuterServiceExternalRequest;
 		}
 		return threadPoolExecutor;
 	}
@@ -315,7 +341,7 @@ public class ConsumerProcessService {
 		String invoiceGroupIdsSubmitRpt = "";
 		InvoiceGroupDto invGrpDto = new InvoiceGroupDto();
 		Long batchId = null;
-		Long payrolInptId = 0L;
+		Long payrollInputId = 0L;
 		Long timecardHeaderId = 0L;
 		String updatedUser =null;
 		Integer user = CommonUtil.nullCheck(environment.getProperty("IPCP_USER")).equals("") ? 0 : Integer.parseInt(environment.getProperty("IPCP_USER"));
@@ -338,16 +364,20 @@ public class ConsumerProcessService {
 			updatedUser = printJobsList.get(0).getUserId()+"";
 		}
 		if(type.equals(ApplicationConstants.QUEUE_TYPE_TIMECARD)) {
-			payrolInptId = Long.parseLong(messageData.trim());			
+			payrollInputId = Long.parseLong(messageData.trim());
 		}
-		//commonDao.saveAPILog(methodName, type, "Message Id in the consumer Process for id: "+(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? payrolInptId.toString() : invoiceGroupId)+" is: "+ message.getJMSMessageID(), (type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? user+"" : updatedUser+""));
+		//commonDao.saveAPILog(methodName, type, "Message Id in the consumer Process for id: "+(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? payrollInputId.toString() : invoiceGroupId)+" is: "+ message.getJMSMessageID(), (type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? user+"" : updatedUser+""));
 		if(invoiceGroupId!=null) {
 			invGrpDto = gtnCalculationService.getInvoiceGroupById(invoiceGroupId);
 			commonDao.saveAPILog(methodName, type, "Invoice Group Id "+invGrpDto.getInvoiceGroupId()+ " with status "+invGrpDto.getStatus() , invGrpDto.getUpdatedBy()+"");
 		}
 		
 		try {
-			if((invGrpDto!=null && invGrpDto.getStatus()!=null && invGrpDto.getStatus().equalsIgnoreCase(GtnConstants.QUEUE)) || type.equals(ApplicationConstants.QUEUE_TYPE_TIMECARD) || type.equals(ApplicationConstants.QUEUE_TYPE_PAIDGROSS) || type.equals(ApplicationConstants.QUEUE_TYPE_SUBMIT_REPORT)) {
+			if((invGrpDto!=null && invGrpDto.getStatus()!=null && invGrpDto.getStatus().equalsIgnoreCase(GtnConstants.QUEUE))
+					|| type.equals(ApplicationConstants.QUEUE_TYPE_TIMECARD)
+					|| type.equals(ApplicationConstants.QUEUE_TYPE_PAIDGROSS)
+					|| type.equals(ApplicationConstants.QUEUE_TYPE_SUBMIT_REPORT)
+					|| type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_EXTERNAL_REQUEST)) {
 			if(type.equals(ApplicationConstants.QUEUE_TYPE_GTN)) {
 				PreInvoiceBatchDataVO preInvoiceBatchDataVO = mapper.readValue(messageData, PreInvoiceBatchDataVO.class);
 				invoiceGroupId = preInvoiceBatchDataVO.getResult().getInvoiceGroupId();				
@@ -631,11 +661,81 @@ public class ConsumerProcessService {
 				} else {
 					commonDao.saveAPILog(methodName, "SubmitReportQueue", "No Transactions reports Available for this Invoice GroupIds " + submitReportDataDto.getInvoiceGroupIds(), submitReportDataDto.getUpdatedBy().toString());
 				}
+			} else if (type.equals(ApplicationConstants.QUEUE_TYPE_EXTERNAL_REQUEST)) {
+				// Read payrollInputId enity from messageData, payroll_input_type and necessary method calls
+				ExternalRequestDto externalRequestDto = mapper.readValue(messageData, ExternalRequestDto.class);
+				payrollInputId = externalRequestDto.getPayrollInputId() != null ? externalRequestDto.getPayrollInputId() : 0L;
+				String packageTrackingId = externalRequestDto.getPackageTrackingId();
+				String batchStatus = externalRequestDto.getBatchStatus();
+				batchId = externalRequestDto.getBatchId();
+				Integer userId = CommonUtil.nullCheck(externalRequestDto.getUpdateUser());
+				Integer clientId = 0;
+				PayrollInput payrollInputData = new PayrollInput();
+				String errorMessage = EMPTY_STRING;
+				if (payrollInputId != null && payrollInputId > 0) {
+					payrollInputData = commonDao.getEntityById(PayrollInput.class, payrollInputId);
+					if (payrollInputData != null) {
+						try {
+							eorEmployeeService.autoCreateOrUpdateEmployee(batchId, packageTrackingId);
+							if (batchId != null && batchId > 0) {
+								commonDao.saveAPILog(methodName, "EXTERNAL_REQUEST", "Updating batch status for batchId " + batchId + " with status " + batchStatus, userId.toString());
+								String status = batchStatus.equalsIgnoreCase("Completed-ING") ? FileStatusEnum.Completed.getStatus() : FileStatusEnum.In_Progress.getStatus();
+								timecardService.updateBatchStatus(batchId, userId, externalRequestDto.getBatchStatus());
+								automationTimecardService.updatedReviewLogForBatchFiles(batchId, status, userId);
+								if (status.equalsIgnoreCase(FileStatusEnum.Completed.getStatus())) {
+									Map<String, Object> clientIdDetails = projectDao.getProjectDetailsByBatchId(batchId);
+									if (clientIdDetails != null && clientIdDetails.size() > 0) {
+										clientId = (Integer) clientIdDetails.get("clientId");
+									}
+									batchService.updatingIsReviewedAndIsProcessedFlags(batchId, userId);
+									// Updating Is_Master_Filed and Is_Checked_Keyed to 1 for Completed-ING Batches(In Worklist Screen)
+									batchService.updatingIsMasterFiledAndIsCheckKeyedFlags(batchId, userId);
+									// Sending email to coordinator
+									if (clientId != null && clientId > 0) {
+										List<ClientCoordinatorDto> coordinatorList = clientCoordinatorDao.getClientCoordinatorListForClient(clientId);
+										if (coordinatorList != null && !coordinatorList.isEmpty()) {
+											StringBuilder msg = new StringBuilder();
+											for ( ClientCoordinatorDto coordinator : coordinatorList ) {
+												String subject = "File review completed for batch - " + batchId;
+												msg.append("Hi ").append(coordinator.getClientCoordinatorName()).append(",\n\nReview of timecards for batch ").append(batchId).append(" is completed.");
+												msg.append(" Please perform the needful updates.").append("\n");
+												msg.append("\n\nThanks,\nCapsPay Team");
+												automationTimecardService.sendEmail(coordinator.getEmail(), subject, msg.toString());
+												msg.setLength(0);
+											}
+										}
+									}
+								}
+							}
+						} catch (Exception e) {
+							errorMessage = "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + ExceptionUtils.getStackTrace(e);
+							commonDao.saveAPILog(methodName, "EXTERNAL_REQUEST", errorMessage, userId.toString());
+							payrollInputData.setException(errorMessage);
+							payrollInputData.setIsErrored(1);
+							payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, userId);
+							throw e;
+						}
+					} else {
+						errorMessage = "No Payroll_Input Information found for this Id " + payrollInputId;
+						commonDao.saveAPILog(methodName, "EXTERNAL_REQUEST", errorMessage, userId.toString());
+						throw new Exception(errorMessage);
+					}
+				} else {
+					errorMessage = "Payroll Input Id is null or empty";
+					commonDao.saveAPILog(methodName, "EXTERNAL_REQUEST", errorMessage, userId.toString());
+					throw new Exception(errorMessage);
+				}
 			}
 			if(message != null) {
 				message.acknowledge();
-				commonDao.saveAPILog(methodName, "messageAcknowledge", "Message Id before acknowledging in processconsumer by type for "+type+" queuefor id: "+(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? "payrollInptId:"+payrolInptId.toString() : (type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_PAIDGROSS) ? "timecardHeaderId:"+timecardHeaderId : type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_SUBMIT_REPORT)
+				commonDao.saveAPILog(methodName, "messageAcknowledge", "Message Id before acknowledging in processconsumer by type for "+type+" queuefor id: "+(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD)
+						? "payrollInptId:"+payrollInputId
+						: (type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_PAIDGROSS)
+						? "timecardHeaderId:"+timecardHeaderId
+						: type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_SUBMIT_REPORT)
 						? "Invoice group Ids:" + invoiceGroupIdsSubmitRpt
+						: type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_EXTERNAL_REQUEST)
+						? "payrollInputId : "+payrollInputId
 						:  "invoiceGroupId:"+invoiceGroupId ))+" "+ message.getJMSMessageID(),null);
 				//logger.debug("Message Id before acknowledging in processconsumer by type" + message.getJMSMessageID());
 			}
@@ -649,19 +749,23 @@ public class ConsumerProcessService {
 			if(message != null) {
 				message.acknowledge();
 				commonDao.saveAPILog(methodName, "EXCEPTION", "Exception in "+type+" queue process for id "+ (type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD)
-						? "payrollInptId:" + payrolInptId.toString()
+						? "payrollInptId:" + payrollInputId
 						: type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_PAIDGROSS)
 						? "timecardHeaderId:" + timecardHeaderId
 						: type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_SUBMIT_REPORT)
 						? "Invoice group Ids:" + invoiceGroupIdsSubmitRpt
+						: type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_EXTERNAL_REQUEST)
+						? "payrollInputId : "+payrollInputId
 						: "invoiceGroupId:" + invoiceGroupId) +" due to : "+e.getMessage() + e.getClass().getName(), null);
 				//logger.debug("Message Id before acknowledging in processconsumer by type exception" + message.getJMSMessageID());
 				commonDao.saveAPILog(methodName, "EXCEPTION", "Message Id before acknowledging in processconsumer by type in "+type+" queue process for id: "+(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD)
-						? "payrollInptId:" + payrolInptId.toString()
+						? "payrollInptId:" + payrollInputId
 						: type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_PAIDGROSS)
 						? "timecardHeaderId:" + timecardHeaderId
 						: type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_SUBMIT_REPORT)
 						? "Invoice group Ids:" + invoiceGroupIdsSubmitRpt
+						: type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_EXTERNAL_REQUEST)
+						? "payrollInputId : "+payrollInputId
 						: "invoiceGroupId:" + invoiceGroupId)+" is "+ message.getJMSMessageID() ,null);
 			}
 			if(e.getMessage() != null && !e.getMessage().isEmpty() && type.equalsIgnoreCase("TIMECARD")) {
@@ -679,7 +783,7 @@ public class ConsumerProcessService {
 				msg.append(e.getMessage()).append(" \n");
 				msg.append("\n\nThanks\nCapsPay Team");
 				emailService.sendEmail(toAddresses, ccAddresses, subject, msg.toString());
-			}else if(e.getMessage() != null && !e.getMessage().isEmpty()&& !(type.equalsIgnoreCase("TIMECARD")) && !(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_PAIDGROSS))) {
+			} else if(e.getMessage() != null && !e.getMessage().isEmpty()&& !(type.equalsIgnoreCase("TIMECARD")) && !(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_PAIDGROSS)) && !(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_EXTERNAL_REQUEST))) {
 					String toAddresses = environment.getProperty("BANK_LOCK_EMAIL");
 					if(e.getMessage().contains("has been locked") && e.getMessage().contains("while generating the next check sequence") && environment.getProperty("BANK_LOCK_EMAIL") != null && !environment.getProperty("BANK_LOCK_EMAIL").isEmpty()) {
 						toAddresses = environment.getProperty("BANK_LOCK_EMAIL")  ;					        
@@ -705,13 +809,17 @@ public class ConsumerProcessService {
 				gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.ERRORED);
 			} else {
 				//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-				 commonDao.saveAPILog(methodName, type, "Exception in Class for id: "+(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? "payrollInptId:"+payrolInptId.toString() : (type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_PAIDGROSS) ? "timecardHeaderId:"+timecardHeaderId : type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_SUBMIT_REPORT)
+				 commonDao.saveAPILog(methodName, type, "Exception in Class for id: "+(type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD)
+						 ? "payrollInptId:"+payrollInputId
+						 : (type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_PAIDGROSS)
+						 ? "timecardHeaderId:"+timecardHeaderId
+						 : type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_SUBMIT_REPORT)
 						 ? "Invoice group Ids:" + invoiceGroupIdsSubmitRpt
+						 : type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_EXTERNAL_REQUEST)
+						 ? "payrollInputId : "+payrollInputId
 						 : "invoiceGroupId:"+invoiceGroupId ))+" is "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), null);
 			}
 		}
-		
-		
 	}
 
 	private void runInvoice(Long batchId, PreInvoiceAuditDto preInvoice, int isPensionAdjustment) throws Exception {

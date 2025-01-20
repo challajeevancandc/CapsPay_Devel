@@ -113,8 +113,14 @@ AS
 					  pt.is_regular_pay as isRegularPay,
 						sched.Is_Exempt_Ind as isExemptIndicator,
                         @V_isBatchDefault as isBatchDefault,
-			ISNULL(pt.is_worked_hours,0)  AS isWorkedHours
-
+			ISNULL(pt.is_worked_hours,0)  AS isWorkedHours,
+					  tcg.Is_Meal_Penalty AS isMealPenalty,
+					  tcg.G_Mp1units AS mp1Units,
+					  tcg.G_Mp2units AS mp2Units,
+					   CASE
+                        WHEN (ISNULL(tcg.G_Mp1units,0)!=0  or ISNULL(tcg.G_Mp2units,0)!=0)  THEN CONCAT(tcg.G_Mp1units,' / ',tcg.G_Mp2units) 
+						ELSE ' '
+						END AS isMealCon
       FROM            Capspay.Tc_Timecard_Header tch
       JOIN            Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                      AND tcd.is_deleted = 0

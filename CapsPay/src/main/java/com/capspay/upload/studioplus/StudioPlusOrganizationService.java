@@ -17,6 +17,9 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
+
+
 import org.apache.http.HttpEntity;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.util.EntityUtils;
@@ -177,7 +180,6 @@ public class StudioPlusOrganizationService {
 
 			commonDao.saveAPILog(methodName, "Studio", "Params sending to StudioPlus "+
 					(fileDataVO.getInvoiceGroupId()!=null?"For Invoice Group Id "+fileDataVO.getInvoiceGroupId():fileDataVO.getBatchId()!=null?"For batch Id "+fileDataVO.getBatchId():"")+varString ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
-
 			//Call file Upload API
 			commonDao.saveAPILog("uploadFileToStudioPlus", "Params Before GraphQLUtil.callPostAPI", " schema "+environment.getProperty("STUDIO_PLUS_FILE_UPLOAD_START")+" variables "+varString, CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 			CloseableHttpResponse response = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_FILE_UPLOAD_START"),
@@ -224,7 +226,7 @@ public class StudioPlusOrganizationService {
 				commonDao.saveAPILog(methodName, "Studio", "No response received from Studio+ while uploading file "+ fileDataVO.getFileName() +" for this batchId | "+fileDataVO.getBatchId() ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 			}
 		} catch (Exception e) {
-			commonDao.saveAPILog(methodName, "Studio", "Exception message:" +e.getStackTrace() +" for batchId | "+fileDataVO.getBatchId(),CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
+			commonDao.saveAPILog(methodName, "Studio", "Exception message:" + ExceptionUtils.getStackTrace(e) +" for batchId | "+fileDataVO.getBatchId(),CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 			throw new Exception(e.getMessage());
 		}
 		return fileUploadFinishResponse;
@@ -261,7 +263,7 @@ public class StudioPlusOrganizationService {
 			//Prepare file upload request
 			File file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName()+extn);
 			commonDao.saveAPILog(methodName, "Studio", "File to upload "+(fileDataVO.getFileName()+extn) ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
-			//System.out.println(file.getName()+" | "+file.getName()+".pdf");
+
 			HttpEntity entity = GraphQLUtil.callPutAPI(uploadUrl, file, fileDataVO.getFileName()+extn);
 
 			if(entity != null) {
@@ -287,7 +289,7 @@ public class StudioPlusOrganizationService {
 	
 	public FileUploadFinishResponseDto fileUploadFinish(String fileKey, FileDataVO fileDataVO) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		String token   = fileDataVO.getStudioPlusToken();
+		String token   = URLEncoder.encode(fileDataVO.getStudioPlusToken());
 		FileUploadFinishResponseDto fileUploadFinishResponse = null;
 		FileUploadFinishInput input = new FileUploadFinishInput();
 		String entityContent = "";

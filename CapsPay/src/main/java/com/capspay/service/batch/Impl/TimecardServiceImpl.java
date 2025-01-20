@@ -13,6 +13,7 @@ import static com.capspay.utils.HtgConstants.HTG;
 import java.io.File;
 import java.lang.reflect.InvocationTargetException;
 import java.math.BigDecimal;
+import java.net.URLEncoder;
 import java.text.ParseException;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
@@ -320,10 +321,12 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		Note note = new Note();
 		try {
 			Batch batch = getEntityById(Batch.class, batchId);
-			
-			if (action.equalsIgnoreCase("Approve") || action.equalsIgnoreCase("approveF")) {
+			 if (action.equalsIgnoreCase("Approve") || action.equalsIgnoreCase("approveF")) {
 				// Fee only batches approval
 				if (batch.getBatchStatus().equalsIgnoreCase("Open") || batch.getBatchStatus().equalsIgnoreCase("Submitted")) {
+					if("".equals(CommonUtil.nullCheck(batch.getArrivalDate())) || "".equals(CommonUtil.nullCheck(batch.getArrivalTime()))){
+						timecardDto.setErrorMessage("Cannot approve batch. Batch cannot be empty for Submitted Date and Time OR Arrival Date and Time fields");
+					}
 					timecardDao.approveBatch(batchId, updateUser);
 				} else if (batch.getBatchStatus().equalsIgnoreCase("Approved")) {
 					timecardDto.setErrorMessage("Approved");
@@ -423,7 +426,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			try{
 				List<Integer> fileInputIds=batchDao.getFileInputIds(batchId);
 				for(Integer fiID:fileInputIds) {
-					batchDao.saveFileReviewLog(fiID, action, batchId, "Batch", updateUser);
+					batchDao.saveFileReviewLog(fiID, action, String.valueOf(batchId), "Batch", updateUser);
 				}
 			}catch(Exception e){
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
@@ -1085,7 +1088,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		commonDao.saveAPILog(methodName, "pre-signed url get call", "File ID :"+fileId,"");
 		try {
 			headers.put("Abp.TenantId", environment.getProperty("IPCP_TENANT_ID") );
-			headers.put("Authorization", "Bearer " + authResponse.getAccessToken());
+			headers.put("Authorization", "Bearer " + URLEncoder.encode(authResponse.getAccessToken()));
 			HttpResponse httpResponse = HttpClientUtil.getAPI(environment.getProperty("IPCP_BASE_URL") + URLConstants.GET_IPCP_PRE_SIGNED_URL + "?incomingFileDetailId="+fileId + "&expirationHours=24", headers);
 			if(httpResponse == null) {
 				throw new Exception("IPCP: presignedurl get call response is null");
@@ -1163,7 +1166,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			httpPost.setHeader("Abp.TenantId", environment.getProperty("IPCP_TENANT_ID"));
 			httpPost.setHeader("Accept", "*/*");
 	        httpPost.setHeader("Content-type", "application/json");
-			httpPost.addHeader("Authorization", "Bearer " + authResponse.getAccessToken());
+			httpPost.addHeader("Authorization", "Bearer " + URLEncoder.encode(authResponse.getAccessToken()));
 			
 			JSONObject jsonObj = new JSONObject();
 			jsonObj.put("packageTrackingId", packageTrackingId);

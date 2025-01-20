@@ -864,7 +864,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				pForm[0].submit();
 			}, 100);
 		} catch (err) {
-			console.log(err);
+			//console.log(err);
 		}
 	},
 
@@ -1139,7 +1139,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							Helper.showMessage("Error", "Timecards are not allowed in Batch Type - Fee Only.", btn, Ext.MessageBox.ERROR);
 						} else {
 							me.enableOrDisableAllButtons(true);
-							me.batchStatusUpdateFeeOnly(process);
+							me.batchStatusUpdateFeeOnly(process,true);
 						}
 					} else if (batchType == 'Reissue-Checks' && parseFloat(me.lookupReference('batchTotalEstimatedGross').getValue()) != parseFloat(me.lookupReference('batchTotalGross').getValue())) {
 						// Reissue checks batch cannot have total time card gross greater than 0.
@@ -1411,7 +1411,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		});
 	},
 
-	batchStatusUpdateFeeOnly : function(process) {
+	batchStatusUpdateFeeOnly : function(process, showErrorMsg) {
 		var me = this;
 		var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
 		var paramsObject = {
@@ -1448,9 +1448,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 								}
 							}
 						});
-					} else if (result.errorMessage != null) {
+					} else if (result.errorMessage != null && showErrorMsg) {
 						me.enableOrDisableAllButtons(false);
-						Helper.showMessage('Error', result.errorMessage, null, Ext.MessageBox.ALERT);
+						var errorList = [];
+						errorList.push(result.errorMessage);
+						me.showErrors(errorList)
 					} else {
 						me.enableOrDisableAllButtons(false);
 						me.updateBatchHeader();
@@ -2081,7 +2083,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			        me.lookupReference('moveCardsBtn').show();
 			}	
 		} catch (e) {
-			console.log(e);
+			//console.log(e);
 		}
 	},
 	
@@ -2119,7 +2121,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				}
 			});
 		} catch (e) {
-			console.log(e);
+			//console.log(e);
 		}
 	},
    
@@ -3350,6 +3352,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		if(Helper.isInternalUser()){
 			me.lookupReference('btnUploadNotesReport').setHidden(false);
 			me.lookupReference('btnUploadSelectTcr').setHidden(false);
+			me.lookupReference('corpNameColumn').setHidden(false);
 		}
 	},
 
@@ -3673,7 +3676,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				return;
 			} else {
 				me.enableOrDisableAllButtons(true);
-				me.batchStatusUpdateFeeOnly(process);
+				me.batchStatusUpdateFeeOnly(process,false);
 			}
 		} else if (batchType == 'Reissue-Checks' && parseFloat(me.lookupReference('batchTotalEstimatedGross').getValue()) != parseFloat(me.lookupReference('batchTotalGross').getValue())) {
 			// Reissue checks batch cannot have total time card gross greater than 0.
@@ -4046,7 +4049,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				}
 			}
 		} catch (e) {
-			console.log("Error occurred while running tc trigger");
+			//console.log("Error occurred while running tc trigger");
 		}
 		
 		

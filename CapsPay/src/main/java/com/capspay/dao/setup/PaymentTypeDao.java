@@ -12,4 +12,6 @@ public interface PaymentTypeDao {
 	Integer getTotalPaymentType(String filterParams);
 
 	PaymentType saveOrUpdatePaymentType(PaymentType paymentType);
+
+	Integer isPaymentTypeInUse(Integer payTypeId);
 }

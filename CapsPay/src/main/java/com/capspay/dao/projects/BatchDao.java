@@ -6,6 +6,7 @@ import com.capspay.dto.combo.PayrollSourceDto;
 import com.capspay.dto.eor.PayrollInputDataDto;
 import com.capspay.dto.projects.*;
 import com.capspay.dto.timecard.BatchFileUploadDto;
+import com.capspay.dto.timecard.TimecardDiffTotalDto;
 import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
 import com.capspay.model.batch.FileInput;
 import com.capspay.model.projects.Batch;
@@ -67,7 +68,7 @@ public interface BatchDao {
 	
 	void updateFileRefId(String fileName, String fileRefId, Long batchId);
 	
-	void saveFileReviewLog(Integer fileInputId, String processType, Long sourceId, String source, Integer updateUser);
+	void saveFileReviewLog(Integer fileInputId, String processType, String sourceId, String source, Integer updateUser);
 	
 //	public void updateReviewBatchDetails(Long batchId, Long payrollInputId, String batchStatus, Integer updateUserId);
 	
@@ -90,22 +91,8 @@ public interface BatchDao {
 	List<Integer> getFileInputIds(Long batchId);
 	
 	List<Integer> getStudioFileInputIds(Long batchId);
-
-	List<PayrollInputDataDto> getDDPayrollInputDataByBatchId(Long batchId);
 	
-	Integer getFileInputIdByFileReferenceId (String fileReferenceId, Long batchId);
-
-	List<PayrollInputDataDto> getI9DataForCreateRequest(Long batchId);
-	
-	List<PayrollInputDataDto> getW9DataForCreateRequest(Long batchId);
-	
-	List<PayrollInputDataDto> getW9DataForUpdateRequest(Long batchId);
-	
-	List<PayrollInputDataDto> getI9DataForUpdateRequest(Long batchId);
-	
-	List<PayrollInputDataDto> getW4DataForCreateRequest(Long batchId);
-	
-	List<PayrollInputDataDto> getW4DataForUpdateRequest(Long batchId);
+	Integer getFileInputIdByFileReferenceId (String fileReferenceId);
 	
 	Long isUnclaimedBatchExist(Integer projectId, String projectName);
 
@@ -133,4 +120,7 @@ public interface BatchDao {
 
 	Integer isProjectWhiteListed(Integer projectId);
 
+	List<PayrollInputDataDto> getPayrollInputDataForCreateAndUpdate(Long batchId, String packageTrackingId, String payrollInputType);
+
+	List<TimecardDiffTotalDto> getRoudingGrossDetails(Long batchId, Integer userId);
 }

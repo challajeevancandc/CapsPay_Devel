@@ -8,16 +8,13 @@
 	<version>1.0.0</version>
 	<properties>
 		<java-version>1.8</java-version>
-
-		<org.springframework-version>5.3.28</org.springframework-version>
-
-		<org.springframework.security-version>5.8.1</org.springframework.security-version>
+		<org.springframework-version>5.3.34</org.springframework-version>
+		<org.springframework.security-version>5.8.12</org.springframework.security-version>
 		<hibernate.version>6.0.0.Alpha7</hibernate.version>
 		<hibernate-validator.version>8.0.0.Final</hibernate-validator.version>
 
 		<org.aspectj-version>1.9.19</org.aspectj-version>
 		<org.slf4j-version>2.0.6</org.slf4j-version>
-
 		<org.apache.poi.ooxml-version>5.2.3</org.apache.poi.ooxml-version>
 		<jackson.databind-version>2.14.1</jackson.databind-version>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -115,7 +112,7 @@
 			<artifactId>spring-security-config</artifactId>
 			<version>${org.springframework.security-version}</version>
 		</dependency>
-		
+
 		<dependency>
 			<groupId>org.springframework.security</groupId>
 			<artifactId>spring-security-core</artifactId>
@@ -261,7 +258,7 @@
 			<artifactId>ste-ttl</artifactId>
 			<scope>provided</scope>
 			<version>1.0</version>
-		</dependency>		
+		</dependency>
 		<dependency>
 			<groupId>com.google.code.gson</groupId>
 			<artifactId>gson</artifactId>
@@ -361,8 +358,7 @@
 		<dependency>
 			<groupId>net.sf.jasperreports</groupId>
 			<artifactId>jasperreports</artifactId>
-			<version>6.20.0</version>
-
+			<version>6.21.0</version>
 		</dependency>
 
 		<dependency>
@@ -535,7 +531,7 @@
 		<dependency>
 			<groupId>com.okta.jwt</groupId>
 			<artifactId>okta-jwt-verifier-impl</artifactId>
-			<version>0.5.7</version>
+			<version>0.5.8</version>
 			<scope>runtime</scope>
 			<exclusions>
 				<exclusion>
@@ -581,10 +577,7 @@
 		<dependency>
 			<groupId>com.amazonaws</groupId>
 			<artifactId>aws-java-sdk</artifactId>
-
-
-			<version>1.12.386</version>
-
+			<version>1.12.762</version>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.cloud</groupId>
@@ -621,11 +614,11 @@
 		 </dependency> -->
 
 		<dependency>
-			<groupId>org.apache.maven.plugins</groupId>
-			<artifactId>maven-war-plugin</artifactId>
-			<version>3.3.2</version>
-			<type>maven-plugin</type>
+			<groupId>org.codehaus.plexus</groupId>
+			<artifactId>plexus-archiver</artifactId>
+			<version>4.10.0</version>
 		</dependency>
+
 		<dependency>
 			<groupId>org.apache.maven.shared</groupId>
 			<artifactId>maven-shared-utils</artifactId>

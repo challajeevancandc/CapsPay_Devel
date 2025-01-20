@@ -103,7 +103,8 @@ AS
                   tcg.updated_by,
                   tcg.is_hide_rate,
                   tcg.is_override_sick_time_hours,
-                  tcg.sick_time_hours
+                  tcg.sick_time_hours,
+				  tcg.Is_Meal_Penalty
   FROM            Capspay.Tc_Timecard_Header tch (NOLOCK)
   INNER JOIN      Capspay.Tc_Timecard_Day tcd (NOLOCK) ON tcd.timecard_header_id = tch.timecard_header_id
                                                           AND tcd.is_deleted = 0
@@ -242,7 +243,8 @@ AS
                   tcg.updated_by,
                   tcg.is_hide_rate,
                   tcg.is_override_sick_time_hours,
-                  tcg.sick_time_hours
+                  tcg.sick_time_hours,
+				  tcg.Is_Meal_Penalty
   FROM            Capspay.Tc_Timecard_Header tch (NOLOCK)
   INNER JOIN      Capspay.Tc_Timecard_Gross tcg (NOLOCK) ON tcg.timecard_header_id = tch.timecard_header_id
                                                             AND tcg.is_deleted = 0
@@ -379,7 +381,8 @@ AS
                   tce.updated_by,
                   0 AS is_hide_rate,
                   0 AS is_override_sick_time_hours,
-                  0 AS sick_time_hours
+                  0 AS sick_time_hours,
+				  0 AS Is_Meal_Penalty
   FROM            Capspay.Tc_Timecard_Header tch (NOLOCK)
   INNER JOIN      Capspay.Tc_Expense tce (NOLOCK) ON tce.timecard_header_id = tch.timecard_header_id
                                                      AND tce.is_deleted = 0
@@ -517,7 +520,8 @@ AS
                   tco.updated_by,
                   0 AS is_hide_rate,
                   0 AS is_override_sick_time_hours,
-                  0 AS sick_time_hours
+                  0 AS sick_time_hours,
+				  0 AS Is_Meal_Penalty
   FROM            Capspay.Tc_Timecard_Header tch (NOLOCK)
   INNER JOIN      Capspay.Tc_Other_Pay tco (NOLOCK) ON tco.timecard_header_id = tch.timecard_header_id
                                                        AND tco.is_deleted = 0

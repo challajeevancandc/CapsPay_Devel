@@ -254,12 +254,13 @@ public class CostGroupDetailController extends ErrorHandlingController {
 
 			//Write the workbook in file system
 			try {
-				if(!excelFile.exists() && !excelFile.isDirectory()) {
-					FileOutputStream out = new FileOutputStream(excelFile);
-					workbook.write(out);
-					out.close();
-				} 
-
+				if (!excelFile.isDirectory()) {
+					if (!excelFile.exists()) {
+						FileOutputStream out = new FileOutputStream(excelFile);
+						workbook.write(out);
+						out.close();
+					}
+				}
 			} catch (Exception e) {
 				logger.info("File does not exist");
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
@@ -416,12 +417,13 @@ public class CostGroupDetailController extends ErrorHandlingController {
 
 			File file = new File(filePath, filename);
 			try {
-				if(!file.exists() && !file.isDirectory()) {
-					FileOutputStream fileOut = new FileOutputStream(file);
-					workbook.write(fileOut);
-					fileOut.close();
-				} 
-
+				if (!file.isDirectory()) {
+					if (!file.exists()) {
+						FileOutputStream fileOut = new FileOutputStream(file);
+						workbook.write(fileOut);
+						fileOut.close();
+					}
+				}
 			} catch (Exception e) {
 				logger.info("File does not exist");
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
@@ -447,7 +449,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 		logger.info("CostGroupDetailController -> deleteCostGroupDetails");
 		costGroupDetailDto = encodeClassList(new TypeReference<List<CostGroupDetailDto>>(){}, costGroupDetailDto);
 		String deleteStatus=this.costGroupDetailService.deleteCostGroupDetails(costGroupDetailDto);
-		return deleteStatus;
+		return escapeHtml(deleteStatus);
 		
 	}
 	@RequestMapping(value = "/costGroupDetailController/deleteCostGroupOverheadType", method = RequestMethod.POST, headers = "Accept=application/json")
@@ -455,7 +457,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 		logger.info("CostGroupDetailController -> deleteCostGroupOverheadType");
 		costGroupOverHeadDto = encodeClassList(new TypeReference<List<CostGroupOverHeadDto>>(){}, costGroupOverHeadDto);
 		String deleteStatus=this.costGroupDetailService.deleteCostGroupOverheadType(costGroupOverHeadDto);
-		return deleteStatus;
+		return escapeHtml(deleteStatus);
 		
 	}
 	

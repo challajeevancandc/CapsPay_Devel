@@ -8,9 +8,12 @@
 		 SELECT t1.union_contract_id AS contractUnionId ,
 		        t2.union_id AS unionId ,
 		        t2.description AS description ,
-		        t1.union_local_id AS unionLocalId
+		        t1.union_local_id AS unionLocalId,
+				IIF(iap.Contract_Id IS NOT NULL,1,0) AS isDispalyMP
 		 FROM   capspay.hg_union_contract t1
 		        INNER JOIN capspay.ax_union_local t2 ON t1.union_local_id = t2.union_local_id
+		 	   	LEFT JOIN CapsPay.IAP_MP_Contract iap ON iap.Contract_Id = t1.Contract_Id
+				and iap.Is_Deleted=0
 		 WHERE  t1.is_deleted = 0
 		        AND t2.is_deleted = 0
 		        AND t1.contract_id = #{contractId}

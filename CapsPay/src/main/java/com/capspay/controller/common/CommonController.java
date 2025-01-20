@@ -88,7 +88,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.capspay.utils.ApplicationConstants;
-
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
 /**
  * common controller is used to pupulate the combos
  * 
@@ -120,6 +121,10 @@ public class CommonController extends ErrorHandlingController {
 	
 	@Autowired
 	ProjectDao projectDao;
+
+	@PersistenceContext
+	private EntityManager entityManager;
+
 	@RequestMapping(value = "/commonController/getCountryList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<CountryDto> getCountryList(String filterParam) {
@@ -333,8 +338,10 @@ public class CommonController extends ErrorHandlingController {
 				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 				responseVO = objectMapper.readValue(responseEntity.getContent(), MetadataResponseVO.class);
 				}else {
-					commonDao.saveScheduleJobLog(params, jobType, "Failed to getTenantMetadata in FMS- Reason: "+httpResponse.getStatusLine().getReasonPhrase());
-					throw new Exception("Failed to getTenantMetadata in FMS- Reason: "+httpResponse.getStatusLine().getReasonPhrase());
+					String reasonPhrase=httpResponse.getStatusLine().getReasonPhrase();
+					commonDao.saveScheduleJobLog(params, jobType, "Failed to getTenantMetadata in FMS- Reason: "+reasonPhrase);
+					expireUnauthorziedToken(reasonPhrase,ApplicationConstants.FMS_EXTERNAL_APP_PROPERTY_ID);
+					throw new Exception("Failed to getTenantMetadata in FMS- Reason: "+reasonPhrase);
 				}
 				} catch (Exception e) {
 					commonDao.saveScheduleJobLog(params,jobType, "Error in generating presignedURL because "+e.getMessage());
@@ -489,7 +496,6 @@ public class CommonController extends ErrorHandlingController {
 						putreq.setEntity(entity);
 						CloseableHttpClient httpclient = HttpClients.createDefault();
 						CloseableHttpResponse response = httpclient.execute(putreq);
-
 						int status = response.getStatusLine().getStatusCode();
 						if(status == 200 ) {
 							return true;
@@ -985,5 +991,16 @@ public Map<String, Object> prepareMetaDataForuploadBatchFileToFMS(UploadBatchFMS
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
+	}
+	public void expireUnauthorziedToken(String reasonPhrase,Long externalAppPropetyId){
+		if(CommonUtil.nullCheck(reasonPhrase).contains("Unauthorized")){
+			ExternalAppProperties externalAppProperties =commonDao.getEntityById(ExternalAppProperties.class,externalAppPropetyId);
+			if(externalAppProperties != null) {
+				externalAppProperties.setExpiryDateTime(new Date());
+				commonDao.updateAuthToken(externalAppProperties);
+			}
+
+		}
+
 	}
 	}

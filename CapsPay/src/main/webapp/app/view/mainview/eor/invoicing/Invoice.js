@@ -681,7 +681,13 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 				reference : 'btnExportReports',
 				margin : '0 0 3 0',
 				handler : 'onExportReportsBtnClick'
-			}, {
+			},  {
+				xtype : 'button',
+				text : 'Export Payroll Uploads',
+				reference : 'btnExportPayrollUploads',
+				margin : '0 0 3 0',
+				handler : 'onExportReportsBtnClick'
+			},{
 				xtype : 'button',
 				text : 'Upload Invoice',
 				reference : 'btnUploadInvoice',

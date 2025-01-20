@@ -3,7 +3,7 @@ SET ANSI_NULLS ON
 
 GO
 
-CREATE PROCEDURE [CapsPay].[usp_crew_card_calculation_with_presumed_salary]
+CREATE PROCEDURE [CapsPay].[usp_crew_card_calculation_with_presumed_salary] 	
 
 (@P_Timecard_Header_Id INT)
 AS
@@ -150,7 +150,8 @@ SELECT tcg.Timecard_Gross_Id,
        tcg.G_Pension_Units,
        tcg.Is_Cfwt_Exempt,
        tcg.Created_On,
-       tcg.Is_Sick_Pay
+       tcg.Is_Sick_Pay,
+	   tcg.Is_Meal_Penalty
 INTO #tcglesser
 FROM #tmppresumedSalary t
     INNER JOIN CapsPay.Tc_Timecard_Gross tcg
@@ -294,7 +295,8 @@ SELECT tcg.Timecard_Gross_Id,
        tcg.G_Pension_Units,
        tcg.Is_Cfwt_Exempt,
        tcg.Created_On,
-       tcg.Is_Sick_Pay
+       tcg.Is_Sick_Pay,
+	   tcg.Is_Meal_Penalty
 INTO #tcggreater
 FROM #tmppresumedSalary t
     INNER JOIN CapsPay.Tc_Timecard_Gross tcg
@@ -435,7 +437,8 @@ SELECT t.Timecard_Header_Id,
        t.G_Pension_Units,
        t.Is_Cfwt_Exempt,
        GETDATE() AS Created_On,
-	   t.Is_Sick_Pay
+	   t.Is_Sick_Pay,
+	   t.Is_Meal_Penalty
 INTO #greatertimecardgross
 FROM #tmppresumedSalary tmp
     INNER JOIN #tcggreater t
@@ -539,7 +542,8 @@ SELECT tcg.Timecard_Gross_Id,
        tcg.G_Pension_Units,
        tcg.Is_Cfwt_Exempt,
        tcg.Created_On,
-       tcg.Is_Sick_Pay
+       tcg.Is_Sick_Pay,
+	   tcg.Is_Meal_Penalty
 INTO #tmpnonshootday
 FROM #tmppresumedSalary t
     INNER JOIN CapsPay.Tc_Timecard_Gross tcg
@@ -680,7 +684,8 @@ SELECT t.Timecard_Header_Id,
        t.G_Pension_Units,
        t.Is_Cfwt_Exempt,
        GETDATE() AS Created_On,
-       t.Is_Sick_Pay
+       t.Is_Sick_Pay,
+	   t.Is_Meal_Penalty
 INTO #nonshootdaygross
 FROM #tmppresumedSalary tmp
     INNER JOIN #tmpnonshootday t
@@ -787,7 +792,8 @@ INSERT INTO CapsPay.Tc_Timecard_Gross
     G_Pension_Units,
     Is_Cfwt_Exempt,
     Created_On,
-    Is_Sick_Pay
+    Is_Sick_Pay,
+	Is_Meal_Penalty
 )
 SELECT t.Timecard_Header_Id,
        t.Timecard_Day_Id,
@@ -881,7 +887,8 @@ SELECT t.Timecard_Header_Id,
        t.G_Pension_Units,
        t.Is_Cfwt_Exempt,
        GETDATE() AS Created_On,
-	   t.Is_Sick_Pay
+	   t.Is_Sick_Pay,
+	   t.Is_Meal_Penalty
 FROM #tmppresumedSalary tmp
     INNER JOIN #tcglesser t
         ON t.Timecard_Day_Id = tmp.timecardDayId
@@ -981,7 +988,8 @@ SELECT Timecard_Header_Id,
        G_Pension_Units,
        Is_Cfwt_Exempt,
        Created_On,
-       Is_Sick_Pay
+       Is_Sick_Pay,
+	   Is_Meal_Penalty
 FROM #greatertimecardgross
 UNION ALL
 SELECT t.Timecard_Header_Id,
@@ -1076,7 +1084,8 @@ SELECT t.Timecard_Header_Id,
        t.G_Pension_Units,
        t.Is_Cfwt_Exempt,
        GETDATE() AS Created_On,
-	   t.Is_Sick_Pay
+	   t.Is_Sick_Pay,
+	   t.Is_Meal_Penalty
 FROM #tmppresumedSalary tmp
     INNER JOIN #greatertimecardgross t
         ON t.Timecard_Day_Id = tmp.timecardDayId
@@ -1176,7 +1185,8 @@ SELECT
 	  G_Pension_Units, 
 	  Is_Cfwt_Exempt, 
 	  Created_On, 
-	  Is_Sick_Pay 
+	  Is_Sick_Pay,
+	  Is_Meal_Penalty
 FROM #nonshootdaygross
 
 		    

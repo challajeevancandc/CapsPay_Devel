@@ -25,7 +25,7 @@ public interface SubmitReportService {
 
 	Map<String, String> buildReport(Map<String, String> parameters) throws Exception;
 
-	File displayReport(String tcReportName, Integer userId, HttpServletResponse response);
+	File displayReport(String tcReportName, Integer userId,Long invoiceNumber,String requestFrom,Long eorId, HttpServletResponse response);
 	
 	File displaySubmitReport(String tcReportName, Integer auditReportId, Integer userId, HttpServletResponse response);
 
@@ -78,7 +78,7 @@ public interface SubmitReportService {
 
 	List<String> getFilesByInvoiceIds(List<PrintJobDto> printJobs);
 	
-	String zipAllReportFiles(boolean isPreinvoice, String userId, List<String> files) throws Exception;
+	String zipAllReportFiles(boolean isPreinvoice, String userId, List<String> files,String requestFrom,Long eorId) throws Exception;
 
 	Map<String, Object> checkReportFileExistOrNot(String invoiceNumber, String batchNumber,
 			Integer invoiceGroupId, String reportName) throws Exception;
@@ -99,5 +99,9 @@ public interface SubmitReportService {
 	List<ParamsComboDto> populateReportParam(Integer reportId, String searchValue, Integer parameterId,
 			Integer eorId) throws Exception;
 
+
 	List<Map<String, String>> getCheckNumbersBasedOnParams(String sscn, String startDate, String endDate) throws Exception;
+
+	void isDiskFormatAvailable(final Integer clientId,final Integer projectId);
+
 }
