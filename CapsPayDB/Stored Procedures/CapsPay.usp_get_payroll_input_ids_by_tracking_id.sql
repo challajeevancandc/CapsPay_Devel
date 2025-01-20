@@ -76,19 +76,18 @@ AS
                 END;
 
             SELECT  DISTINCT
-                    t.Payroll_Input_Id,
-                    t.Package_Tracking_Id,
-                    t.Child_Package_Tracking_Id,
-                    t.Payroll_Input_Type,
-                    t.Payroll_Input_Source,
-                    t.Payroll_Input,
-                    cl.Eor_Id AS eorId,
-                    emp.ssn,
-                    NULL      AS lastName,
-                    NULL      AS firstName,
-                    emp.fullName  AS fullName,
-					NULL AS eorEmployeeId
-					
+                    t.Payroll_Input_Id          AS payrollInputId,
+                    t.Package_Tracking_Id       AS packageTrackingId,
+                    t.Child_Package_Tracking_Id AS childPackageTrackingId,
+                    t.Payroll_Input_Type        AS payrollInputType,
+                    t.Payroll_Input_Source      AS payrollInputSource,
+                    t.Payroll_Input             payrollInput,
+                    cl.Eor_Id                   AS eorId,
+                    emp.ssn                     AS ssn,
+                    NULL                        AS lastName,
+                    NULL                        AS firstName,
+                    emp.fullName                AS fullName,
+                    NULL                        AS eorEmployeeId
             FROM
                     #tmp t
                 CROSS APPLY
@@ -103,7 +102,7 @@ AS
                             (
                                 capspayTimecardHeader NVARCHAR(MAX) '$.capspayTimecardHeader' AS JSON,
                                 clientId INT
-                            )tc
+                            ) tc
                 CROSS APPLY
                     OPENJSON(capspayTimecardHeader)
                         WITH
@@ -124,18 +123,18 @@ AS
                     t.Payroll_Input_Type = 'TIMECARD_REVIEW'
             UNION ALL
             SELECT DISTINCT
-                   t.Payroll_Input_Id,
-                   t.Package_Tracking_Id,
-                   t.Child_Package_Tracking_Id,
-                   t.Payroll_Input_Type,
-                   t.Payroll_Input_Source,
-                   t.Payroll_Input,
-                   emp.eorId,
-                   emp.ssn,
-                   emp.lastName,
-                   emp.firstName,
-                   NULL,
-				   emp.eorEmployeeId
+                   t.Payroll_Input_Id          AS payrollInputId,
+                   t.Package_Tracking_Id       AS packageTrackingId,
+                   t.Child_Package_Tracking_Id AS childPackageTrackingId,
+                   t.Payroll_Input_Type        AS payrollInputType,
+                   t.Payroll_Input_Source      AS payrollInputSource,
+                   t.Payroll_Input             payrollInput,
+                   emp.eorId                   AS eorId,
+                   emp.ssn                     AS ssn,
+                   emp.lastName                AS lastName,
+                   emp.firstName               AS firstName,
+                   NULL                        AS fullName,
+                   emp.eorEmployeeId           AS eorEmployeeId
             FROM
                    #tmp t
                 CROSS APPLY
@@ -152,7 +151,7 @@ AS
                                ssn VARCHAR(20) '$.ssn',
                                lastName VARCHAR(100) '$.lastName',
                                firstName VARCHAR(100) '$.firstName',
-							   eorEmployeeId BIGINT '$.eorEmployeeId'
+                               eorEmployeeId BIGINT '$.eorEmployeeId'
                            ) emp
             WHERE
                    t.Payroll_Input_Type IN (
@@ -160,18 +159,18 @@ AS
                                            )
             UNION ALL
             SELECT DISTINCT
-                   t.Payroll_Input_Id,
-                   t.Package_Tracking_Id,
-                   t.Child_Package_Tracking_Id,
-                   t.Payroll_Input_Type,
-                   t.Payroll_Input_Source,
-                   t.Payroll_Input,
-                   emp.eorId,
-                   emp.ssn,
-                   emp.lastName,
-                   emp.firstName,
-                   NULL,
-				   emp.eorEmployeeId
+                   t.Payroll_Input_Id          AS payrollInputId,
+                   t.Package_Tracking_Id       AS packageTrackingId,
+                   t.Child_Package_Tracking_Id AS childPackageTrackingId,
+                   t.Payroll_Input_Type        AS payrollInputType,
+                   t.Payroll_Input_Source      AS payrollInputSource,
+                   t.Payroll_Input             payrollInput,
+                   emp.eorId                   AS eorId,
+                   emp.ssn                     AS ssn,
+                   emp.lastName                AS lastName,
+                   emp.firstName               AS firstName,
+                   NULL                        AS fullName,
+                   emp.eorEmployeeId           AS eorEmployeeId
             FROM
                    #tmp t
                 CROSS APPLY
@@ -188,7 +187,7 @@ AS
                                ssn VARCHAR(20) '$.ssn',
                                lastName VARCHAR(100) '$.lastName',
                                firstName VARCHAR(100) '$.firstName',
-							   eorEmployeeId BIGINT '$.eorEmployeeId'
+                               eorEmployeeId BIGINT '$.eorEmployeeId'
                            ) AS emp
             WHERE
                    t.Payroll_Input_Type IN (
@@ -196,18 +195,18 @@ AS
                                            )
             UNION ALL
             SELECT DISTINCT
-                   t.Payroll_Input_Id,
-                   t.Package_Tracking_Id,
-                   t.Child_Package_Tracking_Id,
-                   t.Payroll_Input_Type,
-                   t.Payroll_Input_Source,
-                   t.Payroll_Input,
-                   emp.eorId,
-                   emp.ssn,
-                   emp.lastName,
-                   emp.firstName,
-                   NULL,
-				   emp.eorEmployeeId
+                   t.Payroll_Input_Id          AS payrollInputId,
+                   t.Package_Tracking_Id       AS packageTrackingId,
+                   t.Child_Package_Tracking_Id AS childPackageTrackingId,
+                   t.Payroll_Input_Type        AS payrollInputType,
+                   t.Payroll_Input_Source      AS payrollInputSource,
+                   t.Payroll_Input             payrollInput,
+                   emp.eorId                   AS eorId,
+                   emp.ssn                     AS ssn,
+                   emp.lastName                AS lastName,
+                   emp.firstName               AS firstName,
+                   NULL                        AS fullName,
+                   emp.eorEmployeeId           AS eorEmployeeId
             FROM
                    #tmp t
                 CROSS APPLY
@@ -224,7 +223,7 @@ AS
                                ssn VARCHAR(20) '$.ssn',
                                lastName VARCHAR(100) '$.lastName',
                                firstName VARCHAR(100) '$.firstName',
-							   eorEmployeeId BIGINT '$.eorEmployeeId'
+                               eorEmployeeId BIGINT '$.eorEmployeeId'
                            ) AS emp
             WHERE
                    t.Payroll_Input_Type IN (
@@ -232,47 +231,52 @@ AS
                                            )
             UNION ALL
             SELECT
-                t.Payroll_Input_Id,
-                t.Package_Tracking_Id,
-                t.Child_Package_Tracking_Id,
-                t.Payroll_Input_Type,
-                t.Payroll_Input_Source,
-                t.Payroll_Input,
-                cl.Eor_Id AS eorId,
-                IIF(ISNULL(emp.ssn,'')='',ISNULL(emp.fedId,''),ISNULL(emp.ssn,'')) AS ssn,
-                emp.lastName,
-                emp.firstName,
-                NULL,
-				NULL
+                    t.Payroll_Input_Id                                                        AS payrollInputId,
+                    t.Package_Tracking_Id                                                     AS packageTrackingId,
+                    t.Child_Package_Tracking_Id                                               AS childPackageTrackingId,
+                    t.Payroll_Input_Type                                                      AS payrollInputType,
+                    t.Payroll_Input_Source                                                    AS payrollInputSource,
+                    t.Payroll_Input                                                           payrollInput,
+                    cl.Eor_Id                                                                 AS eorId,
+                    IIF(ISNULL(emp.ssn, '') = '', ISNULL(emp.fedId, ''), ISNULL(emp.ssn, '')) AS ssn,
+                    emp.lastName                                                              AS lastName,
+                    emp.firstName                                                             AS firstName,
+                    NULL                                                                      AS fullName,
+                    NULL                                                                      AS eorEmployeeId
             FROM
-                #tmp t
+                    #tmp t
                 CROSS APPLY
-                OPENJSON(t.Payroll_Input)
-                    WITH
-                        (
-                            ddFormDto NVARCHAR(MAX) '$.ddFormDto' AS JSON,
-							packageTrackingDetailsDto NVARCHAR(MAX) '$.packageTrackingDetailsDto' AS JSON
-							
-                        )
-				CROSS APPLY OPENJSON(packageTrackingDetailsDto)
-				WITH (clientId INT '$.clientId') AS cli
+                    OPENJSON(t.Payroll_Input)
+                        WITH
+                            (
+                                ddFormDto NVARCHAR(MAX) '$.ddFormDto' AS JSON,
+                                packageTrackingDetailsDto NVARCHAR(MAX) '$.packageTrackingDetailsDto' AS JSON
+                            )
+                CROSS APPLY
+                    OPENJSON(packageTrackingDetailsDto)
+                        WITH
+                            (
+                                clientId INT '$.clientId'
+                            ) AS cli
                 JOIN
                     CapsPay.Cl_Client cl
                         ON cl.Client_Id = cli.clientId
                 CROSS APPLY
-                OPENJSON(ddFormDto)
-                    WITH
-                        (
-                            eorId TINYINT '$.eorId',
-                            ssn VARCHAR(20) '$.ssn',
-                            lastName VARCHAR(100) '$.lastName',
-                            firstName VARCHAR(100) '$.firstName',
-							fedId VARCHAR(10) '$.fedId'
-                        ) AS emp
-
+                    OPENJSON(ddFormDto)
+                        WITH
+                            (
+                                eorId TINYINT '$.eorId',
+                                ssn VARCHAR(20) '$.ssn',
+                                lastName VARCHAR(100) '$.lastName',
+                                firstName VARCHAR(100) '$.firstName',
+                                fedId VARCHAR(10) '$.fedId'
+                            )         AS emp
             WHERE
-                t.Payroll_Input_Type = 'DD_BY_FORM'
-			ORDER BY emp.ssn,firstName,lastName
+                    t.Payroll_Input_Type = 'DD_BY_FORM'
+            ORDER BY
+                emp.ssn,
+                firstName,
+                lastName;
         END TRY
         BEGIN CATCH
             THROW;
