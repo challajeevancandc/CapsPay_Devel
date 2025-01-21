@@ -161,7 +161,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			oneDaySagHeaderDto.setContractUnionId(oneDaySagHeaderDto1.getContractUnionId());
 			oneDaySagHeaderDto.setOccupationCode(oneDaySagHeaderDto1.getOccupationCode());
 			oneDaySagHeaderDto.setJobTitle(oneDaySagHeaderDto1.getJobTitle());
-			
+			oneDaySagHeaderDto.setIsGarnishmentExists(oneDaySagHeaderDto1.getIsGarnishmentExists());
 			//Same Project - OK to use rate info
 			if (projectId.equals(oneDaySagHeaderDto1.getProjectId())) {
 				oneDaySagHeaderDto.setProjectEmployeeId(oneDaySagHeaderDto1.getProjectEmployeeId());

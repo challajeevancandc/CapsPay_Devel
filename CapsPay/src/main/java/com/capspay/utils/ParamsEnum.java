@@ -95,4 +95,8 @@ public enum ParamsEnum {
 	public enum GetAllUnionsByParams{
 		startIndex,rowCount,filter
 	}
+
+	public enum ClientCoordinatorOnBoardToStudioParams{
+		clientId, updateUser, source, isDataMigration;
+	}
 }

@@ -10,7 +10,13 @@ BEGIN
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-DECLARE @start_date DATE , @end_date DATE , @cut_off DATE
+/*
+exec [CapsPay].[rp_hawaii_excise_quarterly_tax]
+*/
+
+DECLARE @start_date DATE , @end_date DATE
+--, @cut_off DATE
+
 DECLARE @TempTable TABLE
 (
     [Date] DATETIME
@@ -23,9 +29,11 @@ INSERT INTO @TempTable
 VALUES
 (GETDATE());
 
-SET @start_date = (SELECT DATEFROMPARTS(DATEPART(YEAR, [Date]), (CONVERT(VARCHAR(3), DATENAME(QUARTER, [Date])) * 3) - 2, 1) FROM @TempTable)
-SET @end_date   = (SELECT EOMONTH(DATEFROMPARTS(DATEPART(YEAR, [Date]), CONVERT(VARCHAR(3), DATENAME(QUARTER, [Date])) * 3, 1)) FROM @TempTable)
-SET @cut_off = '2024-08-21'
+--SET @start_date = (SELECT DATEFROMPARTS(DATEPART(YEAR, [Date]), (CONVERT(VARCHAR(3), DATENAME(QUARTER, [Date])) * 3) - 2, 1) FROM @TempTable) --this is for the current quarter, we are running for previous quarter
+--SET @end_date   = (SELECT EOMONTH(DATEFROMPARTS(DATEPART(YEAR, [Date]), CONVERT(VARCHAR(3), DATENAME(QUARTER, [Date])) * 3, 1)) FROM @TempTable)
+--SET @cut_off = '2024-08-21'
+SET @start_date = (SELECT DATEADD(mm, -3, DATEADD(mm, DATEDIFF(mm, 0, GETDATE()), 0)) FROM @TempTable)	-- this is for previous quarter
+SET @end_date = (SELECT DATEADD(dd, -1, DATEADD(qq, DATEDIFF(qq, 0, GETDATE()), 0)) FROM @TempTable)
 
 --SELECT @start_date,@end_date
 
@@ -42,27 +50,25 @@ SELECT DISTINCT
        tch.batch_id,
 	   inv.Invoice_Num,
        ig.Pay_Date , 
-	   	County = CASE WHEN tt.Description LIKE '%hawaii%' THEN 'HAWAII'
+	   County = CASE WHEN tt.Description LIKE '%hawaii%' THEN 'HAWAII'
 					WHEN tt.Description LIKE '%oahu%' THEN 'OAHU'
 					WHEN tt.Description LIKE '%maui%'  THEN 'MAUI'
-					WHEN tt.Description LIKE 'kauai%' THEN 'KAUAI'
+					WHEN tt.Description LIKE '%kauai%' THEN 'KAUAI'
 					END,
-       tt.tax_type_id ,
+       tt.tax_type_id,
        tt.tax_type,
        tax.description,
-       tax.amount  AS Tax ,
-       tax.amount_billed_on AS Subject_Amount,
-	   tax.Tax_Rate  ,
-	   ee.Employee_Type_Id
-
-       
+       isnull(tax.amount, 0)  AS Tax ,
+       isnull(tax.amount_billed_on, 0) AS Subject_Amount,
+	   isnull(tax.Tax_Rate, 0) as Tax_rate,
+	   ee.Employee_Type_Id       
 FROM capspay.tc_timecard_billing_tax tax(NOLOCK)
      JOIN capspay.pr_tax_type tt(NOLOCK) ON tax.tax_type_id = tt.tax_type_id
                                             AND tax.is_deleted = 0
 											AND tt.Is_Deleted = 0
 	 JOIN [CapsPay].[Pr_Tax_Non_Symmetry] nst (nolock) ON tt.tax_type_id = nst.tax_type_id
-													and tt.state = 'HI' 
-													AND tt.is_deleted = 0
+													AND tt.state = 'HI' 
+													--AND tt.is_deleted = 0
 													AND nst.Is_Deleted = 0
      JOIN capspay.tc_timecard_header tch(NOLOCK) ON tax.timecard_header_id = tch.timecard_header_id
                                                     AND tch.is_deleted = 0
@@ -72,8 +78,8 @@ FROM capspay.tc_timecard_billing_tax tax(NOLOCK)
 	  JOIN capspay.pr_invoice inv (nolock)	ON inv.invoice_id = ba.invoice_id
 												AND inv.Is_Deleted = 0
 	  JOIN capspay.pr_invoice_group ig (nolock) ON inv.Invoice_Group_Id = ig.Invoice_Group_Id
-														and ig.is_deleted = 0
-														and inv.Invoice_Group_Id is not null
+														AND ig.is_deleted = 0
+														--and inv.Invoice_Group_Id is not null
      JOIN capspay.eo_eor_employee ee(NOLOCK) ON tch.eor_employee_id = ee.eor_employee_id
                                                 AND ee.is_deleted = 0
      JOIN capspay.eo_eor_employee_master eem(NOLOCK) ON ee.eor_employee_master_id = eem.eor_employee_master_id
@@ -81,9 +87,11 @@ FROM capspay.tc_timecard_billing_tax tax(NOLOCK)
 	 JOIN CapsPay.Aa_Eor e ON e.Eor_Id = ee.Eor_Id
 							AND E.Is_Deleted = 0 
 WHERE nst.Is_Eor_Tax = 0
+AND ig.is_sent_to_accounting = 1
 AND ig.pay_date between @start_date and @end_date
 AND tt.Tax_Type_Id IN  (13236,13237,13238,13239)
 )
+
 SELECT 
        --CTE.Timecard_Billing_Tax_Id,
        CTE.Corp_Code,
@@ -96,7 +104,7 @@ SELECT
        CTE.Description,
        SUM(CTE.Tax) AS Tax,
        SUM(CTE.Subject_Amount) AS Subject_Amount,
-       CTE.Tax_Rate
+       MAX(CTE.Tax_Rate) as Tax_Rate
 	   --cte.Employee_Type_Id
 --INTO #Post_cutoff
 FROM Post_cutoff CTE
@@ -108,10 +116,10 @@ GROUP BY
        CTE.County,
        CTE.Tax_Type_Id,
        CTE.Tax_Type,
-       CTE.Description,
-       CTE.Tax_Rate
+       CTE.Description
+       --CTE.Tax_Rate
 	  -- cte.Employee_Type_Id
-ORDER BY CTE.Pay_Date DESC
+ORDER BY CTE.Pay_Date DESC, CTE.Corp_Code, CTE.Invoice_Num
 
 
 END

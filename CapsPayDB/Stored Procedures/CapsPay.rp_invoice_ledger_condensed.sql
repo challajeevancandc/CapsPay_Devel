@@ -10,15 +10,6 @@ CREATE PROCEDURE [CapsPay].[rp_invoice_ledger_condensed]
     @P_Eor BIGINT
 AS
 
-----EXEC [CapsPay].[rp_invoice_ledger_Condensed] 8289,'2024-11-01','2024-11-03',10347,1
-
---DECLARE @P_Client_Id VARCHAR(MAX) = 8289,
---        @P_Invoice_Date_From DATE = '2024-01-03',
---        @P_Invoice_Date_To DATE = '2024-10-03',
---        @P_Rpt_Fmt VARCHAR(50) = 'csv',
---        @P_Eor BIGINT = 1,
---        @P_User_Id BIGINT;
-
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -26,9 +17,6 @@ BEGIN
     DECLARE @ParamStr VARCHAR(8000);
     DECLARE @Username VARCHAR(8000);
     DECLARE @Sql NVARCHAR(MAX);
-
-    --INSERT INTO ClientInvoices (Client_Id, Invoice_Date_From, Invoice_Date_To, Rpt_Fmt, User_Id, Eor)
-    --VALUES (@P_Client_Id, @P_Invoice_Date_From, @P_Invoice_Date_To, @P_Rpt_Fmt, @P_User_Id, @P_Eor);
 
 
     IF (

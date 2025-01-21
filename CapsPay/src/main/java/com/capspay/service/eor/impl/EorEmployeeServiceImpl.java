@@ -5148,7 +5148,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			payrollInput.setUpdatedOn(new Date());
 			payrollInputDao.saveOrUpdatePayrollInput(payrollInput, user);
 			eorEmpMappingDto = this.getEorEmployeeMappingData(eorEmployeeDataDto.getSsn(), eorEmployeeDataDto.getEorId(), eorEmployeeDataDto.getEmployeeTypeId());
-			eorEmpMappingDto.setExceptionMessage(eorEmployeeDataDto.getMessage());
+			if (eorEmpMappingDto != null) {
+				eorEmpMappingDto.setExceptionMessage(eorEmployeeDataDto.getMessage());
+			}
 			return eorEmpMappingDto;
 		}
 		return eorEmpMappingDto;
@@ -5436,7 +5438,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			payrollInput.setUpdatedOn(new Date());
 			payrollInputDao.saveOrUpdatePayrollInput(payrollInput, user);
 			eorEmpMappingDto = this.getEorEmployeeMappingData(eorEmployeeDataDto.getSsn(), eorEmployeeDataDto.getEorId(), eorEmployeeDataDto.getEmployeeTypeId());
-			eorEmpMappingDto.setExceptionMessage(eorEmployeeDataDto.getMessage());
+			if (eorEmpMappingDto != null) {
+				eorEmpMappingDto.setExceptionMessage(eorEmployeeDataDto.getMessage());
+			}
 			return eorEmpMappingDto;
 		} else {
 			if (!CommonUtil.nullCheck(fileInputId).equals(0)) {
