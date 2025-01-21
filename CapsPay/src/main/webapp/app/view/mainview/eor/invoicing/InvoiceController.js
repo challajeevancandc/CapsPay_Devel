@@ -1908,6 +1908,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			isFinalize = me.isFinalize;
 		}
 		me.enableDisablebuttons(null);
+		me.lookupReference('btnExportPayrollUploads').disable();
 		var currentForm = me.lookupReference('panelInvoiceSearch').getValues();
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		var clienHeaderId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
