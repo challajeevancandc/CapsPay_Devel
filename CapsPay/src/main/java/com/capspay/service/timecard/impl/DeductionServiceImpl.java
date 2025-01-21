@@ -105,6 +105,11 @@ public class DeductionServiceImpl extends ConcurrencyControllServiceUtility impl
 				timecardDeductionDto.setUpdateCount(timecardDeduction.getUpdateCount());
 			}
 		}
+		//Notes validation check
+		String notes=CommonUtil.nullCheck(timecardDeductionDto.getNote());
+		if(notes.length()>255){
+			throw new Exception("Note length should not exceed 255 characters");
+		}
 		
 		// Save or Update deduction
 		BeanUtils.copyProperties(timecardDeductionDto, timecardDeduction);
