@@ -1595,6 +1595,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		var exportReportController = exportReportWindow.getController();
 		exportReportController.parentViewController = me;
 		exportReportController.requestFrom = btn.reference;
+		exportReportWindow.show();
 	},
 	
 	onHoldfromGLBtnClick : function(btn) {
