@@ -17,8 +17,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	formFieldValues : '',
 	fringeLineId : null,
 	currentEffectiveDate : null,
-	fringeLineDetailWelfareDaysList : [],
-	welfareDaysHeaderData : {},
+	currentFringeLineDetailId : null,
 
 	onFringeRuleSelect : function(cmb, rec, eOpts) {
 		// reset the view fields
@@ -77,6 +76,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 
 	fetchFringeRuleLineDetail : function(fringeLineId, effectiveDate) {
 		var me = this;
+		me.lookupReference('addShiftBtn').disable();
 		var paramsObject = '';
 		if (effectiveDate == null) {
 			paramsObject = {
@@ -116,13 +116,10 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 							me.lookupReference('fringleLineEffectiveForm').loadRecord(fringeRuleLineDetailModel);
 							me.lookupReference('fringeLineRuleDetailForm').loadRecord(fringeRuleLineDetailModel);
 							me.lookupReference('isShift').setRawValue(fringeRuleLineDetailModel.get('isShift') == 1 ? true : false);
-							// enable add shit button if ringeRuleLineDetailModel.get('isShift') == 1 or disable if ringeRuleLineDetailModel.get('isShift') == 0
-							fringeRuleLineDetailModel.get('isShift') == 1  ? me.lookupReference('addShiftBtn').enable() : me.lookupReference('addShiftBtn').disable();
-							me.welfareDaysHeaderData.fullShiftInHoursFrom = fringeRuleLineDetailData[i].data.fullShiftInHoursFrom;
-							me.welfareDaysHeaderData.fullShiftInHoursUpto =  fringeRuleLineDetailData[i].data.fullShiftInHoursUpto;
-							me.welfareDaysHeaderData.partialShiftInHoursUpto =  fringeRuleLineDetailData[i].data.partialShiftInHoursUpto;
-							me.welfareDaysHeaderData.partialShiftInHoursFrom =  fringeRuleLineDetailData[i].data.partialShiftInHoursFrom;
-							me.welfareDaysHeaderData.fringeLineDetailId = fringeRuleLineDetailData[i].data.fringeLineDetailId;
+							if(fringeRuleLineDetailData[i].data.fringeLineDetailId != undefined && fringeRuleLineDetailData[i].data.fringeLineDetailId !=0 ){
+								me.currentFringeLineDetailId = fringeRuleLineDetailData[i].data.fringeLineDetailId;
+								fringeRuleLineDetailModel.get('isShift') == 1  ? me.lookupReference('addShiftBtn').enable() : me.lookupReference('addShiftBtn').disable();
+							}
 						}
 					}
 				}
@@ -233,18 +230,11 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		var expiryDate = me.lookupReference('expiryDate').getRawValue();
 		fringeRuleLineDetails.effectiveDate = effectiveDate;
 		fringeRuleLineDetails.expiryDate = expiryDate;
-		fringeRuleLineDetails.fullShiftInHoursFrom = me.welfareDaysHeaderData.fullShiftInHoursFrom;
-		fringeRuleLineDetails.fullShiftInHoursUpto =  me.welfareDaysHeaderData.fullShiftInHoursUpto;
-		fringeRuleLineDetails.partialShiftInHoursFrom = me.welfareDaysHeaderData.partialShiftInHoursFrom;
-		fringeRuleLineDetails.partialShiftInHoursUpto = me.welfareDaysHeaderData.partialShiftInHoursUpto;
 		fringeRuleLineDetails.isShift = me.lookupReference('isShift').isDisabled() ? 0 : me.lookupReference('isShift').getValue() ? 1 : 0;
-		fringeRuleLineDetails.fringeLineDetailWelfareDaysDto = me.fringeLineDetailWelfareDaysList;
 		var fringeRuleLineDetailsList = [];
 		fringeRuleLineDetailsList.push(fringeRuleLineDetails);
 		fringeRuleLine.fringeRuleLineDetailDto = fringeRuleLineDetailsList;
 		me.formFieldValues = fringeRuleLine;
-		me.fringeLineDetailWelfareDaysList = [];
-		me.welfareDaysHeaderData = {};
 		return me.formFieldValues;
 	},
 
