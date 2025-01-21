@@ -23,12 +23,12 @@ AS
         IF OBJECT_ID('tempdb..#tmp_emp_details') IS NOT NULL
             DROP TABLE #tmp_emp_details;
         SELECT @isGarnishmentExists = 1
-              WHERE  EXISTS(SELECT  empgarn.effective_date,Getdate()
-              FROM   capspay.eo_eor_employee_garnishment empgarn WITH (nolock)
-              WHERE  empgarn.eor_employee_id = 1993035
-                     AND empgarn.is_active = 1
-                     AND empgarn.effective_date <= Getdate()
-                     AND empgarn.is_deleted = 0) 
+              WHERE  EXISTS(SELECT  1
+              FROM   capspay.Eo_Eor_Employee_Garnishment empgarn 
+              WHERE  empgarn.Eor_Employee_Id = @P_Eor_Employee_Id
+                     AND empgarn.Is_Active = 1
+                     AND empgarn.Effective_Date <= GETDATE()
+                     AND empgarn.Is_Deleted = 0) 
         IF @P_Eor_Employee_Id > 1
             AND ISNULL(@P_Eor_Employee_Id, 0) != 0
         /*Below query is when eor employee exists*/
