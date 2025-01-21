@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindowC
 	parentViewController : null,
 	invoiceGroupId : null,
 	requestFrom : null,
-	
+
 	onExportToDirectoryBtnClick : function() {
 		var me = this;
 
@@ -256,5 +256,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindowC
 				}
 			}
 		});
+	},
+	onAfterRender : function() {
+		var me = this;
+		me.getView().setTitle(me.requestFrom==='btnExportPayrollUploads'?'Export Payroll Reports':'Export Reports');
 	}
 });
