@@ -19,10 +19,16 @@ AS
 
     BEGIN
         DECLARE @temp INT = 0;
-
+        DECLARE @isGarnishmentExists BIT;
         IF OBJECT_ID('tempdb..#tmp_emp_details') IS NOT NULL
             DROP TABLE #tmp_emp_details;
-
+        SELECT @isGarnishmentExists = 1
+              WHERE  EXISTS(SELECT  empgarn.effective_date,Getdate()
+              FROM   capspay.eo_eor_employee_garnishment empgarn WITH (nolock)
+              WHERE  empgarn.eor_employee_id = 1993035
+                     AND empgarn.is_active = 1
+                     AND empgarn.effective_date <= Getdate()
+                     AND empgarn.is_deleted = 0) 
         IF @P_Eor_Employee_Id > 1
             AND ISNULL(@P_Eor_Employee_Id, 0) != 0
         /*Below query is when eor employee exists*/
@@ -85,7 +91,8 @@ AS
 								COALESCE(empag.[State], ''),
 								' ',
 								COALESCE(empag.Zip, '')
-							)) AS agentAddress
+							)) AS agentAddress,
+							 ISNULL(@isGarnishmentExists, 0)  AS isGarnishmentExists
             FROM    Capspay.Eo_Eor_Employee eo
                     INNER JOIN Capspay.Eo_Eor_Employee_Master eomaster ON eomaster.eor_employee_master_id = eo.eor_employee_master_id
                                                               AND eomaster.is_deleted = 0
