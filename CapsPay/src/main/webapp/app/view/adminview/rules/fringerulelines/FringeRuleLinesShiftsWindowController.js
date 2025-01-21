@@ -113,7 +113,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
     },
     onShiftsAfterRender : function (grid) {
         var me = this;
-        var selectedFringeLine = Ext.ComponentQuery.query('#fringeRuleLinesGridItemId')[0].getSelection()[0].data;
+        var selectedFringeLine = me.FringeRuleLinesController.currentForm.getRecord().data;
         me.welfareDaysHeaderData = {};
         me.welfareDaysHeaderData.fringeLineDetailId = selectedFringeLine.fringeLineDetailId;
         me.welfareDaysHeaderData.fullShiftInHoursFrom = selectedFringeLine.fullShiftInHoursFrom;
