@@ -9,10 +9,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindow'
 	requires : ['CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindowController'],
 	controller : 'eor-invoicing-exportreport-exportreportwindow-viewctrl',
 	modal : true,
-	autoShow : true,
+	autoShow : false,
 	width : 300,
 	height : 110,
-	title : 'Export Reports',
+	title : '',
 	layout : {
 		type : 'vbox',
 		align : 'stretch',
@@ -58,5 +58,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindow'
 				handler : 'onExportToDriveBtnClick'
 			}]
 		}]
+	}, {
+		listeners : {
+			afterrender : 'onAfterRender'
+		}
 	}]
 });

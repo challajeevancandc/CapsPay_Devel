@@ -3633,7 +3633,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		String userName = printJobs.get(0).getUserName();
 		for (PrintJobDto job : printJobs) {
 			Map<String, Object> map = null;
-
+			if ("btnExportPayrollUploads".equalsIgnoreCase(job.getRequestFrom())) {
+				isDiskFormatAvailable(job.getClientId(), job.getProjectId());
+			}
 			if (isPreInvoice != null && isPreInvoice == true) {
 				map = this.getReportAuditIdByFuzzyNameForPreinvoice(job.getInvoiceList(), job.getBatchList(), (int) job.getInvoiceGroupId(), job.getInvoiceRptName());
 			} else {
@@ -3691,7 +3693,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						} else {
 
 							if ("btnExportPayrollUploads".equalsIgnoreCase(job.getRequestFrom())) {
-								isDiskFormatAvailable(job.getClientId(), job.getProjectId());
 								Files.copy(reportFile.toPath(), (new File(dir.getCanonicalPath() + File.separator + invoice + ".csv")).toPath(), StandardCopyOption.REPLACE_EXISTING);
 							} else {
 								Files.copy(reportFile.toPath(), (new File(dir.getCanonicalPath() + File.separator + invoice + ".pdf")).toPath(), StandardCopyOption.REPLACE_EXISTING);
@@ -3731,6 +3732,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 		List<FileAttachmentDto> fileList = new ArrayList<FileAttachmentDto>();
 		for (PrintJobDto job : printJobs) {
+			if ("btnExportPayrollUploads".equalsIgnoreCase(job.getRequestFrom())) {
+				isDiskFormatAvailable(job.getClientId(), job.getProjectId());
+			}
 			Map<String, Object> map = null;
 			if (isPreInvoice != null && isPreInvoice == true) {
 				map = this.getReportAuditIdByFuzzyNameForPreinvoice(job.getInvoiceList(), job.getBatchList(), (int) job.getInvoiceGroupId(), job.getInvoiceRptName());
@@ -3770,7 +3774,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						message.append("\n\t ").append(attachementDto.getFileName());
 					} else {
 						if ("btnExportPayrollUploads".equalsIgnoreCase(job.getRequestFrom())) {
-							isDiskFormatAvailable(job.getClientId(), job.getProjectId());
 							attachementDto.setFileName(invoiceList.get(0) + ".xls");
 						} else {
 							attachementDto.setFileName(invoiceList.get(0) + ".pdf");
