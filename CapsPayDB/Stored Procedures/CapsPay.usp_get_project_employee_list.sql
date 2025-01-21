@@ -57,7 +57,7 @@ BEGIN
                projemp.Project_Id AS projectId,
                emp_type.Employee_Type AS employeeType,
                IIF(emp.Employee_Type_Id = 2, loccorp.Corp_Name, NULL) AS corpName,
-			   loccorp.Fed_Id AS fedId
+			   IIF(emp.Employee_Type_Id = 2, loccorp.Fed_Id, NULL) AS fedId			   
         FROM CapsPay.Em_Project_Employee projemp
             JOIN CapsPay.Em_Employee clemp
                 ON clemp.Employee_Id = projemp.Employee_Id
