@@ -1041,6 +1041,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					hourcardGross.set('isExpense', me.payTypeInformation.isExpense);
 					hourcardGross.set('sortOrder', me.payTypeInformation.sortOrder);
 					hourcardGross.set('isRegularPay', me.payTypeInformation.isRegularPay);
+					hourcardGross.set('isWorkedHours', me.payTypeInformation.isWorkedHours);
 					// ACTUAL_WORK_HOURS - replaces sp_accept_batch
 					// code l 205-210
 					if (me.payTypeInformation.isExpense == 1 || me.payTypeInformation.isMisc == 1 || me.payTypeInformation.isHoliday == 1 || me.payTypeInformation.isVacation == 1) {
@@ -1071,6 +1072,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						hourcardGross.set('isExpense', selectedGridRecord.isExpense);
 						hourcardGross.set('sortOrder', selectedGridRecord.sortOrder);
 						hourcardGross.set('isRegularPay', selectedGridRecord.isRegularPay);
+						hourcardGross.set('isWorkedHours', me.payTypeInformation.isWorkedHours);
 						if (selectedGridRecord.isExpense == 1 || selectedGridRecord.isMisc == 1 || selectedGridRecord.isHoliday == 1 || selectedGridRecord.isVacation == 1) {
 							hourcardGross.set('actualWorkHours', '0.00');
 						} else {

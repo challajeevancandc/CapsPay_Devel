@@ -75,6 +75,9 @@ public class PayTypeDto implements Serializable {
 
 	private Integer isSickTimeAccrual;
 
+
+	private Integer isWorkedHours;
+
 	public Integer getPayTypeId() {
 		return payTypeId;
 	}
@@ -339,5 +342,12 @@ public class PayTypeDto implements Serializable {
 		this.isSickTimeAccrual = isSickTimeAccrual;
 	}
 
-	
+
+	public Integer getIsWorkedHours() {
+		return isWorkedHours;
+	}
+
+	public void setIsWorkedHours(Integer isWorkedHours) {
+		this.isWorkedHours = isWorkedHours;
+	}
 }
