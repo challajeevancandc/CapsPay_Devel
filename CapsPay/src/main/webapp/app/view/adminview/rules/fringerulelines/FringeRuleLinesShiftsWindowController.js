@@ -4,7 +4,6 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
     alias : 'controller.rules-fringerulelines-fringerulelinesshiftswindow-viewctrl',
    // requires : ['CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWindow'],
     FringeRuleLinesController : null,
-    welfareDaysHeaderData : null,
     deletedRecords : null,
     FringeRuleLineDetailDto : null,
     dataOnLoad : null,
@@ -58,7 +57,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
             }
 
             partialShiftsInWeek.push(shiftRecords[i].data.totalPartialShiftsInWeek);
-            shiftRecords[i].data.fringeLineDetailId = selectedFringeLine.fringeLineDetailId;
+            shiftRecords[i].data.fringeLineDetailId = me.FringeRuleLinesController.currentFringeLineDetailId;
             shiftRecords[i].data.fringeLineDetailWelfareDayId = isNaN(shiftRecords[i].data.fringeLineDetailWelfareDayId) ?  0 : shiftRecords[i].data.fringeLineDetailWelfareDayId;
             shiftRecords[i].data.isDeleted = 0;
             shiftRecords[i].data.updatedBy = Helper.getLoginUserId();
@@ -70,18 +69,12 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
             for (var i = 0; i < me.deletedRecords.length; i++) {
                 me.deletedRecords[i].data.updatedBy = Helper.getLoginUserId();
                 me.deletedRecords[i].data.updatedOn = new Date();
-                me.deletedRecords[i].data.fringeLineDetailId = me.welfareDaysHeaderData.fringeLineDetailId;
+                me.deletedRecords[i].data.fringeLineDetailId = me.FringeRuleLinesController.currentFringeLineDetailId;
                 fringeLineDetailWelfareDaysList.push(me.deletedRecords[i].data);
             }
         }
         Helper.showProgressWin('Saving...', 'Please wait...');
-        // need to update fringerule line grid with updated values(fullfrom, fulllupto, partialfrom, partialupto) on save.
-        selectedFringeLine.fullShiftInHoursFrom = me.lookupReference('fullShiftDurationInHoursFrom').getValue();
-        selectedFringeLine.fullShiftInHoursUpto = me.lookupReference('fullShiftDurationInHoursUpto').getValue();
-        selectedFringeLine.partialShiftInHoursFrom = me.lookupReference('partialShiftDurationInHoursFrom').getValue();
-        selectedFringeLine.partialShiftInHoursUpto = me.lookupReference('partialShiftDurationInHoursUpto').getValue();
-        selectedFringeLine.updatedBy = Helper.getLoginUserId();
-        selectedFringeLine.updatedDatetime = new Date();
+        // need to update
         var fringeRuleLineDetailDto = {};
         fringeRuleLineDetailDto.fullShiftInHoursFrom = me.lookupReference('fullShiftDurationInHoursFrom').getValue();
         fringeRuleLineDetailDto.fullShiftInHoursUpto = me.lookupReference('fullShiftDurationInHoursUpto').getValue();
@@ -90,7 +83,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
         fringeRuleLineDetailDto.updatedBy = Helper.getLoginUserId();
         fringeRuleLineDetailDto.updatedDatetime = new Date();
         fringeRuleLineDetailDto.updateCount = selectedFringeLine.updateCount;
-        fringeRuleLineDetailDto.fringeLineDetailId = me.welfareDaysHeaderData.fringeLineDetailId;
+        fringeRuleLineDetailDto.fringeLineDetailId = me.FringeRuleLinesController.currentFringeLineDetailId;
         fringeRuleLineDetailDto.fringeLineDetailWelfareDaysDto = fringeLineDetailWelfareDaysList;
         //fringeRuleLineDetailDto.push(fringeRuleLineDetailList);
         var a = '';
@@ -113,16 +106,9 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
     },
     onShiftsAfterRender : function (grid) {
         var me = this;
-        var selectedFringeLine = Ext.ComponentQuery.query('#fringeRuleLinesGridItemId')[0].getSelection()[0].data;
-        me.welfareDaysHeaderData = {};
-        me.welfareDaysHeaderData.fringeLineDetailId = selectedFringeLine.fringeLineDetailId;
-        me.welfareDaysHeaderData.fullShiftInHoursFrom = selectedFringeLine.fullShiftInHoursFrom;
-        me.welfareDaysHeaderData.fullShiftInHoursUpto = selectedFringeLine.fullShiftInHoursUpto;
-        me.welfareDaysHeaderData.partialShiftInHoursFrom = selectedFringeLine.partialShiftInHoursFrom;
-        me.welfareDaysHeaderData.partialShiftInHoursUpto = selectedFringeLine.partialShiftInHoursUpto;
         var gridStore = me.getStore('getFringeLineDetailWelfareDays');
         gridStore.getProxy().setExtraParams({
-            fringeLineDetailId : me.welfareDaysHeaderData.fringeLineDetailId
+            fringeLineDetailId : me.FringeRuleLinesController.currentFringeLineDetailId
         });
         gridStore.load(function (records, operation, success) {
             if (success) {

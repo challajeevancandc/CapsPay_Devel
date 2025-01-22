@@ -1034,9 +1034,18 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 								} else {
 									corporationState.setUpdateCount(corporationStateDto.getUpdateCount() + 1);
 								}
+								if (!"".equals(CommonUtil.nullCheck(corporationStateDto.getEddRegistrationNumber()))) {
+									if (corporationStateDto.getEddRegistrationNumber().length() > 10) {
+										throw new Exception("CA Edd Registration Number should not exceed 10 characters");
+									}
+								}
 								corporationState.setUpdateDatetime(new Date());
 								corporationState.setLastPayrollInputId(eorEmployeeDataDto.getLastPayrollInputId());
-								corporationState.setEddRegistrationNumber("".equals(corporationStateDto.getEddRegistrationNumber()) ? null : corporationStateDto.getEddRegistrationNumber());
+								if("CA".equals(corporationState.getState())){
+									corporationState.setEddRegistrationNumber(("".equals(CommonUtil.nullCheck(corporationStateDto.getEddRegistrationNumber()))) ? null : corporationStateDto.getEddRegistrationNumber());
+								}else{
+									corporationState.setEddRegistrationNumber(null);
+								}
 								corporationState = this.eorEmployeeDao.saveOrUpdateEorEmployeeCorporationState(corporationState);
 								BeanUtils.copyProperties(corporationState, corporationStateDto);
 							}
@@ -2599,7 +2608,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			if(age<=18 && !StringUtils.isBlank(eorEmployeeDataDto.getCurrentW4FederalFilingStatus()) && eorEmployeeDataDto.getCurrentW4FederalFilingStatus().equals("2")) {
 				errorMsg += errorMsg.length()>0 ? " | 'W4 Federal Data Error', Maritial status is Married and employee age is less than 18, Please verify." : "'W4 Federal Data Error', Maritial status is Married and employee age is less than 18, Please verify.";
 			}
-			if(eorEmployeeDataDto.getCurrentW4FederalIsSpecifySuiState() != null && eorEmployeeDataDto.getCurrentW4FederalIsSpecifySuiState()== 1) {
+			if(CommonUtil.nullCheck(eorEmployeeDataDto.getCurrentW4FederalIsSpecifySuiState())== 1 && "".equals(CommonUtil.nullCheck(eorEmployeeDataDto.getCurrentW4FederalSuiState())) ) {
 				errorMsg += errorMsg.length()>0 ? " | 'W4 Federal Data Error', Sui State must be a valid state if Specify Sui State is checked." : "'W4 Federal Data Error', Sui State must be a valid state if Specify Sui State is checked.";
 			}
 			if(eorEmployeeDataDto.getCurrentW4FederalIsFwtExempt() != null && eorEmployeeDataDto.getCurrentW4FederalIsFwtExempt() == 1 && StringUtils.isBlank(eorEmployeeDataDto.getCurrentW4FederalExemptExpiry())) {

@@ -1465,7 +1465,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 										me.lookupReference('corpStateCombo' + i).setValue(corpStateListStore.getAt(i).data.state);
 										me.lookupReference('corpStateRegistrationTxt' + i).setValue(corpStateListStore.getAt(i).data.stateRegistrationId);
 										me.lookupReference('corpStatusCombo' + i).setValue(corpStateListStore.getAt(i).data.status);
-										me.lookupReference('eddRegistrationNumber' + i).setValue(corpStateListStore.getAt(i).data.eddRegistrationNumber);
+  										if(corpStateListStore.getAt(i).data.state != undefined && corpStateListStore.getAt(i).data.state != '' && corpStateListStore.getAt(i).data.state != null && corpStateListStore.getAt(i).data.state == 'CA'){
+											me.lookupReference('eddRegistrationNumber' + i).enable()
+											me.lookupReference('eddRegistrationNumber' + i).setValue(corpStateListStore.getAt(i).data.eddRegistrationNumber);
+										}else{
+											me.lookupReference('eddRegistrationNumber' + i).disable();
+										}
 									}
 								}
 							}
@@ -2289,7 +2294,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				for (var i = 0; i < 10; i++ ) {
 					var eorEmployeeCorporationStateForm = me.lookupReference('eorEmployeeCorporationStateForm' + i).getValues();
 					if(eorEmployeeCorporationStateForm.eddRegistrationNumber != undefined && eorEmployeeCorporationStateForm.eddRegistrationNumber != null && eorEmployeeCorporationStateForm.eddRegistrationNumber.length > 10){
-						Helper.showMessage('Corporation Data Error', "EDD Registration Number should not exceed 10 characters", null, Ext.MessageBox.INFO);
+						Helper.showMessage('Corporation Data Error', "CA EDD Registration Number should not exceed 10 characters", null, Ext.MessageBox.INFO);
 						return false;
 					}
 					eorEmployeeCorporationStateForm.deleted = 0;
@@ -3267,11 +3272,17 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				maskRe : /^[a-zA-Z0-9]+$/,
 				emptyText: 'Enter CA EDD Registration Number',
 				dataIndex : 'eddRegistrationNumber',
-				bind : {
-					disabled : function () {
-						return this.up('panel').items.getAt(2).getValue() != 'CA';
+				disabled : function (combo, newValue, oldValue, eOpts) {
+				// check the value of the state combo, if the value is CA then enable the textfield or else disable
+					if(combo.getValue() == 'CA'){
+						this.up('panel').items.getAt(4).enable();
+					}else{
+						this.up('panel').items.getAt(4).setValue('');
+						this.up('panel').items.getAt(4).disable();
 					}
+
 				}
+
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,

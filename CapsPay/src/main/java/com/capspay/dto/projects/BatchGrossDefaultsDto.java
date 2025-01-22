@@ -21,7 +21,7 @@ public class BatchGrossDefaultsDto {
     private Integer isCombinedToOneLine;
     private Integer projectLocationId;
     private Integer paymentTypeId;
-    private Integer payType;
+    private String payType;
     private String payDescription;
     private BigDecimal units;
     private BigDecimal amount;
