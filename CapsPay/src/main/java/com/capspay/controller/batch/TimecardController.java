@@ -612,8 +612,13 @@ public class TimecardController extends ErrorHandlingController {
 			}
 
 		} catch (final Exception e) {
-			e.printStackTrace();
-			throw e;
+			commonDao.saveAPILog(methodName, "Compute Batch", "Exception in Compute Batch : " + ExceptionUtils.getStackTrace(e),updatedUser);
+			if("You must enter a Crew Call Time on the Batch screen if there is NDB".equals(e.getMessage())){
+				timecardService.updateBatchStatus(batchId, userId, "Open");
+				isErrored=true;
+			}else{
+				throw e;
+			}
 		}
 		if (isErrored) {
 			computeBatchDto.setBatchErrorStatus("Errored");
