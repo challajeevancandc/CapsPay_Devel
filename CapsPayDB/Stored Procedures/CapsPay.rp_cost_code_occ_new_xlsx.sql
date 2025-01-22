@@ -34,6 +34,21 @@ AS
   BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
+	  
+	  IF @P_Invoice_Group_Id_To IS NULL  
+			SET @P_Invoice_Group_Id_To=@P_Invoice_Group_Id_From; 
+
+	  IF @P_Invoice_Number_To IS NULL  
+			SET @P_Invoice_Number_To=@P_Invoice_Number_From; 
+
+	  IF @P_Batch_Id_To IS NULL  
+			SET @P_Batch_Id_To=@P_Batch_Id_From; 
+
+	  IF @P_Invoice_Date_To IS NULL  
+			SET @P_Invoice_Date_To=@P_Invoice_Date_From;
+
+	  IF @P_Work_Date_To IS NULL  
+			SET @P_Work_Date_To=@P_Work_Date_From;
 
 	Declare @V_Office_Id			 INT,
             @V_Client_Id			 VARCHAR(Max),
