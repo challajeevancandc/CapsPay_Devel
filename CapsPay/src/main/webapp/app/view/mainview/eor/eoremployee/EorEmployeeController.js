@@ -3271,12 +3271,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				maxLength : 10,
 				maskRe : /^[a-zA-Z0-9]+$/,
 				emptyText: 'Enter CA EDD Registration Number',
-				dataIndex : 'eddRegistrationNumber',
-				bind : {
-					disabled : function () {
-						return this.up('panel').items.getAt(2).getValue() != 'CA';
-					}
-				}
+				dataIndex : 'eddRegistrationNumber'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
