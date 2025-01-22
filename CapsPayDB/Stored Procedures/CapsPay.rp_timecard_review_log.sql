@@ -77,7 +77,7 @@ BEGIN
         DROP TABLE IF EXISTS #tmp_fileUploadDDLog;
         CREATE TABLE #tmp_fileUploadDDLog
         (
-            Source_Id BIGINT,
+            Source_Id VARCHAR(200),
             Process_Type VARCHAR(8000),
             SSN VARCHAR(12),
 			fedid VARCHAR(12),
@@ -110,7 +110,7 @@ BEGIN
                             (LEN(fl.Process_Type) - PATINDEX('% FirstName%', fl.Process_Type))
                         ) AS First_Name
         FROM CapsPay.File_Review_Log fl
-        WHERE fl.Source_Id = @P_Batch_Id
+        WHERE fl.Source_Id = CONVERT(VARCHAR(200),@P_Batch_Id)
               AND
               (
                   fl.Process_Type LIKE ('%DD Comments%')
@@ -145,7 +145,7 @@ BEGIN
         DROP TABLE IF EXISTS #tmp_fileUploadw9Log;
         CREATE TABLE #tmp_fileUploadw9Log
         (
-            Source_Id BIGINT,
+            Source_Id VARCHAR(200),
             Process_Type VARCHAR(8000),
             SSN VARCHAR(12),
             last_NAME VARCHAR(50),
@@ -176,7 +176,7 @@ BEGIN
                             (LEN(fl.Process_Type) - PATINDEX('% FirstName%', fl.Process_Type))
                         ) AS First_Name
         FROM CapsPay.File_Review_Log fl
-        WHERE fl.Source_Id = @P_Batch_Id
+        WHERE fl.Source_Id = CONVERT(VARCHAR(200),@P_Batch_Id)
               AND
               (
                   fl.Process_Type LIKE ('%W9 Create Comments%')
