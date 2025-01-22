@@ -1465,7 +1465,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 										me.lookupReference('corpStateCombo' + i).setValue(corpStateListStore.getAt(i).data.state);
 										me.lookupReference('corpStateRegistrationTxt' + i).setValue(corpStateListStore.getAt(i).data.stateRegistrationId);
 										me.lookupReference('corpStatusCombo' + i).setValue(corpStateListStore.getAt(i).data.status);
-										if(corpStateListStore.getAt(i).data.eddRegistrationNumber != undefined && corpStateListStore.getAt(i).data.eddRegistrationNumber != '' && corpStateListStore.getAt(i).data.eddRegistrationNumber != null){
+  										if(corpStateListStore.getAt(i).data.state != undefined && corpStateListStore.getAt(i).data.state != '' && corpStateListStore.getAt(i).data.state != null && corpStateListStore.getAt(i).data.state == 'CA'){
 											me.lookupReference('eddRegistrationNumber' + i).enable()
 											me.lookupReference('eddRegistrationNumber' + i).setValue(corpStateListStore.getAt(i).data.eddRegistrationNumber);
 										}else{
