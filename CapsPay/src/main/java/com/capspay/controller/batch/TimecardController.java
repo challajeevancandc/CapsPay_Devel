@@ -1112,13 +1112,13 @@ public class TimecardController extends ErrorHandlingController {
 		}
 		try {
 			commonDao.saveAPILog(methodName, "URTF","File Initiated : " +newFileName , CommonUtil.nullCheck(createdBy).toString());
-			timecardService.uploadReviewTimecardFile(newFileName, batchId, createdBy, ApplicationConstants.EMPTY_STRING);
 			String pattern = "[^a-zA-Z0-9_\\- .]";
 			Pattern compiledPattern = Pattern.compile(pattern);
 			Matcher matcher = compiledPattern.matcher(newFileName);
 			if (matcher.find()){
 				throw new Exception("File name is not Valid");//2025 Form W-4_1692712_GMjfQgc9
 			} else {
+				timecardService.uploadReviewTimecardFile(newFileName, batchId, createdBy, ApplicationConstants.EMPTY_STRING);
 				final File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), escapeHtml(newFileName) + escapeHtml(".pdf"));
 				// Ensure the file is created
 				if (!resultFile.createNewFile()) {
