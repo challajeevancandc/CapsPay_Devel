@@ -14,6 +14,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.zip.ZipOutputStream;
 import java.util.Arrays;
@@ -1110,51 +1112,54 @@ public class TimecardController extends ErrorHandlingController {
 		}
 		try {
 			commonDao.saveAPILog(methodName, "URTF","File Initiated : " +newFileName , CommonUtil.nullCheck(createdBy).toString());
-			timecardService.uploadReviewTimecardFile(newFileName, batchId, createdBy, ApplicationConstants.EMPTY_STRING);
-			String pattern = "^[a-zA-Z0-9_-]*$";
-			if (!newFileName.matches(pattern)){
+			String pattern = "[^a-zA-Z0-9_\\- .]";
+			Pattern compiledPattern = Pattern.compile(pattern);
+			Matcher matcher = compiledPattern.matcher(newFileName);
+			if (matcher.find()) {
 				throw new Exception("File name is not Valid");
-			}
-			final File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), escapeHtml(newFileName) + escapeHtml(".pdf"));
-			// Ensure the file is created
-			if (!resultFile.createNewFile()) {
-				throw new IOException("Failed to create new file: " + resultFile.getAbsolutePath());
-			}
-			try (InputStream inputStream = file.getInputStream();
-				 FileOutputStream fos = new FileOutputStream(resultFile);
-				 BufferedOutputStream bos = new BufferedOutputStream(fos)) {
-				 byte[] buffer = new byte[262144]; // 256 KB buffer
-				 int bytesRead;
-				 while ((bytesRead = inputStream.read(buffer)) != -1) {
-					 bos.write(buffer, 0, bytesRead);
-				 }
-				 bos.flush(); // Ensure all data is written to disk
-			} catch (IOException e) {
-				// Handle exceptions
-				commonDao.saveAPILog(methodName, "Input Stream","Error while input stream : " + e.getMessage(), CommonUtil.nullCheck(createdBy).toString());
-				throw e;
-			}
-			automationTimecardService.updatedReviewLogByFileName(newFileName,
-					FileStatusEnum.UploadedToCapspay.getStatus(), batchId, createdBy);
-			commonDao.saveAPILog(methodName, "URTF","File uploaded to CapsPay : " +newFileName , CommonUtil.nullCheck(createdBy).toString());
-			jsonVo.put("status", "Success");
-			jsonVo.put("msg", "Files uploaded successfully for BatchId " + batchId);
-			ClientUserEmailDto clientUserEmailDto = new ClientUserEmailDto();
-			if(batchId!=null && iteration==0) {
-				clientUserEmailDto = timecardDao.getBatchDetailsForClientAdmin(batchId,createdBy);
-				if(clientUserEmailDto!=null) {
-					subject = "Payroll uploaded on external portal for " + batchId;
-					msg.append("Hello,\n\nThe client administrator for project " + clientUserEmailDto.getProjectName() + " has uploaded payroll for following batch").append("\n\n");
-					msg.append("Client: " + clientUserEmailDto.getClientName()).append("\n\n");
-					msg.append("Client ID: " + clientUserEmailDto.getClientId()).append("\n\n");
-					msg.append("Batch Submitted By: " + clientUserEmailDto.getUserId()).append("\n\n");
-					msg.append("Batch Description: " + clientUserEmailDto.getBatchDescription()).append("\n\n");
-					msg.append("Batch Number: " + batchId).append("\n\n");
-					msg.append("\nThanks\nCapsPay Team");
-					coordList = coordinatorDao.getClientCoordinatorListForClient(clientUserEmailDto.getClientId());
-                    if (coordList != null && !coordList.isEmpty()) {
-						for (ClientCoordinatorDto coord : coordList) {
-							automationTimecardService.sendEmail(coord.getEmail(), subject, msg.toString());
+			} else {
+				timecardService.uploadReviewTimecardFile(newFileName, batchId, createdBy, ApplicationConstants.EMPTY_STRING);
+				final File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), escapeHtml(newFileName) + escapeHtml(".pdf"));
+				// Ensure the file is created
+				if (!resultFile.createNewFile()) {
+					throw new IOException("Failed to create new file: " + resultFile.getAbsolutePath());
+				}
+				try (InputStream inputStream = file.getInputStream();
+					 FileOutputStream fos = new FileOutputStream(resultFile);
+					 BufferedOutputStream bos = new BufferedOutputStream(fos)) {
+					byte[] buffer = new byte[262144]; // 256 KB buffer
+					int bytesRead;
+					while ((bytesRead = inputStream.read(buffer)) != -1) {
+						bos.write(buffer, 0, bytesRead);
+					}
+					bos.flush(); // Ensure all data is written to disk
+				} catch (IOException e) {
+					// Handle exceptions
+					commonDao.saveAPILog(methodName, "Input Stream","Error while input stream : " + e.getMessage(), CommonUtil.nullCheck(createdBy).toString());
+					throw e;
+				}
+				automationTimecardService.updatedReviewLogByFileName(newFileName,
+						FileStatusEnum.UploadedToCapspay.getStatus(), batchId, createdBy);
+				commonDao.saveAPILog(methodName, "URTF","File uploaded to CapsPay : " +newFileName , CommonUtil.nullCheck(createdBy).toString());
+				jsonVo.put("status", "Success");
+				jsonVo.put("msg", "Files uploaded successfully for BatchId " + batchId);
+				ClientUserEmailDto clientUserEmailDto = new ClientUserEmailDto();
+				if(batchId!=null && iteration==0) {
+					clientUserEmailDto = timecardDao.getBatchDetailsForClientAdmin(batchId,createdBy);
+					if(clientUserEmailDto!=null) {
+						subject = "Payroll uploaded on external portal for " + batchId;
+						msg.append("Hello,\n\nThe client administrator for project " + clientUserEmailDto.getProjectName() + " has uploaded payroll for following batch").append("\n\n");
+						msg.append("Client: " + clientUserEmailDto.getClientName()).append("\n\n");
+						msg.append("Client ID: " + clientUserEmailDto.getClientId()).append("\n\n");
+						msg.append("Batch Submitted By: " + clientUserEmailDto.getUserId()).append("\n\n");
+						msg.append("Batch Description: " + clientUserEmailDto.getBatchDescription()).append("\n\n");
+						msg.append("Batch Number: " + batchId).append("\n\n");
+						msg.append("\nThanks\nCapsPay Team");
+						coordList = coordinatorDao.getClientCoordinatorListForClient(clientUserEmailDto.getClientId());
+						if (coordList != null && !coordList.isEmpty()) {
+							for (ClientCoordinatorDto coord : coordList) {
+								automationTimecardService.sendEmail(coord.getEmail(), subject, msg.toString());
+							}
 						}
 					}
 				}
