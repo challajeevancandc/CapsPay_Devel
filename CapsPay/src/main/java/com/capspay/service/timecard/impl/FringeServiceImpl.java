@@ -692,6 +692,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	    tcg.setUpdateCount(0);
 	    tcg.setUpdateUser(fringeDetails.getUpdateUser());
 	    tcg.setUpdateDatetime(new Date());
+		tcg.setIsCfwtExempt(CommonUtil.nullCheck(fringeDetails.getIsCfwtExempt()));
 		
 		boolean oneDay = false;
 	    if (fringeDetails.getTimecardType() != null && "1DSAG".equalsIgnoreCase(fringeDetails.getTimecardType())) {
@@ -1039,6 +1040,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		previousFringeDetails.setHasPayPeriod(CommonUtil.nullCheck(fringeDetails.getHasPayPeriod()));
 		previousFringeDetails.setPayPeriodSOW(CommonUtil.nullCheck(fringeDetails.getPayPeriodSOW()));
 		previousFringeDetails.setPayPeriodStartDate(CommonUtil.nullCheck(fringeDetails.getPayPeriodStartDate()));
+		previousFringeDetails.setIsCfwtExempt(CommonUtil.nullCheck(fringeDetails.getIsCfwtExempt()));
 	}
 
 	

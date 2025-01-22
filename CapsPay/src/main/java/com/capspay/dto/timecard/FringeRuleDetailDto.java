@@ -165,6 +165,7 @@ public class FringeRuleDetailDto implements Serializable {
 	private Integer hasPayPeriod;
 	private String payPeriodSOW;
 	private String payPeriodStartDate;
+	private Integer isCfwtExempt;
 
 	public Integer getContractId() {
 		return contractId;
@@ -1332,5 +1333,13 @@ public class FringeRuleDetailDto implements Serializable {
 
 	public void setPayPeriodStartDate(String payPeriodStartDate) {
 		this.payPeriodStartDate = payPeriodStartDate;
+	}
+
+	public Integer getIsCfwtExempt() {
+		return isCfwtExempt;
+	}
+
+	public void setIsCfwtExempt(Integer isCfwtExempt) {
+		this.isCfwtExempt = isCfwtExempt;
 	}
 }
