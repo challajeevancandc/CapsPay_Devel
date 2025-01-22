@@ -3857,9 +3857,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 			}
 
-			if (fileList != null && !fileList.isEmpty()) {
-				emailService.sendEmailWithAttachments(userName, null, "CapsPay Report Export : " + DateUtil.getCurrentDate(), message.toString(), fileList);
-			}
+		}
+		if (fileList != null && !fileList.isEmpty()) {
+			emailService.sendEmailWithAttachments(userName, null, "CapsPay Report Export : " + DateUtil.getCurrentDate(), message.toString(), fileList);
 		}
 	}
 	
