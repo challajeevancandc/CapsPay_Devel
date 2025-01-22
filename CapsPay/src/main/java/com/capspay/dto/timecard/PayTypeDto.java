@@ -77,6 +77,8 @@ public class PayTypeDto implements Serializable {
 
 	private Integer isMealPenalty;
 
+	private Integer isWorkedHours;
+
 	public Integer getPayTypeId() {
 		return payTypeId;
 	}
@@ -349,5 +351,11 @@ public class PayTypeDto implements Serializable {
 		this.isMealPenalty = isMealPenalty;
 	}
 
-	
+	public Integer getIsWorkedHours() {
+		return isWorkedHours;
+	}
+
+	public void setIsWorkedHours(Integer isWorkedHours) {
+		this.isWorkedHours = isWorkedHours;
+	}
 }
