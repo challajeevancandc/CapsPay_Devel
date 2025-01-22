@@ -3100,6 +3100,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				logger.error("************************* JASPER FILL MANAGER ERROR !!! ****************************");
 				logger.error(msg);
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				commonDao.saveAPILog("buildJasperPDF","Catch Block",ExceptionUtils.getStackTrace(e),parameters.get("pUserId"));
 				throw new RuntimeException(msg);
 			}
 
