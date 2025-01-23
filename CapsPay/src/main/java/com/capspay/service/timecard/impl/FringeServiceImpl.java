@@ -1191,6 +1191,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 						fringeDetails.setFringeAmount(new BigDecimal("1").multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP));
 					}
 				} else {
+					updateTimecardHeaderErrorFlag(fringeDetails.getTimecardHeaderId(), true);
 					timecardMessage.setBatchId(fringeDetails.getBatchId());
 					throw new Exception("This contract requires pay period setup at the client level, please contact system support to add pay period.");
 				}
