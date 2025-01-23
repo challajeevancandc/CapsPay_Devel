@@ -1764,6 +1764,9 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			if (me.lookupReference('rdGrp' + i) != null) {
 				params.add(name, me.lookupReference('rdGrp' + i).items.get(0).getGroupValue());
 			}
+			if(me.tempParamList[i].data!=null && me.tempParamList[i].data!=undefined && (me.tempParamList[i].data.reportCode == 'TJ_GLSUMMARY' || me.tempParamList[i].data.reportCode == 'TJ_GLDETAIL')){
+				params.add(name + '_from', me.lookupReference('txtGeneric' + i).getValue()=="" ? null : me.lookupReference('txtGeneric' + i).getValue());
+			}
 		}
 		return params.map;
 	},
