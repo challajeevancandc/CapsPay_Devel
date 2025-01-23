@@ -7,10 +7,11 @@ public class ExternalRequestDto implements Serializable {
     private static final long serialVersionUID = 358175425820888826L;
 
     private Long payrollInputId;
-    private Long batchId;
     private String packageTrackingId;
+    private String ssn;
+    private Long batchId;
     private Integer updateUser;
-    private String batchStatus;
+    private Long updatePayrollInputId;
 
     public Long getPayrollInputId() {
         return payrollInputId;
@@ -36,6 +37,14 @@ public class ExternalRequestDto implements Serializable {
         this.packageTrackingId = packageTrackingId;
     }
 
+    public String getSsn() {
+        return ssn;
+    }
+
+    public void setSsn(String ssn) {
+        this.ssn = ssn;
+    }
+
     public Integer getUpdateUser() {
         return updateUser;
     }
@@ -44,11 +53,11 @@ public class ExternalRequestDto implements Serializable {
         this.updateUser = updateUser;
     }
 
-    public String getBatchStatus() {
-        return batchStatus;
+    public Long getUpdatePayrollInputId() {
+        return updatePayrollInputId;
     }
 
-    public void setBatchStatus(String batchStatus) {
-        this.batchStatus = batchStatus;
+    public void setUpdatePayrollInputId(Long updatePayrollInputId) {
+        this.updatePayrollInputId = updatePayrollInputId;
     }
 }

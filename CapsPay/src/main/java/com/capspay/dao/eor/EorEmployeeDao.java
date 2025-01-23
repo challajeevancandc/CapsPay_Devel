@@ -2,6 +2,7 @@ package com.capspay.dao.eor;
 
 import com.capspay.dto.combo.EorEmployeeI9DocumentCombo;
 import com.capspay.dto.combo.StateW4ComboDto;
+import com.capspay.dto.common.ExternalRequestDto;
 import com.capspay.dto.eor.*;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.eor.*;
@@ -228,4 +229,5 @@ public interface EorEmployeeDao {
 	Integer checkDeductionInUse(EorEmployeeDeductionDto eorEmployeeDeductionDto);
 
 	public EorEmployeeMaster getEmployeeNameDetailsBySsn(String ssn);
+	List<ExternalRequestDto> getPayrollInputInformationByTrackingId (Long batchId, String packageTrackingId);
 }

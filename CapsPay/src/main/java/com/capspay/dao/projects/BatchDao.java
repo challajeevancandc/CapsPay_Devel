@@ -120,7 +120,5 @@ public interface BatchDao {
 
 	Integer isProjectWhiteListed(Integer projectId);
 
-	List<PayrollInputDataDto> getPayrollInputDataForCreateAndUpdate(Long batchId, String packageTrackingId, String payrollInputType);
-
 	List<TimecardDiffTotalDto> getRoudingGrossDetails(Long batchId, Integer userId);
 }

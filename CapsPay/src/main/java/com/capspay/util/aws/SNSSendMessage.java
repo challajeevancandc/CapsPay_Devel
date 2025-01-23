@@ -3,7 +3,9 @@
  */
 package com.capspay.util.aws;
 
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import com.capspay.dto.common.ExternalRequestDto;
@@ -19,7 +21,6 @@ import com.amazonaws.services.sns.AmazonSNSClientBuilder;
 import com.amazonaws.services.sns.model.MessageAttributeValue;
 import com.amazonaws.services.sns.model.PublishRequest;
 import com.amazonaws.services.sns.model.PublishResult;
-import com.capspay.controller.gtn.GtnController;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.queue.CommonProducer;
 import com.capspay.queue.Priority;
@@ -56,9 +57,9 @@ public class SNSSendMessage extends CommonProducer {
 			if (ApplicationConstants.QUEUE_TYPE_PAIDGROSS.equalsIgnoreCase(type)) {
 				commonDao.saveAPILog(methodName, type, "Sent To Queue has started for Timecard HeaderId:" + timecardHeaderId, null);
 			} else if (ApplicationConstants.QUEUE_TYPE_EXTERNAL_REQUEST.equalsIgnoreCase(type)) {
-				ExternalRequestDto externalRequestDto = mapper.readValue(obj, ExternalRequestDto.class);
-				payrollInputId = externalRequestDto.getPayrollInputId() != null ? externalRequestDto.getPayrollInputId() : 0L;
-				updateUser = externalRequestDto.getUpdateUser();
+				List<ExternalRequestDto> automationEmployeeData = mapper.readValue(obj, mapper.getTypeFactory().constructCollectionType(List.class, ExternalRequestDto.class));
+				payrollInputId = automationEmployeeData.get(0).getUpdatePayrollInputId() != null ? automationEmployeeData.get(0).getUpdatePayrollInputId() : 0L;
+				updateUser = automationEmployeeData.get(0).getUpdateUser() != null ? automationEmployeeData.get(0).getUpdateUser() : 0;
 				commonDao.saveAPILog(methodName, type, "Sent To Queue has started for payrollInputId : " +  payrollInputId, updateUser != null ? updateUser.toString() : null);
 			} else {
 				commonDao.saveAPILog(methodName, type, "Sent To Queue has started for inv grp id:" + invoiceGroupId, null);
