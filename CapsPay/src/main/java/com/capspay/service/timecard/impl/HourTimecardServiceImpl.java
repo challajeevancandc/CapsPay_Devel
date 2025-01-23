@@ -1624,8 +1624,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 			} else if (totalNonWorkedHoursAmount.compareTo(BigDecimal.ZERO) > 0 && timecardHeaderDto.getPaidGross().compareTo(BigDecimal.ZERO) == 0){
 				hourTimecardDto.setExcludedPaidGross(totalNonWorkedHoursAmount);
-			} else {
-				commonDao.saveAPILog(methodName, "getUpdatedTimecardGross", "No Active Batch default found for this  timecard: "+ hourTimecardDto.getTimecardHeaderId()  +" kindly check the batch default configuration", hourTimecardDto.getUpdateUser() + "");
 			}
 
 			if (isEscapeHourtimecard != 1) {
