@@ -1530,7 +1530,7 @@ public class ExternalController extends ErrorHandlingController {
                             String status = batchStatus.equalsIgnoreCase("Completed-ING") ? FileStatusEnum.Completed.getStatus() : FileStatusEnum.In_Progress.getStatus();
                             if (currentBatchStatus.equalsIgnoreCase("In Progress-ING") && batchStatus.equalsIgnoreCase("Completed-ING")) {
                                 errorMessage = this.organizeDataForAutomationQueue(payrollInputData.getPayrollInputId(), packageTrackingId, batchId, userId);
-                                if (!CommonUtil.nullCheck(errorMessage).isEmpty()) {
+                                if (CommonUtil.nullCheck(errorMessage).isEmpty()) {
                                     timecardService.updateBatchStatus(batchId, Integer.valueOf(userId), batchStatus);
                                     automationTimecardService.updatedReviewLogForBatchFiles(batchId, status, Integer.valueOf(userId));
 
