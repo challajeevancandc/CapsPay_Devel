@@ -140,8 +140,11 @@
 				<textElement markup="none">
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$P{pReportId}.intValue()== 13 ? "Project" :$F{tk1_name}
-]]></textFieldExpression>
+				<textFieldExpression><![CDATA[
+
+$P{pReportId} == null || $P{pReportId} == 0 ? $F{tk1_name} :
+$P{pReportId} == 13 ? "Project" :
+$F{tk1_name}]]></textFieldExpression>
 			</textField>
 		</band>
 	</columnHeader>
