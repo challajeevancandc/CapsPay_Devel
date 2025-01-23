@@ -453,6 +453,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 					File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), fileName + ".pdf");
 					if (resultFile.exists()) {
 						fileDetailsVo = prepareUploadMetaData(fileDetailsVo, batchFileUploadDto);
+						fileDetailsVo.setBatchId(batchFileUploadDto.getBatchId().intValue());
 						FileUploadFinishResponseDto response=uploadToStudioPlus(fileDetailsVo, batchFileUploadDto, retryCount);
 						if(response != null && response.getStatus() != null && response.getStatus().equalsIgnoreCase("ok")){
 							commonDao.saveAPILog(methodName, "BatchRF","file upload status for batch "+ batchFileUploadDto.getBatchId()+" is " +response.getStatus(), null);
