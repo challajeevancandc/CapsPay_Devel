@@ -56,22 +56,24 @@ AS
                             Payroll_Input
                         )
                                 SELECT
-                                        pinp.Payroll_Input_Id,
-                                        pinp.Package_Tracking_Id,
-                                        pinp.Child_Package_Tracking_Id,
-                                        pinp.Payroll_Input_Type,
-                                        pinp.Payroll_Input_Source,
-                                        pinp.Payroll_Input
+                                        cpinp.Payroll_Input_Id,
+                                        cpinp.Package_Tracking_Id,
+                                        cpinp.Child_Package_Tracking_Id,
+                                        cpinp.Payroll_Input_Type,
+                                        cpinp.Payroll_Input_Source,
+                                        cpinp.Payroll_Input
                                 FROM
-                                        CapsPay.Pa_Batch      pb
-                                    JOIN
-                                        CapsPay.Payroll_Input pinp
-                                            ON pinp.Payroll_Input_Id = pb.Payroll_Input_Id
+                                         CapsPay.Pa_Batch pb
+								JOIN CapsPay.Payroll_Input pinp
+										ON pinp.Payroll_Input_Id = pb.Payroll_Input_Id
+										AND pinp.Is_Deleted = 0
+								JOIN CapsPay.Payroll_Input cpinp
+										ON cpinp.Package_Tracking_Id = pinp.Package_Tracking_Id
                                 WHERE
                                         pb.Batch_Id = @P_Batch_Id
-                                        AND pinp.Is_Deleted = 0
-                                        AND pinp.Is_Processed = 0
-                                        AND pinp.Is_Errored = 0;
+                                        AND cpinp.Is_Deleted = 0
+                                        AND cpinp.Is_Processed = 0
+                                        AND cpinp.Is_Errored = 0;
 
                 END;
 
