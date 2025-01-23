@@ -1646,7 +1646,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		}
 
 		hourTimecardDto = me.hourcardHeaderDetail.getData();
-		hourTimecardDto.workedHoursTotal = workedHoursTotal;
+		hourTimecardDto.workedHoursTotal = workedHoursTotal.toFixed(2);
 		hourTimecardDto.prevTypeCardTypeId = me.prevTypeCardTypeId;
 		hourTimecardDto.isHomeState = isHomeState;
 		if (me.prevTypeCardTypeId != null) {
