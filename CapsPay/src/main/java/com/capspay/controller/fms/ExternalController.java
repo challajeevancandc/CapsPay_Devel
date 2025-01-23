@@ -1517,18 +1517,8 @@ public class ExternalController extends ErrorHandlingController {
             payrollInputData.setIsProcessed(0);
             payrollInputData = payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, Integer.parseInt(userId));
             String errorMessage = "";
-            ExternalRequestDto externalRequestDto = new ExternalRequestDto();
-            externalRequestDto.setPayrollInputId(payrollInputData.getPayrollInputId());
-            externalRequestDto.setBatchId(batchId);
-            externalRequestDto.setPackageTrackingId(packageTrackingId);
-            externalRequestDto.setUpdateUser(Integer.parseInt(userId));
             try {
                 if (batchId != null && (batchStatus != null && !batchStatus.isEmpty()) && !userId.isEmpty()) {
-//                    Boolean isExisting = false;
-//                    BatchStatus[] ingStatus = BatchStatus.values();
-//                    for (BatchStatus ibs : ingStatus) {
-//                        if (ibs.getStatus().equalsIgnoreCase(batchStatus)) isExisting = true;
-//                    }
                     Integer batchCount = timecardService.validateBatch(batchId);
                     if (CommonUtil.nullCheck(batchCount) == 0) {
                         return ApplicationConstants.BatchING_Not_Exist;
@@ -1539,9 +1529,37 @@ public class ExternalController extends ErrorHandlingController {
                         if(!currentBatchStatus.isEmpty() && (currentBatchStatus.equalsIgnoreCase("Submitted-ING") || currentBatchStatus.equalsIgnoreCase("In Progress-ING") || currentBatchStatus.equalsIgnoreCase("Completed-ING"))) {
                             String status = batchStatus.equalsIgnoreCase("Completed-ING") ? FileStatusEnum.Completed.getStatus() : FileStatusEnum.In_Progress.getStatus();
                             if (currentBatchStatus.equalsIgnoreCase("In Progress-ING") && batchStatus.equalsIgnoreCase("Completed-ING")) {
-                                externalRequestDto.setBatchStatus(batchStatus);
-                                boolean queueStatus = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(externalRequestDto), ApplicationConstants.QUEUE_TYPE_EXTERNAL_REQUEST, Priority.HIGH, null, null);
-                                rtnStatus = queueStatus ? ApplicationConstants.BatchING_Success_Status : ApplicationConstants.BatchING_Failure_Status;
+                                errorMessage = this.organizeDataForAutomationQueue(payrollInputData.getPayrollInputId(), packageTrackingId, batchId, userId);
+                                if (!CommonUtil.nullCheck(errorMessage).isEmpty()) {
+                                    timecardService.updateBatchStatus(batchId, Integer.valueOf(userId), batchStatus);
+                                    automationTimecardService.updatedReviewLogForBatchFiles(batchId, status, Integer.valueOf(userId));
+
+                                    Map<String, Object> clientIdDetails = projectDao.getProjectDetailsByBatchId(batchId);
+                                    if (clientIdDetails != null && clientIdDetails.size() > 0) {
+                                        clientId = (Integer) clientIdDetails.get("clientId");
+                                    }
+                                    batchService.updatingIsReviewedAndIsProcessedFlags(batchId, Integer.valueOf(userId));
+                                    // Updating Is_Master_Filed and Is_Checked_Keyed to 1 for Completed-ING Batches(In Worklist Screen)
+                                    batchService.updatingIsMasterFiledAndIsCheckKeyedFlags(batchId, Integer.valueOf(userId));
+                                    // Sending email to coordinator
+                                    if (clientId != null && clientId > 0) {
+                                        List<ClientCoordinatorDto> coordinatorList = clientCoordinatorDao.getClientCoordinatorListForClient(clientId);
+                                        if (coordinatorList != null && !coordinatorList.isEmpty()) {
+                                            StringBuilder msg = new StringBuilder();
+                                            for ( ClientCoordinatorDto coordinator : coordinatorList ) {
+                                                String subject = "File review completed for batch - " + batchId;
+                                                msg.append("Hi ").append(coordinator.getClientCoordinatorName()).append(",\n\nReview of timecards for batch ").append(batchId).append(" is completed.");
+                                                msg.append(" Please perform the needful updates.").append("\n");
+                                                msg.append("\n\nThanks,\nCapsPay Team");
+                                                automationTimecardService.sendEmail(coordinator.getEmail(), subject, msg.toString());
+                                                msg.setLength(0);
+                                            }
+                                        }
+                                    }
+                                    rtnStatus = ApplicationConstants.BatchING_Success_Status;
+                                } else {
+                                    rtnStatus = ApplicationConstants.BatchING_Failure_Status;
+                                }
                             } else if(currentBatchStatus.equalsIgnoreCase("Submitted-ING") && batchStatus.equalsIgnoreCase("In Progress-ING")) {
                                 commonDao.saveAPILog(methodName, "Updating Batch Status", "Entering into 'updateBatchStatus' method: " + batchId, userId);
                                 timecardService.updateBatchStatus(batchId, Integer.valueOf(userId), batchStatus);
@@ -1573,8 +1591,8 @@ public class ExternalController extends ErrorHandlingController {
                         });
                     }
                 } else if (!CommonUtil.nullCheck(packageTrackingId).isEmpty()) {
-                    boolean queueStatus = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(externalRequestDto), ApplicationConstants.QUEUE_TYPE_EXTERNAL_REQUEST, Priority.HIGH, null, null);
-                    rtnStatus = queueStatus ? ApplicationConstants.BatchING_Success_Status : ApplicationConstants.BatchING_Failure_Status;
+                    errorMessage = this.organizeDataForAutomationQueue(payrollInputData.getPayrollInputId(), packageTrackingId, batchId, userId);
+                    rtnStatus = CommonUtil.nullCheck(errorMessage).isEmpty() ? ApplicationConstants.BatchING_Success_Status : ApplicationConstants.BatchING_Failure_Status;
                 } else {
                     rtnStatus = ApplicationConstants.BatchING_Params_NULL;
                 }
@@ -1582,6 +1600,7 @@ public class ExternalController extends ErrorHandlingController {
             } catch (Exception e) {
                 errorMessage = "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + ExceptionUtils.getStackTrace(e);
                 payrollInputData.setException(errorMessage);
+                payrollInputData.setIsErrored(1);
                 payrollInputData = payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, Integer.parseInt(userId.trim()));
                 throw e;
             }
@@ -5323,5 +5342,75 @@ public class ExternalController extends ErrorHandlingController {
             }
         }
         return response;
+    }
+
+    public String organizeDataForAutomationQueue (Long payrollInputId, String packageTrackingId, Long batchId, String updateUser) throws Exception {
+        List<ExternalRequestDto> validSsnRecords = new ArrayList<>();
+        List<ExternalRequestDto> invalidSsnRecords = new ArrayList<>();
+        List<ExternalRequestDto> payrollInputInfo = new ArrayList<>();
+        String errorMsg = EMPTY_STRING;
+        try {
+            payrollInputInfo = eorEmployeeService.getPayrollInputInformationByTrackingId(batchId, packageTrackingId);
+            if (payrollInputInfo != null && !payrollInputInfo.isEmpty()) {
+                // Separate valid SSN records and invalid SSN records
+                for (ExternalRequestDto dto : payrollInputInfo) {
+                    String ssn = dto.getSsn();
+                    if (!CommonUtil.nullCheck(ssn).isEmpty()) {
+                        validSsnRecords.add(dto);  // Valid SSN
+                    } else {
+                        invalidSsnRecords.add(dto);  // Invalid or empty SSN
+                    }
+                }
+                if (validSsnRecords != null && !validSsnRecords.isEmpty()) {
+                    // Group valid SSN records by the last 4 digits of SSN
+                    Map<String, List<ExternalRequestDto>> ssnGroupMap = validSsnRecords.stream()
+                            .collect(Collectors.groupingBy(dto -> {
+                                String ssn = dto.getSsn();
+                                int length = ssn.length();
+                                return length >= 4 ? ssn.substring(length - 4) : ssn;
+                            }));
+                    // Loop through grouped SSN records and process
+                    for ( Map.Entry<String, List<ExternalRequestDto>> entry : ssnGroupMap.entrySet() ) {
+                        String last4SSN = entry.getKey();
+                        List<ExternalRequestDto> ssnGroup = entry.getValue();
+                        for (ExternalRequestDto dto:ssnGroup) {
+                            dto.setUpdatePayrollInputId(payrollInputId);
+                            dto.setUpdateUser(Integer.valueOf(updateUser));
+                            dto.setBatchId(batchId);
+                        }
+                        // Create payload for valid SSN data
+                        String payloadString = CommonUtil.convertObjectToStr(ssnGroup);
+                        boolean queueStatus = gtnProducer.sendToQueue(
+                                payloadString,
+                                ApplicationConstants.QUEUE_TYPE_EXTERNAL_REQUEST,
+                                Priority.HIGH, null, null);
+                        if (!queueStatus) {
+                            commonDao.saveAPILog("sendToQUEUEForAutomation", "Valid SSN","Failed to send data to the queue for SSN : " + last4SSN, updateUser);
+                        }
+                    }
+                }
+                if (invalidSsnRecords != null && !invalidSsnRecords.isEmpty()) {
+                    for (ExternalRequestDto dto:invalidSsnRecords) {
+                        dto.setUpdatePayrollInputId(payrollInputId);
+                        dto.setUpdateUser(Integer.valueOf(updateUser));
+                        dto.setBatchId(batchId);
+                    }
+                    // Create payload for Invalid SSN data
+                    String payloadString = CommonUtil.convertObjectToStr(invalidSsnRecords);
+                    boolean queueStatus = gtnProducer.sendToQueue(
+                            payloadString,
+                            ApplicationConstants.QUEUE_TYPE_EXTERNAL_REQUEST,
+                            Priority.HIGH, null, null);
+                    if (!queueStatus) {
+                        commonDao.saveAPILog("sendToQUEUEForAutomation", "InValid SSN","Failed to send data to the queue", updateUser);
+                    }
+                }
+            } else {
+                errorMsg = "No valid SSN records found for the given batchId and packageTrackingId";
+            }
+        } catch (Exception e) {
+            throw new RuntimeException("An error occurred while processing payroll data", e);
+        }
+        return errorMsg;
     }
 }
