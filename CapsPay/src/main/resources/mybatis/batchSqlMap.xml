@@ -531,8 +531,4 @@
 		SELECT 1 AS isWhiteListed WHERE EXISTS ( SELECT 1 FROM CapsPay.Cl_Project WITH (NOLOCK) WHERE project_id=#{projectId} and Is_Deleted=0 and Is_White_Listed_In_IPCP=1 and IPCP_Assessment_Type=2 );
 	</select>
 
-	<select id="getPayrollInputDataForCreateAndUpdate" parameterType="java.util.Map" resultType = "com.capspay.dto.eor.PayrollInputDataDto">
-		EXEC CapsPay.usp_get_payroll_input_data_for_create_and_update #{batchId}, #{packageTrackingId}, #{payrollInputType};
-	</select>
-
 </mapper>

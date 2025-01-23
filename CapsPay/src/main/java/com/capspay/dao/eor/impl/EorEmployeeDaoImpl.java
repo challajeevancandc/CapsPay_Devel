@@ -4,6 +4,7 @@ import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dto.combo.EorEmployeeI9DocumentCombo;
 import com.capspay.dto.combo.StateW4ComboDto;
+import com.capspay.dto.common.ExternalRequestDto;
 import com.capspay.dto.eor.*;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.eor.*;
@@ -1030,5 +1031,14 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		}else {
 			return list.get(0);
 		}
+	}
+
+	public List<ExternalRequestDto> getPayrollInputInformationByTrackingId (Long batchId, String packageTrackingId) {
+		List<ExternalRequestDto> payrollInputInfo = new ArrayList<>();
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("batchId", batchId);
+		params.put("packageTrackingId", packageTrackingId);
+		payrollInputInfo = sessionTemplate.selectList("eorEmployeeSqlMap.getPayrollInputInformationByTrackingId", params);
+		return payrollInputInfo;
 	}
 }
