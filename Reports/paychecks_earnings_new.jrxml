@@ -101,28 +101,28 @@
 				<text><![CDATA[Union #]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="f23a0d46-ecd8-4820-b43a-032f54236b0b" x="327" y="1" width="218" height="11"/>
+				<reportElement uuid="f23a0d46-ecd8-4820-b43a-032f54236b0b" x="327" y="1" width="179" height="11"/>
 				<textElement>
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Description]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="a8837105-3bf6-44e1-b197-ce6cc1a05ca8" x="591" y="1" width="43" height="11"/>
+				<reportElement uuid="a8837105-3bf6-44e1-b197-ce6cc1a05ca8" x="572" y="1" width="52" height="11"/>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Hours/Units]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="e7a6fd37-13b4-4e8b-966e-eed4ccb28972" x="545" y="1" width="45" height="11"/>
+				<reportElement uuid="e7a6fd37-13b4-4e8b-966e-eed4ccb28972" x="506" y="1" width="66" height="11"/>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Rate]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="d3f677a8-6617-454c-a7f6-90c1be8bd4b6" x="634" y="1" width="42" height="11"/>
+				<reportElement uuid="d3f677a8-6617-454c-a7f6-90c1be8bd4b6" x="624" y="1" width="52" height="11"/>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
@@ -140,9 +140,7 @@
 				<textElement markup="none">
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
-				<textFieldExpression><![CDATA[
-
-$P{pReportId} == null || $P{pReportId} == 0 ? $F{tk1_name} :
+				<textFieldExpression><![CDATA[$P{pReportId} == null || $P{pReportId} == 0 ? $F{tk1_name} :
 $P{pReportId} == 13 ? "Project" :
 $F{tk1_name}]]></textFieldExpression>
 			</textField>
@@ -177,21 +175,21 @@ $F{tk1_name}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$F{union_number}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="92cff784-72db-42cb-b4c1-5772bd10b5cb" x="591" y="1" width="43" height="9"/>
+				<reportElement uuid="92cff784-72db-42cb-b4c1-5772bd10b5cb" x="572" y="1" width="52" height="9"/>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[( $F{union_number}.equals( "399" ) && $F{Is_Meal_Penalty}==1 && $F{Is_Show_MP_Table} == 1 ) ? $F{mp1_units} +" / "+$F{mp2_units} : $F{units}]]></textFieldExpression>
 			</textField>
 			<textField pattern="###0.000000" isBlankWhenNull="true">
-				<reportElement uuid="8f6d9516-1865-4064-a281-b0bb16cdd903" x="545" y="1" width="45" height="9"/>
+				<reportElement uuid="8f6d9516-1865-4064-a281-b0bb16cdd903" x="506" y="1" width="66" height="9"/>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[($F{union_number}.equals( "399" ) && $F{Is_Meal_Penalty}==1 && $F{Is_Show_MP_Table} == 1 ) ? " " : $F{rate}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="3b8d91c4-d485-4421-a406-44b86c9423f4" x="634" y="1" width="42" height="9"/>
+				<reportElement uuid="3b8d91c4-d485-4421-a406-44b86c9423f4" x="624" y="1" width="52" height="9"/>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="7"/>
 				</textElement>
@@ -205,7 +203,7 @@ $F{tk1_name}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$F{work_state}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="067ff745-7ec1-45eb-843c-19123650f35e" x="327" y="1" width="218" height="9"/>
+				<reportElement uuid="067ff745-7ec1-45eb-843c-19123650f35e" x="327" y="1" width="179" height="9"/>
 				<textElement>
 					<font fontName="Arial" size="7"/>
 				</textElement>
