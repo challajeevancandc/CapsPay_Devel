@@ -983,7 +983,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					this.hourTimecardDao.updateTimecardAdjustment(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getTimecardHeaderOverridenFromId(), hourTimecardDto.getUpdateUser());
 				}
 				timecardHeaderDto = this.getHourTimecardHeaderDetail(timecardHeader.getTimecardHeaderId(), false);
-				List<HourTimecardGrossDto> grossList = timecardHeaderDto.getHourTimecardGrossList();
 				if (timecardHeaderDto != null) {
 					timecardHeaderDto.setIsMinWageError(hourTimecardDto.getIsMinWageError());
 					BeanUtils.copyProperties(timecardHeaderDto, hourTimecardDto);
