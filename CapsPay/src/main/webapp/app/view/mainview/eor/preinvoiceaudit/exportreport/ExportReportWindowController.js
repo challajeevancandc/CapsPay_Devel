@@ -162,7 +162,10 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.exportreport.ExportReportW
 			success : function(response) {
 				try {
 					if(!Ext.isEmpty(response.responseText)) {
-						window.open("gtnController/downloadReportToDrive" + "?fileName=" + response.responseText+"&requestFrom=" + me.requestFrom+"&eorId="+printJobs[0].eorId);
+						var result=response.responseText.split(",");
+						if(result!=null && result.length>0){
+							window.open("gtnController/downloadReportToDrive" + "?fileName=" + response.responseText+"&requestFrom=" + me.requestFrom+"&eorId="+printJobs[0].eorId);
+						}
 					} else {
 						Ext.Msg.ERROR('Status', 'File not found to download');
 					}

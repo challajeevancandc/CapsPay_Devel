@@ -33,6 +33,7 @@ import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -3687,6 +3688,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	public void exportReportToClientDisk(List<PrintJobDto> printJobs, HttpServletResponse response, Boolean isPreInvoice) throws Exception {
 		
 		String userName = printJobs.get(0).getUserName();
+		List<Long> invalidInvoices = new ArrayList<>();
 		for (PrintJobDto job : printJobs) {
 			Map<String, Object> map = null;
 			if ("btnExportPayrollUploads".equalsIgnoreCase(job.getRequestFrom())) {
@@ -3700,6 +3702,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 			if (map != null && !map.isEmpty()) {
 				File reportFile = displayReport(map.get("REPORT_NAME").toString(), job.getUserId(), job.getInvoiceNumber(), job.getRequestFrom(), job.getEorId(), response);
+				if("InvalidFile".equals(reportFile.getName())){
+					invalidInvoices.add(job.getInvoiceNumber());
+					continue;
+				}
 				File clientAuditReportFile = null;
 				File clientBatchEntryAuditReportFile = null;
 
@@ -3749,7 +3755,12 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						} else {
 
 							if ("btnExportPayrollUploads".equalsIgnoreCase(job.getRequestFrom())) {
-								Files.copy(reportFile.toPath(), (new File(dir.getCanonicalPath() + File.separator + invoice + ".csv")).toPath(), StandardCopyOption.REPLACE_EXISTING);
+								File file=new File(dir.getCanonicalPath() + File.separator + invoice + ".csv");
+								if(reportFile.exists()){
+									Files.copy(reportFile.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING);
+								}else{
+									invalidInvoices.add(job.getInvoiceNumber());
+								}
 							} else {
 								Files.copy(reportFile.toPath(), (new File(dir.getCanonicalPath() + File.separator + invoice + ".pdf")).toPath(), StandardCopyOption.REPLACE_EXISTING);
 							}
@@ -3772,7 +3783,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 			}
 		}
-		
+		if(!invalidInvoices.isEmpty()){
+			throw new Exception("The report for the following invoices is not available in the ClientDisk folder Please regenerate:\n " +invalidInvoices.stream().map(String::valueOf).collect(Collectors.joining("\n")));
+		}
 	}
 	
 	@Override
@@ -3787,6 +3800,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		StringBuffer message = new StringBuffer("The following reports are attached:");
 
 		List<FileAttachmentDto> fileList = new ArrayList<FileAttachmentDto>();
+		List<Long> invalidInvoices = new ArrayList<>();
 		for (PrintJobDto job : printJobs) {
 			if ("btnExportPayrollUploads".equalsIgnoreCase(job.getRequestFrom())) {
 				isDiskFormatAvailable(job.getClientId(), job.getProjectId());
@@ -3801,6 +3815,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			if (map != null && !map.isEmpty()) {
 
 				File reportFile = displayReport(map.get("REPORT_NAME").toString(), job.getUserId(), job.getInvoiceNumber(), job.getRequestFrom(), job.getEorId(), response);
+				if("InvalidFile".equals(reportFile.getName())){
+					invalidInvoices.add(job.getInvoiceNumber());
+					continue;
+				}
 				File clientBatchEntryAuditReportFile = null;
 				File batchAuditReportFile = null;
 				if (isPreInvoice != null && isPreInvoice) {
@@ -3860,6 +3878,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		if (fileList != null && !fileList.isEmpty()) {
 			emailService.sendEmailWithAttachments(userName, null, "CapsPay Report Export : " + DateUtil.getCurrentDate(), message.toString(), fileList);
+		}
+		if(!invalidInvoices.isEmpty()){
+			throw new Exception("The report for the following invoices is not available in the ClientDisk folder Please regenerate:\n " +invalidInvoices.stream().map(String::valueOf).collect(Collectors.joining("\n")));
 		}
 	}
 	
@@ -4138,6 +4159,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	@Override
 	public List<String> getFilesByInvoiceIds(List<PrintJobDto> printJobs) {
 		List<String> files = new ArrayList<String>();
+		List<Long> invalidInvoices = new ArrayList<>();
 		for (PrintJobDto printJobDto : printJobs) {
 			try {
 				String reportName = printJobDto.getInvoiceRptName();
@@ -4151,6 +4173,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				if (printJobDto.getRequestFrom() != null && "btnExportPayrollUploads".equalsIgnoreCase(printJobDto.getRequestFrom())) {
 					isDiskFormatAvailable(printJobDto.getClientId(),printJobDto.getProjectId());
 					resultFile = new File(environment.getProperty("MOUNT_PATH") + (printJobDto.getEorId() ==1? "caps":"pai")+"/CLIENTDISK", printJobDto.getInvoiceNumber() + ".csv");
+					if(!resultFile.exists()){
+						invalidInvoices.add(printJobDto.getInvoiceNumber());
+					}
 				} else {
 					resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), reportName + ".pdf");
 					// If report not found in directory generating again
@@ -4163,8 +4188,12 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), preInvoiceAuditDto.getInvoiceRpName() + ".pdf");
 					}
 				}
-
-				files.add(resultFile.getName());
+                if(resultFile.exists()){
+					files.add(resultFile.getName());
+				}
+				if(!invalidInvoices.isEmpty()){
+					files.add("The report for the following invoices is not available in the ClientDisk folder Please regenerate:\n " +invalidInvoices.stream().map(String::valueOf).collect(Collectors.joining("\n")));
+				}
 			} catch (Exception e) {
 				commonDao.saveAPILog("SubmitReportServiceImpl", "getFilesByInvoiceIds", "Exception in getFilesByInvoiceIds : "+ExceptionUtils.getStackTrace(e),printJobDto.getUserId()+"");
 				throw new RuntimeException(e.getMessage());
