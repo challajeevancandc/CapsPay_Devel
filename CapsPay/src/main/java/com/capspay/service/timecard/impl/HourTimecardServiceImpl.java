@@ -979,6 +979,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					this.hourTimecardDao.updateTimecardAdjustment(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getTimecardHeaderOverridenFromId(), hourTimecardDto.getUpdateUser());
 				}
 				timecardHeaderDto = this.getHourTimecardHeaderDetail(timecardHeader.getTimecardHeaderId(), false);
+				List<HourTimecardGrossDto> grossList = timecardHeaderDto.getHourTimecardGrossList();
 				if (timecardHeaderDto != null) {
 					timecardHeaderDto.setIsMinWageError(hourTimecardDto.getIsMinWageError());
 					BeanUtils.copyProperties(timecardHeaderDto, hourTimecardDto);
@@ -1057,7 +1058,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			if (timecardHeader.getIsBatchDefault() == null) {
 				timecardHeader.setIsBatchDefault(0);
 			}
-			if (timecardHeader.getIsBatchDefault() == 1 && timecardHeader.getPaidGross() != null && timecardHeader.getPaidGross().compareTo(BigDecimal.ZERO) > 0) {
+			/*if (timecardHeader.getIsBatchDefault() == 1 && timecardHeader.getPaidGross() != null && timecardHeader.getPaidGross().compareTo(BigDecimal.ZERO) > 0) {
 				//  1. worked hours lines
 				// Only get check worked hours
 				if(timecardHeader.getPaidGross().compareTo(hourTimecardDto.getWorkedHoursTotal()) != 0) {
@@ -1082,7 +1083,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					timecardService.updateTimeCardStatus(timecardPaidGrossHeaderDto, TimecardHeaderStatusUtils.getStatusValue("HTGHOMEERROR"));
 					hourTimecardDto.setCalcError(1);
 				}
-			}
+			}*/
 			return hourTimecardDto;
 		} catch (Exception e) {
 			TimecardPaidGrossHeaderDto timecardPaidGrossHeaderDto = new TimecardPaidGrossHeaderDto();
