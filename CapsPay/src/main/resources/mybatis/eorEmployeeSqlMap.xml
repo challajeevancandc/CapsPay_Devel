@@ -1472,4 +1472,8 @@
 			t1.client_hire_date ASC,
 			t1.rehire_date ASC;
 	</select>
+
+	<select id="getPayrollInputInformationByTrackingId" parameterType="java.util.Map" resultType="com.capspay.dto.common.ExternalRequestDto">
+		EXEC CapsPay.usp_get_payroll_input_ids_by_tracking_id #{packageTrackingId}, #{batchId};
+	</select>
 </mapper>

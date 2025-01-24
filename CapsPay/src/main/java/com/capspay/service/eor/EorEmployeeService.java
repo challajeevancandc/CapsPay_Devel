@@ -5,6 +5,7 @@ import java.util.Map;
 
 import com.capspay.dto.combo.EorEmployeeI9DocumentCombo;
 import com.capspay.dto.combo.StateW4ComboDto;
+import com.capspay.dto.common.ExternalRequestDto;
 import com.capspay.dto.eor.*;
 import com.capspay.model.eor.EorEmployeeClientRehire;
 import com.capspay.model.eor.EorEmployeeMailingAddress;
@@ -157,8 +158,6 @@ public interface EorEmployeeService {
 
 	public EorEmployeeMaster getEmployeeNameDetailsBySsn(String ssn) throws Exception;
 
-	void autoCreateOrUpdateEmployee(Long batchId, String packageTrackingId) throws Exception;
-
 	EorEmployeeMappingDataDto createEmployee(EmployeeFormDataDto employeeFormDataDto, PayrollInput payrollInput, String isDraft) throws Exception;
 
 	EorEmployeeMappingDataDto updateEmployee(EmployeeFormDataDto employeeFormDataDto, PayrollInput payrollInput) throws Exception;
@@ -170,4 +169,6 @@ public interface EorEmployeeService {
 	String saveOrUpdateDDByForm(OnboardingEmployeeDirectDepositFormDto onBoardingDirectDepositDto, PayrollInput payrollInput, String packageTrackingId) throws Exception;
 
 	public EorEmployeeClientRehire getEorEmployeeClientRehireData(Integer clientId, Integer eorEmployeeId);
+
+	public List<ExternalRequestDto> getPayrollInputInformationByTrackingId (Long batchId, String packageTrackingId) throws Exception;
 }

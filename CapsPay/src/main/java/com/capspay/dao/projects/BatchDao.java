@@ -118,6 +118,4 @@ public interface BatchDao {
 	List<TimecardPaidGrossHeaderDto> checkForExistingTimecards(Long batchId);
 
 	Integer isProjectWhiteListed(Integer projectId);
-
-	List<PayrollInputDataDto> getPayrollInputDataForCreateAndUpdate(Long batchId, String packageTrackingId, String payrollInputType);
 }

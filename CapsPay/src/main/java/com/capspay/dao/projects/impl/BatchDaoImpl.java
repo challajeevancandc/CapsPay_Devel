@@ -579,23 +579,4 @@ public class BatchDaoImpl implements BatchDao {
 		logger.info("BatchDaoImpl -> isWhiteListed projectId: "+projectId);
 		return sessionTemplate.selectOne("batchSqlMap.isProjectWhiteListed", projectId);
 	}
-
-	@Override
-	public List<PayrollInputDataDto> getPayrollInputDataForCreateAndUpdate(Long batchId, String packageTrackingId, String payrollInputType) {
-		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		try {
-			Map<String, Object> params = new HashMap<String, Object>();
-			params.put("batchId", batchId);
-			params.put("packageTrackingId", packageTrackingId);
-			params.put("payrollInputType", payrollInputType);
-			commonDao.saveAPILog(methodName, "getPayrollInputDataForCreateAndUpdate", "params : "+params.toString(), null);
-			List<PayrollInputDataDto> employeePayrollInputData = new ArrayList<PayrollInputDataDto>();
-			employeePayrollInputData = sessionTemplate.selectList("batchSqlMap.getPayrollInputDataForCreateAndUpdate", params);
-			return employeePayrollInputData;
-		} catch (Exception e) {
-			String exception = "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + ExceptionUtils.getStackTrace(e);
-			commonDao.saveAPILog(methodName, "getPayrollInputDataForCreateAndUpdate", exception, null);
-			throw e;
-		}
-	}
 }
