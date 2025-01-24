@@ -1584,30 +1584,73 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
             FROM   CapsPay.tc_timecard_gross tcg
 			JOIN tempgrossids tcgids ON tcgids.Timecard_Gross_Id = tcg.Timecard_Gross_Id
 
-            UPDATE CapsPay.Tc_Fringe
-            SET    Temp_Id = NULL
-            FROM   CapsPay.Tc_Fringe tcf
-                   INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tcf.Timecard_Header_Id
-                                                                AND tch.Is_Deleted = 0
-            WHERE  tch.Temp_Id = @P_Clone_Timecard_Header_Id;
+			;WITH tcfringeids
+			AS (   SELECT  DISTINCT
+						   tcf.Tc_Fringe_Id
+				   FROM
+						   CapsPay.Tc_Fringe          tcf
+					   INNER JOIN
+						   CapsPay.Tc_Timecard_Header tch
+							   ON tch.Timecard_Header_Id = tcf.Timecard_Header_Id
+								  AND tch.Is_Deleted = 0
+				   WHERE
+						   tch.Temp_Id = @P_Clone_Timecard_Header_Id)
+			UPDATE
+					tcf
+			SET
+					Temp_Id = NULL
+			FROM
+					tcfringeids       tc
+				JOIN
+					CapsPay.Tc_Fringe tcf
+						ON tcf.Tc_Fringe_Id = tc.Tc_Fringe_Id;
+			WITH expenseids
+			AS (   SELECT  DISTINCT
+						   tce.Timecard_Expense_Id
+				   FROM
+						   CapsPay.Tc_Expense         tce
+					   INNER JOIN
+						   CapsPay.Tc_Timecard_Header tch
+							   ON tch.Timecard_Header_Id = tce.Timecard_Header_Id
+								  AND tch.Is_Deleted = 0
+				   WHERE
+						   tch.Temp_Id = @P_Clone_Timecard_Header_Id)
+			UPDATE
+					tce
+			SET
+					Temp_Id = NULL
+			FROM
+					CapsPay.Tc_Expense tce
+				INNER JOIN
+					expenseids         expids
+						ON tce.Timecard_Expense_Id = expids.Timecard_Expense_Id;
+			WITH otherpay
+			AS (   SELECT  DISTINCT
+						   tco.Timecard_Other_Pay_Id
+				   FROM
+						   CapsPay.Tc_Other_Pay       tco
+					   INNER JOIN
+						   CapsPay.Tc_Timecard_Header tch
+							   ON tch.Timecard_Header_Id = tco.Timecard_Header_Id
+								  AND tch.Is_Deleted = 0
+				   WHERE
+						   tch.Temp_Id = @P_Clone_Timecard_Header_Id)
+			UPDATE
+					tco
+			SET
+					Temp_Id = NULL
+			FROM
+					CapsPay.Tc_Other_Pay tco
+				INNER JOIN
+					otherpay             oth
+						ON tco.Timecard_Other_Pay_Id = oth.Timecard_Other_Pay_Id;
 
-            UPDATE CapsPay.tc_expense
-            SET    Temp_Id = NULL
-            FROM   CapsPay.tc_expense tce
-                   INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tce.Timecard_Header_Id
-                                                                AND tch.Is_Deleted = 0
-            WHERE  tch.Temp_Id = @P_Clone_Timecard_Header_Id;
-
-            UPDATE CapsPay.Tc_Other_Pay
-            SET    Temp_Id = NULL
-            FROM   CapsPay.Tc_Other_Pay tco
-                   INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tco.Timecard_Header_Id
-                                                                AND tch.Is_Deleted = 0
-            WHERE  tch.Temp_Id = @P_Clone_Timecard_Header_Id;
-
-            UPDATE CapsPay.Tc_Timecard_Header
-            SET    Tc_Timecard_Header.Temp_Id = NULL
-            WHERE  Tc_Timecard_Header.Temp_Id = @P_Clone_Timecard_Header_Id;
+			UPDATE
+				CapsPay.Tc_Timecard_Header
+			SET
+				Tc_Timecard_Header.Temp_Id = NULL
+			WHERE
+				Tc_Timecard_Header.Temp_Id = @P_Clone_Timecard_Header_Id;
 
             COMMIT TRAN;
         END TRY
