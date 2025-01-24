@@ -5605,15 +5605,15 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				String existingSource = emptyString.equals(CommonUtil.nullCheck(eorEmployeeDataDto.getSource())) ? i9FormData.getSource() : eorEmployeeDataDto.getSource();
 				eorEmployeeDataDto.setSource(emptyString.equals(CommonUtil.nullCheck(i9FormData.getSource())) ? "" : i9FormData.getSource());
 				eorEmployeeDataDto.setPayFrequency(emptyString.equals(CommonUtil.nullCheck(i9FormData.getPayFrequency())) ? eorEmployeeDataDto.getPayFrequency() : i9FormData.getPayFrequency());
-				if (!eorEmployeeDataDto.getSource().equals("TTCO")) {
+				if (!"TTCO".equals(eorEmployeeDataDto.getSource())) {
 					eorEmployeeDataDto.setEorHireDate(emptyString.equals(CommonUtil.nullCheck(i9FormData.getEorHireDate())) ? effectiveDate : i9FormData.getEorHireDate());
 				}
-				if (!eorEmployeeDataDto.getSource().equals("IPCP")) {
+				if (!"IPCP".equals(eorEmployeeDataDto.getSource())) {
 					eorEmployeeDataDto.setFirstName(emptyString.equals(CommonUtil.nullCheck(i9FormData.getFirstName())) ? "" : i9FormData.getFirstName().toUpperCase());
 					eorEmployeeDataDto.setMiddleInitial(emptyString.equals(CommonUtil.nullCheck(i9FormData.getMiddleInitial())) ? "" : i9FormData.getMiddleInitial().toUpperCase());
 					eorEmployeeDataDto.setLastName(emptyString.equals(CommonUtil.nullCheck(i9FormData.getLastName())) ? "" : i9FormData.getLastName().toUpperCase());
 					eorEmployeeDataDto.setBirthDate(emptyString.equals(CommonUtil.nullCheck(i9FormData.getBirthDate())) ? eorEmployeeDataDto.getBirthDate() : i9FormData.getBirthDate());
-				} else if (eorEmployeeDataDto.getSource().equals("IPCP")) {
+				} else if ("IPCP".equals(eorEmployeeDataDto.getSource())) {
 					if (!CommonUtil.nullCheck(eorEmployeeDataDto.getFirstName()).equalsIgnoreCase(CommonUtil.nullCheck(i9FormData.getFirstName()))) {
 						errorMessage += "From I9 in Batch " + capspayTrackingId + " | 'First Name' field is not matching";
 					}
@@ -5623,7 +5623,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					if (!CommonUtil.nullCheck(eorEmployeeDataDto.getLastName()).equalsIgnoreCase(CommonUtil.nullCheck(i9FormData.getLastName()))) {
 						errorMessage += errorMessage.length() > 0 ? " | 'Last Name' field is not matching" : "From I9 in Batch " + capspayTrackingId + " | 'Last Name' field is not matching";
 					}
-					if (!eorEmployeeDataDto.getBirthDate().equalsIgnoreCase(CommonUtil.nullCheck(i9FormData.getBirthDate()))) {
+					if (!CommonUtil.nullCheck(eorEmployeeDataDto.getBirthDate()).equalsIgnoreCase(CommonUtil.nullCheck(i9FormData.getBirthDate()))) {
 						errorMessage += errorMessage.length() > 0 ? " | 'Birth Date' field is not matching" : "From I9 in Batch " + capspayTrackingId + " | 'Birth Date' field is not matching";
 					}
 					if (!errorMessage.isEmpty()) {
