@@ -46,7 +46,8 @@ SELECT DISTINCT
        --eem.first_name ,
        --eem.ssn ,
 	   tax.Timecard_Billing_Tax_Id,
-	   E.Corp_Code,            
+	   E.Corp_Code,     
+	   cl.Am_Customer_Num,
        tch.batch_id,
 	   inv.Invoice_Num,
        ig.Pay_Date , 
@@ -86,6 +87,8 @@ FROM capspay.tc_timecard_billing_tax tax(NOLOCK)
                                                         AND eem.is_deleted = 0
 	 JOIN CapsPay.Aa_Eor e ON e.Eor_Id = ee.Eor_Id
 							AND E.Is_Deleted = 0 
+	 JOIN CapsPay.Cl_Project proj ON proj.Project_Id = ba.Project_Id AND proj.Is_Deleted=0
+	 JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted=0
 WHERE nst.Is_Eor_Tax = 0
 AND ig.is_sent_to_accounting = 1
 AND ig.pay_date between @start_date and @end_date
@@ -95,6 +98,7 @@ AND tt.Tax_Type_Id IN  (13236,13237,13238,13239)
 SELECT 
        --CTE.Timecard_Billing_Tax_Id,
        CTE.Corp_Code,
+	   CTE.Am_Customer_Num,
        CTE.Batch_Id,
        CTE.Invoice_Num,
        CTE.Pay_Date,
@@ -110,6 +114,7 @@ SELECT
 FROM Post_cutoff CTE
 GROUP BY 
 	   CTE.Corp_Code,
+	   CTE.Am_Customer_Num,
        CTE.Batch_Id,
        CTE.Invoice_Num,
        CTE.Pay_Date,
@@ -119,7 +124,7 @@ GROUP BY
        CTE.Description
        --CTE.Tax_Rate
 	  -- cte.Employee_Type_Id
-ORDER BY CTE.Pay_Date DESC, CTE.Corp_Code, CTE.Invoice_Num
+ORDER BY CTE.Pay_Date DESC, CTE.Corp_Code, CTE.Am_Customer_Num, CTE.Invoice_Num
 
 
 END
