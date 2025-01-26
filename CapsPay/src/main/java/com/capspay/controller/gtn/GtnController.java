@@ -24,6 +24,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
+import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -998,13 +1000,17 @@ public class GtnController  extends ErrorHandlingController {
 		String fileName = EMPTY_STRING;
 		try {
 			List<String> files = submitReportService.getFilesByInvoiceIds(printJobs);
+			String errorMsg=files.stream().filter(data->data.contains("The report for the following invoices is not available in the ClientDisk folder Please regenerate")).findFirst().orElse(null);
+			if(errorMsg!=null) {
+				files=files.stream().filter(data->!data.contains(errorMsg)).collect(Collectors.toList());
+			}
 			if (files.size() == 1 && (files.get(0) != null && !files.get(0).isEmpty())) {
 				fileName = files.get(0);
 			} else if (files.size() > 1) {
 				String zipFileName = submitReportService.zipAllReportFiles(isPreinvoice, userId, files,printJobs.get(0).getRequestFrom(),printJobs.get(0).getEorId());
 				fileName = zipFileName;
 			}
-			return escapeHtml(fileName);
+			return escapeHtml(fileName)+","+errorMsg;
 		} catch (RuntimeException e) {
 			commonDao.saveAPILog("generateFiles", "Exception", "Exception in Class : " + ExceptionUtils.getStackTrace(e), userId);
 			throw new Exception(e.getMessage());
