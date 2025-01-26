@@ -235,7 +235,13 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindowC
 			success : function(response) {
 				try {
 					if(!Ext.isEmpty(response.responseText)) {
-						window.open("gtnController/downloadReportToDrive" + "?fileName=" + response.responseText+"&requestFrom=" + me.requestFrom+"&eorId="+printJobs[0].eorId);
+						var result=response.responseText.split(",");
+						if(result!=null && result.length>0 && !Ext.isEmpty(result[0])){
+							window.open("gtnController/downloadReportToDrive" + "?fileName=" + result[0]+"&requestFrom=" + me.requestFrom+"&eorId="+printJobs[0].eorId);
+						}
+						if(result!=null && result.length >1 && !Ext.isEmpty(result[1]) && result[1].includes('The report for the following invoices is not available in the ClientDisk folder Please regenerate')){
+							Ext.Msg.alert('Error', result[1]);
+						}
 					} else {
 						Ext.Msg.ERROR('Status', 'File not found to download');
 					}
