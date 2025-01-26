@@ -95,7 +95,6 @@ FROM
 INNER JOIN
 	CapsPay.Ps_Pay_Sheet ps_ps ON pr_ig.Invoice_Group_Id = ps_ps.Invoice_Group_Id
 		AND ps_ps.Is_Deleted = 0
-		AND pr_ig.Is_Deleted = 0
 		AND pr_ig.is_error = 0
 		AND pr_ig.is_sent_to_accounting = 1
 INNER JOIN
@@ -109,7 +108,7 @@ INNER JOIN
 	CapsPay.Eo_Eor_Employee_Address eo_add ON ps_ps.Eor_Employee_Id = eo_add.Eor_Employee_Id
 		AND eo_add.Is_Latest = 1
 		AND eo_add.Addr_Type = 'p'
-WHERE
+WHERE pr_ig.Is_Deleted = 0 AND
 	(cl_c.Client_Parent_Id = 17203 or cl_c.am_customer_num = 'TTC513')
 ) zz
 ORDER BY
@@ -148,7 +147,6 @@ FROM
 INNER JOIN
 	CapsPay.Ps_Pay_Sheet ps_ps ON pr_ig.Invoice_Group_Id = ps_ps.Invoice_Group_Id
 		AND ps_ps.Is_Deleted = 0
-		AND pr_ig.Is_Deleted = 0
 		AND pr_ig.is_error = 0
 		AND pr_ig.is_sent_to_accounting = 1
 INNER JOIN
@@ -162,7 +160,7 @@ INNER JOIN
 INNER JOIN	
 	CapsPay.Pr_Pay_Type pr_pt			on tcgross.Pay_Type_id = pr_pt.Pay_Type_Id
 
-WHERE
+WHERE pr_ig.Is_Deleted = 0 AND
 	(cl_c.Client_Id = 17203 or cl_c.am_customer_num = 'TTC513')
  	AND pr_pt.is_regular_pay = 1
 GROUP BY
@@ -203,7 +201,6 @@ FROM
 INNER JOIN
 	CapsPay.Ps_Pay_Sheet ps_ps ON pr_ig.Invoice_Group_Id = ps_ps.Invoice_Group_Id
 		AND ps_ps.Is_Deleted = 0
-		AND pr_ig.Is_Deleted = 0
 		AND pr_ig.is_error = 0
 		AND pr_ig.is_sent_to_accounting = 1
 INNER JOIN
@@ -216,7 +213,7 @@ INNER JOIN
 	CapsPay.Cl_Client cl_c				ON pr_ig.Client_Id = cl_c.Client_Id
 INNER JOIN	
 	CapsPay.Pr_Pay_Type pr_pt			on tcgross.Pay_Type_id = pr_pt.Pay_Type_Id
-WHERE
+WHERE pr_ig.Is_Deleted = 0 AND
 	(cl_c.Client_Parent_Id = 17203 or cl_c.am_customer_num = 'TTC513')
  	AND ps_ps.Eor_Employee_id NOT IN
 (
@@ -233,7 +230,6 @@ FROM
 INNER JOIN
 	CapsPay.Ps_Pay_Sheet ps_ps ON pr_ig.Invoice_Group_Id = ps_ps.Invoice_Group_Id
 		AND ps_ps.Is_Deleted = 0
-		AND pr_ig.Is_Deleted = 0
 		AND pr_ig.is_error = 0
 		AND pr_ig.is_sent_to_accounting = 1
 INNER JOIN
@@ -246,7 +242,7 @@ INNER JOIN
 	CapsPay.Cl_Client cl_c				ON pr_ig.Client_Id = cl_c.Client_Id
 INNER JOIN	
 	CapsPay.Pr_Pay_Type pr_pt			on tcgross.Pay_Type_id = pr_pt.Pay_Type_Id
-WHERE
+WHERE pr_ig.Is_Deleted = 0 AND
 	(cl_c.Client_id = 17203 or cl_c.am_customer_num = 'TTC513')
  	AND pr_pt.is_regular_pay = 1
 GROUP BY
@@ -297,7 +293,6 @@ FROM
 INNER JOIN
 	CapsPay.Ps_Pay_Sheet ps_ps ON pr_ig.Invoice_Group_Id = ps_ps.Invoice_Group_Id
 		AND ps_ps.Is_Deleted = 0
-		AND pr_ig.Is_Deleted = 0
 		AND pr_ig.is_error = 0
 		AND pr_ig.is_sent_to_accounting = 1
 INNER JOIN
@@ -310,7 +305,7 @@ INNER JOIN
 	CapsPay.Cl_Client cl_c				ON pr_ig.Client_Id = cl_c.Client_Id
 INNER JOIN	
 	CapsPay.Pr_Pay_Type pr_pt			on tcgross.Pay_Type_id = pr_pt.Pay_Type_Id
-WHERE
+WHERE pr_ig.Is_Deleted = 0 AND
 	(cl_c.Client_Parent_Id = 17203 or cl_c.am_customer_num = 'TTC513')
 GROUP BY
 	ps_ps.Eor_Employee_id
@@ -332,7 +327,6 @@ FROM
 INNER JOIN
 	CapsPay.Ps_Pay_Sheet ps_ps ON pr_ig.Invoice_Group_Id = ps_ps.Invoice_Group_Id
 		AND ps_ps.Is_Deleted = 0
-		AND pr_ig.Is_Deleted = 0
 		AND pr_ig.is_error = 0
 		AND pr_ig.is_sent_to_accounting = 1
 INNER JOIN
@@ -348,7 +342,7 @@ INNER JOIN
 INNER JOIN
 	#enddate ON ps_ps.Eor_Employee_Id = #enddate.Eor_Employee_Id
 		AND tcgross.work_end_date = #enddate.wrkendd
-WHERE
+WHERE pr_ig.Is_Deleted = 0 AND
 	(cl_c.Client_Parent_Id = 17203 or cl_c.am_customer_num = 'TTC513')
 group by
 	ps_ps.Eor_Employee_Id
@@ -370,7 +364,6 @@ FROM
 INNER JOIN
 	CapsPay.Ps_Pay_Sheet ps_ps ON pr_ig.Invoice_Group_Id = ps_ps.Invoice_Group_Id
 		AND ps_ps.Is_Deleted = 0
-		AND pr_ig.Is_Deleted = 0
 		AND pr_ig.is_error = 0
 		AND pr_ig.is_sent_to_accounting = 1
 INNER JOIN
@@ -390,7 +383,7 @@ INNER JOIN
 INNER JOIN
 	#enddate ON ps_ps.Eor_Employee_Id = #enddate.Eor_Employee_Id
 		AND tcgross.work_end_date = #enddate.wrkendd
-WHERE
+WHERE pr_ig.Is_Deleted = 0 AND
  	(cl_c.Client_Parent_Id = 17203 or cl_c.am_customer_num = 'TTC513')
 group by
 	ps_ps.Eor_Employee_Id
