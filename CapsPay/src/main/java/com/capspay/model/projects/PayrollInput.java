@@ -62,6 +62,24 @@ public class PayrollInput implements Serializable {
 	
 	@Column(name = "Exception")
 	private String exception;
+
+	@Column(name = "Client_Id")
+	private Integer clientId;
+
+	@Column(name = "Project_Id")
+	private Integer projectId;
+
+	@Column(name = "Batch_Id")
+	private Long batchId;
+
+	@Column(name = "SSN")
+	private String ssn;
+
+	@Column(name = "Eor_Employee_Master_Id")
+	private Integer eorEmployeeMasterId;
+
+	@Column(name = "Eor_Employee_Id")
+	private Integer eorEmployeeId;
 	
 	public Long getPayrollInputId() {
 		return payrollInputId;
@@ -183,4 +201,51 @@ public class PayrollInput implements Serializable {
 		this.exception = exception;
 	}
 
+	public Integer getClientId() {
+		return clientId;
+	}
+
+	public void setClientId(Integer clientId) {
+		this.clientId = clientId;
+	}
+
+	public Integer getProjectId() {
+		return projectId;
+	}
+
+	public void setProjectId(Integer projectId) {
+		this.projectId = projectId;
+	}
+
+	public Long getBatchId() {
+		return batchId;
+	}
+
+	public void setBatchId(Long batchId) {
+		this.batchId = batchId;
+	}
+
+	public String getSsn() {
+		return ssn;
+	}
+
+	public void setSsn(String ssn) {
+		this.ssn = ssn;
+	}
+
+	public Integer getEorEmployeeMasterId() {
+		return eorEmployeeMasterId;
+	}
+
+	public void setEorEmployeeMasterId(Integer eorEmployeeMasterId) {
+		this.eorEmployeeMasterId = eorEmployeeMasterId;
+	}
+
+	public Integer getEorEmployeeId() {
+		return eorEmployeeId;
+	}
+
+	public void setEorEmployeeId(Integer eorEmployeeId) {
+		this.eorEmployeeId = eorEmployeeId;
+	}
 }
