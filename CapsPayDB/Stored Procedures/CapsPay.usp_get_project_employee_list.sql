@@ -128,6 +128,7 @@ BEGIN
                t.projectId,
                t.employeeType,
                t.corpName,
+			   t.fedId,
                t.lastPaidDate
         FROM #tmp t;
     END TRY
