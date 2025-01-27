@@ -92,11 +92,11 @@ BEGIN
                   @P_Last_Name IS NULL
                   OR (clemp.Last_Name LIKE CONCAT('%', @P_Last_Name, '%'))
               )
-			  AND NOT EXISTS(
+			  AND EXISTS(
 			  SELECT 1 
 			  FROM CapsPay.Eo_Eor_Employee em
 			  WHERE em.Eor_Employee_Id=emp.Eor_Employee_Id
-			  AND em.Status='I'
+			  AND em.Status IN ('A','D','P')
 			  );
 
         DROP TABLE IF EXISTS #lastPaidDate;
