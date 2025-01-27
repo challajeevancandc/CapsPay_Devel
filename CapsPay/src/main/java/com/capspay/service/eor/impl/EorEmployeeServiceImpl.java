@@ -4510,7 +4510,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			payrollInput.setEorEmployeeMasterId(eorEmployeeDataDto.getEorEmployeeMasterId());
 			payrollInputDao.saveOrUpdatePayrollInput(payrollInput, user);
 			eorEmpMappingDto = this.getEorEmployeeMappingData(eorEmployeeDataDto.getSsn(), eorEmployeeDataDto.getEorId(), eorEmployeeDataDto.getEmployeeTypeId());
-			eorEmpMappingDto.setExceptionMessage(eorEmployeeDataDto.getMessage());
+			if (eorEmpMappingDto != null) {
+				eorEmpMappingDto.setExceptionMessage(eorEmployeeDataDto.getMessage());
+			}
 			return eorEmpMappingDto;
 		}
 		return eorEmpMappingDto;
@@ -4776,8 +4778,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			Integer errCount = 0;
 			if (i9FormData != null) {
 				if (i9FormData.getIsReviewRequired() != 0 || i9FormData.getIsSkipped() != 0) {
-					if (!ApplicationConstants.EMPTY_STRING.equals(capspayTrackingId)) {
-						Long batchId = Long.parseLong(capspayTrackingId + "");
+					if (trackingDetailsData != null && trackingDetailsData.getCapspayTrackingId() != null) {
+						Long batchId = Long.parseLong(trackingDetailsData.getCapspayTrackingId());
 						timecardDao.updatingIsCalcError(eorEmployeeDataDto.getSsn(), batchId, user, fileKeys);
 						errCount++;
 					}
@@ -4786,8 +4788,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			if (w4FormData != null) {
 				if (w4FormData.getIsReviewRequired() != 0 || w4FormData.getIsSkipped() != 0) {
 					if (errCount < 1) {
-						if (!ApplicationConstants.EMPTY_STRING.equals(capspayTrackingId)) {
-							Long batchId = Long.parseLong(capspayTrackingId + "");
+						if (trackingDetailsData != null && trackingDetailsData.getCapspayTrackingId() != null) {
+							Long batchId = Long.parseLong(trackingDetailsData.getCapspayTrackingId());
 							timecardDao.updatingIsCalcError(eorEmployeeDataDto.getSsn(), batchId, user, fileKeys);
 						}
 					}
@@ -4798,7 +4800,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			payrollInput.setUpdatedOn(new Date());
 			payrollInputDao.saveOrUpdatePayrollInput(payrollInput, user);
 			eorEmpMappingDto = this.getEorEmployeeMappingData(eorEmployeeDataDto.getSsn(), eorEmployeeDataDto.getEorId(), eorEmployeeDataDto.getEmployeeTypeId());
-			eorEmpMappingDto.setExceptionMessage(eorEmployeeDataDto.getMessage());
+			if (eorEmpMappingDto != null) {
+				eorEmpMappingDto.setExceptionMessage(eorEmployeeDataDto.getMessage());
+			}
 			return eorEmpMappingDto;
 		} else {
 			if (!CommonUtil.nullCheck(fileInputId).equals(0)) {
@@ -5353,6 +5357,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		I9FormDto i9FormData = employeeFormDataDto.getI9FormDto();
 		String trackingId = batchId == null ? packageTrackingId : String.valueOf(batchId);
 		String sourceValue = batchId == null ? "Package Tracking Id" : FileStatusEnum.Batch.getStatus();
+		fileInputId = CommonUtil.nullCheck(fileInputId);
 		try {
 			String firstName = w9FormData.getFirstName() != null ? w9FormData.getFirstName() : i9FormData.getFirstName();
 			String lastName = w9FormData.getLastName() != null ? w9FormData.getLastName() : i9FormData.getLastName();
@@ -5538,7 +5543,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 		} catch (Exception e) {
 			// TODO: handle exception
-			String errorMessage = "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage();
+			String errorMessage = "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage()+ ":" + ExceptionUtils.getStackTrace(e);
 			w9PayrollInput.setException(errorMessage);
 			w9PayrollInput.setIsErrored(1);
 			w9PayrollInput.setIsProcessed(0);
@@ -5552,6 +5557,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		String emptyString = ApplicationConstants.EMPTY_STRING;
 		String trackingId = batchId == null ? packageTrackingId : String.valueOf(batchId);
 		String sourceValue = batchId == null ? "Package Tracking Id" : FileStatusEnum.Batch.getStatus();
+		fileInputId = CommonUtil.nullCheck(fileInputId);
 		try {
 			batchDao.saveFileReviewLog(fileInputId, "W9 Update Started:" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
 			EorEmployeeDataDto eorEmployeeDataDto = new EorEmployeeDataDto();
