@@ -267,4 +267,15 @@
 		AND pb.Is_Deleted = 0;
 	</select>
 
+	<select id = "checkForAutoModeAndApprovalStatus" parameterType="java.lang.String" resultType="com.capspay.dto.eor.InvoiceGroupStatusDto">
+		SELECT ig.invoice_group_id as invoiceGroupId,
+		   ISNULL(ig.Status, '') AS invoiceGroupStatus,
+		   ISNULL(ig.Is_Sent_To_Accounting,0) AS isSentToAccounting,
+		   ISNULL(ig.Is_Checks_Printed,0) AS isCheckPrinted,
+		   ISNULL(ig.Is_Ready_To_Print,0) AS isReadyToPrint,
+		   ISNULL(ig.Is_Finalized, 0) AS isFinalized,
+		   ISNULL(ig.Approval_Status, 0) AS approvalStatus)
+		FROM CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
+		WHERE ig.invoice_group_id IN (${invoiceGroupIds});
+	</select>
 </mapper>

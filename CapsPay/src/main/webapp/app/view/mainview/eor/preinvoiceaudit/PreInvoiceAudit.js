@@ -463,6 +463,12 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit', {
 			width : 40,
 			hidden : true,
 			dataIndex : 'isInvoiceTotalMismatch'
+		},
+		{
+			text : 'Finalized',
+			width : 40,
+			hidden : true,
+			dataIndex : 'isFinalized'
 		}],
 		bind : {
 			store : '{preInvoiceGroupList}'
