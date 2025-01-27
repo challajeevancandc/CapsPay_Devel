@@ -114,7 +114,7 @@ AS
                              tch.pay_sheet_id,
                              tcg.is_hide_rate,
 							 tcg.Work_State AS workState,
-							 projloc.zip,
+							 proj_loc.zip,
 							 CONVERT(VARCHAR(100),'') AS city,
 							 ISNULL(tcg.G_Mp1units,0) AS mp1_units,
 							 ISNULL(tcg.G_Mp2units,0) AS mp2_units,
