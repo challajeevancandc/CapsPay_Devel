@@ -1517,18 +1517,8 @@ public class ExternalController extends ErrorHandlingController {
             payrollInputData.setIsProcessed(0);
             payrollInputData = payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, Integer.parseInt(userId));
             String errorMessage = "";
-            ExternalRequestDto externalRequestDto = new ExternalRequestDto();
-            externalRequestDto.setPayrollInputId(payrollInputData.getPayrollInputId());
-            externalRequestDto.setBatchId(batchId);
-            externalRequestDto.setPackageTrackingId(packageTrackingId);
-            externalRequestDto.setUpdateUser(Integer.parseInt(userId));
             try {
                 if (batchId != null && (batchStatus != null && !batchStatus.isEmpty()) && !userId.isEmpty()) {
-//                    Boolean isExisting = false;
-//                    BatchStatus[] ingStatus = BatchStatus.values();
-//                    for (BatchStatus ibs : ingStatus) {
-//                        if (ibs.getStatus().equalsIgnoreCase(batchStatus)) isExisting = true;
-//                    }
                     Integer batchCount = timecardService.validateBatch(batchId);
                     if (CommonUtil.nullCheck(batchCount) == 0) {
                         return ApplicationConstants.BatchING_Not_Exist;
@@ -1539,9 +1529,37 @@ public class ExternalController extends ErrorHandlingController {
                         if(!currentBatchStatus.isEmpty() && (currentBatchStatus.equalsIgnoreCase("Submitted-ING") || currentBatchStatus.equalsIgnoreCase("In Progress-ING") || currentBatchStatus.equalsIgnoreCase("Completed-ING"))) {
                             String status = batchStatus.equalsIgnoreCase("Completed-ING") ? FileStatusEnum.Completed.getStatus() : FileStatusEnum.In_Progress.getStatus();
                             if (currentBatchStatus.equalsIgnoreCase("In Progress-ING") && batchStatus.equalsIgnoreCase("Completed-ING")) {
-                                externalRequestDto.setBatchStatus(batchStatus);
-                                boolean queueStatus = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(externalRequestDto), ApplicationConstants.QUEUE_TYPE_EXTERNAL_REQUEST, Priority.HIGH, null, null);
-                                rtnStatus = queueStatus ? ApplicationConstants.BatchING_Success_Status : ApplicationConstants.BatchING_Failure_Status;
+                                errorMessage = this.organizeDataForAutomationQueue(payrollInputData.getPayrollInputId(), packageTrackingId, batchId, userId);
+                                if (CommonUtil.nullCheck(errorMessage).isEmpty()) {
+                                    timecardService.updateBatchStatus(batchId, Integer.valueOf(userId), batchStatus);
+                                    automationTimecardService.updatedReviewLogForBatchFiles(batchId, status, Integer.valueOf(userId));
+
+                                    Map<String, Object> clientIdDetails = projectDao.getProjectDetailsByBatchId(batchId);
+                                    if (clientIdDetails != null && clientIdDetails.size() > 0) {
+                                        clientId = (Integer) clientIdDetails.get("clientId");
+                                    }
+                                    batchService.updatingIsReviewedAndIsProcessedFlags(batchId, Integer.valueOf(userId));
+                                    // Updating Is_Master_Filed and Is_Checked_Keyed to 1 for Completed-ING Batches(In Worklist Screen)
+                                    batchService.updatingIsMasterFiledAndIsCheckKeyedFlags(batchId, Integer.valueOf(userId));
+                                    // Sending email to coordinator
+                                    if (clientId != null && clientId > 0) {
+                                        List<ClientCoordinatorDto> coordinatorList = clientCoordinatorDao.getClientCoordinatorListForClient(clientId);
+                                        if (coordinatorList != null && !coordinatorList.isEmpty()) {
+                                            StringBuilder msg = new StringBuilder();
+                                            for ( ClientCoordinatorDto coordinator : coordinatorList ) {
+                                                String subject = "File review completed for batch - " + batchId;
+                                                msg.append("Hi ").append(coordinator.getClientCoordinatorName()).append(",\n\nReview of timecards for batch ").append(batchId).append(" is completed.");
+                                                msg.append(" Please perform the needful updates.").append("\n");
+                                                msg.append("\n\nThanks,\nCapsPay Team");
+                                                automationTimecardService.sendEmail(coordinator.getEmail(), subject, msg.toString());
+                                                msg.setLength(0);
+                                            }
+                                        }
+                                    }
+                                    rtnStatus = ApplicationConstants.BatchING_Success_Status;
+                                } else {
+                                    rtnStatus = ApplicationConstants.BatchING_Failure_Status;
+                                }
                             } else if(currentBatchStatus.equalsIgnoreCase("Submitted-ING") && batchStatus.equalsIgnoreCase("In Progress-ING")) {
                                 commonDao.saveAPILog(methodName, "Updating Batch Status", "Entering into 'updateBatchStatus' method: " + batchId, userId);
                                 timecardService.updateBatchStatus(batchId, Integer.valueOf(userId), batchStatus);
@@ -1573,8 +1591,8 @@ public class ExternalController extends ErrorHandlingController {
                         });
                     }
                 } else if (!CommonUtil.nullCheck(packageTrackingId).isEmpty()) {
-                    boolean queueStatus = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(externalRequestDto), ApplicationConstants.QUEUE_TYPE_EXTERNAL_REQUEST, Priority.HIGH, null, null);
-                    rtnStatus = queueStatus ? ApplicationConstants.BatchING_Success_Status : ApplicationConstants.BatchING_Failure_Status;
+                    errorMessage = this.organizeDataForAutomationQueue(payrollInputData.getPayrollInputId(), packageTrackingId, batchId, userId);
+                    rtnStatus = CommonUtil.nullCheck(errorMessage).isEmpty() ? ApplicationConstants.BatchING_Success_Status : ApplicationConstants.BatchING_Failure_Status;
                 } else {
                     rtnStatus = ApplicationConstants.BatchING_Params_NULL;
                 }
@@ -1582,6 +1600,7 @@ public class ExternalController extends ErrorHandlingController {
             } catch (Exception e) {
                 errorMessage = "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + ExceptionUtils.getStackTrace(e);
                 payrollInputData.setException(errorMessage);
+                payrollInputData.setIsErrored(1);
                 payrollInputData = payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, Integer.parseInt(userId.trim()));
                 throw e;
             }
@@ -1927,30 +1946,35 @@ public class ExternalController extends ErrorHandlingController {
         I9FormDto i9FormData = employeeFormDataDto.getI9FormDto();
         W4FormDto w4FormData = employeeFormDataDto.getW4FormDto();
         W9FormDto w9FormData = employeeFormDataDto.getW9FormDto();
-		OnboardingEmployeeDirectDepositFormDto ddFormDto = employeeFormDataDto.getDdFormDto();
+        OnboardingEmployeeDirectDepositFormDto ddFormDto = employeeFormDataDto.getDdFormDto();
         PackageTrackingDetailsDto trackingDetailsData = employeeFormDataDto.getPackageTrackingDetailsDto();
         EorEmployeeMappingDataDto eorEmpMappingDto = new EorEmployeeMappingDataDto();
         PayrollInput payrollInput = new PayrollInput();
-        String source = "", payrollInputType = "";
-        Integer user = 0;
+        String source = "", payrollInputType = "", packageTrackingId = "", childPackageTrackingId = "", batchId = "", fileKeys = "", ssn = "";
+        Integer user = 0, projectId = null, clientId = null;
         if (i9FormData != null || w4FormData != null) {
             source = i9FormData != null ? i9FormData.getSource() : w4FormData.getSource();
             user = i9FormData != null ? i9FormData.getUpdateUser() : w4FormData.getUpdateUser();
             payrollInputType = i9FormData != null ? "CREATE_I9_EMPLOYEE" : "CREATE_W4_EMPLOYEE";
+            ssn = i9FormData != null ? i9FormData.getSsn() : w4FormData.getSsn();
         } else if (w9FormData != null) {
             source = w9FormData.getSource();
             user = w9FormData.getUpdateUser();
             payrollInputType = "CREATE_W9_EMPLOYEE";
+            ssn = w9FormData.getSsn();
         }
-		if(ddFormDto != null) {
-			 eorEmpMappingDto.setExceptionMessage("Direct Deposit cannot be sent in Create Request");
-			 return eorEmpMappingDto;
-		 }
-        String packageTrackingId = trackingDetailsData != null ? trackingDetailsData.getPackageTrackingId() : null;
-        String childPackageTrackingId = trackingDetailsData != null ? trackingDetailsData.getChildPackageTrackingId() : null;
-        String batchId = trackingDetailsData != null ? trackingDetailsData.getCapspayTrackingId() : null;
-        String fileKeys = trackingDetailsData != null ? trackingDetailsData.getFileKeys() : null;
-        Integer projectId = trackingDetailsData != null ? trackingDetailsData.getProjectId() : null;
+        if(ddFormDto != null) {
+            eorEmpMappingDto.setExceptionMessage("Direct Deposit cannot be sent in Create Request");
+            return eorEmpMappingDto;
+        }
+        if (trackingDetailsData != null) {
+            packageTrackingId = trackingDetailsData.getPackageTrackingId();
+            childPackageTrackingId = trackingDetailsData.getChildPackageTrackingId();
+            batchId = trackingDetailsData.getCapspayTrackingId();
+            fileKeys = trackingDetailsData.getFileKeys();
+            projectId = trackingDetailsData.getProjectId();
+            clientId = trackingDetailsData.getClientId();
+        }
         // convert your data to json
         Gson gson = new Gson();
         String employeeFormDataList = gson.toJson(employeeFormDataDto);
@@ -1961,6 +1985,11 @@ public class ExternalController extends ErrorHandlingController {
         payrollInput.setPayrollInputType(payrollInputType);
         payrollInput.setIsErrored(0);
         payrollInput.setIsProcessed(0);
+        payrollInput.setClientId(clientId);
+        payrollInput.setProjectId(projectId);
+        payrollInput.setBatchId(CommonUtil.nullCheck(batchId) != "" ? Long.valueOf(batchId) : null);
+        payrollInput.setSsn(ssn);
+
         // Saving to Payroll_Input Table
         payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, user);
         if (source.equalsIgnoreCase("IPCP")) {
@@ -1993,6 +2022,18 @@ public class ExternalController extends ErrorHandlingController {
             return eorEmpMappingDto;
         } else {
             eorEmpMappingDto = eorEmployeeService.createEmployee(employeeFormDataDto, payrollInput, ApplicationConstants.EMPTY_STRING);
+            if (eorEmpMappingDto != null && eorEmpMappingDto.getExceptionMessage() != null && !eorEmpMappingDto.getExceptionMessage().isEmpty()) {
+                payrollInput.setIsErrored(1);
+                payrollInput.setPayrollInputSent(gson.toJson(eorEmpMappingDto));
+                payrollInput.setException(eorEmpMappingDto.getExceptionMessage());
+                payrollInput.setIsProcessed(0);
+                payrollInputDao.saveOrUpdatePayrollInput(payrollInput, user);
+            } else if (eorEmpMappingDto != null){
+                payrollInput.setIsProcessed(1);
+                payrollInput.setIsErrored(0);
+                payrollInput.setPayrollInputSent(gson.toJson(eorEmpMappingDto));
+                payrollInputDao.saveOrUpdatePayrollInput(payrollInput, user);
+            }
             return eorEmpMappingDto;
         }
     }
@@ -2012,27 +2053,37 @@ public class ExternalController extends ErrorHandlingController {
         PayrollInput payrollInput = new PayrollInput();
         NoteDto noteDto = new NoteDto();
         ObjectMapper mapper = new ObjectMapper();
-        String source = "", payrollInputType = "";
-        Integer user = 0;
+        String source = "", payrollInputType = "", packageTrackingId = "", childPackageTrackingId = "", batchId = "", fileKeys = "", ssn = "";
+        Integer user = 0, projectId = null, clientId = null, eorEmployeeId = null, eorEmployeeMasterId = null;
         if (i9FormData != null || w4FormData != null) {
             source = i9FormData != null ? i9FormData.getSource() : w4FormData.getSource();
             user = i9FormData != null ? i9FormData.getUpdateUser() : w4FormData.getUpdateUser();
             payrollInputType = i9FormData != null ? "UPDATE_I9_EMPLOYEE" : "UPDATE_W4_EMPLOYEE";
+            ssn = i9FormData != null ? i9FormData.getSsn() : w4FormData.getSsn();
+            eorEmployeeId = i9FormData != null ? i9FormData.getEorEmployeeId() : w4FormData.getEorEmployeeId();
+            eorEmployeeMasterId = i9FormData != null ? i9FormData.getEorEmployeeMasterId() : w4FormData.getEorEmployeeMasterId();
         } else if (w9FormData != null) {
             source = w9FormData.getSource();
             user = w9FormData.getUpdateUser();
             payrollInputType = "UPDATE_W9_EMPLOYEE";
+            ssn = w9FormData.getSsn();
+            eorEmployeeId = w9FormData.getEorEmployeeId();
+            eorEmployeeMasterId = w9FormData.getEorEmployeeMasterId();
         } else if (ddFormDto != null) {
             source = CommonUtil.nullCheck(ddFormDto.getSource()).isEmpty() ? CommonUtil.nullCheck(ddFormDto.getUserId()): CommonUtil.nullCheck(ddFormDto.getSource());
             user = ddFormDto.getUpdateUser();
             payrollInputType = "DD_BY_FORM";
+            ssn = ddFormDto.getSsn();
         }
         eorEmployeeDataDto.setUpdateUser(user);
-        String packageTrackingId = trackingDetailsData != null ? trackingDetailsData.getPackageTrackingId() : null;
-        String childPackageTrackingId = trackingDetailsData != null ? trackingDetailsData.getChildPackageTrackingId() : null;
-        String batchId = trackingDetailsData != null ? trackingDetailsData.getCapspayTrackingId() : null;
-        String fileKeys = trackingDetailsData != null ? trackingDetailsData.getFileKeys() : null;
-        Integer projectId = trackingDetailsData != null ? trackingDetailsData.getProjectId() : null;
+		if (trackingDetailsData != null) {
+            packageTrackingId = trackingDetailsData.getPackageTrackingId();
+            childPackageTrackingId = trackingDetailsData.getChildPackageTrackingId();
+            batchId = trackingDetailsData.getCapspayTrackingId();
+            fileKeys = trackingDetailsData.getFileKeys();
+            projectId = trackingDetailsData.getProjectId();
+            clientId = trackingDetailsData.getClientId();
+        }
 //		 Gson gson = new Gson();
         // convert your data to json
         //String employeeFormDataList = gson.toJson(employeeFormDataDto);
@@ -2044,6 +2095,12 @@ public class ExternalController extends ErrorHandlingController {
         payrollInput.setPayrollInputType(payrollInputType);
         payrollInput.setIsErrored(0);
         payrollInput.setIsProcessed(0);
+        payrollInput.setClientId(clientId);
+        payrollInput.setProjectId(projectId);
+        payrollInput.setBatchId(CommonUtil.nullCheck(batchId) != "" ? Long.valueOf(batchId) : null);
+        payrollInput.setSsn(ssn);
+        payrollInput.setEorEmployeeId(eorEmployeeId);
+        payrollInput.setEorEmployeeMasterId(eorEmployeeMasterId);
         // Saving to Payroll_Input Table
         payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, user);
         if (source.equalsIgnoreCase("IPCP") || payrollInputType.equalsIgnoreCase("DD_BY_FORM")) {
@@ -2077,6 +2134,18 @@ public class ExternalController extends ErrorHandlingController {
         } else {
             // Updating Employee apart from source IPCP
             eorEmpMappingDto = eorEmployeeService.updateEmployee(employeeFormDataDto, payrollInput);
+            if (eorEmpMappingDto != null && eorEmpMappingDto.getExceptionMessage() != null && !eorEmpMappingDto.getExceptionMessage().isEmpty()) {
+                payrollInput.setIsErrored(1);
+                payrollInput.setPayrollInputSent(mapper.writeValueAsString(eorEmpMappingDto));
+                payrollInput.setException(eorEmpMappingDto.getExceptionMessage());
+                payrollInput.setIsProcessed(0);
+                payrollInputDao.saveOrUpdatePayrollInput(payrollInput, user);
+            } else if (eorEmpMappingDto != null){
+                payrollInput.setIsProcessed(1);
+                payrollInput.setIsErrored(0);
+                payrollInput.setPayrollInputSent(mapper.writeValueAsString(eorEmpMappingDto));
+                payrollInputDao.saveOrUpdatePayrollInput(payrollInput, user);
+            }
             return eorEmpMappingDto;
         }
     }
@@ -5323,5 +5392,75 @@ public class ExternalController extends ErrorHandlingController {
             }
         }
         return response;
+    }
+
+    public String organizeDataForAutomationQueue (Long payrollInputId, String packageTrackingId, Long batchId, String updateUser) throws Exception {
+        List<ExternalRequestDto> validSsnRecords = new ArrayList<>();
+        List<ExternalRequestDto> invalidSsnRecords = new ArrayList<>();
+        List<ExternalRequestDto> payrollInputInfo = new ArrayList<>();
+        String errorMsg = EMPTY_STRING;
+        try {
+            payrollInputInfo = eorEmployeeService.getPayrollInputInformationByTrackingId(batchId, packageTrackingId);
+            if (payrollInputInfo != null && !payrollInputInfo.isEmpty()) {
+                // Separate valid SSN records and invalid SSN records
+                for (ExternalRequestDto dto : payrollInputInfo) {
+                    String ssn = dto.getSsn();
+                    if (!CommonUtil.nullCheck(ssn).isEmpty()) {
+                        validSsnRecords.add(dto);  // Valid SSN
+                    } else {
+                        invalidSsnRecords.add(dto);  // Invalid or empty SSN
+                    }
+                }
+                if (validSsnRecords != null && !validSsnRecords.isEmpty()) {
+                    // Group valid SSN records by the last 4 digits of SSN
+                    Map<String, List<ExternalRequestDto>> ssnGroupMap = validSsnRecords.stream()
+                            .collect(Collectors.groupingBy(dto -> {
+                                String ssn = dto.getSsn();
+                                int length = ssn.length();
+                                return length >= 4 ? ssn.substring(length - 4) : ssn;
+                            }));
+                    // Loop through grouped SSN records and process
+                    for ( Map.Entry<String, List<ExternalRequestDto>> entry : ssnGroupMap.entrySet() ) {
+                        String last4SSN = entry.getKey();
+                        List<ExternalRequestDto> ssnGroup = entry.getValue();
+                        for (ExternalRequestDto dto:ssnGroup) {
+                            dto.setUpdatePayrollInputId(payrollInputId);
+                            dto.setUpdateUser(Integer.valueOf(updateUser));
+                            dto.setBatchId(batchId);
+                        }
+                        // Create payload for valid SSN data
+                        String payloadString = CommonUtil.convertObjectToStr(ssnGroup);
+                        boolean queueStatus = gtnProducer.sendToQueue(
+                                payloadString,
+                                ApplicationConstants.QUEUE_TYPE_EXTERNAL_REQUEST,
+                                Priority.HIGH, null, null);
+                        if (!queueStatus) {
+                            commonDao.saveAPILog("sendToQUEUEForAutomation", "Valid SSN","Failed to send data to the queue for SSN : " + last4SSN, updateUser);
+                        }
+                    }
+                }
+                if (invalidSsnRecords != null && !invalidSsnRecords.isEmpty()) {
+                    for (ExternalRequestDto dto:invalidSsnRecords) {
+                        dto.setUpdatePayrollInputId(payrollInputId);
+                        dto.setUpdateUser(Integer.valueOf(updateUser));
+                        dto.setBatchId(batchId);
+                    }
+                    // Create payload for Invalid SSN data
+                    String payloadString = CommonUtil.convertObjectToStr(invalidSsnRecords);
+                    boolean queueStatus = gtnProducer.sendToQueue(
+                            payloadString,
+                            ApplicationConstants.QUEUE_TYPE_EXTERNAL_REQUEST,
+                            Priority.HIGH, null, null);
+                    if (!queueStatus) {
+                        commonDao.saveAPILog("sendToQUEUEForAutomation", "InValid SSN","Failed to send data to the queue", updateUser);
+                    }
+                }
+            } else {
+                errorMsg = "No valid SSN records found for the given batchId and packageTrackingId";
+            }
+        } catch (Exception e) {
+            throw new RuntimeException("An error occurred while processing payroll data", e);
+        }
+        return errorMsg;
     }
 }
