@@ -37,17 +37,20 @@
 
 	<select id="getDateOfJoining" parameterType="java.util.Map" resultType="com.capspay.model.rules.VacationAccrualEmployee">
 		select emp.Vacation_Accrual_Employee_Id as vacationAccrualEmployeeId,
-			   emp.Client_Id as clientId,
-			   emp.Eor_Employee_Id as eorEmployeeId,
-			   FORMAT(emp.Hire_Date, 'yyyy-MM-dd') as hireDate,
-			   emp.Worked_Hours as workedHours,
-			   emp.Vacation_Accrued as vacationAccrued,
-			   emp.Vacation_Taken as vacationTaken,
-			   emp.Is_Eligible as isEligible,
-			   emp.Is_Exclude_From_Calculation as isExcludeFromCalculation,
-			   emp.Is_Front_Loaded as isFrontLoaded,
-			   emp.Front_Load_Hours as frontLoadHours
+			   emp.Client_Id AS clientId,
+			   emp.Eor_Employee_Id AS eorEmployeeId,
+			   FORMAT(emp.Hire_Date, 'yyyy-MM-dd') AS hireDate,
+			   emp.Worked_Hours AS workedHours,
+			   emp.Vacation_Accrued AS vacationAccrued,
+			   emp.Vacation_Taken AS vacationTaken,
+			   emp.Is_Eligible AS isEligible,
+			   emp.Is_Exclude_From_Calculation AS isExcludeFromCalculation,
+			   emp.Is_Front_Loaded AS isFrontLoaded,
+			   emp.Front_Load_Hours AS frontLoadHours,
+			   emp.Updated_On AS updateDatetime,
+			   usr.User_Id AS updateUser
 		from capspay.vacation_accrual_employee emp WITH ( NOLOCK )
+		LEFT JOIN capspay.sys_security_user usr WITH ( NOLOCK ) ON emp.updated_by = usr.security_user_id
 		where emp.Eor_Employee_Id =#{eorEmployeeId}
 		  and emp.Client_Id=#{clientId} and emp.Is_Deleted = 0;
 	</select>

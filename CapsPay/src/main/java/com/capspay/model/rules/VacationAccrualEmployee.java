@@ -62,4 +62,10 @@ public class VacationAccrualEmployee implements Serializable {
 
 	@Column(name = "Front_Load_Hours")
 	private Double frontLoadHours;
+
+	@Transient
+	private Date updateDatetime;
+
+	@Transient
+	private String updateUser;
 }

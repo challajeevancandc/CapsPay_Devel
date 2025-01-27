@@ -68,7 +68,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualForm',{
             flex : 1.6
 
         },{
-            text: 'Is front loaded',
+            text: 'Is Front loaded',
             dataIndex: 'isFrontLoaded',
             hidden: true,
         },{
