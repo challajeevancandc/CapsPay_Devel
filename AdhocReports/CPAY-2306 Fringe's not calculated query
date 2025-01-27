@@ -1,0 +1,278 @@
+DECLARE @Work_start_date DATE = '01-01-2025',
+        @Work_end_date DATE = GETDATE();
+
+
+DROP TABLE IF EXISTS #tmp_Tc_Timecard_Header;
+SELECT DISTINCT
+       tch.Timecard_Header_Id
+INTO #tmp_Tc_Timecard_Header
+FROM CapsPay.Tc_Timecard_Header tch
+    JOIN CapsPay.Ps_Pay_Sheet ps
+        ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
+           AND ps.Is_Deleted = 0
+    JOIN CapsPay.Pr_Invoice_Group ig
+        ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
+           AND ig.Is_Deleted = 0
+WHERE tch.Is_Deleted = 0
+      AND ig.Is_Sent_To_Accounting = 1
+      AND ig.Pay_Date >= @Work_start_date
+      AND ig.Pay_Date <= @Work_end_date;
+
+
+
+DROP TABLE IF EXISTS #tmp_gross;
+SELECT tcg.Timecard_Gross_Id,
+       ISNULL(tcg.Contract_Id, tch.Contract_Id) AS Contract_id,
+       un_cont.Union_Contract_Id,
+       sched_occ.Schedule_Id,
+       proj_cat.Project_Category_Id,
+       proj_cat.Project_Category,
+       proj_spr.Project_Special_Rule_Id,
+       proj_spr.Project_Special_Rule,
+       proj_budget_type.Budget_Type_Id,
+       proj_budget_type.Budget_Type,
+       CONVERT(VARCHAR, NULL) AS G_work_zone,
+       NULL AS G_is_on_prod,
+       CONVERT(VARCHAR, NULL) AS Work_status,
+       CONVERT(VARCHAR, NULL) AS Work_status_desc,
+       COALESCE(tch.Guarantee_Days, 0) AS Guaranteedays,
+       99 AS G_work_day_num,
+       tcg.Work_Start_Date,
+       cl.Client_Id,
+       cl_type.Client_Type,
+       pb.Batch_Id,
+       cl_emp.Employee_Id,
+       cl_emp.Ssn,
+       ISNULL(tcg.Project_Employee_Id, tch.Project_Employee_Id) AS Project_employee_id,
+       tch.Timecard_Header_Id,
+       tc_type.Timecard_Type,
+       COALESCE(tch.Is_Allow_Partial_Work_Week, 0) AS Is_allow_partial_work_week,
+       tch.Start_Of_Week,
+       tch.Is_Calc_Error AS Is_calc_error,
+       COALESCE(prev_tc_type.Timecard_Type, tc_type.Timecard_Type) AS Prev_timecard_type,
+       tch.Update_Count AS Tchupdatecount,
+       tcg.Timecard_Day_Id,
+       tcg.Work_Start_Date AS Dateworkstartdate,
+       CONVERT(VARCHAR, tcg.Work_Start_Date, 100) AS Shortworkstartdate,
+       tcg.Schedule_Occupation_Id,
+       tcg.Pay_Type_Code,
+       tch.Rate_Units AS Rateunits,
+       ISNULL(tc_gross.Actual_Work_Hours, 0) AS Actualworkhours,
+       tcg.Work_End_Date,
+       sched_occ.[Description] AS Jobtitle,
+       pt.Scale Scalemultiplier,
+       tcg.Work_State AS Workstate,
+       un.Union_Local_Id AS Unionlocalid,
+       un.Union_Id AS Unionid,
+       tcg.Project_Location_Id AS Projectlocationid,
+       tcg.Location_Id AS Locationid,
+       tcg.Geocode AS Geocode,
+       tcg.Occupation_Id AS Occupationid,
+       CASE
+           WHEN
+           (
+               (
+                   sched_occ.Description LIKE '%exempt%'
+                   AND sched_occ.Description NOT LIKE '%non-exempt%'
+               )
+               OR cl.Eor_Id = 3
+           ) THEN
+               1
+           ELSE
+               0
+       END IsExempt
+INTO #tmp_gross
+FROM #tmp_Tc_Timecard_Header tch1
+    JOIN CapsPay.Tc_Timecard_Gross tcg
+        ON tcg.Timecard_Header_Id = tch1.Timecard_Header_Id
+           AND tcg.Is_Deleted = 0
+    INNER JOIN CapsPay.Tc_Timecard_Header tch
+        ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
+           AND tch.Is_Deleted = 0
+    INNER JOIN CapsPay.Pr_Pay_Type pt
+        ON tcg.Pay_Type_Id = pt.Pay_Type_Id
+           AND pt.Is_Deleted = 0
+    INNER JOIN CapsPay.Pa_Batch pb
+        ON tch.Batch_Id = pb.Batch_Id
+           AND pb.Is_Deleted = 0
+    INNER JOIN CapsPay.Cl_Project proj
+        ON pb.Project_Id = proj.Project_Id
+           AND proj.Is_Deleted = 0
+    INNER JOIN CapsPay.Cl_Client cl
+        ON proj.Client_Id = cl.Client_Id
+           AND cl.Is_Deleted = 0
+    INNER JOIN CapsPay.Em_Project_Employee proj_emp
+        ON tch.Project_Employee_Id = proj_emp.Project_Employee_Id
+           AND proj_emp.Is_Deleted = 0
+    INNER JOIN CapsPay.Em_Employee cl_emp
+        ON proj_emp.Employee_Id = cl_emp.Employee_Id
+           AND cl_emp.Is_Deleted = 0
+    INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ
+        ON tcg.Schedule_Occupation_Id = sched_occ.Schedule_Occupation_Id
+           AND sched_occ.Is_Deleted = 0
+    INNER JOIN CapsPay.Hg_Contract cont
+        ON ISNULL(tcg.Contract_Id, tch.Contract_Id) = cont.Contract_Id
+           AND cont.Is_Deleted = 0
+    INNER JOIN CapsPay.Ax_Union_Local un
+        ON ISNULL(tcg.Union_Local_Id, tch.Union_Local_Id) = un.Union_Local_Id
+    INNER JOIN CapsPay.Hg_Union_Contract un_cont
+        ON ISNULL(tcg.Contract_Id, tch.Contract_Id) = un_cont.Contract_Id
+           AND ISNULL(tcg.Union_Local_Id, tch.Union_Local_Id) = un_cont.Union_Local_Id
+           AND un_cont.Is_Deleted = 0
+    LEFT OUTER JOIN CapsPay.Cl_Project_Category proj_cat
+        ON proj_cat.Project_Category_Id = ISNULL(proj.Project_Category_Id, cl.Project_Category_Id)
+           AND proj_cat.Is_Deleted = 0
+    LEFT OUTER JOIN CapsPay.Cl_Project_Special_Rule proj_spr
+        ON proj_spr.Project_Special_Rule_Id = proj.Project_Special_Rule_Id
+           AND proj_spr.Is_Deleted = 0
+    LEFT OUTER JOIN CapsPay.Cl_Budget_Type proj_budget_type
+        ON proj_budget_type.Budget_Type_Id = proj.Budget_Type_Id
+           AND proj_budget_type.Is_Deleted = 0
+    INNER JOIN CapsPay.Cl_Client_Type cl_type
+        ON cl_type.Client_Type_Id = cl.Client_Type_Id
+           AND cl_type.Is_Deleted = 0
+    INNER JOIN CapsPay.Tc_Timecard_Type tc_type
+        ON tc_type.Timecard_Type_Id = tch.Timecard_Type_Id
+           AND tc_type.Is_Deleted = 0
+    LEFT OUTER JOIN CapsPay.Tc_Timecard_Type prev_tc_type
+        ON prev_tc_type.Timecard_Type_Id = tch.Prev_Timecard_Type_Id
+           AND prev_tc_type.Is_Deleted = 0
+    INNER JOIN CapsPay.Tc_Timecard_Gross tc_gross
+        ON tc_gross.Timecard_Gross_Id = tcg.Timecard_Gross_Id
+           AND tc_gross.Is_Deleted = 0
+           --AND sched_occ.Description NOT LIKE '%EXEMPT%'
+           AND EXISTS
+               (
+                   SELECT 1
+                   FROM CapsPay.Fr_Fringe_Rule frl JOIN
+				   CapsPay.Fr_Fringe_Line frli
+				   ON frli.Fr_Fringe_Rule_Id = frl.Fr_Fringe_Rule_Id
+				   AND  frli.Is_Deleted=0
+				   --JOIN CapsPay.Fr_Fringe_Rule_Assignment
+                   WHERE tc_gross.Contract_Id = cont.Contract_Id
+                       AND frl.Is_Deleted = 0
+               );
+
+DROP TABLE IF EXISTS #tmp_not_exists_tc_fringe;
+SELECT DISTINCT
+       TCH.Timecard_Header_Id
+INTO #tmp_not_exists_tc_fringe
+FROM #tmp_gross TCH
+    LEFT JOIN CapsPay.Tc_Fringe TCF
+        ON TCF.Timecard_Header_Id = TCH.Timecard_Header_Id
+           AND TCF.Is_Deleted = 0
+WHERE TCF.Tc_Fringe_Id IS NULL
+      AND TCH.IsExempt = 0;
+--SELECT * FROM #tmp_gross WHERE Timecard_Header_Id=11306018
+
+
+SELECT tch.Batch_Id,
+       tch.Timecard_Header_Id
+FROM #tmp_not_exists_tc_fringe t
+    JOIN CapsPay.Tc_Timecard_Header tch
+        ON tch.Timecard_Header_Id = t.Timecard_Header_Id
+           AND tch.Is_Deleted = 0
+ORDER BY tch.Timecard_Header_Id;
+
+
+SELECT * FROM CapsPay.Em_Employee WHERE Ssn='261818425' AND Is_Deleted=0 AND Client_Id=7872--1299638     
+
+
+SELECT * FROM CapsPay.Em_Employee WHERE Ssn='260915631' AND Is_Deleted=0 AND Client_Id=7872--1740215
+
+
+SELECT * FROM CapsPay.Em_Employee WHERE Ssn='592375254' AND Is_Deleted=0 AND Client_Id=7872--1942735
+
+
+SELECT * FROM CapsPay.Em_Employee WHERE Ssn='275020732' AND Is_Deleted=0 AND Client_Id=7872--1821623
+
+
+
+
+SELECT *
+FROM CapsPay.Em_Employee WHERE Ssn='548294414' AND Is_Deleted=0 AND Client_Id=7872
+
+
+
+
+/*
+
+SELECT COUNT(DISTINCT Timecard_Header_Id)
+FROM #tmp_gross;
+
+DROP TABLE IF EXISTS #tmp_fr_fringe_rules;
+CREATE TABLE #tmp_fr_fringe_rules
+(
+timecard_gross_id BIGINT,
+Timecard_Header_Id INT,
+fr_fringe_rule_id INT
+);
+
+INSERT INTO #tmp_fr_fringe_rules
+(
+timecard_gross_id,
+Timecard_Header_Id,
+fr_fringe_rule_id
+)
+SELECT DISTINCT
+Tcg.Timecard_Gross_Id,
+Fra.Fr_Fringe_Rule_Id,
+Tcg.Timecard_Header_Id
+FROM #tmp_gross Tcg
+INNER JOIN CapsPay.Fr_Fringe_Rule_Assignment Fra
+ON Tcg.Contract_id = Fra.Contract_Id
+AND Fra.Union_Contract_Id = Tcg.Union_Contract_Id
+AND
+(
+   Fra.Schedule_Id = Tcg.Schedule_Id
+   OR Fra.Schedule_Id IS NULL
+)
+AND
+(
+   Fra.Schedule_Occupation_Id = Tcg.Schedule_Occupation_Id
+   OR Fra.Schedule_Occupation_Id IS NULL
+)
+AND
+(
+   Fra.Project_Category_Id = Tcg.Project_Category_Id
+   OR Fra.Project_Category_Id IS NULL
+)
+AND
+(
+   Fra.Project_Special_Rule_Id = Tcg.Project_Special_Rule_Id
+   OR Fra.Project_Special_Rule_Id IS NULL
+)
+AND
+(
+   Fra.Budget_Type_Id = Tcg.Budget_Type_Id
+   OR Fra.Budget_Type_Id IS NULL
+)
+AND Fra.Work_Zone IN ( Tcg.G_work_zone, '' )
+AND Fra.Is_Prod IN ( Tcg.G_is_on_prod, '' )
+AND COALESCE(Fra.Day_Type, '') IN ( Tcg.Work_status, '' )
+AND COALESCE(Fra.Work_Status_Desc, '') IN ( Tcg.Work_status, '' )
+AND Fra.Day_Number IN ( Tcg.G_work_day_num, '' )
+AND
+(
+   (
+       Fra.Day_Of_Week IN ( CONVERT(VARCHAR(10), DATEPART(WEEKDAY, Tcg.Work_Start_Date)), '' )
+       AND Fra.Day_Of_Week NOT IN ( 'MF', 'SS' )
+   )
+   OR
+   (
+       Fra.Day_Of_Week = 'MF'
+       AND DATENAME(WEEKDAY, Tcg.Work_Start_Date) IN ( 'Monday', 'Tuesday', 'Wednesday', 'Thursday',
+                                                       'Friday'
+                                                     )
+   )
+   OR
+   (
+       Fra.Day_Of_Week = 'SS'
+       AND DATENAME(WEEKDAY, Tcg.Work_Start_Date) IN ( 'Saturday', 'Sunday' )
+   )
+)
+AND Fra.Is_Deleted = 0;
+
+
+SELECT COUNT(DISTINCT Timecard_Header_Id)
+FROM #tmp_fr_fringe_rules;*/
