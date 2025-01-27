@@ -4191,13 +4191,14 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
                 if(resultFile.exists()){
 					files.add(resultFile.getName());
 				}
-				if(!invalidInvoices.isEmpty()){
-					files.add("The report for the following invoices is not available in the ClientDisk folder Please regenerate:\n " +invalidInvoices.stream().map(String::valueOf).collect(Collectors.joining("\n")));
-				}
+
 			} catch (Exception e) {
 				commonDao.saveAPILog("SubmitReportServiceImpl", "getFilesByInvoiceIds", "Exception in getFilesByInvoiceIds : "+ExceptionUtils.getStackTrace(e),printJobDto.getUserId()+"");
 				throw new RuntimeException(e.getMessage());
 			}			
+		}
+		if(!invalidInvoices.isEmpty()){
+			files.add("The report for the following invoices is not available in the ClientDisk folder Please regenerate:\n " +invalidInvoices.stream().map(String::valueOf).collect(Collectors.joining("\n")));
 		}
 		return files;
 	}
