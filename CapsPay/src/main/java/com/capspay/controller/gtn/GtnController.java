@@ -453,79 +453,95 @@ public class GtnController  extends ErrorHandlingController {
 		List<Long> invoiceGroupIds = new ArrayList<Long>();
 		List<Long> excludedinvoiceGrpIds = new ArrayList<Long>();
 		List<PrintJobDto> printJobs2=new ArrayList<PrintJobDto>();
-		for(PrintJobDto prntJbdto:printJobs)
-		{   
-			if(CommonUtil.nullCheck(prntJbdto.getIsReprintChecks())!=1)
-			invoiceGroupIds.add(prntJbdto.getInvoiceGroupId());
-		}
-		commonDao.saveAPILog(methodName, step, "Entered in to Check print with invoiceGroups "+StringUtils.join(invoiceGroupIds, ','),printJobs.get(0).getUserId()+"");
+		List<Integer> checksPrintedInvoiceGroupList =new ArrayList<>();
+		String invcGrpids="";
 		try {
-			if(!invoiceGroupIds.isEmpty()) {
-			excludedinvoiceGrpIds = submitReportService.getInvoiceGroupIdsByProcessStatus(invoiceGroupIds);
-		for(PrintJobDto prntJbdto:printJobs)
-		{   
-			if(CommonUtil.nullCheck(prntJbdto.getIsReprintChecks())==1) {
-				excludedinvoiceGrpIds.add(prntJbdto.getInvoiceGroupId());
-			}
-		}
-		for(Long grpIds:excludedinvoiceGrpIds)
-		{
-			for(PrintJobDto prntJbs:printJobs) {
-				if(grpIds==prntJbs.getInvoiceGroupId())
-				{
-					printJobs2.add(prntJbs);				
+			for (PrintJobDto prntJbdto : printJobs) {
+				invoiceGroupIds.add(prntJbdto.getInvoiceGroupId());
+				if (!"1".equals(prntJbdto.getIsReprintChecks() + "")) {
+					invcGrpids = StringUtils.join(invoiceGroupIds, ", ");
 				}
 			}
-		}
-		}else {
-			printJobs2.addAll(printJobs);
-			for(PrintJobDto prntJb:printJobs2 ) {
-				excludedinvoiceGrpIds.add(prntJb.getInvoiceGroupId());
-			}
-		}
-		
-		}catch(Exception e){
-			commonDao.saveAPILog(methodName, step, "Exception  "+e.getMessage(),printJobs.get(0).getUserId()+"");
-			logger.info("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			//throw e;
-		}
-		if (queueStatus != null && queueStatus.equals("true") && !(excludedinvoiceGrpIds.isEmpty())) {
-			if(printJobs2.isEmpty()|| printJobs2==null || printJobs2.size()==0)
-				{
-				return printJobs2;
-				}else {
-					for(PrintJobDto prtnJob:printJobs2) {
-						commonDao.saveAPILog(methodName, step, "Updating Invoice status for invoicegroup "+prtnJob.getInvoiceGroupId()+" as CHKPRINT",prtnJob.getUserId()+"");
-						gtnCalculationService.updateInvoiceProcesStatus(prtnJob.getInvoiceGroupId(), ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_CHKPRINT));
-						
+			if (StringUtils.isNotBlank(invcGrpids)) {
+				checksPrintedInvoiceGroupList = gtnCheckPrintService.getChecksPrintedInvoiceGroupList(invcGrpids);
+				if (!checksPrintedInvoiceGroupList.isEmpty()) {
+					invcGrpids = StringUtils.join(checksPrintedInvoiceGroupList, ", ");
+					if (!checksPrintedInvoiceGroupList.isEmpty()) {
+						throw new Exception("Checks are already printed for the invoice groups " + invcGrpids);
 					}
 				}
-			commonDao.saveAPILog(methodName, step, "Updating Invoice status for invoicegroups "+StringUtils.join(excludedinvoiceGrpIds, ',')+" as running",null);
-			submitReportService.updateInvoiceStatusAsQueue(excludedinvoiceGrpIds, false, printJobs.get(0).getUserId(), ProcessTypeEnum.CHKPRINT);
-		//	logger.info("The Updated Invoice Status For Invoice Group Id : " + invoiceGroupIds);
-			for(PrintJobDto PrintJobDto : printJobs2) {
-				List<PrintJobDto> updatedPrintJobs = Arrays.asList(PrintJobDto);
-				commonDao.saveAPILog(methodName, step, "Sending to Queue for InvoiceGroup "+PrintJobDto.getInvoiceGroupId()+" for check Print",PrintJobDto.getUserId()+"");
-				boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(updatedPrintJobs), ApplicationConstants.QUEUE_TYPE_CHKPRINT, Priority.VERYHIGH, PrintJobDto.getInvoiceGroupId()+"", "");
-				commonDao.saveAPILog(methodName, step, "Status from Queue for InvoiceGroup "+PrintJobDto.getInvoiceGroupId()+" is "+status,PrintJobDto.getUserId()+"");
+			}
+			for (PrintJobDto prntJbdto : printJobs) {
+				if (CommonUtil.nullCheck(prntJbdto.getIsReprintChecks()) != 1)
+					invoiceGroupIds.add(prntJbdto.getInvoiceGroupId());
+			}
+			commonDao.saveAPILog(methodName, step, "Entered in to Check print with invoiceGroups " + StringUtils.join(invoiceGroupIds, ','), printJobs.get(0).getUserId() + "");
+			try {
+				if (!invoiceGroupIds.isEmpty()) {
+					excludedinvoiceGrpIds = submitReportService.getInvoiceGroupIdsByProcessStatus(invoiceGroupIds);
+					for (PrintJobDto prntJbdto : printJobs) {
+						if (CommonUtil.nullCheck(prntJbdto.getIsReprintChecks()) == 1) {
+							excludedinvoiceGrpIds.add(prntJbdto.getInvoiceGroupId());
+						}
+					}
+					for (Long grpIds : excludedinvoiceGrpIds) {
+						for (PrintJobDto prntJbs : printJobs) {
+							if (grpIds == prntJbs.getInvoiceGroupId()) {
+								printJobs2.add(prntJbs);
+							}
+						}
+					}
+				} else {
+					printJobs2.addAll(printJobs);
+					for (PrintJobDto prntJb : printJobs2) {
+						excludedinvoiceGrpIds.add(prntJb.getInvoiceGroupId());
+					}
+				}
 
-				logger.info("The Message Send Status : " + status);
+			} catch (Exception e) {
+				commonDao.saveAPILog(methodName, step, "Exception  " + e.getMessage(), printJobs.get(0).getUserId() + "");
+				logger.info("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+				//throw e;
+			}
+			if (queueStatus != null && queueStatus.equals("true") && !(excludedinvoiceGrpIds.isEmpty())) {
+				if (printJobs2.isEmpty() || printJobs2 == null || printJobs2.size() == 0) {
+					return printJobs2;
+				} else {
+					for (PrintJobDto prtnJob : printJobs2) {
+						commonDao.saveAPILog(methodName, step, "Updating Invoice status for invoicegroup " + prtnJob.getInvoiceGroupId() + " as CHKPRINT", prtnJob.getUserId() + "");
+						gtnCalculationService.updateInvoiceProcesStatus(prtnJob.getInvoiceGroupId(), ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_CHKPRINT));
 
-				if (!status) {
-					commonDao.saveAPILog(methodName, step, "Sending for print check when queue fail for InvoiceGroup "+PrintJobDto.getInvoiceGroupId()+" is "+status,PrintJobDto.getUserId()+"");
-					return this.printChecksWhenQueueFail(updatedPrintJobs, queueStatus);
+					}
+				}
+				commonDao.saveAPILog(methodName, step, "Updating Invoice status for invoicegroups " + StringUtils.join(excludedinvoiceGrpIds, ',') + " as running", null);
+				submitReportService.updateInvoiceStatusAsQueue(excludedinvoiceGrpIds, false, printJobs.get(0).getUserId(), ProcessTypeEnum.CHKPRINT);
+				//	logger.info("The Updated Invoice Status For Invoice Group Id : " + invoiceGroupIds);
+				for (PrintJobDto PrintJobDto : printJobs2) {
+					List<PrintJobDto> updatedPrintJobs = Arrays.asList(PrintJobDto);
+					commonDao.saveAPILog(methodName, step, "Sending to Queue for InvoiceGroup " + PrintJobDto.getInvoiceGroupId() + " for check Print", PrintJobDto.getUserId() + "");
+					boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(updatedPrintJobs), ApplicationConstants.QUEUE_TYPE_CHKPRINT, Priority.VERYHIGH, PrintJobDto.getInvoiceGroupId() + "", "");
+					commonDao.saveAPILog(methodName, step, "Status from Queue for InvoiceGroup " + PrintJobDto.getInvoiceGroupId() + " is " + status, PrintJobDto.getUserId() + "");
+
+					logger.info("The Message Send Status : " + status);
+
+					if (!status) {
+						commonDao.saveAPILog(methodName, step, "Sending for print check when queue fail for InvoiceGroup " + PrintJobDto.getInvoiceGroupId() + " is " + status, PrintJobDto.getUserId() + "");
+						return this.printChecksWhenQueueFail(updatedPrintJobs, queueStatus);
+					}
+				}
+
+			} else {
+				if (printJobs2.isEmpty() || printJobs2 == null || printJobs2.size() == 0) {
+					return printJobs2;
+				} else {
+					return this.printChecksWhenQueueFail(printJobs2, queueStatus);
 				}
 			}
-			
-		} else {
-			if(printJobs2.isEmpty()|| printJobs2==null || printJobs2.size()==0)
-			{
-			return printJobs2;
-			}else {
-			return this.printChecksWhenQueueFail(printJobs2, queueStatus);
-			}
+		}catch (Exception e) {
+			commonDao.saveAPILog(methodName, step, "Exception  " + ExceptionUtils.getStackTrace(e), printJobs.get(0).getUserId() + "");
+			logger.info("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+			throw e;
 		}
-		
 		return printJobs2;
 	}
 	
@@ -541,74 +557,92 @@ public class GtnController  extends ErrorHandlingController {
 		List<PrintJobDto> printJobs2=new ArrayList<PrintJobDto>();
 		logger.info("Invoice Group Id is :" + printJobs.get(0).getInvoiceGroupId());
 		List<Long> invoiceGroupIds = new ArrayList<Long>();
-		for (PrintJobDto printJobDto : printJobs) {
-			invoiceGroupIds.add(printJobDto.getInvoiceGroupId());
-		}
-		commonDao.saveAPILog(methodName, step, "Auto check Print Started with  InvoiceGroups "+StringUtils.join(invoiceGroupIds,','),printJobs.get(0).getUserId()+"");
+		List<Integer> checksPrintedInvoiceGroupList =new ArrayList<>();
+		String invcGrpids="";
 		try {
-			invoiceGroupIds =submitReportService.getInvoiceGroupIdsByProcessStatus(invoiceGroupIds);
-			for(Long grpIds:invoiceGroupIds)
-			{
-				for(PrintJobDto prntJbs:printJobs) {
-					if(grpIds==prntJbs.getInvoiceGroupId())
-					{
-						printJobs2.add(prntJbs);
+			for (PrintJobDto prntJbdto : printJobs) {
+				invoiceGroupIds.add(prntJbdto.getInvoiceGroupId());
+				if (!"1".equals(prntJbdto.getIsReprintChecks() + "")) {
+					invcGrpids = StringUtils.join(invoiceGroupIds, ", ");
+				}
+			}
+			if (StringUtils.isNotBlank(invcGrpids)) {
+				checksPrintedInvoiceGroupList = gtnCheckPrintService.getChecksPrintedInvoiceGroupList(invcGrpids);
+				if (!checksPrintedInvoiceGroupList.isEmpty()) {
+					invcGrpids = StringUtils.join(checksPrintedInvoiceGroupList, ", ");
+					if (!checksPrintedInvoiceGroupList.isEmpty()) {
+						throw new Exception("Checks are already printed for the invoice groups " + invcGrpids);
 					}
 				}
 			}
-
-		}catch(Exception e){
-			commonDao.saveAPILog(methodName, step, "Exception  "+e.getMessage(),printJobs.get(0).getUserId()+"");
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			//throw e;
-		}
-		if(!"Y".equalsIgnoreCase(environment.getProperty("SKIP_CHECK_PRINT")) && !"NULLPRINTER".equalsIgnoreCase(printJobs.get(0).getPrinter().getPrinterName().toString())) {
-			//	logger.info("Entered Into If Condition" + printJobs.get(0).getInvoiceGroupId());
-			commonDao.saveAPILog(methodName, step, "Entered to print checks for filtered printJobs2 invoices",printJobs.get(0).getUserId()+"");
-
+			commonDao.saveAPILog(methodName, step, "Auto check Print Started with  InvoiceGroups " + StringUtils.join(invoiceGroupIds, ','), printJobs.get(0).getUserId() + "");
 			try {
-				//	logger.info("Entered Into try block");
-				for(PrintJobDto printJob : printJobs2) {
-					commonDao.saveAPILog(methodName, step, "Started for invoice group "+printJob.getInvoiceGroupId(),printJob.getUserId()+"");
-					//	logger.info("Entered Into For Each Loop" + printJob.getInvoiceGroupId());
-					if(gtnCheckPrintService.isBankMappingValid(printJob.getInvoiceGroupId())){
-						String batchType = timecardService.getBatchTypeByInvoiceGroupId(printJob.getInvoiceGroupId());
-						if(batchType.equalsIgnoreCase(PENSION_BATCH)) {
-							gtnCalculationService.setAutoChecksPrinted(printJob.getInvoiceGroupId());
-							continue;
+				invoiceGroupIds = submitReportService.getInvoiceGroupIdsByProcessStatus(invoiceGroupIds);
+				for (Long grpIds : invoiceGroupIds) {
+					for (PrintJobDto prntJbs : printJobs) {
+						if (grpIds == prntJbs.getInvoiceGroupId()) {
+							printJobs2.add(prntJbs);
 						}
-						commonDao.saveAPILog(methodName, step, "IsBankMappingValid Condition is True for invoice group "+printJob.getInvoiceGroupId(),printJob.getUserId()+"");
-						//logger.info("IsBankMappingValid Condition is True");
-						printJob.setPrintType(PrintType.CHECK);
-						//logger.info("Entering Into ptintAutochecks" + printJob.getInvoiceGroupId());
-						commonDao.saveAPILog(methodName, step, "Entering Into ptintAutochecks for invoice group "+printJob.getInvoiceGroupId(),printJob.getUserId()+"");
-
-						printJob = gtnCheckPrintService.printAutochecks(printJob);
-						commonDao.saveAPILog(methodName, step, "Entering Into automate chekcs print service with invoice group "+printJob.getInvoiceGroupId(),printJob.getUserId()+"");
-						automateChecksPrintService.processAutoChecksPrint(printJob.getInvoiceGroupId());
-					}else {
-						commonDao.saveAPILog(methodName, step,"Bank Account Mapping is incorrectly done for invoice group - " + printJob.getInvoiceGroupId(),printJob.getUserId()+"");
-						logger.error("Bank Account Mapping is incorrectly done for record - " + printJob.getInvoiceGroupId());
 					}
-
 				}
-			}catch (Exception e) {
-				//	logger.info("Entered Into catch block");
-				commonDao.saveAPILog(methodName, step,"exception "+e.getMessage(),null);
-				throw new Exception(e.getMessage().contains(":") ? e.getMessage().split(":")[1] : e.getMessage());
-			}
 
-		}else {
-
-			logger.info("Entered Into else Condition");
-			for(Long invcGrpIds : invoiceGroupIds) {
-				logger.info("updatingInvoiceProcessStatus as 'QUEUE_TYPE_CHKPRINT'" + invcGrpIds);
-				commonDao.saveAPILog(methodName, step,"updatingInvoiceProcessStatus as 'QUEUE_TYPE_CHKPRINT' for invoice group "+invcGrpIds,null);
-				gtnCalculationService.updateInvoiceProcesStatus(invcGrpIds, ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_CHKPRINT));
-				logger.info("Entered into updatetFlagsForSkipAutoChecksPrint" + invcGrpIds);
-				commonDao.saveAPILog(methodName, step,"Entered into updatetFlagsForSkipAutoChecksPrint" + invcGrpIds,null);
-				gtnCalculationService.updatetFlagsForSkipAutoChecksPrint(invcGrpIds);
+			} catch (Exception e) {
+				commonDao.saveAPILog(methodName, step, "Exception  " + e.getMessage(), printJobs.get(0).getUserId() + "");
+				logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+				//throw e;
 			}
+			if (!"Y".equalsIgnoreCase(environment.getProperty("SKIP_CHECK_PRINT")) && !"NULLPRINTER".equalsIgnoreCase(printJobs.get(0).getPrinter().getPrinterName().toString())) {
+				//	logger.info("Entered Into If Condition" + printJobs.get(0).getInvoiceGroupId());
+				commonDao.saveAPILog(methodName, step, "Entered to print checks for filtered printJobs2 invoices", printJobs.get(0).getUserId() + "");
+
+				try {
+					//	logger.info("Entered Into try block");
+					for (PrintJobDto printJob : printJobs2) {
+						commonDao.saveAPILog(methodName, step, "Started for invoice group " + printJob.getInvoiceGroupId(), printJob.getUserId() + "");
+						//	logger.info("Entered Into For Each Loop" + printJob.getInvoiceGroupId());
+						if (gtnCheckPrintService.isBankMappingValid(printJob.getInvoiceGroupId())) {
+							String batchType = timecardService.getBatchTypeByInvoiceGroupId(printJob.getInvoiceGroupId());
+							if (batchType.equalsIgnoreCase(PENSION_BATCH)) {
+								gtnCalculationService.setAutoChecksPrinted(printJob.getInvoiceGroupId());
+								continue;
+							}
+							commonDao.saveAPILog(methodName, step, "IsBankMappingValid Condition is True for invoice group " + printJob.getInvoiceGroupId(), printJob.getUserId() + "");
+							//logger.info("IsBankMappingValid Condition is True");
+							printJob.setPrintType(PrintType.CHECK);
+							//logger.info("Entering Into ptintAutochecks" + printJob.getInvoiceGroupId());
+							commonDao.saveAPILog(methodName, step, "Entering Into ptintAutochecks for invoice group " + printJob.getInvoiceGroupId(), printJob.getUserId() + "");
+
+							printJob = gtnCheckPrintService.printAutochecks(printJob);
+							commonDao.saveAPILog(methodName, step, "Entering Into automate chekcs print service with invoice group " + printJob.getInvoiceGroupId(), printJob.getUserId() + "");
+							automateChecksPrintService.processAutoChecksPrint(printJob.getInvoiceGroupId());
+						} else {
+							commonDao.saveAPILog(methodName, step, "Bank Account Mapping is incorrectly done for invoice group - " + printJob.getInvoiceGroupId(), printJob.getUserId() + "");
+							logger.error("Bank Account Mapping is incorrectly done for record - " + printJob.getInvoiceGroupId());
+						}
+
+					}
+				} catch (Exception e) {
+					//	logger.info("Entered Into catch block");
+					commonDao.saveAPILog(methodName, step, "exception " + e.getMessage(), null);
+					throw new Exception(e.getMessage().contains(":") ? e.getMessage().split(":")[1] : e.getMessage());
+				}
+
+			} else {
+
+				logger.info("Entered Into else Condition");
+				for (Long invcGrpIds : invoiceGroupIds) {
+					logger.info("updatingInvoiceProcessStatus as 'QUEUE_TYPE_CHKPRINT'" + invcGrpIds);
+					commonDao.saveAPILog(methodName, step, "updatingInvoiceProcessStatus as 'QUEUE_TYPE_CHKPRINT' for invoice group " + invcGrpIds, null);
+					gtnCalculationService.updateInvoiceProcesStatus(invcGrpIds, ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_CHKPRINT));
+					logger.info("Entered into updatetFlagsForSkipAutoChecksPrint" + invcGrpIds);
+					commonDao.saveAPILog(methodName, step, "Entered into updatetFlagsForSkipAutoChecksPrint" + invcGrpIds, null);
+					gtnCalculationService.updatetFlagsForSkipAutoChecksPrint(invcGrpIds);
+				}
+			}
+		}catch (Exception e) {
+			commonDao.saveAPILog(methodName, step, "Exception  " + ExceptionUtils.getStackTrace(e), printJobs.get(0).getUserId() + "");
+			logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+			throw e;
 		}
 		//	logger.info("returning printjobs " + printJobs);
 		return printJobs;
@@ -1000,9 +1034,10 @@ public class GtnController  extends ErrorHandlingController {
 		String fileName = EMPTY_STRING;
 		try {
 			List<String> files = submitReportService.getFilesByInvoiceIds(printJobs);
+
 			String errorMsg=files.stream().filter(data->data.contains("The report for the following invoices is not available in the ClientDisk folder Please regenerate")).findFirst().orElse(null);
 			if(errorMsg!=null) {
-				files=files.stream().filter(data->!data.contains(errorMsg)).collect(Collectors.toList());
+				files=files.stream().filter(data->!data.equals(errorMsg)).collect(Collectors.toList());
 			}
 			if (files.size() == 1 && (files.get(0) != null && !files.get(0).isEmpty())) {
 				fileName = files.get(0);

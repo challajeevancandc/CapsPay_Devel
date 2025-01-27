@@ -27,7 +27,6 @@ import com.capspay.service.security.UserService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.capspay.utils.*;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -1035,18 +1034,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 								} else {
 									corporationState.setUpdateCount(corporationStateDto.getUpdateCount() + 1);
 								}
-								if (!"".equals(CommonUtil.nullCheck(corporationStateDto.getEddRegistrationNumber()))) {
-									if (corporationStateDto.getEddRegistrationNumber().length() > 10) {
-										throw new Exception("CA Edd Registration Number should not exceed 10 characters");
-									}
-								}
 								corporationState.setUpdateDatetime(new Date());
 								corporationState.setLastPayrollInputId(eorEmployeeDataDto.getLastPayrollInputId());
-								if("CA".equals(corporationState.getState())){
-									corporationState.setEddRegistrationNumber(("".equals(CommonUtil.nullCheck(corporationStateDto.getEddRegistrationNumber()))) ? null : corporationStateDto.getEddRegistrationNumber());
-								}else{
-									corporationState.setEddRegistrationNumber(null);
-								}
+								corporationState.setEddRegistrationNumber("".equals(corporationStateDto.getEddRegistrationNumber()) ? null : corporationStateDto.getEddRegistrationNumber());
 								corporationState = this.eorEmployeeDao.saveOrUpdateEorEmployeeCorporationState(corporationState);
 								BeanUtils.copyProperties(corporationState, corporationStateDto);
 							}
@@ -2609,7 +2599,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			if(age<=18 && !StringUtils.isBlank(eorEmployeeDataDto.getCurrentW4FederalFilingStatus()) && eorEmployeeDataDto.getCurrentW4FederalFilingStatus().equals("2")) {
 				errorMsg += errorMsg.length()>0 ? " | 'W4 Federal Data Error', Maritial status is Married and employee age is less than 18, Please verify." : "'W4 Federal Data Error', Maritial status is Married and employee age is less than 18, Please verify.";
 			}
-			if(CommonUtil.nullCheck(eorEmployeeDataDto.getCurrentW4FederalIsSpecifySuiState())== 1 && "".equals(CommonUtil.nullCheck(eorEmployeeDataDto.getCurrentW4FederalSuiState())) ) {
+			if(eorEmployeeDataDto.getCurrentW4FederalIsSpecifySuiState() != null && eorEmployeeDataDto.getCurrentW4FederalIsSpecifySuiState()== 1) {
 				errorMsg += errorMsg.length()>0 ? " | 'W4 Federal Data Error', Sui State must be a valid state if Specify Sui State is checked." : "'W4 Federal Data Error', Sui State must be a valid state if Specify Sui State is checked.";
 			}
 			if(eorEmployeeDataDto.getCurrentW4FederalIsFwtExempt() != null && eorEmployeeDataDto.getCurrentW4FederalIsFwtExempt() == 1 && StringUtils.isBlank(eorEmployeeDataDto.getCurrentW4FederalExemptExpiry())) {
@@ -4204,7 +4194,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		// Get the date today using Calendar object.
 		Date today = Calendar.getInstance().getTime();
 		String effectiveDate = df.format(today);
-		String source = "", ssnCheck = "", employeeType = "", firstName = "", lastName = "", employeeFormType = "", errMsg = "", employeeStatus = "", fileKeys = "", sourceValue = "";
+		String source = "", ssnCheck = "", employeeType = "", firstName = "", lastName = "", employeeFormType = "", errMsg = "", employeeStatus = "", fileKeys = "", sourceValue = "", capspayTrackingId = "", fileNameAndPageNo = "";
 		Integer user = 0, eorId = 0, employeeTypeId = 0, fileInputId = 0, ssnCount = 0;
 		Boolean isEmployeeExists = true;
 		if (i9FormData != null || w4FormData != null) {
@@ -4225,9 +4215,12 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				employeeFormType = "Create W4 Employee";
 			}
 		}
-		String capspayTrackingId = trackingDetailsData == null ? null : trackingDetailsData.getCapspayTrackingId() != null ? trackingDetailsData.getCapspayTrackingId() : trackingDetailsData.getPackageTrackingId();
-		sourceValue = trackingDetailsData == null ? null : trackingDetailsData.getCapspayTrackingId() != null ? FileStatusEnum.Batch.getStatus() : "Package Tracking Id";
-		fileKeys = trackingDetailsData != null ? trackingDetailsData.getFileKeys() : ApplicationConstants.EMPTY_STRING;
+		if (trackingDetailsData != null) {
+			capspayTrackingId = trackingDetailsData.getCapspayTrackingId() != null ? trackingDetailsData.getCapspayTrackingId() : trackingDetailsData.getPackageTrackingId();
+			sourceValue = trackingDetailsData.getCapspayTrackingId() != null ? FileStatusEnum.Batch.getStatus() : "Package Tracking Id";
+			fileKeys = trackingDetailsData.getFileKeys() == null ? ApplicationConstants.EMPTY_STRING : trackingDetailsData.getFileKeys();
+			fileNameAndPageNo = trackingDetailsData.getFileName() + " " + trackingDetailsData.getDocumentPageNumbers();
+		}
 		// convert your data to json
 		if (!ApplicationConstants.EMPTY_STRING.equals(fileKeys)) {
 			fileInputId = batchDao.getFileInputIdByFileReferenceId(fileKeys);
@@ -4337,21 +4330,21 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 							batchDao.saveFileReviewLog(fileInputId, "I9 Create Completed" + " | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, capspayTrackingId, sourceValue, user);
 						}
 						if (CommonUtil.nullCheck(source).equals("IPCP")) {
-							this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), "EOR created from Batch - "+capspayTrackingId);
-						}
-						if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getBirthDate()))) {
-							String msg = "DOB invalid or not provided in Batch:" + capspayTrackingId;
-							this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);
-						} else {
-							boolean valid = CommonUtil.dateCheck(i9FormData.getBirthDate());
-							if (!valid) {
-								String msg = "DOB invalid or not provided in Batch:" + capspayTrackingId;
+							this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), "EOR created from " +(trackingDetailsData.getCapspayTrackingId() != null ? "Batch "+trackingDetailsData.getCapspayTrackingId() : "File "+ fileNameAndPageNo));
+							if (ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(i9FormData.getBirthDate()))) {
+								String msg = "DOB invalid or not provided in" +(trackingDetailsData.getCapspayTrackingId() != null ? "Batch "+trackingDetailsData.getCapspayTrackingId() : "File "+ fileNameAndPageNo);
+								this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);
+							} else {
+								boolean valid = CommonUtil.dateCheck(i9FormData.getBirthDate());
+								if (!valid) {
+									String msg = "DOB invalid or not provided in "+(trackingDetailsData.getCapspayTrackingId() != null ? "Batch "+trackingDetailsData.getCapspayTrackingId() : "File "+ fileNameAndPageNo);
+									this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);
+								}
+							}
+							if (CommonUtil.nullCheck(i9FormData.getIsValidSignature()) == 0) {
+								String msg = "I9 employer signature not provided in "+(trackingDetailsData.getCapspayTrackingId() != null ? "Batch "+trackingDetailsData.getCapspayTrackingId() : "File "+ fileNameAndPageNo);
 								this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);
 							}
-						}
-						if (CommonUtil.nullCheck(i9FormData.getIsValidSignature()) == 0) {
-							String msg = "I9 employer signature not provided in Batch:" + capspayTrackingId;
-							this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), msg);
 						}
 					} else {
 						//tc review log when isSkipped 1
@@ -4456,7 +4449,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 							batchDao.saveFileReviewLog(fileInputId, "W4 Create Completed" + " | " + "SSN : " + chkLengthSSN + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, capspayTrackingId, sourceValue, user);
 						}
 						if (CommonUtil.nullCheck(source).equals("IPCP")) {
-							this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), "EOR created from Batch - "+capspayTrackingId);
+							this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), "EOR created from "+(trackingDetailsData.getCapspayTrackingId() != null ? "Batch "+trackingDetailsData.getCapspayTrackingId() : "File "+ fileNameAndPageNo));
 						}
 					} else {
 						//tc review log when isSkipped 1
@@ -4513,6 +4506,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			payrollInput.setIsErrored(0);
 			payrollInput.setIsProcessed(1);
 			payrollInput.setUpdatedOn(new Date());
+			payrollInput.setEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
+			payrollInput.setEorEmployeeMasterId(eorEmployeeDataDto.getEorEmployeeMasterId());
 			payrollInputDao.saveOrUpdatePayrollInput(payrollInput, user);
 			eorEmpMappingDto = this.getEorEmployeeMappingData(eorEmployeeDataDto.getSsn(), eorEmployeeDataDto.getEorId(), eorEmployeeDataDto.getEmployeeTypeId());
 			if (eorEmpMappingDto != null) {
@@ -4825,6 +4820,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		//W4FormDto w4FormData = employeeFormDataDto.getW4FormDto();
 		PackageTrackingDetailsDto trackingDetailsData = employeeFormDataDto.getPackageTrackingDetailsDto();
 		String capspayTrackingId = trackingDetailsData == null ? null : trackingDetailsData.getCapspayTrackingId() != null ? trackingDetailsData.getCapspayTrackingId() : trackingDetailsData.getPackageTrackingId();
+		String fileNameAndPageNo = trackingDetailsData == null ? null : trackingDetailsData.getFileName() + " " + trackingDetailsData.getDocumentPageNumbers();
 		NoteDto noteDto = new NoteDto();
 		EorEmployeeDataDto eorEmployeeDataDto = new EorEmployeeDataDto();
 		DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
@@ -4986,16 +4982,16 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					eorEmployeeDataDto.setBirthDate(emptyString.equals(CommonUtil.nullCheck(i9FormData.getBirthDate())) ? eorEmployeeDataDto.getBirthDate() : i9FormData.getBirthDate());
 				} else if ("IPCP".equals(eorEmployeeDataDto.getSource())) {
 					if (!CommonUtil.nullCheck(eorEmployeeDataDto.getFirstName()).equalsIgnoreCase(CommonUtil.nullCheck(i9FormData.getFirstName()))) {
-						errorMessage += "From I9 in Batch " + capspayTrackingId + " | 'First Name' field is not matching";
+						errorMessage += "From I9 in " + (trackingDetailsData.getCapspayTrackingId() != null ? "Batch "+trackingDetailsData.getCapspayTrackingId() : "File "+ fileNameAndPageNo) + " | 'First Name' field is not matching";
 					}
 					if (!CommonUtil.nullCheck(eorEmployeeDataDto.getMiddleInitial()).equalsIgnoreCase(CommonUtil.nullCheck(i9FormData.getMiddleInitial()))) {
-						errorMessage += errorMessage.length() > 0 ? " | 'Middle Initial' field is not matching'" : "From I9 in Batch " + capspayTrackingId + " | 'Middle Initial' field is not matching";
+						errorMessage += errorMessage.length() > 0 ? " | 'Middle Initial' field is not matching'" : "From I9 in " + (trackingDetailsData.getCapspayTrackingId() != null ? "Batch "+trackingDetailsData.getCapspayTrackingId() : "File "+ fileNameAndPageNo) + " | 'Middle Initial' field is not matching";
 					}
 					if (!CommonUtil.nullCheck(eorEmployeeDataDto.getLastName()).equalsIgnoreCase(CommonUtil.nullCheck(i9FormData.getLastName()))) {
-						errorMessage += errorMessage.length() > 0 ? " | 'Last Name' field is not matching" : "From I9 in Batch " + capspayTrackingId + " | 'Last Name' field is not matching";
+						errorMessage += errorMessage.length() > 0 ? " | 'Last Name' field is not matching" : "From I9 in " + (trackingDetailsData.getCapspayTrackingId() != null ? "Batch "+trackingDetailsData.getCapspayTrackingId() : "File "+ fileNameAndPageNo) + " | 'Last Name' field is not matching";
 					}
 					if (!CommonUtil.nullCheck(eorEmployeeDataDto.getBirthDate()).equalsIgnoreCase(CommonUtil.nullCheck(i9FormData.getBirthDate()))) {
-						errorMessage += errorMessage.length() > 0 ? " | 'Birth Date' field is not matching" : "From I9 in Batch " + capspayTrackingId + " | 'Birth Date' field is not matching";
+						errorMessage += errorMessage.length() > 0 ? " | 'Birth Date' field is not matching" : "From I9 in " + (trackingDetailsData.getCapspayTrackingId() != null ? "Batch "+trackingDetailsData.getCapspayTrackingId() : "File "+ fileNameAndPageNo) + " | 'Birth Date' field is not matching";
 					}
 					if (!errorMessage.isEmpty()) {
 						this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), errorMessage);
@@ -5050,7 +5046,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					eorEmployeeDataDto.setIsCompletedI9Received(1);
 				}
 				if(emptyString.equals(errMsg.trim()) && checkAddressFlag == 1){
-					String noteMsg = CommonUtil.nullCheck(i9FormData.getSource()).equalsIgnoreCase("IPCP") ? "The Address has been modified by " +i9FormData.getSource()+" in the batch : " + capspayTrackingId : "The Address has been modified by " +i9FormData.getSource();
+					String noteMsg = CommonUtil.nullCheck(i9FormData.getSource()).equalsIgnoreCase("IPCP") ? "The Address has been modified by " +i9FormData.getSource()+" in the " + (trackingDetailsData.getCapspayTrackingId() != null ? "Batch "+trackingDetailsData.getCapspayTrackingId() : "File "+ fileNameAndPageNo) : "The Address has been modified by " +i9FormData.getSource();
 					this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), noteMsg);
 				}
 			}
@@ -5068,6 +5064,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		PackageTrackingDetailsDto trackingDetailsData = employeeFormDataDto.getPackageTrackingDetailsDto();
 		String capspayTrackingId = trackingDetailsData == null ? null : trackingDetailsData.getCapspayTrackingId() != null ? trackingDetailsData.getCapspayTrackingId() : trackingDetailsData.getPackageTrackingId();
 		String sourceValue = trackingDetailsData == null ? null : trackingDetailsData.getCapspayTrackingId() != null ? FileStatusEnum.Batch.getStatus() : "Package Tracking Id";
+		String fileNameAndPageNo = trackingDetailsData == null ? null : trackingDetailsData.getFileName() + " " + trackingDetailsData.getDocumentPageNumbers();
 		DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
 		// Get the date today using Calendar object.
 		Date today = Calendar.getInstance().getTime();
@@ -5324,7 +5321,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						}
 					}
 				} else {
-					String noteMsg = "Received Fed W4 update through onboarding automation batch : |'" + capspayTrackingId + "'|- Not updated due to Locked IRS status.";
+					String noteMsg = "Fed W4 update received through onboarding automation " + (trackingDetailsData.getCapspayTrackingId() != null ? "Batch "+trackingDetailsData.getCapspayTrackingId() : "File "+ fileNameAndPageNo) + "'|- but not updated due to locked IRS status.";
 					this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, w4FormData.getUpdateUser(), noteMsg);
 				}
 				// Setting Existing source without changing the source CPAY - 1575
@@ -5355,6 +5352,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		// Get the date today using Calendar object.
 		Date today = Calendar.getInstance().getTime();
 		String effectiveDate = df.format(today), emptyString = ApplicationConstants.EMPTY_STRING;
+		PackageTrackingDetailsDto trackingDetailsData = employeeFormDataDto.getPackageTrackingDetailsDto();
+		String fileNameAndPageNo = trackingDetailsData == null ? null : trackingDetailsData.getFileName() + " " + trackingDetailsData.getDocumentPageNumbers();
 		I9FormDto i9FormData = employeeFormDataDto.getI9FormDto();
 		String trackingId = batchId == null ? packageTrackingId : String.valueOf(batchId);
 		String sourceValue = batchId == null ? "Package Tracking Id" : FileStatusEnum.Batch.getStatus();
@@ -5537,8 +5536,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				batchDao.saveFileReviewLog(fileInputId, "W9 Create Completed:" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + lastName + " | " + "FirstName : " + firstName, trackingId, sourceValue, w9FormData.getUpdateUser());
 				w9PayrollInput.setIsErrored(0);
 				w9PayrollInput.setIsProcessed(1);
+				w9PayrollInput.setEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
+				w9PayrollInput.setEorEmployeeMasterId(eorEmployeeDataDto.getEorEmployeeMasterId());
 				payrollInputDao.saveOrUpdatePayrollInput(w9PayrollInput, eorEmployeeDataDto.getUpdateUser());
-				this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), "EOR created from Batch - " + batchId);
+				this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, eorEmployeeDataDto.getUpdateUser(), "EOR created from " + (batchId != null ? "Batch "+batchId : "File "+ fileNameAndPageNo));
 			}
 		} catch (Exception e) {
 			// TODO: handle exception
@@ -5716,6 +5717,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.DD_Completed.getStatus() + " | " + "SSN : " + onBoardingDirectDepositDto.getSsn().substring(5, 9) + " | " + "LastName : " + onBoardingDirectDepositDto.getLastName() + " | " + "FirstName : " + onBoardingDirectDepositDto.getFirstName(), trackingId, sourceValue, onBoardingDirectDepositDto.getUpdateUser());
 					payrollInput.setIsProcessed(1);
 					payrollInput.setIsErrored(0);
+					payrollInput.setSsn(ssn);
+					payrollInput.setEorEmployeeId(eorEmployeeDDDetails.get(0).getEorEmployeeId());
+					payrollInput.setEorEmployeeMasterId(eorEmployeeDDDetails.get(0).getEorEmployeeMasterId());
 					payrollInputDao.saveOrUpdatePayrollInput(payrollInput, onBoardingDirectDepositDto.getUpdateUser());
 					return errorMessage;
 				} else {
@@ -5787,6 +5791,12 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				+ ApplicationConstants.STR_COMMA_SPACE + eorEmployeeDataDto.getpState()
 				+ ApplicationConstants.STR_COMMA_SPACE + eorEmployeeDataDto.getpZip());
 		return avd;
+	}
+
+	@Override
+	public EorEmployeeClientRehire getEorEmployeeClientRehireData(Integer clientId, Integer eorEmployeeId) {
+		EorEmployeeClientRehire eorEmployeeClientRehire = eorEmployeeDao.getEorEmployeeClientRehireData(clientId, eorEmployeeId);
+		return eorEmployeeClientRehire;
 	}
 
 	public List<ExternalRequestDto> getPayrollInputInformationByTrackingId (Long batchId, String packageTrackingId) {

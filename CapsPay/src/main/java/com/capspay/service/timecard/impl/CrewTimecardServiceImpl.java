@@ -77,6 +77,7 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
@@ -1584,6 +1585,16 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				if (timecardDayList != null && !timecardDayList.isEmpty()) {
 					for (int i = 0; i < timecardDayList.size(); i++) {
 						if (timecardDayList.get(i).getIsNdb() != null && timecardDayList.get(i).getIsNdb().compareTo(1) == 0 && (timecardDayList.get(i).getCrewCallTime() == null || (timecardDayList.get(i).getCrewCallTime() != null && timecardDayList.get(i).getCrewCallTime().compareTo(BigDecimal.ZERO) <= 0))) {
+							TimeCardMessageDto timecardMessage = new TimeCardMessageDto();
+							timecardMessage.setBatchId(tch.getBatchId());
+							timecardMessage.setComputeMessage("You must enter a Crew Call Time on the Batch screen if there is NDB");
+							timecardMessage.setTimecardHeaderId(tch.getTimecardHeaderId());
+							timecardMessage.setSeverity("E");
+							timecardMessage.setUpdateUser(tch.getUpdateUser());
+							timecardMessage.setDeleted(0);
+							timecardMessage.setCreatedOn(DateUtil.getFullDate());
+							timecardMessage.setProcessType("HTG");
+							timecardService.insertHtgMessages(Arrays.asList(timecardMessage));
 							throw new Exception("You must enter a Crew Call Time on the Batch screen if there is NDB");
 						}
 					}

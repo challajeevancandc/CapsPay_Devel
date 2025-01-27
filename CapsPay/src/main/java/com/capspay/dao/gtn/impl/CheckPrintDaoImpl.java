@@ -223,4 +223,8 @@ public class CheckPrintDaoImpl implements CheckPrintDao {
 		params.put("updatedBy", updateBy);
 		sessionTemplate.update("checkPrintSqlMap.vacationAccrualCalculation", params);
 	}
+	@Override
+	public List<Integer> getChecksPrintedInvoiceGroupList(String invoiceGroupId) {
+		return sessionTemplate.selectList("checkPrintSqlMap.getChecksPrintedInvoiceGroupList", invoiceGroupId);
+	}
 }

@@ -30,7 +30,8 @@ public class OnboardingDirectDepositDetailsDto {
 	private Long lastPayrollInputId;
 	private Integer isDDTermination;
 	private String comments;
-	private String employeeSignature;	
+	private String employeeSignature;
+	private Integer eorEmployeeMasterId;
 	
 	
 	public String getChildPackageTrackingId() {
@@ -141,5 +142,12 @@ public class OnboardingDirectDepositDetailsDto {
 	}
 	public void setEmployeeSignature(String employeeSignature) {
 		this.employeeSignature = employeeSignature;
+	}
+
+	public Integer getEorEmployeeMasterId() {
+		return eorEmployeeMasterId;
+	}
+	public void setEorEmployeeMasterId(Integer eorEmployeeMasterId) {
+		this.eorEmployeeMasterId = eorEmployeeMasterId;
 	}
 }

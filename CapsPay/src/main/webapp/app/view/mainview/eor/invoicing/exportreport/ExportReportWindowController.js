@@ -242,6 +242,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindowC
 						if(result!=null && result.length >1 && !Ext.isEmpty(result[1]) && result[1].includes('The report for the following invoices is not available in the ClientDisk folder Please regenerate')){
 							Ext.Msg.alert('Error', result[1]);
 						}
+
 					} else {
 						Ext.Msg.ERROR('Status', 'File not found to download');
 					}
