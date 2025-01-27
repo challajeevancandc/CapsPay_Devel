@@ -1020,7 +1020,9 @@ public class ExternalController extends ErrorHandlingController {
                             verifyAndUpdateCorpStateDetails(eorEmployeeDataDto);
 
                         }
-                        eorEmployeeDataDto.setSource(eorEmpMappingDto.getSource());
+                        if(!"".equals(eorEmpMappingDto.getSource())){
+                            eorEmployeeDataDto.setSource(eorEmpMappingDto.getSource());
+                        }
                         /*addressId mapping*/
                         if (CommonUtil.nullCheck(eorEmpMappingDto.getEorEmployeeId()).equals(CommonUtil.nullCheck(eorEmployeeDataDto.getEorEmployeeId()))) {
                             if (CommonUtil.nullCheck(eorEmployeeDataDto.getpEorEmployeeAddressId()) == 0) {
