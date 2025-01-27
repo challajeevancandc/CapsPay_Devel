@@ -228,6 +228,7 @@ WHILE (@i <= @count)
         AS (   SELECT
                    @payrroll_input_id     AS Payroll_Input_Id,
                    i9.ssn                 AS SSN,
+				   i9.fedId AS fedId,
                    i9.eorEmployeeId       AS Eor_Employee_Id,
                    i9.eorEmployeeMasterId AS Eor_Employee_Master_Id
                FROM
@@ -242,12 +243,13 @@ WHILE (@i <= @count)
                            (
                                ssn VARCHAR(20) '$.ssn',
                                eorEmployeeId INT '$.eorEmployeeId',
-                               eorEmployeeMasterId INT '$.eorEmployeeMasterId'
+                               eorEmployeeMasterId INT '$.eorEmployeeMasterId',
+							   fedId VARCHAR(20) '$.fedId'
                            ) AS i9)
         UPDATE
                 t
         SET
-                t.ssn = ISNULL(LEFT(t.ssn, 10), LEFT(i9.SSN, 10)),
+                t.ssn = IIF((t.ssn='' OR (LEN(t.ssn)<9 AND ISNULL(i9.fedId,'')!='')),i9.fedId,COALESCE(LEFT(t.ssn, 10), LEFT(i9.SSN, 10),i9.fedId)),
                 t.Eor_Employee_Id = ISNULL(t.Eor_Employee_Id, i9.Eor_Employee_Id),
                 t.Eor_Employee_Master_Id = ISNULL(t.Eor_Employee_Master_Id, i9.Eor_Employee_Master_Id)
         FROM
@@ -255,7 +257,8 @@ WHILE (@i <= @count)
             JOIN
                 dd       AS i9
                     ON i9.Payroll_Input_Id = t.Payroll_Input_Id;
-        WITH batchstatus
+
+        ;WITH batchstatus
         AS (   SELECT
                    @payrroll_input_id AS Payroll_Input_Id,
                    batchId            AS Batch_Id
