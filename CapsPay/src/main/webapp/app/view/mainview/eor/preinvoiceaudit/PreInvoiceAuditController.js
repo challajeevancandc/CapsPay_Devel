@@ -1405,23 +1405,11 @@ onSaveAutoClick : function() {
 				|| selectedRecord.invoiceGroupStatus.toUpperCase().startsWith('RUNNING')) {
 				Helper.showMessage('', 'Invoice Group status is ' + selectedRecord.invoiceGroupStatus + ', Finalize request rejected');
 				return;
-			} 
-			/*else if (selectedRecord.errors > 0) {
-				if (selectedRecord.isNetCalcError == 1) {
-						msg.push("Batch has net calc error(s) and cannot be finalized.");								
-				}if (selectedRecord.isInvoiceTotalMismatch == 1) {								
-						msg.push("Batch has Invoice Total Mismatch error and cannot be finalized.");								
-				}
-				if(msg.length > 0){
-	         	var conslodatedMsg='';
-	         	var index;
-	         	for (var i = 0; i < msg.length; i++ ) {
-	         		conslodatedMsg += msg[i]+'</br>';         		
-	         	}
-	         	Ext.Msg.alert('Error',  conslodatedMsg);
+			}
+			if (selectedRecord.isFinalized == 1) {
+				Helper.showMessage('', 'Invoice Group ' + selectedRecord.invoiceGroupId + ' is already Finalized');
 				return;
-	         }
-			}*/
+			}
 			else if (selectedRecord.warnings > 0) {
 				// Helper.showConfirmation('Invoice Group has Warnings - Are you sure you want to finalize ' +selectedRecord.invoiceGroupId+' ?', 'Confirm', me.finalizeInvoice);
 				Ext.Msg.show({
@@ -1464,7 +1452,6 @@ onSaveAutoClick : function() {
 		var selectedInvoiceGrp = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		var payDate = selectedInvoiceGrp.payDate;
-
 		var paramsObject = {
 			clientId : selectedInvoiceGrp.clientId,
 			invoiceGroupId : selectedInvoiceGrp.invoiceGroupId,
@@ -1921,69 +1908,69 @@ onSaveAutoClick : function() {
 		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection();
 		var message=[];
 		var invoiceGroupList = [];
-		
-			var preInvoiceAuditList ="";			
-				for (var i = 0; i < selectedRecord.length; i++ ) {
-					
-						if(preInvoiceAuditList == ""){
-							preInvoiceAuditList = preInvoiceAuditList+ selectedRecord[i].get('invoiceGroupId');							
-						} else {
-							preInvoiceAuditList = preInvoiceAuditList + ","+ selectedRecord[i].get('invoiceGroupId');							
-						}
-				}		
-			if(preInvoiceAuditList && preInvoiceAuditList.length > 0){
-				var data =Helper.getInvoicesStatus(preInvoiceAuditList);
-				var store = me.getStore('preInvoiceGroupList');
-				for(var j=0; j < data.length; j++) {
-					var invoiceStatus = data[j].status;
-					var invoiceGrpId = data[j].invoiceGroupId;
-					var invoiceRptName = data[j].invoiceRptName;
-					var clientBatchEntryRptName = data[j].clientBatchEntryRptName;
-					var batchEntryRptName = data[j].batchEntryRptName;
-					var index = store.findExact('invoiceGroupId', invoiceGrpId);
-					var invoiceTotal = data[j].invoiceTotal;
-					var isNetCalcError = data[j].isNetCalcError;
-					var isInvoiceTotalMismatch = data[j].isInvoiceTotalMismatch;
-					var errors = data[j].errors;
-					var batchId = data[j].batchId;
-					if(index >= 0) {
-						//var selectRecord = store.getAt(index);
-						store.getAt(index).set('invoiceGroupStatus', invoiceStatus);
-						store.getAt(index).set('invoiceRptName', invoiceRptName);
-						store.getAt(index).set('clientBatchEntryRptName', clientBatchEntryRptName);
-						store.getAt(index).set('batchEntryRptName', batchEntryRptName);
-						store.getAt(index).set('invoiceTotal', invoiceTotal);
-						store.getAt(index).set('isNetCalcError', isNetCalcError);
-						store.getAt(index).set('isInvoiceTotalMismatch', isInvoiceTotalMismatch);
-						store.getAt(index).set('errors', errors);
-						store.getAt(index).commit();						
+		var preInvoiceAuditList ="";
+		for (var i = 0; i < selectedRecord.length; i++ ) {
+			if(preInvoiceAuditList == "") {
+				preInvoiceAuditList = preInvoiceAuditList+ selectedRecord[i].get('invoiceGroupId');
+			} else {
+				preInvoiceAuditList = preInvoiceAuditList + ","+ selectedRecord[i].get('invoiceGroupId');
+			}
+		}
+		if(preInvoiceAuditList && preInvoiceAuditList.length > 0) {
+			var data =Helper.getInvoicesStatus(preInvoiceAuditList);
+			var store = me.getStore('preInvoiceGroupList');
+			for(var j=0; j < data.length; j++) {
+				var invoiceStatus = data[j].status;
+				var invoiceGrpId = data[j].invoiceGroupId;
+				var invoiceRptName = data[j].invoiceRptName;
+				var clientBatchEntryRptName = data[j].clientBatchEntryRptName;
+				var batchEntryRptName = data[j].batchEntryRptName;
+				var index = store.findExact('invoiceGroupId', invoiceGrpId);
+				var invoiceTotal = data[j].invoiceTotal;
+				var isNetCalcError = data[j].isNetCalcError;
+				var isInvoiceTotalMismatch = data[j].isInvoiceTotalMismatch;
+				var errors = data[j].errors;
+				var batchId = data[j].batchId;
+				var isFinalized = data[j].isFinalized;
+				if(index >= 0) {
+					//var selectRecord = store.getAt(index);
+					store.getAt(index).set('invoiceGroupStatus', invoiceStatus);
+					store.getAt(index).set('invoiceRptName', invoiceRptName);
+					store.getAt(index).set('clientBatchEntryRptName', clientBatchEntryRptName);
+					store.getAt(index).set('batchEntryRptName', batchEntryRptName);
+					store.getAt(index).set('invoiceTotal', invoiceTotal);
+					store.getAt(index).set('isNetCalcError', isNetCalcError);
+					store.getAt(index).set('isInvoiceTotalMismatch', isInvoiceTotalMismatch);
+					store.getAt(index).set('errors', errors);
+					store.getAt(index).set('warnings', warnings);
+					store.getAt(index).set('isFinalized', isFinalized);
+					store.getAt(index).commit();
+					if (isFinalized == 1) {
+						store.removeAt(index);
 					}
-					
-	        	if(errors > 0){       	
-
-		           if(isInvoiceTotalMismatch == 1){
-			          message.push("Batch "+batchId+" has Invoice Total Mismatch error and cannot be finalized.");
-		           }
-		           if(isNetCalcError == 1){
-			          message.push("Batch "+batchId+"  has net calc error(s) and cannot be finalized.");
-		           } 
-	            }
-				}	
 				}
-				
-				 if(message.length > 0){
-	         	var conslodatedMsg='';
-	         	var index;
-	         	for (var i = 0; i < message.length; i++ ) {
-	         		conslodatedMsg += message[i]+'</br>';
-	         		index = invoiceGroupList.indexOf(message[i].split('-')[0].trim());
-	         		if(index > 0){
-	         			invoiceGroupList.splice(index, 1);
-	         		}         		
-	         	}
-	         	Ext.Msg.alert('Error',  conslodatedMsg);
-				return 0;
-	         }
-		
+				if(errors > 0) {
+				   if(isInvoiceTotalMismatch == 1) {
+					  message.push("Batch "+batchId+" has Invoice Total Mismatch error and cannot be finalized.");
+				   }
+				   if(isNetCalcError == 1) {
+					  message.push("Batch "+batchId+"  has net calc error(s) and cannot be finalized.");
+				   }
+				}
+			}
+		}
+		if(message.length > 0) {
+			var conslodatedMsg='';
+			var index;
+			for (var i = 0; i < message.length; i++ ) {
+				conslodatedMsg += message[i]+'</br>';
+				index = invoiceGroupList.indexOf(message[i].split('-')[0].trim());
+				if(index > 0){
+					invoiceGroupList.splice(index, 1);
+				}
+			}
+			Ext.Msg.alert('Error',  conslodatedMsg);
+			return 0;
+		}
 	}
 });

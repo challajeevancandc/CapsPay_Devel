@@ -1,5 +1,7 @@
 package com.capspay.controller.gtn;
 
+import com.capspay.dto.eor.InvoiceGroupStatusDto;
+import com.capspay.model.gtn.InvoiceGroup;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.GtnConstants.PENSION_BATCH;
 import static com.capspay.utils.GtnConstants.PROCESSED;
@@ -24,7 +26,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
 import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -322,16 +323,24 @@ public class GtnController  extends ErrorHandlingController {
 		logger.info("GtnController -> finalizeInvoiceGroup");
 		invoiceGroupDto = encodeClass(PreInvoiceAuditDto.class, invoiceGroupDto);
 		String queueStatus = environment.getProperty("QUEUE_ENABLED");
-		/*invoiceGroupDto=preInvoiceAuditService.checkNetCalcError(invoiceGroupDto);
-		if(invoiceGroupDto.getIsNetCalcError()==1) {
-			return invoiceGroupDto;
-		}else {*/
-			if (queueStatus != null && queueStatus.equals("true")) {
-				submitReportService.updateInvoiceStatusAsQueue(invoiceGroupDto.getInvoiceGroupId(), false, invoiceGroupDto.getUpdateUser(), ProcessTypeEnum.INVOICE);
-			}
-			invoiceGroupDto = preInvoiceAuditService.finalizeInvoiceGroup(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate());
-			return invoiceGroupDto;
-		//}
+
+		List<PreInvoiceAuditDto> invoiceGroupDtoList = new ArrayList<PreInvoiceAuditDto>();
+		invoiceGroupDtoList.add(invoiceGroupDto);
+		List<InvoiceGroupStatusDto> invoiceStatuses = preInvoiceAuditService.checkForFinalizeAndApprovalStatus(invoiceGroupDtoList);
+
+		List<InvoiceGroupStatusDto> savedInvoiceGroups =
+				invoiceStatuses.stream().
+						filter(invoiceStatus -> invoiceStatus.getIsFinalized() == 1)
+						.collect(Collectors.toList());
+
+		if (savedInvoiceGroups.size() > 0) {
+			throw new Exception("The Invoice GroupId "+ savedInvoiceGroups.get(0).getInvoiceGroupId() +" is already finalized. Please select another Invoice Group.");
+		}
+		if (queueStatus != null && queueStatus.equals("true")) {
+			submitReportService.updateInvoiceStatusAsQueue(invoiceGroupDto.getInvoiceGroupId(), false, invoiceGroupDto.getUpdateUser(), ProcessTypeEnum.INVOICE);
+		}
+		invoiceGroupDto = preInvoiceAuditService.finalizeInvoiceGroup(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate());
+		return invoiceGroupDto;
 	}
 	
 	@RequestMapping(value = "/gtnController/generateReports", method = RequestMethod.POST, headers = "Accept=application/json")
@@ -1161,8 +1170,16 @@ public class GtnController  extends ErrorHandlingController {
 		chkPrintDate = formatter.parse(checkPrintDate);
 		this.validateDate(chkPrintDate);
 		}
-		
-	//	logger.info("gtnController -> saving Auto Fields");
+
+		List<InvoiceGroupStatusDto> invoiceStatuses = preInvoiceAuditService.checkForFinalizeAndApprovalStatus(invoiceGroupList);
+
+		boolean savedInvoiceGroups =
+				invoiceStatuses.stream().
+						anyMatch(invoiceStatus -> invoiceStatus.getIsSentToAccounting() == 1 || invoiceStatus.getIsCheckPrinted() == 1 || invoiceStatus.getIsReadyToPrint() == 1);
+
+		if (savedInvoiceGroups) {
+			throw new Exception("The Invoice GroupId "+ invoiceGroupList.get(0).getInvoiceGroupId() +" is Already Processed to check print. Please select another Invoice Group.");
+		}
 		preInvoiceAuditService.updateInvoiceGroupAutoSave(invoiceGroupList);
 		
 		//Inserting into checks print queue
@@ -1204,7 +1221,6 @@ public class GtnController  extends ErrorHandlingController {
 						logger.info("gtnController -> after setting msg in the loop");
 					}
 				}
-			
 		}		
 		
 		return "Success";
@@ -1214,109 +1230,80 @@ public class GtnController  extends ErrorHandlingController {
 	public @ResponseBody
 	String savePreinvoiceAutoFields(@RequestBody List<PreInvoiceAuditDto> invoiceGroupList) throws Exception {
 		logger.info("gtnController -> savePreinvoiceAutoFields");
-		invoiceGroupList = encodeClassList(new TypeReference<List<PreInvoiceAuditDto>>(){}, invoiceGroupList);
+		invoiceGroupList = encodeClassList(new TypeReference<List<PreInvoiceAuditDto>>() {
+		}, invoiceGroupList);
 		List<Long> invGroupIds = new ArrayList<Long>();
-		/*
-		 * String[] arrOfStr = invoiceGroupList.get(0).getInvoiceGroups().split(",") ;
-		 * String queueStatus = environment.getProperty("QUEUE_ENABLED"); boolean
-		 * isAutoMode = invoiceGroupList.get(0).getIsAutoMode().equalsIgnoreCase("Y") ?
-		 * true : false;
-	
-		Date date1 = new Date();
-		date1 = formatter.parse(formatter.format(date1));
-		System.out.println(date1.toString());
-		*/
 		DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
 		LocalDate date = LocalDate.now();
 		String invGroups = "";
-		List<PreInvoiceAuditDto> calcErrorLst = new ArrayList<PreInvoiceAuditDto>();
-		
-		for(PreInvoiceAuditDto invoiceGroupDto : invoiceGroupList) {
-			invGroups += invoiceGroupDto.getInvoiceGroupId()+",";
+		for (PreInvoiceAuditDto invoiceGroupDto : invoiceGroupList) {
+			invGroups += invoiceGroupDto.getInvoiceGroupId() + ",";
 		}
-		
+
 		invoiceGroupList.get(0).setInvoiceGroups(invGroups.replaceAll(",$", ""));
-		
-	//	logger.info("gtnController -> saving auto fields");
-		preInvoiceAuditService.updateInvoiceGroupAutoSave(invoiceGroupList);
-		
-		
-		for(PreInvoiceAuditDto preInvoiceAuditDto : invoiceGroupList) {
-			
-			/*
-			 * preInvoiceAuditDto=preInvoiceAuditService.checkNetCalcError(
-			 * preInvoiceAuditDto); if(preInvoiceAuditDto.getIsNetCalcError()==1) {
-			 * calcErrorLst.add(preInvoiceAuditDto); continue; }
-			 */
-			
-			if(preInvoiceAuditDto.getIsAutoMode().equalsIgnoreCase("Y")) {
-				
-				if (preInvoiceAuditDto.getInvoiceGroupId() == null && preInvoiceAuditDto.getCheckPrintDate() == null && preInvoiceAuditDto.getApprovalStatus() == null) {
-					throw new Exception("Invoice group or Check Print Date or approval Status is required");
-				}else if(preInvoiceAuditDto.getCheckPrintDate() != null && !preInvoiceAuditDto.getCheckPrintDate().isEmpty()) {
-					Date chkPrintDate = null;
-					chkPrintDate = formatter.parse(invoiceGroupList.get(0).getCheckPrintDate());
-					this.validateDate(chkPrintDate);
-				}else if(StringUtils.isNotEmpty(preInvoiceAuditDto.getApprovalStatus())
-						&& (preInvoiceAuditDto.getApprovalStatus().equals("1") || preInvoiceAuditDto.getApprovalStatus().equals("2"))
-						&& preInvoiceAuditDto.getCheckPrintDate()== null){
-					throw new Exception(preInvoiceAuditDto.getInvoiceGroupId()+" - Check Print Date is required for selected Approval Status");
-				}else {
-					Integer bankId = preInvoiceAuditDao.getBankIdForOfficeLoc(preInvoiceAuditDto.getOfficeId(), preInvoiceAuditDto.getEorId(), preInvoiceAuditDto.getInvoiceGroupId());
-					if(bankId == null) {
-						throw new Exception(preInvoiceAuditDto.getInvoiceGroupId()+" - Bank is not mapped to selected reacord's office location");
+
+		List<InvoiceGroupStatusDto> invoiceStatuses = preInvoiceAuditService.checkForFinalizeAndApprovalStatus(invoiceGroupList);
+
+		List<InvoiceGroupStatusDto> savedInvoiceGroups =
+				invoiceStatuses.stream().
+						filter(invoiceStatus -> invoiceStatus.getIsFinalized() == 1)
+						.collect(Collectors.toList());
+		if (!savedInvoiceGroups.isEmpty()) {
+			throw new Exception("The Invoice GroupId "+ savedInvoiceGroups.get(0).getInvoiceGroupId() +" is Already Finalized. Please select another Invoice Group.");
+		}
+
+		if (!invoiceGroupList.isEmpty()) {
+			preInvoiceAuditService.updateInvoiceGroupAutoSave(invoiceGroupList);
+
+			for (PreInvoiceAuditDto preInvoiceAuditDto : invoiceGroupList) {
+				if (preInvoiceAuditDto.getIsAutoMode().equalsIgnoreCase("Y")) {
+
+					if (preInvoiceAuditDto.getInvoiceGroupId() == null && preInvoiceAuditDto.getCheckPrintDate() == null && preInvoiceAuditDto.getApprovalStatus() == null) {
+						throw new Exception("Invoice group or Check Print Date or approval Status is required");
+					} else if (preInvoiceAuditDto.getCheckPrintDate() != null && !preInvoiceAuditDto.getCheckPrintDate().isEmpty()) {
+						Date chkPrintDate = null;
+						chkPrintDate = formatter.parse(invoiceGroupList.get(0).getCheckPrintDate());
+						this.validateDate(chkPrintDate);
+					} else if (StringUtils.isNotEmpty(preInvoiceAuditDto.getApprovalStatus())
+							&& (preInvoiceAuditDto.getApprovalStatus().equals("1") || preInvoiceAuditDto.getApprovalStatus().equals("2"))
+							&& preInvoiceAuditDto.getCheckPrintDate() == null) {
+						throw new Exception(preInvoiceAuditDto.getInvoiceGroupId() + " - Check Print Date is required for selected Approval Status");
+					} else {
+						Integer bankId = preInvoiceAuditDao.getBankIdForOfficeLoc(preInvoiceAuditDto.getOfficeId(), preInvoiceAuditDto.getEorId(), preInvoiceAuditDto.getInvoiceGroupId());
+						if (bankId == null) {
+							throw new Exception(preInvoiceAuditDto.getInvoiceGroupId() + " - Bank is not mapped to selected reacord's office location");
+						}
 					}
-				}
-				
-				/*
-				 * - Credit term is required
-				 * - Approval status = 3  
-				 *   - check print date is current date or no date required
-				 * - Approval Status = 1 or 2
-				 *   - if credit terms COD CK or COD EFT, funds received(getIsAchDebitApproved) is required. 
-				 *   - if credit terms COD ACH, funds received is not required.
-				 *   - check print date is todsay's date. 
-				*/
-				
-				if(!StringUtils.isEmpty(preInvoiceAuditDto.getCreditTerms()) 
-						&& ((date.toString().equals(preInvoiceAuditDto.getCheckPrintDate())
-								|| (StringUtils.isEmpty(preInvoiceAuditDto.getCheckPrintDate()) && preInvoiceAuditDto.getApprovalStatus().equals("3")) )
-						|| (!(((preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD CK") || preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD EFT"))  
-								&& preInvoiceAuditDto.getIsAchDebitApproved() == 0) 
-								||(preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD ACH") && preInvoiceAuditDto.getIsAchDebit()==0)) 
-								&& (preInvoiceAuditDto.getApprovalStatus().equals("1") || preInvoiceAuditDto.getApprovalStatus().equals("2"))
-								&& (date.toString().equals(preInvoiceAuditDto.getCheckPrintDate())))
-						)) {
-				//		logger.info("gtnController -> inside queue loop before updating status to QUEUE");
+
+					/*
+					 * - Credit term is required
+					 * - Approval status = 3
+					 *   - check print date is current date or no date required
+					 * - Approval Status = 1 or 2
+					 *   - if credit terms COD CK or COD EFT, funds received(getIsAchDebitApproved) is required.
+					 *   - if credit terms COD ACH, funds received is not required.
+					 *   - check print date is todsay's date.
+					 */
+
+					if (!StringUtils.isEmpty(preInvoiceAuditDto.getCreditTerms())
+							&& ((date.toString().equals(preInvoiceAuditDto.getCheckPrintDate())
+							|| (StringUtils.isEmpty(preInvoiceAuditDto.getCheckPrintDate()) && preInvoiceAuditDto.getApprovalStatus().equals("3")))
+							|| (!(((preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD CK") || preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD EFT"))
+							&& preInvoiceAuditDto.getIsAchDebitApproved() == 0)
+							|| (preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD ACH") && preInvoiceAuditDto.getIsAchDebit() == 0))
+							&& (preInvoiceAuditDto.getApprovalStatus().equals("1") || preInvoiceAuditDto.getApprovalStatus().equals("2"))
+							&& (date.toString().equals(preInvoiceAuditDto.getCheckPrintDate())))
+					)) {
+						logger.info("gtnController -> inside queue loop before updating status to QUEUE");
 						invGroupIds.add(preInvoiceAuditDto.getInvoiceGroupId());
-						/*try {
-							logger.info("gtnController -> Check Invoice Group Pre GTN Error Message");
-							String result = invoiceService.checkInvoiceGroupPreGtnErrorMessage(preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getEorId());
-							if(result != null && !result.isEmpty()) {
-								logger.info("gtnController -> Insert Pre GTN Error Message");
-								gtnCalculationService.saveInvoiceLog(preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getUpdateUser(),  "SavePreGTNErrorMessage");
-								invoiceService.saveInvoiceMessage(preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getUpdateUser(), null, result);
-								logger.info("gtnController -> Request wait for 5 minutes ");
-								    TimeUnit.MINUTES.sleep(5);
-								logger.info("gtnController -> Resume Request after 5 minutes ");
-							}
-						} catch (Exception e) {
-							logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-						}*/
 						submitReportService.updateInvoiceStatusAsQueue(invGroupIds, false, invoiceGroupList.get(0).getUpdateUser(), ProcessTypeEnum.INVOICE);
 						invGroupIds.clear();
-						gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, preInvoiceAuditDto.getInvoiceGroupId()+"", "");
+						gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, preInvoiceAuditDto.getInvoiceGroupId() + "", "");
 						logger.info("gtnController -> after setting msg in the loop");
 					}
 				}
-			}	
-			/*
-			 * if(calcErrorLst.size()>0) { String msg=""; for(PreInvoiceAuditDto obj :
-			 * calcErrorLst) { msg=msg.concat("Batch "+obj.getBatchList()
-			 * +" has net calc error(s) and cannot be finalized."+"\n"); } throw new
-			 * Exception(msg); }
-			 */
-		
+			}
+		}
 		return "Success";
 	}
 	private void validateDate(Date date) throws Exception {

@@ -2577,9 +2577,12 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
                 //view.destroy();
             },
             failure : function(response) {
-                if (response.responseText) {
-                    Ext.Msg.alert('Error', 'Failed to save Auto fileds.');
-                }
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+					me.onRefreshBtnClick();
+				}else{
+					Ext.Msg.alert('Error', 'Failed to save Auto fields.');
+				}
             }
         });
     },

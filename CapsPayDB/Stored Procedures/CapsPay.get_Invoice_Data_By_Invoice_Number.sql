@@ -49,8 +49,12 @@ BEGIN
         errors INT NULL,
 		userId VARCHAR(30),
 		payDate DATE,
-		warnings INT NULL
-		 
+		warnings INT NULL,
+		IsFinalized BIT NULL,
+		IsSentToAccounting BIT NULL,
+		isCheckPrinted BIT NULL,
+		isReadyToPrint BIT NULL,
+		approvalStatus tinyint NULL
     );
 
     INSERT INTO #invoicegroupdetails
@@ -73,7 +77,12 @@ BEGIN
         errors,
 		userId,
 		payDate,		
-		warnings
+		warnings,
+		IsFinalized,
+		IsSentToAccounting,
+		isCheckPrinted,
+		isReadyToPrint,
+		approvalStatus
     )
     SELECT DISTINCT ig.Invoice_Group_Id AS invoiceGroupId,
            IIF(ig.Status = 'Processed',
@@ -107,7 +116,12 @@ BEGIN
            0 AS errors,
 		   sysuser.User_Id AS userId,
 		   ig.Pay_Date AS payDate,
-		   0 AS warnings
+		   0 AS warnings,
+		   ISNULL(ig.Is_Finalized, 0) AS isFinalized,
+		   ISNULL(ig.Is_Sent_To_Accounting,0) AS isSentToAccounting,
+		   ISNULL(ig.Is_Checks_Printed,0) AS isCheckPrinted,
+		   ISNULL(ig.Is_Ready_To_Print,0) AS isReadyToPrint,
+		   ISNULL(ig.Approval_Status, 0) AS approvalStatus
     FROM CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
 	JOIN #tmp_Invoice_group filters ON ig.Invoice_Group_Id=filters.Invoice_group
 	left JOIN CapsPay.Sys_Security_User sysuser ON sysuser.Security_User_Id = ig.Updated_By
@@ -181,7 +195,12 @@ BEGIN
 		   ISNULL(ig.payDate,'') AS payDate,
 		   ISNULL(inv.Credit_Terms,'') AS creditTerms,
 		   ISNULL(ig.warnings ,0) AS warnings,
-		   pb.Batch_Id AS batchId
+		   pb.Batch_Id AS batchId,
+		   ig.isFinalized,
+		   ig.isSentToAccounting,
+		   ig.isCheckPrinted,
+		   ig.isReadyToPrint,
+		   ig.approvalStatus
     FROM #invoicegroupdetails ig
         JOIN CapsPay.Pr_Invoice inv WITH (NOLOCK)
             ON inv.Invoice_Group_Id = ig.invoiceGroupId
