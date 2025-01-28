@@ -647,6 +647,7 @@ public class ExternalController extends ErrorHandlingController {
         ObjectMapper mapper = new ObjectMapper();
         Long lastPayrollInputId = null;
         Boolean isDataMigration = eorEmployeeDataDto.getIsDataMigration();
+        Integer employeeTypeId = null;
 
         payrollInput.setPayrollInput(mapper.writeValueAsString(eorEmployeeDataDto));
         payrollInput.setPayrollInputSource(eorEmployeeDataDto.getSource());
@@ -684,10 +685,15 @@ public class ExternalController extends ErrorHandlingController {
             if (StringUtils.isBlank(eorEmployeeDataDto.getSource())) {
                 throw new Exception("Source can not be null");
             }
-            Integer employeeTypeId = EmployeeType.getEmployeeTypeId(eorEmployeeDataDto.getEmployeeType());
-            if (!(CommonUtil.nullCheck(eorEmployeeDataDto.getEmployeeTypeId()) == CommonUtil.nullCheck(employeeTypeId))) {
-                throw new Exception("'EmployeeType' is not matching");
+
+            if(!"".equals(CommonUtil.nullCheck(eorEmployeeDataDto.getEmployeeType()))){
+                employeeTypeId = EmployeeType.getEmployeeTypeId(eorEmployeeDataDto.getEmployeeType());
+
+                if (CommonUtil.nullCheck(eorEmployeeDataDto.getEmployeeTypeId()) != CommonUtil.nullCheck(employeeTypeId)) {
+                    throw new Exception("'EmployeeType' is not matching");
+                }
             }
+
             if (eorEmployeeDataDto.getSource().equals("MYCNC")) {
                 eorEmployeeDataDto.setPermanentAddressIsLatest(1);
                 eorEmployeeDataDto.setMailingAddressIsLatest(0);
