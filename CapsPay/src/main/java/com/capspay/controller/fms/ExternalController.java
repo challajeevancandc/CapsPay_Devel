@@ -1996,7 +1996,7 @@ public class ExternalController extends ErrorHandlingController {
         payrollInput.setIsProcessed(0);
         payrollInput.setClientId(clientId);
         payrollInput.setProjectId(projectId);
-        payrollInput.setBatchId(CommonUtil.nullCheck(batchId) != "" ? Long.valueOf(batchId) : null);
+        payrollInput.setBatchId(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(batchId)) ? null : Long.valueOf(batchId));
         payrollInput.setSsn(ssn != null ? ssn.length() >9 ? ssn.substring(0, 9) : ssn : null);
 
         // Saving to Payroll_Input Table
@@ -2106,7 +2106,7 @@ public class ExternalController extends ErrorHandlingController {
         payrollInput.setIsProcessed(0);
         payrollInput.setClientId(clientId);
         payrollInput.setProjectId(projectId);
-        payrollInput.setBatchId(CommonUtil.nullCheck(batchId) != "" ? Long.valueOf(batchId) : null);
+        payrollInput.setBatchId(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(batchId)) ? null : Long.valueOf(batchId));
         payrollInput.setSsn(ssn != null ? ssn.length() >9 ? ssn.substring(0, 9) : ssn : null);
         payrollInput.setEorEmployeeId(eorEmployeeId);
         payrollInput.setEorEmployeeMasterId(eorEmployeeMasterId);
