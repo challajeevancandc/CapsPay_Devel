@@ -3792,7 +3792,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						message.append("\n\t ").append(attachementDto.getFileName());
 					} else {
 						if ("btnExportPayrollUploads".equalsIgnoreCase(job.getRequestFrom())) {
-							attachementDto.setFileName(invoiceList.get(0) + ".xls");
+							attachementDto.setFileName(invoiceList.get(0) + ".csv");
 						} else {
 							attachementDto.setFileName(invoiceList.get(0) + ".pdf");
 						}
