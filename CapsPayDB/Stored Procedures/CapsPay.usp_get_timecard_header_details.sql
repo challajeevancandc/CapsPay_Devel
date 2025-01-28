@@ -19,18 +19,18 @@ AS
 
     BEGIN
         DECLARE @temp INT = 0;
-        DECLARE @isGarnishmentExists BIT;
+        DECLARE @isGarnishmentExists BIT=0;
         IF OBJECT_ID('tempdb..#tmp_emp_details') IS NOT NULL
             DROP TABLE #tmp_emp_details;
 
             
-        SELECT @isGarnishmentExists = 1
+        /*SELECT @isGarnishmentExists = 1
               WHERE  EXISTS(SELECT  1
               FROM   capspay.Eo_Eor_Employee_Garnishment empgarn 
               WHERE  empgarn.Eor_Employee_Id = @P_Eor_Employee_Id
                      AND empgarn.Is_Active = 1
                      AND empgarn.Effective_Date <= GETDATE()
-                     AND empgarn.Is_Deleted = 0) 
+                     AND empgarn.Is_Deleted = 0) */
 
         IF @P_Eor_Employee_Id > 1
             AND ISNULL(@P_Eor_Employee_Id, 0) != 0
