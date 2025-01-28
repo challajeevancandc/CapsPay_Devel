@@ -2,7 +2,7 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE TABLE [HIST].[Eo_Eor_Loan_Out_Corp_State_1]
+CREATE TABLE [HIST].[Eo_Eor_Loan_Out_Corp_State]
     (
         [Eor_Loan_Out_Corp_State_Id] [INT]          NULL,
         [Eor_Loan_Out_Corp_Id]       [INT]          NULL,
