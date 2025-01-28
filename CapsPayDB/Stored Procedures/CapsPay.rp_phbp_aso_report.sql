@@ -26,7 +26,7 @@ CREATE PROCEDURE [CapsPay].[rp_phbp_aso_report] @P_Office_Id          INT,
 -- User running report
 AS
   BEGIN
-      SET NOCOUNT ON;
+      SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
       DECLARE @Swgv_Username VARCHAR(8000);
@@ -301,8 +301,7 @@ AS
            am_creportuser VARCHAR(50),
            am_ccompany    VARCHAR(50),
            am_ctitle      VARCHAR(50),
-           paramstr       VARCHAR(Max),
-		   fringe_rate    DECIMAL(16, 6)
+           paramstr       VARCHAR(Max)
         );
 
       IF @P_Eor_Id IS NULL
@@ -337,8 +336,7 @@ AS
                    am_creportuser,
                    am_ccompany,
                    am_ctitle,
-                   paramstr,
-				   fringe_rate
+                   paramstr
             FROM   #tfinal;
 
             RETURN;
@@ -693,8 +691,7 @@ AS
            hourly_pay_rate      DECIMAL(16, 4),
            fringe_hours         DECIMAL(16, 2),
            fringe_amount        DECIMAL(16, 2),
-           fring_sub_type       VARCHAR(50),
-		   fringe_rate          DECIMAL(16, 6)
+           fring_sub_type       VARCHAR(50)
         );
 
       INSERT INTO #tmpfringe
@@ -713,8 +710,7 @@ AS
                    hourly_pay_rate,
                    fringe_hours,
                    fringe_amount,
-                   fring_sub_type,
-				   fringe_rate)
+                   fring_sub_type)
       SELECT     #tmpkeys.idpay_sheet,
                  CASE
                    WHEN @P_Is_Show_Adjustment >= 1 THEN
@@ -735,8 +731,7 @@ AS
                  SUM(tcDay.hourly_pay_rate),
                  SUM(isnull(tcDay.g_pension_hours, 0)) AS fringe_hours,
                  SUM(isnull(tcf.fringe_amount, 0)) AS fringe_amount,
-                 MAX(frType.fringe_sub_type),
-				 tcf.Fringe_Rate
+                 MAX(frType.fringe_sub_type)
       FROM       #tmpkeys
       INNER JOIN Capspay.Ps_Pay_Sheet ps ON #tmpkeys.idpay_sheet = ps.pay_sheet_id
                                             AND ps.is_deleted = 0
@@ -766,8 +761,7 @@ AS
           ELSE
             0
         END,
-        #tmpkeys.idscheduleoccupation,
-		tcf.Fringe_Rate;
+        #tmpkeys.idscheduleoccupation;
 
       CREATE TABLE #tworking
         (
@@ -954,8 +948,7 @@ AS
                    am_creportuser,
                    am_ccompany,
                    am_ctitle,
-                   paramstr,
-				   fringe_rate)
+                   paramstr)
       SELECT     tw.ccustno,
                  tw.cempno,
                  tw.cfname,
@@ -989,12 +982,11 @@ AS
                  am_creportuser,
                  am_ccompany,
                  am_ctitle,
-                 paramstr,
-				 tf.fringe_rate
+                 paramstr
       FROM       #tworking tw
       INNER JOIN #tmpgross td ON tw.idpay_sheet = td.idpay_sheet
                                  AND tw.is_negative = td.is_negative
-      inner JOIN #tmpfringe tf ON td.idpay_sheet = tf.idpay_sheet
+      INNER JOIN #tmpfringe tf ON td.idpay_sheet = tf.idpay_sheet
                                   AND td.idscheduleoccupation = tf.idscheduleoccupation
                                   AND td.is_negative = tf.is_negative;
 
@@ -1031,8 +1023,7 @@ AS
              am_creportuser,
              am_ccompany,
              am_ctitle,
-             paramstr,
-			 fringe_rate
+             paramstr
       FROM   #tfinal
       ORDER  BY
         CASE
