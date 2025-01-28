@@ -403,6 +403,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					String locationStateCode = locationGrossDetail.getLocationCode().substring(0, 2);
 					if ((locationStateCode.equals("53") && gtnData.getEorId() == 1) || (gtnData.getResStateCode().equals("53") && gtnData.getEorId() == 3)) {
 						ArrayList<JurisdictionCalculation> steCalcs = ste.getJurisdictionCalculations();
+						WageType wageTypeReg = new WageType("REGULAR", 100);
 						for (int i = 0; i < steCalcs.size(); i++) {
 							/*
 							 * System.out.println("Jurisdiction Calc for WA FLI --" +
@@ -412,9 +413,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							 * steCalcs.get(i).getTax());
 							 */
 
-							if(!steCalcs.get(i).getUniqueTaxID().equals("08-000-0000-ER_FLI-000") && !steCalcs.get(i).getUniqueTaxID().equals("08-000-0000-FLI-000")){
-								ste.getJurisdictionCalculation(steCalcs.get(i).getUniqueTaxID(), steCalcs.get(i).getWageType());
-							}
+							ste.getJurisdictionCalculation(steCalcs.get(i).getUniqueTaxID(), steCalcs.get(i).getWageType()!=null?steCalcs.get(i).getWageType():wageTypeReg);
 						}
 					}
 				}
