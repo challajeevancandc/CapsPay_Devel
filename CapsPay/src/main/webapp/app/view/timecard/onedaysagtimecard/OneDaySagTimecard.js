@@ -928,6 +928,13 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 						hidden : true,
 						reference : 'w4InfoButton',
 						handler : 'onW4InfoBtnClick'
+					}, {
+						xtype : 'button',
+						text : 'EOR-Emp',
+						reference : 'eorEmpButton',
+						handler : 'onEOREmpBtnClick',
+						hidden : true,
+						margin : '0 0 0 5'
 					}]
 				}, {
 					xtype : 'fieldcontainer',
