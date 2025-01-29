@@ -217,7 +217,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					//new batch row was inserted, now copy details
 					this.batchDao.copyBatch(batchDto.getBatchId(), batchDto.getBatchIdTo(), batchDto.getUpdateUser());
 					// Updating Paid gross calculation for the new batch
-					List<TimecardDiffTotalDto> timecardDiffTotalList = this.batchDao.getRoudingGrossDetails(batchDto.getBatchIdTo(), batchDto.getUpdateUser());
+					/*List<TimecardDiffTotalDto> timecardDiffTotalList = this.batchDao.getRoudingGrossDetails(batchDto.getBatchIdTo(), batchDto.getUpdateUser());
 					for (TimecardDiffTotalDto objIter : timecardDiffTotalList) {
 						if (objIter.getTotalDiff().compareTo(BigDecimal.ZERO) != 0) {
 							TimecardGross timecardGross = commonDao.getEntityById(TimecardGross.class, objIter.getTimecardGrossId());
@@ -231,7 +231,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 							commonDao.saveAPILog("saveOrUpdateBatch", "saveOrUpdateBatch", "Updating G_gross for the TimecardGross Id : "+objIter.getTimecardGrossId(), batchDto.getUpdateUser() + "");
 							hourTimecardDao.saveOrUpdateTimecardGross(timecardGross);
 						}
-					}
+					}*/
 
 				} else {
 					batchDto.setUpdateCount(-1);
