@@ -95,7 +95,7 @@ SELECT  tcg.Timecard_Gross_Id
 ,tcg.Location_Id
 ,tcg.Is_Split
 ,tcg.Is_Pay_Type_Sick_Time_Accrual
-,ISNULL(tcg.is_worked_hours.0) AS is_worked_hours
+,ISNULL(tcg.is_worked_hours,0) AS is_worked_hours
 ,tcg.G_Pension_Gross
 ,tcg.G_Pension_Units
 ,tcg.Is_Cfwt_Exempt
