@@ -1942,7 +1942,6 @@ onSaveAutoClick : function() {
 					store.getAt(index).set('isNetCalcError', isNetCalcError);
 					store.getAt(index).set('isInvoiceTotalMismatch', isInvoiceTotalMismatch);
 					store.getAt(index).set('errors', errors);
-					store.getAt(index).set('warnings', warnings);
 					store.getAt(index).set('isFinalized', isFinalized);
 					store.getAt(index).commit();
 					if (isFinalized == 1) {
