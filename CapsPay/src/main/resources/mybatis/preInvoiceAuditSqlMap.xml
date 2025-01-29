@@ -274,7 +274,7 @@
 		   ISNULL(ig.Is_Checks_Printed,0) AS isCheckPrinted,
 		   ISNULL(ig.Is_Ready_To_Print,0) AS isReadyToPrint,
 		   ISNULL(ig.Is_Finalized, 0) AS isFinalized,
-		   ISNULL(ig.Approval_Status, 0) AS approvalStatus)
+		   ISNULL(ig.Approval_Status, 0) AS approvalStatus
 		FROM CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
 		WHERE ig.invoice_group_id IN (${invoiceGroupIds});
 	</select>
