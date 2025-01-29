@@ -13,6 +13,7 @@ import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.timecard.HtgCalculationDao;
 import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.combo.HireLocationComboDto;
+import com.capspay.dto.combo.TCWorkStatusComboDto;
 import com.capspay.dto.common.ClientCOIDetailsDto;
 import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.common.MessageDto;
@@ -51,6 +52,7 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.htg.HtgService;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.security.UserService;
+import com.capspay.service.system.WorkStatusService;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.TimecardComputeService;
@@ -79,6 +81,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -168,6 +171,12 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 	@Autowired
 	private BatchService batchService;
+
+	@Autowired
+	private ProjectDao projectDao;
+
+	@Autowired
+	private WorkStatusService workStatusService;
 
 	@Override
 	public CrewTimecardHeaderDto getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId,
@@ -544,8 +553,40 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			}else{
 				crewTimecardDto.setIsDeductionCalculated(0);
 			}
-
 			/*Carried JS Validation - End*/
+			List<TCWorkStatusComboDto> result = null;
+			List<CrewTimecardDayDto> dayList = crewTimecardDto.getTimecardDayList();
+			Boolean isExcuted = false;
+
+			for(int i = 0; i < dayList.size(); i++){
+				if("".equalsIgnoreCase(CommonUtil.nullCheck(dayList.get(i).getWorkStatusDescription()))
+						&& CommonUtil.nullCheck(dayList.get(i).getTimeOut()) != BigDecimal.ZERO.setScale(2)) {
+					if (!isExcuted){
+						String contractType = projectDao.getContractTypeByProjectId(crewTimecardDto.getProjectId());
+						List<TCWorkStatusComboDto> workStatusComboList = workStatusService.getWorkStatusComboListByUnionId(contractType, CommonUtil.nullCheck(crewTimecardDto.getUnionId()), 1);
+
+						if(!workStatusComboList.isEmpty()){
+							List<TCWorkStatusComboDto> filteredList = workStatusComboList.stream()
+									.filter(dto -> "WORK".equalsIgnoreCase(dto.getWorkStatus()))
+									.sorted(Comparator.comparingInt(TCWorkStatusComboDto::getWorkStatusOrder))
+									.collect(Collectors.toList());
+
+							if(!filteredList.isEmpty()){
+								int lowestOrder = filteredList.isEmpty() ? Integer.MAX_VALUE : filteredList.get(0).getWorkStatusOrder();
+
+								result = filteredList.stream()
+										.filter(dto -> dto.getWorkStatusOrder() == lowestOrder)
+										.collect(Collectors.toList());
+							}
+						}
+						isExcuted = true;
+					}
+					if(!result.isEmpty()){
+						dayList.get(i).setWorkStatus(result.get(0).getWorkStatus());
+						dayList.get(i).setWorkStatusDescription(result.get(0).getWorkStatusDescription());
+					}
+				}
+			}
 
 			if (crewTimecardDto.getIsHomeState() == 1) {
 				HomeStateDto homeState = new HomeStateDto();
