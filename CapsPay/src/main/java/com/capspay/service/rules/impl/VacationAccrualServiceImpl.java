@@ -57,6 +57,8 @@ public class VacationAccrualServiceImpl extends ConcurrencyControllServiceUtilit
 		if(vacationAccrualEmployee.getVacationAccrualEmployeeId() != null){
 			VacationAccrualEmployee emp = commonDao.getEntityById(VacationAccrualEmployee.class,vacationAccrualEmployee.getVacationAccrualEmployeeId());
 			emp.setIsExcludeFromCalculation(vacationAccrualEmployee.getIsExcludeFromCalculation());
+			emp.setIsFrontLoaded(vacationAccrualEmployee.getIsFrontLoaded());
+			emp.setFrontLoadHours(vacationAccrualEmployee.getFrontLoadHours());
 			return vacationAccrualDao.saveVacationAccrualEmployee(emp);
 		}else{
 			vacationAccrualEmployee.setWorkedHours(vacationAccrualEmployee.getWorkedHours()==null?0.00:vacationAccrualEmployee.getWorkedHours());

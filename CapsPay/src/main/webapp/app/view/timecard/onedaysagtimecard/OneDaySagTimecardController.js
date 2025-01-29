@@ -611,6 +611,10 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 			me.lookupReference('integrationFeeField').hide();
 		}
 
+		if(Helper.isInternalUser()){
+			me.lookupReference('eorEmpButton').show();
+		}
+
 	},
 
 	showTotals : function() {
@@ -1475,6 +1479,32 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 			me.lookupReference('grossAddButton').enable();
 			if(countValue == -0.25)me.lookupReference('grossSubButton').disable();
 		}	
+	},
+
+	onEOREmpBtnClick : function(btn) {
+		var me = this;
+		var eorEmployeeId = me.lookupReference('eorEmployeeIdField').getValue();
+		var ssn = me.lookupReference('ssnField').getValue();
+		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
+		if (eorEmployeeId && eorEmployeeId != 0) {
+			// get the tabitem and remove it from tabpanel after eor change
+			var employeeTab = Ext.ComponentQuery.query('eor-eoremployee', tabPanel)[0];
+			if (employeeTab != undefined) {
+				tabPanel.remove(employeeTab);
+			}
+			// To opens Eor Employee screen
+			Helper.showScreen("EOR Employee", "EOR Employee", "table-icon", 'eor-eoremployee', me, false, eorEmployeeId);
+			var employeeInquiryView = Ext.ComponentQuery.query('eor-eoremployee')[0];
+			var employeeInquiryViewController = employeeInquiryView.getController();
+			employeeInquiryViewController.lookupReference('txtEorEmployeeId').setValue(eorEmployeeId);
+			employeeInquiryViewController.lookupReference('txtSSN').setValue(ssn);
+			employeeInquiryViewController.loadEorEmployeeData();
+			employeeInquiryViewController.loadEorEmployeeDataNoteTabList();
+			employeeInquiryViewController.lookupReference('empSearchCombo').setValue('SSN');
+			employeeInquiryViewController.lookupReference('txtSSN').focus();
+		} else {
+			Helper.showMessage('No Employee', 'No EOR Employee found with this SSN ' + me.lookupReference('ssnField').getValue() + '.', null, Ext.MessageBox.ERROR);
+		}
 	}
 
 });
