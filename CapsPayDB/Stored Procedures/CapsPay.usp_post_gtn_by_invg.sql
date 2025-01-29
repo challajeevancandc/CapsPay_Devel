@@ -193,7 +193,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                                   tcg.is_taxable,
                                   tcg.is_compable,
                                   tcg.is_feesable,
-								  tcg.is_worked_hours,
+								  tcg.is_worked_hours AS is_worked_hours,
 								  ISNULL(proj.Is_Exclude_From_WComp_Validation, 0) AS isExcludeFromWCompValidation
                        FROM       Capspay.Tc_Timecard_Header tch ( NOLOCK )
                        INNER JOIN Capspay.Tc_Timecard_Day tcd ( NOLOCK ) ON tcd.timecard_header_id = tch.timecard_header_id
@@ -225,7 +225,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                                   tcg.is_taxable,
                                   tcg.is_compable,
                                   tcg.is_feesable,
-								  tcg.is_worked_hours,
+								  tcg.is_worked_hours AS is_worked_hours,
 								  ISNULL(proj.Is_Exclude_From_WComp_Validation, 0) AS isExcludeFromWCompValidation
                        FROM       Capspay.Tc_Timecard_Header tch ( NOLOCK )
                        INNER JOIN CapsPay.vw_tc_timecard_gross tcg ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
@@ -257,7 +257,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                                   tce.is_taxable,
                                   tce.is_compable AS is_compable,
                                   tce.is_feesable AS is_feesable,
-								  tce.is_worked_hours,
+								  tce.is_worked_hours AS is_worked_hours,
 								  ISNULL(proj.Is_Exclude_From_WComp_Validation, 0) AS isExcludeFromWCompValidation
                        FROM       Capspay.Tc_Timecard_Header tch ( NOLOCK )
                        INNER JOIN CapsPay.vw_tc_expense tce ( NOLOCK ) ON tce.timecard_header_id = tch.timecard_header_id
@@ -287,7 +287,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                                    is_taxable AS is_taxable,
                                    is_compable AS is_compable,
                                    is_feesable AS is_feesable,
-								   tco.is_worked_hours,
+								   tco.is_worked_hours AS is_worked_hours,
 								   ISNULL(proj.Is_Exclude_From_WComp_Validation, 0) AS isExcludeFromWCompValidation
                         FROM       Capspay.Tc_Timecard_Header tch ( NOLOCK )
                         INNER JOIN CapsPay.vw_Tc_Other_Pay tco ( NOLOCK ) ON tco.timecard_header_id = tch.timecard_header_id
