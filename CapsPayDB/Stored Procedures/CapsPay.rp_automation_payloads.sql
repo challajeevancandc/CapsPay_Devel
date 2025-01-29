@@ -254,7 +254,14 @@ AS
                     isLOISignature    BIT,
                     isIRSReceived     BIT,
                     is1065TRFReceived BIT,
-                    comments          VARCHAR(20)
+                    comments          VARCHAR(2000),
+                    corpName          VARCHAR(200),
+                    fedId             VARCHAR(50),
+                    address1          VARCHAR(200),
+                    city              VARCHAR(50),
+                    state             VARCHAR(50),
+                    zip               VARCHAR(50),
+                    country           VARCHAR(50)
                 );
 
             DROP TABLE IF EXISTS #dd;
@@ -422,7 +429,7 @@ AS
                                                         state VARCHAR(10) '$.state',
                                                         country VARCHAR(20) '$.country',
                                                         zip VARCHAR(10) '$.zip',
-                                                        isReviewRequired BIT '$.zip',
+                                                        isReviewRequired BIT '$.isReviewRequired',
                                                         isSkipped BIT '$.isSkipped',
                                                         isValidSignature BIT '$.isValidSignature'
                                                     ) AS i9;
@@ -458,7 +465,7 @@ AS
                                           citizenStatus, ',', CONVERT(VARCHAR(5), employeeTypeId), ',', employeeType,
                                           ',', CONVERT(VARCHAR(100), nraExpiryDate), ',',
                                           CONVERT(VARCHAR(100), birthDate), ',', CONVERT(VARCHAR(100), eorHireDate),
-                                          email, ',', phone1, ',', phone2, ',', source, ',',
+                                          ',', email, ',', phone1, ',', phone2, ',', source, ',',
                                           CONVERT(VARCHAR(5), isCompletedI9Received), ',', addressLine1, ',',
                                           addressLine2, ',', city, ',', state, ',', country, ',', zip, ',',
                                           CONVERT(VARCHAR(100), isReviewRequired), ',',
@@ -623,30 +630,30 @@ AS
                              BEGIN
                                  SELECT
                                      CONCAT(
-                                               'Eor ID ', ',', 'Employee TypeId', ',', 'Filing Status', ',',
-                                               'Extra Withholding', ',', 'Is Multiple Jobs', ',', 'Dependent Amounts',
-                                               ',', 'Other Income', ',', 'Deductions', ',', 'Employee Type', ',',
-                                               'Is Fwt Exempt', ',', 'Exempt Expiry', ',', 'Update User', ',',
-                                               'Source', ',', 'SSN', ',', 'Last Name', ',', 'First Name', ',',
-                                               'Middle Initial', ',', 'Address Line1', ',', 'City', ',', 'State', ',',
-                                               'Country', ',', 'Zip', ',', 'Is Review Required', ',', 'Is Skipped'
+                                               'SSN', ',', 'Last Name', ',', 'First Name', ',', 'Middle Initial', ',',
+                                               'Address Line1', ',', 'City', ',', 'State', ',', 'Country', ',', 'Zip',
+                                               ',', 'Is Review Required', ',', 'Is Skipped', 'Eor ID ', ',',
+                                               'Employee TypeId', ',', 'Filing Status', ',', 'Extra Withholding', ',',
+                                               'Is Multiple Jobs', ',', 'Dependent Amounts', ',', 'Other Income', ',',
+                                               'Deductions', ',', 'Employee Type', ',', 'Is Fwt Exempt', ',',
+                                               'Exempt Expiry', ',', 'Update User', ',', 'Source'
                                            )
                                  UNION ALL
                                  SELECT
                                      CONCAT(
-                                               CONVERT(VARCHAR(5), eorId), ',', CONVERT(VARCHAR(5), employeeTypeId),
-                                               ',', filingStatus, ',', CONVERT(VARCHAR(100), extraWithholding), ',',
-                                               CONVERT(VARCHAR(100), isMultipleJobs), ',',
-                                               CONVERT(VARCHAR(100), dependentAmounts), ',',
-                                               CONVERT(VARCHAR(100), otherIncome), ',',
-                                               CONVERT(VARCHAR(100), deductions), ',', employeeType, '', isFwtExempt,
-                                               '', exemptExpiry, ',', updateUser, ',', source, ',',
                                                IIF(@P_Is_Show_Full_SSN = 1,
                                                    ssn,
                                                    CONCAT('xxx-xx-', SUBSTRING(ssn, 6, 4))), ',', lastName, ',',
                                                firstName, ',', middleInitial, ',', addressLine1, ',', city, ',', state,
                                                ',', country, ',', zip, ',', CONVERT(VARCHAR(5), isReviewRequired), ',',
-                                               CONVERT(VARCHAR(5), isSkipped)
+                                               CONVERT(VARCHAR(5), isSkipped), ',', CONVERT(VARCHAR(5), eorId), ',',
+                                               CONVERT(VARCHAR(5), employeeTypeId), ',', filingStatus, ',',
+                                               CONVERT(VARCHAR(100), extraWithholding), ',',
+                                               CONVERT(VARCHAR(100), isMultipleJobs), ',',
+                                               CONVERT(VARCHAR(100), dependentAmounts), ',',
+                                               CONVERT(VARCHAR(100), otherIncome), ',',
+                                               CONVERT(VARCHAR(100), deductions), ',', employeeType, '', isFwtExempt,
+                                               '', exemptExpiry, ',', updateUser, ',', source
                                            )
                                  FROM
                                      #w4 t;
@@ -654,6 +661,17 @@ AS
                          ELSE
                              BEGIN
                                  SELECT
+                                     IIF(@P_Is_Show_Full_SSN = 1, ssn, CONCAT('xxx-xx-', SUBSTRING(ssn, 6, 4))) AS 'SSN',
+                                     lastName                                                                   AS 'Last Name',
+                                     firstName                                                                  AS 'First Name',
+                                     middleInitial                                                              'Middle Initial',
+                                     addressLine1                                                               'Address Line1',
+                                     city                                                                       AS 'City',
+                                     state                                                                      AS 'State',
+                                     country                                                                    AS 'Country',
+                                     zip                                                                        AS 'Zip',
+                                     isReviewRequired                                                           AS 'Is Review Required',
+                                     isSkipped                                                                  AS 'Is Skipped',
                                      eorId                                                                      AS 'EOR ID',
                                      employeeTypeId                                                             AS 'Employee TypeId',
                                      filingStatus                                                               AS 'Filing Status',
@@ -666,18 +684,7 @@ AS
                                      isFwtExempt                                                                AS 'Is Fwt Exempt',
                                      exemptExpiry                                                               AS 'Exempt Expiry',
                                      updateUser                                                                 AS 'Update User',
-                                     source                                                                     AS 'Source',
-                                     IIF(@P_Is_Show_Full_SSN = 1, ssn, CONCAT('xxx-xx-', SUBSTRING(ssn, 6, 4))) AS 'SSN',
-                                     lastName                                                                   AS 'Last Name',
-                                     firstName                                                                  AS 'First Name',
-                                     middleInitial                                                              'Middle Initial',
-                                     addressLine1                                                               'Address Line1',
-                                     city                                                                       AS 'City',
-                                     state                                                                      AS 'State',
-                                     country                                                                    AS 'Country',
-                                     zip                                                                        AS 'Zip',
-                                     isReviewRequired                                                           AS 'Is Review Required',
-                                     isSkipped                                                                  AS 'Is Skipped'
+                                     source                                                                     AS 'Source'
                                  FROM
                                      #w4 t;
                              END;
@@ -720,7 +727,14 @@ AS
                                          isLOISignature,
                                          isIRSReceived,
                                          is1065TRFReceived,
-                                         comments
+                                         comments,
+                                         corpName,
+                                         fedId,
+                                         address1,
+                                         city,
+                                         state,
+                                         zip,
+                                         country
                                      )
                                              SELECT
                                                  eorId,
@@ -741,12 +755,20 @@ AS
                                                  isLOISignature,
                                                  isIRSReceived,
                                                  is1065TRFReceived,
-                                                 comments
+                                                 comments,
+                                                 corpName,
+                                                 fedId,
+                                                 address1,
+                                                 city,
+                                                 state,
+                                                 zip,
+                                                 country
                                              FROM
                                                  OPENJSON(@json)
                                                      WITH
                                                          (
-                                                             w9FormDto NVARCHAR(MAX) '$.w9FormDto' AS JSON
+                                                             w9FormDto NVARCHAR(MAX) '$.w9FormDto' AS JSON,
+                                                             onboardingEorEmployeeCorporationDto NVARCHAR(MAX) '$.onboardingEorEmployeeCorporationDto' AS JSON
                                                          )
                                                  CROSS APPLY
                                                  OPENJSON(w9FormDto)
@@ -770,10 +792,20 @@ AS
                                                              isLOISignature BIT '$.isLOISignature',
                                                              isIRSReceived BIT '$.isIRSReceived',
                                                              is1065TRFReceived BIT '$.is1065TRFReceived',
-                                                             comments VARCHAR(20) '$.comments'
+                                                             comments VARCHAR(2000) '$.comments'
+                                                         )
+                                                 CROSS APPLY
+                                                 OPENJSON(onboardingEorEmployeeCorporationDto)
+                                                     WITH
+                                                         (
+                                                             corpName VARCHAR(200) '$.corpName',
+                                                             fedId VARCHAR(50) '$.fedId',
+                                                             address1 VARCHAR(200) '$.address1',
+                                                             city VARCHAR(50) '$.city',
+                                                             state VARCHAR(50) '$.state',
+                                                             zip VARCHAR(50) '$.zip',
+                                                             country VARCHAR(50) '$.country'
                                                          ) AS w9;
-
-
                                  SET @json = NULL;
                                  SET @i = @i + 1;
 
@@ -787,7 +819,9 @@ AS
                                                'Employee Type', ',', 'CorpType Combined', ',', 'Update User', ',',
                                                'Source', ',', 'Is Review Required', ',', 'Is Skipped', ',',
                                                'Is Valid Signature', ',', 'Is LOI Received', ',', 'Is LOI Signature',
-                                               ',', 'Is IRS Received', ',', 'Is 1065TRF Received', ',', 'Comments'
+                                               ',', 'Is IRS Received', ',', 'Is 1065TRF Received', ',', 'Comments',
+                                               'Corp Name', ',', 'Fed Id', ',', 'Address1', ',', 'City', ',', 'State',
+                                               ',', 'Zip', ',', 'Country'
                                            )
                                  UNION ALL
                                  SELECT
@@ -804,7 +838,8 @@ AS
                                                CONVERT(VARCHAR(5), isLOIReceived), ',',
                                                CONVERT(VARCHAR(5), isLOISignature), ',',
                                                CONVERT(VARCHAR(5), isIRSReceived), ',',
-                                               CONVERT(VARCHAR(5), is1065TRFReceived), ',', comments
+                                               CONVERT(VARCHAR(5), is1065TRFReceived), ',', comments, ',', corpName,
+                                               ',', fedId, ',', address1, ',', city, ',', state, ',', zip, ',', country
                                            )
                                  FROM
                                      #w9 t;
@@ -831,7 +866,15 @@ AS
                                      isLOISignature                                                             AS 'Is LOI Signature',
                                      isIRSReceived                                                              AS 'Is IRS Received',
                                      is1065TRFReceived                                                          AS 'Is 1065TRF Received',
-                                     comments                                                                   AS 'Comments'
+                                     comments                                                                   AS 'Comments',
+                                     comments                                                                   AS 'Comments',
+                                     corpName                                                                   AS 'Corp Name',
+                                     fedId                                                                      AS 'Fed Id',
+                                     address1                                                                   AS 'Address1',
+                                     city                                                                       AS 'City',
+                                     state                                                                      AS 'State',
+                                     zip                                                                        AS 'Zip',
+                                     country                                                                    AS 'Country'
                                  FROM
                                      #w9 t;
                              END;
@@ -969,9 +1012,7 @@ AS
                      END;
         END TRY
         BEGIN CATCH
-            SELECT
-                ERROR_LINE(),
-                ERROR_MESSAGE();
+            THROW;
         END CATCH;
 
         DROP TABLE IF EXISTS #dd;
