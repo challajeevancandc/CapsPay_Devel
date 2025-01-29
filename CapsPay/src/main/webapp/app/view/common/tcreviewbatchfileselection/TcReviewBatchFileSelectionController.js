@@ -69,7 +69,7 @@ Ext.define('CapsPay.view.common.tcreviewbatchfileselection.TcReviewBatchFileSele
 					if(!Ext.isEmpty(response.responseText)) {
 						Ext.MessageBox.hide();
 						view.destroy();
-						window.open("gtnController/downloadReportToDrive" + "?fileName=" + response.responseText+"&requestFrom=" + null+"&eorId="+null);
+						window.open("gtnController/downloadReportToDrive" + "?fileName=" + response.responseText+"&requestFrom=" + null+"&eorId="+"");
 					} else {
 						Ext.Msg.ERROR('Status', 'File not found to download');
 					}
