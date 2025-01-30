@@ -1536,37 +1536,33 @@ public class ExternalController extends ErrorHandlingController {
                         if(!currentBatchStatus.isEmpty() && (currentBatchStatus.equalsIgnoreCase("Submitted-ING") || currentBatchStatus.equalsIgnoreCase("In Progress-ING") || currentBatchStatus.equalsIgnoreCase("Completed-ING"))) {
                             String status = batchStatus.equalsIgnoreCase("Completed-ING") ? FileStatusEnum.Completed.getStatus() : FileStatusEnum.In_Progress.getStatus();
                             if (currentBatchStatus.equalsIgnoreCase("In Progress-ING") && batchStatus.equalsIgnoreCase("Completed-ING")) {
-                                errorMessage = this.organizeDataForAutomationQueue(payrollInputData.getPayrollInputId(), packageTrackingId, batchId, userId);
-                                if (CommonUtil.nullCheck(errorMessage).isEmpty()) {
-                                    timecardService.updateBatchStatus(batchId, Integer.valueOf(userId), batchStatus);
-                                    automationTimecardService.updatedReviewLogForBatchFiles(batchId, status, Integer.valueOf(userId));
+                                this.organizeDataForAutomationQueue(payrollInputData.getPayrollInputId(), packageTrackingId, batchId, userId);
+                                timecardService.updateBatchStatus(batchId, Integer.valueOf(userId), batchStatus);
+                                automationTimecardService.updatedReviewLogForBatchFiles(batchId, status, Integer.valueOf(userId));
 
-                                    Map<String, Object> clientIdDetails = projectDao.getProjectDetailsByBatchId(batchId);
-                                    if (clientIdDetails != null && clientIdDetails.size() > 0) {
-                                        clientId = (Integer) clientIdDetails.get("clientId");
-                                    }
-                                    batchService.updatingIsReviewedAndIsProcessedFlags(batchId, Integer.valueOf(userId));
-                                    // Updating Is_Master_Filed and Is_Checked_Keyed to 1 for Completed-ING Batches(In Worklist Screen)
-                                    batchService.updatingIsMasterFiledAndIsCheckKeyedFlags(batchId, Integer.valueOf(userId));
-                                    // Sending email to coordinator
-                                    if (clientId != null && clientId > 0) {
-                                        List<ClientCoordinatorDto> coordinatorList = clientCoordinatorDao.getClientCoordinatorListForClient(clientId);
-                                        if (coordinatorList != null && !coordinatorList.isEmpty()) {
-                                            StringBuilder msg = new StringBuilder();
-                                            for ( ClientCoordinatorDto coordinator : coordinatorList ) {
-                                                String subject = "File review completed for batch - " + batchId;
-                                                msg.append("Hi ").append(coordinator.getClientCoordinatorName()).append(",\n\nReview of timecards for batch ").append(batchId).append(" is completed.");
-                                                msg.append(" Please perform the needful updates.").append("\n");
-                                                msg.append("\n\nThanks,\nCapsPay Team");
-                                                automationTimecardService.sendEmail(coordinator.getEmail(), subject, msg.toString());
-                                                msg.setLength(0);
-                                            }
+                                Map<String, Object> clientIdDetails = projectDao.getProjectDetailsByBatchId(batchId);
+                                if (clientIdDetails != null && clientIdDetails.size() > 0) {
+                                    clientId = (Integer) clientIdDetails.get("clientId");
+                                }
+                                batchService.updatingIsReviewedAndIsProcessedFlags(batchId, Integer.valueOf(userId));
+                                // Updating Is_Master_Filed and Is_Checked_Keyed to 1 for Completed-ING Batches(In Worklist Screen)
+                                batchService.updatingIsMasterFiledAndIsCheckKeyedFlags(batchId, Integer.valueOf(userId));
+                                // Sending email to coordinator
+                                if (clientId != null && clientId > 0) {
+                                    List<ClientCoordinatorDto> coordinatorList = clientCoordinatorDao.getClientCoordinatorListForClient(clientId);
+                                    if (coordinatorList != null && !coordinatorList.isEmpty()) {
+                                        StringBuilder msg = new StringBuilder();
+                                        for ( ClientCoordinatorDto coordinator : coordinatorList ) {
+                                            String subject = "File review completed for batch - " + batchId;
+                                            msg.append("Hi ").append(coordinator.getClientCoordinatorName()).append(",\n\nReview of timecards for batch ").append(batchId).append(" is completed.");
+                                            msg.append(" Please perform the needful updates.").append("\n");
+                                            msg.append("\n\nThanks,\nCapsPay Team");
+                                            automationTimecardService.sendEmail(coordinator.getEmail(), subject, msg.toString());
+                                            msg.setLength(0);
                                         }
                                     }
-                                    rtnStatus = ApplicationConstants.BatchING_Success_Status;
-                                } else {
-                                    rtnStatus = ApplicationConstants.BatchING_Failure_Status;
                                 }
+                                rtnStatus = ApplicationConstants.BatchING_Success_Status;
                             } else if(currentBatchStatus.equalsIgnoreCase("Submitted-ING") && batchStatus.equalsIgnoreCase("In Progress-ING")) {
                                 commonDao.saveAPILog(methodName, "Updating Batch Status", "Entering into 'updateBatchStatus' method: " + batchId, userId);
                                 timecardService.updateBatchStatus(batchId, Integer.valueOf(userId), batchStatus);
@@ -1598,8 +1594,8 @@ public class ExternalController extends ErrorHandlingController {
                         });
                     }
                 } else if (!CommonUtil.nullCheck(packageTrackingId).isEmpty()) {
-                    errorMessage = this.organizeDataForAutomationQueue(payrollInputData.getPayrollInputId(), packageTrackingId, batchId, userId);
-                    rtnStatus = CommonUtil.nullCheck(errorMessage).isEmpty() ? ApplicationConstants.BatchING_Success_Status : ApplicationConstants.BatchING_Failure_Status;
+                    this.organizeDataForAutomationQueue(payrollInputData.getPayrollInputId(), packageTrackingId, batchId, userId);
+                    rtnStatus = ApplicationConstants.BatchING_Success_Status;
                 } else {
                     rtnStatus = ApplicationConstants.BatchING_Params_NULL;
                 }
@@ -5391,11 +5387,10 @@ public class ExternalController extends ErrorHandlingController {
         }
     }
 
-    public String organizeDataForAutomationQueue (Long payrollInputId, String packageTrackingId, Long batchId, String updateUser) throws Exception {
+    public void organizeDataForAutomationQueue (Long payrollInputId, String packageTrackingId, Long batchId, String updateUser) throws Exception {
         List<ExternalRequestDto> validSsnRecords = new ArrayList<>();
         List<ExternalRequestDto> invalidSsnRecords = new ArrayList<>();
         List<ExternalRequestDto> payrollInputInfo = new ArrayList<>();
-        String errorMsg = EMPTY_STRING;
         try {
             payrollInputInfo = eorEmployeeService.getPayrollInputInformationByTrackingId(batchId, packageTrackingId);
             if (payrollInputInfo != null && !payrollInputInfo.isEmpty()) {
@@ -5453,13 +5448,13 @@ public class ExternalController extends ErrorHandlingController {
                     }
                 }
             } else {
-                errorMsg = "No valid SSN records found for the given batchId and packageTrackingId";
+                commonDao.saveAPILog("sendToQUEUEForAutomation", "InValid SSN","No valid SSN records found for the given batchId and packageTrackingId", updateUser);
             }
         } catch (Exception e) {
-            throw new RuntimeException("An error occurred while processing payroll data", e);
+            throw new Exception("An error occurred while processing payroll data");
         }
-        return errorMsg;
     }
+
     @RequestMapping(value = "/externalController/clientCoordinatorOnBoardToStudio", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
     Map<String, Object> saveOrUpdateClientCoordinator(@RequestBody List<Map<String, Object>> request) throws Exception {
