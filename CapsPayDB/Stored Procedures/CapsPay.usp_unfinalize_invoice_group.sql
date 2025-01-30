@@ -281,28 +281,8 @@ FROM
                             + @V_Bank_Check_Rows+@V_Paysheet_Rows
 							--+ @V_inv_total
           SET @P_Rows_Updated = @V_Tot_Rows
-		  
 
 
-		  IF EXISTS
-(
-    SELECT 1
-    FROM #tmp_invoice_group_id ig
-        INNER JOIN CapsPay.Pr_Invoice inv
-            ON ig.invoice_group_id = inv.Invoice_Group_Id
-               AND inv.Is_Deleted = 0
-        INNER JOIN CapsPay.Pa_Batch pb
-            ON inv.Invoice_Id = pb.Invoice_Id
-               AND pb.Is_Deleted = 0
-    WHERE pb.Batch_Type = 'PensionOnly'
-)
-BEGIN
-
-    DECLARE @P_Row_Count_Op INT;
-    EXEC CapsPay.usp_unconsol_invoice_group @P_Invoice_Group_Id = @P_Invoice_Group_Id, -- bigint
-                                            @P_User_Id = @P_User_Id,                   -- int
-                                            @P_Row_Count_Op = @P_Row_Count_Op OUTPUT;  -- int
-END;
  END Try
 
       BEGIN Catch
