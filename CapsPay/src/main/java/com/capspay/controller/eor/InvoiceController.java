@@ -1,7 +1,6 @@
 package com.capspay.controller.eor;
 
 import static com.capspay.utils.GtnConstants.ERRORED;
-import static com.capspay.utils.GtnConstants.PENSION_BATCH;
 import static com.capspay.utils.GtnConstants.PROCESSED;
 import static com.capspay.utils.GtnConstants.RUNNING;
 
@@ -15,10 +14,8 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 import com.capspay.controller.reports.SubmitReportController;
-import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dao.eor.InvoiceDao;
-import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.eor.InvoiceGroupDataDto;
 import com.capspay.dto.eor.SubmitReportDataDto;
@@ -104,12 +101,6 @@ public class InvoiceController extends ErrorHandlingController {
 	@Lazy
 	@Qualifier("snsSendMessage")
 	CommonProducer gtnProducer;
-
-	@Autowired
-	PreInvoiceAuditDao preInvoiceAuditDao;
-
-	@Autowired
-	CommonDao commonDao;
 	
 	@RequestMapping(value = "/invoiceController/getInvoiceList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
@@ -134,22 +125,8 @@ public class InvoiceController extends ErrorHandlingController {
 	@ResponseBody
 	public Integer unFinalizeInvoice(@RequestBody List<UnfinalizeInvoiceDto> unfinalizeInvoiceList, boolean isAdmin) throws Exception {
 		logger.info("InvoiceController -> unFinalizeInvoice");
-		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		unfinalizeInvoiceList = encodeClassList( new TypeReference<List<UnfinalizeInvoiceDto>>() {}, unfinalizeInvoiceList);
-		Integer result =0;
-		result = invoiceService.unFinalizeInvoice(unfinalizeInvoiceList, isAdmin);
-
-		//Unconsolidating Pension Only Batches
-		for (UnfinalizeInvoiceDto invoice : unfinalizeInvoiceList) {
-			if(PENSION_BATCH.equalsIgnoreCase(CommonUtil.nullCheck(invoice.getBatchType()))){
-				try{
-					preInvoiceAuditDao.unConsolidateInvoiceGroup(invoice.getInvoiceGroupId(),invoice.getUserId(),0);
-				}catch (Exception ex){
-					commonDao.saveAPILog(methodName, "unConsolidate",  "Unconsildating failed for invoice group  "+invoice.getInvoiceGroupId(),invoice.getUserId()+"");
-				}
-			}
-		}
-		return result;
+		return invoiceService.unFinalizeInvoice(unfinalizeInvoiceList, isAdmin);
 	}
 
 	@RequestMapping(value = "/invoiceController/updateInvoiceGroupOnHold", method = RequestMethod.POST, headers = "Accept=application/json")

@@ -907,7 +907,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			unfinalizeList.invoiceGroupId = selectedRecord[i].get('invoiceGroupId');
 			unfinalizeList.userId = Helper.getLoginUserId();
 			unfinalizeList.isExecutivePay = selectedRecord[i].get('isExecutivePay');
-			unfinalizeList.batchType = selectedRecord[i].get('batchType');
 			
 			if (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == "RUNNING" || selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == "QUEUE") {
 				Helper.showMessage('', "Invoice Group status is " +selectedRecord[i].get('invoiceGroupStatus')+ " and unable to unfinalize.", btn, Ext.Msg.ALERT);

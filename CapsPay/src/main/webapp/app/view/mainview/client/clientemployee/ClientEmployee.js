@@ -61,47 +61,9 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployee', {
 			dataIndex : 'firstName',
 			minWidth : 250,
 			filterField : true
-		},
-		{
-			text : 'Masked SSN',
-				listeners: {
-					mouseover: function (cmp, target, view) {
-						var view1 = this.getView();
-						var tip = Ext.create('Ext.tip.ToolTip', {
-							// The overall target element.
-							target: view1.el,
-							style:{
-								backgroundColor: 'SteelBlue '
-							},
-							delegate: view1.itemSelector,
-							// Moving within the row should not hide the tip.
-							trackMouse: true,
-							// Render immediately so that tip.body can be referenced prior to the first show.
-							renderTo: Ext.getBody(),
-							listeners: {
-								// Change content dynamically depending on which element triggered the show.
-								beforeshow: function updateTipBody(tip) {
-									var key = 146;
-									var pos = 0;
-									var ostr = '';
-									var str='';
-									if(view1.getRecord(tip.triggerElement).get('tempSsn')===''){
-										str=view1.getRecord(tip.triggerElement).get('sscn');
-									}else {
-										str=view1.getRecord(tip.triggerElement).get('tempSsn');
-									}
-									while (pos < str.length) {
-										ostr = ostr + String.fromCharCode(key ^ str.charCodeAt(pos));
-										pos += 1;
-									}
-									tip.update(ostr);
-								}
-							}
-						});
-					}
-
-				},
-			dataIndex : 'maskedSsn',
+		}, {
+			text : 'SSN',
+			dataIndex : 'ssn',
 			minWidth : 150,
 			filterField : true
 		}, {
@@ -145,18 +107,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployee', {
 		reference : 'clientEmployeeForm'
 	}],
 	listeners : {
-		//render :'onClientEmployeeRender',
 		afterrender : 'populateClientEmployeeListBasedUponClient'
-		//itemmouseenter : 'onItemMouseEnter',
-	},
-
-	// lockedViewConfig: {
-	// 	listeners: {
-	// 		render: ,
-	// 		destroy: function(view) {
-	// 			delete view.tip; // Clean up this property on destroy.
-	// 		}
-	// 	}
-	// }
+	}
 
 });

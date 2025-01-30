@@ -317,8 +317,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			me.lookupReference('updateButton').disable();
 			me.lookupReference('deleteButton').disable();
 			me.lookupReference('saveAsNewButton').disable();
-			me.lookupReference('retainHourcardButton').disable();
-			me.lookupReference('removeHourcardButton').disable();
 			if (hourcardDetail.totalGross < 0) {
 				me.lookupReference('recalculateFringeButton').disable();
 			}
@@ -2567,6 +2565,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			me.lookupReference('updateCCButton').hide()
 		}
 		me.lookupReference('copyEntriesButton').disable();
+
+		if(Helper.isInternalUser()){
+			me.lookupReference('eorEmpButton').show();
+		}
+
 	},
 
 	createDynamicTabIndexes : function(isDomReady, setFocusOnFirstField) {
@@ -3294,6 +3297,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var taxOverrideWindowController = taxOverrideWindow.getController();
 		taxOverrideWindowController.loadGridData(timecardHeaderId);
 	},
+
 	onSelectHourcardGridRow : function(model, record, index, eOpts) {
 		var me = this;
 		selectedRecord = me.lookupReference('hourcardGrid').getSelection();
@@ -3317,6 +3321,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			me.lookupReference('copyEntriesButton').disable();
 		}
 	},
+
 	calcGrossforLine: function (onDeletedClick) {
 		var me = this;
 		var paidGross = me.lookupReference('paidGrossField').getValue();
@@ -3353,7 +3358,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		}
 		var calcRate = (paidGross / (grossMultiplierScales * 8)).toFixed(4);
 		return calcRate;
-},onCopyEntrieBtnClick : function (selectedRecord){
+	},
+
+	onCopyEntrieBtnClick : function (selectedRecord){
 		var me = this;
 		var timecardHeaderId = me.timecardHeaderId;
 		var batchStatus = me.batchStatus;
@@ -3376,6 +3383,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		}
 		var copyEntriesWindow = Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.CopyEntries');
 	},
+
 	onOkBtnClick: function () {
 		var me = this;
 		var hourcardGrid = Ext.ComponentQuery.query('#hourcardGrid')[0];
@@ -3448,6 +3456,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			me.getView().close();
 		}
 	},
+
 	isRecordUpdated: function (currentDate,payTypeId) {
 		var me = this;
 		var hourcardGrid = Ext.ComponentQuery.query('#hourcardGrid')[0];
@@ -3459,10 +3468,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		}
 		return true;
 	},
+
 	isWeekend: function (date) {
 		var day = date.getDay();
 		return day === 6 || day === 0;
 	},
+
 	onAfterRender: function () {
 		var me = this;
 		var hourcardGrid = Ext.ComponentQuery.query('#hourcardGrid')[0];
@@ -3480,10 +3491,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.lookupReference('ceWorkStartDateField').setValue(Ext.util.Format.date(startDate, 'm/d/Y'));
 		me.lookupReference('ceWorkEndDateField').setValue(Ext.util.Format.date(startDate, 'm/d/Y'));
 		me.lookupReference('isExcludeWeekends').setValue(1);
-	},oncancelBtnClick : function(){
+	},
+
+	oncancelBtnClick : function(){
 		var me = this;
 		me.getView().destroy();
-	},duplicateGrossLine : function(selectedRecord,copyEntriesStartDate){
+	},
+
+	duplicateGrossLine : function(selectedRecord,copyEntriesStartDate){
 		var me = this;
 		var hourcardGross = Ext.create('CapsPay.model.timecard.HourTimecardGross');
 		hourcardGross.set('workStartDate', Ext.util.Format.date(copyEntriesStartDate, 'Y-m-d'));
@@ -3596,5 +3611,31 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var hourcardGrossStore =Ext.ComponentQuery.query('#hourcardGrid')[0].getStore();
 		hourcardGrossStore.add(hourcardGross);
 		me.copyEntrieRecords.push(hourcardGross);
-}
+	},
+
+	onEOREmpBtnClick : function(btn) {
+		var me = this;
+		var eorEmployeeId = me.lookupReference('eorEmployeeIdField').getValue();
+		var ssn = me.lookupReference('ssnField').getValue();
+		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
+		if (eorEmployeeId && eorEmployeeId != 0) {
+			// get the tabitem and remove it from tabpanel after eor change
+			var employeeTab = Ext.ComponentQuery.query('eor-eoremployee', tabPanel)[0];
+			if (employeeTab != undefined) {
+				tabPanel.remove(employeeTab);
+			}
+			// To opens Eor Employee screen
+			Helper.showScreen("EOR Employee", "EOR Employee", "table-icon", 'eor-eoremployee', me, false, eorEmployeeId);
+			var employeeInquiryView = Ext.ComponentQuery.query('eor-eoremployee')[0];
+			var employeeInquiryViewController = employeeInquiryView.getController();
+			employeeInquiryViewController.lookupReference('txtEorEmployeeId').setValue(eorEmployeeId);
+			employeeInquiryViewController.lookupReference('txtSSN').setValue(ssn);
+			employeeInquiryViewController.loadEorEmployeeData();
+			employeeInquiryViewController.loadEorEmployeeDataNoteTabList();
+			employeeInquiryViewController.lookupReference('empSearchCombo').setValue('SSN');
+			employeeInquiryViewController.lookupReference('txtSSN').focus();
+		} else {
+			Helper.showMessage('No Employee', 'No EOR Employee found with this SSN ' + me.lookupReference('ssnField').getValue() + '.', null, Ext.MessageBox.ERROR);
+		}
+	}
 });

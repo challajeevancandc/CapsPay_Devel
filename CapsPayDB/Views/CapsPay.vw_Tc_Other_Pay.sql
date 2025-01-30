@@ -51,7 +51,7 @@ tco.Timecard_Other_Pay_Id
 ,tco.Exp_Mask_Corp
 ,tco.Is_Supplemental_Pay
 ,tco.Pay_Type_Id
-,ISNULL(tco.is_worked_hours,0) AS is_worked_hours
+,tco.is_worked_hours
 ,tco.Is_Nondiscretionary
 FROM capspay.Tc_Other_Pay tco WITH (NOLOCK)
 JOIN CapsPay.Tc_Timecard_Header AS tch WITH (NOLOCK)
