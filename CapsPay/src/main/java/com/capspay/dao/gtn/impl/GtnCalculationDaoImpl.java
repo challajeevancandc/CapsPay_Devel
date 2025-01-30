@@ -9,7 +9,6 @@ import java.util.Map;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
-import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import org.apache.commons.lang3.StringUtils;
 import org.mybatis.spring.SqlSessionTemplate;
@@ -482,7 +481,6 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		invoiceGroup.setInvoiceGroupId(invoiceGroupId);
 		try {
 			invoiceGroup= entityManager.merge(invoiceGroup);
-			commonDao.saveAPILog(methodName, "Invoice Group Id "+ CommonUtil.nullCheck(invoiceGroup.getInvoiceGroupId()), "Status"+CommonUtil.nullCheck(invoiceGroup.getStatus()),invoiceGroup.getUpdatedBy().toString());
 		}catch(Exception e) {
 			 commonDao.saveAPILog(methodName, "GTN", "Exception Message : "+e.getStackTrace()[1].getClassName()+" and Method :"+e.getStackTrace()[1].getMethodName()+":"+e.getMessage(), null);
 			 throw e;
