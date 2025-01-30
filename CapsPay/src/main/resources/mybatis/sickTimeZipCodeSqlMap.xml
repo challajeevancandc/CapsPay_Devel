@@ -81,24 +81,40 @@
 	</select>
 	
 	<select id="getZipCodeUsageStatus" parameterType ="java.util.Map" resultType="java.lang.Integer">
-	;WITH proj_locations
-	     AS (SELECT DISTINCT
-	                projloc.project_location_id
-	         FROM   CapsPay.Sick_Time_City_Zip_Code_Mapping zip
-	         JOIN   CapsPay.Cl_Project_Location projloc ON projloc.zip BETWEEN zip.zip_from AND zip.zip_to
-	                                                       AND projloc.is_deleted = 0
-	         WHERE  zip.sick_time_city_zip_code_mapping_id = #{Sick_Time_City_Zip_Code_Mapping_Id}),
-	     loc_exists
-	     AS (SELECT 1 AS inuse
-	         WHERE  EXISTS (SELECT 1
-	                        FROM   proj_locations projloc
-	                        JOIN   CapsPay.tc_timecard_gross tcg ON tcg.project_location_id = projloc.project_location_id
-	                                                                AND tcg.is_deleted = 0
-	                        JOIN   CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
-	                                                                 AND tch.is_deleted = 0
-	                        WHERE  tch.is_sick_time_processed = 1))
-	SELECT inuse
-	FROM   loc_exists
+		WITH ziplist
+				 AS (   SELECT
+							zip.zip_from,
+							zip.zip_to
+						FROM
+							CapsPay.Sick_Time_City_Zip_Code_Mapping zip
+						WHERE
+							zip.Sick_Time_City_Zip_Code_Mapping_Id = #{Sick_Time_City_Zip_Code_Mapping_Id}
+						  AND zip.is_deleted = 0)
+		SELECT
+			1 AS inuse
+			WHERE
+    EXISTS
+    (
+        SELECT
+                1
+        FROM
+                CapsPay.Cl_Project_Location projloc WITH (NOLOCK)
+            JOIN
+                ziplist
+                    ON projloc.Zip
+                       BETWEEN ziplist.zip_from AND ziplist.zip_to
+            JOIN
+                CapsPay.Tc_Timecard_Gross   tcg WITH (NOLOCK)
+                    ON tcg.Project_Location_Id = projloc.Project_Location_Id
+                       AND tcg.Is_Deleted = 0
+            JOIN
+                CapsPay.Tc_Timecard_Header  tch WITH (NOLOCK)
+                    ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
+                       AND tch.Is_Deleted = 0
+                       AND tch.Is_Sick_Time_Processed = 1
+        WHERE
+                projloc.Is_Deleted = 0
+    )
 	</select>
 </mapper>
 
