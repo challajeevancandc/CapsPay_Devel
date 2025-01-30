@@ -345,6 +345,10 @@ Ext.define('CapsPay.view.timecard.deduction.Deduction', {
 								xtype : 'hiddenfield',
 								reference : 'batchDeductionIdField',
 								name : 'batchDeductionId'
+							},{
+								xtype : 'hiddenfield',
+								reference : 'wireTemplateId',
+								name : 'wireTemplateId'
 							}, {
 								xtype : 'datefield',
 								reference : 'deductionDateField',

@@ -84,6 +84,7 @@ AS
                           tc_ded.updated_on AS updateDatetime,
                           tc_ded.updated_by AS updateUser,
                           pb.batch_type AS batchType,
+						  tc_ded.Wire_Template_Id AS wireTemplateId,
                           sysUser.user_id AS userId
           FROM            Capspay.Tc_Timecard_Deduction tc_ded
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON tc_ded.timecard_header_id = tch.timecard_header_id
