@@ -123,8 +123,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                         tcg.updated_by,
                         tcg.is_hide_rate,
                         tcg.is_override_sick_time_hours,
-                        tcg.sick_time_hours,
-                        tcg.is_cfwt_exempt
+                        tcg.sick_time_hours
                  FROM   Capspay.Tc_Timecard_Header tch (NOLOCK)
                         INNER JOIN Capspay.Tc_Timecard_Day tcd (NOLOCK) ON tcd.timecard_header_id = tch.timecard_header_id
                                                                            AND tcd.is_deleted = 0
@@ -250,8 +249,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                         tce.updated_by,
                         0 AS is_hide_rate,
                         0 AS is_override_sick_time_hours,
-                        0 AS sick_time_hours,
-                        0 as is_cfwt_exempt
+                        0 AS sick_time_hours
                  FROM   Capspay.Tc_Timecard_Header tch (NOLOCK)
                         INNER JOIN CapsPay.vw_tc_expense tce (NOLOCK) ON tce.timecard_header_id = tch.timecard_header_id
                                                                       AND tce.is_deleted = 0
@@ -376,8 +374,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                          tco.updated_by,
                          0 AS is_hide_rate,
                          0 AS is_override_sick_time_hours,
-                         0 AS sick_time_hours,
-                         0 AS is_cfwt_exempt
+                         0 AS sick_time_hours
                   FROM   Capspay.Tc_Timecard_Header tch (NOLOCK)
                          INNER JOIN CapsPay.vw_Tc_Other_Pay tco (NOLOCK) ON tco.timecard_header_id = tch.timecard_header_id
                                                                          AND tco.is_deleted = 0
