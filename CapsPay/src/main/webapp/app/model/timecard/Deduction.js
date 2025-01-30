@@ -116,6 +116,8 @@ Ext.define('CapsPay.model.timecard.Deduction', {
 	}, {
 		name : 'userId',
 		type : 'string'
+	}, {
+		name: 'wireTemplateId',
+		type: 'string'
 	}]
-
 });
