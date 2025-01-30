@@ -8,12 +8,15 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 	extend : 'Ext.app.ViewController',
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
 	alias : 'controller.client-clientemployee-viewctrl',
-
 	populateClientEmployeeListBasedUponClient : function(component, eOpts) {
 		var me = this;
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		var eorEmployeeBn = Ext.ComponentQuery.query('button[text="EOR-Emp"]', me.getView())[0];
 		var clientEmployeeListStore = me.getStore('clientEmployeeList');
+		for(var i=0;i<clientEmployeeListStore.getCount();i++){
+			var record = clientEmployeeListStore.getAt(i);
+			record.set('sscn', me.decrypt(record.get('ssn')));
+		}
 		// load cost group combo based on eor selection header combo
 		if (clientCmb.getValue()) {
 			clientEmployeeListStore.getProxy().setExtraParams({
@@ -32,6 +35,10 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 		me.resetFormFields(me.lookupReference('clientEmployeeForm'));
 		me.lookupReference('clientEmployeeGrid').getStore().clearFilter();
 		var clientEmployeeListStore = me.getStore('clientEmployeeList');
+		for(var i=0;i<clientEmployeeListStore.getCount();i++){
+			var record = clientEmployeeListStore.getAt(i);
+			record.set('sscn', me.decrypt(record.get('ssn')));
+		}
 		clientEmployeeListStore.getProxy().setExtraParams({
 			'clientId' : clientCmb.getValue()
 		});
@@ -49,6 +56,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 		var txtSsn = me.lookupReference('txtSsn').getValue();
 		var txtSsn1 = txtSsn.replace("-", "");
 		formFieldValues.ssn = txtSsn1.replace("-", "");
+		//formFieldValues.ssn=me.encryptData(formFieldValues.ssn);
 		formFieldValues.clientId = clientHeaderCmb.getValue();
 		formFieldValues.userId = Helper.getLoginData().userId;
 
@@ -80,6 +88,8 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 		var currentForm = me.lookupReference('clientEmployeeForm');
 		if (selectedRecord != undefined) {
 			eorEmployeeBn.enable();
+			selectedRecord.data.tempSsn=selectedRecord.data.sscn;
+			selectedRecord.data.sscn=selectedRecord.data.maskedSsn;
 			currentForm.loadRecord(selectedRecord);
 		} else {
 			eorEmployeeBn.disable();
@@ -120,5 +130,47 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 		} else {
 			Helper.showMessage('No Employee', 'No Employee with this SSN ' + me.lookupReference('txtSsn').getValue() + '.', null, Ext.MessageBox.ERROR);
 		}
-	}
+	},
+
+
+	encryptData : function(str) {
+		if (!str) str = "";
+		str = (str == "undefined" || str == "null") ? "" : str;
+		try {
+			var key = 146;
+			var pos = 0;
+			ostr = '';
+			while (pos < str.length) {
+				ostr = ostr + String.fromCharCode(str.charCodeAt(pos) ^ key);
+				pos += 1;
+			}
+
+			return ostr;
+		} catch (ex) {
+			return '';
+		}
+	},
+
+	decrypt: function (str) {
+		if (!str) str = "";
+		str = (str == "undefined" || str == "null") ? "" : str;
+		try {
+			var key = 146;
+			var pos = 0;
+			ostr = '';
+			while (pos < str.length) {
+				ostr = ostr + String.fromCharCode(key ^ str.charCodeAt(pos));
+				pos += 1;
+			}
+
+			return ostr;
+		} catch (ex) {
+			return '';
+		}
+	},
+	maskSscn: function (sscn) {
+		const me=this;
+		return 'XXX-XX-'+me.decrypt(sscn).substring(5,9);
+	},
+
 });

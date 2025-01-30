@@ -2333,13 +2333,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						reference : 'saveCCButton',
 						handler : 'onSaveCCClick',
 						scope: 'controller'
-					}, {
-						xtype : 'button',
-						text : 'EOR-Emp',
-						reference : 'eorEmpButton',
-						handler : 'onEOREmpBtnClick',
-						hidden : true,
-						scope: 'controller'
 					}]
 				}, {
 					// Notes

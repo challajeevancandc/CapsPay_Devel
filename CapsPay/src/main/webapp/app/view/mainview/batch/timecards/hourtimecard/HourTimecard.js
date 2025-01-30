@@ -1260,12 +1260,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 				reference : 'saveCCButton',
 				text : 'Save CC',
 				handler : 'onSaveCCBtnClick'
-			}, {
-				xtype : 'button',
-				text : 'EOR-Emp',
-				reference : 'eorEmpButton',
-				handler : 'onEOREmpBtnClick',
-				hidden : true
 			},{
 				xtype : 'button',
 				reference : 'taxOverrideButton',

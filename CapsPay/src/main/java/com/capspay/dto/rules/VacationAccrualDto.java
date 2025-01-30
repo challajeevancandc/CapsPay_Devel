@@ -21,7 +21,5 @@ public class VacationAccrualDto {
     private float vacationAccrued;
     private Integer eorEmployeeId;
     private String isExcludeFromCalculation;
-    private String isFrontLoaded;
-    private Double frontLoadHours;
 
 }

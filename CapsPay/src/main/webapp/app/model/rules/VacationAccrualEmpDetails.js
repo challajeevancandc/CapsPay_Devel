@@ -39,11 +39,5 @@ Ext.define('CapsPay.model.rules.VacationAccrualEmpDetails', {
     },{
         name: 'isExcludeFromCalculation',
         type: 'string'
-    },{
-        name: 'isFrontLoaded',
-        type: 'string'
-    },{
-        name: 'frontLoadedHours',
-        type: 'float'
     }]
 });

@@ -9,7 +9,7 @@
 		SELECT  t1.employee_id AS clientEmployeeId,
 		        t1.first_name AS firstName,
 		        t1.last_name AS lastName,
-		        t1.ssn AS ssn,
+		        t1.ssn AS sscn,
 		        t1.is_corp_ind AS isCorpInd,
 		        t1.suta_state AS sutaState,
 		        t1.client_id AS clientId,
@@ -20,7 +20,8 @@
 		        t1.updated_by AS updateUser,
 		        t1.eor_employee_id AS eorEmployeeId,
 		        t1.updated_on AS updateDatetime,
-			    ssu.user_id AS userId
+			    ssu.user_id AS userId,
+				CONCAT('XXX-XX-',SUBSTRING(t1.Ssn, 6, 9)) maskedSsn
 		FROM    capspay.em_employee t1 WITH (NOLOCK) 
 				LEFT OUTER JOIN capspay.sys_security_user ssu  WITH (NOLOCK) ON ssu.security_user_id = t1.updated_by
 		WHERE 	${filterParam}  
@@ -235,7 +236,7 @@
     	SELECT  t1.Employee_Id AS clientEmployeeId,
 		        t1.First_Name AS firstName,
 		        t1.Last_Name AS lastName,
-		        t1.Ssn AS ssn,
+		        t1.Ssn AS sscn,
 		        t1.Is_Corp_Ind AS isCorpInd,
 		        t1.Suta_State AS sutaState,
 		        t1.Client_Id AS clientId,
@@ -253,7 +254,7 @@
 	 	 SELECT t1.employee_id AS clientEmployeeId,
 	 	        t1.first_name AS firstName,
 	 	        t1.last_name AS lastName,
-	 	        t1.ssn AS ssn,
+	 	        t1.ssn AS sscn,
 	 	        t1.is_corp_ind AS isCorpInd,
 	 	        t1.suta_state AS sutaState,
 	 	        t1.client_id AS clientId,
