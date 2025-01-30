@@ -1,6 +1,5 @@
 package com.capspay.service.client.impl;
 
-import com.capspay.utils.CommonUtil;
 import java.util.Date;
 import java.util.List;
 
@@ -31,17 +30,12 @@ public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility
 	@Override
 	public List<ClientEmployeeDto> getClientEmployeeList(final Integer clientId, final String lastName, final Integer page, final Integer startIndex, final Integer pageSize, final String sortColumn, final String sortOrder, String filterParam) throws Exception {
 		logger.info("ClientEmployeeServiceImpl -> getClientEmployeeList");
-		List<ClientEmployeeDto> clientEmployeeDtoList = null;
 		try {
-			clientEmployeeDtoList= this.clientEmployeeDao.getClientEmployeeList(clientId, lastName, page, startIndex, pageSize, sortColumn, sortOrder, filterParam);
-			for(ClientEmployeeDto clientEmployeeDto : clientEmployeeDtoList) {
-				clientEmployeeDto.setSscn(CommonUtil.encryptData(clientEmployeeDto.getSscn()));
-			}
+			return this.clientEmployeeDao.getClientEmployeeList(clientId, lastName, page, startIndex, pageSize, sortColumn, sortOrder, filterParam);
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
-		return clientEmployeeDtoList;
 	}
 
 	@Override
@@ -58,7 +52,6 @@ public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility
 	@Override
 	public ClientEmployeeDto saveOrUpdateClientEmployee(ClientEmployeeDto clientEmployeeDto) throws Exception {
 		logger.info("ClientEmployeeServiceImpl -> getClientEmployeeList");
-		Integer clientEmployeeId=clientEmployeeDto.getClientEmployeeId();
 		try {
 			ClientEmployee clientEmployee = new ClientEmployee();
 			Long inUseBatchId = 0L;
@@ -100,10 +93,6 @@ public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility
 				clientEmployee = this.clientEmployeeDao.saveOrUpdateClientEmployee(clientEmployee);
 				BeanUtils.copyProperties(clientEmployee, clientEmployeeDto);
 			}
-			clientEmployeeDto.setMaskedSsn("XXX-XX-"+clientEmployeeDto.getSscn().substring(5));
-			if(clientEmployeeId!=null && clientEmployeeId>0) {
-				clientEmployeeDto.setSscn(CommonUtil.encryptData(clientEmployeeDto.getSscn()));
-			}
 			return clientEmployeeDto;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
@@ -121,7 +110,7 @@ public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility
 			throw e;
 		}
 	}
-
+	
 	public void setClientEmployeeDao(ClientEmployeeDao clientEmployeeDao) {
 		this.clientEmployeeDao = clientEmployeeDao;
 	}

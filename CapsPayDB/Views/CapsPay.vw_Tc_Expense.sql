@@ -55,7 +55,7 @@ SELECT
 ,tce.Exp_Mask_Corp    
 ,tce.Is_Supplemental_Pay    
 ,tce.Pay_Type_Id    
-,ISNULL(tce.is_worked_hours,0) AS is_worked_hours    
+,tce.is_worked_hours    
 ,tce.project_employee_expense_id  
 ,tce.Is_Nondiscretionary
 FROM capspay.Tc_Expense  AS tce WITH (NOLOCK)    
