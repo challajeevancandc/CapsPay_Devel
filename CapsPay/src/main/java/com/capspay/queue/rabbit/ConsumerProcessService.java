@@ -764,8 +764,7 @@ public class ConsumerProcessService {
 					if (!"PROD".equals(serverEnvironment)) {
 						environmentName = " in "+serverEnvironment;
 					}
-					String subject = "Invoice Group Id " + invoiceGroupId != null ? invoiceGroupId.toString() : type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_SUBMIT_REPORT)
-							? "Invoice group Ids:" + invoiceGroupIdsSubmitRpt : ""  + " Errored "+environmentName;
+				    String subject = "Invoice Group Id " + invoiceGroupId + " Errored "+environmentName;
 			        if (e.getMessage().contains("has been locked") && e.getMessage().contains("while generating the next check sequence")) {
 						subject = "Invoice Group Id " + invoiceGroupId + " Errored (Bank Locked) "  + environmentName;
 					}
