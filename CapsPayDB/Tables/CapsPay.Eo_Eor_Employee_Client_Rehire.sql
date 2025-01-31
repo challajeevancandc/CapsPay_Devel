@@ -13,7 +13,8 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Client_Rehire]
 [Client_Term_Date_1] [date] NULL CONSTRAINT [DF__Eo_Eor_Em__Clien__6B69A5AE] DEFAULT (NULL),
 [Client_Term_Date_2] [date] NULL CONSTRAINT [DF__Eo_Eor_Em__Clien__6C5DC9E7] DEFAULT (NULL),
 [Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+[Source] VARCHAR(20) NULL
  CONSTRAINT [PK_Eo_Eor_Employee_Client_Rehire] PRIMARY KEY CLUSTERED 
 (
 	[Eor_Employee_Client_Rehire_Id] ASC

@@ -765,6 +765,7 @@ public class ConsumerProcessService {
 						environmentName = " in "+serverEnvironment;
 					}
 					String subject = "Invoice Group Id " + invoiceGroupId + " Errored "+environmentName;
+
 			        if (e.getMessage().contains("has been locked") && e.getMessage().contains("while generating the next check sequence")) {
 						subject = "Invoice Group Id " + invoiceGroupId + " Errored (Bank Locked) "  + environmentName;
 					}

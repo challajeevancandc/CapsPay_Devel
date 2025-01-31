@@ -267,7 +267,6 @@
 		AND pb.Is_Deleted = 0;
 	</select>
 
-
 	<select id = "checkForAutoModeAndApprovalStatus" parameterType="java.lang.String" resultType="com.capspay.dto.eor.InvoiceGroupStatusDto">
 		SELECT ig.invoice_group_id as invoiceGroupId,
 		   ISNULL(ig.Status, '') AS invoiceGroupStatus,
@@ -279,5 +278,4 @@
 		FROM CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
 		WHERE ig.invoice_group_id IN (${invoiceGroupIds});
 	</select>
-
 </mapper>

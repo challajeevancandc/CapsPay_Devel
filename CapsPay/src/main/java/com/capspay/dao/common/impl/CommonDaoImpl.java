@@ -288,4 +288,11 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 		List<InvoiceNumberSageExportDto> invoiceNumberSageExportDtos = sessionTemplate.selectList("invoiceSqlMap.getInvoiceNumbersForSageExport", parameters);
 		return invoiceNumberSageExportDtos;
 	}
+
+	public List<FileDataVO> getDeleteProjectFMSOrgDetails(){
+		List<FileDataVO> fileVO=new ArrayList<>();
+		fileVO=sessionTemplate.selectList("invoiceSqlMap.getDeleteProjectFMSOrgDetails");
+		return fileVO;
+
+	}
 }

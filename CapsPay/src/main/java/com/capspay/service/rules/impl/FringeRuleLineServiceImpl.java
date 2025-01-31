@@ -136,6 +136,7 @@ public class FringeRuleLineServiceImpl extends ConcurrencyControllServiceUtility
 					fringeRuleLineDetail.setIsShowOnCheckStub(CommonUtil.nullCheck(fringeRuleLineDto.getIsShowOnCheckStub()));
 					fringeRuleLineDetail.setIsShift(CommonUtil.nullCheck(fringeRuleLineDto.getFringeRuleLineDetailDto().get(0).getIsShift()));
 					fringeRuleLineDetail = this.fringeRuleLineDao.saveOrUpdateFringeRuleLineDetail(fringeRuleLineDetail);
+
 					BeanUtils.copyProperties(fringeRuleLineDetail, fringeRuleLineDetailDto);
 				}
 			}

@@ -217,21 +217,23 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					//new batch row was inserted, now copy details
 					this.batchDao.copyBatch(batchDto.getBatchId(), batchDto.getBatchIdTo(), batchDto.getUpdateUser());
 					// Updating Paid gross calculation for the new batch
-					/*List<TimecardDiffTotalDto> timecardDiffTotalList = this.batchDao.getRoudingGrossDetails(batchDto.getBatchIdTo(), batchDto.getUpdateUser());
-					for (TimecardDiffTotalDto objIter : timecardDiffTotalList) {
-						if (objIter.getTotalDiff().compareTo(BigDecimal.ZERO) != 0) {
-							TimecardGross timecardGross = commonDao.getEntityById(TimecardGross.class, objIter.getTimecardGrossId());
-							timecardGross.setUpdateUser(batchDto.getUpdateUser());
-							if ((objIter.getTotalDiff().compareTo(BigDecimal.ZERO) > 0 && objIter.getTotalDiff().compareTo(BigDecimal.ONE) < 0) || (objIter.getTotalDiff().compareTo(BigDecimal.ZERO) < 0)) {
-								BigDecimal gross = timecardGross.getGross();
-								BigDecimal adjustedGross = gross.add(objIter.getTotalDiff());
-								timecardGross.setGross(adjustedGross);
+					List<TimecardDiffTotalDto> timecardDiffTotalList = this.batchDao.getRoudingGrossDetails(batchDto.getBatchIdTo(), batchDto.getUpdateUser());
+					if (!timecardDiffTotalList.isEmpty()) {
+						for (TimecardDiffTotalDto objIter : timecardDiffTotalList) {
+							if (objIter.getTotalDiff().compareTo(BigDecimal.ZERO) != 0) {
+								TimecardGross timecardGross = commonDao.getEntityById(TimecardGross.class, objIter.getTimecardGrossId());
+								timecardGross.setUpdateUser(batchDto.getUpdateUser());
+								if ((objIter.getTotalDiff().compareTo(BigDecimal.ZERO) > 0 && objIter.getTotalDiff().compareTo(BigDecimal.ONE) < 0) || (objIter.getTotalDiff().compareTo(BigDecimal.ZERO) < 0)) {
+									BigDecimal gross = timecardGross.getGross();
+									BigDecimal adjustedGross = gross.add(objIter.getTotalDiff());
+									timecardGross.setGross(adjustedGross);
+								}
+								timecardGross.setUpdateDatetime(new Date());
+								commonDao.saveAPILog("saveOrUpdateBatch", "saveOrUpdateBatch", "Updating G_gross for the TimecardGross Id : " + objIter.getTimecardGrossId(), batchDto.getUpdateUser() + "");
+								hourTimecardDao.saveOrUpdateTimecardGross(timecardGross);
 							}
-							timecardGross.setUpdateDatetime(new Date());
-							commonDao.saveAPILog("saveOrUpdateBatch", "saveOrUpdateBatch", "Updating G_gross for the TimecardGross Id : "+objIter.getTimecardGrossId(), batchDto.getUpdateUser() + "");
-							hourTimecardDao.saveOrUpdateTimecardGross(timecardGross);
 						}
-					}*/
+					}
 
 				} else {
 					batchDto.setUpdateCount(-1);

@@ -14,6 +14,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.persistence.EntityManager;
@@ -169,6 +170,7 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
     }
 
     @Override
+	@Transactional(propagation = Propagation.REQUIRED)
     public EorEmployeeClientRehire saveOrUpdateEorEmployeeClientRehire(EorEmployeeClientRehire eorEmployeeClientRehire) {
 		logger.info("EorEmployeeDaoImpl -> saveOrUpdateEorEmployeeClientRehire");
 		eorEmployeeClientRehire = entityManager.merge(eorEmployeeClientRehire);
@@ -1017,6 +1019,20 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
     }
 
 	@Override
+	public EorEmployeeClientRehire getEorEmployeeClientRehireData(Integer clientId, Integer eorEmployeeId) {
+		logger.info("EorEmployeeDaoImpl -> selectCorpSSNExists");
+		EorEmployeeClientRehire eorEmployeeClientRehire = new EorEmployeeClientRehire();
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("clientId", clientId);
+		params.put("eorEmployeeId", eorEmployeeId);
+		List<EorEmployeeClientRehire> list = sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeClientRehireData", params);
+		if(list.isEmpty() && list.size() == 0){
+			return eorEmployeeClientRehire;
+		}else {
+			return list.get(0);
+		}
+	}
+
 	public List<ExternalRequestDto> getPayrollInputInformationByTrackingId (Long batchId, String packageTrackingId) {
 		List<ExternalRequestDto> payrollInputInfo = new ArrayList<>();
 		Map<String, Object> params = new HashMap<String, Object>();

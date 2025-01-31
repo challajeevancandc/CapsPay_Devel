@@ -351,6 +351,13 @@
 
 	<update id="vacationAccrualCalculation" parameterType="java.util.Map">
 		EXEC capspay.usp_vacation_Accrual_Calculation #{invoiceGroupId}, #{updatedBy};
-	</update>	
+	</update>
+
+	<select id="getChecksPrintedInvoiceGroupList" parameterType="java.lang.String" resultType="java.lang.Integer">
+		SELECT Invoice_Group_Id  AS invoiceGroupId
+		FROM CapsPay.Pr_Invoice_Group With (NOLOCK)
+		WHERE Invoice_Group_Id in (${invoiceGroupId})
+		  and ISNULL(is_Checks_printed,0)=1;
+	</select>
 
 </mapper>

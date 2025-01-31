@@ -1468,6 +1468,25 @@
 		WHERE SSN = #{ssn}
 		  AND Is_Deleted = 0;
 	</select>
+	<select id="getEorEmployeeClientRehireData" parameterType="java.util.Map" resultType="com.capspay.model.eor.EorEmployeeClientRehire">
+		SELECT t1.eor_employee_client_rehire_id AS eorEmployeeClientRehireId,
+			   t1.eor_employee_id AS eorEmployeeId,
+			   t1.client_id AS clientId,
+			   t1.client_hire_date AS clientHireDate,
+			   t1.rehire_date AS rehireDate,
+			   t1.Client_Term_Date_1 AS clientTermDate1,
+			   t1.Client_Term_Date_2 AS clientTermDate2,
+			   t1.is_deleted AS deleted,
+			   t1.updated_by AS updateUser,
+			   t1.updated_on AS updateDatetime
+		FROM   capspay.eo_eor_employee_client_rehire t1 WITH (NOLOCK)
+		WHERE  t1.is_deleted = 0
+		  AND t1.eor_employee_id = #{eorEmployeeId}
+		  AND t1.client_id = #{clientId}
+		ORDER  BY
+			t1.client_hire_date ASC,
+			t1.rehire_date ASC;
+	</select>
 
 	<select id="getPayrollInputInformationByTrackingId" parameterType="java.util.Map" resultType="com.capspay.dto.common.ExternalRequestDto">
 		EXEC CapsPay.usp_get_payroll_input_ids_by_tracking_id #{packageTrackingId}, #{batchId};

@@ -457,7 +457,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					if (clientEmployeeList != null && !clientEmployeeList.isEmpty()) {
 						for (ClientEmployee clientemployee : clientEmployeeList) {
 							if(clientemployee!=null) {
-								clientEmployee.setSsn(eorEmployeeDataDto.getSsn());
+								clientEmployee.setSscn(eorEmployeeDataDto.getSsn());
 								clientEmployee.setLastName(eorEmployeeDataDto.getLastName());
 								clientEmployee.setFirstName(eorEmployeeDataDto.getFirstName());
 								clientEmployee.setAmEmployeeNumber(eorEmployeeDataDto.getSsn());
@@ -1034,18 +1034,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 								} else {
 									corporationState.setUpdateCount(corporationStateDto.getUpdateCount() + 1);
 								}
-								if (!"".equals(CommonUtil.nullCheck(corporationStateDto.getEddRegistrationNumber()))) {
-									if (corporationStateDto.getEddRegistrationNumber().length() > 10) {
-										throw new Exception("CA Edd Registration Number should not exceed 10 characters");
-									}
-								}
 								corporationState.setUpdateDatetime(new Date());
 								corporationState.setLastPayrollInputId(eorEmployeeDataDto.getLastPayrollInputId());
-								if("CA".equals(corporationState.getState())){
-									corporationState.setEddRegistrationNumber(("".equals(CommonUtil.nullCheck(corporationStateDto.getEddRegistrationNumber()))) ? null : corporationStateDto.getEddRegistrationNumber());
-								}else{
-									corporationState.setEddRegistrationNumber(null);
-								}
+								corporationState.setEddRegistrationNumber("".equals(corporationStateDto.getEddRegistrationNumber()) ? null : corporationStateDto.getEddRegistrationNumber());
 								corporationState = this.eorEmployeeDao.saveOrUpdateEorEmployeeCorporationState(corporationState);
 								BeanUtils.copyProperties(corporationState, corporationStateDto);
 							}
@@ -5798,6 +5789,12 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				+ ApplicationConstants.STR_COMMA_SPACE + eorEmployeeDataDto.getpState()
 				+ ApplicationConstants.STR_COMMA_SPACE + eorEmployeeDataDto.getpZip());
 		return avd;
+	}
+
+	@Override
+	public EorEmployeeClientRehire getEorEmployeeClientRehireData(Integer clientId, Integer eorEmployeeId) {
+		EorEmployeeClientRehire eorEmployeeClientRehire = eorEmployeeDao.getEorEmployeeClientRehireData(clientId, eorEmployeeId);
+		return eorEmployeeClientRehire;
 	}
 
 	public List<ExternalRequestDto> getPayrollInputInformationByTrackingId (Long batchId, String packageTrackingId) {

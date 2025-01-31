@@ -249,9 +249,12 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		ProjectEmployeeForTimecardDto projectEmployeeForTimecardDto = new ProjectEmployeeForTimecardDto();
 		
 		TimecardHeaderDto timecardOverride = new TimecardHeaderDto();
-		hourTimecardDto.setCalcError(0);
-		
-		Map<String, Integer> saveProjectEmployeeMap = new HashMap<String, Integer>();
+
+
+		calculateHourlyPayRateForHourTimecard(hourTimecardDto);
+
+	Map<String, Integer> saveProjectEmployeeMap = new HashMap<String, Integer>();
+
 		try {
 			
 			Map<Integer, HashMap<Integer, Integer>> projectOccupationMap = new HashMap<Integer, HashMap<Integer, Integer>>();
@@ -278,7 +281,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				// Insert Or Update ClientEmployee - Assign clientEmployeeId
 				if ((hourTimecardDto.getClientEmployeeId() == null || hourTimecardDto.getClientEmployeeId() < 1) && hourTimecardGrossDto.getDeleted() == 0) {
 					BeanUtils.copyProperties(hourTimecardDto, clientEmployee);
-					
+					clientEmployee.setSscn(hourTimecardDto.getSsn());
 					clientEmployee.setDeleted(0);
 					clientEmployee.setUpdateDatetime(new Date());
 					clientEmployee.setAmEmployeeNumber(hourTimecardDto.getSsn());

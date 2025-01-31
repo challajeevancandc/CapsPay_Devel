@@ -685,7 +685,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 				if (otRule == null) {
 					tch.setIsSucces(0);
-					tch.getMessageList().add(new MessageDto(1, "Overtime rule is not set up. Please contact system support"));
+					tch.getMessageList().add(new MessageDto(1, "No active overtime rule setup is found. Please contact system support"));
 					return;
 				}
 				htgDetails.getOtRules().put(tcd.getGridDate(), otRule);
@@ -1268,7 +1268,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			}
 		} catch (Exception e) {
 			tch.setIsSucces(0);
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			commonDao.saveAPILog("HtgService", "In Catch Block", "Exception"+ExceptionUtils.getStackTrace(e), originalTch.getUpdateUser()+"");
 		}
 		return tch;
 	}

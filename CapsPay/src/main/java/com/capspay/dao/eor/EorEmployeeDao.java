@@ -229,5 +229,8 @@ public interface EorEmployeeDao {
 	Integer checkDeductionInUse(EorEmployeeDeductionDto eorEmployeeDeductionDto);
 
 	public EorEmployeeMaster getEmployeeNameDetailsBySsn(String ssn);
+
+	EorEmployeeClientRehire getEorEmployeeClientRehireData(Integer clientId, Integer eorEmployeeId);
+
 	List<ExternalRequestDto> getPayrollInputInformationByTrackingId (Long batchId, String packageTrackingId);
 }

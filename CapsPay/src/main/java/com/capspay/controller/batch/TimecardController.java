@@ -614,8 +614,13 @@ public class TimecardController extends ErrorHandlingController {
 			}
 
 		} catch (final Exception e) {
-			e.printStackTrace();
-			throw e;
+			commonDao.saveAPILog(methodName, "Compute Batch", "Exception in Compute Batch : " + ExceptionUtils.getStackTrace(e),updatedUser);
+			if("You must enter a Crew Call Time on the Batch screen if there is NDB".equals(e.getMessage())){
+				timecardService.updateBatchStatus(batchId, userId, "Open");
+				isErrored=true;
+			}else{
+				throw e;
+			}
 		}
 		if (isErrored) {
 			computeBatchDto.setBatchErrorStatus("Errored");
@@ -1115,8 +1120,8 @@ public class TimecardController extends ErrorHandlingController {
 			String pattern = "[^a-zA-Z0-9_\\- .]";
 			Pattern compiledPattern = Pattern.compile(pattern);
 			Matcher matcher = compiledPattern.matcher(newFileName);
-			if (matcher.find()) {
-				throw new Exception("File name is not Valid");
+			if (matcher.find()){
+				throw new Exception("File name is not Valid");//2025 Form W-4_1692712_GMjfQgc9
 			} else {
 				timecardService.uploadReviewTimecardFile(newFileName, batchId, createdBy, ApplicationConstants.EMPTY_STRING);
 				final File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), escapeHtml(newFileName) + escapeHtml(".pdf"));

@@ -751,8 +751,10 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			nonResCertificate = true;
 		}
 
-		ste.setWashingtonPFML(98, new Rate(0), Money.zero(), Money.zero(), Money.zero(), false, false);
-		ste.getWashingtonPFML();
+		if(stateCode.equals("53")) {
+			ste.setWashingtonPFML(98, new Rate(0), Money.zero(), Money.zero(), Money.zero(), false, false);
+			ste.getWashingtonPFML();
+		}
 
 		if (stateCode.equals("25")) {
 			ste.setMassachusettsPFML(1000, 1000, new Rate(0), new Rate(0), Money.zero(), Money.zero(), false, false);

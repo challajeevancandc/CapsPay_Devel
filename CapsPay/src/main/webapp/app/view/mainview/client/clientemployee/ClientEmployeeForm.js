@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : ['CapsPay.view.common.CustomForm', 'CapsPay.view.common.CustomCombo'],
+	requires : ['CapsPay.view.common.CustomForm', 'CapsPay.view.common.CustomCombo','CapsPay.util.grid.InputMask'],
 	xtype : 'client-clientemployeeform',
 	autoScroll : true,
 	bodyPadding : '5 10 5 10',
@@ -56,16 +56,29 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeForm', {
 		xtype : 'fieldcontainer',
 		layout : 'hbox',
 		items : [{
-			xtype : 'customtextfield',
+			xtype : 'textfield',
 			fieldLabel : 'SSN',
 			maxWidth : 250,
 			width : '35%',
 			labelWidth : 125,
-			// allowBlank : false,
-			name : 'ssn',
+			name : 'sscn',
 			reference : 'txtSsn',
-			maskRe : /[+0-9]/,
-			maskType : 'ssn'
+			maskType : 'sscn',
+			//add input mask plugin
+			plugins : {
+				ptype : 'inputmask',
+				mask : '999-99-9999'
+			},
+			emptyText : '___-__-____',
+			maxLength : 11,
+			enforceMaxLength : true,
+			enableKeyEvents : true,
+			value : '',
+			listeners : {
+				change : 'onSsnKeyUp',
+				specialkey: 'onSpecialKey',
+				keyup:'keyup'
+			}
 		}, {
 			xtype : 'textfield',
 			fieldLabel : 'Email',
@@ -100,12 +113,28 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeForm', {
 		reference : 'stateCombo',
 		name : 'sutaState'
 	}, {
-		xtype : 'customtextfield',
+		xtype : 'textfield',
 		fieldLabel : 'A/M Emp Num (SSN)',
 		maxWidth : 250,
 		width : '100%',
 		name : 'amEmployeeNumber',
-		maxLength : 20
+			reference : 'amEmployeeNumber',
+			//maxLength : 20,
+			maskType: 'amEmployeeNumber',
+			plugins : {
+				ptype : 'inputmask',
+				mask : '999-99-9999'
+			},
+			emptyText : '___-__-____',
+			maxLength : 11,
+			enforceMaxLength : true,
+			enableKeyEvents : true,
+			value : '',
+			listeners : {
+				change : 'amSsnChange',
+				specialkey: 'amSsnSpecialKey',
+				keyup:'amSsnKeyup'
+			}
 	}, {
 		xtype : 'container',
 		layout : 'hbox',

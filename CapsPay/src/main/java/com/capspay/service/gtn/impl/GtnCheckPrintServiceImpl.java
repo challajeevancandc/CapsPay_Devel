@@ -26,6 +26,7 @@ import com.capspay.utils.*;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -286,8 +287,8 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 					}
 				}
 			} catch (Exception e) {
-				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-				logger.error(e.getLocalizedMessage()+"-"+job.getInvoiceGroupId());
+				logger.error("Exception in Class : "+ExceptionUtils.getStackTrace(e));
+				commonDao.saveAPILog(methodName, "Catch Block", "Error in PrintCheckJob "+job.getInvoiceGroupId() + ExceptionUtils.getStackTrace(e),String.valueOf(job.getUserId()));
 				job.setErrorMessage(e.getLocalizedMessage());
 				if(!job.getErrorMessage().contains("Duplicate Check Number")) { 
 				gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
@@ -484,14 +485,6 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 						checkPrintDao.updateFlagForAutoChecksPrint(job.getInvoiceGroupId(), 1);
 						isErrored = false;
 					}else {
-						if (job.getIsReprintChecks() == 0) {
-							if(reportFile.exists()) {
-								gtnService.saveInvoiceLog(job.getInvoiceGroupId(), job.getUserId(), "ChkPrintStart", invGrpDetails);		
-							}else {
-								logger.error("Check File not created" + job.getInvoiceGroupId());
-							}
-						}
-
 						printerService.printJob(job, reportFile);
 						
 						if (job.getIsReprintChecks() == 0) {
@@ -514,14 +507,17 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				String msg = "File for report '" + report.getReportName() + "' could not be found on the file system " + fileServerReportPath;
 				logger.error(msg+"-"+job.getInvoiceGroupId());
 				job.setErrorMessage(msg);
+				commonDao.saveAPILog(methodName, "printCheckReport", msg+"-"+job.getInvoiceGroupId() + ExceptionUtils.getStackTrace(fnfe),String.valueOf(job.getUserId()));
 			} catch (InvalidPrinterException ipe) {
 				String msg = "The printer '" + job.getPrinter().getPrinterName() + "' could not be found in the list of printers for the system.";
 				logger.error(msg+"-"+job.getInvoiceGroupId());
 				job.setErrorMessage(msg);
+				commonDao.saveAPILog(methodName, "printCheckReport", msg+"-"+job.getInvoiceGroupId() +ExceptionUtils.getStackTrace(ipe),String.valueOf(job.getUserId()));
 			} catch (Exception e) {
 				logger.error(e.toString()+"-"+job.getInvoiceGroupId());
 				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				job.setErrorMessage(e.toString());
+				commonDao.saveAPILog(methodName, "printCheckReport", "Exception for Invoice Group Id"+job.getInvoiceGroupId() +ExceptionUtils.getStackTrace(e),String.valueOf(job.getUserId()));
 				throw new RuntimeException(e);
 			} finally {
 				if(!job.getIsAutoMode().equalsIgnoreCase("Y")) {
@@ -917,6 +913,11 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 	@Override
 	public Boolean isBankMappingValid(Long invoiceGroupId) {
 		return checkPrintDao.isBankMappingValid(invoiceGroupId)==0 ? true:false;
+	}
+
+	@Override
+	public List<Integer> getChecksPrintedInvoiceGroupList(String invoiceGroupId) {
+		return checkPrintDao.getChecksPrintedInvoiceGroupList(invoiceGroupId);
 	}
 	
 	
