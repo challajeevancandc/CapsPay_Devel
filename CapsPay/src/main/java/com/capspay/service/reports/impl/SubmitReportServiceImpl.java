@@ -2494,15 +2494,20 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							}
 							collatedPDF.close();
 						} catch (IOException ioe) {
-							preInvoiceAudit.setErrorMessage(ioe.getLocalizedMessage());
+							preInvoiceAudit.setErrorMessage(ExceptionUtils.getStackTrace(ioe));
 							logger.info("Exception in Class : "+ioe.getStackTrace()[1].getClassName()+" and Method : "+ioe.getStackTrace()[1].getMethodName()+" : "+ioe.getMessage());
 							//preInvoiceAudit.setStatus("ERRORED");
 							if (preInvoiceAudit.getIsSentToAccounting()==1) {
+								commonDao.saveAPILog(methodName,"GeneratingReports", "Reports generation pass, Please rerun invoice group."+CommonUtil.nullCheck(invoiceGroup.getStatus())+""+CommonUtil.nullCheck(preInvoiceAudit.getIsSentToAccounting()) , preInvoiceAudit.getUserId());
 								gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.PROCESSED);
+								commonDao.saveAPILog(methodName,"GeneratingReports", CommonUtil.nullCheck(invoiceGroup.getInvoiceGroupId())+"Reports generation pass, Please rerun invoice group."+CommonUtil.nullCheck(invoiceGroup.getStatus())+""+CommonUtil.nullCheck(preInvoiceAudit.getIsSentToAccounting()) , preInvoiceAudit.getUserId());
 							}else if(preInvoiceAudit.getIsSentToAccounting()== 0){
 								gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.ERRORED);
+								commonDao.saveAPILog(methodName,"GeneratingReports", CommonUtil.nullCheck(invoiceGroup.getInvoiceGroupId())+"Reports generation pass, Please rerun invoice group."+CommonUtil.nullCheck(invoiceGroup.getStatus())+""+CommonUtil.nullCheck(preInvoiceAudit.getIsSentToAccounting()) , preInvoiceAudit.getUserId());
+
 							}
 							submitReportDao.setInvoiceStatus(invoiceGroupId, preInvoiceAudit.getStatus());
+							commonDao.saveAPILog(methodName,"GeneratingReports", "Reports generation failed, Please rerun invoice group."+CommonUtil.nullCheck(preInvoiceAudit.getStatus())+""+CommonUtil.nullCheck(preInvoiceAudit.getIsSentToAccounting()) , preInvoiceAudit.getUserId());
 							invoiceService.saveInvoiceMessage(preInvoiceAudit.getInvoiceGroupId(), Integer.valueOf(preInvoiceAudit.getUserId()), "SUBMIT-REPORTS", "Reports generation failed, Please rerun invoice group.");
 							logger.error(ioe.toString(), ioe);
 							return preInvoiceAudit;
