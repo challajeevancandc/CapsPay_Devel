@@ -356,7 +356,6 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 		Map<String, Object> parameters = new HashMap<String, Object>();
 		parameters.put("invoiceGroupId", invoiceGroupId);
 		parameters.put("status", status);
-		commonDao.saveAPILog("setInvoiceStatus", "GTN", "Invoice Group Id "+invoiceGroupId+" Status : "+status,  null);
 		return sessionTemplate.update("preInvoiceAuditSqlMap.setInvoiceStatus", parameters);
 		
 	}
