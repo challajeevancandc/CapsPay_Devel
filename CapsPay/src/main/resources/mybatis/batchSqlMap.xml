@@ -548,7 +548,7 @@
 			 AND pt.is_worked_hours = 1
 		 WHERE  tch.batch_id = #{batchId}
 		   AND tch.is_deleted = 0
-		   AND tch.is_batch_default = 1 AND ISNULL(pg.paidgross, 0) != 0),
+		   AND tch.is_batch_default = 1 AND ISNULL(tch.paid_gross, 0) != 0),
 			 maxgrossid
 			 AS (SELECT paidgross.timecardheaderid,
 			 Max(paidgross.timecardgrossid) AS timecardGrossId
