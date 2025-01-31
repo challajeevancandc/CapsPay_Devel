@@ -9,24 +9,38 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 	alias : 'controller.uploadsearch-viewctrl',
 
 	onFileChange : function(filefield, file, value, e) {
-		var me = this, filesObj = [];
+		var me = this, filesObj = [], totalFileSize = 0;
 		var files = filefield.fileInputEl.dom.files;
+		// Clean up the file path for display
 		var newValue = file.replace(/^c:\\fakepath\\/i, '');
 		filefield.setRawValue(newValue);
         if (files) {
-			if(files.length >= 301){
-				Helper.showMessage('Warning', 'Please select only 300 files', null, Ext.MessageBox.WARNING);
-				filefield.setRawValue("");
+			// Ensure no more than 300 files are selected
+			if (files.length >= 301) {
+				Helper.showMessage('Warning', 'Please select only 300 files.', null, Ext.MessageBox.WARNING);
+				filefield.setRawValue(""); // Clear the input field
 				return;
 			}
-            for (var i = 0; i < files.length; i++){
-				if(files[i].type == "application/pdf"){
+			// Loop through each file to validate
+			for (var i = 0; i < files.length; i++) {
+				var currentFile = files[i];
+				var fileSizeMB = currentFile.size / (1024 * 1024); // Convert size to MB
+				// Add file size to total size
+				totalFileSize += fileSizeMB;
+				// Check for PDF file type
+				if(currentFile.type == "application/pdf"){
 					filesObj.push({fileName : files[i].name, file: files[i]});
-				}else{
-					Helper.showMessage('Error', 'Please Upload PDF Files Only', null, Ext.MessageBox.ERROR);
+				} else {
+					Helper.showMessage('Error', 'Only PDF files are allowed.', null, Ext.MessageBox.ERROR);
 					return;
-				}				
-			} 
+				}
+			}
+			// Check if the total size of all files exceeds 500 MB
+			if (totalFileSize > 500) {
+				Helper.showMessage('Error', 'The total size of all selected files exceeds the 500 MB limit.', null, Ext.MessageBox.ERROR);
+				filefield.setRawValue(""); // Clear the input field
+				return;
+			}
         }
         var importGrid = me.lookupReference('uploadSearchGrid');
 		var impStore = importGrid.getStore();
