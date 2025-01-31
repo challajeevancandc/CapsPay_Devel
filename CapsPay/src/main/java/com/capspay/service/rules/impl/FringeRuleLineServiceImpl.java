@@ -118,6 +118,12 @@ public class FringeRuleLineServiceImpl extends ConcurrencyControllServiceUtility
 						fringeRuleLineDetail.setFringeLineDetailId(null);
 						fringeRuleLineDetail.setUpdateCount(0);
 					} else {
+						FringeRuleLineDetail fringeRuleLineDetailData;
+						fringeRuleLineDetailData = getEntityById(FringeRuleLineDetail.class, fringeRuleLineDetail.getFringeLineDetailId());
+						fringeRuleLineDetail.setFullShiftInHoursFrom(CommonUtil.nullCheck(fringeRuleLineDetailData.getFullShiftInHoursFrom()));
+						fringeRuleLineDetail.setFullShiftInHoursUpto(CommonUtil.nullCheck(fringeRuleLineDetailData.getFullShiftInHoursUpto()));
+						fringeRuleLineDetail.setPartialShiftInHoursUpto(CommonUtil.nullCheck(fringeRuleLineDetailData.getPartialShiftInHoursUpto()));
+						fringeRuleLineDetail.setPartialShiftInHoursFrom(CommonUtil.nullCheck(fringeRuleLineDetailData.getPartialShiftInHoursFrom()));
 						fringeRuleLineDetail.setUpdateCount(fringeRuleLineDetail.getUpdateCount() + 1);
 					}
 					fringeRuleLineDetail.setUpdateDatetime(new Date());

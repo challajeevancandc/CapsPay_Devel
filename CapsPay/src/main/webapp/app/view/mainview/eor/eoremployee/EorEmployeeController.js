@@ -3271,18 +3271,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				maxLength : 10,
 				maskRe : /^[a-zA-Z0-9]+$/,
 				emptyText: 'Enter CA EDD Registration Number',
-				dataIndex : 'eddRegistrationNumber',
-				disabled : function (combo, newValue, oldValue, eOpts) {
-				// check the value of the state combo, if the value is CA then enable the textfield or else disable
-					if(combo.getValue() == 'CA'){
-						this.up('panel').items.getAt(4).enable();
-					}else{
-						this.up('panel').items.getAt(4).setValue('');
-						this.up('panel').items.getAt(4).disable();
-					}
-
-				}
-
+				dataIndex : 'eddRegistrationNumber'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
