@@ -128,9 +128,8 @@
      
       <select id="getOccupationComboListForTimecard" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.TimecardOccupationComboDto">
 		SELECT  DISTINCT
-		        so.Occ_Code AS occupationCode,
-		        so.Description AS description,
-				so.Description AS jobTitle,
+		        so.Occ_Code AS occupationCode ,
+		        so.Description AS description ,
 				s.Is_Hide_Drive_Time AS isHideDriveTime,
 		        s.Is_Hide_Unpaid_Travel AS isHideUnpaidTravel,
 		        s.Is_Exempt_Ind AS isExemptIndicator
