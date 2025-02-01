@@ -1921,7 +1921,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 							minWidth : 300
 						},
 						valueField : 'occupationCode',
-						displayField : 'jobTitle',
+						displayField : 'description',
 						queryMode : 'local'
 					},
 					width : 100
