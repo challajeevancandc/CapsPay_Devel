@@ -86,9 +86,7 @@ AS
                 @Sql;
 
             DROP TABLE IF EXISTS #tmp;
-            IF @P_Payload_Type IN (
-                                      1, 2, 3, 4, 5
-                                  )
+            IF @P_Payload_Type != 5
                 BEGIN
 
 
@@ -167,10 +165,6 @@ AS
             DROP TABLE IF EXISTS #tmp1;
             IF @P_Payload_Type = 5
                 BEGIN
-
-
-
-
 
                     SELECT
                         Payroll_Input_Id
@@ -355,25 +349,26 @@ AS
                     corpName              VARCHAR(200)
                 );
 
+            IF @P_Payload_Type != 5
+                BEGIN
+                    INSERT INTO #details
+                        (
+                            Payroll_Input_Id,
+                            Payroll_Input
+                        )
+                                SELECT  DISTINCT
+                                        cpinp.Payroll_Input_Id,
+                                        cpinp.Payroll_Input AS childinput
+                                FROM
+                                        #tmp                  t
+                                    JOIN
+                                        CapsPay.Payroll_Input pinp
+                                            ON pinp.Payroll_Input_Id = t.Payroll_Input_Id
+                                    JOIN
+                                        CapsPay.Payroll_Input cpinp
+                                            ON cpinp.Child_Package_Tracking_Id = pinp.Child_Package_Tracking_Id;
 
-            INSERT INTO #details
-                (
-                    Payroll_Input_Id,
-                    Payroll_Input
-                )
-                        SELECT  DISTINCT
-                                cpinp.Payroll_Input_Id,
-                                cpinp.Payroll_Input AS childinput
-                        FROM
-                                #tmp                  t
-                            JOIN
-                                CapsPay.Payroll_Input pinp
-                                    ON pinp.Payroll_Input_Id = t.Payroll_Input_Id
-                            JOIN
-                                CapsPay.Payroll_Input cpinp
-                                    ON cpinp.Child_Package_Tracking_Id = pinp.Child_Package_Tracking_Id;
-
-
+                END;
             IF @P_Payload_Type = 5
                 BEGIN
 
@@ -1156,14 +1151,8 @@ AS
                                  isDDReviewRequired    BIT,
                              );
 
-
-
-
                          WHILE (@i <= @count)
                              BEGIN
-
-
-
 
                                  SELECT
                                      @json              = t.Payroll_Input,
@@ -1268,10 +1257,6 @@ AS
                                                              isValidSignature BIT '$.isValidSignature'
                                                          ) AS i9;
 
-
-
-
-
                                  SET @json = NULL;
                                  SET @i = @i + 1;
 
@@ -1288,7 +1273,6 @@ AS
                                      #details t
                                  WHERE
                                      t.id = @i;
-
 
 
                                  INSERT INTO #w4
@@ -1395,6 +1379,7 @@ AS
                                      #details t
                                  WHERE
                                      t.id = @i;
+
 
 
                                  INSERT INTO #w9
