@@ -124,4 +124,10 @@ public class UnionDaoImpl implements UnionDao {
 		params.put("startIndex", startIndex);
 		return externalRSessionTemplate.selectList("unionLocalComboSqlMap.getAllUnionsByParams", params);
 	}
+
+	@Override
+	public String getUnionIdByUnionLocalId(Integer unionLocalId){
+		return externalRSessionTemplate.selectOne("unionLocalComboSqlMap.getUnionIdByUnionLocalId", unionLocalId);
+	}
+
 }

@@ -7,6 +7,7 @@ import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.TimecardMessageDao;
 import com.capspay.dao.setup.ContractHireLocationDao;
+import com.capspay.dao.setup.UnionDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dao.timecard.HourTimecardDao;
@@ -78,6 +79,8 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -167,6 +170,10 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 	@Autowired
 	private BatchService batchService;
+
+
+	@Autowired
+	private UnionDao unionDao;
 
 	@Override
 	public CrewTimecardHeaderDto getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId,
@@ -3171,6 +3178,24 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 			crewTimeCardHtgDetails = contractInfoList.get(0);
 			crewTimeCardHtgDetails.setContractId(contractIds.get(0));
+
+			//adding holidays list to the DTO
+			Date tempDate = sdf.parse(tch.getStartOfWeek());
+			tempDate = new Date(tempDate.getTime() + (4*3600000));
+			Date newDate = new Date(tempDate.getTime() + (7*24*3600000));
+			tempDate = new Date(newDate.getTime());
+			String endOfWeek = sdf.format(tempDate);
+
+			if("".equals(CommonUtil.nullCheck(tch.getUnionId()))){
+				String unionId = unionDao.getUnionIdByUnionLocalId(tch.getUnionLocalId());
+				tch.setUnionId(unionId);
+			}
+			List<HolidayDateDto> holidaylist = getHolidayDateList(tch.getClientType(), "CREW", crewTimeCardHtgDetails.getContractId(), tch.getUnionId(), tch.getStartOfWeek(), endOfWeek, null, null);
+			List<Map<String, String>> result = holidaylist.stream()
+					.map(holiday -> Collections.singletonMap("holidayDate", holiday.getHolidayDate()))
+					.collect(Collectors.toList());
+
+			crewTimeCardHtgDetails.setHolidayDates(result);
 		}
 		return crewTimeCardHtgDetails;
 	}

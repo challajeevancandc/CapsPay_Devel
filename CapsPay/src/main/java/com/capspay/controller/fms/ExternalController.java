@@ -3656,6 +3656,7 @@ public class ExternalController extends ErrorHandlingController {
             tch.setUnionLocalId(unionLocalId);
             tch.setWorkStartDate(workStartDate);
             tch.setUpdateUser(updateUser);
+            tch.setStartOfWeek(workStartDate);
 
             crewTimeCardHtgDetails = crewTimecardService.getContractAndScheduleInformation(tch, true);
             List<Map<String, Object>> responseHireLocations = new ArrayList<Map<String, Object>>();
@@ -3916,6 +3917,7 @@ public class ExternalController extends ErrorHandlingController {
             tch.setWorkStartDate(workStartDate);
             tch.setUpdateUser(updateUser);
             tch.setHireLocationId(hireLocationId);
+            tch.setStartOfWeek(workStartDate);
 
             crewTimeCardHtgDetails = crewTimecardService.getContractAndScheduleInformation(tch, false);
             if (tch.getMessageList() != null && tch.getMessageList().size() > 0) {
