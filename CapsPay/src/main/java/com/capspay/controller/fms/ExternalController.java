@@ -1820,6 +1820,7 @@ public class ExternalController extends ErrorHandlingController {
             payrollInput.setIsErrored(0);
             payrollInput.setIsProcessed(1);
         } catch (Exception e) {
+            commonDao.saveAPILog("saveOrUpdateProject", "Exception", "Exception Message : " + ExceptionUtils.getStackTrace(e), projectDto.getUpdateUser()!=null?projectDto.getUpdateUser()+"":null);
             try {
                 responseListVo = mapper.readValue(e.getMessage(), ProjectResponse.class);
             } catch (Exception ex) {
