@@ -253,6 +253,13 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 
 			}
 
+			if (projectDto.getDeleted() == 1) {
+				Integer isFPSProject = projectDao.isFPSProject(projectDto.getProjectId());
+				if (isFPSProject != null && isFPSProject.compareTo(1) == 0) {
+					throw new Exception("This project was created by FPS, it can be deleted via FPS");
+				}
+			}
+
 			if(project.getProjectId() == null
 					|| projectDto.getProjectOrgId()==null
 					||!projectDto.getProjectName().equalsIgnoreCase(project.getProjectName())) {

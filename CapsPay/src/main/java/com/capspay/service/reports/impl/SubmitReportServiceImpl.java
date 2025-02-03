@@ -2530,8 +2530,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							//preInvoiceAudit.setStatus("ERRORED");
 							if (preInvoiceAudit.getIsSentToAccounting()==1) {
 								gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.PROCESSED);
+								preInvoiceAudit.setStatus(GtnConstants.PROCESSED);
 							}else if(preInvoiceAudit.getIsSentToAccounting()== 0){
 								gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.ERRORED);
+								preInvoiceAudit.setStatus(GtnConstants.ERRORED);
 							}
 							submitReportDao.setInvoiceStatus(invoiceGroupId, preInvoiceAudit.getStatus());
 							invoiceService.saveInvoiceMessage(preInvoiceAudit.getInvoiceGroupId(), Integer.valueOf(preInvoiceAudit.getUserId()), "SUBMIT-REPORTS", "Reports generation failed, Please rerun invoice group.");
