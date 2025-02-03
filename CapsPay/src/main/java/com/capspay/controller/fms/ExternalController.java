@@ -5240,9 +5240,19 @@ public class ExternalController extends ErrorHandlingController {
             if (resultLocations.isEmpty()) {
                 throw new Exception("No Location found for this combination");
             }
+            Integer totalCount = (Integer) resultLocations.get(0).get("totalCount");
+            for (Map<String, Object> location : resultLocations) {
+                Iterator<Map.Entry<String, Object>> iterator = location.entrySet().iterator();
+                while (iterator.hasNext()) {
+                    Map.Entry<String, Object> entry = iterator.next();
+                    if ("totalCount".equals(entry.getKey())) {
+                        iterator.remove();
+                    }
+                }
+            }
             locationResponse.put("isSuccess", 1);
             locationResponse.put("Locations", resultLocations);
-            locationResponse.put("totalCount",resultLocations.size());
+            locationResponse.put("totalCount",totalCount);
             locationResponse.put("message", "Location list retrieved successfully ");
         } catch (Exception e) {
             locationResponse.put("isSuccess", 0);
@@ -5287,9 +5297,19 @@ public class ExternalController extends ErrorHandlingController {
             if (resultUnions.isEmpty()) {
                 throw new Exception("No Union found for this combination");
             }
+            Integer totalCount = (Integer) resultUnions.get(0).get("totalCount");
+            for (Map<String, Object> union : resultUnions) {
+                Iterator<Map.Entry<String, Object>> iterator = union.entrySet().iterator();
+                while (iterator.hasNext()) {
+                    Map.Entry<String, Object> entry = iterator.next();
+                    if ("totalCount".equals(entry.getKey())) {
+                        iterator.remove();
+                    }
+                }
+            }
             unionResponse.put("isSuccess", 1);
             unionResponse.put("Unions", resultUnions);
-            unionResponse.put("totalCount", resultUnions.size());
+            unionResponse.put("totalCount", totalCount);
             unionResponse.put("message", "Union list retrieved successfully ");
         } catch (Exception e) {
             unionResponse.put("isSuccess", 0);
