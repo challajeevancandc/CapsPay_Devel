@@ -100,5 +100,12 @@
 	<select id="getAllUnionsByParams" parameterType="java.util.Map" resultType="java.util.Map">
 		EXEC CapsPay.usp_unions_by_params #{startIndex}, #{rowCount}, #{filter}
 	</select>
+
+	<select id="getUnionIdByUnionLocalId" parameterType="java.lang.Integer" resultType="java.lang.String">
+		SELECT Union_Id
+		FROM CapsPay.Ax_Union_Local
+		WHERE Union_Local_Id = #{unionLocalId}
+		AND Id_Deleted=0
+	</select>
 </mapper>
 
