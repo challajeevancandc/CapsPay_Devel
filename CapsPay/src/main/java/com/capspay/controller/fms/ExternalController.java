@@ -2432,6 +2432,9 @@ public class ExternalController extends ErrorHandlingController {
                         commonDao.saveAPILog(methodName, step, "Duplicate Zip found" + pld.getLocationId(), pld.getUpdateUser().toString());
                         throw new Exception("Location already exists");
                     } else if (pld.getDeleted() == 1) {
+                        if(!"CapsPayOne".equalsIgnoreCase(source)){
+                            throw new Exception("This work location is associated with a project created by FPS, it can be deleted via FPS or contact system support");
+                        }
                         if (CommonUtil.nullCheck(pld.getProjectLocationId()) > 0) {
                             Integer isProjectLocationInUse = projectLocationDao.IsProjectLocationInUse(pld.getProjectLocationId(), projectLocationDtoList.getIsExternalUser());
                             if (CommonUtil.nullCheck(isProjectLocationInUse) == 1) {
