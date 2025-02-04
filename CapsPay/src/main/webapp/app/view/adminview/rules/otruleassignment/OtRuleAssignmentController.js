@@ -382,6 +382,13 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentContro
 							}
 						}
 					});
+				}else{
+					// update the record
+					if (formFieldValues.otRuleAssignmentId != null && formFieldValues.otRuleAssignmentId != '') {
+						me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+					} else { // new record saving
+						me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
+					}
 				}
 			}
 		}
