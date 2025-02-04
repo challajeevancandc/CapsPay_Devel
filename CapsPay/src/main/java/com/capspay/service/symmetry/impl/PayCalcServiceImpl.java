@@ -383,10 +383,9 @@ public class PayCalcServiceImpl implements PayCalcService {
             gtnCalculationService.saveInvoiceMessage(invGrpId, "GTN-Canada Tax Calculation PayCalc request Calling", ApplicationConstants.ERROR,  userId, "Exception occurred in Canada tax calculation PayCalc request Calling ");
         }
         if (response != null) {
-            String sanitizedResponse = HtmlUtils.htmlEscape(response.getBody());
             commonDao.saveAPILog("generatePayCalc", "Response of the PayCalc", response.getBody(), userId + "");
-            logger.info("STE PayCalc Response : " + sanitizedResponse);
-            return sanitizedResponse;
+            logger.info("STE PayCalc Response : " + response.getBody());
+            return response.getBody();
         } else {
             logger.error("Response is null");
             commonDao.saveAPILog("generatePayCalc", "Null Response", "Null Response from the PayCalc API", userId + "");
