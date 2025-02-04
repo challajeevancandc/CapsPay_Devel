@@ -560,7 +560,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 			for(int i = 0; i < dayList.size(); i++){
 				if("".equalsIgnoreCase(CommonUtil.nullCheck(dayList.get(i).getWorkStatusDescription()))
-						&& CommonUtil.nullCheck(dayList.get(i).getTimeOut()) != BigDecimal.ZERO.setScale(2)) {
+						&& CommonUtil.nullCheck(dayList.get(i).getTimeOut()!=null && dayList.get(i).getTimeOut().compareTo(BigDecimal.ZERO) == 0 ? null :dayList.get(i).getTimeOut()) != BigDecimal.ZERO.setScale(2)) {
 					if (!isExcuted){
 						String contractType = projectDao.getContractTypeByProjectId(crewTimecardDto.getProjectId());
 						List<TCWorkStatusComboDto> workStatusComboList = workStatusService.getWorkStatusComboListByUnionId(contractType, CommonUtil.nullCheck(crewTimecardDto.getUnionId()), 1);
