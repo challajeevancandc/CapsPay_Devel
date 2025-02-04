@@ -9,39 +9,56 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 	alias : 'controller.uploadsearch-viewctrl',
 
 	onFileChange : function(filefield, file, value, e) {
-		var me = this, filesObj = [], totalFileSize = 0;
+		var me = this;
 		var files = filefield.fileInputEl.dom.files;
+
 		// Clean up the file path for display
-		var newValue = file.replace(/^c:\\fakepath\\/i, '');
-		filefield.setRawValue(newValue);
-        if (files) {
-			// Ensure no more than 300 files are selected
-			if (files.length >= 301) {
-				Helper.showMessage('Warning', 'Please select only 300 files.', null, Ext.MessageBox.WARNING);
-				filefield.setRawValue(""); // Clear the input field
+		var cleanedFileName = file.replace(/^c:\\fakepath\\/i, '');
+		filefield.setRawValue(cleanedFileName);
+
+		if (!files) {
+			return;
+		}
+
+		// Validate number of files
+		if (files.length >= 301) {
+			Helper.showMessage('Warning', 'Please select only 300 files.', null, Ext.MessageBox.WARNING);
+			filefield.setRawValue(""); // Clear the input field
+			filefield.fileInputEl.dom.value = '';// Manually reset the file input to trigger the change event again
+			return;
+		}
+
+		var filesObj = [];
+		var totalFileSize = 0;
+
+		// Loop through each file for validation
+		for (var i = 0; i < files.length; i++) {
+			var currentFile = files[i];
+			var fileSizeMB = currentFile.size / (1024 * 1024); // Convert size to MB
+
+			// Add file size to total size
+			totalFileSize += fileSizeMB;
+
+			// Check for PDF file type
+			if (currentFile.type !== "application/pdf") {
+				Helper.showMessage('Error', 'Only PDF files are allowed.', null, Ext.MessageBox.ERROR);
 				return;
 			}
-			// Loop through each file to validate
-			for (var i = 0; i < files.length; i++) {
-				var currentFile = files[i];
-				var fileSizeMB = currentFile.size / (1024 * 1024); // Convert size to MB
-				// Add file size to total size
-				totalFileSize += fileSizeMB;
-				// Check for PDF file type
-				if(currentFile.type == "application/pdf"){
-					filesObj.push({fileName : files[i].name, file: files[i]});
-				} else {
-					Helper.showMessage('Error', 'Only PDF files are allowed.', null, Ext.MessageBox.ERROR);
-					return;
-				}
-			}
-			// Check if the total size of all files exceeds 500 MB
-			if (totalFileSize > 500) {
-				Helper.showMessage('Error', 'The total size of all selected files exceeds the 500 MB limit.', null, Ext.MessageBox.ERROR);
-				filefield.setRawValue(""); // Clear the input field
-				return;
-			}
-        }
+
+			// Add valid PDF file to the object
+			filesObj.push({
+				fileName: currentFile.name,
+				file: currentFile
+			});
+		}
+
+		// Check if the total size of all files exceeds 500 MB
+		if (totalFileSize > 500) {
+			Helper.showMessage('Error', 'The total size of all selected files exceeds the 500 MB limit.', null, Ext.MessageBox.ERROR);
+			filefield.setRawValue(""); // Clear the input field
+			filefield.fileInputEl.dom.value = ''; // Manually reset the file input to trigger the change event again
+			return;
+		}
         var importGrid = me.lookupReference('uploadSearchGrid');
 		var impStore = importGrid.getStore();
 		impStore.files=files;
