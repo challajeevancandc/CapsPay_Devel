@@ -291,7 +291,7 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 
 	public List<FileDataVO> getDeleteProjectFMSOrgDetails(){
 		List<FileDataVO> fileVO=new ArrayList<>();
-		fileVO=sessionTemplate.selectList("invoiceSqlMap.getDeleteProjectFMSOrgDetails");
+		fileVO=sessionTemplate.selectList("projectSqlMap.getDeleteProjectFMSOrgDetails");
 		return fileVO;
 
 	}
