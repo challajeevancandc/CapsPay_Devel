@@ -15,6 +15,7 @@ SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 BEGIN
+    SET @P_Start_Index=(ISNULL(@P_Start_Index,0)-1)*ISNULL(@P_Row_Count,50);
     DECLARE @record_count INT;
     DROP TABLE IF EXISTS #temp;
     SELECT Location_Id AS locationId,
