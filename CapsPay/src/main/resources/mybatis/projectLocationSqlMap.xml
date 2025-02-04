@@ -58,7 +58,8 @@
 		           proj_loc.update_count AS updateCount,
 		           usr.user_id AS userId,
 		           proj_loc.updated_on AS updateDatetime,
-		           isnull(max_tc_in_use.batch_id, max_batch_in_use.batch_id) AS batchUse
+		           isnull(max_tc_in_use.batch_id, max_batch_in_use.batch_id) AS batchUse,
+				   proj_loc.source AS source
 		FROM       Capspay.Cl_Project_Location proj_loc WITH (NOLOCK) 
 		INNER JOIN Capspay.Su_Location loc WITH (NOLOCK) ON proj_loc.location_id = loc.location_id
 		LEFT JOIN  Capspay.Sys_Security_User usr WITH (NOLOCK) ON usr.security_user_id = proj_loc.updated_by
