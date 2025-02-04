@@ -1179,7 +1179,7 @@ AS
                         CASE
                             WHEN MIN(timecard_type_id) = 5
                                 THEN
-                                DATEDIFF(Dd, MAX(work_start_date), MAX(work_end_date)) + 1
+                                DATEDIFF(Dd, MIN(work_start_date), MAX(work_end_date)) + 1
                             ELSE
                         (COUNT(DISTINCT (CASE
                                              WHEN ISNULL(actual_work_hours, 0) != 0
@@ -1236,7 +1236,7 @@ AS
                         CASE
                             WHEN MIN(timecard_type_id) = 5
                                 THEN
-                                DATEDIFF(Dd, MAX(work_start_date), MAX(work_end_date)) + 1
+                                DATEDIFF(Dd, MIN(work_start_date), MAX(work_end_date)) + 1
                             ELSE
                                 NULL
                         END                  AS days,
@@ -1284,7 +1284,7 @@ AS
                         CASE
                             WHEN MIN(timecard_type_id) = 5
                                 THEN
-                                DATEDIFF(Dd, MAX(work_start_date), MAX(work_end_date)) + 1
+                                DATEDIFF(Dd, MIN(work_start_date), MAX(work_end_date)) + 1
                             ELSE
                                 NULL
                         END                  AS days,
@@ -1303,13 +1303,6 @@ AS
                         work_state;
 
 
-        SELECT
-            'finalfross',
-            *
-        FROM
-            #tmpgross_final
-        WHERE
-            pay_sheet_id = 13516390;
 
         SELECT
             pay_sheet_id,
@@ -1740,7 +1733,7 @@ AS
                             #tmpgross_final td
                                 ON tw.pay_sheet_id = td.pay_sheet_id
                                    AND tw.is_negative = td.is_negative
-                        LEFT JOIN
+                        INNER JOIN
                             #tmpfringe      tf
                                 ON td.pay_sheet_id = tf.pay_sheet_id
                                    AND td.schedule_occupation_id = tf.schedule_occupation_id
