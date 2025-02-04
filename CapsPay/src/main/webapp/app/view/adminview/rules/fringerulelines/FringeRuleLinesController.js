@@ -192,6 +192,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		if (isNewRecordUnderSameFringeRuleLineId) {
 			var fringeRuleLineDetailDto = formValues.fringeRuleLineDetailDto;
 			for (var i = 0; i < fringeRuleLineDetailDto.length; i++ ) {
+				fringeRuleLineDetailDto[i].copyWelfareDaysWitheDetailId = fringeRuleLineDetailDto[i].fringeLineDetailId;
 				fringeRuleLineDetailDto[i].fringeLineDetailId = null;
 			}
 		}
