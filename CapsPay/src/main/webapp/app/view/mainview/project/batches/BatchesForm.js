@@ -156,7 +156,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				name : 'batchStatus'
 			},{
 				xtype : 'displayfield',
-				fieldLabel : 'Invioive Number',
+				fieldLabel : 'Invoice Number',
 				labelWidth : 90,
 				margin : '0 0 0 10',
 				width : '35%',
