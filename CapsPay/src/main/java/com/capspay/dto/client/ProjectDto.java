@@ -180,6 +180,8 @@ public class ProjectDto implements Serializable {
 
 	private Integer isPaySheetPerTimecard;
 
+	private String  startDate;
+
 	public Integer getProjectId() {
 		return projectId;
 	}
@@ -1363,5 +1365,13 @@ public class ProjectDto implements Serializable {
 
 	public void setIsPaySheetPerTimecard(Integer isPaySheetPerTimecard) {
 		this.isPaySheetPerTimecard = isPaySheetPerTimecard;
+	}
+
+	public String getStartDate() {
+		return startDate;
+	}
+
+	public void setStartDate(String startDate) {
+		this.startDate = startDate;
 	}
 }
