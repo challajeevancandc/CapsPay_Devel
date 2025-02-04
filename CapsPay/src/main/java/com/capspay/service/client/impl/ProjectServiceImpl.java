@@ -1378,6 +1378,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							isActive = (Integer) projectDetails.get("isActive");
 						}
 						if (CommonUtil.nullCheck(isActive) == 0) {
+							commonDao.saveAPILog("saveOrUpdateProjectUser","checkActive","isActive failed because we got " + isActive,null);
 							throw new Exception("Project not Avaliable");
 						}
 					}

@@ -10,6 +10,7 @@ import javax.persistence.PersistenceContext;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.utils.CommonUtil;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -378,8 +379,15 @@ public class ProjectDaoImpl implements ProjectDao {
 
 	@Override
 	public Map<String, Object> checkProjectId(Integer projectId) {
+		ObjectMapper mapper = new ObjectMapper();
 		Map<String, Object> projectDetails = new HashMap<String, Object>();
 		projectDetails = externalRSessionTemplate.selectOne("projectSqlMap.checkProjectId", projectId);
+		try{
+			commonDao.saveAPILog("checkProjectId","activeFlag","project Details for id : "+projectId+" /n "+mapper.writeValueAsString(projectDetails),null);
+		}catch (Exception ex){
+			commonDao.saveAPILog("checkProjectId","activeFlag","Exception",null);
+		}
+
 		if (projectDetails != null){
 			if("true".equalsIgnoreCase(projectDetails.get("isActive").toString()) || "false".equalsIgnoreCase(projectDetails.get("isActive").toString())){
 				projectDetails.replace("isActive", ((Boolean) projectDetails.get("isActive")).equals(true) ? 1 : 0);
