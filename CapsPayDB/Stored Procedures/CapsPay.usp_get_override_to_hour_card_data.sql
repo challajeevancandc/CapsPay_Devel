@@ -204,7 +204,7 @@ AS
 						tcg.G_Pension_Gross,
 						tcg.G_Pension_Units,
 						tcg.Is_Cfwt_Exempt,
-						ISNULL(tcg.Created_On,GETDATE())
+						ISNULL(tcg.Created_On,GETDATE()),
 						tcg.Is_Sick_Pay,
 						tcg.Is_Meal_Penalty
                 FROM    CapsPay.Tc_Timecard_Day tcd
