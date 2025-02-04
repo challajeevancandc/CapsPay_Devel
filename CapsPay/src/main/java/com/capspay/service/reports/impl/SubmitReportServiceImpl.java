@@ -2538,6 +2538,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							submitReportDao.setInvoiceStatus(invoiceGroupId, preInvoiceAudit.getStatus());
 							invoiceService.saveInvoiceMessage(preInvoiceAudit.getInvoiceGroupId(), Integer.valueOf(preInvoiceAudit.getUserId()), "SUBMIT-REPORTS", "Reports generation failed, Please rerun invoice group.");
 							logger.error(ioe.toString(), ioe);
+							commonDao.saveAPILog(methodName,"Exception with return", "Exception Occurred : "+"for this invoice group Id"+invoiceGroupId+" Is Sent to Accounting == " +preInvoiceAudit.getIsSentToAccounting()+ ", " +ExceptionUtils.getStackTrace(ioe), preInvoiceAudit.getUserId());
 							return preInvoiceAudit;
 						} catch (DocumentException e) {
 							preInvoiceAudit.setErrorMessage(e.getLocalizedMessage());
