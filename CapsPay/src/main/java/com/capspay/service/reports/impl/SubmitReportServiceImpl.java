@@ -1782,12 +1782,12 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 		try {
 			if(reportName.startsWith("caps_tc_batch") || reportName.startsWith("caps_batch_audit") || reportName.startsWith("batch_entry_audit")) {
-				commonDao.saveAPILog(methodName,"displayReport", "in reportName true", userId);
+				commonDao.saveAPILog(methodName,"displayReport", "in reportName true", userId+"");
 				inputFilename = reportName;
 				auditRow.setFileName(reportName.substring(0, reportName.indexOf(ApplicationConstants.STR_PERIOD)));
 				auditRow.setFileExt("jprint");
 			}else {
-				commonDao.saveAPILog(methodName,"displayReport", "in reportName flase", userId);
+				commonDao.saveAPILog(methodName,"displayReport", "in reportName flase",userId+"");
 				inputFilename = reportName;
 				auditRow.setFileExt("pdf");
 			}
@@ -1796,21 +1796,21 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 			// Export all .jprint files to PDF if they don't already exist
 			if (auditRow.getFileExt().equals("jprint")) {
-				commonDao.saveAPILog(methodName,"displayReport", "in jprint true", userId);
+				commonDao.saveAPILog(methodName,"displayReport", "in jprint true",userId+"");
 				File jprintFile = new File(environment.getProperty("FILESERVER_TMPPATH"), inputFilename);
 				if (jprintFile.exists() && jprintFile.canRead() && jprintFile.length() != 0) {
-					commonDao.saveAPILog(methodName,"displayReport", "in jprint file exists true", userId);
+					commonDao.saveAPILog(methodName,"displayReport", "in jprint file exists true", userId+"");
 					resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), auditRow.getFileName() + ".pdf");
 					JasperExportManager.exportReportToPdfFile(jprintFile.getAbsolutePath(), resultFile.getAbsolutePath());
 					response.setContentType("application/pdf");
 					response.setHeader("Content-Disposition", "inline; filename=\"" + auditRow.getFileName() + ".pdf\"");
 				} else {
-					commonDao.saveAPILog(methodName,"displayReport", "in jprint file exists false", userId);
+					commonDao.saveAPILog(methodName,"displayReport", "in jprint file exists false", userId+"");
 					// Jprint file not found
 					resultFile = new File(environment.getProperty("FILESERVER_RPTPATH"), environment.getProperty("FILESERVER_ERRORFILE"));
 				}
 			} else {
-				commonDao.saveAPILog(methodName,"displayReport", "in jprint flase", userId);
+				commonDao.saveAPILog(methodName,"displayReport", "in jprint flase", userId+"");
 				String contentDisposition = "attachment";
 				if (requestFrom != null && "btnExportPayrollUploads".equalsIgnoreCase(requestFrom)) {
 					resultFile = new File(environment.getProperty("MOUNT_PATH")+ (eorId!=null && eorId.compareTo(1l)==0? "caps":"pai") +"/CLIENTDISK", invoiceNumber+".csv");
@@ -1818,7 +1818,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				}else{
 					resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), inputFilename+ ".pdf");
 				}
-				commonDao.saveAPILog(methodName,"displayReport", "resultFIle: "+resultFile, userId);
+				commonDao.saveAPILog(methodName,"displayReport", "resultFIle: "+resultFile, userId+"");
 				if (resultFile.exists() && resultFile.canRead() && resultFile.length() != 0) {
 
 					// Set the ContentType
