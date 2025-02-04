@@ -1073,6 +1073,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				}
 			});
 
+			if(selectedRecord.data.invoiceNum ===0){
+				me.lookupReference('invoiceNum').setValue(null);
+			}
+
 		}
 	},
 
