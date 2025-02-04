@@ -1778,7 +1778,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		String inputFilename = null;
 
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		commonDao.saveAPILog(methodName,"displayReport", "reportName : "+reportName+", invoiceNum :"+invoiceNumber+", eorId: "eorId+", requestFrom: "+requestFrom , userId);
+		//commonDao.saveAPILog(methodName,"displayReport", "reportName : "+reportName+", invoiceNum :"+invoiceNumber+", eorId: "eorId+", requestFrom: "+requestFrom , userId);
 
 		try {
 			if(reportName.startsWith("caps_tc_batch") || reportName.startsWith("caps_batch_audit") || reportName.startsWith("batch_entry_audit")) {
