@@ -1,6 +1,5 @@
 SET ANSI_NULLS ON;
 GO
-
 SET QUOTED_IDENTIFIER ON;
 GO
 
@@ -1479,7 +1478,7 @@ INSERT INTO #stt_fringes
         SELECT
                 Cc_Cost_Code.Eor_Id,
                 Cc_Cost_Code.Cost_Code_Id,
-                Cc_Cost_Code.Tk1_Val,
+                Cc_Cost_Code.tk1_val,
                 Cc_Cost_Code.Tk2_Val,
                 Cc_Cost_Code.Tk3_Val,
                 Cc_Cost_Code.Tk4_Val,
@@ -1516,7 +1515,7 @@ INSERT INTO #stt_fringes
                     ON Cc_Cost_Code.Cost_Code_Id = Cc_Cost_Group_Detail.Cost_Code_Id
                        AND Cc_Cost_Code.Eor_Id = Cc_Cost_Group.Eor_Id
                        AND Cc_Cost_Code.Is_Deleted = 0
-                       AND ISNULL((Cc_Cost_Code.Tk1_Val), '') = stt.tk1_val
+                       AND ISNULL((Cc_Cost_Code.tk1_val), '') = stt.tk1_val
                        AND Cc_Cost_Code.Acct_Type = Cc_Cost_Group.Acct_Type
             INNER JOIN
                 CapsPay.Cc_Cat_Type
@@ -2015,7 +2014,7 @@ INSERT INTO #stt_fringes
                             #t            cc
                                 ON cc.Eor_Id = e.ideor
                                    AND cc.Cost_Group_Id = COALESCE(Cl_Project.Cost_Group_Id, Cl_Client.Cost_Group_Id)
-                                   AND ISNULL((cc.Tk1_Val), '') = ISNULL((e.tk1_val), '')
+                                   AND ISNULL((cc.tk1_val), '') = ISNULL((e.tk1_val), '')
 
                         --LEFT JOIN(SELECT     Cc_Cost_Code.eor_id,
                         --                     Cc_Cost_Code.cost_code_id,
@@ -2242,93 +2241,93 @@ INSERT INTO #stt_fringes
                             b.idclient,
                             b.client_name,
                             (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk1_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk1_Name = ''
+                                 WHEN Su_Tracking_Key_Set.tk1_name IS NULL
+                                      OR Su_Tracking_Key_Set.tk1_name = ''
                                      THEN
                                      ''
                                  ELSE
-                                     Su_Tracking_Key_Set.Tk1_Name
+                                     Su_Tracking_Key_Set.tk1_name
                              END
                             )                                                               AS TK1_name,
                             (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk2_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk2_Name = ''
+                                 WHEN Su_Tracking_Key_Set.tk2_name IS NULL
+                                      OR Su_Tracking_Key_Set.tk2_name = ''
                                      THEN
                                      ''
                                  ELSE
-                                     Su_Tracking_Key_Set.Tk2_Name
+                                     Su_Tracking_Key_Set.tk2_name
                              END
                             )                                                               AS TK2_name,
                             (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk3_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk3_Name = ''
+                                 WHEN Su_Tracking_Key_Set.tk3_name IS NULL
+                                      OR Su_Tracking_Key_Set.tk3_name = ''
                                      THEN
                                      ''
                                  ELSE
-                                     Su_Tracking_Key_Set.Tk3_Name
+                                     Su_Tracking_Key_Set.tk3_name
                              END
                             )                                                               AS TK3_name,
                             (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk4_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk4_Name = ''
+                                 WHEN Su_Tracking_Key_Set.tk4_name IS NULL
+                                      OR Su_Tracking_Key_Set.tk4_name = ''
                                      THEN
                                      ''
                                  ELSE
-                                     Su_Tracking_Key_Set.Tk4_Name
+                                     Su_Tracking_Key_Set.tk4_name
                              END
                             )                                                               AS TK4_name,
                             (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk5_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk5_Name = ''
+                                 WHEN Su_Tracking_Key_Set.tk5_name IS NULL
+                                      OR Su_Tracking_Key_Set.tk5_name = ''
                                      THEN
                                      ''
                                  ELSE
-                                     Su_Tracking_Key_Set.Tk5_Name
+                                     Su_Tracking_Key_Set.tk5_name
                              END
                             )                                                               AS TK5_name,
                             (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk6_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk6_Name = ''
+                                 WHEN Su_Tracking_Key_Set.tk6_name IS NULL
+                                      OR Su_Tracking_Key_Set.tk6_name = ''
                                      THEN
                                      ''
                                  ELSE
-                                     Su_Tracking_Key_Set.Tk6_Name
+                                     Su_Tracking_Key_Set.tk6_name
                              END
                             )                                                               AS TK6_name,
                             (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk7_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk7_Name = ''
+                                 WHEN Su_Tracking_Key_Set.tk7_name IS NULL
+                                      OR Su_Tracking_Key_Set.tk7_name = ''
                                      THEN
                                      ''
                                  ELSE
-                                     Su_Tracking_Key_Set.Tk7_Name
+                                     Su_Tracking_Key_Set.tk7_name
                              END
                             )                                                               AS TK7_name,
                             (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk8_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk8_Name = ''
+                                 WHEN Su_Tracking_Key_Set.tk8_name IS NULL
+                                      OR Su_Tracking_Key_Set.tk8_name = ''
                                      THEN
                                      ''
                                  ELSE
-                                     Su_Tracking_Key_Set.Tk8_Name
+                                     Su_Tracking_Key_Set.tk8_name
                              END
                             )                                                               AS TK8_name,
                             (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk9_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk9_Name = ''
+                                 WHEN Su_Tracking_Key_Set.tk9_name IS NULL
+                                      OR Su_Tracking_Key_Set.tk9_name = ''
                                      THEN
                                      ''
                                  ELSE
-                                     Su_Tracking_Key_Set.Tk9_Name
+                                     Su_Tracking_Key_Set.tk9_name
                              END
                             )                                                               AS TK9_name,
                             (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk10_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk10_Name = ''
+                                 WHEN Su_Tracking_Key_Set.tk10_name IS NULL
+                                      OR Su_Tracking_Key_Set.tk10_name = ''
                                      THEN
                                      ''
                                  ELSE
-                                     Su_Tracking_Key_Set.Tk10_Name
+                                     Su_Tracking_Key_Set.tk10_name
                              END
                             )                                                               AS TK10_name,
                             b.proj_name                                                     AS project_name,
@@ -2431,7 +2430,7 @@ INSERT INTO #stt_fringes
                             --	b.union_description AS union_name,
                             Ax_Union_Local.Union_Local_Id,
                             --	ax_union_local.description AS union_name,
-                            Ax_Union_Local.Union_Id                                         AS union_name,
+                            Ax_Union_Local.union_id                                         AS union_name,
                             b.pay_card_is_corp                                              AS is_corp,
                             b.ideor_employee                                                AS ideor_employee,
                             CONCAT(
@@ -2605,7 +2604,7 @@ INSERT INTO #stt_fringes
                                                   cc
                                 ON cc.Eor_Id = b.ideor
                                    AND cc.Cost_Group_Id = COALESCE(Cl_Project.Cost_Group_Id, Cl_Client.Cost_Group_Id)
-                                   AND ISNULL((cc.Tk1_Val), '') = ISNULL((b.tk1_val), '')
+                                   AND ISNULL((cc.tk1_val), '') = ISNULL((b.tk1_val), '')
                         LEFT JOIN
                             CapsPay.Cl_Client_Prod_Job_Num
                                 ON Cl_Client_Prod_Job_Num.Client_Prod_Job_Num_Id = b.idclient_prod_job_num
@@ -2781,93 +2780,93 @@ INSERT INTO #stt_fringes
                             f.idclient,
                             f.client_name,
                             (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk1_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk1_Name = ''
+                                 WHEN Su_Tracking_Key_Set.tk1_name IS NULL
+                                      OR Su_Tracking_Key_Set.tk1_name = ''
                                      THEN
                                      ''
                                  ELSE
-                                     Su_Tracking_Key_Set.Tk1_Name
+                                     Su_Tracking_Key_Set.tk1_name
                              END
                             )                                                 AS TK1_name,
                             (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk2_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk2_Name = ''
+                                 WHEN Su_Tracking_Key_Set.tk2_name IS NULL
+                                      OR Su_Tracking_Key_Set.tk2_name = ''
                                      THEN
                                      ''
                                  ELSE
-                                     Su_Tracking_Key_Set.Tk2_Name
+                                     Su_Tracking_Key_Set.tk2_name
                              END
                             )                                                 AS TK2_name,
                             (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk3_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk3_Name = ''
+                                 WHEN Su_Tracking_Key_Set.tk3_name IS NULL
+                                      OR Su_Tracking_Key_Set.tk3_name = ''
                                      THEN
                                      ''
                                  ELSE
-                                     Su_Tracking_Key_Set.Tk3_Name
+                                     Su_Tracking_Key_Set.tk3_name
                              END
                             )                                                 AS TK3_name,
                             (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk4_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk4_Name = ''
+                                 WHEN Su_Tracking_Key_Set.tk4_name IS NULL
+                                      OR Su_Tracking_Key_Set.tk4_name = ''
                                      THEN
                                      ''
                                  ELSE
-                                     Su_Tracking_Key_Set.Tk4_Name
+                                     Su_Tracking_Key_Set.tk4_name
                              END
                             )                                                 AS TK4_name,
                             (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk5_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk5_Name = ''
+                                 WHEN Su_Tracking_Key_Set.tk5_name IS NULL
+                                      OR Su_Tracking_Key_Set.tk5_name = ''
                                      THEN
                                      ''
                                  ELSE
-                                     Su_Tracking_Key_Set.Tk5_Name
+                                     Su_Tracking_Key_Set.tk5_name
                              END
                             )                                                 AS TK5_name,
                             (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk6_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk6_Name = ''
+                                 WHEN Su_Tracking_Key_Set.tk6_name IS NULL
+                                      OR Su_Tracking_Key_Set.tk6_name = ''
                                      THEN
                                      ''
                                  ELSE
-                                     Su_Tracking_Key_Set.Tk6_Name
+                                     Su_Tracking_Key_Set.tk6_name
                              END
                             )                                                 AS TK6_name,
                             (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk7_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk7_Name = ''
+                                 WHEN Su_Tracking_Key_Set.tk7_name IS NULL
+                                      OR Su_Tracking_Key_Set.tk7_name = ''
                                      THEN
                                      ''
                                  ELSE
-                                     Su_Tracking_Key_Set.Tk7_Name
+                                     Su_Tracking_Key_Set.tk7_name
                              END
                             )                                                 AS TK7_name,
                             (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk8_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk8_Name = ''
+                                 WHEN Su_Tracking_Key_Set.tk8_name IS NULL
+                                      OR Su_Tracking_Key_Set.tk8_name = ''
                                      THEN
                                      ''
                                  ELSE
-                                     Su_Tracking_Key_Set.Tk8_Name
+                                     Su_Tracking_Key_Set.tk8_name
                              END
                             )                                                 AS TK8_name,
                             (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk9_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk9_Name = ''
+                                 WHEN Su_Tracking_Key_Set.tk9_name IS NULL
+                                      OR Su_Tracking_Key_Set.tk9_name = ''
                                      THEN
                                      ''
                                  ELSE
-                                     Su_Tracking_Key_Set.Tk9_Name
+                                     Su_Tracking_Key_Set.tk9_name
                              END
                             )                                                 AS TK9_name,
                             (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk10_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk10_Name = ''
+                                 WHEN Su_Tracking_Key_Set.tk10_name IS NULL
+                                      OR Su_Tracking_Key_Set.tk10_name = ''
                                      THEN
                                      ''
                                  ELSE
-                                     Su_Tracking_Key_Set.Tk10_Name
+                                     Su_Tracking_Key_Set.tk10_name
                              END
                             )                                                 AS TK10_name,
                             f.proj_name                                       AS project_name,
@@ -2966,7 +2965,7 @@ INSERT INTO #stt_fringes
                             Hg_Schedule_Occupation.Schedule_Occupation_Id,
                             Hg_Schedule_Occupation.Description                AS occupation,
                             Ax_Union_Local.Union_Local_Id,
-                            Ax_Union_Local.Union_Id                           AS union_name,
+                            Ax_Union_Local.union_id                           AS union_name,
                             f.pay_card_is_corp                                AS is_corp,
                             f.ideor_employee                                  AS ideor_employee,
                             CONCAT(
@@ -3132,7 +3131,7 @@ INSERT INTO #stt_fringes
                                                   cc
                                 ON cc.Eor_Id = f.ideor
                                    AND cc.Cost_Group_Id = COALESCE(Cl_Project.Cost_Group_Id, Cl_Client.Cost_Group_Id)
-                                   AND ISNULL((cc.Tk1_Val), '') = ISNULL((f.tk1_val), '')
+                                   AND ISNULL((cc.tk1_val), '') = ISNULL((f.tk1_val), '')
                         LEFT JOIN
                             CapsPay.Cl_Client_Prod_Job_Num
                                 ON Cl_Client_Prod_Job_Num.Client_Prod_Job_Num_Id = f.idclient_prod_job_num
@@ -3179,7 +3178,7 @@ INSERT INTO #stt_fringes
 
 
 
-
+        /*
         INSERT INTO #tworking
             (
                 record_type,
@@ -3274,378 +3273,383 @@ INSERT INTO #stt_fringes
                 pc_country,
                 pc_phone
             )
-                    SELECT
-                            'Billing'                                         AS record_type,
-                            (CASE
-                                 WHEN @V_Aggregate_By = 'Invoice'
-                                     THEN
-                                     CONVERT(VARCHAR, b.invoice_num)
-                                 WHEN @V_Aggregate_By = 'Job'
-                                     THEN
-                                     b.proj_name
-                                 WHEN @V_Aggregate_By = 'Employee'
-                                     THEN
-                                     NULL
-                                 ELSE
-                                     CONVERT(VARCHAR, b.invoice_num)
-                             END
-                            )                                                 AS aggregateby,
-                            NULL                                              AS idpay_card_gross,
-                            NULL                                              AS idpay_card,
-                            b.idinvoice,
-                            NULL                                              AS idtimecard_billing,
-                            NULL                                              AS idtimecard_header,
-                            NULL                                              AS idtimecard_day,
-                            NULL                                              AS idpay_sheet,
-                            NULL                                              AS idtc_fringe,
-                            b.idinvoice_group,
-                            b.idbatch,
-                            b.invoice_num                                     AS invoice_number,
-                            b.idclient,
-                            b.client_name,
-                            (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk1_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk1_Name = ''
-                                     THEN
-                                     ''
-                                 ELSE
-                                     Su_Tracking_Key_Set.Tk1_Name
-                             END
-                            )                                                 AS TK1_name,
-                            (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk2_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk2_Name = ''
-                                     THEN
-                                     ''
-                                 ELSE
-                                     Su_Tracking_Key_Set.Tk2_Name
-                             END
-                            )                                                 AS TK2_name,
-                            (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk3_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk3_Name = ''
-                                     THEN
-                                     ''
-                                 ELSE
-                                     Su_Tracking_Key_Set.Tk3_Name
-                             END
-                            )                                                 AS TK3_name,
-                            (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk4_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk4_Name = ''
-                                     THEN
-                                     ''
-                                 ELSE
-                                     Su_Tracking_Key_Set.Tk4_Name
-                             END
-                            )                                                 AS TK4_name,
-                            (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk5_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk5_Name = ''
-                                     THEN
-                                     ''
-                                 ELSE
-                                     Su_Tracking_Key_Set.Tk5_Name
-                             END
-                            )                                                 AS TK5_name,
-                            (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk6_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk6_Name = ''
-                                     THEN
-                                     ''
-                                 ELSE
-                                     Su_Tracking_Key_Set.Tk6_Name
-                             END
-                            )                                                 AS TK6_name,
-                            (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk7_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk7_Name = ''
-                                     THEN
-                                     ''
-                                 ELSE
-                                     Su_Tracking_Key_Set.Tk7_Name
-                             END
-                            )                                                 AS TK7_name,
-                            (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk8_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk8_Name = ''
-                                     THEN
-                                     ''
-                                 ELSE
-                                     Su_Tracking_Key_Set.Tk8_Name
-                             END
-                            )                                                 AS TK8_name,
-                            (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk9_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk9_Name = ''
-                                     THEN
-                                     ''
-                                 ELSE
-                                     Su_Tracking_Key_Set.Tk9_Name
-                             END
-                            )                                                 AS TK9_name,
-                            (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk10_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk10_Name = ''
-                                     THEN
-                                     ''
-                                 ELSE
-                                     Su_Tracking_Key_Set.Tk10_Name
-                             END
-                            )                                                 AS TK10_name,
-                            b.proj_name                                       AS project_name,
-                            b.idproject,
-                            b.job_number,
-                            b.invoice_date,
-                            b.work_date                                       AS work_date,
-                            NULL                                              AS work_state,
-                            NULL                                              AS min_aggregateby_work_date,
-                            NULL                                              AS max_aggregateby_work_date,
-                            NULL                                              AS work_date_first,
-                            NULL                                              AS work_date_last,
-                            CONCAT(
-                                      (CASE
-                                           WHEN ISNULL((b.tk1_val), '') = ''
+			*/
+        DROP TABLE IF EXISTS #Tmp_HandlingFee;
+
+        SELECT
+                'Billing'                                         AS record_type,
+                (CASE
+                     WHEN @V_Aggregate_By = 'Invoice'
+                         THEN
+                         CONVERT(VARCHAR, b.invoice_num)
+                     WHEN @V_Aggregate_By = 'Job'
+                         THEN
+                         b.proj_name
+                     WHEN @V_Aggregate_By = 'Employee'
+                         THEN
+                         NULL
+                     ELSE
+                         CONVERT(VARCHAR, b.invoice_num)
+                 END
+                )                                                 AS aggregateby,
+                NULL                                              AS idpay_card_gross,
+                NULL                                              AS idpay_card,
+                b.idinvoice,
+                NULL                                              AS idtimecard_billing,
+                NULL                                              AS idtimecard_header,
+                NULL                                              AS idtimecard_day,
+                NULL                                              AS idpay_sheet,
+                NULL                                              AS idtc_fringe,
+                b.idinvoice_group,
+                b.idbatch,
+                b.invoice_num                                     AS invoice_number,
+                b.idclient,
+                b.client_name,
+                (CASE
+                     WHEN Su_Tracking_Key_Set.Tk1_Name IS NULL
+                          OR Su_Tracking_Key_Set.Tk1_Name = ''
+                         THEN
+                         ''
+                     ELSE
+                         Su_Tracking_Key_Set.Tk1_Name
+                 END
+                )                                                 AS TK1_name,
+                (CASE
+                     WHEN Su_Tracking_Key_Set.Tk2_Name IS NULL
+                          OR Su_Tracking_Key_Set.Tk2_Name = ''
+                         THEN
+                         ''
+                     ELSE
+                         Su_Tracking_Key_Set.Tk2_Name
+                 END
+                )                                                 AS TK2_name,
+                (CASE
+                     WHEN Su_Tracking_Key_Set.Tk3_Name IS NULL
+                          OR Su_Tracking_Key_Set.Tk3_Name = ''
+                         THEN
+                         ''
+                     ELSE
+                         Su_Tracking_Key_Set.Tk3_Name
+                 END
+                )                                                 AS TK3_name,
+                (CASE
+                     WHEN Su_Tracking_Key_Set.Tk4_Name IS NULL
+                          OR Su_Tracking_Key_Set.Tk4_Name = ''
+                         THEN
+                         ''
+                     ELSE
+                         Su_Tracking_Key_Set.Tk4_Name
+                 END
+                )                                                 AS TK4_name,
+                (CASE
+                     WHEN Su_Tracking_Key_Set.Tk5_Name IS NULL
+                          OR Su_Tracking_Key_Set.Tk5_Name = ''
+                         THEN
+                         ''
+                     ELSE
+                         Su_Tracking_Key_Set.Tk5_Name
+                 END
+                )                                                 AS TK5_name,
+                (CASE
+                     WHEN Su_Tracking_Key_Set.Tk6_Name IS NULL
+                          OR Su_Tracking_Key_Set.Tk6_Name = ''
+                         THEN
+                         ''
+                     ELSE
+                         Su_Tracking_Key_Set.Tk6_Name
+                 END
+                )                                                 AS TK6_name,
+                (CASE
+                     WHEN Su_Tracking_Key_Set.Tk7_Name IS NULL
+                          OR Su_Tracking_Key_Set.Tk7_Name = ''
+                         THEN
+                         ''
+                     ELSE
+                         Su_Tracking_Key_Set.Tk7_Name
+                 END
+                )                                                 AS TK7_name,
+                (CASE
+                     WHEN Su_Tracking_Key_Set.Tk8_Name IS NULL
+                          OR Su_Tracking_Key_Set.Tk8_Name = ''
+                         THEN
+                         ''
+                     ELSE
+                         Su_Tracking_Key_Set.Tk8_Name
+                 END
+                )                                                 AS TK8_name,
+                (CASE
+                     WHEN Su_Tracking_Key_Set.Tk9_Name IS NULL
+                          OR Su_Tracking_Key_Set.Tk9_Name = ''
+                         THEN
+                         ''
+                     ELSE
+                         Su_Tracking_Key_Set.Tk9_Name
+                 END
+                )                                                 AS TK9_name,
+                (CASE
+                     WHEN Su_Tracking_Key_Set.Tk10_Name IS NULL
+                          OR Su_Tracking_Key_Set.Tk10_Name = ''
+                         THEN
+                         ''
+                     ELSE
+                         Su_Tracking_Key_Set.Tk10_Name
+                 END
+                )                                                 AS TK10_name,
+                b.proj_name                                       AS project_name,
+                b.idproject,
+                b.job_number,
+                b.invoice_date,
+                b.work_date                                       AS work_date,
+                NULL                                              AS work_state,
+                NULL                                              AS min_aggregateby_work_date,
+                NULL                                              AS max_aggregateby_work_date,
+                NULL                                              AS work_date_first,
+                NULL                                              AS work_date_last,
+                CONCAT(
+                          (CASE
+                               WHEN ISNULL((b.tk1_val), '') = ''
+                                   THEN
+                                   ''
+                               ELSE
+                                   b.tk1_val
+                           END
+                          ), (CASE
+                                  WHEN ISNULL((b.tk2_val), '') = ''
+                                      THEN
+                                      ''
+                                  ELSE
+                                      CONCAT('|', b.tk2_val)
+                              END
+                             ), (CASE
+                                     WHEN ISNULL((b.tk3_val), '') = ''
+                                         THEN
+                                         ''
+                                     ELSE
+                                         CONCAT('|', b.tk3_val)
+                                 END
+                                ), (CASE
+                                        WHEN ISNULL((b.tk4_val), '') = ''
+                                            THEN
+                                            ''
+                                        ELSE
+                                            CONCAT('|', b.tk4_val)
+                                    END
+                                   ), (CASE
+                                           WHEN ISNULL((b.tk5_val), '') = ''
                                                THEN
                                                ''
                                            ELSE
-                                               b.tk1_val
+                                               CONCAT('|', b.tk5_val)
                                        END
                                       ), (CASE
-                                              WHEN ISNULL((b.tk2_val), '') = ''
+                                              WHEN ISNULL((b.tk6_val), '') = ''
                                                   THEN
                                                   ''
                                               ELSE
-                                                  CONCAT('|', b.tk2_val)
+                                                  CONCAT('|', b.tk6_val)
                                           END
                                          ), (CASE
-                                                 WHEN ISNULL((b.tk3_val), '') = ''
+                                                 WHEN ISNULL((b.tk7_val), '') = ''
                                                      THEN
                                                      ''
                                                  ELSE
-                                                     CONCAT('|', b.tk3_val)
+                                                     CONCAT('|', b.tk7_val)
                                              END
                                             ), (CASE
-                                                    WHEN ISNULL((b.tk4_val), '') = ''
+                                                    WHEN ISNULL((b.tk8_val), '') = ''
                                                         THEN
                                                         ''
                                                     ELSE
-                                                        CONCAT('|', b.tk4_val)
+                                                        CONCAT('|', b.tk8_val)
                                                 END
                                                ), (CASE
-                                                       WHEN ISNULL((b.tk5_val), '') = ''
+                                                       WHEN ISNULL((b.tk9_val), '') = ''
                                                            THEN
                                                            ''
                                                        ELSE
-                                                           CONCAT('|', b.tk5_val)
+                                                           CONCAT('|', b.tk9_val)
                                                    END
                                                   ), (CASE
-                                                          WHEN ISNULL((b.tk6_val), '') = ''
+                                                          WHEN ISNULL((b.tk10_val), '') = ''
                                                               THEN
                                                               ''
                                                           ELSE
-                                                              CONCAT('|', b.tk6_val)
+                                                              CONCAT('|', b.tk10_val)
                                                       END
-                                                     ), (CASE
-                                                             WHEN ISNULL((b.tk7_val), '') = ''
-                                                                 THEN
-                                                                 ''
-                                                             ELSE
-                                                                 CONCAT('|', b.tk7_val)
-                                                         END
-                                                        ), (CASE
-                                                                WHEN ISNULL((b.tk8_val), '') = ''
-                                                                    THEN
-                                                                    ''
-                                                                ELSE
-                                                                    CONCAT('|', b.tk8_val)
-                                                            END
-                                                           ), (CASE
-                                                                   WHEN ISNULL((b.tk9_val), '') = ''
-                                                                       THEN
-                                                                       ''
-                                                                   ELSE
-                                                                       CONCAT('|', b.tk9_val)
-                                                               END
-                                                              ), (CASE
-                                                                      WHEN ISNULL((b.tk10_val), '') = ''
-                                                                          THEN
-                                                                          ''
-                                                                      ELSE
-                                                                          CONCAT('|', b.tk10_val)
-                                                                  END
-                                                                 )
-                                  )                                           AS cost_code,
-                            ISNULL((b.tk1_val), '')                           AS tk1_val,
-                            ISNULL((b.tk2_val), '')                           AS tk2_val,
-                            ISNULL((b.tk3_val), '')                           AS tk3_val,
-                            ISNULL((b.tk4_val), '')                           AS tk4_val,
-                            ISNULL((b.tk5_val), '')                           AS tk5_val,
-                            ISNULL((b.tk6_val), '')                           AS tk6_val,
-                            ISNULL((b.tk7_val), '')                           AS tk7_val,
-                            ISNULL((b.tk8_val), '')                           AS tk8_val,
-                            ISNULL((b.tk9_val), '')                           AS tk9_val,
-                            ISNULL((b.tk10_val), '')                          AS tk10_val,
-                            NULL                                              AS idScheduleOccupation,
-                            NULL                                              AS occupation,
-                            NULL                                              AS idUnionLocal,
-                            NULL                                              AS union_name,
-                            NULL                                              AS is_corp,
-                            NULL                                              AS ideor_employee,
-                            b.fee_description                                 AS employee_name,
-                            NULL                                              AS social_security,
-                            NULL                                              AS regular_unit,
-                            NULL                                              AS regular_amount,
-                            NULL                                              AS overtime_unit,
-                            NULL                                              AS overtime_amount,
-                            NULL                                              AS other_unit,
-                            NULL                                              AS other_unit,
-                            NULL                                              AS reimbursable_unit,
-                            NULL                                              AS reimbursable_amount,
-                            NULL                                              AS fica,
-                            NULL                                              AS medicare,
-                            NULL                                              AS fui,
-                            NULL                                              AS sui,
-                            NULL                                              AS wc,
-                            NULL                                              AS other_tax,
-                            (CASE
-                                 WHEN Cc_Overhead_Type.Overhead_Type IN (
-                                                                            'PEN', 'PW'
-                                                                        )
-                                     THEN
-                                     b.amount
-                                 ELSE
-                                     0
-                             END
-                            )                                                 AS phw,
-                            NULL                                              AS vacation,
-                            NULL                                              AS vacation_paid,
-                            NULL                                              AS holiday,
-                            NULL                                              AS holiday_paid,
-                            NULL                                              AS other2,
-                            (CASE
-                                 WHEN Cc_Overhead_Type.Overhead_Type IN (
-                                                                            'PEN', 'PW'
-                                                                        )
-                                     THEN
-                                     0
-                                 ELSE
-                                     b.amount
-                             END
-                            )                                                 AS handling_fee,
-                            ISNULL((cc.Cat_Type), '')                         AS ccattype,
-                            cc.cat_type_description                           AS ccatdesc,
-                            b.job_number                                      AS cpono,
-                            ISNULL((Cl_Client_Prod_Job_Num.Prod_Job_Num), '') AS ccustprdno,
-                            ISNULL((Cl_Client_Prod_Job_Num.Description), '')  AS cprddesc,
-                            cc.cost_group_detail_description                  AS ccostdesc,
-                            NULL                                              AS cempyco,
-                            NULL                                              AS cfedid,
-                            b.office_process_center_name                      AS process_center_name,
-                            b.office_addr_line_1                              AS pc_addr_line_1,
-                            b.office_addr_line_2                              AS pc_addr_line_2,
-                            b.office_addr_city                                AS pc_addr_city,
-                            b.office_addr_state                               AS pc_addr_state,
-                            b.office_addr_zip                                 AS pc_addr_zip,
-                            b.office_addr_country                             AS pc_country,
-                            b.office_phone                                    AS pc_phone
+                                                     )
+                      )                                           AS cost_code,
+                ISNULL((b.tk1_val), '')                           AS tk1_val,
+                ISNULL((b.tk2_val), '')                           AS tk2_val,
+                ISNULL((b.tk3_val), '')                           AS tk3_val,
+                ISNULL((b.tk4_val), '')                           AS tk4_val,
+                ISNULL((b.tk5_val), '')                           AS tk5_val,
+                ISNULL((b.tk6_val), '')                           AS tk6_val,
+                ISNULL((b.tk7_val), '')                           AS tk7_val,
+                ISNULL((b.tk8_val), '')                           AS tk8_val,
+                ISNULL((b.tk9_val), '')                           AS tk9_val,
+                ISNULL((b.tk10_val), '')                          AS tk10_val,
+                NULL                                              AS idScheduleOccupation,
+                NULL                                              AS occupation,
+                NULL                                              AS idUnionLocal,
+                NULL                                              AS union_name,
+                NULL                                              AS is_corp,
+                NULL                                              AS ideor_employee,
+                b.fee_description                                 AS employee_name,
+                NULL                                              AS social_security,
+                NULL                                              AS regular_unit,
+                NULL                                              AS regular_amount,
+                NULL                                              AS overtime_unit,
+                NULL                                              AS overtime_amount,
+                NULL                                              AS other_unit,
+                --NULL                                              AS other_unit,
+                NULL                                              AS reimbursable_unit,
+                NULL                                              AS reimbursable_amount,
+                NULL                                              AS fica,
+                NULL                                              AS medicare,
+                NULL                                              AS fui,
+                NULL                                              AS sui,
+                NULL                                              AS wc,
+                NULL                                              AS other_tax,
+                (CASE
+                     WHEN Cc_Overhead_Type.Overhead_Type IN (
+                                                                'PEN', 'PW'
+                                                            )
+                         THEN
+                         b.amount
+                     ELSE
+                         0
+                 END
+                )                                                 AS phw,
+                NULL                                              AS vacation,
+                NULL                                              AS vacation_paid,
+                NULL                                              AS holiday,
+                NULL                                              AS holiday_paid,
+                NULL                                              AS other2,
+                (CASE
+                     WHEN Cc_Overhead_Type.Overhead_Type IN (
+                                                                'PEN', 'PW'
+                                                            )
+                         THEN
+                         0
+                     ELSE
+                         b.amount
+                 END
+                )                                                 AS handling_fee,
+                ISNULL((cc.Cat_Type), '')                         AS ccattype,
+                cc.cat_type_description                           AS ccatdesc,
+                b.job_number                                      AS cpono,
+                ISNULL((Cl_Client_Prod_Job_Num.Prod_Job_Num), '') AS ccustprdno,
+                ISNULL((Cl_Client_Prod_Job_Num.Description), '')  AS cprddesc,
+                cc.cost_group_detail_description                  AS ccostdesc,
+                NULL                                              AS cempyco,
+                NULL                                              AS cfedid,
+                b.office_process_center_name                      AS process_center_name,
+                b.office_addr_line_1                              AS pc_addr_line_1,
+                b.office_addr_line_2                              AS pc_addr_line_2,
+                b.office_addr_city                                AS pc_addr_city,
+                b.office_addr_state                               AS pc_addr_state,
+                b.office_addr_zip                                 AS pc_addr_zip,
+                b.office_addr_country                             AS pc_country,
+                b.office_phone                                    AS pc_phone
+        INTO
+                #Tmp_HandlingFee
+        FROM
+                #stt_batch_billings b
+            LEFT JOIN
+                CapsPay.Cl_Client
+                    ON Cl_Client.Client_Id = b.idclient
+                       AND Cl_Client.Is_Deleted = 0
+            LEFT JOIN
+                CapsPay.Cl_Project
+                    ON Cl_Project.Project_Id = b.idproject
+                       AND Cl_Project.Is_Deleted = 0
+            LEFT JOIN
+                (
+                    SELECT
+                            Cc_Cost_Code.Eor_Id,
+                            Cc_Cost_Code.Cost_Code_Id,
+                            Cc_Cost_Code.tk1_val,
+                            Cc_Cost_Code.Tk2_Val,
+                            Cc_Cost_Code.Tk3_Val,
+                            Cc_Cost_Code.Tk4_Val,
+                            Cc_Cost_Code.Tk5_Val,
+                            Cc_Cost_Code.Tk6_Val,
+                            Cc_Cost_Code.Tk7_Val,
+                            Cc_Cost_Code.Tk8_Val,
+                            Cc_Cost_Code.Tk9_Val,
+                            Cc_Cost_Code.Tk10_Val,
+                            Cc_Cost_Code.Acct_Type           AS cost_code_acct_type,
+                            Cc_Cost_Code.Description         AS cost_code_description,
+                            Cc_Cost_Group_Detail.Description AS cost_group_detail_description,
+                            Cc_Cost_Group.Cost_Group_Id,
+                            Cc_Cost_Group.Cost_Group,
+                            Cc_Cost_Group.Description        AS cost_group_description,
+                            Cc_Cat_Type.Cat_Type_Id,
+                            Cc_Cat_Type.Cat_Type,
+                            Cc_Cat_Type.Description          AS cat_type_description
                     FROM
-                            #stt_batch_billings b
-                        LEFT JOIN
-                            CapsPay.Cl_Client
-                                ON Cl_Client.Client_Id = b.idclient
-                                   AND Cl_Client.Is_Deleted = 0
-                        LEFT JOIN
-                            CapsPay.Cl_Project
-                                ON Cl_Project.Project_Id = b.idproject
-                                   AND Cl_Project.Is_Deleted = 0
-                        LEFT JOIN
-                            (
-                                SELECT
-                                        Cc_Cost_Code.Eor_Id,
-                                        Cc_Cost_Code.Cost_Code_Id,
-                                        Cc_Cost_Code.Tk1_Val,
-                                        Cc_Cost_Code.Tk2_Val,
-                                        Cc_Cost_Code.Tk3_Val,
-                                        Cc_Cost_Code.Tk4_Val,
-                                        Cc_Cost_Code.Tk5_Val,
-                                        Cc_Cost_Code.Tk6_Val,
-                                        Cc_Cost_Code.Tk7_Val,
-                                        Cc_Cost_Code.Tk8_Val,
-                                        Cc_Cost_Code.Tk9_Val,
-                                        Cc_Cost_Code.Tk10_Val,
-                                        Cc_Cost_Code.Acct_Type           AS cost_code_acct_type,
-                                        Cc_Cost_Code.Description         AS cost_code_description,
-                                        Cc_Cost_Group_Detail.Description AS cost_group_detail_description,
-                                        Cc_Cost_Group.Cost_Group_Id,
-                                        Cc_Cost_Group.Cost_Group,
-                                        Cc_Cost_Group.Description        AS cost_group_description,
-                                        Cc_Cat_Type.Cat_Type_Id,
-                                        Cc_Cat_Type.Cat_Type,
-                                        Cc_Cat_Type.Description          AS cat_type_description
-                                FROM
-                                        #stt_batch_billings2
-                                    INNER JOIN
-                                        CapsPay.Cc_Cost_Group
-                                            ON #stt_batch_billings2.idcost_group = Cc_Cost_Group.Cost_Group_Id
-                                               AND #stt_batch_billings2.ideor = Cc_Cost_Group.Eor_Id
-                                    INNER JOIN
-                                        CapsPay.Cc_Cost_Group_Detail
-                                            ON Cc_Cost_Group_Detail.Cost_Group_Id = Cc_Cost_Group.Cost_Group_Id
-                                               AND Cc_Cost_Group_Detail.Is_Deleted = 0
-                                               AND Cc_Cost_Group.Is_Deleted = 0
-                                    INNER JOIN
-                                        CapsPay.Cc_Cost_Code
-                                            ON Cc_Cost_Code.Cost_Code_Id = Cc_Cost_Group_Detail.Cost_Code_Id
-                                               AND Cc_Cost_Code.Eor_Id = Cc_Cost_Group.Eor_Id
-                                               AND ISNULL((Cc_Cost_Code.Tk1_Val), '') = #stt_batch_billings2.tk1_val
-                                               AND Cc_Cost_Code.Is_Deleted = 0
-                                               AND Cc_Cost_Code.Acct_Type = Cc_Cost_Group.Acct_Type
-                                    INNER JOIN
-                                        CapsPay.Cc_Cat_Type
-                                            ON Cc_Cat_Type.Cat_Type_Id = Cc_Cost_Group_Detail.Cat_Type_Id
-                                               AND Cc_Cat_Type.Eor_Id = Cc_Cost_Group.Eor_Id
-                                               AND Cc_Cat_Type.Is_Deleted = 0
-                                WHERE
-                                        (
-                                            ISNULL((@V_Eor_Id), '') = ''
-                                            OR @V_Eor_Id = Cc_Cost_Group.Eor_Id
-                                        )
-                            )                   cc
-                                ON cc.Eor_Id = b.ideor
-                                   AND cc.Cost_Group_Id = COALESCE(Cl_Project.Cost_Group_Id, Cl_Client.Cost_Group_Id)
-                                   AND ISNULL((cc.Tk1_Val), '') = ISNULL((b.tk1_val), '')
-                        LEFT JOIN
-                            CapsPay.Cl_Client_Prod_Job_Num
-                                ON Cl_Client_Prod_Job_Num.Client_Prod_Job_Num_Id = b.idclient_prod_job_num
-                                   AND Cl_Client_Prod_Job_Num.Is_Deleted = 0
-                        LEFT JOIN
-                            CapsPay.Su_Tracking_Key_Set
-                                ON Su_Tracking_Key_Set.Tracking_Key_Set_Id = COALESCE(
-                                                                                         Cl_Project.Tracking_Key_Set_Id,
-                                                                                         Cl_Client.Tracking_Key_Set_Id
-                                                                                     )
-                                   AND Su_Tracking_Key_Set.Is_Deleted = 0
-                        LEFT JOIN
-                            CapsPay.Cf_Fee_Type
-                                ON Cf_Fee_Type.Fee_Type_Id = b.idfee_type
-                                   AND Cf_Fee_Type.Is_Deleted = 0
-                        LEFT JOIN
-                            CapsPay.Cc_Overhead_Type
-                                ON Cc_Overhead_Type.Overhead_Type_Id = Cf_Fee_Type.Overhead_Type_Id
-                                   AND Cc_Overhead_Type.Is_Deleted = 0
+                            #stt_batch_billings2
+                        INNER JOIN
+                            CapsPay.Cc_Cost_Group
+                                ON #stt_batch_billings2.idcost_group = Cc_Cost_Group.Cost_Group_Id
+                                   AND #stt_batch_billings2.ideor = Cc_Cost_Group.Eor_Id
+                        INNER JOIN
+                            CapsPay.Cc_Cost_Group_Detail
+                                ON Cc_Cost_Group_Detail.Cost_Group_Id = Cc_Cost_Group.Cost_Group_Id
+                                   AND Cc_Cost_Group_Detail.Is_Deleted = 0
+                                   AND Cc_Cost_Group.Is_Deleted = 0
+                        INNER JOIN
+                            CapsPay.Cc_Cost_Code
+                                ON Cc_Cost_Code.Cost_Code_Id = Cc_Cost_Group_Detail.Cost_Code_Id
+                                   AND Cc_Cost_Code.Eor_Id = Cc_Cost_Group.Eor_Id
+                                   AND ISNULL((Cc_Cost_Code.tk1_val), '') = #stt_batch_billings2.tk1_val
+                                   AND Cc_Cost_Code.Is_Deleted = 0
+                                   AND Cc_Cost_Code.Acct_Type = Cc_Cost_Group.Acct_Type
+                        INNER JOIN
+                            CapsPay.Cc_Cat_Type
+                                ON Cc_Cat_Type.Cat_Type_Id = Cc_Cost_Group_Detail.Cat_Type_Id
+                                   AND Cc_Cat_Type.Eor_Id = Cc_Cost_Group.Eor_Id
+                                   AND Cc_Cat_Type.Is_Deleted = 0
                     WHERE
                             (
-                                @V_Client_Prod_Job_Num_Id IS NULL
-                                OR (Cl_Client_Prod_Job_Num.Prod_Job_Num IN
-                                        (
-                                            SELECT
-                                                *
-                                            FROM
-                                                #tmp_client_prod_job_num_id
-                                        )
-                                   )
-                            );
+                                ISNULL((@V_Eor_Id), '') = ''
+                                OR @V_Eor_Id = Cc_Cost_Group.Eor_Id
+                            )
+                )                   cc
+                    ON cc.Eor_Id = b.ideor
+                       AND cc.Cost_Group_Id = COALESCE(Cl_Project.Cost_Group_Id, Cl_Client.Cost_Group_Id)
+                       AND ISNULL((cc.tk1_val), '') = ISNULL((b.tk1_val), '')
+            LEFT JOIN
+                CapsPay.Cl_Client_Prod_Job_Num
+                    ON Cl_Client_Prod_Job_Num.Client_Prod_Job_Num_Id = b.idclient_prod_job_num
+                       AND Cl_Client_Prod_Job_Num.Is_Deleted = 0
+            LEFT JOIN
+                CapsPay.Su_Tracking_Key_Set
+                    ON Su_Tracking_Key_Set.Tracking_Key_Set_Id = COALESCE(
+                                                                             Cl_Project.Tracking_Key_Set_Id,
+                                                                             Cl_Client.Tracking_Key_Set_Id
+                                                                         )
+                       AND Su_Tracking_Key_Set.Is_Deleted = 0
+            LEFT JOIN
+                CapsPay.Cf_Fee_Type
+                    ON Cf_Fee_Type.Fee_Type_Id = b.idfee_type
+                       AND Cf_Fee_Type.Is_Deleted = 0
+            LEFT JOIN
+                CapsPay.Cc_Overhead_Type
+                    ON Cc_Overhead_Type.Overhead_Type_Id = Cf_Fee_Type.Overhead_Type_Id
+                       AND Cc_Overhead_Type.Is_Deleted = 0
+        WHERE
+                (
+                    @V_Client_Prod_Job_Num_Id IS NULL
+                    OR (Cl_Client_Prod_Job_Num.Prod_Job_Num IN
+                            (
+                                SELECT
+                                    *
+                                FROM
+                                    #tmp_client_prod_job_num_id
+                            )
+                       )
+                );
 
 
         -- Ticket -- 2154 - Use Production Company for Client Name if it's available
@@ -4046,12 +4050,19 @@ INSERT INTO #stt_fringes
                                + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0) + ISNULL(other2, 0)
                                + ISNULL(handling_fee, 0)
                               )                                                                                  AS FringeTotal,
+                           /*
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
                                + ISNULL(reimbursable_amount, 0) + ISNULL(fica, 0) + ISNULL(medicare, 0)
                                + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0) + ISNULL(other_tax, 0)
                                + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
                                + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0) + ISNULL(other2, 0)
                                + ISNULL(handling_fee, 0)
+                              ) 
+							  AS LineTotal,
+							  */
+                           SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
+                               + ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0)
+                               + ISNULL(wc, 0) + ISNULL(other_tax, 0) + ISNULL(handling_fee, 0)
                               )                                                                                  AS LineTotal,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(handling_fee, 0)
@@ -4199,12 +4210,19 @@ INSERT INTO #stt_fringes
                                + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0) + ISNULL(other2, 0)
                                + ISNULL(handling_fee, 0)
                               )                                                                                  AS FringeTotal,
+                           /*
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
                                + ISNULL(reimbursable_amount, 0) + ISNULL(fica, 0) + ISNULL(medicare, 0)
                                + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0) + ISNULL(other_tax, 0)
                                + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
                                + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0) + ISNULL(other2, 0)
                                + ISNULL(handling_fee, 0)
+                              )    
+							  AS LineTotal,
+							  */
+                           SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
+                               + ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0)
+                               + ISNULL(wc, 0) + ISNULL(other_tax, 0) + ISNULL(handling_fee, 0)
                               )                                                                                  AS LineTotal,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(handling_fee, 0)
@@ -4376,12 +4394,18 @@ INSERT INTO #stt_fringes
                                + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0) + ISNULL(other2, 0)
                                + ISNULL(handling_fee, 0)
                               )                                                                                  AS FringeTotal,
+                           /*
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
                                + ISNULL(reimbursable_amount, 0) + ISNULL(fica, 0) + ISNULL(medicare, 0)
                                + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0) + ISNULL(other_tax, 0)
                                + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
                                + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0) + ISNULL(other2, 0)
                                + ISNULL(handling_fee, 0)
+                              )                                                                                  AS LineTotal,
+							  */
+                           SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
+                               + ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0)
+                               + ISNULL(wc, 0) + ISNULL(other_tax, 0) + ISNULL(handling_fee, 0)
                               )                                                                                  AS LineTotal,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(handling_fee, 0)
@@ -4581,12 +4605,18 @@ INSERT INTO #stt_fringes
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(other2, 0) + ISNULL(handling_fee, 0)
                               )                                                                                  AS FringeTotal2,
+                           /*
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
                                + ISNULL(reimbursable_amount, 0) + ISNULL(fica, 0) + ISNULL(medicare, 0)
                                + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0) + ISNULL(other_tax, 0)
                                + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
                                + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0) + ISNULL(other2, 0)
                                + ISNULL(handling_fee, 0)
+                              )                                                                                  AS LineTotal,
+							  */
+                           SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
+                               + ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0)
+                               + ISNULL(wc, 0) + ISNULL(other_tax, 0) + ISNULL(handling_fee, 0)
                               )                                                                                  AS LineTotal,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(handling_fee, 0)
@@ -4803,12 +4833,18 @@ INSERT INTO #stt_fringes
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(other2, 0) + ISNULL(handling_fee, 0)
                               )                                                                                  AS FringeTotal2,
+                           /*
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
                                + ISNULL(reimbursable_amount, 0) + ISNULL(fica, 0) + ISNULL(medicare, 0)
                                + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0) + ISNULL(other_tax, 0)
                                + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
                                + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0) + ISNULL(other2, 0)
                                + ISNULL(handling_fee, 0)
+                              )                                                                                  AS LineTotal,
+							  */
+                           SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
+                               + ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0)
+                               + ISNULL(wc, 0) + ISNULL(other_tax, 0) + ISNULL(handling_fee, 0)
                               )                                                                                  AS LineTotal,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(handling_fee, 0)
@@ -5049,12 +5085,18 @@ INSERT INTO #stt_fringes
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(other2, 0) + ISNULL(handling_fee, 0)
                               )                                                                                  AS FringeTotal2,
+                           /*
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
                                + ISNULL(reimbursable_amount, 0) + ISNULL(fica, 0) + ISNULL(medicare, 0)
                                + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0) + ISNULL(other_tax, 0)
                                + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
                                + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0) + ISNULL(other2, 0)
                                + ISNULL(handling_fee, 0)
+                              )                                                                                  AS LineTotal,
+							  */
+                           SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
+                               + ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0)
+                               + ISNULL(wc, 0) + ISNULL(other_tax, 0) + ISNULL(handling_fee, 0)
                               )                                                                                  AS LineTotal,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(handling_fee, 0)
@@ -5312,12 +5354,18 @@ INSERT INTO #stt_fringes
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(other2, 0) + ISNULL(handling_fee, 0)
                               )                                                                                  AS FringeTotal2,
+                           /*
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
                                + ISNULL(reimbursable_amount, 0) + ISNULL(fica, 0) + ISNULL(medicare, 0)
                                + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0) + ISNULL(other_tax, 0)
                                + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
                                + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0) + ISNULL(other2, 0)
                                + ISNULL(handling_fee, 0)
+                              )                                                                                  AS LineTotal,
+							  */
+                           SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
+                               + ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0)
+                               + ISNULL(wc, 0) + ISNULL(other_tax, 0) + ISNULL(handling_fee, 0)
                               )                                                                                  AS LineTotal,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(handling_fee, 0)
@@ -5593,12 +5641,18 @@ INSERT INTO #stt_fringes
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(other2, 0) + ISNULL(handling_fee, 0)
                               )                                                                                  AS FringeTotal2,
+                           /*
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
                                + ISNULL(reimbursable_amount, 0) + ISNULL(fica, 0) + ISNULL(medicare, 0)
                                + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0) + ISNULL(other_tax, 0)
                                + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
                                + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0) + ISNULL(other2, 0)
                                + ISNULL(handling_fee, 0)
+                              )                                                                                  AS LineTotal,
+							  */
+                           SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
+                               + ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0)
+                               + ISNULL(wc, 0) + ISNULL(other_tax, 0) + ISNULL(handling_fee, 0)
                               )                                                                                  AS LineTotal,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(handling_fee, 0)
@@ -5885,12 +5939,18 @@ INSERT INTO #stt_fringes
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(other2, 0) + ISNULL(handling_fee, 0)
                               )                                                                                  AS FringeTotal2,
+                           /*
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
                                + ISNULL(reimbursable_amount, 0) + ISNULL(fica, 0) + ISNULL(medicare, 0)
                                + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0) + ISNULL(other_tax, 0)
                                + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
                                + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0) + ISNULL(other2, 0)
                                + ISNULL(handling_fee, 0)
+                              )                                                                                  AS LineTotal,
+							  */
+                           SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
+                               + ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0)
+                               + ISNULL(wc, 0) + ISNULL(other_tax, 0) + ISNULL(handling_fee, 0)
                               )                                                                                  AS LineTotal,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(handling_fee, 0)
@@ -6202,12 +6262,18 @@ INSERT INTO #stt_fringes
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(other2, 0) + ISNULL(handling_fee, 0)
                               )                                                                                  AS FringeTotal2,
+                           /*
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
                                + ISNULL(reimbursable_amount, 0) + ISNULL(fica, 0) + ISNULL(medicare, 0)
                                + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0) + ISNULL(other_tax, 0)
                                + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
                                + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0) + ISNULL(other2, 0)
                                + ISNULL(handling_fee, 0)
+                              )                                                                                  AS LineTotal,
+							  */
+                           SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
+                               + ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0)
+                               + ISNULL(wc, 0) + ISNULL(other_tax, 0) + ISNULL(handling_fee, 0)
                               )                                                                                  AS LineTotal,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(handling_fee, 0)
@@ -6650,12 +6716,18 @@ INSERT INTO #stt_fringes
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(other2, 0) + ISNULL(handling_fee, 0)
                               )                                                                                  AS FringeTotal2,
+                           /*
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
                                + ISNULL(reimbursable_amount, 0) + ISNULL(fica, 0) + ISNULL(medicare, 0)
                                + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0) + ISNULL(other_tax, 0)
                                + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
                                + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0) + ISNULL(other2, 0)
                                + ISNULL(handling_fee, 0)
+                              )                                                                                  AS LineTotal,
+							  */
+                           SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
+                               + ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0)
+                               + ISNULL(wc, 0) + ISNULL(other_tax, 0) + ISNULL(handling_fee, 0)
                               )                                                                                  AS LineTotal,
                            IIF(@V_Report_Id = 3,
                                SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0)
@@ -6758,6 +6830,19 @@ INSERT INTO #stt_fringes
                            pc_country,
                            pc_phone;
 
+                UPDATE
+                        Tr
+                SET
+                        Tr.handling_fee = Hf.handling_fee,
+                        Tr.linetotal = Tr.linetotal + Hf.handling_fee
+                FROM
+                        #tresult         Tr
+                    INNER JOIN
+                        #Tmp_HandlingFee Hf
+                            ON Tr.batch_number = Hf.idbatch
+                               AND Tr.invoice_number = Hf.invoice_number
+                               AND Tr.invoice_date = Hf.invoice_date;
+
 
                 IF (
                        @ig_totals_sp_call = 1
@@ -6790,15 +6875,16 @@ INSERT INTO #stt_fringes
                                 RETURN;
 
                                 SELECT
-                                    ISNULL(tk1_val, '')                    AS [Shoot Id],
-                                    ISNULL(tk2_val, '')                    AS [Budget Code],
-                                    ISNULL(client_name, '')                AS [Client Name],
-                                    ISNULL(project_name, '')               AS [Project Name],
-                                    ISNULL(job_number, '')                 AS [CPJN Number],
-                                    invoice_date                           AS [Invoice Date],
-                                    ISNULL(invoice_number, '')             AS [Invoice #],
-                                    work_date_first                        AS [Work Date First],
-                                    work_date_last                         AS [Work Date last],
+                                    ISNULL(tk1_val, '')                AS [Shoot Id],
+                                    ISNULL(tk2_val, '')                AS [Budget Code],
+                                    ISNULL(client_name, '')            AS [Client Name],
+                                    ISNULL(project_name, '')           AS [Project Name],
+                                    ISNULL(ccustprdno, '')             AS [CPJN Number],
+                                    ISNULL(cprddesc, '')               AS [CPJN Description],
+                                    invoice_date                       AS [Invoice Date],
+                                    ISNULL(invoice_number, '')         AS [Invoice #],
+                                    ISNULL(work_date_first, '')        AS [Work Date First],
+                                    ISNULL(work_date_last, '')         AS [Work Date last],
                                     ISNULL(
                                               IIF(
                                                   REPLACE(occupation, '(', ' -') LIKE '% -%'
@@ -6808,15 +6894,15 @@ INSERT INTO #stt_fringes
                                                                CHARINDEX(' -', REPLACE(occupation, '(', '-'))
                                                            ),
                                                   occupation), ''
-                                          )                                AS Occupation,
-                                    ISNULL(employee_name, '')              AS [Employee Name],
-                                    ISNULL(social_security, '')            AS [Full SSN],
-                                    ISNULL(totalwageshours, 0)             AS [Hours],
-                                    ISNULL(totalwagesdollars, 0)           AS [Total Wages],
+                                          )                            AS Occupation,
+                                    ISNULL(employee_name, '')          AS [Employee Name],
+                                    ISNULL(social_security, '')        AS [Full SSN],
+                                    ISNULL(totalwageshours, 0)         AS [Hours],
+                                    ISNULL(totalwagesdollars, 0)       AS [Total Wages],
                                     ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0)
-                                    + ISNULL(wc, 0) + ISNULL(other_tax, 0) AS [Total taxes],
-                                    ISNULL(handling_fee, 0)                AS [Total Handling Fees],
-                                    ISNULL(linetotal, 0)                   AS [Total]
+                                    + ISNULL(wc, 0) + ISNULL(other, 0) AS [Total taxes],
+                                    ISNULL(handling_fee, 0)            AS [Total Handling Fees],
+                                    ISNULL(linetotal, 0)               AS [Total]
                                 FROM
                                     #tresult
                                 ORDER BY
@@ -6832,11 +6918,12 @@ INSERT INTO #stt_fringes
                                 ISNULL(tk2_val, '')          AS [Budget Code],
                                 ISNULL(client_name, '')      AS [Client Name],
                                 ISNULL(project_name, '')     AS [Project Name],
-                                ISNULL(job_number, '')       AS [CPJN Number],
+                                ISNULL(ccustprdno, '')       AS [CPJN Number],
+                                ISNULL(cprddesc, '')         AS [CPJN Description],
                                 invoice_date                 AS [Invoice Date],
                                 ISNULL(invoice_number, '')   AS [Invoice #],
-                                work_date_first              AS [Work Date First],
-                                work_date_last               AS [Work Date last],
+                                ISNULL(work_date_first, '')  AS [Work Date First],
+                                ISNULL(work_date_last, '')   AS [Work Date last],
                                 ISNULL(
                                           IIF(
                                               REPLACE(occupation, '(', ' -') LIKE '% -%'
@@ -6849,7 +6936,7 @@ INSERT INTO #stt_fringes
                                 ISNULL(totalwageshours, 0)   AS [Hours],
                                 ISNULL(totalwagesdollars, 0) AS [Total Wages],
                                 ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
-                                + ISNULL(other_tax, 0)       AS [Total taxes],
+                                + ISNULL(other, 0)           AS [Total taxes],
                                 ISNULL(handling_fee, 0)      AS [Total Handling Fees],
                                 ISNULL(linetotal, 0)         AS [Total]
                             FROM
