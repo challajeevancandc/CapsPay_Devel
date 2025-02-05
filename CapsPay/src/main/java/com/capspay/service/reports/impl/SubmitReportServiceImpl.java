@@ -1836,8 +1836,26 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			} else {
 				String contentDisposition = "attachment";
 				if (requestFrom != null && "btnExportPayrollUploads".equalsIgnoreCase(requestFrom)) {
-					resultFile = new File(environment.getProperty("MOUNT_PATH")+ (eorId!=null && eorId.compareTo(1l)==0? "caps":"pai") +"/CLIENTDISK", invoiceNumber+".csv");
+					String fileBaseName=environment.getProperty("MOUNT_PATH") + (eorId != null && eorId.compareTo(1l) == 0 ? "caps" : "pai") + "/CLIENTDISK";
+					resultFile = new File(fileBaseName, invoiceNumber+".csv");
 					auditRow.setFileExt("csv");
+					if(!resultFile.exists()) {
+						resultFile = new File(fileBaseName, invoiceNumber+".txt");
+						auditRow.setFileExt("txt");
+					} else if(!resultFile.exists()) {
+						resultFile = new File(fileBaseName, invoiceNumber+".abd");
+						auditRow.setFileExt("abd");
+					}else if(!resultFile.exists()){
+						resultFile = new File(fileBaseName, invoiceNumber+".dnd");
+						auditRow.setFileExt("dnd");
+					}else if(!resultFile.exists()){
+						resultFile = new File(fileBaseName, invoiceNumber+".med");
+						auditRow.setFileExt("med");
+					}
+					else if(!resultFile.exists()){
+						resultFile = new File(fileBaseName, invoiceNumber+".tsv");
+						auditRow.setFileExt("tsv");
+					}
 				}else{
 					resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), inputFilename+ ".pdf");
 				}
