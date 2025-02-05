@@ -164,7 +164,7 @@ AS
                         tcd.Sick_Or_Vacation_Hrs ,
                         0 ,
                         '' ,
-                        tcd.Worked_All_Hours ,
+                        ISNULL(tcd.Worked_All_Hours,0) ,
                         0 ,
                         0 ,
                         0 ,
@@ -204,7 +204,7 @@ AS
 						tcg.G_Pension_Gross,
 						tcg.G_Pension_Units,
 						tcg.Is_Cfwt_Exempt,
-						tcg.Created_On,
+						ISNULL(tcg.Created_On,GETDATE()),
 						tcg.Is_Sick_Pay,
 						tcg.Is_Meal_Penalty
                 FROM    CapsPay.Tc_Timecard_Day tcd
