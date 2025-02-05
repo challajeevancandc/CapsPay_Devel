@@ -125,7 +125,7 @@
 				t1.Is_Disallow_InOut_Times AS isDisallowInOutTimes,
 		        ROW_NUMBER() OVER (
 		        PARTITION BY t1.work_status_desc ORDER BY t1.union_local_id DESC
-		        ) AS [Rank]
+		        ) AS rowNumber
 		FROM capspay.su_work_status t1 WITH (NOLOCK)
 				 LEFT JOIN capspay.hg_contract_type ct  WITH (NOLOCK) ON t1.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
 				 LEFT OUTER JOIN capspay.ax_union_local ul  WITH (NOLOCK) on t1.union_local_id = ul.union_local_id AND ul.is_deleted = 0
@@ -142,7 +142,7 @@
 		 )
 		 SELECT *
 		 FROM [workStatusData]
-		 WHERE [Rank] = 1
+		 WHERE rowNumber  = 1
 		 ORDER BY [workStatusData].WorkStatusOrder,[workStatusData].workStatusDescription
     </select>
     
