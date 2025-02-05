@@ -435,7 +435,7 @@
 		ON cl.Client_Id = proj.Client_Id
 			AND cl.Is_Deleted = 0
 		WHERE proj.Is_Deleted = 1;
-		  AND updated_0n >=  DATEADD(hour, -1, GETDATE())
+		  AND proj.updated_on >=  DATEADD(hour, -2, GETDATE())
 	</select>
 
 	<select id="isFPSProject" parameterType="java.lang.Integer" resultType="java.lang.Integer">
