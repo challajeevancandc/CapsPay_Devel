@@ -29,11 +29,14 @@ INSERT INTO @TempTable
 VALUES
 (GETDATE());
 
---SET @start_date = (SELECT DATEFROMPARTS(DATEPART(YEAR, [Date]), (CONVERT(VARCHAR(3), DATENAME(QUARTER, [Date])) * 3) - 2, 1) FROM @TempTable) --this is for the current quarter, we are running for previous quarter
+--This is incorrect, it gets the current quarter date range but the report runs for the previous quarter
+--SET @start_date = (SELECT DATEFROMPARTS(DATEPART(YEAR, [Date]), (CONVERT(VARCHAR(3), DATENAME(QUARTER, [Date])) * 3) - 2, 1) FROM @TempTable) 
 --SET @end_date   = (SELECT EOMONTH(DATEFROMPARTS(DATEPART(YEAR, [Date]), CONVERT(VARCHAR(3), DATENAME(QUARTER, [Date])) * 3, 1)) FROM @TempTable)
 --SET @cut_off = '2024-08-21'
-SET @start_date = (SELECT DATEADD(mm, -3, DATEADD(mm, DATEDIFF(mm, 0, GETDATE()), 0)) FROM @TempTable)	-- this is for previous quarter
-SET @end_date = (SELECT DATEADD(dd, -1, DATEADD(qq, DATEDIFF(qq, 0, GETDATE()), 0)) FROM @TempTable)
+
+-- This gets the correct date range for previous quarter
+SET @start_date = (SELECT DATEADD(QUARTER, DATEDIFF(QUARTER, 0, [Date]) - 1, 0) FROM @TempTable)
+SET @end_date = (SELECT DATEADD(dd, -1, DATEADD(qq, DATEDIFF(qq, 0, [Date]), 0)) FROM @TempTable)
 
 --SELECT @start_date,@end_date
 
