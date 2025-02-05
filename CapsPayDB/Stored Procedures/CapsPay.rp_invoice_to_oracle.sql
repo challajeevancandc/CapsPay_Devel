@@ -5186,6 +5186,16 @@ GO
 	  join CapsPay.Pa_Batch C on C.Invoice_Id = A.invoice_id
 	  WHERE C.Batch_Type = 'PensionOnly' and A.item_type = 'GL' and A.item_description = 'Total of all Payroll Checks'
 
+	  --CPAY-2478: if EXTRAS update the GL account from 4010 to 4030 and 5110 to 5030
+	  UPDATE A SET A.gl_account = 
+		CASE 
+			WHEN A.gl_account like '4010-%' THEN REPLACE(A.gl_account, '4010', '4030')
+			WHEN A.gl_account like '5110-%' THEN REPLACE(A.gl_account, '5110', '5030')
+			ELSE a.gl_account
+		END
+	  FROM #tmpTxOut A 
+	  WHERE A.client_type = 'EXTRAS'
+
 
 	  /*
 	  --Final output (formatted)
