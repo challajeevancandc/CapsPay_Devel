@@ -144,7 +144,7 @@
           name="jdbc/capspayExternalRead"
           password="password3"
           type="javax.sql.DataSource"
-          url="jdbc:jtds:sqlserver://DBRPTServerName;DatabaseName=dbrptName;useLOBs=false"
+          url="jdbc:jtds:sqlserver://DBServerName;DatabaseName=dbrptName;useLOBs=false"
           username="username3"              
           defaultTransactionIsolation="READ_UNCOMMITTED"
           factory="org.apache.tomcat.jdbc.pool.DataSourceFactory"
