@@ -1082,7 +1082,7 @@ END*/
                              invoice_group_id,
                              severity)
                 SELECT NULL AS Invoice_id,
-                       pay.pay_sheet_id AS Invoice_sheet_id,
+                       NULL AS Invoice_sheet_id,
                        'GTN' AS Message_type,
                        concat('Corp employees can not have 401K Deductions. please unconsolidate and rerun invoices. for Invoice Group ', CONVERT(VARCHAR, Pay.invoice_group_id)) AS [Message],
                        0 AS Deleted,
