@@ -5257,12 +5257,8 @@ public class ExternalController extends ErrorHandlingController {
             }
             Integer totalCount = (Integer) resultLocations.get(0).get("totalCount");
             for (Map<String, Object> location : resultLocations) {
-                Iterator<Map.Entry<String, Object>> iterator = location.entrySet().iterator();
-                while (iterator.hasNext()) {
-                    Map.Entry<String, Object> entry = iterator.next();
-                    if ("totalCount".equals(entry.getKey())) {
-                        iterator.remove();
-                    }
+                if(location.containsKey("totalCount")) {
+                    location.remove("totalCount");
                 }
             }
             locationResponse.put("isSuccess", 1);
@@ -5314,12 +5310,8 @@ public class ExternalController extends ErrorHandlingController {
             }
             Integer totalCount = (Integer) resultUnions.get(0).get("totalCount");
             for (Map<String, Object> union : resultUnions) {
-                Iterator<Map.Entry<String, Object>> iterator = union.entrySet().iterator();
-                while (iterator.hasNext()) {
-                    Map.Entry<String, Object> entry = iterator.next();
-                    if ("totalCount".equals(entry.getKey())) {
-                        iterator.remove();
-                    }
+                if(union.containsKey("totalCount")) {
+                    union.remove("totalCount");
                 }
             }
             unionResponse.put("isSuccess", 1);
