@@ -437,7 +437,9 @@ public class ConsumerProcessService {
 				gtnCalculationDao.getInvoiceTotalCompare(preInvoice.getInvoiceGroupId(),Integer.parseInt(preInvoice.getUserId()));
 				}
 			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_CHKPRINT)) {
+				commonDao.saveAPILog(methodName, "CHKPRINT Block", "messageData :  " + messageData,  null);
 				List<PrintJobDto> printJobs = mapper.readValue(messageData, new TypeReference<List<PrintJobDto>>() {}) ;
+				commonDao.saveAPILog(methodName, "CHKPRINT Block printJobs", "printJobs :  " + printJobs.size(),  null);
 				invoiceGroupId = printJobs.get(0).getInvoiceGroupId();
 				//logger.debug("Invoice Group Id in the Checkprint Process " + invoiceGroupId);
 				commonDao.saveAPILog(methodName, "CHKPRINT", "Invoice Group Id in the Checkprint Process " + invoiceGroupId,  null);

@@ -486,15 +486,14 @@ public class GtnController  extends ErrorHandlingController {
 				checksPrintedInvoiceGroupList = gtnCheckPrintService.getChecksPrintedInvoiceGroupList(invcGrpids);
 				if (!checksPrintedInvoiceGroupList.isEmpty()) {
 					invcGrpids = StringUtils.join(checksPrintedInvoiceGroupList, ", ");
-					if (!checksPrintedInvoiceGroupList.isEmpty()) {
-						throw new Exception("Checks are already printed for the invoice groups " + invcGrpids);
-					}
+					throw new Exception("Checks are already printed for the invoice groups " + invcGrpids);
 				}
 			}
+			/*NOt required already handled in at the top of the method
 			for (PrintJobDto prntJbdto : printJobs) {
 				if (CommonUtil.nullCheck(prntJbdto.getIsReprintChecks()) != 1)
 					invoiceGroupIds.add(prntJbdto.getInvoiceGroupId());
-			}
+			}*/
 			commonDao.saveAPILog(methodName, step, "Entered in to Check print with invoiceGroups " + StringUtils.join(invoiceGroupIds, ','), printJobs.get(0).getUserId() + "");
 			try {
 				if (!invoiceGroupIds.isEmpty()) {
