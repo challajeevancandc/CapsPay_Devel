@@ -64,7 +64,6 @@ public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 				otRuleComboDto.setOtRuleId(otRule.getOtRuleId());
 				otRuleComboDto.setOtRuleName(otRule.getRuleName());
 				otRuleComboDto.setDescription(otRule.getDescription());
-				otRuleComboDto.setIsActive(otRule.getIsActive());
 				otRulesComboDtoList.add(otRuleComboDto);
 			}
 			return otRulesComboDtoList;
