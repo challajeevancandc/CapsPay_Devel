@@ -1133,15 +1133,6 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		logger.info("TimecardServiceImpl -> validateBatch" + batchId);
 		return batchDao.validateBatch(batchId);
 	}
-	
-	@Override
-	public Integer uploadReviewTimecardFile(String newFileName, Long batchId, Integer createdBy,String exceptionMessage) throws Exception {
-		logger.info("TimecardServiceImpl -> uploadReviewTimecardFile" + batchId);
-		return timecardDao.uploadReviewTimecardFile(newFileName ,batchId ,createdBy
-				, ReviewFileUploadUtilEnum.payrollInputType2.getStatus(), FileStatusEnum.Batch.getStatus()
-				, FileStatusEnum.FileUploadInitiated.getStatus(), EMPTY_STRING);
-		
-	}
 		
 	@Override
 	public List<FileInputDto> getTcReviewBatchFileReferenceId(Long batchId) {
