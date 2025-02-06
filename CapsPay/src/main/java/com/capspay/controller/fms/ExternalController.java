@@ -62,6 +62,7 @@ import com.capspay.dto.eor.PerformGtnNewBatchDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.SearchEmployeeDetailsDto;
 import com.capspay.dto.eor.SearchProjectEmployeeDto;
+import com.capspay.dto.eor.SubmitReportDataDto;
 import com.capspay.dto.eor.W4FormDto;
 import com.capspay.dto.eor.W9FormDto;
 import com.capspay.dto.gtn.GtnInvoiceGroupTotalsDto;
@@ -164,11 +165,13 @@ import com.capspay.utils.ParamsEnum.pointZerovalidParams;
 import com.capspay.utils.ParamsEnum.tcrFileValidParams;
 import com.capspay.utils.ResponseList;
 import com.capspay.utils.SourceUtil;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.google.gson.Gson;
 import java.io.File;
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
@@ -418,6 +421,7 @@ public class ExternalController extends ErrorHandlingController {
 
     @Autowired
     private ClientCoordinatorController clientCoordinatorController;
+
 
     @RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -5540,4 +5544,13 @@ public class ExternalController extends ErrorHandlingController {
         }
         return response;
 	}
+
+
+    @RequestMapping(value = "/externalController/triggerWireTransactionReport", method = RequestMethod.POST, headers = "Accept=application/json")
+    public void triggerWireTransactionReport(@RequestBody  SubmitReportDataDto submitReportDataDto) throws Exception {
+        submitReportDataDto = encodeClass(SubmitReportDataDto.class, submitReportDataDto);
+        logger.info("Before Send To Queue Invoice GroupIds " + submitReportDataDto.getInvoiceGroupIds());
+        boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(submitReportDataDto), ApplicationConstants.QUEUE_TYPE_SUBMIT_REPORT, Priority.HIGH, submitReportDataDto.getInvoiceGroupIds(), submitReportDataDto.getInvoiceGroupIds());
+        logger.info("After Send To Queue Invoice GroupIds: " +submitReportDataDto.getInvoiceGroupIds());
+    }
 }
