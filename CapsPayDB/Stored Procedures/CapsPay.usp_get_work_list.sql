@@ -155,6 +155,7 @@ AS
                                                                   AND ig.Is_Deleted = 0
 				   INNER JOIN CapsPay.Sys_Security_User usr ON usr.Security_User_Id=coor.Coordinator_User_Id
 															   AND usr.Office_Id = pb.Office_Id
+     LEFT JOIN CapsPay.Vi_Interface_Batch vb ON vb.Batch_Id = pb.Batch_Id AND vb.Is_Deleted=0  
             WHERE  pb.Is_Deleted = 0
 			AND cl.Client_Name NOT LIKE 'TEST%'
                    AND cl.Eor_Id = @P_Eor_Id
@@ -192,12 +193,18 @@ AS
 							AND pb.Due_Date IS NULL 
 							AND pb.created_on >=@P_From_Due_Date 
 							AND pb.Created_On<=@P_To_Due_Date)
-                        OR pb.Due_Date >= @P_From_Due_Date )
+                        OR (pb.Due_Date >= @P_From_Due_Date )  
+      OR (vb.Interface_Batch_Id IS NOT NULL  
+      AND pb.Batch_Status='Open' AND pb.Due_Date IS NULL)  
+      )  
 				   AND IIF(pb.is_etc_batch = 1 AND pb.batch_status = 'Rejected',1,0)=0
                    AND (@P_To_Due_Date IS NULL  
       OR (pb.Is_Internal_Use = 0 AND pb.Due_Date IS NULL)  
       OR (pb.Is_Etc_Batch = 1 AND pb.Due_Date IS NULL)  
-                        OR pb.Due_Date <= @P_To_Due_Date )  
+                        OR (pb.Due_Date <= @P_To_Due_Date)  
+      OR (vb.Interface_Batch_Id IS NOT NULL  
+      AND pb.Batch_Status='Open' AND pb.Due_Date IS NULL)  
+      )  
                    AND ((@P_Batch_Status IS NULL AND ISNULL(pb.Batch_Status,'')!='Unclaimed' AND (ig.Is_Sent_To_Accounting=0 OR ig.Invoice_Group_Id IS NULL))   
        OR @P_Batch_Status='All'  
        OR (pb.Is_Etc_Batch = 1 AND EXISTS (SELECT 1 FROM batchstatus WHERE value='SubmittedETC')  
@@ -562,8 +569,8 @@ AS
 		UNION ALL
 		SELECT 0 AS batchId,
 			   0 AS officeId,
-			   '' AS officeName,
-			   0 AS coordinatorUserId,
+                          '' AS officeName,        
+                          0 AS coordinatorUserId,  
 			   0 AS clientId,
 			   '' AS clientName,
 			   0 AS projectId,
