@@ -22,7 +22,7 @@ INSERT INTO CapsPay.Rp_Report
         Report_Formats,
         Sproc
     )
-
+	 
 
 	SELECT 
 	   'TJ_PHBP_VER1' Report_Code,
