@@ -1555,6 +1555,10 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			if (CommonUtil.nullCheck(isActive) == 0) {
 				return "Invalid Project";
 			}
+			Integer isFPSProject = projectDao.isFPSProject(projectId);
+			if (isFPSProject != null && isFPSProject.compareTo(1) == 0) {
+				throw new Exception("This project was created by FPS, it can be deleted via FPS");
+			}
 			String inUse = ApplicationConstants.EMPTY_STRING;
 			inUse = projectDao.checkProjectInUse(projectId);
 			if(inUse != null && !EMPTY_STRING.equals(inUse)) {
