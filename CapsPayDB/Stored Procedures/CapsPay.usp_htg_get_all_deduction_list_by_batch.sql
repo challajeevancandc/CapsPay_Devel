@@ -534,7 +534,8 @@ AS
                                         0
                                     END) AS isDateRangeUsed,
 									t.Employee_Type_Id,
-									t.batch_id as batchId
+									t.batch_id as batchId,
+									ISNULL(emp_ded.Wire_Template_Id,tc_ded.Wire_Template_Id) AS wireTemplateId
                 INTO            #zz_final_onetime_deductions
                 FROM            #tmp t
                 INNER JOIN      Capspay.Aa_Employee_Type emp_type ON t.employee_type_id = emp_type.employee_type_id
@@ -582,7 +583,8 @@ AS
 				  t.pay_date,
 				  t.birth_date,
 				  t.workPeriod,
-				  t.Employee_Type_Id
+				  t.Employee_Type_Id,
+                  ISNULL(emp_ded.Wire_Template_Id,tc_ded.Wire_Template_Id)
 
                 SELECT          t1.deductiontype AS deductionType,
                                 t1.eoremployeeid AS eorEmployeeId,
@@ -1063,7 +1065,7 @@ AS
                                 emp_ded.note AS note,
                                 NULL AS workStartDate,
                                 NULL AS effectiveDate,
-								NULL AS wireTemplateId
+								t1.wireTemplateId
                 FROM            #zz_final_onetime_deductions t1
                 INNER JOIN      Capspay.Tc_Timecard_Deduction emp_ded ON emp_ded.timecard_deduction_id = t1.timecarddeductionid
                                                                          AND emp_ded.is_deleted = 0
