@@ -3176,9 +3176,6 @@ INSERT INTO #stt_fringes
                                        )
                                 );
 
-
-
-        /*
         INSERT INTO #tworking
             (
                 record_type,
@@ -3273,9 +3270,6 @@ INSERT INTO #stt_fringes
                 pc_country,
                 pc_phone
             )
-			*/
-        DROP TABLE IF EXISTS #Tmp_HandlingFee;
-
         SELECT
                 'Billing'                                         AS record_type,
                 (CASE
@@ -3501,7 +3495,7 @@ INSERT INTO #stt_fringes
                 NULL                                              AS overtime_unit,
                 NULL                                              AS overtime_amount,
                 NULL                                              AS other_unit,
-                --NULL                                              AS other_unit,
+                NULL                                              AS other_unit,
                 NULL                                              AS reimbursable_unit,
                 NULL                                              AS reimbursable_amount,
                 NULL                                              AS fica,
@@ -3551,8 +3545,6 @@ INSERT INTO #stt_fringes
                 b.office_addr_zip                                 AS pc_addr_zip,
                 b.office_addr_country                             AS pc_country,
                 b.office_phone                                    AS pc_phone
-        INTO
-                #Tmp_HandlingFee
         FROM
                 #stt_batch_billings b
             LEFT JOIN
@@ -4050,20 +4042,13 @@ INSERT INTO #stt_fringes
                                + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0) + ISNULL(other2, 0)
                                + ISNULL(handling_fee, 0)
                               )                                                                                  AS FringeTotal,
-                           /*
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
                                + ISNULL(reimbursable_amount, 0) + ISNULL(fica, 0) + ISNULL(medicare, 0)
                                + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0) + ISNULL(other_tax, 0)
                                + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
-                               + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0) + ISNULL(other2, 0)
+                               + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0) + ISNULL(other2, 0)	
                                + ISNULL(handling_fee, 0)
-                              ) 
-							  AS LineTotal,
-							  */
-                           SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
-                               + ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0)
-                               + ISNULL(wc, 0) + ISNULL(other_tax, 0) + ISNULL(handling_fee, 0)
-                              )                                                                                  AS LineTotal,
+                              )																					AS LineTotal,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(handling_fee, 0)
                               )                                                                                  AS eff_rate_numerator,
@@ -4210,20 +4195,13 @@ INSERT INTO #stt_fringes
                                + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0) + ISNULL(other2, 0)
                                + ISNULL(handling_fee, 0)
                               )                                                                                  AS FringeTotal,
-                           /*
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
                                + ISNULL(reimbursable_amount, 0) + ISNULL(fica, 0) + ISNULL(medicare, 0)
                                + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0) + ISNULL(other_tax, 0)
                                + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
                                + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0) + ISNULL(other2, 0)
                                + ISNULL(handling_fee, 0)
-                              )    
-							  AS LineTotal,
-							  */
-                           SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
-                               + ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0)
-                               + ISNULL(wc, 0) + ISNULL(other_tax, 0) + ISNULL(handling_fee, 0)
-                              )                                                                                  AS LineTotal,
+                              )																					AS LineTotal,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(handling_fee, 0)
                               )                                                                                  AS eff_rate_numerator,
@@ -4394,18 +4372,12 @@ INSERT INTO #stt_fringes
                                + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0) + ISNULL(other2, 0)
                                + ISNULL(handling_fee, 0)
                               )                                                                                  AS FringeTotal,
-                           /*
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
                                + ISNULL(reimbursable_amount, 0) + ISNULL(fica, 0) + ISNULL(medicare, 0)
                                + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0) + ISNULL(other_tax, 0)
                                + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
                                + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0) + ISNULL(other2, 0)
                                + ISNULL(handling_fee, 0)
-                              )                                                                                  AS LineTotal,
-							  */
-                           SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
-                               + ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0)
-                               + ISNULL(wc, 0) + ISNULL(other_tax, 0) + ISNULL(handling_fee, 0)
                               )                                                                                  AS LineTotal,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(handling_fee, 0)
@@ -4595,7 +4567,7 @@ INSERT INTO #stt_fringes
                            SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0))       AS TotalWagesHours2,
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
                                + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
-                               + ISNULL(holiday, 0)
+                               + ISNULL(holiday, 0)+ ISNULL(reimbursable_amount, 0)
                               )                                                                                  AS TotalWagesDollars2,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
@@ -4605,18 +4577,12 @@ INSERT INTO #stt_fringes
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(other2, 0) + ISNULL(handling_fee, 0)
                               )                                                                                  AS FringeTotal2,
-                           /*
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
                                + ISNULL(reimbursable_amount, 0) + ISNULL(fica, 0) + ISNULL(medicare, 0)
                                + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0) + ISNULL(other_tax, 0)
                                + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
                                + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0) + ISNULL(other2, 0)
                                + ISNULL(handling_fee, 0)
-                              )                                                                                  AS LineTotal,
-							  */
-                           SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
-                               + ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0)
-                               + ISNULL(wc, 0) + ISNULL(other_tax, 0) + ISNULL(handling_fee, 0)
                               )                                                                                  AS LineTotal,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(handling_fee, 0)
@@ -4823,7 +4789,7 @@ INSERT INTO #stt_fringes
                            SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0))       AS TotalWagesHours2,
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
                                + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
-                               + ISNULL(holiday, 0)
+                               + ISNULL(holiday, 0)+ ISNULL(reimbursable_amount, 0)
                               )                                                                                  AS TotalWagesDollars2,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
@@ -4833,19 +4799,13 @@ INSERT INTO #stt_fringes
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(other2, 0) + ISNULL(handling_fee, 0)
                               )                                                                                  AS FringeTotal2,
-                           /*
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
                                + ISNULL(reimbursable_amount, 0) + ISNULL(fica, 0) + ISNULL(medicare, 0)
                                + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0) + ISNULL(other_tax, 0)
                                + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
                                + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0) + ISNULL(other2, 0)
                                + ISNULL(handling_fee, 0)
-                              )                                                                                  AS LineTotal,
-							  */
-                           SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
-                               + ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0)
-                               + ISNULL(wc, 0) + ISNULL(other_tax, 0) + ISNULL(handling_fee, 0)
-                              )                                                                                  AS LineTotal,
+                              )                                                                                  AS LineTotal,							 
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(handling_fee, 0)
                               )                                                                                  AS eff_rate_numerator,
@@ -5075,7 +5035,7 @@ INSERT INTO #stt_fringes
                            SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0))       AS TotalWagesHours2,
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
                                + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
-                               + ISNULL(holiday, 0)
+                               + ISNULL(holiday, 0)+ ISNULL(reimbursable_amount, 0)
                               )                                                                                  AS TotalWagesDollars2,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
@@ -5085,18 +5045,12 @@ INSERT INTO #stt_fringes
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(other2, 0) + ISNULL(handling_fee, 0)
                               )                                                                                  AS FringeTotal2,
-                           /*
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
                                + ISNULL(reimbursable_amount, 0) + ISNULL(fica, 0) + ISNULL(medicare, 0)
                                + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0) + ISNULL(other_tax, 0)
                                + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
                                + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0) + ISNULL(other2, 0)
                                + ISNULL(handling_fee, 0)
-                              )                                                                                  AS LineTotal,
-							  */
-                           SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
-                               + ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0)
-                               + ISNULL(wc, 0) + ISNULL(other_tax, 0) + ISNULL(handling_fee, 0)
                               )                                                                                  AS LineTotal,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(handling_fee, 0)
@@ -5344,7 +5298,7 @@ INSERT INTO #stt_fringes
                            SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0))       AS TotalWagesHours2,
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
                                + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
-                               + ISNULL(holiday, 0)
+                               + ISNULL(holiday, 0)+ ISNULL(reimbursable_amount, 0)
                               )                                                                                  AS TotalWagesDollars2,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
@@ -5354,18 +5308,12 @@ INSERT INTO #stt_fringes
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(other2, 0) + ISNULL(handling_fee, 0)
                               )                                                                                  AS FringeTotal2,
-                           /*
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
                                + ISNULL(reimbursable_amount, 0) + ISNULL(fica, 0) + ISNULL(medicare, 0)
                                + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0) + ISNULL(other_tax, 0)
                                + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
                                + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0) + ISNULL(other2, 0)
                                + ISNULL(handling_fee, 0)
-                              )                                                                                  AS LineTotal,
-							  */
-                           SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
-                               + ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0)
-                               + ISNULL(wc, 0) + ISNULL(other_tax, 0) + ISNULL(handling_fee, 0)
                               )                                                                                  AS LineTotal,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(handling_fee, 0)
@@ -5631,7 +5579,7 @@ INSERT INTO #stt_fringes
                            SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0))       AS TotalWagesHours2,
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
                                + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
-                               + ISNULL(holiday, 0)
+                               + ISNULL(holiday, 0)+ ISNULL(reimbursable_amount, 0)
                               )                                                                                  AS TotalWagesDollars2,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
@@ -5641,18 +5589,12 @@ INSERT INTO #stt_fringes
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(other2, 0) + ISNULL(handling_fee, 0)
                               )                                                                                  AS FringeTotal2,
-                           /*
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
                                + ISNULL(reimbursable_amount, 0) + ISNULL(fica, 0) + ISNULL(medicare, 0)
                                + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0) + ISNULL(other_tax, 0)
                                + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
                                + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0) + ISNULL(other2, 0)
                                + ISNULL(handling_fee, 0)
-                              )                                                                                  AS LineTotal,
-							  */
-                           SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
-                               + ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0)
-                               + ISNULL(wc, 0) + ISNULL(other_tax, 0) + ISNULL(handling_fee, 0)
                               )                                                                                  AS LineTotal,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(handling_fee, 0)
@@ -5929,7 +5871,7 @@ INSERT INTO #stt_fringes
                            SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0))       AS TotalWagesHours2,
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
                                + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
-                               + ISNULL(holiday, 0)
+                               + ISNULL(holiday, 0)+ ISNULL(reimbursable_amount, 0)
                               )                                                                                  AS TotalWagesDollars2,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
@@ -5939,18 +5881,12 @@ INSERT INTO #stt_fringes
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(other2, 0) + ISNULL(handling_fee, 0)
                               )                                                                                  AS FringeTotal2,
-                           /*
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
                                + ISNULL(reimbursable_amount, 0) + ISNULL(fica, 0) + ISNULL(medicare, 0)
                                + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0) + ISNULL(other_tax, 0)
                                + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
                                + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0) + ISNULL(other2, 0)
                                + ISNULL(handling_fee, 0)
-                              )                                                                                  AS LineTotal,
-							  */
-                           SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
-                               + ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0)
-                               + ISNULL(wc, 0) + ISNULL(other_tax, 0) + ISNULL(handling_fee, 0)
                               )                                                                                  AS LineTotal,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(handling_fee, 0)
@@ -6252,7 +6188,7 @@ INSERT INTO #stt_fringes
                            SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0))       AS TotalWagesHours2,
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
                                + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
-                               + ISNULL(holiday, 0)
+                               + ISNULL(holiday, 0)+ ISNULL(reimbursable_amount, 0)
                               )                                                                                  AS TotalWagesDollars2,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
@@ -6262,18 +6198,12 @@ INSERT INTO #stt_fringes
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(other2, 0) + ISNULL(handling_fee, 0)
                               )                                                                                  AS FringeTotal2,
-                           /*
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
                                + ISNULL(reimbursable_amount, 0) + ISNULL(fica, 0) + ISNULL(medicare, 0)
                                + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0) + ISNULL(other_tax, 0)
                                + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
                                + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0) + ISNULL(other2, 0)
                                + ISNULL(handling_fee, 0)
-                              )                                                                                  AS LineTotal,
-							  */
-                           SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
-                               + ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0)
-                               + ISNULL(wc, 0) + ISNULL(other_tax, 0) + ISNULL(handling_fee, 0)
                               )                                                                                  AS LineTotal,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(handling_fee, 0)
@@ -6706,7 +6636,7 @@ INSERT INTO #stt_fringes
                            SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0))       AS TotalWagesHours2,
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
                                + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
-                               + ISNULL(holiday, 0)
+                               + ISNULL(holiday, 0)+ ISNULL(reimbursable_amount, 0)
                               )                                                                                  AS TotalWagesDollars2,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
@@ -6716,18 +6646,12 @@ INSERT INTO #stt_fringes
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(other2, 0) + ISNULL(handling_fee, 0)
                               )                                                                                  AS FringeTotal2,
-                           /*
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
                                + ISNULL(reimbursable_amount, 0) + ISNULL(fica, 0) + ISNULL(medicare, 0)
                                + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0) + ISNULL(other_tax, 0)
                                + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
                                + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0) + ISNULL(other2, 0)
                                + ISNULL(handling_fee, 0)
-                              )                                                                                  AS LineTotal,
-							  */
-                           SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
-                               + ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0)
-                               + ISNULL(wc, 0) + ISNULL(other_tax, 0) + ISNULL(handling_fee, 0)
                               )                                                                                  AS LineTotal,
                            IIF(@V_Report_Id = 3,
                                SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0)
@@ -6830,19 +6754,6 @@ INSERT INTO #stt_fringes
                            pc_country,
                            pc_phone;
 
-                UPDATE
-                        Tr
-                SET
-                        Tr.handling_fee = Hf.handling_fee,
-                        Tr.linetotal = Tr.linetotal + Hf.handling_fee
-                FROM
-                        #tresult         Tr
-                    INNER JOIN
-                        #Tmp_HandlingFee Hf
-                            ON Tr.batch_number = Hf.idbatch
-                               AND Tr.invoice_number = Hf.invoice_number
-                               AND Tr.invoice_date = Hf.invoice_date;
-
 
                 IF (
                        @ig_totals_sp_call = 1
@@ -6875,16 +6786,16 @@ INSERT INTO #stt_fringes
                                 RETURN;
 
                                 SELECT
-                                    ISNULL(tk1_val, '')                AS [Shoot Id],
-                                    ISNULL(tk2_val, '')                AS [Budget Code],
-                                    ISNULL(client_name, '')            AS [Client Name],
-                                    ISNULL(project_name, '')           AS [Project Name],
-                                    ISNULL(ccustprdno, '')             AS [CPJN Number],
-                                    ISNULL(cprddesc, '')               AS [CPJN Description],
-                                    invoice_date                       AS [Invoice Date],
-                                    ISNULL(invoice_number, '')         AS [Invoice #],
-                                    ISNULL(work_date_first, '')        AS [Work Date First],
-                                    ISNULL(work_date_last, '')         AS [Work Date last],
+                                    ISNULL(tk1_val, '')           AS [Shoot Id],
+                                    ISNULL(tk2_val, '')           AS [Budget Code],
+                                    ISNULL(client_name, '')       AS [Client Name],
+                                    ISNULL(project_name, '')      AS [Project Name],
+                                    ISNULL(ccustprdno, '')        AS [CPJN Number],
+                                    ISNULL(cprddesc, '')          AS [CPJN Description],
+                                    invoice_date                  AS [Invoice Date],
+                                    ISNULL(invoice_number, '')    AS [Invoice #],
+                                    ISNULL(work_date_first, '')   AS [Work Date First],
+                                    ISNULL(work_date_last, '')    AS [Work Date last],
                                     ISNULL(
                                               IIF(
                                                   REPLACE(occupation, '(', ' -') LIKE '% -%'
@@ -6894,15 +6805,14 @@ INSERT INTO #stt_fringes
                                                                CHARINDEX(' -', REPLACE(occupation, '(', '-'))
                                                            ),
                                                   occupation), ''
-                                          )                            AS Occupation,
-                                    ISNULL(employee_name, '')          AS [Employee Name],
-                                    ISNULL(social_security, '')        AS [Full SSN],
-                                    ISNULL(totalwageshours, 0)         AS [Hours],
-                                    ISNULL(totalwagesdollars, 0)       AS [Total Wages],
-                                    ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0)
-                                    + ISNULL(wc, 0) + ISNULL(other, 0) AS [Total taxes],
-                                    ISNULL(handling_fee, 0)            AS [Total Handling Fees],
-                                    ISNULL(linetotal, 0)               AS [Total]
+                                          )                       AS Occupation,
+                                    ISNULL(employee_name, '')     AS [Employee Name],
+                                    ISNULL(social_security, '')   AS [Full SSN],
+                                    ISNULL(totalwageshours, 0)    AS [Hours],
+                                    ISNULL(totalwagesdollars2, 0) AS [Total Wages],
+                                    ISNULL(fringetotal, 0)        AS [Total taxes],
+                                    ISNULL(handling_fee, 0)       AS [Total Handling Fees],
+                                    ISNULL(linetotal, 0)          AS [Total]
                                 FROM
                                     #tresult
                                 ORDER BY
@@ -6914,31 +6824,30 @@ INSERT INTO #stt_fringes
                             END;
                         ELSE
                             SELECT
-                                ISNULL(tk1_val, '')          AS [Shoot Id],
-                                ISNULL(tk2_val, '')          AS [Budget Code],
-                                ISNULL(client_name, '')      AS [Client Name],
-                                ISNULL(project_name, '')     AS [Project Name],
-                                ISNULL(ccustprdno, '')       AS [CPJN Number],
-                                ISNULL(cprddesc, '')         AS [CPJN Description],
-                                invoice_date                 AS [Invoice Date],
-                                ISNULL(invoice_number, '')   AS [Invoice #],
-                                ISNULL(work_date_first, '')  AS [Work Date First],
-                                ISNULL(work_date_last, '')   AS [Work Date last],
+                                ISNULL(tk1_val, '')           AS [Shoot Id],
+                                ISNULL(tk2_val, '')           AS [Budget Code],
+                                ISNULL(client_name, '')       AS [Client Name],
+                                ISNULL(project_name, '')      AS [Project Name],
+                                ISNULL(ccustprdno, '')        AS [CPJN Number],
+                                ISNULL(cprddesc, '')          AS [CPJN Description],
+                                invoice_date                  AS [Invoice Date],
+                                ISNULL(invoice_number, '')    AS [Invoice #],
+                                ISNULL(work_date_first, '')   AS [Work Date First],
+                                ISNULL(work_date_last, '')    AS [Work Date last],
                                 ISNULL(
                                           IIF(
                                               REPLACE(occupation, '(', ' -') LIKE '% -%'
                                               OR occupation LIKE '%- %',
                                               SUBSTRING(occupation, 0, CHARINDEX(' -', REPLACE(occupation, '(', '-'))),
                                               occupation), ''
-                                      )                      AS Occupation,
-                                ISNULL(employee_name, '')    AS [Employee Name],
-                                ISNULL(social_security, '')  AS [Full SSN],
-                                ISNULL(totalwageshours, 0)   AS [Hours],
-                                ISNULL(totalwagesdollars, 0) AS [Total Wages],
-                                ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
-                                + ISNULL(other, 0)           AS [Total taxes],
-                                ISNULL(handling_fee, 0)      AS [Total Handling Fees],
-                                ISNULL(linetotal, 0)         AS [Total]
+                                      )                       AS Occupation,
+                                ISNULL(employee_name, '')     AS [Employee Name],
+                                ISNULL(social_security, '')   AS [Full SSN],
+                                ISNULL(totalwageshours, 0)    AS [Hours],
+                                ISNULL(totalwagesdollars2, 0) AS [Total Wages],
+                                ISNULL(fringetotal, 0)        AS [Total taxes],
+                                ISNULL(handling_fee, 0)       AS [Total Handling Fees],
+                                ISNULL(linetotal, 0)          AS [Total]
                             FROM
                                 #tresult
                             ORDER BY
