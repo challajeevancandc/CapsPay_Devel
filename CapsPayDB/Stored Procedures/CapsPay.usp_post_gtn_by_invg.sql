@@ -1101,6 +1101,7 @@ END*/
                                                                    AND Pr.is_deleted = 0
                                                                    AND Ded.is_deleted = 0
                         WHERE      Pr.description LIKE '%401%'
+								   AND ded.Is_Not_Taken=0
                                    AND Ps.employee_type_id = 2
                                    AND Ps.invoice_group_id = @P_Invoice_Group_Id) AS pay;
 
