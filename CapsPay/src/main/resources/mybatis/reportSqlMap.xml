@@ -393,13 +393,13 @@ SELECT
 				  AS (   SELECT
 							 diskformat.Disk_Format
 						 FROM
-							 CapsPay.Cl_Client with(nolock)     cl
+							 CapsPay.Cl_Client cl WITH(NOLOCK)
 								 JOIN
-							 CapsPay.Cl_Project with(nolock)    proj
+							 CapsPay.Cl_Project  proj WITH(NOLOCK)
 							 ON proj.Client_Id = cl.Client_Id
 								 AND proj.Is_Deleted = 0
 								 JOIN
-							 CapsPay.Ax_Disk_Format with(nolock) diskformat
+							 CapsPay.Ax_Disk_Format  diskformat WITH(NOLOCK)
 							 ON diskformat.Disk_Format_Id = ISNULL(proj.Disk_Format_Id, cl.Disk_Format_Id)
 								 AND diskformat.Is_Deleted = 0
 						 WHERE
@@ -415,7 +415,7 @@ SELECT
 						 CHARINDEX(',', rpt.Report_Formats, 1) - 1)
 			 ) AS rptFormat
 		 FROM
-			 CapsPay.Rp_Report with(nolock) rpt
+			 CapsPay.Rp_Report  rpt WITH(NOLOCK)
 				 JOIN
 			 diskformatdetails df
 			 ON 1 = 1
