@@ -1071,7 +1071,7 @@ SET @P_Error_Message = 'Corp employees can not have 401K Deductions. please unco
 
 RETURN;
 END*/
-                INSERT INTO Capspay.Pr_Invoice_Messages
+INSERT INTO Capspay.Pr_Invoice_Messages
                             (invoice_id,
                              invoice_sheet_id,
                              message_type,-- AS Process_Type,
@@ -1081,28 +1081,46 @@ END*/
                              created_by,
                              invoice_group_id,
                              severity)
-                SELECT NULL AS Invoice_id,
-                       NULL AS Invoice_sheet_id,
-                       'GTN' AS Message_type,
-                       concat('Corp employees can not have 401K Deductions. please unconsolidate and rerun invoices. for Invoice Group ', CONVERT(VARCHAR, Pay.invoice_group_id)) AS [Message],
-                       0 AS Deleted,
-                       GETDATE() AS Created_on,
-                       @P_User_Id AS Created_by,
-                       Pay.invoice_group_id,
-                       'E' AS Severity
-                FROM   (SELECT     TOP 1 ps.pay_sheet_id,
-                                         ps.invoice_group_id
-                        FROM       Capspay.Tc_Timecard_Deduction ded
-                        INNER JOIN Capspay.Tc_Timecard_Header tch ON Ded.timecard_header_id = Tch.timecard_header_id
-                                                                     AND Tch.is_deleted = 0
-                        INNER JOIN Capspay.Ps_Pay_Sheet ps ON Ps.pay_sheet_id = Tch.pay_sheet_id
-                                                              AND Ps.is_deleted = 0
-                        INNER JOIN Capspay.Pr_Deduction_Type pr ON Ded.deduction_type_id = Pr.deduction_type_id
-                                                                   AND Pr.is_deleted = 0
-                                                                   AND Ded.is_deleted = 0
-                        WHERE      Pr.description LIKE '%401%'
-                                   AND Ps.employee_type_id = 2
-                                   AND Ps.invoice_group_id = @P_Invoice_Group_Id) AS pay;
+							SELECT
+								NULL               AS Invoice_id,
+								NULL               AS Invoice_sheet_id,
+								'GTN'              AS Message_type,
+								CONCAT(
+											'Corp employees can not have 401K Deductions. please unconsolidate and rerun invoices. for Invoice Group ',
+											CONVERT(VARCHAR, @P_Invoice_Group_Id)
+										)            AS [Message],
+								0                  AS Deleted,
+								GETDATE()          AS Created_on,
+								@P_User_Id         AS Created_by,
+								@P_Invoice_Group_Id,
+								'E'                AS Severity
+							WHERE
+								EXISTS
+								(
+									SELECT
+											1
+									FROM
+											CapsPay.Ps_Pay_Sheet          ps
+										INNER JOIN
+											CapsPay.Tc_Timecard_Header    tch
+												ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+													AND tch.Is_Deleted = 0
+										INNER JOIN
+											CapsPay.Tc_Timecard_Deduction ded
+												ON ded.Timecard_Header_Id = tch.Timecard_Header_Id
+													AND ded.Is_Deleted = 0
+										INNER JOIN
+											CapsPay.Pr_Deduction_Type     pr
+												ON ded.Deduction_Type_Id = pr.Deduction_Type_Id
+													AND pr.Is_Deleted = 0
+													AND ded.Is_Deleted = 0
+									WHERE
+											pr.Description LIKE '%401%'
+											AND ded.Is_Not_Taken = 0
+											AND ps.Employee_Type_Id = 2
+											AND ps.Invoice_Group_Id = @P_Invoice_Group_Id
+											AND ps.Is_Deleted=0
+								);
 
                 SET @V_Corp_Has_401k = CASE
                                          WHEN @@ROWCOUNT < 0 THEN
