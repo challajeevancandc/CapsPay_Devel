@@ -509,7 +509,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 		return checkDetails;
 	}
 
-	public Integer isDiskFormatAvailable(final Integer clientId,final Integer projectId) {
+	public Map<String, Object> isDiskFormatAvailable(final Integer clientId,final Integer projectId) {
 		logger.info("SubmitReportDaoImpl -> isDiskFormatAvailable clientId : "+clientId+" projectId : "+projectId);
 		Map<String,Object> params=new HashMap<>();
 		params.put("clientId", clientId);
