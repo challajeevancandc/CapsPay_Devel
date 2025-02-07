@@ -1856,9 +1856,8 @@ public class ExternalController extends ErrorHandlingController {
                 }
             });
 
-            cpProjectId = projectDto.getProjectId();
-            if ("CreateProject".equalsIgnoreCase(step) || "UpdateProject".equalsIgnoreCase(step)) {
-                Executors.newSingleThreadExecutor().execute(new Runnable() {
+            cpProjectId = projectDto.getProjectId();if ("CreateProject".equalsIgnoreCase(step) || "1".equals(projectDto.getIsUpdateFMSOrg()+"")) {
+            Executors.newSingleThreadExecutor().execute(new Runnable() {
                     @Override
                     public void run() {
                         try {
