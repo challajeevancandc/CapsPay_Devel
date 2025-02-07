@@ -53,7 +53,7 @@ public enum ParamsEnum {
 	}
 
 	public enum tcrFileValidParams {
-		source, updateUser, parameters;
+		source, userId, batchId,timecardHeaderId;
 	}
 
 	public enum pointZerovalidParams {
