@@ -25,7 +25,7 @@ public interface SubmitReportService {
 
 	Map<String, String> buildReport(Map<String, String> parameters) throws Exception;
 
-	File displayReport(String tcReportName, Integer userId,Long invoiceNumber,String requestFrom,Long eorId, HttpServletResponse response);
+	File displayReport(String tcReportName, Integer userId,Long invoiceNumber,String requestFrom,Long eorId, HttpServletResponse response,String rptExt);
 	
 	File displaySubmitReport(String tcReportName, Integer auditReportId, Integer userId, HttpServletResponse response);
 
@@ -102,6 +102,6 @@ public interface SubmitReportService {
 
 	List<Map<String, String>> getCheckNumbersBasedOnParams(String sscn, String startDate, String endDate) throws Exception;
 
-	void isDiskFormatAvailable(final Integer clientId,final Integer projectId);
+	String isDiskFormatAvailable(final Integer clientId,final Integer projectId);
 
 }

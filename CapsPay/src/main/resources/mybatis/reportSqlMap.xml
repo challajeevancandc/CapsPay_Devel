@@ -388,28 +388,41 @@ SELECT
 			order by 1;
 	</select>
 
-	<select id="isDiskFormatAvailable"  parameterType="java.util.Map" resultType="java.lang.Integer">
-		SELECT
-			1
-			WHERE
-    (
-        EXISTS
-    (
-        SELECT
-                1
-        FROM
-              CapsPay.Cl_client cl WITH (NOLOCK)
-			  where cl.is_deleted=0
-			  and cl.client_id=#{clientId}
-			  and cl.disk_format_id is not null
-    )
+	<select id="isDiskFormatAvailable"  parameterType="java.util.Map" resultType="java.util.Map">
+		;WITH diskformatdetails
+				  AS (   SELECT
+							 diskformat.Disk_Format
+						 FROM
+							 CapsPay.Cl_Client with(nolock)     cl
+								 JOIN
+							 CapsPay.Cl_Project with(nolock)    proj
+							 ON proj.Client_Id = cl.Client_Id
+								 AND proj.Is_Deleted = 0
+								 JOIN
+							 CapsPay.Ax_Disk_Format with(nolock) diskformat
+							 ON diskformat.Disk_Format_Id = ISNULL(proj.Disk_Format_Id, cl.Disk_Format_Id)
+								 AND diskformat.Is_Deleted = 0
+						 WHERE
+							 cl.Is_Deleted = 0
+						   AND cl.Client_Id = #{clientId}
+						   AND proj.Project_Id = #{projectId})
+		 SELECT
+			 1          AS isDiskFormatAvailable,
+			 SUBSTRING(
+					 rpt.Report_Formats, 1,
+					 IIF(CHARINDEX(',', rpt.Report_Formats, 1) = 0,
+						 LEN(rpt.Report_Formats),
+						 CHARINDEX(',', rpt.Report_Formats, 1) - 1)
+			 ) AS rptFormat
+		 FROM
+			 CapsPay.Rp_Report with(nolock) rpt
+				 JOIN
+			 diskformatdetails df
+			 ON 1 = 1
+		 WHERE
+			 rpt.Report_Code LIKE '%' + df.Disk_Format
+		   AND rpt.Report_Code LIKE 'TJ_COST_CODE_EXPOR%'
+		   AND rpt.Is_Deleted = 0;
 
-	OR EXISTS
-	(select 1
-	from Capspay.cl_project cl WITH (NOLOCK)
-	  where cl.is_deleted=0
-			  and cl.project_id=#{projectId}
-			  and cl.disk_format_id is not null
-    ))
 	</select>
 </mapper>
