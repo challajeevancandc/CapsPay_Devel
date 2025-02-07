@@ -22,7 +22,7 @@ INSERT INTO CapsPay.Rp_Report
         Report_Formats,
         Sproc
     )
-
+	 
 
 	SELECT 
 	   'TJ_PHBP_VER1' Report_Code,
@@ -41,7 +41,7 @@ INSERT INTO CapsPay.Rp_Report
         GETDATE() AS Updated_On,
         10347 AS Updated_By,
         Is_Crystal,
-        'aso_phbp_report_ver1.jasper' File_Name,
+        'aso_phbp_report _ver1.jasper' File_Name,
         Output_File_Name_Style,
         Is_Database_Connection,
         Report_Formats,
