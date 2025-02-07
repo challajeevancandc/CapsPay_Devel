@@ -1993,9 +1993,8 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				projectDto.setIsAllowPayBelowScale(existingProjectDto.getIsAllowPayBelowScale());
 				projectDto.setUpdateCount(existingProjectDto.getUpdateCount());
 				projectDto.setProjectOrgId(existingProjectDto.getProjectOrgId());
-				if(!projectDto.getProjectName().equalsIgnoreCase(existingProjectDto.getProjectName)){
+				if(!projectDto.getProjectName().equalsIgnoreCase(existingProjectDto.getProjectName())){
 					projectDto.setIsUpdateFMSOrg(true);
-
 				}
 				projectDto.setIsPaySheetPerTimecard(CommonUtil.nullCheck(existingProjectDto.getIsPaySheetPerTimecard()));
 				if (defaultValues.getIsOnboardedToStudioPlus() == 1 || defaultValues.getIsEnabledForAutomation() == 1) {
