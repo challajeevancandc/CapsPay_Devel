@@ -1970,7 +1970,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				projectDto.setIsAllowPayBelowScale(existingProjectDto.getIsAllowPayBelowScale());
 				projectDto.setUpdateCount(existingProjectDto.getUpdateCount());
 				projectDto.setProjectOrgId(existingProjectDto.getProjectOrgId());
-				if(!projectDto.getProjectName().equalsIgnoreCase(existingProjectDto.getProjectName)){
+				if(!projectDto.getProjectName().equalsIgnoreCase(existingProjectDto.getProjectName())){
 					projectDto.setIsFMSRequest(1);
 				}
 				projectDto.setIsPaySheetPerTimecard(CommonUtil.nullCheck(existingProjectDto.getIsPaySheetPerTimecard()));
