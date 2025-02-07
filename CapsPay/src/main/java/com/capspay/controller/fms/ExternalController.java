@@ -4446,45 +4446,74 @@ public class ExternalController extends ErrorHandlingController {
 
             String path = "";
             String reportName = "";
-
-            String source = params.get("source").toString();
-            Integer updateUser = Integer.parseInt(params.get("updateUser").toString());
-
+            Long batchId= null;
+            String timecardHeaderId;
+            String source;
+            Integer userId;
             Map<String, String> requestParams = new LinkedHashMap<>();
 
             RequestAttributes requestAttributes = RequestContextHolder.getRequestAttributes();
             HttpServletResponse responses = ((ServletRequestAttributes) requestAttributes).getResponse();
 
             // Serialize the params map to a JSON string
-            ObjectMapper objectMapper = new ObjectMapper();
-            String jsonParams = objectMapper.writeValueAsString(params);
-
-            requestParams.put("tcJson", jsonParams);
-            requestParams.put("only_flagged", "0");
-            requestParams.put("only_having_notes", "0");
-            requestParams.put("reportName", ApplicationConstants.TC_MULTIPLE_BATCHES_REPORTNAME);
-            Map<String, String> results = timecardService.generateTcReport(requestParams);
-            File report = submitReportService.displayReport(results.get("reportName"), updateUser, null,null,null,responses, EMPTY_STRING);
-            if (report != null){
-                path = report.getPath();
-                reportName = report.getName();
-                ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName);
-                if (s3ResponseMap != null) {
-                    Map<String, String> s3Response = s3ResponseMap.getBody();
-                    if (s3Response != null) {
-                        if ("".equals(s3Response.get("errorMessage"))) {
-                            response.put("isSuccess", 1);
-                            response.put("preSignedURL", s3Response.get("preSignedURL"));
-                            response.put("expTimeSeconds", s3Response.get("expTimeSeconds"));
-                        } else {
-                            response.put("isSuccess", 0);
-                            response.put("message", "Internal Server Error");
-                        }
-                    }
+            try {
+                if(params.get(tcrFileValidParams.timecardHeaderId.toString()) != null && params.get(tcrFileValidParams.timecardHeaderId.toString())!="") {
+                    timecardHeaderId = params.get(tcrFileValidParams.timecardHeaderId.toString()).toString();
+                }else{
+                    timecardHeaderId = null;
                 }
-            }else{
-                response.put("isSuccess", 0);
-                response.put("message", "No data available for this batch");
+                userId = (Integer) params.get(tcrFileValidParams.userId.toString());
+                source = params.get(tcrFileValidParams.source.toString()).toString();
+                batchId = Long.valueOf(params.get(tcrFileValidParams.batchId.toString()).toString());
+            } catch (Exception e) {
+                throw CommonUtil.invalidParams;
+            }
+            if ( CommonUtil.nullCheck(userId) == 0
+                    || "".equals(CommonUtil.nullCheck(source))) {
+                throw CommonUtil.invalidParams;
+            }
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid Source");
+            }
+            if (userService.isExternalUser(userId, null, null) == 0) {
+                throw new Exception("Invalid User");
+            }
+            List<Integer> timecardHeaderIds = timecardService.getTimecardHeaderIdByBatchId(batchId);
+            if(timecardHeaderIds==null || timecardHeaderIds.isEmpty()){
+                throw new Exception(CommonUtil.invalidParams.getMessage());
+            }else {
+                if(timecardHeaderId==null || timecardHeaderIds.contains(Integer.valueOf(timecardHeaderId))){
+                    requestParams.put("batch_key",params.get("batchId").toString());
+                    requestParams.put("header_key", timecardHeaderId);
+                    requestParams.put("only_flagged", "0");
+                    requestParams.put("only_having_notes", "0");
+                    requestParams.put("reportName", ApplicationConstants.tcReportName);
+                    Map<String, String> results = timecardService.generateTcReport(requestParams);
+                    File report = submitReportService.displayReport(results.get("reportName"), userId, null,null,null,responses, EMPTY_STRING);
+                    if (report != null){
+                        path = report.getPath();
+                        reportName = report.getName();
+                        ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName);
+                        if (s3ResponseMap != null) {
+                            Map<String, String> s3Response = s3ResponseMap.getBody();
+                            if (s3Response != null) {
+                                if ("".equals(s3Response.get("errorMessage"))) {
+                                    response.put("isSuccess", 1);
+                                    response.put("preSignedURL", s3Response.get("preSignedURL"));
+                                    response.put("expTimeSeconds", s3Response.get("expTimeSeconds"));
+                                } else {
+                                    response.put("isSuccess", 0);
+                                    response.put("message", INTERNAL_ERROR);
+                                }
+                            }
+                        }
+                    }else{
+                        response.put("isSuccess", 0);
+                        response.put("message", "Report is not available");
+                    }
+                }else{
+                    throw new Exception(CommonUtil.invalidParams.getMessage());
+                }
             }
 
         } catch (Exception e) {
