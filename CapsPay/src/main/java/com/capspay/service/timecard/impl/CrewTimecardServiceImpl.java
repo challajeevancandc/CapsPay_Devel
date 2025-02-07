@@ -180,9 +180,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	@Autowired
 	private ProjectDao projectDao;
 
-	@Autowired
-	private WorkStatusService workStatusService;
-
 	@Override
 	public CrewTimecardHeaderDto getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId,
 																	 Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId, String timecardType) throws Exception {
