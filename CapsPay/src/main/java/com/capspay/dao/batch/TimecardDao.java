@@ -135,5 +135,6 @@ public interface TimecardDao {
 
 	public  void updateTchOccupationId (Long timecardHeaderId, Integer occupationId) throws Exception;
 
+	public List<Integer> getTimecardHeaderIdByBatchId(Long batchId);
 
 }

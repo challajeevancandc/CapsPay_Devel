@@ -976,4 +976,11 @@
 		  AND tcg.timecard_header_id=#{timecardHeaderId}
 		ORDER BY tcd.Timecard_Day_Id DESC,tcg.Timecard_Gross_Id DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY
 	</select>
+
+	<select id="getTimecardHeaderIdByBatchId" parameterType = "java.util.Map" resultType = "java.lang.Integer">
+		SELECT Timecard_Header_Id AS timecardHeaderId
+		FROM CapsPay.Tc_Timecard_Header WITH (NOLOCK)
+		WHERE Batch_Id = #{batchId}
+		AND Is_Deleted = 0
+	</select>
 </mapper>

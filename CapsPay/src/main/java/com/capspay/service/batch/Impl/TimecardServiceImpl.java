@@ -1706,4 +1706,10 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		timecardDao.updateTchOccupationId(timecardHeaderId, occupationId);
 	}
 
+	@Override
+	public List<Integer> getTimecardHeaderIdByBatchId(Long batchId)
+	{
+		return timecardDao.getTimecardHeaderIdByBatchId(batchId);
+	}
+
 }

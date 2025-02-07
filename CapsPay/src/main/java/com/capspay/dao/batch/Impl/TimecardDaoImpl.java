@@ -710,4 +710,12 @@ public class TimecardDaoImpl implements TimecardDao {
 		entityManager.merge(timecardHeader);
 	}
 
+	@Override
+	public List<Integer> getTimecardHeaderIdByBatchId(Long batchId){
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("batchId",batchId);
+		return sessionTemplate.selectList("timecardSqlMap.getTimecardHeaderIdByBatchId", param);
+
+	}
+
 }
