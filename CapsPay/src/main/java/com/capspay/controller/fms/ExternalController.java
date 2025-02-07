@@ -4337,7 +4337,7 @@ public class ExternalController extends ErrorHandlingController {
             logger.info(" Parameters : " + parameters);
             Map<String, String> results = timecardService.generateBatchEntryAuditReport(parameters);
 
-            File report = submitReportService.displayReport(results.get("reportName"), updateUser,null,null,null, responses);
+            File report = submitReportService.displayReport(results.get("reportName"), updateUser,null,null,null, responses, EMPTY_STRING);
             path = report.getPath();
             reportName = report.getName();
             ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName);
@@ -4412,7 +4412,7 @@ public class ExternalController extends ErrorHandlingController {
             requestParams.put("only_having_notes", "0");
             requestParams.put("reportName", ApplicationConstants.tcReportName);
             Map<String, String> results = timecardService.generateTcReport(requestParams);
-            File report = submitReportService.displayReport(results.get("reportName"), updateUser,null,null,null, responses);
+            File report = submitReportService.displayReport(results.get("reportName"), updateUser,null,null,null, responses, EMPTY_STRING);
             path = report.getPath();
             reportName = report.getName();
             ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName);
@@ -4465,7 +4465,7 @@ public class ExternalController extends ErrorHandlingController {
             requestParams.put("only_having_notes", "0");
             requestParams.put("reportName", ApplicationConstants.TC_MULTIPLE_BATCHES_REPORTNAME);
             Map<String, String> results = timecardService.generateTcReport(requestParams);
-            File report = submitReportService.displayReport(results.get("reportName"), updateUser, null,null,null,responses);
+            File report = submitReportService.displayReport(results.get("reportName"), updateUser, null,null,null,responses, EMPTY_STRING);
             if (report != null){
                 path = report.getPath();
                 reportName = report.getName();
