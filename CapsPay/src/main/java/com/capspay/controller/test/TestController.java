@@ -5,7 +5,9 @@ import com.capspay.controller.common.CommonController;
 import com.capspay.controller.reports.SubmitReportController;
 import com.capspay.controller.venueInterface.VenueInterfaceController;
 import com.capspay.dao.common.CommonDao;
+import com.capspay.dao.security.RedisDAO;
 import com.capspay.dao.venueInterface.VenueInterfaceTimecardDao;
+import com.capspay.dto.setup.UnionDto;
 import com.capspay.quartz.schedule.AutomateUploadExperianExportFileService;
 import com.capspay.quartz.schedule.AutomateUploadFileSagaIntacctService;
 import com.capspay.quartz.schedule.GetOrganizationDetailsVO;
@@ -25,6 +27,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.symmetry.ste.STEException;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -89,6 +92,9 @@ public class TestController extends ErrorHandlingController {
 
     @Autowired
     AutomateUploadFileSagaIntacctService automateUploadFileSagaIntacctService;
+
+    @Autowired
+    RedisDAO redisDAO;
 
     @RequestMapping(value = "/testController/getOrganizationDetailsFromFMS", method = RequestMethod.GET, headers = "Accept=application/json")
     public @ResponseBody
@@ -669,6 +675,27 @@ public class TestController extends ErrorHandlingController {
         } catch (Exception e) {
             commonDao.saveAPILog(methodName, "deleteFile", "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(), null);
         }
+    }
+
+    @RequestMapping(value = "/testController/getFullMapFromRedis", method = RequestMethod.GET, headers = "Accept=application/json")
+    public @ResponseBody Map<Integer, UnionDto> getFullMapFromRedis(@RequestParam String redisObject) throws IOException {
+        Map<Integer, UnionDto> unionMap =  redisDAO.getFullMap(redisObject, UnionDto.class);
+        return unionMap;
+    }
+    @RequestMapping(value = "/testController/getObjectFromMapRedis", method = RequestMethod.GET, headers = "Accept=application/json")
+    public @ResponseBody UnionDto getObjectFromMapRedis(@RequestParam Integer objKey, @RequestParam String redisObject) throws IOException {
+        UnionDto unionObj = redisDAO.getObjectFromMap(redisObject, objKey, UnionDto.class);
+        return unionObj;
+    }
+
+    @RequestMapping(value = "/testController/deleteObjectFromRedisMap", method = RequestMethod.GET, headers = "Accept=application/json")
+    public void deleteObjectFromRedisMap(@RequestParam String redisObject,@RequestParam Integer objKey) throws IOException {
+        redisDAO.deleteEntryFromMap(redisObject, objKey);
+    }
+
+    @RequestMapping(value = "/testController/saveObjectToRedis", method = RequestMethod.POST, headers = "Accept=application/json")
+    public void saveObjectToRedis(@RequestBody UnionDto unionDto) throws  Exception {
+        redisDAO.addEntryToMap("unions", unionDto.getUnionLocalId(), unionDto);
     }
 }
 
