@@ -19,6 +19,7 @@ import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.capspay.service.symmetry.impl.SymmetryAddressVerificationServiceImpl;
 import com.capspay.service.test.TestService;
 import com.capspay.utils.CommonUtil;
+import com.capspay.utils.EmailService;
 import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.URLConstants;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -95,6 +96,8 @@ public class TestController extends ErrorHandlingController {
 
     @Autowired
     RedisDAO redisDAO;
+    @Autowired
+    EmailService emailService;
 
     @RequestMapping(value = "/testController/getOrganizationDetailsFromFMS", method = RequestMethod.GET, headers = "Accept=application/json")
     public @ResponseBody
@@ -704,5 +707,12 @@ public class TestController extends ErrorHandlingController {
         redisDAO.updateCachedKey(entityKey, unionDto.getUnionLocalId(), unionDto);
     }
 
+    @RequestMapping(value = "/testController/sendTestMailtoGenericEmail", method = RequestMethod.POST, headers = "Accept=application/json")
+    public void sendTestMailtoGenericEmail(@RequestBody String emailId) throws  Exception {
+        String ccAddresses = "";
+        String subject = "Test Email";
+        String message = "This is a test email";
+        emailService.sendEmailWithAttachments(emailId, ccAddresses, subject, message, null);
+    }
 }
 
