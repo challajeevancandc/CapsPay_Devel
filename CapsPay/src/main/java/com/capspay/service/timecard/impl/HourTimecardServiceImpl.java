@@ -251,7 +251,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		TimecardHeaderDto timecardOverride = new TimecardHeaderDto();
 
 
-		calculateHourlyPayRateForHourTimecard(hourTimecardDto);
+		// calculateHourlyPayRateForHourTimecard(hourTimecardDto);
 
 	Map<String, Integer> saveProjectEmployeeMap = new HashMap<String, Integer>();
 
