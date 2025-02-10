@@ -33,8 +33,6 @@ public interface RedisDAO {
 
 	<T> void addEntityInCache(String mainKey,  Map<Integer, T> nestedMap) throws Exception;
 
-	<T> Map<String, T> getObjectFromInnerMap(String mainKey, String subKey, Class<T> valueType) throws Exception;
-
 	<T> List<T> getList(String key, Class<T> clazz) throws IOException;
 
 	<T> void saveList(String key, List<T> list) throws IOException;
