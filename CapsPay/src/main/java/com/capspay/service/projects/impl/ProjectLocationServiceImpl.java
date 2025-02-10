@@ -181,10 +181,6 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 					checkConcurrencyControl(projectLocation.getUpdateCount(), projectLocationDto.getUpdateCount());
 				}
 
-				if(projectLocationDto.getDeleted() == 1 && "CapsPayOne".equalsIgnoreCase(projectLocation.getSource())){
-					throw new Exception("This work location is associated with a project created by FPS, it can be deleted via FPS or contact system support");
-				}
-
 				if (projectLocationDto.getDeleted() == 0 &&  projectLocationDto.getCountry().equalsIgnoreCase("US")  ) {
 					
 					if (projectLocationDto.getCity()==null || projectLocationDto.getCity().isEmpty()) {
