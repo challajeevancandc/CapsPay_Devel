@@ -10,7 +10,9 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
+import com.capspay.dao.common.CommonDao;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.poi.ss.formula.functions.T;
 import org.codehaus.jackson.map.ObjectMapper;
 import org.codehaus.jackson.type.TypeReference;
@@ -36,6 +38,10 @@ import javax.annotation.PostConstruct;
 
 @Service
 public class RedisDAOImpl implements RedisDAO {
+
+
+	@Autowired
+	CommonDao commonDao;
 	
 	private static final Logger logger = LoggerFactory.getLogger(RedisDAOImpl.class);
 
@@ -209,28 +215,17 @@ public class RedisDAOImpl implements RedisDAO {
 			Field rowNumField = obj.getClass().getDeclaredField("rowNum");
 			rowNumField.setAccessible(true);
 			rowNumField.set(obj, andIncrement);
-		} catch (NoSuchFieldException | IllegalAccessException ignored) {
-			// If 'rowNum' field does not exist, do nothing
+		} catch (Exception e) {
+			commonDao.saveAPILog("RedisDAO -> addEntityInCache", "assignRowNum", "Issue occurred while generating row Number : - " + ExceptionUtils.getStackTrace(e),"");
 		}
 	}
-
-	@Override
-	public <T> Map<String, T> getObjectFromInnerMap(String mainKey, String subKey, Class<T> valueType) throws IOException {
-		HashOperations<String, String, String> hashOps = template.opsForHash();
-		String json = hashOps.get(mainKey, subKey);
-		if (json == null) {
-			return null;
-		}
-		return mapper.readValue(json, new TypeReference<Map<String, T>>() {});
-	}
-
 
 	@Override
 	public <T> List<T> getList(String key, Class<T> clazz) throws IOException {
 		List<String> jsonList = template.opsForList().range(key, 0, -1);
 
 		if (jsonList == null || jsonList.isEmpty()) {
-			System.out.println("No data found for key: " + key);
+			commonDao.saveAPILog("RedisDAO-getList", "getList", "The provided Key is not Found : - " + key,"");
 			return Collections.emptyList();
 		}
 		return jsonList.stream().map(json -> {
@@ -254,6 +249,7 @@ public class RedisDAOImpl implements RedisDAO {
 	public <T> T getCachedKey(String entityKey, Integer mapKey, Class<T> clazz) throws IOException {
 		String json = template.opsForValue().get(entityKey);
 		if (json == null) {
+			commonDao.saveAPILog("RedisDAO -> getCachedKey", "getCachedKey", "The provided Key is not Found : - " + entityKey,"");
 			return null;
 		}
 		Map<Integer, Object> tempMap = mapper.readValue(json, new TypeReference<Map<Integer, Object>>() {});
@@ -266,7 +262,7 @@ public class RedisDAOImpl implements RedisDAO {
 		String json = template.opsForValue().get(entityKey);
 
 		if (json == null) {
-			System.out.println("No data found in Redis for key: " + entityKey);
+			commonDao.saveAPILog("RedisDAO -> deleteCachedKey", "deleteCachedKey", "The provided Key is not Found : - " + entityKey,"");
 			return;
 		}
 		Map<Integer, Object> tempMap = mapper.readValue(json, new TypeReference<Map<Integer, Object>>() {});
@@ -281,6 +277,7 @@ public class RedisDAOImpl implements RedisDAO {
 	public <T> Map<Integer, T> getCachedEntity(String entityKey, Class<T> clazz) throws IOException {
 		String json = template.opsForValue().get(entityKey);
 		if (json == null) {
+			commonDao.saveAPILog("RedisDAO -> getCachedEntity", "getCachedEntity", "The provided Key is not Found : - " + entityKey,"");
 			return new HashMap<>();
 		}
 		Map<Integer, T> result = new HashMap<>();
@@ -299,6 +296,7 @@ public class RedisDAOImpl implements RedisDAO {
 		Map<Integer, Object> tempMap;
 
 		if (json == null) {
+			commonDao.saveAPILog("RedisDAO -> addKeyInCache", "addKeyInCache", "The provided Key is not Found : - " + entityKey,"");
 			tempMap = new java.util.HashMap<>();
 		} else {
 			tempMap = mapper.readValue(json, new TypeReference<Map<Integer, Object>>() {});
@@ -318,6 +316,8 @@ public class RedisDAOImpl implements RedisDAO {
 				Map<Integer, T> map = mapper.readValue(jsonData, new TypeReference<Map<Integer, T>>() {});
 				map.put(mapKey, updatedObject);
 				template.opsForValue().set(entityKey, mapper.writeValueAsString(map));
+			} else {
+				commonDao.saveAPILog("RedisDAO -> updateCachedKey", "updateCachedKey", "The provided Key Object is not Found : - " + entityKey,"");
 			}
 		} catch (Exception e) {
 			e.printStackTrace();
