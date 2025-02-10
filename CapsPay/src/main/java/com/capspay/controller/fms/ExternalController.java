@@ -5230,19 +5230,19 @@ public class ExternalController extends ErrorHandlingController {
         try {
             validateInputParams(locationParams, valEnums);
 
-                try {
-                    if(locationParams.get(GetAllLocationsByParams.filter.toString()) != null){
-                        filter = locationParams.get(GetAllLocationsByParams.filter.toString()).toString();
-                    }
-                    if(locationParams.get(GetAllLocationsByParams.rowCount.toString()) != null){
-                        rowCount = ((Integer) locationParams.get(GetAllLocationsByParams.rowCount.toString()));
-                    }
-                    if(locationParams.get(GetAllLocationsByParams.startIndex.toString()) != null){
-                        startIndex = ((Integer) locationParams.get(GetAllLocationsByParams.startIndex.toString()));
-                    }
-                } catch (Exception e) {
-                    throw new Exception("Invalid request parameters");
+            try {
+                if(locationParams.get(GetAllLocationsByParams.filter.toString()) != null){
+                    filter = locationParams.get(GetAllLocationsByParams.filter.toString()).toString();
                 }
+                if(locationParams.get(GetAllLocationsByParams.rowCount.toString()) != null){
+                    rowCount = ((Integer) locationParams.get(GetAllLocationsByParams.rowCount.toString()));
+                }
+                if(locationParams.get(GetAllLocationsByParams.startIndex.toString()) != null){
+                    startIndex = ((Integer) locationParams.get(GetAllLocationsByParams.startIndex.toString()));
+                }
+            } catch (Exception e) {
+                throw new Exception("Invalid request parameters");
+            }
 
             if (CommonUtil.nullCheck(rowCount) < 0 || CommonUtil.nullCheck(startIndex) < 0) {
                 throw new Exception("negative numbers are not allowed");
@@ -5253,15 +5253,9 @@ public class ExternalController extends ErrorHandlingController {
             if (resultLocations.isEmpty()) {
                 throw new Exception("No Location found for this combination");
             }
-            Integer totalCount = (Integer) resultLocations.get(0).get("totalCount");
-            for (Map<String, Object> location : resultLocations) {
-                if(location.containsKey("totalCount")) {
-                    location.remove("totalCount");
-                }
-            }
             locationResponse.put("isSuccess", 1);
             locationResponse.put("Locations", resultLocations);
-            locationResponse.put("totalCount",totalCount);
+            locationResponse.put("totalCount",resultLocations.size());
             locationResponse.put("message", "Location list retrieved successfully ");
         } catch (Exception e) {
             locationResponse.put("isSuccess", 0);
@@ -5306,15 +5300,9 @@ public class ExternalController extends ErrorHandlingController {
             if (resultUnions.isEmpty()) {
                 throw new Exception("No Union found for this combination");
             }
-            Integer totalCount = (Integer) resultUnions.get(0).get("totalCount");
-            for (Map<String, Object> union : resultUnions) {
-                if(union.containsKey("totalCount")) {
-                    union.remove("totalCount");
-                }
-            }
             unionResponse.put("isSuccess", 1);
             unionResponse.put("Unions", resultUnions);
-            unionResponse.put("totalCount", totalCount);
+            unionResponse.put("totalCount", resultUnions.size());
             unionResponse.put("message", "Union list retrieved successfully ");
         } catch (Exception e) {
             unionResponse.put("isSuccess", 0);
