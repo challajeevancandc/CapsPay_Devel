@@ -1614,6 +1614,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			
 			//logger.info("The base directory path is: " +baseDir);
 			//logger.info("Print results file is : " +printFile);
+			commonDao.saveAPILog(methodName,"BuildStoredProcedureReport", "Print results file is : " +printFile +"The base directory path is: " +baseDir  , report.getUserId());
 			bfw = new BufferedWriter(new FileWriter(new File(baseDir, printFile)));
 			ReportEvent fileWrite = new ReportEvent("Writing to File " + printFile);
 			reportEvents.add(fileWrite);
@@ -1714,6 +1715,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				} else {
 					commonDao.saveAPILog(methodName,"BuildStoredProcedureReport", "Check report format : "+reportFormat , report.getUserId());
 					while (rs.next()) {
+						commonDao.saveAPILog(methodName,"BuildStoredProcedureReport", rs.getString(1) , report.getUserId());
 						bfw.write("CSV".equalsIgnoreCase(reportFormat) ? removeTrailingSpaces(rs.getString(1)) : rs.getString(1));
 						bfw.write("\r\n");
 					}
