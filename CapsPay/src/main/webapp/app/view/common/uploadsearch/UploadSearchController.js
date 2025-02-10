@@ -94,29 +94,37 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 		sortedFiles.forEach(function(file) {
 			var regex = /[^a-zA-Z0-9_\- .]/g; // Add the 'g' flag to make the regex global
 			var fileNameWithoutExtension = file.data.fileName.replace(/\.[^/.]+$/, ''); // Remove the file extension
+
 			// Check if the base file name has all characters matching the regex pattern
 			if (/^[^a-zA-Z0-9_\- .]*$/.test(fileNameWithoutExtension)) {
 				errorShown = true;  // Set the flag when the error popup is shown
 				Helper.showMessage('Error', 'One of the files has only invalid characters. Rename the file with allowed characters and please try again.', Ext.MessageBox.OK, Ext.MessageBox.ERROR);
 				return;
 			}
+
 			// Check if the fileName contains only characters matching the regex pattern
 			if (regex.test(file.data.fileName)) {
 				invalidFileList.push(file.data.fileName);
-				var modifiedValue = file.data.fileName.replaceAll(regex, '');
+				var modifiedValue = file.data.fileName.replace(regex, ''); // Using replace instead of replaceAll
 				modifiedFileList.push(modifiedValue);
 			}
 		});
 		if (!errorShown && invalidFileList.length > 0) {
 			// Show validation message if any files have special characters
-			var errorMsg = '<div style="max-height: 300px; overflow-y: auto;">' +
-				'The following files have special characters. Only A-Z, a-z, 0-9, "_", "-", and "." are allowed. Before uploading the files, special characters will be removed in the file name. Please check the modified file names and click "OK" to process.:<br>' +
-				'<ul>' +
-				invalidFileList.map((file, index) =>
-					`<li>'<b>${file}</b>' - the modified file name is '<b>${modifiedFileList[index]}</b>'</li>`
-				).join('') +
-				'</ul>' +
-				'</div>';
+			var errorMsg = '<div style="max-height: 300px; overflow-y: auto; font-family: Arial, sans-serif; padding: 10px;">' +
+				'<p><strong>The following files have special characters.</strong> Only A-Z, a-z, 0-9, "_", "-", and "." are allowed.' +
+				' Before uploading, special characters will be removed from the file names. Please review the modified names and click "OK" to proceed:</p>' +
+				'<ul style="padding-left: 20px; list-style-type: disc;">';
+
+			invalidFileList.forEach(function(file, index) {
+				errorMsg += '<li style="margin-bottom: 5px;">' +
+					'<span style="color: red; font-weight: bold;">' + file + '</span>' +
+					'<br>➡ <span style="font-weight: bold;">The modified file name is:</span>' +
+					'<span style="color: green; font-weight: bold;">' + modifiedFileList[index] + '</span>' +
+					'</li>';
+			});
+			errorMsg += '</ul></div>';
+
 			Ext.Msg.show({
 				title : 'Info',
 				msg: errorMsg,
