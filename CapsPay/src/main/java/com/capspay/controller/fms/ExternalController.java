@@ -1623,6 +1623,7 @@ public class ExternalController extends ErrorHandlingController {
         String step = "CreateProject";
         Integer isNewProject = 0;
         Boolean isDataMigration = projectDto.getIsDataMigration();
+        Boolean isProjectNameChanged = false;
         try {
             if (CommonUtil.nullCheck(projectDto.getDeleted()) == 1) {
                 step = "DeleteProject";
@@ -1706,7 +1707,7 @@ public class ExternalController extends ErrorHandlingController {
 
             // Setting Project Defaults Values
             projectDto = projectService.setProjectDefaultValues(projectDto);
-            Boolean isProjectNameChanged=projectDto.getIsUpdateFMSOrg();
+             isProjectNameChanged=projectDto.getIsUpdateFMSOrg();
             // project Validation
             if (CommonUtil.nullCheck(projectDto.getDeleted()) == 0) {
                 String validationMessage = projectService.projectValidations(projectDto);
