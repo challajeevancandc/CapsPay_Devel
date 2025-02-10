@@ -674,13 +674,5 @@ public class TestController extends ErrorHandlingController {
             commonDao.saveAPILog(methodName, "deleteFile", "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(), null);
         }
     }
-
-    @RequestMapping(value = "/testController/sendTestMailtoGenericEmail", method = RequestMethod.POST, headers = "Accept=application/json")
-    public void sendTestMailtoGenericEmail(@RequestBody String emailId) throws  Exception {
-        String ccAddresses = "";
-        String subject = "Test Email";
-        String message = "This is a test email";
-        emailService.sendEmailWithAttachments(emailId, ccAddresses, subject, message, null);
-    }
 }
 

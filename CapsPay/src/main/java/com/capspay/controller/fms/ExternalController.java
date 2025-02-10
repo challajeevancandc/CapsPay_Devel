@@ -5545,13 +5545,4 @@ public class ExternalController extends ErrorHandlingController {
         }
         return response;
 	}
-
-
-    @RequestMapping(value = "/externalController/triggerWireTransactionReport", method = RequestMethod.POST, headers = "Accept=application/json")
-    public void triggerWireTransactionReport(@RequestBody  SubmitReportDataDto submitReportDataDto) throws Exception {
-        submitReportDataDto = encodeClass(SubmitReportDataDto.class, submitReportDataDto);
-        logger.info("Before Send To Queue Invoice GroupIds " + submitReportDataDto.getInvoiceGroupIds());
-        boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(submitReportDataDto), ApplicationConstants.QUEUE_TYPE_SUBMIT_REPORT, Priority.HIGH, submitReportDataDto.getInvoiceGroupIds(), submitReportDataDto.getInvoiceGroupIds());
-        logger.info("After Send To Queue Invoice GroupIds: " +submitReportDataDto.getInvoiceGroupIds());
-    }
 }
