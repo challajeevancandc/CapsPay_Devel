@@ -119,7 +119,7 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 			invalidFileList.forEach(function(file, index) {
 				errorMsg += '<li style="margin-bottom: 5px;">' +
 					'<span style="color: red; font-weight: bold;">' + file + '</span>' +
-					'<br>➡ <span style="font-weight: bold;">The modified file name is:</span>' +
+					'<br>&#10145; <span style="font-weight: bold;">The modified file name is:</span>' +
 					'<span style="color: green; font-weight: bold;">' + modifiedFileList[index] + '</span>' +
 					'</li>';
 			});
