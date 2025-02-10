@@ -4,7 +4,9 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
+import com.capspay.dao.security.RedisDAO;
 import org.springframework.transaction.annotation.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,11 +35,18 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 	@Autowired
 	UnionDao unionDao;
 
+	@Autowired
+	RedisDAO redisDAO;
+
 	@Override
 	public List<UnionDto> getUnionList() throws Exception {
 		logger.info("UnionServiceImpl -> getUnionList");
 		try {
-			return this.unionDao.getUnionList();
+			List<UnionDto> unionDtos = unionDao.getUnionList();
+			Map<Integer, UnionDto> unionMap = unionDtos.stream()
+					.collect(Collectors.toMap(UnionDto::getUnionLocalId, e -> e));
+			redisDAO.addEntityInCache("unions", unionMap); //AddEntity
+			return unionDtos;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
@@ -73,8 +82,15 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 					union.setUpdateCount(unionDto.getUpdateCount() + 1);
 				}
 				union.setUpdateDatetime(new Date());
+
 				union = this.unionDao.saveOrUpdateUnion(union);
 				BeanUtils.copyProperties(union, unionDto);
+				/*if (unionDto.getDeleted() == 1) {
+					redisDAO.deleteEntryFromMap("unions", unionDto.getUnionLocalId());
+				} else {
+					redisDAO.addEntryToMap("unions", unionDto.getUnionLocalId(), unionDto);
+				}*/
+
 			}
 			return unionDto;
 		} catch (Exception e) {
@@ -132,7 +148,9 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 
 	@Override
 	public List<Map<String, Object>> getAllUnionsByParams(String filter, Integer rowCount, Integer startIndex) throws Exception {
-		return unionDao.getAllUnionsByParams(filter, rowCount, startIndex);
+		List<Map<String, Object>> unionList = unionDao.getAllUnionsByParams(filter, rowCount, startIndex);
+		//redisDAO.saveDataAsMap("unions", unionList);
+		return unionList;
 	}
 
 	public void setUnionDao(UnionDao unionDao) {
