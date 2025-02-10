@@ -2429,6 +2429,7 @@ public class ExternalController extends ErrorHandlingController {
                             pld.setUpdateCount(updateCount);
                             update = true;
                         }
+                        pld.setSource(source);
                     }
                     Integer projectLocationId2 = CommonUtil.nullCheck(pld.getProjectLocationId());
 

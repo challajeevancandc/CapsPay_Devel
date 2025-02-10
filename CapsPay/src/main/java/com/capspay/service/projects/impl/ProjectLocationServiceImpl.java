@@ -461,6 +461,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 							pld.setUpdateCount(updateCount);
 							update = true;
 						}
+						pld.setSource(projectLocationDtoList.getSource());
 					}
 					Integer projectLocationId2 = CommonUtil.nullCheck(pld.getProjectLocationId());
 
