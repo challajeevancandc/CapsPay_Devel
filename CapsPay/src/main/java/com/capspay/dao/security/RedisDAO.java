@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.capspay.dto.security.URLInfoDTO;
+import org.apache.poi.ss.formula.functions.T;
 import org.codehaus.jackson.type.TypeReference;
 
 /**
@@ -30,7 +31,7 @@ public interface RedisDAO {
 
 	void deleteAllKeys() throws Exception;
 
-	<T> void saveGenericMap(String mainKey,  Map<Integer, T> nestedMap) throws Exception;
+	<T> void addEntityInCache(String mainKey,  Map<Integer, T> nestedMap) throws Exception;
 
 	<T> Map<String, T> getObjectFromInnerMap(String mainKey, String subKey, Class<T> valueType) throws Exception;
 
@@ -38,11 +39,13 @@ public interface RedisDAO {
 
 	<T> void saveList(String key, List<T> list) throws IOException;
 
-	<T> T getObjectFromMap(String redisKey, Integer mapKey, Class<T> clazz) throws IOException;
+	<T> T getCachedKey(String entityKey, Integer mapKey, Class<T> clazz) throws IOException;
 
-	<T> void deleteEntryFromMap(String redisKey, Integer mapKey) throws IOException;
+	<T> void deleteCachedKey(String entityKey, Integer mapKey) throws IOException;
 
-	<T> Map<Integer, T> getFullMap(String redisKey, Class<T> clazz) throws IOException;
+	<T> Map<Integer, T> getCachedEntity(String entityKey, Class<T> clazz) throws IOException;
 
-	<T> void addEntryToMap(String redisKey, Integer mapKey, T newValue) throws Exception;
+	<T> void addKeyInCache(String entityKey, Integer mapKey, T newValue) throws Exception;
+
+	<T> void updateCachedKey(String entityKey, Integer mapKey, T updatedObject) throws Exception;
 }

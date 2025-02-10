@@ -11,6 +11,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import org.apache.poi.ss.formula.functions.T;
 import org.codehaus.jackson.map.ObjectMapper;
 import org.codehaus.jackson.type.TypeReference;
 import org.slf4j.Logger;
@@ -191,7 +192,7 @@ public class RedisDAOImpl implements RedisDAO {
     }
 
 	@Override
-	public <T> void saveGenericMap(String redisKey, Map<Integer, T> dataMap) throws IOException {
+	public <T> void addEntityInCache(String redisKey, Map<Integer, T> dataMap) throws IOException {
 		template.delete(redisKey);
 		AtomicInteger rowNumCounter = new AtomicInteger(1);
 
@@ -243,61 +244,45 @@ public class RedisDAOImpl implements RedisDAO {
 
 	@Override
 	public <T> void saveList(String key, List<T> list) throws IOException {
-		template.delete(key); // Clear existing list before adding
+		template.delete(key);
 		for (T object : list) {
 			String jsonData = mapper.writeValueAsString(object);
 			template.opsForList().rightPush(key, jsonData);
 		}
 	}
 	@Override
-	public <T> T getObjectFromMap(String redisKey, Integer mapKey, Class<T> clazz) throws IOException {
-		String json = template.opsForValue().get(redisKey);
-
+	public <T> T getCachedKey(String entityKey, Integer mapKey, Class<T> clazz) throws IOException {
+		String json = template.opsForValue().get(entityKey);
 		if (json == null) {
-			return null; // Key not found in Redis
+			return null;
 		}
-
 		Map<Integer, Object> tempMap = mapper.readValue(json, new TypeReference<Map<Integer, Object>>() {});
-
-		// Convert the specific entry to the desired class type
 		Object value = tempMap.get(mapKey);
 		return value != null ? mapper.convertValue(value, clazz) : null;
 	}
 
 	@Override
-	public <T> void deleteEntryFromMap(String redisKey, Integer mapKey) throws IOException {
-		String json = template.opsForValue().get(redisKey);
+	public <T> void deleteCachedKey(String entityKey, Integer mapKey) throws IOException {
+		String json = template.opsForValue().get(entityKey);
 
 		if (json == null) {
-			System.out.println("No data found in Redis for key: " + redisKey);
-			return; // No data to delete
+			System.out.println("No data found in Redis for key: " + entityKey);
+			return;
 		}
-
-		// Deserialize JSON to a Map<Integer, T>
 		Map<Integer, Object> tempMap = mapper.readValue(json, new TypeReference<Map<Integer, Object>>() {});
-
-		// Remove the specified key from the Map
 		if (tempMap.containsKey(mapKey)) {
 			tempMap.remove(mapKey);
-
-			// Save the updated map back to Redis
 			String updatedJson = mapper.writeValueAsString(tempMap);
-			template.opsForValue().set(redisKey, updatedJson);
-
-			System.out.println("Deleted entry with key: " + mapKey);
-		} else {
-			System.out.println("Key not found in Redis map: " + mapKey);
+			template.opsForValue().set(entityKey, updatedJson);
 		}
 	}
 
-	public <T> Map<Integer, T> getFullMap(String redisKey, Class<T> clazz) throws IOException {
-		String json = template.opsForValue().get(redisKey);
-
+	@Override
+	public <T> Map<Integer, T> getCachedEntity(String entityKey, Class<T> clazz) throws IOException {
+		String json = template.opsForValue().get(entityKey);
 		if (json == null) {
-			return new HashMap<>(); // Return an empty map if Redis key is missing
+			return new HashMap<>();
 		}
-
-		// Convert JSON string back to Map<Integer, T>
 		Map<Integer, T> result = new HashMap<>();
 		Map<Integer, Object> tempMap = mapper.readValue(json, new TypeReference<Map<Integer, Object>>() {});
 
@@ -305,38 +290,37 @@ public class RedisDAOImpl implements RedisDAO {
 			T value = mapper.convertValue(entry.getValue(), clazz);
 			result.put(entry.getKey(), value);
 		}
-
 		return result;
 	}
 
-	public <T> void addEntryToMap(String redisKey, Integer mapKey, T newValue) throws Exception {
-		String json = template.opsForValue().get(redisKey);
+	@Override
+	public <T> void addKeyInCache(String entityKey, Integer mapKey, T newValue) throws Exception {
+		String json = template.opsForValue().get(entityKey);
 		Map<Integer, Object> tempMap;
 
 		if (json == null) {
-			// If no data exists, create a new map
 			tempMap = new java.util.HashMap<>();
 		} else {
-			// Deserialize JSON to a Map<Integer, T>
 			tempMap = mapper.readValue(json, new TypeReference<Map<Integer, Object>>() {});
 		}
-
-		/*int nextRowNum = tempMap.values().stream()
-				.map(T::getRowNum)  // Extract rowNum from objects
-				.max(Integer::compareTo)  // Find the maximum rowNum
-				.orElse(0) + 1;  // Increment by 1
-
-		// Set the rowNum in the new entity
-		newValue.setRowNum(nextRowNum);*/
-
-		// Add or update the entry
 		tempMap.put(mapKey, newValue);
 
-		// Save the updated map back to Redis
 		String updatedJson = mapper.writeValueAsString(tempMap);
-		template.opsForValue().set(redisKey, updatedJson);
-
-		System.out.println("Added/Updated entry with key: " + mapKey);
+		template.opsForValue().set(entityKey, updatedJson);
 	}
 
+	@Override
+	public <T> void updateCachedKey(String entityKey, Integer mapKey, T updatedObject) throws Exception {
+		try {
+			// Fetch existing JSON data
+			String jsonData = template.opsForValue().get(entityKey);
+			if (jsonData != null) {
+				Map<Integer, T> map = mapper.readValue(jsonData, new TypeReference<Map<Integer, T>>() {});
+				map.put(mapKey, updatedObject);
+				template.opsForValue().set(entityKey, mapper.writeValueAsString(map));
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+	}
 }

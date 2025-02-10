@@ -677,25 +677,32 @@ public class TestController extends ErrorHandlingController {
         }
     }
 
-    @RequestMapping(value = "/testController/getFullMapFromRedis", method = RequestMethod.GET, headers = "Accept=application/json")
-    public @ResponseBody Map<Integer, UnionDto> getFullMapFromRedis(@RequestParam String redisObject) throws IOException {
-        Map<Integer, UnionDto> unionMap =  redisDAO.getFullMap(redisObject, UnionDto.class);
+    @RequestMapping(value = "/testController/getCachedEntity", method = RequestMethod.GET, headers = "Accept=application/json")
+    public @ResponseBody Map<Integer, UnionDto> getCachedEntity(@RequestParam String entityKey) throws IOException {
+        Map<Integer, UnionDto> unionMap =  redisDAO.getCachedEntity(entityKey, UnionDto.class);
         return unionMap;
     }
-    @RequestMapping(value = "/testController/getObjectFromMapRedis", method = RequestMethod.GET, headers = "Accept=application/json")
-    public @ResponseBody UnionDto getObjectFromMapRedis(@RequestParam Integer objKey, @RequestParam String redisObject) throws IOException {
-        UnionDto unionObj = redisDAO.getObjectFromMap(redisObject, objKey, UnionDto.class);
+
+    @RequestMapping(value = "/testController/getCachedKey", method = RequestMethod.GET, headers = "Accept=application/json")
+    public @ResponseBody UnionDto getCachedKey(@RequestParam Integer objKey, @RequestParam String entityKey) throws IOException {
+        UnionDto unionObj = redisDAO.getCachedKey(entityKey, objKey, UnionDto.class);
         return unionObj;
     }
 
-    @RequestMapping(value = "/testController/deleteObjectFromRedisMap", method = RequestMethod.GET, headers = "Accept=application/json")
-    public void deleteObjectFromRedisMap(@RequestParam String redisObject,@RequestParam Integer objKey) throws IOException {
-        redisDAO.deleteEntryFromMap(redisObject, objKey);
+    @RequestMapping(value = "/testController/deleteCachedKey", method = RequestMethod.GET, headers = "Accept=application/json")
+    public void deleteCachedKey(@RequestParam String entityKey,@RequestParam Integer objKey) throws IOException {
+        redisDAO.deleteCachedKey(entityKey, objKey);
     }
 
-    @RequestMapping(value = "/testController/saveObjectToRedis", method = RequestMethod.POST, headers = "Accept=application/json")
-    public void saveObjectToRedis(@RequestBody UnionDto unionDto) throws  Exception {
-        redisDAO.addEntryToMap("unions", unionDto.getUnionLocalId(), unionDto);
+    @RequestMapping(value = "/testController/addKeyInCache", method = RequestMethod.POST, headers = "Accept=application/json")
+    public void addKeyInCache(@RequestBody UnionDto unionDto, @RequestParam String entityKey) throws  Exception {
+        redisDAO.addKeyInCache(entityKey, unionDto.getUnionLocalId(), unionDto);
     }
+
+    @RequestMapping(value = "/testController/updateCachedKey", method = RequestMethod.POST, headers = "Accept=application/json")
+    public void updateCachedKey(@RequestBody UnionDto unionDto, @RequestParam String entityKey) throws  Exception {
+        redisDAO.updateCachedKey(entityKey, unionDto.getUnionLocalId(), unionDto);
+    }
+
 }
 
