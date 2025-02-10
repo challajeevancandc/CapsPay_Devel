@@ -2429,7 +2429,6 @@ public class ExternalController extends ErrorHandlingController {
                             pld.setUpdateCount(updateCount);
                             update = true;
                         }
-                        pld.setSource(source);
                     }
                     Integer projectLocationId2 = CommonUtil.nullCheck(pld.getProjectLocationId());
 
@@ -2437,9 +2436,6 @@ public class ExternalController extends ErrorHandlingController {
                         commonDao.saveAPILog(methodName, step, "Duplicate Zip found" + pld.getLocationId(), pld.getUpdateUser().toString());
                         throw new Exception("Location already exists");
                     } else if (pld.getDeleted() == 1) {
-                        if(!"CapsPayOne".equalsIgnoreCase(source)){
-                            throw new Exception("This work location is associated with a project created by FPS, it can be deleted via FPS or contact system support");
-                        }
                         if (CommonUtil.nullCheck(pld.getProjectLocationId()) > 0) {
                             Integer isProjectLocationInUse = projectLocationDao.IsProjectLocationInUse(pld.getProjectLocationId(), projectLocationDtoList.getIsExternalUser());
                             if (CommonUtil.nullCheck(isProjectLocationInUse) == 1) {
@@ -5234,19 +5230,19 @@ public class ExternalController extends ErrorHandlingController {
         try {
             validateInputParams(locationParams, valEnums);
 
-                try {
-                    if(locationParams.get(GetAllLocationsByParams.filter.toString()) != null){
-                        filter = locationParams.get(GetAllLocationsByParams.filter.toString()).toString();
-                    }
-                    if(locationParams.get(GetAllLocationsByParams.rowCount.toString()) != null){
-                        rowCount = ((Integer) locationParams.get(GetAllLocationsByParams.rowCount.toString()));
-                    }
-                    if(locationParams.get(GetAllLocationsByParams.startIndex.toString()) != null){
-                        startIndex = ((Integer) locationParams.get(GetAllLocationsByParams.startIndex.toString()));
-                    }
-                } catch (Exception e) {
-                    throw new Exception("Invalid request parameters");
+            try {
+                if(locationParams.get(GetAllLocationsByParams.filter.toString()) != null){
+                    filter = locationParams.get(GetAllLocationsByParams.filter.toString()).toString();
                 }
+                if(locationParams.get(GetAllLocationsByParams.rowCount.toString()) != null){
+                    rowCount = ((Integer) locationParams.get(GetAllLocationsByParams.rowCount.toString()));
+                }
+                if(locationParams.get(GetAllLocationsByParams.startIndex.toString()) != null){
+                    startIndex = ((Integer) locationParams.get(GetAllLocationsByParams.startIndex.toString()));
+                }
+            } catch (Exception e) {
+                throw new Exception("Invalid request parameters");
+            }
 
             if (CommonUtil.nullCheck(rowCount) < 0 || CommonUtil.nullCheck(startIndex) < 0) {
                 throw new Exception("negative numbers are not allowed");
@@ -5257,15 +5253,9 @@ public class ExternalController extends ErrorHandlingController {
             if (resultLocations.isEmpty()) {
                 throw new Exception("No Location found for this combination");
             }
-            Integer totalCount = (Integer) resultLocations.get(0).get("totalCount");
-            for (Map<String, Object> location : resultLocations) {
-                if(location.containsKey("totalCount")) {
-                    location.remove("totalCount");
-                }
-            }
             locationResponse.put("isSuccess", 1);
             locationResponse.put("Locations", resultLocations);
-            locationResponse.put("totalCount",totalCount);
+            locationResponse.put("totalCount",resultLocations.size());
             locationResponse.put("message", "Location list retrieved successfully ");
         } catch (Exception e) {
             locationResponse.put("isSuccess", 0);
@@ -5310,15 +5300,9 @@ public class ExternalController extends ErrorHandlingController {
             if (resultUnions.isEmpty()) {
                 throw new Exception("No Union found for this combination");
             }
-            Integer totalCount = (Integer) resultUnions.get(0).get("totalCount");
-            for (Map<String, Object> union : resultUnions) {
-                if(union.containsKey("totalCount")) {
-                    union.remove("totalCount");
-                }
-            }
             unionResponse.put("isSuccess", 1);
             unionResponse.put("Unions", resultUnions);
-            unionResponse.put("totalCount", totalCount);
+            unionResponse.put("totalCount", resultUnions.size());
             unionResponse.put("message", "Union list retrieved successfully ");
         } catch (Exception e) {
             unionResponse.put("isSuccess", 0);
@@ -5549,13 +5533,4 @@ public class ExternalController extends ErrorHandlingController {
         }
         return response;
 	}
-
-
-    @RequestMapping(value = "/externalController/triggerWireTransactionReport", method = RequestMethod.POST, headers = "Accept=application/json")
-    public void triggerWireTransactionReport(@RequestBody  SubmitReportDataDto submitReportDataDto) throws Exception {
-        submitReportDataDto = encodeClass(SubmitReportDataDto.class, submitReportDataDto);
-        logger.info("Before Send To Queue Invoice GroupIds " + submitReportDataDto.getInvoiceGroupIds());
-        boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(submitReportDataDto), ApplicationConstants.QUEUE_TYPE_SUBMIT_REPORT, Priority.HIGH, submitReportDataDto.getInvoiceGroupIds(), submitReportDataDto.getInvoiceGroupIds());
-        logger.info("After Send To Queue Invoice GroupIds: " +submitReportDataDto.getInvoiceGroupIds());
-    }
 }

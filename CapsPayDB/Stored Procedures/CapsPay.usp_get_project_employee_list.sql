@@ -30,7 +30,6 @@ BEGIN
             projectId INT null,
             employeeType VARCHAR(5) NULL,
             corpName VARCHAR(45) NULL,
-			fedId VARCHAR(11) NULL,
             lastPaidDate DATE NULL
         );
 
@@ -44,8 +43,7 @@ BEGIN
             employeeTypeId,
             projectId,
             employeeType,
-            corpName,
-			fedId
+            corpName
         )
         SELECT DISTINCT
                clemp.Eor_Employee_Id AS eorEmployeeId,
@@ -56,8 +54,7 @@ BEGIN
                emp.Employee_Type_Id AS employeeTypeId,
                projemp.Project_Id AS projectId,
                emp_type.Employee_Type AS employeeType,
-               IIF(emp.Employee_Type_Id = 2, loccorp.Corp_Name, NULL) AS corpName,
-			   IIF(emp.Employee_Type_Id = 2, loccorp.Fed_Id, NULL) AS fedId			   
+               IIF(emp.Employee_Type_Id = 2, loccorp.Corp_Name, NULL) AS corpName
         FROM CapsPay.Em_Project_Employee projemp
             JOIN CapsPay.Em_Employee clemp
                 ON clemp.Employee_Id = projemp.Employee_Id
@@ -91,13 +88,7 @@ BEGIN
               (
                   @P_Last_Name IS NULL
                   OR (clemp.Last_Name LIKE CONCAT('%', @P_Last_Name, '%'))
-              )
-			  AND EXISTS(
-			  SELECT 1 
-			  FROM CapsPay.Eo_Eor_Employee em
-			  WHERE em.Eor_Employee_Id=emp.Eor_Employee_Id
-			  AND em.Status IN ('A','D','P')
-			  );
+              );
 
         DROP TABLE IF EXISTS #lastPaidDate;
         SELECT t.eorEmployeeId,
@@ -128,7 +119,6 @@ BEGIN
                t.projectId,
                t.employeeType,
                t.corpName,
-			   t.fedId,
                t.lastPaidDate
         FROM #tmp t;
     END TRY
