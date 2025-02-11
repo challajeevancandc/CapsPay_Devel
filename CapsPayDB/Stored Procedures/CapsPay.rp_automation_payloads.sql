@@ -3,7 +3,7 @@ GO
 SET ANSI_NULLS ON;
 GO
 
-CREATE PROCEDURE CapsPay.rp_automation_payloads
+ALTER PROCEDURE CapsPay.rp_automation_payloads
     (
         @P_Client_Id         VARCHAR(MAX),
         @P_Project_Id        VARCHAR(MAX),
@@ -20,7 +20,7 @@ CREATE PROCEDURE CapsPay.rp_automation_payloads
         @P_Eor_Id            TINYINT
     )
 AS
-    BEGIN
+     BEGIN
         SET NOCOUNT ON;
         SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
@@ -86,6 +86,8 @@ AS
             EXEC sp_executesql
                 @Sql;
 
+
+            DROP TABLE IF EXISTS #tmp
             SELECT
                 Payroll_Input_Id
             INTO
@@ -198,7 +200,10 @@ AS
                     zip                   VARCHAR(10),
                     isReviewRequired      BIT,
                     isSkipped             BIT,
-                    isValidSignature      BIT
+                    isValidSignature      BIT,
+					capspayTrackingId BIGINT ,
+					documentPageNumbers VARCHAR(20),
+					fileName VARCHAR(200) 
                 );
 
             DROP TABLE IF EXISTS #w4;
@@ -229,6 +234,9 @@ AS
                     zip              VARCHAR(10),
                     isReviewRequired BIT,
                     isSkipped        BIT,
+					capspayTrackingId BIGINT ,
+					documentPageNumbers VARCHAR(20),
+					fileName VARCHAR(200)
                 );
 
 
@@ -261,7 +269,10 @@ AS
                     city              VARCHAR(50),
                     state             VARCHAR(50),
                     zip               VARCHAR(50),
-                    country           VARCHAR(50)
+                    country           VARCHAR(50),
+					capspayTrackingId BIGINT ,
+					documentPageNumbers VARCHAR(20),
+					fileName VARCHAR(200) 
                 );
 
             DROP TABLE IF EXISTS #dd;
@@ -281,7 +292,10 @@ AS
                     updateUser            VARCHAR(20),
                     source                VARCHAR(20),
                     fedId                 VARCHAR(200),
-                    corpName              VARCHAR(200)
+                    corpName              VARCHAR(200),
+					capspayTrackingId BIGINT ,
+					documentPageNumbers VARCHAR(20),
+					fileName VARCHAR(200) 
                 );
 
             BEGIN
@@ -362,7 +376,11 @@ AS
                                         zip,
                                         isReviewRequired,
                                         isSkipped,
-                                        isValidSignature
+                                        isValidSignature,
+										capspayTrackingId ,
+										documentPageNumbers ,
+										fileName 
+
                                     )
                                             SELECT
                                                 eorId,
@@ -390,12 +408,16 @@ AS
                                                 zip,
                                                 isReviewRequired,
                                                 isSkipped,
-                                                isValidSignature
+                                                isValidSignature,
+												capspayTrackingId ,
+												documentPageNumbers ,
+												fileName
                                             FROM
                                                 OPENJSON(@json)
                                                     WITH
                                                         (
                                                             i9FormDto NVARCHAR(MAX) '$.i9FormDto' AS JSON
+															,packageTrackingDetailsDto NVARCHAR(MAX) '$.packageTrackingDetailsDto' AS JSON
                                                         )
                                                 CROSS APPLY
                                                 OPENJSON(i9FormDto)
@@ -427,7 +449,15 @@ AS
                                                             isReviewRequired BIT '$.isReviewRequired',
                                                             isSkipped BIT '$.isSkipped',
                                                             isValidSignature BIT '$.isValidSignature'
-                                                        ) AS i9;
+                                                        ) AS i9
+														CROSS APPLY
+                                                OPENJSON(packageTrackingDetailsDto)
+                                                    WITH
+                                                        (
+															capspayTrackingId BIGINT '$.capspayTrackingId',
+															documentPageNumbers VARCHAR(20) '$.documentPageNumbers',
+															fileName VARCHAR(200) '$.fileName'
+														)AS PTD
 
                                 SET @json = NULL;
                                 SET @i = @i + 1;
@@ -449,7 +479,10 @@ AS
                                                       'Is Completed I9 Received', ',', 'Address Line1', ',',
                                                       'Address Line2', ',', 'City', ',', 'State', ',', 'Country', ',',
                                                       'Zip', ',', 'Is Review Required', ',', 'Is Skipped', ',',
-                                                      'Is Valid Signature'
+                                                      'Is Valid Signature', ',',
+													  'Batch ID', ',',
+													  'Document Page Numbers' , ',',
+													  'File Name' , ','
                                                   )
                                         UNION ALL
                                         SELECT
@@ -469,7 +502,10 @@ AS
                                                       ',', addressLine2, ',', city, ',', state, ',', country, ',', zip,
                                                       ',', CONVERT(VARCHAR(100), isReviewRequired), ',',
                                                       CONVERT(VARCHAR(100), isSkipped), ',',
-                                                      CONVERT(VARCHAR(100), isValidSignature)
+                                                      CONVERT(VARCHAR(100), isValidSignature),',',
+													  capspayTrackingId,	',',											   
+													  documentPageNumbers,	',',													   
+													  fileName																   
                                                   )
                                         FROM
                                             #i9 t;
@@ -504,7 +540,10 @@ AS
                                             zip                                                                        AS 'Zip',
                                             isReviewRequired                                                           AS 'Is Review Required',
                                             isSkipped                                                                  AS 'Is Skipped',
-                                            isValidSignature                                                           AS 'Is Valid Signature'
+                                            isValidSignature                                                           AS 'Is Valid Signature',
+											capspayTrackingId														   AS 'Batch ID',
+											documentPageNumbers														   AS 'Document Page Numbers' ,
+											fileName																   AS 'File Name'
                                         FROM
                                             #i9 t;
                                     END;
@@ -553,7 +592,10 @@ AS
                                         country,
                                         zip,
                                         isReviewRequired,
-                                        isSkipped
+                                        isSkipped,									
+										capspayTrackingId,
+										documentPageNumbers	,
+										fileName
                                     )
                                             SELECT
                                                 eorId,
@@ -579,12 +621,16 @@ AS
                                                 country,
                                                 zip,
                                                 isReviewRequired,
-                                                isSkipped
+                                                isSkipped,
+												capspayTrackingId,
+												documentPageNumbers	,
+												fileName
                                             FROM
                                                 OPENJSON(@json)
                                                     WITH
                                                         (
                                                             w4FormDto NVARCHAR(MAX) '$.w4FormDto' AS JSON
+															,packageTrackingDetailsDto NVARCHAR(MAX) '$.packageTrackingDetailsDto' AS JSON
                                                         )
                                                 CROSS APPLY
                                                 OPENJSON(w4FormDto)
@@ -614,7 +660,16 @@ AS
                                                             zip VARCHAR(10) '$.zip',
                                                             isReviewRequired BIT '$.isReviewRequired',
                                                             isSkipped BIT '$.isSkipped'
-                                                        ) AS w4;
+                                                        ) AS w4
+														CROSS APPLY
+                                                OPENJSON(packageTrackingDetailsDto)
+                                                    WITH
+                                                        (
+															capspayTrackingId BIGINT '$.capspayTrackingId',
+															documentPageNumbers VARCHAR(20) '$.documentPageNumbers',
+															fileName VARCHAR(200) '$.fileName'
+
+														)AS PTD
 
                                 SET @json = NULL;
                                 SET @i = @i + 1;
@@ -636,7 +691,10 @@ AS
                                                       'Is Multiple Jobs', ',', 'Dependent Amounts', ',',
                                                       'Other Income', ',', 'Deductions', ',', 'Employee Type', ',',
                                                       'Is Fwt Exempt', ',', 'Exempt Expiry', ',', 'Update User', ',',
-                                                      'Source'
+                                                      'Source', ',',
+													  'Batch ID', ',',
+													  'Document Page Numbers' , ',',
+													   'File Name' , ','
                                                   )
                                         UNION ALL
                                         SELECT
@@ -654,7 +712,10 @@ AS
                                                       CONVERT(VARCHAR(100), dependentAmounts), ',',
                                                       CONVERT(VARCHAR(100), otherIncome), ',',
                                                       CONVERT(VARCHAR(100), deductions), ',', employeeType, '',
-                                                      isFwtExempt, '', exemptExpiry, ',', updateUser, ',', source
+                                                      isFwtExempt, '', exemptExpiry, ',', updateUser, ',', source,',',
+													  capspayTrackingId,	',',											   
+													  documentPageNumbers,	',',													   
+													  fileName	
                                                   )
                                         FROM
                                             #w4 t;
@@ -685,7 +746,10 @@ AS
                                             isFwtExempt                                                                AS 'Is Fwt Exempt',
                                             exemptExpiry                                                               AS 'Exempt Expiry',
                                             updateUser                                                                 AS 'Update User',
-                                            source                                                                     AS 'Source'
+                                            source                                                                     AS 'Source',
+											capspayTrackingId														   AS 'Batch ID',
+											documentPageNumbers														   AS 'Document Page Numbers' ,
+											fileName																   AS 'File Name'
                                         FROM
                                             #w4 t;
                                     END;
@@ -736,7 +800,10 @@ AS
                                         city,
                                         state,
                                         zip,
-                                        country
+                                        country,
+										capspayTrackingId,
+										documentPageNumbers	,
+										fileName
                                     )
                                             SELECT
                                                 eorId,
@@ -764,12 +831,16 @@ AS
                                                 city,
                                                 state,
                                                 zip,
-                                                country
+                                                country,
+												capspayTrackingId,
+												documentPageNumbers	,
+												fileName
                                             FROM
                                                 OPENJSON(@json)
                                                     WITH
                                                         (
                                                             w9FormDto NVARCHAR(MAX) '$.w9FormDto' AS JSON
+															,packageTrackingDetailsDto NVARCHAR(MAX) '$.packageTrackingDetailsDto' AS JSON
                                                         )
                                                 CROSS APPLY
                                                 OPENJSON(w9FormDto)
@@ -807,7 +878,16 @@ AS
                                                             state VARCHAR(50) '$.state',
                                                             zip VARCHAR(50) '$.zip',
                                                             country VARCHAR(50) '$.country'
-                                                        ) AS w9;
+                                                        ) AS w9
+														CROSS APPLY
+                                                OPENJSON(packageTrackingDetailsDto)
+                                                    WITH
+                                                        (
+															capspayTrackingId BIGINT '$.capspayTrackingId',
+															documentPageNumbers VARCHAR(20) '$.documentPageNumbers',
+															fileName VARCHAR(200) '$.fileName'
+
+														)AS PTD
                                 SET @json = NULL;
                                 SET @i = @i + 1;
 
@@ -825,9 +905,12 @@ AS
                                                       'Update User', ',', 'Source', ',', 'Is Review Required', ',',
                                                       'Is Skipped', ',', 'Is Valid Signature', ',', 'Is LOI Received',
                                                       ',', 'Is LOI Signature', ',', 'Is IRS Received', ',',
-                                                      'Is 1065TRF Received', ',', 'Comments', 'Corp Name', ',',
+                                                      'Is 1065TRF Received', ',', 'Comments', ',','Corp Name', ',',
                                                       'Fed Id', ',', 'Address1', ',', 'City', ',', 'State', ',', 'Zip',
-                                                      ',', 'Country'
+                                                      ',', 'Country',',', 
+													  'Batch ID', ',',
+													  'Document Page Numbers' , ',', 
+													  'File Name' , ','
                                                   )
                                         UNION ALL
                                         SELECT
@@ -847,7 +930,10 @@ AS
                                                       CONVERT(VARCHAR(5), isIRSReceived), ',',
                                                       CONVERT(VARCHAR(5), is1065TRFReceived), ',', comments, ',',
                                                       corpName, ',', fedId, ',', address1, ',', city, ',', state, ',',
-                                                      zip, ',', country
+                                                      zip, ',', country,',',
+													  capspayTrackingId,	',',											   
+													  documentPageNumbers,	',',													   
+													  fileName	
                                                   )
                                         FROM
                                             #w9 t;
@@ -881,7 +967,10 @@ AS
                                             city                                                                       AS 'City',
                                             state                                                                      AS 'State',
                                             zip                                                                        AS 'Zip',
-                                            country                                                                    AS 'Country'
+                                            country                                                                    AS 'Country',
+											capspayTrackingId														   AS 'Batch ID',
+											documentPageNumbers														   AS 'Document Page Numbers' ,
+											fileName																   AS 'File Name'
                                         FROM
                                             #w9 t;
                                     END;
@@ -921,7 +1010,10 @@ AS
                                         updateUser,
                                         source,
                                         fedId,
-                                        corpName
+                                        corpName,
+										capspayTrackingId,
+										documentPageNumbers	,
+										fileName
                                     )
                                             SELECT
                                                 isDirectDepositActive,
@@ -937,12 +1029,16 @@ AS
                                                 updateUser,
                                                 source,
                                                 fedId,
-                                                corpName
+                                                corpName,
+												capspayTrackingId,
+												documentPageNumbers	,
+												fileName
                                             FROM
                                                 OPENJSON(@json)
                                                     WITH
                                                         (
                                                             ddFormDto NVARCHAR(MAX) '$.ddFormDto' AS JSON
+															,packageTrackingDetailsDto NVARCHAR(MAX) '$.packageTrackingDetailsDto' AS JSON
                                                         )
                                                 CROSS APPLY
                                                 OPENJSON(ddFormDto)
@@ -962,7 +1058,15 @@ AS
                                                             source VARCHAR(20) '$.source',
                                                             fedId VARCHAR(200) '$.fedId',
                                                             corpName VARCHAR(200) '	$.corpName'
-                                                        ) AS dd;
+                                                        ) AS dd
+														CROSS APPLY
+                                                OPENJSON(packageTrackingDetailsDto)
+                                                    WITH
+                                                        (
+															capspayTrackingId BIGINT '$.capspayTrackingId',
+															documentPageNumbers VARCHAR(20) '$.documentPageNumbers',
+															fileName VARCHAR(200) '$.fileName'
+														)AS PTD
 
                                 SET @json = NULL;
                                 SET @i = @i + 1;
@@ -978,7 +1082,10 @@ AS
                                                       'First Name', ',', 'Middle Name', ',', 'Last Name', ',',
                                                       'Employee TypeId', ',', 'Production Company', ',',
                                                       'Is DDSkipped', ',', 'Is DDReview Required', ',', 'Update User',
-                                                      ',', 'Source', ',', 'Fed Id', ',', 'Corp Name'
+                                                      ',', 'Source', ',', 'Fed Id', ',', 'Corp Name',',',
+													  'Batch ID', ',',
+													  'Document Page Numbers' , ',',
+													  'File Name' , ','
                                                   )
                                         UNION ALL
                                         SELECT
@@ -990,7 +1097,10 @@ AS
                                                       ',', middleName, ',', lastName, ',', employeeTypeId, ',',
                                                       productionCompany, ',', CONVERT(VARCHAR(5), isDDSkipped), ',',
                                                       isDDReviewRequired, ',', updateUser, ',', source, ',', fedId,
-                                                      ',', corpName
+                                                      ',', corpName,',',
+													capspayTrackingId,	',',											   
+													documentPageNumbers,	',',													   
+													fileName
                                                   )
                                         FROM
                                             #dd t;
@@ -1011,7 +1121,10 @@ AS
                                             updateUser                                                                 AS 'Update User',
                                             source                                                                     AS 'Source',
                                             fedId                                                                      AS 'Fed ID',
-                                            corpName                                                                   AS 'Corp Name'
+                                            corpName                                                                   AS 'Corp Name',
+											capspayTrackingId														   AS 'Batch ID',
+											documentPageNumbers														   AS 'Document Page Numbers' ,
+											fileName																   AS 'File Name'
                                         FROM
                                             #dd t;
                                     END;
@@ -1075,7 +1188,10 @@ AS
                                 productionCompany     VARCHAR(200),
                                 isDDSkipped           BIT,
                                 isDDReviewRequired    BIT,
-                                PayLoad_Type          VARCHAR(10)
+                                PayLoad_Type          VARCHAR(10),
+								capspayTrackingId	  BIGINT ,
+								documentPageNumbers   VARCHAR(20),
+								fileName              VARCHAR(200) 
                             );
 
                         INSERT INTO #All
@@ -1106,7 +1222,10 @@ AS
                                 isReviewRequired,
                                 isSkipped,
                                 isValidSignature,
-                                PayLoad_Type
+                                PayLoad_Type,
+								capspayTrackingId,
+								documentPageNumbers	,
+								fileName
                             )
                                     SELECT
                                         eorId,
@@ -1135,7 +1254,10 @@ AS
                                         isReviewRequired,
                                         isSkipped,
                                         isValidSignature,
-                                        '#i9'
+										  'I9',
+										capspayTrackingId,
+										documentPageNumbers	,
+										fileName
                                     FROM
                                         #i9;
 
@@ -1165,7 +1287,11 @@ AS
                                 zip,
                                 isReviewRequired,
                                 isSkipped,
-                                PayLoad_Type
+                                PayLoad_Type,
+								capspayTrackingId,
+								documentPageNumbers	,
+								fileName
+
                             )
                                     SELECT
                                         eorId,
@@ -1192,7 +1318,10 @@ AS
                                         zip,
                                         isReviewRequired,
                                         isSkipped,
-                                        '#w4'
+                                        'W4',
+										capspayTrackingId,
+										documentPageNumbers	,
+										fileName
                                     FROM
                                         #w4;
 
@@ -1224,7 +1353,10 @@ AS
                                 comments,
                                 city,
                                 address1,
-                                PayLoad_Type
+                                PayLoad_Type,
+								capspayTrackingId,
+								documentPageNumbers	,
+								fileName
                             )
                                     SELECT
                                         zip,
@@ -1253,7 +1385,10 @@ AS
                                         comments,
                                         city,
                                         address1,
-                                        '#w9'
+                                        'W9',
+										capspayTrackingId,
+										documentPageNumbers	,
+										fileName
                                     FROM
                                         #w9;
 
@@ -1273,7 +1408,10 @@ AS
                                 source,
                                 fedId,
                                 corpName,
-                                PayLoad_Type
+                                PayLoad_Type,
+								capspayTrackingId,
+								documentPageNumbers	,
+								fileName
                             )
                                     SELECT
                                         isDirectDepositActive,
@@ -1290,7 +1428,10 @@ AS
                                         source,
                                         fedId,
                                         corpName,
-                                        '#dd'
+                                        'DD',
+										capspayTrackingId,
+										documentPageNumbers	,
+										fileName
                                     FROM
                                         #dd;
 
@@ -1313,7 +1454,10 @@ AS
                                               'Is1065 TRF Received', ',', 'Comments', ',', 'Corp Name', ',', 'Fed Id',
                                               ',', 'Address1', ',', 'IsDirectDeposit Active', ',', 'Batch Id', ',',
                                               'Middle Name', ',', 'Production Company', ',', 'IsDD Skipped', ',',
-                                              'SsDDReview Required'
+                                              'SsDDReview Required',',',
+											  'Batch ID', ',',
+											  'Document Page Numbers' , ',',
+											   'File Name'
                                           )
                                 UNION ALL
                                 SELECT
@@ -1333,6 +1477,9 @@ AS
                                               comments, ',', corpName, ',', fedId, ',', address1, ',',
                                               isDirectDepositActive, ',', batchId, ',', middleName, ',',
                                               productionCompany, ',', isDDSkipped, ',', isDDReviewRequired, ','
+										      ,capspayTrackingId,	',',											   
+										      documentPageNumbers,	',',													   
+										     fileName,','
                                           )
                                 FROM
                                     #All;
@@ -1386,11 +1533,13 @@ AS
                                     fedId                                                                      AS 'Fed Id',
                                     address1                                                                   AS 'Address1',
                                     isDirectDepositActive                                                      AS 'IsDirectDeposit Active',
-                                    batchId                                                                    AS 'Batch Id',
+                                    ISNULL(batchId,capspayTrackingId)                                          AS 'Batch Id',
                                     middleName                                                                 AS 'Middle Name',
                                     productionCompany                                                          AS 'Production Company',
                                     isDDSkipped                                                                AS 'IsDD Skipped',
-                                    isDDReviewRequired                                                         AS 'SsDDReview Required'
+                                    isDDReviewRequired                                                         AS 'SsDDReview Required',
+									documentPageNumbers														   AS 'Document Page Numbers' ,
+									fileName																   AS 'File Name'
                                 FROM
                                     #All;
                             END;
