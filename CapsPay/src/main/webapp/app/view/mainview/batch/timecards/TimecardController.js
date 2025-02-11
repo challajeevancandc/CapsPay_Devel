@@ -2056,6 +2056,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						if (me.lookupReference('occupationCodeCmb') != undefined && me.lookupReference('occupationCodeCmb').getStore() != undefined) {
 							me.lookupReference('timecardForm').loadRecord(selectedRecord);
 							me.setButtonsEnabled();
+							if(selectedRecord.data.source!==null && selectedRecord.data.source!==undefined && selectedRecord.data.source.toLowerCase()==='capspayone'){
+								me.lookupReference('editTimecardBtn').hide();
+								me.lookupReference('deleteTimecardBtn').hide();
+								me.lookupReference('moveCardsBtn').hide();
+								me.lookupReference('changeLocationBtn').hide();
+							}
 						}
 					});
 					task.delay(100);

@@ -574,6 +574,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			minWidth : 200,
 			hidden : true,
 			dataIndex : 'payrollSourceId'
+		}, {
+			text : 'Source',
+			minWidth : 100,
+			hidden : true,
+			dataIndex : 'source'
 		}],
 		bind : {
 			store : '{timecardList}'
