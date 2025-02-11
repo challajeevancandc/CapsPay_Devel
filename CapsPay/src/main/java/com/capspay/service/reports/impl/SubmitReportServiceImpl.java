@@ -3746,6 +3746,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						}
 						if (job.getEorId() == 1) {
 							dir = new File(environment.getProperty("MOUNT_PATH") + "caps/" + userName);
+							commonDao.saveAPILog("SubmitReportServiceImpl", "exportReportToClientDisk",environment.getProperty("MOUNT_PATH") + "caps/" + userName , job.getUserId() + "");
 						} else {
 							dir = new File(environment.getProperty("MOUNT_PATH") + "pai/" + userName);
 						}
