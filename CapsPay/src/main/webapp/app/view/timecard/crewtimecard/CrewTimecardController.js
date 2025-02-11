@@ -5860,6 +5860,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				expDate = me.crewTimecardData.startOfWeek;
 			}
 			expenseViewController.defaultExpenseDate = expDate;
+			expenseViewController.source=me.crewTimecardData.source;
 			// set default expense date
 			expenseViewController.lookupReference('expenseDateField').setValue(expenseViewController.defaultExpenseDate);
 			expenseViewController.lookupReference('locationCombo').setValue(me.crewTimecardData.projectLocationId);
@@ -6217,7 +6218,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			expDate = me.crewTimecardData.startOfWeek;
 		}
 		deductionController.defaultDeductionDate = expDate;
-
+		deductionController.source=me.crewTimecardData.source;
 		if (me.crewTimecardData.timecardHeaderId == null || me.crewTimecardData.timecardHeaderId == 0) {
 			if (me.tempDeductionList.length > 0) {
 				deductionController.getStore('timecardDeductionList').loadData(me.tempDeductionList);

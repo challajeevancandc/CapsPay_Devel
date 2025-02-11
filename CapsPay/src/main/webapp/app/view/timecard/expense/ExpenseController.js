@@ -17,7 +17,8 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 	employeeGross : null,
 	isOneDaySag : null,
 	isNegativeTimeCard : false,
-	setDefaultTrackingKeyValues : null,	
+	setDefaultTrackingKeyValues : null,
+	source : null,
 	onExpenseViewRender : function() {
 		var me = this;
 		if (!Helper.isInternalUser()) {
@@ -60,7 +61,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 				me.lookupReference('expenseReadOnlyCombo').setValue(selectedRecord.getData().expenseName);
 			}
 			me.lookupReference('timecardExpenseForm').loadRecord(selectedRecord);
-			if (me.crewTimecardController.isOpen(me.batchStatus) && Permission.isUserAuthorized("PcWorkBatch", null)) {
+			if (me.crewTimecardController.isOpen(me.batchStatus) && Permission.isUserAuthorized("PcWorkBatch", null) && me.source!=null && me.source!=undefined && me.source.toLowerCase()!=='capspayone') {
 				me.lookupReference('deleteButton').enable();
 			}
 
