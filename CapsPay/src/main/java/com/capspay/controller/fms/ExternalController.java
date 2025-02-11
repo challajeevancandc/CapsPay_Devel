@@ -137,6 +137,7 @@ import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.FileStatusEnum;
+import com.capspay.utils.ParamsEnum;
 import com.capspay.utils.ParamsEnum.ClientCoordinatorOnBoardToStudioParams;
 import com.capspay.utils.ParamsEnum.AddAllLocationAsProjectLocation;
 import com.capspay.utils.ParamsEnum.CalculateTimecardParams;
@@ -162,8 +163,10 @@ import com.capspay.utils.ParamsEnum.getContractExpenseScaleRate;
 import com.capspay.utils.ParamsEnum.getReportsParams;
 import com.capspay.utils.ParamsEnum.pointZerovalidParams;
 import com.capspay.utils.ParamsEnum.tcrFileValidParams;
+import com.capspay.utils.ParamsEnum.HotBudgetExportParams;
 import com.capspay.utils.ResponseList;
 import com.capspay.utils.SourceUtil;
+import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
@@ -5577,4 +5580,101 @@ public class ExternalController extends ErrorHandlingController {
         }
         return response;
 	}
+
+    @RequestMapping(value = "/externalController/getHotBudgetExportReport", method = RequestMethod.POST, headers = "Accept=application/json")
+    @ResponseBody
+    public Map<String, Object> getHotBudgetExportReport(@RequestBody Map<String, Object> params) throws Exception {
+        Map<String, Object> response = new LinkedHashMap<>();
+        try {
+            // Validate input parameters
+            HotBudgetExportParams[] validParams = HotBudgetExportParams.values();
+            validateInputParams(params, validParams);
+
+            String reportName = "";
+            String batchId;
+            String invoiceNumber;
+            String invoiceGroupId;
+            String reportFormat = (String) params.get("reportFormat");
+            String source;
+            String userId;
+            try {
+                userId = params.get(HotBudgetExportParams.userId.toString()).toString();
+                source = params.get(HotBudgetExportParams.source.toString()).toString();
+                if(params.get(HotBudgetExportParams.batchId.toString()) != null) {
+                    batchId = params.get(HotBudgetExportParams.batchId.toString()).toString();
+                }else{
+                    batchId = null;
+                }
+                if(params.get(HotBudgetExportParams.invoiceNumber.toString()) != null) {
+                    invoiceNumber = params.get(HotBudgetExportParams.invoiceNumber.toString()).toString();
+                }else{
+                    invoiceNumber = null;
+                }
+                if(params.get(HotBudgetExportParams.invoiceGroupId.toString()) != null) {
+                    invoiceGroupId = params.get(HotBudgetExportParams.invoiceGroupId.toString()).toString();
+                }else{
+                    invoiceGroupId = null;
+                }
+
+            } catch (Exception e) {
+                throw CommonUtil.invalidParams;
+            }
+            if ("".equals(CommonUtil.nullCheck(userId))
+                    || "".equals(CommonUtil.nullCheck(source))) {
+                throw CommonUtil.invalidParams;
+            }
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid Source");
+            }
+            if (userService.isExternalUser(Integer.valueOf(userId), null, null) == 0) {
+                throw new Exception("Invalid User");
+            }
+
+            if ("".equalsIgnoreCase(CommonUtil.nullCheck(batchId)) && "".equalsIgnoreCase(CommonUtil.nullCheck(invoiceGroupId))
+                    && "".equalsIgnoreCase(CommonUtil.nullCheck(invoiceNumber))) {
+                throw CommonUtil.invalidParams;
+            }
+
+            RequestAttributes requestAttributes = RequestContextHolder.getRequestAttributes();
+            HttpServletResponse responses = ((ServletRequestAttributes) requestAttributes).getResponse();
+
+            LinkedHashMap<String, String> parameterMap = new LinkedHashMap<>();
+            parameterMap.put("p_Batch", batchId);
+            parameterMap.put("pInvoice", invoiceNumber);
+            parameterMap.put("pInvoice_Group", invoiceGroupId);
+            parameterMap.put("pRptFmt", reportFormat);
+            parameterMap.put("pUserId", userId);
+            parameterMap.put("reportId", String.valueOf(1139));
+            parameterMap.put("exportDirectory" , "/var/export_dir");
+            parameterMap.put("isAutomated", "true");
+            Map<String, String> result = submitReportService.buildReport(parameterMap);
+            if (result !=null) {
+                reportName = result.get("reportName");
+                String fileName = reportName;
+                String filePath = environment.getProperty("FILESERVER_TMPPATH")+fileName;
+                ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(filePath, fileName);
+                if (s3ResponseMap != null) {
+                    Map<String, String> s3Response = s3ResponseMap.getBody();
+                    if (s3Response != null) {
+                        if ("".equals(s3Response.get("errorMessage"))) {
+                            response.put("isSuccess", 1);
+                            response.put("preSignedURL", s3Response.get("preSignedURL"));
+                            response.put("expTimeSeconds", s3Response.get("expTimeSeconds"));
+                        } else {
+                            response.put("isSuccess", 0);
+                            response.put("message", "Internal Server Error");
+                        }
+                    }
+                }
+            } else {
+                response.put("isSuccess", 0);
+                response.put("message", "No data available");
+            }
+
+        } catch (Exception e) {
+            response.put("isSuccess", 0);
+            response.put("Message", e.getMessage() == null ? "Reference Id not found for this combination" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+        }
+        return response;
+    }
 }

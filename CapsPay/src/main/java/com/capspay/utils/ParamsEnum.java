@@ -99,4 +99,8 @@ public enum ParamsEnum {
 	public enum ClientCoordinatorOnBoardToStudioParams{
 		clientId, updateUser, source, isDataMigration;
 	}
+
+	public enum HotBudgetExportParams {
+		batchId,invoiceNumber,invoiceGroupId,reportFormat,userId,source;
+	}
 }
