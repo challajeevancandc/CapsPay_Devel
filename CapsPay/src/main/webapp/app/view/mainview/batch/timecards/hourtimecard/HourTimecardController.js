@@ -317,6 +317,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			me.lookupReference('updateButton').disable();
 			me.lookupReference('deleteButton').disable();
 			me.lookupReference('saveAsNewButton').disable();
+			me.lookupReference('retainHourcardButton').disable();
+			me.lookupReference('removeHourcardButton').disable();
 			if (hourcardDetail.totalGross < 0) {
 				me.lookupReference('recalculateFringeButton').disable();
 			}
