@@ -22,6 +22,7 @@ CREATE PROCEDURE [CapsPay].[rp_phbp_aso_report_ver_1] @P_Office_Id          INT,
                                                 @P_Is_Print_Params    TINYINT,
                                                 @P_Eor_Id             TINYINT,
                                                 @P_User_Id            INT
+-- User running report
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -274,24 +275,22 @@ BEGIN
                                                                         ), ';    '
                                    );
 
-
-    DROP TABLE IF EXISTS #tfinal;
+ DROP TABLE IF EXISTS #tfinal;
     CREATE TABLE #tfinal
         (
-            ccustno        VARCHAR(20),
-            cempno         VARCHAR(20),
+            
             cfname         VARCHAR(50),
             clname         VARCHAR(50),
             empemail       VARCHAR(100),
             cminitial      VARCHAR(50),
             cssn           VARCHAR(15),
             cbirthdate     DATE,
-            caddr          VARCHAR(100),
+            caddr1          VARCHAR(100),
+			caddr2          VARCHAR(100),
             ccity          VARCHAR(40),
             cstate         VARCHAR(10),
             czip           VARCHAR(15),
             ccompany       VARCHAR(100),
-            cworkstate     VARCHAR(40),
             cperftype      VARCHAR(40),
             cperfdesc      VARCHAR(80),
             cjobname       VARCHAR(100),
@@ -300,36 +299,33 @@ BEGIN
             nunits         DECIMAL(20, 2),
             ndays          INT,
             npaid          DECIMAL(20, 2),
-            lrelease       SMALLINT,
             cf001col       VARCHAR(40),
             nf001amt       DECIMAL(20, 2),
-            cemail         VARCHAR(50),
-            dcheck         VARCHAR(50),
             is_negative    SMALLINT,
-            union_dues     DECIMAL(16, 2),
             am_creportuser VARCHAR(50),
             am_ccompany    VARCHAR(50),
             am_ctitle      VARCHAR(50),
             paramstr       VARCHAR(MAX),
-            fringe_rate    DECIMAL(16, 6)
+            fringe_rate    DECIMAL(16, 6),
+			invoice_num BIGINT,
+			batch_id BIGINT
         );
 
-    IF @P_Eor_Id IS NULL
+     IF @P_Eor_Id IS NULL
         BEGIN
             SELECT
-                ccustno,
-                cempno,
+               
                 cfname,
                 clname,
                 empemail,
                 cssn,
                 cbirthdate,
-                caddr,
+                caddr1,
+				caddr2,
                 ccity,
                 cstate,
                 czip,
                 ccompany,
-                cworkstate,
                 cperftype,
                 cperfdesc,
                 cjobname,
@@ -338,16 +334,16 @@ BEGIN
                 nunits,
                 ndays,
                 npaid,
-                lrelease,
                 cf001col,
                 nf001amt,
-                cemail,
-                dcheck,
+				is_negative,
                 am_creportuser,
                 am_ccompany,
                 am_ctitle,
                 paramstr,
-                fringe_rate
+                fringe_rate,
+				invoice_num ,
+			    batch_id 
             FROM
                 #tfinal;
 
@@ -367,12 +363,13 @@ BEGIN
             last_name                   VARCHAR(50),
             first_name                  VARCHAR(50),
             middle_initial              VARCHAR(2),
-            pay_date                    DATE,
             eor_employee_address_res_id BIGINT,
             eor_employee_id             INT,
             is_negative                 BIT,
             batch_id                    BIGINT,
-            timecard_Type_id            TINYINT
+            timecard_Type_id            TINYINT,
+			invoice_num BIGINT,
+			corp_name VARCHAR(50)
         );
 
     INSERT INTO #data_headers
@@ -386,13 +383,14 @@ BEGIN
             ssn,
             last_name,
             first_name,
-            middle_initial,
-            pay_date,
-            eor_employee_address_res_id,
+            middle_initial,        
+			eor_employee_address_res_id,
             eor_employee_id,
             is_negative,
             batch_id,
-            timecard_Type_id
+            timecard_Type_id,
+			invoice_num,
+			corp_name
         )
                 SELECT  DISTINCT
                         ps.Pay_Sheet_Id,
@@ -405,7 +403,6 @@ BEGIN
                         ps.Last_Name,
                         ps.First_Name,
                         ps.Middle_Initial,
-                        ps.Pay_Date,
                         ps.Eor_Employee_Address_Res_Id,
                         ps.Eor_Employee_Id,
                         ISNULL(   (CASE
@@ -418,7 +415,9 @@ BEGIN
                                   ), 0
                               ) AS is_negative,
                         pb.Batch_Id,
-                        tch.Timecard_Type_Id
+                        tch.Timecard_Type_Id,
+						inv.Invoice_Num,
+						eor.corp_name
                 FROM
                         CapsPay.Ps_Pay_Sheet                  ps
                     INNER JOIN
@@ -444,12 +443,20 @@ BEGIN
                     INNER JOIN
                         CapsPay.Cl_Project                    proj
                             ON pb.Project_Id = proj.Project_Id
+							AND proj.Is_Deleted=0
                     INNER JOIN
                         CapsPay.Cl_Client                     cl
                             ON proj.Client_Id = cl.Client_Id
+							AND cl.Is_Deleted=0
+
+                    INNER JOIN
+                        CapsPay.Aa_Eor           eor
+                            ON cl.Eor_Id = eor.Eor_Id  
+							AND eor.Is_Deleted=0
                     INNER JOIN
                         CapsPay.Ax_Office                     ofc
                             ON pb.Office_Id = ofc.Office_Id
+							AND ofc.Is_Deleted=0
                 WHERE
                         ig.Eor_Id = @P_Eor_Id
                         AND ig.Is_Sent_To_Accounting = 1
@@ -510,6 +517,7 @@ BEGIN
 
 
 
+
     DROP TABLE IF EXISTS #tmpgross_final;
     CREATE TABLE #tmpgross_final
         (
@@ -520,8 +528,10 @@ BEGIN
             eor_employee_id        INT,
             client_id              INT,
             project_id             INT,
+			corp_name VARCHAR(50),
+			batch_id BIGINT,
+			invoice_num BIGINT,
             is_negative            BIT,
-            work_state             VARCHAR(20),
             work_start_date        DATE,
             work_end_date          DATE,
             workddays              INT,
@@ -540,15 +550,17 @@ BEGIN
             eor_employee_id        INT,
             client_id              INT,
             project_id             INT,
+			corp_name VARCHAR(50),
+			batch_id BIGINT,
+			invoice_num BIGINT,
             is_negative            BIT,
-            work_state             VARCHAR(20),
             work_start_date        DATE,
             work_end_date          DATE,
             actual_work_hours      DECIMAL(9, 2),
             workdays               INT,
             hoursworked            DECIMAL(9, 2),
-            wages                  DECIMAL(20, 6)
-        );
+            wages                  DECIMAL(20, 6),
+			);
 
 
 
@@ -562,8 +574,10 @@ BEGIN
             eor_employee_id,
             client_id,
             project_id,
+			corp_name,
+			batch_id ,
+			invoice_num ,
             is_negative,
-            work_state,
             work_start_date,
             work_end_date,
             Actual_Work_Hours,
@@ -580,8 +594,10 @@ BEGIN
                         dh.Eor_Employee_Id,
                         dh.Client_Id,
                         dh.Project_Id,
+						dh.corp_name,
+						dh.batch_id ,
+			            dh.invoice_num ,
                         dh.is_negative,
-                        ''                  AS work_state,
                         tcg.Work_Start_Date,
                         tcg.Work_End_Date,
                         tcg.Actual_Work_Hours,
@@ -644,10 +660,11 @@ BEGIN
     AS (   SELECT
                timecard_header_id,
                pay_sheet_id,
+			   schedule_occupation_id,
                CASE
-                   WHEN MIN(Timecard_Type_Id) = 5
+                   WHEN (Timecard_Type_Id) = 5
                        THEN
-                       DATEDIFF(DAY, MAX(work_start_date), MAX(work_end_date)) + 1
+                       DATEDIFF(DAY, max(work_start_date), MAX(work_end_date)) + 1
                    ELSE
                        COUNT(DISTINCT CASE
                                           WHEN ISNULL(Actual_Work_Hours, 0) != 0
@@ -662,7 +679,9 @@ BEGIN
                #tmpgross
            GROUP BY
                timecard_header_id,
-               pay_sheet_id)
+               pay_sheet_id,
+			   Timecard_Type_Id,
+			   schedule_occupation_id)
     UPDATE
             tg
     SET
@@ -672,7 +691,10 @@ BEGIN
         JOIN
             days_gr   ad
                 ON tg.timecard_header_id = ad.timecard_header_id
-                   AND tg.pay_sheet_id = ad.pay_sheet_id;
+                   AND tg.pay_sheet_id = ad.pay_sheet_id
+				   AND tg.schedule_occupation_id=ad.schedule_occupation_id ;
+
+
 
 
     INSERT INTO #tmpgross
@@ -685,8 +707,10 @@ BEGIN
             eor_employee_id,
             client_id,
             project_id,
+			corp_name,
+			batch_id ,
+			invoice_num ,
             is_negative,
-            work_state,
             work_start_date,
             work_end_date,
             actual_work_hours,
@@ -703,8 +727,10 @@ BEGIN
                         dh.Eor_Employee_Id,
                         dh.Client_Id,
                         dh.Project_Id,
+						dh.corp_name,
+						dh.batch_id ,
+			            dh.invoice_num ,
                         dh.is_negative,
-                        ''                                                                                      AS work_state,
                         tce.Expense_Date,
                         tce.Expense_Date,
                         0                                                                                       AS actual_work_hours,
@@ -771,10 +797,11 @@ BEGIN
     AS (   SELECT
                timecard_header_id,
                pay_sheet_id,
+			   schedule_occupation_id,
                CASE
                    WHEN MIN(Timecard_Type_Id) = 5
                        THEN
-                       DATEDIFF(Dd, MAX(work_start_date), MAX(work_end_date)) + 1
+                       DATEDIFF(Dd, min(work_start_date), MAX(work_end_date)) + 1
                    ELSE
                        NULL
                END AS workdays
@@ -782,7 +809,8 @@ BEGIN
                #tmpgross
            GROUP BY
                timecard_header_id,
-               pay_sheet_id)
+               pay_sheet_id,
+			   schedule_occupation_id)
     UPDATE
             tg
     SET
@@ -792,7 +820,8 @@ BEGIN
         JOIN
             days_ex   ad
                 ON tg.timecard_header_id = ad.timecard_header_id
-                   AND tg.pay_sheet_id = ad.pay_sheet_id;
+                   AND tg.pay_sheet_id = ad.pay_sheet_id
+				   AND tg.schedule_occupation_id=ad.schedule_occupation_id;
 
 
 
@@ -806,8 +835,10 @@ BEGIN
             eor_employee_id,
             client_id,
             project_id,
+			corp_name,
+			batch_id ,
+			invoice_num ,
             is_negative,
-            work_state,
             work_start_date,
             work_end_date,
             Actual_Work_Hours,
@@ -824,8 +855,10 @@ BEGIN
                         dh.Eor_Employee_Id,
                         dh.Client_Id,
                         dh.Project_Id,
+						dh.corp_name,
+						dh.batch_id ,
+			            dh.invoice_num ,
                         is_negative,
-                        ''                                                                                          AS work_state,
                         tco.Other_Pay_Date,
                         tco.Other_Pay_Date,
                         0                                                                                           AS Actual_Work_Hours,
@@ -892,10 +925,11 @@ BEGIN
     AS (   SELECT
                timecard_header_id,
                pay_sheet_id,
+			   schedule_occupation_id,
                CASE
                    WHEN MIN(Timecard_Type_Id) = 5
                        THEN
-                       DATEDIFF(Dd, MAX(work_start_date), MAX(work_end_date)) + 1
+                       DATEDIFF(Dd, MIN(work_start_date), MAX(work_end_date)) + 1
                    ELSE
                        NULL
                END AS workdays
@@ -903,7 +937,8 @@ BEGIN
                #tmpgross
            GROUP BY
                timecard_header_id,
-               pay_sheet_id)
+               pay_sheet_id,
+			   schedule_occupation_id)
     UPDATE
             tg
     SET
@@ -913,38 +948,11 @@ BEGIN
         JOIN
             days_ot   ad
                 ON tg.timecard_header_id = ad.timecard_header_id
-                   AND tg.pay_sheet_id = ad.pay_sheet_id;
+                   AND tg.pay_sheet_id = ad.pay_sheet_id
+				   AND tg.schedule_occupation_id=ad.schedule_occupation_id
 
 
-
-    DROP TABLE IF EXISTS #workstates;
-    SELECT
-        timecard_header_id,
-        pay_sheet_id,
-        STUFF(
-                 (
-                     SELECT  DISTINCT
-                             CONCAT(',', tgross.Work_State)
-                     FROM
-                             CapsPay.Tc_Timecard_Gross  tgross
-                         INNER JOIN
-                             CapsPay.Tc_Timecard_Header tcHeader
-                                 ON tgross.Timecard_Header_Id = tcHeader.Timecard_Header_Id
-                                    AND tcHeader.Is_Deleted = 0
-                     WHERE
-                             tcHeader.Pay_Sheet_Id = g.Pay_Sheet_Id
-                             AND tgross.Schedule_Occupation_Id = g.Schedule_Occupation_Id
-                             AND tgross.Is_Deleted = 0
-                     ORDER BY
-                             CONCAT(',', tgross.Work_State)
-                     FOR XML PATH(''), TYPE
-                 ).value('.', 'NVARCHAR(MAX)'), 1, 1, ''
-             ) AS workstate
-    INTO
-        #workstates
-    FROM
-        #tmpgross g;
-
+  
     INSERT INTO #tmpgross_final
         (
             timecard_header_id,
@@ -954,8 +962,10 @@ BEGIN
             eor_employee_id,
             client_id,
             project_id,
+			corp_name,
+			batch_id ,
+			invoice_num ,
             is_negative,
-            work_state,
             work_start_date,
             work_end_date,
             workddays,
@@ -970,8 +980,10 @@ BEGIN
                     eor_employee_id,
                     client_id,
                     project_id,
+					corp_name,
+					batch_id ,
+			        invoice_num ,
                     is_negative,
-                    work_state,
                     MIN(work_start_date) work_start_date,
                     MAX(work_end_date)   work_end_date,
                     COUNT(workdays)      AS workdays,
@@ -987,19 +999,11 @@ BEGIN
                     eor_employee_id,
                     client_id,
                     project_id,
+					corp_name,
                     is_negative,
-                    work_state;
+					batch_id ,
+			        invoice_num 
 
-    UPDATE
-            tgf
-    SET
-            tgf.work_state = ws.workstate
-    FROM
-            #workstates     ws
-        JOIN
-            #tmpgross_final tgf
-                ON tgf.pay_sheet_id = ws.pay_sheet_id
-                   AND tgf.timecard_header_id = ws.timecard_header_id;
 
 
     DROP TABLE IF EXISTS #tmpkeys;
@@ -1020,15 +1024,13 @@ BEGIN
             pay_sheet_id           BIGINT,
             schedule_occupation_id INT,
             is_negative            BIT,
-            occ_code               VARCHAR(50),
-            occ_description        VARCHAR(200),
-            startofweek            DATE,
-            work_date              DATE,
-            hourly_pay_rate        DECIMAL(16, 4),
             fringe_hours           DECIMAL(16, 2),
             fringe_amount          DECIMAL(16, 2),
             fring_sub_type         VARCHAR(50),
-            fringe_rate            DECIMAL(16, 6)
+            fringe_rate            DECIMAL(16, 6),
+			occ_code VARCHAR(50),
+			occ_description VARCHAR(255),
+			Timecard_Day_Id bigint
         );
     DROP TABLE IF EXISTS #tmpfringe_details;
 
@@ -1037,15 +1039,11 @@ BEGIN
             pay_sheet_id           BIGINT,
             schedule_occupation_id BIGINT,
             is_negative            SMALLINT,
-            occ_code               VARCHAR(20),
-            occ_description        VARCHAR(255),
-            startofweek            DATE,
-            work_date              DATE,
-            hourly_pay_rate        DECIMAL(16, 6),
             fringe_hours           DECIMAL(9, 2),
             fringe_amount          DECIMAL(13, 2),
             fring_sub_type         VARCHAR(50),
-            fringe_rate            DECIMAL(16, 6)
+            fringe_rate            DECIMAL(16, 6),
+			timecard_day_id bigint
         );
 
 
@@ -1055,17 +1053,14 @@ BEGIN
             pay_sheet_id,
             schedule_occupation_id,
             is_negative,
-            occ_code,
-            occ_description,
-            startofweek,
-            work_date,
-            hourly_pay_rate,
             fringe_hours,
             fringe_amount,
             fring_sub_type,
-            fringe_rate
+            fringe_rate,
+			timecard_day_id
+
         )
-                SELECT
+                SELECT DISTINCT 
                         tmpkys.pay_sheet_id,
                         tmpkys.schedule_occupation_id,
                         CASE
@@ -1075,15 +1070,13 @@ BEGIN
                             ELSE
                                 0
                         END                       AS is_negative,
-                        hgScheduleOcc.Occ_Code    AS occ_code,
-                        hgScheduleOcc.Description AS occ_description,
-                        tch.Start_Of_Week,
-                        tcDay.G_Date              AS work_date,
-                        tcDay.Hourly_Pay_Rate,
                         tcDay.G_Pension_Hours     AS fringe_hours,
                         tcf.Fringe_Amount         AS fringe_amount,
                         frType.Fringe_Sub_Type,
-                        tcf.Fringe_Rate
+                        tcf.Fringe_Rate,
+						tcDay.Timecard_Day_Id
+				
+			
                 FROM
                         #tmpkeys                              tmpkys
                     INNER JOIN
@@ -1116,78 +1109,72 @@ BEGIN
                                AND tcDay.Is_Deleted = 0
                     INNER JOIN
                         CapsPay.Hg_Schedule_Occupation        hgScheduleOcc
-                            ON COALESCE(tcf.Schedule_Occupation_Id, tmpkys.schedule_occupation_id) = hgScheduleOcc.Schedule_Occupation_Id;
+                            ON COALESCE(tmpkys.Schedule_Occupation_Id, tcf.schedule_occupation_id) = hgScheduleOcc.Schedule_Occupation_Id
 
+						
+	
 
+							
     INSERT INTO #tmpfringe
         (
             pay_sheet_id,
             schedule_occupation_id,
             is_negative,
-            occ_code,
-            occ_description,
-            startofweek,
-            work_date,
-            hourly_pay_rate,
             fringe_hours,
             fringe_amount,
             fring_sub_type,
-            fringe_rate
+            fringe_rate,
+			Timecard_Day_Id
         )
                 SELECT
                     pay_sheet_id,
                     schedule_occupation_id,
                     is_negative,
-                    ISNULL(occ_code, '')          occ_code,
-                    ISNULL(occ_description, '')   occ_description,
-                    startofweek,
-                    work_date,
-                    hourly_pay_rate,
                     SUM(ISNULL(fringe_hours, 0))  fringe_hours,
                     SUM(ISNULL(fringe_amount, 0)) fringe_amount,
-                    fring_sub_type           fring_sub_type,
-                    fringe_rate
+                    MAX(fring_sub_type)          fring_sub_type,
+                    MAX(fringe_rate)fringe_rate,
+					Timecard_Day_Id
                 FROM
                     #tmpfringe_details
                 GROUP BY
                     pay_sheet_id,
                     schedule_occupation_id,
                     is_negative,
-                    ISNULL(occ_code, ''),
-                    ISNULL(occ_description, ''),
-                    startofweek,
-                    work_date,
-                    hourly_pay_rate,
-                    fring_sub_type,
-                    fringe_rate;
+					Timecard_Day_Id
+                   -- fring_sub_type,
+                    --fringe_rate
+
 
     DROP TABLE IF EXISTS #tworking;
     CREATE TABLE #tworking
         (
             pay_sheet_id   BIGINT,
+			Schedule_Occupation_Id BIGINT,
             is_negative    BIT,
             empemail       VARCHAR(100),
             project_id     BIGINT,
             client_id      BIGINT,
-            ccustno        VARCHAR(20),
-            cempno         VARCHAR(20),
             cfname         VARCHAR(50),
             clname         VARCHAR(50),
             cminitial      VARCHAR(50),
             cssn           VARCHAR(15),
             cbirthdate     DATE,
-            caddr          VARCHAR(100),
+            caddr1          VARCHAR(100),
+			caddr2          VARCHAR(100),
             ccity          VARCHAR(40),
             cstate         VARCHAR(40),
             czip           VARCHAR(15),
             ccompany       VARCHAR(100),
             cjobname       VARCHAR(100),
-            check_date     VARCHAR(50),
-            union_dues     DECIMAL(16, 2),
             am_creportuser VARCHAR(50),
             am_ccompany    VARCHAR(50),
             am_ctitle      VARCHAR(50),
             paramstr       VARCHAR(MAX),
+			batch_id BIGINT,
+			invoice_num BIGINT,
+			occ_code VARCHAR(50),
+			occ_description VARCHAR(255),
         );
 
     CREATE INDEX Pindex
@@ -1196,73 +1183,60 @@ BEGIN
     INSERT INTO #tworking
         (
             pay_sheet_id,
+			Schedule_Occupation_Id,
             is_negative,
             empemail,
             project_id,
             client_id,
-            ccustno,
-            cempno,
             cfname,
             clname,
             cminitial,
             cssn,
             cbirthdate,
-            caddr,
+            caddr1,
+			caddr2,
             ccity,
             cstate,
             czip,
             ccompany,
             cjobname,
-            check_date,
-            union_dues,
             am_creportuser,
             am_ccompany,
             am_ctitle,
-            paramstr
+            paramstr,
+			batch_id,
+			invoice_num,
+			occ_code,
+			occ_description
         )
                 SELECT
-                        #tmpkeys.pay_sheet_id,
-                        ISNULL(   (CASE
-                                       WHEN tcha.Is_Void_Check > tcha.Is_Negative_Adjustment
-                                           THEN
-                                           tcha.Is_Void_Check
-                                       ELSE
-                                           tcha.Is_Negative_Adjustment
-                                   END
-                                  ), 0
-                              )                                                                    AS is_negative,
-                        emp_m.Email                                                                AS empemail,
-                        proj.Project_Id,
-                        cl.Client_Id,
-                        cl.Am_Customer_Num                                                         AS ccustno,
-                        emp.Am_Employee_Num                                                        AS cempno,
-                        ps.First_Name                                                              AS cfname,
-                        ps.Last_Name                                                               AS clname,
-                        ps.Middle_Initial                                                          AS cminitial,
+                        tmpkys.pay_sheet_id,
+						hgScheduleOcc.Schedule_Occupation_Id,
+                        dh.is_negative,
+                        emp_m.Email     AS empemail,
+                        dh.Project_Id,
+                        dh.Client_Id,         
+						dh.First_Name                                                              AS cfname,
+                        dh.Last_Name                                                               AS clname,
+                        dh.Middle_Initial                                                          AS cminitial,
                         CASE
-                            WHEN LEN(ISNULL(ps.Ssn, '')) > 8
+                            WHEN LEN(ISNULL(dh.Ssn, '')) > 8
                                 THEN
-                                STUFF((STUFF(ps.Ssn, 4, 0, '-')), 7, 0, '-')
+                                STUFF((STUFF(dh.Ssn, 4, 0, '-')), 7, 0, '-')
                             ELSE
-                        (ps.Ssn)
+                        (dh.Ssn)
                         END                                                                        AS cssn,
                         emp_m.Birth_Date                                                           AS cbirthdate,
-                        CONCAT(RTRIM(emp_addr.Addr_Line_1), (' ' + emp_addr.Addr_Line_2))          AS caddr,
+                        emp_addr.Addr_Line_1 AS caddr1,
+						emp_addr.Addr_Line_2  AS caddr2,    
                         emp_addr.City,
                         emp_addr.[State],
                         emp_addr.Zip,
-                        cl.Client_Name                                                             AS company,
-                        proj.Proj_Name                                                             AS cjobname,
-                        ps.Pay_Date                                                                AS dcheck,
-                        CASE
-                            WHEN UPPER(ded_class.Description) = 'UNION DUES'
-                                THEN
-                                ISNULL(tc_ded.Amount, 0)
-                            ELSE
-                                0
-                        END                                                                        union_dues,
+                        dh.Client_Name                                                             AS company,
+                        dh.Proj_Name                                                             AS cjobname,
+                      
                         CONCAT(ISNULL(ss_user.First_Name, ''), ' ', ISNULL(ss_user.Last_Name, '')) AS AM_cReportUser,
-                        eor.Corp_Name                                                              AS AM_cCompany,
+                        dh.Corp_Name                                                              AS AM_cCompany,
                         'ASO Report'                                                               AS AM_cTitle,
                         CASE
                             WHEN @P_Is_Print_Params = 1
@@ -1270,86 +1244,55 @@ BEGIN
                                 @Swgv_Paramstr
                             ELSE
                                 ''
-                        END                                                                        AS paramStr
+                        END                                                                        AS paramStr,
+						dh.batch_id,
+						dh.invoice_num,
+				       hgScheduleOcc.Occ_Code,
+					   hgScheduleOcc.Description
                 FROM
-                        #tmpkeys
-                    INNER JOIN
-                        CapsPay.Ps_Pay_Sheet                  ps
-                            ON #tmpkeys.pay_sheet_id = ps.Pay_Sheet_Id
-                               AND ps.Is_Deleted = 0
-                    INNER JOIN
-                        CapsPay.Tc_Timecard_Header            tch
-                            ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
-                               AND tch.Is_Deleted = 0
-                    LEFT JOIN
-                        CapsPay.Tc_Timecard_Header_Adjustment tcha
-                            ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
-                               AND tcha.Is_Deleted = 0
-                    INNER JOIN
-                        CapsPay.Pa_Batch                      pb
-                            ON tch.Batch_Id = pb.Batch_Id
-                               AND pb.Is_Deleted = 0
-                    INNER JOIN
-                        CapsPay.Cl_Project                    proj
-                            ON pb.Project_Id = proj.Project_Id
-                    INNER JOIN
-                        CapsPay.Cl_Client                     cl
-                            ON proj.Client_Id = cl.Client_Id
-                    INNER JOIN
-                        CapsPay.Pr_Invoice_Group              ig
-                            ON ps.Invoice_Group_Id = ig.Invoice_Group_Id
-                               AND ig.Is_Deleted = 0
+                        #tmpkeys tmpkys
+						INNER JOIN #data_headers dh ON  dh.pay_sheet_id=tmpkys.pay_sheet_id
+						 AND dh.timecard_header_id=tmpkys.timecard_header_id 
+						
                     INNER JOIN
                         CapsPay.Eo_Eor_Employee_Address       emp_addr
-                            ON ps.Eor_Employee_Address_Res_Id = emp_addr.Eor_Employee_Address_Id
-                    INNER JOIN
-                        CapsPay.Em_Project_Employee           proj_emp
-                            ON tch.Project_Employee_Id = proj_emp.Project_Employee_Id
-                    INNER JOIN
-                        CapsPay.Em_Employee                   emp
-                            ON proj_emp.Employee_Id = emp.Employee_Id
-                               AND cl.Client_Id = emp.Client_Id
-                    INNER JOIN
-                        CapsPay.Aa_Eor                        eor
-                            ON ig.Eor_Id = eor.Eor_Id
+                            ON dh.Eor_Employee_Address_Res_Id = emp_addr.Eor_Employee_Address_Id
+							AND emp_addr.Is_Deleted=0
+				   INNER join	 
+				          CapsPay.Hg_Schedule_Occupation        hgScheduleOcc
+                            ON tmpkys.schedule_occupation_id = hgScheduleOcc.Schedule_Occupation_Id
+
+							AND hgScheduleOcc.Is_Deleted=0
                     LEFT JOIN
                         CapsPay.Sys_Security_User             ss_user
                             ON ss_user.Security_User_Id = @P_User_Id
-                    LEFT JOIN
-                        CapsPay.Tc_Timecard_Deduction         tc_ded
-                            ON tch.Timecard_Header_Id = tc_ded.Timecard_Header_Id
-                               AND tc_ded.Is_Not_Taken = 0
-                               AND tc_ded.Is_Deleted = 0
-                    LEFT JOIN
-                        CapsPay.Pr_Deduction_Type             ded_type
-                            ON tc_ded.Deduction_Type_Id = ded_type.Deduction_Type_Id
-                    LEFT JOIN
-                        CapsPay.Pr_Deduction_Class            ded_class
-                            ON ded_type.Deduction_Class_Id = ded_class.Deduction_Class_Id
+							AND ss_user.Is_Deleted=0
                     LEFT JOIN
                         CapsPay.Eo_Eor_Employee               eor_emp
-                            ON ps.Eor_Employee_Id = eor_emp.Eor_Employee_Id -- #3784
+                            ON dh.Eor_Employee_Id = eor_emp.Eor_Employee_Id 
+							AND eor_emp.Is_Deleted=0
                     LEFT JOIN
                         CapsPay.Eo_Eor_Employee_Master        emp_m
                             ON emp_m.Eor_Employee_Master_Id = eor_emp.Eor_Employee_Master_Id
                                AND emp_m.Is_Deleted = 0;
 
+
+
     INSERT INTO #tfinal
         (
-            ccustno,
-            cempno,
+           
             cfname,
             clname,
             empemail,
             cminitial,
-            cssn,
+			cssn,
             cbirthdate,
-            caddr,
+            caddr1,
+			caddr2,
             ccity,
             cstate,
             czip,
             ccompany,
-            cworkstate,
             cperftype,
             cperfdesc,
             cjobname,
@@ -1358,82 +1301,78 @@ BEGIN
             nunits,
             ndays,
             npaid,
-            lrelease,
             cf001col,
             nf001amt,
-            cemail,
-            dcheck,
             is_negative,
-            union_dues,
             am_creportuser,
             am_ccompany,
             am_ctitle,
             paramstr,
-            fringe_rate
+            fringe_rate,
+			batch_id,
+			invoice_num
+			
         )
-                SELECT
-                        tw.ccustno,
-                        tw.cempno,
+                SELECT DISTINCT 
+                       
                         tw.cfname,
                         tw.clname,
                         tw.empemail,
                         tw.cminitial,
-                        tw.cssn,
+						tw.cssn,
                         tw.cbirthdate,
-                        tw.caddr,
+                        tw.caddr1,
+						tw.caddr2,
                         tw.ccity,
                         tw.cstate,
                         tw.czip,
                         tw.ccompany,
-                        td.work_state,
-                        tf.occ_code,
-                        tf.occ_description,
+                        tw.occ_code,
+                        tw.occ_description,
                         tw.cjobname,
                         td.work_start_date,
                         td.work_end_date,
                         td.hoursworked,
                         td.workddays,
                         td.wages,
-                        NULL                               AS lrelease,
                         tf.fring_sub_type                  AS cF001col,
                         tf.fringe_amount                   AS nF001amt,
-                        NULL                               AS cemail,
-                        CAST(tw.check_date AS VARCHAR(50)) AS check_date,
                         tw.is_negative,
-                        tw.union_dues,
                         am_creportuser,
                         am_ccompany,
                         am_ctitle,
                         paramstr,
-                        tf.fringe_rate
+                        tf.fringe_rate,
+						td.batch_id,
+						td.invoice_num
                 FROM
                         #tworking       tw
                     INNER JOIN
                         #tmpgross_final td
                             ON tw.pay_sheet_id = td.pay_sheet_id
+							AND tw.Schedule_Occupation_Id=td.schedule_occupation_id
                                AND tw.is_negative = td.is_negative
                     INNER JOIN
                         #tmpfringe      tf
                             ON td.pay_sheet_id = tf.pay_sheet_id
                                AND td.schedule_occupation_id = tf.schedule_occupation_id
+							   AND td.Timecard_Day_Id=tf.Timecard_Day_Id
                                AND td.is_negative = tf.is_negative;
 
-    ------	final, sorted resultset	
+  --  ------	final, sorted resultset	
     SELECT
-        ccustno,
-        cempno,
         cfname,
         clname,
         ISNULL(empemail, '') AS empemail,
         cminitial,
         cssn,
         cbirthdate,
-        caddr,
+        caddr1,
+		caddr2,
         ccity,
         cstate,
         czip,
         ccompany,
-        cworkstate,
         cperftype,
         cperfdesc,
         cjobname,
@@ -1442,17 +1381,15 @@ BEGIN
         nunits,
         ndays,
         npaid,
-        lrelease,
         cf001col,
         nf001amt,
-        cemail,
-        dcheck,
-        union_dues,
         am_creportuser,
         am_ccompany,
         am_ctitle,
         paramstr,
-        fringe_rate
+        fringe_rate,
+		batch_id,
+		invoice_num
     FROM
         #tfinal
     ORDER BY
@@ -1476,4 +1413,6 @@ BEGIN
         is_negative DESC;
 
 
+
 END;
+
