@@ -3,7 +3,7 @@ GO
 SET ANSI_NULLS ON;
 GO
 
-ALTER PROCEDURE CapsPay.rp_automation_payloads
+CREATE PROCEDURE CapsPay.rp_automation_payloads
     (
         @P_Client_Id         VARCHAR(MAX),
         @P_Project_Id        VARCHAR(MAX),
