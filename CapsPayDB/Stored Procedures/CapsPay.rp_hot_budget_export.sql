@@ -4,10 +4,10 @@ SET QUOTED_IDENTIFIER ON
 GO 
 CREATE PROCEDURE CapsPay.rp_hot_budget_export 
 (
-   @P_Batch_Id BIGINT,
-   @P_Invoice_Num BIGINT,
-   @P_Invoice_Group_Id BIGINT,
-   @P_Report_Format VARCHAR(20),
+   @P_Batch_Id VARCHAR(50),
+   @P_Invoice_Num VARCHAR(50),
+   @P_Invoice_Group_Id VARCHAR(50),
+   @P_Rpt_Fmt VARCHAR(20),
    @P_User_Id INT
 )
 AS
@@ -122,19 +122,19 @@ SELECT
 'test_line'
 
 
-IF @P_Report_Format = 'CSV'
+IF @P_Rpt_Fmt = 'CSV'
                                     BEGIN
                                         SELECT
                                             CONCAT(
-                                                      'Line Number', ',', 'Payee', ',', 'Batch Number',
-													  'weekending date',' Purchase Order Number','Fringe 1 Percentage',
-													  'Fringe 2 Percentage','Overtime Base','Days' ,'Rate',
-													  'Overtime multiplier 1','Overtime multiplier 2','Overtime multiplier 3',
-													  'Overtime multiplier 4','Misc. Taxable Column 1','Misc. Taxable Column 2',
-													  'Misc. Taxable Column 3','Misc. Taxable Column 4','Misc. Non-Taxable Column 1',
-													  'Misc. Non-Taxable Column 2', 'Misc. Non-Taxable Column 3','Misc. Non-Taxable Column 4'
-													  ,'Misc. Non-Taxable Column 5','Misc. Non-Taxable Column 6','Misc. Non-Taxable Column 7',
-													  'Misc. Non-Taxable Column 8',' Total ST','Total OT','Fringe 1 Total','Fringe 2 Total',
+                                                      'Line Number', ',', 'Payee', ',', 'Batch Number',',',
+													  'weekending date',',',' Purchase Order Number',',','Fringe 1 Percentage',',',
+													  'Fringe 2 Percentage',',','Overtime Base',',','Days' ,',','Rate',',',
+													  'Overtime multiplier 1',',','Overtime multiplier 2',',','Overtime multiplier 3',',',
+													  'Overtime multiplier 4',',','Misc. Taxable Column 1',',','Misc. Taxable Column 2',',',
+													  'Misc. Taxable Column 3',',','Misc. Taxable Column 4',',','Misc. Non-Taxable Column 1',',',
+													  'Misc. Non-Taxable Column 2',',', 'Misc. Non-Taxable Column 3',',','Misc. Non-Taxable Column 4'
+													  ,',','Misc. Non-Taxable Column 5',',','Misc. Non-Taxable Column 6',',','Misc. Non-Taxable Column 7',',',
+													  'Misc. Non-Taxable Column 8',',',' Total ST',',','Total OT',',','Fringe 1 Total',',','Fringe 2 Total',',',
 													  'Line Code Description'
                                                   )
                                         UNION ALL
@@ -145,7 +145,7 @@ IF @P_Report_Format = 'CSV'
               overtime_multiplier_3,',', overtime_multiplier_4, ',',misc_taxable_column_1,',', misc_taxable_column_2,',',
               misc_taxable_column_3, ',',misc_taxable_column_4,',', Misc_non_taxable_column_1, ',',Misc_non_taxable_column_2,',',
               Misc_non_taxable_column_3,',', Misc_non_taxable_column_4, ',',Misc_non_taxable_column_5,',',
-              Misc_non_taxable_column_6, ',',Misc_non_taxable_column_7, ',',Misc_non_taxable_column_8,',', total_st, total_ot,',',
+              Misc_non_taxable_column_6, ',',Misc_non_taxable_column_7, ',',Misc_non_taxable_column_8,',', total_st,',', total_ot,',',
               fringe_1_total,',', fringe_2_total, ',',line_code_description
           )
 FROM
