@@ -619,6 +619,7 @@ public class ConsumerProcessService {
 							commonDao.saveAPILog(methodName, "SubmitReportQueue", "Submit report found Wire transactions for Invoice Number " + objIter.getInvoiceNumber(), submitReportDataDto.getUpdatedBy().toString());
 							String jsonString = objectMapper.writeValueAsString(reportParams);
 							Map<String, String> reportDetaisl = submitReportController.submitReport(jsonString);
+							commonDao.saveAPILog(methodName, "SubmitReportQueue", "Submit report found Wire transactions and printing JSON Object " + jsonString, submitReportDataDto.getUpdatedBy().toString());
 							boolean hasErrorKey = reportDetaisl.keySet().stream().anyMatch(key -> key.toLowerCase().contains("error"));
 							if (hasErrorKey) {
 								commonDao.saveAPILog(methodName, "SubmitReportQueue", "Submit report has issue with the error " + reportDetaisl.get("ERROR"), submitReportDataDto.getUpdatedBy().toString());
