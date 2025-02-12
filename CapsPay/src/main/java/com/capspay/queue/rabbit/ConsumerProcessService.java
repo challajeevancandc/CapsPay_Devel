@@ -32,6 +32,7 @@ import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.model.projects.PayrollInput;
+import com.capspay.service.eor.EmployeeOnboardingService;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.utils.*;
@@ -210,6 +211,9 @@ public class ConsumerProcessService {
 
 	@Autowired
 	ClientCoordinatorDao clientCoordinatorDao;
+
+	@Autowired
+	EmployeeOnboardingService employeeOnboardingService;
 
 	public void processConsumer(String type, String messageStr, Message message, String invoiceGroupId, int retryCount)throws Exception  {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
@@ -993,7 +997,7 @@ public class ConsumerProcessService {
 										batchDao.saveFileReviewLog(fileInputId, "W9 Create Comments :" + w9FormData.getComments() + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
 									}
 									if (CommonUtil.nullCheck(w9FormData.getIsSkipped()) == 0 && CommonUtil.nullCheck(w9FormData.getIsReviewRequired()) == 0 && !CommonUtil.nullCheck(w9FormData.getCorpTypeCombined()).equals(ApplicationConstants.EMPTY_STRING)) {
-										eorEmployeeService.createW9Employee(w9FormData, onBoardingEmployeeDataDto, fileInputId, batchId, w9CreatePayrollData, i9CreatePayrollData, packageTrackingDetailsDto.getPackageTrackingId(), fileNameAndPageNo);
+										employeeOnboardingService.createW9Employee(w9FormData, onBoardingEmployeeDataDto, fileInputId, batchId, w9CreatePayrollData, i9CreatePayrollData, packageTrackingDetailsDto.getPackageTrackingId(), fileNameAndPageNo);
 									} else {
 										// Update in TC Review Log
 										batchDao.saveFileReviewLog(fileInputId, "W9 Create Skipped:" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
@@ -1031,7 +1035,7 @@ public class ConsumerProcessService {
 					i9FormData = onBoardingEmployeeDataDto.getI9FormDto();
 					if (!ssnList.contains(i9FormData.getSsn())) {
 						i9CreatedList.add(i9FormData.getSsn());
-						eorEmployeeService.createEmployee(onBoardingEmployeeDataDto, i9CreatePayrollData, ApplicationConstants.EMPTY_STRING);
+						employeeOnboardingService.createEmployee(onBoardingEmployeeDataDto, i9CreatePayrollData, ApplicationConstants.EMPTY_STRING);
 					}
 				}
 			}
@@ -1067,7 +1071,7 @@ public class ConsumerProcessService {
 										batchDao.saveFileReviewLog(fileInputId, "W9 Create Comments :" + w9FormData.getComments() + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
 									}
 									if (CommonUtil.nullCheck(w9FormData.getIsSkipped()) == 0 && CommonUtil.nullCheck(w9FormData.getIsReviewRequired()) == 0 && !CommonUtil.nullCheck(w9FormData.getCorpTypeCombined()).equals(ApplicationConstants.EMPTY_STRING)) {
-										eorEmployeeService.createW9Employee(w9FormData, onBoardingEmployeeDataDto, fileInputId, batchId, w9CreatePayrollData, i9UpdatePayrollData, packageTrackingDetailsDto.getPackageTrackingId(), fileNameAndPageNo);
+										employeeOnboardingService.createW9Employee(w9FormData, onBoardingEmployeeDataDto, fileInputId, batchId, w9CreatePayrollData, i9UpdatePayrollData, packageTrackingDetailsDto.getPackageTrackingId(), fileNameAndPageNo);
 									} else {
 										// Update in TC Review Log
 										batchDao.saveFileReviewLog(fileInputId, "W9 Create Skipped:" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
@@ -1086,7 +1090,7 @@ public class ConsumerProcessService {
 					onBoardingEmployeeDataDto = mapper.readValue(i9UpdatePayrollData.getPayrollInput(), EmployeeFormDataDto.class);
 					i9FormData = onBoardingEmployeeDataDto.getI9FormDto();
 					if (!w9CreateUpdateList.contains(i9FormData.getSsn())) {
-						eorEmployeeService.updateEmployee(onBoardingEmployeeDataDto, i9UpdatePayrollData);
+						employeeOnboardingService.updateEmployee(onBoardingEmployeeDataDto, i9UpdatePayrollData);
 					}
 				}
 			}
@@ -1132,7 +1136,7 @@ public class ConsumerProcessService {
 									batchDao.saveFileReviewLog(fileInputId, "W9 Update Comments:" + w9FormData.getComments() + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
 								}
 								if (CommonUtil.nullCheck(w9FormData.getIsSkipped()) == 0 && CommonUtil.nullCheck(w9FormData.getIsReviewRequired()) == 0) {
-									eorEmployeeService.updateW9Employee(w9FormData, fileInputId, batchId, w9UpdatePayrollData, i9FormData, packageTrackingDetailsDto.getPackageTrackingId());
+									employeeOnboardingService.updateW9Employee(w9FormData, fileInputId, batchId, w9UpdatePayrollData, i9FormData, packageTrackingDetailsDto.getPackageTrackingId());
 								} else {
 									batchDao.saveFileReviewLog(fileInputId, "W9 Update Skipped:" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
 								}
@@ -1153,22 +1157,22 @@ public class ConsumerProcessService {
 						if (!ssnList.contains(i9FormData.getSsn())) {
 							if (w9UpdateSSNList.isEmpty()) {
 								i9CreatedList.add(i9FormData.getSsn());
-								eorEmployeeService.createEmployee(onBoardingEmployeeDataDto, i9CreatePayrollData, ApplicationConstants.EMPTY_STRING);
+								employeeOnboardingService.createEmployee(onBoardingEmployeeDataDto, i9CreatePayrollData, ApplicationConstants.EMPTY_STRING);
 							} else {
 								if (!w9UpdateSSNList.contains(i9FormData.getSsn())) {
 									i9CreatedList.add(i9FormData.getSsn());
-									eorEmployeeService.createEmployee(onBoardingEmployeeDataDto, i9CreatePayrollData, ApplicationConstants.EMPTY_STRING);
+									employeeOnboardingService.createEmployee(onBoardingEmployeeDataDto, i9CreatePayrollData, ApplicationConstants.EMPTY_STRING);
 								}
 							}
 						}
 					} else {
 						if (w9UpdateSSNList.isEmpty()) {
 							i9CreatedList.add(i9FormData.getSsn());
-							eorEmployeeService.createEmployee(onBoardingEmployeeDataDto, i9CreatePayrollData, ApplicationConstants.EMPTY_STRING);
+							employeeOnboardingService.createEmployee(onBoardingEmployeeDataDto, i9CreatePayrollData, ApplicationConstants.EMPTY_STRING);
 						} else {
 							if (!w9UpdateSSNList.contains(i9FormData.getSsn())) {
 								i9CreatedList.add(i9FormData.getSsn());
-								eorEmployeeService.createEmployee(onBoardingEmployeeDataDto, i9CreatePayrollData, ApplicationConstants.EMPTY_STRING);
+								employeeOnboardingService.createEmployee(onBoardingEmployeeDataDto, i9CreatePayrollData, ApplicationConstants.EMPTY_STRING);
 							}
 						}
 					}
@@ -1189,7 +1193,7 @@ public class ConsumerProcessService {
 								batchDao.saveFileReviewLog(fileInputId, "W9 Update Comments:" + w9FormData.getComments() + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
 							}
 							if (CommonUtil.nullCheck(w9FormData.getIsSkipped()) == 0 && CommonUtil.nullCheck(w9FormData.getIsReviewRequired()) == 0) {
-								eorEmployeeService.updateW9Employee(w9FormData, fileInputId, batchId, w9UpdatePayrollData, null, packageTrackingDetailsDto.getPackageTrackingId());
+								employeeOnboardingService.updateW9Employee(w9FormData, fileInputId, batchId, w9UpdatePayrollData, null, packageTrackingDetailsDto.getPackageTrackingId());
 							} else {
 								batchDao.saveFileReviewLog(fileInputId, "W9 Update Skipped:" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
 							}
@@ -1205,7 +1209,7 @@ public class ConsumerProcessService {
 									batchDao.saveFileReviewLog(fileInputId, "W9 Update Comments:" + w9FormData.getComments() + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
 								}
 								if (CommonUtil.nullCheck(w9FormData.getIsSkipped()) == 0 && CommonUtil.nullCheck(w9FormData.getIsReviewRequired()) == 0) {
-									eorEmployeeService.updateW9Employee(w9FormData, fileInputId, batchId, w9UpdatePayrollData, null, packageTrackingDetailsDto.getPackageTrackingId());
+									employeeOnboardingService.updateW9Employee(w9FormData, fileInputId, batchId, w9UpdatePayrollData, null, packageTrackingDetailsDto.getPackageTrackingId());
 								} else {
 									batchDao.saveFileReviewLog(fileInputId, "W9 Update Skipped:" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
 								}
@@ -1241,7 +1245,7 @@ public class ConsumerProcessService {
 									batchDao.saveFileReviewLog(fileInputId, "W9 Update Comments:" + w9UpdateFormData.getComments() + " | " + "SSN : " + w9UpdateFormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9UpdateFormData.getLastName() + " | " + "FirstName : " + w9UpdateFormData.getFirstName(), trackingId, sourceValue, w9UpdateFormData.getUpdateUser());
 								}
 								if (CommonUtil.nullCheck(w9UpdateFormData.getIsSkipped()) == 0 && CommonUtil.nullCheck(w9UpdateFormData.getIsReviewRequired()) == 0) {
-									eorEmployeeService.updateW9Employee(w9UpdateFormData, fileInputId, batchId, w9UpdatePayrollData, i9UpdateFormData, packageTrackingDetailsDto.getPackageTrackingId());
+									employeeOnboardingService.updateW9Employee(w9UpdateFormData, fileInputId, batchId, w9UpdatePayrollData, i9UpdateFormData, packageTrackingDetailsDto.getPackageTrackingId());
 								} else {
 									batchDao.saveFileReviewLog(fileInputId, "W9 Update Skipped:" + " | " + "SSN : " + w9UpdateFormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9UpdateFormData.getLastName() + " | " + "FirstName : " + w9UpdateFormData.getFirstName(), trackingId, sourceValue, w9UpdateFormData.getUpdateUser());
 								}
@@ -1258,7 +1262,7 @@ public class ConsumerProcessService {
 					I9FormDto i9FormData = new I9FormDto();
 					onBoardingEmployeeDataDto = mapper.readValue(i9UpdatePayrollData.getPayrollInput(), EmployeeFormDataDto.class);
 					i9FormData = onBoardingEmployeeDataDto.getI9FormDto();
-					eorEmployeeService.updateEmployee(onBoardingEmployeeDataDto, i9UpdatePayrollData);
+					employeeOnboardingService.updateEmployee(onBoardingEmployeeDataDto, i9UpdatePayrollData);
 				}
 				// Only W9 Update
 				for (PayrollInput w9UpdatePayrollData : w9EmployeeUpdateDataList) {
@@ -1276,7 +1280,7 @@ public class ConsumerProcessService {
 								batchDao.saveFileReviewLog(fileInputId, "W9 Update Comments:" + w9FormData.getComments() + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
 							}
 							if (CommonUtil.nullCheck(w9FormData.getIsSkipped()) == 0 && CommonUtil.nullCheck(w9FormData.getIsReviewRequired()) == 0) {
-								eorEmployeeService.updateW9Employee(w9FormData, fileInputId, batchId, w9UpdatePayrollData, null, packageTrackingDetailsDto.getPackageTrackingId());
+								employeeOnboardingService.updateW9Employee(w9FormData, fileInputId, batchId, w9UpdatePayrollData, null, packageTrackingDetailsDto.getPackageTrackingId());
 							} else {
 								batchDao.saveFileReviewLog(fileInputId, "W9 Update Skipped:" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
 							}
@@ -1292,7 +1296,7 @@ public class ConsumerProcessService {
 									batchDao.saveFileReviewLog(fileInputId, "W9 Update Comments:" + w9FormData.getComments() + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
 								}
 								if (CommonUtil.nullCheck(w9FormData.getIsSkipped()) == 0 && CommonUtil.nullCheck(w9FormData.getIsReviewRequired()) == 0) {
-									eorEmployeeService.updateW9Employee(w9FormData, fileInputId, batchId, w9UpdatePayrollData, null, packageTrackingDetailsDto.getPackageTrackingId());
+									employeeOnboardingService.updateW9Employee(w9FormData, fileInputId, batchId, w9UpdatePayrollData, null, packageTrackingDetailsDto.getPackageTrackingId());
 								} else {
 									batchDao.saveFileReviewLog(fileInputId, "W9 Update Skipped:" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
 								}
@@ -1320,7 +1324,7 @@ public class ConsumerProcessService {
 							batchDao.saveFileReviewLog(fileInputId, "W9 Update Comments:" + w9FormData.getComments() + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
 						}
 						if (CommonUtil.nullCheck(w9FormData.getIsSkipped()) == 0 && CommonUtil.nullCheck(w9FormData.getIsReviewRequired()) == 0) {
-							eorEmployeeService.updateW9Employee(w9FormData, fileInputId, batchId, w9UpdatePayrollData, null, packageTrackingDetailsDto.getPackageTrackingId());
+							employeeOnboardingService.updateW9Employee(w9FormData, fileInputId, batchId, w9UpdatePayrollData, null, packageTrackingDetailsDto.getPackageTrackingId());
 						} else {
 							batchDao.saveFileReviewLog(fileInputId, "W9 Update Skipped:" + " | " + "SSN : " + w9FormData.getSsn().substring(5, 9) + " | " + "LastName : " + w9FormData.getLastName() + " | " + "FirstName : " + w9FormData.getFirstName(), trackingId, sourceValue, w9FormData.getUpdateUser());
 						}
@@ -1361,17 +1365,17 @@ public class ConsumerProcessService {
 									if(!i9CreatedList.isEmpty()){
 										if(!i9CreatedList.contains(createI9Data.getSsn())){
 											ssnCreateI9List.add(createI9Data.getSsn());
-											eorEmployeeService.createEmployee(onBoardingEmployeeDataDto, i9CreatePayrollData, ApplicationConstants.EMPTY_STRING);
+											employeeOnboardingService.createEmployee(onBoardingEmployeeDataDto, i9CreatePayrollData, ApplicationConstants.EMPTY_STRING);
 										}
 									}else{
 										ssnCreateI9List.add(createI9Data.getSsn());
-										eorEmployeeService.createEmployee(onBoardingEmployeeDataDto, i9CreatePayrollData, ApplicationConstants.EMPTY_STRING);
+										employeeOnboardingService.createEmployee(onBoardingEmployeeDataDto, i9CreatePayrollData, ApplicationConstants.EMPTY_STRING);
 									}
 								}
 							}
 						}else{
 							ssnCreateI9List.add(createI9Data.getSsn());
-							eorEmployeeService.createEmployee(onBoardingEmployeeDataDto, i9CreatePayrollData, ApplicationConstants.EMPTY_STRING);
+							employeeOnboardingService.createEmployee(onBoardingEmployeeDataDto, i9CreatePayrollData, ApplicationConstants.EMPTY_STRING);
 						}
 					}
 				}
@@ -1382,12 +1386,12 @@ public class ConsumerProcessService {
 					createW4Data = onBoardingEmployeeDataDto.getW4FormDto();
 					if (!ssnCreateI9List.isEmpty() && ssnCreateI9List.contains(createW4Data.getSsn())) {
 						Thread.sleep(1000); //This is regarding for Effective Date for Fed W4
-						eorEmployeeService.updateEmployee(onBoardingEmployeeDataDto, w4CreatePayrollData);
+						employeeOnboardingService.updateEmployee(onBoardingEmployeeDataDto, w4CreatePayrollData);
 					} else if(ssnCreateI9List.isEmpty() && !i9CreatedList.isEmpty() && i9CreatedList.contains(createW4Data.getSsn())){
 						Thread.sleep(1000); //This is regarding for Effective Date for Fed W4
-						eorEmployeeService.updateEmployee(onBoardingEmployeeDataDto, w4CreatePayrollData);
+						employeeOnboardingService.updateEmployee(onBoardingEmployeeDataDto, w4CreatePayrollData);
 					}else {
-						eorEmployeeService.createEmployee(onBoardingEmployeeDataDto, w4CreatePayrollData, ApplicationConstants.EMPTY_STRING);
+						employeeOnboardingService.createEmployee(onBoardingEmployeeDataDto, w4CreatePayrollData, ApplicationConstants.EMPTY_STRING);
 					}
 				}
 			}
@@ -1396,7 +1400,7 @@ public class ConsumerProcessService {
 				for (PayrollInput i9CreatePayrollData : i9EmployeeCreateDataList) {
 					EmployeeFormDataDto onBoardingEmployeeDataDto = null;
 					onBoardingEmployeeDataDto = mapper.readValue(i9CreatePayrollData.getPayrollInput(), EmployeeFormDataDto.class);
-					eorEmployeeService.createEmployee(onBoardingEmployeeDataDto, i9CreatePayrollData, ApplicationConstants.EMPTY_STRING);
+					employeeOnboardingService.createEmployee(onBoardingEmployeeDataDto, i9CreatePayrollData, ApplicationConstants.EMPTY_STRING);
 				}
 			}
 			// Only I9 Update
@@ -1404,7 +1408,7 @@ public class ConsumerProcessService {
 				for (PayrollInput i9UpdatePayrollData : i9EmployeeUpdateDataList) {
 					EmployeeFormDataDto onBoardingEmployeeDataDto = null;
 					onBoardingEmployeeDataDto = mapper.readValue(i9UpdatePayrollData.getPayrollInput(), EmployeeFormDataDto.class);
-					eorEmployeeService.updateEmployee(onBoardingEmployeeDataDto, i9UpdatePayrollData);
+					employeeOnboardingService.updateEmployee(onBoardingEmployeeDataDto, i9UpdatePayrollData);
 				}
 			}
 			// Only W4 Create
@@ -1412,7 +1416,7 @@ public class ConsumerProcessService {
 				for (PayrollInput w4CreatePayrollData : w4EmployeeCreateDataList) {
 					EmployeeFormDataDto onBoardingEmployeeDataDto = null;
 					onBoardingEmployeeDataDto = mapper.readValue(w4CreatePayrollData.getPayrollInput(), EmployeeFormDataDto.class);
-					eorEmployeeService.createEmployee(onBoardingEmployeeDataDto, w4CreatePayrollData, ApplicationConstants.EMPTY_STRING);
+					employeeOnboardingService.createEmployee(onBoardingEmployeeDataDto, w4CreatePayrollData, ApplicationConstants.EMPTY_STRING);
 				}
 			}
 			// Only W4 Update
@@ -1421,7 +1425,7 @@ public class ConsumerProcessService {
 					EmployeeFormDataDto onBoardingEmployeeDataDto = null;
 					onBoardingEmployeeDataDto = mapper.readValue(w4UpdatePayrollData.getPayrollInput(), EmployeeFormDataDto.class);
 					Thread.sleep(1000); //This is regarding for Effective Date for Fed W4
-					eorEmployeeService.updateEmployee(onBoardingEmployeeDataDto, w4UpdatePayrollData);
+					employeeOnboardingService.updateEmployee(onBoardingEmployeeDataDto, w4UpdatePayrollData);
 				}
 			}
 			if (!employeeFormDDData.isEmpty()) {

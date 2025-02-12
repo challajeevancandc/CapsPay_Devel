@@ -198,12 +198,6 @@ public interface EorEmployeeDao {
 
 	public Map<String,Integer> getEmployeeMasterIdBySsn(String ssn);
 	
-	void updateExistCorpToInactive(Integer eorEmployeeCorporationId, Integer updateUser, Integer eorEmployeeId);
-	
-	String getCitizenStatusByMasterId(Integer eorEmployeeMasterId);
-	
-	String getIsoByCountry(String country);
-	
 	EorEmployeeDataDto getW4InfoDataDetails(Integer eorEmployeeId);
 	
 	String getEmployeeTypeByEmployeeTypeId(Integer employeeTypeId);
@@ -220,17 +214,11 @@ public interface EorEmployeeDao {
 
 	Integer getIsGarnishmentExist(Integer eorEmployeeGarnishmentId);
 
-	List<Map<String, Object>> getEorEmployeeDetailsForAutomation(Integer eorId, String lastName, String firstName, String ssn, Integer employeeTypeId, String addressLine1, String city, String state, String zip, String country);
-
     List<ClientEmployee> getEmployeeDetails(Long eorEmployeeId);
 
 	void  updatingIsDirectDepositFlag (String ssn, Integer employeeTypeId, Long payrollInputId, Integer isDirectDeposit, String source, Integer updateUser);
 
 	Integer checkDeductionInUse(EorEmployeeDeductionDto eorEmployeeDeductionDto);
 
-	public EorEmployeeMaster getEmployeeNameDetailsBySsn(String ssn);
-
 	EorEmployeeClientRehire getEorEmployeeClientRehireData(Integer clientId, Integer eorEmployeeId);
-
-	List<ExternalRequestDto> getPayrollInputInformationByTrackingId (Long batchId, String packageTrackingId);
 }
