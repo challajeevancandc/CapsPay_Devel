@@ -133,7 +133,7 @@ AS
                 AND
                     (
                         @P_Created_Date_From IS NULL
-                        OR pinp.Created_On
+                        OR CAST(pinp.Created_On AS DATE)
                 BETWEEN @P_Created_Date_From AND @P_Created_Date_To
                     )
                 AND
