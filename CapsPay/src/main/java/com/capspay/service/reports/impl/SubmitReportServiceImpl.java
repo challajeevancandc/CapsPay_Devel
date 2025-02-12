@@ -1614,7 +1614,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			
 			//logger.info("The base directory path is: " +baseDir);
 			//logger.info("Print results file is : " +printFile);
-			commonDao.saveAPILog(methodName,"BuildStoredProcedureReport", "Print results file is : " +printFile +"base directory: " +baseDir+ "Export directory"+CommonUtil.nullCheck(eorExportDir)  , report.getUserId());
 			bfw = new BufferedWriter(new FileWriter(new File(baseDir, printFile)));
 			ReportEvent fileWrite = new ReportEvent("Writing to File " + printFile);
 			reportEvents.add(fileWrite);
@@ -3746,7 +3745,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						}
 						if (job.getEorId() == 1) {
 							dir = new File(environment.getProperty("MOUNT_PATH") + "caps/" + userName);
-							commonDao.saveAPILog("SubmitReportServiceImpl", "exportReportToClientDisk",environment.getProperty("MOUNT_PATH") + "caps/" + userName , job.getUserId() + "");
 						} else {
 							dir = new File(environment.getProperty("MOUNT_PATH") + "pai/" + userName);
 						}
