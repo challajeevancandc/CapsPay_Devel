@@ -383,4 +383,14 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	public Map<Object, Object> getIgnorePremiumOt(Long batchId) {
 		return sessionTemplate.selectOne("crewTimecardSqlMap.getIgnorePremiumOt", batchId);
 	}
+
+	public Map<String, Object> getMinCallHours(Integer contractId,Integer unionLocalId,Integer scheduleId,String occCode){
+		logger.info("CrewTimecardDaoImpl -> getMinCallHours contractId: "+contractId+" unionLocalId: "+unionLocalId+" scheduleId: "+scheduleId+" occCode: "+occCode);
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("contractId", contractId);
+		params.put("unionLocalId", unionLocalId);
+		params.put("scheduleId", scheduleId);
+		params.put("occCode", occCode);
+		return sessionTemplate.selectOne("crewTimecardSqlMap.getMinCallHours", params);
+	}
 }
