@@ -666,6 +666,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 				xtype : 'button',
 				text : 'Print Checks',
 				reference : 'btnPrintChecks',
+				id : 'btnPrintChecks',
 				margin : '0 0 3 0',
 				// hidden : (!Permission.isUserAuthorized("InvoicePrintChecks",null) || !Permission.isUserAuthorized("InvoiceReprintChecks",null)),
 				handler : 'onPrintChecksBtnClick'
