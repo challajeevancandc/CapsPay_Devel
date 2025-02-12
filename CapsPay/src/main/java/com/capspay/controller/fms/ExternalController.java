@@ -3826,7 +3826,7 @@ public class ExternalController extends ErrorHandlingController {
                 throw new Exception("Invalid source");
             }
             contractType = projectDao.getContractTypeByProjectId(projectId);
-            workStatusComboList = workStatusService.getWorkStatusComboListByUnionId(contractType, CommonUtil.nullCheck(unionId), 1);
+            workStatusComboList = workStatusService.getWorkStatusComboListByUnionId(contractType, CommonUtil.nullCheck(unionId), 0);
             if (workStatusComboList != null && workStatusComboList.size() > 0) {
                 //workStatuses = workStatusComboList.stream().map(p -> p.getWorkStatusDescription()).collect(Collectors.toList());
                 workStatusComboList.stream().forEach(p -> {
