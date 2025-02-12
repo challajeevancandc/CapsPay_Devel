@@ -56,7 +56,7 @@ AS
           SELECT    NULL AS invoice_id,  
                     NULL AS invoice_sheet_id,  
                     'GTN' AS message_type,  
-                    'Cannot process invoice group, arrival date and time should are mandatory.' AS [Message],  
+                    'Cannot process invoice group, arrival date and time should be mandatory.' AS [Message], 
                     0 AS Deleted,  
                     GETDATE() AS created_on,  
                     @P_User_Id AS created_by,  
