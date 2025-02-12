@@ -133,7 +133,7 @@ AS
                 AND
                     (
                         @P_Created_Date_From IS NULL
-                        OR pinp.Created_On
+                        OR DATEADD(DAY,DATEDIFF(DAY,0,pinp.Created_On),0)
                 BETWEEN @P_Created_Date_From AND @P_Created_Date_To
                     )
                 AND
@@ -904,7 +904,7 @@ AS
                                                       ',', 'Employee Type', ',', 'CorpType Combined', ',',
                                                       'Update User', ',', 'Source', ',', 'Is Review Required', ',',
                                                       'Is Skipped', ',', 'Is Valid Signature', ',', 'Is LOI Received',
-                                                      ',', 'Is LOI Signature', ',', 'Is IRS Received', ',',
+                                                      ',', 'IsLOI Signature', ',', 'IsIRS Received', ',',
                                                       'Is 1065TRF Received', ',', 'Comments', ',','Corp Name', ',',
                                                       'Fed Id', ',', 'Address1', ',', 'City', ',', 'State', ',', 'Zip',
                                                       ',', 'Country',',', 
@@ -958,7 +958,7 @@ AS
                                             isValidSignature                                                           'Is Valid Signature',
                                             isLOIReceived                                                              AS 'Is LOI Received',
                                             isLOISignature                                                             AS 'Is LOI Signature',
-                                            isIRSReceived                                                              AS 'Is IRS Received',
+                                            isIRSReceived                                                              AS 'IsIRS Received',
                                             is1065TRFReceived                                                          AS 'Is 1065TRF Received',
                                             comments                                                                   AS 'Comments',
                                             corpName                                                                   AS 'Corp Name',
@@ -1442,19 +1442,19 @@ AS
                                               'PayLoad Type', ',', 'EOR Id', ',', 'SSN', ',', ',', 'Employee Status',
                                               ',', 'Last Name', ',', 'First Name', ',', 'Middle Initial', ',',
                                               'Citizen Status', ',', 'Employee TypeId', ',', 'Employee Type', ',',
-                                              'Nra ExpiryDate', ',', 'Birth Date', ',', 'eEOR HireDate', ',', 'Email',
+                                              'Nra ExpiryDate', ',', 'Birth Date', ',', 'EOR HireDate', ',', 'Email',
                                               ',', 'Phone1', ',', 'Phone2', ',', 'Source', ',',
                                               'IsCompleted I9Received', ',', 'Address Line1', ',', 'Address Line2',
                                               ',', 'City', ',', 'State', ',', 'Country', ',', 'Zip', ',',
                                               'IsReview Required', ',', 'Is Skipped', ',', 'IsValid Signature', ',',
                                               'Filing Status', ',', 'Extra Withholding', 'IsMultiple Jobs', ',',
                                               'Dependent Amounts', ',', 'Other Income', ',', 'Deductions', ',',
-                                              'IsFwt Exempt', ',', 'Exempt Expiry', ',', 'Updat eUser', ',',
-                                              'IsLOI Received', ',', 'IsLOI Signature', ',', 'Is IRS Received', ',',
+                                              'IsFwt Exempt', ',', 'Exempt Expiry', ',', 'Update User', ',',
+                                              'IsLOI Received', ',', 'IsLOI Signature', ',', 'IsIRS Received', ',',
                                               'Is1065 TRF Received', ',', 'Comments', ',', 'Corp Name', ',', 'Fed Id',
                                               ',', 'Address1', ',', 'IsDirectDeposit Active', ',', 'Batch Id', ',',
                                               'Middle Name', ',', 'Production Company', ',', 'IsDD Skipped', ',',
-                                              'SsDDReview Required',',',
+                                              'IsDDReview Required',',',
 											  'Batch ID', ',',
 											  'Document Page Numbers' , ',',
 											   'File Name'
@@ -1500,7 +1500,7 @@ AS
                                     employeeType                                                               AS 'Employee Type',
                                     nraExpiryDate                                                              AS 'Nra ExpiryDate',
                                     birthDate                                                                  AS 'Birth Date',
-                                    eorHireDate                                                                AS 'eEOR HireDate',
+                                    eorHireDate                                                                AS 'EOR HireDate',
                                     email                                                                      AS 'Email',
                                     phone1                                                                     AS 'Phone1',
                                     phone2                                                                     AS 'Phone2',
@@ -1523,10 +1523,10 @@ AS
                                     deductions                                                                 AS 'Deductions',
                                     isFwtExempt                                                                AS 'IsFwt Exempt',
                                     exemptExpiry                                                               AS 'Exempt Expiry',
-                                    updateUser                                                                 AS 'Updat eUser',
+                                    updateUser                                                                 AS 'Update User',
                                     isLOIReceived                                                              AS 'IsLOI Received',
                                     isLOISignature                                                             AS 'IsLOI Signature',
-                                    isIRSReceived                                                              AS 'Is IRS Received',
+                                    isIRSReceived                                                              AS 'IsIRS Received',
                                     is1065TRFReceived                                                          AS 'Is1065 TRF Received',
                                     comments                                                                   AS 'Comments',
                                     corpName                                                                   AS 'Corp Name',
@@ -1537,7 +1537,7 @@ AS
                                     middleName                                                                 AS 'Middle Name',
                                     productionCompany                                                          AS 'Production Company',
                                     isDDSkipped                                                                AS 'IsDD Skipped',
-                                    isDDReviewRequired                                                         AS 'SsDDReview Required',
+                                    isDDReviewRequired                                                         AS 'IsDDReview Required',
 									documentPageNumbers														   AS 'Document Page Numbers' ,
 									fileName																   AS 'File Name'
                                 FROM
