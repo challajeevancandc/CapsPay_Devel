@@ -133,7 +133,7 @@ AS
                 AND
                     (
                         @P_Created_Date_From IS NULL
-                        OR CAST(pinp.Created_On AS DATE)
+                        OR DATEADD(DAY,DATEDIFF(DAY,0,pinp.Created_On),0)
                 BETWEEN @P_Created_Date_From AND @P_Created_Date_To
                     )
                 AND
