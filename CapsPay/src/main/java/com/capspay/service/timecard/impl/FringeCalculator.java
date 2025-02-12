@@ -13,6 +13,7 @@ import com.capspay.dao.eor.TimecardMessageDao;
 import com.capspay.dao.timecard.FringeDao;
 import com.capspay.dto.rules.FringeRuleDto;
 import com.capspay.model.eor.TimecardMessage;
+import com.capspay.dao.common.CommonDao;
 
 public class FringeCalculator {
 
@@ -22,6 +23,8 @@ public class FringeCalculator {
 	// @Autowired
 	FringeDao fringeDao;
 
+	@Autowired
+	CommonDao commonDao;
 	// @Autowired
 	private static final Logger logger = LoggerFactory.getLogger(FringeCalculator.class);
 
@@ -45,6 +48,7 @@ public class FringeCalculator {
 	public boolean calculateTimeCardFringes(long timecardHeaderId, int userId, boolean calculateEmployeeFringes, boolean calculateAccruals) {
 		boolean result = true;
 		BigDecimal currentEmployeeTotal = BigDecimal.ZERO;
+		String methodName=new Throwable().getStackTrace()[0].getMethodName();
 		try {
 			/*			
 			timecardMessage.setProcessType("Fringe");
@@ -143,6 +147,7 @@ public class FringeCalculator {
 		} catch (Exception e) {
 			logger.info(e.getLocalizedMessage());
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			commonDao.saveAPILog(methodName,methodName,"Exception during Fringe processing: "+ ExceptionUtils.getStackTrace(e), "");
 			timecardMessage.setSeverity("E");
 			timecardMessage.setComputeMessage("Exception during Fringe processing");
 			if (timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0) {
