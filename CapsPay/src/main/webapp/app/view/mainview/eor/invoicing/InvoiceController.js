@@ -1372,6 +1372,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				Helper.showMessage('Info', 'These Checks have been submitted for printing.', null, Ext.MessageBox.ALERT);
 			//}
 			me.enableDisablebuttons(null);
+			me.checkRunningStatusInvoices();
 			urlHolder = selectedRecord[0].get('isAutoMode').startsWith('Y') ? 'gtnController/autoPrintChecks' : 'gtnController/printChecks';
 			Ext.Ajax.request({
 				url : urlHolder,
