@@ -954,7 +954,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				if (useOutPath && auditRow.getReportAuditId() != null) {
 					//this.gtnCalculationService.saveReportAuditRow(auditRow);
 					BeanUtils.copyProperties(SubmitReportAuditDto, auditRow);
-					gtnCalculationService.saveSubmitReportAuditRow(SubmitReportAuditDto);
+					reportAudit=gtnCalculationService.saveSubmitReportAuditRow(SubmitReportAuditDto);
 				}
 
 				// TODO: will need to handle user viewerable options.
@@ -1360,7 +1360,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 				if (useOutPath && auditRow.getReportAuditId() != null) {
 					BeanUtils.copyProperties(SubmitReportAuditDto, auditRow);
-					gtnCalculationService.saveSubmitReportAuditRow(SubmitReportAuditDto);
+					reportAudit=gtnCalculationService.saveSubmitReportAuditRow(SubmitReportAuditDto);
 				}
 
 				// TODO: will need to handle user viewerable options.
@@ -1748,7 +1748,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				if (usingOutPath && auditRow.getReportAuditId() != null) {
 					//this.gtnCalculationService.saveReportAuditRow(auditRow);
 					BeanUtils.copyProperties(SubmitReportAuditDto, auditRow);
-					gtnCalculationService.saveSubmitReportAuditRow(SubmitReportAuditDto);
+					reportAudit=gtnCalculationService.saveSubmitReportAuditRow(SubmitReportAuditDto);
 				}
 			}
 			results.put("reportAuditId", auditRow.getReportAuditId() + EMPTY_STRING);
@@ -4052,7 +4052,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 				if (useOutPath && auditRow.getReportAuditId() != null) {
 					BeanUtils.copyProperties(SubmitReportAuditDto, auditRow);
-					gtnCalculationService.saveSubmitReportAuditRow(SubmitReportAuditDto);
+					reportAudit=gtnCalculationService.saveSubmitReportAuditRow(SubmitReportAuditDto);
 				}
 			}
 			results.put("reportAuditId", auditRow.getReportAuditId() + EMPTY_STRING);
