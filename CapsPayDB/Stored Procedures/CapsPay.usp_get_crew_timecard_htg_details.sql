@@ -158,9 +158,9 @@ BEGIN
                END AS htgPayCode,
                SUM(G_Hours) AS [hours],
                SUM(G_Gross) AS gross,
-			   SUM(ISNULL(tch.Total_Gross,0)) AS laborTotal,
-			   SUM(ISNULL(tch.Total_Expenses,0)) AS nonLaborTotal,
-			   SUM(ISNULL(tch.Total_Gross, 0)) + SUM(ISNULL(tch.Total_Expenses, 0)) AS grandTotal
+			   SUM(ISNULL(tch.Total_Gross,0.00)) AS laborTotal,
+			   SUM(ISNULL(tch.Total_Expenses,0.00)) AS nonLaborTotal,
+			   SUM(ISNULL(tch.Total_Gross, 0.00)) + SUM(ISNULL(tch.Total_Expenses, 0.00)) AS grandTotal
         FROM CapsPay.Tc_Timecard_Header tch
             LEFT JOIN CapsPay.Tc_Timecard_Day tcd
                 ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
@@ -173,7 +173,7 @@ BEGIN
                    AND tcg.Is_Deleted = 0
                    AND tcg.G_Mult != 0
             LEFT JOIN CapsPay.Hg_Schedule_Occupation sch
-                ON sch.Schedule_Occupation_Id = ISNULL(tcd.Schedule_Occupation_Id,tcg.Schedule_Occupation_Id)
+                ON sch.Schedule_Occupation_Id = ISNULL(tcg.Schedule_Occupation_Id, tcd.Schedule_Occupation_Id)
                    AND sch.Is_Deleted = 0
             INNER JOIN CapsPay.Hg_Contract cont
                 ON cont.Contract_Id = ISNULL(tcg.Contract_Id, tch.Contract_Id)
