@@ -1052,6 +1052,15 @@ insert into #stt_earnings
             @V_Work_State_From,
             @V_Is_Gtn_Process;
 
+			UPDATE	earnings 
+			SET		earnings.pay_units	=	earnings.pay_units*8
+			FROM	#stt_earnings earnings
+			JOIN	CapsPay.Pr_Invoice_Group ig 
+				ON earnings.idinvoice_group=ig.Invoice_Group_Id
+			WHERE	(ig.Eor_Id=3 OR (earnings.occ_description LIKE '%exempt%' AND earnings.occ_description NOT LIKE '%non-exempt%'))
+			AND		earnings.pay_units>	=-1 
+			AND		earnings.pay_units<=-1
+
         --CREATE INDEX Ix_stt_earnings_idpay_card
         --  ON #stt_earnings (idpay_card)
 
@@ -6811,7 +6820,6 @@ INSERT INTO #stt_fringes
                            idclient,
                            work_date;
 
-
                 IF (
                        @ig_totals_sp_call = 1
                        AND @P_Is_Gtn = 1
@@ -6845,8 +6853,8 @@ INSERT INTO #stt_fringes
                                 SELECT
                                     ISNULL(tk1_val, '')           AS [Budget Code],
                                     ISNULL(tk2_val, '')           AS [Shoot ID],
-                                    ISNULL(Customer, '')          AS [Customer #],
-                                    ISNULL(client_name, '')       AS [Client Name],
+                                    ISNULL(cli.Am_Customer_Num, '')AS [Customer #],
+                                    ISNULL(tr.client_name, '')       AS [Client Name],
                                     ISNULL(invoice_number, '')    AS [Invoice #],
                                     ISNULL(invoice_date, '')      AS [Invoice Date],
                                     ISNULL(ccustprdno, '')        AS [CPJN (Project#)],
@@ -6862,9 +6870,11 @@ INSERT INTO #stt_fringes
                                     ISNULL(handling_fee, 0)       AS [Handling Fees],
                                     ISNULL(linetotal, 0)          AS [Total]
                                 FROM
-                                    #tresult
+                                    #tresult tr
+									JOIN CapsPay.Cl_Client cli
+									ON   tr.Customer	= cli.Client_Id
                                 ORDER BY
-                                    client_name,
+                                    tr.client_name,
                                     project_name,
                                     invoice_number,
                                     invoice_date,
@@ -6874,8 +6884,8 @@ INSERT INTO #stt_fringes
                             SELECT
                                 ISNULL(tk1_val, '')           AS [Budget Code],
                                 ISNULL(tk2_val, '')           AS [Shoot ID],
-                                ISNULL(Customer, '')          AS [Customer #],
-                                ISNULL(client_name, '')       AS [Client Name],
+                                ISNULL(cli.Am_Customer_Num, '')AS [Customer #],
+                                ISNULL(tr.client_name, '')       AS [Client Name],
                                 ISNULL(invoice_number, '')    AS [Invoice #],
                                 ISNULL(invoice_date, '')      AS [Invoice Date],
                                 ISNULL(ccustprdno, '')        AS [CPJN (Project#)],
@@ -6891,9 +6901,11 @@ INSERT INTO #stt_fringes
                                 ISNULL(handling_fee, 0)       AS [Handling Fees],
                                 ISNULL(linetotal, 0)          AS [Total]
                             FROM
-                                #tresult
+                                #tresult tr
+								JOIN CapsPay.Cl_Client cli
+								ON   tr.Customer	= cli.Client_Id
                             ORDER BY
-                                client_name,
+                                tr.client_name,
                                 project_name,
                                 invoice_number,
                                 invoice_date,
