@@ -3247,6 +3247,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 			crewTimeCardHtgDetails.setHolidayDates(result);
 		}
+		//get min call
+		Map<String,Object> resultMap=crewTimecardDao.getMinCallHours(contractIds.get(0),tch.getUnionLocalId(),crewTimeCardHtgDetails.getScheduleId(),tch.getOccupationCode());
+		crewTimeCardHtgDetails.setMinimumCallHours(resultMap.get("minCallHours")!=null?new BigDecimal(resultMap.get("minCallHours")+""):null);
 		return crewTimeCardHtgDetails;
 	}
 
