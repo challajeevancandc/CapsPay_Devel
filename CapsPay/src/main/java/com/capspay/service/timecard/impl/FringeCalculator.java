@@ -6,7 +6,6 @@ import java.util.Calendar;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -14,8 +13,6 @@ import com.capspay.dao.eor.TimecardMessageDao;
 import com.capspay.dao.timecard.FringeDao;
 import com.capspay.dto.rules.FringeRuleDto;
 import com.capspay.model.eor.TimecardMessage;
-import com.capspay.dao.common.CommonDao;
-import org.springframework.beans.factory.annotation.Autowired;
 
 public class FringeCalculator {
 
@@ -24,9 +21,6 @@ public class FringeCalculator {
 
 	// @Autowired
 	FringeDao fringeDao;
-
-	@Autowired
-	CommonDao commonDao;
 
 	// @Autowired
 	private static final Logger logger = LoggerFactory.getLogger(FringeCalculator.class);
@@ -50,7 +44,6 @@ public class FringeCalculator {
 
 	public boolean calculateTimeCardFringes(long timecardHeaderId, int userId, boolean calculateEmployeeFringes, boolean calculateAccruals) {
 		boolean result = true;
-		String methodName=new Throwable().getStackTrace()[0].getMethodName();
 		BigDecimal currentEmployeeTotal = BigDecimal.ZERO;
 		try {
 			/*			
@@ -150,7 +143,6 @@ public class FringeCalculator {
 		} catch (Exception e) {
 			logger.info(e.getLocalizedMessage());
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			commonDao.saveAPILog(methodName,methodName,"Exception during Fringe processing: "+ ExceptionUtils.getStackTrace(e), "");
 			timecardMessage.setSeverity("E");
 			timecardMessage.setComputeMessage("Exception during Fringe processing");
 			if (timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0) {
