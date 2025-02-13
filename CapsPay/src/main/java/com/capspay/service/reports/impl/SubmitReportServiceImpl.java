@@ -1714,6 +1714,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				} else {
 					commonDao.saveAPILog(methodName,"BuildStoredProcedureReport", "Check report format : "+reportFormat , report.getUserId());
 					while (rs.next()) {
+						commonDao.saveAPILog(methodName,"BuildStoredProcedureReport", rs.getString(1) , report.getUserId());
 						bfw.write("CSV".equalsIgnoreCase(reportFormat) ? removeTrailingSpaces(rs.getString(1)) : rs.getString(1));
 						bfw.write("\r\n");
 					}

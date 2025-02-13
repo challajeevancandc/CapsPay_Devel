@@ -9,15 +9,12 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
     },
     bodyPadding: '0 0 0 0',
     reference: 'vacationAccrual',
-    isDeleteBtn: false,
-    isClearBtn : false,
-    isSaveBtn : false,
-    isRefreshBtn : false,
+    isDeleteBtn: true,
     layout: {
         type: 'anchor',
     },
     items: [{
-        Height: '80%',
+        Height: '70%',
         region: 'north',
         xtype: 'form',
         reference: 'northEmpSearchForm',
@@ -28,7 +25,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
         fieldDefaults: {
             labelSeparator: ''
         },
-        bodyPadding: '0 0 5 10',
+        bodyPadding: '15 0 5 10',
         split: true,
         items: [{
             columnWidth: 1.0,
@@ -37,14 +34,14 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                 type: 'hbox',
                 pack: 'start'
             },
-            maxWidth: 520,
+            maxWidth: 500,
             items: [{
                 columnWidth: 1.76,
                 //frame: true,
-                height: 270,
+                height: 256,
                 xtype: 'form',
                 margin: '0 0 0 35',
-                maxWidth: 520,
+                maxWidth: 500,
                 layout: {
                     type: 'vbox',
                     align: 'stretch',
@@ -53,7 +50,6 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                 items: [{
                     xtype: 'fieldcontainer',
                     margin: '10 0 0 0',
-                    maxHeight: 30,
                     layout: {
                         type: 'column',
                         pack: 'start'
@@ -98,7 +94,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                         inputValue: 1,
                         uncheckedValue: 0,
                         reference: 'isActive'
-                    },]
+                    }]
                 }, {
                     columnWidth: 1.76,
                     xtype: 'container',
@@ -466,48 +462,11 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                                     value: 0,
                                     minValue: 0
                                 }]
-                        },{
-                            columnWidth: 1.76,
-                            xtype: 'container',
-                            margin: '5 0 0 35',
-                            maxWidth: 200,
-                            layout: {
-                                type: 'vbox',
-                                align: 'stretch',
-                                pack: 'start'
-                            },
-                            items: [{
-                                xtype: 'fieldcontainer',
-                                border: false,
-                                layout: {
-                                    type: 'column',
-                                    pack: 'start'
-                                },
-                                items: [{
-                                    xtype: 'button',
-                                    text: 'Save',
-                                    margin: '0 0 0 10',
-                                    reference: 'btnSave',
-                                    handler: 'onSaveBtnClick'
-                                },{
-                                    xtype: 'button',
-                                    text: 'Refresh',
-                                    margin: '0 0 0 10',
-                                    reference: 'btnRefresh',
-                                    handler: 'onRefreshBtnClick'
-                                },{
-                                    xtype: 'button',
-                                    text: 'Clear',
-                                    margin: '0 0 0 10',
-                                    reference: 'btnClear',
-                                    handler: 'onClearBtnClick'
-                                }]
-                            }]
                         },
                         {
                             columnWidth: 1.76,
                             xtype: 'container',
-                            margin: '0 0 0 10',
+                            margin: '5 0 0 10',
                             maxWidth: 530,
                             layout: {
                                 type: 'vbox',
@@ -543,21 +502,13 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                 }]
             }]
         },{
-            xtype: 'container',
-            layout: 'vbox',
-            width: 2,
-            height: 250,
-            margin: '6 0 0 0',
-            style: 'background-color: #2488AF;'
-
-        },{
             columnWidth: 0.5,
             xtype: 'container',
 
             items: [, {
                 xtype: 'form',
-                width: 520,
-               // frame: true,
+                width: 500,
+                // frame: true,
                 height: 256,
 
                 reference: 'vacationEmpSearchForm',
@@ -590,7 +541,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     reference: 'txtLastName',
                     fieldCls: 'displayfield-crew',
                     readOnly: true,
-                    style: 'padding-top : 7px;',
+                    style: 'padding-top : 10px;',
                     maxLength: 45,
                     width: 275
                 }, {
@@ -604,7 +555,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     reference: 'txtFirstName',
                     readOnly: true,
                     fieldCls: 'displayfield-crew',
-                    style: 'padding-top : 7px;',
+                    style: 'padding-top : 10px;',
                     maxLength: 45,
                     width: 275
                 }, {
@@ -618,7 +569,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     flex: 2,
                     reference: 'txtEmployeeType',
                     fieldCls: 'displayfield-crew',
-                    style: 'padding-top : 7px;',
+                    style: 'padding-top : 10px;',
                     maxLength: 45,
                     width: 275
                 },{
@@ -630,73 +581,23 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                     flex: 2,
                     reference: 'txtHireDate',
                     format: Helper.getDefaultDateFormat(),
-                    style: 'padding-top : 7px;',
+                    style: 'padding-top : 10px;',
                     allowBlank: false,
                     maxValue: new Date()
                 },{
-                    columnWidth: 0.5,
-                    xtype: 'container',
-                    margin: '0 0 0 0',
-                    maxWidth: 520,
-                    Height: 30,
-                    layout: {
-                        type: 'hbox',
-                        align: 'stretch'
-                    },
-                    items:[{
-                        xtype: 'checkbox',
-                        fieldLabel: 'Exclude from Calculation',
-                        margin: '0 0 0 68',
-                        checked: 0,
-                        uncheckedValue: 1,
-                        handler: 'onExcludeFromCalculation',
-                        reference: 'isExcludeFromCalculation',
-                        style: 'padding-top : 7px;',
-                        labelWidth: 150
-                    },{
-                        xtype: 'hiddenfield',
-                        name : 'vacationAccrualEmployeeId',
-                        reference: 'vacationAccrualEmployeeId'
-                    },{
-                        xtype: 'checkbox',
-                        width: 100,
-                        margin: '7 0 0 20',
-                       // inputValue: 0,
-                        labelWidth: 70,
-                        inputValue: 1,
-                        fieldLabel: 'Front Load',
-                        reference: 'isFrontLoaded',
-                        handler: 'onIsFrontLoadChange',
-                        defaultValue: 0,
-                    },{
-                        xtype: 'numberfield',
-                        fieldLabel: 'Front Load Hours',
-                        reference: 'frontLoadHours',
-                        maxHeight: 23,
-                        allowDecimals: true,
-                        width: 170,
-                        margin: '7 0 0 5',
-                        hideTrigger : true,
-                        keyNavEnabled : false,
-                        mouseWheelEnabled : false,
-                        forcePrecision : true,
-                        maxValue: 999.9999,
-                        decimalPrecision : 4,
-                        defaultValue: 0.0000,
-                        disabled: true,
-                        listeners: {
-                            change: 'onFrontLoadHoursChange',
-                            specialkey: function (field, e) {
-                                if (e.getKey() === Ext.EventObject.BACKSPACE || e.getKey() === Ext.EventObject.DELETE) {
-                                    field.fireEvent('change', field, field.getValue());
-                                }
-                            }
-                        }
-                    }, {
-                        xtype: 'hiddenfield',
-                        name: 'vacationAccrualEmployeeId',
-                        reference: 'vacationAccrualEmployeeId'
-                    }]
+                    xtype: 'checkbox',
+                    fieldLabel: 'Exclude from Calculation',
+                    margin: '0 0 0 68',
+                    checked: 0,
+                    uncheckedValue: 1,
+                    handler: 'onExcludeFromCalculation',
+                    reference: 'isExcludeFromCalculation',
+                    style: 'padding-top : 10px;',
+
+                },{
+                    xtype: 'hiddenfield',
+                    name : 'vacationAccrualEmployeeId',
+                    reference: 'vacationAccrualEmployeeId'
                 }, {
                     columnWidth: 0.5,
                     xtype: 'container',
@@ -712,41 +613,6 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrual', {
                         margin: '11 0 0 11',
                         reference: 'btnClear',
                         handler: 'onEmployeeClearBtnClick'
-                    }]
-                },{
-                    columnWidth: 1.76,
-                    xtype: 'container',
-                    margin: '5 0 0 10',
-                    maxWidth: 530,
-                    layout: {
-                        type: 'vbox',
-                        align: 'stretch',
-                        pack: 'start'
-                    },
-                    items: [{
-                        xtype: 'fieldcontainer',
-                        border: false,
-                        layout: {
-                            type: 'column',
-                            pack: 'start'
-                        },
-                        items: [{
-                            xtype: 'displayfield',
-                            fieldLabel: 'Last updated By',
-                            labelWidth: 100,
-                            name: 'updateUser',
-                            margin: '0 0 0 47',
-                            flex: 1,
-                            reference: 'employeeUpdateUser'
-                        }, {
-                            xtype: 'displayfield',
-                            fieldLabel: '@',
-                            labelWidth: 20,
-                            name: 'updateDatetime',
-                            margin: '0 0 0 20',
-                            flex: 1,
-                            reference: 'employeeUpdateDatetime'
-                        }]
                     }]
                 }]
             }]
