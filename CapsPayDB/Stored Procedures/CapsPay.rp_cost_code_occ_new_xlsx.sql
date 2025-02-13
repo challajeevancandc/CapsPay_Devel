@@ -2,6 +2,7 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
+
 CREATE PROCEDURE [CapsPay].[rp_cost_code_occ_new_xlsx]
     (
         @P_Office_Id              INT,
@@ -22,6 +23,7 @@ CREATE PROCEDURE [CapsPay].[rp_cost_code_occ_new_xlsx]
         @P_Work_Date_To           DATE,
         @P_Aggregate_By           VARCHAR(50),
         @P_Print_Params           VARCHAR(1),
+        @P_Is_Show_Full_SSN       BIT,
         @P_Rpt_Fmt                VARCHAR(20),
         @P_User_Id                INT,
         @P_Eor_Id                 TINYINT
@@ -444,7 +446,7 @@ AS
                 project_name          VARCHAR(4000),
                 job_number            VARCHAR(255),
                 invoice_date          DATE,
-                --	work_date DATE,
+                work_date             DATE,
                 min_invoice_work_date DATE,
                 max_invoice_work_date DATE,
                 work_date_first       DATE,
@@ -548,7 +550,10 @@ AS
                 pc_addr_zip           VARCHAR(50),
                 pc_country            VARCHAR(50),
                 pc_phone              VARCHAR(50),
-                parameters            VARCHAR(500)
+                parameters            VARCHAR(500),
+				Customer              VARCHAR(200),
+                Hr                    DECIMAL(18, 2)
+                    DEFAULT 0												 
             );
 
         CREATE TABLE #stt_billings
@@ -1477,7 +1482,7 @@ INSERT INTO #stt_fringes
         SELECT
                 Cc_Cost_Code.Eor_Id,
                 Cc_Cost_Code.Cost_Code_Id,
-                Cc_Cost_Code.Tk1_Val,
+                Cc_Cost_Code.tk1_val,
                 Cc_Cost_Code.Tk2_Val,
                 Cc_Cost_Code.Tk3_Val,
                 Cc_Cost_Code.Tk4_Val,
@@ -1514,7 +1519,7 @@ INSERT INTO #stt_fringes
                     ON Cc_Cost_Code.Cost_Code_Id = Cc_Cost_Group_Detail.Cost_Code_Id
                        AND Cc_Cost_Code.Eor_Id = Cc_Cost_Group.Eor_Id
                        AND Cc_Cost_Code.Is_Deleted = 0
-                       AND ISNULL((Cc_Cost_Code.Tk1_Val), '') = stt.tk1_val
+                       AND ISNULL((Cc_Cost_Code.tk1_val), '') = stt.tk1_val
                        AND Cc_Cost_Code.Acct_Type = Cc_Cost_Group.Acct_Type
             INNER JOIN
                 CapsPay.Cc_Cat_Type
@@ -1854,7 +1859,8 @@ INSERT INTO #stt_fringes
                                       e.eor_employee_middle_initial
                                   )                                           AS employee_name,
                             (CASE
-                                 WHEN LEN(e.eor_employee_ssn) = 9
+                                 --WHEN LEN(e.eor_employee_ssn) = 9
+                                 WHEN @P_Is_Show_Full_SSN = 0
                                      THEN
                                      CONCAT('xxx-xx-', RIGHT(e.eor_employee_ssn, 4))
                                  ELSE
@@ -2013,7 +2019,7 @@ INSERT INTO #stt_fringes
                             #t            cc
                                 ON cc.Eor_Id = e.ideor
                                    AND cc.Cost_Group_Id = COALESCE(Cl_Project.Cost_Group_Id, Cl_Client.Cost_Group_Id)
-                                   AND ISNULL((cc.Tk1_Val), '') = ISNULL((e.tk1_val), '')
+                                   AND ISNULL((cc.tk1_val), '') = ISNULL((e.tk1_val), '')
 
                         --LEFT JOIN(SELECT     Cc_Cost_Code.eor_id,
                         --                     Cc_Cost_Code.cost_code_id,
@@ -2240,93 +2246,93 @@ INSERT INTO #stt_fringes
                             b.idclient,
                             b.client_name,
                             (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk1_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk1_Name = ''
+                                 WHEN Su_Tracking_Key_Set.tk1_name IS NULL
+                                      OR Su_Tracking_Key_Set.tk1_name = ''
                                      THEN
                                      ''
                                  ELSE
-                                     Su_Tracking_Key_Set.Tk1_Name
+                                     Su_Tracking_Key_Set.tk1_name
                              END
                             )                                                               AS TK1_name,
                             (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk2_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk2_Name = ''
+                                 WHEN Su_Tracking_Key_Set.tk2_name IS NULL
+                                      OR Su_Tracking_Key_Set.tk2_name = ''
                                      THEN
                                      ''
                                  ELSE
-                                     Su_Tracking_Key_Set.Tk2_Name
+                                     Su_Tracking_Key_Set.tk2_name
                              END
                             )                                                               AS TK2_name,
                             (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk3_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk3_Name = ''
+                                 WHEN Su_Tracking_Key_Set.tk3_name IS NULL
+                                      OR Su_Tracking_Key_Set.tk3_name = ''
                                      THEN
                                      ''
                                  ELSE
-                                     Su_Tracking_Key_Set.Tk3_Name
+                                     Su_Tracking_Key_Set.tk3_name
                              END
                             )                                                               AS TK3_name,
                             (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk4_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk4_Name = ''
+                                 WHEN Su_Tracking_Key_Set.tk4_name IS NULL
+                                      OR Su_Tracking_Key_Set.tk4_name = ''
                                      THEN
                                      ''
                                  ELSE
-                                     Su_Tracking_Key_Set.Tk4_Name
+                                     Su_Tracking_Key_Set.tk4_name
                              END
                             )                                                               AS TK4_name,
                             (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk5_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk5_Name = ''
+                                 WHEN Su_Tracking_Key_Set.tk5_name IS NULL
+                                      OR Su_Tracking_Key_Set.tk5_name = ''
                                      THEN
                                      ''
                                  ELSE
-                                     Su_Tracking_Key_Set.Tk5_Name
+                                     Su_Tracking_Key_Set.tk5_name
                              END
                             )                                                               AS TK5_name,
                             (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk6_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk6_Name = ''
+                                 WHEN Su_Tracking_Key_Set.tk6_name IS NULL
+                                      OR Su_Tracking_Key_Set.tk6_name = ''
                                      THEN
                                      ''
                                  ELSE
-                                     Su_Tracking_Key_Set.Tk6_Name
+                                     Su_Tracking_Key_Set.tk6_name
                              END
                             )                                                               AS TK6_name,
                             (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk7_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk7_Name = ''
+                                 WHEN Su_Tracking_Key_Set.tk7_name IS NULL
+                                      OR Su_Tracking_Key_Set.tk7_name = ''
                                      THEN
                                      ''
                                  ELSE
-                                     Su_Tracking_Key_Set.Tk7_Name
+                                     Su_Tracking_Key_Set.tk7_name
                              END
                             )                                                               AS TK7_name,
                             (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk8_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk8_Name = ''
+                                 WHEN Su_Tracking_Key_Set.tk8_name IS NULL
+                                      OR Su_Tracking_Key_Set.tk8_name = ''
                                      THEN
                                      ''
                                  ELSE
-                                     Su_Tracking_Key_Set.Tk8_Name
+                                     Su_Tracking_Key_Set.tk8_name
                              END
                             )                                                               AS TK8_name,
                             (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk9_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk9_Name = ''
+                                 WHEN Su_Tracking_Key_Set.tk9_name IS NULL
+                                      OR Su_Tracking_Key_Set.tk9_name = ''
                                      THEN
                                      ''
                                  ELSE
-                                     Su_Tracking_Key_Set.Tk9_Name
+                                     Su_Tracking_Key_Set.tk9_name
                              END
                             )                                                               AS TK9_name,
                             (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk10_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk10_Name = ''
+                                 WHEN Su_Tracking_Key_Set.tk10_name IS NULL
+                                      OR Su_Tracking_Key_Set.tk10_name = ''
                                      THEN
                                      ''
                                  ELSE
-                                     Su_Tracking_Key_Set.Tk10_Name
+                                     Su_Tracking_Key_Set.tk10_name
                              END
                             )                                                               AS TK10_name,
                             b.proj_name                                                     AS project_name,
@@ -2429,7 +2435,7 @@ INSERT INTO #stt_fringes
                             --	b.union_description AS union_name,
                             Ax_Union_Local.Union_Local_Id,
                             --	ax_union_local.description AS union_name,
-                            Ax_Union_Local.Union_Id                                         AS union_name,
+                            Ax_Union_Local.union_id                                         AS union_name,
                             b.pay_card_is_corp                                              AS is_corp,
                             b.ideor_employee                                                AS ideor_employee,
                             CONCAT(
@@ -2440,7 +2446,8 @@ INSERT INTO #stt_fringes
                             -- 		THEN CONCAT(LEFT(b.eor_employee_ssn,3),'-',SUBSTRING(b.eor_employee_ssn,4,2),'-',RIGHT(b.eor_employee_ssn,4))
                             -- 		ELSE b.eor_employee_ssn END) AS social_security,
                             (CASE
-                                 WHEN LEN(b.eor_employee_ssn) = 9
+                                 --WHEN LEN(e.eor_employee_ssn) = 9
+                                 WHEN @P_Is_Show_Full_SSN = 0
                                      THEN
                                      CONCAT('xxx-xx-', RIGHT(b.eor_employee_ssn, 4))
                                  ELSE
@@ -2603,7 +2610,7 @@ INSERT INTO #stt_fringes
                                                   cc
                                 ON cc.Eor_Id = b.ideor
                                    AND cc.Cost_Group_Id = COALESCE(Cl_Project.Cost_Group_Id, Cl_Client.Cost_Group_Id)
-                                   AND ISNULL((cc.Tk1_Val), '') = ISNULL((b.tk1_val), '')
+                                   AND ISNULL((cc.tk1_val), '') = ISNULL((b.tk1_val), '')
                         LEFT JOIN
                             CapsPay.Cl_Client_Prod_Job_Num
                                 ON Cl_Client_Prod_Job_Num.Client_Prod_Job_Num_Id = b.idclient_prod_job_num
@@ -2779,93 +2786,93 @@ INSERT INTO #stt_fringes
                             f.idclient,
                             f.client_name,
                             (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk1_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk1_Name = ''
+                                 WHEN Su_Tracking_Key_Set.tk1_name IS NULL
+                                      OR Su_Tracking_Key_Set.tk1_name = ''
                                      THEN
                                      ''
                                  ELSE
-                                     Su_Tracking_Key_Set.Tk1_Name
+                                     Su_Tracking_Key_Set.tk1_name
                              END
                             )                                                 AS TK1_name,
                             (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk2_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk2_Name = ''
+                                 WHEN Su_Tracking_Key_Set.tk2_name IS NULL
+                                      OR Su_Tracking_Key_Set.tk2_name = ''
                                      THEN
                                      ''
                                  ELSE
-                                     Su_Tracking_Key_Set.Tk2_Name
+                                     Su_Tracking_Key_Set.tk2_name
                              END
                             )                                                 AS TK2_name,
                             (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk3_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk3_Name = ''
+                                 WHEN Su_Tracking_Key_Set.tk3_name IS NULL
+                                      OR Su_Tracking_Key_Set.tk3_name = ''
                                      THEN
                                      ''
                                  ELSE
-                                     Su_Tracking_Key_Set.Tk3_Name
+                                     Su_Tracking_Key_Set.tk3_name
                              END
                             )                                                 AS TK3_name,
                             (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk4_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk4_Name = ''
+                                 WHEN Su_Tracking_Key_Set.tk4_name IS NULL
+                                      OR Su_Tracking_Key_Set.tk4_name = ''
                                      THEN
                                      ''
                                  ELSE
-                                     Su_Tracking_Key_Set.Tk4_Name
+                                     Su_Tracking_Key_Set.tk4_name
                              END
                             )                                                 AS TK4_name,
                             (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk5_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk5_Name = ''
+                                 WHEN Su_Tracking_Key_Set.tk5_name IS NULL
+                                      OR Su_Tracking_Key_Set.tk5_name = ''
                                      THEN
                                      ''
                                  ELSE
-                                     Su_Tracking_Key_Set.Tk5_Name
+                                     Su_Tracking_Key_Set.tk5_name
                              END
                             )                                                 AS TK5_name,
                             (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk6_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk6_Name = ''
+                                 WHEN Su_Tracking_Key_Set.tk6_name IS NULL
+                                      OR Su_Tracking_Key_Set.tk6_name = ''
                                      THEN
                                      ''
                                  ELSE
-                                     Su_Tracking_Key_Set.Tk6_Name
+                                     Su_Tracking_Key_Set.tk6_name
                              END
                             )                                                 AS TK6_name,
                             (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk7_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk7_Name = ''
+                                 WHEN Su_Tracking_Key_Set.tk7_name IS NULL
+                                      OR Su_Tracking_Key_Set.tk7_name = ''
                                      THEN
                                      ''
                                  ELSE
-                                     Su_Tracking_Key_Set.Tk7_Name
+                                     Su_Tracking_Key_Set.tk7_name
                              END
                             )                                                 AS TK7_name,
                             (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk8_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk8_Name = ''
+                                 WHEN Su_Tracking_Key_Set.tk8_name IS NULL
+                                      OR Su_Tracking_Key_Set.tk8_name = ''
                                      THEN
                                      ''
                                  ELSE
-                                     Su_Tracking_Key_Set.Tk8_Name
+                                     Su_Tracking_Key_Set.tk8_name
                              END
                             )                                                 AS TK8_name,
                             (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk9_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk9_Name = ''
+                                 WHEN Su_Tracking_Key_Set.tk9_name IS NULL
+                                      OR Su_Tracking_Key_Set.tk9_name = ''
                                      THEN
                                      ''
                                  ELSE
-                                     Su_Tracking_Key_Set.Tk9_Name
+                                     Su_Tracking_Key_Set.tk9_name
                              END
                             )                                                 AS TK9_name,
                             (CASE
-                                 WHEN Su_Tracking_Key_Set.Tk10_Name IS NULL
-                                      OR Su_Tracking_Key_Set.Tk10_Name = ''
+                                 WHEN Su_Tracking_Key_Set.tk10_name IS NULL
+                                      OR Su_Tracking_Key_Set.tk10_name = ''
                                      THEN
                                      ''
                                  ELSE
-                                     Su_Tracking_Key_Set.Tk10_Name
+                                     Su_Tracking_Key_Set.tk10_name
                              END
                             )                                                 AS TK10_name,
                             f.proj_name                                       AS project_name,
@@ -2964,7 +2971,7 @@ INSERT INTO #stt_fringes
                             Hg_Schedule_Occupation.Schedule_Occupation_Id,
                             Hg_Schedule_Occupation.Description                AS occupation,
                             Ax_Union_Local.Union_Local_Id,
-                            Ax_Union_Local.Union_Id                           AS union_name,
+                            Ax_Union_Local.union_id                           AS union_name,
                             f.pay_card_is_corp                                AS is_corp,
                             f.ideor_employee                                  AS ideor_employee,
                             CONCAT(
@@ -2972,7 +2979,8 @@ INSERT INTO #stt_fringes
                                       f.eor_employee_middle_initial
                                   )                                           AS employee_name,
                             (CASE
-                                 WHEN LEN(f.eor_employee_ssn) = 9
+                                 --WHEN LEN(e.eor_employee_ssn) = 9
+                                 WHEN @P_Is_Show_Full_SSN = 0
                                      THEN
                                      CONCAT('xxx-xx-', RIGHT(f.eor_employee_ssn, 4))
                                  ELSE
@@ -3130,7 +3138,7 @@ INSERT INTO #stt_fringes
                                                   cc
                                 ON cc.Eor_Id = f.ideor
                                    AND cc.Cost_Group_Id = COALESCE(Cl_Project.Cost_Group_Id, Cl_Client.Cost_Group_Id)
-                                   AND ISNULL((cc.Tk1_Val), '') = ISNULL((f.tk1_val), '')
+                                   AND ISNULL((cc.tk1_val), '') = ISNULL((f.tk1_val), '')
                         LEFT JOIN
                             CapsPay.Cl_Client_Prod_Job_Num
                                 ON Cl_Client_Prod_Job_Num.Client_Prod_Job_Num_Id = f.idclient_prod_job_num
@@ -3174,9 +3182,6 @@ INSERT INTO #stt_fringes
                                             )
                                        )
                                 );
-
-
-
 
         INSERT INTO #tworking
             (
@@ -3562,7 +3567,7 @@ INSERT INTO #stt_fringes
                                 SELECT
                                         Cc_Cost_Code.Eor_Id,
                                         Cc_Cost_Code.Cost_Code_Id,
-                                        Cc_Cost_Code.Tk1_Val,
+                                        Cc_Cost_Code.tk1_val,
                                         Cc_Cost_Code.Tk2_Val,
                                         Cc_Cost_Code.Tk3_Val,
                                         Cc_Cost_Code.Tk4_Val,
@@ -3596,7 +3601,7 @@ INSERT INTO #stt_fringes
                                         CapsPay.Cc_Cost_Code
                                             ON Cc_Cost_Code.Cost_Code_Id = Cc_Cost_Group_Detail.Cost_Code_Id
                                                AND Cc_Cost_Code.Eor_Id = Cc_Cost_Group.Eor_Id
-                                               AND ISNULL((Cc_Cost_Code.Tk1_Val), '') = #stt_batch_billings2.tk1_val
+                                               AND ISNULL((Cc_Cost_Code.tk1_val), '') = #stt_batch_billings2.tk1_val
                                                AND Cc_Cost_Code.Is_Deleted = 0
                                                AND Cc_Cost_Code.Acct_Type = Cc_Cost_Group.Acct_Type
                                     INNER JOIN
@@ -3612,7 +3617,7 @@ INSERT INTO #stt_fringes
                             )                   cc
                                 ON cc.Eor_Id = b.ideor
                                    AND cc.Cost_Group_Id = COALESCE(Cl_Project.Cost_Group_Id, Cl_Client.Cost_Group_Id)
-                                   AND ISNULL((cc.Tk1_Val), '') = ISNULL((b.tk1_val), '')
+                                   AND ISNULL((cc.tk1_val), '') = ISNULL((b.tk1_val), '')
                         LEFT JOIN
                             CapsPay.Cl_Client_Prod_Job_Num
                                 ON Cl_Client_Prod_Job_Num.Client_Prod_Job_Num_Id = b.idclient_prod_job_num
@@ -3990,7 +3995,9 @@ INSERT INTO #stt_fringes
                         logo_path,
                         eor_name,
                         user_name,
-                        parameters
+                        parameters,
+                        Customer,
+                        work_date
                     )
                        SELECT
                            aggregateby,
@@ -4042,7 +4049,6 @@ INSERT INTO #stt_fringes
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
                                + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0) + ISNULL(other2, 0)
-                               + ISNULL(handling_fee, 0)
                               )                                                                                  AS FringeTotal,
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
                                + ISNULL(reimbursable_amount, 0) + ISNULL(fica, 0) + ISNULL(medicare, 0)
@@ -4061,7 +4067,9 @@ INSERT INTO #stt_fringes
                            @V_Logo_Path                                                                          AS logo_path,
                            @V_Eor_Name                                                                           AS eor_name,
                            @V_User_Name,
-                           @V_Param_Str                                                                          AS parameters
+                           @V_Param_Str                                                                          AS parameters,
+                           idclient                                                                              AS Customer,
+                           work_date                                                                             AS work_date
                        FROM
                            #tworking
                        WHERE
@@ -4069,7 +4077,9 @@ INSERT INTO #stt_fringes
                        GROUP BY
                            aggregateby,
                            tk1_name,
-                           tk1_val;
+                           tk1_val,
+                           idclient,
+                           work_date;
 
                 INSERT #tresult
                     (
@@ -4129,7 +4139,9 @@ INSERT INTO #stt_fringes
                         logo_path,
                         eor_name,
                         user_name,
-                        parameters
+                        parameters,
+                        Customer,
+                        work_date
                     )
                        SELECT
                            aggregateby,
@@ -4192,11 +4204,12 @@ INSERT INTO #stt_fringes
                            SUM(ISNULL(handling_fee, 0))                                                          AS handling_fee,
                            SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0))       AS TotalWagesHours,
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)) AS TotalWagesDollars,
-                           SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
-                               + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
-                               + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0) + ISNULL(other2, 0)
-                               + ISNULL(handling_fee, 0)
-                              )                                                                                  AS FringeTotal,
+                           SUM (ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(vacation_paid, 0)
+                                + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0)
+                                + ISNULL(other2, 0)
+                               -- + ISNULL(handling_fee, 0)
+                               )                                                                                 AS FringeTotal,
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
                                + ISNULL(reimbursable_amount, 0) + ISNULL(fica, 0) + ISNULL(medicare, 0)
                                + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0) + ISNULL(other_tax, 0)
@@ -4214,7 +4227,9 @@ INSERT INTO #stt_fringes
                            @V_Logo_Path                                                                          AS logo_path,
                            @V_Eor_Name                                                                           AS eor_name,
                            @V_User_Name,
-                           @V_Param_Str                                                                          AS parameters
+                           @V_Param_Str                                                                          AS parameters,
+                           idclient                                                                              AS Customer,
+                           work_date                                                                             AS work_date
                        FROM
                            #tworking
                        WHERE
@@ -4241,7 +4256,9 @@ INSERT INTO #stt_fringes
                                                  CONCAT('|', tk2_val)
                                          END
                                         )
-                                 );
+                                 ),
+                           idclient,
+                           work_date;
 
                 INSERT #tresult
                     (
@@ -4298,7 +4315,9 @@ INSERT INTO #stt_fringes
                         logo_path,
                         eor_name,
                         user_name,
-                        parameters
+                        parameters,
+                        Customer,
+                        work_date
                     )
                        SELECT
                            aggregateby,
@@ -4372,7 +4391,6 @@ INSERT INTO #stt_fringes
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
                                + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0) + ISNULL(other2, 0)
-                               + ISNULL(handling_fee, 0)
                               )                                                                                  AS FringeTotal,
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
                                + ISNULL(reimbursable_amount, 0) + ISNULL(fica, 0) + ISNULL(medicare, 0)
@@ -4391,7 +4409,9 @@ INSERT INTO #stt_fringes
                            @V_Logo_Path                                                                          AS logo_path,
                            @V_Eor_Name                                                                           AS eor_name,
                            @V_User_Name,
-                           @V_Param_Str                                                                          AS parameters
+                           @V_Param_Str                                                                          AS parameters,
+                           idclient                                                                              AS Customer,
+                           work_date                                                                             AS work_date
                        FROM
                            #tworking
                        WHERE
@@ -4428,7 +4448,9 @@ INSERT INTO #stt_fringes
                                                     CONCAT('|', tk3_val)
                                             END
                                            )
-                                 );
+                                 ),
+                           idclient,
+                           work_date;
 
                 INSERT #tresult
                     (
@@ -4488,7 +4510,9 @@ INSERT INTO #stt_fringes
                         logo_path,
                         eor_name,
                         user_name,
-                        parameters
+                        parameters,
+                        Customer,
+                        work_date
                     )
                        SELECT
                            aggregateby,
@@ -4569,13 +4593,14 @@ INSERT INTO #stt_fringes
                            SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0))       AS TotalWagesHours2,
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
                                + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
-                               + ISNULL(holiday, 0)
+                               + ISNULL(holiday, 0) + ISNULL(reimbursable_amount, 0)
                               )                                                                                  AS TotalWagesDollars2,
-                           SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
-                               + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
-                               + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0) + ISNULL(other2, 0)
-                               + ISNULL(handling_fee, 0)
-                              )                                                                                  AS FringeTotal,
+                           SUM (ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(vacation_paid, 0)
+                                + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0)
+                                + ISNULL(other2, 0)
+                               --+ ISNULL(handling_fee, 0)
+                               )                                                                                 AS FringeTotal,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(other2, 0) + ISNULL(handling_fee, 0)
                               )                                                                                  AS FringeTotal2,
@@ -4596,7 +4621,9 @@ INSERT INTO #stt_fringes
                            @V_Logo_Path                                                                          AS logo_path,
                            @V_Eor_Name                                                                           AS eor_name,
                            @V_User_Name,
-                           @V_Param_Str                                                                          AS parameters
+                           @V_Param_Str                                                                          AS parameters,
+                           idclient                                                                              AS Customer,
+                           work_date                                                                             AS work_date
                        FROM
                            #tworking
                        WHERE
@@ -4643,7 +4670,9 @@ INSERT INTO #stt_fringes
                                                        CONCAT('|', tk4_val)
                                                END
                                               )
-                                 );
+                                 ),
+                           idclient,
+                           work_date;
 
                 INSERT #tresult
                     (
@@ -4703,7 +4732,9 @@ INSERT INTO #stt_fringes
                         logo_path,
                         eor_name,
                         user_name,
-                        parameters
+                        parameters,
+                        Customer,
+                        work_date
                     )
                        SELECT
                            aggregateby,
@@ -4791,13 +4822,14 @@ INSERT INTO #stt_fringes
                            SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0))       AS TotalWagesHours2,
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
                                + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
-                               + ISNULL(holiday, 0)
+                               + ISNULL(holiday, 0) + ISNULL(reimbursable_amount, 0)
                               )                                                                                  AS TotalWagesDollars2,
-                           SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
-                               + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
-                               + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0) + ISNULL(other2, 0)
-                               + ISNULL(handling_fee, 0)
-                              )                                                                                  AS FringeTotal,
+                           SUM (ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(vacation_paid, 0)
+                                + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0)
+                                + ISNULL(other2, 0)
+                               -- + ISNULL(handling_fee, 0)
+                               )                                                                                 AS FringeTotal,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(other2, 0) + ISNULL(handling_fee, 0)
                               )                                                                                  AS FringeTotal2,
@@ -4818,7 +4850,9 @@ INSERT INTO #stt_fringes
                            @V_Logo_Path                                                                          AS logo_path,
                            @V_Eor_Name                                                                           AS eor_name,
                            @V_User_Name,
-                           @V_Param_Str                                                                          AS parameters
+                           @V_Param_Str                                                                          AS parameters,
+                           idclient                                                                              AS Customer,
+                           work_date                                                                             AS work_date
                        FROM
                            #tworking
                        WHERE
@@ -4882,7 +4916,9 @@ INSERT INTO #stt_fringes
                                                              CONCAT('|', tk5_val)
                                                      END
                                                     )
-                                 );
+                                 ),
+                           idclient,
+                           work_date;
 
                 INSERT #tresult
                     (
@@ -4942,7 +4978,9 @@ INSERT INTO #stt_fringes
                         logo_path,
                         eor_name,
                         user_name,
-                        parameters
+                        parameters,
+                        Customer,
+                        work_date
                     )
                        SELECT
                            aggregateby,
@@ -5037,12 +5075,11 @@ INSERT INTO #stt_fringes
                            SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0))       AS TotalWagesHours2,
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
                                + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
-                               + ISNULL(holiday, 0)
+                               + ISNULL(holiday, 0) + ISNULL(reimbursable_amount, 0)
                               )                                                                                  AS TotalWagesDollars2,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
                                + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0) + ISNULL(other2, 0)
-                               + ISNULL(handling_fee, 0)
                               )                                                                                  AS FringeTotal,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(other2, 0) + ISNULL(handling_fee, 0)
@@ -5064,7 +5101,9 @@ INSERT INTO #stt_fringes
                            @V_Logo_Path                                                                          AS logo_path,
                            @V_Eor_Name                                                                           AS eor_name,
                            @V_User_Name,
-                           @V_Param_Str                                                                          AS parameters
+                           @V_Param_Str                                                                          AS parameters,
+                           idclient                                                                              AS Customer,
+                           work_date                                                                             AS work_date
                        FROM
                            #tworking
                        WHERE
@@ -5138,7 +5177,9 @@ INSERT INTO #stt_fringes
                                                                 CONCAT('|', tk6_val)
                                                         END
                                                        )
-                                 );
+                                 ),
+                           idclient,
+                           work_date;
 
                 INSERT #tresult
                     (
@@ -5198,7 +5239,9 @@ INSERT INTO #stt_fringes
                         logo_path,
                         eor_name,
                         user_name,
-                        parameters
+                        parameters,
+                        Customer,
+                        work_date
                     )
                        SELECT
                            aggregateby,
@@ -5300,12 +5343,11 @@ INSERT INTO #stt_fringes
                            SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0))       AS TotalWagesHours2,
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
                                + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
-                               + ISNULL(holiday, 0)
+                               + ISNULL(holiday, 0) + ISNULL(reimbursable_amount, 0)
                               )                                                                                  AS TotalWagesDollars2,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
                                + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0) + ISNULL(other2, 0)
-                               + ISNULL(handling_fee, 0)
                               )                                                                                  AS FringeTotal,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(other2, 0) + ISNULL(handling_fee, 0)
@@ -5327,7 +5369,9 @@ INSERT INTO #stt_fringes
                            @V_Logo_Path                                                                          AS logo_path,
                            @V_Eor_Name                                                                           AS eor_name,
                            @V_User_Name,
-                           @V_Param_Str                                                                          AS parameters
+                           @V_Param_Str                                                                          AS parameters,
+                           idclient                                                                              AS Customer,
+                           work_date                                                                             AS work_date
                        FROM
                            #tworking
                        WHERE
@@ -5411,7 +5455,9 @@ INSERT INTO #stt_fringes
                                                                     CONCAT('|', tk7_val)
                                                             END
                                                            )
-                                     );
+                                     ),
+                           idclient,
+                           work_date;
 
                 INSERT #tresult
                     (
@@ -5471,7 +5517,9 @@ INSERT INTO #stt_fringes
                         logo_path,
                         eor_name,
                         user_name,
-                        parameters
+                        parameters,
+                        Customer,
+                        work_date
                     )
                        SELECT
                            aggregateby,
@@ -5581,12 +5629,11 @@ INSERT INTO #stt_fringes
                            SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0))       AS TotalWagesHours2,
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
                                + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
-                               + ISNULL(holiday, 0)
+                               + ISNULL(holiday, 0) + ISNULL(reimbursable_amount, 0)
                               )                                                                                  AS TotalWagesDollars2,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
                                + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0) + ISNULL(other2, 0)
-                               + ISNULL(handling_fee, 0)
                               )                                                                                  AS FringeTotal,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(other2, 0) + ISNULL(handling_fee, 0)
@@ -5608,7 +5655,9 @@ INSERT INTO #stt_fringes
                            @V_Logo_Path                                                                          AS logo_path,
                            @V_Eor_Name                                                                           AS eor_name,
                            @V_User_Name,
-                           @V_Param_Str                                                                          AS parameters
+                           @V_Param_Str                                                                          AS parameters,
+                           idclient                                                                              AS Customer,
+                           work_date                                                                             AS work_date
                        FROM
                            #tworking
                        WHERE
@@ -5696,7 +5745,9 @@ INSERT INTO #stt_fringes
                                                                    CONCAT('|', tk8_val)
                                                            END
                                                           )
-                                 );
+                                 ),
+                           idclient,
+                           work_date;
 
                 INSERT #tresult
                     (
@@ -5756,7 +5807,9 @@ INSERT INTO #stt_fringes
                         logo_path,
                         eor_name,
                         user_name,
-                        parameters
+                        parameters,
+                        Customer,
+                        work_date
                     )
                        SELECT
                            aggregateby,
@@ -5873,12 +5926,11 @@ INSERT INTO #stt_fringes
                            SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0))       AS TotalWagesHours2,
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
                                + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
-                               + ISNULL(holiday, 0)
+                               + ISNULL(holiday, 0) + ISNULL(reimbursable_amount, 0)
                               )                                                                                  AS TotalWagesDollars2,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
                                + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0) + ISNULL(other2, 0)
-                               + ISNULL(handling_fee, 0)
                               )                                                                                  AS FringeTotal,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(other2, 0) + ISNULL(handling_fee, 0)
@@ -5900,7 +5952,9 @@ INSERT INTO #stt_fringes
                            @V_Logo_Path                                                                          AS logo_path,
                            @V_Eor_Name                                                                           AS eor_name,
                            @V_User_Name,
-                           @V_Param_Str                                                                          AS parameters
+                           @V_Param_Str                                                                          AS parameters,
+                           idclient                                                                              AS Customer,
+                           work_date                                                                             AS work_date
                        FROM
                            #tworking
                        WHERE
@@ -6006,7 +6060,9 @@ INSERT INTO #stt_fringes
                                                                         CONCAT('|', tk9_val)
                                                                 END
                                                                )
-                                   );
+                                   ),
+                           idclient,
+                           work_date;
 
                 INSERT #tresult
                     (
@@ -6066,7 +6122,9 @@ INSERT INTO #stt_fringes
                         logo_path,
                         eor_name,
                         user_name,
-                        parameters
+                        parameters,
+                        Customer,
+                        work_date
                     )
                        SELECT
                            aggregateby,
@@ -6190,12 +6248,11 @@ INSERT INTO #stt_fringes
                            SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0))       AS TotalWagesHours2,
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
                                + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
-                               + ISNULL(holiday, 0)
+                               + ISNULL(holiday, 0) + ISNULL(reimbursable_amount, 0)
                               )                                                                                  AS TotalWagesDollars2,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
                                + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0) + ISNULL(other2, 0)
-                               + ISNULL(handling_fee, 0)
                               )                                                                                  AS FringeTotal,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(other2, 0) + ISNULL(handling_fee, 0)
@@ -6217,7 +6274,9 @@ INSERT INTO #stt_fringes
                            @V_Logo_Path                                                                          AS logo_path,
                            @V_Eor_Name                                                                           AS eor_name,
                            @V_User_Name,
-                           @V_Param_Str                                                                          AS parameters
+                           @V_Param_Str                                                                          AS parameters,
+                           idclient                                                                              AS Customer,
+                           work_date                                                                             AS work_date
                        FROM
                            #tworking
                        WHERE
@@ -6333,9 +6392,131 @@ INSERT INTO #stt_fringes
                                                                            CONCAT('|', tk10_val)
                                                                    END
                                                                   )
-                                   );
+                                   ),
+                           idclient,
+                           work_date;
 
+		DROP TABLE IF EXISTS #tmp_Exempt_Cal;
+                SELECT
+                        zz.Invoice_Num     AS [Invoice Number],
+                        TRIM(emas.SSN)     AS eor_employee_ssn,
+                        zz.Work_Start_Date AS Work_date,
+                        SUM(hr)            [Hours]
+                INTO
+                        #tmp_Exempt_Cal
+                FROM
+                        (
+                            SELECT
+                                    inv.Invoice_Num,
+                                    paysht.Eor_Employee_Id,
+                                    tcg.Work_State,
+                                    tcg.Work_Start_Date,
+                                    SUM(   CASE
+                                               WHEN pty.Description LIKE '%COMMISSION%'
+                                                   THEN
+                                                   tcg.G_Gross
+                                               ELSE
+                                                   0
+                                           END
+                                       ) c,
+                                    SUM(   CASE
+                                               WHEN pty.Description NOT LIKE '%COMMISSION%'
+                                                   THEN
+                                                   tcg.G_Gross
+                                               ELSE
+                                                   0
+                                           END
+                                       ) g,
+                                    SUM(   CASE
+                                               WHEN pty.is_worked_hours = 1
+                                                    AND igrp.Eor_Id = 1
+                                                    AND sch.Is_Exempt_Ind = 1
+                                                   THEN
+                                                   tcg.G_Hours * 8
+                                               WHEN pty.is_worked_hours = 1
+                                                    AND igrp.Eor_Id = 1
+                                                    AND sch.Is_Exempt_Ind = 0
+                                                   THEN
+                                                   tcg.G_Hours
+                                               WHEN pty.is_worked_hours = 1
+                                                    AND igrp.Eor_Id = 3
+                                                   THEN
+                                                   tcg.G_Hours * 8
+                                               ELSE
+                                                   0
+                                           END
+                                       ) hr
+                            FROM
+                                    CapsPay.Pr_Invoice             inv
+                                INNER JOIN
+                                    CapsPay.Pr_Invoice_Group       igrp
+                                        ON inv.Invoice_Group_Id = igrp.Invoice_Group_Id
+                                INNER JOIN
+                                    CapsPay.Ps_Pay_Sheet           paysht
+                                        ON igrp.Invoice_Group_Id = paysht.Invoice_Group_Id
+                                           AND igrp.Is_Deleted = 0
+                                           AND igrp.Is_Error = 0
+                                           --and igrp.Is_Sent_To_Accounting = 1  
+                                           AND paysht.Is_Deleted = 0
+                                INNER JOIN
+                                    CapsPay.Tc_Timecard_Header     hed
+                                        ON paysht.Pay_Sheet_Id = hed.Pay_Sheet_Id
+                                           AND hed.Is_Deleted = 0
+                                INNER JOIN
+                                    CapsPay.vw_Tc_Timecard_Gross   tcg
+                                        ON hed.Timecard_Header_Id = tcg.Timecard_Header_Id
+                                           AND tcg.Is_Deleted = 0
+                                INNER JOIN
+                                    CapsPay.Pr_Pay_Type            pty
+                                        ON tcg.Pay_Type_Id = pty.Pay_Type_Id
+                                           AND pty.Is_Expense != 1
+                                           AND pty.Is_Deleted = 0
+                                INNER JOIN
+                                    CapsPay.Hg_Schedule_Occupation occ
+                                        ON tcg.Schedule_Occupation_Id = occ.Schedule_Occupation_Id
+                                INNER JOIN
+                                    CapsPay.Hg_Schedule            sch
+                                        ON occ.Schedule_Id = sch.Schedule_Id
+                            WHERE
+                                    inv.Invoice_Num IN
+                                        (
+                                            SELECT DISTINCT
+                                                   invoice_number
+                                            FROM
+                                                   #tresult
+                                        )
+                            GROUP BY
+                                    paysht.Eor_Employee_Id,
+                                    tcg.Work_State,
+                                    tcg.Work_Start_Date,
+                                    inv.Invoice_Num
+                        )                              zz
+                    INNER JOIN
+                        CapsPay.Eo_Eor_Employee        emp
+                            ON zz.Eor_Employee_Id = emp.Eor_Employee_Id
+                    INNER JOIN
+                        CapsPay.Eo_Eor_Employee_Master emas
+                            ON emp.Eor_Employee_Master_Id = emas.Eor_Employee_Master_Id
+                GROUP BY
+                        zz.Invoice_Num,
+                        emas.SSN,
+                        zz.Work_Start_Date
+                ORDER BY
+                        zz.Invoice_Num;
 
+                UPDATE
+                        tr
+                SET
+                        tr.Hr = tec.[Hours]
+                FROM
+                        #tmp_Exempt_Cal tec
+                    INNER JOIN
+                        #tresult        tr
+                            ON tec.[Invoice Number] = tr.invoice_number
+                               AND tec.Work_date = tr.work_date_first
+                WHERE
+                        ISNULL(tr.tk2_val, '') <> '';											 
+	
                 IF (
                        @ig_totals_sp_call = 1
                        AND @P_Is_Gtn = 1
@@ -6457,7 +6638,11 @@ INSERT INTO #stt_fringes
                             pc_addr_zip,
                             pc_country,
                             pc_phone,
-                            parameters
+                            parameters,
+                            Customer,
+                            work_date,
+                            Hr
+							  
                         FROM
                             #tresult
                         ORDER BY
@@ -6564,7 +6749,9 @@ INSERT INTO #stt_fringes
                         pc_addr_zip,
                         pc_country,
                         pc_phone,
-                        parameters
+                        parameters,
+                        Customer,
+                        work_date
                     )
                        SELECT
                            aggregateby,
@@ -6638,13 +6825,14 @@ INSERT INTO #stt_fringes
                            SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0))       AS TotalWagesHours2,
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
                                + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0)
-                               + ISNULL(holiday, 0)
+                               + ISNULL(holiday, 0) + ISNULL(reimbursable_amount, 0)
                               )                                                                                  AS TotalWagesDollars2,
-                           SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
-                               + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
-                               + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0) + ISNULL(other2, 0)
-                               + ISNULL(handling_fee, 0)
-                              )                                                                                  AS FringeTotal,
+                           SUM (ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
+                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(vacation_paid, 0)
+                                + ISNULL(vacation, 0) + ISNULL(holiday_paid, 0) + ISNULL(holiday, 0)
+                                + ISNULL(other2, 0)
+                               -- + ISNULL(handling_fee, 0)
+                               )                                                                                 AS FringeTotal,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(other2, 0) + ISNULL(handling_fee, 0)
                               )                                                                                  AS FringeTotal2,
@@ -6694,7 +6882,9 @@ INSERT INTO #stt_fringes
                            pc_addr_zip,
                            pc_country,
                            pc_phone,
-                           @V_Param_Str                                                                          AS parameters
+                           @V_Param_Str                                                                          AS parameters,
+                           idclient                                                                              AS Customer,
+                           work_date                                                                             AS work_date
                        FROM
                            #tworking
                        GROUP BY
@@ -6754,7 +6944,130 @@ INSERT INTO #stt_fringes
                            pc_addr_state,
                            pc_addr_zip,
                            pc_country,
-                           pc_phone;
+                           pc_phone,
+                           idclient,
+                           work_date;
+                           
+         DROP TABLE IF EXISTS #tmp_Exempt_Cal1;
+                SELECT
+                        zz.Invoice_Num     AS [Invoice Number],
+                        TRIM(emas.SSN)     AS eor_employee_ssn,
+                        zz.Work_Start_Date AS Work_date,
+                        SUM(hr)            [Hours]
+                INTO
+                        #tmp_Exempt_Cal1
+                FROM
+                        (
+                            SELECT
+                                    inv.Invoice_Num,
+                                    paysht.Eor_Employee_Id,
+                                    tcg.Work_State,
+                                    tcg.Work_Start_Date,
+                                    SUM(   CASE
+                                               WHEN pty.Description LIKE '%COMMISSION%'
+                                                   THEN
+                                                   tcg.G_Gross
+                                               ELSE
+                                                   0
+                                           END
+                                       ) c,
+                                    SUM(   CASE
+                                               WHEN pty.Description NOT LIKE '%COMMISSION%'
+                                                   THEN
+                                                   tcg.G_Gross
+                                               ELSE
+                                                   0
+                                           END
+                                       ) g,
+                                    SUM(   CASE
+                                               WHEN pty.is_worked_hours = 1
+                                                    AND igrp.Eor_Id = 1
+                                                    AND sch.Is_Exempt_Ind = 1
+                                                   THEN
+                                                   tcg.G_Hours * 8
+                                               WHEN pty.is_worked_hours = 1
+                                                    AND igrp.Eor_Id = 1
+                                                    AND sch.Is_Exempt_Ind = 0
+                                                   THEN
+                                                   tcg.G_Hours
+                                               WHEN pty.is_worked_hours = 1
+                                                    AND igrp.Eor_Id = 3
+                                                   THEN
+                                                   tcg.G_Hours * 8
+                                               ELSE
+                                                   0
+                                           END
+                                       ) hr
+                            FROM
+                                    CapsPay.Pr_Invoice             inv
+                                INNER JOIN
+                                    CapsPay.Pr_Invoice_Group       igrp
+                                        ON inv.Invoice_Group_Id = igrp.Invoice_Group_Id
+                                INNER JOIN
+                                    CapsPay.Ps_Pay_Sheet           paysht
+                                        ON igrp.Invoice_Group_Id = paysht.Invoice_Group_Id
+                                           AND igrp.Is_Deleted = 0
+                                           AND igrp.Is_Error = 0
+                                           --and igrp.Is_Sent_To_Accounting = 1  
+                                           AND paysht.Is_Deleted = 0
+                                INNER JOIN
+                                    CapsPay.Tc_Timecard_Header     hed
+                                        ON paysht.Pay_Sheet_Id = hed.Pay_Sheet_Id
+                                           AND hed.Is_Deleted = 0
+                                INNER JOIN
+                                    CapsPay.vw_Tc_Timecard_Gross   tcg
+                                        ON hed.Timecard_Header_Id = tcg.Timecard_Header_Id
+                                           AND tcg.Is_Deleted = 0
+                                INNER JOIN
+                                    CapsPay.Pr_Pay_Type            pty
+                                        ON tcg.Pay_Type_Id = pty.Pay_Type_Id
+                                           AND pty.Is_Expense != 1
+                                           AND pty.Is_Deleted = 0
+                                INNER JOIN
+                                    CapsPay.Hg_Schedule_Occupation occ
+                                        ON tcg.Schedule_Occupation_Id = occ.Schedule_Occupation_Id
+                                INNER JOIN
+                                    CapsPay.Hg_Schedule            sch
+                                        ON occ.Schedule_Id = sch.Schedule_Id
+                            WHERE
+                                    inv.Invoice_Num IN
+                                        (
+                                            SELECT DISTINCT
+                                                   invoice_number
+                                            FROM
+                                                   #tresult
+                                        )
+                            GROUP BY
+                                    paysht.Eor_Employee_Id,
+                                    tcg.Work_State,
+                                    tcg.Work_Start_Date,
+                                    inv.Invoice_Num
+                        )                              zz
+                    INNER JOIN
+                        CapsPay.Eo_Eor_Employee        emp
+                            ON zz.Eor_Employee_Id = emp.Eor_Employee_Id
+                    INNER JOIN
+                        CapsPay.Eo_Eor_Employee_Master emas
+                            ON emp.Eor_Employee_Master_Id = emas.Eor_Employee_Master_Id
+                GROUP BY
+                        zz.Invoice_Num,
+                        emas.SSN,
+                        zz.Work_Start_Date
+                ORDER BY
+                        zz.Invoice_Num;
+
+                UPDATE
+                        tr
+                SET
+                        tr.Hr = tec.[Hours]
+                FROM
+                        #tmp_Exempt_Cal1 tec
+                    INNER JOIN
+                        #tresult         tr
+                            ON tec.[Invoice Number] = tr.invoice_number
+                               AND tec.Work_date = tr.work_date_first
+                WHERE
+                        ISNULL(tr.tk2_val, '') <> '';
 
 
                 IF (
@@ -6788,15 +7101,18 @@ INSERT INTO #stt_fringes
                                 RETURN;
 
                                 SELECT
-                                    ISNULL(tk1_val, '')                    AS [Shoot Id],
-                                    ISNULL(tk2_val, '')                    AS [Budget Code],
-                                    ISNULL(client_name, '')                AS [Client Name],
-                                    ISNULL(project_name, '')               AS [Project Name],
-                                    ISNULL(job_number, '')                 AS [CPJN Number],
-                                    invoice_date                           AS [Invoice Date],
-                                    ISNULL(invoice_number, '')             AS [Invoice #],
-                                    work_date_first                        AS [Work Date First],
-                                    work_date_last                         AS [Work Date last],
+                                    ISNULL(tk1_val, '')           AS [Budget Code],
+                                    ISNULL(tk2_val, '')           AS [Shoot ID],
+                                    ISNULL(Customer, '')          AS [Customer #],
+                                    ISNULL(client_name, '')       AS [Client Name],
+                                    ISNULL(invoice_number, '')    AS [Invoice #],
+                                    ISNULL(invoice_date, '')      AS [Invoice Date],
+                                    ISNULL(ccustprdno, '')        AS [CPJN (Project#)],
+                                    ISNULL(cprddesc, '')          AS [CPJN Description],
+                                    ISNULL(project_name, '')      AS [Project Name],
+                                    ISNULL(employee_name, '')     AS [EE Name],
+                                    ISNULL(social_security, '')   AS [SSN (last 4)],
+                                    work_date                     AS [Work date],
                                     ISNULL(
                                               IIF(
                                                   REPLACE(occupation, '(', ' -') LIKE '% -%'
@@ -6806,15 +7122,12 @@ INSERT INTO #stt_fringes
                                                                CHARINDEX(' -', REPLACE(occupation, '(', '-'))
                                                            ),
                                                   occupation), ''
-                                          )                                AS Occupation,
-                                    ISNULL(employee_name, '')              AS [Employee Name],
-                                    ISNULL(social_security, '')            AS [Full SSN],
-                                    ISNULL(totalwageshours, 0)             AS [Hours],
-                                    ISNULL(totalwagesdollars, 0)           AS [Total Wages],
-                                    ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0)
-                                    + ISNULL(wc, 0) + ISNULL(other_tax, 0) AS [Total taxes],
-                                    ISNULL(handling_fee, 0)                AS [Total Handling Fees],
-                                    ISNULL(linetotal, 0)                   AS [Total]
+                                          )                       AS Occupation,
+                                    ISNULL(Hr, 0)    			  AS [Hours],
+                                    ISNULL(totalwagesdollars2, 0) AS [Total Wages],
+                                    ISNULL(fringetotal, 0)        AS [Total taxes],
+                                    ISNULL(handling_fee, 0)       AS [Handling Fees],
+                                    ISNULL(linetotal, 0)          AS [Total]
                                 FROM
                                     #tresult
                                 ORDER BY
@@ -6826,30 +7139,30 @@ INSERT INTO #stt_fringes
                             END;
                         ELSE
                             SELECT
-                                ISNULL(tk1_val, '')          AS [Shoot Id],
-                                ISNULL(tk2_val, '')          AS [Budget Code],
-                                ISNULL(client_name, '')      AS [Client Name],
-                                ISNULL(project_name, '')     AS [Project Name],
-                                ISNULL(job_number, '')       AS [CPJN Number],
-                                invoice_date                 AS [Invoice Date],
-                                ISNULL(invoice_number, '')   AS [Invoice #],
-                                work_date_first              AS [Work Date First],
-                                work_date_last               AS [Work Date last],
+                                ISNULL(tk1_val, '')           AS [Budget Code],
+                                ISNULL(tk2_val, '')           AS [Shoot ID],
+                                ISNULL(Customer, '')          AS [Customer #],
+                                ISNULL(client_name, '')       AS [Client Name],
+                                ISNULL(invoice_number, '')    AS [Invoice #],
+                                ISNULL(invoice_date, '')      AS [Invoice Date],
+                                ISNULL(ccustprdno, '')        AS [CPJN (Project#)],
+                                ISNULL(cprddesc, '')          AS [CPJN Description],
+                                ISNULL(project_name, '')      AS [Project Name],
+                                ISNULL(employee_name, '')     AS [EE Name],
+                                ISNULL(social_security, '')   AS [SSN (last 4)],
+                                ISNULL(work_date, '')         AS [Work date],
                                 ISNULL(
                                           IIF(
                                               REPLACE(occupation, '(', ' -') LIKE '% -%'
                                               OR occupation LIKE '%- %',
                                               SUBSTRING(occupation, 0, CHARINDEX(' -', REPLACE(occupation, '(', '-'))),
                                               occupation), ''
-                                      )                      AS Occupation,
-                                ISNULL(employee_name, '')    AS [Employee Name],
-                                ISNULL(social_security, '')  AS [Full SSN],
-                                ISNULL(totalwageshours, 0)   AS [Hours],
-                                ISNULL(totalwagesdollars, 0) AS [Total Wages],
-                                ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
-                                + ISNULL(other_tax, 0)       AS [Total taxes],
-                                ISNULL(handling_fee, 0)      AS [Total Handling Fees],
-                                ISNULL(linetotal, 0)         AS [Total]
+                                      )                       AS Occupation,
+                                ISNULL(Hr, 0)    			  AS [Hours],
+                                ISNULL(totalwagesdollars2, 0) AS [Total Wages],
+                                ISNULL(fringetotal, 0)        AS [Total taxes],
+                                ISNULL(handling_fee, 0)       AS [Handling Fees],
+                                ISNULL(linetotal, 0)          AS [Total]
                             FROM
                                 #tresult
                             ORDER BY
