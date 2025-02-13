@@ -333,7 +333,8 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 				|| request.getRequestURL().toString().contains("/projectLocationController/UpdateProjectLocation")
 				|| request.getRequestURL().toString().contains("/fmsController/")
 				|| request.getRequestURL().toString().contains("/externalController/")
-		        || request.getRequestURL().toString().contains("/testController/")) {
+		        || request.getRequestURL().toString().contains("/testController/")
+				|| request.getRequestURL().toString().contains("/kafkaController/")) {
 
 			String authHeader = request.getHeader("Authorization");
 			Date date = null;

@@ -19,6 +19,7 @@ import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dao.projects.ProjectLocationDao;
+import com.capspay.dao.security.RedisDAO;
 import com.capspay.dao.security.UserDao;
 import com.capspay.dao.setup.ContractUnionScheduleOccupationDao;
 import com.capspay.dao.setup.UnionDao;
@@ -425,6 +426,9 @@ public class ExternalController extends ErrorHandlingController {
 
     @Autowired
     EmployeeOnboardingService employeeOnboardingService;
+
+    @Autowired
+    RedisDAO redisDAO;
 
     @RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -5348,7 +5352,6 @@ public class ExternalController extends ErrorHandlingController {
             }
 
             resultUnions = unionService.getAllUnionsByParams(filter, rowCount, startIndex);
-
             if (resultUnions.isEmpty()) {
                 throw new Exception("No Union found for this combination");
             }

@@ -7,6 +7,7 @@ import com.capspay.dao.client.ClientCoordinatorDao;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.projects.BatchDao;
+import com.capspay.dao.security.RedisDAO;
 import com.capspay.dao.security.UserDao;
 import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dao.timecard.HourTimecardDao;
@@ -21,6 +22,8 @@ import com.capspay.dto.projects.BatchGrossDefaultDetailDto;
 import com.capspay.dto.projects.BatchGrossDefaultHeaderDto;
 import com.capspay.dto.projects.BatchGrossDefaultsDto;
 import com.capspay.dto.projects.BatchLastUpdatedByDto;
+import com.capspay.dto.rules.OtRuleDto;
+import com.capspay.dto.setup.UnionDto;
 import com.capspay.dto.timecard.BatchFileUploadDto;
 import com.capspay.dto.timecard.TimecardDiffTotalDto;
 import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
@@ -134,6 +137,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 
 	@Autowired
 	private HourTimecardDao hourTimecardDao;
+
+	@Autowired
+	RedisDAO redisDAO;
 	
 	@Override
 	public List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType, final Integer isClientUser, final Integer userId) throws Exception {
