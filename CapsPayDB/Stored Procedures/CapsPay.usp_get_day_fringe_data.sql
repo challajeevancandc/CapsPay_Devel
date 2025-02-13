@@ -7,48 +7,73 @@ AS
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
       SET NOCOUNT ON;
 
-      SELECT    tcd.g_date AS workDate,
-                SUM(tcf.fringe_amount) AS fringeAmount,
-                tcf.multiplier_code,
-				tcf.fr_fringe_line_id,
-                tch.timecard_header_id AS timecardHeaderId
-      FROM      CapsPay.Tc_Fringe tcf
-      JOIN      CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcf.timecard_header_id
-                                                  AND tch.is_deleted = 0
-      JOIN      CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcf.timecard_day_id
-                                               AND tcd.is_deleted = 0
-      JOIN      CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
-                                           AND ps.is_deleted = 0
-      JOIN      CapsPay.Pr_Invoice_Group invg ON invg.invoice_group_id = ps.invoice_group_id
-                                                 AND invg.is_deleted = 0
-      JOIN      CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
-                                       AND pb.is_deleted = 0
-      JOIN      CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
-                                           AND proj.is_deleted = 0
-      JOIN      CapsPay.Cl_Client cl ON cl.client_id = proj.client_id
-                                        AND cl.is_deleted = 0
-      JOIN      CapsPay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
-                                               AND emp.is_deleted = 0
-      LEFT JOIN CapsPay.Tc_Timecard_Header tchadj ON tchadj.timecard_header_adjusted_from_id = tch.timecard_header_id
-                                                     AND tchadj.is_deleted = 0
-      LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-                                                              AND tcha.is_deleted = 0
-      WHERE     tcf.is_deleted = 0
-                AND (invg.is_checks_printed = 1)
-                AND tcd.g_date = @P_WorkDate
-                AND tch.eor_employee_id = (SELECT TOP 1 eor_employee_id
-                                           FROM   CapsPay.Tc_Timecard_Header
-                                           WHERE  timecard_header_id = @P_Timecard_Header_Id)
-                AND cl.client_id = @P_Client_Id
-                AND tcf.fr_fringe_line_id = @P_Fringe_Line_Id
-                AND tch.timecard_header_id != @P_Timecard_Header_Id
-                AND tchadj.timecard_header_id IS NULL
-                AND isnull(tcha.is_negative_adjustment, 0) = 0
-      GROUP     BY
-        tcd.g_date,
-        tcf.multiplier_code,
-		tcf.fr_fringe_line_id,
-        tch.timecard_header_id
-  END
+    DECLARE @V_Eor_Employee_Id INT;
+    DECLARE @V_Batch_Id BIGINT;
+    DECLARE @V_Client_Id INT;
 
-GO 
+    SELECT
+        @V_Eor_Employee_Id = tch.Eor_Employee_Id,
+        @V_Batch_Id        = tch.Batch_Id
+    FROM
+        CapsPay.Tc_Timecard_Header tch
+    WHERE
+        tch.Timecard_Header_Id = @P_Timecard_Header_Id;
+
+
+    SELECT
+            @V_Client_Id = proj.Client_Id
+    FROM
+            CapsPay.Pa_Batch   pb
+        JOIN
+            CapsPay.Cl_Project proj
+                ON proj.Project_Id = pb.Project_Id
+                   AND proj.Is_Deleted = 0
+    WHERE
+            pb.Batch_Id = @V_Batch_Id;
+
+    SELECT
+            SUM(tcf.Fringe_Amount) AS fringeAmount
+    FROM
+            CapsPay.Ps_Pay_Sheet                  ps
+        JOIN
+            CapsPay.Pr_Invoice_Group              ig
+                ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
+                   AND ig.Is_Deleted = 0
+        JOIN
+            CapsPay.Tc_Timecard_Header            tch
+                ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+                   AND tch.Is_Deleted = 0
+        JOIN
+            CapsPay.Tc_Fringe                     tcf
+                ON tcf.Timecard_Header_Id = tch.Timecard_Header_Id
+                   AND tcf.Is_Deleted = 0
+        JOIN
+            CapsPay.Tc_Timecard_Day               tcd
+                ON tcd.Timecard_Day_Id = tcf.Timecard_Day_Id
+                   AND tcd.Is_Deleted = 0
+        LEFT JOIN
+            CapsPay.Tc_Timecard_Header_Adjustment tcha
+                ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
+                   AND tcha.Is_Deleted = 0
+    WHERE
+            ps.Eor_Employee_Id = @V_Eor_Employee_Id
+            AND ig.Client_Id = @V_Client_Id
+            AND tch.Timecard_Header_Id != @P_Timecard_Header_Id
+            AND ps.Is_Deleted = 0
+            AND ISNULL(ig.Is_Checks_Printed, 0) = 1
+            AND tcd.G_Date = @P_WorkDate
+            AND tcf.Fr_Fringe_Line_Id = @P_Fringe_Line_Id
+            AND ISNULL(tcha.Is_Negative_Adjustment, 0) = 0
+            AND NOT EXISTS
+        (
+            SELECT
+                1
+            FROM
+                CapsPay.Tc_Timecard_Header tchadj
+            WHERE
+                tchadj.Is_Deleted = 0
+                AND tchadj.Timecard_Header_Adjusted_From_Id = tch.Timecard_Header_Id
+        );
+END;
+
+GO
