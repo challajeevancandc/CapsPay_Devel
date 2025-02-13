@@ -58,7 +58,7 @@ public interface FringeDao {
 	
 	public Integer saveIdleDayFringes(long timecardHeaderId, Integer userId);
 	
-	public TimecardFringeDayDataDto getFringeDayData(long timecardHeaderId, String workDate, Integer clientId, Integer fringeLineId);
+	public  BigDecimal getFringeDayData(long timecardHeaderId, String workDate, Integer clientId, Integer fringeLineId);
 
 	Integer calculateFringesFor401k(Integer eorEmployeeId, Long timecardHeaderId);
 
