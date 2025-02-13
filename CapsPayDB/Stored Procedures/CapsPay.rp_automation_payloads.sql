@@ -474,7 +474,7 @@ AS
                                                       'Eor ID', ',', 'SSN', ',', 'Employee Status', ',', 'Last Name',
                                                       ',', 'First Name', ',', 'Middle Initial', ',', 'Citizen Status',
                                                       ',', 'Employee TypeId', ',', 'Employee Type', ',',
-                                                      'NRA ExpiryDate', ',', 'Birth Date', ',', 'Eor HireDate', ',',
+                                                      'NRA ExpiryDate', ',', 'Birth Date', ',', 'EOR HireDate', ',',
                                                       'Email', ',', 'Phone1', ',', 'Phone2', ',', 'Source', ',',
                                                       'Is Completed I9 Received', ',', 'Address Line1', ',',
                                                       'Address Line2', ',', 'City', ',', 'State', ',', 'Country', ',',
@@ -1439,7 +1439,7 @@ AS
                             BEGIN
                                 SELECT
                                     CONCAT(
-                                              'PayLoad Type', ',', 'EOR Id', ',', 'SSN', ',', ',', 'Employee Status',
+                                              'PayLoad Type', ',', 'EOR Id', ',', 'SSN', ',','Employee Status',
                                               ',', 'Last Name', ',', 'First Name', ',', 'Middle Initial', ',',
                                               'Citizen Status', ',', 'Employee TypeId', ',', 'Employee Type', ',',
                                               'Nra ExpiryDate', ',', 'Birth Date', ',', 'EOR HireDate', ',', 'Email',
@@ -1447,7 +1447,7 @@ AS
                                               'IsCompleted I9Received', ',', 'Address Line1', ',', 'Address Line2',
                                               ',', 'City', ',', 'State', ',', 'Country', ',', 'Zip', ',',
                                               'IsReview Required', ',', 'Is Skipped', ',', 'IsValid Signature', ',',
-                                              'Filing Status', ',', 'Extra Withholding', 'IsMultiple Jobs', ',',
+                                              'Filing Status', ',', 'Extra Withholding',',' ,'IsMultiple Jobs', ',',
                                               'Dependent Amounts', ',', 'Other Income', ',', 'Deductions', ',',
                                               'IsFwt Exempt', ',', 'Exempt Expiry', ',', 'Update User', ',',
                                               'IsLOI Received', ',', 'IsLOI Signature', ',', 'IsIRS Received', ',',
