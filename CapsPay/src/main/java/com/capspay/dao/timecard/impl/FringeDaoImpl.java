@@ -259,9 +259,9 @@ public class FringeDaoImpl implements FringeDao {
 		return sessionTemplate.selectOne("fringeSqlMap.checkTimecardIsErrored", timecardHeaderId);
 	}
 	
-	public TimecardFringeDayDataDto getFringeDayData(long timecardHeaderId, String workDate, Integer clientId, Integer fringeLineId) {
+	public BigDecimal getFringeDayData(long timecardHeaderId, String workDate, Integer clientId, Integer fringeLineId) {
 		logger.info("FringeDaoImpl -> getFringeDayData");
-		TimecardFringeDayDataDto result= new TimecardFringeDayDataDto();
+		BigDecimal result = BigDecimal.ZERO;
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("timecardHeaderId",timecardHeaderId);
 		params.put("workDate", workDate);
