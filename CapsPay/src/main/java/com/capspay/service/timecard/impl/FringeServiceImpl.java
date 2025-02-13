@@ -495,16 +495,16 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	public boolean saveTCFringe(FringeRuleDetailDto fringeDetails) {
 
 		if (fringeDetails.getCapDaily() != null && fringeDetails.getCapDaily().compareTo(BigDecimal.ZERO) != 0.00) {
-			BigDecimal fringedata = BigDecimal.ZERO;
+			TimecardFringeDayDataDto fringedata = new TimecardFringeDayDataDto();
 
 				fringedata = fringeDao.getFringeDayData(fringeDetails.getTimecardHeaderId(), fringeDetails.getWorkStartDate(), fringeDetails.getClientId(), fringeDetails.getFringeLineId());
 			
 			if(fringedata != null) {
-				if (fringedata.compareTo(fringeDetails.getCapDaily()) >= 0) {
+				if (fringedata.getFringeAmount() != null && fringedata.getFringeAmount().compareTo(fringeDetails.getCapDaily()) >= 0) {
 					fringeDetails.setFringeAmount(BigDecimal.ZERO);
 				}
 				else {
-					BigDecimal cap= fringeDetails.getCapDaily().subtract(fringedata);
+					BigDecimal cap= fringeDetails.getCapDaily().subtract(fringedata.getFringeAmount());
 					if(cap.compareTo(fringeDetails.getFringeAmount())<=0){
 						fringeDetails.setFringeAmount(cap);
 					}
