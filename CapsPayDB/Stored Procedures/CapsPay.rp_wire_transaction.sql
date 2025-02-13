@@ -27,8 +27,61 @@ CREATE PROCEDURE [CapsPay].[rp_wire_transaction]
 )
 
 AS
+
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+ INSERT INTO CapsPay.API_Log
+    (
+        Method_Name,
+        Step,
+        Msg,
+        Created_On,
+        Created_By
+    )
+    VALUES
+    (   'wire_transaction', 
+        '1',                     
+        CONCAT(
+                  'Parameters:@P_Client_Id |',
+                   @P_Client_Id,
+				  '@P_Project_Id | ',
+                   @P_Project_Id,
+				  '@P_Office |',
+                   @P_Office,
+				  '@P_Invoice_Group_Id_From  | ',
+                   CONVERT(VARCHAR(50),@P_Invoice_Group_Id_From) ,
+				  '@P_Invoice_Group_Id_To|',
+                    CONVERT(VARCHAR(50),@P_Invoice_Group_Id_To),
+				  '@P_Invoice_From | ',
+                   CONVERT(VARCHAR(50),@P_Invoice_From),
+				  '@P_Invoice_To |',
+                   CONVERT(VARCHAR(50),@P_Invoice_To),
+				  '@P_Batch_From| ',
+                    CONVERT(VARCHAR(50),@P_Batch_From),
+				  '@P_Batch_To|',
+                    CONVERT(VARCHAR(50),@P_Batch_To),
+				  '@P_Ssn_From | ',
+                   @P_Ssn_From,
+				  '@P_Ssn_To |',
+                   @P_Ssn_To,
+				  '@P_Invoice_Date_From | ',
+                   CONVERT(VARCHAR(50),@P_Invoice_Date_From),
+				   '@P_Invoice_Date_To | ',
+                   CONVERT(VARCHAR(50),@P_Invoice_Date_To),
+                   CONVERT(VARCHAR(50),@P_Check_Date_From),
+				  '@P_Check_Date_To |',
+                   CONVERT(VARCHAR(50),@P_Check_Date_To),
+				  '@P_Sortby | ',
+                   CONVERT(VARCHAR(1),@P_Sortby),
+				  '@P_Printparams| ',
+                    CONVERT(VARCHAR(1),@P_Printparams),
+				  '@P_Is_Gtn_Process |',
+                   CONVERT(VARCHAR(1),@P_Is_Gtn_Process)
+              ),                      
+        GETDATE(),                    
+        10347                        
+        );
 BEGIN
     DECLARE @V_User_Name VARCHAR(250);
     DECLARE @V_Eor VARCHAR(45);
@@ -40,9 +93,6 @@ BEGIN
     DECLARE @J INT = 0;
     DECLARE @Sql NVARCHAR(MAX);
     DECLARE @V_Param_String VARCHAR(8000);
-
-    --  temp tables and variables
-   -- SET @P_Sortby =IIF(@P_Sortby='Employee','1','2') 
     SET @V_Param_String = '';
 
 	  IF @P_Is_Gtn_Process IS NULL
@@ -295,10 +345,10 @@ BEGIN
               AND ps.Invoice_Group_Id <= @P_Invoice_Group_Id_To
               AND ps.Is_Deleted = 0;
 
+
     END;
     ELSE IF (@P_Is_Gtn_Process = 0)
     BEGIN
-
         INSERT INTO #tmpkeys
         SELECT CONCAT('xxx-xx-', RIGHT(ps.Ssn, 4)) ssn,
                ps.Last_Name,
@@ -446,8 +496,6 @@ BEGIN
               )
               AND ig.Is_Deleted = 0;
 
-
-
     END;
 
 
@@ -485,7 +533,3 @@ BEGIN
              END ;
 
 END;
-
-
-
-
