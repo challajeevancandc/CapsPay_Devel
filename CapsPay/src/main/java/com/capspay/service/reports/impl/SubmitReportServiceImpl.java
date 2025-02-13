@@ -1838,7 +1838,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				String contentDisposition = "attachment";
 				if (requestFrom != null && "btnExportPayrollUploads".equalsIgnoreCase(requestFrom)) {
 					resultFile = new File(environment.getProperty("MOUNT_PATH")+ (eorId!=null && eorId.compareTo(1l)==0? "caps":"pai") +"/CLIENTDISK", invoiceNumber+"."+rptExt);
-					commonDao.saveAPILog("displayReport", "ExportPayrollUploads", "File Path: "+resultFile+" format: "+rptExt,  null);
 					auditRow.setFileExt(rptExt);
 				}else{
 					resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), inputFilename+ ".pdf");
