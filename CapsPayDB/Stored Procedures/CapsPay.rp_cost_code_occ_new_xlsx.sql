@@ -6448,12 +6448,8 @@ INSERT INTO #stt_fringes
                             tk7_val,
                             tk8_val,
                             tk9_val,
-                            tk10_val,
-                            IIF(
-                                REPLACE(occupation, '(', ' -') LIKE '% -%'
-                                OR occupation LIKE '%- %',
-                                SUBSTRING(occupation, 0, CHARINDEX(' - ', REPLACE(occupation, '(', '-'))),
-                                occupation)      AS occupation,
+                            tk10_val,                          
+							occupation, 
                             union_name,
                             is_corp,
                             employee_name,
@@ -6663,11 +6659,7 @@ INSERT INTO #stt_fringes
                            tk8_val,
                            tk9_val,
                            tk10_val,
-                           IIF(
-                               REPLACE(occupation, '(', ' -') LIKE '% -%'
-                               OR occupation LIKE '%- %',
-                               SUBSTRING(occupation, 0, CHARINDEX(' -', REPLACE(occupation, '(', '-'))),
-                               occupation)                                                                       AS occupation,
+                           occupation,
                            union_name,
                            MAX(is_corp)                                                                          AS is_corp,
                            ideor_employee,
@@ -6795,11 +6787,7 @@ INSERT INTO #stt_fringes
                            tk8_val,
                            tk9_val,
                            tk10_val,
-                           IIF(
-                               REPLACE(occupation, '(', ' -') LIKE '% -%'
-                               OR occupation LIKE '%- %',
-                               SUBSTRING(occupation, 0, CHARINDEX(' -', REPLACE(occupation, '(', '-'))),
-                               occupation),
+                           occupation,
                            union_name,
                            ideor_employee,
                            employee_name,
@@ -6867,16 +6855,7 @@ INSERT INTO #stt_fringes
                                     ISNULL(employee_name, '')     AS [EE Name],
                                     ISNULL(social_security, '')   AS [SSN (last 4)],
                                     work_date                     AS [Work date],
-                                    ISNULL(
-                                              IIF(
-                                                  REPLACE(occupation, '(', ' -') LIKE '% -%'
-                                                  OR occupation LIKE '%- %',
-                                                  SUBSTRING(
-                                                               occupation, 0,
-                                                               CHARINDEX(' -', REPLACE(occupation, '(', '-'))
-                                                           ),
-                                                  occupation), ''
-                                          )                       AS Occupation,
+                                    ISNULL(occupation,'')         AS Occupation,
                                     ISNULL(totalwageshours, 0)    AS [Hours],
                                     ISNULL(totalwagesdollars2, 0) AS [Total Wages],
                                     ISNULL(fringetotal, 0)        AS [Total taxes],
@@ -6905,13 +6884,7 @@ INSERT INTO #stt_fringes
                                 ISNULL(employee_name, '')     AS [EE Name],
                                 ISNULL(social_security, '')   AS [SSN (last 4)],
                                 ISNULL(work_date, '')         AS [Work date],
-                                ISNULL(
-                                          IIF(
-                                              REPLACE(occupation, '(', ' -') LIKE '% -%'
-                                              OR occupation LIKE '%- %',
-                                              SUBSTRING(occupation, 0, CHARINDEX(' -', REPLACE(occupation, '(', '-'))),
-                                              occupation), ''
-                                      )                       AS Occupation,
+                                ISNULL(occupation,'')		  AS Occupation,
                                 ISNULL(totalwageshours, 0)    AS [Hours],
                                 ISNULL(totalwagesdollars2, 0) AS [Total Wages],
                                 ISNULL(fringetotal, 0)        AS [Total taxes],
