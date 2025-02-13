@@ -96,8 +96,7 @@ AS
                 payrollSourceId                 TINYINT,
 				isBatchDefault 					BIT            NULL,
 				timecardStatus					VARCHAR(100)   NULL,
-				corpName                        VARCHAR(50)   NULL,
-				[source]                          VARCHAR(20)   NULL
+				corpName                        VARCHAR(50)   NULL
             );
 
         --scale rate check for schedule occupation based on effective date
@@ -302,64 +301,7 @@ AS
                         AND tch.Batch_Id = @P_Batch_Id
         --------------------------------------------------------------------------------------
 
-        INSERT INTO #tc_list (
-		        lastName                        ,
-                firstName                       ,
-                ssn                             ,
-                startOfWeek                     ,
-                occupationCode                  ,
-                jobTitle                        ,
-                totalGross                      ,
-                estimatedGross                  ,
-				PaidGross						,
-                timecardType                    ,
-                previousTimecardType            ,
-                batchId                         ,
-                projectEmployeeId               ,
-                occupationId                    ,
-                timecardHeaderId                ,
-                deleted                         ,
-                updateCount                     ,
-                updateUser                      ,
-                isFlagged                       ,
-                checkMemo                       ,
-                batchAdjustedFrom               ,
-                batchAdjustedTo                 ,
-                notes                           ,
-                eorEmployeeId                   ,
-                payFrequency                    ,
-                workPeriod                      ,
-                adjustmentType                  ,
-                voidType                        ,
-                unions                          ,
-                offsetRecordCount               ,
-                batchType                       ,
-                isChecksPrinted                 ,
-                batchStatus                     ,
-                invoiceGroupId                  ,
-                isScaleRateExists               ,
-                effectiveScaleRateMessage       ,
-                detail_type                     ,
-                clientEmployeeId                ,
-                workLocation                    ,
-                isDoNotReCalculateEmployerTaxes ,
-                isDoNotReCalculateEmployeeTaxes ,
-                isDoNotReCalculateWorkersComp   ,
-                isDoNotReCalculateHandlingFees  ,
-                isReduceFWT                     ,
-                isReduceSWT                     ,
-                isResidentAddress               ,
-                isFederalStateW4s               ,
-                isForceMTFRefund                ,
-                isForceGarnRefund               ,
-                adjustmentReason                ,
-                isErrored                       ,
-                payrollSourceId                 ,
-				isBatchDefault 					,
-				timecardStatus					,
-				corpName                        ,
-				[source]                          
-		)
+        INSERT INTO #tc_list
                     SELECT  DISTINCT
                             cl_emp.Last_Name                                                                           AS lastName,
                             cl_emp.First_Name                                                                          AS firstName,
@@ -516,8 +458,7 @@ AS
 							IIF(ISNULL(tch.status,0)=0,'',IIF(tch.Status=1,'QUEUE',
 							IIF(tch.Status=2,'RUNNING', IIF(tch.Status=3,'PROCESSED',
 							IIF(tch.Status=4,'ERRORED',''))))) AS status,
-							ISNULL(eorcorp.corp_name,'') AS corpName,
-							tch.source AS source
+							ISNULL(eorcorp.corp_name,'') AS corpName
                     --INTO            #tc_list
                     FROM
                             CapsPay.Tc_Timecard_Header            tch
@@ -642,64 +583,7 @@ AS
                             AND IIF(@payroll_source = 10 AND ISNULL(tch.Is_Calc_Error, 0) = 0,
                                 1,
                                 IIF(@payroll_source != 10, 1, 0))         = 1;
-        INSERT INTO #tc_list(
-		        lastName                        ,
-                firstName                       ,
-                ssn                             ,
-                startOfWeek                     ,
-                occupationCode                  ,
-                jobTitle                        ,
-                totalGross                      ,
-                estimatedGross                  ,
-				PaidGross						,
-                timecardType                    ,
-                previousTimecardType            ,
-                batchId                         ,
-                projectEmployeeId               ,
-                occupationId                    ,
-                timecardHeaderId                ,
-                deleted                         ,
-                updateCount                     ,
-                updateUser                      ,
-                isFlagged                       ,
-                checkMemo                       ,
-                batchAdjustedFrom               ,
-                batchAdjustedTo                 ,
-                notes                           ,
-                eorEmployeeId                   ,
-                payFrequency                    ,
-                workPeriod                      ,
-                adjustmentType                  ,
-                voidType                        ,
-                unions                          ,
-                offsetRecordCount               ,
-                batchType                       ,
-                isChecksPrinted                 ,
-                batchStatus                     ,
-                invoiceGroupId                  ,
-                isScaleRateExists               ,
-                effectiveScaleRateMessage       ,
-                detail_type                     ,
-                clientEmployeeId                ,
-                workLocation                    ,
-                isDoNotReCalculateEmployerTaxes ,
-                isDoNotReCalculateEmployeeTaxes ,
-                isDoNotReCalculateWorkersComp   ,
-                isDoNotReCalculateHandlingFees  ,
-                isReduceFWT                     ,
-                isReduceSWT                     ,
-                isResidentAddress               ,
-                isFederalStateW4s               ,
-                isForceMTFRefund                ,
-                isForceGarnRefund               ,
-                adjustmentReason                ,
-                isErrored                       ,
-                payrollSourceId                 ,
-				isBatchDefault 					,
-				timecardStatus					,
-				corpName                        ,
-				[source]                          
-		)
+        INSERT INTO #tc_list
                     SELECT  DISTINCT
                             ISNULL(cl_emp.Last_Name, '')                                                               AS lastName,
                             ISNULL(cl_emp.First_Name, '')                                                              AS firstName,
@@ -860,8 +744,7 @@ AS
 							IIF(ISNULL(tch.status,0)=0,'',IIF(tch.Status=1,'QUEUE',
 							IIF(tch.Status=2,'Running', IIF(tch.Status=3,'Processed',
 							IIF(tch.Status=4,'Errored',''))))) AS status,
-							ISNULL(eorcorp.corp_name,'') AS corpName,
-							tch.source AS source
+							ISNULL(eorcorp.corp_name,'') AS corpName
                     FROM
                             CapsPay.Tc_Timecard_Header            tch
                         LEFT JOIN
@@ -998,64 +881,7 @@ AS
         EXEC sp_executesql
             @Sql;
 
-        INSERT INTO #tmp_results(
-		        lastName                        ,
-                firstName                       ,
-                ssn                             ,
-                startOfWeek                     ,
-                occupationCode                  ,
-                jobTitle                        ,
-                totalGross                      ,
-                estimatedGross                  ,
-				PaidGross						,
-                timecardType                    ,
-                previousTimecardType            ,
-                batchId                         ,
-                projectEmployeeId               ,
-                occupationId                    ,
-                timecardHeaderId                ,
-                deleted                         ,
-                updateCount                     ,
-                updateUser                      ,
-                isFlagged                       ,
-                checkMemo                       ,
-                batchAdjustedFrom               ,
-                batchAdjustedTo                 ,
-                notes                           ,
-                eorEmployeeId                   ,
-                payFrequency                    ,
-                workPeriod                      ,
-                adjustmentType                  ,
-                voidType                        ,
-                unions                          ,
-                offsetRecordCount               ,
-                batchType                       ,
-                isChecksPrinted                 ,
-                batchStatus                     ,
-                invoiceGroupId                  ,
-                isScaleRateExists               ,
-                effectiveScaleRateMessage       ,
-                detail_type                     ,
-                clientEmployeeId                ,
-                workLocation                    ,
-                isDoNotReCalculateEmployerTaxes ,
-                isDoNotReCalculateEmployeeTaxes ,
-                isDoNotReCalculateWorkersComp   ,
-                isDoNotReCalculateHandlingFees  ,
-                isReduceFWT                     ,
-                isReduceSWT                     ,
-                isResidentAddress               ,
-                isFederalStateW4s               ,
-                isForceMTFRefund                ,
-                isForceGarnRefund               ,
-                adjustmentReason                ,
-                isErrored                       ,
-                payrollSourceId                 ,
-				isBatchDefault 					,
-				timecardStatus					,
-				corpName                        ,
-				[source]                          
-		)
+        INSERT INTO #tmp_results
                     SELECT
                         ''          AS lastName,
                         ''          AS firstName,
@@ -1111,8 +937,7 @@ AS
                         0           AS payrollSourceId,
 						0 			AS isBatchDefault,
 						''          AS status,
-						''          AS corpName,
-						''          AS source
+						''          AS corpName
                     FROM
                         #tc_list;
 

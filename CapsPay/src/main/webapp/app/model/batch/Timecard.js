@@ -176,9 +176,6 @@ Ext.define('CapsPay.model.batch.Timecard', {
 	},{
 		name : 'paidGross',
 		type : 'float'
-	},{
-		name : 'source',
-		type : 'string'
 	}]
 
 });

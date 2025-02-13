@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 	defaultDeductionDate : null,
 	batchStatus : null,
 	isNegativeTimeCard : false,
-    source : null,
+
 	onDeductionViewRender : function() {
 		var me = this;
 		if (!Helper.isInternalUser()) {
@@ -134,7 +134,7 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 				me.lookupReference('saveButton').disable();
 				me.lookupReference('deleteButton').disable();
 			} else {
-				if (me.timecardController.isOpen(me.batchStatus) && Permission.isUserAuthorized("PcWorkBatch",null) && me.source!=null && me.source!=undefined && me.source.toLowerCase()!=='capspayone') {
+				if (me.timecardController.isOpen(me.batchStatus) && Permission.isUserAuthorized("PcWorkBatch",null)) {
 					me.lookupReference('saveButton').enable();
 					me.lookupReference('deleteButton').enable();
 				} else {

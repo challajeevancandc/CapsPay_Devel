@@ -2215,7 +2215,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var saveOnlyButton = me.lookupReference('saveOnlyButton');
 		var recalculateFringeButton = me.lookupReference('recalculateFringeButton');
 		var isFinalized = Helper.getInvoiceGroupFinalizeStatusByBatchId(Helper.getBatchId());
-		var reimbersementButton = me.lookupReference('reimbersementButton');
 		if (me.isOpen()) {
 			if (!Helper.isAccrualPayoutBatch(timecardHeaderRecord.get('batchType'))) {
 				computeAndSaveButton.enable();
@@ -2244,12 +2243,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					saveOnlyButton.disable();
 				}
 			}
-		if(timecardHeaderRecord.get('source')!=null && timecardHeaderRecord.get('source')!=undefined && timecardHeaderRecord.get('source').toLowerCase()==='capspayone'){
-			computeAndSaveButton.disable();
-			refreshButton.disable();
-			overrideButton.disable();
-			recalculateFringeButton.disable();
-		}
+	
 		} else {
 			// Don't allow any changes if Batch not in "Open" Status
 			refreshButton.disable();
@@ -5860,7 +5854,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				expDate = me.crewTimecardData.startOfWeek;
 			}
 			expenseViewController.defaultExpenseDate = expDate;
-			expenseViewController.source=me.crewTimecardData.source;
 			// set default expense date
 			expenseViewController.lookupReference('expenseDateField').setValue(expenseViewController.defaultExpenseDate);
 			expenseViewController.lookupReference('locationCombo').setValue(me.crewTimecardData.projectLocationId);
@@ -5897,7 +5890,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				}
 			} else if (me.crewTimecardData.timecardHeaderId > 0) {
 				expenseViewController.getExpenseList(me.crewTimecardData.timecardHeaderId);
-				if (me.isOpen(me.crewTimecardData.batchStatus) && Permission.isUserAuthorized("PcWorkBatch",null) && me.crewTimecardData.source!=null && me.crewTimecardData.source!==undefined && me.crewTimecardData.source.toLowerCase()!=='capspayone') {
+				if (me.isOpen(me.crewTimecardData.batchStatus) && Permission.isUserAuthorized("PcWorkBatch",null)) {
 					expenseViewController.lookupReference('clearButton').enable();
 					expenseViewController.lookupReference('saveButton').enable();
 				} else {
@@ -6218,14 +6211,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			expDate = me.crewTimecardData.startOfWeek;
 		}
 		deductionController.defaultDeductionDate = expDate;
-		deductionController.source=me.crewTimecardData.source;
+
 		if (me.crewTimecardData.timecardHeaderId == null || me.crewTimecardData.timecardHeaderId == 0) {
 			if (me.tempDeductionList.length > 0) {
 				deductionController.getStore('timecardDeductionList').loadData(me.tempDeductionList);
 			}
 		} else if (me.crewTimecardData != null && me.crewTimecardData.timecardHeaderId != null && me.crewTimecardData.timecardHeaderId > 0) {
 			deductionController.getDeductionList(me.crewTimecardData.timecardHeaderId);
-			if (me.isOpen(me.crewTimecardData.batchStatus) && Permission.isUserAuthorized("PcWorkBatch",null) && me.crewTimecardData.source!=null && me.crewTimecardData.source!==undefined && me.crewTimecardData.source.toLowerCase()!=='capspayone') {
+			if (me.isOpen(me.crewTimecardData.batchStatus) && Permission.isUserAuthorized("PcWorkBatch",null)) {
 				deductionController.lookupReference('clearButton').enable();
 				deductionController.lookupReference('saveButton').enable();
 			} else {
