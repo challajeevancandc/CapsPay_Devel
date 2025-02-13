@@ -139,21 +139,21 @@ AS
                 AND
                     (
                         pinp.Payroll_Input_Type LIKE (CASE
-                                                          WHEN @P_Payload_Type = 1
-                                                              THEN
-                                                              '%i9%'
                                                           WHEN @P_Payload_Type = 2
                                                               THEN
-                                                              '%w4%'
+                                                              '%i9%'
                                                           WHEN @P_Payload_Type = 3
                                                               THEN
-                                                              '%w9%'
+                                                              '%w4%'
                                                           WHEN @P_Payload_Type = 4
+                                                              THEN
+                                                              '%w9%'
+                                                          WHEN @P_Payload_Type = 5
                                                               THEN
                                                               '%DD_By_Form%'
                                                       END
                                                      )
-                        OR @P_Payload_Type = 5
+                        OR @P_Payload_Type = 1
                     )
                 AND pinp.Payroll_Input_Type IN (
                                                    'UPDATE_I9_EMPLOYEE', 'updateBatchStatus', 'CREATE_I9_EMPLOYEE',
@@ -333,8 +333,8 @@ AS
                     );
 
                 IF (
-                       @P_Payload_Type = 1
-                       OR @P_Payload_Type = 5
+                       @P_Payload_Type = 2
+                       OR @P_Payload_Type = 1
                    )
                     BEGIN
 
@@ -464,7 +464,7 @@ AS
 
                             END;
 
-                        IF @P_Payload_Type != 5
+                        IF @P_Payload_Type != 1
                             BEGIN
 
                                 IF @P_Report_Format = 'CSV'
@@ -552,8 +552,8 @@ AS
 
                 SET @i = 1;
                 IF (
-                       @P_Payload_Type = 2
-                       OR @P_Payload_Type = 5
+                       @P_Payload_Type = 3
+                       OR @P_Payload_Type = 1
                    )
                     BEGIN
                         WHILE (@i <= @count)
@@ -676,7 +676,7 @@ AS
 
                             END;
 
-                        IF @P_Payload_Type != 5
+                        IF @P_Payload_Type != 1
                             BEGIN
 
                                 IF @P_Report_Format = 'CSV'
@@ -758,8 +758,8 @@ AS
 
                 SET @i = 1;
                 IF (
-                       @P_Payload_Type = 3
-                       OR @P_Payload_Type = 5
+                       @P_Payload_Type = 4
+                       OR @P_Payload_Type = 1
                    )
                     BEGIN
                         WHILE (@i <= @count)
@@ -893,7 +893,7 @@ AS
 
                             END;
 
-                        IF @P_Payload_Type != 5
+                        IF @P_Payload_Type != 1
                             BEGIN
                                 IF @P_Report_Format = 'CSV'
                                     BEGIN
@@ -979,8 +979,8 @@ AS
 
                 SET @i = 1;
                 IF (
-                       @P_Payload_Type = 4
-                       OR @P_Payload_Type = 5
+                       @P_Payload_Type = 5
+                       OR @P_Payload_Type = 1
                    )
                     BEGIN
 
@@ -1072,7 +1072,7 @@ AS
                                 SET @i = @i + 1;
                             END;
 
-                        IF @P_Payload_Type != 5
+                        IF @P_Payload_Type != 1
                             BEGIN
                                 IF @P_Report_Format = 'CSV'
                                     BEGIN
@@ -1132,7 +1132,7 @@ AS
                     END;
 
                 SET @i = 1;
-                IF (@P_Payload_Type = 5)
+                IF (@P_Payload_Type = 1)
                     BEGIN
 
                         DROP TABLE IF EXISTS #All;
