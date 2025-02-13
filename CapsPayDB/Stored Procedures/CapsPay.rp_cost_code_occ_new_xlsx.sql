@@ -1059,7 +1059,7 @@ insert into #stt_earnings
 				ON earnings.idinvoice_group=ig.Invoice_Group_Id
 			WHERE	(ig.Eor_Id=3 OR (earnings.occ_description LIKE '%exempt%' AND earnings.occ_description NOT LIKE '%non-exempt%'))
 			AND		earnings.pay_units>	=-1 
-			AND		earnings.pay_units<=-1
+			AND		earnings.pay_units<=1
 
         --CREATE INDEX Ix_stt_earnings_idpay_card
         --  ON #stt_earnings (idpay_card)
