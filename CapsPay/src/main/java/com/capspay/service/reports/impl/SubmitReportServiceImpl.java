@@ -1864,7 +1864,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					resultFile=new File("InvalidFile");
 					ReportEvent reportError = new ReportEvent("'" + inputFilename + "' Invalid FileName/Path", new DateTime(), new DateTime());
 					reportEvents.add(reportError);
-						}
+					commonDao.saveAPILog("displayReport", "Invalid FileName/Path/0KB", "FileName: "+resultFile+" File exists: "+resultFile.exists()+" Able to read: "+resultFile.canRead()+" File length: "+ resultFile.length(),  null);
+				}
 			}
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
@@ -3705,6 +3706,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				File reportFile = displayReport(map.get("REPORT_NAME").toString(), job.getUserId(), job.getInvoiceNumber(), job.getRequestFrom(), job.getEorId(), response, rptExt);
 				if("InvalidFile".equals(reportFile.getName())){
 					invalidInvoices.add(job.getInvoiceNumber());
+					commonDao.saveAPILog("SubmitReportServiceImpl", "exportReportToClientDisk", "InvalidFile in exportReportToClientDisk : " + reportFile.getName(), job.getUserId() + "");
 					continue;
 				}
 				File clientAuditReportFile = null;
