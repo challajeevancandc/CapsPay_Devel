@@ -3762,7 +3762,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 								if(reportFile.exists()){
 									Files.copy(reportFile.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING);
 								}else{
-									commonDao.saveAPILog("SubmitReportServiceImpl", "exportReportToClientDisk", "reportFile not found in exportReportToClientDisk : " + reportFile.getName(), job.getUserId() + "");
 									invalidInvoices.add(job.getInvoiceNumber());
 								}
 							} else {
@@ -4182,7 +4181,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					rptExt = isDiskFormatAvailable(printJobDto.getClientId(),printJobDto.getProjectId());
 					resultFile = new File(environment.getProperty("MOUNT_PATH") + (printJobDto.getEorId() ==1? "caps":"pai")+"/CLIENTDISK", printJobDto.getInvoiceNumber() + "."+rptExt);
 					if(!resultFile.exists()){
-						commonDao.saveAPILog("SubmitReportServiceImpl", "getFilesByInvoiceIds", "reportFile not found in getFilesByInvoiceIds : " + resultFile.getName(), printJobDto.getUserId() + "");
 						invalidInvoices.add(printJobDto.getInvoiceNumber());
 					}
 				} else {
