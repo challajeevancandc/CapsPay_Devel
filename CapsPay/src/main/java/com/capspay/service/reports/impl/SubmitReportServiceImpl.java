@@ -3756,7 +3756,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						} else {
 
 							if ("btnExportPayrollUploads".equalsIgnoreCase(job.getRequestFrom())) {
-								File file=new File(dir.getCanonicalPath() + File.separator + invoice + ".csv");
+								File file=new File(dir.getCanonicalPath() + File.separator + invoice + "."+rptExt);
 								if(reportFile.exists()){
 									Files.copy(reportFile.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING);
 								}else{
@@ -3852,7 +3852,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						message.append("\n\t ").append(attachementDto.getFileName());
 					} else {
 						if ("btnExportPayrollUploads".equalsIgnoreCase(job.getRequestFrom())) {
-							attachementDto.setFileName(invoiceList.get(0) + ".csv");
+							attachementDto.setFileName(invoiceList.get(0) + "."+rptExt);
 						} else {
 							attachementDto.setFileName(invoiceList.get(0) + ".pdf");
 						}
