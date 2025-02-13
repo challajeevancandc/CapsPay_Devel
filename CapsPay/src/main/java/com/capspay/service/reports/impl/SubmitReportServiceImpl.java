@@ -1830,6 +1830,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					response.setHeader("Content-Disposition", "inline; filename=\"error.pdf\"");
 					resultFile=new File("InvalidFile");
 					ReportEvent reportError = new ReportEvent("'" + inputFilename + "' Invalid FileName/Path", new DateTime(), new DateTime());
+					commonDao.saveAPILog("displayReport", "Invalid FileName/Path/0KB", "FileName: "+resultFile+" File exists: "+resultFile.exists()+" Able to read: "+resultFile.canRead()+" File length: "+ resultFile.length(),  null);
 					reportEvents.add(reportError);
 						}
 			}
@@ -3647,6 +3648,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			if (map != null && !map.isEmpty()) {
 				File reportFile = displayReport(map.get("REPORT_NAME").toString(), job.getUserId(), job.getInvoiceNumber(), job.getRequestFrom(), job.getEorId(), response);
 				if("InvalidFile".equals(reportFile.getName())){
+					commonDao.saveAPILog("SubmitReportServiceImpl", "exportReportToClientDisk", "InvalidFile in exportReportToClientDisk : " + reportFile.getName(), job.getUserId() + "");
 					invalidInvoices.add(job.getInvoiceNumber());
 					continue;
 				}
