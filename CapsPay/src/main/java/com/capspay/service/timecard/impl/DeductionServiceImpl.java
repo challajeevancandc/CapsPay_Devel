@@ -108,7 +108,7 @@ public class DeductionServiceImpl extends ConcurrencyControllServiceUtility impl
 		//Notes validation check
 		String notes=CommonUtil.nullCheck(timecardDeductionDto.getNote());
 		if(notes.length()>255){
-			throw new Exception("Note length should not exceed 255 characters");
+			throw new Exception("Notes length should not exceed 255 characters");
 		}
 		
 		// Save or Update deduction
