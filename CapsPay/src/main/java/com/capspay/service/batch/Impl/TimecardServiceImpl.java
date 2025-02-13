@@ -1442,8 +1442,21 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		for(List<Map<String, Object>> list : headerWiseList) {
 			Map<String, Object> res  = new LinkedHashMap<String, Object>();
 			Object tcHeaderId = list!=null && !list.isEmpty()? list.get(0).get("timecardHeaderId"):null;
+			List<Map<String, Object>> finalList = (List<Map<String, Object>>) list.get(0).get("htgPayCodeDetails");
+			Object laborTotal = list!=null && !list.isEmpty()? finalList.get(0).get("laborTotal"):null;
+			Object nonLaborTotal = list!=null && !list.isEmpty()? finalList.get(0).get("nonLaborTotal"):null;
+			Object grandTotal = list!=null && !list.isEmpty()? finalList.get(0).get("grandTotal"):null;
 			res.put("timecardHeaderId", tcHeaderId);
+			res.put("laborTotal", laborTotal);
+			res.put("nonLaborTotal", nonLaborTotal);
+			res.put("grandTotal", grandTotal);
 			for(Map<String, Object> ls :list) {
+				List<Map<String, Object>> htgList = (List<Map<String, Object>>) ls.get("htgPayCodeDetails");
+				for(Map<String, Object> htgLs :htgList) {
+					htgLs.remove("laborTotal");
+					htgLs.remove("nonLaborTotal");
+					htgLs.remove("grandTotal");
+				}
 				ls.remove("timecardHeaderId");
 			}
 			res.put("timecardDayDetails", list);
