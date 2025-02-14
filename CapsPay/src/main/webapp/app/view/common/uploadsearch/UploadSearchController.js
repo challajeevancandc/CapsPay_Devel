@@ -53,12 +53,12 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 		}
 
 		// Check if the total size of all files exceeds 500 MB
-		if (totalFileSize > 500) {
-			Helper.showMessage('Error', 'The total size of all selected files exceeds the 500 MB limit.', null, Ext.MessageBox.ERROR);
-			filefield.setRawValue(""); // Clear the input field
-			filefield.fileInputEl.dom.value = ''; // Manually reset the file input to trigger the change event again
-			return;
-		}
+		// if (totalFileSize > 500) {
+		// 	Helper.showMessage('Error', 'The total size of all selected files exceeds the 500 MB limit.', null, Ext.MessageBox.ERROR);
+		// 	filefield.setRawValue(""); // Clear the input field
+		// 	filefield.fileInputEl.dom.value = ''; // Manually reset the file input to trigger the change event again
+		// 	return;
+		// }
         var importGrid = me.lookupReference('uploadSearchGrid');
 		var impStore = importGrid.getStore();
 		impStore.files=files;
