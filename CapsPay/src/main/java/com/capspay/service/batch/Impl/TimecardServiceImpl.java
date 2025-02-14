@@ -1442,23 +1442,33 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		for(List<Map<String, Object>> list : headerWiseList) {
 			Map<String, Object> res  = new LinkedHashMap<String, Object>();
 			Object tcHeaderId = list!=null && !list.isEmpty()? list.get(0).get("timecardHeaderId"):null;
-			List<Map<String, Object>> finalList = (List<Map<String, Object>>) list.get(0).get("htgPayCodeDetails");
-			Object laborTotal = list!=null && !list.isEmpty()? finalList.get(0).get("laborTotal"):null;
-			Object nonLaborTotal = list!=null && !list.isEmpty()? finalList.get(0).get("nonLaborTotal"):null;
-			Object grandTotal = list!=null && !list.isEmpty()? finalList.get(0).get("grandTotal"):null;
+			List<Map<String, Object>> finalList = list!=null && !list.isEmpty()? (List<Map<String, Object>>) list.get(0).get("htgPayCodeDetails") : null;
+			Object laborTotal = finalList != null && !finalList.isEmpty() ? finalList.get(0).get("laborTotal") : null;
+			Object nonLaborTotal = finalList != null && !finalList.isEmpty() ? finalList.get(0).get("nonLaborTotal") : null;
+			Object grandTotal = finalList != null && !finalList.isEmpty() ? finalList.get(0).get("grandTotal") : null;
 			res.put("timecardHeaderId", tcHeaderId);
 			res.put("laborTotal", laborTotal);
 			res.put("nonLaborTotal", nonLaborTotal);
 			res.put("grandTotal", grandTotal);
-			for(Map<String, Object> ls :list) {
-				List<Map<String, Object>> htgList = (List<Map<String, Object>>) ls.get("htgPayCodeDetails");
-				for(Map<String, Object> htgLs :htgList) {
-					htgLs.remove("laborTotal");
-					htgLs.remove("nonLaborTotal");
-					htgLs.remove("grandTotal");
+			if (list!=null && !list.isEmpty()) {
+				for (Map<String, Object> ls : list) {
+					List<Map<String, Object>> htgList = ls != null && !ls.isEmpty() ? (List<Map<String, Object>>) ls.get("htgPayCodeDetails") : null;
+					if(htgList!=null && !htgList.isEmpty()){
+					for (Map<String, Object> htgLs : htgList) {
+						if (htgLs.containsKey("laborTotal")) {
+							htgLs.remove("laborTotal");
+						}
+						if (htgLs.containsKey("nonLaborTotal")) {
+							htgLs.remove("nonLaborTotal");
+						}
+						if (htgLs.containsKey("grandTotal")) {
+							htgLs.remove("grandTotal");
+						}
+					}
+				    }
+					ls.remove("timecardHeaderId");
 				}
-				ls.remove("timecardHeaderId");
-			}
+		    }
 			res.put("timecardDayDetails", list);
 			res.put("reimbursementDetails", dateWiseExpenseResults);
 			headerWiseResults.add(res);
