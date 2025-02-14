@@ -1,3 +1,5 @@
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 DROP TABLE IF EXISTS #tmp;
 CREATE TABLE #tmp
     (
@@ -34,7 +36,7 @@ CREATE TABLE #details
         Client_Id              INT,
         Project_Id             INT,
         Batch_Id               BIGINT,
-        ssn                    VARCHAR(20),
+        ssn                    VARCHAR(200),
         Eor_Employee_Id        INT,
         Eor_Employee_Master_Id INT
     );
@@ -152,7 +154,7 @@ WHILE (@i <= @count)
         UPDATE
                 t
         SET
-                t.ssn = i9.SSN,
+                t.ssn = LEFT(i9.SSN, 10),
                 t.Eor_Employee_Id = i9.Eor_Employee_Id,
                 t.Eor_Employee_Master_Id = i9.Eor_Employee_Master_Id
         FROM
@@ -183,7 +185,7 @@ WHILE (@i <= @count)
         UPDATE
                 t
         SET
-                t.ssn = ISNULL(t.ssn, i9.SSN),
+                t.ssn = ISNULL(LEFT(t.ssn, 10), LEFT(i9.SSN, 10)),
                 t.Eor_Employee_Id = ISNULL(t.Eor_Employee_Id, i9.Eor_Employee_Id),
                 t.Eor_Employee_Master_Id = ISNULL(t.Eor_Employee_Master_Id, i9.Eor_Employee_Master_Id)
         FROM
@@ -214,7 +216,7 @@ WHILE (@i <= @count)
         UPDATE
                 t
         SET
-                t.ssn = ISNULL(t.ssn, i9.SSN),
+                t.ssn = ISNULL(LEFT(t.ssn, 10), LEFT(i9.SSN, 10)),
                 t.Eor_Employee_Id = ISNULL(t.Eor_Employee_Id, i9.Eor_Employee_Id),
                 t.Eor_Employee_Master_Id = ISNULL(t.Eor_Employee_Master_Id, i9.Eor_Employee_Master_Id)
         FROM
@@ -226,6 +228,7 @@ WHILE (@i <= @count)
         AS (   SELECT
                    @payrroll_input_id     AS Payroll_Input_Id,
                    i9.ssn                 AS SSN,
+				   i9.fedId AS fedId,
                    i9.eorEmployeeId       AS Eor_Employee_Id,
                    i9.eorEmployeeMasterId AS Eor_Employee_Master_Id
                FROM
@@ -240,12 +243,13 @@ WHILE (@i <= @count)
                            (
                                ssn VARCHAR(20) '$.ssn',
                                eorEmployeeId INT '$.eorEmployeeId',
-                               eorEmployeeMasterId INT '$.eorEmployeeMasterId'
+                               eorEmployeeMasterId INT '$.eorEmployeeMasterId',
+							   fedId VARCHAR(20) '$.fedId'
                            ) AS i9)
         UPDATE
                 t
         SET
-                t.ssn = ISNULL(t.ssn, i9.SSN),
+                t.ssn = IIF((t.ssn='' OR (LEN(t.ssn)<9 AND ISNULL(i9.fedId,'')!='')),i9.fedId,COALESCE(LEFT(t.ssn, 10), LEFT(i9.SSN, 10),i9.fedId)),
                 t.Eor_Employee_Id = ISNULL(t.Eor_Employee_Id, i9.Eor_Employee_Id),
                 t.Eor_Employee_Master_Id = ISNULL(t.Eor_Employee_Master_Id, i9.Eor_Employee_Master_Id)
         FROM
@@ -253,7 +257,8 @@ WHILE (@i <= @count)
             JOIN
                 dd       AS i9
                     ON i9.Payroll_Input_Id = t.Payroll_Input_Id;
-        WITH batchstatus
+
+        ;WITH batchstatus
         AS (   SELECT
                    @payrroll_input_id AS Payroll_Input_Id,
                    batchId            AS Batch_Id
@@ -309,17 +314,76 @@ FROM
 WHERE
         t.Eor_Employee_Master_Id IS NULL;
 
+
+
+UPDATE
+        t
+SET
+        t.Eor_Employee_Id = emp.Eor_Employee_Id
+FROM
+        #details                       t
+    JOIN
+        CapsPay.Eo_Eor_Employee_Master empm
+            ON empm.Eor_Employee_Master_Id = t.Eor_Employee_Master_Id
+    JOIN
+        CapsPay.Cl_Client              cl
+            ON cl.Client_Id = t.Client_Id
+    JOIN
+        CapsPay.Eo_Eor_Employee        emp
+            ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id
+               AND cl.Eor_Id = emp.Eor_Id
+    JOIN
+        CapsPay.Payroll_Input          pinp
+            ON t.Payroll_Input_Id = pinp.Payroll_Input_Id
+WHERE
+        t.Eor_Employee_Id IS NULL
+        AND emp.Employee_Type_Id != 2
+        AND pinp.Payroll_Input_Type NOT LIKE '%w9%';
+
+UPDATE
+        t
+SET
+        t.Eor_Employee_Id = emp.Eor_Employee_Id
+FROM
+        #details                       t
+    JOIN
+        CapsPay.Eo_Eor_Employee_Master empm
+            ON empm.Eor_Employee_Master_Id = t.Eor_Employee_Master_Id
+    JOIN
+        CapsPay.Cl_Client              cl
+            ON cl.Client_Id = t.Client_Id
+    JOIN
+        CapsPay.Eo_Eor_Employee        emp
+            ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id
+               AND cl.Eor_Id = emp.Eor_Id
+    JOIN
+        CapsPay.Payroll_Input          pinp
+            ON t.Payroll_Input_Id = pinp.Payroll_Input_Id
+WHERE
+        t.Eor_Employee_Id IS NULL
+        AND emp.Employee_Type_Id = 2
+        AND pinp.Payroll_Input_Type LIKE '%w9%';
+
 UPDATE
         pinp
 SET
         pinp.Client_Id = d.Client_Id,
         pinp.Project_Id = d.Project_Id,
         pinp.Batch_Id = d.Batch_Id,
-        pinp.SSN = d.ssn,
+        pinp.SSN = LEFT(d.ssn, 10),
         pinp.Eor_Employee_Master_Id = d.Eor_Employee_Master_Id,
         pinp.Eor_Employee_Id = d.Eor_Employee_Id
 FROM
-        #details              d
+        #details                       d
     JOIN
-        CapsPay.Payroll_Input pinp
-            ON pinp.Payroll_Input_Id = d.Payroll_Input_Id;
+        CapsPay.Payroll_Input          pinp
+            ON pinp.Payroll_Input_Id = d.Payroll_Input_Id
+WHERE
+        (
+            pinp.Client_Id IS NULL
+            OR pinp.Project_Id IS NULL
+            OR pinp.Batch_Id IS NULL
+            OR pinp.SSN IS NULL
+            OR pinp.Eor_Employee_Master_Id IS NULL
+            OR pinp.Eor_Employee_Id IS NULL
+        );
