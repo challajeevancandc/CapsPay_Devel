@@ -179,14 +179,14 @@ AS
                     AND proj_emp.Project_Id = @V_Project_Id;
 
 
-             UPDATE empd 
+            /* UPDATE empd 
              SET    is_Garnishment_Exists=1
              FROM   #tmp_employee_details empd
                     JOIN capspay.Eo_Eor_Employee_Garnishment empgarn on 
                     empgarn.Eor_Employee_Id=empd.Eor_Employee_Id
                     AND empgarn.Is_Active = 1
                     AND empgarn.Effective_Date <= GETDATE()
-                    AND empgarn.Is_Deleted = 0
+                    AND empgarn.Is_Deleted = 0 */
 
 
 
