@@ -65,7 +65,4 @@ public interface CheckPrintDao {
 
 	void vacationAccrualCalculation(Long invoiceGroupId, Integer updateBy);
 
-	List<Integer> getChecksPrintedInvoiceGroupList(String invoiceGroupId);
-
-
 }
