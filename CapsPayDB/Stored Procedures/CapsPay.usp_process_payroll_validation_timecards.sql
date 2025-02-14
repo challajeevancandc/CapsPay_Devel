@@ -1296,16 +1296,16 @@ BEGIN
 
         INSERT INTO #checkworkStatus
         SELECT DISTINCT
-               su.Work_Status_Desc,
-               su.Work_Status AS WorkStatus
+               su.Work_Status_Desc AS WorkStatus,
+               su.Work_Status AS Statuscode
         FROM CapsPay.Su_Work_Status su WITH (NOLOCK)
             JOIN #timecardday d
                 ON d.unionLocalId = su.Union_Local_Id
         WHERE su.Is_Deleted = 0
         UNION ALL
         SELECT DISTINCT
-               su.Work_Status_Desc,
-               su.Work_Status AS WorkStatus
+               su.Work_Status_Desc AS WorkStatus,
+               su.Work_Status AS Statuscode
         FROM CapsPay.Su_Work_Status su WITH (NOLOCK)
         WHERE su.Is_Deleted = 0
               AND su.Contract_Type_Id = @contract_type_id;
@@ -1347,7 +1347,7 @@ BEGIN
               AND ISNULL(tc.meal2TimeIn, 0) = 0
               AND ISNULL(tc.meal2TimeOut, 0) = 0
               AND ISNULL(tc.travelHours, 0) = 0
-              AND ws.Statuscode != 'work';
+              AND ws.Statuscode != 'WORK';
 
         UPDATE tc
         SET isValidationFailed = 1,
@@ -1368,12 +1368,12 @@ BEGIN
                   guaranteeHours = 0
                   OR guaranteeHours > 24
               )
-              AND ws.Statuscode != 'work';
+              AND ws.Statuscode != 'WORK';
 
         UPDATE tc
         SET isValidationFailed = 1,
             tc.daysourceTable = 'Timecard Day',
-            timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Please Enter valid times')
+            timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Please enter In/Out times for non exempt employees')
         FROM #timecardday tc
             JOIN #checkworkStatus ws
                 ON ws.WorkStatus = tc.workStatus
@@ -1382,7 +1382,7 @@ BEGIN
             JOIN CapsPay.Hg_Schedule sch_occ
                 ON union_val.scheduleId = sch_occ.Schedule_Id
                    AND sch_occ.Is_Deleted = 0
-        WHERE ws.WorkStatus = 'work'
+        WHERE ws.Statuscode = 'WORK'
               AND ISNULL(sch_occ.Is_On_Call_Ind, 0) != 1
               AND ISNULL(sch_occ.Is_Exempt_Ind, 0) != 1
               AND
@@ -1420,12 +1420,10 @@ BEGIN
                                         'on Holidays'
                                     )
         FROM #timecardday tc
+            JOIN #checkworkStatus ws
+                ON ws.WorkStatus = tc.workStatus
         WHERE timecardDayMsgs NOT LIKE '%Invalid workstatus%'
-              AND
-              (
-                  tc.workStatus LIKE '%HOL%'
-                  OR workStatus = 'HNW'
-              )
+              AND ws.Statuscode IN ('HOLPAY','HOLNOPAY','HOL')
               AND NOT EXISTS
         (
             SELECT DISTINCT
@@ -1451,10 +1449,9 @@ BEGIN
             tc.daysourceTable = 'Timecard Day',
             timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'YOU MUST NOT ENTER ANY TIMES ON TRAVEL DAYS')
         FROM #timecardday tc
-        WHERE (
-                  tc.workStatus = 'TRVD'
-                  OR tc.workStatus LIKE '%travel%'
-              )
+            JOIN #checkworkStatus ws
+                ON ws.WorkStatus = tc.workStatus
+        WHERE ws.Statuscode = 'TRVD'
               AND
               (
                   ISNULL(tc.timeIn, 0) != 0
@@ -1476,7 +1473,9 @@ BEGIN
                                     'days '
                                 )
     FROM #timecardday tc
-    WHERE tc.workStatus LIKE '%canc%'
+        JOIN #checkworkStatus ws
+                ON ws.WorkStatus = tc.workStatus
+    WHERE ws.Statuscode =  'CANC'
           AND
           (
               ISNULL(tc.timeIn, 0) != 0
@@ -1501,13 +1500,10 @@ BEGIN
                                     'days '
                                 )
     FROM #timecardday tc
+    JOIN #checkworkStatus ws
+                ON ws.WorkStatus = tc.workStatus
     WHERE tc.workStatus != '7TH AFTER IDLE'
-          AND
-          (
-              tc.workStatus LIKE '%IDLE%'
-              OR tc.workStatus LIKE '%Hol%'
-              OR workStatus = 'HNW'
-          )
+          AND ws.Statuscode IN ('HOLPAY','HOLNOPAY','HOL','IDLE')
           AND
           (
               ISNULL(tc.meal1TimeIn, 0) != 0
