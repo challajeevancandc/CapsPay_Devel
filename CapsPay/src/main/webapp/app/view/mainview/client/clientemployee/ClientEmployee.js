@@ -1,6 +1,6 @@
 /**
  * Main's client - ClientEmployee view
- * 
+ *
  * @author svangara
  */
 
@@ -28,13 +28,10 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployee', {
 		region : 'center',
 		modelName : 'CapsPay.model.client.ClientEmployee',
 		reference : 'clientEmployeeGrid',
-		itemId : 'clientEmployeeGridItemId',
 		enablePaging : {
 			storeName : '{clientEmployeeList}'
 		},
-		viewConfig : {
-			enableTextSelection:true
-		},
+
 		columns : [{
 			xtype : 'rownumberer',
 			minWidth : 50
@@ -58,81 +55,22 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployee', {
 			text : 'Last Name',
 			dataIndex : 'lastName',
 			minWidth : 250,
-			filterField : true,
-			itemId : 'lastName'
+			filterField : true
 		}, {
 			text : 'First Name',
 			dataIndex : 'firstName',
 			minWidth : 250,
-			filterField : true,
-			itemId : 'firstName'
-		},
-			{
-				text : 'Masked SSN',
-				dataIndex : 'maskedSsn',
-				minWidth : 150,
-				filterField : true,
-				itemId : 'maskedSsn',
-				listeners: {
-					mouseover: function (cmp, record, item, index, e, eOpts) {
-						var view1 = this.getView();
-						var cell = e.getTarget(); // The element that triggered the event
-						//get the item id of the column
-
-						// Ensure the event is coming from a cell in the "Masked SSN" column
-						if (Ext.fly(cell).up('td') && Ext.fly(cell).up('td').getAttribute('data-columnid') === this.itemId) {
-							var tip = Ext.create('Ext.tip.ToolTip', {
-								//only hover for Masked SSN Column
-								// The overall target element.
-								target: view1.el,
-								// Each grid row causes its own separate show and hide.
-								style:{
-									backgroundColor: '#1E88E5',
-									color: '#1E88E5',
-									borderColor: 'White',
-									borderStyle: 'solid'
-								},
-								shadow: false,
-								delegate:'td[data-columnid="maskedSsn"]',
-								// Moving within the row should not hide the tip.
-								trackMouse: true,
-								// Render immediately so that tip.body can be referenced prior to the first show.
-								renderTo: Ext.getBody(),
-								// Content for the tooltip.
-								listeners: {
-									// Change content dynamically depending on which element triggered the show.
-									beforeshow: function updateTipBody(tip) {
-										var key = 146;
-										var pos = 0;
-										var ostr = '';
-										var str='';
-										if(view1.getRecord(tip.triggerElement).get('tempSsn')===''){
-											str=view1.getRecord(tip.triggerElement).get('sscn');
-										}else {
-											str=view1.getRecord(tip.triggerElement).get('tempSsn');
-										}
-										if(/^\d+$/.test(view1.getRecord(tip.triggerElement).get('sscn'))){
-												tip.update(str);
-												return;
-										}
-										while (pos < str.length) {
-											ostr = ostr + String.fromCharCode(key ^ str.charCodeAt(pos));
-											pos += 1;
-										}
-										tip.update(ostr);
-									}
-								}
-							});
-						}
-					}
-
-				}
-			}, {
+			filterField : true
+		}, {
+			text : 'SSN',
+			dataIndex : 'ssn',
+			minWidth : 150,
+			filterField : true
+		}, {
 			text : 'Email',
 			dataIndex : 'email',
 			minWidth : 200,
-			filterField : true,
-			itemId: 'email'
+			filterField : true
 		}, {
 			text : 'Corp Ind',
 			dataIndex : 'isCorpInd',
@@ -146,65 +84,9 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployee', {
 			filterField : true
 		}, {
 			text : 'Am Employee Num',
-			dataIndex : 'maskedAmEmployeeNumber',
+			dataIndex : 'amEmployeeNumber',
 			minWidth : 100,
-			itemId: 'maskedAmEmployeeNumber',
-			hidden : true,
-				listeners: {
-					mouseover: function (cmp, record, item, index, e, eOpts) {
-						var view1 = this.getView();
-						var cell = e.getTarget(); // The element that triggered the event
-						//get the item id of the column
-
-						// Ensure the event is coming from a cell in the "Masked SSN" column
-						if (Ext.fly(cell).up('td') && Ext.fly(cell).up('td').getAttribute('data-columnid') === this.itemId) {
-							var tip = Ext.create('Ext.tip.ToolTip', {
-								//only hover for Masked SSN Column
-								// The overall target element.
-								target: view1.el,
-								// Each grid row causes its own separate show and hide.
-								style:{
-									backgroundColor: '#1E88E5',
-									color: '#1E88E5',
-									borderColor: 'White',
-									borderStyle: 'solid'
-								},
-								shadow: false,
-								delegate:'td[data-columnid="maskedAmEmployeeNumber"]',
-								// Moving within the row should not hide the tip.
-								trackMouse: true,
-								// Render immediately so that tip.body can be referenced prior to the first show.
-								renderTo: Ext.getBody(),
-								// Content for the tooltip.
-								listeners: {
-									// Change content dynamically depending on which element triggered the show.
-									beforeshow: function updateTipBody(tip) {
-										var key = 146;
-										var pos = 0;
-										var ostr = '';
-										var str='';
-										if(view1.getRecord(tip.triggerElement).get('amEmployeeNumber')!==null && view1.getRecord(tip.triggerElement).get('amEmployeeNumber')!=='' && view1.getRecord(tip.triggerElement).get('amEmployeeNumber')!==undefined){
-											str=view1.getRecord(tip.triggerElement).get('amEmployeeNumber');
-											if(str!=='' && str!==null && str!==undefined && str.includes('X')){
-												str=view1.getRecord(tip.triggerElement).get('tempAmEmployeeNumber');
-											}
-											while (pos < str.length) {
-												ostr = ostr + String.fromCharCode(key ^ str.charCodeAt(pos));
-												pos += 1;
-											}
-											tip.update(ostr);
-										}else{
-											//hide the tooltip
-											tip.setAutoDestroy(true);
-										}
-										
-									}
-								}
-							});
-						}
-					}
-
-				}
+			hidden : true
 		}],
 		bind : {
 			store : '{clientEmployeeList}'
@@ -227,4 +109,5 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployee', {
 	listeners : {
 		afterrender : 'populateClientEmployeeListBasedUponClient'
 	}
+
 });
