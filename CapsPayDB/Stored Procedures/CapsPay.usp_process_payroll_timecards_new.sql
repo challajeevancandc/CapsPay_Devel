@@ -3186,7 +3186,7 @@ JOIN CapsPay.Em_Project_Employee proj_emp
                    0 AS Is_Fringes_Calced,
                    MAX(CONVERT(INT, isdeleted)) AS Is_Deleted,
                    MAX(updateCount) AS Update_Count,
-                   MAX(updatedOn) AS Updated_On,
+                   NULL AS Updated_On,
                    MAX(updatedBy) AS Updated_By,
                    batchId AS Batch_Id,
                    MAX(projectEmployeeId) AS Project_Employee_Id,
