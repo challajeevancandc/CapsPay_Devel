@@ -99,7 +99,7 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 			// Check if the base file name has all characters matching the regex pattern
 			if (/^[^a-zA-Z0-9_\- .]*$/.test(fileNameWithoutExtension)) {
 				errorShown = true;  // Set the flag when the error popup is shown
-				Helper.showMessage('Error', 'One of the files has only invalid characters. Rename the file with allowed characters and please try again.', Ext.MessageBox.OK, Ext.MessageBox.ERROR);
+				Helper.showMessage('Error', 'All characters of one or more filenames are invalid, please rename these files and try again.', Ext.MessageBox.OK, Ext.MessageBox.ERROR);
 				return;
 			}
 
@@ -113,8 +113,7 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 		if (!errorShown && invalidFileList.length > 0) {
 			// Show validation message if any files have special characters
 			var errorMsg = '<div style="max-height: 300px; overflow-y: auto; font-family: Arial, sans-serif; padding: 10px;">' +
-				'<p><strong>The following files have special characters.</strong> Only A-Z, a-z, 0-9, "_", "-", and "." are allowed.' +
-				' Before uploading, special characters will be removed from the file names. Please review the modified names and click "OK" to proceed:</p>' +
+				'<p><strong>The following files are renamed to remove special characters, please review and click OK to proceed. Note that only A-Z, a-z, 0-9, "_", "-", and "." are allowed in a filename.</strong></p>' +
 				'<ul style="padding-left: 20px; list-style-type: disc;">';
 
 			invalidFileList.forEach(function(file, index) {
