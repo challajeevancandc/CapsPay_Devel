@@ -74,10 +74,6 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 			Helper.showMessage('Warning', 'Please select files before upload', null, Ext.MessageBox.WARNING);
 			return;
 		}
-		//Sorting the files based on the file size
-		var sortedFiles = fileList.sort(function(a, b) {
-			return b.data.file.size - a.data.file.size;
-		});
 		var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
 		var timecardListStore = timecardView.viewModel.data.timecardList.data.items;
 		for(var i=0; i<timecardListStore.length; i++){
@@ -86,72 +82,116 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 				me.onCancelClicked();
 				return;
 			}
-		}				
+		}
+		//Sorting the files based on the file size
+		var sortedFiles = fileList.sort(function(a, b) {
+			return b.data.file.size - a.data.file.size;
+		});
+		var invalidFileList = [];
+		var modifiedFileList = [];
+		var errorShown = false;  // Flag to track if the error popup has been shown
+		// Loop through each file and check for special characters
+		sortedFiles.forEach(function(file) {
+			var regex = /[^a-zA-Z0-9_\- .]/g; // Add the 'g' flag to make the regex global
+			var fileNameWithoutExtension = file.data.fileName.replace(/\.[^/.]+$/, ''); // Remove the file extension
+
+			// Check if the base file name has all characters matching the regex pattern
+			if (/^[^a-zA-Z0-9_\- .]*$/.test(fileNameWithoutExtension)) {
+				errorShown = true;  // Set the flag when the error popup is shown
+				Helper.showMessage('Error', 'All characters of one or more filenames are invalid, please rename these files and try again.', Ext.MessageBox.OK, Ext.MessageBox.ERROR);
+				return;
+			}
+
+			// Check if the fileName contains only characters matching the regex pattern
+			if (regex.test(file.data.fileName)) {
+				invalidFileList.push(file.data.fileName);
+				var modifiedValue = file.data.fileName.replace(regex, ''); // Using replace instead of replaceAll
+				modifiedFileList.push(modifiedValue);
+			}
+		});
+		if (!errorShown && invalidFileList.length > 0) {
+			// Show validation message if any files have special characters
+			var errorMsg = '<div style="max-height: 300px; overflow-y: auto; font-family: Arial, sans-serif; padding: 10px;">' +
+				'<p><strong>The following files are renamed to remove special characters, please review and click OK to proceed. Note that only A-Z, a-z, 0-9, "_", "-", and "." are allowed in a filename.</strong></p>' +
+				'<ul style="padding-left: 20px; list-style-type: disc;">';
+
+			invalidFileList.forEach(function(file, index) {
+				errorMsg += '<li style="margin-bottom: 5px;">' +
+					'<span style="color: red; font-weight: bold;">' + file + '</span>' +
+					'<br>&#10145; <span style="font-weight: bold;">The modified file name is:</span>' +
+					'<span style="color: green; font-weight: bold;">' + modifiedFileList[index] + '</span>' +
+					'</li>';
+			});
+			errorMsg += '</ul></div>';
+
+			Ext.Msg.show({
+				title : 'Info',
+				msg: errorMsg,
+				buttons : Ext.Msg.OKCANCEL,
+				icon : Ext.MessageBox.INFO,
+				closable : false,
+				fn : function(btn) {
+					if (btn == 'ok') {
+						me.uploadFiles(sortedFiles);
+					} else {
+						me.onCancelClicked();
+						return;
+					}
+				}
+			});
+		} else if (!errorShown) {
+			me.uploadFiles(sortedFiles);
+		}
+	},
+
+	uploadFiles : function (sortedFiles) {
+		var me = this;
+		var uploadTimecardBtn = Ext.ComponentQuery.query('#isUploadTimecardBtn')[0];
 		var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+		uploadTimecardBtn.disable();
 		if(!Helper.isClientUser()){
 			Ext.Msg.alert('Info', 'File upload to Studio+ initiated and scheduled to upload in sometime');
 		}
-		uploadTimecardBtn.disable();
-		var regex = /[^a-zA-Z0-9_\- .]/; // Regex to check for special characters
-		var invalidFiles = [];
-
-		// Loop through each file and check for special characters
-		for (var i = 0; i < sortedFiles.length; i++) {
-			if (regex.test(sortedFiles[i].data.fileName)) {
-				invalidFiles.push(sortedFiles[i].data.fileName);
-			}
-		}
-
-
-		if (invalidFiles.length > 0) {
-			// Show validation message if any files have special characters
-			Helper.showMessage('Error', 'The following files have special characters. Only A-Z, a-z, 0-9, "_", "-", and "." are allowed. Please remove them and upload the files again:<br><ul>' + invalidFiles.map(function(file) {return '<li>' + file + '</li>'}).join('')+'</ul>',Ext.MessageBox.OK,null, Ext.MessageBox.WARNING);
-			me.onCancelClicked();
-			uploadTimecardBtn.enable();
-			return;
-		}
-
-		for(var i=0; i<sortedFiles.length; i++){
+		for (var i=0; i<sortedFiles.length; i++) {
 			var xhr = new XMLHttpRequest();
-	        var fd = new FormData();
-	        xhr.open("POST", 'timecardController/uploadReviewTimecardFile', true);
-	      	//xhr.setRequestHeader('Content-Type', 'multipart/form-data');
-	      	//xhr.setRequestHeader('Accept', 'application/json');
-	        fd.append('fileList', sortedFiles[i].data.file);
-	        fd.append('batchId', batchId);
-	        fd.append('createdBy', Helper.getLoginUserId());
-	        fd.append('iteration', i);
-	        xhr.onreadystatechange = function () {
-            try {
-                if ((xhr.readyState === 4 || xhr.readyState === 2) && xhr.status === 200) {						
-                    //handle the answer, in order to detect any server side error
-                    if (xhr.responseText) {
-						var tcReviewLogBtn = Ext.ComponentQuery.query('#tcReviewLogBtn')[0];
-                        var response = Ext.decode(xhr.responseText);
-                        if (response && response.status == "Success") {
-	                     	if(me.uploadTimecardBtn)me.uploadTimecardBtn.disable();
-	                     	if(!Helper.isClientUser())tcReviewLogBtn.show();
-							Ext.MessageBox.hide();
-							//Ext.Msg.alert('Info', response.msg);
-                        }
-                        else if (response && response.status == "Error") {
-							tcReviewLogBtn.show();
-							Ext.MessageBox.hide();
-							Ext.Msg.alert('Info', response.msg);
-                        }	
-                    }
-                } 
-            } catch (e) { 				
-				Ext.MessageBox.hide();
+			var fd = new FormData();
+			xhr.open("POST", 'timecardController/uploadReviewTimecardFile', true);
+			//xhr.setRequestHeader('Content-Type', 'multipart/form-data');
+			//xhr.setRequestHeader('Accept', 'application/json');
+			fd.append('fileList', sortedFiles[i].data.file);
+			fd.append('batchId', batchId);
+			fd.append('createdBy', Helper.getLoginUserId());
+			fd.append('iteration', i);
+			xhr.onreadystatechange = function () {
+				try {
+					if ((xhr.readyState === 4 || xhr.readyState === 2) && xhr.status === 200) {
+						//handle the answer, in order to detect any server side error
+						if (xhr.responseText) {
+							var tcReviewLogBtn = Ext.ComponentQuery.query('#tcReviewLogBtn')[0];
+							var response = Ext.decode(xhr.responseText);
+							if (response && response.status == "Success") {
+								if(me.uploadTimecardBtn)me.uploadTimecardBtn.disable();
+								if(!Helper.isClientUser())tcReviewLogBtn.show();
+								Ext.MessageBox.hide();
+								//Ext.Msg.alert('Info', response.msg);
+							}
+							else if (response && response.status == "Error") {
+								tcReviewLogBtn.show();
+								Ext.MessageBox.hide();
+								Ext.Msg.alert('Info', response.msg);
+							}
+						}
+					}
+				} catch (e) {
+					Ext.MessageBox.hide();
 					Ext.Msg.alert('Status', 'Exception: ' + e.Message);
-			}
-          };
-        // Initiate a multipart/form-data upload
-        xhr.send(fd);	
-	  }
-	  me.onCancelClicked();
+				}
+			};
+			// Initiate a multipart/form-data upload
+			xhr.send(fd);
+		}
+		me.onCancelClicked();
 	},
-	
 	
 	onDecline : function(grid, rowIndex, colIndex){
 		var me = this;
