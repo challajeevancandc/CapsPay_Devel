@@ -951,7 +951,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				if (useOutPath && auditRow.getReportAuditId() != null) {
 					//this.gtnCalculationService.saveReportAuditRow(auditRow);
 					BeanUtils.copyProperties(SubmitReportAuditDto, auditRow);
-					gtnCalculationService.saveSubmitReportAuditRow(SubmitReportAuditDto);
+					reportAudit=gtnCalculationService.saveSubmitReportAuditRow(SubmitReportAuditDto);
 				}
 
 				// TODO: will need to handle user viewerable options.
@@ -1357,7 +1357,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 				if (useOutPath && auditRow.getReportAuditId() != null) {
 					BeanUtils.copyProperties(SubmitReportAuditDto, auditRow);
-					gtnCalculationService.saveSubmitReportAuditRow(SubmitReportAuditDto);
+					reportAudit=gtnCalculationService.saveSubmitReportAuditRow(SubmitReportAuditDto);
 				}
 
 				// TODO: will need to handle user viewerable options.
@@ -1746,7 +1746,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				if (usingOutPath && auditRow.getReportAuditId() != null) {
 					//this.gtnCalculationService.saveReportAuditRow(auditRow);
 					BeanUtils.copyProperties(SubmitReportAuditDto, auditRow);
-					gtnCalculationService.saveSubmitReportAuditRow(SubmitReportAuditDto);
+					reportAudit=gtnCalculationService.saveSubmitReportAuditRow(SubmitReportAuditDto);
 				}
 			}
 			results.put("reportAuditId", auditRow.getReportAuditId() + EMPTY_STRING);
@@ -3756,7 +3756,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						} else {
 
 							if ("btnExportPayrollUploads".equalsIgnoreCase(job.getRequestFrom())) {
-								File file=new File(dir.getCanonicalPath() + File.separator + invoice + ".csv");
+								File file=new File(dir.getCanonicalPath() + File.separator + invoice + "."+rptExt);
 								if(reportFile.exists()){
 									Files.copy(reportFile.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING);
 								}else{
@@ -3852,7 +3852,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						message.append("\n\t ").append(attachementDto.getFileName());
 					} else {
 						if ("btnExportPayrollUploads".equalsIgnoreCase(job.getRequestFrom())) {
-							attachementDto.setFileName(invoiceList.get(0) + ".csv");
+							attachementDto.setFileName(invoiceList.get(0) + "."+rptExt);
 						} else {
 							attachementDto.setFileName(invoiceList.get(0) + ".pdf");
 						}
@@ -4049,7 +4049,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 				if (useOutPath && auditRow.getReportAuditId() != null) {
 					BeanUtils.copyProperties(SubmitReportAuditDto, auditRow);
-					gtnCalculationService.saveSubmitReportAuditRow(SubmitReportAuditDto);
+					reportAudit=gtnCalculationService.saveSubmitReportAuditRow(SubmitReportAuditDto);
 				}
 			}
 			results.put("reportAuditId", auditRow.getReportAuditId() + EMPTY_STRING);
