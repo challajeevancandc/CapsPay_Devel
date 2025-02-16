@@ -17,8 +17,7 @@ IF OBJECT_ID('tempdb..#payrolldata') IS NOT NULL
 DROP TABLE #payrolldata
 IF OBJECT_ID('tempdb..#employeedata') IS NOT NULL
 DROP TABLE #employeedata
-IF OBJECT_ID('tempdb..#finaldata') IS NOT NULL
-DROP TABLE #finaldata
+
 
 create table #payrolldata
 (
@@ -130,10 +129,6 @@ insert into #employeedata (
 )
 exec [Capspay].[rp_nfl_equifax_employee_rpt]
 
---testing
-select * from #payrolldata
-select * from #employeedata
-
 
 -- FINAL QUERY
 
@@ -149,7 +144,6 @@ SELECT
 	,emp.ssn as 'SSN'
 	,emp.PayType
 	,emp.PayRate
---INTO #finaldata
 FROM
 	#employeedata emp
 JOIN #payrolldata payroll ON emp.SSN = payroll.SSN
@@ -161,8 +155,6 @@ IF OBJECT_ID('tempdb..#payrolldata') IS NOT NULL
 DROP TABLE #payrolldata
 IF OBJECT_ID('tempdb..#employeedata') IS NOT NULL
 DROP TABLE #employeedata
-IF OBJECT_ID('tempdb..#finaldata') IS NOT NULL
-DROP TABLE #finaldata
 
 
 End
