@@ -1318,7 +1318,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	public List<ProjectCoordinatorResponse> saveOrUpdateProjectUser(List<SecurityUserDto> projectCoordinatorList) throws Exception {
 		logger.info("ProjectServiceImpl --> saveOrUpdateProjectUser - Entered for project id : "+projectCoordinatorList.get(0).getProjectId());
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		commonDao.saveAPILog(methodName,"saveCoord","ProjectServiceImpl --> saveOrUpdateProjectUser - Entered for project id : "+projectCoordinatorList.get(0).getProjectId(),projectCoordinatorList.get(0).getUpdatedUserId());
+		commonDao.saveAPILog(methodName,"saveCoord","ProjectServiceImpl --> saveOrUpdateProjectUser - Entered for project id : "+projectCoordinatorList.get(0).getProjectId(),projectCoordinatorList.get(0).getUpdateUser()+"");
 		List<ProjectCoordinatorResponse> responseListVo = new ArrayList<ProjectCoordinatorResponse>();
 		Integer projectUserCount = projectDao.getProjectUserCount(projectCoordinatorList.get(0).getProjectId());
 		projectUserCount += 1;
@@ -1351,7 +1351,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			}
 		}
 		for (SecurityUserDto projectUser : projectCoordinatorList) {
-			commonDao.saveAPILog(methodName,"saveCoord","Looping coord for email : "+projectUser.getEmail(),projectCoordinatorList.get(0).getUpdatedUserId());
+			commonDao.saveAPILog(methodName,"saveCoord","Looping coord for email : "+projectUser.getEmail(),projectUser.getUpdateUser()+"");
 			ProjectCoordinatorResponse responseVo = new ProjectCoordinatorResponse();
 			String userId= null;
 			Integer securityUserId = null;
@@ -1492,7 +1492,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				responseVo.setMessage(e.getMessage());
 				responseVo.setEmail(projectUser.getEmail());
 				responseListVo.add(responseVo);
-				commonDao.saveAPILog(methodName,"failed saving coord", "Email :" + projectUser.getEmail() + "failed to save because " + ExceptionUtils.getStackTrace(e),projectUser.getUpdatedUserId());
+				commonDao.saveAPILog(methodName,"failed saving coord", "Email :" + projectUser.getEmail() + "failed to save because " + ExceptionUtils.getStackTrace(e),projectUser.getUpdateUser()+"");
 			}
 		}
 		return responseListVo;

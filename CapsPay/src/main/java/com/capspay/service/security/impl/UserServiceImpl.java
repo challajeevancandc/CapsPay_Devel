@@ -131,7 +131,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 	public SecurityUserDto saveOrUpdateUserRoles(SecurityUserDto securityUserDto) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		logger.info("UserServiceImpl -> saveOrUpdateUserRoles for email : " + securityUserDto.getEmail());
-		commonDao.saveAPILog(methodName,"User roles", "UserServiceImpl -> saveOrUpdateUserRoles for email : " + securityUserDto.getEmail(),securityUserDto.getUpdatedUserId());
+		commonDao.saveAPILog(methodName,"User roles", "UserServiceImpl -> saveOrUpdateUserRoles for email : " + securityUserDto.getEmail(),securityUserDto.getUpdateUser()+"");
 		User user = new User();
 		Integer existingUser = 0;
 		String otp = null;
@@ -139,10 +139,10 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 			if (securityUserDto.getUserId().length() > 0) {
 				existingUser = userDao.checkUniqueUser(securityUserDto.getUserId(), CommonUtil.nullCheck(securityUserDto.getSecurityUserId()));
 				// Duplicate Check
-				if (existingUser > 0 && securityUserDto.getDeleted() != 1 && securityUserDto.getIsResetPwrd() != 1) {
+				if (existingUser > 0 && CommonUtil.nullCheck(securityUserDto.getDeleted()) != 1 && CommonUtil.nullCheck(securityUserDto.getIsResetPwrd()) != 1) {
 					securityUserDto.setMessage("The userid " + securityUserDto.getUserId() + " already exists - cannot have duplicates.");
 					securityUserDto.setUpdateCount(-1);
-					commonDao.saveAPILog(methodName,"duplicate check", "duplicate check for email : " + securityUserDto.getEmail(),securityUserDto.getUpdatedUserId());
+					commonDao.saveAPILog(methodName,"duplicate check", "duplicate check for email : " + securityUserDto.getEmail(),securityUserDto.getUpdateUser()+"");
 					return securityUserDto;
 				}
 			}
@@ -199,7 +199,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 				user.setPwrdHash(PasswordEncryptionService.getSHA512SecurePassword(otp, user.getSalt()));
 				user.setUpdateCount(securityUserDto.getUpdateCount());
 				userDao.resetPassword(user);
-				commonDao.saveAPILog(methodName,"reset", "after resetting passsword for email : " + securityUserDto.getEmail(),securityUserDto.getUpdatedUserId());
+				commonDao.saveAPILog(methodName,"reset", "after resetting passsword for email : " + securityUserDto.getEmail(),securityUserDto.getUpdateUser()+"");
 			} else {
 				// save/Update
 				if (user.getDeleted() != 1) {
@@ -214,11 +214,11 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 //						userDao.updateUser(securityUserDto);
 					}
 					user = userDao.saveOrUpdateUser(user);
-					commonDao.saveAPILog(methodName,"save", "after saving user for email : " + securityUserDto.getEmail(),securityUserDto.getUpdatedUserId());
+					commonDao.saveAPILog(methodName,"save", "after saving user for email : " + securityUserDto.getEmail(),securityUserDto.getUpdateUser()+"");
 				}
 				if (user.getDeleted() != null &&user.getDeleted() == 1) {
 					userDao.deleteUserRoles(user.getSecurityUserId());
-					commonDao.saveAPILog(methodName,"delete", "after deleteing Roles for email : " + securityUserDto.getEmail(),securityUserDto.getUpdatedUserId());
+					commonDao.saveAPILog(methodName,"delete", "after deleteing Roles for email : " + securityUserDto.getEmail(),securityUserDto.getUpdateUser()+"");
 				} else if (securityUserDto.getUserRolesMappingDtoList() != null && !securityUserDto.getUserRolesMappingDtoList().isEmpty()) {
 					for (UserRolesMappingDto userRolesMappingDto : securityUserDto.getUserRolesMappingDtoList()) {
 						UserRolesMapping userRolesMapping = new UserRolesMapping();
@@ -231,7 +231,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 						userRolesMapping.setUpdateDatetime(user.getUpdateDatetime());
 						userRolesMapping.setRoleDeleted(userRolesMappingDto.getDeleted());
 						userRolesMapping = userDao.saveOrUpdateUserRolesMapping(userRolesMapping);
-						commonDao.saveAPILog(methodName,"role mapping", "after role mapping for email : " + securityUserDto.getEmail(),securityUserDto.getUpdatedUserId());
+						commonDao.saveAPILog(methodName,"role mapping", "after role mapping for email : " + securityUserDto.getEmail(),securityUserDto.getUpdateUser()+"");
 					}
 				}
 			}
@@ -239,12 +239,12 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 			if(!securityUserDto.getIsDataMigration()){
 				if (securityUserDto.getIsExternalUser() == 1  && CommonUtil.nullCheck(securityUserDto.getSecurityUserId()) == 0) {
 					sendMailForExternalUser(securityUserDto.getUserId(), securityUserDto.getClientId(), securityUserDto.getProjectId(), securityUserDto.getEmail());
-					commonDao.saveAPILog(methodName,"ext mail", "after sendig external email for email : " + securityUserDto.getEmail(),securityUserDto.getUpdatedUserId());
+					commonDao.saveAPILog(methodName,"ext mail", "after sendig external email for email : " + securityUserDto.getEmail(),securityUserDto.getUpdateUser()+"");
 				}
 				// Sending OTP mail
 				if (otp != null) {
 					sendResetPassword(securityUserDto.getEmail(), ApplicationConstants.EMPTY_STRING, securityUserDto.getUserId(), otp, securityUserDto.getClientId(), securityUserDto.getIsOktaExternal());
-					commonDao.saveAPILog(methodName,"otp mail", "after sendig OTP email for email : " + securityUserDto.getEmail(),securityUserDto.getUpdatedUserId());
+					commonDao.saveAPILog(methodName,"otp mail", "after sendig OTP email for email : " + securityUserDto.getEmail(),securityUserDto.getUpdateUser()+"");
 				}
 			}
 
@@ -253,7 +253,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 			return securityUserDto;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			commonDao.saveAPILog(methodName,"Exception","Adding user roles failed for email : "+securityUserDto.getEmail()+" because " + ExceptionUtils.getStackTrace(e),securityUserDto.getUpdatedUserId());
+			commonDao.saveAPILog(methodName,"Exception","Adding user roles failed for email : "+securityUserDto.getEmail()+" because " + ExceptionUtils.getStackTrace(e),securityUserDto.getUpdateUser()+"");
 			throw e;
 		}
 	}
