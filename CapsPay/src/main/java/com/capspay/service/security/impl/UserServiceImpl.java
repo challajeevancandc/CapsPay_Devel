@@ -136,7 +136,6 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 		Integer existingUser = 0;
 		String otp = null;
 		try {
-			int a = 1/0;
 			if (securityUserDto.getUserId().length() > 0) {
 				existingUser = userDao.checkUniqueUser(securityUserDto.getUserId(), CommonUtil.nullCheck(securityUserDto.getSecurityUserId()));
 				// Duplicate Check
