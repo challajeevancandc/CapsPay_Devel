@@ -1110,7 +1110,7 @@ public class TimecardController extends ErrorHandlingController {
 			Pattern compiledPattern = Pattern.compile(pattern);
 			Matcher matcher = compiledPattern.matcher(fileName);
 			if (matcher.find()) {
-				fileName = fileName.replaceAll("[^a-zA-Z0-9.]", "");
+				fileName = fileName.replaceAll(pattern, "");
 			}
 			final String rndchars = RandomStringUtils.randomAlphanumeric(8);
 			if (fileName.indexOf(".") > 0) {
