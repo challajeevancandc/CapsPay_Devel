@@ -946,7 +946,7 @@ INSERT INTO #taccrual2
         LEFT JOIN CapsPay.Client_Sick_Time_Accrual_Rule csr
             ON csr.Sick_Time_Rule_Id = sick.Rule_Id
                AND csr.Client_Id = t1.Client_Id
-               --AND csr.Is_Active = 1
+               AND csr.Is_Active = 1
                AND csr.Is_Deleted = 0
                AND t1.Last_Worked_Date >= csr.Effective_Date
         LEFT JOIN CapsPay.Client_Employee_Sick_Time_Accrual cesr
@@ -966,10 +966,9 @@ INSERT INTO #taccrual2
                   csr.Client_Sick_Time_Accrual_Rule_Id IS NULL
                   AND sick.is_show_on_check_stub = 1
               )
-              OR csr.Is_Show_On_Check_Stub = 1			  
-          ) AND sick.Rule_Id=47 
-		  AND (csr.Client_Sick_Time_Accrual_Rule_Id IS NOT NULL 
-		  OR cesr.Client_Employee_Sick_Time_Accrual_Id IS NOT NULL)
+              OR (csr.Is_Show_On_Check_Stub = 1 OR (csr.Client_Sick_Time_Accrual_Rule_Id IS NOT NULL 
+		  OR cesr.Client_Employee_Sick_Time_Accrual_Id IS NOT NULL))
+          ) AND sick.Rule_Id=47 		  
           AND ISNULL(stapd.Is_Covid_Sick_Time, 0) = 0
 		  AND ISNULL(stapd.Pay_Type_Id,0) =0
     GROUP BY stapd.Work_State,
