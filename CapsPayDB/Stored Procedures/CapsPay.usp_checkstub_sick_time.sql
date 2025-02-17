@@ -946,7 +946,7 @@ INSERT INTO #taccrual2
         LEFT JOIN CapsPay.Client_Sick_Time_Accrual_Rule csr
             ON csr.Sick_Time_Rule_Id = sick.Rule_Id
                AND csr.Client_Id = t1.Client_Id
-               AND csr.Is_Active = 1
+               --AND csr.Is_Active = 1
                AND csr.Is_Deleted = 0
                AND t1.Last_Worked_Date >= csr.Effective_Date
         LEFT JOIN CapsPay.Client_Employee_Sick_Time_Accrual cesr
