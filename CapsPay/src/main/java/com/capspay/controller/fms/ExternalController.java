@@ -5599,6 +5599,7 @@ public class ExternalController extends ErrorHandlingController {
     @ResponseBody
     public Map<String, Object> getHotBudgetExportReport(@RequestBody Map<String, Object> params) throws Exception {
         Map<String, Object> response = new LinkedHashMap<>();
+        String methodName = new Throwable().getStackTrace()[0].getMethodName();
         try {
             // Validate input parameters
             HotBudgetExportParams[] validParams = HotBudgetExportParams.values();
@@ -5608,12 +5609,13 @@ public class ExternalController extends ErrorHandlingController {
             String batchId;
             String invoiceNumber;
             String invoiceGroupId;
-            String reportFormat = (String) params.get("reportFormat");
+            String reportFormat;
             String source;
             String userId;
             try {
                 userId = params.get(HotBudgetExportParams.userId.toString()).toString();
                 source = params.get(HotBudgetExportParams.source.toString()).toString();
+                reportFormat = params.get(HotBudgetExportParams.reportFormat.toString()).toString();
                 if(params.get(HotBudgetExportParams.batchId.toString()) != null) {
                     batchId = params.get(HotBudgetExportParams.batchId.toString()).toString();
                 }else{
@@ -5629,6 +5631,7 @@ public class ExternalController extends ErrorHandlingController {
                 }else{
                     invoiceGroupId = null;
                 }
+                commonDao.saveAPILog(methodName, "Input Parameters", "Params: batchId: " + batchId+" invoiceNum: "+invoiceNumber+" invoiceGroupId: "+invoiceGroupId, userId);
 
             } catch (Exception e) {
                 throw CommonUtil.invalidParams;
@@ -5651,14 +5654,15 @@ public class ExternalController extends ErrorHandlingController {
 
             RequestAttributes requestAttributes = RequestContextHolder.getRequestAttributes();
             HttpServletResponse responses = ((ServletRequestAttributes) requestAttributes).getResponse();
-
+            Integer reportId = submitReportService.getReportId("TJ_HOT_BUDGET_EXPORT");
+            commonDao.saveAPILog(methodName, "Input Parameters", "Get ReportId" +reportId, userId);
             LinkedHashMap<String, String> parameterMap = new LinkedHashMap<>();
             parameterMap.put("p_Batch", batchId);
             parameterMap.put("pInvoice", invoiceNumber);
             parameterMap.put("pInvoice_Group", invoiceGroupId);
             parameterMap.put("pRptFmt", reportFormat);
             parameterMap.put("pUserId", userId);
-            parameterMap.put("reportId", String.valueOf(1139));
+            parameterMap.put("reportId", String.valueOf(reportId));
             parameterMap.put("exportDirectory" , "/var/export_dir");
             parameterMap.put("isAutomated", "true");
             Map<String, String> result = submitReportService.buildReport(parameterMap);
@@ -5666,23 +5670,27 @@ public class ExternalController extends ErrorHandlingController {
                 reportName = result.get("reportName");
                 String fileName = reportName;
                 String filePath = environment.getProperty("FILESERVER_TMPPATH")+fileName;
+                commonDao.saveAPILog(methodName, "Report Result", "FileName:" +fileName+" FilePath:"+filePath, userId);
                 ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(filePath, fileName);
                 if (s3ResponseMap != null) {
                     Map<String, String> s3Response = s3ResponseMap.getBody();
                     if (s3Response != null) {
                         if ("".equals(s3Response.get("errorMessage"))) {
+                            commonDao.saveAPILog(methodName, "Upload to S3", "Successfully File Uploaded to S3", userId);
                             response.put("isSuccess", 1);
                             response.put("preSignedURL", s3Response.get("preSignedURL"));
                             response.put("expTimeSeconds", s3Response.get("expTimeSeconds"));
                         } else {
+                            commonDao.saveAPILog(methodName, "Upload to S3", "Failed to Uploaded to S3", userId);
                             response.put("isSuccess", 0);
                             response.put("message", "Internal Server Error");
                         }
                     }
                 }
             } else {
+                commonDao.saveAPILog(methodName, "Generate Report", "No data for given parameters", userId);
                 response.put("isSuccess", 0);
-                response.put("message", "No data available");
+                response.put("message", "No data for given parameters");
             }
 
         } catch (Exception e) {

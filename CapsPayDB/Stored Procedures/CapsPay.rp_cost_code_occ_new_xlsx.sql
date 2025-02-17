@@ -551,9 +551,7 @@ AS
                 pc_country            VARCHAR(50),
                 pc_phone              VARCHAR(50),
                 parameters            VARCHAR(500),
-				Customer              VARCHAR(200),
-                Hr                    DECIMAL(18, 2)
-                    DEFAULT 0												 
+                Customer              VARCHAR(200)
             );
 
         CREATE TABLE #stt_billings
@@ -1053,6 +1051,15 @@ insert into #stt_earnings
             @V_Work_State_From,
             @V_Work_State_From,
             @V_Is_Gtn_Process;
+
+			UPDATE	earnings 
+			SET		earnings.pay_units	=	earnings.pay_units*8
+			FROM	#stt_earnings earnings
+			JOIN	CapsPay.Pr_Invoice_Group ig 
+				ON earnings.idinvoice_group=ig.Invoice_Group_Id
+			WHERE	(ig.Eor_Id=3 OR (earnings.occ_description LIKE '%exempt%' AND earnings.occ_description NOT LIKE '%non-exempt%'))
+			AND		earnings.pay_units>	=-1 
+			AND		earnings.pay_units<=1
 
         --CREATE INDEX Ix_stt_earnings_idpay_card
         --  ON #stt_earnings (idpay_card)
@@ -6396,127 +6403,6 @@ INSERT INTO #stt_fringes
                            idclient,
                            work_date;
 
-		DROP TABLE IF EXISTS #tmp_Exempt_Cal;
-                SELECT
-                        zz.Invoice_Num     AS [Invoice Number],
-                        TRIM(emas.SSN)     AS eor_employee_ssn,
-                        zz.Work_Start_Date AS Work_date,
-                        SUM(hr)            [Hours]
-                INTO
-                        #tmp_Exempt_Cal
-                FROM
-                        (
-                            SELECT
-                                    inv.Invoice_Num,
-                                    paysht.Eor_Employee_Id,
-                                    tcg.Work_State,
-                                    tcg.Work_Start_Date,
-                                    SUM(   CASE
-                                               WHEN pty.Description LIKE '%COMMISSION%'
-                                                   THEN
-                                                   tcg.G_Gross
-                                               ELSE
-                                                   0
-                                           END
-                                       ) c,
-                                    SUM(   CASE
-                                               WHEN pty.Description NOT LIKE '%COMMISSION%'
-                                                   THEN
-                                                   tcg.G_Gross
-                                               ELSE
-                                                   0
-                                           END
-                                       ) g,
-                                    SUM(   CASE
-                                               WHEN pty.is_worked_hours = 1
-                                                    AND igrp.Eor_Id = 1
-                                                    AND sch.Is_Exempt_Ind = 1
-                                                   THEN
-                                                   tcg.G_Hours * 8
-                                               WHEN pty.is_worked_hours = 1
-                                                    AND igrp.Eor_Id = 1
-                                                    AND sch.Is_Exempt_Ind = 0
-                                                   THEN
-                                                   tcg.G_Hours
-                                               WHEN pty.is_worked_hours = 1
-                                                    AND igrp.Eor_Id = 3
-                                                   THEN
-                                                   tcg.G_Hours * 8
-                                               ELSE
-                                                   0
-                                           END
-                                       ) hr
-                            FROM
-                                    CapsPay.Pr_Invoice             inv
-                                INNER JOIN
-                                    CapsPay.Pr_Invoice_Group       igrp
-                                        ON inv.Invoice_Group_Id = igrp.Invoice_Group_Id
-                                INNER JOIN
-                                    CapsPay.Ps_Pay_Sheet           paysht
-                                        ON igrp.Invoice_Group_Id = paysht.Invoice_Group_Id
-                                           AND igrp.Is_Deleted = 0
-                                           AND igrp.Is_Error = 0
-                                           --and igrp.Is_Sent_To_Accounting = 1  
-                                           AND paysht.Is_Deleted = 0
-                                INNER JOIN
-                                    CapsPay.Tc_Timecard_Header     hed
-                                        ON paysht.Pay_Sheet_Id = hed.Pay_Sheet_Id
-                                           AND hed.Is_Deleted = 0
-                                INNER JOIN
-                                    CapsPay.vw_Tc_Timecard_Gross   tcg
-                                        ON hed.Timecard_Header_Id = tcg.Timecard_Header_Id
-                                           AND tcg.Is_Deleted = 0
-                                INNER JOIN
-                                    CapsPay.Pr_Pay_Type            pty
-                                        ON tcg.Pay_Type_Id = pty.Pay_Type_Id
-                                           AND pty.Is_Expense != 1
-                                           AND pty.Is_Deleted = 0
-                                INNER JOIN
-                                    CapsPay.Hg_Schedule_Occupation occ
-                                        ON tcg.Schedule_Occupation_Id = occ.Schedule_Occupation_Id
-                                INNER JOIN
-                                    CapsPay.Hg_Schedule            sch
-                                        ON occ.Schedule_Id = sch.Schedule_Id
-                            WHERE
-                                    inv.Invoice_Num IN
-                                        (
-                                            SELECT DISTINCT
-                                                   invoice_number
-                                            FROM
-                                                   #tresult
-                                        )
-                            GROUP BY
-                                    paysht.Eor_Employee_Id,
-                                    tcg.Work_State,
-                                    tcg.Work_Start_Date,
-                                    inv.Invoice_Num
-                        )                              zz
-                    INNER JOIN
-                        CapsPay.Eo_Eor_Employee        emp
-                            ON zz.Eor_Employee_Id = emp.Eor_Employee_Id
-                    INNER JOIN
-                        CapsPay.Eo_Eor_Employee_Master emas
-                            ON emp.Eor_Employee_Master_Id = emas.Eor_Employee_Master_Id
-                GROUP BY
-                        zz.Invoice_Num,
-                        emas.SSN,
-                        zz.Work_Start_Date
-                ORDER BY
-                        zz.Invoice_Num;
-
-                UPDATE
-                        tr
-                SET
-                        tr.Hr = tec.[Hours]
-                FROM
-                        #tmp_Exempt_Cal tec
-                    INNER JOIN
-                        #tresult        tr
-                            ON tec.[Invoice Number] = tr.invoice_number
-                               AND tec.Work_date = tr.work_date_first
-                WHERE
-                        ISNULL(tr.tk2_val, '') <> '';											 
-	
                 IF (
                        @ig_totals_sp_call = 1
                        AND @P_Is_Gtn = 1
@@ -6571,12 +6457,8 @@ INSERT INTO #stt_fringes
                             tk7_val,
                             tk8_val,
                             tk9_val,
-                            tk10_val,
-                            IIF(
-                                REPLACE(occupation, '(', ' -') LIKE '% -%'
-                                OR occupation LIKE '%- %',
-                                SUBSTRING(occupation, 0, CHARINDEX(' - ', REPLACE(occupation, '(', '-'))),
-                                occupation)      AS occupation,
+                            tk10_val,                          
+							occupation, 
                             union_name,
                             is_corp,
                             employee_name,
@@ -6640,9 +6522,7 @@ INSERT INTO #stt_fringes
                             pc_phone,
                             parameters,
                             Customer,
-                            work_date,
-                            Hr
-							  
+                            work_date
                         FROM
                             #tresult
                         ORDER BY
@@ -6788,11 +6668,7 @@ INSERT INTO #stt_fringes
                            tk8_val,
                            tk9_val,
                            tk10_val,
-                           IIF(
-                               REPLACE(occupation, '(', ' -') LIKE '% -%'
-                               OR occupation LIKE '%- %',
-                               SUBSTRING(occupation, 0, CHARINDEX(' -', REPLACE(occupation, '(', '-'))),
-                               occupation)                                                                       AS occupation,
+                           occupation,
                            union_name,
                            MAX(is_corp)                                                                          AS is_corp,
                            ideor_employee,
@@ -6920,11 +6796,7 @@ INSERT INTO #stt_fringes
                            tk8_val,
                            tk9_val,
                            tk10_val,
-                           IIF(
-                               REPLACE(occupation, '(', ' -') LIKE '% -%'
-                               OR occupation LIKE '%- %',
-                               SUBSTRING(occupation, 0, CHARINDEX(' -', REPLACE(occupation, '(', '-'))),
-                               occupation),
+                           occupation,
                            union_name,
                            ideor_employee,
                            employee_name,
@@ -6947,128 +6819,6 @@ INSERT INTO #stt_fringes
                            pc_phone,
                            idclient,
                            work_date;
-                           
-         DROP TABLE IF EXISTS #tmp_Exempt_Cal1;
-                SELECT
-                        zz.Invoice_Num     AS [Invoice Number],
-                        TRIM(emas.SSN)     AS eor_employee_ssn,
-                        zz.Work_Start_Date AS Work_date,
-                        SUM(hr)            [Hours]
-                INTO
-                        #tmp_Exempt_Cal1
-                FROM
-                        (
-                            SELECT
-                                    inv.Invoice_Num,
-                                    paysht.Eor_Employee_Id,
-                                    tcg.Work_State,
-                                    tcg.Work_Start_Date,
-                                    SUM(   CASE
-                                               WHEN pty.Description LIKE '%COMMISSION%'
-                                                   THEN
-                                                   tcg.G_Gross
-                                               ELSE
-                                                   0
-                                           END
-                                       ) c,
-                                    SUM(   CASE
-                                               WHEN pty.Description NOT LIKE '%COMMISSION%'
-                                                   THEN
-                                                   tcg.G_Gross
-                                               ELSE
-                                                   0
-                                           END
-                                       ) g,
-                                    SUM(   CASE
-                                               WHEN pty.is_worked_hours = 1
-                                                    AND igrp.Eor_Id = 1
-                                                    AND sch.Is_Exempt_Ind = 1
-                                                   THEN
-                                                   tcg.G_Hours * 8
-                                               WHEN pty.is_worked_hours = 1
-                                                    AND igrp.Eor_Id = 1
-                                                    AND sch.Is_Exempt_Ind = 0
-                                                   THEN
-                                                   tcg.G_Hours
-                                               WHEN pty.is_worked_hours = 1
-                                                    AND igrp.Eor_Id = 3
-                                                   THEN
-                                                   tcg.G_Hours * 8
-                                               ELSE
-                                                   0
-                                           END
-                                       ) hr
-                            FROM
-                                    CapsPay.Pr_Invoice             inv
-                                INNER JOIN
-                                    CapsPay.Pr_Invoice_Group       igrp
-                                        ON inv.Invoice_Group_Id = igrp.Invoice_Group_Id
-                                INNER JOIN
-                                    CapsPay.Ps_Pay_Sheet           paysht
-                                        ON igrp.Invoice_Group_Id = paysht.Invoice_Group_Id
-                                           AND igrp.Is_Deleted = 0
-                                           AND igrp.Is_Error = 0
-                                           --and igrp.Is_Sent_To_Accounting = 1  
-                                           AND paysht.Is_Deleted = 0
-                                INNER JOIN
-                                    CapsPay.Tc_Timecard_Header     hed
-                                        ON paysht.Pay_Sheet_Id = hed.Pay_Sheet_Id
-                                           AND hed.Is_Deleted = 0
-                                INNER JOIN
-                                    CapsPay.vw_Tc_Timecard_Gross   tcg
-                                        ON hed.Timecard_Header_Id = tcg.Timecard_Header_Id
-                                           AND tcg.Is_Deleted = 0
-                                INNER JOIN
-                                    CapsPay.Pr_Pay_Type            pty
-                                        ON tcg.Pay_Type_Id = pty.Pay_Type_Id
-                                           AND pty.Is_Expense != 1
-                                           AND pty.Is_Deleted = 0
-                                INNER JOIN
-                                    CapsPay.Hg_Schedule_Occupation occ
-                                        ON tcg.Schedule_Occupation_Id = occ.Schedule_Occupation_Id
-                                INNER JOIN
-                                    CapsPay.Hg_Schedule            sch
-                                        ON occ.Schedule_Id = sch.Schedule_Id
-                            WHERE
-                                    inv.Invoice_Num IN
-                                        (
-                                            SELECT DISTINCT
-                                                   invoice_number
-                                            FROM
-                                                   #tresult
-                                        )
-                            GROUP BY
-                                    paysht.Eor_Employee_Id,
-                                    tcg.Work_State,
-                                    tcg.Work_Start_Date,
-                                    inv.Invoice_Num
-                        )                              zz
-                    INNER JOIN
-                        CapsPay.Eo_Eor_Employee        emp
-                            ON zz.Eor_Employee_Id = emp.Eor_Employee_Id
-                    INNER JOIN
-                        CapsPay.Eo_Eor_Employee_Master emas
-                            ON emp.Eor_Employee_Master_Id = emas.Eor_Employee_Master_Id
-                GROUP BY
-                        zz.Invoice_Num,
-                        emas.SSN,
-                        zz.Work_Start_Date
-                ORDER BY
-                        zz.Invoice_Num;
-
-                UPDATE
-                        tr
-                SET
-                        tr.Hr = tec.[Hours]
-                FROM
-                        #tmp_Exempt_Cal1 tec
-                    INNER JOIN
-                        #tresult         tr
-                            ON tec.[Invoice Number] = tr.invoice_number
-                               AND tec.Work_date = tr.work_date_first
-                WHERE
-                        ISNULL(tr.tk2_val, '') <> '';
-
 
                 IF (
                        @ig_totals_sp_call = 1
@@ -7103,8 +6853,8 @@ INSERT INTO #stt_fringes
                                 SELECT
                                     ISNULL(tk1_val, '')           AS [Budget Code],
                                     ISNULL(tk2_val, '')           AS [Shoot ID],
-                                    ISNULL(Customer, '')          AS [Customer #],
-                                    ISNULL(client_name, '')       AS [Client Name],
+                                    ISNULL(cli.Am_Customer_Num, '')AS [Customer #],
+                                    ISNULL(tr.client_name, '')       AS [Client Name],
                                     ISNULL(invoice_number, '')    AS [Invoice #],
                                     ISNULL(invoice_date, '')      AS [Invoice Date],
                                     ISNULL(ccustprdno, '')        AS [CPJN (Project#)],
@@ -7113,25 +6863,18 @@ INSERT INTO #stt_fringes
                                     ISNULL(employee_name, '')     AS [EE Name],
                                     ISNULL(social_security, '')   AS [SSN (last 4)],
                                     work_date                     AS [Work date],
-                                    ISNULL(
-                                              IIF(
-                                                  REPLACE(occupation, '(', ' -') LIKE '% -%'
-                                                  OR occupation LIKE '%- %',
-                                                  SUBSTRING(
-                                                               occupation, 0,
-                                                               CHARINDEX(' -', REPLACE(occupation, '(', '-'))
-                                                           ),
-                                                  occupation), ''
-                                          )                       AS Occupation,
-                                    ISNULL(Hr, 0)    			  AS [Hours],
+                                    ISNULL(occupation,'')         AS Occupation,
+                                    ISNULL(totalwageshours, 0)    AS [Hours],
                                     ISNULL(totalwagesdollars2, 0) AS [Total Wages],
                                     ISNULL(fringetotal, 0)        AS [Total taxes],
                                     ISNULL(handling_fee, 0)       AS [Handling Fees],
                                     ISNULL(linetotal, 0)          AS [Total]
                                 FROM
-                                    #tresult
+                                    #tresult tr
+									JOIN CapsPay.Cl_Client cli
+									ON   tr.Customer	= cli.Client_Id
                                 ORDER BY
-                                    client_name,
+                                    tr.client_name,
                                     project_name,
                                     invoice_number,
                                     invoice_date,
@@ -7141,8 +6884,8 @@ INSERT INTO #stt_fringes
                             SELECT
                                 ISNULL(tk1_val, '')           AS [Budget Code],
                                 ISNULL(tk2_val, '')           AS [Shoot ID],
-                                ISNULL(Customer, '')          AS [Customer #],
-                                ISNULL(client_name, '')       AS [Client Name],
+                                ISNULL(cli.Am_Customer_Num, '')AS [Customer #],
+                                ISNULL(tr.client_name, '')       AS [Client Name],
                                 ISNULL(invoice_number, '')    AS [Invoice #],
                                 ISNULL(invoice_date, '')      AS [Invoice Date],
                                 ISNULL(ccustprdno, '')        AS [CPJN (Project#)],
@@ -7151,22 +6894,18 @@ INSERT INTO #stt_fringes
                                 ISNULL(employee_name, '')     AS [EE Name],
                                 ISNULL(social_security, '')   AS [SSN (last 4)],
                                 ISNULL(work_date, '')         AS [Work date],
-                                ISNULL(
-                                          IIF(
-                                              REPLACE(occupation, '(', ' -') LIKE '% -%'
-                                              OR occupation LIKE '%- %',
-                                              SUBSTRING(occupation, 0, CHARINDEX(' -', REPLACE(occupation, '(', '-'))),
-                                              occupation), ''
-                                      )                       AS Occupation,
-                                ISNULL(Hr, 0)    			  AS [Hours],
+                                ISNULL(occupation,'')		  AS Occupation,
+                                ISNULL(totalwageshours, 0)    AS [Hours],
                                 ISNULL(totalwagesdollars2, 0) AS [Total Wages],
                                 ISNULL(fringetotal, 0)        AS [Total taxes],
                                 ISNULL(handling_fee, 0)       AS [Handling Fees],
                                 ISNULL(linetotal, 0)          AS [Total]
                             FROM
-                                #tresult
+                                #tresult tr
+								JOIN CapsPay.Cl_Client cli
+								ON   tr.Customer	= cli.Client_Id
                             ORDER BY
-                                client_name,
+                                tr.client_name,
                                 project_name,
                                 invoice_number,
                                 invoice_date,
