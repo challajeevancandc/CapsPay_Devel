@@ -434,7 +434,7 @@
     JOIN CapsPay.Cl_Client cl WITH (NOLOCK)
 		ON cl.Client_Id = proj.Client_Id
 			AND cl.Is_Deleted = 0
-		WHERE proj.Is_Deleted = 1;
+		WHERE proj.Is_Deleted = 1
 		  AND proj.updated_on >=  DATEADD(hour, -2, GETDATE())
 	</select>
 
