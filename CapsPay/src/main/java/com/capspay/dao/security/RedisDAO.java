@@ -33,10 +33,6 @@ public interface RedisDAO {
 
 	<T> void addEntityInCache(String mainKey,  Map<Integer, T> nestedMap) throws Exception;
 
-	<T> List<T> getList(String key, Class<T> clazz) throws IOException;
-
-	<T> void saveList(String key, List<T> list) throws IOException;
-
 	<T> T getCachedKey(String entityKey, Integer mapKey, Class<T> clazz) throws IOException;
 
 	<T> void deleteCachedKey(String entityKey, Integer mapKey) throws IOException;

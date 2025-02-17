@@ -5,9 +5,7 @@ import com.capspay.controller.common.CommonController;
 import com.capspay.controller.reports.SubmitReportController;
 import com.capspay.controller.venueInterface.VenueInterfaceController;
 import com.capspay.dao.common.CommonDao;
-import com.capspay.dao.security.RedisDAO;
 import com.capspay.dao.venueInterface.VenueInterfaceTimecardDao;
-import com.capspay.dto.setup.UnionDto;
 import com.capspay.quartz.schedule.AutomateUploadExperianExportFileService;
 import com.capspay.quartz.schedule.AutomateUploadFileSagaIntacctService;
 import com.capspay.quartz.schedule.GetOrganizationDetailsVO;
@@ -94,8 +92,6 @@ public class TestController extends ErrorHandlingController {
     @Autowired
     AutomateUploadFileSagaIntacctService automateUploadFileSagaIntacctService;
 
-    @Autowired
-    RedisDAO redisDAO;
     @Autowired
     EmailService emailService;
 
@@ -678,33 +674,6 @@ public class TestController extends ErrorHandlingController {
         } catch (Exception e) {
             commonDao.saveAPILog(methodName, "deleteFile", "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(), null);
         }
-    }
-
-    @RequestMapping(value = "/testController/getCachedEntity", method = RequestMethod.GET, headers = "Accept=application/json")
-    public @ResponseBody Map<Integer, UnionDto> getCachedEntity(@RequestParam String entityKey) throws IOException {
-        Map<Integer, UnionDto> unionMap =  redisDAO.getCachedEntity(entityKey, UnionDto.class);
-        return unionMap;
-    }
-
-    @RequestMapping(value = "/testController/getCachedKey", method = RequestMethod.GET, headers = "Accept=application/json")
-    public @ResponseBody UnionDto getCachedKey(@RequestParam Integer objKey, @RequestParam String entityKey) throws IOException {
-        UnionDto unionObj = redisDAO.getCachedKey(entityKey, objKey, UnionDto.class);
-        return unionObj;
-    }
-
-    @RequestMapping(value = "/testController/deleteCachedKey", method = RequestMethod.GET, headers = "Accept=application/json")
-    public void deleteCachedKey(@RequestParam String entityKey,@RequestParam Integer objKey) throws IOException {
-        redisDAO.deleteCachedKey(entityKey, objKey);
-    }
-
-    @RequestMapping(value = "/testController/addKeyInCache", method = RequestMethod.POST, headers = "Accept=application/json")
-    public void addKeyInCache(@RequestBody UnionDto unionDto, @RequestParam String entityKey) throws  Exception {
-        redisDAO.addKeyInCache(entityKey, unionDto.getUnionLocalId(), unionDto);
-    }
-
-    @RequestMapping(value = "/testController/updateCachedKey", method = RequestMethod.POST, headers = "Accept=application/json")
-    public void updateCachedKey(@RequestBody UnionDto unionDto, @RequestParam String entityKey) throws  Exception {
-        redisDAO.updateCachedKey(entityKey, unionDto.getUnionLocalId(), unionDto);
     }
 
     @RequestMapping(value = "/testController/sendTestMailtoGenericEmail", method = RequestMethod.POST, headers = "Accept=application/json")

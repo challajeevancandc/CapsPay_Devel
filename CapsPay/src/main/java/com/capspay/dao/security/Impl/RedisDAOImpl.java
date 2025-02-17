@@ -99,8 +99,6 @@ public class RedisDAOImpl implements RedisDAO {
 		template.opsForValue().set(key, value, 96, TimeUnit.HOURS);
 	}
 
-
-
 	@Override
 	public void insertBulk(List<URLInfoDTO> values) {
 		template.afterPropertiesSet();
@@ -211,31 +209,6 @@ public class RedisDAOImpl implements RedisDAO {
 	}
 
 	@Override
-	public <T> List<T> getList(String key, Class<T> clazz) throws IOException {
-		List<String> jsonList = template.opsForList().range(key, 0, -1);
-
-		if (jsonList == null || jsonList.isEmpty()) {
-			commonDao.saveAPILog("RedisDAO-getList", "getList", "The provided Key is not Found : - " + key,"");
-			return Collections.emptyList();
-		}
-		return jsonList.stream().map(json -> {
-			try {
-				return mapper.readValue(json, clazz);
-			} catch (IOException e) {
-				throw new RuntimeException(e);
-			}
-		}).collect(Collectors.toList());
-	}
-
-	@Override
-	public <T> void saveList(String key, List<T> list) throws IOException {
-		template.delete(key);
-		for (T object : list) {
-			String jsonData = mapper.writeValueAsString(object);
-			template.opsForList().rightPush(key, jsonData);
-		}
-	}
-	@Override
 	public <T> T getCachedKey(String entityKey, Integer mapKey, Class<T> clazz) throws IOException {
 		String json = template.opsForValue().get(entityKey);
 		if (json == null) {
@@ -310,7 +283,7 @@ public class RedisDAOImpl implements RedisDAO {
 				commonDao.saveAPILog("RedisDAO -> updateCachedKey", "updateCachedKey", "The provided Key Object is not Found : - " + entityKey,"");
 			}
 		} catch (Exception e) {
-			e.printStackTrace();
+			commonDao.saveAPILog("RedisDAO -> updateCachedKey", "updateCachedKey", "Exception occured in updateCachedKey" + ExceptionUtils.getStackTrace(e) + entityKey,"");
 		}
 	}
 }
