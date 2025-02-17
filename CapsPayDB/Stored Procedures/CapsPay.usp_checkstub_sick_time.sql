@@ -954,13 +954,12 @@ INSERT INTO #taccrual2
 			   AND cesr.Is_Apply_Sick_Time = 1)       
                AND csr.Is_Show_On_Check_Stub = 1 
                AND sick.Rule_Name='GENERAL SICK TIME'  
-          AND ISNULL(stapd.Is_Covid_Sick_Time, 0) = 0
-		  AND ISNULL(stapd.Pay_Type_Id,0) =0
     GROUP BY stapd.Work_State,
              stapd.City,
              stapd.rule_id,
              t1.Pay_Sheet_Id,
 			 sick.Rule_Name;
+
 	 INSERT INTO #taccrual2
     (
         employee_accrual_id,
@@ -1107,9 +1106,7 @@ INSERT INTO #taccrual2
             ON cl.Client_Id = stapd.Client_Id
                AND cl.Is_Deleted = 0
     WHERE cl.Client_Sick_Time_Pool_Id IS NULL    
-               AND sick.Rule_Name='GENERAL SICK TIME'		  
-          AND ISNULL(stapd.Is_Covid_Sick_Time, 0) = 0
-		  AND ISNULL(stapd.Pay_Type_Id,0) =0
+               AND sick.Rule_Name='GENERAL SICK TIME'
     GROUP BY stapd.Work_State,
              stapd.City,
              stapd.rule_id,
