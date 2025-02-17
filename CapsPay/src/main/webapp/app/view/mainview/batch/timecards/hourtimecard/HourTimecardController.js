@@ -1043,7 +1043,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					hourcardGross.set('isExpense', me.payTypeInformation.isExpense);
 					hourcardGross.set('sortOrder', me.payTypeInformation.sortOrder);
 					hourcardGross.set('isRegularPay', me.payTypeInformation.isRegularPay);
-					hourcardGross.set('isWorkedHours', me.payTypeInformation.isWorkedHours);
 					// ACTUAL_WORK_HOURS - replaces sp_accept_batch
 					// code l 205-210
 					if (me.payTypeInformation.isExpense == 1 || me.payTypeInformation.isMisc == 1 || me.payTypeInformation.isHoliday == 1 || me.payTypeInformation.isVacation == 1) {
@@ -1074,7 +1073,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						hourcardGross.set('isExpense', selectedGridRecord.isExpense);
 						hourcardGross.set('sortOrder', selectedGridRecord.sortOrder);
 						hourcardGross.set('isRegularPay', selectedGridRecord.isRegularPay);
-						hourcardGross.set('isWorkedHours', me.payTypeInformation.isWorkedHours);
 						var collectiveMeal = me.lookupReference('mp1Units').getValue() + "/" + me.lookupReference('mp2Units').getValue();
 						hourcardGross.set('isMealCon', collectiveMeal);
 						if(collectiveMeal=="null/null"){
