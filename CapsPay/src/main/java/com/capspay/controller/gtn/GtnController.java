@@ -477,8 +477,8 @@ public class GtnController  extends ErrorHandlingController {
 		String invcGrpids="";
 		try {
 			for (PrintJobDto prntJbdto : printJobs) {
-				invoiceGroupIds.add(prntJbdto.getInvoiceGroupId());
 				if (!"1".equals(prntJbdto.getIsReprintChecks() + "")) {
+					invoiceGroupIds.add(prntJbdto.getInvoiceGroupId());
 					invcGrpids = StringUtils.join(invoiceGroupIds, ", ");
 				}
 			}
@@ -490,10 +490,6 @@ public class GtnController  extends ErrorHandlingController {
 						throw new Exception("Checks are already printed for the invoice groups " + invcGrpids);
 					}
 				}
-			}
-			for (PrintJobDto prntJbdto : printJobs) {
-				if (CommonUtil.nullCheck(prntJbdto.getIsReprintChecks()) != 1)
-					invoiceGroupIds.add(prntJbdto.getInvoiceGroupId());
 			}
 			commonDao.saveAPILog(methodName, step, "Entered in to Check print with invoiceGroups " + StringUtils.join(invoiceGroupIds, ','), printJobs.get(0).getUserId() + "");
 			try {
@@ -581,8 +577,8 @@ public class GtnController  extends ErrorHandlingController {
 		String invcGrpids="";
 		try {
 			for (PrintJobDto prntJbdto : printJobs) {
-				invoiceGroupIds.add(prntJbdto.getInvoiceGroupId());
 				if (!"1".equals(prntJbdto.getIsReprintChecks() + "")) {
+					invoiceGroupIds.add(prntJbdto.getInvoiceGroupId());
 					invcGrpids = StringUtils.join(invoiceGroupIds, ", ");
 				}
 			}
