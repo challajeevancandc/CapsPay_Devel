@@ -92,7 +92,8 @@ AS
 								' ',
 								COALESCE(empag.Zip, '')
 							)) AS agentAddress,
-							 ISNULL(@isGarnishmentExists, 0)  AS isGarnishmentExists
+							 ISNULL(@isGarnishmentExists, 0)  AS isGarnishmentExists,
+							 cp.tenant_id as tenantId
             FROM    Capspay.Eo_Eor_Employee eo
                     INNER JOIN Capspay.Eo_Eor_Employee_Master eomaster ON eomaster.eor_employee_master_id = eo.eor_employee_master_id
                                                               AND eomaster.is_deleted = 0

@@ -1748,6 +1748,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						me.lookupReference('employeeDetailPanel').show();
 					}
 					me.lookupReference('textIdReference').setValue(crewTimecardDetail.textId);
+					me.updateFPSProjectInfo();
 				}
 			}
 		});
@@ -1903,6 +1904,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		me.lookupReference('workLocationCombo').focus(false, 10);
 		// load header detail
 		me.loadDependentCombo(crewTimecardData, request);
+		me.updateFPSProjectInfo();
 
 	},
 
@@ -2292,7 +2294,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			workLocationCombo = me.lookupReference('workLocationCombo');
 		var startofWeekDspField=me.lookupReference('startofWeekDspField');		
 		var workLocationComboDspField=me.lookupReference('workLocationComboDspField');
-		
 		if (timecardHeaderRecord.get('clientType') == "VENUE") {
 			startofWeekField.hide();
 			startofWeekField.setReadOnly(true);// .hide();
@@ -2957,7 +2958,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			if (jobTitleButton) {
 				jobTitleButton.setHidden(timecardHeaderRecord.get('rateUnit') == "W")
 			}
-			
 			me.toggleVenueColumnsAndButtons(timecardHeaderRecord);
 			// check halfday allowed or not
 			if (!Helper.isVenue(Helper.getClientType(), Helper.getTimecardType())) {
@@ -7931,5 +7931,28 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		} else {
 			Helper.showMessage('No Employee', 'No EOR Employee found with this SSN ' + me.lookupReference('ssnField').getValue() + '.', null, Ext.MessageBox.ERROR);
 		}
+	},
+
+	updateFPSProjectInfo: function () {
+		var me=this;
+		var crewData = me.crewTimecardData; // Simplify repeated access to crewTimecardData
+
+		if (crewData != null) {
+			// Check if tenantId is not null or undefined, and source is not null or undefined and equals 'capspayone'
+			if (crewData.tenantId != null && crewData.source != null && crewData.source.toLowerCase() === 'capspayone') {
+				me.lookupReference('fpsProjectInfo').setValue('FPS Project - FPS');
+			}
+			// Check if tenantId is not null or undefined, and source is either null/undefined or not 'capspayone'
+			else if (crewData.tenantId != null && (crewData.source == null || crewData.source.toLowerCase() !== 'capspayone')) {
+				me.lookupReference('fpsProjectInfo').setValue('FPS Project - Internal');
+			}
+			// If neither condition is met, hide the element
+			else {
+				me.lookupReference('fpsProjectInfo').hide();
+			}
+		}
+
 	}
+
+
 });	

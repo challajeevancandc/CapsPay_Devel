@@ -377,6 +377,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					name : 'isSickTimeAccrual',
 					labelClsExtra : 'timecardCls',
 					hidden : true
+				}, {
+					xtype: 'displayfield',
+					labelClsExtra: 'timecardCls',
+					fieldCls: 'displayfield-crew', // Add a custom class to override global styles
+					labelStyle: 'font-weight: bold; font-size: 20px; color: #4CAF50;',  // For label style
+					style: 'font-size: 24px; color: #333 !important; font-style: italic;',  // Added italic to text style
+					width: 400,
+					reference: 'fpsProjectInfo',
+					margin: '19 0 0 573',
+					value: ''  // Initial empty value to be set dynamically
 				}]
 			}, {
 				xtype : 'fieldcontainer',
