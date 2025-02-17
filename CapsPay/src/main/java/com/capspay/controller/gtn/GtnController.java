@@ -185,7 +185,7 @@ public class GtnController  extends ErrorHandlingController {
 		//Delete invoiceGroupDetails Total
 		gtnCalculationDao.deleteInvoiceGroupDetails(invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getUpdateUser());
 
-		List<PreInvoiceAuditDto> invoiceGroupList = new ArrayList<>();
+		/*List<PreInvoiceAuditDto> invoiceGroupList = new ArrayList<>();
 		invoiceGroupList.add(invoiceGroupDto);
 		List<InvoiceGroupStatusDto> invoiceStatuses = preInvoiceAuditService.checkForFinalizeAndApprovalStatus(invoiceGroupList);
 		List<InvoiceGroupStatusDto> savedInvoiceGroups =
@@ -194,7 +194,7 @@ public class GtnController  extends ErrorHandlingController {
 						.collect(Collectors.toList());
 		if (!savedInvoiceGroups.isEmpty()) {
 			throw new Exception("The Invoice GroupId "+ savedInvoiceGroups.get(0).getInvoiceGroupId() +" is Already Finalized. Please select another Invoice Group.");
-		}
+		}*/
 
 		if (queueStatus != null && queueStatus.equals("true")) {
 				invoiceGroupDto.setStatus("QUEUE");
