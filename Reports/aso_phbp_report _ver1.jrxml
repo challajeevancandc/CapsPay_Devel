@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="aso_phbp_report" pageWidth="2700" pageHeight="612" orientation="Landscape" columnWidth="2664" leftMargin="18" rightMargin="18" topMargin="18" bottomMargin="18" isSummaryNewPage="true" uuid="52b6b9fd-68d5-42f9-bd96-fe88e9176647">
 	<property name="ireport.zoom" value="2.0"/>
-	<property name="ireport.x" value="3664"/>
+	<property name="ireport.x" value="2347"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="pOffice" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
@@ -111,7 +111,7 @@
 	<field name="am_creportuser" class="java.lang.String"/>
 	<field name="am_ccompany" class="java.lang.String"/>
 	<field name="am_ctitle" class="java.lang.String"/>
-	<field name="paramstr" class="java.sql.Clob"/>
+	<field name="paramstr" class="java.lang.String"/>
 	<field name="fringe_rate" class="java.math.BigDecimal"/>
 	<field name="batch_id" class="java.lang.Integer"/>
 	<field name="invoice_num" class="java.lang.Integer"/>
@@ -497,7 +497,7 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{batch_id}]]></textFieldExpression>
 			</textField>
-			<textField isStretchWithOverflow="true" pattern="#,##0;-#,##0" isBlankWhenNull="true">
+			<textField isStretchWithOverflow="true" pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
 				<reportElement uuid="2ab19169-dcf5-47ff-ba6c-8ae0a17a0dbb" mode="Transparent" x="1488" y="0" width="43" height="10"/>
 				<textElement textAlignment="Center" verticalAlignment="Bottom">
 					<font fontName="Arial" size="8" isBold="false"/>
