@@ -6,6 +6,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.ResourceBundle;
 import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -334,8 +335,15 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 				|| request.getRequestURL().toString().contains("/fmsController/")
 				|| request.getRequestURL().toString().contains("/externalController/")
 		        || request.getRequestURL().toString().contains("/testController/")
-				|| request.getRequestURL().toString().contains("/kafkaController/")) {
+				|| request.getRequestURL().toString().contains("/kafkaController/")
+				|| request.getRequestURL().toString().contains("/redisController/")) {
 
+			ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+			String serverEnvironment = resource.getString("serverEnvironment");
+
+			if ("PROD".equals(serverEnvironment) && request.getRequestURL().toString().contains("/testController/")) {
+				return false;
+			}
 			String authHeader = request.getHeader("Authorization");
 			Date date = null;
 			if (authHeader == null) {
