@@ -1,3 +1,8 @@
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+GO
+
+
 SELECT
     CASE
         WHEN pinp.Payroll_Input_Type = 'CreateBatch'
