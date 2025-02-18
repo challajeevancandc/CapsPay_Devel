@@ -25,7 +25,7 @@ CREATE PROCEDURE [CapsPay].[rp_phbp_aso_report_ver_1] @P_Office_Id          INT,
 -- User running report
 AS
 BEGIN
-    SET NOCOUNT ON;
+   SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
     IF (
@@ -656,8 +656,25 @@ BEGIN
                                    )
                             )
                         AND tcg.Is_Pensionable = 1;
-    WITH days_gr
-    AS (   SELECT
+
+CREATE TABLE #days_gr
+(
+timecard_header_id BIGINT,
+pay_sheet_id BIGINT,
+schedule_occupation_id BIGINT,
+workdays int
+)
+
+INSERT INTO #days_gr
+(
+timecard_header_id ,
+pay_sheet_id ,
+schedule_occupation_id ,
+workdays 
+
+)
+
+ SELECT
                timecard_header_id,
                pay_sheet_id,
 			   schedule_occupation_id,
@@ -671,7 +688,7 @@ BEGIN
                                               THEN
                                               work_start_date
                                           ELSE
-                                              NULL
+                                             null
                                       END
                             )
                END AS workdays
@@ -681,7 +698,9 @@ BEGIN
                timecard_header_id,
                pay_sheet_id,
 			   Timecard_Type_Id,
-			   schedule_occupation_id)
+			   schedule_occupation_id
+
+
     UPDATE
             tg
     SET
@@ -689,13 +708,11 @@ BEGIN
     FROM
             #tmpgross tg
         JOIN
-            days_gr   ad
+            #days_gr   ad
                 ON tg.timecard_header_id = ad.timecard_header_id
                    AND tg.pay_sheet_id = ad.pay_sheet_id
-				   AND tg.schedule_occupation_id=ad.schedule_occupation_id ;
-
-
-
+				   AND tg.schedule_occupation_id=ad.schedule_occupation_id 
+				   AND EXISTS(SELECT 1 FROM #days_gr WHERE workdays IS NOT NULL)
 
     INSERT INTO #tmpgross
         (
@@ -793,15 +810,35 @@ BEGIN
                                    )
                             )
                         AND tce.Is_Fringeable = 1;
-    WITH days_ex
-    AS (   SELECT
+
+
+DROP TABLE IF EXISTS #days_ex
+
+CREATE TABLE #days_ex(
+timecard_header_id BIGINT,
+pay_sheet_id BIGINT,
+schedule_occupation_id BIGINT,
+workdays int
+)
+
+INSERT INTO #days_ex
+(
+timecard_header_id ,
+pay_sheet_id ,
+schedule_occupation_id ,
+workdays 
+
+)
+   
+   
+   SELECT
                timecard_header_id,
                pay_sheet_id,
 			   schedule_occupation_id,
                CASE
                    WHEN MIN(Timecard_Type_Id) = 5
                        THEN
-                       DATEDIFF(Dd, min(work_start_date), MAX(work_end_date)) + 1
+                       DATEDIFF(Dd, max(work_start_date), MAX(work_end_date)) + 1
                    ELSE
                        NULL
                END AS workdays
@@ -810,21 +847,28 @@ BEGIN
            GROUP BY
                timecard_header_id,
                pay_sheet_id,
-			   schedule_occupation_id)
+			   schedule_occupation_id
+
+
+
     UPDATE
             tg
     SET
-            tg.workdays = ad.workdays
+            tg.workdays = CASE
+                      WHEN ad.workdays IS NOT NULL THEN ad.workdays
+                      ELSE 0 
+                  END
     FROM
             #tmpgross tg
         JOIN
-            days_ex   ad
+            #days_ex   ad
                 ON tg.timecard_header_id = ad.timecard_header_id
                    AND tg.pay_sheet_id = ad.pay_sheet_id
-				   AND tg.schedule_occupation_id=ad.schedule_occupation_id;
+				   AND tg.schedule_occupation_id=ad.schedule_occupation_id
+				  AND EXISTS(SELECT 1 FROM #days_ex WHERE workdays IS NOT NULL)
 
-
-
+                   
+				
     INSERT INTO #tmpgross
         (
             timecard_header_id,
@@ -921,15 +965,33 @@ BEGIN
                                    )
                             )
                         AND tco.Is_Fringeable = 1;
-    WITH days_ot
-    AS (   SELECT
+
+DROP TABLE IF EXISTS #days_ot
+
+CREATE TABLE #days_ot(
+timecard_header_id BIGINT,
+pay_sheet_id BIGINT,
+schedule_occupation_id BIGINT,
+workdays int
+)
+
+INSERT INTO #days_ot
+(
+timecard_header_id ,
+pay_sheet_id ,
+schedule_occupation_id ,
+workdays 
+
+)
+
+ SELECT
                timecard_header_id,
                pay_sheet_id,
 			   schedule_occupation_id,
                CASE
                    WHEN MIN(Timecard_Type_Id) = 5
                        THEN
-                       DATEDIFF(Dd, MIN(work_start_date), MAX(work_end_date)) + 1
+                       DATEDIFF(Dd, max(work_start_date), MAX(work_end_date)) + 1
                    ELSE
                        NULL
                END AS workdays
@@ -938,21 +1000,25 @@ BEGIN
            GROUP BY
                timecard_header_id,
                pay_sheet_id,
-			   schedule_occupation_id)
+			   schedule_occupation_id
+
+
     UPDATE
             tg
     SET
-            tg.workdays = ad.workdays
+            tg.workdays = CASE WHEN ad.workdays IS NOT NULL THEN ad.workdays
+                      ELSE 0  
+					  end
     FROM
             #tmpgross tg
         JOIN
-            days_ot   ad
+            #days_ot   ad
                 ON tg.timecard_header_id = ad.timecard_header_id
                    AND tg.pay_sheet_id = ad.pay_sheet_id
 				   AND tg.schedule_occupation_id=ad.schedule_occupation_id
+			       AND EXISTS(SELECT 1 FROM #days_ot WHERE workdays IS NOT NULL)
 
-
-  
+			 
     INSERT INTO #tmpgross_final
         (
             timecard_header_id,
@@ -985,8 +1051,8 @@ BEGIN
 			        invoice_num ,
                     is_negative,
                     MIN(work_start_date) work_start_date,
-                    MAX(work_end_date)   work_end_date,
-                    COUNT(workdays)      AS workdays,
+                    max(work_end_date)   work_end_date,
+                    count(workdays)      AS workdays,
                     SUM(hoursworked)     AS hoursworked,
                     SUM(wages)           AS wages
                 FROM
@@ -1004,7 +1070,7 @@ BEGIN
 					batch_id ,
 			        invoice_num 
 
-
+				
 
     DROP TABLE IF EXISTS #tmpkeys;
     SELECT DISTINCT
@@ -1132,7 +1198,7 @@ BEGIN
                     is_negative,
                     SUM(ISNULL(fringe_hours, 0))  fringe_hours,
                     SUM(ISNULL(fringe_amount, 0)) fringe_amount,
-                    fring_sub_type     AS      fring_sub_type,
+                    fring_sub_type AS           fring_sub_type,
                     fringe_rate AS fringe_rate,
 					Timecard_Day_Id
                 FROM
