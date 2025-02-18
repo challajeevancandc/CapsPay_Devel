@@ -474,6 +474,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					projectLocationDto.setUpdateDatetime(new Date());
 					projectLocationDto.setDeleted(0);
 					projectLocationDto.setIsProjectForm(1);
+					projectLocationDto.setSource(projectDto.getSource());
 					if (!projectLocationDto.getCountry().equalsIgnoreCase("US")) {
 						throw new Exception("Project Location 1 ERROR");
 					} else {
@@ -522,6 +523,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					projectLocationDto.setUpdateDatetime(new Date());
 					projectLocationDto.setDeleted(0);
 					projectLocationDto.setIsProjectForm(2);
+					projectLocationDto.setSource(projectDto.getSource());
 					if (!projectLocationDto.getCountry().equalsIgnoreCase("US")) {
 						throw new Exception("Project Location 2 ERROR");
 					} else {
@@ -569,6 +571,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					projectLocationDto.setUpdateDatetime(new Date());
 					projectLocationDto.setDeleted(0);
 					projectLocationDto.setIsProjectForm(3);
+					projectLocationDto.setSource(projectDto.getSource());
 					if (!projectLocationDto.getCountry().equalsIgnoreCase("US")) {
 						throw new Exception("Project Location 3 ERROR");
 					} else {
@@ -617,6 +620,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					projectLocationDto.setUpdateDatetime(new Date());
 					projectLocationDto.setDeleted(0);
 					projectLocationDto.setIsProjectForm(4);
+					projectLocationDto.setSource(projectDto.getSource());
 					if (!projectLocationDto.getCountry().equalsIgnoreCase("US")) {
 						throw new Exception("Project Location 4 ERROR");
 					} else {
