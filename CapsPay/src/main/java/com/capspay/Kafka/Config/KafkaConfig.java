@@ -8,6 +8,7 @@ import org.apache.kafka.common.serialization.StringSerializer;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.core.env.Environment;
 import org.springframework.kafka.annotation.EnableKafka;
 import org.springframework.kafka.config.ConcurrentKafkaListenerContainerFactory;
@@ -57,6 +58,9 @@ public class KafkaConfig {
         config.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
         config.put("sasl.jaas.config", "org.apache.kafka.common.security.scram.ScramLoginModule required username="
                 + KafkaConstants.KAFKA_USERNAME + " password=" + KafkaConstants.KAFKA_PASSWORD + ";");
+        config.put(ConsumerConfig.REQUEST_TIMEOUT_MS_CONFIG, "60000");
+        config.put(ConsumerConfig.SESSION_TIMEOUT_MS_CONFIG, "45000");
+        config.put(ConsumerConfig.HEARTBEAT_INTERVAL_MS_CONFIG, "15000");
         return new DefaultKafkaConsumerFactory<>(config);
     }
 
