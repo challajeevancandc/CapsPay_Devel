@@ -1132,8 +1132,8 @@ BEGIN
                     is_negative,
                     SUM(ISNULL(fringe_hours, 0))  fringe_hours,
                     SUM(ISNULL(fringe_amount, 0)) fringe_amount,
-                    MAX(fring_sub_type)          fring_sub_type,
-                    MAX(fringe_rate)fringe_rate,
+                    fring_sub_type     AS      fring_sub_type,
+                    fringe_rate AS fringe_rate,
 					Timecard_Day_Id
                 FROM
                     #tmpfringe_details
@@ -1141,9 +1141,9 @@ BEGIN
                     pay_sheet_id,
                     schedule_occupation_id,
                     is_negative,
-					Timecard_Day_Id
-                   -- fring_sub_type,
-                    --fringe_rate
+					Timecard_Day_Id,
+                    fring_sub_type,
+                    fringe_rate
 
 
     DROP TABLE IF EXISTS #tworking;
