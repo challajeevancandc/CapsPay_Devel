@@ -1404,6 +1404,45 @@ INSERT INTO #stt_fringes
             @V_Invoice_Date_To,
             @V_Is_Gtn_Process;
 
+			
+			UPDATE
+				stb1
+		SET
+				stb1.tk2_val = stb2.tk2_val
+		FROM
+				#stt_billings stb1
+			INNER JOIN
+				(
+					SELECT
+						idtimecard_header,
+						idpay_sheet,
+						idinvoice_group,
+						idpay_card,
+						idbatch,
+						idinvoice,
+						invoice_num,
+						invoice_date,
+						tk1_val,
+						tk2_val,
+						eor_employee_ssn
+					FROM
+						#stt_billings
+					WHERE
+						ISNULL(tk2_val, '') <> ''
+				)             stb2
+					ON stb1.idtimecard_header = stb2.idtimecard_header
+						AND stb1.idpay_sheet = stb2.idpay_sheet
+						AND stb1.idinvoice_group = stb2.idinvoice_group
+						AND stb1.idpay_card = stb2.idpay_card
+						AND stb1.idbatch = stb2.idbatch
+						AND stb1.idinvoice = stb2.idinvoice
+						AND stb1.invoice_num = stb2.invoice_num
+						AND stb1.invoice_date = stb2.invoice_date
+						AND stb1.tk1_val = stb2.tk1_val
+						 AND stb1.eor_employee_ssn  = stb2.eor_employee_ssn
+		WHERE
+				ISNULL(stb1.tk2_val, '') = '';
+				
 
         --	ids for CC subquery
         IF OBJECT_ID('tempdb..#stt_earnings2') IS NOT NULL
@@ -4051,7 +4090,10 @@ INSERT INTO #stt_fringes
                            MAX(ISNULL(is_holiday_accrued, 0))                                                    AS is_holiday_accrued,
                            SUM(ISNULL(other2, 0))                                                                AS other2,
                            SUM(ISNULL(handling_fee, 0))                                                          AS handling_fee,
-                           SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0))       AS TotalWagesHours,
+                           SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0)
+							   +ISNULL(reimbursable_unit, 0)
+							   )													 
+																												 AS TotalWagesHours,
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)) AS TotalWagesDollars,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
@@ -4209,7 +4251,9 @@ INSERT INTO #stt_fringes
                            MAX(ISNULL(is_holiday_accrued, 0))                                                    AS is_holiday_accrued,
                            SUM(ISNULL(other2, 0))                                                                AS other2,
                            SUM(ISNULL(handling_fee, 0))                                                          AS handling_fee,
-                           SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0))       AS TotalWagesHours,
+                           SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0)
+								+ISNULL(reimbursable_unit, 0)
+								)																				 AS TotalWagesHours,
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)) AS TotalWagesDollars,
                            SUM (ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                 + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(vacation_paid, 0)
@@ -4393,7 +4437,9 @@ INSERT INTO #stt_fringes
                            MAX(ISNULL(is_holiday_accrued, 0))                                                    AS is_holiday_accrued,
                            SUM(ISNULL(other2, 0))                                                                AS other2,
                            SUM(ISNULL(handling_fee, 0))                                                          AS handling_fee,
-                           SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0))       AS TotalWagesHours,
+                           SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0)
+							   +ISNULL(reimbursable_unit, 0)
+							   )																				 AS TotalWagesHours,
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)) AS TotalWagesDollars,
                            SUM(ISNULL(fica, 0) + ISNULL(medicare, 0) + ISNULL(fui, 0) + ISNULL(sui, 0) + ISNULL(wc, 0)
                                + ISNULL(other_tax, 0) + ISNULL(phw, 0) + ISNULL(vacation_paid, 0) + ISNULL(vacation, 0)
@@ -4595,7 +4641,9 @@ INSERT INTO #stt_fringes
                            MAX(ISNULL(is_holiday_accrued, 0))                                                    AS is_holiday_accrued,
                            SUM(ISNULL(other2, 0))                                                                AS other2,
                            SUM(ISNULL(handling_fee, 0))                                                          AS handling_fee,
-                           SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0))       AS TotalWagesHours,
+                           SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0)
+						       +ISNULL(reimbursable_unit, 0)
+							   )																				 AS TotalWagesHours,
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)) AS TotalWagesDollars,
                            SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0))       AS TotalWagesHours2,
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
@@ -4824,7 +4872,9 @@ INSERT INTO #stt_fringes
                            MAX(ISNULL(is_holiday_accrued, 0))                                                    AS is_holiday_accrued,
                            SUM(ISNULL(other2, 0))                                                                AS other2,
                            SUM(ISNULL(handling_fee, 0))                                                          AS handling_fee,
-                           SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0))       AS TotalWagesHours,
+                           SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0)
+						       +ISNULL(reimbursable_unit, 0)
+							   )																				 AS TotalWagesHours,
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)) AS TotalWagesDollars,
                            SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0))       AS TotalWagesHours2,
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
@@ -5077,7 +5127,8 @@ INSERT INTO #stt_fringes
                            MAX(ISNULL(is_holiday_accrued, 0))                                                    AS is_holiday_accrued,
                            SUM(ISNULL(other2, 0))                                                                AS other2,
                            SUM(ISNULL(handling_fee, 0))                                                          AS handling_fee,
-                           SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0))       AS TotalWagesHours,
+                           SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0)
+						       +ISNULL(reimbursable_unit, 0))													 AS TotalWagesHours,
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)) AS TotalWagesDollars,
                            SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0))       AS TotalWagesHours2,
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
@@ -5345,7 +5396,10 @@ INSERT INTO #stt_fringes
                            MAX(ISNULL(is_holiday_accrued, 0))                                                    AS is_holiday_accrued,
                            SUM(ISNULL(other2, 0))                                                                AS other2,
                            SUM(ISNULL(handling_fee, 0))                                                          AS handling_fee,
-                           SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0))       AS TotalWagesHours,
+                           SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0)
+						       +ISNULL(reimbursable_unit, 0)
+							   )													 
+																												 AS TotalWagesHours,
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)) AS TotalWagesDollars,
                            SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0))       AS TotalWagesHours2,
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
@@ -5631,7 +5685,9 @@ INSERT INTO #stt_fringes
                            MAX(ISNULL(is_holiday_accrued, 0))                                                    AS is_holiday_accrued,
                            SUM(ISNULL(other2, 0))                                                                AS other2,
                            SUM(ISNULL(handling_fee, 0))                                                          AS handling_fee,
-                           SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0))       AS TotalWagesHours,
+                           SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0)
+						       +ISNULL(reimbursable_unit, 0)
+							   )																				 AS TotalWagesHours,
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)) AS TotalWagesDollars,
                            SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0))       AS TotalWagesHours2,
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
@@ -5928,7 +5984,9 @@ INSERT INTO #stt_fringes
                            MAX(ISNULL(is_holiday_accrued, 0))                                                    AS is_holiday_accrued,
                            SUM(ISNULL(other2, 0))                                                                AS other2,
                            SUM(ISNULL(handling_fee, 0))                                                          AS handling_fee,
-                           SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0))       AS TotalWagesHours,
+                           SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0)
+						       +ISNULL(reimbursable_unit, 0)
+							   )																				 AS TotalWagesHours,
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)) AS TotalWagesDollars,
                            SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0))       AS TotalWagesHours2,
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
@@ -6250,7 +6308,9 @@ INSERT INTO #stt_fringes
                            MAX(ISNULL(is_holiday_accrued, 0))                                                    AS is_holiday_accrued,
                            SUM(ISNULL(other2, 0))                                                                AS other2,
                            SUM(ISNULL(handling_fee, 0))                                                          AS handling_fee,
-                           SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0))       AS TotalWagesHours,
+                           SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0)
+						       +ISNULL(reimbursable_unit, 0)
+							   )																				 AS TotalWagesHours,
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)) AS TotalWagesDollars,
                            SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0))       AS TotalWagesHours2,
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
@@ -6696,7 +6756,9 @@ INSERT INTO #stt_fringes
                            MAX(ISNULL(is_holiday_accrued, 0))                                                    AS is_holiday_accrued,
                            SUM(ISNULL(other2, 0))                                                                AS other2,
                            SUM(ISNULL(handling_fee, 0))                                                          AS handling_fee,
-                           SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0))       AS TotalWagesHours,
+                           SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0)
+						       +ISNULL(reimbursable_unit, 0)
+							   )																				 AS TotalWagesHours,
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)) AS TotalWagesDollars,
                            SUM(ISNULL(regular_unit, 0) + ISNULL(overtime_unit, 0) + ISNULL(other_unit, 0))       AS TotalWagesHours2,
                            SUM(ISNULL(regular_amount, 0) + ISNULL(overtime_amount, 0) + ISNULL(other_amount, 0)
@@ -6854,7 +6916,7 @@ INSERT INTO #stt_fringes
                                     ISNULL(tk1_val, '')           AS [Budget Code],
                                     ISNULL(tk2_val, '')           AS [Shoot ID],
                                     ISNULL(cli.Am_Customer_Num, '')AS [Customer #],
-                                    ISNULL(tr.client_name, '')       AS [Client Name],
+                                    ISNULL(tr.client_name, '')    AS [Client Name],
                                     ISNULL(invoice_number, '')    AS [Invoice #],
                                     ISNULL(invoice_date, '')      AS [Invoice Date],
                                     ISNULL(ccustprdno, '')        AS [CPJN (Project#)],
@@ -6886,7 +6948,7 @@ INSERT INTO #stt_fringes
                                 ISNULL(tk1_val, '')           AS [Budget Code],
                                 ISNULL(tk2_val, '')           AS [Shoot ID],
                                 ISNULL(cli.Am_Customer_Num, '')AS [Customer #],
-                                ISNULL(tr.client_name, '')       AS [Client Name],
+                                ISNULL(tr.client_name, '')    AS [Client Name],
                                 ISNULL(invoice_number, '')    AS [Invoice #],
                                 ISNULL(invoice_date, '')      AS [Invoice Date],
                                 ISNULL(ccustprdno, '')        AS [CPJN (Project#)],
