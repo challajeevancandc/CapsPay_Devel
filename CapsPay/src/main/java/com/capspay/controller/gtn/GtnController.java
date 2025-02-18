@@ -473,23 +473,10 @@ public class GtnController  extends ErrorHandlingController {
 		List<Long> invoiceGroupIds = new ArrayList<Long>();
 		List<Long> excludedinvoiceGrpIds = new ArrayList<Long>();
 		List<PrintJobDto> printJobs2=new ArrayList<PrintJobDto>();
-		List<Integer> checksPrintedInvoiceGroupList =new ArrayList<>();
-		String invcGrpids="";
 		try {
-			for (PrintJobDto prntJbdto : printJobs) {
-				if (!"1".equals(prntJbdto.getIsReprintChecks() + "")) {
+			for(PrintJobDto prntJbdto:printJobs) {
+				if(CommonUtil.nullCheck(prntJbdto.getIsReprintChecks())!=1)
 					invoiceGroupIds.add(prntJbdto.getInvoiceGroupId());
-					invcGrpids = StringUtils.join(invoiceGroupIds, ", ");
-				}
-			}
-			if (StringUtils.isNotBlank(invcGrpids)) {
-				checksPrintedInvoiceGroupList = gtnCheckPrintService.getChecksPrintedInvoiceGroupList(invcGrpids);
-				if (!checksPrintedInvoiceGroupList.isEmpty()) {
-					invcGrpids = StringUtils.join(checksPrintedInvoiceGroupList, ", ");
-					if (!checksPrintedInvoiceGroupList.isEmpty()) {
-						throw new Exception("Checks are already printed for the invoice groups " + invcGrpids);
-					}
-				}
 			}
 			commonDao.saveAPILog(methodName, step, "Entered in to Check print with invoiceGroups " + StringUtils.join(invoiceGroupIds, ','), printJobs.get(0).getUserId() + "");
 			try {
@@ -573,23 +560,9 @@ public class GtnController  extends ErrorHandlingController {
 		List<PrintJobDto> printJobs2=new ArrayList<PrintJobDto>();
 		logger.info("Invoice Group Id is :" + printJobs.get(0).getInvoiceGroupId());
 		List<Long> invoiceGroupIds = new ArrayList<Long>();
-		List<Integer> checksPrintedInvoiceGroupList =new ArrayList<>();
-		String invcGrpids="";
 		try {
-			for (PrintJobDto prntJbdto : printJobs) {
-				if (!"1".equals(prntJbdto.getIsReprintChecks() + "")) {
-					invoiceGroupIds.add(prntJbdto.getInvoiceGroupId());
-					invcGrpids = StringUtils.join(invoiceGroupIds, ", ");
-				}
-			}
-			if (StringUtils.isNotBlank(invcGrpids)) {
-				checksPrintedInvoiceGroupList = gtnCheckPrintService.getChecksPrintedInvoiceGroupList(invcGrpids);
-				if (!checksPrintedInvoiceGroupList.isEmpty()) {
-					invcGrpids = StringUtils.join(checksPrintedInvoiceGroupList, ", ");
-					if (!checksPrintedInvoiceGroupList.isEmpty()) {
-						throw new Exception("Checks are already printed for the invoice groups " + invcGrpids);
-					}
-				}
+			for (PrintJobDto printJobDto : printJobs) {
+				invoiceGroupIds.add(printJobDto.getInvoiceGroupId());
 			}
 			commonDao.saveAPILog(methodName, step, "Auto check Print Started with  InvoiceGroups " + StringUtils.join(invoiceGroupIds, ','), printJobs.get(0).getUserId() + "");
 			try {

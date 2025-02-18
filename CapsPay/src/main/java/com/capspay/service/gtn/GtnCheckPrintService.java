@@ -21,7 +21,6 @@ public interface GtnCheckPrintService {
 	
 	Boolean isBankMappingValid(Long invoiceGroupId);
 
-	List<Integer> getChecksPrintedInvoiceGroupList(String invoiceGroupId);
 
 	
 }
