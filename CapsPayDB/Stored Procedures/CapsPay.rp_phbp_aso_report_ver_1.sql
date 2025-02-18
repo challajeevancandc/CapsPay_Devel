@@ -2,13 +2,14 @@ SET QUOTED_IDENTIFIER ON;
 GO
 SET ANSI_NULLS ON;
 GO
+
 CREATE PROCEDURE [CapsPay].[rp_phbp_aso_report_ver_1] @P_Office_Id          INT,
                                                 @P_Client_Id          VARCHAR(Max),
                                                 @P_Union_Local_Id     VARCHAR(Max),
                                                 @P_Contract_Id        VARCHAR(Max),
                                                 @P_Invoice_Num_From   BIGINT,
                                                 @P_Invoice_Num_To     BIGINT,
-                                                @P_Job_Num            VARCHAR(MAX),
+                                                @P_Job_Num            VARCHAR(Max),
                                                 @P_Batch_Id_From      BIGINT,
                                                 @P_Batch_Id_To        BIGINT,
                                                 @P_Invoice_Date_From  DATE,
@@ -1132,8 +1133,8 @@ BEGIN
                     is_negative,
                     SUM(ISNULL(fringe_hours, 0))  fringe_hours,
                     SUM(ISNULL(fringe_amount, 0)) fringe_amount,
-                    MAX(fring_sub_type)          fring_sub_type,
-                    MAX(fringe_rate)fringe_rate,
+                    fring_sub_type AS           fring_sub_type,
+                    fringe_rate AS fringe_rate,
 					Timecard_Day_Id
                 FROM
                     #tmpfringe_details
@@ -1141,9 +1142,9 @@ BEGIN
                     pay_sheet_id,
                     schedule_occupation_id,
                     is_negative,
-					Timecard_Day_Id
-                   -- fring_sub_type,
-                    --fringe_rate
+					Timecard_Day_Id,
+                    fring_sub_type,
+                    fringe_rate
 
 
     DROP TABLE IF EXISTS #tworking;
