@@ -63,8 +63,8 @@
 	          t1.parent_union AS parentUnion,
 	          t1.is_non_union AS nonUnion,
 	          t1.is_allow_ot_premium AS allowOtPremium
-	FROM      CapsPay.ax_union_local t1
-	LEFT JOIN CapsPay.sys_security_user t2 ON t2.security_user_id = t1.updated_by
+	FROM      CapsPay.ax_union_local t1 WITH (NOLOCK)
+	LEFT JOIN CapsPay.sys_security_user t2 WITH (NOLOCK) ON t2.security_user_id = t1.updated_by
 	WHERE     t1.is_deleted = 0 
 			<if test="unionId != null">
 				AND t1.union_id  >= #{unionId}
@@ -103,9 +103,9 @@
 
 	<select id="getUnionIdByUnionLocalId" parameterType="java.lang.Integer" resultType="java.lang.String">
 		SELECT Union_Id
-		FROM CapsPay.Ax_Union_Local
+		FROM CapsPay.Ax_Union_Local WITH (NOLOCK)
 		WHERE Union_Local_Id = #{unionLocalId}
-		AND Id_Deleted=0
+		AND Is_Deleted=0
 	</select>
 </mapper>
 
