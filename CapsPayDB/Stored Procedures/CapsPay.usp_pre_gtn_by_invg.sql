@@ -43,39 +43,6 @@ AS
 									JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
 									WHERE ps.Invoice_Group_Id= @P_Invoice_Group_Id),0)
 								 
-	 INSERT INTO Capspay.Pr_Invoice_Messages  
-                      (invoice_id,  
-                       invoice_sheet_id,  
-                       message_type,
-                       [message],  
-                       is_deleted,  
-                       created_on,  
-                       created_by,  
-                       invoice_group_id,  
-                       severity)  
-          SELECT    NULL AS invoice_id,  
-                    NULL AS invoice_sheet_id,  
-                    'GTN' AS message_type,  
-                    'Cannot process invoice group, arrival date and time should be mandatory.' AS [Message], 
-                    0 AS Deleted,  
-                    GETDATE() AS created_on,  
-                    @P_User_Id AS created_by,  
-                    @P_invoice_group_id,  
-                    'E' AS severity  
-			WHERE  EXISTS ( 
-							SELECT 1
-							FROM    Capspay.Pr_Invoice inv
-							JOIN	Capspay.Pa_Batch pb 
-							ON		pb.Invoice_Id = inv.Invoice_Id
-									AND pb.Is_Deleted=0
-							WHERE   inv.invoice_group_id = @P_Invoice_Group_Id 
-							AND		inv.is_deleted		 = 0 
-							AND	(
-									ISNULL(pb.Arrival_Time, '') = ''
-									OR ISNULL(pb.Arrival_Date_Time, '') = ''
-								)
-							)
-
       BEGIN TRY
           SET @P_Proc_Return_Code = 1;
 		  SET @V_Pay_Date = (SELECT [Pay_Date] FROM CapsPay.Pr_Invoice_Group WHERE Invoice_Group_Id=@P_Invoice_Group_Id);
@@ -1045,9 +1012,40 @@ WHERE tg.work_state = 'HI'
 		            AND cl.Is_Deleted=0
           WHERE     inv.invoice_group_id = @P_Invoice_Group_Id 
                      AND inv.is_deleted = 0 AND cl.Is_Active=0
+
+         	 INSERT INTO Capspay.Pr_Invoice_Messages  
+                      (invoice_id,  
+                       invoice_sheet_id,  
+                       message_type,
+                       [message],  
+                       is_deleted,  
+                       created_on,  
+                       created_by,  
+                       invoice_group_id,  
+                       severity)  
+          SELECT    NULL AS invoice_id,  
+                    NULL AS invoice_sheet_id,  
+                    'GTN' AS message_type,  
+                    'Cannot process invoice group, arrival date and time should be mandatory.' AS [Message], 
+                    0 AS Deleted,  
+                    GETDATE() AS created_on,  
+                    @P_User_Id AS created_by,  
+                    @P_invoice_group_id,  
+                    'E' AS severity  
+			WHERE  EXISTS ( 
+							SELECT 1
+							FROM    Capspay.Pr_Invoice inv
+							JOIN	Capspay.Pa_Batch pb 
+							ON		pb.Invoice_Id = inv.Invoice_Id
+									AND pb.Is_Deleted=0
+							WHERE   inv.invoice_group_id = @P_Invoice_Group_Id 
+							AND		inv.is_deleted		 = 0 
+							AND	(
+									ISNULL(pb.Arrival_Time, '') = ''
+									OR ISNULL(pb.Arrival_Date_Time, '') = ''
+								)
+							)
                       
-
-
 			-- Multiple pay-frequencies
 				--IF OBJECT_ID('tempdb..#tmp_multiple_pay_frequencies') IS NOT NULL
 				--	DROP TABLE #tmp_multiple_pay_frequencies;
