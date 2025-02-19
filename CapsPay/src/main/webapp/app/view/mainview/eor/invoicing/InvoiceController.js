@@ -23,7 +23,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				// to enable buttons on record selection
 				me.enableDisablebuttons(me.lookupReference('invoiceGroupListGrid').getSelection()[0]);
 				var invoiceGroupStatus = me.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().invoiceGroupStatus;
-				if (invoiceGroupStatus == 'Sent to GL') {
+				if (invoiceGroupStatus.toUpperCase() == 'SENT TO GL') {
 					me.lookupReference('btnUnFinalize').disable();
 					me.lookupReference('btnAujustTaxes').disable();
 					me.lookupReference('btnAujustDeductions').disable();
