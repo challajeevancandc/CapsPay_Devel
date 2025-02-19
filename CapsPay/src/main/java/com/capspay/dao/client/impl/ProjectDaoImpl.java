@@ -541,4 +541,10 @@ public class ProjectDaoImpl implements ProjectDao {
 		return sessionTemplate.selectList("projectSqlMap.getProjectDetailsList");
 	}
 
+	@Override
+	public Integer isFPSProject(Integer projectId) {
+		logger.info("projectDaoImpl -> isFPSProject projectId : "+projectId);
+		return sessionTemplate.selectOne("projectSqlMap.isFPSProject", projectId);
+	}
+
 }

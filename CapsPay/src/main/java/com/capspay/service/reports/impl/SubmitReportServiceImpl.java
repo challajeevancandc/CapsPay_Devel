@@ -431,7 +431,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				reportResults = buildStoredProcedureReport(parametersCopy, report, baseDir, exportDirectory, useOutPath);
 			}else if (report.getReportName().equals("Union Report - DGA") && parameters.get("pRptFmt").equals("CSV") && StringUtils.isNotBlank(report.getStoreProcedureName())) {
 				reportResults = buildStoredProcedureReport(parametersCopy, report, baseDir, exportDirectory, useOutPath);
-			} else if (StringUtils.isNotBlank(report.getStoreProcedureName())) {
+			}else if (report.getReportName().equals("Hot Budget Export Report") && parameters.get("pRptFmt").equalsIgnoreCase("CSV") && StringUtils.isNotBlank(report.getStoreProcedureName())) {
+				reportResults = buildStoredProcedureReport(parametersCopy, report, baseDir, exportDirectory, useOutPath);
+				parameters.put("reportName",reportResults.get("reportName"));
+			}else if (StringUtils.isNotBlank(report.getStoreProcedureName())) {
 				reportResults = buildStoredProcedureReport(parametersCopy, report, baseDir, exportDirectory, useOutPath);
 			} else if (report.getIsCrystal()  == 1) {
 				reportResults = buildCrystalReport(parametersCopy, report, baseDir, useOutPath);
@@ -1751,6 +1754,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 			results.put("reportAuditId", auditRow.getReportAuditId() + EMPTY_STRING);
 			results.put("fileExt", paramsCopy.get("fileExt"));
+			results.put("reportName", printFile);			
 
 		}
 		  catch (Exception e) {

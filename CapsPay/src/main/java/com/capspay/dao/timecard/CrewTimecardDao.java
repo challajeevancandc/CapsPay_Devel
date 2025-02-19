@@ -98,4 +98,6 @@ public interface CrewTimecardDao {
 	int checkTimecardModified(Long timecardHeaderId, String updateDatetime)throws Exception;
 
 	Map<Object, Object> getIgnorePremiumOt(Long batchId);
+
+	Map<String, Object> getMinCallHours(Integer contractId,Integer unionLocalId,Integer scheduleId,String occCode);
 }

@@ -27,6 +27,7 @@ public class FringeCalculator {
 
 	@Autowired
 	CommonDao commonDao;
+
 	// @Autowired
 	private static final Logger logger = LoggerFactory.getLogger(FringeCalculator.class);
 

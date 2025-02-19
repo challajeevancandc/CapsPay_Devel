@@ -115,4 +115,6 @@ public interface ProjectDao {
 	public FileDataVO getProjectFMSOrgDetailsByProjectId(Integer projectId);
 
 	List<Map<String,Object>> getProjectDetailsList();
+
+	Integer isFPSProject(Integer projectId);
 }

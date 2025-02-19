@@ -253,6 +253,13 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 
 			}
 
+			if (projectDto.getDeleted() == 1) {
+				Integer isFPSProject = projectDao.isFPSProject(projectDto.getProjectId());
+				if (isFPSProject != null && isFPSProject.compareTo(1) == 0) {
+					throw new Exception("This project was created by FPS, it can be deleted via FPS");
+				}
+			}
+
 			if(project.getProjectId() == null
 					|| projectDto.getProjectOrgId()==null
 					||!projectDto.getProjectName().equalsIgnoreCase(project.getProjectName())) {
@@ -467,6 +474,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					projectLocationDto.setUpdateDatetime(new Date());
 					projectLocationDto.setDeleted(0);
 					projectLocationDto.setIsProjectForm(1);
+					projectLocationDto.setSource(projectDto.getSource());
 					if (!projectLocationDto.getCountry().equalsIgnoreCase("US")) {
 						throw new Exception("Project Location 1 ERROR");
 					} else {
@@ -515,6 +523,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					projectLocationDto.setUpdateDatetime(new Date());
 					projectLocationDto.setDeleted(0);
 					projectLocationDto.setIsProjectForm(2);
+					projectLocationDto.setSource(projectDto.getSource());
 					if (!projectLocationDto.getCountry().equalsIgnoreCase("US")) {
 						throw new Exception("Project Location 2 ERROR");
 					} else {
@@ -562,6 +571,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					projectLocationDto.setUpdateDatetime(new Date());
 					projectLocationDto.setDeleted(0);
 					projectLocationDto.setIsProjectForm(3);
+					projectLocationDto.setSource(projectDto.getSource());
 					if (!projectLocationDto.getCountry().equalsIgnoreCase("US")) {
 						throw new Exception("Project Location 3 ERROR");
 					} else {
@@ -610,6 +620,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					projectLocationDto.setUpdateDatetime(new Date());
 					projectLocationDto.setDeleted(0);
 					projectLocationDto.setIsProjectForm(4);
+					projectLocationDto.setSource(projectDto.getSource());
 					if (!projectLocationDto.getCountry().equalsIgnoreCase("US")) {
 						throw new Exception("Project Location 4 ERROR");
 					} else {
@@ -1540,6 +1551,10 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			}
 			if (CommonUtil.nullCheck(isActive) == 0) {
 				return "Invalid Project";
+			}
+			Integer isFPSProject = projectDao.isFPSProject(projectId);
+			if (isFPSProject != null && isFPSProject.compareTo(1) == 0) {
+				throw new Exception("This project was created by FPS, it can be deleted via FPS");
 			}
 			String inUse = ApplicationConstants.EMPTY_STRING;
 			inUse = projectDao.checkProjectInUse(projectId);

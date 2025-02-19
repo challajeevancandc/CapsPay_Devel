@@ -22,7 +22,7 @@ AS
                         convert(decimal(18,2),(vacemp.Vacation_Accrued - vacemp.Vacation_Taken)) AS vacationAvailable,
                         IIF(vacemp.Is_Eligible = 1, 'Y', 'N')             AS Eligible,
 						IIF(vacemp.Is_Exclude_From_Calculation=1,'Y', 'N')  AS isExcludeFromCalculation
-                FROM
+                FROM 
                         CapsPay.Vacation_Accrual_Employee vacemp
                    LEFT JOIN
                         CapsPay.Ps_Pay_Sheet              ps

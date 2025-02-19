@@ -219,6 +219,8 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	private Integer contractId;
 
+	private List<Map<String,String>> holidayDates;
+
 	public int getIsCommercialCard() {
 		return isCommercialCard;
 	}
@@ -1280,5 +1282,13 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
+	}
+
+	public List<Map<String, String>> getHolidayDates() {
+		return holidayDates;
+	}
+
+	public void setHolidayDates(List<Map<String, String>> holidayDates) {
+		this.holidayDates = holidayDates;
 	}
 }

@@ -138,6 +138,7 @@ import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.FileStatusEnum;
+import com.capspay.utils.ParamsEnum;
 import com.capspay.utils.ParamsEnum.ClientCoordinatorOnBoardToStudioParams;
 import com.capspay.utils.ParamsEnum.AddAllLocationAsProjectLocation;
 import com.capspay.utils.ParamsEnum.CalculateTimecardParams;
@@ -163,9 +164,11 @@ import com.capspay.utils.ParamsEnum.getContractExpenseScaleRate;
 import com.capspay.utils.ParamsEnum.getReportsParams;
 import com.capspay.utils.ParamsEnum.pointZerovalidParams;
 import com.capspay.utils.ParamsEnum.tcrFileValidParams;
+import com.capspay.utils.ParamsEnum.HotBudgetExportParams;
 import com.capspay.utils.ResponseList;
 import com.capspay.utils.SourceUtil;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
@@ -2429,6 +2432,7 @@ public class ExternalController extends ErrorHandlingController {
                             pld.setUpdateCount(updateCount);
                             update = true;
                         }
+                        pld.setSource(source);
                     }
                     Integer projectLocationId2 = CommonUtil.nullCheck(pld.getProjectLocationId());
 
@@ -2436,6 +2440,9 @@ public class ExternalController extends ErrorHandlingController {
                         commonDao.saveAPILog(methodName, step, "Duplicate Zip found" + pld.getLocationId(), pld.getUpdateUser().toString());
                         throw new Exception("Location already exists");
                     } else if (pld.getDeleted() == 1) {
+                        if(!"CapsPayOne".equalsIgnoreCase(source)){
+                            throw new Exception("This work location is associated with a project created by FPS, it can be deleted via FPS or contact system support");
+                        }
                         if (CommonUtil.nullCheck(pld.getProjectLocationId()) > 0) {
                             Integer isProjectLocationInUse = projectLocationDao.IsProjectLocationInUse(pld.getProjectLocationId(), projectLocationDtoList.getIsExternalUser());
                             if (CommonUtil.nullCheck(isProjectLocationInUse) == 1) {
@@ -3665,6 +3672,7 @@ public class ExternalController extends ErrorHandlingController {
             tch.setUnionLocalId(unionLocalId);
             tch.setWorkStartDate(workStartDate);
             tch.setUpdateUser(updateUser);
+            tch.setStartOfWeek(workStartDate);
 
             crewTimeCardHtgDetails = crewTimecardService.getContractAndScheduleInformation(tch, true);
             List<Map<String, Object>> responseHireLocations = new ArrayList<Map<String, Object>>();
@@ -3925,6 +3933,7 @@ public class ExternalController extends ErrorHandlingController {
             tch.setWorkStartDate(workStartDate);
             tch.setUpdateUser(updateUser);
             tch.setHireLocationId(hireLocationId);
+            tch.setStartOfWeek(workStartDate);
 
             crewTimeCardHtgDetails = crewTimecardService.getContractAndScheduleInformation(tch, false);
             if (tch.getMessageList() != null && tch.getMessageList().size() > 0) {
@@ -4114,19 +4123,23 @@ public class ExternalController extends ErrorHandlingController {
                     Long tchId = timecardHeaderDto.getTimecardHeaderId() != null ? (long) timecardHeaderDto.getTimecardHeaderId() : 0;
                     String errorMessages = timecardHeaderDto.getErrorMessage() != null ? timecardHeaderDto.getErrorMessage().toString() : null;
                     //fringeErrorList = fringeService.getTimecardMessagesList(Math.toIntExact(tchId));
-                    Boolean isSuccess = CommonUtil.nullCheck(timecardHeaderDto.getIsSucces()) == 0 ? false : true;
+                    Boolean isSuccess = true;
+
+                    if(CommonUtil.nullCheck(timecardHeaderDto.getIsSucces()) == 0 || CommonUtil.nullCheck(timecardHeaderDto.getIsCalcError())  == 1){
+                        isSuccess = false;
+                    }
                     if (!timecardHeaderDto.getMessageList().isEmpty()) {
                         for (MessageDto messages : timecardHeaderDto.getMessageList()) {
                             String warningMessage = messages.getMessage();
                             htgWarningMessageList.add(warningMessage);
                         }
                     }
-                    if (CommonUtil.nullCheck(timecardHeaderDto.getIsMinWageError()) != 0 && timecardHeaderDto.getIsMinWageError() == 1) {
+                    if (CommonUtil.nullCheck(timecardHeaderDto.getIsMinWageError()) != 0 && CommonUtil.nullCheck(timecardHeaderDto.getIsMinWageError()) == 1) {
                         String minWageMessage = "MINIMUM WAGE RATES MAY NOT MEET GUIDELINES (SUCH RATES DIFFER BASED ON EMPLOYER SIZE AND SPECIFIC WORK LOCATION). IT IS THE COMMON LAW EMPLOYERS RESPONSIBILITY TO ENSURE APPROPRIATE MINIMUM WAGE RATES ARE PAID." + "\n" +
                                 "PLEASE CONTACT CAPS DIRECTLY SHOULD YOU NEED ANY MODIFICATIONS. PROCEEDING WITH THE DEFAULT RATE ASSUMES THE COMMON LAW EMPLOYERS ACKNOWLEDGEMENT AND LIABILITY.";
                         htgWarningMessageList.add(minWageMessage);
                     }
-                     if (CommonUtil.nullCheck(timecardHeaderDto.getIsExemptWageError()) != 0 && timecardHeaderDto.getIsExemptWageError() == 1) {
+                     if (CommonUtil.nullCheck(timecardHeaderDto.getIsExemptWageError()) != 0 && CommonUtil.nullCheck(timecardHeaderDto.getIsExemptWageError()) == 1) {
                         String exemptWageMessage = "THE PROVIDED RATE MAY NOT MEET REQUIREMENTS FOR EXEMPT POSITIONS (SUCH MINIMUMS DIFFER BASED ON EMPLOYER WORK LOCATION AND OTHER FACTORS). IT IS THE COMMON LAW EMPLOYERS RESPONSIBILITY TO ENSURE APPROPRIATE MINIMUM RATES ARE PAID FOR EXEMPT POSITIONS." + "\n" +
                                 "PLEASE CONTACT CAPS DIRECTLY SHOULD YOU NEED ANY MODIFICATIONS. PROCEEDING WITH THE PROVIDED RATE ASSUMES THE COMMON LAW EMPLOYERS ACKNOWLEDGEMENT AND LIABILITY.";
                         htgWarningMessageList.add(exemptWageMessage);
@@ -4445,45 +4458,74 @@ public class ExternalController extends ErrorHandlingController {
 
             String path = "";
             String reportName = "";
-
-            String source = params.get("source").toString();
-            Integer updateUser = Integer.parseInt(params.get("updateUser").toString());
-
+            Long batchId= null;
+            String timecardHeaderId;
+            String source;
+            Integer userId;
             Map<String, String> requestParams = new LinkedHashMap<>();
 
             RequestAttributes requestAttributes = RequestContextHolder.getRequestAttributes();
             HttpServletResponse responses = ((ServletRequestAttributes) requestAttributes).getResponse();
 
             // Serialize the params map to a JSON string
-            ObjectMapper objectMapper = new ObjectMapper();
-            String jsonParams = objectMapper.writeValueAsString(params);
-
-            requestParams.put("tcJson", jsonParams);
-            requestParams.put("only_flagged", "0");
-            requestParams.put("only_having_notes", "0");
-            requestParams.put("reportName", ApplicationConstants.TC_MULTIPLE_BATCHES_REPORTNAME);
-            Map<String, String> results = timecardService.generateTcReport(requestParams);
-            File report = submitReportService.displayReport(results.get("reportName"), updateUser, null,null,null,responses, EMPTY_STRING);
-            if (report != null){
-                path = report.getPath();
-                reportName = report.getName();
-                ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName);
-                if (s3ResponseMap != null) {
-                    Map<String, String> s3Response = s3ResponseMap.getBody();
-                    if (s3Response != null) {
-                        if ("".equals(s3Response.get("errorMessage"))) {
-                            response.put("isSuccess", 1);
-                            response.put("preSignedURL", s3Response.get("preSignedURL"));
-                            response.put("expTimeSeconds", s3Response.get("expTimeSeconds"));
-                        } else {
-                            response.put("isSuccess", 0);
-                            response.put("message", "Internal Server Error");
-                        }
-                    }
+            try {
+                if(params.get(tcrFileValidParams.timecardHeaderId.toString()) != null && params.get(tcrFileValidParams.timecardHeaderId.toString())!="") {
+                    timecardHeaderId = params.get(tcrFileValidParams.timecardHeaderId.toString()).toString();
+                }else{
+                    timecardHeaderId = null;
                 }
-            }else{
-                response.put("isSuccess", 0);
-                response.put("message", "No data available for this batch");
+                userId = (Integer) params.get(tcrFileValidParams.userId.toString());
+                source = params.get(tcrFileValidParams.source.toString()).toString();
+                batchId = Long.valueOf(params.get(tcrFileValidParams.batchId.toString()).toString());
+            } catch (Exception e) {
+                throw CommonUtil.invalidParams;
+            }
+            if ( CommonUtil.nullCheck(userId) == 0
+                    || "".equals(CommonUtil.nullCheck(source))) {
+                throw CommonUtil.invalidParams;
+            }
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid Source");
+            }
+            if (userService.isExternalUser(userId, null, null) == 0) {
+                throw new Exception("Invalid User");
+            }
+            List<Integer> timecardHeaderIds = timecardService.getTimecardHeaderIdByBatchId(batchId);
+            if(timecardHeaderIds==null || timecardHeaderIds.isEmpty()){
+                throw new Exception(CommonUtil.invalidParams.getMessage());
+            }else {
+                if(timecardHeaderId==null || timecardHeaderIds.contains(Integer.valueOf(timecardHeaderId))){
+                    requestParams.put("batch_key",params.get("batchId").toString());
+                    requestParams.put("header_key", timecardHeaderId);
+                    requestParams.put("only_flagged", "0");
+                    requestParams.put("only_having_notes", "0");
+                    requestParams.put("reportName", ApplicationConstants.tcReportName);
+                    Map<String, String> results = timecardService.generateTcReport(requestParams);
+                    File report = submitReportService.displayReport(results.get("reportName"), userId, null,null,null,responses, EMPTY_STRING);
+                    if (report != null){
+                        path = report.getPath();
+                        reportName = report.getName();
+                        ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName);
+                        if (s3ResponseMap != null) {
+                            Map<String, String> s3Response = s3ResponseMap.getBody();
+                            if (s3Response != null) {
+                                if ("".equals(s3Response.get("errorMessage"))) {
+                                    response.put("isSuccess", 1);
+                                    response.put("preSignedURL", s3Response.get("preSignedURL"));
+                                    response.put("expTimeSeconds", s3Response.get("expTimeSeconds"));
+                                } else {
+                                    response.put("isSuccess", 0);
+                                    response.put("message", INTERNAL_ERROR);
+                                }
+                            }
+                        }
+                    }else{
+                        response.put("isSuccess", 0);
+                        response.put("message", "Report is not available");
+                    }
+                }else{
+                    throw new Exception(CommonUtil.invalidParams.getMessage());
+                }
             }
 
         } catch (Exception e) {
@@ -5253,9 +5295,15 @@ public class ExternalController extends ErrorHandlingController {
             if (resultLocations.isEmpty()) {
                 throw new Exception("No Location found for this combination");
             }
+            Integer totalCount = (Integer) resultLocations.get(0).get("totalCount");
+            for (Map<String, Object> location : resultLocations) {
+                if(location.containsKey("totalCount")) {
+                    location.remove("totalCount");
+                }
+            }
             locationResponse.put("isSuccess", 1);
             locationResponse.put("Locations", resultLocations);
-            locationResponse.put("totalCount",resultLocations.size());
+            locationResponse.put("totalCount",totalCount);
             locationResponse.put("message", "Location list retrieved successfully ");
         } catch (Exception e) {
             locationResponse.put("isSuccess", 0);
@@ -5300,9 +5348,15 @@ public class ExternalController extends ErrorHandlingController {
             if (resultUnions.isEmpty()) {
                 throw new Exception("No Union found for this combination");
             }
+            Integer totalCount = (Integer) resultUnions.get(0).get("totalCount");
+            for (Map<String, Object> union : resultUnions) {
+                if(union.containsKey("totalCount")) {
+                    union.remove("totalCount");
+                }
+            }
             unionResponse.put("isSuccess", 1);
             unionResponse.put("Unions", resultUnions);
-            unionResponse.put("totalCount", resultUnions.size());
+            unionResponse.put("totalCount", totalCount);
             unionResponse.put("message", "Union list retrieved successfully ");
         } catch (Exception e) {
             unionResponse.put("isSuccess", 0);
@@ -5533,4 +5587,6 @@ public class ExternalController extends ErrorHandlingController {
         }
         return response;
 	}
+
+
 }

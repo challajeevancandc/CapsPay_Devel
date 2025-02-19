@@ -1071,7 +1071,7 @@ SET @P_Error_Message = 'Corp employees can not have 401K Deductions. please unco
 
 RETURN;
 END*/
-                INSERT INTO Capspay.Pr_Invoice_Messages
+INSERT INTO Capspay.Pr_Invoice_Messages
                             (invoice_id,
                              invoice_sheet_id,
                              message_type,-- AS Process_Type,

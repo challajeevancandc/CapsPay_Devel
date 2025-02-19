@@ -192,7 +192,6 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 		}
 		me.onCancelClicked();
 	},
-	
 	onDecline : function(grid, rowIndex, colIndex){
 		var me = this;
 		var importFile = me.lookupReference('importFileRef');

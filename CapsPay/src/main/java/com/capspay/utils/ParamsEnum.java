@@ -53,7 +53,7 @@ public enum ParamsEnum {
 	}
 
 	public enum tcrFileValidParams {
-		source, updateUser, parameters;
+		source, userId, batchId,timecardHeaderId;
 	}
 
 	public enum pointZerovalidParams {
@@ -98,5 +98,9 @@ public enum ParamsEnum {
 
 	public enum ClientCoordinatorOnBoardToStudioParams{
 		clientId, updateUser, source, isDataMigration;
+	}
+
+	public enum HotBudgetExportParams {
+		batchId,invoiceNumber,invoiceGroupId,reportFormat,userId,source;
 	}
 }

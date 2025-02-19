@@ -323,6 +323,9 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					}
 					timecardMessage.setCreatedOn(new Date());
 					timecardMessageDao.insertTimecardMessageData(timecardMessage);
+					if(fringeDetails.getIsShiftFringes().equals(1) && fringeDetails.getTimecardTypeId().equals(5)){
+						fringeDao.setTimecardHeaderErrorFlag(fringeDetails.getTimecardHeaderId());
+					}
 					result = -1;
 				}
 
@@ -497,8 +500,8 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		if (fringeDetails.getCapDaily() != null && fringeDetails.getCapDaily().compareTo(BigDecimal.ZERO) != 0.00) {
 			BigDecimal fringedata = BigDecimal.ZERO;
 
-			fringedata = fringeDao.getFringeDayData(fringeDetails.getTimecardHeaderId(), fringeDetails.getWorkStartDate(), fringeDetails.getClientId(), fringeDetails.getFringeLineId());
-
+				fringedata = fringeDao.getFringeDayData(fringeDetails.getTimecardHeaderId(), fringeDetails.getWorkStartDate(), fringeDetails.getClientId(), fringeDetails.getFringeLineId());
+			
 			if(fringedata != null) {
 				if (fringedata.compareTo(fringeDetails.getCapDaily()) >= 0) {
 					fringeDetails.setFringeAmount(BigDecimal.ZERO);
