@@ -1059,31 +1059,19 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				}
 			}
 			//estimate wrap date validation
-			if (projectDto.getEstimatedWrapDate()!=null) {
+			if (!"".equals(CommonUtil.nullCheck(projectDto.getEstimatedWrapDate() + ""))) {
 				try {
-				String date=DateUtil.getFormatDate(DateUtil.parseDate(projectDto.getEstimatedWrapDate()));
-				if(!date.equals(projectDto.getEstimatedWrapDate())){
-					message += message.length() > 0 ? " | " :  " Invalid Estimated Wrap Date format";
-					return message;
-				}
+					DateUtil.parseDate(projectDto.getEstimatedWrapDate());
 				} catch (Exception e) {
-					message += message.length() > 0 ? " | " :  " Invalid Estimated Wrap Date format";
+					message += message.length() > 0 ? " | " : "" + " Invalid Estimated Wrap Date format";
 					return message;
 				}
 
-			}
-			if (projectDto.getStartDate()!=null) {
-				try {
-					String date=DateUtil.getFormatDate(DateUtil.parseDate(projectDto.getStartDate()));
-					if(!date.equals(projectDto.getStartDate())){
-						message += message.length() > 0 ? " | " :  " Invalid Start Date format";
-						return message;
-					}
-				} catch (Exception e) {
-					message += message.length() > 0 ? " | " :  " Invalid Start Date format";
-					return message;
-				}
-
+			} else if ("".equals(CommonUtil.nullCheck(projectDto.getEstimatedWrapDate() + ""))) {
+				Calendar cal = Calendar.getInstance();
+				cal.add(Calendar.MONTH, 6);
+				Date projectWrapDate = cal.getTime();
+				projectDto.setEstimatedWrapDate(projectWrapDate + "");
 			}
 			if (projectDto.getProjectId() == null && projectDto.getIsActive() == 0) {
 				message += message.length() > 0 ? " | " : "" + "Can not create Inactive Project";

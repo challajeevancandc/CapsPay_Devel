@@ -85,14 +85,6 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 			dataIndex : 'numberOfBatches',
 			minWidth : 100
 		}, {
-			text : 'Estimated Wrap Date',
-			dataIndex : 'estimatedWrapDate',
-			minWidth : 150
-		},{
-			text : 'Start Date',
-			dataIndex : 'startDate',
-			minWidth : 100
-		}, {
 			text : 'Budget',
 			dataIndex : 'budget',
 			minWidth : 100,

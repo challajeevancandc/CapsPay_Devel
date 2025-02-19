@@ -275,7 +275,7 @@ public class Project implements Serializable {
 	private Long lastPayrollInputId;
 
 	@Column(name = "Estimated_Wrap_Date")
-	private String estimatedWrapDate;
+	private Date estimatedWrapDate;
 
 	@Column(name = "Is_Use_Nondiscretionary_Paycodes")
 	private Integer isUseNondiscretionaryPaycodes;
@@ -288,9 +288,6 @@ public class Project implements Serializable {
 
 	@Column(name = "Is_Pay_Sheet_Per_Timecard")
 	private Integer isPaySheetPerTimecard;
-
-	@Column(name = "Start_Date")
-	private String startDate;
 	
 
 	public Integer getExtrasProjectTypeId() {
@@ -765,7 +762,13 @@ public class Project implements Serializable {
 		this.lastPayrollInputId = lastPayrollInputId;
 	}
 
+	public Date getEstimatedWrapDate() {
+		return estimatedWrapDate;
+	}
 
+	public void setEstimatedWrapDate(Date estimatedWrapDate) {
+		this.estimatedWrapDate = estimatedWrapDate;
+	}
 
 	public Integer getIsUseNondiscretionaryPaycodes() {
 		return isUseNondiscretionaryPaycodes;
@@ -1009,21 +1012,5 @@ public class Project implements Serializable {
 
 	public void setIsPaySheetPerTimecard(Integer isPaySheetPerTimecard) {
 		this.isPaySheetPerTimecard = isPaySheetPerTimecard;
-	}
-
-	public String getEstimatedWrapDate() {
-		return estimatedWrapDate;
-	}
-
-	public void setEstimatedWrapDate(String estimatedWrapDate) {
-		this.estimatedWrapDate = estimatedWrapDate;
-	}
-
-	public String getStartDate() {
-		return startDate;
-	}
-
-	public void setStartDate(String startDate) {
-		this.startDate = startDate;
 	}
 }

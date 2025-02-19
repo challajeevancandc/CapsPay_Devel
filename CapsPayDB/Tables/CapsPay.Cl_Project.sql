@@ -90,8 +90,7 @@ CREATE TABLE [CapsPay].[Cl_Project]
 [Is_Use_Nondiscretionary_Paycodes] [BIT] NOT NULL CONSTRAINT [DF_Cl_Project_Is_Use_Nondiscretionary_Paycodes] DEFAULT((1)),
 [Source] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Tenant_Id] [INT] NULL,
-[Is_Pay_Sheet_Per_Timecard] [bit] NULL,
-[Start_Date] [DATE] NULL
+[Is_Pay_Sheet_Per_Timecard] [bit] NULL
  CONSTRAINT PK_Cl_Project PRIMARY KEY CLUSTERED 
 (
 	[Project_Id] ASC
