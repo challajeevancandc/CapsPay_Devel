@@ -300,6 +300,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			logger.error(e.getLocalizedMessage());
+			throw e;
 		}
 		return postGtnDto;
 	}
