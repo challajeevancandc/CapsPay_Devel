@@ -43,8 +43,6 @@ public class FringeRuleLineDetailDto implements Serializable {
 	private Integer partialShiftInHoursFrom;
 	private Integer isShift;
 
-	private Integer copyWelfareDaysWitheDetailId;
-
 	private List<FringeLineDetailWelfareDaysDto> fringeLineDetailWelfareDaysDto;
 	
 
@@ -304,15 +302,11 @@ public class FringeRuleLineDetailDto implements Serializable {
 		this.isShift = isShift;
 	}
 
-	public List<FringeLineDetailWelfareDaysDto> getFringeLineDetailWelfareDaysDto() {return fringeLineDetailWelfareDaysDto;}
-
-	public void setFringeLineDetailWelfareDaysDto(List<FringeLineDetailWelfareDaysDto> fringeLineDetailWelfareDaysDto) {this.fringeLineDetailWelfareDaysDto = fringeLineDetailWelfareDaysDto;}
-
-	public Integer getCopyWelfareDaysWitheDetailId() {
-		return copyWelfareDaysWitheDetailId;
+	public List<FringeLineDetailWelfareDaysDto> getFringeLineDetailWelfareDaysDto() {
+		return fringeLineDetailWelfareDaysDto;
 	}
 
-	public void setCopyWelfareDaysWitheDetailId(Integer copyWelfareDaysWitheDetailId) {
-		this.copyWelfareDaysWitheDetailId = copyWelfareDaysWitheDetailId;
+	public void setFringeLineDetailWelfareDaysDto(List<FringeLineDetailWelfareDaysDto> fringeLineDetailWelfareDaysDto) {
+		this.fringeLineDetailWelfareDaysDto = fringeLineDetailWelfareDaysDto;
 	}
 }

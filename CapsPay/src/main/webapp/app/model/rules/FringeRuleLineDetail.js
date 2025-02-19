@@ -86,8 +86,5 @@ Ext.define('CapsPay.model.rules.FringeRuleLineDetail', {
 	},{
 		name : 'isShift',
 		type : 'int'
-	},{
-		name : 'copyWelfareDaysWitheDetailId',
-		type : 'int'
 	}]
 });
