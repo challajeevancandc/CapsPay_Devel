@@ -1,5 +1,5 @@
 CREATE TABLE [CapsPay].[Eo_Eor_Loan_Out_Corp_State]
- (
+    (
         [Eor_Loan_Out_Corp_State_Id] [INT]          NOT NULL IDENTITY(4641, 1)NOT FOR REPLICATION,
         [Eor_Loan_Out_Corp_Id]       [INT]          NULL,
         [State]                      [VARCHAR](2)   COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
