@@ -758,22 +758,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                     }
                 },field,newValue,oldValue,true);
             }else{
-                if(me.isHasUnsavedData(field,newValue,oldValue)){
-                    me.ErrorWindow('Warning', 'Your action will remove all existing data. Do you want to continue?','YES',function(btn){
-                        if(btn == 'ok'){
-                            if(field.fieldLabel == 'Combine to one line' && newValue != oldValue){
-                                me.lookupReference('batchDefualtsFGrid').getStore().data.removeAll();
-                            }
-                            me.loadBatchDefaultGrid();
-                        }else{
-                            if(field.fieldLabel == 'Combine to one line' ||  field.fieldLabel == 'Exclude weekends'){
-                                field.setRawValue(!newValue);
-                            }
-                        }
-                    },field,newValue,oldValue,false);
-                }else{
-                    me.loadBatchDefaultGrid();
-                }
+                me.loadBatchDefaultGrid();
             }
         }else{
             me.ErrorWindow('Error', 'Please enter Start Date and End Date','OK',function(btn){
