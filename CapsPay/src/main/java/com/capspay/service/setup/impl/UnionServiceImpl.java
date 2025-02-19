@@ -1,12 +1,16 @@
 package com.capspay.service.setup.impl;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
 import com.capspay.dao.security.RedisDAO;
+import com.capspay.service.redis.RedisService;
+import com.capspay.utils.CommonUtil;
 import org.springframework.transaction.annotation.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,16 +40,25 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 	UnionDao unionDao;
 
 	@Autowired
-	RedisDAO redisDAO;
+	RedisService redisService;
 
 	@Override
 	public List<UnionDto> getUnionList() throws Exception {
 		logger.info("UnionServiceImpl -> getUnionList");
 		try {
-			List<UnionDto> unionDtos = unionDao.getUnionList();
-			Map<Integer, UnionDto> unionMap = unionDtos.stream()
-					.collect(Collectors.toMap(UnionDto::getUnionLocalId, e -> e));
-			redisDAO.addEntityInCache("unions", unionMap); //AddEntity
+			Map<Integer, UnionDto> unionMap = new LinkedHashMap<>();
+			List<UnionDto> unionDtos = new ArrayList<UnionDto>();
+
+			unionMap =  redisService.getCachedEntity("unions", UnionDto.class);
+			if(unionMap != null && !unionMap.isEmpty()){
+				unionDtos = unionMap.values().stream().collect(Collectors.toList());
+			}else{
+				unionDtos = unionDao.getUnionList();
+				unionMap = unionDtos.stream()
+						.collect(Collectors.toMap(UnionDto::getUnionLocalId, e -> e));
+				redisService.addEntityInCache("unions", unionMap);
+			}
+
 			return unionDtos;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
@@ -57,7 +70,11 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 	public UnionDto saveOrUpdateUnion(UnionDto unionDto) throws Exception {
 		logger.info("UnionServiceImpl -> saveOrUpdateUnion");
 		Integer rowInUse = 0;
+		Integer isNewRecord = 0;
 		try {
+			if(CommonUtil.nullCheck(unionDto.getUnionLocalId()) ==0){
+				isNewRecord = 1;
+			}
 			Union union = new Union();
 			if (unionDto.getDeleted() == 1) {
 				rowInUse = this.unionDao.checkUnionIsInUseOrNot(unionDto.getUnionLocalId());
@@ -85,11 +102,25 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 
 				union = this.unionDao.saveOrUpdateUnion(union);
 				BeanUtils.copyProperties(union, unionDto);
-				/*if (unionDto.getDeleted() == 1) {
-					redisDAO.deleteEntryFromMap("unions", unionDto.getUnionLocalId());
-				} else {
-					redisDAO.addEntryToMap("unions", unionDto.getUnionLocalId(), unionDto);
-				}*/
+				if(isNewRecord == 1) {
+					Map<Integer, UnionDto> unionMap = new LinkedHashMap<>();
+					List<UnionDto> unionDtos = new ArrayList<UnionDto>();
+
+					unionMap =  redisService.getCachedEntity("unions", UnionDto.class);
+					if(unionMap != null && !unionMap.isEmpty()) {
+						unionDtos = unionMap.values().stream().collect(Collectors.toList());
+						unionDto.setRowNum(unionDtos.get(unionDtos.size() - 1).getRowNum() + 1);
+					}
+					redisService.addKeyInCache("unions", unionDto.getUnionLocalId(), unionDto);
+				}else if (unionDto.getDeleted() == 1) {
+					redisService.deleteCachedKey("unions",union.getUnionLocalId());
+				} else{
+					UnionDto unionObj = redisService.getCachedKey("unions", unionDto.getUnionLocalId(), UnionDto.class);
+					if(unionObj != null){
+						unionDto.setRowNum(unionObj.getRowNum());
+					}
+					redisService.updateCachedKey("unions",unionDto.getUnionLocalId(),unionDto);
+				}
 
 			}
 			return unionDto;
