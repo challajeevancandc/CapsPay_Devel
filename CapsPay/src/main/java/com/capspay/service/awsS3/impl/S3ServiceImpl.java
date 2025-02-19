@@ -3,6 +3,7 @@ package com.capspay.service.awsS3.impl;
 
 import com.amazonaws.HttpMethod;
 import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
+import com.amazonaws.services.gluedatabrew.model.Metadata;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.amazonaws.services.s3.model.*;
@@ -39,7 +40,7 @@ public class S3ServiceImpl implements S3Service {
     @Autowired
     CommonDao commonDao;
 
-    public ResponseEntity<Map<String, String>> sendtoS3(String sourcePath, String fileName) throws Exception {
+    public ResponseEntity<Map<String, String>> sendtoS3(String sourcePath, String fileName, ObjectMetadata metadata) throws Exception {
         Map<String, String> s3ResponseMap = null;
         try {
             logger.info("sendtoS3 - Started");
@@ -55,7 +56,7 @@ public class S3ServiceImpl implements S3Service {
                         .withCredentials(new DefaultAWSCredentialsProviderChain())
                         .build();
                 // Upload the file to S3
-                PutObjectRequest request = new PutObjectRequest(bucketName, targetPath, sourceFilePath.toFile());
+                PutObjectRequest request = new PutObjectRequest(bucketName, targetPath, sourceFilePath.toFile()).withMetadata(metadata);
                 PutObjectResult result = amazonS3Client.putObject(request);
 
                 int expirationTimeInMinutes = 10;
@@ -74,6 +75,8 @@ public class S3ServiceImpl implements S3Service {
 
                 s3ResponseMap.put("fileKey", request.getKey());
                 s3ResponseMap.put("versionId", result.getVersionId());
+                s3ResponseMap.put("contentType",metadata.getContentType());
+                s3ResponseMap.put("metadata",metadata.getUserMetadata().toString());
                 s3ResponseMap.put("preSignedURL",presignedURL.toString());
                 s3ResponseMap.put("expTimeSeconds",String.valueOf(expTimeMillis/1000));
                 s3ResponseMap.put("errorMessage", "");

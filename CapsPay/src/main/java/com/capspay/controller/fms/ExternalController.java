@@ -1,5 +1,6 @@
 package com.capspay.controller.fms;
 
+import com.amazonaws.services.s3.model.ObjectMetadata;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.controller.batch.TimecardController;
 import com.capspay.controller.client.ClientCoordinatorController;
@@ -4359,7 +4360,12 @@ public class ExternalController extends ErrorHandlingController {
             File report = submitReportService.displayReport(results.get("reportName"), updateUser,null,null,null, responses, EMPTY_STRING);
             path = report.getPath();
             reportName = report.getName();
-            ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName);
+            ObjectMetadata metadata = new ObjectMetadata();
+            metadata.setContentType("text/pdf"); // Set Content-Type
+            metadata.addUserMetadata("fileName", reportName);
+            metadata.addUserMetadata("description", "Batch Entry Audit Report");
+            metadata.addUserMetadata("batchId", batchId.toString());
+            ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName,metadata);
             if (s3ResponseMap != null) {
                 Map<String, String> s3Response = s3ResponseMap.getBody();
                 if (s3Response != null) {
@@ -4367,6 +4373,8 @@ public class ExternalController extends ErrorHandlingController {
                         response.put("isSuccess", 1);
                         response.put("preSignedURL", s3Response.get("preSignedURL"));
                         response.put("expTimeSeconds", s3Response.get("expTimeSeconds"));
+                        response.put("contentType", s3Response.get("contentType"));
+                        response.put("metadata",s3Response.get("metadata"));
                     } else {
                         response.put("isSuccess", 0);
                         response.put("message", "Internal Server Error");
@@ -4434,7 +4442,12 @@ public class ExternalController extends ErrorHandlingController {
             File report = submitReportService.displayReport(results.get("reportName"), updateUser,null,null,null, responses, EMPTY_STRING);
             path = report.getPath();
             reportName = report.getName();
-            ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName);
+            ObjectMetadata metadata = new ObjectMetadata();
+            metadata.setContentType("text/pdf"); // Set Content-Type
+            metadata.addUserMetadata("fileName", reportName);
+            metadata.addUserMetadata("description", "Timecard Report");
+            metadata.addUserMetadata("batchId",batchId.toString());
+            ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName, metadata);
             if (s3ResponseMap != null) {
                 Map<String, String> s3Response = s3ResponseMap.getBody();
                 if (s3Response != null) {
@@ -4442,6 +4455,8 @@ public class ExternalController extends ErrorHandlingController {
                         response.put("isSuccess", 1);
                         response.put("preSignedURL", s3Response.get("preSignedURL"));
                         response.put("expTimeSeconds", s3Response.get("expTimeSeconds"));
+                        response.put("contentType", s3Response.get("contentType"));
+                        response.put("metadata",s3Response.get("metadata"));
                     } else {
                         response.put("isSuccess", 0);
                         response.put("message", "Internal Server Error");
@@ -4513,7 +4528,16 @@ public class ExternalController extends ErrorHandlingController {
                     if (report != null){
                         path = report.getPath();
                         reportName = report.getName();
-                        ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName);
+                        ObjectMetadata metadata = new ObjectMetadata();
+                        metadata.setContentType("text/pdf"); // Set Content-Type
+                        metadata.addUserMetadata("fileName", reportName);
+                        metadata.addUserMetadata("description", "Timecard Report");
+                        if(timecardHeaderId==null){
+                            metadata.addUserMetadata("batchId",  batchId.toString());
+                        }else{
+                            metadata.addUserMetadata("timecardHeaderId", timecardHeaderId);
+                        }
+                        ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName, metadata);
                         if (s3ResponseMap != null) {
                             Map<String, String> s3Response = s3ResponseMap.getBody();
                             if (s3Response != null) {
@@ -4521,6 +4545,8 @@ public class ExternalController extends ErrorHandlingController {
                                     response.put("isSuccess", 1);
                                     response.put("preSignedURL", s3Response.get("preSignedURL"));
                                     response.put("expTimeSeconds", s3Response.get("expTimeSeconds"));
+                                    response.put("contentType", s3Response.get("contentType"));
+                                    response.put("metadata",s3Response.get("metadata"));
                                 } else {
                                     response.put("isSuccess", 0);
                                     response.put("message", INTERNAL_ERROR);
@@ -4683,7 +4709,12 @@ public class ExternalController extends ErrorHandlingController {
             if (report !=null) {
                 path = report.getPath();
                 reportName = report.getName();
-                ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName);
+                ObjectMetadata metadata = new ObjectMetadata();
+                metadata.setContentType("text/csv"); // Set Content-Type
+                metadata.addUserMetadata("fileName", reportName);
+                metadata.addUserMetadata("description", "Point Zero Report");
+                metadata.addUserMetadata("batchId", batchId.toString());
+                ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName, metadata);
                 if (s3ResponseMap != null) {
                     Map<String, String> s3Response = s3ResponseMap.getBody();
                     if (s3Response != null) {
@@ -4691,6 +4722,8 @@ public class ExternalController extends ErrorHandlingController {
                             response.put("isSuccess", 1);
                             response.put("preSignedURL", s3Response.get("preSignedURL"));
                             response.put("expTimeSeconds", s3Response.get("expTimeSeconds"));
+                            response.put("contentType", s3Response.get("contentType"));
+                            response.put("metadata",s3Response.get("metadata"));
                         } else {
                             response.put("isSuccess", 0);
                             response.put("message", "Internal Server Error");
@@ -5671,7 +5704,11 @@ public class ExternalController extends ErrorHandlingController {
                 String fileName = reportName;
                 String filePath = environment.getProperty("FILESERVER_TMPPATH")+fileName;
                 commonDao.saveAPILog(methodName, "Report Result", "FileName:" +fileName+" FilePath:"+filePath, userId);
-                ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(filePath, fileName);
+                ObjectMetadata metadata = new ObjectMetadata();
+                metadata.setContentType("text/csv"); // Set Content-Type
+                metadata.addUserMetadata("fileName", reportName);
+                metadata.addUserMetadata("description", "Hot Budget Export Report");
+                ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(filePath, fileName, metadata);
                 if (s3ResponseMap != null) {
                     Map<String, String> s3Response = s3ResponseMap.getBody();
                     if (s3Response != null) {
@@ -5680,6 +5717,8 @@ public class ExternalController extends ErrorHandlingController {
                             response.put("isSuccess", 1);
                             response.put("preSignedURL", s3Response.get("preSignedURL"));
                             response.put("expTimeSeconds", s3Response.get("expTimeSeconds"));
+                            response.put("contentType", s3Response.get("contentType"));
+                            response.put("metadata",s3Response.get("metadata"));
                         } else {
                             commonDao.saveAPILog(methodName, "Upload to S3", "Failed to Uploaded to S3", userId);
                             response.put("isSuccess", 0);
