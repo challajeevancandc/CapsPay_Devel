@@ -118,13 +118,16 @@ public class FringeRuleLineServiceImpl extends ConcurrencyControllServiceUtility
 						fringeRuleLineDetail.setFringeLineDetailId(null);
 						fringeRuleLineDetail.setUpdateCount(0);
 					} else {
+						fringeRuleLineDetail.setUpdateCount(fringeRuleLineDetail.getUpdateCount() + 1);
+					}
+					Integer fringeRuleLineDetailId = CommonUtil.nullCheck(fringeRuleLineDetail.getFringeLineDetailId()) != 0 ? fringeRuleLineDetail.getFringeLineDetailId() : CommonUtil.nullCheck(fringeRuleLineDetailDto.getCopyWelfareDaysWitheDetailId()) != 0 ?  fringeRuleLineDetailDto.getCopyWelfareDaysWitheDetailId() : 0;
+					if(fringeRuleLineDetailId != 0 ){
 						FringeRuleLineDetail fringeRuleLineDetailData;
-						fringeRuleLineDetailData = getEntityById(FringeRuleLineDetail.class, fringeRuleLineDetail.getFringeLineDetailId());
+						fringeRuleLineDetailData = getEntityById(FringeRuleLineDetail.class, fringeRuleLineDetailId);
 						fringeRuleLineDetail.setFullShiftInHoursFrom(CommonUtil.nullCheck(fringeRuleLineDetailData.getFullShiftInHoursFrom()));
 						fringeRuleLineDetail.setFullShiftInHoursUpto(CommonUtil.nullCheck(fringeRuleLineDetailData.getFullShiftInHoursUpto()));
 						fringeRuleLineDetail.setPartialShiftInHoursUpto(CommonUtil.nullCheck(fringeRuleLineDetailData.getPartialShiftInHoursUpto()));
 						fringeRuleLineDetail.setPartialShiftInHoursFrom(CommonUtil.nullCheck(fringeRuleLineDetailData.getPartialShiftInHoursFrom()));
-						fringeRuleLineDetail.setUpdateCount(fringeRuleLineDetail.getUpdateCount() + 1);
 					}
 					fringeRuleLineDetail.setUpdateDatetime(new Date());
 					fringeRuleLineDetail.setUpdateUser(fringeRuleLineDto.getUpdateUser());
