@@ -67,7 +67,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualForm',{
             dataIndex: 'isExcludeFromCalculation',
             flex : 1.6
 
-        },{
+      /*  },{
             text: 'Is Front loaded',
             dataIndex: 'isFrontLoaded',
             hidden: true,
@@ -75,7 +75,7 @@ Ext.define('CapsPay.view.adminview.rules.vacationaccrual.VacationAccrualForm',{
             text: 'Front Loaded Hours',
             dataIndex: 'frontLoadHours',
             hidden: true,
-
+*/
         }],
         bind: {
             store: '{vacationAccrualFormStore}'

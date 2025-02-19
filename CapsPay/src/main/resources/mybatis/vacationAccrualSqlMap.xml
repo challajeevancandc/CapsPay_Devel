@@ -44,11 +44,7 @@
 			   emp.Vacation_Accrued AS vacationAccrued,
 			   emp.Vacation_Taken AS vacationTaken,
 			   emp.Is_Eligible AS isEligible,
-			   emp.Is_Exclude_From_Calculation AS isExcludeFromCalculation,
-			   emp.Is_Front_Loaded AS isFrontLoaded,
-			   emp.Front_Load_Hours AS frontLoadHours,
-			   emp.Updated_On AS updateDatetime,
-			   usr.User_Id AS updateUser
+			   emp.Is_Exclude_From_Calculation AS isExcludeFromCalculation
 		from capspay.vacation_accrual_employee emp WITH ( NOLOCK )
 		LEFT JOIN capspay.sys_security_user usr WITH ( NOLOCK ) ON emp.updated_by = usr.security_user_id
 		where emp.Eor_Employee_Id =#{eorEmployeeId}
