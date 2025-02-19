@@ -3,6 +3,7 @@ package com.capspay.controller.rules;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.apache.commons.lang.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
+import com.capspay.dao.common.CommonDao;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.FringeRuleComboDto;
@@ -35,6 +37,8 @@ public class FringeRuleController extends ErrorHandlingController {
 	
 	@Autowired
 	FringeRuleLineService fringeRuleLineService;
+	@Autowired
+	CommonDao CommonDao;
 
 	/**
 	 * get all FringeRule list of setup section
@@ -59,9 +63,12 @@ public class FringeRuleController extends ErrorHandlingController {
 	@RequestMapping(value = "/fringeRuleController/saveOrUpdateFringeRule", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	FringeRuleDto saveOrUpdateFringeRule(@RequestBody FringeRuleDto fringeRuleDto) throws Exception {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		List<FringeRuleLineDto> fringeRuleLineList = new ArrayList<FringeRuleLineDto>();
+		try{
 		logger.info("FringeRuleController -> saveOrUpdateFringeRule fringeRuleId "+fringeRuleDto.getFringeRuleId());
 		
-		List<FringeRuleLineDto> fringeRuleLineList = new ArrayList<FringeRuleLineDto>();
+		
 		int isDuplicate = fringeRuleDto.getIsDuplicate();
 		Integer originalFringeRuleId = fringeRuleDto.getOriginalFringeRuleId();
 		fringeRuleDto = encodeClass(FringeRuleDto.class, fringeRuleDto);
@@ -103,6 +110,11 @@ public class FringeRuleController extends ErrorHandlingController {
 		
 		fringeRuleDto.setSuccess(true);
 		return fringeRuleDto;
+
+		}catch(Exception e){
+		CommonDao.saveAPILog(methodName,"Exception", "Exception Message : "+ ExceptionUtils.getStackTrace(e),"");
+		throw e;
+		}
 		
 	}
 
