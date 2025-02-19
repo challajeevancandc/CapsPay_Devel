@@ -1023,11 +1023,11 @@ public class GtnController  extends ErrorHandlingController {
 		String fileName = EMPTY_STRING;
 		try {
 			List<String> files = submitReportService.getFilesByInvoiceIds(printJobs);
-
 			String errorMsg=files.stream().filter(data->data.contains("The report for the following invoices is not available in the ClientDisk folder Please regenerate")).findFirst().orElse(null);
 			if(errorMsg!=null) {
-				files=files.stream().filter(data->!data.equals(errorMsg)).collect(Collectors.toList());
+				files=files.stream().filter(data->!data.contains(errorMsg)).collect(Collectors.toList());
 			}
+
 			if (files.size() == 1 && (files.get(0) != null && !files.get(0).isEmpty())) {
 				fileName = files.get(0);
 			} else if (files.size() > 1) {
