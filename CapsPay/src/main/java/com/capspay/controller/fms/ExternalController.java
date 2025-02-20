@@ -4373,8 +4373,6 @@ public class ExternalController extends ErrorHandlingController {
                         response.put("isSuccess", 1);
                         response.put("preSignedURL", s3Response.get("preSignedURL"));
                         response.put("expTimeSeconds", s3Response.get("expTimeSeconds"));
-                        response.put("contentType", s3Response.get("contentType"));
-                        response.put("metadata",s3Response.get("metadata"));
                     } else {
                         response.put("isSuccess", 0);
                         response.put("message", "Internal Server Error");
@@ -4455,8 +4453,6 @@ public class ExternalController extends ErrorHandlingController {
                         response.put("isSuccess", 1);
                         response.put("preSignedURL", s3Response.get("preSignedURL"));
                         response.put("expTimeSeconds", s3Response.get("expTimeSeconds"));
-                        response.put("contentType", s3Response.get("contentType"));
-                        response.put("metadata",s3Response.get("metadata"));
                     } else {
                         response.put("isSuccess", 0);
                         response.put("message", "Internal Server Error");
@@ -4545,8 +4541,6 @@ public class ExternalController extends ErrorHandlingController {
                                     response.put("isSuccess", 1);
                                     response.put("preSignedURL", s3Response.get("preSignedURL"));
                                     response.put("expTimeSeconds", s3Response.get("expTimeSeconds"));
-                                    response.put("contentType", s3Response.get("contentType"));
-                                    response.put("metadata",s3Response.get("metadata"));
                                 } else {
                                     response.put("isSuccess", 0);
                                     response.put("message", INTERNAL_ERROR);
@@ -4722,8 +4716,6 @@ public class ExternalController extends ErrorHandlingController {
                             response.put("isSuccess", 1);
                             response.put("preSignedURL", s3Response.get("preSignedURL"));
                             response.put("expTimeSeconds", s3Response.get("expTimeSeconds"));
-                            response.put("contentType", s3Response.get("contentType"));
-                            response.put("metadata",s3Response.get("metadata"));
                         } else {
                             response.put("isSuccess", 0);
                             response.put("message", "Internal Server Error");
@@ -5717,8 +5709,6 @@ public class ExternalController extends ErrorHandlingController {
                             response.put("isSuccess", 1);
                             response.put("preSignedURL", s3Response.get("preSignedURL"));
                             response.put("expTimeSeconds", s3Response.get("expTimeSeconds"));
-                            response.put("contentType", s3Response.get("contentType"));
-                            response.put("metadata",s3Response.get("metadata"));
                         } else {
                             commonDao.saveAPILog(methodName, "Upload to S3", "Failed to Uploaded to S3", userId);
                             response.put("isSuccess", 0);

@@ -75,8 +75,6 @@ public class S3ServiceImpl implements S3Service {
 
                 s3ResponseMap.put("fileKey", request.getKey());
                 s3ResponseMap.put("versionId", result.getVersionId());
-                s3ResponseMap.put("contentType",metadata.getContentType());
-                s3ResponseMap.put("metadata",metadata.getUserMetadata().toString());
                 s3ResponseMap.put("preSignedURL",presignedURL.toString());
                 s3ResponseMap.put("expTimeSeconds",String.valueOf(expTimeMillis/1000));
                 s3ResponseMap.put("errorMessage", "");
