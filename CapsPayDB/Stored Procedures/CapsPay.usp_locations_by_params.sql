@@ -31,7 +31,7 @@ BEGIN
           AND
           (
               @P_Filter IS NULL
-              OR Loc_Name LIKE '%' + @P_Filter + '%'
+              OR Loc_Name LIKE '%' + TRIM(@P_Filter) + '%'
           );
     SELECT @record_count = COUNT(*)
     FROM #temp;
