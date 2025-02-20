@@ -14,6 +14,7 @@ import javax.persistence.Query;
 
 import com.capspay.dto.eor.InvoiceGroupStatusDto;
 import com.capspay.utils.CommonUtil;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.ibatis.session.TransactionIsolationLevel;
 import org.apache.commons.lang3.StringUtils;
 
@@ -276,6 +277,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 	@Override
 	public PostGtnDto runSplitBillingByInvGroup(PostGtnDto postGtnDto) {
 		logger.info("PreInvoiceAuditDaoImpl -> runSplitBillingByInvGroup");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		try {
 			Map<String, Object> params = new HashMap<String, Object>();
 			params.put("invoiceGroupId", postGtnDto.getInvoiceGroupId());
@@ -300,6 +302,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			logger.error(e.getLocalizedMessage());
+			commonDao.saveAPILog(methodName, "SplitBilling", ExceptionUtils.getStackTrace(e) , null);
 			throw e;
 		}
 		return postGtnDto;
