@@ -1441,7 +1441,8 @@ INSERT INTO #stt_fringes
 						AND stb1.tk1_val = stb2.tk1_val
 						 AND stb1.eor_employee_ssn  = stb2.eor_employee_ssn
 		WHERE
-				ISNULL(stb1.tk2_val, '') = '';
+				ISNULL(stb1.tk2_val, '') = ''
+				AND billing_description  = 'POSTAGE' ;
 				
 
         --	ids for CC subquery
@@ -1967,8 +1968,7 @@ INSERT INTO #stt_fringes
                              END
                             )                                                 AS overtime_amount,
                             (CASE
-                                 WHEN e.pay_type_is_session = 1
-                                      AND e.pay_type_is_expense = 0
+                                 WHEN e.pay_type_is_session = 1                                     
                                      THEN
                                      e.pay_units
                                  ELSE
@@ -1983,11 +1983,11 @@ INSERT INTO #stt_fringes
                                  ELSE
                                      0
                              END
-                            )                                                 AS other_unit,
+                            )                                                 AS other_amount,
                             (CASE
                                  WHEN e.pay_type_is_expense = 1
                                      THEN
-                                     e.pay_units
+                                      e.regular_hours
                                  ELSE
                                      0
                              END
