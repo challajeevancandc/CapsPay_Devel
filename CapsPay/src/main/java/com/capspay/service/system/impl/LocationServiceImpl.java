@@ -1,10 +1,16 @@
 package com.capspay.service.system.impl;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
+import com.capspay.service.redis.RedisService;
+import com.capspay.utils.CommonUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -40,13 +46,31 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 	@Autowired
 	SymmetryAddressVerificationService addressVerificationService;
 
+	@Autowired
+	RedisService redisService;
+
 	@Override
 	@Transactional(readOnly = true)
 	public List<LocationDto> getAllLocationDetails() throws Exception {
 		logger.info("LocationServiceImpl -> getAllLocationDetails");
 		try {
-			List<LocationDto> locationList = locationDao.getAllLocationDetails();
-			return locationList;
+			Map<Integer, LocationDto> locationMap = new LinkedHashMap<>();
+			List<LocationDto> locationDtos = new ArrayList<LocationDto>();
+			locationMap =  redisService.getCachedEntity("locations", LocationDto.class);
+			if(locationMap != null && !locationMap.isEmpty()){
+				locationDtos = locationMap.values().stream()
+						.sorted(Comparator.comparing(LocationDto::getLocationCode)
+								.thenComparing(LocationDto::getLocationName)
+								.thenComparing(LocationDto::getLocationState)
+								.thenComparing(LocationDto::getLocationLocalTaxCode))
+						.collect(Collectors.toList());
+			}else{
+				locationDtos = locationDao.getAllLocationDetails();
+				locationMap = locationDtos.stream()
+						.collect(Collectors.toMap(LocationDto::getLocationId, e -> e));
+				redisService.addEntityInCache("locations", locationMap);
+			}
+			return locationDtos;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
@@ -57,7 +81,11 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public LocationDto saveOrUpdateLocation(LocationDto locationDto) throws Exception {
 		logger.info("LocationServiceImpl -> saveOrUpdateLocation");
+		Integer isNewRecord = 0;
 		try {
+			if(CommonUtil.nullCheck(locationDto.getLocationId()) ==0){
+				isNewRecord = 1;
+			}
 			Location location = new Location();
 			if (locationDto.getLocationId() != null && locationDto.getLocationId() > 0) {
 				location = getEntityById(Location.class, locationDto.getLocationId());
@@ -109,6 +137,24 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 			location.setUpdateDatetime(new Date());
 			location = this.locationDao.saveOrUpdateLocation(location);
 			BeanUtils.copyProperties(location, locationDto);
+			if(isNewRecord == 1) {
+				Map<Integer, LocationDto> locationMap = new LinkedHashMap<>();
+				List<LocationDto> locationDtos = new ArrayList<LocationDto>();
+				locationMap =  redisService.getCachedEntity("locations", LocationDto.class);
+				if(locationMap != null && !locationMap.isEmpty()) {
+					locationDtos = locationMap.values().stream().collect(Collectors.toList());
+					locationDto.setRowNum(locationDtos.get(locationDtos.size() - 1).getRowNum() + 1);
+				}
+				redisService.addKeyInCache("locations", locationDto.getLocationId(), locationDto);
+			}else if (locationDto.getDeleted() == 1) {
+				redisService.deleteCachedKey("locations",locationDto.getLocationId());
+			} else{
+				LocationDto locationObj = redisService.getCachedKey("locations", locationDto.getLocationId(), LocationDto.class);
+				if(locationObj != null){
+					locationDto.setRowNum(locationObj.getRowNum());
+				}
+				redisService.updateCachedKey("locations",locationDto.getLocationId(),locationDto);
+			}
 			return locationDto;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
@@ -144,7 +190,33 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 
 	@Override
 	public List<Map<String, Object>> getAllLocationsByParams(String filter, Integer rowCount, Integer startIndex) throws Exception {
-		return locationDao.getAllLocationsByParams(filter, rowCount, startIndex);
+		Map<Integer, LocationDto> locationMap = redisService.getCachedEntity("locations", LocationDto.class);
+		List<LocationDto> filteredLocations;
+		if (locationMap != null && !locationMap.isEmpty()) {
+			filteredLocations = locationMap.values().stream()
+					.filter(location -> location.getIsHideOnExternal() == 0 && ((filter == null || filter.isEmpty()) || location.getLocationName() != null && location.getLocationName().toLowerCase().contains(filter.trim().toLowerCase())))
+					.sorted(Comparator.comparing(LocationDto::getLocationCode))
+					.skip(((startIndex != null ? startIndex : 1) - 1L) * (rowCount != null ? rowCount : 50))
+					.limit(rowCount != null ? rowCount : 50)
+					.collect(Collectors.toList());
+			List<Map<String, Object>> result = filteredLocations.stream()
+					.map(location -> {
+						Map<String, Object> map = new HashMap<>();
+						map.put("locationId", location.getLocationId());
+						map.put("locationCode", location.getLocationCode());
+						map.put("locationName", location.getLocationName());
+						map.put("state", location.getState());
+						map.put("country", location.getCountry());
+						map.put("zip", location.getZip());
+						map.put("totalCount", filteredLocations.size());
+						return map;
+					})
+					.collect(Collectors.toList());
+
+			return result;
+		}else {
+			return locationDao.getAllLocationsByParams(filter.trim(), rowCount, startIndex);
+		}
 	}
 
 	public void setLocationDao(LocationDao locationDao) {
