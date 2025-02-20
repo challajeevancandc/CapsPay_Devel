@@ -18,7 +18,8 @@ CREATE TABLE [HIST].[Vacation_Accrual_Employee](
 	[Is_Deleted] [bit]  NULL,
 	[Updated_By] [int]  NULL,
 	[Updated_On] [datetime]  NULL,
-	[Record_Inserted_Date] [datetime] NOT NULL  CONSTRAINT [DF_Vacation_Accrual_Employee_Record_Inserted_Date]  DEFAULT (getdate()),
+
+	[Record_Inserted_Date] [datetime] NOT NULL  CONSTRAINT [DF_Vacation_Accrual_Employee_Record_Inserted_Date]  DEFAULT (getdate()), 
 	Is_Exclude_From_Calculation BIT  NULL  
 ) ON [PRIMARY]
 GO
