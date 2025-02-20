@@ -1343,7 +1343,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		commonDao.saveAPILog(methodName,"saveCoord","ProjectServiceImpl --> saveOrUpdateProjectUser - Entered for project id : "+projectCoordinatorList.get(0).getProjectId(),projectCoordinatorList.get(0).getUpdateUser()+"");
 		List<ProjectCoordinatorResponse> responseListVo = new ArrayList<ProjectCoordinatorResponse>();
-		Integer projectUserCount = getProjectUserCount(projectDao.getProjectUserCount(projectCoordinatorList.get(0).getProjectId()));
+		Integer projectUserCount = projectDao.getProjectUserCount(projectCoordinatorList.get(0).getProjectId());
 		projectUserCount += 1;
 		if (!CollectionUtils.isEmpty(projectCoordinatorList)) {
 			if ("".equals(CommonUtil.nullCheck(projectCoordinatorList.get(0).getEmail()))) {
@@ -2034,30 +2034,5 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	public List<Map<String,Object>> getProjectDetailsList() throws Exception {
 		return projectDao.getProjectDetailsList();
 	}
-
-	private Integer getProjectUserCount(String projectUser) {
-		if (projectUser == null || !projectUser.contains(".")) {
-			return 0;  // Early return if the string doesn't meet the conditions
-		}
-
-		String[] arr = projectUser.split("\\.");
-		String value = arr[0];  // First part before the dot
-
-		if (value == null || value.isEmpty()) {
-			return 0;  // Early return if value is null or empty
-		}
-
-		// Use regex to extract digits from the string directly
-		String minVal = value.replaceAll("[^0-9]", "");
-
-		// Parse the extracted value and handle exceptions
-		try {
-			return minVal.isEmpty() ? 0 : Integer.parseInt(minVal);
-		} catch (NumberFormatException e) {
-			commonDao.saveAPILog("getProjectUserCount", "Parsing Integer","projectUser: " + projectUser + " failed. Error: " + ExceptionUtils.getStackTrace(e), null);
-			return 0;  // Return 0 if parsing fails
-		}
-	}
-
 
 }

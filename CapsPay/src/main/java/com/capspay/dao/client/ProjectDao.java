@@ -86,7 +86,7 @@ public interface ProjectDao {
 	
 	void updateContactInfo(String contactName, String contactEmail, String contactPhone, Integer projectId);
 	
-	String getProjectUserCount(Integer projetId);
+	Integer getProjectUserCount(Integer projetId);
 	
 	Map<String, String> getUserIdPrefix(Integer clientId);
 	Integer getAllowDuplicateJobPermission(Integer updateUser, Integer secId);
