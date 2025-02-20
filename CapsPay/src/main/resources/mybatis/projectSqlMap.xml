@@ -243,10 +243,14 @@
 						WHERE usrrol.Security_Role_Id=1 AND usr.Is_Deleted=0 AND usr.Security_User_Id=#{updateUser})
 	</select>
 	
-	<select id="getProjectUserCount" parameterType="java.lang.Integer" resultType="java.lang.Integer"> 
-		SELECT count(ssu.User_Id) 
-		FROM CapsPay.Sys_Security_User ssu 
-		WHERE Project_Id = #{projectId} 
+	<select id="getProjectUserCount" parameterType="java.lang.Integer" resultType="java.lang.String">
+		;WITH maxprojectuserid
+				  AS(SELECT MAX(Security_User_Id) AS Security_User_Id
+					 FROM CapsPay.Sys_Security_User WITH (NOLOCK)
+		 WHERE Project_Id=#{projectId})
+		SELECT usr.User_Id
+		FROM maxprojectuserid maxusr
+				 JOIN CapsPay.Sys_Security_User usr  WITH (NOLOCK) ON maxusr.Security_User_Id=usr.Security_User_Id;
 	</select>
 	
 	<update id="updateContactInfo" parameterType="java.util.Map" >

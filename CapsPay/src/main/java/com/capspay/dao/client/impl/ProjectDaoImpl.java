@@ -429,7 +429,8 @@ public class ProjectDaoImpl implements ProjectDao {
 	}
 
 	@Override   
-	public Integer getProjectUserCount(Integer projetId) {
+	public String getProjectUserCount(Integer projetId) {
+		logger.info("projectDaoImpl -> getProjectUserCount projetId : "+projetId);
 		return sessionTemplate.selectOne("projectSqlMap.getProjectUserCount", projetId);
 	}
 
