@@ -43,5 +43,6 @@ public class BatchGrossDefaultHeaderDto {
     private String workCountry;
     private String workLocation;
     private String geoCode;
+    private Integer isTimecardAvailable;
     private List<TimecardPaidGrossHeaderDto> timecardPaidGrossHeaderDtos;
 }
