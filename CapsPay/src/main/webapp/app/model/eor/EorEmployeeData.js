@@ -416,5 +416,8 @@ Ext.define('CapsPay.model.eor.EorEmployeeData', {
 	}, {
 		name : 'loiUpdateDatetime',
 		type : 'string'
+	}, {
+		name : 'loiUpdatedBy',
+		type : 'int'
 	}]
 });
