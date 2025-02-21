@@ -1252,25 +1252,6 @@
         ORDER BY 1 DESC OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
     </select>
     
-    <select id="updateExistCorpToInactive" parameterType="java.util.Map">
-    	UPDATE CapsPay.Eo_Eor_Employee
-		SET Status= 'I', Updated_On=GETDATE(), Updated_By=#{updateUser}
-		WHERE Eor_Employee_Id=#{eorEmployeeId}
-	</select>
-    
-    <select id="getCitizenStatusByMasterId" parameterType="java.lang.Integer" resultType="java.lang.String" >
-	    SELECT Citizen_Status AS citizenStatus 
-		FROM CapsPay.Eo_Eor_Employee_Master WITH (NOLOCK)
-		WHERE Eor_Employee_Master_Id = #{eorEmployeeMasterId} 
-		AND Is_Deleted=0
-    </select>
-    
-    <select id="getIsoByCountry" parameterType="java.lang.String" resultType="java.lang.String" >
-	    SELECT DISTINCT Iso
-		FROM CapsPay.Sys_Iso_Country WITH (NOLOCK)
-		WHERE Iso = #{country} OR Country = #{country} OR Country_Code = #{country}
-    </select>
-    
     <select id="getCountryListByName" parameterType="java.lang.String" resultType="com.capspay.model.common.Country">
 		SELECT DISTINCT iso AS iso, country_code AS countryCode, country AS name
 		FROM CapsPay.Sys_Iso_Country WITH (NOLOCK)
@@ -1413,9 +1394,6 @@
         FROM CapsPay.Ps_Deduction pd with (NOLOCK)
         WHERE pd.Is_Deleted=0 AND pd.Eor_Employee_Garnishment_Id=#{eorEmployeeGarnishmentId})
 	</select>
-	<select id="getEorEmployeeDetailsForAutomation" parameterType="java.util.Map" resultType="java.util.Map">
-		EXEC CapsPay.usp_get_employee_details_for_automation #{eorId}, #{lastName}, #{firstName}, #{ssn}, #{employeeTypeId}, #{addressLine1}, #{city}, #{state}, #{zip}, #{country};
-	</select>
 	<select id="fetchClientEmployee" parameterType="java.lang.Long" resultType="com.capspay.model.client.ClientEmployee" >
 		select em.Employee_Id     as clientEmployeeId,
 			   em.Client_Id       as clientId,
@@ -1460,14 +1438,6 @@
 		AND tch.Eor_Employee_Id=#{eorEmployeeId}
 		AND inv.Invoice_Id IS NOT NULL)
 	</select>
-	<select id ="getEmployeeNameDetailsBySsn" parameterType="java.lang.String" resultType="com.capspay.model.eor.EorEmployeeMaster">
-		SELECT Last_Name AS lastName,
-			   First_Name AS firstName,
-			   Middle_Initial AS middleInitial
-		FROM Capspay.Eo_Eor_Employee_Master WITH (NOLOCK)
-		WHERE SSN = #{ssn}
-		  AND Is_Deleted = 0;
-	</select>
 	<select id="getEorEmployeeClientRehireData" parameterType="java.util.Map" resultType="com.capspay.model.eor.EorEmployeeClientRehire">
 		SELECT t1.eor_employee_client_rehire_id AS eorEmployeeClientRehireId,
 			   t1.eor_employee_id AS eorEmployeeId,
@@ -1486,9 +1456,5 @@
 		ORDER  BY
 			t1.client_hire_date ASC,
 			t1.rehire_date ASC;
-	</select>
-
-	<select id="getPayrollInputInformationByTrackingId" parameterType="java.util.Map" resultType="com.capspay.dto.common.ExternalRequestDto">
-		EXEC CapsPay.usp_get_payroll_input_ids_by_tracking_id #{packageTrackingId}, #{batchId};
 	</select>
 </mapper>

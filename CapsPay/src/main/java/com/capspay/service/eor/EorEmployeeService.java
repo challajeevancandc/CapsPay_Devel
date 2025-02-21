@@ -127,18 +127,6 @@ public interface EorEmployeeService {
 	List<Integer> getEorIdBySsn(String ssn) throws Exception;
 
 	Integer getValidUserAccess(String eorData,String eorTab) throws Exception;
-
-	String i9EmployeeValidation(EorEmployeeDataDto eorEmployeeDataDto) throws Exception;
-	
-	String w4EmployeeValidation(EorEmployeeDataDto eorEmployeeDataDto) throws Exception;
-	
-	String w9EmployeeValidation(EorEmployeeDataDto eorEmployeeDataDto) throws Exception;
-	
-	void insertPermanentAddress(EorEmployeeDataDto eorEmployeeDataDto);
-	
-	void insertMailingAddress(EorEmployeeDataDto eorEmployeeDataDto);
-	
-	void insertW4Fed(EorEmployeeDataDto eorEmployeeDataDto);
 	
 	List<String> getEmployeeSSNByDetails(String last4SSN, String firstName, String lastName, Integer employeeTypeId, Integer eorId, String fEIN);
 	
@@ -150,25 +138,9 @@ public interface EorEmployeeService {
 
 	Integer getIsGarnishmentExist(Integer eorEmployeeGarnishmentId) throws Exception;
 
-	List<Map<String, Object>> getEorEmployeeDetailsForAutomation(Integer eorId, String lastName, String firstName, String ssn, Integer employeeTypeId, String addressLine1, String city, String state, String zip, String country) throws Exception;
-
 	Integer checkDeductionInUse(EorEmployeeDeductionDto eorEmployeeDeductionDto) throws Exception;
-
-	EorEmployeeMailingAddress saveOrUpdateEorEmployeeMailingAddressByAutomation (EorEmployeeMailingAddress eorEmployeeMailingAddress) throws Exception;
-
-	public EorEmployeeMaster getEmployeeNameDetailsBySsn(String ssn) throws Exception;
-
-	EorEmployeeMappingDataDto createEmployee(EmployeeFormDataDto employeeFormDataDto, PayrollInput payrollInput, String isDraft) throws Exception;
-
-	EorEmployeeMappingDataDto updateEmployee(EmployeeFormDataDto employeeFormDataDto, PayrollInput payrollInput) throws Exception;
-
-	void createW9Employee(W9FormDto w9FormData, EmployeeFormDataDto employeeFormDataDto, Integer fileInputId, Long batchId, PayrollInput w9PayrollInput, PayrollInput i9PayrollInput, String packageTrackingId, String fileNameAndPageNo) throws Exception;
-
-	void updateW9Employee(W9FormDto w9FormData, Integer fileInputId, Long batchId, PayrollInput w9PayrollInput, I9FormDto i9FormData, String packageTrackingId) throws Exception;
 
 	String saveOrUpdateDDByForm(OnboardingEmployeeDirectDepositFormDto onBoardingDirectDepositDto, PayrollInput payrollInput, String packageTrackingId) throws Exception;
 
 	public EorEmployeeClientRehire getEorEmployeeClientRehireData(Integer clientId, Integer eorEmployeeId);
-
-	public List<ExternalRequestDto> getPayrollInputInformationByTrackingId (Long batchId, String packageTrackingId) throws Exception;
 }

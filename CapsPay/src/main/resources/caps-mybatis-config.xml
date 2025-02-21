@@ -213,6 +213,7 @@
 		<mapper resource="mybatis/testSqlMap.xml"/>
 		<mapper resource="mybatis/zipCodesLocationMappingSqlMap.xml"/>
 		<mapper resource="mybatis/currencyExchangeSqlMap.xml"/>
+		<mapper resource="mybatis/employeeOnboardingSqlMap.xml"/>
 	</mappers>
 	
 </configuration>
