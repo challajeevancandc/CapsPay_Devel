@@ -2751,6 +2751,16 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		if (stateParmsList != null && !stateParmsList.isEmpty()) {
 
 			for (GtnStateW4Dto stateParam : stateParmsList) {
+
+				if(stateCode !=null && "06".equals(stateCode)) {
+					if ((stateParam.getInternalParmName().toUpperCase()).contains("SUPPLEMENTAL")) {
+						String val=stateParam.getParmValue();
+						val="".equals(val)?"NONE":val;
+						if("NONE".equalsIgnoreCase(val)) {
+							ste.setStateMiscellaneousParameters("06-000-0000", "SUPPLEMENTAL", "BONUS");
+						}
+					}
+				}
 				//System.out.println("Loaded State miscellaneous parameters " + stateParam.getInternalParmName() + " with value " + stateParam.getParmValue()) ;
 				try {
 					if (stateParam.getuTaxId() == null) {
