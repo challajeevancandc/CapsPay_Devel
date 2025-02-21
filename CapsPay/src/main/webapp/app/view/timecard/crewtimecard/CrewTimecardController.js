@@ -5857,7 +5857,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			// set default expense date
 			expenseViewController.lookupReference('expenseDateField').setValue(expenseViewController.defaultExpenseDate);
 			expenseViewController.lookupReference('locationCombo').setValue(me.crewTimecardData.projectLocationId);
-			
+			expenseViewController.lookupReference('clientProdjobNumberCombo').setValue(me.lookupReference('clientProdJobNumberCombo').getValue());
 			if (Helper.getClientType() != 'COMMERCIAL') {
 				var trackingkeyValue = {
 					tk1Name : me.lookupReference('tk1Name').getValue(),
