@@ -4,6 +4,7 @@ CREATE TABLE #payrollinput
         id                 INT IDENTITY(1, 1),
         Payroll_Input_Id   BIGINT,
         Payroll_Input      VARCHAR(MAX),
+        Payroll_Input_Sent VARCHAR(MAX),
         Payroll_Input_Type VARCHAR(200)
     );
 
@@ -12,12 +13,14 @@ INSERT INTO #payrollinput
     (
         Payroll_Input_Id,
         Payroll_Input,
-        Payroll_Input_Type
+        Payroll_Input_Type,
+        Payroll_Input_Sent
     )
             SELECT
                 pinp.Payroll_Input_Id,
                 pinp.Payroll_Input,
-                pinp.Payroll_Input_Type
+                pinp.Payroll_Input_Type,
+                Payroll_Input_Sent
             FROM
                 CapsPay.Payroll_Input pinp
             WHERE
@@ -29,7 +32,6 @@ INSERT INTO #payrollinput
                 )
                 AND pinp.Payroll_Input_Source = 'capspayone'
                 AND pinp.Is_Deleted = 0;
---AND pinp.Payroll_Input_Id=669055
 
 DROP TABLE IF EXISTS #results;
 CREATE TABLE #results
@@ -46,7 +48,8 @@ CREATE TABLE #results
         state          VARCHAR(200),
         zip            VARCHAR(50),
         country        VARCHAR(100),
-        deleted        INT
+        deleted        INT,
+        isSuccess      INT
     );
 
 DECLARE @i INT = 1;
@@ -58,12 +61,14 @@ DECLARE @count INT =
                     #payrollinput
             );
 DECLARE @json NVARCHAR(MAX);
+DECLARE @resjson NVARCHAR(MAX);
 DECLARE @payrollinputtype VARCHAR(200);
 
 WHILE (@i <= @count)
     BEGIN
         SELECT
             @json             = Payroll_Input,
+            @resjson          = Payroll_Input_Sent,
             @payrollinputtype = Payroll_Input_Type
         FROM
             #payrollinput
@@ -122,10 +127,7 @@ WHILE (@i <= @count)
                                         );
             END;
 
-        IF (@payrollinputtype IN (
-                                     'CreateProject', 'UpdateProject'
-                                 )
-           )
+        IF (@payrollinputtype = 'UpdateProject')
             BEGIN
                 INSERT INTO #results
                     (
@@ -181,13 +183,51 @@ WHILE (@i <= @count)
                                             country VARCHAR(50) '$.country',
                                             deleted INT '$.deleted'
                                         );
-
-
             END;
 
-
+        IF (@payrollinputtype = 'createProject')
+            BEGIN
+                INSERT INTO #results
+                    (
+                        projectId,
+                        isSuccess,
+                        locationId,
+                        address1,
+                        city,
+                        state,
+                        zip,
+                        country
+                    )
+                        SELECT
+                            projectId,
+                            isSuccess,
+                            locationId,
+                            address1,
+                            city,
+                            state,
+                            zip,
+                            country
+                        FROM
+                            OPENJSON(@resjson)
+                                WITH
+                                        (
+                                            projectId INT '$.projectId',
+                                            isSuccess INT '$.isSuccess',
+                                            locationList NVARCHAR(MAX) '$.projectLocationResponseList' AS JSON
+                                        )
+                            CROSS APPLY
+                                OPENJSON(locationList)
+                                    WITH
+                                        (
+                                            locationId INT '$.locationId',
+                                            address1 VARCHAR(200) '$.address1',
+                                            city VARCHAR(200) '$.city',
+                                            state VARCHAR(200) '$.state',
+                                            zip VARCHAR(50) '$.zip',
+                                            country VARCHAR(50) '$.country'
+                                        );
+            END;
         SET @i = @i + 1;
-
     END;
 
 DROP TABLE IF EXISTS #projectLocationIds;
@@ -212,7 +252,6 @@ FROM
         CapsPay.Cl_Project_Location projloc
             ON r.projectId = projloc.Project_Id
                AND projloc.Is_Deleted = 0
-               AND r.zip = projloc.Zip
     JOIN
         CapsPay.Cl_Project          proj
             ON proj.Project_Id = projloc.Project_Id
@@ -239,14 +278,21 @@ FROM
         CapsPay.Cl_Project_Location projloc
             ON proj.Project_Id = projloc.Project_Id
                AND projloc.Is_Deleted = 0
-               AND r.zip = projloc.Zip
-               AND r.state = projloc.State
+               
 WHERE
         r.deleted = 0
-        AND r.projectId IS NULL;
-
+        AND r.projectId IS NULL
+UNION ALL
+SELECT
+        projloc.Project_Location_Id
+FROM
+        #results                    r
+    JOIN
+        CapsPay.Cl_Project_Location projloc
+            ON r.projectId = projloc.Project_Id
+               AND projloc.Is_Deleted = 0
+               
 
 UPDATE pl SET pl.Source = 'CapsPayOne' 
 FROM CapsPay.Cl_project_location pl
 JOIN #projectLocationIds pli ON pl.Project_Location_Id = pli.Project_Location_Id
-
