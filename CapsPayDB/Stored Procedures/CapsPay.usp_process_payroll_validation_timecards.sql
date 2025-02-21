@@ -1291,13 +1291,17 @@ BEGIN
         CREATE TABLE #checkworkStatus
         (
             WorkStatus VARCHAR(20) NULL,
-            Statuscode VARCHAR(20) NULL
+            Statuscode VARCHAR(20) NULL,
+			isDisallowInoutTimes INT NULL,
+			contractTypeId  INT NULL
         );
 
         INSERT INTO #checkworkStatus
         SELECT DISTINCT
                su.Work_Status_Desc AS WorkStatus,
-               su.Work_Status AS Statuscode
+               su.Work_Status AS Statuscode,
+			   su.is_disallow_inout_times AS isDisallowInoutTimes,
+			   su.contract_type_id AS contractTypeId
         FROM CapsPay.Su_Work_Status su WITH (NOLOCK)
             JOIN #timecardday d
                 ON d.unionLocalId = su.Union_Local_Id
@@ -1305,10 +1309,27 @@ BEGIN
         UNION ALL
         SELECT DISTINCT
                su.Work_Status_Desc AS WorkStatus,
-               su.Work_Status AS Statuscode
+               su.Work_Status AS Statuscode,
+			   su.is_disallow_inout_times AS isDisallowInoutTimes,
+			   su.contract_type_id AS contractTypeId
         FROM CapsPay.Su_Work_Status su WITH (NOLOCK)
         WHERE su.Is_Deleted = 0
               AND su.Contract_Type_Id = @contract_type_id;
+
+
+		 UPDATE tc
+        SET isValidationFailed = 1,
+            tc.daysourceTable = 'Timecard Day',
+            timecardDayMsgs = CONCAT(
+                                        timecardDayMsgs,
+                                        ' | ',
+                                        'You must specify Guaranteed Daily Hours for Work Days without punch times'
+                                    )
+        FROM #timecardday tc
+            JOIN #checkworkStatus ws
+                ON ws.WorkStatus = tc.workStatus
+		where ws.isDisallowInoutTimes=0
+		and  ws.contractTypeId=2
 
 
         UPDATE tc
