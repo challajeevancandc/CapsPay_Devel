@@ -21,11 +21,13 @@ import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.eor.InvoiceGroupDataDto;
+import com.capspay.dto.eor.InvoiceGroupStatusDto;
 import com.capspay.dto.eor.SubmitReportDataDto;
 import com.capspay.dto.reports.ReportParamSubmitReport;
 import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
 import com.capspay.queue.CommonProducer;
 import com.capspay.queue.Priority;
+import com.capspay.service.eor.PreInvoiceAuditService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -110,6 +112,9 @@ public class InvoiceController extends ErrorHandlingController {
 
 	@Autowired
 	CommonDao commonDao;
+
+	@Autowired
+	PreInvoiceAuditService preInvoiceAuditService;
 	
 	@RequestMapping(value = "/invoiceController/getInvoiceList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
@@ -137,6 +142,20 @@ public class InvoiceController extends ErrorHandlingController {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		unfinalizeInvoiceList = encodeClassList( new TypeReference<List<UnfinalizeInvoiceDto>>() {}, unfinalizeInvoiceList);
 		Integer result =0;
+
+		List<String> invoiceGroupValues = unfinalizeInvoiceList.stream()
+				.map(obj -> String.valueOf(obj.getInvoiceGroupId()))
+				.collect(Collectors.toList());
+		String invoiceGroups = String.join(",", invoiceGroupValues);
+		List<InvoiceGroupStatusDto> invoiceStatuses = preInvoiceAuditService.checkForPrintCheckStatus(invoiceGroups);
+		List<InvoiceGroupStatusDto> savedInvoiceGroups =
+				invoiceStatuses.stream().
+						filter(invoiceStatus -> invoiceStatus.getIsCheckPrinted() == 1)
+						.collect(Collectors.toList());
+		if (savedInvoiceGroups.size() > 0) {
+			String erroredInvoiceGroups = savedInvoiceGroups.stream().map(savedInvoiceGroup -> savedInvoiceGroup.getInvoiceGroupId().toString()).collect(Collectors.joining(","));
+			throw new Exception("The Invoice GroupId "+ erroredInvoiceGroups +" is already started printing checks and you cannot unfinalized invoice group. Please Refresh the Invoice screen");
+		}
 		result = invoiceService.unFinalizeInvoice(unfinalizeInvoiceList, isAdmin);
 
 		//Unconsolidating Pension Only Batches

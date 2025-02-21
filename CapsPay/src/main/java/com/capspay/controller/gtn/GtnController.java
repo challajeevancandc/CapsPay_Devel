@@ -475,8 +475,9 @@ public class GtnController  extends ErrorHandlingController {
 		List<PrintJobDto> printJobs2=new ArrayList<PrintJobDto>();
 		try {
 			for(PrintJobDto prntJbdto:printJobs) {
-				if(CommonUtil.nullCheck(prntJbdto.getIsReprintChecks())!=1)
+				if(CommonUtil.nullCheck(prntJbdto.getIsReprintChecks()) != 1) {
 					invoiceGroupIds.add(prntJbdto.getInvoiceGroupId());
+				}
 			}
 			commonDao.saveAPILog(methodName, step, "Entered in to Check print with invoiceGroups " + StringUtils.join(invoiceGroupIds, ','), printJobs.get(0).getUserId() + "");
 			try {
@@ -1321,5 +1322,36 @@ public class GtnController  extends ErrorHandlingController {
 		}
 		invoiceGroupDto = preInvoiceAuditService.finalizeInvoiceGroup(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate());
 		return invoiceGroupDto;
+	}
+
+	@RequestMapping(value = "/gtnController/checkPrintCheckStatus", method = RequestMethod.POST, headers = "Accept=application/json")
+	private @ResponseBody List<String> checkPrintCheckStatus(@RequestBody List<PrintJobDto> printJobs) throws Exception {
+		List<Long> invoiceGroupIds = new ArrayList<Long>();
+		List<String> invoiceGroupIdsChk = new ArrayList<String>();
+		List<String> erroredinvGroupNums = new ArrayList<String>();
+		try {
+			for (PrintJobDto prntJbdto : printJobs) {
+				if (CommonUtil.nullCheck(prntJbdto.getIsReprintChecks()) != 1)
+					invoiceGroupIds.add(prntJbdto.getInvoiceGroupId());
+				invoiceGroupIdsChk.add(String.valueOf(prntJbdto.getInvoiceGroupId()));
+			}
+			String invoiceGroups = String.join(",", invoiceGroupIdsChk);
+			List<InvoiceGroupStatusDto> invoiceStatuses = preInvoiceAuditService.checkForPrintCheckStatus(invoiceGroups);
+
+			List<InvoiceGroupStatusDto> savedInvoiceGroups =
+					invoiceStatuses.stream().
+							filter(invoiceStatus -> invoiceStatus.getIsCheckPrinted() == 1 || invoiceStatus.getIsFinalized() != 1)
+							.collect(Collectors.toList());
+
+			if (savedInvoiceGroups.size() > 0) {
+				erroredinvGroupNums = savedInvoiceGroups.stream().map(savedInvoiceGroup -> savedInvoiceGroup.getInvoiceGroupId().toString()).collect(Collectors.toList());
+				return erroredinvGroupNums;
+			} else {
+				return erroredinvGroupNums;
+			}
+		} catch (Exception e) {
+			commonDao.saveAPILog("checkPrintCheckStatus", "GtnController -> checkPrintCheckStatus", "Exception  " + ExceptionUtils.getStackTrace(e), printJobs.get(0).getUserId() + "");
+			throw e;
+		}
 	}
 }
