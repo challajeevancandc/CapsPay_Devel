@@ -807,7 +807,7 @@ public class ExternalController extends ErrorHandlingController {
                                     eorEmployeeData.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
                                     // Setting Existing source without changing the source CPAY - 1575
                                     eorEmployeeDataDto.setSource(eorEmployeeData.getSource());
-                                    eorEmployeeData.setLoiUpdatedBy(eorEmployeeDataDto.getLoiUpdatedBy());
+                                    eorEmployeeData.setLoiUpdatedBy(eorEmployeeDataDto.getUpdateUser());
                                     eorEmployeeData.setLastPayrollInputId(lastPayrollInputId);
                                     EorEmployeeDataDto inActiveEorEmployeeDataDto = new EorEmployeeDataDto();
 //									eorEmployeeDataDto.setIsDirectDeposit(eorEmployeeData.getIsDirectDeposit());
@@ -844,7 +844,7 @@ public class ExternalController extends ErrorHandlingController {
                                     eorEmployeeDataDto.getEorEmployeeCorporationDto().setUpdateCount(1);
                                     eorEmployeeDataDto.setUpdateCount(eorEmployeeData.getUpdateCount());
                                     eorEmployeeDataDto.setSource(eorEmployeeData.getSource());
-                                    eorEmployeeDataDto.setLoiUpdatedBy(eorEmployeeDataDto.getLoiUpdatedBy());
+                                    eorEmployeeDataDto.setLoiUpdatedBy(eorEmployeeDataDto.getUpdateUser());
                                     eorEmployeeDataDto.setDeleted(0);
                                 }
 
@@ -871,7 +871,7 @@ public class ExternalController extends ErrorHandlingController {
                             cal.add(Calendar.YEAR, 1);
                             eorEmployeeDataDto.setIsLOIExpiryDate(new SimpleDateFormat("yyyy-MM-dd").format(cal.getTime()));
                             if (eorEmployeeDataDto.getLoiUpdatedBy() == null) {
-                                eorEmployeeDataDto.setLoiUpdatedBy(eorEmployeeDataDto.getLoiUpdatedBy());
+                                eorEmployeeDataDto.setLoiUpdatedBy(eorEmployeeDataDto.getUpdateUser());
                             }
                             eorEmployeeDataDto.setLoiUpdateDatetime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()).toString());
                         }
