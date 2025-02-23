@@ -2787,6 +2787,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		if (fedParmsList != null && !fedParmsList.isEmpty()) {
 			for (GtnStateW4Dto fedParam : fedParmsList) {
 				//System.out.println("Loaded Federal miscellaneous parameters " + fedParam.getInternalParmName() + " with value " + fedParam.getParmValue()) ;
+				commonDao.saveAPILog("fedsupp", "fedsupp","Loaded State miscellaneous parameters " + fedParam.getInternalParmName() + " with value " + fedParam.getParmValue() , "");
 				try {
 					ste.setStateMiscellaneousParameters(fedParam.getStateNum() + DEFAULT_TAX_CODE, fedParam.getInternalParmName(), fedParam.getParmValue());
 				} catch (Exception e) {
