@@ -2665,7 +2665,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 
 				if ("06".equals(stateGrossDto.getStateCode())) {
 					try {
-						ste.setStateMiscellaneousParameters("06-000-0000", "SUPPLEMENTAL", "BONUS");
+						ste.setJurisdictionMiscellaneousParms("06-000-0000", "SUPPLEMENTAL", "BONUS");
 					} catch (Exception e) {
 						ste.getErrorNo();
 						logger.error(e.getMessage());
@@ -2752,21 +2752,21 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 
 			for (GtnStateW4Dto stateParam : stateParmsList) {
 
-				if(stateCode !=null && "06".equals(stateCode)) {
-					if ((stateParam.getInternalParmName().toUpperCase()).contains("SUPPLEMENTAL")) {
-						String val=stateParam.getParmValue();
-						val="".equals(val)?"NONE":val;
-						if("NONE".equalsIgnoreCase(val)) {
-							ste.setStateMiscellaneousParameters("06-000-0000", "SUPPLEMENTAL", "BONUS");
-						}
-					}
-				}
 				//System.out.println("Loaded State miscellaneous parameters " + stateParam.getInternalParmName() + " with value " + stateParam.getParmValue()) ;
 				try {
 					if (stateParam.getuTaxId() == null) {
 						ste.setStateMiscellaneousParameters(stateCode + DEFAULT_TAX_CODE, stateParam.getInternalParmName(), stateParam.getParmValue());
 					} else {
 						ste.setJurisdictionMiscellaneousParms(stateParam.getuTaxId(), stateParam.getInternalParmName(), stateParam.getParmValue());
+					}
+					if(stateCode !=null && "06".equals(stateCode)) {
+						if ((stateParam.getInternalParmName().toUpperCase()).contains("SUPPLEMENTAL")) {
+							String val=stateParam.getParmValue();
+							val="".equals(val)?"NONE":val;
+							if("NONE".equalsIgnoreCase(val)) {
+								ste.setJurisdictionMiscellaneousParms("06-000-0000", "SUPPLEMENTAL", "BONUS");
+							}
+						}
 					}
 				} catch (Exception e) {
 					ste.getErrorNo();
