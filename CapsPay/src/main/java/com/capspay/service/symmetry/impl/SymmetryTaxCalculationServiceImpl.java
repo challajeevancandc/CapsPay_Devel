@@ -2672,7 +2672,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					}
 				}
 */
-					commonDao.saveAPILog("06supplemental", "06supplemental",ste.getJurisdictionMiscellaneousParametersList("sss")+"","");
+					commonDao.saveAPILog("06supplemental", "06supplemental",ste.getJurisdictionMiscellaneousParametersList("06-000-0000")+"","");
 				// Load SUTA wages for supplemental pay
 				if (gtnData.getEorId() == 1) {
 					//res not CA
@@ -2769,7 +2769,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							}
 						}
 					}
-				commonDao.saveAPILog("06supplemental", "06supplemental",ste.getJurisdictionMiscellaneousParametersList("sss")+"","");
+				commonDao.saveAPILog("06supplemental", "06supplemental",ste.getJurisdictionMiscellaneousParametersList("06-000-0000")+"","");
 				} catch (Exception e) {
 					ste.getErrorNo();
 					logger.error(e.getMessage());
