@@ -1286,7 +1286,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.lookupReference('totalGrossAmount').setValue(total.toFixed(2));
 		var paidGross = me.lookupReference('paidGrossField').getValue();
 		if (paidGross != null && parseFloat(paidGross) > 0 && isDeletedFlow != true && paidGross == total.toFixed(2)) {
-			me.calcGrossforLine(false);
+			//me.calcGrossforLine(false);
 		}
 	},
 
