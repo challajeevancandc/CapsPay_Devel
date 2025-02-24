@@ -481,7 +481,7 @@ public class EmployeeOnboardingServiceImpl extends ConcurrencyControllServiceUti
         EorEmployeeDataDto eorEmployeeDataDto = new EorEmployeeDataDto();
         EorEmployeeMappingDataDto eorEmpMappingDto = new EorEmployeeMappingDataDto();
         NoteDto noteDto = new NoteDto();
-        DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
+        DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss.SSS");
         // Get the date today using Calendar object.
         Date today = Calendar.getInstance().getTime();
         String effectiveDate = df.format(today);
@@ -861,7 +861,7 @@ public class EmployeeOnboardingServiceImpl extends ConcurrencyControllServiceUti
             commonDao.saveAPILog(methodName, "UPDATE_EMPLOYEE", ApplicationConstants.EOR_MASTERID_NOTMATCHING, user.toString());
             return employeeMappingDto;
         }
-        DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
+        DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss.SSS");
         // Get the date today using Calendar object.
         Date today = Calendar.getInstance().getTime();
         String effectiveDate = df.format(today);
@@ -1123,7 +1123,7 @@ public class EmployeeOnboardingServiceImpl extends ConcurrencyControllServiceUti
         String fileNameAndPageNo = trackingDetailsData == null ? null : trackingDetailsData.getFileName() + " " + trackingDetailsData.getDocumentPageNumbers();
         NoteDto noteDto = new NoteDto();
         EorEmployeeDataDto eorEmployeeDataDto = new EorEmployeeDataDto();
-        DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
+        DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss.SSS");
         // Get the date today using Calendar object.
         Date today = Calendar.getInstance().getTime();
         String effectiveDate = df.format(today);
@@ -1364,7 +1364,7 @@ public class EmployeeOnboardingServiceImpl extends ConcurrencyControllServiceUti
         String capspayTrackingId = trackingDetailsData == null ? null : trackingDetailsData.getCapspayTrackingId() != null ? trackingDetailsData.getCapspayTrackingId() : trackingDetailsData.getPackageTrackingId();
         String sourceValue = trackingDetailsData == null ? null : trackingDetailsData.getCapspayTrackingId() != null ? FileStatusEnum.Batch.getStatus() : "Package Tracking Id";
         String fileNameAndPageNo = trackingDetailsData == null ? null : trackingDetailsData.getFileName() + " " + trackingDetailsData.getDocumentPageNumbers();
-        DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
+        DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss.SSS");
         // Get the date today using Calendar object.
         Date today = Calendar.getInstance().getTime();
         String effectiveDate = df.format(today);
@@ -1648,7 +1648,7 @@ public class EmployeeOnboardingServiceImpl extends ConcurrencyControllServiceUti
     @Override
     public void createW9Employee(W9FormDto w9FormData, EmployeeFormDataDto employeeFormDataDto, Integer fileInputId, Long batchId, PayrollInput w9PayrollInput, PayrollInput i9PayrollInput, String packageTrackingId, String fileNameAndPageNo) throws Exception {
         String methodName = new Throwable().getStackTrace()[0].getMethodName();
-        DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
+        DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss.SSS");
         // Get the date today using Calendar object.
         Date today = Calendar.getInstance().getTime();
         String effectiveDate = df.format(today), emptyString = ApplicationConstants.EMPTY_STRING;
