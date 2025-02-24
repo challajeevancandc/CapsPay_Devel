@@ -323,9 +323,6 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					}
 					timecardMessage.setCreatedOn(new Date());
 					timecardMessageDao.insertTimecardMessageData(timecardMessage);
-					if(fringeDetails.getIsShiftFringes().equals(1) && fringeDetails.getTimecardTypeId().equals(5)){
-						fringeDao.setTimecardHeaderErrorFlag(fringeDetails.getTimecardHeaderId());
-					}
 					result = -1;
 				}
 
