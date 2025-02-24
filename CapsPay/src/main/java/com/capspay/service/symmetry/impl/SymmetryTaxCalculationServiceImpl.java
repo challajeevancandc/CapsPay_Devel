@@ -2753,7 +2753,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			for (GtnStateW4Dto stateParam : stateParmsList) {
 				//System.out.println("Loaded State miscellaneous parameters " + stateParam.getInternalParmName() + " with value " + stateParam.getParmValue()) ;
 				try {
-					if ("CA".equalsIgnoreCase(stateParam.getState()) && "06".equals(stateCode) && "SUPPLEMENTAL".equalsIgnoreCase(stateParam.getInternalParmName())) {//For CA state
+					if ("CA".equalsIgnoreCase(stateParam.getState()) && "06".equals(stateCode) && stateParam.getInternalParmName().toUpperCase().contains("SUPPLEMENTAL")) {//For CA state
 						stateParam.setParmValue("BONUS");
 					}
 					if (stateParam.getuTaxId() == null) {
