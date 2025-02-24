@@ -2662,15 +2662,15 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 
 				// Load state miscellaneous parameter
 				loadStateMiscellaneousParams(ste, gtnData, stateGrossDto.getStateCode());
-
-				if ("06".equals(stateGrossDto.getStateCode())) {
-					try {
-						ste.setStateMiscellaneousParameters("06-000-0000", "SUPPLEMENTAL", "BONUS");
-					} catch (Exception e) {
-						ste.getErrorNo();
-						logger.error(e.getMessage());
-					}
-				}
+				// Removed extra code for CA state for SUPPLEMENTAL
+//				if ("06".equals(stateGrossDto.getStateCode())) {
+//					try {
+//						ste.setStateMiscellaneousParameters("06-000-0000", "SUPPLEMENTAL", "BONUS");
+//					} catch (Exception e) {
+//						ste.getErrorNo();
+//						logger.error(e.getMessage());
+//					}
+//				}
 
 				// Load SUTA wages for supplemental pay
 				if (gtnData.getEorId() == 1) {
@@ -2753,6 +2753,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			for (GtnStateW4Dto stateParam : stateParmsList) {
 				//System.out.println("Loaded State miscellaneous parameters " + stateParam.getInternalParmName() + " with value " + stateParam.getParmValue()) ;
 				try {
+					if ("CA".equalsIgnoreCase(stateParam.getState()) && "06".equals(stateCode) && "SUPPLEMENTAL".equalsIgnoreCase(stateParam.getInternalParmName())) {//For CA state
+						stateParam.setParmValue("BONUS");
+					}
 					if (stateParam.getuTaxId() == null) {
 						ste.setStateMiscellaneousParameters(stateCode + DEFAULT_TAX_CODE, stateParam.getInternalParmName(), stateParam.getParmValue());
 					} else {
