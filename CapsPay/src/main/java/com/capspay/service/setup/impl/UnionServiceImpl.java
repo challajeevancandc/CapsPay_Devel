@@ -2,13 +2,14 @@ package com.capspay.service.setup.impl;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import com.capspay.dao.security.RedisDAO;
 import com.capspay.service.redis.RedisService;
 import com.capspay.utils.CommonUtil;
 import org.springframework.transaction.annotation.Transactional;
@@ -179,9 +180,34 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 
 	@Override
 	public List<Map<String, Object>> getAllUnionsByParams(String filter, Integer rowCount, Integer startIndex) throws Exception {
-		List<Map<String, Object>> unionList = unionDao.getAllUnionsByParams(filter, rowCount, startIndex);
-		//redisDAO.saveDataAsMap("unions", unionList);
-		return unionList;
+		Map<Integer, UnionDto> unionMap = new LinkedHashMap<>();
+		List<UnionDto> unionDtos = new ArrayList<UnionDto>();
+		List<Map<String, Object>> result = new ArrayList<>();
+
+		unionMap =  redisService.getCachedEntity("unions", UnionDto.class);
+		if(unionMap != null && !unionMap.isEmpty()){
+			unionDtos = unionMap.values().stream()
+					.filter(union -> (filter == null || filter.isEmpty()) || union.getUnionId() != null && union.getUnionId().toLowerCase().contains(filter.trim().toLowerCase()))
+					.sorted(Comparator.comparing(UnionDto::getUnionId))
+					.skip(((startIndex != null ? startIndex : 1) - 1L) * (rowCount != null ? rowCount : 50))
+					.limit(rowCount != null ? rowCount : 50)
+					.collect(Collectors.toList());
+
+			List<UnionDto> finalUnionDtos = unionDtos;
+			result = unionDtos.stream()
+					.map(union -> {
+						Map<String, Object> map = new HashMap<>();
+						map.put("unionLocalId", union.getUnionLocalId());
+						map.put("unionId", union.getUnionId());
+						map.put("description", union.getDescription());
+						map.put("totalCount", finalUnionDtos.size());
+						return map;
+					})
+					.collect(Collectors.toList());
+		}else{
+			result =  unionDao.getAllUnionsByParams(filter, rowCount, startIndex);
+		}
+		return result;
 	}
 
 	public void setUnionDao(UnionDao unionDao) {

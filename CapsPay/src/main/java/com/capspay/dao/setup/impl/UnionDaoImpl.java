@@ -9,6 +9,7 @@ import java.util.Map;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.capspay.dao.common.CommonDao;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,9 +40,13 @@ public class UnionDaoImpl implements UnionDao {
 	@Autowired
 	private SqlSessionTemplate externalRSessionTemplate;
 
+	@Autowired
+	CommonDao commonDao;
+
 	@Override
 	public List<UnionDto> getUnionList() {
 		logger.info("UnionDaoImpl -> getUnionList");
+		commonDao.saveAPILog("getUnionList","dao call","we did not found any value in Redis for unions.",null);
 		return sessionTemplate.selectList("unionSqlMap.getUnionList");
 	}
 
@@ -122,6 +127,7 @@ public class UnionDaoImpl implements UnionDao {
 		params.put("filter", filter);
 		params.put("rowCount", rowCount);
 		params.put("startIndex", startIndex);
+		commonDao.saveAPILog("getAllUnionsByParams","dao call","we did not found any value in Redis for unions.",null);
 		return externalRSessionTemplate.selectList("unionLocalComboSqlMap.getAllUnionsByParams", params);
 	}
 
