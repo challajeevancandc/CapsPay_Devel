@@ -676,26 +676,5 @@ public class TestController extends ErrorHandlingController {
             commonDao.saveAPILog(methodName, "deleteFile", "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage(), null);
         }
     }
-
-    @RequestMapping(value = "/testController/getFullMapFromRedis", method = RequestMethod.GET, headers = "Accept=application/json")
-    public @ResponseBody Map<Integer, UnionDto> getFullMapFromRedis(@RequestParam String redisObject) throws IOException {
-        Map<Integer, UnionDto> unionMap =  redisDAO.getFullMap(redisObject, UnionDto.class);
-        return unionMap;
-    }
-    @RequestMapping(value = "/testController/getObjectFromMapRedis", method = RequestMethod.GET, headers = "Accept=application/json")
-    public @ResponseBody UnionDto getObjectFromMapRedis(@RequestParam Integer objKey, @RequestParam String redisObject) throws IOException {
-        UnionDto unionObj = redisDAO.getObjectFromMap(redisObject, objKey, UnionDto.class);
-        return unionObj;
-    }
-
-    @RequestMapping(value = "/testController/deleteObjectFromRedisMap", method = RequestMethod.GET, headers = "Accept=application/json")
-    public void deleteObjectFromRedisMap(@RequestParam String redisObject,@RequestParam Integer objKey) throws IOException {
-        redisDAO.deleteEntryFromMap(redisObject, objKey);
-    }
-
-    @RequestMapping(value = "/testController/saveObjectToRedis", method = RequestMethod.POST, headers = "Accept=application/json")
-    public void saveObjectToRedis(@RequestBody UnionDto unionDto) throws  Exception {
-        redisDAO.addEntryToMap("unions", unionDto.getUnionLocalId(), unionDto);
-    }
 }
 
