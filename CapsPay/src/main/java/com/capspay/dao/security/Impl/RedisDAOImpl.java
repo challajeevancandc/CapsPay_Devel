@@ -35,8 +35,6 @@ import com.capspay.dto.security.URLInfoDTO;
 import org.springframework.stereotype.Service;
 import java.lang.reflect.Field;
 
-import javax.annotation.PostConstruct;
-
 @Service
 public class RedisDAOImpl implements RedisDAO {
 
