@@ -2662,15 +2662,15 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 
 				// Load state miscellaneous parameter
 				loadStateMiscellaneousParams(ste, gtnData, stateGrossDto.getStateCode());
-				// Removed extra code for CA state for SUPPLEMENTAL
-//				if ("06".equals(stateGrossDto.getStateCode())) {
-//					try {
-//						ste.setStateMiscellaneousParameters("06-000-0000", "SUPPLEMENTAL", "BONUS");
-//					} catch (Exception e) {
-//						ste.getErrorNo();
-//						logger.error(e.getMessage());
-//					}
-//				}
+				//Adding Supplemental Pay for State CA
+				if ("06".equals(stateGrossDto.getStateCode())) {
+					try {
+						ste.setJurisdictionMiscellaneousParms("06-000-0000-SIT-000", "SUPPLEMENTAL", "BONUS");
+					} catch (Exception e) {
+						ste.getErrorNo();
+						logger.error(e.getMessage());
+					}
+				}
 
 				// Load SUTA wages for supplemental pay
 				if (gtnData.getEorId() == 1) {
@@ -2753,14 +2753,12 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			for (GtnStateW4Dto stateParam : stateParmsList) {
 				//System.out.println("Loaded State miscellaneous parameters " + stateParam.getInternalParmName() + " with value " + stateParam.getParmValue()) ;
 				try {
-					if ("CA".equalsIgnoreCase(stateParam.getState()) && "06".equals(stateCode) && stateParam.getInternalParmName().toUpperCase().contains("SUPPLEMENTAL")) {//For CA state
-						stateParam.setInternalParmName("SUPPLEMENTAL");
-						stateParam.setParmValue("BONUS");
-					}
-					if (stateParam.getuTaxId() == null) {
-						ste.setStateMiscellaneousParameters(stateCode + DEFAULT_TAX_CODE, stateParam.getInternalParmName(), stateParam.getParmValue());
-					} else {
-						ste.setJurisdictionMiscellaneousParms(stateParam.getuTaxId(), stateParam.getInternalParmName(), stateParam.getParmValue());
+					if (!("06".equals(stateCode) && stateParam.getInternalParmName().toUpperCase().contains("SUPPLEMENTAL"))) {//For not CA state
+						if (stateParam.getuTaxId() == null) {
+							ste.setStateMiscellaneousParameters(stateCode + DEFAULT_TAX_CODE, stateParam.getInternalParmName(), stateParam.getParmValue());
+						} else {
+							ste.setJurisdictionMiscellaneousParms(stateParam.getuTaxId(), stateParam.getInternalParmName(), stateParam.getParmValue());
+						}
 					}
 				} catch (Exception e) {
 					ste.getErrorNo();
