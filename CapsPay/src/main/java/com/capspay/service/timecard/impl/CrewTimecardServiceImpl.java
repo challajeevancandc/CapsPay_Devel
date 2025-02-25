@@ -47,6 +47,7 @@ import com.capspay.service.batch.TimecardService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.htg.HtgService;
 import com.capspay.service.projects.BatchService;
+import com.capspay.service.redis.RedisService;
 import com.capspay.service.security.UserService;
 import com.capspay.service.system.WorkStatusService;
 import com.capspay.service.timecard.CrewTimecardService;
@@ -171,6 +172,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 	@Autowired
 	private UnionDao unionDao;
+
+	@Autowired
+	private RedisService redisService;
 
 	@Override
 	public CrewTimecardHeaderDto getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId,
@@ -524,7 +528,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	public CrewTimecardHeaderDto saveOrUpdateCrewTimecard(CrewTimecardHeaderDto crewTimecardDto) throws Exception {
 
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-
+		redisService.deleteCachedKey("fpsTimecardMessages", crewTimecardDto.getTimecardHeaderId().intValue());
 		Integer updateUser = 0;
 		String updatedUser =crewTimecardDto.getUpdateUser()+"";
 		commonDao.saveAPILog(methodName, "Computing CrewTimecard", "CrewTimecardServiceImpl -> saveOrUpdateCrewTimecard for TCHeaderId - " +crewTimecardDto.getTimecardHeaderId(),updatedUser);
