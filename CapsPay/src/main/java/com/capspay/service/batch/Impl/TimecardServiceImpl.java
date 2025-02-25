@@ -22,9 +22,11 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
+import com.capspay.dao.security.RedisDAO;
 import com.capspay.dao.timecard.FringeDao;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.common.PayrollInputCrewTimecardDto;
+import com.capspay.dto.setup.UnionDto;
 import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.HtgDeductionService;
@@ -218,6 +220,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	@Autowired
 	HtgDeductionService htgDeductionService;
 
+	@Autowired
+	RedisDAO redisDAO;
+
 	@Override
 	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize, String filter) throws Exception {
 		logger.info("TimecardServiceImpl -> getTimecardsList");
@@ -225,6 +230,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			List<TimecardDto> tcList = new ArrayList<TimecardDto>();
 			StringBuilder filterParams = getFilterParams(filter);
 			tcList = timecardDao.getTimecardsList(batchId, lastName, isShowFlagged, isShowErrored, isShowNotes, startIndex, sortColumn, sortOrder, isClientUser, pageSize, filterParams.toString());
+
+			/*Map<Integer, UnionDto> unionMap1  = redisDAO.getObjectFromInnerMap("unions", "1024", UnionDto.class);*/
+			Map<Integer, UnionDto> unionMap =  redisDAO.getCachedEntity("unions", UnionDto.class);
 			return tcList;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());

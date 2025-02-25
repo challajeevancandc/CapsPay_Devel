@@ -36,16 +36,17 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 	UnionDao unionDao;
 
 	@Autowired
-	RedisDAO redisDAO;
+    RedisDAO redisDAO;
 
 	@Override
 	public List<UnionDto> getUnionList() throws Exception {
 		logger.info("UnionServiceImpl -> getUnionList");
 		try {
+
 			List<UnionDto> unionDtos = unionDao.getUnionList();
 			Map<Integer, UnionDto> unionMap = unionDtos.stream()
 					.collect(Collectors.toMap(UnionDto::getUnionLocalId, e -> e));
-			redisDAO.saveGenericMap("unions", unionMap);
+			redisDAO.addEntityInCache("unions", unionMap); //AddEntity
 			return unionDtos;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
