@@ -172,17 +172,29 @@
        p:host-name="${REDIS_IP}" p:port="6379" p:use-pool="true" p:password="${REDIS_PWD}">
           <constructor-arg ref="jedisPoolConfig"/>
   </bean>
-  <bean id="stringSerializer" class="org.springframework.data.redis.serializer.StringRedisSerializer"/>
+
+	<bean id="stringSerializer" class="org.springframework.data.redis.serializer.StringRedisSerializer" />
+
+<!--	<bean id="redisTemplate" class="org.springframework.data.redis.core.RedisTemplate">
+		<property name="connectionFactory" ref="jedisConnectionFactory" />
+		<property name="keySerializer" ref="stringSerializer" />
+		<property name="valueSerializer" ref="stringSerializer" /> &lt;!&ndash; For simple string values &ndash;&gt;
+	</bean>-->
 
 
-  <bean id="redisTemplate" class="org.springframework.data.redis.core.RedisTemplate" 
-       p:connection-factory-ref="jedisConnectionFactory" p:enable-transaction-support="true">
-        <property name="keySerializer" ref="stringSerializer"/>
-    	<property name="valueSerializer" ref="stringSerializer"/>
-  </bean>
-  
-  <bean id="stringRedisTemplate" class="org.springframework.data.redis.core.StringRedisTemplate" 
-       p:connection-factory-ref="jedisConnectionFactory" p:enable-transaction-support="true"/> 
+	<bean id="objectMapper" class="com.fasterxml.jackson.databind.ObjectMapper" />
+
+
+	<bean id="jsonRedisTemplate" class="org.springframework.data.redis.core.RedisTemplate"
+		  p:connection-factory-ref="jedisConnectionFactory" p:enable-transaction-support="true">
+		<property name="connectionFactory" ref="jedisConnectionFactory" />
+		<property name="keySerializer" ref="stringSerializer" />
+		<property name="valueSerializer">
+			<bean class="org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer">
+				<constructor-arg ref="objectMapper" />
+			</bean>
+		</property>
+	</bean>
 	
     <mvc:interceptors>
       <bean class="com.capspay.config.AuthenticationTokenProcessingInterceptor" />
