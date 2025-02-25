@@ -84,6 +84,7 @@ import com.capspay.dto.timecard.AutomationInput;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.PayrollInputDto;
+import com.capspay.dto.timecard.TimecardErrorsDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.model.batch.FileInput;
 import com.capspay.model.common.Country;
@@ -115,6 +116,7 @@ import com.capspay.service.gtn.GtnService;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.projects.ProjectEmployeeService;
 import com.capspay.service.projects.ProjectLocationService;
+import com.capspay.service.redis.RedisService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.service.security.UserService;
 import com.capspay.service.setup.ContractService;
@@ -430,6 +432,9 @@ public class ExternalController extends ErrorHandlingController {
 
     @Autowired
     RedisDAO redisDAO;
+
+    @Autowired
+    RedisService redisService;
 
     @RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -3483,12 +3488,16 @@ public class ExternalController extends ErrorHandlingController {
             }
 
             String details = null;
+            TimecardErrorsDto timecardMessage = redisService.getCachedKey("fpsTimecardMessages",timecardHeaderId.intValue(),TimecardErrorsDto.class);
             details = timecardService.getTimcardDetails(batchId, timecardHeaderId);
             if (details.isEmpty()) {
                 throw new Exception("No Timecard Details found for this combination");
             }
             timecardDetailsResponseDto.put("isSuccess", 1);
             timecardDetailsResponseDto.put("timecardDetails", details);
+            if(timecardMessage!=null && !"".equals(timecardMessage.getWarnings())){
+                timecardDetailsResponseDto.put("warnings",timecardMessage.getWarnings());
+            }
             timecardDetailsResponseDto.put("message", "Timecard Details retrieved successfully");
 
         } catch (Exception e) {
@@ -4164,12 +4173,21 @@ public class ExternalController extends ErrorHandlingController {
                     timecardResponse.put("message", isSuccess ? "Timecard computed successfully." : "Error in saving timecards. Please contact capspay support!");
                     timecardResponse.put("timecardHeaderId", tchId == 0 ? null : tchId);
                     String newline = System.getProperty("line.separator");
+                    String warning = "";
                     if (!CollectionUtils.isEmpty(htgWarningMessageList)) {
-                        String warning = "";
                         for (String warnMessage : htgWarningMessageList) {
                             warning += warnMessage + newline;
                             timecardResponse.put("warning", warning);
                         }
+                    }
+                    if(!isSuccess) {
+                        Map<Integer, TimecardErrorsDto> timecardMessagesMap = new HashMap<>();
+                        TimecardErrorsDto timecardErrorsDto = new TimecardErrorsDto();
+                        timecardErrorsDto.setWarnings(warning);
+                        if(redisService.getCachedEntity("fpsTimecardMessages", TimecardErrorsDto.class)==null){
+                            redisService.addEntityInCache("fpsTimecardMessages", timecardMessagesMap);
+                        }
+                        redisService.addKeyInCache("fpsTimecardMessages", tchId.intValue(), timecardErrorsDto);
                     }
                     timecardResponses.add(timecardResponse);
                     payrollInput.setPayrollInputSent(mapper.writeValueAsString(timecardResponses));
