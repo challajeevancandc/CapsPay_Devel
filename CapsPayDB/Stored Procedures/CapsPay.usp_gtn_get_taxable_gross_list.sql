@@ -78,7 +78,7 @@ AS
                                                        AND inv.is_deleted = 0
                   INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = inv.invoice_group_id
                                                             AND ig.is_deleted = 0
-				  INNER JOIN  CapsPay.Pr_Pay_Type pt ON pt.pay_type=tcg.pay_type and pt.is_deleted=0
+				  INNER JOIN  CapsPay.Pr_Pay_Type pt ON pt.pay_type_id=tcg.pay_type_Id and pt.is_deleted=0
                   WHERE      tch.is_deleted = 0
                              AND ig.invoice_group_id = @P_Invoice_Group_Id
                              AND tcg.is_taxable = 1

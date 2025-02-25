@@ -93,8 +93,7 @@ AS
       FROM   CapsPay.tc_timecard_gross tcg
              INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
                                                           AND tch.is_deleted = 0
-             INNER JOIN CapsPay.Pr_Pay_Type pt ON pt.pay_type = IIF(tcg.pay_type IS NULL
-                                                                     OR tcg.pay_type = '', '---', tcg.pay_type)
+             INNER JOIN CapsPay.Pr_Pay_Type pt ON pt.pay_type_id = isNull(tcg.pay_type_Id,0)
                                                   AND pt.is_deleted = 0
              JOIN CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                          AND pb.is_deleted = 0
