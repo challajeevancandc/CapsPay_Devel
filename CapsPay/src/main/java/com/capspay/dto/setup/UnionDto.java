@@ -1,7 +1,5 @@
 package com.capspay.dto.setup;
 
-import com.capspay.utils.WithRowNum;
-
 import java.io.Serializable;
 import java.util.Date;
 
