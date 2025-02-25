@@ -49,16 +49,7 @@ public class RedisDAOImpl implements RedisDAO {
 	@Autowired
 	private RedisTemplate<String, String> template;
 
-
-	private HashOperations<String, String, String> hashOperations;
 	public final static ObjectMapper mapper = new ObjectMapper();
-
-	@PostConstruct
-	private void init() {
-		this.hashOperations = template.opsForHash();
-	}
-
-	private AtomicInteger rowNumCounter = new AtomicInteger(1);
 
 	@Override
 	public List<String> getValue(String key) throws IOException {
