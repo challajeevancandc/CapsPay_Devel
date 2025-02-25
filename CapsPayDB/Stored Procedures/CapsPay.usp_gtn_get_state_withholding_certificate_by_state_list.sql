@@ -95,7 +95,7 @@ AS
 																		--THEN CONVERT(DATE,ISNULL(exemptexpiry.Value,''))
 																		--ELSE DATEADD(DAY,1,@P_Effective_Date) END >@P_Effective_Date
           INNER JOIN Capspay.Pr_Tax_States tax_states ON W4_state.[state] = Tax_states.state_code
-		  INNER JOIN CapsPay.Symmetry_Taxes_State_Parms sym ON sym.internalparmname = w4_state.Internal_Param_Name
+		  INNER JOIN CapsPay.Symmetry_Taxes_State_Parms sym ON sym.internalparmname = IIF(w4_state.Internal_Param_Name='SUPPLEMENTALTYPE','SUPPLEMENTAL',w4_state.Internal_Param_Name)
 																and w4_state.[state]=sym.stateabbrev
 																AND (@P_State is null or sym.stateabbrev = @P_State)
           JOIN maxStateW4List on maxStateW4List.eorEmployeeId=empList.Eor_Employee_Id
