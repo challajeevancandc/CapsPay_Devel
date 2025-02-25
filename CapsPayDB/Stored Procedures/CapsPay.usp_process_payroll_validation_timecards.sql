@@ -1291,24 +1291,41 @@ BEGIN
         CREATE TABLE #checkworkStatus
         (
             WorkStatus VARCHAR(20) NULL,
-            Statuscode VARCHAR(20) NULL
+            Statuscode VARCHAR(20) NULL,
+			rowNumber INT
         );
 
-        INSERT INTO #checkworkStatus
-        SELECT DISTINCT
-               su.Work_Status_Desc AS WorkStatus,
-               su.Work_Status AS Statuscode
-        FROM CapsPay.Su_Work_Status su WITH (NOLOCK)
-            JOIN #timecardday d
-                ON d.unionLocalId = su.Union_Local_Id
-        WHERE su.Is_Deleted = 0
-        UNION ALL
-        SELECT DISTINCT
-               su.Work_Status_Desc AS WorkStatus,
-               su.Work_Status AS Statuscode
-        FROM CapsPay.Su_Work_Status su WITH (NOLOCK)
-        WHERE su.Is_Deleted = 0
-              AND su.Contract_Type_Id = @contract_type_id;
+		DECLARE @Union_Local_Id INT = (
+			SELECT DISTINCT unionLocalId FROM #timecardday
+		);
+
+
+        WITH [workStatusData]
+		 AS (
+		SELECT DISTINCT
+				su.work_status_desc AS WorkStatus,
+				su.work_status AS Statuscode,
+		        ROW_NUMBER() OVER (
+		        PARTITION BY su.work_status_desc ORDER BY su.union_local_id DESC
+		        ) AS rowNumber
+		FROM capspay.su_work_status su 
+				 LEFT JOIN capspay.hg_contract_type ct   ON su.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
+				 LEFT OUTER JOIN capspay.ax_union_local ul   on su.union_local_id = ul.union_local_id AND ul.is_deleted = 0
+
+		WHERE su.is_deleted = 0
+				AND ct.contract_type_id = @contract_type_id
+				AND (COALESCE(ul.UNION_LOCAL_ID, 0) = @Union_Local_Id
+	            OR (COALESCE(ul.UNION_LOCAL_ID, 0) !=  @Union_Local_Id AND COALESCE(ul.UNION_LOCAL_ID, 0) = 0))
+
+	            	AND su.is_Hide_From_External_Users = 0
+
+		 )
+
+		 INSERT INTO #checkworkStatus
+
+		 SELECT *
+		 FROM [workStatusData]
+		 WHERE rowNumber  = 1;
 
 
         UPDATE tc
