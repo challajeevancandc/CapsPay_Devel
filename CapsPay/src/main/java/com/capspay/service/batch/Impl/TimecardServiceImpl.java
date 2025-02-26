@@ -1379,7 +1379,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		List<Map<String, Object>> expenseDetails = new ArrayList<Map<String, Object>>();
 		tcDetails = timecardDao.getTimcardDetails(batchId, timecardHeaderId, tcOutputId);
 		expenseLists = timecardDao.getTimcardDetails(batchId, timecardHeaderId, expenseOutputId);
-
+        if((tcDetails==null || tcDetails.isEmpty()) && (expenseLists==null || expenseLists.isEmpty())) {
+			return null;
+		}
 		List<Object> distExprnseDates = expenseLists.stream().map(o -> o.get("expenseDate")).distinct().collect(Collectors.toList());
 		List<List<Map<String, Object>>> dateWiseExpenseList = new ArrayList<List<Map<String, Object>>>();
 		for (Object date : distExprnseDates) {
@@ -1482,9 +1484,13 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			res.put("reimbursementDetails", dateWiseExpenseResults);
 			headerWiseResults.add(res);
 		}
-		
-		result.put("timecardHeaderDetails", headerWiseResults);
-		String outResult = mapper.writeValueAsString(result);
+		if(headerWiseResults!=null && !headerWiseResults.isEmpty()){
+			result.put("timecardHeaderDetails", headerWiseResults);
+		}
+		String outResult = null;
+		if(!result.isEmpty() && result.size()!=0){
+			outResult =	mapper.writeValueAsString(result);
+		}
 		return outResult;
 	}
 
