@@ -34,5 +34,5 @@ public interface ProjectLocationService {
 
 	List<ProjectLocationResponse> saveOrUpdateProjectLocations(ProjectLocationDataDto projectLocationDtoList) throws Exception;
 
-	void addAllLocationAsProjectLocation (Integer projectId, Integer updateUser) throws Exception;
+	void addAllLocationAsProjectLocation (Integer projectId, Integer updateUser, String source) throws Exception;
 }
