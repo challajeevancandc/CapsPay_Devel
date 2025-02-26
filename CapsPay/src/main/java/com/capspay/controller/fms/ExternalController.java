@@ -1,5 +1,6 @@
 package com.capspay.controller.fms;
 
+import com.amazonaws.services.s3.model.ObjectMetadata;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.controller.batch.TimecardController;
 import com.capspay.controller.client.ClientCoordinatorController;
@@ -4380,7 +4381,12 @@ public class ExternalController extends ErrorHandlingController {
             File report = submitReportService.displayReport(results.get("reportName"), updateUser,null,null,null, responses, EMPTY_STRING);
             path = report.getPath();
             reportName = report.getName();
-            ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName);
+            ObjectMetadata metadata = new ObjectMetadata();
+            metadata.setContentType("text/pdf"); // Set Content-Type
+            metadata.addUserMetadata("fileName", reportName);
+            metadata.addUserMetadata("description", "Batch Entry Audit Report");
+            metadata.addUserMetadata("batchId", batchId.toString());
+            ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName,metadata);
             if (s3ResponseMap != null) {
                 Map<String, String> s3Response = s3ResponseMap.getBody();
                 if (s3Response != null) {
@@ -4455,7 +4461,12 @@ public class ExternalController extends ErrorHandlingController {
             File report = submitReportService.displayReport(results.get("reportName"), updateUser,null,null,null, responses, EMPTY_STRING);
             path = report.getPath();
             reportName = report.getName();
-            ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName);
+            ObjectMetadata metadata = new ObjectMetadata();
+            metadata.setContentType("text/pdf"); // Set Content-Type
+            metadata.addUserMetadata("fileName", reportName);
+            metadata.addUserMetadata("description", "Timecard Report");
+            metadata.addUserMetadata("batchId",batchId.toString());
+            ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName, metadata);
             if (s3ResponseMap != null) {
                 Map<String, String> s3Response = s3ResponseMap.getBody();
                 if (s3Response != null) {
@@ -4534,7 +4545,16 @@ public class ExternalController extends ErrorHandlingController {
                     if (report != null){
                         path = report.getPath();
                         reportName = report.getName();
-                        ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName);
+                        ObjectMetadata metadata = new ObjectMetadata();
+                        metadata.setContentType("text/pdf"); // Set Content-Type
+                        metadata.addUserMetadata("fileName", reportName);
+                        metadata.addUserMetadata("description", "Timecard Report");
+                        if(timecardHeaderId==null){
+                            metadata.addUserMetadata("batchId",  batchId.toString());
+                        }else{
+                            metadata.addUserMetadata("timecardHeaderId", timecardHeaderId);
+                        }
+                        ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName, metadata);
                         if (s3ResponseMap != null) {
                             Map<String, String> s3Response = s3ResponseMap.getBody();
                             if (s3Response != null) {
@@ -4704,7 +4724,12 @@ public class ExternalController extends ErrorHandlingController {
             if (report !=null) {
                 path = report.getPath();
                 reportName = report.getName();
-                ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName);
+                ObjectMetadata metadata = new ObjectMetadata();
+                metadata.setContentType("text/csv"); // Set Content-Type
+                metadata.addUserMetadata("fileName", reportName);
+                metadata.addUserMetadata("description", "Point Zero Report");
+                metadata.addUserMetadata("batchId", batchId.toString());
+                ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName, metadata);
                 if (s3ResponseMap != null) {
                     Map<String, String> s3Response = s3ResponseMap.getBody();
                     if (s3Response != null) {
@@ -5688,7 +5713,11 @@ public class ExternalController extends ErrorHandlingController {
                 reportName = result.get("reportName");
                 String fileName = reportName;
                 String filePath = environment.getProperty("FILESERVER_TMPPATH")+fileName;
-                ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(filePath, fileName);
+                ObjectMetadata metadata = new ObjectMetadata();
+                metadata.setContentType("text/csv"); // Set Content-Type
+                metadata.addUserMetadata("fileName", reportName);
+                metadata.addUserMetadata("description", "Hot Budget Export Report");
+                ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(filePath, fileName, metadata);
                 if (s3ResponseMap != null) {
                     Map<String, String> s3Response = s3ResponseMap.getBody();
                     if (s3Response != null) {
