@@ -1677,14 +1677,18 @@ public class ExternalController extends ErrorHandlingController {
  			Integer projectId = projectDto.getProjectId();
             if (CommonUtil.nullCheck(projectDto.getDeleted()) == 1) {
                 String isDeletd = ApplicationConstants.EMPTY_STRING;
-                isDeletd = projectService.deleteProject(projectId, projectDto.getUpdateUser());
+                isDeletd = projectService.deleteProject(projectId, projectDto.getUpdateUser(), source);
                 responseListVo.setProjectId(projectId);
                 if ("Deleted".equals(isDeletd)) {
                     userService.deleteProjectUser(projectId, projectDto.getUpdateUser());
                     responseListVo.setIsSuccess(1);
                     responseListVo.setMessage("Project deleted Successfully");
                     payrollInput.setPayrollInputSent(new Gson().toJson(responseListVo));
-                    projectContoller.createOrUpdateProjectFMSOrg(projectId);
+                    try{
+                        projectContoller.createOrUpdateProjectFMSOrg(projectId);
+                    }catch (Exception ex){
+                        commonDao.saveAPILog("saveOrUpdateProject",step,ExceptionUtils.getStackTrace(ex),projectDto.getUpdateUser()+"");
+                    }
                 } else {
                     throw new Exception(isDeletd);
                 }

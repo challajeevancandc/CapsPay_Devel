@@ -1541,7 +1541,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	}
 	
 	@Override
-	public String deleteProject(Integer projectId, Integer updateUser) throws Exception {
+	public String deleteProject(Integer projectId, Integer updateUser, String source) throws Exception {
 		try{
 			Map<String, Object> projectDetails = new HashMap<String, Object>();
 			Integer isActive = null;
@@ -1553,9 +1553,11 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				return "Invalid Project";
 			}
 			Integer isFPSProject = projectDao.isFPSProject(projectId);
-			if (isFPSProject != null && isFPSProject.compareTo(1) == 0) {
+
+			if (!"CapsPayOne".equalsIgnoreCase(source) && isFPSProject != null && isFPSProject.compareTo(1) == 0) {
 				throw new Exception("This project was created by FPS, it can be deleted via FPS");
 			}
+
 			String inUse = ApplicationConstants.EMPTY_STRING;
 			inUse = projectDao.checkProjectInUse(projectId);
 			if(inUse != null && !EMPTY_STRING.equals(inUse)) {
