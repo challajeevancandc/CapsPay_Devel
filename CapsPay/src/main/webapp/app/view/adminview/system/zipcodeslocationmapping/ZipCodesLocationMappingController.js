@@ -4,7 +4,7 @@
  * @author Sh@un
  */
 
-Ext.define('CapsPay.view.adminview.system.zipcodes.ZipCodesLocationMappingController', {
+Ext.define('CapsPay.view.adminview.system.zipcodeslocationmapping.ZipCodesLocationMappingController', {
 	extend : 'Ext.app.ViewController',
 	/* this mixin provides the save/delete/update/clear/refresh functionality on respective button click */
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
