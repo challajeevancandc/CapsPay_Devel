@@ -221,7 +221,7 @@
      </select>
      
      <insert id="insertAllLocations" parameterType = "java.util.Map">
-     	EXEC capspay.usp_copy_locations #{projectId}, #{updateUser};
+     	EXEC capspay.usp_copy_locations #{projectId}, #{updateUser}, #{source};
      </insert>
      
      <select id="getClientWorkLocationList" parameterType="java.util.Map" resultType="com.capspay.dto.combo.LocationComboDto">

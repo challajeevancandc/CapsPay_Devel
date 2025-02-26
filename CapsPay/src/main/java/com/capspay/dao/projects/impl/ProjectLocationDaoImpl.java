@@ -66,11 +66,12 @@ public class ProjectLocationDaoImpl implements ProjectLocationDao {
 	}
 
 	@Override
-	public void insertAllLocations(Integer projectId, Integer updateUser) {
+	public void insertAllLocations(Integer projectId, Integer updateUser, String source) {
 		logger.info("ProjectLocationDaoImpl -> insertAllLocations");
 		Map<String, Object> parameter = new HashMap<String, Object>();
 		parameter.put("updateUser", updateUser);
 		parameter.put("projectId", projectId);
+		parameter.put("source",source);
 		sessionTemplate.insert("projectLocationSqlMap.insertAllLocations", parameter);
 	}
 	
