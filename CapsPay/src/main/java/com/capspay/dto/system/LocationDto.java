@@ -28,6 +28,8 @@ public class LocationDto implements Serializable {
 	private Boolean success = false;
 	private String userId;
 
+	private Integer rowNum;
+
 	public Integer getLocationId() {
 		return locationId;
 	}
@@ -194,6 +196,14 @@ public class LocationDto implements Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
+	}
+
+	public Integer getRowNum() {
+		return rowNum;
+	}
+
+	public void setRowNum(Integer rowNum) {
+		this.rowNum = rowNum;
 	}
 
 }
