@@ -14,7 +14,7 @@ public interface ProjectLocationDao {
 	List<ProjectLocationDto> getProjectLocationList(Integer projectId, Integer isExternalUser);	
 	ProjectLocation saveOrUpdateProjectLocation(ProjectLocation projectLocation);
 
-	void insertAllLocations(Integer projectId, Integer updateUser);
+	void insertAllLocations(Integer projectId, Integer updateUser, String source);
 
 	List<LocationComboDto> getClientWorkLocationList(Integer clientId,Integer contractTypeId, Integer isExternalUser);
 

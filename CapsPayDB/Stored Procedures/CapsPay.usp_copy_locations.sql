@@ -4,7 +4,8 @@ SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_copy_locations] @P_Project_Id INT,
-                                                @P_User_Id    INT
+                                                @P_User_Id    INT,
+												@P_Source VARCHAR(50)
 AS
   BEGIN
 SET NOCOUNT ON;
@@ -31,7 +32,8 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                        is_deleted,
                        update_count,
                        updated_on,
-                       updated_by)
+                       updated_by,
+					   source)
           SELECT          DISTINCT
                           loc.location_id,
                           @P_Project_Id,
@@ -47,7 +49,8 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                           0 AS Deleted,
                           0 AS update_count,
                           GETDATE() AS update_datetime,
-                          @P_User_Id AS update_user
+                          @P_User_Id AS update_user,
+						  @P_Source AS source
           FROM            Capspay.Cl_Client_Contract cl_cont
           INNER JOIN      Capspay.Hg_Contract_Work_Location cont_work_loc ON cl_cont.contract_id = cont_work_loc.contract_id
                                                                              AND cont_work_loc.is_deleted = 0

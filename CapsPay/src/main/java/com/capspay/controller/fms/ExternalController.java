@@ -5296,7 +5296,7 @@ public class ExternalController extends ErrorHandlingController {
             if (projectDetails == null || ((Integer) projectDetails.get("isActive") == 0)) {
                 throw new Exception("Invalid Project");
             }
-            projectLocationService.addAllLocationAsProjectLocation(projectId, updateUser);
+            projectLocationService.addAllLocationAsProjectLocation(projectId, updateUser, source);
             response.put("isSuccess", 1);
             response.put("message", "Locations added successfully ");
             payrollInput.setIsProcessed(1);

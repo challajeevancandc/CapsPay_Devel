@@ -57,8 +57,12 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 		logger.info("ProjectLocationServiceImpl -> getProjectLocationList");
 		try {
 			if (isCopyLocations) {
+				String source = "CapsPay-Int";
 				//Copying Previous year Holidays
-				projectLocationDao.insertAllLocations(projectId, updateUser);
+				if(isExternalUser == 1){
+					source = "CapsPay-Ext";
+				}
+				projectLocationDao.insertAllLocations(projectId, updateUser,source);
 			}
 			
 			if (isExternalUser == null || isExternalUser == 0) {
@@ -531,8 +535,8 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 	}
 
 	@Override
-	public void addAllLocationAsProjectLocation (Integer projectId, Integer updateUser) throws Exception{
-		projectLocationDao.insertAllLocations(projectId,updateUser);
+	public void addAllLocationAsProjectLocation (Integer projectId, Integer updateUser,String source) throws Exception{
+		projectLocationDao.insertAllLocations(projectId,updateUser,source);
 	}
 
 }
