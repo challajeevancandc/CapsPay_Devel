@@ -152,10 +152,10 @@ public class InvoiceController extends ErrorHandlingController {
 				invoiceStatuses.stream().
 						filter(invoiceStatus -> invoiceStatus.getIsCheckPrinted() == 1)
 						.collect(Collectors.toList());
-		if (savedInvoiceGroups.size() > 0) {
+		/*if (savedInvoiceGroups.size() > 0) {
 			String erroredInvoiceGroups = savedInvoiceGroups.stream().map(savedInvoiceGroup -> savedInvoiceGroup.getInvoiceGroupId().toString()).collect(Collectors.joining(","));
 			throw new Exception("The Invoice GroupId "+ erroredInvoiceGroups +" is already started printing checks and you cannot unfinalized invoice group. Please Refresh the Invoice screen");
-		}
+		}*/
 		result = invoiceService.unFinalizeInvoice(unfinalizeInvoiceList, isAdmin);
 
 		//Unconsolidating Pension Only Batches
