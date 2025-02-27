@@ -35,29 +35,26 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 		for (var i = 0; i < files.length; i++) {
 			var currentFile = files[i];
 			var fileSizeMB = currentFile.size / (1024 * 1024); // Convert size to MB
-
-			// Add file size to total size
-			totalFileSize += fileSizeMB;
-
 			// Check for PDF file type
 			if (currentFile.type !== "application/pdf") {
 				Helper.showMessage('Error', 'Only PDF files are allowed.', null, Ext.MessageBox.ERROR);
 				return;
+			} else if (fileSizeMB > 500) { // Check for file size limit
+				Helper.showMessage(
+					'Error',
+					'The selected file <b>' + currentFile.name + '</b> exceeds the maximum allowed size of 500 MB. Please choose a smaller file.',
+					null,
+					Ext.MessageBox.ERROR
+				);
+				filefield.setRawValue(""); // Clear the input field
+				filefield.fileInputEl.dom.value = ''; // Manually reset the file input to trigger the change event again
+				return;
 			}
-
 			// Add valid PDF file to the object
 			filesObj.push({
 				fileName: currentFile.name,
 				file: currentFile
 			});
-		}
-
-		// Check if the total size of all files exceeds 500 MB
-		if (totalFileSize > 500) {
-			Helper.showMessage('Error', 'The total size of all selected files exceeds the 500 MB limit.', null, Ext.MessageBox.ERROR);
-			filefield.setRawValue(""); // Clear the input field
-			filefield.fileInputEl.dom.value = ''; // Manually reset the file input to trigger the change event again
-			return;
 		}
         var importGrid = me.lookupReference('uploadSearchGrid');
 		var impStore = importGrid.getStore();
