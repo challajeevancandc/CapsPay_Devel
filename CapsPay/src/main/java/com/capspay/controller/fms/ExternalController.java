@@ -4382,7 +4382,7 @@ public class ExternalController extends ErrorHandlingController {
             path = report.getPath();
             reportName = report.getName();
             ObjectMetadata metadata = new ObjectMetadata();
-            metadata.setContentType("text/pdf"); // Set Content-Type
+            metadata.setContentType("application/pdf"); // Set Content-Type
             metadata.addUserMetadata("fileName", reportName);
             metadata.addUserMetadata("description", "Batch Entry Audit Report");
             metadata.addUserMetadata("batchId", batchId.toString());
@@ -4462,7 +4462,7 @@ public class ExternalController extends ErrorHandlingController {
             path = report.getPath();
             reportName = report.getName();
             ObjectMetadata metadata = new ObjectMetadata();
-            metadata.setContentType("text/pdf"); // Set Content-Type
+            metadata.setContentType("application/pdf"); // Set Content-Type
             metadata.addUserMetadata("fileName", reportName);
             metadata.addUserMetadata("description", "Timecard Report");
             metadata.addUserMetadata("batchId",batchId.toString());
@@ -4546,7 +4546,7 @@ public class ExternalController extends ErrorHandlingController {
                         path = report.getPath();
                         reportName = report.getName();
                         ObjectMetadata metadata = new ObjectMetadata();
-                        metadata.setContentType("text/pdf"); // Set Content-Type
+                        metadata.setContentType("application/pdf"); // Set Content-Type
                         metadata.addUserMetadata("fileName", reportName);
                         metadata.addUserMetadata("description", "Timecard Report");
                         if(timecardHeaderId==null){
