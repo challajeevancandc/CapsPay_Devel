@@ -27,7 +27,7 @@ BEGIN
           AND
           (
               @P_Filter IS NULL
-              OR Union_Id LIKE '%' + TRIM(@P_Filter) + '%'
+              OR Union_Id LIKE '%' + @P_Filter + '%'
           );
     SELECT @record_count = COUNT(*)
     FROM #temp;
