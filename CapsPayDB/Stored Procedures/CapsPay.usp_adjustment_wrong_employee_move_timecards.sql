@@ -828,7 +828,8 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                        timecard_type_id,
                        prev_timecard_type_id,
                        is_calc_error,
-					   Rounded_Gross)
+					   Rounded_Gross,
+					   Source)
           SELECT     DISTINCT
                      tch.location_id,
                      tch.project_location_id,
@@ -894,7 +895,8 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                      tch.timecard_type_id,
                      tch.prev_timecard_type_id,
                      tch.is_calc_error,
-					 Tch.Rounded_Gross
+					 Tch.Rounded_Gross,
+					 'Adjustment'
           FROM       Capspay.Tc_Timecard_Header Tch
           INNER JOIN Capspay.#tmp_New_Eor_Project_Employee_Id ON #tmp_New_Eor_Project_Employee_Id.pay_sheet_id = Tch.pay_sheet_id
           LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment Tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
@@ -1962,7 +1964,8 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                        timecard_type_id,
                        prev_timecard_type_id,
                        is_calc_error,
-					   Rounded_Gross)
+					   Rounded_Gross,
+					   Source)
           SELECT     DISTINCT
                      tch.location_id,
                      tch.project_location_id,
@@ -2028,7 +2031,8 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                      tch.timecard_type_id,
                      tch.prev_timecard_type_id,
                      tch.is_calc_error,
-					 tch.Rounded_Gross
+					 tch.Rounded_Gross,
+					 'Adjustment'
           FROM       Capspay.Tc_Timecard_Header tch
           INNER JOIN Capspay.#tmp_Pay_Sheet_Id ON #tmp_Pay_Sheet_Id.pay_sheet_id = Tch.pay_sheet_id
           LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
