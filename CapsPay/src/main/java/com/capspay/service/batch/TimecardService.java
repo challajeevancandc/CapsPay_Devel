@@ -17,6 +17,7 @@ import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.FileInputDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
+import com.capspay.model.eor.TimecardMessage;
 import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 
@@ -126,5 +127,9 @@ public interface TimecardService {
 	public  void updateTchOccupationId (Long timecardHeaderId, Integer occupationId) throws Exception;
 
 	public List<Integer> getTimecardHeaderIdByBatchId(Long batchId);
+
+	void insertFpsMessages(TimecardMessage timecardMessage) throws Exception;
+
+	String getFpsTimecardWarningMessages(Integer timecardHeaderId);
 
 }

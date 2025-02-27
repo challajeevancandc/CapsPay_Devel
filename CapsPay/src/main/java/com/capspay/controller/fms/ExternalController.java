@@ -89,6 +89,7 @@ import com.capspay.model.common.Country;
 import com.capspay.model.eor.EorEmployeeClientRehire;
 import com.capspay.model.eor.EorEmployeeMailingAddress;
 import com.capspay.model.eor.EorEmployeeMaster;
+import com.capspay.model.eor.TimecardMessage;
 import com.capspay.model.gtn.InvoiceGroupTotals;
 import com.capspay.model.projects.PayrollInput;
 import com.capspay.model.projects.ProjectLocation;
@@ -3478,12 +3479,16 @@ public class ExternalController extends ErrorHandlingController {
             }
 
             String details = null;
+            String fpsWarnings = timecardService.getFpsTimecardWarningMessages(timecardHeaderId.intValue());
             details = timecardService.getTimcardDetails(batchId, timecardHeaderId);
             if (details.isEmpty()) {
                 throw new Exception("No Timecard Details found for this combination");
             }
             timecardDetailsResponseDto.put("isSuccess", 1);
             timecardDetailsResponseDto.put("timecardDetails", details);
+            if(fpsWarnings != null && !fpsWarnings.isEmpty()){
+                timecardDetailsResponseDto.put("warnings", fpsWarnings);
+            }
             timecardDetailsResponseDto.put("message", "Timecard Details retrieved successfully");
 
         } catch (Exception e) {
@@ -4164,6 +4169,19 @@ public class ExternalController extends ErrorHandlingController {
                             warning += warnMessage + newline;
                             timecardResponse.put("warning", warning);
                         }
+                    }
+                    if(!isSuccess){
+                        TimecardMessage timecardMessage = new TimecardMessage();
+                        timecardMessage.setSeverity("V");
+                        timecardMessage.setBatchId(timecardHeaderDto.getBatchId());
+                        timecardMessage.setUpdateUser(updateUser);
+                        timecardMessage.setTimecardHeaderId(tchId);
+                        timecardMessage.setSSN(timecardHeaderDto.getSsn());
+                        timecardMessage.setComputeMessage(timecardResponse.get("warning").toString());
+                        timecardMessage.setProcessType("FPSERRORS");
+                        timecardMessage.setIsDeleted(0);
+                        timecardMessage.setCreatedOn(new Date());
+                        timecardService.insertFpsMessages(timecardMessage);
                     }
                     timecardResponses.add(timecardResponse);
                     payrollInput.setPayrollInputSent(mapper.writeValueAsString(timecardResponses));
