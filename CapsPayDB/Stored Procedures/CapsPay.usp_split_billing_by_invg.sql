@@ -3043,8 +3043,8 @@ AS
                 SELECT     DISTINCT
                            zz.timecard_header_id,
                            tcg.work_start_date,
-                           MAX(COALESCE(pb.client_prod_job_num_id, proj.client_prod_job_num_id)) AS client_prod_job_num_id,
-                           MAX(tcg.client_prod_job_num_id) AS client_prod_job_num_id_tcg,
+                           MAX(COALESCE(pb.client_prod_job_num_id, proj.client_prod_job_num_id, 0)) AS client_prod_job_num_id,
+                           MAX(isnull(tcg.client_prod_job_num_id, 0)) AS client_prod_job_num_id_tcg,
                            MAX(isnull(tcg.tk1_val, '')) AS tk1_val
                 FROM       #tmp_work_billing1 zz
                 INNER JOIN Capspay.Pa_Batch pb ON zz.batch_id = pb.batch_id
