@@ -21,8 +21,8 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                      MAX(IIF(tcha.is_negative_adjustment = 0, tcha.timecard_header_id, NULL)) AS positive_timecard_header_id,
                      MAX(IIF(tcha.is_negative_adjustment = 1, tcha.timecard_header_id, NULL)) AS negative_timecard_header_id,
                      MAX(tch_Orig.timecard_header_id) AS orig_timecard_header_id,
-					 projemp.Is_Pay_To_Agent,
-					 projemp.Agent_Id
+					 ISNULL(projemp.Is_Pay_To_Agent,0) AS Is_Pay_To_Agent,
+					 ISNULL(projemp.Agent_Id,0) AS Agent_Id
           INTO       #tmp_keys
           FROM       Capspay.Pr_Invoice inv
           INNER JOIN Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
@@ -138,7 +138,7 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
                     project_employee_id,
                     emp_m.SSN,
                     ps.eor_loan_out_corp_id,
-					ISNULL(#tmp_keys.Is_Pay_To_Agent, emp.Is_Pay_To_Agent) AS is_pay_to_agent,
+					IIF(#tmp_keys.Is_Pay_To_Agent = 1, #tmp_keys.Is_Pay_To_Agent, emp.Is_Pay_To_Agent) AS is_pay_to_agent,
                     IIF(#tmp_keys.Is_Pay_To_Agent = 1, #tmp_keys.Agent_Id, emp.Agent_Id) AS agent_id,
                     ps.pay_frequency,
                     emp_m.Last_Name,
