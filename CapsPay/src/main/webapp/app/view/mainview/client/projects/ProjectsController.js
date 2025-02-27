@@ -276,6 +276,11 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			}
 		}
 		formFieldValues.tenantId = me.lookupReference('tenantId').getValue();
+		var projectData=me.lookupReference('projectsGrid').getSelectionModel().getSelection();
+		if(projectData!=null && projectData!=undefined && projectData.length>0){
+			formFieldValues.estimatedWrapDate=projectData[0].data.estimatedWrapDate;
+			formFieldValues.startDate=projectData[0].data.startDate;
+		}
 		if(Helper.isClientUser() == 0 && formFieldValues.contractTypeId == 7 && formFieldValues.extrasProjectTypeId == ""){
 			Helper.showMessage('Error', 'Please select Extras Project Type', null, Ext.MessageBox.ERROR);
 			return;
