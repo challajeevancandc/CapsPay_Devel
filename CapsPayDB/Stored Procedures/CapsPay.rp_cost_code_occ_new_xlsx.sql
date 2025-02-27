@@ -3724,6 +3724,7 @@ INSERT INTO #stt_fringes
                     SELECT
                             twe.ideor_employee,
                             twe.aggregateby, -- ccustprdno, ccattype, cost_code,
+							twe.work_date,
                                 CASE
                                        WHEN twe.is_negative_adjustment = 1
                                            THEN
@@ -3748,7 +3749,8 @@ INSERT INTO #stt_fringes
                                    AND ste.idpay_card = twe.idpay_card
                 )         i
                     ON i.ideor_employee = w.ideor_employee
-                       AND i.aggregateby = w.aggregateby;
+                       AND i.aggregateby = w.aggregateby
+					   AND i.work_date = w.work_date;
 
         UPDATE
                 #tworking
@@ -6921,11 +6923,8 @@ INSERT INTO #stt_fringes
                                     ISNULL(project_name, '')      AS [Project Name],
                                     ISNULL(employee_name, '')     AS [EE Name],
                                     ISNULL(social_security, '')   AS [SSN (last 4)],
-                                    ISNULL(tr.work_date, '')      AS [Work Start Date],
-									CASE WHEN ISNULL(work_date_last, '') > ISNULL(tr.work_date, '')  
-										   THEN ISNULL(work_date_last, '')  
-											 ELSE isnull(tr.work_date, '') 
-											   END			      AS [Work End Date],
+                                    ISNULL(tr.work_date_first,'') AS [Work Start Date],
+								    ISNULL(tr.work_date_last,'')  AS [Work End Date],
                                     ISNULL(occupation,'')         AS Occupation,
                                     ISNULL(totalwageshours, 0)    AS [Hours],
                                     ISNULL(totalwagesdollars2, 0) AS [Total Wages],
@@ -6956,11 +6955,8 @@ INSERT INTO #stt_fringes
                                 ISNULL(project_name, '')      AS [Project Name],
                                 ISNULL(employee_name, '')     AS [EE Name],
                                 ISNULL(social_security, '')   AS [SSN (last 4)],
-                                ISNULL(tr.work_date, '')      AS [Work Start Date],
-								CASE WHEN ISNULL(work_date_last, '') > ISNULL(tr.work_date, '')  
-										THEN ISNULL(work_date_last, '')  
-											ELSE isnull(tr.work_date, '') 
-											  END			  AS [Work End Date],
+								ISNULL(tr.work_date_first,'') AS [Work Start Date],
+								ISNULL(tr.work_date_last,'')  AS [Work End Date],
                                 ISNULL(occupation,'')		  AS Occupation,
                                 ISNULL(totalwageshours, 0)    AS [Hours],
                                 ISNULL(totalwagesdollars2, 0) AS [Total Wages],
@@ -7015,3 +7011,4 @@ INSERT INTO #stt_fringes
     END;
 
 GO
+
