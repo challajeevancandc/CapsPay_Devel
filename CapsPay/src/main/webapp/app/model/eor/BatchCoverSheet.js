@@ -177,5 +177,12 @@ Ext.define('CapsPay.model.eor.BatchCoverSheet', {
 	}, {
 		name : 'userId',
 		type : 'string'
+	},
+	{
+		name : 'timecardsVia',
+		type : 'string'
+	},{
+		name : 'onboardingVia',
+		type : 'string'
 	}]
 });
