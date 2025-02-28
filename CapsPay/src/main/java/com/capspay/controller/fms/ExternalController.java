@@ -4171,16 +4171,19 @@ public class ExternalController extends ErrorHandlingController {
                         }
                     }
 
-                    timecardResponse.put("isSuccess", isSuccess ? 1 : 0);
-                    timecardResponse.put("message", isSuccess ? "Timecard computed successfully." : "Error in saving timecards. Please contact capspay support!");
-                    timecardResponse.put("timecardHeaderId", tchId == 0 ? null : tchId);
+
                     String newline = System.getProperty("line.separator");
                     String warning = "";
                     if (!CollectionUtils.isEmpty(htgWarningMessageList)) {
                         for (String warnMessage : htgWarningMessageList) {
                             warning += warnMessage + newline;
-                            timecardResponse.put("warning", warning);
                         }
+                    }
+                    timecardResponse.put("isSuccess", isSuccess ? 1 : 0);
+                    timecardResponse.put("timecardHeaderId", tchId == 0 ? null : tchId);
+                    timecardResponse.put("message", isSuccess ? "Timecard computed successfully." : warning);
+                    if(isSuccess && !"".equals(CommonUtil.nullCheck(warning))){
+                        timecardResponse.put("warning",warning);
                     }
                     if(!isSuccess) {
                         Map<Integer, TimecardErrorsDto> timecardMessagesMap = new HashMap<>();
