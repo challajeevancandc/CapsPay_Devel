@@ -399,9 +399,10 @@ Ext.define('CapsPay.view.mainview.eor.batchcoversheet.BatchCoverSheetForm',{
 					fieldLabel: 'USES SOFTWARE',
 					columns: 2,
 					width: 305,
+					hidden : true,
 					vertical: true,
 					reference : 'usesSoftware',
-					items: [{				    	 
+					items: [{
 				    	 boxLabel: 'ETC',
 				    	 name: 'usesSoftware',
 				    	 inputValue: '2'
@@ -414,6 +415,22 @@ Ext.define('CapsPay.view.mainview.eor.batchcoversheet.BatchCoverSheetForm',{
 				    	name: 'usesSoftware',
 				    	inputValue: '1'
 				    }]
+				}, {
+					fieldLabel: 'TIMECARDS VIA',
+					xtype : 'displayfield',
+					columns: 2,
+					width: 305,
+					vertical: true,
+					name : 'timecardsVia',
+					reference : 'timecardsVia',
+				}, {
+					fieldLabel: 'ONBOARDS VIA',
+					xtype : 'displayfield',
+					columns: 2,
+					width: 305,
+					vertical: true,
+					name : 'onboardingVia',
+					reference : 'onboardingVia',
 				}]
 			}, {
 				xtype : 'container',
