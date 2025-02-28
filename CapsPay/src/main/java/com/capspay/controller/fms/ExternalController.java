@@ -63,6 +63,7 @@ import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.SearchEmployeeDetailsDto;
 import com.capspay.dto.eor.SearchProjectEmployeeDto;
 import com.capspay.dto.eor.SubmitReportDataDto;
+import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.eor.W4FormDto;
 import com.capspay.dto.eor.W9FormDto;
 import com.capspay.dto.gtn.GtnInvoiceGroupTotalsDto;
@@ -4148,22 +4149,28 @@ public class ExternalController extends ErrorHandlingController {
                                 "PLEASE CONTACT CAPS DIRECTLY SHOULD YOU NEED ANY MODIFICATIONS. PROCEEDING WITH THE PROVIDED RATE ASSUMES THE COMMON LAW EMPLOYERS ACKNOWLEDGEMENT AND LIABILITY.";
                         htgWarningMessageList.add(exemptWageMessage);
                     }
-                    /*if (fringeErrorList != null && !fringeErrorList.isEmpty()) {
+                    List<TimeCardMessageDto> fringeErrorList = fringeService.getTimecardMessagesList(Math.toIntExact(tchId));
+                    if (fringeErrorList != null && !fringeErrorList.isEmpty()) {
                         for (TimeCardMessageDto fringeError : fringeErrorList) {
-                            htgWarningMessageList.add(fringeError.getComputeMessage());
+                            if(fringeError.getProcessType().equalsIgnoreCase("FRINGE") && fringeError.getComputeMessage()!=null && !fringeError.getComputeMessage().isEmpty()){
+                                htgWarningMessageList.add(fringeError.getComputeMessage());
+                            }
                         }
-                    }*/
+                    }
 
-                    timecardResponse.put("isSuccess", isSuccess ? 1 : 0);
-                    timecardResponse.put("message", isSuccess ? "Timecard computed successfully." : "Error in saving timecards. Please contact capspay support!");
-                    timecardResponse.put("timecardHeaderId", tchId == 0 ? null : tchId);
+
                     String newline = System.getProperty("line.separator");
+                    String warning = "";
                     if (!CollectionUtils.isEmpty(htgWarningMessageList)) {
-                        String warning = "";
                         for (String warnMessage : htgWarningMessageList) {
                             warning += warnMessage + newline;
-                            timecardResponse.put("warning", warning);
                         }
+                    }
+                    timecardResponse.put("isSuccess", isSuccess ? 1 : 0);
+                    timecardResponse.put("timecardHeaderId", tchId == 0 ? null : tchId);
+                    timecardResponse.put("message", isSuccess ? "Timecard computed successfully." : warning);
+                    if(isSuccess && !"".equals(CommonUtil.nullCheck(warning))){
+                        timecardResponse.put("warning",warning);
                     }
                     timecardResponses.add(timecardResponse);
                     payrollInput.setPayrollInputSent(mapper.writeValueAsString(timecardResponses));
