@@ -1736,7 +1736,7 @@ BEGIN
                        one_Ded.Note AS note,
                        NULL AS workStartDate,
                        NULL AS effectiveDate,
-					   NULL AS wireTemplateId
+					   ISNULL(eor_ded.Wire_Template_Id,one_Ded.Wire_Template_Id) AS wireTemplateId
                 FROM #tmp_gross_lines tcg
                     INNER JOIN CapsPay.Tc_Timecard_Header tch
                         ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
