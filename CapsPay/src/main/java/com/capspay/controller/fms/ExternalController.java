@@ -3480,7 +3480,7 @@ public class ExternalController extends ErrorHandlingController {
 
             String details = null;
             details = timecardService.getTimcardDetails(batchId, timecardHeaderId);
-            if (details.isEmpty()) {
+            if (details==null || details.isEmpty()) {
                 throw new Exception("No Timecard Details found for this combination");
             }
             timecardDetailsResponseDto.put("isSuccess", 1);
