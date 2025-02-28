@@ -4213,7 +4213,11 @@ public class ExternalController extends ErrorHandlingController {
         } catch (Exception e) {
             timecardResponse = new HashMap<String, Object>();
             timecardResponse.put("isSuccess", 0);
-            timecardResponse.put("message", "Timecard calculation failed because " + (e.getMessage().toLowerCase().contains("exception") ? "of Internal Server Error" : e.getMessage()));
+            if("You must enter a Crew Call Time on the Batch screen if there is NDB".equalsIgnoreCase(e.getMessage())){
+                timecardResponse.put("message", e.getMessage());
+            }else{
+                timecardResponse.put("message", "Timecard calculation failed because " + (e.getMessage().toLowerCase().contains("exception") ? "of Internal Server Error" : e.getMessage()));
+            }
             timecardResponses.add(timecardResponse);
             payrollInput.setIsErrored(1);
             payrollInput.setIsProcessed(0);

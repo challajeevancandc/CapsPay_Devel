@@ -1569,7 +1569,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		List<CrewTimecardDayDto> timecardDayList = tch.getTimecardDayList();
 
 			Integer isExternalUser = userService.isExternalUser(tch.getUpdateUser(), null, null);
-			if (isExternalUser == 1 && !"CapsPayOne".equalsIgnoreCase(tch.getSource())) {
+			if (isExternalUser == 1) {
 					List<BatchDefaultDto> batchDefaultList=batchService.getBatchDefaultList(tch.getBatchId());
 					for(CrewTimecardDayDto timecardDayDto:timecardDayList){
 						timecardDayDto.setCrewCallTime(null);
