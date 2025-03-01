@@ -3083,9 +3083,13 @@ public class ExternalController extends ErrorHandlingController {
         } catch (Exception e) {
             Map<String, Object> timecardResponse = new HashMap<String, Object>();
             timecardResponse.put("isSuccess", 0);
-            timecardResponse.put("message", "Timecard creation failed due to " + e.getMessage());
+            timecardResponse.put("message", "Timecard creation failed.");
             responses.add(timecardResponse);
-            payrollInput.setException(ExceptionUtils.getStackTrace(e));
+            if("".equalsIgnoreCase(timecardCreationDto.getSpExceptionErrors())){
+                payrollInput.setException(ExceptionUtils.getStackTrace(e));
+            }else{
+                payrollInput.setException(timecardCreationDto.getSpExceptionErrors());
+            }
             payrollInput.setIsErrored(1);
             payrollInput.setIsProcessed(0);
         }
@@ -3137,7 +3141,11 @@ public class ExternalController extends ErrorHandlingController {
             timecardResponse.put("isSuccess", 0);
             timecardResponse.put("message", "Timecard update failed");
             responses.add(timecardResponse);
-            payrollInput.setException(ExceptionUtils.getStackTrace(e));
+            if("".equalsIgnoreCase(timecardCreationDto.getSpExceptionErrors())){
+                payrollInput.setException(ExceptionUtils.getStackTrace(e));
+            }else{
+                payrollInput.setException(timecardCreationDto.getSpExceptionErrors());
+            }
             payrollInput.setIsErrored(1);
             payrollInput.setIsProcessed(0);
 

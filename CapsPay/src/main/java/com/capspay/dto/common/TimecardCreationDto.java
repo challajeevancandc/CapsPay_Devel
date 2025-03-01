@@ -10,6 +10,7 @@ public class TimecardCreationDto {
 	private Integer payrollInputType;
 	private Integer updateUser;
 	private String emptyFileKey;
+	private String spExceptionErrors;
 	
 	public TcPayrollInputDto getTcPayrollInput() {
 		return tcPayrollInput;
@@ -59,6 +60,10 @@ public class TimecardCreationDto {
 	public void setEmptyFileKey(String emptyFileKey) {
 		this.emptyFileKey = emptyFileKey;
 	}
-	
-
+	public String getSpExceptionErrors() {
+		return spExceptionErrors;
+	}
+	public void setSpExceptionErrors(String spExceptionErrors) {
+		this.spExceptionErrors = spExceptionErrors;
+	}
 }
