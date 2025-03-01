@@ -196,7 +196,8 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
 			scheduleId INT,
 			dayScheduleId INT,
 			timecardDetailsprojectLocationId INT,
-			comment VARCHAR(max)
+			comment VARCHAR(max),
+			timecardDetailsLocationId INT
         );
 
         INSERT INTO #timecard_details
@@ -1168,6 +1169,18 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
             JOIN CapsPay.Cl_Project_Location projloc
                 ON tc.projectId = projloc.Project_Id
 				AND tc.projectLocationID = projloc.Project_Location_Id
+                   AND projloc.Is_Deleted = 0
+            JOIN CapsPay.Su_Location loc
+                ON loc.Location_Id = projloc.Location_Id
+                   AND loc.Is_Deleted = 0
+
+        UPDATE tc
+        SET 
+            tc.timecardDetailsLocationId = ISNULL(projloc.Location_Id,loc.Location_Id)
+        FROM #timecard_details tc
+            JOIN CapsPay.Cl_Project_Location projloc
+                ON tc.projectId = projloc.Project_Id
+				AND tc.timecardDetailsprojectLocationId = projloc.Project_Location_Id
                    AND projloc.Is_Deleted = 0
             JOIN CapsPay.Su_Location loc
                 ON loc.Location_Id = projloc.Location_Id
@@ -3482,7 +3495,7 @@ JOIN CapsPay.Em_Project_Employee proj_emp
                    UPPER(tk8value) AS Tk8_Val,
                    UPPER(tk9value) AS Tk9_Val,
                    UPPER(tk10value) AS Tk10_Val,
-                   tc.locationId AS Location_Id,
+                   ISNULL(tc.timecardDetailsLocationId,tc.locationId) AS Location_Id,
                    ISNULL(tc.timecardDetailsprojectLocationId,tc.projectLocationID) AS Project_Location_Id,
                    NULL AS Client_Prod_Job_Num_Id,
                    ISNULL(tc.dayOccupationId,tc.occupationId) AS Occupation_Id,
