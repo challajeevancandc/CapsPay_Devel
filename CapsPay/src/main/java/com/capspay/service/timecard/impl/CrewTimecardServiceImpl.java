@@ -2940,8 +2940,12 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		if(isUpdateRequest==1){
 			crewTimecardDao.deleteTimecardDetails(payrollInputId, batchId, updateUser);
 		}
-
-		spResponse = crewTimecardDao.saveOrUpdateCrewTimecardFromPayrollInput(payrollInputId, batchId, updateUser);
+		try{
+			spResponse = crewTimecardDao.saveOrUpdateCrewTimecardFromPayrollInput(payrollInputId, batchId, updateUser);
+		}catch (Exception ex){
+			timecardCreationDto.setSpExceptionErrors(ex.getMessage());
+			throw new Exception("Exception occured in saving timecard");
+		}
 		distinctTimecardHeaderIds = spResponse.stream().map(o -> o.getTimecardHeaderId()).distinct().collect(Collectors.toList());
 
 		for(Long tcId: distinctTimecardHeaderIds ) {
