@@ -1285,8 +1285,6 @@ BEGIN
 
     ----------------------------------------------------work status validation--------------------------------------------------------------------  
 
-    IF EXISTS (SELECT 1 FROM #timecardday WHERE ISNULL(workStatus, '') != '')
-    BEGIN
         DROP TABLE IF EXISTS #checkworkStatus;
         CREATE TABLE #checkworkStatus
         (
@@ -1294,6 +1292,9 @@ BEGIN
             Statuscode VARCHAR(20) NULL,
 			rowNumber INT
         );
+    IF EXISTS (SELECT 1 FROM #timecardday WHERE ISNULL(workStatus, '') != '')
+    BEGIN
+
 
 		DECLARE @Union_Local_Id INT = (
 			SELECT DISTINCT unionLocalId FROM #timecardday
