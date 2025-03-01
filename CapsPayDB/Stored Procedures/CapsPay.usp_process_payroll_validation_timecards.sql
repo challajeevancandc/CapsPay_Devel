@@ -717,6 +717,73 @@ BEGIN
                        AND union_val.unionId = tc.unionId
         );
 
+		 UPDATE tc
+SET isValidationFailed = 1,
+    tc.headersourceTable = 'Timecard Header',
+    timecardMsgs = CONCAT(
+                        timecardMsgs,
+                        ' | ',
+                        'Please verify the Work Location, Union and Job Title, then enter a Hire Location in the field provided.'
+                      )
+FROM #timecardheader tc
+WHERE timecardMsgs NOT LIKE '%Invalid project Location details%'
+  AND  EXISTS
+  (
+      SELECT 1
+      FROM Capspay.Ax_union_local un WITH (NOLOCK)
+      INNER JOIN Capspay.Hg_union_contract un_cont WITH (NOLOCK) 
+          ON un_cont.union_local_id = un.union_local_id
+          AND un_cont.is_deleted = 0
+      INNER JOIN Capspay.Hg_contract cont WITH (NOLOCK) 
+          ON cont.contract_id = un_cont.contract_id
+          AND cont.is_deleted = 0
+          AND cont.is_active = 1
+      INNER JOIN Capspay.Hg_contract_type ct WITH (NOLOCK) 
+          ON ct.contract_type_id = cont.contract_type_id
+          AND ct.is_deleted = 0
+      INNER JOIN Capspay.Hg_schedule sched WITH (NOLOCK) 
+          ON un_cont.union_contract_id = sched.union_contract_id
+          AND sched.is_deleted = 0
+      INNER JOIN Capspay.Hg_schedule_occupation sched_occ WITH (NOLOCK) 
+          ON sched.schedule_id = sched_occ.schedule_id
+          AND sched_occ.is_active = 1
+          AND sched_occ.is_deleted = 0
+      INNER JOIN Capspay.Hg_contract_work_location cont_work_loc WITH (NOLOCK) 
+          ON cont_work_loc.contract_id = cont.contract_id
+          AND cont_work_loc.is_deleted = 0
+      INNER JOIN Capspay.Cl_client_contract cl_cont WITH (NOLOCK) 
+          ON cl_cont.contract_id = cont.contract_id
+          AND cl_cont.is_deleted = 0
+          AND cl_cont.client_id = tc.clientId
+      INNER JOIN CapsPay.Hg_Contract_Hire_Location cont_hloc WITH (NOLOCK) 
+          ON cont_hloc.contract_id = cont.contract_id 
+          AND cont_hloc.is_deleted = 0
+      LEFT OUTER JOIN Capspay.Cl_project_contract proj_cont WITH (NOLOCK) 
+          ON proj_cont.contract_id = cont.contract_id
+          AND proj_cont.is_deleted = 0
+          AND proj_cont.project_id = tc.projectId
+      WHERE (un.union_local_id = tc.unionLocalId OR un.union_id = tc.unionId)
+        AND cont_work_loc.location_id = (
+            SELECT t1.location_id
+            FROM CapsPay.su_location t1 WITH (NOLOCK)
+            INNER JOIN CapsPay.cl_project_location t2 
+                ON t1.location_id = t2.location_id
+            WHERE t2.Project_Location_id = tc.projectLocationID
+        )
+        AND sched_occ.occ_code = tc.occupationCode
+        AND ct.contract_type = (
+            SELECT ISNULL(ct.Contract_Type, '') AS contractType
+            FROM CapsPay.Cl_Project proj WITH (NOLOCK)
+            JOIN CapsPay.Hg_Contract_Type ct WITH (NOLOCK)
+                ON proj.contract_type_id = ct.contract_type_id
+            WHERE proj.is_deleted = 0
+              AND proj.project_id = tc.projectId
+        )
+        AND un.is_deleted = 0
+        AND cont_hloc.hire_location_id = tc.hireLocationId
+      HAVING COUNT(*) > 1
+  );
+
         IF OBJECT_ID('tempdb..#Hourly_Scale_Rate') IS NOT NULL
             DROP TABLE #Hourly_Scale_Rate;
 
