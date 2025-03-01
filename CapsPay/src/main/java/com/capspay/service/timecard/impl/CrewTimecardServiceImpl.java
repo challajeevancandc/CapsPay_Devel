@@ -3032,7 +3032,12 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		Long batchId = timecardCreationDto.getBatchId();
 		Integer updateUser = timecardCreationDto.getUpdateUser();
 
-		spResponse = crewTimecardDao.validateTimecardDetails(payrollInputId, batchId, updateUser);
+		try{
+			spResponse = crewTimecardDao.validateTimecardDetails(payrollInputId, batchId, updateUser);
+		}catch (Exception ex){
+			timecardCreationDto.setSpExceptionErrors(ex.getMessage());
+			throw new Exception("Exception occured in validation");
+		}
 		if(spResponse != null && !spResponse.isEmpty() && spResponse.size()>0 && !("".equals(CommonUtil.nullCheck(spResponse.get(0).getSourceTable())))){
 			Map<String, Object> response1 = new HashMap<String, Object>();
 			spResponse.stream().forEach(p -> {
