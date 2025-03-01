@@ -3089,6 +3089,7 @@ public class ExternalController extends ErrorHandlingController {
             timecardResponse.put("isSuccess", 0);
             timecardResponse.put("message", "Timecard creation failed.");
             responses.add(timecardResponse);
+            payrollInput.setPayrollInputSent(mapper.writeValueAsString(responses));
             if("".equalsIgnoreCase(timecardCreationDto.getSpExceptionErrors())){
                 payrollInput.setException(ExceptionUtils.getStackTrace(e));
             }else{
@@ -3145,6 +3146,7 @@ public class ExternalController extends ErrorHandlingController {
             timecardResponse.put("isSuccess", 0);
             timecardResponse.put("message", "Timecard update failed");
             responses.add(timecardResponse);
+            payrollInput.setPayrollInputSent(mapper.writeValueAsString(responses));
             if("".equalsIgnoreCase(timecardCreationDto.getSpExceptionErrors())){
                 payrollInput.setException(ExceptionUtils.getStackTrace(e));
             }else{
