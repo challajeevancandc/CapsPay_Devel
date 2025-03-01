@@ -2,7 +2,7 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE PROCEDURE CapsPay.usp_process_payroll_Validation_timecards
+CREATE PROCEDURE CapsPay.usp_process_payroll_validation_timecards
 (
     @P_Payroll_Input_Id BIGINT,
     @P_Batch_Id BIGINT,
@@ -18,6 +18,7 @@ AS
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+BEGIN TRY
     DECLARE @json VARCHAR(MAX) =
             (
                 SELECT Payroll_Input
@@ -2555,6 +2556,20 @@ BEGIN
                timecardHeaderId,
                isValidationFailed
         FROM #result;
+END TRY
+BEGIN CATCH
+DECLARE @ErrorMessage NVARCHAR(4000);
+DECLARE @ErrorSeverity INT;
+DECLARE @ErrorState INT;
 
+SET @ErrorMessage
+    = CONCAT(
+                'Error occured in procedure ', ISNULL(ERROR_PROCEDURE(), 'no sproc'), ' at line number ',
+                ISNULL(ERROR_NUMBER(), '0'), ' and error message is ', ERROR_MESSAGE()
+            );
+SET @ErrorSeverity = ERROR_SEVERITY();
+SET @ErrorState = ERROR_STATE();
 
+RAISERROR(@ErrorMessage, @ErrorSeverity, @ErrorState);
+END CATCH
 END;
