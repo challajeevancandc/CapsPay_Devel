@@ -135,7 +135,40 @@ AS
                         ISNULL(pb.Is_Check_Copies,0) AS isCheckCopies,
 						ISNULL(pb.Is_Mail_Checks_Except_For_These_Names,0) AS isMailChecksExceptForTheseNames,
                         ISNULL(pb.Is_Invoice_Only,0) AS isInvoiceOnly,
-                        @V_Username AS UserName
+                        @V_Username AS UserName,	
+						CASE
+                            WHEN LEFT(  (CASE WHEN ISNULL(cp.Caps_Ext_Timecards, 0) = 1 THEN ' CapsExt' ELSE '' END) +
+                                        (CASE WHEN ISNULL(cp.Etc_Timecards, 0) = 1 THEN ', ETC' ELSE '' END) +
+                                        (CASE WHEN ISNULL(cp.Fps_Timecards, 0) = 1 THEN ', FPS' ELSE '' END) +
+                                        (CASE WHEN ISNULL(cp.Ttco_Timecards, 0) = 1 THEN ', TTCO' ELSE '' END), 1) = 'character_to_remove' 
+                                    THEN SUBSTRING((CASE WHEN ISNULL(cp.Caps_Ext_Timecards, 0) = 1 THEN ' CapsExt' ELSE '' END) +
+                                        (CASE WHEN ISNULL(cp.Etc_Timecards, 0) = 1 THEN ', ETC' ELSE '' END) +
+                                        (CASE WHEN ISNULL(cp.Fps_Timecards, 0) = 1 THEN ', FPS' ELSE '' END) +
+                                        (CASE WHEN ISNULL(cp.Ttco_Timecards, 0) = 1 THEN ', TTCO' ELSE '' END), 2,
+                                        LEN((CASE WHEN ISNULL(cp.Caps_Ext_Timecards, 0) = 1 THEN ' CapsExt' ELSE '' END) +        
+                                        (CASE WHEN ISNULL(cp.Etc_Timecards, 0) = 1 THEN ', ETC' ELSE '' END) +
+                                        (CASE WHEN ISNULL(cp.Fps_Timecards, 0) = 1 THEN ', FPS' ELSE '' END) +
+                                        (CASE WHEN ISNULL(cp.Ttco_Timecards, 0) = 1 THEN ', TTCO' ELSE '' END)) - 1)
+                                    ELSE 
+                                        (CASE WHEN ISNULL(cp.Caps_Ext_Timecards, 0) = 1 THEN ' CapsExt' ELSE '' END) +
+                                        (CASE WHEN ISNULL(cp.Etc_Timecards, 0) = 1 THEN ', ETC' ELSE '' END) +
+                                        (CASE WHEN ISNULL(cp.Fps_Timecards, 0) = 1 THEN ', FPS' ELSE '' END) +
+                                        (CASE WHEN ISNULL(cp.Ttco_Timecards, 0) = 1 THEN ', TTCO' ELSE '' END)
+                                    END AS timecardsVia,
+                        CASE
+                            WHEN LEFT(  (CASE WHEN ISNULL(cp.Etc_Onboarding, 0) = 1 THEN ' ETC' ELSE '' END) +
+                                        (CASE WHEN ISNULL(cp.Fps_Onboarding, 0) = 1 THEN ', FPS' ELSE '' END) +
+                                        (CASE WHEN ISNULL(cp.Ttco_Onboarding, 0) = 1 THEN ', TTCO' ELSE '' END), 1) = 'character_to_remove' 
+                                        THEN SUBSTRING((CASE WHEN ISNULL(cp.Etc_Onboarding, 0) = 1 THEN ' ETC' ELSE '' END) +
+                                        (CASE WHEN ISNULL(cp.Fps_Onboarding, 0) = 1 THEN ', FPS' ELSE '' END) +
+                                        (CASE WHEN ISNULL(cp.Ttco_Onboarding, 0) = 1 THEN ', TTCO' ELSE '' END), 2, LEN((CASE WHEN ISNULL(cp.Etc_Onboarding, 0) = 1 THEN ' ETC' ELSE '' END) +
+                                        (CASE WHEN ISNULL(cp.Fps_Onboarding, 0) = 1 THEN ', FPS' ELSE '' END) +
+                                        (CASE WHEN ISNULL(cp.Ttco_Onboarding, 0) = 1 THEN ', TTCO' ELSE '' END)) - 1)
+                                    ELSE 
+                                        (CASE WHEN ISNULL(cp.Etc_Onboarding, 0) = 1 THEN ' ETC' ELSE '' END) +
+                                        (CASE WHEN ISNULL(cp.Fps_Onboarding, 0) = 1 THEN ', FPS' ELSE '' END) +
+                                        (CASE WHEN ISNULL(cp.Ttco_Onboarding, 0) = 1 THEN ', TTCO' ELSE '' END)
+                                    END AS onboardingVia
         FROM   CapsPay.Pa_Batch pb
                LEFT JOIN tcnemplCount ON tcnemplCount.Batch_Id = pb.Batch_Id
                INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id
