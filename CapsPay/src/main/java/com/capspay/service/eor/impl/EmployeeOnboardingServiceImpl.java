@@ -1821,7 +1821,7 @@ public class EmployeeOnboardingServiceImpl extends ConcurrencyControllServiceUti
                     eorEmployeeDataDto.setIsLOIReceived(1);
                     eorEmployeeDataDto.setIsW9Received(1);
                     eorEmployeeDataDto.setLastW9VerifiedDate(effectiveDate);
-                    eorEmployeeDataDto.setLoiUserId(w9FormData.getUpdateUser().toString());
+                    eorEmployeeDataDto.setLoiUpdatedBy(w9FormData.getUpdateUser());
                 }
 
                 String errorMessage = this.w9EmployeeValidation(eorEmployeeDataDto);
@@ -1889,7 +1889,7 @@ public class EmployeeOnboardingServiceImpl extends ConcurrencyControllServiceUti
                             eorEmployeeDataDto.setIsLOIReceivedDate(new SimpleDateFormat("yyyy-MM-dd").format(cal.getTime()));
                             cal.add(Calendar.YEAR, 1);
                             eorEmployeeDataDto.setIsLOIExpiryDate(new SimpleDateFormat("yyyy-MM-dd").format(cal.getTime()));
-                            eorEmployeeDataDto.setLoiUserId(w9FormData.getUpdateUser().toString());
+                            eorEmployeeDataDto.setLoiUpdatedBy(w9FormData.getUpdateUser());
                         }
                         if (i9FormData != null) {
                             if (CommonUtil.nullCheck(i9FormData.getCountry()).length() > 2) {
