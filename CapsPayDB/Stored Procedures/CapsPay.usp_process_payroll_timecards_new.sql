@@ -3642,7 +3642,7 @@ JOIN CapsPay.Em_Project_Employee proj_emp
                 tcd.Tk8_Val = UPPER(tk.tk8value),
                 tcd.Tk9_Val = UPPER(tk.tk9value),
                 tcd.Tk10_Val = UPPER(tk.tk10value),
-                tcd.Location_Id = tk.locationId,
+                tcd.Location_Id = ISNULL(tk.timecardDetailsLocationId,tk.locationId),
                 tcd.Project_Location_Id = ISNULL(tk.timecardDetailsprojectLocationId,tk.projectLocationID),
                 tcd.Occupation_Id = ISNULL(tk.dayOccupationId,tk.occupationId),
 				tcd.Schedule_Occupation_Id = ISNULL(tk.dayContractUnionScheduleOccupationId,tk.contractUnionScheduleOccupationId),
