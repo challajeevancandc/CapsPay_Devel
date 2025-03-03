@@ -9,26 +9,21 @@ BEGIN
     SELECT DISTINCT
            Batch_Id AS batchId,
            Invoice_Num AS invoiceNum,
-           Invoice_Group_Id AS invoiceGroupId,
-		   Check_number AS chknumber
+           Invoice_Group_Id AS invoiceGroupId
     FROM
     (
         SELECT pb.Batch_Id,
                inv.Invoice_Num,
-               ig.Invoice_Group_Id,
-			   ps.check_number
+               ig.Invoice_Group_Id
         FROM CapsPay.Pr_Invoice_Group ig
-		    JOIN capspay.Ps_Pay_Sheet ps
-		         ON ps.Invoice_Group_Id=ig.Invoice_Group_Id
-		           AND ps.Is_Deleted=0
             JOIN CapsPay.Cl_Client cl
-                 ON cl.Client_Id = ig.Client_Id
+                ON cl.Client_Id = ig.Client_Id
                    AND cl.Is_Deleted = 0
             JOIN CapsPay.Pr_Invoice inv
-                 ON inv.Invoice_Group_Id = ig.Invoice_Group_Id
+                ON inv.Invoice_Group_Id = ig.Invoice_Group_Id
                    AND inv.Is_Deleted = 0
             JOIN CapsPay.Pa_Batch pb
-                 ON pb.Invoice_Id = inv.Invoice_Id
+                ON pb.Invoice_Id = inv.Invoice_Id
                    AND pb.Is_Deleted = 0
         WHERE ig.Is_Deleted = 0
               AND ig.Is_Sent_To_Accounting = 1
@@ -37,12 +32,8 @@ BEGIN
         UNION ALL
         SELECT pb.Batch_Id,
                inv.Invoice_Num,
-               ig.Invoice_Group_Id,
-			   ps.check_number
-          FROM CapsPay.Pr_Invoice_Group ig
-		    JOIN capspay.Ps_Pay_Sheet ps
-		        ON ps.Invoice_Group_Id=ig.Invoice_Group_Id
-		           AND ps.Is_Deleted=0
+               ig.Invoice_Group_Id
+        FROM CapsPay.Pr_Invoice_Group ig
             JOIN CapsPay.Cl_Client cl
                 ON cl.Client_Id = ig.Client_Id
                    AND cl.Is_Deleted = 0
@@ -59,12 +50,8 @@ BEGIN
         UNION ALL
         SELECT pb.Batch_Id,
                inv.Invoice_Num,
-               ig.Invoice_Group_Id,
-			   ps.check_number
-         FROM CapsPay.Pr_Invoice_Group ig
-		   JOIN capspay.Ps_Pay_Sheet ps
-		        ON ps.Invoice_Group_Id=ig.Invoice_Group_Id
-		           AND ps.Is_Deleted=0
+               ig.Invoice_Group_Id
+        FROM CapsPay.Pr_Invoice_Group ig
             JOIN CapsPay.Cl_Client cl
                 ON cl.Client_Id = ig.Client_Id
                    AND cl.Is_Deleted = 0
