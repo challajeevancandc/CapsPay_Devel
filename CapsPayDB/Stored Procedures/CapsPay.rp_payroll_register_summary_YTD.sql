@@ -1360,7 +1360,6 @@ BEGIN
       FROM #tmpctab_Final
       ORDER BY   #tmpctab_Final.pay_type_code  desc;
 		
-
     END TRY
     BEGIN CATCH
         SELECT ERROR_LINE(),
