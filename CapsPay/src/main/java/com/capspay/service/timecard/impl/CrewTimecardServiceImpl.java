@@ -1930,9 +1930,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						if (dayScheduleRate == null) {
 							tch.setIsSucces(0);
 							tch.getMessageList().add(new MessageDto(0, "EFFECTIVE SCALE RATE NOT FOUND FOR CONTRACT - " + crewTimeCardHtgDetails.getContractName()
-									+ ", UNION - " + tcd.getUnionId() + ", CONTRACT TYPE - " + tch.getContractType() /*+ ", SCHEDULE - " + tch.getScheduleCode() */
+									+ ", UNION - " + (StringUtils.isBlank(tcd.getUnionId()) ? tch.getUnionId() : tcd.getUnionId()) + ", CONTRACT TYPE - " + tch.getContractType()
 									+ ", OCC - " + (StringUtils.isBlank(tcd.getOccupationCode()) ? tch.getOccupationCode() : tcd.getOccupationCode())));
-							/*tch.getMessageList().add(new MessageDto(0, "occ code " + tcd.getOccupationCode() + " and location is not belongs to " + crewTimeCardHtgDetails.getContractName()));*/
 							return crewTimeCardHtgDetails;
 						}
 
