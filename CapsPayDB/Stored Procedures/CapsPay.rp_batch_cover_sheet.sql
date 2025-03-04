@@ -140,7 +140,7 @@ AS
                             WHEN LEFT(  (CASE WHEN ISNULL(cp.Caps_Ext_Timecards, 0) = 1 THEN ' CapsExt' ELSE '' END) +
                                         (CASE WHEN ISNULL(cp.Etc_Timecards, 0) = 1 THEN ', ETC' ELSE '' END) +
                                         (CASE WHEN ISNULL(cp.Fps_Timecards, 0) = 1 THEN ', FPS' ELSE '' END) +
-                                        (CASE WHEN ISNULL(cp.Ttco_Timecards, 0) = 1 THEN ', TTCO' ELSE '' END), 1) = 'character_to_remove' 
+                                        (CASE WHEN ISNULL(cp.Ttco_Timecards, 0) = 1 THEN ', TTCO' ELSE '' END), 1) = ',' 
                                     THEN SUBSTRING((CASE WHEN ISNULL(cp.Caps_Ext_Timecards, 0) = 1 THEN ' CapsExt' ELSE '' END) +
                                         (CASE WHEN ISNULL(cp.Etc_Timecards, 0) = 1 THEN ', ETC' ELSE '' END) +
                                         (CASE WHEN ISNULL(cp.Fps_Timecards, 0) = 1 THEN ', FPS' ELSE '' END) +
@@ -158,7 +158,7 @@ AS
                         CASE
                             WHEN LEFT(  (CASE WHEN ISNULL(cp.Etc_Onboarding, 0) = 1 THEN ' ETC' ELSE '' END) +
                                         (CASE WHEN ISNULL(cp.Fps_Onboarding, 0) = 1 THEN ', FPS' ELSE '' END) +
-                                        (CASE WHEN ISNULL(cp.Ttco_Onboarding, 0) = 1 THEN ', TTCO' ELSE '' END), 1) = 'character_to_remove' 
+                                        (CASE WHEN ISNULL(cp.Ttco_Onboarding, 0) = 1 THEN ', TTCO' ELSE '' END), 1) = ',' 
                                         THEN SUBSTRING((CASE WHEN ISNULL(cp.Etc_Onboarding, 0) = 1 THEN ' ETC' ELSE '' END) +
                                         (CASE WHEN ISNULL(cp.Fps_Onboarding, 0) = 1 THEN ', FPS' ELSE '' END) +
                                         (CASE WHEN ISNULL(cp.Ttco_Onboarding, 0) = 1 THEN ', TTCO' ELSE '' END), 2, LEN((CASE WHEN ISNULL(cp.Etc_Onboarding, 0) = 1 THEN ' ETC' ELSE '' END) +
