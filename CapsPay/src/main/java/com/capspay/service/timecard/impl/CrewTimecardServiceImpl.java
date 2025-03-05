@@ -18,6 +18,7 @@ import com.capspay.dto.common.ClientCOIDetailsDto;
 import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.common.NoteDto;
+import com.capspay.dto.common.PayrollInputCrewTimecardDto;
 import com.capspay.dto.common.ProcessTimecardDto;
 import com.capspay.dto.common.TcPayrollInputDto;
 import com.capspay.dto.common.TimecardCreationDto;
@@ -1571,7 +1572,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		List<CrewTimecardDayDto> timecardDayList = tch.getTimecardDayList();
 
 			Integer isExternalUser = userService.isExternalUser(tch.getUpdateUser(), null, null);
-			if (isExternalUser == 1) {
+			if (isExternalUser == 1 && !"CapsPayOne".equalsIgnoreCase(tch.getSource())) {
 					List<BatchDefaultDto> batchDefaultList=batchService.getBatchDefaultList(tch.getBatchId());
 					for(CrewTimecardDayDto timecardDayDto:timecardDayList){
 						timecardDayDto.setCrewCallTime(null);
@@ -3003,6 +3004,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						res.put("lineItemId", p.getTimecardDayTrackingId());
 						res.put("timecardDayId", p.getTimecardDayId());
 						res.put("gridDate", p.getGridDate());
+						res.put("message", p.getDefaultMsgs());
 					}else{
 						res.put("lineItemId", p.getTimecardDayTrackingId());
 						res.put("message", p.getDefaultMsgs());

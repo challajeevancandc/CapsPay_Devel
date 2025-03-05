@@ -384,8 +384,8 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                travelHours AS travelHours,
                timecardDetailsIsNdb AS isNdb,
                timecardDetailsIsHalfDay AS isHalfDay,
-               NULL AS NDBTimeOut,
-               NULL AS NDBTimeIn,
+               timecardDetailsNDBOut AS NDBTimeOut,
+               timecardDetailsNDBIn AS NDBTimeIn,
                timecardDetailsMeal1TimeOut AS meal1TimeOut,
                timecardDetailsMeal1TimeIn AS meal1TimeIn,
                timecardDetailsMeal2TimeOut AS meal2TimeOut,
@@ -500,6 +500,8 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                 timecardDetailsIsHalfDay VARCHAR(3) '$.isHalfDay',
                 timecardDetailsTimeIn DECIMAL(9, 2) '$.timeIn',
                 timecardDetailsIsNdb BIT '$.isNdb',
+				timecardDetailsNDBOut DECIMAL(9, 2) '$.ndbOut',
+                timecardDetailsNDBIn DECIMAL(9, 2) '$.ndbIn',
                 timecardDetailsMeal1TimeOut DECIMAL(9, 2) '$.meal1TimeOut',
                 timecardDetailsMeal1TimeIn DECIMAL(9, 2) '$.meal1TimeIn',
                 timecardDetailsMeal2TimeOut DECIMAL(9, 2) '$.meal2TimeOut',
@@ -2508,7 +2510,18 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                 ON tc.batchId = pb.Batch_Id
         WHERE tc.startOfWeek IS NULL;
 
-
+		UPDATE tc
+        SET tc.isErrored = 0,
+            tc.defaultMsgs = CONCAT(defaultMsgs, 'NDB not allowed for this Contract and has been removed on ',tc.gridDate),
+			tc.isNdb=0,
+			tc.NDBTimeIn=0,
+			tc.NDBTimeOut=0
+        FROM #timecard_details tc
+        join Capspay.hg_contract hgc  on tc.contractId=hgc.contract_Id 
+		where ISNULL(tc.timeIn,0.00)!=0.00
+		and (tc.workStatus is not null OR tc.workStatus!='')
+		and ISNULL(hgc.is_Ndb_Allowed,0)=0
+		and (ISNULL(tc.isNDB,0)=1 or (ISNULL(tc.NDBTimeIn,0.00)!=0.00 or ISNULL(tc.NDBTimeOut,0.00)!=0.00));
 
         UPDATE tc
         SET tc.isfirstlastname = 1
