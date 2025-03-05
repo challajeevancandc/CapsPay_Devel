@@ -169,7 +169,8 @@ AS
                                     FROM       CapsPay.Ps_Payment pp
                                     INNER JOIN #tmp_pay_sheets zz ON zz.pay_sheet_id = pp.pay_sheet_id
                                     WHERE      pp.is_deleted = 0) pp ON pp.pay_sheet_id = ps.pay_sheet_id
-                   WHERE           (@P_Eor_Employee_Id IS NULL
+                   WHERE          tch.is_deleted = 0  AND 
+				                   (@P_Eor_Employee_Id IS NULL
                                      OR ps.eor_employee_id = @P_Eor_Employee_Id)
                                    AND (@P_Check_Num IS NULL
                                          OR pp.pay_sheet_id IS NOT NULL)
@@ -198,7 +199,9 @@ AS
                                     FROM       CapsPay.Ps_Payment pp
                                     INNER JOIN #tmp_pay_sheets zz ON zz.pay_sheet_id = pp.pay_sheet_id
                                     WHERE      pp.is_deleted = 0) pp ON pp.pay_sheet_id = Ps.pay_sheet_id
-                   WHERE           (@P_Eor_Employee_Id IS NULL
+                   WHERE           tch.is_deleted = 0 
+				                   AND 
+								   (@P_Eor_Employee_Id IS NULL
                                      OR Ps.eor_employee_id = @P_Eor_Employee_Id)
                                    AND (@P_Check_Num IS NULL
                                          OR pp.pay_sheet_id IS NOT NULL)
@@ -224,7 +227,9 @@ AS
                                     FROM       CapsPay.Ps_Payment pp
                                     INNER JOIN #tmp_pay_sheets zz ON zz.pay_sheet_id = pp.pay_sheet_id
                                     WHERE      pp.is_deleted = 0) pp ON pp.pay_sheet_id = Ps.pay_sheet_id
-                   WHERE           (@P_Eor_Employee_Id IS NULL
+                   WHERE        tch.is_deleted = 0 
+				                    AND
+				                    (@P_Eor_Employee_Id IS NULL
                                      OR Ps.eor_employee_id = @P_Eor_Employee_Id)
                                    AND (@P_Check_Num IS NULL
                                          OR pp.pay_sheet_id IS NOT NULL)
@@ -269,6 +274,7 @@ AS
                           MIN(pp.payment_type) AS min_payment_type
                    FROM   CapsPay.Ps_Payment pp
                    JOIN   #tmp_pay_sheets tps ON tps.pay_sheet_id = pp.pay_sheet_id
+				   WHERE pp.is_deleted=0
                    GROUP  BY
                     pp.pay_sheet_id,
                     tps.check_number),
@@ -284,6 +290,7 @@ AS
                    INNER JOIN CapsPay.Ps_Payment pp ON pp.pay_sheet_id = ps.pay_sheet_id
                                                        AND pp.is_deleted = 0
                                                        AND pp.check_number = zz.check_number
+                  WHERE ps.is_deleted=0
                    GROUP      BY
                     pp.pay_sheet_id,
                     pp.payment_type,
@@ -296,6 +303,7 @@ AS
                    FROM       Pay_sheet_pay_status ppv
                    INNER JOIN CapsPay.Ps_Payment pp ON ppv.pay_sheet_id = pp.pay_sheet_id
                                                        AND ppv.check_number = pp.check_number
+                WHERE  ppv.is_deleted=0
                    GROUP      BY
                     pp.pay_sheet_id,
                     ppv.check_number,
@@ -304,7 +312,7 @@ AS
                AS (SELECT    psa.check_number,
                              psa.request_date AS stop_Date
                    FROM      CapsPay.Ps_Stop_Payment_Detail psa
-                   WHERE     psa.stop_payment_action_type = 'A')
+                   WHERE     psa.stop_payment_action_type = 'A' AND psa.is_deleted=0)
           SELECT          DISTINCT --pp.ps_payment_id,
                           pp.check_number AS checkNumber,
                           bank.bank_no AS bankNumber,
@@ -371,7 +379,7 @@ AS
                                                       AND ppv.check_number = pp.check_number
           LEFT OUTER JOIN Pay_sheet_deductions pd ON pd.pay_sheet_id = ps.pay_sheet_id
                                                      AND pd.check_number = pp.check_number
-          LEFT OUTER JOIN CapsPay.Cl_Client cl ON cl.client_id = ig.client_id
+          LEFT OUTER JOIN CapsPay.Cl_Client cl ON cl.client_id = ig.client_id AND cl.is_deleted=0
           LEFT OUTER JOIN Pay_sheet_check_amount_eft_amount ps_ca_efa ON ps_ca_efa.pay_sheet_id = ps.pay_sheet_id
                                                                          AND ps_ca_efa.checknumber = zz.check_number
                                                                          AND isnull(ps_ca_efa.payment_type, '') = isnull(pp.payment_type, '')
@@ -379,10 +387,10 @@ AS
                                                                  AND ps_void.checknumber = zz.check_number
           LEFT OUTER JOIN Stop_Payment sp ON sp.Check_Number = pp.Check_Number 
 											 AND pp.Payment_Type='C'
-          LEFT OUTER JOIN CapsPay.Ps_Stop_Payment_Status psps ON psps.Stop_Payment_Status_Id = pp.Stop_Payment_Status_Id
+          LEFT OUTER JOIN CapsPay.Ps_Stop_Payment_Status psps ON psps.Stop_Payment_Status_Id = pp.Stop_Payment_Status_Id AND psps.Is_Deleted=0
 		  LEFT OUTER JOIN CapsPay.Ps_Payment_Status pps ON pps.Payment_Status_Id = pp.Payment_Status_Id
 														   AND pps.Is_Deleted = 0
-		  WHERE           pp.is_deleted = 0
+		  WHERE           ps.is_deleted = 0
           ORDER           BY
             pp.check_number,
             ps.pay_date;
