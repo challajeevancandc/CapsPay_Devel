@@ -1313,53 +1313,30 @@ BEGIN
                    AND tr.rownum = T1.rownum
         WHERE T1.tx_type = 'DED';
 
-    -- aggregate results
-		DROP TABLE IF EXISTS #tmpctab_Final
-		SELECT
+
+
+        --  final resultset
+        SELECT #tmpctab.pay_sheet_id AS idpay_sheet,
                #tmpctab.pay_type_code,
+               #tmpctab.pay_work_state,
                '' AS pay_cost_code,
-               SUM(#tmpctab.pay_units) AS pay_units ,
-               SUM(#tmpctab.hour_units)AS   hour_units,
-               sum(#tmpctab.pay_amount) AS pay_amount,
-               sum(#tmpctab.pay_taxable_gross) AS pay_taxable_gross,
-               sum(#tmpctab.pay_nontaxable_gross) AS pay_nontaxable_gross,
-               sum(#tmpctab.pay_taxable_units) AS pay_taxable_units,
-               sum(#tmpctab.pay_nontaxable_units) AS pay_nontaxable_units,
-               sum(#tmpctab.hour_taxable_units) AS hour_taxable_units,
-               sum(#tmpctab.hour_nontaxable_units) AS hour_nontaxable_units,
+               #tmpctab.pay_units,
+               #tmpctab.hour_units,
+               #tmpctab.pay_rate,
+               #tmpctab.pay_amount,
+               #tmpctab.pay_taxable_gross,
+               #tmpctab.pay_nontaxable_gross,
+               #tmpctab.pay_taxable_units,
+               #tmpctab.pay_nontaxable_units,
+               #tmpctab.hour_taxable_units,
+               #tmpctab.hour_nontaxable_units,
                #tmpctab.ded_type_code,
                '' AS ded_cost_code,
-               SUM(#tmpctab.Curr_ded_amount) AS Curr_ded_amount,
-               SUM(#tmpctab.Ytd_ded_amount) AS Ytd_ded_amount
-			   INTO #tmpctab_Final
+               #tmpctab.Curr_ded_amount AS Curr_ded_amount,
+               #tmpctab.Ytd_ded_amount AS Ytd_ded_amount
         FROM #tmpctab
-		GROUP BY 
-				#tmpctab.pay_type_code,
-				#tmpctab.ded_type_code;
+        ORDER BY #tmpctab.rownum;
 
-         --  final resultset
-		 SELECT
-				0 AS idpay_sheet,
-				#tmpctab_Final.pay_type_code,
-				'' AS pay_work_state,
-				'' AS pay_cost_code,
-				#tmpctab_Final.pay_units,
-				#tmpctab_Final.hour_units,
-				0 AS pay_rate,
-				#tmpctab_Final.pay_amount,
-				#tmpctab_Final.pay_taxable_gross,
-				#tmpctab_Final.pay_nontaxable_gross,
-				#tmpctab_Final.pay_taxable_units,
-				#tmpctab_Final.pay_nontaxable_units,
-				#tmpctab_Final.hour_taxable_units,
-				#tmpctab_Final.hour_nontaxable_units,
-				#tmpctab_Final.ded_type_code,
-				'' AS ded_cost_code,
-				#tmpctab_Final.Curr_ded_amount AS Curr_ded_amount,
-				#tmpctab_Final.Ytd_ded_amount AS Ytd_ded_amount
-      FROM #tmpctab_Final
-      ORDER BY   #tmpctab_Final.pay_type_code  desc;
-		
     END TRY
     BEGIN CATCH
         SELECT ERROR_LINE(),
