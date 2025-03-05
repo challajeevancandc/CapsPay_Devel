@@ -192,9 +192,18 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 	public List<Map<String, Object>> getAllLocationsByParams(String filter, Integer rowCount, Integer startIndex) throws Exception {
 		Map<Integer, LocationDto> locationMap = redisService.getCachedEntity("locations", LocationDto.class);
 		List<LocationDto> filteredLocations;
+		String searchFilter = (filter == null || filter.trim().isEmpty()) ? null : filter.trim().toLowerCase();
 		if (locationMap != null && !locationMap.isEmpty()) {
+			Integer totalCount = (int) locationMap.values().stream()
+					.filter(location ->
+							location.getIsHideOnExternal() == 0 &&
+									(searchFilter == null || (location.getLocationName() != null && location.getLocationName().toLowerCase().contains(searchFilter)))
+					).count();
 			filteredLocations = locationMap.values().stream()
-					.filter(location -> location.getIsHideOnExternal() == 0 && ((filter == null || filter.isEmpty()) || location.getLocationName() != null && location.getLocationName().toLowerCase().contains(filter.trim().toLowerCase())))
+					.filter(location ->
+							location.getIsHideOnExternal() == 0 &&
+									(searchFilter == null || (location.getLocationName() != null && location.getLocationName().toLowerCase().contains(searchFilter)))
+					)
 					.sorted(Comparator.comparing(LocationDto::getLocationCode))
 					.skip(((startIndex != null ? startIndex : 1) - 1L) * (rowCount != null ? rowCount : 50))
 					.limit(rowCount != null ? rowCount : 50)
@@ -208,7 +217,7 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 						map.put("state", location.getState());
 						map.put("country", location.getCountry());
 						map.put("zip", location.getZip());
-						map.put("totalCount", filteredLocations.size());
+						map.put("totalCount", totalCount);
 						return map;
 					})
 					.collect(Collectors.toList());
