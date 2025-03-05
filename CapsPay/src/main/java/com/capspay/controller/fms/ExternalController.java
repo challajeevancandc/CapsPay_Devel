@@ -2020,7 +2020,7 @@ public class ExternalController extends ErrorHandlingController {
 
         // Saving to Payroll_Input Table
         payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, user);
-        if (source.equalsIgnoreCase("IPCP")) {
+        if ("IPCP".equalsIgnoreCase(source)) {
             if (CommonUtil.nullCheck(batchId).isEmpty() && !CommonUtil.nullCheck(fileKeys).isEmpty()) {
                 Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(fileKeys);
                 FileInput fileInput = new FileInput();
@@ -2131,7 +2131,7 @@ public class ExternalController extends ErrorHandlingController {
         payrollInput.setEorEmployeeMasterId(eorEmployeeMasterId);
         // Saving to Payroll_Input Table
         payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, user);
-        if (source.equalsIgnoreCase("IPCP") || payrollInputType.equalsIgnoreCase("DD_BY_FORM")) {
+        if ("IPCP".equalsIgnoreCase(source) || "DD_BY_FORM".equalsIgnoreCase(payrollInputType)) {
             if (CommonUtil.nullCheck(batchId).isEmpty() && !CommonUtil.nullCheck(fileKeys).isEmpty()) {
                 Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(fileKeys);
                 FileInput fileInput = new FileInput();
