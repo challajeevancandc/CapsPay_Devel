@@ -1202,7 +1202,7 @@ $P{User_Id}]]>
 					<font fontName="Arial" size="9" isBold="true"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
-				<text><![CDATA[ONBOARDS VAI:]]></text>
+				<text><![CDATA[ONBOARDS VIA:]]></text>
 			</staticText>
 		</band>
 		<band height="2169">
