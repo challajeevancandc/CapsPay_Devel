@@ -20,6 +20,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
+import com.capspay.Kafka.producer.KafkaProducer;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.security.UserDao;
 import com.capspay.model.security.User;
@@ -78,6 +79,9 @@ public class LoginController extends ErrorHandlingController implements Serializ
 
 	@Autowired
 	UserDao userDao;
+
+	@Autowired
+	KafkaProducer kafkaProducer;
 
 	@RequestMapping(value = "/loginController/login", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
@@ -449,5 +453,6 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	public void updateLastLoginTime(Integer userSecurityId) throws Exception {
 		logger.info("LoginController -> updateLastLoginTime : start");
 		loginService.updateLastLoginTime(userSecurityId);
+		kafkaProducer.sendMessage("kafkaTest", "kafkaValue", "dev-capspay-test");
 	}
 }

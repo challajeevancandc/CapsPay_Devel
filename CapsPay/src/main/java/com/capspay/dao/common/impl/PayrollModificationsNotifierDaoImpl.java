@@ -1,20 +1,26 @@
 package com.capspay.dao.common.impl;
 
+import com.capspay.Kafka.producer.KafkaProducer;
+import com.capspay.controller.common.PayrollModificationsNotifierController;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.service.common.PayrollModificationsNotifierService;
+import com.capspay.utils.ParamsEnum;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import org.codehaus.jackson.map.ObjectMapper;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Repository;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 @Repository
+@RestController
 public class PayrollModificationsNotifierDaoImpl implements PayrollModificationsNotifierDao {
 
     private static final Logger logger = LoggerFactory.getLogger(PayrollModificationsNotifierDaoImpl.class);
@@ -29,6 +35,12 @@ public class PayrollModificationsNotifierDaoImpl implements PayrollModifications
     PayrollModificationsNotifierService payrollModificationsNotifierService;
     @Autowired
     CommonDao commonDao;
+
+    @Autowired
+    KafkaProducer kafkaProducer;
+
+    @Autowired
+    PayrollModificationsNotifierController payrollModificationsNotifierController;
 
 
     public Map<String, Object> getEntityUpdates(Long entityId, String entity) {
@@ -121,6 +133,7 @@ public class PayrollModificationsNotifierDaoImpl implements PayrollModifications
                 if (payrolModifySouceDetails != null && payrolModifySouceDetails.size() > 0) {
                     payrolModifySouceDetails.put("action", payrolModifyDetails.get("action"));
                     payrollModificationsNotifierService.sendtoNotifierApi(payrolModifySouceDetails);
+                    payrollModificationsNotifierController.sendtoNotifierKafka(payrolModifySouceDetails);
                     commonDao.saveAPILog("payrollModificationsNotifier ", "Notification sent to API", "PayrollNotifications Sent to API for "+payrolModifySouceDetails.get("action")+" - "+payrolModifySouceDetails.get("entity"), payrolModifySouceDetails.get("payrollUserId")+"");
                 }
             }

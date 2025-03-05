@@ -1,9 +1,11 @@
 package com.capspay.service.common.impl;
 
 import com.businessobjects.report.web.json.JSONObject;
+import com.capspay.Kafka.producer.KafkaProducer;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.service.common.PayrollModificationsNotifierService;
 import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.codehaus.jackson.map.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,8 +28,12 @@ public class PayrollModificationsNotifierServiceImpl implements PayrollModificat
 
     @Autowired
     private Environment environment;
+
     @Autowired
     CommonDao commonDao;
+
+    @Autowired
+    KafkaProducer kafkaProducer;
 
     public void sendtoNotifierApi(Map<String, Object> payrolModifyDetails)throws Exception {
         String response= "";
@@ -71,5 +77,12 @@ public class PayrollModificationsNotifierServiceImpl implements PayrollModificat
 			logger.error("Exception in Class : " + e.getStackTrace()[0].getClassName() + " and Method : " + e.getStackTrace()[0].getMethodName() + " : " + e.getMessage()); 
 			commonDao.saveAPILog(e.getStackTrace()[0].getMethodName(), "Exception in PayrollModificationsNotifierImpl", "Exception Message : " + ExceptionUtils.getStackTrace(e), payrolModifyDetails.get("payrollUserId")+"");
         }
+    }
+
+    public void sendtoNotifierKafka(Map<String, Object> payrolModifyDetails) throws Exception {
+        ObjectMapper mapper = new ObjectMapper();
+        String jsonValue = mapper.writeValueAsString(payrolModifyDetails);
+        String messageKey = payrolModifyDetails.get("entity").toString();
+        kafkaProducer.sendMessage(messageKey, jsonValue, null);
     }
 }
