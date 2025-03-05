@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.service.redis.RedisService;
 import com.capspay.utils.CommonUtil;
 import org.slf4j.Logger;
@@ -48,6 +49,9 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 
 	@Autowired
 	RedisService redisService;
+
+	@Autowired
+	CommonDao commonDao;
 
 	@Override
 	@Transactional(readOnly = true)
@@ -221,9 +225,10 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 						return map;
 					})
 					.collect(Collectors.toList());
-
+			commonDao.saveAPILog("getAllLocationsByParams", "fetchLocationByParams", "Data retrieved from Redis cache", "");
 			return result;
 		}else {
+			commonDao.saveAPILog("getAllLocationsByParams", "fetchLocationByParams", "Data retrieved from Database", "");
 			return locationDao.getAllLocationsByParams(filter.trim(), rowCount, startIndex);
 		}
 	}
