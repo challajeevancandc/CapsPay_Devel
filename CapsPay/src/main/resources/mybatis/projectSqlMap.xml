@@ -447,6 +447,5 @@
                      AND proj.Tenant_ID IS NOT NULL
                      AND proj.Is_Deleted = 0)
 	</select>
-
 </mapper>
 

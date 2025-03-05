@@ -364,5 +364,11 @@ Ext.define('CapsPay.model.client.Projects', {
 	}, {
 		name : 'isPaySheetPerTimecard',
 		type : 'int'
+	}, {
+		name : 'estimatedWrapDate',
+		type : 'string'
+	}, {
+		name : 'startDate',
+		type : 'string'
 	}]
 });

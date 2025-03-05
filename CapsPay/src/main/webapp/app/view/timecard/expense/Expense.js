@@ -76,6 +76,10 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 			renderer : Ext.util.Format.numberRenderer('0.0000'),
 			dataIndex : 'expenseRate'
 		}, {
+			text : 'Client Prod Job Number Id',
+			minWidth : 200,
+			dataIndex : 'clientProdJobNumberId'
+		}, {
 			text : 'Date',
 			minWidth : 100,
 			dataIndex : 'expenseDate'
@@ -144,11 +148,6 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 			hidden : true,
 			reference : 'tk10Column',
 			dataIndex : 'tk10Value'
-		}, {
-			text : 'Client Prod Job Number Id',
-			minWidth : 100,
-			hidden : true,
-			dataIndex : 'clientProdJobNumberId'
 		}, {
 			text : 'UpdateCount',
 			hidden : true,
@@ -342,17 +341,16 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
+				margin : '0 0 0 10',
 				allowBlank : false,
-				margin : '0 0 0 130',
 				fieldLabel : 'Location',
 				valueField : 'projectLocationId',
 				displayField : 'locationCode',
 				queryMode : 'local',
-				width : '35%',
 				maxWidth : 200,
+				labelWidth : 60,
 				name : 'projectLocationId',
 				reference : 'locationCombo',
-				labelWidth : 60,
 				bind : {
 					store : '{loactionComboList}'
 				}
@@ -370,13 +368,15 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 				margin : '0 0 0 10',
 				labelWidth : 120,
 				reference : 'clientProdjobNumberCombo',
-				maxWidth : 250,
+				listConfig : {
+					minWidth : 270
+				},
 				bind : {
 					store : '{clientProdJobNumberComboList}'
 				},
 				valueField : 'clientProductionJobNumberId',
-				displayField : 'productionJobNumber',
-				tpl : Ext.create('Ext.XTemplate', '<tpl for=".">', '<div class="x-boundlist-item">', '{productionJobNumber} - {description}', '</div>', '</tpl>'),
+				displayField : 'productionJobNumberDescription',
+				//tpl : Ext.create('Ext.XTemplate', '<tpl for=".">', '<div class="x-boundlist-item">', '{clientProductionJobNumberId} - {productionJobNumberDescription}', '</div>', '</tpl>'),
 				queryMode : 'local',
 				name : 'clientProdJobNumberId'
 			}]

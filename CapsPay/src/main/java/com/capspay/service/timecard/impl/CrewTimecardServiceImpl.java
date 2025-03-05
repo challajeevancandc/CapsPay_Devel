@@ -47,6 +47,7 @@ import com.capspay.service.batch.TimecardService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.htg.HtgService;
 import com.capspay.service.projects.BatchService;
+import com.capspay.service.redis.RedisService;
 import com.capspay.service.security.UserService;
 import com.capspay.service.system.WorkStatusService;
 import com.capspay.service.timecard.CrewTimecardService;
@@ -171,6 +172,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 	@Autowired
 	private UnionDao unionDao;
+
+	@Autowired
+	private RedisService redisService;
 
 	@Override
 	public CrewTimecardHeaderDto getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId,
@@ -524,7 +528,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	public CrewTimecardHeaderDto saveOrUpdateCrewTimecard(CrewTimecardHeaderDto crewTimecardDto) throws Exception {
 
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-
+		if(crewTimecardDto.getTimecardHeaderId()!=null && crewTimecardDto.getTimecardHeaderId()>0){
+			redisService.deleteCachedKey("fpsTimecardMessages", crewTimecardDto.getTimecardHeaderId().intValue());
+		}
 		Integer updateUser = 0;
 		String updatedUser =crewTimecardDto.getUpdateUser()+"";
 		commonDao.saveAPILog(methodName, "Computing CrewTimecard", "CrewTimecardServiceImpl -> saveOrUpdateCrewTimecard for TCHeaderId - " +crewTimecardDto.getTimecardHeaderId(),updatedUser);
@@ -1924,9 +1930,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						if (dayScheduleRate == null) {
 							tch.setIsSucces(0);
 							tch.getMessageList().add(new MessageDto(0, "EFFECTIVE SCALE RATE NOT FOUND FOR CONTRACT - " + crewTimeCardHtgDetails.getContractName()
-									+ ", UNION - " + tcd.getUnionId() + ", CONTRACT TYPE - " + tch.getContractType() /*+ ", SCHEDULE - " + tch.getScheduleCode() */
+									+ ", UNION - " + (StringUtils.isBlank(tcd.getUnionId()) ? tch.getUnionId() : tcd.getUnionId()) + ", CONTRACT TYPE - " + tch.getContractType()
 									+ ", OCC - " + (StringUtils.isBlank(tcd.getOccupationCode()) ? tch.getOccupationCode() : tcd.getOccupationCode())));
-							/*tch.getMessageList().add(new MessageDto(0, "occ code " + tcd.getOccupationCode() + " and location is not belongs to " + crewTimeCardHtgDetails.getContractName()));*/
 							return crewTimeCardHtgDetails;
 						}
 

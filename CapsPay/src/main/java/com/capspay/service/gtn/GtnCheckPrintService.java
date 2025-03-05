@@ -21,5 +21,4 @@ public interface GtnCheckPrintService {
 	
 	Boolean isBankMappingValid(Long invoiceGroupId);
 
-
 }

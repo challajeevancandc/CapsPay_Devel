@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="employeeOnboardingSqlMap">
+
+	<select id="getIsoByCountry" parameterType="java.lang.String" resultType="java.lang.String" >
+		SELECT DISTINCT Iso
+		FROM CapsPay.Sys_Iso_Country WITH (NOLOCK)
+		WHERE Iso = #{country} OR Country = #{country} OR Country_Code = #{country}
+	</select>
+
+	<select id="getCitizenStatusByMasterId" parameterType="java.lang.Integer" resultType="java.lang.String" >
+		SELECT Citizen_Status AS citizenStatus
+		FROM CapsPay.Eo_Eor_Employee_Master WITH (NOLOCK)
+		WHERE Eor_Employee_Master_Id = #{eorEmployeeMasterId}
+		  AND Is_Deleted=0
+	</select>
+
+	<select id="getEorEmployeeDetailsForAutomation" parameterType="java.util.Map" resultType="java.util.Map">
+		EXEC CapsPay.usp_get_employee_details_for_automation #{eorId}, #{lastName}, #{firstName}, #{ssn}, #{employeeTypeId}, #{addressLine1}, #{city}, #{state}, #{zip}, #{country};
+	</select>
+
+	<select id ="getEmployeeNameDetailsBySsn" parameterType="java.lang.String" resultType="com.capspay.model.eor.EorEmployeeMaster">
+		SELECT Last_Name AS lastName,
+			   First_Name AS firstName,
+			   Middle_Initial AS middleInitial
+		FROM Capspay.Eo_Eor_Employee_Master WITH (NOLOCK)
+		WHERE SSN = #{ssn}
+		  AND Is_Deleted = 0;
+	</select>
+
+	<select id="getPayrollInputInformationByTrackingId" parameterType="java.util.Map" resultType="com.capspay.dto.common.ExternalRequestDto">
+		EXEC CapsPay.usp_get_payroll_input_ids_by_tracking_id #{packageTrackingId}, #{batchId};
+	</select>
+</mapper>

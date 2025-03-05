@@ -8,7 +8,7 @@ CREATE TABLE [HIST].[Vacation_Accrual_Employee](
 	[Client_Id] [int]  NULL,
 	[Last_Paysheet_Id] [bigint]  NULL,
 	[Hire_Date] [date]  NULL,
-	[Worked_Hours] [decimal](18, 6)  NULL,
+	[Worked_Hours] [decimal](18, 6) NULL,
 	[Vacation_Accrued] [decimal](18, 6)  NULL,
 	[Vacation_Taken] [decimal](18, 6)  NULL,
 	[Paysheet_Hours] [decimal](18, 6)  NULL,
@@ -18,8 +18,7 @@ CREATE TABLE [HIST].[Vacation_Accrual_Employee](
 	[Is_Deleted] [bit]  NULL,
 	[Updated_By] [int]  NULL,
 	[Updated_On] [datetime]  NULL,
-
-	[Record_Inserted_Date] [datetime] NOT NULL  CONSTRAINT [DF_Vacation_Accrual_Employee_Record_Inserted_Date]  DEFAULT (getdate()), 
-	Is_Exclude_From_Calculation BIT  NULL  
+	Is_Exclude_From_Calculation BIT NULL,
+	[Record_Inserted_Date] [datetime] NOT NULL  CONSTRAINT [DF_Vacation_Accrual_Employee_Record_Inserted_Date]  DEFAULT (getdate()),
 ) ON [PRIMARY]
 GO

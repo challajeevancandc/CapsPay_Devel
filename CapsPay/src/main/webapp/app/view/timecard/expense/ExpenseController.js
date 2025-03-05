@@ -30,13 +30,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 				'projectId' : Helper.getProjectId(),
 				'batchId' : Helper.getBatchId()
 			});
-			clientProdJobNumberStore.load(function(records, operation, success) {
-				if (success) {
-					if (me.lookupReference('clientProdjobNumberCombo').getStore().getCount() <= 0) {
-						me.lookupReference('clientProdjobNumberCombo').hide();
-					}
-				}
-			});
+			clientProdJobNumberStore.load();
 		}
 		Helper.setTrackingKeys(me);
 		// load location combo

@@ -5,7 +5,9 @@ import com.capspay.controller.common.CommonController;
 import com.capspay.controller.reports.SubmitReportController;
 import com.capspay.controller.venueInterface.VenueInterfaceController;
 import com.capspay.dao.common.CommonDao;
+import com.capspay.dao.security.RedisDAO;
 import com.capspay.dao.venueInterface.VenueInterfaceTimecardDao;
+import com.capspay.dto.setup.UnionDto;
 import com.capspay.quartz.schedule.AutomateUploadExperianExportFileService;
 import com.capspay.quartz.schedule.AutomateUploadFileSagaIntacctService;
 import com.capspay.quartz.schedule.GetOrganizationDetailsVO;
@@ -17,7 +19,6 @@ import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.capspay.service.symmetry.impl.SymmetryAddressVerificationServiceImpl;
 import com.capspay.service.test.TestService;
 import com.capspay.utils.CommonUtil;
-import com.capspay.utils.EmailService;
 import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.URLConstants;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -26,6 +27,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.symmetry.ste.STEException;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -92,7 +94,7 @@ public class TestController extends ErrorHandlingController {
     AutomateUploadFileSagaIntacctService automateUploadFileSagaIntacctService;
 
     @Autowired
-    EmailService emailService;
+    RedisDAO redisDAO;
 
     @RequestMapping(value = "/testController/getOrganizationDetailsFromFMS", method = RequestMethod.GET, headers = "Accept=application/json")
     public @ResponseBody

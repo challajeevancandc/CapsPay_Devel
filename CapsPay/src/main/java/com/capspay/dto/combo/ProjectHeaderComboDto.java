@@ -105,6 +105,10 @@ public class ProjectHeaderComboDto implements Serializable {
 	private Integer isWhiteListedForVerification;
 
 	private Integer isPaySheetPerTimecard;
+
+	private String  startDate;
+
+	private String estimatedWrapDate;
 	
 	public String getDescription() {
 		return description;
@@ -880,5 +884,21 @@ public class ProjectHeaderComboDto implements Serializable {
 
 	public void setIsPaySheetPerTimecard(Integer isPaySheetPerTimecard) {
 		this.isPaySheetPerTimecard = isPaySheetPerTimecard;
+	}
+
+	public String getStartDate() {
+		return startDate;
+	}
+
+	public void setStartDate(String startDate) {
+		this.startDate = startDate;
+	}
+
+	public String getEstimatedWrapDate() {
+		return estimatedWrapDate;
+	}
+
+	public void setEstimatedWrapDate(String estimatedWrapDate) {
+		this.estimatedWrapDate = estimatedWrapDate;
 	}
 }

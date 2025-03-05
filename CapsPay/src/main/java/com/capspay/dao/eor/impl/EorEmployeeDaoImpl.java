@@ -863,30 +863,6 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	}
 	
 	@Override
-    public void updateExistCorpToInactive(Integer eorEmployeeCorporationId, Integer updateUser, Integer eorEmployeeId) {
-		logger.info("EorEmployeeDaoImpl -> updateExistCorpToInactive");
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("eorEmployeeCorporationId", eorEmployeeCorporationId);
-		params.put("updateUser", updateUser);
-		params.put("eorEmployeeId", eorEmployeeId);
-		sessionTemplate.update("eorEmployeeSqlMap.updateExistCorpToInactive", params);
-    }
-	
-	@Override
-	public String getCitizenStatusByMasterId(Integer eorEmployeeMasterId) {
-		logger.info("EorEmployeeDaoImpl -> getCitizenStatusByMasterId");
-		String citizen = sessionTemplate.selectOne("eorEmployeeSqlMap.getCitizenStatusByMasterId", eorEmployeeMasterId);
-		return citizen;
-	}
-	
-	@Override
-	public String getIsoByCountry(String country) {
-		logger.info("EorEmployeeDaoImpl -> getIsoByCountry");
-		String iso = sessionTemplate.selectOne("eorEmployeeSqlMap.getIsoByCountry", country);
-		return iso;
-	}
-	
-	@Override
     public EorEmployeeDataDto getW4InfoDataDetails(Integer eorEmployeeId) {
 		logger.info("EorEmployeeDaoImpl -> getW4InfoDataDetails");
 		EorEmployeeDataDto w4InfoDataDto = new EorEmployeeDataDto();
@@ -952,23 +928,6 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		}
 
 	@Override
-	public List<Map<String, Object>> getEorEmployeeDetailsForAutomation(Integer eorId, String lastName, String firstName, String ssn, Integer employeeTypeId, String addressLine1, String city, String state, String zip, String country) {
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("eorId", eorId);
-		params.put("lastName", lastName);
-		params.put("firstName", firstName);
-		params.put("ssn", ssn);
-		params.put("employeeTypeId", employeeTypeId);
-		params.put("addressLine1", addressLine1);
-		params.put("city", city);
-		params.put("state", state);
-		params.put("zip", zip);
-		params.put("country", country);
-		List<Map<String, Object>> eorEmployeeDetails = sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeDetailsForAutomation", params);
-		return eorEmployeeDetails;
-	}
-
-	@Override
 	@Transactional
 	public void updatingIsDirectDepositFlag(String ssn, Integer employeeTypeId, Long payrollInputId, Integer isDirectDeposit, String source, Integer updateUser){
 		List<OnboardingDirectDepositDetailsDto> eorEmployeeDDDetails = this.getOnboardingEmployeeDDDetailsBySSN(ssn, employeeTypeId);
@@ -1009,16 +968,6 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	}
 
 	@Override
-	public EorEmployeeMaster getEmployeeNameDetailsBySsn(String ssn) {
-		List<EorEmployeeMaster> employeeNameDetails = new ArrayList<>();
-		employeeNameDetails = sessionTemplate.selectList("eorEmployeeSqlMap.getEmployeeNameDetailsBySsn", ssn);
-		if (employeeNameDetails != null && !employeeNameDetails.isEmpty()) {
-			return employeeNameDetails.get(0);
-		}
-        return null;
-    }
-
-	@Override
 	public EorEmployeeClientRehire getEorEmployeeClientRehireData(Integer clientId, Integer eorEmployeeId) {
 		logger.info("EorEmployeeDaoImpl -> selectCorpSSNExists");
 		EorEmployeeClientRehire eorEmployeeClientRehire = new EorEmployeeClientRehire();
@@ -1031,14 +980,5 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		}else {
 			return list.get(0);
 		}
-	}
-
-	public List<ExternalRequestDto> getPayrollInputInformationByTrackingId (Long batchId, String packageTrackingId) {
-		List<ExternalRequestDto> payrollInputInfo = new ArrayList<>();
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("batchId", batchId);
-		params.put("packageTrackingId", packageTrackingId);
-		payrollInputInfo = sessionTemplate.selectList("eorEmployeeSqlMap.getPayrollInputInformationByTrackingId", params);
-		return payrollInputInfo;
 	}
 }

@@ -24,11 +24,14 @@ import javax.servlet.http.HttpServletResponse;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ClientCoordinatorDao;
+import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dto.client.ClientCoordinatorDto;
 import com.capspay.dto.projects.BatchGrossDefaultDetailDto;
 import com.capspay.dto.security.ClientUserEmailDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
+import com.capspay.model.batch.FileInput;
+import com.capspay.utils.*;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.io.FileUtils;
@@ -84,11 +87,6 @@ import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.OneDaySagTimecardService;
 import com.capspay.service.timecard.TimecardIoService;
-import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.CommonUtil;
-import com.capspay.utils.DateUtil;
-import com.capspay.utils.FileStatusEnum;
-import com.capspay.utils.ResponseList;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -150,6 +148,9 @@ public class TimecardController extends ErrorHandlingController {
 	
   	@Autowired
   	TimecardDao timecardDao;
+
+	@Autowired
+	BatchDao batchDao;
 
 	@RequestMapping(value = "/timecardController/approveBatch", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
@@ -1099,8 +1100,8 @@ public class TimecardController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/timecardController/uploadReviewTimecardFile", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody JSONObject uploadReviewTimecardFile(@RequestParam("fileList") MultipartFile file,
-			HttpServletResponse response, @RequestParam("batchId") Long batchId,
-			@RequestParam("createdBy") Integer createdBy, @RequestParam("iteration") Integer iteration) throws Exception {
+			 HttpServletResponse response, @RequestParam("batchId") Long batchId,
+			 @RequestParam("createdBy") Integer createdBy, @RequestParam("iteration") Integer iteration, @RequestParam("fileInputId") Integer fileInputId) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		final JSONObject jsonVo = new JSONObject();
 		try {
@@ -1122,8 +1123,16 @@ public class TimecardController extends ErrorHandlingController {
 				newFileName = fileName.substring(0, fileName.lastIndexOf("."));
 				newFileName += "_" + batchId + "_" + rndchars;
 			}
+			FileInput fileInput = new FileInput();
 			commonDao.saveAPILog(methodName, "URTF","File Initiated : " +newFileName , CommonUtil.nullCheck(createdBy).toString());
-			timecardService.uploadReviewTimecardFile(newFileName, batchId, createdBy, ApplicationConstants.EMPTY_STRING);
+			// Entity call for File_Input table
+			fileInput = commonDao.getEntityById(FileInput.class, Long.valueOf(fileInputId));
+			fileInput.setUploadFileName(newFileName);
+			fileInput.setIsFileUploadInProgress(0);
+			fileInput.setUpdatedBy(createdBy);
+			fileInput.setUpdatedOn(new Date());
+			commonDao.saveFileInputData(fileInput); // Saving into File_Input table
+			batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.FileUploadInitiated.getStatus(), batchId.toString(), FileStatusEnum.Batch.getStatus(), createdBy);
 			final File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), escapeHtml(newFileName) + escapeHtml(".pdf"));
 			// Ensure the file is created
 			if (!resultFile.createNewFile()) {
@@ -1143,8 +1152,7 @@ public class TimecardController extends ErrorHandlingController {
 				commonDao.saveAPILog(methodName, "Input Stream","Error while input stream : " + e.getMessage(), CommonUtil.nullCheck(createdBy).toString());
 				throw e;
 			}
-			automationTimecardService.updatedReviewLogByFileName(newFileName,
-					FileStatusEnum.UploadedToCapspay.getStatus(), batchId, createdBy);
+			batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.UploadedToCapspay.getStatus(), batchId.toString(), FileStatusEnum.Batch.getStatus(), createdBy);
 			commonDao.saveAPILog(methodName, "URTF","File uploaded to CapsPay : " +newFileName , CommonUtil.nullCheck(createdBy).toString());
 			jsonVo.put("status", "Success");
 			jsonVo.put("msg", "Files uploaded successfully for BatchId " + batchId);
@@ -1255,5 +1263,35 @@ public class TimecardController extends ErrorHandlingController {
 	@RequestMapping(value = "timecardController/isFileUploaded", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody  void isFileUploaded(Long batchId) throws Exception {
 		timecardService.isFileUploaded(batchId);
+	}
+
+	@RequestMapping(value = "/timecardController/saveUploadFileDetails", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public List<Long> fileInputIds (@RequestBody Map<String, Object> requestData) throws Exception {
+		List<Long> fileInputIds = new ArrayList<>();
+		try {
+			List<String> fileNames = (List<String>) requestData.get("fileNames");
+			Long batchId = ((Number) requestData.get("batchId")).longValue();
+			Integer userId = (Integer) requestData.get("userId");
+			for ( String fileName : fileNames) {
+				FileInput fileInput = new FileInput();
+				fileName = escapeHtml(fileName);
+				fileName = unescapeHtml(fileName);
+				fileInput.setUploadFileName(fileName);
+				fileInput.setBatchId(batchId);
+				fileInput.setFileType(ReviewFileUploadUtilEnum.payrollInputType2.getStatus());
+				fileInput.setIsFileUploadInProgress(1);
+				fileInput.setIsReviewed(0);
+				fileInput.setCreatedBy(userId);
+				fileInput.setCreatedOn(new Date());
+				fileInput.setIsDeleted(0);
+				fileInput = commonDao.saveFileInputData(fileInput);
+				fileInputIds.add(fileInput.getFileInputId());
+			}
+			return fileInputIds;
+		} catch (Exception e) {
+			commonDao.saveAPILog("saveUploadFileDetails", "Exception", "Exception in Class : "+ExceptionUtils.getStackTrace(e),null);
+			throw new Exception("Error while saving file details");
+		}
 	}
 }
