@@ -42,8 +42,10 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 
 		var turnOffPMLogonBtn = Ext.ComponentQuery.query('button[text="Turn Off PM Logon"]', me.getView())[0];
-		
-	
+
+		var grid = me.lookupReference('projectsGrid')
+		var startDate = grid.getColumnManager().getHeaderByDataIndex('startDate');
+		var estimatedWrapDate = grid.getColumnManager().getHeaderByDataIndex('estimatedWrapDate');
 		if (Helper.isClientUser()) {
 			me.lookupReference('projectForm2').setVisible(false);
 			me.lookupReference('cmbGarnishmentWorkWeek').hide();
@@ -61,6 +63,10 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			}
 			me.lookupReference('isExcludeFromWCompValidation').hide();
 			me.lookupReference('isUseNondiscretionaryPaycodes').hide();
+			if (startDate != null && estimatedWrapDate != null) {
+				startDate.setVisible(false); // Hide the column
+				estimatedWrapDate.setVisible(false); // Hide the column
+			}
 		} else {
 			me.lookupReference('cmbGarnishmentWorkWeek').show();
 			me.lookupReference('txtCreditTerms').show();
@@ -83,6 +89,10 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 				me.lookupReference('isUseNondiscretionaryPaycodes').show();
 			} else {
 				me.lookupReference('isUseNondiscretionaryPaycodes').disable();
+			}
+			if (startDate != null && estimatedWrapDate != null) {
+				startDate.setVisible(true);
+				estimatedWrapDate.setVisible(true);
 			}
 		}
 		if (!Permission.isUserAuthorized('ClProject_ProductLine', null)) {
