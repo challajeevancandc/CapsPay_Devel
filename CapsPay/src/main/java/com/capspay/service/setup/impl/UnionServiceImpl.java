@@ -58,10 +58,10 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 			unionMap =  redisService.getCachedEntity("unions", UnionDto.class);
 			if(unionMap != null && !unionMap.isEmpty()){
 				unionDtos = unionMap.values().stream().collect(Collectors.toList());
-				commonDao.saveAPILog(methodName, "fetchUnions", "Data fetched from Redis cache with count: "+unionMap.size(), null);
+				commonDao.saveAPILog(methodName, "fetchUnions", "Data fetched from Redis cache with count: "+unionMap.size(), "");
 			}else{
 				unionDtos = unionDao.getUnionList();
-				commonDao.saveAPILog(methodName, "fetchUnions", "Unable to fetch data from Redis, data fetched from Database", null);
+				commonDao.saveAPILog(methodName, "fetchUnions", "Unable to fetch data from Redis, data fetched from Database", "");
 				unionMap = unionDtos.stream()
 						.collect(Collectors.toMap(UnionDto::getUnionLocalId, e -> e));
 				redisService.addEntityInCache("unions", unionMap);
@@ -120,9 +120,9 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 					if(unionMap != null && !unionMap.isEmpty()) {
 						unionDtos = unionMap.values().stream().collect(Collectors.toList());
 						unionDto.setRowNum(unionDtos.get(unionDtos.size() - 1).getRowNum() + 1);
+						redisService.addKeyInCache("unions", unionDto.getUnionLocalId(), unionDto);
+						commonDao.saveAPILog(methodName,"Saving Union","New union saved to redis with unionLocalId" + unionDto.getUnionLocalId(),unionDto.getUpdateUser()+"");
 					}
-					redisService.addKeyInCache("unions", unionDto.getUnionLocalId(), unionDto);
-					commonDao.saveAPILog(methodName,"Saving Union","New union saved to redis with unionLocalId" + unionDto.getUnionLocalId(),unionDto.getUpdateUser()+"");
 				}else if (unionDto.getDeleted() == 1) {
 					redisService.deleteCachedKey("unions",union.getUnionLocalId());
 					commonDao.saveAPILog(methodName,"Deleting Union","Union Deleted from redis with unionLocalId" + unionDto.getUnionLocalId(),unionDto.getUpdateUser()+"");
@@ -130,9 +130,9 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 					UnionDto unionObj = redisService.getCachedKey("unions", unionDto.getUnionLocalId(), UnionDto.class);
 					if(unionObj != null){
 						unionDto.setRowNum(unionObj.getRowNum());
+						redisService.updateCachedKey("unions",unionDto.getUnionLocalId(),unionDto);
+						commonDao.saveAPILog(methodName,"Updating Union","Union Updated in redis with unionLocalId" + unionDto.getUnionLocalId(),unionDto.getUpdateUser()+"");
 					}
-					redisService.updateCachedKey("unions",unionDto.getUnionLocalId(),unionDto);
-					commonDao.saveAPILog(methodName,"Updating Union","Union Updated in redis with unionLocalId" + unionDto.getUnionLocalId(),unionDto.getUpdateUser()+"");
 				}
 
 			}
@@ -201,7 +201,7 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 
 		unionMap =  redisService.getCachedEntity("unions", UnionDto.class);
 		if(unionMap != null && !unionMap.isEmpty()){
-			commonDao.saveAPILog(methodName,"fetchUnionsByParams","Union data fetched from Redis cache with count: "+unionMap.size(),null);
+			commonDao.saveAPILog(methodName,"fetchUnionsByParams","Union data fetched from Redis cache with count: "+unionMap.size(),"");
 			int recordCount = (int) unionMap.values().stream()
 					.filter(union -> (finalFilter == null || finalFilter.isEmpty()) || union.getUnionId() != null && union.getUnionId().toLowerCase().contains(finalFilter.trim().toLowerCase())).count();
 
@@ -223,9 +223,9 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 						return map;
 					})
 					.collect(Collectors.toList());
-			commonDao.saveAPILog(methodName,"fetchUnionsByParams","Union Data fetched from Redis cache with total count: "+recordCount,null);
+			commonDao.saveAPILog(methodName,"fetchUnionsByParams","Union Data fetched from Redis cache with total count: "+recordCount,"");
 		}else{
-			commonDao.saveAPILog(methodName,"fetchUnionsByParams","Union Data fetched from database",null);
+			commonDao.saveAPILog(methodName,"fetchUnionsByParams","Union Data fetched from database","");
 			result =  unionDao.getAllUnionsByParams(filter, rowCount, startIndex);
 		}
 		return result;
