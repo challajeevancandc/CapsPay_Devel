@@ -2511,7 +2511,7 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
         WHERE tc.startOfWeek IS NULL;
 
 		UPDATE tc
-        SET tc.isErrored = 0,
+        SET tc.isErrored = 1,
             tc.defaultMsgs = CONCAT(defaultMsgs, 'NDB not allowed for this Contract and has been removed on ',tc.gridDate),
 			tc.isNdb=0,
 			tc.NDBTimeIn=0,

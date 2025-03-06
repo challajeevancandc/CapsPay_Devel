@@ -3004,7 +3004,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						res.put("lineItemId", p.getTimecardDayTrackingId());
 						res.put("timecardDayId", p.getTimecardDayId());
 						res.put("gridDate", p.getGridDate());
-						res.put("message", p.getDefaultMsgs());
 					}else{
 						res.put("lineItemId", p.getTimecardDayTrackingId());
 						res.put("message", p.getDefaultMsgs());
