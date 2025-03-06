@@ -57,7 +57,9 @@ public class ExpenseDto implements Serializable {
 	private Integer homeStateProjectLocationId;
 	private Integer projectId;
 	private Integer eorEmployeeId;
-	private int isActive = 0; 
+	private int isActive = 0;
+	private String productionJobNumberDescription;
+	private String userId;
 	
 
 	public Long getTimecardExpenseId() {
@@ -450,5 +452,21 @@ public class ExpenseDto implements Serializable {
 
 	public void setIsActive(int isActive) {
 		this.isActive = isActive;
+	}
+
+	public String getProductionJobNumberDescription() {
+		return productionJobNumberDescription;
+	}
+
+	public void setProductionJobNumberDescription(String productionJobNumberDescription) {
+		this.productionJobNumberDescription = productionJobNumberDescription;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 }
