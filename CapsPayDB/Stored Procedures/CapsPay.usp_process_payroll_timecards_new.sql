@@ -405,7 +405,7 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                NULL AS zipCode,
                tcDocumentPageNumbers,
                jobtitle AS jobTitle,
-			   dayJobTitle,
+			   IFF(dayJobTitle='',null,dayJobTitle) AS dayJobTitle,
                employeeName,
                CASE
                    WHEN
@@ -2510,18 +2510,6 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                 ON tc.batchId = pb.Batch_Id
         WHERE tc.startOfWeek IS NULL;
 
-		UPDATE tc
-        SET tc.isErrored = 1,
-            tc.defaultMsgs = CONCAT(defaultMsgs, 'NDB not allowed for this Contract and has been removed on ',tc.gridDate),
-			tc.isNdb=0,
-			tc.NDBTimeIn=0,
-			tc.NDBTimeOut=0
-        FROM #timecard_details tc
-        join Capspay.hg_contract hgc  on tc.contractId=hgc.contract_Id 
-		where ISNULL(tc.timeIn,0.00)!=0.00
-		and (tc.workStatus is not null OR tc.workStatus!='')
-		and ISNULL(hgc.is_Ndb_Allowed,0)=0
-		and (ISNULL(tc.isNDB,0)=1 or (ISNULL(tc.NDBTimeIn,0.00)!=0.00 or ISNULL(tc.NDBTimeOut,0.00)!=0.00));
 
         UPDATE tc
         SET tc.isfirstlastname = 1
@@ -4094,7 +4082,7 @@ JOIN CapsPay.Em_Project_Employee proj_emp
             BEGIN TRANSACTION worklistcheckbox;
             UPDATE CapsPay.Pa_Batch
             SET Is_Checked_Keyed = 1,
-                Checked_Keyed_Updated_By = 40299,
+                Checked_Keyed_Updated_By = @P_User_Id,
                 Checked_Keyed_Updated_On = GETDATE()
             WHERE Payroll_Input_Id = @P_Payroll_Input_Id;
             COMMIT TRANSACTION worklistcheckbox;
@@ -4555,7 +4543,7 @@ JOIN CapsPay.Em_Project_Employee proj_emp
 		SET @ErrorMessage
 			= CONCAT(
 						'Error occured in procedure ', ISNULL(ERROR_PROCEDURE(), 'no sproc'), ' at line number ',
-						ISNULL(ERROR_NUMBER(), '0'), ' and error message is ', ERROR_MESSAGE()
+						ISNULL(ERROR_LINE(), '0'), ' and error message is ', ERROR_MESSAGE()
 					);
 		SET @ErrorSeverity = ERROR_SEVERITY();
 		SET @ErrorState = ERROR_STATE();

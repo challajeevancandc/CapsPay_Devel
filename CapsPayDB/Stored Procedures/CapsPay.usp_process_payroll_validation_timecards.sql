@@ -208,7 +208,7 @@ BEGIN TRY
            timecardDetailsprojectLocationId,
            clientId,
            dayOccupationCode,
-           dayJobTitle,
+           IIF(dayJobTitle='',NULL,dayJobTitle) AS dayJobTitle,
            timecardDetailsTimeIn AS timeIn,
            timecardDetailsTimeOut AS [timeOut],
            timecardDetailsMeal1TimeOut AS meal1TimeOut,
@@ -1605,6 +1605,7 @@ BEGIN TRY
           AND ISNULL(travelHours, 0) != 0;
 
 
+		
     ------------------------------------------ Tracking key validation----------------------  
 
     DROP TABLE IF EXISTS #tracking_keys;
@@ -2565,7 +2566,7 @@ DECLARE @ErrorState INT;
 SET @ErrorMessage
     = CONCAT(
                 'Error occured in procedure ', ISNULL(ERROR_PROCEDURE(), 'no sproc'), ' at line number ',
-                ISNULL(ERROR_NUMBER(), '0'), ' and error message is ', ERROR_MESSAGE()
+                ISNULL(ERROR_LINE(), '0'), ' and error message is ', ERROR_MESSAGE()
             );
 SET @ErrorSeverity = ERROR_SEVERITY();
 SET @ErrorState = ERROR_STATE();
