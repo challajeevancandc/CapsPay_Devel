@@ -40,12 +40,21 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 				Helper.showMessage('Error', 'Only PDF files are allowed.', null, Ext.MessageBox.ERROR);
 				return;
 			} else if (fileSizeMB > 500) { // Check for file size limit
-				Helper.showMessage(
-					'Error',
-					'The selected file <b>' + currentFile.name + '</b> exceeds the maximum allowed size of 500 MB. Please choose a smaller file.',
-					null,
-					Ext.MessageBox.ERROR
-				);
+				if (Helper.isClientUser()) {
+					Helper.showMessage(
+						'Error',
+						'The selected file <b>' + currentFile.name + '</b> exceeds the maximum allowed size of 500 MB. Please choose a smaller file or contact your CAPS coordinator for assistance.',
+						null,
+						Ext.MessageBox.ERROR
+					);
+				} else {
+					Helper.showMessage(
+						'Error',
+						'The selected file <b>' + currentFile.name + '</b> exceeds the maximum allowed size of 500 MB. Please choose a smaller file.',
+						null,
+						Ext.MessageBox.ERROR
+					);
+				}
 				filefield.setRawValue(""); // Clear the input field
 				filefield.fileInputEl.dom.value = ''; // Manually reset the file input to trigger the change event again
 				return;
