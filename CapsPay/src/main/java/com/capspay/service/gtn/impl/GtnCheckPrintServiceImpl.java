@@ -914,4 +914,5 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 	public Boolean isBankMappingValid(Long invoiceGroupId) {
 		return checkPrintDao.isBankMappingValid(invoiceGroupId)==0 ? true:false;
 	}
+
 }

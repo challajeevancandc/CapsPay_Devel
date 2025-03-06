@@ -4,7 +4,7 @@
  * @author Sh@un
  */
 
-Ext.define('CapsPay.view.adminview.system.zipcodes.ZipCodesLocationMappingModel', {
+Ext.define('CapsPay.view.adminview.system.zipcodeslocationmapping.ZipCodesLocationMappingModel', {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.system-zipcodeslocationmapping-viewmodel',
 	requires : ['CapsPay.model.system.ZipCodesLocationMapping'],

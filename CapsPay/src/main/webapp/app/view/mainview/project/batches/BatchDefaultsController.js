@@ -16,6 +16,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
     isCloseTimecardScreen : false,
     errorWindow : null,
     isAmountList : [],
+    isTimecardAvailable : 0,
 
     onAddPayType: function (btn) {
         var me = this;
@@ -305,7 +306,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
             } else if (list.length > 0) {
                 var isHasUnsavedData = false;
                 isHasUnsavedData = me.isHasUnsavedData(null,null,null);
-                if (isHasUnsavedData) {
+                if (isHasUnsavedData && me.isTimecardAvailable != 0) {
                     me.isCloseTimecardScreen = true;
                     me.ErrorWindow('Warning', 'Modifying batch defaults will regenerate timecards, do you want to continue?', 'YES', function (btn) {
                         if (btn == 'ok') {
@@ -498,7 +499,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                   }*/
                 var batchdates = [];
                 for(var i=0;i<gridData.items.length;i++){
-                    batchdates.push(gridData.items[i].data.workStartDate.toString());
+                    batchdates.push(Ext.util.Format.date(gridData.items[i].data.workStartDate,'m/d/Y'));
                 }
                 var newDates =[];
                 for(var i=0;i<=diff;i++){
@@ -1000,6 +1001,22 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchDefaultsController', {
                 }
             }
         });
+
+        Ext.Ajax.request({
+            url: 'batchController/getIsTimecardsAvailable',
+            timeout: 36000,
+            method: 'POST',
+            params: paramsObject,
+            success: function (conn, response, options, eOpts) {
+                me.isTimecardAvailable = Ext.decode(conn.responseText);
+            },
+            failure: function (response) {
+                if (response.responseText) {
+                    Ext.Msg.alert('Error', response.responseText);
+                }
+            }
+        });
+
     },
     onRefresh: function () {
         var me = this;

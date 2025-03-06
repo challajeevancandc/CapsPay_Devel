@@ -22,9 +22,11 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
+import com.capspay.dao.security.RedisDAO;
 import com.capspay.dao.timecard.FringeDao;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.common.PayrollInputCrewTimecardDto;
+import com.capspay.dto.setup.UnionDto;
 import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.HtgDeductionService;
@@ -218,6 +220,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	@Autowired
 	HtgDeductionService htgDeductionService;
 
+	@Autowired
+	RedisDAO redisDAO;
+
 	@Override
 	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize, String filter) throws Exception {
 		logger.info("TimecardServiceImpl -> getTimecardsList");
@@ -225,6 +230,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			List<TimecardDto> tcList = new ArrayList<TimecardDto>();
 			StringBuilder filterParams = getFilterParams(filter);
 			tcList = timecardDao.getTimecardsList(batchId, lastName, isShowFlagged, isShowErrored, isShowNotes, startIndex, sortColumn, sortOrder, isClientUser, pageSize, filterParams.toString());
+
+			/*Map<Integer, UnionDto> unionMap1  = redisDAO.getObjectFromInnerMap("unions", "1024", UnionDto.class);*/
+			Map<Integer, UnionDto> unionMap =  redisDAO.getCachedEntity("unions", UnionDto.class);
 			return tcList;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
@@ -1133,16 +1141,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		logger.info("TimecardServiceImpl -> validateBatch" + batchId);
 		return batchDao.validateBatch(batchId);
 	}
-	
-	@Override
-	public Integer uploadReviewTimecardFile(String newFileName, Long batchId, Integer createdBy,String exceptionMessage) throws Exception {
-		logger.info("TimecardServiceImpl -> uploadReviewTimecardFile" + batchId);
-		return timecardDao.uploadReviewTimecardFile(newFileName ,batchId ,createdBy
-				, ReviewFileUploadUtilEnum.payrollInputType2.getStatus(), FileStatusEnum.Batch.getStatus()
-				, FileStatusEnum.FileUploadInitiated.getStatus(), EMPTY_STRING);
-		
-	}
-		
+
 	@Override
 	public List<FileInputDto> getTcReviewBatchFileReferenceId(Long batchId) {
 		logger.info("TimecardServiceImpl -> getTcReviewBatchFileReferenceId");
@@ -1371,7 +1370,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		List<Map<String, Object>> expenseDetails = new ArrayList<Map<String, Object>>();
 		tcDetails = timecardDao.getTimcardDetails(batchId, timecardHeaderId, tcOutputId);
 		expenseLists = timecardDao.getTimcardDetails(batchId, timecardHeaderId, expenseOutputId);
-
+        if((tcDetails==null || tcDetails.isEmpty()) && (expenseLists==null || expenseLists.isEmpty())) {
+			return null;
+		}
 		List<Object> distExprnseDates = expenseLists.stream().map(o -> o.get("expenseDate")).distinct().collect(Collectors.toList());
 		List<List<Map<String, Object>>> dateWiseExpenseList = new ArrayList<List<Map<String, Object>>>();
 		for (Object date : distExprnseDates) {
@@ -1443,17 +1444,44 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		for(List<Map<String, Object>> list : headerWiseList) {
 			Map<String, Object> res  = new LinkedHashMap<String, Object>();
 			Object tcHeaderId = list!=null && !list.isEmpty()? list.get(0).get("timecardHeaderId"):null;
+			List<Map<String, Object>> finalList = list!=null && !list.isEmpty()? (List<Map<String, Object>>) list.get(0).get("htgPayCodeDetails") : null;
+			Object laborTotal = finalList != null && !finalList.isEmpty() ? finalList.get(0).get("laborTotal") : null;
+			Object nonLaborTotal = finalList != null && !finalList.isEmpty() ? finalList.get(0).get("nonLaborTotal") : null;
+			Object grandTotal = finalList != null && !finalList.isEmpty() ? finalList.get(0).get("grandTotal") : null;
 			res.put("timecardHeaderId", tcHeaderId);
-			for(Map<String, Object> ls :list) {
-				ls.remove("timecardHeaderId");
-			}
+			res.put("laborTotal", laborTotal);
+			res.put("nonLaborTotal", nonLaborTotal);
+			res.put("grandTotal", grandTotal);
+			if (list!=null && !list.isEmpty()) {
+				for (Map<String, Object> ls : list) {
+					List<Map<String, Object>> htgList = ls != null && !ls.isEmpty() ? (List<Map<String, Object>>) ls.get("htgPayCodeDetails") : null;
+					if(htgList!=null && !htgList.isEmpty()){
+					for (Map<String, Object> htgLs : htgList) {
+						if (htgLs.containsKey("laborTotal")) {
+							htgLs.remove("laborTotal");
+						}
+						if (htgLs.containsKey("nonLaborTotal")) {
+							htgLs.remove("nonLaborTotal");
+						}
+						if (htgLs.containsKey("grandTotal")) {
+							htgLs.remove("grandTotal");
+						}
+					}
+				    }
+					ls.remove("timecardHeaderId");
+				}
+		    }
 			res.put("timecardDayDetails", list);
 			res.put("reimbursementDetails", dateWiseExpenseResults);
 			headerWiseResults.add(res);
 		}
-		
-		result.put("timecardHeaderDetails", headerWiseResults);
-		String outResult = mapper.writeValueAsString(result);
+		if(headerWiseResults!=null && !headerWiseResults.isEmpty()){
+			result.put("timecardHeaderDetails", headerWiseResults);
+		}
+		String outResult = null;
+		if(!result.isEmpty() && result.size()!=0){
+			outResult =	mapper.writeValueAsString(result);
+		}
 		return outResult;
 	}
 
@@ -1704,6 +1732,12 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	@Override
 	public void updateTchOccupationId(Long timecardHeaderId, Integer occupationId) throws Exception {
 		timecardDao.updateTchOccupationId(timecardHeaderId, occupationId);
+	}
+
+	@Override
+	public List<Integer> getTimecardHeaderIdByBatchId(Long batchId)
+	{
+		return timecardDao.getTimecardHeaderIdByBatchId(batchId);
 	}
 
 }

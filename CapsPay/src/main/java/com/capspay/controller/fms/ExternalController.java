@@ -1,5 +1,6 @@
 package com.capspay.controller.fms;
 
+import com.amazonaws.services.s3.model.ObjectMetadata;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.controller.batch.TimecardController;
 import com.capspay.controller.client.ClientCoordinatorController;
@@ -62,7 +63,7 @@ import com.capspay.dto.eor.PerformGtnNewBatchDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.SearchEmployeeDetailsDto;
 import com.capspay.dto.eor.SearchProjectEmployeeDto;
-import com.capspay.dto.eor.SubmitReportDataDto;
+import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.eor.W4FormDto;
 import com.capspay.dto.eor.W9FormDto;
 import com.capspay.dto.gtn.GtnInvoiceGroupTotalsDto;
@@ -83,6 +84,7 @@ import com.capspay.dto.timecard.AutomationInput;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.PayrollInputDto;
+import com.capspay.dto.timecard.TimecardErrorsDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.model.batch.FileInput;
 import com.capspay.model.common.Country;
@@ -105,6 +107,7 @@ import com.capspay.service.client.ClientEmployeeService;
 import com.capspay.service.client.ClientService;
 import com.capspay.service.client.ProjectService;
 import com.capspay.service.common.NoteService;
+import com.capspay.service.eor.EmployeeOnboardingService;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.eor.PreInvoiceAuditService;
 import com.capspay.service.eor.impl.EmployeeType;
@@ -113,6 +116,7 @@ import com.capspay.service.gtn.GtnService;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.projects.ProjectEmployeeService;
 import com.capspay.service.projects.ProjectLocationService;
+import com.capspay.service.redis.RedisService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.service.security.UserService;
 import com.capspay.service.setup.ContractService;
@@ -138,6 +142,7 @@ import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.FileStatusEnum;
+import com.capspay.utils.ParamsEnum;
 import com.capspay.utils.ParamsEnum.ClientCoordinatorOnBoardToStudioParams;
 import com.capspay.utils.ParamsEnum.AddAllLocationAsProjectLocation;
 import com.capspay.utils.ParamsEnum.CalculateTimecardParams;
@@ -163,15 +168,15 @@ import com.capspay.utils.ParamsEnum.getContractExpenseScaleRate;
 import com.capspay.utils.ParamsEnum.getReportsParams;
 import com.capspay.utils.ParamsEnum.pointZerovalidParams;
 import com.capspay.utils.ParamsEnum.tcrFileValidParams;
+import com.capspay.utils.ParamsEnum.HotBudgetExportParams;
 import com.capspay.utils.ResponseList;
 import com.capspay.utils.SourceUtil;
-import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.google.gson.Gson;
 import java.io.File;
-import java.io.IOException;
 import java.math.BigDecimal;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
@@ -422,6 +427,11 @@ public class ExternalController extends ErrorHandlingController {
     @Autowired
     private ClientCoordinatorController clientCoordinatorController;
 
+    @Autowired
+    EmployeeOnboardingService employeeOnboardingService;
+
+    @Autowired
+    RedisService redisService;
 
     @RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -799,7 +809,7 @@ public class ExternalController extends ErrorHandlingController {
                                     eorEmployeeData.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
                                     // Setting Existing source without changing the source CPAY - 1575
                                     eorEmployeeDataDto.setSource(eorEmployeeData.getSource());
-                                    eorEmployeeData.setLoiUserId(eorEmployeeDataDto.getUpdateUser().toString());
+                                    eorEmployeeData.setLoiUpdatedBy(eorEmployeeDataDto.getUpdateUser());
                                     eorEmployeeData.setLastPayrollInputId(lastPayrollInputId);
                                     EorEmployeeDataDto inActiveEorEmployeeDataDto = new EorEmployeeDataDto();
 //									eorEmployeeDataDto.setIsDirectDeposit(eorEmployeeData.getIsDirectDeposit());
@@ -836,7 +846,7 @@ public class ExternalController extends ErrorHandlingController {
                                     eorEmployeeDataDto.getEorEmployeeCorporationDto().setUpdateCount(1);
                                     eorEmployeeDataDto.setUpdateCount(eorEmployeeData.getUpdateCount());
                                     eorEmployeeDataDto.setSource(eorEmployeeData.getSource());
-                                    eorEmployeeDataDto.setLoiUserId(eorEmployeeDataDto.getUpdateUser().toString());
+                                    eorEmployeeDataDto.setLoiUpdatedBy(eorEmployeeDataDto.getUpdateUser());
                                     eorEmployeeDataDto.setDeleted(0);
                                 }
 
@@ -862,8 +872,8 @@ public class ExternalController extends ErrorHandlingController {
                             cal.setTime(DateUtil.parseDate(eorEmployeeDataDto.getIsLOIReceivedDate()));
                             cal.add(Calendar.YEAR, 1);
                             eorEmployeeDataDto.setIsLOIExpiryDate(new SimpleDateFormat("yyyy-MM-dd").format(cal.getTime()));
-                            if (eorEmployeeDataDto.getLoiUserId() == null) {
-                                eorEmployeeDataDto.setLoiUserId(eorEmployeeDataDto.getUpdateUser().toString());
+                            if (eorEmployeeDataDto.getLoiUpdatedBy() == null) {
+                                eorEmployeeDataDto.setLoiUpdatedBy(eorEmployeeDataDto.getUpdateUser());
                             }
                             eorEmployeeDataDto.setLoiUpdateDatetime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()).toString());
                         }
@@ -1524,6 +1534,7 @@ public class ExternalController extends ErrorHandlingController {
             payrollInputData.setPayrollInputSource(source);
             payrollInputData.setPayrollInputType("updateBatchStatus");
             payrollInputData.setPackageTrackingId(packageTrackingId);
+            payrollInputData.setBatchId(batchId);
             payrollInputData.setIsErrored(0);
             payrollInputData.setIsProcessed(0);
             payrollInputData = payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, Integer.parseInt(userId));
@@ -1603,6 +1614,8 @@ public class ExternalController extends ErrorHandlingController {
                 } else {
                     rtnStatus = ApplicationConstants.BatchING_Params_NULL;
                 }
+                payrollInputData.setIsProcessed(1);
+                payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, Integer.parseInt(userId.trim()));
                 return rtnStatus;
             } catch (Exception e) {
                 errorMessage = "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + ExceptionUtils.getStackTrace(e);
@@ -1666,14 +1679,18 @@ public class ExternalController extends ErrorHandlingController {
  			Integer projectId = projectDto.getProjectId();
             if (CommonUtil.nullCheck(projectDto.getDeleted()) == 1) {
                 String isDeletd = ApplicationConstants.EMPTY_STRING;
-                isDeletd = projectService.deleteProject(projectId, projectDto.getUpdateUser());
+                isDeletd = projectService.deleteProject(projectId, projectDto.getUpdateUser(), source);
                 responseListVo.setProjectId(projectId);
                 if ("Deleted".equals(isDeletd)) {
                     userService.deleteProjectUser(projectId, projectDto.getUpdateUser());
                     responseListVo.setIsSuccess(1);
                     responseListVo.setMessage("Project deleted Successfully");
                     payrollInput.setPayrollInputSent(new Gson().toJson(responseListVo));
-                    projectContoller.createOrUpdateProjectFMSOrg(projectId);
+                    try{
+                        projectContoller.createOrUpdateProjectFMSOrg(projectId);
+                    }catch (Exception ex){
+                        commonDao.saveAPILog("saveOrUpdateProject",step,ExceptionUtils.getStackTrace(ex),projectDto.getUpdateUser()+"");
+                    }
                 } else {
                     throw new Exception(isDeletd);
                 }
@@ -1834,6 +1851,7 @@ public class ExternalController extends ErrorHandlingController {
             payrollInput.setIsErrored(0);
             payrollInput.setIsProcessed(1);
         } catch (Exception e) {
+            commonDao.saveAPILog("saveOrUpdateProject", "Exception", "Exception Message : " + ExceptionUtils.getStackTrace(e), projectDto.getUpdateUser()!=null?projectDto.getUpdateUser()+"":null);
             try {
                 responseListVo = mapper.readValue(e.getMessage(), ProjectResponse.class);
             } catch (Exception ex) {
@@ -1998,11 +2016,11 @@ public class ExternalController extends ErrorHandlingController {
         payrollInput.setClientId(clientId);
         payrollInput.setProjectId(projectId);
         payrollInput.setBatchId(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(batchId)) ? null : Long.valueOf(batchId));
-        payrollInput.setSsn(ssn != null ? ssn.length() >9 ? ssn.substring(0, 9) : ssn : null);
+        payrollInput.setSsn(CommonUtil.nullCheck(ssn).isEmpty() ? null : ssn.length() > 9 ? ssn.substring(0, 9) : ssn);
 
         // Saving to Payroll_Input Table
         payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, user);
-        if (source.equalsIgnoreCase("IPCP")) {
+        if ("IPCP".equalsIgnoreCase(source)) {
             if (CommonUtil.nullCheck(batchId).isEmpty() && !CommonUtil.nullCheck(fileKeys).isEmpty()) {
                 Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(fileKeys);
                 FileInput fileInput = new FileInput();
@@ -2031,7 +2049,7 @@ public class ExternalController extends ErrorHandlingController {
             }
             return eorEmpMappingDto;
         } else {
-            eorEmpMappingDto = eorEmployeeService.createEmployee(employeeFormDataDto, payrollInput, ApplicationConstants.EMPTY_STRING);
+            eorEmpMappingDto = employeeOnboardingService.createEmployee(employeeFormDataDto, payrollInput, ApplicationConstants.EMPTY_STRING);
             if (eorEmpMappingDto != null && eorEmpMappingDto.getExceptionMessage() != null && !eorEmpMappingDto.getExceptionMessage().isEmpty()) {
                 payrollInput.setIsErrored(1);
                 payrollInput.setPayrollInputSent(gson.toJson(eorEmpMappingDto));
@@ -2108,12 +2126,12 @@ public class ExternalController extends ErrorHandlingController {
         payrollInput.setClientId(clientId);
         payrollInput.setProjectId(projectId);
         payrollInput.setBatchId(ApplicationConstants.EMPTY_STRING.equals(CommonUtil.nullCheck(batchId)) ? null : Long.valueOf(batchId));
-        payrollInput.setSsn(ssn != null ? ssn.length() >9 ? ssn.substring(0, 9) : ssn : null);
+        payrollInput.setSsn(CommonUtil.nullCheck(ssn).isEmpty() ? null : ssn.length() > 9 ? ssn.substring(0, 9) : ssn);
         payrollInput.setEorEmployeeId(eorEmployeeId);
         payrollInput.setEorEmployeeMasterId(eorEmployeeMasterId);
         // Saving to Payroll_Input Table
         payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, user);
-        if (source.equalsIgnoreCase("IPCP") || payrollInputType.equalsIgnoreCase("DD_BY_FORM")) {
+        if ("IPCP".equalsIgnoreCase(source) || "DD_BY_FORM".equalsIgnoreCase(payrollInputType)) {
             if (CommonUtil.nullCheck(batchId).isEmpty() && !CommonUtil.nullCheck(fileKeys).isEmpty()) {
                 Integer fileInputId = batchDao.getFileInputIdByFileReferenceId(fileKeys);
                 FileInput fileInput = new FileInput();
@@ -2143,7 +2161,7 @@ public class ExternalController extends ErrorHandlingController {
             return eorEmpMappingDto;
         } else {
             // Updating Employee apart from source IPCP
-            eorEmpMappingDto = eorEmployeeService.updateEmployee(employeeFormDataDto, payrollInput);
+            eorEmpMappingDto = employeeOnboardingService.updateEmployee(employeeFormDataDto, payrollInput);
             if (eorEmpMappingDto != null && eorEmpMappingDto.getExceptionMessage() != null && !eorEmpMappingDto.getExceptionMessage().isEmpty()) {
                 payrollInput.setIsErrored(1);
                 payrollInput.setPayrollInputSent(mapper.writeValueAsString(eorEmpMappingDto));
@@ -2429,6 +2447,7 @@ public class ExternalController extends ErrorHandlingController {
                             pld.setUpdateCount(updateCount);
                             update = true;
                         }
+                        pld.setSource(source);
                     }
                     Integer projectLocationId2 = CommonUtil.nullCheck(pld.getProjectLocationId());
 
@@ -2436,6 +2455,9 @@ public class ExternalController extends ErrorHandlingController {
                         commonDao.saveAPILog(methodName, step, "Duplicate Zip found" + pld.getLocationId(), pld.getUpdateUser().toString());
                         throw new Exception("Location already exists");
                     } else if (pld.getDeleted() == 1) {
+                        if(!"CapsPayOne".equalsIgnoreCase(source)){
+                            throw new Exception("This work location is associated with a project created by FPS, it can be deleted via FPS or contact system support");
+                        }
                         if (CommonUtil.nullCheck(pld.getProjectLocationId()) > 0) {
                             Integer isProjectLocationInUse = projectLocationDao.IsProjectLocationInUse(pld.getProjectLocationId(), projectLocationDtoList.getIsExternalUser());
                             if (CommonUtil.nullCheck(isProjectLocationInUse) == 1) {
@@ -3061,9 +3083,14 @@ public class ExternalController extends ErrorHandlingController {
         } catch (Exception e) {
             Map<String, Object> timecardResponse = new HashMap<String, Object>();
             timecardResponse.put("isSuccess", 0);
-            timecardResponse.put("message", "Timecard creation failed due to " + e.getMessage());
+            timecardResponse.put("message", "Timecard creation failed.");
             responses.add(timecardResponse);
-            payrollInput.setException(ExceptionUtils.getStackTrace(e));
+            payrollInput.setPayrollInputSent(mapper.writeValueAsString(responses));
+            if("".equalsIgnoreCase(timecardCreationDto.getSpExceptionErrors())){
+                payrollInput.setException(ExceptionUtils.getStackTrace(e));
+            }else{
+                payrollInput.setException(timecardCreationDto.getSpExceptionErrors());
+            }
             payrollInput.setIsErrored(1);
             payrollInput.setIsProcessed(0);
         }
@@ -3115,7 +3142,12 @@ public class ExternalController extends ErrorHandlingController {
             timecardResponse.put("isSuccess", 0);
             timecardResponse.put("message", "Timecard update failed");
             responses.add(timecardResponse);
-            payrollInput.setException(ExceptionUtils.getStackTrace(e));
+            payrollInput.setPayrollInputSent(mapper.writeValueAsString(responses));
+            if("".equalsIgnoreCase(timecardCreationDto.getSpExceptionErrors())){
+                payrollInput.setException(ExceptionUtils.getStackTrace(e));
+            }else{
+                payrollInput.setException(timecardCreationDto.getSpExceptionErrors());
+            }
             payrollInput.setIsErrored(1);
             payrollInput.setIsProcessed(0);
 
@@ -3467,12 +3499,16 @@ public class ExternalController extends ErrorHandlingController {
             }
 
             String details = null;
+            TimecardErrorsDto timecardMessage = redisService.getCachedKey("fpsTimecardMessages",timecardHeaderId.intValue(),TimecardErrorsDto.class);
             details = timecardService.getTimcardDetails(batchId, timecardHeaderId);
-            if (details.isEmpty()) {
+            if (details==null || details.isEmpty()) {
                 throw new Exception("No Timecard Details found for this combination");
             }
             timecardDetailsResponseDto.put("isSuccess", 1);
             timecardDetailsResponseDto.put("timecardDetails", details);
+            if(timecardMessage!=null && !"".equals(timecardMessage.getWarnings())){
+                timecardDetailsResponseDto.put("warnings",timecardMessage.getWarnings());
+            }
             timecardDetailsResponseDto.put("message", "Timecard Details retrieved successfully");
 
         } catch (Exception e) {
@@ -3665,6 +3701,7 @@ public class ExternalController extends ErrorHandlingController {
             tch.setUnionLocalId(unionLocalId);
             tch.setWorkStartDate(workStartDate);
             tch.setUpdateUser(updateUser);
+            tch.setStartOfWeek(workStartDate);
 
             crewTimeCardHtgDetails = crewTimecardService.getContractAndScheduleInformation(tch, true);
             List<Map<String, Object>> responseHireLocations = new ArrayList<Map<String, Object>>();
@@ -3814,7 +3851,7 @@ public class ExternalController extends ErrorHandlingController {
                 throw new Exception("Invalid source");
             }
             contractType = projectDao.getContractTypeByProjectId(projectId);
-            workStatusComboList = workStatusService.getWorkStatusComboListByUnionId(contractType, CommonUtil.nullCheck(unionId), 1);
+            workStatusComboList = workStatusService.getWorkStatusComboListByUnionId(contractType, CommonUtil.nullCheck(unionId), 0);
             if (workStatusComboList != null && workStatusComboList.size() > 0) {
                 //workStatuses = workStatusComboList.stream().map(p -> p.getWorkStatusDescription()).collect(Collectors.toList());
                 workStatusComboList.stream().forEach(p -> {
@@ -3925,6 +3962,7 @@ public class ExternalController extends ErrorHandlingController {
             tch.setWorkStartDate(workStartDate);
             tch.setUpdateUser(updateUser);
             tch.setHireLocationId(hireLocationId);
+            tch.setStartOfWeek(workStartDate);
 
             crewTimeCardHtgDetails = crewTimecardService.getContractAndScheduleInformation(tch, false);
             if (tch.getMessageList() != null && tch.getMessageList().size() > 0) {
@@ -4113,40 +4151,58 @@ public class ExternalController extends ErrorHandlingController {
                     timecardResponse = new HashMap<String, Object>();
                     Long tchId = timecardHeaderDto.getTimecardHeaderId() != null ? (long) timecardHeaderDto.getTimecardHeaderId() : 0;
                     String errorMessages = timecardHeaderDto.getErrorMessage() != null ? timecardHeaderDto.getErrorMessage().toString() : null;
-                    //fringeErrorList = fringeService.getTimecardMessagesList(Math.toIntExact(tchId));
-                    Boolean isSuccess = CommonUtil.nullCheck(timecardHeaderDto.getIsSucces()) == 0 ? false : true;
+                    Boolean isSuccess = true;
+
+                    if(CommonUtil.nullCheck(timecardHeaderDto.getIsSucces()) == 0 || CommonUtil.nullCheck(timecardHeaderDto.getIsCalcError())  == 1){
+                        isSuccess = false;
+                    }
                     if (!timecardHeaderDto.getMessageList().isEmpty()) {
                         for (MessageDto messages : timecardHeaderDto.getMessageList()) {
                             String warningMessage = messages.getMessage();
                             htgWarningMessageList.add(warningMessage);
                         }
                     }
-                    if (CommonUtil.nullCheck(timecardHeaderDto.getIsMinWageError()) != 0 && timecardHeaderDto.getIsMinWageError() == 1) {
+                    if (CommonUtil.nullCheck(timecardHeaderDto.getIsMinWageError()) != 0 && CommonUtil.nullCheck(timecardHeaderDto.getIsMinWageError()) == 1) {
                         String minWageMessage = "MINIMUM WAGE RATES MAY NOT MEET GUIDELINES (SUCH RATES DIFFER BASED ON EMPLOYER SIZE AND SPECIFIC WORK LOCATION). IT IS THE COMMON LAW EMPLOYERS RESPONSIBILITY TO ENSURE APPROPRIATE MINIMUM WAGE RATES ARE PAID." + "\n" +
                                 "PLEASE CONTACT CAPS DIRECTLY SHOULD YOU NEED ANY MODIFICATIONS. PROCEEDING WITH THE DEFAULT RATE ASSUMES THE COMMON LAW EMPLOYERS ACKNOWLEDGEMENT AND LIABILITY.";
                         htgWarningMessageList.add(minWageMessage);
                     }
-                     if (CommonUtil.nullCheck(timecardHeaderDto.getIsExemptWageError()) != 0 && timecardHeaderDto.getIsExemptWageError() == 1) {
+                     if (CommonUtil.nullCheck(timecardHeaderDto.getIsExemptWageError()) != 0 && CommonUtil.nullCheck(timecardHeaderDto.getIsExemptWageError()) == 1) {
                         String exemptWageMessage = "THE PROVIDED RATE MAY NOT MEET REQUIREMENTS FOR EXEMPT POSITIONS (SUCH MINIMUMS DIFFER BASED ON EMPLOYER WORK LOCATION AND OTHER FACTORS). IT IS THE COMMON LAW EMPLOYERS RESPONSIBILITY TO ENSURE APPROPRIATE MINIMUM RATES ARE PAID FOR EXEMPT POSITIONS." + "\n" +
                                 "PLEASE CONTACT CAPS DIRECTLY SHOULD YOU NEED ANY MODIFICATIONS. PROCEEDING WITH THE PROVIDED RATE ASSUMES THE COMMON LAW EMPLOYERS ACKNOWLEDGEMENT AND LIABILITY.";
                         htgWarningMessageList.add(exemptWageMessage);
                     }
-                    /*if (fringeErrorList != null && !fringeErrorList.isEmpty()) {
+                    List<TimeCardMessageDto> fringeErrorList = fringeService.getTimecardMessagesList(Math.toIntExact(tchId));
+                    if (fringeErrorList != null && !fringeErrorList.isEmpty()) {
                         for (TimeCardMessageDto fringeError : fringeErrorList) {
-                            htgWarningMessageList.add(fringeError.getComputeMessage());
+                            if(fringeError.getProcessType().equalsIgnoreCase("FRINGE") && fringeError.getComputeMessage()!=null && !fringeError.getComputeMessage().isEmpty()){
+                                htgWarningMessageList.add(fringeError.getComputeMessage());
+                            }
                         }
-                    }*/
+                    }
 
-                    timecardResponse.put("isSuccess", isSuccess ? 1 : 0);
-                    timecardResponse.put("message", isSuccess ? "Timecard computed successfully." : "Error in saving timecards. Please contact capspay support!");
-                    timecardResponse.put("timecardHeaderId", tchId == 0 ? null : tchId);
+
                     String newline = System.getProperty("line.separator");
+                    String warning = "";
                     if (!CollectionUtils.isEmpty(htgWarningMessageList)) {
-                        String warning = "";
                         for (String warnMessage : htgWarningMessageList) {
                             warning += warnMessage + newline;
-                            timecardResponse.put("warning", warning);
                         }
+                    }
+                    timecardResponse.put("isSuccess", isSuccess ? 1 : 0);
+                    timecardResponse.put("timecardHeaderId", tchId == 0 ? null : tchId);
+                    timecardResponse.put("message", isSuccess ? "Timecard computed successfully." : warning);
+                    if(isSuccess && !"".equals(CommonUtil.nullCheck(warning))){
+                        timecardResponse.put("warning",warning);
+                    }
+                    if(!isSuccess) {
+                        Map<Integer, TimecardErrorsDto> timecardMessagesMap = new HashMap<>();
+                        TimecardErrorsDto timecardErrorsDto = new TimecardErrorsDto();
+                        timecardErrorsDto.setWarnings(warning);
+                        if(redisService.getCachedEntity("fpsTimecardMessages", TimecardErrorsDto.class)==null){
+                            redisService.addEntityInCache("fpsTimecardMessages", timecardMessagesMap);
+                        }
+                        redisService.addKeyInCache("fpsTimecardMessages", tchId.intValue(), timecardErrorsDto);
                     }
                     timecardResponses.add(timecardResponse);
                     payrollInput.setPayrollInputSent(mapper.writeValueAsString(timecardResponses));
@@ -4167,7 +4223,11 @@ public class ExternalController extends ErrorHandlingController {
         } catch (Exception e) {
             timecardResponse = new HashMap<String, Object>();
             timecardResponse.put("isSuccess", 0);
-            timecardResponse.put("message", "Timecard calculation failed because " + (e.getMessage().toLowerCase().contains("exception") ? "of Internal Server Error" : e.getMessage()));
+            if("You must enter a Crew Call Time on the Batch screen if there is NDB".equalsIgnoreCase(e.getMessage())){
+                timecardResponse.put("message", e.getMessage());
+            }else{
+                timecardResponse.put("message", "Timecard calculation failed because " + (e.getMessage().toLowerCase().contains("exception") ? "of Internal Server Error" : e.getMessage()));
+            }
             timecardResponses.add(timecardResponse);
             payrollInput.setIsErrored(1);
             payrollInput.setIsProcessed(0);
@@ -4338,7 +4398,12 @@ public class ExternalController extends ErrorHandlingController {
             File report = submitReportService.displayReport(results.get("reportName"), updateUser,null,null,null, responses, EMPTY_STRING);
             path = report.getPath();
             reportName = report.getName();
-            ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName);
+            ObjectMetadata metadata = new ObjectMetadata();
+            metadata.setContentType("application/pdf"); // Set Content-Type
+            metadata.addUserMetadata("fileName", reportName);
+            metadata.addUserMetadata("description", "Batch Entry Audit Report");
+            metadata.addUserMetadata("batchId", batchId.toString());
+            ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName,metadata);
             if (s3ResponseMap != null) {
                 Map<String, String> s3Response = s3ResponseMap.getBody();
                 if (s3Response != null) {
@@ -4413,7 +4478,12 @@ public class ExternalController extends ErrorHandlingController {
             File report = submitReportService.displayReport(results.get("reportName"), updateUser,null,null,null, responses, EMPTY_STRING);
             path = report.getPath();
             reportName = report.getName();
-            ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName);
+            ObjectMetadata metadata = new ObjectMetadata();
+            metadata.setContentType("application/pdf"); // Set Content-Type
+            metadata.addUserMetadata("fileName", reportName);
+            metadata.addUserMetadata("description", "Timecard Report");
+            metadata.addUserMetadata("batchId",batchId.toString());
+            ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName, metadata);
             if (s3ResponseMap != null) {
                 Map<String, String> s3Response = s3ResponseMap.getBody();
                 if (s3Response != null) {
@@ -4445,45 +4515,83 @@ public class ExternalController extends ErrorHandlingController {
 
             String path = "";
             String reportName = "";
-
-            String source = params.get("source").toString();
-            Integer updateUser = Integer.parseInt(params.get("updateUser").toString());
-
+            Long batchId= null;
+            String timecardHeaderId;
+            String source;
+            Integer userId;
             Map<String, String> requestParams = new LinkedHashMap<>();
 
             RequestAttributes requestAttributes = RequestContextHolder.getRequestAttributes();
             HttpServletResponse responses = ((ServletRequestAttributes) requestAttributes).getResponse();
 
             // Serialize the params map to a JSON string
-            ObjectMapper objectMapper = new ObjectMapper();
-            String jsonParams = objectMapper.writeValueAsString(params);
-
-            requestParams.put("tcJson", jsonParams);
-            requestParams.put("only_flagged", "0");
-            requestParams.put("only_having_notes", "0");
-            requestParams.put("reportName", ApplicationConstants.TC_MULTIPLE_BATCHES_REPORTNAME);
-            Map<String, String> results = timecardService.generateTcReport(requestParams);
-            File report = submitReportService.displayReport(results.get("reportName"), updateUser, null,null,null,responses, EMPTY_STRING);
-            if (report != null){
-                path = report.getPath();
-                reportName = report.getName();
-                ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName);
-                if (s3ResponseMap != null) {
-                    Map<String, String> s3Response = s3ResponseMap.getBody();
-                    if (s3Response != null) {
-                        if ("".equals(s3Response.get("errorMessage"))) {
-                            response.put("isSuccess", 1);
-                            response.put("preSignedURL", s3Response.get("preSignedURL"));
-                            response.put("expTimeSeconds", s3Response.get("expTimeSeconds"));
-                        } else {
-                            response.put("isSuccess", 0);
-                            response.put("message", "Internal Server Error");
-                        }
-                    }
+            try {
+                if(params.get(tcrFileValidParams.timecardHeaderId.toString()) != null && params.get(tcrFileValidParams.timecardHeaderId.toString())!="") {
+                    timecardHeaderId = params.get(tcrFileValidParams.timecardHeaderId.toString()).toString();
+                }else{
+                    timecardHeaderId = null;
                 }
-            }else{
-                response.put("isSuccess", 0);
-                response.put("message", "No data available for this batch");
+                userId = (Integer) params.get(tcrFileValidParams.userId.toString());
+                source = params.get(tcrFileValidParams.source.toString()).toString();
+                batchId = Long.valueOf(params.get(tcrFileValidParams.batchId.toString()).toString());
+            } catch (Exception e) {
+                throw CommonUtil.invalidParams;
+            }
+            if ( CommonUtil.nullCheck(userId) == 0
+                    || "".equals(CommonUtil.nullCheck(source))) {
+                throw CommonUtil.invalidParams;
+            }
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid Source");
+            }
+            if (userService.isExternalUser(userId, null, null) == 0) {
+                throw new Exception("Invalid User");
+            }
+            List<Integer> timecardHeaderIds = timecardService.getTimecardHeaderIdByBatchId(batchId);
+            if(timecardHeaderIds==null || timecardHeaderIds.isEmpty()){
+                throw new Exception(CommonUtil.invalidParams.getMessage());
+            }else {
+                if(timecardHeaderId==null || timecardHeaderIds.contains(Integer.valueOf(timecardHeaderId))){
+                    requestParams.put("batch_key",params.get("batchId").toString());
+                    requestParams.put("header_key", timecardHeaderId);
+                    requestParams.put("only_flagged", "0");
+                    requestParams.put("only_having_notes", "0");
+                    requestParams.put("reportName", ApplicationConstants.tcReportName);
+                    Map<String, String> results = timecardService.generateTcReport(requestParams);
+                    File report = submitReportService.displayReport(results.get("reportName"), userId, null,null,null,responses, EMPTY_STRING);
+                    if (report != null){
+                        path = report.getPath();
+                        reportName = report.getName();
+                        ObjectMetadata metadata = new ObjectMetadata();
+                        metadata.setContentType("application/pdf"); // Set Content-Type
+                        metadata.addUserMetadata("fileName", reportName);
+                        metadata.addUserMetadata("description", "Timecard Report");
+                        if(timecardHeaderId==null){
+                            metadata.addUserMetadata("batchId",  batchId.toString());
+                        }else{
+                            metadata.addUserMetadata("timecardHeaderId", timecardHeaderId);
+                        }
+                        ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName, metadata);
+                        if (s3ResponseMap != null) {
+                            Map<String, String> s3Response = s3ResponseMap.getBody();
+                            if (s3Response != null) {
+                                if ("".equals(s3Response.get("errorMessage"))) {
+                                    response.put("isSuccess", 1);
+                                    response.put("preSignedURL", s3Response.get("preSignedURL"));
+                                    response.put("expTimeSeconds", s3Response.get("expTimeSeconds"));
+                                } else {
+                                    response.put("isSuccess", 0);
+                                    response.put("message", INTERNAL_ERROR);
+                                }
+                            }
+                        }
+                    }else{
+                        response.put("isSuccess", 0);
+                        response.put("message", "Report is not available");
+                    }
+                }else{
+                    throw new Exception(CommonUtil.invalidParams.getMessage());
+                }
             }
 
         } catch (Exception e) {
@@ -4633,7 +4741,12 @@ public class ExternalController extends ErrorHandlingController {
             if (report !=null) {
                 path = report.getPath();
                 reportName = report.getName();
-                ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName);
+                ObjectMetadata metadata = new ObjectMetadata();
+                metadata.setContentType("text/csv"); // Set Content-Type
+                metadata.addUserMetadata("fileName", reportName);
+                metadata.addUserMetadata("description", "Point Zero Report");
+                metadata.addUserMetadata("batchId", batchId.toString());
+                ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(path, reportName, metadata);
                 if (s3ResponseMap != null) {
                     Map<String, String> s3Response = s3ResponseMap.getBody();
                     if (s3Response != null) {
@@ -5200,7 +5313,7 @@ public class ExternalController extends ErrorHandlingController {
             if (projectDetails == null || ((Integer) projectDetails.get("isActive") == 0)) {
                 throw new Exception("Invalid Project");
             }
-            projectLocationService.addAllLocationAsProjectLocation(projectId, updateUser);
+            projectLocationService.addAllLocationAsProjectLocation(projectId, updateUser, source);
             response.put("isSuccess", 1);
             response.put("message", "Locations added successfully ");
             payrollInput.setIsProcessed(1);
@@ -5230,19 +5343,19 @@ public class ExternalController extends ErrorHandlingController {
         try {
             validateInputParams(locationParams, valEnums);
 
-            try {
-                if(locationParams.get(GetAllLocationsByParams.filter.toString()) != null){
-                    filter = locationParams.get(GetAllLocationsByParams.filter.toString()).toString();
+                try {
+                    if(locationParams.get(GetAllLocationsByParams.filter.toString()) != null){
+                        filter = locationParams.get(GetAllLocationsByParams.filter.toString()).toString();
+                    }
+                    if(locationParams.get(GetAllLocationsByParams.rowCount.toString()) != null){
+                        rowCount = ((Integer) locationParams.get(GetAllLocationsByParams.rowCount.toString()));
+                    }
+                    if(locationParams.get(GetAllLocationsByParams.startIndex.toString()) != null){
+                        startIndex = ((Integer) locationParams.get(GetAllLocationsByParams.startIndex.toString()));
+                    }
+                } catch (Exception e) {
+                    throw new Exception("Invalid request parameters");
                 }
-                if(locationParams.get(GetAllLocationsByParams.rowCount.toString()) != null){
-                    rowCount = ((Integer) locationParams.get(GetAllLocationsByParams.rowCount.toString()));
-                }
-                if(locationParams.get(GetAllLocationsByParams.startIndex.toString()) != null){
-                    startIndex = ((Integer) locationParams.get(GetAllLocationsByParams.startIndex.toString()));
-                }
-            } catch (Exception e) {
-                throw new Exception("Invalid request parameters");
-            }
 
             if (CommonUtil.nullCheck(rowCount) < 0 || CommonUtil.nullCheck(startIndex) < 0) {
                 throw new Exception("negative numbers are not allowed");
@@ -5253,9 +5366,15 @@ public class ExternalController extends ErrorHandlingController {
             if (resultLocations.isEmpty()) {
                 throw new Exception("No Location found for this combination");
             }
+            Integer totalCount = (Integer) resultLocations.get(0).get("totalCount");
+            for (Map<String, Object> location : resultLocations) {
+                if(location.containsKey("totalCount")) {
+                    location.remove("totalCount");
+                }
+            }
             locationResponse.put("isSuccess", 1);
             locationResponse.put("Locations", resultLocations);
-            locationResponse.put("totalCount",resultLocations.size());
+            locationResponse.put("totalCount",totalCount);
             locationResponse.put("message", "Location list retrieved successfully ");
         } catch (Exception e) {
             locationResponse.put("isSuccess", 0);
@@ -5300,9 +5419,15 @@ public class ExternalController extends ErrorHandlingController {
             if (resultUnions.isEmpty()) {
                 throw new Exception("No Union found for this combination");
             }
+            Integer totalCount = (Integer) resultUnions.get(0).get("totalCount");
+            for (Map<String, Object> union : resultUnions) {
+                if(union.containsKey("totalCount")) {
+                    union.remove("totalCount");
+                }
+            }
             unionResponse.put("isSuccess", 1);
             unionResponse.put("Unions", resultUnions);
-            unionResponse.put("totalCount", resultUnions.size());
+            unionResponse.put("totalCount", totalCount);
             unionResponse.put("message", "Union list retrieved successfully ");
         } catch (Exception e) {
             unionResponse.put("isSuccess", 0);
@@ -5377,7 +5502,7 @@ public class ExternalController extends ErrorHandlingController {
         List<ExternalRequestDto> invalidSsnRecords = new ArrayList<>();
         List<ExternalRequestDto> payrollInputInfo = new ArrayList<>();
         try {
-            payrollInputInfo = eorEmployeeService.getPayrollInputInformationByTrackingId(batchId, packageTrackingId);
+            payrollInputInfo = employeeOnboardingService.getPayrollInputInformationByTrackingId(batchId, packageTrackingId);
             if (payrollInputInfo != null && !payrollInputInfo.isEmpty()) {
                 // Separate valid SSN records and invalid SSN records
                 for (ExternalRequestDto dto : payrollInputInfo) {
@@ -5533,4 +5658,105 @@ public class ExternalController extends ErrorHandlingController {
         }
         return response;
 	}
+
+    @RequestMapping(value = "/externalController/getHotBudgetExportReport", method = RequestMethod.POST, headers = "Accept=application/json")
+    @ResponseBody
+    public Map<String, Object> getHotBudgetExportReport(@RequestBody Map<String, Object> params) throws Exception {
+        Map<String, Object> response = new LinkedHashMap<>();
+        try {
+            // Validate input parameters
+            HotBudgetExportParams[] validParams = HotBudgetExportParams.values();
+            validateInputParams(params, validParams);
+
+            String reportName = "";
+            String batchId;
+            String invoiceNumber;
+            String invoiceGroupId;
+            String reportFormat = (String) params.get("reportFormat");
+            String source;
+            String userId;
+            try {
+                userId = params.get(HotBudgetExportParams.userId.toString()).toString();
+                source = params.get(HotBudgetExportParams.source.toString()).toString();
+                if(params.get(HotBudgetExportParams.batchId.toString()) != null) {
+                    batchId = params.get(HotBudgetExportParams.batchId.toString()).toString();
+                }else{
+                    batchId = null;
+                }
+                if(params.get(HotBudgetExportParams.invoiceNumber.toString()) != null) {
+                    invoiceNumber = params.get(HotBudgetExportParams.invoiceNumber.toString()).toString();
+                }else{
+                    invoiceNumber = null;
+                }
+                if(params.get(HotBudgetExportParams.invoiceGroupId.toString()) != null) {
+                    invoiceGroupId = params.get(HotBudgetExportParams.invoiceGroupId.toString()).toString();
+                }else{
+                    invoiceGroupId = null;
+                }
+
+            } catch (Exception e) {
+                throw CommonUtil.invalidParams;
+            }
+            if ("".equals(CommonUtil.nullCheck(userId))
+                    || "".equals(CommonUtil.nullCheck(source))) {
+                throw CommonUtil.invalidParams;
+            }
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid Source");
+            }
+            if (userService.isExternalUser(Integer.valueOf(userId), null, null) == 0) {
+                throw new Exception("Invalid User");
+            }
+
+            if ("".equalsIgnoreCase(CommonUtil.nullCheck(batchId)) && "".equalsIgnoreCase(CommonUtil.nullCheck(invoiceGroupId))
+                    && "".equalsIgnoreCase(CommonUtil.nullCheck(invoiceNumber))) {
+                throw CommonUtil.invalidParams;
+            }
+
+            RequestAttributes requestAttributes = RequestContextHolder.getRequestAttributes();
+            HttpServletResponse responses = ((ServletRequestAttributes) requestAttributes).getResponse();
+
+            LinkedHashMap<String, String> parameterMap = new LinkedHashMap<>();
+            parameterMap.put("p_Batch", batchId);
+            parameterMap.put("pInvoice", invoiceNumber);
+            parameterMap.put("pInvoice_Group", invoiceGroupId);
+            parameterMap.put("pRptFmt", reportFormat);
+            parameterMap.put("pUserId", userId);
+            parameterMap.put("reportId", String.valueOf(1139));
+            parameterMap.put("exportDirectory" , "/var/export_dir");
+            parameterMap.put("isAutomated", "true");
+            Map<String, String> result = submitReportService.buildReport(parameterMap);
+            if (result !=null) {
+                reportName = result.get("reportName");
+                String fileName = reportName;
+                String filePath = environment.getProperty("FILESERVER_TMPPATH")+fileName;
+                ObjectMetadata metadata = new ObjectMetadata();
+                metadata.setContentType("text/csv"); // Set Content-Type
+                metadata.addUserMetadata("fileName", reportName);
+                metadata.addUserMetadata("description", "Hot Budget Export Report");
+                ResponseEntity<Map<String, String>> s3ResponseMap = s3Service.sendtoS3(filePath, fileName, metadata);
+                if (s3ResponseMap != null) {
+                    Map<String, String> s3Response = s3ResponseMap.getBody();
+                    if (s3Response != null) {
+                        if ("".equals(s3Response.get("errorMessage"))) {
+                            response.put("isSuccess", 1);
+                            response.put("preSignedURL", s3Response.get("preSignedURL"));
+                            response.put("expTimeSeconds", s3Response.get("expTimeSeconds"));
+                        } else {
+                            response.put("isSuccess", 0);
+                            response.put("message", "Internal Server Error");
+                        }
+                    }
+                }
+            } else {
+                response.put("isSuccess", 0);
+                response.put("message", "No data available");
+            }
+
+        } catch (Exception e) {
+            response.put("isSuccess", 0);
+            response.put("Message", e.getMessage() == null ? "Reference Id not found for this combination" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+        }
+        return response;
+    }
 }

@@ -317,6 +317,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			me.lookupReference('updateButton').disable();
 			me.lookupReference('deleteButton').disable();
 			me.lookupReference('saveAsNewButton').disable();
+			me.lookupReference('retainHourcardButton').disable();
+			me.lookupReference('removeHourcardButton').disable();
 			if (hourcardDetail.totalGross < 0) {
 				me.lookupReference('recalculateFringeButton').disable();
 			}
@@ -1284,7 +1286,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.lookupReference('totalGrossAmount').setValue(total.toFixed(2));
 		var paidGross = me.lookupReference('paidGrossField').getValue();
 		if (paidGross != null && parseFloat(paidGross) > 0 && isDeletedFlow != true && paidGross == total.toFixed(2)) {
-			// me.calcGrossforLine(false);
+			//me.calcGrossforLine(false);
 		}
 	},
 

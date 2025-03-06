@@ -256,5 +256,8 @@ Ext.define('CapsPay.model.project.Batches', {
 	},{
 		name : 'isPaySheetPerTimecard',
 		type : 'int'
+	}, {
+		name : 'invoiceNum',
+		type : 'int'
 	}]
 });

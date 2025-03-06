@@ -253,6 +253,13 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 
 			}
 
+			if (projectDto.getDeleted() == 1) {
+				Integer isFPSProject = projectDao.isFPSProject(projectDto.getProjectId());
+				if (isFPSProject != null && isFPSProject.compareTo(1) == 0) {
+					throw new Exception("This project was created by FPS, it can be deleted via FPS");
+				}
+			}
+
 			if(project.getProjectId() == null
 					|| projectDto.getProjectOrgId()==null
 					||!projectDto.getProjectName().equalsIgnoreCase(project.getProjectName())) {
@@ -467,6 +474,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					projectLocationDto.setUpdateDatetime(new Date());
 					projectLocationDto.setDeleted(0);
 					projectLocationDto.setIsProjectForm(1);
+					projectLocationDto.setSource(projectDto.getSource());
 					if (!projectLocationDto.getCountry().equalsIgnoreCase("US")) {
 						throw new Exception("Project Location 1 ERROR");
 					} else {
@@ -515,6 +523,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					projectLocationDto.setUpdateDatetime(new Date());
 					projectLocationDto.setDeleted(0);
 					projectLocationDto.setIsProjectForm(2);
+					projectLocationDto.setSource(projectDto.getSource());
 					if (!projectLocationDto.getCountry().equalsIgnoreCase("US")) {
 						throw new Exception("Project Location 2 ERROR");
 					} else {
@@ -562,6 +571,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					projectLocationDto.setUpdateDatetime(new Date());
 					projectLocationDto.setDeleted(0);
 					projectLocationDto.setIsProjectForm(3);
+					projectLocationDto.setSource(projectDto.getSource());
 					if (!projectLocationDto.getCountry().equalsIgnoreCase("US")) {
 						throw new Exception("Project Location 3 ERROR");
 					} else {
@@ -610,6 +620,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					projectLocationDto.setUpdateDatetime(new Date());
 					projectLocationDto.setDeleted(0);
 					projectLocationDto.setIsProjectForm(4);
+					projectLocationDto.setSource(projectDto.getSource());
 					if (!projectLocationDto.getCountry().equalsIgnoreCase("US")) {
 						throw new Exception("Project Location 4 ERROR");
 					} else {
@@ -1048,19 +1059,31 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				}
 			}
 			//estimate wrap date validation
-			if (!"".equals(CommonUtil.nullCheck(projectDto.getEstimatedWrapDate() + ""))) {
+			if (projectDto.getEstimatedWrapDate()!=null) {
 				try {
-					DateUtil.parseDate(projectDto.getEstimatedWrapDate());
+				String date=DateUtil.getFormatDate(DateUtil.parseDate(projectDto.getEstimatedWrapDate()));
+				if(!date.equals(projectDto.getEstimatedWrapDate())){
+					message += message.length() > 0 ? " | " :  " Invalid Estimated Wrap Date format";
+					return message;
+				}
 				} catch (Exception e) {
-					message += message.length() > 0 ? " | " : "" + " Invalid Estimated Wrap Date format";
+					message += message.length() > 0 ? " | " :  " Invalid Estimated Wrap Date format";
 					return message;
 				}
 
-			} else if ("".equals(CommonUtil.nullCheck(projectDto.getEstimatedWrapDate() + ""))) {
-				Calendar cal = Calendar.getInstance();
-				cal.add(Calendar.MONTH, 6);
-				Date projectWrapDate = cal.getTime();
-				projectDto.setEstimatedWrapDate(projectWrapDate + "");
+			}
+			if (projectDto.getStartDate()!=null) {
+				try {
+					String date=DateUtil.getFormatDate(DateUtil.parseDate(projectDto.getStartDate()));
+					if(!date.equals(projectDto.getStartDate())){
+						message += message.length() > 0 ? " | " :  " Invalid Start Date format";
+						return message;
+					}
+				} catch (Exception e) {
+					message += message.length() > 0 ? " | " :  " Invalid Start Date format";
+					return message;
+				}
+
 			}
 			if (projectDto.getProjectId() == null && projectDto.getIsActive() == 0) {
 				message += message.length() > 0 ? " | " : "" + "Can not create Inactive Project";
@@ -1316,6 +1339,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 
 	@Override
 	public List<ProjectCoordinatorResponse> saveOrUpdateProjectUser(List<SecurityUserDto> projectCoordinatorList) throws Exception {
+		logger.info("ProjectServiceImpl --> saveOrUpdateProjectUser - Entered for project id : "+projectCoordinatorList.get(0).getProjectId());
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		commonDao.saveAPILog(methodName,"saveCoord","ProjectServiceImpl --> saveOrUpdateProjectUser - Entered for project id : "+projectCoordinatorList.get(0).getProjectId(),projectCoordinatorList.get(0).getUpdateUser()+"");
 		List<ProjectCoordinatorResponse> responseListVo = new ArrayList<ProjectCoordinatorResponse>();
 		Integer projectUserCount = projectDao.getProjectUserCount(projectCoordinatorList.get(0).getProjectId());
 		projectUserCount += 1;
@@ -1348,6 +1374,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			}
 		}
 		for (SecurityUserDto projectUser : projectCoordinatorList) {
+			commonDao.saveAPILog(methodName,"saveCoord","Looping coord for email : "+projectUser.getEmail(),projectUser.getUpdateUser()+"");
 			ProjectCoordinatorResponse responseVo = new ProjectCoordinatorResponse();
 			String userId= null;
 			Integer securityUserId = null;
@@ -1488,6 +1515,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				responseVo.setMessage(e.getMessage());
 				responseVo.setEmail(projectUser.getEmail());
 				responseListVo.add(responseVo);
+				commonDao.saveAPILog(methodName,"failed saving coord", "Email :" + projectUser.getEmail() + "failed to save because " + ExceptionUtils.getStackTrace(e),projectUser.getUpdateUser()+"");
 			}
 		}
 		return responseListVo;
@@ -1525,7 +1553,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	}
 	
 	@Override
-	public String deleteProject(Integer projectId, Integer updateUser) throws Exception {
+	public String deleteProject(Integer projectId, Integer updateUser, String source) throws Exception {
 		try{
 			Map<String, Object> projectDetails = new HashMap<String, Object>();
 			Integer isActive = null;
@@ -1536,6 +1564,12 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			if (CommonUtil.nullCheck(isActive) == 0) {
 				return "Invalid Project";
 			}
+			Integer isFPSProject = projectDao.isFPSProject(projectId);
+
+			if (!"CapsPayOne".equalsIgnoreCase(source) && isFPSProject != null && isFPSProject.compareTo(1) == 0) {
+				throw new Exception("This project was created by FPS, it can be deleted via FPS");
+			}
+
 			String inUse = ApplicationConstants.EMPTY_STRING;
 			inUse = projectDao.checkProjectInUse(projectId);
 			if(inUse != null && !EMPTY_STRING.equals(inUse)) {

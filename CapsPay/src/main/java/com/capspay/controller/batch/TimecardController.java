@@ -24,11 +24,14 @@ import javax.servlet.http.HttpServletResponse;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ClientCoordinatorDao;
+import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dto.client.ClientCoordinatorDto;
 import com.capspay.dto.projects.BatchGrossDefaultDetailDto;
 import com.capspay.dto.security.ClientUserEmailDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
+import com.capspay.model.batch.FileInput;
+import com.capspay.utils.*;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.io.FileUtils;
@@ -84,11 +87,6 @@ import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.OneDaySagTimecardService;
 import com.capspay.service.timecard.TimecardIoService;
-import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.CommonUtil;
-import com.capspay.utils.DateUtil;
-import com.capspay.utils.FileStatusEnum;
-import com.capspay.utils.ResponseList;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -150,6 +148,9 @@ public class TimecardController extends ErrorHandlingController {
 	
   	@Autowired
   	TimecardDao timecardDao;
+
+	@Autowired
+	BatchDao batchDao;
 
 	@RequestMapping(value = "/timecardController/approveBatch", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
@@ -1099,72 +1100,78 @@ public class TimecardController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/timecardController/uploadReviewTimecardFile", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody JSONObject uploadReviewTimecardFile(@RequestParam("fileList") MultipartFile file,
-			HttpServletResponse response, @RequestParam("batchId") Long batchId,
-			@RequestParam("createdBy") Integer createdBy, @RequestParam("iteration") Integer iteration) throws Exception {
+			 HttpServletResponse response, @RequestParam("batchId") Long batchId,
+			 @RequestParam("createdBy") Integer createdBy, @RequestParam("iteration") Integer iteration, @RequestParam("fileInputId") Integer fileInputId) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		commonDao.saveAPILog(methodName, "URTF","UploadReviewTimecardFile : " +batchId , CommonUtil.nullCheck(createdBy).toString());
 		final JSONObject jsonVo = new JSONObject();
-		String fileName = file.getOriginalFilename();
-		fileName = escapeHtml(fileName);
-		String newFileName = null;
-		String subject = "";
-		StringBuilder msg = new StringBuilder();
-		List<ClientCoordinatorDto> coordList=null;
-		final String rndchars = RandomStringUtils.randomAlphanumeric(8);
-		if (fileName.indexOf(".") > 0) {
-			newFileName = fileName.substring(0, fileName.lastIndexOf("."));
-			newFileName += "_" + batchId + "_" + rndchars;
-		}
 		try {
-			commonDao.saveAPILog(methodName, "URTF","File Initiated : " +newFileName , CommonUtil.nullCheck(createdBy).toString());
+			commonDao.saveAPILog(methodName, "URTF","UploadReviewTimecardFile : " +batchId , CommonUtil.nullCheck(createdBy).toString());
+			String fileName = file.getOriginalFilename();
+			fileName = escapeHtml(fileName);
+			String newFileName = null;
+			String subject = "";
+			StringBuilder msg = new StringBuilder();
+			List<ClientCoordinatorDto> coordList=null;
 			String pattern = "[^a-zA-Z0-9_\\- .]";
 			Pattern compiledPattern = Pattern.compile(pattern);
-			Matcher matcher = compiledPattern.matcher(newFileName);
-			if (matcher.find()){
-				throw new Exception("File name is not Valid");//2025 Form W-4_1692712_GMjfQgc9
-			} else {
-				timecardService.uploadReviewTimecardFile(newFileName, batchId, createdBy, ApplicationConstants.EMPTY_STRING);
-				final File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), escapeHtml(newFileName) + escapeHtml(".pdf"));
-				// Ensure the file is created
-				if (!resultFile.createNewFile()) {
-					throw new IOException("Failed to create new file: " + resultFile.getAbsolutePath());
+			Matcher matcher = compiledPattern.matcher(fileName);
+			if (matcher.find()) {
+				fileName = fileName.replaceAll(pattern, "");
+			}
+			final String rndchars = RandomStringUtils.randomAlphanumeric(8);
+			if (fileName.indexOf(".") > 0) {
+				newFileName = fileName.substring(0, fileName.lastIndexOf("."));
+				newFileName += "_" + batchId + "_" + rndchars;
+			}
+			FileInput fileInput = new FileInput();
+			commonDao.saveAPILog(methodName, "URTF","File Initiated : " +newFileName , CommonUtil.nullCheck(createdBy).toString());
+			// Entity call for File_Input table
+			fileInput = commonDao.getEntityById(FileInput.class, Long.valueOf(fileInputId));
+			fileInput.setUploadFileName(newFileName);
+			fileInput.setIsFileUploadInProgress(0);
+			fileInput.setUpdatedBy(createdBy);
+			fileInput.setUpdatedOn(new Date());
+			commonDao.saveFileInputData(fileInput); // Saving into File_Input table
+			batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.FileUploadInitiated.getStatus(), batchId.toString(), FileStatusEnum.Batch.getStatus(), createdBy);
+			final File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), escapeHtml(newFileName) + escapeHtml(".pdf"));
+			// Ensure the file is created
+			if (!resultFile.createNewFile()) {
+				throw new IOException("Failed to create new file: " + resultFile.getAbsolutePath());
+			}
+			try (InputStream inputStream = file.getInputStream();
+				 FileOutputStream fos = new FileOutputStream(resultFile);
+				 BufferedOutputStream bos = new BufferedOutputStream(fos)) {
+				byte[] buffer = new byte[262144]; // 256 KB buffer
+				int bytesRead;
+				while ((bytesRead = inputStream.read(buffer)) != -1) {
+					bos.write(buffer, 0, bytesRead);
 				}
-				try (InputStream inputStream = file.getInputStream();
-					 FileOutputStream fos = new FileOutputStream(resultFile);
-					 BufferedOutputStream bos = new BufferedOutputStream(fos)) {
-					byte[] buffer = new byte[262144]; // 256 KB buffer
-					int bytesRead;
-					while ((bytesRead = inputStream.read(buffer)) != -1) {
-						bos.write(buffer, 0, bytesRead);
-					}
-					bos.flush(); // Ensure all data is written to disk
-				} catch (IOException e) {
-					// Handle exceptions
-					commonDao.saveAPILog(methodName, "Input Stream","Error while input stream : " + e.getMessage(), CommonUtil.nullCheck(createdBy).toString());
-					throw e;
-				}
-				automationTimecardService.updatedReviewLogByFileName(newFileName,
-						FileStatusEnum.UploadedToCapspay.getStatus(), batchId, createdBy);
-				commonDao.saveAPILog(methodName, "URTF","File uploaded to CapsPay : " +newFileName , CommonUtil.nullCheck(createdBy).toString());
-				jsonVo.put("status", "Success");
-				jsonVo.put("msg", "Files uploaded successfully for BatchId " + batchId);
-				ClientUserEmailDto clientUserEmailDto = new ClientUserEmailDto();
-				if(batchId!=null && iteration==0) {
-					clientUserEmailDto = timecardDao.getBatchDetailsForClientAdmin(batchId,createdBy);
-					if(clientUserEmailDto!=null) {
-						subject = "Payroll uploaded on external portal for " + batchId;
-						msg.append("Hello,\n\nThe client administrator for project " + clientUserEmailDto.getProjectName() + " has uploaded payroll for following batch").append("\n\n");
-						msg.append("Client: " + clientUserEmailDto.getClientName()).append("\n\n");
-						msg.append("Client ID: " + clientUserEmailDto.getClientId()).append("\n\n");
-						msg.append("Batch Submitted By: " + clientUserEmailDto.getUserId()).append("\n\n");
-						msg.append("Batch Description: " + clientUserEmailDto.getBatchDescription()).append("\n\n");
-						msg.append("Batch Number: " + batchId).append("\n\n");
-						msg.append("\nThanks\nCapsPay Team");
-						coordList = coordinatorDao.getClientCoordinatorListForClient(clientUserEmailDto.getClientId());
-						if (coordList != null && !coordList.isEmpty()) {
-							for (ClientCoordinatorDto coord : coordList) {
-								automationTimecardService.sendEmail(coord.getEmail(), subject, msg.toString());
-							}
+				bos.flush(); // Ensure all data is written to disk
+			} catch (IOException e) {
+				// Handle exceptions
+				commonDao.saveAPILog(methodName, "Input Stream","Error while input stream : " + e.getMessage(), CommonUtil.nullCheck(createdBy).toString());
+				throw e;
+			}
+			batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.UploadedToCapspay.getStatus(), batchId.toString(), FileStatusEnum.Batch.getStatus(), createdBy);
+			commonDao.saveAPILog(methodName, "URTF","File uploaded to CapsPay : " +newFileName , CommonUtil.nullCheck(createdBy).toString());
+			jsonVo.put("status", "Success");
+			jsonVo.put("msg", "Files uploaded successfully for BatchId " + batchId);
+			ClientUserEmailDto clientUserEmailDto = new ClientUserEmailDto();
+			if(batchId!=null && iteration==0) {
+				clientUserEmailDto = timecardDao.getBatchDetailsForClientAdmin(batchId,createdBy);
+				if(clientUserEmailDto!=null) {
+					subject = "Payroll uploaded on external portal for " + batchId;
+					msg.append("Hello,\n\nThe client administrator for project " + clientUserEmailDto.getProjectName() + " has uploaded payroll for following batch").append("\n\n");
+					msg.append("Client: " + clientUserEmailDto.getClientName()).append("\n\n");
+					msg.append("Client ID: " + clientUserEmailDto.getClientId()).append("\n\n");
+					msg.append("Batch Submitted By: " + clientUserEmailDto.getUserId()).append("\n\n");
+					msg.append("Batch Description: " + clientUserEmailDto.getBatchDescription()).append("\n\n");
+					msg.append("Batch Number: " + batchId).append("\n\n");
+					msg.append("\nThanks\nCapsPay Team");
+					coordList = coordinatorDao.getClientCoordinatorListForClient(clientUserEmailDto.getClientId());
+					if (coordList != null && !coordList.isEmpty()) {
+						for (ClientCoordinatorDto coord : coordList) {
+							automationTimecardService.sendEmail(coord.getEmail(), subject, msg.toString());
 						}
 					}
 				}
@@ -1256,5 +1263,35 @@ public class TimecardController extends ErrorHandlingController {
 	@RequestMapping(value = "timecardController/isFileUploaded", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody  void isFileUploaded(Long batchId) throws Exception {
 		timecardService.isFileUploaded(batchId);
+	}
+
+	@RequestMapping(value = "/timecardController/saveUploadFileDetails", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public List<Long> fileInputIds (@RequestBody Map<String, Object> requestData) throws Exception {
+		List<Long> fileInputIds = new ArrayList<>();
+		try {
+			List<String> fileNames = (List<String>) requestData.get("fileNames");
+			Long batchId = ((Number) requestData.get("batchId")).longValue();
+			Integer userId = (Integer) requestData.get("userId");
+			for ( String fileName : fileNames) {
+				FileInput fileInput = new FileInput();
+				fileName = escapeHtml(fileName);
+				fileName = unescapeHtml(fileName);
+				fileInput.setUploadFileName(fileName);
+				fileInput.setBatchId(batchId);
+				fileInput.setFileType(ReviewFileUploadUtilEnum.payrollInputType2.getStatus());
+				fileInput.setIsFileUploadInProgress(1);
+				fileInput.setIsReviewed(0);
+				fileInput.setCreatedBy(userId);
+				fileInput.setCreatedOn(new Date());
+				fileInput.setIsDeleted(0);
+				fileInput = commonDao.saveFileInputData(fileInput);
+				fileInputIds.add(fileInput.getFileInputId());
+			}
+			return fileInputIds;
+		} catch (Exception e) {
+			commonDao.saveAPILog("saveUploadFileDetails", "Exception", "Exception in Class : "+ExceptionUtils.getStackTrace(e),null);
+			throw new Exception("Error while saving file details");
+		}
 	}
 }

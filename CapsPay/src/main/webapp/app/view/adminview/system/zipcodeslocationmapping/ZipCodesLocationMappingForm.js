@@ -4,7 +4,7 @@
  * @author Sh@un
  */
 
-Ext.define('CapsPay.view.adminview.system.zipcodes.ZipCodesLocationMappingForm', {
+Ext.define('CapsPay.view.adminview.system.zipcodeslocationmapping.ZipCodesLocationMappingForm', {
     extend: 'CapsPay.view.common.CustomForm',
     requires: ['CapsPay.view.common.CustomForm', 'CapsPay.view.common.CustomCombo'],
     xtype: 'system-zipcodeslocationmappingform',

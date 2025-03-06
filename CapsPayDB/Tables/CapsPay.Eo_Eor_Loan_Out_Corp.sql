@@ -17,6 +17,7 @@ CREATE TABLE [CapsPay].[Eo_Eor_Loan_Out_Corp]
 [Updated_By] [int] NULL,
 [Is_Same_As_Permanent_Address] [bit] NULL CONSTRAINT [DF_Eo_Eor_Loan_Out_Corp_Is_Same_As_Permanent_Address] DEFAULT ((0)),
 [Is_Same_As_Mailing_Address] [bit] NULL CONSTRAINT [DF_Eo_Eor_Loan_Out_Corp_Is_Same_As_Mailing_Address] DEFAULT ((0)),
+
 [Last_Payroll_Input_Id] [bigint] NULL,
 [Valid_From] [datetime2](7) NULL, -- GENERATED ALWAYS AS ROW START NOT NULL,
 [Valid_To] [datetime2](7) NULL,-- GENERATED ALWAYS AS ROW END NOT NULL

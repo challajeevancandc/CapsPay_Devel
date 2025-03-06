@@ -3,14 +3,14 @@
  * @author Sh@un
  */
 
-Ext.define('CapsPay.view.adminview.system.zipcodes.ZipCodesLocationMapping', {
+Ext.define('CapsPay.view.adminview.system.zipcodeslocationmapping.ZipCodesLocationMapping', {
 	extend : 'Ext.form.Panel',
 	xtype : 'system-zipcodeslocationmapping',
 	title : 'Zip Codes Location Mapping',
 	requires : ['Ext.container.Container', 'Ext.form.Panel',
-				'CapsPay.view.adminview.system.zipcodes.ZipCodesLocationMappingModel',
-				'CapsPay.view.adminview.system.zipcodes.ZipCodesLocationMappingController',
-				'CapsPay.view.adminview.system.zipcodes.ZipCodesLocationMappingForm'],
+				'CapsPay.view.adminview.system.zipcodeslocationmapping.ZipCodesLocationMappingModel',
+				'CapsPay.view.adminview.system.zipcodeslocationmapping.ZipCodesLocationMappingController',
+				'CapsPay.view.adminview.system.zipcodeslocationmapping.ZipCodesLocationMappingForm'],
 	controller : 'system-zipcodeslocationmapping-viewctrl',
 	viewModel : {
 		type : 'system-zipcodeslocationmapping-viewmodel'

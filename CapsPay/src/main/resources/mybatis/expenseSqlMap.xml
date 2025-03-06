@@ -4,81 +4,123 @@
 
 <mapper namespace="expenseSqlMap">
     <select id="getTimecardOtherExpenseList"  parameterType ="java.lang.Long" resultType="com.capspay.dto.timecard.ExpenseDto">
-	 SELECT t1.Timecard_Expense_Id AS timecardExpenseId ,
-	        t1.Timecard_Header_Id AS timecardHeaderId ,
-	        t1.Expense_Definition_Id AS expenseDefinitionId ,
-	        t2.Expense_Code AS expenseCode ,
-	        t2.Expense_Name AS expenseName ,
-	        t1.Expense_Amount AS expenseTaxable,
-	        t1.Expense_Quantity AS expenseQuantity ,
-	        t1.Expense_Rate AS expenseRate ,
-	        t1.Expense_Date AS expenseDate ,
-	        t1.Location_Id AS locationId ,
-	        COALESCE(t1.client_prod_job_num_id, '') AS clientProdJobNumberId ,
-	        COALESCE(t1.Tk1_Val, '') AS tk1Value ,
-	        COALESCE(t1.Tk2_Val, '') AS tk2Value ,
-	        COALESCE(t1.Tk3_Val, '') AS tk3Value ,
-	        COALESCE(t1.Tk4_Val, '') AS tk4Value ,
-	        COALESCE(t1.Tk5_Val, '') AS tk5Value ,
-	        COALESCE(t1.Tk6_Val, '') AS tk6Value ,
-	        COALESCE(t1.Tk7_Val, '') AS tk7Value ,
-	        COALESCE(t1.Tk8_Val, '') AS tk8Value ,
-	        COALESCE(t1.Tk9_Val, '') AS tk9Value ,
-	        COALESCE(t1.Tk10_Val, '') AS tk10Value ,
-	        t1.Is_Deleted AS deleted ,
-	        t1.Update_Count AS updateCount ,
-	        t1.updated_On AS updateDatetime,
-	        t1.Updated_By AS updateUser ,
-	        t1.Expense_Location AS expenseLocation ,
-	        t1.Project_Location_Id AS projectLocationId,
-		    t1.Project_Employee_Expense_Id AS projectEmployeeExpenseId,
-		    t2.Is_Active AS isActive
-	FROM    CapsPay.vw_Tc_Expense t1 WITH (NOLOCK) 
-	        INNER JOIN CapsPay.As_Expense_Definition t2  WITH (NOLOCK) ON t1.Expense_Definition_Id = t2.Expense_Definition_Id
-	WHERE   t1.Timecard_Header_Id = #{timecardHeaderId}
-	        AND t1.Is_Deleted = 0
-	        AND t2.Expense_Code NOT IN ( 'MIL', 'CAR', 'WARD', 'PROP' )
-	ORDER BY t2.Expense_Code ,
-	        t1.Expense_Definition_Id ,
-	        t1.Expense_Amount; 
+		SELECT
+			tcex.Timecard_Expense_Id                  AS timecardExpenseId,
+			tcex.Timecard_Header_Id                   AS timecardHeaderId,
+			tcex.Expense_Definition_Id                AS expenseDefinitionId,
+			exde.Expense_Code                         AS expenseCode,
+			exde.Expense_Name                         AS expenseName,
+			tcex.Expense_Amount                       AS expenseTaxable,
+			tcex.Expense_Quantity                     AS expenseQuantity,
+			tcex.Expense_Rate                         AS expenseRate,
+			tcex.Expense_Date                         AS expenseDate,
+			tcex.Location_Id                          AS locationId,
+			COALESCE(tcex.client_prod_job_num_id, '') AS clientProdJobNumberId,
+			COALESCE(tcex.Tk1_Val, '')                AS tk1Value,
+			COALESCE(tcex.Tk2_Val, '')                AS tk2Value,
+			COALESCE(tcex.Tk3_Val, '')                AS tk3Value,
+			COALESCE(tcex.Tk4_Val, '')                AS tk4Value,
+			COALESCE(tcex.Tk5_Val, '')                AS tk5Value,
+			COALESCE(tcex.Tk6_Val, '')                AS tk6Value,
+			COALESCE(tcex.Tk7_Val, '')                AS tk7Value,
+			COALESCE(tcex.Tk8_Val, '')                AS tk8Value,
+			COALESCE(tcex.Tk9_Val, '')                AS tk9Value,
+			COALESCE(tcex.Tk10_Val, '')               AS tk10Value,
+			tcex.Is_Deleted                           AS deleted,
+			tcex.Update_Count                         AS updateCount,
+			tcex.updated_On                           AS updateDatetime,
+			tcex.Updated_By                           AS updateUser,
+			tcex.Expense_Location                     AS expenseLocation,
+			tcex.Project_Location_Id                  AS projectLocationId,
+			tcex.Project_Employee_Expense_Id          AS projectEmployeeExpenseId,
+			exde.Is_Active                            AS isActive,
+			usr.user_id								  AS userId,
+			CASE
+				WHEN tcex.client_prod_job_num_id IS NULL
+					THEN
+					NULL
+				ELSE
+					CONCAT(cpjn.prod_job_num, ' : ', cpjn.description)
+				END                                       AS productionJobNumberDescription
+		FROM
+				CapsPay.vw_Tc_Expense          tcex WITH (NOLOCK)
+			INNER JOIN
+				CapsPay.As_Expense_Definition  exde WITH (NOLOCK)
+				ON tcex.Expense_Definition_Id = exde.Expense_Definition_Id
+			LEFT JOIN
+			capspay.cl_client_prod_job_num cpjn WITH (NOLOCK)
+				ON tcex.client_prod_job_num_id = cpjn.client_prod_job_num_id
+			LEFT JOIN
+			CapsPay.sys_security_user      usr WITH (NOLOCK)
+				ON tcex.updated_by = usr.security_user_id
+		WHERE
+				tcex.Timecard_Header_Id = #{timecardHeaderId}
+			  AND tcex.Is_Deleted = 0
+			  AND exde.Expense_Code NOT IN (
+											'MIL', 'CAR', 'WARD', 'PROP'
+											)
+		ORDER BY
+				exde.Expense_Code,
+				tcex.Expense_Definition_Id,
+				tcex.Expense_Amount;
     </select>
      <select id="getTimecardExpenseList" parameterType ="java.lang.Long" resultType="com.capspay.dto.timecard.ExpenseDto">
-	SELECT  t1.Timecard_Expense_Id AS timecardExpenseId ,
-	        t1.Timecard_Header_Id AS timecardHeaderId ,
-	        t1.Expense_Definition_Id AS expenseDefinitionId ,
-	        t2.Expense_Code AS expenseCode ,
-	        t2.Expense_Name AS expenseName ,
-	        t1.Expense_Amount AS expenseTaxable,
-	        t1.Expense_Quantity AS expenseQuantity ,
-	        t1.Expense_Rate AS expenseRate ,
-	        t1.Expense_Date AS expenseDate ,
-	        t1.Location_Id AS locationId ,
-	        COALESCE(t1.client_prod_job_num_id, '') AS clientProdJobNumberId ,
-	        COALESCE(t1.Tk1_Val, '') AS tk1Value ,
-	        COALESCE(t1.Tk2_Val, '') AS tk2Value ,
-	        COALESCE(t1.Tk3_Val, '') AS tk3Value ,
-	        COALESCE(t1.Tk4_Val, '') AS tk4Value ,
-	        COALESCE(t1.Tk5_Val, '') AS tk5Value ,
-	        COALESCE(t1.Tk6_Val, '') AS tk6Value ,
-	        COALESCE(t1.Tk7_Val, '') AS tk7Value ,
-	        COALESCE(t1.Tk8_Val, '') AS tk8Value ,
-	        COALESCE(t1.Tk9_Val, '') AS tk9Value ,
-	        COALESCE(t1.Tk10_Val, '') AS tk10Value ,
-	        t1.Is_Deleted AS deleted ,
-	        t1.Update_Count AS updateCount ,
-	        t1.Updated_By AS updateUser ,
-	        t1.updated_On AS updateDatetime,
-	        t1.Expense_Location AS expenseLocation ,
-	        t1.Project_Location_Id AS projectLocationId,
-		    t1.Project_Employee_Expense_Id AS projectEmployeeExpenseId,
-		    t2.Is_Active AS isActive
-	FROM    CapsPay.vw_Tc_Expense t1 WITH (NOLOCK) 
-	        INNER JOIN CapsPay.As_Expense_Definition t2  WITH (NOLOCK) ON t1.Expense_Definition_Id = t2.Expense_Definition_Id
-	WHERE   t1.Timecard_Header_Id = #{timecardHeaderId}
-	        AND t1.Is_Deleted = 0
-	ORDER BY t2.Expense_Code ,
-	        t1.Expense_Definition_Id ,
-	        t1.Expense_Amount;
+		 SELECT
+			 tcex.Timecard_Expense_Id                  AS timecardExpenseId,
+			 tcex.Timecard_Header_Id                   AS timecardHeaderId,
+			 tcex.Expense_Definition_Id                AS expenseDefinitionId,
+			 exde.Expense_Code                         AS expenseCode,
+			 exde.Expense_Name                         AS expenseName,
+			 tcex.Expense_Amount                       AS expenseTaxable,
+			 tcex.Expense_Quantity                     AS expenseQuantity,
+			 tcex.Expense_Rate                         AS expenseRate,
+			 tcex.Expense_Date                         AS expenseDate,
+			 tcex.Location_Id                          AS locationId,
+			 COALESCE(tcex.client_prod_job_num_id, '') AS clientProdJobNumberId,
+			 COALESCE(tcex.Tk1_Val, '')                AS tk1Value,
+			 COALESCE(tcex.Tk2_Val, '')                AS tk2Value,
+			 COALESCE(tcex.Tk3_Val, '')                AS tk3Value,
+			 COALESCE(tcex.Tk4_Val, '')                AS tk4Value,
+			 COALESCE(tcex.Tk5_Val, '')                AS tk5Value,
+			 COALESCE(tcex.Tk6_Val, '')                AS tk6Value,
+			 COALESCE(tcex.Tk7_Val, '')                AS tk7Value,
+			 COALESCE(tcex.Tk8_Val, '')                AS tk8Value,
+			 COALESCE(tcex.Tk9_Val, '')                AS tk9Value,
+			 COALESCE(tcex.Tk10_Val, '')               AS tk10Value,
+			 tcex.Is_Deleted                           AS deleted,
+			 tcex.Update_Count                         AS updateCount,
+			 tcex.Updated_By                           AS updateUser,
+			 tcex.updated_On                           AS updateDatetime,
+			 tcex.Expense_Location                     AS expenseLocation,
+			 tcex.Project_Location_Id                  AS projectLocationId,
+			 tcex.Project_Employee_Expense_Id          AS projectEmployeeExpenseId,
+			 exde.Is_Active                            AS isActive,
+			 usr.user_id 							   AS userId,
+			 CASE
+				 WHEN tcex.client_prod_job_num_id IS NULL
+					 THEN
+					 NULL
+				 ELSE
+					 CONCAT(cpjn.prod_job_num, ' : ', cpjn.description)
+				 END                                       AS productionJobNumberDescription
+		 FROM
+				 CapsPay.vw_Tc_Expense          tcex WITH (NOLOCK)
+			INNER JOIN
+				CapsPay.As_Expense_Definition  exde WITH (NOLOCK)
+				 ON tcex.Expense_Definition_Id = exde.Expense_Definition_Id
+			 LEFT JOIN
+			 capspay.cl_client_prod_job_num cpjn WITH (NOLOCK)
+				 ON tcex.client_prod_job_num_id = cpjn.client_prod_job_num_id
+			 LEFT JOIN
+			 CapsPay.sys_security_user usr WITH (NOLOCK)
+				 ON tcex.updated_by = usr.security_user_id
+		 WHERE
+				 tcex.Timecard_Header_Id = #{timecardHeaderId}
+			   AND tcex.Is_Deleted = 0
+		 ORDER BY
+				 exde.Expense_Code,
+				 tcex.Expense_Definition_Id,
+				 tcex.Expense_Amount;
     </select>
     <select id="getExpenseContractScaleRate" parameterType="java.util.Map" resultType="java.math.BigDecimal">
     --prod ticket #13837--remove this line before checkin code

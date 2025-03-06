@@ -171,9 +171,14 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
 			if (me.lookupReference('cmbCountry').getRawValue() == 'USA' && formFieldValues.zip.length != 5) {
 				Helper.showMessage('Zip Error', "Zip code should be 5 digits.", null, Ext.MessageBox.INFO);
 			} else {
-				if (formFieldValues.projectLocationId != null && formFieldValues.projectLocationId != '') { // update the record
+				if (formFieldValues.projectLocationId != null && formFieldValues.projectLocationId != '' && formFieldValues.projectLocationId != 0) { // update the record
 					me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 				} else { // new record saving
+					if(Helper.isClientUser()){
+						formFieldValues.source = 'CapsPay-Ext';
+					}else{
+						formFieldValues.source = 'CapsPay-Int';
+					}
 					me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 				}
 			}

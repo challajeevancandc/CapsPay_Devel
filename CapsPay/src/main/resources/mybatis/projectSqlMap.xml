@@ -437,5 +437,15 @@
 		WHERE proj.Is_Deleted = 1
 		  AND proj.updated_on >=  DATEADD(hour, -2, GETDATE())
 	</select>
+
+	<select id="isFPSProject" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+		SELECT 1 AS isFPSProject
+			WHERE  EXISTS(SELECT 1
+              FROM   CapsPay.Cl_Project proj WITH (NOLOCK)
+              WHERE  proj.Project_Id = #{projectId}
+                     AND proj.source = 'capspayone'
+                     AND proj.Tenant_ID IS NOT NULL
+                     AND proj.Is_Deleted = 0)
+	</select>
 </mapper>
 

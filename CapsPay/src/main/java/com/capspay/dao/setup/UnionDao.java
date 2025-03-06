@@ -27,4 +27,6 @@ public interface UnionDao {
 
 	List<Map<String, Object>> getAllUnionsByParams(String filter, Integer rowCount, Integer startIndex) throws Exception;
 
+	String getUnionIdByUnionLocalId(Integer unionLocationId);
+
 }

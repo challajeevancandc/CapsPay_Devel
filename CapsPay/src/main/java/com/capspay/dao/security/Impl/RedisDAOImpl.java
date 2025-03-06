@@ -1,10 +1,20 @@
 package com.capspay.dao.security.Impl;
 
 import java.io.IOException;
+import java.lang.reflect.Field;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 
+import com.capspay.dao.common.CommonDao;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.apache.poi.ss.formula.functions.T;
 import org.codehaus.jackson.map.ObjectMapper;
 import org.codehaus.jackson.type.TypeReference;
 import org.slf4j.Logger;
@@ -15,22 +25,27 @@ import org.springframework.data.redis.RedisConnectionFailureException;
 import org.springframework.data.redis.connection.RedisConnection;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.connection.StringRedisConnection;
+import org.springframework.data.redis.core.HashOperations;
 import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.security.RedisDAO;
 import com.capspay.dto.security.URLInfoDTO;
+import org.springframework.stereotype.Service;
+import java.lang.reflect.Field;
 
-@Repository
+@Service
 public class RedisDAOImpl implements RedisDAO {
+
+
+	@Autowired
+	CommonDao commonDao;
 	
 	private static final Logger logger = LoggerFactory.getLogger(RedisDAOImpl.class);
 
 	@Autowired
-	private RedisTemplate< String, String > template;
-
-
+	private RedisTemplate<String, String> template;
 
 	public final static ObjectMapper mapper = new ObjectMapper();
 
@@ -83,8 +98,6 @@ public class RedisDAOImpl implements RedisDAO {
 	public void setValue(String key, String value) {
 		template.opsForValue().set(key, value, 96, TimeUnit.HOURS);
 	}
-
-
 
 	@Override
 	public void insertBulk(List<URLInfoDTO> values) {
@@ -162,15 +175,116 @@ public class RedisDAOImpl implements RedisDAO {
 		}
 
 	}
-	
+
 	private void closeConnection(RedisTemplate<String, String> redisTemplate){
         try {
 			RedisConnectionFactory connectionFactory = (RedisConnectionFactory) redisTemplate.getConnectionFactory();
 			connectionFactory.getConnection().close();
         }catch (RedisConnectionFailureException e){
             logger.info("Connection closed already");
+
         }
     }
 
+	@Override
+	public <T> void addEntityInCache(String redisKey, Map<Integer, T> dataMap) throws IOException {
+		template.delete(redisKey);
+		AtomicInteger rowNumCounter = new AtomicInteger(1);
 
+		for (T obj : dataMap.values()) {
+			assignRowNum(obj, rowNumCounter.getAndIncrement());
+		}
+		String jsonValue = mapper.writeValueAsString(dataMap);
+
+		template.opsForValue().set(redisKey, jsonValue);
+	}
+
+	private <T> void assignRowNum(T obj, int andIncrement) {
+		try {
+			Field rowNumField = obj.getClass().getDeclaredField("rowNum");
+			rowNumField.setAccessible(true);
+			rowNumField.set(obj, andIncrement);
+		} catch (Exception e) {
+			commonDao.saveAPILog("RedisDAO -> addEntityInCache", "assignRowNum", "Issue occurred while generating row Number : - " + ExceptionUtils.getStackTrace(e),"");
+		}
+	}
+
+	@Override
+	public <T> T getCachedKey(String entityKey, Integer mapKey, Class<T> clazz) throws IOException {
+		String json = template.opsForValue().get(entityKey);
+		if (json == null) {
+			commonDao.saveAPILog("RedisDAO -> getCachedKey", "getCachedKey", "The provided Key is not Found : - " + entityKey,"");
+			return null;
+		}
+		Map<Integer, Object> tempMap = mapper.readValue(json, new TypeReference<Map<Integer, Object>>() {});
+		Object value = tempMap.get(mapKey);
+		return value != null ? mapper.convertValue(value, clazz) : null;
+	}
+
+	@Override
+	public <T> void deleteCachedKey(String entityKey, Integer mapKey) throws IOException {
+		String json = template.opsForValue().get(entityKey);
+
+		if (json == null) {
+			commonDao.saveAPILog("RedisDAO -> deleteCachedKey", "deleteCachedKey", "The provided Key is not Found : - " + entityKey,"");
+			return;
+		}
+		Map<Integer, Object> tempMap = mapper.readValue(json, new TypeReference<Map<Integer, Object>>() {});
+		if (tempMap.containsKey(mapKey)) {
+			tempMap.remove(mapKey);
+			String updatedJson = mapper.writeValueAsString(tempMap);
+			template.opsForValue().set(entityKey, updatedJson);
+		}
+	}
+
+	@Override
+	public <T> Map<Integer, T> getCachedEntity(String entityKey, Class<T> clazz) throws IOException {
+		String json = template.opsForValue().get(entityKey);
+		if (json == null) {
+			commonDao.saveAPILog("RedisDAO -> getCachedEntity", "getCachedEntity", "The provided Key is not Found : - " + entityKey,"");
+			return new HashMap<>();
+		}
+		Map<Integer, T> result = new HashMap<>();
+		Map<Integer, Object> tempMap = mapper.readValue(json, new TypeReference<Map<Integer, Object>>() {});
+
+		for (Map.Entry<Integer, Object> entry : tempMap.entrySet()) {
+			T value = mapper.convertValue(entry.getValue(), clazz);
+			result.put(entry.getKey(), value);
+		}
+		return result;
+	}
+
+	@Override
+	public <T> void addKeyInCache(String entityKey, Integer mapKey, T newValue) throws Exception {
+		String json = template.opsForValue().get(entityKey);
+		Map<Integer, Object> tempMap;
+
+		if (json == null) {
+			commonDao.saveAPILog("RedisDAO -> addKeyInCache", "addKeyInCache", "The provided Key is not Found : - " + entityKey,"");
+			tempMap = new java.util.HashMap<>();
+		} else {
+			tempMap = mapper.readValue(json, new TypeReference<Map<Integer, Object>>() {});
+		}
+		tempMap.put(mapKey, newValue);
+
+		String updatedJson = mapper.writeValueAsString(tempMap);
+		template.opsForValue().set(entityKey, updatedJson);
+	}
+
+	@Override
+	public <T> void updateCachedKey(String entityKey, Integer mapKey, T updatedObject) throws Exception {
+		try {
+			// Fetch existing JSON data
+			String jsonData = template.opsForValue().get(entityKey);
+			if (jsonData != null) {
+				Map<Integer, T> map = mapper.readValue(jsonData, new TypeReference<Map<Integer, T>>() {});
+				map.put(mapKey, updatedObject);
+				template.opsForValue().set(entityKey, mapper.writeValueAsString(map));
+			} else {
+				commonDao.saveAPILog("RedisDAO -> updateCachedKey", "updateCachedKey", "The provided Key Object is not Found : - " + entityKey,"");
+			}
+		} catch (Exception e) {
+			commonDao.saveAPILog("RedisDAO -> updateCachedKey", "updateCachedKey", "Exception occured in updateCachedKey" + ExceptionUtils.getStackTrace(e) + entityKey,"");
+		}
+	}
 }

@@ -2,7 +2,7 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
-CREATE PROCEDURE CapsPay.usp_process_payroll_Validation_timecards
+CREATE PROCEDURE CapsPay.usp_process_payroll_validation_timecards
 (
     @P_Payroll_Input_Id BIGINT,
     @P_Batch_Id BIGINT,
@@ -18,6 +18,7 @@ AS
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+BEGIN TRY
     DECLARE @json VARCHAR(MAX) =
             (
                 SELECT Payroll_Input
@@ -1285,30 +1286,48 @@ BEGIN
 
     ----------------------------------------------------work status validation--------------------------------------------------------------------  
 
-    IF EXISTS (SELECT 1 FROM #timecardday WHERE ISNULL(workStatus, '') != '')
-    BEGIN
         DROP TABLE IF EXISTS #checkworkStatus;
         CREATE TABLE #checkworkStatus
         (
             WorkStatus VARCHAR(20) NULL,
-            Statuscode VARCHAR(20) NULL
+            Statuscode VARCHAR(20) NULL,
+			rowNumber INT
         );
+    IF EXISTS (SELECT 1 FROM #timecardday WHERE ISNULL(workStatus, '') != '')
+    BEGIN
 
-        INSERT INTO #checkworkStatus
-        SELECT DISTINCT
-               su.Work_Status_Desc,
-               su.Work_Status AS WorkStatus
-        FROM CapsPay.Su_Work_Status su WITH (NOLOCK)
-            JOIN #timecardday d
-                ON d.unionLocalId = su.Union_Local_Id
-        WHERE su.Is_Deleted = 0
-        UNION ALL
-        SELECT DISTINCT
-               su.Work_Status_Desc,
-               su.Work_Status AS WorkStatus
-        FROM CapsPay.Su_Work_Status su WITH (NOLOCK)
-        WHERE su.Is_Deleted = 0
-              AND su.Contract_Type_Id = @contract_type_id;
+
+		DECLARE @Union_Local_Id INT = (
+			SELECT DISTINCT unionLocalId FROM #timecardday
+		);
+
+
+        WITH [workStatusData]
+		 AS (
+		SELECT DISTINCT
+				su.work_status_desc AS WorkStatus,
+				su.work_status AS Statuscode,
+		        ROW_NUMBER() OVER (
+		        PARTITION BY su.work_status_desc ORDER BY su.union_local_id DESC
+		        ) AS rowNumber
+		FROM capspay.su_work_status su 
+				 LEFT JOIN capspay.hg_contract_type ct   ON su.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
+				 LEFT OUTER JOIN capspay.ax_union_local ul   on su.union_local_id = ul.union_local_id AND ul.is_deleted = 0
+
+		WHERE su.is_deleted = 0
+				AND ct.contract_type_id = @contract_type_id
+				AND (COALESCE(ul.UNION_LOCAL_ID, 0) = @Union_Local_Id
+	            OR (COALESCE(ul.UNION_LOCAL_ID, 0) !=  @Union_Local_Id AND COALESCE(ul.UNION_LOCAL_ID, 0) = 0))
+
+	            	AND su.is_Hide_From_External_Users = 0
+
+		 )
+
+		 INSERT INTO #checkworkStatus
+
+		 SELECT *
+		 FROM [workStatusData]
+		 WHERE rowNumber  = 1;
 
 
         UPDATE tc
@@ -1347,7 +1366,7 @@ BEGIN
               AND ISNULL(tc.meal2TimeIn, 0) = 0
               AND ISNULL(tc.meal2TimeOut, 0) = 0
               AND ISNULL(tc.travelHours, 0) = 0
-              AND ws.Statuscode != 'work';
+              AND ws.Statuscode != 'WORK';
 
         UPDATE tc
         SET isValidationFailed = 1,
@@ -1368,12 +1387,12 @@ BEGIN
                   guaranteeHours = 0
                   OR guaranteeHours > 24
               )
-              AND ws.Statuscode != 'work';
+              AND ws.Statuscode != 'WORK';
 
         UPDATE tc
         SET isValidationFailed = 1,
             tc.daysourceTable = 'Timecard Day',
-            timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Please Enter valid times')
+            timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'Please enter In/Out times for non exempt employees')
         FROM #timecardday tc
             JOIN #checkworkStatus ws
                 ON ws.WorkStatus = tc.workStatus
@@ -1382,7 +1401,7 @@ BEGIN
             JOIN CapsPay.Hg_Schedule sch_occ
                 ON union_val.scheduleId = sch_occ.Schedule_Id
                    AND sch_occ.Is_Deleted = 0
-        WHERE ws.WorkStatus = 'work'
+        WHERE ws.Statuscode = 'WORK'
               AND ISNULL(sch_occ.Is_On_Call_Ind, 0) != 1
               AND ISNULL(sch_occ.Is_Exempt_Ind, 0) != 1
               AND
@@ -1420,12 +1439,10 @@ BEGIN
                                         'on Holidays'
                                     )
         FROM #timecardday tc
+            JOIN #checkworkStatus ws
+                ON ws.WorkStatus = tc.workStatus
         WHERE timecardDayMsgs NOT LIKE '%Invalid workstatus%'
-              AND
-              (
-                  tc.workStatus LIKE '%HOL%'
-                  OR workStatus = 'HNW'
-              )
+              AND ws.Statuscode IN ('HOLPAY','HOLNOPAY','HOL')
               AND NOT EXISTS
         (
             SELECT DISTINCT
@@ -1451,10 +1468,9 @@ BEGIN
             tc.daysourceTable = 'Timecard Day',
             timecardDayMsgs = CONCAT(timecardDayMsgs, ' | ', 'YOU MUST NOT ENTER ANY TIMES ON TRAVEL DAYS')
         FROM #timecardday tc
-        WHERE (
-                  tc.workStatus = 'TRVD'
-                  OR tc.workStatus LIKE '%travel%'
-              )
+            JOIN #checkworkStatus ws
+                ON ws.WorkStatus = tc.workStatus
+        WHERE ws.Statuscode = 'TRVD'
               AND
               (
                   ISNULL(tc.timeIn, 0) != 0
@@ -1476,7 +1492,9 @@ BEGIN
                                     'days '
                                 )
     FROM #timecardday tc
-    WHERE tc.workStatus LIKE '%canc%'
+        JOIN #checkworkStatus ws
+                ON ws.WorkStatus = tc.workStatus
+    WHERE ws.Statuscode =  'CANC'
           AND
           (
               ISNULL(tc.timeIn, 0) != 0
@@ -1501,13 +1519,10 @@ BEGIN
                                     'days '
                                 )
     FROM #timecardday tc
+    JOIN #checkworkStatus ws
+                ON ws.WorkStatus = tc.workStatus
     WHERE tc.workStatus != '7TH AFTER IDLE'
-          AND
-          (
-              tc.workStatus LIKE '%IDLE%'
-              OR tc.workStatus LIKE '%Hol%'
-              OR workStatus = 'HNW'
-          )
+          AND ws.Statuscode IN ('HOLPAY','HOLNOPAY','HOL','IDLE')
           AND
           (
               ISNULL(tc.meal1TimeIn, 0) != 0
@@ -2541,6 +2556,20 @@ BEGIN
                timecardHeaderId,
                isValidationFailed
         FROM #result;
+END TRY
+BEGIN CATCH
+DECLARE @ErrorMessage NVARCHAR(4000);
+DECLARE @ErrorSeverity INT;
+DECLARE @ErrorState INT;
 
+SET @ErrorMessage
+    = CONCAT(
+                'Error occured in procedure ', ISNULL(ERROR_PROCEDURE(), 'no sproc'), ' at line number ',
+                ISNULL(ERROR_NUMBER(), '0'), ' and error message is ', ERROR_MESSAGE()
+            );
+SET @ErrorSeverity = ERROR_SEVERITY();
+SET @ErrorState = ERROR_STATE();
 
+RAISERROR(@ErrorMessage, @ErrorSeverity, @ErrorState);
+END CATCH
 END;

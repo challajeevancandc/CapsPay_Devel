@@ -37,5 +37,4 @@ public class UnfinalizeInvoiceDto implements Serializable {
 	public void setIsExecutivePay(int isExecutivePay) {
 		this.isExecutivePay = isExecutivePay;
 	}
-
 }

@@ -17,40 +17,50 @@ SELECT ig.project_id AS projectId,
 	   ig.bank_id AS bankId,
 	   ig.Invoice_Group_Id AS invoiceGroupId
 FROM   Capspay.Pr_Invoice_Group ig WITH (NOLOCK)
-WHERE  ig.is_deleted = 0 AND ig.Invoice_Group_Id = @V_Invoice_Group_Id),
+WHERE  ig.is_deleted = 0 
+AND ig.Invoice_Group_Id = @V_Invoice_Group_Id),
 reportGroupId
 AS
 (
-SELECT DISTINCT
-		COALESCE(pb.Report_Group_Id,proj.Report_Group_Id,cl.Report_Group_Id) AS reportGroupId,
-		ig.projectId,
-		ig.clientId,
-		proj.Proj_Name as projName,
-	    ig.status,
-	    ig.payDate,
-	    ig.bankId,
-	    ig.invoiceGroupId,
-		proj.Disk_Format_Id as projDiskFormatId,
-		cl.Disk_Format_Id as clientDiskFormatId
-FROM    igDetails ig
- JOIN CapsPay.Pr_Invoice inv
-        ON inv.Invoice_Group_Id = ig.invoiceGroupId
-           AND inv.Is_Deleted = 0
-    JOIN CapsPay.Pa_Batch pb
-        ON pb.Invoice_Id = inv.Invoice_Id
-           AND pb.Is_Deleted = 0
-    JOIN CapsPay.Cl_Project proj
-        ON proj.Project_Id = pb.Project_Id
-           AND proj.Is_Deleted = 0
-    JOIN CapsPay.Cl_Client cl
-        ON cl.Client_Id = proj.Client_Id
-           AND cl.Is_Deleted = 0
-    JOIN CapsPay.Rp_Report_Group rg
-        ON rg.Report_Group_Id = COALESCE(pb.Report_Group_Id, proj.Report_Group_Id, cl.Report_Group_Id)
-           AND rg.Is_Deleted = 0
-   )
+SELECT  DISTINCT
+                   COALESCE(pb.Report_Group_Id, proj.Report_Group_Id, cl.Report_Group_Id) AS reportGroupId,
+                   ig.projectId,
+                   ig.clientId,
+                   proj_ig.Proj_Name                                                      AS projName,
+                   ig.status,
+                   ig.payDate,
+                   ig.bankId,
+                   ig.invoiceGroupId,
+                   proj_ig.Disk_Format_Id                                                    AS projDiskFormatId,
+                   cl.Disk_Format_Id                                                      AS clientDiskFormatId
+           FROM
+                   igDetails               ig
+               JOIN
+                   CapsPay.Pr_Invoice      inv
+                       ON inv.Invoice_Group_Id = ig.invoiceGroupId
+                          AND inv.Is_Deleted = 0
+               JOIN
+                   CapsPay.Cl_Project      proj_ig
+                       ON proj_ig.Project_Id = ig.projectId
+                          AND proj_ig.Is_Deleted = 0
+               JOIN
+                   CapsPay.Pa_Batch        pb
+                       ON pb.Invoice_Id = inv.Invoice_Id
+                          AND pb.Is_Deleted = 0
+               JOIN
+                   CapsPay.Cl_Project      proj
+                       ON proj.Project_Id = pb.Project_Id
+                          AND proj.Is_Deleted = 0
+               JOIN
+                   CapsPay.Cl_Client       cl
+                       ON cl.Client_Id = proj.Client_Id
+                          AND cl.Is_Deleted = 0
+               JOIN
+                   CapsPay.Rp_Report_Group rg
+                       ON rg.Report_Group_Id = COALESCE(pb.Report_Group_Id, proj.Report_Group_Id, cl.Report_Group_Id)
+                          AND rg.Is_Deleted = 0)
 
-		SELECT     
+		SELECT    DISTINCT  
 			report.report_id AS reportId,
 			report.report_name AS reportName,
 			report.Is_Crystal AS isCrystal,

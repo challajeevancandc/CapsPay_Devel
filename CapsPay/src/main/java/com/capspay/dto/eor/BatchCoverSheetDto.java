@@ -65,6 +65,10 @@ public class BatchCoverSheetDto implements Serializable {
 	private String userId;
 	private String updateUser;
 
+	private String timecardsVia;
+
+	private String onboardingVia;
+
 	public Integer getBatchId() {
 		return batchId;
 	}
@@ -527,5 +531,21 @@ public class BatchCoverSheetDto implements Serializable {
 
 	public void setUpdateUser(String updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public String getTimecardsVia() {
+		return timecardsVia;
+	}
+
+	public void setTimecardsVia(String timecardsVia) {
+		this.timecardsVia = timecardsVia;
+	}
+
+	public String getOnboardingVia() {
+		return onboardingVia;
+	}
+
+	public void setOnboardingVia(String onboardingVia) {
+		this.onboardingVia = onboardingVia;
 	}
 }

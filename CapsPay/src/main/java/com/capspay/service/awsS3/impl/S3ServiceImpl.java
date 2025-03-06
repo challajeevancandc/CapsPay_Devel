@@ -39,7 +39,7 @@ public class S3ServiceImpl implements S3Service {
     @Autowired
     CommonDao commonDao;
 
-    public ResponseEntity<Map<String, String>> sendtoS3(String sourcePath, String fileName) throws Exception {
+    public ResponseEntity<Map<String, String>> sendtoS3(String sourcePath, String fileName, ObjectMetadata metadata) throws Exception {
         Map<String, String> s3ResponseMap = null;
         try {
             logger.info("sendtoS3 - Started");
@@ -55,7 +55,7 @@ public class S3ServiceImpl implements S3Service {
                         .withCredentials(new DefaultAWSCredentialsProviderChain())
                         .build();
                 // Upload the file to S3
-                PutObjectRequest request = new PutObjectRequest(bucketName, targetPath, sourceFilePath.toFile());
+                PutObjectRequest request = new PutObjectRequest(bucketName, targetPath, sourceFilePath.toFile()).withMetadata(metadata);
                 PutObjectResult result = amazonS3Client.putObject(request);
 
                 int expirationTimeInMinutes = 10;

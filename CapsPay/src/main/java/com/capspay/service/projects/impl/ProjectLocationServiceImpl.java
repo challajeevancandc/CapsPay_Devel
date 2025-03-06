@@ -57,8 +57,12 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 		logger.info("ProjectLocationServiceImpl -> getProjectLocationList");
 		try {
 			if (isCopyLocations) {
+				String source = "CapsPay-Int";
 				//Copying Previous year Holidays
-				projectLocationDao.insertAllLocations(projectId, updateUser);
+				if(isExternalUser == 1){
+					source = "CapsPay-Ext";
+				}
+				projectLocationDao.insertAllLocations(projectId, updateUser,source);
 			}
 			
 			if (isExternalUser == null || isExternalUser == 0) {
@@ -179,6 +183,10 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 				if (projectLocationDto.getProjectLocationId() != null && projectLocationDto.getProjectLocationId() > 0 && projectLocationDto.getIsFMSRequest()!=1 ) {
 					projectLocation = getEntityById(ProjectLocation.class, projectLocationDto.getProjectLocationId());
 					checkConcurrencyControl(projectLocation.getUpdateCount(), projectLocationDto.getUpdateCount());
+				}
+
+				if(projectLocationDto.getDeleted() == 1 && "CapsPayOne".equalsIgnoreCase(projectLocation.getSource())){
+					throw new Exception("This work location is associated with a project created by FPS, it can be deleted via FPS or contact system support");
 				}
 
 				if (projectLocationDto.getDeleted() == 0 &&  projectLocationDto.getCountry().equalsIgnoreCase("US")  ) {
@@ -457,12 +465,16 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 							pld.setUpdateCount(updateCount);
 							update = true;
 						}
+						pld.setSource(projectLocationDtoList.getSource());
 					}
 					Integer projectLocationId2 = CommonUtil.nullCheck(pld.getProjectLocationId());
 
 					if (CommonUtil.nullCheck(projectLocationId) > 0 && pld.getDeleted() != 1) {
 						throw new Exception("Location already exists");
 					} else if (pld.getDeleted() == 1) {
+						if(!"CapsPayOne".equalsIgnoreCase(projectLocationDtoList.getSource())){
+							throw new Exception("This work location is associated with a project created by FPS, it can be deleted via FPS or contact system support");
+						}
 						if (CommonUtil.nullCheck(pld.getProjectLocationId()) > 0) {
 							Integer isProjectLocationInUse = projectLocationDao.IsProjectLocationInUse(pld.getProjectLocationId(), projectLocationDtoList.getIsExternalUser());
 							if (CommonUtil.nullCheck(isProjectLocationInUse) == 1) {
@@ -523,8 +535,8 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 	}
 
 	@Override
-	public void addAllLocationAsProjectLocation (Integer projectId, Integer updateUser) throws Exception{
-		projectLocationDao.insertAllLocations(projectId,updateUser);
+	public void addAllLocationAsProjectLocation (Integer projectId, Integer updateUser,String source) throws Exception{
+		projectLocationDao.insertAllLocations(projectId,updateUser,source);
 	}
 
 }

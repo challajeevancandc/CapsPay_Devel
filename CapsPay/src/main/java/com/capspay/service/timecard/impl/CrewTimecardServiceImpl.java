@@ -7,11 +7,13 @@ import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.eor.TimecardMessageDao;
 import com.capspay.dao.setup.ContractHireLocationDao;
+import com.capspay.dao.setup.UnionDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.timecard.HtgCalculationDao;
 import com.capspay.dto.combo.HireLocationComboDto;
+import com.capspay.dto.combo.TCWorkStatusComboDto;
 import com.capspay.dto.common.ClientCOIDetailsDto;
 import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.common.MessageDto;
@@ -45,7 +47,9 @@ import com.capspay.service.batch.TimecardService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.htg.HtgService;
 import com.capspay.service.projects.BatchService;
+import com.capspay.service.redis.RedisService;
 import com.capspay.service.security.UserService;
+import com.capspay.service.system.WorkStatusService;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.TimecardComputeService;
@@ -74,6 +78,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -163,6 +169,12 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 	@Autowired
 	private BatchService batchService;
+
+	@Autowired
+	private UnionDao unionDao;
+
+	@Autowired
+	private RedisService redisService;
 
 	@Override
 	public CrewTimecardHeaderDto getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId,
@@ -516,7 +528,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	public CrewTimecardHeaderDto saveOrUpdateCrewTimecard(CrewTimecardHeaderDto crewTimecardDto) throws Exception {
 
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-
+		if(crewTimecardDto.getTimecardHeaderId()!=null && crewTimecardDto.getTimecardHeaderId()>0){
+			redisService.deleteCachedKey("fpsTimecardMessages", crewTimecardDto.getTimecardHeaderId().intValue());
+		}
 		Integer updateUser = 0;
 		String updatedUser =crewTimecardDto.getUpdateUser()+"";
 		commonDao.saveAPILog(methodName, "Computing CrewTimecard", "CrewTimecardServiceImpl -> saveOrUpdateCrewTimecard for TCHeaderId - " +crewTimecardDto.getTimecardHeaderId(),updatedUser);
@@ -1555,7 +1569,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		List<CrewTimecardDayDto> timecardDayList = tch.getTimecardDayList();
 
 			Integer isExternalUser = userService.isExternalUser(tch.getUpdateUser(), null, null);
-			if (isExternalUser == 1 && !"CapsPayOne".equalsIgnoreCase(tch.getSource())) {
+			if (isExternalUser == 1) {
 					List<BatchDefaultDto> batchDefaultList=batchService.getBatchDefaultList(tch.getBatchId());
 					for(CrewTimecardDayDto timecardDayDto:timecardDayList){
 						timecardDayDto.setCrewCallTime(null);
@@ -1916,9 +1930,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						if (dayScheduleRate == null) {
 							tch.setIsSucces(0);
 							tch.getMessageList().add(new MessageDto(0, "EFFECTIVE SCALE RATE NOT FOUND FOR CONTRACT - " + crewTimeCardHtgDetails.getContractName()
-									+ ", UNION - " + tcd.getUnionId() + ", CONTRACT TYPE - " + tch.getContractType() /*+ ", SCHEDULE - " + tch.getScheduleCode() */
+									+ ", UNION - " + (StringUtils.isBlank(tcd.getUnionId()) ? tch.getUnionId() : tcd.getUnionId()) + ", CONTRACT TYPE - " + tch.getContractType()
 									+ ", OCC - " + (StringUtils.isBlank(tcd.getOccupationCode()) ? tch.getOccupationCode() : tcd.getOccupationCode())));
-							/*tch.getMessageList().add(new MessageDto(0, "occ code " + tcd.getOccupationCode() + " and location is not belongs to " + crewTimeCardHtgDetails.getContractName()));*/
 							return crewTimeCardHtgDetails;
 						}
 
@@ -2932,8 +2945,12 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		if(isUpdateRequest==1){
 			crewTimecardDao.deleteTimecardDetails(payrollInputId, batchId, updateUser);
 		}
-
-		spResponse = crewTimecardDao.saveOrUpdateCrewTimecardFromPayrollInput(payrollInputId, batchId, updateUser);
+		try{
+			spResponse = crewTimecardDao.saveOrUpdateCrewTimecardFromPayrollInput(payrollInputId, batchId, updateUser);
+		}catch (Exception ex){
+			timecardCreationDto.setSpExceptionErrors(ex.getMessage());
+			throw new Exception("Exception occured in saving timecard");
+		}
 		distinctTimecardHeaderIds = spResponse.stream().map(o -> o.getTimecardHeaderId()).distinct().collect(Collectors.toList());
 
 		for(Long tcId: distinctTimecardHeaderIds ) {
@@ -3024,7 +3041,12 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		Long batchId = timecardCreationDto.getBatchId();
 		Integer updateUser = timecardCreationDto.getUpdateUser();
 
-		spResponse = crewTimecardDao.validateTimecardDetails(payrollInputId, batchId, updateUser);
+		try{
+			spResponse = crewTimecardDao.validateTimecardDetails(payrollInputId, batchId, updateUser);
+		}catch (Exception ex){
+			timecardCreationDto.setSpExceptionErrors(ex.getMessage());
+			throw new Exception("Exception occured in validation");
+		}
 		if(spResponse != null && !spResponse.isEmpty() && spResponse.size()>0 && !("".equals(CommonUtil.nullCheck(spResponse.get(0).getSourceTable())))){
 			Map<String, Object> response1 = new HashMap<String, Object>();
 			spResponse.stream().forEach(p -> {
@@ -3176,7 +3198,28 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 			crewTimeCardHtgDetails = contractInfoList.get(0);
 			crewTimeCardHtgDetails.setContractId(contractIds.get(0));
+
+			//adding holidays list to the DTO
+			Date tempDate = sdf.parse(tch.getStartOfWeek());
+			tempDate = new Date(tempDate.getTime() + (4*3600000));
+			Date newDate = new Date(tempDate.getTime() + (7*24*3600000));
+			tempDate = new Date(newDate.getTime());
+			String endOfWeek = sdf.format(tempDate);
+
+			if("".equals(CommonUtil.nullCheck(tch.getUnionId()))){
+				String unionId = unionDao.getUnionIdByUnionLocalId(tch.getUnionLocalId());
+				tch.setUnionId(unionId);
+			}
+			List<HolidayDateDto> holidaylist = getHolidayDateList(tch.getClientType(), "CREW", crewTimeCardHtgDetails.getContractId(), tch.getUnionId(), tch.getStartOfWeek(), endOfWeek, null, null);
+			List<Map<String, String>> result = holidaylist.stream()
+					.map(holiday -> Collections.singletonMap("holidayDate", holiday.getHolidayDate()))
+					.collect(Collectors.toList());
+
+			crewTimeCardHtgDetails.setHolidayDates(result);
 		}
+		//get min call
+		Map<String,Object> resultMap=crewTimecardDao.getMinCallHours(contractIds.get(0),tch.getUnionLocalId(),crewTimeCardHtgDetails.getScheduleId(),tch.getOccupationCode());
+		crewTimeCardHtgDetails.setMinimumCallHours(resultMap!=null && resultMap.get("minCallHours")!=null?new BigDecimal(resultMap.get("minCallHours")+""):null);
 		return crewTimeCardHtgDetails;
 	}
 

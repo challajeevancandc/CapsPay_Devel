@@ -196,7 +196,8 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
 			scheduleId INT,
 			dayScheduleId INT,
 			timecardDetailsprojectLocationId INT,
-			comment VARCHAR(max)
+			comment VARCHAR(max),
+			timecardDetailsLocationId INT
         );
 
         INSERT INTO #timecard_details
@@ -1168,6 +1169,18 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
             JOIN CapsPay.Cl_Project_Location projloc
                 ON tc.projectId = projloc.Project_Id
 				AND tc.projectLocationID = projloc.Project_Location_Id
+                   AND projloc.Is_Deleted = 0
+            JOIN CapsPay.Su_Location loc
+                ON loc.Location_Id = projloc.Location_Id
+                   AND loc.Is_Deleted = 0
+
+        UPDATE tc
+        SET 
+            tc.timecardDetailsLocationId = ISNULL(projloc.Location_Id,loc.Location_Id)
+        FROM #timecard_details tc
+            JOIN CapsPay.Cl_Project_Location projloc
+                ON tc.projectId = projloc.Project_Id
+				AND tc.timecardDetailsprojectLocationId = projloc.Project_Location_Id
                    AND projloc.Is_Deleted = 0
             JOIN CapsPay.Su_Location loc
                 ON loc.Location_Id = projloc.Location_Id
@@ -3186,7 +3199,7 @@ JOIN CapsPay.Em_Project_Employee proj_emp
                    0 AS Is_Fringes_Calced,
                    MAX(CONVERT(INT, isdeleted)) AS Is_Deleted,
                    MAX(updateCount) AS Update_Count,
-                   MAX(updatedOn) AS Updated_On,
+                   NULL AS Updated_On,
                    MAX(updatedBy) AS Updated_By,
                    batchId AS Batch_Id,
                    MAX(projectEmployeeId) AS Project_Employee_Id,
@@ -3213,7 +3226,7 @@ JOIN CapsPay.Em_Project_Employee proj_emp
                    MAX(CONVERT(INT, isErrored)) AS Is_Calc_Error,
                    NULL AS Timecard_Header_Overriden_From_Id,
                    0 AS Is_Sick_Time_Processed,
-                   MAX(updatedOn) AS Created_On,
+                   GETDATE() AS Created_On,
                    0 AS Is_Auto,
                    timecardTrackingId AS Tc_Automation_Tracking_Id,
                    MAX(tcDocumentPageNumbers) AS Tc_Doc_Page_Num,
@@ -3273,7 +3286,7 @@ JOIN CapsPay.Em_Project_Employee proj_emp
                 tch.Union_Local_Id = tk.unionLocalId,
                 tch.Timecard_Type_Id = tk.timecardTypeId,
                 tch.Is_Calc_Error = tk.isErrored,
-                tch.Created_On = tk.updatedOn,
+                --tch.Created_On = tk.updatedOn,
                 tch.Tc_Automation_Tracking_Id = tk.timecardTrackingId,
                 tch.Tc_Doc_Page_Num = tk.tcDocumentPageNumbers,
                 tch.SSN = tk.ssn,
@@ -3482,7 +3495,7 @@ JOIN CapsPay.Em_Project_Employee proj_emp
                    UPPER(tk8value) AS Tk8_Val,
                    UPPER(tk9value) AS Tk9_Val,
                    UPPER(tk10value) AS Tk10_Val,
-                   tc.locationId AS Location_Id,
+                   ISNULL(tc.timecardDetailsLocationId,tc.locationId) AS Location_Id,
                    ISNULL(tc.timecardDetailsprojectLocationId,tc.projectLocationID) AS Project_Location_Id,
                    NULL AS Client_Prod_Job_Num_Id,
                    ISNULL(tc.dayOccupationId,tc.occupationId) AS Occupation_Id,
@@ -3629,7 +3642,7 @@ JOIN CapsPay.Em_Project_Employee proj_emp
                 tcd.Tk8_Val = UPPER(tk.tk8value),
                 tcd.Tk9_Val = UPPER(tk.tk9value),
                 tcd.Tk10_Val = UPPER(tk.tk10value),
-                tcd.Location_Id = tk.locationId,
+                tcd.Location_Id = ISNULL(tk.timecardDetailsLocationId,tk.locationId),
                 tcd.Project_Location_Id = ISNULL(tk.timecardDetailsprojectLocationId,tk.projectLocationID),
                 tcd.Occupation_Id = ISNULL(tk.dayOccupationId,tk.occupationId),
 				tcd.Schedule_Occupation_Id = ISNULL(tk.dayContractUnionScheduleOccupationId,tk.contractUnionScheduleOccupationId),
@@ -4522,7 +4535,19 @@ JOIN CapsPay.Em_Project_Employee proj_emp
 			ORDER BY sourceTable ASC;
 		END TRY
 		BEGIN CATCH
-		THROW;
+		DECLARE @ErrorMessage NVARCHAR(4000);
+		DECLARE @ErrorSeverity INT;
+		DECLARE @ErrorState INT;
+
+		SET @ErrorMessage
+			= CONCAT(
+						'Error occured in procedure ', ISNULL(ERROR_PROCEDURE(), 'no sproc'), ' at line number ',
+						ISNULL(ERROR_NUMBER(), '0'), ' and error message is ', ERROR_MESSAGE()
+					);
+		SET @ErrorSeverity = ERROR_SEVERITY();
+		SET @ErrorState = ERROR_STATE();
+
+		RAISERROR(@ErrorMessage, @ErrorSeverity, @ErrorState);
 		END CATCH
         
 END;

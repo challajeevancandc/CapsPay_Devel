@@ -17,17 +17,32 @@ public enum EmployeeType {
 	NRACW(14);
 	
 	private Integer employeeTypeId;
+	private String employeeType;
 	
 	private EmployeeType(Integer employeeTypeId) {
 		this.employeeTypeId=employeeTypeId;
+		this.employeeType=this.name();
 	}
 
 	public Integer getEmployeeTypeId() {
 		return employeeTypeId;
 	}
+
+	public String getEmployeeType() {
+		return employeeType;
+	}
 	
 	public static Integer getEmployeeTypeId(String employeeType) {
 		EmployeeType value = EmployeeType.valueOf(employeeType.toUpperCase());
 		return value.getEmployeeTypeId();
+	}
+
+	public static String getEmployeeType(Integer employeeTypeId) {
+		for(EmployeeType value : EmployeeType.values()) {
+			if(value.getEmployeeTypeId().equals(employeeTypeId)) {
+				return value.employeeType;
+			}
+		}
+		return null;
 	}
 }

@@ -147,6 +147,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	@Transactional(propagation = Propagation.REQUIRED)
 	public Integer calculateTimeCardFringes(long timecardHeaderId, int userId, boolean calculateEmployeeFringes, boolean calculateAccruals) {
 		Integer result = 1; // 1-success, 0- Has Warnings, -1-Errored
+		String methodName=new Throwable().getStackTrace()[0].getMethodName();
 		@SuppressWarnings("unused")
 		BigDecimal currentEmployeeFringeTotal = BigDecimal.ZERO;
 		try {
@@ -156,6 +157,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		} catch (Exception e) {
 			logger.info(e.getLocalizedMessage());
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			commonDao.saveAPILog(methodName,"calculateTimeCardFringes","Exception during Fringe processing: "+ ExceptionUtils.getStackTrace(e), "");
 			if (e.getMessage() != null && e.getMessage().contains("This contract requires pay period setup at the client level, please contact system support to add pay period")) {
 				timecardMessage.setComputeMessage("This contract requires pay period setup at the client level, please contact system support to add pay period");
 			} else {
@@ -493,16 +495,16 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	public boolean saveTCFringe(FringeRuleDetailDto fringeDetails) {
 
 		if (fringeDetails.getCapDaily() != null && fringeDetails.getCapDaily().compareTo(BigDecimal.ZERO) != 0.00) {
-			TimecardFringeDayDataDto fringedata = new TimecardFringeDayDataDto();
+			BigDecimal fringedata = BigDecimal.ZERO;
 
 				fringedata = fringeDao.getFringeDayData(fringeDetails.getTimecardHeaderId(), fringeDetails.getWorkStartDate(), fringeDetails.getClientId(), fringeDetails.getFringeLineId());
 			
 			if(fringedata != null) {
-				if (fringedata.getFringeAmount() != null && fringedata.getFringeAmount().compareTo(fringeDetails.getCapDaily()) >= 0) {
+				if (fringedata.compareTo(fringeDetails.getCapDaily()) >= 0) {
 					fringeDetails.setFringeAmount(BigDecimal.ZERO);
 				}
 				else {
-					BigDecimal cap= fringeDetails.getCapDaily().subtract(fringedata.getFringeAmount());
+					BigDecimal cap= fringeDetails.getCapDaily().subtract(fringedata);
 					if(cap.compareTo(fringeDetails.getFringeAmount())<=0){
 						fringeDetails.setFringeAmount(cap);
 					}
@@ -2077,7 +2079,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	public boolean updateTimecardHeaderNoPensionFlag(long timecardHeaderId, int noPension) {
 
 		boolean result = true;
-
+		String methodName=new Throwable().getStackTrace()[0].getMethodName();
 		try {
 			logger.info("Updating TCH No Pension Flag " + timecardHeaderId);
 
@@ -2086,6 +2088,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		} catch (Exception e) {
 			logger.info(e.getLocalizedMessage());
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			commonDao.saveAPILog(methodName,"updateTimecardHeaderNoPensionFlag","Exception during Fringe processing: "+ ExceptionUtils.getStackTrace(e), "");
 			timecardMessage.setSeverity("E");
 			timecardMessage.setComputeMessage("Exception during Fringe processing");
 			if (timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0) {

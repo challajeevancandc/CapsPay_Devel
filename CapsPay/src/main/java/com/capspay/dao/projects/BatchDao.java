@@ -121,4 +121,6 @@ public interface BatchDao {
 	Integer isProjectWhiteListed(Integer projectId);
 
 	List<TimecardDiffTotalDto> getRoudingGrossDetails(Long batchId, Integer userId);
+
+	Integer getIsTimecardsAvailable(Long batchId);
 }

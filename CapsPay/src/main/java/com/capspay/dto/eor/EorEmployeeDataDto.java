@@ -174,7 +174,7 @@ public class EorEmployeeDataDto implements Serializable {
 	private String isLOIReceivedDate;
 	private String isLOIExpiryDate;
 	private String loiUserId;
-	private String loiUpdatedBy;
+	private Integer loiUpdatedBy;
 	//@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
 	private String loiUpdateDatetime;
 	private int isFMSRequest = 0;
@@ -1388,11 +1388,11 @@ public class EorEmployeeDataDto implements Serializable {
 		this.loiUpdateDatetime = loiUpdateDatetime;
 	}
 
-	public String getLoiUpdatedBy() {
+	public Integer getLoiUpdatedBy() {
 		return loiUpdatedBy;
 	}
 
-	public void setLoiUpdatedBy(String loiUpdatedBy) {
+	public void setLoiUpdatedBy(Integer loiUpdatedBy) {
 		this.loiUpdatedBy = loiUpdatedBy;
 	}
 
