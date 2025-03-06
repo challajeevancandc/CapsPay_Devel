@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import com.capspay.dao.common.CommonDao;
 import com.capspay.service.redis.RedisService;
 import com.capspay.utils.CommonUtil;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,6 +44,9 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 	@Autowired
 	RedisService redisService;
 
+	@Autowired
+	CommonDao commonDao;
+
 	@Override
 	public List<UnionDto> getUnionList() throws Exception {
 		logger.info("UnionServiceImpl -> getUnionList");
@@ -72,6 +76,7 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 		logger.info("UnionServiceImpl -> saveOrUpdateUnion");
 		Integer rowInUse = 0;
 		Integer isNewRecord = 0;
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		try {
 			if(CommonUtil.nullCheck(unionDto.getUnionLocalId()) ==0){
 				isNewRecord = 1;
@@ -113,14 +118,17 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 						unionDto.setRowNum(unionDtos.get(unionDtos.size() - 1).getRowNum() + 1);
 					}
 					redisService.addKeyInCache("unions", unionDto.getUnionLocalId(), unionDto);
+					commonDao.saveAPILog(methodName,"Saving Union","New union saved to redis with unionLocalId" + unionDto.getUnionLocalId(),unionDto.getUpdateUser()+"");
 				}else if (unionDto.getDeleted() == 1) {
 					redisService.deleteCachedKey("unions",union.getUnionLocalId());
+					commonDao.saveAPILog(methodName,"Deleting Union","Union Deleted from redis with unionLocalId" + unionDto.getUnionLocalId(),unionDto.getUpdateUser()+"");
 				} else{
 					UnionDto unionObj = redisService.getCachedKey("unions", unionDto.getUnionLocalId(), UnionDto.class);
 					if(unionObj != null){
 						unionDto.setRowNum(unionObj.getRowNum());
 					}
 					redisService.updateCachedKey("unions",unionDto.getUnionLocalId(),unionDto);
+					commonDao.saveAPILog(methodName,"Updating Union","Union Updated in redis with unionLocalId" + unionDto.getUnionLocalId(),unionDto.getUpdateUser()+"");
 				}
 
 			}
@@ -184,10 +192,15 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 		List<UnionDto> unionDtos = new ArrayList<UnionDto>();
 		List<Map<String, Object>> result = new ArrayList<>();
 
+		String finalFilter  = (filter == null || filter.trim().isEmpty()) ? null : filter.trim().toLowerCase();
+
 		unionMap =  redisService.getCachedEntity("unions", UnionDto.class);
 		if(unionMap != null && !unionMap.isEmpty()){
+			int recordCount = (int) unionMap.values().stream()
+					.filter(union -> (finalFilter == null || finalFilter.isEmpty()) || union.getUnionId() != null && union.getUnionId().toLowerCase().contains(finalFilter.trim().toLowerCase())).count();
+
 			unionDtos = unionMap.values().stream()
-					.filter(union -> (filter == null || filter.isEmpty()) || union.getUnionId() != null && union.getUnionId().toLowerCase().contains(filter.trim().toLowerCase()))
+					.filter(union -> (finalFilter == null || finalFilter.isEmpty()) || union.getUnionId() != null && union.getUnionId().toLowerCase().contains(finalFilter.trim().toLowerCase()))
 					.sorted(Comparator.comparing(UnionDto::getUnionId))
 					.skip(((startIndex != null ? startIndex : 1) - 1L) * (rowCount != null ? rowCount : 50))
 					.limit(rowCount != null ? rowCount : 50)
@@ -200,7 +213,7 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 						map.put("unionLocalId", union.getUnionLocalId());
 						map.put("unionId", union.getUnionId());
 						map.put("description", union.getDescription());
-						map.put("totalCount", finalUnionDtos.size());
+						map.put("totalCount", recordCount);
 						return map;
 					})
 					.collect(Collectors.toList());
