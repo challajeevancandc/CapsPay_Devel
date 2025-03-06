@@ -82,7 +82,7 @@ Ext.define('CapsPay.model.timecard.Expense', {
 		type : 'int'
 	}, {
 		name : 'updateUser',
-		type : 'string'
+		type : 'int'
 	}, {
 		name : 'updateDatetime',
 		type : 'string'
@@ -92,6 +92,11 @@ Ext.define('CapsPay.model.timecard.Expense', {
 	}, {
 		name : 'isActive',
 		type : 'int'
+	}, {
+		name : 'productionJobNumberDescription',
+		type : 'string'
+	}, {
+		name : 'userId',
+		type : 'string'
 	}]
-
 });
