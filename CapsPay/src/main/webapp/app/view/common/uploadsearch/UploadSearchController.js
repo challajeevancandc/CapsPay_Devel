@@ -43,7 +43,7 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 				if (Helper.isClientUser()) {
 					Helper.showMessage(
 						'Error',
-						'The selected file <b>' + currentFile.name + '</b> exceeds the maximum allowed size of 500 MB. Please choose a smaller file. Please contact your CAPS coordinator.',
+						'The selected file <b>' + currentFile.name + '</b> exceeds the maximum allowed size of 500 MB. Please choose a smaller file or contact your CAPS coordinator for assistance.',
 						null,
 						Ext.MessageBox.ERROR
 					);
