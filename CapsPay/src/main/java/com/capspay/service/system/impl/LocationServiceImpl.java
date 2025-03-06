@@ -68,11 +68,14 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 								.thenComparing(LocationDto::getLocationState)
 								.thenComparing(LocationDto::getLocationLocalTaxCode))
 						.collect(Collectors.toList());
+				commonDao.saveAPILog("getAllLocationDetails", "fetchLocations", "Data fetched from Redis cache", null);
 			}else{
 				locationDtos = locationDao.getAllLocationDetails();
+				commonDao.saveAPILog("getAllLocationDetails", "fetchLocations", "Unable to fetch data from Redis, data fetched from Database", null);
 				locationMap = locationDtos.stream()
 						.collect(Collectors.toMap(LocationDto::getLocationId, e -> e));
 				redisService.addEntityInCache("locations", locationMap);
+				commonDao.saveAPILog("getAllLocationDetails", "AddLocationsToCache", "Added locations entity to Redis cache", null);
 			}
 			return locationDtos;
 		} catch (Exception e) {
@@ -150,6 +153,7 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 					locationDto.setRowNum(locationDtos.get(locationDtos.size() - 1).getRowNum() + 1);
 				}
 				redisService.addKeyInCache("locations", locationDto.getLocationId(), locationDto);
+				commonDao.saveAPILog("saveOrUpdateLocation", "saveLocationKeyInCache", "Location record saved in Redis cache locationId:"+locationDto.getLocationId(), null);
 			}else if (locationDto.getDeleted() == 1) {
 				redisService.deleteCachedKey("locations",locationDto.getLocationId());
 			} else{
@@ -158,6 +162,7 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 					locationDto.setRowNum(locationObj.getRowNum());
 				}
 				redisService.updateCachedKey("locations",locationDto.getLocationId(),locationDto);
+				commonDao.saveAPILog("saveOrUpdateLocation", "updateLocationKeyInCache", "Location record updated in Redis cache locationId:"+locationDto.getLocationId(), null);
 			}
 			return locationDto;
 		} catch (Exception e) {
@@ -198,6 +203,7 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 		List<LocationDto> filteredLocations;
 		String searchFilter = (filter == null || filter.trim().isEmpty()) ? null : filter.trim().toLowerCase();
 		if (locationMap != null && !locationMap.isEmpty()) {
+			commonDao.saveAPILog("getAllLocationsByParams", "fetchLocationByParams", "Location data fetched from Redis cache with count"+locationMap.size(), null);
 			Integer totalCount = (int) locationMap.values().stream()
 					.filter(location ->
 							location.getIsHideOnExternal() == 0 &&
@@ -225,10 +231,10 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 						return map;
 					})
 					.collect(Collectors.toList());
-			commonDao.saveAPILog("getAllLocationsByParams", "fetchLocationByParams", "Data retrieved from Redis cache", "");
+			commonDao.saveAPILog("getAllLocationsByParams", "fetchLocationByParams", "Data fetched from Redis cache", null);
 			return result;
 		}else {
-			commonDao.saveAPILog("getAllLocationsByParams", "fetchLocationByParams", "Data retrieved from Database", "");
+			commonDao.saveAPILog("getAllLocationsByParams", "fetchLocationByParams", "Unable to fetch data from Redis, data fetched from Database", null);
 			return locationDao.getAllLocationsByParams(filter.trim(), rowCount, startIndex);
 		}
 	}
