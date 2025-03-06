@@ -76,8 +76,13 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 			renderer : Ext.util.Format.numberRenderer('0.0000'),
 			dataIndex : 'expenseRate'
 		}, {
+			text : 'Client Prod Job Number',
+			minWidth : 200,
+			dataIndex : 'productionJobNumberDescription'
+		}, {
 			text : 'Client Prod Job Number Id',
 			minWidth : 200,
+			hidden : true,
 			dataIndex : 'clientProdJobNumberId'
 		}, {
 			text : 'Date',
@@ -497,7 +502,7 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 				fieldLabel : 'Last updated By'
 			}, {
 				xtype : 'displayfield',
-				name : 'updateUser'
+				name : 'userId'
 			}, {
 				xtype : 'displayfield',
 				labelSeparator : '',
