@@ -1071,9 +1071,11 @@ public class EmployeeOnboardingServiceImpl extends ConcurrencyControllServiceUti
                 } else if (e.getMessage().contains("Not able to geocode address for W4")) {
                     eorEmpMappingDto.setExceptionMessage(e.getMessage());
                     return eorEmpMappingDto;
+                } else {
+                    noteMsg = noteMsg.isEmpty() ? e.getMessage() : noteMsg;
                 }
                 this.insertingMessageIntoNotes(eorEmployeeId.longValue(), "EOREM", effectiveDate, user, noteMsg);
-                eorEmployeeDataDto.setMessage(" Not able to geocode address. Please verify");
+                eorEmployeeDataDto.setMessage(noteMsg);
                 if (eorEmployeeDataDto.getEorEmployeeCurrentW4FederalId() != null) {
                     this.eorEmployeeDao.updateEorEmployeeCurrentW4Federal(eorEmployeeDataDto.getEorEmployeeId());
                     eorEmployeeDataDto.setEorEmployeeCurrentW4FederalId(null);
@@ -1458,6 +1460,7 @@ public class EmployeeOnboardingServiceImpl extends ConcurrencyControllServiceUti
             } else if (!eorEmployeeW4DataDtos.isEmpty()) {
                 EorEmployeeDataDto eorEmployeeData = eorEmployeeW4DataDtos.get(0);
                 BeanUtils.copyProperties(eorEmployeeData, eorEmployeeDataDto);
+                eorEmployeeDataDto.setIsFMSRequest(1);
                 // Checking IsSameAsPermanentAddress for Mailing Address
                 commonDao.saveAPILog(methodName, "Update_W4_Employee", "Updating mailing address :"+CommonUtil.nullCheck(w4FormData.getIsSameAsPermanentAddress())+" &&&& "+eorEmployeeDataDto.getMailingEorEmployeeAddressId() , CommonUtil.nullCheck(w4FormData.getUpdateUser()).toString());
                 if (CommonUtil.nullCheck(w4FormData.getIsSameAsPermanentAddress()) == 1) {
