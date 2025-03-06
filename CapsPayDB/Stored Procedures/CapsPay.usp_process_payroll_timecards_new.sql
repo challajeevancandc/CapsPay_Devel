@@ -405,7 +405,7 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                NULL AS zipCode,
                tcDocumentPageNumbers,
                jobtitle AS jobTitle,
-			   IFF(dayJobTitle='',null,dayJobTitle) AS dayJobTitle,
+			   IIF(ISNULL(dayJobTitle, '')='' ,null,dayJobTitle) AS dayJobTitle,
                employeeName,
                CASE
                    WHEN
