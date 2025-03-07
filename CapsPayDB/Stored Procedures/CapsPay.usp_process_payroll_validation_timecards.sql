@@ -10,11 +10,9 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_validation_timecards
 )
 AS
 ----CapsPay.usp_process_payroll_validation_timecards 480665,1668263,null  
-
-
---DECLARE @P_Payroll_Input_Id BIGINT = 480665,
---        @P_Batch_Id BIGINT = 1699474,
---        @P_User_Id INT;
+--DECLARE @P_Payroll_Input_Id BIGINT = 476132,
+--        @P_Batch_Id BIGINT = 1696139,
+--       @P_User_Id INT = 45852;
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -1646,84 +1644,69 @@ BEGIN TRY
           AND ISNULL(travelHours, 0) != 0;
 
 
-		DROP TABLE IF EXISTS #defaultUnions2;
-        SELECT DISTINCT
-               ISNULL(tc.unionId, t2.Union_Id) AS unionId,
-               t2.Description AS description,
-               ISNULL(tc.unionLocalId, t2.Union_Local_Id) AS unionLocalId,
-               t2.Is_Non_Union AS isNonUnion,
-               t2.Is_Allow_Ot_Premium AS isAllowOtPremium,
-               co.Is_Hide_Drive_Time AS isHideDriveTime,
-               co.Is_Hide_Unpaid_Travel AS isHideUnpaidTravel,
-               tc.projectLocationID,
-               s.Schedule_Id,
-               s.Union_Contract_Id,
-               tc.timecardTrackingId,
-			   schedocc.Schedule_Occupation_Id,
-			   t2.Union_Id AS Union_Id,
-			   t1.Contract_Id,
-			   contworkloc.Contract_Work_Location_Id,
-			   co.Is_Ndb_Allowed,
-			   cc.Contract_Id AS 'Contract_Id_Test',
-			   tc.clientId
-            INTO #defaultUnions2
-        FROM #timecard_details tc
-            INNER JOIN CapsPay.Cl_Project_Location projloc
-				ON tc.projectId = projloc.Project_Id
-                   AND projloc.Is_Deleted = 0
-				   AND projloc.Project_Location_Id = tc.projectLocationID
-            INNER JOIN CapsPay.Hg_Contract_Work_Location contworkloc WITH (NOLOCK)
-                ON projloc.Location_Id = contworkloc.Location_Id
-                   AND contworkloc.Is_Deleted = 0
-            INNER JOIN CapsPay.Hg_Union_Contract t1 WITH (NOLOCK)
-                ON contworkloc.Contract_Id = t1.Contract_Id
-                   AND t1.Is_Deleted = 0
-            INNER JOIN CapsPay.Ax_Union_Local t2 WITH (NOLOCK)
-                ON t1.Union_Local_Id = t2.Union_Local_Id
-                   AND t2.Is_Deleted = 0 AND (t2.Union_Local_Id=tc.unionlocalid OR t2.Union_Id=tc.unionid) 
-            INNER JOIN CapsPay.Hg_Contract co WITH (NOLOCK)
-                ON co.Contract_Id = t1.Contract_Id
-                   AND co.Is_Deleted = 0
-            INNER JOIN CapsPay.Hg_Schedule s WITH (NOLOCK)
-                ON s.Union_Contract_Id = t1.Union_Contract_Id  
-                   AND s.Is_Deleted = 0
-				   JOIN CapsPay.Hg_Schedule_Occupation schedocc ON schedocc.Schedule_Id = s.Schedule_Id AND schedocc.Is_Deleted = 0  
-				   AND schedocc.Is_Active= 1 
-				   AND ( tc.occupationCode = schedocc.Occ_Code OR tc.jobTitle = schedocc.Description)				   
-            LEFT OUTER JOIN CapsPay.Cl_Client_Contract cc WITH (NOLOCK)
-                ON cc.Contract_Id = t1.Contract_Id
-                   AND cc.Is_Deleted = 0
-                   AND cc.Client_Id = tc.clientId
-            LEFT OUTER JOIN CapsPay.Cl_Project_Contract prc WITH (NOLOCK)
-                ON prc.Contract_Id = t1.Contract_Id
-                   AND prc.Is_Deleted = 0
-                   AND prc.Project_Id = tc.projectId
-            INNER JOIN CapsPay.Hg_Contract_Type cont_type WITH (NOLOCK)
-                ON cont_type.Contract_Type_Id = co.Contract_Type_Id
-			LEFT JOIN CapsPay.Hg_Contract_Hire_Location conthireloc ON conthireloc.Contract_Id = co.Contract_Id
-			AND cc.Is_Deleted=0
-        WHERE t1.Is_Deleted = 0            
-              AND
-              (
-                  cc.Contract_Id IS NOT NULL
-                  OR prc.Contract_Id IS NOT NULL
-              )
-              AND (s.Timecard_Type_Id != 5)
-			  AND (tc.hireLocationId IS NULL OR conthireloc.Hire_Location_Id=tc.hireLocationId)
-			  
-	    -- NDB validation starts  
+		DROP TABLE IF EXISTS #projectdetails;
+
+		SELECT	ct.Contract_Type AS contractType,
+				proj_loc.Location_Id AS locationId
+			INTO #projectdetails
+		FROM #timecard_details tc   
+		JOIN CapsPay.Cl_Project proj ON proj.Project_Id = tc.projectId and proj.Is_Deleted = 0
+		JOIN CapsPay.Cl_Project_Location proj_loc ON proj_loc.Project_Location_Id = tc.projectLocationID and proj_loc.Is_Deleted = 0
+    	JOIN CapsPay.Hg_Contract_Type ct
+		ON proj.contract_type_id = ct.contract_type_id
+			AND ct.is_deleted = 0
+
+
+		DROP TABLE IF EXISTS #contractDetail;
+
+			SELECT          
+				DISTINCT cont.Is_Ndb_Allowed AS isNdbAllowed,
+						tc.unionId,
+						cont.Contract_Id
+				INTO #contractDetail
+			FROM			#timecard_details tc 
+			JOIN			#projectdetails pd ON 1=1
+			INNER JOIN      Capspay.Ax_union_local un  ON un.Union_Local_Id = tc.unionLocalId and un.is_deleted=0
+			INNER JOIN      Capspay.Hg_union_contract un_cont  ON un_cont.union_local_id = un.union_local_id
+			                                                     AND un_cont.is_deleted = 0
+			INNER JOIN      Capspay.Hg_contract cont ON cont.contract_id = un_cont.contract_id
+			                                            AND cont.is_deleted = 0 AND cont.is_active = 1
+			INNER JOIN      Capspay.Hg_contract_type ct ON ct.contract_type_id = cont.contract_type_id
+			                                               AND ct.is_deleted = 0
+			INNER JOIN      Capspay.Hg_schedule sched  ON un_cont.union_contract_id = sched.union_contract_id
+			                                             AND sched.is_deleted = 0
+			INNER JOIN      Capspay.Hg_schedule_occupation sched_occ ON sched.schedule_id = sched_occ.schedule_id
+			                                                            AND sched_occ.is_active = 1
+			                                                            AND sched_occ.is_deleted = 0	                                                            
+			INNER JOIN      Capspay.Hg_contract_work_location cont_work_loc  ON cont_work_loc.contract_id = cont.contract_id
+			                                                                   AND cont_work_loc.is_deleted = 0
+			INNER JOIN		Capspay.Cl_client_contract cl_cont  ON cl_cont.contract_id = cont.contract_id
+			                                                      AND cl_cont.is_deleted = 0
+			                                                      AND cl_cont.client_id = tc.clientId
+			LEFT JOIN		CapsPay.Hg_Contract_Hire_Location cont_hloc  ON cont_hloc.contract_id = cont.contract_id AND cont_hloc.is_deleted = 0		                                                      
+			LEFT OUTER JOIN Capspay.Cl_project_contract proj_cont  ON proj_cont.contract_id = cont.contract_id
+			                                                         AND proj_cont.is_deleted = 0
+			                                                         AND proj_cont.project_id = tc.projectId
+			WHERE           cont_work_loc.location_id = pd.locationId
+			                AND sched_occ.occ_code = tc.occupationCode
+			                AND ct.contract_type = pd.contractType
+			                AND un.is_deleted = 0
+			                AND (cont_hloc.hire_location_id = tc.hireLocationId or tc.hireLocationId IS NULL)
+			                AND (cl_cont.contract_id IS NOT NULL
+			                      OR proj_cont.contract_id IS NOT NULL);
+				
 		UPDATE td 
         SET td.isValidationFailed = 1,
 		     td.daysourceTable = 'Timecard Day',
-            td.timecardDayMsgs = CONCAT(td.timecardDayMsgs, 'NDB not allowed for this Contract'),
+            td.timecardDayMsgs = CONCAT(td.timecardDayMsgs,' | ', 'NDB not allowed for this Contract'),
 			td.isNdb=0,
 			td.NDBTimeIn=0,
 			td.NDBTimeOut=0
 		FROM #timecardday td
-        join #defaultUnions2  dfu2  on td.unionId=dfu2.unionId 
+        join #contractDetail cd  on td.unionId=cd.unionId 
 		where ISNULL(td.timeIn,0.00)!=0.00
 		and (td.workStatus is not null OR td.workStatus!='')
-		and ISNULL(dfu2.is_Ndb_Allowed,0)=0
+		and ISNULL(cd.isNdbAllowed,0)=0
 		and (ISNULL(td.isNDB,0)=1 or (ISNULL(td.NDBTimeIn,0.00)!=0.00 or ISNULL(td.NDBTimeOut,0.00)!=0.00));
 
     ------------------------------------------ Tracking key validation----------------------  
