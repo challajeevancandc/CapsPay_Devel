@@ -595,8 +595,8 @@
 		EXEC CapsPay.usp_get_client_coi_expire_emails #{timeCardHeaderId}, #{batchId}, #{coiNumber};
 	</select>
 
-	<update id="calculateNonDiscretionaryGross" parameterType = "java.lang.Long">
-		EXEC CapsPay.usp_htg_calc_nondiscretionary_gross #{timecardHeaderId},#{updateUser};
+	<update id="calculateNonDiscretionaryGrossMP" parameterType = "java.lang.Long">
+		EXEC CapsPay.usp_htg_calc_nondiscretionary_gross_MP #{timecardHeaderId},#{updateUser};
 	</update>
 
 	<select id="getTotalGross" parameterType="java.lang.Long" resultType="java.math.BigDecimal">
@@ -690,4 +690,8 @@
 		  and not exists(Select 1 from mincallhoursbyoccupation)
 		Order by updatedOn desc offset 0 rows fetch next 1 row only
 	</select>
+
+	<update id="calculateNonDiscretionaryGrossOT" parameterType = "java.lang.Long">
+		EXEC CapsPay.usp_htg_calc_nondiscretionary_gross_OT #{timecardHeaderId},#{updateUser};
+	</update>
 </mapper>
