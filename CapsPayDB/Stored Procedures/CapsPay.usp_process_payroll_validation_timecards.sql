@@ -1751,6 +1751,14 @@ JOIN #dayContractDetails cd ON cd.id = tc.id
 		--ON proj.contract_type_id = ct.contract_type_id
 		--	AND ct.is_deleted = 0
 
+		UPDATE td 
+        SET td.isValidationFailed = 1,
+		     td.daysourceTable = 'Timecard Day',
+            td.timecardDayMsgs = CONCAT(td.timecardDayMsgs,' | ', 'You must enter a Crew Call Time  if there is a NDB')
+		FROM #timecardday td
+		where ISNULL(td.isNDB,0)=1 
+		AND (ISNULL(td.NDBTimeIn,0.00)=0.00 or ISNULL(td.NDBTimeOut,0.00)=0.00);
+
 				
 		UPDATE td 
         SET td.isValidationFailed = 1,
