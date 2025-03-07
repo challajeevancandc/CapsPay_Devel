@@ -1713,8 +1713,9 @@ BEGIN TRY
 			  
 	    -- NDB validation starts  
 		UPDATE td 
-        SET td.isErrored = 1,
-            td.defaultMsgs = CONCAT(defaultMsgs, 'NDB not allowed for this Contract and has been removed on ',td.timecardDetailsGridDate),
+        SET td.isValidationFailed = 1,
+		     td.daysourceTable = 'Timecard Day',
+            td.timecardDayMsgs = CONCAT(td.timecardDayMsgs, 'NDB not allowed for this Contract and has been removed on ',td.timecardDetailsGridDate),
 			td.isNdb=0,
 			td.NDBTimeIn=0,
 			td.NDBTimeOut=0
