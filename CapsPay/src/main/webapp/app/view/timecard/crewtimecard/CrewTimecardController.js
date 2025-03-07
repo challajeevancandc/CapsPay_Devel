@@ -1256,6 +1256,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						me.lookupReference('jobTitleComboDspField').setValue(jobTitleCombo.getRawValue());
 					}
 				}
+				me.loadGridJobTitles(workLocationCombo.get('locationId'), me.lookupReference('unionLocalCombo').getRawValue(), me.lookupReference('projectEmployeeField').getValue(),records);
 			}
 		});
 	},
@@ -1741,7 +1742,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				var crewTimecardDetail = Ext.decode(operation._response.responseText);
 				if (crewTimecardDetail != undefined) {
 					me.crewTimecardData = crewTimecardDetail;
-					me.loadTimecardWorkLocation(crewTimecardDetail.projectId);
+					//me.loadTimecardWorkLocation(crewTimecardDetail.projectId);
 					// load crew timecard
 					me.loadTimecard(crewTimecardDetail, request);
 					if(crewTimecardDetail.payrollSourceId == 10 && crewTimecardDetail.isCalcError == 1){
@@ -1756,64 +1757,25 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 	getCrewTimecardDefaultsSettingBySsn : function(selectedRecord, eorEmployeeSearchWindow) {
 		var me = this;
-		var headerBatchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
-		
-		var timecardDetailStore = Helper.getStoreObject('timecardController/getTimecardHeaderDetails', 'CapsPay.model.batch.Timecard', {
-				'batchId' : headerBatchId
-			}, false);
-		timecardDetailStore.load(function(records, operation, success) {
-		if (success) {
-			var timecardDetail = Ext.decode(operation._response.responseText);
-			var payrollSource = timecardDetail.payrollSourceId;
-			var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-			
-			// Call to get payroll source id
-			if(payrollSource == 10){
-				me.lookupReference('eorEmployeeIdField').setValue(selectedRecord.get('eorEmployeeId'));
-				me.lookupReference('ssnField').setValue(selectedRecord.get('ssn'));
-				me.lookupReference('ssnTextField').setValue(selectedRecord.get('ssn'));
-				me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
-				me.lookupReference('lastNameField').setValue(selectedRecord.get('lastName'));
-				me.lookupReference('firstNameField').setValue(selectedRecord.get('firstName'));
-				me.lookupReference('lastNameTextField').setValue(selectedRecord.get('lastName'));
-				me.lookupReference('firstNameTextField').setValue(selectedRecord.get('firstName'));
-				me.lookupReference('employeeTypeField').setValue(selectedRecord.get('employeeType'));
-				me.lookupReference('addressField').setValue(selectedRecord.get('fullAddress'));
-				me.lookupReference('corporationNameField').setValue(selectedRecord.get('corporationName'));
-				if(me.crewTimecardData == null || me.retainTimesForNextTimecard == 1 || me.inputNextTimecard == 1){
-					me.retainTimesForNextTimecard = 0;
-					me.inputNextTimecard = 0;
-					Helper.showProgressWin('Loading...', 'Please wait...');					
-					var extraParams = {
-					'eorId' : eorId.getValue(),
-					'clientId' : Helper.getCurrentClientData().clientId,
-					'projectId' : Helper.getCurrentProjectData().projectId,
-					'batchId' : Helper.getBatchId(),
-					'sscn' : selectedRecord.get('ssn'),
-					'eorEmployeeId' : selectedRecord.get('eorEmployeeId'),
-					'timecardHeaderId' : null,
-					'timecardType' : Helper.getTimecardType(),
-					'isExternalUser' : (Helper.isClientUser() || Helper.isExternalUser()) ? 1 : 0
-				};
-					var storeObject = Helper.getStoreObject("crewTimecardController/getCrewTimecardDefaultsSettingBySsn", 'CapsPay.model.timecard.CrewTimecard', extraParams, false);
-				storeObject.load(function(records, operation, success) {
-					if (success) {
-						if (operation._response.responseText != "") {
-							if (eorEmployeeSearchWindow != null) {
-								eorEmployeeSearchWindow.destroy();
-							}
-							var crewTimecardData = Ext.decode(operation._response.responseText);
-							me.crewTimecardData = crewTimecardData;
-							// load crew timecard
-							me.loadTimecard(crewTimecardData, 'Read');
-						}
-					}
-				});
-				
-				}
-			}
-			else{
-				try {
+		var currentBatchDetailData = Helper.getCurrentBatchDetailData();
+		var payrollSourceId = currentBatchDetailData[0].payrollSourceId;
+		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+		// Call to get payroll source id
+		if (payrollSourceId == 10) {
+			me.lookupReference('eorEmployeeIdField').setValue(selectedRecord.get('eorEmployeeId'));
+			me.lookupReference('ssnField').setValue(selectedRecord.get('ssn'));
+			me.lookupReference('ssnTextField').setValue(selectedRecord.get('ssn'));
+			me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
+			me.lookupReference('lastNameField').setValue(selectedRecord.get('lastName'));
+			me.lookupReference('firstNameField').setValue(selectedRecord.get('firstName'));
+			me.lookupReference('lastNameTextField').setValue(selectedRecord.get('lastName'));
+			me.lookupReference('firstNameTextField').setValue(selectedRecord.get('firstName'));
+			me.lookupReference('employeeTypeField').setValue(selectedRecord.get('employeeType'));
+			me.lookupReference('addressField').setValue(selectedRecord.get('fullAddress'));
+			me.lookupReference('corporationNameField').setValue(selectedRecord.get('corporationName'));
+			if (me.crewTimecardData == null || me.retainTimesForNextTimecard == 1 || me.inputNextTimecard == 1) {
+				me.retainTimesForNextTimecard = 0;
+				me.inputNextTimecard = 0;
 				Helper.showProgressWin('Loading...', 'Please wait...');
 				var extraParams = {
 					'eorId' : eorId.getValue(),
@@ -1842,15 +1804,43 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						}
 					}
 				});
+			}
+		} else {
+			try {
+				  Helper.showProgressWin('Loading...', 'Please wait...');
+				  var extraParams = {
+					  'eorId' : eorId.getValue(),
+					  'clientId' : Helper.getCurrentClientData().clientId,
+					  'projectId' : Helper.getCurrentProjectData().projectId,
+					  'batchId' : Helper.getBatchId(),
+					  'sscn' : selectedRecord.get('ssn'),
+					  'eorEmployeeId' : selectedRecord.get('eorEmployeeId'),
+					  'timecardHeaderId' : null,
+					  'timecardType' : Helper.getTimecardType(),
+					  'isExternalUser' : (Helper.isClientUser() || Helper.isExternalUser()) ? 1 : 0,
+					  'agentName': selectedRecord.get('agentName'),
+					  'agentAddress': selectedRecord.get('agentAddress')
+				  };
+				  var storeObject = Helper.getStoreObject("crewTimecardController/getCrewTimecardDefaultsSettingBySsn", 'CapsPay.model.timecard.CrewTimecard', extraParams, false);
+				  storeObject.load(function(records, operation, success) {
+					  if (success) {
+						  if (operation._response.responseText != "") {
+							  if (eorEmployeeSearchWindow != null) {
+								 eorEmployeeSearchWindow.destroy();
+							  }
+							  var crewTimecardData = Ext.decode(operation._response.responseText);
+							  me.crewTimecardData = crewTimecardData;
+							  // load crew timecard
+                              me.loadTimecard(crewTimecardData, 'Read');
+						  }
+					  }
+				  });
 			} catch (e) {
 				Ext.MessageBox.hide();
 				Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
 				throw e;
 			}
-		 }
-	
-	  }	
-	});
+		}
 	},
 
 	getCrewTimecardDefaultsSettingByExternalSsn : function(ssn, eorEmployeeSearchWindow) {
@@ -1908,7 +1898,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 	},
 
-	loadGridJobTitles : function(locationId, unionId, projectEmployeeId) {
+	loadGridJobTitles : function(locationId, unionId, projectEmployeeId, records) {
 		var me = this;
 		try {
 			// load grid jobtile combo if client type is not commercial
@@ -1920,16 +1910,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				});
 				gridOccupationStore.load();
 			} else {
-				gridOccupationStore.getProxy().url = 'contractUnionScheduleOccupationController/getOccupationComboListForTimecard';
-				gridOccupationStore.getProxy().setExtraParams({
-					'clientId' : Helper.getClientId(),
-					'projectId' : Helper.getProjectId(),
-					'locationId' : locationId, // batch location id,
-					'contractType' : Helper.getCurrentProjectData().contractType, // based upon batch,
-					'unionId' : unionId,// get union id based upon
-					'isHRCSchedules' : 0
-				});
-				gridOccupationStore.load();
+				// gridOccupationStore.getProxy().url = 'contractUnionScheduleOccupationController/getOccupationComboListForTimecard';
+				// gridOccupationStore.getProxy().setExtraParams({
+				// 	'clientId' : Helper.getClientId(),
+				// 	'projectId' : Helper.getProjectId(),
+				// 	'locationId' : locationId, // batch location id,
+				// 	'contractType' : Helper.getCurrentProjectData().contractType, // based upon batch,
+				// 	'unionId' : unionId,// get union id based upon
+				// 	'isHRCSchedules' : 0
+				// });
+				gridOccupationStore.loadData(records);
 			}
 		} catch (e) {
 			Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
@@ -2445,15 +2435,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var negotiatedRateDspField=me.lookupReference('negotiatedRateDspField');
 		var rateUnitComboDspField=me.lookupReference('rateUnitComboDspField');
 		var guaranteedHoursDspField=me.lookupReference('guaranteedHoursDspField');
-		var headerBatchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
-		var timecardDetailStore = Helper.getStoreObject('timecardController/getTimecardHeaderDetails', 'CapsPay.model.batch.Timecard', {
-				'batchId' : headerBatchId
-			}, false);
-			timecardDetailStore.load(function(records, operation, success){
-		if (success) {
-				var timecardDetail = Ext.decode(operation._response.responseText);
-				var payrollSource = timecardDetail.payrollSourceId;
-		if (payrollSource == 10 && Helper.getCurrentClientData().unlockCommercialOccPayRates == 0){
+		var currentBatchDetailData = Helper.getCurrentBatchDetailData();
+		if (currentBatchDetailData[0].payrollSourceId == 10 && Helper.getCurrentClientData().unlockCommercialOccPayRates == 0){
 			Helper.getCurrentClientData().unlockCommercialOccPayRates = 1;
 		}
 		if (Helper.getCurrentClientData().unlockCommercialOccPayRates == 0) {
@@ -2677,9 +2660,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		if (hireLocationId > 0) {
 			hireLocationCombo.setValue(hireLocationId);
 		}
-			}
-		});
-	
 	},
 	
 	toggleVenueColumnsAndButtons: function(timecardHeaderRecord) {
@@ -3925,9 +3905,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 									}
 
 									var jobTitleStore = me.getStore('jobTitleComboList');
-									// load grid job titles
-									me.loadGridJobTitles(crewTimecardData.locationId, crewTimecardData.unionId, crewTimecardData.projectEmployeeId);
-									
 									jobTitleStore.getProxy().setExtraParams({
 										'clientId' : Helper.getClientId(),
 										'projectId' : Helper.getProjectId(),
@@ -3938,6 +3915,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 									});
 									jobTitleStore.load(function(records, operation, success) {
 										if (success) {
+											// load grid job titles
+											me.loadGridJobTitles(crewTimecardData.locationId, crewTimecardData.unionId, crewTimecardData.projectEmployeeId, records);
 											// this line is used to set the Job title if schedule occupation is does not match
 											var jobTitleExists = jobTitleStore.findRecord('occupationCode', crewTimecardData.occupationCode);
 											if (jobTitleExists == null) {
@@ -4054,7 +4033,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			var workLocationCombo = me.lookupReference('workLocationCombo').getSelectedRecord();
 			if (workLocationCombo) {
 				me.loadJobTitles(workLocationCombo.get('locationId'), me.lookupReference('unionLocalCombo').getRawValue());
-				me.loadGridJobTitles(workLocationCombo.get('locationId'), me.lookupReference('unionLocalCombo').getRawValue(), me.lookupReference('projectEmployeeField').getValue());
+				//me.loadGridJobTitles(workLocationCombo.get('locationId'), me.lookupReference('unionLocalCombo').getRawValue(), me.lookupReference('projectEmployeeField').getValue());
 				// load hirelocation
 				me.loadHirelocations(workLocationCombo.get('locationId'), me.lookupReference('unionLocalCombo').getRawValue());
 				// load work zone combo
@@ -5777,7 +5756,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							me.loadTimecard(responseObj, "Read");
 						}
 						me.lookupReference('textIdReference').setValue(responseObj.textId);
-						me.loadWorkLocations();  
+						me.loadTimecardWorkLocation(me.crewTimecardData.projectId);
 						if (me.crewTimecardData.fringeStatus == 'fringeError') {
 							Ext.MessageBox.hide();
 							var fringeErrorWindow = Ext.create('CapsPay.view.timecard.fringe.FringeErrorWindow');

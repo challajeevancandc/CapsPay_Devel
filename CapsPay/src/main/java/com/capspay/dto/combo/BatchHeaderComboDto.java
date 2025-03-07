@@ -28,6 +28,7 @@ public class BatchHeaderComboDto implements Serializable {
 	private Integer isWhiteListedForVerification;
 
 	private Integer isPaySheetPerTimecard;
+	private Integer payrollSourceId;
 
 	public Long getBatchId() {
 		return batchId;
@@ -195,5 +196,13 @@ public class BatchHeaderComboDto implements Serializable {
 
 	public void setIsPaySheetPerTimecard(Integer isPaySheetPerTimecard) {
 		this.isPaySheetPerTimecard = isPaySheetPerTimecard;
+	}
+
+	public Integer getPayrollSourceId() {
+		return payrollSourceId;
+	}
+
+	public void setPayrollSourceId(Integer payrollSourceId) {
+		this.payrollSourceId = payrollSourceId;
 	}
 }

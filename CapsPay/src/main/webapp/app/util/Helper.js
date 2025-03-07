@@ -56,8 +56,8 @@ Ext.define('CapsPay.util.Helper', {
 		isAdminApp : true,
 		timecardSearchEorEmployee : "",
 		// this is used to toauto refresh the timecards screen on compute - make it true
-		computeFlag : false
-
+		computeFlag : false,
+		currentBatchDetailData : null
 	},
 	constructor : function(config) {
 		this.initConfig(config);
@@ -1125,6 +1125,7 @@ checkTimeBefore5pm : function(dt) {
 			success : function(response) {
 				try {
 					record = Ext.util.JSON.decode(response.responseText);
+					Helper.setCurrentBatchDetailData(record);
 					return record;
 				} catch(ex) {
 					//("Errro in helper : " + ex.Message);
