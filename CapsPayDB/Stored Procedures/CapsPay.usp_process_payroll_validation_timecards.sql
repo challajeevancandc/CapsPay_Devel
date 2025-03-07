@@ -221,7 +221,7 @@ BEGIN TRY
            timecardDetailsprojectLocationId,
            clientId,
            dayOccupationCode,
-           dayJobTitle,
+           IIF(ISNULL(dayJobTitle,'')='',null,dayJobTitle) AS dayJobTitle,
            timecardDetailsTimeIn AS timeIn,
            timecardDetailsTimeOut AS [timeOut],
            timecardDetailsMeal1TimeOut AS meal1TimeOut,
