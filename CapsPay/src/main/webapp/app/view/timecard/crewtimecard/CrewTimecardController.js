@@ -2139,7 +2139,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				//me.getStore('timecardDayList').loadData(crewTimecardData.timecardDayList);
 				me.checkBatchDefaultsForRetainTC();
 			} else {
-				// set default work status as 'HOL' if holidayColumn is checked					
+				// set default work status as 'HOL' if holidayColumn is checked
+				for(var i=0; i<crewTimecardData.timecardDayList.length; i++) {
+					var record = crewTimecardData.timecardDayList[i];
+					if (record.jobTitle==null || record.jobTitle=='') {
+						record.scaleOtRate = '';
+					}
+				}
 				crewTimecardGridStore.loadData(crewTimecardData.timecardDayList);					
 			}
 		
@@ -7930,6 +7936,15 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			employeeInquiryViewController.lookupReference('txtSSN').focus();
 		} else {
 			Helper.showMessage('No Employee', 'No EOR Employee found with this SSN ' + me.lookupReference('ssnField').getValue() + '.', null, Ext.MessageBox.ERROR);
+		}
+	},
+	onDayJobTitleSelect : function(combo, record) {
+		var me = this;
+		var grid=me.lookupReference('crewTimecardGrid').getSelectionModel().getSelection();
+		if(grid.length>0){
+			for(var i=0;i<grid.length;i++){
+				grid[i].set('scaleOtRate', "");
+			}
 		}
 	}
 });	
