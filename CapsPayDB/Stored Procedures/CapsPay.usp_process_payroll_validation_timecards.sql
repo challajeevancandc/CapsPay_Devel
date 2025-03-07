@@ -115,7 +115,14 @@ BEGIN TRY
         isPayPremiumOt BIT NOT NULL
             DEFAULT ((0)),
         employeeTypeId SMALLINT,
-        eorId TINYINT
+        eorId TINYINT,
+		isNdb BIT  NULL,
+        NDBTimeOut DECIMAL(9, 2) NULL,
+        NDBTimeIn DECIMAL(9, 2) NULL
+					   
+				  
+									  
+									
     );
 
     INSERT INTO #timecard_details
@@ -170,7 +177,13 @@ BEGIN TRY
         isWalkingMeal1,
         isPayPremiumOt,
         employeeTypeId,
-        eorId
+        eorId,
+		isNdb,
+        NDBTimeOut,
+        NDBTimeIn
+		
+				   
+				 
     )
     SELECT DISTINCT
            timecardHeaderId AS timecardheaderId,
@@ -208,7 +221,7 @@ BEGIN TRY
            timecardDetailsprojectLocationId,
            clientId,
            dayOccupationCode,
-           IIF(dayJobTitle='',NULL,dayJobTitle) AS dayJobTitle,
+           dayJobTitle,
            timecardDetailsTimeIn AS timeIn,
            timecardDetailsTimeOut AS [timeOut],
            timecardDetailsMeal1TimeOut AS meal1TimeOut,
@@ -235,7 +248,13 @@ BEGIN TRY
            isWalkingMeal1,
            isPayPremiumOt,
            employeeTypeId,
-           eorId
+           eorId,
+		   isNdb ,
+           timecardDetailsNDBTimeOut ,
+           timecardDetailsNDBTimeIn
+			 
+									  
+								   
     FROM
         OPENJSON(@json, '$.tcPayrollInput')
         WITH
@@ -326,7 +345,10 @@ BEGIN TRY
             workZone VARCHAR(20) '$.workZone',
             travelHours DECIMAL(9, 2) '$.travelHours',
             isHalfDay VARCHAR(3) '$.isHalfDay',
-            isWalkingMeal1 VARCHAR(3) '$.isWalkingMeal1'
+            isWalkingMeal1 VARCHAR(3) '$.isWalkingMeal1',
+			isNdb BIT '$.isNdb',
+            timecardDetailsNDBTimeOut DECIMAL(9, 2) '$.ndbOut',
+            timecardDetailsNDBTimeIn DECIMAL(9, 2) '$.ndbIn'
         )
         CROSS APPLY
         OPENJSON(timecardDetailsOccupation)
@@ -336,6 +358,16 @@ BEGIN TRY
             dayJobTitle VARCHAR(255) '$.occDesc'
         );
 
+		UPDATE td
+		SET  td.clientId  = cl.Client_Id
+		FROM #timecard_details td 
+		INNER JOIN CapsPay.Pa_Batch pb 
+			ON pb.Batch_Id  = td.batchId
+		INNER JOIN CapsPay.Cl_Project prj 
+			ON prj.Project_Id = pb.Project_Id
+		INNER JOIN CapsPay.Cl_Client cl  
+			ON cl.Client_Id  = prj.Client_Id
+															  
     ------------------------- Expenses json data -------------------  
     DROP TABLE IF EXISTS #timecard_expenses;
     CREATE TABLE #timecard_expenses
@@ -487,9 +519,18 @@ BEGIN TRY
            workZone,
            travelHours,
            isHalfDay,
-           isWalkingMeal1
+           isWalkingMeal1,
+		   isNdb,
+        NDBTimeOut,
+        NDBTimeIn	 
     INTO #timecardday
     FROM #timecard_details;
+
+	ALTER TABLE #timecardday
+	ADD isErrored  BIT
+
+    ALTER TABLE #timecardday
+	ADD  defaultMsgs  VARCHAR(200)							   
 
     --------------------------------------------VALIDATIONS BEGINS----------------------------------------------------------------------  
     ------------Project validation----------  
@@ -1605,7 +1646,85 @@ BEGIN TRY
           AND ISNULL(travelHours, 0) != 0;
 
 
-		
+		DROP TABLE IF EXISTS #defaultUnions2;
+        SELECT DISTINCT
+               ISNULL(tc.unionId, t2.Union_Id) AS unionId,
+               t2.Description AS description,
+               ISNULL(tc.unionLocalId, t2.Union_Local_Id) AS unionLocalId,
+               t2.Is_Non_Union AS isNonUnion,
+               t2.Is_Allow_Ot_Premium AS isAllowOtPremium,
+               co.Is_Hide_Drive_Time AS isHideDriveTime,
+               co.Is_Hide_Unpaid_Travel AS isHideUnpaidTravel,
+               tc.projectLocationID,
+               s.Schedule_Id,
+               s.Union_Contract_Id,
+               tc.timecardTrackingId,
+			   schedocc.Schedule_Occupation_Id,
+			   t2.Union_Id AS Union_Id,
+			   t1.Contract_Id,
+			   contworkloc.Contract_Work_Location_Id,
+			   co.Is_Ndb_Allowed,
+			   cc.Contract_Id AS 'Contract_Id_Test',
+			   tc.clientId
+            INTO #defaultUnions2
+        FROM #timecard_details tc
+            INNER JOIN CapsPay.Cl_Project_Location projloc
+				ON tc.projectId = projloc.Project_Id
+                   AND projloc.Is_Deleted = 0
+				   AND projloc.Project_Location_Id = tc.projectLocationID
+            INNER JOIN CapsPay.Hg_Contract_Work_Location contworkloc WITH (NOLOCK)
+                ON projloc.Location_Id = contworkloc.Location_Id
+                   AND contworkloc.Is_Deleted = 0
+            INNER JOIN CapsPay.Hg_Union_Contract t1 WITH (NOLOCK)
+                ON contworkloc.Contract_Id = t1.Contract_Id
+                   AND t1.Is_Deleted = 0
+            INNER JOIN CapsPay.Ax_Union_Local t2 WITH (NOLOCK)
+                ON t1.Union_Local_Id = t2.Union_Local_Id
+                   AND t2.Is_Deleted = 0 AND (t2.Union_Local_Id=tc.unionlocalid OR t2.Union_Id=tc.unionid) 
+            INNER JOIN CapsPay.Hg_Contract co WITH (NOLOCK)
+                ON co.Contract_Id = t1.Contract_Id
+                   AND co.Is_Deleted = 0
+            INNER JOIN CapsPay.Hg_Schedule s WITH (NOLOCK)
+                ON s.Union_Contract_Id = t1.Union_Contract_Id  
+                   AND s.Is_Deleted = 0
+				   JOIN CapsPay.Hg_Schedule_Occupation schedocc ON schedocc.Schedule_Id = s.Schedule_Id AND schedocc.Is_Deleted = 0  
+				   AND schedocc.Is_Active= 1 
+				   AND ( tc.occupationCode = schedocc.Occ_Code OR tc.jobTitle = schedocc.Description)				   
+            LEFT OUTER JOIN CapsPay.Cl_Client_Contract cc WITH (NOLOCK)
+                ON cc.Contract_Id = t1.Contract_Id
+                   AND cc.Is_Deleted = 0
+                   AND cc.Client_Id = tc.clientId
+            LEFT OUTER JOIN CapsPay.Cl_Project_Contract prc WITH (NOLOCK)
+                ON prc.Contract_Id = t1.Contract_Id
+                   AND prc.Is_Deleted = 0
+                   AND prc.Project_Id = tc.projectId
+            INNER JOIN CapsPay.Hg_Contract_Type cont_type WITH (NOLOCK)
+                ON cont_type.Contract_Type_Id = co.Contract_Type_Id
+			LEFT JOIN CapsPay.Hg_Contract_Hire_Location conthireloc ON conthireloc.Contract_Id = co.Contract_Id
+			AND cc.Is_Deleted=0
+        WHERE t1.Is_Deleted = 0            
+              AND
+              (
+                  cc.Contract_Id IS NOT NULL
+                  OR prc.Contract_Id IS NOT NULL
+              )
+              AND (s.Timecard_Type_Id != 5)
+			  AND (tc.hireLocationId IS NULL OR conthireloc.Hire_Location_Id=tc.hireLocationId)
+			  
+	    -- NDB validation starts  
+		UPDATE td 
+        SET td.isErrored = 1,
+            td.defaultMsgs = CONCAT(defaultMsgs, 'NDB not allowed for this Contract and has been removed on ',td.timecardDetailsGridDate),
+			td.isNdb=0,
+			td.NDBTimeIn=0,
+			td.NDBTimeOut=0
+		FROM #timecardday td
+        join #defaultUnions2  dfu2  on td.unionId=dfu2.unionId 
+		where ISNULL(td.timeIn,0.00)!=0.00
+		and (td.workStatus is not null OR td.workStatus!='')
+		and ISNULL(dfu2.is_Ndb_Allowed,0)=0
+		and (ISNULL(td.isNDB,0)=1 or (ISNULL(td.NDBTimeIn,0.00)!=0.00 or ISNULL(td.NDBTimeOut,0.00)!=0.00));
+
     ------------------------------------------ Tracking key validation----------------------  
 
     DROP TABLE IF EXISTS #tracking_keys;
@@ -2566,7 +2685,7 @@ DECLARE @ErrorState INT;
 SET @ErrorMessage
     = CONCAT(
                 'Error occured in procedure ', ISNULL(ERROR_PROCEDURE(), 'no sproc'), ' at line number ',
-                ISNULL(ERROR_LINE(), '0'), ' and error message is ', ERROR_MESSAGE()
+                ISNULL(ERROR_NUMBER(), '0'), ' and error message is ', ERROR_MESSAGE()
             );
 SET @ErrorSeverity = ERROR_SEVERITY();
 SET @ErrorState = ERROR_STATE();
