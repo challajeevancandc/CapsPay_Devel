@@ -91,6 +91,7 @@ import com.capspay.model.common.Country;
 import com.capspay.model.eor.EorEmployeeClientRehire;
 import com.capspay.model.eor.EorEmployeeMailingAddress;
 import com.capspay.model.eor.EorEmployeeMaster;
+import com.capspay.model.eor.TimecardMessage;
 import com.capspay.model.gtn.InvoiceGroupTotals;
 import com.capspay.model.projects.PayrollInput;
 import com.capspay.model.projects.ProjectLocation;
@@ -3563,15 +3564,16 @@ public class ExternalController extends ErrorHandlingController {
             }
 
             String details = null;
-            TimecardErrorsDto timecardMessage = redisService.getCachedKey("fpsTimecardMessages",timecardHeaderId.intValue(),TimecardErrorsDto.class);
+
             details = timecardService.getTimcardDetails(batchId, timecardHeaderId);
             if (details==null || details.isEmpty()) {
                 throw new Exception("No Timecard Details found for this combination");
             }
             timecardDetailsResponseDto.put("isSuccess", 1);
             timecardDetailsResponseDto.put("timecardDetails", details);
-            if(timecardMessage!=null && !"".equals(timecardMessage.getWarnings())){
-                timecardDetailsResponseDto.put("warnings",timecardMessage.getWarnings());
+            String fpsWarnings = timecardService.getFpsTimecardWarningMessages(timecardHeaderId.intValue());
+            if(fpsWarnings != null && !fpsWarnings.isEmpty()){
+                timecardDetailsResponseDto.put("warnings", fpsWarnings);
             }
             timecardDetailsResponseDto.put("message", "Timecard Details retrieved successfully");
 
@@ -4260,13 +4262,17 @@ public class ExternalController extends ErrorHandlingController {
                         timecardResponse.put("warning",warning);
                     }
                     if(!isSuccess) {
-                        Map<Integer, TimecardErrorsDto> timecardMessagesMap = new HashMap<>();
-                        TimecardErrorsDto timecardErrorsDto = new TimecardErrorsDto();
-                        timecardErrorsDto.setWarnings(warning);
-                        if(redisService.getCachedEntity("fpsTimecardMessages", TimecardErrorsDto.class)==null){
-                            redisService.addEntityInCache("fpsTimecardMessages", timecardMessagesMap);
-                        }
-                        redisService.addKeyInCache("fpsTimecardMessages", tchId.intValue(), timecardErrorsDto);
+                        TimecardMessage timecardMessage = new TimecardMessage();
+                        timecardMessage.setSeverity("V");
+                        timecardMessage.setBatchId(timecardHeaderDto.getBatchId());
+                        timecardMessage.setUpdateUser(updateUser);
+                        timecardMessage.setTimecardHeaderId(tchId);
+                        timecardMessage.setSSN(timecardHeaderDto.getSsn());
+                        timecardMessage.setComputeMessage(timecardResponse.get("message").toString());
+                        timecardMessage.setProcessType("FPSERRORS");
+                        timecardMessage.setIsDeleted(0);
+                        timecardMessage.setCreatedOn(new Date());
+                        timecardService.insertFpsMessages(timecardMessage);
                     }
                     timecardResponses.add(timecardResponse);
                     payrollInput.setPayrollInputSent(mapper.writeValueAsString(timecardResponses));
