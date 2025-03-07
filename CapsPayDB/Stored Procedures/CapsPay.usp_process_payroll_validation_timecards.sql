@@ -1715,7 +1715,7 @@ BEGIN TRY
 		UPDATE td 
         SET td.isValidationFailed = 1,
 		     td.daysourceTable = 'Timecard Day',
-            td.timecardDayMsgs = CONCAT(td.timecardDayMsgs, 'NDB not allowed for this Contract and has been removed on ',td.timecardDetailsGridDate),
+            td.timecardDayMsgs = CONCAT(td.timecardDayMsgs, 'NDB not allowed for this Contract'),
 			td.isNdb=0,
 			td.NDBTimeIn=0,
 			td.NDBTimeOut=0
