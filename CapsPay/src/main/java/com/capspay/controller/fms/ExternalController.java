@@ -2049,19 +2049,53 @@ public class ExternalController extends ErrorHandlingController {
             }
             return eorEmpMappingDto;
         } else {
-            eorEmpMappingDto = employeeOnboardingService.createEmployee(employeeFormDataDto, payrollInput, ApplicationConstants.EMPTY_STRING);
+            if (i9FormData != null && w4FormData != null) {
+                // Process I9 Form
+                W4FormDto w4EmployeeFormData = w4FormData;
+                employeeFormDataDto.setW4FormDto(null);
+                eorEmpMappingDto = employeeOnboardingService.createEmployee(employeeFormDataDto, payrollInput, ApplicationConstants.EMPTY_STRING);
+                if (eorEmpMappingDto != null && eorEmpMappingDto.getExceptionMessage() != null && !eorEmpMappingDto.getExceptionMessage().isEmpty()) {
+                    payrollInput.setIsErrored(1);
+                    payrollInput.setPayrollInputSent(gson.toJson(eorEmpMappingDto));
+                    payrollInput.setException(eorEmpMappingDto.getExceptionMessage());
+                    payrollInput.setIsProcessed(0);
+                    payrollInputDao.saveOrUpdatePayrollInput(payrollInput, user);
+                    return eorEmpMappingDto;
+                }
+                // Process W4 Form
+                employeeFormDataDto.setI9FormDto(null);
+                employeeFormDataDto.setW4FormDto(w4EmployeeFormData);
+                if (ssn != null && !ssn.isEmpty() && ssn.equalsIgnoreCase(w4EmployeeFormData.getSsn())) {
+                    eorEmpMappingDto = employeeOnboardingService.updateEmployee(employeeFormDataDto, payrollInput);
+                } else {
+                    eorEmpMappingDto = employeeOnboardingService.createEmployee(employeeFormDataDto, payrollInput, ApplicationConstants.EMPTY_STRING);
+                }
+                if (eorEmpMappingDto != null && eorEmpMappingDto.getExceptionMessage() != null && !eorEmpMappingDto.getExceptionMessage().isEmpty()) {
+                    payrollInput.setIsErrored(1);
+                    payrollInput.setPayrollInputSent(gson.toJson(eorEmpMappingDto));
+                    payrollInput.setException(eorEmpMappingDto.getExceptionMessage());
+                    payrollInput.setIsProcessed(0);
+                } else if (eorEmpMappingDto != null){
+                    payrollInput.setIsProcessed(1);
+                    payrollInput.setIsErrored(0);
+                    payrollInput.setPayrollInputSent(gson.toJson(eorEmpMappingDto));
+                }
+                payrollInputDao.saveOrUpdatePayrollInput(payrollInput, user);
+                return eorEmpMappingDto;
+            } else {
+                eorEmpMappingDto = employeeOnboardingService.createEmployee(employeeFormDataDto, payrollInput, ApplicationConstants.EMPTY_STRING);
+            }
             if (eorEmpMappingDto != null && eorEmpMappingDto.getExceptionMessage() != null && !eorEmpMappingDto.getExceptionMessage().isEmpty()) {
                 payrollInput.setIsErrored(1);
                 payrollInput.setPayrollInputSent(gson.toJson(eorEmpMappingDto));
                 payrollInput.setException(eorEmpMappingDto.getExceptionMessage());
                 payrollInput.setIsProcessed(0);
-                payrollInputDao.saveOrUpdatePayrollInput(payrollInput, user);
             } else if (eorEmpMappingDto != null){
                 payrollInput.setIsProcessed(1);
                 payrollInput.setIsErrored(0);
                 payrollInput.setPayrollInputSent(gson.toJson(eorEmpMappingDto));
-                payrollInputDao.saveOrUpdatePayrollInput(payrollInput, user);
             }
+            payrollInputDao.saveOrUpdatePayrollInput(payrollInput, user);
             return eorEmpMappingDto;
         }
     }
@@ -2161,19 +2195,49 @@ public class ExternalController extends ErrorHandlingController {
             return eorEmpMappingDto;
         } else {
             // Updating Employee apart from source IPCP
-            eorEmpMappingDto = employeeOnboardingService.updateEmployee(employeeFormDataDto, payrollInput);
+            if (i9FormData != null && w4FormData != null) {
+                // Process I9 Form
+                W4FormDto w4EmployeeFormData = w4FormData;
+                employeeFormDataDto.setW4FormDto(null);
+                eorEmpMappingDto = employeeOnboardingService.updateEmployee(employeeFormDataDto, payrollInput);
+                if (eorEmpMappingDto != null && eorEmpMappingDto.getExceptionMessage() != null && !eorEmpMappingDto.getExceptionMessage().isEmpty()) {
+                    payrollInput.setIsErrored(1);
+                    payrollInput.setPayrollInputSent(mapper.writeValueAsString(eorEmpMappingDto));
+                    payrollInput.setException(eorEmpMappingDto.getExceptionMessage());
+                    payrollInput.setIsProcessed(0);
+                    payrollInputDao.saveOrUpdatePayrollInput(payrollInput, user);
+                    return eorEmpMappingDto;
+                }
+                // Process W4 Form
+                employeeFormDataDto.setI9FormDto(null);
+                employeeFormDataDto.setW4FormDto(w4EmployeeFormData);
+                eorEmpMappingDto = employeeOnboardingService.updateEmployee(employeeFormDataDto, payrollInput);
+                if (eorEmpMappingDto != null && eorEmpMappingDto.getExceptionMessage() != null && !eorEmpMappingDto.getExceptionMessage().isEmpty()) {
+                    payrollInput.setIsErrored(1);
+                    payrollInput.setPayrollInputSent(mapper.writeValueAsString(eorEmpMappingDto));
+                    payrollInput.setException(eorEmpMappingDto.getExceptionMessage());
+                    payrollInput.setIsProcessed(0);
+                } else if (eorEmpMappingDto != null) {
+                    payrollInput.setIsProcessed(1);
+                    payrollInput.setIsErrored(0);
+                    payrollInput.setPayrollInputSent(mapper.writeValueAsString(eorEmpMappingDto));
+                }
+                payrollInputDao.saveOrUpdatePayrollInput(payrollInput, user);
+                return eorEmpMappingDto;
+            } else {
+                eorEmpMappingDto = employeeOnboardingService.updateEmployee(employeeFormDataDto, payrollInput);
+            }
             if (eorEmpMappingDto != null && eorEmpMappingDto.getExceptionMessage() != null && !eorEmpMappingDto.getExceptionMessage().isEmpty()) {
                 payrollInput.setIsErrored(1);
                 payrollInput.setPayrollInputSent(mapper.writeValueAsString(eorEmpMappingDto));
                 payrollInput.setException(eorEmpMappingDto.getExceptionMessage());
                 payrollInput.setIsProcessed(0);
-                payrollInputDao.saveOrUpdatePayrollInput(payrollInput, user);
             } else if (eorEmpMappingDto != null){
                 payrollInput.setIsProcessed(1);
                 payrollInput.setIsErrored(0);
                 payrollInput.setPayrollInputSent(mapper.writeValueAsString(eorEmpMappingDto));
-                payrollInputDao.saveOrUpdatePayrollInput(payrollInput, user);
             }
+            payrollInputDao.saveOrUpdatePayrollInput(payrollInput, user);
             return eorEmpMappingDto;
         }
     }
