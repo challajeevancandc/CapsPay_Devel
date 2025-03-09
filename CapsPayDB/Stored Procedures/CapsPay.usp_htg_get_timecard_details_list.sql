@@ -681,7 +681,7 @@ AS
                     occ
             SET
                     occ.scaleRate = sr.scaleRate,
-                    occ.rateUnit = sr.scaleRateUnit,
+                    occ.scaleRateUnit = sr.scaleRateUnit,
                     occ.hourlyScaleRate = sr.hourlyScaleRate
             FROM
                     #occupation_details occ
