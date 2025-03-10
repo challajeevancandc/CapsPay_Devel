@@ -384,8 +384,8 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                travelHours AS travelHours,
                timecardDetailsIsNdb AS isNdb,
                timecardDetailsIsHalfDay AS isHalfDay,
-               NULL AS NDBTimeOut,
-               NULL AS NDBTimeIn,
+               timecardDetailsNDBOut AS NDBTimeOut,
+               timecardDetailsNDBIn AS NDBTimeIn,
                timecardDetailsMeal1TimeOut AS meal1TimeOut,
                timecardDetailsMeal1TimeIn AS meal1TimeIn,
                timecardDetailsMeal2TimeOut AS meal2TimeOut,
@@ -405,7 +405,7 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                NULL AS zipCode,
                tcDocumentPageNumbers,
                jobtitle AS jobTitle,
-			   dayJobTitle,
+			   IIF(ISNULL(dayJobTitle,'')='',null,dayJobTitle) AS dayJobTitle,
                employeeName,
                CASE
                    WHEN
@@ -500,6 +500,8 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                 timecardDetailsIsHalfDay VARCHAR(3) '$.isHalfDay',
                 timecardDetailsTimeIn DECIMAL(9, 2) '$.timeIn',
                 timecardDetailsIsNdb BIT '$.isNdb',
+				timecardDetailsNDBOut DECIMAL(9, 2) '$.ndbOut',
+                timecardDetailsNDBIn DECIMAL(9, 2) '$.ndbIn',
                 timecardDetailsMeal1TimeOut DECIMAL(9, 2) '$.meal1TimeOut',
                 timecardDetailsMeal1TimeIn DECIMAL(9, 2) '$.meal1TimeIn',
                 timecardDetailsMeal2TimeOut DECIMAL(9, 2) '$.meal2TimeOut',
@@ -2509,7 +2511,6 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
         WHERE tc.startOfWeek IS NULL;
 
 
-
         UPDATE tc
         SET tc.isfirstlastname = 1
         FROM #timecard_details tc
@@ -4081,7 +4082,7 @@ JOIN CapsPay.Em_Project_Employee proj_emp
             BEGIN TRANSACTION worklistcheckbox;
             UPDATE CapsPay.Pa_Batch
             SET Is_Checked_Keyed = 1,
-                Checked_Keyed_Updated_By = 40299,
+                Checked_Keyed_Updated_By = @P_User_Id,
                 Checked_Keyed_Updated_On = GETDATE()
             WHERE Payroll_Input_Id = @P_Payroll_Input_Id;
             COMMIT TRANSACTION worklistcheckbox;
@@ -4542,7 +4543,7 @@ JOIN CapsPay.Em_Project_Employee proj_emp
 		SET @ErrorMessage
 			= CONCAT(
 						'Error occured in procedure ', ISNULL(ERROR_PROCEDURE(), 'no sproc'), ' at line number ',
-						ISNULL(ERROR_NUMBER(), '0'), ' and error message is ', ERROR_MESSAGE()
+						ISNULL(ERROR_LINE(), '0'), ' and error message is ', ERROR_MESSAGE()
 					);
 		SET @ErrorSeverity = ERROR_SEVERITY();
 		SET @ErrorState = ERROR_STATE();
