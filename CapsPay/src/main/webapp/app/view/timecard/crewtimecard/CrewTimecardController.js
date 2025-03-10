@@ -1256,7 +1256,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						me.lookupReference('jobTitleComboDspField').setValue(jobTitleCombo.getRawValue());
 					}
 				}
-				me.loadGridJobTitles(workLocationCombo.get('locationId'), me.lookupReference('unionLocalCombo').getRawValue(), me.lookupReference('projectEmployeeField').getValue(),records);
+				me.loadGridJobTitles(locationId, unionId, me.lookupReference('projectEmployeeField').getValue(),records);
 			}
 		});
 	},
@@ -1786,9 +1786,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					'eorEmployeeId' : selectedRecord.get('eorEmployeeId'),
 					'timecardHeaderId' : null,
 					'timecardType' : Helper.getTimecardType(),
-					'isExternalUser' : (Helper.isClientUser() || Helper.isExternalUser()) ? 1 : 0,
-					'agentName': selectedRecord.get('agentName'),
-					'agentAddress': selectedRecord.get('agentAddress')
+					'isExternalUser' : (Helper.isClientUser() || Helper.isExternalUser()) ? 1 : 0
 				};
 				var storeObject = Helper.getStoreObject("crewTimecardController/getCrewTimecardDefaultsSettingBySsn", 'CapsPay.model.timecard.CrewTimecard', extraParams, false);
 				storeObject.load(function(records, operation, success) {
