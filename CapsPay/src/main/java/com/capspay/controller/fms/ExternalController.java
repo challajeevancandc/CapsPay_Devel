@@ -4880,7 +4880,11 @@ public class ExternalController extends ErrorHandlingController {
                 responseParams.put("isSuccess", 0);
                 responseParams.put("message", "Project details not found.");
                 responseParams.put("projectDetails", null);
-            } else {
+            } else if(responses.get("isDeleted")!=null && responses.get("isDeleted").equals(true)){
+                responseParams.put("isSuccess", 0);
+                responseParams.put("message", "The project has been deleted.");
+                responseParams.put("projectDetails", null);
+            }else {
                 responses.put("isTaxIncentiveProject", responses.get("isTaxIncentiveProject") == null ? 0 : responses.get("isTaxIncentiveProject").equals(true) ? 1 : 0);
                 responses.put("isDeleted", responses.get("isDeleted") == null ? 0 : responses.get("isDeleted").equals(true) ? 1 : 0);
                 responseParams.put("isSuccess", 1);

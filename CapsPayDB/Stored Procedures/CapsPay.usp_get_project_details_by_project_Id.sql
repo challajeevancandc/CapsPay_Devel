@@ -18,7 +18,9 @@ BEGIN
            proj.Contract_Type_Id AS projectTypeId,
            ct.Contract_Type AS projectType,
            proj.Is_Tax_Incentive_Project AS isTaxIncentiveProject,
-           proj.Is_Deleted AS isDeleted
+           proj.Is_Deleted AS isDeleted,
+		   proj.start_date AS startDate,
+		   proj.estimated_wrap_date AS estimatedWrapDate
     FROM CapsPay.Cl_Project proj
         JOIN CapsPay.Cl_Client cl
             ON cl.Client_Id = proj.Client_Id
