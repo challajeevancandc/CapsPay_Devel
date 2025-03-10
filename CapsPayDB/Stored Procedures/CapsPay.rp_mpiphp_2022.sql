@@ -676,7 +676,7 @@ GO
                  MAX(ct.contract_type) AS Contract_type,
                  MAX(cont.contract_name) AS Contract_name,
                  --Uncontbenefit.rate_group AS Rate_group,
-                 NULL AS Rate_group,
+				 ISNULL(CONVERT(VARCHAR(20), NULL), '')  AS Rate_group,
                  Uncontbenefit.production_code,
                  -- NULL production_code,
                  --    '' AS occ_code,
@@ -836,9 +836,9 @@ GO
                                                       AND uncont.is_deleted = 0
              JOIN Capspay.Hg_Union_Contract_Benefit_Group Uncontbenefit ON Uncontbenefit.union_contract_id = uncont.union_contract_id
                                                                            AND Uncontbenefit.effective_date = f.bg_effective_date
-																		   )
+																	   )
 	UPDATE cte SET union_code = new_union_code,
-             rate_group = new_rate_group,
+             rate_group = ISNULL(new_rate_group,''),
              production_code = new_production_code
 
 
@@ -2081,13 +2081,13 @@ SELECT #tmptcunits.pay_sheet_id,
                                     AND #mpi_Data.qual_period = #mpip_Keys_Agg.qual_period;
 
 	  UPDATE #mpi_data
-      SET    contract_name = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(contract_name, ',', ''), ',', ''), '√Ü', ''''), '‚Äú', ''), '‚Äù', ''),
-             corp_name = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(corp_name, ',', ''), ',', ''), '√Ü', ''''), '‚Äú', ''), '‚Äù', ''),
-             client_name = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(client_name, ',', ''), ',', ''), '√Ü', ''''), '‚Äú', ''), '‚Äù', ''),
-             proj_name = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(proj_name, ',', ''), ',', ''), '√Ü', ''''), '‚Äú', ''), '‚Äù', ''),
-             address_1 = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(address_1, ',', ''), ',', ''), '√Ü', ''''), '‚Äú', ''), '‚Äù', ''),
-             address_2 = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(address_2, ',', ''), ',', ''), '√Ü', ''''), '‚Äú', ''), '‚Äù', ''),
-             city = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(city, ',', ''), ',', ''), '√Ü', ''''), '‚Äú', ''), '‚Äù', '');
+      SET    contract_name = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(contract_name, ',', ''), ',', ''), '∆', ''''), 'ì', ''), 'î', ''),
+             corp_name = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(corp_name, ',', ''), ',', ''), '∆', ''''), 'ì', ''), 'î', ''),
+             client_name = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(client_name, ',', ''), ',', ''), '∆', ''''), 'ì', ''), 'î', ''),
+             proj_name = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(proj_name, ',', ''), ',', ''), '∆', ''''), 'ì', ''), 'î', ''),
+             address_1 = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(address_1, ',', ''), ',', ''), '∆', ''''), 'ì', ''), 'î', ''),
+             address_2 = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(address_2, ',', ''), ',', ''), '∆', ''''), 'ì', ''), 'î', ''),
+             city = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(city, ',', ''), ',', ''), '∆', ''''), 'ì', ''), 'î', '');
 
 
       IF OBJECT_ID('tempdb..mpi_data') IS NOT NULL
@@ -2615,3 +2615,4 @@ SELECT #tmptcunits.pay_sheet_id,
         DROP TABLE #tmp_fringe_effective_scale_rate
   ----------------------------------------------------------------------------------------------------
  END; 
+
