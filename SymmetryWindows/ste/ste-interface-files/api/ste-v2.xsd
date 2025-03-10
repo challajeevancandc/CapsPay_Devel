@@ -896,7 +896,7 @@
 			<xsd:element name="useProratedBenefitsForSutaWages" type="xsd:boolean" default="false" minOccurs="0"/>
 			<xsd:element name="use2024R5TaxIDSearchStringBehavior" type="xsd:boolean" default="false" minOccurs="0"/>
 			<xsd:element name="preventNegativeYtdWageAdjustment" type="xsd:boolean" default="false" minOccurs="0"/>
-			<xsd:element name="reportSubjectWageOnWageBase" type="xsd:boolean" default="false" minOccurs="0"/>
+			<xsd:element name="reportSubjectWageOnWageBase" type="xsd:boolean" default="true" minOccurs="0"/>
 			<xsd:element name="allowNonElectiveAdditionalContribution" type="xsd:boolean" default="false" minOccurs="0"/>
 			<xsd:element name="useHigherBenefitCatchUpLimit" type="xsd:boolean" default="false" minOccurs="0"/>
 		</xsd:all>
