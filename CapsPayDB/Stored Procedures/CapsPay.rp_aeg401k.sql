@@ -202,7 +202,7 @@ AS
            cjobno         VARCHAR(50),
            ccompany       VARCHAR(100),
            cjobname       VARCHAR(50),
-           cempname       VARCHAR(50),
+           cempname       VARCHAR(255),
            cssn           VARCHAR(15),
            cpono          VARCHAR(50),
            chomevenue     VARCHAR(50),
