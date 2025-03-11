@@ -41,4 +41,6 @@ public interface RedisDAO {
 	<T> void addKeyInCache(String entityKey, Integer mapKey, T newValue) throws Exception;
 
 	<T> void updateCachedKey(String entityKey, Integer mapKey, T updatedObject) throws Exception;
+
+	public boolean isRedisConnected();
 }
