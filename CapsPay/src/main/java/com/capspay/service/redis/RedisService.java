@@ -18,4 +18,6 @@ public interface RedisService {
     <T> void updateCachedKey(String entityKey, Integer mapKey, T updatedObject) throws Exception;
 
     void deleteEntity(String entityKey);
+
+    public boolean isRedisConnected();
 }
