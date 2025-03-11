@@ -17,11 +17,17 @@ CA W4 status of exempt
 DECLARE
     @Current_Effective_Date DATE = DATEFROMPARTS(YEAR(GETDATE()), 02, 01),
     @Current_Expiry_Date    DATE = DATEFROMPARTS(YEAR(GETDATE()), 02, 14),
-    @Future_Expiry_Date     DATE = DATEFROMPARTS(YEAR(GETDATE()), 02, 15);
+    @Future_Expiry_Date     DATE = DATEFROMPARTS(YEAR(GETDATE()) + 1, 02, 15);
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
     BEGIN TRY
+
+	IF NOT(MONTH(GETDATE())=2 AND DAY(GETDATE())=15)
+
+	BEGIN 
+	RETURN;
+    END;
 
         DROP TABLE IF EXISTS #W4Federal;
         WITH CTE
