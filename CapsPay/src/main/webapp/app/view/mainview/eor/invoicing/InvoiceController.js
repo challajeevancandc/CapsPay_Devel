@@ -627,7 +627,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			me.enableDisablebuttons(null);
 		});
 		me.getStore('invoiceList');
-		me.checkRunningStatusInvoices();
+		var printchecked = Ext.getCmp('btnPrintChecks').pressed;
+		if(!printchecked) {
+			me.checkRunningStatusInvoices();
+		}
 		me.lookupReference('btnExportPayrollUploads').disable();
 	},
 	populateCheckPrinter : function() {
@@ -1358,77 +1361,117 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		} else {
 			var selectionRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
 			var urlHolder;
-			// for update status to RUNNING
-			for (var i = 0; i < selectionRecord.length; i++ ) {
-				var selectionIndex = me.lookupReference('invoiceGroupListGrid').getStore().indexOf(selectionRecord[i]);
-				var invoiceStore = me.getStore('invoiceList').getAt(selectionIndex);
-				invoiceStore.set('invoiceGroupStatus', 'QUEUE');
-				invoiceStore.set('payDate', me.lookupReference('invoiceGroupForm').getValues().payDate);
-				invoiceStore.commit();
-			}
-			
-			//if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == false){
+			var validCheck = false;
+			validCheck = me.checkPrintCheckStatus(printJobs);
+			if (!validCheck) {
+				me.onRefreshBtnClick();
+				return;
+			} else {
+				// for update status to RUNNING
+				for (var i = 0; i < selectionRecord.length; i++) {
+					var selectionIndex = me.lookupReference('invoiceGroupListGrid').getStore().indexOf(selectionRecord[i]);
+					var invoiceStore = me.getStore('invoiceList').getAt(selectionIndex);
+					invoiceStore.set('invoiceGroupStatus', 'QUEUE');
+					invoiceStore.set('payDate', me.lookupReference('invoiceGroupForm').getValues().payDate);
+					invoiceStore.commit();
+				}
+
+				//if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == false){
 				Helper.showMessage('Info', 'These Checks have been submitted for printing.', null, Ext.MessageBox.ALERT);
-			//}
-			me.enableDisablebuttons(null);
-			urlHolder = selectedRecord[0].get('isAutoMode').startsWith('Y') ? 'gtnController/autoPrintChecks' : 'gtnController/printChecks';
-			Ext.Ajax.request({
-				url : urlHolder,
-				timeout : 1500000,
-				method : 'POST',
-				headers : {
-					"Accept" : "application/json"
-				},
-				jsonData : printJobs,
-				success : function(response) {
-					try {
-						var result = Ext.decode(response.responseText);
-						var count = 0;
-						var copies = 0;
-						var msg = "";
-						var lastCheck = null;
-						var firstCheck = null;
-						var totalNetAmount = null;
-						var len1 = result.length - 1;
-						var countInvoiceGroupsInSet = 0;
-						var invoiceGroups = '';
-						//me.updateInvoiceProcessStatus("checksprint");
-						for (var i = 0; i < result.length; i++ ) {
-							if (result[i].errorMessage == null) {
-								if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
-									//msg += 'Check Print has been submitted for Invoice Group #' + result[i].invoiceGroupId + " it is in progress " + ".<br/>";
-								} else {
-									msg += 'Check Print has been submitted for ' + result[i].countOfChecks + ' Check(s): ' + result[i].firstCheckNumber + ' through ' + result[i].lastCheckNumber + ' for Invoice Group #' + result[i].invoiceGroupId + '.<br/>';
+				//}
+				me.enableDisablebuttons(null);
+				urlHolder = selectedRecord[0].get('isAutoMode').startsWith('Y') ? 'gtnController/autoPrintChecks' : 'gtnController/printChecks';
+				Ext.Ajax.request({
+					url: urlHolder,
+					timeout: 1500000,
+					method: 'POST',
+					headers: {
+						"Accept": "application/json"
+					},
+					jsonData: printJobs,
+					success: function (response) {
+						try {
+							var result = Ext.decode(response.responseText);
+							var count = 0;
+							var copies = 0;
+							var msg = "";
+							var lastCheck = null;
+							var firstCheck = null;
+							var totalNetAmount = null;
+							var len1 = result.length - 1;
+							var countInvoiceGroupsInSet = 0;
+							var invoiceGroups = '';
+							//me.updateInvoiceProcessStatus("checksprint");
+							for (var i = 0; i < result.length; i++) {
+								if (result[i].errorMessage == null) {
+									if (Helper.getLoginData() && Helper.getLoginData().queueEnabled == true) {
+										//msg += 'Check Print has been submitted for Invoice Group #' + result[i].invoiceGroupId + " it is in progress " + ".<br/>";
+									} else {
+										msg += 'Check Print has been submitted for ' + result[i].countOfChecks + ' Check(s): ' + result[i].firstCheckNumber + ' through ' + result[i].lastCheckNumber + ' for Invoice Group #' + result[i].invoiceGroupId + '.<br/>';
+									}
+									count += result[i].countOfChecks;
+									copies += result[i].copies;
+									totalNetAmount = result[i].totalNetAmount;
+									firstCheck = result[0].firstCheckNumber;
+									lastCheck = result[len1].lastCheckNumber;
 								}
-								count += result[i].countOfChecks;
-								copies += result[i].copies;
-								totalNetAmount = result[i].totalNetAmount;
-								firstCheck = result[0].firstCheckNumber;
-								lastCheck = result[len1].lastCheckNumber;
+								invoiceGroups = invoiceGroups + (countInvoiceGroupsInSet > 0 ? "," : "") + result[i].invoiceGroupId;
+								countInvoiceGroupsInSet++;
 							}
-							invoiceGroups = invoiceGroups + (countInvoiceGroupsInSet > 0 ? "," : "") + result[i].invoiceGroupId;
-							countInvoiceGroupsInSet++;
-						}
-						me.updateInvoiceProcessStatus(invoiceGroups,0);
-						if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == false){ 
-							msg += 'A total of ' + count + ' Checks have been printed for ' + copies + ' Invoice Groups, check numbers ' + firstCheck + ' through ' + lastCheck + ' for a total value of ' + totalNetAmount;//
-						}
-						if (result.length == 1) {
-							if (result[0].errorMessage != null) {
-								msg = 'Check Print will processed for Invoice Group #' + result[0].invoiceGroupId + '';
+							me.updateInvoiceProcessStatus(invoiceGroups, 0);
+							if (Helper.getLoginData() && Helper.getLoginData().queueEnabled == false) {
+								msg += 'A total of ' + count + ' Checks have been printed for ' + copies + ' Invoice Groups, check numbers ' + firstCheck + ' through ' + lastCheck + ' for a total value of ' + totalNetAmount;//
+							}
+							if (result.length == 1) {
+								if (result[0].errorMessage != null) {
+									msg = 'Check Print will processed for Invoice Group #' + result[0].invoiceGroupId + '';
+								}
+							}
+							if (Helper.getLoginData() && Helper.getLoginData().queueEnabled == false) {
+								Ext.Msg.show({
+									title: 'Printing',
+									msg: msg,
+									buttons: Ext.Msg.OK,
+									fn: function (btn) {
+										if (btn === 'ok') {
+											// timeCard will Refresh
+											if (Helper.getLoginData() && Helper.getLoginData().queueEnabled == false) {
+												me.onRefreshBtnClick();
+											}
+											var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
+											if (timecardView != undefined) {
+												var timecardController = timecardView.getController();
+												timecardController.getTimecardList();
+												Ext.MessageBox.hide();
+												timecardController.setButtonsDisabled();
+											}
+										} else {
+											return;
+										}
+									}
+
+								})
+							}
+						} catch (ex) {
+							// Hide the progress bar upon success of operation
+							Ext.MessageBox.hide();
+							if (ex.Message) {
+								Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
 							}
 						}
-						if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == false){
+
+					},
+					failure: function (response) {
+						if (response.responseText) {
+							//Ext.Msg.alert('Error', response.responseText);
 							Ext.Msg.show({
-								title : 'Printing',
-								msg : msg,
-								buttons : Ext.Msg.OK,
-								fn : function(btn) {
+								title: 'Error',
+								msg: response.responseText,
+								buttons: Ext.Msg.OK,
+								fn: function (btn) {
 									if (btn === 'ok') {
 										// timeCard will Refresh
-										if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == false){
-											me.onRefreshBtnClick();
-										}
+										me.onRefreshBtnClick();
 										var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
 										if (timecardView != undefined) {
 											var timecardController = timecardView.getController();
@@ -1440,49 +1483,64 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 										return;
 									}
 								}
-
-							})
-						}
-					} catch (ex) {
-						// Hide the progress bar upon success of operation
-						Ext.MessageBox.hide();
-						if (ex.Message) {
-							Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+							});
 						}
 					}
-					
-				},
-				failure : function(response) {
-					if (response.responseText) {
-						//Ext.Msg.alert('Error', response.responseText);
-						Ext.Msg.show({
-                            title : 'Error',
-                            msg : response.responseText,
-                            buttons : Ext.Msg.OK,
-                            fn : function(btn) {
-                                if (btn === 'ok') {
-                                    // timeCard will Refresh
-                                    me.onRefreshBtnClick();
-                                    var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
-                                    if (timecardView != undefined) {
-                                        var timecardController = timecardView.getController();
-                                        timecardController.getTimecardList();
-                                        Ext.MessageBox.hide();
-                                        timecardController.setButtonsDisabled();
-                                    }
-                                } else {
-                                    return;
-                                }
-                            }
-                        });
-					}
-				}
-				
-				
-			});
+				});
+			}
 		}
 	},
-	
+
+	checkPrintCheckStatus : function(printJobs) {
+		var me = this;
+		var validCheck = false;
+		Ext.Ajax.request({
+			url: 'gtnController/checkPrintCheckStatus',
+			timeout: 1500000,
+			method: 'POST',
+			async : false,
+			headers: {
+				"Accept": "application/json"
+			},
+			jsonData: printJobs,
+			success: function (response) {
+				var result = Ext.decode(response.responseText);
+				if (result != null && result.length > 0) {
+					validCheck = false;
+					alreadyPrintedChecksExists = result;
+					var invoiceGroupIds = "";
+					for (var i = 0; i < result.length; i++) {
+						invoiceGroupIds = invoiceGroupIds + (i > 0 ? "," : "") + result[i];
+					}
+					Ext.Msg.show({
+						title: 'Error',
+						msg: 'Some other user has already modified the data for ' + invoiceGroupIds + '',
+						buttons: Ext.Msg.OK,
+						fn: function (btn) {
+							if (btn === 'ok') {
+								validCheck = false;
+							}
+						}
+					});
+				} else {
+					validCheck = true;
+				}
+			},
+			failure: function (response) {
+				Ext.Msg.show({
+					title: 'Error',
+					msg: response.responseText,
+					buttons: Ext.Msg.OK,
+					fn: function (btn) {
+						if (btn === 'ok') {
+							validCheck = false;
+						}
+					}
+				});
+			}
+		});
+		return validCheck;
+	},
 	
 	showCheckNumWin : function(printJobs, selectedRecord, cmbCheckSortOrder) {
 		var me = this;

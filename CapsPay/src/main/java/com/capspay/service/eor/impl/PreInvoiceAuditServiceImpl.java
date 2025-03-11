@@ -1172,4 +1172,18 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		}
 		return invoiceGroupStatusList;
 	}
+
+	@Override
+	public List<InvoiceGroupStatusDto> checkForPrintCheckStatus(String invoiceGroupIds) throws Exception {
+		List<InvoiceGroupStatusDto> invoiceGroupStatusList = new ArrayList<InvoiceGroupStatusDto>();
+		try {
+			commonDao.saveAPILog("checkForPrintCheckStatus", "CheckStatus", "Check statuses of InvoiceGroupIds " + invoiceGroupIds, "");
+			invoiceGroupStatusList = preInvoiceAuditDao.checkForFinalizeAndApprovalStatus(invoiceGroupIds);
+		} catch (Exception e) {
+			commonDao.saveAPILog("checkForFinalizeAndApprovalStatus", "Exception", "Exception Occured due to : "+ ExceptionUtils.getStackTrace(e), "");
+		}
+		return invoiceGroupStatusList;
+	}
+
+
 }
