@@ -54,18 +54,25 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 		try {
 			Map<Integer, UnionDto> unionMap = new LinkedHashMap<>();
 			List<UnionDto> unionDtos = new ArrayList<UnionDto>();
-
-			unionMap =  redisService.getCachedEntity("unions", UnionDto.class);
-			if(unionMap != null && !unionMap.isEmpty()){
-				unionDtos = unionMap.values().stream().collect(Collectors.toList());
-				commonDao.saveAPILog(methodName, "fetchUnions", "Data fetched from Redis cache with count: "+unionMap.size(), "");
+            if(redisService.isRedisConnected()) {
+				unionMap = redisService.getCachedEntity("unions", UnionDto.class);
+				if (unionMap != null && !unionMap.isEmpty()) {
+					unionDtos = unionMap.values().stream().collect(Collectors.toList());
+				}else{
+					unionDtos = unionDao.getUnionList();
+					commonDao.saveAPILog(methodName, "fetchUnions", "Unable to fetch data from Redis, data fetched from Database", "");
+					unionMap = unionDtos.stream()
+							.collect(Collectors.toMap(UnionDto::getUnionLocalId, e -> e));
+					redisService.addEntityInCache("unions", unionMap);
+				}
 			}else{
 				unionDtos = unionDao.getUnionList();
 				commonDao.saveAPILog(methodName, "fetchUnions", "Unable to fetch data from Redis, data fetched from Database", "");
-				unionMap = unionDtos.stream()
-						.collect(Collectors.toMap(UnionDto::getUnionLocalId, e -> e));
-				redisService.addEntityInCache("unions", unionMap);
-				commonDao.saveAPILog(methodName, "AddUnionsToCache", "Added unions entity to Redis cache", null);
+				if(redisService.isRedisConnected()) {
+					unionMap = unionDtos.stream()
+							.collect(Collectors.toMap(UnionDto::getUnionLocalId, e -> e));
+					redisService.addEntityInCache("unions", unionMap);
+				}
 			}
 
 			return unionDtos;
@@ -112,29 +119,26 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 
 				union = this.unionDao.saveOrUpdateUnion(union);
 				BeanUtils.copyProperties(union, unionDto);
+				if (redisService.isRedisConnected()) {
 				if(isNewRecord == 1) {
 					Map<Integer, UnionDto> unionMap = new LinkedHashMap<>();
 					List<UnionDto> unionDtos = new ArrayList<UnionDto>();
-
-					unionMap =  redisService.getCachedEntity("unions", UnionDto.class);
-					if(unionMap != null && !unionMap.isEmpty()) {
-						unionDtos = unionMap.values().stream().collect(Collectors.toList());
-						unionDto.setRowNum(unionDtos.get(unionDtos.size() - 1).getRowNum() + 1);
-						redisService.addKeyInCache("unions", unionDto.getUnionLocalId(), unionDto);
-						commonDao.saveAPILog(methodName,"Saving Union","New union saved to redis with unionLocalId" + unionDto.getUnionLocalId(),unionDto.getUpdateUser()+"");
-					}
-				}else if (unionDto.getDeleted() == 1) {
-					redisService.deleteCachedKey("unions",union.getUnionLocalId());
-					commonDao.saveAPILog(methodName,"Deleting Union","Union Deleted from redis with unionLocalId" + unionDto.getUnionLocalId(),unionDto.getUpdateUser()+"");
-				} else{
-					UnionDto unionObj = redisService.getCachedKey("unions", unionDto.getUnionLocalId(), UnionDto.class);
-					if(unionObj != null){
-						unionDto.setRowNum(unionObj.getRowNum());
-						redisService.updateCachedKey("unions",unionDto.getUnionLocalId(),unionDto);
-						commonDao.saveAPILog(methodName,"Updating Union","Union Updated in redis with unionLocalId" + unionDto.getUnionLocalId(),unionDto.getUpdateUser()+"");
+						unionMap = redisService.getCachedEntity("unions", UnionDto.class);
+						if (unionMap != null && !unionMap.isEmpty()) {
+							unionDtos = unionMap.values().stream().collect(Collectors.toList());
+							unionDto.setRowNum(unionDtos.get(unionDtos.size() - 1).getRowNum() + 1);
+							redisService.addKeyInCache("unions", unionDto.getUnionLocalId(), unionDto);
+						}
+					} else if (unionDto.getDeleted() == 1) {
+						redisService.deleteCachedKey("unions", union.getUnionLocalId());
+					} else {
+						UnionDto unionObj = redisService.getCachedKey("unions", unionDto.getUnionLocalId(), UnionDto.class);
+						if (unionObj != null) {
+							unionDto.setRowNum(unionObj.getRowNum());
+							redisService.updateCachedKey("unions", unionDto.getUnionLocalId(), unionDto);
+						}
 					}
 				}
-
 			}
 			return unionDto;
 		} catch (Exception e) {
@@ -196,36 +200,34 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 		Map<Integer, UnionDto> unionMap = new LinkedHashMap<>();
 		List<UnionDto> unionDtos = new ArrayList<UnionDto>();
 		List<Map<String, Object>> result = new ArrayList<>();
+        if(redisService.isRedisConnected()) {
+			String finalFilter = (filter == null || filter.trim().isEmpty()) ? null : filter.trim().toLowerCase();
+			unionMap = redisService.getCachedEntity("unions", UnionDto.class);
+			if (unionMap != null && !unionMap.isEmpty()) {
+				int recordCount = (int) unionMap.values().stream()
+						.filter(union -> (finalFilter == null || finalFilter.isEmpty()) || union.getUnionId() != null && union.getUnionId().toLowerCase().contains(finalFilter.trim().toLowerCase())).count();
 
-		String finalFilter  = (filter == null || filter.trim().isEmpty()) ? null : filter.trim().toLowerCase();
+				unionDtos = unionMap.values().stream()
+						.filter(union -> (finalFilter == null || finalFilter.isEmpty()) || union.getUnionId() != null && union.getUnionId().toLowerCase().contains(finalFilter.trim().toLowerCase()))
+						.sorted(Comparator.comparing(UnionDto::getUnionId))
+						.skip(((startIndex != null ? startIndex : 1) - 1L) * (rowCount != null ? rowCount : 50))
+						.limit(rowCount != null ? rowCount : 50)
+						.collect(Collectors.toList());
 
-		unionMap =  redisService.getCachedEntity("unions", UnionDto.class);
-		if(unionMap != null && !unionMap.isEmpty()){
-			commonDao.saveAPILog(methodName,"fetchUnionsByParams","Union data fetched from Redis cache with count: "+unionMap.size(),"");
-			int recordCount = (int) unionMap.values().stream()
-					.filter(union -> (finalFilter == null || finalFilter.isEmpty()) || union.getUnionId() != null && union.getUnionId().toLowerCase().contains(finalFilter.trim().toLowerCase())).count();
-
-			unionDtos = unionMap.values().stream()
-					.filter(union -> (finalFilter == null || finalFilter.isEmpty()) || union.getUnionId() != null && union.getUnionId().toLowerCase().contains(finalFilter.trim().toLowerCase()))
-					.sorted(Comparator.comparing(UnionDto::getUnionId))
-					.skip(((startIndex != null ? startIndex : 1) - 1L) * (rowCount != null ? rowCount : 50))
-					.limit(rowCount != null ? rowCount : 50)
-					.collect(Collectors.toList());
-
-			List<UnionDto> finalUnionDtos = unionDtos;
-			result = unionDtos.stream()
-					.map(union -> {
-						Map<String, Object> map = new HashMap<>();
-						map.put("unionLocalId", union.getUnionLocalId());
-						map.put("unionId", union.getUnionId());
-						map.put("description", union.getDescription());
-						map.put("totalCount", recordCount);
-						return map;
-					})
-					.collect(Collectors.toList());
-			commonDao.saveAPILog(methodName,"fetchUnionsByParams","Union Data fetched from Redis cache with total count: "+recordCount,"");
+				List<UnionDto> finalUnionDtos = unionDtos;
+				result = unionDtos.stream()
+						.map(union -> {
+							Map<String, Object> map = new HashMap<>();
+							map.put("unionLocalId", union.getUnionLocalId());
+							map.put("unionId", union.getUnionId());
+							map.put("description", union.getDescription());
+							map.put("totalCount", recordCount);
+							return map;
+						})
+						.collect(Collectors.toList());
+			}
 		}else{
-			commonDao.saveAPILog(methodName,"fetchUnionsByParams","Union Data fetched from database","");
+			commonDao.saveAPILog(methodName,"fetchUnionsByParams","Unable to fetch data from Redis, Union Data fetched from database","");
 			result =  unionDao.getAllUnionsByParams(filter, rowCount, startIndex);
 		}
 		return result;

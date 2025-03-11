@@ -127,7 +127,6 @@ public class UnionDaoImpl implements UnionDao {
 		params.put("filter", filter);
 		params.put("rowCount", rowCount);
 		params.put("startIndex", startIndex);
-		commonDao.saveAPILog("getAllUnionsByParams","dao call","we did not found any value in Redis for unions.",null);
 		return externalRSessionTemplate.selectList("unionLocalComboSqlMap.getAllUnionsByParams", params);
 	}
 
