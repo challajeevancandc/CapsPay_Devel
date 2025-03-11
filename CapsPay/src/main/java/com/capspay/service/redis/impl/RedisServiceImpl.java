@@ -51,4 +51,8 @@ public class RedisServiceImpl implements RedisService {
     public void deleteEntity(String entityKey) {
         redisDAO.removeDatabyKey(entityKey);
     }
+    @Override
+    public boolean isRedisConnected() {
+        return redisDAO.isRedisConnected();
+    }
 }
