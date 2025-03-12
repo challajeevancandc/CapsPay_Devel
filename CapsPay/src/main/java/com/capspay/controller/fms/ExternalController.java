@@ -713,7 +713,7 @@ public class ExternalController extends ErrorHandlingController {
                 }
             }
 
-            if (eorEmployeeDataDto.getSource().equals("MYCNC")) {
+            if (eorEmployeeDataDto.getSource().equalsIgnoreCase("MYCNC")) {
                 eorEmployeeDataDto.setPermanentAddressIsLatest(1);
                 eorEmployeeDataDto.setMailingAddressIsLatest(0);
                 eorEmployeeDataDto.setW4FederalIsLatest(0);
@@ -997,6 +997,7 @@ public class ExternalController extends ErrorHandlingController {
                 }
                 return eorEmployeeDataDto;
             } else {
+                eorEmployeeDataDto.setIsCompletedI9Received(0);
                 if (eorEmployeeDataDto.getEorId() == null && eorEmployeeDataDto.getProjectId() != null && eorEmployeeDataDto.getProjectId() > 0) {
                     Integer eorId = eorEmployeeService.getEorId(eorEmployeeDataDto.getProjectId());
                     if (eorId != null) {
