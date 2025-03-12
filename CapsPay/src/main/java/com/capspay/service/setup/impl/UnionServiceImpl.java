@@ -225,6 +225,9 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 							return map;
 						})
 						.collect(Collectors.toList());
+			}else{
+				commonDao.saveAPILog(methodName,"fetchUnionsByParams","Unable to fetch data from Redis, Union Data fetched from database","");
+				result =  unionDao.getAllUnionsByParams(filter, rowCount, startIndex);
 			}
 		}else{
 			commonDao.saveAPILog(methodName,"fetchUnionsByParams","Unable to fetch data from Redis, Union Data fetched from database","");
