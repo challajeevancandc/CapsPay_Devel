@@ -1127,60 +1127,72 @@ public class ExternalController extends ErrorHandlingController {
             throw new Exception(corporationDto.getMessage());
         } else if (corporationDto != null && StringUtils.isBlank(corporationDto.getMessage())) {
             List<EorEmployeeCorporationStateDto> eorEmployeeCorporationStateDtoList = corporationDto.getEorEmployeeCorporationStateDtoList();
-            for (EorEmployeeCorporationStateDto EorEmpCorpdtls : eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
-                int stateCount = 0;
-                for (EorEmployeeCorporationStateDto EorEmpCorpDuplicatedtls : eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
-                    if (EorEmpCorpdtls.getState().equalsIgnoreCase(EorEmpCorpDuplicatedtls.getState())) {
-                        stateCount++;
+            if(eorEmployeeDataDto.getEorEmployeeCorporationDto()!=null && eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()!=null && !eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList().isEmpty()) {
+                for (EorEmployeeCorporationStateDto EorEmpCorpdtls : eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
+                    int stateCount = 0;
+                    for (EorEmployeeCorporationStateDto EorEmpCorpDuplicatedtls : eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
+                        if (EorEmpCorpdtls.getState().equalsIgnoreCase(EorEmpCorpDuplicatedtls.getState())) {
+                            stateCount++;
+                        }
+                    }
+                    if (stateCount > 1) {
+                        throw new Exception(EorEmpCorpdtls.getState() + " : " + ApplicationConstants.CORPSTATEID_DUPLICATE);
                     }
                 }
-                if (stateCount > 1) {
-                    throw new Exception(EorEmpCorpdtls.getState() + " : " + ApplicationConstants.CORPSTATEID_DUPLICATE);
-                }
-            }
-            for (EorEmployeeCorporationStateDto EorEmpData : eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
-                for (EorEmployeeCorporationStateDto EorEmpCorp : eorEmployeeCorporationStateDtoList) {
-                    if (EorEmpData.getState().equals(EorEmpCorp.getState())) {
-                        EorEmpData.setEorEmployeeCorporationStateId(EorEmpCorp.getEorEmployeeCorporationStateId());
-                        EorEmpData.setDeleted(EorEmpData.getDeleted());
-                        EorEmpData.setEorEmployeeCorporationId(EorEmpData.getEorEmployeeCorporationId());
-                        EorEmpData.setState(EorEmpCorp.getState());
-                        EorEmpData.setStateRegistrationId(EorEmpData.getStateRegistrationId());
-                        EorEmpData.setStatus(EorEmpData.getStatus());
-                        EorEmpData.setUpdateCount(EorEmpCorp.getUpdateCount());
-                        EorEmpData.setUpdateUser(EorEmpData.getUpdateUser());
-                        EorEmpData.setUpdateDatetime(EorEmpData.getUpdateDatetime());
-                    }
+                for (EorEmployeeCorporationStateDto EorEmpData : eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
+                    for (EorEmployeeCorporationStateDto EorEmpCorp : eorEmployeeCorporationStateDtoList) {
+                        if (EorEmpData.getState().equals(EorEmpCorp.getState())) {
+                            EorEmpData.setEorEmployeeCorporationStateId(EorEmpCorp.getEorEmployeeCorporationStateId());
+                            EorEmpData.setDeleted(EorEmpData.getDeleted());
+                            EorEmpData.setEorEmployeeCorporationId(EorEmpData.getEorEmployeeCorporationId());
+                            EorEmpData.setState(EorEmpCorp.getState());
+                            EorEmpData.setStateRegistrationId(EorEmpData.getStateRegistrationId());
+                            EorEmpData.setStatus(EorEmpData.getStatus());
+                            EorEmpData.setUpdateCount(EorEmpCorp.getUpdateCount());
+                            EorEmpData.setUpdateUser(EorEmpData.getUpdateUser());
+                            EorEmpData.setUpdateDatetime(EorEmpData.getUpdateDatetime());
+                        }
 
+                    }
                 }
             }
-            for (EorEmployeeCorporationStateDto existCorpStateDto : eorEmployeeCorporationStateDtoList) {
-                eorEmpCorpFinalList.put(existCorpStateDto.getState(), existCorpStateDto);
+            if(eorEmployeeCorporationStateDtoList!=null && !eorEmployeeCorporationStateDtoList.isEmpty()) {
+                for (EorEmployeeCorporationStateDto existCorpStateDto : eorEmployeeCorporationStateDtoList) {
+                    eorEmpCorpFinalList.put(existCorpStateDto.getState(), existCorpStateDto);
+                }
             }
-            for (EorEmployeeCorporationStateDto corporationStateDto : eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
-                eorEmpCorpFinalList.put(corporationStateDto.getState(), corporationStateDto);
+            if(eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()!=null && !eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList().isEmpty()) {
+                for (EorEmployeeCorporationStateDto corporationStateDto : eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
+                    eorEmpCorpFinalList.put(corporationStateDto.getState(), corporationStateDto);
+                }
             }
-            for (Map.Entry<String, EorEmployeeCorporationStateDto> entry : eorEmpCorpFinalList.entrySet()) {
-                corporationStateDetails.add(entry.getValue());
+            if(eorEmpCorpFinalList!=null && !eorEmpCorpFinalList.isEmpty()) {
+                for (Map.Entry<String, EorEmployeeCorporationStateDto> entry : eorEmpCorpFinalList.entrySet()) {
+                    corporationStateDetails.add(entry.getValue());
+                }
             }
         } else {
             /*new state list details*/
-            for (EorEmployeeCorporationStateDto EorEmpCorpdtls : eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
-                int stateCount = 0;
-                for (EorEmployeeCorporationStateDto EorEmpCorpDuplicatedtls : eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
-                    if (EorEmpCorpdtls.getState().equalsIgnoreCase(EorEmpCorpDuplicatedtls.getState())) {
-                        stateCount++;
+            if(eorEmployeeDataDto.getEorEmployeeCorporationDto()!=null && eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()!=null && !eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList().isEmpty()){
+                for (EorEmployeeCorporationStateDto EorEmpCorpdtls : eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
+                    int stateCount = 0;
+                    for (EorEmployeeCorporationStateDto EorEmpCorpDuplicatedtls : eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
+                        if (EorEmpCorpdtls.getState().equalsIgnoreCase(EorEmpCorpDuplicatedtls.getState())) {
+                            stateCount++;
+                        }
+                    }
+                    if (stateCount > 1) {
+                        throw new Exception(EorEmpCorpdtls.getState() + " : " + ApplicationConstants.CORPSTATEID_DUPLICATE);
                     }
                 }
-                if (stateCount > 1) {
-                    throw new Exception(EorEmpCorpdtls.getState() + " : " + ApplicationConstants.CORPSTATEID_DUPLICATE);
+                for (EorEmployeeCorporationStateDto corporationStateDto : eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
+                    eorEmpCorpFinalList.put(corporationStateDto.getState(), corporationStateDto);
                 }
             }
-            for (EorEmployeeCorporationStateDto corporationStateDto : eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
-                eorEmpCorpFinalList.put(corporationStateDto.getState(), corporationStateDto);
-            }
-            for (Map.Entry<String, EorEmployeeCorporationStateDto> entry : eorEmpCorpFinalList.entrySet()) {
-                corporationStateDetails.add(entry.getValue());
+            if( eorEmpCorpFinalList.entrySet()!=null && !eorEmpCorpFinalList.entrySet().isEmpty()){
+                for (Map.Entry<String, EorEmployeeCorporationStateDto> entry : eorEmpCorpFinalList.entrySet()) {
+                    corporationStateDetails.add(entry.getValue());
+                }
             }
         }
         eorEmployeeDataDto.getEorEmployeeCorporationDto().setEorEmployeeCorporationStateDtoList(corporationStateDetails);
