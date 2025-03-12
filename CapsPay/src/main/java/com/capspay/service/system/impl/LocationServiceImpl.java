@@ -241,6 +241,9 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 						return map;
 					})
 					.collect(Collectors.toList());
+		}else{
+			commonDao.saveAPILog(methodName, "fetchLocationsByParams", "Unable to fetch data from Redis, data fetched from Database", "");
+			result = locationDao.getAllLocationsByParams(filter, rowCount, startIndex);
 		}
 			return result;
 		}else {
