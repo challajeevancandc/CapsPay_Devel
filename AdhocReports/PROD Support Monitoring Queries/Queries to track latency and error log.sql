@@ -5,12 +5,12 @@
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-DECLARE @datetime DATETIME='02/27/2025 22:00:00'
+DECLARE @datetime DATETIME='01/30/2025 22:00:00'
 DECLARE @enddatetime DATETIME='03/13/2025 22:00:00'
 DECLARE @lastHowManyMonths INT=3
 DECLARE @latencyCriteria INT=30
 
-SELECT 'external(payroll input)' AS category,Exception,COUNT(*) AS c
+SELECT 'external(payroll input)' AS category,Payroll_Input_Source,Payroll_Input_Type,Exception,COUNT(*) AS c
 FROM capspay.payroll_input
 WHERE Exception IS NOT NULL
 AND Exception NOT LIKE '%Invalid%SSN%'
@@ -82,8 +82,8 @@ AND Exception NOT LIKE '%''Bank Account'' should not exceed 17 digits%'
 
 AND Created_On>=@datetime
 AND (@enddatetime IS NULL OR Created_On<=@enddatetime)
-GROUP BY Exception
-order by 3 desc;
+GROUP BY Exception,Payroll_Input_Source,Payroll_Input_Type
+order by 2,3, 5 desc;
 
 
 /*
@@ -94,7 +94,7 @@ order by 3 desc;
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-DECLARE @datetime DATETIME='02/27/2025 22:00:00'
+DECLARE @datetime DATETIME='01/30/2025 22:00:00'
 DECLARE @enddatetime DATETIME='03/13/2025 22:00:00'
 DECLARE @lastHowManyMonths INT=3
 DECLARE @latencyCriteria INT=30
@@ -110,23 +110,15 @@ ORDER BY 5 DESC
 
 
 
-/*
-1907 - Exception in HTGPAIDGROSS queue process for id timecardHeaderId:0 due to : nulljava.lang.NumberFormatException
-
-? - Exception Occured due to : Procedure or function rp_cost_code_export has too many arguments specified.
-
-saveOrUpdateTimecardHeader	TIMECARD	Exception Message : [Ljava.lang.StackTraceElement;@74f1182f
-
-*/
 
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-DECLARE @datetime DATETIME='02/27/2025 22:00:00'
+DECLARE @datetime DATETIME='01/30/2025 22:00:00'
 DECLARE @enddatetime DATETIME='03/13/2025 22:00:00'
 DECLARE @lastHowManyMonths INT=3
 DECLARE @latencyCriteria INT=30
-SELECT 'all other(excl hae)' AS category,Method_Name,Step, Msg,COUNT(*)
+SELECT 'all other(excl hae)' AS category,Method_Name,Step, COUNT(*) AS c
 FROM CapsPay.API_Log WITH (NOLOCK)
 WHERE Msg LIKE '%Exception%'
 AND Created_On>=@datetime
@@ -152,19 +144,76 @@ AND Msg NOT LIKE '%Address Validation error: the Location is for the state of%'
 AND Msg NOT LIKE '%ArrayIndexOutOfBoundsException%'
 AND Msg NOT LIKE '%Client is neither Onboarded to Studio+ nor Enabled for Automation for project id%'
 AND Msg NOT LIKE '%cannot be processed because no timecards were found in the staging tables.%'
-AND MSG NOT LIKE '%You must enter a Crew Call Time on the Batch screen if there is NDB for TCHeaderId%'
+AND MSG NOT LIKE '%You must enter a Crew Call Time on the Batch screen if there is NDB%'
 AND MSG NOT LIKE '%Client number already exists. Please enter another Client%'
 AND Step NOT LIKE '%%UPDATE_EMPLOYEE_%%'
 and Msg NOT LIKE '%truncated in table%'
-AND Msg LIKE '%java.lang.Exception: Timecard Header Id is required for calculating fringes%'
+and msg NOT LIKE '%capspay.usp_htg_idle_day_fringes%'
+AND msg NOT LIKE '%No batch status found for this batchId%'
+--AND Msg LIKE '%java.lang.Exception: Timecard Header Id is required for calculating fringes%'
+AND msg NOT LIKE '%organization details mismatch%'
+GROUP BY Method_Name,Step
+ORDER BY  c DESC
+
+
+/*
+1907 - Exception in HTGPAIDGROSS queue process for id timecardHeaderId:0 due to : nulljava.lang.NumberFormatException
+
+? - Exception Occured due to : Procedure or function rp_cost_code_export has too many arguments specified.
+
+saveOrUpdateTimecardHeader	TIMECARD	Exception Message : [Ljava.lang.StackTraceElement;@74f1182f
+
+*/
+
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+DECLARE @datetime DATETIME='01/30/2025 22:00:00'
+DECLARE @enddatetime DATETIME='03/13/2025 22:00:00'
+DECLARE @lastHowManyMonths INT=3
+DECLARE @latencyCriteria INT=30
+SELECT 'all other(excl hae)' AS category,Method_Name,Step, Msg,COUNT(*) AS c
+FROM CapsPay.API_Log WITH (NOLOCK)
+WHERE Msg LIKE '%Exception%'
+AND Created_On>=@datetime
+AND (@enddatetime IS NULL OR Created_On<=@enddatetime)
+AND step!='PayrollNotifications Exception'
+AND Method_Name!='handleAllException'
+AND Msg NOT LIKE '%PRE GTN Error%'
+AND Msg NOT LIKE '%No enum constant%'
+AND Msg NOT LIKE '%POST GTN Error%'
+AND Msg NOT LIKE '%Cannot construct instance of `com.capspay.dto.common.MessageDto`%'
+AND Msg NOT LIKE '%copyTo:Could not parse mail%'
+AND Msg NOT LIKE '%FringeDaoImpl.java:101%'
+AND Msg NOT LIKE '%Duplicate Check Number assigned for SSN %'
+AND Msg NOT LIKE '%Connection has already been closed%'
+AND Msg NOT LIKE '%is in Running%'
+AND Msg NOT LIKE '%Proration billing Error%'
+AND Msg NOT LIKE '%File not avaliable in IPCP%'
+AND Msg NOT LIKE '%cannot be processed because no timecards were found in the staging tables%'
+AND Msg NOT LIKE '%RedisDAOImpl.java:65%'
+AND Msg NOT LIKE '%NullPointerException%'
+AND Msg NOT LIKE '%ExpiredJwtException: JWT expired at%'
+AND Msg NOT LIKE '%Address Validation error: the Location is for the state of%'
+AND Msg NOT LIKE '%ArrayIndexOutOfBoundsException%'
+AND Msg NOT LIKE '%Client is neither Onboarded to Studio+ nor Enabled for Automation for project id%'
+AND Msg NOT LIKE '%cannot be processed because no timecards were found in the staging tables.%'
+AND MSG NOT LIKE '%You must enter a Crew Call Time on the Batch screen if there is NDB%'
+AND MSG NOT LIKE '%Client number already exists. Please enter another Client%'
+AND Step NOT LIKE '%%UPDATE_EMPLOYEE_%%'
+and Msg NOT LIKE '%truncated in table%'
+and msg NOT LIKE '%capspay.usp_htg_idle_day_fringes%'
+AND msg NOT LIKE '%No batch status found for this batchId%'
+--AND Msg LIKE '%java.lang.Exception: Timecard Header Id is required for calculating fringes%'
+AND msg NOT LIKE '%organization details mismatch%'
 GROUP BY Msg,Method_Name,Step
-ORDER BY 5 DESC
+ORDER BY Method_Name,Step, c DESC
 
 
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-DECLARE @datetime DATETIME='02/27/2025 22:00:00'
+DECLARE @datetime DATETIME='01/30/2025 22:00:00'
 DECLARE @enddatetime DATETIME='03/13/2025 22:00:00'
 DECLARE @lastHowManyMonths INT=3
 DECLARE @latencyCriteria INT=30
@@ -183,7 +232,8 @@ ORDER BY 3 DESC
 
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-DECLARE @datetime DATETIME='02/27/2025 22:00:00'
+
+DECLARE @datetime DATETIME='01/30/2025 22:00:00'
 DECLARE @enddatetime DATETIME='03/13/2025 22:00:00'
 DECLARE @lastHowManyMonths INT=3
 DECLARE @latencyCriteria INT=30
@@ -201,7 +251,8 @@ ORDER BY 3 DESC
 */
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-DECLARE @datetime DATETIME='02/27/2025 22:00:00'
+
+DECLARE @datetime DATETIME='01/30/2025 22:00:00'
 DECLARE @enddatetime DATETIME='03/13/2025 22:00:00'
 DECLARE @lastHowManyMonths INT=3
 DECLARE @latencyCriteria INT=30
@@ -217,7 +268,8 @@ ORDER BY 3 DESC
 
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-DECLARE @datetime DATETIME='02/27/2025 22:00:00'
+
+DECLARE @datetime DATETIME='01/30/2025 22:00:00'
 DECLARE @enddatetime DATETIME='03/13/2025 22:00:00'
 DECLARE @lastHowManyMonths INT=3
 DECLARE @latencyCriteria INT=30
@@ -238,7 +290,8 @@ ORDER BY 3 DESC
 
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-DECLARE @datetime DATETIME='02/27/2025 22:00:00'
+
+DECLARE @datetime DATETIME='01/30/2025 22:00:00'
 DECLARE @enddatetime DATETIME='03/13/2025 22:00:00'
 DECLARE @lastHowManyMonths INT=3
 DECLARE @latencyCriteria INT=30
@@ -262,11 +315,30 @@ DECLARE @enddatetime DATETIME='03/13/2025 22:00:00'
 DECLARE @lastHowManyMonths INT=3
 DECLARE @latencyCriteria INT=30
 
-SELECT 'TooManyResultsException' AS category,Method_Name,Step, Msg,COUNT(*)
+SELECT 'TooManyResultsException' AS category,Method_Name,Step, Msg,Created_On,COUNT(*)
 FROM CapsPay.API_Log WITH (NOLOCK)
 WHERE Msg LIKE '%Exception%'
 AND Created_On>=@datetime
 AND (@enddatetime IS NULL OR Created_On<=@enddatetime)
 AND Msg LIKE '%TooManyResultsException%'
+GROUP BY Msg,Method_Name,Step,Created_On
+ORDER BY Created_On DESC
+
+
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+DECLARE @datetime DATETIME='01/30/2025 22:00:00'
+DECLARE @enddatetime DATETIME='03/13/2025 22:00:00'
+DECLARE @lastHowManyMonths INT=3
+DECLARE @latencyCriteria INT=30
+SELECT 'organization details mismatch' AS category,Method_Name,Step, Msg,COUNT(*)
+FROM CapsPay.API_Log WITH (NOLOCK)
+WHERE Msg LIKE '%Exception%'
+AND Created_On>=@datetime
+AND (@enddatetime IS NULL OR Created_On<=@enddatetime)
+AND step!='PayrollNotifications Exception'
+AND Method_Name!='handleAllException'
+AND Msg LIKE '%due to organization details mismatch%'
 GROUP BY Msg,Method_Name,Step
-ORDER BY 3 DESC
+ORDER BY 5 DESC
