@@ -5,8 +5,8 @@
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-DECLARE @datetime DATETIME='12/05/2024 22:00:00'
-DECLARE @enddatetime DATETIME='12/19/2024 22:00:00'
+DECLARE @datetime DATETIME='02/27/2025 22:00:00'
+DECLARE @enddatetime DATETIME='03/13/2025 22:00:00'
 DECLARE @lastHowManyMonths INT=3
 DECLARE @latencyCriteria INT=30
 
@@ -76,6 +76,10 @@ AND EXCEPTION NOT LIKE '%Corporation type is required for Loan Outs%'
 AND Exception NOT LIKE '%Country must not be blank%'
 AND Exception NOT LIKE '%Country must be of 2 digits%'
 AND Exception NOT LIKE '%Zip code should not be more than 10 digits%'
+and Exception NOT LIKE '%Employee Already Exists%'
+and Exception NOT LIKE '%should not contain 00 at 4-5 position%'
+AND Exception NOT LIKE '%''Bank Account'' should not exceed 17 digits%'
+
 AND Created_On>=@datetime
 AND (@enddatetime IS NULL OR Created_On<=@enddatetime)
 GROUP BY Exception
@@ -90,8 +94,8 @@ order by 3 desc;
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-DECLARE @datetime DATETIME='12/05/2024 22:00:00'
-DECLARE @enddatetime DATETIME='12/19/2024 22:00:00'
+DECLARE @datetime DATETIME='02/27/2025 22:00:00'
+DECLARE @enddatetime DATETIME='03/13/2025 22:00:00'
 DECLARE @lastHowManyMonths INT=3
 DECLARE @latencyCriteria INT=30
 SELECT 'automation' AS category,Method_Name,Step, Msg,COUNT(*)
@@ -118,8 +122,8 @@ saveOrUpdateTimecardHeader	TIMECARD	Exception Message : [Ljava.lang.StackTraceEl
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-DECLARE @datetime DATETIME='12/05/2024 22:00:00'
-DECLARE @enddatetime DATETIME='12/19/2024 22:00:00'
+DECLARE @datetime DATETIME='02/27/2025 22:00:00'
+DECLARE @enddatetime DATETIME='03/13/2025 22:00:00'
 DECLARE @lastHowManyMonths INT=3
 DECLARE @latencyCriteria INT=30
 SELECT 'all other(excl hae)' AS category,Method_Name,Step, Msg,COUNT(*)
@@ -151,6 +155,8 @@ AND Msg NOT LIKE '%cannot be processed because no timecards were found in the st
 AND MSG NOT LIKE '%You must enter a Crew Call Time on the Batch screen if there is NDB for TCHeaderId%'
 AND MSG NOT LIKE '%Client number already exists. Please enter another Client%'
 AND Step NOT LIKE '%%UPDATE_EMPLOYEE_%%'
+and Msg NOT LIKE '%truncated in table%'
+AND Msg LIKE '%java.lang.Exception: Timecard Header Id is required for calculating fringes%'
 GROUP BY Msg,Method_Name,Step
 ORDER BY 5 DESC
 
@@ -158,8 +164,8 @@ ORDER BY 5 DESC
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-DECLARE @datetime DATETIME='01/01/2024 22:00:00'
-DECLARE @enddatetime DATETIME='12/19/2024 22:00:00'
+DECLARE @datetime DATETIME='02/27/2025 22:00:00'
+DECLARE @enddatetime DATETIME='03/13/2025 22:00:00'
 DECLARE @lastHowManyMonths INT=3
 DECLARE @latencyCriteria INT=30
 SELECT 'Symmetry service is down' AS category,Created_On, Msg,COUNT(*)
@@ -177,8 +183,8 @@ ORDER BY 3 DESC
 
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-DECLARE @datetime DATETIME='12/05/2024 22:00:00'
-DECLARE @enddatetime DATETIME='12/19/2024 22:00:00'
+DECLARE @datetime DATETIME='02/27/2025 22:00:00'
+DECLARE @enddatetime DATETIME='03/13/2025 22:00:00'
 DECLARE @lastHowManyMonths INT=3
 DECLARE @latencyCriteria INT=30
 SELECT 'ArrayIndexOutOfBoundsException' AS category,Method_Name,Step, Msg,COUNT(*)
@@ -195,8 +201,8 @@ ORDER BY 3 DESC
 */
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-DECLARE @datetime DATETIME='12/05/2024 22:00:00'
-DECLARE @enddatetime DATETIME='12/19/2024 22:00:00'
+DECLARE @datetime DATETIME='02/27/2025 22:00:00'
+DECLARE @enddatetime DATETIME='03/13/2025 22:00:00'
 DECLARE @lastHowManyMonths INT=3
 DECLARE @latencyCriteria INT=30
 SELECT 'StringIndexOutOfBoundsException' AS category,Method_Name,Step, Msg,COUNT(*)
@@ -211,8 +217,8 @@ ORDER BY 3 DESC
 
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-DECLARE @datetime DATETIME='12/05/2024 22:00:00'
-DECLARE @enddatetime DATETIME='12/19/2024 22:00:00'
+DECLARE @datetime DATETIME='02/27/2025 22:00:00'
+DECLARE @enddatetime DATETIME='03/13/2025 22:00:00'
 DECLARE @lastHowManyMonths INT=3
 DECLARE @latencyCriteria INT=30
 SELECT 'Expired tokens' AS category,Method_Name,Step, LEFT(Msg,87) AS msg,COUNT(*)
@@ -232,8 +238,8 @@ ORDER BY 3 DESC
 
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-DECLARE @datetime DATETIME='12/05/2024 22:00:00'
-DECLARE @enddatetime DATETIME='12/19/2024 22:00:00'
+DECLARE @datetime DATETIME='02/27/2025 22:00:00'
+DECLARE @enddatetime DATETIME='03/13/2025 22:00:00'
 DECLARE @lastHowManyMonths INT=3
 DECLARE @latencyCriteria INT=30
 SELECT 'truncated' AS category,Method_Name,Step, Msg,COUNT(*)
@@ -251,8 +257,8 @@ ORDER BY 3 DESC
 */
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-DECLARE @datetime DATETIME='12/05/2024 22:00:00'
-DECLARE @enddatetime DATETIME='12/19/2024 22:00:00'
+DECLARE @datetime DATETIME='01/30/2025 22:00:00'
+DECLARE @enddatetime DATETIME='03/13/2025 22:00:00'
 DECLARE @lastHowManyMonths INT=3
 DECLARE @latencyCriteria INT=30
 
