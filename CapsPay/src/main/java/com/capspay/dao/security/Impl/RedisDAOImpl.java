@@ -197,7 +197,6 @@ public class RedisDAOImpl implements RedisDAO {
 		String jsonValue = mapper.writeValueAsString(dataMap);
 
 		template.opsForValue().set(redisKey, jsonValue);
-		commonDao.saveAPILog("RedisDAO -> addEntityInCache", "add"+redisKey, "Entity "+redisKey+" added in cache","");
 	}
 
 	private <T> void assignRowNum(T obj, int andIncrement) {
@@ -235,7 +234,6 @@ public class RedisDAOImpl implements RedisDAO {
 			tempMap.remove(mapKey);
 			String updatedJson = mapper.writeValueAsString(tempMap);
 			template.opsForValue().set(entityKey, updatedJson);
-			commonDao.saveAPILog("RedisDAO -> deleteKeyInCache", "deleteKeyInCache", "Key "+mapKey+" deleted in " + entityKey, "");
 		}
 	}
 
@@ -282,7 +280,6 @@ public class RedisDAOImpl implements RedisDAO {
 				Map<Integer, T> map = mapper.readValue(jsonData, new TypeReference<Map<Integer, T>>() {});
 				map.put(mapKey, updatedObject);
 				template.opsForValue().set(entityKey, mapper.writeValueAsString(map));
-				commonDao.saveAPILog("RedisDAO -> updateKeyInCache", "updateKeyInCache", "Key "+mapKey+" updated in " + entityKey, "");
 			} else {
 				commonDao.saveAPILog("RedisDAO -> updateCachedKey", "updateCachedKey", "The provided Key Object is not Found : - " + entityKey,"");
 			}
