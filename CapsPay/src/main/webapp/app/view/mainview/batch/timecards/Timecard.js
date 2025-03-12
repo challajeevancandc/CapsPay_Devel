@@ -407,6 +407,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			dataIndex : 'paidGross',
 			itemId : 'paidGrossCls',
 			filterField : true,
+			renderer : function(value, metaData, record) {
+				if(record.get('isBatchDefault') != 1 && record.get('timecardType') != 'HRC'){
+					return 'NA';
+				}else{
+					return Ext.util.Format.usMoney(value);
+				}
+			},
 			editor : {
 				xtype : 'customnumberfield',
 				decimalPrecision : 2,
