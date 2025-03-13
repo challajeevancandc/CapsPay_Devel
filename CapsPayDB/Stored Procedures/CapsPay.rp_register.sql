@@ -181,7 +181,7 @@ BEGIN
            pay_nontaxable_gross   DECIMAL(18, 2),
            pay_taxable_units      DECIMAL(18, 2),
            pay_nontaxable_units   DECIMAL(18, 2),
-           ded_type_code          VARCHAR(150),
+           ded_type_code          VARCHAR(255),
            ded_units              DECIMAL(18, 4),
            ded_rate               DECIMAL(18, 4),
            ded_gross              DECIMAL(18, 2),
