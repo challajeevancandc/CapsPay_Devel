@@ -1457,4 +1457,21 @@
 			t1.client_hire_date ASC,
 			t1.rehire_date ASC;
 	</select>
+
+	<select id="getClientEmployeeDetails" parameterType="java.util.Map" resultType="java.util.Map">
+		SELECT empm.SSN AS ssn,
+			   cl_emp.Employee_Id AS employeeId,
+			   ISNULL(cl_emp.First_Name, empm.First_Name) AS firstName,
+			   ISNULL(cl_emp.Last_Name, empm.Last_Name) AS lastName
+		FROM CapsPay.Eo_Eor_Employee emp
+				 JOIN CapsPay.Eo_Eor_Employee_Master empm
+					  ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id AND empm.Is_Deleted = 0
+				 LEFT JOIN CapsPay.Em_Employee cl_emp
+						   ON cl_emp.Eor_Employee_Id = emp.Eor_Employee_Id
+						          AND empm.Is_Deleted = 0
+						          AND ( #{ssn} IS NULL or cl_emp.ssn = #{ssn})
+								  AND cl_emp.Client_Id = #{clientId}
+		WHERE	emp.Eor_Employee_Id = #{eorEmployeeId}
+		  AND	emp.Is_Deleted = 0
+	</select>
 </mapper>

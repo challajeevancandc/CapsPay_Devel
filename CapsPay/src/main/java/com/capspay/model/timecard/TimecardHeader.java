@@ -228,6 +228,18 @@ public class TimecardHeader implements Serializable {
 	@Column(name = "Is_Batch_Default")
 	private Integer isBatchDefault;
 
+	@Column(name = "Tc_Automation_Tracking_Id")
+	private String timeCardTrackingId;
+
+	@Column(name = "Ssn")
+	private String ssn;
+
+	@Column(name = "Last_Name")
+	private String lastName;
+
+	@Column(name = "First_Name")
+	private String firstName;
+
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
@@ -784,5 +796,37 @@ public class TimecardHeader implements Serializable {
 
 	public void setStatus(Integer status) {
 		this.status = status;
+	}
+
+	public String getTimeCardTrackingId() {
+		return timeCardTrackingId;
+	}
+
+	public void setTimeCardTrackingId(String timeCardTrackingId) {
+		this.timeCardTrackingId = timeCardTrackingId;
+	}
+
+	public String getSsn() {
+		return ssn;
+	}
+
+	public void setSsn(String ssn) {
+		this.ssn = ssn;
+	}
+
+	public String getLastName() {
+		return lastName;
+	}
+
+	public void setLastName(String lastName) {
+		this.lastName = lastName;
+	}
+
+	public String getFirstName() {
+		return firstName;
+	}
+
+	public void setFirstName(String firstName) {
+		this.firstName = firstName;
 	}
 }

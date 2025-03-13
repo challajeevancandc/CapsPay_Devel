@@ -16,14 +16,16 @@ public class PayrollInputCrewTimecardDto {
     private Integer clientId;
     private Integer projectId;
     private String notes;
-    private Integer isCfwtExempt = 0;
+    private int isCfwtExempt = 0;
     private int isPayPremiumOt = 0;
     private Integer projectLocationId;
     private String projectLocationName;
     private Integer hireLocationId;
     private String hireLocationName;
     private String rateUnit;
-    private Integer guaranteeDays = 0;
+    private int guaranteeDays = 0;
+    private Integer contractUnionId;
+    private Integer contractId;
 
     private EmployeeDto employee;
     private OccupationDto occupation;
@@ -141,6 +143,8 @@ public class PayrollInputCrewTimecardDto {
         String dayOccDesc;
         String dayOccCode;
 
+        private int contractUnionScheduleOccupationId;
+
         public OccupationDto() {
         }
 
@@ -174,6 +178,14 @@ public class PayrollInputCrewTimecardDto {
 
         public void setDayOccCode(String dayOccCode) {
             this.dayOccCode = dayOccCode;
+        }
+
+        public int getContractUnionScheduleOccupationId() {
+            return contractUnionScheduleOccupationId;
+        }
+
+        public void setContractUnionScheduleOccupationId(int contractUnionScheduleOccupationId) {
+            this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
         }
     }
 
@@ -759,11 +771,11 @@ public class PayrollInputCrewTimecardDto {
         this.notes = notes;
     }
 
-    public Integer getIsCfwtExempt() {
+    public int getIsCfwtExempt() {
         return isCfwtExempt;
     }
 
-    public void setIsCfwtExempt(Integer isCfwtExempt) {
+    public void setIsCfwtExempt(int isCfwtExempt) {
         this.isCfwtExempt = isCfwtExempt;
     }
 
@@ -799,11 +811,11 @@ public class PayrollInputCrewTimecardDto {
         this.rateUnit = rateUnit;
     }
 
-    public Integer getGuaranteeDays() {
+    public int getGuaranteeDays() {
         return guaranteeDays;
     }
 
-    public void setGuaranteeDays(Integer guaranteeDays) {
+    public void setGuaranteeDays(int guaranteeDays) {
         this.guaranteeDays = guaranteeDays;
     }
 
@@ -869,5 +881,21 @@ public class PayrollInputCrewTimecardDto {
 
     public void setHireLocationName(String hireLocationName) {
         this.hireLocationName = hireLocationName;
+    }
+
+    public Integer getContractUnionId() {
+        return contractUnionId;
+    }
+
+    public void setContractUnionId(Integer contractUnionId) {
+        this.contractUnionId = contractUnionId;
+    }
+
+    public Integer getContractId() {
+        return contractId;
+    }
+
+    public void setContractId(Integer contractId) {
+        this.contractId = contractId;
     }
 }

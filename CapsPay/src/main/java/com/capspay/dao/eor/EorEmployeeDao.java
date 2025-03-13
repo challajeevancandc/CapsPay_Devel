@@ -221,4 +221,6 @@ public interface EorEmployeeDao {
 	Integer checkDeductionInUse(EorEmployeeDeductionDto eorEmployeeDeductionDto);
 
 	EorEmployeeClientRehire getEorEmployeeClientRehireData(Integer clientId, Integer eorEmployeeId);
+
+	Map<String, Object> getClientEmployeeDetails(String ssn, Integer clientId, Integer eorEmployeeId);
 }

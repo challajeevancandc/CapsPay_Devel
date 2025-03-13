@@ -934,21 +934,11 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 			clientEmployee.setEorEmployeeId(null);
 			action="Update";
 		}
-		clientEmployee.setSource(ApplicationConstants.CREW);
+		if(!"".equalsIgnoreCase(crewTimecardDto.getSource())){
+			clientEmployee.setSource(ApplicationConstants.CREW);
+		}
 		clientEmployee = timecardDao.saveOrUpdateClientEmployee(clientEmployee);
 		crewTimecardDto.setEmployeeId(clientEmployee.getClientEmployeeId());
-			/*Map<String, Object> input = new HashMap<String, Object>();
-			input.put("client_employee_id", clientEmployee.getClientEmployeeId().longValue());
-			input.put("userId", clientEmployee.getUpdateUser());
-			input.put("action", action);
-			Map<String, Object> finalInput = input;
-			CompletableFuture.runAsync(() -> {
-				try {
-					payrollModificationsNotifierDao.payrollModificationsNotifier(finalInput);
-				} catch (Exception e) {
-					logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-				}
-			});*/
 
 		// Create Project employee and occupation
 
@@ -978,7 +968,9 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		if (projectEmployee.getDepartmentId() == null || projectEmployee.getDepartmentId() == 0) {
 			projectEmployee.setDepartmentId(null);
 		}
-		projectEmployee.setSource(ApplicationConstants.CREW);
+		if(!"".equalsIgnoreCase(crewTimecardDto.getSource())){
+			clientEmployee.setSource(ApplicationConstants.CREW);
+		}
 		projectEmployee.setUpdateDatetime(new Date());
 			if (projectEmployee.getProjectEmployeeId() != null && projectEmployee.getProjectEmployeeId() > 0) {
 				action = "Update";
@@ -1339,5 +1331,461 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		timecardMessageList.add(timecardMessage);
 		timecardService.insertHtgMessages(timecardMessageList);
 		
+	}
+
+	@Override
+	public void saveTimecard(CrewTimecardHeaderDto crewTimecardDto) throws Exception {
+		{
+			logger.info("TimecardIoServiceImpl -> saveTimecard");
+			TimecardHeader timecardHeader = new TimecardHeader();
+			NoteDto noteDto = new NoteDto();
+			noteDto.setNote(crewTimecardDto.getNotes());
+			TimecardHeaderTrackingKeys timecardHeaderTrackingKeys = new TimecardHeaderTrackingKeys();
+			BigDecimal totalExpenses = BigDecimal.ZERO;
+			boolean isNewTimeCard = true;
+			int numberOfTimeCards = 0;
+			if (crewTimecardDto.getTimecardHeaderId() != null && crewTimecardDto.getTimecardHeaderId() > 0) {
+				// Load stored time card header
+				timecardHeader = getEntityById(TimecardHeader.class, crewTimecardDto.getTimecardHeaderId());
+				// checkConcurrencyControl(crewTimecardDto.getUpdateCount(),
+				// timecardHeader.getUpdateCount());
+				crewTimecardDto.setSource(timecardHeader.getSource());
+				crewTimecardDto.setUpdateCount(crewTimecardDto.getUpdateCount() + 1);
+				if(timecardHeader != null && timecardHeader.getTotalExpenses() != null) {
+					totalExpenses = timecardHeader.getTotalExpenses();
+				}
+				isNewTimeCard = false;
+				if (totalExpenses == null) {
+					totalExpenses = BigDecimal.ZERO;
+				}
+			}
+
+			BeanUtils.copyProperties(timecardHeader, crewTimecardDto);
+			timecardHeader.setPayRate(crewTimecardDto.getNegotiationRate());
+			timecardHeader.setRateUnit(crewTimecardDto.getRateUnit());
+
+			timecardHeader.setOccupationId(crewTimecardDto.getOccupationId());
+			timecardHeader.setCalcError(crewTimecardDto.getIsCalcError());
+
+			if (crewTimecardDto.getTimecardHeaderId() == null || crewTimecardDto.getTimecardHeaderId() == 0) {
+				timecardHeader.setTimecardHeaderId(null);
+			}
+
+			if (crewTimecardDto.getHireLocationId() == null || crewTimecardDto.getHireLocationId() == 0) {
+				timecardHeader.setHireLocationId(null);
+			}
+
+			if (timecardHeader.getClientProductionJobNumberId() == null || timecardHeader.getClientProductionJobNumberId() == 0) {
+				timecardHeader.setClientProductionJobNumberId(null);
+			}
+
+			if (timecardHeader.getTimecardHeaderAdjustedFromId() == null || timecardHeader.getTimecardHeaderAdjustedFromId() == 0) {
+				timecardHeader.setTimecardHeaderAdjustedFromId(null);
+			}
+
+			timecardHeader.setPriorPeriodWorkDays(crewTimecardDto.getDayOverride());
+
+			timecardHeader.setUpdateDatetime(Calendar.getInstance().getTime());
+			timecardHeader.setCreatedBy(crewTimecardDto.getUpdateUser());
+			timecardHeader.setPayFrequency(crewTimecardDto.getTaxFrequency());
+			timecardHeader.setIsPayPremiumOT(crewTimecardDto.getIsPayPremiumOt());
+
+			timecardHeader.setOtPremiumBasedOn(crewTimecardDto.getPayPremiumOTBasedOn());
+
+			if (crewTimecardDto.getEorEmployeeId() == null || crewTimecardDto.getEorEmployeeId() == 0) {
+				timecardHeader.setEorEmployeeId(null);
+			}
+
+			if (crewTimecardDto.getStartOfWeek() != null) {
+				Date startOfWeek = DateUtil.parseDate(crewTimecardDto.getStartOfWeek());
+
+				Calendar cal = Calendar.getInstance();
+				cal.setTime(startOfWeek);
+				Integer dayOftheYear = cal.get(Calendar.DAY_OF_YEAR); // Dy
+				Integer weekOfStartOfweek = cal.get(Calendar.WEEK_OF_YEAR); // Wk
+				Integer yearOfStartOfweek = cal.get(Calendar.YEAR);
+				Integer monthOfStartOfweek = cal.get(Calendar.MONTH) + 1;
+				Integer dayOfStartOfweek = cal.get(Calendar.DAY_OF_MONTH);
+				Integer quarterOfStartOfweek = ((monthOfStartOfweek - 1) / 3) + 1;
+				// Set weekOfStartOfweek as maximum number of weeks in current year
+				if(weekOfStartOfweek == 1 && dayOftheYear > 300) {
+					weekOfStartOfweek = cal.getWeeksInWeekYear();
+				}
+				timecardHeader.setWorkPeriodD(yearOfStartOfweek * 1000 + dayOftheYear);
+				timecardHeader.setWorkPeriodW(yearOfStartOfweek * 100 + weekOfStartOfweek);
+				timecardHeader.setWorkPeriodBW((int) (yearOfStartOfweek * 100 + java.lang.Math.floor(weekOfStartOfweek / 2)));
+				timecardHeader.setWorkPeriodSM(yearOfStartOfweek * 100 + (dayOfStartOfweek <= 15 ? (monthOfStartOfweek * 2) - 1 : monthOfStartOfweek * 2));
+				timecardHeader.setWorkPeriodM(yearOfStartOfweek * 100 + monthOfStartOfweek);
+				timecardHeader.setWorkPeriodQ(yearOfStartOfweek * 100 + quarterOfStartOfweek);
+				timecardHeader.setWorkPeriodSA(yearOfStartOfweek * 100 + (monthOfStartOfweek < 7 ? 1 : 2));
+				timecardHeader.setWorkPeriodA(yearOfStartOfweek);
+			}
+
+			timecardHeader.setIsNoPension(0);
+
+			BeanUtils.copyProperties(crewTimecardDto, timecardHeader);
+			crewTimecardDto.setIsCalcError(timecardHeader.getCalcError());
+
+			BigDecimal totalEmployeeGross = BigDecimal.ZERO;
+
+			timecardHeader.setCalcError(crewTimecardDto.getIsCalcError());
+
+			BigDecimal hourlyRate =  BigDecimal.ZERO;
+
+			if (crewTimecardDto.getGuaranteeDays() != 0) {
+				hourlyRate =  crewTimecardDto.getGuaranteeHours().divide(new BigDecimal(crewTimecardDto.getGuaranteeDays()), 6, RoundingMode.HALF_UP);
+			}
+
+			if (timecardHeader.getTimecardHeaderId() == null || timecardHeader.getTimecardHeaderId() == 0) {
+				timecardHeader.setTimecardHeaderId(null);
+			}
+			if (timecardHeader.getClientProductionJobNumberId() == null || timecardHeader.getClientProductionJobNumberId() == 0) {
+				timecardHeader.setClientProductionJobNumberId(null);
+			}
+			if (timecardHeader.getContractId() == null || timecardHeader.getContractId() == 0) {
+				timecardHeader.setContractId(null);
+			}
+			if (timecardHeader.getLocationId() == null || timecardHeader.getLocationId() == 0) {
+				timecardHeader.setLocationId(null);
+			}
+			if (timecardHeader.getOccupationId() == null || timecardHeader.getOccupationId() == 0) {
+				timecardHeader.setOccupationId(null);
+			}
+			if (timecardHeader.getProjectEmployeeId() == null || timecardHeader.getProjectEmployeeId() == 0) {
+				timecardHeader.setProjectEmployeeId(null);
+			}
+			if (timecardHeader.getProjectLocationId() == null || timecardHeader.getProjectLocationId() == 0) {
+				timecardHeader.setProjectLocationId(null);
+			}
+			if (timecardHeader.getUnionLocalId() == null || timecardHeader.getUnionLocalId() == 0) {
+				timecardHeader.setUnionLocalId(null);
+			}
+			if (timecardHeader.getBatchId() == null || timecardHeader.getBatchId() == 0) {
+				timecardHeader.setBatchId(null);
+			}
+			if (timecardHeader.getEorEmployeeId() == null || timecardHeader.getEorEmployeeId() == 0) {
+				timecardHeader.setEorEmployeeId(null);
+			}
+			if (timecardHeader.getPrevTypeCardTypeId() == null || timecardHeader.getPrevTypeCardTypeId() == 0) {
+				timecardHeader.setPrevTypeCardTypeId(null);
+			}
+			if (timecardHeader.getTimecardHeaderAdjustedFromId() == null || timecardHeader.getTimecardHeaderAdjustedFromId() == 0) {
+				timecardHeader.setTimecardHeaderAdjustedFromId(null);
+			}
+			if (timecardHeader.getTimecardTypeId() == null || timecardHeader.getTimecardTypeId() == 0) {
+				timecardHeader.setTimecardTypeId(null);
+			}
+			timecardHeader.setCreateDatetime(new Date());
+
+			if (crewTimecardDto.getLocationCode() != null) {
+				if (crewTimecardDto.getLocationCode() != null && crewTimecardDto.getLocationCode().equals(HOMESTATE) && crewTimecardDto.getHomeStateLocationId() != null) {
+					timecardHeader.setLocationId(crewTimecardDto.getHomeStateLocationId());
+					timecardHeader.setProjectLocationId(crewTimecardDto.getHomeStateProjectLocationId());
+				}
+			}
+			timecardHeader.setCalcError(crewTimecardDto.getIsCalcError());
+			timecardHeader.setTotalWeeklyMps(crewTimecardDto.getTotalWeeklyMps());
+			timecardHeader = timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+
+
+			crewTimecardDto.setTimecardHeaderId(timecardHeader.getTimecardHeaderId());
+			crewTimecardDto.setOccupationId(timecardHeader.getOccupationId());
+
+			if (StringUtils.isNotBlank(crewTimecardDto.getTk1Value())) {
+
+				timecardHeaderTrackingKeys.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
+
+				timecardHeaderTrackingKeys.setTk1Value(StringUtils.isBlank(crewTimecardDto.getTk1Value()) ? null : crewTimecardDto.getTk1Value().toUpperCase());
+				timecardHeaderTrackingKeys.setTk2Value(StringUtils.isBlank(crewTimecardDto.getTk2Value()) ? null : crewTimecardDto.getTk2Value().toUpperCase());
+				timecardHeaderTrackingKeys.setTk3Value(StringUtils.isBlank(crewTimecardDto.getTk3Value()) ? null : crewTimecardDto.getTk3Value().toUpperCase());
+				timecardHeaderTrackingKeys.setTk4Value(StringUtils.isBlank(crewTimecardDto.getTk4Value()) ? null : crewTimecardDto.getTk4Value().toUpperCase());
+				timecardHeaderTrackingKeys.setTk5Value(StringUtils.isBlank(crewTimecardDto.getTk5Value()) ? null : crewTimecardDto.getTk5Value().toUpperCase());
+				timecardHeaderTrackingKeys.setTk6Value(StringUtils.isBlank(crewTimecardDto.getTk6Value()) ? null : crewTimecardDto.getTk6Value().toUpperCase());
+				timecardHeaderTrackingKeys.setTk7Value(StringUtils.isBlank(crewTimecardDto.getTk7Value()) ? null : crewTimecardDto.getTk7Value().toUpperCase());
+				timecardHeaderTrackingKeys.setTk8Value(StringUtils.isBlank(crewTimecardDto.getTk8Value()) ? null : crewTimecardDto.getTk8Value().toUpperCase());
+				timecardHeaderTrackingKeys.setTk9Value(StringUtils.isBlank(crewTimecardDto.getTk9Value()) ? null : crewTimecardDto.getTk9Value().toUpperCase());
+				timecardHeaderTrackingKeys.setTk10Value(StringUtils.isBlank(crewTimecardDto.getTk10Value()) ? null : crewTimecardDto.getTk10Value().toUpperCase());
+
+				timecardHeaderTrackingKeys.setUpdateDatetime(DateUtil.getFullDate());
+				timecardHeaderTrackingKeys.setUpdateUser(crewTimecardDto.getUpdateUser());
+				timecardHeaderTrackingKeys.setDeleted(0);
+				timecardHeaderTrackingKeys.setUpdateCount(0);
+				timecardHeaderTrackingKeys.setUpdateUser(crewTimecardDto.getUpdateUser());
+
+				if (timecardHeaderTrackingKeys.getTimecardHeaderTkId() == null || timecardHeaderTrackingKeys.getTimecardHeaderTkId() == 0) {
+					timecardHeaderTrackingKeys.setTimecardHeaderTkId(null);
+				}
+				timecardHeaderTrackingKeys = timecardDao.saveOrUpdateTimecardHeaderTrackingkeys(timecardHeaderTrackingKeys);
+			}
+
+			// Save Day information
+			for (CrewTimecardDayDto timecardDayDto : crewTimecardDto.getTimecardDayList()) {
+
+				if (StringUtils.isNotBlank(timecardDayDto.getWorkStatus())) {
+					TimecardDay timecardDay = new TimecardDay();
+
+					if (timecardDayDto.getTimecardDayId() != null && timecardDayDto.getTimecardDayId() > 0) {
+						// Load stored time card header
+						timecardDay = getEntityById(TimecardDay.class, timecardDayDto.getTimecardDayId());
+						timecardDayDto.setUpdateCount(crewTimecardDto.getUpdateCount() + 1);
+					}
+
+					timecardDayDto.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
+					BeanUtils.copyProperties(timecardDay, timecardDayDto);
+
+					if (timecardDayDto.getLocationId() == null || timecardDayDto.getLocationId() == 0) {
+						timecardDay.setLocationId(null);
+						timecardDay.setProjectLocationId(null);
+					} else if (timecardDayDto.getProjectLocationId() == crewTimecardDto.getProjectLocationId()) {
+						timecardDay.setLocationId(null);
+						timecardDay.setProjectLocationId(null);
+					}
+
+					timecardDay.setIsNdb(timecardDayDto.getIsNdb() == 0 ? 0 : 1);
+					if (crewTimecardDto.getIsNdbAllowed() == 0) {
+						timecardDay.setNdbTimeIn(BigDecimal.ZERO);
+						timecardDay.setNdbTimeOut(BigDecimal.ZERO);
+						timecardDay.setIsNdb(0);
+					}
+
+					if (timecardDayDto.getContractUnionScheduleOccupationId() == 0 || timecardDayDto.getContractUnionScheduleOccupationId() == crewTimecardDto.getContractUnionScheduleOccupationId()) {
+						timecardDay.setContractUnionScheduleOccupationId(null);
+						timecardDay.setOccupationId(null);
+						if (timecardDayDto.getHourlyOtRate().compareTo(BigDecimal.ZERO) > 0) {
+							timecardDay.setHourlyOTRate(timecardDayDto.getHourlyOtRate());
+						}
+					} else {
+						timecardDay.setContractUnionScheduleOccupationId(timecardDayDto.getContractUnionScheduleOccupationId());
+
+						if (CommonUtil.nullCheck(timecardDayDto.getOccupationId()) == 0) {
+							timecardDay.setOccupationId(null);
+						} else {
+							timecardDay.setOccupationId(timecardDayDto.getOccupationId());
+							timecardDay.setHourlyOTRate(timecardDayDto.getHourlyOtRate());
+						}
+					}
+
+					timecardDay.setGridIndex(timecardDayDto.getGridIndex());
+					timecardDay.setGridDayOfWeek(timecardDayDto.getGridDayNumber());
+					timecardDay.setGridWorkDayNumber(timecardDayDto.getGridConsecutiveDay());
+
+					timecardDay.setWorkStatus(timecardDayDto.getWorkStatusDescription());
+
+					timecardDay.setUpdateUser(timecardHeader.getUpdateUser());
+					timecardDay.setUpdateDatetime(Calendar.getInstance().getTime());
+					if (timecardDayDto.getTimecardDayId() == null || timecardDayDto.getTimecardDayId() == 0) {
+						timecardDay.setTimecardDayId(null);
+					} else {
+						timecardDay.setTimecardDayId(timecardDayDto.getTimecardDayId());
+					}
+
+					if (StringUtils.isBlank(timecardDay.getTk1Value())) {
+						timecardDay.setTk1Value(null);
+					}else {
+						timecardDay.setTk1Value(timecardDay.getTk1Value().toUpperCase());
+					}
+					if (StringUtils.isBlank(timecardDay.getTk2Value())) {
+						timecardDay.setTk2Value(null);
+					}else {
+						timecardDay.setTk2Value(timecardDay.getTk2Value().toUpperCase());
+					}
+					if (StringUtils.isBlank(timecardDay.getTk3Value())) {
+						timecardDay.setTk3Value(null);
+					}else {
+						timecardDay.setTk3Value(timecardDay.getTk3Value().toUpperCase());
+					}
+					if (StringUtils.isBlank(timecardDay.getTk4Value())) {
+						timecardDay.setTk4Value(null);
+					}else {
+						timecardDay.setTk4Value(timecardDay.getTk4Value().toUpperCase());
+					}
+					if (StringUtils.isBlank(timecardDay.getTk5Value())) {
+						timecardDay.setTk5Value(null);
+					}else {
+						timecardDay.setTk5Value(timecardDay.getTk5Value().toUpperCase());
+					}
+					if (StringUtils.isBlank(timecardDay.getTk6Value())) {
+						timecardDay.setTk6Value(null);
+					}else {
+						timecardDay.setTk6Value(timecardDay.getTk6Value().toUpperCase());
+					}
+					if (StringUtils.isBlank(timecardDay.getTk7Value())) {
+						timecardDay.setTk7Value(null);
+					}else {
+						timecardDay.setTk7Value(timecardDay.getTk7Value().toUpperCase());
+					}
+					if (StringUtils.isBlank(timecardDay.getTk8Value())) {
+						timecardDay.setTk8Value(null);
+					}else {
+						timecardDay.setTk8Value(timecardDay.getTk8Value().toUpperCase());
+					}
+					if (StringUtils.isBlank(timecardDay.getTk9Value())) {
+						timecardDay.setTk9Value(null);
+					}else {
+						timecardDay.setTk9Value(timecardDay.getTk9Value().toUpperCase());
+					}
+					if (StringUtils.isBlank(timecardDay.getTk10Value())) {
+						timecardDay.setTk10Value(null);
+					}else {
+						timecardDay.setTk10Value(timecardDay.getTk10Value().toUpperCase());
+					}
+
+					timecardDay.setDeleted(timecardDayDto.getDeleted());
+
+					if (!crewTimecardDto.getRateUnit().equals("W")) {
+						if (crewTimecardDto.getNegotiationRate().compareTo(timecardDay.getPayRate()) == 0) {
+							timecardDay.setPayRate(BigDecimal.ZERO);
+						}
+					}
+
+					if (timecardDay.getClientProductionJobNumberId() == null
+							|| timecardDay.getClientProductionJobNumberId() == 0) {
+						timecardDay.setClientProductionJobNumberId(null);
+					}
+
+					timecardDay.setActualUnPaidTravelHours(timecardDayDto.getActualUnPaidTravelHours());
+
+
+					if (timecardDay.getClientProductionJobNumberId() == null || timecardDay.getClientProductionJobNumberId() == 0) {
+						timecardDay.setClientProductionJobNumberId(null);
+					}
+					if (timecardDay.getCodRuleId() == null || timecardDay.getCodRuleId() == 0) {
+						timecardDay.setCodRuleId(null);
+					}
+					if (timecardDay.getCdRuleId() == null || timecardDay.getCdRuleId() == 0) {
+						timecardDay.setCdRuleId(null);
+					}
+					if (timecardDay.getRvRuleId() == null || timecardDay.getRvRuleId() == 0) {
+						timecardDay.setRvRuleId(null);
+					}
+					if (timecardDay.getMpRuleId() == null || timecardDay.getMpRuleId() == 0) {
+						timecardDay.setMpRuleId(null);
+					}
+					if (timecardDay.getNpRuleId() == null || timecardDay.getNpRuleId() == 0) {
+						timecardDay.setNpRuleId(null);
+					}
+					if (timecardDay.getOtRuleId() == null || timecardDay.getOtRuleId() == 0) {
+						timecardDay.setOtRuleId(null);
+					}
+					if (timecardDay.getProjectLocationId() == null || timecardDay.getProjectLocationId() == 0) {
+						timecardDay.setProjectLocationId(null);
+					}
+					if (timecardDay.getContractUnionScheduleOccupationId() == null || timecardDay.getContractUnionScheduleOccupationId() == 0) {
+						timecardDay.setContractUnionScheduleOccupationId(null);
+					}
+					if (timecardDay.getSohRuleId() == null || timecardDay.getSohRuleId() == 0) {
+						timecardDay.setSohRuleId(null);
+					}
+					if (timecardDayDto.getIsCodRuleChangeDay() == 1) {
+						timecardDay.setWorkStatus(EMPTY_STRING);
+						timecardDay.setWorkStatus(EMPTY_STRING);
+						timecardDayDto.setWorkStatus(EMPTY_STRING);
+						timecardDayDto.setWorkStatus(EMPTY_STRING);
+						timecardDay.setDeleted(0);
+						timecardDayDto.setDeleted(0);
+					}
+					if (timecardDayDto.getLocationCode() != null && timecardDayDto.getLocationCode().equals(HOMESTATE) && crewTimecardDto.getHomeStateLocationId() != null && timecardDay.getLocationId() != null) {
+						timecardDay.setLocationId(crewTimecardDto.getHomeStateLocationId());
+						timecardDay.setProjectLocationId(crewTimecardDto.getHomeStateProjectLocationId());
+					}
+
+
+					timecardDay = timecardDao.saveOrUpdateTimecardDay(timecardDay);
+					numberOfTimeCards = numberOfTimeCards + 1;
+					timecardDayDto.setTimecardDayId(timecardDay.getTimecardDayId());
+
+				} else if (timecardDayDto.getTimecardDayId() != null && timecardDayDto.getTimecardDayId() > 0) {
+					// Delete time card day
+					// Load stored time card header
+					TimecardDay timecardDay = getEntityById(TimecardDay.class, timecardDayDto.getTimecardDayId());
+					timecardDay.setDeleted(1);
+					timecardDay.setUpdateUser(timecardDayDto.getUpdatedBy());
+					timecardDao.saveOrUpdateTimecardDay(timecardDay);
+				}
+			}
+
+			List<ExpenseDto> expenseList = checkExistingProjectEmployeeExpenses(crewTimecardDto);
+
+
+			if (crewTimecardDto.getExpenseList() != null) {
+				crewTimecardDto.getExpenseList().addAll(expenseList);
+			} else {
+				crewTimecardDto.setExpenseList(expenseList);
+			}
+
+			//save expense List<ProjectEmployeeExpenseDto>
+			if (crewTimecardDto.getExpenseList() != null) {
+				Expense expense = new Expense();
+				HomeStateDto homeStateDto = new HomeStateDto();
+				for (ExpenseDto expenseDto : crewTimecardDto.getExpenseList()) {
+					expense = new Expense();
+					if (expenseDto.getProjectLocationId() != null) {
+						expenseDto.setLocationId(expenseDao.getLocationId(expenseDto.getProjectLocationId()));
+					}
+					// Save/Update/Delete
+
+					expenseDto.setExpenseTaxable(expenseDto.getExpenseTaxable().setScale(2,  RoundingMode.UP));
+
+					if (expenseDto.getIsHomeState() == 1) {
+
+						HomeStateDto homeState = new HomeStateDto();
+						homeState.setBatchId(expenseDto.getBatchId());
+						homeState.setProjectId(expenseDto.getProjectId());
+						homeState.setEorEmployeeId(expenseDto.getEorEmployeeId());
+						homeState.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
+						homeState.setUpdateUser(expenseDto.getUpdateUser());
+						homeState.setProcessType(HTG);
+						homeStateDto = hourTimecardService.validateHomeState(homeState);
+						if (homeStateDto != null && homeStateDto.getProjectLocationId() != null) {
+							expenseDto.setLocationId(homeStateDto.getLocationId());
+							expenseDto.setProjectLocationId(homeStateDto.getProjectLocationId());
+						} else if (homeStateDto != null && homeStateDto.getProjectLocationId() == null) {
+							crewTimecardDto.getMessageList().add(new MessageDto(1, "Expenses - " + homeStateDto.getErrorMessage()));
+						}
+					}
+
+					BeanUtils.copyProperties(expense, expenseDto);
+					if (expense.getTimecardHeaderId() == null || expense.getTimecardHeaderId() == 0) {
+						expense.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
+						expenseDto.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
+					}
+					if (expense.getTimecardExpenseId() == null || expense.getTimecardExpenseId() <= 0) {
+						expense.setTimecardExpenseId(null);
+						expense.setUpdateCount(0);
+					} else {
+						expense.setUpdateCount(expenseDto.getUpdateCount() + 1);
+					}
+					expense.setUpdateDatetime(new Date());
+					expense.setUpdateUser(crewTimecardDto.getUpdateUser());
+
+					if (expense.getClientProdJobNumberId() == null || expense.getClientProdJobNumberId() == 0) {
+						expense.setClientProdJobNumberId(null);
+					}
+					if (expense.getLocationId() == null || expense.getLocationId() == 0) {
+						expense.setLocationId(null);
+					}
+					if (expense.getProjectLocationId() == null || expense.getProjectLocationId() == 0) {
+						expense.setProjectLocationId(null);
+					}
+					if (expense.getPayTypeId() == null || expense.getProjectLocationId() == 0) {
+						expense.setPayTypeId(null);
+					}
+					expense = expenseDao.saveOrUpdateExpense(expense);
+					expenseDto.setTimecardExpenseId(expense.getTimecardExpenseId());
+					if(isNewTimeCard) {
+						totalExpenses = totalExpenses.add(expense.getExpenseTaxable());
+					}
+				}
+			}
+			// insert notes
+			if (StringUtils.isNotBlank(crewTimecardDto.getNotes()) || (crewTimecardDto.getTextId() != null && crewTimecardDto.getTextId() > 0)) {
+				BeanUtils.copyProperties(noteDto, crewTimecardDto);
+				noteDto.setParentKey(crewTimecardDto.getTimecardHeaderId());
+				noteDto.setUpdateCount(timecardHeader.getUpdateCount());
+				noteDto.setUpdateUser(crewTimecardDto.getUpdateUser());
+				noteDto.setDeleted(timecardHeader.getDeleted());
+				saveOrUpdateTimecardNotes(noteDto);
+			}
+		}
 	}
 }

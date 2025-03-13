@@ -67,4 +67,8 @@ public interface CrewTimecardService {
 	void calculateNonDiscretionaryGrossMP(Long timecardHeaderId,Integer updatedUser);
 
     void calculateNonDiscretionaryGrossOT(Long timecardHeaderId, Integer updatedUser);
+
+	TimecardCreationDto saveUpdateCrewTimecard(TimecardCreationDto timecardCreationDto)throws Exception;
+
+	List<Map<String, Object>> processSaveOrUpdateCrewTimecard(TimecardCreationDto timecardCreationDto, Integer isUpdateRequest)throws Exception;
 }

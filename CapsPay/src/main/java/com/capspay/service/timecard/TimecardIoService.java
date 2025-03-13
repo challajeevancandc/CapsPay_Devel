@@ -25,5 +25,7 @@ public interface TimecardIoService {
 	List<ExpenseDto> checkExistingProjectEmployeeExpenses(CrewTimecardHeaderDto crewTimecardDto)  throws Exception;
 
 	void insertTimecardMessage(Long batchId, String ssn,Long timecardHeaderId, Integer updateUser) throws Exception;
+
+	void saveTimecard(CrewTimecardHeaderDto crewTimecardDto) throws Exception;
 	
 }

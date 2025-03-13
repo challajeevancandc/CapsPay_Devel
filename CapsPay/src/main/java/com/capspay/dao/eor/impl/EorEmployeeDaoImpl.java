@@ -981,4 +981,16 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 			return list.get(0);
 		}
 	}
+
+	@Override
+	public Map<String, Object> getClientEmployeeDetails(String ssn, Integer clientId, Integer eorEmployeeId){
+		logger.info("EorEmployeeDaoImpl -> getClientEmployeeDetails");
+		Map<String, Object> params = new HashMap<String, Object>();
+		PayrollInputCrewTimecardDto.EmployeeDto details = new PayrollInputCrewTimecardDto.EmployeeDto();
+		params.put("ssn", ssn);
+		params.put("clientId", clientId);
+		params.put("eorEmployeeId", eorEmployeeId);
+		Map<String, Object> result = sessionTemplate.selectOne("eorEmployeeSqlMap.getClientEmployeeDetails", params);
+		return result;
+	}
 }

@@ -5853,4 +5853,66 @@ public class ExternalController extends ErrorHandlingController {
         }
         return response;
     }
+
+    @RequestMapping(value = "/externalController/saveOrUpdateTimecard", method = RequestMethod.POST, headers = "Accept=application/json")
+    @ResponseBody
+    public List<Map<String, Object>> saveOrUpdateTimecard(@RequestBody TimecardCreationDto timecardCreationDto) throws Exception {
+        timecardCreationDto = encodeClass(TimecardCreationDto.class, timecardCreationDto);
+        PayrollInput payrollInput = new PayrollInput();
+        List<Map<String, Object>> responses = new ArrayList<Map<String, Object>>();
+        int isUpdateRequest = 1;
+        ObjectMapper mapper = new ObjectMapper();
+        try {
+            payrollInput.setPayrollInput(mapper.writeValueAsString(timecardCreationDto));
+            payrollInput.setPayrollInputSource(timecardCreationDto.getSource());
+            payrollInput.setPackageTrackingId(timecardCreationDto.getPackageTrackingId());
+            payrollInput.setPayrollInputType("SaveTimecard");
+            payrollInput.setIsErrored(0);
+            payrollInput.setIsProcessed(0);
+            if (!SourceUtil.checkSource(timecardCreationDto.getSource())) {
+                throw new Exception("Given source is not valid");
+
+            }
+            payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, timecardCreationDto.getUpdateUser());
+            timecardCreationDto.setPayrollInputId(payrollInput.getPayrollInputId());
+            if(CommonUtil.nullCheck(timecardCreationDto.getTcPayrollInput().getTimecards().get(0).getTimecardHeaderId()) ==0){
+                isUpdateRequest = 0;
+            }
+
+            responses = crewTimecardService.processSaveOrUpdateCrewTimecard(timecardCreationDto, isUpdateRequest);
+
+            payrollInput.setPayrollInputSent(mapper.writeValueAsString(responses));
+            payrollInput.setIsErrored(0);
+            payrollInput.setIsProcessed(1);
+        } catch (Exception e) {
+            Map<String, Object> timecardResponse = new HashMap<String, Object>();
+            timecardResponse.put("isSuccess", 0);
+            timecardResponse.put("message", "Timecard creation failed.");
+            responses.add(timecardResponse);
+            payrollInput.setPayrollInputSent(mapper.writeValueAsString(responses));
+            if("".equalsIgnoreCase(timecardCreationDto.getSpExceptionErrors())){
+                payrollInput.setException(ExceptionUtils.getStackTrace(e));
+            }else{
+                payrollInput.setException(timecardCreationDto.getSpExceptionErrors());
+            }
+            payrollInput.setIsErrored(1);
+            payrollInput.setIsProcessed(0);
+        }
+        payrollInputDao.saveOrUpdatePayrollInput(payrollInput, timecardCreationDto.getUpdateUser());
+        for(Map<String, Object> response: responses) {
+            if (response.get("isSuccess").equals(1)) {
+                Map<String, Object> input = new HashMap<String, Object>();
+                input.put("timecardHeaderId", response.get("timecardHeaderId"));
+                input.put("action", "Add");
+                CompletableFuture.runAsync(() -> {
+                    try {
+                        payrollModificationsNotifierDao.payrollModificationsNotifier(input);
+                    } catch (Exception e) {
+                        logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+                    }
+                });
+            }
+        }
+        return responses;
+    }
 }
