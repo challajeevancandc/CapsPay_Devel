@@ -12,7 +12,7 @@
 		<parameterDescription><![CDATA[Office Code]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pClient_from" class="java.lang.String" isForPrompting="false">
+	<parameter name="pClient_from" class="java.lang.String">
 		<parameterDescription><![CDATA[Client Code]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -20,27 +20,27 @@
 		<parameterDescription><![CDATA[Project Number]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceGroup_from" class="java.lang.String">
+	<parameter name="pInvoiceGroup_from" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[Invoice Group]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceGroup_to" class="java.lang.String">
+	<parameter name="pInvoiceGroup_to" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[Invoice Group]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoice_from" class="java.lang.String">
+	<parameter name="pInvoice_from" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[Invoice Number]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoice_to" class="java.lang.String">
+	<parameter name="pInvoice_to" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[Invoice Number]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pBatch_from" class="java.lang.String">
+	<parameter name="pBatch_from" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[Batch Number]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pBatch_to" class="java.lang.String">
+	<parameter name="pBatch_to" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[Batch Number]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -52,11 +52,11 @@
 		<parameterDescription><![CDATA[Resident State]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceDate_from" class="java.lang.String" isForPrompting="false">
+	<parameter name="pInvoiceDate_from" class="java.lang.String">
 		<parameterDescription><![CDATA[Invoice Date]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceDate_to" class="java.lang.String" isForPrompting="false">
+	<parameter name="pInvoiceDate_to" class="java.lang.String">
 		<parameterDescription><![CDATA[Invoice Date]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -93,8 +93,11 @@
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pIsGtnProcess" class="java.lang.Boolean" isForPrompting="false"/>
+	<parameter name="pIsGtn" class="java.lang.Boolean" isForPrompting="false">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
 	<queryString>
-		<![CDATA[exec capspay.rp_cost_code $P{pOffice}, $P{pClient_from}, $P{pProject_from}, $P{pInvoiceGroup_from}, $P{pInvoiceGroup_to}, $P{pInvoice_from}, $P{pInvoice_to}, $P{pCPJob_from}, $P{pBatch_from}, $P{pBatch_to}, $P{pWorkState}, $P{pResState}, $P{pInvoiceDate_from}, $P{pInvoiceDate_to}, $P{pWorkDate_from}, $P{pWorkDate_to}, $P{pAggregateBy}, $P{pPrintParams}, $P{peor}, $P{pUserId}, 0, $P{pIsGtnProcess}]]>
+		<![CDATA[exec capspay.rp_cost_code $P{pOffice}, $P{pClient_from}, $P{pProject_from}, $P{pInvoiceGroup_from}, $P{pInvoiceGroup_to}, $P{pInvoice_from}, $P{pInvoice_to}, $P{pCPJob_from}, $P{pBatch_from}, $P{pBatch_to}, $P{pWorkState}, $P{pResState}, $P{pInvoiceDate_from}, $P{pInvoiceDate_to}, $P{pWorkDate_from}, $P{pWorkDate_to}, $P{pAggregateBy}, $P{pPrintParams}, $P{peor}, $P{pUserId}, 0, $P{pIsGtnProcess},$P{pIsGtn}]]>
 	</queryString>
 	<field name="caggregate" class="java.lang.String"/>
 	<field name="batch_number" class="java.lang.String"/>

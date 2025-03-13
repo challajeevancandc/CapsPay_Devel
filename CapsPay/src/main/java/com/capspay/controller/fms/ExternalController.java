@@ -1503,7 +1503,7 @@ public class ExternalController extends ErrorHandlingController {
 
         } catch (Exception e) {
             logger.error("Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-            commonDao.saveAPILog(methodName,"processReviewTimecards", "Exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method :" + e.getStackTrace()[1].getMethodName() + ":" + ExceptionUtils.getStackTrace(e), CommonUtil.nullCheck(input.getIpcpUser()).toString());
+            commonDao.saveAPILog(methodName,"processReviewTimecards", "Exception in Class : " + ExceptionUtils.getStackTrace(e), CommonUtil.nullCheck(input.getIpcpUser()).toString());
         } finally {
             return payrollInputId > 0 ? 1 : 0;
         }
