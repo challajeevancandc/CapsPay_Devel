@@ -166,7 +166,10 @@ AND Method_Name NOT LIKE '%buildJasperReport%'
 AND Msg NOT LIKE '%duplicate check number%'
 AND Msg NOT LIKE '%kill%'
 AND Msg NOT LIKE '%deadlock%'
-
+AND Msg NOT LIKE '%Circular Parent can not be given%'
+AND Msg NOT LIKE '%Some other user modified%'
+AND Msg NOT LIKE '%Invalid User%'
+AND Msg NOT LIKE '%Bad Gateway%'
 /*temporary excluded*/
 AND Method_Name NOT IN
 (
@@ -247,7 +250,10 @@ AND Method_Name NOT LIKE '%buildJasperReport%'
 AND Msg NOT LIKE '%duplicate check number%'
 AND Msg NOT LIKE '%kill%'
 AND Msg NOT LIKE '%deadlock%'
-
+AND Msg NOT LIKE '%Circular Parent can not be given%'
+AND Msg NOT LIKE '%Some other user modified%'
+AND Msg NOT LIKE '%Invalid User%'
+AND Msg NOT LIKE '%Bad Gateway%'
 /*temporary excluded*/
 AND Method_Name NOT IN
 (
@@ -431,3 +437,17 @@ JOIN CapsPay.Rp_Report rpt ON rpt.Report_Id = rpa.Report_Id
 WHERE rpa.Exception IS NOT NULL
 GROUP BY rpt.Report_Id,rpt.Report_Name
 ORDER BY c DESC
+
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+
+SELECT 1 AS priorityorder,'all other(excl hae)' AS category,Method_Name,Step, Msg,COUNT(*) AS c
+FROM CapsPay.API_Log WITH (NOLOCK)
+WHERE Msg LIKE '%Exception%'
+AND step!='PayrollNotifications Exception'
+AND Method_Name!='handleAllException'
+AND Msg LIKE '%Bad Gateway%'
+
+GROUP BY Msg,Method_Name,Step,Msg
+ORDER BY Method_Name,Step, c DESC
