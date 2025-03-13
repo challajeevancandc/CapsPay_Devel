@@ -197,7 +197,9 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
 			dayScheduleId INT,
 			timecardDetailsprojectLocationId INT,
 			comment VARCHAR(max),
-			timecardDetailsLocationId INT
+			timecardDetailsLocationId INT,
+			isHoliday BIT NOT NULL
+                DEFAULT ((0))
         );
 
         INSERT INTO #timecard_details
@@ -299,7 +301,8 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
             isMilitaryTime,
             source,
 			timecardDetailsprojectLocationId,
-			comment
+			comment,
+			isHoliday
         )
         SELECT DISTINCT
                eorId,
@@ -421,7 +424,8 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                IIF(ISNULL(timecardDetailsStandardTime, 0) = 1, 0, 1) AS isMilitaryTime,
                @source AS source,
 			   timecardDetailsprojectLocationId,
-			   comment
+			   comment,
+			   ISNULL(timecardDetailsIsHoliday,0) AS isHoliday
         FROM
             OPENJSON(@json, '$.tcPayrollInput')
             WITH
@@ -529,7 +533,8 @@ EXEC CapsPay.usp_process_payroll_timecards_new @P_Payroll_Input_Id = 482010, -- 
                 timecardDetailsIsApplyGracePeriod1 VARCHAR(3) '$.isApplyGracePeriod1',
                 timecardDetailsIsApplyGracePeriod2 VARCHAR(3) '$.isApplyGracePeriod2',
                 timecardDetailsIsApplyWrapPeriod VARCHAR(3) '$.isApplyWrapPeriod',
-                timecardDetailsIsWalkingMeal1 VARCHAR(3) '$.isWalkingMeal1'
+                timecardDetailsIsWalkingMeal1 VARCHAR(3) '$.isWalkingMeal1',
+				timecardDetailsIsHoliday BIT '$.isHoliday'
             )
             CROSS APPLY
             OPENJSON(timecardDetailsOccupation)
@@ -3518,7 +3523,7 @@ JOIN CapsPay.Em_Project_Employee proj_emp
                    1 AS G_Is_Work,
                    0 AS G_Is_On_Prod,
                    0 AS G_Is_Idle,
-                   0 AS G_Is_Holiday,
+                   ISNULL(tc.isHoliday,0) AS G_Is_Holiday,
                    0 AS G_Is_Travel,
                    tc.workZone AS G_Work_Zone,
                    NULL AS Travel_To_Leave,
