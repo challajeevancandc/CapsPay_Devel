@@ -755,6 +755,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 								xtype : 'customtextfield',
 								labelAlign : 'top',
 								margin : '0 5 0 0',
+								maxLength : 20,
 								style : 'border-color:red',
 								width : 120
 							},
