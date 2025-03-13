@@ -1181,7 +1181,9 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 									shiftDays.get("workStartDate").equals(fringeDetails.getWorkStartDate())) {
 								BigDecimal welfareDays = new BigDecimal(String.valueOf(shiftDays.get("welfareDays")));
 								Integer frFringeLineDetailId = (Integer) shiftDays.get("frFringeLineDetailId");
-								Integer payPeriodWeekNumber = Integer.parseInt((String) shiftDays.get("payPeriodWeekNumber"));
+								Integer payPeriodWeekNumber =  (shiftDays.get("payPeriodWeekNumber") instanceof Integer)
+										? (Integer) shiftDays.get("payPeriodWeekNumber")
+										: Integer.parseInt((String) shiftDays.get("payPeriodWeekNumber"));
 								fringeDetails.setFringeAmount(welfareDays.multiply(fringeDetails.getMultiplierAmount()).setScale(2, RoundingMode.HALF_UP));
 								fringeDetails.setFringeQuantity(welfareDays);
 								fringeDetails.setFrFringeLineDetailId(frFringeLineDetailId);
