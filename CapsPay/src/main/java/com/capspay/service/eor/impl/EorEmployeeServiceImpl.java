@@ -3002,17 +3002,11 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				eorEmployeeCorporationDto.setPhone2(null);
 			}
 			if(phone1 != null && !phone1.isEmpty()) {
-				if (!phone1.matches("\\d+")) {
-					errorMsg += errorMsg.length() > 0 ? " | Corporate Phone1 must be digits" : "Corporate Phone1 must be digits";
-				}
 				if (phone1.length() > 20) {
 					errorMsg += errorMsg.length() > 0 ? " | Corporate Phone1 must not exceed 20 characters" : "Corporate Phone1 must not exceed 20 characters";
 				}
 			}
 			if(phone2 != null && !phone2.isEmpty()) {
-				if (!phone2.matches("\\d+")) {
-					errorMsg += errorMsg.length() > 0 ? " | Corporate Phone2 must be digits" : "Corporate Phone2 must be digits";
-				}
 				if (phone2.length() > 20) {
 					errorMsg += errorMsg.length() > 0 ? " | Corporate Phone2 must not exceed 20 characters" : "Corporate Phone2 must not exceed 20 characters";
 				}
