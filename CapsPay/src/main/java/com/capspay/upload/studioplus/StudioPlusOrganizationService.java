@@ -280,7 +280,7 @@ public class StudioPlusOrganizationService {
 				throw new Exception("Unable to Put file on Presigned URL Location.");
 			}
 		} catch (Exception e) {
-			commonDao.saveAPILog(methodName, "Studio", "Exception message:" +e.getStackTrace() ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
+			commonDao.saveAPILog(methodName, "Studio", "Exception message:" +ExceptionUtils.getStackTrace(e) ,CommonUtil.nullCheck(fileDataVO.getCreatedBy()+""));
 			throw new Exception(e.getMessage());
 		}
 		return fileUploadFinishResponse;
