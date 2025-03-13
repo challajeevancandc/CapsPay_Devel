@@ -399,4 +399,10 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 		Map<String, Object> exists = this.sessionTemplate.selectOne("hourTimecardSqlMap.isLocationExistsInContractWorkLocation", params);
 		return exists;
 	}
+
+	@Override
+	public TimecardHeaderDto getTimecardHeaderData(Long timecardHeaderId) {
+		TimecardHeaderDto timecardHeader = this.sessionTemplate.selectOne("hourTimecardSqlMap.getTimecardHeaderData", timecardHeaderId);
+		return timecardHeader;
+	}
 }

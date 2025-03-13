@@ -250,7 +250,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		
 		TimecardHeaderDto timecardOverride = new TimecardHeaderDto();
 
-
 		// calculateHourlyPayRateForHourTimecard(hourTimecardDto);
 
 	Map<String, Integer> saveProjectEmployeeMap = new HashMap<String, Integer>();
@@ -1360,7 +1359,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 	@Transactional(propagation = Propagation.REQUIRED)
 	public HourTimecardDto getUpdatedTimecardGross(TimecardPaidGrossHeaderDto timecardHeaderDto) throws Exception {
-		TimecardHeader timecardHeader = getEntityById(TimecardHeader.class, timecardHeaderDto.getTimecardHeaderId());
+		//TimecardHeader timecardHeader = getEntityById(TimecardHeader.class, timecardHeaderDto.getTimecardHeaderId());
+        TimecardHeaderDto timecardHeader = hourTimecardDao.getTimecardHeaderData(timecardHeaderDto.getTimecardHeaderId());
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		HourTimecardDto hourTimecardDto = new HourTimecardDto();
 		try {
