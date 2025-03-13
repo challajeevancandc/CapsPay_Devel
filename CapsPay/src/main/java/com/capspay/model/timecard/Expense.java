@@ -104,6 +104,9 @@ public class Expense implements Serializable {
 	@Column(name = "Project_Employee_Expense_Id")
 	private Integer projectEmployeeExpenseId;
 
+	@Column(name = "Rental_Days")
+	private String rentalDays;
+
 	public Long getTimecardExpenseId() {
 		return timecardExpenseId;
 	}
@@ -327,6 +330,13 @@ public class Expense implements Serializable {
 	public void setProjectEmployeeExpenseId(Integer projectEmployeeExpenseId) {
 		this.projectEmployeeExpenseId = projectEmployeeExpenseId;
 	}
-	
+
+	public String getRentalDays() {
+		return rentalDays;
+	}
+
+	public void setRentalDays(String rentalDays) {
+		this.rentalDays = rentalDays;
+	}
 }
 
