@@ -120,7 +120,7 @@ DECLARE @datetime DATETIME='01/30/2025 22:00:00'
 DECLARE @enddatetime DATETIME='03/13/2025 22:00:00'
 DECLARE @lastHowManyMonths INT=3
 DECLARE @latencyCriteria INT=30
-SELECT 1 AS priorityorder,'all other(excl hae)' AS category,Method_Name,
+SELECT 1 AS priorityorder,'all other summary(excl hae)' AS category,Method_Name,
 IIF(step LIKE 'calculateFringes%','calculateFringes',
 IIF(step LIKE 'delete-projectOrg%','delete-projectOrg',
 IIF(step LIKE 'recalculateFringes%','recalculateFringes',
@@ -212,7 +212,7 @@ DECLARE @datetime DATETIME='01/30/2025 22:00:00'
 DECLARE @enddatetime DATETIME='03/13/2025 22:00:00'
 DECLARE @lastHowManyMonths INT=3
 DECLARE @latencyCriteria INT=30
-SELECT 1 AS priorityorder,'all other(excl hae)' AS category,Method_Name,Step, Msg,COUNT(*) AS c
+SELECT 1 AS priorityorder,'all other detail(excl hae)' AS category,Method_Name,Step, Msg,COUNT(*) AS c
 FROM CapsPay.API_Log WITH (NOLOCK)
 WHERE Msg LIKE '%Exception%'
 AND Created_On>=@datetime
