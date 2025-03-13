@@ -79,7 +79,9 @@ public class AutomateCreateOrUpdateFMSOrg {
                             fileDataVO.setIsProjectRequest(true);
                             fileDataVO.setJobType("scheduleDeleteProject");
                             commonDao.saveAPILog(methodName, scheduleJob, "deleteProjectFMSOrg projId: "+projId , "");
+                            if(CommonUtil.nullCheck(fileDataVO.getProjectOrganizationId()) > 0) {
                             createOrgServiceV2.deleteOrganizationsByOrgId(fileDataVO.getProjectOrganizationId(),ar.getAccessToken(),projId+"",fileDataVO.getJobType(),"");
+                            }
                         }catch (Exception e) {
                             logger.error("Exception in createOrUpdateProjectFMSOrg : " + e.getMessage());
                             commonDao.saveAPILog(methodName, scheduleJob, "Exception in deleteProjectFMSOrg : " + e.getMessage(), fileDataVO.getCreatedBy()+"");
