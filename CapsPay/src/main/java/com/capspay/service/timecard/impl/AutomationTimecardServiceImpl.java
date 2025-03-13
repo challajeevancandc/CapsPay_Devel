@@ -35,6 +35,7 @@ import com.capspay.utils.*;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.beanutils.BeanUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpPost;
 import org.apache.http.entity.StringEntity;
@@ -583,7 +584,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 				commonDao.saveAPILog(methodName,"updateReviewedPayload : "+batchId, "Duplicate Invocation : PayrollInput information is empty", input.getIpcpUser().toString());
 			}
 		} catch (Exception e) {
-			commonDao.saveAPILog(methodName,"updateReviewedPayload : "+batchId, "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), null);
+			commonDao.saveAPILog(methodName,"updateReviewedPayload : "+batchId, "Exception in Class : "+ ExceptionUtils.getStackTrace(e), null);
 			for(FileInputDto fileInputDto : fileInputIds) {
 				batchDao.saveFileReviewLog(fileInputDto.getFileInputId(), FileStatusEnum.Errored.getStatus(),
 						String.valueOf(batchId), FileStatusEnum.Batch.getStatus(), input.getIpcpUser());
