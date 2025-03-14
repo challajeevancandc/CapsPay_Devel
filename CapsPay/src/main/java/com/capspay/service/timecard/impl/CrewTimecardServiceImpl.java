@@ -18,6 +18,7 @@ import com.capspay.dto.common.ClientCOIDetailsDto;
 import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.common.NoteDto;
+import com.capspay.dto.common.PayrollInputCrewTimecardDto;
 import com.capspay.dto.common.ProcessTimecardDto;
 import com.capspay.dto.common.TcPayrollInputDto;
 import com.capspay.dto.common.TimecardCreationDto;
@@ -175,6 +176,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 	@Autowired
 	private RedisService redisService;
+
+	@Autowired
+	private ProjectDao projectDao;
 
 	@Override
 	public CrewTimecardHeaderDto getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId,
@@ -1569,7 +1573,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		List<CrewTimecardDayDto> timecardDayList = tch.getTimecardDayList();
 
 			Integer isExternalUser = userService.isExternalUser(tch.getUpdateUser(), null, null);
-			if (isExternalUser == 1) {
+			if (isExternalUser == 1 && !"CapsPayOne".equalsIgnoreCase(tch.getSource())) {
 					List<BatchDefaultDto> batchDefaultList=batchService.getBatchDefaultList(tch.getBatchId());
 					for(CrewTimecardDayDto timecardDayDto:timecardDayList){
 						timecardDayDto.setCrewCallTime(null);
@@ -2937,6 +2941,45 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				validationResponses.get(0).put("message", isUpdateRequest == 1 ? "Updating Timecard Failed" : "creating Timecard Failed");
 			}
 			return validationResponses;
+		}
+		//Validation for Hire Location
+		try {
+			CrewTimecardHeaderDto tch = new CrewTimecardHeaderDto();
+			if(!timecardCreationDto.getTcPayrollInput().getTimecards().isEmpty()){
+				Map<String, Object> clientDetails = new HashMap<>();
+				clientDetails = projectDao.getClientDetailsByProjectId(timecardCreationDto.getTcPayrollInput().getTimecards().get(0).getProjectId());
+				String clientType=null;
+				Integer clientId=null;
+				if (clientDetails != null && clientDetails.size() > 0) {
+					clientType = (String) clientDetails.get("clientType");
+					clientId = (Integer) clientDetails.get("clientId");
+				}
+				String contractType = projectDao.getContractTypeByProjectId(timecardCreationDto.getTcPayrollInput().getTimecards().get(0).getProjectId());
+				tch.setProjectId(timecardCreationDto.getTcPayrollInput().getTimecards().get(0).getProjectId());
+				tch.setClientId(clientId);
+				tch.setUnionId("".equals(timecardCreationDto.getTcPayrollInput().getTimecards().get(0).getUnion().getUnionId()) ? null : timecardCreationDto.getTcPayrollInput().getTimecards().get(0).getUnion().getUnionId());
+				tch.setContractType(contractType);
+				tch.setClientType(clientType);
+				tch.setOccupationCode(timecardCreationDto.getTcPayrollInput().getTimecards().get(0).getOccupation().getOccCode());
+				tch.setProjectLocationId(timecardCreationDto.getTcPayrollInput().getTimecards().get(0).getProjectLocationId());
+				tch.setUnionLocalId(timecardCreationDto.getTcPayrollInput().getTimecards().get(0).getUnion().getUnionLocalId());
+				tch.setWorkStartDate(timecardCreationDto.getTcPayrollInput().getTimecards().get(0).getStartOfWeek());
+				tch.setUpdateUser(timecardCreationDto.getUpdateUser());
+				tch.setHireLocationId(timecardCreationDto.getTcPayrollInput().getTimecards().get(0).getHireLocationId());
+				tch.setStartOfWeek(timecardCreationDto.getTcPayrollInput().getTimecards().get(0).getStartOfWeek());
+				getContractAndScheduleInformation(tch, false);
+				if (!tch.getMessageList().isEmpty()) {
+					Map<String, Object> response = new LinkedHashMap<String, Object>();
+					response.put("isSuccess", 0);
+					response.put("headerItemId", timecardCreationDto.getTcPayrollInput().getTimecards().get(0).getHeaderItemId());
+					response.put("message", tch.getMessageList().get(0));
+					responses.add(response);
+					return responses;
+				}
+			}
+		}
+		catch (Exception e){
+			commonDao.saveAPILog(methodName, "Exception Block","Exception occured in getting contract and schedule information"+ExceptionUtils.getStackTrace(e),timecardCreationDto.getUpdateUser()+"");
 		}
 		Long payrollInputId = timecardCreationDto.getPayrollInputId();
 		Long batchId = timecardCreationDto.getBatchId();

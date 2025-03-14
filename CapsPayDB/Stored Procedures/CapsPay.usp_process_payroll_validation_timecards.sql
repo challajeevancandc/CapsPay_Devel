@@ -9,12 +9,11 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_validation_timecards
     @P_User_Id INT
 )
 AS
+
 ----CapsPay.usp_process_payroll_validation_timecards 480665,1668263,null  
-
-
---DECLARE @P_Payroll_Input_Id BIGINT = 480665,
---        @P_Batch_Id BIGINT = 1699474,
---        @P_User_Id INT;
+--DECLARE @P_Payroll_Input_Id BIGINT = 476132,
+--        @P_Batch_Id BIGINT = 1696139,
+--       @P_User_Id INT = 45852;
 BEGIN
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -68,6 +67,7 @@ BEGIN TRY
         source VARCHAR(200),
         projectLocationID INT,
         rateUnit VARCHAR(10),
+		scheduleOccupationId INT,
         occupationCode VARCHAR(20),
         jobTitle VARCHAR(255) NULL,
         negotiationRate DECIMAL(16, 6),
@@ -84,6 +84,7 @@ BEGIN TRY
         guaranteeDays INT,
         timecardDetailsprojectLocationId INT,
         clientId INT,
+		dayScheduleOccupationId INT,
         dayOccupationCode VARCHAR(20),
         dayJobTitle VARCHAR(255) NULL,
         timeIn DECIMAL(9, 2) NULL,
@@ -115,7 +116,14 @@ BEGIN TRY
         isPayPremiumOt BIT NOT NULL
             DEFAULT ((0)),
         employeeTypeId SMALLINT,
-        eorId TINYINT
+        eorId TINYINT,
+		isNdb BIT  NULL,
+        NDBTimeOut DECIMAL(9, 2) NULL,
+        NDBTimeIn DECIMAL(9, 2) NULL,
+		contract_type_id INT,
+		contract_id INT,
+		locationId INT,
+		dayLocationId INT
     );
 
     INSERT INTO #timecard_details
@@ -170,7 +178,11 @@ BEGIN TRY
         isWalkingMeal1,
         isPayPremiumOt,
         employeeTypeId,
-        eorId
+        eorId,
+		isNdb,
+        NDBTimeOut,
+        NDBTimeIn
+		 
     )
     SELECT DISTINCT
            timecardHeaderId AS timecardheaderId,
@@ -208,7 +220,7 @@ BEGIN TRY
            timecardDetailsprojectLocationId,
            clientId,
            dayOccupationCode,
-           dayJobTitle,
+           IIF(ISNULL(dayJobTitle,'')='',null,dayJobTitle) AS dayJobTitle,
            timecardDetailsTimeIn AS timeIn,
            timecardDetailsTimeOut AS [timeOut],
            timecardDetailsMeal1TimeOut AS meal1TimeOut,
@@ -235,7 +247,13 @@ BEGIN TRY
            isWalkingMeal1,
            isPayPremiumOt,
            employeeTypeId,
-           eorId
+           eorId,
+		   isNdb ,
+           timecardDetailsNDBTimeOut ,
+           timecardDetailsNDBTimeIn
+			 
+									  
+								   
     FROM
         OPENJSON(@json, '$.tcPayrollInput')
         WITH
@@ -326,7 +344,10 @@ BEGIN TRY
             workZone VARCHAR(20) '$.workZone',
             travelHours DECIMAL(9, 2) '$.travelHours',
             isHalfDay VARCHAR(3) '$.isHalfDay',
-            isWalkingMeal1 VARCHAR(3) '$.isWalkingMeal1'
+            isWalkingMeal1 VARCHAR(3) '$.isWalkingMeal1',
+			isNdb BIT '$.isNdb',
+            timecardDetailsNDBTimeOut DECIMAL(9, 2) '$.ndbOut',
+            timecardDetailsNDBTimeIn DECIMAL(9, 2) '$.ndbIn'
         )
         CROSS APPLY
         OPENJSON(timecardDetailsOccupation)
@@ -336,6 +357,16 @@ BEGIN TRY
             dayJobTitle VARCHAR(255) '$.occDesc'
         );
 
+		UPDATE td
+		SET  td.clientId  = cl.Client_Id
+		FROM #timecard_details td 
+		INNER JOIN CapsPay.Pa_Batch pb 
+			ON pb.Batch_Id  = td.batchId
+		INNER JOIN CapsPay.Cl_Project prj 
+			ON prj.Project_Id = pb.Project_Id
+		INNER JOIN CapsPay.Cl_Client cl  
+			ON cl.Client_Id  = prj.Client_Id
+															  
     ------------------------- Expenses json data -------------------  
     DROP TABLE IF EXISTS #timecard_expenses;
     CREATE TABLE #timecard_expenses
@@ -413,6 +444,120 @@ BEGIN TRY
             expenseProjectLocationId INT '$.projectLocationId'
         );
 
+    DECLARE @contract_type_id INT =
+            (
+                SELECT TOP 1
+                       proj.Contract_Type_Id
+                FROM CapsPay.Cl_Project proj
+                    JOIN #timecard_details tcg
+                        ON proj.Project_Id = tcg.projectId
+                WHERE proj.Is_Deleted = 0
+            );
+
+	UPDATE tc SET tc.contract_type_id=@contract_type_id
+	FROM #timecard_details tc
+			
+	UPDATE tc SET tc.locationId=projloc.Location_Id
+	FROM #timecard_details tc
+	JOIN CapsPay.Cl_Project_Location projloc ON tc.projectLocationID=projloc.Project_Location_Id
+	AND projloc.Is_Deleted=0
+
+	UPDATE tc SET tc.dayLocationId=projloc.Location_Id
+	FROM #timecard_details tc
+	JOIN CapsPay.Cl_Project_Location projloc ON tc.timecardDetailsprojectLocationId=projloc.Project_Location_Id
+	AND projloc.Is_Deleted=0
+
+DROP TABLE IF EXISTS #contractDetail;
+
+			SELECT          
+				DISTINCT cont.Is_Ndb_Allowed AS isNdbAllowed,
+						tc.unionId,
+						cont.Contract_Id,
+						sched.Union_Contract_Id,
+						sched_occ.Schedule_Occupation_Id,
+						sched_occ.Description,
+						tc.id
+				INTO #contractDetail
+			FROM			#timecard_details tc 
+			--JOIN			#projectdetails pd ON 1=1
+			INNER JOIN      Capspay.Ax_union_local un  ON un.Union_Local_Id = tc.unionLocalId and un.is_deleted=0
+			INNER JOIN      Capspay.Hg_union_contract un_cont  ON un_cont.union_local_id = un.union_local_id
+			                                                     AND un_cont.is_deleted = 0
+			INNER JOIN      Capspay.Hg_contract cont ON cont.contract_id = un_cont.contract_id
+			                                            AND cont.is_deleted = 0 AND cont.is_active = 1
+			INNER JOIN      Capspay.Hg_contract_type ct ON ct.contract_type_id = cont.contract_type_id
+			                                               AND ct.is_deleted = 0
+			INNER JOIN      Capspay.Hg_schedule sched  ON un_cont.union_contract_id = sched.union_contract_id
+			                                             AND sched.is_deleted = 0
+			INNER JOIN      Capspay.Hg_schedule_occupation sched_occ ON sched.schedule_id = sched_occ.schedule_id
+			                                                            AND sched_occ.is_active = 1
+			                                                            AND sched_occ.is_deleted = 0	                                                            
+			INNER JOIN      Capspay.Hg_contract_work_location cont_work_loc  ON cont_work_loc.contract_id = cont.contract_id
+			                                                                   AND cont_work_loc.is_deleted = 0
+			INNER JOIN		Capspay.Cl_client_contract cl_cont  ON cl_cont.contract_id = cont.contract_id
+			                                                      AND cl_cont.is_deleted = 0
+			                                                      AND cl_cont.client_id = tc.clientId
+			LEFT JOIN		CapsPay.Hg_Contract_Hire_Location cont_hloc  ON cont_hloc.contract_id = cont.contract_id AND cont_hloc.is_deleted = 0		                                                      
+			LEFT OUTER JOIN Capspay.Cl_project_contract proj_cont  ON proj_cont.contract_id = cont.contract_id
+			                                                         AND proj_cont.is_deleted = 0
+			                                                         AND proj_cont.project_id = tc.projectId
+			WHERE           cont_work_loc.location_id = tc.locationId
+			                AND sched_occ.occ_code = tc.occupationCode
+			                AND ct.Contract_Type_Id = tc.contract_type_id
+			                AND un.is_deleted = 0
+			                AND (cont_hloc.hire_location_id = tc.hireLocationId or tc.hireLocationId IS NULL)
+			                AND (cl_cont.contract_id IS NOT NULL
+			                      OR proj_cont.contract_id IS NOT NULL);
+
+			DROP TABLE IF EXISTS #dayContractDetails;
+			SELECT          
+				DISTINCT cont.Is_Ndb_Allowed AS isNdbAllowed,
+						tc.unionId,
+						cont.Contract_Id,
+						sched.Union_Contract_Id,
+						sched_occ.Schedule_Occupation_Id,
+						sched_occ.Description,
+						tc.id
+				INTO #dayContractDetails
+			FROM			#timecard_details tc 
+			--JOIN			#projectdetails pd ON 1=1
+			INNER JOIN      Capspay.Ax_union_local un  ON un.Union_Local_Id = tc.unionLocalId and un.is_deleted=0
+			INNER JOIN      Capspay.Hg_union_contract un_cont  ON un_cont.union_local_id = un.union_local_id
+			                                                     AND un_cont.is_deleted = 0
+			INNER JOIN      Capspay.Hg_contract cont ON cont.contract_id = un_cont.contract_id
+			                                            AND cont.is_deleted = 0 AND cont.is_active = 1
+			INNER JOIN      Capspay.Hg_contract_type ct ON ct.contract_type_id = cont.contract_type_id
+			                                               AND ct.is_deleted = 0
+			INNER JOIN      Capspay.Hg_schedule sched  ON un_cont.union_contract_id = sched.union_contract_id
+			                                             AND sched.is_deleted = 0
+			INNER JOIN      Capspay.Hg_schedule_occupation sched_occ ON sched.schedule_id = sched_occ.schedule_id
+			                                                            AND sched_occ.is_active = 1
+			                                                            AND sched_occ.is_deleted = 0	                                                            
+			INNER JOIN      Capspay.Hg_contract_work_location cont_work_loc  ON cont_work_loc.contract_id = cont.contract_id
+			                                                                   AND cont_work_loc.is_deleted = 0
+			INNER JOIN		Capspay.Cl_client_contract cl_cont  ON cl_cont.contract_id = cont.contract_id
+			                                                      AND cl_cont.is_deleted = 0
+			                                                      AND cl_cont.client_id = tc.clientId
+			LEFT JOIN		CapsPay.Hg_Contract_Hire_Location cont_hloc  ON cont_hloc.contract_id = cont.contract_id AND cont_hloc.is_deleted = 0		                                                      
+			LEFT OUTER JOIN Capspay.Cl_project_contract proj_cont  ON proj_cont.contract_id = cont.contract_id
+			                                                         AND proj_cont.is_deleted = 0
+			                                                         AND proj_cont.project_id = tc.projectId
+			WHERE           cont_work_loc.location_id = tc.dayLocationId
+			                AND sched_occ.occ_code = tc.dayOccupationCode
+			                AND ct.Contract_Type_Id = tc.contract_type_id
+			                AND un.is_deleted = 0
+			                AND (cont_hloc.hire_location_id = tc.hireLocationId or tc.hireLocationId IS NULL)
+			                AND (cl_cont.contract_id IS NOT NULL
+			                      OR proj_cont.contract_id IS NOT NULL);
+
+UPDATE tc SET tc.contract_id=cd.Contract_Id,tc.jobTitle=cd.Description,tc.scheduleOccupationId=cd.Schedule_Occupation_Id
+FROM #timecard_details tc
+JOIN #contractDetail cd ON cd.id = tc.id
+
+UPDATE tc SET tc.dayJobTitle=cd.Description,tc.dayScheduleOccupationId=cd.Schedule_Occupation_Id
+FROM #timecard_details tc
+JOIN #dayContractDetails cd ON cd.id = tc.id
+
     ---------Seprating timecard data into header and day wise------------------  
     DROP TABLE IF EXISTS #timecardheader;
     SELECT DISTINCT
@@ -442,10 +587,14 @@ BEGIN TRY
            hireLocationId,
            isPayPremiumOt,
            employeeTypeId,
-           eorId
+           eorId,
+		   locationId,
+		   contract_type_id,
+		   contract_id,
+		   scheduleOccupationId
     INTO #timecardheader
     FROM #timecard_details;
-
+	
     DROP TABLE IF EXISTS #timecardday;
     SELECT DISTINCT
            id,
@@ -487,10 +636,18 @@ BEGIN TRY
            workZone,
            travelHours,
            isHalfDay,
-           isWalkingMeal1
+           isWalkingMeal1,
+		   isNdb,
+        NDBTimeOut,
+        NDBTimeIn,
+		dayLocationId,
+		contract_type_id,
+		contract_id,
+		CONVERT(BIT,0) AS isErrored,
+		CONVERT(VARCHAR(200),NULL) AS defaultMsgs,
+		dayScheduleOccupationId
     INTO #timecardday
-    FROM #timecard_details;
-
+    FROM #timecard_details;						   
     --------------------------------------------VALIDATIONS BEGINS----------------------------------------------------------------------  
     ------------Project validation----------  
 
@@ -514,17 +671,6 @@ BEGIN TRY
               AND ISNULL(tc.projectId, 0) != 0
               AND proj.Is_Deleted = 0
     );
-
-    DECLARE @contract_type_id INT =
-            (
-                SELECT TOP 1
-                       proj.Contract_Type_Id
-                FROM CapsPay.Cl_Project proj
-                    JOIN #timecardheader tcg
-                        ON proj.Project_Id = tcg.projectId
-                WHERE proj.Is_Deleted = 0
-                      AND isValidationFailed != 1
-            );
 
     ------------Project location validation----------  
     IF EXISTS
@@ -607,7 +753,6 @@ BEGIN TRY
               AND ISNULL(tc.projectLocationID, 0) = 0;
     END;
 
-
     -------------occupation and job title validation-------------------------------  
     IF EXISTS
     (
@@ -643,11 +788,8 @@ BEGIN TRY
                tc.startOfWeek
         INTO #unionvalidation
         FROM #timecardheader tc
-            INNER JOIN CapsPay.Cl_Project_Location projloc WITH (NOLOCK)
-                ON tc.projectId = projloc.Project_Id
-                   AND projloc.Project_Location_Id = tc.projectLocationID
             INNER JOIN CapsPay.Hg_Contract_Work_Location contworkloc WITH (NOLOCK)
-                ON projloc.Location_Id = contworkloc.Location_Id
+                ON tc.locationId = contworkloc.Location_Id
                    AND contworkloc.Is_Deleted = 0
             INNER JOIN CapsPay.Hg_Union_Contract t1 WITH (NOLOCK)
                 ON contworkloc.Contract_Id = t1.Contract_Id
@@ -681,7 +823,6 @@ BEGIN TRY
             INNER JOIN CapsPay.Hg_Contract_Type cont_type WITH (NOLOCK)
                 ON cont_type.Contract_Type_Id = co.Contract_Type_Id
         WHERE t1.Is_Deleted = 0
-              AND projloc.Is_Deleted = 0
               AND
               (
                   cc.Contract_Id IS NOT NULL
@@ -722,16 +863,14 @@ BEGIN TRY
             DROP TABLE #Hourly_Scale_Rate;
 
         SELECT TOP 1
-               tcu.unionId,
+               tc.unionId,
                scale_Rate.Hourly_Scale_Rate,
                tc.startOfWeek
         INTO #Hourly_Scale_Rate
-        FROM #unionvalidation tcu
+        FROM #timecardheader tc
             JOIN CapsPay.Hg_Scale_Rate scale_Rate WITH (NOLOCK)
-                ON scale_Rate.Schedule_Occupation_Id = tcu.scheduleOccupationId
-            JOIN #timecardheader tc
-                ON tc.unionId = tcu.unionId
-        WHERE tcu.startOfWeek >= scale_Rate.Effective_Date
+                ON scale_Rate.Schedule_Occupation_Id = tc.scheduleOccupationId
+        WHERE tc.startOfWeek >= scale_Rate.Effective_Date
               AND scale_Rate.Is_Deleted = 0
         ORDER BY scale_Rate.Effective_Date DESC;
 
@@ -744,14 +883,13 @@ BEGIN TRY
               AND NOT EXISTS
         (
             SELECT 1
-            FROM #unionvalidation tcu
+            FROM #timecard_details tcu
                 JOIN CapsPay.Hg_Scale_Rate scale_Rate WITH (NOLOCK)
                     ON scale_Rate.Schedule_Occupation_Id = tcu.scheduleOccupationId
             WHERE scale_Rate.Is_Deleted = 0
                   AND tcu.startOfWeek >= scale_Rate.Effective_Date
         );
     END;
-
 
     -------------occupation and job title validation for day-------------  
 
@@ -763,11 +901,8 @@ BEGIN TRY
            s.Schedule_Id AS scheduleId
     INTO #unionvalidationday
     FROM #timecardday tc
-        JOIN CapsPay.Cl_Project_Location projloc
-            ON tc.projectId = projloc.Project_Id
-               AND projloc.Project_Location_Id = tc.timecardDetailsprojectLocationId
         JOIN CapsPay.Hg_Contract_Work_Location contworkloc
-            ON projloc.Location_Id = contworkloc.Location_Id
+            ON tc.dayLocationId = contworkloc.Location_Id
                AND contworkloc.Is_Deleted = 0
         JOIN CapsPay.Hg_Union_Contract t1
             ON contworkloc.Contract_Id = t1.Contract_Id
@@ -800,7 +935,6 @@ BEGIN TRY
         JOIN CapsPay.Hg_Contract_Type cont_type
             ON cont_type.Contract_Type_Id = co.Contract_Type_Id
     WHERE t1.Is_Deleted = 0
-          AND projloc.Is_Deleted = 0
           AND
           (
               cc.Contract_Id IS NOT NULL
@@ -1604,6 +1738,41 @@ BEGIN TRY
           )
           AND ISNULL(travelHours, 0) != 0;
 
+
+		--DROP TABLE IF EXISTS #projectdetails;
+
+		--SELECT	ct.Contract_Type AS contractType,
+		--		proj_loc.Location_Id AS locationId
+		--	INTO #projectdetails
+		--FROM #timecard_details tc   
+		--JOIN CapsPay.Cl_Project proj ON proj.Project_Id = tc.projectId and proj.Is_Deleted = 0
+		--JOIN CapsPay.Cl_Project_Location proj_loc ON proj_loc.Project_Location_Id = tc.projectLocationID and proj_loc.Is_Deleted = 0
+  --  	JOIN CapsPay.Hg_Contract_Type ct
+		--ON proj.contract_type_id = ct.contract_type_id
+		--	AND ct.is_deleted = 0
+
+		UPDATE td 
+        SET td.isValidationFailed = 1,
+		     td.daysourceTable = 'Timecard Day',
+            td.timecardDayMsgs = CONCAT(td.timecardDayMsgs,' | ', 'You must enter a Crew Call Time  if there is a NDB')
+		FROM #timecardday td
+		where ISNULL(td.isNDB,0)=1 
+		AND (ISNULL(td.NDBTimeIn,0.00)=0.00 or ISNULL(td.NDBTimeOut,0.00)=0.00);
+
+				
+		UPDATE td 
+        SET td.isValidationFailed = 1,
+		     td.daysourceTable = 'Timecard Day',
+            td.timecardDayMsgs = CONCAT(td.timecardDayMsgs,' | ', 'NDB not allowed for this Contract'),
+			td.isNdb=0,
+			td.NDBTimeIn=0,
+			td.NDBTimeOut=0
+		FROM #timecardday td
+        join #contractDetail cd  on td.contract_id=cd.Contract_Id
+		where ISNULL(td.timeIn,0.00)!=0.00
+		and (td.workStatus is not null OR td.workStatus!='')
+		and ISNULL(cd.isNdbAllowed,0)=0
+		and (ISNULL(td.isNDB,0)=1 or (ISNULL(td.NDBTimeIn,0.00)!=0.00 or ISNULL(td.NDBTimeOut,0.00)!=0.00));
 
     ------------------------------------------ Tracking key validation----------------------  
 

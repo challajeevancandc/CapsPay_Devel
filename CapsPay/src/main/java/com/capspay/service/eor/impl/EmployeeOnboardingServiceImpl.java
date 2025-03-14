@@ -1623,7 +1623,7 @@ public class EmployeeOnboardingServiceImpl extends ConcurrencyControllServiceUti
                         }
                     }
                 } else {
-                    String noteMsg = "Fed W4 update received through onboarding automation " + (trackingDetailsData.getCapspayTrackingId() != null ? "Batch "+trackingDetailsData.getCapspayTrackingId() : "File "+ fileNameAndPageNo) + "'|- but not updated due to locked IRS status.";
+                    String noteMsg = trackingDetailsData != null ? "Fed W4 update received through onboarding automation " + (trackingDetailsData.getCapspayTrackingId() != null ? "Batch "+trackingDetailsData.getCapspayTrackingId() : "File "+ fileNameAndPageNo) + "'|- but not updated due to locked IRS status." : "Fed W4 update received, but not updated due to locked IRS status.";
                     this.insertingMessageIntoNotes(eorEmployeeDataDto.getEorEmployeeId().longValue(), "EOREM", effectiveDate, w4FormData.getUpdateUser(), noteMsg);
                 }
                 // Setting Existing source without changing the source CPAY - 1575

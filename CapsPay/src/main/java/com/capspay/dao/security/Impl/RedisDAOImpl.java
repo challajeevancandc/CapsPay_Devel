@@ -287,4 +287,15 @@ public class RedisDAOImpl implements RedisDAO {
 			commonDao.saveAPILog("RedisDAO -> updateCachedKey", "updateCachedKey", "Exception occured in updateCachedKey" + ExceptionUtils.getStackTrace(e) + entityKey,"");
 		}
 	}
+    @Override
+	public boolean isRedisConnected() {
+		try {
+		    RedisConnection connection = template.getConnectionFactory().getConnection();
+		    return connection.ping() != null;
+		//  If ping succeeds, Redis is up
+		} catch (Exception e) {
+			commonDao.saveAPILog("RedisDAO -> isRedisConnected", "checkRedisConnection", "Redis connection failed "+e.getMessage() ,"");
+			return false;
+		}
+	}
 }
