@@ -5,40 +5,12 @@ import java.util.List;
 import java.util.Map;
 
 import com.capspay.dto.eor.EorEmployeePermanentAddressDto;
-import com.capspay.dto.gtn.AdjustmentDto;
-import com.capspay.dto.gtn.CompableGrossDto;
-import com.capspay.dto.gtn.GtnAddressDto;
-import com.capspay.dto.gtn.GtnBatchInfoDto;
-import com.capspay.dto.gtn.GtnEmployeePaymentDto;
-import com.capspay.dto.gtn.GtnFcrData;
-import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
-import com.capspay.dto.gtn.GtnFlatTaxDto;
-import com.capspay.dto.gtn.GtnGarnishmentCreditDto;
-import com.capspay.dto.gtn.GtnGarnishmentDto;
-import com.capspay.dto.gtn.GtnGarnishmentRecoupDto;
-import com.capspay.dto.gtn.GtnGarnishmentWorkPeriod;
-import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
-import com.capspay.dto.gtn.GtnOhioJeddDto;
-import com.capspay.dto.gtn.GtnPaymentDto;
-import com.capspay.dto.gtn.GtnPaymentTaxDto;
-import com.capspay.dto.gtn.GtnPsDeductionDto;
-import com.capspay.dto.gtn.GtnPsPaymentDto;
-import com.capspay.dto.gtn.GtnReissuePaymentDto;
-import com.capspay.dto.gtn.GtnStateW4Dto;
-import com.capspay.dto.gtn.GtnSutaRateDto;
-import com.capspay.dto.gtn.GtnTaxTypeDto;
-import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
-import com.capspay.dto.gtn.MtdLocalTaxLimitData;
-import com.capspay.dto.gtn.TaxOverrideAmountDto;
-import com.capspay.dto.gtn.TaxableGrossDto;
+import com.capspay.dto.gtn.*;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.dto.timecard.DeductionDto;
 import com.capspay.model.eor.BillingTax;
 import com.capspay.model.eor.EorTax;
-import com.capspay.model.gtn.GarnishmentCredit;
-import com.capspay.model.gtn.GtnInvoiceLog;
-import com.capspay.model.gtn.Payment;
-import com.capspay.model.gtn.PsDeduction;
+import com.capspay.model.gtn.*;
 import com.capspay.model.reports.ReportAudit;
 import com.capspay.model.reports.SubmitReportAudit;
 
@@ -236,4 +208,8 @@ public interface GtnCalculationDao {
 	List<TaxOverrideAmountDto> getTaxOverrideAmountList(Long invoiceGroupId);
 	
 	void calculateHandlingFeeByTimecard(Long invoiceGroupId);
+
+	void saveHomePlanContractPaidEmployees(HomePlanContractPaidEmployees homePlanContractPaidEmployees);
+
+	public List<HomePlanContractPaidEmployeesDto> getHomePlanContractPaidEmployeesByInvoiceGroupId(String invoiceGroupIds) throws Exception;
 }

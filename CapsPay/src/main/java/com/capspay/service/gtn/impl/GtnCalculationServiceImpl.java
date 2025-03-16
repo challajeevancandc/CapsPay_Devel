@@ -19,6 +19,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.capspay.dto.gtn.*;
+import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.lang3.StringUtils;
@@ -41,32 +43,6 @@ import com.capspay.dao.reports.SubmitReportDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dto.eor.EorEmployeePermanentAddressDto;
 import com.capspay.dto.eor.InvoiceGroupDto;
-import com.capspay.dto.gtn.AdjustmentDto;
-import com.capspay.dto.gtn.CompableGrossDto;
-import com.capspay.dto.gtn.GtnAddressDto;
-import com.capspay.dto.gtn.GtnBatchInfoDto;
-import com.capspay.dto.gtn.GtnCalculatedTaxData;
-import com.capspay.dto.gtn.GtnCheckPrintingDto;
-import com.capspay.dto.gtn.GtnEmployeePaymentDto;
-import com.capspay.dto.gtn.GtnFcrData;
-import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
-import com.capspay.dto.gtn.GtnFlatTaxDto;
-import com.capspay.dto.gtn.GtnGarnishmentDto;
-import com.capspay.dto.gtn.GtnGarnishmentRecoupDto;
-import com.capspay.dto.gtn.GtnGarnishmentWorkPeriod;
-import com.capspay.dto.gtn.GtnGrossData;
-import com.capspay.dto.gtn.GtnGrossDataDetail;
-import com.capspay.dto.gtn.GtnGrossYtdData;
-import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
-import com.capspay.dto.gtn.GtnOhioJeddDto;
-import com.capspay.dto.gtn.GtnPaymentDto;
-import com.capspay.dto.gtn.GtnReissuePaymentDto;
-import com.capspay.dto.gtn.GtnStateW4Dto;
-import com.capspay.dto.gtn.GtnSutaRateDto;
-import com.capspay.dto.gtn.GtnTaxTypeDto;
-import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
-import com.capspay.dto.gtn.TaxOverrideAmountDto;
-import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.dto.reports.ReportAuditDto;
 import com.capspay.dto.reports.SubmitReportAuditDto;
@@ -90,6 +66,7 @@ import com.capspay.utils.DateUtil;
 import com.capspay.utils.GtnConstants;
 import com.symmetry.ste.FederalFilingStatus;
 import com.capspay.dao.common.CommonDao;
+import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 
 @Transactional(readOnly = true, propagation = Propagation.REQUIRED)
 @Service class GtnCalculationServiceImpl extends ConcurrencyControllServiceUtility implements GtnCalculationService {
@@ -1493,5 +1470,15 @@ import com.capspay.dao.common.CommonDao;
 			}			
 		}
 		return calculatedTaxes;
+	}
+
+	public void saveHomePlanContractPaidEmployees(HomePlanContractPaidEmployees homePlanContractPaidEmployees) {
+		logger.info("GtnCalculationServiceImpl -> saveHomePlanContractPaidEmployees"+homePlanContractPaidEmployees.getEorEmployeeId()+" "+homePlanContractPaidEmployees.getUnionLocalId());
+		gtnCalculationDao.saveHomePlanContractPaidEmployees(homePlanContractPaidEmployees);
+	}
+
+	public List<HomePlanContractPaidEmployeesDto> getHomePlanContractPaidEmployeesByInvoiceGroupId(String invoiceGroupIds) throws Exception {
+			logger.info("GtnCalculationServiceImpl -> getHomePlanContractPaidEmployeesByInvoiceGroupId " + invoiceGroupIds);
+			return gtnCalculationDao.getHomePlanContractPaidEmployeesByInvoiceGroupId(invoiceGroupIds);
 	}
 }

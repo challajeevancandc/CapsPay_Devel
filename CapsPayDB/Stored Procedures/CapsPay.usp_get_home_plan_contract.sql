@@ -9,8 +9,8 @@ CREATE PROCEDURE CapsPay.usp_get_home_plan_contract
     )
 AS
     BEGIN
-        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
         SET NOCOUNT ON;
+        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
         DECLARE @isHomePlanContract BIT;
 
@@ -22,10 +22,11 @@ AS
                 SELECT
                     1
                 FROM
-                    CapsPay.vw_home_plan_contract_paid_employees ps
+                    CapsPay.Home_Plan_Contract_Paid_Employees hpcpe
                 WHERE
-                    ps.Eor_Employee_Id = @P_Eor_Employee_Id
-                    AND ps.Union_Local_Id = @P_Union_Local_Id
+                    hpcpe.Eor_Employee_Id = @P_Eor_Employee_Id
+                    AND hpcpe.Union_Local_Id = @P_Union_Local_Id
+                    AND hpcpe.Is_Deleted = 0
             );
 
         SELECT

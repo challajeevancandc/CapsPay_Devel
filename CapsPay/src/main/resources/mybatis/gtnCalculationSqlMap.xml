@@ -874,6 +874,9 @@
 
 	<select id="calculateHandlingFeeByTimecard" parameterType="java.lang.Long">
 		EXEC CapsPay.usp_Insert_HandlingFee_ByTimecard #{invoiceGroupId};
-	</select>	
+	</select>
 
+	<select id="getHomePlanContractPaidEmployeesByInvoiceGroupId" parameterType="java.lang.String" resultType="com.capspay.dto.gtn.HomePlanContractPaidEmployeesDto">
+		EXEC CapsPay.usp_get_home_plan_contract_paid_employees_by_invoice_group_id #{invoiceGroupIds};
+	</select>
 </mapper>
