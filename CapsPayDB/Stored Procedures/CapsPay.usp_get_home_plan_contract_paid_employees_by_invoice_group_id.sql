@@ -21,7 +21,23 @@ AS
             );
 
         SET @sql = N'INSERT INTO #invoicegroups (Invoice_Group_Id)' + @P_Invoice_Group_Ids;
+        EXEC sp_executesql
+            @sql;
 
+        DROP TABLE IF EXISTS #results;
+        CREATE TABLE #results
+            (
+                eorEmployeeId INT,
+                unionLocalId  INT,
+                contractId    INT
+            );
+
+		INSERT INTO #results
+		    (
+		        eorEmployeeId,
+		        unionLocalId,
+		        contractId
+		    )
         SELECT  DISTINCT
                 ps.Eor_Employee_Id AS eorEmployeeId,
                 tcg.Union_Local_Id AS unionLocalId,
@@ -31,10 +47,6 @@ AS
             JOIN
                 CapsPay.Ps_Pay_Sheet       ps
                     ON ps.Invoice_Group_Id = igs.Invoice_Group_Id
-            JOIN
-                CapsPay.Pr_Invoice_Group   ig WITH (NOLOCK)
-                    ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
-                       AND ig.Is_Deleted = 0
             JOIN
                 CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
                     ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
@@ -48,7 +60,26 @@ AS
                     ON cont.Contract_Id = tcg.Contract_Id
                        AND cont.Is_Deleted = 0
         WHERE
-                ig.Is_Sent_To_Accounting = 1
-                AND ISNULL(cont.Is_Home_Plan, 0) = 1
+                ISNULL(cont.Is_Home_Plan, 0) = 1
                 AND ps.Is_Deleted = 0;
+
+
+        SELECT
+            r.eorEmployeeId,
+            r.unionLocalId,
+            r.contractId
+        FROM
+            #results r
+        WHERE
+            NOT EXISTS
+            (
+                SELECT
+                    1
+                FROM
+                    CapsPay.Home_Plan_Contract_Paid_Employees hpcpe
+                WHERE
+                    hpcpe.Eor_Employee_Id = r.Eor_Employee_Id
+                    AND hpcpe.Union_Local_Id = r.Union_Local_Id
+                    AND hpcpe.Is_Deleted = 0
+            );
     END;
