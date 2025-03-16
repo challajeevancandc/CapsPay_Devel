@@ -6,6 +6,8 @@ import static com.capspay.utils.GtnConstants.PROCESSED;
 import static com.capspay.utils.GtnConstants.RUNNING;
 
 import java.io.File;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.util.*;
 
 import java.util.concurrent.CompletableFuture;
@@ -585,12 +587,17 @@ public class ConsumerProcessService {
 				List<HomePlanContractPaidEmployeesDto> homePlanContractPaidEmployeesList = new ArrayList<HomePlanContractPaidEmployeesDto>();
 				homePlanContractPaidEmployeesList = gtnCalculationService.getHomePlanContractPaidEmployeesByInvoiceGroupId(invoiceGroupIdsSubmitRpt);
 					if(homePlanContractPaidEmployeesList.size() > 0) {
+						Date currentTimestamp = new Date();
+						DateFormat df = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss");
+						String createdOn = df.format(currentTimestamp);
+
 						for(HomePlanContractPaidEmployeesDto homePlanContractPaidEmployeesDto: homePlanContractPaidEmployeesList) {
 							HomePlanContractPaidEmployees homePlanContractPaidEmployees = new HomePlanContractPaidEmployees();
 							homePlanContractPaidEmployees.setEorEmployeeId(homePlanContractPaidEmployeesDto.getEorEmployeeId());
 							homePlanContractPaidEmployees.setUnionLocalId(homePlanContractPaidEmployeesDto.getUnionLocalId());
 							homePlanContractPaidEmployees.setContractId(homePlanContractPaidEmployeesDto.getContractId());
 							homePlanContractPaidEmployees.setCreatedBy(submitReportDataDto.getUpdatedBy());
+							homePlanContractPaidEmployees.setCreatedOn(createdOn);
 							gtnCalculationService.saveHomePlanContractPaidEmployees(homePlanContractPaidEmployees);
 						}
 					}
