@@ -719,7 +719,7 @@ AS
                                 Tch.Total_Expenses,
                                 Tch.Total_Otherpay,
                                 Tch.Estimated_Gross,
-                                IIF(empd.is_Garnishment_Exists = 1, 'W', Tch.Pay_Freq),
+                                IIF(empd.is_Garnishment_Exists = 1, 'W', ''),
                                 Tch.Voucher_Number,
                                 Tch.Is_New_Commercial,
                                 Tch.Hire_Location_Id,
