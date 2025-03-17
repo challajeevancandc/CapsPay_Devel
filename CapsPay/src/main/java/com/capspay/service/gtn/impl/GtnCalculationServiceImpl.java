@@ -1472,13 +1472,25 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 		return calculatedTaxes;
 	}
 
-	public void saveHomePlanContractPaidEmployees(HomePlanContractPaidEmployees homePlanContractPaidEmployees) {
-		logger.info("GtnCalculationServiceImpl -> saveHomePlanContractPaidEmployees"+homePlanContractPaidEmployees.getEorEmployeeId()+" "+homePlanContractPaidEmployees.getUnionLocalId());
-		gtnCalculationDao.saveHomePlanContractPaidEmployees(homePlanContractPaidEmployees);
+	public void saveHomePlanContractPaidEmployees(HomePlanContractPaidEmployees homePlanContractPaidEmployees) throws Exception {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		logger.info("GtnCalculationServiceImpl -> saveHomePlanContractPaidEmployees eor employee id "+homePlanContractPaidEmployees.getEorEmployeeId()+" union local id "+homePlanContractPaidEmployees.getUnionLocalId());
+		try {
+			gtnCalculationDao.saveHomePlanContractPaidEmployees(homePlanContractPaidEmployees);
+		}catch(Exception e) {
+			commonDao.saveAPILog(methodName,"catch block"," Parmname  : eor employee id "+homePlanContractPaidEmployees.getEorEmployeeId()+" union local id "+homePlanContractPaidEmployees.getUnionLocalId()+"Exception Message : "+ ExceptionUtils.getStackTrace(e),homePlanContractPaidEmployees.getCreatedBy()+"");
+			throw e;
+		}
 	}
 
 	public List<HomePlanContractPaidEmployeesDto> getHomePlanContractPaidEmployeesByInvoiceGroupId(String invoiceGroupIds) throws Exception {
-			logger.info("GtnCalculationServiceImpl -> getHomePlanContractPaidEmployeesByInvoiceGroupId " + invoiceGroupIds);
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		logger.info("GtnCalculationServiceImpl -> getHomePlanContractPaidEmployeesByInvoiceGroupId " + invoiceGroupIds);
+		try{
 			return gtnCalculationDao.getHomePlanContractPaidEmployeesByInvoiceGroupId(invoiceGroupIds);
+			}catch(Exception e) {
+			commonDao.saveAPILog(methodName,"catch block"," Parmname  : invoice group ids "+invoiceGroupIds+"Exception Message : "+ ExceptionUtils.getStackTrace(e),"");
+			throw e;
+		}
 	}
 }

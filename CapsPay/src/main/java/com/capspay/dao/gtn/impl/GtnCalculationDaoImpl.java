@@ -951,8 +951,8 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	}
 
 	@Override
-	public void saveHomePlanContractPaidEmployees(HomePlanContractPaidEmployees homePlanContractPaidEmployees) {
-		logger.info("GtnCalculationDaoImpl -> saveHomePlanContractPaidEmployees"+homePlanContractPaidEmployees.getEorEmployeeId()+" "+homePlanContractPaidEmployees.getUnionLocalId());
+	public void saveHomePlanContractPaidEmployees(HomePlanContractPaidEmployees homePlanContractPaidEmployees) throws Exception {
+		logger.info("GtnCalculationDaoImpl -> saveHomePlanContractPaidEmployees eor employee id "+homePlanContractPaidEmployees.getEorEmployeeId()+" union local id "+homePlanContractPaidEmployees.getUnionLocalId());
 		entityManager.persist(homePlanContractPaidEmployees);
 		entityManager.flush();
 	}

@@ -209,7 +209,7 @@ public interface GtnCalculationDao {
 	
 	void calculateHandlingFeeByTimecard(Long invoiceGroupId);
 
-	void saveHomePlanContractPaidEmployees(HomePlanContractPaidEmployees homePlanContractPaidEmployees);
+	void saveHomePlanContractPaidEmployees(HomePlanContractPaidEmployees homePlanContractPaidEmployees) throws Exception;
 
 	public List<HomePlanContractPaidEmployeesDto> getHomePlanContractPaidEmployeesByInvoiceGroupId(String invoiceGroupIds) throws Exception;
 }
