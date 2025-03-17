@@ -191,8 +191,7 @@ AS
                     otRoundingMinutes            INT,
                     isNdbAllowed                 BIT,
                     isHalfDayAllowed             BIT,
-                    isHideUnpaidTravel           BIT,
-					isClientProdJobNumSetupExists BIT
+                    isHideUnpaidTravel           BIT
                 );
 
             INSERT INTO #timecard_details
@@ -288,8 +287,7 @@ AS
                     isUseCostcodeMapping,
                     ignore_premium_ot,
                     client_type_id,
-                    isPayPremiumOt,
-					isClientProdJobNumSetupExists
+                    isPayPremiumOt
                 )
                         SELECT  DISTINCT
                                 ISNULL(tch.Timecard_Header_Id, -1)                                            AS timecardHeaderId,
@@ -398,14 +396,7 @@ AS
                                         1
                                     ELSE
                                         0
-                                END                                                                           AS isPayPremiumOt,
-								case when exists(
-								select 1 from capspay.cl_client_prod_job_num cpjn
-								where cpjn.client_id = cl.client_id 
-								and cpjn.is_deleted =0) 
-								then 1 
-								else 0 
-								end AS isClientProdJobNumSetupExists
+                                END                                                                           AS isPayPremiumOt
                         FROM
                                 #timecards                 t
                             JOIN
@@ -1135,7 +1126,7 @@ AS
                     t.source,
                     t.isPaySheetPerTimecard,
                     t.tenantId                                                                     AS tenantId,
-					t.isClientProdJobNumSetupExists 
+					@isCPJNAvailable AS isClientProdJobNumSetupExists 
             FROM
                     #timecard_details               t
                 INNER JOIN
