@@ -25,7 +25,8 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			me.lookupReference('clientProdjobNumberCombo').hide();
 // CAUTION this may break if new columns were added to the grid that are placed before the clientProdjobNumber column in order
 			me.lookupReference('timecardExpenseGrid').columns[9].hide();
-			me.lookupReference('timecardExpenseGrid').columns[9].hide();
+			me.lookupReference('timecardExpenseGrid').columns[10].hide();
+			me.lookupReference('timecardExpenseGrid').columnManager.headerCt.enableColumnHide = false;
 		} else {
 			me.lookupReference('clientProdjobNumberCombo').show();
 			var clientProdJobNumberStore = me.getStore('clientProdJobNumberComboList');

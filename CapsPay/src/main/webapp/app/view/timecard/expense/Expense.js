@@ -17,7 +17,7 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 	formReference : 'timecardExpenseForm',
 	layout : 'border',
 	modal : true,
-	autoShow : true,
+	autoShow : false,
 	closable : true,
 	width : 950,
 	height : 550,
