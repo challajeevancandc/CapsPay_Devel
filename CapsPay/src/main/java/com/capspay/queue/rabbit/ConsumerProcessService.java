@@ -271,7 +271,7 @@ public class ConsumerProcessService {
 							processConsumerByType(type, messageStr,message);
 						} catch (Exception e) {
 							logger.error("Exception occurred in processConsumerByType: ", e);
-							commonDao.saveAPILog(methodName, "Exception", "Exception occurred in processConsumerByType: "+ExceptionUtils.getStackTrace(e), null);
+							commonDao.saveAPILog(methodName, "Exception", "Exception occurred in processConsumerByType: "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), null);
 						}
 
 					}
@@ -298,7 +298,7 @@ public class ConsumerProcessService {
 				gtnCalculationService.updateInvoiceGroupStatus(Long.parseLong(invoiceGroupId), GtnConstants.ERRORED);
 			}
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			commonDao.saveAPILog(methodName, "Exception", "Exception occurred in processConsumerByType: "+ExceptionUtils.getStackTrace(e), (type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? userId+"" : updatedUser+""));
+			commonDao.saveAPILog(methodName, "Exception", "Exception occurred in processConsumerByType: "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), (type.equalsIgnoreCase(ApplicationConstants.QUEUE_TYPE_TIMECARD) ? userId+"" : updatedUser+""));
 			throw e;
 		}
 	}
@@ -551,7 +551,7 @@ public class ConsumerProcessService {
 							inputObj.setProject(queueAttributes.getJSONObject("project").getString("Value"));
 							inputObj.setPackageTrackingId(queueAttributes.getJSONObject("package_tracking_id").getString("Value"));
 							automationTimecardService.createDefaultBatch(inputObj, payrolInputId);
-							commonDao.saveAPILog(methodName, "TIMECARD", "Exception in Class : "+ExceptionUtils.getStackTrace(e), null);
+							commonDao.saveAPILog(methodName, "TIMECARD", "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), null);
 						}else {
 							crewTimecardDao.updatePayrollInputErrored(payrolInputId, 1);
 						}

@@ -452,7 +452,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	
 
 	}catch(Exception e) {
-		commonDao.saveAPILog(methodName, "GTN", "Exception Message"+ExceptionUtils.getStackTrace(e) ,updateUser.toString());
+		commonDao.saveAPILog(methodName, "GTN", "Exception Message"+e.getStackTrace() ,updateUser.toString());
 		throw e;
 		
 	}
