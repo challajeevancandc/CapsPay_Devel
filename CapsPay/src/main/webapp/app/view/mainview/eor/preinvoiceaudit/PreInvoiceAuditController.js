@@ -1023,14 +1023,12 @@ onSaveAutoClick : function() {
 						Ext.MessageBox.hide();
 						if (ex.Message) {
 							Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
-							me.onRefreshBtnClick();
 						}
 					}
 				},
 				failure : function(response) {
 					if (response.responseText) {
 						Ext.Msg.alert('Error', response.responseText);
-						me.onRefreshBtnClick();
 					} else {
 						//Ext.Msg.alert('Whoops', 'Something wrong happened!');
 					}
