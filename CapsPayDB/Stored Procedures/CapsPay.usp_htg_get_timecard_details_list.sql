@@ -1125,7 +1125,8 @@ AS
                     t.roundedGross,
                     t.source,
                     t.isPaySheetPerTimecard,
-                    t.tenantId                                                                     AS tenantId
+                    t.tenantId                                                                     AS tenantId,
+					@isCPJNAvailable AS isClientProdJobNumSetupExists 
             FROM
                     #timecard_details               t
                 INNER JOIN

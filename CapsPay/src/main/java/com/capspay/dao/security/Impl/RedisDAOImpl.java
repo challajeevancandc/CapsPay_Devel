@@ -66,6 +66,7 @@ public class RedisDAOImpl implements RedisDAO {
 			data = (String)template.opsForValue().get(key);
 		} catch (Exception e) {
 			logger.info("Error while getting value by key -"+key);
+			commonDao.saveAPILog("RedisDAO -> getValueByKey", "getValueByKey", "Error while getting value by key -"+key+"|"+ExceptionUtils.getStackTrace(e),"");
 		} finally {
 			this.closeConnection(template);
 		}
@@ -83,6 +84,7 @@ public class RedisDAOImpl implements RedisDAO {
 			}
 		}catch (Exception e) {
 			logger.info("Failed at hasKey from RedisDao for key - "+key+"|"+e.getMessage());
+			commonDao.saveAPILog("RedisDAO -> hasKey", "hasKey", "Failed at hasKey from RedisDao for key - "+key+"|"+ExceptionUtils.getStackTrace(e),"");
 			throw e;
 		}
 		
@@ -144,6 +146,7 @@ public class RedisDAOImpl implements RedisDAO {
 					});
 		} catch (Exception e) {
 			logger.info("From Redis - Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage()+"|"+e.getLocalizedMessage());
+			commonDao.saveAPILog("RedisDAO -> insertBulkForURL", "insertBulkForURL", "Exception in insertBulkForURL : - " + ExceptionUtils.getStackTrace(e),"");
 		} finally {
 			this.closeConnection(template);
 		}
