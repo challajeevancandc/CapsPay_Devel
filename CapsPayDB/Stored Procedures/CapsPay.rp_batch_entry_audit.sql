@@ -162,7 +162,7 @@ AS
            client_id           VARCHAR(4000),
            am_customer_num     VARCHAR(4000),
            client_type         VARCHAR(4000),
-           proj_name           VARCHAR(4000),
+           proj_name           VARCHAR(MAX),
            project_id          VARCHAR(4000),
            job_number          VARCHAR(4000),
            [description]       VARCHAR(4000),
