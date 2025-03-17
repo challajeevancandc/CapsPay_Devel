@@ -710,7 +710,12 @@ SELECT          DISTINCT
 							)) AS agentAddress,
 							tch.Rounded_Gross AS roundedGross,
 							tch.Source AS source,
-							ISNULL(pb.Is_Pay_Sheet_Per_Timecard,0) AS isPaySheetPerTimecard
+							ISNULL(pb.Is_Pay_Sheet_Per_Timecard,0) AS isPaySheetPerTimecard,
+							case 
+							when Cpjn.client_prod_job_num_id is not null 
+							then 1
+							else 0
+							end As isClientProdJobNumSetupExists
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                  AND pb.is_deleted = 0

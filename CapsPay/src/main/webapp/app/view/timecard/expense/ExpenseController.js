@@ -17,11 +17,13 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 	employeeGross : null,
 	isOneDaySag : null,
 	isNegativeTimeCard : false,
-	setDefaultTrackingKeyValues : null,	
+	setDefaultTrackingKeyValues : null,
+	isClientProdJobNumSetupExists : 0,
 	onExpenseViewRender : function() {
 		var me = this;
-		if (!Helper.isInternalUser()) {
+		if (!Helper.isInternalUser() || me.isClientProdJobNumSetupExists != 1) {
 			me.lookupReference('clientProdjobNumberCombo').hide();
+			me.lookupReference('timecardExpenseGrid').columnManager.headerCt.enableColumnHide = false;
 		} else {
 			me.lookupReference('clientProdjobNumberCombo').show();
 			var clientProdJobNumberStore = me.getStore('clientProdJobNumberComboList');
