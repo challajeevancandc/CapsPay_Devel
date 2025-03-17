@@ -526,11 +526,6 @@
 		  AND tch.Source  = 'PROJEMP';
 	</select>
 
-
-	<select id="isProjectWhiteListed" parameterType="java.lang.Integer" resultType="java.lang.Integer">
-		SELECT 1 AS isWhiteListed WHERE EXISTS ( SELECT 1 FROM CapsPay.Cl_Project WITH (NOLOCK) WHERE project_id=#{projectId} and Is_Deleted=0 and Is_White_Listed_In_IPCP=1 and IPCP_Assessment_Type=2 );
-	</select>
-
 	<select id ="getPaidGrossCalculationDiff" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.TimecardDiffTotalDto">
 		;WITH paidgross
 				  AS (SELECT tch.timecard_header_id AS timecardHeaderId,
