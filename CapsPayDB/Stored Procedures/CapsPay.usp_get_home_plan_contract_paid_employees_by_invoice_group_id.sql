@@ -32,36 +32,36 @@ AS
                 contractId    INT
             );
 
-		INSERT INTO #results
-		    (
-		        eorEmployeeId,
-		        unionLocalId,
-		        contractId
-		    )
-        SELECT  DISTINCT
-                ps.Eor_Employee_Id AS eorEmployeeId,
-                tcg.Union_Local_Id AS unionLocalId,
-                cont.Contract_Id   AS contractId
-        FROM
-                #invoicegroups             igs
-            JOIN
-                CapsPay.Ps_Pay_Sheet       ps
-                    ON ps.Invoice_Group_Id = igs.Invoice_Group_Id
-            JOIN
-                CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
-                    ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
-                       AND tch.Is_Deleted = 0
-            JOIN
-                CapsPay.Tc_Timecard_Gross  tcg WITH (NOLOCK)
-                    ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
-                       AND tcg.Is_Deleted = 0
-            JOIN
-                CapsPay.Hg_Contract        cont WITH (NOLOCK)
-                    ON cont.Contract_Id = tcg.Contract_Id
-                       AND cont.Is_Deleted = 0
-        WHERE
-                ISNULL(cont.Is_Home_Plan, 0) = 1
-                AND ps.Is_Deleted = 0;
+        INSERT INTO #results
+            (
+                eorEmployeeId,
+                unionLocalId,
+                contractId
+            )
+                    SELECT  DISTINCT
+                            ps.Eor_Employee_Id AS eorEmployeeId,
+                            tcg.Union_Local_Id AS unionLocalId,
+                            cont.Contract_Id   AS contractId
+                    FROM
+                            #invoicegroups             igs
+                        JOIN
+                            CapsPay.Ps_Pay_Sheet       ps
+                                ON ps.Invoice_Group_Id = igs.Invoice_Group_Id
+                        JOIN
+                            CapsPay.Tc_Timecard_Header tch WITH (NOLOCK)
+                                ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
+                                   AND tch.Is_Deleted = 0
+                        JOIN
+                            CapsPay.Tc_Timecard_Gross  tcg WITH (NOLOCK)
+                                ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+                                   AND tcg.Is_Deleted = 0
+                        JOIN
+                            CapsPay.Hg_Contract        cont WITH (NOLOCK)
+                                ON cont.Contract_Id = tcg.Contract_Id
+                                   AND cont.Is_Deleted = 0
+                    WHERE
+                            ISNULL(cont.Is_Home_Plan, 0) = 1
+                            AND ps.Is_Deleted = 0;
 
 
         SELECT
@@ -78,8 +78,9 @@ AS
                 FROM
                     CapsPay.Home_Plan_Contract_Paid_Employees hpcpe
                 WHERE
-                    hpcpe.Eor_Employee_Id = r.Eor_Employee_Id
-                    AND hpcpe.Union_Local_Id = r.Union_Local_Id
+                    hpcpe.Eor_Employee_Id = r.eorEmployeeId
+                    AND hpcpe.Union_Local_Id = r.unionLocalId
                     AND hpcpe.Is_Deleted = 0
             );
+
     END;
