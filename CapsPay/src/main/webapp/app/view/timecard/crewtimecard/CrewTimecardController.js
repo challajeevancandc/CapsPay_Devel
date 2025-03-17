@@ -1751,6 +1751,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					}
 					me.lookupReference('textIdReference').setValue(crewTimecardDetail.textId);
 					me.updateFPSProjectInfo();
+					me.isClientProdJobNumSetupExists = crewTimecardDetail.isClientProdJobNumSetupExists;
 				}
 			}
 		});
