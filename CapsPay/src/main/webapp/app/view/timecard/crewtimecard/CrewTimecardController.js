@@ -32,6 +32,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	retainColumns: false,
 	retainTimesForNextTimecard : 0,
 	inputNextTimecard : 0,
+	isClientProdJobNumSetupExists : 0,
 
 	onCrewTimeCardRender : function(field) {
 		var me = this;
@@ -1799,6 +1800,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							me.crewTimecardData = crewTimecardData;
 							// load crew timecard
 							me.loadTimecard(crewTimecardData, 'Read');
+							me.isClientProdJobNumSetupExists = crewTimecardData.isClientProdJobNumSetupExists;
 						}
 					}
 				});
@@ -1830,6 +1832,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							  me.crewTimecardData = crewTimecardData;
 							  // load crew timecard
                               me.loadTimecard(crewTimecardData, 'Read');
+							  me.isClientProdJobNumSetupExists = crewTimecardData.isClientProdJobNumSetupExists;
 						  }
 					  }
 				  });
@@ -1872,6 +1875,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						me.crewTimecardData = crewTimecardData;
 						// load crew timecard
 						me.loadTimecard(crewTimecardData, 'Read');
+						me.isClientProdJobNumSetupExists = crewTimecardData.isClientProdJobNumSetupExists;
 					}
 
 				}
@@ -5826,6 +5830,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			expenseView = Ext.create('CapsPay.view.timecard.expense.Expense');
 			var expenseViewController = expenseView.getController();
 			expenseViewController.crewTimecardController = me;
+			expenseViewController.isClientProdJobNumSetupExists = me.isClientProdJobNumSetupExists;
+			expenseView.show();
 			expenseViewController.timecardHeaderId = me.crewTimecardData.timecardHeaderId;
 			expenseViewController.contractId = me.crewTimecardData.contractId;
 			// expenseViewController.employeeGross = me.crewTimecardData.totalEmployeeGross
@@ -6271,6 +6277,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						Ext.apply(me.crewTimecardData, timecardHeaderData);
 						// load crew timecard
 						me.loadHeaderDetail(me.crewTimecardData, 'Read');
+						me.isClientProdJobNumSetupExists  = crewTimecardData.isClientProdJobNumSetupExists;
 					}
 
 				}
