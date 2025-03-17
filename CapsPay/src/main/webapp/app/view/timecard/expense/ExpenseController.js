@@ -23,6 +23,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		var me = this;
 		if (!Helper.isInternalUser() || me.isClientProdJobNumSetupExists != 1) {
 			me.lookupReference('clientProdjobNumberCombo').hide();
+			me.lookupReference('timecardExpenseGrid').columns[9].hide();
 			me.lookupReference('timecardExpenseGrid').columnManager.headerCt.enableColumnHide = false;
 		} else {
 			me.lookupReference('clientProdjobNumberCombo').show();
