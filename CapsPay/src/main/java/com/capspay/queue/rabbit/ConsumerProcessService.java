@@ -598,6 +598,7 @@ public class ConsumerProcessService {
 							homePlanContractPaidEmployees.setContractId(homePlanContractPaidEmployeesDto.getContractId());
 							homePlanContractPaidEmployees.setCreatedBy(submitReportDataDto.getUpdatedBy());
 							homePlanContractPaidEmployees.setCreatedOn(createdOn);
+							homePlanContractPaidEmployees.setIsDeleted(0);
 							gtnCalculationService.saveHomePlanContractPaidEmployees(homePlanContractPaidEmployees);
 						}
 					}
