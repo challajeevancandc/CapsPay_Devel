@@ -6,31 +6,13 @@ import java.util.List;
 import java.util.Map;
 
 import com.capspay.dto.eor.InvoiceGroupDto;
-import com.capspay.dto.gtn.AdjustmentDto;
-import com.capspay.dto.gtn.CompableGrossDto;
-import com.capspay.dto.gtn.GtnBatchInfoDto;
-import com.capspay.dto.gtn.GtnCalculatedTaxData;
-import com.capspay.dto.gtn.GtnCheckPrintingDto;
-import com.capspay.dto.gtn.GtnEmployeePaymentDto;
-import com.capspay.dto.gtn.GtnFcrData;
-import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
-import com.capspay.dto.gtn.GtnGarnishmentDto;
-import com.capspay.dto.gtn.GtnGarnishmentRecoupDto;
-import com.capspay.dto.gtn.GtnGarnishmentWorkPeriod;
-import com.capspay.dto.gtn.GtnGrossData;
-import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
-import com.capspay.dto.gtn.GtnOhioJeddDto;
-import com.capspay.dto.gtn.GtnPaymentDto;
-import com.capspay.dto.gtn.GtnReissuePaymentDto;
-import com.capspay.dto.gtn.GtnStateW4Dto;
-import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
-import com.capspay.dto.gtn.TaxOverrideAmountDto;
-import com.capspay.dto.gtn.TaxableGrossDto;
+import com.capspay.dto.gtn.*;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.dto.reports.ReportAuditDto;
 import com.capspay.dto.reports.SubmitReportAuditDto;
 import com.capspay.dto.setup.InvoiceDataVO;
 import com.capspay.dto.timecard.DeductionDto;
+import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 
 public interface GtnCalculationService {
 
@@ -181,4 +163,8 @@ public interface GtnCalculationService {
 	List<TaxOverrideAmountDto> getTaxOverrideAmountList(Long invoiceGroupId);
 	
 	List<GtnCalculatedTaxData> taxOverrideChanges (GtnGrossData gtnData, Long invoiceGroupId);
+
+	void saveHomePlanContractPaidEmployees(HomePlanContractPaidEmployees homePlanContractPaidEmployees) throws Exception;
+
+	List<HomePlanContractPaidEmployeesDto> getHomePlanContractPaidEmployeesByInvoiceGroupId(String invoiceGroupIds) throws Exception;
 }

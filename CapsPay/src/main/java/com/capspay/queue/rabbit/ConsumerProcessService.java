@@ -6,6 +6,8 @@ import static com.capspay.utils.GtnConstants.PROCESSED;
 import static com.capspay.utils.GtnConstants.RUNNING;
 
 import java.io.File;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.util.*;
 
 import java.util.concurrent.CompletableFuture;
@@ -25,11 +27,13 @@ import com.capspay.dto.client.ClientCoordinatorDto;
 import com.capspay.dto.common.ExternalRequestDto;
 import com.capspay.dto.eor.*;
 import com.capspay.dto.gtn.FileAttachmentDto;
+import com.capspay.dto.gtn.HomePlanContractPaidEmployeesDto;
 import com.capspay.dto.reports.ReportAuditDto;
 import com.capspay.dto.reports.ReportParamSubmitReport;
 import com.capspay.dto.reports.ReportParamsDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
+import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.model.projects.PayrollInput;
 import com.capspay.service.eor.EmployeeOnboardingService;
@@ -582,6 +586,25 @@ public class ConsumerProcessService {
 			}  else if(type.equals(ApplicationConstants.QUEUE_TYPE_SUBMIT_REPORT)) {
 				SubmitReportDataDto submitReportDataDto = mapper.readValue(messageData, SubmitReportDataDto.class);
 				invoiceGroupIdsSubmitRpt = submitReportDataDto.getInvoiceGroupIds();
+				List<HomePlanContractPaidEmployeesDto> homePlanContractPaidEmployeesList = new ArrayList<HomePlanContractPaidEmployeesDto>();
+				homePlanContractPaidEmployeesList = gtnCalculationService.getHomePlanContractPaidEmployeesByInvoiceGroupId(invoiceGroupIdsSubmitRpt);
+					if(homePlanContractPaidEmployeesList.size() > 0) {
+						Date currentTimestamp = new Date();
+						DateFormat df = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss");
+						String createdOn = df.format(currentTimestamp);
+
+						for(HomePlanContractPaidEmployeesDto homePlanContractPaidEmployeesDto: homePlanContractPaidEmployeesList) {
+							HomePlanContractPaidEmployees homePlanContractPaidEmployees = new HomePlanContractPaidEmployees();
+							homePlanContractPaidEmployees.setEorEmployeeId(homePlanContractPaidEmployeesDto.getEorEmployeeId());
+							homePlanContractPaidEmployees.setUnionLocalId(homePlanContractPaidEmployeesDto.getUnionLocalId());
+							homePlanContractPaidEmployees.setContractId(homePlanContractPaidEmployeesDto.getContractId());
+							homePlanContractPaidEmployees.setCreatedBy(submitReportDataDto.getUpdatedBy());
+							homePlanContractPaidEmployees.setCreatedOn(createdOn);
+							homePlanContractPaidEmployees.setIsDeleted(0);
+							gtnCalculationService.saveHomePlanContractPaidEmployees(homePlanContractPaidEmployees);
+						}
+					}
+
 				Thread.sleep(120_000);
 				List<InvoiceGroupDataDto> wiredDeductionInvGroudps = invoiceDao.getInvoicegroupForWiredDeductions(submitReportDataDto.getInvoiceGroupIds());
 				commonDao.saveAPILog(methodName, "SubmitReportQueue", "Process Started for Submit report ", submitReportDataDto.getUpdatedBy().toString());
