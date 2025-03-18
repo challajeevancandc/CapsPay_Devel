@@ -8,6 +8,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 public abstract class EventProducer<T> {
 
@@ -32,7 +33,7 @@ public abstract class EventProducer<T> {
         String eventKey = eventKeyGenerator.buildEventKey(dto);
         try {
             String serializedEvent = objectMapper.writeValueAsString(event);
-            producer.sendMessage(eventKey, serializedEvent, topic);
+            CompletableFuture.runAsync(() -> producer.sendMessage(eventKey, serializedEvent, topic));
         } catch (Exception e) {
             logger.error("Notifications exception in Class : {} and Method : {} : {}", e.getStackTrace()[1].getClassName(), e.getStackTrace()[1].getMethodName(), e.getMessage());
         }
