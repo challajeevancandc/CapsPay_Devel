@@ -60,7 +60,7 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 		try {
 			Map<Integer, LocationDto> locationMap = new LinkedHashMap<>();
 			List<LocationDto> locationDtos = new ArrayList<LocationDto>();
-			if(redisService.isRedisConnected()) {
+			if(false) {
 				locationMap = redisService.getCachedEntity("locations", LocationDto.class);
 				if (locationMap != null && !locationMap.isEmpty()) {
 					locationDtos = locationMap.values().stream()
@@ -79,7 +79,7 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 		    }else{
 				locationDtos = locationDao.getAllLocationDetails();
 					commonDao.saveAPILog(methodName, "fetchLocations", "Unable to fetch data from Redis, data fetched from Database", "");
-				if(redisService.isRedisConnected()) {
+				if(false) {
 					locationMap = locationDtos.stream()
 							.collect(Collectors.toMap(LocationDto::getLocationId, e -> e));
 					redisService.addEntityInCache("locations", locationMap);
