@@ -496,10 +496,10 @@ AS
                             END;
 
                          UPDATE i9
-						 SET PayloadReceived   = PRI.Created_On
+						 SET PayloadReceived   = pinp.Created_On
 						 FROM #i9  i9 
-                         INNER JOIN CapsPay.Payroll_Input PRI  
-                         ON i9.PayrollInputId  = pri.Payroll_Input_Id
+                         INNER JOIN CapsPay.Payroll_Input pinp  
+                         ON i9.PayrollInputId  = pinp.Payroll_Input_Id
 
                         IF @P_Payload_Type != 1
                             BEGIN
@@ -717,10 +717,10 @@ AS
                             END;
 
 						UPDATE w4
-						SET PayloadReceived   = PRI.Created_On
+						SET PayloadReceived   = pinp.Created_On
 						FROM #w4  w4 
-                        INNER JOIN CapsPay.Payroll_Input PRI  
-                        ON w4.PayrollInputId  = pri.Payroll_Input_Id
+                        INNER JOIN CapsPay.Payroll_Input pinp  
+                        ON w4.PayrollInputId  = pinp.Payroll_Input_Id
 
                         IF @P_Payload_Type != 1
                             BEGIN
@@ -943,10 +943,10 @@ AS
                             END;
 
 					     UPDATE w9
-						 SET PayloadReceived   = PRI.Created_On
+						 SET PayloadReceived   = pinp.Created_On
 						 FROM #w9  w9 
-                         INNER JOIN CapsPay.Payroll_Input PRI  
-                         ON w9.PayrollInputId  = pri.Payroll_Input_Id
+                         INNER JOIN CapsPay.Payroll_Input pinp  
+                         ON w9.PayrollInputId  = pinp.Payroll_Input_Id
 
                         IF @P_Payload_Type != 1
                             BEGIN
@@ -1132,8 +1132,10 @@ AS
                             END;
 
 							UPDATE dd
-						 SET PayloadReceived   = PRI.Created_On
-						 FROM #dd  dd INNER JOIN CapsPay.Payroll_Input PRI  ON dd.PayrollInputId  = pri.Payroll_Input_Id
+						 SET PayloadReceived   = pinp.Created_On
+						 FROM #dd  dd 
+						 INNER JOIN CapsPay.Payroll_Input pinp  
+						 ON dd.PayrollInputId  = pinp.Payroll_Input_Id
 
                         IF @P_Payload_Type != 1
                             BEGIN
@@ -1257,8 +1259,10 @@ AS
 							END;
 						
 						UPDATE ubs
-						 SET PayloadReceived   = PRI.Created_On
-						 FROM #Update_Batch_Status  ubs INNER JOIN CapsPay.Payroll_Input PRI  ON ubs.PayrollInputId  = pri.Payroll_Input_Id
+						 SET PayloadReceived   = pinp.Created_On
+						 FROM #Update_Batch_Status  ubs 
+						 INNER JOIN CapsPay.Payroll_Input pinp  
+						 ON ubs.PayrollInputId  = pinp.Payroll_Input_Id
 
 						IF @P_Payload_Type != 1
 							BEGIN
