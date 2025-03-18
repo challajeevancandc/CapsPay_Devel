@@ -3,9 +3,9 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
-	<property name="ireport.zoom" value="3.0"/>
-	<property name="ireport.x" value="656"/>
-	<property name="ireport.y" value="1132"/>
+	<property name="ireport.zoom" value="1.5"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="204"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -994,7 +994,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 			</subreport>
 			<subreport>
 				<reportElement uuid="3e119529-f795-4e18-a4ea-9c9c7ec6b07b" x="0" y="161" width="572" height="20">
-					<printWhenExpression><![CDATA[$P{pReportId} == 5]]></printWhenExpression>
+					<printWhenExpression><![CDATA[$P{pReportId} == 5 ||$P{pReportId} == 8]]></printWhenExpression>
 				</reportElement>
 				<subreportParameter name="idpay_sheet">
 					<subreportParameterExpression><![CDATA[$F{idpay_sheet}]]></subreportParameterExpression>
