@@ -133,6 +133,7 @@ public class PayrollModificationsNotifierDaoImpl implements PayrollModifications
                 if (payrolModifySouceDetails != null && payrolModifySouceDetails.size() > 0) {
                     payrolModifySouceDetails.put("action", payrolModifyDetails.get("action"));
                     payrollModificationsNotifierService.sendtoNotifierApi(payrolModifySouceDetails);
+                    //TODO: to check with mohammed
                     payrollModificationsNotifierController.sendtoNotifierKafka(payrolModifySouceDetails);
                     commonDao.saveAPILog("payrollModificationsNotifier ", "Notification sent to API", "PayrollNotifications Sent to API for "+payrolModifySouceDetails.get("action")+" - "+payrolModifySouceDetails.get("entity"), payrolModifySouceDetails.get("payrollUserId")+"");
                 }
