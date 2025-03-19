@@ -12,6 +12,7 @@ import java.util.stream.Collectors;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.service.redis.RedisService;
 import com.capspay.utils.CommonUtil;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -60,8 +61,12 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 		try {
 			Map<Integer, LocationDto> locationMap = new LinkedHashMap<>();
 			List<LocationDto> locationDtos = new ArrayList<LocationDto>();
-			if(false) {
-				locationMap = redisService.getCachedEntity("locations", LocationDto.class);
+			if(redisService.isRedisConnected()) {
+				try {
+					locationMap = redisService.getCachedEntity("locations", LocationDto.class);
+				}catch(Exception e){
+					commonDao.saveAPILog(methodName, "Exception", "Exception while fetching the data from cache "+ ExceptionUtils.getStackTrace(e), "");
+				}
 				if (locationMap != null && !locationMap.isEmpty()) {
 					locationDtos = locationMap.values().stream()
 							.sorted(Comparator.comparing(LocationDto::getLocationCode)
@@ -208,8 +213,13 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 	@Override
 	public List<Map<String, Object>> getAllLocationsByParams(String filter, Integer rowCount, Integer startIndex) throws Exception {
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		Map<Integer, LocationDto> locationMap = null;
 		if(redisService.isRedisConnected()) {
-		Map<Integer, LocationDto> locationMap = redisService.getCachedEntity("locations", LocationDto.class);
+		try {
+			locationMap = redisService.getCachedEntity("locations", LocationDto.class);
+		}catch (Exception e) {
+			commonDao.saveAPILog(methodName, "Exception", "Exception while fetching the data from cache " + ExceptionUtils.getStackTrace(e), "");
+		}
 		List<LocationDto> filteredLocations;
 		String searchFilter = (filter == null || filter.trim().isEmpty()) ? null : filter.trim().toLowerCase();
 			List<Map<String, Object>> result = new ArrayList<>();
