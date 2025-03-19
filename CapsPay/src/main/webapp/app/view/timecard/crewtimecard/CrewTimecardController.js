@@ -7948,8 +7948,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var me = this
 		var grid = me.lookupReference('crewTimecardGrid').getSelectionModel().getSelection();
 		if (grid.length > 0) {
-			if (record == '' || record == null) {
-				for (var i = 0; i < grid.length; i++) {
+			for (var i = 0; i < grid.length; i++) {
+				if (record == null || record == '' || (combo.getSelectedRecord()!=null && grid[i].data.jobTitle != combo.getSelectedRecord().data.jobTitle )) {
 					grid[i].set('scaleOtRate', "");
 				}
 			}
