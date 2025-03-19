@@ -1515,7 +1515,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					}
 					Ext.Msg.show({
 						title: 'Error',
-						msg: 'Some other user has already modified the data for ' + invoiceGroupIds + '',
+						msg: 'Checks already printed for batch(es). Please refresh your screen',
 						buttons: Ext.Msg.OK,
 						fn: function (btn) {
 							if (btn === 'ok') {
