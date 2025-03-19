@@ -303,7 +303,7 @@ AS
                    FROM       Pay_sheet_pay_status ppv
                    INNER JOIN CapsPay.Ps_Payment pp ON ppv.pay_sheet_id = pp.pay_sheet_id
                                                        AND ppv.check_number = pp.check_number
-                WHERE  ppv.is_deleted=0
+                WHERE  pp.is_deleted=0
                    GROUP      BY
                     pp.pay_sheet_id,
                     ppv.check_number,
