@@ -106,12 +106,12 @@ AS
                             em.First_Name                                              AS firstName,
                             emptype.Employee_Type                                      AS employeeType,
                             vacemp.Hire_Date                                           AS hireDate,
-                            CONVERT(DECIMAL(18, 2), ROUND(vacemp.Worked_Hours, 2))     AS totalHours,
-                            CONVERT(DECIMAL(18, 2), ROUND(vacemp.Vacation_Accrued, 2)) AS vacationAccrued,
-                            CONVERT(DECIMAL(18, 2), ROUND(vacemp.Vacation_Taken, 2))   AS vacationTaken,
+                            CONVERT(DECIMAL(18, 2), vacemp.Worked_Hours)     AS totalHours,
+                            CONVERT(DECIMAL(18, 2), vacemp.Vacation_Accrued) AS vacationAccrued,
+                            CONVERT(DECIMAL(18, 2), vacemp.Vacation_Taken)   AS vacationTaken,
                             CONVERT(
                                        DECIMAL(18, 4),
-                                       ROUND(ISNULL(vacemp.Vacation_Accrued, 0.00) - ISNULL(vacemp.Vacation_Taken, 0.00), 2)
+                                       ISNULL(vacemp.Vacation_Accrued, 0.00) - ISNULL(vacemp.Vacation_Taken, 0.00)
                                    )                                                   AS TotalVacationAvailable,
                             CASE
                                 WHEN vacemp.Is_Eligible = 0
