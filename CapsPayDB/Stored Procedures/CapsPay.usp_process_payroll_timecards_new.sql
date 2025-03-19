@@ -3347,6 +3347,22 @@ JOIN CapsPay.Em_Project_Employee proj_emp
 			--           AND tcd.G_Date = tc.gridDate
 			--           AND tcd.Is_Deleted = 0
 			--WHERE tc.timecardHeaderId IS NOT NULL;
+			
+			update tcd1
+        SET tcd1.isHoliday=0
+        FROM #timecard_details tcd1
+			where NOT EXISTS
+			(select 1 
+			from #timecard_details tcd 
+			join CapsPay.Ax_Union_Holiday uh
+			on tcd.contractId=uh.contract_id
+			and tcd.unionLocalId=uh.union_local_id
+			and uh.is_deleted=0
+			  INNER JOIN CapsPay.Su_Holiday_Date hd
+                    ON hd.Holiday_Def_Id = uh.Holiday_Def_Id
+                       AND hd.Is_Deleted = 0
+					   AND tcd.isHoliday=1 
+					   WHERE tcd.gridDate=hd.holiday_date);
 
             INSERT INTO CapsPay.Tc_Timecard_Day
             (
