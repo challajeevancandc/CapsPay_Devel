@@ -292,6 +292,10 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 						{
 							deductionDto.setCalculatedDeduction(deductionDto.getCalculatedDeduction());
 						}
+						else if(deductionDto.getCapLifetimeAmount().compareTo(periodDeduction.add(deductionDto.getCalculatedDeduction())) == 0)
+						{
+							deductionDto.setCalculatedDeduction(deductionDto.getCalculatedDeduction());
+						}
 						else {
 							deductionDto.setCalculatedDeduction(BigDecimal.ZERO);
 							invoiceMessage.setSeverity(ApplicationConstants.WARNING);
