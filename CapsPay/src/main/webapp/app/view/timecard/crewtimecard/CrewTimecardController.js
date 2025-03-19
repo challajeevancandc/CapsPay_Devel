@@ -7948,11 +7948,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		}
 	},
 	onDayJobTitleSelect : function(combo, record) {
-		var me = this;
-		var grid=me.lookupReference('crewTimecardGrid').getSelectionModel().getSelection();
-		if(grid.length>0){
-			for(var i=0;i<grid.length;i++){
-				grid[i].set('scaleOtRate', "");
+		var me = this
+		var grid = me.lookupReference('crewTimecardGrid').getSelectionModel().getSelection();
+		if (grid.length > 0) {
+			if (record == '' || record == null) {
+				for (var i = 0; i < grid.length; i++) {
+					grid[i].set('scaleOtRate', "");
+				}
 			}
 		}
 	}
