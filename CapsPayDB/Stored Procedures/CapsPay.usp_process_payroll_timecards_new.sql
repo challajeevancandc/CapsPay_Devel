@@ -3348,7 +3348,7 @@ JOIN CapsPay.Em_Project_Employee proj_emp
 			--           AND tcd.Is_Deleted = 0
 			--WHERE tc.timecardHeaderId IS NOT NULL;
 			
-			update tcd1
+			/*update tcd1
         SET tcd1.isHoliday=0
         FROM #timecard_details tcd1
 			where NOT EXISTS
@@ -3362,7 +3362,7 @@ JOIN CapsPay.Em_Project_Employee proj_emp
                     ON hd.Holiday_Def_Id = uh.Holiday_Def_Id
                        AND hd.Is_Deleted = 0
 					   AND tcd.isHoliday=1 
-					   WHERE tcd.gridDate=hd.holiday_date);
+					   WHERE tcd.gridDate=hd.holiday_date);*/
 
             INSERT INTO CapsPay.Tc_Timecard_Day
             (
