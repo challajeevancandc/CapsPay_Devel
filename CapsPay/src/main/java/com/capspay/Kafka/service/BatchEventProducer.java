@@ -1,6 +1,6 @@
 package com.capspay.Kafka.service;
 
-import com.capspay.Kafka.generator.EventKeyGenerator;
+import com.capspay.Kafka.builder.EventKeyBuilder;
 import com.capspay.Kafka.mapper.EventMapper;
 import com.capspay.Kafka.producer.DataSyncProducer;
 import com.capspay.dto.projects.BatchDto;
@@ -11,11 +11,11 @@ import org.springframework.stereotype.Service;
 @Service
 public class BatchEventProducer extends EventProducer<BatchDto> {
 
-    public BatchEventProducer(EventKeyGenerator<BatchDto> eventKeyGenerator,
+    public BatchEventProducer(EventKeyBuilder<BatchDto> eventKeyBuilder,
                               EventMapper<BatchDto> eventMapper,
                               ObjectMapper objectMapper,
                               DataSyncProducer producer,
-                              @Value("${KAFKA_TOPIC:dev-capspay-kafka}") String topic) {
-        super(eventKeyGenerator, eventMapper, objectMapper, producer, topic);
+                              @Value("${BATCH_DATA_SYNC_KAFKA_TOPIC:dev-capspay-data-sync}") String topic) {
+        super(eventKeyBuilder, eventMapper, objectMapper, producer, topic);
     }
 }

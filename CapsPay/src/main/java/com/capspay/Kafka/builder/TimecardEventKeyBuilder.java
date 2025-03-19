@@ -1,11 +1,11 @@
-package com.capspay.Kafka.generator;
+package com.capspay.Kafka.builder;
 
 import com.capspay.Kafka.EventConstants;
 import com.capspay.dto.batch.TimecardDto;
 import org.springframework.stereotype.Component;
 
 @Component
-public class TimecardEventKeyGenerator implements EventKeyGenerator<TimecardDto> {
+public class TimecardEventKeyBuilder implements EventKeyBuilder<TimecardDto> {
 
     @Override
     public String buildEventKey(TimecardDto dto) {

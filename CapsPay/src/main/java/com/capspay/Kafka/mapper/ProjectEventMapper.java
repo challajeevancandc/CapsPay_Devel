@@ -14,9 +14,9 @@ public class ProjectEventMapper implements EventMapper<ProjectDto> {
     public Map<String, Object> buildEventMap(ProjectDto dto) {
         Map<String, Object> eventMap = new HashMap<>();
         eventMap.put(EventConstants.ENTITY_KEY, EventConstants.PROJECT_VALUE);
-        eventMap.put(EventConstants.PAYROLL_ID_KEY, dto.getProjectId());
-        eventMap.put(EventConstants.PAYROLL_USER_ID_KEY, dto.getUserId());
-        //eventMap.put(EventConstants.EXTERNAL_REFERENCE_ID_KEY)
+        eventMap.put(EventConstants.PROJECT_ID_KEY, dto.getProjectId());
+        eventMap.put(EventConstants.USER_ID_KEY, dto.getUserId());
+        eventMap.put(EventConstants.CLIENT_ID_KEY, dto.getClientId());
         return eventMap;
     }
 }

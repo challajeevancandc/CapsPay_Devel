@@ -4,6 +4,7 @@ import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.util.concurrent.ExecutionException;
@@ -20,8 +21,10 @@ public class DataSyncProducer {
         this.exponentialBackoffRetry = exponentialBackoffRetry;
     }
 
+    @Async
     public void sendMessage(String key, String value, String topic) {
         try {
+            logger.info("Sending message to topic {} with key {} and value {}", topic, key, value);
             exponentialBackoffRetry.retry(() -> {
                 try {
                     return kafkaTemplate.send(topic, key, value).get();
@@ -29,6 +32,7 @@ public class DataSyncProducer {
                     throw new RuntimeException(e);
                 }
             });
+            logger.info("Finished Sending message to topic {} with key {} and value {}", topic, key, value);
         } catch (Exception e) {
             logger.error("Exception while sending message: {}", ExceptionUtils.getStackTrace(e));
         }

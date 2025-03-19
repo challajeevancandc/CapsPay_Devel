@@ -1,5 +1,7 @@
 package com.capspay.Kafka.producer;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -8,6 +10,8 @@ import java.util.function.Supplier;
 
 @Component
 public class ExponentialBackoffRetry {
+
+    private static final Logger logger = LoggerFactory.getLogger(ExponentialBackoffRetry.class);
 
     private final int maxRetries;
     private final long initialDelayMillis;
@@ -40,7 +44,7 @@ public class ExponentialBackoffRetry {
                 long jitter = (long)(random.nextDouble() * currentDelay / 4);
                 long delayWithJitter = currentDelay + jitter;
 
-                System.out.println("Attempt " + attempts + " failed. Retrying in " + delayWithJitter + "ms");
+                logger.info("Attempt {} failed. Retrying in {}ms", attempts, delayWithJitter);
                 Thread.sleep(delayWithJitter);
                 currentDelay = Math.min(currentDelay * 2, maxDelayMillis);
             }
