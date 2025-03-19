@@ -123,7 +123,9 @@ BEGIN TRY
 		contract_type_id INT,
 		contract_id INT,
 		locationId INT,
-		dayLocationId INT
+		dayLocationId INT,
+		isHoliday BIT NOT NULL
+            DEFAULT ((0))
     );
 
     INSERT INTO #timecard_details
@@ -181,7 +183,8 @@ BEGIN TRY
         eorId,
 		isNdb,
         NDBTimeOut,
-        NDBTimeIn
+        NDBTimeIn,
+		isHoliday
 		 
     )
     SELECT DISTINCT
@@ -250,7 +253,8 @@ BEGIN TRY
            eorId,
 		   isNdb ,
            timecardDetailsNDBTimeOut ,
-           timecardDetailsNDBTimeIn
+           timecardDetailsNDBTimeIn,
+		   ISNULL(isHoliday,0) AS isHoliday
 			 
 									  
 								   
@@ -347,7 +351,8 @@ BEGIN TRY
             isWalkingMeal1 VARCHAR(3) '$.isWalkingMeal1',
 			isNdb BIT '$.isNdb',
             timecardDetailsNDBTimeOut DECIMAL(9, 2) '$.ndbOut',
-            timecardDetailsNDBTimeIn DECIMAL(9, 2) '$.ndbIn'
+            timecardDetailsNDBTimeIn DECIMAL(9, 2) '$.ndbIn',
+			isHoliday BIT '$.isHoliday'
         )
         CROSS APPLY
         OPENJSON(timecardDetailsOccupation)
@@ -645,7 +650,8 @@ JOIN #dayContractDetails cd ON cd.id = tc.id
 		contract_id,
 		CONVERT(BIT,0) AS isErrored,
 		CONVERT(VARCHAR(200),NULL) AS defaultMsgs,
-		dayScheduleOccupationId
+		dayScheduleOccupationId,
+		isHoliday
     INTO #timecardday
     FROM #timecard_details;						   
     --------------------------------------------VALIDATIONS BEGINS----------------------------------------------------------------------  
@@ -1577,6 +1583,7 @@ JOIN #dayContractDetails cd ON cd.id = tc.id
                 ON ws.WorkStatus = tc.workStatus
         WHERE timecardDayMsgs NOT LIKE '%Invalid workstatus%'
               AND ws.Statuscode IN ('HOLPAY','HOLNOPAY','HOL')
+			  AND ISNULL(tc.isHoliday,0)=0
               AND NOT EXISTS
         (
             SELECT DISTINCT

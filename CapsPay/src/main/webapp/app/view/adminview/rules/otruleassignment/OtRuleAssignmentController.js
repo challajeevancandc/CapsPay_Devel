@@ -358,11 +358,38 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentContro
 		formFieldValues.projectSpecialRule = me.lookupReference('projectSpecialRuleCmb').getRawValue();
 		formFieldValues.projectCategory = me.lookupReference('projectCategoryCmb').getRawValue();
 		if (me.currentForm.isValid() && me.isValidContent()) {
-			// update the record
-			if (formFieldValues.otRuleAssignmentId != null && formFieldValues.otRuleAssignmentId != '') {
-				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
-			} else { // new record saving
-				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
+			var contractNameCmb =  me.getStore('otRulesComboList');
+			var index = contractNameCmb.findExact('otRuleId', formFieldValues.otRuleId);
+
+			if (index !== -1) {
+				var contract = contractNameCmb.getAt(index);
+				if(contract.data.isActive === 0){
+					Ext.Msg.show({
+						title : 'Warning',
+						msg : 'Ot Rule is Inactive. Are you sure you want to Save/Update the record.',
+						buttons : Ext.Msg.YESNO,
+						icon : Ext.Msg.QUESTION,
+						fn : function(btn){
+							if (btn === 'yes'){
+								// update the record
+								if (formFieldValues.otRuleAssignmentId != null && formFieldValues.otRuleAssignmentId != '') {
+									me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+								} else { // new record saving
+									me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
+								}
+							}else{
+								return;
+							}
+						}
+					});
+				}else{
+					// update the record
+					if (formFieldValues.otRuleAssignmentId != null && formFieldValues.otRuleAssignmentId != '') {
+						me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+					} else { // new record saving
+						me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
+					}
+				}
 			}
 		}
 	},

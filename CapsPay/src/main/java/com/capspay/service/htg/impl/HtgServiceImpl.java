@@ -1037,11 +1037,11 @@ public class HtgServiceImpl implements HtgService
 					hoursWorked = hoursWorked.add(temp);
 					
 					// Load next OT rule grid details
-					otRuleMultiplier = otRuleDetailMultipliers.get(++i);
-					otRule.setCurrentIndicator(i);
+						otRuleMultiplier = otRuleDetailMultipliers.get(++i);
+						otRule.setCurrentIndicator(i);
 				} else if (hoursWorked.compareTo(otRuleMultiplier.getRuleHours()) >= 0 ) {
-					otRuleMultiplier = otRuleDetailMultipliers.get(++i);
-					otRule.setCurrentIndicator(i);
+						otRuleMultiplier = otRuleDetailMultipliers.get(++i);
+						otRule.setCurrentIndicator(i);
 				}
 			}
 		}

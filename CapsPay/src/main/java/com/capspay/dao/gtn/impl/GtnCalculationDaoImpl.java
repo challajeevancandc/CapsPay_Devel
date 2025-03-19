@@ -9,6 +9,9 @@ import java.util.Map;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import com.capspay.dto.eor.BatchCoverSheetDto;
+import com.capspay.dto.gtn.*;
+import com.capspay.model.gtn.*;
 import com.capspay.utils.DateUtil;
 import org.apache.commons.lang3.StringUtils;
 import org.mybatis.spring.SqlSessionTemplate;
@@ -22,44 +25,15 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dto.eor.EorEmployeePermanentAddressDto;
-import com.capspay.dto.gtn.AdjustmentDto;
-import com.capspay.dto.gtn.CompableGrossDto;
-import com.capspay.dto.gtn.GtnAddressDto;
-import com.capspay.dto.gtn.GtnBatchInfoDto;
-import com.capspay.dto.gtn.GtnEmployeePaymentDto;
-import com.capspay.dto.gtn.GtnFcrData;
-import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
-import com.capspay.dto.gtn.GtnFlatTaxDto;
-import com.capspay.dto.gtn.GtnGarnishmentCreditDto;
-import com.capspay.dto.gtn.GtnGarnishmentDto;
-import com.capspay.dto.gtn.GtnGarnishmentRecoupDto;
-import com.capspay.dto.gtn.GtnGarnishmentWorkPeriod;
-import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
-import com.capspay.dto.gtn.GtnOhioJeddDto;
-import com.capspay.dto.gtn.GtnPaymentDto;
-import com.capspay.dto.gtn.GtnPaymentTaxDto;
-import com.capspay.dto.gtn.GtnPsDeductionDto;
-import com.capspay.dto.gtn.GtnPsPaymentDto;
-import com.capspay.dto.gtn.GtnReissuePaymentDto;
-import com.capspay.dto.gtn.GtnStateW4Dto;
-import com.capspay.dto.gtn.GtnSutaRateDto;
-import com.capspay.dto.gtn.GtnTaxTypeDto;
-import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
-import com.capspay.dto.gtn.MtdLocalTaxLimitData;
-import com.capspay.dto.gtn.TaxOverrideAmountDto;
-import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.dto.timecard.DeductionDto;
 import com.capspay.model.eor.BillingTax;
 import com.capspay.model.eor.EorTax;
-import com.capspay.model.gtn.GarnishmentCredit;
-import com.capspay.model.gtn.GtnInvoiceLog;
-import com.capspay.model.gtn.InvoiceGroup;
-import com.capspay.model.gtn.Payment;
-import com.capspay.model.gtn.PsDeduction;
 import com.capspay.model.reports.ReportAudit;
 import com.capspay.model.reports.SubmitReportAudit;
 import com.capspay.utils.GtnConstants;
+
+import static java.lang.Long.parseLong;
 
 @Repository
 public class GtnCalculationDaoImpl implements GtnCalculationDao {
@@ -976,5 +950,18 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		sessionTemplate.selectOne("gtnCalculationSqlMap.calculateHandlingFeeByTimecard", invoiceGroupId);		
 	}
 
+	@Override
+	public void saveHomePlanContractPaidEmployees(HomePlanContractPaidEmployees homePlanContractPaidEmployees) throws Exception {
+		logger.info("GtnCalculationDaoImpl -> saveHomePlanContractPaidEmployees eor employee id "+homePlanContractPaidEmployees.getEorEmployeeId()+" union local id "+homePlanContractPaidEmployees.getUnionLocalId());
+		entityManager.persist(homePlanContractPaidEmployees);
+		entityManager.flush();
+	}
+
+	@Override
+	public List<HomePlanContractPaidEmployeesDto> getHomePlanContractPaidEmployeesByInvoiceGroupId(String invoiceGroupIds) throws Exception {
+		List<HomePlanContractPaidEmployeesDto> homePlanContractPaidEmployeesDto = new ArrayList<HomePlanContractPaidEmployeesDto>();
+		homePlanContractPaidEmployeesDto = sessionTemplate.selectList("gtnCalculationSqlMap.getHomePlanContractPaidEmployeesByInvoiceGroupId", invoiceGroupIds);
+		return homePlanContractPaidEmployeesDto;
+	}
 }
 
