@@ -21,11 +21,14 @@ import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.eor.InvoiceGroupDataDto;
+import com.capspay.dto.eor.InvoiceGroupStatusDto;
 import com.capspay.dto.eor.SubmitReportDataDto;
+import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.reports.ReportParamSubmitReport;
 import com.capspay.dto.timecard.TimecardPaidGrossHeaderDto;
 import com.capspay.queue.CommonProducer;
 import com.capspay.queue.Priority;
+import com.capspay.service.eor.PreInvoiceAuditService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -110,6 +113,9 @@ public class InvoiceController extends ErrorHandlingController {
 
 	@Autowired
 	CommonDao commonDao;
+
+	@Autowired
+	PreInvoiceAuditService preInvoiceAuditService;
 	
 	@RequestMapping(value = "/invoiceController/getInvoiceList", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
@@ -135,8 +141,28 @@ public class InvoiceController extends ErrorHandlingController {
 	public Integer unFinalizeInvoice(@RequestBody List<UnfinalizeInvoiceDto> unfinalizeInvoiceList, boolean isAdmin) throws Exception {
 		logger.info("InvoiceController -> unFinalizeInvoice");
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		List<String> invoiceGroupIdsChk = new ArrayList<String>();
 		unfinalizeInvoiceList = encodeClassList( new TypeReference<List<UnfinalizeInvoiceDto>>() {}, unfinalizeInvoiceList);
 		Integer result =0;
+		String errorMessage = "";
+		int invoiceGroupHasConcurrencyIssues = 0;
+		for (UnfinalizeInvoiceDto unfinalizeInvoiceDto : unfinalizeInvoiceList) {
+			List<InvoiceGroupStatusDto> invoiceStatuses = preInvoiceAuditService.checkForPrintCheckStatus(unfinalizeInvoiceDto.getInvoiceGroupId().toString());
+			List<InvoiceGroupStatusDto> savedInvoiceGroups =
+					invoiceStatuses.stream().
+							filter(invoiceStatus -> invoiceStatus.getIsCheckPrinted() == 1 && invoiceStatus.getIsFinalized() == 1)
+							.collect(Collectors.toList());
+			if (savedInvoiceGroups.size() > 0 && "Processed".equalsIgnoreCase(unfinalizeInvoiceDto.getInvoiceGroupStatus())) {
+				errorMessage = "Invoice Group " + unfinalizeInvoiceDto.getInvoiceGroupId() + " has status Processed-CP(H), Refreshing the screen";
+				invoiceGroupHasConcurrencyIssues = 1;
+				break;
+			}
+		}
+
+		if (invoiceGroupHasConcurrencyIssues == 1) {
+			throw new Exception(errorMessage);
+		}
+
 		result = invoiceService.unFinalizeInvoice(unfinalizeInvoiceList, isAdmin);
 
 		//Unconsolidating Pension Only Batches

@@ -911,7 +911,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			unfinalizeList.userId = Helper.getLoginUserId();
 			unfinalizeList.isExecutivePay = selectedRecord[i].get('isExecutivePay');
 			unfinalizeList.batchType = selectedRecord[i].get('batchType');
-			
+			unfinalizeList.invoiceGroupStatus = selectedRecord[i].get('invoiceGroupStatus');
 			if (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == "RUNNING" || selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == "QUEUE") {
 				Helper.showMessage('', "Invoice Group status is " +selectedRecord[i].get('invoiceGroupStatus')+ " and unable to unfinalize.", btn, Ext.Msg.ALERT);
 				return;
@@ -1007,6 +1007,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			failure : function(response) {
 				if (response.responseText) {
 					Ext.Msg.alert('Error', response.responseText);
+					me.onRefreshBtnClick();
 				}
 			}
 		});
