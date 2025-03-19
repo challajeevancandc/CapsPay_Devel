@@ -280,6 +280,8 @@ public class PayrollInputCrewTimecardDto {
         private int isWalkingMeal1 = 0; // Walking
         private int isWalkingMeal2 = 0;
 
+        private Integer isHoliday=0;
+
         public TimecardDetailsDto() {
         }
 
@@ -602,6 +604,14 @@ public class PayrollInputCrewTimecardDto {
 
         public void setIsWalkingMeal2(int isWalkingMeal2) {
             this.isWalkingMeal2 = isWalkingMeal2;
+        }
+
+        public Integer getIsHoliday() {
+            return isHoliday;
+        }
+
+        public void setIsHoliday(Integer isHoliday) {
+            this.isHoliday = isHoliday;
         }
     }
 
