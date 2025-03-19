@@ -963,5 +963,14 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		homePlanContractPaidEmployeesDto = sessionTemplate.selectList("gtnCalculationSqlMap.getHomePlanContractPaidEmployeesByInvoiceGroupId", invoiceGroupIds);
 		return homePlanContractPaidEmployeesDto;
 	}
+
+	@Override
+	public List<GtnFcrBCRData> getBillingFcrBCRList(Long invoiceGroupId, String payDate) {
+		logger.info("GtnCalculationDaoImpl -> getBillingFcrBCRList");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("payDate", payDate);
+		return sessionTemplate.selectList("gtnCalculationSqlMap.getBillingFcrBCRList", params);
+	}
 }
 

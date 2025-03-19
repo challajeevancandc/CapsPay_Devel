@@ -212,4 +212,6 @@ public interface GtnCalculationDao {
 	void saveHomePlanContractPaidEmployees(HomePlanContractPaidEmployees homePlanContractPaidEmployees) throws Exception;
 
 	public List<HomePlanContractPaidEmployeesDto> getHomePlanContractPaidEmployeesByInvoiceGroupId(String invoiceGroupIds) throws Exception;
+
+	List<GtnFcrBCRData> getBillingFcrBCRList(Long invoiceGroupId, String payDate);
 }

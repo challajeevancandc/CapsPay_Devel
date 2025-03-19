@@ -353,6 +353,8 @@ public class GtnGrossData implements Serializable {
 	private BigDecimal handlingFee = BigDecimal.ZERO;
 	
 	private List<TaxOverrideAmountDto> taxOverrideAmountList = new ArrayList<TaxOverrideAmountDto>();
+
+	List<GtnFcrBCRData> fcrBCRList = new ArrayList<GtnFcrBCRData>();
 	
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
@@ -2265,5 +2267,13 @@ public class GtnGrossData implements Serializable {
 
 	public void setTaxOverrideAmountList(List<TaxOverrideAmountDto> taxOverrideAmountList) {
 		this.taxOverrideAmountList = taxOverrideAmountList;
+	}
+
+	public List<GtnFcrBCRData> getFcrBCRList() {
+		return fcrBCRList;
+	}
+
+	public void setFcrBCRList(List<GtnFcrBCRData> fcrBCRList) {
+		this.fcrBCRList = fcrBCRList;
 	}
 }

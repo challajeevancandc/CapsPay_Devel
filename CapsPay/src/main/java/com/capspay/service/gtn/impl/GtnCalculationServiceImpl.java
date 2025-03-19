@@ -1493,4 +1493,10 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 			throw e;
 		}
 	}
+
+	@Override
+	public List<GtnFcrBCRData> getBillingFcrBCRList(Long invoiceGroupId, String payDate) {
+		logger.info("getBillingFcrBCRList - Started");
+		return gtnCalculationDao.getBillingFcrBCRList(invoiceGroupId, payDate);
+	}
 }

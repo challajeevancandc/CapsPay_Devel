@@ -8,6 +8,7 @@ import java.util.stream.Collectors;
 
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.gtn.InvoiceMessageDao;
+import com.capspay.dto.gtn.*;
 import com.capspay.model.gtn.InvoiceMessage;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -19,16 +20,6 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.gtn.GtnCalculationDao;
-import com.capspay.dto.gtn.GtnCalculatedTaxData;
-import com.capspay.dto.gtn.GtnDeductionDto;
-import com.capspay.dto.gtn.GtnFcrData;
-import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
-import com.capspay.dto.gtn.GtnGrossData;
-import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
-import com.capspay.dto.gtn.GtnStateW4Dto;
-import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
-import com.capspay.dto.gtn.MtdLocalTaxLimitData;
-import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.service.gtn.GtnBillingTaxService;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.symmetry.SymmetryTaxCalculationService;
@@ -88,7 +79,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 			Long prevTimecardHeaderId = 0L;
 			
 			List<GtnFcrData> billingFcrList = gtnCalculationService.getBillingFcrList(invoiceGroupId, payDate);
-			
+			List<GtnFcrBCRData> billingFcrBCRList = gtnCalculationService.getBillingFcrBCRList(invoiceGroupId, payDate);
 			// Load Taxable gross list
 			List<TaxableGrossDto> grossList = gtnCalculationService.getTaxableGrossList(invoiceGroupId, type);
 			
@@ -159,7 +150,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 					gtnData.setNonSymmetryTaxes(billingNonSymmetryTaxList);
 					
 					gtnData.setFcrList(billingFcrList);
-					
+					gtnData.setFcrBCRList(billingFcrBCRList);
 					grossRow.setEorId(eorId);
 					int previousEorEmployeeId = grossRow.getEorEmployeeId();
 					gtnData.setInvoiceGroupId(invoiceGroupId);

@@ -18,22 +18,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.capspay.dto.gtn.*;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.capspay.dto.gtn.AdjustmentDto;
-import com.capspay.dto.gtn.GtnCalculatedTaxData;
-import com.capspay.dto.gtn.GtnEmployeePaymentDto;
-import com.capspay.dto.gtn.GtnFcrData;
-import com.capspay.dto.gtn.GtnGrossData;
-import com.capspay.dto.gtn.GtnGrossDataDetail;
-import com.capspay.dto.gtn.GtnGrossYtdData;
-import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
-import com.capspay.dto.gtn.GtnStateGrossDataDetails;
-import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
-import com.capspay.dto.gtn.MtdLocalTaxLimitData;
-import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.GtnConstants;
 import com.symmetry.ste.CalcMethod;
@@ -1752,7 +1741,6 @@ public class GtnServiceHelper {
 		return BigDecimal.ZERO;
 	}
 	
-	
 	public static BigDecimal getSutaRate(GtnGrossData gtnData, String sutaState) {
 		if (gtnData.getSutaRates().containsKey(sutaState)) {
 			return gtnData.getSutaRates().get(sutaState);
@@ -1785,7 +1773,9 @@ public class GtnServiceHelper {
 			taxRate = gtnData.getFutaRate().multiply(new BigDecimal("100"));
 		} else if (taxId.endsWith("-000-0000-ER_FUTA-SUP")) {
 			taxRate = getFcrRate(gtnData, taxId.substring(0, 2)).multiply(new BigDecimal("100"));
-		} else if (taxId.endsWith("-000-0000-ER_SUTA-000")) {
+		} else if (taxId.endsWith("-000-0000-ER_FUTA-SUP-BCR")) {
+			taxRate = getFcrBCRRate(gtnData, taxId.substring(0, 2)).multiply(new BigDecimal("100"));
+		}else if (taxId.endsWith("-000-0000-ER_SUTA-000")) {
 			taxRate = getSutaRate(gtnData, taxId.substring(0, 2)).multiply(new BigDecimal("100"));
 		} else if ((taxId.endsWith("-000-0000-FIT-000") || taxId.endsWith("-000-0000-SIT-000")) &&  payType.equals("SUPPLEMENTAL")) {
 
@@ -2246,5 +2236,15 @@ public class GtnServiceHelper {
 		
 		logger.info("saveToPaymentDto - Completed");
 		return employeePayment;
+	}
+
+	public static BigDecimal getFcrBCRRate(GtnGrossData gtnData, String state) {
+		List<GtnFcrBCRData> fcrBCRList = gtnData.getFcrBCRList();
+		for (GtnFcrBCRData gtnFcrBCRData : fcrBCRList) {
+			if (state.equals(gtnFcrBCRData.getState())) {
+				return gtnFcrBCRData.getRateFcrBCR();
+			}
+		}
+		return BigDecimal.ZERO;
 	}
 }
