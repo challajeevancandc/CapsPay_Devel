@@ -34,6 +34,16 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 		fieldLabel : 'UpdateCount',
 		hidden : true,
 		name : 'updateCount'
+	}, {
+		xtype : 'customtextfield',
+		fieldLabel : 'Estimated Wrap Date',
+		hidden : true,
+		name : 'estimatedWrapDate'
+	},{
+		xtype : 'customtextfield',
+		fieldLabel : 'Start Date',
+		hidden : true,
+		name : 'startDate'
 	},
 	/* end */
 	{
