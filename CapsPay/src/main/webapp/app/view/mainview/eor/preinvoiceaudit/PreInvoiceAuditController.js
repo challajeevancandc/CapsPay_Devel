@@ -581,7 +581,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						var result = Ext.decode(response.responseText);
 						var batchId = Helper.getBatchId();
 						if (result.isFinalized == -2) {
-							msg = "Batch " + batchId + " is already Finalized, Cannot be Unconsolidate";
+							msg = "Batch " + batchId + " is already Finalized, Cannot be Unconsolidated";
 							Ext.Msg.show({
 								title : 'Warning',
 								msg : msg,
