@@ -5826,12 +5826,23 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	},
 	onReimbursementsBtnClick : function(btn) {
 		var me = this;
+		var timecardDayDataList = [];
+		var workedDates = [];
 		try {
 			var expenseView = null;
 			expenseView = Ext.create('CapsPay.view.timecard.expense.Expense');
 			var expenseViewController = expenseView.getController();
 			expenseViewController.crewTimecardController = me;
 			expenseViewController.isClientProdJobNumSetupExists = me.isClientProdJobNumSetupExists;
+			var timecardDayDataList = me.getStore('timecardDayList');
+			for (var i = 0; i < timecardDayDataList.getCount(); i++ ) {
+				var timecardDayRecord = timecardDayDataList.getAt(i);
+				if ((timecardDayRecord.get('workStatusDescription')  && timecardDayRecord.get('workStatusDescription').length > 0)
+					|| (timecardDayRecord.get('timeOut') != null && timecardDayRecord.get('timeOut') != "" && me.getFloatValue(timecardDayRecord.get('timeOut')) != 0)) {
+					workedDates.push(timecardDayRecord.get('gridDate'));
+				}
+			}
+			expenseViewController.workDates = workedDates;
 			expenseView.show();
 			expenseViewController.timecardHeaderId = me.crewTimecardData.timecardHeaderId;
 			expenseViewController.contractId = me.crewTimecardData.contractId;
