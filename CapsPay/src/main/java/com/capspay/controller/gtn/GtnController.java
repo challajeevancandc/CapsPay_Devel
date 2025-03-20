@@ -1360,6 +1360,7 @@ public class GtnController  extends ErrorHandlingController {
 							filter(invoiceStatus -> invoiceStatus.getIsCheckPrinted() == 1 || invoiceStatus.getIsFinalized() != 1)
 							.collect(Collectors.toList());
 
+
 			if (savedInvoiceGroups.size() > 0) {
 				erroredinvGroupNums = savedInvoiceGroups.stream().map(savedInvoiceGroup -> savedInvoiceGroup.getInvoiceGroupId().toString()).collect(Collectors.toList());
 				return erroredinvGroupNums;
