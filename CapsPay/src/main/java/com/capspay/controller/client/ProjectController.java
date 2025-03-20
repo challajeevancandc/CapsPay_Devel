@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
+import com.capspay.Kafka.service.ProjectEventProducer;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import javax.annotation.Nullable;
 
@@ -79,6 +80,9 @@ public class ProjectController extends ErrorHandlingController {
 
 	@Autowired(required=true)
 	CreateOrgServiceV2 createOrgServiceV2;
+
+	@Autowired
+	ProjectEventProducer projectEventProducer;
 
 	@RequestMapping(value = "/projectController/getProjectHeaderComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
@@ -188,6 +192,8 @@ public class ProjectController extends ErrorHandlingController {
 						logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 					}
 				});
+				//TODO: one of these needs to be removed
+				projectEventProducer.sendEvent(projectDto);
 			}
 			if(projectDto.getDeleted() != 1) {
 				projectDto = projectService.onboardProjectToStudioPlus(projectDto, isNewProject);

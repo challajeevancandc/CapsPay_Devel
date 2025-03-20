@@ -628,6 +628,19 @@ public class TimecardController extends ErrorHandlingController {
 		}
 		computeBatchDto.setResponseList(getTimecardsList(batchId, lastName, isShowFlagged, isShowErrored, isShowNotes,
 				startIndex, sortColumn, sortOrder, isClientUser, pageSize, null));
+		for (TimecardDto timecardDto : computeBatchDto.getResponseList().getData()) {
+			Map<String, Object> input = new HashMap<String, Object>();
+			input.put("timecardHeaderId", timecardDto.getTimecardHeaderId());
+			input.put("action", "Update");
+			CompletableFuture.runAsync(() -> {
+				try {
+					payrollModificationsNotifierDao.payrollModificationsNotifier(input);
+				} catch (Exception e) {
+					logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
+				}
+			});
+		}
+		//TODO: one of these needs to be removed
 		computeBatchDto.getResponseList().getData().forEach(timecardEventProducer::sendEvent);
 		return computeBatchDto;
 	}

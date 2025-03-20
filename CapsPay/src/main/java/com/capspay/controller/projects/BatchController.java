@@ -1,5 +1,6 @@
 package com.capspay.controller.projects;
 
+import com.capspay.Kafka.service.BatchEventProducer;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.controller.common.CommonController;
 import com.capspay.dao.batch.TimecardDao;
@@ -96,6 +97,9 @@ public class BatchController extends ErrorHandlingController  {
 
 	@Autowired
 	BatchDao batchDao;
+
+	@Autowired
+	BatchEventProducer batchEventProducer;
 	
 	@RequestMapping(value = "/batchController/getBatchHeaderComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
@@ -203,6 +207,8 @@ public class BatchController extends ErrorHandlingController  {
 					}
 				});
 			}
+			//TODO: one of these needs to be removed
+			batchEventProducer.sendEvent(batchDto);
 			return batchDto;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());

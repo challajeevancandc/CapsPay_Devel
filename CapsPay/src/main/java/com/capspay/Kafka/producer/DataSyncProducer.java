@@ -1,6 +1,5 @@
 package com.capspay.Kafka.producer;
 
-import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
@@ -22,20 +21,16 @@ public class DataSyncProducer {
     }
 
     @Async
-    public void sendMessage(String key, String value, String topic) {
-        try {
-            logger.info("Sending message to topic {} with key {} and value {}", topic, key, value);
-            exponentialBackoffRetry.retry(() -> {
-                try {
-                    return kafkaTemplate.send(topic, key, value).get();
-                } catch (InterruptedException | ExecutionException e) {
-                    throw new RuntimeException(e);
-                }
-            });
-            logger.info("Finished Sending message to topic {} with key {} and value {}", topic, key, value);
-        } catch (Exception e) {
-            logger.error("Exception while sending message: {}", ExceptionUtils.getStackTrace(e));
-        }
+    public void sendMessage(String key, String value, String topic) throws Exception {
+        logger.info("Sending message to topic {} with key {} and value {}", topic, key, value);
+        exponentialBackoffRetry.retry(() -> {
+            try {
+                return kafkaTemplate.send(topic, key, value).get();
+            } catch (InterruptedException | ExecutionException e) {
+                throw new RuntimeException(e);
+            }
+        });
+        logger.info("Finished Sending message to topic {} with key {} and value {}", topic, key, value);
     }
 
 }
