@@ -154,7 +154,7 @@ public class InvoiceController extends ErrorHandlingController {
 							filter(invoiceStatus -> invoiceStatus.getIsCheckPrinted() == 1 && invoiceStatus.getIsFinalized() == 1)
 							.collect(Collectors.toList());
 			if (savedInvoiceGroups.size() > 0 && "Processed".equalsIgnoreCase(unfinalizeInvoiceDto.getInvoiceGroupStatus())) {
-				errorMessage = "Invoice Group " + unfinalizeInvoiceDto.getInvoiceGroupId() + " has status Processed-CP(H), Refreshing the screen";
+				errorMessage = "Some other user has already modified the invoice group "+ unfinalizeInvoiceDto.getInvoiceGroupId();
 				invoiceGroupHasConcurrencyIssues = 1;
 				break;
 			}
