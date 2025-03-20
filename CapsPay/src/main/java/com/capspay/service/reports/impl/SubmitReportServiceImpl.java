@@ -295,7 +295,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						reports.add(clientDiskReport);
 						reportId = clientDiskReport.getReportId();
 					} else {
-						if(!"Cost code Export Luancher".equalsIgnoreCase(childReport.getReportName()) && invoiceNumber!=null && !"TJ_COST_CODE_EXPORT_LAUNCHER".equalsIgnoreCase(childReport.getReportCode())) {
+						if(!"Cost code Export Luancher".equalsIgnoreCase(childReport.getReportName()) && !"".equalsIgnoreCase(CommonUtil.nullCheck(invoiceNumber)) && !"TJ_COST_CODE_EXPORT_LAUNCHER".equalsIgnoreCase(childReport.getReportCode())) {
 							childReport.setChild(true);
 							reports.add(childReport);
 
