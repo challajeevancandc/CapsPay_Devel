@@ -1157,12 +1157,26 @@ public class GtnController  extends ErrorHandlingController {
 
 		List<InvoiceGroupStatusDto> invoiceStatuses = preInvoiceAuditService.checkForFinalizeAndApprovalStatus(invoiceGroupList);
 
-		boolean savedInvoiceGroups =
+		boolean isSentToAccountingInvGrps =
 				invoiceStatuses.stream().
-						anyMatch(invoiceStatus -> invoiceStatus.getIsSentToAccounting() == 1 || invoiceStatus.getIsCheckPrinted() == 1 || invoiceStatus.getIsReadyToPrint() == 1);
+						anyMatch(invoiceStatus -> invoiceStatus.getIsSentToAccounting() == 1);
 
-		if (savedInvoiceGroups) {
+		boolean isCheckPrintedInvGrps =
+				invoiceStatuses.stream().
+						anyMatch(invoiceStatus -> invoiceStatus.getIsCheckPrinted() == 1);
+
+		boolean isReadyToPrintInvGrps =
+				invoiceStatuses.stream().
+						anyMatch(invoiceStatus -> invoiceStatus.getIsReadyToPrint() == 1);
+
+		if (isCheckPrintedInvGrps) {
 			throw new Exception("The Invoice GroupId "+ invoiceGroupList.get(0).getInvoiceGroupId() +" is Already Processed to check print. Please select another Invoice Group.");
+		}
+		if (isSentToAccountingInvGrps) {
+			throw new Exception("The Invoice GroupId "+ invoiceGroupList.get(0).getInvoiceGroupId() +" is Already Processed to Sent to GL. Please select another Invoice Group.");
+		}
+		if (isReadyToPrintInvGrps) {
+			throw new Exception("The Invoice GroupId "+ invoiceGroupList.get(0).getInvoiceGroupId() +" is Already Processed to Ready to print. Please select another Invoice Group.");
 		}
 		preInvoiceAuditService.updateInvoiceGroupAutoSave(invoiceGroupList);
 		
