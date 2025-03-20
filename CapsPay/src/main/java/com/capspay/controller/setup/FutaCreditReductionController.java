@@ -77,10 +77,8 @@ public class FutaCreditReductionController extends ErrorHandlingController {
 	@ResponseBody
 	public List<FutaCreditReductionBCRDto> getFutaCreditReductionBCRBillingList() throws Exception {
 		logger.info("FutaCreditReductionController -> getFutaCreditReductionBCRBillingList");
-		List<FutaCreditReductionBCRDto> futaCreditReductionBCRDtoList = new ArrayList<FutaCreditReductionBCRDto>();
 		try {
-			futaCreditReductionBCRDtoList = futaCreditReductionService.getFutaCreditReductionBCRBillingList();
-			return futaCreditReductionBCRDtoList;
+			return futaCreditReductionService.getFutaCreditReductionBCRBillingList();
 		} catch (Exception e) {
 			throw e;
 		}

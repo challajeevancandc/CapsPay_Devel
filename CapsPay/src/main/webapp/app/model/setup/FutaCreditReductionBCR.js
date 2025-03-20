@@ -21,17 +21,14 @@ Ext.define('CapsPay.model.setup.FutaCreditReductionBCR', {
 		name : 'deleted',
 		type : 'int'
 	}, {
-		name : 'createdUser',
-		type : 'int'
-	}, {
 		name : 'updateUser',
 		type : 'int'
 	}, {
 		name : 'updateCount',
 		type : 'int'
 	}, {
-		name : 'createDatetime',
-		type : 'date'
+		name : 'userId',
+		type : 'string'
 	}, {
 		name : 'updateDatetime',
 		type : 'date',

@@ -7,10 +7,13 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 
+import com.capspay.dto.setup.FutaCreditReductionBCRDto;
 import com.capspay.model.setup.FutaCreditReductionBCRBilling;
 import com.capspay.utils.CommonUtil;
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.FutaCreditReductionDao;
@@ -28,6 +31,9 @@ public class FutaCreditReductionDaoImpl implements FutaCreditReductionDao {
 
 	@PersistenceContext
 	private EntityManager entityManager;
+
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
 
 	@Override
 	@SuppressWarnings("unchecked")
@@ -84,11 +90,9 @@ public class FutaCreditReductionDaoImpl implements FutaCreditReductionDao {
 	}
 
 	@Override
-	public List<FutaCreditReductionBCRBilling> getFutaCreditReductionBCRBillingList() {
+	public List<FutaCreditReductionBCRDto> getFutaCreditReductionBCRBillingList() {
 		logger.info("FutaCreditReductionDaoImpl -> getFutaCreditReductionBCRBillingList");
-		List<FutaCreditReductionBCRBilling> futaCreditReductionBCRBillingList = new ArrayList<FutaCreditReductionBCRBilling>();
-		futaCreditReductionBCRBillingList = entityManager.createNamedQuery(FutaCreditReductionBCRBilling.GET_FUTA_CREDIT_REDUCTION_BCR_BILLING_LIST).getResultList();
-		return futaCreditReductionBCRBillingList;
+		return sessionTemplate.selectList("futaCreditReductionBCRSqlMap.getFutaCreditReductionBCRBillingList");
 	}
 
 	@Override

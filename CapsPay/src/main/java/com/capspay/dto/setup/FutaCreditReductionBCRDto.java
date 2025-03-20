@@ -14,11 +14,10 @@ public class FutaCreditReductionBCRDto implements Serializable {
     private String effectiveDate;
     private Integer deleted = 0;
     private Integer updateCount = 0;
-    private Date createDatetime;
-    private Integer createdUser;
     private Date updateDatetime;
     private Integer updateUser;
     private String message = "";
+    private String userId;
 
     public Integer getFutaCreditReductionBCRBillingId() {
         return futaCreditReductionBCRBillingId;
@@ -76,22 +75,6 @@ public class FutaCreditReductionBCRDto implements Serializable {
         this.updateCount = updateCount;
     }
 
-    public Date getCreateDatetime() {
-        return createDatetime;
-    }
-
-    public void setCreateDatetime(Date createDatetime) {
-        this.createDatetime = createDatetime;
-    }
-
-    public Integer getCreatedUser() {
-        return createdUser;
-    }
-
-    public void setCreatedUser(Integer createdUser) {
-        this.createdUser = createdUser;
-    }
-
     public Date getUpdateDatetime() {
         return updateDatetime;
     }
@@ -114,5 +97,13 @@ public class FutaCreditReductionBCRDto implements Serializable {
 
     public void setMessage(String message) {
         this.message = message;
+    }
+
+    public String getUserId() {
+        return userId;
+    }
+
+    public void setUserId(String userId) {
+        this.userId = userId;
     }
 }

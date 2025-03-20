@@ -26,10 +26,10 @@ Ext.define('CapsPay.view.adminview.setup.futacreditreductionbcr.FutaCreditReduct
 	/* hidden field is used to save the form */
 	{
 		xtype : 'customtextfield',
-		fieldLabel : 'Futa Credit Reduction Billing Id',
+		fieldLabel : 'Futa Credit Reduction BCR Billing Id',
 		hidden : true,
 		allowBlank : true,
-		name : 'futaCreditReductionBillingId',
+		name : 'futaCreditReductionBCRBillingId',
 		anchor : '70%'
 	}, {
 		xtype : 'customtextfield',
@@ -89,7 +89,7 @@ Ext.define('CapsPay.view.adminview.setup.futacreditreductionbcr.FutaCreditReduct
 			fieldLabel : 'Last updated By'
 		}, {
 			xtype : 'displayfield',
-			name : 'updateUser'
+			name : 'userId'
 		}, {
 			xtype : 'displayfield',
 			labelSeparator : '',

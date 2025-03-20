@@ -37,11 +37,11 @@ Ext.define('CapsPay.view.adminview.setup.futacreditreductionbcr.FutaCreditReduct
 			resizable : true,
 			minWidth : 45
 		}, {
-			text : 'Futa Credit Reduction Billing Id',
+			text : 'Futa Credit Reduction BCR Billing Id',
 			hidden : true,
 			minWidth : 300,
 			// flex : 1,
-			dataIndex : 'futaCreditReductionBillingId'
+			dataIndex : 'futaCreditReductionBCRBillingId'
 		}, {
 			text : 'State',
 			minWidth : 100,

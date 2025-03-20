@@ -92,14 +92,7 @@ public class FutaCreditReductionServiceImpl extends ConcurrencyControllServiceUt
 	public List<FutaCreditReductionBCRDto> getFutaCreditReductionBCRBillingList() throws Exception {
 		logger.info("FutaCreditReductionServiceImpl -> getFutaCreditReductionBCRBillingList");
 		try {
-			List<FutaCreditReductionBCRBilling> futaCreditReductionBCRList = futaCreditReductionDao.getFutaCreditReductionBCRBillingList();
-			List<FutaCreditReductionBCRDto> result = new ArrayList<FutaCreditReductionBCRDto>();
-			for (FutaCreditReductionBCRBilling futaCreditReductionBCR : futaCreditReductionBCRList) {
-				FutaCreditReductionBCRDto futaCreditReductionBCRDto = new FutaCreditReductionBCRDto();
-				BeanUtils.copyProperties(futaCreditReductionBCR, futaCreditReductionBCRDto);
-				result.add(futaCreditReductionBCRDto);
-			}
-			return result;
+			return futaCreditReductionDao.getFutaCreditReductionBCRBillingList();
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+ ExceptionUtils.getStackTrace(e));
 			throw e;
@@ -132,7 +125,6 @@ public class FutaCreditReductionServiceImpl extends ConcurrencyControllServiceUt
 				futaCreditReductionBCR.setUpdateDatetime(new Date());
 				futaCreditReductionBCR.setUpdateCount(futaCreditReductionBCRDto.getUpdateCount() + 1);
 			}
-			futaCreditReductionBCR.setUpdateDatetime(new Date());
 			futaCreditReductionBCR = this.futaCreditReductionDao.saveOrUpdateFutaCreditReductionBCR(futaCreditReductionBCR);
 			BeanUtils.copyProperties(futaCreditReductionBCR,futaCreditReductionBCRDto);
 			return futaCreditReductionBCRDto;
