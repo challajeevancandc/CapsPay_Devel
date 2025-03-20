@@ -1169,11 +1169,11 @@ public class GtnController  extends ErrorHandlingController {
 				invoiceStatuses.stream().
 						anyMatch(invoiceStatus -> invoiceStatus.getIsReadyToPrint() == 1);
 
-		if (isCheckPrintedInvGrps) {
-			throw new Exception("The Invoice GroupId "+ invoiceGroupList.get(0).getInvoiceGroupId() +" is Already Processed to check print. Please select another Invoice Group.");
-		}
 		if (isSentToAccountingInvGrps) {
 			throw new Exception("The Invoice GroupId "+ invoiceGroupList.get(0).getInvoiceGroupId() +" is Already Processed to Sent to GL. Please select another Invoice Group.");
+		}
+		if (isCheckPrintedInvGrps) {
+			throw new Exception("The Invoice GroupId "+ invoiceGroupList.get(0).getInvoiceGroupId() +" is Already Processed to check print. Please select another Invoice Group.");
 		}
 		if (isReadyToPrintInvGrps) {
 			throw new Exception("The Invoice GroupId "+ invoiceGroupList.get(0).getInvoiceGroupId() +" is Already Processed to Ready to print. Please select another Invoice Group.");
