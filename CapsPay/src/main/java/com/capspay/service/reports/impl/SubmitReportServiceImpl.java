@@ -280,9 +280,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			while (true) {
 				ReportComboDto clientDiskReport = null;
 				ReportComboDto childReport = (ReportComboDto) this.submitReportDao.getChildReportById(reportId);
+				String invoiceNumber = parameters.get("pInvoice_from");
 				if (childReport != null) {
 					if (childReport.getIsGenericDiskExport() == 1) {
-						String invoiceNumber = parameters.get("pInvoice_from");
 						String eorId = parameters.get("peor");
 						if (invoiceNumber != null) {
 							clientDiskReport = this.submitReportDao.getClientDiskReport(invoiceNumber, eorId);
@@ -295,8 +295,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						reports.add(clientDiskReport);
 						reportId = clientDiskReport.getReportId();
 					} else {
-						childReport.setChild(true);
-						reports.add(childReport);
+						if(!"Cost code Export Luancher".equalsIgnoreCase(childReport.getReportName()) && invoiceNumber!=null && !"TJ_COST_CODE_EXPORT_LAUNCHER".equalsIgnoreCase(childReport.getReportCode())) {
+							childReport.setChild(true);
+							reports.add(childReport);
+
+						}
 						reportId = childReport.getReportId();
 					}
 				} else {
