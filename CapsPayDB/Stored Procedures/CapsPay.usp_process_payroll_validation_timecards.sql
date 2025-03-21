@@ -503,18 +503,41 @@ AS
                         ON tc.timecardDetailsprojectLocationId = projloc.Project_Location_Id
                            AND projloc.Is_Deleted = 0;
 
-            DROP TABLE IF EXISTS #contractDetail;
+            DROP TABLE IF EXISTS #contractDetail;  
+
+			CREATE TABLE #contractDetail
+                        (
+                            isNdbAllowed BIT,
+							unionId INT,
+							contractId INT,
+							unionContractId INT,
+							scheduleOccupationId INT,
+							Description VARCHAR(250),
+							scheduleId INT,
+							id BIT
+						);
+
+			INSERT INTO #contractDetail
+			(
+					isNdbAllowed,
+					unionId,
+					contractId,
+					unionContractId,
+					scheduleOccupationId,
+					Description,
+					scheduleId,
+					id
+			)
 
             SELECT  DISTINCT
                     cont.Is_Ndb_Allowed AS isNdbAllowed,
-                    tc.unionId,
-                    cont.Contract_Id,
-                    sched.Union_Contract_Id,
-                    sched_occ.Schedule_Occupation_Id,
-                    sched_occ.Description,
-                    sched.Schedule_Id,
+                    tc.unionId AS unionId,
+                    cont.Contract_Id AS contractId,
+                    sched.Union_Contract_Id AS unionContractId,
+                    sched_occ.Schedule_Occupation_Id AS scheduleOccupationId,
+                    sched_occ.Description AS description,
+                    sched.Schedule_Id scheduleId,
                     tc.id
-            INTO    #contractDetail
             FROM
                     #timecard_details                 tc
                 INNER JOIN
@@ -556,7 +579,77 @@ AS
                     CapsPay.Hg_Contract_Hire_Location cont_hloc
                         ON cont_hloc.Contract_Id = cont.Contract_Id
                            AND cont_hloc.Is_Deleted = 0
-                LEFT OUTER JOIN
+            WHERE
+                    cont_work_loc.Location_Id = tc.locationId
+                    AND sched_occ.Occ_Code = tc.occupationCode
+                    AND ct.Contract_Type_Id = tc.contract_type_id
+                    AND un.Is_Deleted = 0
+                    AND
+                        (
+                            cont_hloc.Hire_Location_Id = tc.hireLocationId
+                            OR tc.hireLocationId IS NULL
+                        )
+                    AND cl_cont.Contract_Id IS NOT NULL;
+
+
+			INSERT INTO #contractDetail
+			(
+					isNdbAllowed,
+					unionId,
+					contractId,
+					unionContractId,
+					scheduleOccupationId,
+					Description,
+					scheduleId,
+					id
+			)
+
+            SELECT  DISTINCT
+                    cont.Is_Ndb_Allowed AS isNdbAllowed,
+                    tc.unionId AS unionId,
+                    cont.Contract_Id AS contractId,
+                    sched.Union_Contract_Id AS unionContractId,
+                    sched_occ.Schedule_Occupation_Id AS scheduleOccupationId,
+                    sched_occ.Description AS description,
+                    sched.Schedule_Id scheduleId,
+                    tc.id
+            FROM
+                    #timecard_details                 tc
+                INNER JOIN
+                    CapsPay.Ax_Union_Local            un
+                        ON un.Union_Local_Id = tc.unionLocalId
+                           AND un.Is_Deleted = 0
+                INNER JOIN
+                    CapsPay.Hg_Union_Contract         un_cont
+                        ON un_cont.Union_Local_Id = un.Union_Local_Id
+                           AND un_cont.Is_Deleted = 0
+                INNER JOIN
+                    CapsPay.Hg_Contract               cont
+                        ON cont.Contract_Id = un_cont.Contract_Id
+                           AND cont.Is_Deleted = 0
+                           AND cont.Is_Active = 1
+                INNER JOIN
+                    CapsPay.Hg_Contract_Type          ct
+                        ON ct.Contract_Type_Id = cont.Contract_Type_Id
+                           AND ct.Is_Deleted = 0
+                INNER JOIN
+                    CapsPay.Hg_Schedule               sched
+                        ON un_cont.Union_Contract_Id = sched.Union_Contract_Id
+                           AND sched.Is_Deleted = 0
+                INNER JOIN
+                    CapsPay.Hg_Schedule_Occupation    sched_occ
+                        ON sched.Schedule_Id = sched_occ.Schedule_Id
+                           AND sched_occ.Is_Active = 1
+                           AND sched_occ.Is_Deleted = 0
+                INNER JOIN
+                    CapsPay.Hg_Contract_Work_Location cont_work_loc
+                        ON cont_work_loc.Contract_Id = cont.Contract_Id
+                           AND cont_work_loc.Is_Deleted = 0
+                LEFT JOIN
+                    CapsPay.Hg_Contract_Hire_Location cont_hloc
+                        ON cont_hloc.Contract_Id = cont.Contract_Id
+                           AND cont_hloc.Is_Deleted = 0
+                INNER JOIN
                     CapsPay.Cl_Project_Contract       proj_cont
                         ON proj_cont.Contract_Id = cont.Contract_Id
                            AND proj_cont.Is_Deleted = 0
@@ -571,23 +664,50 @@ AS
                             cont_hloc.Hire_Location_Id = tc.hireLocationId
                             OR tc.hireLocationId IS NULL
                         )
-                    AND
-                        (
-                            cl_cont.Contract_Id IS NOT NULL
-                            OR proj_cont.Contract_Id IS NOT NULL
-                        );
+                    AND proj_cont.Contract_Id IS NOT NULL
+					AND NOT EXISTS
+					(
+						SELECT
+						    1
+						FROM
+						    #contractDetail
+					);
 
             DROP TABLE IF EXISTS #dayContractDetails;
+
+			CREATE TABLE #dayContractDetails
+                        (
+                            isNdbAllowed BIT,
+							unionId INT,
+							contractId INT,
+							unionContractId INT,
+							scheduleOccupationId INT,
+							Description VARCHAR(250),
+							scheduleId INT,
+							id BIT
+						);
+
+			INSERT INTO #dayContractDetails
+			(
+					isNdbAllowed,
+					unionId,
+					contractId,
+					unionContractId,
+					scheduleOccupationId,
+					description,
+					scheduleId,
+					id
+			)
+
             SELECT  DISTINCT
-                    cont.Is_Ndb_Allowed AS isNdbAllowed,
-                    tc.unionId,
-                    cont.Contract_Id,
-                    sched.Union_Contract_Id,
-                    sched_occ.Schedule_Occupation_Id,
-                    sched_occ.Description,
-                    sched.Schedule_Id,
+                   cont.Is_Ndb_Allowed AS isNdbAllowed,
+                    tc.unionId AS unionId,
+                    cont.Contract_Id AS contractId,
+                    sched.Union_Contract_Id AS unionContractId,
+                    sched_occ.Schedule_Occupation_Id AS scheduleOccupationId,
+                    sched_occ.Description AS description,
+                    sched.Schedule_Id scheduleId,
                     tc.id
-            INTO    #dayContractDetails
             FROM
                     #timecard_details                 tc
                 INNER JOIN
@@ -629,7 +749,77 @@ AS
                     CapsPay.Hg_Contract_Hire_Location cont_hloc
                         ON cont_hloc.Contract_Id = cont.Contract_Id
                            AND cont_hloc.Is_Deleted = 0
-                LEFT OUTER JOIN
+            WHERE
+                    cont_work_loc.Location_Id = tc.dayLocationId
+                    AND sched_occ.Occ_Code = tc.dayOccupationCode
+                    AND ct.Contract_Type_Id = tc.contract_type_id
+                    AND un.Is_Deleted = 0
+                    AND
+                        (
+                            cont_hloc.Hire_Location_Id = tc.hireLocationId
+                            OR tc.hireLocationId IS NULL
+                        )
+                    AND cl_cont.Contract_Id IS NOT NULL;
+
+
+			INSERT INTO #dayContractDetails
+			(
+					isNdbAllowed,
+					unionId,
+					contractId,
+					unionContractId,
+					scheduleOccupationId,
+					description,
+					scheduleId,
+					id
+			)
+
+            SELECT  DISTINCT
+                    cont.Is_Ndb_Allowed AS isNdbAllowed,
+                    tc.unionId AS unionId,
+                    cont.Contract_Id AS contractId,
+                    sched.Union_Contract_Id AS unionContractId,
+                    sched_occ.Schedule_Occupation_Id AS scheduleOccupationId,
+                    sched_occ.Description AS description,
+                    sched.Schedule_Id scheduleId,
+                    tc.id
+            FROM
+                    #timecard_details                 tc
+                INNER JOIN
+                    CapsPay.Ax_Union_Local            un
+                        ON un.Union_Local_Id = tc.unionLocalId
+                           AND un.Is_Deleted = 0
+                INNER JOIN
+                    CapsPay.Hg_Union_Contract         un_cont
+                        ON un_cont.Union_Local_Id = un.Union_Local_Id
+                           AND un_cont.Is_Deleted = 0
+                INNER JOIN
+                    CapsPay.Hg_Contract               cont
+                        ON cont.Contract_Id = un_cont.Contract_Id
+                           AND cont.Is_Deleted = 0
+                           AND cont.Is_Active = 1
+                INNER JOIN
+                    CapsPay.Hg_Contract_Type          ct
+                        ON ct.Contract_Type_Id = cont.Contract_Type_Id
+                           AND ct.Is_Deleted = 0
+                INNER JOIN
+                    CapsPay.Hg_Schedule               sched
+                        ON un_cont.Union_Contract_Id = sched.Union_Contract_Id
+                           AND sched.Is_Deleted = 0
+                INNER JOIN
+                    CapsPay.Hg_Schedule_Occupation    sched_occ
+                        ON sched.Schedule_Id = sched_occ.Schedule_Id
+                           AND sched_occ.Is_Active = 1
+                           AND sched_occ.Is_Deleted = 0
+                INNER JOIN
+                    CapsPay.Hg_Contract_Work_Location cont_work_loc
+                        ON cont_work_loc.Contract_Id = cont.Contract_Id
+                           AND cont_work_loc.Is_Deleted = 0
+                LEFT JOIN
+                    CapsPay.Hg_Contract_Hire_Location cont_hloc
+                        ON cont_hloc.Contract_Id = cont.Contract_Id
+                           AND cont_hloc.Is_Deleted = 0
+                INNER JOIN
                     CapsPay.Cl_Project_Contract       proj_cont
                         ON proj_cont.Contract_Id = cont.Contract_Id
                            AND proj_cont.Is_Deleted = 0
@@ -644,18 +834,21 @@ AS
                             cont_hloc.Hire_Location_Id = tc.hireLocationId
                             OR tc.hireLocationId IS NULL
                         )
-                    AND
-                        (
-                            cl_cont.Contract_Id IS NOT NULL
-                            OR proj_cont.Contract_Id IS NOT NULL
-                        );
+                    AND  proj_cont.Contract_Id IS NOT NULL
+                    AND NOT EXISTS
+					(
+						SELECT
+						    1
+						FROM
+						    #dayContractDetails
+					);
 
             UPDATE
                     tc
             SET
-                    tc.contract_id = cd.Contract_Id,
+                    tc.contract_id = cd.contractId,
                     tc.jobTitle = cd.Description,
-                    tc.scheduleOccupationId = cd.Schedule_Occupation_Id
+                    tc.scheduleOccupationId = cd.scheduleOccupationId
             FROM
                     #timecard_details tc
                 JOIN
@@ -666,7 +859,7 @@ AS
                     tc
             SET
                     tc.dayJobTitle = cd.Description,
-                    tc.dayScheduleOccupationId = cd.Schedule_Occupation_Id
+                    tc.dayScheduleOccupationId = cd.scheduleOccupationId
             FROM
                     #timecard_details   tc
                 JOIN
@@ -1998,7 +2191,7 @@ AS
                                 ON union_val.unionId = tc.unionId
                         JOIN
                             CapsPay.Hg_Schedule sch_occ
-                                ON union_val.Schedule_Id = sch_occ.Schedule_Id
+                                ON union_val.scheduleId = sch_occ.Schedule_Id
                                    AND sch_occ.Is_Deleted = 0
                     WHERE
                             ws.Statuscode = 'WORK'
@@ -2236,7 +2429,7 @@ AS
                         ON u.unionId = th.unionId
                 JOIN
                     CapsPay.Em_Occupation o
-                        ON o.Schedule_Occupation_Id = u.Schedule_Occupation_Id
+                        ON o.Schedule_Occupation_Id = u.scheduleOccupationId
             WHERE
                     ISNULL(th.guaranteeDays, 0) = 0
                     AND ISNULL(tc.workStatus, '') != ''
@@ -2297,7 +2490,7 @@ AS
                     #timecardday    td
                 JOIN
                     #contractDetail cd
-                        ON td.contract_id = cd.Contract_Id
+                        ON td.contract_id = cd.contractId
             WHERE
                     ISNULL(td.timeIn, 0.00) != 0.00
                     AND
