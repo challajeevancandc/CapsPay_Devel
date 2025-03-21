@@ -514,7 +514,7 @@ AS
 							scheduleOccupationId INT,
 							Description VARCHAR(250),
 							scheduleId INT,
-							id BIT
+							id INT
 						);
 
 			INSERT INTO #contractDetail
@@ -538,7 +538,7 @@ AS
                     sched_occ.Description AS description,
                     sched.Schedule_Id scheduleId,
                     tc.id
-            FROM
+      FROM
                     #timecard_details                 tc
                 INNER JOIN
                     CapsPay.Ax_Union_Local            un
@@ -684,7 +684,7 @@ AS
 							scheduleOccupationId INT,
 							Description VARCHAR(250),
 							scheduleId INT,
-							id BIT
+							id INT
 						);
 
 			INSERT INTO #dayContractDetails
@@ -708,7 +708,7 @@ AS
                     sched_occ.Description AS description,
                     sched.Schedule_Id scheduleId,
                     tc.id
-            FROM
+	          FROM
                     #timecard_details                 tc
                 INNER JOIN
                     CapsPay.Ax_Union_Local            un
@@ -981,7 +981,7 @@ AS
                                          timecardMsgs, ' | ',
                                          'No Active Contract Found, check the Work / Hire Location / Union Id / Job combination'
                                      )
-            FROM
+        FROM
                 #timecardheader tc
             WHERE
                 (
