@@ -1516,7 +1516,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					}
 					Ext.Msg.show({
 						title: 'Error',
-						msg: 'Invoice group is not finalized or checks have already been printed for batch(es).',
+						msg: 'Some other user has been already modified the invoice group',
 						buttons: Ext.Msg.OK,
 						fn: function (btn) {
 							if (btn === 'ok') {
