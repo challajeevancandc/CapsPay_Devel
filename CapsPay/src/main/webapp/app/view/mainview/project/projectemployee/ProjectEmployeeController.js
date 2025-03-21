@@ -129,7 +129,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		if (projectCmb.getValue()) {
 			// To populate Union Local Combo based on contractID
 			store.getProxy().setExtraParams({
-				'projectId' : projectCmb.getValue()
+				'projectId' : projectCmb.getValue(),
+				'isShowAllEmployees' : 0
 			});
 			store.load();
 		}
@@ -2178,5 +2179,19 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 			count > 1 ? saveBtn.disable() : saveBtn.enable();
 			count > 1 ? dltBtn.disable() : dltBtn.enable();
 		}
+	},
+	onShowAllEmployeesBtnClick : function(checkbox, newValue, oldValue) {
+		var me = this;
+		var store = me.getStore('projectEmployeesList');
+		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
+		if (projectCmb.getValue()) {
+			// To populate Union Local Combo based on contractID
+			store.getProxy().setExtraParams({
+				'projectId' : projectCmb.getValue(),
+				'isShowAllEmployees' : newValue ? 1 : 0
+			});
+			store.load();
+		}
 	}
+
 });

@@ -47,6 +47,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 	//Used to add securable for toolbar buttons
 	permissionTypeForButtons : '',
 	isShiftsWindow : false,
+	isShowAllEmployees : false,
 	initComponent : function() {
 		// checking permisstion to show buttons
 		var me = this;
@@ -281,6 +282,18 @@ Ext.define('CapsPay.view.common.CustomForm', {
 				handler : 'onAddShiftBtnClick',
 				reference : 'addShiftBtn',
 				disabled : true
+			});
+		}if(me.isShowAllEmployees){
+			tbarItems.push({
+				xtype : 'checkbox',
+				text : 'Show All Employees',
+				handler : 'onShowAllEmployeesBtnClick',
+				fieldLabel : 'Show All Employees',
+				reference : 'showAllEmployeescheckbox',
+				labelAlign : 'right',
+				disabled : false,
+				maxWidth : 130,
+				labelWidth : 110
 			});
 		}
 		me.dockedItems = [{
