@@ -201,7 +201,6 @@ public class FringeRuleLineServiceImpl extends ConcurrencyControllServiceUtility
 
 	@Override
 	public FringeRuleLineDetailDto saveOrUpdateWelfareDays(FringeRuleLineDetailDto fringeRuleLineDetailDto) throws Exception {
-		logger.info("FringeRuleLineServiceImpl -> saveOrUpdateWelfareDays "+fringeRuleLineDetailDto.getFringeLineDetailId());
 		try{
 			FringeRuleLineDetail fringeRuleLineDetail = new FringeRuleLineDetail();
 			if (CommonUtil.nullCheck(fringeRuleLineDetailDto.getFringeLineDetailId()) != 0 && CommonUtil.nullCheck(fringeRuleLineDetailDto.getCopyWelfareDaysWitheDetailId()) == 0) {
@@ -216,9 +215,9 @@ public class FringeRuleLineServiceImpl extends ConcurrencyControllServiceUtility
 			List<FringeLineDetailWelfareDaysDto> fringeLineDetailWelfareDaysDto = fringeRuleLineDetailDto.getFringeLineDetailWelfareDaysDto();
 			for(int i=0;i<fringeLineDetailWelfareDaysDto.size();i++){
 				FringeLineDetailWelfareDays fringeLineDetailWelfareDays = new FringeLineDetailWelfareDays();
-				if ((CommonUtil.nullCheck(fringeLineDetailWelfareDaysDto.get(i).getFringeLineDetailWelfareDayId()) == 0) || (CommonUtil.nullCheck(fringeRuleLineDetailDto.getCopyWelfareDaysWitheDetailId()) !=0 ) ) {
+				if ((CommonUtil.nullCheck(fringeLineDetailWelfareDaysDto.get(i).getFringeLineDetailWelfareDayId()) == 0 ) || (CommonUtil.nullCheck(fringeRuleLineDetailDto.getCopyWelfareDaysWitheDetailId()) !=0 ) ) {
 					fringeLineDetailWelfareDays.setCreatedBy(fringeLineDetailWelfareDaysDto.get(i).getUpdatedBy());
-					fringeLineDetailWelfareDays.setIsDeleted(fringeLineDetailWelfareDaysDto.get(i).getIsDeleted());
+					fringeLineDetailWelfareDays.setIsDeleted(0);
 					fringeLineDetailWelfareDays.setCreatedOn(new Date());
 					fringeLineDetailWelfareDays.setUpdateCount(1);
 				} else {

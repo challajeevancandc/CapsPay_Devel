@@ -165,6 +165,7 @@
 			LEFT JOIN capspay.sys_security_user usr WITH (NOLOCK)
 		ON ISNULL(flwd.Updated_By, flwd.Created_By) = usr.Security_User_Id
 		WHERE fld.isDeleted = 0
+		  and flwd.is_deleted = 0
 		ORDER BY ISNULL(flwd.Partial_Shifts_In_Week, 0) ASC;
 	</select>
     
