@@ -110,7 +110,7 @@ AS
                             CONVERT(DECIMAL(18, 2), ROUND(vacemp.Vacation_Accrued, 2)) AS vacationAccrued,
                             CONVERT(DECIMAL(18, 2), ROUND(vacemp.Vacation_Taken, 2))   AS vacationTaken,
                             CONVERT(
-                                       DECIMAL(18, 4),
+                                       DECIMAL(18, 2),
                                        ROUND(ISNULL(vacemp.Vacation_Accrued, 0.00) - ISNULL(vacemp.Vacation_Taken, 0.00), 2)
                                    )                                                   AS TotalVacationAvailable,
                             CASE
