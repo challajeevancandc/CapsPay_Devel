@@ -31,7 +31,7 @@
 				<text><![CDATA[(Accrued/Taken/Available):]]></text>
 			</staticText>
 			<textField>
-				<reportElement uuid="bbdde237-8306-43af-8174-34f325ae744d" x="123" y="0" width="255" height="9"/>
+				<reportElement uuid="bbdde237-8306-43af-8174-34f325ae744d" x="122" y="0" width="255" height="9"/>
 				<textElement>
 					<font fontName="Arial" size="7"/>
 				</textElement>
