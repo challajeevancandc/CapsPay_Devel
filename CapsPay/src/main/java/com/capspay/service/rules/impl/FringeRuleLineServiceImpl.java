@@ -204,7 +204,7 @@ public class FringeRuleLineServiceImpl extends ConcurrencyControllServiceUtility
 		logger.info("FringeRuleLineServiceImpl -> saveOrUpdateWelfareDays "+fringeRuleLineDetailDto.getFringeLineDetailId());
 		try{
 			FringeRuleLineDetail fringeRuleLineDetail = new FringeRuleLineDetail();
-			if (CommonUtil.nullCheck(fringeRuleLineDetailDto.getFringeLineDetailId()) == 0 && CommonUtil.nullCheck(fringeRuleLineDetailDto.getCopyWelfareDaysWitheDetailId()) == 0) {
+			if (CommonUtil.nullCheck(fringeRuleLineDetailDto.getFringeLineDetailId()) != 0 && CommonUtil.nullCheck(fringeRuleLineDetailDto.getCopyWelfareDaysWitheDetailId()) == 0) {
 				fringeRuleLineDetail = getEntityById(FringeRuleLineDetail.class, fringeRuleLineDetailDto.getFringeLineDetailId());
 				//CommonUtil.checkConcurrencyControl(fringeRuleLineDetail.getUpdateCount(), fringeRuleLineDetailDto.getUpdateCount());
 				fringeRuleLineDetail.setFullShiftInHoursFrom(fringeRuleLineDetailDto.getFullShiftInHoursFrom());
