@@ -110,8 +110,10 @@ AS
                             CONVERT(DECIMAL(18, 2), vacemp.Vacation_Accrued) AS vacationAccrued,
                             CONVERT(DECIMAL(18, 2), vacemp.Vacation_Taken)   AS vacationTaken,
                             CONVERT(
-                                       DECIMAL(18, 4),
-                                       ISNULL(vacemp.Vacation_Accrued, 0.00) - ISNULL(vacemp.Vacation_Taken, 0.00)
+
+                                       DECIMAL(18, 2),
+                                       ROUND(ISNULL(vacemp.Vacation_Accrued, 0.00) - ISNULL(vacemp.Vacation_Taken, 0.00), 2)
+
                                    )                                                   AS TotalVacationAvailable,
                             CASE
                                 WHEN vacemp.Is_Eligible = 0
