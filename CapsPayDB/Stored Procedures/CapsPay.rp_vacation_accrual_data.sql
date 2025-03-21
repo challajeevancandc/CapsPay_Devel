@@ -10,7 +10,7 @@ CREATE PROCEDURE [CapsPay].[rp_vacation_accrual_data]
     @P_Show_SSN                  BIT,
     @P_Eor_Id                    SMALLINT       -- peor
 AS
-    BEGIN
+   BEGIN
         SET NOCOUNT ON;
         SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
@@ -47,7 +47,7 @@ AS
                 CONVERT(DECIMAL(18, 2), vacemp.Vacation_Accrued) AS vacationAccrued,
                 CONVERT(DECIMAL(18, 2), vacemp.Vacation_Taken)   AS vacationTaken,
                 CONVERT(
-                           DECIMAL(18, 4),
+                           DECIMAL(18, 2),
                            ISNULL(vacemp.Vacation_Accrued, 0.00) - ISNULL(vacemp.Vacation_Taken, 0.00)
                        )                                                   AS TotalVacctionAvailable,
                 CASE
@@ -112,6 +112,7 @@ AS
 
 
     END;
+
 
 
 
