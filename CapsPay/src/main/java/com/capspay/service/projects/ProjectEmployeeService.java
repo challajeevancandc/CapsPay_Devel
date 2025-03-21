@@ -9,7 +9,7 @@ import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
 
 public interface ProjectEmployeeService {
 
-    List<ProjectEmployeeDto> getProjectEmployeeList(Integer projectId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception;
+    List<ProjectEmployeeDto> getProjectEmployeeList(Integer projectId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter,Integer isShowAllEmployees) throws Exception;
 
     List<ProjectEmployeeDto> getProjectEmployeeSearchByLookUp(Integer projectId, Integer clientEmployeeId) throws Exception;
     

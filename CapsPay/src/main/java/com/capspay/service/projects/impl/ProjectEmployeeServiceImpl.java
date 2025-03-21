@@ -103,11 +103,11 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 	ContractUnionDao contractUnionDao;
 	
 	@Override
-	public List<ProjectEmployeeDto> getProjectEmployeeList(Integer projectId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception {
+	public List<ProjectEmployeeDto> getProjectEmployeeList(Integer projectId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter, Integer isShowAllEmployees) throws Exception {
 		logger.info("ProjectEmployeeServiceImpl -> getProjectEmployeeList");
 		try {
 			StringBuilder filterParams = CommonUtil.getFilterParams(filter);
-			List<ProjectEmployeeDto> projectEmployeeList = projectEmployeeDao.getProjectEmployeeList(projectId, page, startIndex, pageSize, sortColumn, sortDirection, filterParams.toString());
+			List<ProjectEmployeeDto> projectEmployeeList = projectEmployeeDao.getProjectEmployeeList(projectId, page, startIndex, pageSize, sortColumn, sortDirection, filterParams.toString(), isShowAllEmployees);
 			
 					return projectEmployeeList;
 		} catch (Exception e) {
