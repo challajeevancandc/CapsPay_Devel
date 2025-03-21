@@ -16,6 +16,7 @@ import java.util.zip.ZipOutputStream;
 
 import javax.servlet.http.HttpServletResponse;
 
+import com.capspay.Kafka.service.ActionType;
 import com.capspay.Kafka.service.TimecardEventProducer;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dao.batch.TimecardDao;
@@ -640,8 +641,7 @@ public class TimecardController extends ErrorHandlingController {
 				}
 			});
 		}
-		//TODO: one of these needs to be removed
-		computeBatchDto.getResponseList().getData().forEach(timecardEventProducer::sendEvent);
+		computeBatchDto.getResponseList().getData().forEach(dto -> timecardEventProducer.sendEvent(dto, ActionType.UPDATE));
 		return computeBatchDto;
 	}
 

@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
+import com.capspay.Kafka.service.ActionType;
 import com.capspay.Kafka.service.ProjectEventProducer;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import javax.annotation.Nullable;
@@ -182,7 +183,8 @@ public class ProjectController extends ErrorHandlingController {
 			if (projectId != null && projectId > 0) {
 				Map<String, Object> input = new HashMap<String, Object>();
 				input.put("project_id", projectId);
-				input.put("action", isNewProject == 0 ? projectDto.getDeleted() == 1 ? "Delete" : "Update" : "Add");
+				String action = isNewProject == 0 ? projectDto.getDeleted() == 1 ? "Delete" : "Update" : "Add";
+				input.put("action", action);
 				input.put("userId", projectDto.getUpdateUser());
 				input.put("externalReferenceId", projectDto.getTenantId());
 				CompletableFuture.runAsync(() -> {
@@ -192,8 +194,7 @@ public class ProjectController extends ErrorHandlingController {
 						logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 					}
 				});
-				//TODO: one of these needs to be removed
-				projectEventProducer.sendEvent(projectDto);
+				projectEventProducer.sendEvent(projectDto, ActionType.resolve(action));
 			}
 			if(projectDto.getDeleted() != 1) {
 				projectDto = projectService.onboardProjectToStudioPlus(projectDto, isNewProject);

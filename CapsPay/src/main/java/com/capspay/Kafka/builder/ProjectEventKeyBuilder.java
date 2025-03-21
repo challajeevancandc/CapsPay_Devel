@@ -11,9 +11,7 @@ public class ProjectEventKeyBuilder implements EventKeyBuilder<ProjectDto> {
     public String buildEventKey(ProjectDto dto) {
         return String.join(":",
                 EventConstants.PROJECT_VALUE,
-                String.valueOf(dto.getProjectId()),
-                dto.getUserId(),
-                String.valueOf(dto.getClientId())
+                String.valueOf(dto.getProjectId())
         );
     }
 }

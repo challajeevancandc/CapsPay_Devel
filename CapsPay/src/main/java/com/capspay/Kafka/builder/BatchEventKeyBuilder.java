@@ -11,7 +11,7 @@ public class BatchEventKeyBuilder implements EventKeyBuilder<BatchDto> {
     public String buildEventKey(BatchDto dto) {
         return String.join(":",
                 EventConstants.BATCH_VALUE,
-                String.valueOf(dto.getBatchId()),
-                String.valueOf(dto.getProjectId()));
+                String.valueOf(dto.getBatchId())
+        );
     }
 }

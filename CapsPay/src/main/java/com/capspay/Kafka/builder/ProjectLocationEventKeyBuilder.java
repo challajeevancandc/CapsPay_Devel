@@ -10,9 +10,8 @@ public class ProjectLocationEventKeyBuilder implements EventKeyBuilder<ProjectLo
     @Override
     public String buildEventKey(ProjectLocationDto dto) {
         return String.join(":",
-                EventConstants.PROJECT_LOCATION_VALUE,
-                String.valueOf(dto.getProjectId()),
-                String.valueOf(dto.getProjectLocationId()),
-                dto.getUserId());
+                EventConstants.PROJECT_WORK_LOCATION_VALUE,
+                String.valueOf(dto.getProjectId())
+        );
     }
 }
