@@ -3,7 +3,7 @@ SET ANSI_NULLS ON;
 GO
 CREATE PROCEDURE CapsPay.rp_vacation_accrual_balance @P_Pay_Sheet_Id BIGINT
 AS
-    BEGIN
+   BEGIN
         SET NOCOUNT ON;
         SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 		
@@ -32,7 +32,7 @@ IF (@recordexist = 1)
                 CONVERT(DECIMAL(18, 2), vacemp.Worked_Hours)                                                         AS workedHours,
                 CONVERT(DECIMAL(18, 2), vacemp.Paysheet_Accrued)                                                     AS vacationAccrued,
                 CONVERT(DECIMAL(18, 2), vacemp.Vacation_Taken)                                                       AS vacationTaken,
-                CONVERT(DECIMAL(18, 4), ISNULL(vacemp.Vacation_Accrued, 0.00) - ISNULL(vacemp.Vacation_Taken, 0.00)) AS totalVacationAvailable
+                CONVERT(DECIMAL(18, 2), ISNULL(vacemp.Vacation_Accrued, 0.00) - ISNULL(vacemp.Vacation_Taken, 0.00)) AS totalVacationAvailable
         FROM
                 CapsPay.Vacation_Accrual_Employee vacemp
 				JOIN CapsPay.Vacation_Accrual vac 
