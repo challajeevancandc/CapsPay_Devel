@@ -217,7 +217,7 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{isEligible}]]></textFieldExpression>
 			</textField>
-			<textField pattern="###0.0000">
+			<textField>
 				<reportElement uuid="feb68704-7646-4f12-b8ad-5f7e74ead755" x="476" y="0" width="58" height="10"/>
 				<textElement textAlignment="Center" markup="none">
 					<font fontName="Times New Roman" size="8"/>
