@@ -418,7 +418,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			crewTimecardDto = getGridButtonsInformation(crewTimecardDto);
 
 		} catch (Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			logger.error("Exception in Class : "+ExceptionUtils.getStackTrace(e)+" : "+e.getMessage());
 			throw e;
 		}
 		return crewTimecardDto;
@@ -486,7 +486,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			crewTimecardDto = this.crewTimecardDao.getCrewTimecardDefaultsSettingByBatchId(batchId);
 			return crewTimecardDto;
 		} catch (Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			logger.error("Exception in Class : "+ExceptionUtils.getStackTrace(e)+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -499,7 +499,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			timecardDetailDtos = this.crewTimecardDao.getTimecardDetails(timecardHeaderId, isClientUser);
 			return timecardDetailDtos;
 		} catch (Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			logger.error("Exception in Class : "+ExceptionUtils.getStackTrace(e)+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -512,7 +512,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			timecardDayDtos = this.crewTimecardDao.getTimecardGrossList(timecardHeaderId);
 			return timecardDayDtos;
 		} catch (Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			logger.error("Exception in Class : "+ExceptionUtils.getStackTrace(e)+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -525,7 +525,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			occupationDtos = this.crewTimecardDao.getProjectEmployeeOccupationComboListForTimecard(projectEmployeeId);
 			return occupationDtos;
 		} catch (Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			logger.error("Exception in Class : "+ExceptionUtils.getStackTrace(e)+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -587,7 +587,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 		} catch (Exception e) {
 			//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			commonDao.saveAPILog(methodName, "Computing CrewTimecard", "Exception - "+e.getMessage()+" for TCHeaderId - " +crewTimecardDto.getTimecardHeaderId(),updatedUser);
+			commonDao.saveAPILog(methodName, "Computing CrewTimecard", "Exception - "+ExceptionUtils.getStackTrace(e)+" for TCHeaderId - " +crewTimecardDto.getTimecardHeaderId(),updatedUser);
 			throw e;
 		}
 
@@ -598,7 +598,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				 crewTimeCardHtgDetails = computeTimecard(crewTimecardDto);
 			}catch (Exception e) {
 				commonDao.saveAPILog(methodName, "Computing CrewTimecard", "Exception - "+e.getMessage()+" for TCHeaderId - " +crewTimecardDto.getTimecardHeaderId(),updatedUser);
-				logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+				logger.error("Exception in Class : "+ExceptionUtils.getStackTrace(e)+" : "+e.getMessage());
 				throw e;
 			}
 			if(!crewTimecardDto.getMessageList().isEmpty()) {
@@ -785,7 +785,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 			}
 		}catch (Exception e) {
-			commonDao.saveAPILog(methodName, "Computing CrewTimecard", "Exception - "+e.getMessage()+" for TCHeaderId - " +crewTimecardDto.getTimecardHeaderId(),updatedUser);
+			commonDao.saveAPILog(methodName, "Computing CrewTimecard", "Exception - "+ExceptionUtils.getStackTrace(e)+" for TCHeaderId - " +crewTimecardDto.getTimecardHeaderId(),updatedUser);
 		}
 		/*expiry date warning*/
 		List<CrewTimecardHeaderDto> crewTimecardDtoList = timecardDao.checkJobTitleExpiry(crewTimecardDto.getTimecardHeaderId());
@@ -820,7 +820,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		try {
 			return this.crewTimecardDao.getCrewTimecardDayList(timecardHeaderId);
 		} catch (Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			logger.error("Exception in Class : "+ExceptionUtils.getStackTrace(e)+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -856,7 +856,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 			return timecardHeaderDto;
 		} catch (Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			logger.error("Exception in Class : "+ExceptionUtils.getStackTrace(e)+" : "+e.getMessage());
 			throw e;
 		}
 	}
@@ -1966,7 +1966,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 
 		} catch (Exception e) {
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			logger.error("Exception in Class : "+ExceptionUtils.getStackTrace(e)+" : "+e.getMessage());
 			throw e;
 		}
 		return crewTimeCardHtgDetails;
@@ -2390,7 +2390,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				holidayList = crewTimecardDao.getWorkWeeksHolidayList(timecardHeaderId, projectEmployeeId, startOfWeek, endOfWeek);
 			}
 		} catch(Exception e){
-			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			logger.error("Exception in Class : "+ExceptionUtils.getStackTrace(e)+" : "+e.getMessage());
 			throw e;
 		}
 		return holidayList;
@@ -2475,7 +2475,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				//logger.info("call to saveOrUpdateCrewTimecard - "+crewTimecardHeaderDto.getTimecardHeaderId());
 				//crewTimecardHeaderDto = saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
 			}catch (Exception e) {
-				commonDao.saveAPILog(methodName, "AUTOMATION TIMECARD CREATION","Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(),null);
+				commonDao.saveAPILog(methodName, "AUTOMATION TIMECARD CREATION","Exception in Class : "+ExceptionUtils.getStackTrace(e)+" : "+e.getMessage(),null);
 				crewTimecardDao.updatePayrollInputErrored(payrollInputId, 1);
 				sendEmail(e.toString()+"\nat\n"+e.getStackTrace()[0], crewTimecardHeaderDto.getTimecardHeaderId());
 			}
@@ -2849,7 +2849,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 			return "Success";
 		}catch(Exception e) {
-			logger.info("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			logger.info("Exception in Class : "+ExceptionUtils.getStackTrace(e)+" : "+e.getMessage());
 			return "Fail";
 		}
 
@@ -2914,7 +2914,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 		} catch(Exception e){
 			emailStatus =" Failed sending Email";
-			commonDao.saveAPILog(methodName, "COI Warning Email", emailStatus +" for given reason:- "+e.getMessage(),null);
+			commonDao.saveAPILog(methodName, "COI Warning Email", emailStatus +" for given reason:- "+ExceptionUtils.getStackTrace(e),null);
 			return emailStatus;
 		}
 	}
