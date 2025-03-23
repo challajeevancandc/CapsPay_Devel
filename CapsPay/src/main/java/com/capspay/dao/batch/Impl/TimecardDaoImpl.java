@@ -16,6 +16,8 @@ import javax.persistence.PersistenceContext;
 
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.apache.ibatis.reflection.ExceptionUtil;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -233,7 +235,7 @@ public class TimecardDaoImpl implements TimecardDao {
 			return timecardHeader1;
 		}
 		catch(Exception e) {
-			 commonDao.saveAPILog(methodName, "TIMECARD", "Exception Message : "+e.getStackTrace(), timecardHeader.getUpdateUser().toString());
+			 commonDao.saveAPILog(methodName, "TIMECARD", "Exception Message : "+ ExceptionUtils.getStackTrace(e), timecardHeader.getUpdateUser().toString());
 			 throw e;
 		}
 	}

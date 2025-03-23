@@ -2097,7 +2097,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				homeState.setErrorMessage("No Eor Employee record exist to match Home state location.");
 			}
 		} catch (Exception e) {
-			commonDao.saveAPILog("validateHomeStateForBatchDefault", "Validate HomeState", "Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage(), homeState.getUpdateUser().toString());
+			commonDao.saveAPILog("validateHomeStateForBatchDefault", "Validate HomeState", "Exception in Class : "+ExceptionUtils.getStackTrace(e), homeState.getUpdateUser().toString());
 			homeState.setIsError(1);
 			homeState.setErrorMessage(e.getMessage());
 		}
