@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
+import com.capspay.Kafka.service.ActionType;
+import com.capspay.Kafka.service.ProjectLocationEventProducer;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -32,6 +34,9 @@ public class ProjectLocationController extends ErrorHandlingController {
 	@Autowired
 	PayrollModificationsNotifierDao payrollModificationsNotifierDao;
 
+	@Autowired
+	ProjectLocationEventProducer projectLocationEventProducer;
+
 	@RequestMapping(value = "/projectLocationController/getProjectLocationList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<ProjectLocationDto> getProjectLocationList(Integer projectId, Integer isExternalUser, boolean isCopyLocations, Integer updateUser) throws Exception {
@@ -55,7 +60,8 @@ public class ProjectLocationController extends ErrorHandlingController {
 		if (projectLocationId != null && projectLocationId > 0) {
 			Map<String, Object> input = new HashMap<String, Object>();
 			input.put("Project_location_id", projectLocationId);
-			input.put("action", update ? projectLocationDto.getDeleted() == 1 ? "Delete" : "Update" : "Add");
+			String action = update ? projectLocationDto.getDeleted() == 1 ? "Delete" : "Update" : "Add";
+			input.put("action", action);
 			input.put("userId", projectLocationDto.getUpdateUser());
 			CompletableFuture.runAsync(() -> {
 				try {
@@ -64,6 +70,7 @@ public class ProjectLocationController extends ErrorHandlingController {
 					logger.error("Notifications exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 				}
 			});
+			projectLocationEventProducer.sendEvent(projectLocationDto, ActionType.resolve(action));
 		}
 		return projectLocationDto;
 	}

@@ -1,5 +1,7 @@
 package com.capspay.controller.projects;
 
+import com.capspay.Kafka.service.ActionType;
+import com.capspay.Kafka.service.BatchEventProducer;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.controller.common.CommonController;
 import com.capspay.dao.batch.TimecardDao;
@@ -28,10 +30,7 @@ import com.capspay.service.projects.BatchService;
 import com.capspay.service.timecard.AutomationTimecardService;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.net.URLEncoder;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -96,6 +95,9 @@ public class BatchController extends ErrorHandlingController  {
 
 	@Autowired
 	BatchDao batchDao;
+
+	@Autowired
+	BatchEventProducer batchEventProducer;
 	
 	@RequestMapping(value = "/batchController/getBatchHeaderComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
@@ -202,7 +204,9 @@ public class BatchController extends ErrorHandlingController  {
 						logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
 					}
 				});
+				batchEventProducer.sendEvent(batchDto, ActionType.resolve(action));
 			}
+
 			return batchDto;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
