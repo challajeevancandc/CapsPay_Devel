@@ -5867,6 +5867,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				}
 			}
 			expenseViewController.workDates = workedDates;
+			expenseViewController.startOfWeek = me.crewTimecardData.startOfWeek;
 			expenseView.show();
 			expenseViewController.timecardHeaderId = me.crewTimecardData.timecardHeaderId;
 			expenseViewController.contractId = me.crewTimecardData.contractId;

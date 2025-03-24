@@ -71,11 +71,11 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			me.loadWorkDates(selectedRecord.getData().expenseCode);
 				if(selectedRecord.get('expenseCode') === 'KITN' && selectedRecord.get('rentalDays')){
 					var rentalDays = selectedRecord.get('rentalDays');
-					console.log('Rental Days:', rentalDays);
 					if (rentalDays && typeof rentalDays === 'string') {
 						try {
-							var rentalDates = JSON.parse(rentalDays);
-							console.log('Parsed Dates:', rentalDates);
+
+							var rentalDates = []
+							rentalDates = JSON.parse(rentalDays.split(','));
 							for(var j=0;j<rentalDates.length;j++){
 								var isSelected = me.workDates.includes(rentalDates[j]);
 								if(isSelected){
@@ -898,7 +898,6 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			me.lookupReference('otherDateField').show();
 			me.lookupReference('expenseDateField').hide();
 			me.lookupReference('expenseQuantityField').disable();
-			{
 				if (me.workDates.length == 1) {
 					me.lookupReference('date0Name').setFieldLabel(me.workDates[0]);
 					me.lookupReference('date0Name').show();
@@ -932,7 +931,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 					me.lookupReference('date0Name').show();
 					me.lookupReference('date1Name').show();
 					me.lookupReference('date2Name').show();
-					me.lookupReference('dat3Name').show();
+					me.lookupReference('date3Name').show();
 					me.lookupReference('date4Name').show();
 				} else if (me.workDates.length == 6) {
 					me.lookupReference('date0Name').setFieldLabel(me.workDates[0]);
@@ -963,11 +962,18 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 					me.lookupReference('date5Name').show();
 					me.lookupReference('date6Name').show();
 				}
-			}
+
 		}
 	},
 	onSaveValidateForm : function(btn) {
 		var me = this;
 		return me.onSaveBtnClick(btn);
 	},
+
+	onDateFieldFocus : function () {
+		var me = this;
+		var dateField = this.lookupReference('otherDateField');
+		dateField.setMinValue(Ext.Date.add(me.startOfWeek, Ext.Date.DAY, -90));
+		dateField.setMaxValue(Ext.Date.add(me.startOfWeek, Ext.Date.DAY, -1));
+	}
 });
