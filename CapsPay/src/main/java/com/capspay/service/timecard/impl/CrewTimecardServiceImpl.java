@@ -185,7 +185,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	@Override
 	public CrewTimecardHeaderDto getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId,
 																	 Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId, String timecardType) throws Exception {
-
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		logger.info("CrewTimecardServiceImpl -> getCrewTimecardDefaultsSettingBySsn");
 		CrewTimecardHeaderDto crewTimecardDto = new CrewTimecardHeaderDto();
 		List<CrewTimecardDayDto> timecardDayDtoList = new ArrayList<CrewTimecardDayDto>();
@@ -418,7 +418,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			crewTimecardDto = getGridButtonsInformation(crewTimecardDto);
 
 		} catch (Exception e) {
-			logger.error("Exception in Class : "+ExceptionUtils.getStackTrace(e)+" : "+e.getMessage());
+			commonDao.saveAPILog(methodName, "catch block", "Exception : " +ExceptionUtils.getStackTrace(e),null);
 			throw e;
 		}
 		return crewTimecardDto;
@@ -481,12 +481,13 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	@Override
 	public CrewTimecardHeaderDto getCrewTimecardDefaultsSettingByBatchId(Long batchId) throws Exception {
 		logger.info("CrewTimecardServiceImpl -> getCrewTimecardDefaultsSettingByBatchId");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		try {
 			CrewTimecardHeaderDto crewTimecardDto = new CrewTimecardHeaderDto();
 			crewTimecardDto = this.crewTimecardDao.getCrewTimecardDefaultsSettingByBatchId(batchId);
 			return crewTimecardDto;
 		} catch (Exception e) {
-			logger.error("Exception in Class : "+ExceptionUtils.getStackTrace(e)+" : "+e.getMessage());
+			commonDao.saveAPILog(methodName, "catch block", "Exception : " +ExceptionUtils.getStackTrace(e),null);
 			throw e;
 		}
 	}
@@ -494,12 +495,13 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	@Override
 	public List<TimecardDetailDto> getTimecardDetails(Long timecardHeaderId, Integer isClientUser) throws Exception {
 		logger.info("CrewTimecardServiceImpl -> getTimecardDetails");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		try {
 			List<TimecardDetailDto> timecardDetailDtos = new ArrayList<TimecardDetailDto>();
 			timecardDetailDtos = this.crewTimecardDao.getTimecardDetails(timecardHeaderId, isClientUser);
 			return timecardDetailDtos;
 		} catch (Exception e) {
-			logger.error("Exception in Class : "+ExceptionUtils.getStackTrace(e)+" : "+e.getMessage());
+			commonDao.saveAPILog(methodName, "Catch Block", "Exception : " +ExceptionUtils.getStackTrace(e),null);
 			throw e;
 		}
 	}
@@ -507,12 +509,13 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	@Override
 	public List<GrossDto> getTimecardGrossList(Long timecardHeaderId) throws Exception {
 		logger.info("CrewTimecardServiceImpl -> getTimecardGrossList");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		try {
 			List<GrossDto> timecardDayDtos = new ArrayList<GrossDto>();
 			timecardDayDtos = this.crewTimecardDao.getTimecardGrossList(timecardHeaderId);
 			return timecardDayDtos;
 		} catch (Exception e) {
-			logger.error("Exception in Class : "+ExceptionUtils.getStackTrace(e)+" : "+e.getMessage());
+			commonDao.saveAPILog(methodName, "Catch Block", "Exception : " +ExceptionUtils.getStackTrace(e),null);
 			throw e;
 		}
 	}
@@ -520,12 +523,13 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	@Override
 	public List<TimecardOccupationComboDto> getProjectEmployeeOccupationComboListForTimecard(Long projectEmployeeId) throws Exception {
 		logger.info("CrewTimecardServiceImpl -> getProjectEmployeeOccupationComboListForTimecard");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		try {
 			List<TimecardOccupationComboDto> occupationDtos = new ArrayList<TimecardOccupationComboDto>();
 			occupationDtos = this.crewTimecardDao.getProjectEmployeeOccupationComboListForTimecard(projectEmployeeId);
 			return occupationDtos;
 		} catch (Exception e) {
-			logger.error("Exception in Class : "+ExceptionUtils.getStackTrace(e)+" : "+e.getMessage());
+			commonDao.saveAPILog(methodName, "Catch Block", "Exception : " +ExceptionUtils.getStackTrace(e),null);
 			throw e;
 		}
 	}
@@ -586,8 +590,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 			}
 		} catch (Exception e) {
-			//logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-			commonDao.saveAPILog(methodName, "Computing CrewTimecard", "Exception - "+ExceptionUtils.getStackTrace(e)+" for TCHeaderId - " +crewTimecardDto.getTimecardHeaderId(),updatedUser);
+			commonDao.saveAPILog(methodName, "Catch Block", "Exception : "+ExceptionUtils.getStackTrace(e)+" for TCHeaderId - " +crewTimecardDto.getTimecardHeaderId(),updatedUser);
 			throw e;
 		}
 
@@ -597,8 +600,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
             try{
 				 crewTimeCardHtgDetails = computeTimecard(crewTimecardDto);
 			}catch (Exception e) {
-				commonDao.saveAPILog(methodName, "Computing CrewTimecard", "Exception - "+e.getMessage()+" for TCHeaderId - " +crewTimecardDto.getTimecardHeaderId(),updatedUser);
-				logger.error("Exception in Class : "+ExceptionUtils.getStackTrace(e)+" : "+e.getMessage());
+				commonDao.saveAPILog(methodName, "Computing CrewTimecard", "Exception : " +ExceptionUtils.getStackTrace(e)+" for TCHeaderId - " +crewTimecardDto.getTimecardHeaderId(),updatedUser);
 				throw e;
 			}
 			if(!crewTimecardDto.getMessageList().isEmpty()) {
@@ -817,10 +819,11 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	@Override
 	public List<CrewTimecardDayDto> getCrewTimecardDayList(Long timecardHeaderId) throws Exception {
 		logger.info("CrewTimecardServiceImpl -> getCrewTimecardDayList");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		try {
 			return this.crewTimecardDao.getCrewTimecardDayList(timecardHeaderId);
 		} catch (Exception e) {
-			logger.error("Exception in Class : "+ExceptionUtils.getStackTrace(e)+" : "+e.getMessage());
+			commonDao.saveAPILog(methodName, "Catch Block", "Exception : " +ExceptionUtils.getStackTrace(e),null);
 			throw e;
 		}
 	}
@@ -829,6 +832,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	public CrewTimecardHeaderDto getCrewTimecardHeaderDetail(Long timecardHeaderId, String timecardType,
 															 boolean isFirstCompute) throws Exception {
 		logger.info("CrewTimecardServiceImpl -> getCrewTimecardHeaderDetail");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		try {
 			CrewTimecardHeaderDto timecardHeaderDto = new CrewTimecardHeaderDto();
 			// Get header detail
@@ -856,7 +860,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 			return timecardHeaderDto;
 		} catch (Exception e) {
-			logger.error("Exception in Class : "+ExceptionUtils.getStackTrace(e)+" : "+e.getMessage());
+			commonDao.saveAPILog(methodName, "Catch Block", "Exception : " +ExceptionUtils.getStackTrace(e),null);
 			throw e;
 		}
 	}
@@ -1731,7 +1735,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 	@Override
 	public CrewTimeCardHtgDetails assignContractAndScheduleInformation(CrewTimeCardHtgDetails crewTimeCardHtgDetails, CrewTimecardHeaderDto tch) throws Exception {
-
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		try {
 			String firstWorkDate = null;
 			Contract contract = new Contract();
@@ -1966,7 +1970,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 
 		} catch (Exception e) {
-			logger.error("Exception in Class : "+ExceptionUtils.getStackTrace(e)+" : "+e.getMessage());
+			commonDao.saveAPILog(methodName, "Catch Block", "Exception : " +ExceptionUtils.getStackTrace(e),null);
 			throw e;
 		}
 		return crewTimeCardHtgDetails;
@@ -2380,6 +2384,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 												   Integer contractId, String unionId, String startOfWeek, String endOfWeek,
 												   Long timecardHeaderId, Integer projectEmployeeId)
 	{
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		logger.info("CrewTimecardServiceImpl -> getHolidayDateList");
 		List<HolidayDateDto> holidayList = new ArrayList<HolidayDateDto>();
 		try
@@ -2390,7 +2395,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				holidayList = crewTimecardDao.getWorkWeeksHolidayList(timecardHeaderId, projectEmployeeId, startOfWeek, endOfWeek);
 			}
 		} catch(Exception e){
-			logger.error("Exception in Class : "+ExceptionUtils.getStackTrace(e)+" : "+e.getMessage());
+			commonDao.saveAPILog(methodName, "Catch Block", "Exception : " +ExceptionUtils.getStackTrace(e),null);
 			throw e;
 		}
 		return holidayList;
@@ -2823,6 +2828,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	@Override
 	public String saveModifiedTkValues(String timecardTK) {
 		logger.info("CrewTimecardService -> saveModifiedTkValues");
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		String currentTkJson = timecardTK;
 		ObjectMapper mapper = new ObjectMapper();
 		String previousTkJson = null;
@@ -2849,7 +2855,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 			return "Success";
 		}catch(Exception e) {
-			logger.info("Exception in Class : "+ExceptionUtils.getStackTrace(e)+" : "+e.getMessage());
+			commonDao.saveAPILog(methodName, "Catch Block", "Exception : " +ExceptionUtils.getStackTrace(e),null);
 			return "Fail";
 		}
 
