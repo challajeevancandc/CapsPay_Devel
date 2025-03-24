@@ -4434,7 +4434,7 @@ JOIN CapsPay.Em_Project_Employee proj_emp
                final.clientType,
                final.projectLocationID,
                final.locationId,
-               final.workStatus,
+               NULL AS workStatus,
                NULL AS workZone,
                final.geocode,
                final.locationCode,
