@@ -508,7 +508,7 @@ AS
 			CREATE TABLE #contractDetail
                         (
                             isNdbAllowed BIT,
-							unionId INT,
+							unionId VARCHAR(20),
 							contractId INT,
 							unionContractId INT,
 							scheduleOccupationId INT,
@@ -678,7 +678,7 @@ AS
 			CREATE TABLE #dayContractDetails
                         (
                             isNdbAllowed BIT,
-							unionId INT,
+							unionId VARCHAR(20),
 							contractId INT,
 							unionContractId INT,
 							scheduleOccupationId INT,
