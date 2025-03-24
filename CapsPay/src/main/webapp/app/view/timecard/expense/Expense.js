@@ -404,7 +404,10 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 					margin : '0 0 0 40',
 					allowBlank : true,
 					name : 'otherDate',
-					hidden : true
+					hidden : true,
+					listeners: {
+						focus: 'onDateFieldFocus'
+					}
 				}]
 		}, {
 			xtype : 'fieldcontainer',
