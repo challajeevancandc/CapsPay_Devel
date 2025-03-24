@@ -1324,7 +1324,7 @@ public class HtgServiceImpl implements HtgService
 		for (int i = size; i > 0; i--) {
 			TimecardGrossDto tcg = timecardGrossList.get(i);
 			
-			if (tcg.getMultiplier().compareTo(new BigDecimal(100)) >= 0 && tcg.getHours().compareTo(BigDecimal.ZERO) > 0) {
+			if (tcg.getMultiplier().compareTo(new BigDecimal(100)) > 0 && tcg.getHours().compareTo(BigDecimal.ZERO) > 0) {
 				BigDecimal roundedHours = roundHoursByPunchTime(tcg.getHours(), otRoundingMinutes);
 				
 				if (roundedHours.compareTo(tcg.getHours()) != 0) {
