@@ -865,9 +865,11 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				if (expense.getPayTypeId() == null || expense.getProjectLocationId() == 0) {
 					expense.setPayTypeId(null);
 				}
-				List<String> dates = Arrays.asList(expense.getRentalDays().split(","));
-				ObjectMapper mapper = new ObjectMapper();
-				expense.setRentalDays(mapper.writeValueAsString(dates));
+				if(expense.getRentalDays()!=null && !expense.getRentalDays().isEmpty()){
+					List<String> dates = Arrays.asList(expense.getRentalDays().split(","));
+					ObjectMapper mapper = new ObjectMapper();
+					expense.setRentalDays(mapper.writeValueAsString(dates));
+				}
 				expense = expenseDao.saveOrUpdateExpense(expense);
 				expenseDto.setTimecardExpenseId(expense.getTimecardExpenseId());
 				if(isNewTimeCard) {
