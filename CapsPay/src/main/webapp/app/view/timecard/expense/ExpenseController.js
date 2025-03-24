@@ -74,8 +74,9 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 					if (rentalDays && typeof rentalDays === 'string') {
 						try {
 
-							var rentalDates = []
-							rentalDates = JSON.parse(rentalDays.split(','));
+							var rentalDates = [];
+							rentalDays = rentalDays.replace(/["\[\]]/g, '');
+							rentalDates = rentalDays.split(',');
 							for(var j=0;j<rentalDates.length;j++){
 								var isSelected = me.workDates.includes(rentalDates[j]);
 								if(isSelected){
@@ -275,7 +276,9 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 					formFieldValues.workDates.push(me.lookupReference('date' + i + 'Name').getFieldLabel());
 				}
 			}
-			formFieldValues.workDates.push(me.lookupReference('otherDateField').getRawValue());
+			if(me.lookupReference('otherDateField').getRawValue()!='' && me.lookupReference('otherDateField').getRawValue()!=null){
+				formFieldValues.workDates.push(me.lookupReference('otherDateField').getRawValue());
+			}
 			var expenseDays = '';
 			for(var i= 0; i< formFieldValues.workDates.length;i++){
 				expenseDays += formFieldValues.workDates[i] + ',';
@@ -963,6 +966,17 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 					me.lookupReference('date6Name').show();
 				}
 
+		}else{
+			me.lookupReference('otherDateField').hide();
+			me.lookupReference('expenseDateField').show();
+			me.lookupReference('expenseQuantityField').enable();
+			me.lookupReference('date0Name').hide();
+			me.lookupReference('date1Name').hide();
+			me.lookupReference('date2Name').hide();
+			me.lookupReference('date3Name').hide();
+			me.lookupReference('date4Name').hide();
+			me.lookupReference('date5Name').hide();
+			me.lookupReference('date6Name').hide();
 		}
 	},
 	onSaveValidateForm : function(btn) {
