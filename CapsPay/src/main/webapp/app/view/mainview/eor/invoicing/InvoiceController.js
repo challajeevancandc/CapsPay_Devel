@@ -1516,7 +1516,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					}
 					Ext.Msg.show({
 						title: 'Error',
-						msg: 'Some other user has been already modified the invoice group',
+						msg: 'Some other user has already modified the invoice group',
 						buttons: Ext.Msg.OK,
 						fn: function (btn) {
 							if (btn === 'ok') {
