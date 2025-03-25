@@ -11,6 +11,7 @@ import com.capspay.Kafka.service.ProjectEventProducer;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import javax.annotation.Nullable;
 
+import com.capspay.dto.projects.ProjectEventDto;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -181,20 +182,9 @@ public class ProjectController extends ErrorHandlingController {
 			projectDto = projectService.saveOrUpdateProject(projectDto);
 			Integer projectId = projectDto.getProjectId();
 			if (projectId != null && projectId > 0) {
-				Map<String, Object> input = new HashMap<String, Object>();
-				input.put("project_id", projectId);
 				String action = isNewProject == 0 ? projectDto.getDeleted() == 1 ? "Delete" : "Update" : "Add";
-				input.put("action", action);
-				input.put("userId", projectDto.getUpdateUser());
-				input.put("externalReferenceId", projectDto.getTenantId());
-				CompletableFuture.runAsync(() -> {
-					try {
-						payrollModificationsNotifierDao.payrollModificationsNotifier(input);
-					} catch (Exception e) {
-						logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-					}
-				});
-				projectEventProducer.sendEvent(projectDto, ActionType.resolve(action));
+				ProjectEventDto projectEventDto = new ProjectEventDto(projectId);
+				projectEventProducer.sendEvent(projectEventDto, ActionType.resolve(action));
 			}
 			if(projectDto.getDeleted() != 1) {
 				projectDto = projectService.onboardProjectToStudioPlus(projectDto, isNewProject);

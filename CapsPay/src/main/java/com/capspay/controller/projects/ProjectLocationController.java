@@ -9,6 +9,7 @@ import java.util.concurrent.CompletableFuture;
 import com.capspay.Kafka.service.ActionType;
 import com.capspay.Kafka.service.ProjectLocationEventProducer;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
+import com.capspay.dto.projects.ProjectLocationEventDto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -58,19 +59,9 @@ public class ProjectLocationController extends ErrorHandlingController {
 		projectLocationDto = this.projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
 		Integer projectLocationId = projectLocationDto.getProjectLocationId();
 		if (projectLocationId != null && projectLocationId > 0) {
-			Map<String, Object> input = new HashMap<String, Object>();
-			input.put("Project_location_id", projectLocationId);
 			String action = update ? projectLocationDto.getDeleted() == 1 ? "Delete" : "Update" : "Add";
-			input.put("action", action);
-			input.put("userId", projectLocationDto.getUpdateUser());
-			CompletableFuture.runAsync(() -> {
-				try {
-					payrollModificationsNotifierDao.payrollModificationsNotifier(input);
-				} catch (Exception e) {
-					logger.error("Notifications exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-				}
-			});
-			projectLocationEventProducer.sendEvent(projectLocationDto, ActionType.resolve(action));
+			ProjectLocationEventDto projectLocationEventDto = new ProjectLocationEventDto(projectLocationId);
+			projectLocationEventProducer.sendEvent(projectLocationEventDto, ActionType.resolve(action));
 		}
 		return projectLocationDto;
 	}

@@ -9,6 +9,7 @@ import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dao.projects.BatchDao;
+import com.capspay.dto.batch.BatchEventDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.PayrollSourceDto;
@@ -194,17 +195,8 @@ public class BatchController extends ErrorHandlingController  {
 				action="Delete";
 			}
 			if (batchDto.getUpdateCount() > 0 || "Add".equals(action) ) {
-				Map<String, Object> input = new HashMap<String, Object>();
-				input.put("batchId", batchDto.getBatchId());
-				input.put("action", action);
-				CompletableFuture.runAsync(() -> {
-					try {
-						payrollModificationsNotifierDao.payrollModificationsNotifier(input);
-					} catch (Exception e) {
-						logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-					}
-				});
-				batchEventProducer.sendEvent(batchDto, ActionType.resolve(action));
+				BatchEventDto batchEventDto = new BatchEventDto(batchDto.getBatchId());
+				batchEventProducer.sendEvent(batchEventDto, ActionType.resolve(action));
 			}
 
 			return batchDto;

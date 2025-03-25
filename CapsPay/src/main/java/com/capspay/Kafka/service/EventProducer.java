@@ -20,12 +20,12 @@ public abstract class EventProducer<T> {
     private final DataSyncProducer producer;
     private final String topic;
 
-    public EventProducer(EventKeyBuilder<T> eventKeyBuilder, EventMapper<T> eventMapper, ObjectMapper objectMapper, DataSyncProducer producer, Environment environment, String topicEnvironmentVariableName, String topicDefaultValue) {
+    public EventProducer(EventKeyBuilder<T> eventKeyBuilder, EventMapper<T> eventMapper, ObjectMapper objectMapper, DataSyncProducer producer, Environment environment, String topicEnvironmentVariableName) {
         this.eventKeyBuilder = eventKeyBuilder;
         this.eventMapper = eventMapper;
         this.objectMapper = objectMapper;
         this.producer = producer;
-        this.topic = environment.getProperty(topicEnvironmentVariableName, topicDefaultValue);
+        this.topic = environment.getProperty(topicEnvironmentVariableName);
     }
 
     public void sendEvent(T dto, ActionType actionType) {
