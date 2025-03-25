@@ -3287,195 +3287,12 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 
 	@Override
-	public TimecardCreationDto saveUpdateCrewTimecard(TimecardCreationDto timecardCreationDto) throws Exception {
-
-		CrewTimecardHeaderDto crewTimecardDto = new CrewTimecardHeaderDto();
-		crewTimecardDto = this.arrangeCrewTimecardData(timecardCreationDto);
-
-		// Insert Or Update ClientEmployee - Assign clientEmployeeId
-		if (crewTimecardDto.getEmployeeId() == null || crewTimecardDto.getEmployeeId() <= 0 || crewTimecardDto.getIsCEDraft() == 1) {
-			// First time card for this client - create client employee, project employee and occupation
-			timecardIoService.saveClientAndProjectEmployee(crewTimecardDto);
-		} else {
-			// Client employee is already exists. Verify project employee for this contract, union and schedule occupation
-			timecardIoService.verifyAndCreateProjectEmployee(crewTimecardDto);
-		}
-		timecardIoService.saveTimecard(crewTimecardDto);
-		timecardCreationDto.getTcPayrollInput().getTimecards().get(0).setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
-
-		return timecardCreationDto;
-
-	}
-
-	private CrewTimecardHeaderDto arrangeCrewTimecardData(TimecardCreationDto timecardCreationDto){
-
-		//Mapping request DTO to regular DTO starts
-		CrewTimecardHeaderDto crewTimecardHeaderDto = new CrewTimecardHeaderDto();
-		PayrollInputCrewTimecardDto timecard= timecardCreationDto.getTcPayrollInput().getTimecards().get(0);
-		List<CrewTimecardDayDto> crewTimecardHeaderDtolList = new ArrayList<CrewTimecardDayDto>();
-		List<ExpenseDto> expenseDtoList = new ArrayList<ExpenseDto>();
-
-		crewTimecardHeaderDto.setBatchId(timecardCreationDto.getBatchId());
-		crewTimecardHeaderDto.setUpdateUser(timecardCreationDto.getUpdateUser());
-		crewTimecardHeaderDto.setSource(timecardCreationDto.getSource());
-
-		crewTimecardHeaderDto.setTimecardHeaderId(timecard.getTimecardHeaderId());
-		crewTimecardHeaderDto.setTimeCardTrackingId(timecard.getHeaderItemId());
-		crewTimecardHeaderDto.setStartOfWeek(timecard.getStartOfWeek());
-		crewTimecardHeaderDto.setClientId(timecard.getClientId());
-		crewTimecardHeaderDto.setProjectId(timecard.getProjectId());
-		crewTimecardHeaderDto.setNotes(timecard.getNotes());
-		crewTimecardHeaderDto.setIsCfwtExempt(timecard.getIsCfwtExempt());
-		crewTimecardHeaderDto.setIsPayPremiumOt(timecard.getIsPayPremiumOt());
-		crewTimecardHeaderDto.setProjectLocationId(timecard.getProjectLocationId());
-		crewTimecardHeaderDto.setHireLocationId(timecard.getHireLocationId());
-		crewTimecardHeaderDto.setRateUnit(timecard.getRateUnit());
-		crewTimecardHeaderDto.setGuaranteeDays(timecard.getGuaranteeDays());
-		crewTimecardHeaderDto.setContractUnionId(timecard.getContractUnionId());
-		crewTimecardHeaderDto.setContractId(timecard.getContractId());
-		crewTimecardHeaderDto.setTimecardTypeId(3);
-
-		PayrollInputCrewTimecardDto.EmployeeDto employee = timecard.getEmployee();
-		crewTimecardHeaderDto.setEorEmployeeId(employee.getEorEmployeeId());
-		crewTimecardHeaderDto.setFirstName(employee.getFirstName());
-		crewTimecardHeaderDto.setLastName(employee.getLastName());
-		crewTimecardHeaderDto.setSsn(employee.getSsn());
-
-		PayrollInputCrewTimecardDto.OccupationDto occupation = timecard.getOccupation();
-		crewTimecardHeaderDto.setOccupationCode(occupation.getOccCode());
-		crewTimecardHeaderDto.setContractUnionScheduleOccupationId(occupation.getContractUnionScheduleOccupationId());
-
-		PayrollInputCrewTimecardDto.UnionDto union = timecard.getUnion();
-		crewTimecardHeaderDto.setUnionLocalId(union.getUnionLocalId());
-		crewTimecardHeaderDto.setUnionId(union.getUnionId());
-
-		PayrollInputCrewTimecardDto.DealMemoDto dealMemo = timecard.getDealMemo();
-		crewTimecardHeaderDto.setNegotiationRate(dealMemo.getNegotiationRate());
-		crewTimecardHeaderDto.setGuaranteeHours(dealMemo.getGuaranteeHours());
-
-		List<PayrollInputCrewTimecardDto.TimecardDetailsDto> tcDay = timecard.getTimecardDetails();
-		for(PayrollInputCrewTimecardDto.TimecardDetailsDto day : tcDay){
-
-			CrewTimecardDayDto crewTimecardDayDto = new CrewTimecardDayDto();
-
-			crewTimecardDayDto.setTimecardHeaderId(day.getTimecardHeaderId());
-			crewTimecardDayDto.setTimecardDayId(day.getTimecardDayId());
-			crewTimecardDayDto.setGridDate(day.getGridDate());
-			crewTimecardDayDto.setIsHalfDay(day.getIsHalfDay());
-			crewTimecardDayDto.setTimeIn(day.getTimeIn());
-			crewTimecardDayDto.setIsNdb(day.getIsNdb());
-			crewTimecardDayDto.setNdbTimeOut(day.getNdbOut());
-			crewTimecardDayDto.setNdbTimeIn(day.getNdbIn());
-			crewTimecardDayDto.setMeal1TimeOut(day.getMeal1TimeOut());
-			crewTimecardDayDto.setMeal1TimeIn(day.getMeal1TimeIn());
-			crewTimecardDayDto.setMeal2TimeOut(day.getMeal2TimeOut());
-			crewTimecardDayDto.setMeal2TimeIn(day.getMeal2TimeIn());
-			crewTimecardDayDto.setTimeOut(day.getTimeOut());
-			crewTimecardDayDto.setTk1Value(day.getTk1Value());
-			crewTimecardDayDto.setTk2Value(day.getTk2Value());
-			crewTimecardDayDto.setTk3Value(day.getTk3Value());
-			crewTimecardDayDto.setTk4Value(day.getTk4Value());
-			crewTimecardDayDto.setTk5Value(day.getTk5Value());
-			crewTimecardDayDto.setTk6Value(day.getTk6Value());
-			crewTimecardDayDto.setTk7Value(day.getTk7Value());
-			crewTimecardDayDto.setTk8Value(day.getTk8Value());
-			crewTimecardDayDto.setTk9Value(day.getTk9Value());
-			crewTimecardDayDto.setTk10Value(day.getTk10Value());
-			crewTimecardDayDto.setProjectLocationId(day.getProjectLocationId());
-			crewTimecardDayDto.setLocationId(expenseDao.getLocationId(day.getProjectLocationId()));
-			crewTimecardDayDto.setWorkStatus(day.getWorkStatus());
-			crewTimecardDayDto.setWorkZone(day.getWorkZone());
-			crewTimecardDayDto.setUnPaidTravelHoursTo(day.getUnPaidTravelHoursTo());
-			crewTimecardDayDto.setUnPaidTravelHoursFrom(day.getUnPaidTravelHoursFrom());
-			crewTimecardDayDto.setTravelHours(day.getTravelHours());
-			crewTimecardDayDto.setPayRate(dealMemo.getNegotiationRate());
-			crewTimecardDayDto.setGuaranteeHours(dealMemo.getGuaranteeHours());
-
-
-			PayrollInputCrewTimecardDto.OccupationDto dayOccupation = day.getOccupation();
-			crewTimecardDayDto.setOccupationCode(dayOccupation.getOccCode());
-			if(dayOccupation.getContractUnionScheduleOccupationId() != 0){
-				crewTimecardDayDto.setContractUnionScheduleOccupationId(dayOccupation.getContractUnionScheduleOccupationId());
-			}else{
-				crewTimecardDayDto.setContractUnionScheduleOccupationId(occupation.getContractUnionScheduleOccupationId());
-			}
-
-			PayrollInputCrewTimecardDto.DealMemoDto dayDealMemo = day.getDealMemo();
-			crewTimecardDayDto.setGuaranteeHours(dayDealMemo.getGuaranteeHours());
-
-			crewTimecardDayDto.setIsApplyGracePeriod1(day.getIsApplyGracePeriod1());
-			crewTimecardDayDto.setIsApplyGracePeriod2(day.getIsApplyGracePeriod2());
-			crewTimecardDayDto.setIsApplyWrapPeriod(day.getIsApplyWrapPeriod());
-			crewTimecardDayDto.setIsWalkingMeal1(day.getIsWalkingMeal1());
-			crewTimecardDayDto.setIsWalkingMeal2(day.getIsWalkingMeal2());
-
-			crewTimecardHeaderDtolList.add(crewTimecardDayDto);
-		}
-		crewTimecardHeaderDto.setTimecardDayList(crewTimecardHeaderDtolList);
-
-		List<PayrollInputCrewTimecardDto.ReimbursementDto> reimbursements = timecard.getReimbursements();
-		if(reimbursements != null && !reimbursements.isEmpty()){
-			for(PayrollInputCrewTimecardDto.ReimbursementDto expense : reimbursements){
-				ExpenseDto expenseDto = new ExpenseDto();
-
-				expenseDto.setTimecardExpenseId(expense.getTimecardExpenseId());
-				expenseDto.setExpenseName(expense.getExpenseName());
-				expenseDto.setExpenseDefinitionId(expense.getExpenseDefId());
-				expenseDto.setExpenseDate(expense.getExpenseDate());
-				expenseDto.setTk1Value(expense.getExpenseTK1());
-				expenseDto.setExpenseQuantity(expense.getExpenseQuantity());
-				expenseDto.setProjectLocationId(expense.getProjectLocationId());
-
-				expenseDtoList.add(expenseDto);
-			}
-			crewTimecardHeaderDto.setExpenseList(expenseDtoList);
-		}
-
-		//Mapping request DTO to regular DTO Ends
-
-
-		/*Assiging additional values by DAO call STARTS*/
-		Map<String, Object> projectDetails = projectDao.getProjectDetailsByProjectId(crewTimecardHeaderDto.getProjectId());
-		if(!CommonUtil.isNullOrEmpty(projectDetails)){
-			Integer clientId = Integer.parseInt(projectDetails.get("clientId").toString());
-			String clientType = projectDetails.get("clientType").toString();
-
-			crewTimecardHeaderDto.setClientId(clientId);
-			crewTimecardHeaderDto.setClientType(clientType);
-		}
-
-
-		Map<String, Object> result = eorEmployeeDao.getClientEmployeeDetails(crewTimecardHeaderDto.getSsn(),crewTimecardHeaderDto.getClientId(),crewTimecardHeaderDto.getEorEmployeeId());
-		if(result != null){
-			crewTimecardHeaderDto.setSsn(result.get("ssn") != null ? result.get("ssn").toString() : null);
-			crewTimecardHeaderDto.setEmployeeId(result.get("employeeId") != null ? (int) result.get("employeeId") : null);
-			crewTimecardHeaderDto.setFirstName(result.get("firstName") != null ? result.get("firstName").toString() : null);
-			crewTimecardHeaderDto.setLastName(result.get("lastName") != null ? result.get("lastName").toString() : null);
-		}
-
-		crewTimecardHeaderDto.setLocationId(expenseDao.getLocationId(crewTimecardHeaderDto.getProjectLocationId()));
-
-
-
-
-		/*Assiging additional values by DAO call ENDS*/
-
-		return crewTimecardHeaderDto;
-	}
-
-
-
-	@Override
 	public List<Map<String, Object>> processSaveOrUpdateCrewTimecard(TimecardCreationDto timecardCreationDto, Integer isUpdateRequest)throws Exception{
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		List<ProcessTimecardDto> spResponse = new ArrayList<ProcessTimecardDto>();
 		List<Map<String, Object>> validationResponses = new ArrayList<Map<String, Object>>();
 		List<Map<String, Object>> responses = new ArrayList<Map<String, Object>>();
 		List<Map<String, Object>> expenseResponses = new ArrayList<Map<String, Object>>();
 		List<Map<String, Object>> timecardDayResponses = new ArrayList<Map<String, Object>>();
-		List<Long> distinctTimecardHeaderIds = new ArrayList<Long>();
-		StringBuilder errorMessages = new StringBuilder();
-		StringBuilder warningMessages = new StringBuilder();
 
 		//Validations for timecard Create & Update
 		validationResponses = this.timecardValidations(timecardCreationDto,isUpdateRequest);
@@ -3533,20 +3350,277 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			crewTimecardDao.deleteTimecardDetails(payrollInputId, batchId, updateUser);
 		}
 		try{
-			saveUpdateCrewTimecard(timecardCreationDto);
+			timecardCreationDto = saveUpdateCrewTimecard(timecardCreationDto);
 		}catch (Exception ex){
 			timecardCreationDto.setSpExceptionErrors(ex.getMessage());
 			throw new Exception("Exception occured in saving timecard");
 		}
+		if(CommonUtil.nullCheck(timecardCreationDto.getTcPayrollInput().getTimecards().get(0).getTimecardHeaderId()) != 0){
 
+			for(PayrollInputCrewTimecardDto.TimecardDetailsDto day : timecardCreationDto.getTcPayrollInput().getTimecards().get(0).getTimecardDetails()){
+				Map<String, Object> res = new HashMap<String, Object>();
+				res.put("lineItemId", day.getLineItemId());
+				res.put("timecardDayId", day.getTimecardDayId());
+				res.put("gridDate", day.getGridDate());
+				timecardDayResponses.add(res);
+			}
 
-		Map<String, Object> response = new HashMap<>();
+			if(timecardCreationDto.getTcPayrollInput().getTimecards().get(0).getReimbursements() != null || !timecardCreationDto.getTcPayrollInput().getTimecards().get(0).getReimbursements().isEmpty()){
+				for(PayrollInputCrewTimecardDto.ReimbursementDto expense : timecardCreationDto.getTcPayrollInput().getTimecards().get(0).getReimbursements()){
+					Map<String, Object> res = new HashMap<String, Object>();
+					res.put("expenseItemId", expense.getExpenseItemId());
+					res.put("timecardExpenseId", expense.getTimecardExpenseId());
+					res.put("expenseDate", expense.getExpenseDate());
+					expenseResponses.add(res);
+				}
+			}
+
+			Map<String, Object> response = new HashMap<>();
 			response.put("isSuccess", 1);
 			response.put("message", isUpdateRequest == 1 ? "Timecard updated successfully" : "Timecard created successfully");
 			response.put("timecardHeaderId", timecardCreationDto.getTcPayrollInput().getTimecards().get(0).getTimecardHeaderId());
+			response.put("headerItemId", timecardCreationDto.getTcPayrollInput().getTimecards().get(0).getHeaderItemId());
+			response.put("timecardDayDetails", timecardDayResponses);
+			response.put("reimbursmentDetails", expenseResponses);
 			responses.add(response);
+		}
+
+
+
 
 		return responses;
+	}
+
+	@Override
+	public TimecardCreationDto saveUpdateCrewTimecard(TimecardCreationDto timecardCreationDto) throws Exception {
+
+		CrewTimecardHeaderDto crewTimecardDto = new CrewTimecardHeaderDto();
+		crewTimecardDto = this.arrangeCrewTimecardData(timecardCreationDto);
+
+		// Insert Or Update ClientEmployee - Assign clientEmployeeId
+		if (crewTimecardDto.getEmployeeId() == null || crewTimecardDto.getEmployeeId() <= 0 || crewTimecardDto.getIsCEDraft() == 1) {
+			// First time card for this client - create client employee, project employee and occupation
+			timecardIoService.saveClientAndProjectEmployee(crewTimecardDto);
+		} else {
+			// Client employee is already exists. Verify project employee for this contract, union and schedule occupation
+			timecardIoService.verifyAndCreateProjectEmployee(crewTimecardDto);
+		}
+		timecardIoService.saveTimecard(crewTimecardDto);
+
+		List<CrewTimecardDayDto> timecardDayList = crewTimecardDto.getTimecardDayList();
+		if(CommonUtil.nullCheck(crewTimecardDto.getTimecardHeaderId()) != 0){
+			for(PayrollInputCrewTimecardDto.TimecardDetailsDto day : timecardCreationDto.getTcPayrollInput().getTimecards().get(0).getTimecardDetails()){
+				Long dayId = timecardDayList.stream().filter(o -> o.getGridDate().equals(day.getGridDate()))
+						.map(CrewTimecardDayDto::getTimecardDayId)
+						.findFirst()
+						.orElse(null);
+				day.setTimecardDayId(dayId);
+			}
+
+			if(timecardCreationDto.getTcPayrollInput().getTimecards().get(0).getReimbursements() != null || !timecardCreationDto.getTcPayrollInput().getTimecards().get(0).getReimbursements().isEmpty()){
+				List<ExpenseDto> expenseList = crewTimecardDto.getExpenseList();
+				for(PayrollInputCrewTimecardDto.ReimbursementDto expense : timecardCreationDto.getTcPayrollInput().getTimecards().get(0).getReimbursements()){
+					Long expenseId = expenseList.stream().filter(o -> o.getExpenseItemId().equals(expense.getExpenseItemId()))
+							.map(ExpenseDto::getTimecardExpenseId)
+							.findFirst()
+							.orElse(null);
+					expense.setTimecardExpenseId(expenseId);
+				}
+			}
+			timecardCreationDto.getTcPayrollInput().getTimecards().get(0).setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
+		}
+		return timecardCreationDto;
+	}
+
+	private CrewTimecardHeaderDto arrangeCrewTimecardData(TimecardCreationDto timecardCreationDto){
+		CrewTimecardHeaderDto crewTimecardHeaderDto = new CrewTimecardHeaderDto();
+		try{
+			//Mapping request DTO to regular DTO starts
+			PayrollInputCrewTimecardDto timecard= timecardCreationDto.getTcPayrollInput().getTimecards().get(0);
+			List<CrewTimecardDayDto> crewTimecardHeaderDtolList = new ArrayList<CrewTimecardDayDto>();
+			List<ExpenseDto> expenseDtoList = new ArrayList<ExpenseDto>();
+			Integer contractId = null;
+			Integer contractUnionId = null;
+			Integer scheduleOccupationId = null;
+			Integer scheduleId = null;
+
+			crewTimecardHeaderDto.setBatchId(timecardCreationDto.getBatchId());
+			crewTimecardHeaderDto.setUpdateUser(timecardCreationDto.getUpdateUser());
+			crewTimecardHeaderDto.setSource(timecardCreationDto.getSource());
+
+			crewTimecardHeaderDto.setTimecardHeaderId(timecard.getTimecardHeaderId());
+			crewTimecardHeaderDto.setTimeCardTrackingId(timecard.getHeaderItemId());
+			crewTimecardHeaderDto.setStartOfWeek(timecard.getStartOfWeek());
+			crewTimecardHeaderDto.setClientId(timecard.getClientId());
+			crewTimecardHeaderDto.setProjectId(timecard.getProjectId());
+			crewTimecardHeaderDto.setNotes(timecard.getNotes());
+			crewTimecardHeaderDto.setIsCfwtExempt(timecard.getIsCfwtExempt());
+			crewTimecardHeaderDto.setIsPayPremiumOt(timecard.getIsPayPremiumOt());
+			crewTimecardHeaderDto.setProjectLocationId(timecard.getProjectLocationId());
+			crewTimecardHeaderDto.setHireLocationId(timecard.getHireLocationId());
+			crewTimecardHeaderDto.setRateUnit(timecard.getRateUnit());
+			crewTimecardHeaderDto.setGuaranteeDays(timecard.getGuaranteeDays());
+			crewTimecardHeaderDto.setContractUnionId(timecard.getContractUnionId());
+			crewTimecardHeaderDto.setContractId(timecard.getContractId());
+			crewTimecardHeaderDto.setTimecardTypeId(3);
+
+			PayrollInputCrewTimecardDto.EmployeeDto employee = timecard.getEmployee();
+			crewTimecardHeaderDto.setEorEmployeeId(employee.getEorEmployeeId());
+			crewTimecardHeaderDto.setFirstName(employee.getFirstName());
+			crewTimecardHeaderDto.setLastName(employee.getLastName());
+			crewTimecardHeaderDto.setSsn(employee.getSsn());
+
+			PayrollInputCrewTimecardDto.OccupationDto occupation = timecard.getOccupation();
+			crewTimecardHeaderDto.setOccupationCode(occupation.getOccCode());
+			crewTimecardHeaderDto.setContractUnionScheduleOccupationId(occupation.getContractUnionScheduleOccupationId());
+
+			PayrollInputCrewTimecardDto.UnionDto union = timecard.getUnion();
+			crewTimecardHeaderDto.setUnionLocalId(union.getUnionLocalId());
+			crewTimecardHeaderDto.setUnionId(union.getUnionId());
+
+			PayrollInputCrewTimecardDto.DealMemoDto dealMemo = timecard.getDealMemo();
+			crewTimecardHeaderDto.setNegotiationRate(dealMemo.getNegotiationRate());
+			crewTimecardHeaderDto.setGuaranteeHours(dealMemo.getGuaranteeHours());
+
+			List<PayrollInputCrewTimecardDto.TimecardDetailsDto> tcDay = timecard.getTimecardDetails();
+			for(PayrollInputCrewTimecardDto.TimecardDetailsDto day : tcDay){
+
+				CrewTimecardDayDto crewTimecardDayDto = new CrewTimecardDayDto();
+
+				crewTimecardDayDto.setTimecardHeaderId(day.getTimecardHeaderId());
+				crewTimecardDayDto.setTimecardDayId(day.getTimecardDayId());
+				crewTimecardDayDto.setGridDate(day.getGridDate());
+				crewTimecardDayDto.setIsHalfDay(day.getIsHalfDay());
+				crewTimecardDayDto.setTimeIn(day.getTimeIn());
+				crewTimecardDayDto.setIsNdb(day.getIsNdb());
+				crewTimecardDayDto.setNdbTimeOut(day.getNdbOut());
+				crewTimecardDayDto.setNdbTimeIn(day.getNdbIn());
+				crewTimecardDayDto.setMeal1TimeOut(day.getMeal1TimeOut());
+				crewTimecardDayDto.setMeal1TimeIn(day.getMeal1TimeIn());
+				crewTimecardDayDto.setMeal2TimeOut(day.getMeal2TimeOut());
+				crewTimecardDayDto.setMeal2TimeIn(day.getMeal2TimeIn());
+				crewTimecardDayDto.setTimeOut(day.getTimeOut());
+				crewTimecardDayDto.setTk1Value(day.getTk1Value());
+				crewTimecardDayDto.setTk2Value(day.getTk2Value());
+				crewTimecardDayDto.setTk3Value(day.getTk3Value());
+				crewTimecardDayDto.setTk4Value(day.getTk4Value());
+				crewTimecardDayDto.setTk5Value(day.getTk5Value());
+				crewTimecardDayDto.setTk6Value(day.getTk6Value());
+				crewTimecardDayDto.setTk7Value(day.getTk7Value());
+				crewTimecardDayDto.setTk8Value(day.getTk8Value());
+				crewTimecardDayDto.setTk9Value(day.getTk9Value());
+				crewTimecardDayDto.setTk10Value(day.getTk10Value());
+				crewTimecardDayDto.setProjectLocationId(day.getProjectLocationId());
+				crewTimecardDayDto.setLocationId(expenseDao.getLocationId(day.getProjectLocationId()));
+				crewTimecardDayDto.setWorkStatus(day.getWorkStatus());
+				crewTimecardDayDto.setWorkZone(day.getWorkZone());
+				crewTimecardDayDto.setUnPaidTravelHoursTo(day.getUnPaidTravelHoursTo());
+				crewTimecardDayDto.setUnPaidTravelHoursFrom(day.getUnPaidTravelHoursFrom());
+				crewTimecardDayDto.setTravelHours(day.getTravelHours());
+				crewTimecardDayDto.setPayRate(dealMemo.getNegotiationRate());
+				crewTimecardDayDto.setGuaranteeHours(dealMemo.getGuaranteeHours());
+
+
+				PayrollInputCrewTimecardDto.OccupationDto dayOccupation = day.getOccupation();
+				crewTimecardDayDto.setOccupationCode(dayOccupation.getOccCode());
+				if(dayOccupation.getContractUnionScheduleOccupationId() != 0){
+					crewTimecardDayDto.setContractUnionScheduleOccupationId(dayOccupation.getContractUnionScheduleOccupationId());
+				}else{
+					crewTimecardDayDto.setContractUnionScheduleOccupationId(occupation.getContractUnionScheduleOccupationId());
+				}
+
+				PayrollInputCrewTimecardDto.DealMemoDto dayDealMemo = day.getDealMemo();
+				crewTimecardDayDto.setGuaranteeHours(dayDealMemo.getGuaranteeHours());
+
+				crewTimecardDayDto.setIsApplyGracePeriod1(day.getIsApplyGracePeriod1());
+				crewTimecardDayDto.setIsApplyGracePeriod2(day.getIsApplyGracePeriod2());
+				crewTimecardDayDto.setIsApplyWrapPeriod(day.getIsApplyWrapPeriod());
+				crewTimecardDayDto.setIsWalkingMeal1(day.getIsWalkingMeal1());
+				crewTimecardDayDto.setIsWalkingMeal2(day.getIsWalkingMeal2());
+
+				crewTimecardHeaderDtolList.add(crewTimecardDayDto);
+			}
+			crewTimecardHeaderDto.setTimecardDayList(crewTimecardHeaderDtolList);
+
+			List<PayrollInputCrewTimecardDto.ReimbursementDto> reimbursements = timecard.getReimbursements();
+			if(reimbursements != null && !reimbursements.isEmpty()){
+				for(PayrollInputCrewTimecardDto.ReimbursementDto expense : reimbursements){
+					ExpenseDto expenseDto = new ExpenseDto();
+
+					expenseDto.setExpenseItemId(expense.getExpenseItemId());
+					expenseDto.setTimecardExpenseId(expense.getTimecardExpenseId());
+					expenseDto.setExpenseName(expense.getExpenseName());
+					expenseDto.setExpenseDefinitionId(expense.getExpenseDefId());
+					expenseDto.setExpenseDate(expense.getExpenseDate());
+					expenseDto.setTk1Value(expense.getExpenseTK1());
+					expenseDto.setExpenseQuantity(expense.getExpenseQuantity());
+					expenseDto.setProjectLocationId(expense.getProjectLocationId());
+
+					expenseDtoList.add(expenseDto);
+				}
+				crewTimecardHeaderDto.setExpenseList(expenseDtoList);
+			}
+
+			//Mapping request DTO to regular DTO Ends
+
+
+			/*Assiging additional values by DAO call STARTS*/
+			Map<String, Object> projectDetails = projectDao.getProjectDetailsByProjectId(crewTimecardHeaderDto.getProjectId());
+			if(!CommonUtil.isNullOrEmpty(projectDetails)){
+				Integer clientId = Integer.parseInt(projectDetails.get("clientId").toString());
+				String clientType = projectDetails.get("clientType").toString();
+
+				crewTimecardHeaderDto.setClientId(clientId);
+				crewTimecardHeaderDto.setClientType(clientType);
+			}
+
+
+			Map<String, Object> result = eorEmployeeDao.getClientEmployeeDetails(crewTimecardHeaderDto.getSsn(),crewTimecardHeaderDto.getClientId(),crewTimecardHeaderDto.getEorEmployeeId());
+			if(result != null){
+				crewTimecardHeaderDto.setSsn(result.get("ssn") != null ? result.get("ssn").toString() : null);
+				crewTimecardHeaderDto.setEmployeeId(result.get("employeeId") != null ? (int) result.get("employeeId") : null);
+				crewTimecardHeaderDto.setFirstName(result.get("firstName") != null ? result.get("firstName").toString() : null);
+				crewTimecardHeaderDto.setLastName(result.get("lastName") != null ? result.get("lastName").toString() : null);
+			}
+
+			crewTimecardHeaderDto.setLocationId(expenseDao.getLocationId(crewTimecardHeaderDto.getProjectLocationId()));
+
+			String contractType = projectDao.getContractTypeByProjectId(crewTimecardHeaderDto.getProjectId());
+			crewTimecardHeaderDto.setContractType(contractType);
+
+			Map<String, Object> contractScheduleInfo = this.getContractScheduleOccupationDetails(crewTimecardHeaderDto.getUnionLocalId(),crewTimecardHeaderDto.getClientId(), crewTimecardHeaderDto.getProjectId(),
+					crewTimecardHeaderDto.getLocationId(),crewTimecardHeaderDto.getContractType(),crewTimecardHeaderDto.getContractUnionScheduleOccupationId(),
+					crewTimecardHeaderDto.getHireLocationId(),crewTimecardHeaderDto.getOccupationCode());
+
+			if (!CommonUtil.isNullOrEmpty(contractScheduleInfo)){
+				contractId = (int) contractScheduleInfo.get("contractId");
+				contractUnionId = (int) contractScheduleInfo.get("contractUnionId");
+				scheduleOccupationId = (int) contractScheduleInfo.get("scheduleOccupationId");
+				scheduleId = (int) contractScheduleInfo.get("scheduleId");
+				if(CommonUtil.nullCheck(crewTimecardHeaderDto.getContractId()) == 0 && CommonUtil.nullCheck(contractId) != 0){
+					crewTimecardHeaderDto.setContractId(contractId);
+				}
+				if(CommonUtil.nullCheck(crewTimecardHeaderDto.getContractUnionId()) == 0 && CommonUtil.nullCheck(contractUnionId) != 0){
+					crewTimecardHeaderDto.setContractUnionId(contractUnionId);
+				}
+				if(CommonUtil.nullCheck(crewTimecardHeaderDto.getContractUnionScheduleOccupationId()) == 0 && CommonUtil.nullCheck(scheduleOccupationId) != 0){
+					crewTimecardHeaderDto.setContractUnionScheduleOccupationId(scheduleOccupationId);
+				}
+				if(CommonUtil.nullCheck(scheduleId) != 0){
+					crewTimecardHeaderDto.setScheduleId(scheduleId);
+				}
+			}
+			/*Assiging additional values by DAO call ENDS*/
+		}catch (Exception ex){
+			commonDao.saveAPILog("arrangeCrewTimecardData","Exception","Exception is occured while arraging crewTimecard "+ExceptionUtils.getStackTrace(ex),null);
+		}
+		return crewTimecardHeaderDto;
+	}
+
+	@Override
+	public Map<String, Object> getContractScheduleOccupationDetails(Integer unionLocalId, Integer clientId, Integer projectId, Integer locationId, String contractType, Integer scheduleOccupationId, Integer hireLocationId, String occCode) throws Exception{
+		return crewTimecardDao.getContractScheduleOccupationDetails(unionLocalId,clientId,projectId,locationId,
+				contractType, scheduleOccupationId,hireLocationId,occCode);
 	}
 
 }

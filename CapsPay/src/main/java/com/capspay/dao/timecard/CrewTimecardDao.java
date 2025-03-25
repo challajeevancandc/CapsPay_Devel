@@ -102,4 +102,6 @@ public interface CrewTimecardDao {
 	Map<String, Object> getMinCallHours(Integer contractId,Integer unionLocalId,Integer scheduleId,String occCode);
 
     void calculateNonDiscretionaryGrossOT(Long timecardHeaderId, Integer updatedUser);
+
+	Map<String, Object> getContractScheduleOccupationDetails(Integer unionLocalId, Integer clientId, Integer projectId, Integer locationId, String contractType, Integer scheduleOccupationId, Integer HireLocationId, String occCode) throws Exception;
 }

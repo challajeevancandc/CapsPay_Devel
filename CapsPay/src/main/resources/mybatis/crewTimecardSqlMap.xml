@@ -622,4 +622,8 @@
 	<update id="calculateNonDiscretionaryGrossOT" parameterType = "java.lang.Long">
 		EXEC CapsPay.usp_htg_calc_nondiscretionary_gross_OT #{timecardHeaderId},#{updateUser};
 	</update>
+
+	<select id="getContractScheduleOccupationDetails" parameterType="java.util.Map" resultType="java.util.Map">
+		EXEC CapsPay.usp_get_contract_schedule_occupation_details #{unionLocalId},#{clientId},#{projectId},#{locationId},#{contractTypeId},#{scheduleOccupationId},#{hirelocationId},#{occCode};
+	</select>
 </mapper>
