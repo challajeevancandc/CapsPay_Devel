@@ -3553,23 +3553,19 @@ public class ExternalController extends ErrorHandlingController {
         try {
             GetTimecardDetailsParams[] valEnums = GetTimecardDetailsParams.values();
             this.validateInputParams(getTimecardDetailsParams, valEnums);
-            StringBuilder msg = new StringBuilder();
-            ObjectMapper mapper = new ObjectMapper();
             Long timecardHeaderId = null;
-            Long batchId = null;
             String source = null;
             Integer updateUser = null;
 
             try {
                 timecardHeaderId = ((Integer) getTimecardDetailsParams.get(GetTimecardDetailsParams.timecardHeaderId.toString())).longValue();
-                batchId = ((Integer) getTimecardDetailsParams.get(GetTimecardDetailsParams.batchId.toString())).longValue();
                 updateUser = (Integer) getTimecardDetailsParams.get(GetTimecardDetailsParams.updateUser.toString());
                 source = getTimecardDetailsParams.get(GetTimecardDetailsParams.source.toString()).toString();
             } catch (Exception e) {
                 throw CommonUtil.invalidParams;
             }
             if ("".equals(CommonUtil.nullCheck(source))
-                    || CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.nullCheck(batchId) == 0) {
+                    || CommonUtil.nullCheck(updateUser) == 0) {
                 throw CommonUtil.invalidParams;
             }
 
@@ -3582,7 +3578,7 @@ public class ExternalController extends ErrorHandlingController {
 
             String details = null;
 
-            details = timecardService.getTimcardDetails(batchId, timecardHeaderId);
+            details = timecardService.getTimcardDetails(timecardHeaderId);
             if (details==null || details.isEmpty()) {
                 throw new Exception("No Timecard Details found for this combination");
             }
@@ -4717,22 +4713,20 @@ public class ExternalController extends ErrorHandlingController {
         GetBatchDetailsByBatchIdsParams[] validParams = GetBatchDetailsByBatchIdsParams.values();
         validateInputParams(batchInput, validParams);
         Long batchId = null;
-        Long projectId = null;
         Map<String, Object> responseParams = new HashMap<String, Object>();
         Map<String, Object> response = new HashMap<String, Object>();
 
         try {
             try{
                 batchId = Long.valueOf(batchInput.get(GetBatchDetailsByBatchIdsParams.batchId.toString()).toString());
-                projectId = Long.valueOf(batchInput.get(GetBatchDetailsByBatchIdsParams.projectId.toString()).toString());
             }catch (Exception e){
                 throw CommonUtil.invalidParams;
             }
-            if(CommonUtil.nullCheck(batchId) == 0 || CommonUtil.nullCheck(projectId) == 0){
+            if(CommonUtil.nullCheck(batchId) == 0){
                 throw CommonUtil.invalidParams;
             }
 
-            response = batchService.getBatchDetailsByBatchId(batchId, projectId);
+            response = batchService.getBatchDetailsByBatchId(batchId);
 
             if (response == null) {
                 responseParams = new HashMap<String, Object>();
@@ -4759,14 +4753,10 @@ public class ExternalController extends ErrorHandlingController {
         try {
             GetTimecardDetailsByBatchIdParams[] valEnums = GetTimecardDetailsByBatchIdParams.values();
             this.validateInputParams(params, valEnums);
-            Long batchId= null;
             Long timecardHeaderId;
             String source;
             Integer updateUser;
             try {
-                if(params.get(GetTimecardDetailsByBatchIdParams.batchId.toString()) != null){
-                    batchId = Long.valueOf(params.get(GetTimecardDetailsByBatchIdParams.batchId.toString()).toString());
-                }
                 timecardHeaderId = Long.valueOf(params.get(GetTimecardDetailsByBatchIdParams.timecardHeaderId.toString()).toString());
                 updateUser = (Integer) params.get(GetTimecardDetailsByBatchIdParams.updateUser.toString());
                 source = params.get(GetTimecardDetailsByBatchIdParams.source.toString()).toString();
@@ -4784,7 +4774,7 @@ public class ExternalController extends ErrorHandlingController {
             if (userService.isExternalUser(updateUser, null, null) == 0) {
                 throw new Exception("Invalid User");
             }
-            String responses = timecardService.getTimecardDetailsByBatchId(batchId, timecardHeaderId);
+            String responses = timecardService.getTimecardDetailsByBatchId(timecardHeaderId);
 
             if (responses == null || responses.isEmpty()) {
                 responseParams.put("isSuccess", 0);

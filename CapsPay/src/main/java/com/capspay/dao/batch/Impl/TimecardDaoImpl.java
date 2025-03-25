@@ -637,10 +637,9 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 	
 	@Override
-	public List<Map<String, Object>> getTimcardDetails(Long batchId, Long timecardHeaderId,Integer outputId) {
+	public List<Map<String, Object>> getTimcardDetails( Long timecardHeaderId,Integer outputId) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		List<Map<String, Object>> tcDetails = new ArrayList<Map<String, Object>>();
-		params.put("batchId", batchId);
 		params.put("timecardHeaderId",timecardHeaderId);
 		params.put("outputId",outputId);
 		tcDetails = sessionTemplate.selectList("timecardSqlMap.getTimcardDetails", params);
@@ -665,11 +664,10 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 
 	@Override
-	public List<Map<String, Object>> getTimecardDetailsByBatchId(Long batchId, Long timecardHeaderId,Integer outputId) {
+	public List<Map<String, Object>> getTimecardDetailsByBatchId(Long timecardHeaderId,Integer outputId) {
 		List<Map<String, Object>> tcDetails = new ArrayList<Map<String, Object>>();
 		Map<String, Object> param = new HashMap<String, Object>();
 		param.put("timecardHeaderId",timecardHeaderId);
-		param.put("batchId",batchId);
 		param.put("outputId",outputId);
 		tcDetails = externalRSessionTemplate.selectList("timecardSqlMap.getTimecardDetailsByBatchId", param);
 		return tcDetails;

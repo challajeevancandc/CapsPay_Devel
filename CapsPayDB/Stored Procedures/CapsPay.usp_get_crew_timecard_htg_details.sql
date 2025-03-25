@@ -3,7 +3,6 @@ GO
 SET ANSI_NULLS ON;
 GO
 CREATE PROCEDURE [CapsPay].[usp_get_crew_timecard_htg_details]
-    @P_Batch_Id BIGINT,
     @P_Timecard_Header_Id BIGINT,
     @P_Output TINYINT
 AS
@@ -14,7 +13,6 @@ BEGIN
         SELECT 1
         FROM CapsPay.Tc_Timecard_Header
         WHERE Timecard_Header_Id = @P_Timecard_Header_Id
-              AND Batch_Id = @P_Batch_Id
               AND Is_Deleted = 0
     )
         RETURN;

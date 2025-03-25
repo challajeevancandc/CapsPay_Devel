@@ -382,7 +382,7 @@
     </select>
 
     <select id="getBatchDetailsByBatchId" parameterType="java.util.Map" resultType = "java.util.Map">
-		EXEC CapsPay.usp_get_batch_details_by_batchId #{batchId}, #{projectId}, #{outputId};
+		EXEC CapsPay.usp_get_batch_details_by_batchId #{batchId}, #{outputId};
 	</select>
 
 	<select id="updateBatchValidation" parameterType="java.lang.Long" resultType="java.util.Map">
