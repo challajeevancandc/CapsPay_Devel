@@ -104,7 +104,7 @@ BEGIN
             AND
                 (
                     ISNULL(frld.Expiry_Date, '') = ''
-                    OR ISNULL(frld.Expiry_Date, '') > flh.workStartDate
+                    OR ISNULL(frld.Expiry_Date, '') > GETDATE()
                 )
             AND EXISTS
         (
