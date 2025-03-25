@@ -77,7 +77,6 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 							var rentalDates = [];
 							rentalDays = rentalDays.replace(/["\[\]]/g, '');
 							rentalDates = rentalDays.split(',');
-							rentalDates = rentalDates.includes('') ? rentalDates.splice(rentalDates.indexOf(''), 1) : rentalDates;
 							for(var j=0;j<rentalDates.length;j++){
 								var isSelected = me.workDates.includes(rentalDates[j]);
 								if(isSelected){
