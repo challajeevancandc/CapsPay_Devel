@@ -595,4 +595,8 @@ public class BatchDaoImpl implements BatchDao {
 			throw e;
 		}
 	}
+	@Override
+	public Integer getIsTimecardsAvailable(Long batchId) {
+		return sessionTemplate.selectOne("batchSqlMap.getIsTimecardsAvailable", batchId);
+	}
 }

@@ -1152,4 +1152,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 
 		return batchDetailsMap;
 	}
+
+	@Override
+	public Integer getIsTimecardsAvailable(Long batchId) throws Exception {
+		return batchDao.getIsTimecardsAvailable(batchId);
+	}
 }

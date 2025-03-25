@@ -399,4 +399,8 @@ public class BatchController extends ErrorHandlingController  {
 		batchService.updatePaidGrossForTimecards(timecardPaidGrossHeaderDtos);
 		return timecardPaidGrossHeaderDtos;
 	}
+	@RequestMapping(value = "/batchController/getIsTimecardsAvailable", method = RequestMethod.POST,headers = "Accept=application/json")
+	Integer getIsTimecardsAvailable( Long batchId) throws Exception {
+		return batchService.getIsTimecardsAvailable(batchId);
+	}
 }

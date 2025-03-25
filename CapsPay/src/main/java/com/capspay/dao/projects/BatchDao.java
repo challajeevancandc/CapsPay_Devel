@@ -119,4 +119,6 @@ public interface BatchDao {
 	List<TimecardPaidGrossHeaderDto> checkForExistingTimecards(Long batchId);
 
 	List<TimecardDiffTotalDto> getRoudingGrossDetails(Long batchId, Integer userId);
+
+	Integer getIsTimecardsAvailable(Long batchId);
 }

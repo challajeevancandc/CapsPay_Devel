@@ -560,4 +560,18 @@
 				  pg.totalgross,
 				  mg.timecardgrossid;
 	</select>
+
+	<select id="getIsTimecardsAvailable" parameterType="java.lang.Long" resultType = "java.lang.Integer">
+		SELECT
+			CASE
+				WHEN EXISTS (
+					SELECT 1
+					FROM Capspay.Tc_Timecard_Header
+					WHERE batch_id = #{batchId}
+					  AND is_deleted = 0
+				)
+					THEN 1
+				ELSE 0
+				END AS isTimecardAvailable;
+	</select>
 </mapper>
