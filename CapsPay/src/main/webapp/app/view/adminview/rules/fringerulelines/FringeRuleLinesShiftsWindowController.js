@@ -52,7 +52,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesShiftsWi
                 Ext.Msg.alert('Error', 'Partial shifts in week should be greater than 0');
                 return;
             }else if(shiftRecords[i].data.totalFringe > shiftRecords[i].data.totalPartialShiftsInWeek ){
-                Ext.Msg.alert('Error', 'Partial shifts in week should be less than or equal to total shifts in week');
+                Ext.Msg.alert('Error', 'Total Partial shifts in a week should be greater than or equal to Total fringe');
                 return;
             }
 
