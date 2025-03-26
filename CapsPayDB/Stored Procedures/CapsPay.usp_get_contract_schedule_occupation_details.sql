@@ -22,7 +22,7 @@ BEGIN
 			CREATE TABLE #contractDetail
                         (
 							contractId INT,
-							unionContractId INT,
+							contractUnionId INT,
 							scheduleOccupationId INT,
 							scheduleId INT
 						);
@@ -30,14 +30,14 @@ BEGIN
 			INSERT INTO #contractDetail
 			(
 					contractId,
-					unionContractId,
+					contractUnionId,
 					scheduleOccupationId,
 					scheduleId
 			)
 
             SELECT  DISTINCT
                     cont.Contract_Id AS contractId,
-                    sched.Union_Contract_Id AS unionContractId,
+                    sched.Union_Contract_Id AS contractUnionId,
                     sched_occ.Schedule_Occupation_Id AS scheduleOccupationId,
                     sched.Schedule_Id scheduleId
 
@@ -103,14 +103,14 @@ BEGIN
 			INSERT INTO #contractDetail
 			(
 					contractId,
-					unionContractId,
+					contractUnionId,
 					scheduleOccupationId,
 					scheduleId
 			)
 
             SELECT  DISTINCT
                     cont.Contract_Id AS contractId,
-                    sched.Union_Contract_Id AS unionContractId,
+                    sched.Union_Contract_Id AS contractUnionId,
                     sched_occ.Schedule_Occupation_Id AS scheduleOccupationId,
                     sched.Schedule_Id scheduleId
             FROM	CapsPay.Ax_Union_Local            un

@@ -53,7 +53,7 @@ AS
                              tcg.work_end_date,
                              tcg.location_id,
                              tcg.geocode,
-                             tcg.actual_work_hours,
+                             ISNULL(tcg.exempt_hours, tcg.actual_work_hours) AS actual_work_hours,
                              tcg.g_hours AS pay_units,
                              tcg.g_gross AS pay_amount,
                              tcg.is_taxable,
@@ -63,8 +63,8 @@ AS
                              tcg.is_supplemental_pay,
                              tcg.is_worked_hours,
 							 COALESCE(tcg.is_cfwt_exempt,tch.is_cfwt_exempt,0) AS isCfwtExempt,
-							 COALESCE( pt.Is_Fica_And_Med_Exempt ,0) as isFicaAndMedExempt,
-							 COALESCE(pt.Is_SDI_Exempt,0) as isSDIExempt,
+							 COALESCE( pt.Is_Fica_And_Med_Exempt ,0) AS isFicaAndMedExempt,
+							 COALESCE(pt.Is_SDI_Exempt,0) AS isSDIExempt,
 							 tcg.Work_State,
 		                     tcg.Timecard_Gross_Id
                   FROM       Capspay.Tc_Timecard_Header tch
@@ -78,7 +78,7 @@ AS
                                                        AND inv.is_deleted = 0
                   INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = inv.invoice_group_id
                                                             AND ig.is_deleted = 0
-				  INNER JOIN  CapsPay.Pr_Pay_Type pt ON pt.pay_type_id=tcg.pay_type_Id and pt.is_deleted=0
+				  INNER JOIN  CapsPay.Pr_Pay_Type pt ON pt.pay_type_id=tcg.pay_type_Id AND pt.is_deleted=0
                   WHERE      tch.is_deleted = 0
                              AND ig.invoice_group_id = @P_Invoice_Group_Id
                              AND tcg.is_taxable = 1
