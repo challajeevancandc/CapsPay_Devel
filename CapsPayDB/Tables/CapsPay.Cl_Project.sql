@@ -155,7 +155,7 @@ After
 UPDATE
 AS
   BEGIN
-    SET NOCOUNT ON;
+      SET NOCOUNT ON;
       --DECLARE @V_Cc_Project BIGINT
 
       --SELECT     @V_Cc_Project = MAX(isnull(cp.cc_project, 0)) + 1
@@ -260,8 +260,6 @@ Project_Org_Invoices_Id,
 Is_Tax_Incentive_Project,
 Is_Studio_Plus_Folder_Created,
 Is_Exclude_From_WComp_Validation,
-Valid_From,
-Valid_To,
 IPCP_Assessment_Type,
 Is_White_Listed_In_IPCP,
 IPCP_Project_Id,
@@ -355,8 +353,6 @@ dd.Project_Org_Invoices_Id,
 dd.Is_Tax_Incentive_Project,
 dd.Is_Studio_Plus_Folder_Created,
 dd.Is_Exclude_From_WComp_Validation,
-dd.Valid_From,
-dd.Valid_To,
 dd.IPCP_Assessment_Type,
 dd.Is_White_Listed_In_IPCP,
 dd.IPCP_Project_Id,

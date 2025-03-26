@@ -92,4 +92,5 @@ CREATE TABLE [HIST].[Cl_Project]
 [Start_Date] [DATE] NULL, 
 [Record_Inserted_Date] [datetime] NOT NULL  CONSTRAINT [DF_Cl_Project_Record_Inserted_Date]  DEFAULT (getdate()),
 ) ON [PRIMARY]
+
 GO
