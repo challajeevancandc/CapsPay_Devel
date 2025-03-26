@@ -8,7 +8,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
-import static com.capspay.Kafka.TopicConstants.PROJECT_DATA_SYNC_KAFKA_TOPIC_ENV_VAR;
+import static com.capspay.Kafka.TopicConstants.CAPSPAY_FPS_PROJECT_TOPIC_ENV_VAR;
 
 @Service
 public class ProjectEventProducer extends EventProducer<ProjectEventDto> {
@@ -23,7 +23,7 @@ public class ProjectEventProducer extends EventProducer<ProjectEventDto> {
                 objectMapper,
                 producer,
                 environment,
-                PROJECT_DATA_SYNC_KAFKA_TOPIC_ENV_VAR
+                CAPSPAY_FPS_PROJECT_TOPIC_ENV_VAR
         );
     }
 }

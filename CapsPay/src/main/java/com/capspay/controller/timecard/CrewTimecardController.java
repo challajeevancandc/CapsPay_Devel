@@ -161,7 +161,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			}
 			String action = isFirstCompute ? "Add" : "Update";
 			TimecardEventDto timecardEventDto = new TimecardEventDto(crewTimecardHeaderDto.getTimecardHeaderId());
-			timecardEventProducer.sendEvent(timecardEventDto, ActionType.valueOf(action));
+			timecardEventProducer.sendEvent(timecardEventDto, ActionType.resolve(action));
 
 			isMinWageError = crewTimecardHeaderDto.getIsMinWageError();
 			isExemptWageError = crewTimecardHeaderDto.getIsExemptWageError();
