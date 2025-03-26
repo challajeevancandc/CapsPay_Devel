@@ -61,6 +61,7 @@ public class ExpenseDto implements Serializable {
 	private String productionJobNumberDescription;
 	private String userId;
 	private String rentalDays;
+	private String expenseItemId;
 	
 
 	public Long getTimecardExpenseId() {
@@ -477,5 +478,13 @@ public class ExpenseDto implements Serializable {
 
 	public void setRentalDays(String rentalDays) {
 		this.rentalDays = rentalDays;
+	}
+
+	public String getExpenseItemId() {
+		return expenseItemId;
+	}
+
+	public void setExpenseItemId(String expenseItemId) {
+		this.expenseItemId = expenseItemId;
 	}
 }

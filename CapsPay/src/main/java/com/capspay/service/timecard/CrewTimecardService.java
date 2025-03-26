@@ -71,4 +71,6 @@ public interface CrewTimecardService {
 	TimecardCreationDto saveUpdateCrewTimecard(TimecardCreationDto timecardCreationDto)throws Exception;
 
 	List<Map<String, Object>> processSaveOrUpdateCrewTimecard(TimecardCreationDto timecardCreationDto, Integer isUpdateRequest)throws Exception;
+
+	Map<String, Object> getContractScheduleOccupationDetails(Integer unionLocalId, Integer clientId, Integer projectId, Integer locationId, String contractType, Integer scheduleOccupationId, Integer hireLocationId, String occCode) throws Exception;
 }

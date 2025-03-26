@@ -402,4 +402,28 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 		params.put("updatedUser", updatedUser);
 		sessionTemplate.update("crewTimecardSqlMap.calculateNonDiscretionaryGrossOT", params);
 	}
+
+	@Override
+    public Map<String, Object> getContractScheduleOccupationDetails(Integer unionLocalId,
+                                                             Integer clientId,
+                                                             Integer projectId,
+                                                             Integer locationId,
+                                                             String contractType,
+                                                             Integer scheduleOccupationId,
+                                                             Integer HireLocationId,
+                                                             String occCode) throws Exception{
+
+
+		Map<String, Object> params = new HashMap<>();
+		params.put("unionLocalId",unionLocalId);
+		params.put("clientId",clientId);
+		params.put("projectId",projectId);
+		params.put("locationId",locationId);
+		params.put("contractType",contractType);
+		params.put("scheduleOccupationId",scheduleOccupationId);
+		params.put("HireLocationId",HireLocationId);
+		params.put("occCode",occCode);
+		return sessionTemplate.selectOne("crewTimecardSqlMap.getContractScheduleOccupationDetails", params);
+
+	}
 }

@@ -1129,13 +1129,13 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
     }
 
 	@Override
-	public Map<String,Object> getBatchDetailsByBatchId(Long batchId, Long projectId)throws Exception{
+	public Map<String,Object> getBatchDetailsByBatchId(Long batchId)throws Exception{
 
-		List<Map<String, Object>> batchDetailsList = batchDao.getBatchDetailsByBatchId(batchId, projectId, 1);
+		List<Map<String, Object>> batchDetailsList = batchDao.getBatchDetailsByBatchId(batchId, 1);
 		if(batchDetailsList.isEmpty() || batchDetailsList == null)
 			return null;
 
-		List<Map<String, Object>> batchDefaultDetailsList = batchDao.getBatchDetailsByBatchId(batchId, projectId, 2);
+		List<Map<String, Object>> batchDefaultDetailsList = batchDao.getBatchDetailsByBatchId(batchId, 2);
 
 		if(!batchDefaultDetailsList.isEmpty() && batchDefaultDetailsList != null){
 			batchDefaultDetailsList.forEach(map -> {

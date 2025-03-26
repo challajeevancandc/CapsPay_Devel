@@ -88,8 +88,8 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
                                             rentalDates.splice(j,1);
 										}
 									}
-									me.lookupReference('otherDateField').setRawValue(rentalDates[0]);
 								}
+								me.lookupReference('otherDateField').setRawValue(rentalDates[0]);
 							}
 						} catch (e) {
 							console.error('Invalid JSON in rentalDays:', rentalDays);
@@ -261,6 +261,16 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		if(me.lookupReference('saveButton').disabled){
 			me.lookupReference('saveCCButton').enable();
 		}
+		me.lookupReference('otherDateField').hide();
+		me.lookupReference('expenseDateField').show();
+		me.lookupReference('expenseQuantityField').enable();
+		me.lookupReference('date0Name').hide();
+		me.lookupReference('date1Name').hide();
+		me.lookupReference('date2Name').hide();
+		me.lookupReference('date3Name').hide();
+		me.lookupReference('date4Name').hide();
+		me.lookupReference('date5Name').hide();
+		me.lookupReference('date6Name').hide();
 	},
 
 	onSaveBtnClick : function(btn) {
@@ -899,10 +909,11 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 	},
 	loadWorkDates: function(expenseCode) {
 		var me = this;
-		if(expenseCode == 'KITN' && me.workDates.length > 0) {
+		if(expenseCode == 'KITN') {
 			me.lookupReference('otherDateField').show();
 			me.lookupReference('expenseDateField').hide();
 			me.lookupReference('expenseQuantityField').disable();
+			if(me.workDates.length > 0){
 				if (me.workDates.length == 1) {
 					me.lookupReference('date0Name').setFieldLabel(me.workDates[0]);
 					me.lookupReference('date0Name').show();
@@ -967,6 +978,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 					me.lookupReference('date5Name').show();
 					me.lookupReference('date6Name').show();
 				}
+				}
 
 		}else{
 			me.lookupReference('otherDateField').hide();
@@ -989,7 +1001,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 	onDateFieldFocus : function () {
 		var me = this;
 		var dateField = this.lookupReference('otherDateField');
-		dateField.setMinValue(Ext.Date.add(me.startOfWeek, Ext.Date.DAY, -90));
-		dateField.setMaxValue(Ext.Date.add(me.startOfWeek, Ext.Date.DAY, -1));
+		dateField.setMinValue(Ext.Date.add(me.startOfWeek, Ext.Date.DAY, -180));
+		dateField.setMaxValue(Ext.Date.add(me.startOfWeek, Ext.Date.DAY, 180));
 	}
 });
