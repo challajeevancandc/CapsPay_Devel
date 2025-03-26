@@ -95,7 +95,8 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Gross]
 [Created_On] DATETIME NOT NULL CONSTRAINT [DF_Tc_Timecard_Gross_Created_On] DEFAULT GETDATE(),
 [Is_Sick_Pay] [bit] NOT NULL DEFAULT ((0)),
 [Is_Meal_Penalty] [bit] NOT NULL DEFAULT ((0)),
-[Is_Nondiscretionary] [bit] NULL
+[Is_Nondiscretionary] [bit] NULL,
+[Exempt_Hours] [decimal] (9, 2) NULL
  CONSTRAINT [PK_Tc_Timecard_Gross] PRIMARY KEY NONCLUSTERED 
 ([Timecard_Gross_Id] ASC,[Created_On] ASC )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [Partition_By_Year_PS]([Created_On])
