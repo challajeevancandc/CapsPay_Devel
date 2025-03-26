@@ -5839,7 +5839,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				var timecardDayRecord = timecardDayDataList.getAt(i);
 				if ((timecardDayRecord.get('workStatusDescription')  && timecardDayRecord.get('workStatusDescription').length > 0)
 					|| (timecardDayRecord.get('timeOut') != null && timecardDayRecord.get('timeOut') != "" && me.getFloatValue(timecardDayRecord.get('timeOut')) != 0)) {
-					workedDates.push(timecardDayRecord.get('gridDate'));
+					var gridDate =  Ext.Date.parse(timecardDayRecord.get('gridDate'), 'Y-m-d');
+					var workDate = Ext.Date.format(gridDate, 'm-d-y');
+					workedDates.push(workDate);
 				}
 			}
 			expenseViewController.workDates = workedDates;
