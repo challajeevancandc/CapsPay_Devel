@@ -333,8 +333,8 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 				layout : 'hbox',
 				defaults : {
 					labelSeparator : '',
-					labelWidth: 65,
-					width: 55,
+					labelWidth: 50,
+					width: 50,
 				},
 				items : [{
 					xtype : 'checkbox',
@@ -344,7 +344,10 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 					reference : 'date0Name',
 					name : 'date1Value',
 					checked : false,
-					hidden: true
+					hidden: true,
+					listeners: {
+						change: 'onDate0CheckBoxChange'
+					}
 				}, {
 					xtype : 'checkbox',
 				//	align : 'left',
@@ -353,7 +356,10 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 					reference : 'date1Name',
 					name : 'date2Value',
 					checked: false,
-					hidden: true
+					hidden: true,
+					listeners: {
+						change: 'onDate1CheckBoxChange'
+					}
 				}, {
 					xtype : 'checkbox',
 					margin : '3 0 5 38',
@@ -361,7 +367,10 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 					reference : 'date2Name',
 					name : 'date3Value',
 					checked: false,
-					hidden: true
+					hidden: true,
+					listeners: {
+						change: 'onDate2CheckBoxChange'
+					}
 				}, {
 					xtype : 'checkbox',
 					margin : '3 0 5 40',
@@ -369,7 +378,10 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 					reference : 'date3Name',
 					name : 'date4Value',
 					checked: false,
-					hidden: true
+					hidden: true,
+					listeners: {
+						change: 'onDate3CheckBoxChange'
+					}
 				}, {
 					xtype : 'checkbox',
 					margin : '3 0 5 42',
@@ -377,7 +389,10 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 					reference : 'date4Name',
 					name : 'date5Value',
 					checked: false,
-					hidden: true
+					hidden: true,
+					listeners: {
+						change: 'onDate4CheckBoxChange'
+					}
 				},{
 					xtype : 'checkbox',
 					margin : '3 0 5 43',
@@ -385,7 +400,10 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 					reference : 'date5Name',
 					name : 'date6Value',
 					checked: false,
-					hidden: true
+					hidden: true,
+					listeners: {
+						change: 'onDate5CheckBoxChange'
+					}
 				}, {
 					xtype : 'checkbox',
 					margin : '3 0 5 45',
@@ -393,7 +411,10 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 					reference : 'date6Name',
 					name : 'date7Value',
 					checked: false,
-					hidden: true
+					hidden: true,
+					listeners: {
+						change: 'onDate6CheckBoxChange'
+					}
 				},{
 					xtype : 'datefield',
 					fieldLabel : 'Other Date',
@@ -406,7 +427,8 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 					name : 'otherDate',
 					hidden : true,
 					listeners: {
-						focus: 'onDateFieldFocus'
+						focus: 'onDateFieldFocus',
+                        change: 'onDateFieldChange'
 					}
 				}]
 		}, {
