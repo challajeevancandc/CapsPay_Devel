@@ -2439,7 +2439,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					return;
 				}
 			if(Helper.getLoginData().userRoles.includes('ClientCoordinator') ){
-				if((me.prevEorEmployeeData.employeeStatus != 'D' && me.prevEorEmployeeData.employeeStatus != 'P') || currentForm.employeeStatus != 'A'){
+				if((me.prevEorEmployeeData.employeeStatus != 'D' || me.prevEorEmployeeData.employeeStatus != 'P') && currentForm.employeeStatus != 'A'){
 					Ext.Msg.alert('Error', 'Client Coordinator can only update employees with Draft or Pending status to Active.');
 					return ;
 				}
