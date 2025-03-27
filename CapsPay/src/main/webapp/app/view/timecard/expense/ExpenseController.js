@@ -19,6 +19,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 	isNegativeTimeCard : false,
 	setDefaultTrackingKeyValues : null,
 	isClientProdJobNumSetupExists : 0,
+	workDates:[],
 	onExpenseViewRender : function() {
 		var me = this;
 		if (!Helper.isInternalUser() || me.isClientProdJobNumSetupExists != 1) {
@@ -66,6 +67,8 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 					me.lookupReference('saveCCButton').enable(); 
 				} 
 			}
+			//load rentalDates
+			this.loadWorkDates(selectedRecord.getData().expenseCode);
 		}
 	},
 
@@ -127,6 +130,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		} else {
 			me.lookupReference('expenseLocationField').hide();
 		}
+		this.loadWorkDates(record.getData().expenseCode);
 	},
 
 	/*
@@ -238,6 +242,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		me.currentGrid = me.lookupReference('timecardExpenseGrid');
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.deleted = 0;
+		formFieldValues.workDates=[];
 		var selectedExpense = me.lookupReference('expenseCombo').getSelectedRecord();
 		
 		if(selectedExpense == null){
@@ -253,6 +258,12 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		formFieldValues.timecardHeaderId = me.timecardHeaderId;
 		formFieldValues.batchId = Helper.getBatchId();
 		formFieldValues.projectId = Helper.getProjectId();
+		for(var i= 0; i< me.workDates.length;i++){
+			var a = me.lookupReference('date'+i+'Name').getValue();
+			if (a) {
+				formFieldValues.workDates.push(me.lookupReference('date'+i+'Name').getFieldLabel());
+			}
+		}
 		if (me.isOneDaySag != 1) {
 			formFieldValues.eorEmployeeId = me.crewTimecardController.crewTimecardData.eorEmployeeId;
 		} else {
@@ -343,6 +354,11 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		if (formFieldValues.updateCount == undefined || formFieldValues.updateCount == "") {
 			formFieldValues.updateCount = 0;
 		}
+		var expenseDays = '';
+        for(var i= 0; i< formFieldValues.workDates.length;i++){
+	       expenseDays += formFieldValues.workDates[i] + ',';
+        }
+		formFieldValues.rentalDays=expenseDays;
 		if (formFieldValues.timecardExpenseId != null && formFieldValues.timecardExpenseId != 0) { // update the record
 			me.showProgressWindow('Updating, please wait...', 'Updating...');
 			me.submitFormDetails(Helper.CREATE_OPERATION, currentGrid, currentForm, formFieldValues);
@@ -833,5 +849,120 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 					}
 				}			
 			});		
-	} 
+	},
+
+	onDate2Change : function() {
+		var me = this;
+		var date2Name = me.lookupReference('date2Name').getValue();
+		if (date2Name) {
+			me.formFieldValues.workDates.push(me.lookupReference('date2Name').getFieldLabel());
+		}
+	},
+	onDate3Change : function() {
+		var me = this;
+		var date3Name = me.lookupReference('date3Name').getValue();
+		if (date3Name) {
+			me.formFieldValues.workDates.push(me.lookupReference('date3Name').getFieldLabel());
+		}
+	},
+	onDate4Change : function() {
+		var me = this;
+		var date4Name = me.lookupReference('date4Name').getValue();
+		if (date4Name) {
+			me.formFieldValues.workDates.push(me.lookupReference('date4Name').getFieldLabel());
+		}
+	},
+	onDate5Change : function() {
+		var me = this;
+		var date5Name = me.lookupReference('date5Name').getValue();
+		if (date5Name) {
+			me.formFieldValues.workDates.push(me.lookupReference('date5Name').getFieldLabel());
+		}
+	},
+	onDate6Change : function() {
+		var me = this;
+		var date6Name = me.lookupReference('date6Name').getValue();
+		if (date6Name) {
+			me.formFieldValues.workDates.push(me.lookupReference('date6Name').getFieldLabel());
+		}
+	},
+	onDate7Change : function() {
+		var me = this;
+		var date7Name = me.lookupReference('date7Name').getValue();
+		if (date7Name) {
+			me.formFieldValues.workDates.push(me.lookupReference('date7Name').getFieldLabel());
+		}
+	},
+	loadWorkDates: function(expenseCode) {
+		var me = this;
+		if(expenseCode == 'KITN' && me.workDates.length > 0) {
+			me.lookupReference('otherDateField').show();
+			{
+				if (me.workDates.length == 1) {
+					me.lookupReference('date0Name').setFieldLabel(me.workDates[0]);
+					me.lookupReference('date0Name').show();
+				} else if (me.workDates.length == 2) {
+					me.lookupReference('date0Name').setFieldLabel(me.workDates[0]);
+					me.lookupReference('date1Name').setFieldLabel(me.workDates[1]);
+					me.lookupReference('date0Name').show();
+					me.lookupReference('date1Name').show();
+				} else if (me.workDates.length == 3) {
+					me.lookupReference('date0Name').setFieldLabel(me.workDates[0]);
+					me.lookupReference('date1Name').setFieldLabel(me.workDates[1]);
+					me.lookupReference('date2Name').setFieldLabel(me.workDates[2]);
+					me.lookupReference('date0Name').show();
+					me.lookupReference('date1Name').show();
+					me.lookupReference('date2Name').show();
+				} else if (me.workDates.length == 4) {
+					me.lookupReference('date0Name').setFieldLabel(me.workDates[0]);
+					me.lookupReference('date1Name').setFieldLabel(me.workDates[1]);
+					me.lookupReference('date2Name').setFieldLabel(me.workDates[2]);
+					me.lookupReference('date3Name').setFieldLabel(me.workDates[3]);
+					me.lookupReference('date0Name').show();
+					me.lookupReference('date1Name').show();
+					me.lookupReference('date2Name').show();
+					me.lookupReference('date3Name').show();
+				} else if (me.workDates.length == 5) {
+					me.lookupReference('date0Name').setFieldLabel(me.workDates[0]);
+					me.lookupReference('date1Name').setFieldLabel(me.workDates[1]);
+					me.lookupReference('date2Name').setFieldLabel(me.workDates[2]);
+					me.lookupReference('date3Name').setFieldLabel(me.workDates[3]);
+					me.lookupReference('date4Name').setFieldLabel(me.workDates[4]);
+					me.lookupReference('date0Name').show();
+					me.lookupReference('date1Name').show();
+					me.lookupReference('date2Name').show();
+					me.lookupReference('dat3Name').show();
+					me.lookupReference('date4Name').show();
+				} else if (me.workDates.length == 6) {
+					me.lookupReference('date0Name').setFieldLabel(me.workDates[0]);
+					me.lookupReference('date1Name').setFieldLabel(me.workDates[1]);
+					me.lookupReference('date2Name').setFieldLabel(me.workDates[2]);
+					me.lookupReference('date3Name').setFieldLabel(me.workDates[3]);
+					me.lookupReference('date4Name').setFieldLabel(me.workDates[4]);
+					me.lookupReference('date5Name').setFieldLabel(me.workDates[5]);
+					me.lookupReference('date0Name').show();
+					me.lookupReference('date1Name').show();
+					me.lookupReference('date2Name').show();
+					me.lookupReference('date3Name').show();
+					me.lookupReference('date4Name').show();
+					me.lookupReference('date5Name').show();
+				} else if (me.workDates.length == 7) {
+					me.lookupReference('date0Name').setFieldLabel(me.workDates[0]);
+					me.lookupReference('date1Name').setFieldLabel(me.workDates[1]);
+					me.lookupReference('date2Name').setFieldLabel(me.workDates[2]);
+					me.lookupReference('date3Name').setFieldLabel(me.workDates[3]);
+					me.lookupReference('date4Name').setFieldLabel(me.workDates[4]);
+					me.lookupReference('date5Name').setFieldLabel(me.workDates[5]);
+					me.lookupReference('date6Name').setFieldLabel(me.workDates[6]);
+					me.lookupReference('date0Name').show();
+					me.lookupReference('date1Name').show();
+					me.lookupReference('date2Name').show();
+					me.lookupReference('date3Name').show();
+					me.lookupReference('date4Name').show();
+					me.lookupReference('date5Name').show();
+					me.lookupReference('date6Name').show();
+				}
+			}
+		}
+	}
 });
