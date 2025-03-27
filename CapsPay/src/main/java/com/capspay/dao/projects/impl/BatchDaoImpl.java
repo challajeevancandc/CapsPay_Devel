@@ -579,6 +579,11 @@ public class BatchDaoImpl implements BatchDao {
 	}
 
 
+	@Override
+	public Integer isProjectWhiteListed(Integer projectId) {
+		logger.info("BatchDaoImpl -> isWhiteListed projectId: "+projectId);
+		return sessionTemplate.selectOne("batchSqlMap.isProjectWhiteListed", projectId);
+	}
 
 	@Override
 	public List<TimecardDiffTotalDto> getRoudingGrossDetails(Long batchId, Integer userId) {
