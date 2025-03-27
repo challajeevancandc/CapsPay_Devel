@@ -108,7 +108,7 @@
 	</bean>
 	
 	<bean id ="sessionTemplateRpt" class="org.mybatis.spring.SqlSessionTemplate" name="rptSessionTemplate">
-	  <constructor-arg index="0" ref="sqlSessionFactoryRpt" />
+	  <constructor-arg index="0" ref="sqlSessionFactory" />
 	</bean>
 	
 	<bean id="sqlSessionFactoryRpt" class="org.mybatis.spring.SqlSessionFactoryBean">
