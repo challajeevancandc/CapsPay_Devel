@@ -17,12 +17,14 @@ import java.util.zip.ZipOutputStream;
 import javax.servlet.http.HttpServletResponse;
 
 import com.capspay.Kafka.service.ActionType;
+import com.capspay.Kafka.service.BatchEventProducer;
 import com.capspay.Kafka.service.TimecardEventProducer;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ClientCoordinatorDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.PayrollInputDao;
+import com.capspay.dto.batch.*;
 import com.capspay.dto.client.ClientCoordinatorDto;
 import com.capspay.dto.projects.BatchGrossDefaultDetailDto;
 import com.capspay.dto.security.ClientUserEmailDto;
@@ -57,11 +59,6 @@ import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ClientCoordinatorDao;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
-import com.capspay.dto.batch.ApproveBatchDto;
-import com.capspay.dto.batch.ComputeBatchDto;
-import com.capspay.dto.batch.LookupEmployeeData;
-import com.capspay.dto.batch.OccupationcodeComboDto;
-import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.client.ClientCoordinatorDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.common.MessageDto;
@@ -152,6 +149,9 @@ public class TimecardController extends ErrorHandlingController {
 	@Autowired
 	private TimecardEventProducer timecardEventProducer;
 
+	@Autowired
+	private BatchEventProducer batchEventProducer;
+
 	@RequestMapping(value = "/timecardController/approveBatch", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
 	public List<ApproveBatchDto> approveBatch(Long batchId, String action, Integer userId) throws Exception {
@@ -159,16 +159,8 @@ public class TimecardController extends ErrorHandlingController {
 		List<ApproveBatchDto> errorList = new ArrayList<ApproveBatchDto>();
 		errorList = timecardService.approveBatch(batchId, userId);
 		if (errorList == null || errorList.isEmpty() || errorList.size() == 0) {
-			Map<String, Object> input = new HashMap<String, Object>();
-			input.put("batchId", batchId);
-			input.put("action", "Update");
-			CompletableFuture.runAsync(() -> {
-				try {
-					payrollModificationsNotifierDao.payrollModificationsNotifier(input);
-				} catch (Exception e) {
-					logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-				}
-			});
+			BatchEventDto batchEventDto = new BatchEventDto(batchId);
+			batchEventProducer.sendEvent(batchEventDto, ActionType.UPDATE);
 		}
 		return errorList;
 	}
@@ -311,16 +303,8 @@ public class TimecardController extends ErrorHandlingController {
 						.map(s -> Long.parseLong(s.replaceAll("'", "").trim()))
 						.collect(Collectors.toList());
 				for (Long timeCard : timCardIdList) {
-					Map<String, Object> input = new HashMap<String, Object>();
-					input.put("timecardHeaderId", timeCard);
-					input.put("action", "Update");
-					CompletableFuture.runAsync(() -> {
-						try {
-							payrollModificationsNotifierDao.payrollModificationsNotifier(input);
-						} catch (Exception e) {
-							logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-						}
-					});
+					TimecardEventDto timecardEventDto = new TimecardEventDto(timeCard);
+					timecardEventProducer.sendEvent(timecardEventDto, ActionType.UPDATE);
 				}
 			}
 			return responce;
@@ -424,16 +408,8 @@ public class TimecardController extends ErrorHandlingController {
 										resultCrewTimecardDto = crewTimecardService
 												.saveOrUpdateCrewTimecard(crewTimecardDto);
 										if(resultCrewTimecardDto.getMessageList().isEmpty()) {
-											Map<String, Object> input = new HashMap<String, Object>();
-											input.put("timecardHeaderId", resultCrewTimecardDto.getTimecardHeaderId());
-											input.put("action", "Update");
-											CompletableFuture.runAsync(() -> {
-												try {
-													payrollModificationsNotifierDao.payrollModificationsNotifier(input);
-												} catch (Exception e) {
-													logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-												}
-											});
+											TimecardEventDto timecardEventDto = new TimecardEventDto(resultCrewTimecardDto.getTimecardHeaderId());
+											timecardEventProducer.sendEvent(timecardEventDto, ActionType.UPDATE);
 										}
 									}
 								}
@@ -447,16 +423,8 @@ public class TimecardController extends ErrorHandlingController {
 									resultCrewTimecardDto = crewTimecardService
 											.saveOrUpdateCrewTimecard(crewTimecardDto);
 									if(resultCrewTimecardDto.getMessageList().isEmpty()) {
-										Map<String, Object> input = new HashMap<String, Object>();
-										input.put("timecardHeaderId", resultCrewTimecardDto.getTimecardHeaderId());
-										input.put("action", "Update");
-										CompletableFuture.runAsync(() -> {
-											try {
-												payrollModificationsNotifierDao.payrollModificationsNotifier(input);
-											} catch (Exception e) {
-												logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-											}
-										});
+										TimecardEventDto timecardEventDto = new TimecardEventDto(resultCrewTimecardDto.getTimecardHeaderId());
+										timecardEventProducer.sendEvent(timecardEventDto, ActionType.UPDATE);
 									}
 								}
 								crewTimecardService.calculateNonDiscretionaryGrossOT(crewTimecardDto.getTimecardHeaderId(),crewTimecardDto.getUpdateUser());
@@ -630,18 +598,9 @@ public class TimecardController extends ErrorHandlingController {
 		computeBatchDto.setResponseList(getTimecardsList(batchId, lastName, isShowFlagged, isShowErrored, isShowNotes,
 				startIndex, sortColumn, sortOrder, isClientUser, pageSize, null));
 		for (TimecardDto timecardDto : computeBatchDto.getResponseList().getData()) {
-			Map<String, Object> input = new HashMap<String, Object>();
-			input.put("timecardHeaderId", timecardDto.getTimecardHeaderId());
-			input.put("action", "Update");
-			CompletableFuture.runAsync(() -> {
-				try {
-					payrollModificationsNotifierDao.payrollModificationsNotifier(input);
-				} catch (Exception e) {
-					logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-				}
-			});
+			TimecardEventDto timecardEventDto = new TimecardEventDto(timecardDto.getTimecardHeaderId());
+			timecardEventProducer.sendEvent(timecardEventDto, ActionType.UPDATE);
 		}
-		computeBatchDto.getResponseList().getData().forEach(dto -> timecardEventProducer.sendEvent(dto, ActionType.UPDATE));
 		return computeBatchDto;
 	}
 
@@ -1083,16 +1042,8 @@ public class TimecardController extends ErrorHandlingController {
 			batchIdList.add(batchId);
 			timecardDto = new TimecardDto();
 			timecardDto = timecardService.updateBatch(batchIdList.get(0), updateUser, batchStatus, isFlagged, isErrored, isContainTimecards, isZeroGross, action, text);
-			Map<String, Object> input = new HashMap<String, Object>();
-			input.put("batchId", batchId);
-			input.put("action", "Update");
-			CompletableFuture.runAsync(() -> {
-				try {
-					payrollModificationsNotifierDao.payrollModificationsNotifier(input);
-				} catch (Exception e) {
-					logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-				}
-			});
+			BatchEventDto batchEventDto = new BatchEventDto(batchId);
+			batchEventProducer.sendEvent(batchEventDto, ActionType.UPDATE);
 			return timecardDto;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());

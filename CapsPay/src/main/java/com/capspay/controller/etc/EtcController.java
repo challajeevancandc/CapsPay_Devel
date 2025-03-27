@@ -22,7 +22,10 @@ import java.util.concurrent.CompletableFuture;
 
 import javax.servlet.http.HttpServletResponse;
 
+import com.capspay.Kafka.service.ActionType;
+import com.capspay.Kafka.service.TimecardEventProducer;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
+import com.capspay.dto.batch.TimecardEventDto;
 import com.capspay.utils.*;
 import com.google.gson.Gson;
 import org.apache.commons.beanutils.BeanUtils;
@@ -142,6 +145,9 @@ public class EtcController extends ErrorHandlingController {
 	
 	@Autowired
 	CommonController commonController;
+
+	@Autowired
+	TimecardEventProducer timecardEventProducer;
 	
 	@RequestMapping(value = "/etcController/getGeocodeByAddress", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody AddressVerificationData getGeocodeByAddress(@RequestBody EtcAddressVerficationDto etcAddress) throws STEException {
@@ -572,16 +578,8 @@ public class EtcController extends ErrorHandlingController {
 			}
 			crewTimecardHeaderDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
 			if(crewTimecardHeaderDto.getMessageList().isEmpty()) {
-				Map<String, Object> input = new HashMap<String, Object>();
-				input.put("timecardHeaderId", crewTimecardHeaderDto.getTimecardHeaderId());
-				input.put("action", "Update");
-				CompletableFuture.runAsync(() -> {
-					try {
-						payrollModificationsNotifierDao.payrollModificationsNotifier(input);
-					} catch (Exception e) {
-						logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-					}
-				});
+				TimecardEventDto timecardEventDto = new TimecardEventDto(crewTimecardHeaderDto.getTimecardHeaderId());
+				timecardEventProducer.sendEvent(timecardEventDto, ActionType.UPDATE);
 			}
 			//Calculating Fringes
 			if (crewTimecardHeaderDto.getTimecardHeaderId() != null) {
