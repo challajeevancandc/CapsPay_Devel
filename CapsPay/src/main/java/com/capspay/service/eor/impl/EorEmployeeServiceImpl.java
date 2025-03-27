@@ -2992,6 +2992,22 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					errorMsg += errorMsg.length()>0 ? " | Corporate state must not be blank" : "Corporate state must not be blank";
 				}
 			}
+			String phone1=  eorEmployeeCorporationDto.getPhone1();
+			String phone2=  eorEmployeeCorporationDto.getPhone2();
+
+			if (StringUtils.isBlank(phone1)) {
+				eorEmployeeCorporationDto.setPhone1(null);
+			}
+			if (StringUtils.isBlank(phone2)) {
+				eorEmployeeCorporationDto.setPhone2(null);
+			}
+			if(phone1 != null && !phone1.isEmpty() && !phone1.matches("\\d+")) {
+				errorMsg += errorMsg.length()>0 ? " | Corporate Phone1 must be digits" : "Corporate Phone1 must be digits";
+			}
+			if(phone2 != null && !phone2.isEmpty() && !phone2.matches("\\d+")) {
+				errorMsg += errorMsg.length()>0 ? " | Corporate Phone2 must be digits" : "Corporate Phone2 must be digits";
+			}
+
 			
 		}else {
 			errorMsg += errorMsg.length()>0 ? " | Corporation data required when employee type is corp":"Corporation data required when employee type is corp";
