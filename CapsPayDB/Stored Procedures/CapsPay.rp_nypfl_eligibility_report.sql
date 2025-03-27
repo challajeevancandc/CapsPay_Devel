@@ -86,9 +86,7 @@ AS
                            AND EXISTS (SELECT 1
                                        FROM   CapsPay.Eo_Eor_Employee_Head_Tax_Opt_Out emphto
                                        WHERE  ps.eor_employee_id = emphto.eor_employee_id
-                                              AND emphto.is_deleted = 0
-											  AND emphto.InActive = 0
-											  ))
+                                              AND emphto.is_deleted = 0))
                            OR isnull(@V_Opt_Out_Emp_Only, 0) = 0)) AS a;
 
       SELECT eor_employee_id,
@@ -164,7 +162,6 @@ AS
       JOIN      #employee_work_days1 wdays ON wdays.eor_employee_id = t.eor_employee_id
       LEFT JOIN CapsPay.Eo_Eor_Employee_Head_Tax_Opt_Out emphto ON emphto.eor_employee_id = t.eor_employee_id
                                                                    AND emphto.is_deleted = 0
-																   AND emphto.InActive = 0
       LEFT JOIN CapsPay.Pr_Tax_Non_Symmetry ptn ON ptn.tax_non_symmetry_id = emphto.tax_non_symmetry_id
                                                    AND ptn.is_deleted = 0
       LEFT JOIN CapsPay.Pr_Tax_Type pt ON pt.tax_type_id = ptn.tax_type_id
