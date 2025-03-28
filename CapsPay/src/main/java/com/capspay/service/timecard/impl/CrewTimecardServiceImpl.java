@@ -532,9 +532,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	public CrewTimecardHeaderDto saveOrUpdateCrewTimecard(CrewTimecardHeaderDto crewTimecardDto) throws Exception {
 
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		/*if(crewTimecardDto.getTimecardHeaderId()!=null && crewTimecardDto.getTimecardHeaderId()>0){
+		if(crewTimecardDto.getTimecardHeaderId()!=null && crewTimecardDto.getTimecardHeaderId()>0){
 			redisService.deleteCachedKey("fpsTimecardMessages", crewTimecardDto.getTimecardHeaderId().intValue());
-		}*/
+		}
 		Integer updateUser = 0;
 		String updatedUser =crewTimecardDto.getUpdateUser()+"";
 		commonDao.saveAPILog(methodName, "Computing CrewTimecard", "CrewTimecardServiceImpl -> saveOrUpdateCrewTimecard for TCHeaderId - " +crewTimecardDto.getTimecardHeaderId(),updatedUser);
