@@ -799,7 +799,10 @@ public class ConsumerProcessService {
 					msg.append("Hi,\n\nInvoice Group Id " ).append( invoiceGroupId ) .append(" is Errored in ").append( type ).append(" Process" ).append("\n" );
 					msg.append(e.getMessage()).append(" \n");
 					msg.append("\n\nThanks\nCapsPay Team");
+				boolean b = !(gtnCalculationService.isCustomException(invoiceGroupId));
+				if (b) {
 					emailService.sendEmail(toAddresses, ccAddresses, subject, msg.toString());
+				}
 				}
 			if(invoiceGroupId != null) {
 				gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.ERRORED);

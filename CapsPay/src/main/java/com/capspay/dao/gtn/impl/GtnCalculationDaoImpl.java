@@ -972,5 +972,18 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		params.put("payDate", payDate);
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getBillingFcrBCRList", params);
 	}
+
+	@Override
+	public boolean isCustomException(Long invoiceGroupId) throws Exception{
+		logger.info("GtnCalculationDaoImpl -> isCustomException"+ invoiceGroupId);
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		int count = sessionTemplate.selectOne("gtnCalculationSqlMap.isCustomException", params);
+		if(count > 0) {
+			return true;
+		}else {
+			return false;
+		}
+	}
 }
 
