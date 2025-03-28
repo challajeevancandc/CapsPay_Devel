@@ -879,4 +879,12 @@
 	<select id="getHomePlanContractPaidEmployeesByInvoiceGroupId" parameterType="java.lang.String" resultType="com.capspay.dto.gtn.HomePlanContractPaidEmployeesDto">
 		EXEC CapsPay.usp_get_home_plan_contract_paid_employees_by_invoice_group_id #{invoiceGroupIds};
 	</select>
+	<select id="isCustomException" parameterType="java.util.Map" resultType="java.lang.Integer">
+		Select 1 as isCustomException
+		WHERE Exists(Select 1
+		      From CapsPay.pr_invoice_messages with (nolock)
+		      WHERE invoice_group_id = #{invoiceGroupId}
+		      and is_deleted = 0);
+	</select>
+
 </mapper>

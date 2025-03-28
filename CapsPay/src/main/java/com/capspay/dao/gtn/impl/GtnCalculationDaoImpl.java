@@ -963,5 +963,18 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		homePlanContractPaidEmployeesDto = sessionTemplate.selectList("gtnCalculationSqlMap.getHomePlanContractPaidEmployeesByInvoiceGroupId", invoiceGroupIds);
 		return homePlanContractPaidEmployeesDto;
 	}
+
+	@Override
+	public boolean isCustomException(Long invoiceGroupId) throws Exception{
+		logger.info("GtnCalculationDaoImpl -> isCustomException"+ invoiceGroupId);
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		int count = sessionTemplate.selectOne("gtnCalculationSqlMap.isCustomException", params);
+		if(count > 0) {
+			return true;
+		}else {
+			return false;
+		}
+	}
 }
 
