@@ -53,7 +53,7 @@ BEGIN
                 ON un.Union_Local_Id = tch.Union_Local_Id
                    AND un.Is_Deleted = 0
                    AND un.Is_Use_Nondiscretionary_Paycodes = 1
-            JOIN CapsPay.vw_Tc_Timecard_Gross tcg
+            JOIN CapsPay.Tc_Timecard_Gross tcg
                 ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
                    AND tcg.Is_Deleted = 0
 			JOIN CapsPay.Pr_Pay_Type pt 
@@ -95,7 +95,7 @@ BEGIN
                    tcg.Expense_Date,
                    tcg.Expense_Amount
             FROM (SELECT DISTINCT Timecard_Header_Id FROM #tmp_keys) tkey
-                JOIN CapsPay.vw_Tc_Expense tcg
+                JOIN CapsPay.Tc_Expense tcg
                     ON tcg.Timecard_Header_Id = tkey.Timecard_Header_Id
                        AND tcg.Is_Deleted = 0
                 JOIN CapsPay.Pr_Pay_Type pt
@@ -107,7 +107,7 @@ BEGIN
                    tcg.Other_Pay_Date,
                    tcg.Other_Pay_Total_Gross
             FROM (SELECT DISTINCT Timecard_Header_Id FROM #tmp_keys) tkey
-                JOIN CapsPay.vw_Tc_Other_Pay tcg
+                JOIN CapsPay.Tc_Other_Pay tcg
                     ON tcg.Timecard_Header_Id = tkey.Timecard_Header_Id
                        AND tcg.Is_Deleted = 0
                 JOIN CapsPay.Pr_Pay_Type pt
