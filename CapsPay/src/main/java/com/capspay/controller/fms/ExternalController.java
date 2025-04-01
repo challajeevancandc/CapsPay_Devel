@@ -70,6 +70,7 @@ import com.capspay.dto.eor.W9FormDto;
 import com.capspay.dto.gtn.GtnInvoiceGroupTotalsDto;
 import com.capspay.dto.projects.*;
 import com.capspay.dto.security.SecurityUserDto;
+import com.capspay.dto.setup.ContractUnionScheduleDto;
 import com.capspay.dto.setup.UnionOccupationDetailsComboDto;
 import com.capspay.dto.symmetry.PayCalcRequestWrapper;
 import com.capspay.dto.symmetry.PayCalcResponseDto;
@@ -117,6 +118,7 @@ import com.capspay.service.reports.SubmitReportService;
 import com.capspay.service.security.UserService;
 import com.capspay.service.setup.ContractService;
 import com.capspay.service.setup.ContractUnionScheduleOccupationScaleService;
+import com.capspay.service.setup.ContractUnionScheduleService;
 import com.capspay.service.setup.ContractUnionService;
 import com.capspay.service.setup.PaymentTypeService;
 import com.capspay.service.setup.UnionService;
@@ -168,6 +170,7 @@ import com.capspay.utils.ParamsEnum.pointZerovalidParams;
 import com.capspay.utils.ParamsEnum.tcrFileValidParams;
 import com.capspay.utils.ParamsEnum.HotBudgetExportParams;
 import com.capspay.utils.ParamsEnum.GetContractUnionListByContractId;
+import com.capspay.utils.ParamsEnum.GetContractUnionScheduleListByContractUnion;
 import com.capspay.utils.ResponseList;
 import com.capspay.utils.SourceUtil;
 import com.fasterxml.jackson.core.JsonParser;
@@ -454,6 +457,9 @@ public class ExternalController extends ErrorHandlingController {
     @Autowired
     private PaymentTypeService paymentTypeService;
 
+
+    @Autowired
+    ContractUnionScheduleService contractUnionScheduleService;
 
     @RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -5938,5 +5944,62 @@ public class ExternalController extends ErrorHandlingController {
             return response;
         }
         return responseParams;
+    }
+
+    @RequestMapping(value = "/externalController/getContractUnionScheduleListByContractUnionId", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody Map<String, Object> getContractUnionScheduleListByContractUnionId(@RequestBody Map<String, Object> contractUnionScheduleParams) throws Exception {
+        Map<String, Object> contractUnionScheduleResponse = new LinkedHashMap<String, Object>();
+        List<ContractUnionScheduleDto> contractUnionScheduleList = new ArrayList<ContractUnionScheduleDto>();
+        List<Map<String, Object>> response = new LinkedList<>();
+        GetContractUnionScheduleListByContractUnion[] valEnums = GetContractUnionScheduleListByContractUnion.values();
+        String source = null;
+        Integer contractUnionId = null;
+        Integer userId = null;
+
+        try {
+            validateInputParams(contractUnionScheduleParams, valEnums);
+
+            try {
+                source = contractUnionScheduleParams.get(GetContractUnionScheduleListByContractUnion.source.toString()).toString();
+                contractUnionId = ((Integer) contractUnionScheduleParams.get(GetContractUnionScheduleListByContractUnion.contractUnionId.toString()));
+                userId = ((Integer) contractUnionScheduleParams.get(GetContractUnionScheduleListByContractUnion.userId.toString()));
+            } catch (Exception e) {
+                throw new Exception("Invalid request parameters");
+            }
+            if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(contractUnionId) == 0 || CommonUtil.nullCheck(userId) == 0) {
+                throw new Exception("Invalid request parameters");
+            }
+
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid source");
+            }
+
+            if (userService.isExternalUser(userId, null, null) == 1) {
+                throw new Exception("Invalid user");
+            }
+
+            contractUnionScheduleList = contractUnionScheduleService.getContractUnionScheduleList(contractUnionId);
+
+            if (contractUnionScheduleList != null && contractUnionScheduleList.size() > 0) {
+                contractUnionScheduleList.stream().forEach(
+                        contractunionSchedule -> {
+                            Map<String, Object> scheduleMap = new LinkedHashMap<String, Object>();
+                            scheduleMap.put("scheduleId", contractunionSchedule.getContractUnionScheduleId());
+                            scheduleMap.put("scheduleCode", contractunionSchedule.getScheduleCode());
+                            scheduleMap.put("description", contractunionSchedule.getDescription());
+                            response.add(scheduleMap);
+                        }
+                );
+                contractUnionScheduleResponse.put("isSuccess", 1);
+                contractUnionScheduleResponse.put("contractUnions", response);
+                contractUnionScheduleResponse.put("message", "Contract union schedule list retrieved successfully ");
+            } else {
+                throw new Exception("No Contract union schedule found for this combination");
+            }
+        } catch (Exception e) {
+            contractUnionScheduleResponse.put("isSuccess", 0);
+            contractUnionScheduleResponse.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+        }
+        return contractUnionScheduleResponse;
     }
 }
