@@ -31,10 +31,10 @@ public class BatchEventProducerFPSProxy implements EventProducer<BatchEventDto> 
             Batch batch = batchDao.findById(dto.getBatchId());
             Integer isFPSProject = projectDao.isFPSProject(batch.getProjectId());
             if (BooleanUtils.toBoolean(isFPSProject)) {
+                batchEventProducer.sendEvent(dto, actionType);
+            }else{
                 logger.info("batch: {} does not belong to an fps project. event not sent", dto.getBatchId());
-                return;
             }
-            batchEventProducer.sendEvent(dto, actionType);
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
         }

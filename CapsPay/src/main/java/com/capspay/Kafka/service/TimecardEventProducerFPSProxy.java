@@ -35,10 +35,11 @@ public class TimecardEventProducerFPSProxy implements EventProducer<TimecardEven
             Batch batch = batchDao.findById(timecardHeaderById.getBatchId());
             Integer isFPSProject = projectDao.isFPSProject(batch.getProjectId());
             if (BooleanUtils.toBoolean(isFPSProject)) {
+                timecardEventProducer.sendEvent(dto, actionType);
+            } else {
                 logger.info("timecard: {} does not belong to an fps project. event not sent", dto.getTimecardHeaderId());
-                return;
             }
-            timecardEventProducer.sendEvent(dto, actionType);
+
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
         }

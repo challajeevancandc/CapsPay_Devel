@@ -30,9 +30,10 @@ public class ProjectLocationEventProducerFPSProxy implements EventProducer<Proje
             ProjectLocation projectLocation = projectLocationDao.findById(dto.getProjectLocationId());
             Integer isFPSProject = projectDao.isFPSProject(projectLocation.getProjectId());
             if (BooleanUtils.toBoolean(isFPSProject)) {
+                projectLocationEventProducer.sendEvent(dto, actionType);
+            } else {
                 logger.info("projectLocationId: {} does not belong to an fps project. event not sent", dto.getProjectLocationId());
             }
-            projectLocationEventProducer.sendEvent(dto, actionType);
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
         }

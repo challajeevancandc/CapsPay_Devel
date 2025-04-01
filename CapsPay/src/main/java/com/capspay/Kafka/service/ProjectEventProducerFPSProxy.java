@@ -25,10 +25,10 @@ public class ProjectEventProducerFPSProxy implements EventProducer<ProjectEventD
         try {
             Integer isFPSProject = projectDao.isFPSProject(dto.getProjectId());
             if (BooleanUtils.toBoolean(isFPSProject)) {
+                projectEventProducer.sendEvent(dto, actionType);
+            } else {
                 logger.info("projectId: {} is not an fps project. event not sent", dto.getProjectId());
-                return;
             }
-            projectEventProducer.sendEvent(dto, actionType);
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
         }
