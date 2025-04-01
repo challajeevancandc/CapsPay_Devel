@@ -133,7 +133,8 @@ AS
                 OR  Eor_Id   = 3
             )
             AND IsCalculated = 0
-            AND G_Hours      <= 1;
+            AND G_Hours      <= 1  and G_Hours      >=-1;
+            
 			/*			DROP TABLE IF EXISTS #tmp_emp_greater_1_pay_range
 			  SELECT *
 				INTO #tmp_emp_greater_1_pay_range

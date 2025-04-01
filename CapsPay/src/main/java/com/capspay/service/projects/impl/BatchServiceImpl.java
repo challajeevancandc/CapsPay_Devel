@@ -1157,4 +1157,13 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	public Integer getIsTimecardsAvailable(Long batchId) throws Exception {
 		return batchDao.getIsTimecardsAvailable(batchId);
 	}
+
+	@Override
+	public List<Map<String, Object>> getFilesUploadedToFMS(Long batchId) throws Exception {
+		try {
+			return batchDao.getFilesUploadedToFMS(batchId);
+		} catch (Exception e) {
+			throw e;
+		}
+	}
 }

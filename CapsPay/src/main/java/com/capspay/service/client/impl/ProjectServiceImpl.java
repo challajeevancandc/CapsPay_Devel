@@ -1998,4 +1998,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		return projectDao.getProjectDetailsList();
 	}
 
+	public List<Map<String, Object>> getAllProjects(Integer clientId,String prodCo,String prodNumber) throws Exception{
+		logger.info("ProjectServiceImpl --> getAllProjects - Entered for client id : "+clientId);
+		return projectDao.getAllProjects(clientId,prodCo,prodNumber);
+	}
+
 }

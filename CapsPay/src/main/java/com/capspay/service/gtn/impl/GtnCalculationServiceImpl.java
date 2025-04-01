@@ -1502,4 +1502,10 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 		logger.info("getBillingFcrBCRList - Started");
 		return gtnCalculationDao.getBillingFcrBCRList(invoiceGroupId, payDate);
 	}
+
+	@Override
+	public boolean isCustomException(Long invoiceGroupId) throws Exception {
+		logger.info("isCustomException - Started"+" invoiceGroupId : " + invoiceGroupId);
+		return gtnCalculationDao.isCustomException(invoiceGroupId);
+	}
 }

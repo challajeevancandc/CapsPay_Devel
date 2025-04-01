@@ -574,4 +574,19 @@
 				ELSE 0
 				END AS isTimecardAvailable;
 	</select>
+
+	<select id="getFilesUploadedToFMS" parameterType="java.lang.Long" resultType="java.util.Map">
+		SELECT
+				fi.File_Reference_Id AS [fileReferenceId],
+				fi.Upload_File_Name  AS [fileName],
+				fi.Updated_On        AS [uploadedOn]
+		FROM
+				capspay.File_Input fi WITH (NOLOCK)
+		WHERE
+				fi.Batch_Id = #{batchId}
+			  AND fi.File_Type IN (
+									'Payroll_Backup', 'Batch_Upload'
+								  )
+			  AND fi.Is_Deleted = 0;
+	</select>
 </mapper>

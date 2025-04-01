@@ -32,7 +32,10 @@ import com.capspay.dto.batch.*;
 import com.capspay.dto.client.ClientCoordinatorDto;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.ProjectsSubDto;
+import com.capspay.dto.combo.ContractComboDto;
 import com.capspay.dto.combo.ContractTypeComboDto;
+import com.capspay.dto.combo.ContractUnionComboDto;
+import com.capspay.dto.combo.ContractUnionScheduleOccupationComboDto;
 import com.capspay.dto.combo.EorClientEmployeeDto;
 import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.combo.TCWorkStatusComboDto;
@@ -54,11 +57,9 @@ import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
 import com.capspay.dto.eor.ExternalDirectDepositDto;
 import com.capspay.dto.eor.FMSW4StateParamDto;
 import com.capspay.dto.eor.I9FormDto;
-import com.capspay.dto.eor.OnboardingDirectDepositDetailsDto;
 import com.capspay.dto.eor.OnboardingEmployeeDirectDepositFormDto;
 import com.capspay.dto.eor.PackageTrackingDetailsDto;
 import com.capspay.dto.eor.PaperlessW2Dto;
-import com.capspay.dto.eor.PayrollInputDataDto;
 import com.capspay.dto.eor.PerformGtnNewBatchDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.SearchEmployeeDetailsDto;
@@ -69,22 +70,18 @@ import com.capspay.dto.eor.W9FormDto;
 import com.capspay.dto.gtn.GtnInvoiceGroupTotalsDto;
 import com.capspay.dto.projects.*;
 import com.capspay.dto.security.SecurityUserDto;
+import com.capspay.dto.setup.ContractUnionScheduleDto;
 import com.capspay.dto.setup.UnionOccupationDetailsComboDto;
-import com.capspay.dto.symmetry.PayCalcRequestWrapper;
-import com.capspay.dto.symmetry.PayCalcResponseDto;
 import com.capspay.dto.symmetry.TaxIDListRequestWrapper;
 import com.capspay.dto.system.WorkZoneDto;
 import com.capspay.dto.timecard.AutomationInput;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.PayrollInputDto;
-import com.capspay.dto.timecard.TimecardErrorsDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.model.batch.FileInput;
 import com.capspay.model.common.Country;
 import com.capspay.model.eor.EorEmployeeClientRehire;
-import com.capspay.model.eor.EorEmployeeMailingAddress;
-import com.capspay.model.eor.EorEmployeeMaster;
 import com.capspay.model.eor.TimecardMessage;
 import com.capspay.model.gtn.InvoiceGroupTotals;
 import com.capspay.model.projects.PayrollInput;
@@ -116,11 +113,14 @@ import com.capspay.service.reports.SubmitReportService;
 import com.capspay.service.security.UserService;
 import com.capspay.service.setup.ContractService;
 import com.capspay.service.setup.ContractUnionScheduleOccupationScaleService;
+import com.capspay.service.setup.ContractUnionScheduleOccupationService;
+import com.capspay.service.setup.ContractUnionScheduleService;
+import com.capspay.service.setup.ContractUnionService;
+import com.capspay.service.setup.PaymentTypeService;
 import com.capspay.service.setup.UnionService;
 import com.capspay.service.symmetry.PayCalcService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.TaxIdListService;
-import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.capspay.service.system.LocationService;
 import com.capspay.service.system.WorkStatusService;
 import com.capspay.service.system.WorkZoneService;
@@ -137,7 +137,8 @@ import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.FileStatusEnum;
-import com.capspay.utils.ParamsEnum;
+import com.capspay.utils.ParamsEnum.PaymentTypeParams;
+import com.capspay.utils.ParamsEnum.ProjectParams;
 import com.capspay.utils.ParamsEnum.ClientCoordinatorOnBoardToStudioParams;
 import com.capspay.utils.ParamsEnum.AddAllLocationAsProjectLocation;
 import com.capspay.utils.ParamsEnum.CalculateTimecardParams;
@@ -164,16 +165,18 @@ import com.capspay.utils.ParamsEnum.getReportsParams;
 import com.capspay.utils.ParamsEnum.pointZerovalidParams;
 import com.capspay.utils.ParamsEnum.tcrFileValidParams;
 import com.capspay.utils.ParamsEnum.HotBudgetExportParams;
+import com.capspay.utils.ParamsEnum.GetContractUnionListByContractId;
+import com.capspay.utils.ParamsEnum.GetContractUnionScheduleListByContractUnion;
+import com.capspay.utils.ParamsEnum.GetContractUnionScheduleOccupationListByScheduleId;
+import com.capspay.utils.ParamsEnum.GetContractByProjectId;
 import com.capspay.utils.ResponseList;
 import com.capspay.utils.SourceUtil;
-import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.google.gson.Gson;
 import java.io.File;
 import java.math.BigDecimal;
-import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -181,18 +184,15 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executors;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import javax.servlet.http.HttpServletResponse;
@@ -212,6 +212,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -442,6 +443,18 @@ public class ExternalController extends ErrorHandlingController {
 
     @Autowired
     TimecardEventProducerFPSProxy timecardEventProducerFPSProxy;
+
+    @Autowired
+    ContractUnionService contractUnionService;
+    @Autowired
+    private PaymentTypeService paymentTypeService;
+
+
+    @Autowired
+    ContractUnionScheduleService contractUnionScheduleService;
+
+    @Autowired
+    ContractUnionScheduleOccupationService contractUnionScheduleOccupationService;
 
     @RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -5820,5 +5833,348 @@ public class ExternalController extends ErrorHandlingController {
             }
         }
         return responses;
+    }
+
+
+    @RequestMapping(value = "/externalController/getContractUnionListByContractId", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody Map<String, Object> getContractUnionListByContractId(@RequestBody Map<String, Object> contractUnionParams) throws Exception {
+        Map<String, Object> contractUnionResponse = new LinkedHashMap<String, Object>();
+        List<ContractUnionComboDto> contractUnionList = new ArrayList<>();
+        List<Map<String, Object>> response = new LinkedList<>();
+        GetContractUnionListByContractId[] valEnums = GetContractUnionListByContractId.values();
+        String source = null;
+        Integer contractId = null;
+        Integer userId = null;
+
+        try {
+            validateInputParams(contractUnionParams, valEnums);
+
+            try {
+                source = contractUnionParams.get(GetContractUnionListByContractId.source.toString()).toString();
+                contractId = ((Integer) contractUnionParams.get(GetContractUnionListByContractId.contractId.toString()));
+                userId = ((Integer) contractUnionParams.get(GetContractUnionListByContractId.userId.toString()));
+            } catch (Exception e) {
+                throw new Exception("Invalid request parameters");
+            }
+            if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(contractId) == 0 || CommonUtil.nullCheck(userId) == 0) {
+                throw new Exception("Invalid request parameters");
+            }
+
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid source");
+            }
+
+            if (userService.isExternalUser(userId, null, null) == 1) {
+                throw new Exception("Invalid user");
+            }
+
+            contractUnionList = contractUnionService.getContractUnionComboListByContractId(contractId);
+
+            if (contractUnionList != null && contractUnionList.size() > 0) {
+                contractUnionList.stream().forEach(
+                        contractunion -> {
+                            Map<String, Object> unionMap = new LinkedHashMap<String, Object>();
+                            unionMap.put("contractUnionId", contractunion.getContractUnionId());
+                            unionMap.put("unionId", contractunion.getUnionId());
+                            unionMap.put("Description", contractunion.getDescription());
+                            response.add(unionMap);
+                        }
+                );
+                contractUnionResponse.put("isSuccess", 1);
+                contractUnionResponse.put("contractUnions", response);
+                contractUnionResponse.put("message", "Contract union list retrieved successfully ");
+            } else {
+                throw new Exception("No Contract union found for this combination");
+            }
+        } catch (Exception e) {
+            contractUnionResponse.put("isSuccess", 0);
+            contractUnionResponse.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+        }
+        return contractUnionResponse;
+    }
+    @PostMapping(value = "/externalController/getAllPaymentTypes", headers = "Accept=application/json")
+    public Map<String, Object> getAllPaymentTypes(@RequestBody Map<String, Object> requestParams) {
+        logger.info("getAllPaymentTypes started" + requestParams);
+        Map<String, Object> responseParams = new LinkedHashMap<>();
+        try {
+            //validate the input params
+            PaymentTypeParams[] validParams = PaymentTypeParams.values();
+            validateInputParams(requestParams, validParams);
+            String payType = requestParams.get(PaymentTypeParams.paymentType.toString()) == null ? null : requestParams.get(PaymentTypeParams.paymentType.toString()).toString();
+            String source = null;
+            Integer updateUser = null;
+            try {
+                source = requestParams.get(PaymentTypeParams.source.toString()).toString();
+                updateUser = Integer.valueOf(requestParams.get(PaymentTypeParams.userId.toString()).toString());
+            } catch (Exception e) {
+                throw CommonUtil.invalidParams;
+            }
+            if (CommonUtil.nullCheck(updateUser) == 0 || (source == null || source.isEmpty())) {
+                throw CommonUtil.invalidParams;
+            }
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid Source");
+            }
+
+            if (userService.isExternalUser(updateUser, null, null) == 1) {
+                throw new Exception("Invalid User");
+            }
+            //get All payment types
+            List<Map<String, Object>> responseList = paymentTypeService.getPaymentTypes(payType);
+            if (responseList == null || responseList.isEmpty()) {
+                responseParams.put("isSuccess", 0);
+                responseParams.put("message", "No Payment Types found");
+                responseParams.put("paymentTypes", null);
+            } else {
+                responseParams.put("isSuccess", 1);
+                responseParams.put("message", "Payment Types retrieved successfully");
+                responseParams.put("paymentTypes", responseList);
+            }
+        } catch (Exception e) {
+            commonDao.saveAPILog("getAllPaymentTypes", "Invalid Input Parameters", ExceptionUtils.getStackTrace(e), requestParams.get("userId") + "");
+            Map<String, Object> response = new HashMap<>();
+            response.put("isSuccess", 0);
+            response.put("message", e.getMessage() == null ? "No Payment Types found" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+            responseParams.put("paymentTypes", null);
+            return response;
+        }
+        return responseParams;
+    }
+
+    @RequestMapping(value = "/externalController/getContractUnionScheduleListByContractUnionId", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody Map<String, Object> getContractUnionScheduleListByContractUnionId(@RequestBody Map<String, Object> contractUnionScheduleParams) throws Exception {
+        Map<String, Object> contractUnionScheduleResponse = new LinkedHashMap<String, Object>();
+        List<ContractUnionScheduleDto> contractUnionScheduleList = new ArrayList<ContractUnionScheduleDto>();
+        List<Map<String, Object>> response = new LinkedList<>();
+        GetContractUnionScheduleListByContractUnion[] valEnums = GetContractUnionScheduleListByContractUnion.values();
+        String source = null;
+        Integer contractUnionId = null;
+        Integer userId = null;
+
+        try {
+            validateInputParams(contractUnionScheduleParams, valEnums);
+
+            try {
+                source = contractUnionScheduleParams.get(GetContractUnionScheduleListByContractUnion.source.toString()).toString();
+                contractUnionId = ((Integer) contractUnionScheduleParams.get(GetContractUnionScheduleListByContractUnion.contractUnionId.toString()));
+                userId = ((Integer) contractUnionScheduleParams.get(GetContractUnionScheduleListByContractUnion.userId.toString()));
+            } catch (Exception e) {
+                throw new Exception("Invalid request parameters");
+            }
+            if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(contractUnionId) == 0 || CommonUtil.nullCheck(userId) == 0) {
+                throw new Exception("Invalid request parameters");
+            }
+
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid source");
+            }
+
+            if (userService.isExternalUser(userId, null, null) == 1) {
+                throw new Exception("Invalid user");
+            }
+
+            contractUnionScheduleList = contractUnionScheduleService.getContractUnionScheduleList(contractUnionId);
+
+            if (contractUnionScheduleList != null && contractUnionScheduleList.size() > 0) {
+                contractUnionScheduleList.stream().forEach(
+                        contractunionSchedule -> {
+                            Map<String, Object> scheduleMap = new LinkedHashMap<String, Object>();
+                            scheduleMap.put("scheduleId", contractunionSchedule.getContractUnionScheduleId());
+                            scheduleMap.put("scheduleCode", contractunionSchedule.getScheduleCode());
+                            scheduleMap.put("description", contractunionSchedule.getDescription());
+                            response.add(scheduleMap);
+                        }
+                );
+                contractUnionScheduleResponse.put("isSuccess", 1);
+                contractUnionScheduleResponse.put("contractUnions", response);
+                contractUnionScheduleResponse.put("message", "Contract union schedule list retrieved successfully ");
+            } else {
+                throw new Exception("No Contract union schedule found for this combination");
+            }
+        } catch (Exception e) {
+            contractUnionScheduleResponse.put("isSuccess", 0);
+            contractUnionScheduleResponse.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+        }
+        return contractUnionScheduleResponse;
+    }
+
+    @RequestMapping(value = "/externalController/getContractUnionScheduleOccupationListByScheduleId", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody Map<String, Object> getContractUnionScheduleOccupationListByScheduleId(@RequestBody Map<String, Object> contractUnionScheduleOccupationParams) throws Exception {
+        Map<String, Object> contractUnionScheduleOccupationResponse = new LinkedHashMap<String, Object>();
+        List<ContractUnionScheduleOccupationComboDto> contractUnionScheduleOccupationList = new ArrayList<>();
+        List<Map<String, Object>> response = new LinkedList<>();
+        GetContractUnionScheduleOccupationListByScheduleId[] valEnums = GetContractUnionScheduleOccupationListByScheduleId.values();
+        String source = null;
+        Integer scheduleId = null;
+        String occupationCode = null;
+        Integer userId = null;
+
+        try {
+            validateInputParams(contractUnionScheduleOccupationParams, valEnums);
+
+            try {
+                if (contractUnionScheduleOccupationParams.get(GetContractUnionScheduleOccupationListByScheduleId.occupationCode.toString()) != null) {
+                    occupationCode = contractUnionScheduleOccupationParams.get(GetContractUnionScheduleOccupationListByScheduleId.occupationCode.toString()).toString();
+                    occupationCode = escapeHtml(occupationCode);
+                }
+                source = contractUnionScheduleOccupationParams.get(GetContractUnionScheduleOccupationListByScheduleId.source.toString()).toString();
+                scheduleId = ((Integer) contractUnionScheduleOccupationParams.get(GetContractUnionScheduleOccupationListByScheduleId.scheduleId.toString()));
+                userId = ((Integer) contractUnionScheduleOccupationParams.get(GetContractUnionScheduleOccupationListByScheduleId.userId.toString()));
+            } catch (Exception e) {
+                throw new Exception("Invalid request parameters");
+            }
+            if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(scheduleId) == 0 || CommonUtil.nullCheck(userId) == 0) {
+                throw new Exception("Invalid request parameters");
+            }
+
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid source");
+            }
+
+            if (userService.isExternalUser(userId, null, null) == 1) {
+                throw new Exception("Invalid user");
+            }
+
+            contractUnionScheduleOccupationList = contractUnionScheduleOccupationService.getContractUnionScheduleOccupationListByScheduleId(scheduleId, occupationCode);
+
+            if (contractUnionScheduleOccupationList != null && contractUnionScheduleOccupationList.size() > 0) {
+                contractUnionScheduleOccupationList.stream().forEach(
+                        contractunionScheduleOccupation -> {
+                            Map<String, Object> occupationMap = new LinkedHashMap<String, Object>();
+                            occupationMap.put("contractUnionScheduleOccupationId", contractunionScheduleOccupation.getContractUnionScheduleOccupationId());
+                            occupationMap.put("occupationCode", contractunionScheduleOccupation.getOccupationCode());
+                            occupationMap.put("description", contractunionScheduleOccupation.getDescription());
+                            response.add(occupationMap);
+                        }
+                );
+                contractUnionScheduleOccupationResponse.put("isSuccess", 1);
+                contractUnionScheduleOccupationResponse.put("occupation", response);
+                contractUnionScheduleOccupationResponse.put("message", "Contract union schedule occupation list retrieved successfully ");
+            } else {
+                throw new Exception("No Contract union schedule occupation found for this combination");
+            }
+        } catch (Exception e) {
+            contractUnionScheduleOccupationResponse.put("isSuccess", 0);
+            contractUnionScheduleOccupationResponse.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+        }
+        return contractUnionScheduleOccupationResponse;
+    }
+
+    @PostMapping(value = "/externalController/getProjectDetails", headers = "Accept=application/json")
+    public Map<String, Object> getAllProjects(@RequestBody Map<String, Object> requestParams) {
+        logger.info("getAllPaymentTypes started" + requestParams);
+        Map<String, Object> responseParams = new LinkedHashMap<>();
+        try {
+            //validate the input params
+            ProjectParams[] validParams = ProjectParams.values();
+            validateInputParams(requestParams, validParams);
+            String source = null,producerNumber= null,prodCoNumber = null;
+            Integer updateUser = null,clientId = null;
+            try {
+                clientId = requestParams.get(ProjectParams.clientId.toString())==null?null:Integer.valueOf(requestParams.get(ProjectParams.clientId.toString()).toString());
+                prodCoNumber =requestParams.get(ProjectParams.prodCoNumber.toString())==null?null: requestParams.get(ProjectParams.prodCoNumber.toString()).toString();
+                producerNumber =requestParams.get(ProjectParams.producerNumber.toString())==null?null: requestParams.get(ProjectParams.producerNumber.toString()).toString();
+                source = requestParams.get(PaymentTypeParams.source.toString()).toString();
+                updateUser = Integer.valueOf(requestParams.get(PaymentTypeParams.userId.toString()).toString());
+            } catch (Exception e) {
+                throw CommonUtil.invalidParams;
+            }
+            if ((CommonUtil.nullCheck(clientId) == 0 && (prodCoNumber==null || prodCoNumber.isEmpty()) && (producerNumber==null || producerNumber.isEmpty())) || CommonUtil.nullCheck(updateUser) == 0 || (source == null || source.isEmpty())) {
+                throw CommonUtil.invalidParams;
+            }
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid Source");
+            }
+
+            if (userService.isExternalUser(updateUser, null, null) == 1) {
+                throw new Exception("Invalid User");
+            }
+            //get All payment types
+            List<Map<String, Object>> responseList = projectService.getAllProjects(clientId,producerNumber,prodCoNumber);
+            if (responseList == null || responseList.isEmpty()) {
+                responseParams.put("isSuccess", 0);
+                responseParams.put("message", "No Project found");
+                responseParams.put("projectList", null);
+            } else {
+                responseParams.put("isSuccess", 1);
+                responseParams.put("message", "Project retrieved successfully");
+                responseParams.put("projectList", responseList);
+            }
+        } catch (Exception e) {
+            commonDao.saveAPILog("getAllProjects", "Invalid Input Parameters", ExceptionUtils.getStackTrace(e), requestParams.get("userId") + "");
+            Map<String, Object> response = new HashMap<>();
+            response.put("isSuccess", 0);
+            response.put("message", e.getMessage() == null ? "No Payment Types found" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+            responseParams.put("projectList", null);
+            return response;
+        }
+        return responseParams;
+    }
+
+    @RequestMapping(value = "/externalController/getContractListByProjectId", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody Map<String, Object> getContractListByProjectId(@RequestBody Map<String, Object> contractParams) throws Exception {
+        Map<String, Object> contractResponse = new LinkedHashMap<String, Object>();
+        List<ContractComboDto> contractList = new ArrayList<>();
+        List<Map<String, Object>> response = new LinkedList<>();
+        GetContractByProjectId[] valEnums = GetContractByProjectId.values();
+
+        Map<String, Object> clientDetails = new HashMap<String, Object>();
+        Integer clientId = null;
+        String contractType = null;
+        String source = null;
+        Integer projectId = null;
+        Integer userId = null;
+
+        try {
+            validateInputParams(contractParams, valEnums);
+
+            try {
+                source = contractParams.get(GetContractByProjectId.source.toString()).toString();
+                projectId = ((Integer) contractParams.get(GetContractByProjectId.projectId.toString()));
+                userId = ((Integer) contractParams.get(GetContractByProjectId.userId.toString()));
+            } catch (Exception e) {
+                throw new Exception("Invalid request parameters");
+            }
+            if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(userId) == 0) {
+                throw new Exception("Invalid request parameters");
+            }
+
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid source");
+            }
+
+            if (userService.isExternalUser(userId, null, null) == 1) {
+                throw new Exception("Invalid user");
+            }
+
+            clientDetails = projectDao.getClientDetailsByProjectId(projectId);
+            if (clientDetails != null && clientDetails.size() > 0) {
+                clientId = (Integer) clientDetails.get("clientId");
+            }
+
+            contractType = projectDao.getContractTypeByProjectId(projectId);
+
+            contractList = contractService.getContractComboListForHourcard(clientId, contractType, projectId);
+            if (contractList != null && contractList.size() > 0) {
+                contractList.stream().forEach(
+                        contract -> {
+                            Map<String, Object> contractMap = new LinkedHashMap<String, Object>();
+                            contractMap.put("contractId", contract.getContractId());
+                            contractMap.put("contractName", contract.getContractName());
+                            contractMap.put("description", contract.getDescription());
+                            response.add(contractMap);
+                        }
+                );
+                contractResponse.put("isSuccess", 1);
+                contractResponse.put("contracts", response);
+                contractResponse.put("message", "Contract list retrieved successfully ");
+            } else {
+                throw new Exception("No Contract found for this combination");
+            }
+        } catch (Exception e) {
+            contractResponse.put("isSuccess", 0);
+            contractResponse.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+        }
+        return contractResponse;
     }
 }
