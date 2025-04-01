@@ -202,21 +202,25 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 				labelSeparator : ''
 			},
 			items : [{
-				xtype : 'customtextfield',
-				fieldLabel : 'Phone1',
+				xtype : 'textfield',
+				fieldLabel : 'Phone 1',
 				margin : '5 0 0 5',
 				width : 300,
 				name : 'phone1',
 				reference : 'corpPhone1',
-				maxLength : 50
+				maxLength : 20,
+				maskType : 'phone',
+				maskRe : /[+0-9]/
 			}, {
-				xtype : 'customtextfield',
-				fieldLabel : 'Phone2',
+				xtype : 'textfield',
+				fieldLabel : 'Phone 2',
 				margin : '5 0 0 10',
 				width : 300,
 				name : 'phone2',
 				reference : 'corpPhone2',
-				maxLength : 50
+				maxLength : 20,
+				maskType : 'phone',
+				maskRe : /[+0-9]/
 			}]
 		}, {
 			xtype : 'fieldcontainer',
