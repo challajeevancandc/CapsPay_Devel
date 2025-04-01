@@ -196,14 +196,7 @@ public class UploadFileToS3Service {
 			if(fileDataVO.isCostCodeUpload()) {
 				file = new File(fileDataVO.getCostCodeExportPath()+"CLIENTDISK", fileDataVO.getFileName());
 			} else {
-				if(fileDataVO.getFileName().contains(".pdf") ){
-					file = new File(environment.getProperty("MOUNT_PATH")+"/AdhocChecks/", fileDataVO.getFileName());
-				}
-				if(!file.exists()) {
-					if(fileDataVO.getFileName().contains(".xls") ){
-						file = new File(environment.getProperty("MOUNT_PATH")+"/AdhocChecks/", fileDataVO.getFileName());
-					}
-				}
+				file = new File(environment.getProperty("MOUNT_PATH")+"/AdhocChecks/", fileDataVO.getFileName() + ".pdf");
 				if(!file.exists()) {
 					commonDao.saveScheduleJobLog(paramId, jobType, "File does not exists in Server "+file.getName());
 					fileExt = fileExt == null ? "pdf" : fileExt;
