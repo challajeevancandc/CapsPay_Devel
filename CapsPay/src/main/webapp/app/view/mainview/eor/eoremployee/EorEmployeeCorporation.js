@@ -213,7 +213,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 				maskRe : /[+0-9]/,
 			}, {
 				xtype : 'customtextfield',
-				fieldLabel : 'Phone2',
+				fieldLabel : 'Phone 2',
 				margin : '5 0 0 10',
 				width : 300,
 				name : 'phone2',
