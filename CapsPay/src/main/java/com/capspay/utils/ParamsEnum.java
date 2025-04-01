@@ -107,4 +107,7 @@ public enum ParamsEnum {
 	public enum GetContractUnionListByContractId {
 		contractId, userId, source;
 	}
+	public enum PaymentTypeParams{
+		paymentType, userId, source;
+	}
 }

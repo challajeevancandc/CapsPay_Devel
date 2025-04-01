@@ -118,6 +118,7 @@ import com.capspay.service.security.UserService;
 import com.capspay.service.setup.ContractService;
 import com.capspay.service.setup.ContractUnionScheduleOccupationScaleService;
 import com.capspay.service.setup.ContractUnionService;
+import com.capspay.service.setup.PaymentTypeService;
 import com.capspay.service.setup.UnionService;
 import com.capspay.service.symmetry.PayCalcService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
@@ -139,7 +140,7 @@ import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.FileStatusEnum;
-import com.capspay.utils.ParamsEnum;
+import com.capspay.utils.ParamsEnum.PaymentTypeParams;
 import com.capspay.utils.ParamsEnum.ClientCoordinatorOnBoardToStudioParams;
 import com.capspay.utils.ParamsEnum.AddAllLocationAsProjectLocation;
 import com.capspay.utils.ParamsEnum.CalculateTimecardParams;
@@ -181,6 +182,7 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
@@ -215,6 +217,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -448,6 +451,9 @@ public class ExternalController extends ErrorHandlingController {
 
     @Autowired
     ContractUnionService contractUnionService;
+    @Autowired
+    private PaymentTypeService paymentTypeService;
+
 
     @RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -5828,6 +5834,7 @@ public class ExternalController extends ErrorHandlingController {
         return responses;
     }
 
+
     @RequestMapping(value = "/externalController/getContractUnionListByContractId", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody Map<String, Object> getContractUnionListByContractId(@RequestBody Map<String, Object> contractUnionParams) throws Exception {
         Map<String, Object> contractUnionResponse = new LinkedHashMap<String, Object>();
@@ -5883,5 +5890,53 @@ public class ExternalController extends ErrorHandlingController {
             contractUnionResponse.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
         }
         return contractUnionResponse;
+    }
+    @PostMapping(value = "/externalController/getAllPaymentTypes", headers = "Accept=application/json")
+    public Map<String, Object> getAllPaymentTypes(@RequestBody Map<String, Object> requestParams) {
+        logger.info("getAllPaymentTypes started" + requestParams);
+        Map<String, Object> responseParams = new LinkedHashMap<>();
+        try {
+            //validate the input params
+            PaymentTypeParams[] validParams = PaymentTypeParams.values();
+            validateInputParams(requestParams, validParams);
+            String payType = requestParams.get(PaymentTypeParams.paymentType.toString()) == null ? null : requestParams.get(PaymentTypeParams.paymentType.toString()).toString();
+            String source = null;
+            Integer updateUser = null;
+            try {
+                source = requestParams.get(PaymentTypeParams.source.toString()).toString();
+                updateUser = Integer.valueOf(requestParams.get(PaymentTypeParams.userId.toString()).toString());
+            } catch (Exception e) {
+                throw CommonUtil.invalidParams;
+            }
+            if (CommonUtil.nullCheck(updateUser) == 0 || (source == null || source.isEmpty())) {
+                throw CommonUtil.invalidParams;
+            }
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid Source");
+            }
+
+            if (userService.isExternalUser(updateUser, null, null) == 1) {
+                throw new Exception("Invalid User");
+            }
+            //get All payment types
+            List<Map<String, Object>> responseList = paymentTypeService.getPaymentTypes(payType);
+            if (responseList == null || responseList.isEmpty()) {
+                responseParams.put("isSuccess", 0);
+                responseParams.put("message", "No Payment Types found");
+                responseParams.put("paymentTypes", null);
+            } else {
+                responseParams.put("isSuccess", 1);
+                responseParams.put("message", "Payment Types retrieved successfully");
+                responseParams.put("paymentTypes", responseList);
+            }
+        } catch (Exception e) {
+            commonDao.saveAPILog("getAllPaymentTypes", "Invalid Input Parameters", ExceptionUtils.getStackTrace(e), requestParams.get("updateUser") + "");
+            Map<String, Object> response = new HashMap<>();
+            response.put("isSuccess", 0);
+            response.put("message", e.getMessage() == null ? "No Payment Types found" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+            responseParams.put("paymentTypes", null);
+            return response;
+        }
+        return responseParams;
     }
 }
