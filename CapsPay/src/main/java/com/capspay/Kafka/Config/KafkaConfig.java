@@ -29,19 +29,27 @@ import java.util.Map;
 @EnableKafka
 public class KafkaConfig {
 
+    private final String BOOTSTRAP_SERVER_ENV_VAR = "KAFKA_BOOTSTRAP_SERVERS";
+    private final String SCHEMA_REGISTRY_ENV_VAR = "SCHEMA_REGISTRY_URL";
+    private final String SECURITY_PROTOCOL_ENV_VAR = "SECURITY_PROTOCOL";
+    private final String SASL_MECHANISM_ENV_VAR = "SASL_MECHANISM";
+    private final String KAFKA_USERNAME_ENV_VAR = "KAFKA_USERNAME";
+    private final String KAFKA_PASSWORD_ENV_VAR = "KAFKA_PASSWORD";
+
     @Autowired
     Environment environment;
+
     @Bean
     public ProducerFactory<String, String> producerFactory() {
         Map<String, Object> config = new HashMap<>();
-        config.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, KafkaConstants.BOOTSTRAP_SERVERS);
+        config.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, environment.getProperty(BOOTSTRAP_SERVER_ENV_VAR));
         config.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
         config.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
-        config.put("schema.registry.url", KafkaConstants.SCHEMA_REGISTRY_URL);
-        config.put("security.protocol", KafkaConstants.SECURITY_PROTOCOL);
-        config.put("sasl.mechanism", KafkaConstants.SASL_MECHANISM);
+        config.put("schema.registry.url", environment.getProperty(SCHEMA_REGISTRY_ENV_VAR));
+        config.put("security.protocol", environment.getProperty(SECURITY_PROTOCOL_ENV_VAR));
+        config.put("sasl.mechanism", environment.getProperty(SASL_MECHANISM_ENV_VAR));
         config.put("sasl.jaas.config", "org.apache.kafka.common.security.scram.ScramLoginModule required username="
-                + KafkaConstants.KAFKA_USERNAME + " password=" + KafkaConstants.KAFKA_PASSWORD + ";");
+                + environment.getProperty(KAFKA_USERNAME_ENV_VAR) + " password=" + environment.getProperty(KAFKA_PASSWORD_ENV_VAR) + ";");
         return new DefaultKafkaProducerFactory<>(config);
     }
 
@@ -53,15 +61,15 @@ public class KafkaConfig {
     @Bean
     public ConsumerFactory<String, String> consumerFactory() {
         Map<String, Object> config = new HashMap<>();
-        config.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, KafkaConstants.BOOTSTRAP_SERVERS);
+        config.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, environment.getProperty(BOOTSTRAP_SERVER_ENV_VAR));
         config.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
         config.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
-        config.put("schema.registry.url", KafkaConstants.SCHEMA_REGISTRY_URL);
-        config.put("security.protocol", KafkaConstants.SECURITY_PROTOCOL);
-        config.put("sasl.mechanism", KafkaConstants.SASL_MECHANISM);
+        config.put("schema.registry.url", environment.getProperty(SCHEMA_REGISTRY_ENV_VAR));
+        config.put("security.protocol", environment.getProperty(SECURITY_PROTOCOL_ENV_VAR));
+        config.put("sasl.mechanism", environment.getProperty(SASL_MECHANISM_ENV_VAR));
         config.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
         config.put("sasl.jaas.config", "org.apache.kafka.common.security.scram.ScramLoginModule required username="
-                + KafkaConstants.KAFKA_USERNAME + " password=" + KafkaConstants.KAFKA_PASSWORD + ";");
+                + environment.getProperty(KAFKA_USERNAME_ENV_VAR) + " password=" + environment.getProperty(KAFKA_PASSWORD_ENV_VAR) + ";");
         config.put(ConsumerConfig.REQUEST_TIMEOUT_MS_CONFIG, "60000");
         config.put(ConsumerConfig.SESSION_TIMEOUT_MS_CONFIG, "45000");
         config.put(ConsumerConfig.HEARTBEAT_INTERVAL_MS_CONFIG, "15000");
