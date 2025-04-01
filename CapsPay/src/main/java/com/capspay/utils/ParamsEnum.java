@@ -117,5 +117,8 @@ public enum ParamsEnum {
 
 	public enum GetContractUnionScheduleOccupationListByScheduleId {
 		scheduleId, occupationCode, userId, source;
+    }
+	public enum ProjectParams{
+		clientId,producerNumber,prodCoNumber, userId, source;
 	}
 }
