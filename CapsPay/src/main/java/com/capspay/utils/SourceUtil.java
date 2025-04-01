@@ -12,7 +12,8 @@ public enum SourceUtil {
 	COPYBATCH(9),
 	PROJEMP(10),
 	BATCHDEFAULT(11),
-	CAPSPAYEXT(12);
+	CAPSPAYEXT(12),
+	EXCELIMPORTS(13);
 
 	private Integer source;
 
