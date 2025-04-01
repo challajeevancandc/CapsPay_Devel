@@ -13,7 +13,6 @@ public class ContractComboDto implements Serializable {
 	private Integer contractTypeId;
 	private Integer isSickTimeAccrual;
 	private Integer isApplyProducersWeek;
-	private String description;
 
 	public Integer getContractId() {
 		return contractId;
@@ -71,11 +70,4 @@ public class ContractComboDto implements Serializable {
 		this.isApplyProducersWeek = isApplyProducersWeek;
 	}
 
-	public String getDescription() {
-		return description;
-	}
-
-	public void setDescription(String description) {
-		this.description = description;
-	}
 }

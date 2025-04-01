@@ -129,8 +129,7 @@
 		        t1.update_count AS updateCount ,
 		        t1.updated_by AS updateUser,
 				t1.is_sick_time_accrual AS isSickTimeAccrual,
-				t1.is_apply_producers_week AS isApplyProducersWeek,
-				t1.Description AS description
+				t1.is_apply_producers_week AS isApplyProducersWeek
 		FROM    capspay.hg_contract t1 WITH (NOLOCK)
 				LEFT JOIN capspay.hg_contract_type ct WITH (NOLOCK) ON t1.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
 		        INNER JOIN capspay.cl_client_contract t2 WITH (NOLOCK) ON t1.contract_id = t2.contract_id
@@ -151,8 +150,7 @@
 		        t1.update_count AS updateCount ,
 		        t1.updated_by AS updateUser,
 				t1.is_sick_time_accrual AS isSickTimeAccrual,
-				t1.is_apply_producers_week AS isApplyProducersWeek,
-				t1.Description AS description
+				t1.is_apply_producers_week AS isApplyProducersWeek
 		FROM    capspay.hg_contract t1 WITH (NOLOCK)
 				LEFT JOIN capspay.hg_contract_type ct WITH (NOLOCK) ON t1.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
 		        INNER JOIN capspay.cl_project_contract t2 WITH (NOLOCK) ON t1.contract_id = t2.contract_id
