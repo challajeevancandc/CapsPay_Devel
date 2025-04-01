@@ -598,4 +598,15 @@ public class BatchDaoImpl implements BatchDao {
 	public Integer getIsTimecardsAvailable(Long batchId) {
 		return sessionTemplate.selectOne("batchSqlMap.getIsTimecardsAvailable", batchId);
 	}
+
+	@Override
+	public List<Map<String, Object>> getFilesUploadedToFMS(Long batchId) {
+		List<Map<String, Object>> result = new ArrayList<>();
+		try {
+			result = sessionTemplate.selectList("batchSqlMap.getFilesUploadedToFMS", batchId);
+		} catch (Exception e) {
+			throw e;
+		}
+		return result;
+	}
 }

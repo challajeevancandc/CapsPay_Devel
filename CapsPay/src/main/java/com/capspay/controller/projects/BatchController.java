@@ -395,4 +395,11 @@ public class BatchController extends ErrorHandlingController  {
 	Integer getIsTimecardsAvailable( Long batchId) throws Exception {
 		return batchService.getIsTimecardsAvailable(batchId);
 	}
+
+	@RequestMapping(value = "/batchController/getFilesUploadedToFMS", method = RequestMethod.GET,headers = "Accept=application/json")
+	public @ResponseBody List<Map<String, Object>> getFilesUploadedToFMS(Long batchId) throws Exception {
+		List<Map<String, Object>> result = new ArrayList<>();
+		result = batchService.getFilesUploadedToFMS(batchId);
+		return result;
+	}
 }
