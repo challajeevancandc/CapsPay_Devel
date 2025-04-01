@@ -121,4 +121,8 @@ public enum ParamsEnum {
 	public enum ProjectParams{
 		clientId,producerNumber,prodCoNumber, userId, source;
 	}
+
+	public enum GetContractListByProjectId {
+		projectId, userId, source;
+	}
 }

@@ -145,7 +145,6 @@ import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.FileStatusEnum;
 import com.capspay.utils.ParamsEnum.PaymentTypeParams;
-import com.capspay.utils.ParamsEnum.ProjectParams;
 import com.capspay.utils.ParamsEnum.ClientCoordinatorOnBoardToStudioParams;
 import com.capspay.utils.ParamsEnum.AddAllLocationAsProjectLocation;
 import com.capspay.utils.ParamsEnum.CalculateTimecardParams;
@@ -5943,7 +5942,7 @@ public class ExternalController extends ErrorHandlingController {
                 responseParams.put("paymentTypes", responseList);
             }
         } catch (Exception e) {
-            commonDao.saveAPILog("getAllPaymentTypes", "Invalid Input Parameters", ExceptionUtils.getStackTrace(e), requestParams.get("userId") + "");
+            commonDao.saveAPILog("getAllPaymentTypes", "Invalid Input Parameters", ExceptionUtils.getStackTrace(e), requestParams.get("updateUser") + "");
             Map<String, Object> response = new HashMap<>();
             response.put("isSuccess", 0);
             response.put("message", e.getMessage() == null ? "No Payment Types found" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
@@ -6025,7 +6024,7 @@ public class ExternalController extends ErrorHandlingController {
             validateInputParams(contractUnionScheduleOccupationParams, valEnums);
 
             try {
-                if (contractUnionScheduleOccupationParams.get(GetContractUnionScheduleOccupationListByScheduleId.occupationCode.toString()) != null) {
+                if(contractUnionScheduleOccupationParams.get(GetContractUnionScheduleOccupationListByScheduleId.occupationCode.toString()) != null){
                     occupationCode = contractUnionScheduleOccupationParams.get(GetContractUnionScheduleOccupationListByScheduleId.occupationCode.toString()).toString();
                     occupationCode = escapeHtml(occupationCode);
                 }
@@ -6070,55 +6069,5 @@ public class ExternalController extends ErrorHandlingController {
             contractUnionScheduleOccupationResponse.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
         }
         return contractUnionScheduleOccupationResponse;
-    }
-    @PostMapping(value = "/externalController/getProjectDetails", headers = "Accept=application/json")
-    public Map<String, Object> getAllProjects(@RequestBody Map<String, Object> requestParams) {
-        logger.info("getAllPaymentTypes started" + requestParams);
-        Map<String, Object> responseParams = new LinkedHashMap<>();
-        try {
-            //validate the input params
-            ProjectParams[] validParams = ProjectParams.values();
-            validateInputParams(requestParams, validParams);
-            String source = null,producerNumber= null,prodCoNumber = null;
-            Integer updateUser = null,clientId = null;
-            try {
-                clientId = requestParams.get(ProjectParams.clientId.toString())==null?null:Integer.valueOf(requestParams.get(ProjectParams.clientId.toString()).toString());
-                prodCoNumber =requestParams.get(ProjectParams.prodCoNumber.toString())==null?null: requestParams.get(ProjectParams.prodCoNumber.toString()).toString();
-                producerNumber =requestParams.get(ProjectParams.producerNumber.toString())==null?null: requestParams.get(ProjectParams.producerNumber.toString()).toString();
-                source = requestParams.get(PaymentTypeParams.source.toString()).toString();
-                updateUser = Integer.valueOf(requestParams.get(PaymentTypeParams.userId.toString()).toString());
-            } catch (Exception e) {
-                throw CommonUtil.invalidParams;
-            }
-            if ((CommonUtil.nullCheck(clientId) == 0 && (prodCoNumber==null || prodCoNumber.isEmpty()) && (producerNumber==null || producerNumber.isEmpty())) || CommonUtil.nullCheck(updateUser) == 0 || (source == null || source.isEmpty())) {
-                throw CommonUtil.invalidParams;
-            }
-            if (!SourceUtil.checkSource(source)) {
-                throw new Exception("Invalid Source");
-            }
-
-            if (userService.isExternalUser(updateUser, null, null) == 1) {
-                throw new Exception("Invalid User");
-            }
-            //get All payment types
-            List<Map<String, Object>> responseList = projectService.getAllProjects(clientId,producerNumber,prodCoNumber);
-            if (responseList == null || responseList.isEmpty()) {
-                responseParams.put("isSuccess", 0);
-                responseParams.put("message", "No Project found");
-                responseParams.put("projectList", null);
-            } else {
-                responseParams.put("isSuccess", 1);
-                responseParams.put("message", "Project retrieved successfully");
-                responseParams.put("projectList", responseList);
-            }
-        } catch (Exception e) {
-            commonDao.saveAPILog("getAllProjects", "Invalid Input Parameters", ExceptionUtils.getStackTrace(e), requestParams.get("userId") + "");
-            Map<String, Object> response = new HashMap<>();
-            response.put("isSuccess", 0);
-            response.put("message", e.getMessage() == null ? "No Payment Types found" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
-            responseParams.put("projectList", null);
-            return response;
-        }
-        return responseParams;
     }
 }
