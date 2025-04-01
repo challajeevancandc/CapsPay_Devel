@@ -6,6 +6,7 @@ import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.batch.TimecardEventDto;
 import com.capspay.model.projects.Batch;
 import com.capspay.model.timecard.TimecardHeader;
+import com.capspay.utils.BooleanUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -32,18 +33,14 @@ public class TimecardEventProducerFPSProxy implements EventProducer<TimecardEven
         try {
             TimecardHeader timecardHeaderById = timecardDao.getTimecardHeaderById(dto.getTimecardHeaderId());
             Batch batch = batchDao.findById(timecardHeaderById.getBatchId());
-            if (!isFPSProject(batch.getProjectId())) {
+            Integer isFPSProject = projectDao.isFPSProject(batch.getProjectId());
+            if (BooleanUtils.toBoolean(isFPSProject)) {
                 logger.info("timecard: {} does not belong to an fps project. event not sent", dto.getTimecardHeaderId());
                 return;
             }
             timecardEventProducer.sendEvent(dto, actionType);
-        }catch (Exception e) {
+        } catch (Exception e) {
             logger.error(e.getMessage(), e);
         }
-    }
-
-    private boolean isFPSProject(Integer projectId) {
-        Integer isFPSProject = projectDao.isFPSProject(projectId);
-        return isFPSProject != null && isFPSProject.equals(1);
     }
 }

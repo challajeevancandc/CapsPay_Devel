@@ -2,6 +2,7 @@ package com.capspay.Kafka.service;
 
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dto.projects.ProjectEventDto;
+import com.capspay.utils.BooleanUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -22,18 +23,14 @@ public class ProjectEventProducerFPSProxy implements EventProducer<ProjectEventD
     @Override
     public void sendEvent(ProjectEventDto dto, ActionType actionType) {
         try {
-            if (!isFPSProject(dto.getProjectId())) {
+            Integer isFPSProject = projectDao.isFPSProject(dto.getProjectId());
+            if (BooleanUtils.toBoolean(isFPSProject)) {
                 logger.info("projectId: {} is not an fps project. event not sent", dto.getProjectId());
                 return;
             }
             projectEventProducer.sendEvent(dto, actionType);
-        }catch (Exception e) {
+        } catch (Exception e) {
             logger.error(e.getMessage(), e);
         }
-    }
-
-    private boolean isFPSProject(Integer projectId) {
-        Integer isFPSProject = projectDao.isFPSProject(projectId);
-        return isFPSProject != null && isFPSProject.equals(1);
     }
 }
