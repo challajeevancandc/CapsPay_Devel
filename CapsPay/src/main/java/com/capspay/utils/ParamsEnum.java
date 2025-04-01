@@ -130,7 +130,7 @@ public enum ParamsEnum {
 		eorId, userId, source;
 	}
 
-	public enum GetContractByProjectId{
-		projectId, userId, source;
+	public enum PaymentTypeParams{
+		paymentType, userId, source;
 	}
 }
