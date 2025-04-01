@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 import com.capspay.Kafka.service.ActionType;
-import com.capspay.Kafka.service.ProjectEventProducer;
+import com.capspay.Kafka.service.ProjectEventProducerFPSProxy;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import javax.annotation.Nullable;
 
@@ -84,7 +84,7 @@ public class ProjectController extends ErrorHandlingController {
 	CreateOrgServiceV2 createOrgServiceV2;
 
 	@Autowired
-	ProjectEventProducer projectEventProducer;
+	ProjectEventProducerFPSProxy projectEventProducerFPSProxy;
 
 	@RequestMapping(value = "/projectController/getProjectHeaderComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
@@ -184,7 +184,7 @@ public class ProjectController extends ErrorHandlingController {
 			if (projectId != null && projectId > 0) {
 				String action = isNewProject == 0 ? projectDto.getDeleted() == 1 ? "Delete" : "Update" : "Add";
 				ProjectEventDto projectEventDto = new ProjectEventDto(projectId);
-				projectEventProducer.sendEvent(projectEventDto, ActionType.resolve(action));
+				projectEventProducerFPSProxy.sendEvent(projectEventDto, ActionType.resolve(action));
 			}
 			if(projectDto.getDeleted() != 1) {
 				projectDto = projectService.onboardProjectToStudioPlus(projectDto, isNewProject);

@@ -432,16 +432,16 @@ public class ExternalController extends ErrorHandlingController {
     RedisService redisService;
 
     @Autowired
-    BatchEventProducer batchEventProducer;
+    BatchEventProducerFPSProxy batchEventProducerFPSProxy;
 
     @Autowired
-    ProjectEventProducer projectEventProducer;
+    ProjectEventProducerFPSProxy projectEventProducerFPSProxy;
 
     @Autowired
-    ProjectLocationEventProducer projectLocationEventProducer;
+    ProjectLocationEventProducerFPSProxy projectLocationEventProducerFPSProxy;
 
     @Autowired
-    TimecardEventProducer timecardEventProducer;
+    TimecardEventProducerFPSProxy timecardEventProducerFPSProxy;
 
     @RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -1621,7 +1621,7 @@ public class ExternalController extends ErrorHandlingController {
                     }
                     if (!rtnStatus.equals("") && rtnStatus.equalsIgnoreCase(ApplicationConstants.BatchING_Success_Status)) {
                         BatchEventDto batchEventDto = new BatchEventDto(batchId);
-                        batchEventProducer.sendEvent(batchEventDto, ActionType.UPDATE);
+                        batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
                     }
                 } else if (!CommonUtil.nullCheck(packageTrackingId).isEmpty()) {
                     this.organizeDataForAutomationQueue(payrollInputData.getPayrollInputId(), packageTrackingId, batchId, userId);
@@ -1716,7 +1716,7 @@ public class ExternalController extends ErrorHandlingController {
                
                 if (projectId != null && projectId > 0) {
                     ProjectEventDto projectEventDto = new ProjectEventDto(projectId);
-                    projectEventProducer.sendEvent(projectEventDto, ActionType.DELETE);
+                    projectEventProducerFPSProxy.sendEvent(projectEventDto, ActionType.DELETE);
                 }
                 return responseListVo;
             }
@@ -2560,7 +2560,7 @@ public class ExternalController extends ErrorHandlingController {
                     if (projectLocationId != null && projectLocationId > 0) {
                         String action = update ? pld.getDeleted() == 1 ? "Delete" : "Update" : "Add";
                         ProjectLocationEventDto projectLocationEventDto = new ProjectLocationEventDto(projectLocationId);
-                        projectLocationEventProducer.sendEvent(projectLocationEventDto, ActionType.resolve(action));
+                        projectLocationEventProducerFPSProxy.sendEvent(projectLocationEventDto, ActionType.resolve(action));
                     }
                     payrollInput.setPayrollInputSent(new Gson().toJson(projectLocationDtoList));
                     payrollInput.setIsProcessed(1);
@@ -2737,7 +2737,7 @@ public class ExternalController extends ErrorHandlingController {
         if (response.getIsSuccess() == 1) {
             String action = step.equals("CreateBatch") ? "Add" : "Update";
             BatchEventDto batchEventDto = new BatchEventDto(batchDto.getBatchId());
-            batchEventProducer.sendEvent(batchEventDto, ActionType.resolve(action));
+            batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.resolve(action));
         }
         return response;
     }
@@ -3152,7 +3152,7 @@ public class ExternalController extends ErrorHandlingController {
         for(Map<String, Object> response: responses) {
             if (response.get("isSuccess").equals(1)) {
                 TimecardEventDto timecardEventDto = new TimecardEventDto((Long) response.get("timecardHeaderId"));
-                timecardEventProducer.sendEvent(timecardEventDto, ActionType.CREATE);
+                timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.CREATE);
             }
         }
         return responses;
@@ -3203,7 +3203,7 @@ public class ExternalController extends ErrorHandlingController {
         for(Map<String, Object> response: responses) {
             if (response.get("isSuccess").equals(1)) {
                 TimecardEventDto timecardEventDto = new TimecardEventDto((Long) response.get("timecardHeaderId"));
-                timecardEventProducer.sendEvent(timecardEventDto, ActionType.UPDATE);
+                timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.UPDATE);
             }
         }
         return responses;
@@ -3305,7 +3305,7 @@ public class ExternalController extends ErrorHandlingController {
         if (moveTimecardResponseDto != null && moveTimecardResponseDto.getIsSuccess() == 1) {
             for (int i = 0; i < timecardHeaderIds.size(); i++) {
                 TimecardEventDto timecardEventDto = new TimecardEventDto(timecardHeaderIds.get(i));
-                timecardEventProducer.sendEvent(timecardEventDto, ActionType.UPDATE);
+                timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.UPDATE);
             }
         }
         return moveTimecardResponseDto;
@@ -4116,7 +4116,7 @@ public class ExternalController extends ErrorHandlingController {
         payrollInputData = payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, "".equals(CommonUtil.nullCheck(userId)) ? null : Integer.parseInt(userId.trim()));
         if (updateBatchresponse.get("isSuccess").equals(1)) {
             BatchEventDto batchEventDto = new BatchEventDto(batchId);
-            batchEventProducer.sendEvent(batchEventDto, ActionType.UPDATE);
+            batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
         }
         return updateBatchresponse;
     }
@@ -4261,7 +4261,7 @@ public class ExternalController extends ErrorHandlingController {
         }
         if (timecardResponse.get("isSuccess").equals(1)) {
             TimecardEventDto timecardEventDto = new TimecardEventDto(timecardHeaderId);
-            timecardEventProducer.sendEvent(timecardEventDto, ActionType.UPDATE);
+            timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.UPDATE);
         }
         return timecardResponse;
     }
@@ -5017,7 +5017,7 @@ public class ExternalController extends ErrorHandlingController {
 
         if ((Integer) deleteBatchResponse.get("isSuccess") == 1) {
             BatchEventDto batchEventDto = new BatchEventDto(batchId);
-            batchEventProducer.sendEvent(batchEventDto, ActionType.DELETE);
+            batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.DELETE);
         }
         return deleteBatchResponse;
     }
@@ -5816,7 +5816,7 @@ public class ExternalController extends ErrorHandlingController {
         for(Map<String, Object> response: responses) {
             if (response.get("isSuccess").equals(1)) {
                 TimecardEventDto timecardEventDto = new TimecardEventDto((Long) response.get("timecardHeaderId"));
-                timecardEventProducer.sendEvent(timecardEventDto, ActionType.CREATE);
+                timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.CREATE);
             }
         }
         return responses;

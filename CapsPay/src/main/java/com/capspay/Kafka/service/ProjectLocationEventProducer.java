@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 import static com.capspay.Kafka.TopicConstants.CAPSPAY_FPS_PROJECTWORKLOCATION_TOPIC_ENV_VAR;
 
 @Service
-public class ProjectLocationEventProducer extends EventProducer<ProjectLocationEventDto> {
+public class ProjectLocationEventProducer extends AbstractEventProducer<ProjectLocationEventDto> {
 
     public ProjectLocationEventProducer(EventKeyBuilder<ProjectLocationEventDto> eventKeyBuilder,
                                         EventMapper<ProjectLocationEventDto> eventMapper,

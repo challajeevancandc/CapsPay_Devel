@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 import com.capspay.Kafka.service.ActionType;
-import com.capspay.Kafka.service.ProjectLocationEventProducer;
+import com.capspay.Kafka.service.ProjectLocationEventProducerFPSProxy;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dto.projects.ProjectLocationEventDto;
 import org.slf4j.Logger;
@@ -36,7 +36,7 @@ public class ProjectLocationController extends ErrorHandlingController {
 	PayrollModificationsNotifierDao payrollModificationsNotifierDao;
 
 	@Autowired
-	ProjectLocationEventProducer projectLocationEventProducer;
+	ProjectLocationEventProducerFPSProxy projectLocationEventProducerFPSProxy;
 
 	@RequestMapping(value = "/projectLocationController/getProjectLocationList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
@@ -61,7 +61,7 @@ public class ProjectLocationController extends ErrorHandlingController {
 		if (projectLocationId != null && projectLocationId > 0) {
 			String action = update ? projectLocationDto.getDeleted() == 1 ? "Delete" : "Update" : "Add";
 			ProjectLocationEventDto projectLocationEventDto = new ProjectLocationEventDto(projectLocationId);
-			projectLocationEventProducer.sendEvent(projectLocationEventDto, ActionType.resolve(action));
+			projectLocationEventProducerFPSProxy.sendEvent(projectLocationEventDto, ActionType.resolve(action));
 		}
 		return projectLocationDto;
 	}

@@ -1,8 +1,8 @@
 package com.capspay.service.client.impl;
 
 import com.capspay.Kafka.service.ActionType;
-import com.capspay.Kafka.service.ProjectEventProducer;
-import com.capspay.Kafka.service.ProjectLocationEventProducer;
+import com.capspay.Kafka.service.ProjectEventProducerFPSProxy;
+import com.capspay.Kafka.service.ProjectLocationEventProducerFPSProxy;
 import com.capspay.dao.client.ClientDao;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
@@ -49,7 +49,6 @@ import com.capspay.upload.studioplus.vo.RemoveMemberToOrgResponse;
 import com.capspay.utils.*;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ibm.icu.util.Calendar;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -70,7 +69,6 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -140,10 +138,10 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	ProjectLocationDao projectLocationDao;
 
 	@Autowired
-	ProjectLocationEventProducer projectLocationEventProducer;
+	ProjectLocationEventProducerFPSProxy projectLocationEventProducerFPSProxy;
 
 	@Autowired
-	ProjectEventProducer projectEventProducer;
+	ProjectEventProducerFPSProxy projectEventProducerFPSProxy;
 
 	@Override
 	public List<ProjectHeaderComboDto> getProjectHeaderComboList(Integer clientId, Integer projectId, Integer isClientUser, String projectName) throws Exception {
@@ -502,7 +500,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							//ProjectLocation 1 Notification
 							String action = update ? projectLocationDto.getDeleted() == 1 ? "Delete" : "Update" : "Add";
 							ProjectLocationEventDto projectLocationEventDto = new ProjectLocationEventDto(projectLocationDto.getProjectLocationId());
-							projectLocationEventProducer.sendEvent(projectLocationEventDto, ActionType.resolve(action));
+							projectLocationEventProducerFPSProxy.sendEvent(projectLocationEventDto, ActionType.resolve(action));
 						}
 					}
 				}
@@ -542,7 +540,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							//ProjectLocation 2 Notification
 							String action = update ? projectLocationDto.getDeleted() == 1 ? "Delete" : "Update" : "Add";
 							ProjectLocationEventDto projectLocationEventDto = new ProjectLocationEventDto(projectLocationDto.getProjectLocationId());
-							projectLocationEventProducer.sendEvent(projectLocationEventDto, ActionType.resolve(action));
+							projectLocationEventProducerFPSProxy.sendEvent(projectLocationEventDto, ActionType.resolve(action));
 						}
 					}
 				}
@@ -583,7 +581,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							//ProjectLocation 3 Notification
 							String action = update ? projectLocationDto.getDeleted() == 1 ? "Delete" : "Update" : "Add";
 							ProjectLocationEventDto projectLocationEventDto = new ProjectLocationEventDto(projectLocationDto.getProjectLocationId());
-							projectLocationEventProducer.sendEvent(projectLocationEventDto, ActionType.resolve(action));
+							projectLocationEventProducerFPSProxy.sendEvent(projectLocationEventDto, ActionType.resolve(action));
 						}
 					}
 				}
@@ -624,7 +622,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							//ProjectLocation 4 Notification
 							String action = update ? projectLocationDto.getDeleted() == 1 ? "Delete" : "Update" : "Add";
 							ProjectLocationEventDto projectLocationEventDto = new ProjectLocationEventDto(projectLocationDto.getProjectLocationId());
-							projectLocationEventProducer.sendEvent(projectLocationEventDto, ActionType.resolve(action));
+							projectLocationEventProducerFPSProxy.sendEvent(projectLocationEventDto, ActionType.resolve(action));
 						}
 					}
 				}
@@ -1807,7 +1805,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		if (projectId != null && projectId > 0) {
 			String action = isNewProject == 0 ? "Update" : "Add";
 			ProjectEventDto projectEventDto = new ProjectEventDto(projectId);
-			projectEventProducer.sendEvent(projectEventDto, ActionType.resolve(action));
+			projectEventProducerFPSProxy.sendEvent(projectEventDto, ActionType.resolve(action));
 
 		}
 
@@ -1822,7 +1820,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				Integer projectLocationId = response.getProjectLocationId();
 				if (projectLocationId != null && projectLocationId > 0) {
 					ProjectLocationEventDto projectLocationEventDto = new ProjectLocationEventDto(projectLocationId);
-					projectLocationEventProducer.sendEvent(projectLocationEventDto, ActionType.resolve(action));
+					projectLocationEventProducerFPSProxy.sendEvent(projectLocationEventDto, ActionType.resolve(action));
 				}
 			}
 		}

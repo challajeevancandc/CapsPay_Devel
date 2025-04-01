@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 import static com.capspay.Kafka.TopicConstants.CAPSPAY_FPS_TIMECARD_TOPIC_ENV_VAR;
 
 @Service
-public class TimecardEventProducer extends EventProducer<TimecardEventDto> {
+public class TimecardEventProducer extends AbstractEventProducer<TimecardEventDto> {
 
     public TimecardEventProducer(EventKeyBuilder<TimecardEventDto> eventKeyBuilder,
                                  EventMapper<TimecardEventDto> eventMapper,

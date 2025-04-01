@@ -22,7 +22,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import com.capspay.Kafka.service.ActionType;
-import com.capspay.Kafka.service.TimecardEventProducer;
+import com.capspay.Kafka.service.TimecardEventProducerFPSProxy;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dao.security.RedisDAO;
 import com.capspay.dao.timecard.FringeDao;
@@ -219,7 +219,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	HtgDeductionService htgDeductionService;
 
 	@Autowired
-	TimecardEventProducer timecardEventProducer;
+	TimecardEventProducerFPSProxy timecardEventProducerFPSProxy;
 
 	@Override
 	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize, String filter) throws Exception {
@@ -502,7 +502,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				.collect(Collectors.toList());
 		for (Long timeCard : timCardIdList) {
 			TimecardEventDto timecardEventDto = new TimecardEventDto(timeCard);
-			timecardEventProducer.sendEvent(timecardEventDto, ActionType.DELETE);
+			timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.DELETE);
 		}
 		return timecardDto;
 	}
