@@ -21,18 +21,23 @@ BEGIN
                    tcg.Work_End_Date                      AS workEndDate,
                    tcg.G_Hours                            AS units,
                    DATENAME(WEEKDAY, tcg.Work_Start_Date) AS dayName,
-                   CONCAT(
-                             YEAR(tcg.Work_Start_Date),
-                             FORMAT(
-                                       DATEPART(
-                                                   WEEK,
-                                                   DATEADD(
-                                                              DAY, -DATEPART(WEEKDAY, tcg.Work_Start_Date),
-                                                              tcg.Work_Start_Date
-                                                          )
-                                               ), '00'
-                                   )
-                         )                                AS weekNumber
+                  CONCAT(
+                                 YEAR(tcg.Work_Start_Date),
+                                 FORMAT(
+                                           DATEPART(
+                                                       WEEK,
+                                                       (DATEADD(
+                                                                   DAY,
+                                                                   - ((DATEPART(WEEKDAY, tcg.Work_Start_Date)
+                                                                       - DATEPART(WEEKDAY, cl.Pay_Period_Start_Date) + 7
+                                                                      )
+                                                                      % 7
+                                                                     ), tcg.Work_Start_Date
+                                                               )
+                                                       )
+                                                   ), '00'
+                                       )
+                             )                                AS weekNumber
            FROM
                    CapsPay.Tc_Timecard_Header tch
                JOIN
@@ -104,7 +109,7 @@ BEGIN
             AND
                 (
                     ISNULL(frld.Expiry_Date, '') = ''
-                    OR ISNULL(frld.Expiry_Date, '') > GETDATE()
+                    OR ISNULL(frld.Expiry_Date, '') > flh.workStartDate
                 )
             AND EXISTS
         (
