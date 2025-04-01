@@ -58,10 +58,6 @@ public class ProjectDaoImpl implements ProjectDao {
 	@Autowired
 	private SqlSessionTemplate externalRSessionTemplate;
 
-	@Override
-	public Project findById(int id) {
-		return entityManager.find(Project.class, id);
-	}
 
 	
 	@Override

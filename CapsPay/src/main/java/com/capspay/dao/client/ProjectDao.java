@@ -17,8 +17,6 @@ import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.quartz.schedule.vo.ProjectInfoVO;
 
 public interface ProjectDao {
-
-	Project findById(int id);
  
 	List<ProjectHeaderComboDto> getProjectHeaderComboList(final Integer clientId, final Integer projectId, final Integer isClientUser, final String projectName);
 	
