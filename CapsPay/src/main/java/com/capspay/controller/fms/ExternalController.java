@@ -34,6 +34,7 @@ import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.ProjectsSubDto;
 import com.capspay.dto.combo.ContractTypeComboDto;
 import com.capspay.dto.combo.ContractUnionComboDto;
+import com.capspay.dto.combo.ContractUnionScheduleOccupationComboDto;
 import com.capspay.dto.combo.EorClientEmployeeDto;
 import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.combo.TCWorkStatusComboDto;
@@ -118,6 +119,7 @@ import com.capspay.service.reports.SubmitReportService;
 import com.capspay.service.security.UserService;
 import com.capspay.service.setup.ContractService;
 import com.capspay.service.setup.ContractUnionScheduleOccupationScaleService;
+import com.capspay.service.setup.ContractUnionScheduleOccupationService;
 import com.capspay.service.setup.ContractUnionScheduleService;
 import com.capspay.service.setup.ContractUnionService;
 import com.capspay.service.setup.PaymentTypeService;
@@ -171,6 +173,7 @@ import com.capspay.utils.ParamsEnum.tcrFileValidParams;
 import com.capspay.utils.ParamsEnum.HotBudgetExportParams;
 import com.capspay.utils.ParamsEnum.GetContractUnionListByContractId;
 import com.capspay.utils.ParamsEnum.GetContractUnionScheduleListByContractUnion;
+import com.capspay.utils.ParamsEnum.GetContractUnionScheduleOccupationListByScheduleId;
 import com.capspay.utils.ResponseList;
 import com.capspay.utils.SourceUtil;
 import com.fasterxml.jackson.core.JsonParser;
@@ -460,6 +463,9 @@ public class ExternalController extends ErrorHandlingController {
 
     @Autowired
     ContractUnionScheduleService contractUnionScheduleService;
+
+    @Autowired
+    ContractUnionScheduleOccupationService contractUnionScheduleOccupationService;
 
     @RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -6001,5 +6007,67 @@ public class ExternalController extends ErrorHandlingController {
             contractUnionScheduleResponse.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
         }
         return contractUnionScheduleResponse;
+    }
+
+    @RequestMapping(value = "/externalController/getContractUnionScheduleOccupationListByScheduleId", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody Map<String, Object> getContractUnionScheduleOccupationListByScheduleId(@RequestBody Map<String, Object> contractUnionScheduleOccupationParams) throws Exception {
+        Map<String, Object> contractUnionScheduleOccupationResponse = new LinkedHashMap<String, Object>();
+        List<ContractUnionScheduleOccupationComboDto> contractUnionScheduleOccupationList = new ArrayList<>();
+        List<Map<String, Object>> response = new LinkedList<>();
+        GetContractUnionScheduleOccupationListByScheduleId[] valEnums = GetContractUnionScheduleOccupationListByScheduleId.values();
+        String source = null;
+        Integer scheduleId = null;
+        String occupationCode = null;
+        Integer userId = null;
+
+        try {
+            validateInputParams(contractUnionScheduleOccupationParams, valEnums);
+
+            try {
+                if(contractUnionScheduleOccupationParams.get(GetContractUnionScheduleOccupationListByScheduleId.occupationCode.toString()) != null){
+                    occupationCode = contractUnionScheduleOccupationParams.get(GetContractUnionScheduleOccupationListByScheduleId.occupationCode.toString()).toString();
+                    occupationCode = escapeHtml(occupationCode);
+                }
+                source = contractUnionScheduleOccupationParams.get(GetContractUnionScheduleOccupationListByScheduleId.source.toString()).toString();
+                scheduleId = ((Integer) contractUnionScheduleOccupationParams.get(GetContractUnionScheduleOccupationListByScheduleId.scheduleId.toString()));
+                userId = ((Integer) contractUnionScheduleOccupationParams.get(GetContractUnionScheduleOccupationListByScheduleId.userId.toString()));
+            } catch (Exception e) {
+                throw new Exception("Invalid request parameters");
+            }
+            if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(scheduleId) == 0 || CommonUtil.nullCheck(userId) == 0) {
+                throw new Exception("Invalid request parameters");
+            }
+
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid source");
+            }
+
+            if (userService.isExternalUser(userId, null, null) == 1) {
+                throw new Exception("Invalid user");
+            }
+
+            contractUnionScheduleOccupationList = contractUnionScheduleOccupationService.getContractUnionScheduleOccupationListByScheduleId(scheduleId, occupationCode);
+
+            if (contractUnionScheduleOccupationList != null && contractUnionScheduleOccupationList.size() > 0) {
+                contractUnionScheduleOccupationList.stream().forEach(
+                        contractunionScheduleOccupation -> {
+                            Map<String, Object> occupationMap = new LinkedHashMap<String, Object>();
+                            occupationMap.put("contractUnionScheduleOccupationId", contractunionScheduleOccupation.getContractUnionScheduleOccupationId());
+                            occupationMap.put("occupationCode", contractunionScheduleOccupation.getOccupationCode());
+                            occupationMap.put("description", contractunionScheduleOccupation.getDescription());
+                            response.add(occupationMap);
+                        }
+                );
+                contractUnionScheduleOccupationResponse.put("isSuccess", 1);
+                contractUnionScheduleOccupationResponse.put("occupation", response);
+                contractUnionScheduleOccupationResponse.put("message", "Contract union schedule occupation list retrieved successfully ");
+            } else {
+                throw new Exception("No Contract union schedule occupation found for this combination");
+            }
+        } catch (Exception e) {
+            contractUnionScheduleOccupationResponse.put("isSuccess", 0);
+            contractUnionScheduleOccupationResponse.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+        }
+        return contractUnionScheduleOccupationResponse;
     }
 }
