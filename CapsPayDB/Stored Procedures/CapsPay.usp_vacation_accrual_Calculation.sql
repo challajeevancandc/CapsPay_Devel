@@ -17,7 +17,7 @@ AS
                 tcg.Timecard_Gross_Id,
                 tcg.G_Hours,
                 tcg.Pay_Type,
-                tcg.Sick_Time_Hours,
+                IIF(tcg.Sick_Time_Hours=0.00,tcg.G_Hours,tcg.Sick_Time_Hours) as Sick_Time_Hours,
                 CASE
                     WHEN
                         (
