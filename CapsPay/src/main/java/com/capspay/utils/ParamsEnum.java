@@ -128,5 +128,8 @@ public enum ParamsEnum {
 
 	public enum GetEmployeeDetailsById{
 		ssn,eorId,employeeTypeId, userId, source;
+ 	}
+	public enum ClientParams{
+		eorId, userId, source;
 	}
 }
