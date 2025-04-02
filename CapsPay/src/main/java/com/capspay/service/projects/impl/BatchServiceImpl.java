@@ -1018,7 +1018,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			Integer fileInputId;
 			if(batchFileUploadDto.isFMSUpload() == true){
 				commonDao.saveAPILog(methodName, "File upload to FMS", batchFileUploadDto.getBatchId()+" FMS upload request. File Name is "+batchFileUploadDto.getFile().getOriginalFilename(),batchFileUploadDto.getCreatedBy()+"");
-				fileInputId = timecardDao.getFileInputIdByFileName(batchFileUploadDto.getFile().getOriginalFilename().endsWith(".pdf")? batchFileUploadDto.getFile().getOriginalFilename().substring(0,batchFileUploadDto.getFile().getOriginalFilename().length()-4) :batchFileUploadDto.getFile().getOriginalFilename());
+				//batchFileUploadDto.getFile().getOriginalFilename().endsWith(".pdf")? batchFileUploadDto.getFile().getOriginalFilename().substring(0,batchFileUploadDto.getFile().getOriginalFilename().length()-4) :batchFileUploadDto.getFile().getOriginalFilename()
+				String fileName = CommonUtil.verifyFileExtension(batchFileUploadDto.getFile().getOriginalFilename());
+				fileInputId = timecardDao.getFileInputIdByFileName(fileName);
 			}else {
 				commonDao.saveAPILog(methodName, "File upload to FMS", batchFileUploadDto.getBatchId()+" Batch upload request. File Name is "+batchFileUploadDto.getFile().getOriginalFilename(),batchFileUploadDto.getCreatedBy()+"");
 				fileInputId = timecardDao.uploadReviewTimecardFile(batchFileUploadDto.getFileName(), batchFileUploadDto.getBatchId(), batchFileUploadDto.getCreatedBy()
