@@ -137,6 +137,7 @@ import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.FileStatusEnum;
+import com.capspay.utils.ParamsEnum.GetEmployeeDetailsById;
 import com.capspay.utils.ParamsEnum.PaymentTypeParams;
 import com.capspay.utils.ParamsEnum.ProjectParams;
 import com.capspay.utils.ParamsEnum.ClientCoordinatorOnBoardToStudioParams;
@@ -6177,5 +6178,53 @@ public class ExternalController extends ErrorHandlingController {
             contractResponse.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
         }
         return contractResponse;
+    }
+
+    @PostMapping(value = "/externalController/getEmployeeDetailsById", headers = "Accept=application/json")
+    public Map<String, Object> getEmployeeDetailsById(@RequestBody  Map<String, Object> requestParams) {
+        String ssn = null, source = null;
+        Integer eorId = null, employeeTypeId = null, userId = null;
+        List<EorEmployeeDataDto> eorEmployeeDataDtos = null;
+        Map<String, Object> responseMap = new LinkedHashMap<>();
+        try {
+            //validate the params
+            validateInputParams(requestParams, GetEmployeeDetailsById.values());
+            try {
+                ssn = requestParams.get(GetEmployeeDetailsById.ssn.toString()).toString();
+                eorId = Integer.valueOf(requestParams.get(GetEmployeeDetailsById.eorId.toString()).toString());
+                employeeTypeId = Integer.valueOf(requestParams.get(GetEmployeeDetailsById.employeeTypeId.toString()).toString());
+                userId = Integer.valueOf(requestParams.get(GetEmployeeDetailsById.userId.toString()).toString());
+                source = requestParams.get(GetEmployeeDetailsById.source.toString()).toString();
+            } catch (Exception e) {
+                throw new RuntimeException("Invalid request parameters");
+            }
+            if ((ssn == null || ssn.isEmpty()) || CommonUtil.nullCheck(eorId) == 0 || CommonUtil.nullCheck(employeeTypeId) == 0 || CommonUtil.nullCheck(userId) == 0 || (source == null || source.isEmpty())) {
+                throw new RuntimeException("Invalid request parameters");
+            }
+            //get the employee details
+            EorEmployeeMappingDataDto eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(ssn, eorId, employeeTypeId);
+            if (eorEmpMappingDto != null) {
+                eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorId, eorEmpMappingDto.getEorEmployeeId());
+            }
+            if (eorEmployeeDataDtos == null || eorEmployeeDataDtos.isEmpty()) {
+                responseMap.put("isSuccess", 0);
+                responseMap.put("message", "No Employee found for this combination");
+                responseMap.put("employeeDetails", null);
+            } else if (eorEmployeeDataDtos.size() > 1) {
+                responseMap.put("isSuccess", 0);
+                responseMap.put("message", "Multiple Employees found for this combination");
+                responseMap.put("employeeDetails", null);
+            } else {
+                responseMap.put("isSuccess", 1);
+                responseMap.put("message", "Employee details retrieved successfully");
+                responseMap.put("employeeDetails", eorEmployeeDataDtos.get(0));
+            }
+        } catch (Exception e) {
+            commonDao.saveAPILog("getEmployeeDetailsById", "Exception", ExceptionUtils.getStackTrace(e), requestParams.get("userId") + "");
+            responseMap.put("isSuccess", 0);
+            responseMap.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+            responseMap.put("employeeDetails", null);
+        }
+        return responseMap;
     }
 }

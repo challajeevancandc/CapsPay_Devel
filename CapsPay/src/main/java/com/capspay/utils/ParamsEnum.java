@@ -125,4 +125,8 @@ public enum ParamsEnum {
 	public enum GetContractByProjectId{
 		projectId, userId, source;
 	}
+
+	public enum GetEmployeeDetailsById{
+		ssn,eorId,employeeTypeId, userId, source;
+	}
 }
