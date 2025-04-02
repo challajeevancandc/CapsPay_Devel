@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
- 
+
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="fringeRuleLineSqlMap">
-    
+
 	<select id="getFringeRuleLineList" parameterType="java.lang.Integer" resultType="com.capspay.dto.rules.FringeRuleLineDto">
-	     EXEC CapsPay.usp_get_fringe_rule_line_list #{fringeRuleId};
-		
+		EXEC CapsPay.usp_get_fringe_rule_line_list #{fringeRuleId};
+
 	</select>
-    
-    <select id="getFringeRuleLineDetails" parameterType="java.util.Map" resultType="com.capspay.dto.rules.FringeRuleLineDetailDto">
-		SELECT    
+
+	<select id="getFringeRuleLineDetails" parameterType="java.util.Map" resultType="com.capspay.dto.rules.FringeRuleLineDetailDto">
+		SELECT
 			t1.fr_fringe_line_detail_id AS fringeLineDetailId,
 			t1.fr_fringe_line_id AS fringeLineId,
 			t1.effective_date AS effectiveDate,
@@ -45,91 +45,91 @@
 			ISNULL(t1.Is_Shift,0) AS isShift
 		FROM	CapsPay.Fr_Fringe_Line t4 WITH (NOLOCK)
 		  INNER JOIN      CapsPay.Fr_Fringe_Type t3 WITH (NOLOCK) ON t4.fr_fringe_type_id = t3.fr_fringe_type_id
-          INNER JOIN      CapsPay.Fr_Fringe_Line_Detail t1 WITH (NOLOCK) ON t4.fr_fringe_line_id = t1.fr_fringe_line_id
-		LEFT JOIN capspay.pr_vendor t2 WITH (NOLOCK) ON t1.pr_vendor_id = t2.pr_vendor_id
+			INNER JOIN      CapsPay.Fr_Fringe_Line_Detail t1 WITH (NOLOCK) ON t4.fr_fringe_line_id = t1.fr_fringe_line_id
+			LEFT JOIN capspay.pr_vendor t2 WITH (NOLOCK) ON t1.pr_vendor_id = t2.pr_vendor_id
 		WHERE     t1.is_deleted = 0
-		          AND t1.fr_fringe_line_id =  #{fringeLineId}
-		          AND t1.effective_date =  <![CDATA[  (SELECT MAX(t3.effective_date)
-		                                   FROM   capspay.fr_fringe_line_detail t3
-		                                   WHERE  t3.is_deleted = 0
-		                                          AND t3.fr_fringe_line_id =  #{fringeLineId}
-		                                          AND t3.effective_date <=  #{effectiveDate}) ]]>
+		  AND t1.fr_fringe_line_id =  #{fringeLineId}
+		  AND t1.effective_date =  <![CDATA[  (SELECT MAX(t3.effective_date)
+			FROM   capspay.fr_fringe_line_detail t3
+			WHERE  t3.is_deleted = 0
+		  AND t3.fr_fringe_line_id =  #{fringeLineId}
+		  AND t3.effective_date <=  #{effectiveDate}) ]]>
 
-    </select>
-    
-    <select id="getFringeLineEffectiveDateList" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.RulesEffectiveDateComboDto">
-    	SELECT 
-    		row_number() OVER (ORDER BY effective_date DESC) AS id,
-       		effective_date AS effectiveDate
+	</select>
+
+	<select id="getFringeLineEffectiveDateList" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.RulesEffectiveDateComboDto">
+		SELECT
+			row_number() OVER (ORDER BY effective_date DESC) AS id,
+				effective_date AS effectiveDate
 		FROM   capspay.fr_fringe_line_detail WITH (NOLOCK)
 		WHERE  is_deleted = 0
-		       AND fr_fringe_line_id = #{fringeLineId}
+		  AND fr_fringe_line_id = #{fringeLineId}
 		ORDER  BY
-		  effective_date DESC 
+			effective_date DESC
 
-    </select>
-    
-    <select id="getFringeRuleLineDetailList" parameterType="java.lang.Integer" resultType="com.capspay.dto.rules.FringeRuleLineDetailDto">
-    
+	</select>
+
+	<select id="getFringeRuleLineDetailList" parameterType="java.lang.Integer" resultType="com.capspay.dto.rules.FringeRuleLineDetailDto">
+
 		SELECT  Fr_Fringe_Line_Detail_Id AS fringeLineDetailId,
-		        Fr_Fringe_Line_Id AS fringeLineId,
-		        Effective_Date AS effectiveDate,
-		        Expiry_Date AS expiryDate,
-		        Pr_Vendor_Id AS vendorId,
-		        Amount AS amount,
-		        Multiplier_Code AS multiplierCode,
-		        Rounding_Code AS roundingCode,
-		        Min_Units AS minimumUnits,
-		        Max_Units AS maximumUnits,
-		        Max_Units_Daily AS maximumUnitsDaily,
-		        Cap_Daily AS capDaily,
-		        Cap_Episode AS capEpisode,
-		        Cap_Project AS capProject,
-		        Cap_Annual AS capAnnual,
-		        Cap_Annual_Per_Client AS capAnnualPerClient,
-		        Is_Deleted AS deleted,
+				Fr_Fringe_Line_Id AS fringeLineId,
+				Effective_Date AS effectiveDate,
+				Expiry_Date AS expiryDate,
+				Pr_Vendor_Id AS vendorId,
+				Amount AS amount,
+				Multiplier_Code AS multiplierCode,
+				Rounding_Code AS roundingCode,
+				Min_Units AS minimumUnits,
+				Max_Units AS maximumUnits,
+				Max_Units_Daily AS maximumUnitsDaily,
+				Cap_Daily AS capDaily,
+				Cap_Episode AS capEpisode,
+				Cap_Project AS capProject,
+				Cap_Annual AS capAnnual,
+				Cap_Annual_Per_Client AS capAnnualPerClient,
+				Is_Deleted AS deleted,
 				Is_Show_On_Check_Stub AS isShowOnCheckStub
 		FROM    CapsPay.Fr_Fringe_Line_Detail WITH (NOLOCK)
 		WHERE   Fr_Fringe_Line_Id = #{fringeLineId}
-		        AND Is_Deleted = 0;    
-    
-    </select>
-    
-    <select id="getFringeRuleLines" parameterType="java.lang.Integer" resultType="com.capspay.dto.rules.FringeRuleLineDto">
-    
+		  AND Is_Deleted = 0;
+
+	</select>
+
+	<select id="getFringeRuleLines" parameterType="java.lang.Integer" resultType="com.capspay.dto.rules.FringeRuleLineDto">
+
 		SELECT  Fr_Fringe_Line_Id AS fringeLineId,
-		        Fr_Fringe_Rule_Id AS fringeRuleId,
-		        Fr_Fringe_Type_Id AS fringeTypeId,
-		        Overhead_Type AS overheadType,
-		        Is_Pay_To_Employee AS payToEmployee,
-		        Is_Bill_To_Client AS billToClient,
-		        Is_Send_To_Am AS sentToAm,
-		        Pay_Type_Code AS payTypeCode,
-		        Is_Include_Mp AS includeMp,
-		        Is_Include_Np AS includeNp,
-		        Is_Include_Ld AS includeLd,
-		        Is_Include_Rv AS includeRv,
-		        Is_Include_Pf AS includePf,
-		        Is_Incl_Gross AS includeGross,
-		        Is_Incl_Holiday AS includeHoliday,
-		        Is_Incl_Vacation AS includeVacation,
-		        Is_Incl_Travel_Day AS includeTravelday,
-		        Is_Incl_Idle_Day AS includeIdleDay,
-		        Is_Include_Expenses AS includeExpense,
-		        Is_Include_Pension_Gross AS isIncludePensionGross,
-		        Is_Include_Pension_Units AS isIncludePensionUnits,
-		        Is_Training_Trust AS isTrainingTrust,
-		        Is_Deleted AS deleted,
-		        Update_Count AS updateCount,
-		        Updated_On AS updateDatetime,
-		        Updated_By AS updateUser,
-		        Is_HNW_Do_Not_Calculate AS isHNWDoNotCalculate,
+				Fr_Fringe_Rule_Id AS fringeRuleId,
+				Fr_Fringe_Type_Id AS fringeTypeId,
+				Overhead_Type AS overheadType,
+				Is_Pay_To_Employee AS payToEmployee,
+				Is_Bill_To_Client AS billToClient,
+				Is_Send_To_Am AS sentToAm,
+				Pay_Type_Code AS payTypeCode,
+				Is_Include_Mp AS includeMp,
+				Is_Include_Np AS includeNp,
+				Is_Include_Ld AS includeLd,
+				Is_Include_Rv AS includeRv,
+				Is_Include_Pf AS includePf,
+				Is_Incl_Gross AS includeGross,
+				Is_Incl_Holiday AS includeHoliday,
+				Is_Incl_Vacation AS includeVacation,
+				Is_Incl_Travel_Day AS includeTravelday,
+				Is_Incl_Idle_Day AS includeIdleDay,
+				Is_Include_Expenses AS includeExpense,
+				Is_Include_Pension_Gross AS isIncludePensionGross,
+				Is_Include_Pension_Units AS isIncludePensionUnits,
+				Is_Training_Trust AS isTrainingTrust,
+				Is_Deleted AS deleted,
+				Update_Count AS updateCount,
+				Updated_On AS updateDatetime,
+				Updated_By AS updateUser,
+				Is_HNW_Do_Not_Calculate AS isHNWDoNotCalculate,
 				Is_Info_Only AS isInfoOnly
 		FROM    CapsPay.Fr_Fringe_Line WITH (NOLOCK)
 		WHERE   Is_Deleted = 0
-		        AND Fr_Fringe_Rule_Id = #{fringeRuleId};   
-    
-    </select>
+		  AND Fr_Fringe_Rule_Id = #{fringeRuleId};
+
+	</select>
 
 	<select id="getFringeLineDetailWelfareDays" parameterType="java.lang.Integer" resultType="com.capspay.dto.rules.FringeLineDetailWelfareDaysDto">
 		WITH fringeRuleLineDetail AS (
@@ -165,7 +165,8 @@
 			LEFT JOIN capspay.sys_security_user usr WITH (NOLOCK)
 		ON ISNULL(flwd.Updated_By, flwd.Created_By) = usr.Security_User_Id
 		WHERE fld.isDeleted = 0
+		  and flwd.is_deleted = 0
 		ORDER BY ISNULL(flwd.Partial_Shifts_In_Week, 0) ASC;
 	</select>
-    
+
 </mapper>
