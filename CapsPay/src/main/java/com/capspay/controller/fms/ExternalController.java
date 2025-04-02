@@ -5876,7 +5876,8 @@ public class ExternalController extends ErrorHandlingController {
                             Map<String, Object> unionMap = new LinkedHashMap<String, Object>();
                             unionMap.put("contractUnionId", contractunion.getContractUnionId());
                             unionMap.put("unionId", contractunion.getUnionId());
-                            unionMap.put("Description", contractunion.getDescription());
+                            unionMap.put("description", contractunion.getDescription());
+                            unionMap.put("unionLocalId", contractunion.getUnionLocalId());
                             response.add(unionMap);
                         }
                 );
