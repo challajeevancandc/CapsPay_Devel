@@ -7,6 +7,7 @@ import com.capspay.dto.security.UserDto;
 import com.capspay.dto.eor.SaveSecurableaAPIDTO;
 import com.capspay.dto.security.CryptoAESDetailsVO;
 import com.capspay.dto.security.RoleMappingDto;
+import java.util.Map;
 
 public interface UserService {
 
@@ -51,4 +52,6 @@ public interface UserService {
 	Integer isExternalUser(Integer securityUserId, Integer clientId, Integer projectId) throws Exception;
 
 	String getUserNameByUserId(Integer securityUserId) throws Exception;
+
+	List<Map<String, Object>> getUserDetails(Integer clientId, String email) throws Exception;
 }

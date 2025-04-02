@@ -1,6 +1,7 @@
 package com.capspay.dao.security.Impl;
 
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -226,5 +227,13 @@ public class UserDaoImpl implements UserDao {
 	@Override
 	public String getUserNameByUserId(Integer securityUserId){
 		return externalRSessionTemplate.selectOne("userSqlMap.getUserNameByUserId", securityUserId);
+	}
+
+	public List<Map<String, Object>> getUserDetails(Integer clientId,String email) throws Exception {
+		logger.info("UserDaoImpl -> getUserDetails clientId : "+clientId+" email : "+email);
+		Map<String, Object> param = new LinkedHashMap<>();
+		param.put("clientId", clientId);
+		param.put("email", email);
+		return sessionTemplate.selectList("userSqlMap.getUserDetails", param);
 	}
 }
