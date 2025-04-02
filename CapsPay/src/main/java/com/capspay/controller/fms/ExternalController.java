@@ -138,6 +138,7 @@ import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.FileStatusEnum;
 import com.capspay.utils.ParamsEnum.GetEmployeeDetailsById;
+import com.capspay.utils.ParamsEnum.UserParams;
 import com.capspay.utils.ParamsEnum.ClientParams;
 import com.capspay.utils.ParamsEnum.PaymentTypeParams;
 import com.capspay.utils.ParamsEnum.ProjectParams;
@@ -6273,6 +6274,56 @@ public class ExternalController extends ErrorHandlingController {
             response.put("isSuccess", 0);
             response.put("message", e.getMessage() == null ? "No Clients found" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
             responseParams.put("clientList", null);
+            return response;
+        }
+        return responseParams;
+    }
+
+    @PostMapping(value = "/externalController/getUserDetails", headers = "Accept=application/json")
+    public Map<String, Object> getUserDetails(@RequestBody Map<String, Object> requestParams) {
+        logger.info("getUserDetails started" + requestParams);
+        Map<String, Object> responseParams = new LinkedHashMap<>();
+        try {
+            //validate the input params
+            UserParams[] validParams = UserParams.values();
+            validateInputParams(requestParams, validParams);
+            String source = null,email=null;
+            Integer updateUser = null,clientId = null;
+            try {
+                clientId = Integer.valueOf(requestParams.get(UserParams.clientId.toString()).toString());
+                email = requestParams.get(UserParams.email.toString()).toString();
+                source = requestParams.get(UserParams.source.toString()).toString();
+                updateUser = Integer.valueOf(requestParams.get(UserParams.userId.toString()).toString());
+            } catch (Exception e) {
+                throw CommonUtil.invalidParams;
+            }
+            if ((CommonUtil.nullCheck(clientId) == 0  || (email==null || email.isEmpty()) || CommonUtil.nullCheck(updateUser) == 0 || (source == null || source.isEmpty()))) {
+                throw CommonUtil.invalidParams;
+            }
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid Source");
+            }
+
+            if (userService.isExternalUser(updateUser, null, null) == 1) {
+                throw new Exception("Invalid User");
+            }
+            //get All payment types
+            List<Map<String, Object>> responseList = userService.getUserDetails(clientId,email);
+            if (responseList == null || responseList.isEmpty()) {
+                responseParams.put("isSuccess", 0);
+                responseParams.put("message", "No Users found");
+                responseParams.put("usersList", null);
+            } else {
+                responseParams.put("isSuccess", 1);
+                responseParams.put("message", "Users retrieved successfully");
+                responseParams.put("usersList", responseList);
+            }
+        } catch (Exception e) {
+            commonDao.saveAPILog("getUserDetails", "Exception", ExceptionUtils.getStackTrace(e), requestParams.get("userId") + "");
+            Map<String, Object> response = new HashMap<>();
+            response.put("isSuccess", 0);
+            response.put("message", e.getMessage() == null ? "No Users found" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+            responseParams.put("usersList", null);
             return response;
         }
         return responseParams;
