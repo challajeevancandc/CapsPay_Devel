@@ -5986,7 +5986,7 @@ public class ExternalController extends ErrorHandlingController {
                         }
                 );
                 contractUnionScheduleResponse.put("isSuccess", 1);
-                contractUnionScheduleResponse.put("contractUnions", response);
+                contractUnionScheduleResponse.put("schedules", response);
                 contractUnionScheduleResponse.put("message", "Contract union schedule list retrieved successfully ");
             } else {
                 throw new Exception("No Contract union schedule found for this combination");
