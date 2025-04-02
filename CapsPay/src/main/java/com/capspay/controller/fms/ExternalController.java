@@ -6048,7 +6048,7 @@ public class ExternalController extends ErrorHandlingController {
                         }
                 );
                 contractUnionScheduleOccupationResponse.put("isSuccess", 1);
-                contractUnionScheduleOccupationResponse.put("occupation", response);
+                contractUnionScheduleOccupationResponse.put("occupations", response);
                 contractUnionScheduleOccupationResponse.put("message", "Contract union schedule occupation list retrieved successfully ");
             } else {
                 throw new Exception("No Contract union schedule occupation found for this combination");
