@@ -2030,16 +2030,16 @@ AS
                     Statuscode VARCHAR(20) NULL,
                     rowNumber  INT
                 );
-            IF EXISTS
-                (
-                    SELECT
-                        1
-                    FROM
-                        #timecardday
-                    WHERE
-                        ISNULL(workStatus, '') != ''
-                )
-                BEGIN
+            --IF EXISTS
+            --    (
+            --        SELECT
+            --            1
+            --        FROM
+            --            #timecardday
+            --        WHERE
+            --            ISNULL(workStatus, '') != ''
+            --    )
+            --    BEGIN
 
 
                     DECLARE @Union_Local_Id INT =
@@ -2293,7 +2293,7 @@ AS
                                     OR ISNULL(tc.meal1TimeIn, 0) != 0
                                     OR ISNULL(tc.meal1TimeOut, 0) != 0
                                 );
-                END;
+                --END;
             UPDATE
                     tc
             SET
