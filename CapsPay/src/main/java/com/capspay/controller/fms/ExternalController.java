@@ -138,6 +138,7 @@ import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.FileStatusEnum;
 import com.capspay.utils.ParamsEnum.GetEmployeeDetailsById;
+import com.capspay.utils.ParamsEnum.ClientParams;
 import com.capspay.utils.ParamsEnum.PaymentTypeParams;
 import com.capspay.utils.ParamsEnum.ProjectParams;
 import com.capspay.utils.ParamsEnum.ClientCoordinatorOnBoardToStudioParams;
@@ -6064,7 +6065,7 @@ public class ExternalController extends ErrorHandlingController {
 
     @PostMapping(value = "/externalController/getProjectDetails", headers = "Accept=application/json")
     public Map<String, Object> getAllProjects(@RequestBody Map<String, Object> requestParams) {
-        logger.info("getAllPaymentTypes started" + requestParams);
+        logger.info("getAllProjects started" + requestParams);
         Map<String, Object> responseParams = new LinkedHashMap<>();
         try {
             //validate the input params
@@ -6103,10 +6104,10 @@ public class ExternalController extends ErrorHandlingController {
                 responseParams.put("projectList", responseList);
             }
         } catch (Exception e) {
-            commonDao.saveAPILog("getAllProjects", "Invalid Input Parameters", ExceptionUtils.getStackTrace(e), requestParams.get("userId") + "");
+            commonDao.saveAPILog("getAllProjects", "Exception", ExceptionUtils.getStackTrace(e), requestParams.get("userId") + "");
             Map<String, Object> response = new HashMap<>();
             response.put("isSuccess", 0);
-            response.put("message", e.getMessage() == null ? "No Payment Types found" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+            response.put("message", e.getMessage() == null ? "No Project found" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
             responseParams.put("projectList", null);
             return response;
         }
@@ -6226,5 +6227,54 @@ public class ExternalController extends ErrorHandlingController {
             responseMap.put("employeeDetails", null);
         }
         return responseMap;
+    }
+
+    @PostMapping(value = "/externalController/getClientDetails", headers = "Accept=application/json")
+    public Map<String, Object> getAllClients(@RequestBody Map<String, Object> requestParams) {
+        logger.info("getAllClients started" + requestParams);
+        Map<String, Object> responseParams = new LinkedHashMap<>();
+        try {
+            //validate the input params
+            ClientParams[] validParams = ClientParams.values();
+            validateInputParams(requestParams, validParams);
+            String source = null;
+            Integer updateUser = null,eorId = null;
+            try {
+                eorId = Integer.valueOf(requestParams.get(ClientParams.eorId.toString()).toString());
+                source = requestParams.get(ClientParams.source.toString()).toString();
+                updateUser = Integer.valueOf(requestParams.get(ClientParams.userId.toString()).toString());
+            } catch (Exception e) {
+                throw CommonUtil.invalidParams;
+            }
+            if ((CommonUtil.nullCheck(eorId) == 0  || CommonUtil.nullCheck(updateUser) == 0 || (source == null || source.isEmpty()))) {
+                throw CommonUtil.invalidParams;
+            }
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid Source");
+            }
+
+            if (userService.isExternalUser(updateUser, null, null) == 1) {
+                throw new Exception("Invalid User");
+            }
+            //get All payment types
+            List<Map<String, Object>> responseList = clientService.getAllClients(eorId);
+            if (responseList == null || responseList.isEmpty()) {
+                responseParams.put("isSuccess", 0);
+                responseParams.put("message", "No Clients found");
+                responseParams.put("clientList", null);
+            } else {
+                responseParams.put("isSuccess", 1);
+                responseParams.put("message", "Clients retrieved successfully");
+                responseParams.put("clientList", responseList);
+            }
+        } catch (Exception e) {
+            commonDao.saveAPILog("getAllClients", "Exception", ExceptionUtils.getStackTrace(e), requestParams.get("userId") + "");
+            Map<String, Object> response = new HashMap<>();
+            response.put("isSuccess", 0);
+            response.put("message", e.getMessage() == null ? "No Clients found" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+            responseParams.put("clientList", null);
+            return response;
+        }
+        return responseParams;
     }
 }
