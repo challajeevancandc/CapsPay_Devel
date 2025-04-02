@@ -11,7 +11,7 @@ public enum ParamsEnum {
 	}
 
 	public enum GetTimecardDetailsParams {
-		batchId, timecardHeaderId, updateUser, source;
+		timecardHeaderId, updateUser, source;
 	}
 	
 	public enum UnconsolidateParams{
@@ -45,7 +45,7 @@ public enum ParamsEnum {
 	}
 
 	public enum GetTimecardDetailsByBatchIdParams {
-		batchId, timecardHeaderId, updateUser, source;
+		timecardHeaderId, updateUser, source;
 	}
 
 	public enum GetProjectDetailsByProjectIdParams {
@@ -85,7 +85,7 @@ public enum ParamsEnum {
 	}
 
 	public enum GetBatchDetailsByBatchIdsParams {
-		batchId, projectId, updateUser, source;
+		batchId, updateUser, source;
 	}
 
 	public enum GetAllLocationsByParams{

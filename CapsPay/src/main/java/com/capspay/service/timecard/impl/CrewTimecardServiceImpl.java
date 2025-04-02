@@ -18,7 +18,6 @@ import com.capspay.dto.common.ClientCOIDetailsDto;
 import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.common.NoteDto;
-import com.capspay.dto.common.PayrollInputCrewTimecardDto;
 import com.capspay.dto.common.ProcessTimecardDto;
 import com.capspay.dto.common.TcPayrollInputDto;
 import com.capspay.dto.common.TimecardCreationDto;
@@ -1598,25 +1597,21 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							}
 						}
 					}
-				if (timecardDayList != null && !timecardDayList.isEmpty()) {
-					for (int i = 0; i < timecardDayList.size(); i++) {
-						if (timecardDayList.get(i).getIsNdb() != null && timecardDayList.get(i).getIsNdb().compareTo(1) == 0 && (timecardDayList.get(i).getCrewCallTime() == null || (timecardDayList.get(i).getCrewCallTime() != null && timecardDayList.get(i).getCrewCallTime().compareTo(BigDecimal.ZERO) <= 0))) {
-							TimeCardMessageDto timecardMessage = new TimeCardMessageDto();
-							timecardMessage.setBatchId(tch.getBatchId());
-							timecardMessage.setComputeMessage("You must enter a Crew Call Time on the Batch screen if there is NDB");
-							timecardMessage.setTimecardHeaderId(tch.getTimecardHeaderId());
-							timecardMessage.setSeverity("E");
-							timecardMessage.setUpdateUser(tch.getUpdateUser());
-							timecardMessage.setDeleted(0);
-							timecardMessage.setCreatedOn(DateUtil.getFullDate());
-							timecardMessage.setProcessType("HTG");
-							timecardService.insertHtgMessages(Arrays.asList(timecardMessage));
-							throw new Exception("You must enter a Crew Call Time on the Batch screen if there is NDB");
-						}
-					}
-
+			}
+		if (!"CapsPayOne".equalsIgnoreCase(tch.getSource()) && timecardDayList != null && !timecardDayList.isEmpty()) {
+			for (CrewTimecardDayDto crewTimecardDay : timecardDayList) {
+				// Check if 'IsNdb' is set to 1 and CrewCallTime is missing or invalid
+				if (crewTimecardDay.getIsNdb() != null && crewTimecardDay.getIsNdb().compareTo(1) == 0 &&
+						(crewTimecardDay.getCrewCallTime() == null || crewTimecardDay.getCrewCallTime().compareTo(BigDecimal.ZERO) <= 0)) {
+					// Reset NDB values
+					crewTimecardDay.setIsNdb(0);
+					crewTimecardDay.setNdbTimeIn(BigDecimal.ZERO);
+					crewTimecardDay.setNdbTimeOut(BigDecimal.ZERO);
+					// Add a message to the list
+					tch.getMessageList().add(new MessageDto(0, "NDB is not being considered because crew call time is missing or invalid for the day " + crewTimecardDay.getGridDate()));
 				}
 			}
+		}
 		if (crewTimeCardHtgDetails.getIsExemptIndicator() == 1 && "CREW2".equalsIgnoreCase(tch.getTimecardType()) && "W".equalsIgnoreCase(tch.getRateUnit())) {
 			int local = 0;
 			int distant = 0;
@@ -3273,7 +3268,13 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
-	public void calculateNonDiscretionaryGross(Long timecardHeaderId,Integer updatedUser) {
-		crewTimecardDao.calculateNonDiscretionaryGross(timecardHeaderId,updatedUser);
+	public void calculateNonDiscretionaryGrossMP(Long timecardHeaderId,Integer updatedUser) {
+		crewTimecardDao.calculateNonDiscretionaryGrossMP(timecardHeaderId,updatedUser);
+	}
+
+	@Override
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	public void calculateNonDiscretionaryGrossOT(Long timecardHeaderId, Integer updatedUser) {
+		crewTimecardDao.calculateNonDiscretionaryGrossOT(timecardHeaderId,updatedUser);
 	}
 }
