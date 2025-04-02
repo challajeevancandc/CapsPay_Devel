@@ -723,7 +723,7 @@ AS
                     CapsPay.Em_Employee             cl_emp
                         ON cl_emp.Employee_Id = projemp.Employee_Id
                            AND cl_emp.Is_Deleted = 0
-                JOIN
+                LEFT JOIN
                     CapsPay.Eo_Eor_Employee         emp
                         ON cl_emp.Eor_Employee_Id = emp.Eor_Employee_Id
                            AND emp.Is_Deleted = 0
