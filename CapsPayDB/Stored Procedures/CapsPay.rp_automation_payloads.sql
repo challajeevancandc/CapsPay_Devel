@@ -315,7 +315,7 @@ AS
             CREATE TABLE #Update_Batch_Status
                 (
                     userId            INT,
-                    batchId           INT,
+                    batchId           NVARCHAR(100),
                     batchStatus       NVARCHAR(100),
                     source            NVARCHAR(100),
                     PayloadReceived   DATE,
@@ -325,27 +325,54 @@ AS
 
 
             BEGIN
-                INSERT INTO #details
-                    (
-                        Payroll_Input_Id,
-                        Payroll_Input,
-                        Payroll_Input_Type
-                    )
-                            SELECT  DISTINCT
-                                    cpinp.Payroll_Input_Id,
-                                    cpinp.Payroll_Input AS childinput,
-                                    cpinp.Payroll_Input_Type
-                            FROM
-                                    #tmp                  t
-                                JOIN
-                                    CapsPay.Payroll_Input pinp
-                                        ON pinp.Payroll_Input_Id = t.Payroll_Input_Id
-                                JOIN
-                                    CapsPay.Payroll_Input cpinp
-                                        ON ISNULL(cpinp.Child_Package_Tracking_Id, cpinp.Package_Tracking_Id) = ISNULL(
-                                                                                                                          pinp.Child_Package_Tracking_Id,
-                                                                                                                          pinp.Package_Tracking_Id
-                                                                                                                      );
+
+                IF @P_Payload_Type <> 6
+                    BEGIN
+                        INSERT INTO #details
+                            (
+                                Payroll_Input_Id,
+                                Payroll_Input,
+                                Payroll_Input_Type
+                            )
+                                    SELECT  DISTINCT
+                                            cpinp.Payroll_Input_Id,
+                                            cpinp.Payroll_Input AS childinput,
+                                            cpinp.Payroll_Input_Type
+                                    FROM
+                                            #tmp                  t
+                                        JOIN
+                                            CapsPay.Payroll_Input pinp
+                                                ON pinp.Payroll_Input_Id = t.Payroll_Input_Id
+                                        JOIN
+                                            CapsPay.Payroll_Input cpinp
+                                                ON ISNULL(cpinp.Child_Package_Tracking_Id, cpinp.Package_Tracking_Id) = ISNULL(
+                                                                                                                                  pinp.Child_Package_Tracking_Id,
+                                                                                                                                  pinp.Package_Tracking_Id
+                                                                                                                              );
+                    END;
+                IF @P_Payload_Type IN (
+                                          6, 1
+                                      )
+                    BEGIN
+                        INSERT INTO #details
+                            (
+                                Payroll_Input_Id,
+                                Payroll_Input,
+                                Payroll_Input_Type
+                            )
+                                    SELECT  DISTINCT
+                                            pinp.Payroll_Input_Id,
+                                            pinp.Payroll_Input AS childinput,
+                                            pinp.Payroll_Input_Type
+                                    FROM
+                                            #tmp                  t
+                                        JOIN
+                                            CapsPay.Payroll_Input pinp
+                                                ON pinp.Payroll_Input_Id = t.Payroll_Input_Id
+                                    WHERE
+                                            Payroll_Input_Type = 'updateBatchStatus';
+                    END;
+
                 DECLARE
                     @i                 INT = 1,
                     @count             INT = 0,
@@ -1110,7 +1137,7 @@ AS
                                                             updateUser VARCHAR(20) '$.updateUser',
                                                             source VARCHAR(20) '$.source',
                                                             fedId VARCHAR(200) '$.fedId',
-                                                            corpName VARCHAR(200) '	$.corpName'
+                                                            corpName VARCHAR(200) ' $.corpName'
                                                         ) AS dd
                                                 CROSS APPLY
                                                 OPENJSON(packageTrackingDetailsDto)
@@ -1192,7 +1219,7 @@ AS
                             END;
                     END;
 
-                -- Updatebatchstatus starts
+                -- Updatebatchstatus starts  
 
                 SET @i = 1;
                 IF (
@@ -1200,6 +1227,53 @@ AS
                        OR @P_Payload_Type = 1
                    )
                     BEGIN
+                        IF NOT EXISTS
+                            (
+                                SELECT
+                                    1
+                                FROM
+                                    #details t
+                                WHERE
+                                    t.Payroll_Input_Type = 'updateBatchStatus'
+                            )
+                           AND @P_Payload_Type = 6
+                            BEGIN
+
+                                IF @P_Payload_Type != 1
+                                    BEGIN
+                                        IF @P_Report_Format = 'CSV'
+                                            BEGIN
+                                                SELECT
+                                                    CONCAT(
+                                                              'User Id', ',', 'BatchId or Package Tracking Id', ',',
+                                                              'Batch Status', ',', 'Source', ',',
+                                                              'Payload Received On', ','
+                                                          )
+                                                UNION ALL
+                                                SELECT
+                                                    CONCAT(
+                                                              userId, ',', batchId, ',',
+                                                              ISNULL(batchId, PackageTrackingId), ',', source, ',',
+                                                              upbs.PayloadReceived
+                                                          )
+                                                FROM
+                                                    #Update_Batch_Status upbs;
+                                            END;
+                                        ELSE
+                                            BEGIN
+                                                SELECT
+                                                    userId                             AS 'User Id',
+                                                    ISNULL(batchId, PackageTrackingId) AS 'BatchId or Package Tracking Id',
+                                                    batchStatus                        AS 'Batch Status',
+                                                    source                             AS 'Source',
+                                                    upbs.PayloadReceived               AS 'Payload Received On'
+                                                FROM
+                                                    #Update_Batch_Status upbs;
+
+
+                                            END;
+                                    END;
+                            END;
 
                         IF EXISTS
                             (
@@ -1208,8 +1282,7 @@ AS
                                 FROM
                                     #details t
                                 WHERE
-                                    t.id = @i
-                                    AND t.Payroll_Input_Type = 'updateBatchStatus'
+                                    t.Payroll_Input_Type = 'updateBatchStatus'
                             )
                             BEGIN
 
@@ -1234,20 +1307,20 @@ AS
                                                 PackageTrackingId,
                                                 PayrollInputId
                                             )
-                                                    SELECT
-                                                        JSON_VALUE(t.Payroll_Input, '$.userId')            AS userId,
-                                                        JSON_VALUE(t.Payroll_Input, '$.batchId')           AS batchId,
-                                                        JSON_VALUE(t.Payroll_Input, '$.batchStatus')       AS batchStatus,
-                                                        JSON_VALUE(t.Payroll_Input, '$.source')            AS source,
-                                                        JSON_VALUE(t.Payroll_Input, '$.packageTrackingId') AS source,
-                                                        @payrroll_input_id
+                                                    SELECT DISTINCT
+                                                           JSON_VALUE(t.Payroll_Input, '$.userId')            AS userId,
+                                                           JSON_VALUE(t.Payroll_Input, '$.batchId')           AS batchId,
+                                                           JSON_VALUE(t.Payroll_Input, '$.batchStatus')       AS batchStatus,
+                                                           JSON_VALUE(t.Payroll_Input, '$.source')            AS source,
+                                                           JSON_VALUE(t.Payroll_Input, '$.packageTrackingId') AS packageTrackingId,
+                                                           @payrroll_input_id
                                                     FROM
-                                                        #details t
+                                                           #details t
                                                         CROSS APPLY
-                                                        (
-                                                            SELECT
-                                                                t.Payroll_Input
-                                                        )        AS json_data;
+                                                           (
+                                                               SELECT
+                                                                   t.Payroll_Input
+                                                           )        AS json_data;
 
                                         SET @json = NULL;
                                         SET @i = @i + 1;
@@ -1263,6 +1336,32 @@ AS
                                         CapsPay.Payroll_Input pinp
                                             ON ubs.PayrollInputId = pinp.Payroll_Input_Id;
 
+
+                                DELETE FROM
+                                #Update_Batch_Status
+                                WHERE
+                                    batchStatus IS NULL;
+
+                                WITH cte_Dup
+                                AS (   SELECT
+                                           *,
+                                           ROW_NUMBER() OVER (PARTITION BY
+                                                                  userId,
+                                                                  batchId,
+                                                                  batchStatus,
+                                                                  source,
+                                                                  PackageTrackingId,
+                                                                  PayrollInputId
+                                                              ORDER BY
+                                                                  batchId
+                                                             ) AS idrank
+                                       FROM
+                                           #Update_Batch_Status)
+                                DELETE FROM
+                                cte_Dup
+                                WHERE
+                                    idrank > 1;
+
                                 IF @P_Payload_Type != 1
                                     BEGIN
                                         IF @P_Report_Format = 'CSV'
@@ -1276,9 +1375,9 @@ AS
                                                 UNION ALL
                                                 SELECT
                                                     CONCAT(
-                                                              userId, ',', batchId,
-                                                              ',', --ISNULL(batchId,PackageTrackingId), ',',
-                                                              batchStatus, ',', source, ',', upbs.PayloadReceived
+                                                              userId, ',', -- batchId, ',',
+                                                              ISNULL(batchId, PackageTrackingId), ',', batchStatus,
+                                                              ',', source, ',', upbs.PayloadReceived
                                                           )
                                                 FROM
                                                     #Update_Batch_Status upbs;
@@ -1286,12 +1385,11 @@ AS
                                         ELSE
                                             BEGIN
                                                 SELECT
-                                                    userId               AS 'User Id',
-                                                    --ISNULL(batchId,PackageTrackingId)     AS 'BatchId or Package Tracking Id',
-                                                    batchId              AS 'BatchId or Package Tracking Id',
-                                                    batchStatus          AS 'Batch Status',
-                                                    source               AS 'Source',
-                                                    upbs.PayloadReceived AS 'Payload Received On'
+                                                    userId                             AS 'User Id',
+                                                    ISNULL(batchId, PackageTrackingId) AS 'BatchId or Package Tracking Id',
+                                                    batchStatus                        AS 'Batch Status',
+                                                    source                             AS 'Source',
+                                                    upbs.PayloadReceived               AS 'Payload Received On'
                                                 FROM
                                                     #Update_Batch_Status upbs;
 
@@ -1301,8 +1399,7 @@ AS
                             END;
                     END;
 
-
-                -- Updatebatchstatus end
+                -- Updatebatchstatus end  
 
                 SET @i = 1;
                 IF (@P_Payload_Type = 1)
@@ -1356,13 +1453,13 @@ AS
                                 fedId                 VARCHAR(50),
                                 address1              VARCHAR(200),
                                 isDirectDepositActive BIT,
-                                batchId               BIGINT,
+                                batchId               VARCHAR(200),
                                 middleName            VARCHAR(200),
                                 productionCompany     VARCHAR(200),
                                 isDDSkipped           BIT,
                                 isDDReviewRequired    BIT,
                                 PayLoad_Type          VARCHAR(20),
-                                capspayTrackingId     BIGINT,
+                                capspayTrackingId     VARCHAR(200),
                                 documentPageNumbers   VARCHAR(20),
                                 fileName              VARCHAR(200),
                                 batchstaus            VARCHAR(20),
@@ -1622,13 +1719,15 @@ AS
                                 batchId,
                                 batchstaus,
                                 PayLoad_Type,
-                                PayloadReceivedOn
+                                PayloadReceivedOn,
+                                capspayTrackingId
                             )
                                     SELECT
                                         batchId,
                                         batchStatus,
                                         'BATCH_STATUS',
-                                        PayloadReceived
+                                        PayloadReceived,
+                                        PackageTrackingId
                                     FROM
                                         #Update_Batch_Status;
 
@@ -1658,17 +1757,24 @@ AS
                                 SELECT
                                     CONCAT(
                                               PayLoad_Type, ',', batchstaus, ',', eorId, ',',
-                                              IIF(@P_Is_Show_Full_SSN = 1, ssn, CONCAT('xxx-xx-', SUBSTRING(ssn, 6, 4))),
-                                              ',', employeeStatus, ',', lastName, ',', firstName, ',', middleInitial,
-                                              ',', citizenStatus, ',', employeeTypeId, ',', employeeType, ',',
-                                              nraExpiryDate, ',', birthDate, ',', eorHireDate, ',', email, ',', phone1,
-                                              ',', phone2, ',', source, ',', isCompletedI9Received, ',', addressLine1,
-                                              ',', addressLine2, ',', city, ',', state, ',', country, ',', zip, ',',
-                                              isReviewRequired, ',', isSkipped, ',', isValidSignature, ',',
-                                              filingStatus, ',', extraWithholding, ',', isMultipleJobs, ',',
-                                              dependentAmounts, ',', otherIncome, ',', deductions, ',', isFwtExempt,
-                                              ',', exemptExpiry, ',', updateUser, ',', isLOIReceived, ',',
-                                              isLOISignature, ',', isIRSReceived, ',', is1065TRFReceived, ',',
+                                              CASE
+                                                  WHEN ISNULL(ssn, '') = ''
+                                                      THEN
+                                                      ''
+                                                  ELSE
+                                                      IIF(@P_Is_Show_Full_SSN = 1,
+                                                          ssn,
+                                                          CONCAT('xxx-xx-', SUBSTRING(ssn, 6, 4)))
+                                              END, ',', ',', employeeStatus, ',', lastName, ',', firstName, ',',
+                                              middleInitial, ',', citizenStatus, ',', employeeTypeId, ',',
+                                              employeeType, ',', nraExpiryDate, ',', birthDate, ',', eorHireDate, ',',
+                                              email, ',', phone1, ',', phone2, ',', source, ',', isCompletedI9Received,
+                                              ',', addressLine1, ',', addressLine2, ',', city, ',', state, ',',
+                                              country, ',', zip, ',', isReviewRequired, ',', isSkipped, ',',
+                                              isValidSignature, ',', filingStatus, ',', extraWithholding, ',',
+                                              isMultipleJobs, ',', dependentAmounts, ',', otherIncome, ',', deductions,
+                                              ',', isFwtExempt, ',', exemptExpiry, ',', updateUser, ',', isLOIReceived,
+                                              ',', isLOISignature, ',', isIRSReceived, ',', is1065TRFReceived, ',',
                                               comments, ',', corpName, ',', fedId, ',', address1, ',',
                                               isDirectDepositActive, ',', batchId, ',', middleName, ',',
                                               productionCompany, ',', isDDSkipped, ',', isDDReviewRequired, ',',
@@ -1682,60 +1788,66 @@ AS
                             BEGIN
 
                                 SELECT
-                                    PayLoad_Type                                                               AS 'PayLoad Type',
-                                    batchstaus                                                                 AS 'Batch Status',
-                                    eorId                                                                      AS 'EOR Id',
-                                    IIF(@P_Is_Show_Full_SSN = 1, ssn, CONCAT('xxx-xx-', SUBSTRING(ssn, 6, 4))) AS 'SSN',
-                                    employeeStatus                                                             AS 'Employee Status',
-                                    lastName                                                                   AS 'Last Name',
-                                    firstName                                                                  AS 'First Name',
-                                    middleInitial                                                              AS 'Middle Initial',
-                                    citizenStatus                                                              AS 'Citizen Status',
-                                    employeeTypeId                                                             AS 'Employee TypeId',
-                                    employeeType                                                               AS 'Employee Type',
-                                    nraExpiryDate                                                              AS 'Nra ExpiryDate',
-                                    birthDate                                                                  AS 'Birth Date',
-                                    eorHireDate                                                                AS 'EOR HireDate',
-                                    email                                                                      AS 'Email',
-                                    phone1                                                                     AS 'Phone1',
-                                    phone2                                                                     AS 'Phone2',
-                                    source                                                                     AS 'Source',
-                                    isCompletedI9Received                                                      AS 'IsCompleted I9Received',
-                                    addressLine1                                                               AS 'Address Line1',
-                                    addressLine2                                                               AS 'Address Line2',
-                                    city                                                                       AS 'City',
-                                    state                                                                      AS 'State',
-                                    country                                                                    AS 'Country',
-                                    zip                                                                        AS 'Zip',
-                                    isReviewRequired                                                           AS 'IsReview Required',
-                                    isSkipped                                                                  AS 'Is Skipped',
-                                    isValidSignature                                                           AS 'IsValid Signature',
-                                    filingStatus                                                               AS 'Filing Status',
-                                    extraWithholding                                                           AS 'Extra Withholding',
-                                    isMultipleJobs                                                             AS 'IsMultiple Jobs',
-                                    dependentAmounts                                                           AS 'Dependent Amounts',
-                                    otherIncome                                                                AS 'Other Income',
-                                    deductions                                                                 AS 'Deductions',
-                                    isFwtExempt                                                                AS 'IsFwt Exempt',
-                                    exemptExpiry                                                               AS 'Exempt Expiry',
-                                    updateUser                                                                 AS 'Update User',
-                                    isLOIReceived                                                              AS 'IsLOI Received',
-                                    isLOISignature                                                             AS 'IsLOI Signature',
-                                    isIRSReceived                                                              AS 'IsIRS Received',
-                                    is1065TRFReceived                                                          AS 'Is1065 TRF Received',
-                                    comments                                                                   AS 'Comments',
-                                    corpName                                                                   AS 'Corp Name',
-                                    fedId                                                                      AS 'Fed Id',
-                                    address1                                                                   AS 'Address1',
-                                    isDirectDepositActive                                                      AS 'IsDirectDeposit Active',
-                                    ISNULL(batchId, capspayTrackingId)                                         AS 'Batch Id or Package Tracking Id',
-                                    middleName                                                                 AS 'Middle Name',
-                                    productionCompany                                                          AS 'Production Company',
-                                    isDDSkipped                                                                AS 'IsDD Skipped',
-                                    isDDReviewRequired                                                         AS 'IsDDReview Required',
-                                    documentPageNumbers                                                        AS 'Document Page Numbers',
-                                    fileName                                                                   AS 'File Name',
-                                    PayloadReceivedOn                                                          AS 'Payload Received On'
+                                    PayLoad_Type                       AS 'PayLoad Type',
+                                    batchstaus                         AS 'Batch Status',
+                                    eorId                              AS 'EOR Id',
+                                    CASE
+                                        WHEN ISNULL(ssn, '') = ''
+                                            THEN
+                                            ''
+                                        ELSE
+                                            IIF(@P_Is_Show_Full_SSN = 1, ssn, CONCAT('xxx-xx-', SUBSTRING(ssn, 6, 4)))
+                                    END                                AS 'SSN',
+                                    employeeStatus                     AS 'Employee Status',
+                                    lastName                           AS 'Last Name',
+                                    firstName                          AS 'First Name',
+                                    middleInitial                      AS 'Middle Initial',
+                                    citizenStatus                      AS 'Citizen Status',
+                                    employeeTypeId                     AS 'Employee TypeId',
+                                    employeeType                       AS 'Employee Type',
+                                    nraExpiryDate                      AS 'Nra ExpiryDate',
+                                    birthDate                          AS 'Birth Date',
+                                    eorHireDate                        AS 'EOR HireDate',
+                                    email                              AS 'Email',
+                                    phone1                             AS 'Phone1',
+                                    phone2                             AS 'Phone2',
+                                    source                             AS 'Source',
+                                    isCompletedI9Received              AS 'IsCompleted I9Received',
+                                    addressLine1                       AS 'Address Line1',
+                                    addressLine2                       AS 'Address Line2',
+                                    city                               AS 'City',
+                                    state                              AS 'State',
+                                    country                            AS 'Country',
+                                    zip                                AS 'Zip',
+                                    isReviewRequired                   AS 'IsReview Required',
+                                    isSkipped                          AS 'Is Skipped',
+                                    isValidSignature                   AS 'IsValid Signature',
+                                    filingStatus                       AS 'Filing Status',
+                                    extraWithholding                   AS 'Extra Withholding',
+                                    isMultipleJobs                     AS 'IsMultiple Jobs',
+                                    dependentAmounts                   AS 'Dependent Amounts',
+                                    otherIncome                        AS 'Other Income',
+                                    deductions                         AS 'Deductions',
+                                    isFwtExempt                        AS 'IsFwt Exempt',
+                                    exemptExpiry                       AS 'Exempt Expiry',
+                                    updateUser                         AS 'Update User',
+                                    isLOIReceived                      AS 'IsLOI Received',
+                                    isLOISignature                     AS 'IsLOI Signature',
+                                    isIRSReceived                      AS 'IsIRS Received',
+                                    is1065TRFReceived                  AS 'Is1065 TRF Received',
+                                    comments                           AS 'Comments',
+                                    corpName                           AS 'Corp Name',
+                                    fedId                              AS 'Fed Id',
+                                    address1                           AS 'Address1',
+                                    isDirectDepositActive              AS 'IsDirectDeposit Active',
+                                    ISNULL(batchId, capspayTrackingId) AS 'Batch Id or Package Tracking Id',
+                                    middleName                         AS 'Middle Name',
+                                    productionCompany                  AS 'Production Company',
+                                    isDDSkipped                        AS 'IsDD Skipped',
+                                    isDDReviewRequired                 AS 'IsDDReview Required',
+                                    documentPageNumbers                AS 'Document Page Numbers',
+                                    fileName                           AS 'File Name',
+                                    PayloadReceivedOn                  AS 'Payload Received On'
                                 FROM
                                     #All;
                             END;
@@ -1753,6 +1865,5 @@ AS
         DROP TABLE IF EXISTS #Update_Batch_Status;
 
     END;
-
 
 
