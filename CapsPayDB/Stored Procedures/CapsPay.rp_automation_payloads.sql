@@ -1349,9 +1349,7 @@ AS
                                                                   userId,
                                                                   batchId,
                                                                   batchStatus,
-                                                                  source,
-                                                                  PackageTrackingId,
-                                                                  PayrollInputId
+                                                                  source                                                                
                                                               ORDER BY
                                                                   batchId
                                                              ) AS idrank
@@ -1748,7 +1746,7 @@ AS
                                               'IsFwt Exempt', ',', 'Exempt Expiry', ',', 'Update User', ',',
                                               'IsLOI Received', ',', 'IsLOI Signature', ',', 'IsIRS Received', ',',
                                               'Is1065 TRF Received', ',', 'Comments', ',', 'Corp Name', ',', 'Fed Id',
-                                              ',', 'Address1', ',', 'IsDirectDeposit Active', ',', 'Batch Id', ',',
+                                              ',', 'Address1', ',', 'IsDirectDeposit Active', ',', 
                                               'Middle Name', ',', 'Production Company', ',', 'IsDD Skipped', ',',
                                               'IsDDReview Required', ',', 'Batch ID or Package Tracking Id', ',',
                                               'Document Page Numbers', ',', 'File Name', ',', 'Payload Received On'
@@ -1765,7 +1763,7 @@ AS
                                                       IIF(@P_Is_Show_Full_SSN = 1,
                                                           ssn,
                                                           CONCAT('xxx-xx-', SUBSTRING(ssn, 6, 4)))
-                                              END, ',', ',', employeeStatus, ',', lastName, ',', firstName, ',',
+                                              END, ',', employeeStatus, ',', lastName, ',', firstName, ',',
                                               middleInitial, ',', citizenStatus, ',', employeeTypeId, ',',
                                               employeeType, ',', nraExpiryDate, ',', birthDate, ',', eorHireDate, ',',
                                               email, ',', phone1, ',', phone2, ',', source, ',', isCompletedI9Received,
@@ -1775,8 +1773,8 @@ AS
                                               isMultipleJobs, ',', dependentAmounts, ',', otherIncome, ',', deductions,
                                               ',', isFwtExempt, ',', exemptExpiry, ',', updateUser, ',', isLOIReceived,
                                               ',', isLOISignature, ',', isIRSReceived, ',', is1065TRFReceived, ',',
-                                              comments, ',', corpName, ',', fedId, ',', address1, ',',
-                                              isDirectDepositActive, ',', batchId, ',', middleName, ',',
+                                              comments, ',', replace (corpName,',',''), ',', fedId, ',', address1, ',',
+                                              isDirectDepositActive, ',', middleName, ',',
                                               productionCompany, ',', isDDSkipped, ',', isDDReviewRequired, ',',
                                               capspayTrackingId, ',', documentPageNumbers, ',', fileName, ',',
                                               PayloadReceivedOn, ','
@@ -1836,7 +1834,7 @@ AS
                                     isIRSReceived                      AS 'IsIRS Received',
                                     is1065TRFReceived                  AS 'Is1065 TRF Received',
                                     comments                           AS 'Comments',
-                                    corpName                           AS 'Corp Name',
+                                    replace (corpName,',','')          AS 'Corp Name',
                                     fedId                              AS 'Fed Id',
                                     address1                           AS 'Address1',
                                     isDirectDepositActive              AS 'IsDirectDeposit Active',
