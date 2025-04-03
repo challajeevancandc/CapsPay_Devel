@@ -34,6 +34,11 @@ public class ProjectLocationDaoImpl implements ProjectLocationDao {
 	private SqlSessionTemplate externalRSessionTemplate;
 	
 	@Override
+	public ProjectLocation findById(Integer id) {
+		return entityManager.find(ProjectLocation.class, id);
+	}
+
+	@Override
 	public List<ProjectLocationDto> getProjectLocationData(String state) {
 		logger.info("ProjectLocationDaoImpl -> getProjectLocationData");
 		Map<String, Object> params = new HashMap<String, Object>();

@@ -1,6 +1,7 @@
 package com.capspay.controller.fms;
 
 import com.amazonaws.services.s3.model.ObjectMetadata;
+import com.capspay.Kafka.service.*;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.controller.batch.TimecardController;
 import com.capspay.controller.client.ClientCoordinatorController;
@@ -26,9 +27,7 @@ import com.capspay.dao.setup.UnionDao;
 import com.capspay.dao.system.HireLocationDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.ExpenseDao;
-import com.capspay.dto.batch.ApproveBatchDto;
-import com.capspay.dto.batch.TimecardDto;
-import com.capspay.dto.batch.UpdateBatchDto;
+import com.capspay.dto.batch.*;
 import com.capspay.dto.client.ClientCoordinatorDto;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.ProjectsSubDto;
@@ -67,13 +66,7 @@ import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.eor.W4FormDto;
 import com.capspay.dto.eor.W9FormDto;
 import com.capspay.dto.gtn.GtnInvoiceGroupTotalsDto;
-import com.capspay.dto.projects.BatchDto;
-import com.capspay.dto.projects.CoordinatorDto;
-import com.capspay.dto.projects.LocationDto;
-import com.capspay.dto.projects.ProjectCoordinatorDataDto;
-import com.capspay.dto.projects.ProjectEmployeeDto;
-import com.capspay.dto.projects.ProjectLocationDataDto;
-import com.capspay.dto.projects.ProjectLocationDto;
+import com.capspay.dto.projects.*;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.setup.UnionOccupationDetailsComboDto;
 import com.capspay.dto.symmetry.PayCalcRequestWrapper;
@@ -433,6 +426,18 @@ public class ExternalController extends ErrorHandlingController {
 
     @Autowired
     RedisService redisService;
+
+    @Autowired
+    BatchEventProducerFPSProxy batchEventProducerFPSProxy;
+
+    @Autowired
+    ProjectEventProducerFPSProxy projectEventProducerFPSProxy;
+
+    @Autowired
+    ProjectLocationEventProducerFPSProxy projectLocationEventProducerFPSProxy;
+
+    @Autowired
+    TimecardEventProducerFPSProxy timecardEventProducerFPSProxy;
 
     @RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -1611,16 +1616,8 @@ public class ExternalController extends ErrorHandlingController {
                         throw e;
                     }
                     if (!rtnStatus.equals("") && rtnStatus.equalsIgnoreCase(ApplicationConstants.BatchING_Success_Status)) {
-                        Map<String, Object> input = new HashMap<String, Object>();
-                        input.put("batchId", batchId);
-                        input.put("action", "Update");
-                        CompletableFuture.runAsync(() -> {
-                            try {
-                                payrollModificationsNotifierDao.payrollModificationsNotifier(input);
-                            } catch (Exception e) {
-                                logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-                            }
-                        });
+                        BatchEventDto batchEventDto = new BatchEventDto(batchId);
+                        batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
                     }
                 } else if (!CommonUtil.nullCheck(packageTrackingId).isEmpty()) {
                     this.organizeDataForAutomationQueue(payrollInputData.getPayrollInputId(), packageTrackingId, batchId, userId);
@@ -1714,18 +1711,8 @@ public class ExternalController extends ErrorHandlingController {
 
                
                 if (projectId != null && projectId > 0) {
-                    Map<String, Object> input = new HashMap<String, Object>();
-                    input.put("project_id", projectId);
-                    input.put("action", "Delete");
-                    input.put("userId", projectDto.getUpdateUser());
-                    input.put("externalReferenceId", projectDto.getTenantId());
-                    CompletableFuture.runAsync(() -> {
-                        try {
-                            payrollModificationsNotifierDao.payrollModificationsNotifier(input);
-                        } catch (Exception e) {
-                            logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-                        }
-                    });
+                    ProjectEventDto projectEventDto = new ProjectEventDto(projectId);
+                    projectEventProducerFPSProxy.sendEvent(projectEventDto, ActionType.DELETE);
                 }
                 return responseListVo;
             }
@@ -2567,17 +2554,9 @@ public class ExternalController extends ErrorHandlingController {
                     pld = this.projectLocationService.saveOrUpdateProjectLocation(pld);
                     projectLocationId = pld.getProjectLocationId();
                     if (projectLocationId != null && projectLocationId > 0) {
-                        Map<String, Object> input = new HashMap<String, Object>();
-                        input.put("Project_location_id", projectLocationId);
-                        input.put("action", update ? pld.getDeleted() == 1 ? "Delete" : "Update" : "Add");
-                        input.put("userId", pld.getUpdateUser());
-                        CompletableFuture.runAsync(() -> {
-                            try {
-                                payrollModificationsNotifierDao.payrollModificationsNotifier(input);
-                            } catch (Exception e) {
-                                logger.error("Notifications exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
-                            }
-                        });
+                        String action = update ? pld.getDeleted() == 1 ? "Delete" : "Update" : "Add";
+                        ProjectLocationEventDto projectLocationEventDto = new ProjectLocationEventDto(projectLocationId);
+                        projectLocationEventProducerFPSProxy.sendEvent(projectLocationEventDto, ActionType.resolve(action));
                     }
                     payrollInput.setPayrollInputSent(new Gson().toJson(projectLocationDtoList));
                     payrollInput.setIsProcessed(1);
@@ -2752,16 +2731,9 @@ public class ExternalController extends ErrorHandlingController {
         payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, batchDto.getUpdateUser());
         		
         if (response.getIsSuccess() == 1) {
-            Map<String, Object> input = new HashMap<String, Object>();
-            input.put("batchId", batchDto.getBatchId());
-            input.put("action", step.equals("CreateBatch") ? "Add" : "Update");
-            CompletableFuture.runAsync(() -> {
-                try {
-                    payrollModificationsNotifierDao.payrollModificationsNotifier(input);
-                } catch (Exception e) {
-                    logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-                }
-            });
+            String action = step.equals("CreateBatch") ? "Add" : "Update";
+            BatchEventDto batchEventDto = new BatchEventDto(batchDto.getBatchId());
+            batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.resolve(action));
         }
         return response;
     }
@@ -3175,16 +3147,8 @@ public class ExternalController extends ErrorHandlingController {
         payrollInputDao.saveOrUpdatePayrollInput(payrollInput, timecardCreationDto.getUpdateUser());
         for(Map<String, Object> response: responses) {
             if (response.get("isSuccess").equals(1)) {
-                Map<String, Object> input = new HashMap<String, Object>();
-                input.put("timecardHeaderId", response.get("timecardHeaderId"));
-                input.put("action", "Add");
-                CompletableFuture.runAsync(() -> {
-                    try {
-                        payrollModificationsNotifierDao.payrollModificationsNotifier(input);
-                    } catch (Exception e) {
-                        logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-                    }
-                });
+                TimecardEventDto timecardEventDto = new TimecardEventDto((Long) response.get("timecardHeaderId"));
+                timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.CREATE);
             }
         }
         return responses;
@@ -3234,16 +3198,8 @@ public class ExternalController extends ErrorHandlingController {
 
         for(Map<String, Object> response: responses) {
             if (response.get("isSuccess").equals(1)) {
-                Map<String, Object> input = new HashMap<String, Object>();
-                input.put("timecardHeaderId", response.get("timecardHeaderId"));
-                input.put("action", "Update");
-                CompletableFuture.runAsync(() -> {
-                    try {
-                        payrollModificationsNotifierDao.payrollModificationsNotifier(input);
-                    } catch (Exception e) {
-                        logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-                    }
-                });
+                TimecardEventDto timecardEventDto = new TimecardEventDto((Long) response.get("timecardHeaderId"));
+                timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.UPDATE);
             }
         }
         return responses;
@@ -3344,16 +3300,8 @@ public class ExternalController extends ErrorHandlingController {
 
         if (moveTimecardResponseDto != null && moveTimecardResponseDto.getIsSuccess() == 1) {
             for (int i = 0; i < timecardHeaderIds.size(); i++) {
-                Map<String, Object> input = new HashMap<String, Object>();
-                input.put("timecardHeaderId", timecardHeaderIds.get(i));
-                input.put("action", "Update");
-                CompletableFuture.runAsync(() -> {
-                    try {
-                        payrollModificationsNotifierDao.payrollModificationsNotifier(input);
-                    } catch (Exception e) {
-                        logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-                    }
-                });
+                TimecardEventDto timecardEventDto = new TimecardEventDto(timecardHeaderIds.get(i));
+                timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.UPDATE);
             }
         }
         return moveTimecardResponseDto;
@@ -4163,16 +4111,8 @@ public class ExternalController extends ErrorHandlingController {
         }
         payrollInputData = payrollInputDao.saveOrUpdatePayrollInput(payrollInputData, "".equals(CommonUtil.nullCheck(userId)) ? null : Integer.parseInt(userId.trim()));
         if (updateBatchresponse.get("isSuccess").equals(1)) {
-            Map<String, Object> input = new HashMap<String, Object>();
-            input.put("batchId", batchId);
-            input.put("action", "Update");
-            CompletableFuture.runAsync(() -> {
-                try {
-                    payrollModificationsNotifierDao.payrollModificationsNotifier(input);
-                } catch (Exception e) {
-                    logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-                }
-            });
+            BatchEventDto batchEventDto = new BatchEventDto(batchId);
+            batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
         }
         return updateBatchresponse;
     }
@@ -4316,16 +4256,8 @@ public class ExternalController extends ErrorHandlingController {
             payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
         }
         if (timecardResponse.get("isSuccess").equals(1)) {
-            Map<String, Object> input = new HashMap<String, Object>();
-            input.put("timecardHeaderId", timecardHeaderId);
-            input.put("action", "Update");
-            CompletableFuture.runAsync(() -> {
-                try {
-                    payrollModificationsNotifierDao.payrollModificationsNotifier(input);
-                } catch (Exception e) {
-                    logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-                }
-            });
+            TimecardEventDto timecardEventDto = new TimecardEventDto(timecardHeaderId);
+            timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.UPDATE);
         }
         return timecardResponse;
     }
@@ -5080,16 +5012,8 @@ public class ExternalController extends ErrorHandlingController {
         payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
 
         if ((Integer) deleteBatchResponse.get("isSuccess") == 1) {
-            Map<String, Object> input = new HashMap<String, Object>();
-            input.put("batchId", batchId);
-            input.put("action", "Delete");
-            CompletableFuture.runAsync(() -> {
-                try {
-                    payrollModificationsNotifierDao.payrollModificationsNotifier(input);
-                } catch (Exception e) {
-                    logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-                }
-            });
+            BatchEventDto batchEventDto = new BatchEventDto(batchId);
+            batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.DELETE);
         }
         return deleteBatchResponse;
     }
