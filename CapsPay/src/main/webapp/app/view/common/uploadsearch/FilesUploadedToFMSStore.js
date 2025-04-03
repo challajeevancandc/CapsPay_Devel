@@ -4,8 +4,13 @@ Ext.define('CapsPay.view.common.uploadsearch.FilesUploadedToFMSStore', {
         {name : 'fileName', type : 'string'},
         {name: 'uploadedOn', type: 'date',
             convert: function (v, record) {
-            return Ext.util.Format.date(new Date(record.data.uploadedOn), Helper.getDefaultDateTimeFormat());
-        }},
+                    if (record.data.uploadedOn == null || record.data.uploadedOn == undefined) {
+                        return "";
+                    } else {
+                        return Ext.util.Format.date(new Date(record.data.uploadedOn), Helper.getDefaultDateTimeFormat());
+                    }
+            }
+        },
         {name: 'fileReferenceId', type: 'string'}
     ]
 });

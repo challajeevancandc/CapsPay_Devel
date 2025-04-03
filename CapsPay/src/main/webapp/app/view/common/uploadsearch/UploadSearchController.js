@@ -256,6 +256,11 @@ Ext.define('CapsPay.view.common.uploadsearch.UploadSearchController', {
 		var importGrid = me.lookupReference('uploadSearchGrid');
 		var impStore = importGrid.getStore();
 		impStore.removeAll();
+		var filesUploadedToFMSGrid = me.lookupReference('filesUploadedToFMSGrid');
+		if (filesUploadedToFMSGrid != null) {
+			var filesUploadedToFMSStore = filesUploadedToFMSGrid.getStore();
+			filesUploadedToFMSStore.removeAll();
+		}
 		view.destroy();
 	},
 	
