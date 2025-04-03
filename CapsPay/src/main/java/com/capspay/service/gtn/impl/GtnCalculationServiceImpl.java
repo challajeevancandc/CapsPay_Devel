@@ -457,7 +457,7 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 				gtnData.setIsCurrentW4Federal(federalWhCertificateDto.getIsCurrentW4Federal());
 				
 				if (gtnData.getIsExemptW4FwtExpired() == 1 && !isBilling) {
-					saveInvoiceMessage(gtnData.getInvoiceGroupId(), "LoadEmp", ApplicationConstants.WARNING, gtnData.getUpdateUser(), "Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ", " + gtnData.getFirstName() + " - Federal W4 Exempt Status has expired - taxing @ Single / 0");
+					saveInvoiceMessage(gtnData.getInvoiceGroupId(), "LoadEmp", ApplicationConstants.WARNING, gtnData.getUpdateUser(), "Employee - " + gtnData.getSsn().substring(gtnData.getSsn().length()-4) + " - " + gtnData.getLastName() + ", " + gtnData.getFirstName() + " - Federal W4 Exempt Status has expired - taxing @ Single / 0");
 					gtnData.setFilingStatus(FederalFilingStatus.SINGLE);
 					gtnData.setNumberExemptions(0);
 					gtnData.setIsExemptW4Fwt(0);

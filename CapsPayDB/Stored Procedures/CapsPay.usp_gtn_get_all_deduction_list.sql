@@ -609,6 +609,8 @@ BEGIN
                        tch.Timecard_Header_Id AS timecardHeaderId,
                        0 AS contractUnionId,
                        emp.Eor_Employee_Id AS eorEmployeeId,
+					   emp_m.First_Name AS firstName,
+					   emp_m.Last_Name AS lastName,
                        emp_m.SSN AS ssn,
                        CASE
                            WHEN COALESCE(ded_class.Symmetry_Tax_Id, 0) > 0 THEN
@@ -916,6 +918,8 @@ BEGIN
                        tch.Timecard_Header_Id AS timecardHeaderId,
                        #tmp_union_deds.Union_Contract_Id AS contractUnionId,
                        emp.Eor_Employee_Id AS eorEmployeeId,
+					   emp_m.First_Name AS firstName,
+					   emp_m.Last_Name AS lastName,
                        emp_m.SSN AS ssn,
                        CASE
                            WHEN COALESCE(ded_class.Symmetry_Tax_Id, 0) > 0 THEN
@@ -1184,6 +1188,8 @@ BEGIN
                        --  un_cont.union_contract_id,
                        0 AS contractUnionId,
                        emp.Eor_Employee_Id AS eorEmployeeId,
+					   emp_m.First_Name AS firstName,
+					   emp_m.Last_Name AS lastName,
                        emp_m.SSN AS ssn,
                        CASE
                            WHEN COALESCE(ded_class.Symmetry_Tax_Id, 0) > 0 THEN
@@ -1366,6 +1372,8 @@ BEGIN
                        --  un_cont.union_contract_id,
                        0 AS contractUnionId,
                        emp.Eor_Employee_Id AS eorEmployeeId,
+					   emp_m.First_Name AS firstName,
+					   emp_m.Last_Name AS lastName,
                        emp_m.SSN AS ssn,
                        CASE
                            WHEN COALESCE(ded_class.Symmetry_Tax_Id, 0) > 0 THEN

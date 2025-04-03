@@ -2315,6 +2315,15 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					updateTimecardHeaderErrorFlag(timecardHeaderId, true);
 				}
 				fringeDao.saveIdleDayFringes(timecardHeaderId, userId);
+			}else{
+				timecardMessage.setSeverity("W");
+				timecardMessage.setComputeMessage("Calc Fringes is not checked for this contract to that timecard " +timecardHeaderId);
+				timecardMessage.setTimecardHeaderId(timecardHeaderId);
+				timecardMessage.setIsDeleted(0);
+				timecardMessage.setUpdateUser(userId);
+				timecardMessage.setCreatedOn(new Date());
+				timecardMessage.setProcessType(FRINGE);
+				timecardMessageDao.insertTimecardMessageData(timecardMessage);
 			}
 		} catch (Exception e) {
 			result = -1;
