@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 import static com.capspay.Kafka.TopicConstants.CAPSPAY_FPS_PROJECT_TOPIC_ENV_VAR;
 
 @Service
-public class ProjectEventProducer extends EventProducer<ProjectEventDto> {
+public class ProjectEventProducer extends AbstractEventProducer<ProjectEventDto> {
 
     public ProjectEventProducer(EventKeyBuilder<ProjectEventDto> eventKeyBuilder,
                                 EventMapper<ProjectEventDto> eventMapper,

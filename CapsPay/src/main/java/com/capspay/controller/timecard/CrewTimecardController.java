@@ -1,7 +1,7 @@
 package com.capspay.controller.timecard;
 
 import com.capspay.Kafka.service.ActionType;
-import com.capspay.Kafka.service.TimecardEventProducer;
+import com.capspay.Kafka.service.TimecardEventProducerFPSProxy;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dto.batch.TimecardEventDto;
 import com.capspay.dto.timecard.*;
@@ -88,7 +88,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 	private CommonDao commonDao;
 
 	@Autowired
-	TimecardEventProducer timecardEventProducer;
+	TimecardEventProducerFPSProxy timecardEventProducerFPSProxy;
 
 	@RequestMapping(value = "/crewTimecardController/getCrewTimecardHeaderDetail", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
@@ -161,7 +161,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			}
 			String action = isFirstCompute ? "Add" : "Update";
 			TimecardEventDto timecardEventDto = new TimecardEventDto(crewTimecardHeaderDto.getTimecardHeaderId());
-			timecardEventProducer.sendEvent(timecardEventDto, ActionType.resolve(action));
+			timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.resolve(action));
 
 			isMinWageError = crewTimecardHeaderDto.getIsMinWageError();
 			isExemptWageError = crewTimecardHeaderDto.getIsExemptWageError();

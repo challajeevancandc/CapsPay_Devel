@@ -1,7 +1,7 @@
 package com.capspay.controller.projects;
 
 import com.capspay.Kafka.service.ActionType;
-import com.capspay.Kafka.service.BatchEventProducer;
+import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.controller.common.CommonController;
 import com.capspay.dao.batch.TimecardDao;
@@ -98,7 +98,7 @@ public class BatchController extends ErrorHandlingController  {
 	BatchDao batchDao;
 
 	@Autowired
-	BatchEventProducer batchEventProducer;
+	BatchEventProducerFPSProxy batchEventProducerFPSProxy;
 	
 	@RequestMapping(value = "/batchController/getBatchHeaderComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
@@ -196,7 +196,7 @@ public class BatchController extends ErrorHandlingController  {
 			}
 			if (batchDto.getUpdateCount() > 0 || "Add".equals(action) ) {
 				BatchEventDto batchEventDto = new BatchEventDto(batchDto.getBatchId());
-				batchEventProducer.sendEvent(batchEventDto, ActionType.resolve(action));
+				batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.resolve(action));
 			}
 
 			return batchDto;

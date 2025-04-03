@@ -16,6 +16,8 @@ import java.util.List;
 import java.util.Map;
 
 public interface BatchDao {
+
+	Batch findById(Long id);
 	
 	List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType, final Integer isClientUser, final Integer userId);
 	

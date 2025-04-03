@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 import static com.capspay.Kafka.TopicConstants.CAPSPAY_FPS_BATCH_TOPIC_ENV_VAR;
 
 @Service
-public class BatchEventProducer extends EventProducer<BatchEventDto> {
+public class BatchEventProducer extends AbstractEventProducer<BatchEventDto> {
 
     public BatchEventProducer(EventKeyBuilder<BatchEventDto> eventKeyBuilder,
                               EventMapper<BatchEventDto> eventMapper,

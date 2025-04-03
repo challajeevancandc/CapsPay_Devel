@@ -17,8 +17,8 @@ import java.util.zip.ZipOutputStream;
 import javax.servlet.http.HttpServletResponse;
 
 import com.capspay.Kafka.service.ActionType;
-import com.capspay.Kafka.service.BatchEventProducer;
-import com.capspay.Kafka.service.TimecardEventProducer;
+import com.capspay.Kafka.service.BatchEventProducerFPSProxy;
+import com.capspay.Kafka.service.TimecardEventProducerFPSProxy;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ClientCoordinatorDao;
@@ -147,10 +147,10 @@ public class TimecardController extends ErrorHandlingController {
 	BatchDao batchDao;
 
 	@Autowired
-	private TimecardEventProducer timecardEventProducer;
+	private TimecardEventProducerFPSProxy timecardEventProducerFPSProxy;
 
 	@Autowired
-	private BatchEventProducer batchEventProducer;
+	private BatchEventProducerFPSProxy batchEventProducerFPSProxy;
 
 	@RequestMapping(value = "/timecardController/approveBatch", method = RequestMethod.GET,headers = "Accept=application/json")
 	@ResponseBody
@@ -160,7 +160,7 @@ public class TimecardController extends ErrorHandlingController {
 		errorList = timecardService.approveBatch(batchId, userId);
 		if (errorList == null || errorList.isEmpty() || errorList.size() == 0) {
 			BatchEventDto batchEventDto = new BatchEventDto(batchId);
-			batchEventProducer.sendEvent(batchEventDto, ActionType.UPDATE);
+			batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
 		}
 		return errorList;
 	}
@@ -304,7 +304,7 @@ public class TimecardController extends ErrorHandlingController {
 						.collect(Collectors.toList());
 				for (Long timeCard : timCardIdList) {
 					TimecardEventDto timecardEventDto = new TimecardEventDto(timeCard);
-					timecardEventProducer.sendEvent(timecardEventDto, ActionType.UPDATE);
+					timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.UPDATE);
 				}
 			}
 			return responce;
@@ -409,7 +409,7 @@ public class TimecardController extends ErrorHandlingController {
 												.saveOrUpdateCrewTimecard(crewTimecardDto);
 										if(resultCrewTimecardDto.getMessageList().isEmpty()) {
 											TimecardEventDto timecardEventDto = new TimecardEventDto(resultCrewTimecardDto.getTimecardHeaderId());
-											timecardEventProducer.sendEvent(timecardEventDto, ActionType.UPDATE);
+											timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.UPDATE);
 										}
 									}
 								}
@@ -424,7 +424,7 @@ public class TimecardController extends ErrorHandlingController {
 											.saveOrUpdateCrewTimecard(crewTimecardDto);
 									if(resultCrewTimecardDto.getMessageList().isEmpty()) {
 										TimecardEventDto timecardEventDto = new TimecardEventDto(resultCrewTimecardDto.getTimecardHeaderId());
-										timecardEventProducer.sendEvent(timecardEventDto, ActionType.UPDATE);
+										timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.UPDATE);
 									}
 								}
 								crewTimecardService.calculateNonDiscretionaryGrossOT(crewTimecardDto.getTimecardHeaderId(),crewTimecardDto.getUpdateUser());
@@ -599,7 +599,7 @@ public class TimecardController extends ErrorHandlingController {
 				startIndex, sortColumn, sortOrder, isClientUser, pageSize, null));
 		for (TimecardDto timecardDto : computeBatchDto.getResponseList().getData()) {
 			TimecardEventDto timecardEventDto = new TimecardEventDto(timecardDto.getTimecardHeaderId());
-			timecardEventProducer.sendEvent(timecardEventDto, ActionType.UPDATE);
+			timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.UPDATE);
 		}
 		return computeBatchDto;
 	}
@@ -1043,7 +1043,7 @@ public class TimecardController extends ErrorHandlingController {
 			timecardDto = new TimecardDto();
 			timecardDto = timecardService.updateBatch(batchIdList.get(0), updateUser, batchStatus, isFlagged, isErrored, isContainTimecards, isZeroGross, action, text);
 			BatchEventDto batchEventDto = new BatchEventDto(batchId);
-			batchEventProducer.sendEvent(batchEventDto, ActionType.UPDATE);
+			batchEventProducerFPSProxy.sendEvent(batchEventDto, ActionType.UPDATE);
 			return timecardDto;
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());

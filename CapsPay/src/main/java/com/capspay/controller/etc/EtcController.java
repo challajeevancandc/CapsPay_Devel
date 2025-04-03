@@ -23,7 +23,7 @@ import java.util.concurrent.CompletableFuture;
 import javax.servlet.http.HttpServletResponse;
 
 import com.capspay.Kafka.service.ActionType;
-import com.capspay.Kafka.service.TimecardEventProducer;
+import com.capspay.Kafka.service.TimecardEventProducerFPSProxy;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dto.batch.TimecardEventDto;
 import com.capspay.utils.*;
@@ -147,7 +147,7 @@ public class EtcController extends ErrorHandlingController {
 	CommonController commonController;
 
 	@Autowired
-	TimecardEventProducer timecardEventProducer;
+	TimecardEventProducerFPSProxy timecardEventProducerFPSProxy;
 	
 	@RequestMapping(value = "/etcController/getGeocodeByAddress", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody AddressVerificationData getGeocodeByAddress(@RequestBody EtcAddressVerficationDto etcAddress) throws STEException {
@@ -579,7 +579,7 @@ public class EtcController extends ErrorHandlingController {
 			crewTimecardHeaderDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
 			if(crewTimecardHeaderDto.getMessageList().isEmpty()) {
 				TimecardEventDto timecardEventDto = new TimecardEventDto(crewTimecardHeaderDto.getTimecardHeaderId());
-				timecardEventProducer.sendEvent(timecardEventDto, ActionType.UPDATE);
+				timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.UPDATE);
 			}
 			//Calculating Fringes
 			if (crewTimecardHeaderDto.getTimecardHeaderId() != null) {
