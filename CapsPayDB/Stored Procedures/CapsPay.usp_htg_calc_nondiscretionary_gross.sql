@@ -83,7 +83,7 @@ BEGIN
                    tcg.Work_Start_Date,
                    tcg.G_Gross
             FROM (SELECT DISTINCT Timecard_Header_Id FROM #tmp_keys) tkey
-                JOIN CapsPay.vw_Tc_Timecard_Gross tcg
+                JOIN CapsPay.Tc_Timecard_Gross tcg
                     ON tcg.Timecard_Header_Id = tkey.Timecard_Header_Id
                        AND tcg.Is_Deleted = 0
                 JOIN CapsPay.Pr_Pay_Type pt
