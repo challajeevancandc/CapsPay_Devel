@@ -70,7 +70,7 @@ AS
                            AND un.Is_Deleted = 0
                            AND un.Is_Use_Nondiscretionary_Paycodes = 1
                 JOIN
-                    CapsPay.vw_Tc_Timecard_Gross tcg
+                    CapsPay.Tc_Timecard_Gross tcg
                         ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
                            AND tcg.Is_Deleted = 0
 						   and tcg.Work_State  = 'CA'  -- Added 
@@ -148,7 +148,7 @@ AS
                            AND un.Is_Deleted = 0
                            AND un.Is_Use_Nondiscretionary_Paycodes = 1
                 JOIN
-                    CapsPay.vw_Tc_Timecard_Gross   tcg
+                    CapsPay.Tc_Timecard_Gross   tcg
                         ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
                            AND tcg.Is_Deleted = 0
 						    and tcg.Work_State  = 'CA'  -- Added 
@@ -247,7 +247,7 @@ AS
                            AND un.Is_Use_Nondiscretionary_Paycodes = 1
                            AND proj.Description = 'NON-UNION'
                 JOIN
-                    CapsPay.vw_Tc_Timecard_Gross   tcg
+                    CapsPay.Tc_Timecard_Gross   tcg
                         ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
                            AND tcg.Is_Deleted = 0
 						    and tcg.Work_State  = 'CA'  -- Added 
@@ -316,7 +316,7 @@ AS
                                           #tmp_keys
                                )                            tkey
                            JOIN
-                               CapsPay.vw_Tc_Timecard_Gross tcg
+                               CapsPay.Tc_Timecard_Gross tcg
                                    ON tcg.Timecard_Header_Id = tkey.Timecard_Header_Id
                                       AND tcg.Is_Deleted = 0
                            JOIN
@@ -339,7 +339,7 @@ AS
                                           #tmp_keys
                                )                     tkey
                            JOIN
-                               CapsPay.vw_Tc_Expense tcg
+                               CapsPay.Tc_Expense tcg
                                    ON tcg.Timecard_Header_Id = tkey.Timecard_Header_Id
                                       AND tcg.Is_Deleted = 0
                            JOIN
@@ -362,7 +362,7 @@ AS
                                           #tmp_keys
                                )                       tkey
                            JOIN
-                               CapsPay.vw_Tc_Other_Pay tcg
+                               CapsPay.Tc_Other_Pay tcg
                                    ON tcg.Timecard_Header_Id = tkey.Timecard_Header_Id
                                       AND tcg.Is_Deleted = 0
                            JOIN
@@ -400,7 +400,7 @@ AS
                                           #tmp_keys_exempt
                                )                            tkey
                            JOIN
-                               CapsPay.vw_Tc_Timecard_Gross tcg
+                               CapsPay.Tc_Timecard_Gross tcg
                                    ON tcg.Timecard_Header_Id = tkey.Timecard_Header_Id
                                       AND tcg.Is_Deleted = 0
                            JOIN
@@ -423,7 +423,7 @@ AS
                                           #tmp_keys_exempt
                                )                     tkey
                            JOIN
-                               CapsPay.vw_Tc_Expense tcg
+                               CapsPay.Tc_Expense tcg
                                    ON tcg.Timecard_Header_Id = tkey.Timecard_Header_Id
                                       AND tcg.Is_Deleted = 0
                            JOIN
@@ -446,7 +446,7 @@ AS
                                           #tmp_keys_exempt
                                )                       tkey
                            JOIN
-                               CapsPay.vw_Tc_Other_Pay tcg
+                               CapsPay.Tc_Other_Pay tcg
                                    ON tcg.Timecard_Header_Id = tkey.Timecard_Header_Id
                                       AND tcg.Is_Deleted = 0
                            JOIN
@@ -484,7 +484,7 @@ AS
                                           #tmp_keys_Overtime_non
                                )                            tkey
                            JOIN
-                               CapsPay.vw_Tc_Timecard_Gross tcg
+                               CapsPay.Tc_Timecard_Gross tcg
                                    ON tcg.Timecard_Header_Id = tkey.Timecard_Header_Id
                                       AND tcg.Is_Deleted = 0
                            JOIN
@@ -507,7 +507,7 @@ AS
                                           #tmp_keys_Overtime_non
                                )                     tkey
                            JOIN
-                               CapsPay.vw_Tc_Expense tcg
+                               CapsPay.Tc_Expense tcg
                                    ON tcg.Timecard_Header_Id = tkey.Timecard_Header_Id
                                       AND tcg.Is_Deleted = 0
                            JOIN
@@ -530,7 +530,7 @@ AS
                                           #tmp_keys_Overtime_non
                                )                       tkey
                            JOIN
-                               CapsPay.vw_Tc_Other_Pay tcg
+                               CapsPay.Tc_Other_Pay tcg
                                    ON tcg.Timecard_Header_Id = tkey.Timecard_Header_Id
                                       AND tcg.Is_Deleted = 0
                            JOIN
