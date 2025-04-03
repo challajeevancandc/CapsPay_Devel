@@ -339,7 +339,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 						gtnData.setAdditionalFuta(BigDecimal.ZERO);
 						gtnData.setFutaSubjectWages(BigDecimal.ZERO);
 						gtnData.setAdditionalSutaWages(BigDecimal.ZERO);
-						
+						gtnData.setAdditionalBCRSutaWages(BigDecimal.ZERO);
 						boolean isAlreadyTaken = false;
 						
 						while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId()) {
