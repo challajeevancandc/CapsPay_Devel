@@ -6283,7 +6283,7 @@ public class ExternalController extends ErrorHandlingController {
         return responseParams;
     }
 
-    @RequestMapping(value = "/fmsController/getSearchEmployeeDetailsByParams2", method = RequestMethod.POST, headers = "Accept=application/json")
+    @RequestMapping(value = "/externalController/getSearchEmployeeDetailsByParams2", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
     Map<String, Object> getSearchEmployeeDetailsByParams2(@RequestBody SearchEmployeeDetailsDto searchEmployeeDetailsDto) throws Exception {
         logger.info("External controller->getSearchEmployeeDetailsByParams2");
