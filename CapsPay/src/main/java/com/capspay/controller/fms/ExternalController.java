@@ -6328,4 +6328,131 @@ public class ExternalController extends ErrorHandlingController {
         }
         return responseParams;
     }
+
+    @RequestMapping(value = "/externalController/getW4StateParamsList2", method = RequestMethod.GET, headers = "Accept=application/json")
+    @ResponseBody
+    public Map<String, Object> getW4StateParamsList2(String state, String effectiveDate, Integer eorEmployeeId, Integer userId) throws Exception {
+        logger.info("ExternalController -> getW4StateParamsList2"+userId+""+eorEmployeeId);
+        Map<String, Object> response = new LinkedHashMap<>();
+        try {
+            List<FMSW4StateParamDto> w4StateParamsList=getW4StateParamsList(state, effectiveDate, eorEmployeeId, userId);
+            if(w4StateParamsList != null && w4StateParamsList.size() > 0) {
+                response.put("isSuccess", 1);
+                response.put("message", "W4 State Params retrieved successfully");
+                response.put("w4StateParamsList", w4StateParamsList);
+            } else {
+                response.put("isSuccess", 0);
+                response.put("message", "No W4 State Params found for this combination");
+                response.put("w4StateParamsList", null);
+            }
+        } catch (Exception e) {
+            commonDao.saveAPILog("getW4StateParamsList2", "Exception", ExceptionUtils.getStackTrace(e), userId + "");
+            response.put("isSuccess", 0);
+            response.put("message", "No W4 State Params found for this combination");
+            response.put("w4StateParamsList", null);
+        }
+        return response;
+    }
+
+
+    @RequestMapping(value = "/externalController/saveOrUpdateEorEmployeeData2", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody
+    Map<String, Object> saveOrUpdateEorEmployeeData2(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
+          logger.info("External Controller -> saveOrUpdateEorEmployeeData2"+eorEmployeeDataDto.getUserId()+""+eorEmployeeDataDto.getEorEmployeeId());
+          Map<String, Object> response = new LinkedHashMap<>();
+        try{
+            EorEmployeeDataDto employeeDto= saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
+            if(employeeDto != null) {
+                response.put("isSuccess", 1);
+                response.put("message", "Eor Employee Data saved successfully");
+                response.put("eorEmployeeData", employeeDto);
+            } else {
+                response.put("isSuccess", 0);
+                response.put("message", "No Eor Employee Data found for this combination");
+                response.put("eorEmployeeData", null);
+            }
+        }catch (Exception e) {
+            commonDao.saveAPILog("saveOrUpdateEorEmployeeData2", "Exception", ExceptionUtils.getStackTrace(e), eorEmployeeDataDto.getUserId() + "");
+            response.put("isSuccess", 0);
+            response.put("message", "No Eor Employee Data found for this combination");
+            response.put("eorEmployeeData", null);
+        }
+        return response;
+    }
+
+    @RequestMapping(value = "/externalController/updateEmployeeDataByForm2", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody
+    Map<String,Object> updateEmployeeDataByForm2(@RequestBody EmployeeFormDataDto employeeFormDataDto) throws Exception {
+        logger.info("External Controller -> updateEmployeeDataByForm");
+        EorEmployeeMappingDataDto employeeMappingDto = null;
+        Map<String, Object> response = new LinkedHashMap<>();
+        try {
+            employeeMappingDto = updateEmployeeDataByForm(employeeFormDataDto);
+            if (employeeMappingDto != null) {
+                response.put("isSuccess", 1);
+                response.put("message", "Employee Data updated successfully");
+                response.put("employeeData", employeeMappingDto);
+            } else {
+                response.put("isSuccess", 0);
+                response.put("message", "No Employee found for this combination");
+                response.put("employeeData", null);
+            }
+        } catch (Exception e) {
+            commonDao.saveAPILog("updateEmployeeDataByForm", "Exception", ExceptionUtils.getStackTrace(e), null);
+            response.put("isSuccess", 0);
+            response.put("message", "No Employee found for this combination");
+            response.put("employeeData", null);
+        }
+        return response;
+    }
+
+    @RequestMapping(value = "/externalController/saveOrUpdateEorEmployeeW4State2", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody
+   Map<String,Object> saveOrUpdateEorEmployeeW4State2(@RequestBody List<EorEmployeeW4StateParamDto> eorEmployeeW4StateList) throws Exception {
+        logger.info("External Controller -> saveOrUpdateEorEmployeeW4State2");
+        Map<String, Object> response = new LinkedHashMap<>();
+        try {
+            List<EorEmployeeW4StateParamDto> employeeW4StateList = saveOrUpdateEorEmployeeW4State(eorEmployeeW4StateList);
+            if (employeeW4StateList != null && employeeW4StateList.size() > 0) {
+                response.put("isSuccess", 1);
+                response.put("message", "Eor Employee W4 State Params saved successfully");
+                response.put("eorEmployeeW4StateList", employeeW4StateList);
+            } else {
+                response.put("isSuccess", 0);
+                response.put("message", "No Eor Employee W4 State Params found for this combination");
+                response.put("eorEmployeeW4StateList", null);
+            }
+        } catch (Exception e) {
+            commonDao.saveAPILog("saveOrUpdateEorEmployeeW4State", "Exception", ExceptionUtils.getStackTrace(e), eorEmployeeW4StateList.get(0).getUserId() + "");
+            response.put("isSuccess", 0);
+            response.put("message", "No Eor Employee W4 State Params found for this combination");
+            response.put("eorEmployeeW4StateList", null);
+        }
+        return response;
+    }
+
+    @RequestMapping(value = "/externalController/saveOrUpdateEorEmployeeDD2", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody
+    Map<String,Object> saveOrUpdateEorEmployeeDD2(@RequestBody List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto) throws Exception {
+        logger.info("External Controller -> saveOrUpdateEorEmployeeDD2");
+        Map<String, Object> response = new LinkedHashMap<>();
+        try {
+            String errorMessage = saveOrUpdateEorEmployeeDD(eorEmployeeDirectDepositDto);
+            if (errorMessage != null && !errorMessage.isEmpty()) {
+                response.put("isSuccess", 1);
+                response.put("message", "Eor Employee Direct Deposit saved successfully");
+                response.put("eorEmployeeDDList", errorMessage);
+            } else {
+                response.put("isSuccess", 0);
+                response.put("message", "No Eor Employee Direct Deposit found for this combination");
+                response.put("eorEmployeeDDList", null);
+            }
+        } catch (Exception e) {
+            commonDao.saveAPILog("saveOrUpdateEorEmployeeDD", "Exception", ExceptionUtils.getStackTrace(e), eorEmployeeDirectDepositDto.get(0).getUserId() + "");
+            response.put("isSuccess", 0);
+            response.put("message", "No Eor Employee Direct Deposit found for this combination");
+            response.put("eorEmployeeDDList", null);
+        }
+        return response;
+    }
 }
