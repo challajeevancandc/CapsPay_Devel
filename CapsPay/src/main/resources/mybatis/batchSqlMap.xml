@@ -583,7 +583,7 @@
 				capspay.File_Input fi WITH (NOLOCK)
 		WHERE
 				fi.Batch_Id = #{batchId}
-			  AND AND fi.File_Type = 'Batch_Upload'
+			  AND fi.File_Type = 'Batch_Upload'
 			  AND fi.Is_Deleted = 0;
 	</select>
 </mapper>
