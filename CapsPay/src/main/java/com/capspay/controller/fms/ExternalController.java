@@ -6182,53 +6182,7 @@ public class ExternalController extends ErrorHandlingController {
         return contractResponse;
     }
 
-    @PostMapping(value = "/externalController/getEmployeeDetailsById", headers = "Accept=application/json")
-    public Map<String, Object> getEmployeeDetailsById(@RequestBody  Map<String, Object> requestParams) {
-        String ssn = null, source = null;
-        Integer eorId = null, employeeTypeId = null, userId = null;
-        List<EorEmployeeDataDto> eorEmployeeDataDtos = null;
-        Map<String, Object> responseMap = new LinkedHashMap<>();
-        try {
-            //validate the params
-            validateInputParams(requestParams, GetEmployeeDetailsById.values());
-            try {
-                ssn = requestParams.get(GetEmployeeDetailsById.ssn.toString()).toString();
-                eorId = Integer.valueOf(requestParams.get(GetEmployeeDetailsById.eorId.toString()).toString());
-                employeeTypeId = Integer.valueOf(requestParams.get(GetEmployeeDetailsById.employeeTypeId.toString()).toString());
-                userId = Integer.valueOf(requestParams.get(GetEmployeeDetailsById.userId.toString()).toString());
-                source = requestParams.get(GetEmployeeDetailsById.source.toString()).toString();
-            } catch (Exception e) {
-                throw new RuntimeException("Invalid request parameters");
-            }
-            if ((ssn == null || ssn.isEmpty()) || CommonUtil.nullCheck(eorId) == 0 || CommonUtil.nullCheck(employeeTypeId) == 0 || CommonUtil.nullCheck(userId) == 0 || (source == null || source.isEmpty())) {
-                throw new RuntimeException("Invalid request parameters");
-            }
-            //get the employee details
-            EorEmployeeMappingDataDto eorEmpMappingDto = eorEmployeeService.getEorEmployeeMappingData(ssn, eorId, employeeTypeId);
-            if (eorEmpMappingDto != null) {
-                eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorId, eorEmpMappingDto.getEorEmployeeId());
-            }
-            if (eorEmployeeDataDtos == null || eorEmployeeDataDtos.isEmpty()) {
-                responseMap.put("isSuccess", 0);
-                responseMap.put("message", "No Employee found for this combination");
-                responseMap.put("employeeDetails", null);
-            } else if (eorEmployeeDataDtos.size() > 1) {
-                responseMap.put("isSuccess", 0);
-                responseMap.put("message", "Multiple Employees found for this combination");
-                responseMap.put("employeeDetails", null);
-            } else {
-                responseMap.put("isSuccess", 1);
-                responseMap.put("message", "Employee details retrieved successfully");
-                responseMap.put("employeeDetails", eorEmployeeDataDtos.get(0));
-            }
-        } catch (Exception e) {
-            commonDao.saveAPILog("getEmployeeDetailsById", "Exception", ExceptionUtils.getStackTrace(e), requestParams.get("userId") + "");
-            responseMap.put("isSuccess", 0);
-            responseMap.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
-            responseMap.put("employeeDetails", null);
-        }
-        return responseMap;
-    }
+   
 
     @PostMapping(value = "/externalController/getClientDetails", headers = "Accept=application/json")
     public Map<String, Object> getAllClients(@RequestBody Map<String, Object> requestParams) {
@@ -6327,5 +6281,34 @@ public class ExternalController extends ErrorHandlingController {
             return response;
         }
         return responseParams;
+    }
+
+    @RequestMapping(value = "/fmsController/getSearchEmployeeDetailsByParams2", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody
+    Map<String, Object> getSearchEmployeeDetailsByParams2(@RequestBody SearchEmployeeDetailsDto searchEmployeeDetailsDto) throws Exception {
+        logger.info("External controller->getSearchEmployeeDetailsByParams2");
+        Map<String, Object> response = new LinkedHashMap<>();
+        try {
+            List<EorEmployeeDataDto> eorEmployeeDataDtoList = getSearchEmployeeDetailsByParams(searchEmployeeDetailsDto);
+            if (eorEmployeeDataDtoList != null && eorEmployeeDataDtoList.size() == 1) {
+                response.put("isSuccess", 1);
+                response.put("message", "Eor Employee Data retrieved successfully");
+                response.put("eorEmployeeData", eorEmployeeDataDtoList.get(0));
+            } else if (eorEmployeeDataDtoList != null && eorEmployeeDataDtoList.size() > 1) {
+                response.put("isSuccess", 0);
+                response.put("message", "Multiple Eor Employee Data found for this combination");
+                response.put("eorEmployeeData", eorEmployeeDataDtoList);
+            } else {
+                response.put("isSuccess", 0);
+                response.put("message", "No Eor Employee Data found for this combination");
+                response.put("eorEmployeeData", null);
+            }
+        } catch (Exception e) {
+            commonDao.saveAPILog("getSearchEmployeeDetailsByParams2", "Exception", ExceptionUtils.getStackTrace(e), null);
+            response.put("isSuccess", 0);
+            response.put("message", "No Eor Employee Data found for this combination");
+            response.put("eorEmployeeData", null);
+        }
+        return response;
     }
 }
