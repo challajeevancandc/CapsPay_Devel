@@ -2512,11 +2512,12 @@ public class ExternalController extends ErrorHandlingController {
                     pld.setProjectId(projectLocationDtoList.getProjectId());
                     pld.setProjectLocationId(CommonUtil.nullCheck(pld.getProjectLocationId()));
                     pld.setDeleted(CommonUtil.nullCheck(pld.getDeleted()));
+
+                    Integer isLocationAvailable = projectLocationDao.isLocationAvailable(pld.getProjectId(), pld.getLocationId(), CommonUtil.nullCheck(projectLocationDtoList.getIsExternalUser()));
+                    if (CommonUtil.nullCheck(isLocationAvailable) == 0) {
+                        throw new Exception("Invalid Location");
+                    }
                     if (pld.getDeleted() != 1) {
-                        Integer isLocationAvailable = projectLocationDao.isLocationAvailable(pld.getProjectId(), pld.getLocationId(), CommonUtil.nullCheck(projectLocationDtoList.getIsExternalUser()));
-                        if (CommonUtil.nullCheck(isLocationAvailable) == 0) {
-                            throw new Exception("Invalid Location");
-                        }
                         String projectCoordinatorValidations = ApplicationConstants.EMPTY_STRING;
                         projectCoordinatorValidations = projectLocationService.projectLocationValidations(pld, CommonUtil.nullCheck(projectLocationDtoList.getIsExternalUser()));
                         if (!ApplicationConstants.EMPTY_STRING.equals(projectCoordinatorValidations)) {
