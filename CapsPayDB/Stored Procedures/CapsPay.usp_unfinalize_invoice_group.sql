@@ -121,7 +121,9 @@ AS
 				 Bank_Id=NULL,
 				 is_Approved=0,
 				 Approved_on=NULL,
-				 Approved_By=NULL
+				 Approved_By=NULL,
+				  Is_Invoice_Total_Mismatch=0,
+				  is_net_calc_error=0
           FROM   Capspay.Pr_Invoice_Group ig
                  INNER JOIN #tmp_invoice_group_id tmp ON ig.invoice_group_id = tmp.invoice_group_id
           WHERE  is_finalized = 1
@@ -136,7 +138,6 @@ AS
 
 		  --SET @V_inv_total =@@ROWCOUNT
          
-
 	
 	--SELECT
 
@@ -162,7 +163,7 @@ IF (@recordexist = 1)
                 vacemp
         SET    
                 vacemp.Worked_Hours = vacemp.Worked_Hours - vacemp.Paysheet_Hours,
-                vacemp.Vacation_Accrued = vacemp.Vacation_Accrued - vacemp.Paysheet_Accrued,
+                vacemp.Vacation_Accrued = IIF(ISNULL(vacemp.Is_Front_Loaded,0)=1 AND vacemp.Front_Load_Hours>0,vacemp.Front_Load_Hours,(vacemp.Vacation_Accrued - vacemp.Paysheet_Accrued)),
                 vacemp.Vacation_Taken = vacemp.Vacation_Taken - vacemp.Paysheet_Taken,
 				vacemp.Paysheet_Hours=0,
 				vacemp.Paysheet_Accrued=0,
@@ -226,7 +227,7 @@ FROM
                 vacemp
         SET
                 vacemp.Worked_Hours = vacemp.Worked_Hours - histemp.Paysheet_Hours,
-                vacemp.Vacation_Accrued = vacemp.Vacation_Accrued - histemp.Paysheet_Accrued,
+                vacemp.Vacation_Accrued = IIF(ISNULL(vacemp.Is_Front_Loaded,0)=1 AND vacemp.Front_Load_Hours>0,vacemp.Front_Load_Hours,(vacemp.Vacation_Accrued - histemp.Paysheet_Accrued)),
                 vacemp.Vacation_Taken = vacemp.Vacation_Taken - histemp.Paysheet_Taken,
                 vacemp.Updated_By = @P_User_Id,
                 vacemp.Updated_On = GETDATE(),
