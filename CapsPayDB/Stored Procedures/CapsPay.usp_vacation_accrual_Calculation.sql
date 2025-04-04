@@ -133,8 +133,7 @@ AS
                 OR  Eor_Id   = 3
             )
             AND IsCalculated = 0
-            AND G_Hours      <= 1  and G_Hours      >=-1;
-            
+             AND G_Hours <= 1  and G_Hours >=-1;
 			/*			DROP TABLE IF EXISTS #tmp_emp_greater_1_pay_range
 			  SELECT *
 				INTO #tmp_emp_greater_1_pay_range
@@ -218,8 +217,8 @@ AS
                 vacacc.Wait_Period,
                 vacemp.Hire_Date
         INTO    #band
-        FROM
-                CapsPay.Vacation_Accrual_Employee vacemp
+        FROM CapsPay.Vacation_Accrual_Employee vacemp
+
             JOIN
                 CapsPay.Vacation_Accrual          vacacc
                     ON vacacc.Client_Id       = vacemp.Client_Id
@@ -302,7 +301,9 @@ AS
         SET
                 vacemp.Last_Paysheet_Id = cal.Pay_Sheet_Id,
                 vacemp.Worked_Hours = vacemp.Worked_Hours + ISNULL(cal.workedHours, 0),
-                vacemp.Vacation_Accrued = CASE
+                vacemp.Vacation_Accrued =  CASE 
+											  WHEN  ISNULL(vacemp.Is_Front_Loaded,1)=1 AND vacemp.Front_Load_Hours>0
+											      THEN vacemp.Front_Load_Hours
                                               WHEN ((vacemp.Vacation_Accrued + ISNULL(cal.accruedbalance, 0))) > cal.MaxAccrualHours+cal.vacctaken+vacemp.Vacation_Taken
                                                   THEN
                                                   cal.MaxAccrualHours+cal.vacctaken+vacemp.Vacation_Taken
@@ -331,5 +332,3 @@ AS
 					   WHERE vacemp.Is_Exclude_From_Calculation=0;
 
     END;
-
-
