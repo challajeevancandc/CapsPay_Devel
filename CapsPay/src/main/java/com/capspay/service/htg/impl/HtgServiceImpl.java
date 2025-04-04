@@ -3953,7 +3953,7 @@ public class HtgServiceImpl implements HtgService
 		return correctPunchList;
 	}
 	
-	private BigDecimal roundHoursByPunchTime(BigDecimal hours,
+	public BigDecimal roundHoursByPunchTime(BigDecimal hours,
 			Integer roundingPunchTime) {
 		if (roundingPunchTime < 1000  || roundingPunchTime == 1545) {
 			return roundHoursByPunchTimeUp(hours, roundingPunchTime);
