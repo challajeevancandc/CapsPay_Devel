@@ -48,6 +48,7 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 		params.put("locationId", locationId);
 		params.put("contractType", contractType);
 		params.put("isHRCSchedules", isHRCSchedules);
+		commonDao.saveAPILog("ContractUnionScheduleOccupationDaoImpl","getOccupationComboListForTimecard-params",params.toString(),"");
 		contractUnionScheduleOccupationComboList = sessionTemplate.selectList("contractUnionSheduleOccupationSqlMap.getOccupationComboListForTimecard", params);
 		for (int i=0; i<contractUnionScheduleOccupationComboList.size(); i++) {
 			contractUnionScheduleOccupationComboList.get(i).setJobTitle(CommonUtil.nullCheck(contractUnionScheduleOccupationComboList.get(i).getDescription()));
