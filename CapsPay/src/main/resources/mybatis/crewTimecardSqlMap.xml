@@ -615,8 +615,9 @@
 			mincallassign.Is_Deleted = 0
 		  AND (unioncont.contract_id =#{contractId})
 		  AND (un.Union_Local_Id=#{unionLocalId})
-		  AND (sched.Schedule_Id=#{scheduleId})
-		  AND (schedocc.Occ_Code is null OR schedocc.Occ_Code=#{occCode})
+		  AND (sched.Schedule_Id==#{scheduleId})
+		  AND (schedocc.Occ_Code is null)
+		  and not exists (select 1 from mincallhoursbyoccupation)
 		union all
 		--contract,union
 		SELECT
@@ -636,8 +637,9 @@
 			mincallassign.Is_Deleted = 0
 		  AND (unioncont.contract_id =#{contractId})
 		  AND (un.Union_Local_Id=#{unionLocalId})
-		  AND (sched.Schedule_Id is null OR sched.Schedule_Id=#{scheduleId})
-		  AND (schedocc.Occ_Code is null OR schedocc.Occ_Code=#{occCode})
+		  AND (sched.Schedule_Id is null)
+		  AND (schedocc.Occ_Code is null )
+		  and not exists (select 1 from mincallhoursbyoccupation)
 		union all
 		--contract
 		SELECT
@@ -655,12 +657,12 @@
 			and schedocc.Is_Deleted=0
 		WHERE
 			mincallassign.Is_Deleted = 0
-		  AND (mincallassign.contract_id=#{contractId})
-		  AND ( un.Union_Local_Id is null OR un.Union_Local_Id=#{unionLocalId})
-		  AND (sched.Schedule_Id is null OR sched.Schedule_Id=#{scheduleId})
-		  AND (schedocc.Occ_Code is null OR schedocc.Occ_Code=#{occCode})
+		  AND (mincallassign.contract_id=#{contractId} )
+		  AND ( un.Union_Local_Id is null)
+		  AND (sched.Schedule_Id is null)
+		  AND (schedocc.Occ_Code is null)
 		  and not exists(Select 1 from mincallhoursbyoccupation)
-		Order by minCallHours desc offset 0 rows fetch next 1 row only;
+		Order by updatedOn desc offset 0 rows fetch next 1 row only;
 	</select>
 
 	<update id="calculateNonDiscretionaryGrossOT" parameterType = "java.lang.Long">
