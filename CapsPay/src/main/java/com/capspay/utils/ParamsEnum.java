@@ -114,5 +114,19 @@ public enum ParamsEnum {
 
 	public enum GetContractUnionScheduleOccupationListByScheduleId {
 		scheduleId, occupationCode, userId, source;
+    }
+	public enum ProjectParams{
+		clientId,producerNumber,prodCoNumber, userId, source;
+	}
+
+	public enum GetContractByProjectId{
+		projectId, userId, source;
+	}
+
+	public enum GetEmployeeDetailsById{
+		ssn,eorId,employeeTypeId, userId, source;
+ 	}
+	public enum ClientParams{
+		eorId, userId, source;
 	}
 }
