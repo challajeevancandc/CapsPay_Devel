@@ -1056,7 +1056,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				me.enableOrDisableButtons(false, false, false, false, false, false, false);
 			}
 			if(isExternalUser == 1 && selectedRecord.get('batchStatus') == 'Submitted'){
-				me.enableOrDisableButtons(true, true, true, true, true, true, true);
+				me.enableOrDisableButtons(true, true, false, false, false, true, true);
 			}
 			if (Helper.isClientUser()) {
 				me.lookupReference('tbDeleteBtn').hide();
