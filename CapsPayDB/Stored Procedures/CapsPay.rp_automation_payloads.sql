@@ -660,7 +660,8 @@ AS
                                         isSkipped,
                                         capspayTrackingId,
                                         documentPageNumbers,
-                                        fileName
+                                        fileName,
+										PayrollInputId
                                     )
                                             SELECT
                                                 eorId,
@@ -689,7 +690,8 @@ AS
                                                 isSkipped,
                                                 capspayTrackingId,
                                                 documentPageNumbers,
-                                                fileName
+                                                fileName,
+												@payrroll_input_id
                                             FROM
                                                 OPENJSON(@json)
                                                     WITH
@@ -760,7 +762,7 @@ AS
                                                       'SSN', ',', 'Last Name', ',', 'First Name', ',',
                                                       'Middle Initial', ',', 'Address Line1', ',', 'City', ',',
                                                       'State', ',', 'Country', ',', 'Zip', ',', 'Is Review Required',
-                                                      ',', 'Is Skipped', 'Eor ID ', ',', 'Employee TypeId', ',',
+                                                      ',', 'Is Skipped',',', 'Eor ID ', ',', 'Employee TypeId', ',',
                                                       'Filing Status', ',', 'Extra Withholding', ',',
                                                       'Is Multiple Jobs', ',', 'Dependent Amounts', ',',
                                                       'Other Income', ',', 'Deductions', ',', 'Employee Type', ',',
@@ -784,9 +786,9 @@ AS
                                                       CONVERT(VARCHAR(100), isMultipleJobs), ',',
                                                       CONVERT(VARCHAR(100), dependentAmounts), ',',
                                                       CONVERT(VARCHAR(100), otherIncome), ',',
-                                                      CONVERT(VARCHAR(100), deductions), ',', employeeType, '',
-                                                      isFwtExempt, '', exemptExpiry, ',', updateUser, ',', source, ',',
-                                                      capspayTrackingId, ',', documentPageNumbers, ',', fileName, '',
+                                                      CONVERT(VARCHAR(100), deductions), ',', employeeType, ',',
+                                                      isFwtExempt, ',', exemptExpiry, ',', updateUser, ',', source, ',',
+                                                      capspayTrackingId, ',', documentPageNumbers, ',', fileName, ',',
                                                       PayloadReceived
                                                   )
                                         FROM
