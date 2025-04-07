@@ -26,6 +26,7 @@ import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dto.batch.*;
 import com.capspay.dto.client.ClientCoordinatorDto;
+import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.projects.BatchGrossDefaultDetailDto;
 import com.capspay.dto.security.ClientUserEmailDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
@@ -172,7 +173,8 @@ public class TimecardController extends ErrorHandlingController {
 		logger.info("TimecardController -> auditReport");
 		final Map<String, String> result = timecardService.auditReport(batchId, isOnlyFlagged);
 		if (!result.containsKey("ERROR") && result.containsKey("reportName")) {
-			final File report = submitReportService.displayReport(result.get("reportName"), userId,null,null,null, response,ApplicationConstants.EMPTY_STRING);
+			PrintJobDto printJobDto = new PrintJobDto();
+			final File report = submitReportService.displayReport(result.get("reportName"), userId,null,null,null, response,ApplicationConstants.EMPTY_STRING,printJobDto, false);
 			return new FileSystemResource(report);
 		}
 		throw new Exception("Error generating Audit Report : " + result.get("ERROR"));
@@ -275,7 +277,8 @@ public class TimecardController extends ErrorHandlingController {
 		logger.info("TimecardController -> displayReport");
 		reportName = escapeHtml(reportName);
 		reportName = unescapeHtml(reportName);
-		File report = submitReportService.displayReport(reportName, userId,null,null,null, response,ApplicationConstants.EMPTY_STRING);
+		PrintJobDto printJobDto = new PrintJobDto();
+		File report = submitReportService.displayReport(reportName, userId,null,null,null, response,ApplicationConstants.EMPTY_STRING, printJobDto, false);
 		return new FileSystemResource(report);
 	}
 	
