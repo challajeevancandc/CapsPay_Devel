@@ -2642,29 +2642,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		return preInvoiceAudit;
 	}
 
-	@Override
-	public void buildExportClientDiskReport(InvoiceGroupDto invoiceGroup, String clientDiskFromat, String exportDirectory, PreInvoiceAuditDto preInvoiceAudit, Map<String, String> parameters) throws Exception {
-		String methodName = new Throwable().getStackTrace()[0].getMethodName();
-		List<String> invoiceList  = submitReportDao.getInvoiceNumberByIg(invoiceGroup.getInvoiceGroupId());
-		ReportComboDto clientDiskReport = submitReportDao.getReportByDiskFormat(clientDiskFromat);
-		if (clientDiskReport != null) {
-			commonDao.saveAPILog(methodName,"SubmitReportServiceImpl", "Client Disk Report with Format : "+clientDiskReport.getReportFormats() , clientDiskReport.getUserId());
-			File eorExportDir = new File(exportDirectory);
-			File baseDir;
-			baseDir = new File(eorExportDir,clientDiskReport.getExportDirectory());
-			clientDiskReport.setDiskExport(true);
-			for (String invoiceNumber : invoiceList) {
-				parameters.put("pInvoice_from", invoiceNumber);
-				parameters.put("pInvoice_to", invoiceNumber);
-				parameters.put("reportFormat", clientDiskReport.getReportFormats());
-				parameters.put("pRptFmt", clientDiskReport.getReportFormats());
-				commonDao.saveAPILog(methodName,"SubmitReportServiceImpl", "Entered into buildStoredProcedureReport : "+invoiceGroup.getInvoiceGroupId() , preInvoiceAudit.getUserId());
-				buildStoredProcedureReport(parameters, clientDiskReport, baseDir, exportDirectory, true);
-			}
-		} else {
-			commonDao.saveAPILog(methodName,"SubmitReportServiceImpl", "Client Disk Report not found for Client Disk Fromat : "+clientDiskFromat,preInvoiceAudit.getUserId());
-		}
-	}
+
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW, timeout = 1200)
 	public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInvoiceAudit, boolean isAutomated) throws Exception {
@@ -3924,120 +3902,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 	}
 
-	void uploadFiletoClientdisk(PrintJobDto job) throws Exception {
-		Integer reportGroupId = null;
-		String clientDiskFromat= null;
-		String errorMessage = null;
-		String diskFormat = "";
-		String exportDirectory = null;
-		Map<String, String> parameters = new HashMap<String, String>();
-		PreInvoiceAuditDto preInvoiceAudit = new PreInvoiceAuditDto();
-		preInvoiceAudit.setUserId(job.getUserId()+"");
-		exportDirectory = eorDao.getExportDirectoryForEor((int) job.getEorId());
-		List<Integer> reportGroupIdList = gtnCalculationService.getReportGroupByInvoiceGroupId(job.getInvoiceGroupId());
-		if (reportGroupIdList != null && !reportGroupIdList.isEmpty()) {
-			if (reportGroupIdList.size() == 1) {
-				reportGroupId = reportGroupIdList.get(0);
-			}
-		}
-		List<ReportGroupAutomationDetailDto> automationDetail = gtnCalculationService.getReportGroupAutomationDetailList(job.getProjectId(), reportGroupId);
-		for (ReportGroupAutomationDetailDto report : automationDetail) {
-			if (StringUtils.isNotBlank(report.getDiskFormat())) {
-				clientDiskFromat = report.getDiskFormat();
-				diskFormat = diskFormat + " , " + clientDiskFromat;
-			}
-		}
-
-
-		List<ReportGroupAutomationDetailDto> invoiceGroupReports = new LinkedList<ReportGroupAutomationDetailDto>();
-		int groupCopies = automationDetail.get(0).getIsGroupInvoiceCopies();
-		InvoiceGroupDto invoiceGroup = gtnCalculationService.getInvoiceGroupById(job.getInvoiceGroupId());
-		// Iterate through all reports
-		for (ReportGroupAutomationDetailDto report : automationDetail) {
-			if ((invoiceGroup.getIsFinalized() == 0 && report.getIsEditCopies() == 1)
-					|| (invoiceGroup.getIsFinalized() == 1 && report.getIsInvoiceCopies() == 1)
-					|| (report.getIsCheck() == 1 && invoiceGroup.getIsCheckNumbersAssigned() == 1)) {
-				invoiceGroupReports.add(report);
-			}
-		}
-		ReportGroupAutomationDetailDto report = new ReportGroupAutomationDetailDto();
-
-		for (ReportGroupAutomationDetailDto invoiceGroupReport : invoiceGroupReports) {
-			report = invoiceGroupReport;
-			if (report.getIsCheck() == 1) {
-				try {
-					if (report.getReportName().equalsIgnoreCase("Payroll Check Generic - Static Pay Period")) {
-						parameters.put("pReportId", "1");
-					} else if (report.getReportName().equalsIgnoreCase("Payroll Check Generic -Semi-monthly")) {
-						parameters.put("pReportId", "2");
-					} else if (report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly")) {
-						parameters.put("pReportId", "3");
-					} else if (report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Mon-Sun)")) {
-						parameters.put("pReportId", "4");
-					} else if (report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly2")) {
-						parameters.put("pReportId", "5");
-					} else if (report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly (Sat-Fri)")) {
-						parameters.put("pReportId", "6");
-					} else if (report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly (Thurs-Wed)")) {
-						parameters.put("pReportId", "7");
-					} else if (report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly (Mon-Sun)")) {
-						parameters.put("pReportId", "8");
-					} else if (report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Thurs-Wed)")) {
-						parameters.put("pReportId", "9");
-					} else if (report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly2 (Mon-Sun)")) {
-						parameters.put("pReportId", "10");
-					} else if (report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Sat-Fri)")) {
-						parameters.put("pReportId", "11");
-					} else if (report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Tues-Mon)")) {
-						parameters.put("pReportId", "13");
-					}
-				} catch (Exception e) {
-					logger.info(e.getLocalizedMessage());
-					commonDao.saveAPILog("exportReportToEmail","InvoiceGroupReport",preInvoiceAudit.getInvoiceGroupId()+" : Report generation failed"+ExceptionUtils.getStackTrace(e),preInvoiceAudit.getUpdateUser()+"");
-					continue;
-				}
-			}
-		}
-		Client client = getEntityById(Client.class, job.getClientId());
-		Project project = getEntityById(Project.class, job.getProjectId());
-		String collatedName = ReportUtil.getCollatedNameNew(client.getClientName(), project.getProjectName(), job.getInvoiceList(), false, job.getBatchList(), job.getInvoiceGroupId());
-		parameters.put("pInvoiceGroup_to", job.getInvoiceNumber() + EMPTY_STRING);
-		parameters.put("pInvoiceGroup_from", job.getInvoiceNumber() + EMPTY_STRING);
-		parameters.put("eorExportDir", exportDirectory);
-		parameters.put("reportName", collatedName);
-		parameters.put("pInvoice_to", job.getInvoiceNumber() + EMPTY_STRING);
-		parameters.put("fileExt", "pdf");
-		parameters.put("isCrystal", "0");
-		parameters.put("pPrintParams", "false");
-		parameters.put("pUserId", job.getUserId() + EMPTY_STRING);
-		parameters.put("pdfOnly", "1");
-		parameters.put("pIsGTN", "true");
-		parameters.put("pInvoice_from", job.getInvoiceNumber() + EMPTY_STRING);
-		parameters.put("pShowReissueDetail", "true");
-		parameters.put("reportSubmitType", "Automatic");
-		ReportComboDto clientDiskReport = submitReportDao.getReportByDiskFormat(clientDiskFromat);
-		List<ReportParamsDto> ReportParamsDtos = this.getSubmitReportParams(clientDiskReport.getReportName());
-		int reportId = 0;
-
-		if (ReportParamsDtos != null && !ReportParamsDtos.isEmpty()) {
-			reportId = ReportParamsDtos.get(0).getReportId();
-		}
-		parameters.put("reportId", reportId + EMPTY_STRING);
-		//parameters.put("reportAuditId", report.getReportName()); //TO-Do // get reportAudit Id
-		parameters.put("reportGroupId", reportGroupId + EMPTY_STRING);
-		parameters.put("idCrystal", "0");
-		parameters.put("peor", job.getEorId() + EMPTY_STRING);
-		parameters.put("pAggregateBy", null);
-		parameters.put("userViewable", "0");
-		parameters.put("pInvoiceGroup_to", job.getInvoiceGroupId() + EMPTY_STRING);
-		parameters.put("uniqFilename", collatedName);
-		parameters.put("idProject", job.getProjectId() + EMPTY_STRING);
-		parameters.put("pIsGtnProcess", "true");
-		parameters.put("idInvoiceGroup", job.getInvoiceGroupId() + EMPTY_STRING);
-		parameters.put("pShowAdjustment", "true");
-
-		this.buildExportClientDiskReport(invoiceGroup, clientDiskFromat, exportDirectory, preInvoiceAudit, parameters);
-	}
 	
 	Map<String,String> buildSagXmlFile(Map<String, String> paramsCopy, ReportComboDto report, File baseDir, String eorExportDir, boolean useOutPath) throws Exception {
 		logger.info("SubmitReportServiceImpl -> buildSagXmlFile");
@@ -4537,5 +4401,144 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			 fileExt = result.get("rptFormat").toString();
 		 }
 		return fileExt;
+	}
+
+	void uploadFiletoClientdisk(PrintJobDto job) throws Exception {
+		Integer reportGroupId = null;
+		String clientDiskFromat= null;
+		String errorMessage = null;
+		String diskFormat = "";
+		String exportDirectory = null;
+		Map<String, String> parameters = new HashMap<String, String>();
+		PreInvoiceAuditDto preInvoiceAudit = new PreInvoiceAuditDto();
+		preInvoiceAudit.setUserId(job.getUserId()+"");
+		exportDirectory = eorDao.getExportDirectoryForEor((int) job.getEorId());
+		List<Integer> reportGroupIdList = gtnCalculationService.getReportGroupByInvoiceGroupId(job.getInvoiceGroupId());
+		if (reportGroupIdList != null && !reportGroupIdList.isEmpty()) {
+			if (reportGroupIdList.size() == 1) {
+				reportGroupId = reportGroupIdList.get(0);
+			}
+		}
+		List<ReportGroupAutomationDetailDto> automationDetail = gtnCalculationService.getReportGroupAutomationDetailList(job.getProjectId(), reportGroupId);
+		for (ReportGroupAutomationDetailDto report : automationDetail) {
+			if (StringUtils.isNotBlank(report.getDiskFormat())) {
+				clientDiskFromat = report.getDiskFormat();
+				diskFormat = diskFormat + " , " + clientDiskFromat;
+			}
+		}
+
+
+		List<ReportGroupAutomationDetailDto> invoiceGroupReports = new LinkedList<ReportGroupAutomationDetailDto>();
+		int groupCopies = automationDetail.get(0).getIsGroupInvoiceCopies();
+		InvoiceGroupDto invoiceGroup = gtnCalculationService.getInvoiceGroupById(job.getInvoiceGroupId());
+		// Iterate through all reports
+		for (ReportGroupAutomationDetailDto report : automationDetail) {
+			if ((invoiceGroup.getIsFinalized() == 0 && report.getIsEditCopies() == 1)
+					|| (invoiceGroup.getIsFinalized() == 1 && report.getIsInvoiceCopies() == 1)
+					|| (report.getIsCheck() == 1 && invoiceGroup.getIsCheckNumbersAssigned() == 1)) {
+				invoiceGroupReports.add(report);
+			}
+		}
+		ReportGroupAutomationDetailDto report = new ReportGroupAutomationDetailDto();
+
+		for (ReportGroupAutomationDetailDto invoiceGroupReport : invoiceGroupReports) {
+			report = invoiceGroupReport;
+			if (report.getIsCheck() == 1) {
+				try {
+					if (report.getReportName().equalsIgnoreCase("Payroll Check Generic - Static Pay Period")) {
+						parameters.put("pReportId", "1");
+					} else if (report.getReportName().equalsIgnoreCase("Payroll Check Generic -Semi-monthly")) {
+						parameters.put("pReportId", "2");
+					} else if (report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly")) {
+						parameters.put("pReportId", "3");
+					} else if (report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Mon-Sun)")) {
+						parameters.put("pReportId", "4");
+					} else if (report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly2")) {
+						parameters.put("pReportId", "5");
+					} else if (report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly (Sat-Fri)")) {
+						parameters.put("pReportId", "6");
+					} else if (report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly (Thurs-Wed)")) {
+						parameters.put("pReportId", "7");
+					} else if (report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly (Mon-Sun)")) {
+						parameters.put("pReportId", "8");
+					} else if (report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Thurs-Wed)")) {
+						parameters.put("pReportId", "9");
+					} else if (report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly2 (Mon-Sun)")) {
+						parameters.put("pReportId", "10");
+					} else if (report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Sat-Fri)")) {
+						parameters.put("pReportId", "11");
+					} else if (report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Tues-Mon)")) {
+						parameters.put("pReportId", "13");
+					}
+				} catch (Exception e) {
+					logger.info(e.getLocalizedMessage());
+					commonDao.saveAPILog("exportReportToEmail","InvoiceGroupReport",preInvoiceAudit.getInvoiceGroupId()+" : Report generation failed"+ExceptionUtils.getStackTrace(e),preInvoiceAudit.getUpdateUser()+"");
+					continue;
+				}
+			}
+		}
+		Client client = getEntityById(Client.class, job.getClientId());
+		Project project = getEntityById(Project.class, job.getProjectId());
+		String collatedName = ReportUtil.getCollatedNameNew(client.getClientName(), project.getProjectName(), job.getInvoiceList(), false, job.getBatchList(), job.getInvoiceGroupId());
+		parameters.put("pInvoiceGroup_to", job.getInvoiceNumber() + EMPTY_STRING);
+		parameters.put("pInvoiceGroup_from", job.getInvoiceNumber() + EMPTY_STRING);
+		parameters.put("eorExportDir", exportDirectory);
+		parameters.put("reportName", collatedName);
+		parameters.put("pInvoice_to", job.getInvoiceNumber() + EMPTY_STRING);
+		parameters.put("fileExt", "pdf");
+		parameters.put("isCrystal", "0");
+		parameters.put("pPrintParams", "false");
+		parameters.put("pUserId", job.getUserId() + EMPTY_STRING);
+		parameters.put("pdfOnly", "1");
+		parameters.put("pIsGTN", "true");
+		parameters.put("pInvoice_from", job.getInvoiceNumber() + EMPTY_STRING);
+		parameters.put("pShowReissueDetail", "true");
+		parameters.put("reportSubmitType", "Automatic");
+		ReportComboDto clientDiskReport = submitReportDao.getReportByDiskFormat(clientDiskFromat);
+		List<ReportParamsDto> ReportParamsDtos = this.getSubmitReportParams(clientDiskReport.getReportName());
+		int reportId = 0;
+
+		if (ReportParamsDtos != null && !ReportParamsDtos.isEmpty()) {
+			reportId = ReportParamsDtos.get(0).getReportId();
+		}
+		parameters.put("reportId", reportId + EMPTY_STRING);
+		//parameters.put("reportAuditId", report.getReportName()); //TO-Do // get reportAudit Id
+		parameters.put("reportGroupId", reportGroupId + EMPTY_STRING);
+		parameters.put("idCrystal", "0");
+		parameters.put("peor", job.getEorId() + EMPTY_STRING);
+		parameters.put("pAggregateBy", null);
+		parameters.put("userViewable", "0");
+		parameters.put("pInvoiceGroup_to", job.getInvoiceGroupId() + EMPTY_STRING);
+		parameters.put("uniqFilename", collatedName);
+		parameters.put("idProject", job.getProjectId() + EMPTY_STRING);
+		parameters.put("pIsGtnProcess", "true");
+		parameters.put("idInvoiceGroup", job.getInvoiceGroupId() + EMPTY_STRING);
+		parameters.put("pShowAdjustment", "true");
+
+		this.buildExportClientDiskReport(invoiceGroup, clientDiskFromat, exportDirectory, preInvoiceAudit, parameters);
+	}
+
+	@Override
+	public void buildExportClientDiskReport(InvoiceGroupDto invoiceGroup, String clientDiskFromat, String exportDirectory, PreInvoiceAuditDto preInvoiceAudit, Map<String, String> parameters) throws Exception {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		List<String> invoiceList  = submitReportDao.getInvoiceNumberByIg(invoiceGroup.getInvoiceGroupId());
+		ReportComboDto clientDiskReport = submitReportDao.getReportByDiskFormat(clientDiskFromat);
+		if (clientDiskReport != null) {
+			commonDao.saveAPILog(methodName,"SubmitReportServiceImpl", "Client Disk Report with Format : "+clientDiskReport.getReportFormats() , clientDiskReport.getUserId());
+			File eorExportDir = new File(exportDirectory);
+			File baseDir;
+			baseDir = new File(eorExportDir,clientDiskReport.getExportDirectory());
+			clientDiskReport.setDiskExport(true);
+			for (String invoiceNumber : invoiceList) {
+				parameters.put("pInvoice_from", invoiceNumber);
+				parameters.put("pInvoice_to", invoiceNumber);
+				parameters.put("reportFormat", clientDiskReport.getReportFormats());
+				parameters.put("pRptFmt", clientDiskReport.getReportFormats());
+				commonDao.saveAPILog(methodName,"SubmitReportServiceImpl", "Entered into buildStoredProcedureReport : "+invoiceGroup.getInvoiceGroupId() , preInvoiceAudit.getUserId());
+				buildStoredProcedureReport(parameters, clientDiskReport, baseDir, exportDirectory, true);
+			}
+		} else {
+			commonDao.saveAPILog(methodName,"SubmitReportServiceImpl", "Client Disk Report not found for Client Disk Fromat : "+clientDiskFromat,preInvoiceAudit.getUserId());
+		}
 	}
 }
