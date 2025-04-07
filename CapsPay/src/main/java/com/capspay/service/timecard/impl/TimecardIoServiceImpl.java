@@ -14,7 +14,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -860,15 +859,6 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				if (expense.getPayTypeId() == null || expense.getProjectLocationId() == 0) {
 					expense.setPayTypeId(null);
 				}
-				ObjectMapper mapper = new ObjectMapper();
-				List<String> workDays = new ArrayList<String>();
-				crewTimecardDto.getTimecardDayList()
-						.stream()
-						.filter(t -> t.getTimecardDayId() != null && t.getTimecardDayId() > 0 && t.getTimecardHeaderId()!=null && t.getTimecardHeaderId()>0)
-						.map(CrewTimecardDayDto::getGridDate)
-						.forEach(workDays::add);
-				String rentalDays = mapper.writeValueAsString(workDays);
-				expense.setRentalDays(rentalDays);
 				expense = expenseDao.saveOrUpdateExpense(expense);
 				expenseDto.setTimecardExpenseId(expense.getTimecardExpenseId());
 				if(isNewTimeCard) {

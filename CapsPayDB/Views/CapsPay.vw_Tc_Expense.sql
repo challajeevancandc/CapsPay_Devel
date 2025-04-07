@@ -58,7 +58,6 @@ SELECT
 ,ISNULL(tce.is_worked_hours,0) AS is_worked_hours    
 ,tce.project_employee_expense_id  
 ,tce.Is_Nondiscretionary
-,tce.Rental_Days
 FROM capspay.Tc_Expense  AS tce WITH (NOLOCK)    
 JOIN CapsPay.Tc_Timecard_Header AS tch WITH (NOLOCK)    
 ON tch.Timecard_Header_Id = tce.Timecard_Header_Id    
