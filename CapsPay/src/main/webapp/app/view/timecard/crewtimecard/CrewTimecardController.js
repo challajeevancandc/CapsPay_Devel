@@ -5863,13 +5863,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				var timecardDayRecord = timecardDayDataList.getAt(i);
 				if ((timecardDayRecord.get('workStatusDescription')  && timecardDayRecord.get('workStatusDescription').length > 0)
 					|| (timecardDayRecord.get('timeOut') != null && timecardDayRecord.get('timeOut') != "" && me.getFloatValue(timecardDayRecord.get('timeOut')) != 0)) {
-					var gridDate =  Ext.Date.parse(timecardDayRecord.get('gridDate'), 'Y-m-d');
-					var workDate = Ext.Date.format(gridDate, 'm-d-y');
-					workedDates.push(workDate);
+					workedDates.push(timecardDayRecord.get('gridDate'));
 				}
 			}
 			expenseViewController.workDates = workedDates;
-			expenseViewController.startOfWeek = me.crewTimecardData.startOfWeek;
 			expenseView.show();
 			expenseViewController.timecardHeaderId = me.crewTimecardData.timecardHeaderId;
 			expenseViewController.contractId = me.crewTimecardData.contractId;

@@ -71,12 +71,11 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			me.loadWorkDates(selectedRecord.getData().expenseCode);
 				if(selectedRecord.get('expenseCode') === 'KITN' && selectedRecord.get('rentalDays')){
 					var rentalDays = selectedRecord.get('rentalDays');
+					console.log('Rental Days:', rentalDays);
 					if (rentalDays && typeof rentalDays === 'string') {
 						try {
-
-							var rentalDates = [];
-							rentalDays = rentalDays.replace(/["\[\]]/g, '');
-							rentalDates = rentalDays.split(',');
+							var rentalDates = JSON.parse(rentalDays);
+							console.log('Parsed Dates:', rentalDates);
 							for(var j=0;j<rentalDates.length;j++){
 								var isSelected = me.workDates.includes(rentalDates[j]);
 								if(isSelected){
@@ -86,8 +85,8 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
                                             rentalDates.splice(j,1);
 										}
 									}
+									me.lookupReference('otherDateField').setRawValue(rentalDates[0]);
 								}
-								me.lookupReference('otherDateField').setRawValue(rentalDates[0]);
 							}
 						} catch (e) {
 							console.error('Invalid JSON in rentalDays:', rentalDays);
@@ -259,16 +258,6 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		if(me.lookupReference('saveButton').disabled){
 			me.lookupReference('saveCCButton').enable();
 		}
-		me.lookupReference('otherDateField').hide();
-		me.lookupReference('expenseDateField').show();
-		me.lookupReference('expenseQuantityField').enable();
-		me.lookupReference('date0Name').hide();
-		me.lookupReference('date1Name').hide();
-		me.lookupReference('date2Name').hide();
-		me.lookupReference('date3Name').hide();
-		me.lookupReference('date4Name').hide();
-		me.lookupReference('date5Name').hide();
-		me.lookupReference('date6Name').hide();
 	},
 
 	onSaveBtnClick : function(btn) {
@@ -286,25 +275,18 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 					formFieldValues.workDates.push(me.lookupReference('date' + i + 'Name').getFieldLabel());
 				}
 			}
-			if(me.lookupReference('otherDateField').getRawValue()!='' && me.lookupReference('otherDateField').getRawValue()!=null){
-				formFieldValues.workDates.push(me.lookupReference('otherDateField').getRawValue());
-				formFieldValues.expenseDate= me.lookupReference('otherDateField').getRawValue();
-			}
+			formFieldValues.workDates.push(me.lookupReference('otherDateField').getRawValue());
 			var expenseDays = '';
 			for(var i= 0; i< formFieldValues.workDates.length;i++){
 				expenseDays += formFieldValues.workDates[i] + ',';
 			}
 			formFieldValues.rentalDays=expenseDays;
-			if(me.lookupReference('otherDateField').getRawValue()==null || me.lookupReference('otherDateField').getRawValue()==''){
-				me.lookupReference('expenseQuantityField').setValue(formFieldValues.workDates.length);
-			}
+			me.lookupReference('expenseQuantityField').setValue(formFieldValues.workDates.length);
 			var txtQuantity = me.lookupReference('expenseQuantityField').getValue();
 			var txtRate = me.lookupReference('expenseRateField').getValue();
 			var total = txtQuantity * txtRate;
 			me.lookupReference('expenseTaxableField').setValue(total);
-			if(me.lookupReference('otherDateField').getRawValue()==null || me.lookupReference('otherDateField').getRawValue()==''){
-				me.lookupReference('expenseQuantityField').disable();
-			}
+			me.lookupReference('expenseQuantityField').disable();
 			formFieldValues.expenseRate= txtRate;
 			formFieldValues.expenseTaxable= total;
 			formFieldValues.expenseQuantity= txtQuantity;
@@ -912,15 +894,11 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 	},
 	loadWorkDates: function(expenseCode) {
 		var me = this;
-		if(expenseCode == 'KITN') {
+		if(expenseCode == 'KITN' && me.workDates.length > 0) {
 			me.lookupReference('otherDateField').show();
 			me.lookupReference('expenseDateField').hide();
-			if(me.lookupReference('otherDateField').getRawValue()!=null && me.lookupReference('otherDateField').getRawValue()!=''){
-				me.lookupReference('expenseQuantityField').enable();
-			}else{
-				me.lookupReference('expenseQuantityField').disable();
-			}
-			if(me.workDates.length > 0){
+			me.lookupReference('expenseQuantityField').disable();
+			{
 				if (me.workDates.length == 1) {
 					me.lookupReference('date0Name').setFieldLabel(me.workDates[0]);
 					me.lookupReference('date0Name').show();
@@ -954,7 +932,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 					me.lookupReference('date0Name').show();
 					me.lookupReference('date1Name').show();
 					me.lookupReference('date2Name').show();
-					me.lookupReference('date3Name').show();
+					me.lookupReference('dat3Name').show();
 					me.lookupReference('date4Name').show();
 				} else if (me.workDates.length == 6) {
 					me.lookupReference('date0Name').setFieldLabel(me.workDates[0]);
@@ -986,55 +964,10 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 					me.lookupReference('date6Name').show();
 				}
 			}
-
-		}else{
-			me.lookupReference('otherDateField').hide();
-			me.lookupReference('expenseDateField').show();
-			me.lookupReference('expenseQuantityField').enable();
-			me.lookupReference('date0Name').hide();
-			me.lookupReference('date1Name').hide();
-			me.lookupReference('date2Name').hide();
-			me.lookupReference('date3Name').hide();
-			me.lookupReference('date4Name').hide();
-			me.lookupReference('date5Name').hide();
-			me.lookupReference('date6Name').hide();
 		}
 	},
 	onSaveValidateForm : function(btn) {
 		var me = this;
 		return me.onSaveBtnClick(btn);
 	},
-
-	onDateFieldFocus : function () {
-		var me = this;        
-		var dateField = me.lookupReference('otherDateField');
-		dateField.setMinValue(Ext.Date.add(me.startOfWeek, Ext.Date.DAY, -180));
-		dateField.setMaxValue(Ext.Date.add(me.startOfWeek, Ext.Date.DAY, 180));
-	},
-
-	onDateFieldChange : function () {
-		var me = this;
-		var dateField = me.lookupReference('otherDateField');
-		if(dateField.getRawValue() != null && dateField.getRawValue() != ''){
-			me.lookupReference('expenseQuantityField').enable();
-			for (var k = 0; k < me.workDates.length; k++) {
-				var selection = me.lookupReference('date' + k + 'Name').getValue();
-				if (selection) {
-					me.lookupReference('date' + k + 'Name').setRawValue(false);
-				}
-			}
-		}
-	},
-
-	onDateCheckBoxChange : function(){
-		var me = this;
-		for (var x = 0; x < me.workDates.length; x++) {
-			var selection = me.lookupReference('date' + x + 'Name').getValue();
-			if (selection) {
-				me.lookupReference('otherDateField').setValue('');
-				me.lookupReference('expenseDateField').setValue(me.defaultExpenseDate);
-				me.lookupReference('expenseQuantityField').disable();
-			}
-		}
-	}
 });

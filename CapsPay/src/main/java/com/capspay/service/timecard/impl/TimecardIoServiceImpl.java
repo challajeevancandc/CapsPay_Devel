@@ -7,7 +7,6 @@ import static com.capspay.utils.HtgConstants.HTG;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
@@ -861,11 +860,15 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				if (expense.getPayTypeId() == null || expense.getProjectLocationId() == 0) {
 					expense.setPayTypeId(null);
 				}
-				if(expense.getRentalDays()!=null && !expense.getRentalDays().isEmpty()){
-					List<String> dates = Arrays.asList(expense.getRentalDays().split(","));
-					ObjectMapper mapper = new ObjectMapper();
-					expense.setRentalDays(mapper.writeValueAsString(dates));
-				}
+				ObjectMapper mapper = new ObjectMapper();
+				List<String> workDays = new ArrayList<String>();
+				crewTimecardDto.getTimecardDayList()
+						.stream()
+						.filter(t -> t.getTimecardDayId() != null && t.getTimecardDayId() > 0 && t.getTimecardHeaderId()!=null && t.getTimecardHeaderId()>0)
+						.map(CrewTimecardDayDto::getGridDate)
+						.forEach(workDays::add);
+				String rentalDays = mapper.writeValueAsString(workDays);
+				expense.setRentalDays(rentalDays);
 				expense = expenseDao.saveOrUpdateExpense(expense);
 				expenseDto.setTimecardExpenseId(expense.getTimecardExpenseId());
 				if(isNewTimeCard) {

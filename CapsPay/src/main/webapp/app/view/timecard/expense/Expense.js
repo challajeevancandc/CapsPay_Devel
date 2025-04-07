@@ -333,103 +333,78 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 				layout : 'hbox',
 				defaults : {
 					labelSeparator : '',
-					labelWidth: 50,
-					width: 50,
+					labelWidth: 65,
+					width: 60
 				},
 				items : [{
 					xtype : 'checkbox',
 				//	labelAlign : 'left',
-					margin : '3 0 5 0',
+					margin : '0 0 0 0',
 					fieldLabel : 'Date1',
 					reference : 'date0Name',
 					name : 'date1Value',
 					checked : false,
-					hidden: true,
-					listeners: {
-						change: 'onDateCheckBoxChange'
-					}
+					hidden: true
 				}, {
 					xtype : 'checkbox',
 				//	align : 'left',
-					margin : '3 0 5 40',
+					margin : '0 0 0 30',
 					fieldLabel : 'Date2',
 					reference : 'date1Name',
 					name : 'date2Value',
 					checked: false,
-					hidden: true,
-					listeners: {
-						change: 'onDateCheckBoxChange'
-					}
+					hidden: true
 				}, {
 					xtype : 'checkbox',
-					margin : '3 0 5 38',
+					margin : '0 0 0 35',
 					fieldLabel : 'Date3',
 					reference : 'date2Name',
 					name : 'date3Value',
 					checked: false,
-					hidden: true,
-					listeners: {
-						change: 'onDateCheckBoxChange'
-					}
+					hidden: true
 				}, {
 					xtype : 'checkbox',
-					margin : '3 0 5 40',
+					margin : '0 0 0 40',
 					fieldLabel : 'Date4',
 					reference : 'date3Name',
 					name : 'date4Value',
 					checked: false,
-					hidden: true,
-					listeners: {
-						change: 'onDateCheckBoxChange'
-					}
+					hidden: true
 				}, {
 					xtype : 'checkbox',
-					margin : '3 0 5 42',
+					margin : '0 0 0 45',
 					fieldLabel : 'Date5',
 					reference : 'date4Name',
 					name : 'date5Value',
 					checked: false,
-					hidden: true,
-					listeners: {
-						change: 'onDateCheckBoxChange'
-					}
+					hidden: true
 				},{
 					xtype : 'checkbox',
-					margin : '3 0 5 43',
+					margin : '0 0 0 50',
 					fieldLabel : 'Date6',
 					reference : 'date5Name',
 					name : 'date6Value',
 					checked: false,
-					hidden: true,
-					listeners: {
-						change: 'onDateCheckBoxChange'
-					}
+					hidden: true
 				}, {
 					xtype : 'checkbox',
-					margin : '3 0 5 45',
+					margin : '0 0 0 55',
 					fieldLabel : 'Date7',
 					reference : 'date6Name',
 					name : 'date7Value',
 					checked: false,
-					hidden: true,
-					listeners: {
-						change: 'onDateCheckBoxChange'
-					}
+					hidden: true
 				},{
 					xtype : 'datefield',
-					fieldLabel : 'Other Date',
+					fieldLabel : 'Other Dates',
 					reference : 'otherDateField',
 					format : 'Y-m-d',
-					width: 175,
+					width: 180,
 					labelWidth: 70,
-					margin : '3 0 5 40',
+					margin : '0 0 0 40',
 					allowBlank : true,
 					name : 'otherDate',
-					hidden : true,
-					listeners: {
-						focus: 'onDateFieldFocus',
-                        change: 'onDateFieldChange'
-					}
+					hidden : true
 				}]
 		}, {
 			xtype : 'fieldcontainer',
