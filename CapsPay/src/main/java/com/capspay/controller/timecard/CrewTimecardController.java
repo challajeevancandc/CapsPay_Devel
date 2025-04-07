@@ -1,6 +1,9 @@
 package com.capspay.controller.timecard;
 
+import com.capspay.Kafka.service.ActionType;
+import com.capspay.Kafka.service.TimecardEventProducerFPSProxy;
 import com.capspay.dao.common.CommonDao;
+import com.capspay.dto.batch.TimecardEventDto;
 import com.capspay.dto.timecard.*;
 import com.capspay.service.security.UserService;
 import java.math.BigDecimal;
@@ -84,6 +87,9 @@ public class CrewTimecardController extends ErrorHandlingController  {
 	@Autowired
 	private CommonDao commonDao;
 
+	@Autowired
+	TimecardEventProducerFPSProxy timecardEventProducerFPSProxy;
+
 	@RequestMapping(value = "/crewTimecardController/getCrewTimecardHeaderDetail", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	CrewTimecardHeaderDto getCrewTimecardHeaderDetail(@RequestParam Long timecardHeaderId, String timecardType) throws Exception {
@@ -153,16 +159,9 @@ public class CrewTimecardController extends ErrorHandlingController  {
 					}
 				}
 			}
-			Map<String, Object> input = new HashMap<String, Object>();
-			input.put("timecardHeaderId", crewTimecardHeaderDto.getTimecardHeaderId());
-			input.put("action", isFirstCompute ? "Add" : "Update");
-			CompletableFuture.runAsync(() -> {
-				try {
-					payrollModificationsNotifierDao.payrollModificationsNotifier(input);
-				} catch (Exception e) {
-					logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-				}
-			});
+			String action = isFirstCompute ? "Add" : "Update";
+			TimecardEventDto timecardEventDto = new TimecardEventDto(crewTimecardHeaderDto.getTimecardHeaderId());
+			timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.resolve(action));
 
 			isMinWageError = crewTimecardHeaderDto.getIsMinWageError();
 			isExemptWageError = crewTimecardHeaderDto.getIsExemptWageError();

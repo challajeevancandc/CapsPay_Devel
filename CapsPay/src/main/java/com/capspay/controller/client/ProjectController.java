@@ -6,9 +6,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
+import com.capspay.Kafka.service.ActionType;
+import com.capspay.Kafka.service.ProjectEventProducerFPSProxy;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import javax.annotation.Nullable;
 
+import com.capspay.dto.projects.ProjectEventDto;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -79,6 +82,9 @@ public class ProjectController extends ErrorHandlingController {
 
 	@Autowired(required=true)
 	CreateOrgServiceV2 createOrgServiceV2;
+
+	@Autowired
+	ProjectEventProducerFPSProxy projectEventProducerFPSProxy;
 
 	@RequestMapping(value = "/projectController/getProjectHeaderComboList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
@@ -176,18 +182,9 @@ public class ProjectController extends ErrorHandlingController {
 			projectDto = projectService.saveOrUpdateProject(projectDto);
 			Integer projectId = projectDto.getProjectId();
 			if (projectId != null && projectId > 0) {
-				Map<String, Object> input = new HashMap<String, Object>();
-				input.put("project_id", projectId);
-				input.put("action", isNewProject == 0 ? projectDto.getDeleted() == 1 ? "Delete" : "Update" : "Add");
-				input.put("userId", projectDto.getUpdateUser());
-				input.put("externalReferenceId", projectDto.getTenantId());
-				CompletableFuture.runAsync(() -> {
-					try {
-						payrollModificationsNotifierDao.payrollModificationsNotifier(input);
-					} catch (Exception e) {
-						logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-					}
-				});
+				String action = isNewProject == 0 ? projectDto.getDeleted() == 1 ? "Delete" : "Update" : "Add";
+				ProjectEventDto projectEventDto = new ProjectEventDto(projectId);
+				projectEventProducerFPSProxy.sendEvent(projectEventDto, ActionType.resolve(action));
 			}
 			if(projectDto.getDeleted() != 1) {
 				projectDto = projectService.onboardProjectToStudioPlus(projectDto, isNewProject);
