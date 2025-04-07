@@ -615,7 +615,7 @@
 			mincallassign.Is_Deleted = 0
 		  AND (unioncont.contract_id =#{contractId})
 		  AND (un.Union_Local_Id=#{unionLocalId})
-		  AND (sched.Schedule_Id==#{scheduleId})
+		  AND (sched.Schedule_Id=#{scheduleId})
 		  AND (schedocc.Occ_Code is null)
 		  and not exists (select 1 from mincallhoursbyoccupation)
 		union all
