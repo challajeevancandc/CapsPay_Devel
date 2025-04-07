@@ -288,7 +288,6 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			}
 			if(me.lookupReference('otherDateField').getRawValue()!='' && me.lookupReference('otherDateField').getRawValue()!=null){
 				formFieldValues.workDates.push(me.lookupReference('otherDateField').getRawValue());
-				formFieldValues.expenseDate= me.lookupReference('otherDateField').getRawValue();
 			}
 			var expenseDays = '';
 			for(var i= 0; i< formFieldValues.workDates.length;i++){
@@ -1020,21 +1019,63 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			for (var k = 0; k < me.workDates.length; k++) {
 				var selection = me.lookupReference('date' + k + 'Name').getValue();
 				if (selection) {
-					me.lookupReference('date' + k + 'Name').setRawValue(false);
+					me.lookupReference('date' + k + 'Name').setValue(false);
 				}
 			}
 		}
 	},
 
-	onDateCheckBoxChange : function(){
+	onDate0CheckBoxChange : function(){
 		var me = this;
-		for (var x = 0; x < me.workDates.length; x++) {
-			var selection = me.lookupReference('date' + x + 'Name').getValue();
+		var selection = me.lookupReference('date0Name').getValue();
 			if (selection) {
-				me.lookupReference('otherDateField').setValue('');
-				me.lookupReference('expenseDateField').setValue(me.defaultExpenseDate);
-				me.lookupReference('expenseQuantityField').disable();
+					me.lookupReference('otherDateField').setValue('');
 			}
+	},
+	onDate1CheckBoxChange : function(){
+		var me = this;
+		var selection = me.lookupReference('date1Name').getValue();
+		if (selection) {
+			me.lookupReference('otherDateField').setValue('');
+		}
+	},
+	onDate2CheckBoxChange : function(){
+		var me = this;
+		var selection = me.lookupReference('date2Name').getValue();
+		if (selection) {
+			me.lookupReference('otherDateField').setValue('');
+			me.lookupReference('expenseQuantityField').disable();
+		}
+	},
+	onDate3CheckBoxChange : function(){
+		var me = this;
+		var selection = me.lookupReference('date3Name').getValue();
+		if (selection) {
+			me.lookupReference('otherDateField').setValue('');
+			me.lookupReference('expenseQuantityField').disable();
+		}
+	},
+	onDate4CheckBoxChange : function(){
+		var me = this;
+		var selection = me.lookupReference('date4Name').getValue();
+		if (selection) {
+			me.lookupReference('otherDateField').setValue('');
+			me.lookupReference('expenseQuantityField').disable();
+		}
+	},
+	onDate5CheckBoxChange : function(){
+		var me = this;
+		var selection = me.lookupReference('date5Name').getValue();
+		if (selection) {
+			me.lookupReference('otherDateField').setValue('');
+			me.lookupReference('expenseQuantityField').disable();
+		}
+	},onDate6CheckBoxChange : function(){
+		var me = this;
+		var selection = me.lookupReference('date6Name').getValue();
+		if (selection) {
+			me.lookupReference('otherDateField').setValue('');
+			me.lookupReference('expenseQuantityField').disable();
 		}
 	}
 });
