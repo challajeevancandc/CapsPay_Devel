@@ -6143,6 +6143,7 @@ public class ExternalController extends ErrorHandlingController {
         return contractResponse;
     }
 
+
     @PostMapping(value = "/externalController/getProjectDetails", headers = "Accept=application/json")
     public Map<String, Object> getAllProjects(@RequestBody Map<String, Object> requestParams) {
         logger.info("getAllProjects started" + requestParams);
@@ -6366,5 +6367,33 @@ public class ExternalController extends ErrorHandlingController {
             eorResponse.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
         }
         return eorResponse;
+    }
+    @RequestMapping(value = "/externalController/getSearchEmployeeDetailsByParams2", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody
+    Map<String, Object> getSearchEmployeeDetailsByParams2(@RequestBody SearchEmployeeDetailsDto searchEmployeeDetailsDto) throws Exception {
+        logger.info("External controller->getSearchEmployeeDetailsByParams2");
+        Map<String, Object> response = new LinkedHashMap<>();
+        try {
+            List<EorEmployeeDataDto> eorEmployeeDataDtoList = getSearchEmployeeDetailsByParams(searchEmployeeDetailsDto);
+            if (eorEmployeeDataDtoList != null && eorEmployeeDataDtoList.size() == 1) {
+                response.put("isSuccess", 1);
+                response.put("message", "Eor Employee Data retrieved successfully");
+                response.put("eorEmployeeData", eorEmployeeDataDtoList.get(0));
+            } else if (eorEmployeeDataDtoList != null && eorEmployeeDataDtoList.size() > 1) {
+                response.put("isSuccess", 0);
+                response.put("message", "Multiple Eor Employee Data found for this combination");
+                response.put("eorEmployeeData", eorEmployeeDataDtoList);
+            } else {
+                response.put("isSuccess", 0);
+                response.put("message", "No Eor Employee Data found for this combination");
+                response.put("eorEmployeeData", null);
+            }
+        } catch (Exception e) {
+            commonDao.saveAPILog("getSearchEmployeeDetailsByParams2", "Exception", ExceptionUtils.getStackTrace(e), null);
+            response.put("isSuccess", 0);
+            response.put("message", "No Eor Employee Data found for this combination");
+            response.put("eorEmployeeData", null);
+        }
+        return response;
     }
 }
