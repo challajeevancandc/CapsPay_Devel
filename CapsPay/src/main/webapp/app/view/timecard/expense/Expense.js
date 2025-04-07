@@ -346,7 +346,7 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 					checked : false,
 					hidden: true,
 					listeners: {
-						change: 'onDateCheckBoxChange'
+						change: 'onDate0CheckBoxChange'
 					}
 				}, {
 					xtype : 'checkbox',
@@ -358,7 +358,7 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 					checked: false,
 					hidden: true,
 					listeners: {
-						change: 'onDateCheckBoxChange'
+						change: 'onDate1CheckBoxChange'
 					}
 				}, {
 					xtype : 'checkbox',
@@ -369,7 +369,7 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 					checked: false,
 					hidden: true,
 					listeners: {
-						change: 'onDateCheckBoxChange'
+						change: 'onDate2CheckBoxChange'
 					}
 				}, {
 					xtype : 'checkbox',
@@ -380,7 +380,7 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 					checked: false,
 					hidden: true,
 					listeners: {
-						change: 'onDateCheckBoxChange'
+						change: 'onDate3CheckBoxChange'
 					}
 				}, {
 					xtype : 'checkbox',
@@ -391,7 +391,7 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 					checked: false,
 					hidden: true,
 					listeners: {
-						change: 'onDateCheckBoxChange'
+						change: 'onDate4CheckBoxChange'
 					}
 				},{
 					xtype : 'checkbox',
@@ -402,7 +402,7 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 					checked: false,
 					hidden: true,
 					listeners: {
-						change: 'onDateCheckBoxChange'
+						change: 'onDate5CheckBoxChange'
 					}
 				}, {
 					xtype : 'checkbox',
@@ -413,7 +413,7 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 					checked: false,
 					hidden: true,
 					listeners: {
-						change: 'onDateCheckBoxChange'
+						change: 'onDate6CheckBoxChange'
 					}
 				},{
 					xtype : 'datefield',
