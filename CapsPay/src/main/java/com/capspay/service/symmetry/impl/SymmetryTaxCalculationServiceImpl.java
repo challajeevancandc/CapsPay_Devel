@@ -940,10 +940,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 
 	// check for FUTA-BCR - SUPP tax and adjust based on SUTA taxes
 	void adjustForFUTABCRCreditReduction (GtnGrossData gtnData, List<GtnCalculatedTaxData> calculatedTaxes) {
-		List<GtnCalculatedTaxData> calculateOtherStateSuta = calculatedTaxes.stream().filter(tax -> tax.getTaxId().endsWith("-000-0000-SIT-000")).collect(Collectors.toList());
-		for (GtnCalculatedTaxData calculatedTax : calculatedTaxes) {
-			if (calculatedTax.getTaxId().endsWith("-000-0000-ER_SUTA-000")
-					&& (gtnData.getIsNoBillFutaCr() == 0 || gtnData.getIsBilling() == 0)
+		List<GtnCalculatedTaxData> calculateOtherStateSuta = calculatedTaxes.stream().filter(tax -> tax.getTaxId().endsWith("-000-0000-ER_SUTA-000")).collect(Collectors.toList());
+		calculateOtherStateSuta.forEach(calculatedTax -> {
+			if ((gtnData.getIsNoBillFutaCr() == 0 || gtnData.getIsBilling() == 0)
 					&& getRateFcrBCR(gtnData, calculatedTax.getTaxId().substring(0, 2)).compareTo(BigDecimal.ZERO) >= 0) {
 
 				String bcrTaxDesc = gtnData.getApplicableTaxList().get("00-000-0000-ER_FUTA-SUP-BCR") + " - " + calculatedTax.getTaxId().substring(0, 2);
@@ -963,15 +962,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							calculatedTax.getTaxId().substring(0, 2) + "-000-0000", calculatedTax.getTaxGrossWages(), calculatedTax.getTaxGrossSubjectWages(),
 							gtnData.getFutaSubjectWages().subtract(gtnData.getAdditionalBCRSutaWages()), gtnData.getAdditionalFuta(), bcrTaxDesc, EMPTY_STRING, BigDecimal.ZERO, PERCENTAGE_CALCULATION,
 							gtnData.getTimecardHeaderId());
-					calculateOtherStateSuta.forEach(tax -> {
-						if (!(tax.getTaxId().substring(0, 2).equals(calculatedTax.getTaxId().substring(0, 2)))) {
-							gtnData.setAdditionalFuta(gtnData.getFutaSubjectWages().subtract(gtnData.getAdditionalBCRSutaWages()).multiply(getRateFcrBCR(gtnData, tax.getTaxId().substring(0, 2)).setScale(6, RoundingMode.HALF_UP)));
-							addTax(calculatedTaxes, tax.getTaxId().substring(0, 2) + "-000-0000-ER_FUTA-SUP-BCR",
-									tax.getTaxId().substring(0, 2) + "-000-0000", tax.getTaxGrossWages(), tax.getTaxGrossSubjectWages(),
-									gtnData.getFutaSubjectWages().subtract(gtnData.getAdditionalBCRSutaWages()), gtnData.getAdditionalFuta(), gtnData.getApplicableTaxList().get("00-000-0000-ER_FUTA-SUP-BCR") + " - " + tax.getTaxId().substring(0, 2), EMPTY_STRING, BigDecimal.ZERO, PERCENTAGE_CALCULATION,
-									gtnData.getTimecardHeaderId());
-						}
-					});
+
 					gtnData.setAdditionalBCRSutaWages(gtnData.getFutaSubjectWages());
 				} else {
 					// Already Maxed Out
@@ -981,9 +972,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							BigDecimal.ZERO, BigDecimal.ZERO, bcrTaxDesc, EMPTY_STRING, BigDecimal.ZERO, PERCENTAGE_CALCULATION,
 							gtnData.getTimecardHeaderId());
 				}
-				break;
 			}
-		}
+		});
 	}
 
 	private void addTax(List<GtnCalculatedTaxData> caclulatedTaxes, final String taxId, final String taxGeoCode,
