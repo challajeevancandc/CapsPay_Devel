@@ -136,4 +136,8 @@ public enum ParamsEnum {
 	public enum UserParams{
 		clientId,email, userId, source;
 	}
+
+	public enum GetEorIdByClientId{
+		clientId, userId, source;
+	}
 }

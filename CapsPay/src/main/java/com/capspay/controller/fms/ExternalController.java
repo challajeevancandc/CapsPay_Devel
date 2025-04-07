@@ -181,6 +181,7 @@ import com.capspay.utils.ParamsEnum.GetContractUnionListByContractId;
 import com.capspay.utils.ParamsEnum.GetContractUnionScheduleListByContractUnion;
 import com.capspay.utils.ParamsEnum.GetContractUnionScheduleOccupationListByScheduleId;
 import com.capspay.utils.ParamsEnum.GetContractByProjectId;
+import com.capspay.utils.ParamsEnum.GetEorIdByClientId;
 import com.capspay.utils.ResponseList;
 import com.capspay.utils.SourceUtil;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -6402,8 +6403,7 @@ public class ExternalController extends ErrorHandlingController {
     }
 
     @RequestMapping(value = "/externalController/saveOrUpdateEorEmployeeW4State2", method = RequestMethod.POST, headers = "Accept=application/json")
-    public @ResponseBody
-   Map<String,Object> saveOrUpdateEorEmployeeW4State2(@RequestBody List<EorEmployeeW4StateParamDto> eorEmployeeW4StateList) throws Exception {
+    public @ResponseBody Map<String,Object> saveOrUpdateEorEmployeeW4State2(@RequestBody List<EorEmployeeW4StateParamDto> eorEmployeeW4StateList) throws Exception {
         logger.info("External Controller -> saveOrUpdateEorEmployeeW4State2");
         Map<String, Object> response = new LinkedHashMap<>();
         try {
@@ -6427,8 +6427,7 @@ public class ExternalController extends ErrorHandlingController {
     }
 
     @RequestMapping(value = "/externalController/saveOrUpdateEorEmployeeDD2", method = RequestMethod.POST, headers = "Accept=application/json")
-    public @ResponseBody
-    Map<String,Object> saveOrUpdateEorEmployeeDD2(@RequestBody List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto) throws Exception {
+    public @ResponseBody Map<String,Object> saveOrUpdateEorEmployeeDD2(@RequestBody List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto) throws Exception {
         logger.info("External Controller -> saveOrUpdateEorEmployeeDD2");
         Map<String, Object> response = new LinkedHashMap<>();
         try {
@@ -6449,5 +6448,53 @@ public class ExternalController extends ErrorHandlingController {
             response.put("eorEmployeeDDList", null);
         }
         return response;
+    }
+
+    @RequestMapping(value = "/externalController/getEorIdByClientId2", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody Map<String, Object> getEorIdByClientId2(@RequestBody Map<String, Object> eorParams) throws Exception {
+        Map<String, Object> eorResponse = new LinkedHashMap<String, Object>();
+        GetEorIdByClientId[] valEnums = GetEorIdByClientId.values();
+
+        Integer clientId = null;
+        String source = null;
+        Integer userId = null;
+        Integer eorId = null;
+
+        try {
+            validateInputParams(eorParams, valEnums);
+
+            try {
+                source = eorParams.get(GetEorIdByClientId.source.toString()).toString();
+                clientId = ((Integer) eorParams.get(GetEorIdByClientId.clientId.toString()));
+                userId = ((Integer) eorParams.get(GetEorIdByClientId.userId.toString()));
+            } catch (Exception e) {
+                throw new Exception("Invalid request parameters");
+            }
+            if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(clientId) == 0 || CommonUtil.nullCheck(userId) == 0) {
+                throw new Exception("Invalid request parameters");
+            }
+
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid source");
+            }
+
+            if (userService.isExternalUser(userId, null, null) == 1) {
+                throw new Exception("Invalid user");
+            }
+
+            eorId = clientService.getEorIdByClientId(clientId);
+
+            if( CommonUtil.nullCheck(eorId) != 0){
+                eorResponse.put("isSuccess", 1);
+                eorResponse.put("eorId", eorId);
+                eorResponse.put("message", "Eor id retrieved successfully ");
+            } else {
+                throw new Exception("No EOR found for this client");
+            }
+        } catch (Exception e) {
+            eorResponse.put("isSuccess", 0);
+            eorResponse.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+        }
+        return eorResponse;
     }
 }
