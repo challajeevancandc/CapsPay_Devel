@@ -453,7 +453,8 @@ public class GtnController  extends ErrorHandlingController {
 		if(reportName != null && !reportName.isEmpty()) {
 			 report = submitReportService.displayReportNew(null, userId, reportName, response);
 		} else {
-			 report = submitReportService.displayReport(null, userId,null,null,null, response, EMPTY_STRING);
+			 PrintJobDto printJobDto = new PrintJobDto();
+			 report = submitReportService.displayReport(null, userId,null,null,null, response, EMPTY_STRING, printJobDto, false);
 		}
 		if(report.getName().contains("InvalidFile")) {
 			throw new Exception("Invalid Report Name");
@@ -752,7 +753,8 @@ public class GtnController  extends ErrorHandlingController {
 			job.setPrintType(PrintType.REPORT);
 			
 			Map<String, Object> map = submitReportService.getReportAuditIdByFuzzyNameForInvoice(job.getInvoiceList(), job.getBatchList(), (int)job.getInvoiceGroupId(),job.getInvoiceRptName());
-				File reportFile = submitReportService.displayReport(map.get("REPORT_NAME").toString(), job.getUserId(),null,null,null, response, EMPTY_STRING);
+			    PrintJobDto printJobDto = new PrintJobDto();
+				File reportFile = submitReportService.displayReport(map.get("REPORT_NAME").toString(), job.getUserId(),null,null,null, response, EMPTY_STRING, printJobDto, false);
 				logger.info("Report file name :::::::::::   " + reportFile.getName());
 
 				if (reportFile != null && reportFile.canRead()) {

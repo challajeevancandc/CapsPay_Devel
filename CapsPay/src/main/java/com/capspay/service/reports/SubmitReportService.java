@@ -7,6 +7,7 @@ import java.util.Map;
 import javax.servlet.http.HttpServletResponse;
 
 import com.capspay.dto.combo.ReportComboDto;
+import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.reports.ParamsComboDto;
@@ -25,7 +26,7 @@ public interface SubmitReportService {
 
 	Map<String, String> buildReport(Map<String, String> parameters) throws Exception;
 
-	File displayReport(String tcReportName, Integer userId,Long invoiceNumber,String requestFrom,Long eorId, HttpServletResponse response,String rptExt);
+	File displayReport(String tcReportName, Integer userId,Long invoiceNumber,String requestFrom,Long eorId, HttpServletResponse response,String rptExt, PrintJobDto job, boolean fromPayroll);
 	
 	File displaySubmitReport(String tcReportName, Integer auditReportId, Integer userId, HttpServletResponse response);
 
@@ -103,5 +104,7 @@ public interface SubmitReportService {
 	List<Map<String, String>> getCheckNumbersBasedOnParams(String sscn, String startDate, String endDate) throws Exception;
 
 	String isDiskFormatAvailable(final Integer clientId,final Integer projectId);
+
+	void buildExportClientDiskReport(InvoiceGroupDto invoiceGroup, String clientDiskFromat, String exportDirectory, PreInvoiceAuditDto preInvoiceAudit, Map<String, String> parameters) throws Exception;
 
 }

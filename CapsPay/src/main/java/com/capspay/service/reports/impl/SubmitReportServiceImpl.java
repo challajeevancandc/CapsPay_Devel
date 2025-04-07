@@ -46,6 +46,8 @@ import javax.naming.InitialContext;
 import javax.servlet.http.HttpServletResponse;
 import javax.sql.DataSource;
 
+import com.capspay.model.client.Client;
+import com.capspay.model.client.Project;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
@@ -1809,7 +1811,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 
 	@Override
-	public File displayReport(String reportName, Integer userId,Long invoiceNumber ,String requestFrom,Long eorId,HttpServletResponse response,String rptExt) {
+	public File displayReport(String reportName, Integer userId,Long invoiceNumber ,String requestFrom,Long eorId,HttpServletResponse response,String rptExt, PrintJobDto job,boolean fromPayroll) {
 		logger.info("SubmitReportServiceImpl -> displayReport" + reportName);
 		Deque<ReportEvent> reportEvents = new ArrayDeque<ReportEvent>();
 		SubmitReportAuditDto auditRow = new SubmitReportAuditDto();
@@ -1864,13 +1866,17 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					}
 					response.setHeader("Content-Disposition", contentDisposition + "; filename=\"" + auditRow.getFileName() + ApplicationConstants.STR_PERIOD + fileExt + "\"");
 				} else {
-					// File not found
-					response.setContentType("application/text");
-					response.setHeader("Content-Disposition", "inline; filename=\"error.pdf\"");
-					resultFile=new File("InvalidFile");
-					ReportEvent reportError = new ReportEvent("'" + inputFilename + "' Invalid FileName/Path", new DateTime(), new DateTime());
-					reportEvents.add(reportError);
-						}
+					if (fromPayroll) {
+						this.uploadFiletoClientdisk(job);
+					} else {
+						// File not found
+						response.setContentType("application/text");
+						response.setHeader("Content-Disposition", "inline; filename=\"error.pdf\"");
+						resultFile = new File("InvalidFile");
+						ReportEvent reportError = new ReportEvent("'" + inputFilename + "' Invalid FileName/Path", new DateTime(), new DateTime());
+						reportEvents.add(reportError);
+					}
+				}
 			}
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
@@ -2596,25 +2602,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						try {
 							// Client disk export 
 							if (StringUtils.isNotBlank(clientDiskFromat) && invoiceGroup.getIsFinalized() == 1 && invoiceGroup.getIsCheckNumbersAssigned() == 1) {
-								List<String> invoiceList  = submitReportDao.getInvoiceNumberByIg(invoiceGroup.getInvoiceGroupId());
-								ReportComboDto clientDiskReport = submitReportDao.getReportByDiskFormat(clientDiskFromat);
-								if(clientDiskReport != null){
-									commonDao.saveAPILog(methodName,"SubmitReportServiceImpl", "Client Disk Report with Format : "+clientDiskReport.getReportFormats() , clientDiskReport.getUserId());
-									File eorExportDir = new File(exportDirectory);
-									File baseDir;
-									baseDir = new File(eorExportDir,clientDiskReport.getExportDirectory());
-									clientDiskReport.setDiskExport(true);
-									for (String invoiceNumber : invoiceList) {
-										parameters.put("pInvoice_from", invoiceNumber);
-										parameters.put("pInvoice_to", invoiceNumber);
-										parameters.put("reportFormat", clientDiskReport.getReportFormats());
-										parameters.put("pRptFmt", clientDiskReport.getReportFormats());
-										commonDao.saveAPILog(methodName,"SubmitReportServiceImpl", "Entered into buildStoredProcedureReport : "+invoiceGroupId , preInvoiceAudit.getUserId());
-										buildStoredProcedureReport(parameters, clientDiskReport, baseDir, exportDirectory, true);
-									}
-								}else{
-									commonDao.saveAPILog(methodName,"SubmitReportServiceImpl", "Client Disk Report not found for Client Disk Fromat : "+clientDiskFromat,preInvoiceAudit.getUserId());
-								}
+								this.buildExportClientDiskReport(invoiceGroup, clientDiskFromat, exportDirectory, preInvoiceAudit, parameters);
 							}
 						} catch (Exception e) {
 							commonDao.saveAPILog(methodName,"SubmitReportServiceImpl", "Exception Occurred : "+"for this invoice group Id"+invoiceGroupId +ExceptionUtils.getStackTrace(e), preInvoiceAudit.getUserId());
@@ -2632,7 +2620,30 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		return preInvoiceAudit;
 	}
-	
+
+	@Override
+	public void buildExportClientDiskReport(InvoiceGroupDto invoiceGroup, String clientDiskFromat, String exportDirectory, PreInvoiceAuditDto preInvoiceAudit, Map<String, String> parameters) throws Exception {
+		String methodName = new Throwable().getStackTrace()[0].getMethodName();
+		List<String> invoiceList  = submitReportDao.getInvoiceNumberByIg(invoiceGroup.getInvoiceGroupId());
+		ReportComboDto clientDiskReport = submitReportDao.getReportByDiskFormat(clientDiskFromat);
+		if (clientDiskReport != null) {
+			commonDao.saveAPILog(methodName,"SubmitReportServiceImpl", "Client Disk Report with Format : "+clientDiskReport.getReportFormats() , clientDiskReport.getUserId());
+			File eorExportDir = new File(exportDirectory);
+			File baseDir;
+			baseDir = new File(eorExportDir,clientDiskReport.getExportDirectory());
+			clientDiskReport.setDiskExport(true);
+			for (String invoiceNumber : invoiceList) {
+				parameters.put("pInvoice_from", invoiceNumber);
+				parameters.put("pInvoice_to", invoiceNumber);
+				parameters.put("reportFormat", clientDiskReport.getReportFormats());
+				parameters.put("pRptFmt", clientDiskReport.getReportFormats());
+				commonDao.saveAPILog(methodName,"SubmitReportServiceImpl", "Entered into buildStoredProcedureReport : "+invoiceGroup.getInvoiceGroupId() , preInvoiceAudit.getUserId());
+				buildStoredProcedureReport(parameters, clientDiskReport, baseDir, exportDirectory, true);
+			}
+		} else {
+			commonDao.saveAPILog(methodName,"SubmitReportServiceImpl", "Client Disk Report not found for Client Disk Fromat : "+clientDiskFromat,preInvoiceAudit.getUserId());
+		}
+	}
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW, timeout = 1200)
 	public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInvoiceAudit, boolean isAutomated) throws Exception {
@@ -3708,7 +3719,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 
 			if (map != null && !map.isEmpty()) {
-				File reportFile = displayReport(map.get("REPORT_NAME").toString(), job.getUserId(), job.getInvoiceNumber(), job.getRequestFrom(), job.getEorId(), response, rptExt);
+				File reportFile = displayReport(map.get("REPORT_NAME").toString(), job.getUserId(), job.getInvoiceNumber(), job.getRequestFrom(), job.getEorId(), response, rptExt, job, true);
 				if("InvalidFile".equals(reportFile.getName())){
 					invalidInvoices.add(job.getInvoiceNumber());
 					continue;
@@ -3823,8 +3834,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 
 			if (map != null && !map.isEmpty()) {
-
-				File reportFile = displayReport(map.get("REPORT_NAME").toString(), job.getUserId(), job.getInvoiceNumber(), job.getRequestFrom(), job.getEorId(), response, rptExt);
+				File reportFile = displayReport(map.get("REPORT_NAME").toString(), job.getUserId(), job.getInvoiceNumber(), job.getRequestFrom(), job.getEorId(), response, rptExt, job, true);
 				if("InvalidFile".equals(reportFile.getName())){
 					invalidInvoices.add(job.getInvoiceNumber());
 					continue;
@@ -3843,7 +3853,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						clientBatchEntryAuditReportFile = new File(clientBatchEntry);
 						batchAuditReportFile = new File(batchAudit);
 					}
-
 				}
 
 				logger.info("Report file name :::::::::::   " + reportFile.getName());
@@ -3892,6 +3901,121 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		if(!invalidInvoices.isEmpty()){
 			throw new Exception("The report for the following invoices is not available in the ClientDisk folder Please regenerate:\n " +invalidInvoices.stream().map(String::valueOf).collect(Collectors.joining("\n")));
 		}
+	}
+
+	void uploadFiletoClientdisk(PrintJobDto job) throws Exception {
+		Integer reportGroupId = null;
+		String clientDiskFromat= null;
+		String errorMessage = null;
+		String diskFormat = "";
+		String exportDirectory = null;
+		Map<String, String> parameters = new HashMap<String, String>();
+		PreInvoiceAuditDto preInvoiceAudit = new PreInvoiceAuditDto();
+		preInvoiceAudit.setUserId(job.getUserId()+"");
+		exportDirectory = eorDao.getExportDirectoryForEor((int) job.getEorId());
+		List<Integer> reportGroupIdList = gtnCalculationService.getReportGroupByInvoiceGroupId(job.getInvoiceGroupId());
+		if (reportGroupIdList != null && !reportGroupIdList.isEmpty()) {
+			if (reportGroupIdList.size() == 1) {
+				reportGroupId = reportGroupIdList.get(0);
+			}
+		}
+		List<ReportGroupAutomationDetailDto> automationDetail = gtnCalculationService.getReportGroupAutomationDetailList(job.getProjectId(), reportGroupId);
+		for (ReportGroupAutomationDetailDto report : automationDetail) {
+			if (StringUtils.isNotBlank(report.getDiskFormat())) {
+				clientDiskFromat = report.getDiskFormat();
+				diskFormat = diskFormat + " , " + clientDiskFromat;
+			}
+		}
+
+
+		List<ReportGroupAutomationDetailDto> invoiceGroupReports = new LinkedList<ReportGroupAutomationDetailDto>();
+		int groupCopies = automationDetail.get(0).getIsGroupInvoiceCopies();
+		InvoiceGroupDto invoiceGroup = gtnCalculationService.getInvoiceGroupById(job.getInvoiceGroupId());
+		// Iterate through all reports
+		for (ReportGroupAutomationDetailDto report : automationDetail) {
+			if ((invoiceGroup.getIsFinalized() == 0 && report.getIsEditCopies() == 1)
+					|| (invoiceGroup.getIsFinalized() == 1 && report.getIsInvoiceCopies() == 1)
+					|| (report.getIsCheck() == 1 && invoiceGroup.getIsCheckNumbersAssigned() == 1)) {
+				invoiceGroupReports.add(report);
+			}
+		}
+		ReportGroupAutomationDetailDto report = new ReportGroupAutomationDetailDto();
+
+		for (ReportGroupAutomationDetailDto invoiceGroupReport : invoiceGroupReports) {
+			report = invoiceGroupReport;
+			if (report.getIsCheck() == 1) {
+				try {
+					if (report.getReportName().equalsIgnoreCase("Payroll Check Generic - Static Pay Period")) {
+						parameters.put("pReportId", "1");
+					} else if (report.getReportName().equalsIgnoreCase("Payroll Check Generic -Semi-monthly")) {
+						parameters.put("pReportId", "2");
+					} else if (report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly")) {
+						parameters.put("pReportId", "3");
+					} else if (report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Mon-Sun)")) {
+						parameters.put("pReportId", "4");
+					} else if (report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly2")) {
+						parameters.put("pReportId", "5");
+					} else if (report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly (Sat-Fri)")) {
+						parameters.put("pReportId", "6");
+					} else if (report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly (Thurs-Wed)")) {
+						parameters.put("pReportId", "7");
+					} else if (report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly (Mon-Sun)")) {
+						parameters.put("pReportId", "8");
+					} else if (report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Thurs-Wed)")) {
+						parameters.put("pReportId", "9");
+					} else if (report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly2 (Mon-Sun)")) {
+						parameters.put("pReportId", "10");
+					} else if (report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Sat-Fri)")) {
+						parameters.put("pReportId", "11");
+					} else if (report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Tues-Mon)")) {
+						parameters.put("pReportId", "13");
+					}
+				} catch (Exception e) {
+					logger.info(e.getLocalizedMessage());
+					commonDao.saveAPILog("exportReportToEmail","InvoiceGroupReport",preInvoiceAudit.getInvoiceGroupId()+" : Report generation failed"+ExceptionUtils.getStackTrace(e),preInvoiceAudit.getUpdateUser()+"");
+					continue;
+				}
+			}
+		}
+		Client client = getEntityById(Client.class, job.getClientId());
+		Project project = getEntityById(Project.class, job.getProjectId());
+		String collatedName = ReportUtil.getCollatedNameNew(client.getClientName(), project.getProjectName(), job.getInvoiceList(), false, job.getBatchList(), job.getInvoiceGroupId());
+		parameters.put("pInvoiceGroup_to", job.getInvoiceNumber() + EMPTY_STRING);
+		parameters.put("pInvoiceGroup_from", job.getInvoiceNumber() + EMPTY_STRING);
+		parameters.put("eorExportDir", exportDirectory);
+		parameters.put("reportName", collatedName);
+		parameters.put("pInvoice_to", job.getInvoiceNumber() + EMPTY_STRING);
+		parameters.put("fileExt", "pdf");
+		parameters.put("isCrystal", "0");
+		parameters.put("pPrintParams", "false");
+		parameters.put("pUserId", job.getUserId() + EMPTY_STRING);
+		parameters.put("pdfOnly", "1");
+		parameters.put("pIsGTN", "true");
+		parameters.put("pInvoice_from", job.getInvoiceNumber() + EMPTY_STRING);
+		parameters.put("pShowReissueDetail", "true");
+		parameters.put("reportSubmitType", "Automatic");
+		ReportComboDto clientDiskReport = submitReportDao.getReportByDiskFormat(clientDiskFromat);
+		List<ReportParamsDto> ReportParamsDtos = this.getSubmitReportParams(clientDiskReport.getReportName());
+		int reportId = 0;
+
+		if (ReportParamsDtos != null && !ReportParamsDtos.isEmpty()) {
+			reportId = ReportParamsDtos.get(0).getReportId();
+		}
+		parameters.put("reportId", reportId + EMPTY_STRING);
+		//parameters.put("reportAuditId", report.getReportName()); //TO-Do // get reportAudit Id
+		parameters.put("reportGroupId", reportGroupId + EMPTY_STRING);
+		parameters.put("idCrystal", "0");
+		parameters.put("peor", job.getEorId() + EMPTY_STRING);
+		parameters.put("pAggregateBy", null);
+		parameters.put("userViewable", "0");
+		parameters.put("pInvoiceGroup_to", job.getInvoiceGroupId() + EMPTY_STRING);
+		parameters.put("uniqFilename", collatedName);
+		parameters.put("idProject", job.getProjectId() + EMPTY_STRING);
+		parameters.put("pIsGtnProcess", "true");
+		parameters.put("idInvoiceGroup", job.getInvoiceGroupId() + EMPTY_STRING);
+		parameters.put("pShowAdjustment", "true");
+
+		this.buildExportClientDiskReport(invoiceGroup, clientDiskFromat, exportDirectory, preInvoiceAudit, parameters);
 	}
 	
 	Map<String,String> buildSagXmlFile(Map<String, String> paramsCopy, ReportComboDto report, File baseDir, String eorExportDir, boolean useOutPath) throws Exception {
@@ -4185,7 +4309,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					rptExt = isDiskFormatAvailable(printJobDto.getClientId(),printJobDto.getProjectId());
 					resultFile = new File(environment.getProperty("MOUNT_PATH") + (printJobDto.getEorId() ==1? "caps":"pai")+"/CLIENTDISK", printJobDto.getInvoiceNumber() + "."+rptExt);
 					if(!resultFile.exists()){
-						invalidInvoices.add(printJobDto.getInvoiceNumber());
+						this.uploadFiletoClientdisk(printJobDto);
+						//invalidInvoices.add(prin	tJobDto.getInvoiceNumber());
 					}
 				} else {
 					resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), reportName + ".pdf");

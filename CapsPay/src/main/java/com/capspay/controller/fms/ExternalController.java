@@ -69,6 +69,7 @@ import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.eor.W4FormDto;
 import com.capspay.dto.eor.W9FormDto;
 import com.capspay.dto.gtn.GtnInvoiceGroupTotalsDto;
+import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.projects.BatchDto;
 import com.capspay.dto.projects.CoordinatorDto;
 import com.capspay.dto.projects.LocationDto;
@@ -4491,8 +4492,8 @@ public class ExternalController extends ErrorHandlingController {
             parameters.put("reportName", rptName);
             logger.info(" Parameters : " + parameters);
             Map<String, String> results = timecardService.generateBatchEntryAuditReport(parameters);
-
-            File report = submitReportService.displayReport(results.get("reportName"), updateUser,null,null,null, responses, EMPTY_STRING);
+            PrintJobDto printJobDto = new PrintJobDto();
+            File report = submitReportService.displayReport(results.get("reportName"), updateUser,null,null,null, responses, EMPTY_STRING, printJobDto, false);
             path = report.getPath();
             reportName = report.getName();
             ObjectMetadata metadata = new ObjectMetadata();
@@ -4572,7 +4573,8 @@ public class ExternalController extends ErrorHandlingController {
             requestParams.put("only_having_notes", "0");
             requestParams.put("reportName", ApplicationConstants.tcReportName);
             Map<String, String> results = timecardService.generateTcReport(requestParams);
-            File report = submitReportService.displayReport(results.get("reportName"), updateUser,null,null,null, responses, EMPTY_STRING);
+            PrintJobDto printJobDto = new PrintJobDto();
+            File report = submitReportService.displayReport(results.get("reportName"), updateUser,null,null,null, responses, EMPTY_STRING, printJobDto, false);
             path = report.getPath();
             reportName = report.getName();
             ObjectMetadata metadata = new ObjectMetadata();
@@ -4655,7 +4657,8 @@ public class ExternalController extends ErrorHandlingController {
                     requestParams.put("only_having_notes", "0");
                     requestParams.put("reportName", ApplicationConstants.tcReportName);
                     Map<String, String> results = timecardService.generateTcReport(requestParams);
-                    File report = submitReportService.displayReport(results.get("reportName"), userId, null,null,null,responses, EMPTY_STRING);
+                    PrintJobDto printJobDto = new PrintJobDto();
+                    File report = submitReportService.displayReport(results.get("reportName"), userId, null,null,null,responses, EMPTY_STRING, printJobDto, false);
                     if (report != null){
                         path = report.getPath();
                         reportName = report.getName();
