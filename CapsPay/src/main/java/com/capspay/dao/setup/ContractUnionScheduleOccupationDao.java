@@ -27,4 +27,5 @@ public interface ContractUnionScheduleOccupationDao {
 
 	List<TimecardOccupationComboDto> getJobTitlesByParams(Integer clientId, Integer projectId, String unionId, Integer locationId, String contractType, Integer isHRCSchedules);
 
+	List<ContractUnionScheduleOccupationComboDto> getContractUnionScheduleOccupationListByScheduleId(Integer contractUnionScheduleId, String occupationCode) throws Exception;
 }
