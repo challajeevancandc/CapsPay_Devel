@@ -143,6 +143,7 @@ import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.FileStatusEnum;
+import com.capspay.utils.ParamsEnum;
 import com.capspay.utils.ParamsEnum.GetEmployeeDetailsById;
 import com.capspay.utils.ParamsEnum.ClientParams;
 import com.capspay.utils.ParamsEnum.ProjectParams;
@@ -6139,6 +6140,57 @@ public class ExternalController extends ErrorHandlingController {
             contractResponse.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
         }
         return contractResponse;
+    }
+
+    @PostMapping(value = "/externalController/getProjectDetails", headers = "Accept=application/json")
+    public Map<String, Object> getAllProjects(@RequestBody Map<String, Object> requestParams) {
+        logger.info("getAllProjects started" + requestParams);
+        Map<String, Object> responseParams = new LinkedHashMap<>();
+        try {
+            //validate the input params
+            ProjectParams[] validParams = ProjectParams.values();
+            validateInputParams(requestParams, validParams);
+            String source = null,producerNumber= null,prodCoNumber = null;
+            Integer updateUser = null,clientId = null;
+            try {
+                clientId = requestParams.get(ProjectParams.clientId.toString())==null?null:Integer.valueOf(requestParams.get(ProjectParams.clientId.toString()).toString());
+                prodCoNumber =requestParams.get(ProjectParams.prodCoNumber.toString())==null?null: requestParams.get(ProjectParams.prodCoNumber.toString()).toString();
+                producerNumber =requestParams.get(ProjectParams.producerNumber.toString())==null?null: requestParams.get(ProjectParams.producerNumber.toString()).toString();
+                source = requestParams.get(ParamsEnum.PaymentTypeParams.source.toString()).toString();
+                updateUser = Integer.valueOf(requestParams.get(ParamsEnum.PaymentTypeParams.userId.toString()).toString());
+            } catch (Exception e) {
+                throw CommonUtil.invalidParams;
+            }
+            if ((CommonUtil.nullCheck(clientId) == 0 && (prodCoNumber==null || prodCoNumber.isEmpty()) && (producerNumber==null || producerNumber.isEmpty())) || CommonUtil.nullCheck(updateUser) == 0 || (source == null || source.isEmpty())) {
+                throw CommonUtil.invalidParams;
+            }
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid Source");
+            }
+
+            if (userService.isExternalUser(updateUser, null, null) == 1) {
+                throw new Exception("Invalid User");
+            }
+            //get All payment types
+            List<Map<String, Object>> responseList = projectService.getAllProjects(clientId,producerNumber,prodCoNumber);
+            if (responseList == null || responseList.isEmpty()) {
+                responseParams.put("isSuccess", 0);
+                responseParams.put("message", "No Project found");
+                responseParams.put("projectList", null);
+            } else {
+                responseParams.put("isSuccess", 1);
+                responseParams.put("message", "Project retrieved successfully");
+                responseParams.put("projectList", responseList);
+            }
+        } catch (Exception e) {
+            commonDao.saveAPILog("getAllProjects", "Exception", ExceptionUtils.getStackTrace(e), requestParams.get("userId") + "");
+            Map<String, Object> response = new HashMap<>();
+            response.put("isSuccess", 0);
+            response.put("message", e.getMessage() == null ? "No Project found" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+            responseParams.put("projectList", null);
+            return response;
+        }
+        return responseParams;
     }
 
 }
