@@ -103,4 +103,8 @@ public enum ParamsEnum {
 	public enum HotBudgetExportParams {
 		batchId,invoiceNumber,invoiceGroupId,reportFormat,userId,source;
 	}
+
+	public enum GetContractUnionListByContractId {
+		contractId, userId, source;
+	}
 }

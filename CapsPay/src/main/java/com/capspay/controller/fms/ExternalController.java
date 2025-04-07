@@ -33,6 +33,7 @@ import com.capspay.dto.client.ClientCoordinatorDto;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.ProjectsSubDto;
 import com.capspay.dto.combo.ContractTypeComboDto;
+import com.capspay.dto.combo.ContractUnionComboDto;
 import com.capspay.dto.combo.EorClientEmployeeDto;
 import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.combo.TCWorkStatusComboDto;
@@ -122,6 +123,7 @@ import com.capspay.service.reports.SubmitReportService;
 import com.capspay.service.security.UserService;
 import com.capspay.service.setup.ContractService;
 import com.capspay.service.setup.ContractUnionScheduleOccupationScaleService;
+import com.capspay.service.setup.ContractUnionService;
 import com.capspay.service.setup.UnionService;
 import com.capspay.service.symmetry.PayCalcService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
@@ -170,6 +172,7 @@ import com.capspay.utils.ParamsEnum.getReportsParams;
 import com.capspay.utils.ParamsEnum.pointZerovalidParams;
 import com.capspay.utils.ParamsEnum.tcrFileValidParams;
 import com.capspay.utils.ParamsEnum.HotBudgetExportParams;
+import com.capspay.utils.ParamsEnum.GetContractUnionListByContractId;
 import com.capspay.utils.ResponseList;
 import com.capspay.utils.SourceUtil;
 import com.fasterxml.jackson.core.JsonParser;
@@ -433,6 +436,9 @@ public class ExternalController extends ErrorHandlingController {
 
     @Autowired
     RedisService redisService;
+
+    @Autowired
+    ContractUnionService contractUnionService;
 
     @RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -5832,4 +5838,63 @@ public class ExternalController extends ErrorHandlingController {
         }
         return response;
     }
+	
+	@RequestMapping(value = "/externalController/getContractUnionListByContractId", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody Map<String, Object> getContractUnionListByContractId(@RequestBody Map<String, Object> contractUnionParams) throws Exception {
+        Map<String, Object> contractUnionResponse = new LinkedHashMap<String, Object>();
+        List<ContractUnionComboDto> contractUnionList = new ArrayList<>();
+        List<Map<String, Object>> response = new LinkedList<>();
+        GetContractUnionListByContractId[] valEnums = GetContractUnionListByContractId.values();
+        String source = null;
+        Integer contractId = null;
+        Integer userId = null;
+
+        try {
+            validateInputParams(contractUnionParams, valEnums);
+
+            try {
+                source = contractUnionParams.get(GetContractUnionListByContractId.source.toString()).toString();
+                contractId = ((Integer) contractUnionParams.get(GetContractUnionListByContractId.contractId.toString()));
+                userId = ((Integer) contractUnionParams.get(GetContractUnionListByContractId.userId.toString()));
+            } catch (Exception e) {
+                throw new Exception("Invalid request parameters");
+            }
+            if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(contractId) == 0 || CommonUtil.nullCheck(userId) == 0) {
+                throw new Exception("Invalid request parameters");
+            }
+
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid source");
+            }
+
+            if (userService.isExternalUser(userId, null, null) == 1) {
+                throw new Exception("Invalid user");
+            }
+
+            contractUnionList = contractUnionService.getContractUnionComboListByContractId(contractId);
+
+            if (contractUnionList != null && contractUnionList.size() > 0) {
+                contractUnionList.stream().forEach(
+                        contractunion -> {
+                            Map<String, Object> unionMap = new LinkedHashMap<String, Object>();
+                            unionMap.put("contractUnionId", contractunion.getContractUnionId());
+                            unionMap.put("unionId", contractunion.getUnionId());
+                            unionMap.put("description", contractunion.getDescription());
+                            unionMap.put("unionLocalId", contractunion.getUnionLocalId());
+                            response.add(unionMap);
+                        }
+                );
+                contractUnionResponse.put("isSuccess", 1);
+                contractUnionResponse.put("contractUnions", response);
+                contractUnionResponse.put("message", "Contract union list retrieved successfully ");
+            } else {
+                throw new Exception("No Contract union found for this combination");
+            }
+        } catch (Exception e) {
+            contractUnionResponse.put("isSuccess", 0);
+            contractUnionResponse.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+        }
+        return contractUnionResponse;
+    }
+
 }
