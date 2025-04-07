@@ -35,7 +35,6 @@
 			tcex.Project_Employee_Expense_Id          AS projectEmployeeExpenseId,
 			exde.Is_Active                            AS isActive,
 			usr.user_id								  AS userId,
-			tcex.Rental_Days                          AS rentalDays,
 			CASE
 				WHEN tcex.client_prod_job_num_id IS NULL
 					THEN
@@ -97,7 +96,6 @@
 			 tcex.Project_Employee_Expense_Id          AS projectEmployeeExpenseId,
 			 exde.Is_Active                            AS isActive,
 			 usr.user_id 							   AS userId,
-			 tcex.Rental_Days                          AS rentalDays,
 			 CASE
 				 WHEN tcex.client_prod_job_num_id IS NULL
 					 THEN
