@@ -32,6 +32,7 @@ import com.capspay.dto.batch.UpdateBatchDto;
 import com.capspay.dto.client.ClientCoordinatorDto;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.client.ProjectsSubDto;
+import com.capspay.dto.combo.ContractComboDto;
 import com.capspay.dto.combo.ContractTypeComboDto;
 import com.capspay.dto.combo.ContractUnionComboDto;
 import com.capspay.dto.combo.ContractUnionScheduleOccupationComboDto;
@@ -56,11 +57,9 @@ import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
 import com.capspay.dto.eor.ExternalDirectDepositDto;
 import com.capspay.dto.eor.FMSW4StateParamDto;
 import com.capspay.dto.eor.I9FormDto;
-import com.capspay.dto.eor.OnboardingDirectDepositDetailsDto;
 import com.capspay.dto.eor.OnboardingEmployeeDirectDepositFormDto;
 import com.capspay.dto.eor.PackageTrackingDetailsDto;
 import com.capspay.dto.eor.PaperlessW2Dto;
-import com.capspay.dto.eor.PayrollInputDataDto;
 import com.capspay.dto.eor.PerformGtnNewBatchDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.SearchEmployeeDetailsDto;
@@ -80,21 +79,16 @@ import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.setup.ContractUnionScheduleDto;
 import com.capspay.dto.setup.UnionOccupationDetailsComboDto;
-import com.capspay.dto.symmetry.PayCalcRequestWrapper;
-import com.capspay.dto.symmetry.PayCalcResponseDto;
 import com.capspay.dto.symmetry.TaxIDListRequestWrapper;
 import com.capspay.dto.system.WorkZoneDto;
 import com.capspay.dto.timecard.AutomationInput;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.PayrollInputDto;
-import com.capspay.dto.timecard.TimecardErrorsDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.model.batch.FileInput;
 import com.capspay.model.common.Country;
 import com.capspay.model.eor.EorEmployeeClientRehire;
-import com.capspay.model.eor.EorEmployeeMailingAddress;
-import com.capspay.model.eor.EorEmployeeMaster;
 import com.capspay.model.eor.TimecardMessage;
 import com.capspay.model.gtn.InvoiceGroupTotals;
 import com.capspay.model.projects.PayrollInput;
@@ -133,7 +127,6 @@ import com.capspay.service.setup.UnionService;
 import com.capspay.service.symmetry.PayCalcService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.TaxIdListService;
-import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.capspay.service.system.LocationService;
 import com.capspay.service.system.WorkStatusService;
 import com.capspay.service.system.WorkZoneService;
@@ -182,16 +175,15 @@ import com.capspay.utils.ParamsEnum.HotBudgetExportParams;
 import com.capspay.utils.ParamsEnum.GetContractUnionListByContractId;
 import com.capspay.utils.ParamsEnum.GetContractUnionScheduleListByContractUnion;
 import com.capspay.utils.ParamsEnum.GetContractUnionScheduleOccupationListByScheduleId;
+import com.capspay.utils.ParamsEnum.GetContractByProjectId;
 import com.capspay.utils.ResponseList;
 import com.capspay.utils.SourceUtil;
-import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.google.gson.Gson;
 import java.io.File;
 import java.math.BigDecimal;
-import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -199,18 +191,15 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executors;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import javax.servlet.http.HttpServletResponse;
@@ -6035,7 +6024,6 @@ public class ExternalController extends ErrorHandlingController {
         return contractUnionScheduleOccupationResponse;
     }
 
-
     @PostMapping(value = "/externalController/getClientDetails", headers = "Accept=application/json")
     public Map<String, Object> getAllClients(@RequestBody Map<String, Object> requestParams) {
         logger.info("getAllClients started" + requestParams);
@@ -6084,4 +6072,73 @@ public class ExternalController extends ErrorHandlingController {
         }
         return responseParams;
     }
+
+
+    @RequestMapping(value = "/externalController/getContractListByProjectId", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody Map<String, Object> getContractListByProjectId(@RequestBody Map<String, Object> contractParams) throws Exception {
+        Map<String, Object> contractResponse = new LinkedHashMap<String, Object>();
+        List<ContractComboDto> contractList = new ArrayList<>();
+        List<Map<String, Object>> response = new LinkedList<>();
+        GetContractByProjectId[] valEnums = GetContractByProjectId.values();
+
+        Map<String, Object> clientDetails = new HashMap<String, Object>();
+        Integer clientId = null;
+        String contractType = null;
+        String source = null;
+        Integer projectId = null;
+        Integer userId = null;
+
+        try {
+            validateInputParams(contractParams, valEnums);
+
+            try {
+                source = contractParams.get(GetContractByProjectId.source.toString()).toString();
+                projectId = ((Integer) contractParams.get(GetContractByProjectId.projectId.toString()));
+                userId = ((Integer) contractParams.get(GetContractByProjectId.userId.toString()));
+            } catch (Exception e) {
+                throw new Exception("Invalid request parameters");
+            }
+            if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(projectId) == 0 || CommonUtil.nullCheck(userId) == 0) {
+                throw new Exception("Invalid request parameters");
+            }
+
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid source");
+            }
+
+            if (userService.isExternalUser(userId, null, null) == 1) {
+                throw new Exception("Invalid user");
+            }
+
+            clientDetails = projectDao.getClientDetailsByProjectId(projectId);
+            if (clientDetails != null && clientDetails.size() > 0) {
+                clientId = (Integer) clientDetails.get("clientId");
+            }
+
+            contractType = projectDao.getContractTypeByProjectId(projectId);
+
+            contractList = contractService.getContractComboListForHourcard(clientId, contractType, projectId);
+            if (contractList != null && contractList.size() > 0) {
+                contractList.stream().forEach(
+                        contract -> {
+                            Map<String, Object> contractMap = new LinkedHashMap<String, Object>();
+                            contractMap.put("contractId", contract.getContractId());
+                            contractMap.put("contractName", contract.getContractName());
+                            contractMap.put("description", contract.getDescription());
+                            response.add(contractMap);
+                        }
+                );
+                contractResponse.put("isSuccess", 1);
+                contractResponse.put("contracts", response);
+                contractResponse.put("message", "Contract list retrieved successfully ");
+            } else {
+                throw new Exception("No Contract found for this combination");
+            }
+        } catch (Exception e) {
+            contractResponse.put("isSuccess", 0);
+            contractResponse.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+        }
+        return contractResponse;
+    }
+
 }

@@ -129,4 +129,8 @@ public enum ParamsEnum {
 	public enum ClientParams{
 		eorId, userId, source;
 	}
+
+	public enum GetContractByProjectId{
+		projectId, userId, source;
+	}
 }
