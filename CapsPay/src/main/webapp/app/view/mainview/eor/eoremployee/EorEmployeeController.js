@@ -3353,14 +3353,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				reference : 'eorEmployeeCorporation',
 				listeners: {
 					afterrender: function(tab) {
-						let phoneField1 = tab.down('[name=phone1]');
-						let phoneField2 = tab.down('[name=phone2]');
+						var phoneField1 = tab.down('[name=phone1]');
+						var phoneField2 = tab.down('[name=phone2]');
 						if (phoneField1) {
-							let rawVal = phoneField1.getValue();
+							var rawVal = phoneField1.getValue();
 							phoneField1.setRawValue(me.formatPhone(rawVal));
 						}
 						if (phoneField2) {
-							let rawVal = phoneField2.getValue();
+							var rawVal = phoneField2.getValue();
 							phoneField2.setRawValue(me.formatPhone(rawVal));
 						}
 					}
@@ -7215,11 +7215,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		return genericDisplayField;
 	},
 
-	formatPhone : function(num) {
+	formatPhone: function(num) {
 		num = num.replace(/\D/g, ''); // strip non-digits
 		if (num.length === 10) {
-			return `(${num.slice(0, 3)}) ${num.slice(3, 6)}-${num.slice(6)}`;
+			return '(' + num.slice(0, 3) + ') ' + num.slice(3, 6) + '-' + num.slice(6);
 		}
 		return num;
 	}
+
 });
