@@ -1966,8 +1966,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var cmbEorCorpCountry = me.lookupReference('cmbEorCorpCountry');
 		var cmbEorCorpState = me.lookupReference('cmbEorCorpState');
 		var cmbEorCorpZip = me.lookupReference('cmbEorCorpZip');
-		var cmbEorCorpPhone1 = me.lookupReference('corpPhone1').getValue() || '';
-		var cmbEorCorpPhone2 = me.lookupReference('corpPhone2').getValue() || '';
 		if (!me.validateFedId()) {
 			Helper.showMessage('Corporation Data Error', "The Federal Registration Id must be nine(9) digits.", null, Ext.MessageBox.INFO);
 			me.lookupReference('txtEorCorpFEIN').focus();
@@ -1990,16 +1988,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		}		
 		if (me.lookupReference('sameAsMailingAddress').getValue() == 1 && me.lookupReference('isMailingActive').getValue() == 0) {
 			Helper.showMessage('Info', 'Mailing Address cannot be inactivated when Corp tab is using "Same as Mailing Address"', null, Ext.MessageBox.INFO);
-			return false;
-		}
-		if (cmbEorCorpPhone1.trim().length > 20) {
-			Helper.showMessage('Corp Phone1 Error', 'Corp Phone1 should not exceed 20 characters', null, Ext.MessageBox.ERROR);
-			me.lookupReference('corpPhone1').focus();
-			return false;
-		}
-		if (cmbEorCorpPhone2.trim().length > 20) {
-			Helper.showMessage('Corp Phone2 Error', 'Corp Phone2 should not exceed 20 characters', null, Ext.MessageBox.ERROR);
-			me.lookupReference('corpPhone2').focus();
 			return false;
 		}
 		return true;
