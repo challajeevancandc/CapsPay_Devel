@@ -59,6 +59,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 			} else { // new record saving
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
+			me.clearSsn();
 		}
 	},
 	clientEmployeeValid : function() {
