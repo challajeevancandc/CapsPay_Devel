@@ -6296,7 +6296,7 @@ public class ExternalController extends ErrorHandlingController {
         return responseParams;
     }
 
-    @RequestMapping(value = "/externalController/getSearchEmployeeDetailsByParams2", method = RequestMethod.POST, headers = "Accept=application/json")
+    @RequestMapping(value = "/externalController/v2/getSearchEmployeeDetailsByParams", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
     Map<String, Object> getSearchEmployeeDetailsByParams2(@RequestBody SearchEmployeeDetailsDto searchEmployeeDetailsDto) throws Exception {
         logger.info("External controller->getSearchEmployeeDetailsByParams2");
@@ -6325,7 +6325,7 @@ public class ExternalController extends ErrorHandlingController {
         return response;
     }
 
-    @RequestMapping(value = "/externalController/getW4StateParamsList2", method = RequestMethod.GET, headers = "Accept=application/json")
+    @RequestMapping(value = "/externalController/v2/getW4StateParamsList", method = RequestMethod.GET, headers = "Accept=application/json")
     @ResponseBody
     public Map<String, Object> getW4StateParamsList2(String state, String effectiveDate, Integer eorEmployeeId, Integer userId) throws Exception {
         logger.info("ExternalController -> getW4StateParamsList2"+userId+""+eorEmployeeId);
@@ -6351,7 +6351,7 @@ public class ExternalController extends ErrorHandlingController {
     }
 
 
-    @RequestMapping(value = "/externalController/saveOrUpdateEorEmployeeData2", method = RequestMethod.POST, headers = "Accept=application/json")
+    @RequestMapping(value = "/externalController/v2/saveOrUpdateEorEmployeeData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
     Map<String, Object> saveOrUpdateEorEmployeeData2(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
           logger.info("External Controller -> saveOrUpdateEorEmployeeData2"+eorEmployeeDataDto.getUserId()+""+eorEmployeeDataDto.getEorEmployeeId());
@@ -6376,7 +6376,7 @@ public class ExternalController extends ErrorHandlingController {
         return response;
     }
 
-    @RequestMapping(value = "/externalController/updateEmployeeDataByForm2", method = RequestMethod.POST, headers = "Accept=application/json")
+    @RequestMapping(value = "/externalController/v2/updateEmployeeDataByForm", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
     Map<String,Object> updateEmployeeDataByForm2(@RequestBody EmployeeFormDataDto employeeFormDataDto) throws Exception {
         logger.info("External Controller -> updateEmployeeDataByForm");
@@ -6402,7 +6402,7 @@ public class ExternalController extends ErrorHandlingController {
         return response;
     }
 
-    @RequestMapping(value = "/externalController/saveOrUpdateEorEmployeeW4State2", method = RequestMethod.POST, headers = "Accept=application/json")
+    @RequestMapping(value = "/externalController/v2/saveOrUpdateEorEmployeeW4State", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody Map<String,Object> saveOrUpdateEorEmployeeW4State2(@RequestBody List<EorEmployeeW4StateParamDto> eorEmployeeW4StateList) throws Exception {
         logger.info("External Controller -> saveOrUpdateEorEmployeeW4State2");
         Map<String, Object> response = new LinkedHashMap<>();
@@ -6426,26 +6426,24 @@ public class ExternalController extends ErrorHandlingController {
         return response;
     }
 
-    @RequestMapping(value = "/externalController/saveOrUpdateEorEmployeeDD2", method = RequestMethod.POST, headers = "Accept=application/json")
+    @RequestMapping(value = "/externalController/v2/saveOrUpdateEorEmployeeDD", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody Map<String,Object> saveOrUpdateEorEmployeeDD2(@RequestBody List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto) throws Exception {
         logger.info("External Controller -> saveOrUpdateEorEmployeeDD2");
         Map<String, Object> response = new LinkedHashMap<>();
+        String errorMessage = null;
         try {
-            String errorMessage = saveOrUpdateEorEmployeeDD(eorEmployeeDirectDepositDto);
-            if (errorMessage != null && !errorMessage.isEmpty()) {
+             errorMessage = saveOrUpdateEorEmployeeDD(eorEmployeeDirectDepositDto);
+            if (errorMessage != null && !errorMessage.isEmpty() && "Direct Deposit information updated successfully".equalsIgnoreCase(errorMessage)) {
                 response.put("isSuccess", 1);
-                response.put("message", "Eor Employee Direct Deposit saved successfully");
-                response.put("eorEmployeeDDList", errorMessage);
+                response.put("message", errorMessage);
             } else {
                 response.put("isSuccess", 0);
-                response.put("message", "No Eor Employee Direct Deposit found for this combination");
-                response.put("eorEmployeeDDList", null);
+                response.put("message", errorMessage);
             }
         } catch (Exception e) {
             commonDao.saveAPILog("saveOrUpdateEorEmployeeDD", "Exception", ExceptionUtils.getStackTrace(e), eorEmployeeDirectDepositDto.get(0).getUserId() + "");
             response.put("isSuccess", 0);
-            response.put("message", "No Eor Employee Direct Deposit found for this combination");
-            response.put("eorEmployeeDDList", null);
+            response.put("message", errorMessage == null ? "No Eor Employee Direct Deposit found for this combination" : errorMessage.toLowerCase().contains("exception") ? "Internal Server Error" : errorMessage);
         }
         return response;
     }
