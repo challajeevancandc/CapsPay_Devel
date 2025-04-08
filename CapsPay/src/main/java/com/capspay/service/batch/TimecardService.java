@@ -110,9 +110,9 @@ public interface TimecardService {
 
 	public String validateMoveTimecards(Long targetBatchId, Long sourceBatchId, List<Long> timecardHeaderIds);
 
-	String getTimcardDetails(Long timecardHeaderId)throws Exception;
+	String getTimcardDetails(Long batchId, Long timecardHeaderId)throws Exception;
 
-	String getTimecardDetailsByBatchId(Long timecardHeaderId)throws Exception;
+	String getTimecardDetailsByBatchId(Long batchId, Long timecardHeaderId)throws Exception;
 	void isFileUploaded(Long batchId) throws Exception;
 
 

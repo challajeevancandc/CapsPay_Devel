@@ -116,13 +116,13 @@ public interface TimecardDao {
 
 	public Map<String, Integer> isBatchesValid(Long targetBatchId, Long sourceBatchId, String string);
 
-	List<Map<String, Object>> getTimcardDetails(Long timecardHeaderId, Integer outputId);
+	List<Map<String, Object>> getTimcardDetails(Long batchId, Long timecardHeaderId, Integer outputId);
 
 	Integer getTimecardCountByTimecardHeaderId(Long batchId, String timecardHedaerIds);
 
 	Integer validateTimecardHeaderId(Long timecardHedaerId);
 
-	List<Map<String, Object>> getTimecardDetailsByBatchId(Long timecardHeaderId, Integer outputId);
+	List<Map<String, Object>> getTimecardDetailsByBatchId(Long batchId, Long timecardHeaderId, Integer outputId);
 
 	public ClientUserEmailDto getBatchDetailsForClientAdmin(Long batchId, Integer userId);
 
