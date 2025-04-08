@@ -1,3 +1,4 @@
+
 SET ANSI_NULLS ON;
 
 GO
@@ -370,7 +371,7 @@ AS
                                 ISNULL(proj.Is_Force_Zero_Scale, 0)                                           AS isForceToZeroScale,
                                 proj.Is_Sick_Time_Accrual                                                     AS isSickTimeAccrualForProject,
                                 proj.Is_Allow_Pay_Below_Scale                                                 AS Is_Allow_Pay_Below_Scale,
-                                proj.Tenant_Id                                                                AS tenantId,
+                                ISNULL(proj.Tenant_Id,0)                                                      AS tenantId,
                                 proj.Tracking_Key_Set_Id                                                      AS tracking_key_set_id,
                                 proj.Project_Category_Id                                                      AS project_category_id,
                                 proj.Budget_Type_Id                                                           AS budget_type_id,
@@ -893,7 +894,7 @@ AS
                     t.timecardHeaderId,
                     t.timecardHeaderAdjustedFromId,
                     t.isFlagged,
-                    tcha.isNegativeAdjustment                                                      AS isNegativeAdjustment,
+                    ISNULL(tcha.isNegativeAdjustment,0)                                            AS isNegativeAdjustment,
                     t.isAllowWalkingMeals,
                     t.isSuppressRegPay,
                     t.defaultWorkZone,
@@ -1115,7 +1116,7 @@ AS
                     tch_txt.Text_Id                                                                AS textId,
                     t.eorEmployeeId,
                     t.isAuto,
-                    tcha.isPensionAdjustment                                                       AS isPensionAdjustment,
+                    ISNULL(tcha.isPensionAdjustment,0)                                             AS isPensionAdjustment,
                     IIF(COALESCE(tch_loc.Loc_Name, '') = 'HOME STATE', 1, 0)                       AS isHomeState,
                     t.payrollSourceId,
                     0                                                                              AS isPEDraft,
@@ -1125,7 +1126,7 @@ AS
                     t.roundedGross,
                     t.source,
                     t.isPaySheetPerTimecard,
-                    t.tenantId                                                                     AS tenantId,
+					ISNULL(t.tenantId,0)                                                           AS tenantId,
 					@isCPJNAvailable AS isClientProdJobNumSetupExists 
             FROM
                     #timecard_details               t
