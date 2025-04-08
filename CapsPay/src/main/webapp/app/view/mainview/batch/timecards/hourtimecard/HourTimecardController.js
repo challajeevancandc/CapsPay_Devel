@@ -960,6 +960,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	onSaveAsNewBtnClick : function() {
 		var me = this;
 		me.saveHourcardGross(false, true);
+		me.setTotals(me.getStore('hourTimecardList'), false);
 	},
 	saveHourcardGross : function(isUpdateClick, isSaveAsNewClick) {
 		var me = this;
@@ -1283,8 +1284,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.lookupReference('totalGrossField').setText('Total Gross: ' + total.toFixed(2));
 		me.lookupReference('totalGrossAmount').setValue(total.toFixed(2));
 		var paidGross = me.lookupReference('paidGrossField').getValue();
-		if (paidGross != null && parseFloat(paidGross) > 0 && isDeletedFlow != true && paidGross == total.toFixed(2)) {
-			//me.calcGrossforLine(false);
+		if (paidGross != null && parseFloat(paidGross) > 0 && isDeletedFlow != true ) {
+			me.calcGrossforLine(false); // use this only for batchdef timecards
 		}
 	},
 
@@ -1385,6 +1386,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	onUpdateBtnClick : function() {
 		var me = this;
 		me.saveHourcardGross(true);
+		me.setTotals(me.getStore('hourTimecardList'), false);
 	},
 	onDeleteBtnClick : function() {
 		var me = this;
@@ -1603,37 +1605,59 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var hourcardGrossList = [];
 		var count = me.modifiedRecords.length;
 		var isHomeState = 0;
-		
-		
-		for (var i = 0; i < count; i++ ) {
-			var hourcardGross = me.modifiedRecords[i].getData();
-			delete hourcardGross['id'];
+		var totalExpenseAmount = 0.00;
+		var totalAmount = 0.00;
 
-			if (me.keepHourcardGrossList == true || me.isOverride) {
-				hourcardGross.timecardDayId = 0;
-				hourcardGross.timecardGrossId = 0;
-				hourcardGross.timecardHeaderId = 0;
+
+		if(me.lookupReference('isBatchDefaultField').getValue() == 1){
+			// push all the records in the grid to hourcardGrossList
+			for (var i = 0; i < me.lookupReference('hourcardGrid').getStore().getData().length; i++ ) {
+				var hourcardGross = me.lookupReference('hourcardGrid').getStore().getAt(i).getData();
+				delete hourcardGross['id'];
+				if (hourcardGross.locationCode == 'HS - HS' && hourcardGross.workCountry == 'HC') {
+					isHomeState = 1;
+				}
+				hourcardGross.workStartDate = Ext.util.Format.date(hourcardGross.workStartDate , 'm/d/Y');
+				hourcardGross.workEndDate = Ext.util.Format.date(hourcardGross.workEndDate, 'm/d/Y');
+				me.hourcardHeaderDetail.set('contractId', me.modifiedRecords[0].getData().contractId);
+				hourcardGrossList.push(hourcardGross);
+				if (hourcardGross.isExpense == 1) {
+					totalExpenseAmount = totalExpenseAmount + parseFloat(hourcardGross.payAmount);
+				}
+				totalAmount = totalAmount + parseFloat(hourcardGross.payAmount);
 			}
-			if (hourcardGross.locationCode == 'HS - HS' && hourcardGross.workCountry == 'HC') {
-				isHomeState = 1;
-			}
-			if (me.keepHourcardGrossList == true) {
-				var employeeTypeField = me.lookupReference('employeeTypeField').getValue();
-				if (employeeTypeField != 'W2' && employeeTypeField != 'CORP' && Helper.getEorId() == 1) {
-					
-					if (hourcardGross.workCountry != 'US') {
-						me.isForeignLocation = 'NRA Employees with Foreign Location is not allowed';
-					}
-					if ((hourcardGross.occupationDescription != null && hourcardGross.occupationDescription.indexOf("FOREIGN") != -1)) {
-						me.isForeignTitle = 'NRA Employees with Foreign Title is not allowed';
+
+		}else{
+			for (var i = 0; i < count; i++ ) {
+				var hourcardGross = me.modifiedRecords[i].getData();
+				delete hourcardGross['id'];
+
+				if (me.keepHourcardGrossList == true || me.isOverride) {
+					hourcardGross.timecardDayId = 0;
+					hourcardGross.timecardGrossId = 0;
+					hourcardGross.timecardHeaderId = 0;
+				}
+				if (hourcardGross.locationCode == 'HS - HS' && hourcardGross.workCountry == 'HC') {
+					isHomeState = 1;
+				}
+				if (me.keepHourcardGrossList == true) {
+					var employeeTypeField = me.lookupReference('employeeTypeField').getValue();
+					if (employeeTypeField != 'W2' && employeeTypeField != 'CORP' && Helper.getEorId() == 1) {
+
+						if (hourcardGross.workCountry != 'US') {
+							me.isForeignLocation = 'NRA Employees with Foreign Location is not allowed';
+						}
+						if ((hourcardGross.occupationDescription != null && hourcardGross.occupationDescription.indexOf("FOREIGN") != -1)) {
+							me.isForeignTitle = 'NRA Employees with Foreign Title is not allowed';
+						}
 					}
 				}
+				hourcardGross.workStartDate = Ext.util.Format.date(hourcardGross.workStartDate + ' ', 'Y-m-d');
+				hourcardGross.workEndDate = Ext.util.Format.date(hourcardGross.workEndDate + ' ', 'Y-m-d');
+				me.hourcardHeaderDetail.set('contractId', me.modifiedRecords[0].getData().contractId);
+
+				hourcardGrossList.push(hourcardGross);
 			}
-			hourcardGross.workStartDate = Ext.util.Format.date(hourcardGross.workStartDate + ' ', 'Y-m-d');
-			hourcardGross.workEndDate = Ext.util.Format.date(hourcardGross.workEndDate + ' ', 'Y-m-d');
-			me.hourcardHeaderDetail.set('contractId', me.modifiedRecords[0].getData().contractId);
-			
-			hourcardGrossList.push(hourcardGross);
 		}
 		var hourcardGrossStoreItems = Ext.ComponentQuery.query('#hourcardGrid')[0].getStore().data.items;
 		var workedHoursTotal = 0;
@@ -1669,6 +1693,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
         while(me.copyEntrieRecords.length > 0) {
 			me.copyEntrieRecords.pop();
 		}
+		hourTimecardDto.isPaidGrossFlow = me.lookupReference('isBatchDefaultField').getValue() == 1 ? 1 : 0;
+		hourTimecardDto.paidGross = me.lookupReference('paidGrossField').getValue();
+		hourTimecardDto.startOfWeek  = Ext.util.Format.date(hourTimecardDto.startOfWeek , 'm/d/Y');
+		if(totalAmount != hourTimecardDto.paidGross ){
+			var difference = parseFloat(hourTimecardDto.paidGross) - parseFloat(totalAmount);
+			hourTimecardDto.hourTimecardGrossList[hourTimecardDto.hourTimecardGrossList.length-1].payAmount = parseFloat(hourTimecardDto.hourTimecardGrossList[hourTimecardDto.hourTimecardGrossList.length-1].payAmount) + difference.toFixed(6);
+		}
+		hourTimecardDto.excludedPaidGross = totalExpenseAmount > 0 ?   parseFloat(hourTimecardDto.paidGross) - parseFloat(totalExpenseAmount) : hourTimecardDto.paidGross;
 		me.saveHourTimecard(hourTimecardDto, false, "hourTimecardController/saveOrUpdateHourTimecard");
 },
 	saveHourTimecard : function(formValues, isPaidGrossFlow, url) {
