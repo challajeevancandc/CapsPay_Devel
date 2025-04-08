@@ -96,7 +96,7 @@ BEGIN
                tcd.G_Work_Zone AS workZone,
                tch.Is_Cfwt_Exempt AS isCfwtExempt,
                tcd.G_Travel_Hours AS travelHours,
-               tch.Is_Calc_Error AS isCalcError,
+               ISNULL(tch.Is_Calc_Error,0) AS isCalcError,
 			   ISNULL(tcd.G_Is_Holiday,0) AS  isHoliday
         FROM CapsPay.Tc_Timecard_Header tch
             INNER JOIN CapsPay.Pa_Batch pb
