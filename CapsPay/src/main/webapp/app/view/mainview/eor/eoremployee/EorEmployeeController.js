@@ -3350,7 +3350,21 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		if (employeeType === 'CORP') { // When Corp is selected
 			me.lookupReference('eorEmployeeTabPanel').insert(3, Ext.create('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 				title : 'Corp',
-				reference : 'eorEmployeeCorporation'
+				reference : 'eorEmployeeCorporation',
+				listeners: {
+					afterrender: function(tab) {
+						let phoneField1 = tab.down('[name=phone1]');
+						let phoneField2 = tab.down('[name=phone2]');
+						if (phoneField1) {
+							let rawVal = phoneField1.getValue();
+							phoneField1.setRawValue(me.formatPhone(rawVal));
+						}
+						if (phoneField2) {
+							let rawVal = phoneField2.getValue();
+							phoneField2.setRawValue(me.formatPhone(rawVal));
+						}
+					}
+				}
 			}));
 			var stateStore = me.getStore('stateComboCorpList');
 			stateStore.filter('iso', 'US');
@@ -7199,5 +7213,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			Ext.ComponentQuery.query('#disf' + i)[0].setValue(record.get('paramValue'));
 		}
 		return genericDisplayField;
+	},
+
+	formatPhone : function(num) {
+		num = num.replace(/\D/g, ''); // strip non-digits
+		if (num.length === 10) {
+			return `(${num.slice(0, 3)}) ${num.slice(3, 6)}-${num.slice(6)}`;
+		}
+		return num;
 	}
 });
