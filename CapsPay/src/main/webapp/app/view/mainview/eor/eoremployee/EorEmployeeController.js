@@ -4,6 +4,8 @@
  * @author svangara
  */
 
+
+
 Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.eor-eoremployee-viewctrl',
@@ -3350,7 +3352,21 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		if (employeeType === 'CORP') { // When Corp is selected
 			me.lookupReference('eorEmployeeTabPanel').insert(3, Ext.create('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 				title : 'Corp',
-				reference : 'eorEmployeeCorporation'
+				reference : 'eorEmployeeCorporation',
+				listeners: {
+					afterrender: function(tab) {
+						let phoneField1 = tab.down('[name=phone1]');
+						let phoneField2 = tab.down('[name=phone2]');
+						if (phoneField1) {
+							let rawVal = phoneField1.getValue();
+							phoneField1.setRawValue(me.formatPhone(rawVal));
+						}
+						if (phoneField2) {
+							let rawVal = phoneField2.getValue();
+							phoneField2.setRawValue(me.formatPhone(rawVal));
+						}
+					}
+				}
 			}));
 			var stateStore = me.getStore('stateComboCorpList');
 			stateStore.filter('iso', 'US');
@@ -6876,43 +6892,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		}
 	},
 	
-	onSameAsPermanentAddressChange : function(checkbox, newValue, oldValue, eOpts) {
-		var me = this;
-		var sameAsMailingAddress = me.lookupReference('sameAsMailingAddress');
-		var corpAddress1 = me.lookupReference('corpAddress1');
-		var corpAddress2 = me.lookupReference('corpAddress2');
-		var corpCity = me.lookupReference('corpCity');
-		var corpState = me.lookupReference('cmbEorCorpState');
-		var corpCountry = me.lookupReference('cmbEorCorpCountry');
-		var corpZip = me.lookupReference('cmbEorCorpZip');
-		
-		var pData = me.lookupReference('eorEmployeeDataPRForm').getValues();
-		if (newValue) {
-			sameAsMailingAddress.setValue(0);
-			if (Ext.isEmpty(pData.pAddressLine1) || Ext.isEmpty(pData.pCity) || Ext.isEmpty(pData.pState)
-					|| Ext.isEmpty(pData.pCountry) || Ext.isEmpty(pData.pZip)) {
-				me.lookupReference('sameAsPermanentAddress').setValue(0);
-				Helper.showMessage('Info', "Please enter the Permanent Address in Employee Data.", null, Ext.MessageBox.INFO);
-			} else {
-				var stateCorpStore = me.getStore('stateComboCorpList');
-				stateCorpStore.filter('iso', pData.pCountry);
-				corpAddress1.setValue(pData.pAddressLine1);
-				corpAddress2.setValue(pData.pAddressLine2);
-				corpCity.setValue(pData.pCity);
-				corpState.setValue(pData.pState);
-				corpCountry.setValue(pData.pCountry);
-				corpZip.setValue(pData.pZip);
-			}
-		} else {
-			corpAddress1.setValue('');
-			corpAddress2.setValue('');
-			corpCity.setValue('');
-			corpState.setValue('');
-			corpCountry.setValue('US');
-			corpZip.setValue('');
-		}
-	},
-	
 	onSameAsMailingAddressChange : function(checkbox, newValue, oldValue, eOpts) {
 		var me = this;
 		var sameAsPermanentAddress = me.lookupReference('sameAsPermanentAddress');
@@ -6922,7 +6901,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var corpState = me.lookupReference('cmbEorCorpState');
 		var corpCountry = me.lookupReference('cmbEorCorpCountry');
 		var corpZip = me.lookupReference('cmbEorCorpZip');
-		
+
 		var mData = me.lookupReference('eorEmployeeDataMailingForm').getValues();
 		if (newValue) {
 			sameAsPermanentAddress.setValue(0);
@@ -6954,7 +6933,44 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			corpZip.setValue('');
 		}
 	},
-	
+
+	onSameAsPermanentAddressChange : function(checkbox, newValue, oldValue, eOpts) {
+		var me = this;
+		var sameAsMailingAddress = me.lookupReference('sameAsMailingAddress');
+		var corpAddress1 = me.lookupReference('corpAddress1');
+		var corpAddress2 = me.lookupReference('corpAddress2');
+		var corpCity = me.lookupReference('corpCity');
+		var corpState = me.lookupReference('cmbEorCorpState');
+		var corpCountry = me.lookupReference('cmbEorCorpCountry');
+		var corpZip = me.lookupReference('cmbEorCorpZip');
+
+		var pData = me.lookupReference('eorEmployeeDataPRForm').getValues();
+		if (newValue) {
+			sameAsMailingAddress.setValue(0);
+			if (Ext.isEmpty(pData.pAddressLine1) || Ext.isEmpty(pData.pCity) || Ext.isEmpty(pData.pState)
+				|| Ext.isEmpty(pData.pCountry) || Ext.isEmpty(pData.pZip)) {
+				me.lookupReference('sameAsPermanentAddress').setValue(0);
+				Helper.showMessage('Info', "Please enter the Permanent Address in Employee Data.", null, Ext.MessageBox.INFO);
+			} else {
+				var stateCorpStore = me.getStore('stateComboCorpList');
+				stateCorpStore.filter('iso', pData.pCountry);
+				corpAddress1.setValue(pData.pAddressLine1);
+				corpAddress2.setValue(pData.pAddressLine2);
+				corpCity.setValue(pData.pCity);
+				corpState.setValue(pData.pState);
+				corpCountry.setValue(pData.pCountry);
+				corpZip.setValue(pData.pZip);
+			}
+		} else {
+			corpAddress1.setValue('');
+			corpAddress2.setValue('');
+			corpCity.setValue('');
+			corpState.setValue('');
+			corpCountry.setValue('US');
+			corpZip.setValue('');
+		}
+	},
+
 	
 	onW9ReceivedChange : function(checkbox, newValue, oldValue, eOpts){
 		var me = this;
@@ -7199,5 +7215,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			Ext.ComponentQuery.query('#disf' + i)[0].setValue(record.get('paramValue'));
 		}
 		return genericDisplayField;
+	},
+
+	formatPhone : function(num) {
+		num = num.replace(/\D/g, ''); // strip non-digits
+		if (num.length === 10) {
+			return `(${num.slice(0, 3)}) ${num.slice(3, 6)}-${num.slice(6)}`;
+		}
+		return num;
 	}
 });
