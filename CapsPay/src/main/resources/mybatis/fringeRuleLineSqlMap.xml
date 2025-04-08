@@ -132,41 +132,29 @@
 	</select>
 
 	<select id="getFringeLineDetailWelfareDays" parameterType="java.lang.Integer" resultType="com.capspay.dto.rules.FringeLineDetailWelfareDaysDto">
-		WITH fringeRuleLineDetail AS (
-			SELECT
-				fld.Full_Shift_Hours_From AS fullShiftInHoursFrom,
-				fld.Full_Shift_Hours_Upto AS fullShiftInHoursUpto,
-				fld.Partial_Shift_Hours_From AS partialShiftInHoursFrom,
-				fld.Partial_Shift_Hours_Upto AS partialShiftInHoursUpto,
-				fld.Fr_Fringe_Line_Detail_Id AS fringeLineDetailId,
-				fld.Is_Deleted AS isDeleted
-			FROM capspay.Fr_Fringe_Line_Detail fld WITH (NOLOCK)
-		WHERE fld.Fr_Fringe_Line_Detail_Id = #{fringeLineDetailId}
-			)
-		SELECT
+		select
 			flwd.Fringe_Line_Detail_Welfare_Day_Id AS fringeLineDetailWelfareDayId,
 			flwd.Fr_Fringe_Line_Detail_Id AS fringeLineDetailId,
 			flwd.Partial_Shifts_In_Week AS totalPartialShiftsInWeek,
 			flwd.Welfare_Days AS totalFringe,
-			flwd.Is_Deleted AS isDeleted,
+			flwd.Is_Deleted AS Is_Deleted,
 			flwd.Created_By AS createdBy,
 			flwd.Created_On AS createdOn,
 			flwd.Updated_By AS updatedBy,
-			IIF(flwd.Updated_On IS NULL, flwd.Created_On, flwd.Updated_On) AS updatedOn,
+			IIF(flwd.Updated_On IS NULL,flwd.Created_On,flwd.Updated_On) AS updatedOn,
 			flwd.Update_Count AS updateCount,
-			fld.fullShiftInHoursFrom,
-			fld.fullShiftInHoursUpto,
-			fld.partialShiftInHoursFrom,
-			fld.partialShiftInHoursUpto,
-			usr.User_Id AS updatedUser
-		FROM fringeRuleLineDetail fld
-				 LEFT JOIN CapsPay.Fr_Fringe_Line_Detail_Welfare_Days flwd WITH (NOLOCK)
-		ON fld.fringeLineDetailId = flwd.Fr_Fringe_Line_Detail_Id
-			LEFT JOIN capspay.sys_security_user usr WITH (NOLOCK)
-		ON ISNULL(flwd.Updated_By, flwd.Created_By) = usr.Security_User_Id
-		WHERE fld.isDeleted = 0
-		  and flwd.is_deleted = 0
-		ORDER BY ISNULL(flwd.Partial_Shifts_In_Week, 0) ASC;
+			fld.Full_Shift_Hours_From AS fullShiftInHoursFrom,
+			fld.Full_Shift_Hours_Upto AS fullShiftInHoursUpto,
+			fld.Partial_Shift_Hours_From AS partialShiftInHoursFrom,
+			fld.Partial_Shift_Hours_Upto AS partialShiftInHoursUpto,
+			usr.User_Id  AS updatedUser
+		FROM    CapsPay.Fr_Fringe_Line_Detail_Welfare_Days flwd WITH (NOLOCK)
+		Join capspay.sys_security_user usr WITH (NOLOCK) on IsNull( flwd.Updated_By,flwd.created_by) = usr.Security_User_Id
+			Join capspay.Fr_Fringe_Line_Detail fld WITH (NOLOCK) on fld.Fr_Fringe_Line_Detail_Id = flwd.Fr_Fringe_Line_Detail_Id
+		where flwd.fr_fringe_Line_Detail_Id = #{fringeLineDetailId}
+		  and  flwd.Is_Deleted = 0
+		order by flwd.Partial_Shifts_In_Week ASC
+
 	</select>
 
 </mapper>
