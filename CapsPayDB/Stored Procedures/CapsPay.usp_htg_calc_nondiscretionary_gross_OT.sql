@@ -30,7 +30,7 @@ AS
                         Timecard_Header_Id = @P_Timecard_Header_Id
                 );
 
-            -- Tmp Key insert
+            -- Tmp Key insert  
             SELECT
                     tch.Timecard_Header_Id,
                     tcg.Timecard_Day_Id,
@@ -58,7 +58,6 @@ AS
                         ON proj.Project_Id = pb.Project_Id
                            AND proj.Is_Deleted = 0
                            AND proj.Is_Use_Nondiscretionary_Paycodes = 1
-                           AND proj.Description = 'NON-UNION' -- Added 
                 JOIN
                     CapsPay.Cl_Client          cl
                         ON cl.Client_Id = proj.Client_Id
@@ -73,11 +72,11 @@ AS
                     CapsPay.Tc_Timecard_Gross  tcg
                         ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
                            AND tcg.Is_Deleted = 0
-                           AND tcg.Work_State = 'CA' -- Added 
+                           AND tcg.Work_State = 'CA'
+                           AND tcg.Union_Id = 'NON'
                 JOIN
                     CapsPay.Pr_Pay_Type        pt
                         ON pt.Pay_Type_Id = tcg.Pay_Type_Id
-                           AND pt.Description = 'STRAIGHT-TIME'
                            AND pt.Is_Regular_Pay = 1
             WHERE
                     tcg.Timecard_Header_Id = @P_Timecard_Header_Id
@@ -92,7 +91,7 @@ AS
                     tcg.Union_Local_Id,
                     tcg.Work_State;
 
-            -- exempt insert
+            -- exempt insert  
             DROP TABLE IF EXISTS #tmp_keys_exempt;
             SELECT
                     tch.Timecard_Header_Id,
@@ -136,7 +135,6 @@ AS
                         ON proj.Project_Id = pb.Project_Id
                            AND proj.Is_Deleted = 0
                            AND proj.Is_Use_Nondiscretionary_Paycodes = 1
-                           AND proj.Description = 'NON-UNION' -- Added 
                 JOIN
                     CapsPay.Cl_Client              cl
                         ON cl.Client_Id = proj.Client_Id
@@ -151,7 +149,8 @@ AS
                     CapsPay.Tc_Timecard_Gross      tcg
                         ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
                            AND tcg.Is_Deleted = 0
-                           AND tcg.Work_State = 'CA' -- Added 
+                           AND tcg.Work_State = 'CA'
+                           AND tcg.Union_Id = 'NON'
                 JOIN
                     CapsPay.Pr_Pay_Type            pt
                         ON pt.Pay_Type_Id = tcg.Pay_Type_Id
@@ -189,7 +188,7 @@ AS
                             0
                     END;
 
-            -- non union insert
+            -- non union insert  
 
             DROP TABLE IF EXISTS #tmp_keys_Overtime_non;
             SELECT
@@ -244,12 +243,12 @@ AS
                         ON un.Union_Local_Id = tch.Union_Local_Id
                            AND un.Is_Deleted = 0
                            AND un.Is_Use_Nondiscretionary_Paycodes = 1
-                           AND proj.Description = 'NON-UNION'
                 JOIN
                     CapsPay.Tc_Timecard_Gross      tcg
                         ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
                            AND tcg.Is_Deleted = 0
-                           AND tcg.Work_State = 'CA' -- Added 
+                           AND tcg.Work_State = 'CA'
+                           AND tcg.Union_Id = 'NON'
                 JOIN
                     CapsPay.Pr_Pay_Type            pt
                         ON pt.Pay_Type_Id = tcg.Pay_Type_Id
@@ -287,7 +286,7 @@ AS
                             0
                     END;
 
-            -- Temp key gross
+            -- Temp key gross  
 
             DROP TABLE IF EXISTS #tmp_nondisc_gross1;
 
@@ -371,7 +370,8 @@ AS
                                       AND pt.Is_Nondiscretionary = 1
                    ) tmp;
 
-            -- exempt gross
+
+            -- exempt gross  
 
             DROP TABLE IF EXISTS #tmp_nondisc_gross2;
 
@@ -455,7 +455,7 @@ AS
                                       AND pt.Is_Nondiscretionary = 1
                    ) tmp;
 
-            -- Non union gross
+            -- Non union gross  
 
             DROP TABLE IF EXISTS #tmp_nondisc_gross3;
 
@@ -540,7 +540,7 @@ AS
                    ) tmp;
 
 
-            -- Overal gross
+            -- Overal gross  
 
             DROP TABLE IF EXISTS #tmp_nondisc_gross;
             SELECT
@@ -603,7 +603,7 @@ AS
             GROUP BY
                 Timecard_Header_Id;
 
-            -- Checking wages for  non-exempt employee
+            -- Checking wages for  non-exempt employee  
 
             DROP TABLE IF EXISTS #tmp_distinct_records;
             SELECT DISTINCT
@@ -626,8 +626,8 @@ AS
             GROUP BY
                 Timecard_Header_Id;
 
-            -- non-exempt employee
-            -- Overtime rate will change when a non-exempt employee is paid non discretionary payment in addition to their wages
+            -- non-exempt employee  
+            -- Overtime rate will change when a non-exempt employee is paid non discretionary payment in addition to their wages  
 
             IF EXISTS
                 (
@@ -702,11 +702,11 @@ AS
                             AND tcg.Is_Deleted = 0
                             AND tcg.Is_Meal_Penalty != 1
                             AND keys.IsExempt = 0;
-
                 END;
 
-            -- Non union
-            -- Non union workers in CA only when they are getting paid overtime
+            -- Non union  
+            -- Non union workers in CA only when they are getting paid overtime  
+
             IF EXISTS
                 (
                     SELECT
@@ -802,6 +802,3 @@ AS
             RAISERROR(@ErrorMessage, @ErrorSeverity, @ErrorState);
         END CATCH;
     END;
-
-GO
-
