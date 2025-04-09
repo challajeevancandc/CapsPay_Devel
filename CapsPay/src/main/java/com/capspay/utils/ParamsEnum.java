@@ -140,4 +140,8 @@ public enum ParamsEnum {
 	public enum GetEorIdByClientId{
 		clientId, userId, source;
 	}
+
+	public enum getEmployeeDeductionByEorEmployeeId{
+		eorEmployeeId, userId, source;
+	}
 }

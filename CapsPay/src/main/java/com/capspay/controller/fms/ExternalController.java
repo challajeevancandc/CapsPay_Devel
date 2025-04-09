@@ -182,6 +182,7 @@ import com.capspay.utils.ParamsEnum.GetContractUnionScheduleListByContractUnion;
 import com.capspay.utils.ParamsEnum.GetContractUnionScheduleOccupationListByScheduleId;
 import com.capspay.utils.ParamsEnum.GetContractByProjectId;
 import com.capspay.utils.ParamsEnum.GetEorIdByClientId;
+import com.capspay.utils.ParamsEnum.getEmployeeDeductionByEorEmployeeId;
 import com.capspay.utils.ResponseList;
 import com.capspay.utils.SourceUtil;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -6497,5 +6498,53 @@ public class ExternalController extends ErrorHandlingController {
             eorResponse.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
         }
         return eorResponse;
+    }
+
+    @RequestMapping(value = "/externalController/getEorEmployeeDeductionByEorEmployeeId", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody Map<String, Object> getEorEmployeeDeductionByEorEmployeeId(@RequestBody Map<String, Object> eorEmployeeParams) throws Exception {
+        Map<String, Object> eorEmployeeResponse = new LinkedHashMap<String, Object>();
+        List<Map<String, Object>> eorEmployeeDeductionList = new ArrayList<>();
+        getEmployeeDeductionByEorEmployeeId[] valEnums = getEmployeeDeductionByEorEmployeeId.values();
+
+        Integer eorEmployeeId = null;
+        String source = null;
+        Integer userId = null;
+
+        try {
+            validateInputParams(eorEmployeeParams, valEnums);
+
+            try {
+                source = eorEmployeeParams.get(getEmployeeDeductionByEorEmployeeId.source.toString()).toString();
+                eorEmployeeId = ((Integer) eorEmployeeParams.get(getEmployeeDeductionByEorEmployeeId.eorEmployeeId.toString()));
+                userId = ((Integer) eorEmployeeParams.get(getEmployeeDeductionByEorEmployeeId.userId.toString()));
+            } catch (Exception e) {
+                throw new Exception("Invalid request parameters");
+            }
+            if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(eorEmployeeId) == 0 || CommonUtil.nullCheck(userId) == 0) {
+                throw new Exception("Invalid request parameters");
+            }
+
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid source");
+            }
+
+            if (userService.isExternalUser(userId, null, null) == 1) {
+                throw new Exception("Invalid user");
+            }
+
+            eorEmployeeDeductionList = eorEmployeeService.getEmployeeDeductionByEorEmployeeId(eorEmployeeId);
+
+            if(eorEmployeeDeductionList.size() > 0) {
+                eorEmployeeResponse.put("isSuccess", 1);
+                eorEmployeeResponse.put("eorEmployeeDeductions", eorEmployeeDeductionList);
+                eorEmployeeResponse.put("message", "Employee Deductions retrieved successfully ");
+            } else {
+                throw new Exception("No Employee Deduction found for this Employee");
+            }
+        } catch (Exception e) {
+            eorEmployeeResponse.put("isSuccess", 0);
+            eorEmployeeResponse.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+        }
+        return eorEmployeeResponse;
     }
 }
