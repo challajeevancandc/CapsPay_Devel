@@ -1089,7 +1089,8 @@ public class TimecardController extends ErrorHandlingController {
 			fileInput.setUpdatedOn(new Date());
 			commonDao.saveFileInputData(fileInput); // Saving into File_Input table
 			batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.FileUploadInitiated.getStatus(), batchId.toString(), FileStatusEnum.Batch.getStatus(), createdBy);
-			final File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), escapeHtml(newFileName) + escapeHtml(".pdf"));
+			String filterFileName = CommonUtil.verifyFileExtension(newFileName);
+			final File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), escapeHtml(filterFileName));
 			// Ensure the file is created
 			if (!resultFile.createNewFile()) {
 				throw new IOException("Failed to create new file: " + resultFile.getAbsolutePath());
@@ -1109,7 +1110,7 @@ public class TimecardController extends ErrorHandlingController {
 				throw e;
 			}
 			batchDao.saveFileReviewLog(fileInputId, FileStatusEnum.UploadedToCapspay.getStatus(), batchId.toString(), FileStatusEnum.Batch.getStatus(), createdBy);
-			commonDao.saveAPILog(methodName, "URTF","File uploaded to CapsPay : " +newFileName , CommonUtil.nullCheck(createdBy).toString());
+			commonDao.saveAPILog(methodName, "URTF","File uploaded to CapsPay : " +filterFileName , CommonUtil.nullCheck(createdBy).toString());
 			jsonVo.put("status", "Success");
 			jsonVo.put("msg", "Files uploaded successfully for BatchId " + batchId);
 			ClientUserEmailDto clientUserEmailDto = new ClientUserEmailDto();
