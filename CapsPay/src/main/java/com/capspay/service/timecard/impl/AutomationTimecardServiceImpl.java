@@ -450,9 +450,8 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 						throw new Exception(errorMsg);
 					}
 					
-					fileDetailsVo.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal());
-					String filterFileName = CommonUtil.verifyFileExtension(fileName);
-					File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), filterFileName);
+					fileDetailsVo.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal()); 
+					File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), fileName + ".pdf");
 					if (resultFile.exists()) {
 						fileDetailsVo = prepareUploadMetaData(fileDetailsVo, batchFileUploadDto);
 						fileDetailsVo.setBatchId(batchFileUploadDto.getBatchId().intValue());
@@ -461,12 +460,12 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 							commonDao.saveAPILog(methodName, "BatchRF","file upload status for batch "+ batchFileUploadDto.getBatchId()+" is " +response.getStatus(), null);
 							batchDao.updateFileRefId(fileName, response.getFileReferenceId(), batchFileUploadDto.getBatchId());
 						}else {
-							errorMsg = batchFileUploadDto.getBatchId()+" | Received Null response while uploading this File to Studio+ : "+filterFileName;
+							errorMsg = batchFileUploadDto.getBatchId()+" | Received Null response while uploading this File to Studio+ : "+fileName+".pdf";
 							commonDao.saveAPILog(methodName, "BatchRF",errorMsg, null);
 							throw new Exception(errorMsg);
 						}
 					}else {
-						errorMsg=batchFileUploadDto.getBatchId()+"| File : "+filterFileName+"Not available on location.";
+						errorMsg=batchFileUploadDto.getBatchId()+"| File : "+fileName+".pdf, "+"Not available on location.";
 						commonDao.saveAPILog(methodName, "BatchRF",errorMsg, null);
 						throw new Exception(errorMsg);
 					}		
