@@ -1476,4 +1476,20 @@
 		WHERE	emp.Eor_Employee_Id = #{eorEmployeeId}
 		  AND	emp.Is_Deleted = 0
 	</select>
+
+	<select id="getEmployeeDeductionByEorEmployeeId" parameterType="java.util.Map" resultType="java.util.Map">
+		SELECT
+			ded_type.Deduction_Type_Id AS deductionTypeId,
+			ded_type.Deduction_Type AS deductionType,
+			ded_type.Description AS description,
+			emp_ded.Calc_By AS calulateBy,
+			emp_ded.Calc_Rate AS amountPercentage
+		FROM CapsPay.Eo_Eor_Employee_Deduction emp_ded
+				 JOIN CapsPay.Pr_Deduction_Type ded_type
+					  ON ded_type.Deduction_Type_Id = emp_ded.Deduction_Type_Id AND ded_type.Is_Deleted=0
+		WHERE
+			emp_ded.Eor_Employee_Id = #{eorEmployeeId}
+		  AND emp_ded.Is_Active = 1
+		  AND emp_ded.Is_Deleted = 0;
+	</select>
 </mapper>

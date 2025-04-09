@@ -182,6 +182,7 @@ import com.capspay.utils.ParamsEnum.GetContractUnionScheduleListByContractUnion;
 import com.capspay.utils.ParamsEnum.GetContractUnionScheduleOccupationListByScheduleId;
 import com.capspay.utils.ParamsEnum.GetContractByProjectId;
 import com.capspay.utils.ParamsEnum.GetEorIdByClientId;
+import com.capspay.utils.ParamsEnum.getEmployeeDeductionByEorEmployeeId;
 import com.capspay.utils.ResponseList;
 import com.capspay.utils.SourceUtil;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -6313,17 +6314,14 @@ public class ExternalController extends ErrorHandlingController {
             } else if (eorEmployeeDataDtoList != null && eorEmployeeDataDtoList.size() > 1) {
                 response.put("isSuccess", 0);
                 response.put("message", "Multiple Eor Employee Data found for this combination");
-                response.put("eorEmployeeData", eorEmployeeDataDtoList);
             } else {
                 response.put("isSuccess", 0);
                 response.put("message", "No Eor Employee Data found for this combination");
-                response.put("eorEmployeeData", eorEmployeeDataDtoList);
             }
         } catch (Exception e) {
             commonDao.saveAPILog("getSearchEmployeeDetailsByParams2", "Exception", ExceptionUtils.getStackTrace(e), null);
             response.put("isSuccess", 0);
             response.put("message", e.getMessage()==null? "No Eor Employee Data found for this combination" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage() );
-            response.put("eorEmployeeData", null);
         }
         return response;
     }
@@ -6342,13 +6340,11 @@ public class ExternalController extends ErrorHandlingController {
             } else {
                 response.put("isSuccess", 0);
                 response.put("message", "No W4 State Params found for this combination");
-                response.put("w4StateParamsList", null);
             }
         } catch (Exception e) {
             commonDao.saveAPILog("getW4StateParamsList2", "Exception", ExceptionUtils.getStackTrace(e), userId + "");
             response.put("isSuccess", 0);
             response.put("message", e.getMessage()==null? "No W4 State Params found for this combination" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
-            response.put("w4StateParamsList", null);
         }
         return response;
     }
@@ -6368,13 +6364,11 @@ public class ExternalController extends ErrorHandlingController {
             } else {
                 response.put("isSuccess", 0);
                 response.put("message", "Unable to save Eor Employee Data");
-                response.put("eorEmployeeData", null);
             }
         }catch (Exception e) {
             commonDao.saveAPILog("saveOrUpdateEorEmployeeData2", "Exception", ExceptionUtils.getStackTrace(e), eorEmployeeDataDto.getUserId() + "");
             response.put("isSuccess", 0);
             response.put("message", e.getMessage()==null? "Unable to save Eor Employee Data" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
-            response.put("eorEmployeeData", null);
         }
         return response;
     }
@@ -6394,13 +6388,11 @@ public class ExternalController extends ErrorHandlingController {
             } else {
                 response.put("isSuccess", 0);
                 response.put("message", employeeMappingDto.getExceptionMessage()!=null && !employeeMappingDto.getExceptionMessage().isEmpty() ? employeeMappingDto.getExceptionMessage() : "Unable to update Employee Data");
-                response.put("employeeData", null);
             }
         } catch (Exception e) {
             commonDao.saveAPILog("updateEmployeeDataByForm", "Exception", ExceptionUtils.getStackTrace(e), null);
             response.put("isSuccess", 0);
             response.put("message", e.getMessage() == null ? employeeMappingDto.getExceptionMessage(): e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
-            response.put("employeeData", null);
         }
         return response;
     }
@@ -6411,20 +6403,18 @@ public class ExternalController extends ErrorHandlingController {
         Map<String, Object> response = new LinkedHashMap<>();
         try {
             List<EorEmployeeW4StateParamDto> employeeW4StateList = saveOrUpdateEorEmployeeW4State(eorEmployeeW4StateList);
-            if (employeeW4StateList != null && employeeW4StateList.size() > 0 && employeeW4StateList.get(0).getEorEmployeeW4StateId()!=null) {
+            if (employeeW4StateList != null && employeeW4StateList.size() > 0 && employeeW4StateList.stream().allMatch(data->data.getEorEmployeeW4StateId()!=null)) {
                 response.put("isSuccess", 1);
                 response.put("message", "Eor Employee W4 State Params saved successfully");
                 response.put("eorEmployeeW4StateList", employeeW4StateList);
             } else {
                 response.put("isSuccess", 0);
                 response.put("message", "Unable to save Eor Employee W4 State Params");
-                response.put("eorEmployeeW4StateList", null);
             }
         } catch (Exception e) {
             commonDao.saveAPILog("saveOrUpdateEorEmployeeW4State", "Exception", ExceptionUtils.getStackTrace(e), eorEmployeeW4StateList.get(0).getUserId() + "");
             response.put("isSuccess", 0);
             response.put("message", e.getMessage() == null ? "Unable to save Eor Employee W4 State Params" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
-            response.put("eorEmployeeW4StateList", null);
         }
         return response;
     }
@@ -6497,5 +6487,53 @@ public class ExternalController extends ErrorHandlingController {
             eorResponse.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
         }
         return eorResponse;
+    }
+
+    @RequestMapping(value = "/externalController/getEorEmployeeDeductionByEorEmployeeId", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody Map<String, Object> getEorEmployeeDeductionByEorEmployeeId(@RequestBody Map<String, Object> eorEmployeeParams) throws Exception {
+        Map<String, Object> eorEmployeeResponse = new LinkedHashMap<String, Object>();
+        List<Map<String, Object>> eorEmployeeDeductionList = new ArrayList<>();
+        getEmployeeDeductionByEorEmployeeId[] valEnums = getEmployeeDeductionByEorEmployeeId.values();
+
+        Integer eorEmployeeId = null;
+        String source = null;
+        Integer userId = null;
+
+        try {
+            validateInputParams(eorEmployeeParams, valEnums);
+
+            try {
+                source = eorEmployeeParams.get(getEmployeeDeductionByEorEmployeeId.source.toString()).toString();
+                eorEmployeeId = ((Integer) eorEmployeeParams.get(getEmployeeDeductionByEorEmployeeId.eorEmployeeId.toString()));
+                userId = ((Integer) eorEmployeeParams.get(getEmployeeDeductionByEorEmployeeId.userId.toString()));
+            } catch (Exception e) {
+                throw new Exception("Invalid request parameters");
+            }
+            if ("".equals(CommonUtil.nullCheck(source)) || CommonUtil.nullCheck(eorEmployeeId) == 0 || CommonUtil.nullCheck(userId) == 0) {
+                throw new Exception("Invalid request parameters");
+            }
+
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid source");
+            }
+
+            if (userService.isExternalUser(userId, null, null) == 1) {
+                throw new Exception("Invalid user");
+            }
+
+            eorEmployeeDeductionList = eorEmployeeService.getEmployeeDeductionByEorEmployeeId(eorEmployeeId);
+
+            if(eorEmployeeDeductionList.size() > 0) {
+                eorEmployeeResponse.put("isSuccess", 1);
+                eorEmployeeResponse.put("eorEmployeeDeductions", eorEmployeeDeductionList);
+                eorEmployeeResponse.put("message", "Employee Deductions retrieved successfully ");
+            } else {
+                throw new Exception("No Employee Deduction found for this Employee");
+            }
+        } catch (Exception e) {
+            eorEmployeeResponse.put("isSuccess", 0);
+            eorEmployeeResponse.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+        }
+        return eorEmployeeResponse;
     }
 }
