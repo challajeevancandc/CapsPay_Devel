@@ -6261,14 +6261,14 @@ public class ExternalController extends ErrorHandlingController {
             String source = null,email=null;
             Integer updateUser = null,clientId = null;
             try {
-                clientId = Integer.valueOf(requestParams.get(UserParams.clientId.toString()).toString());
+                clientId = requestParams.get(UserParams.clientId.toString())!=null?Integer.valueOf(requestParams.get(UserParams.clientId.toString()).toString()):null;
                 email = requestParams.get(UserParams.email.toString()).toString();
                 source = requestParams.get(UserParams.source.toString()).toString();
                 updateUser = Integer.valueOf(requestParams.get(UserParams.userId.toString()).toString());
             } catch (Exception e) {
                 throw CommonUtil.invalidParams;
             }
-            if ((CommonUtil.nullCheck(clientId) == 0  || (email==null || email.isEmpty()) || CommonUtil.nullCheck(updateUser) == 0 || (source == null || source.isEmpty()))) {
+            if ((email==null || email.isEmpty()) || CommonUtil.nullCheck(updateUser) == 0 || (source == null || source.isEmpty())) {
                 throw CommonUtil.invalidParams;
             }
             if (!SourceUtil.checkSource(source)) {
