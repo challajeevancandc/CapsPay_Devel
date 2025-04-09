@@ -3350,7 +3350,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		if (employeeType === 'CORP') { // When Corp is selected
 			me.lookupReference('eorEmployeeTabPanel').insert(3, Ext.create('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 				title : 'Corp',
-				reference : 'eorEmployeeCorporation'
+				reference : 'eorEmployeeCorporation',
 				listeners: {
 					afterrender: function(tab) {
 						var phoneField1 = tab.down('[name=phone1]');
