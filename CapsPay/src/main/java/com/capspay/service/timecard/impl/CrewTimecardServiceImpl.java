@@ -1602,13 +1602,15 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			for (CrewTimecardDayDto crewTimecardDay : timecardDayList) {
 				// Check if 'IsNdb' is set to 1 and CrewCallTime is missing or invalid
 				if (crewTimecardDay.getIsNdb() != null && crewTimecardDay.getIsNdb().compareTo(1) == 0 &&
-						(crewTimecardDay.getCrewCallTime() == null || crewTimecardDay.getCrewCallTime().compareTo(BigDecimal.ZERO) <= 0)) {
+						(crewTimecardDay.getCrewCallTime() == null || crewTimecardDay.getCrewCallTime().compareTo(BigDecimal.ZERO) <= 0)
+						&& ((crewTimecardDay.getNdbTimeIn() == null || crewTimecardDay.getNdbTimeIn().compareTo(BigDecimal.ZERO) <= 0) ||
+							(crewTimecardDay.getNdbTimeOut() == null || crewTimecardDay.getNdbTimeOut().compareTo(BigDecimal.ZERO) <= 0))) {
 					// Reset NDB values
 					crewTimecardDay.setIsNdb(0);
 					crewTimecardDay.setNdbTimeIn(BigDecimal.ZERO);
 					crewTimecardDay.setNdbTimeOut(BigDecimal.ZERO);
 					// Add a message to the list
-					tch.getMessageList().add(new MessageDto(0, "NDB is not being considered because crew call time is missing or invalid for the day " + crewTimecardDay.getGridDate()));
+					tch.getMessageList().add(new MessageDto(0, "NDB is not being considered because crew call time or NDB in/out time is missing or invalid for the day " + crewTimecardDay.getGridDate()));
 				}
 			}
 		}
