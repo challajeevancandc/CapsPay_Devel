@@ -1284,8 +1284,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.lookupReference('totalGrossField').setText('Total Gross: ' + total.toFixed(2));
 		me.lookupReference('totalGrossAmount').setValue(total.toFixed(2));
 		var paidGross = me.lookupReference('paidGrossField').getValue();
-		if (paidGross != null && parseFloat(paidGross) > 0 && isDeletedFlow != true ) {
-			me.calcGrossforLine(false); // use this only for batchdef timecards
+		if (paidGross != null && parseFloat(paidGross) > 0 && isDeletedFlow != true && me.lookupReference('isBatchDefaultField').getValue() ==1 ) {
+			me.calcGrossforLine(false);
 		}
 	},
 
@@ -1693,14 +1693,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
         while(me.copyEntrieRecords.length > 0) {
 			me.copyEntrieRecords.pop();
 		}
-		hourTimecardDto.isPaidGrossFlow = me.lookupReference('isBatchDefaultField').getValue() == 1 ? 1 : 0;
-		hourTimecardDto.paidGross = me.lookupReference('paidGrossField').getValue();
-		hourTimecardDto.startOfWeek  = Ext.util.Format.date(hourTimecardDto.startOfWeek , 'm/d/Y');
-		if(totalAmount != hourTimecardDto.paidGross ){
-			var difference = parseFloat(hourTimecardDto.paidGross) - parseFloat(totalAmount);
-			hourTimecardDto.hourTimecardGrossList[hourTimecardDto.hourTimecardGrossList.length-1].payAmount = parseFloat(hourTimecardDto.hourTimecardGrossList[hourTimecardDto.hourTimecardGrossList.length-1].payAmount) + difference.toFixed(6);
+		if(me.lookupReference('isBatchDefaultField').getValue() == 1){hourTimecardDto.isPaidGrossFlow = me.lookupReference('isBatchDefaultField').getValue() == 1 ? 1 : 0;
+			hourTimecardDto.paidGross = me.lookupReference('paidGrossField').getValue();
+			hourTimecardDto.startOfWeek  = Ext.util.Format.date(hourTimecardDto.startOfWeek , 'm/d/Y');
+			if(totalAmount != hourTimecardDto.paidGross ){
+				var difference = parseFloat(hourTimecardDto.paidGross) - parseFloat(totalAmount);
+				hourTimecardDto.hourTimecardGrossList[hourTimecardDto.hourTimecardGrossList.length-1].payAmount = parseFloat(hourTimecardDto.hourTimecardGrossList[hourTimecardDto.hourTimecardGrossList.length-1].payAmount) + difference.toFixed(6);
+			}
+			hourTimecardDto.excludedPaidGross = totalExpenseAmount > 0 ?   parseFloat(hourTimecardDto.paidGross) - parseFloat(totalExpenseAmount) : hourTimecardDto.paidGross;
 		}
-		hourTimecardDto.excludedPaidGross = totalExpenseAmount > 0 ?   parseFloat(hourTimecardDto.paidGross) - parseFloat(totalExpenseAmount) : hourTimecardDto.paidGross;
 		me.saveHourTimecard(hourTimecardDto, false, "hourTimecardController/saveOrUpdateHourTimecard");
 },
 	saveHourTimecard : function(formValues, isPaidGrossFlow, url) {
@@ -3367,7 +3368,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			hourcardGross.set('payRate', calcRate);
 			hourcardGross.set('calcPayRate', calcRate);
 			hourcardGross.set('hourlyPayRate', calcRate);
-			var payAmount = (calcRate * scale * 8).toFixed();
+			var payAmount = (calcRate * scale * hourcardGross.get('payUnits')).toFixed(2);
 			hourcardGross.set('payAmount', payAmount);
 			total = total + parseFloat(payAmount);
 			hourcardGross.commit();
@@ -3383,12 +3384,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var me = this;
 		var hourcardGrossStoreItems = Ext.ComponentQuery.query('#hourcardGrid')[0].getStore().data.items;
 		var paidGross = me.lookupReference('paidGrossField').getValue();
-		var grossMultiplierScales = 0;
+		var divident = 0;
 		for (var i = 0; i < hourcardGrossStoreItems.length; i++) {
 			var record = hourcardGrossStoreItems[i].data;
-			grossMultiplierScales = grossMultiplierScales + parseFloat(record.scale);
+			if(record.isTaxable == 1){
+				divident =  divident + parseFloat(record.scale * record.payUnits);
+			}
 		}
-		var calcRate = (paidGross / (grossMultiplierScales * 8)).toFixed(2);
+		var calcRate = parseFloat((paidGross/divident).toFixed(2));
 		return calcRate;
 	},
 
