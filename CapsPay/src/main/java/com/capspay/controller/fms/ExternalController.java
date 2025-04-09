@@ -4290,10 +4290,6 @@ public class ExternalController extends ErrorHandlingController {
         if(CommonUtil.nullCheck(payrollInput.getPayrollInputId())!=0) {
             payrollInputDao.saveOrUpdatePayrollInput(payrollInput, updateUser);
         }
-        if (timecardResponse.get("isSuccess").equals(1)) {
-            TimecardEventDto timecardEventDto = new TimecardEventDto(timecardHeaderId);
-            timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.UPDATE);
-        }
         return timecardResponse;
     }
 
