@@ -411,20 +411,4 @@ public class CommonUtil {
 			return "";
 		}
 	}
-	public static String verifyFileExtension(String fileName) {
-		if(fileName.endsWith(".pdf")){
-			int firstIndex = fileName.lastIndexOf(".pdf");
-			int lastIndex = fileName.lastIndexOf(".pdf");
-			if(firstIndex == lastIndex){
-				return fileName;
-			}else{
-				fileName = fileName.substring(0, lastIndex);
-				return fileName;
-			}
-		}
-		else{
-			return fileName+".pdf";
-		}
-	}
-
 }
