@@ -18,6 +18,7 @@ import com.capspay.dto.common.ClientCOIDetailsDto;
 import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.common.NoteDto;
+import com.capspay.dto.common.PayrollInputCrewTimecardDto;
 import com.capspay.dto.common.ProcessTimecardDto;
 import com.capspay.dto.common.TcPayrollInputDto;
 import com.capspay.dto.common.TimecardCreationDto;
@@ -3270,13 +3271,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
-	public void calculateNonDiscretionaryGrossMP(Long timecardHeaderId,Integer updatedUser) {
-		crewTimecardDao.calculateNonDiscretionaryGrossMP(timecardHeaderId,updatedUser);
-	}
-
-	@Override
-	@Transactional(propagation = Propagation.REQUIRES_NEW)
-	public void calculateNonDiscretionaryGrossOT(Long timecardHeaderId, Integer updatedUser) {
-		crewTimecardDao.calculateNonDiscretionaryGrossOT(timecardHeaderId,updatedUser);
+	public void calculateNonDiscretionaryGross(Long timecardHeaderId,Integer updatedUser) {
+		crewTimecardDao.calculateNonDiscretionaryGross(timecardHeaderId,updatedUser);
 	}
 }

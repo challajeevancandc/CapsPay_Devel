@@ -3,7 +3,9 @@ package com.capspay.service.timecard;
 import java.text.ParseException;
 import java.util.List;
 import java.util.Map;
+import java.math.BigDecimal;
 
+import org.springframework.web.bind.annotation.RequestBody;
 
 import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.common.TimecardCreationDto;
@@ -13,7 +15,9 @@ import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
+import com.capspay.dto.timecard.TimecardHeaderTrackingKeysDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
+import com.capspay.dto.timecard.TimecardTrackingKeysDto;
 
 public interface CrewTimecardService {
 
@@ -64,7 +68,6 @@ public interface CrewTimecardService {
 
 	CrewTimeCardHtgDetails getContractAndScheduleInformation(CrewTimecardHeaderDto tch, Boolean isHireLocationRequest) throws Exception;
 
-	void calculateNonDiscretionaryGrossMP(Long timecardHeaderId,Integer updatedUser);
+	void calculateNonDiscretionaryGross(Long timecardHeaderId,Integer updatedUser);
 
-    void calculateNonDiscretionaryGrossOT(Long timecardHeaderId, Integer updatedUser);
 }

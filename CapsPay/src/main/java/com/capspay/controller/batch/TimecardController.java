@@ -459,8 +459,7 @@ public class TimecardController extends ErrorHandlingController {
 										});
 									}
 								}
-								crewTimecardService.calculateNonDiscretionaryGrossOT(crewTimecardDto.getTimecardHeaderId(),crewTimecardDto.getUpdateUser());
-								crewTimecardService.calculateNonDiscretionaryGrossMP(crewTimecardDto.getTimecardHeaderId(),crewTimecardDto.getUpdateUser());
+								crewTimecardService.calculateNonDiscretionaryGross(crewTimecardDto.getTimecardHeaderId(),crewTimecardDto.getUpdateUser());
 							}
 
 							if (resultCrewTimecardDto.getMessageList() != null

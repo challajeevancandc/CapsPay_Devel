@@ -353,12 +353,12 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	}
 
     @Override
-	public void calculateNonDiscretionaryGrossMP(Long timecardHeaderId,Integer updatedUser) {
+	public void calculateNonDiscretionaryGross(Long timecardHeaderId,Integer updatedUser) {
 		logger.info("CrewTimecardDaoImpl -> calculateNonDiscretionaryGross");
 		Map<String, Object> params  = new HashMap<>();
 		params.put("timecardHeaderId", timecardHeaderId);
 		params.put("updatedUser", updatedUser);
-		sessionTemplate.update("crewTimecardSqlMap.calculateNonDiscretionaryGrossMP", params);
+		sessionTemplate.update("crewTimecardSqlMap.calculateNonDiscretionaryGross", params);
 	}
 
 	@Override
@@ -392,14 +392,5 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 		params.put("scheduleId", scheduleId);
 		params.put("occCode", occCode);
 		return sessionTemplate.selectOne("crewTimecardSqlMap.getMinCallHours", params);
-	}
-
-	@Override
-	public void calculateNonDiscretionaryGrossOT(Long timecardHeaderId,Integer updatedUser) {
-		logger.info("CrewTimecardDaoImpl -> calculateNonDiscretionaryGrossOT timecardHeaderId: "+timecardHeaderId+" updatedUser: "+updatedUser);
-		Map<String, Object> params  = new HashMap<>();
-		params.put("timecardHeaderId", timecardHeaderId);
-		params.put("updatedUser", updatedUser);
-		sessionTemplate.update("crewTimecardSqlMap.calculateNonDiscretionaryGrossOT", params);
 	}
 }
