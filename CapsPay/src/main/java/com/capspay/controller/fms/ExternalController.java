@@ -6136,17 +6136,14 @@ public class ExternalController extends ErrorHandlingController {
             } else if (eorEmployeeDataDtoList != null && eorEmployeeDataDtoList.size() > 1) {
                 response.put("isSuccess", 0);
                 response.put("message", "Multiple Eor Employee Data found for this combination");
-                response.put("eorEmployeeData", eorEmployeeDataDtoList);
             } else {
                 response.put("isSuccess", 0);
                 response.put("message", "No Eor Employee Data found for this combination");
-                response.put("eorEmployeeData", eorEmployeeDataDtoList);
             }
         } catch (Exception e) {
             commonDao.saveAPILog("getSearchEmployeeDetailsByParams2", "Exception", ExceptionUtils.getStackTrace(e), null);
             response.put("isSuccess", 0);
             response.put("message", e.getMessage()==null? "No Eor Employee Data found for this combination" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage() );
-            response.put("eorEmployeeData", null);
         }
         return response;
     }
@@ -6165,13 +6162,11 @@ public class ExternalController extends ErrorHandlingController {
             } else {
                 response.put("isSuccess", 0);
                 response.put("message", "No W4 State Params found for this combination");
-                response.put("w4StateParamsList", null);
             }
         } catch (Exception e) {
             commonDao.saveAPILog("getW4StateParamsList2", "Exception", ExceptionUtils.getStackTrace(e), userId + "");
             response.put("isSuccess", 0);
             response.put("message", e.getMessage()==null? "No W4 State Params found for this combination" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
-            response.put("w4StateParamsList", null);
         }
         return response;
     }
@@ -6191,13 +6186,11 @@ public class ExternalController extends ErrorHandlingController {
             } else {
                 response.put("isSuccess", 0);
                 response.put("message", "Unable to save Eor Employee Data");
-                response.put("eorEmployeeData", null);
             }
         }catch (Exception e) {
             commonDao.saveAPILog("saveOrUpdateEorEmployeeData2", "Exception", ExceptionUtils.getStackTrace(e), eorEmployeeDataDto.getUserId() + "");
             response.put("isSuccess", 0);
             response.put("message", e.getMessage()==null? "Unable to save Eor Employee Data" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
-            response.put("eorEmployeeData", null);
         }
         return response;
     }
@@ -6217,13 +6210,11 @@ public class ExternalController extends ErrorHandlingController {
             } else {
                 response.put("isSuccess", 0);
                 response.put("message", employeeMappingDto.getExceptionMessage()!=null && !employeeMappingDto.getExceptionMessage().isEmpty() ? employeeMappingDto.getExceptionMessage() : "Unable to update Employee Data");
-                response.put("employeeData", null);
             }
         } catch (Exception e) {
             commonDao.saveAPILog("updateEmployeeDataByForm", "Exception", ExceptionUtils.getStackTrace(e), null);
             response.put("isSuccess", 0);
             response.put("message", e.getMessage() == null ? employeeMappingDto.getExceptionMessage(): e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
-            response.put("employeeData", null);
         }
         return response;
     }
@@ -6234,20 +6225,18 @@ public class ExternalController extends ErrorHandlingController {
         Map<String, Object> response = new LinkedHashMap<>();
         try {
             List<EorEmployeeW4StateParamDto> employeeW4StateList = saveOrUpdateEorEmployeeW4State(eorEmployeeW4StateList);
-            if (employeeW4StateList != null && employeeW4StateList.size() > 0 && employeeW4StateList.get(0).getEorEmployeeW4StateId()!=null) {
+            if (employeeW4StateList != null && employeeW4StateList.size() > 0 && employeeW4StateList.stream().allMatch(data->data.getEorEmployeeW4StateId()!=null)) {
                 response.put("isSuccess", 1);
                 response.put("message", "Eor Employee W4 State Params saved successfully");
                 response.put("eorEmployeeW4StateList", employeeW4StateList);
             } else {
                 response.put("isSuccess", 0);
                 response.put("message", "Unable to save Eor Employee W4 State Params");
-                response.put("eorEmployeeW4StateList", null);
             }
         } catch (Exception e) {
             commonDao.saveAPILog("saveOrUpdateEorEmployeeW4State", "Exception", ExceptionUtils.getStackTrace(e), eorEmployeeW4StateList.get(0).getUserId() + "");
             response.put("isSuccess", 0);
             response.put("message", e.getMessage() == null ? "Unable to save Eor Employee W4 State Params" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
-            response.put("eorEmployeeW4StateList", null);
         }
         return response;
     }
