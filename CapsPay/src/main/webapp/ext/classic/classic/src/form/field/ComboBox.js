@@ -1833,7 +1833,6 @@ Ext.define('Ext.form.field.ComboBox', {
      * Sets or adds a value/values
      */
     doSetValue: function(value /* private for use by addValue */, add) {
-        try{
         var me = this,
             store = me.getStore(),
             Model = store.getModel(),
@@ -1983,9 +1982,6 @@ Ext.define('Ext.form.field.ComboBox', {
         }
 
         return me;
-        } catch (e) {
-            console.log(e);
-        }
     },
 
     /**
