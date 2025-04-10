@@ -7,7 +7,7 @@ SET
 		UNION SELECT ''W4'', 3
 		UNION SELECT ''W9'', 4
 		UNION SELECT ''DD'', 5
-		UNION SELECT ''Update Batch'', 6) tmp
+		UNION SELECT ''Batch Status'', 6) tmp
 		ORDER BY tmp.sourceReportValue'
 WHERE
     Param_Name = 'pPayLoadType'
