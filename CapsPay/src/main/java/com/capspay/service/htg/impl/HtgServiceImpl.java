@@ -1807,44 +1807,39 @@ public class HtgServiceImpl implements HtgService
 					if (!(tcd.getNdbTimeIn().compareTo(BigDecimal.ZERO) > 0 
 							&& tcd.getNdbTimeIn().compareTo(tcd.getTimeIn()) < 0 
 							&& (tcd.getSagMakeUpWardToIn().compareTo(BigDecimal.ZERO) == 0 || tcd.getNdbTimeIn().compareTo(tcd.getSagMakeUpWardToIn()) < 0))) {
-
-						if (tcd.getNdbTimeIn().compareTo(tcd.getTimeIn()) < 0 || tcd.getNdbTimeOut().compareTo(tcd.getTimeOut()) > 0) {
-							// If NDB occurs before TimeIn or after TimeOut, ignore NDB
-							tch.setIsSucces(1);
-							tch.getMessageList().add(new MessageDto(0, "NDB is outside of the work schedule and has been ignored on " + sdfShort.format(gDate)));
-						}
-						else {
-							if (tcd.getNdbTimeOut().compareTo(BigDecimal.ZERO) == 0
-									|| mpRule.getNdbCutoffInterval().compareTo(BigDecimal.ZERO) == 0
-									|| tcd.getNdbTimeOut().subtract(tcd.getTimeIn()).compareTo(mpRule.getNdbCutoffInterval()) < 0) {
-
-								if (tcd.getNdbTimeIn().compareTo(BigDecimal.ZERO) > 0) {
-									//When NDB "In Time" specified, then reduce time
-									if (tcd.getSagMakeUpWardToIn().compareTo(BigDecimal.ZERO) != 0) {
-										temp = tcd.getNdbTimeIn().subtract(tcd.getSagMakeUpWardToIn());
-									} else {
-										temp = tcd.getNdbTimeIn().subtract(tcd.getTimeIn());
-									}
-									if (!tch.getTimecardType().equals("1DSAG")) {
-										hoursSincePriorMeal = hoursSincePriorMeal.subtract(temp);
-										if (isSecondHalfMP == 0) {
-											runningTotal = runningTotal.subtract(temp);
-										}
-									}
-								} else if (!tch.getTimecardType().equals("1DSAG")) {
-									hoursSincePriorMeal = BigDecimal.ZERO;
+						
+						if (tcd.getNdbTimeOut().compareTo(BigDecimal.ZERO) == 0
+								|| mpRule.getNdbCutoffInterval().compareTo(BigDecimal.ZERO) == 0
+								|| tcd.getNdbTimeOut().subtract(tcd.getTimeIn()).compareTo(mpRule.getNdbCutoffInterval()) < 0) {
+							
+							if (tcd.getNdbTimeIn().compareTo(BigDecimal.ZERO) > 0) {
+								//When NDB "In Time" specified, then reduce time
+								if (tcd.getSagMakeUpWardToIn().compareTo(BigDecimal.ZERO) != 0) {
+									temp = tcd.getNdbTimeIn().subtract(tcd.getSagMakeUpWardToIn());
 								}
-								if (tch.getTimecardType().equals("1DSAG") && tcd.getNdbTimeIn().compareTo(BigDecimal.ZERO) > 0 && tcd.getNdbTimeOut().compareTo(BigDecimal.ZERO) > 0
-										&& (mpRule.getNdbCutoffInterval().compareTo(BigDecimal.ZERO) == 0 ||
-										tcd.getNdbTimeOut().subtract(tcd.getTimeIn()).compareTo(mpRule.getNdbCutoffInterval()) < 0)) {
-
-									hoursSincePriorMeal = hoursSincePriorMeal.subtract(tcd.getNdbTimeIn().subtract(tcd.getTimeIn()));
+								else {
+									temp = tcd.getNdbTimeIn().subtract(tcd.getTimeIn());
 								}
-							} else {
-								tch.setIsSucces(1);
-								tch.getMessageList().add(new MessageDto(0, "NDB does not occur within permitted interval (" + mpRule.getNdbCutoffInterval() + ") and has been ignored on " + sdfShort.format(gDate)));
+								if (!tch.getTimecardType().equals("1DSAG")) {    
+									hoursSincePriorMeal = hoursSincePriorMeal.subtract(temp);
+									if(isSecondHalfMP==0) {
+										runningTotal = runningTotal.subtract(temp);
+                                    }
+								} 
+							} else if (!tch.getTimecardType().equals("1DSAG")) { 
+								hoursSincePriorMeal = BigDecimal.ZERO; 
 							}
+							if(tch.getTimecardType().equals("1DSAG") && tcd.getNdbTimeIn().compareTo(BigDecimal.ZERO) > 0 && tcd.getNdbTimeOut().compareTo(BigDecimal.ZERO) > 0
+									&& (mpRule.getNdbCutoffInterval().compareTo(BigDecimal.ZERO) == 0 ||
+											tcd.getNdbTimeOut().subtract(tcd.getTimeIn()).compareTo(mpRule.getNdbCutoffInterval()) < 0 ) ){
+								
+								hoursSincePriorMeal = hoursSincePriorMeal.subtract(tcd.getNdbTimeIn().subtract(tcd.getTimeIn()));
+							}
+						} else {
+							tch.setIsSucces(1);
+							tch.getMessageList().add(new MessageDto(0, "NDB does not occur within permitted interval (" + mpRule.getNdbCutoffInterval() + ") and has been ignored on " + sdfShort.format(gDate)));
 						}
+						
 					}
 					
 					
@@ -2028,49 +2023,7 @@ public class HtgServiceImpl implements HtgService
 					mealsWithPenalties = calcMealPenalties(tch, mpRule, otRule, 0, tcd, hoursSincePriorMeal, mealsWithPenalties, mealNumber, runningTotal, tch.getIsPayPremiumOt(),isSecondHalfMP,crewTimeCardHtgDetails);
 					totalWeeklyMPs = tch.getTotalWeeklyMPs()-occuredMealPenalities;
 				}
-			}
-			else{
-				temp = BigDecimal.ZERO;
-				// If wrap period
-				if (tcd.getIsWalkingMeal2() == 0 && (tcd.getIsApplyWrapPeriod() == 1 || tcd.getIsAutoApplyWrapGrace() == 1)
-						&& mpRule.getGracePeriod() > 0) {
-					temp = new BigDecimal(mpRule.getGracePeriod()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP);
-					temp = temp.add(mealDetail.getElapsedMaxHours());
-				} else {
-					temp = mealDetail.getElapsedMaxHours();
-				}
-
-				if (temp.compareTo(BigDecimal.ZERO) == 0) {
-					temp = mealDetail.getElapsedMaxHours();
-				}
-
-				// Check for walking meal
-				if (crewTimeCardHtgDetails.getIsAllowWalkingMeal() == 1) {
-					if (hoursSincePriorMeal.compareTo(temp) > 0 && mpRule.getLastMealWalkingAllowed() == 1
-							&& ((totalMeals > 1 && tcd.getIsWalkingMeal1() == 1)
-							|| (totalMeals > 1 && tcd.getIsWalkingMeal2() == 1 && crewTimeCardHtgDetails.getIsCommercialCard() == 1)
-							|| (totalMeals > 1 && tcd.getIsWalkingMeal2() == 1))) {
-						if (mpRule.getLastMealWalkingGracePeriod().compareTo(BigDecimal.ZERO) > 0
-								&& hoursSincePriorMeal.subtract(temp).compareTo(
-								mpRule.getLastMealWalkingGracePeriod().divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP)) <= 0) {
-							// Walking Meal in effect, meals must be paid
-							tch.getMessageList().add(new MessageDto(0, "Walking Meal in effect on " + tcd.getGridDate()));
-							hoursSincePriorMeal = BigDecimal.ZERO;
-						} else if (mpRule.getLastMealWalkingGracePeriod().compareTo(BigDecimal.ZERO) > 0) {
-							tch.getMessageList().add(new MessageDto(0, "Walking Meal " + totalMeals + " is ignored - outside of Walking grace period on " + tcd.getGridDate()));
-						}
-					}
-				}
-
-				if (hoursSincePriorMeal.compareTo(temp) < 0 && tcd.getIsApplyWrapPeriod() == 1) {
-					tch.setIsSucces(1);
-					tch.getMessageList().add(new MessageDto(0, "Meal Penalty waived as within Wrap Period on " + sdfShort.format(gDate)));
-				} else {
-					occuredMealPenalities = tcd.getMeal1Units();
-					mealsWithPenalties = calcMealPenalties(tch, mpRule, otRule, 0, tcd, hoursSincePriorMeal, mealsWithPenalties, mealNumber, runningTotal, tch.getIsPayPremiumOt(),isSecondHalfMP,crewTimeCardHtgDetails);
-					totalWeeklyMPs = tch.getTotalWeeklyMPs()-occuredMealPenalities;
-				}
-			}
+			} 
 		} else if (totalMeals > 0) {
 			mealDetailIndex = mpRule.getIsMeal2SameAsMeal1()==1 ? 0 : 1;
 			mealDetail = mpRule.getMealDetailList().get(mealDetailIndex);
