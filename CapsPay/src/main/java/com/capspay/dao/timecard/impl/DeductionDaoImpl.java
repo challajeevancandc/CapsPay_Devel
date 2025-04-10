@@ -74,6 +74,11 @@ public class DeductionDaoImpl implements DeductionDao {
 		deductionTypeList = sessionTemplate.selectList("deductionSqlMap.getW2CodeTypeDtoList", params);
 		return deductionTypeList;
 	}
+
+	public List<Map<String, Object>> getDeductionsTypes(String deduction) throws Exception {
+		logger.info("DeductionTypeDaoImpl -> getDeductionsTypes deduction : " + deduction);
+		return sessionTemplate.selectList("deductionTypeSqlMap.getAllDeductions", deduction);
+	}
 	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;

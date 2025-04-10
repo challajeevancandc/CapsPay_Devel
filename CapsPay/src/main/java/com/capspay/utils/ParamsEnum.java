@@ -144,4 +144,8 @@ public enum ParamsEnum {
 	public enum getEmployeeDeductionByEorEmployeeId{
 		eorEmployeeId, userId, source;
 	}
+
+	public enum DeductionParams{
+		deduction, userId, source;
+	}
 }
