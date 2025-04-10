@@ -2776,6 +2776,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 			}
 			// load header detail
+			var workLocationCombo = me.lookupReference('workLocationCombo');
+			var workLocationStr = me.getStore('workLocationComboList');
+			
 			me.lookupReference('timecardHeaderPanel').loadRecord(timecardHeaderRecord);
 			var lastNameTextField = me.lookupReference('lastNameTextField');
 			var firstNameTextField = me.lookupReference('firstNameTextField');
