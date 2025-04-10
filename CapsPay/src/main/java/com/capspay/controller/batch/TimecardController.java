@@ -1074,9 +1074,10 @@ public class TimecardController extends ErrorHandlingController {
 			if (matcher.find()) {
 				fileName = fileName.replaceAll(pattern, "");
 			}
+			String filterFileName = CommonUtil.verifyFileExtension(fileName);
 			final String rndchars = RandomStringUtils.randomAlphanumeric(8);
-			if (fileName.indexOf(".") > 0) {
-				newFileName = fileName.substring(0, fileName.lastIndexOf("."));
+			if (filterFileName.indexOf(".") > 0) {
+				newFileName = filterFileName.substring(0, filterFileName.lastIndexOf("."));
 				newFileName += "_" + batchId + "_" + rndchars;
 			}
 			FileInput fileInput = new FileInput();

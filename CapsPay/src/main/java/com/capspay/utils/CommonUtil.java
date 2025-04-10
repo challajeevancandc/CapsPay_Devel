@@ -411,4 +411,12 @@ public class CommonUtil {
 			return "";
 		}
 	}
+	public static String verifyFileExtension(String fileName) {
+		if(fileName.contains(".pdf")){
+			String newFilename = fileName.replace(".pdf", "");
+			return newFilename + ".pdf";
+		}else {
+			return fileName + ".pdf";
+		}
+	}
 }
