@@ -330,7 +330,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					xtype : 'combo',
 					width : 200,
 					selectOnFocus : true,
-					valueField : 'projectLocationId',
+					valueField : 'locationCode',
 					displayField : 'locationCode',
 					queryMode : 'local',
 					margin : '0 0 0 5',
@@ -339,7 +339,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					// allowBlank : false,
 					fieldLabel : 'Work Location',
 					reference : 'workLocationCombo',
-					name : 'projectLocationId',
+					name : 'locationCode',
 					labelClsExtra : 'timecardCls',
 					bind : {
 						store : '{workLocationComboList}'
