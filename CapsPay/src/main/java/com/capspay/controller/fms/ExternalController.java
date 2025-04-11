@@ -6596,13 +6596,14 @@ public class ExternalController extends ErrorHandlingController {
             CostCodeParams[] validParams = CostCodeParams.values();
             validateInputParams(requestParams, validParams);
             String source = null, costCode = null;
-            Integer updateUser = null;
+            Integer updateUser = null,eorId=null;
             List<Integer> projectIds = null;
             try {
                 source = requestParams.get(CostCodeParams.source.toString()).toString();
                 updateUser = Integer.valueOf(requestParams.get(CostCodeParams.userId.toString()).toString());
                 projectIds = (List<Integer>) requestParams.get(CostCodeParams.projectIds.toString());
                 costCode = requestParams.get(CostCodeParams.costCode.toString()) == null ? null : requestParams.get(CostCodeParams.costCode.toString()).toString();
+                eorId = requestParams.get(CostCodeParams.eorId.toString())==null?null:Integer.valueOf(requestParams.get(CostCodeParams.eorId.toString()).toString());
             } catch (Exception e) {
                 throw CommonUtil.invalidParams;
             }
@@ -6616,8 +6617,13 @@ public class ExternalController extends ErrorHandlingController {
             if (userService.isExternalUser(updateUser, null, null) == 1) {
                 throw new Exception("Invalid User");
             }
-            //get All payment types
-            List<Map<String, Object>> responseList = projectService.getCostCodes(projectIds, costCode);
+            //get All cost codes
+            List<Map<String, Object>> responseList=null;
+            if((projectIds==null || costCode==null) && eorId != null && eorId > 0) {
+                responseList = projectService.getCostCodesByEOR(eorId);
+            }else{
+                responseList = projectService.getCostCodes(projectIds, costCode);
+            }
             if (responseList == null || responseList.isEmpty()) {
                 responseParams.put("isSuccess", 0);
                 responseParams.put("message", "No Cost Codes found");

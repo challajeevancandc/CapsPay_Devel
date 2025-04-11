@@ -565,4 +565,9 @@ public class ProjectDaoImpl implements ProjectDao {
 		return sessionTemplate.selectList("projectSqlMap.getCostCodeDetails", param);
 	}
 
+	public List<Map<String, Object>> getCostCodesByEOR(Integer eorId) throws Exception {
+		logger.info("projectDaoImpl -> getCostCodesByEOR eorId : "+eorId);
+		return sessionTemplate.selectList("projectSqlMap.getCostCodeDetailsByEOR", eorId);
+	}
+
 }

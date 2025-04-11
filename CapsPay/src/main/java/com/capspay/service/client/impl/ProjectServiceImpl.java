@@ -2007,4 +2007,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		logger.info("ProjectServiceImpl --> getCostCodes - Entered for project id : "+projectIds);
 		return projectDao.getCostCodes(projectIds,costCode);
 	}
+
+	public List<Map<String, Object>> getCostCodesByEOR(Integer eorId) throws Exception {
+		logger.info("ProjectServiceImpl --> getCostCodesByEOR - Entered for eor id : "+eorId);
+		return projectDao.getCostCodesByEOR(eorId);
+	}
 }

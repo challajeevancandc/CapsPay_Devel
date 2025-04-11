@@ -454,12 +454,12 @@
 			   proj.job_number AS jobNumber,
 			   rg.Report_Group_Code AS reportGroupCode
 		from Capspay.cl_project proj
-				 INNER JOIN  Capspay.cl_client cl ON cl.client_id=proj.client_id
+				 INNER JOIN  Capspay.cl_client cl with(nolock) ON cl.client_id=proj.client_id
 			AND proj.is_deleted=0
 			AND cl.Is_Deleted=0
-				 LEFT OUTER JOIN CapsPay.Aa_Tca_Hierarchy tca on tca.cc_prodco=cl.cc_prodco
+				 LEFT OUTER JOIN CapsPay.Aa_Tca_Hierarchy tca with(nolock)  on tca.cc_prodco=cl.cc_prodco
 			AND  tca.is_deleted=0
-				 LEFT OUTER JOIN Capspay.Rp_Report_Group rg ON rg.report_group_id = cl.report_group_id
+				 LEFT OUTER JOIN Capspay.Rp_Report_Group rg with(nolock) ON rg.report_group_id = cl.report_group_id
 			AND rg.is_deleted = 0
 		where (#{clientId} IS NULL OR proj.client_id=#{clientId})
 		  AND (#{prodCo} IS NULL OR cl.cc_prodco=#{prodCo})
@@ -471,17 +471,17 @@
 		ISNULL(cc.Tk1_Val, '') AS costCode,
 		ISNULL(cgd.Description, '') AS description,
 		cgd.cost_code_Id AS costCodeId
-	FROM CapsPay.Cl_Project proj
-	INNER JOIN CapsPay.Cl_Client cl
+	FROM CapsPay.Cl_Project proj with(nolock)
+	INNER JOIN CapsPay.Cl_Client cl with(nolock)
 	ON cl.Client_Id = proj.Client_Id
 	AND cl.Is_Deleted = 0
-	INNER JOIN CapsPay.Cc_Cost_Group cg
+	INNER JOIN CapsPay.Cc_Cost_Group cg with(nolock)
 	ON cg.Cost_Group_Id = ISNULL(proj.Cost_Group_Id, cl.Cost_Group_Id)
 	AND cg.Is_Deleted = 0
-	INNER JOIN CapsPay.Cc_Cost_Group_Detail cgd
+	INNER JOIN CapsPay.Cc_Cost_Group_Detail cgd with(nolock)
 	ON cgd.Cost_Group_Id = cg.Cost_Group_Id
 	AND cgd.Is_Deleted = 0
-	INNER JOIN CapsPay.Cc_Cost_Code cc
+	INNER JOIN CapsPay.Cc_Cost_Code cc with(nolock)
 	ON cc.Cost_Code_Id = cgd.Cost_Code_Id
 	AND cc.Is_Deleted = 0
 	WHERE proj.Is_Deleted = 0
@@ -502,5 +502,33 @@
 		OR #{costCode} IS NULL
 		)
 	</select>
+
+
+	<select id="getCostCodeDetailsByEOR" parameterType="java.lang.Integer" resultType="java.util.Map">
+		SELECT DISTINCT
+			ISNULL(cc.Tk1_Val, '') AS costCode,
+			ISNULL(cgd.Description, '') AS description,
+			cgd.cost_code_Id AS costCodeId
+		FROM CapsPay.Cl_Project proj
+				 INNER JOIN CapsPay.Cl_Client cl with(nolock)
+							ON cl.Client_Id = proj.Client_Id
+								AND cl.Is_Deleted = 0
+				 INNER JOIN CapsPay.Cc_Cost_Group cg with(nolock)
+							ON cg.Cost_Group_Id = ISNULL(proj.Cost_Group_Id, cl.Cost_Group_Id)
+								AND cg.Is_Deleted = 0
+				 INNER JOIN CapsPay.Cc_Cost_Group_Detail cgd with(nolock)
+							ON cgd.Cost_Group_Id = cg.Cost_Group_Id
+								AND cgd.Is_Deleted = 0
+				 INNER JOIN CapsPay.Cc_Cost_Code cc with(nolock)
+							ON cc.Cost_Code_Id = cgd.Cost_Code_Id
+								AND cc.Is_Deleted = 0
+		WHERE proj.Is_Deleted = 0
+		  AND proj.project_id in (select distinct proj.project_id from Capspay.cl_project proj with (nolock)
+			inner join Capspay.cl_client cl with (nolock)
+		on cl.client_id=proj.client_id and
+			cl.is_deleted=0 and proj.is_deleted=0
+		where cl.eor_id=#{eorId})
+	</select>
+
 </mapper>
 
