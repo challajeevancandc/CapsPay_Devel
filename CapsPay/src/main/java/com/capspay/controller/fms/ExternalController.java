@@ -4056,6 +4056,9 @@ public class ExternalController extends ErrorHandlingController {
             response.put("isHireLocationRequired", CommonUtil.nullCheck(tch.getIsRequiredHireLocation()) == 1 ? 1 : 0);
             response.put("contractAndScheduleInformation", null);
             response.put("message", e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+            if(e.getMessage().toLowerCase().contains("exception")){
+                commonDao.saveAPILog("getContractAndScheduleInformationByParams", "Exception", e.getMessage(), updateUser.toString());
+            }
         }
         return response;
     }
