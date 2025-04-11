@@ -125,6 +125,4 @@ public interface BatchDao {
 	List<TimecardDiffTotalDto> getRoudingGrossDetails(Long batchId, Integer userId);
 
 	Integer getIsTimecardsAvailable(Long batchId);
-
-	List<Map<String, Object>> getFilesUploadedToFMS(Long batchId);
 }

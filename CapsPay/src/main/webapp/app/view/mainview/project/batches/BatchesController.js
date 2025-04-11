@@ -1570,10 +1570,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 	onUploadToFMSBtnClick: function (btn) {
 		var me = this;
 		var uploadSearchWindow = Ext.create('CapsPay.view.common.uploadsearch.UploadToFMSSearch');
-		var uploadSearchController = uploadSearchWindow.getController();
-		uploadSearchController.tbUploadToFMSBtn = btn;
-		uploadSearchController.batchId = me.batchId;
-		uploadSearchController.getFilesUploadedToFMS(me.batchId);
+		var ctlr = uploadSearchWindow.getController();
+		ctlr.tbUploadToFMSBtn = btn;
 	},
 	onBatchesDefaultBtnClick: function (btn) {
 		var me = this;

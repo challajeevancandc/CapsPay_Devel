@@ -73,6 +73,4 @@ public interface BatchService {
 	Map<String,Object> getBatchDetailsByBatchId(Long batchId)throws Exception;
 
 	Integer getIsTimecardsAvailable(Long batchId) throws Exception;
-
-	List<Map<String, Object>> getFilesUploadedToFMS(Long batchId) throws Exception;
 }
