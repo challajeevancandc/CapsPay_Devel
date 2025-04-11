@@ -22,6 +22,7 @@ public class PayrollInputCrewTimecardDto {
     private String projectLocationName;
     private Integer hireLocationId;
     private String hireLocationName;
+    private String hireLocationCode;
     private String rateUnit;
     private Integer guaranteeDays = 0;
 
@@ -627,6 +628,7 @@ public class PayrollInputCrewTimecardDto {
         private BigDecimal expenseQuantity;
         private Integer projectLocationId;
         private String projectLocationName;
+        private BigDecimal expenseTotal;
 
         public ReimbursementDto() {
         }
@@ -709,6 +711,14 @@ public class PayrollInputCrewTimecardDto {
 
         public void setProjectLocationName(String projectLocationName) {
             this.projectLocationName = projectLocationName;
+        }
+
+        public BigDecimal getExpenseTotal() {
+            return expenseTotal;
+        }
+
+        public void setExpenseTotal(BigDecimal expenseTotal) {
+            this.expenseTotal = expenseTotal;
         }
     }
 
@@ -879,5 +889,13 @@ public class PayrollInputCrewTimecardDto {
 
     public void setHireLocationName(String hireLocationName) {
         this.hireLocationName = hireLocationName;
+    }
+
+    public String getHireLocationCode() {
+        return hireLocationCode;
+    }
+
+    public void setHireLocationCode(String hireLocationCode) {
+        this.hireLocationCode = hireLocationCode;
     }
 }

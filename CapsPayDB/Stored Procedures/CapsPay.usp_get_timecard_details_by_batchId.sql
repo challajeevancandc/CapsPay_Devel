@@ -39,6 +39,7 @@ BEGIN
                tch.Tc_Automation_Tracking_Id AS headerItemId,
                hire_loc.Hire_Location_Id AS hireLocationId,
                hire_loc.Hire_Location_Name AS hireLocationName,
+			   hire_loc.Hire_Location_Code AS hireLocationCode,
                CONVERT(DECIMAL(16, 2), tch.Pay_Rate) AS negotiationRate,
                CONVERT(DECIMAL(16, 2), tcd.Pay_Rate) AS dayNegotiationRate,
                tch.Is_Pay_Premium_Ot AS isPayPremiumOt,
@@ -54,8 +55,8 @@ BEGIN
                sched_occ.Occ_Code AS dayOccCode,
                stxt.Comment AS notes,
                tch.Rate_Units AS rateUnit,
-               --tcg.Union_Local_Id AS unionLocalId,
-               --tcg.Union_Id AS unionId,
+               tch.Union_Local_Id AS unionLocalId,
+               un.Union_Id AS unionId,
                un.Description AS unionDescription,
                tcd.G_Guarantee_Hours AS dayGuaranteeHours,
                tcd.G_Is_Apply_Grace_Period_1 AS isApplyGracePeriod1,
@@ -165,7 +166,8 @@ BEGIN
                tce.Expense_Rate AS expenseRate,
                tce.Tk1_Val AS expenseTK1,
                tce.Project_Location_Id AS projectLocationId,
-               loc.Loc_Name AS projectLocationName
+               loc.Loc_Name AS projectLocationName,
+			   tce.Expense_Amount AS expenseTotal
         FROM CapsPay.Tc_Timecard_Header tch
             INNER JOIN CapsPay.Tc_Expense tce
                 ON tce.Timecard_Header_Id = tch.Timecard_Header_Id
