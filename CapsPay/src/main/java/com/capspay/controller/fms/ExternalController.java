@@ -5923,7 +5923,8 @@ public class ExternalController extends ErrorHandlingController {
             //validate the input params
             PaymentTypeParams[] validParams = PaymentTypeParams.values();
             validateInputParams(requestParams, validParams);
-            String payType = requestParams.get(PaymentTypeParams.paymentType.toString()) == null ? null : requestParams.get(PaymentTypeParams.paymentType.toString()).toString();
+            String paymentTypeCode = requestParams.get(PaymentTypeParams.paymentTypeCode.toString()) == null ? null : requestParams.get(PaymentTypeParams.paymentTypeCode.toString()).toString();
+            String paymentTypeDescription = requestParams.get(PaymentTypeParams.paymentTypeDescription.toString()) == null ? null : requestParams.get(PaymentTypeParams.paymentTypeDescription.toString()).toString();
             String source = null;
             Integer updateUser = null;
             try {
@@ -5943,7 +5944,7 @@ public class ExternalController extends ErrorHandlingController {
                 throw new Exception("Invalid User");
             }
             //get All payment types
-            List<Map<String, Object>> responseList = paymentTypeService.getPaymentTypes(payType);
+            List<Map<String, Object>> responseList = paymentTypeService.getPaymentTypes(paymentTypeCode,paymentTypeDescription);
             if (responseList == null || responseList.isEmpty()) {
                 responseParams.put("isSuccess", 0);
                 responseParams.put("message", "No Payment Types found");
