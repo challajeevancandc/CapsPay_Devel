@@ -119,4 +119,8 @@ public interface ProjectDao {
 	Integer isFPSProject(Integer projectId);
 
 	List<Map<String, Object>> getAllProjects(Integer clientId,String prodCo,String prodNumber) throws Exception;
+
+	List<Map<String, Object>> getCostCodes(List projectIds,String costCode) throws Exception;
+
+	List<Map<String, Object>> getCostCodesByEOR(Integer eorId) throws Exception;
 }

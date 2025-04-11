@@ -143,4 +143,6 @@ public interface EorEmployeeService {
 	String saveOrUpdateDDByForm(OnboardingEmployeeDirectDepositFormDto onBoardingDirectDepositDto, PayrollInput payrollInput, String packageTrackingId) throws Exception;
 
 	public EorEmployeeClientRehire getEorEmployeeClientRehireData(Integer clientId, Integer eorEmployeeId);
+
+	List<Map<String, Object>> getEmployeeDeductionByEorEmployeeId(Integer eorEmployeeId);
 }

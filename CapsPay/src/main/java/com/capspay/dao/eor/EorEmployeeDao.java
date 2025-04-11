@@ -223,4 +223,6 @@ public interface EorEmployeeDao {
 	EorEmployeeClientRehire getEorEmployeeClientRehireData(Integer clientId, Integer eorEmployeeId);
 
 	Map<String, Object> getClientEmployeeDetails(String ssn, Integer clientId, Integer eorEmployeeId);
+
+	List<Map<String, Object>> getEmployeeDeductionByEorEmployeeId(Integer eorEmployeeId);
 }

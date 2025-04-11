@@ -1523,6 +1523,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				timecard.setGuaranteeDays((headerWise.get(0).get("guaranteeDays") == null  || "0".equals(String.valueOf(headerWise.get(0).get("guaranteeDays"))))  ? 0 : Integer.parseInt(headerWise.get(0).get("guaranteeDays").toString()));
 				timecard.setHireLocationId((headerWise.get(0).get("hireLocationId") == null || "0".equals(String.valueOf(headerWise.get(0).get("hireLocationId")))) ? null : Integer.parseInt(headerWise.get(0).get("hireLocationId").toString()));
 				timecard.setProjectLocationName(headerWise.get(0).get("projectLocationName") == null || String.valueOf(headerWise.get(0).get("projectLocationName")).isEmpty() ? null : headerWise.get(0).get("projectLocationName").toString());
+				timecard.setHireLocationCode(headerWise.get(0).get("hireLocationCode") == null || String.valueOf(headerWise.get(0).get("hireLocationCode")).isEmpty() ? null : headerWise.get(0).get("hireLocationCode").toString());
 				timecard.setHireLocationName(headerWise.get(0).get("hireLocationName") == null || String.valueOf(headerWise.get(0).get("hireLocationName")).isEmpty() ? null : headerWise.get(0).get("hireLocationName").toString());
 
 				employee.setEorEmployeeId(headerWise.get(0).get("eorEmployeeId") == null ? null: Integer.parseInt(headerWise.get(0).get("eorEmployeeId").toString()));
@@ -1618,6 +1619,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 						PayrollInputCrewTimecardDto.ReimbursementDto reimbursement = new PayrollInputCrewTimecardDto.ReimbursementDto();
 						String expenseQuantity = expense.get("expenseQuantity") == null ? null : expense.get("expenseQuantity").toString();
 						String expenseRate = expense.get("expenseRate") == null ? null : expense.get("expenseRate").toString();
+						String expenseTotal = expense.get("expenseTotal") == null ? null : expense.get("expenseTotal").toString();
 
 						reimbursement.setTimecardExpenseId(expense.get("timecardExpenseId") == null ? null : Long.parseLong(expense.get("timecardExpenseId").toString()));
 						reimbursement.setExpenseDate(expense.get("expenseDate") == null ? null : expense.get("expenseDate").toString());
@@ -1626,6 +1628,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 						reimbursement.setExpenseDefId(expense.get("expenseDefId") == null ? null :Integer.parseInt(expense.get("expenseDefId").toString()));
 						reimbursement.setExpenseQuantity(expenseQuantity == null || expenseQuantity.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(expenseQuantity));
 						reimbursement.setExpenseRate(expenseRate == null || expenseRate.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(expenseRate));
+						reimbursement.setExpenseTotal(expenseTotal == null || expenseTotal.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(expenseTotal));
 						reimbursement.setExpenseTK1(expense.get("expenseTK1") == null || String.valueOf(expense.get("expenseTK1")).isEmpty() ? null : expense.get("expenseTK1").toString());
 						reimbursement.setProjectLocationId(expense.get("projectLocationId") == null ? null :Integer.parseInt(expense.get("projectLocationId").toString()));
 						reimbursement.setProjectLocationName(expense.get("projectLocationName") == null ? null : expense.get("projectLocationName").toString());

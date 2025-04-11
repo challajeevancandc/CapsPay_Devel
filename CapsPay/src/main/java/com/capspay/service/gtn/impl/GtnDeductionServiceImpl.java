@@ -373,6 +373,8 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 						}
 						invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
 					}
+				}else if(capYtd.compareTo(periodDeduction.add(deductionDto.getCalculatedDeduction())) > 0){
+					deductionDto.setCalculatedDeduction(deductionDto.getCalculatedDeduction());
 				} else {
 					deductionDto.setCalculatedDeduction(BigDecimal.ZERO);
 					invoiceMessage.setSeverity(ApplicationConstants.WARNING);
@@ -439,6 +441,8 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 								invoiceMessage.setInvoiceSheetId(null);
 							}
 							invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
+						}else{
+							deductionDto.setCalculatedDeduction(deductionDto.getCalculatedDeduction());
 						}
 					} else {
 						deductionDto.setCalculatedDeduction(BigDecimal.ZERO);
@@ -506,6 +510,8 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 								invoiceMessage.setInvoiceSheetId(null);
 							}
 							invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
+						}else{
+							deductionDto.setCalculatedDeduction(deductionDto.getCalculatedDeduction());
 						}
 					} else {
 						deductionDto.setCalculatedDeduction(BigDecimal.ZERO);

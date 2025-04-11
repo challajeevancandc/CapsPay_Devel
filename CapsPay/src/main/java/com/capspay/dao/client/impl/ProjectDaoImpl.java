@@ -556,4 +556,18 @@ public class ProjectDaoImpl implements ProjectDao {
 		return sessionTemplate.selectList("projectSqlMap.getAllProjects", param);
 	}
 
+
+	public List<Map<String, Object>> getCostCodes(List projectIds,String costCode) throws Exception {
+		logger.info("projectDaoImpl -> getCostCodes projectIds : "+projectIds+" costcode : "+costCode);
+		Map<String, Object> param = new LinkedHashMap<>();
+		param.put("projectIds", projectIds);
+		param.put("costCode", costCode);
+		return sessionTemplate.selectList("projectSqlMap.getCostCodeDetails", param);
+	}
+
+	public List<Map<String, Object>> getCostCodesByEOR(Integer eorId) throws Exception {
+		logger.info("projectDaoImpl -> getCostCodesByEOR eorId : "+eorId);
+		return sessionTemplate.selectList("projectSqlMap.getCostCodeDetailsByEOR", eorId);
+	}
+
 }
