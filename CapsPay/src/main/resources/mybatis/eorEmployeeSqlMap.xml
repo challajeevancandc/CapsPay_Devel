@@ -132,7 +132,8 @@
                             AND <![CDATA[addr.effective_date < GETDATE()]]>
                   ORDER BY  addr.effective_date DESC
                             OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
-                ) AS fullAddress
+                ) AS fullAddress,
+				emp.Alternate_Employee_ID AS alternateEmployeeId
         FROM    capspay.eo_eor_employee_master emp WITH (NOLOCK)
                 INNER JOIN capspay.eo_eor_employee t1 WITH (NOLOCK) ON t1.eor_employee_master_id = emp.eor_employee_master_id
                 LEFT JOIN capspay.aa_employee_type t2 WITH (NOLOCK) ON t2.employee_type_id = t1.employee_type_id
@@ -147,6 +148,7 @@
                 AND emp.ssn LIKE #{ssn}
                 AND emp.first_name LIKE #{firstName}
                 AND emp.last_name LIKE #{lastName}
+            	AND ISNULL(emp.Alternate_Employee_ID, '') LIKE #{alternateEmployeeId}
                 AND t1.status = 'A'
         ORDER BY emp.ssn;
     </select>

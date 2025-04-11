@@ -90,6 +90,9 @@ public class TimecardDaoImpl implements TimecardDao {
 		if ("ssn".equalsIgnoreCase(sortColumn)) {
 			orderCols = "ssn "+sortOrder+", lastName, firstName, startOfWeek";
 		}
+		if ("alternateEmployeeId".equalsIgnoreCase(sortColumn)) {
+			orderCols = "alternateEmployeeId "+sortOrder+", lastName, firstName, startOfWeek";
+		}
 		if ("unions".equalsIgnoreCase(sortColumn)) {
 			orderCols = "unions "+sortOrder+", lastName, firstName, ssn, startOfWeek";
 		}

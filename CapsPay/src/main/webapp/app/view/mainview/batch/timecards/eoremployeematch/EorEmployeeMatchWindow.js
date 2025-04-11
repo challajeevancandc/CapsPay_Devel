@@ -13,7 +13,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 	},
 	modal : true,
 	autoShow : false,
-	width : 800,
+	width : 1000,
 	height : 600,
 	
 	title : 'Eor Employee Match',
@@ -138,6 +138,19 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 				maxWidth : 180,
 				reference : 'tfSsn'
 			}, {
+				xtype : 'checkbox',
+				width : 18,
+				name : 'eorEmployeeMatch',
+				reference : 'cbAlternateEmployeeId'
+			}, {
+				xtype : 'customtextfield',
+				fieldLabel : 'Alternate ID',
+				labelSeparator : '',
+				labelWidth : 70,
+				width : '25%',
+				maxWidth : 180,
+				reference : 'tfAlternateEmployeeId'
+			}, {
 				xtype : 'tbseparator'
 			}, {
 				xtype : 'button',
@@ -168,6 +181,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 		}, {
 			text : 'SSN',
 			dataIndex : 'ssn',
+			flex : 1,
+			minWidth : 150
+		}, {
+			text : 'Alternate ID',
+			dataIndex : 'alternateEmployeeId',
 			flex : 1,
 			minWidth : 150
 		}],

@@ -97,7 +97,8 @@ AS
 				isBatchDefault 					BIT            NULL,
 				timecardStatus					VARCHAR(100)   NULL,
 				corpName                        VARCHAR(50)   NULL,
-				eorStatus                       VARCHAR (20)   NULL
+				eorStatus                       VARCHAR (20)   NULL,
+                alternateEmployeeId             VARCHAR (20)   NULL
             );
 
         --scale rate check for schedule occupation based on effective date
@@ -490,7 +491,8 @@ AS
                                     'SSN Mismatch'
                                 ELSE
                                     ''
-                            END    
+                            END,
+                            ISNULL(emp_master.alternate_employee_id,'') AS alternateEmployeeId 
                     --INTO            #tc_list
                     FROM
                             CapsPay.Tc_Timecard_Header            tch
@@ -570,6 +572,9 @@ AS
                         LEFT OUTER JOIN
                             #Tc_work_loc AS Tc_work_loc
                                 ON Tc_work_loc.timecard_header_id              = tch.Timecard_Header_Id
+                        LEFT OUTER JOIN
+                            CapsPay.Eo_Eor_Employee_Master AS emp_master
+                                ON emp_master.Eor_Employee_Master_Id           = emp.Eor_Employee_Master_Id
                     WHERE
                             tch.Batch_Id                                  = @P_Batch_Id
                             AND
@@ -807,7 +812,8 @@ AS
                                     'SSN Mismatch'
                                 ELSE
                                     ''
-                            END  
+                            END,
+                            ISNULL(emp_master.alternate_employee_id,'') AS alternateEmployeeId  
                     FROM
                             CapsPay.Tc_Timecard_Header            tch
                         LEFT JOIN
@@ -883,6 +889,9 @@ AS
                             #tmp_eff_scale_rate_msg
                                 ON #tmp_eff_scale_rate_msg.Timecard_Header_Id  = tch.Timecard_Header_Id
                     LEFT OUTER JOIN #Tc_work_loc AS Tc_work_loc ON Tc_work_loc.timecard_header_id = tch.Timecard_Header_Id
+                    LEFT OUTER JOIN
+                            CapsPay.Eo_Eor_Employee_Master AS emp_master
+                                ON emp_master.Eor_Employee_Master_Id           = emp.Eor_Employee_Master_Id
                     WHERE
                             tch.Batch_Id                                  = @P_Batch_Id
                             AND @payroll_source                           = 10
@@ -1001,7 +1010,8 @@ AS
 						0 			AS isBatchDefault,
 						''          AS status,
 						''          AS corpName,
-						''          AS eorStatus
+						''          AS eorStatus,
+                        ''          AS alternateEmployeeId
                     FROM
                         #tc_list;
 

@@ -398,6 +398,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			matchViewController.lookupReference('tfClientEmployeeId').setValue(selectedTimecard.get('clientEmployeeId'));
 			matchViewController.lookupReference('tfBatchId').setValue(batchIdVal);
 			matchViewController.lookupReference('tfOldEorEmployeeId').setValue(selectedTimecard.get('eorEmployeeId'));
+			matchViewController.lookupReference('tfAlternateEmployeeId').setValue(selectedTimecard.get('alternateEmployeeId'));
 
 			matchViewController.parentViewController = me;
 			matchView.show();

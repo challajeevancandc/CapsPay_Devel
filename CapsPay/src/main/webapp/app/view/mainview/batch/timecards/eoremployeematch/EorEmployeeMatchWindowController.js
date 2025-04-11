@@ -22,6 +22,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 		var firstNameField = controller.lookupReference('tfFirstName');
 		var lastNameField = controller.lookupReference('tfLastName');
 		var ssnField = controller.lookupReference('tfSsn');
+		var alternateIdField = controller.lookupReference('tfAlternateEmployeeId');
 		var batchIdField = controller.lookupReference('tfBatchId');		
 		var unmatchedEmployeeList = controller.lookupReference('unmatchedEmployeeList');
 		var possibleEorEmployeeMatchGrid = controller.lookupReference('possibleEorEmployeeMatchGrid');
@@ -31,7 +32,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 				'firstName' : firstNameField.getValue(),
 				'lastName' : lastNameField.getValue(),
 				'sscn' : ssnField.getValue(),
-				'eorId' : eorCmb.getValue()
+				'eorId' : eorCmb.getValue(),
+				'alternateEmployeeId': alternateIdField.getValue()
 			});	
 			
 			eorEmployeeSearchStore.load(function(records, operation, success) {
@@ -91,6 +93,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 		var lastName = null;
 		var firstName = null;
 		var ssn = null;
+		var alternateEmployeeIdField = null;
 
 		if (me.lookupReference('cbFirstName').getValue()) {
 			isChecked = me.isValidValue('tfFirstName', "First Name", btn);
@@ -110,6 +113,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 				ssn = me.lookupReference('tfSsn').getValue();
 			}
 		}
+
+		if (me.lookupReference('cbAlternateEmployeeId').getValue()) {
+			isChecked = me.isValidValue('tfAlternateEmployeeId', "Alternate ID", btn);
+			if (isChecked) {
+				alternateEmployeeIdField = me.lookupReference('tfAlternateEmployeeId').getValue();
+			}
+		}
 		if (!isChecked) {
 			me.lookupReference('refreshBtn').enable();
 			Helper.showMessage("Information", "At least one parameter must be selected and its value cannot be blank.", me, Ext.MessageBox.INFO);
@@ -124,7 +134,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 			'firstName' : firstName,
 			'lastName' : lastName,
 			'sscn' : ssn,
-			'eorId' : eorCmb.getValue()
+			'eorId' : eorCmb.getValue(),
+			'alternateEmployeeId': alternateEmployeeIdField
 		});
 		eorEmployeeSearchStore.load(function(records, operation, success) {
 			if (success) {

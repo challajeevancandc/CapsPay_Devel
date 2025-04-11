@@ -80,7 +80,7 @@ public interface EorEmployeeService {
 	
 	EorEmployeeI9Dto getEmployeeI9List(Integer eorEmployeeId) throws Exception;
 
-	List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String ssn, int eorId);
+	List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String ssn, int eorId, String alternateEmployeeId) throws Exception;
 	
 	List<EorEmployeeHeadTaxOptOutDto> getEorEmployeeHeadTaxOptOutList(Integer eorEmployeeId) throws Exception;
 	

@@ -13,6 +13,7 @@ public class TimecardDto implements Serializable {
 	private String lastName;
 	private String firstName;
 	private String ssn;
+	private String alternateEmployeeId;
 	private Date startOfWeek;
 	private String occupationCode;
 	private String jobTitle;
@@ -126,6 +127,14 @@ public class TimecardDto implements Serializable {
 
 	public void setSsn(String ssn) {
 		this.ssn = ssn;
+	}
+
+	public String getAlternateEmployeeId() {
+		return alternateEmployeeId;
+	}
+
+	public void setAlternateEmployeeId(String alternateEmployeeId) {
+		this.alternateEmployeeId = alternateEmployeeId;
 	}
 
 	public Date getStartOfWeek() {

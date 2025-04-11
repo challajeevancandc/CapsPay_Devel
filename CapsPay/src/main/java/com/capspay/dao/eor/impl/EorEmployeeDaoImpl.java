@@ -537,7 +537,7 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	}
 
 	@Override
-	public List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String sscn, int eorId) {
+	public List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String sscn, int eorId, String alternateEmployeeId) {
 		logger.info("EorEmployeeDaoImpl -> getPossibleEorEmployeeMatchList");
 
 		Map<String, Object> params = new HashMap<String, Object>();
@@ -545,6 +545,7 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		params.put("ssn", sscn);
 		params.put("firstName", firstName);
 		params.put("lastName", lastName);
+		params.put("alternateEmployeeId", alternateEmployeeId);
 		return sessionTemplate.selectList("eorEmployeeSqlMap.getPossibleEorEmployeeMatchList", params);
 	}
 	
