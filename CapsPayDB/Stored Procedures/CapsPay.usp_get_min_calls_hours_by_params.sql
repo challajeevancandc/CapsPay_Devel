@@ -60,9 +60,11 @@ AS
                                 AND schedocc.Occ_Code = @P_OCC_Code
                                 AND
                                     (
-                                        ISNULL(mincallassign.Day_Of_Week,'')=''
+                                        ISNULL(mincallassign.Day_Of_Week, '') = ''
                                         OR mincallassign.Day_Of_Week = @day_of_week
-                                    );
+                                    )
+                        ORDER BY
+                                ISNULL(mincallassign.Day_Of_Week, '') DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;
 
             --contract,union,schedule
 
@@ -99,7 +101,7 @@ AS
                                 AND (sched.Schedule_Id = @P_Schedule_Id)
                                 AND
                                     (
-                                        ISNULL(mincallassign.Day_Of_Week,'')=''
+                                        ISNULL(mincallassign.Day_Of_Week, '') = ''
                                         OR mincallassign.Day_Of_Week = @day_of_week
                                     )
                                 AND (schedocc.Occ_Code IS NULL)
@@ -109,7 +111,9 @@ AS
                                     1
                                 FROM
                                     #mincallhoursbyoccupation
-                            );
+                            )
+                        ORDER BY
+                                ISNULL(mincallassign.Day_Of_Week, '') DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;
 
             --contract,union
 
@@ -145,7 +149,7 @@ AS
                                 AND (un.Union_Local_Id = @P_Union_Local_Id)
                                 AND
                                     (
-                                        ISNULL(mincallassign.Day_Of_Week,'')=''
+                                        ISNULL(mincallassign.Day_Of_Week, '') = ''
                                         OR mincallassign.Day_Of_Week = @day_of_week
                                     )
                                 AND (sched.Schedule_Id IS NULL)
@@ -156,7 +160,9 @@ AS
                                     1
                                 FROM
                                     #mincallhoursbyoccupation
-                            );
+                            )
+                        ORDER BY
+                                ISNULL(mincallassign.Day_Of_Week, '') DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;
 
             --contract
 
@@ -191,7 +197,7 @@ AS
                                 AND (mincallassign.Contract_Id = @P_Contract_Id)
                                 AND
                                     (
-                                        ISNULL(mincallassign.Day_Of_Week,'')=''
+                                        ISNULL(mincallassign.Day_Of_Week, '') = ''
                                         OR mincallassign.Day_Of_Week = @day_of_week
                                     )
                                 AND (un.Union_Local_Id IS NULL)
@@ -203,7 +209,9 @@ AS
                                     1
                                 FROM
                                     #mincallhoursbyoccupation
-                            );
+                            )
+                        ORDER BY
+                                ISNULL(mincallassign.Day_Of_Week, '') DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;
 
 
             SELECT
