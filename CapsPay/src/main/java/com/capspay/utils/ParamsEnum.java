@@ -148,4 +148,8 @@ public enum ParamsEnum {
 	public enum DeductionParams{
 		deduction, userId, source;
 	}
+
+	public enum CostCodeParams{
+		projectIds,costCode, userId, source;
+	}
 }

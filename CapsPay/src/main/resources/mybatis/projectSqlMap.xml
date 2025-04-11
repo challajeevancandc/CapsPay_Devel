@@ -465,5 +465,42 @@
 		  AND (#{prodCo} IS NULL OR cl.cc_prodco=#{prodCo})
 		  AND (#{prodNumber} IS NULL OR tca.Producer_Number=#{prodNumber})
 	</select>
+
+	<select id="getCostCodeDetails" parameterType="java.util.Map" resultType="java.util.Map">
+	SELECT DISTINCT
+		ISNULL(cc.Tk1_Val, '') AS costCode,
+		ISNULL(cgd.Description, '') AS description,
+		cgd.cost_code_Id AS costCodeId
+	FROM CapsPay.Cl_Project proj
+	INNER JOIN CapsPay.Cl_Client cl
+	ON cl.Client_Id = proj.Client_Id
+	AND cl.Is_Deleted = 0
+	INNER JOIN CapsPay.Cc_Cost_Group cg
+	ON cg.Cost_Group_Id = ISNULL(proj.Cost_Group_Id, cl.Cost_Group_Id)
+	AND cg.Is_Deleted = 0
+	INNER JOIN CapsPay.Cc_Cost_Group_Detail cgd
+	ON cgd.Cost_Group_Id = cg.Cost_Group_Id
+	AND cgd.Is_Deleted = 0
+	INNER JOIN CapsPay.Cc_Cost_Code cc
+	ON cc.Cost_Code_Id = cgd.Cost_Code_Id
+	AND cc.Is_Deleted = 0
+	WHERE proj.Is_Deleted = 0
+	AND
+		<choose>
+			<when test="projectIds != null and projectIds.size > 0">
+				AND proj.Project_Id IN
+				<foreach item="projectId" index="index" collection="projectIds" open="(" separator="," close=")">
+					#{projectId}
+				</foreach>
+			</when>
+			<otherwise>
+				 1 = 1  <!-- or just skip filtering -->
+			</otherwise>
+		</choose>
+		AND (
+		cc.Tk1_Val LIKE CONCAT('%',#{costCode}, '%')
+		OR #{costCode} IS NULL
+		)
+	</select>
 </mapper>
 

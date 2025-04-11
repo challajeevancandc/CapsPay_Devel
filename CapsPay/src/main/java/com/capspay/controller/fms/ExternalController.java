@@ -147,7 +147,7 @@ import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.FileStatusEnum;
-import com.capspay.utils.ParamsEnum.GetEmployeeDetailsById;
+import com.capspay.utils.ParamsEnum.CostCodeParams;
 import com.capspay.utils.ParamsEnum.UserParams;
 import com.capspay.utils.ParamsEnum.DeductionParams;
 import com.capspay.utils.ParamsEnum.ClientParams;
@@ -473,6 +473,8 @@ public class ExternalController extends ErrorHandlingController {
     ContractUnionScheduleOccupationService contractUnionScheduleOccupationService;
     @Autowired
     private DeductionService deductionService;
+
+
 
     @RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -6578,6 +6580,57 @@ public class ExternalController extends ErrorHandlingController {
             Map<String, Object> response = new HashMap<>();
             response.put("isSuccess", 0);
             response.put("message", e.getMessage() == null ? "No Deductions Types found" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+            return response;
+        }
+        return responseParams;
+    }
+
+
+    @PostMapping(value = "/externalController/getCostCodes", headers = "Accept=application/json")
+    public Map<String, Object> getCostCodes(@RequestBody Map<String,Object> requestParams) {
+        logger.info("getCostCodes started" + requestParams);
+        Map<String, Object> responseParams = new LinkedHashMap<>();
+        try {
+            //validate the input params
+            CostCodeParams[] validParams = CostCodeParams.values();
+            validateInputParams(requestParams, validParams);
+            String source = null, costCode = null;
+            Integer updateUser = null;
+            List<Integer> projectIds = null;
+            try {
+                source = requestParams.get(CostCodeParams.source.toString()).toString();
+                updateUser = Integer.valueOf(requestParams.get(CostCodeParams.userId.toString()).toString());
+                projectIds = (List<Integer>) requestParams.get(CostCodeParams.projectIds.toString());
+                costCode = requestParams.get(CostCodeParams.costCode.toString()) == null ? null : requestParams.get(CostCodeParams.costCode.toString()).toString();
+            } catch (Exception e) {
+                throw CommonUtil.invalidParams;
+            }
+            if (CommonUtil.nullCheck(updateUser) == 0 || (source == null || source.isEmpty())) {
+                throw CommonUtil.invalidParams;
+            }
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid Source");
+            }
+
+            if (userService.isExternalUser(updateUser, null, null) == 1) {
+                throw new Exception("Invalid User");
+            }
+            //get All payment types
+            List<Map<String, Object>> responseList = projectService.getCostCodes(projectIds, costCode);
+            if (responseList == null || responseList.isEmpty()) {
+                responseParams.put("isSuccess", 0);
+                responseParams.put("message", "No Cost Codes found");
+                responseParams.put("costCodes", null);
+            } else {
+                responseParams.put("isSuccess", 1);
+                responseParams.put("message", "Cost Codes retrieved successfully");
+                responseParams.put("costCodes", responseList);
+            }
+        } catch (Exception e) {
+            commonDao.saveAPILog("getCostCodes", "Exception", ExceptionUtils.getStackTrace(e), requestParams.get("userId") + "");
+            Map<String, Object> response = new HashMap<>();
+            response.put("isSuccess", 0);
+            response.put("message", e.getMessage() == null ? "No Cost Codes found" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
             return response;
         }
         return responseParams;
