@@ -397,7 +397,7 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 		minCallHoursList = sessionTemplate.selectList("crewTimecardSqlMap.getMinCallHours", params);
 		if(minCallHoursList != null && minCallHoursList.size() > 1) {
 			throw new Exception("More than one min call hour setup found.");
-		}else if(minCallHoursList != null) {
+		}else if(minCallHoursList != null && minCallHoursList.size() != 0) {
 			minCallHours = minCallHoursList.get(0);
 		}
 		return minCallHours;
