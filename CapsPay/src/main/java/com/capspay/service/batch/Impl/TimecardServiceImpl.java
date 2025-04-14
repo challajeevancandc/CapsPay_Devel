@@ -1507,7 +1507,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				PayrollInputCrewTimecardDto.DealMemoDto dealMemo = new PayrollInputCrewTimecardDto.DealMemoDto();
 
 				String negotiationRate = headerWise.get(0).get("negotiationRate") == null ? null : headerWise.get(0).get("negotiationRate").toString();
-				String guaranteedRate = headerWise.get(0).get("guaranteedRate") == null ? null : headerWise.get(0).get("guaranteedRate").toString();
+				String guaranteeHours = headerWise.get(0).get("guaranteeHours") == null ? null : headerWise.get(0).get("guaranteeHours").toString();
 
 				timecard.setTimecardHeaderId(headerWise.get(0).get("timecardHeaderId") == null ? null : Long.parseLong(headerWise.get(0).get("timecardHeaderId").toString()));
 				timecard.setHeaderItemId(headerWise.get(0).get("headerItemId") == null ? null : headerWise.get(0).get("headerItemId").toString());
@@ -1529,8 +1529,6 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 
 				occupation.setOccCode(headerWise.get(0).get("occCode") == null ? null : headerWise.get(0).get("occCode").toString());
 				occupation.setOccDesc(headerWise.get(0).get("occDesc") == null ? null : headerWise.get(0).get("occDesc").toString());
-				occupation.setDayOccDesc(headerWise.get(0).get("dayOccDesc") == null ? null : headerWise.get(0).get("dayOccDesc").toString());
-				occupation.setDayOccCode(headerWise.get(0).get("dayOccCode") == null ? null : headerWise.get(0).get("dayOccCode").toString());
 				timecard.setOccupation(occupation);
 
 				union.setUnionId(headerWise.get(0).get("unionId") == null ? null : headerWise.get(0).get("unionId").toString());
@@ -1539,7 +1537,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				timecard.setUnion(union);
 
 				dealMemo.setNegotiationRate((negotiationRate == null || negotiationRate.equals(BigDecimal.ZERO.setScale(2)+""))? null : new BigDecimal(negotiationRate));
-				dealMemo.setGuaranteeHours((guaranteedRate == null || guaranteedRate.equals(BigDecimal.ZERO.setScale(2)+"")) ? null : new BigDecimal(guaranteedRate));
+				dealMemo.setGuaranteeHours((guaranteeHours == null || guaranteeHours.equals(BigDecimal.ZERO.setScale(2)+"")) ? null : new BigDecimal(guaranteeHours));
 				timecard.setDealMemo(dealMemo);
 
 				headerWise.stream().forEach(detail -> {
@@ -1555,7 +1553,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 					String meal2TimeOut = detail.get("meal2TimeOut") == null ? null : detail.get("meal2TimeOut").toString();
 					String unPaidTravelHoursFrom = detail.get("unPaidTravelHoursFrom") == null  ? null : detail.get("unPaidTravelHoursFrom").toString();
 					String unPaidTravelHoursTo = detail.get("unPaidTravelHoursTo") == null ? null : detail.get("unPaidTravelHoursTo").toString();
-					String guaranteeHours = detail.get("guaranteeHours") == null ? null : detail.get("guaranteeHours").toString();
+					String dayGuaranteeHours = detail.get("dayGuaranteeHours") == null ? null : detail.get("dayGuaranteeHours").toString();
 					String negotiationRate1 = detail.get("dayNegotiationRate") == null ? null : detail.get("dayNegotiationRate").toString();
 					String travelHours = detail.get("travelHours") == null ? null : detail.get("travelHours").toString();
 					String ndbIn = detail.get("ndbIn") == null ? null : detail.get("ndbIn").toString();
@@ -1597,13 +1595,11 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 					timecardDetails.setNdbOut(ndbOut == null || ndbOut.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(ndbOut));
 					timecardDetails.setIsWalkingMeal2(detail.get("isWalkingMeal2") == null ? 0 : Boolean.valueOf(detail.get("isWalkingMeal2").toString()) == true ? 1 : 0);
 					timecardDetails.setIsHoliday(detail.get("isHoliday") == null ? 0 : Boolean.parseBoolean(detail.get("isHoliday").toString())  ? 1 : 0);
-					occDay.setOccDesc(detail.get("occDesc") == null ? null : detail.get("occDesc").toString());
-					occDay.setOccCode(detail.get("occCode") == null ? null : detail.get("occCode").toString());
 					occDay.setDayOccDesc(detail.get("dayOccDesc") == null ? null : detail.get("dayOccDesc").toString());
 					occDay.setDayOccCode(detail.get("dayOccCode") == null ? null : detail.get("dayOccCode").toString());
 					timecardDetails.setOccupation(occDay);
 
-					dealDay.setGuaranteeHours(guaranteeHours == null || guaranteeHours.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(guaranteeHours));
+					dealDay.setGuaranteeHours(dayGuaranteeHours == null || dayGuaranteeHours.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(dayGuaranteeHours));
 					dealDay.setNegotiationRate(negotiationRate1 == null || negotiationRate1.equals(BigDecimal.ZERO.setScale(2)+"") ? null :  new BigDecimal(negotiationRate1));
 					timecardDetails.setDealMemo(dealDay);
 
