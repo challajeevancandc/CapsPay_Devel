@@ -38,7 +38,8 @@ BEGIN
                    ELSE
                        ig.Status
                END AS Batchstatus,
-               pb.Is_Deleted AS isDeleted
+               pb.Is_Deleted AS isDeleted,
+               pb.Project_Id as projectId
         FROM CapsPay.Pa_Batch pb
             LEFT OUTER JOIN CapsPay.Pr_Invoice inv
                 ON pb.Invoice_Id = inv.Invoice_Id
