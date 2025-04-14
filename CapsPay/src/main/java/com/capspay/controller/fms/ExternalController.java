@@ -6202,13 +6202,13 @@ public class ExternalController extends ErrorHandlingController {
         Map<String, Object> response = new LinkedHashMap<>();
         try {
             employeeMappingDto = updateEmployeeDataByForm(employeeFormDataDto);
-            if (employeeMappingDto != null && employeeMappingDto.getExceptionMessage() != null && employeeMappingDto.getExceptionMessage().isEmpty()) {
+            if (employeeMappingDto != null && (employeeMappingDto.getExceptionMessage()==null || (employeeMappingDto.getExceptionMessage() != null && employeeMappingDto.getExceptionMessage().isEmpty()))) {
                 response.put("isSuccess", 1);
                 response.put("message", "Employee Data updated successfully");
                 response.put("employeeData", employeeMappingDto);
             } else {
                 response.put("isSuccess", 0);
-                response.put("message", employeeMappingDto.getExceptionMessage()!=null && !employeeMappingDto.getExceptionMessage().isEmpty() ? employeeMappingDto.getExceptionMessage() : "Unable to update Employee Data");
+                response.put("message", employeeMappingDto.getExceptionMessage());
             }
         } catch (Exception e) {
             commonDao.saveAPILog("updateEmployeeDataByForm", "Exception", ExceptionUtils.getStackTrace(e), null);
