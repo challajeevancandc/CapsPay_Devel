@@ -660,6 +660,7 @@ AS
                         JOIN
                             #tmp_keys                 guar_hour
                                 ON guar_hour.Timecard_Header_Id = tcg.Timecard_Header_Id
+								   AND guar_hour.G_Date  = tch.Work_Start_Date
                         JOIN
                             #tmp_total_work_hours     twh
                                 ON twh.Timecard_Header_Id = tcg.Timecard_Header_Id;
@@ -682,6 +683,7 @@ AS
                         JOIN
                             #tmp_final                final
                                 ON final.Timecard_Header_Id = tcg.Timecard_Header_Id
+								   AND final.Work_Start_Date  = tcg.Work_Start_Date
                         JOIN
                             #tmp_keys_exempt          keys
                                 ON keys.Timecard_Header_Id = tcd.Timecard_Header_Id
@@ -741,6 +743,7 @@ AS
                         JOIN
                             #tmp_keys                 guar_hour
                                 ON guar_hour.Timecard_Header_Id = tcg.Timecard_Header_Id
+								   AND guar_hour.G_Date  = tch.Work_Start_Date
                         JOIN
                             #tmp_total_work_hours     twh
                                 ON twh.Timecard_Header_Id = tcg.Timecard_Header_Id;
@@ -763,6 +766,7 @@ AS
                         JOIN
                             #tmp_final1               final
                                 ON final.Timecard_Header_Id = tcg.Timecard_Header_Id
+								   AND final.Work_Start_Date  = tcg.Work_Start_Date
                         JOIN
                             #tmp_keys_Overtime_non    keys
                                 ON keys.Timecard_Header_Id = tcd.Timecard_Header_Id
