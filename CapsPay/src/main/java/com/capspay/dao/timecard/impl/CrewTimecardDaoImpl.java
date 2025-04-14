@@ -384,13 +384,22 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 		return sessionTemplate.selectOne("crewTimecardSqlMap.getIgnorePremiumOt", batchId);
 	}
 
-	public Map<String, Object> getMinCallHours(Integer contractId,Integer unionLocalId,Integer scheduleId,String occCode){
+	public Map<String, Object> getMinCallHours(Integer contractId,Integer unionLocalId,Integer scheduleId,String occCode, String workStartDate) throws Exception {
 		logger.info("CrewTimecardDaoImpl -> getMinCallHours contractId: "+contractId+" unionLocalId: "+unionLocalId+" scheduleId: "+scheduleId+" occCode: "+occCode);
 		Map<String, Object> params = new HashMap<>();
+		List<Map<String, Object>> minCallHoursList = new ArrayList<>();
+		Map<String, Object> minCallHours = new HashMap<>();
 		params.put("contractId", contractId);
 		params.put("unionLocalId", unionLocalId);
 		params.put("scheduleId", scheduleId);
 		params.put("occCode", occCode);
-		return sessionTemplate.selectOne("crewTimecardSqlMap.getMinCallHours", params);
+		params.put("workStartDate", workStartDate);
+		minCallHoursList = sessionTemplate.selectList("crewTimecardSqlMap.getMinCallHours", params);
+		if(minCallHoursList != null && minCallHoursList.size() > 1) {
+			throw new Exception("More than one min call hour setup found.");
+		}else if(minCallHoursList != null && minCallHoursList.size() != 0) {
+			minCallHours = minCallHoursList.get(0);
+		}
+		return minCallHours;
 	}
 }

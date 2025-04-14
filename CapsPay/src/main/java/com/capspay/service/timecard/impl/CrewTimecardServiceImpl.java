@@ -3267,8 +3267,14 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			crewTimeCardHtgDetails.setHolidayDates(result);
 		}
 		//get min call
-		Map<String,Object> resultMap=crewTimecardDao.getMinCallHours(contractIds.get(0),tch.getUnionLocalId(),crewTimeCardHtgDetails.getScheduleId(),tch.getOccupationCode());
-		crewTimeCardHtgDetails.setMinimumCallHours(resultMap!=null && resultMap.get("minCallHours")!=null?new BigDecimal(resultMap.get("minCallHours")+""):null);
+		try{
+			Map<String,Object> resultMap=crewTimecardDao.getMinCallHours(contractIds.get(0),tch.getUnionLocalId(),crewTimeCardHtgDetails.getScheduleId(),tch.getOccupationCode(), tch.getStartOfWeek());
+			crewTimeCardHtgDetails.setMinimumCallHours(resultMap!=null && resultMap.get("minCallHours")!=null?new BigDecimal(resultMap.get("minCallHours")+""):null);
+		} catch (Exception e) {
+			tch.setIsSucces(0);
+			tch.getMessageList().add(new MessageDto(0, e.getMessage().contains("More than one min call hour setup found.") ? "Error - More than one min call hour setup found." : e.getMessage()));
+			return crewTimeCardHtgDetails;
+		}
 		return crewTimeCardHtgDetails;
 	}
 
