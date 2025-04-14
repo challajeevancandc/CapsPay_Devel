@@ -294,6 +294,7 @@ public class PayrollInputCrewTimecardDto {
         private int isWalkingMeal2 = 0;
 
         private Integer isHoliday=0;
+        private Integer onProd = 0;
 
         public TimecardDetailsDto() {
         }
@@ -625,6 +626,14 @@ public class PayrollInputCrewTimecardDto {
 
         public void setIsHoliday(Integer isHoliday) {
             this.isHoliday = isHoliday;
+        }
+
+        public Integer getOnProd() {
+            return onProd;
+        }
+
+        public void setOnProd(Integer onProd) {
+            this.onProd = onProd;
         }
     }
 

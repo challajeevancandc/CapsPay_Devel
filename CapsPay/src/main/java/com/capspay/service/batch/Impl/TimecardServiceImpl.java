@@ -1602,7 +1602,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 					dealDay.setGuaranteeHours(dayGuaranteeHours == null || dayGuaranteeHours.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(dayGuaranteeHours));
 					dealDay.setNegotiationRate(negotiationRate1 == null || negotiationRate1.equals(BigDecimal.ZERO.setScale(2)+"") ? null :  new BigDecimal(negotiationRate1));
 					timecardDetails.setDealMemo(dealDay);
-
+					timecardDetails.setOnProd(detail.get("isOnProd") == null ? 0 : Boolean.parseBoolean(detail.get("isOnProd").toString()) ? 1 : 0);
 					timecardDetailsList.add(timecardDetails);
 				});
 				timecard.setTimecardDetails(timecardDetailsList);
