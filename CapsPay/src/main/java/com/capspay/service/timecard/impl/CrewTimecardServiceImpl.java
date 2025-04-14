@@ -1598,7 +1598,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						}
 					}
 			}
-		if (!"CapsPayOne".equalsIgnoreCase(tch.getSource()) && timecardDayList != null && !timecardDayList.isEmpty()) {
+		if (!"CapsPayOne".equalsIgnoreCase(tch.getSource()) && "CREW".equalsIgnoreCase(tch.getTimecardType()) && timecardDayList != null && !timecardDayList.isEmpty()) {
 			for (CrewTimecardDayDto crewTimecardDay : timecardDayList) {
 				// Check if 'IsNdb' is set to 1 and CrewCallTime is missing or invalid
 				if (crewTimecardDay.getIsNdb() != null && crewTimecardDay.getIsNdb().compareTo(1) == 0 &&
