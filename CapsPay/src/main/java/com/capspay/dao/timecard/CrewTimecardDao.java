@@ -99,7 +99,7 @@ public interface CrewTimecardDao {
 
 	Map<Object, Object> getIgnorePremiumOt(Long batchId);
 
-	Map<String, Object> getMinCallHours(Integer contractId,Integer unionLocalId,Integer scheduleId,String occCode);
+	Map<String, Object> getMinCallHours(Integer contractId,Integer unionLocalId,Integer scheduleId,String occCode, String workStartDate) throws Exception;
 
     void calculateNonDiscretionaryGrossOT(Long timecardHeaderId, Integer updatedUser);
 }
