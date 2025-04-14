@@ -144,6 +144,17 @@ public class ContractUnionScheduleOccupationServiceImpl extends ConcurrencyContr
 		}
 	}
 
+	@Override
+	public List<ContractUnionScheduleOccupationComboDto> getContractUnionScheduleOccupationListByScheduleId(Integer contractUnionScheduleId, String occupationCode) throws Exception{
+		try {
+			List<ContractUnionScheduleOccupationComboDto> contractUnionScheduleOccupationComboList = contractUnionScheduleOccupationDao.getContractUnionScheduleOccupationListByScheduleId(contractUnionScheduleId, occupationCode);
+			return contractUnionScheduleOccupationComboList;
+		} catch (Exception e) {
+			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
+			throw e;
+		}
+	}
+
 	public void setContractUnionScheduleOccupationDao(ContractUnionScheduleOccupationDao contractUnionScheduleOccupationDao) {
 		this.contractUnionScheduleOccupationDao = contractUnionScheduleOccupationDao;
 	}

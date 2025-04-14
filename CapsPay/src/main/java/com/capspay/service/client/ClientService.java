@@ -61,4 +61,6 @@ public interface ClientService {
 	List<ClientHeaderComboDto> getCurrentClientDetailByClientIdAndISExternalForALL(Integer clientId, Integer userId)
 			throws Exception;
 	List<Map<String, Object>> getClientDetailsList() throws Exception;
+
+	List<Map<String, Object>> getAllClients(Integer eorId) throws Exception;
 }

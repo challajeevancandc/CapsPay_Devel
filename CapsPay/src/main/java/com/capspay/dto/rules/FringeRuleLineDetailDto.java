@@ -308,7 +308,7 @@ public class FringeRuleLineDetailDto implements Serializable {
 
 	public void setFringeLineDetailWelfareDaysDto(List<FringeLineDetailWelfareDaysDto> fringeLineDetailWelfareDaysDto) {this.fringeLineDetailWelfareDaysDto = fringeLineDetailWelfareDaysDto;}
 
-	/*public Integer getCopyWelfareDaysWitheDetailId() {
+/*	public Integer getCopyWelfareDaysWitheDetailId() {
 		return copyWelfareDaysWitheDetailId;
 	}
 

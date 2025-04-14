@@ -103,4 +103,38 @@ public enum ParamsEnum {
 	public enum HotBudgetExportParams {
 		batchId,invoiceNumber,invoiceGroupId,reportFormat,userId,source;
 	}
+
+	public enum GetContractUnionListByContractId {
+		contractId, userId, source;
+	}
+
+	public enum GetContractUnionScheduleListByContractUnion {
+		contractUnionId, userId, source;
+	}
+
+	public enum GetContractUnionScheduleOccupationListByScheduleId {
+		scheduleId, occupationCode, userId, source;
+    }
+	public enum ProjectParams{
+		clientId,producerNumber,prodCoNumber, userId, source;
+	}
+
+	public enum GetContractByProjectId{
+		projectId, userId, source;
+	}
+
+	public enum GetEmployeeDetailsById{
+		ssn,eorId,employeeTypeId, userId, source;
+ 	}
+	public enum ClientParams{
+		eorId, userId, source;
+	}
+
+	public enum PaymentTypeParams{
+		paymentType, userId, source;
+	}
+
+	public enum GetEorIdByClientId{
+		clientId, userId, source;
+	}
 }

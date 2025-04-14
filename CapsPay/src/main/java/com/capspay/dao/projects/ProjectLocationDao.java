@@ -11,6 +11,8 @@ import com.capspay.model.projects.ProjectLocation;
 
 public interface ProjectLocationDao {
 
+	ProjectLocation findById(Integer id);
+
 	List<ProjectLocationDto> getProjectLocationList(Integer projectId, Integer isExternalUser);	
 	ProjectLocation saveOrUpdateProjectLocation(ProjectLocation projectLocation);
 

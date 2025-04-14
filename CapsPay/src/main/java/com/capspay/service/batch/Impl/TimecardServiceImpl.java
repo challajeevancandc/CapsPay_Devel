@@ -21,9 +21,12 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import com.capspay.Kafka.service.ActionType;
+import com.capspay.Kafka.service.TimecardEventProducerFPSProxy;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dao.security.RedisDAO;
 import com.capspay.dao.timecard.FringeDao;
+import com.capspay.dto.batch.*;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.common.PayrollInputCrewTimecardDto;
 import com.capspay.dto.setup.UnionDto;
@@ -83,11 +86,6 @@ import com.capspay.dao.projects.ProjectLocationDao;
 import com.capspay.dao.reports.SubmitReportDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.HourTimecardDao;
-import com.capspay.dto.batch.ApproveBatchDto;
-import com.capspay.dto.batch.LookupEmployeeData;
-import com.capspay.dto.batch.OccupationcodeComboDto;
-import com.capspay.dto.batch.TimecardDto;
-import com.capspay.dto.batch.TimecardHeaderDetailsDto;
 import com.capspay.dto.client.ClientEmployeeDto;
 import com.capspay.dto.client.IpcpResponseDto;
 import com.capspay.dto.eor.EorEmployeeCloneSSNListDto;
@@ -219,6 +217,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 
 	@Autowired
 	HtgDeductionService htgDeductionService;
+
+	@Autowired
+	TimecardEventProducerFPSProxy timecardEventProducerFPSProxy;
 
 	@Override
 	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize, String filter) throws Exception {
@@ -500,16 +501,8 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				.map(s -> Long.parseLong(s.replaceAll("'", "").trim()))
 				.collect(Collectors.toList());
 		for (Long timeCard : timCardIdList) {
-			Map<String, Object> input = new HashMap<String, Object>();
-			input.put("timecardHeaderId", timeCard);
-			input.put("action", "Delete");
-			CompletableFuture.runAsync(() -> {
-				try {
-					payrollModificationsNotifierDao.payrollModificationsNotifier(input);
-				} catch (Exception e) {
-					logger.error("Notifications exception in Class : " + e.getStackTrace()[1].getClassName() + " and Method : " + e.getStackTrace()[1].getMethodName() + " : " + e.getMessage());
-				}
-			});
+			TimecardEventDto timecardEventDto = new TimecardEventDto(timeCard);
+			timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.DELETE);
 		}
 		return timecardDto;
 	}
@@ -1529,6 +1522,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				timecard.setGuaranteeDays((headerWise.get(0).get("guaranteeDays") == null  || "0".equals(String.valueOf(headerWise.get(0).get("guaranteeDays"))))  ? null : Integer.parseInt(headerWise.get(0).get("guaranteeDays").toString()));
 				timecard.setHireLocationId((headerWise.get(0).get("hireLocationId") == null || "0".equals(String.valueOf(headerWise.get(0).get("hireLocationId")))) ? null : Integer.parseInt(headerWise.get(0).get("hireLocationId").toString()));
 				timecard.setProjectLocationName(headerWise.get(0).get("projectLocationName") == null || String.valueOf(headerWise.get(0).get("projectLocationName")).isEmpty() ? null : headerWise.get(0).get("projectLocationName").toString());
+				timecard.setHireLocationCode(headerWise.get(0).get("hireLocationCode") == null || String.valueOf(headerWise.get(0).get("hireLocationCode")).isEmpty() ? null : headerWise.get(0).get("hireLocationCode").toString());
 				timecard.setHireLocationName(headerWise.get(0).get("hireLocationName") == null || String.valueOf(headerWise.get(0).get("hireLocationName")).isEmpty() ? null : headerWise.get(0).get("hireLocationName").toString());
 
 				employee.setEorEmployeeId(headerWise.get(0).get("eorEmployeeId") == null ? null: Integer.parseInt(headerWise.get(0).get("eorEmployeeId").toString()));
@@ -1624,6 +1618,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 						PayrollInputCrewTimecardDto.ReimbursementDto reimbursement = new PayrollInputCrewTimecardDto.ReimbursementDto();
 						String expenseQuantity = expense.get("expenseQuantity") == null ? null : expense.get("expenseQuantity").toString();
 						String expenseRate = expense.get("expenseRate") == null ? null : expense.get("expenseRate").toString();
+						String expenseTotal = expense.get("expenseTotal") == null ? null : expense.get("expenseTotal").toString();
 
 						reimbursement.setTimecardExpenseId(expense.get("timecardExpenseId") == null ? null : Long.parseLong(expense.get("timecardExpenseId").toString()));
 						reimbursement.setExpenseDate(expense.get("expenseDate") == null ? null : expense.get("expenseDate").toString());
@@ -1632,6 +1627,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 						reimbursement.setExpenseDefId(expense.get("expenseDefId") == null ? null :Integer.parseInt(expense.get("expenseDefId").toString()));
 						reimbursement.setExpenseQuantity(expenseQuantity == null || expenseQuantity.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(expenseQuantity));
 						reimbursement.setExpenseRate(expenseRate == null || expenseRate.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(expenseRate));
+						reimbursement.setExpenseTotal(expenseTotal == null || expenseTotal.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(expenseTotal));
 						reimbursement.setExpenseTK1(expense.get("expenseTK1") == null || String.valueOf(expense.get("expenseTK1")).isEmpty() ? null : expense.get("expenseTK1").toString());
 						reimbursement.setProjectLocationId(expense.get("projectLocationId") == null ? null :Integer.parseInt(expense.get("projectLocationId").toString()));
 						reimbursement.setProjectLocationName(expense.get("projectLocationName") == null ? null : expense.get("projectLocationName").toString());

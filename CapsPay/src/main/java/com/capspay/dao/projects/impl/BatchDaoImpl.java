@@ -74,6 +74,11 @@ public class BatchDaoImpl implements BatchDao {
 	CommonDao commonDao;
 
 	@Override
+	public Batch findById(Long id) {
+		return entityManager.find(Batch.class, id);
+	}
+
+	@Override
 	public List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType, final Integer isClientUser, final Integer userId) {
 		logger.info("BatchDaoImpl -> getBatchHeaderComboList");
 		List<BatchHeaderComboDto> batchHeaderComboDtoList = new ArrayList<BatchHeaderComboDto>();

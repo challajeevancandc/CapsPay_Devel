@@ -154,6 +154,7 @@
 		where flwd.fr_fringe_Line_Detail_Id = #{fringeLineDetailId}
 		  and  flwd.Is_Deleted = 0
 		order by flwd.Partial_Shifts_In_Week ASC
+
 	</select>
 
 </mapper>

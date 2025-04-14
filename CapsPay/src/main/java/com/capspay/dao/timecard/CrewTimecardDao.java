@@ -91,7 +91,7 @@ public interface CrewTimecardDao {
 
 	ClientCOIDetailsDto getDetailsForClientCOIExpired(Long timeCardHeaderId, Long batchId, Integer clientId);
 
-	void calculateNonDiscretionaryGross(Long timecardHeaderId,Integer updatedUser);
+	void calculateNonDiscretionaryGrossMP(Long timecardHeaderId,Integer updatedUser);
 
 	BigDecimal get401KAmount (Long timecardHeaderId) throws Exception;
 
@@ -100,4 +100,6 @@ public interface CrewTimecardDao {
 	Map<Object, Object> getIgnorePremiumOt(Long batchId);
 
 	Map<String, Object> getMinCallHours(Integer contractId,Integer unionLocalId,Integer scheduleId,String occCode, String workStartDate) throws Exception;
+
+    void calculateNonDiscretionaryGrossOT(Long timecardHeaderId, Integer updatedUser);
 }
