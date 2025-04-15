@@ -172,6 +172,44 @@ BEGIN
             FROM
                 partialShiftsCount sh
             UNION ALL
+	    SELECT
+		sh.Fr_Fringe_Line_Detail_Id,
+		sh.workStartDate,
+		sh.weekNumber,
+		ISNULL(
+			(
+				SELECT
+					Welfare_Days
+				FROM
+					(
+						SELECT
+							MAX(frlwd.Partial_Shifts_In_Week) AS Partial_Shifts_In_Week,
+							MAX(Welfare_Days)                 AS Welfare_Days
+						FROM
+							CapsPay.Fr_Fringe_Line_Detail_Welfare_Days frlwd
+						WHERE
+							frlwd.Fr_Fringe_Line_Detail_Id = sh.Fr_Fringe_Line_Detail_Id
+							AND frlwd.Is_Deleted = 0
+					) frlwd1
+				WHERE
+					sh.partialShiftsCount > frlwd1.Partial_Shifts_In_Week
+			), 0
+				) AS welfareDays
+	FROM
+		(
+			SELECT
+				MAX(partialShiftsCount) AS partialShiftsCount,
+				Fr_Fringe_Line_Detail_Id,
+				workStartDate,
+				weekNumber
+			FROM
+				partialShiftsCount
+			GROUP BY
+				Fr_Fringe_Line_Detail_Id,
+				workStartDate,
+				weekNumber
+		) sh
+		UNION all
             SELECT
                 Fr_Fringe_Line_Detail_Id,
                 workStartDate,
