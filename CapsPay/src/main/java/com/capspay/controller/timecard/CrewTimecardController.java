@@ -172,8 +172,10 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			crewTimecardService.crewcardCalculationWithPresumedSalary(crewTimecardHeaderDto.getTimecardHeaderId());
 			Integer result = -1;
 			timecardIoService.updatePayCodes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getBatchId());
-			//Calculating Non-Discretionary Gross
-			crewTimecardService.calculateNonDiscretionaryGross(crewTimecardHeaderDto.getTimecardHeaderId(),crewTimecardHeaderDto.getUpdateUser());
+			//Calculating Non-Discretionary Gross for OT
+			crewTimecardService.calculateNonDiscretionaryGrossOT(crewTimecardHeaderDto.getTimecardHeaderId(),crewTimecardHeaderDto.getUpdateUser());
+			//Calculating Non-Discretionary Gross for MP
+			crewTimecardService.calculateNonDiscretionaryGrossMP(crewTimecardHeaderDto.getTimecardHeaderId(),crewTimecardHeaderDto.getUpdateUser());
 			//Calculating Fringes
 			if (crewTimecardHeaderDto.getTimecardHeaderId() != null && crewTimecardHeaderDto.getIsSucces() == 1) {
 				if (crewTimecardHeaderDto.getBatchType().equals("ACCR-PAYOUT")) {

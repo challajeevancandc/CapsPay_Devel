@@ -436,7 +436,8 @@ public class TimecardController extends ErrorHandlingController {
 										timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.UPDATE);
 									}
 								}
-								crewTimecardService.calculateNonDiscretionaryGross(crewTimecardDto.getTimecardHeaderId(),crewTimecardDto.getUpdateUser());
+								crewTimecardService.calculateNonDiscretionaryGrossOT(crewTimecardDto.getTimecardHeaderId(),crewTimecardDto.getUpdateUser());
+								crewTimecardService.calculateNonDiscretionaryGrossMP(crewTimecardDto.getTimecardHeaderId(),crewTimecardDto.getUpdateUser());
 							}
 
 							if (resultCrewTimecardDto.getMessageList() != null

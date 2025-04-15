@@ -523,8 +523,8 @@
 		EXEC CapsPay.usp_get_client_coi_expire_emails #{timeCardHeaderId}, #{batchId}, #{coiNumber};
 	</select>
 
-	<update id="calculateNonDiscretionaryGross" parameterType = "java.lang.Long">
-		EXEC CapsPay.usp_htg_calc_nondiscretionary_gross #{timecardHeaderId},#{updateUser};
+	<update id="calculateNonDiscretionaryGrossMP" parameterType = "java.lang.Long">
+		EXEC CapsPay.usp_htg_calc_nondiscretionary_gross_MP #{timecardHeaderId},#{updateUser};
 	</update>
 
 	<select id="getTotalGross" parameterType="java.lang.Long" resultType="java.math.BigDecimal">
@@ -574,4 +574,8 @@
 	<select id="getMinCallHours" parameterType="java.util.Map" resultType="java.util.Map">
 		EXEC CapsPay.usp_get_min_calls_hours_by_params #{contractId}, #{unionLocalId}, #{scheduleId}, #{occCode}, #{workStartDate};
 	</select>
+
+	<update id="calculateNonDiscretionaryGrossOT" parameterType = "java.lang.Long">
+		EXEC CapsPay.usp_htg_calc_nondiscretionary_gross_OT #{timecardHeaderId},#{updateUser};
+	</update>
 </mapper>
