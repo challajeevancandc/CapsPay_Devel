@@ -98,7 +98,8 @@ BEGIN
                tch.Is_Cfwt_Exempt AS isCfwtExempt,
                tcd.G_Travel_Hours AS travelHours,
                ISNULL(tch.Is_Calc_Error,0) AS isCalcError,
-			   ISNULL(tcd.G_Is_Holiday,0) AS  isHoliday
+			   ISNULL(tcd.G_Is_Holiday,0) AS  isHoliday,
+               tcd.G_Is_On_Prod AS isOnProd
         FROM CapsPay.Tc_Timecard_Header tch
             INNER JOIN CapsPay.Pa_Batch pb
                 ON pb.Batch_Id = tch.Batch_Id
