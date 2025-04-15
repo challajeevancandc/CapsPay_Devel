@@ -420,8 +420,7 @@ SELECT
 			 diskformatdetails df
 			 ON 1 = 1
 		 WHERE
-			 rpt.Report_Code LIKE '%' + REPLACE(df.Disk_Format,'-','_')
-		   AND rpt.Report_Code LIKE 'TJ_COST_CODE_EXPOR%'
+			 rpt.Report_Code = 'TJ_COST_CODE_EXPORT_' + REPLACE(df.Disk_Format,'-','_')
 		   AND rpt.Is_Deleted = 0;
 
 	</select>
