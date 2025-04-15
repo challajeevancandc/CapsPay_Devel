@@ -35,7 +35,7 @@ AS
           INTO   #tmp_tcg
           FROM   (
                  --Gross
-                 SELECT          inv.invoice_group_id,
+                 SELECT  distinct         inv.invoice_group_id,
                                  tch.timecard_header_id,
                                  tcd.timecard_day_id,
                                  NULL AS Timecard_Expense_Id,
@@ -77,7 +77,7 @@ AS
 								 AND ISNULL(tcha.Is_Do_Not_ReCalculate_Handling_Fees, 0) = 0
                  UNION ALL
                  --Hour card expenses with no timecard day
-                 SELECT          inv.invoice_group_id,
+                 SELECT     distinct     inv.invoice_group_id,
                                  tch.timecard_header_id,
                                  NULL AS timecard_day_id,
                                  NULL AS Timecard_Expense_Id,
@@ -119,7 +119,7 @@ AS
 								 AND ISNULL(tcha.Is_Do_Not_ReCalculate_Handling_Fees, 0) = 0
                  --Expenses
                  UNION ALL
-                 SELECT          inv.invoice_group_id,
+                 SELECT      distinct    inv.invoice_group_id,
                                  tch.timecard_header_id,
                                  NULL AS timecard_day_id,
                                  tce.timecard_expense_id,
@@ -163,7 +163,7 @@ AS
 								 AND ISNULL(tcha.Is_Do_Not_ReCalculate_Handling_Fees, 0) = 0
                   --Other Pay
                   UNION ALL
-                  SELECT          inv.invoice_group_id,
+                  SELECT       distinct   inv.invoice_group_id,
                                   tch.timecard_header_id,
                                   NULL AS timecard_day_id,
                                   NULL AS Timecard_Expense_Id,
