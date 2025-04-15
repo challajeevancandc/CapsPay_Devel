@@ -22,10 +22,9 @@ CREATE PROCEDURE [CapsPay].[rp_batch_entry_audit] @P_Client_Id              VARC
 												  @P_Is_Gtn					BIT,
 												  @P_ReportId				INT
 AS
-  		BEGIN
+		BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-
       --  variables
       DECLARE @V_Username VARCHAR(255);
       DECLARE @V_Eor_Name VARCHAR(255);
@@ -399,6 +398,8 @@ AS
                                 CAST(Tch.timecard_header_id AS VARCHAR)
                             END AS Aggregate_by,
                             tc_type.timecard_type
+					
+							
             FROM            Capspay.Pr_Invoice_Group ig
             INNER JOIN      Capspay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
                                                       AND inv.is_deleted = 0
@@ -2814,7 +2815,9 @@ AS
 				 w4_fed.Other_Income,
 				 w4_fed.Deductions,
 				 w4_fed.Is_Current_W4_Federal,
-				 clientEmp.Client_Employee_Alternate_Id
+				 clientEmp.Client_Employee_Alternate_Id,
+				 case when ig.eor_id=3 then convert(varchar,pb.Due_Date) else '' end as Check_Print_Date
+				
       INTO       #tmp_results
      FROM       #beakeys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #beakeys.timecard_header_id = Tch.timecard_header_id
@@ -2881,6 +2884,8 @@ AS
       LEFT JOIN  #beatx ON #beakeys.timecard_header_id = #beatx.timecard_header_id
       LEFT JOIN  #state_withholding ON Eor_emp_addr.eor_employee_id = #state_Withholding.eor_employee_id
                                        AND #beakeys.as_of_date = #state_Withholding.as_of_date
+
+
 
       SELECT eor_name,
              logo_path,
@@ -2998,7 +3003,8 @@ AS
 			 Other_Income,
 			 Deductions,
 			 Is_Current_W4_Federal,
-			 Client_Employee_Alternate_Id
+			 Client_Employee_Alternate_Id,
+			 Check_Print_Date
       INTO   #tmp_pre_results
    FROM   #tmp_results
 	  DROP TABLE IF EXISTS #tmp_errors
@@ -3194,7 +3200,8 @@ AS
 			 Other_Income,
 			 Deductions,
 			 Is_Current_W4_Federal,
-			 Client_Employee_Alternate_Id
+			 Client_Employee_Alternate_Id,
+			 Check_Print_Date
      FROM   #tmp_pre_results
       GROUP  BY
         eor_name,
@@ -3302,7 +3309,8 @@ AS
 		Other_Income,
 		Deductions,
 		Is_Current_W4_Federal,
-		Client_Employee_Alternate_Id
+		Client_Employee_Alternate_Id,
+		Check_Print_Date
       ORDER  BY
         sort_by_aggregate,
         employee_name,
