@@ -243,8 +243,8 @@ public class CommonUtil {
 					filterParams.append(" AND firstName LIKE '%" + filter.getValue() + "%'");
 					else
 						filterParams.append("firstName LIKE '%" + filter.getValue() + "%'");
-				} else if ("ssn".equals(filter.getProperty())) {
-					if(CommonUtil.nullCheck(filterParams+"")!="")
+				} else if ("ssn".equals(filter.getProperty()) || "maskedSsn".equals(filter.getProperty())) {
+					if(!CommonUtil.nullCheck(filterParams+"").isEmpty())
 					filterParams.append(" AND ssn LIKE '%" + filter.getValue() + "%'");
 					else
 					filterParams.append(" ssn LIKE '%" + filter.getValue() + "%'");
@@ -391,6 +391,24 @@ public class CommonUtil {
 	public static void checkConcurrencyControl(Integer dtoUpdateCount, Integer dbUpdateCount) throws Exception {
 		if (!nullCheck(dtoUpdateCount).equals(nullCheck(dbUpdateCount))) {
 			throw new Exception(ApplicationConstants.CONCURRENCY_ERROR);
+		}
+	}
+
+	public static String encryptData(String str) {
+		str = (str == null) ? "" : str;
+		try {
+			int key = 146;
+			int pos = 0;
+			String ostr = "";
+			while (pos < str.length()) {
+				ostr = ostr + fromCharCode(str.charAt(pos) ^ key);
+				pos += 1;
+			}
+
+			return ostr;
+		} catch (Exception ex) {
+			logger.error("Error in encryptData : " + ex.getMessage());
+			return "";
 		}
 	}
 }

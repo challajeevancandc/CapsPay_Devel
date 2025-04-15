@@ -31,12 +31,21 @@ public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility
 	@Override
 	public List<ClientEmployeeDto> getClientEmployeeList(final Integer clientId, final String lastName, final Integer page, final Integer startIndex, final Integer pageSize, final String sortColumn, final String sortOrder, String filterParam) throws Exception {
 		logger.info("ClientEmployeeServiceImpl -> getClientEmployeeList");
+		List<ClientEmployeeDto> clientEmployeeDtoList = null;
 		try {
-			return this.clientEmployeeDao.getClientEmployeeList(clientId, lastName, page, startIndex, pageSize, sortColumn, sortOrder, filterParam);
+			clientEmployeeDtoList= this.clientEmployeeDao.getClientEmployeeList(clientId, lastName, page, startIndex, pageSize, sortColumn, sortOrder, filterParam);
+			for(ClientEmployeeDto clientEmployeeDto : clientEmployeeDtoList) {
+				clientEmployeeDto.setSscn(CommonUtil.encryptData(clientEmployeeDto.getSscn()));
+				if(clientEmployeeDto.getAmEmployeeNumber()!=null && !clientEmployeeDto.getAmEmployeeNumber().isEmpty()) {
+					clientEmployeeDto.setMaskedAmEmployeeNumber("XXX-XX-"+clientEmployeeDto.getAmEmployeeNumber().substring(5));
+					clientEmployeeDto.setAmEmployeeNumber(CommonUtil.encryptData(clientEmployeeDto.getAmEmployeeNumber()));
+				}
+			}
 		} catch (Exception e) {
 			logger.error("Exception in Class : "+e.getStackTrace()[1].getClassName()+" and Method : "+e.getStackTrace()[1].getMethodName()+" : "+e.getMessage());
 			throw e;
 		}
+		return clientEmployeeDtoList;
 	}
 
 	@Override
@@ -52,10 +61,15 @@ public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility
 
 	@Override
 	public ClientEmployeeDto saveOrUpdateClientEmployee(ClientEmployeeDto clientEmployeeDto) throws Exception {
-		logger.info("ClientEmployeeServiceImpl -> getClientEmployeeList");
+		logger.info("ClientEmployeeServiceImpl -> saveOrUpdateClientEmployee clientId:"+clientEmployeeDto.getClientId());
 		try {
 			ClientEmployee clientEmployee = new ClientEmployee();
 			Long inUseBatchId = 0L;
+
+			clientEmployeeDto.setSscn(CommonUtil.Decrypt(clientEmployeeDto.getSscn()));
+			if(clientEmployeeDto.getAmEmployeeNumber()!=null && !clientEmployeeDto.getAmEmployeeNumber().isEmpty()) {
+				clientEmployeeDto.setAmEmployeeNumber(CommonUtil.Decrypt(clientEmployeeDto.getAmEmployeeNumber()));
+			}
 
 			// Concurrency Control
 			if (clientEmployeeDto.getClientEmployeeId() != null && clientEmployeeDto.getClientEmployeeId() > 0) {
@@ -93,6 +107,15 @@ public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility
 				clientEmployee.setSource(ApplicationConstants.CLEMP);
 				clientEmployee = this.clientEmployeeDao.saveOrUpdateClientEmployee(clientEmployee);
 				BeanUtils.copyProperties(clientEmployee, clientEmployeeDto);
+			}
+			clientEmployeeDto.setMaskedSsn("XXX-XX-"+clientEmployeeDto.getSscn().substring(5));
+			if(clientEmployeeDto.getAmEmployeeNumber()!=null && !clientEmployeeDto.getAmEmployeeNumber().isEmpty()){
+				clientEmployeeDto.setMaskedAmEmployeeNumber("XXX-XX-"+clientEmployeeDto.getAmEmployeeNumber().substring(5));
+				clientEmployeeDto.setMaskedAmEmployeeNumber("XXX-XX-"+clientEmployeeDto.getAmEmployeeNumber().substring(5));
+			}
+			if(clientEmployeeDto.getClientEmployeeId()!=null && clientEmployeeDto.getClientEmployeeId()>0) {
+				clientEmployeeDto.setSscn(CommonUtil.encryptData(clientEmployeeDto.getSscn()));
+				clientEmployeeDto.setAmEmployeeNumber(CommonUtil.encryptData(clientEmployeeDto.getAmEmployeeNumber()));
 			}
 			return clientEmployeeDto;
 		} catch (Exception e) {
