@@ -450,5 +450,6 @@
 				 left join capspay.sys_security_user sec WITH (NOLOCK)
 						   on sec.Security_User_Id=cc.Coordinator_User_Id
 		where cl.Is_Deleted=0 ${whereClause}
+		order by cl.client_id desc
 	</select>
 </mapper>
