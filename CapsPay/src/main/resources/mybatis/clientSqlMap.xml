@@ -436,7 +436,7 @@
 		WHERE cl.Is_Deleted=0
 	</select>
 
-	<select id="getAllProjects" parameterType="java.lang.Integer" resultType="java.util.Map">
+	<select id="getAllClients" parameterType="java.lang.String" resultType="java.util.Map">
 		select cl.client_id AS clientId,
 			   cl.client_name AS clientName,
 			   cl.Am_Customer_Num AS clientNumber,
@@ -449,7 +449,6 @@
 							   and cc.Coordinator_Type='M'
 				 left join capspay.sys_security_user sec WITH (NOLOCK)
 						   on sec.Security_User_Id=cc.Coordinator_User_Id
-		where eor_Id=#{eorId} and cl.is_deleted=0
-		order by cl.Client_Id desc
+		where cl.Is_Deleted=0 ${whereClause}
 	</select>
 </mapper>

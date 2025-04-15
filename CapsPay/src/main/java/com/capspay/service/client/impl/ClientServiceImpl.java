@@ -672,9 +672,9 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 		return clientDao.getClientDetailsList();
 	}
 
-	public List<Map<String, Object>> getAllClients(Integer eorId) throws Exception{
+	public List<Map<String, Object>> getAllClients(Integer eorId, Integer clientId, Integer isParentOnly, Integer parentClientId) throws Exception{
 		logger.info("ClientServiceImpl -> getAllProjects eorId: "+eorId);
-		return clientDao.getAllClients(eorId);
+		return clientDao.getAllClients(eorId,clientId,isParentOnly,parentClientId);
 	}
 
 }
