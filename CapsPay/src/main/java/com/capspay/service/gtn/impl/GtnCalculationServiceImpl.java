@@ -1493,4 +1493,10 @@ import com.capspay.model.gtn.HomePlanContractPaidEmployees;
 			throw e;
 		}
 	}
+
+	@Override
+	public boolean isCustomException(Long invoiceGroupId) throws Exception {
+		logger.info("isCustomException - Started"+" invoiceGroupId : " + invoiceGroupId);
+		return gtnCalculationDao.isCustomException(invoiceGroupId);
+	}
 }
