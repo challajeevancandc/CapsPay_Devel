@@ -390,7 +390,7 @@ SELECT
 
 	<select id="isDiskFormatAvailable"  parameterType="java.util.Map" resultType="java.util.Map">
 		;WITH diskformatdetails
-				  AS (   SELECT
+				  AS (   SELECT DISTINCT
 							 diskformat.Disk_Format
 						 FROM
 							 CapsPay.Cl_Client cl WITH(NOLOCK)
@@ -407,7 +407,7 @@ SELECT
 						   AND cl.Client_Id = #{clientId}
 						   AND proj.Project_Id = #{projectId})
 		 SELECT
-			 1          AS isDiskFormatAvailable,
+			 top 1 1          AS isDiskFormatAvailable,
 			 SUBSTRING(
 					 rpt.Report_Formats, 1,
 					 IIF(CHARINDEX(',', rpt.Report_Formats, 1) = 0,
@@ -420,8 +420,7 @@ SELECT
 			 diskformatdetails df
 			 ON 1 = 1
 		 WHERE
-			 rpt.Report_Code LIKE '%' + df.Disk_Format
-		   AND rpt.Report_Code LIKE 'TJ_COST_CODE_EXPOR%'
+			 rpt.Report_Code = 'TJ_COST_CODE_EXPORT_' + REPLACE(df.Disk_Format,'-','_')
 		   AND rpt.Is_Deleted = 0;
 
 	</select>
