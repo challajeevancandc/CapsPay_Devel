@@ -167,4 +167,5 @@ public interface GtnCalculationService {
 	void saveHomePlanContractPaidEmployees(HomePlanContractPaidEmployees homePlanContractPaidEmployees) throws Exception;
 
 	List<HomePlanContractPaidEmployeesDto> getHomePlanContractPaidEmployeesByInvoiceGroupId(String invoiceGroupIds) throws Exception;
+	boolean isCustomException(Long invoiceGroupId) throws Exception;
 }
