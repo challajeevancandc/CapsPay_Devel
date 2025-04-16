@@ -134,7 +134,10 @@ public enum ParamsEnum {
 		paymentType, userId, source;
 	}
 
-	public enum GetEorIdByClientId{
+	public enum GetEorIdByClientId {
 		clientId, userId, source;
+	}
+	public enum UserParams{
+		clientId,email, userId, source;
 	}
 }

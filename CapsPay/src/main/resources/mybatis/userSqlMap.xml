@@ -612,5 +612,17 @@
 		  AND usr.Is_Active = 1
 		  AND usr.Security_User_Id = #{securityUserId}
 	</select>
+
+	<select id="getUserDetails" parameterType="java.util.Map" resultType="java.util.Map">
+		select sec.Security_User_Id AS userId,
+			   sec.Office_Id AS officeId,
+			   IIF(sec.client_id is null,'Internal User','External User') AS userType
+		from capspay.sys_security_user sec WITH (NOLOCK)
+		where sec.is_deleted=0
+		  and (#{clientId} is null OR sec.client_id=#{clientId})
+		  and sec.email=#{email}
+		  and sec.is_active=1
+		order by sec.Security_User_Id;
+	</select>
 </mapper>
 
