@@ -437,19 +437,30 @@
 	</select>
 
 	<select id="getAllClients" parameterType="java.lang.String" resultType="java.util.Map">
-		select cl.client_id AS clientId,
-			   cl.client_name AS clientName,
-			   cl.Am_Customer_Num AS clientNumber,
-			   cl.time_card_sow AS timeCardSow,
-			   cc.Coordinator_User_Id AS userId,
-			   sec.Office_Id AS officeId
-		from Capspay.cl_client cl WITH (NOLOCK)
-				 left join Capspay.Cl_Client_Coordinators cc WITH (NOLOCK)
-						   on cc.Client_Id=cl.Client_Id and cc.Is_Deleted=0
-							   and cc.Coordinator_Type='M'
-				 left join capspay.sys_security_user sec WITH (NOLOCK)
-						   on sec.Security_User_Id=cc.Coordinator_User_Id
-		where cl.Is_Deleted=0 ${whereClause}
-		order by cl.client_id desc
+		SELECT
+			cl.client_id AS clientId,
+			cl.client_name AS clientName,
+			cl.Am_Customer_Num AS clientNumber,
+			cl.time_card_sow AS timeCardSow,
+			cc.Coordinator_User_Id AS userId,
+			sec.Office_Id AS officeId,
+			cl.client_parent_id AS clientParentId,
+			pcl.Client_Name AS parentClientName,
+			pcl.Am_Customer_Num AS parentClientNumber
+		FROM
+			Capspay.cl_client cl WITH (NOLOCK)
+LEFT JOIN
+    Capspay.Cl_Client_Coordinators cc WITH (NOLOCK)
+		ON cc.Client_Id = cl.Client_Id
+			AND cc.Is_Deleted = 0
+			AND cc.Coordinator_Type = 'M'
+			LEFT JOIN
+			capspay.sys_security_user sec WITH (NOLOCK)
+		ON sec.Security_User_Id = cc.Coordinator_User_Id
+			LEFT JOIN CapsPay.Cl_Client pcl WITH (NOLOCK)  ON pcl.Client_Id = cl.Client_Parent_Id AND pcl.Is_Deleted=0
+		WHERE
+			cl.Is_Deleted=0 ${whereClause}
+		ORDER BY
+			cl.client_id DESC;
 	</select>
 </mapper>
