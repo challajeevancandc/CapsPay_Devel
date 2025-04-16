@@ -141,9 +141,9 @@ public class PaymentTypeServiceImpl extends ConcurrencyControllServiceUtility im
 		return filterParams;
 	}
 
-	public List<Map<String, Object>> getPaymentTypes(String paymentType) throws Exception {
+	public List<Map<String, Object>> getPaymentTypes(String paymentType,String description) throws Exception {
 		logger.info("PaymentTypeServiceImpl -> getPaymentTypes paymentType: " + paymentType);
-		return paymentTypeDao.getPaymentTypes(paymentType);
+		return paymentTypeDao.getPaymentTypes(paymentType,description);
 	}
 	
 	public void setPaymentTypeDao(PaymentTypeDao paymentTypeDao) {

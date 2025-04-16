@@ -131,7 +131,7 @@ public enum ParamsEnum {
 	}
 
 	public enum PaymentTypeParams{
-		paymentType, userId, source;
+		paymentTypeCode, paymentTypeDescription,userId, source;
 	}
 
 	public enum GetEorIdByClientId {

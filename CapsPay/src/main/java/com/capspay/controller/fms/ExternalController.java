@@ -116,6 +116,7 @@ import com.capspay.service.setup.ContractUnionScheduleOccupationScaleService;
 import com.capspay.service.setup.ContractUnionScheduleOccupationService;
 import com.capspay.service.setup.ContractUnionScheduleService;
 import com.capspay.service.setup.ContractUnionService;
+import com.capspay.service.setup.PaymentTypeService;
 import com.capspay.service.setup.UnionService;
 import com.capspay.service.symmetry.PayCalcService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
@@ -174,6 +175,7 @@ import com.capspay.utils.ParamsEnum.GetContractUnionScheduleListByContractUnion;
 import com.capspay.utils.ParamsEnum.GetContractUnionScheduleOccupationListByScheduleId;
 import com.capspay.utils.ParamsEnum.GetContractByProjectId;
 import com.capspay.utils.ParamsEnum.GetEorIdByClientId;
+import com.capspay.utils.ParamsEnum.PaymentTypeParams;
 import com.capspay.utils.ResponseList;
 import com.capspay.utils.SourceUtil;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -458,6 +460,8 @@ public class ExternalController extends ErrorHandlingController {
 
     @Autowired
     private DeductionService deductionService;
+    @Autowired
+    private PaymentTypeService paymentTypeService;
 
 
     @RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
@@ -6406,6 +6410,52 @@ public class ExternalController extends ErrorHandlingController {
             commonDao.saveAPILog("getDeductionsTypes", "Exception", ExceptionUtils.getStackTrace(e), null);
             responseParams.put("isSuccess", 0);
             responseParams.put("message", e.getMessage() == null ? "No Deductions Types found" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
+        }
+        return responseParams;
+    }
+
+    @PostMapping(value = "/externalController/getAllPaymentTypes", headers = "Accept=application/json")
+    public Map<String, Object> getAllPaymentTypes(@RequestBody Map<String, Object> requestParams) {
+        logger.info("getAllPaymentTypes started" + requestParams);
+        Map<String, Object> responseParams = new LinkedHashMap<>();
+        try {
+            //validate the input params
+            ParamsEnum.PaymentTypeParams[] validParams = ParamsEnum.PaymentTypeParams.values();
+            validateInputParams(requestParams, validParams);
+            String paymentTypeCode = requestParams.get(ParamsEnum.PaymentTypeParams.paymentTypeCode.toString()) == null ? null : requestParams.get(ParamsEnum.PaymentTypeParams.paymentTypeCode.toString()).toString();
+            String paymentTypeDescription = requestParams.get(ParamsEnum.PaymentTypeParams.paymentTypeDescription.toString()) == null ? null : requestParams.get(ParamsEnum.PaymentTypeParams.paymentTypeDescription.toString()).toString();
+            String source = null;
+            Integer updateUser = null;
+            try {
+                source = requestParams.get(ParamsEnum.PaymentTypeParams.source.toString()).toString();
+                updateUser = Integer.valueOf(requestParams.get(ParamsEnum.PaymentTypeParams.userId.toString()).toString());
+            } catch (Exception e) {
+                throw CommonUtil.invalidParams;
+            }
+            if (CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.nullCheck(source).isEmpty()) {
+                throw CommonUtil.invalidParams;
+            }
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid Source");
+            }
+
+            if (userService.isExternalUser(updateUser, null, null) == 1) {
+                throw new Exception("Invalid User");
+            }
+            //get All payment types
+            List<Map<String, Object>> responseList = paymentTypeService.getPaymentTypes(paymentTypeCode,paymentTypeDescription);
+            if (responseList == null || responseList.isEmpty()) {
+                responseParams.put("isSuccess", 0);
+                responseParams.put("message", "No Payment Types found");
+            } else {
+                responseParams.put("isSuccess", 1);
+                responseParams.put("message", "Payment Types retrieved successfully");
+                responseParams.put("paymentTypes", responseList);
+            }
+        } catch (Exception e) {
+            commonDao.saveAPILog("getAllPaymentTypes", "Exception", ExceptionUtils.getStackTrace(e), requestParams.get("userId") + "");
+            responseParams.put("isSuccess", 0);
+            responseParams.put("message", e.getMessage() == null ? "No Payment Types found" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
         }
         return responseParams;
     }
