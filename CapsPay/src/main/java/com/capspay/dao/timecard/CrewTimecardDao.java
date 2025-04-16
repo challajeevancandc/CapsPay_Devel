@@ -93,7 +93,7 @@ public interface CrewTimecardDao {
 
 	void calculateNonDiscretionaryGrossMP(Long timecardHeaderId,Integer updatedUser);
 
-	BigDecimal get401KAmount (Long timecardHeaderId) throws Exception;
+	Map<String,Object> get401KDeductionDetails(Long timecardHeaderId) throws Exception;
 
 	int checkTimecardModified(Long timecardHeaderId, String updateDatetime)throws Exception;
 
