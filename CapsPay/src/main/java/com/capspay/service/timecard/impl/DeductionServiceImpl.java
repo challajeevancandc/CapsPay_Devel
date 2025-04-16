@@ -8,6 +8,7 @@ import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.TimecardIoService;
 import com.capspay.utils.CommonUtil;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.Map;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -208,5 +209,10 @@ public class DeductionServiceImpl extends ConcurrencyControllServiceUtility impl
 			logger.info("Exception in Class : "+e.getStackTrace()[0].getClassName()+" and Method : "+e.getStackTrace()[0].getMethodName()+" : "+e.getMessage());
 			return "Fail";
 		}
+	}
+
+	public List<Map<String, Object>> getDeductionsTypes(String deduction) throws Exception{
+		logger.info("DeductionServiceImpl -> getDeductionsTypes deduction : "+deduction);
+		return deductionDao.getDeductionsTypes(deduction);
 	}
 }

@@ -6,6 +6,7 @@ import com.capspay.dto.batch.TimecardDeductionDto;
 import com.capspay.dto.combo.DeductionTypeComboDto;
 import com.capspay.dto.combo.W2CodeTypeDto;
 import com.capspay.model.eor.BillingDeduction;
+import java.util.Map;
 
 public interface DeductionService {
 
@@ -22,5 +23,7 @@ public interface DeductionService {
 	public List<W2CodeTypeDto> getW2CodeTypeDtoList();
 
 	String saveModifiedTkValues(String params);
+
+	List<Map<String, Object>> getDeductionsTypes(String deduction) throws Exception;
 	
 }

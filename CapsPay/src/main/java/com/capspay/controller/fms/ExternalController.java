@@ -125,6 +125,7 @@ import com.capspay.service.system.WorkStatusService;
 import com.capspay.service.system.WorkZoneService;
 import com.capspay.service.timecard.AutomationTimecardService;
 import com.capspay.service.timecard.CrewTimecardService;
+import com.capspay.service.timecard.DeductionService;
 import com.capspay.service.timecard.ExpenseService;
 import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HourTimecardService;
@@ -139,6 +140,7 @@ import com.capspay.utils.FileStatusEnum;
 import com.capspay.utils.ParamsEnum;
 import com.capspay.utils.ParamsEnum.GetEmployeeDetailsById;
 import com.capspay.utils.ParamsEnum.UserParams;
+import com.capspay.utils.ParamsEnum.DeductionParams;
 import com.capspay.utils.ParamsEnum.ClientParams;
 import com.capspay.utils.ParamsEnum.ProjectParams;
 import com.capspay.utils.ParamsEnum.ClientCoordinatorOnBoardToStudioParams;
@@ -452,6 +454,11 @@ public class ExternalController extends ErrorHandlingController {
 
     @Autowired
     TimecardEventProducerFPSProxy timecardEventProducerFPSProxy;
+
+
+    @Autowired
+    private DeductionService deductionService;
+
 
     @RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -6356,6 +6363,49 @@ public class ExternalController extends ErrorHandlingController {
             responseParams.put("isSuccess", 0);
             responseParams.put("message", e.getMessage() == null ? "No Users found" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
             responseParams.put("usersList", null);
+        }
+        return responseParams;
+    }
+
+    @PostMapping(value = "/externalController/getDeductionsTypes", headers = "Accept=application/json")
+    public Map<String, Object> getDeductionsTypes(@RequestBody Map<String,Object> requestParams) {
+        Map<String, Object> responseParams = new LinkedHashMap<>();
+        try {
+            //validate the input params
+            DeductionParams[] validParams = DeductionParams.values();
+            validateInputParams(requestParams, validParams);
+            String source = null,deduction=null;
+            Integer updateUser = null;
+            try {
+                deduction = requestParams.get(DeductionParams.deduction.toString())==null?null:requestParams.get(DeductionParams.deduction.toString()).toString();
+                source = requestParams.get(DeductionParams.source.toString()).toString();
+                updateUser = Integer.valueOf(requestParams.get(DeductionParams.userId.toString()).toString());
+            } catch (Exception e) {
+                throw CommonUtil.invalidParams;
+            }
+            if (CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.nullCheck(source).isEmpty()) {
+                throw CommonUtil.invalidParams;
+            }
+            if (!SourceUtil.checkSource(source)) {
+                throw new Exception("Invalid Source");
+            }
+
+            if (userService.isExternalUser(updateUser, null, null) == 1) {
+                throw new Exception("Invalid User");
+            }
+            List<Map<String, Object>> responseList = deductionService.getDeductionsTypes(deduction);
+            if (responseList == null || responseList.isEmpty()) {
+                responseParams.put("isSuccess", 0);
+                responseParams.put("message", "No Deductions Types found");
+            } else {
+                responseParams.put("isSuccess", 1);
+                responseParams.put("message", "Deductions Types retrieved successfully");
+                responseParams.put("deductionsTypes", responseList);
+            }
+        } catch (Exception e) {
+            commonDao.saveAPILog("getDeductionsTypes", "Exception", ExceptionUtils.getStackTrace(e), null);
+            responseParams.put("isSuccess", 0);
+            responseParams.put("message", e.getMessage() == null ? "No Deductions Types found" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
         }
         return responseParams;
     }
