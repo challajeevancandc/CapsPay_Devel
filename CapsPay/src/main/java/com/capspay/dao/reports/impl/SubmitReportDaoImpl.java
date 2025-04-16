@@ -509,11 +509,21 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 		return checkDetails;
 	}
 
-	public Map<String, Object> isDiskFormatAvailable(final Integer clientId,final Integer projectId) {
+	public Map<String, Object> isDiskFormatAvailable(final Integer clientId,final Integer projectId) throws Exception {
 		logger.info("SubmitReportDaoImpl -> isDiskFormatAvailable clientId : "+clientId+" projectId : "+projectId);
 		Map<String,Object> params=new HashMap<>();
 		params.put("clientId", clientId);
 		params.put("projectId", projectId);
-		return sessionTemplate.selectOne("reportSqlMap.isDiskFormatAvailable", params);
+		List<Map<String, Object>> selectMapList = new ArrayList<Map<String, Object>>();
+		selectMapList = sessionTemplate.selectList("reportSqlMap.isDiskFormatAvailable", params);
+		if (selectMapList.size() > 1) {
+			throw new Exception("Multiple Disk Formats found for the clientId : "+clientId+" and projectId : "+projectId);
+		} else {
+			if (selectMapList.isEmpty()) {
+				return null;
+			} else {
+				return selectMapList.get(0);
+			}
+		}
 	}
 }

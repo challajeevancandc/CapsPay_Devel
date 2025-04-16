@@ -103,8 +103,8 @@ public interface SubmitReportService {
 
 	List<Map<String, String>> getCheckNumbersBasedOnParams(String sscn, String startDate, String endDate) throws Exception;
 
-	String isDiskFormatAvailable(final Integer clientId,final Integer projectId);
+	String isDiskFormatAvailable(final Integer clientId,final Integer projectId) throws Exception;
 
-	void buildExportClientDiskReport(InvoiceGroupDto invoiceGroup, String clientDiskFromat, String exportDirectory, PreInvoiceAuditDto preInvoiceAudit, Map<String, String> parameters) throws Exception;
+	void buildExportClientDiskReport(Long invoiceGroupId, String clientDiskFromat, Long eorId,String userId) throws Exception;
 
 }
