@@ -25,11 +25,14 @@ import com.capspay.Kafka.service.ActionType;
 import com.capspay.Kafka.service.TimecardEventProducerFPSProxy;
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
 import com.capspay.dao.security.RedisDAO;
+import com.capspay.dao.system.WorkStatusDao;
+import com.capspay.dao.system.WorkZoneDao;
 import com.capspay.dao.timecard.FringeDao;
 import com.capspay.dto.batch.*;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.common.PayrollInputCrewTimecardDto;
 import com.capspay.dto.setup.UnionDto;
+import com.capspay.dto.system.WorkZoneDto;
 import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.HtgDeductionService;
@@ -51,6 +54,7 @@ import com.capspay.service.setup.ContractUnionScheduleService;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import org.apache.commons.beanutils.BeanUtils;
 
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.http.HttpEntity;
@@ -220,6 +224,12 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 
 	@Autowired
 	TimecardEventProducerFPSProxy timecardEventProducerFPSProxy;
+
+	@Autowired
+	WorkZoneDao workZoneDao;
+
+	@Autowired
+	WorkStatusDao workStatusDao;
 
 	@Override
 	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize, String filter) throws Exception {
@@ -1603,6 +1613,23 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 					dealDay.setNegotiationRate(negotiationRate1 == null || negotiationRate1.equals(BigDecimal.ZERO.setScale(2)+"") ? null :  new BigDecimal(negotiationRate1));
 					timecardDetails.setDealMemo(dealDay);
 					timecardDetails.setOnProd(detail.get("isOnProd") == null ? 0 : Boolean.parseBoolean(detail.get("isOnProd").toString()) ? 1 : 0);
+
+					//additional fields
+					Optional.ofNullable(timecardDetails.getWorkZone())
+							.filter(StringUtils::isNotEmpty)
+							.map(workZone -> workZoneDao.getWorkZoneByProjectIdAndUnionIdAndWorkZone(timecard.getProjectId(), timecard.getUnion().getUnionId(), workZone))
+							.filter(CollectionUtils::isNotEmpty)
+							.map(list -> list.get(0))
+							.map(WorkZoneDto::getWorkZoneId)
+							.ifPresent(timecardDetails::setWorkZoneId);
+
+					Optional.ofNullable(timecardDetails.getWorkStatus())
+							.filter(StringUtils::isNotEmpty)
+							.map(workStatus -> workStatusDao.getWorkStatusByProjectIdAndUnionIdAndWorkStatus(timecard.getProjectId(), timecard.getUnion().getUnionId(), 0, workStatus))
+							.filter(CollectionUtils::isNotEmpty)
+							.map(list -> list.get(0))
+							.map(TCWorkStatusComboDto::getWorkStatusId)
+							.ifPresent(timecardDetails::setWorkStatusId);
 					timecardDetailsList.add(timecardDetails);
 				});
 				timecard.setTimecardDetails(timecardDetailsList);
