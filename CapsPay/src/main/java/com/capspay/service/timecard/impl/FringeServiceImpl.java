@@ -1083,7 +1083,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					} else if ("F".equalsIgnoreCase(deduction401KDetails.get("calcBy").toString())) {
 						dedPercentage = dedAmount.divide(new BigDecimal(100), 4, RoundingMode.HALF_UP);
 					}
-					matchMaxPercent = (dedPercentage.compareTo(BigDecimal.ZERO)>0 && frPercentage.compareTo(dedPercentage) < 0) ? frPercentage : dedPercentage;
+					matchMaxPercent = (dedPercentage.compareTo(BigDecimal.ZERO)>0 && dedPercentage.compareTo(frPercentage) < 0) ? dedPercentage : frPercentage;
 				} else {
 					matchMaxPercent = frPercentage;
 				}
