@@ -118,7 +118,7 @@ BEGIN
     WHERE ps.Is_Deleted = 0
           AND tcg.Is_Taxable = 1
           AND ISNULL(proj_loc.Country, loc.Country) = 'CA'
-          AND COALESCE(tcg.Is_Cfwt_Exempt, tch.Is_Cfwt_Exempt, 0) = 0;
+          AND COALESCE(IIF(tch.timecard_type_id = 5, tcg.Is_Cfwt_Exempt, null), tch.Is_Cfwt_Exempt, 0) = 0;
 
 
     INSERT INTO #tmp_results
