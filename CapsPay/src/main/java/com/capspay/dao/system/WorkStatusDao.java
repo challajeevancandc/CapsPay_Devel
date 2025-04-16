@@ -22,4 +22,6 @@ public interface WorkStatusDao {
 	List<WorkStatusComboDto> getWorkStatusComboListByStatus(String contractType, String workStatus);
 
 	List<TCWorkStatusComboDto> getWorkStatusComboListByUnionId(String contractType, String unionId, Integer isInternalUser);
+
+	List<TCWorkStatusComboDto> getWorkStatusByProjectIdAndUnionIdAndWorkStatus(Integer projectId, String unionId, Integer isInternalUser, String workStatus);
 }
