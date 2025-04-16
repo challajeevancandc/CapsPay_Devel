@@ -479,7 +479,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 		// get Previous Deduction amount
 		BigDecimal periodDeduction = getPreviousDeductionAmount(deductionDto, "PERIOD");
 
-		if (periodDeduction.compareTo(deductionDto.getCapWorkPeriodAmount()) >= 0) {
+		if (!(deductionDto.getCapWorkPeriodAmount().compareTo(BigDecimal.ZERO) == 0) && periodDeduction.compareTo(deductionDto.getCapWorkPeriodAmount()) >= 0) {
 			deductionDto.setCalculatedDeduction(BigDecimal.ZERO);
 		} else {
 			// Get Curreent period Deduction Amount
