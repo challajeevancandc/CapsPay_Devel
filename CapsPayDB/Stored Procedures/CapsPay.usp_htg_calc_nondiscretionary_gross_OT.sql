@@ -295,7 +295,8 @@ AS
                    tmp.Work_Start_Date,
                    tmp.G_Gross,
                    tmp.Pay_Rate,
-                   tmp.source
+                   tmp.source,
+				   tmp.Pay_Type_Id
             INTO
                    #tmp_nondisc_gross1
             FROM
@@ -305,7 +306,8 @@ AS
                                tcg.Work_Start_Date,
                                tcg.G_Gross,
                                tcg.Pay_Rate,
-                               'gross' AS source
+                               'gross' AS source,
+							   tcg.Pay_Type_Id
                        FROM
                                (
                                    SELECT DISTINCT
@@ -328,7 +330,8 @@ AS
                                tcg.Expense_Date,
                                tcg.Expense_Amount,
                                tcg.Expense_Rate,
-                               'expense' AS source
+                               'expense' AS source,
+							   tcg.Pay_Type_Id
                        FROM
                                (
                                    SELECT DISTINCT
@@ -351,7 +354,8 @@ AS
                                tcg.Other_Pay_Date,
                                tcg.Other_Pay_Total_Gross,
                                tcg.Other_Pay_Rate,
-                               'otherpay' AS source
+                               'otherpay' AS source,
+							   tcg.Pay_Type_Id
                        FROM
                                (
                                    SELECT DISTINCT
@@ -380,7 +384,8 @@ AS
                    tmp.Work_Start_Date,
                    tmp.G_Gross,
                    tmp.Pay_Rate,
-                   tmp.source
+                   tmp.source,
+				   tmp.Pay_Type_Id
             INTO
                    #tmp_nondisc_gross2
             FROM
@@ -390,7 +395,8 @@ AS
                                tcg.Work_Start_Date,
                                tcg.G_Gross,
                                tcg.Pay_Rate,
-                               'gross' AS source
+                               'gross' AS source,
+							   tcg.Pay_Type_Id
                        FROM
                                (
                                    SELECT DISTINCT
@@ -413,7 +419,8 @@ AS
                                tcg.Expense_Date,
                                tcg.Expense_Amount,
                                tcg.Expense_Rate,
-                               'expense' AS source
+                               'expense' AS source,
+							   tcg.Pay_Type_Id
                        FROM
                                (
                                    SELECT DISTINCT
@@ -436,7 +443,8 @@ AS
                                tcg.Other_Pay_Date,
                                tcg.Other_Pay_Total_Gross,
                                tcg.Other_Pay_Rate,
-                               'otherpay' AS source
+                               'otherpay' AS source,
+							   tcg.Pay_Type_Id
                        FROM
                                (
                                    SELECT DISTINCT
@@ -464,7 +472,8 @@ AS
                    tmp.Work_Start_Date,
                    tmp.G_Gross,
                    tmp.Pay_Rate,
-                   tmp.source
+                   tmp.source,
+				   tmp.Pay_Type_Id
             INTO
                    #tmp_nondisc_gross3
             FROM
@@ -474,7 +483,8 @@ AS
                                tcg.Work_Start_Date,
                                tcg.G_Gross,
                                tcg.Pay_Rate,
-                               'gross' AS source
+                               'gross' AS source,
+							   tcg.Pay_Type_Id
                        FROM
                                (
                                    SELECT DISTINCT
@@ -497,7 +507,8 @@ AS
                                tcg.Expense_Date,
                                tcg.Expense_Amount,
                                tcg.Expense_Rate,
-                               'expense' AS source
+                               'expense' AS source,
+							   tcg.Pay_Type_Id
                        FROM
                                (
                                    SELECT DISTINCT
@@ -520,7 +531,8 @@ AS
                                tcg.Other_Pay_Date,
                                tcg.Other_Pay_Total_Gross,
                                tcg.Other_Pay_Rate,
-                               'otherpay' AS source
+                               'otherpay' AS source,
+							   tcg.Pay_Type_Id
                        FROM
                                (
                                    SELECT DISTINCT
@@ -548,7 +560,8 @@ AS
                 a.Work_Start_Date,
                 a.G_Gross,
                 a.Pay_Rate,
-                a.source
+                a.source,
+				a.Pay_Type_Id
             INTO
                 #tmp_nondisc_gross
             FROM
@@ -558,7 +571,8 @@ AS
                         Work_Start_Date,
                         G_Gross,
                         Pay_Rate,
-                        source
+                        source,
+						Pay_Type_Id
                     FROM
                         #tmp_nondisc_gross1
                     UNION
@@ -567,7 +581,8 @@ AS
                         Work_Start_Date,
                         G_Gross,
                         Pay_Rate,
-                        source
+                        source,
+						Pay_Type_Id
                     FROM
                         #tmp_nondisc_gross2
                     UNION
@@ -576,7 +591,8 @@ AS
                         Work_Start_Date,
                         G_Gross,
                         Pay_Rate,
-                        source
+                        source,
+						Pay_Type_Id
                     FROM
                         #tmp_nondisc_gross3
                 ) AS a;
@@ -645,7 +661,12 @@ AS
                             tch.Work_Start_Date,
                             IIF(tmpkey.Guarantee_Hours > 0, tmpkey.Guarantee_Hours, twh.total_work_hours) AS g_hours,
                             tmpkey.Rate_Units,
-                            guar_hour.Pay_Rate + (tcg.nondiscgross / twh.total_work_hours)                AS new_payrate
+							CASE
+								WHEN guar_hour.Rate_Units IN ( 'D', 'W' ) THEN
+									(guar_hour.Pay_Rate/guar_hour.Guarantee_Hours )+ (tcg.nondiscgross / twh.total_work_hours)
+							ELSE
+								guar_hour.Pay_Rate + (tcg.nondiscgross / twh.total_work_hours)
+							END																			 AS new_payrate
                     INTO
                             #tmp_final
                     FROM
@@ -728,7 +749,12 @@ AS
                             tch.Work_Start_Date,
                             IIF(tmpkey.Guarantee_Hours > 0, tmpkey.Guarantee_Hours, twh.total_work_hours) AS g_hours,
                             tmpkey.Rate_Units,
-                            guar_hour.Pay_Rate + (tcg.nondiscgross / twh.total_work_hours)                AS new_payrate
+							CASE
+								WHEN guar_hour.Rate_Units IN ( 'D', 'W' ) THEN
+									(guar_hour.Pay_Rate/guar_hour.Guarantee_Hours )+ (tcg.nondiscgross / twh.total_work_hours)
+							ELSE
+								guar_hour.Pay_Rate + (tcg.nondiscgross / twh.total_work_hours)
+							END																			 AS new_payrate
                     INTO
                             #tmp_final1
                     FROM
