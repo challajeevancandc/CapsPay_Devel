@@ -76,10 +76,11 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 			}
 			if (formFieldValues.clientEmployeeId != null && formFieldValues.clientEmployeeId != '') {
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+				me.clearFields();
 			} else { // new record saving
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
+				me.clearFields();
 			}
-			me.clearSsn();
 		}
 	},
 	clientEmployeeValid: function () {
@@ -323,7 +324,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 		var me=this;
 		setTimeout(function() {
 			me.clearSsn();
-		}, 2000);
+		}, 3000);
 	},
 
 	clearSsn:function(){
