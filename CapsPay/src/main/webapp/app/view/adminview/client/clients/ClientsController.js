@@ -108,7 +108,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
 			me.enableButtonsOnRecordSelection(me.currentForm);
-			if(selectedRecord.data.payPeriodSOW == '' || electedRecord.data.payPeriodSOW == null){
+			if(selectedRecord.data.payPeriodSOW == '' || selectedRecord.data.payPeriodSOW == null){
 				me.lookupReference('payPeriodSOWCombo').setValue('Weekly');
 			}
 		}

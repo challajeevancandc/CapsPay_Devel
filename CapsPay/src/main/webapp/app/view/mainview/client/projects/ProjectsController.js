@@ -1121,7 +1121,29 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 				me.lookupReference('cmbLocationId4').setReadOnly(false);
 				me.lookupReference('cmbZip4').setReadOnly(false);
 			}
+			if (selectedRecord.get('source') != null && selectedRecord.get('source') != "") {
+				if (selectedRecord.get('source') == 'CapsPayOne') {
+					selectedRecord.set('source', 'FPS');
+				} else if (selectedRecord.get('source') == 'CapsPay-Ext'){
+					selectedRecord.set('source', 'Ext');
+				} else if (selectedRecord.get('source') == 'CapsPay-Int'){
+					selectedRecord.set('source', 'CAPS');
+				} else if (selectedRecord.get('source') == 'ETC'){
+					selectedRecord.set('source', 'ETC');
+				}
+				me.lookupReference('source').setValue(selectedRecord.get('source'));
+			} else if (selectedRecord.get('source') == null || selectedRecord.get('source') == "") {
+				selectedRecord.set('source', '');
+				me.lookupReference('source').setValue(selectedRecord.get('source'));
+			}
+			var sourceField = me.lookupReference('source');
+			var value = sourceField.getValue();
 
+			if (sourceField.inputEl) {
+				if (value !== 'CAPS') {
+					sourceField.inputEl.setStyle('color', 'brown');
+				}
+			}
 			if (selectedRecord.get('isActive') == 'Active') {
 				me.lookupReference('isActiveRef').setValue(true);
 			} else {
