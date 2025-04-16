@@ -148,7 +148,7 @@ AS
                         NULL ,
                         0 ,
                         0 ,
-                        0 ,
+                        GETDATE() ,
                         tcd.Updated_By ,
                         NULL ,
                         ISNULL(tcd.Hourly_Pay_Rate,0.00),
