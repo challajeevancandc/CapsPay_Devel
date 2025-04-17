@@ -82,18 +82,23 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 				if (rentalDays && typeof rentalDays === 'string') {
 					try {
 						rentalDays = rentalDays.replace(/["\[\]]/g, '');
-						var rentalDates = rentalDays.split(',').filter(Boolean);
-
+						var rentalDates = rentalDays.split(',').filter(Boolean);						
+						
 						// Try to match and select in Work Date checkboxes
 						for (var i = 0; i < 7; i++) {
-							var checkboxRef = me.lookupReference('date' + i + 'Name');
-							if (checkboxRef) {
-								var label = checkboxRef.getFieldLabel();
-								if (rentalDates.includes(label)) {
-									checkboxRef.setValue(true);
-									rentalDates = rentalDates.filter(date => date !== label); // remove matched one
-								}
-							}
+						    var checkboxRef = me.lookupReference('date' + i + 'Name');
+						    if (checkboxRef) {
+						        var label = checkboxRef.getFieldLabel();
+						        
+						        // Check if label exists in rentalDates array
+						        for (var j = 0; j < rentalDates.length; j++) {
+						            if (rentalDates[j] === label) {
+						                checkboxRef.setValue(true);
+						                rentalDates.splice(j, 1);// Remove matched label from rentalDates
+						                break; // Break inner loop after match
+						            }
+						        }
+						    }
 						}
 
 						// If any dates left, treat them as Other Dates
