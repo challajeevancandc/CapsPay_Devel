@@ -3021,6 +3021,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						res1.put("expenseItemId", p.getExpenseTrackingId());
 						res1.put("timecardExpenseId", p.getTimecardExpenseId());
 						res1.put("expenseDate", p.getExpenseDate());
+						res1.put("rentalDays", p.getRentalDays());
 
 					}else{
 						res1.put("expenseItemId", p.getExpenseTrackingId());
