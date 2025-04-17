@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
+import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.beanutils.BeanUtils;
@@ -55,25 +56,25 @@ public class CrewTimecardController extends ErrorHandlingController  {
 
 	@Autowired
 	CrewTimecardService crewTimecardService;
-	
+
 	@Autowired
 	FringeService fringeService;
-	
+
 	@Autowired
 	HtgDeductionService htgDeductionService;
-	
+
 	@Autowired
 	private TimecardIoService timecardIoService;
-	
+
 	@Autowired
 	TimecardService timecardService;
-	
+
 	@Autowired
 	HourTimecardService hourTimecardService;
-	
+
 	@Autowired
 	HtgService htgService;
-	
+
 	@Autowired
 	private CrewTimecardDao crewTimecardDao;
 
@@ -100,13 +101,13 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		try {
 			timecardHeaderDto = crewTimecardService.getCrewTimecardHeaderDetail(timecardHeaderId, timecardType, false);
 			/*if (timecardHeaderDto != null && timecardHeaderDto.getBatchStatus().equalsIgnoreCase(ApplicationConstants.STATUS_OPEN)) {
-				// Re-Calculate Deductions  
+				// Re-Calculate Deductions
 				BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 				BeanUtils.copyProperties(hourTimecardDto, timecardHeaderDto);
 				hourTimecardDto.setTotalGross(timecardHeaderDto.getTotalEmployeeGross());
 				htgDeductionService.calculateHtgDeductions(hourTimecardDto);
 			}*/
-			
+
 			if (timecardHeaderDto == null) {
 				throw new Exception("Invalid timecard. please contact capspay system support");
 			} else {
@@ -122,6 +123,11 @@ public class CrewTimecardController extends ErrorHandlingController  {
 	public @ResponseBody
 	CrewTimecardHeaderDto saveOrUpdateCrewTimecard(@RequestBody CrewTimecardHeaderDto crewTimecardHeaderDto) throws Exception {
 		logger.info("CrewTimecardController -> saveOrUpdateCrewTimecard");
+		return this.saveOrUpdateCrewTimecard(crewTimecardHeaderDto, ApplicationConstants.EMPTY_STRING);
+	}
+
+	public CrewTimecardHeaderDto saveOrUpdateCrewTimecard(CrewTimecardHeaderDto crewTimecardHeaderDto, String requestSource) throws Exception {
+		logger.info("CrewTimecardController -> saveOrUpdateCrewTimecard(crewTimecardHeaderDto, requestSource)");
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		ObjectMapper mapper = new ObjectMapper();
 		HourTimecardDto hourTimecardDto = new HourTimecardDto();
@@ -147,7 +153,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 				params = new HashMap<String, Object>();
 				params.put("timecardHeaderId", crewTimecardHeaderDto.getTimecardHeaderId());
 				params.put("updateUser", crewTimecardHeaderDto.getUpdateUser());
-				hourTimecardService.deleteTimecardMessages(params);	
+				hourTimecardService.deleteTimecardMessages(params);
 			}
 			commonDao.saveAPILog(methodName, "Print CrewTimecard", "CrewTimecard payload- " + mapper.writeValueAsString(crewTimecardHeaderDto),crewTimecardHeaderDto.getUpdateUser().toString());
 			crewTimecardHeaderDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
@@ -194,7 +200,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 					timecardIoService.updatePayCodes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getBatchId());
 				}
 				int isSuccess = crewTimecardHeaderDto.getIsSucces();
-				
+
 				List<MessageDto> messages = crewTimecardHeaderDto.getMessageList();
 				if (crewTimecardHeaderDto.getIsSucces() == 1) {
 					crewTimecardHeaderDto = crewTimecardService.getCrewTimecardHeaderDetail(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getTimecardType(), isFirstCompute);
@@ -224,14 +230,14 @@ public class CrewTimecardController extends ErrorHandlingController  {
 					}
 					if (messages != null && !messages.isEmpty()) {
 						if (crewTimecardHeaderDto.getMessageList() != null) {
-							crewTimecardHeaderDto.getMessageList().addAll(messages);	
+							crewTimecardHeaderDto.getMessageList().addAll(messages);
 						} else {
 							crewTimecardHeaderDto.setMessageList(messages);
 						}
 					}
 					crewTimecardHeaderDto.setTotalList(crewTimecardService.getTotalWindowData(crewTimecardHeaderDto.getTimecardHeaderId()));
 				}
-				
+
 				if (crewTimecardHeaderDto.getTimecardHeaderId() != null) {
 					BeanUtils.copyProperties(hourTimecardDto, crewTimecardHeaderDto);
 					hourTimecardDto.setCalcError(crewTimecardHeaderDto.getIsCalcError());
@@ -244,7 +250,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 					this.recalculateFringes(crewTimecardHeaderDto.getBatchId().intValue(), crewTimecardHeaderDto.getTimecardHeaderId().intValue(), crewTimecardHeaderDto.getUpdateUser(), true);
 				}
 			}
-			crewTimecardHeaderDto.setIsMinWageError(isMinWageError);	
+			crewTimecardHeaderDto.setIsMinWageError(isMinWageError);
 			crewTimecardHeaderDto.setIsExemptWageError(isExemptWageError);
 			return crewTimecardHeaderDto;
 		} catch (Exception e) {
@@ -254,8 +260,8 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			throw e;
 		}
 	}
-	
-		
+
+
 	@RequestMapping(value = "/crewTimecardController/recalculateFringes", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
 	RecalcFringeDto recalculateFringes(Integer batchId, Integer timecardHeaderId, Integer userId , boolean calculateAccruals) throws Exception {
@@ -288,7 +294,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			throw e;
 		}
 	}
-	
+
 	@RequestMapping(value = "/crewTimecardController/getCrewTimecardDefaultsSettingByBatchId", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	CrewTimecardHeaderDto getCrewTimecardDefaultsSettingByBatchId(Long batchId) throws Exception {
@@ -301,7 +307,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			throw e;
 		}
 	}
-	
+
 	@RequestMapping(value = "/crewTimecardController/getCrewTimecardDefaultsSettingBySsn", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	CrewTimecardHeaderDto getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId, Long batchId, String sscn, Integer eorEmployeeId, Long timecardHeaderId, String timecardType) throws Exception {
@@ -316,7 +322,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			throw e;
 		}
 	}
-	
+
 	@RequestMapping(value = "/crewTimecardController/getTimecardDetails", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<TimecardDetailDto> getTimecardDetails(Long timecardHeaderId, Integer isClientUser) throws Exception {
@@ -329,7 +335,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			throw e;
 		}
 	}
-	
+
 	@RequestMapping(value = "/crewTimecardController/getTimecardGrossList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<GrossDto> getTimecardGrossList(Long timecardHeaderId) throws Exception {
@@ -342,7 +348,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			throw e;
 		}
 	}
-	
+
 	@RequestMapping(value = "/crewTimecardController/getProjectEmployeeOccupationComboListForTimecard", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<TimecardOccupationComboDto> getProjectEmployeeOccupationComboListForTimecard(Long projectEmployeeId) throws Exception {
@@ -355,10 +361,10 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			throw e;
 		}
 	}
-	
+
 	@RequestMapping(value = "/crewTimecardController/getHolidayList", method = RequestMethod.POST,headers = "Accept=application/json")
 	public @ResponseBody
-	List<HolidayDateDto> getHolidayList(String clientType, String timecardType, 
+	List<HolidayDateDto> getHolidayList(String clientType, String timecardType,
 			Integer contractId, String unionId, String startOfWeek, String endOfWeek,
 			Long timecardHeaderId, Integer projectEmployeeId)
 	{
@@ -374,7 +380,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			throw e;
 		}
 	}
-	
+
 	@RequestMapping(value = "/crewTimecardController/getBatchDefaultList", method = RequestMethod.GET,headers = "Accept=application/json")
 	public @ResponseBody
 	List<BatchDefaultDto> getBatchDefaultList(Long batchId, Integer occupationId) throws Exception {
@@ -385,7 +391,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			throw e;
 		}
 	}
-	
+
 	@RequestMapping(value = "/crewTimecardController/unDeleteTimecards", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	TimecardDto unDeleteTimecards(Integer updateUser, String timecardHeaderId, String timecardHeaderOverridenFromId) throws Exception {
@@ -403,7 +409,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 	public void setCrewTimecardService(CrewTimecardService crewTimecardService) {
 		this.crewTimecardService = crewTimecardService;
 	}
-	
+
 	@RequestMapping(value = "/crewTimecardController/saveModifiedTkValues", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	JSONObject saveModifiedTkValues(@RequestBody String params) throws Exception {
@@ -419,12 +425,12 @@ public class CrewTimecardController extends ErrorHandlingController  {
 				jsonVo.put("status", "Fail" );
 				jsonVo.put("msg", "Cost Codes tracking keys failed to updated");
 			}
-			
+
 		}catch (Exception e) {
 			jsonVo.put("status", "Fail" );
 			jsonVo.put("msg", "Failed to update Cost codes tracking keys");
 		}
-		
+
 		return jsonVo;
 	}
 }
