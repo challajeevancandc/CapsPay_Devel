@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 import com.capspay.dao.common.PayrollModificationsNotifierDao;
+import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.beanutils.BeanUtils;
@@ -47,6 +48,8 @@ import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.TimecardIoService;
+
+import static com.capspay.utils.ApplicationConstants.CapsPayOneSource;
 
 @RestController
 public class CrewTimecardController extends ErrorHandlingController  {
@@ -122,6 +125,11 @@ public class CrewTimecardController extends ErrorHandlingController  {
 	public @ResponseBody
 	CrewTimecardHeaderDto saveOrUpdateCrewTimecard(@RequestBody CrewTimecardHeaderDto crewTimecardHeaderDto) throws Exception {
 		logger.info("CrewTimecardController -> saveOrUpdateCrewTimecard");
+		return this.saveOrUpdateCrewTimecard(crewTimecardHeaderDto, ApplicationConstants.EMPTY_STRING);
+	}
+
+	public CrewTimecardHeaderDto saveOrUpdateCrewTimecard(CrewTimecardHeaderDto crewTimecardHeaderDto, String requestSource) throws Exception {
+		logger.info("CrewTimecardController -> saveOrUpdateCrewTimecard(crewTimecardHeaderDto, requestSource)");
 		String methodName = new Throwable().getStackTrace()[0].getMethodName();
 		ObjectMapper mapper = new ObjectMapper();
 		HourTimecardDto hourTimecardDto = new HourTimecardDto();
@@ -159,9 +167,12 @@ public class CrewTimecardController extends ErrorHandlingController  {
 					}
 				}
 			}
-			String action = isFirstCompute ? "Add" : "Update";
-			TimecardEventDto timecardEventDto = new TimecardEventDto(crewTimecardHeaderDto.getTimecardHeaderId());
-			timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.resolve(action));
+
+			if (!CapsPayOneSource.equalsIgnoreCase(requestSource)) {
+				String action = isFirstCompute ? "Add" : "Update";
+				TimecardEventDto timecardEventDto = new TimecardEventDto(crewTimecardHeaderDto.getTimecardHeaderId());
+				timecardEventProducerFPSProxy.sendEvent(timecardEventDto, ActionType.resolve(action));
+			}
 
 			isMinWageError = crewTimecardHeaderDto.getIsMinWageError();
 			isExemptWageError = crewTimecardHeaderDto.getIsExemptWageError();
