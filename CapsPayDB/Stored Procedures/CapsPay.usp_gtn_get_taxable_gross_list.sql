@@ -62,7 +62,7 @@ AS
                              tcg.project_employee_id,
                              tcg.is_supplemental_pay,
                              tcg.is_worked_hours,
-							 COALESCE(tcg.is_cfwt_exempt,tch.is_cfwt_exempt,0) AS isCfwtExempt,
+							 COALESCE(IIF(tch.timecard_type_id = 5, tcg.Is_Cfwt_Exempt, null), tch.Is_Cfwt_Exempt, 0) AS isCfwtExempt,
 							 COALESCE( pt.Is_Fica_And_Med_Exempt ,0) AS isFicaAndMedExempt,
 							 COALESCE(pt.Is_SDI_Exempt,0) AS isSDIExempt,
 							 tcg.Work_State,
