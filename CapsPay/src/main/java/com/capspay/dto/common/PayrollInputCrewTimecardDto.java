@@ -268,7 +268,9 @@ public class PayrollInputCrewTimecardDto {
         private Integer projectLocationId;
         private String projectLocationName;
         private String workStatus;
+        private Integer workStatusId;
         private String workZone;
+        private Integer workZoneId;
         private BigDecimal unPaidTravelHoursTo = BigDecimal.ZERO; // Hotel to Set
         private BigDecimal unPaidTravelHoursFrom = BigDecimal.ZERO; // Set to Hotel
         private BigDecimal travelHours = BigDecimal.ZERO; // Drive Time
@@ -282,6 +284,7 @@ public class PayrollInputCrewTimecardDto {
         private int isWalkingMeal2 = 0;
 
         private Integer isHoliday=0;
+        private Integer onProd = 0;
 
         public TimecardDetailsDto() {
         }
@@ -495,12 +498,28 @@ public class PayrollInputCrewTimecardDto {
             this.workStatus = workStatus;
         }
 
+        public Integer getWorkStatusId() {
+            return workStatusId;
+        }
+
+        public void setWorkStatusId(Integer workStatusId) {
+            this.workStatusId = workStatusId;
+        }
+
         public String getWorkZone() {
             return workZone;
         }
 
         public void setWorkZone(String workZone) {
             this.workZone = workZone;
+        }
+
+        public Integer getWorkZoneId() {
+            return workZoneId;
+        }
+
+        public void setWorkZoneId(Integer workZoneId) {
+            this.workZoneId = workZoneId;
         }
 
         public BigDecimal getUnPaidTravelHoursTo() {
@@ -613,6 +632,14 @@ public class PayrollInputCrewTimecardDto {
 
         public void setIsHoliday(Integer isHoliday) {
             this.isHoliday = isHoliday;
+        }
+
+        public Integer getOnProd() {
+            return onProd;
+        }
+
+        public void setOnProd(Integer onProd) {
+            this.onProd = onProd;
         }
     }
 
