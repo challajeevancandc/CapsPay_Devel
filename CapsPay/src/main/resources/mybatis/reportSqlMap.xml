@@ -272,7 +272,7 @@
 			is_deleted AS deleted
  		FROM capspay.rp_report WITH (NOLOCK)
  		WHERE is_deleted = 0 
- 			AND Report_Code = CONCAT('TJ_COST_CODE_EXPORT_', #{diskFormat})
+ 			AND Report_Code = CONCAT('TJ_COST_CODE_EXPORT_',  REPLACE(#{diskFormat},'-','_'))
     </select> 
     
     <select id="getInvoiceNumberByIg" parameterType="java.lang.Long"  resultType="java.lang.String">
