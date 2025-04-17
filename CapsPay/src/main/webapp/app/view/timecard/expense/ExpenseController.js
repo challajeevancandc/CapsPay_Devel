@@ -47,11 +47,11 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		me.createDynamicTabIndexes();
 	},
 
-	onExpenseRecordSelect : function(view, selectedRecord, item, index, event) {
+	onExpenseRecordSelect: function (view, selectedRecord, item, index, event) {
 		var me = this;
 		var isFinalized = Helper.getInvoiceGroupFinalizeStatusByBatchId(Helper.getBatchId());
 		if (selectedRecord != undefined) {
-			if(selectedRecord.getData().isActive == 1){
+			if (selectedRecord.getData().isActive == 1) {
 				me.lookupReference('expenseReadOnlyCombo').hide();
 				me.lookupReference('expenseCombo').show();
 			} else {
@@ -59,43 +59,111 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 				me.lookupReference('expenseReadOnlyCombo').show();
 				me.lookupReference('expenseReadOnlyCombo').setValue(selectedRecord.getData().expenseName);
 			}
+
 			me.lookupReference('timecardExpenseForm').loadRecord(selectedRecord);
+
 			if (me.crewTimecardController.isOpen(me.batchStatus) && Permission.isUserAuthorized("PcWorkBatch", null)) {
 				me.lookupReference('deleteButton').enable();
 			}
 
-			if(Helper.isInternalUser() && (Permission.getIsMasterAdmin() || Permission.isUserAuthorized('CcEditSaveCostCodes_RW', null))){
-				if(me.lookupReference('saveButton').disabled && isFinalized == 1){
-					me.lookupReference('saveCCButton').enable(); 
-				} 
+			if (Helper.isInternalUser() && (Permission.getIsMasterAdmin() || Permission.isUserAuthorized('CcEditSaveCostCodes_RW', null))) {
+				if (me.lookupReference('saveButton').disabled && isFinalized == 1) {
+					me.lookupReference('saveCCButton').enable();
+				}
 			}
-			//load rentalDates
-			me.loadWorkDates(selectedRecord.getData().expenseCode);
-				if(selectedRecord.get('expenseCode') === 'KITN' && selectedRecord.get('rentalDays')){
-					var rentalDays = selectedRecord.get('rentalDays');
-					if (rentalDays && typeof rentalDays === 'string') {
-						try {
 
-							var rentalDates = [];
-							rentalDays = rentalDays.replace(/["\[\]]/g, '');
-							rentalDates = rentalDays.split(',');
-							for(var j=0;j<rentalDates.length;j++){
-								var isSelected = me.workDates.includes(rentalDates[j]);
-								if(isSelected){
-									for(var i=0;i<me.workDates.length;i++) {
-										if (rentalDates[j] == me.lookupReference('date' + i + 'Name').getFieldLabel()){
-											me.lookupReference('date' + i + 'Name').setValue(true);
-                                            rentalDates.splice(j,1);
+			// Load workDates checkboxes and base UI
+			me.loadWorkDates(selectedRecord.getData().expenseCode);
+
+			// Restore rentalDays (work dates or other dates)
+			if (selectedRecord.get('expenseCode') === 'KITN' && selectedRecord.get('rentalDays')) {
+				var rentalDays = selectedRecord.get('rentalDays');
+
+				if (rentalDays && typeof rentalDays === 'string') {
+					try {
+						rentalDays = rentalDays.replace(/["\[\]]/g, '');
+						var rentalDates = rentalDays.split(',').filter(Boolean);
+
+						// Try to match and select in Work Date checkboxes
+						for (var i = 0; i < 7; i++) {
+							var checkboxRef = me.lookupReference('date' + i + 'Name');
+							if (checkboxRef) {
+								var label = checkboxRef.getFieldLabel();
+								if (rentalDates.includes(label)) {
+									checkboxRef.setValue(true);
+									rentalDates = rentalDates.filter(date => date !== label); // remove matched one
+								}
+							}
+						}
+
+						// If any dates left, treat them as Other Dates
+						// if (rentalDates.length > 0) {
+						// 	var firstOtherDate = rentalDates[0];
+						// 	me.lookupReference('otherDateField').setValue(firstOtherDate); // this triggers checkbox gen
+						//
+						// 	// delay to allow checkboxes to be added
+						// 	Ext.defer(function () {
+						// 		var otherDatesFieldSet = me.lookupReference('otherDatesFieldSet');
+						// 		if (otherDatesFieldSet) {
+						// 			var allCheckBoxes = otherDatesFieldSet.query('checkbox');
+						// 			allCheckBoxes.forEach(function (cb) {
+						// 				if (rentalDates.includes(cb.getFieldLabel())) {
+						// 					cb.setValue(true);
+						// 				}
+						// 			});
+						// 		}
+						// 	}, 200);
+						// }
+
+						if (rentalDates.length > 0) {
+							var otherDateField = me.lookupReference('otherDateField');
+							var saturdayRentalDates = [];
+
+							// Convert and collect only valid Saturday dates
+							for (var i = 0; i < rentalDates.length; i++) {
+								var dateStr = rentalDates[i];
+								var parsed = Ext.Date.parse(dateStr, 'm-d-y');
+								if (parsed && parsed.getDay() === 6) {
+									saturdayRentalDates.push({ original: dateStr, parsed: parsed });
+								}
+							}
+
+							if (saturdayRentalDates.length > 0 && otherDateField) {
+								var firstSaturday = saturdayRentalDates[0].parsed;
+
+								// Set the field value (will trigger checkbox generation)
+								otherDateField.setValue(firstSaturday);
+
+								// Call the change handler directly to ensure checkboxes get created immediately
+								me.onOtherDateFieldChange(otherDateField, firstSaturday);
+
+								// Now select checkboxes that match rentalDates
+								var otherDatesFieldSet = me.lookupReference('otherDatesFieldSet');
+								if (otherDatesFieldSet) {
+									var allCheckBoxes = otherDatesFieldSet.query('checkbox');
+									var selectedCount = 0;
+
+									for (var j = 0; j < allCheckBoxes.length; j++) {
+										var cb = allCheckBoxes[j];
+										if (rentalDates.indexOf(cb.getFieldLabel()) !== -1) {
+											cb.setValue(true);
+											selectedCount++;
 										}
 									}
+
+									var qtyField = me.lookupReference('expenseQuantityField');
+									if (qtyField) {
+										qtyField.setValue(selectedCount);
+										qtyField.setReadOnly(true);
+									}
 								}
-								me.lookupReference('otherDateField').setRawValue(rentalDates[0]);
 							}
-						} catch (e) {
-							console.error('Invalid JSON in rentalDays:', rentalDays);
 						}
+					} catch (e) {
+						console.error('Invalid rentalDays:', rentalDays);
 					}
 				}
+			}
 		}
 	},
 
@@ -150,14 +218,16 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 	onExpenseSelect : function(combo, record) {
 		var me = this;
 		me.getContractExpenseScaleRate();
-		if (record.get('isShowLocation') == 1) {
-			me.lookupReference('expenseLocationField').show();
-			if (me.lookupReference('locationCombo').getSelectedRecord())
-				me.lookupReference('expenseLocationField').setValue(me.lookupReference('locationCombo').getSelectedRecord().get('locationName'));
-		} else {
-			me.lookupReference('expenseLocationField').hide();
+		if (me.lookupReference('expenseCombo').getValue() != null && me.lookupReference('expenseCombo').getValue() != undefined) {
+			if (record.get('isShowLocation') == 1) {
+				me.lookupReference('expenseLocationField').show();
+				if (me.lookupReference('locationCombo').getSelectedRecord())
+					me.lookupReference('expenseLocationField').setValue(me.lookupReference('locationCombo').getSelectedRecord().get('locationName'));
+			} else {
+				me.lookupReference('expenseLocationField').hide();
+			}
+			me.loadWorkDates(record.getData().expenseCode);
 		}
-		me.loadWorkDates(record.getData().expenseCode);
 	},
 
 	/*
@@ -264,13 +334,6 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		me.lookupReference('otherDateField').hide();
 		me.lookupReference('expenseDateField').show();
 		me.lookupReference('expenseQuantityField').enable();
-		me.lookupReference('date0Name').hide();
-		me.lookupReference('date1Name').hide();
-		me.lookupReference('date2Name').hide();
-		me.lookupReference('date3Name').hide();
-		me.lookupReference('date4Name').hide();
-		me.lookupReference('date5Name').hide();
-		me.lookupReference('date6Name').hide();
 	},
 
 	onSaveBtnClick : function(btn) {
@@ -281,32 +344,50 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		formFieldValues.deleted = 0;
 		var selectedExpense = me.lookupReference('expenseCombo').getSelectedRecord();
 		formFieldValues.workDates=[];
-		if(selectedExpense.data.expenseCode== 'KITN'){
-			for (var i = 0; i < me.workDates.length; i++) {
-				var a = me.lookupReference('date' + i + 'Name').getValue();
-				if (a) {
-					formFieldValues.workDates.push(me.lookupReference('date' + i + 'Name').getFieldLabel());
-				}
+		if (selectedExpense.data.expenseCode== 'KITN') {
+            // Collect selected Work Date checkboxes
+            for (var i = 0; i < me.workDates.length; i++) {
+                var workDateCheckbox = me.lookupReference('date' + i + 'Name');
+                if (workDateCheckbox && workDateCheckbox.getValue()) {
+                    formFieldValues.workDates.push(workDateCheckbox.getFieldLabel());
+                }
+            }
+            // Collect selected Other Date checkboxes
+            for (var j = 0; j < 7; j++) {
+                var otherDateCheckbox = me.lookupReference('otherDateCheckbox' + j);
+                if (otherDateCheckbox && otherDateCheckbox.getValue()) {
+                    formFieldValues.workDates.push(otherDateCheckbox.getFieldLabel());
+                }
+            }
+			
+			var otherDateRawValue = me.lookupReference('otherDateField').getRawValue();
+			if (otherDateRawValue !== '' && otherDateRawValue !== null) {
+				formFieldValues.expenseDate = otherDateRawValue;
 			}
-			if(me.lookupReference('otherDateField').getRawValue()!='' && me.lookupReference('otherDateField').getRawValue()!=null){
-				formFieldValues.workDates.push(me.lookupReference('otherDateField').getRawValue());
-				formFieldValues.expenseDate= me.lookupReference('otherDateField').getRawValue();
-			}
+			// if (me.lookupReference('otherDateField').getRawValue()!='' && me.lookupReference('otherDateField').getRawValue()!=null) {
+			// 	formFieldValues.workDates.push(me.lookupReference('otherDateField').getRawValue());
+			// 	formFieldValues.expenseDate= me.lookupReference('otherDateField').getRawValue();
+			// }
+
+			// Convert selected dates to comma-separated string
 			var expenseDays = '';
-			for(var i= 0; i< formFieldValues.workDates.length;i++){
-				expenseDays += formFieldValues.workDates[i] + ',';
+			for (var k = 0; k < formFieldValues.workDates.length; k++) {
+				expenseDays += formFieldValues.workDates[k] + ',';
 			}
-			formFieldValues.rentalDays=expenseDays;
-			if(me.lookupReference('otherDateField').getRawValue()==null || me.lookupReference('otherDateField').getRawValue()==''){
-				me.lookupReference('expenseQuantityField').setValue(formFieldValues.workDates.length);
-			}
+			formFieldValues.rentalDays = expenseDays;
+
+			// if (me.lookupReference('otherDateField').getRawValue()==null || me.lookupReference('otherDateField').getRawValue()=='') {
+			// 	me.lookupReference('expenseQuantityField').setValue(formFieldValues.workDates.length);
+			// }
+
+			// Calculate amount
 			var txtQuantity = me.lookupReference('expenseQuantityField').getValue();
 			var txtRate = me.lookupReference('expenseRateField').getValue();
 			var total = txtQuantity * txtRate;
 			me.lookupReference('expenseTaxableField').setValue(total);
-			if(me.lookupReference('otherDateField').getRawValue()==null || me.lookupReference('otherDateField').getRawValue()==''){
-				me.lookupReference('expenseQuantityField').disable();
-			}
+			// if (me.lookupReference('otherDateField').getRawValue()==null || me.lookupReference('otherDateField').getRawValue()=='') {
+			// 	me.lookupReference('expenseQuantityField').disable();
+			// }
 			formFieldValues.expenseRate= txtRate;
 			formFieldValues.expenseTaxable= total;
 			formFieldValues.expenseQuantity= txtQuantity;
@@ -317,7 +398,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 				return;
 			}
 		}
-		if(selectedExpense == null){
+		if (selectedExpense == null) {
 			Ext.Msg.show({
 				title : 'Error',
 				msg : 'You can not update this expense, because it is inactive',
@@ -914,92 +995,50 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 	},
 	loadWorkDates: function(expenseCode) {
 		var me = this;
-		if(expenseCode == 'KITN') {
-			me.lookupReference('otherDateField').show();
-			me.lookupReference('expenseDateField').hide();
-			if(me.lookupReference('otherDateField').getRawValue()!=null && me.lookupReference('otherDateField').getRawValue()!=''){
-				me.lookupReference('expenseQuantityField').enable();
-			}else{
-				me.lookupReference('expenseQuantityField').disable();
-			}
-			if(me.workDates.length > 0){
-				if (me.workDates.length == 1) {
-					me.lookupReference('date0Name').setFieldLabel(me.workDates[0]);
-					me.lookupReference('date0Name').show();
-				} else if (me.workDates.length == 2) {
-					me.lookupReference('date0Name').setFieldLabel(me.workDates[0]);
-					me.lookupReference('date1Name').setFieldLabel(me.workDates[1]);
-					me.lookupReference('date0Name').show();
-					me.lookupReference('date1Name').show();
-				} else if (me.workDates.length == 3) {
-					me.lookupReference('date0Name').setFieldLabel(me.workDates[0]);
-					me.lookupReference('date1Name').setFieldLabel(me.workDates[1]);
-					me.lookupReference('date2Name').setFieldLabel(me.workDates[2]);
-					me.lookupReference('date0Name').show();
-					me.lookupReference('date1Name').show();
-					me.lookupReference('date2Name').show();
-				} else if (me.workDates.length == 4) {
-					me.lookupReference('date0Name').setFieldLabel(me.workDates[0]);
-					me.lookupReference('date1Name').setFieldLabel(me.workDates[1]);
-					me.lookupReference('date2Name').setFieldLabel(me.workDates[2]);
-					me.lookupReference('date3Name').setFieldLabel(me.workDates[3]);
-					me.lookupReference('date0Name').show();
-					me.lookupReference('date1Name').show();
-					me.lookupReference('date2Name').show();
-					me.lookupReference('date3Name').show();
-				} else if (me.workDates.length == 5) {
-					me.lookupReference('date0Name').setFieldLabel(me.workDates[0]);
-					me.lookupReference('date1Name').setFieldLabel(me.workDates[1]);
-					me.lookupReference('date2Name').setFieldLabel(me.workDates[2]);
-					me.lookupReference('date3Name').setFieldLabel(me.workDates[3]);
-					me.lookupReference('date4Name').setFieldLabel(me.workDates[4]);
-					me.lookupReference('date0Name').show();
-					me.lookupReference('date1Name').show();
-					me.lookupReference('date2Name').show();
-					me.lookupReference('date3Name').show();
-					me.lookupReference('date4Name').show();
-				} else if (me.workDates.length == 6) {
-					me.lookupReference('date0Name').setFieldLabel(me.workDates[0]);
-					me.lookupReference('date1Name').setFieldLabel(me.workDates[1]);
-					me.lookupReference('date2Name').setFieldLabel(me.workDates[2]);
-					me.lookupReference('date3Name').setFieldLabel(me.workDates[3]);
-					me.lookupReference('date4Name').setFieldLabel(me.workDates[4]);
-					me.lookupReference('date5Name').setFieldLabel(me.workDates[5]);
-					me.lookupReference('date0Name').show();
-					me.lookupReference('date1Name').show();
-					me.lookupReference('date2Name').show();
-					me.lookupReference('date3Name').show();
-					me.lookupReference('date4Name').show();
-					me.lookupReference('date5Name').show();
-				} else if (me.workDates.length == 7) {
-					me.lookupReference('date0Name').setFieldLabel(me.workDates[0]);
-					me.lookupReference('date1Name').setFieldLabel(me.workDates[1]);
-					me.lookupReference('date2Name').setFieldLabel(me.workDates[2]);
-					me.lookupReference('date3Name').setFieldLabel(me.workDates[3]);
-					me.lookupReference('date4Name').setFieldLabel(me.workDates[4]);
-					me.lookupReference('date5Name').setFieldLabel(me.workDates[5]);
-					me.lookupReference('date6Name').setFieldLabel(me.workDates[6]);
-					me.lookupReference('date0Name').show();
-					me.lookupReference('date1Name').show();
-					me.lookupReference('date2Name').show();
-					me.lookupReference('date3Name').show();
-					me.lookupReference('date4Name').show();
-					me.lookupReference('date5Name').show();
-					me.lookupReference('date6Name').show();
+		var workDatesFieldSet = me.lookupReference('workDatesFieldSet');
+
+		// Add checkboxes only once
+		if (workDatesFieldSet.items.length === 0) {
+			var checkboxes = me.generateDateCheckboxes();
+			workDatesFieldSet.add(checkboxes);
+		}
+		var isKITN = (expenseCode === 'KITN');
+
+		// Toggle other fields based on expenseCode
+		me.lookupReference('otherDateField').setVisible(isKITN);
+		me.lookupReference('expenseDateField').setVisible(!isKITN);
+
+		var otherDateValue = me.lookupReference('otherDateField').getRawValue();
+		if (isKITN && otherDateValue !== null && otherDateValue !== '') {
+			me.lookupReference('expenseQuantityField').enable();
+		} else {
+			me.lookupReference('expenseQuantityField').disable();
+		}
+
+		// Only show checkboxes if KITN and workDates exist
+		if (isKITN && me.workDates && me.workDates.length > 0) {
+			for (var i = 0; i < 7; i++) {
+				var checkboxRef = me.lookupReference('date' + i + 'Name');
+				if (checkboxRef) {
+					if (i < me.workDates.length) {
+						checkboxRef.setFieldLabel(me.workDates[i]);
+						checkboxRef.setValue(false); // reset selection
+						checkboxRef.show();
+					} else {
+						checkboxRef.setValue(false);
+						checkboxRef.hide();
+					}
 				}
 			}
-
-		}else{
-			me.lookupReference('otherDateField').hide();
-			me.lookupReference('expenseDateField').show();
-			me.lookupReference('expenseQuantityField').enable();
-			me.lookupReference('date0Name').hide();
-			me.lookupReference('date1Name').hide();
-			me.lookupReference('date2Name').hide();
-			me.lookupReference('date3Name').hide();
-			me.lookupReference('date4Name').hide();
-			me.lookupReference('date5Name').hide();
-			me.lookupReference('date6Name').hide();
+		} else {
+			// Hide all checkboxes if not KITN or no workDates
+			for (var j = 0; j < 7; j++) {
+				var ref = me.lookupReference('date' + j + 'Name');
+				if (ref) {
+					ref.setValue(false);
+					ref.hide();
+				}
+			}
 		}
 	},
 	onSaveValidateForm : function(btn) {
@@ -1007,12 +1046,38 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		return me.onSaveBtnClick(btn);
 	},
 
-	onDateFieldFocus : function () {
-		var me = this;        
-		var dateField = me.lookupReference('otherDateField');
-		dateField.setMinValue(Ext.Date.add(me.startOfWeek, Ext.Date.DAY, -180));
-		dateField.setMaxValue(Ext.Date.add(me.startOfWeek, Ext.Date.DAY, 180));
-	},
+	// onDateFieldFocus: function () {
+	// 	var me = this;
+	// 	var dateField = me.lookupReference('otherDateField');
+	//
+	// 	var disabledPatterns = [];
+	//
+	// 	// ±6 months from current date
+	// 	var today = new Date();
+	// 	var minDate = Ext.Date.add(today, Ext.Date.MONTH, -6);
+	// 	var maxDate = Ext.Date.add(today, Ext.Date.MONTH, 6);
+	//
+	// 	var startOfWeek = me.startOfWeek; // should be a Date object
+	// 	var endOfWeek = Ext.Date.add(startOfWeek, Ext.Date.DAY, 6);
+	//
+	// 	var date = Ext.Date.clone(minDate);
+	// 	while (date <= maxDate) {
+	// 		var isSaturday = date.getDay() === 6;
+	// 		var inCurrentWeek = date >= startOfWeek && date <= endOfWeek;
+	//
+	// 		// Disable if not Saturday or within current week
+	// 		if (!isSaturday || inCurrentWeek) {
+	// 			var formatted = Ext.Date.format(date, 'Y-m-d');
+	// 			disabledPatterns.push('^' + formatted + '$');
+	// 		}
+	// 		date = Ext.Date.add(date, Ext.Date.DAY, 1);
+	// 	}
+	//
+	// 	dateField.setMinValue(minDate);
+	// 	dateField.setMaxValue(maxDate);
+	// 	dateField.setDisabledDates(disabledPatterns);
+	// },
+
 
 	onDateFieldChange : function () {
 		var me = this;
@@ -1028,14 +1093,211 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		}
 	},
 
-	onDateCheckBoxChange : function(){
+	onDateCheckBoxChange: function (checkbox, newValue) {
 		var me = this;
-		for (var x = 0; x < me.workDates.length; x++) {
-			var selection = me.lookupReference('date' + x + 'Name').getValue();
-			if (selection) {
-				me.lookupReference('otherDateField').setValue('');
-				me.lookupReference('expenseDateField').setValue(me.defaultExpenseDate);
-				me.lookupReference('expenseQuantityField').disable();
+		var otherDateField = me.lookupReference('otherDateField');
+		var otherDatesFieldSet = me.lookupReference('otherDatesFieldSet');
+		var quantityField = me.lookupReference('expenseQuantityField');
+
+		if (newValue) {
+			// Clear Other Date field and checkboxes
+			if (otherDateField) {
+				otherDateField.setValue(null);
+			}
+			if (otherDatesFieldSet) {
+				otherDatesFieldSet.removeAll();
+			}
+
+			// Re-enable Work Date checkboxes
+			me.showWorkDateCheckboxes(true);
+		}
+
+		// Count how many checkboxes are selected from Work Dates
+		let selectedCount = 0;
+		for (let i = 0; i < 7; i++) {
+			let cb = me.lookupReference('date' + i + 'Name');
+			if (cb && cb.getValue()) {
+				selectedCount++;
+			}
+		}
+
+		if (selectedCount > 0) {
+			quantityField.setValue(selectedCount);
+			quantityField.setReadOnly(true);
+		} else {
+			quantityField.setValue(null);
+			quantityField.setReadOnly(false);
+		}
+	},
+
+	generateDateCheckboxes: function () {
+		var me = this;
+		var checkboxes = [];
+
+		// Timecard work date checkboxes (up to 7)
+		for (var i = 0; i < 7; i++) {
+			checkboxes.push({
+				xtype: 'checkbox',
+				margin: i === 0 ? '3 0 5 0' : '3 0 5 ' + (40 + i * 2),
+				fieldLabel: 'Date' + (i + 1),
+				reference: 'date' + i + 'Name',
+				name: 'date' + (i + 1) + 'Value',
+				checked: false,
+				hidden: true,
+				listeners: {
+					change: 'onDateCheckBoxChange'
+				}
+			});
+		}
+
+		// Generate disabledDates pattern for all non-Saturdays and current week
+		var startOfWeek = Ext.Date.parse(me.startOfWeek, 'Y-m-d');
+		var minDate = Ext.Date.add(startOfWeek, Ext.Date.DAY, -180);
+		var maxDate = Ext.Date.add(startOfWeek, Ext.Date.DAY, 180);
+
+		var disabledPatterns = [];
+
+		var current = Ext.Date.clone(minDate);
+		while (current <= maxDate) {
+			var isSaturday = current.getDay() === 6;
+			var isInCurrentWeek =
+				current >= startOfWeek &&
+				current <= Ext.Date.add(startOfWeek, Ext.Date.DAY, 6);
+
+			if (!isSaturday || isInCurrentWeek) {
+				var pattern = '^' + Ext.Date.format(current, 'Y-m-d') + '$';
+				disabledPatterns.push(pattern);
+			}
+			current = Ext.Date.add(current, Ext.Date.DAY, 1);
+		}
+
+		// Add Other Date field
+		checkboxes.push({
+			xtype: 'datefield',
+			fieldLabel: 'Other Date',
+			reference: 'otherDateField',
+			format: 'Y-m-d',
+			width: 175,
+			labelWidth: 70,
+			margin: '3 0 5 40',
+			allowBlank: true,
+			name: 'otherDate',
+			hidden: true,
+			minValue: minDate,
+			maxValue: maxDate,
+			disabledDates: disabledPatterns,
+			listeners: {
+				change: 'onOtherDateFieldChange'
+			}
+		});
+		return checkboxes;
+	},
+
+	// Handle change event for the "Other Date" field
+    onOtherDateFieldChange: function(field, newValue) {
+        var me = this;
+        var otherDatesFieldSet = me.lookupReference('otherDatesFieldSet');
+
+        // Clear existing Other Date checkboxes
+        otherDatesFieldSet.removeAll();
+
+        // If no date selected, show and enable workDates and return
+        if (!newValue) {
+            me.showWorkDateCheckboxes(true, false);  // show and enable
+            me.lookupReference('expenseQuantityField').setReadOnly(false);
+            return;
+        }
+
+        // Ensure it's a Saturday
+        if (newValue.getDay() !== 6) return;
+
+        // Hide and disable work date checkboxes
+        me.clearWorkDateCheckboxes();
+        me.showWorkDateCheckboxes(true, true); // show + disable
+
+        // Get previous Sunday
+        var startDate = Ext.Date.add(newValue, Ext.Date.DAY, -6);
+        var currentWeekDates = me.workDates || [];
+
+        for (var i = 0; i < 7; i++) {
+            (function(index) {
+                var date = Ext.Date.add(startDate, Ext.Date.DAY, index);
+                var formattedDate = Ext.Date.format(date, 'm-d-y');
+                var isCurrentWeekDate = currentWeekDates.indexOf(formattedDate) !== -1;
+
+                otherDatesFieldSet.add({
+                    xtype: 'checkbox',
+                    fieldLabel: formattedDate,
+                    margin: index === 0 ? '3 0 5 0' : '3 0 5 ' + (40 + index * 2),
+                    name: 'otherDateCheckbox' + index,
+                    reference: 'otherDateCheckbox' + index,
+                    disabled: isCurrentWeekDate,
+                    checked: false,
+                    listeners: {
+                        change: function(cb, checked) {
+                            me.clearWorkDateCheckboxes();
+
+                            var anyChecked = false;
+                            var selectedCount = 0;
+
+                            for (var j = 0; j < 7; j++) {
+                                var ref = me.lookupReference('otherDateCheckbox' + j);
+                                if (ref && ref.getValue()) {
+                                    anyChecked = true;
+                                    selectedCount++;
+                                }
+                            }
+
+                            me.setWorkDateCheckboxesDisabled(anyChecked);
+
+                            var qtyField = me.lookupReference('expenseQuantityField');
+                            if (qtyField) {
+                                if (anyChecked) {
+                                    qtyField.setValue(selectedCount);
+                                    qtyField.setReadOnly(true);
+                                } else {
+                                    qtyField.setValue(null);
+                                    qtyField.setReadOnly(false);
+                                }
+                            }
+                        },
+                        scope: me
+                    }
+                });
+            })(i);
+        }
+        // Enable work date checkboxes after checkbox creation
+        me.setWorkDateCheckboxesDisabled(false);
+    },
+
+	setWorkDateCheckboxesDisabled: function(disabled) {
+		for (var i = 0; i < 7; i++) {
+			var cb = this.lookupReference('date' + i + 'Name');
+			if (cb) {
+				cb.setDisabled(disabled);
+			}
+		}
+	},
+
+	// Show or hide work date checkboxes
+	showWorkDateCheckboxes: function(show, disable) {
+		for (var i = 0; i < 7; i++) {
+			var checkbox = this.lookupReference('date' + i + 'Name');
+			if (checkbox) {
+				checkbox.setVisible(show);
+				checkbox.setDisabled(!!disable); // disable if needed
+				if (!show) checkbox.setValue(false);
+			}
+		}
+	},
+	// Clear all work date checkboxes
+	clearWorkDateCheckboxes: function(disableToo) {
+		for (var i = 0; i < 7; i++) {
+			var checkbox = this.lookupReference('date' + i + 'Name');
+			if (checkbox) {
+				checkbox.setValue(false);
+				if (disableToo) checkbox.setDisabled(true);
+				else checkbox.setDisabled(false);
 			}
 		}
 	}
