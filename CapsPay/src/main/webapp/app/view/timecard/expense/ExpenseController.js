@@ -1103,7 +1103,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		var otherDateField = me.lookupReference('otherDateField');
 		var otherDatesFieldSet = me.lookupReference('otherDatesFieldSet');
 		var quantityField = me.lookupReference('expenseQuantityField');
-
+	
 		if (newValue) {
 			// Clear Other Date field and checkboxes
 			if (otherDateField) {
@@ -1112,20 +1112,20 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			if (otherDatesFieldSet) {
 				otherDatesFieldSet.removeAll();
 			}
-
+	
 			// Re-enable Work Date checkboxes
 			me.showWorkDateCheckboxes(true);
 		}
-
+	
 		// Count how many checkboxes are selected from Work Dates
-		let selectedCount = 0;
-		for (let i = 0; i < 7; i++) {
-			let cb = me.lookupReference('date' + i + 'Name');
+		var selectedCount = 0;
+		for (var i = 0; i < 7; i++) {
+			var cb = me.lookupReference('date' + i + 'Name');
 			if (cb && cb.getValue()) {
 				selectedCount++;
 			}
 		}
-
+	
 		if (selectedCount > 0) {
 			quantityField.setValue(selectedCount);
 			quantityField.setReadOnly(true);
