@@ -1,3 +1,4 @@
+use caps_pay_payroll_test
 SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
 GO
@@ -25,6 +26,7 @@ AS
 		BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
       --  variables
       DECLARE @V_Username VARCHAR(255);
       DECLARE @V_Eor_Name VARCHAR(255);
@@ -54,6 +56,8 @@ AS
                                                                         AND invg.is_deleted = 0
                             WHERE pb.Is_Deleted = 0 AND inv.invoice_group_id = isnull(@P_Invoice_Group_Id_From, 0));
 
+				--	select 		@V_Batch_Count
+
       IF @P_Aggregate_By IS NULL
         SET @P_Aggregate_By = (CASE
                                  WHEN @V_Batch_Count > 1 THEN
@@ -61,6 +65,8 @@ AS
                                  ELSE
                                    'Timecard'
                                END);
+--select @P_Aggregate_By
+
 
       --IF @P_Aggregate_By IS NULL
       --  SET @P_Aggregate_By = 'Timecard';
@@ -2816,8 +2822,9 @@ AS
 				 w4_fed.Deductions,
 				 w4_fed.Is_Current_W4_Federal,
 				 clientEmp.Client_Employee_Alternate_Id,
-				 case when ig.eor_id=3 then convert(varchar,pb.Due_Date) else '' end as Check_Print_Date
-				
+			   pb.Due_Date as Check_Print_Date,
+				 @V_Batch_Count as Batch_Count
+
       INTO       #tmp_results
      FROM       #beakeys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #beakeys.timecard_header_id = Tch.timecard_header_id
@@ -3004,7 +3011,8 @@ AS
 			 Deductions,
 			 Is_Current_W4_Federal,
 			 Client_Employee_Alternate_Id,
-			 Check_Print_Date
+			 Check_Print_Date,
+			 Batch_Count
       INTO   #tmp_pre_results
    FROM   #tmp_results
 	  DROP TABLE IF EXISTS #tmp_errors
@@ -3201,7 +3209,9 @@ AS
 			 Deductions,
 			 Is_Current_W4_Federal,
 			 Client_Employee_Alternate_Id,
-			 Check_Print_Date
+			 Check_Print_Date,
+			 Batch_Count
+
      FROM   #tmp_pre_results
       GROUP  BY
         eor_name,
@@ -3310,8 +3320,9 @@ AS
 		Deductions,
 		Is_Current_W4_Federal,
 		Client_Employee_Alternate_Id,
-		Check_Print_Date
-      ORDER  BY
+		Check_Print_Date,
+		Batch_Count
+      ORDER  By
         sort_by_aggregate,
         employee_name,
         ssn,
