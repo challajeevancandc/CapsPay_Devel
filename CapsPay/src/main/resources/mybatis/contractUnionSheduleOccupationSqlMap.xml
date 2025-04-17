@@ -137,7 +137,7 @@
 		        INNER JOIN CapsPay.Hg_Schedule s  WITH (NOLOCK) ON so.Schedule_Id = s.Schedule_Id AND s.Is_Deleted = 0
 		        INNER JOIN CapsPay.Hg_Union_Contract uc  WITH (NOLOCK) ON s.Union_Contract_Id = uc.Union_Contract_Id AND uc.Is_Deleted = 0
 		        INNER JOIN CapsPay.Ax_Union_Local ul  WITH (NOLOCK) ON uc.Union_Local_Id = ul.Union_Local_Id AND ul.Is_Deleted = 0
-		        INNER JOIN CapsPay.Hg_Contract c  WITH (NOLOCK) ON c.Contract_Id = uc.Contract_Id AND c.Is_Deleted = 0
+		        INNER JOIN CapsPay.Hg_Contract c  WITH (NOLOCK) ON c.Contract_Id = uc.Contract_Id AND c.Is_Deleted = 0 AND c.is_active=1
 		        INNER JOIN CapsPay.Hg_Contract_Work_Location cwl  WITH (NOLOCK) ON cwl.Contract_Id = c.Contract_Id AND cwl.Is_Deleted = 0
 		        LEFT OUTER JOIN CapsPay.Cl_Client_Contract cc  WITH (NOLOCK) ON cc.Contract_Id = c.Contract_Id AND cc.Is_Deleted = 0 AND cc.Client_Id = #{clientId}
 		        LEFT OUTER JOIN CapsPay.Cl_Project_Contract prc  WITH (NOLOCK) ON prc.Contract_Id = c.Contract_Id AND prc.Is_Deleted = 0 AND prc.Project_Id = #{projectId}
