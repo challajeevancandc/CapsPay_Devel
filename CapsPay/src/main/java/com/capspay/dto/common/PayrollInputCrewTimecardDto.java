@@ -141,9 +141,6 @@ public class PayrollInputCrewTimecardDto {
         String occCode;
         String occDesc;
 
-        String dayOccDesc;
-        String dayOccCode;
-
         private int contractUnionScheduleOccupationId;
 
         public OccupationDto() {
@@ -163,22 +160,6 @@ public class PayrollInputCrewTimecardDto {
 
         public void setOccDesc(String occDesc) {
             this.occDesc = occDesc;
-        }
-
-        public String getDayOccDesc() {
-            return dayOccDesc;
-        }
-
-        public void setDayOccDesc(String dayOccDesc) {
-            this.dayOccDesc = dayOccDesc;
-        }
-
-        public String getDayOccCode() {
-            return dayOccCode;
-        }
-
-        public void setDayOccCode(String dayOccCode) {
-            this.dayOccCode = dayOccCode;
         }
 
         public int getContractUnionScheduleOccupationId() {

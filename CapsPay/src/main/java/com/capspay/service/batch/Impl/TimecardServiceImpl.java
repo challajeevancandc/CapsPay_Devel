@@ -1605,8 +1605,8 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 					timecardDetails.setNdbOut(ndbOut == null || ndbOut.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(ndbOut));
 					timecardDetails.setIsWalkingMeal2(detail.get("isWalkingMeal2") == null ? 0 : Boolean.valueOf(detail.get("isWalkingMeal2").toString()) == true ? 1 : 0);
 					timecardDetails.setIsHoliday(detail.get("isHoliday") == null ? 0 : Boolean.parseBoolean(detail.get("isHoliday").toString())  ? 1 : 0);
-					occDay.setDayOccDesc(detail.get("dayOccDesc") == null ? null : detail.get("dayOccDesc").toString());
-					occDay.setDayOccCode(detail.get("dayOccCode") == null ? null : detail.get("dayOccCode").toString());
+					occDay.setOccDesc(detail.get("dayOccDesc") == null ? null : detail.get("dayOccDesc").toString());
+					occDay.setOccCode(detail.get("dayOccCode") == null ? null : detail.get("dayOccCode").toString());
 					timecardDetails.setOccupation(occDay);
 
 					dealDay.setGuaranteeHours(dayGuaranteeHours == null || dayGuaranteeHours.equals(BigDecimal.ZERO.setScale(2)+"") ? null : new BigDecimal(dayGuaranteeHours));
