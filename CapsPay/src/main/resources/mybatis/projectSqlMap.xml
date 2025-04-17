@@ -488,7 +488,7 @@
 	AND
 		<choose>
 			<when test="projectIds != null and projectIds.size > 0">
-				AND proj.Project_Id IN
+				 proj.Project_Id IN
 				<foreach item="projectId" index="index" collection="projectIds" open="(" separator="," close=")">
 					#{projectId}
 				</foreach>
