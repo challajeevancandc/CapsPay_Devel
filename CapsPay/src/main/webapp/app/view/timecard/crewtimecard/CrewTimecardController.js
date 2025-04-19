@@ -2776,7 +2776,22 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 			}
 			// load header detail
-			me.loadTimecardWorkLocation(timecardHeaderRecord.projectLocationId);
+			me.loadTimecardWorkLocation(crewTimecardData.locationId);
+			timecardHeaderRecord.projectLocationId=null;
+			var workLocationCombo = me.lookupReference('workLocationCombo');
+
+			if (crewTimecardData.locationId != null && crewTimecardData.locationId != "") {
+				var workLocationStore = me.getStore('workLocationComboList');
+				var workLocationRecord = workLocationStore.findRecord('projectLocationId', crewTimecardData.projectLocationId);
+				if (workLocationRecord == null) {
+					// if (workLocationStore.getCount() == 1) {
+					if (workLocationStore.getCount() > 0) {
+						var selectedRecord = workLocationStore.getAt(0);
+						workLocationCombo.select(selectedRecord);
+						workLocationCombo.fireEvent('select', workLocationCombo, selectedRecord);
+					}
+				}
+			}
 			me.lookupReference('timecardHeaderPanel').loadRecord(timecardHeaderRecord);
 			var lastNameTextField = me.lookupReference('lastNameTextField');
 			var firstNameTextField = me.lookupReference('firstNameTextField');
