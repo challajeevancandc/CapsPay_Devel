@@ -1,6 +1,5 @@
 package com.capspay.dao.timecard.impl;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -10,9 +9,6 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
 import com.capspay.dto.common.ClientCOIDetailsDto;
-import com.capspay.model.eor.EorEmployeeDeduction;
-import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.CommonUtil;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -32,13 +28,8 @@ import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.ModifiedTimecardTrackingKeysDto;
-import com.capspay.dto.timecard.TimecardDayTrackingKeysDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
-import com.capspay.dto.timecard.TimecardExpenseTrackingKeysDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
-
-import com.capspay.dto.timecard.TimecardTrackingKeysDto;
-import com.capspay.dao.common.CommonDao;
 
 @Repository
 public class CrewTimecardDaoImpl implements CrewTimecardDao {
@@ -362,11 +353,11 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	}
 
 	@Override
-	public BigDecimal get401KAmount (Long timecardHeaderId) throws Exception {
-		BigDecimal deductionAmount401K = BigDecimal.ZERO;
+	public List<Map<String, Object>> get401KDetails (Long timecardHeaderId) throws Exception {
+		List<Map<String,Object>>  deductionAmount401K = new ArrayList();
 		try {
-			deductionAmount401K = sessionTemplate.selectOne("crewTimecardSqlMap.get401KDeductionAmount", timecardHeaderId);
-			return deductionAmount401K != null ? deductionAmount401K : BigDecimal.ZERO;
+			deductionAmount401K = sessionTemplate.selectList("crewTimecardSqlMap.get401KDeductionAmount", timecardHeaderId);
+			return deductionAmount401K != null ? deductionAmount401K : null;
 		} catch (Exception e) {
 			throw e;
 		}
