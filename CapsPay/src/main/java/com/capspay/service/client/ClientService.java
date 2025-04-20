@@ -62,5 +62,5 @@ public interface ClientService {
 			throws Exception;
 	List<Map<String, Object>> getClientDetailsList() throws Exception;
 
-	List<Map<String, Object>> getAllClients(Integer eorId, Integer clientId, Integer isParentOnly, Integer parentClientId) throws Exception;
+	List<Map<String, Object>> getAllClients(Integer eorId, Integer clientId, Integer isParentOnly, Integer parentClientId,String searchString) throws Exception;
 }

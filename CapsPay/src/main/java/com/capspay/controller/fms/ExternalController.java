@@ -6233,19 +6233,20 @@ public class ExternalController extends ErrorHandlingController {
             //validate the input params
             ClientParams[] validParams = ClientParams.values();
             validateInputParams(requestParams, validParams);
-            String source = null;
+            String source = null,searchString = null;
             Integer updateUser = null,eorId = null,clientId = null,isParentOnly = null,parentClientId = null;
             try {
                 eorId = Integer.valueOf(requestParams.get(ClientParams.eorId.toString()).toString());
-                clientId = requestParams.get(ClientParams.clientId.toString())==null?null:Integer.valueOf(requestParams.get(ClientParams.clientId.toString()).toString());
-                isParentOnly = requestParams.get(ClientParams.isParentOnly.toString())==null?null:Integer.valueOf(requestParams.get(ClientParams.isParentOnly.toString()).toString());
-                parentClientId = requestParams.get(ClientParams.parentClientId.toString())==null?null:Integer.valueOf(requestParams.get(ClientParams.parentClientId.toString()).toString());
+                clientId = CommonUtil.handleNull(requestParams.get(ClientParams.clientId.toString()),Integer.class);
+                isParentOnly = CommonUtil.handleNull(requestParams.get(ClientParams.isParentOnly.toString()),Integer.class);
+                parentClientId = CommonUtil.handleNull(requestParams.get(ClientParams.parentClientId.toString()),Integer.class);
+                searchString = CommonUtil.handleNull(requestParams.get(ClientParams.searchString.toString()),String.class);
                 source = requestParams.get(ClientParams.source.toString()).toString();
                 updateUser = Integer.valueOf(requestParams.get(ClientParams.userId.toString()).toString());
             } catch (Exception e) {
                 throw CommonUtil.invalidParams;
             }
-            if ((CommonUtil.nullCheck(eorId) == 0  || CommonUtil.nullCheck(updateUser) == 0 || (source == null || source.isEmpty()))) {
+            if (CommonUtil.nullCheck(eorId) == 0  || CommonUtil.nullCheck(updateUser) == 0 || CommonUtil.nullCheck(source).isEmpty()){
                 throw CommonUtil.invalidParams;
             }
             if (!SourceUtil.checkSource(source)) {
@@ -6256,23 +6257,19 @@ public class ExternalController extends ErrorHandlingController {
                 throw new Exception("Invalid User");
             }
             //get All payment types
-            List<Map<String, Object>> responseList = clientService.getAllClients(eorId,clientId,isParentOnly,parentClientId);
+            List<Map<String, Object>> responseList = clientService.getAllClients(eorId,clientId,isParentOnly,parentClientId,searchString);
             if (responseList == null || responseList.isEmpty()) {
                 responseParams.put("isSuccess", 0);
                 responseParams.put("message", "No Clients found");
-                responseParams.put("clientList", null);
             } else {
                 responseParams.put("isSuccess", 1);
                 responseParams.put("message", "Clients retrieved successfully");
                 responseParams.put("clientList", responseList);
             }
         } catch (Exception e) {
-            commonDao.saveAPILog("getAllClients", "Exception", ExceptionUtils.getStackTrace(e), requestParams.get("userId") + "");
-            Map<String, Object> response = new HashMap<>();
-            response.put("isSuccess", 0);
-            response.put("message", e.getMessage() == null ? "No Clients found" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
-            responseParams.put("clientList", null);
-            return response;
+            commonDao.saveAPILog("getAllClients", "Exception", ExceptionUtils.getStackTrace(e), null);
+            responseParams.put("isSuccess", 0);
+            responseParams.put("message", e.getMessage() == null ? "No Clients found" : e.getMessage().toLowerCase().contains("exception") ? "Internal Server Error" : e.getMessage());
         }
         return responseParams;
     }

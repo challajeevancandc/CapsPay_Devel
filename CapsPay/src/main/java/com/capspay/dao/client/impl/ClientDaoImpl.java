@@ -328,7 +328,7 @@ public class ClientDaoImpl implements ClientDao {
 		return sessionTemplate.selectList("clientSqlMap.getClientDetailsList");
 	}
 
-	public List<Map<String, Object>> getAllClients(Integer eorId, Integer clientId, Integer isParentOnly, Integer parentClientId) throws Exception {
+	public List<Map<String, Object>> getAllClients(Integer eorId, Integer clientId, Integer isParentOnly, Integer parentClientId,String searchString) throws Exception {
 		logger.info("ClientDaoImpl -> getAllClients eorId: "+eorId);
 		StringBuilder whereClause = new StringBuilder();
 		if (eorId != null) {
@@ -342,6 +342,9 @@ public class ClientDaoImpl implements ClientDao {
 		}
 		if (parentClientId != null) {
 			whereClause.append(" AND cl.Client_Parent_Id = ").append(parentClientId);
+		}
+		if (searchString != null && !searchString.isEmpty()) {
+			whereClause.append(" AND (cl.client_name LIKE '%").append(searchString).append("' OR cl.Am_Customer_Num LIKE '%").append(searchString).append("')");
 		}
 		return sessionTemplate.selectList("clientSqlMap.getAllClients", whereClause.toString());
 	}
